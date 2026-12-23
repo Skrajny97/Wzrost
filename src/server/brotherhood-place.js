@@ -163,10 +163,11 @@ async function readPlace(db, row, now) {
 }
 
 // The writes that keep a place, only while the one read is still there, with
-// the moment something there waits for the player from (`waits`): the
-// character's view reads it alone, for the dot at the Świat (characters.js).
+// the moment something there waits for the player from (`waits`) and whether
+// the house has the food for a feast's table (`feastFood`): the character's
+// view reads these alone, for the dot at the Świat (characters.js).
 function placeWrites(db, row, now, version) {
-  const place = { ...now, waits: waitsFrom(now, content()) };
+  const place = { ...now, waits: waitsFrom(now, content()), feastFood: now.stores.food >= tableFood(now, content()) };
   if (version === null) return [db.prepare('INSERT INTO brotherhood_places (character_id, state) VALUES (?, ?)').bind(row.id, JSON.stringify(place))];
   return [
     assertion(db, '(SELECT version FROM brotherhood_places WHERE character_id = ?) = ?', [row.id, version]),
@@ -440,13 +441,14 @@ function roadsView(row, place) {
 }
 
 // The feast of these days, or the one to come within a week: what the table
-// takes, and with whom it can be kept.
+// takes, whether it can be laid now (`ready`: only then the oak calls the
+// player), and with whom it can be kept.
 function feastView(place, day) {
   const game = content();
   const near = feastNear(place, day, game);
   if (!near || atTable(place)) return null;
   const { feast } = near;
-  return { id: feast.id, ...game.brotherhoodWords.feasts[feast.id], in: near.in, left: near.left, food: tableFood(place, game), beside: Object.keys(place.people).filter((id) => atHand(place, id)), mates: feast.friends ? matesFor(place, game) : null };
+  return { id: feast.id, ...game.brotherhoodWords.feasts[feast.id], in: near.in, left: near.left, food: tableFood(place, game), ready: near.in === 0 && place.stores.food >= tableFood(place, game), beside: Object.keys(place.people).filter((id) => atHand(place, id)), mates: feast.friends ? matesFor(place, game) : null };
 }
 
 // The place for the page: the huts with their rooms from the ground up, the

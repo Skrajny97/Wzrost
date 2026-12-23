@@ -215,6 +215,20 @@ describe('FAQ po angielsku', () => {
   });
 });
 
+// The Teren Bractw's question waits for the module.
+describe('FAQ with BROTHERHOODS on', () => {
+  const { call, signUp } = useServer({ SETTLEMENT: 'on', BROTHERHOODS: 'on' });
+
+  test('the question of the Teren Bractw comes with the module, in both languages, with the level it opens at', async () => {
+    const { cookie } = await signUp('gracz');
+    const asked = faq.entries.find((entry) => entry.switch === 'brotherhoods');
+    const { entries } = (await call('GET', '/api/faq', { cookie })).data;
+    const mine = entries.find((entry) => entry.question === asked.question);
+    assert.deepEqual([mine.answer, mine.screen], [asked.answer, { label: 'Przejdź na Teren Bractw', hash: '#/bractwa' }]);
+    for (const answer of [asked.answer, enFaq.entries[asked.id].answer]) assert.ok(answer.includes(String(unlocks.find((unlock) => unlock.id === 'settlement').level)));
+  });
+});
+
 // The answers name numbers of the game: one changed in the data wants its
 // answer changed too, in both languages.
 describe('the numbers in the starting answers', () => {

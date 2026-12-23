@@ -79,7 +79,10 @@ describe('the Bractwa events in the engine', () => {
     assert.match(herbalists[0].outcome, new RegExp(`\\(3 × ${herb.name}, \\+15 `));
     assert.match(herbalists[1].outcome, /\(\+50 złota\)/);
     assert.ok(herbalists.every((one) => !/[{}]/.test(one.outcome) && one.figure && one.art));
-    assert.deepEqual(herbalists.map((one) => one.land), [content.regions[1].id, content.regions[0].id]);
+    // The bees hang in the land where they were met, the dew lies on a meadow
+    // of its own; a meeting kept without its land stands in the first one.
+    assert.deepEqual(herbalists.map((one) => [one.scene, one.land]), [[null, content.regions[1].id], ['flower-hills', null]]);
+    assert.equal(bookOf([{ id: 'herbalists-bees', option: 'smoke' }], 'herbalists', content)[0].land, content.regions[0].id);
     assert.deepEqual(bookOf(meetings, 'smiths', content).map((one) => one.id), ['smiths-ore']);
     for (const brotherhood of BROTHERHOODS) assert.equal(bookPages(brotherhood, content), 6);
   });

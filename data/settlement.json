@@ -201,7 +201,7 @@
           { "id": "goats", "title": "Kozy sąsiada", "story": "Sąsiad przyprowadza dwie chore kozy, a Wiesna stawia je na nogi naparem z rumianku. Mówi, że kozy to najlepsi pacjenci, bo nie pytają, czy lek będzie gorzki." },
           { "id": "kupala", "title": "Noc Kupały", "story": "Suszycie razem zioła na strychu. Wiesna przyznaje, że jako dziewczyna znalazła w noc Kupały kwiat paproci. Nikomu o nim nie powiedziała, bo i tak nikt by jej nie uwierzył. Na pamiątkę nosi wianek z paproci." },
           { "id": "zorka", "title": "Zorka", "story": "Do Ogrodu przychodzi Zorka, córka młynarza, i chce się uczyć. Wiesna na kilka dni powierza ją Tobie. Mówi, że najlepiej tłumaczy ten, kto niedawno sam zaczynał." },
-          { "id": "rue", "title": "Wianek z ruty", "story": "Dawniej każdego nowego witano w Bractwie wiankiem z ruty. Wiesna wije taki dla Ciebie, a Zorka niesie go przez cały Ogród. Do wianka dostajesz napary od uroków." },
+          { "id": "rue", "title": "Wianek z ruty", "story": "Dawniej każdego nowego witano w Bractwie wiankiem z ruty. Wiesna wije taki dla Ciebie, a Zorka niesie go przez cały Ogród. Razem z wiankiem dostajesz napary od uroków." },
           { "id": "herbarium", "title": "Zielnik", "story": "Wiesna oddaje Ci zielnik z ziołami, które zbierała przez dwadzieścia lat. Między kartami leży zasuszony kwiat paproci z tamtej nocy. Teraz Ty uczysz Zorkę, a Wiesna ma wreszcie czas na swój ogród." }
         ]
       },

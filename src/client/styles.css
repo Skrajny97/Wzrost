@@ -6143,7 +6143,7 @@ summary {
   margin-top: 36px;
   overflow: hidden;
   border: 1px solid var(--bark-line);
-  background: var(--scene, none) center / 100% 100% no-repeat, var(--bg-deep);
+  background: var(--scene, none) center / cover no-repeat, var(--bg-deep);
   image-rendering: pixelated;
 }
 

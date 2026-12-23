@@ -64,6 +64,7 @@ import { createRng } from './rng.js';
  * @property {string[]} [leaves] The oak's privileges taken.
  * @property {number} [meetings] How many of the events met on explorations their masters have heard of.
  * @property {number | null} [waits] The moment something waits for the player from, as kept (waitsFrom).
+ * @property {boolean} [feastFood] Whether the house had the food for a feast's table, as kept.
  * @property {{ id: string, talks: string[], gifts: number, scenes: number, tales?: number }} day What was done on the narrator's day `id`.
  */
 /** @typedef {{ kind: string, key: string, count: number }} Good */

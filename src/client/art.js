@@ -1064,7 +1064,14 @@ export const SPRITES = {
   'event-scenes': {
     width: 192,
     height: 96,
-    ids: ['forest-ambush', 'fern-glade'],
+    ids: [
+      'forest-ambush', 'fern-glade',
+      // [Bractwa]
+      // Where the brotherhoods' events happen that name a place of their own
+      // (drawn in PixelLab, 23.12.2026).
+      'village-market', 'crossroads', 'forest-road', 'under-bridge',
+      // [/Bractwa]
+    ],
   },
   // The figures the evolutions' skills summon in fights, by the skill's id
   // (Przywołanie żywiołaka, Trujący Szlam, Przywołanie enta, Przebudzenie
@@ -1730,10 +1737,14 @@ export const technologySprite = (id) => sprite('laboratory', id, 'sprite--techno
 // The address of Podbój's map (1423 A), or null while there is none.
 export const conquestArt = (id) => (available.conquest.has(id) ? `/art/conquest/${id}.png` : null);
 // The figure of an event and the address of its scene, or null while there
-// is none.
+// is none. A scene is a picture of its own, or a land's, or a place's, whose
+// square picture shows its middle (.event-scene).
 export const eventFigure = (id) =>
   available.events.has(id) ? h('img', { src: `/art/events/${id}.png`, alt: '', width: 96, height: 128, class: 'sprite event-figure', decoding: 'async', draggable: 'false' }) : null;
-export const eventScene = (id) => (available['event-scenes'].has(id) ? `/art/event-scenes/${id}.png` : null);
+export const eventScene = (id) => {
+  const kind = ['event-scenes', 'lands', 'areas'].find((each) => available[each].has(id));
+  return kind ? `/art/${kind}/${id}.png` : null;
+};
 // The ids a companion's look is drawn under, best first (#371): its form's
 // (`form`, the id of the form it has, <class>-<look>-<form>), for a form
 // without its own art yet the forms it grew out of, the nearest first (the

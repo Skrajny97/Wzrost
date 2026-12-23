@@ -56,7 +56,12 @@
 // long-named, and the creation of a new one.
 // Run against a dev server (npm run dev) from the repo folder whose local D1
 // the server uses, as tools/first-steps.cjs:
-//   NODE_PATH=$(npm root -g) node tools/layout-check.cjs http://localhost:8787 [folder for screenshots] [--lang pl|en]
+//   NODE_PATH=$(npm root -g) node tools/layout-check.cjs http://localhost:8787 [folder for screenshots] [--lang pl|en] [--only <address>]
+// Where BROTHERHOODS is on (npm run dev -- --var BROTHERHOODS:on) also the
+// Świat, the Teren Bractw grown to its full (tools/glade-scene.mjs) with its
+// windows, and its Łowisko.
+// --only: the game's screens whose address has these words (bractwa), and
+// none of those before the game.
 // Exit code 1 when a screen has a problem; the "…" cuts never fail it.
 // --lang (Polish by default): the browser's language, so the accounts and
 // the page take it where the game offers English (src/client/i18n.js); the
@@ -76,6 +81,8 @@ const langAt = args.indexOf('--lang');
 const LANG = langAt >= 0 ? args.splice(langAt, 2)[1] : 'pl';
 if (!['pl', 'en'].includes(LANG)) throw new Error(`Nieznany język: ${LANG}. Wybierz pl albo en.`);
 const LOCALE = { pl: 'pl-PL', en: 'en-US' }[LANG];
+const onlyAt = args.indexOf('--only');
+const ONLY = onlyAt >= 0 ? args.splice(onlyAt, 2)[1] : null;
 const ENGLISH = LANG === 'en' ? JSON.parse(fs.readFileSync(path.join(__dirname, '../data/en/strings.json'), 'utf8')) : {};
 // A text of the page as it shows in the language checked.
 const said = (polish) => ENGLISH[polish] || polish;
@@ -1270,6 +1277,42 @@ async function main() {
       TABS['#/gildia/conquest'] = ['forge', 'mine', 'obelisk'].map((kind) => ({ name: kind, desktop: true, tap: place(kind), wait: 800 }));
     }
   }
+  // The Teren Bractw (BROTHERHOODS): a room that works for the house, its
+  // master with the Księga's first event opened, a chapter read again, a
+  // gift; a room that works for the player, one somebody tired is in, a
+  // bedroom; the oak with a bough and a privilege; the wagon, the signpost,
+  // a hut's roof, what has gone wrong and the house's stores.
+  if ((await page.evaluate(() => fetch('/api/content').then((response) => response.json()))).brotherhoodsGlade) {
+    const { gladeSql } = await import('./glade-scene.mjs');
+    sql(gladeSql({ name, level: 146 }).join('; '));
+    const room = (id) => ({ name: id, anew: true, tap: `[data-room="${id}"]`, script: true, ready: '.sheet-title', words: true });
+    const glade = ['#/swiat', '#/bractwa', '#/bractwa/hunting-ground'];
+    SCREENS.splice(SCREENS.indexOf('#/osada'), 0, ...glade);
+    for (const screen of glade) TRANSLATED.add(screen);
+    SHEETS['#/bractwa'] = [
+      { ...room('kitchen'), anew: false },
+      { name: 'mistrz', tap: '#sheet .huts-person', script: true, ready: '.huts-tale', words: true },
+      { name: 'zdarzenie w Księdze', tap: '#sheet .huts-book-meeting > summary', script: true, ready: '.huts-book-meeting[open] .huts-book-text', words: true },
+      { name: 'rozdział', within: '.tale-show', tap: '#sheet .tale-seal-face', script: true, ready: '.tale-show-close', words: true },
+      { name: 'po rozdziale', tap: '.tale-show-close', script: true, ready: '.huts-person-head' },
+      { name: 'podarunek', tap: '#sheet .huts-gift .button', script: true, ready: '.huts-pot-goods', words: true },
+      room('herb-room'),
+      room('forge'),
+      { name: 'zmęczona osoba', tap: '#sheet .huts-person >> nth=1', script: true, ready: '.huts-person-head', words: true },
+      room('smiths-beds'),
+      { name: 'dąb', anew: true, tap: '[data-oak]', script: true, ready: '[data-bough]', words: true },
+      { name: 'konar', tap: '#sheet [data-bough="hunters"]', script: true, ready: '[data-leaf]', words: true },
+      { name: 'przywilej', tap: '#sheet [data-leaf]', script: true, ready: '.button', words: true },
+      { name: 'wóz', anew: true, tap: '[data-wagon]', script: true, ready: '.sheet-title', words: true },
+      { name: 'drogowskaz', anew: true, tap: '[data-signpost]', script: true, ready: '.sheet-title', words: true },
+      { name: 'dach', anew: true, tap: '[data-hut-roof="hunters"]', script: true, ready: '.sheet-title', words: true },
+      { name: 'kłopot', anew: true, tap: '[data-trouble]', script: true, ready: '.button', words: true },
+      { name: 'zapasy', anew: true, tap: '[data-store="food"]', script: true, ready: '.huts-house', words: true },
+    ];
+    SHEETS['#/bractwa/hunting-ground'] = [{ name: 'stwór', tap: '.brotherhoods-hunt-pick', script: true, ready: '.brotherhoods-hunt-sheet', words: true }];
+  }
+  if (ONLY) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => screen.includes(ONLY)));
+  if (SCREENS.length === 0) throw new Error(`Żaden adres nie ma w sobie „${ONLY}”.`);
   const storage = await first.storageState();
   // For the screens before the game: an account with two characters, both
   // with long names, and the longest login, signed in with the form. The
@@ -1321,7 +1364,7 @@ async function main() {
     const startErrors = [];
     view.on('pageerror', (error) => startErrors.push(error.message));
     const trail = [];
-    try {
+    if (!ONLY) try {
       await view.goto(BASE);
       await view.locator('#view-auth:not([hidden]) #login-form').waitFor({ timeout: 10000 });
       await view.waitForTimeout(1000);
@@ -1446,7 +1489,7 @@ async function main() {
     // The points given anew before anything else (stat-points.js), where
     // STATS_BY_HAND is on: the request over the whole screen and its sliders,
     // as a character from before the change sees them.
-    const byHand = await view.evaluate(async () => Boolean((await (await fetch('/api/character')).json()).character?.giving));
+    const byHand = !ONLY && await view.evaluate(async () => Boolean((await (await fetch('/api/character')).json()).character?.giving));
     if (byHand) {
       const trail = ['punkty na nowo'];
       try {
@@ -1476,7 +1519,7 @@ async function main() {
     await context.close();
   }
   await browser.close();
-  console.log(problems === 0 ? `✔ ${SIZES.length} rozmiarów ekranu × ${SCREENS.length + 4} ekranów bez problemów${LANG === 'pl' ? '' : ` (${LANG.toUpperCase()})`}.` : `✖ Problemów: ${problems}.`);
+  console.log(problems === 0 ? `✔ ${SIZES.length} rozmiarów ekranu × ${SCREENS.length + (ONLY ? 0 : 4)} ekranów bez problemów${LANG === 'pl' ? '' : ` (${LANG.toUpperCase()})`}.` : `✖ Problemów: ${problems}.`);
   process.exit(problems === 0 ? 0 : 1);
 }
 

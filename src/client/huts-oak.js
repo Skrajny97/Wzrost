@@ -196,6 +196,8 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
       h('div', { class: 'huts-feast-head' }, sign, h('div', {}, h('h3', { class: 'section-title', text: when }), h('p', { text: feast.gives }))),
       food,
       feast.in > 0 && h('p', { class: 'muted', text: t('Święto trwa siedem dni. Stół pod dębem nakryjesz w dowolnym z nich.') }),
+      // How long there is still to put the food together.
+      feast.in === 0 && h('p', { class: 'muted', text: feast.left > 1 ? t('Święto trwa jeszcze {days} dni.', { days: feast.left }) : t('To ostatni dzień święta.') }),
       feast.in === 0 && h('button', { type: 'button', class: 'button button--world', 'data-feast': '', disabled: house.food.have < feast.food, text: t('Nakryj stół'), onClick: feastSheet }),
     );
   }

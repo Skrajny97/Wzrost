@@ -674,13 +674,14 @@ export class HutsPicture {
       this.good(c, loaded[one.src], x, y - cam - gone * 40, 1 - gone);
     }
     this.shine(c, time, cam);
-    // An acorn on the oak waits for the player, and so does a feast.
+    // An acorn on the oak waits for the player, and so does a feast whose
+    // table can be laid.
     if (!held && !this.quiet && !table && seen(plan.oak.y, 90)) {
       const { oak, feast } = this.place;
       const x = plan.oak.x + 80;
-      if (feast?.in === 0) bubble(c, x - (oak.ready.length > 0 ? 16 : 0), plan.oak.y + 44 - cam - (Math.sin(time * 2.4) > 0 ? 0 : 1), { glyph: 'ask', asked: true }, time);
+      if (feast?.ready) bubble(c, x - (oak.ready.length > 0 ? 16 : 0), plan.oak.y + 44 - cam - (Math.sin(time * 2.4) > 0 ? 0 : 1), { glyph: 'ask', asked: true }, time);
       if (oak.ready.length > 0) {
-        const ax = x + (feast?.in === 0 ? 16 : 0);
+        const ax = x + (feast?.ready ? 16 : 0);
         this.good(c, loaded['oak-acorn'], ax, plan.oak.y + 34 - cam + (Math.sin(time * 3) > 0 ? 0 : 1), 1);
       }
     }

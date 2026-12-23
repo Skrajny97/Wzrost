@@ -410,6 +410,10 @@ test('every sprite on the list has its file at its size, and every class has its
       else assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, `${box.width}x${box.height}`, file);
     }
   }
+  // Every event stands on a picture there is: one of its own, a land's or a
+  // place's (eventScene in art.js), or the land explored.
+  const scenes = ['land', ...SPRITES['event-scenes'].ids, ...SPRITES.lands.ids, ...SPRITES.areas.ids];
+  assert.deepEqual(data('events').list.filter((event) => !scenes.includes(event.scene)).map((event) => event.id), [], 'events: no such scene');
   // And the other way: every good of the professions has its picture. One
   // without it would show a line icon in the game, and nothing else says so
   // (3046 B, 22.12.2026).

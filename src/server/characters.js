@@ -423,7 +423,7 @@ async function playerOf(db, row) {
     db.prepare('SELECT * FROM work_orders WHERE character_id = ? ORDER BY id').bind(row.id),
     // From when something waits on the brotherhoods' glade, and which feasts
     // were kept there (brotherhood-place.js), only with the Bractwa module.
-    ...(brotherhoodsOn() ? [db.prepare("SELECT json_extract(state, '$.waits') AS waits, json_extract(state, '$.feasts') AS feasts, json_extract(state, '$.leaves') AS leaves FROM brotherhood_places WHERE character_id = ?").bind(row.id)] : []),
+    ...(brotherhoodsOn() ? [db.prepare("SELECT json_extract(state, '$.waits') AS waits, json_extract(state, '$.feasts') AS feasts, json_extract(state, '$.feastFood') AS feastFood, json_extract(state, '$.leaves') AS leaves FROM brotherhood_places WHERE character_id = ?").bind(row.id)] : []),
   ]);
   // Its guild's patron goes with the row, as weekFor reads the row alone.
   if (parcels.results[0]?.guild_patron) row.guild_patron = parcels.results[0].guild_patron;
@@ -1181,13 +1181,14 @@ function standingWaiting(row) {
 // Whether something waits on the brotherhoods' glade (the Bractwa module,
 // brotherhood-place.js), for the Teren Bractw's square on the Świat: the
 // first visit, whatever its people wait with (waitsFrom, reckoned when the
-// place was last kept), or an old feast not kept yet.
+// place was last kept), or an old feast not kept yet, once the house has the
+// food for its table (`feastFood`).
 function gladeWaiting({ row, glade }, now) {
   if (!settlementOpen(row) || !content().brotherhoodPlace) return false;
   if (!glade) return true;
   if (glade.waits !== null && glade.waits <= now) return true;
   const day = questPeriod('daily', now, content()).key;
-  return feastNear({ feasts: JSON.parse(glade.feasts ?? '{}') }, day, content())?.in === 0;
+  return Boolean(glade.feastFood) && feastNear({ feasts: JSON.parse(glade.feasts ?? '{}') }, day, content())?.in === 0;
 }
 
 // What a period's quests are drawn from: the character as it is, whether its

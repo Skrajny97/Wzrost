@@ -3097,8 +3097,8 @@
       "settlement": true,
       "title": "Rosa z siedmiu łąk",
       "art": "herbalists-dew",
-      "scene": "land",
-      "figure": { "left": 42, "bottom": 2, "height": 58 },
+      "scene": "flower-hills",
+      "figure": { "left": 50, "bottom": 6, "height": 58 },
       "text": "O świcie spotykasz dziewczynkę z glinianym dzbankiem. Zbiera rosę z siedmiu łąk, bo Wiesna powiedziała jej, że taka rosa wyleczy babcię z kaszlu. Ostatnia łąka leży tuż przy wilczych norach.",
       "options": [
         {
@@ -3226,8 +3226,8 @@
       "settlement": true,
       "title": "Dąb Wiesny",
       "art": "herbalists-oak",
-      "scene": "land",
-      "figure": { "left": 38, "bottom": 2, "height": 90 },
+      "scene": "flower-hills",
+      "figure": { "left": 52, "bottom": 8, "height": 86 },
       "text": "Na wzgórzu rośnie dąb, pod którym Wiesna uczyła się zielarstwa. Jest środek lata, a jego liście brązowieją. W pniu tkwi zardzewiały gwóźdź. Ktoś musiał wbić go tu specjalnie.",
       "options": [
         {
@@ -3270,7 +3270,7 @@
       "settlement": true,
       "title": "Zgubiona podkowa",
       "art": "smiths-horseshoe",
-      "scene": "land",
+      "scene": "forest-road",
       "figure": { "left": 38, "bottom": 2, "height": 74 },
       "text": "Na trakcie stoi wóz z węglem drzewnym dla Huty Kowali. Koń zgubił podkowę i kuleje, a woźnica nie ma ze sobą nawet młotka.",
       "options": [
@@ -3310,8 +3310,8 @@
       "settlement": true,
       "title": "Ruda w korzeniach",
       "art": "smiths-ore",
-      "scene": "land",
-      "figure": { "left": 40, "bottom": 0, "height": 64 },
+      "scene": "pine-dunes",
+      "figure": { "left": 40, "bottom": 4, "height": 70 },
       "text": "Wiatr wyrwał z ziemi starą sosnę. Między jej korzeniami widać rdzawe grudy. To ruda darniowa, z której Twardosz wytapiał żelazo na swoje pierwsze miecze.",
       "options": [
         {
@@ -3350,7 +3350,7 @@
       "settlement": true,
       "title": "Uczeń, który uciekł",
       "art": "smiths-apprentice",
-      "scene": "land",
+      "scene": "under-bridge",
       "figure": { "left": 40, "bottom": 2, "height": 62 },
       "text": "Pod mostem siedzi chłopak w osmalonym fartuchu. To uczeń z Huty Kowali: zepsuł miecz, nad którym Twardosz pracował cały miesiąc, i uciekł, zanim mistrz zdążył to zobaczyć.",
       "options": [
@@ -3390,8 +3390,8 @@
       "settlement": true,
       "title": "Kowadło w rzece",
       "art": "smiths-anvil",
-      "scene": "land",
-      "figure": { "left": 40, "bottom": 0, "height": 58 },
+      "scene": "backwaters",
+      "figure": { "left": 30, "bottom": 10, "height": 62 },
       "text": "Na płyciźnie w rzece leży kowadło pokryte zielonym nalotem. Z boku wybito na nim młot z piorunem, znak Huty Kowali, i datę sprzed stu lat.",
       "options": [
         {
@@ -3471,7 +3471,7 @@
       "settlement": true,
       "title": "Ostatnia kuźnia w górach",
       "art": "smiths-mountain-forge",
-      "scene": "land",
+      "scene": "svarog-smithy",
       "figure": { "left": 38, "bottom": 2, "height": 72 },
       "text": "W opuszczonej górskiej osadzie dymi już tylko jedna kuźnia. Przy palenisku stoi stary kowal, który uczył się razem z Twardoszem. Drżą mu ręce i sam nie skończy swojego ostatniego ostrza.",
       "options": [
@@ -3511,8 +3511,8 @@
       "settlement": true,
       "title": "Wnyki na ścieżce",
       "art": "hunters-snares",
-      "scene": "land",
-      "figure": { "left": 40, "bottom": 0, "height": 56 },
+      "scene": "forest-ambush",
+      "figure": { "left": 36, "bottom": 2, "height": 66 },
       "text": "Na leśnej ścieżce ktoś rozstawił wnyki z drutu, jeden przy drugim. Łowcy ze Strażnicy nigdy nie stawiają wnyków tam, gdzie chodzą ludzie.",
       "options": [
         {
@@ -3551,7 +3551,7 @@
       "settlement": true,
       "title": "Ranny ogar",
       "art": "hunters-hound",
-      "scene": "land",
+      "scene": "fern-glade",
       "figure": { "left": 40, "bottom": 2, "height": 54 },
       "text": "W paprociach skomli ogar w obroży Strażnicy Łowców. Ma rozciętą łapę, a jego pan przepadł na tropie dzika.",
       "options": [
@@ -3737,7 +3737,7 @@
       "settlement": true,
       "title": "Rozsypany bursztyn",
       "art": "merchants-amber",
-      "scene": "land",
+      "scene": "forest-road",
       "figure": { "left": 40, "bottom": 0, "height": 56 },
       "text": "Na trakcie leży rozbita skrzynka, a w koleinach błyszczą grudki bursztynu. Na wieku wypalono znak Kompanii Kupców: bursztynową wagę.",
       "options": [
@@ -3777,7 +3777,7 @@
       "settlement": true,
       "title": "Lekki odważnik",
       "art": "merchants-weight",
-      "scene": "land",
+      "scene": "village-market",
       "figure": { "left": 40, "bottom": 2, "height": 70 },
       "text": "Na targu w wiosce kupiec waży sól na wadze z pieczęcią Kompanii Kupców. Coś się nie zgadza: jego odważnik jest lżejszy, niż powinien być.",
       "options": [
@@ -3817,7 +3817,7 @@
       "settlement": true,
       "title": "Karawana bez przewodnika",
       "art": "merchants-caravan",
-      "scene": "land",
+      "scene": "crossroads",
       "figure": { "left": 38, "bottom": 2, "height": 76 },
       "text": "Na rozstaju stoją trzy wozy Kompanii Kupców. Przewodnik karawany zachorował, a woźnice nie znają drogi przez las.",
       "options": [
@@ -3857,8 +3857,8 @@
       "settlement": true,
       "title": "Weksel nad rzeką",
       "art": "merchants-bill",
-      "scene": "land",
-      "figure": { "left": 40, "bottom": 2, "height": 54 },
+      "scene": "backwaters",
+      "figure": { "left": 42, "bottom": 4, "height": 58 },
       "text": "Na kamieniu nad rzeką suszy się mokra kartka. To weksel Kompanii Kupców na tysiąc sztuk złota, wystawiony przez Sobiesławę. Pieczęć jest prawdziwa.",
       "options": [
         {
@@ -3897,8 +3897,8 @@
       "settlement": true,
       "title": "Sól bez pieczęci",
       "art": "merchants-salt",
-      "scene": "land",
-      "figure": { "left": 38, "bottom": 2, "height": 70 },
+      "scene": "mossy-dell",
+      "figure": { "left": 36, "bottom": 2, "height": 76 },
       "text": "W wąwozie natykasz się na wóz pełen soli bez żadnej pieczęci. Woźnica proponuje Ci udział, jeśli nic nie powiesz Kompanii Kupców.",
       "options": [
         {
@@ -3936,7 +3936,7 @@
       "settlement": true,
       "title": "Pierwsza karawana Sobiesławy",
       "art": "merchants-first-caravan",
-      "scene": "land",
+      "scene": "forest-road",
       "figure": { "left": 36, "bottom": 0, "height": 72 },
       "text": "Przy drodze stoi spalony wóz. Na jego burcie wciąż widać imię Sobiesławy i datę sprzed trzydziestu lat. Pod obluzowaną deską leży sakiewka z wyszytą bursztynową wagą.",
       "options": [

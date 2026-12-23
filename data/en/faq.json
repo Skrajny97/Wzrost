@@ -71,6 +71,9 @@
     },
     "news": {
       "label": "Go to “What's new?”"
+    },
+    "brotherhoods": {
+      "label": "Go to the Brotherhood Grounds"
     }
   },
   "entries": {
@@ -169,6 +172,10 @@
     "rate-changes": {
       "question": "Where can I say what I think of the changes in the game?",
       "answer": "In “What's new?”: tap the scroll in the top bar, or the scroll icon by the title of the Chat. There you rate the bigger changes with a thumb up or down, and when you open one you can also leave a comment. You need character level 5.\nYou will see the result once you vote, and you can change your vote. When something does not work, use “Report a bug” in the Settings."
+    },
+    "brotherhoods": {
+      "question": "What do I do on the Brotherhood Grounds?",
+      "answer": "It is the glade beyond the Crossroads where the people of the four Brotherhoods live. You go there from the World tab, from character level 20.\n- Tap a room and choose whether it works for the house, for you or for the Merchants' wagon. The house needs food, tools and medicine.\n- When you see goods over a room, tap them and they are yours. The people work while you are away, too.\n- Whoever has a speech bubble over their head wants to talk to you. Once a day you can also give somebody a gift.\n- The more people like you, the faster the oak grows. For its acorns you choose privileges that work in the whole game."
     }
   }
 }

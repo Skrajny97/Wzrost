@@ -534,14 +534,16 @@ for (const on of [true, false]) {
     test('the dot at the Świat: before the first visit, and whenever something on the glade waits', async () => {
       const dot = async () => (await call('GET', '/api/character', { cookie })).data.character.brotherhoodsWaiting;
       assert.equal(await dot(), true, 'nobody has been there yet');
-      // On the days of a feast not kept yet the dot is there anyway.
+      // On the days of a feast not kept yet the dot is there once the house
+      // has the food for its table.
       const { feast } = await look();
-      const calm = feast?.in === 0;
+      const calm = Boolean(feast?.ready);
       assert.equal(await dot(), calm);
       const waits = async (change) => {
         const place = await state();
         change(place);
         place.waits = waitsFrom(place, content);
+        place.feastFood = calm;
         await keep(place);
         return dot();
       };

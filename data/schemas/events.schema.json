@@ -168,7 +168,7 @@
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
           "title": { "type": "string", "minLength": 1 },
           "art": { "type": "string", "minLength": 1, "description": "Postać zdarzenia: src/client/art/events/<art>.png." },
-          "scene": { "type": "string", "minLength": 1, "description": "Tło zdarzenia: src/client/art/event-scenes/<scene>.png." },
+          "scene": { "type": "string", "minLength": 1, "description": "Tło zdarzenia: src/client/art/event-scenes/<scene>.png, albo tło krainy lub miejsca o tym id (lands, areas), albo \"land\": kraina, w której trwała eksploracja." },
           "figure": {
             "type": "object",
             "additionalProperties": false,

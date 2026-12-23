@@ -273,7 +273,7 @@ export function mountHuts(container, { title, back }) {
   function marks() {
     for (const button of seals.children) {
       if (button.dataset.hut === 'oak') {
-        button.classList.toggle('is-waiting', place.oak.ready.length > 0 || place.feast?.in === 0);
+        button.classList.toggle('is-waiting', place.oak.ready.length > 0 || Boolean(place.feast?.ready));
         continue;
       }
       const hut = place.huts.find((one) => one.id === button.dataset.hut);
@@ -635,7 +635,7 @@ export function mountHuts(container, { title, back }) {
       one.tale && taleCard(one),
       one.book && bookCard(one),
       one.unwell && h('section', { class: 'huts-build huts-ask' }, h('p', { text: t('Źle się dziś czuje. Bez leku albo łóżka jutro będzie mieć gorączkę.') }), h('button', { type: 'button', class: 'button button--world', disabled: place.house.medicine.have < 1, text: t('Podaj lek'), onClick: () => change('medicine', { person: id }, () => personSheet(id, null, h('p', { class: 'huts-asks', text: t('Po leku czuje się już dobrze.') }))) })),
-      one.tired && up && h('p', { class: 'huts-asks', text: t('Ze zmęczenia robi teraz tylko połowę. W nocy pójdzie spać, ale możesz przenieść tę osobę do łóżka już teraz.') }),
+      one.tired && up && h('p', { class: 'huts-asks', text: places.some(({ look }) => look.bed) ? t('Ze zmęczenia robi teraz tylko połowę. W nocy pójdzie spać, ale możesz przenieść tę osobę do łóżka już teraz.') : t('Ze zmęczenia robi teraz tylko połowę. W nocy pójdzie spać.') }),
       one.tired && up && !one.builds && place.brew?.ready && h('button', { type: 'button', class: 'button button--world', text: t('Podaj napar z Warzelni'), onClick: () => change('brew', { person: id }, () => personSheet(id)) }),
       place.bag && !one.busy && h('section', { class: 'huts-build huts-gift' }, one.birthday && h('p', { class: 'huts-asks', text: t('Dziś ma urodziny. Każdy podarunek liczy się podwójnie.') }), one.wish && h('p', { class: 'huts-wish' }, goodArt(one.wish), h('span', { text: t('Najlepszy podarunek na dziś: {good}.', { good: goodName(one.wish) }) })), loved.length > 0 && line(t('Lubi najbardziej: {goods}.', { goods: loved.join(', ') })), h('button', { type: 'button', class: 'button button--world', disabled: place.bag.length === 0, text: t('Daj podarunek'), onClick: () => giftSheet(id) })),
       one.trades.length > 1 && line(t('Zna dwa fachy: {trades}.', { trades: one.trades.map(tradeName).join(', ') })),

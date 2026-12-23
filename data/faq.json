@@ -121,6 +121,12 @@
       "id": "news",
       "label": "Przejdź do „Co nowego?”",
       "hash": "#/co-nowego"
+    },
+    {
+      "id": "brotherhoods",
+      "label": "Przejdź na Teren Bractw",
+      "hash": "#/bractwa",
+      "switch": "brotherhoods"
     }
   ],
   "entries": [
@@ -291,6 +297,14 @@
       "screen": "news",
       "question": "Gdzie napisać, co myślę o zmianach w grze?",
       "answer": "W „Co nowego?”: stuknij zwój w górnym pasku albo ikonę zwoju przy tytule Czatu. Większe zmiany ocenisz tam łapką w górę albo w dół, a gdy otworzysz zmianę, zostawisz też komentarz. Potrzebujesz 5. poziomu postaci.\nWynik zobaczysz po oddaniu głosu, a głos możesz zmienić. Gdy coś nie działa, użyj „Zgłoś błąd” w Ustawieniach."
+    },
+    {
+      "id": "brotherhoods",
+      "topic": "other",
+      "switch": "brotherhoods",
+      "screen": "brotherhoods",
+      "question": "Co robić na Terenie Bractw?",
+      "answer": "To polana za Rozstajami, na której mieszkają ludzie czterech Bractw. Wejdziesz na nią z zakładki Świat, od 20. poziomu postaci.\n- Stuknij izbę i wybierz, czy ma pracować dla domu, dla Ciebie czy na wóz Kupców. Dom potrzebuje jedzenia, narzędzi i leków.\n- Gdy nad izbą zobaczysz towar, stuknij go, a trafi do Ciebie. Ludzie pracują też wtedy, gdy nie grasz.\n- Kto ma nad głową dymek, chce z Tobą porozmawiać. Raz dziennie możesz też dać komuś podarunek.\n- Im bardziej ludzie Cię lubią, tym szybciej rośnie dąb. Za jego żołędzie wybierzesz przywileje, które działają w całej grze."
     }
   ]
 }

@@ -14,7 +14,7 @@ import faq from '../../data/faq.json' with { type: 'json' };
 import { overlayTexts } from '../engine/overlay.js';
 import { isAuthor } from './author.js';
 import { OVERLAYS } from './content.js';
-import { englishOn, statsByHandOn } from './features.js';
+import { brotherhoodsOn, englishOn, statsByHandOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language } from './i18n.js';
 import { forIos, iosApp } from './platform.js';
@@ -34,8 +34,9 @@ const topicIds = faq.topics.map((topic) => topic.id);
 const topicOf = (row) => (topicIds.includes(row.topic) ? row.topic : topicIds.at(-1));
 
 // A starting question about a part of the game with a switch of its own
-// (`switch`: "stats", STATS_BY_HAND) waits until the switch is on.
-const waits = (entry) => entry?.switch === 'stats' && !statsByHandOn();
+// (`switch`: "stats", STATS_BY_HAND; "brotherhoods", BROTHERHOODS) waits until
+// the switch is on, and so does the screen it leads to.
+const waits = (entry) => (entry?.switch === 'stats' && !statsByHandOn()) || (entry?.switch === 'brotherhoods' && !brotherhoodsOn());
 
 // The questions that are not deleted, in their order, as the table keeps
 // them. A starting question the table does not know yet goes in first, at
@@ -135,7 +136,7 @@ async function authorView(context) {
   return json({
     limits,
     topics: faq.topics,
-    screens: faq.screens,
+    screens: faq.screens.filter((screen) => !waits(screen)),
     entries: rows.map((row) => ({
       id: row.id,
       topic: topicOf(row),
