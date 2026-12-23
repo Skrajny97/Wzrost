@@ -180,7 +180,9 @@ describe('the Mapa through the API', () => {
     await seat('ada', 1, 'chest');
     ok(await seat('borys', 1, 'chest'));
     now = at(1, 14);
-    assert.equal((await view('ada')).map.fives[1].deed, 'guild');
+    const [before, second] = (await view('ada')).map.fives;
+    // The page tells its choice from what was left.
+    assert.deepEqual([before.deed, before.swapped, second.deed, second.swapped], ['chest', false, 'guild', true]);
 
     now = at(2, 9);
     await active();

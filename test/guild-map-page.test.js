@@ -224,6 +224,15 @@ test('a trip that brought nothing is told until another place is looked at', asy
   again.map.unmount();
 });
 
+test('the Kronika tells whose choice it was, and when nothing else was left', async () => {
+  const home = (id, over) => five({ id, state: 'home', won: true, deed: 'guild', did: 'Naprawimy most', swapped: false, backAt: NOW - id * 3600000, ...over });
+  const { container, map } = await mounted(view({ fives: [home(1, { own: true }), home(2), home(3, { own: true, swapped: true }), home(4, { won: false, deed: null, did: null })] }));
+  named(container, 'gate-link').find((node) => node.textContent === texts.chronicle).click();
+  const lines = words(sheet, 'gmap-chronicle-line');
+  assert.deepEqual(lines.map((line) => line.split(' · ').slice(1, -1).join()), ['Wasz wybór: Naprawimy most', 'Wybór piątki: Naprawimy most', 'Zostało już tylko to: Naprawimy most', '']);
+  map.unmount();
+});
+
 test('without a guild the rules stand there, and a chest that still waits', async () => {
   const { container, map, title, buttons } = await mounted({ map: null, holds: null, chests: [{ five: 3, place: 1, name: 'Miejsce 1', second: false, until: null }], gifts: [], texts, noGuild: texts.errors.noGuild });
   assert.ok(container.textContent.includes(texts.errors.noGuild));

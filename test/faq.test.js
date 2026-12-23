@@ -16,7 +16,7 @@ import settlement from '../data/settlement.json' with { type: 'json' };
 import unlocks from '../data/unlocks.json' with { type: 'json' };
 import { useServer } from './helpers/server.js';
 
-const starter = (id) => starting.find((entry) => entry.id === id);
+const starter = (id) => faq.entries.find((entry) => entry.id === id);
 
 // Without those that wait for a part of the game still switched off.
 const starting = faq.entries.filter((entry) => !entry.switch);
@@ -217,6 +217,19 @@ describe('FAQ po angielsku', () => {
 
 // The answers name numbers of the game: one changed in the data wants its
 // answer changed too, in both languages.
+// The Leże Bestii and the Mapa za Bramą (GUILD_DEN, GUILD_MAP): their
+// questions are there with them, after the guild's own, and not before.
+describe('FAQ with the Leże and the Mapa', () => {
+  const { call, signUp } = useServer({ GUILD_GATE: 'on', GUILD_DEN: 'on', GUILD_MAP: 'on' });
+  test('their questions come after the one about guilds', async () => {
+    const { cookie } = await signUp('gracz');
+    const { entries } = (await call('GET', '/api/faq', { cookie })).data;
+    const asked = entries.filter((entry) => entry.topic === 'players').map((entry) => entry.question);
+    const at = asked.indexOf(starter('guild').question);
+    assert.deepEqual(asked.slice(at + 1, at + 4), ['guild-den', 'guild-map', 'guild-map-small'].map((id) => faq.entries.find((entry) => entry.id === id).question));
+  });
+});
+
 describe('the numbers in the starting answers', () => {
   const level = (id) => unlocks.find((unlock) => unlock.id === id).level;
   const { hermit, arena, market } = settlement;
@@ -233,6 +246,8 @@ describe('the numbers in the starting answers', () => {
     'gem-levels': professions.minerals.filter((mineral) => mineral.formerLevel || mineral.setOnly).map((mineral) => mineral.level),
     arena: [level('arena'), arena.fightsPerDay],
     guild: [guilds.found.level, guilds.found.gold],
+    'guild-den': [guilds.gate.attacksPerDay],
+    'guild-map': [guilds.map.hours],
     party: [level('party'), parties.size, parties.classSpread, parties.highClassSpread.above, parties.highClassSpread.spread],
     'system-points': chests,
     'work-queue': [professions.orders.places, ...professions.orders.spaces.map((one) => one.places), professions.orders.hours],

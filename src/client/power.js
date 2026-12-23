@@ -64,6 +64,10 @@ const LINES = {
 };
 export const powerLine = (verdict, { who = 'character', empty = false } = {}) => LINES[who]?.[empty ? 'empty' : 'worn']?.[verdict] ?? null;
 
+// An item's Moc in one line, for a sheet that names it and leaves its card
+// to a tap (guild-chest-open.js).
+export const itemPower = (power) => h('p', { class: 'item-stats item-power' }, `${t('Moc przedmiotu: {power}', { power: formatNumber(power.item) })} `, power.change !== undefined && powerChange(power.change));
+
 // The card of what an item gives (1690 A, accepted by the author on
 // 12.12.2026): its Moc, how much stronger its wearer is with it than with
 // its slot empty, big, and beside it by how much that is more or less than

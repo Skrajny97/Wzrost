@@ -102,7 +102,8 @@ beforeEach(() => {
   globalThis.document.hidden = false;
 });
 
-const characterWith = (item) => ({ bag: item ? [item] : [], equipment: {}, crafting: { materials: [] }, features: [], tutorial: null, position: null, serverTime: Date.now() });
+let simple = false;
+const characterWith = (item) => ({ simpleMode: simple, bag: item ? [item] : [], equipment: {}, crafting: { materials: [] }, features: [], tutorial: null, position: null, serverTime: Date.now() });
 
 // The page with these chests waiting, `chest` opened by its button, and the
 // server's answer to it with `item` in it or none.
@@ -180,6 +181,25 @@ test('the Nemezis has a chest of her own, with the item and its name in the shee
   await settled();
   assert.deepEqual(shown(), { picture: ['/art/gate/nemesis-open.png'], gold: ['1636 złota'], item: ['Gończe Berło'] });
   mounted.unmount();
+});
+
+test('in the simplified mode a chest says the Moc of its item under its name, and by how much it is better', async () => {
+  load = Promise.resolve();
+  motion.setMotion('off');
+  const item = { ...ITEM, power: { now: 1000, item: 276, change: 89, worn: 187 } };
+  const line = () => named(sheet, 'item-power').map((node) => node.textContent);
+  const plain = await open(chestOf(7), { item });
+  await settled();
+  assert.deepEqual(line(), []);
+  plain.unmount();
+  simple = true;
+  const mounted = await open(chestOf(7), { item });
+  await settled();
+  assert.deepEqual(line(), ['Moc przedmiotu: 276 +89']);
+  assert.deepEqual(shown().item, [ITEM.name]);
+  simple = false;
+  mounted.unmount();
+  motion.setMotion('on');
 });
 
 test('the other half of a chest opened before says so, and opens as the others do', async () => {

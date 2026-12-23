@@ -815,7 +815,7 @@ function fiveView(state, five, row) {
     leavesBy: five.leaves_by,
     backAt: five.back_at,
     // Told only once it is home.
-    ...(five.state === 'home' && { won: Boolean(five.won), deed: five.deed, ...(five.deed && place && { did: five.deed === 'chest' ? kindOf(place).chest : kindOf(place).guild }), ...(own && { opened: Boolean(own.claimed_at) }) }),
+    ...(five.state === 'home' && { won: Boolean(five.won), deed: five.deed, ...(five.deed && place && { did: five.deed === 'chest' ? kindOf(place).chest : kindOf(place).guild, swapped: five.deed !== mapVote(five.people.map((one) => one.vote)) }), ...(own && { opened: Boolean(own.claimed_at) }) }),
   };
 }
 

@@ -266,6 +266,30 @@
       "answer": "Zajrzyj do Społeczności, do części Gildia: stoją tam gildie, które szukają ludzi. Stuknij „Zgłoś się”, a jeśli chcesz, dopisz kilka słów od siebie. Odpowie lider albo zastępca. Naraz możesz mieć 3 zgłoszenia, a każde czeka 7 dni. Zgłosisz się też z karty gildii w Rankingu.\nLider albo zastępca może Cię też zaprosić. Zaproszenie znajdziesz w tym samym miejscu.\nWłasną gildię założysz od 30. poziomu postaci, za 1000 złota."
     },
     {
+      "id": "guild-den",
+      "topic": "players",
+      "switch": "guildDen",
+      "screen": "guild",
+      "question": "Gdzie są teraz bossowie z Bramy Wypraw i Bestia Gildii?",
+      "answer": "W Gildii, w Leżu Bestii. Bossowie tygodnia przeszli tam z Bramy, a Bestia Gildii już nie przychodzi.\nOd poniedziałku do soboty codziennie o północy pojawia się nowy boss. Masz 3 ataki dziennie. Gdy gildia pokona wszystkich sześciu, w niedzielę przyjdzie Nemezis.\nObok łuku stoi Skrzynia Bestii. Im więcej bossów pokonacie w tygodniu, tym więcej w niej znajdziesz."
+    },
+    {
+      "id": "guild-map",
+      "topic": "players",
+      "switch": "guildMap",
+      "screen": "guild",
+      "question": "Jak działa mapa za Bramą Wypraw?",
+      "answer": "Co tydzień za Bramą czeka nowa mapa dla całej gildii. Raz dziennie zajmujesz miejsce w piątce i wybierasz, co zrobicie po wygranej. Na wyprawę idzie Twoje echo, więc Twoja postać może w tym czasie robić co innego. Piątka wraca po 4 godzinach. Za wygraną dostajesz skrzynię, a po przegranej miejsce czeka na następną piątkę.\nZadania dla gildii otwierają drogę do Serca mapy. W niedzielę masz dwa miejsca: na mapie i przy Sercu. Im więcej drzwi Serca wyważycie, tym więcej będzie w wielkiej skrzyni, a dostaje ją każdy w gildii."
+    },
+    {
+      "id": "guild-map-small",
+      "topic": "players",
+      "switch": "guildMap",
+      "screen": "guild",
+      "question": "Czy mała gildia poradzi sobie z mapą za Bramą?",
+      "answer": "Tak, wystarczą 2 osoby. Mapa jest tym większa, im większa jest gildia, a siła strażników zależy od siły Twojej gildii.\nWolne miejsca w piątce zajmują echa innych członków gildii, a gdy ich zabraknie, towarzysze graczy z tej piątki. Piątka rusza sama najpóźniej o północy, a w weekend wcześniej, więc nie musicie grać o tej samej porze."
+    },
+    {
       "id": "party",
       "topic": "players",
       "screen": "party",

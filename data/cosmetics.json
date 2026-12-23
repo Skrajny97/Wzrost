@@ -225,7 +225,7 @@
       "switch": "guildMap",
       "kind": "background",
       "name": "Za Bramą",
-      "description": "Widok z Bramy Wypraw nocą: droga wśród mgły, a na niej światła piątki. Tylko z pierwszej wielkiej skrzyni z mapy za Bramą.",
+      "description": "Widok z Bramy Wypraw nocą: droga we mgle, a na niej światła latarni. Tylko z pierwszej wielkiej skrzyni z mapy za Bramą.",
       "event": "guildMap",
       "art": "bg-expedition"
     },

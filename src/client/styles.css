@@ -24257,6 +24257,12 @@ p.gmap-sheet-line {
   transform: translate(-20px, 7px);
 }
 
+/* The Moc of what a chest gave, close under its name (the simplified
+   mode). */
+.gate-item + .item-power {
+  margin: -20px 0 0;
+}
+
 .gate-gift {
   display: grid;
   grid-template-columns: 45px minmax(0, 1fr);

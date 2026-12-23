@@ -471,6 +471,10 @@ export function mountGuildMap(container) {
     });
   }
 
+  // What a five did at its place: what it chose, or the other thing when
+  // nothing was left of that.
+  const didText = (five) => (five.did ? filled(five.swapped ? view.texts.swapped : five.own ? view.texts.did : view.texts.choice, { deed: five.did }) : null);
+
   async function tripSheet(id) {
     const trip = await call('GET', `/api/guild/map/trip?five=${id}`).catch((error) => void toast(error.message));
     if (!trip) return;
@@ -498,7 +502,7 @@ export function mountGuildMap(container) {
     play(0);
     openSheet(
       h('h2', { class: 'sheet-title', text: filled(trip.won ? texts.won : texts.lost, { place: name }) }),
-      five?.won && (five.did || !isDoor(five.place)) && h('p', { class: 'gmap-sheet-line', text: five.did ? filled(texts.did, { deed: five.did }) : texts.usual }),
+      five?.won && (five.did || !isDoor(five.place)) && h('p', { class: 'gmap-sheet-line', text: didText(five) ?? texts.usual }),
       h(
         'ul',
         { class: 'gmap-chairs' },
@@ -554,7 +558,7 @@ export function mountGuildMap(container) {
                 'li',
                 { class: five.won ? '' : 'is-lost' },
                 h('p', { class: 'gmap-chronicle-title', text: filled(five.won ? (isDoor(five.place) ? texts.doorWon : texts.won) : isDoor(five.place) ? texts.doorLost : texts.lost, { place: five.name }) }),
-                h('p', { class: 'gmap-chronicle-line', text: [day.format(new Date(five.backAt)), five.did, five.people.map((one) => one.name).join(', ')].filter(Boolean).join(' · ') }),
+                h('p', { class: 'gmap-chronicle-line', text: [day.format(new Date(five.backAt)), didText(five), five.people.map((one) => one.name).join(', ')].filter(Boolean).join(' · ') }),
                 h('button', { type: 'button', class: 'quiet-button gate-link', text: texts.watch, onClick: () => tripSheet(five.id) }),
               ),
             ),

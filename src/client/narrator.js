@@ -363,6 +363,25 @@ const winterRuns = () => Boolean(state.character?.quests?.winter);
 const newYearRuns = (day) => Boolean(state.character?.newyear?.on) && state.character.newyear.eve === (day === 'eve');
 const winterQuestDone = () => Boolean(state.character?.quests?.winter?.quests?.some((quest) => quest.done));
 
+// The lines of the Gildia's places of which only some are there, by what is
+// switched on (features.js on the server): an old place's line is told no
+// more and a new one's not yet, and the Samouczki leave both out too
+// (screens/tutorials.js).
+const HERE = {
+  'guild-tabs': (content) => !content.guildBoard,
+  'guild-court': (content) => Boolean(content.guildBoard),
+  'guild-fame': (content) => Boolean(content.guildBoard),
+  'guild-seat': (content) => !content.guildBoard,
+  'guild-lab': (content) => Boolean(content.guildBoard),
+  'guild-siege': (content) => Boolean(content.guildBoard),
+  'guild-beast': (content) => !content.guildDen,
+  'guild-expedition': (content) => !content.guildGate,
+  'guild-gate': (content) => Boolean(content.guildGate) && !content.guildDen,
+  'guild-den': (content) => Boolean(content.guildDen),
+  'guild-map': (content) => Boolean(content.guildMap),
+};
+export const lineHere = (id) => HERE[id]?.(state.content) ?? true;
+
 // The Gildia (646, and the author's lines of 6.11.2026), for a member: its
 // page's tabs on the first look at any of them, then each tab's own line on
 // the first look at that tab. The page tells the narrator of each tab it
@@ -691,22 +710,22 @@ const BEATS = {
   // page, then each tab on its first look, the Wyprawa Gildii (646) too.
   // Not where the Gildia is a board (GUILD_BOARD): it has no tabs, so the
   // court and its Fame strip have lines of their own (the author's 1443).
-  'guild-tabs': { place: mark('guild-tabs'), when: (hash, read) => !state.content.guildBoard && onGuildPage(hash) && inGuild(read) },
-  'guild-court': { place: mark('guild-tabs'), when: (hash, read) => Boolean(state.content.guildBoard) && hash === '#/gildia' && inGuild(read) },
-  'guild-fame': { place: mark('guild-fame'), when: (hash, read) => Boolean(state.content.guildBoard) && hash === '#/gildia' && inGuild(read) },
+  'guild-tabs': { place: mark('guild-tabs'), when: (hash, read) => lineHere('guild-tabs') && onGuildPage(hash) && inGuild(read) },
+  'guild-court': { place: mark('guild-tabs'), when: (hash, read) => lineHere('guild-court') && hash === '#/gildia' && inGuild(read) },
+  'guild-fame': { place: mark('guild-fame'), when: (hash, read) => lineHere('guild-fame') && hash === '#/gildia' && inGuild(read) },
   // The four buildings, folded, in one ring. Not where the Gildia is a board
   // (GUILD_BOARD): the Laboratorium took the Siedziba's place, and the line
   // still tells of its four buildings; a new one comes with the board's own
   // tutorials (the author, 2.12.2026: „Stare kwestie narratora i samouczki
   // pójdą do utylizacji raczej”).
-  'guild-seat': { place: mark('guild-seat-building'), when: (hash, read) => !state.content.guildBoard && guildTab('seat')(hash, read) },
+  'guild-seat': { place: mark('guild-seat-building'), when: (hash, read) => lineHere('guild-seat') && guildTab('seat')(hash, read) },
   // Its place on the board, the Laboratorium (1443).
-  'guild-lab': { place: mark('guild-seat-building'), when: (hash, read) => Boolean(state.content.guildBoard) && guildTab('seat')(hash, read) },
+  'guild-lab': { place: mark('guild-seat-building'), when: (hash, read) => lineHere('guild-lab') && guildTab('seat')(hash, read) },
   // The Oblężenie's head; its tutorial opens once the narrator is quiet
   // (siege-tutorial.js, 1444).
-  'guild-siege': { place: mark('siege-head'), when: (hash, read) => Boolean(state.content.guildBoard) && guildTab('siege')(hash, read) },
+  'guild-siege': { place: mark('siege-head'), when: (hash, read) => lineHere('guild-siege') && guildTab('siege')(hash, read) },
   // The beast with its HP bar and "Atakuj", in one ring.
-  'guild-beast': { place: mark('guild-beast'), whole: true, when: (hash, read) => !state.content.guildDen && guildTab('beast')(hash, read) },
+  'guild-beast': { place: mark('guild-beast'), whole: true, when: (hash, read) => lineHere('guild-beast') && guildTab('beast')(hash, read) },
   // The board's title and the words under it, "Liczy się to, co zrobisz od
   // pojawienia się próby na tablicy.", in one ring: the board itself is
   // taller than a screen.
@@ -719,14 +738,14 @@ const BEATS = {
   // the Wymiana.
   'guild-requests': { place: mark('guild-requests'), whole: true, when: guildTab('requests') },
   'guild-exchange': { place: mark('guild-exchange'), whole: true, when: guildTab('exchange') },
-  'guild-expedition': { place: mark('guild-expedition-route'), when: (hash, read) => !state.content.guildGate && guildTab('expedition')(hash, read) },
+  'guild-expedition': { place: mark('guild-expedition-route'), when: (hash, read) => lineHere('guild-expedition') && guildTab('expedition')(hash, read) },
   // The same place in a week of the Brama's bosses (guild-gate.js): the
   // days' tiles, whose words are the author's (3057, 22.12.2026).
-  'guild-gate': { place: mark('guild-gate-week'), whole: true, when: (hash, read) => Boolean(state.content.guildGate) && !state.content.guildDen && guildTab('expedition')(hash, read) },
+  'guild-gate': { place: mark('guild-gate-week'), whole: true, when: (hash, read) => lineHere('guild-gate') && guildTab('expedition')(hash, read) },
   // The week of bosses in the Leże Bestii and the Mapa za Bramą in the
   // Brama's place (3409, 3410, 23.12.2026).
-  'guild-den': { place: mark('guild-gate-week'), whole: true, when: (hash, read) => Boolean(state.content.guildDen) && guildTab('beast')(hash, read) },
-  'guild-map': { place: mark('guild-map-week'), whole: true, when: (hash, read) => Boolean(state.content.guildMap) && guildTab('expedition')(hash, read) },
+  'guild-den': { place: mark('guild-gate-week'), whole: true, when: (hash, read) => lineHere('guild-den') && guildTab('beast')(hash, read) },
+  'guild-map': { place: mark('guild-map-week'), whole: true, when: (hash, read) => lineHere('guild-map') && guildTab('expedition')(hash, read) },
   // The Warownia (647), on the first visit of the camp once it stands.
   'fortress-welcome': { when: (hash, read) => hash === '#/oboz' && Boolean(state.character.camp?.cornerstone?.fortress?.stands) && quietDue(read) },
   // The places of 6.11.2026, each a part of its own. The Drużyna: the

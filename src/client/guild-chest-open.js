@@ -12,6 +12,7 @@ import { formatNumber } from './format.js';
 import { fitGateChest, fxGateChest, gateChestPicture } from './gate-chest-fx.js';
 import { chestLoot, cosmeticSwatch } from './guild-loot.js';
 import { t } from './i18n.js';
+import { itemPower, simpleMode } from './power.js';
 import { openSheet } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
@@ -41,7 +42,11 @@ export function openGuildChest({ line, held, character, empty = null, chest = 'd
   const amount = (value) => filled(words.gold, { gold: formatNumber(value) });
   const picture = gateChestPicture(chest);
   const gold = held.gold > 0 ? h('span', { class: 'gate-gold-count', text: amount(held.gold) }) : null;
-  const name = item && h('p', { class: 'gate-item', vars: { '--rarity': item.color }, text: item.name });
+  const nameOf = (one) => h('p', { class: 'gate-item', vars: { '--rarity': one.color }, text: one.name });
+  // In the simplified mode its Moc too, and by how much it is better or
+  // worse than what is worn there (power.js).
+  const powerOf = (one) => simpleMode() && one.power && itemPower(one.power);
+  const name = item && nameOf(item);
   // The items beside the first (two chests of the Mapa opened at once).
   const more = (held.more ?? []).map((other) => character.bag.find((one) => one.id === other.id)).filter(Boolean);
   const loot = chestLoot({ ...held, item, more }, words.notInBag);
@@ -54,6 +59,8 @@ export function openGuildChest({ line, held, character, empty = null, chest = 'd
     h('p', { class: 'sheet-text', text: line }),
     gold && h('p', { class: 'gate-gold' }, goldArt(24), gold),
     name,
+    item && powerOf(item),
+    more.flatMap((one) => [nameOf(one), powerOf(one)]),
     // The ornaments that came with it (the Mapa's great chests).
     (held.gifts ?? []).map((gift) => h('p', { class: 'gate-gift' }, cosmeticSwatch(gift, 'gate-gift-art'), h('span', { text: filled(words.gift, { name: gift.name }) }))),
     nothing ? h('p', { text: empty }) : loot,

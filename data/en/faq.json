@@ -154,6 +154,18 @@
       "question": "How do I join a guild or found my own?",
       "answer": "Look into the Community, in the Guild part: the guilds looking for members are there. Tap “Apply” and, if you like, add a few words. The leader or a deputy will answer. You can have 3 applications at a time, and each waits 7 days. You can also apply from a guild's card in the Ranking.\nA leader or a deputy can invite you too. You will find the invitation in the same place.\nYou can found your own guild from character level 30, for 1000 gold."
     },
+    "guild-den": {
+      "question": "Where are the bosses of the Expedition Gate and the Guild Beast now?",
+      "answer": "In the Guild, in the Beast's Lair. The bosses of the week moved there from the Gate, and the Guild Beast comes no more.\nFrom Monday to Saturday a new boss appears every midnight. You have 3 attacks a day. Once the guild defeats all six, Nemesis comes on Sunday.\nThe Beast Chest stands beside the arch. The more bosses you defeat in a week, the more you will find in it."
+    },
+    "guild-map": {
+      "question": "How does the map beyond the Expedition Gate work?",
+      "answer": "Every week a new map for the whole guild awaits beyond the Gate. Once a day you take a seat in a five and choose what you will do if you win. Your echo goes on the trip, so your character is free to do other things meanwhile. The five comes back after 4 hours. If it wins, you get a chest; if it loses, the place waits for the next five.\nThe guild's tasks open the road to the Heart of the Map. On Sunday you have two seats: on the map and at the Heart. The more doors of the Heart you break down, the more there will be in the great chest, and everyone in the guild gets it."
+    },
+    "guild-map-small": {
+      "question": "Can a small guild manage the map beyond the Gate?",
+      "answer": "Yes, 2 people are enough. The larger the guild, the larger the map, and the guards are as strong as your guild allows.\nEchoes of other guild members take the free seats in a five, and when there are not enough of them, the companions of its players do. A five sets out by itself at midnight at the latest, and earlier at the weekend, so you do not have to play at the same time."
+    },
     "party": {
       "question": "How do I play together with friends?",
       "answer": "Make a Pact in the Community, from character level 10. It holds 3 people.\nYou do not have to play at the same time. Set out “With the pact”, and the System calls your allies' echoes to fight beside you. Everyone gets their own loot. Your class levels may differ by at most 30, and above class level 100 by 50."
