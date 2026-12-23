@@ -148,6 +148,7 @@ export * from './hunting-ground.js';
 export * from './card-residents.js';
 export * from './trial-hall.js';
 export * from './pvp-arena.js';
+export * from './arena-leagues.js';
 export * from './card-arena.js';
 export * from './team-arena.js';
 export * from './guild-beast.js';

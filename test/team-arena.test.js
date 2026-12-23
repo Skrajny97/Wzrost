@@ -441,15 +441,15 @@ describe('the Arena drużynowa through the API', () => {
     await run('UPDATE team_arena_ratings SET week = ?, rating = 1100 WHERE character_id = ?', week, ala.id);
     await run('UPDATE team_arena_ratings SET week = ?, rating = 1050 WHERE character_id = ?', week, bolek.id);
     const view = (await teams(ala)).data.arena;
-    const frozen = (await (await db()).prepare('SELECT character_id, place, rating FROM team_arena_weeks WHERE week = ? ORDER BY place').bind(week).all()).results;
+    const frozen = (await (await db()).prepare('SELECT character_id, league, place, rating FROM team_arena_weeks WHERE week = ? ORDER BY place').bind(week).all()).results;
     assert.deepEqual(frozen, [
-      { character_id: ala.id, place: 1, rating: 1100 },
-      { character_id: bolek.id, place: 2, rating: 1050 },
+      { character_id: ala.id, league: 1, place: 1, rating: 1100 },
+      { character_id: bolek.id, league: 1, place: 2, rating: 1050 },
     ]);
     const reward = teamArenaReward(1, 30, content);
     const legendary = content.raritiesById.legendary;
     const duelTexts = content.settlement.arena.texts;
-    assert.deepEqual(view.rewards.due, [{ week, place: 1, ...reward, item: { text: duelTexts.rewardItem.replace('{rarity}', legendary.name), color: legendary.color } }]);
+    assert.deepEqual(view.rewards.due, [{ week, place: 1, league: 1, ...reward, item: { text: duelTexts.rewardItem.replace('{rarity}', legendary.name), color: legendary.color } }]);
     // The duels' look tells of it too.
     assert.equal((await call('GET', '/api/settlement/arena', { cookie: ala.cookie })).data.arena.teams.due, 1);
     const before = await first('SELECT gold, system_points FROM characters WHERE id = ?', ala.id);

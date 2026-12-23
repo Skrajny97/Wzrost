@@ -5,10 +5,10 @@
 // „moduł Areny drużynowej, w której gracz walczy z innymi graczami wraz z
 // posiadanymi towarzyszami. To da więcej sensu istnienia modułowi
 // towarzyszy.” As the duels (pvp-arena.js): asynchronous, three rivals of a
-// similar rating, the rival's team defending itself as it is saved, and
-// only the ratings change. A team is the character with the companions who
-// go on its explorations (teamCompanions), all at full HP. Pure: the seed
-// and the time are the server's.
+// near level and a similar rating, the rival's team defending itself as it is
+// saved, and only the ratings change. A team is the character with the
+// companions who go on its explorations (teamCompanions), all at full HP.
+// Pure: the seed and the time are the server's.
 
 import { simulateFight } from './combat.js';
 import { combatantView } from './combatant.js';
@@ -161,24 +161,27 @@ function shareOf({ systemPoints, gold, itemRarity }, content) {
 }
 
 // The reward of a place on a week's table of the Arena drużynowa for a
-// character of `level`: the duels' reward of that place (arenaReward), at
-// rewards.share.
+// character of `level`: the duels' reward of that place (arenaReward) at its
+// league's share (`leaguePart`, leagueShare), at rewards.share.
 /**
  * @param {number} place
  * @param {number} level
  * @param {Content} content
+ * @param {number} [leaguePart]
  * @returns {TeamReward | null}
  */
-export function teamArenaReward(place, level, content) {
-  const reward = arenaReward(place, level, content);
+export function teamArenaReward(place, level, content, leaguePart = 1) {
+  const reward = arenaReward(place, level, content, leaguePart);
   return reward && shareOf(reward, content);
 }
 
 // The tiers of its table's rewards with the places each covers, for a
-// character of `level`: the duels' tiers at rewards.share.
+// character of `level`: the duels' tiers in a league of that share, at
+// rewards.share.
 /**
  * @param {number} level
  * @param {Content} content
+ * @param {number} [leaguePart]
  * @returns {({ from: number, to: number | null } & TeamReward)[]}
  */
-export const teamArenaRewardTiers = (level, content) => arenaRewardTiers(level, content).map((tier) => ({ ...tier, ...shareOf(tier, content) }));
+export const teamArenaRewardTiers = (level, content, leaguePart = 1) => arenaRewardTiers(level, content, leaguePart).map((tier) => ({ ...tier, ...shareOf(tier, content) }));

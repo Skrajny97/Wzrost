@@ -881,7 +881,7 @@ Autor zauważył dwie postacie o tym samym imieniu na dwóch kontach i poprosił
     - ekran jedzie od 0,9 do 2,2 s, zależnie od odległości, łagodnie na początku i na końcu,
     - podświetlenie płynie z miejsca poprzedniego pergaminu do następnego razem z ekranem, co najmniej 0,7 s, także na tym samym ekranie,
     - dopiero potem wchodzi narrator i rozwija się pergamin.
-5. **Instalacja na iPhonie** (uwaga testerki). W nowym Safari „Udostępnij” jest w menu strony, pod kreseczkami obok adresu, a nie pod „…”. Instrukcja wymienia teraz kreseczki, a trzy kropki zostały jako wariant ze starszych wersji. Tak samo przy nazwie pozycji: „Do ekranu początkowego” albo „Dodaj do ekranu początkowego”.
+5. **Instalacja na iPhonie** (uwaga testerki). W nowym Safari „Udostępnij” jest w menu strony, pod kreseczkami obok adresu, a nie pod „…”. Instrukcja wymienia teraz kreseczki, a trzy kropki zostały jako wariant ze starszych wersji. Tak samo przy nazwie pozycji: „Do ekranu początkowego” albo „Dodaj do ekranu początkowego”. *Poprawione 23.12.2026 według tego, co pokazują iPhone’y w symulatorze Apple: pozycja nazywa się „Do ekranu głównego” (iOS 18, 26 i 27), „Udostępnij” jest na dole ekranu (18), pod „…” po prawej stronie adresu (26) albo pod kreseczkami po lewej (27). Starszych systemów nie dało się obejrzeć, dlatego krok podaje też znak przy pozycji: kwadrat z plusem.*
 6. **Następne miejsce czeka na koniec poprzedniego.** Po „Dalej” gra zapisuje przeczytany pergamin, a odpowiedź serwera wywoływała następne miejsce, zanim pergamin się zwinął. Stąd skok podświetlenia i ekranu, wyraźniejszy przy wolnej sieci w telefonie. Zwijający się pergamin sam teraz uruchamia następną kwestię.
 
 ## Kamera narratora i przełącznik animacji (24.10.2026)
@@ -22418,3 +22418,39 @@ Autor: „w ogóle wszędzie z takich hiperlinków trzeba zrezygnować i dać ł
 2. **„Bezpieczniej: …” i podpowiedź o „Unikaj…”** na ekranie miejsca to też małe przyciski, a „Pomiń wprowadzenie” ma ramkę na pergaminie narratora.
 3. **Podkreślone zostają** adresy, które autor i gracze piszą na czacie i w „Co nowego?”, strony prawne w zdaniach (Regulamin, Polityka prywatności) i „zbuduj Kwatery w obozie” w Karczmie, bo o to podkreślenie prosił autor. Linki mają kolor Systemu zamiast niebieskiego i fioletowego z przeglądarki.
 4. **Test:** `test/client.test.js` pilnuje, żeby w stylach gry nie przybyło podkreślonych odnośników.
+
+## Węższe ligi na Arenie, także w drużynach i kartach (0.8.66, 23.12.2026)
+
+Gracz: „Może by tak mniejszy zasięg poziomów poszczególnych lig? Obecnie jest 47–88 (u mnie), a myślę że lepiej pasowałoby maksymalnie 20 poziomów różnicy, a jak będzie więcej graczy to co 10. No i w grach karcianych też przydałoby się jakiekolwiek rozdzielenie graczy ze względu na poziom”. Autor przekazał to i dopisał: „W drużynach podobnie”. Od teraz wszystkie trzy tabele tygodnia mają ligi według jednej zasady. Zastępuje ona cztery równe ligi pojedynków (1707 B) i jedną tabelę w drużynach i kartach.
+
+1. **Spis** (`tools/arena-leagues-census.mjs`, „Ligi Areny w liczbach”, na gałęzi roboczej). W tygodniu od 21.12 (do środy) walczyło 148 postaci w pojedynkach, 85 w drużynach i 76 w kartach. Ligi pojedynków obejmowały około 110, 100, 40 i 20 poziomów, a tabele drużyn i kart około 270. Do 80. poziomu na każde 20 poziomów przypada od 18 do 28 postaci, a między 80. a 240. najwyżej 12.
+2. **Zasada** (`cutLeagues` w `src/engine/arena-leagues.js`, liczby w `arena.leagues` w `data/settlement.json`). Granice lig stoją co 10 poziomów. Gra dzieli tabelę tak, żeby w każdej lidze było co najmniej 12 postaci, a postacie miały wokół siebie jak najmniej poziomów (suma postaci razy rozpiętość ich ligi). Liga na 20 poziomów jest dość wąska i dzieli się na 10 i 10 tylko w tłoku, od 24 postaci w dziesiątce. Tam, gdzie graczy jest mało, liga bierze kolejne dziesiątki, aż ma 12 postaci, więc wyżej obejmuje dziś od 30 do 60 poziomów. Lig jest tyle, ile wyjdzie, a nazwy (Liga I, II, … XII) tworzy kod.
+3. **Ligi stoją przez cały tydzień.** Ustalają się przy pierwszym wejściu na Arenę po północy w poniedziałek, z postaci, które walczyły w poprzednim tygodniu, na ich obecnych poziomach (tabela `arena_leagues`, migracja 0293). Dlatego gracz zna swoją ligę jeszcze przed pierwszą walką, a nowi gracze nie przesuwają nikogo do innej ligi. Granice się nie ruszają: liga może się tylko podzielić na węższe, gdy ma dość własnych postaci z tego tygodnia. W spisie wychodzi najwyżej kilka podziałów na tydzień, głównie w najniższej lidze, do której dochodzą nowi.
+4. **Liczy się poziom z pierwszej walki tygodnia** (`week_level`), więc awans w środku tygodnia nie przenosi do innej ligi. Tabela pokazuje poziom obecny. Wcześniej liczył się poziom z chwili zamknięcia tabeli.
+5. **Nagrody.** W Lidze I za to samo miejsce jest tyle, co dotąd, na każdej z trzech Aren. Złoto i przedmiot za podium są w każdej lidze takie same, a Punkty Systemu spadają od całości w Lidze I do ćwierci w ostatniej, u góry powoli, a niżej szybciej (`leagueShare`, `shareCurve` 2). Gdy lig jest najwyżej cztery, udział nie jest mniejszy niż w dawnych czterech. Suma nagród z tygodnia od 21.12 w całej grze:
+
+| | Dotąd | Teraz |
+|---|---|---|
+| Lig (pojedynki, drużyny, karty) | 4, 1, 1 | 9, 6, 5 |
+| Punkty Systemu | 1647 | 2479 |
+| Złoto | 3,8 mln | 5,8 mln |
+| Przedmioty za podium | 6 legendarnych i 12 epickich | 20 legendarnych i 40 epickich |
+
+6. **Wybór autora, 23.12.2026: 3411 A i 3412 A.** 3411 A to powolny spadek Punktów Systemu u góry, a 3412 A pełne podium w każdej lidze, także w drużynach i kartach. Tańsze warianty odpadły. Przy równym spadku Punktów Systemu (`shareCurve` 1) suma to 2123, ale w pojedynkach 81 ze 148 postaci miałoby za to samo 1. miejsce mniej niż dotąd, najwięcej o 7 punktów. Teraz ma tak 17, najwięcej o 2. Różnica to około 5 Punktów Systemu tygodniowo na postać, tyle co jedna dzienna skrzynia narratora. 14 legendarnych i 28 epickich przedmiotów więcej to około 3% i 2% tego, co gracze znajdują w tydzień (z ostatnich 7 dni mają jeszcze 536 legendarnych i 1497 epickich).
+7. **Karty też według poziomu postaci.** Siła talii idzie za poziomem: korelacja 0,85, a samej kolejności 0,92. W lidze talie różnią się o połowę mniej niż w całej tabeli. Partie z rywalem o ponad 100 poziomów niższym wygrywa 80% wyzywających, z rywalem o 50–100 poziomów wyższym 33%, a przy podobnym poziomie 52%.
+8. **Tygodnie sprzed zmiany.** Tydzień, który trwa przy wdrożeniu, dostaje ligi od razu, z postaci obu tygodni, i na nich się zamyka. Nieodebrane nagrody zamkniętych tygodni się nie zmieniają: pojedynki mają dawny udział swojej ligi, a drużyny i karty całą nagrodę.
+9. **Teksty.** „Liga VI · poziomy postaci 61–80” i „Nagrody tygodnia: Liga VI” stoją teraz nad wszystkimi trzema tabelami, w wyglądzie tabeli pojedynków, a liga jest też przy miejscu na tablicy i przy nagrodzie do odebrania. Najwyższa liga nie ma końca („261+”). „Jak to działa?” ma wspólne trzy akapity o ligach (`leagueRules`). Poprawione też FAQ o Arenie. Osiągnięcie „Na podium” liczy, jak dotąd, tylko ligi pojedynków.
+10. **Bez zmian:** oceny, sezony i liczba walk. Rywale w drużynach i kartach: zob. następny wpis (3413 A).
+11. **Kod:** `src/engine/arena-leagues.js`, `src/server/arena-leagues.js` (jeden dla trzech Aren) i `src/client/arena-league.js`. **Testy:** `test/arena-leagues.test.js`. Obejrzane na 320, 390, 1366 i 1920 px.
+
+## Rywale z podobnego poziomu w drużynach i kartach (3413 A, 0.8.66, 23.12.2026)
+
+Autor, 23.12.2026, wybrał 3413 A: w drużynach i kartach gra losuje rywali z podobnego poziomu, tak jak w pojedynkach (1706 A).
+
+1. **Dlaczego.** Dotąd liczyła się tam tylko ocena. Połowa partii kart z ostatnich dwóch tygodni to gra z rywalem o ponad 50 poziomów wyższym albo niższym, a z rywalem o ponad 100 poziomów niższym wyzywający wygrywał w 80%.
+2. **Jedna zasada na trzech Arenach** (`rivalCandidates` w `src/server/arena-rivals.js`). Trzech rywali gra losuje z 12 postaci o ocenie najbliższej ocenie gracza, ale tylko z tych, których poziom różni się najwyżej o 10% wyższego z dwóch poziomów, a u niskich poziomów o 5 poziomów. Gdy takich jest mniej niż 12, dopełniają je najbliżsi poziomem, więc nikt nie zostaje bez rywali. Liczby są wspólne (`arena.rivals.levelShare` i `levelMin` w `data/settlement.json`).
+3. **Czy starcza rywali** (spis „Ligi Areny w liczbach”). Gra losuje ze wszystkich postaci od 25. poziomu, a nie tylko z tabeli tygodnia: jest ich 489, z drużyną 296. Szerzej trzeba szukać u 4 ze 108 grających drużynami i u 3 z 94 grających w karty, między 100. a 200. i powyżej 260. poziomu. Najdalszy rywal w puli różni się u nich średnio o 12–13% poziomu zamiast o 10%. Mniej niż trzech bliskich rywali nie ma nikt.
+4. **Co się zmienia.** Różnica poziomów w puli spada średnio z 31 do 8 w drużynach i z 51 do 7 w kartach. Różnica ocen rośnie trochę: z 25 do 38 i z 15 do 36.
+5. **Od razu po wdrożeniu.** Rywale wylosowani wcześniej znikają (migracja 0293), a gra losuje nowych przy pierwszym wejściu. Rozpoczęta partia kart toczy się dalej.
+6. **Bez zmian:** zmiany ocen, „Losuj innych”, wybór rywala przy „Walcz {count} razy” i „Rozegraj pozostałe partie”, talia, którą broni się postać bez własnej, i postacie z tabeli drużyn, które zostały bez towarzyszy. Z taliami gry (Szczęsny, mieszkańcy Osady) gra się w Salonie Gier, a nie na Arenie.
+7. **Teksty.** „Jak to działa?” w drużynach i kartach mówi teraz, jak w pojedynkach, o rywalach „z podobnego poziomu i o podobnej ocenie”. **Testy:** `test/arena-rivals.test.js`.

@@ -12,12 +12,12 @@
 // rating of its own from rating.start, moved as in chess (Elo), the
 // attacker's by attackK and the defender's by the smaller defenceK, never
 // below rating.floor; matchesPerDay matches a Polish day, each counted at
-// its start; three rivals of a similar rating, drawn anew with "Losuj
-// innych" a few times a day; the week's table, frozen on Monday at Polish
-// midnight, with rewards of rewards.share of the duels' (the author's 900 A:
-// half); the season a month. What a match puts at stake is fixed at its
-// start (cardRatingStakes) and moves the ratings at its end. Pure: the
-// server gives the time and the seeds.
+// its start; three rivals of a near level and a similar rating, drawn anew
+// with "Losuj innych" a few times a day; the week's table, frozen on Monday
+// at Polish midnight, with rewards of rewards.share of the duels' (the
+// author's 900 A: half); the season a month. What a match puts at stake is
+// fixed at its start (cardRatingStakes) and moves the ratings at its end.
+// Pure: the server gives the time and the seeds.
 
 import { cardStrength, cardType } from './cards.js';
 import { arenaDay, arenaReward, arenaRewardTiers } from './pvp-arena.js';
@@ -237,23 +237,27 @@ function shareOf({ systemPoints, gold, itemRarity }, content) {
 }
 
 // The reward of a place on a week's card table for a character of `level`:
-// the duels' reward of that place (arenaReward), at rewards.share.
+// the duels' reward of that place (arenaReward) at its league's share
+// (`leaguePart`, leagueShare in arena-leagues.js), at rewards.share.
 /**
  * @param {number} place
  * @param {number} level
  * @param {Content} content
+ * @param {number} [leaguePart]
  * @returns {CardReward | null}
  */
-export function cardArenaReward(place, level, content) {
-  const reward = arenaReward(place, level, content);
+export function cardArenaReward(place, level, content, leaguePart = 1) {
+  const reward = arenaReward(place, level, content, leaguePart);
   return reward && shareOf(reward, content);
 }
 
 // The tiers of the card table's rewards with the places each covers, for a
-// character of `level`: the duels' tiers at rewards.share.
+// character of `level`: the duels' tiers in a league of that share, at
+// rewards.share.
 /**
  * @param {number} level
  * @param {Content} content
+ * @param {number} [leaguePart]
  * @returns {({ from: number, to: number | null } & CardReward)[]}
  */
-export const cardArenaRewardTiers = (level, content) => arenaRewardTiers(level, content).map((tier) => ({ ...tier, ...shareOf(tier, content) }));
+export const cardArenaRewardTiers = (level, content, leaguePart = 1) => arenaRewardTiers(level, content, leaguePart).map((tier) => ({ ...tier, ...shareOf(tier, content) }));

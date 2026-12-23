@@ -928,7 +928,7 @@
             "count": { "type": "integer", "minimum": 1, "description": "Ilu rywali do wyboru." },
             "pool": { "type": "integer", "minimum": 1, "description": "Spośród ilu postaci o najbliższej ocenie się ich losuje." },
             "rerollsPerDay": { "type": "integer", "minimum": 1, "description": "Ile razy dziennie (od północy czasu polskiego) gracz może wylosować innych rywali przyciskiem „Losuj innych” (874)." },
-            "levelShare": { "type": "number", "exclusiveMinimum": 0, "description": "Pula rywali tylko spośród postaci, których poziom różni się najwyżej o taką część wyższego z dwóch poziomów (1706 A, 12.12.2026: 10%); gdy takich jest za mało, pulę dopełniają najbliżsi poziomem." },
+            "levelShare": { "type": "number", "exclusiveMinimum": 0, "description": "Pula rywali, na wszystkich trzech Arenach (w drużynach i kartach od 3413 A, 23.12.2026), tylko spośród postaci, których poziom różni się najwyżej o taką część wyższego z dwóch poziomów (1706 A, 12.12.2026: 10%); gdy takich jest za mało, pulę dopełniają najbliżsi poziomem." },
             "levelMin": { "type": "integer", "minimum": 0, "description": "Przy niskich poziomach różnica poziomów w puli rywali może być i tak co najmniej taka (1706 A: 5 poziomów)." },
             "seriesSamples": { "type": "integer", "minimum": 1, "description": "Przy „Walcz N razy” każdą walkę po pierwszej gra toczy z tym z rywali, z którym średnio zgarnie się najwięcej punktów oceny (#322). Szanse z każdym rywalem liczy z tylu próbnych pojedynków." }
           }
@@ -990,11 +990,16 @@
         "leagues": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["minSize", "systemPointShares"],
-          "description": "Ligi tabeli tygodnia pojedynków (1707 B, 12.12.2026; weekLeagues w src/engine/pvp-arena.js): tabela dzieli się po równo według poziomu postaci na tyle lig, ile udziałów ma systemPointShares, Liga I to najwyższe poziomy; przy małej tabeli lig jest mniej, tak żeby w każdej było co najmniej minSize postaci (zawsze co najmniej jedna). W lidze miejsca idą według oceny, a nagrody z rewards, z Punktami Systemu w udziale ligi (zaokrąglonymi); złoto i przedmioty jak w Lidze I. Nazwy lig: texts.leagues.",
+          "required": ["minSize", "step", "span", "crowd", "lastShare", "shareStep", "shareCurve"],
+          "description": "Ligi tabel tygodnia: pojedynków, drużyn i kart (0.8.65; cutLeagues i leagueShare w src/engine/arena-leagues.js, src/server/arena-leagues.js; wcześniej cztery równe ligi tylko w pojedynkach, 1707 B). Poziomy dzielą się co step na ligi tak wąskie, jak się da, z co najmniej minSize postaciami w każdej; Liga I to najwyższe poziomy. W lidze miejsca idą według oceny, a nagrody z rewards, z Punktami Systemu w udziale ligi (zaokrąglonymi); złoto i przedmioty jak w Lidze I. Nazwa ligi: texts.leagueName.",
           "properties": {
-            "minSize": { "type": "integer", "minimum": 1, "description": "Najmniej postaci w lidze przy małej tabeli (w grze 10)." },
-            "systemPointShares": { "type": "array", "minItems": 1, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }, "description": "Udział Punktów Systemu z rewards w każdej lidze, od Ligi I (1707 B: 1, trzy czwarte, połowa, ćwierć)." }
+            "minSize": { "type": "integer", "minimum": 1, "description": "Najmniej postaci w lidze, gdy się ustala (w grze 12)." },
+            "step": { "type": "integer", "minimum": 1, "description": "Co ile poziomów może być granica ligi (w grze 10)." },
+            "span": { "type": "integer", "minimum": 1, "description": "Ile poziomów obejmuje liga, której nie trzeba już dzielić (w grze 20)." },
+            "crowd": { "type": "integer", "minimum": 1, "description": "Od ilu postaci liga może być węższa niż span (w grze 24, na 10 poziomów)." },
+            "lastShare": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Udział Punktów Systemu z rewards w ostatniej lidze; w Lidze I cały (w grze ćwierć)." },
+            "shareStep": { "type": "number", "minimum": 0, "maximum": 1, "description": "Przy małej liczbie lig: udział ligi nie jest mniejszy niż 1 minus tyle za każdą ligę w dół (w grze ćwierć, jak w dawnych czterech ligach pojedynków)." },
+            "shareCurve": { "type": "number", "minimum": 1, "description": "Jak udział spada od Ligi I do ostatniej: potęga drogi w dół. 1: w każdej lidze o tyle samo, 2 (w grze): u góry powoli, niżej szybciej, żeby prawie nikt nie dostawał za to samo miejsce mniej niż w dawnych czterech ligach pojedynków." }
           }
         },
         "keepDays": { "type": "integer", "minimum": 1 },
@@ -1026,7 +1031,7 @@
             "intro", "rules", "rerollRule", "ratingRules", "tableRules", "rating", "place", "noPlace", "fightsLeft", "used", "rivals", "noRivals", "rival", "stake", "fight",
             "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "limitWin", "limitDraw", "defences", "defencesNew", "noDefences", "defenceNew",
             "defenceTitle", "noReplay", "defenceWin", "defenceLoss", "defenceDraw", "tabFights", "tabTable",
-            "tableEnds", "tableEmpty", "ownPlace", "leagues", "league", "rewards", "rewardsLeague", "tierOne", "tierMany", "tierRest", "due", "dueLeague", "claim", "claimed", "rewardItem", "itemToBag", "bagFull", "season", "locked", "gone", "noReward"
+            "tableEnds", "tableEmpty", "ownPlace", "leagueName", "league", "leagueRules", "rewards", "rewardsLeague", "tierOne", "tierMany", "tierRest", "due", "dueLeague", "claim", "claimed", "rewardItem", "itemToBag", "bagFull", "season", "locked", "gone", "noReward"
           ],
           "additionalProperties": {
             "anyOf": [
@@ -1051,7 +1056,7 @@
               "required": ["count", "pool", "rerollsPerDay"],
               "properties": {
                 "count": { "type": "integer", "minimum": 1, "description": "Ilu rywali do wyboru." },
-                "pool": { "type": "integer", "minimum": 1, "description": "Spośród ilu postaci z ułożoną talią o najbliższej ocenie kart się ich losuje." },
+                "pool": { "type": "integer", "minimum": 1, "description": "Spośród ilu postaci z podobnego poziomu (arena.rivals.levelShare) o najbliższej ocenie kart się ich losuje." },
                 "rerollsPerDay": { "type": "integer", "minimum": 1, "description": "Ile razy dziennie gracz może wylosować innych rywali („Losuj innych”)." }
               }
             },
@@ -1098,7 +1103,7 @@
                 "tab", "boardDuels", "boardCards", "intro", "rating", "place", "noPlace", "matchesLeft", "used", "deck", "strength", "typeCount", "deckNote", "noStarter", "noDeck", "noDeckPlay",
                 "defences", "defencesNew", "noDefences", "defenceNew", "defenceWin", "defenceLoss", "defenceDraw", "rivals", "noRivals", "rival", "stake", "play", "reroll", "rerollsUsed", "noOthers",
                 "gone", "running", "noMatch", "rivalHero", "rivalHeroUsed", "rivalSkillNow", "rivalSkillUsed", "divider", "aim", "surrender", "endWith", "endRating", "endChange",
-                "tableEnds", "tableEmpty", "ownPlace", "column", "rewards", "rewardsNote", "tierOne", "tierMany", "tierRest", "due", "claim", "claimed", "noReward", "season", "rules", "tableRules"
+                "tableEnds", "tableEmpty", "ownPlace", "column", "rewards", "rewardsLeague", "rewardsNote", "tierOne", "tierMany", "tierRest", "due", "dueLeague", "claim", "claimed", "noReward", "season", "rules", "tableRules"
               ],
               "additionalProperties": {
                 "anyOf": [
@@ -1152,7 +1157,7 @@
                 "pool": {
                   "type": "integer",
                   "minimum": 1,
-                  "description": "Spośród ilu postaci z drużyną o najbliższej ocenie drużyny się je losuje."
+                  "description": "Spośród ilu postaci z drużyną, z podobnego poziomu (arena.rivals.levelShare), o najbliższej ocenie drużyny się je losuje."
                 },
                 "rerollsPerDay": {
                   "type": "integer",
@@ -1283,7 +1288,7 @@
             },
             "texts": {
               "type": "object",
-              "required": ["tab", "board", "boardDuels", "intro", "team", "teamNote", "noTeam", "rules", "rerollRule", "ratingRules", "tableRules", "rating", "place", "noPlace", "fightsLeft", "used", "rivals", "noRivals", "rival", "rivalTeam", "rivalTeamFemale", "rivalMate", "rivalMateFemale", "rivalAlone", "stake", "fight", "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "limitWin", "limitDraw", "defences", "defencesNew", "noDefences", "defenceNew", "defenceTitle", "noReplay", "defenceWin", "defenceLoss", "defenceDraw", "tableEnds", "tableEmpty", "ownPlace", "rewards", "rewardsNote", "tierOne", "tierMany", "tierRest", "due", "claim", "claimed", "season", "locked", "gone", "noReward"],
+              "required": ["tab", "board", "boardDuels", "intro", "team", "teamNote", "noTeam", "rules", "rerollRule", "ratingRules", "tableRules", "rating", "place", "noPlace", "fightsLeft", "used", "rivals", "noRivals", "rival", "rivalTeam", "rivalTeamFemale", "rivalMate", "rivalMateFemale", "rivalAlone", "stake", "fight", "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "limitWin", "limitDraw", "defences", "defencesNew", "noDefences", "defenceNew", "defenceTitle", "noReplay", "defenceWin", "defenceLoss", "defenceDraw", "tableEnds", "tableEmpty", "ownPlace", "rewards", "rewardsLeague", "rewardsNote", "tierOne", "tierMany", "tierRest", "due", "dueLeague", "claim", "claimed", "season", "locked", "gone", "noReward"],
               "additionalProperties": {
                 "anyOf": [
                   { "type": "string", "minLength": 1 },
