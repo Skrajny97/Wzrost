@@ -52,7 +52,8 @@
           }
         ]
       },
-      "care": "Really, the whole room? Then I'll sweep it first."
+      "care": "Really, the whole room? Then I'll sweep it first.",
+      "sits": "Twardosz said nobody works the forge today. I checked that the hearth is out. Twice."
     },
     "stronislawa": {
       "lines": {
@@ -105,7 +106,8 @@
           }
         ]
       },
-      "care": "I look after everything here anyway. But it's nice of you to say so."
+      "care": "I look after everything here anyway. But it's nice of you to say so.",
+      "sits": "Today I just sit and eat. Well, maybe I'll look into the pot once."
     },
     "dobrochna": {
       "lines": {
@@ -158,7 +160,8 @@
           }
         ]
       },
-      "care": "All right. From tomorrow nobody starts work before I've looked at the ceiling."
+      "care": "All right. From tomorrow nobody starts work before I've looked at the ceiling.",
+      "sits": "Underground you can't see that it's evening. Good thing somebody came down for me, or I'd have dug till morning."
     },
     "dzierzka": {
       "lines": {
@@ -211,7 +214,8 @@
           }
         ]
       },
-      "care": "A room isn't a wagon, but it has a roof too. I'll manage."
+      "care": "A room isn't a wagon, but it has a roof too. I'll manage.",
+      "sits": "I took the mare half of my bread. It's her feast too."
     },
     "nawojka": {
       "lines": {
@@ -264,7 +268,8 @@
           }
         ]
       },
-      "care": "I'll see that everybody gets their sleep. I know three different teas for that."
+      "care": "I'll see that everybody gets their sleep. I know three different teas for that.",
+      "sits": "I've brought tea in a jug. This time I wrote on it what's inside."
     },
     "mszczuj": {
       "lines": {
@@ -316,7 +321,8 @@
           }
         ]
       },
-      "care": "All right. You can see when somebody is tired. You don't have to hear it."
+      "care": "All right. You can see when somebody is tired. You don't have to hear it.",
+      "sits": "I can't hear them singing. I look at their faces, and I don't think I'm missing anything."
     },
     "goworek": {
       "lines": {
@@ -368,7 +374,8 @@
           }
         ]
       },
-      "care": "It'll be so tidy here that nobody will believe me."
+      "care": "It'll be so tidy here that nobody will believe me.",
+      "sits": "That fish on the table is from me. It was bigger, it just shrank in the oven."
     },
     "przeclaw": {
       "lines": {
@@ -421,7 +428,8 @@
           }
         ]
       },
-      "care": "I've counted everything and written it down. You can sleep in peace."
+      "care": "I've counted everything and written it down. You can sleep in peace.",
+      "sits": "I counted the bowls and there was one too many. Then I saw you, and now it adds up."
     },
     "pakoslawa": {
       "lines": {
@@ -473,7 +481,8 @@
           }
         ]
       },
-      "care": "I'll look after it as if it were mine. And I look after what's mine better than after what's borrowed."
+      "care": "I'll look after it as if it were mine. And I look after what's mine better than after what's borrowed.",
+      "sits": "I borrowed these benches, and the tablecloth too. Remind me tomorrow that I have to give them back."
     },
     "zegota": {
       "lines": {
@@ -526,7 +535,8 @@
           }
         ]
       },
-      "care": "I'll remember one room. I'll hang my cap on the door."
+      "care": "I'll remember one room. I'll hang my cap on the door.",
+      "sits": "I found the way at once, because you can see the fire from far off. You should light it every day."
     },
     "mikora": {
       "lines": {
@@ -577,7 +587,8 @@
           }
         ]
       },
-      "care": "I'll write on the door who sleeps when. At least I won't lose the door."
+      "care": "I'll write on the door who sleeps when. At least I won't lose the door.",
+      "sits": "I haven't added anything to the jugs. Everybody keeps asking me about it today."
     },
     "wojslaw": {
       "lines": {
@@ -629,7 +640,8 @@
           }
         ]
       },
-      "care": "Nothing will go to waste here under my eye. Not even a nail."
+      "care": "Nothing will go to waste here under my eye. Not even a nail.",
+      "sits": "Everything's free and there's nobody to haggle with. I don't know what to do with myself."
     },
     "twardosz": {
       "asks": {
@@ -645,7 +657,8 @@
         }
       },
       "starts": "Let them come. For a month I'll forge more slowly, because everything has to be shown.",
-      "ends": "There was nothing for me to correct at the anvil yesterday. The learning is over."
+      "ends": "There was nothing for me to correct at the anvil yesterday. The learning is over.",
+      "sits": "My hammer stayed in the forge, and I don't know what to do with my hands. Pass me the bread, I'll slice it."
     },
     "wiesna": {
       "asks": {
@@ -660,7 +673,8 @@
         }
       },
       "starts": "I'll gladly show what is good for what. Everybody knows nettles at once, the rest takes longer.",
-      "ends": "I put ten jars without labels on the table. All of them were named right."
+      "ends": "I put ten jars without labels on the table. All of them were named right.",
+      "sits": "Leave me a piece with the crust. Since I was a child I've eaten only the crusts of bread."
     },
     "jarogniew": {
       "asks": {
@@ -676,7 +690,8 @@
         }
       },
       "starts": "We'll start with walking quietly. That takes the longest.",
-      "ends": "In the forest today I heard no steps behind me. I thought I'd been left alone."
+      "ends": "In the forest today I heard no steps behind me. I thought I'd been left alone.",
+      "sits": "All day long I sit quietly so as not to scare the game. Today I can laugh out loud."
     },
     "sobieslawa": {
       "asks": {
@@ -692,7 +707,8 @@
         }
       },
       "starts": "Weighing comes first. Whoever can't weigh can't sell.",
-      "ends": "We sold a whole wagon of flour today and nobody asked me about the price."
+      "ends": "We sold a whole wagon of flour today and nobody asked me about the price.",
+      "sits": "Not a word about trade today. I'll ask you about the wagon tomorrow morning."
     }
   },
   "troubles": {
@@ -1035,6 +1051,260 @@
     "deep-mine": {
       "name": "Deep mine",
       "gives": "The Mine Gallery gives twice as much, and you choose any gem or ore you know."
+    }
+  },
+  "feasts": {
+    "gromnice": {
+      "name": "Candle Night",
+      "what": "Everybody lights a candle and carries it to their room.",
+      "gives": "For a week nothing breaks on the glade and nobody falls ill."
+    },
+    "jare-gody": {
+      "name": "Spring Feast",
+      "what": "You drown the straw Marzanna, and then everybody paints eggs.",
+      "gives": "Everybody gets up rested, and for a week they get tired two days later."
+    },
+    "green-feast": {
+      "name": "Green Feast",
+      "what": "You nail green branches over the doors.",
+      "gives": "For a week the Herb Room, the Drying Loft and the Granary give half as much again."
+    },
+    "kupala-night": {
+      "name": "Kupala Night",
+      "what": "You weave wreaths and jump over the fire.",
+      "gives": "Choose two people. From this evening they are friends."
+    },
+    "perun-day": {
+      "name": "Perun's Day",
+      "what": "You light a great fire, so that lightning keeps away from the huts.",
+      "gives": "For a week everybody works a fifth faster."
+    },
+    "harvest": {
+      "name": "Harvest Home",
+      "what": "You put a wreath of wheat and bread from the new flour on the table.",
+      "gives": "The Merchants give a quarter more for the whole next wagon."
+    },
+    "dziady": {
+      "name": "Forefathers' Night",
+      "what": "You light candles and set a bowl on the table for those who are gone.",
+      "gives": "You sit together till late. After this evening everybody likes you more."
+    },
+    "szczodre-gody": {
+      "name": "Generous Feast",
+      "what": "You go carolling from room to room.",
+      "gives": "Everybody gives you something they have made themselves."
+    }
+  },
+  "leaves": {
+    "second-trail": {
+      "name": "Second trail",
+      "text": "The Watchtower tracks two creatures for you at once.",
+      "today": "1 creature tracked",
+      "with": "2 creatures tracked",
+      "where": "Combat, before you set out"
+    },
+    "elite-mark": {
+      "name": "Trace of an elite",
+      "text": "On the map you see where it is easier to meet an elite or a champion today.",
+      "today": "You guess from the innkeeper's rumour",
+      "with": "A mark by the place on the map",
+      "where": "Combat, Exploration"
+    },
+    "own-posters": {
+      "name": "Your wanted posters",
+      "text": "You choose the land of today's wanted posters yourself.",
+      "today": "3 posters from places the game chose",
+      "with": "3 posters from your land",
+      "where": "Settlement"
+    },
+    "sure-trophy": {
+      "name": "Certain trophy",
+      "text": "You get a creature's trophy in your 40th won fight with it at the latest.",
+      "today": "1 chance in 20 every time",
+      "with": "After 40 fights at the latest",
+      "where": "Encyclopedia, Trophies"
+    },
+    "saved-loot": {
+      "name": "Saved loot",
+      "text": "After a defeat you keep a quarter of the loot of an exploration.",
+      "today": "4000 gold is lost",
+      "with": "1000 gold stays",
+      "where": "Exploration report"
+    },
+    "sixth-hunt": {
+      "name": "Sixth hunt",
+      "text": "You have 6 Quick Hunts and 6 Lightning Hunts.",
+      "today": "5 and 5",
+      "with": "6 and 6",
+      "where": "Combat"
+    },
+    "transfer": {
+      "name": "Carried over",
+      "text": "You carry an upgrade over from an old item to a new one of the same kind.",
+      "today": "A new helmet starts at +0",
+      "with": "After an old +7 it gets +5",
+      "where": "Camp, Anvil"
+    },
+    "thrifty-smith": {
+      "name": "Thrifty smith",
+      "text": "An item in the Workshop costs a quarter fewer parts.",
+      "today": "A level 120 weapon: 18 parts",
+      "with": "14 parts",
+      "where": "Crafting"
+    },
+    "second-copy": {
+      "name": "Second copy",
+      "text": "About every tenth item from the Workshop comes out in two pieces.",
+      "today": "1 sword",
+      "with": "Now and then 2 swords",
+      "where": "Crafting"
+    },
+    "own-affix": {
+      "name": "Chosen property",
+      "text": "Once a day you choose one property of the item you make.",
+      "today": "Epic: 3 random properties",
+      "with": "1 chosen, 2 random",
+      "where": "Crafting"
+    },
+    "quick-scrap": {
+      "name": "Automatic disassembly",
+      "text": "You turn on automatic disassembly and choose which items go to it.",
+      "today": "You put each item aside by hand",
+      "with": "They go to the Disassembly Table by themselves",
+      "where": "Camp, Disassembly Table"
+    },
+    "weekly-gem": {
+      "name": "Gem of the week",
+      "text": "For the order of the week you also get a random gem.",
+      "today": "Gold and reputation",
+      "with": "And a gem, from Quartz to Ruby",
+      "where": "Settlement, Order Board"
+    },
+    "more-beds": {
+      "name": "New plot",
+      "text": "You have one more plot in the System Field.",
+      "today": "16 plots",
+      "with": "17 plots",
+      "where": "Farming"
+    },
+    "second-herb": {
+      "name": "Second herb",
+      "text": "A second herb grows in the Greenhouse too, half as fast.",
+      "today": "Mugwort",
+      "with": "Mugwort and Arnica",
+      "where": "Camp, Greenhouse"
+    },
+    "favourite-herb": {
+      "name": "Lucky gathering",
+      "text": "About every fifth gathering of herbs is doubled.",
+      "today": "45 Mugwort",
+      "with": "90 Mugwort",
+      "where": "Herbalism"
+    },
+    "two-blessings": {
+      "name": "Three blessings",
+      "text": "Once a week the Altar gives you all three blessings at once.",
+      "today": "XP, gold or rarer items",
+      "with": "XP, gold and rarer items",
+      "where": "Camp, System Altar"
+    },
+    "two-meals": {
+      "name": "Two dishes",
+      "text": "You take two different dishes on an exploration.",
+      "today": "1 dish",
+      "with": "2 dishes",
+      "where": "Combat, Exploration"
+    },
+    "hearty-meal": {
+      "name": "Hearty dish",
+      "text": "A dish works twice as long.",
+      "today": "4 hours of exploration",
+      "with": "8 hours, so the whole night",
+      "where": "Combat, Exploration"
+    },
+    "fourth-order": {
+      "name": "Fourth order",
+      "text": "4 usual orders hang on the Board at once.",
+      "today": "3 orders",
+      "with": "4 orders",
+      "where": "Settlement, Order Board"
+    },
+    "chosen-order": {
+      "name": "Orders your way",
+      "text": "You choose what the orders ask for.",
+      "today": "Herbs one time, ore another",
+      "with": "Only fish, if you like",
+      "where": "Settlement, Order Board"
+    },
+    "generous-client": {
+      "name": "Generous client",
+      "text": "About every fifth order pays double.",
+      "today": "900 gold",
+      "with": "1800 gold",
+      "where": "Settlement, Order Board"
+    },
+    "relist": {
+      "name": "Till it sells",
+      "text": "You tick “Put up again automatically until sold” on an offer.",
+      "today": "After a day the goods come back to you",
+      "with": "It hangs until somebody buys it",
+      "where": "Marketplace"
+    },
+    "second-weekly": {
+      "name": "Second order of the week",
+      "text": "You have two orders of the week instead of one.",
+      "today": "1 for about 2400 gold",
+      "with": "2, so about 4800 gold",
+      "where": "Settlement, Order Board"
+    },
+    "legendary-goods": {
+      "name": "Rare goods",
+      "text": "Every week the travelling merchant also sells you a legendary or mythic item.",
+      "today": "Rare and epic",
+      "with": "And one legendary, sometimes mythic",
+      "where": "Marketplace"
+    },
+    "elite-parts": {
+      "name": "Parts from elites",
+      "text": "A beaten elite also leaves a part for Crafting.",
+      "today": "Materials",
+      "with": "Materials and a part",
+      "where": "Exploration report"
+    },
+    "shortcut": {
+      "name": "Shorter way",
+      "text": "Once a day an exploration takes an hour less.",
+      "today": "8 hours",
+      "with": "7 hours, with the loot of 8",
+      "where": "Combat, explorations from 4 hours"
+    },
+    "full-bags": {
+      "name": "Full saddlebags",
+      "text": "From the first exploration of the day you bring half as many materials again.",
+      "today": "14 materials in 8 hours",
+      "with": "21 materials",
+      "where": "Exploration report"
+    },
+    "fourth-try": {
+      "name": "Fourth try",
+      "text": "You have one more try in the Professions' mini-games.",
+      "today": "3 tries",
+      "with": "4 tries",
+      "where": "Professions"
+    },
+    "order-parts": {
+      "name": "Parts for an order",
+      "text": "For every order handed in you also get 3 random parts.",
+      "today": "Gold",
+      "with": "Gold and 3 parts, from Scraps to Bloodstone",
+      "where": "Settlement, Order Board"
+    },
+    "smaller-orders": {
+      "name": "Smaller orders",
+      "text": "Orders ask for half as many herbs, crops and potions, and pay the same.",
+      "today": "14 Mugwort for 400 gold",
+      "with": "7 Mugwort for 400 gold",
+      "where": "Settlement, Order Board"
     }
   }
 }

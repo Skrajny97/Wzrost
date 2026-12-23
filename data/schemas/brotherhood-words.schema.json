@@ -8,7 +8,9 @@
     "people",
     "troubles",
     "roads",
-    "ways"
+    "ways",
+    "feasts",
+    "leaves"
   ],
   "properties": {
     "$comment": {
@@ -144,6 +146,10 @@
           "care": {
             "type": "string",
             "minLength": 1
+          },
+          "sits": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -233,6 +239,68 @@
             "minLength": 1
           },
           "gives": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "feasts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "what",
+          "gives"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1
+          },
+          "gives": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "leaves": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "text",
+          "today",
+          "with",
+          "where"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "today": {
+            "type": "string",
+            "minLength": 1
+          },
+          "with": {
+            "type": "string",
+            "minLength": 1
+          },
+          "where": {
             "type": "string",
             "minLength": 1
           }

@@ -13,7 +13,7 @@
 // the server's.
 
 import { createRng } from './rng.js';
-import { HOUR, atHand, knownKeys, personOf, placeRules, powerOf, stocked, tradesOf, wayPower } from './brotherhood-work.js';
+import { HOUR, areFriends, atHand, knownKeys, personOf, placeRules, powerOf, stocked, tradesOf, wayPower } from './brotherhood-work.js';
 
 /** @typedef {import('./brotherhood-work.js').Content} Content */
 /** @typedef {import('./brotherhood-work.js').Place} Place */
@@ -94,7 +94,7 @@ export function takeRoad(place, way, who, content) {
   return {
     ...place,
     stores: { ...place.stores, food: place.stores.food - food },
-    roads: [...place.roads, { way: open.id, who: going, until, back: false, nth: place.roadsGone, own: going.filter((id) => knowsRoad(place, id, open.trades, content)), haul: powerOf(place, 'haul', content), more: 1 + wayPower(place, 'roadsMore', content) }],
+    roads: [...place.roads, { way: open.id, who: going, until, back: false, nth: place.roadsGone, own: going.filter((id) => knowsRoad(place, id, open.trades, content)), haul: powerOf(place, 'haul', content), more: 1 + wayPower(place, 'roadsMore', content), ...(going.length > 1 && areFriends(place, going[0], going[1], content) && { friends: true }) }],
     roadsGone: place.roadsGone + 1,
     people: { ...place.people, ...Object.fromEntries(going.map((id) => [id, { ...place.people[id], away: until }])) },
   };
@@ -123,12 +123,13 @@ export const roadsEnd = (content) => (place) => {
  * @param {string[]} who
  * @param {string[]} own Those of them whose trade it is.
  * @param {Content} content
+ * @param {boolean} [friends] Whether two of them became friends on the glade.
  */
-export function handsOf(who, own, content) {
+export function handsOf(who, own, content, friends = false) {
   const { other, together } = rulesOf(content);
   const hands = who.reduce((sum, id) => sum + (own.includes(id) ? 1 : other), 0);
   const pair = (/** @type {'friends' | 'quarrels'} */ what) => who.some((id) => who.some((one) => one !== id && personOf(id, content)[what].includes(one)));
-  return hands * (1 + (pair('friends') ? together : 0) - (pair('quarrels') ? together : 0));
+  return hands * (1 + (friends || pair('friends') ? together : 0) - (pair('quarrels') ? together : 0));
 }
 
 /**
@@ -149,15 +150,15 @@ export function beyondKnown(kind, levels, content) {
  * What a finished road has brought a character: goods, and what goes into
  * the house's stores. `mayFind`: the account has had no find this week;
  * `found` tells that it has one now. The same seed always brings the same.
- * @param {Pick<Road, 'way' | 'who' | 'own' | 'nth' | 'haul' | 'more'>} road
+ * @param {Pick<Road, 'way' | 'who' | 'own' | 'nth' | 'haul' | 'more' | 'friends'>} road
  * @param {{ levels: Levels, seed: string, mayFind: boolean }} options
  * @param {Content} content
  * @returns {{ goods: Good[], stores: Partial<Record<HouseStore, number>>, found: boolean }}
  */
-export function roadBrings({ way, who, own, nth, haul, more }, { levels, seed, mayFind }, content) {
+export function roadBrings({ way, who, own, nth, haul, more, friends = false }, { levels, seed, mayFind }, content) {
   const chances = rulesOf(content).find;
   const { gives, find, luck = 1 } = roadOf(way, content);
-  const hands = handsOf(who, own, content) * more;
+  const hands = handsOf(who, own, content, friends) * more;
   const perHour = placeRules(content).wagon.timberPerLevelHour * levels.character;
   const goods = Object.entries(gives.resources ?? {}).map(([key, hours]) => ({ kind: 'resource', key, count: Math.max(1, Math.round(Number(hours) * perHour * hands)) }));
   const stores = Object.fromEntries(Object.entries(gives.house ?? {}).map(([store, count]) => [store, Math.max(1, Math.round(Number(count) * hands * haul))]));

@@ -24,11 +24,11 @@ import { createRng } from './rng.js';
 /** @typedef {'house' | 'you' | 'wagon'} Aim Whom a room works for. */
 /** @typedef {'food' | 'tools' | 'medicine'} HouseStore */
 /** @typedef {{ level: number, aim: Aim, make: string | null, told: boolean, piles: Record<string, number>, gathered: number, round: number, shut?: number, care?: string, home?: boolean }} RoomRecord A room's level, whom it works for and whether the player has said so, the good it makes for the player (null: it makes none), the minutes of work that lie in each good made and not gathered; when it was last gathered and how many times, which is what its next goods hang on; `care`: who looks after it for the player, and `home` whether they have it work for the house now. */
-/** @typedef {{ room: string | null, points: number, tired: number, asleep?: number, bed?: string | null, from?: string | null, talked?: string, choices?: number[], known?: Record<string, string>, away?: number, placed?: boolean, busy?: number, busyAt?: string | null, sick?: number, asked?: string[], said?: string[], trade?: string, learns?: { master: string, hours: number } }} PersonRecord `trade`: the second trade learnt beside a master; `learns`: beside whom they learn one now, and for how many hours so far; `busy` and `sick`: till when they are out on an errand or lie ill, and `busyAt` where: a room, „glade”, or null somewhere out of sight; `asked`: their requests behind the player; `said`: what they have said already, never to be said again; `tired`: the days worked since the last sleep; `asleep`: till when, and in which bedroom (`bed`; null: by the stove of their hut's first room); `from`: the room of somebody who only stands in for one asleep or building; `placed`: the player has already given them a room, or taken one from them. */
+/** @typedef {{ room: string | null, points: number, tired: number, asleep?: number, bed?: string | null, from?: string | null, talked?: string, choices?: number[], known?: Record<string, string>, sat?: boolean, away?: number, placed?: boolean, busy?: number, busyAt?: string | null, sick?: number, asked?: string[], said?: string[], trade?: string, learns?: { master: string, hours: number } }} PersonRecord `trade`: the second trade learnt beside a master; `learns`: beside whom they learn one now, and for how many hours so far; `busy` and `sick`: till when they are out on an errand or lie ill, and `busyAt` where: a room, „glade”, or null somewhere out of sight; `asked`: their requests behind the player; `said`: what they have said already, never to be said again; `tired`: the days worked since the last sleep; `asleep`: till when, and in which bedroom (`bed`; null: by the stove of their hut's first room); `from`: the room of somebody who only stands in for one asleep or building; `placed`: the player has already given them a room, or taken one from them. */
 /** @typedef {'timber' | 'gold' | 'gem'} Cargo What the wagon comes back with. */
 /** @typedef {{ load: number, back: Cargo, until: number | null, comes: { back: Cargo, hours: number } | null, driver: string | null, by?: string | null, dear: string | null, next: string | null, week: number }} Wagon `load`: what lies on it, in hours of exploration gold; `driver`: whom the player wants to drive it, `by` who does while it is away; `dear` and `next`: the kind of goods the Merchants give more for in the week `week` and in the next; `until`: the hour it comes back, null while it stands on the glade; `comes`: what it has brought or is bringing. */
 /** @typedef {{ person: string, id: string, hours: number, done: boolean }} Ask Somebody's request: which of theirs, the hours it has been so as they asked, and whether it is met and they wait to thank. */
-/** @typedef {{ way: string, who: string[], until: number, back: boolean, nth: number, own: string[], haul: number, more: number }} Road Somebody sent into the lands (brotherhood-roads.js): where, who, till when, whether they are back and what they brought waits; `nth`: the how manieth road it is; `haul`: how many times more they bring the house, by the Skład łowców as it was, and `more` of everything, by the Strażnica's way; `own`: those whose trade the road is. */
+/** @typedef {{ way: string, who: string[], until: number, back: boolean, nth: number, own: string[], haul: number, more: number, friends?: boolean }} Road Somebody sent into the lands (brotherhood-roads.js): where, who, till when, whether they are back and what they brought waits; `nth`: the how manieth road it is; `haul`: how many times more they bring the house, by the Skład łowców as it was, and `more` of everything, by the Strażnica's way; `own`: those whose trade the road is. */
 /** @typedef {{ room: string, level: number, until: number, by: string }} Site A work under way and who builds. */
 /**
  * @typedef {object} Place
@@ -59,6 +59,9 @@ import { createRng } from './rng.js';
  * @property {number} works The works finished.
  * @property {Record<string, number>} boughs How far each guild's bough of the oak has grown.
  * @property {Record<string, string>} feasts The year each old feast was last kept under the oak.
+ * @property {{ id: string, beside: string, until: number, week: number }} [feast] The last feast kept: who sat beside the player, till when its evening goes on and till when it helps.
+ * @property {[string, string][]} [friends] Those who became friends on a feast.
+ * @property {string[]} [leaves] The oak's privileges taken.
  * @property {{ id: string, talks: string[], gifts: number, scenes: number }} day What was done on the narrator's day `id`.
  */
 /** @typedef {{ kind: string, key: string, count: number }} Good */
@@ -172,13 +175,41 @@ export const wayOf = (place, hut) => hut.ways.find((/** @type {any} */ way) => w
 
 /**
  * What the huts' ways add of a power (`powers` of each way in the data),
- * those chosen so far together; 0 without any.
+ * those chosen so far together, and the last feast for its week; 0 without
+ * any.
  * @param {Place} place
  * @param {string} name
  * @param {Content} content
  * @returns {number}
  */
-export const wayPower = (place, name, content) => rules(content).huts.reduce((/** @type {number} */ sum, /** @type {any} */ hut) => sum + (wayOf(place, hut)?.powers[name] ?? 0), 0);
+export const wayPower = (place, name, content) => rules(content).huts.reduce((/** @type {number} */ sum, /** @type {any} */ hut) => sum + (wayOf(place, hut)?.powers[name] ?? 0), feastPower(place, name, content));
+
+/**
+ * What the last feast kept under the oak adds of a power, for a week.
+ * @param {Place} place
+ * @param {string} name
+ * @param {Content} content
+ * @returns {number}
+ */
+const feastPower = (place, name, content) => (place.feast && place.feast.week > place.at ? (rules(content).feasts.find((/** @type {any} */ feast) => feast.id === place.feast?.id)?.powers?.[name] ?? 0) : 0);
+
+/**
+ * Whether two people are friends: from of old, or since a feast.
+ * @param {Place} place
+ * @param {string} one
+ * @param {string} other
+ * @param {Content} content
+ */
+export const areFriends = (place, one, other, content) => personOf(one, content).friends.includes(other) || personOf(other, content).friends.includes(one) || (place.friends ?? []).some((pair) => pair.includes(one) && pair.includes(other));
+
+/**
+ * Whether two people have quarrelled.
+ * @param {Place} place
+ * @param {string} one
+ * @param {string} other
+ * @param {Content} content
+ */
+export const haveQuarrelled = (place, one, other, content) => personOf(one, content).quarrels.includes(other) || personOf(other, content).quarrels.includes(one);
 
 /**
  * What a power of the rooms is at the levels they have now (`powers` in the
@@ -209,11 +240,10 @@ export function powerOf(place, name, content) {
  */
 export function moodOf(place, personId, fed, content) {
   const { mood } = rules(content);
-  const person = personOf(personId, content);
   const { room } = place.people[personId];
   const beside = room ? workersOf(place, room).filter((id) => id !== personId) : [];
-  const friends = beside.filter((id) => person.friends.includes(id) || personOf(id, content).friends.includes(personId)).length;
-  const quarrels = beside.filter((id) => person.quarrels.includes(id) || personOf(id, content).quarrels.includes(personId)).length;
+  const friends = beside.filter((id) => areFriends(place, personId, id, content)).length;
+  const quarrels = beside.filter((id) => haveQuarrelled(place, personId, id, content)).length;
   const value = 1 + mood.hungry * (1 - fed) + powerOf(place, 'mood', content) + friends * mood.friend + quarrels * mood.quarrel;
   return Math.min(mood.most, Math.max(mood.least, value));
 }
@@ -255,6 +285,13 @@ export function isHeldBack(place, personId, roomId, content) {
 }
 
 /**
+ * Whether the evening of a feast goes on: everybody is under the oak and no
+ * room works.
+ * @param {Place} place
+ */
+export const atTable = (place) => (place.feast?.until ?? 0) > place.at;
+
+/**
  * The minutes of the player's own work a room does in an hour with the
  * people in it now, `fed` and `sharp` from 0 to 1.
  * @param {Place} place
@@ -264,7 +301,7 @@ export function isHeldBack(place, personId, roomId, content) {
  */
 export function minutesAnHour(place, roomId, { fed, sharp }, content) {
   const record = place.rooms[roomId];
-  if (!record || roomOf(roomId, content).trades.length === 0 || isShut(place, roomId)) return 0;
+  if (!record || roomOf(roomId, content).trades.length === 0 || isShut(place, roomId) || atTable(place)) return 0;
   const { work, rest } = rules(content);
   const tools = (1 - work.blunt * (1 - sharp)) * (place.slowTill > place.at ? 1 - work.blunt : 1);
   const more = (1 + wayPower(place, 'allMore', content)) * (1 + wayPower(place, `more:${roomId}`, content));
@@ -403,7 +440,7 @@ export function workDays(place, content) {
 export function pupilOf(place, masterId, content) {
   const master = personOf(masterId, content);
   const { room } = place.people[masterId];
-  if (!master.master || !room || isShut(place, room)) return null;
+  if (!master.master || !room || isShut(place, room) || atTable(place)) return null;
   return workersOf(place, room).find((id) => place.people[id].learns?.master === masterId) ?? null;
 }
 const teaches = (/** @type {Place} */ place, /** @type {string} */ id, /** @type {Content} */ content) => pupilOf(place, id, content) !== null;
@@ -482,7 +519,7 @@ function hourLater(place, content) {
     // What there is no more room for is not lost: it goes to the house.
     if (left > 1e-9) next = { ...next, stores: stocked(next, forHouse(next, id, left, content), content) };
   }
-  const people = Object.fromEntries(Object.entries(next.people).map(([id, one]) => [id, one.room && atHand(place, id) && !personOf(id, content).master ? { ...one, tired: one.tired + 1 / 24 } : one]));
+  const people = Object.fromEntries(Object.entries(next.people).map(([id, one]) => [id, one.room && atHand(place, id) && !atTable(place) && !personOf(id, content).master ? { ...one, tired: one.tired + 1 / 24 } : one]));
   // A month beside a master makes a second trade.
   const { learning } = rules(content);
   let { taught } = place;
@@ -587,7 +624,7 @@ function hourBegins(place, content) {
   const by = driverOf(next, content);
   if (by && !next.wagon.until && !next.wagon.comes && next.wagon.load > 0) {
     const until = place.at + (wagon.driver.quick.includes(by) ? wagon.driver.quickHours : wagon.driver.hours) * HOUR;
-    next = { ...next, wagon: { ...next.wagon, load: 0, until, by, comes: { back: next.wagon.back, hours: next.wagon.load } }, people: { ...next.people, [by]: { ...next.people[by], away: until } } };
+    next = { ...next, wagon: { ...next.wagon, load: 0, until, by, comes: { back: next.wagon.back, hours: next.wagon.load * (1 + wayPower(next, 'wagonMore', content)) } }, people: { ...next.people, [by]: { ...next.people[by], away: until } } };
   }
   return { ...next, wagon: { ...next.wagon, week, dear: next.wagon.next, next: dearAfter(next, next.wagon.next, week + 1, content) } };
 }

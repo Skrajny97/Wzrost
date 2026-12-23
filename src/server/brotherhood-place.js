@@ -406,7 +406,7 @@ function roadsView(row, place) {
       own: free.filter((id) => tradesOf(place, id, game).some((trade) => way.trades.includes(trade))),
       rests: Boolean(way.rests),
     })),
-    who: free.map((id) => ({ id, friends: free.filter((one) => personOf(id, game).friends.includes(one) || personOf(one, game).friends.includes(id)), quarrels: free.filter((one) => personOf(id, game).quarrels.includes(one) || personOf(one, game).quarrels.includes(id)) })),
+    who: free.map((id) => ({ id, friends: free.filter((one) => one !== id && areFriends(place, id, one, game)), quarrels: free.filter((one) => haveQuarrelled(place, id, one, game)) })),
   };
 }
 

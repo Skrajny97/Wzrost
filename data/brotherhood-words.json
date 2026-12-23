@@ -53,7 +53,8 @@
           }
         ]
       },
-      "care": "Naprawdę cała izba? To ja najpierw zamiotę."
+      "care": "Naprawdę cała izba? To ja najpierw zamiotę.",
+      "sits": "Twardosz powiedział, że dziś nikt nie kuje. Sprawdziłem, czy palenisko zgasło. Dwa razy."
     },
     "stronislawa": {
       "lines": {
@@ -106,7 +107,8 @@
           }
         ]
       },
-      "care": "I tak wszystkiego tu pilnuję. Ale miło, że to mówisz."
+      "care": "I tak wszystkiego tu pilnuję. Ale miło, że to mówisz.",
+      "sits": "Dziś tylko siedzę i jem. No, może zajrzę raz do garnka."
     },
     "dobrochna": {
       "lines": {
@@ -159,7 +161,8 @@
           }
         ]
       },
-      "care": "Dobrze. Od jutra nikt nie zaczyna pracy, zanim nie obejrzę sufitu."
+      "care": "Dobrze. Od jutra nikt nie zaczyna pracy, zanim nie obejrzę sufitu.",
+      "sits": "Pod ziemią nie widać, że już wieczór. Dobrze, że ktoś po mnie zszedł, bo kopałabym do rana."
     },
     "dzierzka": {
       "lines": {
@@ -213,7 +216,8 @@
           }
         ]
       },
-      "care": "Izba to nie wóz, ale też ma dach. Dam sobie radę."
+      "care": "Izba to nie wóz, ale też ma dach. Dam sobie radę.",
+      "sits": "Zaniosłam kobyle pół mojego chleba. Ona też ma dziś święto."
     },
     "nawojka": {
       "lines": {
@@ -266,7 +270,8 @@
           }
         ]
       },
-      "care": "Dopilnuję, żeby każdy się wyspał. Znam na to trzy różne herbaty."
+      "care": "Dopilnuję, żeby każdy się wyspał. Znam na to trzy różne herbaty.",
+      "sits": "Przyniosłam herbatę w dzbanku. Tym razem podpisałam, co w nim jest."
     },
     "mszczuj": {
       "lines": {
@@ -319,7 +324,8 @@
           }
         ]
       },
-      "care": "Dobrze. Kto jest zmęczony, to widać. Nie trzeba tego słyszeć."
+      "care": "Dobrze. Kto jest zmęczony, to widać. Nie trzeba tego słyszeć.",
+      "sits": "Nie słyszę, jak śpiewają. Patrzę na ich miny i chyba nic nie tracę."
     },
     "goworek": {
       "lines": {
@@ -372,7 +378,8 @@
           }
         ]
       },
-      "care": "Będzie tu taki porządek, że nikt mi w to nie uwierzy."
+      "care": "Będzie tu taki porządek, że nikt mi w to nie uwierzy.",
+      "sits": "Ta ryba na stole jest ode mnie. Była większa, tylko skurczyła się w piecu."
     },
     "przeclaw": {
       "lines": {
@@ -425,7 +432,8 @@
           }
         ]
       },
-      "care": "Policzyłem wszystko i zapisałem. Możesz spać spokojnie."
+      "care": "Policzyłem wszystko i zapisałem. Możesz spać spokojnie.",
+      "sits": "Policzyłem miski i wyszła jedna za dużo. Potem zobaczyłem Ciebie i już się zgadza."
     },
     "pakoslawa": {
       "lines": {
@@ -477,7 +485,8 @@
           }
         ]
       },
-      "care": "Przypilnuję jak swojego. A swojego pilnuję lepiej niż pożyczonego."
+      "care": "Przypilnuję jak swojego. A swojego pilnuję lepiej niż pożyczonego.",
+      "sits": "Te ławki pożyczyłam, obrus też. Przypomnij mi jutro, że mam je oddać."
     },
     "zegota": {
       "lines": {
@@ -531,7 +540,8 @@
           }
         ]
       },
-      "care": "Jedną izbę zapamiętam. Zawieszę na drzwiach swoją czapkę."
+      "care": "Jedną izbę zapamiętam. Zawieszę na drzwiach swoją czapkę.",
+      "sits": "Trafiłem od razu, bo ogień widać z daleka. Powinniście go palić codziennie."
     },
     "mikora": {
       "lines": {
@@ -583,7 +593,8 @@
           }
         ]
       },
-      "care": "Zapiszę na drzwiach, kto kiedy śpi. Drzwi przynajmniej nie zgubię."
+      "care": "Zapiszę na drzwiach, kto kiedy śpi. Drzwi przynajmniej nie zgubię.",
+      "sits": "Niczego nie dolewałem do dzbanów. Wszyscy mnie dziś o to pytają."
     },
     "wojslaw": {
       "lines": {
@@ -636,7 +647,8 @@
           }
         ]
       },
-      "care": "Pod moim okiem nic się tu nie zmarnuje. Nawet gwóźdź."
+      "care": "Pod moim okiem nic się tu nie zmarnuje. Nawet gwóźdź.",
+      "sits": "Wszystko za darmo i nie ma się z kim targować. Nie wiem, co ze sobą zrobić."
     },
     "twardosz": {
       "asks": {
@@ -652,7 +664,8 @@
         }
       },
       "starts": "Niech przyjdzie. Przez miesiąc będę kuł wolniej, bo trzeba wszystko pokazać.",
-      "ends": "Wczoraj przy kowadle nie miałem nic do poprawienia. Nauka skończona."
+      "ends": "Wczoraj przy kowadle nie miałem nic do poprawienia. Nauka skończona.",
+      "sits": "Młot został w kuźni i nie wiem, co zrobić z rękami. Podaj mi chleb, to pokroję."
     },
     "wiesna": {
       "asks": {
@@ -667,7 +680,8 @@
         }
       },
       "starts": "Chętnie pokażę, co jest na co. Pokrzywę każdy poznaje od razu, z resztą trwa to dłużej.",
-      "ends": "Postawiłam na stole dziesięć słoików bez podpisów. Wszystkie nazwane dobrze."
+      "ends": "Postawiłam na stole dziesięć słoików bez podpisów. Wszystkie nazwane dobrze.",
+      "sits": "Zostaw mi kawałek ze skórką. Od dziecka wyjadam z chleba same skórki."
     },
     "jarogniew": {
       "asks": {
@@ -683,7 +697,8 @@
         }
       },
       "starts": "Zaczniemy od chodzenia po cichu. To trwa najdłużej.",
-      "ends": "Dziś w lesie nie słyszałem za sobą żadnych kroków. Myślałem, że zostałem sam."
+      "ends": "Dziś w lesie nie słyszałem za sobą żadnych kroków. Myślałem, że zostałem sam.",
+      "sits": "Całymi dniami siedzę cicho, żeby nie spłoszyć zwierzyny. Dziś mogę się pośmiać na głos."
     },
     "sobieslawa": {
       "asks": {
@@ -699,7 +714,8 @@
         }
       },
       "starts": "Na początek ważenie. Kto nie umie ważyć, ten nie umie sprzedawać.",
-      "ends": "Sprzedaliśmy dziś cały wóz mąki i nikt nie pytał mnie o cenę."
+      "ends": "Sprzedaliśmy dziś cały wóz mąki i nikt nie pytał mnie o cenę.",
+      "sits": "Dziś ani słowa o handlu. O wóz zapytam Cię dopiero jutro rano."
     }
   },
   "troubles": {
@@ -1042,6 +1058,260 @@
     "deep-mine": {
       "name": "Głęboka sztolnia",
       "gives": "Sztolnia daje dwa razy więcej, a Ty wybierasz dowolny kamień albo kruszec, który znasz."
+    }
+  },
+  "feasts": {
+    "gromnice": {
+      "name": "Gromnice",
+      "what": "Każdy zapala świecę i niesie ją do swojej izby.",
+      "gives": "Przez tydzień na polanie nic się nie zepsuje i nikt nie zachoruje."
+    },
+    "jare-gody": {
+      "name": "Jare Gody",
+      "what": "Topicie słomianą Marzannę, a potem wszyscy malują jajka.",
+      "gives": "Wszyscy wstają wypoczęci i przez tydzień męczą się o dwa dni później."
+    },
+    "green-feast": {
+      "name": "Zielone Gody",
+      "what": "Przybijacie nad drzwiami zielone gałęzie.",
+      "gives": "Przez tydzień Zielnik, Suszarnia i Spichlerz dają o połowę więcej."
+    },
+    "kupala-night": {
+      "name": "Noc Kupały",
+      "what": "Pleciecie wianki i skaczecie przez ogień.",
+      "gives": "Wskaż dwie osoby. Od tego wieczoru się przyjaźnią."
+    },
+    "perun-day": {
+      "name": "Święto Peruna",
+      "what": "Palicie wielki ogień, żeby pioruny omijały chaty.",
+      "gives": "Przez tydzień wszyscy pracują o jedną piątą szybciej."
+    },
+    "harvest": {
+      "name": "Dożynki",
+      "what": "Stawiacie na stole wieniec ze zboża i chleb z nowej mąki.",
+      "gives": "Kupcy dają o jedną czwartą więcej za cały najbliższy wóz."
+    },
+    "dziady": {
+      "name": "Dziady",
+      "what": "Zapalacie świece i stawiacie na stole miskę dla tych, których już nie ma.",
+      "gives": "Siedzicie razem do późna. Każdy lubi Cię po tym wieczorze bardziej."
+    },
+    "szczodre-gody": {
+      "name": "Szczodre Gody",
+      "what": "Chodzicie z kolędą od izby do izby.",
+      "gives": "Każdy daje Ci coś, co sam zrobił."
+    }
+  },
+  "leaves": {
+    "second-trail": {
+      "name": "Drugi trop",
+      "text": "Strażnica tropi dla Ciebie dwa stwory naraz.",
+      "today": "1 tropiony stwór",
+      "with": "2 tropione stwory",
+      "where": "Walka, przed wyruszeniem"
+    },
+    "elite-mark": {
+      "name": "Ślad elity",
+      "text": "Na mapie widzisz, gdzie dziś łatwiej trafić na elitę albo czempiona.",
+      "today": "Zgadujesz z plotki karczmarza",
+      "with": "Znak przy miejscu na mapie",
+      "where": "Walka, Eksploracja"
+    },
+    "own-posters": {
+      "name": "Twoje listy gończe",
+      "text": "Sam wybierasz krainę dzisiejszych listów gończych.",
+      "today": "3 listy z miejsc, które wybrała gra",
+      "with": "3 listy z Twojej krainy",
+      "where": "Osada"
+    },
+    "sure-trophy": {
+      "name": "Pewne trofeum",
+      "text": "Najpóźniej w 40. wygranej walce z tym samym stworem dostajesz jego trofeum.",
+      "today": "Za każdym razem 1 szansa na 20",
+      "with": "Najpóźniej po 40 walkach",
+      "where": "Encyklopedia, Trofea"
+    },
+    "saved-loot": {
+      "name": "Ocalone łupy",
+      "text": "Po porażce zostaje Ci ćwierć łupów z eksploracji.",
+      "today": "4000 złota przepada",
+      "with": "1000 złota zostaje",
+      "where": "Raport z eksploracji"
+    },
+    "sixth-hunt": {
+      "name": "Szóste polowanie",
+      "text": "Masz po 6 Szybkich i Błyskawicznych Polowań.",
+      "today": "5 i 5",
+      "with": "6 i 6",
+      "where": "Walka"
+    },
+    "transfer": {
+      "name": "Przełożenie",
+      "text": "Przenosisz ulepszenie ze starego przedmiotu na nowy tego samego rodzaju.",
+      "today": "Nowy hełm zaczyna od +0",
+      "with": "Po starym +7 dostaje +5",
+      "where": "Obóz, Kowadło"
+    },
+    "thrifty-smith": {
+      "name": "Oszczędny kowal",
+      "text": "Przedmiot w Warsztacie kosztuje o jedną czwartą mniej części.",
+      "today": "Broń ze 120. poziomu: 18 części",
+      "with": "14 części",
+      "where": "Rzemiosło"
+    },
+    "second-copy": {
+      "name": "Drugi egzemplarz",
+      "text": "Średnio co dziesiąty przedmiot z Warsztatu wychodzi w dwóch sztukach.",
+      "today": "1 miecz",
+      "with": "Co jakiś czas 2 miecze",
+      "where": "Rzemiosło"
+    },
+    "own-affix": {
+      "name": "Wybrana cecha",
+      "text": "Raz dziennie sam wybierasz jedną cechę wytwarzanego przedmiotu.",
+      "today": "Epicki: 3 losowe cechy",
+      "with": "1 wybrana, 2 losowe",
+      "where": "Rzemiosło"
+    },
+    "quick-scrap": {
+      "name": "Automatyczna rozbiórka",
+      "text": "Włączasz automatyczną rozbiórkę i wybierasz, jakie przedmioty na nią trafiają.",
+      "today": "Odkładasz każdy przedmiot ręcznie",
+      "with": "Same trafiają na Stół rozbiórki",
+      "where": "Obóz, Stół rozbiórki"
+    },
+    "weekly-gem": {
+      "name": "Kamień tygodnia",
+      "text": "Za zlecenie tygodnia dostajesz też losowy kamień szlachetny.",
+      "today": "Złoto i reputacja",
+      "with": "I kamień, od Kwarcu do Rubinu",
+      "where": "Osada, Tablica"
+    },
+    "more-beds": {
+      "name": "Nowa grządka",
+      "text": "Na Systemowym Polu masz jedną grządkę więcej.",
+      "today": "16 grządek",
+      "with": "17 grządek",
+      "where": "Rolnictwo"
+    },
+    "second-herb": {
+      "name": "Drugie zioło",
+      "text": "W Szklarni rośnie też drugie zioło, o połowę wolniej.",
+      "today": "Bylica",
+      "with": "Bylica i Arnika",
+      "where": "Obóz, Szklarnia"
+    },
+    "favourite-herb": {
+      "name": "Szczęśliwy zbiór",
+      "text": "Średnio co piąty zbiór ziół jest podwójny.",
+      "today": "45 Bylic",
+      "with": "90 Bylic",
+      "where": "Zielarstwo"
+    },
+    "two-blessings": {
+      "name": "Trzy błogosławieństwa",
+      "text": "Raz w tygodniu Ołtarz daje Ci wszystkie trzy błogosławieństwa naraz.",
+      "today": "XP, złoto albo rzadsze przedmioty",
+      "with": "XP, złoto i rzadsze przedmioty",
+      "where": "Obóz, Ołtarz Systemu"
+    },
+    "two-meals": {
+      "name": "Dwie potrawy",
+      "text": "Na eksplorację zabierasz dwie różne potrawy.",
+      "today": "1 potrawa",
+      "with": "2 potrawy",
+      "where": "Walka, Eksploracja"
+    },
+    "hearty-meal": {
+      "name": "Syta potrawa",
+      "text": "Potrawa działa dwa razy dłużej.",
+      "today": "4 godziny eksploracji",
+      "with": "8 godzin, czyli cała noc",
+      "where": "Walka, Eksploracja"
+    },
+    "fourth-order": {
+      "name": "Czwarte zlecenie",
+      "text": "Na Tablicy wiszą naraz 4 zwykłe zlecenia.",
+      "today": "3 zlecenia",
+      "with": "4 zlecenia",
+      "where": "Osada, Tablica"
+    },
+    "chosen-order": {
+      "name": "Zlecenia po Twojemu",
+      "text": "Wybierasz, o co proszą zlecenia.",
+      "today": "Raz zioła, raz ruda",
+      "with": "Same ryby, jeśli chcesz",
+      "where": "Osada, Tablica"
+    },
+    "generous-client": {
+      "name": "Hojny klient",
+      "text": "Średnio co piąte zlecenie płaci podwójnie.",
+      "today": "900 złota",
+      "with": "1800 złota",
+      "where": "Osada, Tablica"
+    },
+    "relist": {
+      "name": "Do skutku",
+      "text": "Przy ofercie zaznaczasz „Wystawiaj automatycznie do czasu sprzedania”.",
+      "today": "Po dobie towar wraca do Ciebie",
+      "with": "Wisi, aż ktoś go kupi",
+      "where": "Targowisko"
+    },
+    "second-weekly": {
+      "name": "Drugie zlecenie tygodnia",
+      "text": "Masz dwa zlecenia tygodnia zamiast jednego.",
+      "today": "1 za około 2400 złota",
+      "with": "2, czyli około 4800 złota",
+      "where": "Osada, Tablica"
+    },
+    "legendary-goods": {
+      "name": "Rzadki towar",
+      "text": "Wędrowny handlarz sprzedaje Ci co tydzień też legendarny albo mityczny przedmiot.",
+      "today": "Rzadkie i epickie",
+      "with": "I jeden legendarny, czasem mityczny",
+      "where": "Targowisko"
+    },
+    "elite-parts": {
+      "name": "Części z elit",
+      "text": "Pokonana elita zostawia też część do Rzemiosła.",
+      "today": "Materiały",
+      "with": "Materiały i część",
+      "where": "Raport z eksploracji"
+    },
+    "shortcut": {
+      "name": "Krótsza droga",
+      "text": "Raz dziennie eksploracja trwa godzinę krócej.",
+      "today": "8 godzin",
+      "with": "7 godzin, a łupy jak za 8",
+      "where": "Walka, eksploracje od 4 godzin"
+    },
+    "full-bags": {
+      "name": "Pełne juki",
+      "text": "Z pierwszej eksploracji dnia przynosisz o połowę więcej materiałów.",
+      "today": "14 materiałów w 8 godzin",
+      "with": "21 materiałów",
+      "where": "Raport z eksploracji"
+    },
+    "fourth-try": {
+      "name": "Czwarta próba",
+      "text": "W minigrach Profesji masz jedną próbę więcej.",
+      "today": "3 próby",
+      "with": "4 próby",
+      "where": "Profesje"
+    },
+    "order-parts": {
+      "name": "Części za zlecenie",
+      "text": "Za każde oddane zlecenie dostajesz też 3 losowe części.",
+      "today": "Złoto",
+      "with": "Złoto i 3 części, od Ścinków do Krwawnika",
+      "where": "Osada, Tablica"
+    },
+    "smaller-orders": {
+      "name": "Mniejsze zlecenia",
+      "text": "Zlecenia proszą o połowę mniej ziół, plonów i mikstur, a płacą tyle samo.",
+      "today": "14 Bylic za 400 złota",
+      "with": "7 Bylic za 400 złota",
+      "where": "Osada, Tablica"
     }
   }
 }

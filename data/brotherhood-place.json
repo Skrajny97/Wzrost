@@ -930,53 +930,74 @@
   "feasts": [
     {
       "id": "gromnice",
-      "name": "Gromnice",
       "from": "02-01",
-      "until": "02-07"
+      "until": "02-07",
+      "powers": {
+        "noTrouble": 1,
+        "neverIll": 1
+      }
     },
     {
       "id": "jare-gody",
-      "name": "Jare Gody",
       "from": "03-20",
-      "until": "03-26"
+      "until": "03-26",
+      "rests": true,
+      "powers": {
+        "longerDays": 2
+      }
     },
     {
       "id": "green-feast",
-      "name": "Zielone Gody",
       "from": "05-01",
-      "until": "05-07"
+      "until": "05-07",
+      "powers": {
+        "more:herb-room": 0.5,
+        "more:drying-loft": 0.5,
+        "more:granary": 0.5
+      }
     },
     {
       "id": "kupala-night",
-      "name": "Noc Kupały",
       "from": "06-20",
-      "until": "06-26"
+      "until": "06-26",
+      "friends": true
     },
     {
       "id": "perun-day",
-      "name": "Święto Peruna",
       "from": "07-20",
-      "until": "07-26"
+      "until": "07-26",
+      "powers": {
+        "allMore": 0.2
+      }
     },
     {
       "id": "harvest",
-      "name": "Dożynki",
       "from": "09-20",
-      "until": "09-26"
+      "until": "09-26",
+      "powers": {
+        "wagonMore": 0.25
+      }
     },
     {
       "id": "dziady",
-      "name": "Dziady",
       "from": "10-31",
-      "until": "11-06"
+      "until": "11-06",
+      "liked": 20
     },
     {
       "id": "szczodre-gody",
-      "name": "Szczodre Gody",
       "from": "12-21",
-      "until": "12-27"
+      "until": "12-27",
+      "gifts": 120
     }
   ],
+  "table": {
+    "ahead": 7,
+    "days": 2,
+    "hours": 10,
+    "points": 25,
+    "week": 7
+  },
   "oak": {
     "first": 1,
     "acorns": {
@@ -990,6 +1011,544 @@
     "feast": 40,
     "standing": 2,
     "leavesPerGuild": 6,
+    "side": 3,
+    "leaves": [
+      {
+        "id": "second-trail",
+        "brotherhood": "hunters",
+        "now": [
+          {
+            "image": "art/monsters/boar.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/monsters/boar.png"
+          },
+          {
+            "image": "art/monsters/bear.png"
+          }
+        ]
+      },
+      {
+        "id": "elite-mark",
+        "brotherhood": "hunters",
+        "now": [
+          {
+            "image": "art/areas/raven-hollows.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/areas/raven-hollows.png"
+          },
+          {
+            "image": "perk"
+          }
+        ]
+      },
+      {
+        "id": "own-posters",
+        "brotherhood": "hunters",
+        "now": [
+          {
+            "image": "art/monsters/bat.png"
+          },
+          {
+            "image": "art/monsters/cicada.png"
+          },
+          {
+            "image": "art/monsters/crow.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/monsters/badger.png"
+          },
+          {
+            "image": "art/monsters/boar.png"
+          },
+          {
+            "image": "art/monsters/bear.png"
+          }
+        ]
+      },
+      {
+        "id": "sure-trophy",
+        "brotherhood": "hunters",
+        "now": [
+          {
+            "image": "art/monsters/boar.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/monsters/boar.png"
+          },
+          {
+            "image": "perk"
+          }
+        ]
+      },
+      {
+        "id": "saved-loot",
+        "brotherhood": "hunters",
+        "now": [
+          {
+            "image": "art/icons/gold.png"
+          },
+          {
+            "image": "cross"
+          }
+        ],
+        "then": [
+          {
+            "image": "perk"
+          },
+          {
+            "image": "art/icons/gold.png"
+          }
+        ]
+      },
+      {
+        "id": "sixth-hunt",
+        "brotherhood": "hunters",
+        "now": [
+          {
+            "image": "perk",
+            "count": 5
+          }
+        ],
+        "then": [
+          {
+            "image": "perk",
+            "count": 6
+          }
+        ]
+      },
+      {
+        "id": "transfer",
+        "brotherhood": "smiths",
+        "now": [
+          {
+            "image": "art/items/armet.png",
+            "plus": 0
+          }
+        ],
+        "then": [
+          {
+            "image": "art/items/armet.png",
+            "plus": 5
+          }
+        ]
+      },
+      {
+        "id": "thrifty-smith",
+        "brotherhood": "smiths",
+        "now": [
+          {
+            "image": "art/materials/shards.png",
+            "count": 18
+          }
+        ],
+        "then": [
+          {
+            "image": "art/materials/shards.png",
+            "count": 14
+          }
+        ]
+      },
+      {
+        "id": "second-copy",
+        "brotherhood": "smiths",
+        "now": [
+          {
+            "image": "art/items/broadsword.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/items/broadsword.png"
+          },
+          {
+            "image": "art/items/broadsword.png"
+          }
+        ]
+      },
+      {
+        "id": "own-affix",
+        "brotherhood": "smiths",
+        "now": [
+          {
+            "image": "art/items/bow.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/items/bow.png"
+          },
+          {
+            "image": "perk"
+          }
+        ]
+      },
+      {
+        "id": "quick-scrap",
+        "brotherhood": "smiths",
+        "now": [
+          {
+            "image": "art/items/dagger.png"
+          },
+          {
+            "image": "art/items/boots.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/camp/craft-table-3.png"
+          },
+          {
+            "image": "art/items/dagger.png"
+          }
+        ]
+      },
+      {
+        "id": "weekly-gem",
+        "brotherhood": "smiths",
+        "now": [
+          {
+            "image": "art/icons/gold.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/icons/gold.png"
+          },
+          {
+            "image": "art/minerals/emerald.png"
+          },
+          {
+            "image": "art/minerals/ruby.png"
+          }
+        ]
+      },
+      {
+        "id": "more-beds",
+        "brotherhood": "herbalists",
+        "now": [
+          {
+            "image": "art/crops/carrot.png",
+            "count": 16
+          }
+        ],
+        "then": [
+          {
+            "image": "art/crops/carrot.png",
+            "count": 17
+          }
+        ]
+      },
+      {
+        "id": "second-herb",
+        "brotherhood": "herbalists",
+        "now": [
+          {
+            "image": "art/herbs/mugwort.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/herbs/mugwort.png"
+          },
+          {
+            "image": "art/herbs/arnica.png"
+          }
+        ]
+      },
+      {
+        "id": "favourite-herb",
+        "brotherhood": "herbalists",
+        "now": [
+          {
+            "image": "art/herbs/mugwort.png",
+            "count": 45
+          }
+        ],
+        "then": [
+          {
+            "image": "art/herbs/mugwort.png",
+            "count": 90
+          }
+        ]
+      },
+      {
+        "id": "two-blessings",
+        "brotherhood": "herbalists",
+        "now": [
+          {
+            "image": "art/camp/system-altar-3.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/camp/system-altar-3.png"
+          },
+          {
+            "image": "perk"
+          }
+        ]
+      },
+      {
+        "id": "two-meals",
+        "brotherhood": "herbalists",
+        "now": [
+          {
+            "image": "art/dishes/borscht.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/dishes/borscht.png"
+          },
+          {
+            "image": "art/dishes/fried-carp.png"
+          }
+        ]
+      },
+      {
+        "id": "hearty-meal",
+        "brotherhood": "herbalists",
+        "now": [
+          {
+            "image": "art/dishes/borscht.png",
+            "hours": 4
+          }
+        ],
+        "then": [
+          {
+            "image": "art/dishes/borscht.png",
+            "hours": 8
+          }
+        ]
+      },
+      {
+        "id": "fourth-order",
+        "brotherhood": "merchants",
+        "now": [
+          {
+            "image": "perk",
+            "count": 3
+          }
+        ],
+        "then": [
+          {
+            "image": "perk",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "id": "chosen-order",
+        "brotherhood": "merchants",
+        "now": [
+          {
+            "image": "art/herbs/nettle.png"
+          },
+          {
+            "image": "art/resources/iron-ore.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/fish/carp.png"
+          },
+          {
+            "image": "art/fish/pike.png"
+          }
+        ]
+      },
+      {
+        "id": "generous-client",
+        "brotherhood": "merchants",
+        "now": [
+          {
+            "image": "art/icons/gold.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/icons/gold.png"
+          },
+          {
+            "image": "art/icons/gold.png"
+          }
+        ]
+      },
+      {
+        "id": "relist",
+        "brotherhood": "merchants",
+        "now": [
+          {
+            "image": "art/items/axe.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/items/axe.png"
+          },
+          {
+            "image": "perk"
+          }
+        ]
+      },
+      {
+        "id": "second-weekly",
+        "brotherhood": "merchants",
+        "now": [
+          {
+            "image": "perk"
+          }
+        ],
+        "then": [
+          {
+            "image": "perk"
+          },
+          {
+            "image": "perk"
+          }
+        ]
+      },
+      {
+        "id": "legendary-goods",
+        "brotherhood": "merchants",
+        "now": [
+          {
+            "image": "art/items/dagger.png"
+          },
+          {
+            "image": "art/items/axe.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/items/dagger.png"
+          },
+          {
+            "image": "art/items/axe.png"
+          },
+          {
+            "image": "perk"
+          }
+        ]
+      },
+      {
+        "id": "elite-parts",
+        "brotherhood": "joints",
+        "now": [
+          {
+            "image": "art/materials/boar-tusk.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/materials/boar-tusk.png"
+          },
+          {
+            "image": "perk"
+          }
+        ]
+      },
+      {
+        "id": "shortcut",
+        "brotherhood": "joints",
+        "now": [
+          {
+            "image": "art/areas/raven-hollows.png",
+            "hours": 8
+          }
+        ],
+        "then": [
+          {
+            "image": "art/areas/raven-hollows.png",
+            "hours": 7
+          }
+        ]
+      },
+      {
+        "id": "full-bags",
+        "brotherhood": "joints",
+        "now": [
+          {
+            "image": "art/materials/bear-hide.png",
+            "count": 14
+          }
+        ],
+        "then": [
+          {
+            "image": "art/materials/bear-hide.png",
+            "count": 21
+          }
+        ]
+      },
+      {
+        "id": "fourth-try",
+        "brotherhood": "joints",
+        "now": [
+          {
+            "image": "perk",
+            "count": 3
+          }
+        ],
+        "then": [
+          {
+            "image": "perk",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "id": "order-parts",
+        "brotherhood": "joints",
+        "now": [
+          {
+            "image": "art/icons/gold.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/icons/gold.png"
+          },
+          {
+            "image": "art/materials/straps.png"
+          },
+          {
+            "image": "art/materials/shards.png"
+          }
+        ]
+      },
+      {
+        "id": "smaller-orders",
+        "brotherhood": "joints",
+        "now": [
+          {
+            "image": "art/herbs/mugwort.png",
+            "count": 14
+          },
+          {
+            "image": "art/icons/gold.png"
+          }
+        ],
+        "then": [
+          {
+            "image": "art/herbs/mugwort.png",
+            "count": 7
+          },
+          {
+            "image": "art/icons/gold.png"
+          }
+        ]
+      }
+    ],
     "joints": [
       ["hunters", "smiths"],
       ["hunters", "herbalists"],

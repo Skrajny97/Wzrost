@@ -570,7 +570,7 @@ export function lifeOnNewDay(place, { day, levels, seed }, content) {
   if (quiet) next = { ...next, unwell: null };
   else {
     next = fallenIll(next, content);
-    if (rng.next() < life.troubleChance) next = withTrouble(next, { month: Number(day.slice(5, 7)), seed: today }, content);
+    if (rng.next() < life.troubleChance && !wayPower(next, 'noTrouble', content)) next = withTrouble(next, { month: Number(day.slice(5, 7)), seed: today }, content);
     const well = Object.keys(next.people).filter((id) => !personOf(id, content).master && next.people[id].room && atHand(next, id) && next.trouble?.person !== id);
     if (!next.unwell && well.length > 0 && rng.next() < life.unwellChance && !wayPower(next, 'neverIll', content)) next = { ...next, unwell: rng.pick(well) };
   }

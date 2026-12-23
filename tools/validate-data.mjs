@@ -122,13 +122,18 @@ function checkBrotherhoodPlace(errors, data) {
   }
   if (place.huts.flatMap((hut) => hut.ways.map((way) => way.id)).join() !== Object.keys(words.ways).join()) errors.push(`${file}: drogi chat nie zgadzają się z brotherhood-words.json`);
   known('learning', place.learning.quick, people, 'nieznana osoba');
-  for (const person of place.people) for (const key of person.master ? ['starts', 'ends'] : ['care']) if (!words.people[person.id]?.[key]) errors.push(`brotherhood-words.json: ${person.id}: brak zdania „${key}”`);
+  // The feasts and the oak's privileges have their words, and each boughs' privileges their acorns.
+  if (place.feasts.map((feast) => feast.id).join() !== Object.keys(words.feasts).join()) errors.push(`${file}: święta nie zgadzają się z brotherhood-words.json`);
+  if (place.oak.leaves.map((leaf) => leaf.id).join() !== Object.keys(words.leaves).join()) errors.push(`${file}: przywileje dębu nie zgadzają się z brotherhood-words.json`);
+  if (place.oak.leaves.filter((leaf) => leaf.brotherhood === 'joints').length !== place.oak.joints.length) errors.push(`${file}: wspólne przywileje dębu bez pary Bractw`);
+  known('oak', place.oak.leaves.map((leaf) => leaf.brotherhood), new Set(['joints', ...place.huts.map((hut) => hut.brotherhood)]), 'nieznany konar');
+  for (const person of place.people) for (const key of person.master ? ['starts', 'ends', 'sits'] : ['care', 'sits']) if (!words.people[person.id]?.[key]) errors.push(`brotherhood-words.json: ${person.id}: brak zdania „${key}”`);
   known('standing', place.standing, new Set(place.rooms.flatMap((room) => Object.keys(room.powers ?? {}))), 'nieznana moc izby');
   known('wagon.driver', place.wagon.driver.quick, people, 'nieznana osoba');
   known('roads', place.roads.ways.flatMap((way) => way.trades), new Set(place.rooms.flatMap((room) => room.trades)), 'nieznane zajęcie');
   if (place.roads.ways.map((way) => way.id).join() !== Object.keys(words.roads).join()) errors.push(`${file}: roads nie zgadzają się z brotherhood-words.json`);
   if (Object.keys(words.troubles).length !== place.troubles.length) errors.push('brotherhood-words.json: słowa kłopotu, którego nie ma');
-  const sentences = Object.values(words.people).flatMap((one) => [...Object.values(one.lines ?? {}), one.tired, one.sick, one.lost, one.glad, ...Object.values(one.asks).flatMap((ask) => [ask.says, ask.thanks])]).filter(Boolean);
+  const sentences = Object.values(words.people).flatMap((one) => [...Object.values(one.lines ?? {}), one.tired, one.sick, one.lost, one.glad, one.sits, ...Object.values(one.asks).flatMap((ask) => [ask.says, ask.thanks])]).filter(Boolean);
   for (const sentence of new Set(sentences)) if (sentences.indexOf(sentence) !== sentences.lastIndexOf(sentence)) errors.push(`brotherhood-words.json: to samo zdanie dwa razy: ${sentence}`);
 }
 

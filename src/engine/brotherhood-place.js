@@ -21,7 +21,7 @@
 import { createRng } from './rng.js';
 import { likedMore, lifeHour, lifeOnNewDay, lineOf, sceneIsTrue } from './brotherhood-life.js';
 import { roadsEnd } from './brotherhood-roads.js';
-import { HOUR, atHand, backToWork, bunksFree, countedTo, dearAfter, fitOf, inBed, isHeldBack, isTired, leastMissed, makes, offersOf, personOf, placeRules, powerOf, roomOf, wagonWeek, workDays, workStores, workersOf } from './brotherhood-work.js';
+import { HOUR, areFriends, atHand, backToWork, bunksFree, countedTo, dearAfter, fitOf, haveQuarrelled, inBed, isHeldBack, isTired, leastMissed, makes, offersOf, personOf, placeRules, powerOf, roomOf, wagonWeek, workDays, workStores, workersOf } from './brotherhood-work.js';
 
 /** @typedef {import('./brotherhood-work.js').Content} Content */
 /** @typedef {import('./brotherhood-work.js').Place} Place */
@@ -90,7 +90,7 @@ export const guildHearts = (place, guild, content) =>
  * @param {number} growth
  * @returns {Place}
  */
-const boughGrown = (place, guild, growth) => (growth > 0 ? { ...place, boughs: { ...place.boughs, [guild]: (place.boughs[guild] ?? 0) + growth } } : place);
+export const boughGrown = (place, guild, growth) => (growth > 0 ? { ...place, boughs: { ...place.boughs, [guild]: (place.boughs[guild] ?? 0) + growth } } : place);
 
 /**
  * The acorns on each guild's bough, and how many privileges they open
@@ -127,31 +127,6 @@ export function oakOf(place, content) {
     }
   }
   return { acorns, privileges: own + joints, most: huts.length * oak.leavesPerGuild + oak.joints.length };
-}
-
-/**
- * The old feast kept on a day of the year (`today` is month-day), or
- * nothing: each has some days, so nobody misses it for an evening away.
- * @param {string} today
- * @param {Content} content
- * @returns {Record<string, any> | null}
- */
-export const feastOn = (today, content) => rules(content).feasts.find((/** @type {any} */ feast) => feast.from <= today && today <= feast.until) ?? null;
-
-/**
- * The place with today's feast kept under the oak, or null where there is
- * none or it was kept this year: every bough grows by it.
- * @param {Place} place
- * @param {{ day: string, today: string }} options The narrator's day (its first four signs the year) and the month-day.
- * @param {Content} content
- * @returns {Place | null}
- */
-export function keepFeast(place, { day, today }, content) {
-  const feast = feastOn(today, content);
-  const year = day.slice(0, 4);
-  if (!feast || place.feasts[feast.id] === year) return null;
-  const next = { ...place, feasts: { ...place.feasts, [feast.id]: year } };
-  return rules(content).huts.reduce((/** @type {Place} */ one, /** @type {any} */ hut) => boughGrown(one, hut.brotherhood, rules(content).oak.feast), next);
 }
 
 // The beginning.
@@ -229,12 +204,10 @@ export function prospectOf(place, personId, roomId, content) {
  * @param {Content} content
  */
 function lookedAt(place, personId, roomId, beside, content) {
-  const person = personOf(personId, content);
-  const first = (/** @type {'friends' | 'quarrels'} */ what) => beside.find((id) => person[what].includes(id) || personOf(id, content)[what].includes(personId)) ?? null;
   const afraid = isHeldBack(place, personId, roomId, content);
   const own = !afraid && fitOf(place, personId, roomId, content) === rules(content).work.own;
-  const friend = first('friends');
-  const quarrel = first('quarrels');
+  const friend = beside.find((id) => areFriends(place, personId, id, content)) ?? null;
+  const quarrel = beside.find((id) => haveQuarrelled(place, personId, id, content)) ?? null;
   return { mark: Math.max(-1, Math.min(2, (own ? 2 : 0) + (friend ? 1 : 0) - (quarrel ? 1 : 0))), own, friend, quarrel, ...(afraid && { afraid }) };
 }
 

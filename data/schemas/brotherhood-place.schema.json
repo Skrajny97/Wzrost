@@ -32,7 +32,8 @@
     "troubles",
     "standing",
     "roads",
-    "learning"
+    "learning",
+    "table"
   ],
   "properties": {
     "$comment": {
@@ -660,7 +661,9 @@
         "scene",
         "work",
         "feast",
-        "standing"
+        "standing",
+        "side",
+        "leaves"
       ],
       "properties": {
         "first": {
@@ -715,6 +718,89 @@
         "standing": {
           "type": "integer",
           "minimum": 0
+        },
+        "side": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "leaves": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "brotherhood",
+              "now",
+              "then"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "brotherhood": {
+                "type": "string"
+              },
+              "now": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "image"
+                  ],
+                  "properties": {
+                    "image": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "plus": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "hours": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              },
+              "then": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "image"
+                  ],
+                  "properties": {
+                    "image": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "plus": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "hours": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1112,15 +1198,11 @@
         "additionalProperties": false,
         "required": [
           "id",
-          "name",
           "from",
           "until"
         ],
         "properties": {
           "id": {
-            "type": "string"
-          },
-          "name": {
             "type": "string"
           },
           "from": {
@@ -1130,6 +1212,27 @@
           "until": {
             "type": "string",
             "pattern": "^[01][0-9]-[0-3][0-9]$"
+          },
+          "powers": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "rests": {
+            "const": true
+          },
+          "friends": {
+            "const": true
+          },
+          "liked": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "gifts": {
+            "type": "integer",
+            "minimum": 1
           }
         }
       }
@@ -1862,6 +1965,39 @@
         },
         "points": {
           "type": "number"
+        }
+      }
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ahead",
+        "days",
+        "hours",
+        "points",
+        "week"
+      ],
+      "properties": {
+        "ahead": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hours": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "points": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "week": {
+          "type": "integer",
+          "minimum": 1
         }
       }
     }

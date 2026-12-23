@@ -50,11 +50,12 @@ test('a bough grows by what is done for its people, past ten hearts too, and by 
   place = e.giveTo(place, 'gniewko', { kind: 'dish', key: 'pea-soup' }, { day: 'd1' }, content).place;
   assert.equal(place.people.gniewko.points, e.pointsAt(10, content));
   assert.equal(place.boughs.smiths, before + content.brotherhoodPlace.gift.points.loved);
-  assert.equal(e.keepFeast(place, { day: '2027-03-01', today: '03-01' }, content), null);
-  const kept = e.keepFeast(place, { day: '2027-06-21', today: '06-21' }, content);
-  for (const guild of Object.keys(place.boughs)) assert.equal(kept.boughs[guild], place.boughs[guild] + content.brotherhoodPlace.oak.feast);
-  assert.equal(e.keepFeast(kept, { day: '2027-06-22', today: '06-22' }, content), null);
-  assert.ok(e.keepFeast(kept, { day: '2028-06-20', today: '06-20' }, content));
+  const keep = (one, day) => e.keepFeast({ ...one, at: Date.parse(day), stores: { ...one.stores, food: 100 } }, { day, beside: 'gniewko', levels: LEVELS, seed: 's' }, content)?.place ?? null;
+  assert.equal(keep(place, '2027-03-01'), null);
+  const kept = keep(place, '2027-07-21');
+  for (const guild of Object.keys(place.boughs)) assert.equal(kept.boughs[guild], place.boughs[guild] + content.brotherhoodPlace.oak.feast + (guild === 'smiths' ? content.brotherhoodPlace.table.points : 0));
+  assert.equal(keep(kept, '2027-07-22'), null);
+  assert.ok(keep(kept, '2028-07-20'));
 });
 
 test('whom a room works for: the house, the player or the wagon, and what it has no more place for goes to the house', () => {

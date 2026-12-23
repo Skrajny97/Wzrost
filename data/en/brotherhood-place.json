@@ -177,31 +177,5 @@
     "wojslaw": {
       "name": "Wojsław"
     }
-  },
-  "feasts": {
-    "gromnice": {
-      "name": "Candle Night"
-    },
-    "jare-gody": {
-      "name": "Spring Feast"
-    },
-    "green-feast": {
-      "name": "Green Feast"
-    },
-    "kupala-night": {
-      "name": "Kupala Night"
-    },
-    "perun-day": {
-      "name": "Perun's Day"
-    },
-    "harvest": {
-      "name": "Harvest Home"
-    },
-    "dziady": {
-      "name": "Forefathers' Night"
-    },
-    "szczodre-gody": {
-      "name": "Generous Feast"
-    }
   }
 }

@@ -50,6 +50,16 @@ function lived(start, { spend, d }) {
   return place;
 }
 
+// The day's feast, once there is food for the table: beside whoever has the fewest hearts of the favourites.
+function feasted(place, { day, levels }, spend) {
+  const near = e.feastNear(place, day, content);
+  if (!near || near.in > 0) return place;
+  const beside = [...FAVOURITES, ...Object.keys(place.people)].find((id) => place.people[id] && e.atHand(place, id) && e.heartsOf(place.people[id].points, content) < 10) ?? Object.keys(place.people).find((id) => e.atHand(place, id));
+  const [one, others] = Object.entries(e.matesFor(place, content))[0] ?? [];
+  const kept = e.keepFeast(place, { day, beside, pair: one && [one, others[0]], levels, seed: 's' }, content);
+  return kept && spend('święto') ? kept.place : place;
+}
+
 // What each hut becomes (`ways`: the player's own by the hut, else the first), somebody to learn beside each master, and the rooms of
 // those with ten hearts in their care.
 function madeOf(start, { ways = {}, teach = true, care = true }, spend) {
@@ -143,7 +153,7 @@ export function play(player, level, days, { standings = {} } = {}) {
       place = madeOf(place, player, spend);
       if (place.roads.length < e.roadsMost(place, content).roads && place.stores.food > e.houseNeeds(place, content).food * 2 && spend('droga')) place = sent(place);
       for (const id of e.talkers(place, { day, seed: 's' }, content)) place = e.talkTo(place, id, { day, seed: 's' }, content)?.place ?? place;
-      place = e.keepFeast(place, { day, today }, content) ?? place;
+      place = feasted(place, { day, levels }, spend);
       const friend = FAVOURITES.filter((id) => place.people[id] && e.heartsOf(place.people[id].points, content) < 10)[0] ?? Object.keys(place.people).filter((id) => e.heartsOf(place.people[id].points, content) < 10)[0] ?? Object.keys(place.people)[d % Object.keys(place.people).length];
       if (place.wish && spend('życzenie')) place = e.giveTo(place, place.wish.person, place.wish, { day, today }, content)?.place ?? place;
       if (friend) { const tries = Object.keys(place.people[friend].known ?? {}).length; const loved = e.personOf(friend, content).loves[0]; const kind = tries >= 2 ? { kind: 'dish', key: loved } : { kind: 'dish', key: `try${tries}` }; place = e.giveTo(place, friend, kind, { day, today }, content)?.place ?? place; }
