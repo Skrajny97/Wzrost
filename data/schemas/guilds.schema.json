@@ -15,6 +15,7 @@
     "shrine",
     "expedition",
     "gate",
+    "den",
     "chronicle",
     "classDay",
     "rally",
@@ -247,6 +248,7 @@
             "additionalProperties": false,
             "required": [
               "share",
+              "bosses",
               "item",
               "materials"
             ],
@@ -255,6 +257,11 @@
                 "type": "number",
                 "exclusiveMinimum": 0,
                 "maximum": 1
+              },
+              "bosses": {
+                "description": "Za ilu pokonanych bossów dnia w tygodniu jest ta skrzynia w Leżu (den, GUILD_DEN).",
+                "type": "integer",
+                "minimum": 1
               },
               "item": {
                 "type": "boolean"
@@ -447,6 +454,9 @@
     },
     "gate": {
       "$ref": "#/definitions/gate"
+    },
+    "den": {
+      "$ref": "#/definitions/den"
     },
     "trials": {
       "$ref": "#/definitions/trials"
@@ -2265,6 +2275,53 @@
               "type": "string",
               "minLength": 1
             }
+          }
+        }
+      }
+    },
+    "den": {
+      "description": "Leże Bestii jako miejsce tygodnia bossów (src/server/guild-gate.js, src/server/guild-beast.js, src/client/guild-gate.js; flaga GUILD_DEN).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fame", "words", "texts"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "fame": {
+          "description": "Sława za bossa dnia i za Nemezis w tygodniach Leża.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["perBoss", "nemesis"],
+          "properties": { "perBoss": { "type": "integer", "minimum": 0 }, "nemesis": { "type": "integer", "minimum": 0 } }
+        },
+        "words": {
+          "description": "Słowa innych części, które mówią o bossach, po ścieżce w guilds.json, nakładane po gate.words.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "texts": {
+          "description": "Słowa Skrzyni Bestii obok łuku.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["chest", "count", "bossForms", "line", "ready", "opened", "beast", "holds", "holdsNone", "holdsAll", "item", "materials", "goods", "goodsForms", "openedLine", "openedBeast", "how"],
+          "properties": {
+            "chest": { "type": "string" },
+            "count": { "type": "string" },
+            "bossForms": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string" } },
+            "line": { "type": "string" },
+            "ready": { "type": "string" },
+            "opened": { "type": "string" },
+            "beast": { "type": "string" },
+            "holds": { "type": "string" },
+            "holdsNone": { "type": "string" },
+            "holdsAll": { "type": "string" },
+            "item": { "type": "string" },
+            "materials": { "type": "string" },
+            "goods": { "type": "string" },
+            "goodsForms": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string" } },
+            "openedLine": { "type": "string" },
+            "openedBeast": { "type": "string" },
+            "how": { "type": "string" }
           }
         }
       }

@@ -13,9 +13,13 @@
 // skrzynię". The Róg zbiórki, who attacked this week, the rules and the
 // chests of before are quiet words that open sheets.
 //
-// The words come with the answer (data/guilds.json, gate.texts).
-// mountGuildGate(container, first) shows the answer `first` and gives
-// { unmount() }.
+// In the Leże Bestii (GUILD_DEN; the answer's `den`) the same scene has the
+// den's picture, and the Skrzynia Bestii stands beside the arch: how many
+// of the six fell, what it would hold now, and the button once it waits.
+//
+// The words come with the answer (data/guilds.json, gate.texts and
+// den.texts). mountGuildGate(container, first) shows the answer `first` and
+// gives { unmount() }; mountGuildDen(container) asks for it itself.
 
 import { createArena } from './arena.js';
 import { gateArt, gateChestSprite, monsterSprite, SPRITES } from './art.js';
@@ -29,7 +33,7 @@ import { preloadGateChest } from './gate-chest-fx.js';
 import { openGuildChest } from './guild-chest-open.js';
 import { bar, lastDay } from './guild-loot.js';
 import { attackChoice, classDayPart, rallyCard, rallyTurn, undercutsPart } from './guild-strike.js';
-import { language } from './i18n.js';
+import { language, t } from './i18n.js';
 import { call, serverNow } from './state.js';
 import { afterSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
 
@@ -47,6 +51,7 @@ export function mountGuildGate(container, first) {
   let view = null;
   // The boss picked in the scene, while one is.
   let picked = null;
+  const CHEST = 'chest';
   let gone = false;
   let turn = null;
   let clock = null;
@@ -80,6 +85,14 @@ export function mountGuildGate(container, first) {
       bosses.find((boss) => boss.state === 'ahead') ??
       bosses.at(-1)
     );
+  }
+
+  // The Skrzynia Bestii in the light: tapped, or waiting while no boss is.
+  function chestShown() {
+    const { den, gate } = view;
+    if (!den) return false;
+    if (picked !== null) return picked === CHEST;
+    return den.ready && !gate.bosses.some((boss) => boss.standing || chestOf(boss));
   }
 
   const dayOf = (boss) => (boss.weekly ? view.texts.nemesis : view.texts.dayNames[boss.stage - 1]);
@@ -195,11 +208,23 @@ export function mountGuildGate(container, first) {
     });
   }
 
+  // The Skrzynia Bestii of a week, from beside the arch or from the sheet of
+  // the chests of before.
+  async function claimBeast(chest) {
+    const answer = await call('POST', '/api/guild/den/claim', { week: chest.week });
+    checkGuildTodo({ now: true });
+    const here = chest.week === view.gate.week;
+    const spot = here ? body.querySelector('.gate-den-chest .sprite')?.getBoundingClientRect() : null;
+    if (here) picked = CHEST;
+    show(answer);
+    openGuildChest({ line: chest.title, held: answer.chest, character: answer.character, chest: 'day', from: spot, words: { opened: answer.texts.openedTitle, gold: answer.texts.winGold, notInBag: answer.texts.notInBag } });
+  }
+
   const chestOf = (boss) => view.chests.find((chest) => chest.gate && chest.week === view.gate.week && chest.boss === boss.stage);
 
   // The chests of the week before, and of the route before the bosses came,
   // which have no niche of this week.
-  const pastChests = () => view.chests.filter((chest) => !chest.gate || chest.week !== view.gate.week);
+  const pastChests = () => view.chests.filter((chest) => !(chest.gate || chest.beast) || chest.week !== view.gate.week);
 
   function chestsSheet() {
     const { texts } = view;
@@ -219,7 +244,7 @@ export function mountGuildGate(container, first) {
               h('p', { class: 'expedition-chest-name', text: chest.title ?? chest.name }),
               h('p', { class: 'muted expedition-note', text: filled(texts.chestUntil, { until: lastDay(chest.until) }) }),
             ),
-            h('button', { type: 'button', class: 'button button--system button--small', text: texts.claim, onClick: (event) => withButton(event.currentTarget, () => claim(chest)) }),
+            h('button', { type: 'button', class: 'button button--system button--small', text: texts.claim, onClick: (event) => withButton(event.currentTarget, () => (chest.beast ? claimBeast(chest) : claim(chest))) }),
           ),
         ),
       ),
@@ -232,15 +257,16 @@ export function mountGuildGate(container, first) {
   // seen only round the place picked (`--x`, `--y` in the picture's
   // pixels, `--light` how far it reaches).
   function scenePart() {
-    const { gate, texts } = view;
-    const on = shown();
-    const { niches, gateway } = SPRITES.gate;
+    const { gate, den, texts } = view;
+    const byChest = chestShown();
+    const on = byChest ? null : shown();
+    const { niches, gateway, chest: corner } = SPRITES.gate;
     const placeOf = (boss) => (boss.weekly ? gateway : niches[boss.stage - 1]);
     const [x, y, , height] = on ? placeOf(on) : gateway;
-    const light = on ? { '--x': x, '--y': y - height / 2, '--light': on.weekly ? 58 : 27 } : { '--x': 84, '--y': 60, '--light': 0 };
+    const light = byChest ? { '--x': corner[0], '--y': corner[1] - corner[3] / 2, '--light': 26 } : on ? { '--x': x, '--y': y - height / 2, '--light': on.weekly ? 58 : 27 } : { '--x': 84, '--y': 60, '--light': 0 };
     return h(
       'div',
-      { class: 'gate-scene', vars: { '--dusk': `url("${gateArt('dusk')}")`, '--lit': `url("${gateArt('scene')}")`, ...Object.fromEntries(Object.entries(light).map(([name, value]) => [name, String(value)])) }, 'data-guide': 'guild-gate-week' },
+      { class: 'gate-scene', vars: { '--dusk': `url("${gateArt('dusk', Boolean(den))}")`, '--lit': `url("${gateArt('scene', Boolean(den))}")`, ...Object.fromEntries(Object.entries(light).map(([name, value]) => [name, String(value)])) }, 'data-guide': 'guild-gate-week' },
       h(
         'ol',
         { class: 'gate-niches', 'aria-label': texts.week },
@@ -268,7 +294,33 @@ export function mountGuildGate(container, first) {
             h('span', { class: 'gate-day', 'aria-hidden': 'true', text: boss.weekly ? texts.nemesis : texts.dayShort[boss.stage - 1] }),
           );
         }),
+        den && denChest(corner, byChest),
       ),
+    );
+  }
+
+  // The Skrzynia Bestii beside the arch: dark until it may be opened, gone
+  // once it was.
+  function denChest([left, bottom, width, tall], on) {
+    const { den } = view;
+    return h(
+      'li',
+      { class: `gate-niche gate-den-chest${den.ready ? ' gate-den-chest--ready' : ''}`, vars: { '--left': String(left), '--bottom': String(bottom), '--wide': String(width), '--tall': String(tall) } },
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'gate-place',
+          'aria-pressed': String(on),
+          'aria-label': `${den.texts.chest}: ${den.texts.count}`,
+          onClick: () => {
+            picked = CHEST;
+            render();
+          },
+        },
+        den.opened ? icon('check', { size: 20 }) : gateChestSprite(),
+      ),
+      h('span', { class: 'gate-day', 'aria-hidden': 'true', text: den.texts.count }),
     );
   }
 
@@ -310,7 +362,23 @@ export function mountGuildGate(container, first) {
     return filled(texts.comes, { day: texts.dayOn[boss.stage - 1] });
   }
 
+  // Under the scene, the Skrzynia Bestii: what it holds now and for all of
+  // them, and the button once it waits.
+  function chestPart() {
+    const { den, texts, gate } = view;
+    const waiting = view.chests.find((chest) => chest.beast && chest.week === gate.week);
+    return h(
+      'div',
+      { class: 'gate-boss gate-boss--chest' },
+      h('h2', { class: 'gate-name', text: `${den.texts.chest} · ${den.texts.count}` }),
+      h('p', { class: 'gate-line', text: den.opened ? den.texts.opened : waiting ? den.texts.ready : den.texts.line }),
+      !den.opened && [den.beast, den.holds, den.all].filter(Boolean).map((line) => h('p', { class: 'gate-line', text: line })),
+      waiting && h('button', { type: 'button', class: 'button button--system gate-button', text: texts.openChest, onClick: (event) => withButton(event.currentTarget, () => claimBeast(waiting)) }),
+    );
+  }
+
   function bossPart() {
+    if (chestShown()) return chestPart();
     const { texts, attacks } = view;
     const boss = shown();
     if (!boss) return h('div', { class: 'gate-boss' }, h('h2', { class: 'gate-name', text: texts.startTitle }), h('p', { class: 'gate-line', text: texts.startLine }));
@@ -429,6 +497,30 @@ export function mountGuildGate(container, first) {
       clearTimeout(turn);
       clearInterval(clock);
       body.remove();
+    },
+  };
+}
+
+// The Leże Bestii's tab where the bosses stand there (GUILD_DEN).
+export function mountGuildDen(container) {
+  const waiting = h('section', { class: 'card' }, h('p', { class: 'muted', text: t('Wczytywanie…') }));
+  let bosses = null;
+  let gone = false;
+  container.append(waiting);
+  call('GET', '/api/guild/expedition')
+    .then((view) => {
+      if (gone) return;
+      waiting.remove();
+      bosses = mountGuildGate(container, view);
+    })
+    .catch((error) => {
+      if (!gone) fill(waiting, h('p', { text: error.message }));
+    });
+  return {
+    unmount() {
+      gone = true;
+      waiting.remove();
+      bosses?.unmount();
     },
   };
 }

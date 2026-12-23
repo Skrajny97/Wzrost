@@ -36,7 +36,7 @@ import { chestWaiting } from './guild-chest.js';
 import { trialsChronicle } from './guild-chronicle.js';
 import { expeditionView } from './guild-expedition.js';
 import { lastChest } from './guild-fame-chest.js';
-import { conquestOn, guildBoardOn } from './features.js';
+import { conquestOn, guildBoardOn, guildDenOn } from './features.js';
 import { helpTodo } from './guild-help.js';
 import { requestsView } from './guild-requests.js';
 import { shrineTodo } from './guild-shrine.js';
@@ -56,7 +56,8 @@ export async function getGuildTodo(context) {
   const board = guildBoardOn();
   const [trials, beast, expedition, requests, chest, help, vote, fame, conquest, applied] = await Promise.all([
     trialsView(db, player, guild, context.now),
-    beastView(db, player.row, context.now),
+    // The bosses of the Leże stand on the same tab instead (GUILD_DEN).
+    guildDenOn() ? null : beastView(db, player.row, context.now),
     expeditionView(db, player.row, guild, context.now),
     requestsView(db, player, guild, context.now),
     chestWaiting(db, player.row, guild.id),
@@ -73,15 +74,17 @@ export async function getGuildTodo(context) {
   const ready = (bar) => Boolean(bar?.thresholds.some((threshold) => threshold.ready));
   // An attack it may make now.
   const canAttack = (attacks) => attacks.left > 0;
+  // An attack left on a guardian or a boss of the week, or a chest of them.
+  const week =
+    Boolean(expedition.expedition?.barred && expedition.contributor && canAttack(expedition.attacks)) ||
+    Boolean(expedition.gate?.bosses.some((boss) => boss.standing) && canAttack(expedition.attacks)) ||
+    expedition.chests.length > 0;
   return json({
     todo: {
       // A chest to open: the trials themselves run without taking (617).
       trials: ready(trials.bar) || ready(trials.previous) || trials.elsewhere.some(ready),
-      beast: Boolean(beast.beast && !beast.beast.fallen && canAttack(beast.attacks)) || beast.chests.length > 0,
-      expedition:
-        Boolean(expedition.expedition?.barred && expedition.contributor && canAttack(expedition.attacks)) ||
-        Boolean(expedition.gate?.bosses.some((boss) => boss.standing) && canAttack(expedition.attacks)) ||
-        expedition.chests.length > 0,
+      beast: beast ? Boolean(beast.beast && !beast.beast.fallen && canAttack(beast.attacks)) || beast.chests.length > 0 : week,
+      expedition: beast ? week : false,
       requests: Boolean(requests.mine?.gifts.some((gift) => !gift.thanked)),
       chest,
       guild: help > 0,

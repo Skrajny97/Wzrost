@@ -41,6 +41,7 @@ import { GATE_STAGE, countedForm, gateStages, laboratoryTechnologies, questPerio
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { guildGateOn, guildLeagueOn, guildWarsOn } from './features.js';
+import { gateFame } from './guild-gate.js';
 import { requireMember } from './guild-trials.js';
 import { json } from './http.js';
 import { numberText } from './i18n.js';
@@ -67,6 +68,7 @@ function weeksAround(now) {
 // of their own: D1 takes no more than 5 terms of a compound SELECT.
 export function memberFame(week, guildId = null) {
   const { beast, expedition, trials, requests, exchange, help } = rules();
+  const { fame: den } = content().guilds.den;
   const only = (column) => (guildId === null ? '' : ` AND ${column} = ?`);
   const guild = guildId === null ? [] : [guildId];
   return [
@@ -93,8 +95,19 @@ export function memberFame(week, guildId = null) {
                    CAST(SUM(h.damage) * (CASE s.stage WHEN ? THEN ? WHEN ? THEN ? ELSE ? END) / (SELECT SUM(a.damage) FROM guild_expedition_hits a WHERE a.guardian_id = s.id) AS INTEGER) AS points
             FROM guild_expeditions e JOIN guild_expedition_guardians s ON s.expedition_id = e.id
               JOIN guild_expedition_hits h ON h.guardian_id = s.id JOIN characters c ON c.id = h.character_id AND c.created_at <= h.created_at
-            WHERE e.week = ? AND s.fallen_at IS NOT NULL${only('e.guild_id')} GROUP BY s.id, h.character_id`,
+            WHERE e.week = ? AND s.fallen_at IS NOT NULL AND (e.den_at IS NULL OR s.stage <= ${GATE_STAGE})${only('e.guild_id')} GROUP BY s.id, h.character_id`,
       binds: [content().guilds.expedition.guardians.length, expedition.last, GATE_STAGE + gateStages(content()), expedition.bossOfWeek, expedition.perGuardian, week.key, ...guild],
+    },
+    // The bosses of a week of the Leże Bestii (den_at), the same way, in the
+    // Bestia's place.
+    {
+      part: 'beast',
+      sql: `SELECT e.guild_id, h.character_id,
+                   CAST(SUM(h.damage) * (CASE s.stage WHEN ? THEN ? ELSE ? END) / (SELECT SUM(a.damage) FROM guild_expedition_hits a WHERE a.guardian_id = s.id) AS INTEGER) AS points
+            FROM guild_expeditions e JOIN guild_expedition_guardians s ON s.expedition_id = e.id
+              JOIN guild_expedition_hits h ON h.guardian_id = s.id JOIN characters c ON c.id = h.character_id AND c.created_at <= h.created_at
+            WHERE e.week = ? AND s.fallen_at IS NOT NULL AND e.den_at IS NOT NULL AND s.stage > ${GATE_STAGE}${only('e.guild_id')} GROUP BY s.id, h.character_id`,
+      binds: [GATE_STAGE + gateStages(content()), den.nemesis, den.perBoss, week.key, ...guild],
     },
     // The Próby done, up to the cap.
     {
@@ -256,8 +269,8 @@ export function fameNumbers() {
   return {
     beastPercent: points(beast.perPercent),
     beastFell: points(beast.fell),
-    perGuardian: points(expedition.perGuardian),
-    lastGuardian: points(guildGateOn() ? expedition.bossOfWeek : expedition.last),
+    perGuardian: points(guildGateOn() ? gateFame().perBoss : expedition.perGuardian),
+    lastGuardian: points(guildGateOn() ? gateFame().nemesis : expedition.last),
     perTrial: points(trials.perTrial),
     trialCap: content().guilds.trials.cap,
     perPiece: points(requests.perPiece),

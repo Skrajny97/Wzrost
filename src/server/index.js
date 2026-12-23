@@ -46,7 +46,7 @@ import { absorbArtifact, absorbBest, bestAbsorbPlan, bestUpgradePlan, breakArtif
 import { acceptGuildInvite, cancelGuildInvite, declineGuildInvite, dissolveAbandonedGuilds, foundGuild, getGuild, handGuildLead, inviteToGuild, kickFromGuild, leaveGuild, promoteGuildNovice, setGuildRole } from './guilds.js';
 import { attackGuildBeast, claimGuildBeastChest, getGuildBeast } from './guild-beast.js';
 import { attackWorldBoss, claimWorldBossChest, getWorldBoss } from './world-boss.js';
-import { attackGuildGuardian, claimGuildExpeditionChest, getGuildExpedition } from './guild-expedition.js';
+import { attackGuildGuardian, claimDenChest, claimGuildExpeditionChest, getGuildExpedition } from './guild-expedition.js';
 import { claimGuildTrialChest, dropGuildTrial, getGuildTrials, openGuildTrials, takeGuildTrial } from './guild-trials.js';
 import { askGuild, cancelGuildRequest, getGuildRequests, giveToGuildRequest, thankForGuildGift } from './guild-requests.js';
 import { acceptApplication, applyToGuild, getGuildCard, getRecruiting, refuseApplication, setApplications, sweepApplications, withdrawApplication } from './guild-applications.js';
@@ -686,6 +686,7 @@ const routes = [
   ['GET', '/api/guild/beast', getGuildBeast],
   ['POST', '/api/guild/beast/attack', attackGuildBeast],
   ['POST', '/api/guild/beast/claim', claimGuildBeastChest],
+  ['POST', '/api/guild/den/claim', claimDenChest],
   // The World Bosses (world-boss.js; 1222–1226 A).
   ['GET', '/api/world-boss', getWorldBoss],
   ['POST', '/api/world-boss/attack', attackWorldBoss],

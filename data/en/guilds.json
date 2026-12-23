@@ -304,6 +304,52 @@
       "openedTitle": "Chest opened"
     }
   },
+  "den": {
+    "words": {
+      "tabs.beast.name": "Lair",
+      "board.places.den.line": "A boss for every day",
+      "gate.texts.title": "Beast's Lair",
+      "gate.texts.how.0": "Every day at midnight a new boss comes to the Lair, from Monday to Saturday.",
+      "gate.texts.how.2": "You have {attacks} a day on all the bosses together.",
+      "gate.texts.states.today": "in the Lair",
+      "gate.texts.noGuild": "The whole guild fights in the Lair. Join a guild or found your own.",
+      "gate.texts.errors.noBoss": "This boss is not in the Lair now.",
+      "chronicle.texts.gateFell": "A boss in the Lair is defeated: {monster}. Last blow: {name}.",
+      "chronicle.texts.rally": "Rally horn! Until {until}, attacks on the bosses in the Lair and the guardians in Conquest hit {percent}% harder.",
+      "classDay.texts.how": "Every day from midnight two classes are the classes of the day, together with their evolutions. Their attacks on the bosses in the Lair hit {percent}% harder. Each class has its own days of the week: {schedule}.",
+      "rally.texts.lead": "The leader or a deputy sets the hour of the rally. For an hour, attacks on the bosses in the Lair and the guardians in Conquest hit {percent}% harder.",
+      "rally.texts.how.2": "For {minutes} minutes, all members' attacks on the bosses in the Lair and the guardians in Conquest hit {percent}% harder. The card shows who came, that is, who attacked in that time.",
+      "rally.texts.onBonus": "Attacks on the bosses in the Lair and the guardians in Conquest hit {percent}% harder.",
+      "rally.texts.cameNone": "Nobody has come yet. Attack a boss in the Lair or a guardian in Conquest to get on the list.",
+      "rally.texts.pushBody": "The rally is on until {hour}! Attacks on the bosses in the Lair and the guardians in Conquest hit {percent}% harder.",
+      "undercut.texts.how.2": "Waiting hamstrings queue up: each strike by another member uses up the oldest one. They are gone when the boss falls, and at the end of the week.",
+      "fame.texts.how.0": "Beast's Lair: {perGuardian} for each boss of the day, and {lastGuardian} for Nemesis.",
+      "members.parts.beast": "Lair",
+      "members.how.0": "Beast's Lair: {perGuardian} for each boss of the day, and {lastGuardian} for Nemesis. The points are shared by the damage dealt to the boss.",
+      "heroes.texts.how.1": "Slayer: the most damage dealt to the bosses in the Beast's Lair.",
+      "fameChest.texts.activities.beast": "an attack on a boss in the Beast's Lair",
+      "beast.texts.errors.fallen": "The Guild Beast comes no more. A boss for every day stands in the Lair now."
+    },
+    "texts": {
+      "chest": "Beast Chest",
+      "count": "{beaten} of {need}",
+      "bossForms": ["boss beaten", "bosses beaten", "bosses beaten"],
+      "line": "You open it after the sixth boss, or on Monday at the latest.",
+      "ready": "The chest is waiting for you.",
+      "opened": "This week's chest is already open.",
+      "beast": "This week's Beast counts, with {share}% of its HP gone.",
+      "holds": "Now: {contents}.",
+      "holdsNone": "Empty until you beat {least} bosses.",
+      "holdsAll": "For all {need}: {contents}.",
+      "item": "an item",
+      "materials": "{count} {materials}",
+      "goods": "{count} {goods}",
+      "goodsForms": ["pack of supplies", "packs of supplies", "packs of supplies"],
+      "openedLine": "Beast Chest: {beaten}",
+      "openedBeast": "Beast Chest: the Beast lost {share}% of its HP",
+      "how": "The Beast Chest stands beside the arch. For 2, 3 and 5 bosses of the day beaten it holds materials and supplies, and for all six an item of your class too."
+    }
+  },
   "beast": {
     "texts": {
       "title": "Guild Beast",

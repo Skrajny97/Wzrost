@@ -926,6 +926,8 @@ export const SPRITES = {
       [148.5, 37, 19, 27],
     ],
     gateway: [84, 100, 48, 45],
+    // The Skrzynia Bestii beside the arch, in the Leże alone.
+    chest: [146.5, 100, 20, 18],
   },
   // The square scenes of a screen's doors (the Walka's five parts,
   // combat-modes.js; the author: „Kwadraty przenoszące do danego modułu,
@@ -1610,8 +1612,9 @@ export const squareArt = (id) => (available.squares.has(id) ? `/art/squares/${id
 // The Pustelnik's pictures (hermit above), or null while it has none.
 export const hermitArt = (id) => (available.hermit.has(id) ? `/art/hermit/${id}.png` : null);
 // The Brama Wypraw's scene, in the light of its torches or at dusk, and the
-// chest that waits in a niche (guild-gate.js).
-export const gateArt = (id) => `/art/gate/${id}.png`;
+// chest that waits in a niche (guild-gate.js); the Leże Bestii's (`den`,
+// GUILD_DEN), of the same places, has its own.
+export const gateArt = (id, den = false) => `/art/${den ? 'den' : 'gate'}/${id}.png`;
 // The chests of the Gildia large (gate-chest-fx.js): the ordinary one, the
 // Nemezis's and the golden one of the Skrzynia Sławy's top tier, each shut (<id>-closed), breaking with light (<id>-crack) and open
 // (<id>-open), on one canvas so that they lie on each other: its size,

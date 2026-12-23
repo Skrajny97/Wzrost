@@ -8,9 +8,9 @@
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
 import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, trophyHallWithTrophies, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
-import { withGateWords } from '../engine/index.js';
+import { withDenWords, withGateWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
-import { guildGateOn } from './features.js';
+import { guildDenOn, guildGateOn } from './features.js';
 import { conquestBarsOn, exploreCompactOn, newYearOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
@@ -333,9 +333,10 @@ function prepare(built, lang) {
 
   // The Gildia's words where the Brama Wypraw brings a week of bosses
   // (GUILD_GATE; withGateWords): the Sława's, the rally's and the others'
-  // that speak of the Wyprawa's route elsewhere.
-  const guildParts = { on: withGateWords(built.guilds), off: built.guilds };
-  Object.defineProperty(built, 'guilds', { get: () => guildParts[guildGateOn() ? 'on' : 'off'] });
+  // that speak of the Wyprawa's route elsewhere; and where the Leże Bestii
+  // has them (GUILD_DEN; withDenWords).
+  const guildParts = { den: withDenWords(built.guilds), on: withGateWords(built.guilds), off: built.guilds };
+  Object.defineProperty(built, 'guilds', { get: () => guildParts[guildDenOn() ? 'den' : guildGateOn() ? 'on' : 'off'] });
 
   // What belongs to an event with a switch of its own (`switch` of a cosmetic
   // and of an achievement: "newyear" for the Niebo życzeń, NEWYEAR) is not
@@ -556,6 +557,8 @@ export function publicContent() {
     // Whether the Brama Wypraw has its week of bosses (GUILD_GATE), for the
     // narrator's line about it.
     guildGate: guildGateOn(),
+    // Whether they stand in the Leże Bestii (GUILD_DEN): its tab has them.
+    guildDen: guildDenOn(),
     // The Gildia as a board instead of the tabs, where GUILD_BOARD is on
     // (1348 A; screens/guild.js): the court's picture, its places, each with
     // the parts of the page it opens (the Wojna only where the guild wars

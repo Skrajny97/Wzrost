@@ -706,7 +706,7 @@ const BEATS = {
   // (siege-tutorial.js, 1444).
   'guild-siege': { place: mark('siege-head'), when: (hash, read) => Boolean(state.content.guildBoard) && guildTab('siege')(hash, read) },
   // The beast with its HP bar and "Atakuj", in one ring.
-  'guild-beast': { place: mark('guild-beast'), whole: true, when: guildTab('beast') },
+  'guild-beast': { place: mark('guild-beast'), whole: true, when: (hash, read) => !state.content.guildDen && guildTab('beast')(hash, read) },
   // The board's title and the words under it, "Liczy się to, co zrobisz od
   // pojawienia się próby na tablicy.", in one ring: the board itself is
   // taller than a screen.
@@ -722,7 +722,7 @@ const BEATS = {
   'guild-expedition': { place: mark('guild-expedition-route'), when: (hash, read) => !state.content.guildGate && guildTab('expedition')(hash, read) },
   // The same place in a week of the Brama's bosses (guild-gate.js): the
   // days' tiles, whose words are the author's (3057, 22.12.2026).
-  'guild-gate': { place: mark('guild-gate-week'), whole: true, when: (hash, read) => Boolean(state.content.guildGate) && guildTab('expedition')(hash, read) },
+  'guild-gate': { place: mark('guild-gate-week'), whole: true, when: (hash, read) => Boolean(state.content.guildGate) && !state.content.guildDen && guildTab('expedition')(hash, read) },
   // The Warownia (647), on the first visit of the camp once it stands.
   'fortress-welcome': { when: (hash, read) => hash === '#/oboz' && Boolean(state.character.camp?.cornerstone?.fortress?.stands) && quietDue(read) },
   // The places of 6.11.2026, each a part of its own. The Drużyna: the

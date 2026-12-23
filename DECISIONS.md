@@ -22086,3 +22086,17 @@ Oceny z 23.12.2026:
    - **Leże.** Bossowie, ich HP, ataki z tego dnia i czekające skrzynie zostają, jakie były. Bestii z tego tygodnia nie da się już bić. Każdy otwiera w tym tygodniu jedną Skrzynię Bestii: liczy się lepsze z dwojga, pasek zbity Bestii albo bossowie pokonani w całym tygodniu, także przed wydaniem. Kto otworzył już skrzynię pokonanej Bestii, miał ją pełną. Sława Bestii zostaje.
    - **Mapa.** Pierwsza zaczyna się w dniu wydania i trwa do niedzieli. Ma mniej miejsc na każdej drodze, a wielka skrzynia jest mniejsza o brakujące dni: w środę to 4/6, w sobotę 1/6. W niedzielę otwarte są same miejsca, bez Serca, do 20:00. Gildia założona w środku tygodnia ma tak samo.
 10. **Na później:** ozdoby do Chaty, gdy powstanie jej moduł.
+
+## Leże Bestii: tydzień bossów (3384, 23.12.2026, w kodzie za flagą GUILD_DEN)
+
+Autor przyjął Leże 23.12.2026 bez uwag. Zasady są wyżej („Leże Bestii i Mapa za Bramą”), tu jest to, co powstało.
+
+1. **Co się zmienia.** Zakładka „Bestia” i miejsce na planszy Gildii pokazują tydzień bossów zamiast Bestii tygodnia. Bossowie, HP, 3 ataki, klasa dnia, podcięcia, Róg zbiórki i skrzynie bossów są te same. Adresy serwera też: stara strona otwarta u gracza działa do odświeżenia, a jej atak na Bestię dostaje odpowiedź słowami.
+2. **Skrzynia Bestii** stoi obok łuku z licznikiem („3 z 6”). Po stuknięciu mówi, co jest w niej teraz, a co będzie za wszystkich sześciu. Otwiera się po szóstym bossie, a w poniedziałek z tym, co jest. Dostaje ją każdy, kto był w gildii, gdy padł ostatni z pokonanych bossów (jak przy Bestii), a kto odszedł, za bossów, których sam bił. Jedna na postać i tydzień.
+3. **Zawartość** bez zmian (`beast.chests`, nowe pole `bosses`), a materiały są z krainy Nemezis tego tygodnia.
+4. **Sława** gildii: 40 za bossa dnia i 100 za Nemezis (`den.fame`), w pełnym tygodniu 340, tyle co dotąd z obu miejsc. W Rankingu członków stoi w części „Leże” (dawna „Bestia”). Atak na bossa daje postaci 5 Punktów Sławy, jak dotąd atak na Bestię.
+5. **Start w dowolnej chwili.** Migracja 0300 dodaje `guild_expeditions.den_at`: chwilę pierwszego spojrzenia gildii na swój tydzień w Leżu. Nic innego się nie przenosi, bo to te same wiersze. Tydzień bez tego znaku liczy się po staremu, więc wydanie tuż po północy w poniedziałek nie zmienia Sławy ani skrzyń poprzedniego tygodnia. Testy sprawdzają każdy z siedmiu dni, o różnych porach, z Bestią nietkniętą, zbitą częściowo i pokonaną.
+6. **Słowa** innych części (Sława, zbiórka, klasa dnia, podcięcia, Bohaterowie, Kronika) są w `den.words` i nakładają się po `gate.words`, po polsku i po angielsku.
+7. **Grafika.** `src/client/art/den/` to na razie scena Bramy przerobiona ręcznie. Przed wydaniem zastąpi ją rysunek z PixelLab.
+8. **Zostaje na koniec:** kwestia narratora (nagrana mówi „przy Bramie”), FAQ oraz opisy cech ewolucji i kart, które wymieniają „Bestię Gildii i bossów Bramy Wypraw”.
+9. **Testy:** `test/guild-den.test.js` i `test/gate-chest-page.test.js`.

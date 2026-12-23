@@ -441,8 +441,56 @@
       "openedTitle": "Skrzynia otwarta"
     }
   },
+  "den": {
+    "$comment": "Leże Bestii jako miejsce tygodnia bossów (src/server/guild-gate.js, src/server/guild-beast.js, src/client/guild-gate.js; flaga GUILD_DEN, tylko razem z GUILD_GATE; DECISIONS.md, „Leże Bestii: tydzień bossów”). Autor (23.12.2026): „trzeba będzie to co jest w Bramie Wypraw cały ten moduł przerobić odrobinę i wrzucić w Leże Bestii (bo one się stały tym samym tak naprawdę)”. Bossowie, ataki, klasa dnia, podcięcia, zbiórka i skrzynie jak w gate, a dawna Bestia tygodnia nie przychodzi. Skrzynia Bestii zostaje: jej progi to beast.chests, a bosses mówi, za ilu pokonanych bossów dnia w tygodniu jest dany próg. fame: Sława za bossa dnia i za Nemezis (tyle, żeby pełny tydzień dawał to samo, co dotąd Bestia i Brama razem: 340), w tygodniach, które Leże już liczy (guild_expeditions.den_at). words: słowa innych części, które mówią o bossach (jak gate.words, nakładane po nich; „gate.…” to też słowa samego tygodnia bossów). texts: słowa Skrzyni Bestii obok łuku; {…} wypełnia gra.",
+    "fame": { "perBoss": 40, "nemesis": 100 },
+    "words": {
+      "tabs.beast.name": "Leże",
+      "board.places.den.line": "Boss na każdy dzień",
+      "gate.texts.title": "Leże Bestii",
+      "gate.texts.how.0": "Codziennie o północy staje w Leżu nowy boss, od poniedziałku do soboty.",
+      "gate.texts.how.2": "Masz {attacks} dziennie na wszystkich bossów razem.",
+      "gate.texts.states.today": "stoi w Leżu",
+      "gate.texts.noGuild": "W Leżu walczy cała gildia. Dołącz do gildii albo załóż własną.",
+      "gate.texts.errors.noBoss": "Tego bossa nie ma teraz w Leżu.",
+      "chronicle.texts.gateFell": "Boss w Leżu pokonany: {monster}. Ostatni cios: {name}.",
+      "chronicle.texts.rally": "Róg zbiórki! Do {until} ataki na bossów w Leżu i strażników w Podboju biją o {percent}% mocniej.",
+      "classDay.texts.how": "Co dzień od północy dwie klasy są klasami dnia, razem ze swoimi ewolucjami. Ich ataki na bossów w Leżu biją o {percent}% mocniej. Każda klasa ma swoje dni w tygodniu: {schedule}.",
+      "rally.texts.lead": "Lider albo zastępca wyznacza godzinę zbiórki. Przez godzinę ataki na bossów w Leżu i strażników w Podboju biją o {percent}% mocniej.",
+      "rally.texts.how.2": "Przez {minutes} minut ataki wszystkich członków na bossów w Leżu i strażników w Podboju biją o {percent}% mocniej. Karta pokazuje, kto przyszedł, czyli kto w tym czasie zaatakował.",
+      "rally.texts.onBonus": "Ataki na bossów w Leżu i strażników w Podboju biją o {percent}% mocniej.",
+      "rally.texts.cameNone": "Nikt jeszcze nie przyszedł. Zaatakuj bossa w Leżu albo strażnika w Podboju, a staniesz na liście.",
+      "rally.texts.pushBody": "Zbiórka trwa do {hour}! Ataki na bossów w Leżu i strażników w Podboju biją o {percent}% mocniej.",
+      "undercut.texts.how.2": "Czekające podcięcia stoją w kolejce: każdy cios innego członka zużywa najstarsze. Znikają, gdy boss padnie, i z końcem tygodnia.",
+      "fame.texts.how.0": "Leże Bestii: {perGuardian} za każdego bossa dnia, a za Nemezis {lastGuardian}.",
+      "members.parts.beast": "Leże",
+      "members.how.0": "Leże Bestii: {perGuardian} za każdego bossa dnia, a za Nemezis {lastGuardian}. Punkty dzielą się według obrażeń zadanych bossowi.",
+      "heroes.texts.how.1": "Pogromca: najwięcej obrażeń zadanych bossom w Leżu Bestii.",
+      "fameChest.texts.activities.beast": "atak na bossa w Leżu Bestii",
+      "beast.texts.errors.fallen": "Bestia Gildii już nie przychodzi. W Leżu stoją teraz bossowie na każdy dzień."
+    },
+    "texts": {
+      "chest": "Skrzynia Bestii",
+      "count": "{beaten} z {need}",
+      "bossForms": ["pokonany boss", "pokonani bossowie", "pokonanych bossów"],
+      "line": "Otworzysz ją po szóstym bossie, najpóźniej w poniedziałek.",
+      "ready": "Skrzynia czeka na Ciebie.",
+      "opened": "Skrzynia tego tygodnia jest już otwarta.",
+      "beast": "Liczy się Bestia z tego tygodnia, zbita w {share}%.",
+      "holds": "Teraz: {contents}.",
+      "holdsNone": "Pusta, dopóki nie pokonacie {least} bossów.",
+      "holdsAll": "Za wszystkich {need}: {contents}.",
+      "item": "przedmiot",
+      "materials": "{count} {materials}",
+      "goods": "{count} {goods}",
+      "goodsForms": ["paczka zapasów", "paczki zapasów", "paczek zapasów"],
+      "openedLine": "Skrzynia Bestii: {beaten}",
+      "openedBeast": "Skrzynia Bestii: bestia zbita w {share}%",
+      "how": "Obok łuku stoi Skrzynia Bestii. Za 2, 3 i 5 pokonanych bossów dnia są w niej materiały i zapasy, a za wszystkich sześciu także przedmiot Twojej klasy."
+    }
+  },
   "beast": {
-    "$comment": "Bestia Gildii (src/engine/guild-beast.js, src/server/guild-beast.js, src/client/guild-beast.js; DECISIONS.md, „Bestia Gildii”). Autor: „344 A”: cotygodniowe polowanie całej gildii na jedną ogromną bestię, bez grania w tym samym czasie. Tydzień jak przy zadaniach tygodniowych: od poniedziałku, od północy czasu polskiego. Bestia to czempion jednego z regionów, losowany z ziarna gildii i tygodnia, na zaokrąglonym średnim poziomie postaci członków z chwili, gdy przychodzi (pierwsze spojrzenie albo atak w tygodniu). HP bestii: członkowie z tej chwili × memberAttacks × damage, tak że memberAttacks typowych ataków jednej postaci zbija 1/członków paska. Na początku memberAttacks było 12 (3 ataki dziennie przez 4 dni); od 18.11.2026 jest 48, cztery razy więcej (autor: „Zrób 4 razy więcej HP, 2 razy to za mało bedzie skoro w trójkę pokonalismy Bestię w jeden dzień”), czyli więcej niż tydzień ataków postaci typowej, bo prawdziwe postacie biją mocniej od typowych z symulacji: trzy postacie zbiły bestię na 36 typowych ataków w jeden dzień, 9 atakami. Od 21.12.2026 (0.8.40) jest 144, trzy razy więcej (autor: „Bestia w Gildii musi być średnio około pewnie ze 3 razy silniejsza. Aktualnie padła w jeden dzień w mojej gildii.”); bestia, która już stoi, zostaje przy swoim HP, a trzy razy silniejsze przychodzą od następnego tygodnia. Kto dołączy do gildii, gdy bestia tygodnia już stoi, dokłada jej część członka, jak w Próbach i Wyprawie: memberAttacks × damage razy (7 − dzień tygodnia) / 7, raz w tygodniu (counted; 0.2.72). damage: [poziom bestii, średnie obrażenia jednego ataku], zmierzone typowymi postaciami z tools/simulate.mjs (typicalCharacter): pięć klas, czterech czempionów, po 40 walk na każdą parę; między punktami po prostej, poniżej pierwszego jak w pierwszym, powyżej ostatniego proporcjonalnie do poziomu. Od 9.12.2026 (0.6.77) części zbroi dają własną Odporność na magię, więc postacie dłużej stoją przed bestiami, które biją magią: każdy punkt damage urósł o tyle, o ile więcej zadają teraz typowe postacie tymi samymi walkami (od 0 do 6%), i bestia pada w tym samym tempie co dotąd. Od 11.12.2026 (0.7.23, 1686 A) części zbroi dają Odporność na magię mniej więcej równą swojemu Pancerzowi, a czary postaci omijają 70% Odporności celu, więc punkty urosły znowu: o 6% na 10. poziomie i o 14–16,5% od 30. (między pomiarami na 10., 30., 50., 100., 150. i 200. poziomie po prostej). Od 12.12.2026 (0.7.26, 1689 A) czary postaci nie omijają już Odporności celu, tylko biją o 50% mocniej, a stwory, także bestie, mają więcej Odporności na magię, więc punkty spadły tymi samymi walkami: o 0,9% na 10. poziomie i o 0,55% na 200. (między pomiarami po prostej). attacksPerDay: ataki postaci na dobę (od północy czasu polskiego), osobno od wejść do Wież, liczone na postać, także po zmianie gildii. chests: Skrzynia Bestii dla każdego członka gildii z tygodnia bestii, także bez ataku (autor, 18.11.2026: „Niech każdy w Gildii dostaje skrzynie bestii nie tylko ten kto atakował”): dla każdego, kogo bestia liczy (counted: w gildii, gdy przyszła, albo dołączył, zanim padła), i każdej postaci, która ją zaatakowała, jedna na tydzień (po zmianie gildii w tygodniu liczy się najlepsza z jej bestii); liczy się pierwsza skrzynia, której share (część paska zbita przez gildię) bestia osiągnęła, a share 1 to bestia powalona. item: przedmiot klasy postaci, który może ona założyć, na jej poziomie, z rzadkością jak w skrzyni czempiona. materials: ile razy losuje się materiał bestii (jej trofeum), każdy raz jak po pokonanym czempionie, na poziomie bestii, co najmniej jedna sztuka, a poniżej poziomu balance.json rewards.trophiesFrom tyle samo sztuk ordinary; ordinary: sztuki materiałów zwykłych stworów krainy bestii, każda jak zostawiają je walki jednego z jej miejsc. Od 1.12.2026 materials 0 i ordinary 12, 9, 6, 3 zamiast 4, 3, 2, 1 losowań trofeum (autor: „Za dużo też zewsząd leci mitycznych, boskich a nawet legendarnych materiałów i przedmiotów.. Sprawdź te ilości w gildii i wszędzie”; DECISIONS.md, „Wersja 0.5.89”). Poniżej najmniejszego share skrzyni nie ma. Skrzynię otwiera się od upadku bestii albo od końca tygodnia, najpóźniej do końca następnego tygodnia. texts: słowa karty Bestii i odpowiedzi gry; {…} wypełnia gra.",
+    "$comment": "Bestia Gildii (src/engine/guild-beast.js, src/server/guild-beast.js, src/client/guild-beast.js; DECISIONS.md, „Bestia Gildii”). Autor: „344 A”: cotygodniowe polowanie całej gildii na jedną ogromną bestię, bez grania w tym samym czasie. Tydzień jak przy zadaniach tygodniowych: od poniedziałku, od północy czasu polskiego. Bestia to czempion jednego z regionów, losowany z ziarna gildii i tygodnia, na zaokrąglonym średnim poziomie postaci członków z chwili, gdy przychodzi (pierwsze spojrzenie albo atak w tygodniu). HP bestii: członkowie z tej chwili × memberAttacks × damage, tak że memberAttacks typowych ataków jednej postaci zbija 1/członków paska. Na początku memberAttacks było 12 (3 ataki dziennie przez 4 dni); od 18.11.2026 jest 48, cztery razy więcej (autor: „Zrób 4 razy więcej HP, 2 razy to za mało bedzie skoro w trójkę pokonalismy Bestię w jeden dzień”), czyli więcej niż tydzień ataków postaci typowej, bo prawdziwe postacie biją mocniej od typowych z symulacji: trzy postacie zbiły bestię na 36 typowych ataków w jeden dzień, 9 atakami. Od 21.12.2026 (0.8.40) jest 144, trzy razy więcej (autor: „Bestia w Gildii musi być średnio około pewnie ze 3 razy silniejsza. Aktualnie padła w jeden dzień w mojej gildii.”); bestia, która już stoi, zostaje przy swoim HP, a trzy razy silniejsze przychodzą od następnego tygodnia. Kto dołączy do gildii, gdy bestia tygodnia już stoi, dokłada jej część członka, jak w Próbach i Wyprawie: memberAttacks × damage razy (7 − dzień tygodnia) / 7, raz w tygodniu (counted; 0.2.72). damage: [poziom bestii, średnie obrażenia jednego ataku], zmierzone typowymi postaciami z tools/simulate.mjs (typicalCharacter): pięć klas, czterech czempionów, po 40 walk na każdą parę; między punktami po prostej, poniżej pierwszego jak w pierwszym, powyżej ostatniego proporcjonalnie do poziomu. Od 9.12.2026 (0.6.77) części zbroi dają własną Odporność na magię, więc postacie dłużej stoją przed bestiami, które biją magią: każdy punkt damage urósł o tyle, o ile więcej zadają teraz typowe postacie tymi samymi walkami (od 0 do 6%), i bestia pada w tym samym tempie co dotąd. Od 11.12.2026 (0.7.23, 1686 A) części zbroi dają Odporność na magię mniej więcej równą swojemu Pancerzowi, a czary postaci omijają 70% Odporności celu, więc punkty urosły znowu: o 6% na 10. poziomie i o 14–16,5% od 30. (między pomiarami na 10., 30., 50., 100., 150. i 200. poziomie po prostej). Od 12.12.2026 (0.7.26, 1689 A) czary postaci nie omijają już Odporności celu, tylko biją o 50% mocniej, a stwory, także bestie, mają więcej Odporności na magię, więc punkty spadły tymi samymi walkami: o 0,9% na 10. poziomie i o 0,55% na 200. (między pomiarami po prostej). attacksPerDay: ataki postaci na dobę (od północy czasu polskiego), osobno od wejść do Wież, liczone na postać, także po zmianie gildii. chests (bosses: próg w Leżu, zob. den): Skrzynia Bestii dla każdego członka gildii z tygodnia bestii, także bez ataku (autor, 18.11.2026: „Niech każdy w Gildii dostaje skrzynie bestii nie tylko ten kto atakował”): dla każdego, kogo bestia liczy (counted: w gildii, gdy przyszła, albo dołączył, zanim padła), i każdej postaci, która ją zaatakowała, jedna na tydzień (po zmianie gildii w tygodniu liczy się najlepsza z jej bestii); liczy się pierwsza skrzynia, której share (część paska zbita przez gildię) bestia osiągnęła, a share 1 to bestia powalona. item: przedmiot klasy postaci, który może ona założyć, na jej poziomie, z rzadkością jak w skrzyni czempiona. materials: ile razy losuje się materiał bestii (jej trofeum), każdy raz jak po pokonanym czempionie, na poziomie bestii, co najmniej jedna sztuka, a poniżej poziomu balance.json rewards.trophiesFrom tyle samo sztuk ordinary; ordinary: sztuki materiałów zwykłych stworów krainy bestii, każda jak zostawiają je walki jednego z jej miejsc. Od 1.12.2026 materials 0 i ordinary 12, 9, 6, 3 zamiast 4, 3, 2, 1 losowań trofeum (autor: „Za dużo też zewsząd leci mitycznych, boskich a nawet legendarnych materiałów i przedmiotów.. Sprawdź te ilości w gildii i wszędzie”; DECISIONS.md, „Wersja 0.5.89”). Poniżej najmniejszego share skrzyni nie ma. Skrzynię otwiera się od upadku bestii albo od końca tygodnia, najpóźniej do końca następnego tygodnia. texts: słowa karty Bestii i odpowiedzi gry; {…} wypełnia gra.",
     "attacksPerDay": 3,
     "memberAttacks": 144,
     "damage": [
@@ -450,10 +498,10 @@
       [60, 5411], [70, 6429], [80, 7524], [90, 8505], [100, 9224], [125, 12200], [150, 14664], [200, 20042]
     ],
     "chests": [
-      { "share": 1, "item": true, "materials": 0, "ordinary": 12, "goods": 4 },
-      { "share": 0.75, "item": false, "materials": 0, "ordinary": 9, "goods": 3 },
-      { "share": 0.5, "item": false, "materials": 0, "ordinary": 6, "goods": 2 },
-      { "share": 0.25, "item": false, "materials": 0, "ordinary": 3, "goods": 1 }
+      { "share": 1, "bosses": 6, "item": true, "materials": 0, "ordinary": 12, "goods": 4 },
+      { "share": 0.75, "bosses": 5, "item": false, "materials": 0, "ordinary": 9, "goods": 3 },
+      { "share": 0.5, "bosses": 3, "item": false, "materials": 0, "ordinary": 6, "goods": 2 },
+      { "share": 0.25, "bosses": 2, "item": false, "materials": 0, "ordinary": 3, "goods": 1 }
     ],
     "texts": {
       "title": "Bestia Gildii",

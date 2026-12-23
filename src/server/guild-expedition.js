@@ -52,7 +52,8 @@ import {
 } from '../engine/index.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { cardGains, guildCard } from './cards.js';
-import { guildGateOn } from './features.js';
+import { guildDenOn, guildGateOn } from './features.js';
+import { denChests, denView, openBeastChest } from './guild-beast.js';
 import { chronicle } from './guild-chronicle.js';
 import { attackGate, gateChests, gateContribution, gateTargets, gateView, makeGateWeek } from './guild-gate.js';
 import { boostsText, strikeAsked, strikePlan, strikeView, undercutsOn } from './guild-strike.js';
@@ -119,6 +120,14 @@ const clearedBefore = (db, week) => [
   db.prepare('DELETE FROM guild_expeditions WHERE week < ?').bind(week),
   db.prepare('DELETE FROM guild_expedition_minutes WHERE week < ?').bind(week),
   db.prepare('DELETE FROM guild_expedition_chests WHERE week < ?').bind(week),
+  // The Bestia's own rows, where its beasts, which would, come no more.
+  ...(guildDenOn()
+    ? [
+        db.prepare('DELETE FROM guild_beast_hits WHERE beast_id IN (SELECT id FROM guild_beasts WHERE week < ?)').bind(week),
+        db.prepare('DELETE FROM guild_beasts WHERE week < ?').bind(week),
+        db.prepare('DELETE FROM guild_beast_chests WHERE week < ?').bind(week),
+      ]
+    : []),
 ];
 
 // The guild's week: `found`, its row if it came, and `gate`, that row as a
@@ -128,6 +137,13 @@ const clearedBefore = (db, week) => [
 async function weekOf(db, guild, now) {
   const weeks = weeksAround(now);
   const found = await routeRow(db, guild.id, weeks.current.key).first();
+  // A week of bosses under way as they moved to the Leże (GUILD_DEN) is one
+  // of the Leże from the first look on: its bosses, their bars, the attacks
+  // and the chests stay as they are.
+  if (found?.gate_at && guildDenOn() && !found.den_at) {
+    await db.prepare('UPDATE guild_expeditions SET den_at = ? WHERE id = ? AND den_at IS NULL').bind(now, found.id).run();
+    found.den_at = now;
+  }
   if (found?.gate_at || !guildGateOn()) return { found, gate: found?.gate_at ? found : null };
   await makeGateWeek(db, guild.id, weeks, now, { found, old: clearedBefore(db, weeks.previous.key) });
   const made = await routeRow(db, guild.id, weeks.current.key).first();
@@ -320,7 +336,14 @@ const chestView = (chest) => ({
 export async function expeditionView(db, row, guild, now) {
   const week = guild ? await weekOf(db, guild, now) : null;
   const chests = (await chestsOf(db, row, now)).map(chestView);
-  if (week ? week.gate : guildGateOn()) return gateView(db, { row, guild, route: week?.gate, chests, now });
+  if (week ? week.gate : guildGateOn()) {
+    const view = await gateView(db, { row, guild, route: week?.gate, chests, now });
+    if (!guildDenOn()) return view;
+    // The Skrzynie Bestii beside the bosses' (GUILD_DEN; denView).
+    const own = await denChests(db, row, now);
+    const beaten = view.gate.bosses.filter((boss) => !boss.weekly && boss.state === 'fallen').length;
+    return { ...view, chests: [...view.chests, ...own], den: guild ? await denView(db, { row, beaten, chests: own, now }) : null };
+  }
   if (!guild) return { expedition: null, chests, texts: tabTexts() };
   return routeView(db, row, guild, chests, now, week.found);
 }
@@ -417,6 +440,15 @@ async function gatePage(db, row, guild, view, now) {
 export async function getGuildExpedition(context) {
   const { player, db } = await requireExpeditionPlayer(context);
   return json(await expeditionPage(db, player.row, await guildOf(db, player.row.id), context.now));
+}
+
+// POST /api/guild/den/claim { week }: the Skrzynia Bestii of a week in the
+// Leże of the bosses (GUILD_DEN; openBeastChest), with the Leże anew.
+export async function claimDenChest(context) {
+  if (!guildDenOn()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  const { chest, after } = await openBeastChest(context);
+  const db = context.env.DB;
+  return json({ chest, character: characterView(after, context.now), ...(await expeditionPage(db, after.row, await guildOf(db, after.row.id), context.now)) });
 }
 
 // The engine's guardian, for the Bestia's fight, from its row.

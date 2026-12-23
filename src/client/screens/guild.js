@@ -45,6 +45,7 @@ import { mountGuildBeast } from '../guild-beast.js';
 import { mountGuildChest } from '../guild-chest.js';
 import { mountGuildExchange } from '../guild-exchange.js';
 import { mountGuildExpedition } from '../guild-expedition.js';
+import { mountGuildDen } from '../guild-gate.js';
 import { guildHeroesCard, heroBadges } from '../guild-heroes.js';
 import { guildHelpCard } from '../guild-help.js';
 import { guildRankingCard } from '../guild-ranking.js';
@@ -93,7 +94,8 @@ const TAB_MOUNTS = {
   guild: mountGuild,
   seat: mountGuildSeat,
   expedition: mountGuildExpedition,
-  beast: mountGuildBeast,
+  // Where the Leże has the week of bosses (GUILD_DEN), those.
+  beast: (container) => (state.content.guildDen ? mountGuildDen(container) : mountGuildBeast(container)),
   trials: mountGuildTrials,
   requests: mountGuildRequests,
   exchange: mountGuildExchange,

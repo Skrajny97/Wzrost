@@ -12,7 +12,7 @@
     { "id": "weekly", "label": "Zadanie tygodniowe", "points": 15 },
     { "id": "monthly", "label": "Zadanie miesięczne", "points": 40 },
     { "id": "order", "label": "Zlecenie Osady", "points": 10 },
-    { "id": "beast", "label": "Atak na Bestię Gildii", "points": 5 },
+    { "id": "beast", "label": "Atak na Bestię Gildii", "labelDen": "Atak na bossa w Leżu Bestii", "points": 5 },
     { "id": "trial", "label": "Wykonana Próba Gildii", "points": 10 },
     { "id": "upgrade", "label": "Udane ulepszenie na Kowadle, do +{to}", "points": 2 },
     { "id": "upgrade-high", "label": "Udane ulepszenie na Kowadle, od +{from}", "points": 5, "from": 5 },

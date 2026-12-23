@@ -53,7 +53,9 @@ function weeksAround(now) {
 // taker's up to its cap (a taker gone leaves each exchange on its own).
 // Wyprawa: perGuardian for each guardian of its route of that week that
 // fell, and `last` instead for the last of them (638 A: 20 each and 50 for
-// the seventh, up to 170 a week). Wojna: the Sława of its place in that
+// the seventh, up to 170 a week); a boss of the Brama as a guardian and
+// the Nemezis bossOfWeek, and in a week of the Leże (den_at) den.fame for
+// both, as much as the Bestia and the Brama gave together. Wojna: the Sława of its place in that
 // week's league of the wars (fame.war.places), once its Sunday's matches
 // are fought and its places written (guild-wars.js). Krainy: lands.fame for
 // each land whose banner the guild raised for that week (1200 A). Pomoc:
@@ -63,6 +65,7 @@ function weeksAround(now) {
 // (guild-siege.js, 1381 A), once each siege ended.
 function weekFame(week) {
   const { beast, expedition, trials, requests, exchange, help } = rules();
+  const { den } = content().guilds;
   return {
     sql: `SELECT g.id AS guild_id, COALESCE(b.points, 0) + COALESCE(t.points, 0) + COALESCE(r.points, 0) + COALESCE(x.points, 0) + COALESCE(w.points, 0) + COALESCE(v.points, 0) + COALESCE(l.points, 0) + COALESCE(p.points, 0) + COALESCE(o.points, 0) AS points
       FROM guilds g
@@ -77,7 +80,7 @@ function weekFame(week) {
       LEFT JOIN (SELECT guild_id, SUM(MIN(n, ?)) * ? AS points
                  FROM (SELECT guild_id, COUNT(*) AS n FROM guild_offers WHERE state = 'taken' AND closed_at >= ? AND closed_at < ? GROUP BY guild_id, COALESCE(taker_id, -id))
                  GROUP BY guild_id) x ON x.guild_id = g.id
-      LEFT JOIN (SELECT e.guild_id, SUM(CASE s.stage WHEN ? THEN ? WHEN ? THEN ? ELSE ? END) AS points
+      LEFT JOIN (SELECT e.guild_id, SUM(CASE WHEN s.stage = ? THEN ? WHEN s.stage = ? THEN CASE WHEN e.den_at IS NULL THEN ? ELSE ? END WHEN s.stage > ? AND e.den_at IS NOT NULL THEN ? ELSE ? END) AS points
                  FROM guild_expedition_guardians s JOIN guild_expeditions e ON e.id = s.expedition_id
                  WHERE e.week = ? AND s.fallen_at IS NOT NULL GROUP BY e.guild_id) w ON w.guild_id = g.id
       LEFT JOIN (SELECT guild_id, fame AS points FROM guild_league_places WHERE week = ?) v ON v.guild_id = g.id
@@ -105,6 +108,9 @@ function weekFame(week) {
       expedition.last,
       GATE_STAGE + gateStages(content()),
       expedition.bossOfWeek,
+      den.fame.nemesis,
+      GATE_STAGE,
+      den.fame.perBoss,
       expedition.perGuardian,
       week.key,
       week.key,
