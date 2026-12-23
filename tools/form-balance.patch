@@ -1,5 +1,5 @@
 diff --git a/data/balance.json b/data/balance.json
-index 42e0f3051..ca5f9f598 100644
+index 42e0f3051..4837412f4 100644
 --- a/data/balance.json
 +++ b/data/balance.json
 @@ -32,11 +32,10 @@
@@ -14,6 +14,19 @@ index 42e0f3051..ca5f9f598 100644
        "companions": 0.5,
        "players": 0.25
      }
+@@ -48,11 +47,11 @@
+   },
+   "statRule": {
+     "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.67, 23.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Co i ile daje punkt każdej statystyki, mówi tabela klasy (statGives w classes.json; forma może ją zmienić u siebie, w evolutions.json; nazwy efektów i to, jak się liczą: src/engine/stat-gives.js). Każdy poziom daje każdej klasie tyle samo HP: levelHp. Po każdej ewolucji poziom daje evolutionHp razy tyle, tak samo u wszystkich, więc nową formę od razu widać po HP. Forma mnoży jeszcze HP z poziomu i z punktów przez własne hp (evolutions.json). Własna szybkość klas bez Zręczności (ownSpeed) i mana klas bez Mądrości (levelMana) rosną prosto od zera na 1. poziomie do całości na fullLevel. companionLevelHp: jaką część HP z poziomu ma towarzysz.",
+     "pointsPerLevel": 14,
+     "fullLevel": 50,
+-    "levelHp": 15.5,
++    "levelHp": 29,
+     "evolutionHp": [1.17, 1.4, 1.72, 2.03, 2.34],
+     "companionLevelHp": 0.4
+   },
+   "skills": {
+     "unlockClassLevel": 10,
 @@ -316,7 +315,8 @@
      "recoveryAfterFight": 0.15,
      "restBonusByMinutes": [[1, 0], [30, 0], [60, 0.05], [240, 0.1]],
@@ -25,16 +38,24 @@ index 42e0f3051..ca5f9f598 100644
 +  "potionWisdom": { "per": 20, "step": 0.01, "cap": 0.5 }
  }
 diff --git a/data/classes.json b/data/classes.json
-index 477afc74d..02b96c547 100644
+index 477afc74d..16756a38b 100644
 --- a/data/classes.json
 +++ b/data/classes.json
-@@ -11,21 +11,21 @@
-     "perClassLevel": { "hp": 11, "mana": 1 },
+@@ -6,26 +6,26 @@
+     "role": "obrona",
+     "description": "Walczy na przedzie ciężką bronią i tarczą. Dużo wytrzymuje i rzadko mdleje, ale zabija wolniej.",
+     "position": "front",
+     "baseStats": { "strength": 8, "dexterity": 4, "vitality": 8, "endurance": 8, "intellect": 2, "wisdom": 2, "perception": 3, "will": 4 },
+     "growth": { "strength": 2, "endurance": 2 },
+-    "perClassLevel": { "hp": 11, "mana": 1 },
++    "perClassLevel": { "hp": 8, "mana": 1 },
      "statGives": {
        "strength": {},
-       "dexterity": { "speed": 0.07, "dodge": 0.6 },
-       "vitality": { "hp": 2.8 },
+-      "dexterity": { "speed": 0.07, "dodge": 0.6 },
+-      "vitality": { "hp": 2.8 },
 -      "endurance": { "armor": 4, "magicResist": 2.5 },
++      "dexterity": { "speed": 0.2, "dodge": 0.6 },
++      "vitality": { "hp": 3.6 },
 +      "endurance": { "armor": 3.3, "magicResist": 2.3 },
        "intellect": { "skills": 0.45 },
 -      "wisdom": { "potions": 0.5, "recovery": 0.25, "heals": 0.5, "mana": 1 },
@@ -47,7 +68,7 @@ index 477afc74d..02b96c547 100644
      "autoPoints": { "strength": 4, "vitality": 4, "endurance": 2 },
      "recovery": { "base": 0 },
 -    "statDamage": [[1, 0.11], [12, 0.12], [16, 0.135], [20, 0.15], [25, 0.1503], [30, 0.1317], [35, 0.1232], [40, 0.1187], [44, 0.1196], [48, 0.1151], [50, 0.1161], [70, 0.1258], [100, 0.1428], [150, 0.1662], [200, 0.1921], [250, 0.2142], [300, 0.2363], [350, 0.2414], [400, 0.2439], [500, 0.2474]],
-+    "statDamage": [[1, 0.11], [12, 0.12], [16, 0.135], [20, 0.15], [25, 0.1346], [30, 0.1132], [35, 0.1053], [40, 0.1013], [44, 0.1017], [48, 0.1084], [50, 0.1092], [70, 0.1184], [100, 0.1344], [150, 0.1564], [200, 0.1808], [250, 0.2016], [300, 0.2224], [350, 0.2272], [400, 0.2296], [500, 0.2328]],
++    "statDamage": [[1, 0.143], [7, 0.143], [12, 0.159], [20, 0.213], [30, 0.28], [42, 0.195], [50, 0.21], [70, 0.228], [100, 0.259], [150, 0.301], [200, 0.348], [250, 0.388], [300, 0.428], [350, 0.437], [400, 0.442], [500, 0.448]],
      "weapons": ["sword", "axe"],
      "offhands": ["shield"],
      "armor": ["helmet", "chainmail"]
@@ -60,14 +81,14 @@ index 477afc74d..02b96c547 100644
      "baseStats": { "strength": 3, "dexterity": 8, "vitality": 6, "endurance": 4, "intellect": 2, "wisdom": 3, "perception": 7, "will": 4 },
      "growth": { "dexterity": 2, "perception": 2 },
 -    "perClassLevel": { "hp": 4, "mana": 1 },
-+    "perClassLevel": { "hp": 5, "mana": 1 },
++    "perClassLevel": { "hp": 2, "mana": 1 },
      "statGives": {
 -      "strength": { "plain": 0.6 },
 -      "dexterity": { "speed": 1, "dodge": 3 },
 -      "vitality": { "hp": 2.5 },
 +      "strength": { "plain": 0.4 },
 +      "dexterity": { "speed": 0.5, "dodge": 3 },
-+      "vitality": { "hp": 2.4 },
++      "vitality": { "hp": 3.3 },
        "endurance": { "armor": 1.2 },
 -      "intellect": { "skills": 0.45 },
 -      "wisdom": { "potions": 0.5, "recovery": 0.25, "heals": 0.5, "mana": 1 },
@@ -82,7 +103,7 @@ index 477afc74d..02b96c547 100644
      "autoPoints": { "dexterity": 4, "vitality": 4, "perception": 2 },
      "recovery": { "base": 0 },
 -    "statDamage": [[1, 0.1], [12, 0.103], [16, 0.107], [20, 0.107], [25, 0.1041], [30, 0.1039], [35, 0.1016], [40, 0.098], [44, 0.094], [48, 0.0872], [50, 0.084], [100, 0.085], [200, 0.0855], [300, 0.086], [400, 0.0865], [500, 0.087]],
-+    "statDamage": [[1, 0.1], [12, 0.0475], [16, 0.0568], [20, 0.064], [25, 0.0783], [30, 0.083], [35, 0.0841], [40, 0.083], [44, 0.0817], [48, 0.0747], [50, 0.0717], [100, 0.0728], [200, 0.0746], [300, 0.0746], [400, 0.0746], [500, 0.0746]],
++    "statDamage": [[1, 0.061], [7, 0.061], [12, 0.0365], [19, 0.0585], [29, 0.0841], [40, 0.0767], [50, 0.0663], [100, 0.0673], [200, 0.0689], [300, 0.0689], [400, 0.0689], [500, 0.0689]],
      "weapons": ["bow"],
      "offhands": ["quiver"],
      "armor": ["hood", "tunic"]
@@ -95,13 +116,13 @@ index 477afc74d..02b96c547 100644
      "baseStats": { "strength": 1, "dexterity": 4, "vitality": 7, "endurance": 3, "intellect": 9, "wisdom": 5, "perception": 4, "will": 4 },
      "growth": { "intellect": 2, "wisdom": 2 },
 -    "perClassLevel": { "hp": 3, "mana": 3 },
-+    "perClassLevel": { "hp": 4, "mana": 3 },
++    "perClassLevel": { "hp": 2, "mana": 3 },
      "statGives": {
 -      "strength": { "plain": 0.6 },
 +      "strength": { "plain": 0.4 },
        "dexterity": { "speed": 0.06, "dodge": 0.5 },
 -      "vitality": { "hp": 2.2 },
-+      "vitality": { "hp": 2.1 },
++      "vitality": { "hp": 3.1 },
        "endurance": { "armor": 1 },
        "intellect": {},
 -      "wisdom": { "blows": 0.8, "mana": 3, "heals": 0.8, "potions": 0.3 },
@@ -114,7 +135,7 @@ index 477afc74d..02b96c547 100644
      "autoPoints": { "intellect": 4, "vitality": 4, "wisdom": 2 },
      "recovery": { "base": 0 },
 -    "statDamage": [[1, 0.52], [5, 0.47], [8, 0.375], [10, 0.32], [12, 0.275], [14, 0.239], [16, 0.21], [18, 0.187], [20, 0.1685], [22, 0.1533], [25, 0.137], [30, 0.115], [35, 0.0992], [40, 0.0878], [44, 0.0804], [48, 0.0744], [50, 0.0716], [100, 0.0735], [150, 0.076], [200, 0.084], [250, 0.089], [300, 0.092], [400, 0.093], [500, 0.094]],
-+    "statDamage": [[1, 0.52], [5, 0.441], [8, 0.337], [10, 0.2885], [12, 0.2488], [14, 0.2122], [16, 0.1847], [18, 0.1632], [20, 0.1462], [22, 0.1322], [25, 0.1164], [30, 0.1045], [35, 0.0979], [40, 0.0926], [44, 0.087], [48, 0.0839], [50, 0.0836], [100, 0.086], [150, 0.0888], [200, 0.0972], [250, 0.1031], [300, 0.1082], [400, 0.1103], [500, 0.1115]],
++    "statDamage": [[1, 0.275], [7, 0.275], [12, 0.131], [19, 0.129], [27, 0.141], [37, 0.225], [50, 0.196], [100, 0.202], [150, 0.208], [200, 0.228], [250, 0.242], [300, 0.254], [400, 0.259], [500, 0.261]],
      "weapons": ["staff"],
      "offhands": ["focus"],
      "armor": ["hood", "robe"]
@@ -127,14 +148,14 @@ index 477afc74d..02b96c547 100644
      "baseStats": { "strength": 3, "dexterity": 3, "vitality": 5, "endurance": 5, "intellect": 6, "wisdom": 8, "perception": 3, "will": 4 },
      "growth": { "wisdom": 2, "intellect": 2 },
 -    "perClassLevel": { "hp": 10, "mana": 2 },
-+    "perClassLevel": { "hp": 12.5, "mana": 2 },
++    "perClassLevel": { "hp": 6, "mana": 2 },
      "statGives": {
 -      "strength": { "plain": 0.4 },
 +      "strength": { "plain": 0.3 },
        "dexterity": { "speed": 0.07, "dodge": 0.6 },
 -      "vitality": { "hp": 2.5 },
 -      "endurance": { "armor": 1.5 },
-+      "vitality": { "hp": 2.3 },
++      "vitality": { "hp": 3 },
 +      "endurance": { "armor": 1.3 },
        "intellect": {},
 -      "wisdom": { "heals": 1.2, "recovery": 0.5, "blows": 0.6, "mana": 4, "potions": 0.3 },
@@ -147,7 +168,7 @@ index 477afc74d..02b96c547 100644
      "autoPoints": { "intellect": 4, "vitality": 4, "wisdom": 2 },
      "recovery": { "base": 0.07 },
 -    "statDamage": [[1, 0.3], [12, 0.23], [14, 0.1975], [16, 0.173], [18, 0.154], [20, 0.139], [22, 0.1267], [25, 0.1115], [30, 0.0935], [35, 0.081], [40, 0.0715], [44, 0.0655], [48, 0.0625], [50, 0.0605], [100, 0.0635], [150, 0.068], [200, 0.08], [250, 0.089], [300, 0.096], [400, 0.097], [500, 0.098]],
-+    "statDamage": [[1, 0.3], [12, 0.2162], [14, 0.1846], [16, 0.1607], [18, 0.1429], [20, 0.1306], [22, 0.1213], [25, 0.1105], [30, 0.0976], [35, 0.0883], [40, 0.0805], [44, 0.0753], [48, 0.0736], [50, 0.0729], [100, 0.0771], [150, 0.0819], [200, 0.0957], [250, 0.1065], [300, 0.1149], [400, 0.1161], [500, 0.1173]],
++    "statDamage": [[1, 0.179], [7, 0.179], [12, 0.0944], [20, 0.129], [30, 0.176], [40, 0.162], [50, 0.147], [100, 0.155], [150, 0.165], [200, 0.192], [250, 0.214], [300, 0.231], [400, 0.233], [500, 0.236]],
      "weapons": ["aspergillum"],
      "offhands": ["shield", "focus"],
      "armor": ["cowl", "surplice"]
@@ -160,14 +181,14 @@ index 477afc74d..02b96c547 100644
      "baseStats": { "strength": 4, "dexterity": 8, "vitality": 7, "endurance": 5, "intellect": 2, "wisdom": 1, "perception": 7, "will": 3 },
      "growth": { "dexterity": 2, "perception": 2 },
 -    "perClassLevel": { "hp": 5, "mana": 1 },
-+    "perClassLevel": { "hp": 6, "mana": 1 },
++    "perClassLevel": { "hp": 3, "mana": 1 },
      "statGives": {
 -      "strength": { "plain": 0.6 },
 -      "dexterity": { "speed": 1, "dodge": 3 },
 -      "vitality": { "hp": 2.5 },
 +      "strength": { "plain": 0.4 },
 +      "dexterity": { "speed": 0.5, "dodge": 3 },
-+      "vitality": { "hp": 2.4 },
++      "vitality": { "hp": 3.3 },
        "endurance": { "armor": 1.2 },
 -      "intellect": { "skills": 0.45 },
 -      "wisdom": { "potions": 0.5, "recovery": 0.25, "heals": 0.5, "mana": 1 },
@@ -181,7 +202,7 @@ index 477afc74d..02b96c547 100644
      "autoPoints": { "dexterity": 4, "vitality": 4, "perception": 2 },
      "recovery": { "base": 0 },
 -    "statDamage": [[1, 0.09], [12, 0.095], [16, 0.1], [20, 0.106], [25, 0.1194], [30, 0.1153], [35, 0.1091], [40, 0.1008], [44, 0.0933], [48, 0.0855], [50, 0.082], [100, 0.082], [200, 0.0825], [300, 0.083], [400, 0.0835], [500, 0.084]],
-+    "statDamage": [[1, 0.09], [12, 0.0458], [16, 0.0587], [20, 0.071], [25, 0.088], [30, 0.0899], [35, 0.0894], [40, 0.0861], [44, 0.0816], [48, 0.0771], [50, 0.0737], [100, 0.0737], [200, 0.0753], [300, 0.0768], [400, 0.0776], [500, 0.078]],
++    "statDamage": [[1, 0.0635], [7, 0.0635], [12, 0.0427], [19, 0.0519], [29, 0.0818], [40, 0.0784], [50, 0.0671], [100, 0.0671], [200, 0.0685], [300, 0.0699], [400, 0.0706], [500, 0.071]],
      "weapons": ["dagger"],
      "offhands": ["misericorde"],
      "armor": ["hood", "tunic"]
