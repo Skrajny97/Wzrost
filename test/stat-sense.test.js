@@ -315,7 +315,10 @@ describe('nothing goes over the whole and nothing falls', () => {
         most = Math.max(most, now);
       }
     }
-    for (const form of content.evolutions) {
+    // The forms with summons strike more weakly themselves: their strength
+    // comes from what they call (the author, 1386 B and 1392, 2.12.2026).
+    const calls = (form) => form.skills.some((id) => content.skillsById[id].kind === 'summon');
+    for (const form of content.evolutions.filter((one) => !calls(one))) {
       const before = { classId: form.classId, evolution: form.from ?? null };
       for (const level of LATE) assert.ok(point({ classId: form.classId, evolution: form.id }, level) >= point(before, level) - 1e-9, `${form.id} after ${form.from ?? form.classId}`);
     }
