@@ -36,6 +36,9 @@ const LANES = [22, 52, 82];
 const SPOTS = [0.2, 0.64, 0.4, 0.82];
 // A catch's light lasts this long (ms) at the place the orb was.
 const BURST_MS = 650;
+// The longest the timer to the next orb waits before it looks whether its
+// layer is still on the page (ms).
+const LOOK_MS = 15000;
 // The two kinds of orbs: where a tap goes, their words (data/orbs.json) and
 // the classes that set the profession's apart (styles.css).
 const FIELDS = {
@@ -62,7 +65,9 @@ export function orbField(activity, scene, kind = 'exploration') {
   const waiting = (index, now) => orbs.at[index] + flight > now && !orbs.claimed.includes(index) && (orbs.left > 0 || orbs.at[index] >= orbs.resetsAt);
   let index = 0;
   // One timer at a time, to the next orb; a layer the screen has drawn anew
-  // without stops (the new one has its own).
+  // without stops (the new one has its own). The next orb may be ten minutes
+  // away, and a timer waiting that long held the old scene in memory with all
+  // its figures, one more with each drawing anew: it looks every LOOK_MS.
   const step = () => {
     if (!layer.isConnected) return;
     const now = serverNow();
@@ -70,7 +75,7 @@ export function orbField(activity, scene, kind = 'exploration') {
     if (index >= orbs.at.length) return;
     const at = orbs.at[index];
     if (at > now) {
-      setTimeout(step, at - now);
+      setTimeout(step, Math.min(at - now, LOOK_MS));
       return;
     }
     launch(layer, rules, field, texts, index, now - at);

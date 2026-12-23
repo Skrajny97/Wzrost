@@ -18,14 +18,17 @@ const hide = (hidden) => {
   document.hidden = hidden;
   for (const listener of [...listeners]) listener();
 };
-// The scene on the screen, or scrolled off it.
-let onScreen;
+// A scene on the screen, or scrolled off it: the last one made, or `target`.
+const watched = new Map();
 globalThis.IntersectionObserver = class {
   constructor(told) {
-    onScreen = (isIntersecting) => told([{ isIntersecting }]);
+    this.told = told;
   }
-  observe() {}
+  observe(stage) {
+    watched.set(stage, this.told);
+  }
 };
+const onScreen = (isIntersecting, target = [...watched.keys()].at(-1)) => watched.get(target)([{ target, isIntersecting }]);
 const { WALK_BEATS, evenly, pictureAt, sceneClock } = await import('../src/client/scene-clock.js');
 
 test('a loop shows its pictures in turn, at any moment of the page', () => {
@@ -96,10 +99,58 @@ test('a mount has its canvas only while its scene is seen, and nothing is left b
   stage.isConnected = false;
   onScreen(false);
   assert.equal(filled, false, 'gone with its scene at once');
+  assert.equal(listeners.size, 0, 'nor does it listen any more, before the page is ever hidden');
   hide(true);
   hide(false);
   assert.equal(filled, false, 'and stays gone');
-  assert.equal(listeners.size, 0, 'nor does it listen any more');
+  assert.equal(listeners.size, 0);
+});
+
+test('scenes drawn anew one after another leave nothing listening', async () => {
+  // The game draws the scene anew whenever the character is fetched again:
+  // until 0.8.66 each scene with a mount listened for the page's hiding until
+  // the page was next hidden, and so stayed in memory with all it held.
+  assert.equal(listeners.size, 0);
+  let full = 0;
+  for (let turn = 0; turn < 30; turn += 1) {
+    const stage = { isConnected: true };
+    const clock = sceneClock(stage, { getAnimations: () => [] }, 0);
+    clock.hold({ fill: () => (full += 1), empty: () => (full -= 1) });
+    clock.watch(() => {});
+    onScreen(true, stage);
+    assert.equal(listeners.size, 1, 'the scene on the screen listens');
+    stage.isConnected = false;
+    onScreen(false, stage);
+    assert.equal(listeners.size, 0, `scene ${turn} listens no more once it is gone`);
+  }
+  assert.equal(full, 0, 'and no canvas is left full');
+});
+
+test('a scene scrolled off the screen listens while it holds its canvases, and again when it is back', async () => {
+  let filled = false;
+  const told = [];
+  const stage = { isConnected: true };
+  const clock = sceneClock(stage, { getAnimations: () => [] }, 0);
+  clock.hold({ fill: () => (filled = true), empty: () => (filled = false) });
+  assert.equal(listeners.size, 0, 'nothing to hear before it is seen');
+  clock.watch((running) => told.push(running));
+  assert.equal(listeners.size, 0);
+  onScreen(true);
+  assert.equal(listeners.size, 1);
+  onScreen(false);
+  assert.equal(listeners.size, 1, 'its canvases are still full');
+  hide(true);
+  assert.equal(filled, false, 'a hidden page empties them at once');
+  assert.equal(listeners.size, 0, 'and then there is nothing more to hear');
+  hide(false);
+  onScreen(true);
+  assert.equal(filled, true, 'back on the screen');
+  assert.equal(listeners.size, 1);
+  onScreen(false);
+  await new Promise((resolve) => setTimeout(resolve, 2100));
+  assert.equal(filled, false);
+  assert.equal(listeners.size, 0, 'off the screen with nothing held, it does not listen');
+  assert.deepEqual(told.filter((running, index) => running !== told[index - 1]), [false, true, false, true, false], 'its watcher heard of each turn');
 });
 
 test('a scene drawn anew has its mount at once', async () => {

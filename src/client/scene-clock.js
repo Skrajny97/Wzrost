@@ -110,6 +110,8 @@ export function sceneClock(stage, anchor, phase) {
 
   function empty() {
     for (const one of held) one.empty();
+    // Off the screen with nothing held, the page's hiding is nothing to it.
+    if (!running) unlisten();
   }
 
   /** @param {Part} part @param {number} index */
@@ -148,21 +150,29 @@ export function sceneClock(stage, anchor, phase) {
   function tell() {
     for (const watcher of watchers) watcher(running && !document.hidden);
   }
+  // The page's hiding matters to a scene only while it is on the screen or
+  // still holds its canvases. One that listened until the page was next
+  // hidden stayed in memory till then, with every scene drawn after it.
   let listening = false;
   function listen() {
     if (listening) return;
     listening = true;
     document.addEventListener('visibilitychange', turned);
   }
+  function unlisten() {
+    if (!listening) return;
+    listening = false;
+    document.removeEventListener('visibilitychange', turned);
+  }
   function turned() {
     if (held.size > 0) settle();
     tell();
-    if (!stage.isConnected) document.removeEventListener('visibilitychange', turned);
   }
 
   if (typeof IntersectionObserver === 'function') {
     new IntersectionObserver((entries) => {
       running = entries[entries.length - 1].isIntersecting;
+      if (running && held.size + watchers.size > 0) listen();
       settle();
       tick();
       tell();
@@ -185,17 +195,19 @@ export function sceneClock(stage, anchor, phase) {
      */
     hold(one) {
       held.add(one);
-      listen();
-      if (running) settle();
-      else if (!document.hidden && one.copy?.()) {
+      if (running) {
+        listen();
+        settle();
+      } else if (!document.hidden && one.copy?.()) {
+        listen();
         clearTimeout(leaving);
         leaving = setTimeout(empty, KEPT);
       }
     },
     /** @param {(running: boolean) => void} watcher */
     watch(watcher) {
-      listen();
       watchers.add(watcher);
+      if (running) listen();
       watcher(running && !document.hidden);
     },
     /** A part gone from the scene. @param {Part} part */
