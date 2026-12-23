@@ -1,0 +1,14 @@
+{
+  "id": "map-vyraj",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, a wide wild land seen from high above at an angle, like the painted world map of an old strategy game, at night: the slavic heaven at dusk seen from above: soft dark meadows and flowering low hills, orchards of small golden trees, a slow dim river crossing the land from the left to the right with a small lake, its water dull grey-brown and only a little lighter than the meadows, sacred groves at the edges, warm haze, the land itself is calm, open and low in contrast everywhere so that round icons can lie on it, no single big object in the middle, no roads, no paths, no buildings, no icons, no markers, the scene fills the whole canvas edge to edge, muted dark palette of dark olive greens, dim browns and dull golds, no white, no bright areas, no text, no border, no frame, no people, no animals",
+  "style": "src/client/art/lands/vyraj.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
