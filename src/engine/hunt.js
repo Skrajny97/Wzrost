@@ -939,7 +939,7 @@ function settingOut(one, week, area, id, content) {
  * @param {Content} content
  */
 export function simulateHunt(
-  { character, equipped, hp, name, areaId, minutes, seed, lootSeed = null, roster = null, self = null, first = false, quarry = null, avoidRare = false, seekRare = false, rumor = 1, rareMore = 0, materialsMore = 0, bags = 0, goldMore = 0, tracked = [], unknown = [], met = null, potions = {}, healBelow, buffs = {}, speed = null, trophies = {}, companions = [], partners = [], blessing = null, scouted = null, wanted = null, seat = null, banner = 0, sign = 0, hard = false, week = null, cards = null, meal = null },
+  { character, equipped, hp, name, areaId, minutes, seed, lootSeed = null, roster = null, self = null, first = false, quarry = null, avoidRare = false, seekRare = false, rumor = 1, rareMore = 0, materialsMore = 0, bags = 0, tracked = [], unknown = [], met = null, potions = {}, healBelow, buffs = {}, speed = null, trophies = {}, companions = [], partners = [], blessing = null, scouted = null, wanted = null, seat = null, banner = 0, sign = 0, hard = false, week = null, cards = null, meal = null },
   content,
 ) {
   // A Drużyna's trip (src/server/trips.js) gives `roster`, its players in
@@ -953,9 +953,7 @@ export function simulateHunt(
   // The Bractwo Łowców (591 A, B): the elite and the champion come `rareMore`
   // more often (the trip's leader's, as its encounters), and the member's
   // creatures leave `materialsMore` more materials. `bags`: as many more with
-  // the oak's Pełne juki, on the day's first (3369). The rank in the Kompania
-  // Kupców (the Bractwa module, 1813): `goldMore` more gold, of the fights
-  // and of the finds, the member's own.
+  // the oak's Pełne juki, on the day's first (3369).
   const rng = createRng(seed);
   const lootRng = lootSeed ? createRng(lootSeed) : rng;
   const tuning = content.balance.hunt;
@@ -1094,7 +1092,6 @@ export function simulateHunt(
   // share more gold, of the fights and of the finds, and more materials
   // from the creatures; on a trip each member's own, from its own loot.
   const signShare = 1 + Math.max(0, sign ?? 0);
-  const goldShare = 1 + Math.max(0, goldMore ?? 0);
   const loot = {
     filled,
     classId: gearKey(character.classId, character.evolution, content),
@@ -1233,7 +1230,7 @@ export function simulateHunt(
       const findLevel = areaLevel(area, lootRng, content);
       const outcome = lootRng.weighted(outcomes, ([, weight]) => weight)[0];
       if (outcome === 'gold') {
-        const amount = Math.max(1, Math.round(rewards.findGoldPerLevel * findLevel * lootRng.float(0.5, 1.5) * blessedBy('gold', fights.length) * seatGold * cardsGold * mealGold * hardGold * late * huntGold * signShare * goldShare));
+        const amount = Math.max(1, Math.round(rewards.findGoldPerLevel * findLevel * lootRng.float(0.5, 1.5) * blessedBy('gold', fights.length) * seatGold * cardsGold * mealGold * hardGold * late * huntGold * signShare));
         gold += amount;
         entries.push({ t: event.t, type: 'find', find: 'gold', text: say(texts, 'findGold', step, { gold: amount }) });
       } else if (outcome === 'chest') {
@@ -1374,7 +1371,7 @@ export function simulateHunt(
         fightXp +=
           monsterXp(monster, enemy.level, content) * enemy.groupFactor * lowLevelMultiplier(reached.level, enemy.level, content);
         const rank = monster.champion ? rewards.championGoldMultiplier : monster.elite ? rewards.eliteGoldMultiplier : 1;
-        const goldFactor = rank * enemy.groupFactor * share * (1 + pace.lengthBonus) * blessedBy('gold', fights.length - 1) * seatGold * cardsGold * mealGold * hardGold * weekGold * late * huntGold * bannerShare * signShare * goldShare;
+        const goldFactor = rank * enemy.groupFactor * share * (1 + pace.lengthBonus) * blessedBy('gold', fights.length - 1) * seatGold * cardsGold * mealGold * hardGold * weekGold * late * huntGold * bannerShare * signShare;
         fightGold += rewards.goldPerLevel * enemy.level * monster.reward.gold * lootRng.float(0.5, 1.5) * goldFactor;
         const weight = enemy.groupFactor * share * (encounter.tough ? rewards.toughDropMultiplier : 1) * moreMaterials * late * bannerShare * signShare;
         summary.materials = addCounts(summary.materials, materialDrops(enemy.monsterId, enemy.level, weight, lootRng, content, null, seat?.materials ?? 0));

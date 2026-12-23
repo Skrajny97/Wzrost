@@ -126,15 +126,11 @@ export async function factsOf(db, row, now) {
     shown: { landCards: best },
   };
   // Each land's own count (achievementFact): the Łysogóry's explorer and
-  // Nawia's count their lands apart; so does each profession's, and each
-  // brotherhood's titles (the Bractwa module's, where BROTHERHOODS is on)
-  // the points of its reputation.
-  const reputation = JSON.parse(row.settlement ?? '{}').reputation ?? {};
+  // Nawia's count their lands apart; so does each profession's.
   for (const one of polish.achievements.groups.flatMap((group) => group.list)) {
     if (one.count === 'landPlaces') facts[achievementFact(one)] = openIn(one.land).length;
     if (one.count === 'landReached') facts[achievementFact(one)] = openIn(one.land).length > 0 ? 1 : 0;
     if (one.count === 'professionLevel') facts[achievementFact(one)] = professionLevels[one.profession] ?? 0;
-    if (one.count === 'brotherhood') facts[achievementFact(one)] = reputation[one.brotherhood] ?? 0;
   }
   return facts;
 }

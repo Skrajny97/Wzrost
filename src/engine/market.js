@@ -264,7 +264,7 @@ const topSellBonus = (content) =>
 // top, Jagna at her top premium, the tanner at his for materials,
 // and the orders at their best (the week's; a material's piece pays the same
 // in every order, 4.11.2026); for a mineral of Górnictwo the scrapper and
-// the orders (Kontrakty Kupców, merchant-contracts.js).
+// the orders.
 /**
  * @param {{ kind: string, key: string }} good
  * @param {Content} content

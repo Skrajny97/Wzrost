@@ -23,13 +23,12 @@ const app = iosClient('1.2.3 (abc)', OFF);
 const read = (path) => readFileSync(join(CLIENT, path), 'utf8');
 
 // The Bractwa module's names: its screens, files, addresses, styles and
-// server's words, and from its data the glade, its places, the masters and
-// the contracts. The four Bractwa's reputation at the Osada (Akceptacja
+// server's words, and from its data the glade, the Łowisko and the masters. The four Bractwa's reputation at the Osada (Akceptacja
 // Bractw) is in the game for everyone and stays.
-const { glade, masters, contracts } = settlement.brotherhoodsModule;
+const { glade, huntingGround, masters } = settlement.brotherhoodsModule;
 const NAMES = [
-  ...[/brotherhoodsGlade|brotherhoodsWaiting|brotherhoodPlaceArt|gladeGround|gladeOn|worldOn|mountGrounds|mountWorld\b/, /screens\/brotherhoods|merchant-contracts|brotherhood-tale/, /brotherhoods-|\bcontracts-|\btale-/, /api\/brotherhoods|#\\?\/(bractwa|swiat)\b|'bractwa'|Świat'/, /trophySprite|\btrophies\b|trophiesTab|danger-trophy|creature's trophy|'trofea'|trofeum zdobyte/, /Teren\w* Bractw|Kr[ąę]g\w* Bractw|Ksi[ęą]g\w* Bractw|[Mm]odu[łl]\w* Bractw|Bractwa module|Kontrakt\w* Kupców|Łowisk|quarry\.name|report\.quarry/],
-  ...[glade.name, ...glade.places.flatMap(({ id, name }) => [name, /-/.test(id) && id]), ...masters.flatMap(({ id, name }) => [id, name]), ...contracts.map(({ name }) => name)].filter(Boolean).map((name) => new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))),
+  ...[/brotherhoodsGlade|brotherhoodsWaiting|brotherhoodPlaceArt|gladeOn|worldOn|mountGrounds|mountWorld\b/, /screens\/brotherhoods|brotherhood-tale/, /brotherhoods-|\btale-/, /api\/brotherhoods|#\\?\/(bractwa|swiat)\b|'bractwa'|Świat'/, /trophySprite|\btrophies\b|trophiesTab|danger-trophy|creature's trophy|'trofea'|trofeum zdobyte/, /Teren\w* Bractw|Kr[ąę]g\w* Bractw|Ksi[ęą]g\w* Bractw|[Mm]odu[łl]\w* Bractw|Bractwa module|Łowisk|quarry\.name|report\.quarry/],
+  ...[glade.name, huntingGround.name, 'hunting-ground', ...masters.flatMap(({ id, name }) => [id, name])].map((name) => new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))),
 ];
 const named = (text) => text.split('\n').flatMap((line, at) => NAMES.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
 
@@ -37,7 +36,7 @@ describe('without the Bractwa module', () => {
   test('nothing of it is in the app’s code, nor its pictures and sounds in the app’s list', () => {
     assert.deepEqual([...app.files].flatMap(([path, text]) => named(text).map((name) => `${path}:${name}`)), []);
     const paths = [...Object.keys(app.manifest.code), ...Object.keys(app.manifest.media)];
-    assert.deepEqual(paths.filter((path) => /brotherhood|merchant-contracts|\bworld-(settlement|brotherhoods)/.test(path) && !path.endsWith('/settlement-brotherhoods.mp3') || masters.some(({ id }) => path.includes(id))), []);
+    assert.deepEqual(paths.filter((path) => /brotherhood|\bworld-(settlement|brotherhoods)/.test(path) && !path.endsWith('/settlement-brotherhoods.mp3') || masters.some(({ id }) => path.includes(id))), []);
     // They are looked for well: the browser's files have them all.
     const there = ['/app.js', '/layout.js', '/art.js', '/styles.css', '/screens/brotherhoods.js', '/screens/settlement.js', '/screens/report.js', '/screens/combat.js', '/screens/encyclopedia.js'].map(read).join('\n');
     for (const name of [...NAMES.slice(0, 6), /wiesna/]) assert.match(there, name);
@@ -89,7 +88,7 @@ test('with the module on, the app has the browser’s code whole, but for the ma
   const on = iosClient('1', { BROTHERHOODS: 'on' });
   assert.equal(on.files.get('/screens/brotherhoods.js'), read('/screens/brotherhoods.js'));
   assert.equal(on.files.get('/app.js'), read('/app.js'));
-  assert.ok('/art/brotherhoods/circle.png' in on.manifest.media);
+  assert.ok('/art/brotherhoods/hunting-ground.png' in on.manifest.media);
   // Off in the game: when that changes, the app gets it with the players.
   assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), ['Bractwa']);
 });

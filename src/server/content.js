@@ -306,19 +306,12 @@ function prepare(built, lang) {
   const place = built.brotherhoodPlace;
   Object.defineProperty(built, 'brotherhoodPlace', { get: () => (brotherhoodsOn() ? place : null) });
 
-  // The Osada with the Bractwa module (#366: Brat and Mistrz, the ranks…;
-  // withBrotherhoodsModule) where BROTHERHOODS is on (features.js), and
+  // The Osada with the Bractwa module (#366; withBrotherhoodsModule) where BROTHERHOODS is on (features.js), and
   // without anything of it elsewhere, as before it.
   if (built.settlement?.brotherhoodsModule) {
     const { brotherhoodsModule, ...before } = built.settlement;
     const settlementParts = { on: withBrotherhoodsModule(built.settlement), off: before };
     Object.defineProperty(built, 'settlement', { get: () => settlementParts[brotherhoodsOn() ? 'on' : 'off'] });
-    // Its titles, Brat and Mistrz of each brotherhood (the module's
-    // `achievements`), as one more group of the Osiągnięcia, there only.
-    if (brotherhoodsModule.achievements && built.achievements) {
-      const achievementParts = { on: { ...built.achievements, groups: [...built.achievements.groups, brotherhoodsModule.achievements] }, off: built.achievements };
-      Object.defineProperty(built, 'achievements', { get: () => achievementParts[brotherhoodsOn() ? 'on' : 'off'] });
-    }
     // The creatures' trophies (#343) come with it (the module's `trophies`):
     // what the creatures leave and the Encyklopedia's tab Trofea after the
     // Bestiariusz with the chests of its thresholds. Without it no creature
@@ -507,20 +500,9 @@ function conquestContent(rules) {
   };
 }
 
-// The Teren Bractw's glade for the page (data/settlement.json
-// brotherhoodsModule.glade): its name and words, and each place on it with
-// its spot; a seat named after its master's (`seat`), with the master and
-// the brotherhood, so the page finds its picture and its chapter.
-function gladeContent({ glade, masters }) {
-  return {
-    name: glade.name,
-    description: glade.description,
-    places: glade.places.map(({ id, brotherhood, name, description, x, y }) => {
-      const one = brotherhood && masters.find((each) => each.brotherhood === brotherhood);
-      return one ? { id, name: one.seat, master: one.id, brotherhood, x, y } : { id, name, description, x, y };
-    }),
-  };
-}
+// The Teren Bractw for the page (data/settlement.json brotherhoodsModule):
+// its name and the Łowisko's words.
+const gladeContent = ({ glade, huntingGround: { name, description } }) => ({ name: glade.name, huntingGround: { name, description } });
 
 // A place of the Gildia's board as the page has it: its parts without the
 // Wojna where the guild wars are off and without Podbój where CONQUEST is

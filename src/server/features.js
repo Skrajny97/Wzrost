@@ -260,9 +260,10 @@ export const friendDuelsOn = () => arena && friendDuels;
 // routes, which answer "not found".
 export const teamArenaOn = () => arena && teamArena;
 // The Bractwa module (#366; DECISIONS.md, „Moduł Bractw: plan przyjęty do
-// budowy”), where BROTHERHOODS is "on" and the Osada too: the standings
-// Brat and Mistrz past Przyjaciel, the ranks and the rest of the module
-// (data/settlement.json brotherhoodsModule, content.js). Off in the game
+// budowy”), where BROTHERHOODS is "on" and the Osada too: the Teren
+// Bractw with its people and its oak (brotherhood-place.js), the Łowisko,
+// the brotherhoods' events and the trophies (data/settlement.json
+// brotherhoodsModule, content.js). Off in the game
 // and on the test version until the author has accepted its drawings and
 // mock-ups, as the trophies (#343) that come with it: there the Osada is
 // as before it. The dev server takes it on with --var BROTHERHOODS:on.

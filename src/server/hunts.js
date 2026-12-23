@@ -128,7 +128,7 @@ import { favoriteIds } from './favorites.js';
 import { fallenGems, gemNamed, gemsBackSql, soldGold } from './inventory.js';
 import { scrapFinds } from './crafting.js';
 import { leafOf, oakDay, oakNotes, withOakNotes } from './oak.js';
-import { explorationGoldOf, perkOf, perkWithRank, sellTermsWith } from './perks.js';
+import { perkOf, sellTermsWith } from './perks.js';
 import { addTo, finishGathering } from './professions.js';
 import { pantryOf, potionUsableBy, potionsOf, usablePotionsOf } from './professions-view.js';
 import { finishCooking } from './cooking.js';
@@ -327,7 +327,7 @@ function huntFeats(hunt, kills, minutes) {
     champions: won.filter((fight) => fight.champion).length,
     wanted: won.filter((fight) => fight.wanted).length,
     gold: Math.max(0, Math.round(hunt.gold ?? 0)),
-    // For the masters' trials (the Bractwa module, #366): the elites and
+    // Among the character's feats (#366): the elites and
     // champions beaten and the exploration's minutes, as its quests count
     // them.
     rare: won.filter((fight) => fight.elite || fight.champion).length,
@@ -568,8 +568,7 @@ export async function huntYieldView(context) {
       seekRare,
       rumor: avoidRare ? 1 : rumorFactor(rumorOf(player.row, stored, now), area.id, now, content()),
       rareMore: avoidRare ? 0 : perkOf(row, 'rareOdds'),
-      materialsMore: perkWithRank(row, 'materialDrops'),
-      goldMore: explorationGoldOf(row),
+      materialsMore: perkOf(row, 'materialDrops'),
       seat,
       banner: await bannerBonus(context.env.DB, row.id, area.id, now),
       sign: signBonus(area.id, now, content()),
@@ -787,7 +786,7 @@ export async function beginHunt(
   // character's own creatures, and the elite and the champion more often (on
   // a Drużyna's trip, its leader's, as its encounters), not on a Szybkie
   // Polowanie nor on one avoiding them, as the rumor.
-  const materialsMore = perkWithRank(player.row, 'materialDrops');
+  const materialsMore = perkOf(player.row, 'materialDrops');
   // The privileges of the brotherhoods' oak (oak.js) that work once a day,
   // on the first exploration of the day they can: Pełne juki, more
   // materials, and from oak.shortcutFrom minutes on Krótsza droga, whose
@@ -798,9 +797,6 @@ export async function beginHunt(
   const bags = oncePerDay('full-bags', 'bags');
   const shortcut = minutes >= (content().brotherhoodPlace?.oak.shortcutFrom ?? Infinity) ? oncePerDay('shortcut', 'shortcut') : 0;
   const rareMore = !quick && !avoidRare && !quarry ? perkOf(player.row, 'rareOdds') : 0;
-  // The ranks of the Bractwa module (1813): the Bractwo Łowców's in
-  // materialsMore above, the Kompania Kupców's more gold.
-  const goldMore = explorationGoldOf(player.row);
   // The Siedziba Gildii (616 A), as at the start: more XP and gold and rarer
   // items by the levels of the character's guild's buildings now
   // (guild-seat.js), or where the Gildia is a board its Laboratorium's, with
@@ -898,7 +894,6 @@ export async function beginHunt(
     ...(materialsMore > 0 && { materialsMore }),
     ...(bags > 0 && { bags }),
     ...(shortcut > 0 && { shortcut }),
-    ...(goldMore > 0 && { goldMore }),
     ...(seat && { seat }),
     ...(banner > 0 && { banner }),
     ...(sign > 0 && { sign }),
@@ -1270,8 +1265,8 @@ function settlementAfterHunt(row, hunt, kept, minutes, event = null) {
   const wanted = wantedAfterHunt(stored, hunt);
   // An event met first in one case is remembered (events.js: eventCase),
   // and a brotherhood's event too, which comes once (#366, 1810 A), with the
-  // choice made and what it gave, for its page in the Księga Bractw
-  // (brotherhoods.js: meetingsOf).
+  // choice made and what it gave: its master hears of it on the glade
+  // (likedOnTheWay in brotherhood-life.js).
   const metBefore = Boolean(event) && (stored.events ?? []).includes(event.id);
   const metNow = Boolean(event?.firstCase || event?.brotherhood) && !metBefore;
   const meeting =
@@ -1459,7 +1454,6 @@ function huntInput(player, activity, { options, fighter, area, trip }, { first, 
     rareMore: (trip ? trip.encounter.rareMore : options.rareMore) ?? 0,
     materialsMore: options.materialsMore ?? 0,
     bags: options.bags ?? 0,
-    goldMore: options.goldMore ?? 0,
     // The Siedziba Gildii's bonuses the exploration set out with: its own
     // XP, gold and items, so on a trip too.
     seat: options.seat ?? null,
@@ -1956,7 +1950,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     ...huntFamePoints(db, row.id, hunt, activity.minutes, now),
     // The achievements' counts (achievements.js): the creatures, champions
     // and wanted beaten, and the exploration's gold; none for a lost one.
-    // The masters' trials' too: its elites and champions and its minutes.
+    // The character's feats too: its elites and champions and its minutes.
     ...featGains(db, row.id, huntFeats(hunt, progress.kills, progress.minutes)),
     // Bag items the scrapper bought: paid for above, while they were still there.
     ...(soldStored.length > 0

@@ -174,11 +174,8 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   const shelter = feat?.resist ? /** @type {Record<string, string>} */ ({ winter: 'frost', toxins: 'poison' })[feat.kind] : undefined;
   // Mądrość's share more of what its healing and mana potions restore
   // (balance.potionWisdom, combat.js), from the totals with the week's and
-  // the potions' shares, and the Zielnik Wiesny's share on top of it (the
-  // Bractwa module: the character's `potionPower`, engineCharacter).
-  const wisdomPotions = potionBonus(totals.wisdom, balance);
-  const herbarium = character.potionPower ?? 0;
-  const potions = herbarium > 0 ? Math.round(((1 + wisdomPotions) * (1 + herbarium) - 1) * 10000) / 10000 : wisdomPotions;
+  // the potions' shares.
+  const potions = potionBonus(totals.wisdom, balance);
   // The skills' cost (skillMana): a skill priced in a share of the maximum
   // mana pays manaShareFactor times that share (balance.skills.manaCost,
   // 20.11.2026: twice).

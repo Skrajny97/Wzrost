@@ -918,12 +918,12 @@ export function mountHuts(container, { title, back }) {
   // The one road nobody goes but the player: the Łowisko (3381), whose
   // screen lies one view below the glade.
   function ownRoad() {
-    const ground = state.content.brotherhoodsGlade.places.find((one) => one.id === 'hunting-ground');
+    const ground = state.content.brotherhoodsGlade.huntingGround;
     const go = () => {
       closeSheet();
       pushView('#/bractwa/hunting-ground', 'bractwa');
     };
-    return h('section', { class: 'huts-build huts-care huts-own-road' }, brotherhoodPlaceArt(ground.id), h('div', {}, h('h3', { class: 'section-title', text: ground.name }), h('p', { text: t('Tą drogą ruszasz w pojedynkę. Zapolujesz na stwora, którego trofeum jeszcze nie masz.') }), h('button', { type: 'button', class: 'button button--world', text: t('Idź na Łowisko'), onClick: go })));
+    return h('section', { class: 'huts-build huts-care huts-own-road' }, brotherhoodPlaceArt('hunting-ground'), h('div', {}, h('h3', { class: 'section-title', text: ground.name }), h('p', { text: t('Tą drogą ruszasz w pojedynkę. Zapolujesz na stwora, którego trofeum jeszcze nie masz.') }), h('button', { type: 'button', class: 'button button--world', text: t('Idź na Łowisko'), onClick: go })));
   }
 
   // The roads: where to go, who goes, and on one card what they will bring

@@ -328,7 +328,7 @@ export async function finishCrafting(db, player, now, { stop = false, avatar = f
       ...cardUpserts(db, row.id, card?.ids ?? [], now),
       ...packGains(db, row.id, card?.packs ?? 0),
       end,
-      // What the masters' trials count (the Bractwa module, #366), last, so
+      // Counted among the character's feats (achievements.js), last, so
       // the batch's results keep their places.
       ...featGains(db, row.id, { made: ordered }),
     ]);

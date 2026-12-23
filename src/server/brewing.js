@@ -48,7 +48,7 @@ import { addTo, alreadyClaimed, insertWork, requireProfessions, takeFromBag, wor
 import { workHaste } from './guild-lab.js';
 import { workFamePoints } from './fame.js';
 import { herbsOf, pantryOf, potionIngredient, potionKnown, potionUsableBy, potionsOf } from './professions-view.js';
-import { perkOf, sellBonusWith } from './perks.js';
+import { perkOf, sellBonusAt } from './perks.js';
 import { trimReports } from './reports.js';
 import { tripCrew } from './trips.js';
 import { say } from '../engine/text.js';
@@ -278,7 +278,7 @@ export async function finishBrewing(db, player, now, { stop = false, avatar = fa
       ...cardUpserts(db, row.id, card?.ids ?? [], now),
       ...packGains(db, row.id, card?.packs ?? 0),
       end,
-      // What the masters' trials count (the Bractwa module, #366), last, so
+      // Counted among the character's feats (achievements.js), last, so
       // the batch's results keep their places.
       ...featGains(db, row.id, { potions: made.count }),
     ]);
@@ -307,7 +307,7 @@ export async function sellPotions(context) {
   const { session, player } = await requirePlayer(context);
   const body = await readJson(context.request);
   const taken = potionCount(player, body);
-  const bonus = sellBonusWith(player.row, campLevels(player.buildings, context.now, content()));
+  const bonus = sellBonusAt(campLevels(player.buildings, context.now, content()));
   const gold = saleGold(taken.price * (1 + bonus), taken.count);
   const result = await takeFromBag(context.env.DB, player, 'potions', taken, gold);
   if (result.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Mikstury zmieniły się w międzyczasie. Spróbuj ponownie.');

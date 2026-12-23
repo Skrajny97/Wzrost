@@ -13,9 +13,6 @@ import {
   bestGear,
   brotherhoodPerk,
   brotherhoodPerks,
-  brotherhoodRank,
-  brotherhoodStandingOf,
-  brotherhoodStandings,
   campBonus,
   campLevels,
   classNameOf,
@@ -102,7 +99,6 @@ import {
   rumorText,
   rumorToday,
   spentPoints,
-  standingName,
   standingOf,
   standingRewardsDue,
   statResetCost,
@@ -172,7 +168,6 @@ import { t } from './i18n.js';
 import { freeReforgeUntil } from './stat-points.js';
 import { wantedToKeep, wantedView } from './wanted.js';
 import { forgeView } from './forge.js';
-import { withTalesOpened } from './brotherhoods.js';
 import { ascensionView } from './ascension.js';
 import { trialProgress } from './guild-trials.js';
 import { sourceFamePoints, upgradeFamePoints } from './fame.js';
@@ -192,7 +187,7 @@ import { say } from '../engine/text.js';
 import { weekFactorFor, weekFor } from './weeks.js';
 import { residentHere } from './parlour.js';
 import { leafOf, oakNotes, withOakNotes } from './oak.js';
-import { anvilPlusOf, sellBonusWith } from './perks.js';
+import { sellBonusAt } from './perks.js';
 
 // A JSON path for a key with a hyphen or a colon ("iron-ore", "wolf-pelt:rare").
 const jsonPath = (key) => `$."${key}"`;
@@ -285,14 +280,11 @@ export function settlementOf(row) {
     // (events.js: eventCase; Jagna once, then the Topielica, 817.1).
     ...(stored.events && { events: stored.events }),
     // The Bractwa's events met, with the choice made and what it gave, for
-    // the Księga Bractw (hunts.js: settlementAfterHunt; brotherhood-tales.js:
-    // meetingsOf; #366, 1810 A).
+    // the hearts of the brotherhoods' masters (hunts.js: settlementAfterHunt;
+    // likedOnTheWay in brotherhood-life.js; #366, 1810 A, 3380).
     ...(stored.meetings && { meetings: stored.meetings }),
     // What the privileges of the brotherhoods' oak remember (oak.js).
     ...(stored.oak && { oak: stored.oak }),
-    // The masters' tales of the Bractwa module: the chapters claimed and the
-    // open chapter's trial of each master (brotherhood-tales.js, #366).
-    ...(stored.masters && { masters: stored.masters }),
     ...(stored.test && { test: true }),
   };
 }
@@ -382,7 +374,7 @@ function goodLabel({ kind, key, level }) {
 
 // The orders pay at least overScrap times the scrapper's price with the
 // camp's Skup bonus (orderGold, question 236 A).
-const sellBonusOf = (player, now) => sellBonusWith(player.row, campLevels(player.buildings, now, content()));
+const sellBonusOf = (player, now) => sellBonusAt(campLevels(player.buildings, now, content()));
 
 // An order for any materials of a rarity has the three forms of their
 // name (`forms`: "materiał pospolity", "materiały pospolite", "materiałów
@@ -449,25 +441,21 @@ function storyOf(order) {
 }
 
 // Each brotherhood's standing, its points, and what the standing gives now
-// and what the next one adds (the Akceptacja Bractw on the Osada's board,
-// and with the Bractwa module, #366, each seat of the Teren Bractw). With
-// the module Brat and Mistrz past Przyjaciel, Siostra and Mistrzyni for a
-// woman, and the rank past Przyjaciel (`rank`, 0 below it and without the
-// module); `reward` the standing's reward waiting, if one does.
-export function brotherhoodRows(stored, female) {
+// and what the next one adds (the Akceptacja Bractw on the Osada's board);
+// `reward` the standing's reward waiting, if one does.
+function brotherhoodRows(stored) {
   return content().settlement.brotherhoods.map((brotherhood) => {
     const points = stored.reputation?.[brotherhood.id] ?? 0;
-    const standing = brotherhoodStandingOf(points, content());
+    const standing = standingOf(points, content());
     const now = brotherhoodPerks(brotherhood, standing.index, content());
     const next = standing.next ? brotherhoodPerks(brotherhood, standing.index + 1, content()).filter((perk) => !now.includes(perk)) : [];
-    const reward = rewardView(standingRewardsDue(brotherhood.id, points, stored.rewarded?.[brotherhood.id] ?? 0, content()), female);
-    const named = (one) => one && { ...one, name: standingName(one, female) };
-    return { ...brotherhood, points, standing: { ...named(standing), next: named(standing.next) }, rank: brotherhoodRank(points, content()), perks: { now, next }, reward };
+    const reward = rewardView(standingRewardsDue(brotherhood.id, points, stored.rewarded?.[brotherhood.id] ?? 0, content()));
+    return { ...brotherhood, points, standing, perks: { now, next }, reward };
   });
 }
 
 // The words of the Akceptacja Bractw.
-export const brotherhoodsPanelWords = () => ({ ...content().settlement.brotherhoodsPanel, $comment: undefined });
+const brotherhoodsPanelWords = () => ({ ...content().settlement.brotherhoodsPanel, $comment: undefined });
 
 // The Osada for the page: the board's places, the residents with the
 // greeting of their relation's standing and the relation for the card's
@@ -506,11 +494,8 @@ export function settlementView(player, stored, board, now) {
     // The words of "Podaruj" and "Odbierz" on the residents' places.
     gifts: giftWords(),
     // Each brotherhood's standing, its points, and what the standing gives
-    // now and what the next one adds (the panel on the board). With the
-    // Bractwa module (#366) Brat and Mistrz past Przyjaciel, Siostra and
-    // Mistrzyni for a woman, and the rank past Przyjaciel (`rank`, 0 below
-    // it and without the module).
-    brotherhoods: brotherhoodRows(stored, female),
+    // now and what the next one adds (the panel on the board).
+    brotherhoods: brotherhoodRows(stored),
     brotherhoodsPanel: brotherhoodsPanelWords(),
     board: {
       slots: board.slots.map((slot) => (slot.order ? { order: orderView(slot.order, stocks, sellBonus) } : { readyAt: slot.readyAt })),
@@ -706,7 +691,7 @@ async function imbueOnCompanion(context, session, player, body) {
 // scrapper's price with the camp's Skup bonus, and her premium on top.
 function herbalistPrices(player, stored, now) {
   const premium = herbalistPremium(stored.relations[content().settlement.herbalist.resident] ?? 0, content());
-  const bonus = sellBonusWith(player.row, campLevels(player.buildings, now, content()));
+  const bonus = sellBonusAt(campLevels(player.buildings, now, content()));
   const scrap = (kind, id) => (kind === 'herb' ? content().herbsById[id].price : potionPrice(content().potionsById[id], content())) * (1 + bonus);
   return { premium, scrap, price: (kind, id) => scrap(kind, id) * (1 + premium) };
 }
@@ -770,7 +755,7 @@ export async function sellToHerbalist(context) {
   const next = { ...stored, relations: add(stored.relations, herbalist.resident), reputation: add(stored.reputation, herbalist.brotherhood, gained), trade };
   const key = jsonPath(body.id);
   const db = context.env.DB;
-  // The gold of the sale for the masters' trials (the Bractwa module, #366),
+  // The gold of the sale, counted among the character's feats,
   // first, under the sale's own condition, so it counts only with it.
   const sale = featGains(db, row.id, { sales: gold }, { sql: `version = ? AND COALESCE(json_extract(${column}, ?), 0) >= ?`, binds: [row.version, key, body.count] });
   const saved = await db.batch([
@@ -858,9 +843,8 @@ function tavernView(row, stored, now) {
 // item it wears has the Kowadło's part of its card, paid from the
 // character's `materials` too, and `roll`, the seed of its last try on the
 // Kowadło, which the next try names (upgradeCompanionItem); `anvilWeek`,
-// the factor of the week's upgrade chance (weeks.js), and `anvilPlus`, the
-// points of chance more of the Znak Twardosza (anvilPlusOf).
-function companionView(companion, row, { upgradeCap, materials, anvilDiscount = 0, anvilWeek = 1, anvilPlus = 0 } = {}) {
+// the factor of the week's upgrade chance (weeks.js).
+function companionView(companion, row, { upgradeCap, materials, anvilDiscount = 0, anvilWeek = 1 } = {}) {
   const at = companionAt(companion, ownerLevels(row), content());
   const values = companionValues(at, ownerLevels(row), content());
   const female = companion.appearance === 'female';
@@ -896,7 +880,7 @@ function companionView(companion, row, { upgradeCap, materials, anvilDiscount = 
     // the Rdzeń), and whether the item came from the character's bag.
     wear: companionSlots(content()).map((slot) => {
       const worn = at.gear.find((item) => item.slot === slot);
-      const shown = worn && { ...itemView(worn, content(), { upgradeCap, materials, anvilDiscount, anvilWeek, anvilPlus }), given: Boolean(worn.given), ...(upgradeCap !== undefined && { roll: worn.lastRoll ?? '' }) };
+      const shown = worn && { ...itemView(worn, content(), { upgradeCap, materials, anvilDiscount, anvilWeek }), given: Boolean(worn.given), ...(upgradeCap !== undefined && { roll: worn.lastRoll ?? '' }) };
       return { slot, slotName: content().slotsById[slot].name, item: shown || null };
     }),
     profession: professions.find((one) => one.id === companion.profession)?.name ?? null,
@@ -1025,7 +1009,6 @@ function companionsView(player, stored, now) {
           materials,
           anvilDiscount: anvilDiscountWith(player, brotherhoodPerk('anvilDiscount', stored.reputation, content())),
           anvilWeek: weekFactorFor(player.row, now, 'upgrade'),
-          anvilPlus: anvilPlusOf(player.row),
         }),
         // Wounded until the character rests to full HP, and when that is.
         ...(companion.wounded && rested !== now && { wounded: true, healsAt: rested }),
@@ -1356,15 +1339,14 @@ function optionPowers(pending, player) {
 }
 
 // The reward waiting for a brotherhood's new standings (593 A and B), as
-// the panel lists it: the standings' names (a woman's for a female
-// character) and the goods with their names and counts, Punkty Systemu and
+// the panel lists it: the standings' names and the goods with their names and counts, Punkty Systemu and
 // gold first; null when nothing waits.
-function rewardView(due, female) {
+function rewardView(due) {
   if (!due) return null;
   const words = content().settlement.brotherhoodsPanel;
   const material = (key) => materialView(key, 1, content());
   return {
-    standings: due.standings.map((index) => standingName(brotherhoodStandings(content())[index], female)),
+    standings: due.standings.map((index) => content().settlement.standings[index].name),
     goods: [
       ...(due.systemPoints > 0 ? [{ kind: 'systemPoints', name: words.systemPoints, count: due.systemPoints }] : []),
       ...(due.gold > 0 ? [{ kind: 'gold', name: words.gold, count: due.gold }] : []),
@@ -1405,7 +1387,7 @@ export async function claimStandingReward(context) {
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(context.env.DB, session.userId);
   return json({
-    reward: { brotherhood: brotherhood.name, ...rewardView(due, row.appearance === 'female') },
+    reward: { brotherhood: brotherhood.name, ...rewardView(due) },
     settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
     character: characterView(after, context.now),
   });
@@ -1485,9 +1467,7 @@ export async function getSettlement(context) {
   // The day's first look keeps what the day's wanted posters are drawn
   // from, with the board (wanted.js).
   const wanted = wantedToKeep(player.row, read, context.now);
-  // And the masters' chapters whose standing the character has reached open,
-  // their trials counting from now (the Bractwa module, #366).
-  const stored = withTalesOpened(player, wanted ? { ...read, wanted } : read, context.now);
+  const stored = wanted ? { ...read, wanted } : read;
   await saveBoard(context.env.DB, player.row, stored, board);
   return json({
     settlement: settlementView(player, stored, board, context.now),
@@ -1553,7 +1533,7 @@ export async function deliverSettlementOrder(context) {
   // about the character as read), so it moves only with the save, once for
   // two taps at once (the week's order makes the same Osada for both).
   // The order's Punkty Sławy too (fame.js), under the same condition, and
-  // the masters' trials' count (the Bractwa module, #366).
+  // the achievements' count.
   const trial = (where) => [
     ...trialProgress(db, row.id, { orders: 1 }, context.now, where),
     ...sourceFamePoints(db, row.id, 'order', 1, context.now, where),
@@ -2065,7 +2045,7 @@ export async function upgradeCompanionItem(context) {
   const plan = upgradePlan(hand.player, item, body, context.now);
   const pay = upgradePayment(plan);
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
-  const outcome = rollUpgrade(item, createRng(roll), content(), { warded: plan.warded, steady: plan.steady, week: plan.week, plus: plan.plus });
+  const outcome = rollUpgrade(item, createRng(roll), content(), { warded: plan.warded, steady: plan.steady, week: plan.week });
   const next = { ...stored, companions: hired.map((one) => (one === companion ? upgradedOnCompanion(one, body.slot, outcome, roll) : one)) };
   const saved = JSON.stringify(next);
   // A broken item's gem falls out and goes back to the character's
@@ -2696,11 +2676,10 @@ async function requireTester(context) {
   return { session, player };
 }
 
-// The standings to put everyone at: the brotherhoods' (Brat and Mistrz
-// too, with the Bractwa module).
+// The standings to put everyone at.
 export async function settlementTests(context) {
   await requireTester(context);
-  return json({ standings: brotherhoodStandings(content()).map(({ id, name }) => ({ id, name })) });
+  return json({ standings: content().settlement.standings.map(({ id, name }) => ({ id, name })) });
 }
 
 // { action }: "open" opens the Osada below its level, "standing" (with
@@ -2717,7 +2696,7 @@ export async function testSettlement(context) {
   if (body.action === 'open') {
     next = { ...stored, test: true };
   } else if (body.action === 'standing') {
-    const standing = brotherhoodStandings(content()).find((one) => one.id === body.standing);
+    const standing = content().settlement.standings.find((one) => one.id === body.standing);
     if (!standing) throw new ApiError(400, 'invalid_standing', 'Nie ma takiego stopnia.');
     const everyone = (list) => Object.fromEntries(list.map(({ id }) => [id, standing.points]));
     next = { ...stored, reputation: everyone(content().settlement.brotherhoods), relations: everyone(content().settlement.residents) };

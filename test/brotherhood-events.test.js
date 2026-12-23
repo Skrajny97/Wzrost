@@ -1,12 +1,12 @@
 // The Bractwa's events on explorations (#366, 1810 A): 24, six for each
 // brotherhood, each met by a character once („żeby się nie mogły
-// powtórzyć”), kept in the Księga Bractw on its master's page with the
-// choice made and what it gave. Only where BROTHERHOODS is on.
+// powtórzyć”), kept with the choice made for its master to hear of. Only
+// where BROTHERHOODS is on.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { bookOf, eventFor, eventsIn, meetingsOf, withBrotherhoodsModule } from '../src/engine/index.js';
+import { eventFor, eventsIn, withBrotherhoodsModule } from '../src/engine/index.js';
 import { content as built } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -58,37 +58,6 @@ describe('the Bractwa events in the engine', () => {
     }
     assert.ok(drawn > 0);
   });
-
-  test('the Księga keeps each meeting on its master’s page: the choice and what it gave, the gold for herbs not known', () => {
-    const herb = content.herbs[0];
-    const stored = {
-      meetings: [
-        { id: 'herbalists-bees', option: 'smoke', herbs: { [herb.id]: 3 } },
-        { id: 'smiths-ore', option: 'carry', gold: 1234 },
-        { id: 'herbalists-dew', option: 'escort', gold: 50 },
-        { id: 'herbalists-oak', option: 'gone' },
-        { id: 'no-such-event', option: 'leave' },
-      ],
-    };
-    const herbalists = meetingsOf(stored, 'herbalists', content);
-    assert.deepEqual(
-      herbalists.map((one) => [one.id, one.title, one.choice]),
-      [
-        ['herbalists-bees', 'Pszczoły z Ogrodu', 'Uspokój rój dymem z ziół'],
-        ['herbalists-dew', 'Rosa z siedmiu łąk', 'Idź z nią na ostatnią łąkę'],
-      ],
-    );
-    assert.match(herbalists[0].outcome, new RegExp(`pęczek ziół \\(3 × ${herb.name}\\).*\\(\\+15 reputacji u Bractwa Zielarzy\\)\\.$`));
-    assert.match(herbalists[1].outcome, /kilka monet \(\+50 złota\).*\(\+25 reputacji u Bractwa Zielarzy\)\.$/);
-    assert.ok(herbalists.every((one) => !/[{}]/.test(one.outcome)));
-    const smiths = meetingsOf(stored, 'smiths', content);
-    assert.deepEqual(smiths.map((one) => one.id), ['smiths-ore']);
-    assert.match(smiths[0].outcome, /\(\+1234 złota\)/);
-    // The Księga's pages: Wiesna's with her brotherhood's meetings.
-    const pages = Object.fromEntries(bookOf(stored, content).map((page) => [page.master.brotherhood, page.meetings.length]));
-    assert.deepEqual(pages, { herbalists: 2, smiths: 1, hunters: 0, merchants: 0 });
-    assert.deepEqual(meetingsOf({}, 'herbalists', content), []);
-  });
 });
 
 describe('the Bractwa events through the API', () => {
@@ -110,7 +79,7 @@ describe('the Bractwa events through the API', () => {
       const choose = (eventId) => call('POST', '/api/test/events', { cookie, body: { eventId } });
       const settlement = async () => JSON.parse((await (await db()).prepare('SELECT settlement FROM characters').first()).settlement ?? '{}');
 
-      test(on ? 'met once, its reputation given and its page in the Księga' : 'there is no such event', async () => {
+      test(on ? 'met once, its reputation given and its master’s heart' : 'there is no such event', async () => {
         await explore();
         await claim();
         await (await db()).prepare(`UPDATE characters SET level = 30, class_level = 30, tutorial = NULL, points = '{"strength":150,"vitality":140}', hp_at = 0`).run();
@@ -136,15 +105,7 @@ describe('the Bractwa events through the API', () => {
         assert.equal(stored.reputation.herbalists, 15);
         assert.deepEqual(stored.events, ['herbalists-bees']);
         assert.deepEqual(stored.meetings, [{ id: 'herbalists-bees', option: 'branch' }]);
-        const look = await call('GET', '/api/brotherhoods', { cookie });
-        assert.equal(look.status, 200, JSON.stringify(look.data));
-        const page = look.data.brotherhoods.book.find((one) => one.master === 'wiesna');
-        assert.deepEqual(
-          page.meetings.map((one) => [one.title, one.choice]),
-          [['Pszczoły z Ogrodu', 'Odetnij gałąź z rojem i zanieś ją do Ogrodu']],
-        );
-        assert.match(page.meetings[0].outcome, /\(\+15 reputacji u Bractwa Zielarzy\)\.$/);
-        // "Testuj zdarzenia" may bring it again; the Księga keeps the first.
+        // "Testuj zdarzenia" may bring it again; the first one is kept.
         await choose('herbalists-bees');
         await explore();
         await claim();

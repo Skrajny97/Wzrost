@@ -173,10 +173,10 @@ const ROUTES = [
   },
   // [Bractwa]
   // The Świat where the Bractwa module is on (#366, 1797): the Osada and
-  // the Teren Bractw as squares; and the Teren Bractw, its glade or one of
-  // its places (screens/brotherhoods.js). Elsewhere they lead to the Osada.
+  // the Teren Bractw as squares; and the Teren Bractw, its glade or the
+  // Łowisko (screens/brotherhoods.js). Elsewhere they lead to the Osada.
   { pattern: /^#\/swiat$/, nav: 'main', tab: 'osada', part: () => null, mount: mountWorld },
-  { pattern: /^#\/bractwa(?:\/(?<place>[a-z0-9-]+)(?:\/(?<sub>kontrakty))?)?$/, nav: 'main', tab: 'osada', part: () => 'bractwa', mount: mountGrounds },
+  { pattern: /^#\/bractwa(?:\/(?<place>[a-z0-9-]+))?$/, nav: 'main', tab: 'osada', part: () => 'bractwa', mount: mountGrounds },
   // [/Bractwa]
   // The Labirynt's board over the whole page (labyrinth.js), from its
   // entrance in the Sala prób; a report opened from it comes back to it.

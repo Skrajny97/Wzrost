@@ -36,7 +36,6 @@ import { herbsOf } from './professions-view.js';
 import { atomically, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
 import { leafOf, oakNotes, withOakNotes } from './oak.js';
-import { rankGoodsOf } from './perks.js';
 
 const HOUR = 3600000;
 const stateOf = (row) => JSON.parse(row.fortress ?? '{}');
@@ -135,7 +134,7 @@ async function saveGreenhouse(context, row, state, herbs) {
 // With `share` the second herb's, of the oak's privilege (oak.js).
 function harvest(player, levels, state, now, share = 1) {
   const kept = share < 1 ? state.greenhouse?.second : state.greenhouse;
-  const store = greenhouseStore(levels, kept, herbalismOf(player.row), now, content(), rankGoodsOf(player.row, 'herbalists'), share);
+  const store = greenhouseStore(levels, kept, herbalismOf(player.row), now, content(), share);
   if (!store || store.amount < 1) return { herbs: herbsOf(player.row), taken: 0, since: kept?.since ?? now, store };
   const taken = store.amount;
   return { herbs: addCounts(herbsOf(player.row), { [store.herb]: taken }), taken, since: greenhouseSince(store, taken, now), store };

@@ -40,7 +40,7 @@ import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
 import { requireOpen, settlementOf, settlementView } from './settlement.js';
 import { weekFor } from './weeks.js';
-import { sellBonusWith } from './perks.js';
+import { sellBonusAt } from './perks.js';
 
 // A JSON path for a key with a colon ("material:rare").
 const jsonPath = (key) => `$."${key}"`;
@@ -67,12 +67,11 @@ function goodView(key, count, bonus = 0) {
 }
 
 // What Wszebor pays for a piece of a stack now: the scrapper's price with
-// the camp's Skup bonus, and his premium on top (also the base of the
-// Kontrakt skupu, contracts.js).
+// the camp's Skup bonus, and his premium on top.
 export function tanneryPrices(player, stored, now) {
   // The relation with Wszebor's premium, and the Bractwo Łowców's (591 C).
   const premium = tanneryPremium(stored.relations[tuning().resident] ?? 0, content()) + brotherhoodPerk('tanneryPremium', stored.reputation, content());
-  const bonus = sellBonusWith(player.row, campLevels(player.buildings, now, content()));
+  const bonus = sellBonusAt(campLevels(player.buildings, now, content()));
   return { premium, bonus, price: (key) => materialPrice(parseStack(key).rarityId, content()) * (1 + bonus) * (1 + premium) };
 }
 
@@ -178,7 +177,7 @@ export async function sellToTanner(context) {
   const next = traded(row, stored, gold, context.now);
   const key = jsonPath(body.key);
   const db = context.env.DB;
-  // The gold of the sale for the masters' trials (the Bractwa module, #366),
+  // The gold of the sale, counted among the character's feats,
   // first, under the sale's own condition, so it counts only with it.
   const sale = featGains(db, row.id, { sales: gold }, { sql: 'version = ? AND COALESCE(json_extract(materials, ?), 0) >= ?', binds: [row.version, key, body.count] });
   const saved = await db.batch([

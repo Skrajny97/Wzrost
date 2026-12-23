@@ -205,9 +205,8 @@ test('every sprite on the list has its file at its size, and every class has its
       ...(data('camp').cornerstone?.spirit ? [data('camp').cornerstone.spirit.art] : []),
       ...(data('settlement').brotherhoodsModule?.masters ?? []).map((master) => master.id),
     ],
-    // The Teren Bractw (#366): a seat in each of its five looks (1798 A),
-    // the Krąg Bractw and the Łowisko, on the glade.
-    brotherhoods: (data('settlement').brotherhoodsModule?.glade?.places ?? []).flatMap((place) => (place.brotherhood ? [1, 2, 3, 4, 5].map((look) => `${place.brotherhood}-${look}`) : [place.id])),
+    // The Łowisko of the Teren Bractw (#366).
+    brotherhoods: data('settlement').brotherhoodsModule ? ['hunting-ground'] : [],
     // The Teren Bractw's open huts (brotherhood-place.json): each room at each
     // level, each hut's roof at its three stages and its seal, everybody who lives
     // there, the oak, its roots, the earth and the ground's bands.
@@ -225,13 +224,11 @@ test('every sprite on the list has its file at its size, and every class has its
       // The same under snow (3383).
       ...['top', 'plain', 'ring', 'end', 'wide-top', 'wide-plain'].map((band) => `ground-${band}-snow`), ...data('brotherhood-place').huts.flatMap((hut) => [1, 2, 3].map((stage) => `roof-${hut.id}-${stage}-snow`)),
     ],
-    'brotherhoods-board': data('settlement').brotherhoodsModule?.glade ? ['glade'] : [],
     // The masters' tales drawn (#504): each brotherhood's seal, the scroll
-    // and each chapter's illustration, and the Kontrakty Kupców' pictures.
+    // and each chapter's illustration.
     'brotherhoods-tale': (data('settlement').brotherhoodsModule?.masters ?? [])
       .flatMap((master) => [`seal-${master.brotherhood}`, ...master.chapters.map((chapter) => `chapter-${master.id}-${chapter.id}`)])
-      .concat(data('settlement').brotherhoodsModule?.masters ? ['tale-scroll'] : [])
-      .concat((data('settlement').brotherhoodsModule?.contracts ?? []).map((one) => `contract-${one.id}`)),
+      .concat(data('settlement').brotherhoodsModule?.masters ? ['tale-scroll'] : []),
     // The Salon Gier's games on the screen: the wheel and the drum, the
     // ticket and the pointer.
     salon: [data('settlement').casino.show.wheel.art, data('settlement').casino.show.lottery.drum],

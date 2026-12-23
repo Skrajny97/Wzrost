@@ -169,8 +169,7 @@ import { claimCardArenaReward, getCardArena, playCardArenaTurn, quickCardArena, 
 import { claimTeamArenaReward, getTeamArena, getTeamArenaDefence, rerollTeamArena, teamArenaFight } from './team-arena.js';
 import { ascendAtEnchantress } from './ascension.js';
 import { aimPlace, answerAsk, brewAtPlace, buildPlace, careAtPlace, chooseAtPlace, chooseHutWay, cureAtPlace, feedPlace, gatherPlace, getOak, getPlace, giveAtPlace, hearAtPlace, keepAtOak, loadWagon, sendOnRoad, sendPerson, settleTrouble, supperAtPlace, takeAtOak, talkAtPlace, teachAtPlace, welcomeAtPlace } from './brotherhood-place.js';
-import { claimBrotherhoodChapter, getBrotherhoods, getHuntingGround, huntOnHuntingGround } from './brotherhoods.js';
-import { exchangeByContract, getContracts, orderByContract, sellByContract } from './contracts.js';
+import { getHuntingGround, huntOnHuntingGround } from './brotherhoods.js';
 import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, chooseOrderKinds, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, recallCompanion, unequipCompanion, upgradeCompanionItem } from './settlement.js';
 import { claimWanted, dropWanted, chooseWantedLand, rerollWanted, takeWanted } from './wanted.js';
 import { buyFromTanner, sellToTanner, stitchAtTanner } from './tannery.js';
@@ -463,7 +462,6 @@ const routes = [
   ['GET', '/api/settlement', getSettlement],
   ['POST', '/api/settlement/deliver', deliverSettlementOrder],
   ['POST', '/api/settlement/brotherhoods/reward', claimStandingReward],
-  ['GET', '/api/brotherhoods', getBrotherhoods],
   ['GET', '/api/brotherhoods/place', getPlace],
   ['POST', '/api/brotherhoods/place/gather', gatherPlace],
   ['POST', '/api/brotherhoods/place/feed', feedPlace],
@@ -488,13 +486,8 @@ const routes = [
   ['GET', '/api/brotherhoods/place/oak', getOak],
   ['POST', '/api/brotherhoods/place/leaf', takeAtOak],
   ['POST', '/api/brotherhoods/place/feast', keepAtOak],
-  ['POST', '/api/brotherhoods/chapter', claimBrotherhoodChapter],
   ['GET', '/api/brotherhoods/hunting-ground', getHuntingGround],
   ['POST', '/api/brotherhoods/hunting-ground', huntOnHuntingGround],
-  ['GET', '/api/brotherhoods/contracts', getContracts],
-  ['POST', '/api/brotherhoods/contracts/sell', sellByContract],
-  ['POST', '/api/brotherhoods/contracts/order', orderByContract],
-  ['POST', '/api/brotherhoods/contracts/exchange', exchangeByContract],
   ['POST', '/api/settlement/reject', rejectSettlementOrder],
   ['POST', '/api/settlement/reroll', rerollSettlementOrder],
   ['POST', '/api/settlement/wishes', chooseOrderKinds],

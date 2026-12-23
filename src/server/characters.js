@@ -8,7 +8,6 @@ import {
   autoDistribute,
   bagCapacity,
   feastNear,
-  shorterRest,
   spacePlaces,
   builderSpirit,
   buildsUnderWay,
@@ -207,7 +206,7 @@ import { cultivationBusy, cultivationPlace, cultivationView } from './cultivatio
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { partyOf, partyRemoval } from './parties.js';
 import { boardOak, leafOf, oakNotes, oakView } from './oak.js';
-import { anvilDiscountOf, anvilPlusOf, giftOf, rankGoodsOf, sellBonusWith, sellTermsWith, tableMoreOf } from './perks.js';
+import { anvilDiscountOf, sellBonusAt, sellTermsWith } from './perks.js';
 import { bagHerbs, bagMinerals, bagPantry, bagPotions, mealView, professionsView } from './professions-view.js';
 import { scrollById, scrollsOf } from './scroll-goods.js';
 import { OWN_CHARACTERS } from './roles.js';
@@ -849,7 +848,7 @@ async function settleGreenhouseCollector(db, player, now) {
     const state = JSON.parse(row.fortress ?? '{}');
     const herbalism = professionState(JSON.parse(row.professions ?? '{}'), content().gathering.profession).level;
     const levels = campLevels(player.buildings, now, content());
-    const takes = (store, share) => greenhouseCollectorTakes(levels, store, herbalism, now, row.collector_at, content().camp.collector.everySeconds * 1000, content(), rankGoodsOf(row, 'herbalists'), share);
+    const takes = (store, share) => greenhouseCollectorTakes(levels, store, herbalism, now, row.collector_at, content().camp.collector.everySeconds * 1000, content(), share);
     const taken = takes(state.greenhouse, 1);
     // And the second herb, with the oak's privilege (oak.js).
     const slow = leafOf(row, 'second-herb');
@@ -1004,8 +1003,7 @@ export async function settleTable(db, player, now) {
           assertion(db, 'EXISTS (SELECT 1 FROM characters WHERE id = ? AND parts IS ? AND crafting IS ? AND quests IS ?)', [row.id, row.parts, row.crafting, row.quests]),
           db.prepare('UPDATE characters SET parts = ?, crafting = ?, quests = ?, version = version + 1 WHERE id = ?').bind(next.parts, next.crafting, quests, row.id),
           ...work.flatMap((one) => trialProgress(db, row.id, gains(one), now, takenBefore(one.orderedAt))),
-          // The items taken apart, for the masters' trials (the Bractwa
-          // module, #366).
+          // The items taken apart, counted among the character's feats.
           ...featGains(db, row.id, { salvaged: pieces('salvage') }),
         ]);
         Object.assign(row, { ...next, quests, version: row.version + 1 });
@@ -1499,9 +1497,6 @@ export function engineCharacter(row) {
   // The Rdzeń's Artefakty and its gem work in the character's fights and
   // stats (core.js in the engine), where the Labirynt is on.
   const core = labyrinthOn() ? coreOf(row) : null;
-  // The Zielnik Wiesny's share more of what healing and mana potions
-  // restore (the Bractwa module; combatant.js).
-  const potionPower = giftOf(row, 'potionPower');
   const character = {
     classId: row.class_id,
     level: row.level,
@@ -1526,7 +1521,6 @@ export function engineCharacter(row) {
     ...(outfit && { outfit }),
     ...(form && { form }),
     ...(core && core.absorbed.length > 0 && { core: { absorbed: core.absorbed, gem: core.gem } }),
-    ...(potionPower > 0 && { potionPower }),
   };
   // In the simplified mode (1692 B; Ustawienia) its free points go out by
   // the class's path as soon as it has them, as "Rozdaj według klasy" would
@@ -1570,9 +1564,7 @@ export function currentHp(player, now) {
   const { totals } = computeStats(character, equippedItems(player), content());
   const combatant = playerCombatant({ character, equipped: equippedItems(player), name: player.row.name }, content());
   const camp = restBonus(player.buildings, player.row.hp_at, now, content());
-  const paced = weeksOn() ? weekRest(camp, player.row.hp_at, now, content(), restOmens(player.row)) : camp;
-  // The Wianek z ruty's rest a share shorter (the Bractwa module).
-  const rest = shorterRest(paced, giftOf(player.row, 'restShorter'));
+  const rest = weeksOn() ? weekRest(camp, player.row.hp_at, now, content(), restOmens(player.row)) : camp;
   const hp = !restsDuring(player.activity)
     ? player.activity.hp_at_start
     : restedHp(
@@ -1626,7 +1618,7 @@ function greenhouseView(player, levels, now) {
   if (!fortressOn() || greenhouseHours(levels, content()) <= 0) return null;
   const herbalism = professionState(JSON.parse(player.row.professions ?? '{}'), content().gathering.profession).level;
   const { greenhouse } = JSON.parse(player.row.fortress ?? '{}');
-  const storeOf = (state, share) => greenhouseStore(levels, state, herbalism, now, content(), rankGoodsOf(player.row, 'herbalists'), share);
+  const storeOf = (state, share) => greenhouseStore(levels, state, herbalism, now, content(), share);
   const shown = (store) => store && { herb: store.herb, name: content().herbsById[store.herb].name, perDay: store.perDay, limit: store.limit, capacity: store.capacity, amount: store.amount, since: store.since };
   const slow = leafOf(player.row, 'second-herb');
   return {
@@ -1926,11 +1918,11 @@ const rarityIndex = (id) => content().rarities.findIndex((rarity) => rarity.id =
 
 // The table as the page shows it, settled at `now`. `pace` 0: no table yet.
 function craftingView(row, levels, now) {
-  const table = craftTable(levels, content(), tableMoreOf(row));
+  const table = craftTable(levels, content());
   const { pace } = table;
   const { materials, parts, queue } = settleCrafting(craftingState(row), now);
   // What the scrapper pays for a piece, with the camp's Skup złomu.
-  const sellBonus = sellBonusWith(row, levels);
+  const sellBonus = sellBonusAt(levels);
   return {
     pace,
     // The table's level, the highest rarity it takes and the chance of an
@@ -2290,7 +2282,7 @@ export function characterView(player, now) {
   const values = combatValues(character, equipped, content());
   const shares = statShares(character, equipped, content());
   const levels = campLevels(player.buildings, now, content());
-  const sellBonus = sellBonusWith(row, levels);
+  const sellBonus = sellBonusAt(levels);
   const sellTerms = sellTermsWith(player, levels);
   // The Kowadło's level is the highest upgrade it allows.
   const upgradeCap = campBonus(levels, 'upgradeCap', content());
@@ -2329,10 +2321,8 @@ export function characterView(player, now) {
   // Kuźnia Gildii (616 A).
   const anvilDiscount = anvilDiscountOf(player);
   // The chance of an upgrade with the week's share of it and the guild's
-  // patron's from the Kącina (weeks.js, 1201 A), and the points of chance
-  // more of the Znak Twardosza (anvilPlusOf).
+  // patron's from the Kącina (weeks.js, 1201 A).
   const anvilWeek = weekFactorFor(row, now, 'upgrade');
-  const anvilPlus = anvilPlusOf(row);
   // The items the player marked with a star (favorites.js), which are not
   // taken apart nor sold to the scrapper.
   const favorites = favoriteIds(row);
@@ -2347,7 +2337,7 @@ export function characterView(player, now) {
   // An item as the page shows it; one of the bag or worn also with its star.
   const itemOf = (item) => ({
     id: item.id,
-    ...itemView(item, content(), { sellBonus: sellTerms, upgradeCap, materials, anvilDiscount, anvilWeek, anvilPlus }),
+    ...itemView(item, content(), { sellBonus: sellTerms, upgradeCap, materials, anvilDiscount, anvilWeek }),
     ...countedLines(item),
     salvage: salvage(item),
   });

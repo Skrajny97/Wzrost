@@ -86,7 +86,7 @@ import { saleFamePoints } from './fame.js';
 import { SCROLL_COLUMNS, scrollAdds, scrollById, scrollHeld, scrollsOf } from './scroll-goods.js';
 import { addCopies, cardBusy, cardDecks, cardNames, faceOf, filled, freeCondition, givenAway, givenBack, goodsWords, heldCards, heldCondition, isCardGood, knownCard, leaving, ownedCards, setCopies } from './card-goods.js';
 import { cardCollection, cardsHere, effectCollection } from './cards.js';
-import { sellBonusWith, sellTermsWith } from './perks.js';
+import { sellBonusAt, sellTermsWith } from './perks.js';
 
 // The Spiżarnia's goods (fish, crops and dishes) too (the author, 18.11.2026:
 // „dodanie opcji sprzedaży rzeczy gotowanych i składników”).
@@ -500,8 +500,7 @@ export async function settleMarket(db, now) {
   }
 }
 
-// A stack the game still knows; one it no longer has is not put up (nor
-// traded under the Kontrakty Kupców, contracts.js).
+// A stack the game still knows; one it no longer has is not put up.
 export function knownGood(kind, key) {
   if (kind === 'herb') return Boolean(content().herbsById[key]);
   if (kind === 'potion') return Boolean(content().potionsById[key]);
@@ -526,7 +525,7 @@ export function knownGood(kind, key) {
 export function sellable(player, now, cards = []) {
   const { row } = player;
   const levels = campLevels(player.buildings, now, content());
-  const sellBonus = sellBonusWith(player.row, levels);
+  const sellBonus = sellBonusAt(levels);
   const sellTerms = sellTermsWith(player, levels);
   const stacks = { herb: herbsOf(row), potion: potionsOf(row), material: JSON.parse(row.materials ?? '{}'), part: JSON.parse(row.parts ?? '{}'), mineral: mineralsOf(row), pantry: pantryOf(row) };
   // The innkeeper pays the Spiżarnia's goods their own price, without it.
@@ -909,9 +908,8 @@ export async function getMarketAverages(context) {
 }
 
 // The goods players sold on the Targowisko in its last `averageDays` days,
-// by "kind:good", with the gold paid for them and their pieces (also the
-// prices of the Kontrakt na zamówienie, contracts.js). The pieces sold so far
-// of an offer still open count at once.
+// by "kind:good", with the gold paid for them and their pieces. The pieces
+// sold so far of an offer still open count at once.
 export async function marketAverages(db, now) {
   const days = tuning().averageDays;
   const since = now - days * 86400000;
@@ -1037,7 +1035,7 @@ export async function listOffer(context) {
     // An item put up is no favourite any more (favorites.js).
     db.prepare(`UPDATE characters SET favorites = ${withoutFavorites}, version = version + 1 WHERE id = ?`).bind(JSON.stringify(item ? [item.id] : []), row.id),
     opened(db, row, { kind, good: item ? null : key, count, item: data, prices, hours, foreignCount, keep: body.keep }, now),
-    // An offer put up, for the masters' trials (the Bractwa module, #366).
+    // An offer put up, counted among the character's feats.
     ...featGains(db, row.id, { listings: 1 }),
   ]);
   return respond(db, session, now, {}, body);
@@ -1089,7 +1087,7 @@ async function listCard(context, session, player, body) {
     // The version moves with the collection (card-goods.js).
     db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(row.id),
     opened(db, row, { kind, good: key, count, prices, hours, foreignCount: foreign, keep: body.keep }, now),
-    // An offer put up, for the masters' trials (the Bractwa module, #366).
+    // An offer put up, counted among the character's feats.
     ...featGains(db, row.id, { listings: 1 }),
   ]);
   return respond(db, session, now, {}, body);
@@ -1126,7 +1124,7 @@ export async function relistParcel(context) {
     ]),
     db.prepare('DELETE FROM market_parcels WHERE id = ? AND character_id = ?').bind(parcel.id, row.id),
     opened(db, row, { kind: parcel.kind, good: parcel.good, count: parcel.count, item: parcel.item, prices, hours, foreignCount: parcel.foreign_count ?? 0, keep: body.keep }, now),
-    // An offer put up, for the masters' trials (the Bractwa module, #366).
+    // An offer put up, counted among the character's feats.
     ...featGains(db, row.id, { listings: 1 }),
   ]);
   return respond(db, session, now, {}, body);

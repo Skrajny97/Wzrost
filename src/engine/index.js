@@ -77,7 +77,6 @@ export * from './evolutions.js';
 export * from './gift-codes.js';
 export * from './settlement.js';
 export * from './brotherhood-rewards.js';
-export * from './brotherhood-tales.js';
 export * from './brotherhood-place.js';
 export { areFriends, atHand, atTable, haveQuarrelled } from './brotherhood-work.js';
 export { feastNear, feastOn, keepFeast, leavesOf, leavesReady, matesFor, oakGem, oakParts, tableFood, takeLeaf, waitsFrom } from './brotherhood-oak.js';
@@ -122,7 +121,6 @@ export {
   waitingIn,
   workersOf,
 } from './brotherhood-work.js';
-export * from './merchant-contracts.js';
 export * from './parties.js';
 export * from './forge.js';
 export * from './ascension.js';

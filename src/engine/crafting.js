@@ -577,16 +577,13 @@ export const tableBuilding = (content) => content.buildings.find((/** @type {Rec
 // then 1 plus its bonus; the highest rarity it takes, as an index into the
 // rarities (effect.rarities names one for each level, the last one for every
 // level from there on), and the chance of an extra part for each part an
-// order makes (effect.bonusPerLevel for each level from bonusFromLevel),
-// and `more` with it: the share more parts the rank in the Bractwo Kowali
-// gives (the Bractwa module, 1813), 0 without it.
+// order makes (effect.bonusPerLevel for each level from bonusFromLevel).
 /**
  * @param {Record<string, number>} levels
  * @param {Content} content
- * @param {number} [more]
  * @returns {Table}
  */
-export function craftTable(levels, content, more = 0) {
+export function craftTable(levels, content) {
   const building = tableBuilding(content);
   const level = building ? (levels[building.id] ?? 0) : 0;
   if (!building || level === 0) return { level: 0, pace: 0, maxRarity: -1, bonusChance: 0 };
@@ -595,7 +592,7 @@ export function craftTable(levels, content, more = 0) {
     level,
     pace: 1 + campBonus(levels, 'craftSpeed', content),
     maxRarity: rarityIndex(rarities[Math.min(level, rarities.length) - 1], content),
-    bonusChance: Math.max(0, level - bonusFromLevel + 1) * bonusPerLevel + more,
+    bonusChance: Math.max(0, level - bonusFromLevel + 1) * bonusPerLevel,
   };
 }
 

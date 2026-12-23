@@ -327,36 +327,30 @@ function chestGold(level, minutes, content) {
  * pieces rounded up, the champion's down; the elite's and the champion's
  * pieces only from trophiesFrom on, before it as many ordinary ones
  * (crafting.js). `level` the character's level in the band (bandLevel).
- * `more`: the share the Róg Jarogniewa adds (the Bractwa module,
- * worldBossReward), to the gold and the item's chance, and to the pieces
- * and the bundles, rounded to whole ones; 0 without it.
- * @param {{ level: number, damage: number, part: number, fallen: boolean, lastBlow?: boolean, more?: number }} chest
+ * @param {{ level: number, damage: number, part: number, fallen: boolean, lastBlow?: boolean }} chest
  * @param {Content} content
  */
-export function worldBossChestPlan({ level, damage, part, fallen, lastBlow = false, more = 0 }, content) {
+export function worldBossChestPlan({ level, damage, part, fallen, lastBlow = false }, content) {
   const { unbeaten, lastBlow: blow } = rules(content);
   const tier = worldBossChestTier(damage, part, content);
   const factor = fallen ? 1 : unbeaten;
   const last = fallen && lastBlow;
-  const share = 1 + Math.max(0, more);
-  /** @param {number} count */
-  const grow = (count) => (share > 1 ? Math.round(count * share) : count);
-  const elite = grow(fallen ? tier.elite : Math.ceil(tier.elite * factor));
-  const champion = grow(fallen ? tier.champion : Math.floor(tier.champion * factor));
+  const elite = fallen ? tier.elite : Math.ceil(tier.elite * factor);
+  const champion = fallen ? tier.champion : Math.floor(tier.champion * factor);
   // The trophies from trophiesFrom on, before it as many ordinary pieces.
   const trophies = trophiesAt(level, content);
   return {
     tier,
     fallen,
-    gold: chestGold(level, tier.goldMinutes * factor * share, content) + (last ? chestGold(level, blow.goldMinutes * share, content) : 0),
-    lastBlowGold: last ? chestGold(level, blow.goldMinutes * share, content) : 0,
+    gold: chestGold(level, tier.goldMinutes * factor, content) + (last ? chestGold(level, blow.goldMinutes, content) : 0),
+    lastBlowGold: last ? chestGold(level, blow.goldMinutes, content) : 0,
     elite: trophies ? elite : 0,
     champion: trophies ? champion : 0,
-    ordinary: grow(fallen ? (tier.ordinary ?? 0) : Math.ceil((tier.ordinary ?? 0) * factor)) + (trophies ? 0 : elite + champion),
+    ordinary: (fallen ? (tier.ordinary ?? 0) : Math.ceil((tier.ordinary ?? 0) * factor)) + (trophies ? 0 : elite + champion),
     // The bundles of supplies (since 0.6.93, reward-goods.js), rounded up
     // as the ordinary pieces.
-    bundles: grow(fallen ? (tier.goods ?? 0) : Math.ceil((tier.goods ?? 0) * factor)),
-    itemChance: Math.min(1, tier.itemChance * factor * share),
+    bundles: fallen ? (tier.goods ?? 0) : Math.ceil((tier.goods ?? 0) * factor),
+    itemChance: Math.min(1, tier.itemChance * factor),
     lastBlowItem: last && blow.item,
   };
 }
@@ -373,13 +367,12 @@ export function worldBossChestPlan({ level, damage, part, fallen, lastBlow = fal
  * (`classId`, its gear key) and class level, of a champion's rarity, at
  * `level`, from the land (its creatures name the affixes), favouring the
  * slots it has empty; and the plan's bundles of supplies at `level`
- * (since 0.6.93, reward-goods.js). The same seed, the same chest. `more`:
- * the Róg Jarogniewa's share (worldBossChestPlan).
- * @param {{ region: string, level: number, classId: string, classLevel: number, wornSlots?: string[], damage: number, part: number, fallen: boolean, lastBlow?: boolean, more?: number, seed: unknown }} chest
+ * (since 0.6.93, reward-goods.js). The same seed, the same chest.
+ * @param {{ region: string, level: number, classId: string, classLevel: number, wornSlots?: string[], damage: number, part: number, fallen: boolean, lastBlow?: boolean, seed: unknown }} chest
  * @param {Content} content
  */
-export function worldBossChest({ region, level, classId, classLevel, wornSlots = [], damage, part, fallen, lastBlow = false, more = 0, seed }, content) {
-  const plan = worldBossChestPlan({ level, damage, part, fallen, lastBlow, more }, content);
+export function worldBossChest({ region, level, classId, classLevel, wornSlots = [], damage, part, fallen, lastBlow = false, seed }, content) {
+  const plan = worldBossChestPlan({ level, damage, part, fallen, lastBlow }, content);
   const rng = createRng(`${seed}:world-boss-chest`);
   const land = content.regionsById[region];
   const area = worldBossArea(region, content);

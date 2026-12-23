@@ -193,28 +193,21 @@
     "brotherhoodsModule": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["standings", "ranks", "perks", "rewards"],
+      "required": ["masters", "glade", "huntingGround", "trophies"],
       "properties": {
         "$comment": { "type": "string" },
-        "standings": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "name", "female", "points"], "properties": { "id": { "$ref": "#/definitions/id" }, "name": { "type": "string", "minLength": 1 }, "female": { "type": "string", "minLength": 1 }, "points": { "type": "integer", "minimum": 0 } } } },
-        "ranks": { "type": "object", "additionalProperties": false, "required": ["from", "every", "goodsPerRank"], "properties": { "from": { "type": "integer", "minimum": 1 }, "every": { "type": "integer", "minimum": 1 }, "goodsPerRank": { "type": "number", "minimum": 0 } } },
-        "perks": { "type": "object", "additionalProperties": { "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0 } } },
-        "rewards": { "type": "object", "additionalProperties": false, "required": ["systemPoints", "gifts"], "properties": { "systemPoints": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } }, "gifts": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "properties": { "herbs": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } }, "materials": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } }, "gold": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 } }, "parts": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } } } } } } } },
-        "chapterReputation": { "type": "array", "minItems": 7, "maxItems": 7, "items": { "type": "integer", "minimum": 1 } },
-        "fallbacks": { "type": "array", "minItems": 7, "maxItems": 7, "items": { "type": "object", "additionalProperties": false, "required": ["id", "fact", "count", "text"], "properties": { "id": { "$ref": "#/definitions/id" }, "fact": { "enum": ["huntMinutes", "monsters", "gold"] }, "count": { "type": "integer", "minimum": 1 }, "text": { "type": "string", "minLength": 1 } } } },
         "masters": {
           "type": "array",
           "minItems": 1,
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["id", "brotherhood", "name", "title", "seat", "description", "chapters"],
+            "required": ["id", "brotherhood", "name", "title", "description", "chapters"],
             "properties": {
               "id": { "$ref": "#/definitions/id" },
               "brotherhood": { "$ref": "#/definitions/id" },
               "name": { "type": "string", "minLength": 1 },
               "title": { "type": "string", "minLength": 1 },
-              "seat": { "type": "string", "minLength": 1 },
               "description": { "type": "string", "minLength": 1 },
               "chapters": {
                 "type": "array",
@@ -223,23 +216,19 @@
                 "items": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": ["id", "title", "story", "trial"],
+                  "required": ["id", "title", "story"],
                   "properties": {
                     "id": { "$ref": "#/definitions/id" },
                     "title": { "type": "string", "minLength": 1 },
-                    "story": { "type": "string", "minLength": 1 },
-                    "trial": { "type": "object", "additionalProperties": false, "required": ["fact", "count", "text"], "properties": { "fact": { "enum": ["herbs", "potions", "dishes", "harvests", "fish", "minerals", "jewels", "made", "salvaged", "upgrades", "monsters", "wanted", "rare", "huntMinutes", "orders", "sales", "listings", "gold"] }, "count": { "type": "integer", "minimum": 1 }, "text": { "type": "string", "minLength": 1 } } },
-                    "gift": { "type": "object", "additionalProperties": false, "required": ["id", "effect", "value", "name", "text"], "properties": { "id": { "$ref": "#/definitions/id" }, "effect": { "enum": ["restShorter", "potionPower", "tableParts", "upgradeChance", "wantedReward", "worldBossReward", "sellPrice", "explorationGold"] }, "value": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }, "name": { "type": "string", "minLength": 1 }, "text": { "type": "string", "minLength": 1 } } }
+                    "story": { "type": "string", "minLength": 1 }
                   }
                 }
               }
             }
           }
         },
-        "glade": {"type": "object", "additionalProperties": false, "required": ["name", "description", "places"], "description": "Teren Bractw (1797, 2243): polana za Rozstajami. places: siedziby (brotherhood: Bractwo, którego mistrz z masters tam siedzi) oraz Krąg Bractw i Łowisko z własną nazwą i opisem; x i y to środek rysunku w procentach polany. how: skąd reputacja Bractwa, na ekranie siedziby (zamiast how z brotherhoodsPanel, bo dochodzą rozdziały opowieści).", "properties": {"$comment": {"type": "string"}, "name": {"type": "string", "minLength": 1}, "description": {"type": "string", "minLength": 1}, "how": {"type": "string", "minLength": 1}, "places": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["id", "x", "y"], "properties": {"id": {"$ref": "#/definitions/id"}, "brotherhood": {"$ref": "#/definitions/id"}, "name": {"type": "string", "minLength": 1}, "description": {"type": "string", "minLength": 1}, "x": {"type": "number", "minimum": 0, "maximum": 100}, "y": {"type": "number", "minimum": 0, "maximum": 100}}, "oneOf": [{"required": ["brotherhood"]}, {"required": ["name", "description"]}]}}}},
-        "huntingGround": {"type": "object", "additionalProperties": false, "required": ["minutes"], "description": "Łowisko (2249 B ze zmianą autora): łowy na stwora z Bestiariusza bez jego trofeum, w jego miejscu, każda walka z nim. minutes: długość łowów (najwyżej najdłuższa otwarta wyprawa postaci).", "properties": {"$comment": {"type": "string"}, "minutes": {"type": "integer", "minimum": 1}}},
-        "achievements": {"type": "object", "additionalProperties": false, "required": ["id", "name", "list"], "description": "Osiągnięcia z tytułami Brat i Mistrz każdego Bractwa (1818 A), dopisywane do Osiągnięć tylko z modułem; count brotherhood liczy punkty reputacji Bractwa brotherhood.", "properties": {"id": {"type": "string", "minLength": 1}, "name": {"type": "string", "minLength": 1}, "list": {"type": "array", "minItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["id", "name", "goal", "count", "brotherhood", "target", "title", "reward", "art"], "properties": {"id": {"type": "string", "minLength": 1}, "name": {"type": "string", "minLength": 1}, "goal": {"type": "string", "minLength": 1}, "count": {"const": "brotherhood"}, "brotherhood": {"enum": ["herbalists", "smiths", "hunters", "merchants"]}, "target": {"type": "integer", "minimum": 1}, "title": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string", "minLength": 1}}, "reward": {"type": "object", "additionalProperties": false, "properties": {"timePoints": {"type": "integer", "minimum": 0}, "systemPoints": {"type": "integer", "minimum": 0}}}, "art": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string", "minLength": 1}}}}}}},
-        "contracts": {"type": "array", "minItems": 4, "maxItems": 4, "description": "Kontrakty Kupców (2250): standing to indeks stopnia w Kompanii, od którego kontrakt działa; value: buyout i order część ceny więcej, caravan część złota z wypraw więcej, exchange ile części za materiał.", "items": {"type": "object", "additionalProperties": false, "required": ["id", "standing", "name", "text", "value"], "properties": {"id": {"enum": ["buyout", "order", "caravan", "exchange"]}, "standing": {"type": "integer", "minimum": 1, "maximum": 6}, "name": {"type": "string", "minLength": 1}, "short": {"type": "string", "minLength": 1, "description": "Krótka nazwa na kafelku kontraktu (#504)."}, "text": {"type": "string", "minLength": 1}, "value": {"type": "number", "exclusiveMinimum": 0}}}},
+        "glade": { "type": "object", "additionalProperties": false, "required": ["name"], "description": "Teren Bractw (1797, 2243): nazwa polany za Rozstajami.", "properties": { "name": { "type": "string", "minLength": 1 } } },
+        "huntingGround": { "type": "object", "additionalProperties": false, "required": ["name", "description", "minutes"], "description": "Łowisko (2249 B ze zmianą autora): łowy na stwora z Bestiariusza bez jego trofeum, w jego miejscu, każda walka z nim. minutes: długość łowów (najwyżej najdłuższa otwarta wyprawa postaci).", "properties": { "$comment": { "type": "string" }, "name": { "type": "string", "minLength": 1 }, "description": { "type": "string", "minLength": 1 }, "minutes": { "type": "integer", "minimum": 1 } } },
         "trophies": {"type": "object", "additionalProperties": false, "required": ["encyclopediaTab", "milestones", "wantedTexts"], "description": "Trofea stworów (#343) z modułem: zakładka Trofea w Encyklopedii z progami jej skrzyń, słowa listów gończych o trofeach w miejsce tych z wanted.texts.", "properties": {"$comment": {"type": "string"}, "encyclopediaTab": {"type": "object", "additionalProperties": false, "required": ["id", "name"], "properties": {"id": {"const": "trophies"}, "name": {"type": "string", "minLength": 1}}}, "milestones": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 1}}, "wantedTexts": {"type": "object", "additionalProperties": false, "required": ["footer", "trophy"], "properties": {"footer": {"type": "string", "minLength": 1}, "trophy": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}}}}}
       }
     },

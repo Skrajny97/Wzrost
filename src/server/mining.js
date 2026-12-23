@@ -19,7 +19,7 @@ import { mineralsOf } from './professions-view.js';
 import { trimReports } from './reports.js';
 import { keptWeek } from './weeks.js';
 import { withMinigame } from './minigame.js';
-import { perkOf, sellBonusWith } from './perks.js';
+import { perkOf, sellBonusAt } from './perks.js';
 
 // A profession that opens later than the Profesje tab waits for its level.
 export function requireOpen(player, profession) {
@@ -113,7 +113,7 @@ export async function finishMining(db, player, now, { avatar = false, minigame =
       ...cardUpserts(db, row.id, card?.ids ?? [], now),
       ...packGains(db, row.id, card?.packs ?? 0),
       db.prepare(`DELETE FROM ${table} WHERE ${same}`).bind(row.id, activity.started_at),
-      // What the masters' trials count (the Bractwa module, #366), last, so
+      // Counted among the character's feats (achievements.js), last, so
       // the batch's results keep their places.
       ...featGains(db, row.id, { minerals: Object.values(mined.found).reduce((sum, count) => sum + count, 0) }),
     ]);
@@ -142,7 +142,7 @@ export async function sellMinerals(context) {
   const { session, player } = await requirePlayer(context);
   const body = await readJson(context.request);
   const taken = mineralCount(player, body);
-  const bonus = sellBonusWith(player.row, campLevels(player.buildings, context.now, content()));
+  const bonus = sellBonusAt(campLevels(player.buildings, context.now, content()));
   const gold = saleGold(taken.price * (1 + bonus), taken.count);
   const result = await takeFromBag(context.env.DB, player, 'minerals', taken, gold);
   if (result.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Minerały zmieniły się w międzyczasie. Spróbuj ponownie.');

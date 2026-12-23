@@ -3,19 +3,17 @@
 // animacją efektowną bardzo”, „zbyt rozległe te ekrany za dużo napisów”):
 // - a tale is a row of seven wax seals in its brotherhood's colour, one a
 //   chapter: broken where the chapter is read (a tap reads it again),
-//   glowing where the chapter is open now, brighter still with sparks once
-//   its trial is done, dim before its standing;
+//   glowing where the chapter is the next, brighter still with sparks once
+//   the master will tell it, dim before its hearts;
 // - the chapter is read on its scroll (the drawn one where it is there)
 //   with its illustration;
-// - breaking the seal of a chapter whose trial is done („Złam pieczęć”) is
-//   the claim: the seal drops in, trembles and bursts in a flash and sparks,
-//   the scroll unrolls with the chapter, sentence by sentence, and the
-//   reward comes last. A tap skips to the end; with the game's animations
+// - told for the first time („Posłuchaj”), its seal drops in, trembles and
+//   bursts in a flash and sparks, and the scroll unrolls with the chapter,
+//   sentence by sentence. A tap skips to the end; with the game's animations
 //   off the scroll is simply there.
 
 import { taleArt, taleScrollDrawn } from './art.js';
 import { h } from './dom.js';
-import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { motionOn } from './motion.js';
 
@@ -36,9 +34,9 @@ function sealPicture(brotherhood) {
 const brokenSeal = (brotherhood) =>
   h('span', { class: 'tale-seal-broken', 'aria-hidden': 'true' }, h('span', { class: 'tale-seal-half tale-seal-half--left' }, sealPicture(brotherhood)), h('span', { class: 'tale-seal-half tale-seal-half--right' }, sealPicture(brotherhood)));
 
-// The state of a master's chapter `index` (0–6): read, open now (ready
-// when its trial is done), or ahead.
-export function chapterState(master, index) {
+// The state of a master's chapter `index` (0–6): read, the next (ready when
+// the master will tell it), or ahead.
+function chapterState(master, index) {
   if (index < master.done) return 'read';
   if (master.chapter && index === master.chapter.index) {
     if (!master.chapter.scene) return 'locked';
@@ -48,12 +46,12 @@ export function chapterState(master, index) {
 }
 
 // The seven seals of a master's tale. `read(index)` opens a read chapter;
-// `claim()` breaks the seal of the chapter whose trial is done.
-export function taleSeals(master, { read, claim, small = false }) {
+// `claim()` breaks the seal of the one the master will tell.
+export function taleSeals(master, { read, claim }) {
   const brotherhood = master.brotherhood.id;
   return h(
     'ol',
-    { class: `tale-seals${small ? ' tale-seals--small' : ''}`, 'aria-label': t('Opowieść: {name}', { name: master.name }) },
+    { class: 'tale-seals', 'aria-label': t('Opowieść: {name}', { name: master.name }) },
     Array.from({ length: master.chapters }, (_, index) => {
       const state = chapterState(master, index);
       const number = index + 1;
@@ -87,11 +85,10 @@ export function taleSeals(master, { read, claim, small = false }) {
 const sentences = (text) => text.match(/[^.!?…]+[.!?…]+["”»]?\s*|[^.!?…]+$/g)?.map((one) => one.trim()).filter(Boolean) ?? [text];
 
 // A chapter on its scroll, over the page: its number, title, illustration
-// and words, and with a claim the seal breaking first and the reward last.
-// `chapter`: { id, index, title, scene }; `reward`: { reputation,
-// brotherhood, gift } of a claim; `claim` alone: told for the first time on
-// the glade (huts-view.js), without a reward. Returns a promise kept when it closes.
-export function showChapter(master, chapter, { reward = null, claim = Boolean(reward) } = {}) {
+// and words, and told for the first time (`claim`) the seal breaking first.
+// `chapter`: { id, index, title, scene }. Returns a promise kept when it
+// closes.
+export function showChapter(master, chapter, { claim = false } = {}) {
   const brotherhood = master.brotherhood.id;
   const picture = taleArt(`chapter-${master.id}-${chapter.id}`);
   const lines = sentences(chapter.scene ?? '');
@@ -102,14 +99,6 @@ export function showChapter(master, chapter, { reward = null, claim = Boolean(re
         return h('span', { class: 'tale-show-spark', vars: { '--sx': `${Math.round(Math.cos(angle) * reach)}px`, '--sy': `${Math.round(Math.sin(angle) * reach)}px` } });
       })
     : [];
-  const chips =
-    reward &&
-    h(
-      'div',
-      { class: 'tale-show-rewards' },
-      h('span', { class: 'tale-show-reward' }, h('strong', { text: `+${formatNumber(reward.reputation)}` }), ` ${t('reputacji')}`),
-      reward.gift && h('span', { class: 'tale-show-reward tale-show-reward--gift' }, t('Dar: {name}', { name: reward.gift.name })),
-    );
   const close = h('button', { type: 'button', class: 'button button--world tale-show-close', text: claim ? t('Dalej') : t('Zamknij') });
   const scene = h(
     'div',
@@ -133,7 +122,6 @@ export function showChapter(master, chapter, { reward = null, claim = Boolean(re
           { class: 'tale-show-story' },
           lines.map((line, index) => h('span', { class: 'tale-show-line', vars: { '--line': String(index) }, text: `${line} ` })),
         ),
-        chips,
         close,
       ),
       h('span', { class: 'tale-show-rod tale-show-rod--bottom', 'aria-hidden': 'true' }),
@@ -145,7 +133,7 @@ export function showChapter(master, chapter, { reward = null, claim = Boolean(re
   return new Promise((resolve) => {
     const finish = () => scene.classList.add('tale-show--done');
     // The last to come in is the „Dalej”: after every sentence (0.3 s
-    // apart) and the rewards (styles.css, .tale-show-close).
+    // apart; styles.css, .tale-show-close).
     const timer = setTimeout(finish, ((claim ? CLAIM_START : READ_START) + 0.9 + lines.length * 0.3 + 0.4) * 1000 + 150);
     const end = () => {
       clearTimeout(timer);

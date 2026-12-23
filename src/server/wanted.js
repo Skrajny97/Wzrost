@@ -9,7 +9,7 @@
 // fell) and the posters drawn anew by their dice that day (`rerolled`, by
 // the id of each one drawn away, 24.11.2026).
 
-import { giftValue, laterPeriod, questPeriod, rerollPoster, samePeriod, swappedPosters, wantedLands, wantedName, wantedOf, wantedPosters, wantedRerolls, wantedTarget, wantedTrophy, weekCount } from '../engine/index.js';
+import { laterPeriod, questPeriod, rerollPoster, samePeriod, swappedPosters, wantedLands, wantedName, wantedOf, wantedPosters, wantedRerolls, wantedTarget, wantedTrophy, weekCount } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
 import { characterView, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { content } from './content.js';
@@ -98,13 +98,8 @@ export function wantedLeft(row, now) {
 // A poster's name in the request's language (wantedName in the engine).
 const posterName = (poster) => wantedName(poster, content());
 
-// What a bounty brings with the Rysi pazur (wantedReward, the Bractwa
-// module): `more` of the gold and of the Time Points over the poster's.
-const withClaw = (count, more) => (more > 0 ? Math.round(count * (1 + more)) : count);
-
-// A poster for the page, with its place's name and levels, and its gold
-// with the Rysi pazur (`more`, withClaw).
-function posterView(poster, state, more = 0) {
+// A poster for the page, with its place's name and levels.
+function posterView(poster, state) {
   const area = content().areasById[poster.areaId];
   return {
     id: poster.id,
@@ -115,7 +110,7 @@ function posterView(poster, state, more = 0) {
     monsterId: poster.monsterId,
     name: posterName(poster),
     female: poster.female,
-    gold: withClaw(poster.gold, more),
+    gold: poster.gold,
     state,
   };
 }
@@ -133,9 +128,8 @@ export function wantedView(row, stored, now) {
   if (!rules) return null;
   const record = recordOf(row, stored, today(now));
   const { done, taken } = record;
-  const more = giftValue(stored, 'wantedReward', content());
-  const posters = postersOf(row, record).map((poster) => posterView(taken?.id === poster.id ? taken : poster, stateOf(poster, done, taken), more));
-  const apart = taken && !posters.some((poster) => poster.id === taken.id) ? posterView(taken, taken.beaten ? 'beaten' : 'taken', more) : null;
+  const posters = postersOf(row, record).map((poster) => posterView(taken?.id === poster.id ? taken : poster, stateOf(poster, done, taken)));
+  const apart = taken && !posters.some((poster) => poster.id === taken.id) ? posterView(taken, taken.beaten ? 'beaten' : 'taken') : null;
   const ofDay = Boolean(apart) && taken.id.startsWith(`${record.day}:`);
   const { meet: _a, won: _b, trophy: _c, loot: _d, ...texts } = rules.texts;
   return {
@@ -301,8 +295,7 @@ export async function rerollWanted(context) {
 }
 
 // POST /api/settlement/wanted/claim: the sołtys pays the bounty of the
-// poster whose target fell: its gold, the Time Points (both with the Rysi
-// pazur, withClaw), the brotherhood's reputation and the relation with the
+// poster whose target fell: its gold, the Time Points, the brotherhood's reputation and the relation with the
 // sołtys; the poster is done.
 export async function claimWanted(context) {
   const { session, row, rules, stored, record } = await start(context);
@@ -317,9 +310,8 @@ export async function claimWanted(context) {
     relations: add(stored.relations, rules.resident, rules.relationGain),
     wanted: { ...record, done: taken.id.startsWith(`${day}:`) ? [...done, taken.id] : done, taken: null },
   };
-  const more = giftValue(stored, 'wantedReward', content());
-  const gold = withClaw(taken.gold, more);
-  const time = withClaw(rules.timePoints, more);
+  const { gold } = taken;
+  const time = rules.timePoints;
   const saved = await save(context, session, row, next, { gold, time }, sourceFamePoints(context.env.DB, row.id, 'wanted', 1, context.now));
   return json({ ...saved, claimed: { gold, timePoints: time, reputation } });
 }

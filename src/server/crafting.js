@@ -51,13 +51,12 @@ import { tableTrials, trialTakenBack } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { allWorks } from './work-orders.js';
 import { leafOf, oakDay, oakNotes, withOakNotes } from './oak.js';
-import { sellBonusWith, tableMoreOf } from './perks.js';
+import { sellBonusAt } from './perks.js';
 import { testMode, testModeFor } from './test-mode.js';
 
 // The table at the camp's levels, or an error without one.
 function tableOf(player, now) {
-  // With the rank in the Bractwo Kowali and the Gromowy młot (tableMoreOf).
-  const table = craftTable(campLevels(player.buildings, now, content()), content(), tableMoreOf(player.row));
+  const table = craftTable(campLevels(player.buildings, now, content()), content());
   if (table.pace === 0) throw new ApiError(409, 'no_table', 'Najpierw zbuduj Stół rozbiórki w obozie.');
   return table;
 }
@@ -170,7 +169,7 @@ export async function sellMaterials(context) {
   const have = knownStack(body.key, content()) ? (settled.materials[body.key] ?? 0) : 0;
   if (have === 0) throw new ApiError(404, 'no_materials', 'Nie masz tego materiału.');
   if (!Number.isInteger(body.count) || body.count < 1 || body.count > have) throw new ApiError(400, 'invalid_count', `Wybierz od 1 do ${have} szt.`);
-  const bonus = sellBonusWith(player.row, campLevels(player.buildings, now, content()));
+  const bonus = sellBonusAt(campLevels(player.buildings, now, content()));
   const gold = saleGold(materialPrice(parseStack(body.key).rarityId, content()) * (1 + bonus), body.count);
   const state = { ...settled, materials: addCounts(settled.materials, { [body.key]: -body.count }) };
   const db = context.env.DB;
@@ -557,7 +556,7 @@ export async function scrapFinds(context, userId, id) {
   const player = await loadPlayer(db, userId);
   const { row } = player;
   const kinds = autoKinds(row);
-  const table = craftTable(campLevels(player.buildings, now, content()), content(), tableMoreOf(row));
+  const table = craftTable(campLevels(player.buildings, now, content()), content());
   if (kinds.length === 0 || table.pace === 0) return null;
   const { results } = await db.prepare('SELECT id FROM items WHERE character_id = ? AND slot IS NULL AND created_at = ?').bind(row.id, now).all();
   const found = new Set(results.map((one) => one.id));

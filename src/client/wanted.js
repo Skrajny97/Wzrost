@@ -60,7 +60,7 @@ function posterCard(poster, view, apply, label = null) {
   );
 }
 
-// Twoje listy gończe, a privilege of the brotherhoods' oak (Teren Bractw):
+// Twoje listy gończe, a privilege of the brotherhoods' oak:
 // the land of the day's posters, each a tap; null without it.
 function landChoice(land, apply) {
   if (!land || land.lands.length === 0) return null;

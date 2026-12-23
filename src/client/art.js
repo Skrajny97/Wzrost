@@ -1120,11 +1120,6 @@ export const SPRITES = {
     // 2), Twardosz (1844, version 1), Jarogniew (1807, version 1) and
     // Sobiesława (1808, version 1), as the author accepted them.
     ids: ['headman', 'enchantress', 'hermit', 'innkeeper', 'herbalist', 'merchant', 'smith', 'tanner', 'groom', 'gamehost', 'builder-spirit', 'wiesna', 'twardosz', 'jarogniew', 'sobieslawa'],
-    // `faceCentres`: the middle of the head with its wreath, hood or
-    // kokoshnik and the beard, [x, y], where a round icon centres it
-    // (residentFace; the Krąg Bractw's rows, after 2969: „Popiersia źle
-    // ustawione”), measured on the enlarged busts.
-    faceCentres: { wiesna: [49, 31], twardosz: [53, 35], jarogniew: [54, 35], sobieslawa: [51, 36] },
     // [Bractwa: else]
     // ids: ['headman', 'enchantress', 'hermit', 'innkeeper', 'herbalist', 'merchant', 'smith', 'tanner', 'groom', 'gamehost', 'builder-spirit'],
     // [/Bractwa]
@@ -1250,25 +1245,19 @@ export const SPRITES = {
     ids: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male', ...COMPANION_FORMS],
   },
   // [Bractwa]
-  // The Teren Bractw (#366; 1797, 2243): the seats of the four Bractwa in
-  // their looks, <brotherhood>-<look> (1798 A: 1 Obcy and Znajomy, 2 Stały
-  // klient, 3 Zaufany, 4 Przyjaciel and Brat, 5 Mistrz), the Krąg Bractw and
-  // the Łowisko, 128×96 on a transparent ground in the camp's buildings'
-  // style (PixelLab, 2468–2473, the second looks 2615–2618 and the third
-  // looks 2685, 2783, 2784 and 2829 as the author accepted them); a seat
-  // without its look yet shows the last look it has.
+  // The Łowisko of the Teren Bractw (#366, 2243), 128×96 on a transparent
+  // ground in the camp's buildings' style (PixelLab, as the author accepted
+  // it).
   brotherhoods: {
     width: 128,
     height: 96,
-    ids: ['herbalists-1', 'smiths-1', 'hunters-1', 'merchants-1', 'herbalists-2', 'smiths-2', 'hunters-2', 'merchants-2', 'herbalists-3', 'smiths-3', 'hunters-3', 'merchants-3', 'circle', 'hunting-ground'],
+    ids: ['hunting-ground'],
   },
   // The masters' tales drawn (#504): each brotherhood's wax seal
   // (seal-<brotherhood>, 40×40), the scroll a chapter is read on
   // (tale-scroll, 128×160) and the chapters' illustrations
-  // (chapter-<master>-<chapter>, 160×96), and the Kontrakty Kupców'
-  // pictures (contract-<id>, 32×32), filled in as the author accepts them;
-  // without its picture a seal is a disc in its brotherhood's colour, a
-  // chapter has no illustration and a contract shows a coin.
+  // (chapter-<master>-<chapter>, 160×96); without its picture a seal is a
+  // disc in its brotherhood's colour and a chapter has no illustration.
   'brotherhoods-tale': {
     width: 160,
     height: 160,
@@ -1281,7 +1270,6 @@ export const SPRITES = {
       'chapter-jarogniew-tracks', 'chapter-jarogniew-night', 'chapter-jarogniew-claw', 'chapter-jarogniew-horn',
       'chapter-sobieslawa-goods', 'chapter-sobieslawa-amber', 'chapter-sobieslawa-fog', 'chapter-sobieslawa-candle', 'chapter-sobieslawa-supper',
       'chapter-sobieslawa-seal', 'chapter-sobieslawa-partner',
-      'contract-buyout', 'contract-order', 'contract-caravan', 'contract-exchange',
     ],
   },
   // The Teren Bractw as four huts cut open (3246, 3282; huts-draw.js): the
@@ -1325,12 +1313,6 @@ export const SPRITES = {
       'tufts-herbalists', 'tufts-hunters', 'tufts-merchants', 'tufts-smiths', 'wagon', 'way-big-kitchen', 'way-deep-mine', 'way-far-trails', 'way-good-steel',
       'way-great-garden', 'way-great-market', 'way-infirmary', 'way-tavern', 'well',
     ],
-  },
-  // The glade they stand on (2484 A), 320×352.
-  'brotherhoods-board': {
-    width: 320,
-    height: 352,
-    ids: ['glade'],
   },
   // [/Bractwa]
   'settlement-board': {
@@ -1782,14 +1764,10 @@ export const settlementPlaceArt = (placeId, winter = false) => {
   return src ? h('img', { src, alt: '', class: 'sprite settlement-place-art', decoding: 'async', draggable: 'false' }) : null;
 };
 // [Bractwa]
-// A place of the Teren Bractw (#366): a seat in the look of the
-// character's standing in its brotherhood (`look`, 1–5), or the last look
-// drawn before it, and the Krąg Bractw and the Łowisko; null while it has
-// no picture.
-export function brotherhoodPlaceArt(placeId, look = 1) {
-  const id = [...Array(look).keys()].map((index) => `${placeId}-${look - index}`).find((one) => available.brotherhoods.has(one)) ?? (available.brotherhoods.has(placeId) ? placeId : null);
-  return id ? h('img', { src: `/art/brotherhoods/${id}.png`, alt: '', class: 'sprite settlement-place-art', decoding: 'async', draggable: 'false' }) : null;
-}
+// The picture of a place of the Teren Bractw outside its huts (the Łowisko),
+// or null while it has none.
+export const brotherhoodPlaceArt = (placeId) =>
+  available.brotherhoods.has(placeId) ? h('img', { src: `/art/brotherhoods/${placeId}.png`, alt: '', class: 'sprite settlement-place-art', decoding: 'async', draggable: 'false' }) : null;
 // A picture of the masters' tales (#504): a seal or a chapter's
 // illustration, at its own size, or null while it is not there.
 export function taleArt(id) {
@@ -1802,20 +1780,12 @@ export function taleArt(id) {
 // round the chapter as a border image, .tale-show-scroll--art).
 export const taleScrollDrawn = () => available['brotherhoods-tale'].has('tale-scroll');
 
-// A Kontrakt Kupców' picture (#504), 32×32, or null while it has none.
-export const contractArt = (id) =>
-  available['brotherhoods-tale'].has(`contract-${id}`)
-    ? h('img', { src: `/art/brotherhoods-tale/contract-${id}.png`, alt: '', width: 32, height: 32, class: 'sprite contract-art', decoding: 'async', draggable: 'false' })
-    : null;
-
 // The file of a creature's drawing, for a canvas, or null while it is not
 // there.
 export const monsterFile = (id) => (available.monsters.has(id) ? `/art/monsters/${id}.png` : null);
 // The file of a drawing of the Teren Bractw's open huts, for their canvas
 // (huts-draw.js), or null while it is not there.
 export const hutsArt = (id) => (available['brotherhoods-huts'].has(id) ? `/art/brotherhoods-huts/${id}.png` : null);
-// The glade under the Teren Bractw's places, or null while it has none.
-export const gladeGround = () => (available['brotherhoods-board'].has('glade') ? '/art/brotherhoods-board/glade.png' : null);
 // [/Bractwa]
 // A torch of the Osada's board, burning or, by day, put out.
 export const settlementTorchArt = (lit = true) => {
@@ -1972,15 +1942,6 @@ export function portraitFace(classId, appearance, { skin, evolution, outfit, spa
   const { width, faces, faceCentres } = SPRITES.portraits;
   return faceImage(`/art/portraits/${file}.png`, SPRITES.portraits, faceCentres[id] ?? [faces[id] ?? width / 2, 22], span);
 }
-// [Bractwa]
-// A resident's face in a round icon (faceImage): its bust, 56 of its pixels
-// across, the whole head in the circle, or null while it has none.
-export function residentFace(residentId) {
-  if (!available.residents.has(residentId)) return null;
-  const { width, height, faceCentres } = SPRITES.residents;
-  return faceImage(`/art/residents/${residentId}.png`, SPRITES.residents, faceCentres[residentId] ?? [width / 2, height * 0.27], 56);
-}
-// [/Bractwa]
 // A companion's face in a round icon: its own bust, 90 of the bust's pixels
 // across, which keeps the bust's cut edges outside the circle, or null
 // while it has none.

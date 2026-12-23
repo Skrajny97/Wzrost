@@ -132,7 +132,7 @@ export async function finishFarming(db, player, now, { avatar = false, minigame 
       ...cardUpserts(db, row.id, card?.ids ?? [], now),
       ...packGains(db, row.id, card?.packs ?? 0),
       db.prepare(`DELETE FROM ${table} WHERE ${same}`).bind(row.id, activity.started_at),
-      // What the masters' trials count (the Bractwa module, #366), last, so
+      // Counted among the character's feats (achievements.js), last, so
       // the batch's results keep their places.
       ...featGains(db, row.id, { harvests: 1 }),
     ]);

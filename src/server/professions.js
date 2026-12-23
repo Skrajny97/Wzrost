@@ -39,7 +39,7 @@ import { workFamePoints } from './fame.js';
 import { ApiError, json, readJson } from './http.js';
 import { herbsOf } from './professions-view.js';
 import { leafOf } from './oak.js';
-import { perkWithRank, sellBonusWith } from './perks.js';
+import { perkOf, sellBonusAt } from './perks.js';
 import { trimReports } from './reports.js';
 import { keptWeek, weekFor } from './weeks.js';
 import { withMinigame } from './minigame.js';
@@ -241,9 +241,8 @@ export async function startGathering(context) {
   }
   if (!gatheringMinutes(content()).includes(body.minutes)) throw new ApiError(400, 'invalid_duration', 'Wybierz czas zbierania.');
 
-  // `more`: the Bractwo Zielarzy's share of herbs more (589 A) and its
-  // rank's (the Bractwa module, 1813), as now.
-  const more = perkWithRank(player.row, 'herbYield');
+  // `more`: the Bractwo Zielarzy's share of herbs more (589 A), as now.
+  const more = perkOf(player.row, 'herbYield');
   return beginWork(context, worker, { kind: 'herbs', placeId: gathering.place.id, minutes: body.minutes, options: { herbs: herbIds, ...(more > 0 && { more }) } });
 }
 
@@ -322,7 +321,7 @@ export async function finishGathering(db, player, now, { avatar = false, minigam
       ...cardUpserts(db, row.id, card?.ids ?? [], now),
       ...packGains(db, row.id, card?.packs ?? 0),
       db.prepare(`DELETE FROM ${table} WHERE ${same}`).bind(row.id, activity.started_at),
-      // What the masters' trials count (the Bractwa module, #366), last, so
+      // Counted among the character's feats (achievements.js), last, so
       // the batch's results keep their places.
       ...featGains(db, row.id, { herbs: Object.values(found).reduce((sum, count) => sum + count, 0) }),
     ]);
@@ -369,7 +368,7 @@ export async function sellHerbs(context) {
   const { session, player } = await requirePlayer(context);
   const body = await readJson(context.request);
   const taken = herbCount(player, body);
-  const bonus = sellBonusWith(player.row, campLevels(player.buildings, context.now, content()));
+  const bonus = sellBonusAt(campLevels(player.buildings, context.now, content()));
   const gold = saleGold(taken.price * (1 + bonus), taken.count);
   const result = await takeFromBag(context.env.DB, player, 'herbs', taken, gold);
   if (result.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Zioła zmieniły się w międzyczasie. Spróbuj ponownie.');

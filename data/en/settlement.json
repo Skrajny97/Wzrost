@@ -282,173 +282,62 @@
     "gold": "Gold"
   },
   "brotherhoodsModule": {
+    "huntingGround": {"name": "Hunting Ground", "description": "The forest behind the Hunters' Watchtower. Here you hunt a creature whose trophy you don't have yet."},
     "glade": {
-      "name": "Brotherhood Grounds",
-      "description": "A glade beyond the Crossroads. The seats of the four Brotherhoods grow here along with your standing in each of them.",
-      "how": "Reputation with a Brotherhood comes from orders on the Order Board, trade with its residents and the chapters of its master's tale. A higher standing gives more.",
-      "places": {
-        "hunting-ground": { "name": "Hunting Ground", "description": "The forest behind the Hunters' Watchtower. Here you hunt a creature whose trophy you don't have yet." },
-        "circle": { "name": "Circle of the Brotherhoods", "description": "A stone circle in the middle of the glade. In it lies the Book of the Brotherhoods, with the chapters you already know and the encounters from your expeditions." }
-      }
-    },
-    "standings": {
-      "brother": {
-        "name": "Brother",
-        "female": "Sister"
-      },
-      "master": {
-        "name": "Master",
-        "female": "Master"
-      }
-    },
-    "fallbacks": {
-      "f1": { "text": "Spend 2 hours on explorations." },
-      "f2": { "text": "Spend 2 hours on explorations." },
-      "f3": { "text": "Spend 4 hours on explorations." },
-      "f4": { "text": "Spend 4 hours on explorations." },
-      "f5": { "text": "Spend 6 hours on explorations." },
-      "f6": { "text": "Spend 10 hours on explorations." },
-      "f7": { "text": "Spend 10 hours on explorations." }
+      "name": "Brotherhood Grounds"
     },
     "masters": {
       "wiesna": {
-        "name": "Wiesna", "title": "master of the Herbalists", "seat": "Herbalists' Garden",
+        "name": "Wiesna", "title": "master of the Herbalists", 
         "description": "A herbalist in her forties, with a fair braid and a wreath of ferns.",
         "chapters": {
-          "mint": { "title": "Mint or Lemon Balm", "story": "Wiesna pours two handfuls of leaves onto the table and tells you to point out the mint. Your mistake does not surprise her, because she mixed them up herself for her whole first year of learning.", "trial": { "text": "Gather 20 herbs." } },
-          "sickle": { "title": "Grandmother's Sickle", "story": "She shows you the small bronze sickle she wears at her belt. It belonged to her grandmother, who cut herbs only at dawn, because that is when, as she used to say, they have the most strength.", "trial": { "text": "Brew 5 potions." } },
-          "goats": { "title": "The Neighbour's Goats", "story": "A neighbour brings two sick goats, and Wiesna puts them back on their feet with chamomile tea. She says goats are the best patients, because they never ask whether it will taste bitter.", "trial": { "text": "Cook 5 dishes." } },
-          "kupala": { "title": "Kupala Night", "story": "While drying herbs in the attic, she admits that as a girl she found a fern flower on Kupala Night. Nobody believed her, so she never showed it to anyone, and she wears the fern wreath in its memory.", "trial": { "text": "Harvest crops in Farming 3 times." } },
-          "zorka": { "title": "Zorka", "story": "Zorka, the miller's daughter, comes to the Garden wanting to learn. Wiesna hands her over to you for a few days of lessons, because, as she says, the best teacher is someone who has only just started.", "trial": { "text": "Gather 60 herbs." } },
-          "rue": { "title": "The Rue Wreath", "story": "Wiesna weaves you a wreath of rue, the way newcomers were once welcomed into the Brotherhood, and Zorka carries it through the whole Garden.", "trial": { "text": "Brew 20 potions." }, "gift": { "name": "Rue Wreath", "text": "Rest between explorations is 15% shorter." } },
-          "herbarium": { "title": "The Herbarium", "story": "Wiesna gives you the herbarium of recipes she has gathered for twenty years. Between its pages lies the dried fern flower from that night. She says that now you teach Zorka, and she finally has time for her own garden.", "trial": { "text": "Brew 30 potions." }, "gift": { "name": "Wiesna's Herbarium", "text": "Healing and mana potions are 15% stronger." } }
+          "mint": { "title": "Mint or Lemon Balm", "story": "Wiesna pours two handfuls of leaves onto the table and tells you to point out the mint. Your mistake does not surprise her, because she mixed them up herself for her whole first year of learning." },
+          "sickle": { "title": "Grandmother's Sickle", "story": "She shows you the small bronze sickle she wears at her belt. It belonged to her grandmother, who cut herbs only at dawn, because that is when, as she used to say, they have the most strength." },
+          "goats": { "title": "The Neighbour's Goats", "story": "A neighbour brings two sick goats, and Wiesna puts them back on their feet with chamomile tea. She says goats are the best patients, because they never ask whether it will taste bitter." },
+          "kupala": { "title": "Kupala Night", "story": "While drying herbs in the attic, she admits that as a girl she found a fern flower on Kupala Night. Nobody believed her, so she never showed it to anyone, and she wears the fern wreath in its memory." },
+          "zorka": { "title": "Zorka", "story": "Zorka, the miller's daughter, comes to the Garden wanting to learn. Wiesna hands her over to you for a few days of lessons, because, as she says, the best teacher is someone who has only just started." },
+          "rue": { "title": "The Rue Wreath", "story": "Wiesna weaves you a wreath of rue, the way newcomers were once welcomed into the Brotherhood, and Zorka carries it through the whole Garden." },
+          "herbarium": { "title": "The Herbarium", "story": "Wiesna gives you the herbarium of recipes she has gathered for twenty years. Between its pages lies the dried fern flower from that night. She says that now you teach Zorka, and she finally has time for her own garden." }
         }
       },
       "twardosz": {
-        "name": "Twardosz", "title": "master of the Smiths", "seat": "Smiths' Ironworks",
+        "name": "Twardosz", "title": "master of the Smiths", 
         "description": "A bald smith with a red beard and a scar left by lightning, in a black leather vest.",
         "chapters": {
-          "tongs": { "title": "Tongs", "story": "Twardosz hands you tongs holding a red-hot rod and watches whether you drop it. He lets strangers no further than the threshold of the Ironworks.", "trial": { "text": "Take apart 10 items at the Disassembly Table." } },
-          "beard": { "title": "The Beard", "story": "He laughs that sparks burned all the hair off his head. He saved his beard only because he soaks it in a tub every morning.", "trial": { "text": "Mine 100 ores and stones." } },
-          "scar": { "title": "The Scar", "story": "He tells how lightning struck the anvil he was forging at during a storm. He survived, and since then he does not even light the hearth when a storm comes.", "trial": { "text": "Make 2 items in the Workshop." } },
-          "lump": { "title": "The Lump", "story": "Where the lightning struck, the anvil melted into a lump of iron. Twardosz keeps it under the bench and says he has never seen harder iron.", "trial": { "text": "Upgrade items on the Anvil 5 times." } },
-          "knife": { "title": "The First Knife", "story": "He shows you a crooked knife he forged as a boy. His father told him to carry it until he forged a better one, and Twardosz carries it to this day, though he has forged hundreds of better ones.", "trial": { "text": "Make 5 pieces in the Gem Workshop." } },
-          "hammer": { "title": "The Thunder Hammer", "story": "Together you forge a hammer from the lump of lightning iron. Twardosz gives it to you, because, as he says, he has had enough lightning for one lifetime.", "trial": { "text": "Make 10 items in the Workshop." }, "gift": { "name": "Thunder Hammer", "text": "The Disassembly Table gives 10% more parts." } },
-          "mark": { "title": "The Mark on the Anvil", "story": "Twardosz strikes his mark into your anvil, which is done only for masters, and from the rest of the lightning iron he forges a small anvil for your Camp.", "trial": { "text": "Upgrade items on the Anvil 20 times." }, "gift": { "name": "Twardosz's Mark", "text": "Anvil: +3 percentage points of chance on every upgrade." } }
+          "tongs": { "title": "Tongs", "story": "Twardosz hands you tongs holding a red-hot rod and watches whether you drop it. He lets strangers no further than the threshold of the Ironworks." },
+          "beard": { "title": "The Beard", "story": "He laughs that sparks burned all the hair off his head. He saved his beard only because he soaks it in a tub every morning." },
+          "scar": { "title": "The Scar", "story": "He tells how lightning struck the anvil he was forging at during a storm. He survived, and since then he does not even light the hearth when a storm comes." },
+          "lump": { "title": "The Lump", "story": "Where the lightning struck, the anvil melted into a lump of iron. Twardosz keeps it under the bench and says he has never seen harder iron." },
+          "knife": { "title": "The First Knife", "story": "He shows you a crooked knife he forged as a boy. His father told him to carry it until he forged a better one, and Twardosz carries it to this day, though he has forged hundreds of better ones." },
+          "hammer": { "title": "The Thunder Hammer", "story": "Together you forge a hammer from the lump of lightning iron. Twardosz gives it to you, because, as he says, he has had enough lightning for one lifetime." },
+          "mark": { "title": "The Mark on the Anvil", "story": "Twardosz strikes his mark into your anvil, which is done only for masters, and from the rest of the lightning iron he forges a small anvil for your Camp." }
         }
       },
       "jarogniew": {
-        "name": "Jarogniew", "title": "master of the Hunters", "seat": "Hunters' Watchtower",
+        "name": "Jarogniew", "title": "master of the Hunters", 
         "description": "A grey-haired hunter past sixty, in a hood of lynx fur, with an aurochs horn on his chest.",
         "chapters": {
-          "quiet": { "title": "Quiet", "story": "Jarogniew tells you to cross the Watchtower without a single board creaking. The first time, seven of them creak.", "trial": { "text": "Defeat 30 creatures." } },
-          "lynx": { "title": "The Lynx", "story": "All winter long he tracked a lynx that showed itself only for a moment and vanished. He still wears its fur and says that lynx taught him patience better than his father did.", "trial": { "text": "Catch 10 fish." } },
-          "aurochs": { "title": "The Aurochs Horn", "story": "The horn on his chest comes from an aurochs his grandfather hunted. Jarogniew blows it once a year, when the hunters come back from the autumn hunt.", "trial": { "text": "Defeat 2 targets of wanted posters." } },
-          "tracks": { "title": "Tracks", "story": "At the edge of the forest he teaches you to read tracks: a fox sets its paws in a single line, a dog wide apart. He says whoever can read tracks will never get lost.", "trial": { "text": "Spend 10 hours on explorations." } },
-          "night": { "title": "An Empty Night", "story": "He takes you on a night watch in a hide. Nothing comes until dawn, and Jarogniew still says it was a good night, because the forest was calm.", "trial": { "text": "Defeat 3 elites or champions." } },
-          "claw": { "title": "The Lynx Claw", "story": "He cuts a claw from the lynx fur and hangs it around your neck on a leather thong. From today, as he says, the lynx watches over you too.", "trial": { "text": "Defeat 300 creatures." }, "gift": { "name": "Lynx Claw", "text": "You get 25% more gold and Time Points for the targets of wanted posters." } },
-          "horn": { "title": "The Horn", "story": "He gives you the aurochs horn. This year you will be the one to blow it when the hunters come back from the autumn hunt.", "trial": { "text": "Defeat 10 targets of wanted posters." }, "gift": { "name": "Jarogniew's Horn", "text": "Rewards for the World Boss are 15% bigger." } }
+          "quiet": { "title": "Quiet", "story": "Jarogniew tells you to cross the Watchtower without a single board creaking. The first time, seven of them creak." },
+          "lynx": { "title": "The Lynx", "story": "All winter long he tracked a lynx that showed itself only for a moment and vanished. He still wears its fur and says that lynx taught him patience better than his father did." },
+          "aurochs": { "title": "The Aurochs Horn", "story": "The horn on his chest comes from an aurochs his grandfather hunted. Jarogniew blows it once a year, when the hunters come back from the autumn hunt." },
+          "tracks": { "title": "Tracks", "story": "At the edge of the forest he teaches you to read tracks: a fox sets its paws in a single line, a dog wide apart. He says whoever can read tracks will never get lost." },
+          "night": { "title": "An Empty Night", "story": "He takes you on a night watch in a hide. Nothing comes until dawn, and Jarogniew still says it was a good night, because the forest was calm." },
+          "claw": { "title": "The Lynx Claw", "story": "He cuts a claw from the lynx fur and hangs it around your neck on a leather thong. From today, as he says, the lynx watches over you too." },
+          "horn": { "title": "The Horn", "story": "He gives you the aurochs horn. This year you will be the one to blow it when the hunters come back from the autumn hunt." }
         }
       },
       "sobieslawa": {
-        "name": "Sobiesława", "title": "master of the Company", "seat": "Company Trading Post",
+        "name": "Sobiesława", "title": "master of the Company", 
         "description": "A merchant in her fifties, in a red caftan and amber.",
         "chapters": {
-          "goods": { "title": "Someone Else's Goods", "story": "Sobiesława sets an amber scale before you. In the Company everyone starts by weighing other people's goods and only gets to their own after a year.", "trial": { "text": "Complete 2 orders from the Order Board." } },
-          "amber": { "title": "A Fly in Amber", "story": "She shows you a piece of amber with a fly inside. It was her first earning: as a girl she bought it from a fisherman for a penny, because he thought it was an ordinary stone.", "trial": { "text": "Sell goods in the Settlement for 1000 gold." } },
-          "fog": { "title": "Fog", "story": "She tells how her first caravan lost its way in the fog and reached the fair three days late. She sold the goods anyway, because the other merchants had already left.", "trial": { "text": "Put up 3 offers on the Marketplace." } },
-          "candle": { "title": "One Candle", "story": "She keeps the Company's accounts herself, in the evenings, by a single candle. She says a candle is the cheapest guard, because by its light nobody adds extra gold to his own share.", "trial": { "text": "Sell goods in the Settlement for 5000 gold." } },
-          "supper": { "title": "Supper", "story": "At a supper with merchants from the lowlands she seats you beside her and introduces you as a partner of the Company, though you are not yet in its books.", "trial": { "text": "Complete 5 orders from the Order Board." } },
-          "seal": { "title": "The Seal", "story": "She gives you the Company's amber seal. From today your seal on a contract means as much as hers.", "trial": { "text": "Earn 20 000 gold on explorations." }, "gift": { "name": "Amber Seal", "text": "The Scrapyard pays 10% more." } },
-          "partner": { "title": "Partner", "story": "She writes you into the Company's books as a partner, and from today the goods from your explorations travel her route. As a keepsake she gives you her amber scale, because a partner weighs his own goods now.", "trial": { "text": "Complete 15 orders from the Order Board." }, "gift": { "name": "Sobiesława's Route", "text": "You get 5% more gold from explorations." } }
+          "goods": { "title": "Someone Else's Goods", "story": "Sobiesława sets an amber scale before you. In the Company everyone starts by weighing other people's goods and only gets to their own after a year." },
+          "amber": { "title": "A Fly in Amber", "story": "She shows you a piece of amber with a fly inside. It was her first earning: as a girl she bought it from a fisherman for a penny, because he thought it was an ordinary stone." },
+          "fog": { "title": "Fog", "story": "She tells how her first caravan lost its way in the fog and reached the fair three days late. She sold the goods anyway, because the other merchants had already left." },
+          "candle": { "title": "One Candle", "story": "She keeps the Company's accounts herself, in the evenings, by a single candle. She says a candle is the cheapest guard, because by its light nobody adds extra gold to his own share." },
+          "supper": { "title": "Supper", "story": "At a supper with merchants from the lowlands she seats you beside her and introduces you as a partner of the Company, though you are not yet in its books." },
+          "seal": { "title": "The Seal", "story": "She gives you the Company's amber seal. From today your seal on a contract means as much as hers." },
+          "partner": { "title": "Partner", "story": "She writes you into the Company's books as a partner, and from today the goods from your explorations travel her route. As a keepsake she gives you her amber scale, because a partner weighs his own goods now." }
         }
-      }
-    },
-    "achievements": {
-      "name": "Brotherhoods",
-      "list": {
-        "herbalists-brother": {
-          "name": "Brother of the Herbalists",
-          "goal": "Gather 3000 reputation points with the Brotherhood of Herbalists.",
-          "title": [
-            "Brother of the Herbalists",
-            "Sister of the Herbalists"
-          ]
-        },
-        "herbalists-master": {
-          "name": "Master of the Herbalists",
-          "goal": "Gather 6000 reputation points with the Brotherhood of Herbalists.",
-          "title": [
-            "Master of the Herbalists",
-            "Master of the Herbalists"
-          ]
-        },
-        "smiths-brother": {
-          "name": "Brother of the Smiths",
-          "goal": "Gather 3000 reputation points with the Brotherhood of Smiths.",
-          "title": [
-            "Brother of the Smiths",
-            "Sister of the Smiths"
-          ]
-        },
-        "smiths-master": {
-          "name": "Master of the Smiths",
-          "goal": "Gather 6000 reputation points with the Brotherhood of Smiths.",
-          "title": [
-            "Master of the Smiths",
-            "Master of the Smiths"
-          ]
-        },
-        "hunters-brother": {
-          "name": "Brother of the Hunters",
-          "goal": "Gather 3000 reputation points with the Brotherhood of Hunters.",
-          "title": [
-            "Brother of the Hunters",
-            "Sister of the Hunters"
-          ]
-        },
-        "hunters-master": {
-          "name": "Master of the Hunters",
-          "goal": "Gather 6000 reputation points with the Brotherhood of Hunters.",
-          "title": [
-            "Master of the Hunters",
-            "Master of the Hunters"
-          ]
-        },
-        "merchants-brother": {
-          "name": "Brother of the Company",
-          "goal": "Gather 3000 reputation points with the Merchants' Company.",
-          "title": [
-            "Brother of the Company",
-            "Sister of the Company"
-          ]
-        },
-        "merchants-master": {
-          "name": "Master of the Company",
-          "goal": "Gather 6000 reputation points with the Merchants' Company.",
-          "title": [
-            "Master of the Company",
-            "Master of the Company"
-          ]
-        }
-      }
-    },
-    "contracts": {
-      "buyout": {
-        "name": "Buyout Contract", "short": "Buyout",
-        "text": "The Company buys your materials and parts for 10% more than the Tannery and the Scrapyard, in any amount."
-      },
-      "order": {
-        "name": "Order Contract", "short": "Order",
-        "text": "The Company brings you any amount of a herb, material, part, ore or stone that someone sold on the Marketplace in the last 30 days, at the average price of those 30 days plus 50%. Dearer than the Marketplace, but right away."
-      },
-      "caravan": {
-        "name": "Caravan Contract", "short": "Caravan",
-        "text": "You get 5% more gold from every exploration."
-      },
-      "exchange": {
-        "name": "Exchange Contract", "short": "Exchange",
-        "text": "You can trade parts for materials of the same rarity, 3 parts for 1 material, in any amount."
       }
     },
     "trophies": {

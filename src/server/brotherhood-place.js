@@ -20,7 +20,7 @@ import {
   atHand,
   atTable,
   beginWork,
-  brotherhoodStandingOf,
+  standingOf,
   buildable,
   buildersFor,
   carersFor,
@@ -154,7 +154,7 @@ async function readPlace(db, row, now) {
     const place = likedOnTheWay(placeAt(stored, { now, day, levels: levelsOf(row), seed: String(row.id) }, content()), meetings, content());
     return { place, version: kept.version, moved: place.at !== stored.at || place.day.id !== stored.day.id || place.meetings !== stored.meetings };
   }
-  const standings = Object.fromEntries(rules().huts.map(({ brotherhood }) => [brotherhood, brotherhoodStandingOf(reputation[brotherhood] ?? 0, content()).index]));
+  const standings = Object.fromEntries(rules().huts.map(({ brotherhood }) => [brotherhood, standingOf(reputation[brotherhood] ?? 0, content()).index]));
   return { place: likedOnTheWay(startPlace({ now, day, levels: levelsOf(row), seed: String(row.id), standings }, content()), meetings, content()), version: null, moved: true };
 }
 
