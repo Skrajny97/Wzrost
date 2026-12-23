@@ -331,6 +331,48 @@ assert.equal(reset.data.character.freePoints, up.freePoints + up.stats.reduce((a
     assert.deepEqual(await given(), old);
   });
 
+  // The audit of 23.12.2026: the mode counted today's suggestion and kept
+  // the one before, so leaving it put the points back, without a word.
+  test('the simplified mode keeps the points as it counted them: leaving it does not put them back on the suggestion before', async () => {
+    const points = { intellect: 330, vitality: 330, wisdom: 220, endurance: 110, will: 110 };
+    const now = { ...counted('cleric', 80, 45), points: {}, bonusPoints: 0 };
+    const all = earnedPoints(now, content);
+    const old = Object.fromEntries(Object.entries(points).map(([stat, value]) => [stat, Math.floor((value * all) / 1100)]));
+    const put = (kept, prefs) => run(`UPDATE characters SET level = 80, class_level = 45, points = '${JSON.stringify({ anew: { points: kept } })}', prefs = '${JSON.stringify(prefs)}' WHERE name = 'Jagna'`);
+    const given = (character) => Object.fromEntries(character.stats.map((stat) => [stat.id, stat.sources.character]).filter(([, value]) => value > 0));
+    const today = autoDistribute(now, content);
+    assert.notDeepEqual(today, old);
+    // Left: as the mode counted, and kept so.
+    await put(old, { simple: true });
+    const inside = await character();
+    assert.deepEqual(given(inside), today);
+    const off = await call('POST', '/api/character/simple', { cookie, body: { on: false } });
+    assert.equal(off.status, 200);
+    assert.deepEqual(given(off.data.character), today);
+    assert.deepEqual(off.data.character.stats, inside.stats);
+    assert.deepEqual((await stored()).anew.points, today);
+    assert.deepEqual(given(await character()), today);
+    // Entered: the points move, so they are kept at once, and not while exploring.
+    await put(old, {});
+    const start = await call('POST', '/api/hunts', { cookie, body: { areaId: content.areas[0].id, minutes: 15 } });
+    assert.equal(start.status, 201, JSON.stringify(start.data).slice(0, 200));
+    assert.equal((await call('POST', '/api/character/simple', { cookie, body: { on: true } })).data.error.code, 'busy');
+    assert.deepEqual((await stored()).anew.points, old);
+    await run('DELETE FROM hunt_runs');
+    await run('DELETE FROM activities');
+    const on = await call('POST', '/api/character/simple', { cookie, body: { on: true } });
+    assert.equal(on.status, 200, JSON.stringify(on.data).slice(0, 200));
+    assert.deepEqual(given(on.data.character), today);
+    assert.deepEqual((await stored()).anew.points, today);
+    // A spread of the player's own is never touched, either way.
+    const own = { vitality: all - 100, wisdom: 100 };
+    await put(own, { simple: true });
+    await call('POST', '/api/character/simple', { cookie, body: { on: false } });
+    assert.deepEqual((await stored()).anew.points, own);
+    await call('POST', '/api/character/simple', { cookie, body: { on: true } });
+    assert.deepEqual((await stored()).anew.points, own);
+  });
+
   test('the Zaklinaczka changes an affix of a stat outside the class free, once, for two weeks (3338)', async () => {
     const now = Date.now();
     await before(60, { wisdom: 1 });
