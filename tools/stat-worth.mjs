@@ -80,7 +80,7 @@ function proxies(people, content) {
     const as = engine.statAsOf(key, content);
     const { totals, bonuses } = engine.computeStats({ ...character, points: {}, core: null }, equipped, content);
     const others = content.statIds.filter((stat) => ![main, second, 'vitality'].includes(stat) && !as[stat]);
-    const weapon = engine.itemWeapon(equipped.find((item) => item.damage), content);
+    const weapon = engine.upgradedItem(equipped.find((item) => item.damage), content).damage;
     const one = { level: character.level, classLevel: character.classLevel, sum: engine.earnedPoints(character, content), main: totals[main], vitality: totals.vitality, second: totals[second], other: others.reduce((all, stat) => all + totals[stat], 0) / others.length, armor: bonuses.armor, resist: bonuses.magicResist, weapon: (weapon.min + weapon.max) / 2 };
     const stage = stageOf(character.evolution);
     const at = `${character.classId}|${stage}|${stage === 0 ? BANDS[bandOf(character.level)] : ''}`;
