@@ -4,8 +4,9 @@
 // rule would cut the tables into (as narrow as can be with at least so many
 // characters in each), how the leagues set by one week's players would hold
 // the next week's, what a week's rewards sum up to and whose Punkty Systemu
-// would fall, and how closely a deck's strength goes with its character's
-// level. Only reading, with the deploy's Cloudflare token.
+// would fall, how closely a deck's strength goes with its character's
+// level, and how many rivals of a near level each player of the teams and
+// the cards would find (3413 A). Only reading, with the deploy's Cloudflare token.
 // The repository and its logs are public, so it prints no name, no id and
 // nothing of one character: counts of at least MIN characters (smaller
 // bands are joined), means over at least MIN, sums and shares.
@@ -32,6 +33,7 @@ if (selfTest) {
     if (place.startsWith('tabela')) return people.flatMap((one) => ['2026-12-07', '2026-12-14', '2026-12-21'].filter(() => rng.next() < 0.7).map((week) => ({ ...one, week })));
     if (place === 'karty') return people.flatMap((one) => cards.slice(0, 20 + rng.int(0, 40)).map((monster_id) => ({ character_id: one.id, monster_id, copies: 1 + Math.floor(one.level / 60) })));
     if (place === 'partie') return Array.from({ length: 300 }, () => ({ a: 1 + rng.int(0, 159), d: 1 + rng.int(0, 159), result: rng.next() < 0.5 ? 'win' : 'loss' }));
+    if (place === 'postacie') return people.map((one) => ({ ...one, owner: one.id, team: rng.next() < 0.6 ? 1 : 0, duels: one.rating, teams: rng.next() < 0.5 ? one.rating : null, cards: rng.next() < 0.5 ? one.rating : null }));
     if (place === 'przedmioty') return [{ rarity: 'legendary', n: 100 }, { rarity: 'epic', n: 900 }];
     return [];
   };
@@ -136,8 +138,8 @@ const show = (levels, floors) =>
 // A week's rewards over a table cut in leagues (`parts`: lists of
 // { level, rating }): each part's places by rating, the Punkty Systemu at
 // `shares`[league], everything but the items at `share` (teams, cards).
-// The share of a league, the first whole, the last a quarter, never more
-// than a quarter less than the one above: slowly at the top (`curve` 2, the
+// The share of a league, the first whole, the last a quarter, never less
+// than a quarter down for each league: slowly at the top (`curve` 2, the
 // game's) or evenly (1).
 const smooth = (count, curve = 2) => Array.from({ length: count }, (_, index) => (count === 1 ? 1 : Math.max(1 - 0.25 * index, 1 - 0.75 * (index / (count - 1)) ** curve)));
 function rewards(parts, shares, share) {
@@ -320,6 +322,55 @@ const split = (title, value, steps) => {
 };
 split('wygrane atakującego według różnicy poziomów', (one) => levelsOf.get(one.a) - levelsOf.get(one.d), [-100, -50, -20, 20, 50, 100]);
 split('wygrane atakującego według różnicy siły talii w %', (one) => 100 * (strengths.get(one.a) / strengths.get(one.d) - 1), [-40, -20, -10, 10, 20, 40]);
+
+// --- The rivals of a near level (3413 A) ------------------------------------
+
+// Every character a rival may be drawn from, and for each player of the last
+// two weeks its pool: the rivals.pool characters of other accounts nearest
+// to its rating, from every level (until now) or by the duels' rule: those
+// at most rivals.levelShare of the higher level apart (rivals.levelMin at
+// least), and, too few of them, those nearest in level.
+const HAS_TEAM = "EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(c.settlement) THEN c.settlement ELSE '{}' END, '$.companions') j WHERE COALESCE(json_extract(j.value, '$.stays'), 0) = 0)";
+const everyone = await sql(
+  'postacie',
+  `SELECT c.id, c.user_id AS owner, c.level, ${HAS_TEAM} AS team, d.rating AS duels, t.rating AS teams, k.rating AS cards FROM characters c LEFT JOIN arena_ratings d ON d.character_id = c.id
+   LEFT JOIN team_arena_ratings t ON t.character_id = c.id LEFT JOIN card_arena_ratings k ON k.character_id = c.id WHERE c.role IN ('player', 'aside') AND c.level >= ?`,
+  [content.unlocksById.arena.level],
+);
+const { pool: POOL, levelShare, levelMin } = content.settlement.arena.rivals;
+const spanOf = (a, b) => Math.max(levelMin, levelShare * Math.max(a, b));
+const apart = (one, other) => Math.abs(one.level - other.level);
+console.log(`\n== Rywale z podobnego poziomu: do losowania ${everyone.length} postaci od ${content.unlocksById.arena.level}. poziomu, z drużyną ${everyone.filter((one) => one.team).length}`);
+const mixed = engine.createRng('leagues-census');
+for (const [name, key] of [['Pojedynki', 'duels'], ['Drużyny', 'teams'], ['Karty', 'cards']]) {
+  const ids = new Set([...tables[name].values()].slice(0, 2).flat().map((one) => one.id));
+  const onTable = new Set((tables[name].get(thisWeek) ?? []).map((one) => one.id));
+  const listed = everyone.filter((one) => key !== 'teams' || one.team || onTable.has(one.id));
+  const rated = (one) => one[key] ?? 1000;
+  const rows = everyone
+    .filter((one) => ids.has(one.id))
+    .map((one) => {
+      const others = listed.filter((other) => other.owner !== one.owner).map((other) => ({ other, mix: mixed.next() }));
+      const byRating = (a, b) => Math.abs(rated(a.other) - rated(one)) - Math.abs(rated(b.other) - rated(one)) || a.mix - b.mix;
+      const far = ({ other }) => (apart(one, other) <= spanOf(one.level, other.level) ? 0 : apart(one, other));
+      const pool = [...others].sort((a, b) => far(a) - far(b) || byRating(a, b)).slice(0, POOL);
+      const before = [...others].sort(byRating).slice(0, POOL);
+      const gap = (list) => mean(list.map(({ other }) => apart(one, other)));
+      return { level: one.level, near: others.filter((each) => far(each) === 0).length, size: pool.length, widest: Math.max(...pool.map(({ other }) => apart(one, other))), over: pool.some((each) => far(each) > 0), gap: gap(pool), before: gap(before), rating: mean(pool.map(({ other }) => Math.abs(rated(other) - rated(one)))), ratingBefore: mean(before.map(({ other }) => Math.abs(rated(other) - rated(one)))) };
+    });
+  if (rows.length < 10) continue;
+  console.log(`\n-- ${name}: ${rows.length} grających z dwóch tygodni`);
+  for (const [title, from, to] of [['wszyscy', 1, 9999], ['do 100', 1, 100], ['101–200', 101, 200], ['201–260', 201, 260], ['ponad 260', 261, 9999]]) {
+    const some = rows.filter((one) => one.level >= from && one.level <= to);
+    if (some.length < MIN) continue;
+    const wide = some.filter((one) => one.over);
+    console.log(
+      `  poziomy ${title}: ${some.length} postaci; rywali z podobnego poziomu średnio ${Math.round(mean(some.map((one) => one.near)))}; pełna pula ${POOL} u ${few(some.length - wide.length)}, od 3 do ${POOL - 1} u ${few(some.filter((one) => one.near >= 3 && one.near < POOL).length)}, mniej niż 3 u ${few(some.filter((one) => one.near < 3).length)}, bez rywali ${few(some.filter((one) => one.size < 3).length)}`,
+    );
+    if (wide.length >= MIN) console.log(`    gdzie trzeba szerzej: najdalszy w puli średnio o ${Math.round(mean(wide.map((one) => one.widest)))} poziomów, czyli ${pct(mean(wide.map((one) => one.widest / one.level)))} poziomu`);
+    console.log(`    różnica poziomów w puli średnio ${Math.round(mean(some.map((one) => one.before)))} dziś, ${Math.round(mean(some.map((one) => one.gap)))} po zmianie; różnica oceny ${Math.round(mean(some.map((one) => one.ratingBefore)))} i ${Math.round(mean(some.map((one) => one.rating)))}`);
+  }
+}
 
 // --- The game's items of a week, to weigh the leagues' podiums against ------
 
