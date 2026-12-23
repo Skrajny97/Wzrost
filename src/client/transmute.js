@@ -61,7 +61,7 @@ function transmuteControls(step, { label, note = null, onDone = () => {} }) {
   const estimate = h('p', { class: 'herb-estimate' });
   const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Mniej'), text: '−', onClick: () => set(count - 1) });
   const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Więcej'), text: '+', onClick: () => set(count + 1) });
-  const all = h('button', { type: 'button', class: 'link-button', text: t('najwięcej ({count})', { count: formatNumber(most) }), onClick: () => set(most) });
+  const all = h('button', { type: 'button', class: 'quiet-button', text: t('najwięcej ({count})', { count: formatNumber(most) }), onClick: () => set(most) });
   const fromChest = () => chestUse([{ name: step.from.name, count: count * cost, have: haveOf(step.from.id), chest: inChest('mineral', step.from.id) }]);
   function set(next) {
     count = Math.max(1, Math.min(most, next));

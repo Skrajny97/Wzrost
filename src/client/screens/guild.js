@@ -375,7 +375,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
       if (!long) return shown;
       const more = h('button', {
         type: 'button',
-        class: 'guild-notice-more',
+        class: 'quiet-button guild-notice-more',
         onClick: () => {
           if (!unfolded.delete(message.id)) unfolded.add(message.id);
           fold();
@@ -399,7 +399,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
         !message.own &&
           h('button', {
             type: 'button',
-            class: 'guild-notice-report',
+            class: 'quiet-button guild-notice-report',
             text: t('Zgłoś'),
             onClick: (event) =>
               withButton(event.currentTarget, async () => {
@@ -413,7 +413,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
         message.own &&
           h('button', {
             type: 'button',
-            class: 'guild-notice-report',
+            class: 'quiet-button guild-notice-report',
             text: t('Usuń'),
             onClick: (event) =>
               withButton(event.currentTarget, async () => {

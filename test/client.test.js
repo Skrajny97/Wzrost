@@ -495,6 +495,20 @@ test("every mount's trot has its sheet and a saddle in each frame", () => {
   }
 });
 
+// A phone shows a picture from its own store for a day before it asks for the
+// new one (_headers), so a sheet drawn anew at the same address was cut by the
+// new numbers: the horses of 0.8.64 stood in pieces at the first look after
+// the release. A sheet's address has its frames and their size, in every
+// place that shows one.
+test("a sheet's address changes with its frames and their size", async () => {
+  const { sheetUrl } = await import('../src/client/scenes.js');
+  const horse = { frames: 24, width: 139, height: 119 };
+  assert.equal(sheetUrl('art/scenes/mounts/horse.png', horse), '/art/scenes/mounts/horse.png?24x139x119');
+  for (const changed of [{ frames: 8 }, { width: 126 }, { height: 108 }]) assert.notEqual(sheetUrl('a.png', { ...horse, ...changed }), sheetUrl('a.png', horse));
+  const source = readFileSync(join(CLIENT, 'scenes.js'), 'utf8');
+  assert.doesNotMatch(source, /`\/\$\{(sheet\.file|trot\.file|layer\.file|one)\}`/, 'a sheet shown at its bare address (sheetUrl)');
+});
+
 // Every rider is drawn at its own scale (walk.rider.scales, scenes.js ride),
 // so that all riders are of one size (the author, 16.12.2026: „przeskaluj
 // proporcje tak, by wszystkie postaci były tej samej wielkości”): a scale for
@@ -1062,4 +1076,19 @@ test("a rival's hero used up reads the same at the Arena's Karty and at a live t
   const said = [...duel.matchAll(/t\('(Bohater rywala: \{skill\} \([^)]*\))'/g)].map((found) => found[1]);
   assert.deepEqual(said, [polish]);
   assert.equal(data('en/strings.json')[polish], english);
+});
+
+// No underlined links inside the game (the author, 23.12.2026: „wszędzie z
+// takich hiperlinków trzeba zrezygnować i dać ładne przyciski”): a small
+// button (.quiet-button), a row with a chevron (wayRow in ui.js) or a name on
+// its plate (.name-button, .chat-name). Underlined stay the addresses that
+// the author and the players write, and one phrase he asked to underline.
+test('nothing in the game looks like an underlined link but the written addresses', () => {
+  const styles = readFileSync(join(CLIENT, 'styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...styles.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => [selector.trim().replace(/\s+/g, ' '), body]);
+  const underlined = rules.filter(([, body]) => /text-decoration(-line)?:[^;]*underline|border-bottom:[^;]*(dashed|dotted) currentColor/.test(body)).map(([selector]) => selector);
+  assert.deepEqual(underlined, ['.chat-link, .news-link', '.text-stress']);
+  // A link with no class of its own is a legal page's, in a sentence.
+  const bare = files.filter((file) => /h\('a', \{ href: ['`]/.test(readFileSync(file, 'utf8'))).map((file) => relative(CLIENT, file));
+  assert.deepEqual(bare.sort(), ['screens/shop-points-app.js', 'screens/shop-points.js']);
 });

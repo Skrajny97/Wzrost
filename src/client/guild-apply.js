@@ -251,7 +251,7 @@ export function waitingCard(guild, { act, reload }) {
           h('span', { text: [one.online ? t('w grze') : one.lastSeen !== null && t('w grze {ago}', { ago: ago(one.lastSeen) }), t('zgłoszenie {ago}', { ago: ago(one.at) })].filter(Boolean).join(' · ') }),
         ),
       ),
-      one.word && h('p', { class: 'apply-quote' }, `„${one.word}” `, h('button', { type: 'button', class: 'link-button apply-report', text: t('Zgłoś słowa'), onClick: () => wordSheet(one, reload) })),
+      one.word && h('p', { class: 'apply-quote' }, `„${one.word}” `, h('button', { type: 'button', class: 'quiet-button apply-report', text: t('Zgłoś słowa'), onClick: () => wordSheet(one, reload) })),
       one.own && h('p', { class: 'mk-note apply-aside', text: t('To Twoja postać: przyjmie ją ktoś inny z prowadzących gildię.') }),
       h(
         'div',

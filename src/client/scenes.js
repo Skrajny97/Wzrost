@@ -47,11 +47,19 @@ export function dayPart() {
   return part;
 }
 
+// The address of a sheet, with the number of its frames and their size. A phone
+// shows a picture from its own store for a day before the new one
+// (src/client/_headers), so after a release that draws a sheet anew it would
+// cut the old picture by the new numbers (0.8.64: the horses in pieces). With
+// other numbers it is another address, which the store does not hold yet.
+export const sheetUrl = (file, { frames, width, height }) => `/${file}?${frames}x${width}x${height}`;
+const squareUrl = (sheet) => sheetUrl(sheet.file, { frames: sheet.frames, width: sheet.size, height: sheet.size });
+
 // A sheet's frames, played in a loop.
 function frames(sheet, className) {
   const element = h('div', { class: `scene-frames ${className}` });
   const size = sheet.size * (sheet.scale ?? SCALE);
-  element.style.setProperty('--sheet', `url("/${sheet.file}")`);
+  element.style.setProperty('--sheet', `url("${squareUrl(sheet)}")`);
   element.style.setProperty('--frame', `${size}px`);
   element.style.setProperty('--sheet-width', `${size * sheet.frames}px`);
   element.style.setProperty('--frames', String(sheet.frames));
@@ -65,7 +73,7 @@ function clockedFrames(clock, sheet, className) {
   const element = frames(sheet, className);
   const size = sheet.size * (sheet.scale ?? SCALE);
   const part = clock.add({ ...evenly(sheet.frames, sheet.fps), draw: sheetDrawer(element, size) });
-  PICTURES.set(element, [{ element, src: `/${sheet.file}`, frames: sheet.frames, width: size, height: size, part }]);
+  PICTURES.set(element, [{ element, src: squareUrl(sheet), frames: sheet.frames, width: size, height: size, part }]);
   return element;
 }
 
@@ -639,7 +647,7 @@ function ride(clock, walk, character, place = 0) {
   const saddle = seats.map((seat) => `translate(${seat[0] - x}px, ${seat[1] - y}px)`);
   const follow = (figure) => clock.move(figure, saddle, trot.fps, lag);
   // The reins lie on the mount's own canvas, over it.
-  const pictures = { src: [trot.file, reins].filter(Boolean).map((one) => `/${one}`), frames: trot.frames, width, height };
+  const pictures = { src: [trot.file, reins].filter(Boolean).map((one) => sheetUrl(one, trot)), frames: trot.frames, width, height };
   step(mount, pictures);
   follow(person);
   PICTURES.set(element, [{ ...pictures, element: mount, step }, { element: person, src: `/${file}`, frames: 1, width: riderWidth, height: riderHeight, follow }]);
@@ -658,7 +666,7 @@ function sit(person, seats, index) {
 function fly(clock, element, { trot, place, width, height, seats, reachLeft, glow, factor, file, mount, person, riderWidth, riderHeight }) {
   const pad = glow ? reachOf(AURA_BLURS) : 0;
   const light = glow ? { color: glow, blurs: AURA_BLURS, pad } : null;
-  const layers = trot.layers.filter(({ lead }) => !lead || place === 0);
+  const layers = trot.layers.filter(({ lead }) => !lead || place === 0).map((layer) => ({ ...layer, file: sheetUrl(layer.file, layer).slice(1) }));
   const room = Math.max(0, ...layers.map((layer) => (layer.unlit ? Math.max(...layer.at.map(([x]) => x)) + layer.width - width : 0)));
   const highest = Math.min(...seats.map((seat) => seat[1]));
   // A rider drawn at a scale of its own (walk.rider.scales) keeps to its style,
