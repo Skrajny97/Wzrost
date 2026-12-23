@@ -29,6 +29,7 @@ import {
   scrollOrderMinutes,
   settleCrafting,
   wantsOf,
+  withTwins,
   workshopReport,
   workElapsed,
 } from '../engine/index.js';
@@ -43,6 +44,7 @@ import { takenBefore, trialProgress } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { craftingOn } from './features.js';
 import { requireOpen } from './mining.js';
+import { leafOf } from './oak.js';
 import { perkOf } from './perks.js';
 import { madeItems } from './storage.js';
 import { addTo, alreadyClaimed, insertWork, requireProfessions, shareOf, workClaim, workClaimFailed, workerFree, workGains } from './professions.js';
@@ -173,10 +175,12 @@ function itemOrder(row, level, body) {
   const itemLevel = body.level ?? row.level;
   if (!Number.isSafeInteger(itemLevel) || itemLevel < least || itemLevel > most) throw new ApiError(400, 'invalid_level', `Wybierz poziom przedmiotów od ${least} do ${most}.`);
   const luck = perkOf(row, 'workshopLuck');
+  // The oak's Oszczędny kowal (oak.js), kept with the order too.
+  const thrift = leafOf(row, 'thrifty-smith');
   return {
-    cost: craftCost(base, rarity.id, body.count, itemLevel, content()),
+    cost: craftCost(base, rarity.id, body.count, itemLevel, content(), thrift),
     minutes: orderMinutes(body.count, rarity.id, level, content(), perkOf(row, 'workshopFaster')),
-    options: { base: base.id, rarity: rarity.id, level: itemLevel, ...(luck > 0 && { luck }) },
+    options: { base: base.id, rarity: rarity.id, level: itemLevel, ...(luck > 0 && { luck }), ...(thrift > 0 && { thrift }) },
   };
 }
 
@@ -218,11 +222,14 @@ export async function finishCrafting(db, player, now, { stop = false, avatar = f
   const worked = stop ? Math.floor(elapsed / 60000) : activity.minutes;
   const results =
     done > 0 && !scroll
-      ? craftItems({ baseId: base.id, rarityId: options.rarity, count: done, level: options.level, professionLevel: before.level, met: JSON.parse(row.met ?? '[]'), seed: activity.seed, luck: (options.luck ?? 0) + (minigame?.luck ?? 0) }, content())
+      ? craftItems({ baseId: base.id, rarityId: options.rarity, count: done, level: options.level, professionLevel: before.level, met: JSON.parse(row.met ?? '[]'), seed: activity.seed, luck: (options.luck ?? 0) + (minigame?.luck ?? 0), thrift: options.thrift ?? 0 }, content())
       : [];
-  const made = results.filter((result) => result.made).map((result) => result.item);
+  const ordered = results.filter((result) => result.made).length;
+  // The oak's Drugi egzemplarz (oak.js): now and then an item in two pieces.
+  const doubled = withTwins(results, leafOf(row, 'second-copy'), activity.seed);
+  const made = doubled.results.filter((result) => result.made).map((result) => result.item);
   // Every scroll done comes out.
-  const madeCount = scroll ? done : made.length;
+  const madeCount = scroll ? done : ordered;
   // The parts of the items not done come back, and the resources of those
   // and of the failed ones.
   const partsBack = shareOf(options.parts, options.count - done, options.count);
@@ -257,7 +264,8 @@ export async function finishCrafting(db, player, now, { stop = false, avatar = f
       {
         base,
         rarityId: scroll ? null : options.rarity,
-        results,
+        results: doubled.results,
+        twins: doubled.twins,
         bag: placed.bag,
         ...(scroll && { scrolls: done }),
         learned: JSON.parse(row.patterns ?? '[]'),
@@ -280,7 +288,7 @@ export async function finishCrafting(db, player, now, { stop = false, avatar = f
   const summary = {
     placeName: report.placeName,
     minutes: report.minutes,
-    items: madeCount > 0 ? [{ name: base.name, count: madeCount }] : [],
+    items: madeCount > 0 ? [{ name: base.name, count: scroll ? madeCount : made.length }] : [],
     failed: report.failed,
     xp,
     professionName: profession.name,
@@ -290,7 +298,7 @@ export async function finishCrafting(db, player, now, { stop = false, avatar = f
     ...avatarMark(avatar),
     ...(card && { cards: cardSummary(card.cards) }),
   };
-  const quests = JSON.stringify(addQuestProgress(questsNow(player, now), { made: made.length }));
+  const quests = JSON.stringify(addQuestProgress(questsNow(player, now), { made: ordered }));
 
   let saved;
   try {
@@ -310,7 +318,7 @@ export async function finishCrafting(db, player, now, { stop = false, avatar = f
       // The Próby Gildii's trial too (guild-trials.js), one taken before the
       // order began (takenBefore; an order begun before 0.2.72 keeps no
       // `begun` and counts as it did).
-      ...trialProgress(db, row.id, { made: made.length }, now, takenBefore(options.begun)),
+      ...trialProgress(db, row.id, { made: ordered }, now, takenBefore(options.begun)),
       // The Punkty Sławy of the work (fame.js), the Awatar's a quarter.
       ...workFamePoints(db, row.id, worked, avatar, now),
       // The items made, into the Przechowalnia (842) or into the bag; the
@@ -322,7 +330,7 @@ export async function finishCrafting(db, player, now, { stop = false, avatar = f
       end,
       // What the masters' trials count (the Bractwa module, #366), last, so
       // the batch's results keep their places.
-      ...featGains(db, row.id, { made: made.length }),
+      ...featGains(db, row.id, { made: ordered }),
     ]);
   } catch (error) {
     if (String(error?.message).includes('UNIQUE')) throw alreadyClaimed();

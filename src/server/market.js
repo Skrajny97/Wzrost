@@ -84,7 +84,7 @@ import { saleFamePoints } from './fame.js';
 import { SCROLL_COLUMNS, scrollAdds, scrollById, scrollHeld, scrollsOf } from './scroll-goods.js';
 import { addCopies, cardBusy, cardDecks, cardNames, faceOf, filled, freeCondition, givenAway, givenBack, goodsWords, heldCards, heldCondition, isCardGood, knownCard, leaving, ownedCards, setCopies } from './card-goods.js';
 import { cardCollection, cardsHere, effectCollection } from './cards.js';
-import { sellBonusWith } from './perks.js';
+import { sellBonusWith, sellTermsWith } from './perks.js';
 
 // The Spiżarnia's goods (fish, crops and dishes) too (the author, 18.11.2026:
 // „dodanie opcji sprzedaży rzeczy gotowanych i składników”).
@@ -509,7 +509,9 @@ export function knownGood(kind, key) {
 // goes up, so it is not on the list.
 export function sellable(player, now, cards = []) {
   const { row } = player;
-  const sellBonus = sellBonusWith(player.row, campLevels(player.buildings, now, content()));
+  const levels = campLevels(player.buildings, now, content());
+  const sellBonus = sellBonusWith(player.row, levels);
+  const sellTerms = sellTermsWith(player, levels);
   const stacks = { herb: herbsOf(row), potion: potionsOf(row), material: JSON.parse(row.materials ?? '{}'), part: JSON.parse(row.parts ?? '{}'), mineral: mineralsOf(row), pantry: pantryOf(row) };
   // The innkeeper pays the Spiżarnia's goods their own price, without it.
   const withBonus = (goods) => (typeof goods.scrap === 'number' && goods.kind !== 'pantry' ? { ...goods, scrap: goods.scrap * (1 + sellBonus) } : goods);
@@ -519,7 +521,7 @@ export function sellable(player, now, cards = []) {
   return {
     items: bagItems(player)
       .filter((item) => !item.bound)
-      .map((item) => ({ id: item.id, ...itemView(item, content(), { sellBonus }), ...(favorites.has(item.id) && { favorite: true }) })),
+      .map((item) => ({ id: item.id, ...itemView(item, content(), { sellBonus: sellTerms }), ...(favorites.has(item.id) && { favorite: true }) })),
     stacks: [
       ...STACKS.flatMap((kind) =>
         Object.entries(stacks[kind])

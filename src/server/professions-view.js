@@ -77,6 +77,7 @@ import {
 import { content } from './content.js';
 import { craftingOn, professionsOn, settlementOn } from './features.js';
 import { t } from './i18n.js';
+import { leafOf } from './oak.js';
 import { perkOf, perkWithRank } from './perks.js';
 import { decimalText, say } from '../engine/text.js';
 
@@ -644,6 +645,7 @@ function settingCompanions(row) {
 function workshopView(level, row) {
   const { workshop } = content();
   const faster = perkOf(row, 'workshopFaster');
+  const thrift = leafOf(row, 'thrifty-smith');
   const hint = (from) => say(workshop.texts, 'hidden', 0, { level: from });
   const bases = craftableBases(content());
   const learned = JSON.parse(row.patterns ?? '[]');
@@ -670,7 +672,8 @@ function workshopView(level, row) {
     luck: craftLuck(level, content(), perkOf(row, 'workshopLuck')),
     upgradesFrom: workshop.upgrades[0].level,
     // What one item takes at an item level (craftCost; src/client/craft-cost.js).
-    levelCost: { fullCostLevel: workshop.fullCostLevel, partsLevelStep: workshop.partsLevelStep },
+    // `thrift`: the share fewer parts of the oak's Oszczędny kowal (oak.js).
+    levelCost: { fullCostLevel: workshop.fullCostLevel, partsLevelStep: workshop.partsLevelStep, ...(thrift > 0 && { thrift }) },
     // Parts of a rarity for one of the next, at once (exchangeParts): each
     // part with the one it is had for.
     exchange: {
@@ -695,7 +698,7 @@ function workshopView(level, row) {
             // Warsztat's tiles show its shadow under its own class only
             // (src/client/screens/professions.js, #457).
             if (from > level && !taught) return { id: base.id, level: from, hidden: true, hint: hint(from), family: baseFamily(base), classIds: baseClasses(base.id, content()) };
-            const one = craftCost(base, 'common', 1, row.level, content());
+            const one = craftCost(base, 'common', 1, row.level, content(), thrift);
             // Of one part of its slot, for what one item takes at another
             // item level (src/client/craft-cost.js).
             const each = craftCost(base, 'common', 1, workshop.fullCostLevel, content()).resources;

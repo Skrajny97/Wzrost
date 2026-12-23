@@ -291,6 +291,7 @@
   "faintKept": ["Po porażce zostaje Ci ćwierć złota, zasobów, materiałów i przedmiotów z tej wyprawy. Reszta i XP przepadają."],
   "oakBags": ["Pełne juki: +{value}% materiałów ze stworów."],
   "oakElites": ["Części z elit: {parts}."],
+  "oakScrap": ["Automatyczna rozbiórka: {items}."],
   "faintForfeit": ["Po porażce nic z tej wyprawy nie zostaje: XP, złoto, zasoby, materiały i przedmioty przepadają."],
   "bagOverflow": ["Plecak był pełny ({capacity} miejsc). Złomiarz kupił najsłabsze przedmioty: {count} za {gold} złota."],
   "autoEquip": ["Założono od razu: {item} ({slot}), bo ten slot był pusty."],

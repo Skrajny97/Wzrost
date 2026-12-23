@@ -316,6 +316,32 @@ function materialsTab(crafting, built, full) {
   ];
 }
 
+// The privilege Automatyczna rozbiórka (3369; crafting.js on the server):
+// the rarities whose finds go from an exploration's report to the table by
+// themselves, each a tap; null without it.
+function autoScrap() {
+  const { auto } = state.character.crafting;
+  if (!auto) return null;
+  const chosen = new Set(auto.chosen);
+  const toggle = (id) => (event) =>
+    withButton(event.currentTarget, async () => {
+      if (!chosen.delete(id)) chosen.add(id);
+      const answer = await call('POST', '/api/craft/auto', { rarities: [...chosen] });
+      state.character = answer.character;
+    });
+  return h(
+    'section',
+    { class: 'craft-auto', 'aria-label': t('Automatyczna rozbiórka') },
+    h('h3', { class: 'section-title', text: t('Automatyczna rozbiórka') }),
+    h('p', { class: 'craft-note', text: t('Wybierz rzadkości. Takie łupy z eksploracji trafią od razu na stół, a nie do plecaka.') }),
+    h(
+      'div',
+      { class: 'craft-auto-kinds' },
+      auto.rarities.map(({ id, name, color, takes }) => h('button', { type: 'button', class: `craft-auto-kind${chosen.has(id) ? ' is-on' : ''}`, 'aria-pressed': String(chosen.has(id)), disabled: !takes && !chosen.has(id), vars: { '--rarity': color }, text: name, onClick: toggle(id) })),
+    ),
+  );
+}
+
 // The Przedmioty tab: the bag's items to take apart from the table's own
 // screen too (the author: "rozbieranie przedmiotów dostepne tez z pozycji
 // stolu rozbiorki"), with the bag's "Rozbierz kilka" (`picker`, from
@@ -324,10 +350,10 @@ function itemsTab(built, picker) {
   const bag = state.character.bag.filter((item) => item.salvage);
   for (const id of [...markedItems]) if (!bag.some((item) => item.id === id)) markedItems.delete(id);
   if (!built) return h('p', { class: 'system-hint', text: t('Zbuduj stół, żeby przerabiać materiały i rozbierać przedmioty.') });
-  if (bag.length === 0) return h('p', { class: 'system-hint', text: t('W plecaku nie ma przedmiotów do rozbiórki. Łupy z wypraw trafiają do plecaka.') });
+  if (bag.length === 0) return [autoScrap(), h('p', { class: 'system-hint', text: t('W plecaku nie ma przedmiotów do rozbiórki. Łupy z wypraw trafiają do plecaka.') })];
   const { nodes, update } = picker(markedItems, { inline: true });
   update();
-  return [h('p', { class: 'craft-note', text: t('Zaznacz przedmioty z plecaka, które stół ma rozebrać. Ponowne stuknięcie odznacza przedmiot.') }), ...nodes];
+  return [autoScrap(), state.character.oak?.twice && h('p', { class: 'craft-note', text: t('Pierwszy rozebrany dziś przedmiot da dwa razy więcej części.') }), h('p', { class: 'craft-note', text: t('Zaznacz przedmioty z plecaka, które stół ma rozebrać. Ponowne stuknięcie odznacza przedmiot.') }), ...nodes];
 }
 
 // An order as its row names it: "Skóra wilka ×12".

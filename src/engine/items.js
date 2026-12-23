@@ -568,19 +568,22 @@ export const saleGold = (unit, count) => Math.max(1, Math.floor(unit * count + 1
 // The Zaklinaczka's stars count the same: the gold of the try that set each
 // star, not the tries that failed nor the parts (as the Kowadło's failed
 // tries and ore do not count).
+// `terms`: the Skup złomu's bonus alone, or with the share of the upgrades'
+// gold that comes back (`refund`, the oak's Zwrot za ulepszenia, 3369).
 /**
  * @param {Item} item
  * @param {Content} content
- * @param {number} [bonus]
+ * @param {number | { bonus: number, refund: number }} [terms]
  * @returns {number}
  */
-export function sellPrice(item, content, bonus = 0) {
+export function sellPrice(item, content, terms = 0) {
+  const { bonus, refund } = typeof terms === 'number' ? { bonus: terms, refund: content.balance.upgrades.sellRefund } : terms;
   const rarity = content.raritiesById[item.rarity];
   const price = Math.max(1, Math.round(item.level * content.balance.items.sellGoldPerLevel * rarity.sell * (1 + bonus)));
   let spent = 0;
   for (let target = (item.crafted?.upgrade ?? 0) + 1; target <= (item.upgrade ?? 0); target += 1) spent += itemUpgradeCost(item, target, content).gold;
   for (let star = 1; star <= Math.min(item.stars ?? 0, maxStars(content)); star += 1) spent += starCost(item, star, content).gold;
-  return price + Math.round(spent * content.balance.upgrades.sellRefund);
+  return price + Math.round(spent * refund);
 }
 
 // When the bag holds more than its places, the scrapper buys the weakest
@@ -1162,7 +1165,7 @@ export function autoEquip(equipped, items, content, classId, classLevel, level =
 /**
  * @param {Item} item
  * @param {Content} content
- * @param {{ sellBonus?: number, upgradeCap?: number, materials?: Record<string, number> | null, anvilDiscount?: number, anvilWeek?: number, anvilPlus?: number }} [options]
+ * @param {{ sellBonus?: number | { bonus: number, refund: number }, upgradeCap?: number, materials?: Record<string, number> | null, anvilDiscount?: number, anvilWeek?: number, anvilPlus?: number }} [options]
  */
 export function itemView(item, content, { sellBonus = 0, upgradeCap, materials = null, anvilDiscount = 0, anvilWeek = 1, anvilPlus = 0 } = {}) {
   const rarity = content.raritiesById[item.rarity];

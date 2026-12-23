@@ -2255,6 +2255,7 @@ function salvageSection(item, busy) {
       h('span', { class: 'item-name', vars: { '--rarity': salvage.color }, text: partsWords(salvage) }),
       salvage.minutes !== null ? ` · ${formatMinutes(salvage.minutes)}` : '',
     ),
+    state.character.oak?.twice && h('p', { class: 'system-hint', text: t('Pierwszy rozebrany dziś przedmiot da dwa razy więcej części.') }),
     salvage.rate && h('p', { class: 'muted', text: t('Rozebrany przedmiot daje części swojej rzadkości. Ten jest rzadszy, niż go zamówiono: dostaniesz 1 część za każde {rate}, które na niego poszły.', { rate: formatNumber(salvage.rate) }) }),
     salvage.minerals && h('p', { class: 'anvil-step', text: [t('Do Jubilerstwa od razu: {minerals}.', { minerals: mineralsLine(salvage.minerals) }), gemsWords([salvage])].filter(Boolean).join(' ') }),
     !built && h('p', { class: 'muted', text: t('Zbuduj w obozie Stół rozbiórki, żeby rozbierać przedmioty na części.') }),

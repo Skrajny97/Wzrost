@@ -296,7 +296,8 @@
       "claimFirst": ["Wyrób się skończył. Najpierw odbierz raport."],
       "pushTitle": ["Koniec wyrobu"],
       "pushBody": ["Przedmioty gotowe: {place}. Raport czeka na odbiór."],
-      "lucky": ["Łut szczęścia! Przedmiot wyższej rzadkości: {item} ({rarity})."]
+      "lucky": ["Łut szczęścia! Przedmiot wyższej rzadkości: {item} ({rarity})."],
+      "twin": ["Drugi egzemplarz! W dwóch sztukach: {item}."]
     }
   },
   "mining": {

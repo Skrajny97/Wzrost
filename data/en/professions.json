@@ -225,6 +225,9 @@
       ],
       "lucky": [
         "A stroke of luck! An item of higher rarity: {item} ({rarity})."
+      ],
+      "twin": [
+        "A second copy! Two pieces of: {item}."
       ]
     }
   },

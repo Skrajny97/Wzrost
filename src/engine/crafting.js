@@ -483,8 +483,39 @@ export function withRolls(item, rng, content) {
 export function salvageYield(item, content) {
   const { partId, count, minerals, chance, gem } = salvageOdds(item, content);
   const { part = 1, gem: gemRoll = 1 } = item.rolls ?? {};
-  const parts = !chance ? { partId, count } : part < chance.chance ? { partId, count: count + 1 } : (chance.otherwise ?? { partId, count });
+  const once = !chance ? { partId, count } : part < chance.chance ? { partId, count: count + 1 } : (chance.otherwise ?? { partId, count });
+  const parts = item.twice ? { ...once, count: twiceParts(item, once, content) } : once;
   return minerals ? { ...parts, minerals: gem && gemRoll < gem.chance ? addCounts(minerals, { [gem.id]: 1 }) : minerals } : parts;
+}
+
+// The parts of the item the oak's Podwójna rozbiórka doubles (3369; `twice`,
+// how many times, on the item as it is ordered): a made one of the rarity
+// it was ordered in never gives back more than it took.
+/**
+ * @param {Item} item
+ * @param {{ partId: string, count: number }} once
+ * @param {Content} content
+ */
+function twiceParts(item, { partId, count }, content) {
+  const ordered = item.crafted && content.partsByRarity[item.crafted.rarity]?.id === partId;
+  return ordered ? Math.max(count, Math.min(count * item.twice, item.crafted.parts)) : count * item.twice;
+}
+
+// The item among `items` that gains the most by it: the rarest part, then
+// the most of them.
+/**
+ * @param {Item[]} items
+ * @param {number} times
+ * @param {Content} content
+ * @returns {Item | null}
+ */
+export function bestTwice(items, times, content) {
+  const worth = (/** @type {Item} */ item) => {
+    const { partId, count } = salvageYield(item, content);
+    const more = twiceParts({ ...item, twice: times }, { partId, count }, content) - count;
+    return more > 0 ? content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === content.partsById[partId].rarity) * 1000 + more : 0;
+  };
+  return items.reduce((/** @type {Item | null} */ best, item) => (worth(item) > (best ? worth(best) : 0) ? item : best), null);
 }
 
 // The parts the table's time for an item is counted by: the sure ones, so

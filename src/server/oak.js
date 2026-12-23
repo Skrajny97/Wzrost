@@ -43,5 +43,7 @@ export function oakView(row, now) {
   return {
     shortcut: shortcut ? { minutes: shortcut, from: content().brotherhoodPlace.oak.shortcutFrom } : null,
     bags: notes.bags !== today && leafOf(row, 'full-bags') > 0,
+    // Podwójna rozbiórka, while it waits for the day's item.
+    twice: notes.twice !== today && leafOf(row, 'double-scrap') > 0,
   };
 }

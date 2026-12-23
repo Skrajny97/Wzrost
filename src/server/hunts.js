@@ -113,7 +113,7 @@ import { toHex } from './encoding.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
-import { cardsOn, eventDraftsOn, eventsOn, fortressOn, settlementOn } from './features.js';
+import { brotherhoodsOn, cardsOn, eventDraftsOn, eventsOn, fortressOn, settlementOn } from './features.js';
 import { cardsDropFor, cardUpserts, droppedCards, droppedEffect, dropsOf, effectChance, effectFoundLine, effectUpserts, ownCardCollection, packGains, packViews } from './cards.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { expeditionMinutes } from './guild-expedition.js';
@@ -122,8 +122,9 @@ import { huntFamePoints } from './fame.js';
 import { featGains } from './achievements.js';
 import { favoriteIds } from './favorites.js';
 import { fallenGems, gemNamed, gemsBackSql, soldGold } from './inventory.js';
+import { scrapFinds } from './crafting.js';
 import { leafOf, oakDay, oakNotes, withOakNotes } from './oak.js';
-import { explorationGoldOf, perkOf, perkWithRank, sellBonusWith } from './perks.js';
+import { explorationGoldOf, perkOf, perkWithRank, sellTermsWith } from './perks.js';
 import { addTo, finishGathering } from './professions.js';
 import { pantryOf, potionUsableBy, potionsOf, usablePotionsOf } from './professions-view.js';
 import { finishCooking } from './cooking.js';
@@ -640,6 +641,7 @@ export async function quickHunt(context) {
   const out = body.along === true ? await quickTrip(db, player, choices, now, { flash, also: [counted] }) : null;
   if (!out) await beginHunt(db, player, choices, now, { quick: true, flash, also: [counted] });
   const { id, report } = await finishHunt(db, await loadPlayer(db, session.userId), now);
+  await scrapped(context, session, id, report);
   return json({ report: { id, createdAt: now, ...report }, character: characterView(await loadPlayer(db, session.userId), now), ...out });
 }
 
@@ -1181,10 +1183,19 @@ export async function claimHunt(context) {
   // The event comes first: the report waits for the player's choice.
   if (done.event) return json({ event: done.event });
   const { id, report } = done;
+  if (report.kind === 'hunt') await scrapped(context, session, id, report);
   return json({
     report: { id, createdAt: now, ...report },
     character: characterView(await loadPlayer(context.env.DB, session.userId), now),
   });
+}
+
+// The finds the oak's Automatyczna rozbiórka takes at once (scrapFinds in
+// crafting.js), and its line in the report.
+async function scrapped(context, session, id, report) {
+  if (!brotherhoodsOn() || report.items.length === 0) return;
+  const line = await scrapFinds(context, session.userId, id);
+  if (line) report.system = [...report.system, line];
 }
 
 // The claim of the activity that ended, as "Odbierz raport" makes it: a
@@ -1667,7 +1678,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // an event's herbs (the Kwiat paproci) and the potions all go in.
   const bag = bagItems(player);
   const capacity = bagCapacityOf(player, now);
-  const sellBonus = sellBonusWith(player.row, levels);
+  const sellBonus = sellTermsWith(player, levels);
   const toBag = hunt.items.map((item, index) => index).filter((index) => !autoEquipped.includes(index));
   const candidates = [...bag, ...toBag.map((index) => hunt.items[index])];
   // The favourites stay (favorites.js): the weakest of the others go. The

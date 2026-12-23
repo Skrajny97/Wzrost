@@ -782,6 +782,7 @@
             "revealed",
             "rarity",
             "hidden",
+            "twin",
             "patternAt",
             "busy",
             "claimFirst",
@@ -881,6 +882,15 @@
             "hidden": {
               "type": "array",
               "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "twin": {
+              "type": "array",
+              "minItems": 1,
+              "description": "Zdanie raportu o drugim egzemplarzu przywileju dębu Bractw ({item}).",
               "items": {
                 "type": "string",
                 "minLength": 1

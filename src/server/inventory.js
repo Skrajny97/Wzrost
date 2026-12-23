@@ -55,7 +55,7 @@ import { ApiError, json, readJson } from './http.js';
 import { goodsAtHand, wantOfRarity } from './at-hand.js';
 import { takenOff } from './market.js';
 import { weekFactorFor } from './weeks.js';
-import { anvilDiscountOf, anvilPlusOf, sellBonusWith } from './perks.js';
+import { anvilDiscountOf, anvilPlusOf, sellTermsWith } from './perks.js';
 import { addTo } from './professions.js';
 
 // A number written into a query, which must be a whole one.
@@ -69,7 +69,7 @@ const whole = (value) => {
 // one put on, into the Skrzynia Konta or anywhere else meanwhile pays
 // nothing. Each price is sellPrice() in the engine, written into the query
 // as a whole number (it keeps the bound values under D1's limit); `bonus`
-// is the camp's Skup złomu.
+// is the scrapper's terms (sellTermsWith).
 export function soldGold(characterId, items, bonus) {
   const prices = items.map((item) => `WHEN ${whole(item.id)} THEN ${whole(sellPrice(item, content(), bonus))}`).join(' ');
   return {
@@ -80,7 +80,7 @@ export function soldGold(characterId, items, bonus) {
   };
 }
 
-const sellBonusOf = (player, now) => sellBonusWith(player.row, campLevels(player.buildings, now, content()));
+const sellBonusOf = (player, now) => sellTermsWith(player, campLevels(player.buildings, now, content()));
 
 // The gem set in an item the character loses with it, by id, or null (the
 // author's 757 B, 10.11.2026: „kamień wypada i wraca do Twoich

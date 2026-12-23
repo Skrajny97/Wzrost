@@ -8,6 +8,7 @@ import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 const HOUR = 3600000;
+const sword = (level, rarityId) => e.generateItem({ baseId: 'broadsword', level, rarityId }, e.createRng('sword'), content);
 const power = Object.fromEntries(content.brotherhoodPlace.oak.leaves.map((leaf) => [leaf.id, leaf.power]));
 
 describe('the oak’s privileges in the engine', () => {
@@ -43,6 +44,48 @@ describe('the oak’s privileges in the engine', () => {
     // One that came by chance needs no count, and one held is counted no more.
     assert.deepEqual(e.trophiesAtCount(wolves(2), { 'wins:wolf': 7 }, ['wolf'], most, game), { won: [], counts: { 'wins:wolf': null } });
     assert.deepEqual(e.trophiesAtCount(wolves(2), { [e.trophyKey('wolf')]: 1 }, [], most, game), { won: [], counts: {} });
+  });
+
+  test('Zwrot za ulepszenia gives back what the upgrades took, half of it without', () => {
+    const item = { base: 'broadsword', slot: 'weapon', level: 120, rarity: 'epic', upgrade: 5 };
+    const plain = e.sellPrice({ ...item, upgrade: 0 }, content);
+    const spent = [1, 2, 3, 4, 5].reduce((sum, target) => sum + e.itemUpgradeCost(item, target, content).gold, 0);
+    assert.equal(e.sellPrice(item, content), plain + Math.round(spent / 2));
+    assert.equal(e.sellPrice(item, content, { bonus: 0, refund: 1 }), plain + spent);
+    // Upgraded and sold at once it never pays for the tries, whatever the discount.
+    for (const discount of [0, 0.2, 0.5]) for (let target = 1; target <= 10; target += 1) assert.ok(e.upgradeChance(target, content) * (1 - discount) < 1 - discount);
+  });
+
+  test('Oszczędny kowal: a quarter fewer parts, and taken apart an item never gives back more than it took', () => {
+    const thrift = power['thrifty-smith'];
+    for (const base of content.bases.filter((one) => content.workshop.parts[one.slot])) {
+      for (const level of [1, 40, 120, 300]) {
+        const full = e.craftParts(base, level, content);
+        const less = e.craftParts(base, level, content, thrift);
+        assert.equal(less, Math.ceil(full * 0.75));
+        for (const upgrade of [0, 5, 10]) {
+          const item = { base: base.id, slot: base.slot, level, rarity: 'rare', upgrade, crafted: { parts: less, rarity: 'rare', upgrade: 0 } };
+          const once = e.salvageYield(item, content);
+          const twice = e.salvageYield({ ...item, twice: power['double-scrap'] }, content);
+          assert.ok(once.count <= less && twice.count <= Math.max(less, once.count) && twice.count >= once.count, `${base.id} ${level}`);
+        }
+      }
+    }
+    assert.equal(e.craftParts(content.basesById.broadsword, 120, content), 18);
+    assert.equal(e.craftParts(content.basesById.broadsword, 120, content, thrift), 14);
+  });
+
+  test('Podwójna rozbiórka doubles the item it does the most for, Drugi egzemplarz about every tenth', () => {
+    const found = (id, rarity, level) => ({ id, base: 'broadsword', slot: 'weapon', level, rarity });
+    const items = [found(1, 'common', 120), found(2, 'epic', 20), found(3, 'epic', 120)];
+    assert.equal(e.bestTwice(items, 2, content).id, 3);
+    assert.equal(e.salvageYield({ ...items[2], twice: 2 }, content).count, 28);
+    assert.equal(e.bestTwice([], 2, content), null);
+    const results = Array.from({ length: 4000 }, (_, id) => ({ made: id % 4 > 0, ...(id % 4 > 0 && { item: { id } }) }));
+    const { results: all, twins } = e.withTwins(results, power['second-copy'], 's');
+    assert.equal(all.length, results.length + twins.length);
+    assert.ok(Math.abs(twins.length - 300) < 60, String(twins.length));
+    assert.equal(e.withTwins(results, 0, 's').twins.length, 0);
   });
 });
 
@@ -83,17 +126,17 @@ for (const on of [true, false]) {
         return { wait: (till - from) / 60000, options: JSON.parse(options), view: answer.data.character };
       };
       const cancel = () => call('POST', '/api/hunts/cancel', { cookie });
-      assert.deepEqual((await character()).oak, on ? { shortcut: { minutes: 30, from: 240 }, bags: true } : null);
+      assert.deepEqual((await character()).oak, on ? { shortcut: { minutes: 30, from: 240 }, bags: true, twice: false } : null);
       // Too short for the shorter way, which waits; the bags do not.
       const short = await setOut(60);
       assert.deepEqual([short.wait, short.options.bags, short.options.shortcut], [60, on ? 0.5 : undefined, undefined]);
-      assert.deepEqual(short.view.oak, on ? { shortcut: { minutes: 30, from: 240 }, bags: false } : null);
+      assert.deepEqual(short.view.oak, on ? { shortcut: { minutes: 30, from: 240 }, bags: false, twice: false } : null);
       assert.equal((await cancel()).status, 200);
       const long = await setOut(240);
       assert.deepEqual([long.wait, long.options.bags, long.options.shortcut], on ? [210, 0.5, 30] : [240, undefined, undefined]);
-      if (on) assert.deepEqual(long.view.oak, { shortcut: null, bags: false });
+      if (on) assert.deepEqual(long.view.oak, { shortcut: null, bags: false, twice: false });
       assert.equal((await cancel()).status, 200);
-      assert.deepEqual((await character()).oak, on ? { shortcut: { minutes: 30, from: 240 }, bags: true } : null);
+      assert.deepEqual((await character()).oak, on ? { shortcut: { minutes: 30, from: 240 }, bags: true, twice: false } : null);
       await setOut(240);
       await skip();
       const report = (await call('POST', '/api/hunts/claim', { cookie })).data.report;
@@ -102,6 +145,82 @@ for (const on of [true, false]) {
       await set('hp = 99999, hp_at = 0');
       const second = await setOut(240);
       assert.deepEqual([second.wait, second.options.bags], [240, undefined]);
+    });
+
+    const give = async (...items) => {
+      const { id } = await row();
+      for (const item of items) await (await db()).prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 1)').bind(id, JSON.stringify({ ...sword(50, 'rare'), ...item })).run();
+      return (await (await db()).prepare('SELECT id FROM items WHERE character_id = ? AND slot IS NULL ORDER BY id').bind(id).all()).results.map((one) => one.id);
+    };
+    const build = async (building, level) => (await db()).prepare('INSERT OR REPLACE INTO buildings (character_id, building_id, level, started_at, ends_at, collected_at) VALUES (?, ?, ?, 0, 0, 0)').bind((await row()).id, building, level).run();
+
+    test('Zwrot za ulepszenia: the scrapper’s card and the sale tell the same', async () => {
+      const [id] = await give({ upgrade: 4 });
+      const priceNow = async () => (await character()).bag.find((item) => item.id === id).price;
+      const half = await priceNow();
+      await take('gold-back');
+      const all = await priceNow();
+      assert.equal(all > half, on);
+      const { gold } = await row();
+      const sold = await call('POST', `/api/items/${id}/sell`, { cookie });
+      assert.equal(sold.status, 200, JSON.stringify(sold.data).slice(0, 200));
+      assert.deepEqual([sold.data.sold.gold, (await row()).gold - gold], [all, all]);
+    });
+
+    test('Podwójna rozbiórka: the day’s first item, and back when the order is taken off the queue', async () => {
+      await build('craft-table', 5);
+      await take('double-scrap');
+      const [one, two] = await give({}, {});
+      const salvage = async (id) => (await call('POST', `/api/items/${id}/salvage`, { cookie })).data;
+      const first = await salvage(one);
+      const second = await salvage(two);
+      assert.equal(first.salvage.parts, second.salvage.parts * (on ? 2 : 1));
+      const { crafting, oak } = second.character;
+      assert.equal(oak?.twice ?? null, on ? false : null);
+      assert.equal((await call('POST', '/api/craft/cancel', { cookie, body: { id: crafting.queue[0].id } })).status, 200);
+      const back = await character();
+      assert.equal(back.oak?.twice ?? null, on ? true : null);
+      const stored = (await (await db()).prepare('SELECT data FROM items WHERE slot IS NULL').all()).results.map((item) => JSON.parse(item.data));
+      assert.equal(stored.length, 1);
+      assert.ok(!('twice' in stored[0]) && !('twiceOn' in stored[0]));
+    });
+
+    test('Automatyczna rozbiórka: the finds of the rarities chosen go to the table with the report', async () => {
+      await build('craft-table', 5);
+      await take('quick-scrap');
+      const chosen = await call('POST', '/api/craft/auto', { cookie, body: { rarities: content.rarities.map((rarity) => rarity.id) } });
+      assert.equal(chosen.status, on ? 200 : 404);
+      if (on) {
+        assert.equal(chosen.data.character.crafting.auto.chosen.length, content.rarities.length);
+        assert.equal((await call('POST', '/api/craft/auto', { cookie, body: { rarities: ['no-such'] } })).status, 400);
+      }
+      // Something worn in every slot, so nothing found is put on at once.
+      const { id } = await row();
+      for (const slot of content.slots.filter((one) => content.bases.some((base) => base.slot === one.id))) await (await db()).prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, ?, ?, 1)').bind(id, slot.id, JSON.stringify(e.generateItem({ baseId: content.bases.find((base) => base.slot === slot.id).id, level: 1, rarityId: 'common' }, e.createRng(slot.id), content))).run();
+      let found = 0;
+      for (let i = 0; i < 10 && found === 0; i += 1) {
+        await set('hp = 99999, hp_at = 0');
+        assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 240 } })).status, 201);
+        await skip();
+        const { report, character: after } = (await call('POST', '/api/hunts/claim', { cookie })).data;
+        found = report.items.length;
+        if (found === 0) continue;
+        assert.equal(after.bag.length, on ? 0 : found);
+        assert.equal(after.crafting.queue.reduce((sum, order) => sum + order.count, 0), on ? found : 0);
+        assert.equal(report.system.some((line) => line.startsWith('Automatyczna rozbiórka: ')), on);
+        const kept = JSON.parse((await (await db()).prepare('SELECT data FROM reports ORDER BY id DESC LIMIT 1').first()).data);
+        assert.deepEqual(kept.system, report.system);
+      }
+      assert.ok(found > 0, 'nothing found');
+    });
+
+    test('Oszczędny kowal: the Warsztat shows and takes a quarter fewer parts', async () => {
+      await set("professions = ?, parts = ?, resources = ?, patterns = ?", JSON.stringify({ crafting: { level: 60, xp: 0 } }), JSON.stringify({ scraps: 200 }), JSON.stringify({ wood: 9999, stone: 9999, 'iron-ore': 9999 }), '["broadsword"]');
+      await take('thrifty-smith', 'second-copy');
+      const full = e.craftParts(content.basesById.broadsword, 60, content);
+      const order = await call('POST', '/api/professions/craft', { cookie, body: { baseId: 'broadsword', rarity: 'common', count: 1 } });
+      assert.equal(order.status, 201, JSON.stringify(order.data).slice(0, 200));
+      assert.equal(200 - JSON.parse((await row()).parts).scraps, on ? Math.ceil(full * 0.75) : full);
     });
 
     test('Części z elit and Pewne trofeum reach the character with the report', async () => {

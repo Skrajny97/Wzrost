@@ -204,8 +204,8 @@ import { companionsKey, woundedWaiting } from './hunts.js';
 import { cultivationBusy, cultivationPlace, cultivationView } from './cultivation.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { partyOf, partyRemoval } from './parties.js';
-import { leafOf, oakView } from './oak.js';
-import { anvilDiscountOf, anvilPlusOf, giftOf, rankGoodsOf, sellBonusWith, tableMoreOf } from './perks.js';
+import { leafOf, oakNotes, oakView } from './oak.js';
+import { anvilDiscountOf, anvilPlusOf, giftOf, rankGoodsOf, sellBonusWith, sellTermsWith, tableMoreOf } from './perks.js';
 import { bagHerbs, bagMinerals, bagPantry, bagPotions, mealView, professionsView } from './professions-view.js';
 import { scrollById, scrollsOf } from './scroll-goods.js';
 import { OWN_CHARACTERS } from './roles.js';
@@ -1904,6 +1904,9 @@ function craftingView(row, levels, now) {
     maxRarity: table.maxRarity < 0 ? null : content().rarities[table.maxRarity].id,
     bonusChance: table.bonusChance,
     limit: content().balance.crafting.queueLimit,
+    // The oak's Automatyczna rozbiórka (scrapFinds in crafting.js): the
+    // rarities chosen, of those there are, or null without it.
+    auto: leafOf(row, 'quick-scrap') > 0 ? { chosen: oakNotes(row).scrap ?? [], rarities: content().rarities.map(({ id, name, color }) => ({ id, name, color, takes: pace > 0 && craftTakes(table, id, content()) })) } : null,
     // The words of "Usuń z kolejki", "Usuń wszystkie" and the ≡ that moves
     // an order waiting (data/buildings.json).
     texts: queueTexts(),
@@ -2253,6 +2256,7 @@ export function characterView(player, now) {
   const shares = statShares(character, equipped, content());
   const levels = campLevels(player.buildings, now, content());
   const sellBonus = sellBonusWith(row, levels);
+  const sellTerms = sellTermsWith(player, levels);
   // The Kowadło's level is the highest upgrade it allows.
   const upgradeCap = campBonus(levels, 'upgradeCap', content());
   // What the Stół rozbiórki makes of an item taken apart and how long it
@@ -2308,7 +2312,7 @@ export function characterView(player, now) {
   // An item as the page shows it; one of the bag or worn also with its star.
   const itemOf = (item) => ({
     id: item.id,
-    ...itemView(item, content(), { sellBonus, upgradeCap, materials, anvilDiscount, anvilWeek, anvilPlus }),
+    ...itemView(item, content(), { sellBonus: sellTerms, upgradeCap, materials, anvilDiscount, anvilWeek, anvilPlus }),
     ...countedLines(item),
     salvage: salvage(item),
   });

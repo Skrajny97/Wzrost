@@ -72,7 +72,7 @@ import { buyFromGuildStall, getGuildStall } from './guild-stall.js';
 import { attackConquest, challengeConquest, claimConquestChest, getConquest, settleConquest } from './conquest.js';
 import { getGuildRanking } from './guild-members.js';
 import { claimFame, getFame } from './fame.js';
-import { cancelOrders, craftMaterials, moveOrder, salvageItem, salvageItems, sellMaterials, skipCrafting } from './crafting.js';
+import { cancelOrders, chooseAutoScrap, craftMaterials, moveOrder, salvageItem, salvageItems, sellMaterials, skipCrafting } from './crafting.js';
 import { buyCosmetic, buySpace, choosePets, setNameColor, wearCosmetic } from './cosmetics.js';
 import { checkDiscordLink, discordInteraction, linkDiscord, runDiscordDraws, unlinkDiscord } from './discord.js';
 import { answerAdult, parlourOpen, readParlour, turnParlour } from './parlour.js';
@@ -376,6 +376,7 @@ const routes = [
   ['POST', '/api/craft/materials', craftMaterials],
   ['POST', '/api/craft/cancel', cancelOrders],
   ['POST', '/api/craft/move', moveOrder],
+  ['POST', '/api/craft/auto', chooseAutoScrap],
   ['POST', '/api/materials/sell', sellMaterials],
   ['POST', '/api/quests/claim', claimQuest],
   ['POST', '/api/quests/claim-all', claimAllQuests],

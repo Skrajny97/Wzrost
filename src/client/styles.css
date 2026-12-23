@@ -17990,6 +17990,47 @@ button.farm-plot {
   gap: 6px;
 }
 
+/* The Stół rozbiórki's own choice of what goes to it by itself (3369). */
+.craft-auto {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 7px;
+}
+
+.craft-auto > * {
+  margin: 0;
+}
+
+.craft-auto-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.craft-auto-kind {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: none;
+  color: var(--rarity);
+  font: inherit;
+  cursor: pointer;
+}
+
+.craft-auto-kind.is-on {
+  border-color: var(--rarity);
+  background: color-mix(in srgb, var(--rarity) 22%, transparent);
+}
+
+.craft-auto-kind:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 /* A hut's two ways, side by side wherever there is room for two. */
 .huts-two {
   display: grid;

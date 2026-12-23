@@ -18,7 +18,7 @@ import { content } from './content.js';
 import { bagCapacityOf, bagPlaces, characterView, itemPowers, loadPlayer, requirePlayer } from './characters.js';
 import { markedIds, salvageOrders } from './crafting.js';
 import { ApiError, json, readJson } from './http.js';
-import { sellBonusWith } from './perks.js';
+import { sellTermsWith } from './perks.js';
 
 // The most of a body of marked items: the Przechowalnia has no limit, and
 // a list of its items' ids outgrows the 4 KB of other bodies from about 500
@@ -92,7 +92,7 @@ const whole = (value) => {
 export async function sellStored(context) {
   const { session, player, list, items } = await marked(context);
   const { row } = player;
-  const bonus = sellBonusWith(player.row, campLevels(player.buildings, context.now, content()));
+  const bonus = sellTermsWith(player, campLevels(player.buildings, context.now, content()));
   const prices = JSON.stringify(items.map((item) => [whole(item.id), whole(sellPrice(item, content(), bonus))]));
   const db = context.env.DB;
   const [, gone] = await db.batch([

@@ -33,6 +33,7 @@ import {
   settleCrafting,
   saleGold,
   salvageMinerals,
+  bestTwice,
   salvageYield,
   tableBuilding,
   takeOffQueue,
@@ -40,6 +41,7 @@ import {
   trialAfterCancel,
   withRolls,
 } from '../engine/index.js';
+import { say } from '../engine/text.js';
 import { atomically, sameVersion } from './atomic.js';
 import { content } from './content.js';
 import { bagCapacityOf, bagPlaces, characterView, craftingState, loadPlayer, questsNow, requireOffRack, requirePlayer, settleTable, taughtPattern } from './characters.js';
@@ -48,6 +50,7 @@ import { requireUnmarked } from './favorites.js';
 import { tableTrials, trialTakenBack } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { allWorks } from './work-orders.js';
+import { leafOf, oakDay, oakNotes, withOakNotes } from './oak.js';
 import { sellBonusWith, tableMoreOf } from './perks.js';
 import { testMode, testModeFor } from './test-mode.js';
 
@@ -78,18 +81,19 @@ const withIds = (before, state) => ({ ...state, queue: state.queue.map((order, i
 
 // `quests`: the narrator's quests moved on by the order; `gold`: the
 // scrapper's payment; `minerals`: the character's minerals after jewellery
-// taken apart gave its gem and ore (salvageYield); `traded`: pieces of
+// taken apart gave its gem and ore (salvageYield); `settlement`: the
+// Osada's state where a privilege of the oak was used (oak.js); `traded`: pieces of
 // stacks, by stack, marked again as got in a trade (an order taken off the
 // queue, takeOffQueue). `condition` adds to the WHERE clause, with its own
 // `binds`.
-function saveState(db, row, state, { quests, patterns, gold = 0, minerals = null, traded = {}, condition = '', binds = [] } = {}) {
+function saveState(db, row, state, { quests, patterns, gold = 0, minerals = null, traded = {}, settlement = null, condition = '', binds = [] } = {}) {
   const marks = Object.entries(traded);
   const foreign = marks.length
     ? `, foreign_stacks = json_set(COALESCE(foreign_stacks, '{}'), ${marks.map(() => '?, COALESCE(json_extract(foreign_stacks, ?), 0) + ?').join(', ')})`
     : '';
   return db
     .prepare(
-      `UPDATE characters SET materials = ?, parts = ?, crafting = ?${quests ? ', quests = ?' : ''}${patterns ? ', patterns = ?' : ''}${gold ? ', gold = gold + ?' : ''}${minerals ? ', minerals = ?' : ''}${foreign}, version = version + 1
+      `UPDATE characters SET materials = ?, parts = ?, crafting = ?${quests ? ', quests = ?' : ''}${patterns ? ', patterns = ?' : ''}${gold ? ', gold = gold + ?' : ''}${minerals ? ', minerals = ?' : ''}${settlement ? ', settlement = ?' : ''}${foreign}, version = version + 1
        WHERE id = ? AND version = ?${condition}`,
     )
     .bind(
@@ -100,6 +104,7 @@ function saveState(db, row, state, { quests, patterns, gold = 0, minerals = null
       ...(patterns ? [JSON.stringify(patterns)] : []),
       ...(gold ? [gold] : []),
       ...(minerals ? [JSON.stringify(minerals)] : []),
+      ...(settlement ? [JSON.stringify(settlement)] : []),
       ...marks.flatMap(([key, count]) => [`$."material:${key}"`, `$."material:${key}"`, count]),
       row.id,
       row.version,
@@ -132,6 +137,18 @@ function withMinerals(row, items) {
   const found = items.reduce((sum, item) => addCounts(sum, salvageYield(item, content()).minerals ?? {}), {});
   const gems = items.filter((item) => item.gem && content().mineralsById[item.gem]).map((item) => item.gem);
   return { found, gems, minerals: addCounts(JSON.parse(row.minerals ?? '{}'), all) };
+}
+
+// The oak's Podwójna rozbiórka (oak.js), once a day: of the items about to
+// be taken apart the one it does the most for (bestTwice), marked with the
+// day, and the Osada's state with the day written down; the items as they
+// are without it.
+function withTwice(row, items, now) {
+  const times = leafOf(row, 'double-scrap');
+  const today = oakDay(now);
+  const best = times > 0 && oakNotes(row).twice !== today ? bestTwice(items, times, content()) : null;
+  if (!best) return { items, settlement: null };
+  return { items: items.map((item) => (item === best ? { ...item, twice: times, twiceOn: today } : item)), settlement: withOakNotes(JSON.parse(row.settlement ?? '{}'), { twice: today }) };
 }
 
 // Minerals as the page lists them: name and count.
@@ -231,7 +248,8 @@ export async function salvageItem(context) {
   const row = player.row;
   const learned = JSON.parse(row.patterns ?? '[]');
   const pattern = taughtPattern(item, learned);
-  const ordered = withIds(settled.queue.length, orderSalvage(settled, item, itemName(item, content()), table, now, newRng(), content()));
+  const { items: [marked], settlement } = withTwice(row, [item], now);
+  const ordered = withIds(settled.queue.length, orderSalvage(settled, marked, itemName(item, content()), table, now, newRng(), content()));
   const state = pattern ? withPatterns(ordered, settled.queue.length, [{ id: pattern.id, partId: ordered.queue.at(-1).partId }]) : ordered;
   const order = state.queue.at(-1);
   // The order is saved only while the item is still in the bag, and the item
@@ -243,6 +261,7 @@ export async function salvageItem(context) {
     saveState(db, row, state, {
       ...(pattern && { patterns: [...learned, pattern.id] }),
       ...(jewel && { minerals: jewel.minerals }),
+      ...(settlement && { settlement }),
       condition: ' AND EXISTS (SELECT 1 FROM items WHERE id = ? AND character_id = ? AND slot IS NULL)',
       binds: [item.id, row.id],
     }),
@@ -303,11 +322,12 @@ const SOURCES = {
 // The orders of the Stół rozbiórki for `items` ("Rozbierz kilka" of the bag,
 // or of the Przechowalnia with `stored`), saved with the items taken from
 // where they wait, all or none: the summary for the page (`salvaged`).
-export async function salvageOrders(context, player, chosen, { stored = false } = {}) {
-  // Each with its draws (withRolls).
-  const items = chosen.map((item) => withRolls(item, newRng(), content()));
-  const ids = items.map((item) => item.id);
+export async function salvageOrders(context, player, chosen, { stored = false, plain = false } = {}) {
   const now = context.now;
+  // Each with its draws (withRolls), one of them perhaps twice (withTwice).
+  const rolled = chosen.map((item) => withRolls(item, newRng(), content()));
+  const { items, settlement } = plain ? { items: rolled, settlement: null } : withTwice(player.row, rolled, now);
+  const ids = items.map((item) => item.id);
   const table = tableOf(player, now);
   const rare = items.find((item) => !craftTakes(table, item.rarity, content()));
   if (rare) throw tooRare(rare.rarity);
@@ -347,6 +367,7 @@ export async function salvageOrders(context, player, chosen, { stored = false } 
     saveState(db, row, state, {
       ...(taught.length > 0 && { patterns }),
       ...(jewels && { minerals: jewels.minerals }),
+      ...(settlement && { settlement }),
       condition: ` AND (SELECT COUNT(*) FROM ${source.table} WHERE character_id = ?${source.where} AND id IN (SELECT value FROM json_each(?))) = ?`,
       binds: [row.id, list, ids.length],
     }),
@@ -395,7 +416,11 @@ export async function cancelOrders(context) {
   if (leaving.length === 0) throw new ApiError(409, 'not_queued', all ? errors.empty : errors.gone);
   if (!leaving.every(orderCancellable)) throw new ApiError(409, 'too_old', errors.old);
   const ids = new Set(leaving.map((order) => order.id));
-  const back = takeOffQueue(settled, ids, now);
+  const off = takeOffQueue(settled, ids, now);
+  // An item doubled by the oak goes back plain, and the day's double with it.
+  const doubled = off.items.find((item) => item.twice);
+  const back = { ...off, items: off.items.map(({ twice: _times, twiceOn: _day, ...item }) => item) };
+  const settlement = doubled && oakNotes(row).twice === doubled.twiceOn ? withOakNotes(JSON.parse(row.settlement ?? '{}'), { twice: null }) : null;
   // The items go back where they came from: those of the Przechowalnia
   // there, with no limit (storage.js), the others to the bag while it has
   // room for all of them.
@@ -437,6 +462,7 @@ export async function cancelOrders(context) {
       ...(hidden.length > 0 && { patterns: learned.filter((id) => !hidden.includes(id)) }),
       ...(Object.keys(taken).length > 0 && { minerals: addCounts(held, taken) }),
       traded: back.traded,
+      ...(settlement && { settlement }),
     }),
     ...carried.map((item) => db.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, ?)').bind(row.id, JSON.stringify(item), now)),
     ...stored.map((item) => db.prepare('INSERT INTO storage_items (character_id, data, created_at) VALUES (?, ?, ?)').bind(row.id, JSON.stringify(item), now)),
@@ -496,4 +522,61 @@ export async function skipCrafting(context) {
   const after = await loadPlayer(db, session.userId);
   await settleTable(db, after, now);
   return json({ character: characterView(after, now) });
+}
+
+// The oak's Automatyczna rozbiórka (oak.js): the rarities whose finds go to
+// the table by themselves, chosen by the player; none until then.
+const autoKinds = (row) => (leafOf(row, 'quick-scrap') > 0 ? (oakNotes(row).scrap ?? []) : []);
+
+// POST /api/craft/auto { rarities }: those rarities, those the table takes
+// now or will at a higher level, and none to turn it off.
+export async function chooseAutoScrap(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  if (leafOf(row, 'quick-scrap') === 0) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  const body = await readJson(context.request);
+  const known = content().rarities.map((rarity) => rarity.id);
+  if (!Array.isArray(body.rarities) || body.rarities.some((id) => !known.includes(id))) throw new ApiError(400, 'invalid_rarity', 'Wybierz rzadkość.');
+  const chosen = known.filter((id) => body.rarities.includes(id));
+  const db = context.env.DB;
+  await atomically(db, [
+    sameVersion(db, row),
+    db.prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ?').bind(JSON.stringify(withOakNotes(JSON.parse(row.settlement ?? '{}'), { scrap: chosen.length > 0 ? chosen : null })), row.id),
+  ]);
+  return json({ character: characterView(await loadPlayer(db, session.userId), context.now) });
+}
+
+// The finds of an exploration just claimed (its items came to the bag at
+// `now`) of the rarities chosen go to the table, as many kinds of part as
+// the queue has room for; the rest stay in the bag. The day's double
+// (withTwice) waits for an item the player chooses. The report `id` says
+// what went, and the line comes back, or null.
+export async function scrapFinds(context, userId, id) {
+  const db = context.env.DB;
+  const { now } = context;
+  const player = await loadPlayer(db, userId);
+  const { row } = player;
+  const kinds = autoKinds(row);
+  const table = craftTable(campLevels(player.buildings, now, content()), content(), tableMoreOf(row));
+  if (kinds.length === 0 || table.pace === 0) return null;
+  const { results } = await db.prepare('SELECT id FROM items WHERE character_id = ? AND slot IS NULL AND created_at = ?').bind(row.id, now).all();
+  const found = new Set(results.map((one) => one.id));
+  const items = player.items.filter((item) => found.has(item.id) && !item.equippedSlot && kinds.includes(item.rarity) && craftTakes(table, item.rarity, content()));
+  const room = Math.max(0, content().balance.crafting.queueLimit - settleCrafting(craftingState(row), now).queue.length);
+  const parts = [...new Set(items.map((item) => salvageYield(item, content()).partId))].slice(0, room);
+  const going = items.filter((item) => parts.includes(salvageYield(item, content()).partId));
+  if (going.length === 0) return null;
+  try {
+    await salvageOrders(context, player, going, { plain: true });
+  } catch (error) {
+    // The bag or the queue changed meanwhile: the finds stay in the bag.
+    if (error instanceof ApiError) return null;
+    throw error;
+  }
+  const line = say(content().texts, 'oakScrap', 0, { items: going.map((item) => itemName(item, content())).join(', ') });
+  await db
+    .prepare("UPDATE reports SET data = json_insert(data, '$.system[#]', ?), summary = json_insert(summary, '$.system[#]', ?) WHERE id = ? AND character_id = ?")
+    .bind(line, line, id, row.id)
+    .run();
+  return line;
 }

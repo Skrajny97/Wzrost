@@ -221,9 +221,10 @@ export function slotParts(base, level, content) {
  * @param {Base} base
  * @param {number} level
  * @param {Content} content
+ * @param {number} [thrift] The share fewer of the oak's Oszczędny kowal (3369).
  * @returns {number}
  */
-export const craftParts = (base, level, content) => slotParts(base, level, content) + Math.floor(level / content.workshop.partsLevelStep);
+export const craftParts = (base, level, content, thrift = 0) => Math.ceil((slotParts(base, level, content) + Math.floor(level / content.workshop.partsLevelStep)) * (1 - thrift));
 
 // The item levels an order of a base may have: from its Tier's class level
 // (1 for Tier I) up to the character's own level, which is the default (the
@@ -250,16 +251,17 @@ export const craftLevels = (base, level) => ({ least: Math.min(base.classLevel ?
  * @param {number} count
  * @param {number} level
  * @param {Content} content
+ * @param {number} [thrift]
  * @returns {{ parts: Record<string, number>, resources: Record<string, number> }}
  */
-export function craftCost(base, rarityId, count, level, content) {
+export function craftCost(base, rarityId, count, level, content, thrift = 0) {
   const { resources } = content.workshop;
   const each = slotParts(base, level, content);
   const step = rarityStep(rarityId, content);
   const family = base.family ?? base.id;
   const extra = Object.entries(/** @type {Record<string, string[]>} */ (resources.families)).find(([, families]) => families.includes(family))?.[0];
   return {
-    parts: { [content.partsByRarity[rarityId].id]: craftParts(base, level, content) * count },
+    parts: { [content.partsByRarity[rarityId].id]: craftParts(base, level, content, thrift) * count },
     resources: {
       ...(resources.stone > 0 && { stone: resources.stone * each * step * count }),
       ...(extra && resources.extra > 0 && { [extra]: resources.extra * each * step * count }),
@@ -416,17 +418,19 @@ function rollCraftUpgrade(level, rng, content) {
 // the character that made it (`bound`, #418, the author 17.12.2026: „każdy
 // przedmiot ekwipowalny wytworzony w Profesji będzie przypisany do danej
 // postaci”, to the account since #453): it never goes to another account,
-// by the Wymiana, the Targowisko or the Skrzynia Gildii.
+// by the Wymiana, the Targowisko or the Skrzynia Gildii. `thrift`: the share
+// fewer parts it took (the oak's Oszczędny kowal), so that taken apart it
+// never gives back more than that.
 /**
- * @param {{ baseId: string, rarityId: string, count: number, level: number, professionLevel: number, met?: string[], seed: string | number, luck?: number }} order
+ * @param {{ baseId: string, rarityId: string, count: number, level: number, professionLevel: number, met?: string[], seed: string | number, luck?: number, thrift?: number }} order
  * @param {Content} content
  * @returns {Made[]}
  */
-export function craftItems({ baseId, rarityId, count, level, professionLevel, met = [], seed, luck = 0 }, content) {
+export function craftItems({ baseId, rarityId, count, level, professionLevel, met = [], seed, luck = 0, thrift = 0 }, content) {
   const rng = createRng(seed);
   const chance = craftChance(rarityId, professionLevel, content);
   const area = metNames(met, content);
-  const parts = craftParts(content.basesById[baseId], level, content);
+  const parts = craftParts(content.basesById[baseId], level, content, thrift);
   /** @type {Made[]} */
   const results = [];
   for (let index = 0; index < count; index += 1) {
@@ -440,6 +444,26 @@ export function craftItems({ baseId, rarityId, count, level, professionLevel, me
     results.push({ made, item: { ...item, ...(upgrade > 0 && { upgrade }), crafted: { parts, rarity: rarityId, upgrade }, bound: true } });
   }
   return results;
+}
+
+// The items made with the second copies of the oak's Drugi egzemplarz (3369):
+// each made item comes out twice with `chance`, drawn by `seed`.
+/**
+ * @param {Made[]} results
+ * @param {number} chance
+ * @param {string | number} seed
+ * @returns {{ results: Made[], twins: Record<string, any>[] }}
+ */
+export function withTwins(results, chance, seed) {
+  const rng = createRng(`${seed}:twins`);
+  /** @type {Record<string, any>[]} */
+  const twins = [];
+  const all = results.flatMap((result) => {
+    if (!(chance > 0) || !result.made || !result.item || !rng.chance(chance)) return [result];
+    twins.push(result.item);
+    return [result, { ...result, item: { ...result.item } }];
+  });
+  return { results: all, twins };
 }
 
 // Where the items an order of the Warsztat or the Szlifiernia made went, as
@@ -476,6 +500,7 @@ export function madeWhere(texts, made, bag = null) {
  *   results: Made[],
  *   bag?: number | null,
  *   scrolls?: number,
+ *   twins?: Record<string, any>[],
  *   learned?: string[],
  *   minutes: number,
  *   startedAt: number,
@@ -490,7 +515,7 @@ export function madeWhere(texts, made, bag = null) {
  * }} order
  * @param {Content} content
  */
-export function workshopReport({ base, rarityId, results, bag = null, scrolls, learned = [], minutes, startedAt, endsAt, seed, stopped, before, after, character, xp, work }, content) {
+export function workshopReport({ base, rarityId, results, bag = null, scrolls, twins = [], learned = [], minutes, startedAt, endsAt, seed, stopped, before, after, character, xp, work }, content) {
   const { workshop } = content;
   const texts = workshop.texts;
   const profession = content.professionsById[workshop.profession];
@@ -525,6 +550,7 @@ export function workshopReport({ base, rarityId, results, bag = null, scrolls, l
     revealed: patterns.map((candidate) => candidate.id),
     summary: { xp, levelBefore: character.level, levelAfter: work.level, timePoints: work.timePoints },
     system: [
+      ...twins.map((item) => say(texts, 'twin', 0, { item: itemName(item, content) })),
       ...lucky.map((item) => say(texts, 'lucky', 0, { item: itemName(item, content), rarity: content.raritiesById[item.rarity].name })),
       ...professionLevelLines(profession, before, after, content),
       ...(patterns.length > 0 ? [say(texts, 'revealed', 0, { patterns: patterns.map((candidate) => candidate.name).join(', ') })] : []),

@@ -6,6 +6,7 @@
 import { brotherhoodPerk, campBonus, contractValue, giftValue, rankGoods } from '../engine/index.js';
 import { content } from './content.js';
 import { anvilDiscountWith } from './guild-lab.js';
+import { leafOf } from './oak.js';
 
 export const perkOf = (row, perkId) => brotherhoodPerk(perkId, JSON.parse(row.settlement ?? '{}').reputation ?? {}, content());
 
@@ -59,3 +60,13 @@ export const anvilPlusOf = (row) => giftOf(row, 'upgradeChance');
 // złomu raises his price: the Skup's levels (`levels`, campLevels) and the
 // Bursztynowa pieczęć (sellPrice).
 export const sellBonusWith = (row, levels) => withGift(campBonus(levels, 'sellPrice', content()), giftOf(row, 'sellPrice'));
+
+// What the scrapper pays a character for its items (sellPrice): his bonus
+// (sellBonusWith), and with the oak's Zwrot za ulepszenia (oak.js) all the
+// gold their upgrades took, at the price the character pays for them on the
+// Kowadło, so selling never brings more than was spent.
+export function sellTermsWith(player, levels) {
+  const bonus = sellBonusWith(player.row, levels);
+  const back = leafOf(player.row, 'gold-back');
+  return back > 0 ? { bonus, refund: Math.max(content().balance.upgrades.sellRefund, back * (1 - anvilDiscountOf(player))) } : bonus;
+}
