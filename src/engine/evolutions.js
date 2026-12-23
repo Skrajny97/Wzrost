@@ -232,6 +232,34 @@ export function evolutionPanel(character, content) {
   return { current: null, choices: ready ? evolutionChoices(character, content).map((evolution) => evolutionView(evolution, content, character)) : [] };
 }
 
+// How a line of evolution fights (`style` of its first form in
+// evolutions.json): the places of the game its forms shine in, those where
+// they have it harder, and a sentence of it, the same from the first form to
+// the last, so the choice at the first evolution holds (the author,
+// 23.12.2026: „jeśli któraś klasa radzi sobie lepiej w czymś, to gorzej w
+// czymś innym”).
+/**
+ * @param {Evolution} evolution
+ * @param {Content} content
+ * @returns {{ shines: string[], uphill: string[], text: string } | null}
+ */
+export function styleOf(evolution, content) {
+  let first = evolution;
+  while (first.from) first = content.evolutionsById[first.from];
+  return first.style ?? null;
+}
+
+// The ways of a class: the first forms its lines begin with and how each
+// fights, in the evolutions' order, for the choice of a class.
+/**
+ * @param {string} classId
+ * @param {Content} content
+ */
+export const classWays = (classId, content) =>
+  content.evolutions
+    .filter((/** @type {Evolution} */ one) => one.classId === classId && !one.from)
+    .map((/** @type {Evolution} */ one) => ({ id: one.id, name: one.name, nameFemale: one.nameFemale ?? null, style: one.style ?? null }));
+
 // An evolution's card: its name (for the character's look), its
 // description, path or the evolution it grows out of, growth per class
 // level, trait and skills with their numbers at the top level (the author:
@@ -254,6 +282,7 @@ export function evolutionView(evolution, content, character = null) {
     // side and, below, its trait and skills in one sentence each.
     strong: evolution.strong ?? null,
     weak: evolution.weak ?? null,
+    style: styleOf(evolution, content),
     // The level the skills' numbers are told at.
     skillLevel: top,
     path: evolution.path ?? null,

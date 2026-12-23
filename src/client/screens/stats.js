@@ -6,6 +6,7 @@ import { updateChatBubble } from '../chat-bubble.js';
 import { scrollArt } from '../art.js';
 import { cultivationBonusText } from '../cultivation.js';
 import { fill, h, icon } from '../dom.js';
+import { fightStyleSection } from '../fight-style.js';
 import { formatDecimal, formatHours, formatNumber, formatPrecise, plural } from '../format.js';
 import { t } from '../i18n.js';
 import { detailsFold, simpleMode } from '../power.js';
@@ -277,6 +278,7 @@ export function mountStats(container) {
           h('p', { class: 'simple-note', text: t('Rośnie z poziomami, punktami i lepszymi przedmiotami.') }),
         ),
         h('p', { class: 'simple-auto', text: t('Wolne punkty rozdają się same, tak jak „Rozdaj według klasy”.') }),
+        fightStyleSection(character),
         detailsFold(t('Szczegóły: atrybuty i wartości bojowe'), [
           h('section', { class: 'stat-list', 'aria-label': t('Atrybuty') }, statRows(character, sources, widest, false)),
           combatValues(character),
@@ -308,6 +310,7 @@ export function mountStats(container) {
         statRows(character, sources, widest, free > 0 && !busy),
       ),
       combatValues(character),
+      fightStyleSection(character),
       pendingTotal > 0 && pendingBar(pendingTotal),
     );
     // The round chat button goes up over the bar with „Zatwierdź”.

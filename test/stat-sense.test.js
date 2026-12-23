@@ -248,16 +248,30 @@ describe('nothing goes over the whole and nothing falls', () => {
     }
   });
 
-  test('a heal of a character of the suggested spread never gives back more than its whole HP', () => {
+  // The author, 23.12.2026: „nawet leczenie powyżej 50% wydaje się
+  // absurdalne. A wystarczy tak naprawdę zrobić częstsze a mniejsze leczenie
+  // i tyle”.
+  test('a heal gives back about a third of the HP at most, a shield of a skill used again and again no more, and nobody rises with over half of them', () => {
+    const once = ['heal', 'partyHeal', 'partyShield', 'afterHeal', 'hot', 'killHeal'];
     for (const level of [...EARLY, ...LATE]) {
       for (const player of players(level)) {
-        for (const { id, params } of playerCombatant(player, content).skills) {
-          for (const key of ['heal', 'partyHeal', 'partyShield', 'afterHeal']) {
-            if (typeof params?.[key] === 'number') assert.ok(params[key] <= 1.05, `${nameOf(player)} ${id}: ${key} ${params[key].toFixed(2)}`);
+        const most = (one, limit, who) => {
+          for (const { id, params } of playerCombatant(one, content).skills) {
+            for (const key of once) if (typeof params?.[key] === 'number') assert.ok(params[key] <= limit, `${nameOf(player)}${who} ${id}: ${key} ${params[key].toFixed(2)}`);
           }
-        }
+        };
+        most(player, 0.35, '');
+        // Under a half with every point in Mądrość too.
+        most({ ...player, character: { ...player.character, points: { wisdom: earnedPoints(player.character, content) } } }, 0.45, ', all in Mądrość,');
       }
     }
+    for (const skill of [...content.skills, ...content.evolutionSkills]) {
+      for (const key of ['miracle', ...(skill.kind === 'miracle' ? ['hp'] : [])]) {
+        const value = skill.params?.[key];
+        if (value !== undefined) assert.ok(Math.max(...[value].flat()) <= 0.5, `${skill.id}: ${key}`);
+      }
+    }
+    for (const { id, trait } of content.evolutions) for (const key of ['revive', 'undyingHeal', 'overheal', 'heal', 'killHeal']) assert.ok((trait.params?.[key] ?? 0) <= 0.5, `${id}: ${key}`);
   });
 
   test('a mana shield never holds more than the character has HP', () => {
