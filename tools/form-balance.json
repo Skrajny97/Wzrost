@@ -124,2168 +124,793 @@
  ],
  "variants": [
   {
-   "name": "E1",
-   "set": {
-    "classes.0.statGives.endurance.armor": 3.3,
-    "classes.0.statGives.endurance.magicResist": 2.5,
-    "classes.1.statDamage": [
-     [
-      1,
-      0.1
-     ],
-     [
-      12,
-      0.0475
-     ],
-     [
-      16,
-      0.0568
-     ],
-     [
-      20,
-      0.064
-     ],
-     [
-      25,
-      0.0756
-     ],
-     [
-      30,
-      0.0801
-     ],
-     [
-      35,
-      0.0812
-     ],
-     [
-      40,
-      0.0801
-     ],
-     [
-      44,
-      0.0789
-     ],
-     [
-      48,
-      0.0721
-     ],
-     [
-      50,
-      0.0685
-     ],
-     [
-      100,
-      0.0728
-     ],
-     [
-      200,
-      0.0746
-     ],
-     [
-      300,
-      0.0746
-     ],
-     [
-      400,
-      0.0746
-     ],
-     [
-      500,
-      0.0746
-     ]
-    ],
-    "classes.4.statDamage": [
-     [
-      1,
-      0.09
-     ],
-     [
-      12,
-      0.0458
-     ],
-     [
-      16,
-      0.0587
-     ],
-     [
-      20,
-      0.071
-     ],
-     [
-      25,
-      0.088
-     ],
-     [
-      30,
-      0.0899
-     ],
-     [
-      35,
-      0.0894
-     ],
-     [
-      40,
-      0.0861
-     ],
-     [
-      44,
-      0.0816
-     ],
-     [
-      48,
-      0.0771
-     ],
-     [
-      50,
-      0.0719
-     ],
-     [
-      100,
-      0.0733
-     ],
-     [
-      200,
-      0.0753
-     ],
-     [
-      300,
-      0.0768
-     ],
-     [
-      400,
-      0.0776
-     ],
-     [
-      500,
-      0.078
-     ]
-    ],
-    "classes.4.statGives.will.magicResist": 2,
-    "classes.2.statDamage": [
-     [
-      1,
-      0.52
-     ],
-     [
-      5,
-      0.441
-     ],
-     [
-      8,
-      0.337
-     ],
-     [
-      10,
-      0.2885
-     ],
-     [
-      12,
-      0.2488
-     ],
-     [
-      14,
-      0.2122
-     ],
-     [
-      16,
-      0.1847
-     ],
-     [
-      18,
-      0.1632
-     ],
-     [
-      20,
-      0.1462
-     ],
-     [
-      22,
-      0.1308
-     ],
-     [
-      25,
-      0.1189
-     ],
-     [
-      30,
-      0.1068
-     ],
-     [
-      35,
-      0.1
-     ],
-     [
-      40,
-      0.0946
-     ],
-     [
-      44,
-      0.0889
-     ],
-     [
-      48,
-      0.0847
-     ],
-     [
-      50,
-      0.0836
-     ],
-     [
-      100,
-      0.086
-     ],
-     [
-      150,
-      0.0888
-     ],
-     [
-      200,
-      0.0972
-     ],
-     [
-      250,
-      0.1031
-     ],
-     [
-      300,
-      0.1082
-     ],
-     [
-      400,
-      0.1103
-     ],
-     [
-      500,
-      0.1115
-     ]
-    ]
+   "name": "draft",
+   "set": {}
+  },
+  {
+   "name": "drop0",
+   "drop": 0
+  },
+  {
+   "name": "drop1",
+   "drop": 1
+  },
+  {
+   "name": "free0",
+   "on": "draft",
+   "own": {
+    "barbarian": {
+     "set": {
+      "skill:crushing-blow.mana": 0
+     }
+    },
+    "gladiator": {
+     "set": {
+      "skill:millstone.mana": 0
+     }
+    },
+    "guardian": {
+     "set": {
+      "skill:indomitable.mana": 0
+     }
+    },
+    "sniper": {
+     "set": {
+      "skill:piercing-shot.mana": 0
+     }
+    },
+    "storm-archer": {
+     "set": {
+      "skill:arrow-storm.mana": 0
+     }
+    },
+    "hunter": {
+     "set": {
+      "skill:barbed-arrow.mana": 0
+     }
+    },
+    "elementalist": {
+     "set": {
+      "skill:fire-burst.mana": 0
+     }
+    },
+    "ice-lord": {
+     "set": {
+      "skill:blizzard.mana": 0
+     }
+    },
+    "healer": {
+     "set": {
+      "skill:renewal.mana": 0
+     }
+    },
+    "inquisitor": {
+     "set": {
+      "skill:judgement.mana": 0
+     }
+    },
+    "priest": {
+     "set": {
+      "skill:great-blessing.mana": 0
+     }
+    },
+    "assassin": {
+     "set": {
+      "skill:execution.mana": 0
+     }
+    },
+    "poisoner": {
+     "set": {
+      "skill:black-venom.mana": 0
+     }
+    },
+    "night-dancer": {
+     "set": {
+      "skill:blade-dance.mana": 0
+     }
+    },
+    "berserker": {
+     "set": {
+      "skill:shattering-blow.mana": 0
+     }
+    },
+    "arena-champion": {
+     "set": {
+      "skill:steel-whirl.mana": 0
+     }
+    },
+    "bastion": {
+     "set": {
+      "skill:unbending.mana": 0
+     }
+    },
+    "marksman": {
+     "set": {
+      "skill:heart-shot.mana": 0
+     }
+    },
+    "thunder-lord": {
+     "set": {
+      "skill:sky-thunder.mana": 0
+     }
+    },
+    "master-hunter": {
+     "set": {
+      "skill:harpoon.mana": 0
+     }
+    },
+    "archmage": {
+     "set": {
+      "skill:meteor-shower.mana": 0
+     }
+    },
+    "winter-lord": {
+     "set": {
+      "skill:ice-star.mana": 0
+     }
+    },
+    "druid": {
+     "set": {
+      "skill:ent-summon.mana": 0
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "skill:great-renewal.mana": 0
+     }
+    },
+    "grand-inquisitor": {
+     "set": {
+      "skill:final-verdict.mana": 0
+     }
+    },
+    "high-priest": {
+     "set": {
+      "skill:choir.mana": 0
+     }
+    },
+    "kingslayer": {
+     "set": {
+      "skill:beheading.mana": 0
+     }
+    },
+    "necromancer": {
+     "set": {
+      "skill:raise-dead.mana": 0
+     }
+    },
+    "phantom": {
+     "set": {
+      "skill:blade-storm.mana": 0
+     }
+    },
+    "horde-slayer": {
+     "set": {
+      "skill:smashing-blow.mana": 0
+     }
+    },
+    "arena-legend": {
+     "set": {
+      "skill:steel-hurricane.mana": 0
+     }
+    },
+    "colossus": {
+     "set": {
+      "skill:unbroken.mana": 0
+     }
+    },
+    "bow-master": {
+     "set": {
+      "skill:master-shot.mana": 0
+     }
+    },
+    "perun-chosen": {
+     "set": {
+      "skill:perun-wrath.mana": 0
+     }
+    },
+    "wild-lord": {
+     "set": {
+      "skill:pack-leader.mana": 0
+     }
+    },
+    "elemental-avatar": {
+     "set": {
+      "skill:cataclysm.mana": 0
+     }
+    },
+    "frost-monarch": {
+     "set": {
+      "skill:ice-storm.mana": 0
+     }
+    },
+    "archdruid": {
+     "set": {
+      "skill:oak-awakening.mana": 0
+     }
+    },
+    "saint": {
+     "set": {
+      "skill:miraculous-healing.mana": 0
+     }
+    },
+    "demon-slayer": {
+     "set": {
+      "skill:last-judgment.mana": 0
+     }
+    },
+    "prophet": {
+     "set": {
+      "skill:hymn.mana": 0
+     }
+    },
+    "godslayer": {
+     "set": {
+      "skill:final-blow.mana": 0
+     }
+    },
+    "lich": {
+     "set": {
+      "skill:army-of-dead.mana": 0
+     }
+    },
+    "shadow-lord": {
+     "set": {
+      "skill:shadow-storm.mana": 0
+     }
+    },
+    "ravager": {
+     "set": {
+      "skill:carnage.mana": 0
+     }
+    },
+    "immortal": {
+     "set": {
+      "skill:glory-hurricane.mana": 0
+     }
+    },
+    "titan": {
+     "set": {
+      "skill:mountain-wrath.mana": 0
+     }
+    },
+    "celestial-archer": {
+     "set": {
+      "skill:heaven-arrow.mana": 0
+     }
+    },
+    "thunderer": {
+     "set": {
+      "skill:perun-storm.mana": 0
+     }
+    },
+    "beast-lord": {
+     "set": {
+      "skill:pack-chief.mana": 0
+     }
+    },
+    "primordial": {
+     "set": {
+      "skill:primal-chaos.mana": 0
+     }
+    },
+    "frost-god": {
+     "set": {
+      "skill:ice-eternity.mana": 0
+     }
+    },
+    "elder-druid": {
+     "set": {
+      "skill:oak-of-ages.mana": 0
+     }
+    },
+    "archangel": {
+     "set": {
+      "skill:divine-healing.mana": 0
+     }
+    },
+    "heaven-avenger": {
+     "set": {
+      "skill:day-of-wrath.mana": 0
+     }
+    },
+    "seer": {
+     "set": {
+      "skill:clairvoyance.mana": 0
+     }
+    },
+    "soul-reaper": {
+     "set": {
+      "skill:soul-harvest.mana": 0
+     }
+    },
+    "navia-king": {
+     "set": {
+      "skill:navia-legion.mana": 0
+     }
+    },
+    "dark-prince": {
+     "set": {
+      "skill:eternal-night.mana": 0
+     }
+    },
+    "unstoppable": {
+     "set": {
+      "skill:devastation.mana": 0
+     }
+    },
+    "gods-champion": {
+     "set": {
+      "skill:gods-hurricane.mana": 0
+     }
+    },
+    "world-shield": {
+     "set": {
+      "skill:earth-wrath.mana": 0
+     }
+    },
+    "star-lord": {
+     "set": {
+      "skill:comet.mana": 0
+     }
+    },
+    "perun-son": {
+     "set": {
+      "skill:perun-arrows.mana": 0
+     }
+    },
+    "hunt-god": {
+     "set": {
+      "skill:white-pack.mana": 0
+     }
+    },
+    "demiurge": {
+     "set": {
+      "skill:world-genesis.mana": 0
+     }
+    },
+    "winter-incarnate": {
+     "set": {
+      "skill:great-frost.mana": 0
+     }
+    },
+    "wilds-father": {
+     "set": {
+      "skill:eternal-grove.mana": 0
+     }
+    },
+    "seraph": {
+     "set": {
+      "skill:six-wings.mana": 0
+     }
+    },
+    "heaven-sword": {
+     "set": {
+      "skill:fiery-sword.mana": 0
+     }
+    },
+    "all-seeing": {
+     "set": {
+      "skill:destiny.mana": 0
+     }
+    },
+    "soul-lord": {
+     "set": {
+      "skill:last-harvest.mana": 0
+     }
+    },
+    "navia-emperor": {
+     "set": {
+      "skill:eternal-legion.mana": 0
+     }
+    },
+    "dark-king": {
+     "set": {
+      "skill:thousand-shadows.mana": 0
+     }
+    }
    }
   },
   {
-   "name": "E2",
-   "set": {
-    "classes.0.statGives.endurance.armor": 3.3,
-    "classes.0.statGives.endurance.magicResist": 2.5,
-    "classes.1.statDamage": [
-     [
-      1,
-      0.1
-     ],
-     [
-      12,
-      0.0475
-     ],
-     [
-      16,
-      0.0568
-     ],
-     [
-      20,
-      0.064
-     ],
-     [
-      25,
-      0.0756
-     ],
-     [
-      30,
-      0.0801
-     ],
-     [
-      35,
-      0.0812
-     ],
-     [
-      40,
-      0.0801
-     ],
-     [
-      44,
-      0.0789
-     ],
-     [
-      48,
-      0.0721
-     ],
-     [
-      50,
-      0.0685
-     ],
-     [
-      100,
-      0.0728
-     ],
-     [
-      200,
-      0.0746
-     ],
-     [
-      300,
-      0.0746
-     ],
-     [
-      400,
-      0.0746
-     ],
-     [
-      500,
-      0.0746
-     ]
-    ],
-    "classes.4.statDamage": [
-     [
-      1,
-      0.09
-     ],
-     [
-      12,
-      0.0458
-     ],
-     [
-      16,
-      0.0587
-     ],
-     [
-      20,
-      0.071
-     ],
-     [
-      25,
-      0.088
-     ],
-     [
-      30,
-      0.0899
-     ],
-     [
-      35,
-      0.0894
-     ],
-     [
-      40,
-      0.0861
-     ],
-     [
-      44,
-      0.0816
-     ],
-     [
-      48,
-      0.0771
-     ],
-     [
-      50,
-      0.0719
-     ],
-     [
-      100,
-      0.0733
-     ],
-     [
-      200,
-      0.0753
-     ],
-     [
-      300,
-      0.0768
-     ],
-     [
-      400,
-      0.0776
-     ],
-     [
-      500,
-      0.078
-     ]
-    ],
-    "classes.4.statGives.will.magicResist": 2,
-    "classes.2.statDamage": [
-     [
-      1,
-      0.52
-     ],
-     [
-      5,
-      0.441
-     ],
-     [
-      8,
-      0.337
-     ],
-     [
-      10,
-      0.2885
-     ],
-     [
-      12,
-      0.2488
-     ],
-     [
-      14,
-      0.2122
-     ],
-     [
-      16,
-      0.1847
-     ],
-     [
-      18,
-      0.1632
-     ],
-     [
-      20,
-      0.1462
-     ],
-     [
-      22,
-      0.1308
-     ],
-     [
-      25,
-      0.1189
-     ],
-     [
-      30,
-      0.1068
-     ],
-     [
-      35,
-      0.1
-     ],
-     [
-      40,
-      0.0946
-     ],
-     [
-      44,
-      0.0889
-     ],
-     [
-      48,
-      0.0847
-     ],
-     [
-      50,
-      0.0836
-     ],
-     [
-      100,
-      0.086
-     ],
-     [
-      150,
-      0.0888
-     ],
-     [
-      200,
-      0.0972
-     ],
-     [
-      250,
-      0.1031
-     ],
-     [
-      300,
-      0.1082
-     ],
-     [
-      400,
-      0.1103
-     ],
-     [
-      500,
-      0.1115
-     ]
-    ],
-    "classes.3.statGives.wisdom.magicResist": 1.2
+   "name": "free1",
+   "on": "draft",
+   "own": {
+    "barbarian": {
+     "set": {
+      "skill:blood-frenzy.mana": 0
+     }
+    },
+    "gladiator": {
+     "set": {
+      "skill:riposte.mana": 0
+     }
+    },
+    "guardian": {
+     "set": {
+      "skill:challenge.mana": 0
+     }
+    },
+    "sniper": {
+     "set": {
+      "skill:ambush-shot.mana": 0
+     }
+    },
+    "storm-archer": {
+     "set": {
+      "skill:storm-cloud.mana": 0
+     }
+    },
+    "hunter": {
+     "set": {
+      "skill:falcon.mana": 0
+     }
+    },
+    "elementalist": {
+     "set": {
+      "skill:elemental-ray.mana": 0
+     }
+    },
+    "ice-lord": {
+     "set": {
+      "skill:ice-lance.mana": 0
+     }
+    },
+    "arcanist": {
+     "set": {
+      "skill:elemental-summon.mana": 0
+     }
+    },
+    "healer": {
+     "set": {
+      "skill:miracle.mana": 0
+     }
+    },
+    "inquisitor": {
+     "set": {
+      "skill:verdict.mana": 0
+     }
+    },
+    "priest": {
+     "set": {
+      "skill:psalm.mana": 0
+     }
+    },
+    "assassin": {
+     "set": {
+      "skill:death-mark.mana": 0
+     }
+    },
+    "poisoner": {
+     "set": {
+      "skill:toxic-slime.mana": 0
+     }
+    },
+    "night-dancer": {
+     "set": {
+      "skill:shadow-whirl.mana": 0
+     }
+    },
+    "berserker": {
+     "set": {
+      "skill:berserker-roar.mana": 0
+     }
+    },
+    "arena-champion": {
+     "set": {
+      "skill:duel.mana": 0
+     }
+    },
+    "bastion": {
+     "set": {
+      "skill:shield-wall.mana": 0
+     }
+    },
+    "marksman": {
+     "set": {
+      "skill:target-lock.mana": 0
+     }
+    },
+    "thunder-lord": {
+     "set": {
+      "skill:thunder-orb.mana": 0
+     }
+    },
+    "master-hunter": {
+     "set": {
+      "skill:wolf-call.mana": 0
+     }
+    },
+    "archmage": {
+     "set": {
+      "skill:elemental-harmony.mana": 0
+     }
+    },
+    "druid": {
+     "set": {
+      "skill:bear-summon.mana": 0
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "skill:life-aura.mana": 0
+     }
+    },
+    "grand-inquisitor": {
+     "set": {
+      "skill:pyre.mana": 0
+     }
+    },
+    "high-priest": {
+     "set": {
+      "skill:divine-shield.mana": 0
+     }
+    },
+    "kingslayer": {
+     "set": {
+      "skill:vanish.mana": 0
+     }
+    },
+    "necromancer": {
+     "set": {
+      "skill:curse-of-decay.mana": 0
+     }
+    },
+    "phantom": {
+     "set": {
+      "skill:shadow-double.mana": 0
+     }
+    },
+    "horde-slayer": {
+     "set": {
+      "skill:slaughter.mana": 0
+     }
+    },
+    "arena-legend": {
+     "set": {
+      "skill:cheers.mana": 0
+     }
+    },
+    "colossus": {
+     "set": {
+      "skill:earthquake.mana": 0
+     }
+    },
+    "bow-master": {
+     "set": {
+      "skill:steady-hand.mana": 0
+     }
+    },
+    "perun-chosen": {
+     "set": {
+      "skill:thunder-sign.mana": 0
+     }
+    },
+    "wild-lord": {
+     "set": {
+      "skill:eagle-talon.mana": 0
+     }
+    },
+    "frost-monarch": {
+     "set": {
+      "skill:ice-tomb.mana": 0
+     }
+    },
+    "archdruid": {
+     "set": {
+      "skill:bison-call.mana": 0
+     }
+    },
+    "saint": {
+     "set": {
+      "skill:holy-light.mana": 0
+     }
+    },
+    "demon-slayer": {
+     "set": {
+      "skill:holy-seal.mana": 0
+     }
+    },
+    "prophet": {
+     "set": {
+      "skill:vision.mana": 0
+     }
+    },
+    "godslayer": {
+     "set": {
+      "skill:blood-mark.mana": 0
+     }
+    },
+    "lich": {
+     "set": {
+      "skill:death-touch.mana": 0
+     }
+    },
+    "shadow-lord": {
+     "set": {
+      "skill:eclipse.mana": 0
+     }
+    },
+    "ravager": {
+     "set": {
+      "skill:breach.mana": 0
+     }
+    },
+    "immortal": {
+     "set": {
+      "skill:champion-challenge.mana": 0
+     }
+    },
+    "titan": {
+     "set": {
+      "skill:titan-shield.mana": 0
+     }
+    },
+    "celestial-archer": {
+     "set": {
+      "skill:star-rain.mana": 0
+     }
+    },
+    "thunderer": {
+     "set": {
+      "skill:ball-lightning.mana": 0
+     }
+    },
+    "beast-lord": {
+     "set": {
+      "skill:bear-call.mana": 0
+     }
+    },
+    "primordial": {
+     "set": {
+      "skill:elemental.mana": 0
+     }
+    },
+    "frost-god": {
+     "set": {
+      "skill:ice-heart.mana": 0
+     }
+    },
+    "elder-druid": {
+     "set": {
+      "skill:ancient-herd.mana": 0
+     }
+    },
+    "archangel": {
+     "set": {
+      "skill:wings-of-light.mana": 0
+     }
+    },
+    "heaven-avenger": {
+     "set": {
+      "skill:pillar-of-light.mana": 0
+     }
+    },
+    "seer": {
+     "set": {
+      "skill:fate-reversal.mana": 0
+     }
+    },
+    "soul-reaper": {
+     "set": {
+      "skill:scythe-dance.mana": 0
+     }
+    },
+    "navia-king": {
+     "set": {
+      "skill:navia-mist.mana": 0
+     }
+    },
+    "dark-prince": {
+     "set": {
+      "skill:shadow-strike.mana": 0
+     }
+    },
+    "unstoppable": {
+     "set": {
+      "skill:last-frenzy.mana": 0
+     }
+    },
+    "gods-champion": {
+     "set": {
+      "skill:triumph.mana": 0
+     }
+    },
+    "world-shield": {
+     "set": {
+      "skill:stronghold.mana": 0
+     }
+    },
+    "star-lord": {
+     "set": {
+      "skill:constellation.mana": 0
+     }
+    },
+    "perun-son": {
+     "set": {
+      "skill:storm-eye.mana": 0
+     }
+    },
+    "hunt-god": {
+     "set": {
+      "skill:aurochs-call.mana": 0
+     }
+    },
+    "demiurge": {
+     "set": {
+      "skill:sunbirth.mana": 0
+     }
+    },
+    "winter-incarnate": {
+     "set": {
+      "skill:winter-cloak.mana": 0
+     }
+    },
+    "wilds-father": {
+     "set": {
+      "skill:eternal-herd.mana": 0
+     }
+    },
+    "seraph": {
+     "set": {
+      "skill:breath-of-life.mana": 0
+     }
+    },
+    "heaven-sword": {
+     "set": {
+      "skill:heavenly-host.mana": 0
+     }
+    },
+    "all-seeing": {
+     "set": {
+      "skill:book-of-fate.mana": 0
+     }
+    },
+    "soul-lord": {
+     "set": {
+      "skill:soul-lament.mana": 0
+     }
+    },
+    "navia-emperor": {
+     "set": {
+      "skill:pestilence.mana": 0
+     }
+    },
+    "dark-king": {
+     "set": {
+      "skill:starless-night.mana": 0
+     }
+    }
    }
   },
   {
-   "name": "E3",
+   "name": "share4",
    "set": {
-    "classes.0.statGives.endurance.armor": 3.3,
-    "classes.0.statGives.endurance.magicResist": 2.5,
-    "classes.1.statDamage": [
-     [
-      1,
-      0.1
-     ],
-     [
-      12,
-      0.0475
-     ],
-     [
-      16,
-      0.0568
-     ],
-     [
-      20,
-      0.064
-     ],
-     [
-      25,
-      0.0756
-     ],
-     [
-      30,
-      0.0801
-     ],
-     [
-      35,
-      0.0812
-     ],
-     [
-      40,
-      0.0801
-     ],
-     [
-      44,
-      0.0789
-     ],
-     [
-      48,
-      0.0721
-     ],
-     [
-      50,
-      0.0685
-     ],
-     [
-      100,
-      0.0728
-     ],
-     [
-      200,
-      0.0746
-     ],
-     [
-      300,
-      0.0746
-     ],
-     [
-      400,
-      0.0746
-     ],
-     [
-      500,
-      0.0746
-     ]
-    ],
-    "classes.4.statDamage": [
-     [
-      1,
-      0.09
-     ],
-     [
-      12,
-      0.0458
-     ],
-     [
-      16,
-      0.0587
-     ],
-     [
-      20,
-      0.071
-     ],
-     [
-      25,
-      0.088
-     ],
-     [
-      30,
-      0.0899
-     ],
-     [
-      35,
-      0.0894
-     ],
-     [
-      40,
-      0.0861
-     ],
-     [
-      44,
-      0.0816
-     ],
-     [
-      48,
-      0.0771
-     ],
-     [
-      50,
-      0.0719
-     ],
-     [
-      100,
-      0.0733
-     ],
-     [
-      200,
-      0.0753
-     ],
-     [
-      300,
-      0.0768
-     ],
-     [
-      400,
-      0.0776
-     ],
-     [
-      500,
-      0.078
-     ]
-    ],
-    "classes.4.statGives.will.magicResist": 2,
-    "classes.2.statDamage": [
-     [
-      1,
-      0.52
-     ],
-     [
-      5,
-      0.441
-     ],
-     [
-      8,
-      0.337
-     ],
-     [
-      10,
-      0.2885
-     ],
-     [
-      12,
-      0.2488
-     ],
-     [
-      14,
-      0.2122
-     ],
-     [
-      16,
-      0.1847
-     ],
-     [
-      18,
-      0.1632
-     ],
-     [
-      20,
-      0.1462
-     ],
-     [
-      22,
-      0.1288
-     ],
-     [
-      25,
-      0.1152
-     ],
-     [
-      30,
-      0.1034
-     ],
-     [
-      35,
-      0.0969
-     ],
-     [
-      40,
-      0.0916
-     ],
-     [
-      44,
-      0.0861
-     ],
-     [
-      48,
-      0.0834
-     ],
-     [
-      50,
-      0.0836
-     ],
-     [
-      100,
-      0.086
-     ],
-     [
-      150,
-      0.0888
-     ],
-     [
-      200,
-      0.0972
-     ],
-     [
-      250,
-      0.1031
-     ],
-     [
-      300,
-      0.1082
-     ],
-     [
-      400,
-      0.1103
-     ],
-     [
-      500,
-      0.1115
-     ]
-    ]
+    "balance.skills.manaCost.share": 0.04
    }
   },
   {
-   "name": "E4",
+   "name": "share3",
    "set": {
-    "classes.0.statGives.endurance.armor": 3.3,
-    "classes.0.statGives.endurance.magicResist": 2.3,
-    "classes.1.statDamage": [
-     [
-      1,
-      0.1
-     ],
-     [
-      12,
-      0.0475
-     ],
-     [
-      16,
-      0.0568
-     ],
-     [
-      20,
-      0.064
-     ],
-     [
-      25,
-      0.0783
-     ],
-     [
-      30,
-      0.083
-     ],
-     [
-      35,
-      0.0841
-     ],
-     [
-      40,
-      0.083
-     ],
-     [
-      44,
-      0.0817
-     ],
-     [
-      48,
-      0.0735
-     ],
-     [
-      50,
-      0.0685
-     ],
-     [
-      100,
-      0.0728
-     ],
-     [
-      200,
-      0.0746
-     ],
-     [
-      300,
-      0.0746
-     ],
-     [
-      400,
-      0.0746
-     ],
-     [
-      500,
-      0.0746
-     ]
-    ],
-    "classes.4.statDamage": [
-     [
-      1,
-      0.09
-     ],
-     [
-      12,
-      0.0458
-     ],
-     [
-      16,
-      0.0587
-     ],
-     [
-      20,
-      0.071
-     ],
-     [
-      25,
-      0.088
-     ],
-     [
-      30,
-      0.0899
-     ],
-     [
-      35,
-      0.0894
-     ],
-     [
-      40,
-      0.0861
-     ],
-     [
-      44,
-      0.0816
-     ],
-     [
-      48,
-      0.0771
-     ],
-     [
-      50,
-      0.0719
-     ],
-     [
-      100,
-      0.0733
-     ],
-     [
-      200,
-      0.0753
-     ],
-     [
-      300,
-      0.0768
-     ],
-     [
-      400,
-      0.0776
-     ],
-     [
-      500,
-      0.078
-     ]
-    ],
-    "classes.4.statGives.will.magicResist": 2,
-    "classes.2.statDamage": [
-     [
-      1,
-      0.52
-     ],
-     [
-      5,
-      0.441
-     ],
-     [
-      8,
-      0.337
-     ],
-     [
-      10,
-      0.2885
-     ],
-     [
-      12,
-      0.2488
-     ],
-     [
-      14,
-      0.2122
-     ],
-     [
-      16,
-      0.1847
-     ],
-     [
-      18,
-      0.1632
-     ],
-     [
-      20,
-      0.1462
-     ],
-     [
-      22,
-      0.1295
-     ],
-     [
-      25,
-      0.1164
-     ],
-     [
-      30,
-      0.1045
-     ],
-     [
-      35,
-      0.0979
-     ],
-     [
-      40,
-      0.0926
-     ],
-     [
-      44,
-      0.087
-     ],
-     [
-      48,
-      0.0839
-     ],
-     [
-      50,
-      0.0836
-     ],
-     [
-      100,
-      0.086
-     ],
-     [
-      150,
-      0.0888
-     ],
-     [
-      200,
-      0.0972
-     ],
-     [
-      250,
-      0.1031
-     ],
-     [
-      300,
-      0.1082
-     ],
-     [
-      400,
-      0.1103
-     ],
-     [
-      500,
-      0.1115
-     ]
-    ],
-    "classes.3.statDamage": [
-     [
-      1,
-      0.3
-     ],
-     [
-      12,
-      0.2162
-     ],
-     [
-      14,
-      0.1846
-     ],
-     [
-      16,
-      0.1607
-     ],
-     [
-      18,
-      0.1429
-     ],
-     [
-      20,
-      0.1306
-     ],
-     [
-      22,
-      0.1213
-     ],
-     [
-      25,
-      0.1105
-     ],
-     [
-      30,
-      0.0976
-     ],
-     [
-      35,
-      0.0883
-     ],
-     [
-      40,
-      0.0805
-     ],
-     [
-      44,
-      0.0753
-     ],
-     [
-      48,
-      0.0736
-     ],
-     [
-      50,
-      0.0729
-     ],
-     [
-      100,
-      0.0771
-     ],
-     [
-      150,
-      0.0819
-     ],
-     [
-      200,
-      0.0957
-     ],
-     [
-      250,
-      0.1065
-     ],
-     [
-      300,
-      0.1149
-     ],
-     [
-      400,
-      0.1161
-     ],
-     [
-      500,
-      0.1173
-     ]
-    ]
+    "balance.skills.manaCost.share": 0.03
    }
   },
   {
-   "name": "E5",
+   "name": "share3d0",
    "set": {
-    "classes.0.statGives.endurance.armor": 3.2,
-    "classes.0.statGives.endurance.magicResist": 2.3,
-    "classes.1.statDamage": [
-     [
-      1,
-      0.1
-     ],
-     [
-      12,
-      0.0475
-     ],
-     [
-      16,
-      0.0568
-     ],
-     [
-      20,
-      0.064
-     ],
-     [
-      25,
-      0.0756
-     ],
-     [
-      30,
-      0.0801
-     ],
-     [
-      35,
-      0.0812
-     ],
-     [
-      40,
-      0.0801
-     ],
-     [
-      44,
-      0.0789
-     ],
-     [
-      48,
-      0.0721
-     ],
-     [
-      50,
-      0.0685
-     ],
-     [
-      100,
-      0.0728
-     ],
-     [
-      200,
-      0.0746
-     ],
-     [
-      300,
-      0.0746
-     ],
-     [
-      400,
-      0.0746
-     ],
-     [
-      500,
-      0.0746
-     ]
-    ],
-    "classes.4.statDamage": [
-     [
-      1,
-      0.09
-     ],
-     [
-      12,
-      0.0458
-     ],
-     [
-      16,
-      0.0587
-     ],
-     [
-      20,
-      0.071
-     ],
-     [
-      25,
-      0.0897
-     ],
-     [
-      30,
-      0.0915
-     ],
-     [
-      35,
-      0.0911
-     ],
-     [
-      40,
-      0.0877
-     ],
-     [
-      44,
-      0.0832
-     ],
-     [
-      48,
-      0.0778
-     ],
-     [
-      50,
-      0.0719
-     ],
-     [
-      100,
-      0.0733
-     ],
-     [
-      200,
-      0.0753
-     ],
-     [
-      300,
-      0.0768
-     ],
-     [
-      400,
-      0.0776
-     ],
-     [
-      500,
-      0.078
-     ]
-    ],
-    "classes.4.statGives.will.magicResist": 2,
-    "classes.2.statDamage": [
-     [
-      1,
-      0.52
-     ],
-     [
-      5,
-      0.441
-     ],
-     [
-      8,
-      0.337
-     ],
-     [
-      10,
-      0.2885
-     ],
-     [
-      12,
-      0.2488
-     ],
-     [
-      14,
-      0.2122
-     ],
-     [
-      16,
-      0.1847
-     ],
-     [
-      18,
-      0.1632
-     ],
-     [
-      20,
-      0.1462
-     ],
-     [
-      22,
-      0.1308
-     ],
-     [
-      25,
-      0.1189
-     ],
-     [
-      30,
-      0.1068
-     ],
-     [
-      35,
-      0.1
-     ],
-     [
-      40,
-      0.0946
-     ],
-     [
-      44,
-      0.0889
-     ],
-     [
-      48,
-      0.0847
-     ],
-     [
-      50,
-      0.0836
-     ],
-     [
-      100,
-      0.086
-     ],
-     [
-      150,
-      0.0888
-     ],
-     [
-      200,
-      0.0972
-     ],
-     [
-      250,
-      0.1031
-     ],
-     [
-      300,
-      0.1082
-     ],
-     [
-      400,
-      0.1103
-     ],
-     [
-      500,
-      0.1115
-     ]
-    ],
-    "classes.1.perClassLevel.hp": 5.5
-   }
+    "balance.skills.manaCost.share": 0.03
+   },
+   "drop": 0
   },
   {
-   "name": "E6",
+   "name": "share3d1",
    "set": {
-    "classes.0.statGives.endurance.armor": 3.3,
-    "classes.0.statGives.endurance.magicResist": 2.3,
-    "classes.1.statDamage": [
-     [
-      1,
-      0.1
-     ],
-     [
-      12,
-      0.0475
-     ],
-     [
-      16,
-      0.0568
-     ],
-     [
-      20,
-      0.064
-     ],
-     [
-      25,
-      0.0756
-     ],
-     [
-      30,
-      0.0801
-     ],
-     [
-      35,
-      0.0812
-     ],
-     [
-      40,
-      0.0801
-     ],
-     [
-      44,
-      0.0789
-     ],
-     [
-      48,
-      0.0721
-     ],
-     [
-      50,
-      0.0685
-     ],
-     [
-      100,
-      0.0728
-     ],
-     [
-      200,
-      0.0746
-     ],
-     [
-      300,
-      0.0746
-     ],
-     [
-      400,
-      0.0746
-     ],
-     [
-      500,
-      0.0746
-     ]
-    ],
-    "classes.4.statDamage": [
-     [
-      1,
-      0.09
-     ],
-     [
-      12,
-      0.0458
-     ],
-     [
-      16,
-      0.0587
-     ],
-     [
-      20,
-      0.071
-     ],
-     [
-      25,
-      0.0913
-     ],
-     [
-      30,
-      0.0932
-     ],
-     [
-      35,
-      0.0927
-     ],
-     [
-      40,
-      0.0893
-     ],
-     [
-      44,
-      0.0847
-     ],
-     [
-      48,
-      0.0785
-     ],
-     [
-      50,
-      0.0719
-     ],
-     [
-      100,
-      0.0733
-     ],
-     [
-      200,
-      0.0753
-     ],
-     [
-      300,
-      0.0768
-     ],
-     [
-      400,
-      0.0776
-     ],
-     [
-      500,
-      0.078
-     ]
-    ],
-    "classes.4.statGives.will.magicResist": 2,
-    "classes.2.statDamage": [
-     [
-      1,
-      0.52
-     ],
-     [
-      5,
-      0.441
-     ],
-     [
-      8,
-      0.337
-     ],
-     [
-      10,
-      0.2885
-     ],
-     [
-      12,
-      0.2488
-     ],
-     [
-      14,
-      0.2122
-     ],
-     [
-      16,
-      0.1847
-     ],
-     [
-      18,
-      0.1632
-     ],
-     [
-      20,
-      0.1462
-     ],
-     [
-      22,
-      0.1308
-     ],
-     [
-      25,
-      0.1189
-     ],
-     [
-      30,
-      0.1068
-     ],
-     [
-      35,
-      0.1
-     ],
-     [
-      40,
-      0.0946
-     ],
-     [
-      44,
-      0.0889
-     ],
-     [
-      48,
-      0.0847
-     ],
-     [
-      50,
-      0.0836
-     ],
-     [
-      100,
-      0.086
-     ],
-     [
-      150,
-      0.0888
-     ],
-     [
-      200,
-      0.0972
-     ],
-     [
-      250,
-      0.1031
-     ],
-     [
-      300,
-      0.1082
-     ],
-     [
-      400,
-      0.1103
-     ],
-     [
-      500,
-      0.1115
-     ]
-    ],
-    "classes.3.statDamage": [
-     [
-      1,
-      0.3
-     ],
-     [
-      12,
-      0.2162
-     ],
-     [
-      14,
-      0.1846
-     ],
-     [
-      16,
-      0.1607
-     ],
-     [
-      18,
-      0.1429
-     ],
-     [
-      20,
-      0.1306
-     ],
-     [
-      22,
-      0.1237
-     ],
-     [
-      25,
-      0.1151
-     ],
-     [
-      30,
-      0.1016
-     ],
-     [
-      35,
-      0.0919
-     ],
-     [
-      40,
-      0.0837
-     ],
-     [
-      44,
-      0.0783
-     ],
-     [
-      48,
-      0.075
-     ],
-     [
-      50,
-      0.0729
-     ],
-     [
-      100,
-      0.0771
-     ],
-     [
-      150,
-      0.0819
-     ],
-     [
-      200,
-      0.0957
-     ],
-     [
-      250,
-      0.1065
-     ],
-     [
-      300,
-      0.1149
-     ],
-     [
-      400,
-      0.1161
-     ],
-     [
-      500,
-      0.1173
-     ]
-    ]
-   }
-  },
-  {
-   "name": "E7",
-   "set": {
-    "classes.0.statGives.endurance.armor": 3.3,
-    "classes.0.statGives.endurance.magicResist": 2.5,
-    "classes.1.statDamage": [
-     [
-      1,
-      0.1
-     ],
-     [
-      12,
-      0.0475
-     ],
-     [
-      16,
-      0.0568
-     ],
-     [
-      20,
-      0.064
-     ],
-     [
-      25,
-      0.0756
-     ],
-     [
-      30,
-      0.0801
-     ],
-     [
-      35,
-      0.0812
-     ],
-     [
-      40,
-      0.0801
-     ],
-     [
-      44,
-      0.0789
-     ],
-     [
-      48,
-      0.0721
-     ],
-     [
-      50,
-      0.0685
-     ],
-     [
-      100,
-      0.0728
-     ],
-     [
-      200,
-      0.0746
-     ],
-     [
-      300,
-      0.0746
-     ],
-     [
-      400,
-      0.0746
-     ],
-     [
-      500,
-      0.0746
-     ]
-    ],
-    "classes.4.statDamage": [
-     [
-      1,
-      0.09
-     ],
-     [
-      12,
-      0.0458
-     ],
-     [
-      16,
-      0.0587
-     ],
-     [
-      20,
-      0.071
-     ],
-     [
-      25,
-      0.088
-     ],
-     [
-      30,
-      0.0899
-     ],
-     [
-      35,
-      0.0894
-     ],
-     [
-      40,
-      0.0861
-     ],
-     [
-      44,
-      0.0816
-     ],
-     [
-      48,
-      0.0771
-     ],
-     [
-      50,
-      0.0719
-     ],
-     [
-      100,
-      0.0733
-     ],
-     [
-      200,
-      0.0753
-     ],
-     [
-      300,
-      0.0768
-     ],
-     [
-      400,
-      0.0776
-     ],
-     [
-      500,
-      0.078
-     ]
-    ],
-    "classes.4.statGives.will.magicResist": 2,
-    "classes.2.statDamage": [
-     [
-      1,
-      0.52
-     ],
-     [
-      5,
-      0.441
-     ],
-     [
-      8,
-      0.337
-     ],
-     [
-      10,
-      0.2885
-     ],
-     [
-      12,
-      0.2488
-     ],
-     [
-      14,
-      0.2122
-     ],
-     [
-      16,
-      0.1847
-     ],
-     [
-      18,
-      0.1632
-     ],
-     [
-      20,
-      0.1462
-     ],
-     [
-      22,
-      0.1308
-     ],
-     [
-      25,
-      0.1189
-     ],
-     [
-      30,
-      0.1068
-     ],
-     [
-      35,
-      0.1
-     ],
-     [
-      40,
-      0.0946
-     ],
-     [
-      44,
-      0.0889
-     ],
-     [
-      48,
-      0.0847
-     ],
-     [
-      50,
-      0.0836
-     ],
-     [
-      100,
-      0.086
-     ],
-     [
-      150,
-      0.0888
-     ],
-     [
-      200,
-      0.0972
-     ],
-     [
-      250,
-      0.1031
-     ],
-     [
-      300,
-      0.1082
-     ],
-     [
-      400,
-      0.1103
-     ],
-     [
-      500,
-      0.1115
-     ]
-    ],
-    "classes.3.perClassLevel.hp": 13
-   }
-  },
-  {
-   "name": "E8",
-   "set": {
-    "classes.0.statGives.endurance.armor": 3.3,
-    "classes.0.statGives.endurance.magicResist": 2.5,
-    "classes.1.statDamage": [
-     [
-      1,
-      0.1
-     ],
-     [
-      12,
-      0.0475
-     ],
-     [
-      16,
-      0.0568
-     ],
-     [
-      20,
-      0.064
-     ],
-     [
-      25,
-      0.0769
-     ],
-     [
-      30,
-      0.0815
-     ],
-     [
-      35,
-      0.0827
-     ],
-     [
-      40,
-      0.0815
-     ],
-     [
-      44,
-      0.0803
-     ],
-     [
-      48,
-      0.0728
-     ],
-     [
-      50,
-      0.0685
-     ],
-     [
-      100,
-      0.0728
-     ],
-     [
-      200,
-      0.0746
-     ],
-     [
-      300,
-      0.0746
-     ],
-     [
-      400,
-      0.0746
-     ],
-     [
-      500,
-      0.0746
-     ]
-    ],
-    "classes.4.statDamage": [
-     [
-      1,
-      0.09
-     ],
-     [
-      12,
-      0.0458
-     ],
-     [
-      16,
-      0.0587
-     ],
-     [
-      20,
-      0.071
-     ],
-     [
-      25,
-      0.0897
-     ],
-     [
-      30,
-      0.0915
-     ],
-     [
-      35,
-      0.0911
-     ],
-     [
-      40,
-      0.0877
-     ],
-     [
-      44,
-      0.0832
-     ],
-     [
-      48,
-      0.0778
-     ],
-     [
-      50,
-      0.0719
-     ],
-     [
-      100,
-      0.0733
-     ],
-     [
-      200,
-      0.0753
-     ],
-     [
-      300,
-      0.0768
-     ],
-     [
-      400,
-      0.0776
-     ],
-     [
-      500,
-      0.078
-     ]
-    ],
-    "classes.4.statGives.will.magicResist": 2,
-    "classes.2.statDamage": [
-     [
-      1,
-      0.52
-     ],
-     [
-      5,
-      0.441
-     ],
-     [
-      8,
-      0.337
-     ],
-     [
-      10,
-      0.2885
-     ],
-     [
-      12,
-      0.2488
-     ],
-     [
-      14,
-      0.2122
-     ],
-     [
-      16,
-      0.1847
-     ],
-     [
-      18,
-      0.1632
-     ],
-     [
-      20,
-      0.1462
-     ],
-     [
-      22,
-      0.1308
-     ],
-     [
-      25,
-      0.1189
-     ],
-     [
-      30,
-      0.1068
-     ],
-     [
-      35,
-      0.1
-     ],
-     [
-      40,
-      0.0946
-     ],
-     [
-      44,
-      0.0889
-     ],
-     [
-      48,
-      0.0847
-     ],
-     [
-      50,
-      0.0836
-     ],
-     [
-      100,
-      0.086
-     ],
-     [
-      150,
-      0.0888
-     ],
-     [
-      200,
-      0.0972
-     ],
-     [
-      250,
-      0.1031
-     ],
-     [
-      300,
-      0.1082
-     ],
-     [
-      400,
-      0.1103
-     ],
-     [
-      500,
-      0.1115
-     ]
-    ],
-    "classes.0.statDamage": [
-     [
-      1,
-      0.11
-     ],
-     [
-      12,
-      0.12
-     ],
-     [
-      16,
-      0.135
-     ],
-     [
-      20,
-      0.15
-     ],
-     [
-      25,
-      0.1373
-     ],
-     [
-      30,
-      0.1155
-     ],
-     [
-      35,
-      0.1074
-     ],
-     [
-      40,
-      0.1033
-     ],
-     [
-      44,
-      0.1037
-     ],
-     [
-      48,
-      0.1095
-     ],
-     [
-      50,
-      0.1092
-     ],
-     [
-      70,
-      0.1184
-     ],
-     [
-      100,
-      0.1344
-     ],
-     [
-      150,
-      0.1564
-     ],
-     [
-      200,
-      0.1808
-     ],
-     [
-      250,
-      0.2016
-     ],
-     [
-      300,
-      0.2224
-     ],
-     [
-      350,
-      0.2272
-     ],
-     [
-      400,
-      0.2296
-     ],
-     [
-      500,
-      0.2328
-     ]
-    ]
-   }
+    "balance.skills.manaCost.share": 0.03
+   },
+   "drop": 1
   }
  ],
  "places": [
-  "duels"
+  "team",
+  "echo"
  ]
 }
