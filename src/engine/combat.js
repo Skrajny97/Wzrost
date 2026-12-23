@@ -3155,6 +3155,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (actor === lastActor && streak >= tuning.maxConsecutiveMoves) {
       actor = earliest(alive.filter((unit) => unit !== actor)) ?? actor;
     }
+    const ran = { actor: lastActor, streak };
     streak = actor === lastActor ? streak + 1 : 1;
     lastActor = actor;
     actions += 1;
@@ -3198,6 +3199,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       if (monarch && lands(monarch, actor, monarch.feat.freeze)) {
         log(() => ({ t, kind: 'stun', target: actor.id, label: monarch.feat.freezeLabel, hp: actor.hp, text: say(texts, 'frozenMove', actions, { target: actor.name }) }));
         actor.moves += 1;
+        // A lost move is no move of its own: the count of moves in a row
+        // stays where it stood, so after three moves of its rival the frozen
+        // unit is asked again (the audit of the duel's rules, 23.12.2026:
+        // the count began anew, and a rival of the Lodowy Król watched up to
+        // fifteen moves in a row).
+        ({ actor: lastActor, streak } = ran);
         continue;
       }
     }
