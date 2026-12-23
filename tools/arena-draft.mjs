@@ -138,6 +138,7 @@ export async function arena(query = null, params = []) {
       classId: row.class_id, level: row.level, xp: row.xp, classLevel: row.class_level, classXp: row.class_xp, points: statPoints(parse(row.points, {})), bonusPoints: row.bonus_points ?? 0,
       position: row.position, appearance: row.appearance, skin: row.skin ?? content.defaultSkin, skills: parse(row.skills, {}), evolution: row.evolution ?? null, professions: parse(row.professions, {}), ...(core && { core }),
     };
+    character.anew = Boolean(parse(row.points, {}).anew);
     character.gives = parse(row.prefs, {}).simple === true ? 'game' : parse(row.prefs, {}).autoPoints === true ? 'game' : 'player';
     if (parse(row.prefs, {}).simple === true) {
       character.simple = true;

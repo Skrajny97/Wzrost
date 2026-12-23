@@ -111,8 +111,14 @@ async function changes(people, content) {
   const groups = new Map();
   for (const { character, equipped } of people) {
     if (character.evolution && !content.evolutionsById[character.evolution]) continue;
-    const { gives, ...own } = character;
+    const { gives: chosen, anew, ...own } = character;
+    // Who has not given the points anew yet counts with all of them spread
+    // by the class, under either rules.
+    const gives = anew ? chosen : 'not yet';
+    if (!anew) own.points = {};
     const now = { ...own };
+    if (!anew || chosen === 'game') own.points = live.freePoints(own, old) > 0 ? live.autoDistribute(own, old) : own.points;
+    if (!anew) now.points = engine.autoDistribute(now, content);
     if (gives === 'game' && engine.spreadBefore(now, content)) now.points = {};
     if (gives === 'game' && engine.freePoints(now, content) > 0) now.points = engine.autoDistribute(now, content);
     const values = (one, with_, game) => with_.combatValues(one, equipped, game);
