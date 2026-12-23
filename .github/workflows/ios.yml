@@ -171,7 +171,7 @@ jobs:
           xcodebuild test-without-building -project ios/Insight.xcodeproj -scheme Insight -destination "id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/build" -only-testing:"$only" "$@" > "$log" 2>&1 || result=$?
           mkdir -p "$RUNNER_TEMP/film"
           grep -E '^ *t = ' "$log" | grep -viE 'typ(e|ing)' > "$RUNNER_TEMP/film/${only//\//-}-kroki.txt" || true
-          grep -E "^(PAGE|EFFECTS|MUSIC|FILM|▶︎)|Test Case .*(passed|failed)|error: -|Executed" "$log" | grep -v 'Type ' | cut -c1-400 | tee "$RUNNER_TEMP/film/${only//\//-}.txt" || true
+          grep -E "^(PAGE|EFFECTS|MUSIC|FILM|SHEET|▶︎)|Test Case .*(passed|failed)|error: -|Executed" "$log" | grep -v 'Type ' | cut -c1-400 | tee "$RUNNER_TEMP/film/${only//\//-}.txt" || true
           exit $result
           END
 
@@ -195,6 +195,12 @@ jobs:
         timeout-minutes: 15
         if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
         run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/FilmTests
+
+      # Only by hand: the mounts and the works, whole on every sheet.
+      - name: Arkusze klatek
+        timeout-minutes: 25
+        if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'arkusze' }}
+        run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/SheetsTests
 
       # Only by hand: the game added to the home screen from Safari.
       - name: Gra z ekranu początkowego

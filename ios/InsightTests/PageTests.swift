@@ -13,6 +13,16 @@ final class PageTests: XCTestCase {
     private static let music = "/audio/music/victory-v1.mp3"
     private static let picture = "/art/narrator/narrator.png"
 
+    /// The pictures of the server that a release drew anew: at first those of
+    /// the repository, then these.
+    private final class Replaced: @unchecked Sendable {
+        private let lock = NSLock()
+        private var files: [String: Data] = [:]
+        func set(_ path: String, _ data: Data) { lock.withLock { files[path] = data } }
+        func data(_ path: String) throws -> Data? { lock.withLock { files[path] } }
+    }
+    private let replaced = Replaced()
+
     private var folder: URL!
     private var window: UIWindow!
     private var webView: WKWebView!
@@ -40,7 +50,8 @@ final class PageTests: XCTestCase {
         configuration.websiteDataStore = .nonPersistent()
         configuration.allowsInlineMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
-        configuration.setURLSchemeHandler(ClientSchemeHandler(files: files) { try Data(contentsOf: Self.client.appending(path: String($0.dropFirst()))) }, forURLScheme: App.scheme)
+        let replaced = replaced
+        configuration.setURLSchemeHandler(ClientSchemeHandler(files: files) { try replaced.data($0) ?? Data(contentsOf: Self.client.appending(path: String($0.dropFirst()))) }, forURLScheme: App.scheme)
         configuration.userContentController.addScriptMessageHandler(Echo(), contentWorld: .page, name: Bridge.name)
         webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 300, height: 300), configuration: configuration)
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
@@ -100,6 +111,28 @@ final class PageTests: XCTestCase {
         XCTAssertGreaterThan(seen?["width"] as? Int ?? 0, 0)
         XCTAssertEqual(seen?["pixels"] as? Int, 4)
         XCTAssertGreaterThan(seen?["blob"] as? Int ?? 0, 0)
+    }
+
+    /// A sheet of frames has its frames and size in its address (sheetUrl in
+    /// scenes.js), so that after a release that draws it anew the page never
+    /// cuts the old picture, kept by the browser, by the new numbers. The app
+    /// finds the file all the same, and shows the new one there.
+    func testASheetDrawnAnew() async throws {
+        let size = { (address: String) in
+            try await self.run("const i = new Image(); i.src = '\(address)'; await i.decode(); return i.naturalWidth + '×' + i.naturalHeight") as? String
+        }
+        let path = "/art/scenes/mounts/horse.png"
+        let before = try await size("\(path)?24x139x119")
+        XCTAssertNotNil(before)
+        replaced.set(path, try Data(contentsOf: Self.client.appending(path: "art/scenes/mounts/bison.png")))
+        let after = try await size("\(path)?24x163x118")
+        XCTAssertNotEqual(before, after, "the old sheet under the new address")
+        let drawn = try await run("""
+            document.body.insertAdjacentHTML('beforeend', '<div id="sheet" style="width:10px;height:10px;background:url(\(path)?24x163x118)"></div>');
+            await new Promise((done) => setTimeout(done, 500));
+            return performance.getEntriesByType('resource').filter((one) => one.name.includes('horse.png')).length;
+            """)
+        print("SHEET before \(before ?? "-"), after \(after ?? "-"), at the old address \((try? await size("\(path)?24x139x119")) ?? "-"), entries \(drawn ?? "-")")
     }
 
     func testEffects() async throws {
