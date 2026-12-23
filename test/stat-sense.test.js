@@ -23,6 +23,7 @@ import {
   levelHp,
   ownStatsOf,
   playerCombatant,
+  pointSources,
   pointSpreadOf,
   statAsOf,
   statDamageOf,
@@ -59,6 +60,25 @@ const mainOf = (player) => playerCombatant(player, content).weapon.scaling;
 const few = (level) => balance.statRule.pointsPerLevel * Math.min(5, Math.ceil(level / 5));
 // How much stronger in a fight: the blows and what it stands, together.
 const strength = (player) => Math.log(exactPower(values(player), content));
+
+describe('where the points come from', () => {
+  test('a character level gives everybody 14 to give out, a class level none', () => {
+    for (const { character } of players(130)) {
+      const one = { ...character, bonusPoints: 3 };
+      assert.deepEqual(pointSources(one, content), { character: 14 * 129, class: 0, bonus: 3, total: 14 * 129 + 3 });
+    }
+  });
+
+  test('a class level gives two stats of the class, as many points to each class, more with each evolution', () => {
+    const sums = [4, 5, 6, 7, 8, 9];
+    const stage = (form) => (form.from ? 1 + stage(content.evolutionsById[form.from]) : 1);
+    for (const one of [...content.classes, ...content.evolutions]) {
+      const growth = Object.values(one.growth);
+      assert.equal(growth.length, 2, one.id);
+      assert.equal(growth.reduce((sum, value) => sum + value, 0), sums[one.classId ? stage(one) : 0], one.id);
+    }
+  });
+});
 
 describe('every statistic does something for every class', () => {
   test('the table names all the eight, each with its own effect, for every class and form', () => {
@@ -319,6 +339,13 @@ describe('nothing goes over the whole and nothing falls', () => {
       });
       assert.ok(Math.max(...bare) - Math.min(...bare) <= 1, `${level}: ${bare}`);
     }
+  });
+
+  test("the critical chance of a character goes by its own curve past the creatures' cap, a creature's by the cap", () => {
+    const { cap, slow } = balance.combat.critCurve;
+    const k = kValue(100, balance);
+    assert.equal(critChance({ critRating: k, critCurve: { cap, slow } }, 100, balance), cap / (1 + slow));
+    assert.equal(critChance({ critRating: k }, 100, balance), balance.combat.critCap / 2);
   });
 
   test('the effects that go by the points against K of the level are worth as much at every level', () => {

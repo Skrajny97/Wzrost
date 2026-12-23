@@ -34,12 +34,11 @@ describe('Moc', () => {
     const plus = (id, stat) => ({ ...sword, affixes: [...sword.affixes, { id, kind: 'suffix', stat, value: 40 }] });
     const now = gearPower(character, [sword], content);
     // Siła, which a warrior develops, and Intelekt, which it does not but
-    // which gives it resistance to magic (its sword does not use it): both
-    // raise the Moc.
+    // which strengthens its skills: both raise the Moc.
     assert.ok(gearPower(character, [plus('aurochs', 'strength')], content) > now);
     assert.ok(gearPower(character, [plus('spark', 'intellect')], content) > now);
-    // Mądrość strengthens a warrior's blows a little, as a stat of another
-    // class, and gives it mana, which no combat value of the Moc counts.
+    // Mądrość strengthens a warrior's potions and brings a little more HP
+    // back after a won fight, a small extra.
     const wise = gearPower(character, [plus('leshy', 'wisdom')], content);
     assert.ok(wise > now && wise < gearPower(character, [plus('aurochs', 'strength')], content));
   });

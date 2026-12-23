@@ -1,43 +1,34 @@
 // Poboczne statystyki (1218 B and D, the author 20.11.2026, both marked on
 // the review page at once; src/engine/side-stats.js): Siła or Intelekt the
-// weapons of a class or a form do not hit with. Side Siła gives 3 points of
-// maximum HP a point in every fight (one before 22.12.2026) and 1% more of the explorations'
-// resources for every 50 points, side Intelekt 4 of the Odporność na magię
-// a point (#193; a point of resistance to every element for every 2 points
-// before) and 1% more of the professions' XP for every 50 points, each
-// share at most 10% (balance.sideStats). In a fight, from the 50th level on,
-// each such point counts for a tenth (balance.statRule: a stat the class does
-// not live by), out of it whole. By the
+// weapons of a class or a form do not hit with. Outside the fights (D) side
+// Siła gives 1% more of the explorations' resources for every 50 points and
+// side Intelekt 1% more of the professions' XP, each share at most 10%
+// (balance.sideStats). In the fights (B) they gave HP and the Odporność na
+// magię until 23.12.2026; now side Siła strengthens the blows without a skill
+// and side Intelekt the skills (the class's table, stat-gives.js). By the
 // class or the form, never by the weapon held; a stat a form counts as
 // another (`as`) or its skills' stat (skillStat) is none.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { computeStats, createRng, extraValues, generateItem, playerCombatant, sideStatIds, sideStats, simulateHunt, statMagicResist, statShares } from '../src/engine/index.js';
+import { computeStats, createRng, extraValues, generateItem, givenShare, monsterCombatant, playerCombatant, sideStatIds, sideStats, simulateFight, simulateHunt, statGivesOf, statShares } from '../src/engine/index.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content, newCharacter } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
-// The game's data with the side stats giving nothing in the fights (B), or
-// nothing outside them (D).
-const withSide = (change) => ({ ...content, balance: { ...content.balance, sideStats: { ...content.balance.sideStats, ...change } } });
-const noFights = withSide({ strengthHp: 0, intellectResist: 0 });
-const noShares = withSide({ step: 0 });
+// The game's data with the side stats giving nothing outside the fights (D).
+const noShares = { ...content, balance: { ...content.balance, sideStats: { ...content.balance.sideStats, step: 0 } } };
 
 const points = { strength: 300, intellect: 300, vitality: 200 };
 const hero = (classId, overrides = {}) => newCharacter(classId, { level: 60, classLevel: 60, points, ...overrides });
 const unitOf = (character, data = content, equipped = [], extra = {}) => playerCombatant({ character, equipped, name: 'Mira', ...extra }, data);
-// The Odporność na magię of a side Intelekt's point (#193).
-const per = content.balance.sideStats.intellectResist;
-// The Odporność na magię Wola gives every class since 1587 A (9.12.2026,
-// balance.combat.magicResistPerStat), beside the side Intelekt's.
-const fromStats = (acting, level = 60) => statMagicResist(acting, level, content.balance).reduce((sum, part) => sum + part.value, 0);
-const hpPer = content.balance.sideStats.strengthHp;
+// The share more a character's points give of an effect that goes by them.
+const forceOf = (effect, character) => givenShare(effect, computeStats(character, [], content).totals, statGivesOf(character, content), character.level, content);
 
 describe('Poboczne statystyki (1218)', () => {
   test('the numbers in the data', () => {
-    assert.deepEqual(content.balance.sideStats, { strengthHp: 3, intellectResist: 4, per: 50, step: 0.01, cap: 0.1 });
+    assert.deepEqual(content.balance.sideStats, { per: 50, step: 0.01, cap: 0.1 });
   });
 
   test('by the class or the form: the weapon\'s stat, a stat counted as another and the skills\' stat are none', () => {
@@ -65,25 +56,42 @@ describe('Poboczne statystyki (1218)', () => {
     assert.deepEqual(ids('warrior', 'barbarian'), ['intellect']);
   });
 
-  test('B: side Siła gives 3 HP a point as it acts in a fight, side Intelekt 4 of the Odporność na magię', () => {
+  test('B: side Siła strengthens the blows without a skill, side Intelekt the skills, a point as much as the one before', () => {
     for (const classId of ['warrior', 'archer', 'mage', 'cleric', 'shadow']) {
-      const character = hero(classId);
-      const { acting } = computeStats(character, [], content);
+      const character = hero(classId, { skills: Object.fromEntries(content.skills.filter((skill) => skill.classId === classId && !skill.evolution).slice(0, 1).map((skill) => [skill.id, 5])) });
       const side = sideStatIds(character, content);
       const unit = unitOf(character);
-      const plain = unitOf(character, noFights);
-      // Rounded once, with the rest of the HP and of the resistance.
-      assert.ok(Math.abs(unit.maxHp - plain.maxHp - (side.includes('strength') ? acting.strength * hpPer : 0)) <= 1, classId);
-      assert.ok(Math.abs(unit.magicResist - (side.includes('intellect') ? acting.intellect * per : 0) - fromStats(acting)) <= 1, classId);
-      assert.equal(plain.magicResist, fromStats(acting), classId);
-      // The weapon's own stat gives as before.
-      assert.equal(unit.damageScale, plain.damageScale, classId);
+      assert.equal(unit.plainPower ?? 1, 1 + forceOf('plain', character), classId);
+      assert.equal(unit.skillPower, 1 + forceOf('skills', character), classId);
+      assert.equal((unit.plainPower ?? 1) > 1, side.includes('strength'), classId);
+      assert.equal(unit.skillPower > 1, side.includes('intellect'), classId);
+      // The weapon's own stat gives as before, and none of them HP or
+      // resistance.
+      const without = unitOf({ ...character, points: { ...character.points, ...Object.fromEntries(side.map((stat) => [stat, 0])) } });
+      for (const key of ['damageScale', 'maxHp', 'magicResist', 'armor']) assert.equal(unit[key], without[key], `${classId} ${key}`);
     }
   });
 
-  test('B: the Wielki Inkwizytor gets nothing', () => {
-    const character = hero('cleric', { level: 150, classLevel: 150, evolution: 'grand-inquisitor' });
-    assert.deepEqual(unitOf(character), unitOf(character, noFights));
+  test('B: in a fight the plain blows alone are as much stronger with side Siła, the skills alone with side Intelekt', () => {
+    const dealt = (points) => {
+      const character = hero('archer', { classLevel: 60, points: { dexterity: 300, vitality: 200, ...points }, skills: { 'aimed-shot': 1 } });
+      const foe = { ...monsterCombatant({ monsterId: 'boar', level: 60, id: 'e0', name: 'Wróg' }, content), hp: 1e7, maxHp: 1e7 };
+      const { events } = simulateFight({ allies: [unitOf(character)], enemies: [foe], rng: createRng('boczne'), content, record: true });
+      const hits = events.filter((event) => event.kind === 'hit' && event.actor === 'a0' && event.damage > 0);
+      const sum = (list) => list.reduce((all, event) => all + event.damage, 0) / list.length;
+      return { plain: sum(hits.filter((event) => !event.skill)), skill: sum(hits.filter((event) => event.skill)) };
+    };
+    const [none, strong, clever] = [dealt({}), dealt({ strength: 600 }), dealt({ intellect: 600 })];
+    assert.ok(strong.plain > 1.15 * none.plain, `${strong.plain} ${none.plain}`);
+    assert.ok(Math.abs(strong.skill / none.skill - 1) < 0.02, `${strong.skill} ${none.skill}`);
+    assert.ok(clever.skill > 1.12 * none.skill, `${clever.skill} ${none.skill}`);
+    assert.ok(Math.abs(clever.plain / none.plain - 1) < 0.02, `${clever.plain} ${none.plain}`);
+  });
+
+  test('B: the Wielki Inkwizytor, whose Intelekt is its Siła, gets nothing', () => {
+    const unit = unitOf(hero('cleric', { level: 150, classLevel: 150, evolution: 'grand-inquisitor' }));
+    assert.equal(unit.plainPower, undefined);
+    assert.equal(unit.skillPower, 1);
   });
 
   // The fists hit with the stat of the class's weapons since 23.12.2026, with
@@ -98,25 +106,22 @@ describe('Poboczne statystyki (1218)', () => {
     assert.equal(bare.weapon.scaling, 'intellect');
     assert.equal(armed.maxHp, bare.maxHp);
     assert.equal(armed.magicResist, bare.magicResist);
-    assert.ok(bare.maxHp > unitOf(character, noFights).maxHp);
+    assert.equal(armed.plainPower, bare.plainPower);
+    assert.ok(bare.plainPower > 1);
   });
 
-  test('B: from the stats with the potions\' shares, before the trait raises the resistance', () => {
-    const boosted = hero('warrior');
-    const { acting } = computeStats(boosted, [], content);
+  test('the resistance is the points\' of Wola with the potions\' shares, before the trait raises it', () => {
+    const boosted = hero('warrior', { points: { ...points, will: 200 } });
     const near = (one, other) => assert.ok(Math.abs(one - other) <= 3, `${one} ${other}`);
-    const unit = unitOf(boosted, content, [], { statBoost: { intellect: 0.5 } });
-    near(unit.magicResist, acting.intellect * 1.5 * per + fromStats(acting));
-    // A potion's Wola raises the resistance Wola gives the same way.
-    const willed = unitOf(boosted, content, [], { statBoost: { will: 0.5 } });
-    near(willed.magicResist, acting.intellect * per + fromStats({ ...acting, will: acting.will * 1.5 }));
-    // Opoka (the Strażnik's bulwark): +10% of the resistance, the side's and
-    // Wola's too.
-    const guardian = hero('warrior', { evolution: 'guardian' });
-    const share = content.evolutionsById.guardian.trait.params.resist;
-    const guarded = unitOf(guardian);
-    const own = computeStats(guardian, [], content).acting;
-    near(guarded.magicResist, (own.intellect * per + fromStats(own)) * (1 + share));
+    const own = (character, times = 1) => {
+      const { totals } = computeStats(character, [], content);
+      return Object.entries(statGivesOf(character, content)).reduce((sum, [stat, gives]) => sum + (gives.magicResist ?? 0) * totals[stat] * (stat === 'will' ? times : 1), 0);
+    };
+    near(unitOf(boosted).magicResist, own(boosted));
+    near(unitOf(boosted, content, [], { statBoost: { will: 0.5 } }).magicResist, own(boosted, 1.5));
+    // Opoka (the Strażnik's bulwark) raises all of it.
+    const guardian = hero('warrior', { evolution: 'guardian', points: { ...points, will: 200 } });
+    near(unitOf(guardian).magicResist, own(guardian) * (1 + content.evolutionsById.guardian.trait.params.resist));
   });
 
   test('D: 1% for every whole 50 points, at most 10%; nothing from a stat that is no side stat', () => {
@@ -154,18 +159,14 @@ describe('Poboczne statystyki (1218)', () => {
   test('the stats screen: what each side stat gives, and none for the Wielki Inkwizytor', () => {
     const warrior = hero('warrior', { points: { strength: 300, intellect: 600 } });
     const shares = statShares(warrior, [], content);
-    const { totals, acting } = computeStats(warrior, [], content);
-    const intellect = totals.intellect;
-    const resist = Math.round(acting.intellect * per);
-    assert.equal(shares.intellect.resist, resist);
+    const { totals } = computeStats(warrior, [], content);
+    assert.ok(Math.abs(shares.intellect.skillPower - forceOf('skills', warrior)) < 1e-9);
     assert.equal(shares.intellect.professionXp, 0.1);
+    assert.equal(shares.intellect.resist, undefined);
     assert.equal(shares.strength.resources, undefined);
+    assert.equal(shares.strength.plain, undefined);
     const side = extraValues(warrior, [], content).side;
-    assert.deepEqual(side.ids, ['intellect']);
-    assert.deepEqual([side.strength, side.intellect, side.hp, side.resist], [0, intellect, 0, resist]);
-    // A point as it acts at this level: a tenth of the rule's.
-    const { others } = content.balance.statRule;
-    assert.deepEqual(side.rule, { ...content.balance.sideStats, strengthHp: hpPer * others, intellectResist: per * others });
+    assert.deepEqual(side, { ids: ['intellect'], strength: 0, intellect: totals.intellect, resources: 0, professionXp: 0.1, rule: content.balance.sideStats });
     const inquisitor = hero('cleric', { level: 150, classLevel: 150, evolution: 'grand-inquisitor' });
     assert.deepEqual(extraValues(inquisitor, [], content).side.ids, []);
   });

@@ -3,7 +3,7 @@
 // stat gives in them now. Chances and reductions are measured against an
 // opponent of the character's own level.
 
-import { playerCombatant } from './combatant.js';
+import { isWise, playerCombatant } from './combatant.js';
 import { coreEffects } from './core.js';
 import { evolutionOf } from './evolutions.js';
 import { gearKey } from './gear.js';
@@ -20,7 +20,7 @@ import { computeStats } from './stats.js';
 /**
  * @typedef {{ damageMin: number, damageMax: number, damage: number, reduction: number, dodge: number, crit: number, effectResist: number,
  *   speed: number, maxHp: number, mana: number, regen: number, recovery: number, plain: number, skillPower: number, potions: number, magicResist: number, armorPierce: number,
- *   spell: number, critPower: number, wisdomForce: number, shield: number, form: number }} CombatValues
+ *   spell: number, critPower: number, wisdomForce: number, healing: number, shield: number, form: number }} CombatValues
  */
 /** @typedef {'damage' | 'plain' | 'skillPower' | 'wisdomForce' | 'reduction' | 'dodge' | 'armorPierce' | 'crit' | 'critPower' | 'effectResist' | 'speed' | 'maxHp' | 'mana' | 'regen' | 'recovery' | 'potions'} ValueKey */
 /** @typedef {ValueKey | 'resist' | 'resources' | 'professionXp'} ShareKey */
@@ -74,8 +74,10 @@ export function combatValues(character, equipped, content) {
     spell: weaponSpell(unit, balance),
     // The share more its Mądrość gives its skills' heals and shields.
     wisdomForce: unit.wisdomForce ?? 0,
-    // What the Moc counts beside them (exactPower): the damage its mana
-    // shield holds, and how much its form's skills and trait add.
+    // What the Moc counts beside them (exactPower): that share where the
+    // unit has a heal or a shield to strengthen, the damage its mana shield
+    // holds, and how much its form's skills and trait add.
+    healing: unit.skills.some((/** @type {{ params?: Record<string, any> }} */ skill) => isWise(skill.params)) ? (unit.wisdomForce ?? 0) : 0,
     shield: manaShield(unit),
     form: formPower(character.evolution, content),
   };
@@ -142,15 +144,23 @@ export const weaponSpell = (unit, balance) => (unit.weapon?.category === 'magica
 // a mana shield counts as the HP it is in a fight, and the skills and the
 // trait of the form as much as they add (`form`): without them a Mag who
 // became an Arkanista, whose summons do its work, saw its Moc fall by a
-// fifth, and no evolution raised anybody's.
+// fifth, and no evolution raised anybody's. And every point counts by what
+// it gives (stat-gives.js): the plain blows and the skills half and half,
+// the heals, the HP that comes back after a won fight and the potions a
+// little, as they work outside a duel or in a part of the fights alone.
 /**
- * @param {Pick<CombatValues, 'damage' | 'crit' | 'speed' | 'skillPower' | 'reduction' | 'magicResist' | 'dodge' | 'maxHp'> & { plain?: number, spell?: number, critPower?: number, shield?: number, form?: number }} values
+ * @param {Pick<CombatValues, 'damage' | 'crit' | 'speed' | 'skillPower' | 'reduction' | 'magicResist' | 'dodge' | 'maxHp'> & { plain?: number, spell?: number, critPower?: number, healing?: number, recovery?: number, potions?: number, shield?: number, form?: number }} values
  * @param {Content} content
  * @returns {number}
  */
 export function powerOf(values, content) {
   return Math.round(exactPower(values, content));
 }
+
+// How much of the toughness the stronger heals, the HP back after a fight and
+// the stronger potions are, each by its own share: from explorations fought
+// with points of Mądrość and with as many of the main stat (23.12.2026).
+const MENDS = { healing: 0.15, recovery: 1, potions: 0.1 };
 
 // The Moc before it is rounded, for what changes it by less than a whole
 // (the Rdzeń's Artefakty and their upgrades, core-power.js).
@@ -162,7 +172,8 @@ export function powerOf(values, content) {
 export function exactPower(values, content) {
   const attack = values.damage * (1 + values.crit * (values.critPower ?? content.balance.combat.critMultiplier - 1)) * values.speed * (((values.plain ?? 1) + values.skillPower) / 2) * (values.spell ?? 1);
   const taken = Math.max(0.05, 0.5 * (1 - values.reduction) * (1 - values.dodge) + 0.5 * (1 - values.magicResist));
-  return (values.form ?? 1) * Math.sqrt((attack * (values.maxHp + (values.shield ?? 0))) / taken);
+  const mended = 1 + MENDS.healing * (values.healing ?? 0) + MENDS.recovery * (values.recovery ?? 0) + MENDS.potions * (values.potions ?? 0);
+  return (values.form ?? 1) * Math.sqrt((attack * (values.maxHp + (values.shield ?? 0)) * mended) / taken);
 }
 
 // The gear as Moc counts it: every item's numbers final (its upgrade,
@@ -560,6 +571,8 @@ const shown = {
   mana: Math.round,
   regen: (value) => Math.round(value * 100) / 100,
   recovery: percent,
+  plain: percent,
+  potions: percent,
 };
 
 /** @param {number} value */
@@ -595,7 +608,7 @@ export function valueChanges(now, after) {
 // On the trial fights of 1698 the attributes the class develops alone told
 // the winner of 82 duels in 100, all the attributes of 92.
 /** @type {(keyof CombatValues)[]} */
-const FIGHT = ['damage', 'crit', 'critPower', 'speed', 'skillPower', 'spell', 'reduction', 'magicResist', 'dodge', 'maxHp', 'shield'];
+const FIGHT = ['damage', 'plain', 'crit', 'critPower', 'speed', 'skillPower', 'spell', 'reduction', 'magicResist', 'dodge', 'maxHp', 'healing', 'recovery', 'potions', 'shield'];
 
 /**
  * @param {CombatValues} now The combat values before (combatValues).
