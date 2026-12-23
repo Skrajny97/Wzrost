@@ -4,7 +4,7 @@
 
 import { coreEffects } from './core.js';
 import { evolutionOf, perClassLevelOf } from './evolutions.js';
-import { budget, cappedChance, creatureMagicResist, damageScale, levelHp, maxHp, maxMana, potionBonus, speed, statBlend, statDamageShare, statForce, statRule, weaponDamage } from './formulas.js';
+import { budget, cappedChance, creatureMagicResist, damageScale, levelHp, maxHp, maxMana, potionBonus, ruleShare, speed, statBlend, statDamageShare, statForce, weaponDamage } from './formulas.js';
 import { gearElementOf, gearKey, statAsOf, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
 import { imbueShare, upgradedItem, wornNow } from './items.js';
 import { gearLevel, midGameShare } from './progression.js';
@@ -136,7 +136,7 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   // level gives a class that lives without Mądrość, and the speed of a
   // character that lives without Zręczność (levelMana and ownSpeed in
   // classes.json; the Gladiator's line lives by it, so it has none).
-  const { share: ruled } = statRule(character.level, balance);
+  const { share: ruled } = ruleShare(character.level, balance);
   const ownSpeed = ruled > 0 && cls.ownSpeed && !ownStatsOf(character, content).includes(agile) ? ruled * cls.ownSpeed : 0;
   const manaMax = maxMana(totals.wisdom, character.classLevel, perClassLevel, balance) + Math.round(ruled * (cls.levelMana ?? 0) * character.level);
   // Mądrość strengthens every blow, heal and shield, Percepcja the critical

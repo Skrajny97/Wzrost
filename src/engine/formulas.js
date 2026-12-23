@@ -108,28 +108,85 @@ export function creatureMagicResist(monster, level, balance) {
 // stat the character does not live by counts for (ownStatsOf in stats.js);
 // `hp`, `armor` and `magicResist`, what a point of each stat gives. Without
 // the rule in the data, as before it.
+//
+// A character's numbers ask for the rule a few thousand times in one request
+// (every item of the bag is tried on, statParts and statForce each time), so
+// each asks only for its part: ruleShare for `share` and `others`, statWorth
+// for one of the three tables. statRule gives all of it at once, built of
+// the same two.
 /**
+ * @typedef {'hp' | 'armor' | 'magicResist'} StatKind
  * @typedef {{ share: number, others: number, hp: Record<string, number>, armor: Record<string, number>, magicResist: Record<string, number> }} StatRule
  */
+
+/** @param {Balance} balance */
+const ruleOf = (balance) => /** @type {Record<string, any> | undefined} */ (/** @type {any} */ (balance).statRule);
+
+// How much of the rule acts at the level, and what a point of a stat the
+// character does not live by counts for there.
+/**
+ * @param {number} level
+ * @param {Balance} balance
+ * @returns {{ share: number, others: number }}
+ */
+export function ruleShare(level, balance) {
+  const rule = ruleOf(balance);
+  if (!rule) return { share: 0, others: 1 };
+  const share = clamp((level - rule.fromLevel) / Math.max(1, rule.fullLevel - rule.fromLevel), 0, 1);
+  return { share, others: share === 1 ? rule.others : 1 - share * (1 - rule.others) };
+}
+
+// `share` of the way from what the points gave before the rule (`from`) to
+// what they give by it (`to`), stat by stat, `from`'s stats first.
+/**
+ * @param {Record<string, number>} from
+ * @param {Record<string, number>} to
+ * @param {number} share
+ */
+function mixed(from, to, share) {
+  /** @type {Record<string, number>} */
+  const out = {};
+  for (const stat of Object.keys(from)) out[stat] = (from[stat] ?? 0) + share * ((to[stat] ?? 0) - (from[stat] ?? 0));
+  for (const stat of Object.keys(to)) if (!Object.hasOwn(out, stat)) out[stat] = (from[stat] ?? 0) + share * ((to[stat] ?? 0) - (from[stat] ?? 0));
+  return out;
+}
+
+// What a point of each stat gave of one kind before the rule, and gives up to
+// its first level.
+/**
+ * @param {StatKind} kind
+ * @param {Balance} balance
+ * @returns {Record<string, number>}
+ */
+function startWorth(kind, balance) {
+  // The points put more into Witalność than before the rule, so each gives
+  // less from the first level on, and the start is as hard as it was.
+  if (kind === 'hp') return { vitality: ruleOf(balance)?.hp.vitality ?? balance.character.hpPerVitality };
+  if (kind === 'armor') return { endurance: balance.combat.armorPerEndurance };
+  return /** @type {Record<string, number>} */ (balance.combat.magicResistPerStat ?? {});
+}
+
+// What a point of each stat gives of one kind (the HP, the Pancerz or the
+// Odporność na magię) at the level.
+/**
+ * @param {StatKind} kind
+ * @param {number} level
+ * @param {Balance} balance
+ * @returns {Record<string, number>}
+ */
+export function statWorth(kind, level, balance) {
+  const rule = ruleOf(balance);
+  const start = startWorth(kind, balance);
+  return rule ? mixed(start, rule[kind], ruleShare(level, balance).share) : start;
+}
+
 /**
  * @param {number} level
  * @param {Balance} balance
  * @returns {StatRule}
  */
 export function statRule(level, balance) {
-  const rule = /** @type {Record<string, any> | undefined} */ (/** @type {any} */ (balance).statRule);
-  const start = {
-    // The points put more into Witalność than before the rule, so each gives
-    // less from the first level on, and the start is as hard as it was.
-    hp: { vitality: rule?.hp.vitality ?? balance.character.hpPerVitality },
-    armor: { endurance: balance.combat.armorPerEndurance },
-    magicResist: /** @type {Record<string, number>} */ (balance.combat.magicResistPerStat ?? {}),
-  };
-  if (!rule) return { share: 0, others: 1, ...start };
-  const share = clamp((level - rule.fromLevel) / Math.max(1, rule.fullLevel - rule.fromLevel), 0, 1);
-  /** @param {Record<string, number>} from @param {Record<string, number>} to */
-  const mix = (from, to) => Object.fromEntries([...new Set([...Object.keys(from), ...Object.keys(to)])].map((stat) => [stat, (from[stat] ?? 0) + share * ((to[stat] ?? 0) - (from[stat] ?? 0))]));
-  return { share, others: share === 1 ? rule.others : 1 - share * (1 - rule.others), hp: mix(start.hp, rule.hp), armor: mix(start.armor, rule.armor), magicResist: mix(start.magicResist, rule.magicResist) };
+  return { ...ruleShare(level, balance), hp: statWorth('hp', level, balance), armor: statWorth('armor', level, balance), magicResist: statWorth('magicResist', level, balance) };
 }
 
 // Mądrość strengthens the blows, the heals and the shields, and Percepcja
@@ -142,7 +199,7 @@ export function statRule(level, balance) {
  * @param {Balance} balance
  */
 export function statForce(points, level, balance) {
-  return (statRule(level, balance).share * Math.max(0, points)) / kValue(level, balance);
+  return (ruleShare(level, balance).share * Math.max(0, points)) / kValue(level, balance);
 }
 
 // A character's chance of a critical hit (and a companion's and an echo's)
@@ -238,8 +295,8 @@ export function maxHp(fromStats, classLevel, perClassLevel, balance, fromLevel =
  * @param {Balance} balance
  */
 export function levelHp(level, cls, balance) {
-  const rule = /** @type {Record<string, any> | undefined} */ (/** @type {any} */ (balance).statRule);
-  return rule ? statRule(level, balance).share * (cls.levelHp ?? 0) * level * (1 + level / rule.levelHpDouble) : 0;
+  const rule = ruleOf(balance);
+  return rule ? ruleShare(level, balance).share * (cls.levelHp ?? 0) * level * (1 + level / rule.levelHpDouble) : 0;
 }
 
 // Mana grows with Wisdom and, so that every class can use its skills, with

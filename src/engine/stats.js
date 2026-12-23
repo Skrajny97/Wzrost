@@ -4,7 +4,7 @@
 
 import { coreEffects } from './core.js';
 import { classSpans, evolutionOf, levelsIn } from './evolutions.js';
-import { statRule } from './formulas.js';
+import { ruleShare, statWorth } from './formulas.js';
 import { autoPointsOf, gearKey, statAsOf } from './gear.js';
 import { baseResist, elementResistOf, upgradedItem, wornNow } from './items.js';
 import { professionStats } from './professions.js';
@@ -33,7 +33,7 @@ import { professionStats } from './professions.js';
  * @returns {{ id: string, value: number }[]}
  */
 export function statParts(kind, acting, level, balance) {
-  return Object.entries(statRule(level, /** @type {any} */ (balance))[kind]).map(([id, per]) => ({ id, value: (acting[id] ?? 0) * per }));
+  return Object.entries(statWorth(kind, level, /** @type {any} */ (balance))).map(([id, per]) => ({ id, value: (acting[id] ?? 0) * per }));
 }
 
 /**
@@ -70,7 +70,7 @@ export function ownStatsOf(character, content) {
  * @returns {Record<string, number>}
  */
 function actingStats(character, totals, content) {
-  const { others } = statRule(character.level, content.balance);
+  const { others } = ruleShare(character.level, content.balance);
   if (others === 1) return totals;
   const own = ownStatsOf(character, content);
   return Object.fromEntries(Object.entries(totals).map(([stat, points]) => [stat, own.includes(stat) ? points : points * others]));

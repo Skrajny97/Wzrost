@@ -7,7 +7,7 @@ import { playerCombatant } from './combatant.js';
 import { coreEffects } from './core.js';
 import { evolutionOf } from './evolutions.js';
 import { gearKey } from './gear.js';
-import { armorPierce, armorPierceShare, cappedChance, critChance, reduction, spellPower, statRule } from './formulas.js';
+import { armorPierce, armorPierceShare, cappedChance, critChance, reduction, ruleShare, spellPower } from './formulas.js';
 import { itemLines, upgradedItem } from './items.js';
 import { regenPerMinute } from './progression.js';
 import { sideStats } from './side-stats.js';
@@ -337,7 +337,7 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
   const step = feat?.kind === 'shadowStep' ? (feat.dodge ?? 0) : 0;
   /** @param {{ rating: number, chance: number, cap: number }} plain */
   const dodgeOf = (plain) => (step ? { ...plain, chance: Math.min(0.95, plain.chance + step), cap: plain.cap + step } : plain);
-  const { others } = statRule(level, balance);
+  const { others } = ruleShare(level, balance);
   const armorParts = statParts('armor', acting, level, balance);
   /** @param {string} stat */
   const armorOf = (stat) => Math.round(armorParts.find((part) => part.id === stat)?.value ?? 0);
