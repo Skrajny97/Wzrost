@@ -21874,3 +21874,11 @@ Zgłoszenie gracza (poz. 303) przekazane przez autora: „Robiłem przemianę ma
 1. **Nic nie ginie.** Materiał zlecony na Stole rozbiórki od razu znika z Plecaka i czeka w kolejce Stołu, a kamienie i inne towary ze Skrzyni Konta liczą się w warsztatach razem z tymi z Plecaka. Plecak nie mówił ani o jednym, ani o drugim, a przy pustej kieszeni pisał „Nie masz jeszcze…”.
 2. **Teraz** nad zawartością kieszeni stoi „W kolejce Stołu rozbiórki: 120 szt.” (tylko przy Materiałach) i „W Skrzyni Konta: 12 450 szt.” (przy Materiałach, Częściach, Ziołach, Miksturach, Minerałach i Spiżarni). Stuknięcie prowadzi do Stołu albo do Skrzyni. Pusta kieszeń, której towary leżą gdzie indziej, mówi „Ta kieszeń plecaka jest pusta.”
 3. **Kod:** `elsewhere` i `emptyPocket` w `src/client/screens/character.js`, `chestPieces` w `src/client/chest-goods.js`. **Test:** `test/pocket-elsewhere-page.test.js`. Obejrzane na 320, 390 i 1366 px.
+
+## Kropka w zakładkach Encyklopedii (0.8.63, 23.12.2026)
+
+Zgłoszenie gracza (poz. 18) przekazane przez autora: „mam kropkę w encyklopedii po pokonaniu bossa pod bramą ale nie mam czego dotyczy”.
+
+1. **Przyczyna.** Zakładka z czekającą skrzynią miała kropkę w prawym górnym rogu. Na telefonie róg „Materiałów” leży pod boczną zakładką graczy online, więc na książce świeciła kropka, a w zakładkach nie było widać żadnej.
+2. **Teraz** zakładka z czekającą skrzynią ma złotą ramkę, złoty napis i kropkę pośrodku u góry, gdzie boczne zakładki nie sięgają.
+3. **Kod:** `.encyclopedia-tab--ready` w `src/client/styles.css`. Obejrzane na 320, 412, 1366 i 1920 px.

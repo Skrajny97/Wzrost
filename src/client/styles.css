@@ -16275,14 +16275,23 @@ button.farm-plot {
   letter-spacing: 0.04em;
 }
 
-/* A chest waits behind the tab: a gold dot in its corner. */
+/* A chest waits behind the tab: the tab in gold with a dot in the middle of
+   its top. In the corner the dot of the right column lay under the tabs at
+   the edge of the game (.edge-tabs) and a player saw a dot on the book with
+   nothing to show what it was about (23.12.2026). */
+.encyclopedia-tabs .encyclopedia-tab--ready {
+  box-shadow: inset 0 0 0 1px var(--gold);
+  color: var(--gold);
+}
+
 .encyclopedia-tab--ready::after {
   content: '';
   position: absolute;
   top: 5px;
-  right: 5px;
-  width: 8px;
-  height: 8px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
   border-radius: 50%;
   background: var(--gold);
 }
