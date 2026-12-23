@@ -3884,6 +3884,7 @@ Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symul
 4. **Wiek** (D2 B): 18+, bo udawany hazard jest „często”. Odpowiedzi są z tabeli w instrukcji App Store. Brakujący szczegół: na nowsze pytanie o dojrzałe lub sugestywne tematy odpowiadamy „rzadko”, bo w zdarzeniach są wybory moralne. Nie zmienia to wieku.
 5. **Teksty karty** (`tools/app-store-texts.mjs`, zadania `texts-look` i `texts`): nazwa, podtytuł, opisy, słowa kluczowe i adresy z instrukcji App Store, kategoria gry (RPG i przygodowe), cena 0 zł i wydanie dopiero na słowo autora. Innej nazwy gry, która już stoi u Apple, narzędzie nie rusza. Prawa autorskie i kontakt wpisuje autor, bo jest w nich jego nazwisko.
 6. **Zrzuty ekranu** (`tools/app-store-screens.mjs`, zadania `screens-look` i `screens`): po 8 na język, 1290 × 2796 px, z `tools/app-store-screens/`. Pliki trafiają tam dopiero, gdy autor przyjmie je na stronie ocen, a bez nich narzędzie nic nie wysyła. Kolejność to numer w nazwie pliku. Zrzutów dodanych ręcznie w App Store Connect narzędzie nie rusza. Nie ma na nich Salonu Gier, bo mają pasować dla każdego wieku, ani zimowego wyglądu.
+7. **Wersja do TestFlight** (`.github/workflows/testflight.yml`, zadanie `send`) powstaje z `main`, nigdy z gałęzi roboczej, i tylko wtedy, gdy `main` to ta sama gra, którą mają gracze (`/api/health`). Gdy wdrożenie jeszcze trwa albo się nie udało, zadanie się zatrzymuje, zanim cokolwiek zbuduje.
 
 ## Aplikacja na iPhone’a: logowanie, powiadomienia i zakupy (etap 3, 22.12.2026, wyłączone)
 
