@@ -88,6 +88,12 @@ final class FilmTests: XCTestCase {
             try game.type(account.login, into: "#login-identifier")
             try game.type(account.password, into: "#login-password")
             game.app.typeText("\n")
+            // A Mac that stands still breaks the connection at times: then
+            // once more, as the page itself asks for.
+            for _ in 0..<4 where (try? game.wait(for: "#view-game:not([hidden])", seconds: 45)) == nil {
+                game.hideKeyboard()
+                if game.shows("#login-form button[type=submit]") { try? game.tap("#login-form button[type=submit]", seconds: 10) }
+            }
             try game.wait(for: "#view-game:not([hidden])")
             game.rest(1.5)
             game.closeWindows(quiet: 1)

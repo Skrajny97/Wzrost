@@ -16,6 +16,11 @@ final class StoreTests: XCTestCase {
         session.resetToDefaultState()
         session.clearTransactions()
         session.disableDialogs = true
+        // On a busy Mac the stand-in's store wakes up slowly, and whoever asks
+        // first finds nothing in it.
+        for _ in 0..<40 where (try? await Product.products(for: Store.packs))?.isEmpty ?? true {
+            try await Task.sleep(for: .seconds(2))
+        }
     }
 
     func testThePacksWithTheirPrices() async throws {
@@ -34,7 +39,7 @@ final class StoreTests: XCTestCase {
     /// the points, as after a closed app; then gone.
     func testAPurchaseWaitsForTheServer() async throws {
         let bought = await Store.shared.buy("ps_500", order: order)
-        XCTAssertEqual(bought["product"], "ps_500")
+        XCTAssertEqual(bought["product"], "ps_500", "the answer: \(bought["result"] ?? "none")")
         XCTAssertEqual(bought["order"], order)
         let number = try XCTUnwrap(bought["transaction"])
         let before = await Store.shared.unfinished()
