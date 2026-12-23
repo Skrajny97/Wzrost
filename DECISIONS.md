@@ -3674,7 +3674,7 @@ Po słowach autora „ja chcę Fallout Shelter z motywami Stardew Valley a nie n
 10. **Sceny z wyborem** (dwanaście przyjętych, po jednej na osobę) otwierają się przy swoich sercach, jedna dziennie. Mistrzowie na razie tylko proszą. Ich siedem rozdziałów z `settlement.json` nie jest scenami polany.
 11. **Praca za kłopoty wyrównana:** minuta pracy daje o jedną dziesiątą więcej (11 / 15,4 / 22 minuty na dobę), jedzenie 0,66 i narzędzia 0,55 na minutę. Bez tego kłopoty, prośby i strach Gniewka spowalniały budowy prawie dwa razy.
 12. **Liczby z prawdziwego silnika** (`tools/brotherhood-place-sim.mjs`, poziom 120, dwie minuty dziennie): budowy 8 po miesiącu, 19 po trzech, 33 po pół roku, wszystkie 44 przed końcem dziewiątego miesiąca. Przywileje: 3 po 23 dniach, 6 po 71, 9 po 155, 16 po roku, wszystkie 30 po dwóch latach. Towar: 0,9% dnia po miesiącu, 2,3% po trzech, 4,3% po pół roku, 7% po roku, najwyżej 9,5%.
-13. **Rysunki:** wilk, domowik i kruk są z gry. Chłopiec, domokrążca, koza, mysz i studnia są nowe (czekają na ocenę autora). Mysz zmniejszona ręcznie o połowę, bo wyszła wielka jak pies. Ogień, wodę, pianę, piwo, krople, pszczoły, lód i zmorę rysuje kod, piksel po pikselu, jak iskry w Kuźni.
+13. **Rysunki:** wilk, domowik i kruk są z gry. Chłopiec, domokrążca, koza, mysz i studnia są nowe (3362-A do E, przyjęte bez uwag 23.12.2026). Mysz zmniejszona ręcznie o połowę, bo wyszła wielka jak pies. Ogień, wodę, pianę, piwo, krople, pszczoły, lód i zmorę rysuje kod, piksel po pikselu, jak iskry w Kuźni.
 
 **Krok trzeci w kodzie: wóz i drogi** (`src/engine/brotherhood-roads.js`, wóz w `brotherhood-work.js`, słowa w `data/brotherhood-words.json`). Szczegóły, których nie było w opisie:
 
@@ -3688,7 +3688,7 @@ Po słowach autora „ja chcę Fallout Shelter z motywami Stardew Valley a nie n
 8. **Godziny próśb liczy zegar.** Przy okazji poprawiony błąd z kroku drugiego: samo częste zaglądanie przyspieszało prośby typu „pracujcie przez dobę razem”.
 9. **Liczby z prawdziwego silnika** (poziom 120, dwie minuty dziennie): budowy 7 po miesiącu, 22 po trzech, 41 po pół roku, wszystkie 44 po ośmiu miesiącach. Towar 0,6% dnia po miesiącu, 2,7% po trzech, 5,3% po pół roku, 7,3% po roku. Przywileje dębu: 3 po 25 dniach, 6 po 69, 9 po 171, 16 po 374, wszystkie 30 po 823.
 
-**Krok czwarty w kodzie: droga chaty, nauka u mistrza, izba pod opieką** (`src/engine/brotherhood-ways.js`, przyciski w `src/client/huts-view.js`). Osiem dróg (3366) i słowa (3367) czekają na ocenę autora. Szczegóły, których nie było w opisie:
+**Krok czwarty w kodzie: droga chaty, nauka u mistrza, izba pod opieką** (`src/engine/brotherhood-ways.js`, przyciski w `src/client/huts-view.js`). Osiem dróg (3366) i słowa (3367) autor przyjął bez uwag 23.12.2026. Szczegóły, których nie było w opisie:
 
 1. **Droga chaty** czeka, gdy stoją wszystkie cztery izby: znak nad dachem, dwie karty obok siebie i osobny przycisk „Wybierz na zawsze”. Szyld drogi zawiśnie na chacie, gdy autor przyjmie drogi i powstaną rysunki. Bez nich ekran działa tak samo.
 2. **Odrzucona droga to sprawa samych danych:** nazwa i słowa w `data/brotherhood-words.json`, działanie w `data/brotherhood-place.json`. Chata, której zostaje mniej niż dwie drogi, nie pyta o wybór, a kto wybrał usuniętą, wybiera jeszcze raz.
@@ -3698,6 +3698,17 @@ Po słowach autora „ja chcę Fallout Shelter z motywami Stardew Valley a nie n
 6. **Izba pod opieką** (dziesięć serc, osoba musi w niej pracować): zmęczony idzie spać od razu, a nie dopiero wieczorem, a gdy domowi kończy się to, co ta izba umie zrobić, pracuje dla domu. Ustawienie gracza wraca samo. Serce przy znaku izby mówi, że ktoś się nią opiekuje. Gdy opiekun pracuje gdzie indziej, izba czeka na jego powrót.
 7. **Lżejsza polana.** Rysunki modułu zapisane z paletą kolorów, bez zmiany ani jednego piksela: 531 kB zamiast 1386 kB. Światła lamp maluje się raz, obraz powiększa się raz na klatkę, a telefon, który nie nadąża, dostaje mniej klatek. Na telefonie sześć razy wolniejszym od komputera klatka kosztuje 23 ms zamiast 188, a polana pokazuje się po 1,8 s na zwykłym 4G, 5 s na słabym i 0,8 s przy następnym wejściu.
 8. **Liczby z prawdziwego silnika** (poziom 120, dwie minuty dziennie): budowy 7 po miesiącu, 23 po trzech, wszystkie 44 po pół roku. Towar 0,5% dnia po miesiącu, 2,3% po trzech, 5,5% po pół roku, 7,5% po roku. Przywileje dębu: 3 po 25 dniach, 6 po 69, 9 po 169, 16 po 395, wszystkie 30 po 839.
+
+**Kroki drugi, trzeci i czwarty przyjęte** (23.12.2026, wszystko bez uwag):
+
+- krok drugi na ekranie (3361) i jego rysunki: chłopiec, domokrążca, koza, mysz i studnia (3362-A do E);
+- zdania z dróg (3363);
+- krok trzeci na ekranie (3365) i drogowskaz (3365-D);
+- wszystkie osiem dróg chat (3366-A do H), z działaniem i opisami jak w danych;
+- słowa mistrzów przy nauce i ludzi przy oddaniu izby pod opiekę (3367);
+- krok czwarty na ekranie (3368).
+
+Słowa i drogi stoją w kodzie za flagą dokładnie tak, jak je przyjął, więc niczego nie trzeba było zmieniać. Szyldy ośmiu dróg rysuje PixelLab (`way-…` w `art/prompts.json`).
 
 **Krok piąty w kodzie: dąb i święta** (`src/engine/brotherhood-oak.js`, ekran w `src/client/huts-oak.js`). Działanie przywilejów poza polaną czeka: zmiany w nich (3369), święta (3370) i zdania przy stole (3371) ocenia autor. Do tego czasu wybrany przywilej tylko świeci na dębie. Szczegóły, których nie było w opisie:
 
@@ -3715,17 +3726,21 @@ Po słowach autora „ja chcę Fallout Shelter z motywami Stardew Valley a nie n
 
 **Nic z tego nie włącza się bez jasnego słowa autora.** Kod polany (kroki od pierwszego do piątego) stoi na gałęzi roboczej za flagą `BROTHERHOODS`. Ta strona mówi, co zrobić z odpowiedziami, co przełącza flaga i co trzeba zrobić w dniu, w którym autor powie „włącz”.
 
-### Kolejność odpowiedzi autora
+### Odpowiedzi autora: co jest, a co czeka
 
-Odpowiedzi można brać w tej kolejności, bo późniejsze rysunki i testy zależą od wcześniejszych. Uwaga do wcześniejszego kroku ma pierwszeństwo przed późniejszym.
+**Zrobione** (przyjęte 23.12.2026, bez uwag): 3361, 3362-A do E, 3363, 3365, 3365-D, 3366-A do H, 3367 i 3368. Kroki od pierwszego do czwartego są więc zamknięte. Zostały tylko szyldy ośmiu dróg: gra sama zawiesi je na chatach, gdy pliki `way-<droga>.png` dojdą do `src/client/art/brotherhoods-huts/` i do listy w `src/client/art.js`.
 
-1. **3361 i 3362** (krok drugi, chłopiec, domokrążca, koza, mysz, studnia): odrzucony rysunek idzie od nowa do PixelLab, a plik wymienia się pod tą samą nazwą w `src/client/art/brotherhoods-huts/`.
-2. **3363, 3367, 3371** (zdania z dróg, mistrzów i opieki oraz przy stole): zmiana w `data/brotherhood-words.json` i od razu w `data/en/brotherhood-words.json`.
-3. **3365 i 3368** (wygląd kroku trzeciego i czwartego): zmiana w `src/client/huts-view.js` i `huts-draw.js`.
-4. **3366** (osiem dróg chat): droga odrzucona znika z obu plików danych. Chata z jedną drogą o nic nie pyta, więc potrzebna jest druga. Potem zamawia się znaki przyjętych dróg (gałąź `ccr-brac-art-ways`). Gra sama zawiesi je na chatach, gdy pliki `way-<droga>.png` dojdą do listy w `src/client/art.js`. Na koniec `node tools/brotherhood-place-sim.mjs 120 ways`: żadna droga nie może dawać dwa razy tyle co druga, a całość ma zostać poniżej jednej dziesiątej dnia.
-5. **3370** (osiem świąt): odrzucone znika z obu plików danych. Potem znaki przyjętych świąt (gałąź `ccr-brac-art-feasts`), pliki `feast-<święto>.png`.
-6. **3378** (krok piąty na ekranie).
-7. **3369 A do H** (zmienione przywileje) na końcu, bo dotyczą reszty gry. Tekst zmienia się w `leaves` w `data/brotherhood-words.json` i po angielsku.
+**Czeka na ocenę.** Odpowiedzi można brać w tej kolejności:
+
+1. **3370** (osiem świąt): odrzucone znika z `data/brotherhood-place.json` i `data/brotherhood-words.json`. Potem zamawia się znaki przyjętych świąt (`feast-<święto>` w `art/prompts.json`).
+2. **3371** (zdania przy stole i napisy na ekranie): zmiana w `data/brotherhood-words.json` i od razu w `data/en/brotherhood-words.json`.
+3. **3378** (krok piąty na ekranie).
+4. **3379, 3380 i 3381** (opowieści mistrzów, zdarzenia Bractw, Łowisko przy drogowskazie): dopiero po zgodzie zaczyna się budowa.
+5. **3382-1 do 4** (cztery kwestie narratora): po zgodzie angielski, potem nagrania.
+6. **3383** (zimowa polana): dodatek.
+7. **3369-A do H** (zmienione przywileje) na końcu, bo dotyczą reszty gry. Tekst zmienia się w `leaves` w `data/brotherhood-words.json` i po angielsku.
+
+Gdyby liczby dróg miały się jeszcze zmienić: `node tools/brotherhood-place-sim.mjs 120 ways`. Żadna droga nie może dawać dwa razy tyle co druga w tej samej chacie, a całość ma zostać poniżej jednej dziesiątej dnia.
 
 **Dane poprawia się od teraz wprost w plikach JSON.** Skrypty, którymi powstały, były robocze i nie ma ich w repozytorium.
 
@@ -3747,15 +3762,15 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 2. **Policzyć przywileje od nowa:** `node tools/brotherhood-oak-worth.mjs`. Założenia, których silnik nie mierzy, są opisane na początku pliku. Suma po roku ma być blisko 15% dnia. Dziś, po 3369 A do H, wychodzi około 23% przy najlepszej kolejności wybierania i 16% przy losowej, razem z towarem polany.
 3. **Zbudować działanie przywilejów w reszcie gry,** każdy tam, gdzie mówi lista w raporcie do 3369. Dwie zasady: „Twoje listy gończe” płacą według wybranej krainy, a przy „Oszczędnym kowalu” rozbiórka nie oddaje więcej części, niż przedmiot kosztował.
 4. **W tym samym kroku usunąć** Brata i Mistrza, rangi, dary i Kontrakty (`merchant-contracts.js`, `contracts.js`, `ranks`, `rewards` i `perks` w `brotherhoodsModule`) razem z ich testami.
-5. **Narrator.** Przyjęta kwestia pierwszego wejścia (2619 i 2621) mówi: „Gdy przy siedzibie zaświeci kropka, mistrz ma dla Ciebie nowy rozdział”. To już nieprawda. Potrzebny jest nowy tekst, zgoda autora na polski i nowe nagrania.
+5. **Narrator.** Przyjęta kwestia pierwszego wejścia (2619 i 2621) mówi: „Gdy przy siedzibie zaświeci kropka, mistrz ma dla Ciebie nowy rozdział”. To już nieprawda. Nowy tekst, cztery krótkie kwestie, czeka na ocenę (3382-1 do 4). Po niej angielski i nowe nagrania.
 6. **Pierwsza wizyta.** Polana nie ma samouczka. Trzeba ją przejść nową postacią z 20. poziomem, na telefonie i na komputerze.
 7. **FAQ:** wpis o Terenie Bractw, po polsku i po angielsku.
 
-**Pytania do autora, na które nie ma odpowiedzi:**
+**Pytania, które czekają u autora, z propozycjami:**
 
-- **Łowisko.** Skąd się na nie wchodzi, skoro na nowej polanie go nie ma? Propozycja: jako jeszcze jedna droga przy drogowskazie, tylko dla gracza.
-- **Opowieści mistrzów** (28 rozdziałów z ilustracjami, dziś w starym module). Zostają w jakiejś postaci, czy wypadają?
-- **Zdarzenia Bractw na wyprawach.** Dają reputację i trafiały do Księgi Bractw. Czy zostają bez Księgi?
+- **3379, opowieści mistrzów.** Rozdział otwiera się na karcie mistrza, przy sercach 1, 2, 4, 5, 7, 8 i 10, najwyżej jeden dziennie, z przyjętym obrazkiem i słowami. Dary z dwóch ostatnich rozdziałów zostają tylko w opowieści, bo ich działanie zastępuje dąb. „Broda” potrzebuje nowych słów: mówi, że w Hucie nikt nie ma włosów na głowie, a Gniewko stoi obok z pełną czupryną.
+- **3380, 24 zdarzenia na wyprawach.** Zostają z reputacją, a mistrz tego Bractwa lubi gracza bardziej o połowę tej liczby. Brakuje 24 rysunków.
+- **3381, Łowisko** jako jeszcze jedna droga przy drogowskazie, tylko dla gracza.
 
 ### W dniu, w którym autor powie „włącz”
 
