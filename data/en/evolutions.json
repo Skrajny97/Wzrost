@@ -81,7 +81,7 @@
       "style": { "text": "You deal huge damage both to bosses and to whole enemy teams. But you have little HP, so in the Solo Tower, where no one shields you, you are easier to defeat." },
       "trait": {
         "name": "Conduit of the Elements",
-        "text": "Fire, frost and lightning spells are 15% stronger, and their effects last a turn longer.",
+        "text": "Fire, frost and lightning spells are 19% stronger, and their effects last a turn longer.",
         "brief": "Fire, frost and lightning spells hit harder and last longer."
       }
     },
@@ -259,7 +259,7 @@
       "weak": "Has nothing to shield itself with.",
       "trait": {
         "name": "Mastery of the Elements",
-        "text": "Fire, frost and lightning spells are 25% stronger, and their effects last 2 turns longer.",
+        "text": "Fire, frost and lightning spells are 30% stronger, and their effects last 2 turns longer.",
         "brief": "Fire, frost and lightning spells hit even harder and last longer."
       }
     },
@@ -283,7 +283,7 @@
       "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Power of the Wilds",
-        "text": "Max mana +25%, 5% of mana returns every turn, and summons have 30% more HP and deal 30% more damage. Two summons at a time: the Ent and the Bear. Each also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself.",
+        "text": "Max mana +25%, 3% of mana returns every turn, and summons have 30% more HP and deal 30% more damage. Two summons at a time: the Ent and the Bear. Each also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself.",
         "brief": "Has more mana, and two stronger summons fight together."
       }
     },
@@ -465,7 +465,7 @@
       "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Heart of the Wilds",
-        "text": "+40% mana and up to three summons at once: the Ancient Oak, the Bison and the Bear. 5% of mana returns every turn, and summons have 30% more HP and deal 30% more damage. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself.",
+        "text": "+40% mana and up to three summons at once: the Ancient Oak, the Bison and the Bear. 6% of mana returns every turn, and summons have 30% more HP and deal 30% more damage. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself.",
         "brief": "Has more mana, and three stronger summons fight together."
       }
     },
@@ -477,7 +477,7 @@
       "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Miraculous Rescue",
-        "text": "Once per fight raises a fallen member of the party: they rise with 30% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to twice the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
+        "text": "Once per fight raises a fallen member of the party: they rise with 30% of max HP. Healing removes every harmful effect. With no one at its side, it deals 50% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to twice the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Raises a fallen ally once a fight, and healing smites creatures."
       }
     },
@@ -501,7 +501,7 @@
       "weak": "Does less to save the party when things get dangerous.",
       "trait": {
         "name": "Prophecy",
-        "text": "Blessings 60% stronger and not shared out in the party, and the party starts the fight blessed: armour and magic resistance +24%, damage +13%. With no one at its side, it deals 125% more damage to creatures and heals by 15% of the damage dealt. With companions it deals no extra damage and heals half as much, and with allies' echoes a quarter as much. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
+        "text": "Blessings 60% stronger and not shared out in the party, and the party starts the fight blessed: armour and magic resistance +14%, damage +8%. With no one at its side, it deals 50% more damage to creatures and heals by 15% of the damage dealt. With companions it deals no extra damage and heals half as much, and with allies' echoes a quarter as much. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Blesses the party from the start, and alone it hits harder."
       }
     },
@@ -563,7 +563,7 @@
       "weak": "Does worse in a long fight with a great boss.",
       "trait": {
         "name": "Eternal Glory",
-        "text": "+12% damage for every defeated enemy, up to +72%, and 12% of max HP back. Once a fight survives a deadly blow with 1 HP and at once returns to 30% of max HP.",
+        "text": "+12% damage for every defeated enemy, up to +72%, and 12% of max HP back. Once a fight survives a deadly blow with 1 HP and at once returns to 11% of max HP.",
         "brief": "Hits harder and heals with each enemy it defeats; once a fight it escapes death."
       }
     },
@@ -575,7 +575,7 @@
       "weak": "Deals less damage, especially alone.",
       "trait": {
         "name": "Living Fortress",
-        "text": "+45% armour and +30% magic resistance, and takes 50% of the blows aimed at someone else in the party. Reflects 15% of the damage of every blow taken back at the attacker.",
+        "text": "+45% armour and +30% magic resistance, and takes 50% of the blows aimed at someone else in the party. Reflects 7% of the damage of every blow taken back at the attacker.",
         "brief": "Defends strongly, often takes blows for others and reflects part of them."
       }
     },
@@ -587,7 +587,7 @@
       "weak": "Does not heal itself or stop enemies.",
       "trait": {
         "name": "Star Arrowhead",
-        "text": "Critical hits deal 80% more, and the first five arrows of a fight are always critical. Arrows never miss, and critical hits ignore 40% of armour.",
+        "text": "Critical hits deal 100% more, and the first five arrows of a fight are always critical. Arrows never miss, and critical hits ignore 40% of armour.",
         "brief": "Arrows never miss, and critical hits pierce armour."
       }
     },
@@ -635,7 +635,7 @@
       "weak": "Deals less damage when there are many enemies.",
       "trait": {
         "name": "Eternal Winter",
-        "text": "Chilled enemies deal 40% less damage, and each of their turns is lost with a 35% chance. The character takes 40% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of the fight all enemies are chilled. Freezes and chills ignore 90% of the enemies' Will.",
+        "text": "Chilled enemies deal 50% less damage, and each of their turns is lost with a 35% chance. The character takes 40% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of the fight all enemies are chilled. Freezes and chills ignore 90% of the enemies' Will.",
         "brief": "From the start of a fight enemies hit less hard and may freeze.",
         "params": {
           "freezeLabel": "frozen"
@@ -662,7 +662,7 @@
       "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Angelic Care",
-        "text": "Once a fight raises a fallen member of the party: they rise with 35% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to three times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
+        "text": "Once a fight raises a fallen member of the party: they rise with 35% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. With no one at its side, it deals 75% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to three times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Raises a fallen ally once a fight, and overhealing becomes a shield."
       }
     },
@@ -686,7 +686,7 @@
       "weak": "Heals the party only once a fight.",
       "trait": {
         "name": "Gift of Sight",
-        "text": "Blessings are 80% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +45%, damage +22%. The first enemy blow at each member of the party always misses. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
+        "text": "Blessings are 80% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +29%, damage +13%. The first enemy blow at each member of the party always misses. With no one at its side, it deals 75% more damage to creatures, except the World Boss, the Guild Beast and the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Blesses the party from the start, and the first blow at each member misses."
       }
     },
@@ -698,7 +698,7 @@
       "weak": "Does worse against one strong enemy.",
       "trait": {
         "name": "Harvest",
-        "text": "Critical hits deal 80% more, and after killing an enemy the character moves again at once. A poisoned target takes 20% more. Every enemy killed is a soul gathered: each makes the character’s blows 15% stronger until the end of the fight, up to 75%.",
+        "text": "Critical hits deal 80% more, and after killing an enemy the character moves again at once. A poisoned target takes 20% more. Every enemy killed is a soul gathered: each makes the character’s blows 10% stronger until the end of the fight, up to 50%.",
         "brief": "Gathers a soul with each kill and hits harder, until the end of the fight."
       }
     },
@@ -737,7 +737,7 @@
       "weak": "Neither protects nor supports the party.",
       "trait": {
         "name": "Volcanic Wrath",
-        "text": "The less HP, the more damage, up to +130% at 10% HP, and the more healing from the damage dealt, up to 25% at 10% HP. Every plain blow also hits the enemy standing behind the target, for 50% damage. Once a fight a deadly blow leaves the character with 1 HP, and for the next 3 turns nothing fells or stops them.",
+        "text": "The less HP, the more damage, up to +130% at 10% HP, and the more healing from the damage dealt, up to 25% at 10% HP. Every plain blow also hits the enemy standing behind the target, for 50% damage. Once a fight a deadly blow leaves the character with 1 HP, and for the next 2.0 turns nothing fells or stops them.",
         "brief": "The less HP, the harder it hits and the more it heals; once a fight it escapes death."
       }
     },
@@ -760,7 +760,7 @@
       "weak": "Deals much less damage without a party.",
       "trait": {
         "name": "Walls of the World",
-        "text": "+45% armour and +30% magic resistance, and takes 70% of the blows aimed at someone else in the party. Reflects 20% of the damage of every blow taken back at the attacker. While it stands, the whole party takes 20% less damage.",
+        "text": "+45% armour and +30% magic resistance, and takes 70% of the blows aimed at someone else in the party. Reflects 10% of the damage of every blow taken back at the attacker. While it stands, the whole party takes 20% less damage.",
         "brief": "Takes most of the blows, and while it stands the whole party takes less damage."
       }
     },
@@ -772,7 +772,7 @@
       "weak": "Puts everything into attack and protects no one.",
       "trait": {
         "name": "Seven Stars",
-        "text": "Critical hits deal 100% more, and the first seven arrows of a fight are always critical. Arrows never miss and ignore 25% of armour, critical hits 55%.",
+        "text": "Critical hits deal 125% more, and the first seven arrows of a fight are always critical. Arrows never miss and ignore 25% of armour, critical hits 55%.",
         "brief": "Arrows never miss and pierce armour, critical hits even more."
       }
     },
@@ -784,7 +784,7 @@
       "weak": "Loses its leaping lightning against a lone enemy.",
       "trait": {
         "name": "Blood of Perun",
-        "text": "Every arrow has a 45% chance to add 75% lightning damage, and the one struck then loses 50% of its speed. The lightning from an arrowhead that hits leaps on to each other enemy in turn, 20% weaker each time, and takes 50% of each one’s speed.",
+        "text": "Every arrow has a 45% chance to add 75% lightning damage, and the one struck then loses 32% of its speed. The lightning from an arrowhead that hits leaps on to each other enemy in turn, 20% weaker each time, and takes 32% of each one’s speed.",
         "brief": "Arrows often strike with lightning that slows every enemy it leaps to."
       }
     },
@@ -833,7 +833,7 @@
       "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Soul of the Wilds",
-        "text": "+60% mana and up to five summons at once: two Eternal Oaks, the Bison, the Bear and the Elk. 6.5% of mana comes back every turn, and summons have 185% more HP and deal 45% more damage. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Eternal Oaks' roots slow enemies 63% less.",
+        "text": "+60% mana and up to five summons at once: two Eternal Oaks, the Bison, the Bear and the Elk. 7% of mana comes back every turn, and summons have 185% more HP and deal 45% more damage. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Eternal Oaks' roots slow enemies 63% less.",
         "brief": "Has more mana, and five summons with plenty of HP fight together."
       }
     },
@@ -845,7 +845,7 @@
       "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Choir of Seraphim",
-        "text": "Once a fight raises every fallen member of the party: each rises with 40% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to four times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
+        "text": "Once a fight raises every fallen member of the party: each rises with 40% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. With no one at its side, it deals 100% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to four times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Raises every fallen ally once a fight, and healing smites creatures."
       }
     },
@@ -868,7 +868,7 @@
       "weak": "Heals only once a fight, when someone in the party falls.",
       "trait": {
         "name": "Omniscience",
-        "text": "Blessings are 100% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +60%, damage +30%. The first blow of an enemy at each member of the party always misses, and every later blow of an enemy that has already struck at the party misses with a 25% chance. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
+        "text": "Blessings are 100% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +32%, damage +16%. The first blow of an enemy at each member of the party always misses, and every later blow of an enemy that has already struck at the party misses with a 12% chance. With no one at its side, it deals 100% more damage to creatures, except the World Boss, the Guild Beast and the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Blesses the party from the start, and enemy blows miss more often."
       }
     },
@@ -880,7 +880,7 @@
       "weak": "Does worse against champions: it cannot finish them off at once.",
       "trait": {
         "name": "Dominion over Souls",
-        "text": "Critical hits deal 100% more, and after killing an enemy the character moves again at once. A poisoned target takes 25% more. An enemy with less than 12% HP left falls to any blow of the character (except champions). Every enemy killed is a gathered soul: each strengthens the character’s blows by 18% until the end of the fight, up to 90%.",
+        "text": "Critical hits deal 100% more, and after killing an enemy the character moves again at once. A poisoned target takes 25% more. An enemy with less than 12% HP left falls to any blow of the character (except champions). Every enemy killed is a gathered soul: each strengthens the character’s blows by 12% until the end of the fight, up to 58%.",
         "brief": "Finishes off nearly dead enemies with any blow, except champions."
       }
     },
@@ -907,7 +907,7 @@
       "weak": "Heals neither itself nor the party.",
       "trait": {
         "name": "Heart of the Night",
-        "text": "+45% speed, and after a dodge the next blow is 200% stronger. Dodge rises by 15 percentage points. For the first three turns of a fight the character hides in the shadows and no one can hit them. The shadows repeat every blow of theirs for 30% damage.",
+        "text": "+45% speed, and after a dodge the next blow is 200% stronger. Dodge rises by 15 percentage points. For the first three turns of a fight the character hides in the shadows and no one can hit them. The shadows repeat every blow of theirs for 50% damage.",
         "brief": "It cannot be hit early in a fight, and shadows repeat each of its blows."
       }
     }
@@ -1041,7 +1041,7 @@
       "name": "Mana Mirror",
       "style": "defence",
       "description": "The shield does more than stop blows. It sends part of them back to whoever dealt them.",
-      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into a shield that stops damage equal to {ratio%} of the mana taken. The shield reflects {reflect%} of the damage it absorbs back at the attacker.",
+      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into a shield that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. The shield reflects {reflect%} of the damage it absorbs back at the attacker.",
       "brief": "Once a fight, when things get dangerous, it turns mana into a shield that reflects some damage."
     },
     "elemental-summon": {
@@ -1149,7 +1149,7 @@
       "style": "attack",
       "description": "The Berserker does not go around armour, but straight through it. After a blow like this, the enemy stays down for a long time.",
       "effect": "A blow dealing {power%} damage that ignores {armorIgnore%} of the target's armour. The target may lose its next {stunMoves} turns ({stunChance%} chance).",
-      "brief": "A crushing blow at one enemy: it cuts through armour and may stun it for two moves.",
+      "brief": "A crushing blow at one enemy: it cuts through armour and may stun it for a move.",
       "params": {
         "stunLabel": "stunned"
       }
@@ -1265,7 +1265,7 @@
       "name": "Ice Armour",
       "style": "defence",
       "description": "The Winter Lord wraps up in ice. Whoever strikes it feels their hands go numb.",
-      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into ice armour that stops damage equal to {ratio%} of the mana taken. Whoever strikes the armour is slowed by {slow%}.",
+      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into ice armour that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. Whoever strikes the armour is slowed by {slow%}.",
       "brief": "Once a fight, when it starts taking hits, it puts on ice armour that slows attackers."
     },
     "ent-summon": {
@@ -1380,7 +1380,7 @@
       "style": "attack",
       "description": "The Horde Slayer's blow smashes armour and bone. Whoever stands behind the target gets hit with it.",
       "effect": "A blow dealing {power%} damage that ignores {armorIgnore%} of the target's armour. The target may lose its next {stunMoves} turns ({stunChance%} chance). It also hits the enemy standing behind the target, for {pierce%} damage.",
-      "brief": "A crushing blow through armour that may stun for two moves and also hits the enemy behind.",
+      "brief": "A crushing blow through armour that may stun for a move and also hits the enemy behind.",
       "params": {
         "stunLabel": "stunned"
       }
@@ -1485,7 +1485,7 @@
       "name": "Elemental Shield",
       "style": "defence",
       "description": "Fire, ice and lightning circle the Avatar. Whoever reaches for the Avatar will feel one of them.",
-      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into an elemental shield that stops damage equal to {ratio%} of the mana taken. Whoever strikes it burns (Burn: for {burnTicks} turns it loses {burn%} of the character's blow damage each turn), slows down by {frost%} or may lose its next turn ({shock%} chance).",
+      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into an elemental shield that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. Whoever strikes it burns (Burn: for {burnTicks} turns it loses {burn%} of the character's blow damage each turn), slows down by {frost%} or may lose its next turn ({shock%} chance).",
       "brief": "Once a fight, when it starts taking hits, it raises a shield that burns, slows or shocks.",
       "params": {
         "shockLabel": "shocked"
@@ -1751,7 +1751,7 @@
       "style": "control",
       "description": "The ice locks in the two strongest enemies. Under the clear sheet not even an eyelid moves.",
       "effect": "Locks the two enemies with the most HP in ice and deals each {power%} frost damage. For {stunMoves|turn|turns|turns} the frozen ones do not strike and take {bonus%} more damage.",
-      "brief": "Freezes the two enemies with the most HP for two moves: they cannot strike and take more damage.",
+      "brief": "Freezes the two enemies with the most HP for a move: they cannot strike and take more damage.",
       "params": {
         "stunLabel": "frozen"
       }
@@ -2009,8 +2009,8 @@
       "name": "Great Frost",
       "style": "control",
       "description": "The ice locks the three strongest enemies inside at once. Under its sheet not an eyelid moves, and every blow crushes them together with the ice.",
-      "effect": "Locks the three enemies with the most HP in ice and deals each {power%} frost damage. For {stunMoves|turn|turns|turns} the frozen do not strike and take {bonus%} more damage.",
-      "brief": "Freezes the three enemies with the most HP for two moves: they cannot strike and take more damage.",
+      "effect": "Locks the two enemies with the most HP in ice and deals each {power%} frost damage. For {stunMoves|turn|turns|turns} the frozen do not strike and take {bonus%} more damage.",
+      "brief": "Freezes the two enemies with the most HP for a move: they cannot strike and take more damage.",
       "params": {
         "stunLabel": "frozen"
       }
