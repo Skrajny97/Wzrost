@@ -11,12 +11,17 @@ final class HomeScreenTests: XCTestCase {
     override func setUp() async throws { continueAfterFailure = false }
 
     /// The first of these names on the screen, tapped.
-    private func tap(_ names: [String], in app: XCUIApplication, scroll: Bool = false, turns: Int = 10) throws {
+    private func tap(_ names: [String], in app: XCUIApplication, scroll: Bool = false, turns: Int = 10, before: () -> Void = {}) throws {
         for _ in 0..<turns {
+            // A tip of the newer Safari lies over its menu once it is touched.
+            let tip = app.otherElements["TipView"].buttons.firstMatch
+            if tip.exists { tip.tap() }
             for name in names {
                 for kind in [app.buttons, app.cells, app.menuItems, app.staticTexts] {
                     let one = kind[name].firstMatch
                     if one.exists, one.isHittable {
+                        print("▶︎ taps \(one.identifier): \(one.label)")
+                        before()
                         one.tap()
                         return
                     }
@@ -31,25 +36,37 @@ final class HomeScreenTests: XCTestCase {
         throw Game.NotThere(description: names[0])
     }
 
-    func testAddedFromSafari() throws {
+    /// The game in Safari, and there what „Udostępnij” opens.
+    private func openMenu(_ mark: String) throws {
         Host.call("network on")
         safari.launch()
         safari.open(URL(string: "https://127.0.0.1:8788/")!)
-        _ = safari.staticTexts["[ SYSTEM ]"].firstMatch.waitForExistence(timeout: 90)
+        _ = safari.staticTexts["[ SYSTEM ]"].firstMatch.waitForExistence(timeout: 180)
         Thread.sleep(forTimeInterval: 5)
-        // A tip of the newer Safari lies over its menu.
-        let tip = safari.buttons["xmark.circle.fill"].firstMatch
-        if tip.waitForExistence(timeout: 5) { tip.tap() }
-        Host.call("shot ekran-1-safari")
-        do { try tap(["ShareButton", "Udostępnij"], in: safari, turns: 3) } catch {
+        Host.call("shot ekran-\(mark)1-safari")
+        do { try tap(["ShareButton"], in: safari, turns: 3) } catch {
             // A newer Safari keeps it in the menu beside the address.
             try tap(["MoreMenuButton", "PageFormatMenuButton"], in: safari)
             Thread.sleep(forTimeInterval: 3)
-            Host.call("shot ekran-1-menu")
-            try tap(["Udostępnij", "ShareButton", "Udostępnij…"], in: safari)
+            Host.call("shot ekran-\(mark)1-menu")
+            try tap(["ShareButton", "Udostępnij", "Share"], in: safari)
         }
+    }
+
+    /// The same words in English, up to the item itself: what the game's own
+    /// steps have to call it (src/client/install.js).
+    func testTheWordsInEnglish() throws {
+        safari.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        try openMenu("en-")
+        try tap(["Add to Home Screen"], in: safari, scroll: true, before: { Host.call("shot ekran-en-lista") })
         Thread.sleep(forTimeInterval: 3)
-        try tap(["Do ekranu głównego", "Dodaj do ekranu głównego", "Do ekranu początkowego"], in: safari, scroll: true)
+        Host.call("shot ekran-en-2-dodaj")
+    }
+
+    func testAddedFromSafari() throws {
+        try openMenu("")
+        Thread.sleep(forTimeInterval: 3)
+        try tap(["Do ekranu głównego", "Dodaj do ekranu głównego", "Do ekranu początkowego"], in: safari, scroll: true, before: { Host.call("shot ekran-lista") })
         Thread.sleep(forTimeInterval: 3)
         Host.call("shot ekran-2-dodaj")
         try tap(["Dodaj", "Add"], in: safari)
