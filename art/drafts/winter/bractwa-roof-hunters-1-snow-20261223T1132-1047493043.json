@@ -1,0 +1,14 @@
+{
+  "id": "bractwa-roof-hunters-1-snow",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art front view of the upper part of a small old wooden log house with a steep gable of bare logs in deep winter: thick fresh white snow lying on the roof in an even layer with soft pale blue shadows and a rounded snowy lower edge, the same pixel art style and the same light, no people, no text",
+  "style": "src/client/art/camp/campfire-1.png",
+  "input": "art/inputs/winter/bractwa-roof-hunters-1.png",
+  "mask": "art/inputs/winter/bractwa-roof-hunters-1-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08023803242047628
+  },
+  "images": 1
+}
