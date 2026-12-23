@@ -3710,7 +3710,7 @@ Po słowach autora „ja chcę Fallout Shelter z motywami Stardew Valley a nie n
 
 Słowa i drogi stoją w kodzie za flagą dokładnie tak, jak je przyjął, więc niczego nie trzeba było zmieniać. Szyldy ośmiu dróg rysuje PixelLab (`way-…` w `art/prompts.json`).
 
-**Krok piąty w kodzie: dąb i święta** (`src/engine/brotherhood-oak.js`, ekran w `src/client/huts-oak.js`). Krok na ekranie (3378), święta (3370), zdania przy stole (3371) i zmienione przywileje (3369) autor przyjął bez uwag 23.12.2026. Działanie przywilejów poza polaną czeka na nowy balans gry. Do tego czasu wybrany przywilej tylko świeci na dębie. Szczegóły, których nie było w opisie:
+**Krok piąty w kodzie: dąb i święta** (`src/engine/brotherhood-oak.js`, ekran w `src/client/huts-oak.js`). Krok na ekranie (3378), święta (3370), zdania przy stole (3371) i zmienione przywileje (3369) autor przyjął bez uwag 23.12.2026. Działanie przywilejów poza polaną opisuje „Trzydzieści przywilejów w reszcie gry” niżej. Szczegóły, których nie było w opisie:
 
 1. **Karta dębu** jest zrobiona według przyjętego obrazka: konary z liśćmi, świece za przywileje wspólne, a przy każdym przywileju, jak jest dziś i jak będzie. Otwiera ją stuknięcie dębu na polanie. Żołądź nad dębem i kropka przy jego znaku obok pieczęci mówią, że coś czeka. Oba miejsca pokazują ten sam żołądź z PixelLab (`oak-acorn`).
 2. **Jeden żołądź to jeden przywilej, wybrany na zawsze.** Na konarze idzie się od dołu, osobno po lewej i po prawej stronie. Wspólny przywilej bierze żołądź jednego z dwóch Bractw. Gra sama tak rozlicza żołędzie, żeby wszystkie trzydzieści dało się zdobyć w każdej kolejności. Przywilej usunięty z danych oddaje swój żołądź.
@@ -3732,9 +3732,11 @@ Słowa i drogi stoją w kodzie za flagą dokładnie tak, jak je przyjął, więc
 
 **Odrzucone z uwagą:** 3382-1, pierwsza kwestia narratora. Autor: „Od dziś to Ty masz wpływ na to, kto gdzie pracuje.” To zdanie zastępuje w niej „Od dziś to Ty mówisz, kto gdzie pracuje.”, a reszta zostaje. Tekst jest jego, więc drugiej zgody nie trzeba.
 
-**Szyldy i znaki.** Osiem szyldów dróg i osiem znaków świąt narysował PixelLab, po cztery wersje, w jednej rundzie. Wybrane stoją w `src/client/art/brotherhoods-huts/` (`way-<droga>.png`, `feast-<święto>.png`), a na ocenę czekają na stronie autora (numery od 3390). Odrzucony wymienia się pod tą samą nazwą.
+**Szyldy i znaki.** Osiem szyldów dróg (3392-A do H) i osiem znaków świąt (3393-A do H) autor przyjął 23.12.2026. Stoją w `src/client/art/brotherhoods-huts/` (`way-<droga>.png`, `feast-<święto>.png`).
 
-**Kwestie narratora** (3382) są w `data/tutorial.json` i po angielsku, i w grze pokazują się po kolei przy pierwszej wizycie na polanie: karta, potem Kuchnia, Kantor i dąb w świetle. Pole `voice` dostaną, gdy autor wybierze nagrania: każda kwestia ma dwa, a „Stuknij izbę” i „Kliknij izbę” są nagrane osobno. Do tej pory narrator mówi je bez głosu.
+**Kwestie narratora** (3382) są w `data/tutorial.json` i po angielsku, i w grze pokazują się po kolei przy pierwszej wizycie na polanie: karta, potem Kuchnia, Kantor i dąb w świetle. Nagrania wybrane przez autora 23.12.2026 są w grze za flagą: polana (3394) po polsku A i po angielsku B, izby (3395) wszędzie B, dąb (3397) po polsku A i po angielsku B. Ludzie (3396) po polsku to B, a angielskie nagranie czeka na wybór, więc do tego czasu kwestia jest bez głosu w obu językach.
+
+**Rysunki zdarzeń** (3380): przyjęte 3398-A do F, 3399-A do F, 3400-A do F i 3401-A, C, D. Odrzucony 3401-B (Lekki odważnik), autor: „gościu zbyt czerwony i brak oczu”. Narysowany od nowa, z naturalną skórą i obojgiem oczu, czeka na ocenę pod nowym numerem. Na ocenę czekają też 3401-E, 3401-F, 3402 i 3403.
 
 **Zbudowane 23.12.2026, za flagą:**
 
@@ -3744,7 +3746,27 @@ Słowa i drogi stoją w kodzie za flagą dokładnie tak, jak je przyjął, więc
 
 - **Zimowa polana (3383).** Gdy cała gra jest pod śniegiem (`winterLook`: grudzień i przełącznik zimowego wyglądu w Ustawieniach), polana też: ziemia z drzewami i dachy na każdym z trzech wyglądów (`ground-…-snow.png`, `roof-…-snow.png`). PixelLab zasypał śniegiem przyjęte obrazki, więc drzewa, ścieżki i chaty stoją w tych samych miejscach, a ziemia rośnie z chatami tak samo jak latem. Ręcznie domalowany jest tylko śnieg za porożem i przy kominach. Wejścia i maski są w `art/inputs/winter/bractwa-…`.
 
-**Zostało:** przywileje poza polaną (3369). Nowy balans jest w grze od 0.8.64, więc można je budować.
+### Trzydzieści przywilejów w reszcie gry (3369), zbudowane 23.12.2026, za flagą
+
+Każdy działa tylko u postaci, która wzięła go pod dębem, i tylko z flagą. Liczba przywileju stoi przy nim w `data/brotherhood-place.json` (`oak.leaves[].power`). Serwer pyta o nią funkcją `leafOf(row, id)` z `src/server/oak.js`, a to, co przywilej musi zapamiętać (dzień użycia, wybór gracza), leży w Osadzie postaci pod `settlement.oak`. Testy: `test/oak-privileges.test.js`, każdy przywilej z flagą i bez niej.
+
+1. **Łowcy.** Drugi trop: w opcjach wyprawy zaznacza się dwa stwory. Ślad elity: miejsce z plotki dnia ma znak na mapie krainy i działa bez kufla w Karczmie, na jedną eksplorację dziennie, jak plotka. Karczmarz dalej ją opowiada. Twoje listy gończe: krainę wybiera się nad listami. Dzisiejsze listy zmieniają się od razu, dopóki żadnego nie wzięto, nie wypełniono ani nie przelosowano, a potem od następnego dnia. Nagroda jest z miejsca na liście. Pewne trofeum liczy wygrane z każdym stworem do 40. Ocalone łupy oddają ćwierć złota, surowców, materiałów i przedmiotów, ale nie XP. Szóste polowanie daje po jednym więcej.
+2. **Kowale.** Zwrot za ulepszenia (dawniej „Przełożenie”) liczy złoto po cenie, którą postać płaci na Kowadle, więc kupienie ulepszenia i sprzedaż nigdy nie daje zysku. Oszczędny kowal: rozbiórka nie oddaje więcej części, niż przedmiot kosztował. Drugi egzemplarz ma swoją linię w raporcie. Podwójna rozbiórka liczy się przy pierwszym rozebranym przedmiocie dnia (z kilku naraz przy tym, który zyska najwięcej) i wraca, gdy zlecenie zdejmie się ze stołu. Automatyczna rozbiórka: rzadkości wybiera się na Stole rozbiórki, a łupy z eksploracji idą na stół razem z raportem, o ile jest miejsce w kolejce. Ulubione zostają. Kamień tygodnia: Szmaragd 60%, Szafir 30%, Rubin 10%.
+3. **Zielarze.** Nowa grządka na każdym poziomie Rolnictwa. Drugie zioło ma w Szklarni własny wybór i własne „Zbierz”, a Zbieracz Systemu zbiera oba. Szczęśliwy zbiór ma swoją linię w raporcie. Trzy błogosławieństwa to czwarty przycisk Ołtarza, raz w tygodniu. Druga potrawa to jedna porcja, inna niż pierwsza i bez premii do złota i XP. Zostaje na następne wyprawy, dopóki działa. Syta potrawa działa też dla drugiej.
+4. **Kupcy.** Dodatkowe zlecenia są podpisane, nie dają Punktów Systemu i nie liczą się do „co trzeciego”. Zlecenia po Twojemu: rodzaje towaru zaznacza się pod Tablicą i dotyczą nowych zleceń. Hojny klient podwaja złoto przy oddaniu, więc nikt nie poluje na niego przelosowaniem. Do skutku: pole przy wystawianiu, a oferta bez kupca przedłuża się o tyle, na ile ją wystawiono (`keep_hours`, migracja 0293). Rzadki towar: czwarty przedmiot wędrownego handlarza, legendarny albo raz na pięć mityczny, w tej samej cenie co jego inne (sześć razy tyle, ile płaci Skup).
+5. **Wspólne.** Części z elit i Części za zlecenie losują z tych samych wag (`oak.parts`), najczęściej Ścinki, a Krwawnik raz na dwieście. Krótsza droga i Pełne juki czekają na pierwszą eksplorację dnia i wracają, gdy się ją przerwie. Czwarta próba kończy minigrę po trzech trafieniach, więc premia nie rośnie ponad dzisiejszą. Mniejsze zlecenia od razu zmniejszają też te, które już wiszą.
+
+**Klasy i formy się nie zmieniają:** żaden przywilej nie dotyka statystyk, obrażeń, HP ani umiejętności.
+
+**Ile są warte** (`node tools/brotherhood-oak-worth.mjs`, silnik 0.8.64, poziomy 50, 120 i 300): po roku, przy 16 przywilejach, od 16% do 24% złota z dnia przy najlepszej kolejności i od 10% do 17% przy losowej. Poprzedni rachunek dawał na 120. poziomie 23% i 16% razem z towarem polany, a teraz same przywileje dają 18–20% i 12–14%. Największe pojedyncze to Krótsza droga, Podwójna rozbiórka, Czwarta próba, Szóste polowanie i Drugie zioło, po około 2–3%, a na 50. poziomie też Pełne juki. Najmniej złota dają Kamień tygodnia, Drugi egzemplarz i Mniejsze zlecenia, do 0,2%. XP z eksploracji rośnie najwyżej o 10%, gdy ma się wszystkie trzy przywileje, które je dają.
+
+**Ile dokładają łupów** (na tle `tools/loot-flow.mjs`, poziomy 60, 150 i 250): materiałów 5–7%, a legendarnych na 60. poziomie 15%; pospolitych, rzadkich i unikalnych części najwyżej 5%; epickich części około jednej trzeciej więcej, bo Podwójna rozbiórka podwaja co dzień jeden epicki przedmiot; legendarnych i mitycznych części najwyżej 4% od 150. poziomu; kamieni do 3%. Rzadki towar to jeden przedmiot na tydzień za złoto, czyli o jedną czwartą do dwóch trzecich więcej legendarnych przedmiotów, niż wypada. Dlatego Krwawnik ma w losowaniu wagę 0,5 zamiast 2, a Bursztyn 2,5 zamiast 5.
+
+### Stary moduł usunięty (23.12.2026)
+
+Dąb zastąpił stopnie Brat i Mistrz, rangi, dary i Próby mistrzów, siedziby z ich ekranami, Krąg Bractw i Kontrakty Kupców, więc zniknął ich kod, dane, angielski, style, rysunki i testy (`brotherhood-tales.js`, `merchant-contracts.js`, `contracts.js`). Osada ma z flagą te same stopnie i nagrody co bez niej. Zostały rozdziały opowieści (mistrzowie mówią je na polanie), Łowisko, zdarzenia i trofea. Liczniki dokonań (`feats`) liczą dalej, choć nikt ich na razie nie czyta poza Osiągnięciami.
+
+Razem z Kręgiem zniknęła **Księga Bractw**, w której spotkane zdarzenia miały zostawać do przeczytania (1810 A: „Każde wydarzenie trafia się postaci raz i zostaje w Księdze Bractw”). Zapis zostaje (`settlement.meetings`: zdarzenie, wybór i nagroda), więc Księgę można oddać w nowym miejscu, jeśli autor ją chce.
 
 Gdyby liczby dróg miały się jeszcze zmienić: `node tools/brotherhood-place-sim.mjs 120 ways`. Żadna droga nie może dawać dwa razy tyle co druga w tej samej chacie, a całość ma zostać poniżej jednej dziesiątej dnia.
 
@@ -3757,18 +3779,18 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 - **Świat i Teren Bractw.** Zakładka Osady staje się Światem z dwoma kwadratami, a Teren Bractw to polana z chatami (`/api/brotherhoods/place…`, tabela `brotherhood_places`).
 - **Panel „Akceptacja Bractw”** z nagrodą za stopień zostaje w Osadzie jak dziś, a jego kropka świeci przy Osadzie. Przez chwilę flaga przenosiła go na ekrany siedzib, do których z nowej polany nic już nie prowadzi, więc nagrody nie dałoby się odebrać (poprawione 23.12.2026).
 - **Kropka przy Terenie Bractw** świeci przed pierwszą wizytą, a potem, gdy na polanie coś czeka: kłopot, podziękowanie, żołądź, pełna izba, wóz albo ktoś z powrotem z drogi, i w dni święta, którego jeszcze nie było (`waitsFrom` w `src/engine/brotherhood-oak.js`).
-- **Stary moduł:** stopnie Brat i Mistrz, rangi, dary i opowieści mistrzów, Kontrakty Kupców, tytuły w Osiągnięciach. Dąb zastępuje stopnie, rangi, dary i Kontrakty.
-- **Trofea:** stwory zostawiają trofea, Encyklopedia ma ich zakładkę, a Sala trofeów liczy trofea zamiast całych rodzin (1871 A; według przyjętego 3369 E zostaje przy całych rodzinach). Do tego Łowisko.
+- **Trzydzieści przywilejów dębu** w Osadzie, Obozie, Profesjach, na Walce i na Targowisku, każdy dopiero po wybraniu pod dębem.
+- **Trofea:** stwory zostawiają trofea, Encyklopedia ma ich zakładkę, a Sala trofeów liczy całe rodziny jak dziś (3369 E). Do tego Łowisko.
 - **24 zdarzenia Bractw na wyprawach** (1810 A) z rysunkami i z sercami mistrzów (3380).
 - **Aplikacja na iPhone’a:** `tools/ios-client.mjs` wycina wyłączony moduł z paczki i sam go przywraca, gdy flaga jest włączona.
 
 ### Do zrobienia przed włączeniem
 
 1. **Poczekać na wydanie z nowym balansem** i dopiero na nim oprzeć gałąź. Od 23.12.2026 moduł jest też na gałęzi roboczej, za wyłączoną flagą.
-2. **Policzyć przywileje od nowa:** `node tools/brotherhood-oak-worth.mjs`. Założenia, których silnik nie mierzy, są opisane na początku pliku. Suma po roku ma być blisko 15% dnia. Dziś, po 3369 A do H, wychodzi około 23% przy najlepszej kolejności wybierania i 16% przy losowej, razem z towarem polany.
-3. **Zbudować działanie przywilejów w reszcie gry,** każdy tam, gdzie mówi lista w raporcie do 3369. Dwie zasady: „Twoje listy gończe” płacą według wybranej krainy, a przy „Oszczędnym kowalu” rozbiórka nie oddaje więcej części, niż przedmiot kosztował.
-4. **W tym samym kroku usunąć** Brata i Mistrza, rangi, dary i Kontrakty (`merchant-contracts.js`, `contracts.js`, `ranks`, `rewards` i `perks` w `brotherhoodsModule`) razem z ich testami.
-5. **Narrator.** Przyjęta kwestia pierwszego wejścia (2619 i 2621) mówi: „Gdy przy siedzibie zaświeci kropka, mistrz ma dla Ciebie nowy rozdział”. To już nieprawda. Nowe są cztery krótkie kwestie (3382-1 do 4), po polsku i po angielsku, nagrane i do wyboru przez autora.
+2. **Zrobione 23.12.2026:** przywileje działają w reszcie gry i są policzone na balansie 0.8.64, a stary moduł zniknął (oba punkty wyżej). Po następnym dużym balansie: `node tools/brotherhood-oak-worth.mjs`.
+3. **Nagranie 3396 po angielsku** i oceny rysunków zdarzeń, które jeszcze czekają.
+4. **Księga Bractw:** czy spotkane zdarzenia mają mieć miejsce do przeczytania, to pytanie do autora.
+5. **Migracja 0293** (`keep_hours` w ofertach Targowiska) wchodzi sama z pierwszym wdrożeniem gałęzi i nic nie zmienia bez przywileju.
 6. **Pierwsza wizyta.** Polana nie ma samouczka. Trzeba ją przejść nową postacią z 20. poziomem, na telefonie i na komputerze.
 7. **FAQ:** wpis o Terenie Bractw, po polsku i po angielsku.
 
