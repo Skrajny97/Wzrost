@@ -4,14 +4,14 @@
     "gniewko": {
       "lines": {
         "0": "Szukasz mistrza? Stoi przy palenisku. Ja wolę tutaj, bo tu chłodniej.",
-        "2": "Zamiotłem dziś całą kuźnię. Twardosz mówi, że pierwszy raz widzi tu podłogę.",
+        "2": "Zamiotłem dziś całą Kuźnię. Twardosz mówi, że pierwszy raz widzi tu podłogę.",
         "4": "Zrobiłem wczoraj hak. Trochę krzywy, ale wisi na nim moja kurtka i nie spadła.",
         "10": "Rozpaliłem dziś ogień zupełnie sam, nikogo przy tym nie było. Mówię Tobie, bo chcę, żeby ktoś wiedział."
       },
       "asks": {
         "ore": {
           "says": "Do ćwiczeń dostaję tylko stare gwoździe. Przyniesiesz mi trochę rudy? Chcę wykuć coś od początku do końca.",
-          "thanks": "Patrz, zrobiłem z niej podkowę. Kobyła jeszcze jej nie widziała, bo wolę najpierw poprawić."
+          "thanks": "Patrz, zrobiłem z niej podkowę. Kobyła jeszcze jej nie widziała, bo najpierw chcę ją poprawić."
         },
         "pierogi": {
           "says": "Stronisława obiecała, że nauczy mnie lepić pierogi. Mogę jutro popracować u niej w Kuchni?",
@@ -20,16 +20,16 @@
         },
         "fire": {
           "says": "Wiem, uczeń kowala nie powinien bać się ognia. Postoisz przy mnie, aż rozgrzeję żelazo?",
-          "thanks": "Rozgrzane! Trochę się bałem, ale młota nie puściłem.",
+          "thanks": "Rozgrzane! Trochę się bałem, ale kleszczy nie puściłem.",
           "button": "Stań przy nim"
         }
       },
       "tired": "Oczy mi się same zamykają. Wczoraj zasnąłem na stojąco, oparty o miotłę.",
       "sick": "Trzęsę się z zimna, a stoję przy samym palenisku. Chyba jestem chory.",
       "lost": "Tu nikt nic nie kuje. Kiedy będę mógł wrócić do Kuźni?",
-      "glad": "Twardosz pozwolił mi dziś samemu wykuć hak. Stał obok i ani razu nie wziął ode mnie młota.",
+      "glad": "Twardosz pozwolił mi dziś samemu wykuć zawias. Stał obok i ani razu nie zabrał mi młota.",
       "scene": {
-        "when": "Noc. W kuźni jest ciemno, ogień zgasł. Gniewko stoi przed paleniskiem z krzesiwem w ręku.",
+        "when": "Noc. W Kuźni jest ciemno, bo ogień zgasł. Gniewko stoi przed paleniskiem z krzesiwem w ręku.",
         "says": [
           "Twardosz kazał rozpalić, zanim wstanie. Stoję tu od kolacji i nie mogę się przemóc.",
           "Nie mów nikomu, że się boję."
@@ -38,7 +38,7 @@
           {
             "you": "Rozpal za niego.",
             "then": "Dzięki. Dokładać drewna się nie boję, to już zrobię sam.",
-            "after": "Od tej nocy Gniewko pilnuje ognia i rano w kuźni jest ciepło."
+            "after": "Od tej nocy Gniewko pilnuje ognia i rano w Kuźni jest ciepło."
           },
           {
             "you": "Stań obok i poczekaj.",
@@ -75,8 +75,8 @@
           "need": "Stronisława ma iść do łóżka, a ktoś inny pracować w Kuchni."
         },
         "socks": {
-          "says": "Zrobiłam wnukowi skarpetki, a mieszka daleko. Jak wóz będzie ruszał, niech Dzierżka je zabierze.",
-          "thanks": "Przyszedł list. Skarpetki pasują, a mały podobno je wszystko, co mu dadzą. Cały po mnie.",
+          "says": "Zrobiłam wnukowi skarpetki, ale on mieszka daleko. Jak wóz będzie ruszał, niech Dzierżka je zabierze.",
+          "thanks": "Przyszedł list. Skarpetki pasują, a mały podobno zjada wszystko, co mu dadzą. Ma to po mnie.",
           "need": "Wóz ma wyruszyć w drogę."
         }
       },
@@ -135,7 +135,7 @@
         }
       },
       "tired": "Łopata robi się coraz cięższa. Chyba pora spać.",
-      "sick": "Kaszlę od rana. W sztolni wszystko się odbija, więc słychać to dwa razy.",
+      "sick": "Kaszlę od rana. W sztolni wszystko odbija się echem, więc słychać mnie dwa razy.",
       "lost": "Za jasno tu dla mnie. Wolę kopać.",
       "glad": "Trafiłam dziś na srebro. Żyła jest cienka, ale idzie w naszą stronę.",
       "scene": {
@@ -161,7 +161,7 @@
           }
         ]
       },
-      "care": "Dobrze. Od jutra nikt nie zaczyna pracy, zanim nie obejrzę sufitu.",
+      "care": "Dobrze. Od jutra nikt nie zaczyna pracy, zanim nie obejrzę stropu.",
       "sits": "Pod ziemią nie widać, że już wieczór. Dobrze, że ktoś po mnie zszedł, bo kopałabym do rana."
     },
     "dzierzka": {
@@ -170,11 +170,11 @@
         "2": "Cały dzień wyciągałam wóz z błota. Teraz muszę go umyć, bo Sobiesława nie wpuści mnie na podwórze.",
         "4": "Przywiozłam sól, nici i dwa koty. Kotów nikt nie zamawiał, same wsiadły na wóz.",
         "7": "Kiedy długo jadę sama, rozmawiam z kobyłą. Wczoraj opowiadałam jej o Tobie.",
-        "10": "Zrobiłam na wozie drugie miejsce, wcześniej leżały tam worki. Jak będziesz mieć wolny dzień, pojedziemy razem."
+        "10": "Zrobiłam na wozie miejsce dla drugiej osoby. Wcześniej leżały tam worki. Jak będziesz mieć wolny dzień, pojedziemy razem."
       },
       "asks": {
         "carrots": {
-          "says": "Kobyła nie dostała dziś marchewek i odwraca się do mnie tyłem. Masz jakieś?",
+          "says": "Kobyła nie dostała dziś marchewek i odwraca się do mnie zadem. Masz jakieś?",
           "thanks": "Zjadła wszystkie i już się nie gniewa."
         },
         "load": {
@@ -191,11 +191,11 @@
       "tired": "Zasnęłam dziś na wozie. Na szczęście kobyła zna drogę.",
       "sick": "Zmokłam w drodze i teraz kicham. Kobyła za każdym razem podskakuje.",
       "lost": "Długo mam tu siedzieć? Z wozu przynajmniej coś widać.",
-      "glad": "Z Żegotą się nie nudzę. Dziś pytał mnie dwa razy, czy dobrze wszedł.",
+      "glad": "Z Żegotą się nie nudzę. Dziś pytał mnie dwa razy, czy dobrze trafił.",
       "scene": {
         "when": "Wieczór. Dzierżka wróciła z drogi i ogląda nogę kobyły. Na wozie leżą worki z mąką.",
         "says": [
-          "Kuleje od południa. Rano miałam zawieźć tę mąkę do Osady, a ona nie da rady."
+          "Kuleje od południa. Jutro rano mam zawieźć tę mąkę do Osady, a ona nie da rady."
         ],
         "choices": [
           {
@@ -217,7 +217,7 @@
         ]
       },
       "care": "Izba to nie wóz, ale też ma dach. Dam sobie radę.",
-      "sits": "Zaniosłam kobyle pół mojego chleba. Ona też ma dziś święto."
+      "sits": "Zaniosłam kobyle pół swojego chleba. Ona też ma dziś święto."
     },
     "nawojka": {
       "lines": {
@@ -235,11 +235,11 @@
         "beds": {
           "says": "Trzeba przekopać grządki, a mnie bolą plecy. Przyślesz mi do Zielnika kogoś do pomocy?",
           "thanks": "Wszystko przekopane. Za tydzień posieję tu miętę.",
-          "need": "Ktoś z innego fachu ma pracować przez dobę w Zielniku."
+          "need": "Ktoś, kto nie zna się na ziołach, ma pracować przez dobę w Zielniku."
         },
         "beside": {
           "says": "Mszczuj pracuje cały dzień po drugiej stronie polany. Daj nam choć jeden dzień w tej samej izbie.",
-          "thanks": "Nikt z nas nic nie powiedział przez cały dzień. To był bardzo miły dzień.",
+          "thanks": "Przez cały dzień żadne z nas nic nie powiedziało. To był bardzo miły dzień.",
           "need": "Nawojka i Mszczuj mają pracować przez dobę w jednej izbie."
         }
       },
@@ -248,9 +248,9 @@
       "lost": "Tu nic nie rośnie. Nawet nie mam do kogo mówić.",
       "glad": "Mszczuj już przyszedł. Herbatę nalałam mu wcześniej, bo wiem, o której przychodzi.",
       "scene": {
-        "when": "Zimny ranek. Połowa ziół na grządkach zmarzła. Nawojka siedzi na progu z konewką i nie podlewa.",
+        "when": "Zimny ranek. W nocy przemarzła połowa ziół na grządkach. Nawojka siedzi na progu z konewką i nie podlewa.",
         "says": [
-          "Zapomniałam je przykryć. Czterdzieści lat przykrywam je na noc, a wczoraj zasnęłam przy stole."
+          "Zapomniałam je przykryć. Od pięćdziesięciu lat przykrywam je na noc, a wczoraj zasnęłam przy stole."
         ],
         "choices": [
           {
@@ -266,7 +266,7 @@
           {
             "you": "Pokaż Mszczujowi na migi, żeby co wieczór przykrywał grządki.",
             "then": "Zrozumiał Cię? No proszę. Niech przychodzi, herbaty starczy.",
-            "after": "Mszczuj co wieczór przykrywa grządki, a potem piją razem herbatę."
+            "after": "Mszczuj co wieczór przykrywa grządki, a potem pije z Nawojką herbatę."
           }
         ]
       },
@@ -287,7 +287,7 @@
           "thanks": "Dobre ziarno. Za tydzień spróbujesz, co z niego wyszło."
         },
         "barrel": {
-          "says": "Beczka mi przecieka. Zakleję ją sam, tylko daj mi narzędzia z zapasów domu.",
+          "says": "Beczka mi przecieka. Uszczelnię ją sam, tylko daj mi narzędzia z zapasów domu.",
           "thanks": "Już nie cieknie. Kiedyś kułem miecze, z beczką też sobie poradzę."
         },
         "lesson": {
@@ -324,7 +324,7 @@
           }
         ]
       },
-      "care": "Dobrze. Kto jest zmęczony, to widać. Nie trzeba tego słyszeć.",
+      "care": "Dobrze. Widać, kiedy ktoś jest zmęczony. Nie trzeba tego słyszeć.",
       "sits": "Nie słyszę, jak śpiewają. Patrzę na ich miny i chyba nic nie tracę."
     },
     "goworek": {
@@ -345,7 +345,7 @@
           "thanks": "Sieć jest cała. Od dziś, jak nic nie złowię, to już nie przez dziurę."
         },
         "nameday": {
-          "says": "Teściowa ma imieniny i nie powinna dziś stać przy garnkach. Daj ją gdzie indziej, a mnie wpuść do Kuchni.",
+          "says": "Teściowa ma imieniny i nie powinna dziś stać przy garnkach. Przenieś ją gdzie indziej, a mnie wpuść do Kuchni.",
           "thanks": "Zjadła wszystko i powiedziała „niezłe”. Od niej to naprawdę dużo.",
           "need": "Goworek ma pracować przez dobę w Kuchni, a Stronisława poza nią."
         }
@@ -391,7 +391,7 @@
       },
       "asks": {
         "abacus": {
-          "says": "W liczydle pękły mi trzy kamyki. Agaty byłyby dobre, bo dobrze je widać. Masz trzy?",
+          "says": "W liczydle pękły mi trzy kamyki. Najlepsze byłyby agaty, bo łatwo je zauważyć. Masz trzy?",
           "thanks": "Pasują. Teraz znowu mogę liczyć do stu, a nie do dziewięćdziesięciu siedmiu."
         },
         "stock": {
@@ -401,7 +401,7 @@
         },
         "dinner": {
           "says": "Wojsław znowu nie zjadł obiadu. Zaniesiesz mu coś ciepłego? Tylko nie mów, że to ode mnie.",
-          "thanks": "Zjadł wszystko? To dobrze. Zapiszę ten obiad po swojej stronie.",
+          "thanks": "Zjadł wszystko? To dobrze. Zapiszę, że to ja płacę za ten obiad.",
           "button": "Zanieś Wojsławowi"
         }
       },
@@ -441,7 +441,7 @@
         "2": "Oddaję Ci łopatę. Nie, czekaj, to nie Twoja. Twoją przyniosę jutro.",
         "4": "Zając zjadł mi dziesięć marchewek. Zostało dziewięćdziesiąt, więc się nie gniewam.",
         "7": "Wiesz, czemu nie oddaję od razu? Bo gdy ktoś przychodzi po swoją drabinę, to zostaje na herbatę.",
-        "10": "Dorobiłam Ci klucz do mojej spiżarni. Bierz, co chcesz, i nie musisz oddawać."
+        "10": "Dorobiłam Ci klucz do swojej spiżarni. Bierz, co chcesz, i nie musisz oddawać."
       },
       "asks": {
         "oats": {
@@ -450,7 +450,7 @@
         },
         "rake": {
           "says": "Pożyczyłam komuś grabie i nie pamiętam komu. Dasz mi narzędzia z zapasów domu? Zrobię nowe.",
-          "thanks": "Mam nowe grabie. Sąsiad już pytał, czy mu pożyczę."
+          "thanks": "Mam nowe grabie. Sąsiad już pytał, czy mu je pożyczę."
         },
         "returns": {
           "says": "Chcę wreszcie wszystko pooddawać, ale sama tego nie udźwignę. Przyślesz mi kogoś do pomocy?",
@@ -463,7 +463,7 @@
       "lost": "Ładnie tu, tylko nie wiem, co do czego służy. Wolę swoje snopki.",
       "glad": "Snopki suche, chleb się udał i nikt nie przyszedł po swoje rzeczy. Dobry dzień.",
       "scene": {
-        "when": "Rano. Przed chatą stoi sąsiad i chce z powrotem swoją kozę, którą Pakosława pożyczyła dwa lata temu. Koza żuje jej fartuch.",
+        "when": "Rano. Przed chatą stoi sąsiad i chce odzyskać swoją kozę, którą Pakosława pożyczyła dwa lata temu. Koza żuje jej fartuch.",
         "says": [
           "Wzięłam ją na jeden dzień. Potem się do niej przyzwyczaiłam, a ona do mnie."
         ],
@@ -471,7 +471,7 @@
           {
             "you": "Namów Pakosławę, żeby oddała kozę.",
             "then": "Dobrze, oddam. Ale będę ją odwiedzać.",
-            "after": "Koza wróciła do sąsiada, ale co kilka dni przychodzi do Pakosławy z własnej woli."
+            "after": "Koza wróciła do sąsiada, ale co kilka dni sama przychodzi do Pakosławy."
           },
           {
             "you": "Zapłać sąsiadowi za kozę.",
@@ -502,7 +502,7 @@
           "thanks": "Teraz mnie nie czują. Dziś sarna przeszła tak blisko, że mogłem ją pogłaskać."
         },
         "board": {
-          "says": "Powiesisz na Strażnicy tablicę z napisem? Tylko duże litery, żebym widział je spod lasu.",
+          "says": "Powiesisz na Strażnicy tablicę z napisem? Tylko wielkimi literami, żebym widział je spod lasu.",
           "thanks": "Dziś trafiłem prawie od razu. Minąłem Strażnicę tylko raz."
         },
         "home": {
@@ -582,7 +582,7 @@
           },
           {
             "you": "Obudź Wiesnę.",
-            "then": "Przesuń się, Mikora. Czuję po zapachu, że brakuje dziurawca. Wsyp go i tym razem zapisz.",
+            "then": "Przesuń się, Mikoro. Czuję po zapachu, że brakuje dziurawca. Wsyp go i tym razem zapisz.",
             "speaker": "wiesna",
             "after": "Nad kotłem wisi kartka od Wiesny: „Najpierw zapisz, potem wsypuj”."
           },
@@ -624,7 +624,7 @@
       "lost": "A co się tu sprzedaje? Nic? To po co tu stoję?",
       "glad": "Trzy osoby powiedziały mi dziś, że mam za wysokie ceny. I wszystkie kupiły.",
       "scene": {
-        "when": "Urodziny Wojsława. Na jego stole leży paczka bez podpisu, a w niej stary dzwonek dla krowy.",
+        "when": "Urodziny Wojsława. Na jego stole leży paczka bez podpisu, a w niej stary krowi dzwonek.",
         "says": [
           "To dzwonek naszej krowy, tej, o którą się pokłóciliśmy. Mógł go mieć tylko Przecław."
         ],
@@ -665,7 +665,7 @@
       },
       "starts": "Niech przyjdzie. Przez miesiąc będę kuł wolniej, bo trzeba wszystko pokazać.",
       "ends": "Wczoraj przy kowadle nie miałem nic do poprawienia. Nauka skończona.",
-      "sits": "Młot został w kuźni i nie wiem, co zrobić z rękami. Podaj mi chleb, to pokroję."
+      "sits": "Młot został w Kuźni, więc mam wolne ręce. Podaj mi chleb, to pokroję."
     },
     "wiesna": {
       "asks": {
@@ -679,7 +679,7 @@
           "thanks": "Jedną powieszę nad drzwiami, a z reszty będą leki."
         }
       },
-      "starts": "Chętnie pokażę, co jest na co. Pokrzywę każdy poznaje od razu, z resztą trwa to dłużej.",
+      "starts": "Chętnie pokażę, które zioło na co pomaga. Pokrzywę każdy poznaje od razu, z resztą trwa to dłużej.",
       "ends": "Postawiłam na stole dziesięć słoików bez podpisów. Wszystkie nazwane dobrze.",
       "sits": "Zostaw mi kawałek ze skórką. Od dziecka wyjadam z chleba same skórki."
     },
@@ -811,7 +811,7 @@
       ]
     },
     "zmora": {
-      "says": "W nocy nikt nie zmrużył oka. Nawojka mówi, że to zmora siada śpiącym na piersi.",
+      "says": "W nocy nikt nie zmrużył oka. Nawojka mówi, że to przez zmorę, która siada ludziom na piersi.",
       "ways": [
         {
           "do": "Połóż pod progiem piołun",
@@ -876,7 +876,7 @@
       ]
     },
     "roof": {
-      "says": "W nocy lało i do izby kapie prosto na łóżko.",
+      "says": "W nocy lało, a teraz w izbie kapie z sufitu prosto na łóżko.",
       "ways": [
         {
           "do": "Wyślij kogoś na dach",
@@ -909,7 +909,7 @@
           "after": "Każdy ma swoje. Liczą teraz na wyścigi, ale nikt się do tego nie przyznaje."
         },
         {
-          "do": "Rozdziel ich na dzień",
+          "do": "Rozdziel ich na jeden dzień",
           "after": "Liczydło stało cały dzień samo. Wieczorem Przecław przesunął je na środek stołu."
         }
       ]
@@ -975,7 +975,7 @@
         },
         {
           "do": "Podziękuj i nic nie bierz",
-          "after": "Zostawił pozdrowienia i ślad kół na trawie."
+          "after": "Życzył wszystkim zdrowia i pojechał. Zostały po nim tylko ślady kół na trawie."
         }
       ]
     }
@@ -986,7 +986,7 @@
       "gives": "Dużo drewna. Czasem trafi się zioło, którego jeszcze nie znasz.",
       "said": [
         "W lesie leżał dąb powalony przez burzę. Nie trzeba było niczego ścinać.",
-        "Na drodze stał żubr i nie chciał zejść. Trzeba było nadłożyć pół dnia.",
+        "Na drodze stał żubr i nie chciał zejść. Trzeba było nadłożyć pół dnia drogi.",
         "Ktoś zgubił w lesie siekierę. Wróciła razem z drewnem i Twardosz już ją ostrzy.",
         "Cały dzień padało. Drewno wyschnie za tydzień, buty trochę później.",
         "Bóbr ułożył nad strumieniem równy stos gałęzi. Połowa została dla niego."
@@ -1022,7 +1022,7 @@
         "Na hakach wisi dwanaście butów, same lewe.",
         "Korytarz kończy się drzwiami bez klamki. Na razie nikt ich nie otworzył.",
         "Młotki leżą tu od największego do najmniejszego. W środku jednego brakuje.",
-        "Ktoś liczył tu dni i robił kreski na ścianie. Skończył na stu czterdziestu, bo dalej nie ma już ściany."
+        "Ktoś liczył tu dni i robił kreski na ścianie. Skończył na stu czterdziestu, bo zabrakło mu ściany."
       ]
     }
   },
@@ -1037,7 +1037,7 @@
     },
     "great-market": {
       "name": "Wielki targ",
-      "gives": "Co tydzień Kupcy dają więcej za dwa rodzaje towaru, a nie za jeden, i płacą za nie prawie dwa razy tyle co zwykle."
+      "gives": "Co tydzień Kupcy płacą więcej za dwa rodzaje towaru, a nie za jeden, i to prawie dwa razy tyle co zwykle."
     },
     "tavern": {
       "name": "Karczma",
@@ -1045,7 +1045,7 @@
     },
     "infirmary": {
       "name": "Lecznica",
-      "gives": "Nikt już nie choruje, a zmęczony wstaje wypoczęty po połowie tego czasu co zwykle."
+      "gives": "Nikt już nie choruje, a zmęczeni wypoczywają dwa razy szybciej."
     },
     "great-garden": {
       "name": "Wielki ogród",
@@ -1053,7 +1053,7 @@
     },
     "good-steel": {
       "name": "Dobra stal",
-      "gives": "Narzędzia się nie zużywają, a wszyscy na polanie pracują trochę szybciej, o jedną dwudziestą."
+      "gives": "Narzędzia się nie zużywają, a wszyscy na polanie pracują o 5% szybciej."
     },
     "deep-mine": {
       "name": "Głęboka sztolnia",
@@ -1079,7 +1079,7 @@
     "kupala-night": {
       "name": "Noc Kupały",
       "what": "Pleciecie wianki i skaczecie przez ogień.",
-      "gives": "Wskaż dwie osoby. Od tego wieczoru się przyjaźnią."
+      "gives": "Wskaż dwie osoby. Od tego wieczoru będą przyjaciółmi."
     },
     "perun-day": {
       "name": "Święto Peruna",
@@ -1089,12 +1089,12 @@
     "harvest": {
       "name": "Dożynki",
       "what": "Stawiacie na stole wieniec ze zboża i chleb z nowej mąki.",
-      "gives": "Kupcy dają o jedną czwartą więcej za cały najbliższy wóz."
+      "gives": "Kupcy płacą o jedną czwartą więcej za cały najbliższy wóz."
     },
     "dziady": {
       "name": "Dziady",
       "what": "Zapalacie świece i stawiacie na stole miskę dla tych, których już nie ma.",
-      "gives": "Siedzicie razem do późna. Każdy lubi Cię po tym wieczorze bardziej."
+      "gives": "Siedzicie razem do późna. Po tym wieczorze wszyscy lubią Cię bardziej."
     },
     "szczodre-gody": {
       "name": "Szczodre Gody",
@@ -1126,8 +1126,8 @@
     },
     "sure-trophy": {
       "name": "Pewne trofeum",
-      "text": "Najpóźniej w 40. wygranej walce z tym samym stworem dostajesz jego trofeum.",
-      "today": "Za każdym razem 1 szansa na 20",
+      "text": "Najpóźniej po 40. wygranej walce z tym samym stworem dostajesz jego trofeum.",
+      "today": "Po każdej walce szansa 1 na 20",
       "with": "Najpóźniej po 40 walkach",
       "where": "Encyklopedia, Trofea"
     },
@@ -1161,7 +1161,7 @@
     },
     "second-copy": {
       "name": "Drugi egzemplarz",
-      "text": "Średnio co dziesiąty przedmiot z Warsztatu wychodzi w dwóch sztukach.",
+      "text": "Średnio co dziesiąty przedmiot z Warsztatu dostajesz w dwóch sztukach.",
       "today": "1 miecz",
       "with": "Co jakiś czas 2 miecze",
       "where": "Rzemiosło"
@@ -1184,7 +1184,7 @@
       "name": "Kamień tygodnia",
       "text": "Za zlecenie tygodnia dostajesz też losowy kamień szlachetny, co najmniej Szmaragd.",
       "today": "Złoto i reputacja",
-      "with": "I kamień, od Szmaragdu w górę",
+      "with": "Do tego kamień, co najmniej Szmaragd",
       "where": "Osada, Tablica"
     },
     "more-beds": {
@@ -1217,7 +1217,7 @@
     },
     "two-meals": {
       "name": "Druga potrawa",
-      "text": "Na eksplorację zabierasz też drugą potrawę, ale inną niż na złoto albo XP.",
+      "text": "Na eksplorację zabierasz też drugą potrawę, ale nie taką, która daje złoto albo XP.",
       "today": "1 potrawa",
       "with": "I druga: na karty, materiały, surowce, skrzynie albo rzadsze przedmioty",
       "where": "Walka, Eksploracja"
@@ -1238,7 +1238,7 @@
     },
     "chosen-order": {
       "name": "Zlecenia po Twojemu",
-      "text": "Wybierasz, o co proszą zlecenia.",
+      "text": "Wybierasz, co oddajesz w zleceniach.",
       "today": "Raz zioła, raz ruda",
       "with": "Same ryby, jeśli chcesz",
       "where": "Osada, Tablica"
@@ -1308,7 +1308,7 @@
     },
     "smaller-orders": {
       "name": "Mniejsze zlecenia",
-      "text": "Zlecenia proszą o połowę mniej ziół, plonów i mikstur, a płacą tyle samo.",
+      "text": "W zleceniach oddajesz o połowę mniej ziół, plonów i mikstur, a złota dostajesz tyle samo.",
       "today": "14 Bylic za 400 złota",
       "with": "7 Bylic za 400 złota",
       "where": "Osada, Tablica"

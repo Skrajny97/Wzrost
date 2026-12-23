@@ -46,7 +46,7 @@
     "counting-room": {
       "name": "Counting Room",
       "opens": {
-        "2": "You know a week ahead what the Merchants will get more for.",
+        "2": "A week ahead you know what the Merchants will pay more for.",
         "3": "The wagon holds twice as many goods."
       }
     },
@@ -124,7 +124,7 @@
       "name": "Mine Gallery",
       "opens": {
         "2": "Besides ores there are gems for settings.",
-        "3": "Dobrochna breaks through to an old tunnel, and you have a new place to send somebody to."
+        "3": "Dobrochna digs her way into an old tunnel. It's a new place you can send somebody to."
       }
     }
   },

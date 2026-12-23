@@ -367,7 +367,7 @@ export function mountHuts(container, { title, back }) {
       room.gives === 'beds'
         ? room.asleep.length > 0
           ? h('div', { class: 'huts-people' }, room.asleep.map((one) => personButton(one)))
-          : line(t('Nikt teraz nie śpi. Przenieś tu palcem kogoś zmęczonego.'))
+          : line(t('Nikt teraz nie śpi. Przenieś tu kogoś zmęczonego.'))
         : room.people.length > 0
           ? h('div', { class: 'huts-people' }, room.people.map((one) => personButton(one)))
           : room.gives !== 'storeHours' && line(t('Nikt tu teraz nie pracuje.')),
@@ -380,7 +380,7 @@ export function mountHuts(container, { title, back }) {
   // A room in somebody's care, or who could take it.
   function careCard(room) {
     if (room.care) return h('section', { class: 'huts-build huts-care' }, face(room.care), h('div', {}, h('h3', { class: 'section-title', text: t('Pod opieką: {name}', { name: nameOf(room.care) }) }), line(t('Kiedy ktoś się tu zmęczy, od razu idzie spać. Kiedy w domu kończą się zapasy, izba pracuje dla domu.')), h('button', { type: 'button', class: 'button button--world', text: t('Zabierz izbę spod opieki'), onClick: () => change('care', { room: room.id, person: null }, () => roomSheet(room.id)) })));
-    return room.carers?.length > 0 && h('section', { class: 'huts-build huts-ask' }, h('p', { text: t('Komuś, kto ma dziesięć serc, możesz oddać tę izbę pod opiekę. Ta osoba przypilnuje w niej snu i zapasów domu.') }), room.carers.map((id) => h('button', { type: 'button', class: 'button button--world', text: t('Oddaj pod opiekę: {name}', { name: nameOf(id) }), onClick: () => inCare(room.id, id) })));
+    return room.carers?.length > 0 && h('section', { class: 'huts-build huts-ask' }, h('p', { text: t('Komuś, kto ma dziesięć serc, możesz oddać tę izbę pod opiekę. Ta osoba dopilnuje, żeby zmęczeni szli spać, a w domu nie zabrakło zapasów.') }), room.carers.map((id) => h('button', { type: 'button', class: 'button button--world', text: t('Oddaj pod opiekę: {name}', { name: nameOf(id) }), onClick: () => inCare(room.id, id) })));
   }
 
   async function inCare(room, person) {
@@ -436,10 +436,10 @@ export function mountHuts(container, { title, back }) {
     bed
       ? t('Pośpi do jutra i wstanie z nowymi siłami.')
       : [
-          own ? t('Zna się na tej pracy.') : afraid ? t('Boi się ognia, więc robi tu tylko połowę.') : t('Da sobie radę, ale wolniej.'),
+          own ? t('Zna się na tej pracy.') : afraid ? t('Boi się ognia, więc robi tu tylko połowę.') : t('Poradzi sobie, ale wolniej.'),
           friend && t('Pracuje tu {name}, lubią się.', { name: nameOf(friend) }),
           quarrel && t('Pracuje tu {name}, są pokłóceni.', { name: nameOf(quarrel) }),
-          leaves && t('W zamian wyjdzie stąd {name}.', { name: nameOf(leaves) }),
+          leaves && t('Miejsce zwolni {name}.', { name: nameOf(leaves) }),
         ].filter(Boolean).join(' ');
 
   const personNow = (id) => place.people.find((one) => one.id === id);
@@ -513,14 +513,14 @@ export function mountHuts(container, { title, back }) {
     const trade = tradeName(one.teachesTrade);
     if (one.teaches) {
       const pupil = personNow(one.teaches);
-      return h('section', { class: 'huts-build huts-care' }, face(one.teaches), h('div', {}, h('h3', { class: 'section-title', text: t('Uczy się tu: {name}', { name: pupil.name }) }), h('p', { text: t('Fach: {trade}. Dni pracy do końca nauki: {days}.', { trade, days: pupil.learns.left }) }), !one.teachesNow && line(t('Nauka teraz stoi. Toczy się tylko wtedy, gdy oboje pracują w tej izbie.'))));
+      return h('section', { class: 'huts-build huts-care' }, face(one.teaches), h('div', {}, h('h3', { class: 'section-title', text: t('Uczy się tu: {name}', { name: pupil.name }) }), h('p', { text: t('Fach: {trade}. Dni pracy do końca nauki: {days}.', { trade, days: pupil.learns.left }) }), !one.teachesNow && line(t('Nauka teraz stoi. Trwa tylko wtedy, gdy oboje pracują w tej izbie.'))));
     }
     if (one.pupils.length === 0) return null;
     let who = one.pupils[0];
     const row = h('div', { class: 'huts-builders' });
     const show = () => fill(row, one.pupils.map((id) => h('button', { type: 'button', class: `huts-builder${id === who ? ' is-on' : ''}`, 'aria-pressed': String(id === who), 'aria-label': nameOf(id), title: nameOf(id), onClick: () => { who = id; show(); } }, face(id))));
     show();
-    return h('section', { class: 'huts-build' }, h('h3', { class: 'section-title', text: t('Nauka fachu: {trade}', { trade }) }), line(t('Kto przepracuje obok mistrza trzydzieści dni, zna potem dwa fachy. Mistrz robi w tym czasie tylko połowę.')), row, h('button', { type: 'button', class: 'button button--world', text: t('Zacznij naukę'), onClick: () => learn(one.id, who) }));
+    return h('section', { class: 'huts-build' }, h('h3', { class: 'section-title', text: t('Nauka fachu: {trade}', { trade }) }), line(t('Kto przepracuje obok mistrza trzydzieści dni, zna potem dwa fachy. Mistrz pracuje w tym czasie o połowę wolniej.')), row, h('button', { type: 'button', class: 'button button--world', text: t('Zacznij naukę'), onClick: () => learn(one.id, who) }));
   }
 
   // A master's tale: its seven seals, the next one broken once their hearts
@@ -858,7 +858,7 @@ export function mountHuts(container, { title, back }) {
       h('h2', { class: 'sheet-title', text: t('Zapasy domu') }),
       h('div', { class: 'huts-house' }, STORES.map((store) => {
         const givers = roomsNow().filter((room) => room.aim === 'house' && Object.hasOwn(room.aDay.house, store)).map((room) => room.name);
-        return h('section', { class: `huts-house-row${house[store].aDay > 0 && house[store].have < house[store].aDay ? ' is-low' : ''}` }, storeArt(store, 48), h('div', {}, h('h3', { class: 'section-title', text: t('{name}: {have} z {most}', { name: storeName(store), have: formatNumber(house[store].have), most: formatNumber(house[store].most) }) }), days(house[store]) && h('p', { text: days(house[store]) }), line(about[store]), line(givers.length > 0 ? t('Pracuje na to: {names}.', { names: givers.join(', ') }) : t('Żadna izba teraz na to nie pracuje.'))));
+        return h('section', { class: `huts-house-row${house[store].aDay > 0 && house[store].have < house[store].aDay ? ' is-low' : ''}` }, storeArt(store, 48), h('div', {}, h('h3', { class: 'section-title', text: t('{name}: {have} z {most}', { name: storeName(store), have: formatNumber(house[store].have), most: formatNumber(house[store].most) }) }), days(house[store]) && h('p', { text: days(house[store]) }), line(about[store]), line(givers.length > 0 ? t('Izby, które to dają: {names}.', { names: givers.join(', ') }) : t('Żadna izba teraz tego nie daje.'))));
       })),
       supper && h('section', { class: 'huts-build' }, h('h3', { class: 'section-title', text: t('Kolacja dla wszystkich') }), h('p', { text: supper.ready ? t('Zużyje {count} jedzenia, a jutro nikt nie będzie zmęczony.', { count: supper.food }) : t('W tym tygodniu już była. Następna od poniedziałku.') }), supper.ready && h('button', { type: 'button', class: 'button button--world', disabled: house.food.have < supper.food, text: t('Zróbcie kolację'), onClick: () => change('supper', {}, houseSheet) })),
       h('h3', { class: 'section-title', text: t('Dołóż jedzenie ze Spiżarni') }),
@@ -895,10 +895,10 @@ export function mountHuts(container, { title, back }) {
       h(
         'div',
         { class: 'huts-road' },
-        h('p', { text: wagon.load > 0 ? t('Załadowany w {percent}%. Rusza za {time}, w poniedziałek rano.', { percent: Math.round(wagon.load * 100), time: hoursLeft(wagon.leaves, place.now) }) : t('Pusty. W poniedziałek rano rusza, jeśli coś na nim leży.') }),
-        line(givers.length > 0 ? t('Pracuje na to: {names}.', { names: givers.join(', ') }) : t('Żadna izba nie pracuje teraz na wóz. Stuknij izbę na polanie i wybierz „Na wóz”.')),
+        h('p', { text: wagon.load > 0 ? t('Załadowany w {percent}%. Rusza za {time}, w poniedziałek rano.', { percent: Math.round(wagon.load * 100), time: hoursLeft(wagon.leaves, place.now) }) : t('Pusty. Ruszy w poniedziałek rano, jeśli do tego czasu coś na niego trafi.') }),
+        line(givers.length > 0 ? t('Izby, które to dają: {names}.', { names: givers.join(', ') }) : t('Żadna izba nie pracuje teraz na wóz. Stuknij izbę na polanie i wybierz „Na wóz”.')),
       ),
-      wagon.dear.length > 0 && h('section', { class: 'huts-build huts-ask' }, h('p', { text: t(wagon.times > 1.6 ? 'W tym tygodniu Kupcy dają prawie dwa razy więcej za {goods}.' : 'W tym tygodniu Kupcy dają o połowę więcej za {goods}.', { goods: wagon.dear.map(kindText).join(t(' i ')) }) }), line(t('Pracuje na to: {names}.', { names: wagon.dear.map(makers).filter(Boolean).join(', ') })), wagon.next && wagon.dear.length < 2 && line(t('Za tydzień dadzą więcej za {goods}.', { goods: kindText(wagon.next) }))),
+      wagon.dear.length > 0 && h('section', { class: 'huts-build huts-ask' }, h('p', { text: t(wagon.times > 1.6 ? 'W tym tygodniu Kupcy płacą prawie dwa razy więcej za {goods}.' : 'W tym tygodniu Kupcy płacą o połowę więcej za {goods}.', { goods: wagon.dear.map(kindText).join(t(' i ')) }) }), line(t('Izby, które to dają: {names}.', { names: wagon.dear.map(makers).filter(Boolean).join(', ') })), wagon.next && wagon.dear.length < 2 && line(t('Za tydzień zapłacą więcej za {goods}.', { goods: kindText(wagon.next) }))),
       h('h3', { class: 'section-title', text: t('Kto pojedzie') }),
       wagon.drivers.length > 0
         ? [facesRow([...wagon.drivers].sort((a, b) => wagon.quick.includes(b) - wagon.quick.includes(a)), () => [wagon.driver], (id) => id !== wagon.driver && change('wagon', { driver: id }, wagonSheet), wagon.quick), line(wagon.quick.includes(wagon.driver) ? t('{name} wróci już po jednym dniu.', { name: nameOf(wagon.driver) }) : t('{name} wróci dopiero po dwóch dniach.', { name: nameOf(wagon.driver) })), place.missed[wagon.driver] && h('div', { class: 'huts-lost' }, h('span', { text: t('Ubędzie') }), h('ul', { class: 'huts-sums' }, lost(wagon.driver, wagon.quick.includes(wagon.driver) ? 1 : 2)))]
@@ -911,7 +911,7 @@ export function mountHuts(container, { title, back }) {
           h('button', { type: 'button', class: `huts-aim huts-aim--row${wagon.back === back ? ' is-on' : ''}`, 'aria-pressed': String(wagon.back === back), onClick: () => wagon.back !== back && change('wagon', { back }, wagonSheet) }, h('strong', { text: names[back] }), wagon.brings[back].length > 0 ? goodsRow(wagon.brings[back]) : h('span', { class: 'huts-aim-gives', text: t('zależy od ładunku') })),
         ),
       ),
-      wagon.back === 'gem' && line(t('Po klejnot wóz musi jechać załadowany w {percent}%. Inaczej wróci złoto. Na całe konto przypada jeden klejnot tygodniowo.', { percent: Math.round(wagon.gemFrom * 100) })),
+      wagon.back === 'gem' && line(t('Klejnot przywiezie tylko wóz załadowany co najmniej w {percent}%. Inaczej wróci ze złotem. Na całym koncie dostajesz jeden klejnot na tydzień.', { percent: Math.round(wagon.gemFrom * 100) })),
     );
   }
 
@@ -943,7 +943,7 @@ export function mountHuts(container, { title, back }) {
       closeSheet();
       pushView('#/bractwa/hunting-ground', 'bractwa');
     };
-    return h('section', { class: 'huts-build huts-care huts-own-road' }, brotherhoodPlaceArt('hunting-ground'), h('div', {}, h('h3', { class: 'section-title', text: ground.name }), h('p', { text: t('Tą drogą ruszasz w pojedynkę. Zapolujesz na stwora, którego trofeum jeszcze nie masz.') }), h('button', { type: 'button', class: 'button button--world', text: t('Idź na Łowisko'), onClick: go })));
+    return h('section', { class: 'huts-build huts-care huts-own-road' }, brotherhoodPlaceArt('hunting-ground'), h('div', {}, h('h3', { class: 'section-title', text: ground.name }), h('p', { text: t('W tę drogę ruszasz w pojedynkę. Zapolujesz na stwora, którego trofeum jeszcze nie masz.') }), h('button', { type: 'button', class: 'button button--world', text: t('Idź na Łowisko'), onClick: go })));
   }
 
   // The roads: where to go, who goes, and on one card what they will bring

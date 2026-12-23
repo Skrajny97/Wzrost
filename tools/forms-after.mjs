@@ -20,6 +20,14 @@
 //   PART=duels STAGE=3    the same characters as every form of the stage,
 //                fighting themselves by the Arena's rules, as they are and
 //                with the rival's Głębokie rany or its pierces at their most.
+//   PART=kinds STAGE=3    what the traits against a kind of creatures give on
+//                the bosses of the Brama (most of them spirits), with all of
+//                it, half and none, and in the Wieże with the same;
+//   PART=guilds  the members of the live guilds, three attacks each on a boss
+//                of the Brama, by the old rules and bars and by today's: the
+//                greatest share of the bar and the middle one.
+// The fourth and fifth stage, which hardly anyone has reached, take the
+// characters of the third with their class level raised to 350 and 450.
 // Only reads. The repository and its logs are public: only forms, counts and
 // shares or middles of groups of at least 3 characters; what is of fewer goes
 // out sealed (tools/seal.mjs). An error says only where it was.
@@ -103,6 +111,27 @@ function withoutAlone(game) {
   return { ...game, content };
 }
 
+// The game with `part` of what the traits, Sąd, Sąd ostateczny and the
+// skills grown from it give against a kind of creatures, over what they give
+// against any other.
+const cut = (value, part) => (Array.isArray(value) ? value.map((one) => one * part) : value * part);
+function withKinds(game, part) {
+  const content = { ...game.content, evolutionsById: { ...game.content.evolutionsById }, skillsById: { ...game.content.skillsById } };
+  for (const form of game.content.evolutions) {
+    const params = form.trait?.params ?? {};
+    if (params.spirits !== undefined) content.evolutionsById[form.id] = { ...form, trait: { ...form.trait, params: { ...params, spirits: params.damage + part * (params.spirits - params.damage), burn: (params.burn ?? 0) * part } } };
+    else if (params.families) content.evolutionsById[form.id] = { ...form, trait: { ...form.trait, params: { ...params, damage: params.damage * part } } };
+  }
+  for (const skill of game.content.skills) {
+    const params = skill.params ?? {};
+    if (params.familyBonus === undefined && !params.markFamily) continue;
+    content.skillsById[skill.id] = { ...skill, params: { ...params, ...(params.familyBonus !== undefined && { familyBonus: cut(params.familyBonus, part) }), ...(params.markFamily && { mark: cut(params.mark, part) }) } };
+  }
+  return { ...game, content };
+}
+const KINDS = { dziś: 1, pół: 0.5, bez: 0 };
+const giftOf = (form) => form.trait?.params?.spirits !== undefined || form.trait?.params?.families !== undefined;
+
 // The highest floor won, climbing from about 40 levels below the character's
 // level (tools/form-climbs.mjs), the same first floor for every form.
 function climb(one, set, { engine, content }, partners = []) {
@@ -148,9 +177,10 @@ const CHANGES = { plain: null, rany: { wound: 0.35 }, przebicie: { coreArmorPier
 if (!isMainThread) {
   const games = { now: await gameAt(HERE), old: workerData.old ? await gameAt(workerData.old) : null };
   const lone = { now: withoutAlone(games.now), old: games.old && withoutAlone(games.old) };
+  const kinds = Object.fromEntries(Object.entries(KINDS).map(([name, part]) => [name, withKinds(games.now, part)]));
   const work = {
-    climb({ fighter, index, form, classLevel, rules, party, bare }) {
-      const game = (bare ? lone : games)[rules];
+    climb({ fighter, index, form, classLevel, rules, party, bare, gift }) {
+      const game = gift ? kinds[gift] : (bare ? lone : games)[rules];
       const one = asForm(fighter, form, classLevel, game);
       const stage = stageIn(game.content, form);
       // Two partners of the stage, the same for every form: the character
@@ -171,6 +201,29 @@ if (!isMainThread) {
       const all = bosses.map((boss, at) => attackOn(one, boss, `gate:${index}:${at}`, game));
       const same = bosses.every((boss, at) => attackOn(bare, boss, `gate:${index}:${at}`, lone[rules]) === all[at]);
       return { mean: all.reduce((sum, one) => sum + one, 0) / all.length, all, same, holy: bosses.map((boss) => game.content.monstersById[boss.monsterId].family === 'spirit') };
+    },
+    kinds({ fighter, index, form, classLevel }) {
+      const bosses = bossesOf(games.now.content);
+      const family = (boss) => games.now.content.monstersById[boss.monsterId].family;
+      return Object.fromEntries(Object.entries(kinds).map(([name, game]) => {
+        const one = asForm(fighter, form, classLevel, game);
+        const all = bosses.map((boss, at) => [family(boss) === 'spirit' ? 'duchy' : ['beast', 'bird', 'snake'].includes(family(boss)) ? 'zwierzęta' : 'inne', attackOn(one, boss, `gate:${index}:${at}`, game)]);
+        const of = (kind) => { const some = all.filter(([own]) => !kind || own === kind).map(([, damage]) => damage); return some.reduce((sum, damage) => sum + damage, 0) / some.length; };
+        return [name, { wszystkie: of(null), duchy: of('duchy'), zwierzęta: of('zwierzęta'), inne: of('inne') }];
+      }));
+    },
+    // A member's one attack on some spirits and some other bosses, against
+    // the usual of its level.
+    member({ fighter, index, rules }) {
+      const game = games[rules];
+      const one = asForm(fighter, fighter.character.evolution, fighter.character.classLevel, game);
+      const usual = game.engine.gateTypical(one.character.level, game.content);
+      const some = bossesOf(game.content);
+      const of = (spirit) => {
+        const picked = some.filter((boss) => (game.content.monstersById[boss.monsterId].family === 'spirit') === spirit).slice(0, 4);
+        return picked.reduce((sum, boss, at) => sum + attackOn(one, boss, `member:${index}:${at}`, game), 0) / picked.length / usual;
+      };
+      return { duchy: of(true), inne: of(false) };
     },
     duels({ fighter, index, form, others, classLevel }) {
       const game = games.now;
@@ -327,6 +380,12 @@ async function main() {
   }
   console.log(`=== ${PART}${PART === 'real' || PART === 'across' ? '' : ` ${STAGE}`}: ${people.length} postaci z ewolucją z ostatnich 14 dni, stan na ${new Date().toISOString().slice(0, 16)}Z ===`);
   const formsAt = (stage) => content.evolutions.filter((form) => stageIn(content, form.id) === stage).map((form) => form.id);
+  // The characters of a stage at the class level they play at.
+  const LIFTED = { 4: 350, 5: 450 };
+  const roster = (stage) => {
+    const own = people.filter((one) => (stage > 3 ? one.stage >= 3 : one.stage === stage)).sort((a, b) => a.character.classLevel - b.character.classLevel);
+    return spread(own, SAMPLE).map((one) => ({ fighter: { character: one.character, equipped: one.equipped }, classLevel: Math.max(LIFTED[stage] ?? 0, one.character.classLevel) }));
+  };
   const spread = (list, count) => (list.length <= count ? list : Array.from({ length: count }, (_, at) => list[Math.floor(((at + 0.5) * list.length) / count)]));
   const started = performance.now();
   const took = () => console.log(`  (${Math.round((performance.now() - started) / 1000)} s)`);
@@ -335,6 +394,8 @@ async function main() {
   else if (PART === 'replay') await replay();
   else if (PART === 'across') await across();
   else if (PART === 'duels') await duels();
+  else if (PART === 'kinds') await kindsPart();
+  else if (PART === 'guilds') await guilds();
   took();
 
   // --- What the players did -----------------------------------------------
@@ -442,7 +503,7 @@ async function main() {
       const clean = [];
       for (const hit of hits) {
         const one = byId.get(hit.c);
-        if (!one || (hit.hp <= 0 && last.get(hit.boss) === hit)) continue;
+        if (!one || !(hit.damage > 0) || (hit.hp <= 0 && last.get(hit.boss) === hit)) continue;
         const dayOn = engine.classOfDay(one.character.classId, hit.at, content);
         const rallyOn = rallies.some((other) => other.guild === hit.guild && other.starts <= hit.at && hit.at < other.ends);
         const measured = new Map(parse(hit.strengths, [])).get(hit.c) ?? null;
@@ -504,7 +565,7 @@ async function main() {
 
     // The Postrach Krainy: the attacks of a period come together, so the one
     // under way at the change stands apart.
-    const wild = await select('Postrach', 'SELECT f.week, f.character_id AS c, f.damage, f.hits, f.created_at AS at, b.monster_id AS monster FROM world_boss_fighters f JOIN world_bosses b ON b.id = f.boss_id WHERE f.hits > 0 AND f.created_at >= ?', [RELEASE - 14 * DAY]);
+    const wild = await select('Postrach', 'SELECT f.week, f.character_id AS c, f.damage, f.hits, f.created_at AS at FROM world_boss_fighters f JOIN world_bosses b ON b.id = f.boss_id WHERE f.hits > 0 AND f.created_at >= ?', [RELEASE - 14 * DAY]);
     const list = wild.filter((one) => byId.has(one.c)).map((one) => {
       const own = byId.get(one.c);
       return { one: own, week: one.week, late: one.at >= RELEASE, form: own.character.evolution, value: Math.log(Math.max(1, one.damage / one.hits) / engine.worldBossDamage(Math.max(own.character.level, own.character.classLevel), content)) };
@@ -565,19 +626,15 @@ async function main() {
   // --- The same characters by the old and the new rules ---------------------
 
   async function replay() {
-    const all = people.filter((one) => one.stage === STAGE).sort((a, b) => a.character.classLevel - b.character.classLevel);
-    const some = spread(all, SAMPLE);
-    if (some.length < LEAST) {
-      console.log(`  za mało postaci (${few(all.length)})`);
-      return;
-    }
-    console.log(`  postaci etapu ${all.length}, grają ${some.length}; poziom klasy środkowo ${middle(some.map((one) => one.character.classLevel)).toFixed(0)}`);
+    const some = roster(STAGE);
+    if (some.length < LEAST) return console.log('  za mało postaci');
+    console.log(`  grają ${some.length} postaci; poziom klasy środkowo ${middle(some.map((one) => one.classLevel)).toFixed(0)}`);
     const rules = process.env.OLD ? ['old', 'now'] : ['now'];
     const jobs = [];
     for (const form of formsAt(STAGE))
-      for (const [index, fighter] of some.entries())
+      for (const [index, { fighter, classLevel }] of some.entries())
         for (const which of rules) {
-          const job = { fighter: { character: fighter.character, equipped: fighter.equipped }, index, form, classLevel: fighter.character.classLevel, rules: which };
+          const job = { fighter, index, form, classLevel, rules: which };
           jobs.push({ ...job, kind: 'climb', what: 'solo' }, { ...job, kind: 'climb', party: true, what: 'party' }, { ...job, kind: 'strike', what: 'strike' });
           const params = content.evolutionsById[form].trait?.params ?? {};
           if (params.alone || params.aloneSmite || params.aloneSteal) jobs.push({ ...job, kind: 'climb', bare: true, what: 'bare' });
@@ -633,10 +690,10 @@ async function main() {
   // --- Healing and armour against the rest -------------------------------------
 
   async function duels() {
-    const some = spread(people.filter((one) => one.stage === STAGE).sort((a, b) => a.character.classLevel - b.character.classLevel), SAMPLE);
+    const some = roster(STAGE);
     if (some.length < LEAST) return console.log('  za mało postaci');
     const forms = formsAt(STAGE);
-    const jobs = forms.flatMap((form) => some.map((fighter, index) => ({ kind: 'duels', fighter: { character: fighter.character, equipped: fighter.equipped }, index, form, others: forms.filter((other) => other !== form), classLevel: fighter.character.classLevel })));
+    const jobs = forms.flatMap((form) => some.map(({ fighter, classLevel }, index) => ({ kind: 'duels', fighter, index, form, others: forms.filter((other) => other !== form), classLevel })));
     const out = await run(jobs);
     console.log(`  ${some.length} postaci, każda w każdej formie, w swoich rzeczach; wygrane w % z pozostałymi formami: tak jak jest / gdy każdy rywal ma Głębokie rany 35% / gdy każdy rywal ma oba przebicia po 25%`);
     const rows = forms.map((form) => {
@@ -644,5 +701,64 @@ async function main() {
       return [mean(own.map((one) => one.plain)), `  ${name(form).padEnd(20)} ${Object.keys(CHANGES).map((change) => `${Math.round(100 * mean(own.map((one) => one[change])))}%`).join(' / ')}`];
     });
     for (const [, line] of rows.sort((a, b) => b[0] - a[0])) console.log(line);
+  }
+
+  // --- What the traits against a kind give ------------------------------------
+
+  async function kindsPart() {
+    const some = roster(STAGE);
+    if (some.length < LEAST) return console.log('  za mało postaci');
+    const jobs = formsAt(STAGE).flatMap((form) => some.flatMap(({ fighter, classLevel }, index) => {
+      const job = { fighter, index, form, classLevel, rules: 'now' };
+      const gifted = giftOf(content.evolutionsById[form]);
+      return [{ ...job, kind: 'kinds' }, ...(gifted ? Object.keys(KINDS).flatMap((gift) => [false, true].map((party) => ({ ...job, kind: 'climb', gift, party }))) : [])];
+    }));
+    const out = await run(jobs);
+    const strikes = (form) => jobs.flatMap((job, at) => (job.kind === 'kinds' && job.form === form && out[at] ? [{ index: job.index, ...out[at] }] : []));
+    const meanOf = (index, kind) => mean(formsAt(STAGE).flatMap((form) => strikes(form).filter((one) => one.index === index).map((one) => one.dziś[kind])));
+    console.log(`  ${some.length} postaci; jeden atak na bossów Bramy, ile razy średnia form etapu na tej samej postaci: dziś / gdyby cecha i umiejętności na rodzaj stworów dawały pół / nic`);
+    const rows = formsAt(STAGE).map((form) => {
+      const each = strikes(form);
+      const of = (gift, kind) => middle(each.map((one) => one[gift][kind] / meanOf(one.index, kind)));
+      const gifted = giftOf(content.evolutionsById[form]);
+      const climbs = (gift, party) => middle(jobs.flatMap((job, at) => (job.kind === 'climb' && job.form === form && job.gift === gift && job.party === party && out[at] !== undefined ? [out[at]] : []))).toFixed(0);
+      const three = (kind) => (gifted ? Object.keys(KINDS).map((gift) => `×${of(gift, kind).toFixed(2)}`).join(' / ') : `×${of('dziś', kind).toFixed(2)}`);
+      return [of('dziś', 'wszystkie'), `  ${name(form).padEnd(20)} wszyscy ${three('wszystkie')}; duchy i demony ${three('duchy')}; zwierzęta, ptaki i węże ${three('zwierzęta')}; inne ${three('inne')}${gifted ? ` | Wieża Solo ${Object.keys(KINDS).map((gift) => climbs(gift, false)).join(' / ')}, Przymierzy ${Object.keys(KINDS).map((gift) => climbs(gift, true)).join(' / ')}` : ''}`];
+    });
+    for (const [, line] of rows.sort((a, b) => b[0] - a[0])) console.log(line);
+  }
+
+  // --- A boss's bar in the live guilds ------------------------------------------
+
+  async function guilds() {
+    const old = process.env.OLD ? await gameAt(path.resolve(process.env.OLD)) : null;
+    const membership = FAKE ? people.map((one) => ({ c: one.id, guild: one.id % 6 })) : await select('gildie', 'SELECT character_id AS c, guild_id AS guild FROM guild_members');
+    const guildOf = new Map(membership.map((one) => [one.c, one.guild]));
+    const some = people.filter((one) => guildOf.has(one.id) && (FAKE || one.seen >= Date.now() - 3 * DAY));
+    const jobs = some.flatMap((one, index) => (old ? ['old', 'now'] : ['now']).map((rules) => ({ kind: 'member', fighter: { character: one.character, equipped: one.equipped }, index, rules, guild: guildOf.get(one.id), classId: one.character.classId })));
+    const out = await run(jobs);
+    // One day's attacks of the first day's bar: the old one 1.2 attacks of
+    // everybody counted (the days 1.2–1.45 until 23.12.2026), today's as the
+    // data has it; the bar with the growth for the class of the day and the
+    // podcięcia (strikeHpGrowth), a strength above 1 counted by `above`.
+    const growth = engine.strikeHpGrowth(content);
+    const { above, floor } = content.guilds.gate.strength;
+    const counted = (one) => Math.max(floor, Math.min(1, one)) + above * Math.max(0, one - 1);
+    const bars = { old: 1.2, now: content.guilds.gate.days[0].attacks };
+    for (const kind of ['duchy', 'inne'])
+      for (const [label, rules, bar] of [['przed zmianą', 'old', bars.old], ['dziś', 'now', bars.now]]) {
+        const byGuild = group(jobs.flatMap((job, at) => (job.rules === rules && out[at] ? [{ ...job, strength: out[at][kind] }] : [])), (one) => one.guild);
+        for (const [size, least, most] of [['5–14', 5, 14], ['15 i więcej', 15, 99]]) {
+          const lists = [...byGuild.values()].filter((list) => list.length >= least && list.length <= most);
+          if (lists.length < LEAST) continue;
+          const shares = lists.map((list) => {
+            const max = bar * growth * list.reduce((sum, one) => sum + counted(one.strength), 0);
+            const each = list.map((one) => (3 * one.strength) / max).sort((a, b) => b - a);
+            return { top: each[0], middle: quantile(each, 0.5), day: 1.5 ** 1.1 };
+          });
+          const three = (value) => [0.25, 0.5, 0.75].map((part) => `${Math.round(100 * quantile(shares.map(value), part))}%`).join(' / ');
+          console.log(`  boss ${kind === 'duchy' ? 'duch lub demon' : 'inny'}, ${label}, pasek ${bar} ataku na członka, gildie z ewolucjami ${size} (${lists.length}): trzy ataki najsilniejszego ${three((one) => one.top)}, w dniu jego klasy ${three((one) => one.top * one.day)}; środkowego członka ${three((one) => one.middle)}`);
+        }
+      }
   }
 }

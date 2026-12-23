@@ -291,12 +291,12 @@
         "name": "Wiesna", "title": "master of the Herbalists", 
         "description": "A herbalist in her forties, with a fair braid and a wreath of ferns.",
         "chapters": {
-          "mint": { "title": "Mint or Lemon Balm", "story": "Wiesna pours two handfuls of leaves onto the table and tells you to point out the mint. Your mistake does not surprise her, because she mixed them up herself for her whole first year of learning." },
-          "sickle": { "title": "Grandmother's Sickle", "story": "She shows you the small bronze sickle she wears at her belt. It belonged to her grandmother, who cut herbs only at dawn, because that is when, as she used to say, they have the most strength." },
-          "goats": { "title": "The Neighbour's Goats", "story": "A neighbour brings two sick goats, and Wiesna puts them back on their feet with chamomile tea. She says goats are the best patients, because they never ask whether it will taste bitter." },
-          "kupala": { "title": "Kupala Night", "story": "While drying herbs in the attic, she admits that as a girl she found a fern flower on Kupala Night. Nobody believed her, so she never showed it to anyone, and she wears the fern wreath in its memory." },
-          "zorka": { "title": "Zorka", "story": "Zorka, the miller's daughter, comes to the Garden wanting to learn. Wiesna hands her over to you for a few days of lessons, because, as she says, the best teacher is someone who has only just started." },
-          "rue": { "title": "The Rue Wreath", "story": "Wiesna weaves you a wreath of rue, the way newcomers were once welcomed into the Brotherhood, and Zorka carries it through the whole Garden." },
+          "mint": { "title": "Mint or Lemon Balm", "story": "Wiesna pours two handfuls of leaves onto the table and tells you to point out the mint. Your mistake does not surprise her, because she took mint for lemon balm herself for her whole first year of learning." },
+          "sickle": { "title": "Grandmother's Sickle", "story": "Wiesna shows you the small bronze sickle she wears at her belt. It was her grandmother's. Her grandmother cut herbs only at dawn, because she said that is when they have the most strength." },
+          "goats": { "title": "The Neighbour's Goats", "story": "A neighbour brings two sick goats, and Wiesna puts them back on their feet with chamomile tea. She says goats are the best patients, because they never ask whether the medicine will be bitter." },
+          "kupala": { "title": "Kupala Night", "story": "You dry herbs together in the attic. Wiesna admits that as a girl she found a fern flower on Kupala Night. She never showed it to anyone, because nobody would have believed her anyway. She wears the fern wreath in its memory." },
+          "zorka": { "title": "Zorka", "story": "Zorka, the miller's daughter, comes to the Garden wanting to learn. Wiesna puts her in your care for a few days. She says the best teacher is someone who has only just started." },
+          "rue": { "title": "The Rue Wreath", "story": "Every newcomer to the Brotherhood was once welcomed with a wreath of rue. Wiesna weaves one for you, and Zorka carries it through the whole Garden." },
           "herbarium": { "title": "The Herbarium", "story": "Wiesna gives you the herbarium of recipes she has gathered for twenty years. Between its pages lies the dried fern flower from that night. She says that now you teach Zorka, and she finally has time for her own garden." }
         }
       },
@@ -304,13 +304,13 @@
         "name": "Twardosz", "title": "master of the Smiths", 
         "description": "A bald smith with a red beard and a scar left by lightning, in a black leather vest.",
         "chapters": {
-          "tongs": { "title": "Tongs", "story": "Twardosz hands you tongs holding a red-hot rod and watches whether you drop it. He lets strangers no further than the threshold of the Ironworks." },
+          "tongs": { "title": "Tongs", "story": "Twardosz hands you tongs holding a red-hot rod and watches whether you drop it. You don't, so he lets you past the threshold of the Ironworks. Strangers never get that far." },
           "beard": { "title": "The Beard", "story": "He laughs that sparks burned all the hair off his head. He saved his beard only because he soaks it in a tub every morning." },
           "scar": { "title": "The Scar", "story": "He tells how lightning struck the anvil he was forging at during a storm. He survived, and since then he does not even light the hearth when a storm comes." },
-          "lump": { "title": "The Lump", "story": "Where the lightning struck, the anvil melted into a lump of iron. Twardosz keeps it under the bench and says he has never seen harder iron." },
-          "knife": { "title": "The First Knife", "story": "He shows you a crooked knife he forged as a boy. His father told him to carry it until he forged a better one, and Twardosz carries it to this day, though he has forged hundreds of better ones." },
-          "hammer": { "title": "The Thunder Hammer", "story": "Together you forge a hammer from the lump of lightning iron. Twardosz gives it to you, because, as he says, he has had enough lightning for one lifetime." },
-          "mark": { "title": "The Mark on the Anvil", "story": "Twardosz strikes his mark into your anvil, which is done only for masters, and from the rest of the lightning iron he forges a small anvil for your Camp." }
+          "lump": { "title": "The Lump", "story": "Where the lightning struck, the anvil melted into a lump of iron. Twardosz keeps it under the bench and says he has never seen harder iron in his life." },
+          "knife": { "title": "The First Knife", "story": "Twardosz shows you a crooked knife he forged as a boy. His father told him to carry it until he forged a better one. He has forged hundreds of better ones since, and still carries this one." },
+          "hammer": { "title": "The Thunder Hammer", "story": "Together you forge a hammer from the lump he kept under the bench. Twardosz gives it to you. He says one lightning bolt is enough for his lifetime." },
+          "mark": { "title": "The Mark on the Anvil", "story": "Twardosz strikes his mark into your anvil, which he does only for masters. From what is left of the lump he forges a small anvil for your Camp." }
         }
       },
       "jarogniew": {
@@ -318,12 +318,12 @@
         "description": "A grey-haired hunter past sixty, in a hood of lynx fur, with an aurochs horn on his chest.",
         "chapters": {
           "quiet": { "title": "Quiet", "story": "Jarogniew tells you to cross the Watchtower without a single board creaking. The first time, seven of them creak." },
-          "lynx": { "title": "The Lynx", "story": "All winter long he tracked a lynx that showed itself only for a moment and vanished. He still wears its fur and says that lynx taught him patience better than his father did." },
-          "aurochs": { "title": "The Aurochs Horn", "story": "The horn on his chest comes from an aurochs his grandfather hunted. Jarogniew blows it once a year, when the hunters come back from the autumn hunt." },
-          "tracks": { "title": "Tracks", "story": "At the edge of the forest he teaches you to read tracks: a fox sets its paws in a single line, a dog wide apart. He says whoever can read tracks will never get lost." },
-          "night": { "title": "An Empty Night", "story": "He takes you on a night watch in a hide. Nothing comes until dawn, and Jarogniew still says it was a good night, because the forest was calm." },
-          "claw": { "title": "The Lynx Claw", "story": "He cuts a claw from the lynx fur and hangs it around your neck on a leather thong. From today, as he says, the lynx watches over you too." },
-          "horn": { "title": "The Horn", "story": "He gives you the aurochs horn. This year you will be the one to blow it when the hunters come back from the autumn hunt." }
+          "lynx": { "title": "The Lynx", "story": "All winter long Jarogniew tracked a lynx that showed itself only for a moment and vanished. In the end he caught it, and he wears its fur to this day. He says it was the lynx that taught him patience, not his father." },
+          "aurochs": { "title": "The Aurochs Horn", "story": "The horn Jarogniew wears on his chest is an aurochs horn. His grandfather hunted the beast. Jarogniew blows it once a year, when the hunters come back from the autumn hunt." },
+          "tracks": { "title": "Tracks", "story": "At the edge of the forest Jarogniew teaches you to read tracks: a fox sets its paws in a single line, a dog wide apart. From the prints he can even tell whether the animal was in a hurry." },
+          "night": { "title": "An Empty Night", "story": "Jarogniew takes you on a night watch in a hide. Nothing comes until dawn, but he is pleased all the same. He says the forest was calm, and that is the point." },
+          "claw": { "title": "The Lynx Claw", "story": "Jarogniew cuts a claw from the lynx fur, threads it on a leather thong and hangs it around your neck. He says that from today the lynx watches over you too." },
+          "horn": { "title": "The Horn", "story": "Jarogniew gives you his horn. This year you will be the one to blow it when the hunters come back from the autumn hunt." }
         }
       },
       "sobieslawa": {
@@ -331,12 +331,12 @@
         "description": "A merchant in her fifties, in a red caftan and amber.",
         "chapters": {
           "goods": { "title": "Someone Else's Goods", "story": "Sobiesława sets an amber scale before you. In the Company everyone starts by weighing other people's goods and only gets to their own after a year." },
-          "amber": { "title": "A Fly in Amber", "story": "She shows you a piece of amber with a fly inside. It was her first earning: as a girl she bought it from a fisherman for a penny, because he thought it was an ordinary stone." },
-          "fog": { "title": "Fog", "story": "She tells how her first caravan lost its way in the fog and reached the fair three days late. She sold the goods anyway, because the other merchants had already left." },
-          "candle": { "title": "One Candle", "story": "She keeps the Company's accounts herself, in the evenings, by a single candle. She says a candle is the cheapest guard, because by its light nobody adds extra gold to his own share." },
-          "supper": { "title": "Supper", "story": "At a supper with merchants from the lowlands she seats you beside her and introduces you as a partner of the Company, though you are not yet in its books." },
-          "seal": { "title": "The Seal", "story": "She gives you the Company's amber seal. From today your seal on a contract means as much as hers." },
-          "partner": { "title": "Partner", "story": "She writes you into the Company's books as a partner, and from today the goods from your explorations travel her route. As a keepsake she gives you her amber scale, because a partner weighs his own goods now." }
+          "amber": { "title": "A Fly in Amber", "story": "Sobiesława shows you a piece of amber with a fly inside. It was her first good bargain. As a girl she bought it from a fisherman for a penny, because he thought it was an ordinary stone." },
+          "fog": { "title": "Fog", "story": "Sobiesława's first caravan lost its way in the fog and reached the fair three days late. The goods sold anyway, because the other merchants had already left." },
+          "candle": { "title": "One Candle", "story": "Sobiesława keeps the Company's accounts herself, in the evenings, by a single candle. She says that whoever counts their own money sleeps well." },
+          "supper": { "title": "Supper", "story": "Merchants from the lowlands have come. At supper Sobiesława seats you beside her and introduces you as a partner of the Company, though you are not yet in its books." },
+          "seal": { "title": "The Seal", "story": "Sobiesława gives you the Company's amber seal. From today your seal on a contract means as much as hers." },
+          "partner": { "title": "Partner", "story": "Sobiesława writes you into the Company's books as a partner. As a keepsake you get her amber scale, because a partner weighs their own goods." }
         }
       }
     },
@@ -345,7 +345,7 @@
         "name": "Trophies"
       },
       "wantedTexts": {
-        "footer": "For defeating the wanted one, the headman pays a reward: gold, Time Points and reputation with the Brotherhood of Hunters. A creature leaves its trophy, which goes to the Encyclopedia, and a material of the same rarity as itself. An outlaw leaves rare loot. One poster at a time, new posters every day.",
+        "footer": "For defeating the wanted one you collect gold, Time Points and reputation with the Brotherhood of Hunters from the headman. The creature leaves its trophy, which goes to the Encyclopedia, and a material of the same rarity as itself. An outlaw leaves rare loot. You can have one poster at a time, and new ones appear every day.",
         "trophy": [
           "For the wanted poster: {material}."
         ]

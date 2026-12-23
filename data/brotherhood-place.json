@@ -178,7 +178,7 @@
         "foresight": [0, 1, 1]
       },
       "opens": {
-        "2": "Tydzień wcześniej wiesz, za co Kupcy dostaną więcej.",
+        "2": "Tydzień wcześniej wiesz, za co Kupcy zapłacą więcej.",
         "3": "Na wozie mieści się dwa razy tyle towaru."
       }
     },
@@ -351,7 +351,7 @@
       },
       "opens": {
         "2": "Oprócz kruszców trafiają się kamienie do oprawy.",
-        "3": "Dobrochna dokopuje się do starego korytarza i masz nowe miejsce, do którego można kogoś wysłać."
+        "3": "Dobrochna dokopuje się do starego korytarza. To nowe miejsce, do którego możesz kogoś wysłać."
       }
     }
   ],

@@ -27,14 +27,18 @@ jobs:
       matrix:
         include:
           - { part: real, stage: 0 }
+          - { part: guilds, stage: 0 }
+          - { part: kinds, stage: 3 }
+          - { part: kinds, stage: 4 }
+          - { part: kinds, stage: 5 }
+          - { part: kinds, stage: 2 }
+          - { part: kinds, stage: 1 }
           - { part: replay, stage: 3 }
-          - { part: across, stage: 0 }
           - { part: replay, stage: 4 }
           - { part: replay, stage: 5 }
-          - { part: replay, stage: 2 }
-          - { part: duels, stage: 3 }
           - { part: duels, stage: 4 }
-          - { part: duels, stage: 2 }
+          - { part: duels, stage: 5 }
+          - { part: across, stage: 0 }
     steps:
       - uses: actions/checkout@v6
         with:
