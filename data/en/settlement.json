@@ -329,7 +329,7 @@
         "description": "A bald smith with a red beard and a scar left by lightning, in a black leather vest.",
         "chapters": {
           "tongs": { "title": "Tongs", "story": "Twardosz hands you tongs holding a red-hot rod and watches whether you drop it. He lets strangers no further than the threshold of the Ironworks.", "trial": { "text": "Take apart 10 items at the Disassembly Table." } },
-          "beard": { "title": "The Beard", "story": "He laughs that nobody in the Ironworks has any hair on their head, because the sparks burn it all away. He saved his beard only because he soaks it in a tub every morning.", "trial": { "text": "Mine 100 ores and stones." } },
+          "beard": { "title": "The Beard", "story": "He laughs that sparks burned all the hair off his head. He saved his beard only because he soaks it in a tub every morning.", "trial": { "text": "Mine 100 ores and stones." } },
           "scar": { "title": "The Scar", "story": "He tells how lightning struck the anvil he was forging at during a storm. He survived, and since then he does not even light the hearth when a storm comes.", "trial": { "text": "Make 2 items in the Workshop." } },
           "lump": { "title": "The Lump", "story": "Where the lightning struck, the anvil melted into a lump of iron. Twardosz keeps it under the bench and says he has never seen harder iron.", "trial": { "text": "Upgrade items on the Anvil 5 times." } },
           "knife": { "title": "The First Knife", "story": "He shows you a crooked knife he forged as a boy. His father told him to carry it until he forged a better one, and Twardosz carries it to this day, though he has forged hundreds of better ones.", "trial": { "text": "Make 5 pieces in the Gem Workshop." } },

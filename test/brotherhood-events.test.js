@@ -126,6 +126,12 @@ describe('the Bractwa events through the API', () => {
         assert.equal((await claim()).data.event.id, 'herbalists-bees');
         const done = await claim('branch');
         assert.equal(done.status, 200, JSON.stringify(done.data));
+        // The report says that the master of the brotherhood liked it, and their heart on the glade grows by half of the reputation.
+        assert.match(JSON.stringify(done.data), /\(\+15 reputacji u Bractwa Zielarzy\)\. Wiesna lubi Cię za to bardziej\./);
+        for (let i = 0; i < 2; i++) {
+          assert.equal((await call('GET', '/api/brotherhoods/place', { cookie })).status, 200);
+          assert.equal(JSON.parse((await (await db()).prepare('SELECT state FROM brotherhood_places').first()).state).people.wiesna.points, 7.5);
+        }
         let stored = await settlement();
         assert.equal(stored.reputation.herbalists, 15);
         assert.deepEqual(stored.events, ['herbalists-bees']);

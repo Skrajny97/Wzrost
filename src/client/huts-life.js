@@ -93,7 +93,7 @@ export function bubble(c, x, y, { glyph = null, image = null, asked = false }, t
 
 // What stands over somebody's head, the most pressing first: their thanks,
 // what they ask for, a moment to live through, how unwell they are, something
-// new to say, and what they would like today.
+// new to say, a master's next chapter, and what they would like today.
 export function bubbleOf(person, { goodSrc, loaded }) {
   const of = (id) => ({ image: loaded[id] ?? null });
   const { ask } = person;
@@ -106,12 +106,13 @@ export function bubbleOf(person, { goodSrc, loaded }) {
   }
   if (person.unwell) return of('store-medicine');
   if (person.dots) return { glyph: 'say' };
+  if (person.tale?.ready) return { ...of(`seal-${person.hut}`), asked: true };
   if (person.wish) return { image: loaded[goodSrc(person.wish)] ?? null };
   return null;
 }
 
 // The pictures those bubbles need.
-export const bubblePictures = (people, goodSrc) => people.flatMap((one) => [one.wish && goodSrc(one.wish), ...(one.ask?.costs ?? []).filter((cost) => !['store', 'any', 'gold'].includes(cost.kind)).map(goodSrc)]).filter(Boolean);
+export const bubblePictures = (people, goodSrc) => people.flatMap((one) => [one.tale?.ready && `seal-${one.hut}`, one.wish && goodSrc(one.wish), ...(one.ask?.costs ?? []).filter((cost) => !['store', 'any', 'gold'].includes(cost.kind)).map(goodSrc)]).filter(Boolean);
 
 // Troubles.
 

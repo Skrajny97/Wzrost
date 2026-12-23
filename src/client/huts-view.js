@@ -19,11 +19,13 @@
 // Over the canvas lies a button for each room, unseen, so the place can be
 // used with a keyboard and read by a screen reader too.
 
-import { goldArt, hutsArt, landArt, placeArt, resourceArt } from './art.js';
+import { brotherhoodPlaceArt, goldArt, hutsArt, landArt, placeArt, resourceArt } from './art.js';
+import { showChapter, taleSeals } from './brotherhood-tale.js';
 import { materialIcon } from './craft-table.js';
 import { clear, fill, h, icon } from './dom.js';
 import { formatMinutes, formatNumber } from './format.js';
 import { rewardGoodArt } from './goods.js';
+import { pushView } from './history.js';
 import { HutsPicture } from './huts-draw.js';
 import { oakSheets } from './huts-oak.js';
 import { NARROW, ROOM, WIDE, hutsPlan } from './huts-plan.js';
@@ -520,6 +522,35 @@ export function mountHuts(container, { title, back }) {
     return h('section', { class: 'huts-build' }, h('h3', { class: 'section-title', text: t('Nauka fachu: {trade}', { trade }) }), line(t('Kto przepracuje obok mistrza trzydzieści dni, zna potem dwa fachy. Mistrz robi w tym czasie tylko połowę.')), row, h('button', { type: 'button', class: 'button button--world', text: t('Zacznij naukę'), onClick: () => learn(one.id, who) }));
   }
 
+  // A master's tale: its seven seals, the next one broken once their hearts
+  // are there, one a day; a broken one reads its chapter again.
+  function taleCard({ id, name, hut, tale }) {
+    const { brotherhood } = place.huts.find((one) => one.id === hut);
+    const master = { id, name, brotherhood: { id: brotherhood }, done: tale.done, chapters: tale.of, chapter: tale.hearts !== null && { index: tale.done, scene: tale.opened, ready: tale.ready } };
+    const next = tale.ready
+      ? h('button', { type: 'button', class: 'button button--world', text: t('Posłuchaj'), onClick: () => hear(master) })
+      : line(
+          tale.hearts === null
+            ? t('Opowieść skończona. Stuknij pieczęć, żeby przeczytać rozdział jeszcze raz.')
+            : !tale.opened
+              ? tale.hearts === 1
+                ? t('Pierwszy rozdział usłyszysz przy pierwszym sercu.')
+                : t('Następny rozdział usłyszysz przy {count} sercach.', { count: tale.hearts })
+              : personNow(id).busy
+                ? t('{name} opowie Ci dalej po powrocie.', { name })
+                : t('Na dziś wystarczy opowieści. Następny rozdział usłyszysz jutro.'),
+        );
+    return h('section', { class: `huts-build huts-tale tale--${brotherhood}` }, h('h3', { class: 'section-title', text: t('Opowieść') }), taleSeals(master, { read: (chapter) => hear(master, chapter), claim: () => hear(master) }), next);
+  }
+
+  async function hear(master, chapter) {
+    const answer = await change('tale', { person: master.id, chapter }, null);
+    if (!answer) return;
+    closeSheet();
+    await showChapter(master, answer.told, { claim: chapter === undefined });
+    if (!gone) personSheet(master.id);
+  }
+
   async function learn(master, person) {
     const answer = await change('teach', { master, person }, null);
     if (answer) personSheet(master, answer.learns.text);
@@ -582,6 +613,7 @@ export function mountHuts(container, { title, back }) {
       (words ?? (one.ask && !one.ask.now ? one.ask.says : null)) && says(words ?? one.ask.says),
       more,
       !words && one.ask && askCard(id, one.ask),
+      one.tale && taleCard(one),
       one.unwell && h('section', { class: 'huts-build huts-ask' }, h('p', { text: t('Źle się dziś czuje. Bez leku albo łóżka jutro będzie mieć gorączkę.') }), h('button', { type: 'button', class: 'button button--world', disabled: place.house.medicine.have < 1, text: t('Podaj lek'), onClick: () => change('medicine', { person: id }, () => personSheet(id, null, h('p', { class: 'huts-asks', text: t('Po leku czuje się już dobrze.') }))) })),
       one.tired && up && h('p', { class: 'huts-asks', text: t('Ze zmęczenia robi teraz tylko połowę. W nocy pójdzie spać, ale możesz przenieść tę postać do łóżka już teraz.') }),
       one.tired && up && !one.builds && place.brew?.ready && h('button', { type: 'button', class: 'button button--world', text: t('Podaj napar z Warzelni'), onClick: () => change('brew', { person: id }, () => personSheet(id)) }),
@@ -883,12 +915,23 @@ export function mountHuts(container, { title, back }) {
     return h('li', {}, h('small', { text: one.idle ? t('{name}: nikogo nie będzie', { name: one.room }) : one.room }));
   }
 
+  // The one road nobody goes but the player: the Łowisko (3381), whose
+  // screen lies one view below the glade.
+  function ownRoad() {
+    const ground = state.content.brotherhoodsGlade.places.find((one) => one.id === 'hunting-ground');
+    const go = () => {
+      closeSheet();
+      pushView('#/bractwa/hunting-ground', 'bractwa');
+    };
+    return h('section', { class: 'huts-build huts-care huts-own-road' }, brotherhoodPlaceArt(ground.id), h('div', {}, h('h3', { class: 'section-title', text: ground.name }), h('p', { text: t('Tą drogą ruszasz w pojedynkę. Zapolujesz na stwora, którego trofeum jeszcze nie masz.') }), h('button', { type: 'button', class: 'button button--world', text: t('Idź na Łowisko'), onClick: go })));
+  }
+
   // The roads: where to go, who goes, and on one card what they will bring
   // against what the glade goes without for the day. `first` was carried to
   // the signpost.
   function roadSheet(first = null, picked = null) {
     const { roads } = place;
-    if (roads.most === 0) return openSheet(h('h2', { class: 'sheet-title', text: t('Drogowskaz') }), h('p', { class: 'huts-happened', text: t('Kiedy powstanie {name}, będzie można wysyłać stąd ludzi w drogę.', { name: roads.opens }) }));
+    if (roads.most === 0) return openSheet(h('h2', { class: 'sheet-title', text: t('Drogowskaz') }), h('p', { class: 'huts-happened', text: t('Kiedy powstanie {name}, będzie można wysyłać stąd ludzi w drogę.', { name: roads.opens }) }), !first && ownRoad());
     let way = picked ?? roads.ways.find((one) => one.own.includes(first))?.id ?? roads.ways[0].id;
     let who = first ? [first] : [];
     const body = h('div', { class: 'huts-road' });
@@ -930,7 +973,7 @@ export function mountHuts(container, { title, back }) {
     };
     if (roads.free > 0) show();
     else fill(body, line(t('Następnych wyślesz, kiedy ktoś wróci.')));
-    openSheet(h('h2', { class: 'sheet-title', text: t('W drogę') }), roads.going.map((one) => h('p', { class: 'huts-gone' }, faces(one.who), h('span', { text: t('{name}. Powrót za {time}.', { name: one.name, time: hoursLeft(one.until, place.now) }) }))), roads.who.length > 0 ? body : line(t('Nikt nie ma teraz wolnych rąk.')));
+    openSheet(h('h2', { class: 'sheet-title', text: t('W drogę') }), roads.going.map((one) => h('p', { class: 'huts-gone' }, faces(one.who), h('span', { text: t('{name}. Powrót za {time}.', { name: one.name, time: hoursLeft(one.until, place.now) }) }))), roads.who.length > 0 ? body : line(t('Nikt nie ma teraz wolnych rąk.')), !first && ownRoad());
     return undefined;
   }
 

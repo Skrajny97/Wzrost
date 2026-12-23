@@ -1052,6 +1052,13 @@ export const SPRITES = {
       'wounded-woman', 'fern-flower', 'blue-mushroom', 'wandering-beggar', 'wayside-shrine', 'stuck-merchant', 'leshy', 'lost-child', 'forest-wedding', 'treasure-hunter', 'bog-herbalist', 'star-iron', 'ferryman', 'fireside-dice', 'refugees', 'old-soldier',
       // The events of 951 (14.11.2026), the author's picks 957.
       'bounty-hunters', 'robber-knight', 'skarbnik', 'snake-king', 'ghost-caravan', 'white-stag', 'forefathers-eve', 'boruta',
+      // [Bractwa]
+      // The brotherhoods' events (3380).
+      'herbalists-bees', 'herbalists-mistletoe', 'herbalists-dew', 'herbalists-ring', 'herbalists-seedling', 'herbalists-oak',
+      'smiths-horseshoe', 'smiths-ore', 'smiths-apprentice', 'smiths-anvil', 'smiths-forgery', 'smiths-mountain-forge',
+      'hunters-snares', 'hunters-hound', 'hunters-calving', 'hunters-wolf', 'hunters-horn', 'hunters-track',
+      'merchants-amber', 'merchants-weight', 'merchants-caravan', 'merchants-bill', 'merchants-salt', 'merchants-first-caravan',
+      // [/Bractwa]
     ],
   },
   'event-scenes': {

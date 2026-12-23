@@ -24,6 +24,7 @@ import {
   buildable,
   buildersFor,
   carersFor,
+  chaptersOf,
   chooseInScene,
   chooseWay,
   dearNow,
@@ -45,6 +46,7 @@ import {
   handsFor,
   haveQuarrelled,
   haveSupper,
+  hearTale,
   hearTaught,
   heartFills,
   heartsOf,
@@ -57,6 +59,7 @@ import {
   learnFrom,
   leavesOf,
   leavesReady,
+  likedOnTheWay,
   materialView,
   matesFor,
   meetAsk,
@@ -88,6 +91,7 @@ import {
   takeIn,
   takeLeaf,
   takeRoad,
+  taleOf,
   talkTo,
   talkers,
   tradesOf,
@@ -143,14 +147,15 @@ function levelsOf(row) {
 async function readPlace(db, row, now) {
   const kept = await db.prepare('SELECT state, version FROM brotherhood_places WHERE character_id = ?').bind(row.id).first();
   const day = dayOf(now);
+  // The events of the brotherhoods met on explorations (hunts.js).
+  const { reputation = {}, meetings = [] } = settlementOf(row);
   if (kept) {
     const stored = JSON.parse(kept.state);
-    const place = placeAt(stored, { now, day, levels: levelsOf(row), seed: String(row.id) }, content());
-    return { place, version: kept.version, moved: place.at !== stored.at || place.day.id !== stored.day.id };
+    const place = likedOnTheWay(placeAt(stored, { now, day, levels: levelsOf(row), seed: String(row.id) }, content()), meetings, content());
+    return { place, version: kept.version, moved: place.at !== stored.at || place.day.id !== stored.day.id || place.meetings !== stored.meetings };
   }
-  const { reputation = {} } = settlementOf(row);
   const standings = Object.fromEntries(rules().huts.map(({ brotherhood }) => [brotherhood, brotherhoodStandingOf(reputation[brotherhood] ?? 0, content()).index]));
-  return { place: startPlace({ now, day, levels: levelsOf(row), seed: String(row.id), standings }, content()), version: null, moved: true };
+  return { place: likedOnTheWay(startPlace({ now, day, levels: levelsOf(row), seed: String(row.id), standings }, content()), meetings, content()), version: null, moved: true };
 }
 
 // The writes that keep a place, only while the one read is still there, with
@@ -515,6 +520,7 @@ export function placeView(player, place, now) {
         dots: dots.includes(id),
         ask: askView(row, place, id),
         scene: sceneView(place, id),
+        ...(person.master && { tale: taleOf(place, id, game) }),
         wish: place.wish?.person === id && place.day.gifts < gift.perDay ? goodView(place.wish) : null,
         birthday: person.birthday === day.slice(5),
         tastes: Object.entries(one.known ?? {}).map(([key, taste]) => ({ key, taste, name: giftName(key) })),
@@ -840,6 +846,20 @@ export const chooseAtPlace = (context) =>
     if (!next) throw new ApiError(409, 'no_scene', NOT_NOW);
     const { then, speaker = body.person, after } = wordsOf(body.person).scene.choices[body.choice];
     return { place: next, extra: { chose: { person: body.person, then, speaker, after } } };
+  });
+
+// POST /api/brotherhoods/place/tale { person, chapter? }: a master tells the
+// next chapter of their tale, or one told already once more (`chapter`, its
+// number from 0).
+export const hearAtPlace = (context) =>
+  changePlace(context, (place, body) => {
+    const told = isHere(place, body.person) ? (place.people[body.person].tale ?? 0) : 0;
+    const again = Number.isInteger(body.chapter) && body.chapter >= 0 && body.chapter < told;
+    const next = again ? place : body.chapter === undefined && isHere(place, body.person) ? hearTale(place, body.person, content()) : null;
+    if (!next) throw new ApiError(409, 'no_tale', NOT_NOW);
+    const index = again ? body.chapter : told;
+    const { id, title, story } = chaptersOf(body.person, content())[index];
+    return { place: next, extra: { told: { person: body.person, id, index, title, scene: story } } };
   });
 
 // POST /api/brotherhoods/place/welcome { person }: one of those under the

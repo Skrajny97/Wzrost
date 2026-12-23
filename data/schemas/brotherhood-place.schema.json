@@ -19,6 +19,7 @@
     "talk",
     "gift",
     "scene",
+    "tales",
     "oak",
     "people",
     "feasts",
@@ -1190,6 +1191,30 @@
         }
       }
     },
+    "tales": {
+      "type": "object",
+      "description": "Opowieści mistrzów (3379): przy ilu sercach mistrz opowiada kolejne rozdziały (data/settlement.json, brotherhoodsModule.masters) i ile rozdziałów dziennie można usłyszeć na całej polanie.",
+      "additionalProperties": false,
+      "required": [
+        "hearts",
+        "perDay"
+      ],
+      "properties": {
+        "hearts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        },
+        "perDay": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
     "feasts": {
       "type": "array",
       "minItems": 1,
@@ -1540,6 +1565,7 @@
         "askPoints",
         "helpPoints",
         "curePoints",
+        "meetingShare",
         "guestDays"
       ],
       "properties": {
@@ -1548,6 +1574,10 @@
         },
         "unwellChance": {
           "type": "number"
+        },
+        "meetingShare": {
+          "type": "number",
+          "description": "Zdarzenie Bractwa na wyprawie (3380): jaką część jego reputacji dostają serca mistrza tego Bractwa."
         },
         "askChance": {
           "type": "number"

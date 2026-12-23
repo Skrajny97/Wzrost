@@ -27,6 +27,26 @@ function whole(change = {}) {
   return { ...place, works: 44, stores: { food: 200, tools: 150, medicine: 15 }, ...change };
 }
 
+test('an event of a brotherhood met on the way pleases its master once, by half of its reputation', () => {
+  const place = whole();
+  const events = content.events.list.filter((event) => event.brotherhood);
+  const [bees, amber] = ['herbalists-bees', 'merchants-amber'].map((id) => events.find((event) => event.id === id));
+  const met = [{ id: bees.id, option: 'branch' }];
+  const once = e.likedOnTheWay(place, met, content);
+  assert.equal(once.people.wiesna.points, 7.5);
+  assert.equal(once.boughs.herbalists, (place.boughs.herbalists ?? 0) + 7.5);
+  assert.equal(e.likedOnTheWay(once, met, content), once, 'heard of already');
+  // Keeping the amber gives no reputation and no liking; neither does an event the game no longer has.
+  const kept = amber.options.find((option) => option.outcome.kind === 'reward' && !option.outcome.reputation);
+  const more = e.likedOnTheWay(once, [...met, { id: amber.id, option: kept.id }, { id: 'gone', option: 'leave' }], content);
+  assert.deepEqual([more.meetings, more.people], [3, once.people]);
+  // All six of a brotherhood together come to less than four hearts.
+  for (const { brotherhood, master } of rules.huts) {
+    const all = events.filter((event) => event.brotherhood === brotherhood).map((event) => ({ id: event.id, option: event.options.find((option) => option.outcome.reputation).id }));
+    assert.ok(e.heartsOf(e.likedOnTheWay(place, all, content).people[master].points, content) < 4, master);
+  }
+});
+
 test('every trouble can come to the finished place, and each way out of it ends it', () => {
   for (const trouble of rules.troubles) {
     const place = whole({ wagon: { load: 0, back: 'timber', until: null, comes: null } });

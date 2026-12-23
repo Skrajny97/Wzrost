@@ -595,6 +595,10 @@ export function resolveEvent(
     const xp = outcome.xpFoes ? Math.round(outcome.xpFoes.reduce((/** @type {number} */ sum, /** @type {string} */ id) => sum + monsterXp(content.monstersById[id], character.level, content), 0) * (1 + content.balance.hunt.soloXpBonus)) : 0;
     const heard = outcome.rumor ? rumor : null;
     if (outcome.rumor && !heard) told = outcome.noRumorText;
+    // A brotherhood's event that pleases its master (3380): their hearts on
+    // the glade grow with it (likedOnTheWay in brotherhood-life.js).
+    const master = outcome.reputation?.[event.brotherhood ?? ''] ? content.settlement?.brotherhoodsModule?.masters.find((/** @type {Record<string, any>} */ one) => one.brotherhood === event.brotherhood) : null;
+    if (master) told = `${told} ${say(content.texts, 'brotherhoodLiked', 0, { name: master.name })}`;
     const text = fill(told, {
       gold,
       item: item ? itemName(item, content) : '',

@@ -17972,6 +17972,18 @@ button.farm-plot {
   width: auto;
 }
 
+/* The road the player takes alone, to the Łowisko: its picture as drawn. */
+.huts-own-road > img {
+  width: 128px;
+  height: 96px;
+}
+
+@media (max-width: 359px) {
+  .huts-own-road {
+    grid-template-columns: 1fr;
+  }
+}
+
 .huts-care > div,
 .huts-way-chosen > div {
   display: grid;

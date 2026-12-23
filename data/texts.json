@@ -293,6 +293,7 @@
   "autoEquip": ["Założono od razu: {item} ({slot}), bo ten slot był pusty."],
   "blessingFights": ["Błogosławieństwo Ołtarza Systemu ({blessing}) działało w walkach: {fights} z {all}."],
   "brotherhoodMaterials": ["{brotherhood}: +{value}% materiałów ze stworów."],
+  "brotherhoodLiked": ["{name} lubi Cię za to bardziej."],
   "pushHuntTitle": ["Koniec wyprawy"],
   "pushHuntBody": ["Eksploracja zakończona: {area}. Raport czeka na odbiór."],
   "pushCultivationTitle": ["Koniec Kultywacji"],

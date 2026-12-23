@@ -89,10 +89,10 @@ const sentences = (text) => text.match(/[^.!?…]+[.!?…]+["”»]?\s*|[^.!?…
 // A chapter on its scroll, over the page: its number, title, illustration
 // and words, and with a claim the seal breaking first and the reward last.
 // `chapter`: { id, index, title, scene }; `reward`: { reputation,
-// brotherhood, gift } of a claim. Returns a promise kept when it closes.
-export function showChapter(master, chapter, { reward = null } = {}) {
+// brotherhood, gift } of a claim; `claim` alone: told for the first time on
+// the glade (huts-view.js), without a reward. Returns a promise kept when it closes.
+export function showChapter(master, chapter, { reward = null, claim = Boolean(reward) } = {}) {
   const brotherhood = master.brotherhood.id;
-  const claim = Boolean(reward);
   const picture = taleArt(`chapter-${master.id}-${chapter.id}`);
   const lines = sentences(chapter.scene ?? '');
   const sparks = claim

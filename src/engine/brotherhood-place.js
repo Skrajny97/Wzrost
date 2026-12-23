@@ -510,3 +510,47 @@ export function chooseInScene(place, personId, choice, content) {
   const record = next.people[personId];
   return boughGrown({ ...next, people: { ...next.people, [personId]: { ...record, choices: [...(record.choices ?? []), choice] } }, day: { ...place.day, scenes: place.day.scenes + 1 } }, guildOf(personId, content), rules(content).oak.scene - scene.points);
 }
+
+/**
+ * How far a master's tale has come (3379): the chapters told of all, the
+ * hearts the next one takes (null once the tale is told), whether they are
+ * there, and whether it can be heard now: the master is here and nobody has
+ * told the player a chapter today. Null for whoever has no tale. The
+ * chapters' words are the masters' own in data/settlement.json.
+ * @param {Place} place
+ * @param {string} personId
+ * @param {Content} content
+ * @returns {{ done: number, of: number, hearts: number | null, opened: boolean, ready: boolean } | null}
+ */
+export function taleOf(place, personId, content) {
+  const one = place.people[personId];
+  const of = chaptersOf(personId, content).length;
+  if (!one || of === 0) return null;
+  const { hearts, perDay } = rules(content).tales;
+  const done = one.tale ?? 0;
+  const next = done < of ? hearts[done] : null;
+  const opened = next !== null && heartsOf(one.points, content) >= next;
+  return { done, of, hearts: next, opened, ready: opened && (place.day.tales ?? 0) < perDay && atHand(place, personId) };
+}
+
+/**
+ * A master's chapters, none for anybody else.
+ * @param {string} personId
+ * @param {Content} content
+ * @returns {{ id: string, title: string, story: string }[]}
+ */
+export const chaptersOf = (personId, content) => content.settlement.brotherhoodsModule?.masters.find((/** @type {any} */ master) => master.id === personId)?.chapters ?? [];
+
+/**
+ * The place with a master's next chapter told, or null where none can be
+ * heard now.
+ * @param {Place} place
+ * @param {string} personId
+ * @param {Content} content
+ * @returns {Place | null}
+ */
+export function hearTale(place, personId, content) {
+  const tale = taleOf(place, personId, content);
+  if (!tale?.ready) return null;
+  return { ...place, people: { ...place.people, [personId]: { ...place.people[personId], tale: tale.done + 1 } }, day: { ...place.day, tales: (place.day.tales ?? 0) + 1 } };
+}

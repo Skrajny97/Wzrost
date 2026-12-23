@@ -58,6 +58,29 @@ export function likedMore(place, personId, points, content) {
 }
 
 /**
+ * The place once the masters have heard of the brotherhoods' events the
+ * player met on explorations since the last look (3380): half of what the
+ * choice gave in reputation goes to the heart of that brotherhood's master.
+ * @param {Place} place
+ * @param {{ id: string, option: string }[]} meetings All of them in the order met, as the Osada keeps them.
+ * @param {Content} content
+ * @returns {Place}
+ */
+export function likedOnTheWay(place, meetings, content) {
+  const heard = place.meetings ?? 0;
+  if (meetings.length <= heard) return place;
+  /** @type {Place} */
+  let next = { ...place, meetings: meetings.length };
+  for (const { id, option } of meetings.slice(heard)) {
+    const event = content.eventsById[id];
+    const hut = rules(content).huts.find((/** @type {any} */ one) => one.brotherhood === event?.brotherhood);
+    const points = event?.options.find((/** @type {any} */ one) => one.id === option)?.outcome.reputation?.[event.brotherhood] ?? 0;
+    if (hut && points > 0) next = likedMore(next, hut.master, points * lifeOf(content).meetingShare, content);
+  }
+  return next;
+}
+
+/**
  * Whether what somebody says or lives through is true now (`true` in the
  * data): the room they work in, who works beside them, who lives here, what
  * is built, and what the player has done for them.

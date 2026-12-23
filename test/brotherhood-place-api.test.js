@@ -40,7 +40,7 @@ for (const on of [true, false]) {
 
     if (!on) {
       test('its addresses are not there', async () => {
-        for (const [method, path] of [['GET', ''], ['GET', '/oak'], ['POST', '/leaf'], ['POST', '/feast'], ['POST', '/gather'], ['POST', '/feed'], ['POST', '/send'], ['POST', '/build'], ['POST', '/aim'], ['POST', '/wagon'], ['POST', '/supper'], ['POST', '/brew'], ['POST', '/trouble'], ['POST', '/ask'], ['POST', '/talk'], ['POST', '/gift'], ['POST', '/medicine'], ['POST', '/scene'], ['POST', '/welcome'], ['POST', '/road'], ['POST', '/way'], ['POST', '/teach'], ['POST', '/care']]) assert.equal((await call(method, `/api/brotherhoods/place${path}`, { cookie, ...(method === 'POST' && { body: {} }) })).status, 404);
+        for (const [method, path] of [['GET', ''], ['GET', '/oak'], ['POST', '/leaf'], ['POST', '/feast'], ['POST', '/gather'], ['POST', '/feed'], ['POST', '/send'], ['POST', '/build'], ['POST', '/aim'], ['POST', '/wagon'], ['POST', '/supper'], ['POST', '/brew'], ['POST', '/trouble'], ['POST', '/ask'], ['POST', '/talk'], ['POST', '/gift'], ['POST', '/medicine'], ['POST', '/scene'], ['POST', '/welcome'], ['POST', '/road'], ['POST', '/way'], ['POST', '/teach'], ['POST', '/care'], ['POST', '/tale']]) assert.equal((await call(method, `/api/brotherhoods/place${path}`, { cookie, ...(method === 'POST' && { body: {} }) })).status, 404);
         assert.equal((await (await db()).prepare('SELECT COUNT(*) AS n FROM brotherhood_places').first()).n, 0);
       });
       return;
@@ -81,6 +81,27 @@ for (const on of [true, false]) {
       assert.equal(all.status, 200);
       const shown = Object.fromEntries(place.huts.flatMap((hut) => hut.floors).filter((room) => room.ready && room.id !== 'counting-room').map((room) => [room.id, room.ready.key]));
       assert.deepEqual(Object.fromEntries(all.data.gathered.map((good) => [good.room, good.key])), shown);
+    });
+
+    test('a master tells a chapter of their tale a day, and one told once more whenever asked', async () => {
+      const wiesna = (view) => view.people.find((one) => one.id === 'wiesna');
+      const first = await look();
+      assert.deepEqual(wiesna(first).tale, { done: 0, of: 7, hearts: 1, opened: false, ready: false });
+      assert.ok(first.people.every((one) => Boolean(one.tale) === one.master));
+      assert.equal((await post('tale', { person: 'wiesna' })).status, 409);
+      const place = await state();
+      place.people.wiesna.points = 60;
+      place.people.gniewko.points = 60;
+      await keep(place);
+      const taps = await Promise.all([1, 2].map(() => post('tale', { person: 'wiesna' })));
+      assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409]);
+      const { told, place: after } = taps.find((one) => one.status === 200).data;
+      const [chapter] = content.settlement.brotherhoodsModule.masters.find((master) => master.id === 'wiesna').chapters;
+      assert.deepEqual(told, { person: 'wiesna', id: chapter.id, index: 0, title: chapter.title, scene: chapter.story });
+      assert.deepEqual(wiesna(after).tale, { done: 1, of: 7, hearts: 2, opened: true, ready: false });
+      const again = await post('tale', { person: 'wiesna', chapter: 0 });
+      assert.deepEqual([again.status, again.data.told.scene, wiesna(again.data.place).tale.done], [200, chapter.story, 1]);
+      for (const body of [{ person: 'wiesna', chapter: 1 }, { person: 'wiesna', chapter: 'x' }, { person: 'gniewko' }, { person: 'nikt' }, {}]) assert.equal((await post('tale', body)).status, 409, JSON.stringify(body));
     });
 
     test('every room of a finished place gives something the character can hold', async () => {

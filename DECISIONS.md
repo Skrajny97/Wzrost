@@ -3736,7 +3736,13 @@ Słowa i drogi stoją w kodzie za flagą dokładnie tak, jak je przyjął, więc
 
 **Kwestie narratora** (3382) są w `data/tutorial.json` i po angielsku, i w grze pokazują się po kolei przy pierwszej wizycie na polanie: karta, potem Kuchnia, Kantor i dąb w świetle. Pole `voice` dostaną, gdy autor wybierze nagrania: każda kwestia ma dwa, a „Stuknij izbę” i „Kliknij izbę” są nagrane osobno. Do tej pory narrator mówi je bez głosu.
 
-**Zostało:** opowieści mistrzów (3379), zdarzenia Bractw (3380), Łowisko przy drogowskazie (3381) i zimowa polana (3383), a na końcu przywileje poza polaną (3369), dopiero po wejściu nowego balansu do gry.
+**Zbudowane 23.12.2026, za flagą:**
+
+- **Opowieści mistrzów (3379).** `tales` w `data/brotherhood-place.json`, `taleOf` i `hearTale` w `src/engine/brotherhood-place.js`, `POST /api/brotherhoods/place/tale`. Na karcie mistrza wisi siedem pieczęci jego opowieści. Gdy serca są na miejscu, nad mistrzem stoi dymek z pieczęcią, a „Posłuchaj” łamie ją przyjętą sceną ze zwojem. Złamaną pieczęć można stuknąć i przeczytać rozdział jeszcze raz. Jeden rozdział dziennie na całej polanie. Rozdział nie daje reputacji, serc ani darów: jest po to, żeby poznać mistrza. „Broda” ma nowe pierwsze zdanie: „Śmieje się, że włosy z głowy wypaliły mu iskry.”
+- **Zdarzenia Bractw (3380).** Wybór, który daje reputację, daje też mistrzowi tego Bractwa połowę tych punktów do serc (`meetingShare`, `likedOnTheWay` w `src/engine/brotherhood-life.js`). Mistrz dowiaduje się o zdarzeniu przy następnym wejściu na polanę, więc serce rośnie na oczach gracza, także przy zdarzeniach sprzed pierwszej wizyty. Raport mówi: „Wiesna lubi Cię za to bardziej.” 24 rysunki są z PixelLab (`src/client/art/events/`), a ich miejsce w scenie jest w `figure` w `data/events.json`.
+- **Łowisko (3381)** jest na karcie drogowskazu, pod drogami dla ludzi, także zanim stanie Skład łowców. „Powrót” z Łowiska wraca na polanę.
+
+**Zostało:** zimowa polana (3383), a na końcu przywileje poza polaną (3369), dopiero po wejściu nowego balansu do gry.
 
 Gdyby liczby dróg miały się jeszcze zmienić: `node tools/brotherhood-place-sim.mjs 120 ways`. Żadna droga nie może dawać dwa razy tyle co druga w tej samej chacie, a całość ma zostać poniżej jednej dziesiątej dnia.
 
@@ -3751,7 +3757,7 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 - **Kropka przy Terenie Bractw** świeci przed pierwszą wizytą, a potem, gdy na polanie coś czeka: kłopot, podziękowanie, żołądź, pełna izba, wóz albo ktoś z powrotem z drogi, i w dni święta, którego jeszcze nie było (`waitsFrom` w `src/engine/brotherhood-oak.js`).
 - **Stary moduł:** stopnie Brat i Mistrz, rangi, dary i opowieści mistrzów, Kontrakty Kupców, tytuły w Osiągnięciach. Dąb zastępuje stopnie, rangi, dary i Kontrakty.
 - **Trofea:** stwory zostawiają trofea, Encyklopedia ma ich zakładkę, a Sala trofeów liczy trofea zamiast całych rodzin (1871 A; według przyjętego 3369 E zostaje przy całych rodzinach). Do tego Łowisko.
-- **24 zdarzenia Bractw na wyprawach** (1810 A), które są na razie tylko na gałęzi roboczej.
+- **24 zdarzenia Bractw na wyprawach** (1810 A) z rysunkami i z sercami mistrzów (3380).
 - **Aplikacja na iPhone’a:** `tools/ios-client.mjs` wycina wyłączony moduł z paczki i sam go przywraca, gdy flaga jest włączona.
 
 ### Do zrobienia przed włączeniem
@@ -3763,12 +3769,6 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 5. **Narrator.** Przyjęta kwestia pierwszego wejścia (2619 i 2621) mówi: „Gdy przy siedzibie zaświeci kropka, mistrz ma dla Ciebie nowy rozdział”. To już nieprawda. Nowe są cztery krótkie kwestie (3382-1 do 4), po polsku i po angielsku, nagrane i do wyboru przez autora.
 6. **Pierwsza wizyta.** Polana nie ma samouczka. Trzeba ją przejść nową postacią z 20. poziomem, na telefonie i na komputerze.
 7. **FAQ:** wpis o Terenie Bractw, po polsku i po angielsku.
-
-**Przyjęte propozycje, które wchodzą do kodu:**
-
-- **3379, opowieści mistrzów.** Rozdział otwiera się na karcie mistrza, przy sercach 1, 2, 4, 5, 7, 8 i 10, najwyżej jeden dziennie, z przyjętym obrazkiem i słowami. Dary z dwóch ostatnich rozdziałów zostają tylko w opowieści, bo ich działanie zastępuje dąb. „Broda” potrzebuje nowych słów: mówi, że w Hucie nikt nie ma włosów na głowie, a Gniewko stoi obok z pełną czupryną.
-- **3380, 24 zdarzenia na wyprawach.** Zostają z reputacją, a mistrz tego Bractwa lubi gracza bardziej o połowę tej liczby. Brakuje 24 rysunków.
-- **3381, Łowisko** jako jeszcze jedna droga przy drogowskazie, tylko dla gracza.
 
 ### W dniu, w którym autor powie „włącz”
 

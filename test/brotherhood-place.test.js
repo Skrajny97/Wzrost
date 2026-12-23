@@ -330,6 +330,31 @@ test('a scene waits at its hearts, is chosen once, and every choice is worth the
   assert.equal(e.chooseInScene(e.chooseInScene(place, 'gniewko', 0, content), 'stronislawa', 0, content), null);
 });
 
+test('a master tells a chapter at its hearts, one a day on the whole glade, till the tale is told', () => {
+  let place = start();
+  const { hearts } = content.brotherhoodPlace.tales;
+  const masters = content.brotherhoodPlace.huts.map((hut) => hut.master);
+  for (const id of masters) assert.equal(e.chaptersOf(id, content).length, hearts.length, id);
+  assert.equal(e.taleOf(place, 'gniewko', content), null, 'nobody else has a tale');
+  assert.deepEqual(e.taleOf(place, 'wiesna', content), { done: 0, of: 7, hearts: 1, opened: false, ready: false });
+  assert.equal(e.hearTale(place, 'wiesna', content), null);
+  for (const id of masters) place.people[id].points = e.pointsAt(4, content);
+  for (const [told, next] of [[1, 2], [2, 4], [3, 5]]) {
+    const { points } = place.people.wiesna;
+    place = e.hearTale(place, 'wiesna', content);
+    assert.deepEqual([place.people.wiesna.tale, e.taleOf(place, 'wiesna', content).hearts, place.people.wiesna.points], [told, next, points]);
+    for (const id of masters) assert.equal(e.hearTale(place, id, content), null, 'the next one tomorrow');
+    place = { ...place, day: { id: `d${told}`, talks: [], gifts: 0, scenes: 0 } };
+  }
+  assert.equal(e.taleOf(place, 'wiesna', content).opened, false, 'the fourth chapter takes five hearts');
+  assert.ok(e.taleOf(place, 'twardosz', content).ready);
+  // Nobody tells a tale who is not there.
+  assert.equal(e.taleOf({ ...place, people: { ...place.people, twardosz: { ...place.people.twardosz, busy: HOUR } } }, 'twardosz', content).ready, false);
+  place.people.wiesna = { ...place.people.wiesna, points: e.pointsAt(10, content), tale: 6 };
+  place = e.hearTale(place, 'wiesna', content);
+  assert.deepEqual(e.taleOf({ ...place, day: { ...place.day, tales: 0 } }, 'wiesna', content), { done: 7, of: 7, hearts: null, opened: false, ready: false });
+});
+
 test('goods come of what the character knows, the same seed gives the same, and more work never fewer', () => {
   for (const kind of Object.keys(content.brotherhoodPlace.worth)) for (const level of [1, 30, 120, 200]) for (const key of e.knownKeys(kind, levelsAt(level), content)) {
     let last = 0;

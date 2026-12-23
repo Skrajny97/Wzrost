@@ -294,6 +294,7 @@
   "autoEquip": ["Equipped at once: {item} ({slot}), as that slot was empty."],
   "blessingFights": ["The System Altar's blessing ({blessing}) was active in {fights} of {all} fights."],
   "brotherhoodMaterials": ["{brotherhood}: +{value}% materials from creatures."],
+  "brotherhoodLiked": ["{name} likes you more for it."],
   "pushHuntTitle": ["Exploration over"],
   "pushHuntBody": ["Exploration complete: {area}. Your report is ready to collect."],
   "pushCultivationTitle": ["Cultivation over"],
