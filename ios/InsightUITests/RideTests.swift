@@ -52,6 +52,23 @@ final class RideTests: XCTestCase {
         }
     }
 
+    /// A field with the keyboard on it: Safari's bar at the bottom may lie
+    /// over it, and the page moves as the keyboard comes.
+    private func focus(_ field: XCUIElement, in safari: XCUIApplication) throws {
+        for _ in 0..<8 {
+            if field.frame.midY > 560, !safari.keyboards.firstMatch.exists {
+                let from = safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+                from.press(forDuration: 0.05, thenDragTo: safari.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
+                Thread.sleep(forTimeInterval: 1)
+            }
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5)).tap()
+            Thread.sleep(forTimeInterval: 1.5)
+            if field.value(forKey: "hasKeyboardFocus") as? Bool == true { return }
+        }
+        Host.call("shot jazda-safari-pole")
+        throw Game.NotThere(description: "the keyboard on a field in Safari")
+    }
+
     func testInSafari() throws {
         Host.call("network on")
         let account = try JSONDecoder().decode(Account.self, from: Data(Host.call("seed", timeout: 240).utf8))
@@ -61,12 +78,10 @@ final class RideTests: XCTestCase {
         let login = safari.webViews.textFields.firstMatch
         XCTAssertTrue(login.waitForExistence(timeout: 180), "the login in Safari")
         Thread.sleep(forTimeInterval: 3)
-        login.tap()
-        Thread.sleep(forTimeInterval: 1)
+        try focus(login, in: safari)
         login.typeText(account.login)
         let password = safari.webViews.secureTextFields.firstMatch
-        password.tap()
-        Thread.sleep(forTimeInterval: 1)
+        try focus(password, in: safari)
         password.typeText(account.password + "\n")
         Thread.sleep(forTimeInterval: 8)
         for word in ["Nie teraz", "Nigdy na tej stronie", "Not Now"] where safari.buttons[word].firstMatch.exists { safari.buttons[word].firstMatch.tap() }
