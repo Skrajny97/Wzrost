@@ -19,9 +19,9 @@ import { professionStats } from './professions.js';
  * @typedef {{ to: string, class: number, character: number, professions: number, equipment: number }} Moved
  */
 
-// The stats a character lives by: those its form's spread of points takes
-// („Rozdaj według klasy”) and those its class levels give now, each by the
-// stat the form counts it as (`as`, 988). A point of theirs gives the most;
+// The stats a character lives by: those its class's and its form's spread of
+// points takes („Rozdaj według klasy”) and those its class levels give now,
+// each by the stat the form counts it as (`as`, 988). A point of theirs gives the most;
 // one of any other less, and something else (statGives, stat-gives.js; the
 // author, 22.12.2026: „Te dodatkowe statystyki miały dawać lekkie bonusy, ale
 // też pomijalne w pewnym większym obrazku, a nie dominować”).
@@ -33,8 +33,9 @@ import { professionStats } from './professions.js';
 export function ownStatsOf(character, content) {
   const key = gearKey(character.classId, character.evolution, content);
   const as = statAsOf(key, content);
-  const growth = (evolutionOf(character, content) ?? content.classesById[character.classId]).growth ?? {};
-  const own = new Set([...Object.keys(autoPointsOf(key, content)), ...Object.keys(growth)].map((stat) => as[stat] ?? stat));
+  const cls = content.classesById[character.classId];
+  const growth = (evolutionOf(character, content) ?? cls).growth ?? {};
+  const own = new Set([...Object.keys(cls.autoPoints ?? {}), ...Object.keys(autoPointsOf(key, content)), ...Object.keys(growth)].map((stat) => as[stat] ?? stat));
   return content.statIds.filter((/** @type {string} */ stat) => own.has(stat));
 }
 

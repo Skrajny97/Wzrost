@@ -295,6 +295,17 @@ export const WISE = ['heal', 'hot', 'partyHeal', 'partyShield', 'afterHeal', 'wa
 // Every one of them alike since 23.12.2026 (until then not the Kleryk's
 // heals with „oraz 1 HP za każde 10 Mądrości”, which a healer's Mądrość
 // raised by a hundredth).
+// They are shares of a whole (of the maximum HP, of the damage), so they grow
+// `times` in their odds, share : rest: a small one by almost `times`, a
+// large one by less, and none ever over the whole, so no heal gives back
+// more HP than there are and every point still gives something (the author,
+// 23.12.2026: „jakieś leczenie 150% HP”). A share of the whole or more stays
+// as it is.
+/**
+ * @param {number} share
+ * @param {number} times
+ */
+export const strongerShare = (share, times) => (share <= 0 || share >= 1 ? share : (share * times) / (1 + share * (times - 1)));
 /** @param {Record<string, any> | undefined} params */
 export const isWise = (params) => params !== undefined && WISE.some((key) => params[key] !== undefined);
 /**
@@ -304,7 +315,7 @@ export const isWise = (params) => params !== undefined && WISE.some((key) => par
 export function wiseParams(params, times) {
   if (!isWise(params)) return params;
   const out = { ...params };
-  for (const key of WISE) if (typeof out[key] === 'number') out[key] *= times;
+  for (const key of WISE) if (typeof out[key] === 'number') out[key] = strongerShare(out[key], times);
   return out;
 }
 

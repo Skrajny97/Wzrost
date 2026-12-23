@@ -1,20 +1,34 @@
 {
-  "$comment": "Punkty statystyk, które rozdaje gracz (STATS_BY_HAND, src/engine/stat-points.js, src/server/stat-points.js; DECISIONS.md, „Rozdawanie punktów od nowa”). Ile punktów daje poziom i co daje klasa, mówią balance.json i `growth`; tu jest sama zmiana. `before`: ile dawała stara zasada (punkty za poziom postaci i klasy oraz suma statystyk z poziomu klasy na poziomach samej klasy i każdej kolejnej ewolucji), żeby nikt nie miał po zmianie mniej. `quietTo`: do tego poziomu postać, która nigdy nie rozdała punktów, nie widzi prośby. `freeReforgeDays`: tyle dni od zmiany każdy afiks statystyki spoza klasy można raz zmienić u Zaklinaczki za darmo (3338). `texts`: co daje statystyka, jednym zdaniem: `own` w klasie, `side` w klasie, która jej nie ma, `hits`, gdy bije nią inna broń niż zwykle, `quick`, gdy nie bije nią broń.",
+  "$comment": "Punkty statystyk, które rozdaje gracz (STATS_BY_HAND, src/engine/stat-points.js, src/server/stat-points.js; DECISIONS.md, „Rozdawanie punktów od nowa”). Ile punktów daje poziom i co daje klasa, mówią balance.json i `growth`; tu jest sama zmiana. `before`: ile dawała stara zasada (punkty za poziom postaci i klasy oraz suma statystyk z poziomu klasy na poziomach samej klasy i każdej kolejnej ewolucji), żeby nikt nie miał po zmianie mniej, a w `spread` podpowiedzi „Rozdaj według klasy” sprzed 0.8.67 tam, gdzie się zmieniły (spreadBefore). `quietTo`: do tego poziomu postać, która nigdy nie rozdała punktów, nie widzi prośby. `freeReforgeDays`: tyle dni od zmiany każdy afiks statystyki spoza klasy można raz zmienić u Zaklinaczki za darmo (3338). Co daje statystyka, jednym zdaniem (statSentence): `main`, gdy bije nią broń postaci, `mainQuick`, gdy do tego daje jej szybkość i uniki, a w `texts` pozostałe: `own` u postaci, która nią żyje (albo pod nazwą klasy, a `summons` u formy, której przywołańce mają HP z many), i `side` u każdej innej.",
   "before": {
     "level": 8,
     "classLevel": 2,
-    "growth": { "warrior": [6, 7, 9, 11, 13, 15], "archer": [4, 5, 7, 9, 11, 13], "mage": [4, 5, 7, 9, 11, 13], "cleric": [4, 5, 7, 9, 11, 13], "shadow": [4, 5, 7, 9, 11, 13] }
+    "growth": { "warrior": [6, 7, 9, 11, 13, 15], "archer": [4, 5, 7, 9, 11, 13], "mage": [4, 5, 7, 9, 11, 13], "cleric": [4, 5, 7, 9, 11, 13], "shadow": [4, 5, 7, 9, 11, 13] },
+    "spread": {
+      "warrior": { "strength": 3, "vitality": 3, "endurance": 2, "will": 2 },
+      "mage": { "intellect": 4, "vitality": 4, "will": 2 },
+      "cleric": { "intellect": 3, "vitality": 3, "wisdom": 2, "endurance": 1, "will": 1 },
+      "gladiator": { "strength": 3, "vitality": 3, "dexterity": 2, "endurance": 2 },
+      "grand-inquisitor": { "strength": 3, "vitality": 3, "wisdom": 2, "endurance": 1, "will": 1 }
+    }
   },
   "quietTo": 20,
   "freeReforgeDays": 14,
+  "main": "Decyduje o sile Twoich ciosów i umiejętności.",
+  "mainQuick": "Decyduje o sile Twoich ciosów i umiejętności. Szybciej się też ruszasz i częściej unikasz ciosów.",
   "texts": {
-    "strength": { "own": "Mocniej bijesz mieczem i toporem.", "hits": "Mocniej bijesz swoją bronią.", "side": "Mały dodatek: trochę HP i zasobów z wypraw." },
-    "dexterity": { "own": "Mocniej bijesz sztyletem i łukiem, szybciej się ruszasz i częściej unikasz ciosów.", "quick": "Szybciej się ruszasz i częściej unikasz ciosów.", "side": "Mały dodatek: trochę uników." },
+    "strength": { "side": "Mocniej bijesz zwykłymi ciosami i przynosisz trochę więcej zasobów z wypraw." },
+    "dexterity": { "own": "Szybciej się ruszasz i częściej unikasz ciosów.", "side": "Trochę szybciej się ruszasz i czasem unikniesz ciosu." },
     "vitality": { "own": "Masz więcej HP." },
-    "endurance": { "own": "Pancerz lepiej chroni Cię przed ciosami, a trochę też przed czarami. Daje też trochę HP." },
-    "intellect": { "own": "Mocniej bijesz kosturem i kropidłem.", "hits": "Mocniej bijesz swoją bronią.", "side": "Mały dodatek: trochę odporności na czary i doświadczenia profesji." },
-    "wisdom": { "own": "Twoje ciosy, leczenie i osłony są mocniejsze. Masz też więcej many.", "summons": "Masz więcej many, a od niej zależy HP Twoich przywołańców. Twoje ciosy, leczenie i osłony też są mocniejsze." },
-    "perception": { "own": "Częściej i mocniej trafiasz krytycznie." },
-    "will": { "own": "Lepiej znosisz czary, ogłuszenia i trucizny, a trochę też ciosy. Daje też trochę HP." }
+    "endurance": { "own": "Masz więcej pancerza, więc ciosy mniej Cię ranią, a trochę mniej też czary.", "side": "Masz więcej pancerza, więc ciosy mniej Cię ranią." },
+    "intellect": { "side": "Twoje umiejętności są mocniejsze, a profesje dają trochę więcej doświadczenia." },
+    "wisdom": {
+      "mage": "Twoje czary są mocniejsze i masz więcej many.",
+      "cleric": "Mocniej leczysz i osłaniasz, a po wygranej walce na wyprawie wraca Ci więcej HP. Masz też więcej many.",
+      "summons": "Masz więcej many, a od niej zależy HP Twoich przywołańców. Twoje czary też są mocniejsze.",
+      "side": "Mikstury działają mocniej, a po wygranej walce na wyprawie wraca Ci trochę więcej HP."
+    },
+    "perception": { "own": "Częściej i mocniej trafiasz krytycznie.", "side": "Częściej trafiasz krytycznie." },
+    "will": { "side": "Lepiej znosisz czary, ogłuszenia i trucizny." }
   }
 }
