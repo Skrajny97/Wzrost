@@ -80,6 +80,10 @@ final class RideTests: XCTestCase {
         Thread.sleep(forTimeInterval: 3)
         try focus(login, in: safari)
         login.typeText(account.login)
+        // The keyboard lies over the next field: away with it first.
+        let done = safari.toolbars.buttons.element(boundBy: safari.toolbars.buttons.count - 1)
+        if done.exists, done.isHittable { done.tap() } else { safari.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.58)).tap() }
+        Thread.sleep(forTimeInterval: 2)
         let password = safari.webViews.secureTextFields.firstMatch
         try focus(password, in: safari)
         password.typeText(account.password + "\n")
