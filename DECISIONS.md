@@ -3873,6 +3873,56 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 6. **Kolejność:** najpierw jedna strona dla autora (co robi każda statystyka i kto rozdaje punkty), potem liczby, na końcu balans form (3203–3207) na nowych statystykach. Postacie, które już są, nie mogą na zmianie stracić punktów.
 7. **Jedno wydanie.** „nowe statystyki mają być razem z pełnym balansem wdrażane”: statystyki, rozdawanie punktów i balans form wchodzą do gry razem.
 
+## Szał bestii zamiast Ostatniego szału (3207, 22.12.2026)
+
+Autor przyjął liczby Niepowstrzymanego i dodał, że nazwa „Ostatni szał” nie pasuje już do umiejętności, która rusza poniżej 70% HP. Nazywa się teraz „Szał bestii” („Beast Frenzy”), jak ryk rogatej bestii w jej animacji, a opis nie mówi o ostatnim zrywie. Identyfikator `last-frenzy`, animacja i dźwięk zostają.
+
+
+## Przegląd wszystkich form: cztery przyjęte odpowiedzi (22.12.2026)
+
+Autor po pytaniach 3115–3122 ze strony ocen. Przyjęte: 3115 A, 3116 A, 3117 A i 3119 A. Reszta poszła do poprawki z zasadą na przyszłość: „Nie robi się osobnych mechanik w balansu tylko działa na formach ewolucji konkretnych” i „Możesz działać na tym jak statystyki wpływają na daną postać lub formę a nie jakieś takie wymysły”. Balans form zmienia więc tylko liczby umiejętności i cech, które forma już ma, i to, ile daje jej punkt statystyki.
+
+1. **Cios, który powali przywołańca, leci dalej** (3115 A, `balance.combat.summonThrough`: 1, `summonTakes` w `src/engine/combat.js`). Zmienia zapisaną zasadę „cios przejmuje przywołaniec”: gdy cios umiejętności powali przywołańca, reszta jego siły trafia w następnego przywołańca albo w postać. Zwykły cios i ciosy stworów zatrzymują się na przywołańcu jak dotąd. Odtwarzanie pokazuje trafienie w obie karty (`src/client/sweep-landing.js`).
+2. **Kolos** (3116 A): Nieprzełamany leczy 34–46% HP zamiast 42–57%, a Trzęsienie ziemi pomija 10–20% pancerza. Autor: „Tylko sprawdź czy po obniżce leczenia nie będzie gorszy od swojej poprzedniej formy przypadkiem, także pod względem wartości w skillach”. Nie jest: Niezachwiany Bastionu leczy 18–25%, a każda inna liczba Nieprzełamanego też jest wyższa.
+3. **Arcykapłan** (3117 A): Chór leczy 6–8,5% HP co ruch zamiast 8,2–9,9% i daje +25–55% obrażeń zamiast +31–61%. Psalm Kapłana leczy 2–3%, a Hymn Proroka 8–11%, więc żadna ewolucja tej linii nie traci.
+4. **Wieszcz** (3119 A): Jasnowidzenie daje 20–32% uników zamiast 26–40%, a w zamian leczy drużynę o 1,2–1,6% HP co ruch. Brakujący szczegół: Księga losu Wszechwidzącego leczy 1,5–2,2%, żeby ewolucja nie traciła tego leczenia. Umiejętność z unikami rusza od razu, bez czekania na ranę.
+5. **Sam ten pakiet** na prawdziwych postaciach z Areny: Arcykapłan 57% wygranych zamiast 61%, Kolos 58% zamiast 59%, a żadna forma nie zmienia się o więcej niż 4 punkty procentowe. Przeciw stworom zasada z punktu 1 niczego nie zmienia. Testy: `test/form-answers.test.js`.
+6. **Koszt zasady przy równym ekwipunku** (model, poziomy 260 i 300): formy z przywołańcami wygrywają mniej, Pan Zwierząt 38–45% zamiast ponad 60%, a Król Nawii 1–2% zamiast 7–8%. W odtworzonych prawdziwych pojedynkach tej straty nie widać, a autor chce zostawić Króla Nawii w spokoju, więc jego liczb nie ruszamy, a dolna granica w `test/fourth-evolution.test.js` go nie dotyczy. W `test/pvp-arena.test.js` ma tę samą granicę 1% co inni przywoływacze, a pojedynków kończących się w kilku ruchach może być 6% (na 300. poziomie jest 5,1%, było do 5%).
+
+
+## Statystyki: co robią i kto je daje (22.12.2026)
+
+Autor: „Ogólnie co to za jaja są, weź to wszystko ustaw dobrze, bo klasy dostają bazowe statystyki, które im nic nie dają, to jakiś żart?”, „Te dodatkowe statystyki miały dawać lekkie bonusy, ale też pomijalne w pewnym większym obrazku, a nie dominować...” i „I niech to będzie ustandaryzowane i tylko sugerowanie statystyk itp.”. Przyjął 3335 A (14 punktów za poziom postaci), 3336 (co daje każda z ośmiu) i 3337 (kierunek). Wchodzi w jednym wydaniu z balansem wszystkich form: „nowe statystyki mają być razem z pełnym balansem wdrażane, także wiesz”.
+
+1. **Kto daje punkty.** Poziom postaci: 14 punktów do rozdania, każdemu tyle samo (`balance.statRule.pointsPerLevel`, `pointSources` w `src/engine/stats.js`). Poziom klasy: dwie główne statystyki klasy (`growth` w `data/classes.json` i `data/evolutions.json`), razem 4 punkty, a po kolejnych ewolucjach 5, 6, 7, 8 i 9.
+2. **Statystyki klasy.** To te z podpowiedzi formy i te, które daje jej poziom klasy (`ownStatsOf`). Punkt takiej statystyki działa w całości, każdej innej jak jedna dziesiąta (`others`). Zasoby z wypraw i doświadczenie profesji z pobocznej Siły i Intelektu idą po pełnych punktach, jak dotąd.
+3. **Co daje punkt** (`statRule` w `src/engine/formulas.js`): Witalność 3,5 HP (było 5, także na początku gry, z wyższą podstawą HP), Wytrzymałość 3 pancerza jak dotąd, a do tego 1 odporności na magię i 1 HP, Wola 2 odporności jak dotąd, a do tego 1 pancerza i 1 HP. Resztę HP daje sam poziom postaci: `levelHp` klasy × poziom × (1 + poziom / 60). Łucznik i Cień dostają go najwięcej, bo nie żyją ani Wytrzymałością, ani Wolą. Towarzysz dostaje z tego ćwierć (`companionLevelHp`): nie ma profesji ani tylu właściwości, więc z całością miałby na wysokich poziomach nawet trzy razy więcej HP niż dziś.
+4. **Mądrość** wzmacnia ciosy, leczenie i osłony, a **Percepcja** siłę krytyka: o 1% za każdą setną część K poziomu postaci (na 300. poziomie za 60 punktów). Każdy punkt daje tyle samo co poprzedni i żaden niczego nie odbiera (`statForce`). Nie ma ukrytej „zwykłej” liczby punktów, poniżej której postać słabnie. Liczby leczenia i osłon Maga i Kleryka są przez to w danych niższe o tyle, ile zwykle dokłada im Mądrość. Leczenia, które mają Mądrość w opisie („oraz 1 HP za każde 10 Mądrości”), idą po swoich liczbach i nie rosną drugi raz, więc żadne nie leczy ponad pełne HP.
+5. **Szansa na krytyk** postaci rośnie po własnej krzywej, także ponad 50% (`critCurve`, `critChance`). Stwory idą po `critCap`.
+6. **Broń i statystyka główna:** od 50. poziomu dwie trzecie bazy ciosu daje statystyka, a jedną trzecią broń (`combat.statDamage.share`, było po połowie), a krzywe `statDamage` klas są dobrane od nowa, tak że zwykła postać bije tyle co przed zmianą.
+7. **Szybkość.** Wojownik, Mag i Kleryk mieli ją z przypadkowej Zręczności z przedmiotów i profesji. Teraz mają swoją (`ownSpeed`), taką jak średnio mieli. Linia Gladiatora żyje Zręcznością, więc ma szybkość z niej, a nie tę stałą.
+8. **Początek gry bez zmian:** do 25. poziomu wszystko działa jak dawniej, od 50. w całości, a pomiędzy rośnie prosto, tak samo jak zasada o broni.
+9. **Strojenie.** Zwykła postać klasy, z tym, co prawdziwe postacie mają na sobie i z profesji (`tools/equal-gear.mjs`, „z czego jest postać”), jest tak samo silna jak przed zmianą, z różnicą do kilkunastu procent między klasami. Miarą jest to, o ile silniejsza jest postać z trzema przeciętnymi właściwościami jednej statystyki w pojedynkach z każdą formą etapu i na wyprawach. Pilnuje tego `test/stat-rule.test.js`: na poziomach 50, 100, 200, 300 i 400 żaden punkt nie obniża żadnej liczby, najlepsza statystyka daje najwyżej około dwa razy tyle co druga, każda statystyka klasy daje co najmniej ćwierć najlepszej, a obca mniej niż połowę najlepszej i mniej niż każda własna.
+
+## Balans wszystkich form (23.12.2026)
+
+Autor: „klasy na tym samym stopniu ewolucji miały mniej więcej balans na tym samym eq i warunkach, a żeby jednocześnie kolejne formy były wyraźnie silniejsze. Tylko tyle i aż tyle” i „nowe statystyki mają być razem z pełnym balansem wdrażane, także wiesz”. Wchodzi więc w jednym wydaniu ze statystykami (wyżej). Zmieniają się tylko liczby umiejętności i cech, które forma już ma, i to, ile daje jej punkt statystyki, bez nowych mechanik.
+
+1. **Miara.** Prawdziwe postacie z gry, każda w każdej formie swojego etapu, w tym samym ekwipunku i z tymi samymi profesjami, każda para form po kilka razy (`tools/equal-gear.mjs`, tylko sumy dla co najmniej 3 postaci). Przed zmianą klasy wygrywały od 25 do 71% pojedynków, a formy od 17 do 94%. Teraz klasy 44–56%, a formy 42–62%. Na 5. etapie jest za mało postaci na taki pomiar, więc jego liczby pochodzą z modelu, który na niższych etapach myli się średnio o 1–4 punkty.
+2. **Najbardziej odstaje para** Kleryk i Cień na 4. etapie: Kleryk wygrywa 77% (było 76%). Każda inna para klas na etapach 1–4 mieści się między 35 a 65%. Przed zmianą pary dochodziły do 93%.
+3. **Pierwszy dzień:** postać w tych samych rzeczach ma cios razy wytrzymałość na poziomie 96–118% dzisiejszego w każdej klasie na etapach 1–3.
+4. **Każda forma wygrywa ze swoją poprzednią** (3004–3006 A, `test/form-ladder.test.js`), zaraz po ewolucji, w środku i pod koniec etapu. Zmierzone na prawdziwych postaciach (63–100%, Archanioł ze Świętym 69% zamiast 3%) i na modelu 22 poziomów. Ta zasada stoi wyżej niż dokładny procent wygranych w etapie: gdy obu naraz się nie da, słabnie forma niższa. Zostają: Uzdrowiciel z Klerykiem bez ewolucji 37% (było 15%, nikt w tym pojedynku nie pada), Truciciel bez dobrych rzeczy zaraz po ewolucji, a Kolos i Demiurg na kilku poziomach mniej więcej po równo.
+5. **Linia Nekromanty.** Legion Króla Nawii zostaje taki, jakim osłabił go autor (5 ruchów, co 10). Ustąpił Licz: Armia umarłych też 5 ruchów, co 10 (było 6, co 8), a Wskrzeszenie Nekromanty 5 ruchów (było 6), za to z mocniejszym szkieletem. Król Nawii wygrywa z Liczem zawsze (było 53%), a z Niebiańskim Łucznikiem mniej więcej co drugi pojedynek.
+6. **Przywołańce Arcydruida** dalej biją o co najmniej jedną piątą mocniej niż Druida, a Pradruida i Ojca Puszczy nie słabiej niż poprzedniej formy (#530, `test/druid-chain.test.js`).
+7. **Duże leczenia Kleryka** nie mogą się marnować: próg jest tak dobrany, żeby przydawała się większość leczenia. Odnowa rusza poniżej 25% HP (jak dotąd), Wielka odnowa i Cudowne uzdrowienie poniżej 35%, Boskie uzdrowienie poniżej 50%, a Tchnienie życia poniżej 60%, bo Archanioł i Serafin zamieniają nadwyżkę w tarczę (30 i 40% HP). Wyższe progi (55–75%) wygrywały tyle samo, ale marnowały do dwóch trzecich leczenia. Zamiast nich formy leczące mają mocniejsze zwykłe ciosy: najbardziej Cudotwórca, który nie ma umiejętności zadającej obrażenia, a Święty, Archanioł i Serafin mniej, żeby Święte światło, Skrzydła światłości i Sześć skrzydeł zostały mocnymi umiejętnościami.
+8. **Długość pojedynków.** Postacie z nowymi statystykami są trochę twardsze, więc tempo Areny (`arena.duel.tempo` w `data/settlement.json`) na poziomach 50–250 jest o jedną dziesiątą niższe. Sędzia kończy 60, 52, 43 i 42% pojedynków prawdziwych postaci na etapach 1–4 (było 58, 47, 38 i 46%).
+9. **Słabo rozwinięte postacie.** HP za sam poziom liczy się tak samo z ekwipunkiem i bez niego, więc postać bez profesji i dobrych właściwości jest twardsza niż dotąd: na poziomach 30–60 omdlewa rzadziej. Za to szanse klas są wśród takich postaci mniej równe niż dotąd. Najsłabiej rozwinięta trzecia część postaci 1. etapu ma 66% zwykłych punktów z przedmiotów i profesji i wygrywa jako Kleryk 39% pojedynków (było 47%), jako Wojownik 42% (53%), jako Mag 58% (44%), a jako Cień 57% (49%). Sprawdzone i odrzucone: 20 HP za poziom klasy dla pierwszych form Kleryka i mocniejsze pierwsze poziomy umiejętności.
+10. **Wyprawy samotnej postaci** są tak trudne jak dotąd, z różnicą do kilkunastu procent siły stworów. Więcej tracą Pan Zwierząt, Władca Puszczy, Arcykapłan, Prorok i Wieszcz (jedną czwartą do jednej trzeciej), którzy byli tam jednymi z najsilniejszych. Przywołańce linii Druida mają mniej HP, bo biorą je z many, a Mag ma jej teraz mniej, ale cała forma znosi na wyprawach tyle co dotąd.
+11. **Forma i jej poprzedniczka na samotnych wyprawach** (o ile mocniejsze stwory znosi nowa forma na postaci takiej jak u graczy, zaraz po ewolucji i dalej w etapie). Większość znosi stwory o 10% do dwóch razy mocniejsze. Mniej więcej po równo są zaraz po ewolucji: Kapłan (×1,02, było ×1,15), Strzelec Wyborowy (×1,05), Truciciel (×1,07), Tytan (×1,07, było ×0,77) i Awatar Żywiołów (×0,98, było ×0,98), a trochę słabsze: Pan Zimy (×0,92, było ×1,00), Arcymag Żywiołów (×0,95, było ×1,00) i Wieszcz (×0,95, było ×1,18). Dalej w etapie wszystkie trzy są mocniejsze (×1,06–1,18). Arcymag kończy walki szybciej, ale Promień Żywiołów Elementalisty spowalnia wrogów, więc Elementalista mniej obrywa. Same obrażenia w grupę Deszczu meteorów naprawiłyby to bez ruszania pojedynków, ale musiałyby przewyższyć obrażenia w jednego wroga, co byłoby nielogiczne.
+12. **Ryzyko w najnowszym miejscu (wybór B z 19.11.2026).** Postać bez profesji, na której było mierzone, omdlewa tam rzadziej: na 210. poziomie 9% wypraw 4 h zamiast 33%, na 245. 1% zamiast 12%, na 296. prawie nigdy zamiast 6% (300 wypraw na poziom, towarzysze tacy jak z Karczmy). Postacie takie jak u graczy prawie tam nie omdlewały (najwyżej 1% na 210. poziomie), ani przed zmianą, ani po niej, więc siła miejsca na razie zostaje. Jeśli autor zechce z powrotem jednego omdlenia na pięć wypraw, najlepiej ustawić ją po wydaniu, z tego, jak naprawdę idzie graczom.
+13. **Wieże.** Środkowa forma etapu wchodzi tak wysoko jak dotąd. Niżej o 9–17% zatrzymują się Pan Zwierząt, Gromowładny, Mściciel Niebios, Archanioł, Wieszcz i Kolos, wyżej m.in. Lodowy Król, Lodowy Bóg i Cudotwórca.
+14. **Testy z zasadami autora.** Zasady zostają takie same dla wszystkich form, a forma albo poziom, którym się nie udaje, stoi w teście z nazwy, ze zmierzoną liczbą. Są to: Arcymag Żywiołów (na wyprawach mniej więcej tak dobry jak Elementalista, wszystkie inne drugie formy wyraźnie lepsze od pierwszych), Prorok (2,7% pojedynków modelowych postaci bez profesji na 200. poziomie, u graczy 52%), Wieszcz (3,8% na 260., u graczy 57%), Pradruid (w Wieży Solo o 15% niżej od najlepszej czwartej formy poza Archaniołem, na postaciach takich jak u graczy o 5%), Zręczność Maga (od 200. poziomu do 40% wartości jego najlepszej statystyki, inne statystyki spoza klasy najwyżej jedna trzecia) oraz długość pojedynków modelowych postaci bez profesji: 45–57 ruchów na poziomach 100–500 i do 80 w Łysogórach (przed zmianą do 40 i 44).
+
 ## Kolejka zleceń: na ile godzin naprzód (22.12.2026)
 
 Gracz zaproponował w komentarzu do „Co nowego?”, żeby cała kolejka miała limit godzin: krótkie prace da się wtedy ustawić jedna za drugą, a gracz i tak zagląda do gry. Autor: „mądre z tym ograniczeniem godzin, ale jak ktoś sobie ustawił już coś na dłużej to tego nie bedziemy kasować. I przy 8 kolejkach wtedy maksymalne zlecenia ustawione do 24h”.
@@ -3886,6 +3936,45 @@ Gracz zaproponował w komentarzu do „Co nowego?”, żeby cała kolejka miała
    - Oddaje się wszystkie kupione miejsca naraz, za tyle Punktów Systemu, ile kosztowały. Kolejka ma znowu 3 miejsca i 15 godzin, a zlecenia, które już w niej czekają, zostają.
    - Wracające Punkty liczą się znowu jako kupione, w takiej liczbie, jaką dały pakiety tej postaci. Kto kupił pakiet tylko dla miejsc, może więc oddać także pakiet, na zwykłych zasadach.
    - Oddane miejsca można kupić jeszcze raz, ale już bez prawa do takiego zwrotu.
+
+## Rozdawanie punktów od nowa (3335 A, 3338, 3339, 23.12.2026, włączone w jednym wydaniu z balansem wszystkich form)
+
+Autor: „klasa daje tylko swoje główne statystyki, a resztę rozdaje gracz” (wariant B), „Każdy zostanie oczywiście poproszony przy wejściu o rozdysponowanie statystyk raz jeszcze - suwakami lub automatycznie”, „Nie może być "Później", po prostu to okno musi się wyświetlić przy pierwszej sytuacji, w której nie trwa żadna wyprawa.”, „Nie no, powinna być blokowana rozgrywka całkiem, bo sobie ludzie będą psuć rozgrywkę.” i „nowe statystyki mają być razem z pełnym balansem wdrażane, także wiesz”. Przyjął okna (3339), suwaki (3329), wygląd na co dzień (3331), 14 punktów za poziom postaci (3335 A) i dwa tygodnie darmowej zmiany afiksów (3338).
+
+1. **Jeden przełącznik.** Wszystko z tej sekcji działa tylko tam, gdzie `STATS_BY_HAND` jest „on” (`wrangler.jsonc`), a włącza się je w wydaniu z balansem, w grze i na wersji testowej naraz. **W chwili wydania:** trwająca wyprawa kończy się walkami policzonymi przy wyruszeniu. Pojedynek na Arenie liczy się cały w chwili stuknięcia, więc żaden nie trwa. W Podboju paski strażników i obrońców zostają takie, jak są, a następny cios liczy się już po nowemu.
+2. **Prośba.** Gdy nie trwa żadna wyprawa, okno wypełnia ekran. Do wyboru „Rozdaj według klasy” (jedno stuknięcie) i „Rozdam samodzielnie” (suwaki). Nie ma „Później” ani krzyżyka. „Zatwierdź” działa dopiero, gdy nie został ani jeden punkt. W zasięgu są tylko FAQ, Ustawienia i wylogowanie.
+3. **Blokada na serwerze** (`pointsFirst` w `src/server/stat-points.js`): do rozdania punktów serwer odmawia wszystkiego poza postacią, kontem, FAQ, raportami i samym rozdaniem, więc okna nie obejdzie się z pominięciem strony. Punkty rozdaje się raz: serwer liczy sumę, a drugie rozdanie (druga karta, drugie urządzenie) nie przejdzie.
+4. **Trwająca wyprawa kończy się po staremu.** Jej walki są policzone i zapisane przy wyruszeniu (`hunt_runs`). W jej trakcie widać linię „Po tej wyprawie rozdasz punkty na nowo.”, a reszta gry działa. Gdy wyprawa się skończy, serwer przyjmuje już tylko odbiór łupów. Potem można obejrzeć raport, a w miejscu „Wyrusz ponownie” stoi „Rozdaj punkty na nowo”.
+5. **Dawne punkty zostają w bazie** obok nowych (`characters.points`, nowe w `anew`), bez nowej kolumny i migracji: tabela postaci nie ma już miejsca na kolumny.
+6. **Nikt nie ma mniej.** Kto po zmianie miałby mniej punktów niż przed nią (klasa dużo wyżej niż postać), dostaje różnicę do rozdania (`pointsMissing`, stara zasada w `data/stat-points.json`).
+
+**Nasze wybory** (brakujące szczegóły):
+
+7. **Tryb uproszczony:** punkty idą według klasy bez okna, tak jak zawsze w tym trybie.
+8. **Bez okna:** nowa postać, postać do 20. poziomu, która nigdy nie rozdała punktów (czekają jak po każdym poziomie), i postać w trakcie wprowadzenia (jej punkty idą według klasy, żeby okno nie przerwało początku gry).
+9. **Nieobecni gracze:** dopóki właściciel nie wejdzie do gry, jego postać na Arenie, w Gildii i w Bramie Wypraw walczy z punktami rozłożonymi według klasy.
+10. **Każda postać konta** ma swoje okno, gdy się nią pierwszy raz zagra. Prace w Profesjach, które już trwają, idą dalej. Nową nazwę w miejsce niedozwolonej zmienia się przed punktami.
+11. **Liczby pod suwakami** pokazują przy rozdawaniu od nowa różnicę wobec podziału według klasy, bo do tej chwili postać liczy się właśnie tak.
+12. **Czekające darmowe zerowanie po ewolucji** przepada razem z rozdaniem od nowa: to było to samo.
+
+**Opisy statystyk po pomiarach (3353 A–F, przyjęte 23.12.2026).** Autor przyjął sześć zmian w opisach z 3335 i 3336:
+
+- **A.** Mądrość: „Twoje ciosy, leczenie i osłony są mocniejsze. Masz też więcej many.” Wzmacnia także zwykłe ciosy.
+- **B.** Wytrzymałość i Wola dają też trochę HP.
+- **C.** Dwie trzecie ciosu zależy od statystyki, a jedna trzecia od broni (było po połowie). Mówi o tym nowe pytanie w FAQ.
+- **D.** Punkt statystyki spoza klasy liczy się w jednej dziesiątej, tak samo w każdej z nich.
+- **E.** Podpowiedź Kleryka i linii Wielkiego Inkwizytora: Wytrzymałość 1 i Wola 1 zamiast Wytrzymałości 2.
+- **F.** Wojownik, Mag i Kleryk mają stałą szybkość swojej klasy, więc ich opis Zręczności mówi już tylko o unikach.
+
+**Liczby na kartach umiejętności (23.12.2026).** Mądrość podnosi w walce leczenie, tarcze, odbicie i premie pieśni (`WISE` w `src/engine/combatant.js`), więc karty muszą to mówić. W Umiejętnościach postaci i na stronie towarzysza stoją prawdziwe liczby z jego Mądrością, na tym poziomie umiejętności i na następnym (`skillView`). Karta ewolucji i Drzewko ewolucji nie dotyczą żadnej postaci, więc mają liczbę bazową i zdanie „Mądrość jeszcze to wzmacnia.”. Leczenie i tarcze poniżej 10% mają jedno miejsce po przecinku, bo przy 2% na ruch zaokrąglenie ukryłoby całą Mądrość.
+
+**Kwestia narratora `lead-stats` (3359 i 3360, przyjęte 23.12.2026).** Poziom klasy nie daje już punktów do rozdania, więc z kwestii znika wtrącenie „– czy to klasy, czy postaci –”. Teraz brzmi: „Zdobycie poziomów w wyniku wypraw daje Ci również punkty statystyk do rozdysponowania. Zajrzyjmy do nich.”, a po angielsku: „Gaining levels on explorations also gives you stat points to distribute. Let us take a look at them.”. Nagrania są wycięte z dotychczasowych, nic nie jest nagrane od nowa, i kończą się 0,3 s po ostatnim słowie. Autor przyjął oba bez uwag: 3359 po polsku, 3360 po angielsku. W grze są dokładnie te pliki, które ocenił.
+
+Krótkie zdania są w `data/stat-points.json`, a pełne opisy w `data/stats.json`, od razu po polsku i po angielsku. Liczby i zasadę wprowadza osobna zmiana silnika (`balance.statRule`), która wchodzi w tym samym wydaniu.
+
+**Na co dzień:** Statystyki mają najpierw statystyki klasy, a pod nimi pozostałe z dopiskiem, że dają tylko mały dodatek. „Rozdaj suwakami” otwiera te same suwaki, a punkty mogą tu poczekać. „Rozdawaj punkty automatycznie” (na początku wyłączone) rozdaje je po każdym poziomie według klasy. „Wyzeruj punkty” wyłącza to rozdawanie, bo inaczej punkty rozeszłyby się od razu z powrotem.
+
+**Zaklinaczka (3338):** „Przez dwa tygodnie każdy może za darmo zmienić u Zaklinaczki afiksy statystyk spoza swojej klasy, każdy raz.” Dwa tygodnie liczą się od pierwszej chwili z włączonym przełącznikiem (zapisanej w `server_settings`) do końca czternastego dnia po niej, a datę końca widać u Zaklinaczki. Statystyki klasy to jej dwie główne i te z podpowiedzi. W rzeczach towarzysza liczy się jego klasa. Darmowa zmiana nie podnosi ceny następnej i nie daje relacji, żeby nie opłacało się nią nabijać. Dotyczy też rzeczy zdobytych w tych dwóch tygodniach.
 
 ## Eksploracja i Targowisko: list gończy i ikony ekwipunku (22.12.2026)
 
@@ -4261,9 +4350,9 @@ Brama ma bossów tam, gdzie włączona jest `GUILD_GATE`: w grze od 0.8.45.
 3. **Boss niepokonany w swoim dniu** (`missedWaits`): czeka do końca tygodnia, a bije się go tymi samymi atakami (A, wybór autora). Odrzucone B: odchodzi, a boss tygodnia nie przychodzi (zostaje w kodzie jako `missedWaits: false`). Przy B aktywna gildia spotyka bossa tygodnia w 22–78% tygodni, a zwykła w 6–38%. Gdy ostatni zaległy padnie w niedzielę, boss tygodnia staje od razu.
 4. **Ataki.** 3 na dobę na wszystkich bossów Bramy razem, osobno od Bestii i Podboju. Minuty wypraw przestają się liczyć: atakuje każdy członek. Klasa dnia, podcięcia i Róg zbiórki działają jak przy Bestii.
 5. **Każdy na swoim poziomie.** Boss ma w walce poziom atakującego, a pasek traci tyle, ile obrażenia znaczą wobec zwykłych obrażeń tego poziomu (`typical`, 21 poziomów zmierzonych przez `tools/guild-gate-sim.mjs --typical --write`). Dzięki temu w gildii o nierównych poziomach liczy się atak każdego. Pasek pokazuje procenty.
-6. **HP bossa z prawdziwej siły gildii.** Gdy boss przychodzi, serwer rozgrywa z nim po jednej walce każdego członka, który był w grze w ostatnich 2 dniach (i tego, kto patrzy). Pasek mieści 1,2 / 1,25 / 1,3 / 1,35 / 1,4 / 1,45 takiego ataku na członka, a boss tygodnia 2, razy premie klasy dnia i podcięć (`strikeHpGrowth`). Siła ponad zwykłą liczy się w 85%, a najmniejsza to 0,25 zwykłej. Kto zdejmie rynsztunek na przyjście bossa, liczy się co najmniej w połowie swojej średniej z trzech ostatnich bossów.
+6. **HP bossa z prawdziwej siły gildii.** Gdy boss przychodzi, serwer rozgrywa z nim po jednej walce każdego członka, który był w grze w ostatnich 2 dniach (i tego, kto patrzy). Pasek mieści 1,2 / 1,25 / 1,3 / 1,35 / 1,4 / 1,45 takiego ataku na członka, a boss tygodnia 2, razy premie klasy dnia i podcięć (`strikeHpGrowth`); od 0.8.63 więcej, zob. „Brama Wypraw: mocniejsi bossowie”. Siła ponad zwykłą liczy się w 85%, a najmniejsza to 0,25 zwykłej. Kto zdejmie rynsztunek na przyjście bossa, liczy się co najmniej w połowie swojej średniej z trzech ostatnich bossów.
 7. **Bez poprawiania HP z historii.** Sprawdzone i odrzucone: HP rosnące po łatwym tygodniu karało silne, duże gildie (boss tygodnia padał im w 19% tygodni zamiast w 64%). Pomiar członków sam nadąża za ich rozwojem.
-8. **Skrzynie.** Kto choć raz zaatakował bossa, otwiera pełną. Członek, który był w gildii, gdy boss padł, ale go nie atakował, dostaje połowę złota i materiałów, bez przedmiotu i zapasów. Jedna skrzynia na postać, tydzień i bossa, do końca następnego tygodnia, także po odejściu z gildii (za bossów, których się atakowało). Gdy w skrzyni jest przedmiot, a plecak jest pełny, skrzynia czeka.
+8. **Skrzynie.** Kto choć raz zaatakował bossa, otwiera pełną. Członek, który był w gildii, gdy boss padł, ale go nie atakował, dostaje połowę złota i materiałów, bez przedmiotu i zapasów (od 0.8.63 taką samą skrzynię jak atakujący, zob. „Brama Wypraw: ta sama skrzynia dla każdego”). Jedna skrzynia na postać, tydzień i bossa, do końca następnego tygodnia, także po odejściu z gildii (za bossów, których się atakowało). Gdy w skrzyni jest przedmiot, a plecak jest pełny, skrzynia czeka.
 9. **Nagrody.** Boss dnia: 30 + 11–18 × poziom złota, 5–8 materiałów krainy bossa i z szansą 15% przedmiot epicki–mityczny. Boss tygodnia: 120 + 56 × poziom złota, 10 lepszych materiałów (od epickich), na pewno jeden przedmiot legendarny–boski i z szansą 60% 4 paczki zapasów. Pełny tydzień na 250. poziomie, dziś → po zmianie: złoto 28 280 → 35 300, przedmioty epickie 0,80 → 0,72, legendarne 0,15 → 1,00, mityczne 0,04 → 0,15, boskie 0,01 → 0,025, paczki zapasów 16 → 2,4.
 10. **Sława.** 20 za bossa dnia i 70 za bossa tygodnia, razem do 190 (trasa: do 170).
 11. **Dołączenie i odejście w tygodniu.** Nowy członek atakuje od razu, a HP podnosi dopiero następnym bossom. Gildia założona w środku tygodnia ma te same zasady: wcześniejsi bossowie są dla niej zaległi.
@@ -4273,7 +4362,7 @@ Brama ma bossów tam, gdzie włączona jest `GUILD_GATE`: w grze od 0.8.45.
     - Start w niedzielę: tego dnia nie ma bossa ani Nemezis, a ekran mówi „Pierwszy boss stanie tu dziś o północy.”
     - Nic zdobytego nie przepada: skrzynie pokonanych strażników trasy czekają tyle, ile by czekały, a ich Sława się liczy. Przepada tylko etap w toku i jego minuty.
     - Bossowie mają w bazie etapy 11–17, a strażnicy trasy 1–7, więc w tygodniu startu stoją w jednym wierszu tygodnia i nie zderzają się skrzyniami. Migracja 0209 dodaje trzy kolumny (`gate_at`, `starts`, `strengths`).
-13. **Symulacja** (`tools/guild-gate-sim.mjs`, 200 tygodni na wiersz, 3–20 osób, poziomy 50–300). Rodzaje gildii (kto ile dni gra) są założeniem, nie spisem prawdziwych gildii: przed włączeniem i po pierwszym tygodniu warto sprawdzić je spisem (`game-census`, tylko sumy).
+13. **Symulacja** (`tools/guild-gate-sim.mjs`, 200 tygodni na wiersz, 3–20 osób, poziomy 50–300). Rodzaje gildii (kto ile dni gra) są założeniem, nie spisem prawdziwych gildii: przed włączeniem i po pierwszym tygodniu warto sprawdzić je spisem (`game-census`, tylko sumy). Spis z 23.12.2026 i nowe HP: „Brama Wypraw: mocniejsi bossowie”.
 
 | Gildia | Boss dnia w swoim dniu | Boss tygodnia przychodzi | Boss tygodnia pada |
 |---|---|---|---|
@@ -4344,7 +4433,7 @@ Autor (22.12.2026): „Brakuje animacji i wartości liczbowej paska HP w Bramie 
 Autor (22.12.2026): „Otwarcie skrzyni w Bramie Wypraw też powinno być ładnie zanimowane”. Nagranie z Bramy (3208) przyjęte, a zaraz potem: „Te otwarcie skrzyni co w Bramie Wypraw to możesz też zrobić w innych miejscach w Gildii”.
 
 1. **Co widać.** Po „Otwórz skrzynię” Brama ciemnieje, skrzynia wychodzi z wnęki na środek, drży, przez szczeliny bije światło, wieko odskakuje z błyskiem i promieniami, złoto tryska i opada. Dookoła skrzyni wysuwa się okienko z zawartością: złoto się dolicza, materiały i zapasy wpadają kolejno na swoje miejsca, a przedmiot wychodzi na końcu, sam, w słupie światła koloru swojej rzadkości. Zostaje okienko z otwartą skrzynią u góry i zawartością do dotykania jak dotąd.
-2. **Czas** (`src/client/gate-chest-plan.js`). Skrzynia bez przedmiotu 2,5 s, z epickim do 3,5 s, z legendarnym około 3,7 s, z mitycznym 4,1 s, z boskim 4,4 s: im rzadszy przedmiot, tym dłużej wisi w świetle. Liczba materiałów nie wydłuża animacji. Od drugiej skrzyni pod rząd (minuta od poprzedniej, z dowolnego miejsca) 1,3 s, ale chwila przedmiotu legendarnego i rzadszego zostaje cała. Połowa skrzyni drży słabiej, bez promieni i z mniejszą ilością złota.
+2. **Czas** (`src/client/gate-chest-plan.js`). Skrzynia bez przedmiotu 2,5 s, z epickim do 3,5 s, z legendarnym około 3,7 s, z mitycznym 4,1 s, z boskim 4,4 s: im rzadszy przedmiot, tym dłużej wisi w świetle. Liczba materiałów nie wydłuża animacji. Od drugiej skrzyni pod rząd (minuta od poprzedniej, z dowolnego miejsca) 1,3 s, ale chwila przedmiotu legendarnego i rzadszego zostaje cała. Połowa skrzyni drży słabiej, bez promieni i z mniejszą ilością złota (od 0.8.63 połówek nie ma; tak otwiera się już tylko pusta skrzynia z Podboju).
 3. **Skrzynia Nemezis** jest większa, z czarnego dębu i żelaza, z rogatą czaszką, i świeci na fioletowo. Fiolet, bo w tej skrzyni nie ma przedmiotów epickich, więc światło skrzyni nie myli się ze światłem przedmiotu. We wnęce bramy stoi od razu jej własna mała skrzynia (`gate-nemesis-chest`), nie ta co u bossów dnia.
 4. **Najpierw odpowiedź serwera**, potem animacja tego, co naprawdę było w skrzyni. Gdy serwer odmówi, nic się nie otwiera. Dotknięcie, Escape albo „wstecz” kończą animację od razu; kończy ją też schowanie strony.
 5. **Oszczędne albo wyłączone animacje**, strona w tle i skrzynia, której obrazki jeszcze się nie wczytały: od razu okienko z otwartą skrzynią, bez ruchu.
@@ -4497,14 +4586,14 @@ Autor: „Wierzchowiec ma być z legend i mitów słowiańskich jakiś stwór na
 
 ## Nowe kroki starszych wierzchowców (3312, 3324–3326, 3342–3345, 0.8.63, 23.12.2026)
 
-Autor: „jest jeszcze sprawa starych animacji wierzchowców bo widzę, że teraz animowane są one jakoś o wiele płynniej i warto byłoby podrównać te starsze opcje pod tym względem”. Przyjęte bez uwag: Koń (3312), Kuc (3324), Rumak (3325), siwy koń towarzyszy (3326), Renifer (3344) i Jeleń (3345). Odrzucone i poprawione: Tygrys szablozębny (3342, „powinny mu się przednie łapy uginać tak jak dziś”) i Żubr (3343, „broda nie powinna się tak kołysać i trochę powinien racice uginać”).
+Autor: „jest jeszcze sprawa starych animacji wierzchowców bo widzę, że teraz animowane są one jakoś o wiele płynniej i warto byłoby podrównać te starsze opcje pod tym względem”. Przyjęte bez uwag: Koń (3312), Kuc (3324), Rumak (3325), siwy koń towarzyszy (3326), Renifer (3344) i Jeleń (3345). Odrzucone i poprawione: Tygrys szablozębny (3342, „powinny mu się przednie łapy uginać tak jak dziś”) i Żubr (3343, „broda nie powinna się tak kołysać i trochę powinien racice uginać”). Poprawiony Żubr (3354) jest przyjęty, a poprawiony Tygrys (3364) odrzucony: „to wygląda jakby mu się łapa przednia wyrywała całkowicie nie powinno tak być”. Dlatego 0.8.63 zostawia Tygrysowi dotychczasowy chód, a nowy dostanie w jednej z następnych wersji.
 
 1. **Skąd była różnica.** Koń miał 8 obrazków na sekundę, więc każdy stał przez jedną ósmą sekundy. Między nimi ruszały się naprawdę tylko nogi i ogon, a głowa, szyja i grzywa były jednym sztywnym obrazkiem przesuwanym o piksel lub dwa.
 2. **Ten sam wierzchowiec, tylko lepiej się rusza.** Chód powstaje z rysunku, który wierzchowiec ma od początku (`tools/gait-rig.py`). Kolory, wielkość, siodło i miejsce jeźdźca zostają.
    - **24 obrazki na sekundę**, każdy inny.
    - **Kopyta nie ślizgają się:** na ziemi cofają się dokładnie z drogą (94 piksele na sekundę).
    - **Cztery takty chodu:** kolano, pęcina i staw skokowy zginają się jak u prawdziwego konia, szyja kiwa, a grzywa, wodze, strzemię i ogon idą za ruchem.
-   - **Każdy ma coś swojego:** Kuc drepcze szybciej (20 obrazków na krok zamiast 24), Rumak ciężko stawia wielkie kopyta, Tygrys skrada się, porusza łopatkami i podwija pod siebie przednie łapy jak w dotychczasowym chodzie, Żubr stąpa ciężko i zgina racice, a Renifer i Jeleń niosą głowy bez drgnięcia poroża.
+   - **Każdy ma coś swojego:** Kuc drepcze szybciej (20 obrazków na krok zamiast 24), Rumak ciężko stawia wielkie kopyta, Żubr stąpa ciężko i zgina racice, a Renifer i Jeleń niosą głowy bez drgnięcia poroża.
    - **Uniesiona noga zawsze się zgina** w kolanie i nad kopytem, a łapa kota podwija się cała. To, co zwisa, nie kołysze się samo: broda Żubra idzie tylko z głową.
    - **Obrazki są od razu w wielkości gry**, więc przeglądarka niczego nie skaluje.
    - **Tygrys** ma za wzór pierwszy obrazek swojego dotychczasowego chodu (`art/references/mounts/sabertooth-walk.png`), bo w pierwszym rysunku brakuje mu ogona i części łap.
@@ -22171,3 +22260,100 @@ Zgłoszenie gracza (poz. 303) przekazane przez autora: „Robiłem przemianę ma
 1. **Nic nie ginie.** Materiał zlecony na Stole rozbiórki od razu znika z Plecaka i czeka w kolejce Stołu, a kamienie i inne towary ze Skrzyni Konta liczą się w warsztatach razem z tymi z Plecaka. Plecak nie mówił ani o jednym, ani o drugim, a przy pustej kieszeni pisał „Nie masz jeszcze…”.
 2. **Teraz** nad zawartością kieszeni stoi „W kolejce Stołu rozbiórki: 120 szt.” (tylko przy Materiałach) i „W Skrzyni Konta: 12 450 szt.” (przy Materiałach, Częściach, Ziołach, Miksturach, Minerałach i Spiżarni). Stuknięcie prowadzi do Stołu albo do Skrzyni. Pusta kieszeń, której towary leżą gdzie indziej, mówi „Ta kieszeń plecaka jest pusta.”
 3. **Kod:** `elsewhere` i `emptyPocket` w `src/client/screens/character.js`, `chestPieces` w `src/client/chest-goods.js`. **Test:** `test/pocket-elsewhere-page.test.js`. Obejrzane na 320, 390 i 1366 px.
+
+## Kropka w zakładkach Encyklopedii (0.8.63, 23.12.2026)
+
+Zgłoszenie gracza (poz. 18) przekazane przez autora: „mam kropkę w encyklopedii po pokonaniu bossa pod bramą ale nie mam czego dotyczy”.
+
+1. **Przyczyna.** Zakładka z czekającą skrzynią miała kropkę w prawym górnym rogu. Na telefonie róg „Materiałów” leży pod boczną zakładką graczy online, więc na książce świeciła kropka, a w zakładkach nie było widać żadnej.
+2. **Teraz** zakładka z czekającą skrzynią ma złotą ramkę, złoty napis i kropkę pośrodku u góry, gdzie boczne zakładki nie sięgają.
+3. **Kod:** `.encyclopedia-tab--ready` w `src/client/styles.css`. Obejrzane na 320, 412, 1366 i 1920 px.
+
+## Nowe grządki w trakcie uprawy (0.8.63, 23.12.2026)
+
+Zgłoszenie gracza (poz. 89) przekazane przez autora: „25 poziom rolnictwa a nie mam odblokowanych pól”.
+
+1. **Przyczyna.** Pole w trakcie uprawy rysowało kłódki od liczby grządek z chwili sadzenia, a nie od poziomu Rolnictwa. Gdy 25. poziom przyszedł w trakcie uprawy, przy grządkach z tego poziomu stała kłódka „poz. 25”. Grządki były odblokowane, tylko pole tego nie pokazywało.
+2. **Teraz** takie grządki są od razu otwarte, z podpisem „nowa”, tytuł liczy je do pola („9 z 16”), a pod polem stoi „Nowe grządki (3) obsiejesz, gdy ustawisz następną uprawę.”. Zlecenia ustawione w kolejce wcześniej zostają takie, jakie były.
+3. **Kod:** `growingField` w `src/client/screens/professions.js`. **Test:** `test/farm-board-page.test.js`. Obejrzane na 320, 390 i 1366 px.
+
+## Brama Wypraw: ta sama skrzynia dla każdego (0.8.63, 23.12.2026)
+
+Wiadomość gracza przekazana przez autora: „Godzina 9 rano, Boss z bramy wypraw już leży martwy, a ja dostaję połowę materiałów w skrzyni za niego, bo nie miałam nawet szans, żeby go zobaczyć i uderzyć.” Autor (23.12.2026): „Albo nie powinno być połowy materiałów za brak uderzenia albo i powinien być silniejszy a najlepiej dwa jednocześnie”, a potem: „no trzeba tak ustawić żeby było po co bić w sensie zbić go rzeczywiście, bo trudno jak prawie wszyscy w gildii nie zaatakują i niech każdy dostaje wszystko”.
+
+1. **Było:** kto nie zaatakował bossa, dostawał połowę złota i materiałów, bez przedmiotu i zapasów.
+2. **Jest:** każdy, kto był w gildii, gdy boss padł, otwiera taką samą skrzynię: całe złoto, materiały, przedmiot z tą samą szansą (u Nemezis na pewno) i zapasy. Powodem do bicia jest samo pokonanie bossa: gdy prawie nikt nie zaatakuje, boss stoi i skrzyni nie ma dla nikogo.
+3. **Bez zmian.** Kto dołączył po upadku bossa, nie dostaje jego skrzyni. Kto bossa zaatakował, a potem odszedł z gildii, swoją skrzynię zachowuje. Kto w tygodniu zmieni gildię, otwiera jedną skrzynię na etap tygodnia, nawet gdy padli bossowie obu gildii.
+4. **Skrzynie, które już czekają,** też są całe, bo zawartość liczy się przy otwarciu. Połówki otwarte przed tą wersją zostają połówkami.
+5. **Usunięte:** `absentShare`, `chestHalf` i słabsze otwarcie połowy skrzyni. Słabiej (`empty`) otwiera się już tylko pusta skrzynia z Podboju.
+6. **Kod:** `gateChestPlan` w `src/engine/guild-gate.js`, `GATE_CHESTS_SQL` w `src/server/guild-gate.js`, słowa w `data/guilds.json` (`gate.texts.how`). **Testy:** `test/guild-gate.test.js`, `test/gate-chest.test.js`, `test/gate-chest-page.test.js`.
+
+## Brama Wypraw: mocniejsi bossowie (0.8.63, 23.12.2026)
+
+Ta sama wiadomość gracza co wyżej, dalej: „Czy Boss nie powinien być mocniejszy, żeby więcej osób mogło go uderzyć?” Autor (23.12.2026): „no trzeba tak ustawić żeby było po co bić w sensie zbić go rzeczywiście, bo trudno jak prawie wszyscy w gildii nie zaatakują i niech każdy dostaje wszystko”.
+
+1. **Zasada.** Boss pada dopiero wtedy, gdy zaatakuje większość grających członków. Gdy prawie nikt nie bije, boss stoi, i tak ma być. Zmienia się tylko długość paska. Osłabianie bossa wieczorem i liczenie HP z wczorajszych wejść, o których była mowa wcześniej, odpadły.
+2. **Prawdziwy obraz** (bossowie z 22 i 23.12.2026; mediany, a liczby o upadku i atakujących z gildii, w których boss policzył co najmniej 8 członków):
+   - boss z 23.12 padł o 5:22, 5 godzin po przyjściu;
+   - zaatakowało go 40% policzonych członków (tych, którzy grali w ostatnich 2 dniach), a w grze było tego dnia 91% z nich;
+   - tylko 54% tych, którzy weszli tego dnia do gry, zrobiło to przed upadkiem;
+   - użyte ataki: 39% z możliwych (3 na policzonego), a kto atakuje, robi średnio 2,9 ataku;
+   - atak zabiera 1,55 raza tyle co zwykły atak zmierzony przy przyjściu bossa: klasa dnia, podcięcia (co czwarty atak) i zbiórki. Poza klasą dnia to średnio ×1,25;
+   - pierwsze wejście dnia: 23% przed 1:00, 63% przed 9:00, 81% przed południem;
+   - gdy Bestia stoi cały dzień, bije ją 93% aktywnych członków dużych gildii; w dniach, w których cel padał w trakcie, 53–70%.
+3. **Długości paska.** Pierwsze kolumny mówią, jaka część policzonych członków musi zaatakować (boss dnia / Nemezis). Dalej jest tydzień 14–20.12 rozegrany na nowo dla gildii z 10 i więcej grającymi, z prawdziwymi dniami, godzinami, siłą i zwyczajami członków.
+
+| Boss dnia / Nemezis (ataków na członka) | Musi zaatakować, po 3 ataki | Musi zaatakować, średnio 2,9 ataku | Boss w swoim dniu | Pada o | Weszło przed upadkiem | Nemezis pada |
+|---|---|---|---|---|---|---|
+| dotąd: 1,2–1,45 / 2 | 41% / 59% | 43% / 62% | 100% | 6:50 | 53% | 88% |
+| ×1,25 / 2,25 | 51% / 67% | 53% / 71% | 97% | 8:18 | 66% | 71% |
+| ×1,4 / 2,25 | 57% / 67% | 60% / 71% | 94% | 9:35 | 73% | 65% |
+| **×1,5 / 2,4** | **62% / 71%** | **65% / 75%** | **88%** | **10:35** | **79%** | **53%** |
+| ×1,6 / 2,5 | 66% / 74% | 69% / 78% | 81% | 11:01 | 84% | 30% |
+| ×1,75 / 2,6 | 72% / 77% | 75% / 81% | 66% | 11:50 | 90% | 16% |
+| ×2 / 2,75 | 82% / 82% | 86% / 86% | 33% | 12:24 | 97% | 1% |
+
+4. **Wybrane: półtora raza więcej HP.** Boss dnia ma 1,8 / 1,9 / 1,95 / 2,05 / 2,1 / 2,2 ataku na policzonego członka, a Nemezis 2,4. Musi więc zaatakować około dwóch na trzech grających, a Nemezis trzech z czterech. Gdy bije połowa, boss dnia pada w około 5% dni, gdy 60%, w około 25%, gdy 70%, w około 80%, a gdy 80%, prawie zawsze. Przy ×1,6 i więcej zapas jest za mały: do policzonych należy też ten, kto zajrzał raz, a w grze jest danego dnia 91% z nich. Gdyby z będących w grze atakowało tylko 75%, boss padałby w swoim dniu w 64% dni przy ×1,5, w 49% przy ×1,6 i w 30% przy ×1,75.
+5. **Gildia bez podcięć i zbiórek** potrzebuje 77% policzonych zamiast 62%, więc współpraca też się liczy.
+6. **Bez zmian:** pomiar siły członków, liczenie grających z ostatnich 2 dni, 3 ataki, klasa dnia, podcięcia, Róg zbiórki i to, że niepokonany boss czeka do końca tygodnia. Boss, który już stoi, zostaje przy swoim HP. Mocniejsi są ci, którzy przyjdą po wydaniu.
+7. **Symulacja** (`tools/guild-gate-sim.mjs`) ma teraz siłę, godziny i ataki członków ze spisu, a rodzaje gildii według niego. Nowe tabele: `--needed` (ilu musi zaatakować), `--most` (jak często boss pada, gdy atakuje dana część), `--bar`. Przy nowych HP, gildie 20 osób:
+
+| Gildia | Boss w swoim dniu | Nemezis przychodzi | Nemezis pada |
+|---|---|---|---|
+| zgrana | 99% | 100% | 96% |
+| aktywna | 93% | 100% | 65% |
+| zwykła (atakuje mniej więcej 6 na 10) | 40%, ale do niedzieli zwykle cała szóstka | 95% | 5% |
+| luźna (atakuje co drugi z będących w grze) | 2% | 0% | 0% |
+
+8. **Nagrody.** Z tą samą skrzynią dla każdego i nowymi HP członek dużej aktywnej gildii na 250. poziomie dostaje z Bramy średnio 32 300 złota tygodniowo zamiast 26 800 i 1,7 przedmiotu zamiast 1,0 (legendarnych i rzadszych 0,97 zamiast 0,72). To około 2% więcej epickich i 5–6% więcej legendarnych i mitycznych przedmiotów, niż aktywny gracz zbiera w tygodniu ze wszystkiego (`tools/loot-flow.mjs`). Nikt nie dostaje więcej, niż dotąd dawała pełna skrzynia.
+9. **Teksty.** W „Zasadach” Bramy nowa linijka: „Boss padnie dopiero wtedy, gdy zaatakuje go większość z nich, najlepiej wszystkimi atakami.”, a o Nemezis „Jest najsilniejsza z nich”.
+10. **Kod:** `gate.days` i `gate.week` w `data/guilds.json`. **Spis** (`tools/gate-census.mjs`, „Brama w liczbach”) jest na gałęzi roboczej: puszczony jeszcze raz po kilku dniach pokaże, czy gildie nadążają. **Testy:** `test/guild-gate.test.js` („a boss falls only when most of the members counted attack it”, „a guild that plays beats all six”).
+
+## Towarzysza można zawołać z powrotem (0.8.63, 23.12.2026)
+
+Zgłoszenie gracza przekazane przez autora: gracz zwerbował Strażnika, a potem nacisnął przy nim „Odpraw”, bo wziął to za wysłanie na wyprawę („Strażnikowi kazałem iść na odprawę i też zniknął”).
+
+1. **Przyczyna.** Na stronie towarzysza „Odpraw” stało obok „Idź na wyprawy” i „Zostań w kwaterze”, w tym samym wyglądzie, a okienko pisało tylko, że towarzysz „odejdzie na dobre”. Cofnąć się tego nie dało, a nowi kandydaci przychodzą dopiero w poniedziałek.
+2. **Przycisk** nazywa się teraz „Zwolnij na zawsze”. Stoi cicho we własnej linijce na końcu karty, z dala od przełącznika wypraw. Okienko z czerwonym przyciskiem mówi, że to nie jest wysłanie na wyprawę, co przepadnie (relacja, z nazwą stopnia powyżej pierwszego) i do którego dnia można się rozmyślić.
+3. **Powrót.** Zwolniony czeka w Kwaterach pod towarzyszami, w części „Odeszli niedawno”, do końca siódmego dnia po zwolnieniu, a czeka tam najwyżej czworo ostatnich (`companions.recall` w `data/balance.json`). „Zawołaj z powrotem” jest za darmo i wymaga wolnego posłania. Towarzysz wraca cały: z relacją, rozmowami, historią i własnym ekwipunkiem, bez przedmiotów oddanych do plecaka i bez drugiego prezentu tygodnia. Gdy na wyprawy chodzi już dwóch, wraca jako rezerwowy, tak jak przy werbunku.
+4. **Zwolnieni wcześniej w tym tygodniu.** Po nich został tylko numer, ale z numeru gra losuje tę samą osobę: imię, klasę, cechy i umiejętności. Czekają w tej samej części do końca tygodnia, z relacją od zera, a ich prezent tego tygodnia liczy się jako odebrany. Kod tego jest osobno (`src/server/departed-before.js` i `test/departed-before.test.js`) i można go usunąć po 4.01.2027.
+5. **Nagrana kwestia** narratora o Kwaterach (`settlement-quarters`) zostaje ze słowem „odprawisz”, bo ma nagranie.
+6. **Kod:** `departing`, `recallable` i `recallUntil` w `src/engine/companions.js`, `recallCompanion` i `departedOf` w `src/server/settlement.js` (`departed` w Osadzie postaci, bez zmiany bazy), `dismissButton` i `departedSection` w `src/client/companions.js`. **Testy:** `test/companion-recall.test.js`, `test/companion-recall-page.test.js`, `test/departed-before.test.js`. Obejrzane na 320, 390, 768, 1366 i 1920 px.
+
+## Rdzeń: wysokość wylosowanych wartości przy każdym Artefakcie (0.8.64, 23.12.2026)
+
+Pomysł gracza (poz. 91) przekazany przez autora: „na chwilę obecną poziom statystyk, które się wylosowały w zakresie swojej rzadkości pojawia się tylko w syntezie. (…) Tak samo już wchłonięte artefakty nie pokazują poziomu wartości, a chętnie bym powymieniała wszystkie słabsze.”
+
+1. **Teraz** pasek z Syntezy stoi też na karcie Artefaktu w Skrytce, w okienku wchłoniętego („Wylosowane wartości: 72% zakresu”) i na samym gnieździe Rdzenia, u góry, bo na dole jest poziom ulepszenia. Także w trybie uproszczonym.
+2. **Kod:** `rollBar` i `rollNote` w `src/client/screens/core.js`, `.core-roll` w `src/client/styles.css`. **Test:** `test/core-range-page.test.js`. Obejrzane na 320, 390 i 1366 px.
+
+## Przyciski zamiast odnośników, część pierwsza (0.8.63, 23.12.2026)
+
+Zgłoszenia gracza ze zrzutami: „Link zamiast przycisku Powrót na wzór innych widoków” (strona Gildii) i „Dwa różne typy odnośników do kupienia kolejek” (Obóz i Profesje). Autor: „chodzi o to ze rozne style odnośników i brzydkie są, a do tego powinno przenosić do sklepu systemu do rozszerzeń jak sie chce zlecenia w wiekszej ilosci dawać” i „w ogóle wszędzie z takich hiperlinków trzeba zrezygnować i dać ładne przyciski”.
+
+1. **„Powrót”.** Strona Gildii (poza gildią i nad grodem) oraz Drzewko ewolucji mają po lewej nazwę, a po prawej ten sam „Powrót” co inne ekrany. Obrazek stoi pod nagłówkiem. Krok wstecz wewnątrz okna („Inny przedmiot” w Kuźni i u Zaklinaczki, „Podbój Twojej gildii”, powrót do drużyn wojny) to mały przycisk z własną nazwą (`step-back`).
+2. **Jeden wiersz do dłuższej kolejki** w Obozie (gdy kolejka budowy jest pełna) i w kolejce Profesji: ikona, nazwa, „5 zleceń zamiast 3”, cena i strzałka (`spaceRow` w `src/client/space-offers.js`). Innych miejsc, które odsyłają po więcej miejsca do sklepu, gra nie ma.
+3. **Sklep Systemu.** Wiersz otwiera zakładkę Rozszerzenia przy swojej karcie (`#/sklep/rozszerzenia/queue` i `…/places`), która przez chwilę świeci. Sklep otwarty z kolejki ma „Powrót”, który do niej wraca, tak jak przycisk wstecz w telefonie.
+4. **Dłuższa kolejka zleceń** to czwarta karta Rozszerzeń: następny krok (5, potem 8 zleceń) z godzinami i ceną, a po obu „Kupione”. Widać ją, gdy postać ma otwarte Profesje. Miejsca, godziny, ceny i zasady się nie zmieniły (3143 A), a okno „Więcej miejsc” w kolejce znikło. „Oddaj kupione miejsca” zostaje w kolejce.
+5. **Dalej:** pozostałe podkreślone napisy w grze czekają na zgodę autora na nowy wygląd.
+6. **Testy:** `test/space-offers-page.test.js`, `test/guild-back-page.test.js`, `test/work-queue-page.test.js`.

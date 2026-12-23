@@ -30,6 +30,7 @@ import { mountGuildHelpBubble } from './guild-help.js';
 import './keys.js';
 import { showQuests, systemPoints, watchQuests } from './quests.js';
 import { offerNameNotice, offerRename, openNameChange } from './rename.js';
+import { lootWaits, offerPointsAnew, pointsFirst, setPointsWays } from './stat-points.js';
 import { offerWeekNotice } from './weeks.js';
 import { screenshotPicker } from './screenshot.js';
 import { mountAuthor } from './screens/author.js';
@@ -211,8 +212,9 @@ const ROUTES = [
   { pattern: /^#\/kandydat\/(?<id>[^/]+)$/, nav: 'main', tab: 'osada', part: () => 'tavern', mount: mountCandidatePage },
   // The Encyklopedia, from its book in the top bar, at one of its tabs.
   { pattern: /^#\/encyklopedia(?:\/(?<tab>[a-z]+))?$/, nav: 'main', tab: null, lit: 'encyklopedia', mount: mountEncyclopedia },
-  // The Sklep Systemu, from its stall in the top bar, at one of its tabs.
-  { pattern: /^#\/sklep(?:\/(?<tab>[a-z]+))?$/, nav: 'main', tab: null, lit: 'sklep', mount: mountShop },
+  // The Sklep Systemu, from its stall in the top bar, at one of its tabs, or
+  // at one Rozszerzenie from the queue it lengthens (space-offers.js).
+  { pattern: /^#\/sklep(?:\/(?<tab>[a-z]+)(?:\/(?<card>[a-z]+))?)?$/, nav: 'main', tab: null, lit: 'sklep', mount: mountShop },
   // The FAQ (faq.js), or it at one of its questions.
   { pattern: /^#\/faq(?:\/(?<id>\d{1,9}))?$/, nav: 'main', tab: null, lit: 'faq', mount: mountFaq },
   // "Co nowego?" (screens/news.js): the bigger changes, every entry, or one.
@@ -558,6 +560,7 @@ function openGame() {
   mountBackToTop();
   show('game');
   buildTopbar(openSettings);
+  setPointsWays({ openSettings, logout, given: route });
   route();
   // An older account without a confirmed e-mail is invited to confirm it,
   // once the narrator is done (email.js).
@@ -567,6 +570,16 @@ function openGame() {
     const now = serverNow();
     updateTopbar(now);
     current?.screen.tick?.(now);
+    // All the points to give anew come before the rest of the game, after a
+    // new name alone (stat-points.js): the server answers nothing else.
+    offerPointsAnew();
+    if (pointsFirst()) {
+      offerRename();
+      return;
+    }
+    // Given from another device, or by the simplified mode switched on in the
+    // Ustawienia over the window: the screen it kept away.
+    if (!current) route();
     // The dots of the Walka's squares, as a meditation ends (combat-modes.js).
     updateCombatModes();
     watchConstruction(now);
@@ -582,6 +595,8 @@ function openGame() {
     checkAchievements();
     checkChat();
     checkOnline();
+    // The loot comes before the points to give anew, and before the rest.
+    if (lootWaits()) return;
     // A new name in place of one the game does not allow comes before all
     // the rest (rename.js).
     offerRename();
@@ -615,7 +630,7 @@ function openGame() {
     // A minute with the game on the screen (993 A, play-time.js).
     watchPlayTime();
   }, 1000);
-  checkChat({ now: true });
+  if (!pointsFirst()) checkChat({ now: true });
   checkPlayPurchases();
   watchSmoothness();
 }
@@ -717,6 +732,16 @@ function route() {
     location.replace(candidate.redirect);
     return;
   }
+  // While all the points wait to be given anew no screen of the game is drawn
+  // under their window (stat-points.js) but a report's.
+  if (pointsFirst() && candidate.mount !== mountReport) {
+    current?.screen.unmount?.();
+    current = null;
+    clear($('#screen'));
+    closeSheet();
+    offerPointsAnew();
+    return;
+  }
   // A screen that keeps itself between two of its own addresses (the Salon
   // Gier's pages, screens/settlement.js) follows the new one without being
   // mounted anew: nothing to load in between, and its games keep what
@@ -771,6 +796,7 @@ function route() {
   // at the address the screen has once drawn: one that opens on a tab of
   // its own puts it in the address (the Gildia's Wyprawa, 664).
   narrate(location.hash || hash);
+  offerPointsAnew();
   // The question about a bigger change, once, over a quiet screen as it is
   // put up (news-ask.js).
   askAboutChange(location.hash || hash);
@@ -880,7 +906,7 @@ setInterval(() => {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && state.character && !views.game.hidden) {
     call('GET', '/api/character').catch((error) => toast(error.message));
-    checkChat({ now: true });
+    if (!pointsFirst()) checkChat({ now: true });
     checkPlayPurchases();
   }
 });

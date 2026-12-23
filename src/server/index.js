@@ -33,6 +33,7 @@ import {
 import { acceptChatRules, blockInChat, chatPeople, chatReports, chatSettings, closeChat, deleteChat, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setChatSettings, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
 import { acceptFriend, claimGifts, friendSuggestions, friendsView, inviteFriend, ranking, removeFriend, sendAllGifts, sendGift } from './community.js';
 import { fridaysReady, pickFridayGoods } from './friday-sale.js';
+import { statsByHandSince } from './stat-points.js';
 import { acceptDuel, challengeFriend, declineDuel, getDuel } from './friend-duels.js';
 import { claimReferral, inviterView, referralView } from './referrals.js';
 import { acceptPartyInvite, cancelPartyInvite, declinePartyInvite, getParty, handPartyLead, inviteToParty, kickFromParty, leaveParty, partyHunt } from './parties.js';
@@ -80,6 +81,8 @@ import { appStoreMaintenance, authorPaymentAction, authorPayments, cancelOrder, 
 import { confirmEmail, requestLink } from './email.js';
 import {
   autoPoints,
+  givePointsAnew,
+  setAutoPoints,
   previewPoints,
   characterProfile,
   chooseCharacter,
@@ -168,7 +171,7 @@ import { ascendAtEnchantress } from './ascension.js';
 import { aimPlace, answerAsk, brewAtPlace, buildPlace, careAtPlace, chooseAtPlace, chooseHutWay, cureAtPlace, feedPlace, gatherPlace, getOak, getPlace, giveAtPlace, keepAtOak, loadWagon, sendOnRoad, sendPerson, settleTrouble, supperAtPlace, takeAtOak, talkAtPlace, teachAtPlace, welcomeAtPlace } from './brotherhood-place.js';
 import { claimBrotherhoodChapter, getBrotherhoods, getHuntingGround, huntOnHuntingGround } from './brotherhoods.js';
 import { exchangeByContract, getContracts, orderByContract, sellByContract } from './contracts.js';
-import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, unequipCompanion, upgradeCompanionItem } from './settlement.js';
+import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, recallCompanion, unequipCompanion, upgradeCompanionItem } from './settlement.js';
 import { claimWanted, dropWanted, rerollWanted, takeWanted } from './wanted.js';
 import { buyFromTanner, sellToTanner, stitchAtTanner } from './tannery.js';
 import { claimResidentPresent, giveToResident } from './resident-gifts.js';
@@ -287,6 +290,10 @@ const routes = [
   ['POST', '/api/character/points', spendPoints],
   ['POST', '/api/character/points/auto', autoPoints],
   ['POST', '/api/character/points/preview', previewPoints],
+  // Every point given anew, once, and „Rozdawaj punkty automatycznie”
+  // (stat-points.js), where STATS_BY_HAND is on.
+  ['POST', '/api/character/points/anew', givePointsAnew],
+  ['POST', '/api/character/points/auto-always', setAutoPoints],
   ['POST', '/api/character/points/reset', resetPoints],
   ['POST', '/api/character/simple', setSimpleMode],
   ['POST', '/api/character/appearance', setAppearance],
@@ -517,6 +524,7 @@ const routes = [
   ['POST', '/api/market/relist', relistParcel],
   ['POST', '/api/market/resident', buyFromResident],
   ['POST', '/api/settlement/dismiss', dismissCompanion],
+  ['POST', '/api/settlement/recall', recallCompanion],
   ['POST', '/api/settlement/gift', takeCompanionGift],
   ['POST', '/api/settlement/equip', equipCompanion],
   ['POST', '/api/settlement/unequip', unequipCompanion],
@@ -997,6 +1005,7 @@ async function answer(request, env, url) {
     // in X-Test-Now, so a test of a week runs the same on any day.
     const now = env.TEST_CLOCK === 'on' && request.headers.has('X-Test-Now') ? Number(request.headers.get('X-Test-Now')) : Date.now();
     await fridaysReady(env.DB, now);
+    await statsByHandSince(env.DB, now);
     return await found.route.handler({ request, env, now, params: found.params });
   } catch (error) {
     if (error instanceof ApiError) return errorResponse(error);

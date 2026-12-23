@@ -219,10 +219,11 @@
       "nemesis": "Nemesis",
       "how": [
         "Every midnight, from Monday to Saturday, a new boss arrives at the Gate.",
-        "Defeat all six and Nemesis will come on Sunday. She is much stronger and stays only until midnight.",
+        "Defeat all six and Nemesis will come on Sunday. She is the strongest of them and stays only until midnight.",
         "You have {attacks} a day for all the Gate's bosses together, separate from the attacks on the Beast.",
         "Everyone fights the boss at their own level, and the boss's HP depends on the number and strength of the members who played in the last {days} days.",
-        "Whoever attacked the boss gets the full chest. The other members get half the gold and materials, without an item.",
+        "The boss falls only when most of them attack it, ideally with all their attacks.",
+        "When a boss falls, every guild member gets the same chest, even one who did not get to attack.",
         "You can claim the chests until the end of next week.",
         "The guild also gets Fame: {fame} for a boss of the day and {fameLast} for Nemesis."
       ],
@@ -271,7 +272,6 @@
       "chest": "{day}: {name}",
       "chestNemesis": "Nemesis: {name}",
       "chestPast": "last week",
-      "chestHalf": "Half a chest, as you did not attack",
       "chestUntil": "You can claim it until {until}.",
       "claim": "Claim",
       "openChest": "Open the chest",

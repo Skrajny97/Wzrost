@@ -242,7 +242,7 @@ describe('skills', () => {
     assert.ok(content.classes.every((cls) => growth('warrior').hp >= cls.perClassLevel.hp && growth('mage').mana >= cls.perClassLevel.mana));
   });
 
-  test("a class's levels grow no stat of a weapon it cannot wear: the Cień's grow Vitality, not Strength (772)", () => {
+  test("a class's levels grow no stat of a weapon it cannot wear: the Cień's grow no Strength (772)", () => {
     // Strength, Dexterity and Intellect only make a weapon hit harder, so a
     // class growing one its weapons do not use gets a point a level that does
     // nothing in a fight; the Cień's Strength (with its dagger of Dexterity)
@@ -255,7 +255,8 @@ describe('skills', () => {
     const shadow = content.classesById.shadow;
     for (const growth of [shadow.growth, content.evolutionsById.assassin.growth, content.evolutionsById.kingslayer.growth]) {
       assert.equal(growth.strength, undefined);
-      assert.equal(growth.vitality, 1);
+      // Its two main stats alone since 22.12.2026 (3335 A).
+      assert.deepEqual(Object.keys(growth), ['dexterity', 'perception']);
     }
   });
 

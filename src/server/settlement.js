@@ -49,6 +49,7 @@ import {
   companionWearBlock,
   powerVerdict,
   deliverOrder,
+  departing,
   drawCandidates,
   drawRumor,
   ownStories,
@@ -59,6 +60,7 @@ import {
   gearKey,
   gearPower,
   statWeightsOf,
+  affixOutside,
   anyMaterialStacks,
   findOrder,
   goodStock,
@@ -109,6 +111,8 @@ import {
   chamberRefusal,
   chamberTaken,
   putInChamber,
+  recallable,
+  recallUntil,
   staying,
   talkWith,
   talkedToday,
@@ -160,6 +164,7 @@ import { toHex } from './encoding.js';
 import { cardsOn, evolutionsOn, placeOn, settlementOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
+import { freeReforgeUntil } from './stat-points.js';
 import { wantedToKeep, wantedView } from './wanted.js';
 import { forgeView } from './forge.js';
 import { withTalesOpened } from './brotherhoods.js';
@@ -177,6 +182,7 @@ import { settlementTestsFor } from './test-mode.js';
 import { stableView } from './stable.js';
 import { tanneryView } from './tannery.js';
 import { giftWords, residentGiftsView } from './resident-gifts.js';
+import { departedBefore } from './departed-before.js';
 import { say } from '../engine/text.js';
 import { weekFactorFor, weekFor } from './weeks.js';
 import { residentHere } from './parlour.js';
@@ -233,6 +239,8 @@ export function settlementOf(row) {
     ...(stored.rumor && { rumor: stored.rumor }),
     ...(stored.companions && { companions: Array.isArray(stored.companions) ? ownStories(stored.companions.map((companion) => keptCompanion(companion, row)), content()) : stored.companions }),
     ...(stored.dismissed && { dismissed: stored.dismissed }),
+    // Those sent away not long ago, whole, to be called back (departedOf).
+    ...(stored.departed && { departed: stored.departed }),
     // The new draws of the Karczma's candidates paid for this week (890 B).
     ...(stored.candidateDraws && { candidateDraws: stored.candidateDraws }),
     ...(stored.trade && { trade: stored.trade }),
@@ -483,8 +491,11 @@ export function settlementView(player, stored, board, now) {
     reforge: {
       items: serviceItems(player, stored)
         .filter(({ item }) => item.affixes?.length > 0)
-        .map((entry) => reforgeView(entry, stocks.materials, hintsOf(entry))),
+        .map((entry) => reforgeView(entry, stocks.materials, hintsOf(entry), freeReforgeUntil(now) !== null)),
       choices: choicesOf(stored),
+      // Until when the affixes of stats outside the wearer's class are
+      // changed free, each once (3338; stat-points.js), in those weeks.
+      ...(freeReforgeUntil(now) && { freeUntil: freeReforgeUntil(now) }),
       pending: pendingView(pendingOf(stored, player.items), player),
     },
     tavern: tavernView(player.row, stored, now),
@@ -837,7 +848,7 @@ function companionView(companion, row, { upgradeCap, materials, anvilDiscount = 
       }),
       ...(form ? [{ name: form.trait.name, text: form.trait.text, brief: form.trait.brief ?? null, form: true }] : []),
     ],
-    skills: companionSkills(at, content()).map((id) => skillView(content().skillsById[id], companionSkillLevel(id, at.classLevel, content()), content(), values.mana)),
+    skills: companionSkills(at, content()).map((id) => skillView(content().skillsById[id], companionSkillLevel(id, at.classLevel, content()), content(), values.mana, values.wisdomForce, values.critical)),
     gear: at.gear.map((item) => itemName(item, content())),
     // What it wears in each of its slots (1287 B: all the character's but
     // the Rdzeń), and whether the item came from the character's bag.
@@ -890,8 +901,16 @@ const candidateDrawsOf = (stored, now) => {
   return stored.candidateDraws?.week === week ? stored.candidateDraws.count : 0;
 };
 
+// The companions sent away not long ago that can still be called back, the
+// oldest first ({ until, companion }; recallable in the engine). Until the
+// first one sent away or called back since 0.8.63 writes the list, those
+// sent away earlier this week, drawn again (departed-before.js, for a while
+// only).
+const departedOf = (row, stored, now) =>
+  stored.departed ? recallable(stored.departed, now) : departedBefore(stored, { character: engineCharacter(row), seed: `${row.id}:settlement` }, now, content());
+
 // This week's candidates not hired yet, of the character's last draw, none
-// with a story one hired already has (#318).
+// with a story one hired already has (#318), or one who may be called back.
 const candidatesOf = (row, stored, now) =>
   drawCandidates(
     { character: engineCharacter(row), seed: `${row.id}:settlement` },
@@ -899,8 +918,25 @@ const candidatesOf = (row, stored, now) =>
     content(),
     [...(stored.companions ?? []).map((companion) => companion.id), ...(stored.dismissed ?? [])],
     candidateDrawsOf(stored, now),
-    (stored.companions ?? []).map((companion) => companion.story),
+    [...(stored.companions ?? []), ...departedOf(row, stored, now).map((one) => one.companion)].map((companion) => companion.story),
   );
+
+// One sent away not long ago as the Kwatery show it: its look, name and
+// class, and until when it can be called back.
+function departedView({ until, companion }, row) {
+  const at = companionAt(companion, ownerLevels(row), content());
+  const named = companionClassName(at, content());
+  return {
+    id: companion.id,
+    name: companion.name,
+    appearance: companion.appearance,
+    classId: companion.classId,
+    form: companionForm(at, content())?.id ?? null,
+    className: named.name,
+    ...(named.base && { baseClassName: named.base }),
+    until,
+  };
+}
 
 // The Karczma's werbunek (questions 104–106) and the Kwatery: the places
 // the Kwatery give, the companions hired with this week's gift and this
@@ -989,6 +1025,12 @@ function companionsView(player, stored, now) {
       price: hireCost(candidate, content(), points),
       ...(simpleOn(row) && { power: companionPower(candidate, ownerLevels(row), content()) }),
     })),
+    // Those sent away not long ago, the last first, and until when one sent
+    // away now could be called back.
+    departed: departedOf(row, stored, now)
+      .map((one) => departedView(one, row))
+      .reverse(),
+    recallUntil: recallUntil(now, content()),
     // "Nowi kandydaci" (890 B): the next draw's gold and how many are left
     // this week, or none left ({ left: 0 }).
     redraw: candidateRedraw(row.level, candidateDrawsOf(stored, now), content()) ?? { gold: null, left: 0, perWeek: content().settlement.companions.redraws.perWeek },
@@ -1091,6 +1133,20 @@ export function settingFollows(db, row, companionId, slot, before, after, saved)
   );
 }
 
+// A hired companion's class and form, as affixOutside asks for them.
+function companionWho(companion, row) {
+  const grown = companionAt(companion, ownerLevels(row), content());
+  return { classId: grown.classId, evolution: companionForm(grown, content())?.id ?? null };
+}
+
+// Whether the affix asked for is changed free now (reforgeAtEnchantress).
+const FREE = { gold: 0, materials: null };
+function freeReforge(item, body, who, now) {
+  const free = freeReforgeUntil(now) !== null && affixOutside(item, body.affix, who, content());
+  if (body.free === true && !free) throw new ApiError(409, 'not_free', 'Tego afiksu nie zmienisz już za darmo.');
+  return free;
+}
+
 // The key of the class whose stats the Zaklinaczka's hints on an item's
 // affixes weigh (affixHints), the form, and what a point of each attribute
 // gives (`gains`, powerPerPoint): the character's, or for an item a hired
@@ -1100,6 +1156,7 @@ function hintsFor({ row, items }) {
   const own = {
     key: gearKey(row.class_id, row.evolution, content()),
     form: row.evolution ?? null,
+    who: { classId: row.class_id, evolution: row.evolution ?? null },
     gains: powerPerPoint((gear) => gearPower(engineCharacter(row), gear, content()), items.filter((one) => one.equippedSlot), content()),
   };
   const companions = new Map();
@@ -1108,6 +1165,7 @@ function hintsFor({ row, items }) {
     return {
       key: companionGearKey(grown, content()),
       form: companionForm(grown, content())?.id ?? null,
+      who: companionWho(companion, row),
       gains: powerPerPoint((gear) => companionPower(companion, ownerLevels(row), content(), gear), companion.gear ?? [], content()),
     };
   };
@@ -1157,8 +1215,9 @@ function bondView(companion, now) {
 // materials' rarity the character holds in all and those it would take
 // (rarityNeedView), and which affixes matter to its class and evolution
 // (`key`, gearKey; for an item a hired companion wears, the companion's,
-// hintsFor). `entry`: one of serviceItems, with who wears the item.
-function reforgeView(entry, materials, { key, form, gains }) {
+// hintsFor). `free`: in the weeks of the free changes, those of stats outside
+// the class are marked so (`who`, affixOutside). `entry`: one of serviceItems, with who wears the item.
+function reforgeView(entry, materials, { key, form, gains, who }, free = false) {
   const { item } = entry;
   const shown = upgradedItem(item, content());
   const cost = reforgeCost(item, item.reforged ?? 0, content());
@@ -1169,7 +1228,7 @@ function reforgeView(entry, materials, { key, form, gains }) {
     rarity: item.rarity,
     ...wearView(entry),
     affixes: shown.affixes.map((affix) => `${propertyName(affix.stat, content())}: +${affix.value}`),
-    hints: affixHints(shown.affixes, key, form, gains),
+    hints: affixHints(shown.affixes, key, form, gains).map((hint, index) => (free && affixOutside(item, index, who, content()) ? { ...hint, free: true } : hint)),
     gold: cost.gold,
     materials: need && { ...rarityNeedView(materials, need, content()), rarityName: content().raritiesById[need.rarity].name },
   };
@@ -1603,10 +1662,11 @@ export async function redrawCandidates(context) {
   return json({ settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now), character: characterView(after, context.now) });
 }
 
-// { companionId }: the companion leaves for good and does not come back as
-// a candidate this week. It gives back the items it got from the bag, so
-// they need free places there, and takes its own gear along. Also while it
-// is out on an exploration: it is not brought back from it (hunts.js).
+// { companionId }: the companion leaves and does not come back as a
+// candidate this week. It gives back the items it got from the bag, so
+// they need free places there, and takes its own gear along. For a week it
+// can be called back whole (`departed`, recallCompanion). Also while it is
+// out on an exploration: it is not brought back from it (hunts.js).
 export async function dismissCompanion(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -1626,7 +1686,7 @@ export async function dismissCompanion(context) {
         : `${companion.name} odda przedmioty z Twojego plecaka, a brakuje w nim miejsca.`,
     );
   }
-  const next = { ...stored, companions: hired.filter((one) => one !== companion), dismissed: [...(stored.dismissed ?? []), body.companionId] };
+  const next = { ...stored, companions: hired.filter((one) => one !== companion), dismissed: [...(stored.dismissed ?? []), body.companionId], departed: departing(departedOf(row, stored, context.now), companion, context.now, content()) };
   const saved = JSON.stringify(next);
   const db = context.env.DB;
   const [, result] = await atomically(
@@ -1641,6 +1701,38 @@ export async function dismissCompanion(context) {
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
   return json({ settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now), character: characterView(after, context.now) });
+}
+
+// { companionId }: one sent away not long ago comes back whole, free, to a
+// free bed of the Kwatery: with its relation, talks and own gear, and its
+// gift of the week taken if it was. It goes on the explorations or waits as
+// the reserve, as one hired does.
+export async function recallCompanion(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  requireOpen(row);
+  const body = await readJson(context.request);
+  const stored = settlementOf(row);
+  const hired = stored.companions ?? [];
+  const departed = departedOf(row, stored, context.now);
+  const back = departed.find((one) => one.companion.id === body.companionId)?.companion;
+  if (!back) throw new ApiError(404, 'not_departed', 'Tego towarzysza nie można już zawołać z powrotem.');
+  if (hired.length >= placesOf(player, context.now).places) throw new ApiError(409, 'no_bed', 'W Kwaterach w obozie nie ma wolnego posłania.');
+  const reserve = companionsSetToGo(hired) >= companionsGoingMost(content());
+  const next = {
+    ...stored,
+    companions: [...hired, staying(back, reserve)],
+    dismissed: (stored.dismissed ?? []).filter((id) => id !== back.id),
+    departed: departed.filter((one) => one.companion !== back),
+  };
+  const result = await context.env.DB.prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ?').bind(JSON.stringify(next), row.id, row.version).run();
+  if (result.meta.changes !== 1) throw changed();
+  const after = await loadPlayer(context.env.DB, session.userId);
+  return json({
+    ...(reserve && { text: companionText('hiredReserve', back, content()) }),
+    settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
+    character: characterView(after, context.now),
+  });
 }
 
 // An item a companion wore goes back to the bag, only after the batch's
@@ -2134,6 +2226,12 @@ export async function rejectSettlementOrder(context) {
 // Kowadło; one in the bag is reforged also while it is away. With
 // { companionId, slot } in place of the item, the one a hired companion
 // wears (reforgeOnCompanion).
+//
+// For two weeks after the players began to give the points by hand
+// (stat-points.js, freeReforgeUntil) an affix of a stat outside the class is
+// changed free, once (3338): neither the price of the next one nor the
+// relation grows with it. `free` in the request: the page showed it so, and
+// it is refused if it is not any more.
 export async function reforgeAtEnchantress(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -2146,12 +2244,13 @@ export async function reforgeAtEnchantress(context) {
   if (!item) throw new ApiError(404, 'item_not_found', 'Nie masz takiego przedmiotu.');
   requireUnworn(player, item, context.now);
   const times = item.reforged ?? 0;
+  const free = freeReforge(item, body, { classId: row.class_id, evolution: row.evolution ?? null }, context.now);
   // The materials it lacks come from the Skrzynia Konta (at-hand.js).
   const db = context.env.DB;
-  const cost = reforgeCost(item, times, content());
+  const cost = free ? FREE : reforgeCost(item, times, content());
   const hand = await goodsAtHand(db, player, wantOfRarity(cost.materials), context.now);
   const materials = JSON.parse(hand.player.row.materials ?? '{}');
-  const block = reforgeBlock(item, body.affix, { gold: row.gold, materials, times }, content());
+  const block = free ? null : reforgeBlock(item, body.affix, { gold: row.gold, materials, times }, content());
   if (block) throw new ApiError(block.code.startsWith('invalid') || block.code === 'no_affixes' ? 400 : 409, block.code, block.message);
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const options = reforgeOptions(item, body.affix, choicesOf(stored), createRng(roll), content());
@@ -2162,8 +2261,8 @@ export async function reforgeAtEnchantress(context) {
   const { pending: _, ...rest } = stored;
   const next = {
     ...rest,
-    relations: grow(stored.relations, content().settlement.reforge),
-    ...(options.length > 1 && { pending: { itemId: item.id, affix: body.affix, options, roll, reforged: times + 1, old: item.affixes[body.affix] } }),
+    ...(!free && { relations: grow(stored.relations, content().settlement.reforge) }),
+    ...(options.length > 1 && { pending: { itemId: item.id, affix: body.affix, options, roll, reforged: times + (free ? 0 : 1), old: item.affixes[body.affix] } }),
   };
   const pay = takenOff('materials', cost.materials ? piecesOfRarity(materials, cost.materials, content()) : {});
   // As at the Kowadło: the item changes only if it and the character are as
@@ -2171,11 +2270,11 @@ export async function reforgeAtEnchantress(context) {
   await hand.run([
     db
       .prepare(
-        `UPDATE items SET data = json_set(data, '$.affixes', json(?), '$.reforged', ?, '$.lastRoll', ?)
+        `UPDATE items SET data = json_set(data, '$.affixes', json(?), '$.reforged', ?, '$.lastRoll', ?${free ? ", '$.freeReforged', json(?)" : ''})
          WHERE id = ? AND character_id = ? AND COALESCE(json_extract(data, '$.reforged'), 0) = ?
            AND (SELECT version FROM characters WHERE id = ?) = ?`,
       )
-      .bind(JSON.stringify(affixes), times + 1, roll, item.id, row.id, times, row.id, row.version),
+      .bind(JSON.stringify(affixes), times + (free ? 0 : 1), roll, ...(free ? [JSON.stringify([...(item.freeReforged ?? []), body.affix])] : []), item.id, row.id, times, row.id, row.version),
     db
       .prepare(
         `UPDATE characters SET gold = gold - ?, settlement = ?, materials = ${pay.sql}, version = version + 1
@@ -2215,23 +2314,24 @@ async function reforgeOnCompanion(context, session, player, stored, body) {
   const { companion, slot, item, id } = companionItemOf(stored, body);
   requireCompanionHome(player, companion, context.now);
   const times = item.reforged ?? 0;
+  const free = freeReforge(item, body, companionWho(companion, row), context.now);
   // The materials it lacks come from the Skrzynia Konta (at-hand.js).
   const db = context.env.DB;
-  const cost = reforgeCost(item, times, content());
+  const cost = free ? FREE : reforgeCost(item, times, content());
   const hand = await goodsAtHand(db, player, wantOfRarity(cost.materials), context.now);
   const materials = JSON.parse(hand.player.row.materials ?? '{}');
-  const block = reforgeBlock(item, body.affix, { gold: row.gold, materials, times }, content());
+  const block = free ? null : reforgeBlock(item, body.affix, { gold: row.gold, materials, times }, content());
   if (block) throw new ApiError(block.code.startsWith('invalid') || block.code === 'no_affixes' ? 400 : 409, block.code, block.message);
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const options = reforgeOptions(item, body.affix, choicesOf(stored), createRng(roll), content());
   // The first new affix goes on the item at once, as on the character's.
-  const reforged = { ...(options.length > 0 ? withAffix(item, body.affix, options[0]) : item), reforged: times + 1, lastRoll: roll };
+  const reforged = { ...(options.length > 0 ? withAffix(item, body.affix, options[0]) : item), reforged: times + (free ? 0 : 1), lastRoll: roll, ...(free && { freeReforged: [...(item.freeReforged ?? []), body.affix] }) };
   const { pending: _, ...rest } = companionChanged(stored, companion, slot, reforged);
   const next = {
     ...rest,
-    relations: grow(stored.relations, content().settlement.reforge),
+    ...(!free && { relations: grow(stored.relations, content().settlement.reforge) }),
     ...(options.length > 1 && {
-      pending: { companionId: companion.id, slot, mark: affixesMark(reforged), affix: body.affix, options, roll, reforged: times + 1, old: item.affixes[body.affix] },
+      pending: { companionId: companion.id, slot, mark: affixesMark(reforged), affix: body.affix, options, roll, reforged: times + (free ? 0 : 1), old: item.affixes[body.affix] },
     }),
   };
   const pay = takenOff('materials', cost.materials ? piecesOfRarity(materials, cost.materials, content()) : {});

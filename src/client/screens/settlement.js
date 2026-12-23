@@ -14,7 +14,7 @@ import { boardFireworks } from '../board-fireworks.js';
 import { andrzejkiCard, fortuneWaits } from '../andrzejki.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
-import { countOf, formatCountdown, formatDecimal, formatHours, formatNumber, saleGold, tradePace } from '../format.js';
+import { countOf, dayFormat, formatCountdown, formatDecimal, formatHours, formatNumber, saleGold, tradePace } from '../format.js';
 import { leaveView, openView, pushView, swapView } from '../history.js';
 import { t } from '../i18n.js';
 import { detailsFold, powerChange, simpleMode } from '../power.js';
@@ -584,6 +584,14 @@ export function mountSettlement(container, { params = {} } = {}) {
   // own, and „Nosi Dobrogost” for one a hired companion wears (1.12.2026).
   const wornChip = (item) =>
     item.companion ? h('span', { class: 'chip', text: t('Nosi {name}', { name: item.companion.name }) }) : item.equipped && h('span', { class: 'chip', text: t('Założony') });
+  // In the Zaklinaczka's list, over it „Za darmo” for one with an affix she
+  // changes free (3338): one under the other, as both side by side pushed
+  // the window wider than a small phone (23.12.2026).
+  const affixChips = (item) => {
+    const free = item.hints?.some((hint) => hint.free) && h('span', { class: 'chip chip--free', text: t('Za darmo') });
+    const worn = wornChip(item);
+    return free && worn ? h('span', { class: 'item-row-chips' }, free, worn) : free || worn;
+  };
   // What a service's request names: the character's item by its id, or the
   // companion and the slot of one a companion wears.
   const itemTarget = (item) => (item.companion ? { companionId: item.companion.id, slot: item.slot } : { itemId: item.id });
@@ -684,7 +692,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       chestTold(['part'], () => head.isConnected && pickElement(itemId));
       fill(
         body,
-        h('button', { type: 'button', class: 'link-button settlement-back', onClick: pickItem }, icon('back', { size: 16 }), t('Inny przedmiot')),
+        h('button', { type: 'button', class: 'button button--world button--small step-back', onClick: pickItem }, icon('back', { size: 18 }), t('Inny przedmiot')),
         head,
         // A new element takes the place of the old one, on a weapon and on
         // armour alike (#342; from #193 armour kept its first).
@@ -724,6 +732,13 @@ export function mountSettlement(container, { params = {} } = {}) {
     }
   }
 
+  // The free changes of affixes of stats outside the wearer's class, for two
+  // weeks after the players began to give the points by hand (3338; the
+  // server's `freeUntil`): until when, on her card and over her work.
+  const freeNote = () =>
+    data.reforge.freeUntil &&
+    h('p', { class: 'system-hint settlement-free', text: t('Do {date} afiksy statystyk spoza Twojej klasy zmienisz za darmo. Każdy afiks raz.', { date: dayFormat.format(new Date(data.reforge.freeUntil - 1)) }) });
+
   function reforgeSheet() {
     const body = h('div', { class: 'settlement-reforge' });
     openSheet(h('h2', { class: 'sheet-title', text: t('Zaklęcie afiksu') }), body);
@@ -740,6 +755,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           ? h('p', { class: 'muted', text: t('Nie masz przedmiotów z afiksami do zaklęcia.') })
           : [
               h('p', { class: 'sheet-text', text: t('Wybierz przedmiot. Zaklinaczka zaklnie jeden jego afiks: wylosuje go od nowa.') }),
+              freeNote(),
               h(
                 'ul',
                 { class: 'item-list' },
@@ -747,7 +763,7 @@ export function mountSettlement(container, { params = {} } = {}) {
                   h(
                     'li',
                     {},
-                    h('button', { type: 'button', class: 'item-row', onClick: () => pickAffix(item.id) }, itemHead(item), wornChip(item)),
+                    h('button', { type: 'button', class: 'item-row', onClick: () => pickAffix(item.id) }, itemHead(item), affixChips(item)),
                   ),
                 ),
               ),
@@ -768,13 +784,16 @@ export function mountSettlement(container, { params = {} } = {}) {
           takes: 'Zaklęcie weźmie: {pieces}.',
           rule: 'Zaklęcie bierze {count} szt. materiałów o rzadkości „{rarity}”.',
         });
-        const ready = chosen !== null && cost.goldShort === 0 && cost.materialReady;
+        // One of a stat outside the class, in the weeks of the free changes.
+        const free = chosen !== null && item.hints?.[chosen]?.free === true;
+        const ready = chosen !== null && (free || (cost.goldShort === 0 && cost.materialReady));
         fill(
           body,
-          h('button', { type: 'button', class: 'link-button settlement-back', onClick: pickItem }, icon('back', { size: 16 }), t('Inny przedmiot')),
+          h('button', { type: 'button', class: 'button button--world button--small step-back', onClick: pickItem }, icon('back', { size: 18 }), t('Inny przedmiot')),
           h('div', { class: 'settlement-reforge-item' }, itemHead(item)),
           // The cost first, seen at once.
-          cost.element,
+          free ? h('p', { class: 'settlement-free-cost', text: t('Ten afiks zmienisz za darmo, raz.') }) : cost.element,
+          freeNote(),
           h('p', { class: 'field-label', text: t('Afiks do zaklęcia') }),
           h(
             'div',
@@ -789,7 +808,7 @@ export function mountSettlement(container, { params = {} } = {}) {
                   type: 'button',
                   class: 'item-row trade-pick settlement-pick',
                   'aria-pressed': String(index === chosen),
-                  'aria-label': [label, hint.important && t('ważne dla Twojej klasy'), hint.worth && t('warto zakląć')].filter(Boolean).join(', '),
+                  'aria-label': [label, hint.important && t('ważne dla Twojej klasy'), hint.worth && t('warto zakląć'), hint.free && t('za darmo')].filter(Boolean).join(', '),
                   onClick: () => {
                     chosen = index;
                     draw();
@@ -801,6 +820,7 @@ export function mountSettlement(container, { params = {} } = {}) {
                   hint.important && h('span', { class: 'affix-star', 'aria-hidden': 'true', text: '★ ' }),
                   label,
                   hint.worth && h('span', { class: 'affix-worth', text: t('Warto zakląć') }),
+                  hint.free && h('span', { class: 'affix-worth', text: t('Za darmo') }),
                 ),
                 pickMark(),
               );
@@ -810,18 +830,18 @@ export function mountSettlement(container, { params = {} } = {}) {
           h('button', {
             type: 'button',
             class: 'button button--world',
-            text: chosen === null ? t('Wybierz afiks') : cost.goldShort > 0 ? t('Brakuje złota') : !cost.materialReady ? t('Brakuje materiału') : t('Zaklnij'),
+            text: chosen === null ? t('Wybierz afiks') : free ? t('Zaklnij za darmo') : cost.goldShort > 0 ? t('Brakuje złota') : !cost.materialReady ? t('Brakuje materiału') : t('Zaklnij'),
             disabled: !ready,
             onClick: (event) =>
               withButton(event.currentTarget, async () => {
-                const answer = await call('POST', '/api/settlement/reforge', { ...itemTarget(item), affix: chosen });
+                const answer = await call('POST', '/api/settlement/reforge', { ...itemTarget(item), affix: chosen, ...(free && { free: true }) });
                 await load();
                 if (answer.pending) choose(answer.pending, { affix: chosen });
                 else showResult(answer.result, { affix: chosen });
               }),
           }),
         );
-        shown = cost.element[0];
+        shown = body.lastElementChild;
       };
       let shown = null;
       draw();
@@ -1279,7 +1299,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         const ready = cost.goldShort === 0 && cost.materialReady;
         fill(
           body,
-          h('button', { type: 'button', class: 'link-button settlement-back', onClick: pickItem }, icon('back', { size: 16 }), t('Inny przedmiot')),
+          h('button', { type: 'button', class: 'button button--world button--small step-back', onClick: pickItem }, icon('back', { size: 18 }), t('Inny przedmiot')),
           h('div', { class: 'settlement-reforge-item' }, itemHead(item)),
           h(
             'p',
@@ -1653,6 +1673,7 @@ export function mountSettlement(container, { params = {} } = {}) {
               itemHead(cardItem(data.reforge.items) ?? cardItem(data.imbue.items)),
             ),
           data.reforge.pending ? choiceCard(data.reforge.pending) : h('button', { type: 'button', class: 'button button--world', text: t('Zaklnij afiks'), onClick: reforgeSheet }),
+          freeNote(),
           data.imbue && h('button', { type: 'button', class: 'button button--world', text: t('Zaklnij żywioł'), onClick: imbueSheet }),
         ),
         withChest(['part'], starsCard),

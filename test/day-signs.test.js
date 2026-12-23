@@ -194,7 +194,7 @@ describe('Znak dnia and „Co przyniesie wyprawa” through the API', () => {
   // The author, 22.12.2026: the threat low with the potions chosen, and the
   // window „Łupy” empty, as every sample went without them and fainted.
   test('an exploration that only potions carry to its end brings its loot, as its threat counts them', async () => {
-    await run(`UPDATE characters SET potions = '{"healing":99}', points = '{"strength":60,"vitality":15}' WHERE name = 'Znak'`);
+    await run(`UPDATE characters SET potions = '{"healing":99}', points = '{"strength":80,"vitality":50}' WHERE name = 'Znak'`);
     const asked = 'area=boar-thicket&minutes=60';
     const alone = await as('GET', `/api/hunts/yield?${asked}`);
     assert.equal(alone.status, 200);

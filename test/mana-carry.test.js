@@ -69,13 +69,14 @@ describe('mana between the fights of an exploration (1220 B)', () => {
   test('a fight starts with the mana a unit brings, never above its most, else full, and gives it back at the end', () => {
     const area = placeOf(28);
     const unit = playerCombatant({ ...warrior, name: 'Mira', area }, content);
-    assert.ok(unit.skills.length > 0 && unit.maxMana === 63);
+    const most = unit.maxMana;
+    assert.ok(unit.skills.length > 0 && most > 0);
     const fight = (extra) => simulateFight({ allies: [{ ...unit, ...extra }], enemies: [monsterCombatant({ monsterId: area.encounters[0].monsters[0], level: 28, id: 'e0' }, content)], rng: createRng('mana'), content, record: true });
     const skilled = (result) => result.events.some((event) => event.actor === 'a0' && event.skill);
     const full = fight({});
     assert.ok(skilled(full));
     const left = full.units.find((one) => one.id === 'a0').mana;
-    assert.ok(left >= 0 && left < 63);
+    assert.ok(left >= 0 && left < most);
     // Without mana and without potions, no skill at all.
     const dry = fight({ mana: 0 });
     assert.ok(!skilled(dry));
@@ -160,8 +161,10 @@ describe('mana between the fights of an exploration (1220 B)', () => {
     // Trudna wyprawa of this level from ending in a faint, so the mana
     // potions would change nothing to measure. With the elites avoided:
     // else the threat is that of an exploration that meets one for sure
-    // (22.12.2026), not of any.
-    const hard = true;
+    // (22.12.2026), not of any. A Piekielna one since the statistics of
+    // 22.12.2026: at this level a character stands more, and hardly ever
+    // faints on a Trudna one.
+    const hard = 'hell';
     let estimate = 0;
     let real = 0;
     let without = 0;

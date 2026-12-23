@@ -77,28 +77,35 @@ export function sideStatIds(character, content) {
 // `cap`; Intelekt intellectResist of the Odporność na magię a point (#193:
 // as much as its point of resistance to every element for every 2 points,
 // counted 8 times, gave before) and the same share more of the
-// professions' XP. Nothing for a character without side stats.
+// professions' XP. Nothing for a character without side stats. Since
+// 22.12.2026 the HP and the Odporność na magię go by the points as they act
+// in a fight (`acting`, computeStats), where those of a stat the character
+// does not live by count for a share; the resources and the XP by all of
+// them.
 /**
  * @param {Character} character
  * @param {Record<string, number>} totals
  * @param {Content} content
+ * @param {Record<string, number>} [acting]
  * @returns {SideStats}
  */
-export function sideStats(character, totals, content) {
+export function sideStats(character, totals, content, acting = totals) {
   const tuning = content.balance.sideStats;
   const ids = sideStatIds(character, content);
   /** @param {string} stat */
   const points = (stat) => (ids.includes(stat) ? Math.max(0, Math.round(totals[stat] ?? 0)) : 0);
   const strength = points('strength');
   const intellect = points('intellect');
+  /** @param {string} stat */
+  const inFight = (stat) => (ids.includes(stat) ? Math.max(0, acting[stat] ?? 0) : 0);
   /** @param {number} value */
   const share = (value) => Math.min(tuning.cap, Math.round(Math.floor(value / tuning.per) * tuning.step * 10000) / 10000);
   return {
     ids,
     strength,
     intellect,
-    hp: Math.floor(strength * tuning.strengthHp),
-    resist: Math.round(intellect * tuning.intellectResist),
+    hp: Math.floor(inFight('strength') * tuning.strengthHp),
+    resist: Math.round(inFight('intellect') * tuning.intellectResist),
     resources: share(strength),
     professionXp: share(intellect),
   };

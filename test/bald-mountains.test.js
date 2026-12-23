@@ -261,7 +261,9 @@ describe('the champion of Kamienny Tron against the elite of Gołoborza', () => 
   });
 
   test('with companions, the Stolem fells the members of the party at least as often as the Gryf', () => {
-    // The realistic player of each class with its two companions, 40 single
+    // The player of each class with gear a rarity below the realistic one's
+    // (the realistic one's until the statistics of 22.12.2026, with which
+    // its party hardly ever loses a member there) and with its two companions, 40 single
     // fights with each at full HP, as on an exploration (measureRare in
     // tools/difficulty-sim.mjs: a minute's exploration with a rumour), and
     // the members down when the fight ends. Before: 0.27 a fight against
@@ -273,7 +275,7 @@ describe('the champion of Kamienny Tron against the elite of Gołoborza', () => 
       let fights = 0;
       for (const cls of content.classes) {
         for (let i = 0; i < 40; i++) {
-          const one = playerOf('realistic', cls.id, LEVEL, local, i % GEAR_SETS);
+          const one = playerOf('low', cls.id, LEVEL, local, i % GEAR_SETS);
           const hp = playerCombatant({ character: one.character, equipped: one.equipped, name: 'Mira', area }, local).maxHp;
           const hunt = simulateHunt(
             { character: one.character, equipped: one.equipped, hp, name: 'Mira', areaId: area.id, minutes: 1, seed: `kamienny-tron:${cls.id}:${i}`, rumor: 1e9, companions: companionsOf(one.plan, LEVEL, i, local), ...roadKit(one.plan, area, 60, local) },

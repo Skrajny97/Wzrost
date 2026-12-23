@@ -135,7 +135,7 @@ describe('character creation', () => {
     assert.match(character.combat.damage, /^\d+–\d+$/);
     assert.equal(character.stats.find((stat) => stat.id === 'strength').sources.class, 8);
     const vitality = character.stats.find((stat) => stat.id === 'vitality');
-    assert.equal(vitality.gives.maxHp, 5 * vitality.total);
+    assert.equal(vitality.gives.maxHp, 3.5 * vitality.total);
     // The first level takes about 4 minutes of exploring.
     // The first levels take about 20 minutes of exploring each.
     assert.ok(character.hoursToNext * 60 > 15 && character.hoursToNext * 60 <= 25);
@@ -265,18 +265,18 @@ describe('free points', () => {
     await (await db()).prepare('UPDATE characters SET level = 3, class_level = 2').run();
   });
 
-  test('8 points per level and 2 per class level can be spent', async () => {
+  test('14 points per level can be spent, none come from the class level (3335 A)', async () => {
     const before = await call('GET', '/api/character', { cookie });
-    assert.equal(before.data.character.freePoints, 8 * 2 + 2 * 1);
+    assert.equal(before.data.character.freePoints, 14 * 2);
     const spent = await call('POST', '/api/character/points', { cookie, body: { points: { dexterity: 5, will: 1 } } });
     assert.equal(spent.status, 200);
-    assert.equal(spent.data.character.freePoints, 12);
+    assert.equal(spent.data.character.freePoints, 22);
     const dexterity = spent.data.character.stats.find((stat) => stat.id === 'dexterity');
     assert.equal(dexterity.sources.character, 5);
   });
 
   test('cannot spend more than there is, or nonsense', async () => {
-    const over = await call('POST', '/api/character/points', { cookie, body: { points: { strength: 19 } } });
+    const over = await call('POST', '/api/character/points', { cookie, body: { points: { strength: 29 } } });
     assert.equal(over.data.error.code, 'not_enough_points');
     for (const points of [{ luck: 1 }, { strength: -1 }, { strength: 1.5 }, {}, null]) {
       const result = await call('POST', '/api/character/points', { cookie, body: { points } });
@@ -297,7 +297,7 @@ describe('free points', () => {
     assert.ok(Math.abs(gains.vitality.maxHp - (vitality(spent) - vitality(before))) < 1e-6);
     assert.equal(spent.freePoints, before.freePoints - 6);
     // Not more than the free points, nor nonsense.
-    assert.equal((await call('POST', '/api/character/points/preview', { cookie, body: { points: { strength: 13 } } })).data.error.code, 'not_enough_points');
+    assert.equal((await call('POST', '/api/character/points/preview', { cookie, body: { points: { strength: 23 } } })).data.error.code, 'not_enough_points');
     for (const points of [{ luck: 1 }, { strength: -1 }, null]) {
       assert.equal((await call('POST', '/api/character/points/preview', { cookie, body: { points } })).data.error.code, 'invalid_points');
     }
@@ -308,7 +308,7 @@ describe('free points', () => {
     assert.equal(auto.data.character.freePoints, 0);
     assert.equal(auto.data.character.canResetPoints, true);
     const reset = await call('POST', '/api/character/points/reset', { cookie });
-    assert.equal(reset.data.character.freePoints, 18);
+    assert.equal(reset.data.character.freePoints, 28);
     await (await db()).prepare('UPDATE characters SET level = 21').run();
     const locked = await call('POST', '/api/character/points/reset', { cookie });
     assert.equal(locked.status, 403);

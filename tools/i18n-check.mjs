@@ -303,7 +303,7 @@ const ID_KEYS = new Set(
   evolution effect gender until for code base bases item items next prev after before areaId regionId region sprite icon image music track tracks loop
   frames anchor mood pose look looks drawn tone tones skin skins target goods trigger when screen tab anchorTo points pointer highlight route hash key
   keys type types mode condition feature features flag start column default renameAt language firstCase errand relation ids auto xpFoes
-  leaderPotion hpFrom playId package schedule parts sections ways beats stoppedBy clip fx fxTone spot blessings reels scroll mineralTop fact count topic
+  leaderPotion hpFrom playId package schedule parts sections ways beats stoppedBy clip fx fxTone spot blessings reels scroll mineralTop fact count topic switch
   hut master first at trade trades loves dislikes friends quarrels joints house alsoHouse aim beside built company helper here notIn opened
   opens person relief room store talk to together speaker glade quick`.split(/\s+/),
 );
