@@ -161,8 +161,10 @@ describe('mana between the fights of an exploration (1220 B)', () => {
     // Trudna wyprawa of this level from ending in a faint, so the mana
     // potions would change nothing to measure. With the elites avoided:
     // else the threat is that of an exploration that meets one for sure
-    // (22.12.2026), not of any.
-    const hard = true;
+    // (22.12.2026), not of any. A Piekielna one since the statistics of
+    // 22.12.2026: at this level a character stands more, and hardly ever
+    // faints on a Trudna one.
+    const hard = 'hell';
     let estimate = 0;
     let real = 0;
     let without = 0;
