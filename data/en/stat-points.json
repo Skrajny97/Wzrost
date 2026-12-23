@@ -6,7 +6,7 @@
     "vitality": { "own": "You have more HP." },
     "endurance": { "own": "Your armour stops blows better, and spells a little too. It also gives some HP." },
     "intellect": { "own": "Your staff and aspergillum hit harder.", "hits": "Your weapon hits harder.", "side": "A small extra: some magic resistance and profession XP." },
-    "wisdom": { "own": "Your blows, healing and shields are stronger. You also have more mana.", "summons": "You have more mana, and your summons' HP depends on it. Your blows, healing and shields are stronger too.", "grown": "Your class levels give you Wisdom too, so you need not put points into it." },
+    "wisdom": { "own": "Your blows, healing and shields are stronger. You also have more mana.", "summons": "You have more mana, and your summons' HP depends on it. Your blows, healing and shields are stronger too." },
     "perception": { "own": "You land critical hits more often, and they hurt more." },
     "will": { "own": "You take spells, stuns and poisons better, and blows a little too. It also gives some HP." }
   }

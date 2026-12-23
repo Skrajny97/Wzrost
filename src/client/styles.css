@@ -50094,6 +50094,16 @@ button.ranking-guild {
   color: var(--text-muted);
   font-size: 14px;
 }
+/* What the green mark by a stat means, once over them all. */
+.points-side--mark {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 10px;
+}
+.points-side--mark .points-mark {
+  flex: none;
+}
 
 .points-auto {
   display: flex;

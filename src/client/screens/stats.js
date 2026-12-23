@@ -428,7 +428,10 @@ export function mountStats(container) {
     const rows = (list) => list.map((one) => statRow(character.stats.find((stat) => stat.id === one.id), sources, widest, canAdd, one));
     const given = statsGiven(character);
     const others = given.filter((one) => !one.own);
-    return [...rows(given.filter((one) => one.own)), others.length > 0 && h('p', { class: 'points-side', text: t('To nie są statystyki Twojej klasy, więc dają tylko mały dodatek.') }), ...rows(others)];
+    // What the green mark by some of them means: a player took it for a list of
+    // the useful ones (23.12.2026).
+    const legend = given.some((one) => one.share > 0) && h('p', { class: 'points-side points-side--mark' }, h('i', { class: 'points-mark', 'aria-hidden': 'true' }), h('span', { text: t('Tu gra sugeruje dać wolne punkty. Pozostałe statystyki Twojej klasy też są przydatne.') }));
+    return [legend, ...rows(given.filter((one) => one.own)), others.length > 0 && h('p', { class: 'points-side', text: t('To nie są statystyki Twojej klasy, więc dają tylko mały dodatek.') }), ...rows(others)];
   }
 
   // „Rozdawaj punkty automatycznie” (3331): the points of every new level go

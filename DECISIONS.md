@@ -22072,9 +22072,11 @@ Zgłoszenia gracza ze zrzutami: „Link zamiast przycisku Powrót na wzór innyc
 5. **Dalej:** pozostałe podkreślone napisy w grze czekają na zgodę autora na nowy wygląd.
 6. **Testy:** `test/space-offers-page.test.js`, `test/guild-back-page.test.js`, `test/work-queue-page.test.js`.
 
-## Mądrość Maga bez kropki (0.8.67, 23.12.2026)
+## Co znaczy zielony znak przy statystyce (0.8.67, 23.12.2026)
 
-Gracz zapytał, czemu Arcydruid nie ma zielonej kropki przy Mądrości. Kropka pokazuje, gdzie gra sugeruje wolne punkty, a Mądrość Mag i wszystkie jego formy dostają z poziomów klasy. Podział zostaje: w symulacji Wieży Solo (Druid na 120., Arcydruid na 230. poziomie) podziały z Mądrością i bez niej różnią się najwyżej o dwa piętra. Zdanie przy Mądrości mówi teraz, że daje ją klasa, a u przywołujących także, że od many zależy HP przywołańców (`statSentence` w `src/engine/stat-points.js`).
+Gracz zapytał, czemu Arcydruid nie ma zielonej kropki przy Mądrości. Znak pokazuje, gdzie gra sugeruje wolne punkty, a gracz wziął go za listę przydatnych statystyk. Autor: „to raczej powinno być opisane ogólnie, że te zielone kropki to nie oznaczają nieprzydatne statystyki”.
+
+Nad statystykami klasy stoi teraz jedno zdanie: „Tu gra sugeruje dać wolne punkty. Pozostałe statystyki Twojej klasy też są przydatne.” Przy Mądrości postaci, której przywołańce mają HP z many, ekran mówi też o ich HP. Same podpowiedzi sprawdza osobny pomiar: u Arcydruida Intelekt z Mądrością wypada lepiej niż dzisiejszy podział.
 
 ## Wierzchowce w kawałkach zaraz po wydaniu (0.8.65, 23.12.2026)
 

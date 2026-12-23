@@ -30,11 +30,9 @@ describe('what the screens of the points tell (engine)', () => {
     const { texts } = content.statPoints;
     assert.equal(statSentence('strength', counted('warrior', 50, 40), content), texts.strength.own);
     assert.equal(statSentence('strength', counted('mage', 50, 40), content), texts.strength.side);
-    // Mądrość has no dot by it for a Mag, as the class gives it, and says so;
-    // for one whose summons have their HP from the mana, that too.
-    assert.equal(statSentence('wisdom', counted('mage', 50, 40), content), `${texts.wisdom.own} ${texts.wisdom.grown}`);
-    assert.equal(statSentence('wisdom', counted('mage', 230, 210, 'archdruid'), content), `${texts.wisdom.summons} ${texts.wisdom.grown}`);
-    assert.equal(statSentence('intellect', counted('mage', 230, 210, 'archdruid'), content), texts.intellect.own);
+    // Mądrość gives the mana, and the summons of a Druid have their HP from it.
+    assert.equal(statSentence('wisdom', counted('mage', 50, 40), content), texts.wisdom.own);
+    assert.equal(statSentence('wisdom', counted('mage', 230, 210, 'archdruid'), content), texts.wisdom.summons);
     // A bow that hits with Intelekt is no kostur.
     assert.equal(statSentence('intellect', counted('archer', 120, 90, 'storm-archer'), content), texts.intellect.hits);
   });

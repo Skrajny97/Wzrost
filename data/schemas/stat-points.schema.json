@@ -83,10 +83,6 @@
           "summons": {
             "type": "string",
             "minLength": 1
-          },
-          "grown": {
-            "type": "string",
-            "minLength": 1
           }
         }
       }
