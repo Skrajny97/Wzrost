@@ -37,6 +37,7 @@ import {
   withGateWords,
 } from '../src/engine/index.js';
 import { playerOf } from '../tools/difficulty-sim.mjs';
+import { gateFalls, gateNeeded, simulateGate } from '../tools/guild-gate-sim.mjs';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -65,7 +66,39 @@ describe('the week of bosses', () => {
   test('each boss of the day takes more than the one before, the boss of the week the most', () => {
     const attacks = [...rules.days, rules.week].map((boss) => boss.attacks);
     assert.deepEqual(attacks, [...attacks].sort((a, b) => a - b));
-    assert.ok(rules.week.attacks >= 1.3 * rules.days.at(-1).attacks);
+    assert.ok(rules.week.attacks >= 1.05 * rules.days.at(-1).attacks);
+  });
+
+  // The author, 23.12.2026: „trzeba tak ustawić żeby było po co bić w sensie
+  // zbić go rzeczywiście” (tools/guild-gate-sim.mjs, on the strengths, the
+  // podcięcia and the attacks of the live game's guilds).
+  test('a boss falls only when most of the members counted attack it, and then it does', () => {
+    const falls = (stage, most, size = 20) => gateFalls({ size, stage, tactics: 1.25, most, tries: 200 }, content);
+    const stages = rules.days.map((_, index) => index + 1);
+    for (const stage of stages) {
+      assert.ok(falls(stage, 0.4) < 0.1, `${stage}: ${falls(stage, 0.4)}`);
+      assert.ok(falls(stage, 0.5) < 0.3, `${stage}: ${falls(stage, 0.5)}`);
+      assert.ok(falls(stage, 0.8) > 0.75, `${stage}: ${falls(stage, 0.8)}`);
+      assert.ok(falls(stage, 1) > 0.99, `${stage}: ${falls(stage, 1)}`);
+    }
+    // The boss of the week asks for more of them, but not for all.
+    assert.ok(falls(7, 0.6) < 0.15, `${falls(7, 0.6)}`);
+    assert.ok(falls(7, 0.9) > 0.85, `${falls(7, 0.9)}`);
+    // The same part of a guild of any size, two or three of three included.
+    for (const size of [3, 5, 10, 35]) for (const stage of [1, 3, 6, 7]) {
+      const part = gateNeeded({ size, stage, tactics: 1.25 }, content);
+      assert.ok(part !== null && part > 0.5, `${size}, ${stage}: ${part}`);
+    }
+  });
+
+  test('a guild that plays beats all six and meets the boss of the week, one where few attack does not', () => {
+    const rows = Object.fromEntries(simulateGate({ sizes: [20], weeks: 80 }, content).map((row) => [row.kind, row]));
+    assert.ok(rows.aktywna.onDay > 0.85 && rows.aktywna.open > 0.95, JSON.stringify(rows.aktywna));
+    assert.ok(rows.aktywna.weekly > 0.4, JSON.stringify(rows.aktywna));
+    assert.ok(rows.zgrana.weekly > rows.aktywna.weekly && rows.aktywna.weekly > rows.zwykła.weekly, JSON.stringify(rows));
+    assert.ok(rows.luźna.onDay < 0.1, JSON.stringify(rows.luźna));
+    // Most of those who come in the day come before it falls.
+    assert.ok(rows.aktywna.could > 0.7, JSON.stringify(rows.aktywna));
   });
 
   test('the states of a day: those to come, today\'s, the missed ones and the boss of the week', () => {

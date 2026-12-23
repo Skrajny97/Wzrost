@@ -20,7 +20,11 @@
 // server fights it once with each member who was in the game in the last
 // `activeDays` days (gateMeasure), and the bar takes the day's `attacks` of
 // each of them. No table of levels tells how hard a real character hits:
-// at one level the best one hits it 3 to 25 times as hard as the least.
+// at one level the best one hits it 3 to 25 times as hard as the least. The
+// attacks are as many as about two of three of those members make in a day,
+// for the boss of the week three of four, so a boss falls only when most of
+// them attack it (the author, 23.12.2026: „trzeba tak ustawić żeby było po
+// co bić”; tools/guild-gate-sim.mjs --needed, --most).
 // Pure: the time, the members and the seeds are the server's.
 
 import { addCounts, stackKey } from './crafting.js';
