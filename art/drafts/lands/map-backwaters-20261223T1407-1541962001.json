@@ -1,0 +1,14 @@
+{
+  "id": "map-backwaters",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, a wide wild land seen from high above at an angle, like the painted world map of an old strategy game, at night: a wide flooded valley: one broad calm sheet of dark water in the lower half with many low reedy islands, two thin river arms leaving it at the top, beaver dams, small dead trees standing in the shallows, old willows at the edges, pale mist over the water, the land itself is calm, open and low in contrast everywhere so that round icons can lie on it, no single big object in the middle, no roads, no paths, no buildings, no icons, no markers, the scene fills the whole canvas edge to edge, muted dark palette of dark teal waters, grey-blues and reed browns, no text, no border, no frame, no people, no animals",
+  "style": "src/client/art/lands/backwaters.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
