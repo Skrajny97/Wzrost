@@ -3011,8 +3011,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // (`soloBonus` false, 1407 B: „bez Bestii Gildii. Samotność działa na
   // wyprawach i w Wieżach, czyli tam, skąd przyszła skarga”); since
   // 23.12.2026 on these at a part of it (`soloShare.bosses`), as against
-  // players: with none of it the healing forms struck a boss at half of what
-  // the other forms of their stage did.
+  // players, the damage alone: with none of it the healing forms struck a
+  // boss at half of what the other forms of their stage did.
   //
   // Leczenie razi (the trait's `aloneSmite`, 1487 B) and Ciosy leczą
   // (`aloneSteal`, 1489 B, 4.12.2026: the form heals by that share of what
@@ -3042,7 +3042,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // companion's share is the companions' (#416), as the character's beside
     // its companions.
     const others = mates.filter((other) => other.isPlayer).length - (unit.companion ? 1 : 0);
-    const part = (lone ? 1 : (balance.combat.soloShare?.[others > 0 ? 'players' : 'companions'] ?? 0)) * share;
+    // On a boss with a shared bar only the damage, not what heals.
+    const part = soloBonus ? (lone ? 1 : (balance.combat.soloShare?.[others > 0 ? 'players' : 'companions'] ?? 0)) * share : 0;
     if (lone) unit.aloneBonus = alone * share;
     unit.soloSmite = smites * part;
     unit.aloneSteal = steals * part;
