@@ -293,7 +293,7 @@
         "armor": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
         "magicResist": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } }
       },
-      "description": "Co dają statystyki postaci (statRule w src/engine/formulas.js; DECISIONS.md, „Statystyki: co robią i kto je daje (22.12.2026)”). hp, armor i magicResist: ile daje punkt każdej statystyki. Do poziomu fromLevel jak dawniej (character.hpPerVitality, combat.armorPerEndurance, combat.magicResistPerStat), na fullLevel w całości."
+      "description": "Co dają statystyki postaci (statRule w src/engine/formulas.js; DECISIONS.md, „Statystyki: co robią i kto je daje (22.12.2026)”). hp, armor i magicResist: ile daje punkt każdej statystyki. Między fromLevel a fullLevel rosną prosto HP za sam poziom oraz to, co Wytrzymałość i Wola dają poza swoim głównym działaniem (przedtem character.hpPerVitality, combat.armorPerEndurance, combat.magicResistPerStat); reszta działa od 1. poziomu."
     },
     "skills": {
       "type": "object",
