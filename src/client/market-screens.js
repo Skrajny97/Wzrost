@@ -280,7 +280,10 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
 
   // An action's answer is the screen on which it was done, after it; the others
   // are asked anew when they open. What someone else took meanwhile, or what
-  // costs more by now, closes the sheet and shows the offers as they are.
+  // costs more by now, closes the sheet and shows the offers as they are. An
+  // answer that comes once its page was left (a slow connection): the page on
+  // show stays as it is and is asked anew, where up to 0.8.66 it gave way to
+  // "Wczytywanie Targowiska…" that nothing ended.
   async function send(path, body, done = null) {
     const where = address();
     let answer;
@@ -295,11 +298,14 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     }
     asks += 1;
     searching = false;
+    const shown = where === address() ? null : page();
     pages.clear();
     if (where === address()) take(answer.screen);
+    else if (shown) pages.set(address(), shown);
     closeSheet();
     if (done) toast(typeof done === 'function' ? done(answer) : done);
     if (!gone) render();
+    if (!gone && where !== address()) load();
     return answer;
   }
   const act = (button, path, body, done) => withButton(button, () => send(path, body, done));
@@ -674,7 +680,11 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
   }
 
   // "Kupuję": what is better than one's own, the places of the gear with the
-  // first item of the character's class for each, and the kinds of goods.
+  // first item of the character's class for each, and the kinds of goods. A
+  // square counts what a tap on it lists (a player's report, 23.12.2026: „Karty
+  // ofert 3, a po kliknięciu w Karty są tylko 2 oferty”): a place what its list
+  // opens with, "Dla mnie" or, for one who asked for them here, "Wszystkie"; a
+  // kind of goods its tiles, one a good however many offers of it stand.
   function buy() {
     const screen = page();
     if (!screen) return [heading(t('Kupuję'), t('Czego szukasz?')), waitWords()];
@@ -702,7 +712,8 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
           { class: 'mk-grid mk-grid--five' },
           screen.slots.map((slot) => {
             const name = state.content.slotsById?.[slot.id]?.name ?? state.content.slots.find((one) => one.id === slot.id).name;
-            return tile({ id: slot.id, art: slot.base ? itemSprite(slot) : icon(slot.id, { size: 26 }), name, value: slot.better > 0 ? t('lepsze: {count}', { count: slot.better }) : t('ofert: {count}', { count: slot.offers }), good: slot.better > 0, off: slot.offers === 0, hash: `${MARKET}/items/${slot.id}` });
+            const inList = look.all ? slot.offers : slot.near;
+            return tile({ id: slot.id, art: slot.base ? itemSprite(slot) : icon(slot.id, { size: 26 }), name, value: slot.better > 0 ? t('lepsze: {count}', { count: slot.better }) : t('ofert: {count}', { count: inList }), good: slot.better > 0, off: slot.better === 0 && inList === 0, hash: `${MARKET}/items/${slot.id}` });
           }),
           tile({ id: 'find', art: icon('search', { size: 26 }), name: t('Wyszukaj'), value: t('po nazwie'), hash: `${MARKET}/find` }),
         ),
@@ -710,7 +721,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
         h(
           'div',
           { class: 'mk-grid mk-grid--four' },
-          screen.kinds.map((kind) => tile({ id: kind.id, art: kindArt(kind.id), name: kindName(kind.id), value: t('ofert: {count}', { count: kind.offers }), off: kind.offers === 0, hash: `${MARKET}/goods/${kind.id}` })),
+          screen.kinds.map((kind) => tile({ id: kind.id, art: kindArt(kind.id), name: kindName(kind.id), value: t('ofert: {count}', { count: kind.goods }), off: kind.goods === 0, hash: `${MARKET}/goods/${kind.id}` })),
         ),
       ),
     ];
@@ -1342,6 +1353,15 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     timer = setTimeout(tick, 30000);
   }
 
+  // The tab, or the app, on show again after a while: others bought and put up
+  // meanwhile, so the page is asked anew (a player's report, 23.12.2026: „Nie
+  // aktualizuje się widok ilości ofert w Kupuję w Targowisku”). Until then the
+  // numbers on its squares were those of the moment it was left.
+  const onShow = () => {
+    if (!gone && document.visibilityState === 'visible') load();
+  };
+  document.addEventListener('visibilitychange', onShow);
+
   render();
   load();
   return {
@@ -1374,6 +1394,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     unmount() {
       gone = true;
       clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onShow);
     },
   };
 }
