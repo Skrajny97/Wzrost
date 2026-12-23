@@ -249,7 +249,7 @@
       "name": "Teren Bractw"
     },
     "huntingGround": {
-      "$comment": "Łowisko (#366; 2249 B ze zmianą autora: „To, ale to nie ma dotyczyć elity, a wszystkich stworów”): łowy na stwora z Bestiariusza, którego trofeum postać jeszcze nie ma, w jego miejscu, każda walka z nim. minutes: długość łowów (najwyżej najdłuższa wyprawa, jaką postać ma już otwartą).",
+      "$comment": "Łowisko (#366; 2249 B ze zmianą autora: „To, ale to nie ma dotyczyć elity, a wszystkich stworów”): łowy na stwora z Bestiariusza, którego trofeum postać jeszcze nie ma, w jego miejscu, każda walka z nim. minutes: długość łowów, dla każdego ta sama, także przed 25. poziomem, od którego eksploracja trwa do godziny (tak mówi narrator).",
       "name": "Łowisko", "description": "Las za Strażnicą Łowców. Zapolujesz tu na stwora, którego trofeum jeszcze nie masz.",
       "minutes": 60
     },

@@ -4,7 +4,7 @@
 // Only where BROTHERHOODS is on (features.js); elsewhere these addresses are
 // not there.
 
-import { huntingGroundQuarries, longestHunt } from '../engine/index.js';
+import { huntingGroundQuarries } from '../engine/index.js';
 import { characterView, earlyAreaOf, loadPlayer, requireIdlePlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { brotherhoodsOn } from './features.js';
@@ -25,15 +25,16 @@ const quarriesOf = (row) =>
     content(),
   );
 
-// The hunt's length: the data's, at most the longest exploration the
-// character has open.
-const groundMinutes = (row) => Math.min(content().settlement.brotherhoodsModule.huntingGround?.minutes ?? 60, longestHunt(row.level, content()));
+// The hunt's length, the same for everyone, as the narrator tells it (2249):
+// also from the 20th to the 24th level, whose explorations last at most half
+// an hour.
+const groundMinutes = () => content().settlement.brotherhoodsModule.huntingGround.minutes;
 
 // The Łowisko for the page: the hunt's length and the creatures, each with
 // its rarity, its trophy (for its picture, name and words) and its place.
 export function huntingGroundView(row) {
   return {
-    minutes: groundMinutes(row),
+    minutes: groundMinutes(),
     creatures: quarriesOf(row).map(({ monsterId, area }) => {
       const monster = content().monstersById[monsterId];
       const trophy = content().trophyByMonster[monsterId];
@@ -67,7 +68,7 @@ export async function huntOnHuntingGround(context) {
   await beginHunt(
     context.env.DB,
     player,
-    { areaId: quarry.area.id, minutes: groundMinutes(player.row), potions: body.potions, healBelow: body.healBelow },
+    { areaId: quarry.area.id, minutes: groundMinutes(), potions: body.potions, healBelow: body.healBelow },
     context.now,
     { quarry: quarry.monsterId },
   );

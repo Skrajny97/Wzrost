@@ -182,11 +182,12 @@ for (const on of [true, false]) {
       );
     });
 
-    onlyOn('the hunt lasts at most the longest exploration the character has open', async () => {
+    onlyOn('the hunt lasts an hour, as the narrator says, also where an exploration is still shorter', async () => {
       // A character of the first levels, the Osada open to it for a test.
+      // From the 20th level to the 24th an exploration lasts half an hour.
       await set(`level = 1, class_level = 1, settlement = '{"test":true}'`);
       const { minutes, creatures: offered } = await ground();
-      assert.ok(minutes < 60, String(minutes));
+      assert.equal(minutes, 60);
       assert.deepEqual(
         offered.map((one) => one.id),
         ['wolf'],

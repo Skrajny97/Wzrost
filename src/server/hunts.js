@@ -726,7 +726,8 @@ export async function beginHunt(
   if (hell && !challengeAt(player.row.level, content())) throw new ApiError(403, 'hell_locked', `Piekielna wyprawa otwiera się na ${content().balance.challenge.fromLevel}. poziomie postaci.`);
   if (hard && quick) throw new ApiError(400, 'hard_plain_only', 'Trudna wyprawa nie działa na Szybkim i Błyskawicznym polowaniu.');
   if (hard && !challengeAt(player.row.level, content())) throw new ApiError(403, 'hard_locked', `Trudna wyprawa otwiera się na ${content().balance.challenge.fromLevel}. poziomie postaci.`);
-  if (!huntDurations(player.row.level, content()).includes(minutes)) {
+  // The Łowisko's hunt lasts an hour for everyone.
+  if (!quarry && !huntDurations(player.row.level, content()).includes(minutes)) {
     const longest = longestHunt(player.row.level, content());
     const next = nextHuntUnlock(player.row.level, content());
     throw new ApiError(

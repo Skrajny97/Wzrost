@@ -3780,6 +3780,8 @@ Gdyby liczby dróg miały się jeszcze zmienić: `node tools/brotherhood-place-s
 
 1. Dąb wołał wykrzyknikiem na święto, choć w domu brakowało jedzenia na stół. Teraz znak przy dębie, kropka na pieczęci i kropka przy Terenie Bractw świecą dopiero, gdy da się nakryć stół (`ready` w widoku święta, `feastFood` w zapisie miejsca), a okno dębu mówi, ile dni święto jeszcze potrwa.
 2. Zmęczona osoba miała podpowiedź, żeby przenieść ją do łóżka, także wtedy, gdy na polanie nie było jeszcze żadnej sypialni. Podpowiedź o łóżku pokazuje się teraz tylko wtedy, gdy łóżko jest.
+3. Łowisko trwa godzinę dla każdego, tak jak chciał autor (2249) i jak mówi narrator. Od 20. do 24. poziomu trwało pół godziny, bo tyle trwa tam najdłuższa eksploracja.
+4. Obraz dębu w wąskim oknie na zwykłym monitorze był tak mały, że nazwy konarów i przywilejów zachodziły na siebie. Teraz wypełnia okno.
 
 **Dane poprawia się od teraz wprost w plikach JSON.** Skrypty, którymi powstały, były robocze i nie ma ich w repozytorium.
 
