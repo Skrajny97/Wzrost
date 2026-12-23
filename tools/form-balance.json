@@ -128,72 +128,200 @@
    "set": {}
   },
   {
-   "name": "A_dodge0",
+   "name": "tempo_x0.33",
    "set": {
-    "classes.1.statGives.dexterity.dodge": 0
+    "settlement.arena.duel.tempo": [
+     [
+      25,
+      0.413
+     ],
+     [
+      50,
+      0.478
+     ],
+     [
+      75,
+      0.594
+     ],
+     [
+      100,
+      0.693
+     ],
+     [
+      150,
+      0.759
+     ],
+     [
+      200,
+      1.221
+     ],
+     [
+      250,
+      1.551
+     ],
+     [
+      300,
+      2.145
+     ],
+     [
+      400,
+      2.386
+     ],
+     [
+      500,
+      2.439
+     ]
+    ]
    }
   },
   {
-   "name": "A_speed_half",
+   "name": "tempo_x0.6",
    "set": {
-    "classes.1.statGives.dexterity.speed": 0.5
+    "settlement.arena.duel.tempo": [
+     [
+      25,
+      0.75
+     ],
+     [
+      50,
+      0.87
+     ],
+     [
+      75,
+      1.08
+     ],
+     [
+      100,
+      1.26
+     ],
+     [
+      150,
+      1.38
+     ],
+     [
+      200,
+      2.22
+     ],
+     [
+      250,
+      2.82
+     ],
+     [
+      300,
+      3.9
+     ],
+     [
+      400,
+      4.338
+     ],
+     [
+      500,
+      4.434
+     ]
+    ]
    }
   },
   {
-   "name": "A_pierce0",
+   "name": "tempo_x2",
    "set": {
-    "balance.combat.dexPierceByClass.archer": 0
+    "settlement.arena.duel.tempo": [
+     [
+      25,
+      2.5
+     ],
+     [
+      50,
+      2.9
+     ],
+     [
+      75,
+      3.6
+     ],
+     [
+      100,
+      4.2
+     ],
+     [
+      150,
+      4.6
+     ],
+     [
+      200,
+      7.4
+     ],
+     [
+      250,
+      9.4
+     ],
+     [
+      300,
+      13.0
+     ],
+     [
+      400,
+      14.46
+     ],
+     [
+      500,
+      14.78
+     ]
+    ]
    }
   },
   {
-   "name": "A_crit0",
+   "name": "crit_x2.5",
    "set": {
-    "classes.1.statGives.perception.crit": 0,
-    "classes.1.statGives.perception.critPower": 0
+    "balance.combat.critMultiplier": 2.5
    }
   },
   {
-   "name": "MK_mana",
+   "name": "crit_x4",
    "set": {
-    "classes.2.levelMana": 60,
-    "classes.3.levelMana": 60
+    "balance.combat.critMultiplier": 4
    }
   },
   {
-   "name": "M_hp",
+   "name": "dodgeCap_0.6",
    "set": {
-    "classes.2.perClassLevel.hp": 8
+    "balance.combat.dodgeCap": 0.6
    }
   },
   {
-   "name": "K_hp",
+   "name": "dodgeCap_0.1",
    "set": {
-    "classes.3.perClassLevel.hp": 14
+    "balance.combat.dodgeCap": 0.1
    }
   },
   {
-   "name": "spell17",
+   "name": "critCap_0.25",
    "set": {
-    "balance.combat.spellPower": 1.7
+    "balance.combat.critCap": 0.25,
+    "balance.combat.critCurve.cap": 0.5
    }
   },
   {
-   "name": "W_armor",
+   "name": "moves_40",
    "set": {
-    "classes.0.statGives.endurance.armor": 2
+    "settlement.arena.duel.maxMoves": 40
    }
   },
   {
-   "name": "W_hp",
+   "name": "moves_160",
    "set": {
-    "classes.0.perClassLevel.hp": 8
+    "settlement.arena.duel.maxMoves": 160
    }
   },
   {
-   "name": "noheal",
+   "name": "healFade_from0_0.05",
    "set": {
     "settlement.arena.duel.healFade.from": 0,
     "settlement.arena.duel.healFade.perMove": 0.05
+   }
+  },
+  {
+   "name": "solo_1",
+   "set": {
+    "settlement.arena.duel.solo": 1
    }
   }
  ],
