@@ -1,0 +1,14 @@
+{
+  "id": "map-sky-boughs",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, a wide wild land seen from high above at an angle, like the painted world map of an old strategy game, at night: the highest boughs of the world tree seen from above, several wide mossy branches crossing each other over a dark sea of clouds, dense groves of leaves on them, small dark gaps of night sky with a few tiny stars between them, the land itself is calm, open and low in contrast everywhere so that round icons can lie on it, no single big object in the middle, no roads, no paths, no buildings, no icons, no markers, the scene fills the whole canvas edge to edge, muted dark palette of night blues, leaf greens and dim silver, no text, no border, no frame, no people, no animals",
+  "style": "src/client/art/lands/sky-boughs.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
