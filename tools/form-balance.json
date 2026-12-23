@@ -128,8 +128,401 @@
    "set": {}
   },
   {
-   "name": "today",
-   "set": {}
+   "name": "P1",
+   "on": "draft",
+   "own": {
+    "titan": {
+     "set": {
+      "skill:mountain-wrath.cooldown": 3
+     }
+    },
+    "world-shield": {
+     "set": {
+      "skill:earth-wrath.cooldown": 3
+     }
+    },
+    "colossus": {
+     "set": {
+      "skill:earthquake.cooldown": 3
+     }
+    },
+    "druid": {
+     "set": {
+      "trait:druid.regen": 0.0625
+     }
+    },
+    "archdruid": {
+     "set": {
+      "trait:archdruid.regen": 0.0625
+     }
+    },
+    "elder-druid": {
+     "set": {
+      "trait:elder-druid.regen": 0.075
+     }
+    },
+    "wilds-father": {
+     "set": {
+      "trait:wilds-father.regen": 0.0813
+     }
+    },
+    "arcanist": {
+     "set": {
+      "trait:arcanist.regen": 0.045
+     }
+    },
+    "grand-inquisitor": {
+     "set": {
+      "skill:final-verdict.power": [
+       2.576,
+       3.136
+      ]
+     }
+    },
+    "heaven-avenger": {
+     "set": {
+      "skill:day-of-wrath.power": [
+       4.744,
+       7.288
+      ]
+     }
+    },
+    "heaven-sword": {
+     "set": {
+      "skill:fiery-sword.power": [
+       8.4,
+       10.48
+      ]
+     }
+    },
+    "night-dancer": {
+     "set": {
+      "skill:blade-dance.dodge": [
+       0.6029,
+       0.7177
+      ]
+     }
+    },
+    "winter-incarnate": {
+     "set": {
+      "skill:great-frost.targets": 2,
+      "trait:winter-incarnate.weaken": 0.4,
+      "trait:winter-incarnate.freeze": 0.28
+     }
+    },
+    "frost-god": {
+     "set": {
+      "trait:frost-god.weaken": 0.32,
+      "trait:frost-god.freeze": 0.245
+     }
+    },
+    "seer": {
+     "set": {
+      "trait:seer.start.armor": 0.175,
+      "trait:seer.start.resist": 0.175,
+      "trait:seer.start.damage": 0.084
+     }
+    },
+    "all-seeing": {
+     "set": {
+      "trait:all-seeing.start.armor": 0.195,
+      "trait:all-seeing.start.resist": 0.195,
+      "trait:all-seeing.start.damage": 0.0975
+     }
+    },
+    "prophet": {
+     "set": {
+      "trait:prophet.start.armor": 0.09,
+      "trait:prophet.start.resist": 0.09,
+      "trait:prophet.start.damage": 0.048
+     }
+    },
+    "elemental-avatar": {
+     "set": {
+      "skill:cataclysm.single": [
+       2.8,
+       3.8
+      ],
+      "skill:cataclysm.dotPower": [
+       0.3315,
+       0.4505
+      ]
+     }
+    },
+    "demiurge": {
+     "set": {
+      "skill:world-genesis.single": [
+       4.8,
+       11.36
+      ]
+     }
+    },
+    "primordial": {
+     "set": {
+      "skill:primal-chaos.single": [
+       2.824,
+       8.08
+      ]
+     }
+    },
+    "priest": {
+     "set": {
+      "trait:priest.crowd": 0.5
+     }
+    },
+    "high-priest": {
+     "set": {
+      "skill:choir.chorus": [
+       0.169,
+       0.364
+      ]
+     }
+    },
+    "poisoner": {
+     "set": {
+      "skill:black-venom.weaken": [
+       0.126,
+       0.18
+      ]
+     }
+    },
+    "hunter": {
+     "set": {
+      "skill:falcon.power": [
+       0.272,
+       0.736
+      ]
+     }
+    },
+    "master-hunter": {
+     "set": {
+      "skill:wolf-call.cooldown": 6
+     }
+    },
+    "wild-lord": {
+     "set": {
+      "skill:pack-leader.cooldown": 7
+     }
+    },
+    "beast-lord": {
+     "set": {
+      "skill:pack-chief.cooldown": 7
+     }
+    },
+    "hunt-god": {
+     "set": {
+      "skill:white-pack.cooldown": 7
+     }
+    },
+    "healer": {
+     "set": {
+      "skill:renewal.below": 0.325
+     }
+    },
+    "miracle-worker": {
+     "set": {
+      "skill:life-aura.cooldown": 5
+     }
+    },
+    "dark-prince": {
+     "set": {
+      "trait:dark-prince.dodge": 0.15
+     }
+    },
+    "dark-king": {
+     "set": {
+      "trait:dark-king.dodge": 0.21
+     }
+    },
+    "star-lord": {
+     "set": {
+      "skill:constellation.power": [
+       1.68,
+       3.024
+      ]
+     }
+    },
+    "celestial-archer": {
+     "set": {
+      "skill:star-rain.power": [
+       1.014,
+       1.56
+      ]
+     }
+    },
+    "ravager": {
+     "set": {
+      "skill:carnage.power": [
+       1.736,
+       3.444
+      ]
+     }
+    },
+    "barbarian": {
+     "set": {
+      "skill:crushing-blow.power": [
+       2.16,
+       3.528
+      ]
+     }
+    },
+    "berserker": {
+     "set": {
+      "skill:shattering-blow.power": [
+       2.904,
+       4.32
+      ]
+     }
+    },
+    "horde-slayer": {
+     "set": {
+      "skill:smashing-blow.power": [
+       5.16,
+       5.7
+      ]
+     }
+    },
+    "unstoppable": {
+     "set": {
+      "trait:unstoppable.lifesteal": 0.175
+     }
+    },
+    "demon-slayer": {
+     "set": {
+      "skill:last-judgment.power": [
+       2.63,
+       3.4
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "P2",
+   "on": "draft",
+   "own": {
+    "winter-incarnate": {
+     "set": {
+      "skill:great-frost.power": [
+       16.965,
+       41.99
+      ],
+      "skill:great-frost.targets": 2
+     }
+    },
+    "frost-god": {
+     "set": {
+      "skill:ice-eternity.power": [
+       9.08,
+       21.28
+      ],
+      "skill:ice-eternity.bonus": [
+       0.5058,
+       1.182
+      ]
+     }
+    },
+    "all-seeing": {
+     "set": {
+      "trait:all-seeing.foresee": 0.15,
+      "skill:book-of-fate.chorus": [
+       0.112,
+       0.189
+      ]
+     }
+    },
+    "seer": {
+     "set": {
+      "skill:clairvoyance.heal": [
+       0.006,
+       0.008
+      ],
+      "skill:fate-reversal.afterChorus": [
+       0.132,
+       0.15
+      ]
+     }
+    },
+    "elder-druid": {
+     "set": {
+      "trait:elder-druid.regen": 0.075,
+      "trait:elder-druid.bossShare": 0.5005
+     }
+    },
+    "wilds-father": {
+     "set": {
+      "trait:wilds-father.regen": 0.0813,
+      "trait:wilds-father.bossShare": 0.5005
+     }
+    },
+    "titan": {
+     "set": {
+      "skill:mountain-wrath.single": [
+       10.29,
+       15.89
+      ]
+     }
+    },
+    "world-shield": {
+     "set": {
+      "skill:earth-wrath.single": [
+       14.84,
+       16.24
+      ]
+     }
+    },
+    "bastion": {
+     "set": {
+      "skill:shield-wall.damage": [
+       0.9373,
+       1.8746
+      ]
+     }
+    },
+    "gods-champion": {
+     "set": {
+      "skill:triumph.chorus": [
+       0.105,
+       0.217
+      ]
+     }
+    },
+    "night-dancer": {
+     "set": {
+      "skill:shadow-whirl.power": [
+       0.6941,
+       1.3884
+      ]
+     }
+    },
+    "phantom": {
+     "set": {
+      "skill:blade-storm.power": [
+       1.704,
+       2.1
+      ]
+     }
+    },
+    "dark-prince": {
+     "set": {
+      "trait:dark-prince.afterDodge": 2.24
+     }
+    },
+    "dark-king": {
+     "set": {
+      "trait:dark-king.afterDodge": 2.8
+     }
+    },
+    "heaven-sword": {
+     "set": {
+      "trait:heaven-sword.spirits": 1.4,
+      "skill:heavenly-host.power": [
+       1.4895,
+       1.875
+      ]
+     }
+    }
+   }
   }
  ]
 }
