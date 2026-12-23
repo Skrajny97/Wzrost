@@ -105,6 +105,11 @@ const words = {
     await sql(...SCENES[name].statements(Date.now()));
     return SCENES[name].hash;
   },
+  // The scenes to film: those of RIDES, or every one on the way.
+  async rides() {
+    const wanted = (process.env.RIDES ?? '').split(/[ ,]+/).filter((name) => SCENES[name]);
+    return (wanted.length > 0 ? wanted : Object.keys(SCENES).filter((name) => SCENES[name].hash === '#/walka')).join(' ');
+  },
   async network(state) {
     if (state === 'off') closeDoor();
     else await openDoor();
