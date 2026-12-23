@@ -429,8 +429,8 @@ export function mountStats(container) {
     const given = statsGiven(character);
     const others = given.filter((one) => !one.own);
     // What the green mark by some of them means: a player took it for a list of
-    // the useful ones (23.12.2026).
-    const legend = given.some((one) => one.share > 0) && h('p', { class: 'points-side points-side--mark' }, h('i', { class: 'points-mark', 'aria-hidden': 'true' }), h('span', { text: t('Tu gra sugeruje dać wolne punkty. Pozostałe statystyki Twojej klasy też są przydatne.') }));
+    // the useful ones (23.12.2026). The simplified mode gives the points itself.
+    const legend = !simpleMode() && given.some((one) => one.share > 0) && h('p', { class: 'points-side points-side--mark' }, h('i', { class: 'points-mark', 'aria-hidden': 'true' }), h('span', { text: t('Tu gra sugeruje dać wolne punkty. Pozostałe statystyki Twojej klasy też są przydatne.') }));
     return [legend, ...rows(given.filter((one) => one.own)), others.length > 0 && h('p', { class: 'points-side', text: t('To nie są statystyki Twojej klasy, więc dają tylko mały dodatek.') }), ...rows(others)];
   }
 
@@ -654,7 +654,7 @@ export function mountStats(container) {
       h(
         'span',
         { class: 'stat-head' },
-        h('span', { class: 'stat-name' }, given && statArt(stat.id, 'points-art points-art--small'), stat.name, given?.share > 0 && h('i', { class: 'points-mark', title: t('sugerowane') })),
+        h('span', { class: 'stat-name' }, given && statArt(stat.id, 'points-art points-art--small'), stat.name, given?.share > 0 && !simpleMode() && h('i', { class: 'points-mark', title: t('sugerowane') })),
         h(
           'span',
           { class: 'stat-total' },
