@@ -3,7 +3,8 @@
 // samym stopniu ewolucji miały mniej więcej balans na tym samym eq i
 // warunkach”): the same characters in the same gear as every form of a stage,
 // wherever one plays, with the game's numbers and with those proposed.
-//   STAGE=0..5   0: the five classes before their first evolution;
+//   STAGE=0..5   0: the five classes before their first evolution, from the
+//                level the Arena opens at;
 //   ROSTER=real  the live game's characters of the stage; the fourth and the
 //                fifth, where hardly anyone is, those of the third grown to
 //                class levels of theirs, their gear with them;
@@ -267,7 +268,7 @@ async function run(jobs) {
 
 // --- The characters ---------------------------------------------------------------
 
-const LEVELS = { 0: [14, 20, 27, 34, 41, 48], 1: [55, 66, 80], 2: [93, 118, 150], 3: [178, 215, 262], 4: [285, 310, 340], 5: [362, 395, 430] };
+const LEVELS = { 0: [26, 30, 34, 38, 43, 48], 1: [55, 66, 80], 2: [93, 118, 150], 3: [178, 215, 262], 4: [285, 310, 340], 5: [362, 395, 430] };
 const CLASS_LEVELS = { 4: [306, 325, 350, 385], 5: [406, 430, 460, 495] };
 // The model's level at a class level, between its points.
 const PACE = Array.from({ length: 50 }, (_, step) => (step + 1) * 10).map((level) => [typicalCharacter('mage', level, plain).character.classLevel, level]);
@@ -378,7 +379,7 @@ async function live() {
   };
   const rows = await select(
     `SELECT id, class_id, level, xp, class_level, class_xp, bonus_points, skills, evolution, professions, core
-     FROM characters WHERE role = 'player' AND ${STAGE === 0 ? 'evolution IS NULL AND level >= 12' : 'evolution IS NOT NULL'} AND seen_at > ?`,
+     FROM characters WHERE role = 'player' AND ${STAGE === 0 ? 'evolution IS NULL AND level >= 25' : 'evolution IS NOT NULL'} AND seen_at > ?`,
     [Date.now() - 14 * DAY],
   );
   const byId = new Map();
