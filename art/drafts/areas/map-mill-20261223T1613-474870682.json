@@ -1,0 +1,14 @@
+{
+  "id": "map-mill",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, one old wooden water mill with a single huge mill wheel on its side turned to the viewer, a thatched roof, a little water running off the wheel, this one thing is big in the middle and fills most of the square, its outline simple and clear and lighter than the dark calm background, so that it is recognised at once even when shown very small in a round medallion, nothing important in the corners, no frame, no ring, no branches around the edges, muted dark palette of dark timber browns, moss greens and grey-blues, soft light, no text, no border, no people, no animals",
+  "style": "src/client/art/areas/rokita-deep.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
