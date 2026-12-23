@@ -128,715 +128,77 @@
    "set": {}
   },
   {
-   "name": "A.87/3.9",
+   "name": "W3.3",
    "set": {
-    "classes.1.statGives.dexterity.speed": 0.87,
-    "classes.1.statGives.dexterity.dodge": 3.9
+    "classes.0.statGives.endurance.armor": 3.3
    }
   },
   {
-   "name": "A.8/4.2",
+   "name": "W3_",
    "set": {
-    "classes.1.statGives.dexterity.speed": 0.8,
-    "classes.1.statGives.dexterity.dodge": 4.2
+    "classes.0.statGives.endurance.armor": 3
    }
   },
   {
-   "name": "A.9_W3.7",
+   "name": "S.85",
    "set": {
-    "classes.1.statGives.dexterity.speed": 0.9,
-    "classes.1.statGives.dexterity.dodge": 3,
-    "classes.0.statGives.endurance.armor": 3.7
+    "classes.1.statGives.dexterity.speed": 0.85
    }
   },
   {
-   "name": "A.85_W3.5",
+   "name": "K11",
    "set": {
+    "classes.3.perClassLevel.hp": 11
+   }
+  },
+  {
+   "name": "W3.3_S.85_K11",
+   "set": {
+    "classes.0.statGives.endurance.armor": 3.3,
     "classes.1.statGives.dexterity.speed": 0.85,
-    "classes.1.statGives.dexterity.dodge": 3,
-    "classes.0.statGives.endurance.armor": 3.5
+    "classes.3.perClassLevel.hp": 11
    }
   },
   {
-   "name": "K.9_b1.05",
+   "name": "W3_S.8_K11",
    "set": {
-    "classes.3.statGives.wisdom.heals": 0.9,
-    "classes.3.statDamage": [
-     [
-      1,
-      0.3
-     ],
-     [
-      12,
-      0.23
-     ],
-     [
-      14,
-      0.1975
-     ],
-     [
-      16,
-      0.173
-     ],
-     [
-      18,
-      0.154
-     ],
-     [
-      20,
-      0.139
-     ],
-     [
-      22,
-      0.1267
-     ],
-     [
-      25,
-      0.1171
-     ],
-     [
-      30,
-      0.0982
-     ],
-     [
-      35,
-      0.0851
-     ],
-     [
-      40,
-      0.0751
-     ],
-     [
-      44,
-      0.0688
-     ],
-     [
-      48,
-      0.0625
-     ],
-     [
-      50,
-      0.0605
-     ],
-     [
-      100,
-      0.0635
-     ],
-     [
-      150,
-      0.068
-     ],
-     [
-      200,
-      0.08
-     ],
-     [
-      250,
-      0.089
-     ],
-     [
-      300,
-      0.096
-     ],
-     [
-      400,
-      0.097
-     ],
-     [
-      500,
-      0.098
-     ]
-    ]
+    "classes.0.statGives.endurance.armor": 3,
+    "classes.1.statGives.dexterity.speed": 0.8,
+    "classes.3.perClassLevel.hp": 11
    }
   },
   {
-   "name": "K.6_b1.08",
+   "name": "W3.3_crit1.6_K11",
    "set": {
-    "classes.3.statGives.wisdom.heals": 0.6,
-    "classes.3.statDamage": [
-     [
-      1,
-      0.3
-     ],
-     [
-      12,
-      0.23
-     ],
-     [
-      14,
-      0.1975
-     ],
-     [
-      16,
-      0.173
-     ],
-     [
-      18,
-      0.154
-     ],
-     [
-      20,
-      0.139
-     ],
-     [
-      22,
-      0.1267
-     ],
-     [
-      25,
-      0.1204
-     ],
-     [
-      30,
-      0.101
-     ],
-     [
-      35,
-      0.0875
-     ],
-     [
-      40,
-      0.0772
-     ],
-     [
-      44,
-      0.0707
-     ],
-     [
-      48,
-      0.0625
-     ],
-     [
-      50,
-      0.0605
-     ],
-     [
-      100,
-      0.0635
-     ],
-     [
-      150,
-      0.068
-     ],
-     [
-      200,
-      0.08
-     ],
-     [
-      250,
-      0.089
-     ],
-     [
-      300,
-      0.096
-     ],
-     [
-      400,
-      0.097
-     ],
-     [
-      500,
-      0.098
-     ]
-    ]
+    "classes.0.statGives.endurance.armor": 3.3,
+    "classes.1.statGives.perception.crit": 1.6,
+    "classes.1.statGives.perception.critPower": 0.8,
+    "classes.3.perClassLevel.hp": 11
    }
   },
   {
-   "name": "M_mana8",
+   "name": "W3_crit1.5_K11",
    "set": {
-    "classes.2.levelMana": 8
+    "classes.0.statGives.endurance.armor": 3,
+    "classes.1.statGives.perception.crit": 1.5,
+    "classes.1.statGives.perception.critPower": 0.7,
+    "classes.3.perClassLevel.hp": 11
    }
   },
   {
-   "name": "M_mana12",
+   "name": "W3.3_S.85_K10",
    "set": {
-    "classes.2.levelMana": 12
+    "classes.0.statGives.endurance.armor": 3.3,
+    "classes.1.statGives.dexterity.speed": 0.85
    }
   },
   {
-   "name": "M8_b.95",
+   "name": "W3.3_S.8_K11_M4",
    "set": {
-    "classes.2.levelMana": 8,
-    "classes.2.statDamage": [
-     [
-      1,
-      0.52
-     ],
-     [
-      5,
-      0.47
-     ],
-     [
-      8,
-      0.375
-     ],
-     [
-      10,
-      0.32
-     ],
-     [
-      12,
-      0.275
-     ],
-     [
-      14,
-      0.239
-     ],
-     [
-      16,
-      0.21
-     ],
-     [
-      18,
-      0.187
-     ],
-     [
-      20,
-      0.1685
-     ],
-     [
-      22,
-      0.1533
-     ],
-     [
-      25,
-      0.1302
-     ],
-     [
-      30,
-      0.1092
-     ],
-     [
-      35,
-      0.0942
-     ],
-     [
-      40,
-      0.0834
-     ],
-     [
-      44,
-      0.0764
-     ],
-     [
-      48,
-      0.0744
-     ],
-     [
-      50,
-      0.0716
-     ],
-     [
-      100,
-      0.0735
-     ],
-     [
-      150,
-      0.076
-     ],
-     [
-      200,
-      0.084
-     ],
-     [
-      250,
-      0.089
-     ],
-     [
-      300,
-      0.092
-     ],
-     [
-      400,
-      0.093
-     ],
-     [
-      500,
-      0.094
-     ]
-    ]
-   }
-  },
-  {
-   "name": "A1K1",
-   "set": {
-    "classes.1.statGives.dexterity.speed": 0.87,
-    "classes.1.statGives.dexterity.dodge": 3.9,
-    "classes.3.statGives.wisdom.heals": 0.9,
-    "classes.3.statDamage": [
-     [
-      1,
-      0.3
-     ],
-     [
-      12,
-      0.23
-     ],
-     [
-      14,
-      0.1975
-     ],
-     [
-      16,
-      0.173
-     ],
-     [
-      18,
-      0.154
-     ],
-     [
-      20,
-      0.139
-     ],
-     [
-      22,
-      0.1267
-     ],
-     [
-      25,
-      0.1171
-     ],
-     [
-      30,
-      0.0982
-     ],
-     [
-      35,
-      0.0851
-     ],
-     [
-      40,
-      0.0751
-     ],
-     [
-      44,
-      0.0688
-     ],
-     [
-      48,
-      0.0625
-     ],
-     [
-      50,
-      0.0605
-     ],
-     [
-      100,
-      0.0635
-     ],
-     [
-      150,
-      0.068
-     ],
-     [
-      200,
-      0.08
-     ],
-     [
-      250,
-      0.089
-     ],
-     [
-      300,
-      0.096
-     ],
-     [
-      400,
-      0.097
-     ],
-     [
-      500,
-      0.098
-     ]
-    ]
-   }
-  },
-  {
-   "name": "A3K1",
-   "set": {
-    "classes.1.statGives.dexterity.speed": 0.9,
-    "classes.1.statGives.dexterity.dodge": 3,
-    "classes.0.statGives.endurance.armor": 3.7,
-    "classes.3.statGives.wisdom.heals": 0.9,
-    "classes.3.statDamage": [
-     [
-      1,
-      0.3
-     ],
-     [
-      12,
-      0.23
-     ],
-     [
-      14,
-      0.1975
-     ],
-     [
-      16,
-      0.173
-     ],
-     [
-      18,
-      0.154
-     ],
-     [
-      20,
-      0.139
-     ],
-     [
-      22,
-      0.1267
-     ],
-     [
-      25,
-      0.1171
-     ],
-     [
-      30,
-      0.0982
-     ],
-     [
-      35,
-      0.0851
-     ],
-     [
-      40,
-      0.0751
-     ],
-     [
-      44,
-      0.0688
-     ],
-     [
-      48,
-      0.0625
-     ],
-     [
-      50,
-      0.0605
-     ],
-     [
-      100,
-      0.0635
-     ],
-     [
-      150,
-      0.068
-     ],
-     [
-      200,
-      0.08
-     ],
-     [
-      250,
-      0.089
-     ],
-     [
-      300,
-      0.096
-     ],
-     [
-      400,
-      0.097
-     ],
-     [
-      500,
-      0.098
-     ]
-    ]
-   }
-  },
-  {
-   "name": "A1K2M8",
-   "set": {
-    "classes.1.statGives.dexterity.speed": 0.87,
-    "classes.1.statGives.dexterity.dodge": 3.9,
-    "classes.3.statGives.wisdom.heals": 0.6,
-    "classes.3.statDamage": [
-     [
-      1,
-      0.3
-     ],
-     [
-      12,
-      0.23
-     ],
-     [
-      14,
-      0.1975
-     ],
-     [
-      16,
-      0.173
-     ],
-     [
-      18,
-      0.154
-     ],
-     [
-      20,
-      0.139
-     ],
-     [
-      22,
-      0.1267
-     ],
-     [
-      25,
-      0.1227
-     ],
-     [
-      30,
-      0.1029
-     ],
-     [
-      35,
-      0.0891
-     ],
-     [
-      40,
-      0.0786
-     ],
-     [
-      44,
-      0.0721
-     ],
-     [
-      48,
-      0.0625
-     ],
-     [
-      50,
-      0.0605
-     ],
-     [
-      100,
-      0.0635
-     ],
-     [
-      150,
-      0.068
-     ],
-     [
-      200,
-      0.08
-     ],
-     [
-      250,
-      0.089
-     ],
-     [
-      300,
-      0.096
-     ],
-     [
-      400,
-      0.097
-     ],
-     [
-      500,
-      0.098
-     ]
-    ],
-    "classes.2.levelMana": 8,
-    "classes.2.statDamage": [
-     [
-      1,
-      0.52
-     ],
-     [
-      5,
-      0.47
-     ],
-     [
-      8,
-      0.375
-     ],
-     [
-      10,
-      0.32
-     ],
-     [
-      12,
-      0.275
-     ],
-     [
-      14,
-      0.239
-     ],
-     [
-      16,
-      0.21
-     ],
-     [
-      18,
-      0.187
-     ],
-     [
-      20,
-      0.1685
-     ],
-     [
-      22,
-      0.1533
-     ],
-     [
-      25,
-      0.1302
-     ],
-     [
-      30,
-      0.1092
-     ],
-     [
-      35,
-      0.0942
-     ],
-     [
-      40,
-      0.0834
-     ],
-     [
-      44,
-      0.0764
-     ],
-     [
-      48,
-      0.0744
-     ],
-     [
-      50,
-      0.0716
-     ],
-     [
-      100,
-      0.0735
-     ],
-     [
-      150,
-      0.076
-     ],
-     [
-      200,
-      0.084
-     ],
-     [
-      250,
-      0.089
-     ],
-     [
-      300,
-      0.092
-     ],
-     [
-      400,
-      0.093
-     ],
-     [
-      500,
-      0.094
-     ]
-    ]
+    "classes.0.statGives.endurance.armor": 3.3,
+    "classes.1.statGives.dexterity.speed": 0.8,
+    "classes.3.perClassLevel.hp": 11,
+    "classes.2.perClassLevel.hp": 4
    }
   }
  ],
