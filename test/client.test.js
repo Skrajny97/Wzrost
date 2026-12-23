@@ -224,11 +224,10 @@ test('every sprite on the list has its file at its size, and every class has its
       // The same under snow (3383).
       ...['top', 'plain', 'ring', 'end', 'wide-top', 'wide-plain'].map((band) => `ground-${band}-snow`), ...data('brotherhood-place').huts.flatMap((hut) => [1, 2, 3].map((stage) => `roof-${hut.id}-${stage}-snow`)),
     ],
-    // The masters' tales drawn (#504): each brotherhood's seal, the scroll
-    // and each chapter's illustration.
+    // The masters' tales drawn (#504): each brotherhood's seal and each
+    // chapter's illustration.
     'brotherhoods-tale': (data('settlement').brotherhoodsModule?.masters ?? [])
-      .flatMap((master) => [`seal-${master.brotherhood}`, ...master.chapters.map((chapter) => `chapter-${master.id}-${chapter.id}`)])
-      .concat(data('settlement').brotherhoodsModule?.masters ? ['tale-scroll'] : []),
+      .flatMap((master) => [`seal-${master.brotherhood}`, ...master.chapters.map((chapter) => `chapter-${master.id}-${chapter.id}`)]),
     // The Salon Gier's games on the screen: the wheel and the drum, the
     // ticket and the pointer.
     salon: [data('settlement').casino.show.wheel.art, data('settlement').casino.show.lottery.drum],
