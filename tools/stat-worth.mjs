@@ -65,16 +65,50 @@ function judge({ character, equipped }, content) {
   const bare = engine.computeStats({ ...character, points: {} }, equipped, content).totals;
   return { sum, main: worth[main], vitality: worth.vitality / worth[main], second: worth[second] / worth.vitality, side: side[0][1] / worth[main], sides: Object.fromEntries(side.map(([stat, value]) => [stat, value / worth[main]])), loss: best - base, at, all: moc({ vitality: 10 }) - base, five: moc({ [main]: 5, vitality: 5 }) - base, wiser: blow('wisdom') / Math.max(1e-9, blow(main)), hp: now.maxHp, attack: now.damage / FINE * (1 + now.crit * now.critPower) * now.speed, stats: { main: bare[main], vitality: bare.vitality, second: bare[second], other: Object.entries(bare).filter(([stat]) => ![main, second, 'vitality'].includes(stat)).reduce((all, [, value]) => all + value, 0) / 5 }, power: Math.exp(base), total: totals[main] };
 }
+// The characters as averages of three or more of them alike (one class, one
+// stage, near in level and in gear), for trying tables of numbers away from
+// the database: their stats by the part they play, their armour and weapon.
+function proxies(people, content) {
+  const stageOf = (id) => { let stage = 0; for (let form = id ? content.evolutionsById[id] : null; form; form = form.from ? content.evolutionsById[form.from] : null) stage += 1; return stage; };
+  const groups = new Map();
+  for (const { character, equipped } of people) {
+    if ((character.evolution && !content.evolutionsById[character.evolution]) || !equipped.some((item) => item.damage)) continue;
+    const key = engine.gearKey(character.classId, character.evolution, content);
+    const advice = engine.pointSpreadOf(character, content);
+    const main = engine.weaponStatsOf(key, content).find((stat) => advice[stat] === 4) ?? Object.keys(advice).find((stat) => stat !== 'vitality' && advice[stat] === 4);
+    const second = Object.keys(advice).find((stat) => stat !== main && stat !== 'vitality');
+    const as = engine.statAsOf(key, content);
+    const { totals, bonuses } = engine.computeStats({ ...character, points: {}, core: null }, equipped, content);
+    const others = content.statIds.filter((stat) => ![main, second, 'vitality'].includes(stat) && !as[stat]);
+    const weapon = engine.itemWeapon(equipped.find((item) => item.damage), content);
+    const one = { level: character.level, classLevel: character.classLevel, sum: engine.earnedPoints(character, content), main: totals[main], vitality: totals.vitality, second: totals[second], other: others.reduce((all, stat) => all + totals[stat], 0) / others.length, armor: bonuses.armor, resist: bonuses.magicResist, weapon: (weapon.min + weapon.max) / 2 };
+    const stage = stageOf(character.evolution);
+    const at = `${character.classId}|${stage}|${stage === 0 ? BANDS[bandOf(character.level)] : ''}`;
+    groups.set(at, [...(groups.get(at) ?? []), one]);
+  }
+  for (const [at, list] of groups) {
+    if (list.length < 3) continue;
+    list.sort((a, b) => a.main / a.level - b.main / b.level);
+    const parts = Math.max(1, Math.floor(list.length / 4));
+    for (let part = 0; part < parts; part++) {
+      const these = list.slice(Math.floor((part * list.length) / parts), Math.floor(((part + 1) * list.length) / parts));
+      if (these.length < 3) continue;
+      const [classId, stage] = at.split('|');
+      console.log(`PX ${JSON.stringify({ classId, stage: Number(stage), n: these.length, ...Object.fromEntries(Object.keys(these[0]).map((key) => [key, Math.round(these.reduce((all, one) => all + one[key], 0) / these.length)])) })}`);
+    }
+  }
+}
 const middle = (values, part = 0.5) => [...values].sort((a, b) => a - b)[Math.min(values.length - 1, Math.floor(part * values.length))];
 const round = (value, digits = 2) => Number(value.toFixed(digits));
 
 async function main() {
-  const { sets } = JSON.parse(readFileSync(new URL('./stat-worth.json', import.meta.url), 'utf8'));
+  const { sets, proxies: asked } = JSON.parse(readFileSync(new URL('./stat-worth.json', import.meta.url), 'utf8'));
   const people = process.env.FAKE === '1'
     ? [6, 12, 20, 30, 42, 60, 85, 120, 215, 310].flatMap((level) => ['warrior', 'archer', 'mage', 'cleric', 'shadow'].flatMap((id) => [0, 1, 2].map((set) => playerOf('realistic', id, level, engine.buildContent(loadData()), set))))
     : await arena(`SELECT c.id, c.user_id, c.class_id, c.level, c.xp, c.class_level, c.class_xp, c.points, c.bonus_points, c.position, c.appearance, c.skin, c.skills, c.evolution, c.professions, c.core, c.prefs
      FROM characters c WHERE c.role = 'player' AND c.level >= 5 AND c.seen_at > ?`, [Date.now() - 21 * DAY]);
   console.log(`=== statystyki, postaci ${people.length}`);
+  if (asked) proxies(people, engine.buildContent(loadData()));
   for (const { name, set } of sets) {
     const content = build(set);
     const groups = new Map();
