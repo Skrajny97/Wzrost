@@ -380,12 +380,18 @@ const duelBlow = (/** @type {any} */ unit) => unit.blow ?? 1;
  */
 export function simulateFight({ allies, enemies, rng, content, record = false, trait = null, ambush = false, maxActions = null, even = false, soloBonus = true, duel = null }) {
   const balance = content.balance;
+  const manaPerMove = /** @type {any} */ (balance.combat).manaPerMove ?? 0;
   // The share of a summoner's summons' blows and poison in a players' duel
   // (`duel.summonPower`, 1711 A): its form's stage up to
   // `duel.summonStages` (all stages where the rules name none), 1 outside
   // the duels. A companion's stage is its form's (`formStage`, as it keeps
   // its own look, companionCombatant).
+  // On a boss whose bar many share (`soloBonus` false) the summons of the
+  // Druid's line strike by the share its trait names (`bossShare`,
+  // 23.12.2026): its mana never ends, so on a boss that stands to the end
+  // they struck twice as much as anybody else did.
   const summonShare = (/** @type {any} */ summoner) => {
+    if (!soloBonus && summoner.feat?.bossShare) return summoner.feat.bossShare;
     if (!duel?.summonPower) return 1;
     const stage = summoner.formStage ?? (summoner.evolution ? (content.evolutionsById[summoner.evolution]?.stage ?? 1) : 1);
     return stage <= (duel.summonStages ?? Infinity) ? duel.summonPower : 1;
@@ -2632,7 +2638,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
             const target = /** @type {Unit} */ (pickTarget(actor, front));
             strike(actor, target, t, {
               skill,
-              power: m.charge * stronger,
+              power: m.charge * stronger * summonShare(actor),
               category: 'physical',
               summoned: true,
               stun: true,
@@ -2816,9 +2822,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       if (foe.potions?.heal) healPotion(foe, t);
       if (foe.rally) rally(foe, t);
     }
-    // A trait that gives mana back each move (Arkana's; Żniwo's, whose blow
-    // alone does little in a long fight once the mana is out).
+    // Each own move gives back a share of the maximum mana (`manaPerMove`,
+    // 23.12.2026: without it everybody's skills ended after some 35 of the
+    // 195 moves of a long fight); a trait's own share stands in its place
+    // (Arkana's and those that grew from it).
     if (actor.feat?.regen) actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.round((actor.maxMana ?? 0) * actor.feat.regen));
+    else if (manaPerMove > 0 && (actor.maxMana ?? 0) > 0) {
+      // Whole points, as many over the moves as the share gives.
+      const back = manaPerMove * (actor.maxMana ?? 0);
+      actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.floor((actor.moves + 1) * back) - Math.floor(actor.moves * back));
+    }
     // Harmonia żywiołów: the elements of the unit's last move count from now.
     if (actor.harmony) {
       for (const element of actor.harmony.fresh) actor.harmony.used.add(element);
