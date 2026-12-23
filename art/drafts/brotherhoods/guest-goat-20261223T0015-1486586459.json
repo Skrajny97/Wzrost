@@ -1,0 +1,14 @@
+{
+  "id": "guest-goat",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small pixel art animal for a game map, the creature alone, no rocks, no grass, no ground, no background, no shadow, no people, no fence: a cheeky white domestic farm goat with a brown patch on her side, short curved horns, a little beard and a rope collar, standing on all four legs with her head turned a little to the viewer and a sprig of green herbs hanging out of her mouth, seen exactly from the side in profile facing left, about 34 pixels long and 28 pixels tall, crisp dark outline, muted natural colours, big simple readable shapes, no text",
+  "style": "src/client/art/monsters/chamois.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02353437277624342
+  },
+  "images": 1
+}
