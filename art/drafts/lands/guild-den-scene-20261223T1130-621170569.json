@@ -1,0 +1,19 @@
+{
+  "id": "guild-den-scene",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, flat front view of the lair of great beasts, an old ruined slavic stone stronghold in a dark forest at night: one calm wide wall of old weathered GREY stone blocks bound with heavy dark timber beams fills the whole canvas, in the upper part of the wall a straight arcade of exactly six identical LARGE arched niches side by side across the whole width, all six the same size and at the same height, separated only by narrow stone pillars, each niche deep, empty and nearly black inside, below the arcade in the very middle one great arched cave-like gateway, wide and tall, deep, empty and nearly black inside, with a plain rounded arch of big stones around it and no doors, one burning torch on the wall on each side of the great gateway throwing warm light on the stones, one long torn blood-red cloth banner without any sign hanging on the wall outside each torch, deep claw marks of a huge beast raked across the stones beside the gateway, a few old white bones and a cracked skull lying on the ground in the two lower corners beside dark bushes, a trodden earth path leading to the gateway, exactly the composition of the reference: the six arches, the gateway, the torches and the banners at the same places and of the same sizes, drawn as finished art, simple shapes, little detail on the wall, symmetrical, nothing standing in the niches or in the gateway, the scene fills the whole canvas edge to edge, muted dark palette of cold greys and browns with blood red banners and warm torch gold accents, no green stone, no readable text, no border, no white bars, no people, no animals",
+  "style": "art/references/den/gate.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/den/layout.png",
+      "usage": "the composition and the colours: the places and sizes of the six arches, of the great gateway, of the two torches and of the two red banners, grey stone"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 4
+}
