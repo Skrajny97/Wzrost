@@ -42,6 +42,12 @@ jobs:
           - { part: budowa, os: macos-26, ios: '26' }
           - { part: droga, os: macos-15, ios: '18' }
           - { part: film, os: macos-15, ios: '18' }
+          # Xcode 27 with the iOS 27 SDK, which Apple asks for from April 2027
+          # (ITMS-90725): the build, the app's tests and a film beside the one
+          # above, to see that all of it looks the same. GitHub's own label for
+          # it, on macOS 27.
+          - { part: budowa, os: xcode-27, ios: '27' }
+          - { part: film, os: xcode-27, ios: '27' }
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -59,6 +65,12 @@ jobs:
           git checkout src/client/app.js
           node tools/client-manifest.mjs
           node tools/ios-client.mjs
+
+      # The newest finished one: the image's own choice is a step behind the
+      # iOS its simulators have.
+      - name: Xcode 27.2
+        if: matrix.os == 'xcode-27'
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
 
       - name: Symulator iPhone’a
         run: |
@@ -162,7 +174,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
         with:
-          name: film
+          name: film-${{ matrix.os }}
           path: ${{ runner.temp }}/film
           retention-days: 14
 
@@ -199,7 +211,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
-          name: zapis-${{ matrix.part }}
+          name: zapis-${{ matrix.part }}-${{ matrix.os }}
           path: |
             ${{ runner.temp }}/film
             !${{ runner.temp }}/film/*.mp4
@@ -234,15 +246,19 @@ jobs:
 
   # The film as a phone plays it, and a sheet of its frames to look through.
   film:
-    name: Film na telefon
+    name: Film na telefon, ${{ matrix.os }}
     needs: simulator
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, xcode-27]
     steps:
       - uses: actions/download-artifact@v7
         with:
-          name: film
+          name: film-${{ matrix.os }}
           path: film
       - run: |
           command -v ffmpeg > /dev/null || { sudo apt-get update -qq && sudo apt-get install -yqq ffmpeg > /dev/null; }
@@ -251,7 +267,7 @@ jobs:
           ls -la
       - uses: actions/upload-artifact@v6
         with:
-          name: film-telefon
+          name: film-telefon-${{ matrix.os }}
           path: |
             insight-telefon.mp4
             klatki-*.jpg
