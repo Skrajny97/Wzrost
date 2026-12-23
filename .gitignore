@@ -15,6 +15,7 @@ __pycache__/
 # The page's files with their hashes, made before each deployment
 # (tools/client-manifest.mjs), and what the iPhone app is built from.
 src/client/client-manifest.json
+src/client/ios/
 ios/build/
 # The page's scripts joined into one, made only in GitHub's checkouts
 # (tools/build-client.mjs).

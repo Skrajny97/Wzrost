@@ -1,7 +1,9 @@
 // Writes src/client/client-manifest.json: the page's files with their
 // SHA-256, for the iPhone app (ios/), which carries a copy of them. The app
 // compares it with its own, fetches what changed and switches the whole set
-// at once (ios/Insight/ClientFiles.swift). Run before every deployment
+// at once (ios/Insight/ClientFiles.swift). The first build in TestFlight reads
+// this list; later ones read the one of ios-client.mjs, made from it without
+// the modules that are off. Run before every deployment
 // (.github/workflows/deploy.yml), after the last change to the files:
 //   APP_VERSION="0.8.43 (abc1234)" node tools/client-manifest.mjs
 //
@@ -24,8 +26,9 @@ export const MIN_APP_BUILD = 1;
 
 const MEDIA = /^\/(art|audio|video)\//;
 // Not the app's: the pages of their own (the legal ones open in the phone's
-// browser), the service worker with its offline page, the browser's icons.
-const BROWSER_ONLY = /^\/(\.well-known\/.*|_headers|client-manifest\.json|sw\.js|en\.js|offline\..*|legal\.css|og\.png|badge-96\.png|icon-(maskable-)?512\.png|manifest.*\.webmanifest|(?!index\.)[^/]+\.html|fonts\/.*\.txt)$/;
+// browser), the service worker with its offline page, the browser's icons, and
+// the app's own copy of the code (ios-client.mjs), which has its own list.
+const BROWSER_ONLY = /^\/(ios\/.*|\.well-known\/.*|_headers|client-manifest\.json|sw\.js|en\.js|offline\..*|legal\.css|og\.png|badge-96\.png|icon-(maskable-)?512\.png|manifest.*\.webmanifest|(?!index\.)[^/]+\.html|fonts\/.*\.txt)$/;
 
 function filesIn(folder) {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? filesIn(join(folder, entry.name)) : [join(folder, entry.name)]));

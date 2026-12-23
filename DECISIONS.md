@@ -3886,7 +3886,7 @@ Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symul
 6. **Zrzuty ekranu** (`tools/app-store-screens.mjs`, zadania `screens-look` i `screens`): po 8 na język, 1290 × 2796 px, z `tools/app-store-screens/`. Pliki trafiają tam dopiero, gdy autor przyjmie je na stronie ocen, a bez nich narzędzie nic nie wysyła. Kolejność to numer w nazwie pliku. Zrzutów dodanych ręcznie w App Store Connect narzędzie nie rusza. Nie ma na nich Salonu Gier, bo mają pasować dla każdego wieku, ani zimowego wyglądu.
 7. **Wersja do TestFlight** (`.github/workflows/testflight.yml`, zadanie `send`) powstaje z `main`, nigdy z gałęzi roboczej, i tylko wtedy, gdy `main` to ta sama gra, którą mają gracze (`/api/health`). Gdy wdrożenie jeszcze trwa albo się nie udało, zadanie się zatrzymuje, zanim cokolwiek zbuduje.
 
-## Aplikacja na iPhone’a: logowanie, powiadomienia i zakupy (etap 3, 22.12.2026, wyłączone)
+## Aplikacja na iPhone’a: logowanie, powiadomienia i zakupy (etap 3, 22.12.2026)
 
 Napisane i sprawdzone na zastępczych serwerach Google i Apple, bez konta Apple. W grze nic się nie zmienia, dopóki trzy przełączniki w `wrangler.jsonc` są puste: `APPLE_SIGN_IN` (`on`), `APNS` (`on`), `PAYMENTS_APP` (`app-store`, a `PAYMENTS_APP_FOR` `authors` zostawia zakup tylko na kontach autora). Kluczy nie ma w repozytorium, są tylko nazwy sekretów: `APPLE_TEAM_ID`, `APPLE_SERVICE_KEY_ID`, `APPLE_SERVICE_KEY_P8`, `ASC_ISSUER_ID`, `APPLE_IAP_KEY_ID`, `APPLE_IAP_KEY_P8`. Bez kluczy powiadomienia i zakupy zostają wyłączone.
 
@@ -3900,6 +3900,13 @@ Napisane i sprawdzone na zastępczych serwerach Google i Apple, bez konta Apple.
 8. **Regulaminy i polityka** (3271 A, 3273 A, 3274 B, 22.12.2026). Przyjęte zmiany czekają w `legal/iphone/changes.json` jako pary „było, będzie”, a wdrożenie wstawia je na strony (`tools/legal-pages.mjs`) dopiero, gdy `IPHONE_TEXTS` w `wrangler.jsonc` ma dwie daty: ogłoszenia i wejścia, co najmniej 14 dni później. To osobny przełącznik, bo logowanie, powiadomienia i zakupy włączą się wcześniej, na próbę u autora, a ogłoszenie ma przyjść dopiero po niej. Do dnia wejścia Regulamin pokazuje nowe punkty na liście pod datą, a stare zostają na miejscu.
 9. **Regulamin zakupu na iPhonie** to osobna, krótsza strona tylko z zasadami Apple (`/zakupy-iphone`, `/purchases-iphone`). Prowadzi do niej ekran zakupu w aplikacji, a po ogłoszeniu także jedno zdanie w Regulaminie zakupu i Pomoc. Zakup zapisuje, którą jej wersję przyjął gracz (`appTermsVersion`). Sprzedaż dla wszystkich bez ogłoszonych zmian zatrzymuje wdrożenie.
 10. **Cena u Apple jest inna niż w `data/payments.json`** (22.12.2026: 250 Punktów za 6,00 zł albo 1,49 EUR zamiast 6,09 zł). Serwer nie porównuje kwoty ani waluty: przyjmuje zakup, gdy Apple go potwierdzi. „Twoje zakupy”, w aplikacji i w przeglądarce, pokazują kwotę, którą pobrało Apple, a dopóki jej nie znamy, sam czas (`paidPrice` w `src/server/payments.js`). Limity i zestawienia autora liczą dalej cenę pakietu z gry.
+11. **Przełączniki włączone od 0.8.62, na próbę autora** w TestFlight: `APPLE_SIGN_IN`, `APNS` i `PAYMENTS_APP`, a zakup dzięki `PAYMENTS_APP_FOR` `authors` tylko na kontach autora. Gracz w przeglądarce i w aplikacji ze Sklepu Play nie widzi żadnej różnicy (`test/ios-switches.test.js`). Po każdym wdrożeniu `tools/smoke-phone.mjs` pyta grę jak aplikacja na iPhone’a i zatrzymuje się na błędzie, gdy coś nie działa tak, jak mówią przełączniki, np. gdy brakuje klucza.
+12. **Innych testerów nie zapraszamy, dopóki** Polityka prywatności nie mówi o Apple (`IPHONE_TEXTS`). Sprzedaż w aplikacji dla wszystkich też czeka na to ogłoszenie.
+13. **Wyłączony moduł nie wchodzi do aplikacji na iPhone’a** (23.12.2026). Apple nie chce w paczce uśpionych funkcji, a stary kod modułu Bractw leży w grze za wyłączoną flagą `BROTHERHOODS`. Aplikacja dostaje kod strony bez niego (`tools/ios-client.mjs`), a gra w przeglądarce i na Androidzie zostaje, jak jest.
+    - To, co należy tylko do modułu, stoi w plikach strony między znacznikami `// [Bractwa]` i `// [/Bractwa]`. Pliki, do których nic już nie prowadzi, odpadają same.
+    - Przy każdym wdrożeniu ten sam kod trafia pod `/ios/`, skąd aplikacja się aktualizuje, więc moduł nie wróci z aktualizacją. Pierwsza wersja w TestFlight (121) aktualizuje się jeszcze po staremu.
+    - Gdy flaga będzie włączona dla graczy, aplikacja dostanie moduł razem z nimi.
+    - `test/ios-client.test.js` szuka nazw modułu w całej paczce. Nowa część modułu bez znaczników zatrzyma testy.
 
 ## Aplikacja na iPhone’a: czego nie pokazuje (22.12.2026)
 

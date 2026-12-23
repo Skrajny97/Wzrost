@@ -526,10 +526,16 @@ export const SPRITES = {
   },
   // The universal materials, one picture for each rarity (#295), the parts
   // the Stół rozbiórki makes and the treasure chest, 32×32. The pictures of
+  // [Bractwa]
   // the creatures' own materials of before 13.12.2026 stay in
   // art/materials/ off this list: since #343 they are the creatures'
   // trophies (trophySprite, data/trophies.json), and art/prompts.json draws
   // new material icons in the style of one of them (rat-tail.png).
+  // [Bractwa: else]
+  // // the creatures' own materials of before 13.12.2026 stay in
+  // // art/materials/ off this list, and art/prompts.json draws new material
+  // // icons in the style of one of them (rat-tail.png).
+  // [/Bractwa]
   materials: {
     size: 32,
     ids: [
@@ -962,10 +968,12 @@ export const SPRITES = {
       'arena-teams',
       'arena-cards',
       'arena-table',
+      // [Bractwa]
       // The Świat's two squares (#366, 1797; PixelLab, 2466 A and 2467 B):
       // the Osada and the Teren Bractw.
       'world-settlement',
       'world-brotherhoods',
+      // [/Bractwa]
       // The Pustelnik's hut (#548, hermit.js): its two spaces and the four
       // squares behind them.
       'hermit-growth',
@@ -1100,6 +1108,7 @@ export const SPRITES = {
   residents: {
     width: 96,
     height: 128,
+    // [Bractwa]
     // With the masters of the Bractwa (#366, 1790 B): Wiesna (1805, version
     // 2), Twardosz (1844, version 1), Jarogniew (1807, version 1) and
     // Sobiesława (1808, version 1), as the author accepted them.
@@ -1109,6 +1118,9 @@ export const SPRITES = {
     // (residentFace; the Krąg Bractw's rows, after 2969: „Popiersia źle
     // ustawione”), measured on the enlarged busts.
     faceCentres: { wiesna: [49, 31], twardosz: [53, 35], jarogniew: [54, 35], sobieslawa: [51, 36] },
+    // [Bractwa: else]
+    // ids: ['headman', 'enchantress', 'hermit', 'innkeeper', 'herbalist', 'merchant', 'smith', 'tanner', 'groom', 'gamehost', 'builder-spirit'],
+    // [/Bractwa]
   },
   // The companions hired in the Karczma: a bust for each class and look,
   // other faces than the players' portraits (question 107 B), cut off the
@@ -1230,6 +1242,7 @@ export const SPRITES = {
     height: 104,
     ids: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male', ...COMPANION_FORMS],
   },
+  // [Bractwa]
   // The Teren Bractw (#366; 1797, 2243): the seats of the four Bractwa in
   // their looks, <brotherhood>-<look> (1798 A: 1 Obcy and Znajomy, 2 Stały
   // klient, 3 Zaufany, 4 Przyjaciel and Brat, 5 Mistrz), the Krąg Bractw and
@@ -1270,6 +1283,7 @@ export const SPRITES = {
     height: 352,
     ids: ['glade'],
   },
+  // [/Bractwa]
   'settlement-board': {
     width: 384,
     height: 768,
@@ -1477,12 +1491,14 @@ export function materialSprite(id, rarity = null) {
   const [materialId, rarityId] = at > 0 ? [id.slice(0, at), id.slice(at + 1)] : [id, rarity];
   return sprite('materials', materialId === 'material' && rarityId ? `material-${rarityId}` : materialId, 'sprite--item');
 }
+// [Bractwa]
 // A creature's trophy (#343): the picture its own material had before the
 // universal materials (#295), in art/materials/ by the trophy's id;
 // tools/validate-data.mjs checks each trophy of data/trophies.json has it,
 // 32×32.
 export const trophySprite = (id) =>
   h('img', { src: `/art/materials/${id}.png`, alt: '', width: 32, height: 32, class: 'sprite sprite--item', decoding: 'async', draggable: 'false' });
+// [/Bractwa]
 // An Andrzejki omen's wax figurine, or the candle (andrzejki.js).
 export const omenSprite = (id) => sprite('omens', id, 'sprite--item');
 // A skill's icon, a second or third form's skill's stand-in until it has
@@ -1716,6 +1732,7 @@ export const settlementPlaceArt = (placeId, winter = false) => {
   const src = winter && available['settlement-winter'].has(placeId) ? `/art/settlement-winter/${placeId}.png` : available.settlement.has(placeId) ? `/art/settlement/${placeId}.png` : null;
   return src ? h('img', { src, alt: '', class: 'sprite settlement-place-art', decoding: 'async', draggable: 'false' }) : null;
 };
+// [Bractwa]
 // A place of the Teren Bractw (#366): a seat in the look of the
 // character's standing in its brotherhood (`look`, 1–5), or the last look
 // drawn before it, and the Krąg Bractw and the Łowisko; null while it has
@@ -1744,6 +1761,7 @@ export const contractArt = (id) =>
 
 // The glade under the Teren Bractw's places, or null while it has none.
 export const gladeGround = () => (available['brotherhoods-board'].has('glade') ? '/art/brotherhoods-board/glade.png' : null);
+// [/Bractwa]
 // A torch of the Osada's board, burning or, by day, put out.
 export const settlementTorchArt = (lit = true) => {
   const id = lit ? 'torch' : 'torch-off';
@@ -1899,6 +1917,7 @@ export function portraitFace(classId, appearance, { skin, evolution, outfit, spa
   const { width, faces, faceCentres } = SPRITES.portraits;
   return faceImage(`/art/portraits/${file}.png`, SPRITES.portraits, faceCentres[id] ?? [faces[id] ?? width / 2, 22], span);
 }
+// [Bractwa]
 // A resident's face in a round icon (faceImage): its bust, 56 of its pixels
 // across, the whole head in the circle, or null while it has none.
 export function residentFace(residentId) {
@@ -1906,6 +1925,7 @@ export function residentFace(residentId) {
   const { width, height, faceCentres } = SPRITES.residents;
   return faceImage(`/art/residents/${residentId}.png`, SPRITES.residents, faceCentres[residentId] ?? [width / 2, height * 0.27], 56);
 }
+// [/Bractwa]
 // A companion's face in a round icon: its own bust, 90 of the bust's pixels
 // across, which keeps the bust's cut edges outside the circle, or null
 // while it has none.

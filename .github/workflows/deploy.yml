@@ -277,8 +277,11 @@ jobs:
           node tools/build-client.mjs "${GITHUB_SHA::7}"
           [ "$(sha256sum src/client/bundle.js | cut -d ' ' -f 1)" = "$WALKED" ] || { echo "::error::Połączony plik ze skryptami jest inny niż sprawdzony w pierwszych krokach."; exit 1; }
           # The list of the page's files, by which the iPhone app updates its
-          # own copy of them (tools/client-manifest.mjs); after the joining.
+          # own copy of them (tools/client-manifest.mjs); after the joining. And
+          # that copy, its scripts one by one and without the modules that are
+          # off (tools/ios-client.mjs).
           APP_VERSION="$APP_VERSION" node tools/client-manifest.mjs
+          APP_VERSION="$APP_VERSION" node tools/ios-client.mjs
           secrets=()
           if [ -f "$RUNNER_TEMP/worker-secrets.json" ]; then secrets=(--secrets-file "$RUNNER_TEMP/worker-secrets.json"); fi
           npx wrangler deploy --var "APP_VERSION:$APP_VERSION" "${secrets[@]}" | tee deploy.log
@@ -357,11 +360,14 @@ jobs:
           node tools/build-client.mjs "${GITHUB_SHA::7}"
           [ -z "$WALKED" ] || [ "$(sha256sum src/client/bundle.js | cut -d ' ' -f 1)" = "$WALKED" ] || { echo "::error::Połączony plik ze skryptami jest inny niż sprawdzony w pierwszych krokach."; exit 1; }
           # The list of the page's files, by which the iPhone app updates its
-          # own copy of them (tools/client-manifest.mjs); after the joining.
+          # own copy of them (tools/client-manifest.mjs); after the joining. And
+          # that copy, its scripts one by one and without the modules that are
+          # off (tools/ios-client.mjs).
           APP_VERSION="$APP_VERSION" node tools/client-manifest.mjs
+          APP_VERSION="$APP_VERSION" node tools/ios-client.mjs --env test
           secrets=()
           if [ -f "$RUNNER_TEMP/worker-secrets.json" ]; then secrets=(--secrets-file "$RUNNER_TEMP/worker-secrets.json"); fi
           npx wrangler deploy --env test --var "APP_VERSION:$APP_VERSION" "${secrets[@]}" | tee deploy.log
           rm -f "$RUNNER_TEMP/worker-secrets.json"
       - name: Sprawdzenie działania wersji testowej
-        run: node tools/smoke-test.mjs deploy.log "$APP_VERSION"
+        run: node tools/smoke-test.mjs deploy.log "$APP_VERSION" test
