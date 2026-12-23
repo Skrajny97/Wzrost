@@ -446,6 +446,15 @@ function checkReferences(data) {
   for (const cls of data.classes) if (!data['stat-points'].before.growth[cls.id]) errors.push(`stat-points.json: brakuje klasy "${cls.id}"`);
   statKeys('stat-points', 'texts', data['stat-points'].texts, { all: true });
 
+  // What „Rozdaj według klasy” gives (`pointSpread`): ten parts, only of
+  // stats its class or line lives by, so that every point acts in full.
+  /** @param {string} file @param {string} id @param {Record<string, number> | undefined} spread @param {Set<string>} own */
+  const spreadCheck = (file, id, spread, own) => {
+    if (!spread) return;
+    const sum = Object.values(spread).reduce((all, value) => all + value, 0);
+    if (sum !== 10) errors.push(`${file}: rozkład punktów ${id} ma ${sum} części zamiast 10`);
+    for (const stat of Object.keys(spread)) if (!own.has(stat)) errors.push(`${file}: rozkład punktów ${id} daje "${stat}", którym ta postać nie żyje`);
+  };
   for (const cls of data.classes) {
     statKeys('classes', cls.id, cls.baseStats, { all: true });
     statKeys('classes', cls.id, cls.growth);
@@ -455,6 +464,7 @@ function checkReferences(data) {
     if (autoSum !== 10) {
       errors.push(`classes.json: podpowiedź ${cls.id} ma ${autoSum} części zamiast 10`);
     }
+    spreadCheck('classes.json', cls.id, cls.pointSpread, new Set([...Object.keys(cls.autoPoints), ...Object.keys(cls.growth)]));
     for (const id of cls.weapons) {
       const base = basesById.get(id);
       if (!base) errors.push(`classes.json: ${cls.id} ma nieznaną broń "${id}"`);

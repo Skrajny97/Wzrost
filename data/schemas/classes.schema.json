@@ -43,6 +43,7 @@
         "description": "Szybkość postaci klasy, która nie żyje Zręcznością (linia Gladiatora nią żyje, więc tego nie dostaje), dodana do szybkości ze statystyki (od poziomów z balance.statRule): tyle, ile średnio dawała jej przypadkowa Zręczność z przedmiotów i profesji."
       },
       "autoPoints": { "$ref": "#/definitions/statMap" },
+      "pointSpread": { "$ref": "#/definitions/statMap", "description": "23.12.2026: ile punktów z dziesięciu „Rozdaj według klasy” daje każdej statystyce, zanim postać wybierze pierwszą ewolucję. Potem według formy (evolutions.json)." },
       "recovery": {
         "type": "object",
         "additionalProperties": false,

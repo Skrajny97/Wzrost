@@ -209,6 +209,24 @@ export function perClassLevelOf(character, content) {
   return { hp: total.hp / character.classLevel, mana: total.mana / character.classLevel };
 }
 
+// The HP a level of the character gives (levelHp in formulas.js): its form's
+// own number (`levelHp` in evolutions.json), else that of the form before it
+// in its line, else its class's (23.12.2026: a form that stood less or more
+// than the others of its stage at the same gear, everywhere it fights).
+/**
+ * @param {Character} character
+ * @param {Content} content
+ * @returns {{ levelHp?: number }}
+ */
+export function levelHpOf(character, content) {
+  let form = evolutionOf(character, content);
+  while (form) {
+    if (form.levelHp !== undefined) return form;
+    form = form.from ? content.evolutionsById[form.from] : null;
+  }
+  return content.classesById[character.classId];
+}
+
 // The evolution in the character's view: the one it took, with its card,
 // or, once it may take one (class level 50 and the skills ready), the cards
 // of its two to choose from. With an evolution, the form it grows into

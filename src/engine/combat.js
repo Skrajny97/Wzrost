@@ -344,7 +344,8 @@ const openersFirst = (/** @type {Skill[]} */ skills) =>
 // teams of characters were not equal: the allies won four battles in five.
 // `soloBonus`: false for an attack on a boss whose damage goes into a bar
 // shared by many (the Postrach Krainy, world-boss.js; the Bestia Gildii,
-// guild-beast.js), where the Kleryk's Samotność does not count (1407 B).
+// guild-beast.js), where the Kleryk's Samotność counts only at a part
+// (1407 B; balance.combat.soloShare.bosses).
 // `duel`: the players' duels' own rules (settlement.json arena.duel, 1498
 // A; the Arena and the sieges' fights, pvp-arena.js, and the guild wars'
 // battles, guild-wars.js), or null: from move `healFade.from` on, every
@@ -3013,7 +3014,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // Drużyna, nor in the players' duels (the Arena, the guild wars), whose
   // foes are players, nor on the Postrach Krainy and the Bestia Gildii
   // (`soloBonus` false, 1407 B: „bez Bestii Gildii. Samotność działa na
-  // wyprawach i w Wieżach, czyli tam, skąd przyszła skarga”).
+  // wyprawach i w Wieżach, czyli tam, skąd przyszła skarga”); since
+  // 23.12.2026 on these at a part of it (`soloShare.bosses`), as against
+  // players: with none of it the healing forms struck a boss at half of what
+  // the other forms of their stage did.
   //
   // Leczenie razi (the trait's `aloneSmite`, 1487 B) and Ciosy leczą
   // (`aloneSteal`, 1489 B, 4.12.2026: the form heals by that share of what
@@ -3028,13 +3032,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // give them (`duel.solo`, pvp-arena.js duelRules: a quarter since 1709 A,
   // 12.12.2026; never before), the fight's opening line naming that share
   // and its foes, not creatures (aloneDuel…). Draws no random numbers.
-  for (const unit of evolving && soloBonus ? units : NO_SKILLS) {
+  const aloneShare = soloBonus ? 1 : (balance.combat.soloShare?.bosses ?? 0);
+  for (const unit of evolving && aloneShare > 0 ? units : NO_SKILLS) {
     const alone = unit.feat?.alone ?? 0;
     const smites = unit.feat?.aloneSmite ?? 0;
     const steals = unit.feat?.aloneSteal ?? 0;
     if (!alone && !smites && !steals) continue;
     const players = units.some((other) => other.side !== unit.side && other.isPlayer);
-    const share = players ? (duel?.solo ?? 0) : 1;
+    const share = players ? (duel?.solo ?? 0) : aloneShare;
     if (!share) continue;
     const mates = units.filter((other) => other !== unit && other.side === unit.side);
     const lone = mates.length === 0;

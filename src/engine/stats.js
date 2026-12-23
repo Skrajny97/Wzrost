@@ -5,7 +5,7 @@
 import { coreEffects } from './core.js';
 import { classSpans, evolutionOf, levelsIn } from './evolutions.js';
 import { statRule } from './formulas.js';
-import { autoPointsOf, gearKey, statAsOf } from './gear.js';
+import { autoPointsOf, gearKey, pointSpreadOf, statAsOf } from './gear.js';
 import { baseResist, elementResistOf, upgradedItem, wornNow } from './items.js';
 import { professionStats } from './professions.js';
 
@@ -223,17 +223,16 @@ export function freePoints(character, content) {
 }
 
 // "Rozdaj według klasy": splits the free points in the proportions of the
-// class weights (largest remainder method, ties broken by stat order).
+// spread of its form or class (`weights`, pointSpreadOf; a companion's its
+// own, companions.js): largest remainder method, ties broken by stat order.
 /**
  * @param {Character} character
  * @param {Content} content
+ * @param {Record<string, number>} [weights]
  * @returns {Record<string, number>}
  */
-export function autoDistribute(character, content) {
+export function autoDistribute(character, content, weights = pointSpreadOf(/** @type {any} */ (character), content)) {
   const free = freePoints(character, content);
-  /** @type {Record<string, number>} */
-  // The form's own spread where its line changes it (gear.js, 988).
-  const weights = autoPointsOf(gearKey(character.classId, character.evolution, content), content);
   const totalWeight = Object.values(weights).reduce((sum, value) => sum + value, 0);
   const shares = /** @type {string[]} */ (content.statIds)
     .filter((stat) => weights[stat] > 0)
