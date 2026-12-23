@@ -3742,7 +3742,9 @@ Słowa i drogi stoją w kodzie za flagą dokładnie tak, jak je przyjął, więc
 - **Zdarzenia Bractw (3380).** Wybór, który daje reputację, daje też mistrzowi tego Bractwa połowę tych punktów do serc (`meetingShare`, `likedOnTheWay` w `src/engine/brotherhood-life.js`). Mistrz dowiaduje się o zdarzeniu przy następnym wejściu na polanę, więc serce rośnie na oczach gracza, także przy zdarzeniach sprzed pierwszej wizyty. Raport mówi: „Wiesna lubi Cię za to bardziej.” 24 rysunki są z PixelLab (`src/client/art/events/`), a ich miejsce w scenie jest w `figure` w `data/events.json`.
 - **Łowisko (3381)** jest na karcie drogowskazu, pod drogami dla ludzi, także zanim stanie Skład łowców. „Powrót” z Łowiska wraca na polanę.
 
-**Zostało:** zimowa polana (3383), a na końcu przywileje poza polaną (3369), dopiero po wejściu nowego balansu do gry.
+- **Zimowa polana (3383).** Gdy cała gra jest pod śniegiem (`winterLook`: grudzień i przełącznik zimowego wyglądu w Ustawieniach), polana też: ziemia z drzewami i dachy na każdym z trzech wyglądów (`ground-…-snow.png`, `roof-…-snow.png`). PixelLab zasypał śniegiem przyjęte obrazki, więc drzewa, ścieżki i chaty stoją w tych samych miejscach, a ziemia rośnie z chatami tak samo jak latem. Ręcznie domalowany jest tylko śnieg za porożem i przy kominach. Wejścia i maski są w `art/inputs/winter/bractwa-…`.
+
+**Zostało:** przywileje poza polaną (3369). Nowy balans jest w grze od 0.8.64, więc można je budować.
 
 Gdyby liczby dróg miały się jeszcze zmienić: `node tools/brotherhood-place-sim.mjs 120 ways`. Żadna droga nie może dawać dwa razy tyle co druga w tej samej chacie, a całość ma zostać poniżej jednej dziesiątej dnia.
 

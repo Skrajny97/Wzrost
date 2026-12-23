@@ -48,7 +48,8 @@ const HOURS = {
   dusk: { ground: [0.55, 0.68], room: 1.14, window: [112, 122, 150] },
   night: { ground: [0.42, 0.5], room: 1.06, window: [44, 58, 92] },
 };
-const GRASS = ['#2c4a26', '#36592b', '#23401f', '#3f6531'];
+const GRASS = ['#2c4a26', '#36592b', '#23401f', '#3f6531', '#152613'];
+const SNOW = ['#a9c3dc', '#c3d8ea', '#93b1cf', '#d6e6f4', '#5b7796'];
 // Who works bent over something, and whether sparks fly.
 const WORKING = { forging: 0.9, digging: 0.75 };
 
@@ -206,12 +207,12 @@ function lit(image, saturation, brightness, sky = null) {
 }
 
 // Turf hanging over an edge at `y`, `under` it a dark line.
-function turf(context, width, y, skip) {
+function turf(context, width, y, skip, blades) {
   for (let x = 0; x < width; x += 1) {
     if (skip(x)) continue;
     const deep = 2 + Math.floor(hash(Math.floor(x / 2) + 5) * 4) + (hash(x * 3) > 0.7 ? 1 : 0);
     for (let j = -3; j < deep; j += 1) {
-      context.fillStyle = j === deep - 1 ? '#152613' : GRASS[Math.floor(hash(x * 7 + j * 13) * 4)];
+      context.fillStyle = j === deep - 1 ? blades[4] : blades[Math.floor(hash(x * 7 + j * 13) * 4)];
       context.fillRect(x, y + j, 1, 1);
     }
   }
@@ -219,7 +220,7 @@ function turf(context, width, y, skip) {
 
 // The terrace: earth with its roots and stones, the turf over it and, on a
 // phone, the steps that take the path down.
-function terrace(context, plan, { y, h, stairs }, earth, roots) {
+function terrace(context, plan, { y, h, stairs }, earth, roots, blades) {
   const { width, middle } = plan;
   context.save();
   context.beginPath();
@@ -252,7 +253,7 @@ function terrace(context, plan, { y, h, stairs }, earth, roots) {
       context.fillRect(x, y - 2, 1, h + 2);
     }
   }
-  turf(context, width, y, steps);
+  turf(context, width, y, steps, blades);
   if (y + h < plan.height - 2) {
     const foot = context.createLinearGradient(0, y + h, 0, y + h + 9);
     foot.addColorStop(0, 'rgba(4,7,4,.6)');
@@ -262,7 +263,7 @@ function terrace(context, plan, { y, h, stairs }, earth, roots) {
     for (let x = 0; x < width; x += 1) {
       if (steps(x)) continue;
       const tall = Math.floor(hash(x * 11 + 3) * 4);
-      context.fillStyle = GRASS[tall % 3];
+      context.fillStyle = blades[tall % 3];
       context.fillRect(x, y + h - tall, 1, tall + 1);
     }
   }
@@ -337,20 +338,21 @@ export class HutsPicture {
 
   // Takes the place as the server shows it: loads what it needs and paints
   // the still picture anew where the huts have changed.
-  async show(plan, place, hour) {
+  // With `winter` the ground and the roofs lie under snow (3383).
+  async show(plan, place, hour, winter = false) {
     const tone = HOURS[hour] ?? HOURS.dusk;
-    const key = JSON.stringify([plan.wide, plan.height, hour, plan.rooms.map((room) => [room.id, room.view.level, room.y])]);
+    const key = JSON.stringify([plan.wide, plan.height, hour, winter, plan.rooms.map((room) => [room.id, room.view.level, room.y])]);
     const rooms = plan.rooms.map((room) => `room-${room.id}-${room.view.level}`);
     const goods = plan.rooms.filter((room) => room.view.ready).map((room) => this.goodSrc(room.view.ready));
     const wide = plan.wide ? ['ground-wide-top', 'ground-wide-plain', 'oak-roots'] : ['ground-top', 'ground-plain', 'ground-ring', 'ground-end'];
     const ids = [...wide, 'earth', 'oak', 'store-food', 'store-tools', 'store-medicine', ...place.guests.map((one) => `folk-${one.id}`), ...troublePictures(place.trouble), ...bubblePictures(place.people, this.goodSrc), ...rooms, ...plan.huts.map((hut) => `roof-${hut.id}-${hut.roof.stage}`), ...place.people.flatMap((one) => [`folk-${one.id}`, ...(one.asleep || one.sick ? [`head-${one.id}`] : [])]), 'wagon', 'mare', 'well', 'signpost', ...(place.oak.ready.length > 0 ? ['oak-acorn'] : []), ...(place.evening ? ['feast-table'] : []), ...place.huts.filter((hut) => hut.way).map((hut) => `way-${hut.way.id}`), ...(place.roads.ready && place.roads.ready.kind !== 'store' ? [this.goodSrc(place.roads.ready)] : []), ...goods.filter(Boolean), ...(place.wagon.ready ? [this.goodSrc(place.wagon.ready[0])] : [])];
-    const loaded = Object.fromEntries(await Promise.all([...new Set(ids)].map(async (id) => [id, await picture(id)])));
+    const loaded = Object.fromEntries(await Promise.all([...new Set(ids)].map(async (id) => [id, (winter && /^(ground|roof)-/.test(id) && (await picture(`${id}-snow`))) || (await picture(id))])));
     this.pictures = loaded;
     this.plan = plan;
     this.place = place;
     this.lines ??= {};
     if (key !== this.key) {
-      this.still = this.paint(plan, loaded, tone);
+      this.still = this.paint(plan, loaded, tone, winter);
       this.key = key;
     }
     this.people = this.placed(plan, place);
@@ -360,7 +362,7 @@ export class HutsPicture {
     this.levels = levels;
   }
 
-  paint(plan, loaded, tone) {
+  paint(plan, loaded, tone, winter) {
     const [canvas, context] = board(plan.width, plan.height);
     const need = plan.wide ? { top: 'ground-wide-top', plain: 'ground-wide-plain' } : { top: 'ground-top', plain: 'ground-plain', ring: 'ground-ring', end: 'ground-end' };
     if (Object.values(need).every((id) => loaded[id])) {
@@ -369,7 +371,7 @@ export class HutsPicture {
       over.putImageData(new ImageData(ground.data, ground.width, ground.height), 0, 0);
       context.drawImage(lit(grass, ...tone.ground), 0, 0);
     }
-    if (loaded.earth) for (const one of plan.terraces) terrace(context, plan, one, loaded.earth, loaded['oak-roots']);
+    if (loaded.earth) for (const one of plan.terraces) terrace(context, plan, one, loaded.earth, loaded['oak-roots'], winter ? SNOW : GRASS);
     if (loaded.oak) {
       this.oak = lit(loaded.oak, 0.86, Math.min(1.05, tone.ground[1] + 0.24));
       context.drawImage(this.oak, plan.oak.x, plan.oak.y);

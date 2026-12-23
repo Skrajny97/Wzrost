@@ -196,7 +196,7 @@ export function mountHuts(container, { title, back }) {
     rooms();
     household();
     picture ??= new HutsPicture(canvas, { goodSrc });
-    await picture.show(plan, place, dayPart());
+    await picture.show(plan, place, dayPart(), Boolean(state.character?.winterLook));
     if (gone) return;
     if (!shown && place.trouble && !plan.wide) board.scrollTop = Math.max(0, (troubleAt(place.trouble, plan).y - high * 0.55) * scale);
     shown = true;
