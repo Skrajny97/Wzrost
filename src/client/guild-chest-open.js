@@ -28,15 +28,15 @@ export function chestSpot(button) {
 /**
  * @param {{
  *   line: string, held: { gold: number, timePoints?: number, systemPoints?: number, item?: { id: number } | null, materials: Record<string, any>[], goods?: Record<string, any>[] },
- *   character: Record<string, any>, empty?: string | null, chest?: import('./gate-chest-fx.js').ChestKind, from?: { left: number, top: number, width: number, height: number } | null,
+ *   character: Record<string, any>, empty?: string | null, chest?: import('./gate-chest-fx.js').ChestKind, quiet?: boolean, from?: { left: number, top: number, width: number, height: number } | null,
  *   words?: { opened: string, gold: string, notInBag: string },
  * }} chest `line`: which chest it was; `held`: what the server says it held;
  * `character`: as it is with it; `empty`: what to say when it held nothing;
- * `chest`: which one it is drawn as; `from`: where it stood on the
- * screen; `words`: the place's own
+ * `chest`: which one it is drawn as; `quiet`: opened as quietly as an empty
+ * one; `from`: where it stood on the screen; `words`: the place's own
  * @returns {Promise<void>} the opening over
  */
-export function openGuildChest({ line, held, character, empty = null, chest = 'day', from = null, words = { opened: t('Skrzynia otwarta'), gold: t('{gold} złota'), notInBag: t('Tego nie ma już w plecaku.') } }) {
+export function openGuildChest({ line, held, character, empty = null, chest = 'day', quiet = false, from = null, words = { opened: t('Skrzynia otwarta'), gold: t('{gold} złota'), notInBag: t('Tego nie ma już w plecaku.') } }) {
   const item = held.item && character.bag.find((one) => one.id === held.item.id);
   const amount = (value) => filled(words.gold, { gold: formatNumber(value) });
   const picture = gateChestPicture(chest);
@@ -61,7 +61,7 @@ export function openGuildChest({ line, held, character, empty = null, chest = 'd
     picture,
     scale,
     chest,
-    empty: nothing,
+    empty: quiet || nothing,
     from: from?.width > 0 ? from : null,
     dusk,
     gold: { element: gold, value: held.gold, format: amount },

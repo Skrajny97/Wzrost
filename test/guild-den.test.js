@@ -207,6 +207,11 @@ describe('the Leże through the API', () => {
       await oldBeast(gone);
       // The chest of a beast fallen before was opened by the one, not by the other.
       if (gone >= 1) await run('INSERT INTO guild_beast_chests (character_id, week, beast_id, created_at) VALUES (?, ?, 1, ?)', await idOf('Łowczyni'), week, now);
+      // Of the first boss's chest the other member had opened only a half, before 0.8.64.
+      if (day > 0) {
+        const { id } = await first('SELECT id FROM guild_expedition_guardians WHERE stage = ?', GATE_STAGE + 1);
+        await run('INSERT INTO guild_expedition_chests (character_id, week, stage, guardian_id, claimed_at) VALUES (?, ?, ?, ?, ?)', await idOf('Tropiciel'), week, GATE_STAGE + 1, id, now);
+      }
       const before = await view('tropiciel');
       await run('UPDATE guild_expeditions SET den_at = NULL');
 
@@ -214,6 +219,7 @@ describe('the Leże through the API', () => {
       const after = await view('tropiciel');
       assert.deepEqual(after.gate.bosses.map((boss) => [boss.state, boss.hp]), before.gate.bosses.map((boss) => [boss.state, boss.hp]));
       assert.deepEqual(after.chests.filter((chest) => chest.gate).map((chest) => chest.stage), beaten.map((stage) => GATE_STAGE + stage));
+      assert.deepEqual(after.chests.filter((chest) => chest.half).map((chest) => chest.stage), day > 0 ? [GATE_STAGE + 1] : []);
       const own = await view('lowczyni');
       if (used) assert.equal(own.attacks.left, used.data.attacks.left);
       const marked = (await first('SELECT den_at FROM guild_expeditions WHERE week = ?', week)).den_at;

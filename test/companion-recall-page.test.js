@@ -77,11 +77,11 @@ async function quarters() {
   await settled();
   return holder;
 }
-// The window "Zwolnij na zawsze" opens for `companion`.
+// The window "Zwolnij" opens for `companion`.
 async function asked(companion) {
   dismissButton(companion, UNTIL, () => {}).click();
   await settled();
-  return { text: sheet.textContent, confirm: named(sheet, 'Zwolnij na zawsze') };
+  return { text: sheet.textContent, confirm: named(sheet, 'Zwolnij') };
 }
 
 test('the Kwatery list those who left with their name, class and last day, and „Zawołaj z powrotem” brings one back', async () => {
@@ -113,10 +113,10 @@ test('with every bed taken the button is off and says why; with nobody gone ther
 test('the window says it is no expedition, what goes and until when it can be undone, with a red button', async () => {
   const bond = { standing: 'Zaufanie', points: 300, next: null, bonus: 0.04, told: [], talked: true };
   const { text, confirm } = await asked(hired('b', 'Radosław', { bond, wear: [{ slot: 'weapon', item: { given: true } }] }));
-  assert.match(text, /Zwolnić na zawsze: Radosław\?/);
-  assert.match(text, /Radosław odejdzie z Twojej drużyny na zawsze\. To nie jest wysłanie na wyprawę\./);
-  assert.match(text, /Odda Ci wszystko, co od Ciebie dostał\. Przepadnie Wasza relacja: Zaufanie\./);
-  assert.match(text, /Jeśli się rozmyślisz, do 30 grudnia zawołasz go z powrotem w Kwaterach\./);
+  assert.match(text, /Zwolnić: Radosław\?/);
+  assert.match(text, /Radosław odejdzie z Twojej drużyny\. To nie jest wysłanie na wyprawę\./);
+  assert.match(text, /Odda Ci wszystko, co od Ciebie dostał\./);
+  assert.match(text, /Do 30 grudnia zawołasz go z powrotem w Kwaterach i Wasza relacja też wróci\. Potem odejdzie na dobre\./);
   assert.ok(confirm.classList.contains('button--danger'));
   assert.deepEqual(sent, []);
   confirm.click();
@@ -124,11 +124,11 @@ test('the window says it is no expedition, what goes and until when it can be un
   assert.deepEqual(sent, [['/api/settlement/dismiss', { companionId: 'b' }]]);
 });
 
-test('for a woman in her form; below the first standing the relation has no name, and with none built there is no word of it', async () => {
+test('for a woman in her form; with no relation built there is no word of it', async () => {
   const bond = { standing: 'Dystans', points: 12, next: null, bonus: 0, told: [], talked: true };
   const her = await asked(hired('c', 'Bogna', { appearance: 'female', bond, wear: [{ slot: 'weapon', item: { given: true } }] }));
-  assert.match(her.text, /co od Ciebie dostała\. Przepadnie relacja, którą budujecie\./);
-  assert.match(her.text, /zawołasz ją z powrotem/);
+  assert.match(her.text, /co od Ciebie dostała\./);
+  assert.match(her.text, /zawołasz ją z powrotem w Kwaterach i Wasza relacja też wróci/);
   const fresh = await asked(hired('d', 'Radosław'));
   assert.doesNotMatch(fresh.text, /relacj|Odda Ci/);
 });
@@ -141,6 +141,6 @@ test('on the companion\'s page the button stands on a line of its own, not among
   const [actions] = screen.find((node) => node.classList.contains('companion-actions'));
   assert.deepEqual(buttons(actions).map((one) => one.textContent), ['Porozmawiaj', 'Zostań w kwaterze']);
   const [line] = screen.find((node) => node.classList.contains('companion-dismiss-line'));
-  assert.deepEqual(buttons(line).map((one) => one.textContent), ['Zwolnij na zawsze']);
+  assert.deepEqual(buttons(line).map((one) => one.textContent), ['Zwolnij']);
   assert.doesNotMatch(screen.textContent, /[Oo]dpraw/);
 });

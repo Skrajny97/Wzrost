@@ -3,7 +3,7 @@
 // czytelna, trzeba to dobrze zrobić w tych Kwaterach”), from its card in
 // the camp's Kwatery (companions.js): who it is and the levels it fights
 // at (its character's), its relation and talks, its gift, whether it goes
-// on the explorations, "Zwolnij na zawsze"; its numbers in a fight (1288:
+// on the explorations, "Zwolnij"; its numbers in a fight (1288:
 // „Statystyki Towarzysza na jego karcie”); its equipment in every slot of the
 // character's but the Rdzeń, drawn as the character's Ekwipunek, each slot
 // opening its item's card with the Kowadło, the way to the Zaklinaczka
@@ -179,7 +179,7 @@ function skillsCard(companion) {
 // explorations, its profession with the week's gift and its story, a
 // wound; the actions in one row ("Porozmawiaj", "Odbierz prezent", the
 // stay's switch); what it told in talks, folded; and at the end, on a line
-// of its own away from the switch, "Zwolnij na zawsze" (`until`: when one
+// of its own away from the switch, "Zwolnij" (`until`: when one
 // sent away now can be called back until).
 function statusCard(companion, until, apply) {
   const bust = companionBust(companion.classId, companion.appearance, companion.form);

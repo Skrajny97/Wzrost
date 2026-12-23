@@ -23,6 +23,7 @@ import {
   gateFight,
   gateMaxHp,
   gateMeasure,
+  gateOtherHalf,
   gateRarities,
   gateStages,
   gateStates,
@@ -377,6 +378,88 @@ describe('the week of bosses through the API', () => {
     assert.equal((await claim('tropiciel', 11)).status, 200);
     assert.deepEqual((await view('tropiciel')).chests, []);
     assert.equal((await claim('tropiciel', 11)).status, 409);
+  });
+
+  // The chests opened by the code before 0.8.64, as it wrote them: half of
+  // the gold and the materials to who had not attacked the boss.
+  describe('the other half of a chest opened before', () => {
+    const openedBefore = (name, stage) =>
+      run(
+        `INSERT INTO guild_expedition_chests (character_id, week, stage, guardian_id, claimed_at)
+         SELECT c.id, e.week, g.stage, g.id, ? FROM characters c, guild_expedition_guardians g JOIN guild_expeditions e ON e.id = g.expedition_id WHERE c.name = ? AND g.stage = ?`,
+        now,
+        name,
+        GATE_STAGE + stage,
+      );
+    const goldOf = async (name) => (await first('SELECT gold FROM characters WHERE name = ?', name)).gold;
+    const plan = (stage) => gateChestPlan({ stage, level: 50, classLevel: 50 }, content);
+
+    test('waits in the Brama and is given once: the gold and the pieces the half left out', async () => {
+      const { gate } = await fell('lowczyni', 1);
+      await openedBefore('Tropiciel', 1);
+      const [chest, ...rest] = (await view('tropiciel')).chests;
+      assert.deepEqual(rest, []);
+      assert.deepEqual([chest.boss, chest.stage, chest.gate, chest.half], [1, 11, true, true]);
+      assert.equal(chest.title, `Druga połowa: Poniedziałek, ${gate.bosses[0].name}`);
+      assert.equal(await dot('tropiciel'), true);
+      const before = await goldOf('Tropiciel');
+      const { status, data } = await claim('tropiciel', 11);
+      assert.equal(status, 200, JSON.stringify(data).slice(0, 300));
+      const { gold } = plan(1);
+      // The old half: the gold rounded, the pieces up.
+      assert.equal(data.chest.gold, gold - Math.round(gold / 2));
+      assert.equal(await goldOf('Tropiciel'), before + data.chest.gold);
+      assert.equal(data.chest.materials.reduce((sum, one) => sum + one.count, 0), rules.days[0].pieces - Math.ceil(rules.days[0].pieces / 2));
+      assert.deepEqual([data.chest.item, data.chest.goods], [null, []]);
+      assert.deepEqual(data.chests, []);
+      assert.equal((await claim('tropiciel', 11)).status, 409);
+      assert.equal(await goldOf('Tropiciel'), before + data.chest.gold);
+    });
+
+    test('of a Nemezis too: gold and better pieces, no item and no supplies', () => {
+      const boss = { monsterId: 'x', areaId: content.areas[3].id };
+      for (const level of [13, 50, 301]) for (let stage = 1; stage <= 7; stage += 1) {
+        const whole = gateChestPlan({ stage, level, classLevel: level }, content);
+        const half = gateOtherHalf({ stage, level, classLevel: level, boss, seed: 'a' }, content);
+        assert.equal(half.gold + Math.round(whole.gold / 2), whole.gold);
+        assert.equal(pieces(half.materials) + Math.ceil(whole.pieces / 2) + Math.ceil(whole.fine / 2), whole.pieces + whole.fine);
+        assert.deepEqual([half.item, half.goods], [null, { herbs: {}, pantry: {}, potions: {} }]);
+      }
+    });
+
+    test('two taps at once give one', async () => {
+      await fell('lowczyni', 1);
+      await openedBefore('Tropiciel', 1);
+      const before = await goldOf('Tropiciel');
+      const taps = await Promise.all([claim('tropiciel', 11), claim('tropiciel', 11), claim('tropiciel', 11)]);
+      assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409, 409]);
+      assert.equal(await goldOf('Tropiciel'), before + taps.find((one) => one.status === 200).data.chest.gold);
+    });
+
+    test('nothing to who attacked the boss, and nothing after an opening of now', async () => {
+      await fell('lowczyni', 1);
+      await openedBefore('Łowczyni', 1);
+      assert.deepEqual((await view('lowczyni')).chests, []);
+      assert.equal((await claim('lowczyni', 11)).status, 409);
+      assert.equal((await claim('tropiciel', 11)).status, 200);
+      assert.equal((await first('SELECT whole FROM guild_expedition_chests WHERE character_id = ?', await idOf('Tropiciel'))).whole, 1);
+      assert.deepEqual((await view('tropiciel')).chests, []);
+      assert.equal((await claim('tropiciel', 11)).status, 409);
+    });
+
+    test('until the end of the next week, also outside the guild, and then no more', async () => {
+      await fell('lowczyni', 1);
+      await openedBefore('Tropiciel', 1);
+      await as('tropiciel', 'POST', '/api/guild/leave');
+      assert.deepEqual((await view('tropiciel')).chests.map((chest) => [chest.boss, chest.half]), [[1, true]]);
+      now = noon(13);
+      const [late] = (await view('tropiciel')).chests;
+      assert.equal(late.until, monday + 14 * DAY);
+      assert.match(late.title, /^Druga połowa: Poniedziałek, .*, zeszły tydzień$/);
+      now = noon(14);
+      assert.deepEqual((await view('tropiciel')).chests, []);
+      assert.equal((await claim('tropiciel', 11)).status, 409);
+    });
   });
 
   test('a missed boss waits beside the next one, and the boss of the week comes on Sunday once all six fell', async () => {

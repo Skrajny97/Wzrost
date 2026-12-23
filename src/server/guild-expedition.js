@@ -40,6 +40,7 @@ import {
   expeditionStageMinutes,
   expeditionStages,
   gateChest,
+  gateOtherHalf,
   gearKey,
   guildBeastFight,
   guildExpedition,
@@ -314,7 +315,8 @@ function tabTexts() {
   return { ...texts, lead: filled(texts.lead, numbers), how: texts.how.map((line) => filled(line, numbers)) };
 }
 
-// A chest as the tab lists it; a Brama's boss's with its `title`.
+// A chest as the tab lists it; a Brama's boss's with its `title`, and
+// `half` for the other half of one opened before 0.8.64 (guild-gate.js).
 const chestView = (chest) => ({
   week: chest.week,
   stage: chest.stage,
@@ -322,7 +324,7 @@ const chestView = (chest) => ({
   name: monsterName(chest.guardian.monsterId),
   item: chest.item,
   until: chest.until,
-  ...(chest.gate && { gate: true, boss: chest.boss, title: chest.title, weekly: chest.weekly }),
+  ...(chest.gate && { gate: true, boss: chest.boss, title: chest.title, weekly: chest.weekly, ...(chest.half && { half: true }) }),
 });
 
 // The Wyprawa for the tab: outside a guild only the chests it may still
@@ -586,7 +588,7 @@ export async function claimGuildExpeditionChest(context) {
     wornSlots: equippedItems(player).map((worn) => worn.slot),
   };
   const { gold, materials, item, goods: supplies } = chest.gate
-    ? gateChest({ ...opener, stage: chest.boss, boss: chest.guardian, seed: `${row.id}:gate:${week}:${stage}` }, content())
+    ? (chest.half ? gateOtherHalf : gateChest)({ ...opener, stage: chest.boss, boss: chest.guardian, seed: `${row.id}:gate:${week}:${stage}` }, content())
     : expeditionChest({ ...opener, guardian: chest.guardian, seed: `${row.id}:expedition:${week}:${stage}` }, content());
   if ((chest.item || item) && bagPlaces(player) >= bagCapacityOf(player, now)) {
     throw new ApiError(409, 'bag_full', errors().bagFull);
@@ -597,9 +599,15 @@ export async function claimGuildExpeditionChest(context) {
   const goods = goodsWrite(supplies);
   await atomically(db, [
     sameVersion(db, row),
-    // OR REPLACE: a chest written down for a removed character whose id
-    // came back (chestsOf leaves it out).
-    db.prepare('INSERT OR REPLACE INTO guild_expedition_chests (character_id, week, stage, guardian_id, claimed_at) VALUES (?, ?, ?, ?, ?)').bind(row.id, week, stage, chest.id, now),
+    // The other half of a chest makes it whole, once. OR REPLACE: a chest
+    // written down for a removed character whose id came back (chestsOf
+    // leaves it out).
+    ...(chest.half
+      ? [
+          assertion(db, '(SELECT whole FROM guild_expedition_chests WHERE character_id = ? AND week = ? AND stage = ?) = 0', [row.id, week, stage]),
+          db.prepare('UPDATE guild_expedition_chests SET whole = 1 WHERE character_id = ? AND week = ? AND stage = ?').bind(row.id, week, stage),
+        ]
+      : [db.prepare('INSERT OR REPLACE INTO guild_expedition_chests (character_id, week, stage, guardian_id, claimed_at, whole) VALUES (?, ?, ?, ?, ?, 1)').bind(row.id, week, stage, chest.id, now)]),
     db
       .prepare(`UPDATE characters SET gold = gold + ?${setMaterials}${goods.sql}, version = version + 1 WHERE id = ? AND version = ?`)
       .bind(gold, ...found.flatMap(([key, count]) => [path(key), path(key), count]), ...goods.binds, row.id, row.version),

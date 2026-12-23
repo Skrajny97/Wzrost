@@ -193,7 +193,7 @@ export function mountGuildGate(container, first) {
     const answer = await call('POST', '/api/guild/expedition/claim', { week: chest.week, stage: chest.stage });
     checkGuildTodo({ now: true });
     const { chest: held, character } = answer;
-    const here = chest.gate && chest.week === view.gate.week;
+    const here = view.gate.bosses.some((boss) => chestOf(boss) === chest);
     const niche = here ? body.querySelector(`.gate-niche:nth-child(${view.gate.bosses.findIndex((boss) => boss.stage === chest.boss) + 1}) .sprite`)?.getBoundingClientRect() : null;
     if (here) picked = chest.boss;
     show(answer);
@@ -203,6 +203,8 @@ export function mountGuildGate(container, first) {
       held,
       character,
       chest: chest.weekly ? 'week' : 'day',
+      // The other half of one opened before 0.8.64 (gateChests).
+      quiet: chest.half === true,
       from: niche,
       words: { opened: texts.openedTitle, gold: texts.winGold, notInBag: texts.notInBag },
     });
@@ -220,11 +222,19 @@ export function mountGuildGate(container, first) {
     openGuildChest({ line: chest.title, held: answer.chest, character: answer.character, chest: 'day', from: spot, words: { opened: answer.texts.openedTitle, gold: answer.texts.winGold, notInBag: answer.texts.notInBag } });
   }
 
-  const chestOf = (boss) => view.chests.find((chest) => chest.gate && chest.week === view.gate.week && chest.boss === boss.stage);
+  // The chest standing in a boss's place, but not where the boss itself
+  // still stands: of another guild's boss of that day, from before the
+  // character changed guilds.
+  const chestOf = (boss) => (boss.standing ? undefined : view.chests.find((chest) => chest.gate && chest.week === view.gate.week && chest.boss === boss.stage));
 
-  // The chests of the week before, and of the route before the bosses came,
-  // which have no niche of this week.
-  const pastChests = () => view.chests.filter((chest) => !(chest.gate || chest.beast) || chest.week !== view.gate.week);
+  // The chests with no niche of this week: of the week before, of the route
+  // before the bosses came, and of a boss of another guild whose place this
+  // guild's own still has.
+  const pastChests = () => {
+    const inNiches = new Set(view.gate.bosses.map(chestOf));
+    // This week's Skrzynia Bestii stands beside the arch of the Leże.
+    return view.chests.filter((chest) => !inNiches.has(chest) && !(chest.beast && chest.week === view.gate.week));
+  };
 
   function chestsSheet() {
     const { texts } = view;
@@ -353,7 +363,7 @@ export function mountGuildGate(container, first) {
   // when it comes, or why it does not.
   function lineText(boss, chest) {
     const { texts, gate } = view;
-    if (chest) return texts.chestLine;
+    if (chest) return chest.half ? texts.chestHalfLine : texts.chestLine;
     if (boss.state === 'fallen') return filled(boss.weekly ? texts.fallenNemesis : texts.fallenLine, { name: boss.fallenBy ?? '…' });
     if (boss.state === 'out') return filled(texts.out, { day: texts.dayOn[gate.starts] });
     if (boss.state === 'lost') return texts.gone;
