@@ -22092,6 +22092,14 @@ Autor o złocie, Punktach Systemu, surowcach i Punktach Czasu na górnym pasku: 
 
 Autor: „Ikony statystyk miałeś wygenerować ładne”. Statystyki miały obrazki pożyczone od umiejętności i od sowy, zmniejszone z 48 do 36 i 24 px, więc rozmyte. Osiem własnych narysował PixelLab (`stat-*` w `art/prompts.json`, `src/client/art/stats`): pięść w karwaszu (Siła), but ze skrzydłem (Zręczność), serce (Witalność), tarcza (Wytrzymałość), księga z gwiazdą (Intelekt), głowa sowy (Mądrość), oko (Percepcja) i płomień (Wola). Mają 32 × 32 i wszędzie stoją w tej wielkości, żeby piksele były równe.
 
+## Odzysk HP Kleryka po walce: najwyżej 100% (0.8.67, 23.12.2026)
+
+Gracz pokazał Mądrość 787, która „daje” +157,4% odzysku HP po walce, i zaproponował, żeby nadwyżka ponad 100% dawała obrażenia albo obronę. Odzysk to część brakującego HP, która wraca po wygranej walce na wyprawie, i walka zawsze liczyła go najwyżej w całości. Za dużo pokazywały tylko Statystyki, a strzałki przy przedmiotach chwaliły Mądrość, która tu już nic nie dawała. Teraz `combatValues` (`src/engine/preview.js`) kończy na 100%, a opis Mądrości mówi o tej granicy. Nadwyżka nie jest zamieniana na nic innego, bo ta sama Mądrość już daje Klerykowi obrażenia, leczenie, osłony i manę.
+
+Sam przelicznik (1% za 5 punktów, `recovery.perWisdom`) jest starszy niż zmiana statystyk: w 0.8.63 Kleryk też przekraczał 100% od około 60. poziomu. Od tego poziomu po każdej wygranej walce wraca więc do pełnego HP. Czy to sprawiedliwe wobec innych klas, sprawdza pomiar całego balansu.
+
+Na tym samym zrzucie kółko czatu zasłaniało „Zatwierdź” przy rozdawaniu punktów. Teraz staje nad paskiem z tym przyciskiem.
+
 ## Wierzchowce w kawałkach zaraz po wydaniu (0.8.65, 23.12.2026)
 
 Gracze zgłosili po 0.8.64 konie pocięte na kawałki (autor: „u wielu osób jest to zgłoszenie z animacjami”). Telefon trzyma obrazki gry i po wydaniu pierwszy raz pokazuje jeszcze stary (`src/client/_headers`, `stale-while-revalidate`), a 0.8.64 dała wierzchowcom nowe arkusze z inną liczbą i wielkością klatek pod tymi samymi adresami. Nowa gra cięła więc stary arkusz nowymi liczbami, aż do ponownego otwarcia gry.

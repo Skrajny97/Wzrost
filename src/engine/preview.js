@@ -56,7 +56,10 @@ export function combatValues(character, equipped, content) {
     maxHp: unit.maxHp,
     mana: unit.maxMana,
     regen: regenPerMinute(unit.maxHp, totals.vitality, content),
-    recovery: unit.recovery,
+    // Never over the whole of the missing HP, as in the fights (hunt.js): a
+    // Kleryk's Mądrość gives more than that from about level 60, and neither
+    // the Statystyki nor an item's verdict may count what gives nothing.
+    recovery: Math.min(1, unit.recovery),
     // The evolution skills' strength from the evolution's stat (986 B).
     skillPower: unit.skillPower ?? 1,
     // The share more the healing and mana potions restore, from Mądrość

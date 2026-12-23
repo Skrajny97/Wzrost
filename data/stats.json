@@ -38,7 +38,7 @@
     "id": "wisdom",
     "name": "Mądrość",
     "accusative": "Mądrość",
-    "combat": "Od 25. poziomu Twoje ciosy, leczenie i osłony są mocniejsze, z każdym punktem o tyle samo. Maks. mana: 5 za każdy punkt. Niektóre czary leczące (te, które mają Mądrość w opisie) przywracają więcej HP. Mikstury leczenia i many: +1% za każde 20 pkt, najwyżej +50%. Kleryk: odzysk HP po wygranej walce na wyprawie +1% za każde 5 pkt. Niektóre przywołańce mają więcej HP.",
+    "combat": "Od 25. poziomu Twoje ciosy, leczenie i osłony są mocniejsze, z każdym punktem o tyle samo. Maks. mana: 5 za każdy punkt. Niektóre czary leczące (te, które mają Mądrość w opisie) przywracają więcej HP. Mikstury leczenia i many: +1% za każde 20 pkt, najwyżej +50%. Kleryk: odzysk HP po wygranej walce na wyprawie +1% za każde 5 pkt, razem najwyżej 100%. Niektóre przywołańce mają więcej HP.",
     "events": "Intencje zwierząt i duchów lasu."
   },
   {

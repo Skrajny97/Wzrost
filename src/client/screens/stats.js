@@ -2,6 +2,7 @@
 // points (chosen here, sent together with "Zatwierdź") and combat values,
 // with the Parametry dodatkowe window behind them.
 
+import { updateChatBubble } from '../chat-bubble.js';
 import { scrollArt } from '../art.js';
 import { cultivationBonusText } from '../cultivation.js';
 import { fill, h, icon } from '../dom.js';
@@ -330,6 +331,8 @@ export function mountStats(container) {
       combatValues(character),
       pendingTotal > 0 && pendingBar(pendingTotal),
     );
+    // The round chat button goes up over the bar with „Zatwierdź”.
+    updateChatBubble();
   }
 
   // Before the first evolution, the class waiting at it for its skills or

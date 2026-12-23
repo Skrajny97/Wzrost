@@ -1806,6 +1806,18 @@ describe('stat previews', () => {
     const cleric = statShares(newCharacter('cleric'), kit('cleric'), content);
     assert.ok(cleric.wisdom.recovery > 0 && cleric.wisdom.mana > 0);
   });
+
+  test("a Kleryk's HP back after a fight is never told as more than the whole of the missing", () => {
+    // 787 of Mądrość gave „+157,4%” on the Statystyki (a player, 23.12.2026),
+    // and an item with more of it was judged better for nothing.
+    const wise = { ...newCharacter('cleric', { level: 64, classLevel: 64 }), points: { strength: 0, dexterity: 0, vitality: 0, endurance: 0, intellect: 0, wisdom: 900, perception: 0, will: 0 } };
+    assert.ok(playerCombatant({ character: wise, equipped: kit('cleric'), name: 'x' }, content).recovery > 1);
+    assert.equal(combatValues(wise, kit('cleric'), content).recovery, 1);
+    const none = combatValues({ ...wise, points: { ...wise.points, wisdom: 0 } }, kit('cleric'), content).recovery;
+    assert.ok(none < 1);
+    const { recovery } = statShares(wise, kit('cleric'), content).wisdom;
+    assert.ok(recovery > 0 && recovery < 1, String(recovery));
+  });
 });
 
 describe('Parametry dodatkowe', () => {
