@@ -926,8 +926,23 @@ export const SPRITES = {
       [148.5, 37, 19, 27],
     ],
     gateway: [84, 100, 48, 45],
-    // The Skrzynia Bestii beside the arch, in the Leże alone.
-    chest: [146.5, 100, 20, 18],
+  },
+  // The same week in the Leże Bestii (GUILD_DEN): its own scene of grey
+  // stone, with the Skrzynia Bestii beside the arch (`chest`).
+  den: {
+    width: 168,
+    height: 112,
+    ids: ['scene', 'dusk'],
+    niches: [
+      [16.5, 37, 20, 27],
+      [43, 37, 20, 27],
+      [71, 37, 21, 27],
+      [100, 37, 21, 27],
+      [128, 37, 20, 27],
+      [154.5, 37, 20, 27],
+    ],
+    gateway: [85, 101, 48, 45],
+    chest: [150.5, 100, 20, 18],
   },
   // The square scenes of a screen's doors (the Walka's five parts,
   // combat-modes.js; the author: „Kwadraty przenoszące do danego modułu,

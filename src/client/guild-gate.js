@@ -2,7 +2,8 @@
 // "Brama Wypraw: tydzień bossów"), in place of the Wyprawa Gildii's route on
 // the same tab (guild-expedition.js) where the answer has a `gate`. One
 // painted scene, as the Komora Czasu (hermit.js): the Brama at dusk with a
-// niche for each day's boss and the gateway for the Nemezis (SPRITES.gate).
+// niche for each day's boss and the gateway for the Nemezis (SPRITES.gate, in
+// the Leże Bestii SPRITES.den).
 // A boss that stands is in its niche, one still to come a shadow, a beaten
 // one's niche empty with a small mark, or with its chest until it is
 // opened. The place picked is the one the torches light; nothing else on
@@ -270,10 +271,10 @@ export function mountGuildGate(container, first) {
     const { gate, den, texts } = view;
     const byChest = chestShown();
     const on = byChest ? null : shown();
-    const { niches, gateway, chest: corner } = SPRITES.gate;
+    const { niches, gateway, chest: corner } = den ? SPRITES.den : SPRITES.gate;
     const placeOf = (boss) => (boss.weekly ? gateway : niches[boss.stage - 1]);
     const [x, y, , height] = on ? placeOf(on) : gateway;
-    const light = byChest ? { '--x': corner[0], '--y': corner[1] - corner[3] / 2, '--light': 26 } : on ? { '--x': x, '--y': y - height / 2, '--light': on.weekly ? 58 : 27 } : { '--x': 84, '--y': 60, '--light': 0 };
+    const light = byChest ? { '--x': corner[0], '--y': corner[1] - corner[3] / 2, '--light': 26 } : on ? { '--x': x, '--y': y - height / 2, '--light': on.weekly ? 58 : 27 } : { '--x': gateway[0], '--y': 60, '--light': 0 };
     return h(
       'div',
       { class: 'gate-scene', vars: { '--dusk': `url("${gateArt('dusk', Boolean(den))}")`, '--lit': `url("${gateArt('scene', Boolean(den))}")`, ...Object.fromEntries(Object.entries(light).map(([name, value]) => [name, String(value)])) }, 'data-guide': 'guild-gate-week' },
