@@ -69,8 +69,10 @@ describe('the challenge in the engine', () => {
 
   test('less HP back after each won fight, and less rest on a long exploration, from the challenge\'s level', () => {
     const warrior = (level) => playerCombatant({ character: newCharacter('warrior', { level, classLevel: level }), equipped: [], name: 'Mira' }, content);
-    close(warrior(from - 1).recovery, content.balance.hunt.recoveryAfterFight);
-    close(warrior(from).recovery, challenge.recoveryAfterFight);
+    // (A Wojownik's few points of Mądrość at the start add a hair to it.)
+    const about = (value, wanted) => assert.ok(value >= wanted && value < wanted + 0.01, `${value} vs ${wanted}`);
+    about(warrior(from - 1).recovery, content.balance.hunt.recoveryAfterFight);
+    about(warrior(from).recovery, challenge.recoveryAfterFight);
     // The cleric's own recovery stays on top of it.
     const cleric = playerCombatant({ character: newCharacter('cleric', { level: from, classLevel: from }), equipped: [], name: 'Lea' }, content);
     assert.ok(cleric.recovery > challenge.recoveryAfterFight);

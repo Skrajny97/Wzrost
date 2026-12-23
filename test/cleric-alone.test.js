@@ -63,28 +63,21 @@ import { content } from './helpers/content.js';
 const english = JSON.parse(readFileSync(new URL('../data/en/evolutions.json', import.meta.url), 'utf8'));
 const englishTexts = JSON.parse(readFileSync(new URL('../data/en/texts.json', import.meta.url), 'utf8'));
 
+const paramOf = (key) => Object.fromEntries(content.evolutions.filter((one) => one.trait?.params?.[key] !== undefined).map((one) => [one.id, one.trait.params[key]]));
 // The share of more damage alone, by form: none on the Inkwizytor's line,
-// none on the first forms.
-const SHARES = {
-  'miracle-worker': 0.25,
-  'high-priest': 0.25,
-  saint: 1.25,
-  prophet: 1.25,
-  archangel: 2,
-  seer: 1.5,
-  seraph: 4,
-  'all-seeing': 1.5,
-};
+// none on the first forms, and since 23.12.2026 at most as much again (up to
+// four times before): past the first levels hardly anybody goes alone (the
+// author: „samotnie to prawie nigdy poza Wieżą Solo oraz Areną”).
+const SHARES = paramOf('alone');
 // Leczenie razi (1487 B): the share of the HP given back by the form's own
 // healing that strikes a foe, by form: the Uzdrowiciel's line alone. Since
-// #414 in halves up to six times, never less than in the form before: the
-// census's tuning on the live characters and the model's (0.7.90).
-const SMITES = { 'miracle-worker': 1, saint: 2, archangel: 3, seraph: 4 };
+// #414 never less than in the form before.
+const SMITES = paramOf('aloneSmite');
 // How the trait's text says it.
 const SMITE_PL = { 0.5: 'połowę tego, co przywróciło', 1: 'tyle HP, ile przywróciło', 1.5: 'półtora raza tyle, ile przywróciło', 2: 'dwa razy tyle, ile przywróciło', 2.5: 'dwa i pół raza tyle, ile przywróciło', 3: 'trzy razy tyle, ile przywróciło', 3.5: 'trzy i pół raza tyle, ile przywróciło', 4: 'cztery razy tyle, ile przywróciło', 4.5: 'cztery i pół raza tyle, ile przywróciło', 5: 'pięć razy tyle, ile przywróciło', 5.5: 'pięć i pół raza tyle, ile przywróciło', 6: 'sześć razy tyle, ile przywróciło' };
 const SMITE_EN = { 0.5: 'half the HP restored', 1: 'the HP restored', 1.5: 'one and a half times the HP restored', 2: 'twice the HP restored', 2.5: 'two and a half times the HP restored', 3: 'three times the HP restored', 3.5: 'three and a half times the HP restored', 4: 'four times the HP restored', 4.5: 'four and a half times the HP restored', 5: 'five times the HP restored', 5.5: 'five and a half times the HP restored', 6: 'six times the HP restored' };
 // Ciosy leczą (1489 B): the share of what the form deals that heals it.
-const STEALS = { 'demon-slayer': 0.2, prophet: 0.15, 'heaven-avenger': 0.1 };
+const STEALS = paramOf('aloneSteal');
 // The part of both beside companions and beside other players' echoes.
 const PARTS = { companions: 0.5, players: 0.25 };
 // 1709 A (12.12.2026): against players, in the duels, all three traits work
@@ -136,11 +129,15 @@ const ownBlows = (result, id = 'a0') => result.events.filter((event) => event.ac
 
 describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12.2026)', () => {
   test('the data: the share by form, and the sentence at the end of each trait, in Polish and in English', () => {
-    const forms = content.evolutions.filter((one) => one.trait?.params?.alone !== undefined);
-    assert.deepEqual(Object.fromEntries(forms.map((one) => [one.id, one.trait.params.alone])), SHARES);
-    for (const one of forms) assert.equal(one.classId, 'cleric', one.id);
-    assert.deepEqual(Object.fromEntries(content.evolutions.filter((one) => one.trait?.params?.aloneSmite !== undefined).map((one) => [one.id, one.trait.params.aloneSmite])), SMITES);
-    assert.deepEqual(Object.fromEntries(content.evolutions.filter((one) => one.trait?.params?.aloneSteal !== undefined).map((one) => [one.id, one.trait.params.aloneSteal])), STEALS);
+    assert.deepEqual(Object.keys(SHARES).sort(), ['all-seeing', 'archangel', 'high-priest', 'miracle-worker', 'prophet', 'saint', 'seer', 'seraph']);
+    assert.deepEqual(Object.keys(SMITES).sort(), ['archangel', 'miracle-worker', 'saint', 'seraph']);
+    assert.deepEqual(Object.keys(STEALS).sort(), ['demon-slayer', 'heaven-avenger', 'prophet']);
+    for (const [id, share] of Object.entries(SHARES)) {
+      const { classId, from } = content.evolutionsById[id];
+      assert.equal(classId, 'cleric', id);
+      assert.ok(share > 0 && share <= 1, `${id}: ${share}`);
+      assert.ok(share >= (SHARES[from] ?? 0) && (SMITES[id] ?? 0) >= (SMITES[from] ?? 0), `${id} has no less than ${from}`);
+    }
     for (const [id, share] of Object.entries(SHARES)) {
       const percent = Math.round(share * 100);
       const smite = SMITES[id];

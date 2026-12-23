@@ -23,7 +23,6 @@ import {
   gradeSteps,
   knownStack,
   mostPotions,
-  healingParts,
   potionHerbs,
   potionIngredients,
   potionPrice,
@@ -347,9 +346,8 @@ export async function drinkPotion(context) {
     if (player.activity?.kind === 'hunt') requireIdle(player, now);
     const { hp, maxHp, combatant } = currentHp(player, now);
     if (hp >= maxHp) throw new ApiError(409, 'full_hp', 'Postać ma pełne HP.');
-    // As much in all as in a fight, more with Mądrość (healingParts), and
-    // here at once.
-    const healed = Math.min(maxHp - hp, Math.round(healingParts(potion.effect.heal, combatant.potionBonus ?? 0, content()).share * maxHp));
+    // With Mądrość's share more, as in the fights (potionBonus, combatant.js).
+    const healed = Math.min(maxHp - hp, Math.round(potion.effect.heal * (1 + (combatant.potionBonus ?? 0)) * maxHp));
     // Resting goes on from the HP the potion gave.
     also = { sql: 'hp = ?, hp_at = ?', binds: [hp + healed, now] };
     text = say(texts, 'drunkHeal', 0, { potion: potion.counted[0], amount: healed });

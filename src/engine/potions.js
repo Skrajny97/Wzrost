@@ -33,34 +33,6 @@ import { countedForm } from './text.js';
 export const FIGHT_KINDS = ['heal', 'mana', 'cure', 'revive'];
 export const TIMED_KINDS = ['speed', 'armor', 'damage', 'focus', 'poison', 'ward', 'curse', 'wounds'];
 
-// The share of the maximum HP or mana a potion gives back in all: more by
-// its drinker's Mądrość, as the Statystyki say (`bonus`, combatant.js
-// potionBonus), at most the whole.
-/**
- * @param {number} amount
- * @param {number} bonus
- */
-export const potionShare = (amount, bonus) => Math.min(1, amount * (1 + bonus));
-
-// What a healing potion gives back, in shares of the drinker's maximum HP:
-// `share` in all; in a fight at most potionUse.atOnce at once (`now`)
-// and the rest in even parts (`later`) over its next `moves` moves, so that
-// no potion lifts anyone by most of its HP in one gulp (the author,
-// 23.12.2026: „nawet leczenie powyżej 50% wydaje się absurdalne. A wystarczy
-// tak naprawdę zrobić częstsze a mniejsze leczenie i tyle”).
-/**
- * @param {number} amount
- * @param {number} bonus
- * @param {Content} content
- */
-export function healingParts(amount, bonus, content) {
-  const { atOnce, restMoves } = content.potionUse;
-  const share = potionShare(amount, bonus);
-  const now = Math.min(share, atOnce);
-  const moves = share > now ? restMoves : 0;
-  return { share, now, later: moves > 0 ? (share - now) / moves : 0, moves };
-}
-
 // The kind of a potion that works by itself in fights, or null for one drunk
 // from the bag.
 /** @param {Potion} potion */

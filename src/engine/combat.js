@@ -180,7 +180,6 @@
 
 import { damageOf } from './damage-kinds.js';
 import { armorPierce, cappedChance, critChance, reduction, spellPower } from './formulas.js';
-import { healingParts, potionShare } from './potions.js';
 import { ACTIVE_KINDS, START_KINDS, STANCE_KINDS, WOUND_KINDS } from './skills.js';
 import { say, word } from './text.js';
 
@@ -380,7 +379,6 @@ const duelBlow = (/** @type {any} */ unit) => unit.blow ?? 1;
  */
 export function simulateFight({ allies, enemies, rng, content, record = false, trait = null, ambush = false, maxActions = null, even = false, soloBonus = true, duel = null }) {
   const balance = content.balance;
-  const manaPerMove = /** @type {any} */ (balance.combat).manaPerMove ?? 0;
   // The share of a summoner's summons' blows and poison in a players' duel
   // (`duel.summonPower`, 1711 A): its form's stage up to
   // `duel.summonStages` (all stages where the rules name none), 1 outside
@@ -617,9 +615,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // and has not drunk yet in this fight; of the cures the one for the effect
   // `cures` (an antidote for Zatrucie, the burn brew for Oparzenie), each
   // once a fight. Gives whether it drank. A healing or mana potion restores
-  // its share of the maximum HP or mana, more with the unit's Mądrość
-  // (`potionBonus`, combatant.js); a strong healing one goes on over the
-  // unit's next moves (healingParts, sip).
+  // its share of the maximum HP or mana, a share more with the unit's
+  // Mądrość (`potionBonus`, combatant.js).
   const drink = (/** @type {Unit} */ unit, /** @type {string} */ kind, /** @type {number} */ t, /** @type {string | null} */ cures = null) => {
     const potion = kind === 'cure' ? unit.potions?.cure?.[/** @type {string} */ (cures)] : unit.potions?.[kind];
     const once = kind === 'cure' ? `${unit.id}:cure:${cures}` : `${unit.id}:${kind}`;
@@ -629,10 +626,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     drinkers.push(unit.id);
     const vars = { actor: unit.name, potion: potion.accusative };
     const potionTexts = content.potionUse.texts;
+    const power = 1 + (unit.potionBonus ?? 0);
     if (kind === 'heal') {
-      const { now, later, moves } = healingParts(potion.amount, unit.potionBonus ?? 0, content);
-      const amount = mend(unit, now * unit.maxHp);
-      if (moves > 0) unit.sips = { potion: potion.id, share: later, left: moves };
+      const amount = mend(unit, potion.amount * power * unit.maxHp);
       log(() => ({ t, kind: 'potion', effect: 'heal', actor: unit.id, target: unit.id, potion: potion.id, amount, hp: unit.hp, text: say(potionTexts, 'drinkHeal', actions, { ...vars, amount }) }));
     } else if (kind === 'cure') {
       // The effect goes and stays off to the end of the fight.
@@ -646,21 +642,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       log(() => ({ t, kind: 'potion', effect: 'revive', actor: unit.id, target: unit.id, potion: potion.id, amount, hp: unit.hp, text: say(potionTexts, 'drinkRevive', actions, { ...vars, amount }) }));
     } else {
       const before = unit.mana;
-      unit.mana = Math.min(unit.maxMana ?? 0, unit.mana + Math.round(potionShare(potion.amount, unit.potionBonus ?? 0) * (unit.maxMana ?? 0)));
+      unit.mana = Math.min(unit.maxMana ?? 0, unit.mana + Math.round(potion.amount * power * (unit.maxMana ?? 0)));
       const amount = unit.mana - before;
       log(() => ({ t, kind: 'potion', effect: 'mana', actor: unit.id, target: unit.id, potion: potion.id, amount, hp: unit.hp, text: say(potionTexts, 'drinkMana', actions, { ...vars, amount }) }));
     }
     return true;
-  };
-
-  // What is left of a healing potion drunk (healingParts): one part at the
-  // start of each of the drinker's next moves, or all of it at once
-  // (`parts`) as a won fight ends, so that nothing of the potion is lost.
-  const sip = (/** @type {Unit} */ unit, /** @type {number} */ t, parts = 1) => {
-    const { potion, share, left } = unit.sips;
-    unit.sips = left > parts ? { ...unit.sips, left: left - parts } : null;
-    const amount = mend(unit, share * Math.min(parts, left) * unit.maxHp);
-    if (amount > 0) log(() => ({ t, kind: 'drain', actor: unit.id, target: unit.id, amount, hp: unit.hp, text: say(content.potionUse.texts, 'sipHeal', actions, { actor: unit.name, potion: content.potionsById[potion].name, amount }) }));
   };
 
   // A healing potion the moment HP falls below the player's mark.
@@ -2835,16 +2821,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       if (foe.potions?.heal) healPotion(foe, t);
       if (foe.rally) rally(foe, t);
     }
-    // Each own move gives back a share of the maximum mana (`manaPerMove`,
-    // 23.12.2026: without it everybody's skills ended after some 35 of the
-    // 195 moves of a long fight); a trait's own share stands in its place
-    // (Arkana's and those that grew from it).
-    if (actor.feat?.regen) actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.round((actor.maxMana ?? 0) * actor.feat.regen));
-    else if (manaPerMove > 0 && (actor.maxMana ?? 0) > 0) {
-      // Whole points, as many over the moves as the share gives.
-      const back = manaPerMove * (actor.maxMana ?? 0);
-      actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.floor((actor.moves + 1) * back) - Math.floor(actor.moves * back));
-    }
+    if (actor.feat?.kind === 'arcana') actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.round((actor.maxMana ?? 0) * actor.feat.regen));
     // Harmonia żywiołów: the elements of the unit's last move count from now.
     if (actor.harmony) {
       for (const element of actor.harmony.fresh) actor.harmony.used.add(element);
@@ -3148,7 +3125,6 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const enemiesLeft = alive.some((unit) => unit.side === 'enemy');
     const alliesLeft = alive.some((unit) => unit.side === 'ally');
     if (!enemiesLeft || !alliesLeft || actions >= actionLimit) {
-      for (const unit of alive) if (unit.sips) sip(unit, events.at(-1)?.t ?? 0, unit.sips.left);
       return {
         // null: the fight dragged on for too long and the allies withdrew.
         won: !enemiesLeft ? true : !alliesLeft ? false : null,
@@ -3183,7 +3159,6 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // freezes a little at the start of each of its moves.
     if (evolving && actor.hp > 0 && isChilled(actor)) frostbite(actor, t);
     if (actor.hp <= 0) continue;
-    if (actor.sips) sip(actor, t);
     // Wężowa Panna (a creature's `regen`): her spring heals her a little at
     // the start of each of her moves.
     if (actor.regen && actor.hp < actor.maxHp) {
