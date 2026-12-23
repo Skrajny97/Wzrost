@@ -1,0 +1,35 @@
+# Whether the Moc tells which item is better, form by form
+# (tools/moc-check.mjs), a job for each stage. Run on a push of the tool to
+# the work branch, and again with "Re-run" later. Only the game's data and
+# the engine: nothing of a player.
+name: Czy Moc mówi prawdę
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/moc-check.mjs, .github/workflows/moc-check.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  moc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: [1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Przedmioty według Mocy i naprawdę
+        env:
+          STAGE: ${{ matrix.stage }}
+          ITEMS: 240
+        run: node tools/moc-check.mjs
