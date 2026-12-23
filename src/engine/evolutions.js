@@ -21,6 +21,7 @@
 
 import { isWise, playerCombatant } from './combatant.js';
 import { gearKey, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
+import { weaponStatsOf } from './side-stats.js';
 import { pointsLeft, skillParams, skillText, skillsBlock } from './skills.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -270,7 +271,13 @@ export function atOnceOf(evolution, character, equipped, content) {
   /** @param {Character} one */
   const hpOf = (one) => playerCombatant(/** @type {any} */ ({ character: one, equipped, name: '' }), content).maxHp;
   const [was, key] = [character, taken].map((one) => gearKey(one.classId, one.evolution, content));
-  const same = weaponScalingOf(key, content) === weaponScalingOf(was, content) && statDamageOf(key, content) === statDamageOf(was, content);
+  // The stat the weapons hit with is told by their families too, not by the
+  // line's own `scaling` alone: the Nekromanta's staffs hit with Intelekt and
+  // the Truciciel's daggers with Zręczność, and neither form names a scaling,
+  // so the card promised „siła ciosów +6%” for blows that fall by four fifths
+  // until the dagger gives way to a staff (the audit of 23.12.2026).
+  const hitsWith = (/** @type {string} */ one) => weaponStatsOf(one, content).join();
+  const same = weaponScalingOf(key, content) === weaponScalingOf(was, content) && hitsWith(key) === hitsWith(was) && statDamageOf(key, content) === statDamageOf(was, content);
   const blow = same ? weaponShareOf(taken.evolution, content) / weaponShareOf(character.evolution, content) - 1 : 0;
   return { hp: [hpOf(character), hpOf(taken)], blow: Math.max(0, Math.round(blow * 100) / 100) };
 }

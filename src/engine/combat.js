@@ -3159,6 +3159,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (actor === lastActor && streak >= tuning.maxConsecutiveMoves) {
       actor = earliest(alive.filter((unit) => unit !== actor)) ?? actor;
     }
+    /** @type {{ actor: Unit | null, streak: number }} */
     const ran = { actor: lastActor, streak };
     streak = actor === lastActor ? streak + 1 : 1;
     lastActor = actor;
