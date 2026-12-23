@@ -604,7 +604,8 @@ const SHEETS = {
     { name: 'Parametry dodatkowe', tap: '.combat-extra', ready: `h2.sheet-title:text-is("${said('Parametry dodatkowe')}")`, words: true },
     // "Rozdaj ręcznie" with the points typed in beside each stat (20.11.2026),
     // or "Rozdaj suwakami" where STATS_BY_HAND is on (stat-points.js).
-    { name: 'Rozdaj ręcznie', anew: true, tap: '.stat-actions > .button:nth-child(2)', ready: '.manual-list > .manual-stat:first-child .manual-input, .sheet--points > .sheet-body > .points-list > .points-stat:first-child .points-input', words: true },
+    // Not in the simplified mode, which gives the points itself.
+    { name: 'Rozdaj ręcznie', byHand: true, anew: true, tap: '.stat-actions > .button:nth-child(2)', ready: '.manual-list > .manual-stat:first-child .manual-input, .sheet--points > .sheet-body > .points-list > .points-stat:first-child .points-input', words: true },
   ],
   // The entry with the long address, unfolded on the page itself (`within`),
   // with no window over it.
@@ -1376,8 +1377,9 @@ async function main() {
       await view.waitForTimeout(1500);
     }
     await settle(view);
-    // A step only for a phone's layout (`phone`) or a computer's (`desktop`).
-    const fits = (step) => typeof step === 'string' || ((!step.phone || size.mobile) && (!step.desktop || !size.mobile));
+    // A step only for a phone's layout (`phone`) or a computer's (`desktop`),
+    // or not for the simplified mode (`byHand`).
+    const fits = (step) => typeof step === 'string' || (!(SIMPLE && step.byHand) && (!step.phone || size.mobile) && (!step.desktop || !size.mobile));
     for (const screen of SCREENS) {
       await view.goto(`${BASE}/${screen}`);
       await view.waitForTimeout(1500);
