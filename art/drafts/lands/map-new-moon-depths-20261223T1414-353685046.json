@@ -1,0 +1,14 @@
+{
+  "id": "map-new-moon-depths",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, a wide wild land seen from high above at an angle, like the painted world map of an old strategy game, at night: the darkest depths of an ancient pine forest on a moonless night: a deep dark ravine curving through the middle, huge old pines hung with grey lichen on its sides, faintly glowing green rotten logs lying here and there, small black clearings, a few tiny leaning crosses far in the upper left, the land itself is calm, open and low in contrast everywhere so that round icons can lie on it, no single big object in the middle, no roads, no paths, no buildings, no icons, no markers, the scene fills the whole canvas edge to edge, muted dark palette of black-blues, deep pine greens and a faint green glow, no text, no border, no frame, no people, no animals",
+  "style": "src/client/art/lands/new-moon-depths.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
