@@ -498,7 +498,7 @@ export function mountGuildMap(container) {
     play(0);
     openSheet(
       h('h2', { class: 'sheet-title', text: filled(trip.won ? texts.won : texts.lost, { place: name }) }),
-      five?.did && h('p', { class: 'gmap-sheet-line', text: filled(texts.did, { deed: five.did }) }),
+      five?.won && (five.did || !isDoor(five.place)) && h('p', { class: 'gmap-sheet-line', text: five.did ? filled(texts.did, { deed: five.did }) : texts.usual }),
       h(
         'ul',
         { class: 'gmap-chairs' },
