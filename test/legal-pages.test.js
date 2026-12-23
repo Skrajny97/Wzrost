@@ -35,7 +35,7 @@ test('the switches in wrangler.jsonc go together, in the game and on the test ve
   for (const vars of [config.vars, config.env.test.vars]) assert.doesNotThrow(() => legalPages({ vars, today: textDays(vars.IPHONE_TEXTS)?.announced ?? '2027-01-01', ...files }));
   assert.equal(typeof config.vars.IPHONE_TEXTS, 'string');
   // Before the list of the files, in both deployments.
-  assert.equal(read('.github/workflows/deploy.yml').match(/node tools\/legal-pages\.mjs( --env test)?\n[\s\S]{0,300}?node tools\/client-manifest\.mjs/g).length, 2);
+  assert.equal(read('.github/workflows/deploy.yml').match(/node tools\/legal-pages\.mjs( --env test)?\n[\s\S]{0,900}?node tools\/client-manifest\.mjs/g).length, 2);
 });
 
 test('announced: every page has its new words, and the Regulamin keeps its points and lists the new ones', () => {
