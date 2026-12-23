@@ -45641,9 +45641,9 @@ button.siege-tag {
    on a phone over the film's closed curtain, on a computer beside it, where
    a big snowflake waits in its place while the film plays. */
 .sheet.sheet--wigilia {
-  --wigilia-film-h: calc(96dvh - 160px - env(safe-area-inset-bottom, 0px));
+  --wigilia-film-h: calc(min(96dvh, 100dvh - env(safe-area-inset-top, 0px)) - 160px - env(safe-area-inset-bottom, 0px));
   max-height: 96vh;
-  max-height: 96dvh;
+  max-height: min(96dvh, 100dvh - env(safe-area-inset-top, 0px));
   border-top-color: var(--gold);
   background:
     radial-gradient(120% 45% at 50% 0%, rgba(217, 180, 90, 0.16), transparent 70%),
@@ -46065,9 +46065,9 @@ button.siege-tag {
    two days: all of it on one screen of a phone, without scrolling. */
 .sheet.sheet--newyear {
   --newyear-scale: 3;
-  --newyear-sky: clamp(236px, calc(96dvh - 366px - env(safe-area-inset-bottom, 0px)), 420px);
+  --newyear-sky: clamp(236px, calc(min(96dvh, 100dvh - env(safe-area-inset-top, 0px)) - 366px - env(safe-area-inset-bottom, 0px)), 420px);
   max-height: 96vh;
-  max-height: 96dvh;
+  max-height: min(96dvh, 100dvh - env(safe-area-inset-top, 0px));
   border-top-color: var(--gold);
   background:
     radial-gradient(120% 40% at 50% 0%, rgba(217, 180, 90, 0.16), transparent 70%),
@@ -51818,7 +51818,7 @@ button.ranking-guild {
    player's. */
 .sheet--points {
   max-height: 94vh;
-  max-height: 94dvh;
+  max-height: min(94dvh, 100dvh - env(safe-area-inset-top, 0px));
 }
 
 .sheet--points .sheet-body {
@@ -52317,14 +52317,17 @@ button.ranking-guild {
   margin: 0;
 }
 
-/* The one-time request and its sliders fill the screen. */
+/* The one-time request and its sliders fill the screen. In the iPhone app
+   the page runs under the clock, where nothing can be tapped: that strip is
+   the window's edge, so that nothing scrolls into it either. */
 .sheet.sheet--forced {
   inset: 0;
   width: 100%;
   max-width: none;
   height: 100%;
   max-height: none;
-  border: 0;
+  border: 0 solid var(--bg);
+  border-top-width: env(safe-area-inset-top, 0px);
   border-radius: 0;
   background-color: var(--bg);
   background-image:

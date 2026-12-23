@@ -905,7 +905,8 @@
     "brotherhoods-glade": {
       "text": [
         "Beyond the Crossroads lies the glade of the four Brotherhoods: the Herbalists, the Smiths, the Hunters and the Merchants. Four masters and a few others live here, and more will come with time. From today you have a say in who works where."
-      ]
+      ],
+      "voice": "audio/narration/en/brotherhoods-glade.mp3"
     },
     "brotherhoods-rooms": {
       "text": [
@@ -914,8 +915,10 @@
       "desktop": {
         "text": [
           "Every room works for the house, for you or for the Merchants' wagon. Click a room and choose. The house has to eat too, so leave it the Kitchen to begin with."
-        ]
-      }
+        ],
+        "voice": "audio/narration/en/brotherhoods-rooms-desktop.mp3"
+      },
+      "voice": "audio/narration/en/brotherhoods-rooms.mp3"
     },
     "brotherhoods-people": {
       "text": [
@@ -925,7 +928,8 @@
     "brotherhoods-oak": {
       "text": [
         "When you see a speech bubble over somebody, they want something from you. The more people like you, the faster the oak grows. For its acorns you choose privileges that work in the whole game."
-      ]
+      ],
+      "voice": "audio/narration/en/brotherhoods-oak.mp3"
     },
     "brotherhoods-hunting-ground": {
       "text": [
