@@ -18,7 +18,7 @@
       "nameFemale": "Gladiator",
       "strong": "Does best when there are many enemies.",
       "weak": "Does worse against great bosses.",
-      "style": { "text": "You have a Warrior's armour, and speed and dodge on top of it, so a duel with you is hard to win. Every enemy you defeat gives you strength, and there is only one Gate boss." },
+      "style": { "text": "Thanks to your speed and dodge, a duel with you is hard to win. You hit harder with every enemy you defeat, but on lone explorations and in the Expedition Gate there are too few enemies for that." },
       "trait": {
         "name": "Spectacle",
         "text": "Every enemy defeated gives +5% damage until the end of the fight, up to +25%.",
@@ -42,7 +42,7 @@
       "nameFemale": "Sniper",
       "strong": "Starts a fight strongly and does best against one enemy.",
       "weak": "Does worse against many enemies at once.",
-      "style": { "text": "A single shot of yours deals huge damage, so you do best against a great boss. You neither heal nor shield your allies, so in the Pact Tower you help them less than others do." },
+      "style": { "text": "Your shots deal huge damage to a single enemy, so you do best against the Gate's bosses. You neither heal nor shield your allies, so in the Pact Tower you help them less than others do." },
       "trait": {
         "name": "Cold Blood",
         "text": "Critical hits deal 25% more, and the first shot of a fight is always critical.",
@@ -66,7 +66,7 @@
       "nameFemale": "Huntress",
       "strong": "Stops a dangerous enemy and hunts beasts and birds well.",
       "weak": "Deals less damage.",
-      "style": { "text": "You hurt beasts and birds more than anyone else does, and on explorations you meet many of them. There are none in the Arena, and few among the Gate bosses." },
+      "style": { "text": "You hurt beasts and birds more than anyone else does, and on explorations you meet them often. There are none in the Arena, and few among the Gate's bosses." },
       "trait": {
         "name": "Tracker",
         "text": "+10% damage against beasts and birds, and 10% more materials from creatures.",
@@ -113,7 +113,7 @@
       "nameFemale": "Healer",
       "strong": "Heals the whole party and once a fight raises a fallen ally.",
       "weak": "Deals little damage.",
-      "style": { "text": "You heal yourself in a fight, so you last through even the longest explorations. But you deal less damage than others, and damage decides duels and boss fights." },
+      "style": { "text": "You heal yourself in a fight, so you last through even the longest explorations. But you deal less damage than others to your Arena rivals and to the Gate's bosses." },
       "trait": {
         "name": "Caretaker",
         "text": "Healing removes one harmful effect, such as Poison. The heal removes the effect at the moment a healing skill is used.",
@@ -125,7 +125,7 @@
       "nameFemale": "Inquisitor",
       "strong": "Burns every enemy, spirits and demons the most.",
       "weak": "Does not heal or strengthen the party.",
-      "style": { "text": "You hurt spirits and demons more than anyone else does, and every week at least two of them are Gate bosses. You neither heal nor strengthen your party, so in the Arena you help it less than others do." },
+      "style": { "text": "You hurt spirits and demons more than anyone else does, and every week at least two of them are the Gate's bosses. In the Arena you fight other players, so that advantage is gone." },
       "trait": {
         "name": "Zeal",
         "text": "Sacred damage is 20% higher, and 40% higher against spirits.",
@@ -149,7 +149,7 @@
       "nameFemale": "Assassin",
       "strong": "Quickly finishes off a single enemy, even one at the back.",
       "weak": "Does worse against many enemies at once.",
-      "style": { "text": "You defeat enemies quickly and without anyone's help. You neither heal nor shield your allies, so in a party you count for less than on your own." },
+      "style": { "text": "You quickly defeat enemies one after another and need no help with it, so the Solo Tower suits you well. You neither heal nor shield your allies, so in a party you help less than others do." },
       "trait": {
         "name": "Deadly Precision",
         "text": "Critical hits deal 30% more, and a poisoned target takes 10% more.",
