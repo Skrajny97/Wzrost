@@ -32,7 +32,7 @@ import { createServer as createSecureServer } from 'node:tls';
 import { promisify } from 'node:util';
 import { createTestHarness } from 'wrangler';
 
-import { seed } from './seed.mjs';
+import { newcomer, seed } from './seed.mjs';
 
 const run = promisify(execFile);
 const [device, out, key, certificate] = process.argv.slice(2);
@@ -95,6 +95,22 @@ const words = {
   },
   async seed() {
     return JSON.stringify(await seed({ base: inside.origin, sql, login: `gracz${randomBytes(3).toString('hex')}`, password: randomBytes(9).toString('hex') }));
+  },
+  // A new character before the introduction; then the last one there again,
+  // or past all of it (`null`).
+  async newcomer() {
+    return JSON.stringify(await newcomer({ base: inside.origin, sql, login: `nowy${randomBytes(3).toString('hex')}`, password: randomBytes(9).toString('hex') }));
+  },
+  async again(read) {
+    await sql(`UPDATE characters SET tutorial = ${read === 'null' ? 'NULL' : "'[]'"}, time_points = 60, version = version + 1 WHERE id = (SELECT MAX(id) FROM characters)`);
+  },
+  // Who holds the Mac's memory: `top` counts also what is compressed or lent
+  // to the graphics, which `ps` leaves out.
+  async memory(name) {
+    const [{ stdout: top }, { stdout: vm }] = await Promise.all([run('top', ['-l', '1', '-o', 'mem', '-n', '14', '-stats', 'mem,command']), run('vm_stat')]);
+    const pages = Object.fromEntries([...vm.matchAll(/^"?([^":]+)"?:\s+(\d+)\./gm)].map(([, key, count]) => [key, Math.round((Number(count) * 16384) / 1048576)]));
+    const at = new Date().toISOString().slice(11, 19);
+    appendFileSync(join(out, 'pamiec.jsonl'), `${JSON.stringify({ at, name, free: pages['Pages free'], wired: pages['Pages wired down'], compressor: pages['Pages occupied by compressor'], compressed: pages['Pages stored in compressor'], anonymous: pages['Anonymous pages'], file: pages['File-backed pages'], top: top.slice(top.indexOf('\nMEM')).trim().split('\n').slice(1).map((line) => line.trim().replace(/\s+/, ' ')) })}\n`);
   },
   async network(state) {
     if (state === 'off') closeDoor();

@@ -102,7 +102,7 @@ final class Probe {
             for each in layer.sublayers ?? [] { look(each) }
         }
         look(webView.layer)
-        let largest = found.sorted { $0.mb > $1.mb }.prefix(6).map { "\($0.name): \(Int($0.mb.rounded())) MB" }.joined(separator: ", ")
+        let largest = found.sorted { $0.mb > $1.mb }.prefix(10).map { "\($0.name): \(Int($0.mb.rounded())) MB" }.joined(separator: ", ")
         return "\"\(found.count) warstw, \(Int(found.reduce(0) { $0 + $1.mb }.rounded())) MB, z filtrem \(filters); największe \(largest)\""
     }
 

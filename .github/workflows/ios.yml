@@ -157,7 +157,7 @@ jobs:
           xcodebuild test-without-building -project ios/Insight.xcodeproj -scheme Insight -destination "id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/build" -only-testing:"$only" "$@" > "$log" 2>&1 || result=$?
           mkdir -p "$RUNNER_TEMP/film"
           grep -E '^ *t = ' "$log" | grep -viE 'typ(e|ing)' > "$RUNNER_TEMP/film/${only//\//-}-kroki.txt" || true
-          grep -E "^(PAGE|EFFECTS|MUSIC|FILM|▶︎)|Test Case .*(passed|failed)|error: -|Executed" "$log" | grep -v 'Type ' | cut -c1-400 | tee "$RUNNER_TEMP/film/${only//\//-}.txt" || true
+          grep -E "^(PAGE|EFFECTS|MUSIC|FILM|▶︎)|Test Case .*(passed|failed)|error: -|Executed" "$log" | grep -v 'Type ' | cut -c1-800 | tee "$RUNNER_TEMP/film/${only//\//-}.txt" || true
           exit $result
           END
 
@@ -181,6 +181,14 @@ jobs:
         timeout-minutes: 15
         if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
         run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/FilmTests
+
+      # Only by hand: where the memory goes on a new player's first screens.
+      - name: Pamięć we wprowadzeniu
+        timeout-minutes: 25
+        if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'pamiec' }}
+        run: |
+          bash "$RUNNER_TEMP/tests.sh" InsightUITests/MemoryTests
+          cat "$RUNNER_TEMP/film/pamiec.jsonl"
 
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
