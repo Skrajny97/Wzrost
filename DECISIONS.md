@@ -22060,3 +22060,29 @@ Zgłoszenia gracza ze zrzutami: „Link zamiast przycisku Powrót na wzór innyc
 4. **Dłuższa kolejka zleceń** to czwarta karta Rozszerzeń: następny krok (5, potem 8 zleceń) z godzinami i ceną, a po obu „Kupione”. Widać ją, gdy postać ma otwarte Profesje. Miejsca, godziny, ceny i zasady się nie zmieniły (3143 A), a okno „Więcej miejsc” w kolejce znikło. „Oddaj kupione miejsca” zostaje w kolejce.
 5. **Dalej:** pozostałe podkreślone napisy w grze czekają na zgodę autora na nowy wygląd.
 6. **Testy:** `test/space-offers-page.test.js`, `test/guild-back-page.test.js`, `test/work-queue-page.test.js`.
+
+## Leże Bestii i Mapa za Bramą: przyjęte zasady (3384–3389, 23.12.2026, przed budową, flagi GUILD_DEN i GUILD_MAP)
+
+Autor (23.12.2026): „Do tego trzeba będzie to co jest w Bramie Wypraw cały ten moduł przerobić odrobinę i wrzucić w Leże Bestii (bo one się stały tym samym tak naprawdę) a Bramę Wypraw jako moduł zbudować od nowa (…) ja myslalem o wyprawach po 5 członków poziomowo rozdzielanych takich jak normalna eksploracja albo coś porównywalnego”.
+
+Oceny z 23.12.2026:
+- Leże Bestii (3384) i Mapa za Bramą (3386) przyjęte. Piątki na szlaku (3385) i Obóz za Bramą (3387) odrzucone.
+- Do mapy: „Tylko trzeba jakoś rozwiązać głosowanie żeby nie zatrzymywalo na wieczność rozgrywki (może po prostu wystarczy większość głosów, a jak przez jakiś czas dluzszy i tego nie ma to automat?)”.
+- Na wyprawę idzie echo, a postać robi dalej swoje (3388 A).
+- Co jest tylko z Bramy (3389 A): „raczej nic do Obozu ani grodu gildii, tylko do Chaty którą będziemy później budować jako dodatkowy moduł, ale możemy wymyślić jakieś tło wypraw, aurę wypraw, moze nawet skórki i przede wszystkim przedmioty, łupy, rzadsze niż zwykle”.
+- Wydanie: „Nowa Brama i Leże Bestii nie powinny wchodzić w poniedziałek o północy tylko kiedy będą już gotowe po prostu”.
+
+**Spis gildii** (`tools/fives-census.mjs` na gałęzi roboczej, same sumy): siedem gildii ma około 30 aktywnych postaci, a pięć mniej niż dziesięć, najczęściej dwie. W dużej gildii poziomy klas idą mniej więcej od 15 do 250. Gdyby piątka czekała najwyżej 4 godziny, co druga szłaby z jedną osobą, a przy czekaniu do północy idzie w niej średnio troje, czworo. Trzy zgodne głosy w 4 godziny od wyruszenia zebrałaby tylko co piąta piątka.
+
+1. **Głos oddaje się razem z zajęciem miejsca,** więc żadna wyprawa na głosy nie czeka. Można go zmienić, dopóki piątka nie dojdzie na miejsce. Wygrywa większość, a przy remisie to, co jest dla gildii. Okno mówi o tym z góry.
+2. **Piątka rusza,** gdy siądzie pięć osób albo gdy nikt więcej z jej zakresu poziomów nie może już tego dnia siąść, najpóźniej o północy, a w niedzielę o 20:00. Każda postać ma jedno miejsce na dzień, a z jednego konta w piątce jest najwyżej jedna.
+3. **Wolne miejsca** zajmują echa członków gildii z tego zakresu, a gdy ich brak, towarzysze tych, którzy siedli. Gdy i tych brak, stworów jest mniej. Echa z wolnych miejsc nie głosują i nie biorą łupu.
+4. **Zakres poziomów:** do 50 poziomów klasy różnicy, a powyżej 100. poziomu do 75. W dużej gildii to zwykle cztery zakresy.
+5. **W każdym miejscu są dwie rzeczy do zrobienia:** jedna dla gildii (np. naprawa mostu), druga dla piątki (druga skrzynia). Pierwsza piątka wybiera, następna robi to, co zostało.
+6. **Wielkość mapy** zależy od liczby grających członków: od 3 do 12 miejsc.
+7. **Serce mapy** w niedzielę ma po jednym wejściu na każdy zakres poziomów. Wielka skrzynia jest taka sama dla każdego członka gildii.
+8. **Skrzynia Bestii w Leżu** liczy pokonanych bossów: 2, 3, 5 i 6 z sześciu to dawne 25, 50, 75 i 100% paska. Sława za tydzień zostaje ta sama co z obu miejsc: 40 za bossa dnia i 100 za Nemezis.
+9. **Start w dowolnym dniu.** Oba miejsca wchodzą razem, gdy będą gotowe, i serwer sam znajduje dzień startu, jak przy `GUILD_GATE`.
+   - **Leże.** Bossowie, ich HP, ataki z tego dnia i czekające skrzynie zostają, jakie były. Bestii z tego tygodnia nie da się już bić. Każdy otwiera w tym tygodniu jedną Skrzynię Bestii: liczy się lepsze z dwojga, pasek zbity Bestii albo bossowie pokonani w całym tygodniu, także przed wydaniem. Kto otworzył już skrzynię pokonanej Bestii, miał ją pełną. Sława Bestii zostaje.
+   - **Mapa.** Pierwsza zaczyna się w dniu wydania i trwa do niedzieli. Ma mniej miejsc na każdej drodze, a wielka skrzynia jest mniejsza o brakujące dni: w środę to 4/6, w sobotę 1/6. W niedzielę otwarte są same miejsca, bez Serca, do 20:00. Gildia założona w środku tygodnia ma tak samo.
+10. **Na później:** ozdoby do Chaty, gdy powstanie jej moduł.
