@@ -45,13 +45,15 @@ export function useServer(vars = {}) {
   // has the duels with the echoes that hold without them.
   // And the condensed screens of the Eksploracja (EXPLORE_COMPACT,
   // explore-compact.test.js), in the game from 0.8.46: only the page's.
+  // And the iPhone app's sign-in, notifications and purchases (APPLE_SIGN_IN,
+  // APNS, PAYMENTS_APP), in the game from 0.8.62: only their own tests.
   // And the comments under the bigger changes of "Co nowego?"
   // (NEWS_COMMENTS, news-votes.test.js).
   const server = createTestHarness({
     workers: [
       {
         configPath: './wrangler.jsonc',
-        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', CONQUEST: '', CONQUEST_BARS: '', GUILD_GATE: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', ...vars },
+        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', APPLE_SIGN_IN: '', APNS: '', PAYMENTS_APP: '', PAYMENTS_APP_FOR: '', CONQUEST: '', CONQUEST_BARS: '', GUILD_GATE: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', ...vars },
       },
     ],
   });

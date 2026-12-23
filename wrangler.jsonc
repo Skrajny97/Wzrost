@@ -204,16 +204,20 @@
     // first purchase through it went through on 9.12.2026 (0.6.86), so from
     // 0.6.88 it is empty: for everyone.
     "PAYMENTS_WEB_FOR": "",
-    // The iPhone app (ios/, stage 3), all off until its release: "on" for
-    // signing in with Google and Apple in it (app-sign-in.js, apple.js),
-    // "on" for its notifications (apns.js), "app-store" for buying Punkty
-    // Systemu through Apple (app-store.js), and "authors" to keep that for
-    // the author's accounts. The keys are Worker secrets the deploy workflow
-    // sets; without them the last two stay off.
-    "APPLE_SIGN_IN": "",
-    "APNS": "",
-    "PAYMENTS_APP": "",
-    "PAYMENTS_APP_FOR": "",
+    // The iPhone app (ios/, stage 3), on from 0.8.62 for the author's own
+    // trial of it in TestFlight; a browser and the app from the Sklep Play
+    // see nothing of them. "on" for signing in with Google and Apple in it
+    // (app-sign-in.js, apple.js), "on" for its notifications (apns.js),
+    // "app-store" for buying Punkty Systemu through Apple (app-store.js), and
+    // "authors" to keep that for the author's accounts: for everyone only
+    // with IPHONE_TEXTS announced (tools/legal-pages.mjs stops the deployment
+    // else). The keys are Worker secrets the deploy workflow sets; without
+    // them the last two stay off, and the deployment's check says so
+    // (tools/smoke-phone.mjs).
+    "APPLE_SIGN_IN": "on",
+    "APNS": "on",
+    "PAYMENTS_APP": "app-store",
+    "PAYMENTS_APP_FOR": "authors",
     // The legal pages with what the iPhone app changes on them, shown from the
     // first day and with the Regulamin's new points in force from the second,
     // at least 14 days later: "2027-01-06/2027-01-20". Empty: nothing shows

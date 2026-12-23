@@ -339,4 +339,4 @@ jobs:
           npx wrangler deploy --env test --var "APP_VERSION:$APP_VERSION" "${secrets[@]}" | tee deploy.log
           rm -f "$RUNNER_TEMP/worker-secrets.json"
       - name: Sprawdzenie działania wersji testowej
-        run: node tools/smoke-test.mjs deploy.log "$APP_VERSION"
+        run: node tools/smoke-test.mjs deploy.log "$APP_VERSION" test

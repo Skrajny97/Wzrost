@@ -1,8 +1,9 @@
 // Run by the deploy workflow after `wrangler deploy`:
-//   node tools/smoke-test.mjs <wrangler output file> <expected version>
+//   node tools/smoke-test.mjs <wrangler output file> <expected version> [environment of wrangler.jsonc]
 // Finds the game URL in the wrangler output, waits until /api/health answers
-// with the new version, checks that the game content is served and puts the
-// URL in the run summary. Cloudflare may take minutes to serve a new version
+// with the new version, checks that the game content is served and that the
+// iPhone app gets what its switches say (smoke-phone.mjs), and puts the URL in
+// the run summary. Cloudflare may take minutes to serve a new version
 // (0.0.89 came up about half an hour after its upload, 2.11.2026), so the
 // check waits up to ten minutes; a game that still answers well, only with
 // the version before, gets a warning instead of a failure. The game's own domains, listed in the output as
@@ -11,7 +12,9 @@
 
 import { appendFileSync, readFileSync } from 'node:fs';
 
-const [logFile, expectedVersion] = process.argv.slice(2);
+import { phoneProblems, varsOf } from './smoke-phone.mjs';
+
+const [logFile, expectedVersion, environment] = process.argv.slice(2);
 const ATTEMPTS = 60;
 const DELAY_MS = 10000;
 // The domains only warn, so they get the minute they always had.
@@ -67,6 +70,20 @@ async function checkContent() {
   console.log(`Treść gry: ${content.classes.length} klas, ${content.regions.length} regiony.`);
 }
 
+// The iPhone app's switches, as they came up; the version before may still
+// answer now and then.
+async function checkPhone() {
+  let problems = [];
+  for (let attempt = 1; attempt <= DOMAIN_ATTEMPTS; attempt++) {
+    problems = await phoneProblems(url, varsOf(environment));
+    if (problems.length === 0) break;
+    if (attempt < DOMAIN_ATTEMPTS) await new Promise((resolve) => setTimeout(resolve, DOMAIN_DELAY_MS));
+  }
+  for (const problem of problems) console.log(`::error::Aplikacja na iPhone’a: ${problem}. Sprawdź przełączniki w wrangler.jsonc i sekrety Apple.`);
+  if (problems.length > 0) process.exit(1);
+  console.log('Aplikacja na iPhone’a: serwer mówi to, co przełączniki.');
+}
+
 let gotResponse = false;
 let stillOld = false;
 let lastProblem = '';
@@ -82,6 +99,7 @@ for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
         console.log('::warning::Klucze Google były w sekretach, ale gra ich nie widzi.');
       }
       await checkContent();
+      await checkPhone();
       await checkDomains();
       process.exit(0);
     }
