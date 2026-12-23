@@ -824,7 +824,7 @@ function mapTexts() {
   const { errors: _, rarities: __, dangers: ___, dangerDoor: ____, ...texts } = words();
   const numbers = { weekend: hourOf(rules().leaves.weekend), noon: hourOf(rules().leaves.noon) };
   const gate = content().guilds.gate.texts;
-  return { ...texts, how: texts.how.map((line) => filled(line, numbers)), hours: filled(texts.hours, { hours: rules().hours }), sundayShut: filled(texts.sundayShut, numbers), opening: { opened: gate.openedTitle, gold: gate.winGold, notInBag: gate.notInBag } };
+  return { ...texts, how: texts.how.map((line) => filled(line, numbers)), hours: filled(texts.hours, { hours: rules().hours }), sundayShut: filled(texts.sundayShut, numbers), opening: { opened: gate.openedTitle, gold: gate.winGold, notInBag: gate.notInBag, gift: texts.giftNew } };
 }
 
 // Everything the tab shows: the week's land, day and bands; each place with
@@ -861,7 +861,7 @@ async function mapPage(db, player, guild, now) {
       week: map.week,
       day: date.day,
       starts: map.starts,
-      land: { id: map.land_id, name: content().regionsById[map.land_id]?.name ?? map.land_id },
+      land: { id: map.land_id, name: content().regionsById[map.land_id]?.name ?? map.land_id, board: content().regionsById[map.land_id]?.fightBoard ?? null },
       roads: map.map.roads,
       band,
       bands: map.bands.map((one) => ({ ...one, text: levelsText(one) })),

@@ -22136,7 +22136,7 @@ Autor przyjął Leże 23.12.2026 bez uwag. Zasady są wyżej („Leże Bestii i 
 
 ## Mapa za Bramą: silnik piątek i mapy (3386, 23.12.2026, w kodzie, flaga GUILD_MAP)
 
-Zasady są wyżej („Leże Bestii i Mapa za Bramą”). Tu jest to, jak liczy je `src/engine/guild-map.js` i `data/guilds.json` `map`. Serwer jest opisany niżej, a ekranów jeszcze nie ma.
+Zasady są wyżej („Leże Bestii i Mapa za Bramą”). Tu jest to, jak liczy je `src/engine/guild-map.js` i `data/guilds.json` `map`. Serwer jest opisany niżej, ekrany też.
 
 1. **Mapa.** Każdy zakres poziomów ma swoją drogę i miejsce otwarte od pierwszego dnia, a dalej zakresy na drodze się zmieniają. Miejsc jest od 3 do 12, bo tyle mieści się na telefonie. Gdy zakresów jest mało, a grających dużo, dróg jest więcej, bo jedna ma najwyżej cztery miejsca. Kraina jest losowana z tych, które gildia zna, i nigdy ta sama dwa tygodnie z rzędu.
 2. **Miejsca.** Dwanaście rodzajów (`kinds`), każdy z rzeczą dla gildii i rzeczą dla piątki. Rzecz dla gildii zawsze otwiera dalszą drogę. Strażnica odsłania też całą mapę, a pięć rodzajów osłabia strażników Serca: razem o 15%, po równo z każdego takiego miejsca. Na każdej mapie jest choć jedno.
@@ -22170,8 +22170,22 @@ Kod: `src/server/guild-map.js`, migracja 0295, testy `test/guild-map-api.test.js
 
 1. **Miejsce i głos** to jedno stuknięcie. Baza sama pilnuje, żeby postać miała jedno miejsce na dzień (w niedzielę drugie przy Sercu), a z jednego konta była w piątce najwyżej jedna postać. Dopóki piątka czeka, miejsce można zwolnić.
 2. **Czekają najwyżej dwie piątki** jednego zakresu naraz, nie licząc tych przy Sercu. Nowa piątka w miejscu powstaje dopiero, gdy poprzednia jest pełna.
-3. **Wyjście i powrót** robi co minutę zadanie serwera, a gdyby się spóźniło, pierwsze spojrzenie kogokolwiek z gildii, w kolejności zdarzeń. Wynik ustala się przy wyjściu, a gra podaje go dopiero po powrocie. Echa innych członków idą do piątki takie, jakie są w chwili wyjścia. Premie Sali Trofeów się nie liczą.
+3. **Wyjście i powrót** robi co minutę zadanie serwera, a gdyby się spóźniło, pierwsze spojrzenie kogokolwiek z gildii, w kolejności zdarzeń. Wynik ustala się przy wyjściu, a gra podaje go dopiero po powrocie. Echa innych członków idą do piątki takie, jakie są w chwili wyjścia. Premie Sali Trofeów się liczą, tak jak w innych walkach gildii, każdemu jego własne.
 4. **Skrzynia** czeka do końca następnego tygodnia, także na tego, kto odszedł z gildii. Wielka skrzynia otwiera się od razu, gdy padną wszystkie drzwi, a w przeciwnym razie w poniedziałek. Dostaje ją każdy, kto był w gildii, gdy padły ostatnie z pokonanych drzwi, albo siedział w tym tygodniu w jej piątce. Jedna na postać i tydzień.
 5. **Sława gildii:** 10 punktów za miejsce, w którym otworzyła się dalsza droga, i 60 za wszystkie drzwi razem. W Rankingu członków punkty dzielą się po równo między tych, którzy byli w piątkach przy tej robocie.
 6. **Kronika** pisze o otwartej drodze, o drodze do Serca i o drzwiach. Kropka przy Bramie świeci, gdy czeka skrzynia albo wolne miejsce.
 7. **Start** sprawdzają testy dla każdego dnia tygodnia, o różnych porach. Mapa z niepełnego tygodnia liczy dni od wydania, a gildia założona w środku tygodnia od swojego założenia.
+
+## Mapa za Bramą: ekrany (3386, 23.12.2026, w kodzie za flagą GUILD_MAP)
+
+Kod: `src/client/guild-map.js` (zakładka Bramy) i `src/client/guild-map-plan.js` (gdzie stoją miejsca), testy `test/guild-map-page.test.js`. Wygląd jest taki jak na przyjętych makietach, z przyciskami 3404–3406.
+
+1. **Jedna mapa i jedno miejsce pod nią.** Na telefonie drogi idą z dołu do góry, na komputerze z lewej do prawej. Kółko miejsca wypełnia się złotem w miarę roboty gildii. Imiona mają tylko miejsca, które Twój zakres może teraz otworzyć, a resztę poznasz po stuknięciu. Dzięki temu napisy na siebie nie wchodzą.
+2. **To, co czeka, pokazuje się samo:** najpierw skrzynia, potem piątka, która wróciła z niczym, potem Twoja piątka, a na końcu miejsce, w którym pomożesz najbardziej.
+3. **Niedziela.** Nad miejscem stoi „Dziś masz dwa miejsca: na mapie i przy Sercu.”, a pod tym oba miejsca z dopiskiem, czy są wolne. Gdy droga jest jeszcze zamknięta, stoi tam, do której trzeba ją otworzyć.
+4. **Przegrana** jest opisana raz, dopóki nie stukniesz innego miejsca, z przyciskiem do obejrzenia walk.
+5. **Walki** z wyprawy ogląda się na planszy krainy tygodnia. Grupa tych samych stworów stoi po trzy obok siebie, żeby okno nie było za długie. Kronika mapy ma wszystkie piątki gildii z tego tygodnia.
+6. **Ozdoby z wielkich skrzyń** (3415 i 3416): tło „Za Bramą” z pierwszej otwartej wielkiej skrzyni, a „Aura Wypraw” z piątej. Licznik jest w oknie „Łupy”, a nowa ozdoba w oknie otwartej skrzyni. Liczą się skrzynie z każdej gildii, w której postać była.
+7. **Krainy.** Każda mapa ma obraz swojej krainy z góry, z PixelLab, w stylu przyjętego Czarnego Bagna (3414). Wzorem stylu jest tło tej krainy z Walki, a nie mapa Czarnego Bagna, bo z nią jako wzorem każda kraina miała tę samą rzekę i te same drzewa.
+8. **Bez gildii** strona Gildii wygląda jak dotąd. Skrzynia z dawnej gildii czeka przy Bramie nowej, tak jak przy bossach.
+9. **Kwestie narratora** (3409 i 3410, nagrania 3417 i 3418): przy Leżu wersje A po polsku i po angielsku, przy Bramie A po polsku i B po angielsku.

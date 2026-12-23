@@ -10,7 +10,7 @@ import { goldArt } from './art.js';
 import { h } from './dom.js';
 import { formatNumber } from './format.js';
 import { fitGateChest, fxGateChest, gateChestPicture } from './gate-chest-fx.js';
-import { chestLoot } from './guild-loot.js';
+import { chestLoot, cosmeticSwatch } from './guild-loot.js';
 import { t } from './i18n.js';
 import { openSheet } from './ui.js';
 
@@ -27,9 +27,9 @@ export function chestSpot(button) {
 
 /**
  * @param {{
- *   line: string, held: { gold: number, timePoints?: number, systemPoints?: number, item?: { id: number } | null, materials: Record<string, any>[], goods?: Record<string, any>[] },
+ *   line: string, held: { gold: number, timePoints?: number, systemPoints?: number, item?: { id: number } | null, materials: Record<string, any>[], goods?: Record<string, any>[], more?: { id: number }[], gifts?: { id: string, kind: string, name: string }[] },
  *   character: Record<string, any>, empty?: string | null, chest?: import('./gate-chest-fx.js').ChestKind, quiet?: boolean, from?: { left: number, top: number, width: number, height: number } | null,
- *   words?: { opened: string, gold: string, notInBag: string },
+ *   words?: { opened: string, gold: string, notInBag: string, gift?: string },
  * }} chest `line`: which chest it was; `held`: what the server says it held;
  * `character`: as it is with it; `empty`: what to say when it held nothing;
  * `chest`: which one it is drawn as; `quiet`: opened as quietly as an empty
@@ -54,6 +54,8 @@ export function openGuildChest({ line, held, character, empty = null, chest = 'd
     h('p', { class: 'sheet-text', text: line }),
     gold && h('p', { class: 'gate-gold' }, goldArt(24), gold),
     name,
+    // The ornaments that came with it (the Mapa's great chests).
+    (held.gifts ?? []).map((gift) => h('p', { class: 'gate-gift' }, cosmeticSwatch(gift, 'gate-gift-art'), h('span', { text: filled(words.gift, { name: gift.name }) }))),
     nothing ? h('p', { text: empty }) : loot,
   );
   sheet.scrollTop = 0;

@@ -313,6 +313,10 @@ describe('the Mapa through the API', () => {
     const { chest } = taps.find((tap) => tap.status === 200).data;
     assert.equal(chest.items.length, 1);
     assert.equal(chest.great, true);
+    // With the first great chest comes the background, and the aura is four chests away.
+    assert.deepEqual(chest.gifts, [{ id: 'bg-expedition', kind: 'background', name: 'Za Bramą' }]);
+    assert.deepEqual((await view('ada')).gifts.map((gift) => [gift.id, gift.opened, gift.chests, gift.owned]), [['bg-expedition', 1, 1, true], ['aura-expedition', 1, 5, false]]);
+    assert.deepEqual(JSON.parse((await first("SELECT cosmetics FROM characters WHERE name = 'Ada'")).cosmetics).owned, ['bg-expedition']);
     assert.equal(codeOf(await as('ada', 'POST', '/api/guild/map/claim', { week })), 'claimed');
     now += 60000;
     await player('cela');
@@ -340,6 +344,39 @@ describe('the Mapa through the API', () => {
     await view('ada');
     assert.equal((await first('SELECT COUNT(*) AS n FROM guild_maps WHERE week = ?', week)).n, 0);
     assert.equal((await first('SELECT COUNT(*) AS n FROM guild_fives')).n, 0);
+  });
+
+  test('the fifth great chest gives the aura, and one of a removed character counts for nobody', async () => {
+    await view('ada');
+    const { id: mapId } = await first('SELECT id FROM guild_maps WHERE week = ?', week);
+    await run('INSERT INTO guild_map_places (map_id, place, done_at, fame) VALUES (?, 100, ?, 60) ON CONFLICT (map_id, place) DO UPDATE SET done_at = excluded.done_at', mapId, now);
+    const id = await idOf('Ada');
+    await run("UPDATE characters SET cosmetics = '{\"owned\":[\"bg-expedition\",\"bg-dawn\"]}' WHERE id = ?", id);
+    for (const [index, past] of ['2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28'].entries()) await run('INSERT INTO guild_map_chests (character_id, week, map_id, claimed_at) VALUES (?, ?, 999, ?)', id, past, index === 0 ? 1 : now - index * DAY);
+    // Four of its own: the first was opened by who had this id before.
+    await run('UPDATE characters SET created_at = ? WHERE id = ?', now - 30 * DAY, id);
+    assert.deepEqual((await view('ada')).gifts.map((gift) => [gift.opened, gift.owned]), [[1, true], [4, false]]);
+    const { chest } = ok(await as('ada', 'POST', '/api/guild/map/claim', { week }));
+    assert.deepEqual(chest.gifts.map((gift) => gift.id), ['aura-expedition']);
+    assert.deepEqual(JSON.parse((await first('SELECT cosmetics FROM characters WHERE id = ?', id)).cosmetics).owned, ['bg-expedition', 'bg-dawn', 'aura-expedition']);
+    // It puts them on as any other ornament.
+    assert.equal((await as('ada', 'POST', '/api/cosmetics/wear', { kind: 'aura', id: 'aura-expedition' })).status, 200);
+  });
+
+  test('a five fights with the Sala Trofeów of each of its people, as in the other fights of the guild', async () => {
+    const seen = await view('ada');
+    const { monsterId } = seen.map.places[0];
+    const creature = content.monstersById[monsterId];
+    const id = await idOf('Ada');
+    await run('UPDATE characters SET met = ? WHERE id = ?', JSON.stringify(Object.values(content.monstersById).filter((one) => one.family === creature.family).map((one) => one.id)), id);
+    await run("INSERT INTO buildings (character_id, building_id, level, started_at, ends_at, collected_at) VALUES (?, 'trophy-hall', 10, 1, 1, 1)", id);
+    await strength(EASY);
+    ok(await seat('ada', 1));
+    ok(await seat('borys', 1));
+    const crew = JSON.parse((await first('SELECT crew FROM guild_fives')).crew);
+    const own = crew.find((one) => one.id === id);
+    assert.ok(own.trophies[monsterId] > 0, JSON.stringify(own.trophies));
+    assert.deepEqual(crew.find((one) => one.id !== id && one.role === 'seat').trophies, {});
   });
 
   test('a full bag leaves the great chest shut, and a removed character leaves nothing behind', async () => {

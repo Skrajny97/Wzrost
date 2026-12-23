@@ -23617,6 +23617,11 @@ button.tcard-slot {
   background-size: auto, 558px 384px;
 }
 
+/* On Sunday the two seats take their room from the picture. */
+.gmap-land:has(+ .gmap-sunday) {
+  height: clamp(244px, calc(100dvh - 608px), 372px);
+}
+
 .gmap-layer {
   position: absolute;
   inset: 0;
@@ -23641,6 +23646,12 @@ button.tcard-slot {
   stroke-linecap: round;
   stroke-dasharray: 1 8;
   vector-effect: non-scaling-stroke;
+}
+
+.gmap-road--under {
+  stroke: rgba(13, 17, 11, 0.42);
+  stroke-width: 7px;
+  stroke-dasharray: none;
 }
 
 .gmap-road--next {
@@ -23826,8 +23837,8 @@ button.tcard-slot {
   display: grid;
   justify-items: center;
   width: max-content;
-  max-width: 96px;
-  padding: 0 6px 2px;
+  max-width: 126px;
+  padding: 0 6px 1px;
   border: 1px solid var(--bark-line);
   border-radius: 5px;
   background: rgba(13, 17, 11, 0.9);
@@ -23837,8 +23848,29 @@ button.tcard-slot {
   pointer-events: none;
 }
 
+/* By the picture's edges the name leans inwards. */
+.gmap-spot--left .gmap-plate {
+  transform: translateX(-26px);
+}
+
+.gmap-spot--right .gmap-plate {
+  transform: translateX(calc(26px - 100%));
+}
+
 .gmap-spot--heart .gmap-plate {
   top: 17px;
+}
+
+/* On a phone the Serce's name stands beside it, above the last places; how
+   far a place is, its ring says. */
+.gmap-layer--tall .gmap-spot--heart .gmap-plate {
+  top: 0;
+  left: 24px;
+  transform: translateY(-50%);
+}
+
+.gmap-layer--tall .gmap-plate-count {
+  display: none;
 }
 
 .gmap-plate-name {
@@ -24126,6 +24158,27 @@ p.gmap-sheet-line {
   min-width: 0;
 }
 
+.gmap-pack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.gmap-pack .arena-field {
+  flex-flow: row wrap;
+  justify-content: center;
+}
+
+.gmap-pack .arena-field:not(:has(.unit)) {
+  display: none;
+}
+
+.gmap-pack .arena-field-label {
+  flex-basis: 100%;
+}
+
+.gmap-pack .unit {
+  flex: 0 0 calc((100% - 12px) / 3);
+}
+
 .gmap-list,
 .gmap-gifts,
 .gmap-chronicle {
@@ -24202,6 +24255,18 @@ p.gmap-sheet-line {
   transform: translate(-20px, 7px);
 }
 
+.gate-gift {
+  display: grid;
+  grid-template-columns: 45px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.gate-gift .gmap-gift-art {
+  width: 45px;
+  height: 60px;
+}
+
 .gmap-gift-text {
   display: grid;
   gap: 3px;
@@ -24247,7 +24312,6 @@ p.gmap-sheet-line {
 
 @media (max-width: 359px) {
   .gmap-plate {
-    max-width: 84px;
     padding-inline: 4px;
   }
 
@@ -24262,8 +24326,12 @@ p.gmap-sheet-line {
 }
 
 :root[data-layout='desktop'] .gmap-land {
-  height: 384px;
+  height: clamp(320px, calc(100dvh - 404px), 384px);
   background-size: auto, 768px 528px;
+}
+
+:root[data-layout='desktop'] .gmap-land:has(+ .gmap-sunday) {
+  height: clamp(316px, calc(100dvh - 448px), 384px);
 }
 
 :root[data-layout='desktop'] .gmap-gate {

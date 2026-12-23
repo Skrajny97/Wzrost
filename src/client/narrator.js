@@ -723,6 +723,10 @@ const BEATS = {
   // The same place in a week of the Brama's bosses (guild-gate.js): the
   // days' tiles, whose words are the author's (3057, 22.12.2026).
   'guild-gate': { place: mark('guild-gate-week'), whole: true, when: (hash, read) => Boolean(state.content.guildGate) && !state.content.guildDen && guildTab('expedition')(hash, read) },
+  // The week of bosses in the Leże Bestii and the Mapa za Bramą in the
+  // Brama's place (3409, 3410, 23.12.2026).
+  'guild-den': { place: mark('guild-gate-week'), whole: true, when: (hash, read) => Boolean(state.content.guildDen) && guildTab('beast')(hash, read) },
+  'guild-map': { place: mark('guild-map-week'), whole: true, when: (hash, read) => Boolean(state.content.guildMap) && guildTab('expedition')(hash, read) },
   // The Warownia (647), on the first visit of the camp once it stands.
   'fortress-welcome': { when: (hash, read) => hash === '#/oboz' && Boolean(state.character.camp?.cornerstone?.fortress?.stands) && quietDue(read) },
   // The places of 6.11.2026, each a part of its own. The Drużyna: the

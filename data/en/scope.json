@@ -887,6 +887,7 @@
     "src/client/guild-chest-open.js",
     "src/client/guild-gate.js",
     "src/client/guild-loot.js",
+    "src/client/guild-map.js",
     "src/client/guild-strike.js",
     "src/server/guild-chronicle.js",
     "src/server/guild-rally.js",

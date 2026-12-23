@@ -158,6 +158,9 @@ describe('the Sklep Systemu in the engine', () => {
         ['bg-izba', 'background', 'Izba z kominkiem', undefined, 'wigilia'],
         // For a firework on New Year's Eve or New Year's Day (newyear.js).
         ['bg-newyear', 'background', 'Noc fajerwerków', undefined, 'newyear'],
+        // From the first and the fifth great chest of the Mapa za Bramą (guild-map.js).
+        ['bg-expedition', 'background', 'Za Bramą', undefined, 'guildMap'],
+        ['aura-expedition', 'aura', 'Aura Wypraw', undefined, 'guildMap'],
         ['aura-sniezyca', 'aura', 'Śnieżyca', undefined, 'winter'],
         ['snowman', 'pet', 'Chowaniec: Bałwanek', undefined, 'wigilia'],
       ],
@@ -371,9 +374,10 @@ describe('the Sklep Systemu through the API', () => {
     assert.equal(character.nameColor, null);
     // The page has the cosmetics and the words of the shop.
     const { cosmetics } = (await call('GET', '/api/content')).data;
-    // An event's own goods (`switch`) are among them only where it is on.
+    // An event's own goods (`switch`) are among them only where it is on:
+    // New Year's by its days, the Mapa za Bramą's nowhere without its flag.
     const events = cosmetics.items.filter((one) => one.switch).length;
-    assert.ok([0, content.cosmetics.filter((one) => one.switch).length].includes(events));
+    assert.ok([0, content.cosmetics.filter((one) => one.switch === 'newyear').length].includes(events));
     assert.equal(cosmetics.items.length - events, content.cosmetics.filter((one) => !one.switch).length);
     assert.deepEqual(cosmetics.items[0].window, [25, 26, 94, 130]);
     assert.ok(cosmetics.texts.lead.length > 0);

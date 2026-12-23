@@ -21,7 +21,7 @@ import { formatMinutes, timeFormat } from './format.js';
 import { preloadGateChest } from './gate-chest-fx.js';
 import { mapPlan, roadPath } from './guild-map-plan.js';
 import { chestSpot, openGuildChest } from './guild-chest-open.js';
-import { lastDay } from './guild-loot.js';
+import { cosmeticSwatch, lastDay } from './guild-loot.js';
 import { t } from './i18n.js';
 import { call, serverNow } from './state.js';
 import { closeSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
@@ -31,6 +31,7 @@ const SEATS = 5;
 const DOOR = 100;
 const HEART = 'heart';
 const HEART_ART = 'gate-of-nav';
+const SEAT_ICONS = { taken: 'check', shut: 'lock', free: 'person' };
 const SVG = 'http://www.w3.org/2000/svg';
 // The last five that came back with nothing and was seen, on this device.
 const SEEN_KEY = 'insight.map.seen';
@@ -130,7 +131,7 @@ export function mountGuildMap(container) {
     const on = id === HEART ? Boolean(now.heart) : now.place?.id === id;
     return h(
       'li',
-      { class: `gmap-spot gmap-spot--${state}${own ? ' gmap-spot--own' : ''}${id === HEART ? ' gmap-spot--heart' : ''}`, vars: { '--x': `${at.x.toFixed(2)}%`, '--y': `${at.y.toFixed(2)}%`, ...(ring !== null && { '--ring': String(ring) }) } },
+      { class: `gmap-spot gmap-spot--${state}${own ? ' gmap-spot--own' : ''}${id === HEART ? ' gmap-spot--heart' : ''}${at.x < 18 ? ' gmap-spot--left' : at.x > 82 ? ' gmap-spot--right' : ''}`, vars: { '--x': `${at.x.toFixed(2)}%`, '--y': `${at.y.toFixed(2)}%`, ...(ring !== null && { '--ring': String(ring) }) } },
       h(
         'button',
         { type: 'button', class: 'gmap-place', 'aria-pressed': String(on), 'aria-label': label, onClick: () => pick(id) },
@@ -150,7 +151,8 @@ export function mountGuildMap(container) {
     const five = waitingAt(place.id);
     const away = map.fives.find((one) => one.place === place.id && one.state === 'road');
     const shut = place.state === 'near';
-    const small = shut ? null : five ? pips(five.people.length) : away ? h('span', { class: 'gmap-plate-line', text: texts.away2 }) : !place.opened ? h('span', { class: 'gmap-plate-line', text: `${guild.done}/${guild.need}` }) : null;
+    const mine = ownNow().some((one) => one.place === place.id);
+    const small = five ? pips(five.people.length) : away ? h('span', { class: 'gmap-plate-line', text: texts.away2 }) : guild.need > 1 ? h('span', { class: 'gmap-plate-line gmap-plate-count', text: `${guild.done}/${guild.need}` }) : null;
     const stateText = place.opened ? (place.state === 'done' ? texts.states.done : texts.states.opened) : texts.states[place.state];
     return spotPart({
       id: place.id,
@@ -159,7 +161,9 @@ export function mountGuildMap(container) {
       state: place.state === 'done' ? 'done' : place.opened ? 'opened' : place.state,
       ring: shut ? null : guild.done / guild.need,
       own: place.own,
-      name: place.own && !shut && place.state !== 'done' ? place.name : null,
+      // The names of the places it can open now; the others say theirs when
+      // picked, so no two names meet.
+      name: place.own && !shut && (!place.opened || mine) ? place.name : null,
       line: small,
       mark: shut ? icon('lock', { size: 18 }) : place.opened ? h('span', { class: 'gmap-check' }, icon('check', { size: 14 })) : null,
       label: `${place.name}, ${place.levels}, ${stateText}${chest.done < chest.need || shut ? '' : `, ${texts.leftNone}`}`,
@@ -196,11 +200,14 @@ export function mountGuildMap(container) {
     svg.setAttribute('viewBox', '0 0 100 100');
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('aria-hidden', 'true');
+    // Each on a dark edge, so it is seen on light sand and snow too.
     const add = (from, to, kind, turn) => {
-      const path = document.createElementNS(SVG, 'path');
-      path.setAttribute('d', roadPath(from, to, turn));
-      path.setAttribute('class', `gmap-road gmap-road--${kind}`);
-      svg.append(path);
+      for (const layer of ['under', kind]) {
+        const path = document.createElementNS(SVG, 'path');
+        path.setAttribute('d', roadPath(from, to, turn));
+        path.setAttribute('class', `gmap-road gmap-road--${layer}`);
+        svg.append(path);
+      }
     };
     for (const place of places) {
       const before = places.find((one) => one.id === place.after);
@@ -245,12 +252,14 @@ export function mountGuildMap(container) {
   // whether each is taken.
   function sundayPart() {
     const { map, texts } = view;
-    if (!sunday() || map.heart.doors.length === 0) return null;
+    if (!sunday() || map.heart.doors.length === 0 || map.heart.doors.every((door) => door.fallen)) return null;
     const over = map.doorBy === null;
     const line = over ? (map.heart.reached ? texts.sundayDone : texts.sundayOver) : map.heart.reached ? texts.sundayLine : texts.sundayShut;
-    const seat = (name, taken, shut) =>
-      h('li', { class: `gmap-seat${taken ? ' is-taken' : ''}` }, icon(taken ? 'check' : shut ? 'lock' : 'person', { size: 16 }), h('span', { text: name }), h('span', { class: 'gmap-seat-state', text: taken ? texts.seatTaken : shut ? texts.seatShut : texts.seatFree }));
-    return h('div', { class: 'gmap-sunday' }, h('p', { text: line }), !over && h('ul', { class: 'gmap-seats' }, seat(texts.sundayPlace, map.seats.place, false), seat(texts.sundayDoor, map.seats.door, !map.heart.reached)));
+    // Its own door down already: nothing more to do there.
+    const fallen = Boolean(doorOf()?.fallen) && !map.seats.door;
+    const seat = (name, taken, shut, down = false) =>
+      h('li', { class: `gmap-seat${taken || down ? ' is-taken' : ''}` }, icon(SEAT_ICONS[taken || down ? 'taken' : shut ? 'shut' : 'free'], { size: 16 }), h('span', { text: name }), h('span', { class: 'gmap-seat-state', text: down ? texts.states.fallen : taken ? texts.seatTaken : shut ? texts.seatShut : texts.seatFree }));
+    return h('div', { class: 'gmap-sunday' }, h('p', { text: line }), !over && h('ul', { class: 'gmap-seats' }, seat(texts.sundayPlace, map.seats.place, false), seat(texts.sundayDoor, map.seats.door, !map.heart.reached, fallen)));
   }
 
   // Told anew every quarter of a minute while a five is on its way.
@@ -262,7 +271,7 @@ export function mountGuildMap(container) {
     const { texts } = view;
     return infoPart({
       title: chest.great ? chest.name : filled(chest.second ? texts.chestTwo : texts.chestFrom, { place: chest.name }),
-      lines: [chest.great ? chest.holds : isDoor(chest.place) ? texts.doorWon : texts.wonLine, chest.until && filled(texts.chestUntil, { until: lastDay(chest.until) })],
+      lines: [[chest.great ? chest.holds : isDoor(chest.place) ? texts.doorWon : texts.wonLine, chest.until && filled(texts.chestUntil, { until: lastDay(chest.until) })].filter(Boolean).join(' ')],
       action: button(chest.second ? texts.claimTwo : texts.claim, (event) => withButton(event.currentTarget, () => claim(chest, event.currentTarget))),
       aside: chest.five && quiet(texts.watch, () => tripSheet(chest.five)),
     });
@@ -309,11 +318,13 @@ export function mountGuildMap(container) {
     if (place.state === 'near') return infoPart({ title: place.name, lines: [meta, filled(texts.shutAfter, { place: placeOf(place.after)?.name ?? texts.states.fog })] });
     const five = waitingAt(place.id);
     const work = place.opened ? null : filled(texts.workLine, { deed: place.deeds.guild.name, done: place.deeds.guild.done, need: place.deeds.guild.need });
-    const why = place.own ? (place.seat.can ? (place.state === 'done' ? texts.allDone : null) : place.seat.why) : null;
+    // Late on Sunday the words over it say already that nobody goes today.
+    const told = sunday() && map.doorBy === null && !map.heart.doors.every((door) => door.fallen);
+    const why = place.own && !place.seat.can && !told ? place.seat.why : null;
     return infoPart({
       title: place.name,
       five,
-      lines: [meta, why ?? work ?? (place.state === 'done' ? texts.states.done : place.deeds.chest.name), !place.own && five && filled(texts.waits, { until: hour(five.leavesBy) })],
+      lines: [meta, why ?? work ?? (place.state === 'done' ? texts.allDone : filled(texts.chestLine, { left: place.deeds.chest.need - place.deeds.chest.done })), !place.own && five && filled(texts.waits, { until: hour(five.leavesBy) })],
       action: place.seat?.can ? button(texts.seat, () => fiveSheet(place.id)) : null,
       aside: null,
     });
@@ -330,13 +341,13 @@ export function mountGuildMap(container) {
       return infoPart({ title: texts.heart, five: own, lines: [line], action });
     }
     const fallen = heart.doors.filter((one) => one.fallen).length;
-    const count = (sunday() || fallen > 0) && filled(texts.doors, { fallen, doors: heart.doors.length });
+    const count = fallen > 0 && filled(texts.doors, { fallen, doors: heart.doors.length });
     const all = fallen === heart.doors.length;
-    const line = lost ? texts.lostDoor : all ? texts.allFallen : heart.reached ? (sunday() ? texts.heartNow : texts.heartOpen) : sunday() ? null : texts.heartFar;
+    const line = lost ? texts.lostDoor : all ? texts.allFallen : heart.reached ? (sunday() ? null : texts.heartOpen) : sunday() ? null : texts.heartFar;
     return infoPart({
       title: texts.heart,
       five: door?.seat?.can ? waitingAt(door.id) : null,
-      lines: [[door && `${door.levels}`, texts.hours, heart.danger].filter(Boolean).join(' · '), [count, line].filter(Boolean).join('. ').replace('!.', '!').replace(/\.\./g, '.'), heart.weaker > 0 && !all && filled(texts.heartWeaker, { percent: heart.weaker }), sunday() && heart.reached && !door?.seat?.can && !all && door?.seat?.why],
+      lines: [[door && `${door.levels}`, texts.hours, heart.danger].filter(Boolean).join(' · '), [count, line].filter(Boolean).join('. ').replace('!.', '!').replace(/\.\./g, '.'), heart.weaker > 0 && !all && !count && filled(texts.heartWeaker, { percent: heart.weaker }), sunday() && heart.reached && !door?.seat?.can && !all && door?.seat?.why],
       action: door?.seat?.can ? button(texts.seat, () => fiveSheet(door.id)) : null,
       aside: lost ? quiet(texts.watch, () => tripSheet(lost.id)) : null,
     });
@@ -450,7 +461,7 @@ export function mountGuildMap(container) {
     picked = null;
     show(answer);
     const { chest: held, character } = answer;
-    const opened = openGuildChest({
+    openGuildChest({
       line: chest.great ? chest.name : filled(chest.second ? view.texts.chestTwo : view.texts.chestFrom, { place: chest.name }),
       held: { ...held, item: held.items[0] ?? null, more: held.items.slice(1), goods: [] },
       character,
@@ -458,7 +469,6 @@ export function mountGuildMap(container) {
       from: spot,
       words: view.texts.opening,
     });
-    if (held.gifts?.length > 0) opened.then(() => toast(held.gifts.map((gift) => `${gift.name}: ${view.texts.giftOwned.toLowerCase()}`).join(' ')));
   }
 
   async function tripSheet(id) {
@@ -470,11 +480,18 @@ export function mountGuildMap(container) {
     const stage = h('div', { class: 'gmap-fight' });
     let arena = null;
     let on = 0;
-    const tabs = h('div', { class: 'segmented gmap-fights' });
+    const tabs = h('div', { class: `segmented${trip.fights.length === 3 ? ' segmented--three' : ''} gmap-fights` });
     function play(index) {
       on = index;
       arena?.stop();
-      arena = createArena(trip.fights[index], { autoplay: index === 0 ? 'visible' : 'now' });
+      const fight = trip.fights[index];
+      arena = createArena(fight, { autoplay: index === 0 ? 'visible' : 'now', board: map?.land.board ?? null });
+      // A pack that stands all in one field takes the whole row, three
+      // beside each other, instead of one column down the sheet.
+      for (const [side, units] of [['enemy', fight.enemies], ['ally', fight.allies]]) {
+        const alone = new Set(units.map((unit) => unit.position)).size === 1 && !fight.events.some((event) => event.kind === 'summon');
+        arena.element.querySelector(`.arena-row--${side}`).classList.toggle('gmap-pack', alone);
+      }
       fill(stage, arena.element);
       fill(tabs, trip.fights.map((fight, at) => h('button', { type: 'button', class: 'segmented-option', 'aria-pressed': String(at === on), text: fight.kind === 'guard' ? texts.guardFight : filled(texts.fight, { number: at + 1 }), onClick: () => play(at) })));
     }
@@ -512,7 +529,7 @@ export function mountGuildMap(container) {
           h(
             'li',
             { class: `gmap-gift${gift.owned ? ' is-owned' : ''}` },
-            h('span', { class: `gmap-gift-art gmap-gift-art--${gift.kind}`, 'aria-hidden': 'true', style: gift.kind === 'background' ? { backgroundImage: `url("/art/cosmetics/${gift.id}.png")` } : {} }, gift.kind === 'aura' && Array.from({ length: SEATS }, () => h('i'))),
+            cosmeticSwatch(gift, ''),
             h('span', { class: 'gmap-gift-text' }, h('strong', { text: gift.name }), h('span', { text: gift.description }), h('span', { class: 'gmap-gift-state', text: gift.owned ? texts.giftOwned : filled(texts.giftCount, { opened: gift.opened, chests: gift.chests }) })),
           ),
         ),
