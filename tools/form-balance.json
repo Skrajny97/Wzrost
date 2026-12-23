@@ -2598,6 +2598,267 @@
      }
     }
    }
+  },
+  {
+   "name": "R6",
+   "on": "draft",
+   "own": {
+    "unstoppable": {
+     "set": {
+      "skill:devastation.single": [
+       7.2,
+       7.35
+      ]
+     }
+    },
+    "gladiator": {
+     "set": {
+      "trait:gladiator.perKill": 0.08
+     }
+    },
+    "arena-champion": {
+     "set": {
+      "skill:duel.guard": [
+       0.21,
+       0.45
+      ]
+     }
+    },
+    "arena-legend": {
+     "set": {
+      "skill:cheers.perKill": [
+       0.13,
+       0.24
+      ]
+     }
+    },
+    "immortal": {
+     "set": {
+      "trait:immortal.heal": 0.19
+     }
+    },
+    "gods-champion": {
+     "set": {
+      "trait:gods-champion.heal": 0.22
+     }
+    },
+    "guardian": {
+     "set": {
+      "skill:challenge.reflect": [
+       0.27,
+       0.42
+      ]
+     }
+    },
+    "bastion": {
+     "set": {
+      "skill:unbending.reflect": [
+       0.28,
+       0.49
+      ]
+     }
+    },
+    "colossus": {
+     "set": {
+      "skill:earthquake.single": [
+       8.45,
+       8.7
+      ]
+     }
+    },
+    "titan": {
+     "set": {
+      "skill:mountain-wrath.single": [
+       10.3,
+       15.9
+      ]
+     }
+    },
+    "world-shield": {
+     "set": {
+      "skill:earth-wrath.single": [
+       14.8,
+       16.2
+      ]
+     }
+    },
+    "star-lord": {
+     "set": {
+      "trait:star-lord.critDamage": 1.2
+     }
+    },
+    "master-hunter": {
+     "set": {
+      "skill:harpoon.dotPower": [
+       0.36,
+       0.57
+      ]
+     }
+    },
+    "wild-lord": {
+     "set": {
+      "skill:eagle-talon.power": [
+       3.15,
+       4.4
+      ]
+     }
+    },
+    "beast-lord": {
+     "set": {
+      "skill:bear-call.power": [
+       0.75,
+       1.15
+      ]
+     }
+    },
+    "hunt-god": {
+     "set": {
+      "skill:aurochs-call.power": [
+       1.45,
+       2.55
+      ],
+      "skill:aurochs-call.charge": [
+       0.98,
+       2.1
+      ]
+     }
+    },
+    "elementalist": {
+     "set": {
+      "trait:elementalist.damage": 0.24
+     }
+    },
+    "archmage": {
+     "set": {
+      "trait:archmage.damage": 0.35
+     }
+    },
+    "elemental-avatar": {
+     "set": {
+      "skill:elemental-shield.burn": [
+       0.48,
+       0.72
+      ]
+     }
+    },
+    "primordial": {
+     "set": {
+      "trait:primordial.damage": 0.39
+     }
+    },
+    "demiurge": {
+     "set": {
+      "trait:demiurge.damage": 0.78
+     }
+    },
+    "winter-lord": {
+     "set": {
+      "skill:ice-star.chilledBonus": [
+       0.75,
+       1.35
+      ]
+     }
+    },
+    "frost-monarch": {
+     "set": {
+      "skill:ice-tomb.power": [
+       2.1,
+       2.8
+      ]
+     }
+    },
+    "winter-incarnate": {
+     "set": {
+      "skill:great-frost.power": [
+       15.7,
+       38.8
+      ]
+     }
+    },
+    "druid": {
+     "set": {
+      "trait:druid.regen": 0.03
+     }
+    },
+    "archdruid": {
+     "set": {
+      "trait:archdruid.regen": 0.03
+     }
+    },
+    "elder-druid": {
+     "set": {
+      "trait:elder-druid.regen": 0.04
+     }
+    },
+    "wilds-father": {
+     "set": {
+      "trait:wilds-father.regen": 0.04
+     }
+    },
+    "healer": {
+     "set": {
+      "trait:healer.alone": 0.15
+     }
+    },
+    "saint": {
+     "set": {
+      "trait:saint.alone": 0.75
+     }
+    },
+    "archangel": {
+     "set": {
+      "trait:archangel.alone": 1.0
+     }
+    },
+    "inquisitor": {
+     "set": {
+      "skill:judgement.mark": [
+       0.16,
+       0.4
+      ]
+     }
+    },
+    "heaven-avenger": {
+     "set": {
+      "trait:heaven-avenger.burn": 0.48
+     }
+    },
+    "heaven-sword": {
+     "set": {
+      "skill:fiery-sword.onKill": 0.3
+     }
+    },
+    "priest": {
+     "set": {
+      "skill:great-blessing.speed": [
+       0.1,
+       0.25
+      ]
+     }
+    },
+    "high-priest": {
+     "set": {
+      "trait:high-priest.bonus": 0.56
+     }
+    },
+    "prophet": {
+     "set": {
+      "trait:prophet.start.armor": 0.24,
+      "trait:prophet.start.resist": 0.24,
+      "trait:prophet.start.damage": 0.13
+     }
+    },
+    "lich": {
+     "set": {
+      "trait:lich.damage": 0.78
+     }
+    },
+    "navia-king": {
+     "set": {
+      "trait:navia-king.damage": 0.6
+     }
+    }
+   }
   }
  ]
 }
