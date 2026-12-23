@@ -15,7 +15,10 @@
 // („class:mage”), a form's blow as many times as strong, places in the data
 // (tools/proposal-variants.mjs) times a number or set to a value; with
 // `each` the change is made to one form at a time, all others as in the
-// variant `on` (default the first).
+// variant `on` (default the first); with `own` too, each form its own change
+// and only the forms named. `rest`: what the Kleryk gets back after a fight
+// of an exploration, { base, most, half }: `most` of it by the share
+// f / (f + half) of f, its Mądrość against K of its level.
 // Measured: the highest floor of the Wieża Solo and of the Wieża Przymierzy
 // (with two allies), how much stronger creatures it stands on explorations
 // alone and with companions (steps of a tenth), the share of the duels won
@@ -86,11 +89,13 @@ function at(data, path) {
 function blowsOf(data, blow) {
   for (const form of data.evolutions.evolutions) form.weaponDamage = Math.round(engine.weaponShareOf(form.id, plain) * (blow[form.id] ?? 1) * 10000) / 10000;
 }
+const alone = (variant) => Boolean(variant.each || variant.own);
+const measuredIn = (variant, form) => !variant.own || Boolean(variant.own[form]);
 let made = null;
 const strengths = new Map();
 function dataOf({ variant, form }) {
   const data = loadData();
-  const list = variant.each ? [variants.find((one) => one.name === (variant.on ?? variants[0].name)), variant.each] : [variant];
+  const list = alone(variant) ? [variants.find((one) => one.name === (variant.on ?? variants[0].name)), variant.own?.[form] ?? variant.each] : [variant];
   const blow = {};
   const own = (text) => text.replaceAll('*', form);
   for (const one of list) {
@@ -102,7 +107,7 @@ function dataOf({ variant, form }) {
   return data;
 }
 function use(job) {
-  const key = job.variant.each ? `${job.variant.name}|${job.form}` : job.variant.name;
+  const key = alone(job.variant) ? `${job.variant.name}|${job.form}` : job.variant.name;
   if (made?.key === key) return;
   made = { key, job };
   strengths.clear();
@@ -113,7 +118,7 @@ const spreadOf = (text) => Object.fromEntries([...text.matchAll(/([A-Z])(\d+)/g)
 // The spread a variant gives a form: its own, or that of the form before it
 // up to one that lives by other stats.
 function spreadFor(formId, variant) {
-  const { spreads } = variant.each ? variants.find((one) => one.name === (variant.on ?? variants[0].name)) : variant;
+  const { spreads } = alone(variant) ? variants.find((one) => one.name === (variant.on ?? variants[0].name)) : variant;
   if (!spreads) return null;
   if (formId.startsWith(BEFORE)) return spreads[formId] ? spreadOf(spreads[formId]) : null;
   for (let form = plain.evolutionsById[formId]; form; form = form.from ? plain.evolutionsById[form.from] : null) {
@@ -183,8 +188,19 @@ function stronger(k) {
   }
   return strengths.get(k);
 }
+// The Kleryk's rest by the variant's curve (`rest`).
+function restBy(one, game) {
+  const { variant } = made.job;
+  const rest = variant.rest ?? (alone(variant) ? variants.find((other) => other.name === (variant.on ?? variants[0].name)).rest : null);
+  if (!rest || one.character.classId !== 'cleric') return game;
+  const { wisdom } = engine.playerCombatant({ character: one.character, equipped: one.equipped, name: 'x' }, game);
+  const { kBase, kPerLevel } = game.balance.combat;
+  const force = wisdom / (kBase + kPerLevel * one.character.level);
+  const cleric = { ...game.classesById.cleric, recovery: { base: rest.base, perWisdom: (rest.most * force) / (force + rest.half) / Math.max(1, wisdom) } };
+  return { ...game, classesById: { ...game.classesById, cleric } };
+}
 function explore(one, k, seed, companions) {
-  const game = stronger(k);
+  const game = restBy(one, stronger(k));
   const area = areaForLevel(one.character.level, game);
   const place = game.areasById[area.id] ? game : { ...game, areasById: { ...game.areasById, [area.id]: area } };
   const hp = engine.playerCombatant({ character: one.character, equipped: one.equipped, name: 'x' }, game).maxHp;
@@ -322,12 +338,12 @@ async function main() {
   const forms = formsAt(STAGE);
   console.log(`=== formy ${ROSTER} etap ${STAGE}, postaci ${people.length}`);
   if (people.length < LEAST) return console.log('  (za mało postaci)');
-  const jobs = chosen.flatMap((variant) => forms.flatMap((form) => people.map(({ fighter, classLevel }, index) => ({ fighter, index, form, classLevel, variant }))));
+  const jobs = chosen.flatMap((variant) => forms.filter((form) => measuredIn(variant, form)).flatMap((form) => people.map(({ fighter, classLevel }, index) => ({ fighter, index, form, classLevel, variant }))));
   const out = await run(jobs);
   // The damage on a boss against the mean of the stage's forms on the same
   // character, of the variant itself or of the one it changes a form of.
   const bossOf = (variant, index) => {
-    const of = variant.each ? (chosen.find((one) => one.name === (variant.on ?? variants[0].name)) ?? variant) : variant;
+    const of = alone(variant) ? (chosen.find((one) => one.name === (variant.on ?? variants[0].name)) ?? variant) : variant;
     return mean(jobs.flatMap((job, place) => (job.variant === of && job.index === index && out[place] ? [out[place].boss] : [])));
   };
   const means = new Map(chosen.flatMap((variant) => people.map((_, index) => [`${variant.name}|${index}`, bossOf(variant, index)])));

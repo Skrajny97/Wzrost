@@ -15,6 +15,15 @@ on:
       salt:
         description: Other fights with the same characters
         default: ''
+      many:
+        description: How many characters
+        default: ''
+      repeat:
+        description: How many times each measure
+        default: ''
+      variants:
+        description: Only these variants of the plan
+        default: ''
 
 permissions:
   contents: read
@@ -35,6 +44,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The draft's rules, not in the game yet, in this copy alone.
+      - name: Szkic zasad
+        run: if [ -f tools/form-balance.patch ]; then git apply tools/form-balance.patch; fi
       - name: Formy obok siebie
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -42,5 +54,7 @@ jobs:
           ROSTER: ${{ matrix.roster }}
           STAGE: ${{ matrix.stage }}
           SALT: ${{ inputs.salt }}
-          MANY: 16
+          MANY: ${{ inputs.many || 14 }}
+          REPEAT: ${{ inputs.repeat || 2 }}
+          VARIANTS: ${{ inputs.variants }}
         run: node tools/form-balance.mjs

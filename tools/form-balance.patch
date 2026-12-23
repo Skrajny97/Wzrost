@@ -1,0 +1,143 @@
+diff --git a/src/engine/combatant.js b/src/engine/combatant.js
+index 402a3ecc0..f83fe8f5d 100644
+--- a/src/engine/combatant.js
++++ b/src/engine/combatant.js
+@@ -3,7 +3,7 @@
+ // the combat code treats both alike (and later companions or other players).
+ 
+ import { coreEffects } from './core.js';
+-import { evolutionOf, perClassLevelOf } from './evolutions.js';
++import { evolutionOf, levelHpOf, perClassLevelOf } from './evolutions.js';
+ import { budget, cappedChance, creatureMagicResist, damageScale, levelHp, maxHp, maxMana, potionBonus, speed, statBlend, statDamageShare, statForce, statRule, weaponDamage } from './formulas.js';
+ import { gearElementOf, gearKey, statAsOf, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
+ import { imbueShare, upgradedItem, wornNow } from './items.js';
+@@ -123,7 +123,7 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
+   // Rdzeń's, Opoka's and the like raise them by a share.
+   const spare = sideStats(character, totals, content, totals);
+   // A companion gets a part of it (`levelHpShare`, companionCharacter).
+-  const fromLevel = levelHp(character.level, cls, balance) * (character.levelHpShare ?? 1);
++  const fromLevel = levelHp(character.level, levelHpOf(character, content), balance) * (character.levelHpShare ?? 1);
+   const hpBase = maxHp(sumOf(statParts('hp', totals, character.level, balance)), character.classLevel, perClassLevel, balance, fromLevel) + spare.hp;
+   const hpMax = core?.hp ? Math.round(hpBase * (1 + core.hp)) : hpBase;
+   // The evolution's trait (evolutions.js) works in fights (combat.js); some
+diff --git a/src/engine/companions.js b/src/engine/companions.js
+index d1d68d79e..ace072d09 100644
+--- a/src/engine/companions.js
++++ b/src/engine/companions.js
+@@ -34,7 +34,7 @@
+ import { classLevelFactor, playerCombatant } from './combatant.js';
+ import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
+ import { armorPierce, cappedChance, critChance, reduction } from './formulas.js';
+-import { gearKey } from './gear.js';
++import { autoPointsOf, gearKey } from './gear.js';
+ import { combatValues, equipVerdict, gearVerdict, powerGear, powerOf, powerVerdict, weaponSpell } from './preview.js';
+ import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
+ import { explorationGold } from './mining.js';
+@@ -439,7 +439,7 @@ export function companionCharacter(companion, content) {
+   // gear and the professions gives less. A companion has no professions, so
+   // it gets a part of it and stays as strong as it was.
+   const levelHpShare = content.balance.statRule?.companionLevelHp;
+-  return { ...base, points: autoDistribute(base, content), skills, position: cls.position, ...(levelHpShare !== undefined && { levelHpShare }) };
++  return { ...base, points: autoDistribute(base, content, autoPointsOf(gearKey(base.classId, form?.id, content), content)), skills, position: cls.position, ...(levelHpShare !== undefined && { levelHpShare }) };
+ }
+ 
+ // The traits' changes, summed: { damage, armor, hp, dodge, crit, speed, will }.
+diff --git a/src/engine/evolutions.js b/src/engine/evolutions.js
+index 4f40d61fd..28078d28b 100644
+--- a/src/engine/evolutions.js
++++ b/src/engine/evolutions.js
+@@ -209,6 +209,24 @@ export function perClassLevelOf(character, content) {
+   return { hp: total.hp / character.classLevel, mana: total.mana / character.classLevel };
+ }
+ 
++// The HP a level of the character gives (levelHp in formulas.js): its form's
++// own number (`levelHp` in evolutions.json), else that of the form before it
++// in its line, else its class's (23.12.2026: a form that stood less or more
++// than the others of its stage at the same gear, everywhere it fights).
++/**
++ * @param {Character} character
++ * @param {Content} content
++ * @returns {{ levelHp?: number }}
++ */
++export function levelHpOf(character, content) {
++  let form = evolutionOf(character, content);
++  while (form) {
++    if (form.levelHp !== undefined) return form;
++    form = form.from ? content.evolutionsById[form.from] : null;
++  }
++  return content.classesById[character.classId];
++}
++
+ // The evolution in the character's view: the one it took, with its card,
+ // or, once it may take one (class level 50 and the skills ready), the cards
+ // of its two to choose from. With an evolution, the form it grows into
+diff --git a/src/engine/gear.js b/src/engine/gear.js
+index 36c3af566..2c67a3afd 100644
+--- a/src/engine/gear.js
++++ b/src/engine/gear.js
+@@ -135,6 +135,30 @@ export function gearWearers(family, content) {
+  */
+ export const autoPointsOf = (key, content) => fieldOf(key, 'autoPoints', content) ?? content.classesById[keyClass(key)]?.autoPoints ?? {};
+ 
++// What „Rozdaj według klasy” gives a character: the spread of its form, else
++// of the form before it in its line, up to one that lives by other stats
++// (`pointSpread` in evolutions.json, else that form's `autoPoints`), and
++// before its first evolution its class's (`pointSpread` in classes.json);
++// where none is written, the stats the class or the line lives by
++// (autoPointsOf), which name its own stats, the hints and the gear and stay
++// apart from it: what is worth the most points is not all that helps it
++// (23.12.2026).
++/**
++ * @param {{ classId: string, evolution?: string | null }} character
++ * @param {Content} content
++ * @returns {Record<string, number>}
++ */
++export function pointSpreadOf(character, content) {
++  let form = character.evolution ? (content.evolutionsById?.[character.evolution] ?? null) : null;
++  if (!form) return content.classesById[character.classId]?.pointSpread ?? autoPointsOf(character.classId, content);
++  while (form) {
++    if (form.pointSpread) return form.pointSpread;
++    if (form.autoPoints) return form.autoPoints;
++    form = form.from ? (content.evolutionsById[form.from] ?? null) : null;
++  }
++  return autoPointsOf(character.classId, content);
++}
++
+ // The stat the weapons of a gear key hit with instead of their own, or null.
+ /**
+  * @param {string} key
+diff --git a/src/engine/stats.js b/src/engine/stats.js
+index 388702d4b..6e4f1a9d8 100644
+--- a/src/engine/stats.js
++++ b/src/engine/stats.js
+@@ -5,7 +5,7 @@
+ import { coreEffects } from './core.js';
+ import { classSpans, evolutionOf, levelsIn } from './evolutions.js';
+ import { statRule } from './formulas.js';
+-import { autoPointsOf, gearKey, statAsOf } from './gear.js';
++import { autoPointsOf, gearKey, pointSpreadOf, statAsOf } from './gear.js';
+ import { baseResist, elementResistOf, upgradedItem, wornNow } from './items.js';
+ import { professionStats } from './professions.js';
+ 
+@@ -223,17 +223,16 @@ export function freePoints(character, content) {
+ }
+ 
+ // "Rozdaj według klasy": splits the free points in the proportions of the
+-// class weights (largest remainder method, ties broken by stat order).
++// spread of its form or class (`weights`, pointSpreadOf; a companion's its
++// own, companions.js): largest remainder method, ties broken by stat order.
+ /**
+  * @param {Character} character
+  * @param {Content} content
++ * @param {Record<string, number>} [weights]
+  * @returns {Record<string, number>}
+  */
+-export function autoDistribute(character, content) {
++export function autoDistribute(character, content, weights = pointSpreadOf(/** @type {any} */ (character), content)) {
+   const free = freePoints(character, content);
+-  /** @type {Record<string, number>} */
+-  // The form's own spread where its line changes it (gear.js, 988).
+-  const weights = autoPointsOf(gearKey(character.classId, character.evolution, content), content);
+   const totalWeight = Object.values(weights).reduce((sum, value) => sum + value, 0);
+   const shares = /** @type {string[]} */ (content.statIds)
+     .filter((stat) => weights[stat] > 0)
