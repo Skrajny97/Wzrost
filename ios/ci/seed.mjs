@@ -26,7 +26,9 @@ const CAMP = { campfire: 6, sawmill: 7, quarry: 6, mine: 6, 'loot-shed': 5, anvi
 
 const quoted = (value) => (value === null ? 'NULL' : typeof value === 'number' ? String(value) : `'${(typeof value === 'string' ? value : JSON.stringify(value)).replaceAll("'", "''")}'`);
 
-export async function seed({ base, sql, login, password }) {
+// `points: false` leaves its points to be given anew (stat-points.js), as for
+// a character from before that change: the game lets it do nothing else.
+export async function seed({ base, sql, login, password, points = true }) {
   let cookie = '';
   const api = async (method, path, body) => {
     const response = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: body && JSON.stringify(body) });
@@ -70,6 +72,8 @@ export async function seed({ base, sql, login, password }) {
         `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'global', user_id, id, name, level, class_id, ${quoted(text)}, ${now - (TALK.length - index) * 95000} FROM characters WHERE name = ${quoted(OTHERS[who - 1].name)}`,
     ),
   );
+  if (!points) return { login, password };
+  await api('POST', '/api/character/points/anew', { auto: true });
   // An exploration that has just ended, its report still to take.
   await api('POST', '/api/hunts', { areaId: 'beaver-dams', minutes: 60 });
   await sql(`UPDATE activities SET started_at = started_at - 3605000, ends_at = ends_at - 3605000 WHERE character_id = ${own}`);
