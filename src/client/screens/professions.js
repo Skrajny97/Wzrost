@@ -2300,7 +2300,12 @@ export function mountProfessions(container, { params, navigate }) {
   function growingField(activity, farming) {
     const stages = farming.stages.length;
     const plots = activity.plots ?? [];
-    const locked = farming.plotLevels.filter((tier) => tier.plots > plots.length);
+    // Plots a level opened after this crop was sown: open, not locked under a
+    // level already reached (a player's ticket, 23.12.2026: „25 poziom
+    // rolnictwa a nie mam odblokowanych pól”), and waiting for the next one.
+    const open = Math.max(plots.length, farming.plots);
+    const fresh = open - plots.length;
+    const locked = farming.plotLevels.filter((tier) => tier.plots > open);
     const images = [];
     const cells = plots.map((one) => {
       if (!one) return farmPlot('fallow', { label: t('pusta') });
@@ -2308,6 +2313,7 @@ export function mountProfessions(container, { params, navigate }) {
       images.push(cell.querySelector('.farm-stage'));
       return cell;
     });
+    for (let index = 0; index < fresh; index += 1) cells.push(farmPlot('fallow', { label: t('nowa') }));
     let shown = 0;
     function update(done) {
       const stage = Math.min(stages, Math.max(1, Math.floor(done * stages) + 1));
@@ -2315,7 +2321,7 @@ export function mountProfessions(container, { params, navigate }) {
       shown = stage;
       for (const image of images) image.src = farmArt.stage(stage);
     }
-    return { element: h('section', { class: 'card farm-card', 'aria-label': t('Pole') }, h('h2', { class: 'section-title', text: fieldTitle(plots.length, locked) }), farmBoard(cells, locked)), update };
+    return { element: h('section', { class: 'card farm-card', 'aria-label': t('Pole') }, h('h2', { class: 'section-title', text: fieldTitle(open, locked) }), farmBoard(cells, locked), fresh > 0 && h('p', { class: 'muted farm-legend', text: t('Nowe grządki ({count}) obsiejesz, gdy ustawisz następną uprawę.', { count: fresh }) })), update };
   }
 
   // The farming under way, its field growing, or its report waiting, the

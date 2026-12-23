@@ -3869,6 +3869,7 @@
   "{count} × {type}": "{count} × {type}",
   "niepełna": "incomplete",
   "pusta": "empty",
+  "Nowe grządki ({count}) obsiejesz, gdy ustawisz następną uprawę.": "You can sow the new plots ({count}) when you set the next farming.",
   "Grasz talią {slot}.": "Now playing with deck {slot}.",
   "Zapisane talie": "Saved decks",
   "Stuknij talię, żeby nią grać. W pustym miejscu ułożysz nową.": "Tap a deck to play it. Tap an empty slot to build a new one.",

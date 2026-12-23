@@ -21882,3 +21882,11 @@ Zgłoszenie gracza (poz. 18) przekazane przez autora: „mam kropkę w encyklope
 1. **Przyczyna.** Zakładka z czekającą skrzynią miała kropkę w prawym górnym rogu. Na telefonie róg „Materiałów” leży pod boczną zakładką graczy online, więc na książce świeciła kropka, a w zakładkach nie było widać żadnej.
 2. **Teraz** zakładka z czekającą skrzynią ma złotą ramkę, złoty napis i kropkę pośrodku u góry, gdzie boczne zakładki nie sięgają.
 3. **Kod:** `.encyclopedia-tab--ready` w `src/client/styles.css`. Obejrzane na 320, 412, 1366 i 1920 px.
+
+## Nowe grządki w trakcie uprawy (0.8.63, 23.12.2026)
+
+Zgłoszenie gracza (poz. 89) przekazane przez autora: „25 poziom rolnictwa a nie mam odblokowanych pól”.
+
+1. **Przyczyna.** Pole w trakcie uprawy rysowało kłódki od liczby grządek z chwili sadzenia, a nie od poziomu Rolnictwa. Gdy 25. poziom przyszedł w trakcie uprawy, przy grządkach z tego poziomu stała kłódka „poz. 25”. Grządki były odblokowane, tylko pole tego nie pokazywało.
+2. **Teraz** takie grządki są od razu otwarte, z podpisem „nowa”, tytuł liczy je do pola („9 z 16”), a pod polem stoi „Nowe grządki (3) obsiejesz, gdy ustawisz następną uprawę.”. Zlecenia ustawione w kolejce wcześniej zostają takie, jakie były.
+3. **Kod:** `growingField` w `src/client/screens/professions.js`. **Test:** `test/farm-board-page.test.js`. Obejrzane na 320, 390 i 1366 px.
