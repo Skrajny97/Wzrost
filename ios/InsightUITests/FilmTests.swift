@@ -94,8 +94,7 @@ final class FilmTests: XCTestCase {
         }
         try scene("report") {
             game.rest(1)
-            try game.tap("[data-guide=claim]")
-            try game.wait(for: "[data-guide=report-summary]")
+            try game.tap("[data-guide=claim]", toSee: "[data-guide=report-summary]")
             game.rest(1.5)
             try game.openFight()
             game.rest(3)

@@ -37,8 +37,7 @@ final class JourneyTests: XCTestCase {
             try game.type(String(password), into: "#register-password")
             game.hideKeyboard()
             try game.tap("label[for=register-adult]")
-            try game.tap("#register-form button[type=submit]")
-            try game.wait(for: "#view-confirm:not([hidden]), #view-create:not([hidden])")
+            try game.tap("#register-form button[type=submit]", toSee: "#view-confirm:not([hidden]), #view-create:not([hidden])")
         }
         try step("03 mail confirmed") {
             Host.call("confirm-email")
@@ -57,8 +56,7 @@ final class JourneyTests: XCTestCase {
             try game.tap(".class-card[data-class-id=archer]")
             try game.type("Wierzba", into: "#character-name")
             game.hideKeyboard()
-            try game.tap("#create-screen button[type=submit]")
-            try game.wait(for: ".narrator[open]")
+            try game.tap("#create-screen button[type=submit]", toSee: ".narrator[open]")
             game.rest(2)
         }
         try step("05 introduction") { try followNarrator(game, until: "/EKSPLORACJA/i.test(document.querySelector('#topbar').innerText)") }

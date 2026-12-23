@@ -24,8 +24,10 @@ on:
 permissions:
   contents: read
 
+# A newer push stops the run of the one before; a run by hand of some parts
+# stops nothing and is stopped by nothing.
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ios-${{ inputs.rows && github.run_id || github.ref }}
   cancel-in-progress: true
 
 env:

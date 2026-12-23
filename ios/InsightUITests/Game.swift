@@ -69,6 +69,17 @@ struct Game {
         tap(place!)
     }
 
+    /// A button and what comes of it. A tap on a busy machine is lost at
+    /// times, so without an answer it is given again, as a player would.
+    func tap(_ selector: String, toSee shown: String) throws {
+        for _ in 0..<5 {
+            try tap(selector)
+            if (try? wait(for: shown, seconds: 25)) != nil { return }
+            guard shows(selector) else { break }
+        }
+        try wait(for: shown)
+    }
+
     func tap(_ place: (Double, Double)) {
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.0, dy: place.1)).tap()
     }

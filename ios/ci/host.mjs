@@ -24,7 +24,7 @@
 //   node ios/ci/host.mjs <simulator's id> <folder for films and pictures> <key> <certificate>
 
 import { execFile, spawn } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { connect, createServer } from 'node:net';
 import { join } from 'node:path';
@@ -45,7 +45,14 @@ mkdirSync(out, { recursive: true });
 const say = (text) => console.log(`» ${text}`);
 const simctl = (...args) => run('xcrun', ['simctl', ...args], { timeout: 60000 });
 
-const game = createTestHarness({ workers: [{ configPath: './wrangler.jsonc' }] });
+// The iPhone app's switches are the game's own (wrangler.jsonc). The keys they
+// wait for are made up here, and Apple's addresses lead nowhere, so the app
+// shows what a player sees (the buttons of Apple and Google, the row of the
+// notifications) and nothing leaves the machine.
+const secret = generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({ type: 'pkcs8', format: 'pem' });
+const nowhere = 'http://127.0.0.1:9';
+const vars = { GOOGLE_CLIENT_ID: 'made-up', GOOGLE_CLIENT_SECRET: 'made-up', APPLE_TEAM_ID: 'made-up', APPLE_SERVICE_KEY_ID: 'made-up', APPLE_SERVICE_KEY_P8: secret, APNS_URL: nowhere, APPLE_URL: nowhere };
+const game = createTestHarness({ workers: [{ configPath: './wrangler.jsonc', vars }] });
 const { url: inside } = await game.listen();
 await game.getWorker().applyD1Migrations('DB');
 const { DB } = await game.getWorker().getEnv();
