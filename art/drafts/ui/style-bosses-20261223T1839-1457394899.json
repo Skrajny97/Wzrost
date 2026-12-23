@@ -1,0 +1,14 @@
+{
+  "id": "style-bosses",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the snarling head of a dark red horned beast seen from the front, glowing yellow eyes and white fangs, a small fantasy role-playing game icon, rich saturated colours, clear bold silhouette, clean shading with light from the upper left, thin dark outline, the single object alone, centred, filling the canvas, no frame, no background, no letters",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023232722939809165
+  },
+  "images": 1
+}

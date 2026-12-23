@@ -1,0 +1,14 @@
+{
+  "id": "style-alliance",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "two hands clasped in a firm warriors' handshake, one in a brown leather glove, the other in a shining steel gauntlet, a small fantasy role-playing game icon, rich saturated colours, clear bold silhouette, clean shading with light from the upper left, thin dark outline, the single object alone, centred, filling the canvas, no frame, no background, no letters",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023302692533493045
+  },
+  "images": 1
+}
