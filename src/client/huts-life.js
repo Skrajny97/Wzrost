@@ -36,7 +36,7 @@ const GLYPHS = {
 // A picture brought down to sixteen pixels, each of them whole: nothing in
 // it is half seen.
 const minis = new Map();
-function mini(image) {
+export function mini(image) {
   if (!minis.has(image)) {
     const [canvas, context] = board(16, 16);
     const long = Math.max(image.width, image.height);
@@ -97,7 +97,7 @@ export function bubble(c, x, y, { glyph = null, image = null, asked = false }, t
 export function bubbleOf(person, { goodSrc, loaded }) {
   const of = (id) => ({ image: loaded[id] ?? null });
   const { ask } = person;
-  if (ask?.done) return { glyph: 'heart' };
+  if (ask?.done || person.taught) return { glyph: 'heart' };
   if (person.scene) return { glyph: 'ask', asked: true };
   if (ask && !ask.now && !ask.waits) {
     const [thing] = ask.costs;

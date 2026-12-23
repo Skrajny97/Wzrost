@@ -2,8 +2,9 @@
 // ground, the terrace of earth a dug cellar opens, the oak, the huts cut
 // open with their rooms, the people alive in them and the goods waiting to
 // be gathered. Everything is drawn at the drawings' own pixel and brought to
-// the screen as sharp.js brings a figure: enlarged threefold without
-// smoothing, then down smoothly, so every pixel has one size.
+// the screen as sharp.js brings a figure: enlarged without smoothing to a
+// few whole pixels each, then down smoothly by the browser itself, so every
+// pixel has one size.
 //
 // The still picture is painted once for a plan and kept; a frame lays the
 // light, the people and the goods over the part on the screen. A person is
@@ -13,7 +14,7 @@
 
 import { hutsArt } from './art.js';
 import { groundOf } from './huts-ground.js';
-import { bubble, bubbleOf, bubblePictures, ice, troubleAt, troubleInRoom, troublePictures, visitor, visits } from './huts-life.js';
+import { bubble, bubbleOf, bubblePictures, ice, mini, troubleAt, troubleInRoom, troublePictures, visitor, visits } from './huts-life.js';
 import { ROOM } from './huts-plan.js';
 
 const GLOW = 32;
@@ -71,6 +72,8 @@ const SIGNS = {
   // Somebody tired, and somebody asleep.
   tired: { rows: ['#####....', '...#.....', '..#......', '.#...####', '#####..#.', '......#..', '.....####'], colours: { '#': '#bcd6f2' } },
   asleep: { rows: ['####', '..#.', '.#..', '####'], colours: { '#': '#bcd6f2' } },
+  // A room in somebody's care.
+  care: { rows: ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'], colours: { '#': '#e0525c' } },
   new: { rows: ['###', '###', '###', '###', '###', '###', '.#.', '...', '###', '###'], colours: { '#': GOLD } },
 };
 const signs = new Map();
@@ -145,6 +148,26 @@ function board(width, height, reads = false) {
   const context = canvas.getContext('2d', reads ? { willReadFrequently: true } : undefined);
   context.imageSmoothingEnabled = false;
   return [canvas, context];
+}
+
+// A round light of a colour, painted once at each size and laid as strong as
+// wanted: a gradient made anew for every lamp and person would cost a slow
+// phone more than all the rest.
+const lights = new Map();
+function shineAt(c, colour, x, y, reach, strength) {
+  const key = `${colour}:${reach}`;
+  if (!lights.has(key)) {
+    const [canvas, context] = board(reach * 2, reach * 2);
+    const glow = context.createRadialGradient(reach, reach, 1, reach, reach, reach);
+    glow.addColorStop(0, `rgba(${colour},1)`);
+    glow.addColorStop(1, `rgba(${colour},0)`);
+    context.fillStyle = glow;
+    context.fillRect(0, 0, reach * 2, reach * 2);
+    lights.set(key, canvas);
+  }
+  c.globalAlpha = Math.max(0, Math.min(1, strength));
+  c.drawImage(lights.get(key), Math.round(x - reach), Math.round(y - reach));
+  c.globalAlpha = 1;
 }
 
 const hash = (n) => {
@@ -310,7 +333,7 @@ export class HutsPicture {
     const rooms = plan.rooms.map((room) => `room-${room.id}-${room.view.level}`);
     const goods = plan.rooms.filter((room) => room.view.ready).map((room) => this.goodSrc(room.view.ready));
     const wide = plan.wide ? ['ground-wide-top', 'ground-wide-plain', 'oak-roots'] : ['ground-top', 'ground-plain', 'ground-ring', 'ground-end'];
-    const ids = [...wide, 'earth', 'oak', 'store-food', 'store-tools', 'store-medicine', ...place.guests.map((one) => `folk-${one.id}`), ...troublePictures(place.trouble), ...bubblePictures(place.people, this.goodSrc), ...rooms, ...plan.huts.map((hut) => `roof-${hut.id}-${hut.roof.stage}`), ...place.people.flatMap((one) => [`folk-${one.id}`, ...(one.asleep || one.sick ? [`head-${one.id}`] : [])]), 'wagon', 'mare', 'well', 'signpost', ...(place.roads.ready && place.roads.ready.kind !== 'store' ? [this.goodSrc(place.roads.ready)] : []), ...goods.filter(Boolean), ...(place.wagon.ready ? [this.goodSrc(place.wagon.ready[0])] : [])];
+    const ids = [...wide, 'earth', 'oak', 'store-food', 'store-tools', 'store-medicine', ...place.guests.map((one) => `folk-${one.id}`), ...troublePictures(place.trouble), ...bubblePictures(place.people, this.goodSrc), ...rooms, ...plan.huts.map((hut) => `roof-${hut.id}-${hut.roof.stage}`), ...place.people.flatMap((one) => [`folk-${one.id}`, ...(one.asleep || one.sick ? [`head-${one.id}`] : [])]), 'wagon', 'mare', 'well', 'signpost', ...place.huts.filter((hut) => hut.way).map((hut) => `way-${hut.way.id}`), ...(place.roads.ready && place.roads.ready.kind !== 'store' ? [this.goodSrc(place.roads.ready)] : []), ...goods.filter(Boolean), ...(place.wagon.ready ? [this.goodSrc(place.wagon.ready[0])] : [])];
     const loaded = Object.fromEntries(await Promise.all([...new Set(ids)].map(async (id) => [id, await picture(id)])));
     this.pictures = loaded;
     this.plan = plan;
@@ -431,23 +454,21 @@ export class HutsPicture {
     const { width } = plan;
     if (this.high !== high || this.width !== width) {
       [this.small, this.pen] = board(width, high);
-      [this.large, this.brush] = board(width * 3, high * 3);
       this.high = high;
       this.width = width;
     }
     this.compose(this.pen, Math.round(this.cam), high, time);
-    this.brush.drawImage(this.small, 0, 0, width * 3, high * 3);
+    // As many whole pixels each as the screen has, or one more, three at
+    // most: the browser brings the canvas down to its place.
     const { canvas } = this;
-    const across = Math.round(canvas.clientWidth * devicePixelRatio);
-    const down = Math.round((across * high) / width);
-    if (canvas.width !== across || canvas.height !== down) {
-      canvas.width = across;
-      canvas.height = down;
+    const times = Math.min(3, Math.max(1, Math.ceil((canvas.clientWidth * devicePixelRatio) / width - 0.02)));
+    if (canvas.width !== width * times || canvas.height !== high * times) {
+      canvas.width = width * times;
+      canvas.height = high * times;
+      this.out = canvas.getContext('2d', { alpha: false });
+      this.out.imageSmoothingEnabled = false;
     }
-    const out = canvas.getContext('2d');
-    out.imageSmoothingEnabled = true;
-    out.imageSmoothingQuality = 'high';
-    out.drawImage(this.large, 0, 0, across, down);
+    this.out.drawImage(this.small, 0, 0, width * times, high * times);
   }
 
   // A part of the picture as it is now (`box`, in the plan's pixels) on a
@@ -501,11 +522,7 @@ export class HutsPicture {
         return;
       }
       const flicker = 0.75 + 0.25 * Math.sin(time * 7 + index * 2) * Math.sin(time * 3.1 + index);
-      const glow = c.createRadialGradient(room.x + x, room.y + y - cam, 1, room.x + x, room.y + y - cam, reach);
-      glow.addColorStop(0, `rgba(${colour},${0.34 * flicker})`);
-      glow.addColorStop(1, `rgba(${colour},0)`);
-      c.fillStyle = glow;
-      c.fillRect(room.x, room.y - cam, ROOM.width, ROOM.height);
+      this.inRoom(c, room, cam, () => shineAt(c, colour, room.x + x, room.y + y - cam, reach, 0.34 * flicker));
     });
     const { held } = this;
     const leaves = held?.over && held.over !== held.from ? held.prospects[held.over]?.leaves : null;
@@ -589,7 +606,8 @@ export class HutsPicture {
     // Whom each room works for, in its upper corner; a new room asks.
     if (!held && !this.quiet) for (const room of plan.rooms) if (room.view.aim && seen(room.y, 20)) {
       const x = room.x + sideOf(room) + 10;
-      if (room.view.told) this.sign(c, room.view.helps ? 'house' : room.view.aim, x, room.y + 9 - cam);
+      if (room.view.care) this.sign(c, 'care', x + 13, room.y + 9 - cam);
+      if (room.view.told) this.sign(c, room.view.helps || room.view.home ? 'house' : room.view.aim, x, room.y + 9 - cam);
       else this.sign(c, 'new', room.x + ROOM.width / 2, room.y + 13 - cam + (Math.sin(time * 3) > 0 ? 0 : 1));
     }
     if (this.place.wagon.ready && !held && !this.quiet && seen(plan.wagon.y - 90, 60)) this.good(c, loaded[this.goodSrc(this.place.wagon.ready[0])], plan.wagon.x + 38, plan.wagon.y - 62 - cam + Math.round(Math.sin(time * 2.6) * 2), 1);
@@ -606,6 +624,14 @@ export class HutsPicture {
       this.good(c, loaded[one.src], x, y - cam - gone * 40, 1 - gone);
     }
     this.shine(c, time, cam);
+    // What a hut has become hangs at its gable; one that may choose asks.
+    if (!held && !this.quiet) for (const hut of plan.huts) {
+      const view = this.place.huts.find((one) => one.id === hut.id);
+      if (!seen(hut.roof.y - 30, 100)) continue;
+      if (view.ways.length > 0) bubble(c, hut.x + ROOM.width / 2, hut.roof.y + 34 - cam - (Math.sin(time * 2.4 + hut.x) > 0 ? 0 : 1), { glyph: 'ask', asked: true }, time);
+      const sign = view.way && loaded[`way-${view.way.id}`];
+      if (sign) this.shopSign(c, sign, hut.x + ROOM.width / 2, hut.roof.y + 46 - cam);
+    }
     // A hut that can grow with what is in store: a hammer over its roof.
     if (!held) for (const hut of plan.huts) if (this.place.builds.some((one) => one.hut === hut.id && one.level === 1 && one.enough) && seen(hut.roof.y, 70)) this.sign(c, 'hammer', hut.x + ROOM.width / 2, hut.roof.y + 58 - cam + (Math.sin(time * 2.2 + hut.x) > 0 ? 0 : 1));
     if (held) this.carried(c, held, cam);
@@ -622,6 +648,20 @@ export class HutsPicture {
     c.clip();
     draws();
     c.restore();
+  }
+
+  // A hut's sign: a small board on two chains with what the hut has become.
+  shopSign(c, image, x, y) {
+    const left = Math.round(x - 12);
+    const top = Math.round(y);
+    c.fillStyle = '#120d0b';
+    for (const at of [4, 19]) c.fillRect(left + at, top - 5, 2, 6);
+    c.fillRect(left, top, 25, 22);
+    c.fillStyle = '#8b6a48';
+    c.fillRect(left + 1, top + 1, 23, 20);
+    c.fillStyle = '#5a4029';
+    c.fillRect(left + 2, top + 2, 21, 18);
+    c.drawImage(mini(image), left + 4, top + 3);
   }
 
   // What stands over somebody's head; nothing over whoever a trouble is
@@ -642,11 +682,8 @@ export class HutsPicture {
   good(c, image, x, y, alpha) {
     if (!image || !(alpha > 0)) return;
     c.globalAlpha = alpha;
-    const glow = c.createRadialGradient(x, y, 2, x, y, 22);
-    glow.addColorStop(0, 'rgba(255,224,138,.5)');
-    glow.addColorStop(1, 'rgba(255,224,138,0)');
-    c.fillStyle = glow;
-    c.fillRect(x - 24, y - 24, 48, 48);
+    shineAt(c, '255,224,138', x, y, 22, 0.5 * alpha);
+    c.globalAlpha = alpha;
     c.drawImage(image, Math.round(x - 16), Math.round(y - 16), 32, 32);
     c.globalAlpha = 1;
   }
@@ -816,11 +853,7 @@ export class HutsPicture {
     const foot = Math.round(doing.y) - cam;
     const y = foot - doing.up;
     if (one.inside) {
-      const glow = c.createRadialGradient(x, y - 22, 3, x, y - 22, GLOW);
-      glow.addColorStop(0, 'rgba(255,206,140,.22)');
-      glow.addColorStop(1, 'rgba(255,206,140,0)');
-      c.fillStyle = glow;
-      c.fillRect(x - GLOW, y - 54, GLOW * 2, 62);
+      shineAt(c, '255,206,140', x, y - 22, GLOW, 0.22);
     }
     c.fillStyle = 'rgba(6,4,5,.4)';
     for (let k = -1; k < 2; k += 1) c.fillRect(x - 9 + Math.abs(k) * 2, foot - 1 + k, 18 - Math.abs(k) * 4, 1);

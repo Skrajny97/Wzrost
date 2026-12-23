@@ -404,11 +404,46 @@ for (const on of [true, false]) {
         kept.people.dzierzka = { room: 'counting-room', points: 0, tired: 0 };
       });
       assert.deepEqual([wagon.driver, wagon.next, wagon.quick], ['dzierzka', null, ['dzierzka']]);
-      assert.ok(['dish', 'herb', 'part'].includes(wagon.dear));
+      assert.ok(wagon.dear.length === 1 && ['dish', 'herb', 'part'].includes(wagon.dear[0]));
       const driven = await post('wagon', { driver: 'gniewko' });
       assert.equal(driven.data.place.wagon.driver, 'gniewko', JSON.stringify(driven.data).slice(0, 200));
       assert.equal((await post('wagon', { driver: 'twardosz' })).status, 400);
       assert.ok((await changed((kept) => (kept.rooms['counting-room'].level = 2))).wagon.next);
+    });
+
+    test('a hut chooses its way for good, somebody learns beside a master, and a room is given into care', async () => {
+      const words = content.brotherhoodWords;
+      let view = await changed((kept) => {
+        for (const { id, hut } of content.brotherhoodPlace.rooms) if (hut === 'smiths') kept.rooms[id] ??= { ...kept.rooms.forge, level: 1, make: null, piles: {} };
+        kept.people.gniewko.points = 600;
+      });
+      const smiths = view.huts.find((hut) => hut.id === 'smiths');
+      assert.deepEqual(smiths.ways.map((way) => way.name), ['good-steel', 'deep-mine'].map((id) => words.ways[id].name));
+      assert.deepEqual(view.huts.filter((hut) => hut.ways.length > 0).map((hut) => hut.id), ['smiths']);
+      const taps = await Promise.all([1, 2].map(() => post('way', { hut: 'smiths', way: 'deep-mine' })));
+      assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409]);
+      assert.equal((await post('way', { hut: 'smiths', way: 'good-steel' })).status, 409);
+      assert.equal((await look()).huts.find((hut) => hut.id === 'smiths').way.id, 'deep-mine');
+      // The room in care says who has it, and is taken back.
+      assert.deepEqual(roomIn(await look(), 'forge').carers, ['gniewko']);
+      assert.equal((await post('care', { room: 'forge', person: 'stronislawa' })).status, 409);
+      const care = await post('care', { room: 'forge', person: 'gniewko' });
+      assert.equal(care.data.care.text, words.people.gniewko.care);
+      assert.equal(roomIn(care.data.place, 'forge').care, 'gniewko');
+      assert.equal(roomIn((await post('care', { room: 'forge', person: null })).data.place, 'forge').care, null);
+      // Beside a master.
+      const learns = await post('teach', { master: 'wiesna', person: 'stronislawa' });
+      assert.equal(learns.data.learns.text, words.people.wiesna.starts);
+      assert.deepEqual([personIn(learns.data.place, 'stronislawa').learns, personIn(learns.data.place, 'wiesna').teaches], [{ master: 'wiesna', left: 30 }, 'stronislawa']);
+      assert.equal((await post('teach', { master: 'wiesna' })).status, 409, 'nobody has learnt yet');
+      view = await changed((kept) => {
+        kept.taught = [{ master: 'wiesna', person: 'stronislawa' }];
+        kept.people.stronislawa.trade = 'herbs';
+        delete kept.people.stronislawa.learns;
+      });
+      assert.equal(personIn(view, 'wiesna').taught, true);
+      assert.equal((await post('teach', { master: 'wiesna' })).data.taught.text, words.people.wiesna.ends);
+      assert.deepEqual(personIn(await look(), 'stronislawa').trades, ['cooking', 'herbs']);
     });
 
     test('a supper and a brew only from the rooms grown so far', async () => {

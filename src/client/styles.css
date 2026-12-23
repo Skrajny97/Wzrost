@@ -17565,6 +17565,46 @@ button.farm-plot {
   max-width: 400px;
 }
 
+.huts-care,
+.huts-way-chosen {
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.huts-care > img {
+  height: 72px;
+  width: auto;
+}
+
+.huts-care > div,
+.huts-way-chosen > div {
+  display: grid;
+  gap: 6px;
+}
+
+/* A hut's two ways, side by side wherever there is room for two. */
+.huts-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.huts-hut-way {
+  gap: 8px;
+  padding: 14px 10px;
+}
+
+.huts-hut-way strong {
+  font-size: 18px;
+}
+
+.huts-hut-way span {
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
 .huts-road,
 .huts-return {
   display: grid;
