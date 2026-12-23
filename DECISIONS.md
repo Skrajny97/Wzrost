@@ -4629,13 +4629,15 @@ Autor: „jest jeszcze sprawa starych animacji wierzchowców bo widzę, że tera
    - **Tygrys, trzecie podejście (po 3364; 3391, przyjęte 23.12.2026, w grze od 0.8.65):** autor o 3364: „to wygląda jakby mu się łapa przednia wyrywała całkowicie nie powinno tak być”. Przednia łapa była wycięta dopiero pod łokciem i kołysała się od punktu wysoko w grzbiecie, a futro barku stało w miejscu, więc góra łapy odjeżdżała od niego do 21 pikseli. Teraz łokieć porusza się tylko o kilka pikseli i futro barku z pręgami idzie razem z nim, przedramię i nadgarstek zginają się jak w dotychczasowym chodzie, a długość łapy jest stała. Krok ma 20 obrazków zamiast 24, żeby tygrys nie musiał sięgać tak daleko.
    - **Wodze** jeźdźców Renifera i Jelenia są narysowane od nowa pod nowy krok, także tych w strojach dawnych bogów (`tools/reindeer-reins.py`).
 3. **Konie obok siebie nie idą już w jednym takcie (brakujący szczegół).** Każdy w drużynie jest w innej chwili kroku, jak Smoki.
-4. **Rysuje sama grafika telefonu** (`src/client/strip.js`, `move` w `src/client/scene-clock.js`). Obrazki kroku leżą na jednym płótnie, które przesuwa się za okienkiem o jeden obrazek. Stare i nowe położenie przypadają na tę samą chwilę animacji, więc ekran nigdy nie pokaże połówek dwóch obrazków (dziesięciotysięczna część kroku przerwy dawała je raz na około 400 klatek). Zwykłe `step-end` też nie ma stanu pośredniego, ale WebKit robi je na wątku strony, trzy razy drożej. Strona nic przy tym nie liczy, dlatego płynniejszy koń kosztuje ją mniej niż dotychczasowy: pięciu jeźdźców 32 ms na sekundę zamiast 57, a jeden 23 zamiast 40 (Chromium, bez aur; z aurami tyle co dotąd).
-5. **Pamięć na telefonie (brakujący szczegół).** Każdy jeździec ma własne płótno, od 1,1 MB (Kuc) do 2,7 MB (Jeleń).
-   - Gra rysuje scenę Walki od nowa, gdy pobiera postać jeszcze raz, np. po powrocie gracza na stronę. Nowe płótno od razu kopiuje obrazki ze starego i zaczyna w tej samej chwili kroku, inaczej wierzchowiec znikałby za każdym razem na kilka klatek.
-   - Płótno istnieje tylko wtedy, gdy scenę widać. W ukrytej karcie znika od razu, a po przewinięciu poza ekran po 2 sekundach. Animacje kończą się razem z nim.
-   - Wodze Renifera i Jelenia leżą na tym samym płótnie co wierzchowiec.
+4. **Każdy wierzchowiec stoi na małym nieruchomym płótnie (0.8.66, 23.12.2026).** Do 0.8.65 cały krok leżał na jednym długim płótnie, które telefon przesuwał za okienkiem. Telefon maluje tak długą warstwę kawałkami i gdy któryś nie zdążył, wierzchowcowi brakowało na chwilę głowy albo migał. Autor: „u mnie na samsung galaxy s23 ultra wszystko okey, wiec pewnie Iphone'y albo starsze telefony nie wiem, sprawdz na rozne przegladarki a nie tak byle jak”.
+   - Zegar sceny (`src/client/scene-clock.js`) mówi, który obrazek jest teraz, a `src/client/strip.js` rysuje go z arkusza trzymanego poza stroną. Jeździec i światło aury zmieniają się w tej samej chwili.
+   - Koszt dla strony: czterech jeźdźców 33 ms na sekundę, z aurami 47 (Chromium na telefonie ×3). To nie więcej niż przed płynnymi chodami, a długie płótno nie kosztowało strony nic.
+   - `tools/mount-films.cjs` (przebieg „Wierzchowce na filmie”) nagrywa każdego wierzchowca w Chromium, Firefoksie i WebKicie, nowych i starszych, i sprawdza każdą klatkę filmu.
+5. **Pamięć na telefonie (brakujący szczegół).** Arkusz kroku ma od 1,1 MB (Kuc) do 2,7 MB (Jeleń), a jeźdźcy na takich samych wierzchowcach mają jeden wspólny.
+   - Gra rysuje scenę Walki od nowa, gdy pobiera postać jeszcze raz, np. po powrocie gracza na stronę. Nowe płótno od razu bierze arkusz starego i zaczyna w tej samej chwili kroku, inaczej wierzchowiec znikałby za każdym razem na kilka klatek.
+   - Płótno istnieje tylko wtedy, gdy scenę widać. W ukrytej karcie znika od razu, a po przewinięciu poza ekran po 2 sekundach. Arkusz znika z ostatnim płótnem.
+   - Wodze Renifera i Jelenia leżą na tym samym arkuszu co wierzchowiec.
    - Światło aury ma płótno w połowie wielkości, bo i tak jest rozmyte. Różnicy nie widać.
-   - Pięć różnych wierzchowców z aurami zajmuje 13,5 MB zamiast 15,6 MB, a bez aur 9,5 MB zamiast 5,9 MB.
 
 ## Cenzura nazw postaci, kont i Gildii (#553, 0.8.43, 22.12.2026)
 
