@@ -1,5 +1,5 @@
 diff --git a/data/balance.json b/data/balance.json
-index 42e0f3051..f2af9413c 100644
+index 42e0f3051..ca5f9f598 100644
 --- a/data/balance.json
 +++ b/data/balance.json
 @@ -32,11 +32,10 @@
@@ -14,8 +14,18 @@ index 42e0f3051..f2af9413c 100644
        "companions": 0.5,
        "players": 0.25
      }
+@@ -316,7 +315,8 @@
+     "recoveryAfterFight": 0.15,
+     "restBonusByMinutes": [[1, 0], [30, 0], [60, 0.05], [240, 0.1]],
+     "hard": { "damage": 1.5, "hp": 1.5, "xp": 0.5, "gold": 0.5 },
+     "hell": { "damage": 3, "hp": 3, "xp": 1.25, "gold": 1.25, "drop": 0.5 }
+   },
+-  "sideStats": { "per": 50, "step": 0.01, "cap": 0.1 }
++  "sideStats": { "per": 50, "step": 0.01, "cap": 0.1 },
++  "potionWisdom": { "per": 20, "step": 0.01, "cap": 0.5 }
+ }
 diff --git a/data/classes.json b/data/classes.json
-index 477afc74d..c4ba6e552 100644
+index 477afc74d..25dba78e1 100644
 --- a/data/classes.json
 +++ b/data/classes.json
 @@ -11,21 +11,21 @@
@@ -25,9 +35,10 @@ index 477afc74d..c4ba6e552 100644
        "dexterity": { "speed": 0.07, "dodge": 0.6 },
        "vitality": { "hp": 2.8 },
 -      "endurance": { "armor": 4, "magicResist": 2.5 },
-+      "endurance": { "armor": 3.3, "magicResist": 2.5 },
++      "endurance": { "armor": 3.6, "magicResist": 3 },
        "intellect": { "skills": 0.45 },
-       "wisdom": { "potions": 0.5, "recovery": 0.25, "heals": 0.5, "mana": 1 },
+-      "wisdom": { "potions": 0.5, "recovery": 0.25, "heals": 0.5, "mana": 1 },
++      "wisdom": { "recovery": 0.25, "heals": 0.5, "mana": 1 },
        "perception": { "crit": 1 },
        "will": { "magicResist": 2, "effectResist": 2 }
      },
@@ -42,52 +53,136 @@ index 477afc74d..c4ba6e552 100644
      "armor": ["helmet", "chainmail"]
    },
    {
-@@ -38,22 +38,22 @@
+@@ -35,25 +35,25 @@
+     "role": "dystans",
+     "description": "Strzela z tylnej linii. Jest szybki i celny, ale słabo znosi ciosy.",
+     "position": "back",
      "baseStats": { "strength": 3, "dexterity": 8, "vitality": 6, "endurance": 4, "intellect": 2, "wisdom": 3, "perception": 7, "will": 4 },
      "growth": { "dexterity": 2, "perception": 2 },
-     "perClassLevel": { "hp": 4, "mana": 1 },
+-    "perClassLevel": { "hp": 4, "mana": 1 },
++    "perClassLevel": { "hp": 5, "mana": 1 },
      "statGives": {
-       "strength": { "plain": 0.6 },
+-      "strength": { "plain": 0.6 },
 -      "dexterity": { "speed": 1, "dodge": 3 },
-+      "dexterity": { "speed": 0.84, "dodge": 3 },
-       "vitality": { "hp": 2.5 },
+-      "vitality": { "hp": 2.5 },
++      "strength": { "plain": 0.4 },
++      "dexterity": { "speed": 0.5, "dodge": 3 },
++      "vitality": { "hp": 2.4 },
        "endurance": { "armor": 1.2 },
-       "intellect": { "skills": 0.45 },
-       "wisdom": { "potions": 0.5, "recovery": 0.25, "heals": 0.5, "mana": 1 },
-       "perception": { "crit": 2, "critPower": 1 },
-       "will": { "magicResist": 2, "effectResist": 2 }
+-      "intellect": { "skills": 0.45 },
+-      "wisdom": { "potions": 0.5, "recovery": 0.25, "heals": 0.5, "mana": 1 },
+-      "perception": { "crit": 2, "critPower": 1 },
+-      "will": { "magicResist": 2, "effectResist": 2 }
++      "intellect": { "skills": 0.3 },
++      "wisdom": { "recovery": 0.2, "mana": 1 },
++      "perception": { "crit": 3, "critPower": 1, "speed": 0.7 },
++      "will": { "magicResist": 1.5, "effectResist": 2 }
      },
      "levelMana": 10,
      "autoPoints": { "dexterity": 4, "vitality": 4, "perception": 2 },
      "recovery": { "base": 0 },
 -    "statDamage": [[1, 0.1], [12, 0.103], [16, 0.107], [20, 0.107], [25, 0.1041], [30, 0.1039], [35, 0.1016], [40, 0.098], [44, 0.094], [48, 0.0872], [50, 0.084], [100, 0.085], [200, 0.0855], [300, 0.086], [400, 0.0865], [500, 0.087]],
-+    "statDamage": [[1, 0.1], [12, 0.103], [16, 0.107], [20, 0.107], [25, 0.1041], [30, 0.1029], [35, 0.1006], [40, 0.097], [44, 0.0931], [48, 0.0872], [50, 0.084], [100, 0.085], [200, 0.0855], [300, 0.086], [400, 0.0865], [500, 0.087]],
++    "statDamage": [[1, 0.1], [12, 0.0475], [16, 0.0568], [20, 0.064], [25, 0.0687], [30, 0.0728], [35, 0.0738], [40, 0.0728], [44, 0.0717], [48, 0.0687], [50, 0.0685], [100, 0.0728], [200, 0.0746], [300, 0.0746], [400, 0.0746], [500, 0.0746]],
      "weapons": ["bow"],
      "offhands": ["quiver"],
      "armor": ["hood", "tunic"]
    },
    {
-@@ -92,11 +92,11 @@
+@@ -63,26 +63,25 @@
+     "role": "magia",
+     "description": "Rzuca zaklęcia żywiołów z tylnej linii. Magii nie da się uniknąć ani zatrzymać pancerzem, ale mag jest kruchy.",
+     "position": "back",
+     "baseStats": { "strength": 1, "dexterity": 4, "vitality": 7, "endurance": 3, "intellect": 9, "wisdom": 5, "perception": 4, "will": 4 },
+     "growth": { "intellect": 2, "wisdom": 2 },
+-    "perClassLevel": { "hp": 3, "mana": 3 },
++    "perClassLevel": { "hp": 4, "mana": 3 },
+     "statGives": {
+-      "strength": { "plain": 0.6 },
++      "strength": { "plain": 0.4 },
+       "dexterity": { "speed": 0.06, "dodge": 0.5 },
+-      "vitality": { "hp": 2.2 },
++      "vitality": { "hp": 2.1 },
+       "endurance": { "armor": 1 },
+       "intellect": {},
+-      "wisdom": { "blows": 0.8, "mana": 3, "heals": 0.8, "potions": 0.3 },
++      "wisdom": { "blows": 0.2, "mana": 3, "speed": 0.5, "magicResist": 1.2 },
+       "perception": { "crit": 1 },
+       "will": { "magicResist": 2, "effectResist": 2 }
+     },
+-    "ownSpeed": 0.35,
+     "levelMana": 4,
+     "autoPoints": { "intellect": 4, "vitality": 4, "wisdom": 2 },
+     "recovery": { "base": 0 },
+-    "statDamage": [[1, 0.52], [5, 0.47], [8, 0.375], [10, 0.32], [12, 0.275], [14, 0.239], [16, 0.21], [18, 0.187], [20, 0.1685], [22, 0.1533], [25, 0.137], [30, 0.115], [35, 0.0992], [40, 0.0878], [44, 0.0804], [48, 0.0744], [50, 0.0716], [100, 0.0735], [150, 0.076], [200, 0.084], [250, 0.089], [300, 0.092], [400, 0.093], [500, 0.094]],
++    "statDamage": [[1, 0.52], [5, 0.441], [8, 0.337], [10, 0.2885], [12, 0.2488], [14, 0.2122], [16, 0.1847], [18, 0.1632], [20, 0.1462], [22, 0.1342], [25, 0.1252], [30, 0.1124], [35, 0.1053], [40, 0.0996], [44, 0.0936], [48, 0.0869], [50, 0.0836], [100, 0.086], [150, 0.0888], [200, 0.0972], [250, 0.1031], [300, 0.1082], [400, 0.1103], [500, 0.1115]],
+     "weapons": ["staff"],
+     "offhands": ["focus"],
+     "armor": ["hood", "robe"]
+   },
+   {
+@@ -92,26 +91,25 @@
      "role": "wsparcie",
      "description": "Włada sakrum. Lepiej odpoczywa między walkami, więc bezpieczniej znosi długie wyprawy.",
      "position": "middle",
      "baseStats": { "strength": 3, "dexterity": 3, "vitality": 5, "endurance": 5, "intellect": 6, "wisdom": 8, "perception": 3, "will": 4 },
      "growth": { "wisdom": 2, "intellect": 2 },
 -    "perClassLevel": { "hp": 10, "mana": 2 },
-+    "perClassLevel": { "hp": 11, "mana": 2 },
++    "perClassLevel": { "hp": 12.5, "mana": 2 },
      "statGives": {
-       "strength": { "plain": 0.4 },
+-      "strength": { "plain": 0.4 },
++      "strength": { "plain": 0.3 },
        "dexterity": { "speed": 0.07, "dodge": 0.6 },
-       "vitality": { "hp": 2.5 },
-       "endurance": { "armor": 1.5 },
-@@ -135,11 +135,11 @@
+-      "vitality": { "hp": 2.5 },
+-      "endurance": { "armor": 1.5 },
++      "vitality": { "hp": 2.3 },
++      "endurance": { "armor": 1.3 },
+       "intellect": {},
+-      "wisdom": { "heals": 1.2, "recovery": 0.5, "blows": 0.6, "mana": 4, "potions": 0.3 },
++      "wisdom": { "heals": 1.2, "recovery": 0.5, "blows": 0.1, "mana": 4, "speed": 0.4, "magicResist": 1 },
+       "perception": { "crit": 1 },
        "will": { "magicResist": 2, "effectResist": 2 }
+     },
+-    "ownSpeed": 0.35,
+     "levelMana": 5,
+     "autoPoints": { "intellect": 4, "vitality": 4, "wisdom": 2 },
+     "recovery": { "base": 0.07 },
+-    "statDamage": [[1, 0.3], [12, 0.23], [14, 0.1975], [16, 0.173], [18, 0.154], [20, 0.139], [22, 0.1267], [25, 0.1115], [30, 0.0935], [35, 0.081], [40, 0.0715], [44, 0.0655], [48, 0.0625], [50, 0.0605], [100, 0.0635], [150, 0.068], [200, 0.08], [250, 0.089], [300, 0.096], [400, 0.097], [500, 0.098]],
++    "statDamage": [[1, 0.3], [12, 0.2162], [14, 0.1846], [16, 0.1607], [18, 0.1429], [20, 0.1306], [22, 0.1225], [25, 0.1128], [30, 0.0996], [35, 0.0901], [40, 0.0821], [44, 0.0768], [48, 0.0743], [50, 0.0729], [100, 0.0771], [150, 0.0819], [200, 0.0957], [250, 0.1065], [300, 0.1149], [400, 0.1161], [500, 0.1173]],
+     "weapons": ["aspergillum"],
+     "offhands": ["shield", "focus"],
+     "armor": ["cowl", "surplice"]
+   },
+   {
+@@ -121,25 +119,25 @@
+     "role": "zwinność",
+     "description": "Zwinny i nieuchwytny. Często trafia krytycznie i unika ciosów, ale ma mało HP.",
+     "position": "middle",
+     "baseStats": { "strength": 4, "dexterity": 8, "vitality": 7, "endurance": 5, "intellect": 2, "wisdom": 1, "perception": 7, "will": 3 },
+     "growth": { "dexterity": 2, "perception": 2 },
+-    "perClassLevel": { "hp": 5, "mana": 1 },
++    "perClassLevel": { "hp": 6, "mana": 1 },
+     "statGives": {
+-      "strength": { "plain": 0.6 },
+-      "dexterity": { "speed": 1, "dodge": 3 },
+-      "vitality": { "hp": 2.5 },
++      "strength": { "plain": 0.4 },
++      "dexterity": { "speed": 0.5, "dodge": 3 },
++      "vitality": { "hp": 2.4 },
+       "endurance": { "armor": 1.2 },
+-      "intellect": { "skills": 0.45 },
+-      "wisdom": { "potions": 0.5, "recovery": 0.25, "heals": 0.5, "mana": 1 },
+-      "perception": { "crit": 2, "critPower": 1 },
+-      "will": { "magicResist": 2, "effectResist": 2 }
++      "intellect": { "skills": 0.3 },
++      "wisdom": { "recovery": 0.2, "mana": 1 },
++      "perception": { "crit": 3, "critPower": 1, "speed": 0.8 },
++      "will": { "magicResist": 1.5, "effectResist": 2 }
      },
      "levelMana": 10,
      "autoPoints": { "dexterity": 4, "vitality": 4, "perception": 2 },
      "recovery": { "base": 0 },
 -    "statDamage": [[1, 0.09], [12, 0.095], [16, 0.1], [20, 0.106], [25, 0.1194], [30, 0.1153], [35, 0.1091], [40, 0.1008], [44, 0.0933], [48, 0.0855], [50, 0.082], [100, 0.082], [200, 0.0825], [300, 0.083], [400, 0.0835], [500, 0.084]],
-+    "statDamage": [[1, 0.09], [12, 0.095], [16, 0.1], [20, 0.106], [25, 0.1123], [30, 0.1084], [35, 0.1026], [40, 0.0949], [44, 0.0881], [48, 0.0855], [50, 0.082], [100, 0.082], [200, 0.0825], [300, 0.083], [400, 0.0835], [500, 0.084]],
++    "statDamage": [[1, 0.09], [12, 0.0458], [16, 0.0587], [20, 0.071], [25, 0.0815], [30, 0.0832], [35, 0.0828], [40, 0.0797], [44, 0.0756], [48, 0.0741], [50, 0.0719], [100, 0.0733], [200, 0.0753], [300, 0.0768], [400, 0.0776], [500, 0.078]],
      "weapons": ["dagger"],
      "offhands": ["misericorde"],
      "armor": ["hood", "tunic"]
@@ -277,7 +372,7 @@ index 232cd1ab9..ac491a154 100644
    "settlement:arena.texts.tabTable": "941366888044",
    "settlement:arena.texts.tableEmpty": "1fafcca4b910",
 diff --git a/data/evolutions.json b/data/evolutions.json
-index d0a122e17..4be93cba4 100644
+index d0a122e17..0a3752bd1 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -16,13 +16,13 @@
@@ -309,19 +404,22 @@ index d0a122e17..4be93cba4 100644
 +      "weaponDamage": 1.18,
        "statDamage": 0.93,
        "autoPoints": { "strength": 4, "vitality": 4, "dexterity": 2 },
-       "statGives": { "dexterity": { "speed": 0.2, "dodge": 1.8 } },
+-      "statGives": { "dexterity": { "speed": 0.2, "dodge": 1.8 } },
 -      "trait": { "name": "Widowisko", "text": "Każdy pokonany wróg daje +5% obrażeń do końca walki, najwyżej +25%.", "brief": "Z każdym pokonanym wrogiem bije mocniej, aż do końca walki.", "kind": "spectacle", "params": { "perKill": 0.08, "max": 0.25 } },
++      "statGives": { "dexterity": { "speed": 0.45, "dodge": 3 } },
 +      "trait": { "name": "Widowisko", "text": "Każdy pokonany wróg daje +5% obrażeń do końca walki, najwyżej +25%.", "brief": "Z każdym pokonanym wrogiem bije mocniej, aż do końca walki.", "kind": "spectacle", "params": { "perKill": 0.05, "max": 0.25 } },
        "skills": ["millstone", "riposte"]
      },
      {
        "id": "guardian",
        "classId": "warrior",
-@@ -49,12 +49,12 @@
+@@ -48,13 +48,14 @@
+       "name": "Strażnik",
        "nameFemale": "Strażniczka",
        "strong": "Chroni drużynę: ściąga na siebie ciosy i dużo wytrzymuje.",
        "weak": "Zadaje mniej obrażeń.",
        "style": { "shines": ["company", "teams"], "uphill": ["bosses"], "text": "Ściągasz na siebie ciosy i osłaniasz tych, którzy walczą obok Ciebie. Zadajesz za to mniej obrażeń, a przy bossie Bramy liczą się właśnie one." },
++      "statGives": { "intellect": { "heals": 0.3 } },
        "growth": { "strength": 3, "endurance": 2 },
 -      "hp": 1.48,
 -      "weaponDamage": 1.11,
@@ -332,7 +430,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "sniper",
-@@ -64,12 +64,12 @@
+@@ -64,12 +65,12 @@
        "nameFemale": "Snajperka",
        "strong": "Mocno zaczyna walkę i najlepiej radzi sobie z jednym wrogiem.",
        "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
@@ -347,7 +445,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "storm-archer",
-@@ -79,12 +79,12 @@
+@@ -79,12 +80,12 @@
        "nameFemale": "Strzelczyni Burzy",
        "strong": "Najlepiej radzi sobie, gdy wrogów jest wielu.",
        "weak": "Słabiej radzi sobie z jednym silnym wrogiem.",
@@ -362,7 +460,7 @@ index d0a122e17..4be93cba4 100644
        "autoPoints": { "intellect": 4, "vitality": 4, "perception": 2 },
        "statDamage": 1,
        "trait": { "name": "Naelektryzowane groty", "text": "Każda strzała ma 15% szans dodać 30% obrażeń od elektryczności.", "brief": "Strzały czasem razią dodatkowo piorunem.", "kind": "charged", "params": { "chance": 0.15, "power": 0.3, "element": "lightning" } },
-@@ -104,11 +104,11 @@
+@@ -104,11 +105,11 @@
        "weaponDamage": 1.15,
        "scaling": "strength",
        "as": { "dexterity": "strength" },
@@ -375,7 +473,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "elementalist",
        "classId": "mage",
-@@ -117,13 +117,13 @@
+@@ -117,13 +118,13 @@
        "nameFemale": "Elementalistka",
        "strong": "Zadaje duże obrażenia, także wielu wrogom naraz.",
        "weak": "Słabiej się broni.",
@@ -392,7 +490,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "ice-lord",
        "classId": "mage",
-@@ -131,12 +131,12 @@
+@@ -131,12 +132,12 @@
        "name": "Władca Lodu",
        "strong": "Spowalnia i osłabia wielu wrogów naraz.",
        "weak": "Zadaje mniej obrażeń.",
@@ -407,11 +505,13 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "arcanist",
-@@ -146,14 +146,14 @@
+@@ -145,15 +146,16 @@
+       "name": "Arkanista",
        "nameFemale": "Arkanistka",
        "strong": "Dużo wytrzymuje: tarcza z many i żywiołak przyjmują ciosy.",
        "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
        "style": { "shines": ["bosses", "company"], "uphill": ["tower"], "text": "Przywołańcy walczą za Ciebie i przyjmują ciosy, ale ich przywołanie trwa chwilę. Dlatego najlepiej idzie Ci w długiej walce z bossem i wtedy, gdy masz obok siebie towarzyszy." },
++      "statGives": { "wisdom": { "heals": 0.8 } },
        "growth": { "intellect": 3, "wisdom": 2 },
 -      "hp": 1.26,
 +      "hp": 1.07,
@@ -425,7 +525,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "healer",
        "classId": "cleric",
-@@ -162,13 +162,13 @@
+@@ -162,13 +164,13 @@
        "nameFemale": "Uzdrowicielka",
        "strong": "Leczy całą drużynę, a raz na walkę podnosi poległego.",
        "weak": "Zadaje mało obrażeń.",
@@ -442,7 +542,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "inquisitor",
        "classId": "cleric",
-@@ -177,12 +177,12 @@
+@@ -177,12 +179,12 @@
        "nameFemale": "Inkwizytorka",
        "strong": "Pali każdego wroga, a najmocniej duchy i demony.",
        "weak": "Nie leczy ani nie wzmacnia drużyny.",
@@ -457,7 +557,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "priest",
-@@ -192,12 +192,12 @@
+@@ -192,12 +194,12 @@
        "nameFemale": "Kapłanka",
        "strong": "Wzmacnia całą drużynę od początku walki i leczy ją pieśnią.",
        "weak": "Zadaje mniej obrażeń.",
@@ -472,7 +572,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "assassin",
-@@ -207,13 +207,13 @@
+@@ -207,13 +209,13 @@
        "nameFemale": "Skrytobójczyni",
        "strong": "Szybko wykańcza jednego wroga, nawet tego z tyłu.",
        "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
@@ -488,7 +588,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "poisoner",
        "classId": "shadow",
-@@ -222,12 +222,12 @@
+@@ -222,12 +224,12 @@
        "nameFemale": "Trucicielka",
        "strong": "Trucizną powoli zabija nawet silnych wrogów.",
        "weak": "Słabiej radzi sobie w krótkich walkach.",
@@ -503,7 +603,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "night-dancer",
-@@ -237,13 +237,13 @@
+@@ -237,13 +239,13 @@
        "nameFemale": "Nocna Tancerka",
        "strong": "Wymyka się ciosom i potrafi szybko kontrować.",
        "weak": "Słabiej radzi sobie z magią, której nie da się uniknąć.",
@@ -520,7 +620,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "berserker",
        "classId": "warrior",
-@@ -252,13 +252,13 @@
+@@ -252,13 +254,13 @@
        "nameFemale": "Berserkerka",
        "description": "W szale bitewnym nie czuje bólu ani strachu. Im bliżej śmierci, tym groźniejszy.",
        "strong": "Najlepiej radzi sobie z jednym silnym wrogiem.",
@@ -537,7 +637,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "arena-champion",
        "classId": "warrior",
-@@ -267,13 +267,13 @@
+@@ -267,13 +269,13 @@
        "nameFemale": "Czempionka Areny",
        "description": "Pogromca areny, którego tłum zna z imienia. Każdy pokonany wróg dodaje mu sił.",
        "strong": "Najlepiej radzi sobie, gdy wrogów jest wielu.",
@@ -554,7 +654,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "bastion",
        "classId": "warrior",
-@@ -281,13 +281,13 @@
+@@ -281,13 +283,13 @@
        "name": "Bastion",
        "description": "Żywa twierdza. Za jego tarczą cała drużyna może odetchnąć.",
        "strong": "Ściąga na siebie ciosy i wzmacnia pancerz całej drużyny.",
@@ -571,7 +671,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "marksman",
        "classId": "archer",
-@@ -296,12 +296,12 @@
+@@ -296,12 +298,12 @@
        "nameFemale": "Strzelczyni Wyborowa",
        "description": "Trafia tam, gdzie wróg nawet nie patrzy. Dwa pierwsze strzały zwykle kończą sprawę.",
        "strong": "Najlepiej radzi sobie z jednym silnym albo zwinnym wrogiem.",
@@ -586,7 +686,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "thunder-lord",
-@@ -311,12 +311,12 @@
+@@ -311,12 +313,12 @@
        "nameFemale": "Władczyni Piorunów",
        "description": "Strzały niosą grom. Nad polem walki zbiera się burza, gdy tylko napina łuk.",
        "strong": "Razi piorunami wielu wrogów naraz i ich spowalnia.",
@@ -601,7 +701,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "master-hunter",
-@@ -326,13 +326,13 @@
+@@ -326,13 +328,13 @@
        "nameFemale": "Mistrzyni Łowów",
        "description": "Puszcza nie ma przed nim tajemnic. Zwierzyna sama wpada w jego sidła.",
        "strong": "Trzyma wrogów na dystans: wilk przyjmuje ciosy.",
@@ -618,7 +718,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "archmage",
        "classId": "mage",
-@@ -341,13 +341,13 @@
+@@ -341,13 +343,13 @@
        "nameFemale": "Arcymagini Żywiołów",
        "description": "Ogień, lód i błyskawica słuchają go jak jeden żywioł.",
        "strong": "Najlepiej radzi sobie, gdy wrogów jest wielu.",
@@ -635,7 +735,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "winter-lord",
        "classId": "mage",
-@@ -356,12 +356,12 @@
+@@ -356,12 +358,12 @@
        "nameFemale": "Pani Zimy",
        "description": "Gdzie stąpa, zamarza ziemia. Wrogowie zwalniają, zanim zdążą uderzyć.",
        "strong": "Mocno bije jednego wroga i osłabia jego ciosy.",
@@ -650,7 +750,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "druid",
-@@ -371,14 +371,14 @@
+@@ -371,14 +373,14 @@
        "nameFemale": "Druidka",
        "description": "Zamiast czystej many sięga po moc puszczy. Na jego wezwanie przychodzą drzewa i zwierzęta.",
        "strong": "Chroni drużynę: ent i niedźwiedź ściągają na siebie ciosy.",
@@ -668,7 +768,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "miracle-worker",
        "classId": "cleric",
-@@ -387,12 +387,12 @@
+@@ -387,12 +389,12 @@
        "nameFemale": "Cudotwórczyni",
        "description": "Jego dotyk zamyka rany szybciej, niż wróg zdąży je zadać.",
        "strong": "Leczy całą drużynę od razu i przez całą walkę.",
@@ -683,7 +783,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "grand-inquisitor",
-@@ -402,13 +402,13 @@
+@@ -402,13 +404,13 @@
        "nameFemale": "Wielka Inkwizytorka",
        "description": "Jego wyrok nie zna łaski. Duchy uciekają, zanim jeszcze przemówi.",
        "strong": "Pali wszystkich wrogów i dobija rannych.",
@@ -699,7 +799,7 @@ index d0a122e17..4be93cba4 100644
        "statDamage": 1.2,
        "trait": { "name": "Święty ogień", "text": "Sakrum jest o 30% silniejsze, a przeciw duchom o 60%. Trafione duchy płoną: przez 3 ruchy tracą po 20% obrażeń ciosu.", "brief": "Zadaje więcej obrażeń sakrum, a duchy rani jeszcze mocniej i podpala.", "kind": "zeal", "params": { "damage": 0.3, "spirits": 0.6, "element": "sacred", "burn": 0.2, "burnTicks": 3 } },
        "skills": ["final-verdict", "pyre"]
-@@ -421,12 +421,12 @@
+@@ -421,12 +423,12 @@
        "nameFemale": "Arcykapłanka",
        "description": "Jego błogosławieństwo niesie całą drużynę. Śpiew dodaje sił i leczy rany.",
        "strong": "Wzmacnia, leczy i osłania całą drużynę.",
@@ -714,7 +814,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "kingslayer",
-@@ -436,11 +436,11 @@
+@@ -436,11 +438,11 @@
        "nameFemale": "Królobójczyni",
        "description": "Mówią, że nie ma takiej straży, której by nie ominął. Jeden cios zwykle wystarcza.",
        "strong": "Potężnymi krytykami powala nawet silnego wroga.",
@@ -727,7 +827,7 @@ index d0a122e17..4be93cba4 100644
        "skills": ["beheading", "vanish"]
      },
      {
-@@ -451,16 +451,16 @@
+@@ -451,16 +453,16 @@
        "nameFemale": "Nekromantka",
        "description": "Trucizna to był tylko początek. Nekromanta nabywa cech nekrotycznych.",
        "strong": "Zatruwa wszystkich wrogów i wskrzesza szkielety do walki.",
@@ -747,7 +847,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "phantom",
        "classId": "shadow",
-@@ -468,13 +468,13 @@
+@@ -468,13 +470,13 @@
        "name": "Widmo",
        "description": "Rozmywa się w cieniu i pojawia tam, gdzie wróg się go nie spodziewa.",
        "strong": "Zadaje mnóstwo szybkich ciosów i często unika ataków.",
@@ -763,7 +863,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "horde-slayer",
        "classId": "warrior",
-@@ -483,13 +483,13 @@
+@@ -483,13 +485,13 @@
        "nameFemale": "Pogromczyni Hord",
        "description": "Sam staje naprzeciw całej hordy i to horda się cofa. Rany tylko go rozjuszają.",
        "strong": "Najlepiej radzi sobie w długich walkach z silnym wrogiem.",
@@ -780,7 +880,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "arena-legend",
        "classId": "warrior",
-@@ -497,12 +497,12 @@
+@@ -497,12 +499,12 @@
        "name": "Legenda Areny",
        "description": "Imię Legendy skanduje każda arena. Z każdym pokonanym wrogiem walczy lepiej.",
        "strong": "Rozbija tłumy wrogów i dodaje sił całej drużynie.",
@@ -795,7 +895,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "colossus",
-@@ -511,13 +511,13 @@
+@@ -511,13 +513,13 @@
        "name": "Kolos",
        "description": "Góra żelaza, o którą rozbija się każdy atak. Kto stoi za nim, jest bezpieczny.",
        "strong": "Chroni drużynę, przyjmując ciosy za innych.",
@@ -812,7 +912,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "bow-master",
        "classId": "archer",
-@@ -526,12 +526,12 @@
+@@ -526,12 +528,12 @@
        "nameFemale": "Mistrzyni Łuku",
        "description": "Nie chybia nigdy. Strzała wypuszczona jego ręką zawsze znajdzie cel.",
        "strong": "Najlepiej radzi sobie z elitami i czempionami.",
@@ -827,7 +927,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "perun-chosen",
-@@ -541,12 +541,12 @@
+@@ -541,12 +543,12 @@
        "nameFemale": "Wybranka Peruna",
        "description": "Perun sam go wybrał. Gdzie spada jego strzała, tam bije piorun.",
        "strong": "Razi wszystkich wrogów i wzmacnia ciosy drużyny.",
@@ -842,7 +942,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "wild-lord",
-@@ -556,13 +556,13 @@
+@@ -556,13 +558,13 @@
        "nameFemale": "Władczyni Puszczy",
        "description": "Wilki idą za nim jak za przewodnikiem stada, a orzeł krąży nad jego głową.",
        "strong": "Wzmacnia drużynę wyciem basiora, a orzeł dobija słabych.",
@@ -859,7 +959,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "elemental-avatar",
        "classId": "mage",
-@@ -570,12 +570,12 @@
+@@ -570,12 +572,12 @@
        "name": "Awatar Żywiołów",
        "description": "Ogień, lód i błyskawica nie są już tylko zaklęciami. Stały się jego ciałem.",
        "strong": "Zadaje ogromne obrażenia wszystkim wrogom naraz.",
@@ -874,7 +974,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "frost-monarch",
-@@ -585,13 +585,13 @@
+@@ -585,13 +587,13 @@
        "nameFemale": "Lodowa Królowa",
        "description": "Jego królestwo to wieczna zima. Wrogowie zamarzają, zanim zdążą unieść broń.",
        "strong": "Zamraża i spowalnia wrogów, a ci słabiej biją.",
@@ -891,7 +991,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "archdruid",
        "classId": "mage",
-@@ -600,14 +600,14 @@
+@@ -600,14 +602,14 @@
        "nameFemale": "Arcydruidka",
        "description": "Najstarsze drzewa puszczy budzą się na jego wezwanie.",
        "strong": "Chroni drużynę: dąb, żubr i niedźwiedź ściągają na siebie ciosy.",
@@ -909,7 +1009,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "saint",
        "classId": "cleric",
-@@ -616,13 +616,13 @@
+@@ -616,13 +618,13 @@
        "nameFemale": "Święta",
        "description": "Gdzie przechodzi, tam rany się goją, a polegli wstają.",
        "strong": "Leczy całą drużynę, a blaskiem rani wszystkich wrogów.",
@@ -926,7 +1026,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "demon-slayer",
        "classId": "cleric",
-@@ -631,12 +631,12 @@
+@@ -631,12 +633,12 @@
        "nameFemale": "Pogromczyni Demonów",
        "description": "Zszedł tam, gdzie żaden kapłan nie zszedł, i wrócił z czaszką biesa u pasa.",
        "strong": "Najlepiej radzi sobie z jednym silnym wrogiem.",
@@ -941,7 +1041,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "prophet",
-@@ -646,13 +646,13 @@
+@@ -646,13 +648,13 @@
        "nameFemale": "Prorokini",
        "description": "Widzi bitwę, zanim się zacznie. Drużyna wchodzi do walki już pobłogosławiona.",
        "strong": "Wzmacnia drużynę, leczy ją i pomaga jej unikać ciosów.",
@@ -958,7 +1058,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "godslayer",
        "classId": "shadow",
-@@ -661,11 +661,11 @@
+@@ -661,11 +663,11 @@
        "nameFemale": "Bogobójczyni",
        "description": "Królowie to było za mało. Teraz przy pasie wisi złamana aureola.",
        "strong": "Dobija rannych wrogów jednego po drugim.",
@@ -971,7 +1071,7 @@ index d0a122e17..4be93cba4 100644
        "skills": ["final-blow", "blood-mark"]
      },
      {
-@@ -675,13 +675,13 @@
+@@ -675,13 +677,13 @@
        "name": "Licz",
        "description": "Śmierć już po niego przyszła i odeszła z niczym. Teraz to on rządzi umarłymi.",
        "strong": "Dużo wytrzymuje, więc dobrze radzi sobie w długich walkach.",
@@ -988,7 +1088,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "shadow-lord",
        "classId": "shadow",
-@@ -690,11 +690,11 @@
+@@ -690,11 +692,11 @@
        "nameFemale": "Władczyni Cieni",
        "description": "Ciemność jest jego płaszczem. Zanim wróg go zobaczy, już leży.",
        "strong": "Sprawia, że wrogowie chybiają, i zasypuje ich ciosami.",
@@ -1001,7 +1101,7 @@ index d0a122e17..4be93cba4 100644
        "skills": ["shadow-storm", "eclipse"]
      },
      {
-@@ -705,13 +705,13 @@
+@@ -705,13 +707,13 @@
        "nameFemale": "Burzycielka",
        "description": "Jego gniew kruszy mury twierdz. Gdzie przejdzie, tam szyk wrogów się rozpada.",
        "strong": "Najlepiej radzi sobie z silnym, opancerzonym wrogiem.",
@@ -1018,7 +1118,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "immortal",
        "classId": "warrior",
-@@ -720,12 +720,12 @@
+@@ -720,12 +722,12 @@
        "nameFemale": "Nieśmiertelna",
        "description": "Czempion, który wstaje po każdym upadku. Tłumy na arenach skandują jego imię.",
        "strong": "Szybko rozprawia się z wieloma wrogami naraz.",
@@ -1033,7 +1133,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "titan",
-@@ -735,13 +735,13 @@
+@@ -735,13 +737,13 @@
        "nameFemale": "Tytanida",
        "description": "Żywa forteca. Za jego tarczą cała drużyna stoi jak za murem.",
        "strong": "Najlepiej chroni drużynę przed ciosami wrogów.",
@@ -1050,7 +1150,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "celestial-archer",
        "classId": "archer",
-@@ -750,13 +750,13 @@
+@@ -750,13 +752,13 @@
        "nameFemale": "Niebiańska Łuczniczka",
        "description": "Strzela gwiazdami. Jego strzały nigdy nie chybiają, a pancerz ich nie zatrzyma.",
        "strong": "Zadaje ogromne obrażenia, nawet wrogom w ciężkim pancerzu.",
@@ -1067,7 +1167,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "thunderer",
        "classId": "archer",
-@@ -765,12 +765,12 @@
+@@ -765,12 +767,12 @@
        "nameFemale": "Gromowładna",
        "description": "Władca piorunów. Gdy napina łuk, niebo czernieje, a błyskawice skaczą od wroga do wroga.",
        "strong": "Smaga całą gromadę piorunami, które skaczą od wroga do wroga.",
@@ -1082,7 +1182,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "beast-lord",
-@@ -780,13 +780,13 @@
+@@ -780,13 +782,13 @@
        "nameFemale": "Pani Zwierząt",
        "description": "Stado walczy przy nim jak przy przewodniku. Wilk i niedźwiedź słuchają jednego jego gwizdu.",
        "strong": "Walczy u boku basiora i niedźwiedzia, które przyjmują ciosy.",
@@ -1099,7 +1199,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "primordial",
        "classId": "mage",
-@@ -795,13 +795,13 @@
+@@ -795,13 +797,13 @@
        "nameFemale": "Stwórczyni Żywiołów",
        "description": "Cztery żywioły słuchają go jak dzieci. Każde jego zaklęcie bije tym, czego wróg boi się najbardziej.",
        "strong": "Zadaje ogromne obrażenia wszystkim wrogom czterema żywiołami.",
@@ -1116,7 +1216,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "frost-god",
        "classId": "mage",
-@@ -810,13 +810,13 @@
+@@ -810,13 +812,13 @@
        "nameFemale": "Lodowa Bogini",
        "description": "Wieczna zima idzie za nim krok w krok. Gdzie stanie, tam zamarza oddech wrogów.",
        "strong": "Osłabia wszystkich wrogów i zamraża najsilniejszych.",
@@ -1133,7 +1233,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "elder-druid",
        "towerSummonRoot": 2,
-@@ -827,12 +827,12 @@
+@@ -827,12 +829,12 @@
        "description": "Najstarszy z druidów. Na jego wezwanie z ziemi wstają dęby, a zwierzęta puszczy stają przy nim do walki.",
        "perClassLevel": { "hp": 6, "mana": 7 },
        "strong": "Chroni i leczy drużynę: dęby i stado ściągają na siebie ciosy.",
@@ -1148,7 +1248,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "archangel",
-@@ -842,28 +842,28 @@
+@@ -842,28 +844,28 @@
        "nameFemale": "Archanielica",
        "description": "Skrzydlaty obrońca drużyny. Jego światło leczy rany, zanim zdążą zaboleć.",
        "strong": "Leczy całą drużynę i chroni ją skrzydłami światła.",
@@ -1183,7 +1283,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "seer",
        "classId": "cleric",
-@@ -872,13 +872,13 @@
+@@ -872,13 +874,13 @@
        "nameFemale": "Wieszczka",
        "description": "Widzi, co nadejdzie, zanim się stanie. Wróg uderza tam, gdzie drużyny już nie ma.",
        "strong": "Chroni drużynę: pomaga jej unikać ciosów i kontratakować.",
@@ -1200,7 +1300,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "soul-reaper",
        "classId": "shadow",
-@@ -887,13 +887,13 @@
+@@ -887,13 +889,13 @@
        "nameFemale": "Żniwiarka Dusz",
        "description": "Zbiera dusze poległych jak kłosy. Z każdą duszą jego kosa tnie głębiej.",
        "strong": "Najlepiej radzi sobie, gdy wrogów jest wielu.",
@@ -1217,7 +1317,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "navia-king",
        "classId": "shadow",
-@@ -902,13 +902,13 @@
+@@ -902,13 +904,13 @@
        "nameFemale": "Królowa Nawii",
        "description": "Pan słowiańskich zaświatów. Z każdą walką jego nieumarła armia rośnie.",
        "strong": "Dowodzi armią umarłych i zatruwa całe grupy wrogów.",
@@ -1234,7 +1334,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "dark-prince",
        "classId": "shadow",
-@@ -917,12 +917,12 @@
+@@ -917,12 +919,12 @@
        "nameFemale": "Księżna Ciemności",
        "description": "Sama noc. Znika w cieniu i uderza z niego, zanim ktokolwiek zdąży się odwrócić.",
        "strong": "Rzadko obrywa, a z cienia zadaje potężne ciosy krytyczne.",
@@ -1249,7 +1349,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "unstoppable",
-@@ -932,13 +932,13 @@
+@@ -932,13 +934,13 @@
        "nameFemale": "Niepowstrzymana",
        "description": "Jego gniew płynie jak lawa: im bliżej śmierci, tym trudniej go zatrzymać.",
        "strong": "Najlepiej radzi sobie w najcięższych walkach z silnym wrogiem.",
@@ -1266,7 +1366,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "gods-champion",
        "classId": "warrior",
-@@ -947,12 +947,12 @@
+@@ -947,12 +949,12 @@
        "nameFemale": "Czempionka Bogów",
        "description": "Wybraniec samych bogów. Gdzie staje do walki, tam cała drużyna rośnie w siłę.",
        "strong": "W drużynie najlepiej radzi sobie, gdy wrogów jest wielu.",
@@ -1281,7 +1381,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "world-shield",
-@@ -961,13 +961,13 @@
+@@ -961,13 +963,13 @@
        "name": "Tarcza Świata",
        "description": "Żywy gród. Póki Tarcza Świata stoi, cała drużyna jest bezpieczna.",
        "strong": "Chroni całą drużynę: reszta obrywa dużo mniej.",
@@ -1298,7 +1398,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "star-lord",
        "classId": "archer",
-@@ -976,13 +976,13 @@
+@@ -976,13 +978,13 @@
        "nameFemale": "Pani Gwiazd",
        "description": "Gwiazdy słuchają tego łuku. Gdy strzała leci, cały gwiazdozbiór strzela razem z nią.",
        "strong": "Świetnie radzi sobie i z jednym, i z wieloma wrogami.",
@@ -1315,7 +1415,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "perun-son",
        "classId": "archer",
-@@ -991,13 +991,13 @@
+@@ -991,13 +993,13 @@
        "nameFemale": "Córka Peruna",
        "description": "Krew z krwi Peruna. Gdy napina łuk, nad polem walki zaczyna się burza.",
        "strong": "Spowalnia piorunami wszystkich wrogów i rani ich burzą.",
@@ -1332,7 +1432,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "hunt-god",
        "classId": "archer",
-@@ -1006,13 +1006,13 @@
+@@ -1006,13 +1008,13 @@
        "nameFemale": "Bogini Łowów",
        "description": "Gdy zadmie w róg, cała puszcza rusza na łowy, a wataha biegnie pierwsza.",
        "strong": "Wzmacnia całą drużynę, a wataha i tur przyjmują ciosy.",
@@ -1349,7 +1449,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "demiurge",
        "classId": "mage",
-@@ -1020,12 +1020,12 @@
+@@ -1020,12 +1022,12 @@
        "name": "Demiurg",
        "description": "Stwórca, który ulepił świat. Ogień, lód, burza i kamień krążą wokół jak małe światy.",
        "strong": "Zadaje ogromne obrażenia, bez względu na liczbę wrogów.",
@@ -1364,11 +1464,13 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "winter-incarnate",
-@@ -1034,13 +1034,13 @@
+@@ -1033,14 +1035,15 @@
+       "from": "frost-god",
        "name": "Wcielenie Zimy",
        "description": "Sama zima w ludzkiej postaci. Gdzie przejdzie, tam zamarza wszystko, co żyje.",
        "strong": "Osłania drużynę i zamraża najsilniejszych wrogów.",
        "weak": "Zadaje mniej obrażeń.",
++      "statGives": { "wisdom": { "heals": 0.8 } },
        "growth": { "intellect": 6, "wisdom": 3 },
 -      "hp": 1.72,
 -      "weaponDamage": 1.19,
@@ -1381,7 +1483,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "wilds-father",
        "towerSummonRoot": 0.37,
-@@ -1051,13 +1051,13 @@
+@@ -1051,13 +1054,13 @@
        "description": "Puszcza słucha tego głosu od zawsze. Na jedno słowo z ziemi wstają dęby, a stado rusza do walki.",
        "perClassLevel": { "hp": 7, "mana": 8 },
        "strong": "Chroni i leczy drużynę, a żubr i łoś ogłuszają wrogów.",
@@ -1398,7 +1500,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "seraph",
        "classId": "cleric",
-@@ -1066,13 +1066,13 @@
+@@ -1066,13 +1069,13 @@
        "nameFemale": "Serafina",
        "description": "Najwyższy chór aniołów zstępuje na ziemię. Biały ogień sześciu skrzydeł leczy przyjaciół, a wrogów pali do kości.",
        "strong": "Leczy i osłania całą drużynę, a kto w nią uderzy, sam obrywa.",
@@ -1415,7 +1517,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "heaven-sword",
        "classId": "cleric",
-@@ -1080,13 +1080,13 @@
+@@ -1080,13 +1083,13 @@
        "name": "Miecz Niebios",
        "description": "Miecz, którym niebo wymierza sprawiedliwość. Gdy zapada wyrok, z nieba zstępują świetliści rycerze.",
        "strong": "Dobija wroga za wrogiem, a rycerze biorą ciosy na siebie.",
@@ -1432,7 +1534,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "all-seeing",
        "classId": "cleric",
-@@ -1095,13 +1095,13 @@
+@@ -1095,13 +1098,13 @@
        "nameFemale": "Wszechwidząca",
        "description": "Widzi wszystko, co było, jest i będzie. Ciosy wrogów spadają tam, gdzie drużyny już dawno nie ma.",
        "strong": "Sprawia, że cała drużyna mocniej bije i rzadziej obrywa.",
@@ -1449,7 +1551,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "soul-lord",
        "classId": "shadow",
-@@ -1110,12 +1110,12 @@
+@@ -1110,12 +1113,12 @@
        "nameFemale": "Pani Dusz",
        "description": "Setki dusz krążą wokół i czekają na rozkaz. Kto padnie z ręki Pana Dusz, dołącza do nich.",
        "strong": "Kosi tłumy wrogów, a z każdą duszą bije mocniej.",
@@ -1464,7 +1566,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "navia-emperor",
-@@ -1125,13 +1125,13 @@
+@@ -1125,13 +1128,13 @@
        "nameFemale": "Cesarzowa Nawii",
        "description": "Włada całą Nawią. Zaraza przechodzi z wroga na wroga, a umarli wstają do walki, ilekroć padną.",
        "strong": "Najlepiej radzi sobie w długich walkach z wieloma wrogami.",
@@ -1481,7 +1583,7 @@ index d0a122e17..4be93cba4 100644
      {
        "id": "dark-king",
        "classId": "shadow",
-@@ -1140,13 +1140,13 @@
+@@ -1140,13 +1143,13 @@
        "nameFemale": "Królowa Ciemności",
        "description": "Noc bez gwiazd w ludzkiej postaci. Cienie biją razem z nią, a nikt nie widzi, skąd padł cios.",
        "strong": "Tnie wszystkich wrogów naraz i chroni drużynę przed ciosami.",
@@ -1498,7 +1600,7 @@ index d0a122e17..4be93cba4 100644
    ],
    "skills": [
      {
-@@ -1186,11 +1186,11 @@
+@@ -1186,11 +1189,11 @@
        "effect": "Atakuje każdego wroga za {power%} obrażeń, bez chybień. Gdy celem jest jeden wróg, zadaje {single%}. Trafieni tracą {armorShred%} pancerza do końca walki.",
        "brief": "Obrót z bronią, który trafia wszystkich wrogów i osłabia ich pancerz.",
        "kind": "sweep",
@@ -1511,7 +1613,7 @@ index d0a122e17..4be93cba4 100644
        "id": "riposte",
        "evolution": "gladiator",
        "name": "Riposta",
-@@ -1224,11 +1224,11 @@
+@@ -1224,11 +1227,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} wrogowie biją tylko w postać, a ta odbija {reflect%} przyjętych obrażeń i zadaje o {damage%} więcej.",
        "brief": "Na kilka ruchów ściąga na siebie wszystkie ciosy, odbija ich część i mocniej bije.",
        "kind": "stance",
@@ -1524,7 +1626,7 @@ index d0a122e17..4be93cba4 100644
        "id": "piercing-shot",
        "evolution": "sniper",
        "from": "aimed-shot",
-@@ -1238,11 +1238,11 @@
+@@ -1238,11 +1241,11 @@
        "effect": "Strzał za {power%} obrażeń, którego nie da się uniknąć, z szansą na krytyk większą o {critBonus pp}. Przebija cel i trafia stojącego za nim za {pierce%} obrażeń.",
        "brief": "Mocny strzał, którego nie da się uniknąć, przebija wroga i trafia też stojącego za nim.",
        "kind": "strike",
@@ -1537,7 +1639,7 @@ index d0a122e17..4be93cba4 100644
        "id": "ambush-shot",
        "evolution": "sniper",
        "name": "Strzał z ukrycia",
-@@ -1252,11 +1252,11 @@
+@@ -1252,11 +1255,11 @@
        "brief": "W pierwszym ruchu walki oddaje mocny strzał we wroga z największym HP.",
        "kind": "strike",
        "once": true,
@@ -1550,7 +1652,7 @@ index d0a122e17..4be93cba4 100644
        "id": "arrow-storm",
        "evolution": "storm-archer",
        "from": "arrow-rain",
-@@ -1279,11 +1279,11 @@
+@@ -1279,11 +1282,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} nad wrogami wisi chmura: co ruch postaci każdy wróg dostaje {power%} obrażeń od elektryczności.",
        "brief": "Na kilka ruchów nad wrogami zawisa chmura, która co ruch razi wszystkich piorunami.",
        "kind": "stance",
@@ -1563,7 +1665,7 @@ index d0a122e17..4be93cba4 100644
        "id": "barbed-arrow",
        "evolution": "hunter",
        "from": "pinning-shot",
-@@ -1306,11 +1306,11 @@
+@@ -1306,11 +1309,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} sokół dziobie co ruch losowego wroga za {power%} obrażeń.",
        "brief": "Na kilka ruchów sokół co ruch dziobie losowego wroga.",
        "kind": "stance",
@@ -1576,7 +1678,7 @@ index d0a122e17..4be93cba4 100644
        "id": "fire-burst",
        "evolution": "elementalist",
        "from": "fireball",
-@@ -1320,11 +1320,11 @@
+@@ -1320,11 +1323,11 @@
        "effect": "Zaklęcie ognia za {power%} obrażeń, z {dotChance%} szans na Oparzenie: przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów} cel traci po {dotPower%} obrażeń zaklęcia. Kula wybucha i parzy pozostałych wrogów za {splash%}.",
        "brief": "Ognisty pocisk w jednego wroga, który często go podpala, a wybuch parzy pozostałych.",
        "kind": "strike",
@@ -1589,7 +1691,7 @@ index d0a122e17..4be93cba4 100644
        "id": "elemental-ray",
        "evolution": "elementalist",
        "name": "Promień Żywiołów",
-@@ -1333,11 +1333,11 @@
+@@ -1333,11 +1336,11 @@
        "effect": "Promień trafia każdego wroga za {power%} obrażeń, po równo od ognia, mrozu i elektryczności. Mróz spowalnia trafionych o {slow%}.",
        "brief": "Promień ognia, mrozu i elektryczności trafia wszystkich wrogów i ich spowalnia.",
        "kind": "sweep",
@@ -1602,7 +1704,7 @@ index d0a122e17..4be93cba4 100644
        "id": "blizzard",
        "evolution": "ice-lord",
        "from": "frost-gust",
-@@ -1347,11 +1347,11 @@
+@@ -1347,11 +1350,11 @@
        "effect": "Zaklęcie mrozu na wszystkich wrogów zadaje {power%} obrażeń i spowalnia ich o {slow%}. Każdy trafiony ma {stunChance%} szans zamarznąć i stracić najbliższy ruch. Trafieni zostają wychłodzeni do końca walki.",
        "brief": "Mróz smaga wszystkich wrogów, spowalnia ich i wychładza, a czasem zamraża na ruch.",
        "kind": "sweep",
@@ -1615,7 +1717,7 @@ index d0a122e17..4be93cba4 100644
        "id": "ice-lance",
        "evolution": "ice-lord",
        "name": "Lodowa włócznia",
-@@ -1360,11 +1360,11 @@
+@@ -1360,11 +1363,11 @@
        "effect": "Lodowa włócznia trafia jednego wroga za {power%} obrażeń od mrozu. Wychłodzony cel dostaje o {chilledBonus%} więcej.",
        "brief": "Lodowa włócznia w jednego wroga, mocniejsza, gdy wróg jest wychłodzony.",
        "kind": "strike",
@@ -1628,7 +1730,7 @@ index d0a122e17..4be93cba4 100644
        "id": "mana-mirror",
        "evolution": "arcanist",
        "from": "mana-shield",
-@@ -1373,11 +1373,11 @@
+@@ -1373,11 +1376,11 @@
        "description": "Osłona nie tylko zatrzymuje ciosy. Oddaje ich część temu, kto je zadał.",
        "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, zamienia {pool%} maks. many w osłonę, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Osłona odbija {reflect%} pochłoniętych obrażeń w napastnika.",
        "brief": "Raz na walkę, gdy robi się groźnie, zamienia manę w tarczę, która odbija część obrażeń.",
@@ -1641,7 +1743,7 @@ index d0a122e17..4be93cba4 100644
        "id": "elemental-summon",
        "evolution": "arcanist",
        "name": "Przywołanie żywiołaka",
-@@ -1387,11 +1387,11 @@
+@@ -1387,11 +1390,11 @@
        "brief": "Przywołuje żywiołaka, który przyjmuje ciosy i bije wrogów w ich słaby punkt.",
        "kind": "summon",
        "mana": 18,
@@ -1654,7 +1756,7 @@ index d0a122e17..4be93cba4 100644
        "id": "renewal",
        "evolution": "healer",
        "from": "prayer-of-health",
-@@ -1399,11 +1399,11 @@
+@@ -1399,11 +1402,11 @@
        "style": "leczenie",
        "description": "Modlitwa nie kończy się na jednym słowie. Siły wracają jeszcze długo po niej.",
        "effect": "Gdy komuś z drużyny brakuje co najmniej {heal%.1} HP, leczy każdego z drużyny o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%.1} jego maks. HP.",
@@ -1667,7 +1769,7 @@ index d0a122e17..4be93cba4 100644
      },
      {
        "id": "miracle",
-@@ -1413,11 +1413,11 @@
+@@ -1413,11 +1416,11 @@
        "description": "Czasem wiara jest silniejsza niż rany.",
        "effect": "Raz na walkę, gdy ktoś z drużyny padnie, wstaje z {hp%} maks. HP.",
        "brief": "Raz na walkę poległy z drużyny od razu wstaje.",
@@ -1680,7 +1782,7 @@ index d0a122e17..4be93cba4 100644
        "id": "judgement",
        "evolution": "inquisitor",
        "from": "exorcism",
-@@ -1427,11 +1427,11 @@
+@@ -1427,11 +1430,11 @@
        "effect": "Egzorcyzm smaga wszystkich wrogów za {power%} obrażeń sakrum, przy jednym celu za {single%}. Trafiony ma {stunChance%} szans na paraliż. Trafione duchy przez {markTurns|swój ruch|swoje ruchy|swoich ruchów} dostają o {mark%} więcej obrażeń.",
        "brief": "Święta moc smaga wszystkich wrogów i może ich sparaliżować, a duchy potem mocniej obrywają.",
        "kind": "sweep",
@@ -1693,7 +1795,7 @@ index d0a122e17..4be93cba4 100644
        "id": "verdict",
        "evolution": "inquisitor",
        "name": "Wyrok",
-@@ -1453,11 +1453,11 @@
+@@ -1453,11 +1456,11 @@
        "description": "Błogosławieństwo Kapłana dodaje sił i lekkości w nogach.",
        "effect": "Na początku walki, do jej końca: pancerz i odporność na magię +{armor%}, obrażenia +{damage%}, szybkość +{speed%}. Premia rozdziela się w walce drużynowej.",
        "brief": "Od początku walki więcej pancerza, odporności na magię, obrażeń i szybkości.",
@@ -1706,7 +1808,7 @@ index d0a122e17..4be93cba4 100644
        "id": "psalm",
        "evolution": "priest",
        "name": "Psalm",
-@@ -1480,11 +1480,11 @@
+@@ -1480,11 +1483,11 @@
        "effect": "Cios za {power%} obrażeń, zawsze krytyczny (razem {critPower%}), we wroga stojącego najdalej z tyłu. Cel z mniej niż {executeBelow%} HP dostaje o {executeBonus%} więcej.",
        "brief": "Pewny cios krytyczny we wroga stojącego najdalej z tyłu, mocniejszy, gdy wróg ma mało HP.",
        "kind": "strike",
@@ -1719,7 +1821,7 @@ index d0a122e17..4be93cba4 100644
        "id": "death-mark",
        "evolution": "assassin",
        "name": "Znak śmierci",
-@@ -1493,11 +1493,11 @@
+@@ -1493,11 +1496,11 @@
        "effect": "Naznacza wroga. Po {turns} swoich ruchach naznaczony dostaje jeszcze raz {echo%} obrażeń, które przyjął w tym czasie.",
        "brief": "Znak liczy rany jednego wroga, a po kilku ruchach zadaje mu jeszcze raz ich część.",
        "kind": "mark",
@@ -1732,7 +1834,7 @@ index d0a122e17..4be93cba4 100644
        "id": "black-venom",
        "evolution": "poisoner",
        "from": "poisoned-blade",
-@@ -1506,11 +1506,11 @@
+@@ -1506,11 +1509,11 @@
        "description": "Jad Truciciela nie tylko pali krew. Odbiera też siłę ramion.",
        "effect": "Na początku walki, do jej końca: każdy cios ma {dotChance%} szans na Zatrucie. Zatruty przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów} traci po {dotPower%} obrażeń ciosu i zadaje o {weaken%} mniej obrażeń.",
        "brief": "Od początku walki każdy cios może zatruć wroga i osłabić jego ciosy.",
@@ -1745,7 +1847,7 @@ index d0a122e17..4be93cba4 100644
        "id": "toxic-slime",
        "evolution": "poisoner",
        "name": "Trujący Szlam",
-@@ -1519,11 +1519,11 @@
+@@ -1519,11 +1522,11 @@
        "effect": "Przywołuje Trujący Szlam na {turns|swój ruch|swoje ruchy|swoich ruchów}. Szlam staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch zatruwa losowego wroga na {dotTicks} ruchy po {dotPower%} obrażeń postaci, a gdy zginie, zatruwa wszystkich wrogów.",
        "brief": "Przywołuje Trujący Szlam: przyjmuje ciosy, zatruwa wrogów, a gdy zginie – wszystkich.",
        "kind": "summon",
@@ -1758,7 +1860,7 @@ index d0a122e17..4be93cba4 100644
        "id": "blade-dance",
        "evolution": "night-dancer",
        "from": "shadow-dance",
-@@ -1545,11 +1545,11 @@
+@@ -1545,11 +1548,11 @@
        "effect": "Wir cieni: {blows} ciosy po {power%} obrażeń w losowych wrogów.",
        "brief": "Wirujące cienie zadają kilka ciosów losowym wrogom.",
        "kind": "whirl",
@@ -1771,7 +1873,7 @@ index d0a122e17..4be93cba4 100644
        "id": "shattering-blow",
        "evolution": "berserker",
        "from": "crushing-blow",
-@@ -1559,11 +1559,11 @@
+@@ -1559,11 +1562,11 @@
        "effect": "Cios za {power%} obrażeń, który pomija {armorIgnore%} pancerza celu. Cel ma {stunChance%} szans stracić {stunMoves} najbliższe ruchy.",
        "brief": "Miażdżący cios w jednego wroga: przebija pancerz i może go ogłuszyć na dwa ruchy.",
        "kind": "strike",
@@ -1784,7 +1886,7 @@ index d0a122e17..4be93cba4 100644
        "id": "berserker-roar",
        "evolution": "berserker",
        "name": "Ryk berserkera",
-@@ -1572,11 +1572,11 @@
+@@ -1572,11 +1575,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} wrogowie zadają o {weaken%} mniej obrażeń, a postać zadaje o {damage%} więcej i leczy się o {lifesteal%} zadanych.",
        "brief": "Na kilka ruchów mocniej bije i leczy się z ciosów, a wrogowie zadają mniej obrażeń.",
        "kind": "stance",
@@ -1797,7 +1899,7 @@ index d0a122e17..4be93cba4 100644
        "id": "steel-whirl",
        "evolution": "arena-champion",
        "from": "millstone",
-@@ -1586,11 +1586,11 @@
+@@ -1586,11 +1589,11 @@
        "effect": "Atakuje każdego wroga za {power%} obrażeń, bez chybień. Gdy celem jest jeden wróg, zadaje {single%}. Trafieni krwawią przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń ciosu.",
        "brief": "Obrót z bronią, który trafia wszystkich wrogów i zostawia krwawiące rany.",
        "kind": "sweep",
@@ -1810,7 +1912,7 @@ index d0a122e17..4be93cba4 100644
        "id": "duel",
        "evolution": "arena-champion",
        "name": "Pojedynek",
-@@ -1599,11 +1599,11 @@
+@@ -1599,11 +1602,11 @@
        "effect": "Wyzywa wroga z największym HP. Do końca walki postać zadaje mu o {damage%} więcej obrażeń i przyjmuje od niego o {guard%} mniej.",
        "brief": "Wyzywa wroga z największym HP: do końca walki mocniej go bije i mniej od niego obrywa.",
        "kind": "mark",
@@ -1823,7 +1925,7 @@ index d0a122e17..4be93cba4 100644
        "id": "unbending",
        "evolution": "bastion",
        "from": "indomitable",
-@@ -1625,11 +1625,11 @@
+@@ -1625,11 +1628,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna ma o {wall%} więcej pancerza, a postać zadaje o {damage%} więcej obrażeń.",
        "brief": "Na kilka ruchów daje całej drużynie więcej pancerza i mocniej bije.",
        "kind": "stance",
@@ -1836,7 +1938,7 @@ index d0a122e17..4be93cba4 100644
        "id": "heart-shot",
        "evolution": "marksman",
        "from": "piercing-shot",
-@@ -1666,11 +1666,11 @@
+@@ -1666,11 +1669,11 @@
        "effect": "Deszcz strzał i piorunów zadaje wszystkim wrogom {power%} obrażeń od elektryczności. Gdy celem jest jeden wróg, zadaje {single%}. Każdy trafiony ma {stunChance%} szans stracić najbliższy ruch.",
        "brief": "Deszcz strzał i piorunów, który spada na wszystkich wrogów i może ich porazić.",
        "kind": "sweep",
@@ -1849,7 +1951,7 @@ index d0a122e17..4be93cba4 100644
        "id": "thunder-orb",
        "evolution": "thunder-lord",
        "name": "Kula piorunów",
-@@ -1693,11 +1693,11 @@
+@@ -1693,11 +1696,11 @@
        "effect": "Strzał za {power%} obrażeń. Trafiony traci najbliższy ruch i krwawi przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń strzału.",
        "brief": "Mocny strzał, po którym trafiony wróg traci swój ruch i długo krwawi.",
        "kind": "strike",
@@ -1862,7 +1964,7 @@ index d0a122e17..4be93cba4 100644
        "id": "wolf-call",
        "evolution": "master-hunter",
        "name": "Wilk",
-@@ -1706,11 +1706,11 @@
+@@ -1706,11 +1709,11 @@
        "effect": "Przywołuje wilka na {turns|swój ruch|swoje ruchy|swoich ruchów}. Wilk staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch gryzie losowego wroga za {power%} obrażeń.",
        "brief": "Przywołuje wilka, który przyjmuje ciosy i co ruch gryzie losowego wroga.",
        "kind": "summon",
@@ -1875,7 +1977,7 @@ index d0a122e17..4be93cba4 100644
        "id": "meteor-shower",
        "evolution": "archmage",
        "from": "fire-burst",
-@@ -1720,11 +1720,11 @@
+@@ -1720,11 +1723,11 @@
        "effect": "Zaklęcie ognia na wszystkich wrogów zadaje {power%} obrażeń, przy jednym celu {single%}. Każdy trafiony ma {dotChance%} szans na Oparzenie: przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów} traci po {dotPower%} obrażeń zaklęcia.",
        "brief": "Deszcz ognistych głazów spada na wszystkich wrogów i prawie zawsze ich podpala.",
        "kind": "sweep",
@@ -1888,7 +1990,7 @@ index d0a122e17..4be93cba4 100644
        "id": "elemental-harmony",
        "evolution": "archmage",
        "name": "Harmonia żywiołów",
-@@ -1746,11 +1746,11 @@
+@@ -1746,11 +1749,11 @@
        "effect": "Lodowa gwiazda trafia jednego wroga za {power%} obrażeń od mrozu. Wychłodzony cel dostaje o {chilledBonus%} więcej.",
        "brief": "Lodowa gwiazda w jednego wroga, dużo mocniejsza, gdy wróg jest wychłodzony.",
        "kind": "strike",
@@ -1901,7 +2003,7 @@ index d0a122e17..4be93cba4 100644
        "id": "ice-armor",
        "evolution": "winter-lord",
        "name": "Lodowa zbroja",
-@@ -1758,11 +1758,11 @@
+@@ -1758,11 +1761,11 @@
        "description": "Pan Zimy okrywa się lodem. Kto w niego uderzy, czuje, jak drętwieją mu ręce.",
        "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, zamienia {pool%} maks. many w lodową zbroję, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Kto uderzy w zbroję, zwalnia o {slow%}.",
        "brief": "Raz na walkę, gdy zacznie obrywać, okrywa się lodową zbroją, która spowalnia napastników.",
@@ -1914,7 +2016,7 @@ index d0a122e17..4be93cba4 100644
        "id": "ent-summon",
        "evolution": "druid",
        "from": "elemental-summon",
-@@ -1773,11 +1773,11 @@
+@@ -1773,11 +1776,11 @@
        "brief": "Przywołuje wytrzymałego enta, który długo ściąga na siebie ciosy i bije wrogów gałęziami.",
        "kind": "summon",
        "mana": 20,
@@ -1927,7 +2029,7 @@ index d0a122e17..4be93cba4 100644
        "id": "bear-summon",
        "evolution": "druid",
        "name": "Przywołanie niedźwiedzia",
-@@ -1787,11 +1787,11 @@
+@@ -1787,11 +1790,11 @@
        "brief": "Przywołuje niedźwiedzia, który rwie wrogów pazurami mocniej niż ent, ale szybciej pada.",
        "kind": "summon",
        "mana": 20,
@@ -1940,7 +2042,7 @@ index d0a122e17..4be93cba4 100644
        "id": "great-renewal",
        "evolution": "miracle-worker",
        "from": "renewal",
-@@ -1814,11 +1814,11 @@
+@@ -1814,11 +1817,11 @@
        "effect": "Gdy komuś z drużyny brakuje co najmniej {healTotal%} HP, przez {turns|swój ruch|swoje ruchy|swoich ruchów} leczy całą drużynę: co ruch każdy odzyskuje {heal%} swojego maks. HP. Raz na walkę, gdy ktoś z drużyny padnie, od razu wstaje z {miracle%} maks. HP.",
        "brief": "Na kilka ruchów ciepłe światło co ruch leczy całą drużynę, a raz na walkę podnosi poległego.",
        "kind": "stance",
@@ -1953,7 +2055,7 @@ index d0a122e17..4be93cba4 100644
        "id": "final-verdict",
        "evolution": "grand-inquisitor",
        "from": "verdict",
-@@ -1841,11 +1841,11 @@
+@@ -1841,11 +1844,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} święty ogień pali wrogów: co ruch postaci każdy wróg dostaje {power%} obrażeń sakrum, a jedyny wróg {single%}.",
        "brief": "Na kilka ruchów święty ogień pali wszystkich wrogów.",
        "kind": "stance",
@@ -1966,7 +2068,7 @@ index d0a122e17..4be93cba4 100644
        "id": "choir",
        "evolution": "high-priest",
        "from": "psalm",
-@@ -1855,11 +1855,11 @@
+@@ -1855,11 +1858,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna odzyskuje co ruch po {heal%} maks. HP i zadaje o {chorus%} więcej obrażeń.",
        "brief": "Na kilka ruchów chór co ruch leczy całą drużynę i wzmacnia jej ciosy.",
        "kind": "stance",
@@ -1979,7 +2081,7 @@ index d0a122e17..4be93cba4 100644
        "id": "divine-shield",
        "evolution": "high-priest",
        "name": "Boska ochrona",
-@@ -1881,11 +1881,11 @@
+@@ -1881,11 +1884,11 @@
        "effect": "Cios za {power%} obrażeń, zawsze krytyczny (razem {critPower%}), we wroga stojącego najdalej z tyłu. Cel z mniej niż {executeBelow%} HP dostaje o {executeBonus%} więcej.",
        "brief": "Pewny cios krytyczny we wroga najdalej z tyłu, dużo mocniejszy, gdy wróg ma mało HP.",
        "kind": "strike",
@@ -1992,7 +2094,7 @@ index d0a122e17..4be93cba4 100644
        "id": "vanish",
        "evolution": "kingslayer",
        "name": "Zniknięcie",
-@@ -1908,11 +1908,11 @@
+@@ -1908,11 +1911,11 @@
        "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstaje szkielet wojownik. Staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks} ruchy cel traci po {dotPower%} obrażeń ciosu.",
        "brief": "Na kilka ruchów wstaje szkielet wojownik: przyjmuje ciosy, bije i zatruwa wrogów.",
        "kind": "summon",
@@ -2005,7 +2107,7 @@ index d0a122e17..4be93cba4 100644
        "id": "curse-of-decay",
        "evolution": "necromancer",
        "name": "Klątwa rozkładu",
-@@ -1921,11 +1921,11 @@
+@@ -1921,11 +1924,11 @@
        "effect": "Klątwa pada na wszystkich wrogów: przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów} każdy traci po {dotPower%} obrażeń ciosu postaci (Zatrucie), a jego pancerz słabnie co ruch o {decay%}.",
        "brief": "Klątwa zatruwa wszystkich wrogów i co ruch osłabia ich pancerz.",
        "kind": "sweep",
@@ -2018,7 +2120,7 @@ index d0a122e17..4be93cba4 100644
        "id": "blade-storm",
        "evolution": "phantom",
        "from": "shadow-whirl",
-@@ -1935,11 +1935,11 @@
+@@ -1935,11 +1938,11 @@
        "effect": "Burza ostrzy: {blows} ciosów po {power%} obrażeń w losowych wrogów. Tych ciosów nie da się uniknąć.",
        "brief": "Wirujące ostrza zadają losowym wrogom kilka mocnych ciosów, których nie da się uniknąć.",
        "kind": "whirl",
@@ -2031,7 +2133,7 @@ index d0a122e17..4be93cba4 100644
        "id": "shadow-double",
        "evolution": "phantom",
        "name": "Cień-sobowtór",
-@@ -1948,11 +1948,11 @@
+@@ -1948,11 +1951,11 @@
        "effect": "Przywołuje cień postaci na {turns|swój ruch|swoje ruchy|swoich ruchów}. Cień powtarza każdy jej cios w ten sam cel za {power%} obrażeń.",
        "brief": "Na kilka ruchów przywołuje własny cień, który powtarza każdy cios.",
        "kind": "stance",
@@ -2044,7 +2146,7 @@ index d0a122e17..4be93cba4 100644
        "id": "smashing-blow",
        "evolution": "horde-slayer",
        "from": "shattering-blow",
-@@ -1975,11 +1975,11 @@
+@@ -1975,11 +1978,11 @@
        "effect": "Cios w każdego wroga za {power%} obrażeń, a w jednego wroga za {single%}. Im mniej HP ma postać, tym mocniej bije: do {rage%} więcej przy {rageAt%} HP.",
        "brief": "Trafia wszystkich wrogów naraz, a im mniej ma HP, tym mocniej bije.",
        "kind": "sweep",
@@ -2057,7 +2159,7 @@ index d0a122e17..4be93cba4 100644
        "id": "steel-hurricane",
        "evolution": "arena-legend",
        "from": "steel-whirl",
-@@ -1989,11 +1989,11 @@
+@@ -1989,11 +1992,11 @@
        "effect": "Dwa obroty w jednym ruchu: każdy atakuje każdego wroga za {power%} obrażeń, bez chybień, a jednego wroga za {single%}. Trafieni krwawią przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń ciosu.",
        "brief": "Dwa obroty w jednym ruchu, które trafiają wszystkich wrogów i zostawiają krwawiące rany.",
        "kind": "sweep",
@@ -2070,7 +2172,7 @@ index d0a122e17..4be93cba4 100644
        "id": "cheers",
        "evolution": "arena-legend",
        "name": "Wiwaty",
-@@ -2002,11 +2002,11 @@
+@@ -2002,11 +2005,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna zadaje o {chorus%} więcej obrażeń i jeszcze o {perKill%} więcej za każdego pokonanego wroga.",
        "brief": "Na kilka ruchów cała drużyna bije mocniej, a za każdego pokonanego wroga jeszcze mocniej.",
        "kind": "stance",
@@ -2083,7 +2185,7 @@ index d0a122e17..4be93cba4 100644
        "id": "unbroken",
        "evolution": "colossus",
        "from": "unbending",
-@@ -2028,11 +2028,11 @@
+@@ -2028,11 +2031,11 @@
        "effect": "Uderzenie tarczą w ziemię zadaje każdemu wrogowi {power%} obrażeń, bez chybień, a jednemu wrogowi {single%}. Pomija przy tym {armorIgnore%} pancerza trafionych. Każdy wróg z przodu ma {stunChance%} szans stracić najbliższy ruch.",
        "brief": "Uderzenie tarczą w ziemię, które trafia wszystkich wrogów i może ogłuszyć tych z przodu.",
        "kind": "sweep",
@@ -2096,7 +2198,7 @@ index d0a122e17..4be93cba4 100644
        "id": "master-shot",
        "evolution": "bow-master",
        "from": "heart-shot",
-@@ -2042,11 +2042,11 @@
+@@ -2042,11 +2045,11 @@
        "effect": "Strzał za {power%} obrażeń, którego nie da się uniknąć, z szansą na krytyk większą o {critBonus pp}. Przebija cel i trafia każdego wroga w kolejnych rzędach za nim, każdego za {pierce%} obrażeń.",
        "brief": "Mocny strzał, którego nie da się uniknąć, przebija wroga i trafia wszystkich za nim.",
        "kind": "strike",
@@ -2109,7 +2211,7 @@ index d0a122e17..4be93cba4 100644
        "id": "steady-hand",
        "evolution": "bow-master",
        "name": "Spokojna ręka",
-@@ -2069,11 +2069,11 @@
+@@ -2069,11 +2072,11 @@
        "effect": "Pioruny zadają wszystkim wrogom {power%} obrażeń od elektryczności, a jednemu wrogowi {single%}. Każdy trafiony ma {stunChance%} szans stracić najbliższy ruch, a każdy piorun ma {chainChance%} szans przeskoczyć na innego wroga za {chainPower%} obrażeń.",
        "brief": "Pioruny spadają na wszystkich wrogów, mogą ich porazić i przeskoczyć dalej.",
        "kind": "sweep",
@@ -2122,7 +2224,7 @@ index d0a122e17..4be93cba4 100644
        "id": "thunder-sign",
        "evolution": "perun-chosen",
        "name": "Znak gromu",
-@@ -2096,11 +2096,11 @@
+@@ -2096,11 +2099,11 @@
        "effect": "Przywołuje białego basiora na {turns|swój ruch|swoje ruchy|swoich ruchów}. Basior staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch gryzie losowego wroga za {power%} obrażeń, a póki stoi, jego wycie daje całej drużynie {howl%} więcej obrażeń.",
        "brief": "Przywołuje basiora, który przyjmuje ciosy, gryzie i wyciem wzmacnia drużynę.",
        "kind": "summon",
@@ -2135,7 +2237,7 @@ index d0a122e17..4be93cba4 100644
        "id": "eagle-talon",
        "evolution": "wild-lord",
        "name": "Szpon orła",
-@@ -2109,11 +2109,11 @@
+@@ -2109,11 +2112,11 @@
        "effect": "Orzeł spada na wroga z najmniejszą liczbą HP i zadaje mu {power%} obrażeń. Oślepiony przez {blindTurns|swój ruch|swoje ruchy|swoich ruchów} chybia {blind%} ciosów.",
        "brief": "Orzeł spada na wroga z najmniejszą liczbą HP, mocno go rani i oślepia na kilka ruchów.",
        "kind": "strike",
@@ -2148,7 +2250,7 @@ index d0a122e17..4be93cba4 100644
        "id": "cataclysm",
        "evolution": "elemental-avatar",
        "from": "meteor-shower",
-@@ -2123,11 +2123,11 @@
+@@ -2123,11 +2126,11 @@
        "effect": "Ogień, lód i piorun spadają naraz na wszystkich wrogów za {power%} obrażeń, a na jednego wroga za {single%}, po równo od ognia, mrozu i elektryczności. Każdy trafiony ma {dotChance%} szans na Oparzenie (przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów} traci po {dotPower%} obrażeń zaklęcia), zostaje wychłodzony, więc zadaje o {chillWeaken%} mniej obrażeń, i ma {stunChance%} szans stracić najbliższy ruch.",
        "brief": "Ogień, lód i piorun biją wszystkich wrogów: podpalają, osłabiają i czasem porażają.",
        "kind": "sweep",
@@ -2161,7 +2263,7 @@ index d0a122e17..4be93cba4 100644
        "id": "elemental-shield",
        "evolution": "elemental-avatar",
        "name": "Tarcza żywiołów",
-@@ -2135,11 +2135,11 @@
+@@ -2135,11 +2138,11 @@
        "description": "Wokół Awatara krążą ogień, lód i błyskawica. Kto po niego sięgnie, poczuje któryś z nich.",
        "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, zamienia {pool%} maks. many w tarczę żywiołów, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Kto w nią uderzy, ten płonie (Oparzenie: przez {burnTicks|ruch|ruchy|ruchów} traci po {burn%} obrażeń ciosu postaci), zwalnia o {frost%} albo z szansą {shock%} traci najbliższy ruch.",
        "brief": "Raz na walkę, gdy zacznie obrywać, okrywa się tarczą, która parzy, spowalnia albo poraża.",
@@ -2174,7 +2276,7 @@ index d0a122e17..4be93cba4 100644
        "id": "ice-storm",
        "evolution": "frost-monarch",
        "from": "ice-star",
-@@ -2149,11 +2149,11 @@
+@@ -2149,11 +2152,11 @@
        "effect": "Lód spada na wszystkich wrogów za {power%} obrażeń od mrozu, a na jednego wroga za {single%}, i wychładza trafionych, więc zwalniają o {slow%}. Wychłodzony cel dostaje o {chilledBonus%} więcej.",
        "brief": "Lód spada na wszystkich wrogów, wychładza ich i spowalnia, a wychłodzonych rani mocniej.",
        "kind": "sweep",
@@ -2187,7 +2289,7 @@ index d0a122e17..4be93cba4 100644
        "id": "ice-tomb",
        "evolution": "frost-monarch",
        "name": "Lodowy grobowiec",
-@@ -2162,11 +2162,11 @@
+@@ -2162,11 +2165,11 @@
        "effect": "Zamyka w lodzie wroga z największą liczbą HP i zadaje mu {power%} obrażeń od mrozu. Przez {stunMoves|ruch|ruchy|ruchów} zamrożony nie bije i dostaje o {bonus%} więcej obrażeń.",
        "brief": "Zamraża na dwa ruchy wroga z największą liczbą HP: nie bije i obrywa mocniej.",
        "kind": "strike",
@@ -2200,7 +2302,7 @@ index d0a122e17..4be93cba4 100644
        "id": "oak-awakening",
        "evolution": "archdruid",
        "from": "ent-summon",
-@@ -2177,11 +2177,11 @@
+@@ -2177,11 +2180,11 @@
        "brief": "Przywołuje prastary dąb, który ściąga na siebie ciosy, bije gałęziami i spowalnia wrogów.",
        "kind": "summon",
        "mana": 22,
@@ -2213,7 +2315,7 @@ index d0a122e17..4be93cba4 100644
        "id": "bison-call",
        "evolution": "archdruid",
        "from": "bear-summon",
-@@ -2192,11 +2192,11 @@
+@@ -2192,11 +2195,11 @@
        "brief": "Przywołuje żubra i niedźwiedzia: ściągają na siebie ciosy, a żubr ogłusza wroga.",
        "kind": "summon",
        "mana": 22,
@@ -2226,7 +2328,7 @@ index d0a122e17..4be93cba4 100644
        "id": "miraculous-healing",
        "evolution": "saint",
        "from": "great-renewal",
-@@ -2246,11 +2246,11 @@
+@@ -2246,11 +2249,11 @@
        "effect": "Wypala na wrogu pieczęć sakrum za {power%} obrażeń. Do końca walki naznaczony dostaje o {damage%} więcej obrażeń i nie może się leczyć.",
        "brief": "Wypala pieczęć na wrogu, który do końca walki dostaje więcej obrażeń i nie może się leczyć.",
        "kind": "strike",
@@ -2239,7 +2341,7 @@ index d0a122e17..4be93cba4 100644
        "id": "hymn",
        "evolution": "prophet",
        "from": "choir",
-@@ -2260,11 +2260,11 @@
+@@ -2260,11 +2263,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna odzyskuje co ruch po {heal%} maks. HP i zadaje o {chorus%} więcej obrażeń.",
        "brief": "Na kilka ruchów hymn co ruch leczy całą drużynę i mocno wzmacnia jej ciosy.",
        "kind": "stance",
@@ -2252,7 +2354,7 @@ index d0a122e17..4be93cba4 100644
        "id": "vision",
        "evolution": "prophet",
        "name": "Wizja",
-@@ -2287,11 +2287,11 @@
+@@ -2287,11 +2290,11 @@
        "effect": "Cios za {power%} obrażeń, zawsze krytyczny (razem {critPower%}). Wroga z mniej niż {killBelow%} HP zabija od razu (poza czempionami) i takiego szuka najpierw, a poza tym bije wroga stojącego najdalej z tyłu. Cel z mniej niż {executeBelow%} HP dostaje o {executeBonus%} więcej.",
        "brief": "Pewny cios krytyczny, który najpierw szuka ciężko rannego wroga i od razu go dobija.",
        "kind": "strike",
@@ -2265,7 +2367,7 @@ index d0a122e17..4be93cba4 100644
        "id": "blood-mark",
        "evolution": "godslayer",
        "name": "Krwawy znak",
-@@ -2314,11 +2314,11 @@
+@@ -2314,11 +2317,11 @@
        "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstaje szkieletowy rycerz. Staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks|ruch|ruchy|ruchów} cel traci po {dotPower%} obrażeń ciosu.",
        "brief": "Na kilka ruchów wstaje szkieletowy rycerz: przyjmuje ciosy, mocno bije i zatruwa wrogów.",
        "kind": "summon",
@@ -2278,7 +2380,7 @@ index d0a122e17..4be93cba4 100644
        "id": "death-touch",
        "evolution": "lich",
        "name": "Dotyk śmierci",
-@@ -2327,11 +2327,11 @@
+@@ -2327,11 +2330,11 @@
        "effect": "Dotyk za {power%} obrażeń od trucizny zatruwa wroga: przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów} traci po {dotPower%} obrażeń ciosu. Postać leczy się o {drain%} zadanych obrażeń.",
        "brief": "Dotyk, który rani i zatruwa jednego wroga oraz wysysa z niego życie.",
        "kind": "strike",
@@ -2291,7 +2393,7 @@ index d0a122e17..4be93cba4 100644
        "id": "shadow-storm",
        "evolution": "shadow-lord",
        "from": "blade-storm",
-@@ -2354,11 +2354,11 @@
+@@ -2354,11 +2357,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} każdy cios wrogów ma {eclipse%} szans chybić.",
        "brief": "Na kilka ruchów zapada ciemność: każdy cios wrogów może chybić.",
        "kind": "stance",
@@ -2304,7 +2406,7 @@ index d0a122e17..4be93cba4 100644
        "id": "carnage",
        "evolution": "ravager",
        "from": "slaughter",
-@@ -2381,11 +2381,11 @@
+@@ -2381,11 +2384,11 @@
        "effect": "Cios za {power%} obrażeń we wroga z przodu, który pomija cały jego pancerz. Cel i wróg za nim tracą najbliższy ruch, a cel do końca walki dostaje o {sunder%} więcej obrażeń od całej drużyny.",
        "brief": "Cios przez cały pancerz: ogłusza wroga z przodu i tego za nim, a cel potem mocniej obrywa.",
        "kind": "strike",
@@ -2317,7 +2419,7 @@ index d0a122e17..4be93cba4 100644
        "id": "glory-hurricane",
        "evolution": "immortal",
        "from": "steel-hurricane",
-@@ -2395,11 +2395,11 @@
+@@ -2395,11 +2398,11 @@
        "effect": "Trzy obroty w jednym ruchu: każdy atakuje każdego wroga za {power%} obrażeń, bez chybień, a jednego wroga za {single%}. Trafieni krwawią przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń ciosu.",
        "brief": "Trzy obroty w jednym ruchu, które trafiają wszystkich wrogów i zostawiają krwawiące rany.",
        "kind": "sweep",
@@ -2330,7 +2432,7 @@ index d0a122e17..4be93cba4 100644
        "id": "champion-challenge",
        "evolution": "immortal",
        "name": "Wyzwanie czempiona",
-@@ -2422,11 +2422,11 @@
+@@ -2422,11 +2425,11 @@
        "effect": "Uderzenie tarczą w ziemię zadaje każdemu wrogowi {power%} obrażeń, bez chybień, a jednemu wrogowi {single%}. Pomija przy tym {armorIgnore%} pancerza trafionych. Każdy trafiony wróg ma {stunChance%} szans stracić najbliższy ruch.",
        "brief": "Uderzenie tarczą w ziemię, które trafia wszystkich wrogów, w dużej części przez pancerz, i może ich ogłuszyć.",
        "kind": "sweep",
@@ -2343,7 +2445,7 @@ index d0a122e17..4be93cba4 100644
        "id": "titan-shield",
        "evolution": "titan",
        "name": "Tarcza tytana",
-@@ -2462,11 +2462,11 @@
+@@ -2462,11 +2465,11 @@
        "effect": "Deszcz gwiazd: {blows} strzał po {power%} obrażeń, każda w losowego wroga, z szansą na krytyk większą o {critBonus pp}.",
        "brief": "Strzały spadają jak gwiazdy na losowych wrogów, a krytyki zdarzają się częściej.",
        "kind": "whirl",
@@ -2356,7 +2458,7 @@ index d0a122e17..4be93cba4 100644
        "id": "perun-storm",
        "evolution": "thunderer",
        "from": "perun-wrath",
-@@ -2476,11 +2476,11 @@
+@@ -2476,11 +2479,11 @@
        "effect": "Pioruny zadają wszystkim wrogom {power%} obrażeń od elektryczności, a jednemu wrogowi {single%}. Każdy trafiony ma {stunChance%} szans stracić najbliższy ruch, a każdy piorun przeskakuje na innego wroga za {chainPower%} obrażeń.",
        "brief": "Pioruny spadają na wszystkich wrogów, mogą ich porazić i zawsze przeskakują dalej.",
        "kind": "sweep",
@@ -2369,7 +2471,7 @@ index d0a122e17..4be93cba4 100644
        "id": "ball-lightning",
        "evolution": "thunderer",
        "name": "Serce burzy",
-@@ -2503,11 +2503,11 @@
+@@ -2503,11 +2506,11 @@
        "effect": "Przywołuje białego basiora na {turns|swój ruch|swoje ruchy|swoich ruchów}. Basior staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch gryzie losowego wroga za {power%} obrażeń, a pogryziony krwawi przez {dotTicks|ruch|ruchy|ruchów}, tracąc po {dotPower%} obrażeń ugryzienia. Póki basior stoi, jego wycie daje całej drużynie {howl%} więcej obrażeń.",
        "brief": "Przywołuje basiora, który przyjmuje ciosy, gryzie do krwi i wyciem wzmacnia drużynę.",
        "kind": "summon",
@@ -2382,7 +2484,7 @@ index d0a122e17..4be93cba4 100644
        "id": "bear-call",
        "evolution": "beast-lord",
        "name": "Zew niedźwiedzia",
-@@ -2516,11 +2516,11 @@
+@@ -2516,11 +2519,11 @@
        "effect": "Przywołuje niedźwiedzia brunatnego na {turns|swój ruch|swoje ruchy|swoich ruchów}. Niedźwiedź staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch uderza łapą wroga z przodu za {power%} obrażeń, a trafiony ma {stunChance%} szans stracić najbliższy ruch.",
        "brief": "Przywołuje niedźwiedzia, który przyjmuje ciosy i łapą może ogłuszyć wroga z przodu.",
        "kind": "summon",
@@ -2395,7 +2497,7 @@ index d0a122e17..4be93cba4 100644
        "id": "primal-chaos",
        "evolution": "primordial",
        "from": "cataclysm",
-@@ -2530,11 +2530,11 @@
+@@ -2530,11 +2533,11 @@
        "effect": "Ogień, lód, piorun i głazy spadają naraz na wszystkich wrogów za {power%} obrażeń, a na jednego wroga za {single%}, po równo od ognia, mrozu, elektryczności i ziemi. Każdy trafiony ma {dotChance%} szans na Oparzenie (przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów} traci po {dotPower%} obrażeń zaklęcia), zostaje wychłodzony, więc zadaje o {chillWeaken%} mniej obrażeń, i ma {stunChance%} szans stracić najbliższy ruch. Wroga z przodu głazy ogłuszają z szansą {frontStun%}.",
        "brief": "Ogień, lód, piorun i głazy biją wszystkich wrogów: podpalają, osłabiają i czasem porażają.",
        "kind": "sweep",
@@ -2408,7 +2510,7 @@ index d0a122e17..4be93cba4 100644
        "id": "elemental",
        "evolution": "primordial",
        "name": "Żywiołak",
-@@ -2544,11 +2544,11 @@
+@@ -2544,11 +2547,11 @@
        "brief": "Przywołuje na dłużej żywiołaka, który przyjmuje ciosy i mocniej bije wrogów w ich słaby punkt.",
        "kind": "summon",
        "mana": 22,
@@ -2421,7 +2523,7 @@ index d0a122e17..4be93cba4 100644
        "id": "ice-eternity",
        "evolution": "frost-god",
        "from": "ice-tomb",
-@@ -2558,11 +2558,11 @@
+@@ -2558,11 +2561,11 @@
        "effect": "Zamyka w lodzie dwóch wrogów z największą liczbą HP i zadaje każdemu {power%} obrażeń od mrozu. Przez {stunMoves|ruch|ruchy|ruchów} zamrożeni nie biją i dostają o {bonus%} więcej obrażeń.",
        "brief": "Zamraża na dwa ruchy dwóch wrogów z największą liczbą HP: nie biją i obrywają mocniej.",
        "kind": "strike",
@@ -2434,7 +2536,7 @@ index d0a122e17..4be93cba4 100644
        "id": "ice-heart",
        "evolution": "frost-god",
        "name": "Lodowe serce",
-@@ -2585,11 +2585,11 @@
+@@ -2585,11 +2588,11 @@
        "brief": "Przywołuje dwa Dęby wieków: ściągają na siebie ciosy, spowalniają wrogów i leczą drużynę.",
        "kind": "summon",
        "mana": 24,
@@ -2447,7 +2549,7 @@ index d0a122e17..4be93cba4 100644
        "id": "ancient-herd",
        "evolution": "elder-druid",
        "from": "bison-call",
-@@ -2600,11 +2600,11 @@
+@@ -2600,11 +2603,11 @@
        "brief": "Przywołuje na dłużej żubra i niedźwiedzia: ściągają na siebie ciosy, a żubr ogłusza wroga.",
        "kind": "summon",
        "mana": 24,
@@ -2460,7 +2562,7 @@ index d0a122e17..4be93cba4 100644
        "id": "divine-healing",
        "evolution": "archangel",
        "from": "miraculous-healing",
-@@ -2627,11 +2627,11 @@
+@@ -2627,11 +2630,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} skrzydła osłaniają drużynę: każdy dostaje tarczę za {partyShield%} swoich maks. HP, a wróg, który w nią uderzy, dostaje z powrotem {retort%} obrażeń, które zatrzymała tarcza. Gdy skrzydła się rozkładają, ich blask rani wszystkich wrogów za {flare%} obrażeń sakrum, a jednego wroga za {flareSingle%}.",
        "brief": "Na kilka ruchów skrzydła dają każdemu w drużynie tarczę, a ich blask rani wszystkich wrogów. Kto uderzy w tarczę, sam obrywa.",
        "kind": "stance",
@@ -2473,7 +2575,7 @@ index d0a122e17..4be93cba4 100644
        "id": "day-of-wrath",
        "evolution": "heaven-avenger",
        "from": "last-judgment",
-@@ -2641,11 +2641,11 @@
+@@ -2641,11 +2644,11 @@
        "effect": "Wyrok sakrum za {power%} obrażeń we wroga, któremu zostało mniej niż {below%} HP. Duchy i demony dostają o {familyBonus%} więcej. Gdy cel padnie, wyrok spada na następnego wroga za {onKill%} obrażeń. Jedynego wroga wyrok trafia przy każdym jego HP.",
        "brief": "Mocny wyrok sakrum spada na rannego albo jedynego wroga, a gdy ten padnie, na kolejnego.",
        "kind": "strike",
@@ -2486,7 +2588,7 @@ index d0a122e17..4be93cba4 100644
        "id": "pillar-of-light",
        "evolution": "heaven-avenger",
        "name": "Słup światła",
-@@ -2654,11 +2654,11 @@
+@@ -2654,11 +2657,11 @@
        "effect": "Słup światła rani wszystkich wrogów za {power%} obrażeń sakrum, a jednego wroga za {single%}. Trafieni są oślepieni przez {blindTurns|swój ruch|swoje ruchy|swoich ruchów} i chybiają {blind%} ciosów.",
        "brief": "Słup światła rani wszystkich wrogów i oślepia ich, więc częściej chybiają.",
        "kind": "sweep",
@@ -2499,7 +2601,7 @@ index d0a122e17..4be93cba4 100644
        "id": "clairvoyance",
        "evolution": "seer",
        "from": "vision",
-@@ -2668,11 +2668,11 @@
+@@ -2668,11 +2671,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna unika ciosów o {evasion pp} częściej, także czarów i ciosów, których nie da się uniknąć, a kto uniknie ciosu, od razu kontratakuje za {counter%} obrażeń, chyba że cios zadał przywołaniec. Co ruch każdy odzyskuje po {heal%.1} maks. HP.",
        "brief": "Na kilka ruchów cała drużyna częściej unika ciosów, nawet czarów, po uniku kontratakuje i odzyskuje HP.",
        "kind": "stance",
@@ -2512,7 +2614,7 @@ index d0a122e17..4be93cba4 100644
        "id": "fate-reversal",
        "evolution": "seer",
        "name": "Odwrócenie losu",
-@@ -2722,11 +2722,11 @@
+@@ -2722,11 +2725,11 @@
        "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstają dwa upiory Nawii. Każdy staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks|ruch|ruchy|ruchów} cel traci po {dotPower%} obrażeń ciosu.",
        "brief": "Na kilka ruchów wstają dwa upiory Nawii: przyjmują ciosy, biją i zatruwają wrogów.",
        "kind": "summon",
@@ -2525,7 +2627,7 @@ index d0a122e17..4be93cba4 100644
        "id": "navia-mist",
        "evolution": "navia-king",
        "name": "Mgła Nawii",
-@@ -2735,11 +2735,11 @@
+@@ -2735,11 +2738,11 @@
        "effect": "Zielona mgła zaświatów: wszyscy wrogowie dostają {power%} obrażeń od trucizny i są zatruci przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń. Postać leczy się o {drain%} zadanych obrażeń.",
        "brief": "Zielona mgła rani i zatruwa wszystkich wrogów oraz wysysa z nich życie.",
        "kind": "sweep",
@@ -2538,7 +2640,7 @@ index d0a122e17..4be93cba4 100644
        "id": "eternal-night",
        "evolution": "dark-prince",
        "from": "eclipse",
-@@ -2749,11 +2749,11 @@
+@@ -2749,11 +2752,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} każdy cios wrogów ma {eclipse%} szans chybić, a po każdym chybionym ciosie postać odpowiada ciosem z cienia za {counter%} obrażeń.",
        "brief": "Na kilka ruchów zapada ciemność: ciosy wrogów mogą chybić, a za każdy chybiony oddaje cios.",
        "kind": "stance",
@@ -2551,7 +2653,7 @@ index d0a122e17..4be93cba4 100644
        "id": "shadow-strike",
        "evolution": "dark-prince",
        "name": "Cios z cienia",
-@@ -2776,11 +2776,11 @@
+@@ -2776,11 +2779,11 @@
        "effect": "Cios w każdego wroga za {power%} obrażeń, a w jednego wroga za {single%}. Pomija przy tym {armorIgnore%} pancerza trafionych. Trafieni płoną przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń ciosu. Im mniej HP ma postać, tym mocniej bije: do {rage%} więcej przy {rageAt%} HP.",
        "brief": "Podpala wszystkich wrogów, przebija część pancerza, a im mniej ma HP, tym mocniej bije.",
        "kind": "sweep",
@@ -2564,7 +2666,7 @@ index d0a122e17..4be93cba4 100644
        "id": "last-frenzy",
        "evolution": "unstoppable",
        "name": "Szał bestii",
-@@ -2803,11 +2803,11 @@
+@@ -2803,11 +2806,11 @@
        "effect": "Trzy obroty w jednym ruchu: każdy atakuje każdego wroga za {power%} obrażeń, bez chybień, a jednego wroga za {single%}. Trafieni krwawią przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń ciosu.",
        "brief": "Trzy potężne obroty w jednym ruchu, które trafiają wszystkich wrogów i zostawiają krwawiące rany.",
        "kind": "sweep",
@@ -2577,7 +2679,7 @@ index d0a122e17..4be93cba4 100644
        "id": "triumph",
        "evolution": "gods-champion",
        "name": "Triumf",
-@@ -2843,11 +2843,11 @@
+@@ -2843,11 +2846,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna dostaje o {reduction%} mniej obrażeń, a każdy z drużyny dostaje tarczę za {partyShield%} swoich maks. HP.",
        "brief": "Na kilka ruchów cała drużyna mniej obrywa i dostaje tarcze.",
        "kind": "stance",
@@ -2590,7 +2692,7 @@ index d0a122e17..4be93cba4 100644
        "id": "comet",
        "evolution": "star-lord",
        "from": "heaven-arrow",
-@@ -2897,11 +2897,11 @@
+@@ -2897,11 +2900,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} postać stoi w oku burzy: zadaje o {damage%} więcej obrażeń i dostaje o {shelter%} mniej, a co ruch burza razi każdego wroga za {power%} obrażeń od elektryczności.",
        "brief": "Na kilka ruchów zadaje więcej obrażeń i dostaje mniej, a burza co ruch razi wszystkich wrogów.",
        "kind": "stance",
@@ -2603,7 +2705,7 @@ index d0a122e17..4be93cba4 100644
        "id": "white-pack",
        "evolution": "hunt-god",
        "from": "pack-chief",
-@@ -2911,11 +2911,11 @@
+@@ -2911,11 +2914,11 @@
        "effect": "Przywołuje trzy białe wilki na {turns|swój ruch|swoje ruchy|swoich ruchów}. Każdy staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch każdy gryzie losowego wroga za {power%} obrażeń, a pogryziony krwawi przez {dotTicks|ruch|ruchy|ruchów}, tracąc po {dotPower%} obrażeń ugryzienia. Póki stoi choć jeden wilk, wycie watahy daje całej drużynie {howl%} więcej obrażeń.",
        "brief": "Przywołuje trzy wilki, które przyjmują ciosy, gryzą do krwi i wyciem wzmacniają drużynę.",
        "kind": "summon",
@@ -2616,7 +2718,7 @@ index d0a122e17..4be93cba4 100644
        "id": "aurochs-call",
        "evolution": "hunt-god",
        "name": "Zew tura",
-@@ -2924,11 +2924,11 @@
+@@ -2924,11 +2927,11 @@
        "effect": "Przywołuje tura na {turns|swój ruch|swoje ruchy|swoich ruchów}. Tur staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Od razu szarżuje na wroga z przodu za {charge%} obrażeń i ogłusza go na najbliższy ruch, a potem co ruch bodzie wroga z przodu za {power%} obrażeń, a trafiony ma {stunChance%} szans stracić najbliższy ruch.",
        "brief": "Przywołuje tura, który przyjmuje ciosy, szarżą ogłusza wroga z przodu, a potem go bodzie.",
        "kind": "summon",
@@ -2629,7 +2731,7 @@ index d0a122e17..4be93cba4 100644
        "id": "world-genesis",
        "evolution": "demiurge",
        "from": "primal-chaos",
-@@ -2938,11 +2938,11 @@
+@@ -2938,11 +2941,11 @@
        "effect": "Ogień, lód, piorun i głazy spadają naraz na wszystkich wrogów za {power%} obrażeń, a na jednego wroga za {single%}, każdego tym żywiołem, na który jest najsłabszy. Każdy trafiony płonie przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń zaklęcia, zostaje wychłodzony, więc zadaje o {chillWeaken%} mniej obrażeń, i ma {stunChance%} szans stracić najbliższy ruch. Wroga z przodu głazy ogłuszają z szansą {frontStun%}.",
        "brief": "Żywioły biją wszystkich wrogów w słaby punkt: podpalają, osłabiają i czasem porażają.",
        "kind": "sweep",
@@ -2642,7 +2744,7 @@ index d0a122e17..4be93cba4 100644
        "id": "sunbirth",
        "evolution": "demiurge",
        "name": "Narodziny słońca",
-@@ -2951,11 +2951,11 @@
+@@ -2951,11 +2954,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} nad polem walki płonie słońce. Co ruch postaci razi wroga z największą liczbą HP za {power%} obrażeń żywiołem, na który ten wróg jest najsłabszy, a trafiony płonie przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń.",
        "brief": "Na kilka ruchów zapala słońce, które co ruch razi i podpala wroga z największą liczbą HP.",
        "kind": "stance",
@@ -2655,7 +2757,7 @@ index d0a122e17..4be93cba4 100644
        "id": "great-frost",
        "evolution": "winter-incarnate",
        "from": "ice-eternity",
-@@ -2965,11 +2965,11 @@
+@@ -2965,11 +2968,11 @@
        "effect": "Zamyka w lodzie trzech wrogów z największą liczbą HP i zadaje każdemu {power%} obrażeń od mrozu. Przez {stunMoves|ruch|ruchy|ruchów} zamrożeni nie biją i dostają o {bonus%} więcej obrażeń.",
        "brief": "Zamraża na dwa ruchy trzech wrogów z największą liczbą HP: nie biją i obrywają mocniej.",
        "kind": "strike",
@@ -2668,7 +2770,7 @@ index d0a122e17..4be93cba4 100644
        "id": "winter-cloak",
        "evolution": "winter-incarnate",
        "name": "Płaszcz zimy",
-@@ -2978,11 +2978,11 @@
+@@ -2978,11 +2981,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} płaszcz zimy okrywa drużynę: każdy dostaje tarczę za {partyShield%} swoich maks. HP, a wróg, który w nią uderzy, zwalnia o {slow%}.",
        "brief": "Na kilka ruchów daje każdemu w drużynie tarczę, a kto w nią uderzy, zwalnia.",
        "kind": "stance",
@@ -2681,7 +2783,7 @@ index d0a122e17..4be93cba4 100644
        "id": "eternal-grove",
        "evolution": "wilds-father",
        "from": "oak-of-ages",
-@@ -2993,11 +2993,11 @@
+@@ -2993,11 +2996,11 @@
        "brief": "Przywołuje dwa Odwieczne dęby: ściągają na siebie ciosy, spowalniają wrogów i leczą drużynę.",
        "kind": "summon",
        "mana": 26,
@@ -2694,7 +2796,7 @@ index d0a122e17..4be93cba4 100644
        "id": "eternal-herd",
        "evolution": "wilds-father",
        "from": "ancient-herd",
-@@ -3008,11 +3008,11 @@
+@@ -3008,11 +3011,11 @@
        "brief": "Przywołuje żubra, niedźwiedzia i łosia: ściągają na siebie ciosy, a żubr i łoś ogłuszają wrogów.",
        "kind": "summon",
        "mana": 26,
@@ -2707,7 +2809,7 @@ index d0a122e17..4be93cba4 100644
        "id": "six-wings",
        "evolution": "seraph",
        "from": "wings-of-light",
-@@ -3022,11 +3022,11 @@
+@@ -3022,11 +3025,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} sześć skrzydeł osłania drużynę: każdy dostaje tarczę za {partyShield%} swoich maks. HP, a wróg, który w nią uderzy, dostaje z powrotem {retort%} obrażeń, które zatrzymała tarcza. Gdy sześć skrzydeł się rozkłada, ich blask rani wszystkich wrogów za {flare%} obrażeń sakrum, a jednego wroga za {flareSingle%}.",
        "brief": "Na kilka ruchów sześć skrzydeł daje każdemu w drużynie tarczę, a ich blask rani wszystkich wrogów. Kto uderzy w tarczę, sam obrywa.",
        "kind": "stance",
@@ -2720,7 +2822,7 @@ index d0a122e17..4be93cba4 100644
        "id": "breath-of-life",
        "evolution": "seraph",
        "name": "Tchnienie życia",
-@@ -3049,11 +3049,11 @@
+@@ -3049,11 +3052,11 @@
        "effect": "Wyrok sakrum za {power%} obrażeń we wroga, któremu zostało mniej niż {below%} HP. Duchy i demony dostają o {familyBonus%} więcej. Gdy cel padnie, wyrok spada na następnego wroga za {onKill%} obrażeń, i tak dalej, dopóki kolejni padają. Jedynego wroga wyrok trafia przy każdym jego HP.",
        "brief": "Mocny wyrok sakrum spada na rannego albo jedynego wroga, a potem na kolejnych, póki padają.",
        "kind": "strike",
@@ -2733,7 +2835,7 @@ index d0a122e17..4be93cba4 100644
        "id": "heavenly-host",
        "evolution": "heaven-sword",
        "name": "Zastęp niebios",
-@@ -3062,11 +3062,11 @@
+@@ -3062,11 +3065,11 @@
        "effect": "Przywołuje dwóch świetlistych rycerzy na {turns|swój ruch|swoje ruchy|swoich ruchów}. Każdy staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch każdy tnie losowego wroga za {power%} obrażeń sakrum.",
        "brief": "Przywołuje dwóch świetlistych rycerzy: przyjmują ciosy wrogów i tną ich świętym ogniem.",
        "kind": "summon",
@@ -2746,7 +2848,7 @@ index d0a122e17..4be93cba4 100644
        "id": "destiny",
        "evolution": "all-seeing",
        "from": "fate-reversal",
-@@ -3075,11 +3075,11 @@
+@@ -3075,11 +3078,11 @@
        "description": "Przeznaczenie miało inny koniec, ale Wszechwidzący przewraca kartę w księdze losu. Poległy wstaje, a wrogowie stają jak wryci.",
        "effect": "Raz na walkę, gdy ktoś z drużyny padnie, postać odwraca przeznaczenie: poległy wstaje z {hp%} maks. HP, reszta drużyny odzyskuje {heal%} maks. HP, a wszyscy wrogowie tracą najbliższy ruch.",
        "brief": "Raz na walkę poległy z drużyny wstaje, wszyscy wrogowie tracą ruch, a reszta się leczy.",
@@ -2759,7 +2861,7 @@ index d0a122e17..4be93cba4 100644
        "id": "book-of-fate",
        "evolution": "all-seeing",
        "name": "Księga losu",
-@@ -3088,11 +3088,11 @@
+@@ -3088,11 +3091,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} karty księgi losu prowadzą drużynę: każdy zadaje o {chorus%} więcej obrażeń i unika ciosów o {evasion pp} częściej, także czarów i ciosów, których nie da się uniknąć, a kto uniknie ciosu, od razu kontratakuje za {counter%} obrażeń, chyba że cios zadał przywołaniec. Co ruch każdy odzyskuje po {heal%.1} maks. HP.",
        "brief": "Na kilka ruchów drużyna mocniej bije, częściej unika ciosów, po uniku kontratakuje i odzyskuje HP.",
        "kind": "stance",
@@ -2772,7 +2874,7 @@ index d0a122e17..4be93cba4 100644
        "id": "last-harvest",
        "evolution": "soul-lord",
        "from": "soul-harvest",
-@@ -3102,11 +3102,11 @@
+@@ -3102,11 +3105,11 @@
        "effect": "Cios kosą za {power%} obrażeń, zawsze krytyczny. Wroga z mniej niż {killBelow%} HP zabija od razu (poza czempionami) i takiego szuka najpierw. Kosa trafia też wroga obok celu, za {cleave%} obrażeń.",
        "brief": "Potężny pewny cios krytyczny kosą: dobija ciężko rannego wroga i trafia też tego obok.",
        "kind": "strike",
@@ -2785,7 +2887,7 @@ index d0a122e17..4be93cba4 100644
        "id": "soul-lament",
        "evolution": "soul-lord",
        "name": "Lament dusz",
-@@ -3129,11 +3129,11 @@
+@@ -3129,11 +3132,11 @@
        "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstają dwaj upiorni rycerze. Każdy staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks|ruch|ruchy|ruchów} cel traci po {dotPower%} obrażeń ciosu. Ilekroć rycerz padnie, w najbliższym ruchu postaci wstaje znowu z {returns%} swojego HP.",
        "brief": "Wstają dwaj upiorni rycerze: przyjmują ciosy, biją i zatruwają wrogów, a gdy padną, wracają.",
        "kind": "summon",
@@ -2798,7 +2900,7 @@ index d0a122e17..4be93cba4 100644
        "id": "pestilence",
        "evolution": "navia-emperor",
        "name": "Pomór",
-@@ -3142,11 +3142,11 @@
+@@ -3142,11 +3145,11 @@
        "effect": "Zaraza z Nawii spada na wszystkich wrogów: każdy dostaje {power%} obrażeń od trucizny i jest zatruty przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń zarazy, a zatruty zadaje o {weaken%} mniej obrażeń. Postać leczy się o {drain%} zadanych obrażeń.",
        "brief": "Zaraza rani i zatruwa wszystkich wrogów, osłabia ich ciosy i wysysa z nich życie.",
        "kind": "sweep",
@@ -2811,7 +2913,7 @@ index d0a122e17..4be93cba4 100644
        "id": "thousand-shadows",
        "evolution": "dark-king",
        "from": "shadow-strike",
-@@ -3169,11 +3169,11 @@
+@@ -3169,11 +3172,11 @@
        "effect": "Przez {turns|swój ruch|swoje ruchy|swoich ruchów} trwa noc bez gwiazd: każdy cios wrogów ma {eclipse%} szans chybić, a cała drużyna unika ciosów o {evasion pp} częściej.",
        "brief": "Na kilka ruchów zapada ciemność: ciosy wrogów mogą chybić, a cała drużyna częściej unika.",
        "kind": "stance",
@@ -2840,10 +2942,24 @@ index 236a79bd1..3f674c9f4 100644
    ]
  }
 diff --git a/data/schemas/balance.schema.json b/data/schemas/balance.schema.json
-index 7bad4a298..176d0a03c 100644
+index 7bad4a298..efff2c997 100644
 --- a/data/schemas/balance.schema.json
 +++ b/data/schemas/balance.schema.json
-@@ -226,11 +226,10 @@
+@@ -24,11 +24,12 @@
+     "cultivation",
+     "parties",
+     "companions",
+     "journal",
+     "challenge",
+-    "sideStats"
++    "sideStats",
++    "potionWisdom"
+   ],
+   "properties": {
+     "combat": {
+       "type": "object",
+       "additionalProperties": false,
+@@ -226,11 +227,10 @@
              "fullLevel": { "type": "integer", "minimum": 1 }
            },
            "description": "Baza ciosu postaci z broni i ze statystyki głównej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”): (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy (data/classes.json), potem razy mnożnik ze statystyki jak dotąd. Część rośnie prosto od 0 na fromLevel do share na fullLevel. Bez tego klucza cała baza z broni."
@@ -2855,6 +2971,58 @@ index 7bad4a298..176d0a03c 100644
            "additionalProperties": false,
            "required": ["companions", "players"],
            "properties": {
+@@ -1723,8 +1723,19 @@
+       "properties": {
+         "per": { "type": "integer", "minimum": 1 },
+         "step": { "type": "number", "minimum": 0 },
+         "cap": { "type": "number", "minimum": 0, "maximum": 1 }
+       }
++    },
++    "potionWisdom": {
++      "type": "object",
++      "description": "Mądrość wzmacnia mikstury leczenia i many (20.11.2026, autor: „Daj też boost jakiś dla statystyki Mądrość”): step więcej tego, co przywracają (udziału maks. HP albo maks. many), za każde pełne per punktów Mądrości, najwyżej cap. Działa wszędzie, gdzie postać pije takie mikstury: w walkach wypraw, wypraw Drużyny, Wież i innych, i przy piciu mikstury leczenia z plecaka (src/engine/formulas.js: potionBonus).",
++      "additionalProperties": false,
++      "required": ["per", "step", "cap"],
++      "properties": {
++        "per": { "type": "integer", "minimum": 1 },
++        "step": { "type": "number", "minimum": 0 },
++        "cap": { "type": "number", "minimum": 0, "maximum": 2 }
++      }
+     }
+   }
+ }
+diff --git a/data/schemas/classes.schema.json b/data/schemas/classes.schema.json
+index 0d11cbc88..446c663fe 100644
+--- a/data/schemas/classes.schema.json
++++ b/data/schemas/classes.schema.json
+@@ -103,11 +103,10 @@
+         "speed": { "type": "number", "minimum": 0 },
+         "blows": { "type": "number", "minimum": 0 },
+         "plain": { "type": "number", "minimum": 0 },
+         "skills": { "type": "number", "minimum": 0 },
+         "heals": { "type": "number", "minimum": 0 },
+-        "potions": { "type": "number", "minimum": 0 },
+         "critPower": { "type": "number", "minimum": 0 },
+         "recovery": { "type": "number", "minimum": 0 }
+       }
+     }
+   }
+diff --git a/data/schemas/evolutions.schema.json b/data/schemas/evolutions.schema.json
+index 61241d82e..09ed9657c 100644
+--- a/data/schemas/evolutions.schema.json
++++ b/data/schemas/evolutions.schema.json
+@@ -209,11 +209,10 @@
+         "speed": { "type": "number", "minimum": 0 },
+         "blows": { "type": "number", "minimum": 0 },
+         "plain": { "type": "number", "minimum": 0 },
+         "skills": { "type": "number", "minimum": 0 },
+         "heals": { "type": "number", "minimum": 0 },
+-        "potions": { "type": "number", "minimum": 0 },
+         "critPower": { "type": "number", "minimum": 0 },
+         "recovery": { "type": "number", "minimum": 0 }
+       }
+     }
+   }
 diff --git a/data/settlement.json b/data/settlement.json
 index 85e4a6800..54b988d73 100644
 --- a/data/settlement.json
@@ -2886,7 +3054,7 @@ index 85e4a6800..54b988d73 100644
        "rating": "Ocena: {rating}",
        "place": "{place}. miejsce w tabeli tygodnia ({league})",
 diff --git a/src/engine/combat.js b/src/engine/combat.js
-index f005b63ef..516579913 100644
+index f005b63ef..2fb0d726b 100644
 --- a/src/engine/combat.js
 +++ b/src/engine/combat.js
 @@ -377,11 +377,10 @@ const duelBlow = (/** @type {any} */ unit) => unit.blow ?? 1;
@@ -2901,7 +3069,21 @@ index f005b63ef..516579913 100644
    // `duel.summonStages` (all stages where the rules name none), 1 outside
    // the duels. A companion's stage is its form's (`formStage`, as it keeps
    // its own look, companionCombatant).
-@@ -1034,10 +1033,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -650,11 +649,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+     return true;
+   };
+ 
+   // A healing potion the moment HP falls below the player's mark.
+   const healPotion = (/** @type {Unit} */ unit, /** @type {number} */ t) => {
+-    if (unit.hp > 0 && unit.hp < unit.potions.heal.below * unit.maxHp) drink(unit, 'heal', t);
++    // Not while sealed: the potion would be drunk for nothing.
++    if (unit.hp > 0 && !unit.sealed && unit.hp < unit.potions.heal.below * unit.maxHp) drink(unit, 'heal', t);
+   };
+ 
+   // Mana enough for `need`, from a mana potion when short of it.
+   const manaFor = (/** @type {Unit} */ unit, /** @type {number} */ need, /** @type {number} */ t) => unit.mana >= need || (Boolean(unit.potions?.mana) && drink(unit, 'mana', t) && unit.mana >= need);
+ 
+@@ -1034,10 +1034,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      const killer = units.find((unit) => unit.id === sourceId);
      const king = killer ? units.find((unit) => unit.side === killer.side && unit.hp > 0 && unit.feat?.raiseAll) : null;
      const source = king ?? killer;
@@ -2916,7 +3098,27 @@ index f005b63ef..516579913 100644
      const name = feat.raiseName;
      // The summon's blows go under the trait's name.
      source.summons.push({
-@@ -1405,14 +1408,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1286,12 +1290,17 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+   // for its death (the skills' tuning, 17.12.2026: a heal of more than half
+   // the HP waited until its target nearly fell, the bigger the later). Since
+   // #508 a quarter of the HP, not a half (the author, 19.12.2026: Wielka
+   // odnowa „odnawia więcej hp niż postać traci”); the big heals of the
+   // Uzdrowiciel's line name that mark themselves (`below`).
+-  const needsHeal = (/** @type {Unit} */ member, /** @type {number} */ meant) =>
+-    member.maxHp - member.hp >= meant || (tuning.healDanger !== undefined && member.hp < tuning.healDanger * member.maxHp);
++  // A sealed unit heals no more (Pieczęć świętości, restore), so it calls
++  // for no heal: until 23.12.2026 its healer went on casting heals that gave
++  // 0 HP, move after move, and paid their mana (the audit of the Kleryk).
++  // `sealedToo`: for a skill that does more than heal (Odwrócenie losu also
++  // stops the foes), which comes when it came.
++  const needsHeal = (/** @type {Unit} */ member, /** @type {number} */ meant, sealedToo = false) =>
++    (sealedToo || !member.sealed) && (member.maxHp - member.hp >= meant || (tuning.healDanger !== undefined && member.hp < tuning.healDanger * member.maxHp));
+   // Anielska opieka: healing past full HP becomes a shield, up to a share of
+   // the healed one's HP.
+   const overheal = (/** @type {Unit} */ healer, /** @type {Unit} */ member, /** @type {number} */ meant, /** @type {number} */ healed) => {
+     const cap = evolving && healer.feat?.overheal ? Math.round(healer.feat.overheal * member.maxHp) : 0;
+     // What the heal gave past full HP: of what it would give now (a duel's
+@@ -1405,14 +1414,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      }
      if (feat?.kind !== 'tracker') {
        const hunter = partyFeat(actor, 'tracker');
@@ -2931,7 +3133,22 @@ index f005b63ef..516579913 100644
        if (stance.taken) factor *= 1 + stance.taken;
        // Oko burzy: the calm in the eye of the storm shelters its user alone
        // (#414), not the party as the Tytan's shelter does.
-@@ -2705,17 +2704,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2415,11 +2420,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+         // big heals of the Uzdrowiciel's line, #508) for anyone of its
+         // party below it, any other for anyone missing at least its share
+         // of the HP, the number its card names (#508: without the HP of
+         // the Wisdom on top), or down to the danger mark (needsHeal).
+         const party = p.party ? units.filter((unit) => unit.side === actor.side && unit.hp > 0) : [actor];
+-        if (p.below !== undefined ? !party.some((unit) => unit.hp < p.below * unit.maxHp) : !party.some((unit) => needsHeal(unit, p.heal * unit.maxHp))) continue;
++        // A sealed member calls for none of it (needsHeal).
++        const more = Boolean(p.stunFoes);
++        if (p.below !== undefined ? !party.some((unit) => (more || !unit.sealed) && unit.hp < p.below * unit.maxHp) : !party.some((unit) => needsHeal(unit, p.heal * unit.maxHp, more))) continue;
+       }
+       // Strzał z ukrycia works only on the first move; Wyrok waits for a foe
+       // in sight below its mark (verdictOpen).
+       if (p.opener && actor.moves > 0) continue;
+       if (p.below !== undefined && skill.kind === 'strike' && !verdictOpen(inSight(opponents), p)) continue;
+@@ -2705,17 +2712,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
          }
          // A slow of 50% halves a hit enemy's speed until its next move: it
          // waits twice as long for it, 1 / (1 - slow) times. Only those the
@@ -2951,7 +3168,7 @@ index f005b63ef..516579913 100644
              const one = slowed.length === 1;
              log(() => ({ ...base, kind: 'slow', targets: slowed.map((/** @type {Unit} */ unit) => unit.id), text: say(texts, one ? 'slowOne' : 'slow', actions, { target: slowed[0].name }) }));
            }
-@@ -2827,20 +2823,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2827,20 +2831,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        // As after a blow (throwBack above).
        if (foe.skills.length > 0) wounded(foe, t);
        if (foe.potions?.heal) healPotion(foe, t);
@@ -2973,19 +3190,35 @@ index f005b63ef..516579913 100644
        for (const element of actor.harmony.fresh) actor.harmony.used.add(element);
        actor.harmony.fresh.clear();
      }
-@@ -3163,10 +3150,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2853,11 +2848,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+       // for its user's own HP below it. A regeneration with nothing else
+       // (Psalm, Aura życia) waits for someone of the party missing at least
+       // what it gives in all its moves (#414: no healing lost past full HP;
+       // its card's {healTotal%}, regenValues) or down to the danger mark
+       // (needsHeal); a choir sings on time for its damage.
+-      if (p.regen && p.below !== undefined && !units.some((unit) => unit.side === actor.side && unit.hp > 0 && unit.hp < p.below * unit.maxHp)) continue;
++      // A sealed member calls for no regeneration that does nothing else.
++      const healsOnly = p.chorus === undefined && p.evasion === undefined;
++      if (p.regen && p.below !== undefined && !units.some((unit) => unit.side === actor.side && unit.hp > 0 && !(healsOnly && unit.sealed) && unit.hp < p.below * unit.maxHp)) continue;
+       if (p.regen && p.below === undefined && p.chorus === undefined && p.evasion === undefined && !units.some((unit) => unit.side === actor.side && unit.hp > 0 && needsHeal(unit, p.heal * unit.maxHp * Math.round(p.turns)))) continue;
+       if (!p.regen && p.below !== undefined && actor.hp >= p.below * actor.maxHp) continue;
+       if (!manaFor(actor, skill.mana, t)) continue;
+       actor.mana -= skill.mana;
+       skill.ready = actor.moves + skill.cooldown;
+@@ -3163,10 +3160,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
  
      let actor = /** @type {Unit} */ (earliest(alive));
      if (actor === lastActor && streak >= tuning.maxConsecutiveMoves) {
        actor = earliest(alive.filter((unit) => unit !== actor)) ?? actor;
      }
++    /** @type {{ actor: Unit | null, streak: number }} */
 +    const ran = { actor: lastActor, streak };
      streak = actor === lastActor ? streak + 1 : 1;
      lastActor = actor;
      actions += 1;
      const t = Math.round(actor.next);
      actor.next += actor.interval;
-@@ -3206,10 +3194,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -3206,10 +3205,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      if (evolving && isChilled(actor) && !unstoppable(actor)) {
        const monarch = units.find((unit) => unit.side !== actor.side && unit.hp > 0 && unit.feat?.freeze);
        if (monarch && lands(monarch, actor, monarch.feat.freeze)) {
@@ -3002,8 +3235,131 @@ index f005b63ef..516579913 100644
      }
      if (evolving) {
        evolutionMove(actor, t);
+diff --git a/src/engine/combatant.js b/src/engine/combatant.js
+index 687d231e6..40b2e837d 100644
+--- a/src/engine/combatant.js
++++ b/src/engine/combatant.js
+@@ -2,11 +2,11 @@
+ // Combatants: the player character and monsters reduced to the same shape, so
+ // the combat code treats both alike (and later companions or other players).
+ 
+ import { coreEffects } from './core.js';
+ import { evolutionOf, perClassLevelOf } from './evolutions.js';
+-import { budget, cappedChance, creatureMagicResist, damageScale, levelHp, levelShare, maxHp, maxMana, speed, statBlend, statDamageShare, weaponDamage } from './formulas.js';
++import { budget, cappedChance, creatureMagicResist, damageScale, levelHp, levelShare, maxHp, maxMana, potionBonus, speed, statBlend, statDamageShare, weaponDamage } from './formulas.js';
+ import { gearElementOf, gearKey, statAsOf, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
+ import { imbueShare, upgradedItem, wornNow } from './items.js';
+ import { gearLevel, midGameShare } from './progression.js';
+ import { learnedSkills, manaCostRule, skillMana } from './skills.js';
+ import { weaponStatsOf } from './side-stats.js';
+@@ -173,14 +173,16 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
+   const manaFull = core?.mana ? Math.round(mana * (1 + core.mana)) : mana;
+   // The abilities of the Rdzeń's large Artefakty (core.js, combat.js).
+   const abilities = core?.abilities ?? {};
+   // (Żniwo, the Nekromanta's trait grown from Toksyny, gives none.)
+   const shelter = feat?.resist ? /** @type {Record<string, string>} */ ({ winter: 'frost', toxins: 'poison' })[feat.kind] : undefined;
+-  // Mądrość's share more of what its healing and mana potions restore, and
+-  // the Zielnik Wiesny's share on top of it (the Bractwa module: the
+-  // character's `potionPower`, engineCharacter).
+-  const potions = Math.round(((1 + force('potions')) * (1 + (character.potionPower ?? 0)) - 1) * 10000) / 10000;
++  // Mądrość's share more of what its healing and mana potions restore, the
++  // same for every class (balance.potionWisdom: the potions belong to
++  // Alchemia, not to the balance of the classes), from the totals with the
++  // week's and the potions' shares, and the Zielnik Wiesny's share on top of
++  // it (the Bractwa module: the character's `potionPower`, engineCharacter).
++  const potions = Math.round(((1 + potionBonus(totals.wisdom, balance)) * (1 + (character.potionPower ?? 0)) - 1) * 10000) / 10000;
+   // The skills' cost (skillMana): a skill priced in a share of the maximum
+   // mana pays manaShareFactor times that share (balance.skills.manaCost,
+   // 20.11.2026: twice).
+   const costRule = manaCostRule(content);
+   const shareFactor = costRule?.manaShareFactor ?? 1;
+diff --git a/src/engine/evolutions.js b/src/engine/evolutions.js
+index b69336d8c..e35c647d5 100644
+--- a/src/engine/evolutions.js
++++ b/src/engine/evolutions.js
+@@ -19,10 +19,11 @@
+ // grows the same way into its third form ("Trzecia ewolucja klas"), where
+ // the deployment has the third forms on (the server's content.js).
+ 
+ import { isWise, playerCombatant } from './combatant.js';
+ import { gearKey, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
++import { weaponStatsOf } from './side-stats.js';
+ import { pointsLeft, skillParams, skillText, skillsBlock } from './skills.js';
+ 
+ /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
+ /** @typedef {Record<string, any>} Character A character, as its row keeps it. */
+ /** @typedef {Record<string, any>} Evolution An evolution or a later form (data/evolutions.json). */
+@@ -268,11 +269,17 @@ export function styleOf(evolution, content) {
+ export function atOnceOf(evolution, character, equipped, content) {
+   const taken = /** @type {Character} */ ({ ...character, evolution: evolution.id, skills: evolvedSkills(evolution.id, content) });
+   /** @param {Character} one */
+   const hpOf = (one) => playerCombatant(/** @type {any} */ ({ character: one, equipped, name: '' }), content).maxHp;
+   const [was, key] = [character, taken].map((one) => gearKey(one.classId, one.evolution, content));
+-  const same = weaponScalingOf(key, content) === weaponScalingOf(was, content) && statDamageOf(key, content) === statDamageOf(was, content);
++  // The stat the weapons hit with is told by their families too, not by the
++  // line's own `scaling` alone: the Nekromanta's staffs hit with Intelekt and
++  // the Truciciel's daggers with Zręczność, and neither form names a scaling,
++  // so the card promised „siła ciosów +6%” for blows that fall by four fifths
++  // until the dagger gives way to a staff (the audit of 23.12.2026).
++  const hitsWith = (/** @type {string} */ one) => weaponStatsOf(one, content).join();
++  const same = weaponScalingOf(key, content) === weaponScalingOf(was, content) && hitsWith(key) === hitsWith(was) && statDamageOf(key, content) === statDamageOf(was, content);
+   const blow = same ? weaponShareOf(taken.evolution, content) / weaponShareOf(character.evolution, content) - 1 : 0;
+   return { hp: [hpOf(character), hpOf(taken)], blow: Math.max(0, Math.round(blow * 100) / 100) };
+ }
+ 
+ // An evolution's card: its name (for the character's look), its
+diff --git a/src/engine/formulas.js b/src/engine/formulas.js
+index 4cf32e0b3..9e5abb384 100644
+--- a/src/engine/formulas.js
++++ b/src/engine/formulas.js
+@@ -214,10 +214,24 @@ export const levelHp = (level, balance) => levelShare(level, balance) * balance.
+  */
+ export function maxMana(fromStats, classLevel, perClassLevel, balance) {
+   return Math.round(balance.character.manaBase + fromStats + perClassLevel.mana * classLevel);
+ }
+ 
++// Mądrość strengthens the healing and mana potions (the author, 20.11.2026:
++// „Daj też boost jakiś dla statystyki Mądrość”): `step` more of what they
++// restore, a share of the maximum HP or mana, for every whole `per` points,
++// at most `cap` (balance.potionWisdom); nothing without the rule.
++/**
++ * @param {number} wisdom
++ * @param {Balance} balance
++ */
++export function potionBonus(wisdom, balance) {
++  const rule = balance.potionWisdom;
++  if (!rule) return 0;
++  return Math.min(rule.cap, Math.round(Math.floor(Math.max(0, wisdom) / rule.per) * rule.step * 10000) / 10000);
++}
++
+ // Stat budget of an item (or of a monster's natural weapon and hide) at a level.
+ /**
+  * @param {number} level
+  * @param {number} rarityBudget
+  * @param {Balance} balance
+diff --git a/src/engine/stat-gives.js b/src/engine/stat-gives.js
+index 1a7a69014..a2c8f3ee0 100644
+--- a/src/engine/stat-gives.js
++++ b/src/engine/stat-gives.js
+@@ -22,14 +22,14 @@ import { gearKey, statAsOf } from './gear.js';
+ // ratings `dodge`, `crit` and `effectResist`, whose chance comes from them
+ // against K of the opponent's level; `speed`, the points the speed counts.
+ // By the points against K of the character's own level (kValue), so a point
+ // is worth as much at every level and none goes to waste, so many times
+ // points/K: `blows` (every blow and skill), `plain` (the blows without a
+-// skill), `skills`, `heals` (the heals and the shields), `potions`,
++// skill), `skills`, `heals` (the heals and the shields),
+ // `critPower`. And `recovery`, up to this share of the missing HP more after
+ // a won fight on an exploration (recoveryShare).
+-export const STAT_EFFECTS = ['hp', 'armor', 'magicResist', 'mana', 'dodge', 'crit', 'effectResist', 'speed', 'blows', 'plain', 'skills', 'heals', 'potions', 'critPower', 'recovery'];
++export const STAT_EFFECTS = ['hp', 'armor', 'magicResist', 'mana', 'dodge', 'crit', 'effectResist', 'speed', 'blows', 'plain', 'skills', 'heals', 'critPower', 'recovery'];
+ 
+ /** @type {WeakMap<Content, Map<string, Gives>>} */
+ const cache = new WeakMap();
+ 
+ // The table of a character: its class's, with the stats its line counts as
 diff --git a/src/server/characters.js b/src/server/characters.js
-index 36e116ac7..30bb2069e 100644
+index 36e116ac7..23b62771d 100644
 --- a/src/server/characters.js
 +++ b/src/server/characters.js
 @@ -2783,11 +2783,11 @@ const profileStats = (/** @type {any} */ view) => {
@@ -3019,6 +3375,46 @@ index 36e116ac7..30bb2069e 100644
      crit: crit.chance,
      speed,
      attributes: view.stats.map((/** @type {any} */ stat) => ({ id: stat.id, name: stat.name, total: stat.total, sources: stat.sources })),
+@@ -3581,25 +3581,30 @@ export function itemPowers(player, item) {
+ }
+ 
+ // POST /api/character/simple { on }: the simplified mode (1690 A, 1692 B,
+ // 1693 A) on or off, kept with the character so that it holds on every
+ // device. While it is on, the free points go out by the class's path at once
+-// (engineCharacter); switched either way, they stay where they went, as
+-// "Rozdaj według klasy" would have put them, so the character is just as
+-// strong after it. Switched on with free points, which then go out, not
+-// while it is out exploring, as "Rozdaj według klasy" itself.
++// and, where what the class suggests has changed since, all of them go out
++// anew (engineCharacter); switched either way, they are kept as the mode
++// counted them, so the character is just as strong after it. Switched on
++// where that moves its points, not while it is out exploring, as "Rozdaj
++// według klasy" itself.
+ export async function setSimpleMode(context) {
+   const { player } = await requirePlayer(context);
+   const body = await readJson(context.request);
+   if (typeof body?.on !== 'boolean') throw new ApiError(400, 'invalid_settings', 'Nieprawidłowe ustawienie.');
+   const { row } = player;
+-  // Its points as they are kept, without the mode's.
+-  const raw = engineCharacter({ ...row, prefs: JSON.stringify({ ...prefsOf(row), simple: false }) });
+-  const free = freePoints(raw, content()) > 0;
+-  if (body.on && free) requireNotExploring(player, context.now);
+-  const points = free && (body.on || simpleOn(row)) ? pointsJson(row, autoDistribute(raw, content())) : null;
+   const prefs = JSON.stringify({ ...prefsOf(row), simple: body.on });
++  // Its points as it counts now, and as the mode counts them, switched on
++  // or still on. Until 23.12.2026 the points kept were those without the
++  // mode's, so leaving the mode put a character back on the suggestion of
++  // before, weaker and without a word (the audit of the statistics).
++  const now = engineCharacter(row).points;
++  const counted = body.on ? engineCharacter({ ...row, prefs }).points : now;
++  const differ = (one, other) => Object.keys({ ...one, ...other }).some((stat) => (one[stat] ?? 0) !== (other[stat] ?? 0));
++  if (body.on && differ(counted, now)) requireNotExploring(player, context.now);
++  const points = (body.on || simpleOn(row)) && givenAnew(row) && differ(counted, pointsOf(row).points) ? pointsJson(row, counted) : null;
+   const result = await context.env.DB.prepare(`UPDATE characters SET prefs = ?, ${points ? 'points = ?, ' : ''}version = version + 1 WHERE id = ? AND version = ?`)
+     .bind(prefs, ...(points ? [points] : []), row.id, row.version)
+     .run();
+   if (result.meta.changes !== 1) {
+     throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
 diff --git a/src/server/pvp-arena.js b/src/server/pvp-arena.js
 index f02e9a101..cc7e8257f 100644
 --- a/src/server/pvp-arena.js
