@@ -20,10 +20,10 @@
 // left today, „Walcz {count} razy” (#307), a tap on its name opening the
 // character's card (profile.js), and under them "Losuj innych" with the
 // draws left today (874). "Tabela tygodnia": the rewards waiting
-// for "Odbierz", this week's table of the character's league (1707 B: its
-// name and levels over it; all of its places, at most 50, the character's
-// own row lit, as a page of the Ranking), the rewards of the places in
-// that league and the season. The rules wait under "Jak to
+// for "Odbierz", this week's table of the character's league (its name and
+// levels over it, arena-league.js; all of its places, at most 50, the
+// character's own row lit, as a page of the Ranking), the rewards of the
+// places in that league and the season. The rules wait under "Jak to
 // działa?". The words are the data's (data/settlement.json, arena.texts),
 // in the page's language; the panel's own few go through t().
 //
@@ -43,6 +43,7 @@
 // table's switch has its table too, mounted and kept as the Karty's.
 
 import { createArena } from './arena.js';
+import { leagueLine, leagueName } from './arena-league.js';
 import { placeArt } from './art.js';
 import { bulkSheet, repeated } from './bulk.js';
 import { mountCardArena } from './card-arena.js';
@@ -99,10 +100,6 @@ export const nameButton = (name) =>
     'aria-label': t('{name}: zobacz postać', { name }),
     onClick: (event) => withButton(event.currentTarget, () => openProfile(name)),
   });
-
-// A league's name (1707 B), by its number; none for the Arena drużynowa,
-// whose table has no leagues.
-const leagueName = (texts, number) => texts.leagues?.[number - 1] ?? '';
 
 // The rival's numbers in a fight's playback (#479; a player: „To był ten
 // jedyny rąbek tajemnicy kto jak buduje postać żeby mieć „przewagę” na
@@ -166,7 +163,7 @@ export function rivalStats(fight) {
 }
 
 // The character's rating (or its team's, team-arena.js), its place this
-// week (and the league it is in, 1707 B) and the fights left today, or why
+// week in its league (arena-league.js) and the fights left today, or why
 // it cannot fight now, on the Arena's picture (its place's backdrop
 // in data/settlement.json): the rating on a plaque, the fights as marks.
 export function statusCard(view, place = null) {
@@ -204,18 +201,16 @@ export function statusCard(view, place = null) {
   return card;
 }
 
-// This week's table, as a page of the Ranking: all of its places (at
-// most 50), the character's own row lit; of the duels, the character's
-// league (1707 B), named with its levels over it.
+// This week's table of the character's league (or its team's), named with
+// its levels over it, as a page of the Ranking: all of its places (at most
+// 50), the character's own row lit.
 export function tableCard(view) {
   const { texts, table } = view;
   const rows = table.rows;
-  const league = table.league;
-  const levels = league && (league.from === league.to ? formatNumber(league.from) : `${formatNumber(league.from)}–${formatNumber(league.to)}`);
   return h(
     'section',
     { class: 'card ranking pvp-arena-table', 'data-guide': 'arena-table' },
-    league && h('h2', { class: 'card-title pvp-arena-league', text: say(texts.league, { league: leagueName(texts, league.number), levels }) }),
+    h('h2', { class: 'card-title pvp-arena-league', text: leagueLine(texts, table.league) }),
     h('p', { class: 'muted', text: say(texts.tableEnds, { time: timeLeft(table.endsAt - serverNow()) }) }),
     table.own ? h('p', { class: 'ranking-place', text: say(texts.ownPlace, { place: table.own.place, rating: table.own.rating }) }) : h('p', { class: 'muted', text: texts.noPlace }),
     rows.length === 0
@@ -253,15 +248,14 @@ export function tableCard(view) {
   );
 }
 
-// The rewards of the places, at the character's level (of the duels, in
-// its league, 1707 B).
+// The rewards of the places in its league, at the character's level.
 export function rewardsCard(view) {
   const { texts, rewards } = view;
   const places = ({ from, to }) => (to === null ? say(texts.tierRest, { from }) : to === from ? say(texts.tierOne, { from }) : say(texts.tierMany, { from, to }));
   return h(
     'section',
     { class: 'card stack pvp-arena-rewards', 'aria-labelledby': 'pvp-arena-rewards-title' },
-    h('h2', { class: 'card-title', id: 'pvp-arena-rewards-title', text: rewards.league ? say(texts.rewardsLeague, { league: leagueName(texts, rewards.league) }) : texts.rewards }),
+    h('h2', { class: 'card-title', id: 'pvp-arena-rewards-title', text: say(texts.rewardsLeague, { league: leagueName(texts, rewards.league) }) }),
     h(
       'ul',
       { class: 'pvp-arena-list pvp-arena-tiers' },
@@ -787,7 +781,7 @@ export function mountPvpArena(holder, place = null, { at = null, open = () => {}
       tableCard(view),
       rewardsCard(view),
       h('p', { class: 'muted pvp-arena-season', text: say(texts.season, { time: timeLeft(view.season.endsAt - serverNow()), share: numbers.share, start: numbers.start }) }),
-      howItWorks(null, texts.tableRules),
+      howItWorks(null, [texts.tableRules, ...texts.leagueRules]),
     ];
   }
 

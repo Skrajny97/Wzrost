@@ -21,6 +21,10 @@ on:
         description: 'Gra z tego commita albo gałęzi, np. main, w tej aplikacji i tych testach; puste: ta sama'
         type: string
         default: ''
+      rides:
+        description: 'Które wierzchowce filmować (części jazda-app i jazda-safari), np. reindeer stag; puste: wszystkie'
+        type: string
+        default: ''
   push:
     branches: [ccr-4b1a11f5-e89xyi]
     paths: ['ios/**', '.github/workflows/ios.yml']
@@ -35,6 +39,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  RIDES: ${{ inputs.rides }}
   WRANGLER_SEND_METRICS: 'false'
 
 jobs:
@@ -207,6 +212,19 @@ jobs:
         timeout-minutes: 45
         if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'paski' }}
         run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/StripTests
+
+      # Only by hand: the mounts filmed on the way, in the app or in Safari.
+      - name: Jazda na filmie
+        timeout-minutes: 50
+        if: ${{ !cancelled() && steps.game.outcome == 'success' && startsWith(matrix.part, 'jazda') }}
+        run: bash "$RUNNER_TEMP/tests.sh" "InsightUITests/RideTests/${{ matrix.part == 'jazda-app' && 'testInTheApp' || 'testInSafari' }}"
+
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() && steps.game.outcome == 'success' && startsWith(matrix.part, 'jazda') }}
+        with:
+          name: ${{ matrix.part }}-${{ matrix.os }}
+          path: ${{ runner.temp }}/film/jazda-*
+          retention-days: 7
 
       # Only by hand: the game added to the home screen from Safari.
       - name: Gra z ekranu początkowego

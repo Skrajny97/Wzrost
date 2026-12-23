@@ -3498,6 +3498,11 @@
       "id": "0.8.65",
       "title": "Wersja 0.8.65",
       "body": "- Wierzchowce nie rozpadają się już na kawałki zaraz po aktualizacji gry.\n- Podkreślone napisy w całej grze zmieniły się w przyciski, a imiona graczy i nazwy przedmiotów w raportach stoją na plakietkach. Działają tak jak dotąd.\n- Tygrys szablozębny też chodzi teraz płynnie, a jego łapy zginają się tak jak dotąd.\n- Przycisk „Dodaj do ulubionych” na karcie przedmiotu jest lepiej widoczny. Ulubiony przedmiot nie trafi na Stół rozbiórki ani do złomiarza."
+    },
+    {
+      "id": "0.8.66",
+      "title": "Wersja 0.8.66",
+      "body": "- Arena: ligi obejmują teraz mniej poziomów, więc o miejsce walczysz z postaciami o podobnym poziomie. Swoje ligi mają też Drużyny i Karty, a w każdej lidze jest osobne podium i osobne nagrody.\n- W Drużynach i Kartach rywale też mają teraz poziom podobny do Twojego, tak jak w pojedynkach.\n- Awans w trakcie tygodnia nie przenosi Cię już do innej ligi.\n- Instrukcja dodania gry do ekranu głównego iPhone’a używa teraz tych samych słów co telefon."
     }
   ]
 }
