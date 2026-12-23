@@ -148,7 +148,7 @@ describe('herbalism in the engine', () => {
     // The same lines as after an exploration, one gain to a line.
     assert.deepEqual(work.messages.slice(0, 4), [
       `Osiągnięto poziom: ${work.level}`,
-      `Zdobyto wolne punkty statystyk: +${8 * (work.level - 10)}`,
+      `Zdobyto wolne punkty statystyk: +${content.balance.statRule.pointsPerLevel * (work.level - 10)}`,
       `Zdobyto Punkty Czasu: +${work.timePoints}`,
       'Awansowałeś. Twoje HP i Mana odnowiły się.',
     ]);

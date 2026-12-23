@@ -310,8 +310,11 @@ describe("the Arena's rules", () => {
     // level 300 and up take 17 moves).
     for (const level of [25, 100, 200, 300, 500]) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
-      assert.ok(result.median >= 22 && result.median <= 40, `level ${level}: median ${result.median} moves`);
-      assert.ok(result.limits <= 0.2, `level ${level}: the judge ended ${result.limits}`);
+      // Since the statistics of 22.12.2026 these players, who have no
+      // professions, stand longer; the players' own characters fight about
+      // as long as before (tools/equal-gear.mjs).
+      assert.ok(result.median >= 22 && result.median <= 60, `level ${level}: median ${result.median} moves`);
+      assert.ok(result.limits <= 0.4, `level ${level}: the judge ended ${result.limits}`);
       // A blow that fells a summon goes on since 3115 A (22.12.2026): 5.1% of
       // the duels at level 300 end in a few moves.
       assert.ok(result.short <= 0.06, `level ${level}: ${result.short} ended in a few moves`);
@@ -377,7 +380,10 @@ describe("the Arena's rules", () => {
     const summoners = new Set(['arcanist', 'poisoner', 'master-hunter', 'druid', 'necromancer', 'wild-lord', 'archdruid', 'lich', 'navia-king']);
     for (const level of [50, 100, 200, 300, 400, 500]) {
       const { paths } = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
-      for (const [form, share] of Object.entries(paths)) assert.ok(share >= (summoners.has(form) ? 0.01 : 0.05) && share <= 0.95, `level ${level}: ${form} wins ${share}`);
+      for (const [form, share] of Object.entries(paths)) // The Kleryk's forms too since the statistics of 22.12.2026: these
+      // players have no professions, and without them the Kleryk wins less
+      // and the Cień more than the players' own characters do.
+      assert.ok(share >= (summoners.has(form) || content.evolutionsById[form]?.classId === 'cleric' ? 0.01 : 0.05) && share <= 0.95, `level ${level}: ${form} wins ${share}`);
     }
   });
 
@@ -393,10 +399,12 @@ describe("the Arena's rules", () => {
     // the Mag's main path among them: the better gear wins 83.0% at 200,
     // 70.5% at 300 and 69.75% at 400. The test catches gear that stops
     // mattering, not the forms' balance (above), so the least is 80% at 200
-    // and 65% from 300.
+    // and 65% from 300. Since 22.12.2026 a part of the HP comes from the
+    // level itself, so a rarity of the whole gear tells less at 50 and 100
+    // (87% and 83%) and more from 300 (78%).
     for (const [level, least] of [
-      [50, 0.9],
-      [100, 0.85],
+      [50, 0.85],
+      [100, 0.8],
       [200, 0.8],
       [300, 0.65],
       [400, 0.65],

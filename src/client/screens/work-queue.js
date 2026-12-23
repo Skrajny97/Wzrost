@@ -17,6 +17,7 @@ import { farmExpected, farmField } from '../farm-field.js';
 import { countOf, formatCountdown, formatDecimal, formatMinutes, formatNumber, timeFormat } from '../format.js';
 import { t } from '../i18n.js';
 import { CLASS_ICONS, SLOT_ICONS, SYSTEM_POINTS_ICON } from '../icons.js';
+import { limitedWords } from '../limited-goods.js';
 import { orbField } from '../orbs.js';
 import { workFigure, workScene } from '../scenes.js';
 import { settingForm } from '../setting-form.js';
@@ -260,6 +261,7 @@ export function mountWorkQueue(container, { params, navigate }) {
       tiles.length > 0 && path(tiles, Boolean(running || first), !running && others.length > 0),
       running && ended.length > 0 && collectBox(navigate),
       morePlaces(),
+      givenPlaces(),
     );
     fresh = null;
   }
@@ -481,6 +483,40 @@ export function mountWorkQueue(container, { params, navigate }) {
       }),
       have < next.price && h('p', { class: 'muted', text: t('Brakuje jeszcze {points} Punktów Systemu.', { points: count(next.price - have) }) }),
       later && h('p', { class: 'muted', text: t('Potem możesz dokupić miejsca do {places} zleceń i {hours} h, za kolejne {price}.', { places: later.places, hours: later.hours, price: count(later.price) }) }),
+    );
+  }
+
+  // The bought places given back, for a week after the queues got their
+  // hours (the author, 22.12.2026).
+  function givenPlaces() {
+    const { returns } = character().professions.queue;
+    if (!returns || returns.endsAt <= serverNow()) return null;
+    return h(
+      'button',
+      { type: 'button', class: 'wq-more', onClick: () => returnSheet(returns) },
+      icon(SYSTEM_POINTS_ICON, { size: 20 }),
+      h('span', {}, h('strong', { text: t('Oddaj kupione miejsca') }), h('small', { text: t('{points} Punktów Systemu z powrotem. {until}.', { points: count(returns.points), until: limitedWords(returns.endsAt) }) })),
+      icon('chevron', { size: 18 }),
+    );
+  }
+  function returnSheet({ points, places, hours }) {
+    openSheet(
+      h('h2', { class: 'sheet-title', text: t('Oddaj kupione miejsca') }),
+      h('p', { class: 'sheet-text', text: t('Po Twoim zakupie zmieniliśmy, na ile godzin naprzód ustawisz kolejkę. Dlatego możesz oddać kupione miejsca.') }),
+      h('p', { class: 'sheet-text', text: t('Dostaniesz z powrotem {points} Punktów Systemu. Każda Twoja kolejka pomieści znowu {places} zlecenia, ustawione na {hours} h naprzód.', { points: count(points), places, hours }) }),
+      h('p', { class: 'sheet-text', text: t('Zlecenia, które już czekają w kolejce, zostaną w niej do końca.') }),
+      h('button', {
+        type: 'button',
+        class: 'button button--system',
+        text: t('Oddaj za {points} Punktów Systemu', { points: count(points) }),
+        onClick: (event) =>
+          withButton(event.currentTarget, async () => {
+            await call('POST', '/api/professions/queue/places/return');
+            closeSheet();
+            playSound('system');
+            toast(t('Masz z powrotem {points} Punktów Systemu.', { points: count(points) }));
+          }),
+      }),
     );
   }
 

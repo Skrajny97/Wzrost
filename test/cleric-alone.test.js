@@ -68,7 +68,7 @@ const englishTexts = JSON.parse(readFileSync(new URL('../data/en/texts.json', im
 const SHARES = {
   'miracle-worker': 0.25,
   'high-priest': 0.25,
-  saint: 1.25,
+  saint: 1.6,
   prophet: 1.25,
   archangel: 2,
   seer: 1.5,
@@ -79,7 +79,7 @@ const SHARES = {
 // healing that strikes a foe, by form: the Uzdrowiciel's line alone. Since
 // #414 in halves up to six times, never less than in the form before: the
 // census's tuning on the live characters and the model's (0.7.90).
-const SMITES = { 'miracle-worker': 1, saint: 1, archangel: 3, seraph: 4 };
+const SMITES = { 'miracle-worker': 1, saint: 2, archangel: 3, seraph: 4 };
 // How the trait's text says it.
 const SMITE_PL = { 0.5: 'połowę tego, co przywróciło', 1: 'tyle HP, ile przywróciło', 1.5: 'półtora raza tyle, ile przywróciło', 2: 'dwa razy tyle, ile przywróciło', 2.5: 'dwa i pół raza tyle, ile przywróciło', 3: 'trzy razy tyle, ile przywróciło', 3.5: 'trzy i pół raza tyle, ile przywróciło', 4: 'cztery razy tyle, ile przywróciło', 4.5: 'cztery i pół raza tyle, ile przywróciło', 5: 'pięć razy tyle, ile przywróciło', 5.5: 'pięć i pół raza tyle, ile przywróciło', 6: 'sześć razy tyle, ile przywróciło' };
 const SMITE_EN = { 0.5: 'half the HP restored', 1: 'the HP restored', 1.5: 'one and a half times the HP restored', 2: 'twice the HP restored', 2.5: 'two and a half times the HP restored', 3: 'three times the HP restored', 3.5: 'three and a half times the HP restored', 4: 'four times the HP restored', 4.5: 'four and a half times the HP restored', 5: 'five times the HP restored', 5.5: 'five and a half times the HP restored', 6: 'six times the HP restored' };
@@ -569,8 +569,10 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     // the other two stay. Since every skill is designed anew (#414, 0.7.90)
     // the Prorok wins only 7 on floor 256, so its floor is 253 (Słonik,
     // Latawiec, Poczwara, Jemiołak, Promień; level 302): 0 → 15; the
-    // Mściciel on floor 268: 5 → 16.
-    for (const [path, level, floor] of [['exorcism', 265, 212], ['blessing', 265, 253], ['exorcism', 300, 268]]) {
+    // Mściciel on floor 268: 5 → 16. Since the balance of all the forms
+    // (22.12.2026) the floors are 207 (0 → 16), 220 (0 → 16) and 278 (7 →
+    // 16).
+    for (const [path, level, floor] of [['exorcism', 265, 207], ['blessing', 265, 220], ['exorcism', 300, 278]]) {
       const wins = (data) => {
         let won = 0;
         for (let i = 0; i < 16; i++) {
@@ -584,7 +586,7 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     }
   });
 
-  test("at level 254 the Święty and the Prorok beat the Wieża Solo's floor 253 (level 302) far more often than before", () => {
+  test("at level 254 the Święty and the Prorok beat the Wieża Solo's floor 206 (level 255) far more often than before", () => {
     // Measured first in the towers of before, on the Rarog's floor 200
     // (level 249), 25 fights a draw of the gear over the 8 draws: the
     // Święty 8% → 94%, the Prorok 21% → 90%, the other classes' forms 77%
@@ -620,8 +622,9 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     // skill is designed anew (#414, 0.7.90) the Święty wins only 5 there and
     // the Prorok 10, and floor 253 (Słonik, Latawiec, Poczwara, Jemiołak,
     // Promień; level 302) took its place: the Święty 0 → 16, the Prorok 0 →
-    // 16.
-    const floor = 253;
+    // 16. Since the balance of all the forms (22.12.2026) floor 206 again
+    // (level 255): both 0 → 16.
+    const floor = 206;
     for (const path of [null, 'blessing']) {
       const wins = (data) => {
         let won = 0;

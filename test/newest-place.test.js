@@ -201,7 +201,11 @@ describe('on an exploration', () => {
     // faints in 60 where there were 4), on 60 each it is 8% (10% before),
     // and a place lower still none.
     const level = 300;
-    const model = 'realistic-nocompgear';
+    // Since the statistics of 22.12.2026 (HP of the level itself) a character
+    // of the realistic gear without professions stands as firm as one with
+    // them, and only about 1% of these end in a faint, so the risk is
+    // measured with gear a rarity lower.
+    const model = 'low-nocompgear';
     const hunts = 60;
     const rate = (offset, party = 1) =>
       ['warrior', 'mage'].reduce((sum, classId) => sum + measureCell({ model, classId, level, minutes: 240, hunts, offset, party }, content).faintRate, 0) / 2;

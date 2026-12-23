@@ -462,7 +462,7 @@
       "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Miraculous Rescue",
-        "text": "Once per fight raises a fallen member of the party: they rise with 30% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
+        "text": "Once per fight raises a fallen member of the party: they rise with 30% of max HP. Healing removes every harmful effect. With no one at its side, it deals 160% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to twice the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Raises a fallen ally once a fight, and healing smites creatures."
       }
     },
@@ -745,7 +745,7 @@
       "weak": "Deals much less damage without a party.",
       "trait": {
         "name": "Walls of the World",
-        "text": "+60% armour and +30% magic resistance, and takes 70% of the blows aimed at someone else in the party. Reflects 20% of the damage of every blow taken back at the attacker. While it stands, the whole party takes 20% less damage.",
+        "text": "+45% armour and +30% magic resistance, and takes 70% of the blows aimed at someone else in the party. Reflects 20% of the damage of every blow taken back at the attacker. While it stands, the whole party takes 20% less damage.",
         "brief": "Takes most of the blows, and while it stands the whole party takes less damage."
       }
     },
@@ -2149,6 +2149,7 @@
     "growth": "Growth per class level",
     "trait": "Trait",
     "skills": "Skills",
+    "wise": "Wisdom strengthens this further.",
     "choose": "Choose evolution",
     "confirm": "The evolution is for good. Only a resident of the Settlement will be able to change it. Choose {name}?",
     "ceremony": "Evolution: {name}",
@@ -2159,8 +2160,10 @@
     "busy": "The character is on an exploration. You can choose the evolution after it returns.",
     "resetTitle": "Reset your stats?",
     "resetText": "A new class may need different stats. A reset puts every point spent back in the pool: from character levels and from class levels, spent by hand and with “Spend by class”.",
+    "resetTextHand": "A new class may need different stats. A reset puts every point spent back in the pool, and you spend them anew.",
     "resetTextSimple": "A new class may need different stats. A reset takes back every point spent, and the simplified mode spends them again by the new class at once.",
     "resetPool": "Points to spend anew: {points} ({character} from character levels, {class} from class levels).",
+    "resetPoolHand": "Points to spend anew: {points}.",
     "resetPoolBonus": "Points to spend anew: {points} ({character} from character levels, {class} from class levels, {bonus} from events).",
     "resetWarning": "This reset is free, once, and does not use up a Scroll of Oblivion. Decide now: you will not get this choice later.",
     "reset": "Reset",

@@ -64,6 +64,7 @@ let brotherhoods = false;
 let guildGate = false;
 let exploreCompact = false;
 let newsComments = false;
+let statsByHand = false;
 
 export function readFeatures(env) {
   professions = env.PROFESSIONS === 'on';
@@ -106,6 +107,7 @@ export function readFeatures(env) {
   guildGate = env.GUILD_GATE === 'on';
   exploreCompact = env.EXPLORE_COMPACT === 'on';
   newsComments = env.NEWS_COMMENTS === 'on';
+  statsByHand = env.STATS_BY_HAND === 'on';
 }
 
 export const professionsOn = () => professions;
@@ -291,3 +293,12 @@ export const newsCommentsOn = () => newsComments;
 // stands only where the Osada is on, and one of the Warownia's (`fortress`)
 // only where the Warownia is; the others everywhere.
 export const buildingOn = (building) => (!building.settlement || settlement) && (building.fortress !== true || fortress);
+// The points of the statistics given by the player („klasa daje tylko swoje
+// główne statystyki, a resztę rozdaje gracz”, the author, 22.12.2026), where
+// STATS_BY_HAND is "on": the class gives its two main stats by itself, the
+// character's levels give points, every character gives them anew once before
+// anything else (stat-points.js), and an affix of a stat outside its class is
+// changed free once for two weeks (3338). Off everywhere until the balance
+// goes out with it („nowe statystyki mają być razem z pełnym balansem
+// wdrażane”); off, everything is as before it.
+export const statsByHandOn = () => statsByHand;

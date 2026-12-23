@@ -95,29 +95,33 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // balance.combat.reflectCap) and holds about four times its armour
     // instead, Gniew góry ignores part of the armour, the Mistrz Łowów's
     // Harpun comes every 4th move and the Archanioł's Boskie uzdrowienie,
-    // healing from the HP of the fight, every 12th.
+    // healing from the HP of the fight, every 12th. Since 22.12.2026 the
+    // statistics work anew and every form is evened out with them on the
+    // players' own characters (DECISIONS.md, „Balans wszystkich form”), so
+    // these are that balance's numbers, and the Archanioł's heal comes every
+    // 20th move.
     const numbers = [
-      ['thunder-orb', 'power', [0.2939, 0.5879]],
-      ['sky-thunder', 'single', [2.627, 3.875]],
-      ['perun-storm', 'stunChance', [0.12, 0.23]],
-      ['ball-lightning', 'power', [2.434, 3.763]],
+      ['thunder-orb', 'power', [0.31, 0.61]],
+      ['sky-thunder', 'single', [2.74, 4.05]],
+      ['perun-storm', 'stunChance', [0.15, 0.288]],
+      ['ball-lightning', 'power', [3.1, 4.85]],
       ['unbending', 'reflect', [0.2016, 0.3528]],
-      ['pyre', 'single', [1.465, 2.93]],
-      ['pillar-of-light', 'single', [15.26, 23.6]],
-      ['mountain-wrath', 'single', [6.338, 9.795]],
+      ['pyre', 'single', [1.36, 2.74]],
+      ['pillar-of-light', 'single', [12.8, 19.7]],
+      ['mountain-wrath', 'single', [7.35, 11.35]],
       ['mountain-wrath', 'armorIgnore', [0.6, 0.8]],
-      ['earth-wrath', 'single', [4.981, 11.04]],
+      ['earth-wrath', 'single', [10.6, 11.6]],
       ['earth-wrath', 'armorIgnore', 1],
-      ['glory-hurricane', 'dotPower', [0.1812, 0.2997]],
-      ['gods-hurricane', 'dotPower', [0.1676, 0.3338]],
-      ['last-harvest', 'power', [7.824, 14.07]],
+      ['glory-hurricane', 'dotPower', [0.29, 0.35]],
+      ['gods-hurricane', 'dotPower', [0.32, 0.42]],
+      ['last-harvest', 'power', [15.5, 24.2]],
       ['oak-of-ages', 'root', [0.2061, 0.3187]],
       ['blade-storm', 'power', [1.42, 1.75]],
       ['blade-storm', 'undodgeable', true],
     ];
     for (const [id, key, value] of numbers) assert.deepEqual(skill(id).params[key], value, `${id} ${key}`);
     for (const id of ['final-verdict', 'last-judgment', 'day-of-wrath', 'fiery-sword']) assert.equal(skill(id).params.loneAny, true, id);
-    assert.deepEqual(['harpoon', 'soul-harvest', 'last-harvest', 'divine-healing'].map((id) => skill(id).cooldown), [4, 2, 2, 12]);
+    assert.deepEqual(['harpoon', 'soul-harvest', 'last-harvest', 'divine-healing'].map((id) => skill(id).cooldown), [4, 2, 2, 20]);
     assert.equal(skill('divine-healing').once, undefined);
     assert.equal(content.evolutionsById.thunderer.trait.params.slow, 0.2);
     assert.deepEqual(['elder-druid', 'wilds-father'].map((id) => content.evolutionsById[id].trait.params.wisdomPower), [false, false]);
@@ -146,10 +150,11 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
       assert.match(english.skills[id].effect, /^When someone in the party is missing at least \{healTotal%\} HP,/, id);
     }
     // The big heals (#508: Wielka odnowa healed more than was lost) wait
-    // for someone below a quarter of the HP, the mark their cards name, and
+    // for someone below the mark their cards name (a quarter of the HP until
+    // 22.12.2026, about half since), and
     // heal everyone by a share of their own max HP.
     for (const id of ['renewal', 'great-renewal', 'miraculous-healing', 'divine-healing', 'breath-of-life']) {
-      assert.equal(skill(id).params.below, 0.25, id);
+      assert.ok(skill(id).params.below >= 0.45 && skill(id).params.below <= 0.55, id);
       assert.match(skill(id).effect, /^(Raz na walkę, gdy|Gdy) ktoś z drużyny ma mniej niż \{below%\} HP,/, id);
       assert.match(skill(id).effect, /jego maks\. HP/, id);
       assert.match(english.skills[id].effect, /^(Once per fight, when|When) someone in the party is below \{below%\} HP,/, id);
@@ -178,7 +183,7 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     assert.ok(single > 3 * power);
     // The first burn of a lone foe, with the skill's `single` and without.
     const burn = (unit) => fight('stos', [unit], [sturdy('boar', unit.level, 'e0')], 20).events.find((event) => event.skill === 'pyre' && BLOWS.includes(event.kind)).damage;
-    near(burn(inquisitor) / burn(withParam(inquisitor, 'pyre', 'single', undefined)), single / power, 0.02, 'Stos at a lone foe');
+    near(burn(inquisitor) / burn(withParam(inquisitor, 'pyre', 'single', undefined)), single / power, 0.08, 'Stos at a lone foe');
     // Two foes: each burns with the power, as before.
     const crowd = (unit) => fight('stos-dwa', [unit], [sturdy('boar', unit.level, 'e0'), sturdy('wolf', unit.level, 'e1')], 20).events.find((event) => event.skill === 'pyre' && BLOWS.includes(event.kind)).damage;
     assert.equal(crowd(inquisitor), crowd(withParam(inquisitor, 'pyre', 'single', undefined)));

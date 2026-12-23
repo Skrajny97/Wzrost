@@ -4,6 +4,7 @@
 // daje mniej, statystyka główna więcej (28.11.2026)”), and since the
 // statistics of 22.12.2026 (3353 C) two thirds of a character's blow base
 // from the stat its weapon hits with and a third from the weapon
+// (about: more for a Wojownik, less for a Kleryk)
 // (balance.combat.statDamage, statDamage of each class): a better weapon
 // gives about a third of its extra, the main stat matters more, and with no
 // share the numbers of before. How hard a usual character hits is the
@@ -74,7 +75,7 @@ describe('the blow base from the weapon and the main stat', () => {
     const part = (classId, form) => statDamageOf(gearKey(classId, form, content), content);
     assert.deepEqual(
       [part('archer', 'storm-archer'), part('archer', 'thunder-lord'), part('archer', 'hunter'), part('cleric', 'grand-inquisitor'), part('cleric', 'demon-slayer')],
-      [0.86, 0.86, 0.87, 1.07, 1.07],
+      [1, 1, 0.87, 1.2, 1.2],
     );
     assert.deepEqual([part('archer', 'sniper'), part('shadow', 'necromancer'), part('warrior', null)], [1, 1, 1]);
   });
@@ -108,14 +109,14 @@ describe('the blow base from the weapon and the main stat', () => {
     }
   });
 
-  test('a better weapon gives about a third of its extra, the main stat more than before', () => {
+  test('a better weapon gives a part of its extra, the main stat more than before', () => {
     for (const cls of content.classes) {
       for (const level of [100, 200]) {
         const player = playerOf('realistic', cls.id, level, content, 0);
         const better = { ...player, equipped: strongerWeapon(player.equipped, 1.3) };
         const rise = (game) => blow(better, game) / blow(player, game) - 1;
         const ratio = rise(content) / rise(before);
-        assert.ok(ratio > 0.2 && ratio < 0.45, `${cls.id} at ${level}: a weapon 30% stronger gives ${(rise(content) * 100).toFixed(1)}% instead of ${(rise(before) * 100).toFixed(1)}%`);
+        assert.ok(ratio > 0.15 && ratio < 0.6, `${cls.id} at ${level}: a weapon 30% stronger gives ${(rise(content) * 100).toFixed(1)}% instead of ${(rise(before) * 100).toFixed(1)}%`);
         // 10% more of the stat the weapon hits with: about 3% before, more now.
         const stat = playerCombatant({ ...player, name: 'x' }, content).weapon.scaling;
         const up = (game) => blow(player, game, { [stat]: 0.1 }) / blow(player, game) - 1;

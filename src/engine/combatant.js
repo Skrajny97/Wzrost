@@ -122,7 +122,8 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   // the totals with the week's and the potions' shares, before the
   // Rdzeń's, Opoka's and the like raise them by a share.
   const spare = sideStats(character, totals, content, totals);
-  const fromLevel = levelHp(character.level, cls, balance);
+  // A companion gets a part of it (`levelHpShare`, companionCharacter).
+  const fromLevel = levelHp(character.level, cls, balance) * (character.levelHpShare ?? 1);
   const hpBase = maxHp(sumOf(statParts('hp', totals, character.level, balance)), character.classLevel, perClassLevel, balance, fromLevel) + spare.hp;
   const hpMax = core?.hp ? Math.round(hpBase * (1 + core.hp)) : hpBase;
   // The evolution's trait (evolutions.js) works in fights (combat.js); some
@@ -235,12 +236,12 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     // it) together, so the stat strengthens their blows, poisons, bleeding,
     // curses, summons and lightning. `skillPower`: their multiplier.
     skillPower,
+    // The share more Mądrość gives its heals and shields (wiseParams), for
+    // the skills' cards.
+    ...(wisdomForce > 0 && { wisdomForce }),
     skills: learnedSkills(character, content).map((skill) => {
       const priced = skill.manaShare ? { ...skill, mana: Math.max(1, Math.round(manaFull * skill.manaShare * shareFactor)) } : { ...skill, mana: skillMana(skill.mana, manaFull, content, costRule) };
-      // Not a heal with Mądrość in it already (`wisdomPerHp`: „oraz 1 HP za
-      // każde 10 Mądrości”): it gives by its own number, and none passes the
-      // full HP for a share of it.
-      if (wisdomForce > 0 && priced.params && priced.params.wisdomPerHp === undefined) priced.params = wiseParams(priced.params, 1 + wisdomForce);
+      if (wisdomForce > 0 && priced.params) priced.params = wiseParams(priced.params, 1 + wisdomForce);
       return skillPower !== 1 && content.skillsById[skill.id]?.evolution ? { ...priced, params: poweredParams(priced.params, skillPower) } : priced;
     }),
     ...(feat && { feat }),
@@ -286,12 +287,18 @@ const strikeOf = (strike, category) => strike ?? (category === 'magical' ? 'magi
 // What of a skill's numbers Mądrość strengthens (statForce): its heals and
 // shields, shares of the maximum HP, and what its song adds to the party's
 // blows. Its blows go by the damage scale, which has it already.
-const WISE = ['heal', 'hot', 'partyHeal', 'partyShield', 'afterHeal', 'wall', 'chorus', 'afterChorus', 'reflect'];
+export const WISE = ['heal', 'hot', 'partyHeal', 'partyShield', 'afterHeal', 'wall', 'chorus', 'afterChorus', 'reflect'];
+// Not of a heal with Mądrość in it already (`wisdomPerHp`: „oraz 1 HP za
+// każde 10 Mądrości”): it goes by its own numbers, so none heals more than
+// the full HP by a share of it.
+/** @param {Record<string, any> | undefined} params */
+export const isWise = (params) => params !== undefined && params.wisdomPerHp === undefined && WISE.some((key) => params[key] !== undefined);
 /**
  * @param {Record<string, any>} params
  * @param {number} times
  */
-function wiseParams(params, times) {
+export function wiseParams(params, times) {
+  if (!isWise(params)) return params;
   const out = { ...params };
   for (const key of WISE) if (typeof out[key] === 'number') out[key] *= times;
   return out;

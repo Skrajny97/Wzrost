@@ -1,0 +1,337 @@
+// The points of the statistics given by the player (STATS_BY_HAND;
+// DECISIONS.md, „Rozdawanie punktów od nowa”, the author's words of
+// 22.12.2026): on the day of the change every character gives all its points
+// anew before anything else of the game, by the sliders or by its class, once
+// no exploration is under way; the server refuses the rest meanwhile. The
+// numbers of the rule come from the engine and the data, never from here.
+
+import assert from 'node:assert/strict';
+import { beforeEach, describe, test } from 'node:test';
+
+import { affixOutside, autoDistribute, createRng, earnedPoints, generateItem, levelUpMessages, mainStatsOf, ownStatsOf, pointsMissing, statSentence } from '../src/engine/index.js';
+import { content } from './helpers/content.js';
+import { useServer } from './helpers/server.js';
+
+const DAY = 24 * 3600000;
+const sum = (points) => Object.values(points).reduce((total, value) => total + value, 0);
+const counted = (classId, level, classLevel, evolution = null) => ({ classId, evolution, level, classLevel, points: {}, professions: {}, skills: {}, position: 'front' });
+
+describe('what the screens of the points tell (engine)', () => {
+  test('each class has two main stats at least, all its own, and a sentence for every stat', () => {
+    for (const cls of content.classes) {
+      const character = counted(cls.id, 50, 40);
+      const own = ownStatsOf(character, content);
+      const main = mainStatsOf(character, content);
+      assert.ok(main.length >= 2, cls.id);
+      for (const stat of main) assert.ok(own.includes(stat), `${cls.id} ${stat}`);
+      for (const stat of content.statIds) assert.ok(statSentence(stat, character, content).length > 0, `${cls.id} ${stat}`);
+    }
+    // In the class's words, and as a small extra outside it.
+    const { texts } = content.statPoints;
+    assert.equal(statSentence('strength', counted('warrior', 50, 40), content), texts.strength.own);
+    assert.equal(statSentence('strength', counted('mage', 50, 40), content), texts.strength.side);
+    // A bow that hits with Intelekt is no kostur.
+    assert.equal(statSentence('intellect', counted('archer', 120, 90, 'storm-archer'), content), texts.intellect.hits);
+  });
+
+  test('nobody has fewer points after the change than before it: the difference is added (3335)', () => {
+    const { before } = content.statPoints;
+    for (const [classId, evolution, level, classLevel] of [['warrior', null, 12, 13], ['cleric', 'saint', 300, 290], ['mage', null, 10, 45], ['warrior', 'berserker', 60, 150], ['shadow', null, 2, 2]]) {
+      const character = counted(classId, level, classLevel, evolution);
+      const stages = [50, 100, 200, 300, 400];
+      const grew = Array.from({ length: classLevel - 1 }, (_, index) => before.growth[classId][evolution ? stages.filter((at) => index + 2 > at).length : 0]).reduce((all, value) => all + value, 0);
+      const was = grew + before.level * (level - 1) + before.classLevel * (classLevel - 1);
+      const grows = (form) => sum((form ? content.evolutionsById[form] : content.classesById[classId]).growth);
+      const line = [];
+      for (let form = evolution; form; form = content.evolutionsById[form].from ?? null) line.unshift(form);
+      const now = Array.from({ length: classLevel - 1 }, (_, index) => grows([null, ...line][evolution ? stages.filter((at) => index + 2 > at).length : 0])).reduce((all, value) => all + value, 0) + earnedPoints(character, content);
+      assert.equal(pointsMissing(character, content), Math.max(0, was - now), `${classId} ${level}/${classLevel}`);
+    }
+  });
+
+  test('a level says how many points it gave, and that they went out by themselves', () => {
+    const character = { ...counted('warrior', 30, 20), appearance: 'male' };
+    const gained = earnedPoints({ ...character, level: 31 }, content) - earnedPoints(character, content);
+    assert.ok(levelUpMessages(character, { level: 31 }, content).some((line) => line.includes(`+${gained}`)));
+    assert.ok(levelUpMessages({ ...character, autoPoints: true }, { level: 31 }, content).some((line) => line.includes('Rozdały się same')));
+  });
+
+  test('an affix of a stat outside the class may be changed free, once each (3338)', () => {
+    const affix = (stat) => ({ id: stat, kind: 'prefix', stat, value: 10 });
+    const item = { affixes: [affix('strength'), affix('intellect'), affix('armor')] };
+    const warrior = counted('warrior', 50, 40);
+    assert.deepEqual([0, 1, 2].map((index) => affixOutside(item, index, warrior, content)), [false, true, false]);
+    assert.equal(affixOutside({ ...item, freeReforged: [1] }, 1, warrior, content), false);
+    assert.equal(affixOutside(item, '1', warrior, content), false);
+    // The Strzelec Burzy's Zręczność is its Intelekt.
+    assert.equal(affixOutside({ affixes: [affix('dexterity')] }, 0, counted('archer', 120, 90, 'storm-archer'), content), false);
+  });
+});
+
+describe('without the switch', () => {
+  const { call, signUp } = useServer();
+  test('nothing of it: no word of it in the character, no way to give anew', async () => {
+    const { cookie } = await signUp('dawna');
+    await call('POST', '/api/character', { cookie, body: { name: 'Dawna', classId: 'warrior', appearance: 'female' } });
+    assert.equal((await call('GET', '/api/character', { cookie })).data.character.giving, undefined);
+    assert.equal((await call('POST', '/api/character/points/anew', { cookie, body: { auto: true } })).status, 404);
+    assert.equal((await call('POST', '/api/character/points/auto-always', { cookie, body: { on: true } })).status, 404);
+  });
+});
+
+describe('the points given anew', () => {
+  const { call, db, signUp } = useServer({ STATS_BY_HAND: 'on', TEST_CLOCK: 'on', SETTLEMENT: 'on', PROFESSIONS: 'on', CRAFTING: 'on' });
+  let cookie;
+  const run = async (sql, ...binds) => (await db()).prepare(sql).bind(...binds).run();
+  const first = async (sql, ...binds) => (await db()).prepare(sql).bind(...binds).first();
+  const character = async (options = {}) => (await call('GET', '/api/character', { cookie, ...options })).data.character;
+  const stored = async (name = 'Jagna') => JSON.parse((await first('SELECT points FROM characters WHERE name = ?', name)).points);
+  const give = (body, options = {}) => call('POST', '/api/character/points/anew', { cookie, body, ...options });
+  // A character as the change finds it: its levels, and points given before.
+  const before = (level, points, more = '') => run(`UPDATE characters SET level = ?, class_level = ?, points = ?, hp = 1000000, tutorial = NULL${more} WHERE name = 'Jagna'`, level, Math.max(1, level - 5), JSON.stringify(points));
+
+  beforeEach(async () => {
+    ({ cookie } = await signUp('jagna'));
+    await call('POST', '/api/character', { cookie, body: { name: 'Jagna', classId: 'cleric', appearance: 'female' } });
+  });
+
+  test('come before anything else: every action is refused, on the server too, but the account, the FAQ and the giving itself', async () => {
+    await before(60, { wisdom: 100 });
+    const asked = await character();
+    assert.equal(asked.giving.anew.when, 'now');
+    assert.equal(asked.giving.anew.points, earnedPoints({ ...counted('cleric', 60, 55) }, content) + pointsMissing(counted('cleric', 60, 55), content));
+    // Until then the class spreads them all.
+    assert.equal(asked.freePoints, 0);
+    assert.equal(asked.canResetPoints, false);
+    for (const [method, path, body] of [
+      ['POST', '/api/hunts', { areaId: content.areas[0].id, minutes: 15 }],
+      ['POST', '/api/hunts/quick', { areaId: content.areas[0].id }],
+      ['POST', '/api/chat', { channel: 'global', text: 'hej' }],
+      ['POST', '/api/camp/build', { buildingId: 'tent' }],
+      ['POST', '/api/character/points', { points: { will: 1 } }],
+      ['POST', '/api/character/points/auto', undefined],
+      ['POST', '/api/character/points/reset', undefined],
+      ['POST', '/api/character/points/auto-always', { on: true }],
+      ['POST', '/api/professions/gather', { herbId: 'mint', minutes: 15 }],
+      ['POST', '/api/items/sell', { ids: [1] }],
+      ['POST', '/api/evolution', { evolutionId: 'healer' }],
+      ['POST', '/api/quests/claim-all', {}],
+      ['GET', '/api/settlement'],
+      ['GET', '/api/market/screen?screen=items'],
+      ['GET', '/api/hunts/options'],
+      ['GET', '/api/chat'],
+      ['GET', '/api/encyclopedia'],
+    ]) {
+      const answer = await call(method, path, { cookie, body });
+      assert.equal(answer.data.error?.code, 'points_first', `${method} ${path} ${JSON.stringify(answer.data).slice(0, 120)}`);
+      assert.equal(answer.status, 409);
+    }
+    for (const [method, path, body] of [
+      ['GET', '/api/character'],
+      ['GET', '/api/me'],
+      ['GET', '/api/content'],
+      ['GET', '/api/faq'],
+      ['GET', '/api/characters'],
+      ['GET', '/api/reports'],
+      ['POST', '/api/character/points/preview', { points: { will: 5 } }],
+    ]) assert.equal((await call(method, path, { cookie, body })).status, 200, `${method} ${path}`);
+  });
+
+  test('by the sliders: all of them and no more, in whole numbers of the stats there are, once', async () => {
+    await before(60, { wisdom: 100 });
+    const { points: pool } = (await character()).giving.anew;
+    const code = async (points) => (await give({ points })).data.error?.code;
+    assert.equal(await code({ wisdom: pool - 1 }), 'points_left');
+    assert.equal(await code({}), 'points_left');
+    assert.equal(await code({ wisdom: pool + 1 }), 'not_enough_points');
+    for (const points of [{ wisdom: pool + 1, will: -1 }, { luck: pool }, { wisdom: `${pool}` }, { wisdom: pool - 0.5, will: 0.5 }, { constructor: pool }, [pool], null]) assert.equal(await code(points), 'invalid_points', JSON.stringify(points));
+    assert.equal((await stored()).anew, undefined);
+    const done = await give({ points: { wisdom: pool - 10, will: 10 } });
+    assert.equal(done.status, 200, JSON.stringify(done.data));
+    assert.equal(done.data.character.giving.anew, null);
+    assert.equal(done.data.character.freePoints, 0);
+    assert.equal(done.data.character.stats.find((stat) => stat.id === 'will').sources.character, 10);
+    // Kept beside the old ones, which stay as they were.
+    const kept = await stored();
+    assert.equal(kept.wisdom, 100);
+    assert.deepEqual(kept.anew.points, { wisdom: pool - 10, will: 10 });
+    // Not twice.
+    const again = await give({ points: { vitality: pool } });
+    assert.equal(again.status, 409);
+    assert.equal(again.data.error.code, 'points_given');
+    assert.deepEqual((await stored()).anew.points, { wisdom: pool - 10, will: 10 });
+    // And the game goes on.
+    assert.notEqual((await call('GET', '/api/settlement', { cookie })).data.error?.code, 'points_first');
+  });
+
+  test('two at once from two devices give them once', async () => {
+    await before(60, { wisdom: 100 });
+    const { points: pool } = (await character()).giving.anew;
+    const answers = await Promise.all([give({ points: { wisdom: pool } }), give({ points: { vitality: pool } }), give({ auto: true })]);
+    assert.equal(answers.filter((answer) => answer.status === 200).length, 1, JSON.stringify(answers.map((answer) => answer.data.error?.code)));
+    assert.equal(sum((await stored()).anew.points), pool);
+  });
+
+  test('by the class at a tap: the same as it counted with until then', async () => {
+    await before(60, { strength: 300 });
+    const asked = await character();
+    const { data } = await give({ auto: true });
+    const pool = asked.giving.anew.points;
+    assert.deepEqual((await stored()).anew.points, autoDistribute({ ...counted('cleric', 60, 55), bonusPoints: pool - earnedPoints(counted('cleric', 60, 55), content) }, content));
+    assert.deepEqual(data.character.stats, asked.stats);
+    assert.deepEqual(data.character.combat, asked.combat);
+  });
+
+  test('others meet the character with its points spread by the class until it comes', async () => {
+    await before(60, { strength: 300 });
+    const { cookie: other } = await signUp('sasiadka');
+    await call('POST', '/api/character', { cookie: other, body: { name: 'Sasiadka', classId: 'mage', appearance: 'female' } });
+    const seen = async () => (await call('GET', '/api/profile/Jagna', { cookie: other })).data.profile;
+    const waiting = await seen();
+    await give({ auto: true });
+    assert.deepEqual((await seen()).stats ?? (await seen()).combat, waiting.stats ?? waiting.combat);
+  });
+
+  test('wait for the exploration under way, and then for its loot, which ends by what it set out with', async () => {
+    const now = Date.now();
+    // Set out before the change, with the points of then.
+    await before(60, { anew: { points: {} } });
+    const start = await call('POST', '/api/hunts', { cookie, body: { areaId: content.areas[0].id, minutes: 15 }, now });
+    assert.equal(start.status, 201, JSON.stringify(start.data).slice(0, 200));
+    const kept = JSON.parse((await first('SELECT hunt FROM hunt_runs')).hunt);
+    await run("UPDATE characters SET points = '{\"wisdom\":100}' WHERE name = 'Jagna'");
+    const away = await character({ now: now + 60000 });
+    assert.equal(away.giving.anew.when, 'trip');
+    assert.equal((await give({ auto: true }, { now: now + 60000 })).data.error.code, 'busy');
+    // The rest of the game goes on meanwhile.
+    assert.equal((await call('GET', '/api/settlement', { cookie, now: now + 60000 })).data.error?.code === 'points_first', false);
+    const after = now + 3600000;
+    assert.equal((await character({ now: after })).giving.anew.when, 'loot');
+    assert.equal((await call('POST', '/api/camp/collect', { cookie, now: after })).data.error.code, 'loot_first');
+    assert.equal((await give({ auto: true }, { now: after })).data.error.code, 'loot_first');
+    const claimed = await call('POST', '/api/hunts/claim', { cookie, now: after });
+    assert.equal(claimed.status, 200, JSON.stringify(claimed.data).slice(0, 300));
+    assert.equal(claimed.data.report.fights.length, kept.fights.length);
+    assert.equal(claimed.data.report.summary.gold, kept.gold);
+    assert.equal(claimed.data.character.giving.anew.when, 'now');
+    // The report stays to be read.
+    assert.equal((await call('GET', `/api/reports/${claimed.data.report.id}`, { cookie, now: after })).status, 200);
+    assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: content.areas[0].id, minutes: 15 }, now: after })).data.error.code, 'points_first');
+    assert.equal((await give({ auto: true }, { now: after })).status, 200);
+  });
+
+  test('not in the simplified mode: they go by the class without a window, and stay so when it is switched off', async () => {
+    await before(60, { strength: 300 }, ", prefs = '{\"simple\":true}'");
+    const simple = await character();
+    assert.equal(simple.giving.anew, null);
+    assert.equal(simple.freePoints, 0);
+    const { anew, strength } = await stored();
+    assert.equal(strength, 300);
+    assert.ok(sum(anew.points) > 0);
+    const off = await call('POST', '/api/character/simple', { cookie, body: { on: false } });
+    assert.equal(off.data.character.giving.anew, null);
+    assert.equal(off.data.character.freePoints, 0);
+    assert.deepEqual(off.data.character.stats, simple.stats);
+  });
+
+  test('not for a new character, a low one that never gave any, nor in the introduction', async () => {
+    // New: its points wait as after any level.
+    assert.deepEqual(await stored(), { anew: { points: {} } });
+    await run("UPDATE characters SET level = 4 WHERE name = 'Jagna'");
+    const fresh = await character();
+    assert.equal(fresh.giving.anew, null);
+    assert.ok(fresh.freePoints > 0);
+    // From before the change, never given any.
+    await before(4, {});
+    const low = await character();
+    assert.equal(low.giving.anew, null);
+    assert.ok(low.freePoints > 0);
+    // Higher up it is asked all the same.
+    await before(content.statPoints.quietTo + 1, {});
+    assert.equal((await character()).giving.anew.when, 'now');
+    // In the introduction, with points given: they go by the class.
+    await before(3, { wisdom: 8 });
+    await run("UPDATE characters SET tutorial = '[\"welcome\"]' WHERE name = 'Jagna'");
+    const learning = await character();
+    assert.equal(learning.giving.anew, null);
+    assert.equal(learning.freePoints, 0);
+  });
+
+  test('every day the points may wait, and a level brings more', async () => {
+    await before(60, { wisdom: 1 });
+    await give({ auto: true });
+    await run("UPDATE characters SET level = 62 WHERE name = 'Jagna'");
+    const up = await character();
+    const each = up.giving.each;
+    assert.equal(up.freePoints, 2 * each);
+    const spent = await call('POST', '/api/character/points', { cookie, body: { points: { will: each } } });
+    assert.equal(spent.data.character.freePoints, each);
+    // What the sliders show: the numbers with the points beside those of now.
+    const { data } = await call('POST', '/api/character/points/preview', { cookie, body: { points: { vitality: each } } });
+    const hp = data.values.find((one) => one.id === 'maxHp');
+    assert.ok(hp.value > hp.from);
+    assert.equal(hp.from, spent.data.character.maxHp);
+    // „Wyzeruj punkty”, with a Zwój Niepamięci, gives back every point.
+    await run("UPDATE characters SET oblivion_scrolls = 1 WHERE name = 'Jagna'");
+    const reset = await call('POST', '/api/character/points/reset', { cookie });
+    assert.equal(reset.data.character.giving.anew, null);
+assert.equal(reset.data.character.freePoints, up.freePoints + up.stats.reduce((all, stat) => all + stat.sources.character, 0));
+  });
+
+  test('„Rozdawaj punkty automatycznie”: by the class after every level, until it is switched off or the points taken back', async () => {
+    await before(60, { wisdom: 1 });
+    await give({ auto: true });
+    const on = await call('POST', '/api/character/points/auto-always', { cookie, body: { on: true } });
+    assert.equal(on.data.character.giving.auto, true);
+    await run("UPDATE characters SET level = 62 WHERE name = 'Jagna'");
+    const up = await character();
+    assert.equal(up.freePoints, 0);
+    const off = await call('POST', '/api/character/points/auto-always', { cookie, body: { on: false } });
+    assert.equal(off.data.character.giving.auto, false);
+    assert.equal(off.data.character.freePoints, 0);
+    assert.deepEqual(off.data.character.stats, up.stats);
+    await call('POST', '/api/character/points/auto-always', { cookie, body: { on: true } });
+    await run("UPDATE characters SET oblivion_scrolls = 1 WHERE name = 'Jagna'");
+    const back = await call('POST', '/api/character/points/reset', { cookie });
+    assert.equal(back.data.character.giving.auto, false);
+    assert.ok(back.data.character.freePoints > 0);
+  });
+
+  test('the Zaklinaczka changes an affix of a stat outside the class free, once, for two weeks (3338)', async () => {
+    const now = Date.now();
+    await before(60, { wisdom: 1 });
+    await give({ auto: true }, { now });
+    await run("UPDATE characters SET gold = 100 WHERE name = 'Jagna'");
+    const made = generateItem({ baseId: 'aspergillum', level: 40, rarityId: 'epic', area: content.areas[0] }, createRng('gratis'), content);
+    const affixes = made.affixes.map((affix, index) => ({ ...affix, stat: ['perception', 'wisdom'][index] ?? affix.stat }));
+    const id = (await run("INSERT INTO items (character_id, slot, data, created_at) VALUES ((SELECT id FROM characters WHERE name = 'Jagna'), NULL, ?, 0)", JSON.stringify({ ...made, affixes }))).meta.last_row_id;
+    const osada = async (at) => (await call('GET', '/api/settlement', { cookie, now: at })).data.settlement;
+    const { reforge, ...rest } = await osada(now);
+    assert.ok(reforge.freeUntil > now + content.statPoints.freeReforgeDays * DAY - DAY && reforge.freeUntil <= now + (content.statPoints.freeReforgeDays + 1) * DAY, `${reforge.freeUntil - now}`);
+    const shown = reforge.items.find((one) => one.id === id);
+    assert.equal(shown.hints[0].free, true);
+    assert.equal(shown.hints[1].free, undefined);
+    const relation = rest.residents.find((one) => one.service === 'reforge').standing;
+    const ask = (affix, free, at = now) => call('POST', '/api/settlement/reforge', { cookie, now: at, body: { itemId: id, affix, ...(free && { free: true }) } });
+    // The class's own costs as always.
+    assert.equal((await ask(1, true)).data.error.code, 'not_free');
+    const done = await ask(0, true);
+    assert.equal(done.status, 200, JSON.stringify(done.data).slice(0, 300));
+    assert.equal(done.data.gold, 0);
+    assert.equal(done.data.character.gold, 100);
+    const kept = JSON.parse((await first('SELECT data FROM items WHERE id = ?', id)).data);
+    assert.deepEqual(kept.freeReforged, [0]);
+    assert.equal(kept.reforged ?? 0, 0);
+    assert.notEqual(kept.affixes[0].stat, 'perception');
+    assert.deepEqual((await osada(now)).residents.find((one) => one.service === 'reforge').standing, relation);
+    // Once each.
+    assert.equal((await ask(0, true)).data.error.code, 'not_free');
+    // Nothing free after the two weeks.
+    const later = now + (content.statPoints.freeReforgeDays + 2) * DAY;
+    await run("UPDATE items SET data = json_remove(data, '$.freeReforged') WHERE id = ?", id);
+    await run("UPDATE items SET data = json_set(data, '$.affixes[0].stat', 'perception') WHERE id = ?", id);
+    assert.equal((await osada(later)).reforge.freeUntil, undefined);
+    assert.equal((await ask(0, true, later)).data.error.code, 'not_free');
+    assert.notEqual((await ask(0, false, later)).status, 200);
+  });
+});

@@ -611,13 +611,14 @@
     }
   },
   "orders": {
-    "$comment": "Kolejka zleceń (decyzje autora 3139–3143 A i wygląd 3197, 22.12.2026; src/engine/work-orders.js, src/server/work-orders.js, src/server/work-queue.js): places: miejsca w kolejce każdego pracującego, razem z pracą w toku i zleceniami gotowymi do odbioru; hours: na ile godzin naprzód można ustawić kolejkę, czyli reszta pracy w toku i czekające zlecenia razem (autor 22.12.2026: 15 h przy 3 zleceniach, 18 h przy 5 i 24 h przy 8; dłuższych kolejek ustawionych wcześniej gra nie skraca); spaces: kolejne rozszerzenia (miejsca i godziny po zakupie i cena w Punktach Systemu), kupowane po kolei, raz i na stałe. game: słowa jednej minigry dla wszystkich odbieranych zleceń ({button}: przycisk minigry pierwszego z nich, {value}: procent).",
+    "$comment": "Kolejka zleceń (decyzje autora 3139–3143 A i wygląd 3197, 22.12.2026; src/engine/work-orders.js, src/server/work-orders.js, src/server/work-queue.js): places: miejsca w kolejce każdego pracującego, razem z pracą w toku i zleceniami gotowymi do odbioru; hours: na ile godzin naprzód można ustawić kolejkę, czyli reszta pracy w toku i czekające zlecenia razem (autor 22.12.2026: 15 h przy 3 zleceniach, 18 h przy 5 i 24 h przy 8; dłuższych kolejek ustawionych wcześniej gra nie skraca); spaces: kolejne rozszerzenia (miejsca i godziny po zakupie i cena w Punktach Systemu), kupowane po kolei, raz i na stałe. returns: kto kupił miejsca najpóźniej w dniu bought, zanim gra ograniczyła godziny kolejki, do końca dnia until może je oddać za to, co zapłacił (autor 22.12.2026: „Osoby, które kupiły miejsca w kolejce mają zwrot na życzenie przez tydzień”). game: słowa jednej minigry dla wszystkich odbieranych zleceń ({button}: przycisk minigry pierwszego z nich, {value}: procent).",
     "places": 3,
     "hours": 15,
     "spaces": [
       { "places": 5, "hours": 18, "price": 500 },
       { "places": 8, "hours": 24, "price": 500 }
     ],
+    "returns": { "bought": "2026-12-22", "until": "2026-12-30" },
     "game": {
       "kicker": "Kolejka zleceń · jedna minigra dla wszystkich",
       "text": "Stuknij „{button}”, gdy znacznik jest w zielonym polu. Każde trafienie: +5% zdobyczy, trzy trafienia: +20%. Przedmioty i biżuteria dostają większą szansę na wyższą rzadkość.",

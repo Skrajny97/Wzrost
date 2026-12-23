@@ -184,6 +184,12 @@ export function statWeightsOf(key, content, formId = null) {
   /** @type {Record<string, number>} */
   const weights = { ...autoPointsOf(key, content) };
   for (const [from, to] of Object.entries(statAsOf(key, content))) weights[from] = Math.max(weights[from] ?? 0, weights[to] ?? 0);
+  // By the statistics' rule a stat the class or the form grows by itself is
+  // its own even where its suggested spread leaves it out (a Mag's Mądrość,
+  // which strengthens its blows, heals and shields): at least half as
+  // important as the most important one.
+  const grown = content.balance.statRule ? Object.keys((content.evolutionsById?.[formId ?? key] ?? content.classesById[key])?.growth ?? {}) : [];
+  for (const stat of grown) weights[stat] = Math.max(weights[stat] ?? 0, Math.max(0, ...Object.values(weights)) / 2);
   if (summonsFromMana(formId, content)) weights.wisdom = Math.max(weights.wisdom ?? 0, Math.max(0, ...Object.values(weights)) / 2);
   return weights;
 }

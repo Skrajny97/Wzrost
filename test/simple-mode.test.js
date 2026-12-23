@@ -94,7 +94,7 @@ describe('the report in the simplified mode', () => {
   test('the line of the stat points of new levels says they went out by the class (1692 B)', () => {
     const character = { ...newCharacter('warrior'), level: 10, classLevel: 10 };
     const lines = (one) => levelUpMessages(one, { level: 12 }, content).join('\n');
-    const points = String(content.statIds.length * 2);
+    const points = String(content.balance.statRule.pointsPerLevel * 2);
     assert.match(lines(character), new RegExp(`Zdobyto wolne punkty statystyk: \\+${points}`));
     assert.match(lines({ ...character, simple: true }), new RegExp(`Zdobyto punkty statystyk: \\+${points}\\. Rozdały się same według klasy\\.`));
     assert.doesNotMatch(lines({ ...character, simple: true }), /wolne punkty/);

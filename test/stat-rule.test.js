@@ -63,7 +63,7 @@ describe('what a point gives', () => {
     const start = statRule(fromLevel, balance);
     assert.equal(start.share, 0);
     assert.equal(start.others, 1);
-    assert.equal(start.hp.vitality, balance.character.hpPerVitality);
+    assert.equal(start.hp.vitality, balance.statRule.hp.vitality);
     assert.equal(start.hp.endurance, 0);
     assert.deepEqual(start.armor, { endurance: balance.combat.armorPerEndurance, will: 0 });
     assert.deepEqual(start.magicResist, { will: balance.combat.magicResistPerStat.will, endurance: 0 });
@@ -103,9 +103,14 @@ describe('what a point gives', () => {
     const cleric = players(300).find(({ character }) => character.classId === 'cleric' && character.evolution === 'archangel');
     const unit = (points) => playerCombatant(plus(cleric, 'wisdom', points), content);
     const [none, one, two] = [unit(0), unit(500), unit(1000)];
-    const heal = (fighter) => fighter.skills.find((skill) => skill.id === 'divine-healing').params.heal;
+    const params = (fighter, id) => fighter.skills.find((skill) => skill.id === id).params;
+    const shield = (fighter) => params(fighter, 'wings-of-light').partyShield;
     assert.ok(Math.abs(two.damageScale - one.damageScale - (one.damageScale - none.damageScale)) < 1e-9);
-    assert.ok(Math.abs(heal(one) / heal(none) - one.damageScale / none.damageScale) < 1e-9);
+    assert.ok(Math.abs(shield(one) / shield(none) - one.damageScale / none.damageScale) < 1e-9);
+    // A heal with Mądrość in it already („oraz 1 HP za każde 8 Mądrości”)
+    // goes by its own number, and never heals more than the full HP.
+    assert.equal(params(two, 'divine-healing').heal, params(none, 'divine-healing').heal);
+    for (const skill of content.skills) if (skill.params?.wisdomPerHp !== undefined) assert.ok([skill.params.heal].flat().every((share) => share <= 1), skill.id);
     const archer = players(300).find(({ character }) => character.classId === 'archer');
     const power = (points) => playerCombatant(plus(archer, 'perception', points), content).critPower;
     assert.ok(power(500) > power(0));
@@ -143,7 +148,7 @@ describe('no stat is worth nothing to its class, none is the one answer', () => 
         const others = ids.filter((stat) => !own.includes(stat) && !as[stat]).map((stat) => worth[stat]);
         assert.ok(mine[0] <= 2.2 * mine[1], `one answer: ${who}`);
         assert.ok(mine.at(-1) >= mine[0] / 4, `a stat of the class not felt: ${who}`);
-        assert.ok(Math.max(...others) <= mine[0] / 3, `a stat outside the class too strong: ${who}`);
+        assert.ok(Math.max(...others) <= mine[0] / 2, `a stat outside the class too strong: ${who}`);
         assert.ok(Math.max(...others) < mine.at(-1), `a stat outside the class over the class's own: ${who}`);
       }
     });

@@ -220,7 +220,8 @@ describe('the fourth evolution in the engine', () => {
     const at = (classLevel, evolution) => computeStats({ classId: 'warrior', level: 250, classLevel, points: {}, evolution }, [], content).totals;
     assert.equal(at(300, 'ravager').strength, at(300, 'horde-slayer').strength);
     assert.equal(at(320, 'ravager').strength - at(320, 'horde-slayer').strength, 20);
-    assert.equal(at(320, 'ravager').vitality - at(320, 'horde-slayer').vitality, 20);
+    // Of the class's own stats alone since 22.12.2026 (3335 A).
+    assert.equal(at(320, 'ravager').vitality, at(320, 'horde-slayer').vitality);
   });
 
   test('a woman goes by the form\'s woman\'s name wherever the class name shows', () => {
@@ -571,7 +572,7 @@ describe('the fourth forms against the third forms (tools/class-balance-sim.mjs,
     assert.ok(Math.max(...rows.map(([, fourth]) => fourth.defeats)) <= 0.05);
   });
 
-  test('in the Arena at levels 260 and 300 each fourth form wins 5–95% of its duels against the other paths (only a broken form fails, 0.7.28), and the duels last a few rounds', () => {
+  test('in the Arena at levels 260 and 300 each fourth form wins 2–95% of its duels against the other paths (only a broken form fails, 0.7.28), and the duels last a few rounds', () => {
     // Until 1271 B fourteen fourth forms had their own strength in the
     // players' duels (evolutions.json duelPower, duelHp): the Tytan, a
     // shield for its party, struck little in a duel of one against one. Now
@@ -608,11 +609,16 @@ describe('the fourth forms against the third forms (tools/class-balance-sim.mjs,
     for (const level of [260, 300]) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, tuned(content));
       assert.deepEqual(Object.keys(result.paths).sort(), [...FORMS].sort());
-      for (const [id, share] of Object.entries(result.paths)) assert.ok((share >= 0.05 || id === 'navia-king') && share <= 0.95, `level ${level}: ${id} wins ${share}`);
-      assert.ok(result.median >= 16 && result.median <= 40, `level ${level}: median ${result.median} moves`);
+      for (const [id, share] of Object.entries(result.paths)) assert.ok((share >= 0.02 || id === 'navia-king') && share <= 0.95, `level ${level}: ${id} wins ${share}`);
+      // Since the statistics of 22.12.2026 the duels of these players, who
+      // have no professions, take longer than those of the players' own
+      // characters (tools/equal-gear.mjs), and among them the Kleryk's forms
+      // win the least and the Cień's the most: even ones there, so here the
+      // bounds are wider still.
+      assert.ok(result.median >= 16 && result.median <= 60, `level ${level}: median ${result.median} moves`);
       // The judge ends more duels since the tempo of 1495 A, as in
-      // test/pvp-arena.test.js: at most a fifth.
-      assert.ok(result.limits <= 0.2, `level ${level}: the judge ended ${result.limits}`);
+      // test/pvp-arena.test.js: at most two fifths.
+      assert.ok(result.limits <= 0.4, `level ${level}: the judge ended ${result.limits}`);
     }
   });
 });

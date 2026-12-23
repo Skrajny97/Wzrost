@@ -280,13 +280,14 @@
     "statRule": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["pointsPerLevel", "fromLevel", "fullLevel", "others", "levelHpDouble", "hp", "armor", "magicResist"],
+      "required": ["pointsPerLevel", "fromLevel", "fullLevel", "others", "levelHpDouble", "companionLevelHp", "hp", "armor", "magicResist"],
       "properties": {
         "$comment": { "type": "string" },
         "pointsPerLevel": { "type": "integer", "minimum": 1, "description": "Punkty do rozdania za poziom postaci, tyle samo dla każdego." },
         "fromLevel": { "type": "integer", "minimum": 0 },
         "fullLevel": { "type": "integer", "minimum": 1 },
         "others": { "type": "number", "minimum": 0, "maximum": 1, "description": "Za jaką część punktu działa punkt statystyki, którą klasa nie żyje." },
+        "companionLevelHp": { "type": "number", "minimum": 0, "maximum": 1, "description": "Jaką część HP za sam poziom postaci (levelHp klasy) dostaje towarzysz: nie ma profesji, więc cała robiłaby go o wiele twardszym niż przed zmianą (DECISIONS.md, „Statystyki: co robią i kto je daje (22.12.2026)”)." },
         "levelHpDouble": { "type": "integer", "minimum": 1, "description": "Poziom, na którym jeden poziom daje dwa razy tyle HP co na początku (levelHp klasy)." },
         "hp": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
         "armor": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },

@@ -41,7 +41,7 @@
     }
   },
   "character": {
-    "hpBase": 30,
+    "hpBase": 42,
     "hpPerVitality": 5,
     "manaBase": 20,
     "manaPerWisdom": 5
@@ -52,10 +52,11 @@
     "fromLevel": 25,
     "fullLevel": 50,
     "others": 0.1,
-    "levelHpDouble": 300,
-    "hp": { "vitality": 3, "endurance": 1, "will": 1 },
+    "levelHpDouble": 60,
+    "hp": { "vitality": 3.5, "endurance": 1, "will": 1 },
     "armor": { "endurance": 3, "will": 1 },
-    "magicResist": { "will": 2, "endurance": 1 }
+    "magicResist": { "will": 2, "endurance": 1 },
+    "companionLevelHp": 0.25
   },
   "skills": {
     "unlockClassLevel": 10,

@@ -147,6 +147,9 @@ export async function call(method, path, body, { hold = false } = {}) {
     else if (action && state.character && error instanceof ApiError && (error.status === 409 || error.status === 0)) {
       call('GET', '/api/character').catch(() => {});
     }
+    // All the points wait to be given anew first (stat-points.js), and this
+    // page does not know it yet.
+    else if (error instanceof ApiError && error.code === 'points_first' && state.character && state.character.giving?.anew?.when !== 'now') call('GET', '/api/character').catch(() => {});
     throw error;
   }
   chestMoved(data, action && (path.startsWith('/api/chest/') || body?.fromChest === true));

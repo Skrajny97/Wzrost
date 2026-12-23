@@ -31,6 +31,10 @@ export const dateTimeFormat = {
 
 // "2 listopada 2026": a day of the calendar written out, the date of a
 // Date at noon UTC (a key "2026-11-02" as `new Date('2026-11-02T12:00:00Z')`).
+// „11 stycznia”, by the Polish clock.
+export const dayFormat = {
+  format: (date) => format('day', (locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'Europe/Warsaw' })).format(date),
+};
 export const dateFormat = {
   format: (date) => format('date', (locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })).format(date),
 };
@@ -47,6 +51,10 @@ export const formatPrecise = (value) => preciseFormat().format(value);
 // Real money, in grosze, as the page's language writes it with its currency
 // ("4,99 zł", "PLN 4.99"): the price of the Punkty Systemu bought for money.
 export const formatMoney = (grosze, currency) => format(`money:${currency}`, (locale) => new Intl.NumberFormat(locale, { style: 'currency', currency })).format(grosze / 100);
+
+// A purchase in "Twoje zakupy": what the player paid and when; the time
+// alone while Apple has not said its price (payments.js, paidPrice).
+export const purchaseLine = ({ price, currency, paidAt, createdAt }) => [price !== null && formatMoney(price, currency), dateTimeFormat.format(new Date(paidAt ?? createdAt))].filter(Boolean).join(' · ');
 
 // Polish has three plural forms: 1 punkt, 2–4 punkty, 5 punktów (and 12–14
 // punktów). English has two, one and the rest, under the three Polish ones

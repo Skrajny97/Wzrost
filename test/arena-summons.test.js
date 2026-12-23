@@ -162,13 +162,14 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     // with its seventh, so these two go here. Since 0.7.27 (the Licz's
     // skills ×0.9 again, the Pogromca Hord's ×1.1) the poison ends none of
     // its duels against the Pogromca Hord, so the rival here is an Awatar
-    // Żywiołów, whom it ends in 10 of 32 duels.
-    const mage = fighter('mage', LEVEL, 1, null, 'Rywal');
-    assert.equal(mage.character.evolution, 'elemental-avatar');
+    // Żywiołów, whom it ends in 10 of 32 duels. Since the balance of all the
+    // forms (22.12.2026) it ends none of those, so the rival is a Bogobójca.
+    const rival = fighter('shadow', LEVEL, 1, null, 'Rywal');
+    assert.equal(rival.character.evolution, 'godslayer');
     let raised = 0;
-    for (const side of [fighter('shadow', LEVEL, 5, 'poisoned-blade', 'Licz'), fighter('shadow', LEVEL, 6, 'poisoned-blade', 'Licz')]) {
+    for (const side of [fighter('shadow', LEVEL, 0, 'poisoned-blade', 'Licz'), fighter('shadow', LEVEL, 3, 'poisoned-blade', 'Licz')]) {
       for (let seed = 0; seed < 16; seed++) {
-        const { events } = arenaDuel({ attacker: side, defender: mage, seed: `licz-${seed}` }, content).fight;
+        const { events } = arenaDuel({ attacker: side, defender: rival, seed: `licz-${seed}` }, content).fight;
         const at = events.findIndex((event) => event.kind === 'summon' && event.skill === 'risen');
         if (at < 0) continue;
         raised += 1;
@@ -191,7 +192,7 @@ describe('the Cesarz Nawii in the Arena: Wieczny legion', () => {
     assert.equal(foe.character.evolution, 'unstoppable');
     let returns = 0;
     let late = 0;
-    for (let seed = 0; seed < 8; seed++) {
+    for (let seed = 0; seed < 32; seed++) {
       const { events } = arenaDuel({ attacker: cesarz, defender: foe, seed: `cesarz-${seed}` }, content).fight;
       const moves = movesOf(events, 'a0');
       const times = moves.map((move) => move.t);

@@ -434,7 +434,12 @@ export function companionCharacter(companion, content) {
   /** @type {[string, number][]} */
   const levels = (form?.skills ?? companion.skills).map((/** @type {string} */ id) => [id, companionSkillLevel(id, classLevel, content)]);
   const skills = Object.fromEntries(levels.filter(([, level]) => level > 0));
-  return { ...base, points: autoDistribute(base, content), skills, position: cls.position };
+  // The HP of a character's level alone (levelHp, formulas.js) makes up for
+  // the points its class gave until 22.12.2026 and for what Witalność of the
+  // gear and the professions gives less. A companion has no professions, so
+  // it gets a part of it and stays as strong as it was.
+  const levelHpShare = content.balance.statRule?.companionLevelHp;
+  return { ...base, points: autoDistribute(base, content), skills, position: cls.position, ...(levelHpShare !== undefined && { levelHpShare }) };
 }
 
 // The traits' changes, summed: { damage, armor, hp, dodge, crit, speed, will }.
@@ -1046,6 +1051,8 @@ export function companionValues(companion, owner, content, gear = null) {
     /** @type {Record<string, number>} */
     points: Object.fromEntries(content.statIds.map((/** @type {string} */ stat) => [stat, Math.round(totals[stat] ?? 0)])),
     boost: companionBoost(companionClassLevel(at), content),
+    // The share more its Mądrość gives its skills' heals and shields.
+    wisdomForce: unit.wisdomForce ?? 0,
   };
 }
 

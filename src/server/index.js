@@ -33,6 +33,7 @@ import {
 import { acceptChatRules, blockInChat, chatPeople, chatReports, chatSettings, closeChat, deleteChat, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setChatSettings, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
 import { acceptFriend, claimGifts, friendSuggestions, friendsView, inviteFriend, ranking, removeFriend, sendAllGifts, sendGift } from './community.js';
 import { fridaysReady, pickFridayGoods } from './friday-sale.js';
+import { statsByHandSince } from './stat-points.js';
 import { acceptDuel, challengeFriend, declineDuel, getDuel } from './friend-duels.js';
 import { claimReferral, inviterView, referralView } from './referrals.js';
 import { acceptPartyInvite, cancelPartyInvite, declinePartyInvite, getParty, handPartyLead, inviteToParty, kickFromParty, leaveParty, partyHunt } from './parties.js';
@@ -80,6 +81,8 @@ import { appStoreMaintenance, authorPaymentAction, authorPayments, cancelOrder, 
 import { confirmEmail, requestLink } from './email.js';
 import {
   autoPoints,
+  givePointsAnew,
+  setAutoPoints,
   previewPoints,
   characterProfile,
   chooseCharacter,
@@ -119,7 +122,7 @@ import { startFarming } from './farming.js';
 import { startCooking } from './cooking.js';
 import { startMinigame } from './minigame.js';
 import { advanceWorks } from './work-orders.js';
-import { buyPlaces, collectWorks, removeOrders, resumeQueue } from './work-queue.js';
+import { buyPlaces, collectWorks, removeOrders, resumeQueue, returnPlaces } from './work-queue.js';
 import { jewelSettingPower, startJewelcraft, transmuteGemsNow } from './jewelcraft.js';
 import { pushKey, sendNotifications, subscribePush, testPush, unsubscribePush } from './push.js';
 import { claimAllQuests, claimQuest, openChest, rerollQuests } from './quests.js';
@@ -286,6 +289,10 @@ const routes = [
   ['POST', '/api/character/points', spendPoints],
   ['POST', '/api/character/points/auto', autoPoints],
   ['POST', '/api/character/points/preview', previewPoints],
+  // Every point given anew, once, and „Rozdawaj punkty automatycznie”
+  // (stat-points.js), where STATS_BY_HAND is on.
+  ['POST', '/api/character/points/anew', givePointsAnew],
+  ['POST', '/api/character/points/auto-always', setAutoPoints],
   ['POST', '/api/character/points/reset', resetPoints],
   ['POST', '/api/character/simple', setSimpleMode],
   ['POST', '/api/character/appearance', setAppearance],
@@ -414,6 +421,7 @@ const routes = [
   ['POST', '/api/professions/queue/resume', resumeQueue],
   ['POST', '/api/professions/queue/collect', collectWorks],
   ['POST', '/api/professions/queue/places', buyPlaces],
+  ['POST', '/api/professions/queue/places/return', returnPlaces],
   ['POST', '/api/professions/jewel', startJewelcraft],
   ['GET', '/api/professions/jewel/power', jewelSettingPower],
   ['POST', '/api/professions/transmute', transmuteGemsNow],
@@ -972,6 +980,7 @@ async function answer(request, env, url) {
     // in X-Test-Now, so a test of a week runs the same on any day.
     const now = env.TEST_CLOCK === 'on' && request.headers.has('X-Test-Now') ? Number(request.headers.get('X-Test-Now')) : Date.now();
     await fridaysReady(env.DB, now);
+    await statsByHandSince(env.DB, now);
     return await found.route.handler({ request, env, now, params: found.params });
   } catch (error) {
     if (error instanceof ApiError) return errorResponse(error);

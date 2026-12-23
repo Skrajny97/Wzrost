@@ -3650,13 +3650,27 @@ Autor: „Ogólnie co to za jaja są, weź to wszystko ustaw dobrze, bo klasy do
 
 1. **Kto daje punkty.** Poziom postaci: 14 punktów do rozdania, każdemu tyle samo (`balance.statRule.pointsPerLevel`, `pointSources` w `src/engine/stats.js`). Poziom klasy: dwie główne statystyki klasy (`growth` w `data/classes.json` i `data/evolutions.json`), razem 4 punkty, a po kolejnych ewolucjach 5, 6, 7, 8 i 9.
 2. **Statystyki klasy.** To te z podpowiedzi formy i te, które daje jej poziom klasy (`ownStatsOf`). Punkt takiej statystyki działa w całości, każdej innej jak jedna dziesiąta (`others`). Zasoby z wypraw i doświadczenie profesji z pobocznej Siły i Intelektu idą po pełnych punktach, jak dotąd.
-3. **Co daje punkt** (`statRule` w `src/engine/formulas.js`): Witalność 3,5 HP (było 5, także na początku gry, z wyższą podstawą HP), Wytrzymałość 3 pancerza jak dotąd, a do tego 1 odporności na magię i 1 HP, Wola 2 odporności jak dotąd, a do tego 1 pancerza i 1 HP. Resztę HP daje sam poziom postaci: `levelHp` klasy × poziom × (1 + poziom / 60). Łucznik i Cień dostają go najwięcej, bo nie żyją ani Wytrzymałością, ani Wolą.
+3. **Co daje punkt** (`statRule` w `src/engine/formulas.js`): Witalność 3,5 HP (było 5, także na początku gry, z wyższą podstawą HP), Wytrzymałość 3 pancerza jak dotąd, a do tego 1 odporności na magię i 1 HP, Wola 2 odporności jak dotąd, a do tego 1 pancerza i 1 HP. Resztę HP daje sam poziom postaci: `levelHp` klasy × poziom × (1 + poziom / 60). Łucznik i Cień dostają go najwięcej, bo nie żyją ani Wytrzymałością, ani Wolą. Towarzysz dostaje z tego ćwierć (`companionLevelHp`): nie ma profesji ani tylu właściwości, więc z całością miałby na wysokich poziomach nawet trzy razy więcej HP niż dziś.
 4. **Mądrość** wzmacnia ciosy, leczenie i osłony, a **Percepcja** siłę krytyka: o 1% za każdą setną część K poziomu postaci (na 300. poziomie za 60 punktów). Każdy punkt daje tyle samo co poprzedni i żaden niczego nie odbiera (`statForce`). Nie ma ukrytej „zwykłej” liczby punktów, poniżej której postać słabnie. Liczby leczenia i osłon Maga i Kleryka są przez to w danych niższe o tyle, ile zwykle dokłada im Mądrość. Leczenia, które mają Mądrość w opisie („oraz 1 HP za każde 10 Mądrości”), idą po swoich liczbach i nie rosną drugi raz, więc żadne nie leczy ponad pełne HP.
 5. **Szansa na krytyk** postaci rośnie po własnej krzywej, także ponad 50% (`critCurve`, `critChance`). Stwory idą po `critCap`.
 6. **Broń i statystyka główna:** od 50. poziomu dwie trzecie bazy ciosu daje statystyka, a jedną trzecią broń (`combat.statDamage.share`, było po połowie), a krzywe `statDamage` klas są dobrane od nowa, tak że zwykła postać bije tyle co przed zmianą.
 7. **Szybkość.** Wojownik, Mag i Kleryk mieli ją z przypadkowej Zręczności z przedmiotów i profesji. Teraz mają swoją (`ownSpeed`), taką jak średnio mieli. Linia Gladiatora żyje Zręcznością, więc ma szybkość z niej, a nie tę stałą.
 8. **Początek gry bez zmian:** do 25. poziomu wszystko działa jak dawniej, od 50. w całości, a pomiędzy rośnie prosto, tak samo jak zasada o broni.
-9. **Strojenie.** Zwykła postać klasy, z tym, co prawdziwe postacie mają na sobie i z profesji (`tools/equal-gear.mjs`, „z czego jest postać”), jest tak samo silna jak przed zmianą, z różnicą do kilkunastu procent między klasami. Miarą jest to, o ile silniejsza jest postać z trzema przeciętnymi właściwościami jednej statystyki w pojedynkach z każdą formą etapu i na wyprawach. Pilnuje tego `test/stat-rule.test.js`: na poziomach 50, 100, 200, 300 i 400 żaden punkt nie obniża żadnej liczby, najlepsza statystyka daje najwyżej około dwa razy tyle co druga, każda statystyka klasy daje co najmniej ćwierć najlepszej, a obca mniej niż trzecią część najlepszej i mniej niż każda własna.
+9. **Strojenie.** Zwykła postać klasy, z tym, co prawdziwe postacie mają na sobie i z profesji (`tools/equal-gear.mjs`, „z czego jest postać”), jest tak samo silna jak przed zmianą, z różnicą do kilkunastu procent między klasami. Miarą jest to, o ile silniejsza jest postać z trzema przeciętnymi właściwościami jednej statystyki w pojedynkach z każdą formą etapu i na wyprawach. Pilnuje tego `test/stat-rule.test.js`: na poziomach 50, 100, 200, 300 i 400 żaden punkt nie obniża żadnej liczby, najlepsza statystyka daje najwyżej około dwa razy tyle co druga, każda statystyka klasy daje co najmniej ćwierć najlepszej, a obca mniej niż połowę najlepszej i mniej niż każda własna.
+
+## Balans wszystkich form (23.12.2026)
+
+Autor: „klasy na tym samym stopniu ewolucji miały mniej więcej balans na tym samym eq i warunkach, a żeby jednocześnie kolejne formy były wyraźnie silniejsze. Tylko tyle i aż tyle” i „nowe statystyki mają być razem z pełnym balansem wdrażane, także wiesz”. Wchodzi więc w jednym wydaniu ze statystykami (wyżej). Zmieniają się tylko liczby umiejętności i cech, które forma już ma, i to, ile daje jej punkt statystyki, bez nowych mechanik.
+
+1. **Miara.** Prawdziwe postacie z gry, każda w każdej formie swojego etapu, w tym samym ekwipunku i z tymi samymi profesjami, każda para form po kilka razy (`tools/equal-gear.mjs`, tylko sumy dla co najmniej 3 postaci). Przed zmianą klasy wygrywały od 25 do 70% pojedynków, a formy od 18 do 95%. Teraz klasy 45–55%, a formy 40–61%. Na 5. etapie jest za mało postaci na taki pomiar, więc jego liczby pochodzą z modelu, który na niższych etapach myli się średnio o 1–4 punkty.
+2. **Najbardziej odstaje para** Kleryk i Cień na 4. etapie: Kleryk wygrywa 74%. Każda inna para klas na etapach 1–4 mieści się między 34 a 66%. Przed zmianą pary dochodziły do 93%.
+3. **Pierwszy dzień:** postać w tych samych rzeczach ma cios razy wytrzymałość na poziomie 96–113% dzisiejszego w każdej klasie na etapach 1–3.
+4. **Każda forma mocniejsza od poprzedniej** w pojedynku tej samej postaci tuż po ewolucji i na wyprawach (jak silne stwory zniesie przez 4 godziny). Wyjątek w pojedynku: **Król Nawii tuż po ewolucji przegrywa z Liczem**, bo jego Legion ma celowo mniej ruchów i rzadziej wraca. Tak osłabił go autor, więc tych liczb nie ruszamy. Z Niebiańskim Łucznikiem Król Nawii wygrywa teraz mniej więcej co drugi pojedynek.
+5. **Przywołańce Arcydruida** dalej biją o co najmniej jedną piątą mocniej niż Druida, a Pradruida i Ojca Puszczy nie słabiej niż poprzedniej formy (#530, `test/druid-chain.test.js`).
+6. **Duże leczenia Kleryka** (Odnowa, Wielka odnowa, Cudowne i Boskie uzdrowienie, Tchnienie życia) ruszają poniżej 45–55% HP zamiast poniżej 25%, bo w długich walkach przychodziły za późno. Leczą tyle co dotąd albo trochę więcej, najwyżej 100% HP, a Boskie uzdrowienie i Tchnienie życia nie wracają częściej.
+7. **Długość pojedynków.** Postacie z nowymi statystykami są trochę twardsze, więc tempo Areny (`arena.duel.tempo` w `data/settlement.json`) na poziomach 50–250 jest o jedną dziesiątą niższe. Sędzia kończy 58, 60, 45 i 42% pojedynków prawdziwych postaci na etapach 1–4 (było 58, 47, 37 i 46%).
+8. **Słabo rozwinięte postacie.** HP za sam poziom liczy się tak samo z ekwipunkiem i bez niego, więc postać bez profesji i dobrych właściwości jest twardsza niż dotąd: na poziomach 30–60 omdlewa rzadziej. Wśród takich postaci Cień wygrywa więcej, a Kleryk mniej niż wśród rozwiniętych. Przed zmianą ta różnica była podobna.
+9. **Testy** pojedynków z modelowymi postaciami bez profesji (`test/pvp-arena.test.js` i testy ewolucji) łapią już tylko formę zupełnie zepsutą.
 
 ## Kolejka zleceń: na ile godzin naprzód (22.12.2026)
 
@@ -3667,6 +3681,47 @@ Gracz zaproponował w komentarzu do „Co nowego?”, żeby cała kolejka miała
 3. **Dłuższe kolejki ustawione wcześniej zostają.** Nowe zlecenie dodasz do takiej, gdy zostanie w niej mniej godzin niż limit.
 4. **Pierwsza praca** może trwać tyle, na ile pozwala jej profesja.
 5. **Okno „Więcej miejsc”** mówi też, na ile godzin naprzód ustawisz kolejkę po zakupie.
+6. **Zwrot kupionych miejsc.** Autor: „Osoby, które kupiły miejsca w kolejce mają zwrot na życzenie przez tydzień”. Kto kupił miejsca najpóźniej 22.12.2026, może je oddać do końca 30.12.2026 (`orders.returns` w `data/professions.json`). Przycisk „Oddaj kupione miejsca” stoi w kolejce, pod „Więcej miejsc”. Szczegóły rozstrzygnięte przy budowie:
+   - Oddaje się wszystkie kupione miejsca naraz, za tyle Punktów Systemu, ile kosztowały. Kolejka ma znowu 3 miejsca i 15 godzin, a zlecenia, które już w niej czekają, zostają.
+   - Wracające Punkty liczą się znowu jako kupione, w takiej liczbie, jaką dały pakiety tej postaci. Kto kupił pakiet tylko dla miejsc, może więc oddać także pakiet, na zwykłych zasadach.
+   - Oddane miejsca można kupić jeszcze raz, ale już bez prawa do takiego zwrotu.
+
+## Rozdawanie punktów od nowa (3335 A, 3338, 3339, 23.12.2026, wyłączone do wydania z balansem)
+
+Autor: „klasa daje tylko swoje główne statystyki, a resztę rozdaje gracz” (wariant B), „Każdy zostanie oczywiście poproszony przy wejściu o rozdysponowanie statystyk raz jeszcze - suwakami lub automatycznie”, „Nie może być "Później", po prostu to okno musi się wyświetlić przy pierwszej sytuacji, w której nie trwa żadna wyprawa.”, „Nie no, powinna być blokowana rozgrywka całkiem, bo sobie ludzie będą psuć rozgrywkę.” i „nowe statystyki mają być razem z pełnym balansem wdrażane, także wiesz”. Przyjął okna (3339), suwaki (3329), wygląd na co dzień (3331), 14 punktów za poziom postaci (3335 A) i dwa tygodnie darmowej zmiany afiksów (3338).
+
+1. **Jeden przełącznik.** Wszystko z tej sekcji działa tylko tam, gdzie `STATS_BY_HAND` jest „on” (`wrangler.jsonc`), a włącza się je w wydaniu z balansem. Wyłączone: gra jest taka jak dotąd.
+2. **Prośba.** Gdy nie trwa żadna wyprawa, okno wypełnia ekran. Do wyboru „Rozdaj według klasy” (jedno stuknięcie) i „Rozdam samodzielnie” (suwaki). Nie ma „Później” ani krzyżyka. „Zatwierdź” działa dopiero, gdy nie został ani jeden punkt. W zasięgu są tylko FAQ, Ustawienia i wylogowanie.
+3. **Blokada na serwerze** (`pointsFirst` w `src/server/stat-points.js`): do rozdania punktów serwer odmawia wszystkiego poza postacią, kontem, FAQ, raportami i samym rozdaniem, więc okna nie obejdzie się z pominięciem strony. Punkty rozdaje się raz: serwer liczy sumę, a drugie rozdanie (druga karta, drugie urządzenie) nie przejdzie.
+4. **Trwająca wyprawa kończy się po staremu.** Jej walki są policzone i zapisane przy wyruszeniu (`hunt_runs`). W jej trakcie widać linię „Po tej wyprawie rozdasz punkty na nowo.”, a reszta gry działa. Gdy wyprawa się skończy, serwer przyjmuje już tylko odbiór łupów. Potem można obejrzeć raport, a w miejscu „Wyrusz ponownie” stoi „Rozdaj punkty na nowo”.
+5. **Dawne punkty zostają w bazie** obok nowych (`characters.points`, nowe w `anew`), bez nowej kolumny i migracji: tabela postaci nie ma już miejsca na kolumny.
+6. **Nikt nie ma mniej.** Kto po zmianie miałby mniej punktów niż przed nią (klasa dużo wyżej niż postać), dostaje różnicę do rozdania (`pointsMissing`, stara zasada w `data/stat-points.json`).
+
+**Nasze wybory** (brakujące szczegóły):
+
+7. **Tryb uproszczony:** punkty idą według klasy bez okna, tak jak zawsze w tym trybie.
+8. **Bez okna:** nowa postać, postać do 20. poziomu, która nigdy nie rozdała punktów (czekają jak po każdym poziomie), i postać w trakcie wprowadzenia (jej punkty idą według klasy, żeby okno nie przerwało początku gry).
+9. **Nieobecni gracze:** dopóki właściciel nie wejdzie do gry, jego postać na Arenie, w Gildii i w Bramie Wypraw walczy z punktami rozłożonymi według klasy.
+10. **Każda postać konta** ma swoje okno, gdy się nią pierwszy raz zagra. Prace w Profesjach, które już trwają, idą dalej. Nową nazwę w miejsce niedozwolonej zmienia się przed punktami.
+11. **Liczby pod suwakami** pokazują przy rozdawaniu od nowa różnicę wobec podziału według klasy, bo do tej chwili postać liczy się właśnie tak.
+12. **Czekające darmowe zerowanie po ewolucji** przepada razem z rozdaniem od nowa: to było to samo.
+
+**Opisy statystyk po pomiarach (3353 A–F, przyjęte 23.12.2026).** Autor przyjął sześć zmian w opisach z 3335 i 3336:
+
+- **A.** Mądrość: „Twoje ciosy, leczenie i osłony są mocniejsze. Masz też więcej many.” Wzmacnia także zwykłe ciosy.
+- **B.** Wytrzymałość i Wola dają też trochę HP.
+- **C.** Dwie trzecie ciosu zależy od statystyki, a jedna trzecia od broni (było po połowie). Mówi o tym nowe pytanie w FAQ.
+- **D.** Punkt statystyki spoza klasy liczy się w jednej dziesiątej, tak samo w każdej z nich.
+- **E.** Podpowiedź Kleryka i linii Wielkiego Inkwizytora: Wytrzymałość 1 i Wola 1 zamiast Wytrzymałości 2.
+- **F.** Wojownik, Mag i Kleryk mają stałą szybkość swojej klasy, więc ich opis Zręczności mówi już tylko o unikach.
+
+**Liczby na kartach umiejętności (23.12.2026).** Mądrość podnosi w walce leczenie, tarcze, odbicie i premie pieśni (`WISE` w `src/engine/combatant.js`), więc karty muszą to mówić. W Umiejętnościach postaci i na stronie towarzysza stoją prawdziwe liczby z jego Mądrością, na tym poziomie umiejętności i na następnym (`skillView`). Karta ewolucji i Drzewko ewolucji nie dotyczą żadnej postaci, więc mają liczbę bazową i zdanie „Mądrość jeszcze to wzmacnia.”. Leczenie i tarcze poniżej 10% mają jedno miejsce po przecinku, bo przy 2% na ruch zaokrąglenie ukryłoby całą Mądrość.
+
+Krótkie zdania są w `data/stat-points.json`, a pełne opisy w `data/stats.json`, od razu po polsku i po angielsku. Liczby i zasadę wprowadza osobna zmiana silnika (`balance.statRule`), która wchodzi w tym samym wydaniu.
+
+**Na co dzień:** Statystyki mają najpierw statystyki klasy, a pod nimi pozostałe z dopiskiem, że dają tylko mały dodatek. „Rozdaj suwakami” otwiera te same suwaki, a punkty mogą tu poczekać. „Rozdawaj punkty automatycznie” (na początku wyłączone) rozdaje je po każdym poziomie według klasy. „Wyzeruj punkty” wyłącza to rozdawanie, bo inaczej punkty rozeszłyby się od razu z powrotem.
+
+**Zaklinaczka (3338):** „Przez dwa tygodnie każdy może za darmo zmienić u Zaklinaczki afiksy statystyk spoza swojej klasy, każdy raz.” Dwa tygodnie liczą się od pierwszej chwili z włączonym przełącznikiem (zapisanej w `server_settings`) do końca czternastego dnia po niej, a datę końca widać u Zaklinaczki. Statystyki klasy to jej dwie główne i te z podpowiedzi. W rzeczach towarzysza liczy się jego klasa. Darmowa zmiana nie podnosi ceny następnej i nie daje relacji, żeby nie opłacało się nią nabijać. Dotyczy też rzeczy zdobytych w tych dwóch tygodniach.
 
 ## Eksploracja i Targowisko: list gończy i ikony ekwipunku (22.12.2026)
 
@@ -3841,6 +3896,7 @@ Napisane i sprawdzone na zastępczych serwerach Google i Apple, bez konta Apple.
 7. **Darmowe zakupy testerów** (TestFlight i recenzent Apple) dają prawdziwe punkty, najwyżej 6 zakupów na konto. Zwrócony też się liczy, bo jego punkty mogły być już wydane. Są oznaczone (`sandbox`), nie liczą się do limitów i po premierze można je cofnąć.
 8. **Regulaminy i polityka** (3271 A, 3273 A, 3274 B, 22.12.2026). Przyjęte zmiany czekają w `legal/iphone/changes.json` jako pary „było, będzie”, a wdrożenie wstawia je na strony (`tools/legal-pages.mjs`) dopiero, gdy `IPHONE_TEXTS` w `wrangler.jsonc` ma dwie daty: ogłoszenia i wejścia, co najmniej 14 dni później. To osobny przełącznik, bo logowanie, powiadomienia i zakupy włączą się wcześniej, na próbę u autora, a ogłoszenie ma przyjść dopiero po niej. Do dnia wejścia Regulamin pokazuje nowe punkty na liście pod datą, a stare zostają na miejscu.
 9. **Regulamin zakupu na iPhonie** to osobna, krótsza strona tylko z zasadami Apple (`/zakupy-iphone`, `/purchases-iphone`). Prowadzi do niej ekran zakupu w aplikacji, a po ogłoszeniu także jedno zdanie w Regulaminie zakupu i Pomoc. Zakup zapisuje, którą jej wersję przyjął gracz (`appTermsVersion`). Sprzedaż dla wszystkich bez ogłoszonych zmian zatrzymuje wdrożenie.
+10. **Cena u Apple jest inna niż w `data/payments.json`** (22.12.2026: 250 Punktów za 6,00 zł albo 1,49 EUR zamiast 6,09 zł). Serwer nie porównuje kwoty ani waluty: przyjmuje zakup, gdy Apple go potwierdzi. „Twoje zakupy”, w aplikacji i w przeglądarce, pokazują kwotę, którą pobrało Apple, a dopóki jej nie znamy, sam czas (`paidPrice` w `src/server/payments.js`). Limity i zestawienia autora liczą dalej cenę pakietu z gry.
 
 ## Aplikacja na iPhone’a: czego nie pokazuje (22.12.2026)
 
@@ -3955,6 +4011,7 @@ Autor: „strasznie dużo scrolluje się w wyprawach - one wyglądają ładnie, 
    - Sprawdzone w przeglądarce na 390, 1366 i 1920 px: całe wprowadzenie od pierwszej karty do końca oraz późniejsze kwestie o Szybkim Polowaniu, Trudnej wyprawie, Przymierzu i porażce.
 9. **Powrót do długich ekranów:** `EXPLORE_COMPACT` w `wrangler.jsonc` (włączone w grze i na wersji testowej, w testach tylko tam, gdzie test o to prosi).
 10. **Pliki:** `src/client/explore-compact.js` (układ), `src/client/screens/combat.js` (`compactPlace`, `compactRunning`, `compactLands`, `compactTrip`, `compactLand`, `compactRest`), `src/client/screens/report.js` (`renderCompact`), `src/client/styles.css` (klasy `ex-`), `test/explore-compact.test.js`.
+11. **Długie nazwy miejsc (0.8.61).** Na telefonie co piąte miejsce ma nazwę w dwóch wierszach (np. Skraj Wiatrołomów), a gdy pod suwakiem stała jeszcze podpowiedź („Za łatwe miejsce: mało doświadczenia”), ekran przewijał się na 390 × 844 o 26–30 px. Ekran miejsca ma teraz do szerokości 480 px mniejsze puste odstępy. Obraz, napisy, przyciski i kwadraty mają te same rozmiary i są na swoich miejscach. Na 360 × 800 i 390 × 844 mieści się też nazwa w dwóch wierszach razem z zagrożeniem w dwóch wierszach i podpowiedzią. Z paskiem listu gończego (88 px) ekran miejsca, którego list dotyczy, nadal przewija się na 390 × 844 o 35–85 px (przedtem 71–127), a na 430 × 932 już wcale.
 
 ## Tło sceny Walki we wszystkich krainach (0.8.46, 22.12.2026)
 
