@@ -45789,6 +45789,14 @@ button.siege-tag {
   text-align: center;
 }
 
+/* The bag to pick from stands first in its sheet, with no title over it:
+   it starts under the sheet's close button (.sheet-close: 44 px high, 8 px
+   from the top), with the same 8 px of air below it. Before, its frame
+   covered the button and took its taps (23.12.2026). */
+.sheet-body > .chamber-bag {
+  margin-top: 40px;
+}
+
 /* The bag to pick from: the items the Komora does not take dimmed. */
 .chamber-bag-off .slot {
   opacity: 0.35;
