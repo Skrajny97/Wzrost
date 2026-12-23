@@ -331,13 +331,13 @@ function autoScrap() {
     });
   return h(
     'section',
-    { class: 'craft-auto', 'aria-label': t('Automatyczna rozbiórka') },
+    { class: 'oak-choice', 'aria-label': t('Automatyczna rozbiórka') },
     h('h3', { class: 'section-title', text: t('Automatyczna rozbiórka') }),
     h('p', { class: 'craft-note', text: t('Wybierz rzadkości. Takie łupy z eksploracji trafią od razu na stół, a nie do plecaka.') }),
     h(
       'div',
-      { class: 'craft-auto-kinds' },
-      auto.rarities.map(({ id, name, color, takes }) => h('button', { type: 'button', class: `craft-auto-kind${chosen.has(id) ? ' is-on' : ''}`, 'aria-pressed': String(chosen.has(id)), disabled: !takes && !chosen.has(id), vars: { '--rarity': color }, text: name, onClick: toggle(id) })),
+      { class: 'oak-choice-kinds' },
+      auto.rarities.map(({ id, name, color, takes }) => h('button', { type: 'button', class: `oak-choice-kind${chosen.has(id) ? ' is-on' : ''}`, 'aria-pressed': String(chosen.has(id)), disabled: !takes && !chosen.has(id), vars: { '--rarity': color }, text: name, onClick: toggle(id) })),
     ),
   );
 }

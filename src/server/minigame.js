@@ -8,6 +8,7 @@ import { MINIGAME_KINDS, minigameChallenge, minigameHits, minigameLine, minigame
 import { content } from './content.js';
 import { avatarAsked, avatarWorkOf, requirePlayer, workOf } from './characters.js';
 import { ApiError, json, readJson } from './http.js';
+import { leafOf } from './oak.js';
 import { endedWorks } from './work-queue.js';
 
 // Whether a work has a mini-game: the works of MINIGAME_KINDS, but an order
@@ -28,6 +29,8 @@ export const minigameWork = (ended) => {
   return played.find(({ activity }) => typeof begunAt(activity) === 'number') ?? played[0] ?? null;
 };
 const begunAt = (activity) => JSON.parse(activity.options ?? '{}').minigame?.at;
+// The tries more its game began with (the oak's Czwarta próba, oak.js).
+const moreTries = (activity) => JSON.parse(activity.options ?? '{}').minigame?.more ?? 0;
 
 // POST /api/minigame { avatar? } or { all: true }: the mini-game of the work
 // that ended, the character's or, with `avatar`, the Awatar's (true) or the
@@ -49,20 +52,22 @@ export async function startMinigame(context) {
   const { table, same } = workOf(one?.order ? { ...player, order: one.order } : player, avatar);
   const db = context.env.DB;
   let at = begunAt(activity);
+  let more = moreTries(activity);
   if (typeof at !== 'number') {
     // Two starts at once keep the first one's time.
     await db
       .prepare(`UPDATE ${table} SET options = json_set(COALESCE(options, '{}'), '$.minigame', json(?)) WHERE ${same} AND json_extract(COALESCE(options, '{}'), '$.minigame') IS NULL`)
-      .bind(JSON.stringify({ at: context.now }), player.row.id, activity.started_at)
+      .bind(JSON.stringify({ at: context.now, ...(leafOf(player.row, 'fourth-try') > 0 && { more: leafOf(player.row, 'fourth-try') }) }), player.row.id, activity.started_at)
       .run();
-    const stored = await db.prepare(`SELECT json_extract(options, '$.minigame.at') AS at FROM ${table} WHERE ${same}`).bind(player.row.id, activity.started_at).first();
+    const stored = await db.prepare(`SELECT json_extract(options, '$.minigame.at') AS at, json_extract(options, '$.minigame.more') AS more FROM ${table} WHERE ${same}`).bind(player.row.id, activity.started_at).first();
     if (typeof stored?.at !== 'number') throw new ApiError(409, 'no_minigame', 'Ta praca nie ma minigry.');
     at = stored.at;
+    more = stored.more ?? 0;
   }
   const own = rules.kinds[activity.kind];
   // One game for several works says so, and speaks of all they bring.
   const words = all?.length > 1 ? { ...own, ...content().orders.game, text: content().orders.game.text.replace('{button}', own.button) } : own;
-  return json({ minigame: { kind: activity.kind, at, ...minigameChallenge(activity.seed, content()), pause: rules.pause, ...words, shares: rules.shares, rarity: rules.rarity, texts: rules.texts, ...(all?.length > 1 && { works: all.length }) } });
+  return json({ minigame: { kind: activity.kind, at, ...minigameChallenge(activity.seed, content(), more), pause: rules.pause, ...words, shares: rules.shares, rarity: rules.rarity, texts: rules.texts, ...(all?.length > 1 && { works: all.length }) } });
 }
 
 // The hits of the claim's mini-game (`played`: { taps }, ms after the game
@@ -76,15 +81,15 @@ export function minigameHitsOf(activity, played, now) {
   // A page from 0.3.93 on stands the marker still after each tap (1022)
   // and says so; one from before does not.
   const pause = played.pause === content().minigame.pause ? content().minigame.pause : 0;
-  return minigameHits(played.taps, minigameChallenge(activity.seed, content()), now - at, content(), pause);
+  return minigameHits(played.taps, minigameChallenge(activity.seed, content(), moreTries(activity)), now - at, content(), pause);
 }
 
 // What those hits give a work: null without a game, or for a work that has
 // none, else the hits, what they give (minigameResult) and the report's
-// line.
-export function minigameOf(activity, hits) {
+// line; `game`: the work whose game it was, where one counts for several.
+export function minigameOf(activity, hits, game = activity) {
   if (hits === null || !hasMinigame(activity)) return null;
-  const result = minigameResult(activity.kind, hits, content());
+  const result = minigameResult(activity.kind, hits, content(), moreTries(game));
   return { ...result, line: minigameLine(result, content()) };
 }
 export const minigameOutcome = (activity, played, now) => minigameOf(activity, minigameHitsOf(activity, played, now));

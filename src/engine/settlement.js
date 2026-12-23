@@ -533,17 +533,21 @@ export const orderLevelGold = (level, weekly, content) =>
 // (rerollOrder): never its good again, nor its finer materials of quality,
 // while the character can be asked for anything else.
 /**
- * @param {{ character: Character, reputation?: Record<string, number>, seed: string, weekly?: boolean, avoid?: { kind: string, key: string } | null }} options
+ * @param {{ character: Character, reputation?: Record<string, number>, seed: string, weekly?: boolean, avoid?: { kind: string, key: string } | null, kinds?: string[] | null, extra?: boolean }} options
  * @param {Content} content
  */
-export function drawOrder({ character, reputation = {}, seed, weekly = false, avoid = null }, content) {
+export function drawOrder({ character, reputation = {}, seed, weekly = false, avoid = null, kinds = null, extra = false }, content) {
   const { orders } = content.settlement;
   const rng = createRng(seed);
   const all = orderGoods(character, content);
   /** @param {{ kind: string, key: string }} good */
   const avoided = (good) => avoid !== null && good.kind === avoid.kind && good.key === avoid.key;
   const others = all.filter((good) => !avoided(good));
-  const goods = others.length > 0 ? others : all;
+  const open = others.length > 0 ? others : all;
+  // The kinds the player chose (`kinds`, the oak's Zlecenia po Twojemu),
+  // while the character knows a good of one of them.
+  const wished = kinds ? open.filter((good) => kinds.includes(good.kind)) : [];
+  const goods = wished.length > 0 ? wished : open;
   if (goods.length === 0) return null;
   const brotherhoods = content.settlement.brotherhoods.filter((/** @type {Record<string, any>} */ one) => goods.some((good) => one.goods.includes(good.kind)));
   const brotherhood = rng.pick(brotherhoods);
@@ -575,7 +579,7 @@ export function drawOrder({ character, reputation = {}, seed, weekly = false, av
   // From the special standing a brotherhood's order may be special
   // (question 82): more reputation and Punkty Systemu for the same goods
   // and gold, so it never pays for buying them.
-  const special = !weekly && reached(reputation[brotherhood.id] ?? 0, orders.special.from, content) && rng.chance(orders.special.chance);
+  const special = !weekly && !extra && reached(reputation[brotherhood.id] ?? 0, orders.special.from, content) && rng.chance(orders.special.chance);
   return {
     kind,
     key,
@@ -596,8 +600,25 @@ export function drawOrder({ character, reputation = {}, seed, weekly = false, av
     ...((kind === 'craft' || kind === 'jewel') && { level: character.level }),
     ...(weekly && { weekly: true }),
     ...(special && { special: true }),
+    ...(extra && { extra: true }),
   };
 }
+
+// What the privileges of the brotherhoods' oak (Teren Bractw, 3369) change
+// on the board: `more` slots and `weeklyMore` orders of the week, whose
+// orders (`extra`) give everything but Punkty Systemu, the `kinds` of goods
+// the player asked for, and `smaller`, the share of herbs, crops and
+// potions an order asks for, for the same gold.
+/** @typedef {{ more?: number, weeklyMore?: number, kinds?: string[] | null, smaller?: number }} BoardOak */
+const SMALLER = ['herb', 'crop', 'potion'];
+
+// An order asking for the smaller count, with the whole one it pays for
+// (`full`, orderGold).
+/**
+ * @param {Record<string, any>} order
+ * @param {BoardOak} oak
+ */
+const lighter = (order, { smaller = 0 }) => (smaller > 0 && !order.full && SMALLER.includes(order.kind) ? { ...order, count: Math.ceil(order.count * smaller), full: order.count } : order);
 
 // An empty board: every slot waiting for its first order now.
 export const emptyBoard = () => ({ slots: [], weekly: null, delivered: 0, turn: 0 });
@@ -612,22 +633,25 @@ export const emptyBoard = () => ({ slots: [], weekly: null, delivered: 0, turn: 
  * @param {number} end
  * @param {number} now
  * @param {Content} content
+ * @param {BoardOak} [oak]
  * @returns {number}
  */
-export function ordersBefore(stored, end, now, content) {
+export function ordersBefore(stored, end, now, content, oak = {}) {
   const { orders } = content.settlement;
   const refill = orders.refillMinutes * 60000;
   /** @type {Record<string, any>} */
   const board = { ...emptyBoard(), ...stored };
   let count = 0;
-  for (let index = 0; index < orders.open; index += 1) {
+  for (let index = 0; index < orders.open + (oak.more ?? 0); index += 1) {
     const slot = board.slots[index] ?? { readyAt: now };
     const from = slot.order ? now : Math.max(slot.readyAt ?? now, now);
     if (from < end) count += Math.ceil((end - from) / refill);
   }
   const { key } = questPeriod('weekly', now, content);
-  const week = board.weekly?.period === key ? board.weekly : null;
-  if (!week || (!week.done && week.order)) count += 1;
+  for (const field of weeklies(oak)) {
+    const week = board[field]?.period === key ? board[field] : null;
+    if (!week || (!week.done && week.order)) count += 1;
+  }
   return count;
 }
 
@@ -640,13 +664,14 @@ export function ordersBefore(stored, end, now, content) {
  * @param {Record<string, any> | null | undefined} stored
  * @param {number} now
  * @param {Content} content
+ * @param {BoardOak} [oak]
  * @returns {number}
  */
-export function ordersReady(stored, now, content) {
+export function ordersReady(stored, now, content, oak = {}) {
   /** @type {Record<string, any>} */
   const board = { ...emptyBoard(), ...stored };
   let count = 0;
-  for (let index = 0; index < content.settlement.orders.open; index += 1) {
+  for (let index = 0; index < content.settlement.orders.open + (oak.more ?? 0); index += 1) {
     const slot = board.slots[index] ?? { readyAt: now };
     if (slot.order || (slot.readyAt ?? now) <= now) count += 1;
   }
@@ -661,19 +686,20 @@ export function ordersReady(stored, now, content) {
 // character's.
 /**
  * @param {Record<string, any> | null | undefined} stored
- * @param {{ character: Character, reputation: Record<string, number>, seed: string }} options1
+ * @param {{ character: Character, reputation: Record<string, number>, seed: string, oak?: BoardOak }} options1
  * @param {number} now
  * @param {Content} content
  */
-export function settleBoard(stored, { character, reputation, seed }, now, content) {
+export function settleBoard(stored, { character, reputation, seed, oak = {} }, now, content) {
   const { orders } = content.settlement;
   /** @type {Record<string, any>} */
   const board = { ...emptyBoard(), ...stored };
   const term = orders.expireDays * 86400000;
   let turn = board.turn ?? 0;
   /** @type {Record<string, any>[]} */
-  const slots = Array.from({ length: orders.open }, (_, index) => board.slots[index] ?? { readyAt: now });
-  const settled = slots.map((first) => {
+  const slots = Array.from({ length: orders.open + (oak.more ?? 0) }, (_, index) => board.slots[index] ?? { readyAt: now });
+  const { kinds = null } = oak;
+  const settled = slots.map((first, index) => {
     let slot = first;
     // The terms gone by since an order went, while nobody looked: each
     // would draw an order only for it to go, so the last term's is drawn at
@@ -691,7 +717,7 @@ export function settleBoard(stored, { character, reputation, seed }, now, conten
       }
       if (slot.order || slot.readyAt > now) return slot;
       turn += 1;
-      const order = drawOrder({ character, reputation, seed: `${seed}:order:${turn}` }, content);
+      const order = drawOrder({ character, reputation, seed: `${seed}:order:${turn}`, kinds, extra: index >= orders.open }, content);
       if (!order) {
         turn -= skipped;
         return skipped > 0 ? { readyAt: gone } : slot;
@@ -703,14 +729,22 @@ export function settleBoard(stored, { character, reputation, seed }, now, conten
   const { key } = questPeriod('weekly', now, content);
   // A later week's order stays as it is (laterPeriod in quests.js): a request
   // still of the week gone draws no order of its own over it.
-  const weekly =
-    laterPeriod(board.weekly?.period, key) || (board.weekly?.period === key && (board.weekly.done || !board.weekly.order || !outdated(board.weekly.order, character, content)))
-      ? board.weekly
-      : { period: key, order: drawOrder({ character, reputation, seed: `${seed}:weekly:${key}`, weekly: true }, content), done: false };
+  const weekOf = (/** @type {Record<string, any> | null} */ week, /** @type {Record<string, any>} */ draw) => {
+    const kept =
+      laterPeriod(week?.period, key) || (week?.period === key && (week.done || !week.order || !outdated(week.order, character, content)))
+        ? /** @type {Record<string, any>} */ (week)
+        : { period: key, order: drawOrder({ character, reputation, weekly: true, kinds, ...draw, seed: draw.seed }, content), done: false };
+    return kept.order ? { ...kept, order: lighter(freshStory(kept.order, content), oak) } : kept;
+  };
+  const weekly = weekOf(board.weekly, { seed: `${seed}:weekly:${key}` });
+  const { weeklyMore: _, ...rest } = board;
   return {
-    ...board,
-    slots: settled.map((slot) => (slot.order ? { ...slot, order: freshStory(slot.order, content) } : slot)),
-    weekly: weekly.order ? { ...weekly, order: freshStory(weekly.order, content) } : weekly,
+    ...rest,
+    slots: settled.map((slot) => (slot.order ? { ...slot, order: lighter(freshStory(slot.order, content), oak) } : slot)),
+    weekly,
+    // A second of the week, for another good than the first (the oak's
+    // Drugie zlecenie tygodnia).
+    ...((oak.weeklyMore ?? 0) > 0 && { weeklyMore: weekOf(board.weeklyMore ?? null, { seed: `${seed}:weekly-more:${key}`, extra: true, avoid: weekly.order }) }),
     turn,
   };
 }
@@ -831,13 +865,22 @@ export function craftedFor(items, baseId, count, content, least = 0, mark = 'cra
     .slice(0, count);
 }
 
-// The order of a slot, or the week's, by its id (`weekly` for the week's).
+// The ids of the week's orders, with the board's field of each: the week's,
+// and the second one of the oak's privilege.
+/** @type {Record<string, string>} */
+export const WEEKLY = { weekly: 'weekly', 'weekly-more': 'weeklyMore' };
+/** @param {unknown} orderId */
+export const isWeekly = (orderId) => typeof orderId === 'string' && Object.hasOwn(WEEKLY, orderId);
+/** @param {BoardOak} oak */
+const weeklies = (oak) => ((oak.weeklyMore ?? 0) > 0 ? ['weekly', 'weeklyMore'] : ['weekly']);
+
+// The order of a slot, or the week's, by its id (WEEKLY for the week's).
 /**
  * @param {Record<string, any>} board
  * @param {string} orderId
  */
 export const findOrder = (board, orderId) =>
-  orderId === 'weekly' ? (board.weekly && !board.weekly.done ? board.weekly.order : null) : board.slots.find((/** @type {Record<string, any>} */ slot) => slot.order?.id === orderId)?.order ?? null;
+  isWeekly(orderId) ? (board[WEEKLY[orderId]] && !board[WEEKLY[orderId]].done ? board[WEEKLY[orderId]].order : null) : board.slots.find((/** @type {Record<string, any>} */ slot) => slot.order?.id === orderId)?.order ?? null;
 
 // Why an order cannot be delivered now, or null.
 /**
@@ -863,7 +906,7 @@ export function deliverBlock(board, orderId, stocks, content) {
  */
 export function orderGold(order, sellBonus, content) {
   if (!['herb', 'potion', 'material', 'fish', 'crop', 'dish', 'mineral'].includes(order.kind)) return order.gold;
-  const scrap = goodPrice(order, content) * (1 + sellBonus) * order.count;
+  const scrap = goodPrice(order, content) * (1 + sellBonus) * (order.full ?? order.count);
   // The level's reward (#404) on top of whichever is more; an order drawn
   // before it has none.
   const levelGold = order.levelGold ?? 0;
@@ -882,6 +925,8 @@ export function orderGold(order, sellBonus, content) {
  */
 export function orderSystemPoints(order, weekly, content) {
   const { orders } = content.settlement;
+  // None of the oak's extra ones.
+  if (order.extra) return 0;
   return weekly ? orders.systemPoints.weekly : order.special ? orders.special.systemPoints : 0;
 }
 
@@ -903,15 +948,17 @@ export function orderSystemPoints(order, weekly, content) {
 export function deliverOrder(board, orderId, now, content, sellBonus = 0, week = null) {
   const { orders } = content.settlement;
   const order = findOrder(board, orderId);
-  const weekly = orderId === 'weekly';
-  const delivered = board.delivered + (weekly ? 0 : 1);
-  const systemPoints = orderSystemPoints(order, weekly, content) + (!weekly && delivered % orders.systemPoints.every === 0 ? orders.systemPoints.points : 0);
+  const weekly = isWeekly(orderId);
+  // The oak's extra orders count for no Punkty Systemu either.
+  const counts = !weekly && !order.extra;
+  const delivered = board.delivered + (counts ? 1 : 0);
+  const systemPoints = orderSystemPoints(order, weekly, content) + (counts && delivered % orders.systemPoints.every === 0 ? orders.systemPoints.points : 0);
   return {
     board: {
       ...board,
       delivered,
       slots: weekly ? board.slots : board.slots.map((/** @type {Record<string, any>} */ slot) => (slot.order?.id === orderId ? { readyAt: now + orders.refillMinutes * 60000 } : slot)),
-      weekly: weekly ? { ...board.weekly, done: true } : board.weekly,
+      ...(weekly && { [WEEKLY[orderId]]: { ...board[WEEKLY[orderId]], done: true } }),
     },
     take: { kind: order.kind, key: order.key, count: order.count, ...(order.level && { level: order.level }) },
     gold: orderGold(order, sellBonus, content),
@@ -953,22 +1000,22 @@ export function orderRerolls(board, now, content) {
 /**
  * @param {Record<string, any>} board
  * @param {unknown} orderId
- * @param {{ character: Character, reputation: Record<string, number>, seed: string }} owner
+ * @param {{ character: Character, reputation: Record<string, number>, seed: string, oak?: BoardOak }} owner
  * @param {number} now
  * @param {Content} content
  * @returns {Record<string, any> | null}
  */
-export function rerollOrder(board, orderId, { character, reputation, seed }, now, content) {
+export function rerollOrder(board, orderId, { character, reputation, seed, oak = {} }, now, content) {
   const { orders } = content.settlement;
   const rerolls = orderRerolls(board, now, content);
-  const old = orderId === 'weekly' ? null : board.slots.find((/** @type {Record<string, any>} */ slot) => slot.order && slot.order.id === orderId)?.order;
+  const old = isWeekly(orderId) ? null : board.slots.find((/** @type {Record<string, any>} */ slot) => slot.order && slot.order.id === orderId)?.order;
   if (!old || rerolls.left === 0) return null;
   const turn = (board.turn ?? 0) + 1;
-  const order = drawOrder({ character, reputation, seed: `${seed}:order:${turn}`, avoid: old }, content);
+  const order = drawOrder({ character, reputation, seed: `${seed}:order:${turn}`, avoid: old, kinds: oak.kinds, extra: old.extra === true }, content);
   if (!order) return null;
   return {
     ...board,
-    slots: board.slots.map((/** @type {Record<string, any>} */ slot) => (slot.order?.id === orderId ? { order: { id: turn, ...order, expiresAt: now + orders.expireDays * 86400000 } } : slot)),
+    slots: board.slots.map((/** @type {Record<string, any>} */ slot) => (slot.order?.id === orderId ? { order: { id: turn, ...lighter(order, oak), expiresAt: now + orders.expireDays * 86400000 } } : slot)),
     turn,
     rerolls: { day: rerolls.day, count: rerolls.used + 1 },
   };
@@ -983,7 +1030,7 @@ export function rerollOrder(board, orderId, { character, reputation, seed }, now
  * @param {Content} content
  */
 export function rejectOrder(board, orderId, now, content) {
-  if (orderId === 'weekly' || !findOrder(board, orderId)) return null;
+  if (isWeekly(orderId) || !findOrder(board, orderId)) return null;
   const readyAt = now + content.settlement.orders.refillMinutes * 60000;
   return { ...board, slots: board.slots.map((/** @type {Record<string, any>} */ slot) => (slot.order?.id === orderId ? { readyAt } : slot)) };
 }

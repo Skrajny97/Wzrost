@@ -121,7 +121,7 @@ export async function collectWorks(context) {
       const there = order ? current.orders.find((one) => one.id === order.id) : workBy(current, avatar);
       if (!there || there.seed !== activity.seed) break;
       try {
-        const done = await FINISH[activity.kind](db, order ? { ...current, order: there } : current, now, { avatar, minigame: minigameOf(activity, hits) });
+        const done = await FINISH[activity.kind](db, order ? { ...current, order: there } : current, now, { avatar, minigame: minigameOf(activity, hits, game?.activity) });
         // A work the game can no longer finish gave back what it took and
         // made no report.
         if (done) reports.push({ id: done.id, createdAt: now, ...done.report });

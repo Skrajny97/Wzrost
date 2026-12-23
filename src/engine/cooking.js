@@ -188,9 +188,10 @@ export const mealStrength = (portions, content) => Math.min(portions, content.co
 /**
  * @param {number} portions
  * @param {Content} content
+ * @param {number} [longer] How many times longer, with the oak's Syta potrawa (3369).
  * @returns {number}
  */
-export const mealMinutes = (portions, content) => Math.round((content.cooking.meal.minutes * portions) / mealStrength(portions, content));
+export const mealMinutes = (portions, content, longer = 1) => Math.round(((content.cooking.meal.minutes * portions) / mealStrength(portions, content)) * longer);
 
 // The meals a dish makes, of one portion up to the most eaten at once
 // (meal.most): each one's name and bonus in words, how many times its
@@ -199,11 +200,12 @@ export const mealMinutes = (portions, content) => Math.round((content.cooking.me
 /**
  * @param {Dish} dish
  * @param {Content} content
+ * @param {number} [longer]
  */
-export const mealStacks = (dish, content) =>
+export const mealStacks = (dish, content, longer = 1) =>
   Array.from({ length: content.cooking.meal.most }, (_, index) => {
     const strength = mealStrength(index + 1, content);
-    return { name: mealName(dish, strength, content), bonus: mealBonusText(dish, content, strength), strength, minutes: mealMinutes(index + 1, content) };
+    return { name: mealName(dish, strength, content), bonus: mealBonusText(dish, content, strength), strength, minutes: mealMinutes(index + 1, content, longer) };
   });
 
 // The meal a character has eaten, as the row keeps it, or null once it is
@@ -227,9 +229,31 @@ export function mealOf(stored, content) {
  * @param {string} dishId
  * @param {Content} content
  * @param {number} [portions]
+ * @param {number} [longer]
  * @returns {Meal}
  */
-export const freshMeal = (dishId, content, portions = 1) => ({ dish: dishId, left: mealMinutes(portions, content), portions });
+export const freshMeal = (dishId, content, portions = 1, longer = 1) => ({ dish: dishId, left: mealMinutes(portions, content, longer), portions });
+
+// The dishes that may go along as the second one (the oak's Druga potrawa,
+// 3369 C): those with no bonus to gold or XP.
+/** @param {Dish} dish */
+export const sideDish = (dish) => dish.bonuses.every((bonus) => bonus.kind !== 'gold' && bonus.kind !== 'xp');
+
+// The second dish at work, as the row keeps it beside the meal (`side`),
+// or null; it goes on when the meal is used up before it.
+/**
+ * @param {unknown} stored
+ * @param {Content} content
+ * @returns {Meal | null}
+ */
+export const sideMealOf = (stored, content) => mealOf(/** @type {Record<string, any> | null} */ (typeof stored === 'string' ? JSON.parse(stored) : stored)?.side ?? null, content);
+
+// The meal and the second dish as the row keeps them, or null for neither.
+/**
+ * @param {Meal | null} meal
+ * @param {Meal | null} side
+ */
+export const mealWithSide = (meal, side) => (meal || side ? { ...meal, ...(side && { side }) } : null);
 
 // An exploration of `minutes` setting out with the meal: what it gets
 // (`bonus`: the dish's bonuses and how many times they work, as
@@ -292,11 +316,13 @@ export function mealLine(hunt, content) {
 // rarer item's points stop at 99.9% (items.js, rollRarity), and a card's
 // chance comes to 85% at most (a champion's 25%, 3 × 80% more).
 /**
- * @param {{ bonuses?: Bonus[], portions?: number, share: number } | null | undefined} meal
+ * @param {{ bonuses?: Bonus[], portions?: number, share: number, side?: { bonuses?: Bonus[], portions?: number, share: number } | null } | null | undefined} meal
  * @returns {{ xp: number, gold: number, materials: number, rare: number, cards: number, resources: number, chests: number }}
  */
 export function mealEffects(meal) {
-  const effects = { xp: 0, gold: 0, materials: 0, rare: 0, cards: 0, resources: 0, chests: 0 };
+  // With a second dish (`side`), both of them together.
+  /** @type {{ xp: number, gold: number, materials: number, rare: number, cards: number, resources: number, chests: number }} */
+  const effects = meal?.side ? mealEffects(meal.side) : { xp: 0, gold: 0, materials: 0, rare: 0, cards: 0, resources: 0, chests: 0 };
   if (!meal) return effects;
   const share = Math.min(1, Math.max(0, meal.share));
   const portions = meal.portions ?? 1;

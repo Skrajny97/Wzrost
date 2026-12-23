@@ -198,6 +198,9 @@ export async function sellSheet(goods, numbers, { send, pieces = goods.count, ag
     return line;
   };
   const untilLine = fold('until', t('Do kiedy'), until, picker.element);
+  // Do skutku, a privilege of the brotherhoods' oak: until somebody buys it.
+  const keep = numbers.keep ? h('input', { type: 'checkbox', class: 'avoid-rare-box', id: 'market-keep' }) : null;
+  const keepLine = keep && h('label', { class: 'mk-keep', for: 'market-keep' }, keep, h('span', { text: t('Wystawiaj automatycznie do czasu sprzedania') }));
   const wholeValue = h('span', { class: 'ex-line-value' });
   const wholeLine = fold('whole', t('Taniej za całość'), wholeValue, whole.element);
   if (whole.input.value) whole.element.hidden = false;
@@ -279,6 +282,7 @@ export async function sellSheet(goods, numbers, { send, pieces = goods.count, ag
         ...(single ? { itemId: goods.item.id ?? goods.itemId } : { key: goods.key, count }),
         ...(split ? { piecePrice: gold, buyNow: range(whole.input, whole.name.textContent, true) } : way === 'auction' ? { startPrice: gold, buyNow: range(instant.input, instant.name.textContent, true) } : { startPrice: gold, buyNow: gold }),
         hours: picker.read(),
+        ...(keep?.checked && { keep: true }),
       };
     } catch (error) {
       toast(error.message);
@@ -300,6 +304,7 @@ export async function sellSheet(goods, numbers, { send, pieces = goods.count, ag
     gets,
     warn,
     h('div', { class: 'mk-under' }, untilLine, picker.element, stack && wholeLine, stack && whole.element),
+    keepLine,
     h('div', { class: 'mk-buttons' }, button),
   );
   amount?.tell();

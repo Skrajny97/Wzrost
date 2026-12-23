@@ -171,8 +171,8 @@ import { ascendAtEnchantress } from './ascension.js';
 import { aimPlace, answerAsk, brewAtPlace, buildPlace, careAtPlace, chooseAtPlace, chooseHutWay, cureAtPlace, feedPlace, gatherPlace, getOak, getPlace, giveAtPlace, hearAtPlace, keepAtOak, loadWagon, sendOnRoad, sendPerson, settleTrouble, supperAtPlace, takeAtOak, talkAtPlace, teachAtPlace, welcomeAtPlace } from './brotherhood-place.js';
 import { claimBrotherhoodChapter, getBrotherhoods, getHuntingGround, huntOnHuntingGround } from './brotherhoods.js';
 import { exchangeByContract, getContracts, orderByContract, sellByContract } from './contracts.js';
-import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, recallCompanion, unequipCompanion, upgradeCompanionItem } from './settlement.js';
-import { claimWanted, dropWanted, rerollWanted, takeWanted } from './wanted.js';
+import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, chooseOrderKinds, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, recallCompanion, unequipCompanion, upgradeCompanionItem } from './settlement.js';
+import { claimWanted, dropWanted, chooseWantedLand, rerollWanted, takeWanted } from './wanted.js';
 import { buyFromTanner, sellToTanner, stitchAtTanner } from './tannery.js';
 import { claimResidentPresent, giveToResident } from './resident-gifts.js';
 import { skipWithTimePoints } from './time.js';
@@ -497,6 +497,7 @@ const routes = [
   ['POST', '/api/brotherhoods/contracts/exchange', exchangeByContract],
   ['POST', '/api/settlement/reject', rejectSettlementOrder],
   ['POST', '/api/settlement/reroll', rerollSettlementOrder],
+  ['POST', '/api/settlement/wishes', chooseOrderKinds],
   ['POST', '/api/settlement/reforge', reforgeAtEnchantress],
   ['POST', '/api/settlement/reforge/choose', chooseReforged],
   ['POST', '/api/settlement/hermit', hermitService],
@@ -505,6 +506,7 @@ const routes = [
   ['POST', '/api/settlement/wanted/drop', dropWanted],
   ['POST', '/api/settlement/wanted/claim', claimWanted],
   ['POST', '/api/settlement/wanted/reroll', rerollWanted],
+  ['POST', '/api/settlement/wanted/land', chooseWantedLand],
   ['POST', '/api/settlement/hire', hireCompanion],
   ['POST', '/api/settlement/redraw', redrawCandidates],
   ['POST', '/api/settlement/stable', buyMount],

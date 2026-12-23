@@ -167,6 +167,8 @@ import {
   cardMatchesLeft,
   casinoDay,
   fightsLeft,
+  drawRumor,
+  rumorToday,
 } from '../engine/index.js';
 import { mountView } from '../engine/stable.js';
 import { say } from '../engine/text.js';
@@ -204,7 +206,7 @@ import { companionsKey, woundedWaiting } from './hunts.js';
 import { cultivationBusy, cultivationPlace, cultivationView } from './cultivation.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { partyOf, partyRemoval } from './parties.js';
-import { leafOf, oakNotes, oakView } from './oak.js';
+import { boardOak, leafOf, oakNotes, oakView } from './oak.js';
 import { anvilDiscountOf, anvilPlusOf, giftOf, rankGoodsOf, sellBonusWith, sellTermsWith, tableMoreOf } from './perks.js';
 import { bagHerbs, bagMinerals, bagPantry, bagPotions, mealView, professionsView } from './professions-view.js';
 import { scrollById, scrollsOf } from './scroll-goods.js';
@@ -847,10 +849,14 @@ async function settleGreenhouseCollector(db, player, now) {
     const state = JSON.parse(row.fortress ?? '{}');
     const herbalism = professionState(JSON.parse(row.professions ?? '{}'), content().gathering.profession).level;
     const levels = campLevels(player.buildings, now, content());
-    const taken = greenhouseCollectorTakes(levels, state.greenhouse, herbalism, now, row.collector_at, content().camp.collector.everySeconds * 1000, content(), rankGoodsOf(row, 'herbalists'));
-    if (!taken) return;
-    const fortress = JSON.stringify({ ...state, greenhouse: { ...state.greenhouse, since: taken.since } });
-    const herbs = JSON.stringify(addCounts(JSON.parse(row.herbs ?? '{}'), { [taken.herb]: taken.count }));
+    const takes = (store, share) => greenhouseCollectorTakes(levels, store, herbalism, now, row.collector_at, content().camp.collector.everySeconds * 1000, content(), rankGoodsOf(row, 'herbalists'), share);
+    const taken = takes(state.greenhouse, 1);
+    // And the second herb, with the oak's privilege (oak.js).
+    const slow = leafOf(row, 'second-herb');
+    const second = slow > 0 ? takes(state.greenhouse?.second, slow) : null;
+    if (!taken && !second) return;
+    const fortress = JSON.stringify({ ...state, greenhouse: { ...state.greenhouse, ...(taken && { since: taken.since }), ...(second && { second: { ...state.greenhouse.second, since: second.since } }) } });
+    const herbs = JSON.stringify([taken, second].filter(Boolean).reduce((all, one) => addCounts(all, { [one.herb]: one.count }), JSON.parse(row.herbs ?? '{}')));
     const result = await db
       .prepare('UPDATE characters SET fortress = ?, herbs = ?, version = version + 1 WHERE id = ? AND version = ?')
       .bind(fortress, herbs, row.id, row.version)
@@ -1113,14 +1119,14 @@ export const knowingCharacter = (row) => ({ ...engineCharacter(row), met: JSON.p
 // rewrite every sentence at each change of the language. The page gets it
 // in its own language (orderView in settlement.js).
 export function settlementBoard(row, stored, now) {
-  return settleBoard(stored.board, { character: knowingCharacter(row), reputation: stored.reputation, seed: `${row.id}:settlement` }, now, contentIn('pl'));
+  return settleBoard(stored.board, { character: knowingCharacter(row), reputation: stored.reputation, seed: `${row.id}:settlement`, oak: boardOak(row) }, now, contentIn('pl'));
 }
 
 // The board with one order drawn anew by its die (rerollOrder in the
 // engine), drawn as the board's orders are: for the character as it is,
 // from its seed, in Polish. Null when that order cannot be drawn anew.
 export function settlementReroll(row, stored, board, orderId, now) {
-  return rerollOrder(board, orderId, { character: knowingCharacter(row), reputation: stored.reputation, seed: `${row.id}:settlement` }, now, contentIn('pl'));
+  return rerollOrder(board, orderId, { character: knowingCharacter(row), reputation: stored.reputation, seed: `${row.id}:settlement`, oak: boardOak(row) }, now, contentIn('pl'));
 }
 
 // Whether an order on the board, the week's included, can be delivered
@@ -1141,8 +1147,29 @@ function settlementWaiting(row, items, now, parcels = 0) {
   if (standingWaiting(row)) return true;
   const board = settlementBoard(row, { board: stored.board ?? null, reputation: stored.reputation ?? {} }, now);
   const goods = settlementGoods(row, items, now);
-  const weekly = board.weekly && !board.weekly.done ? board.weekly.order : null;
-  return [...board.slots.map((slot) => slot.order), weekly].some((order) => order && goodStock(order, goods, content()) >= order.count);
+  const weekly = [board.weekly, board.weeklyMore].map((week) => (week && !week.done ? week.order : null));
+  return [...board.slots.map((slot) => slot.order), ...weekly].some((order) => order && goodStock(order, goods, content()) >= order.count);
+}
+
+// Today's rumor of an elite or a champion: the one the Karczma or the
+// beggar's song told, or with the oak's Ślad elity (oak.js) the day's own,
+// told by nobody (`song`, so the Karczma still tells it over a mug).
+export function rumorOf(row, stored, now) {
+  const told = rumorToday(stored.rumor, now, content());
+  if (told || leafOf(row, 'elite-mark') === 0 || !settlementOpen(row)) return told;
+  const drawn = drawRumor({ character: engineCharacter(row), seed: `${row.id}:settlement` }, now, content());
+  return drawn && { ...drawn, song: true };
+}
+
+// What the page tells of the oak's privileges (oakView), with that place.
+const withMark = (oak, row, now) => oak && { ...oak, mark: eliteMark(row, now) };
+
+// The place on the map with the oak's Ślad elity, while an exploration there
+// still meets the elite and the champion more often today; null otherwise.
+function eliteMark(row, now) {
+  if (leafOf(row, 'elite-mark') === 0) return null;
+  const rumor = rumorOf(row, JSON.parse(row.settlement ?? '{}'), now);
+  return rumor && !rumor.used ? rumor.areaId : null;
 }
 
 // Whether a brotherhood's reward for a new standing (593 A and B) waits in
@@ -1187,7 +1214,7 @@ export function questContext(player, now) {
     // How many orders the Osada's board can still give before each period
     // ends: no quest asks for more (quests.js, questOptions); and how many
     // wait on it now: a day's quest is drawn only for those.
-    ...(settlementOpen(player.row) && { ordersLeft: ordersLeft(player.row, now), ordersReady: ordersReady(JSON.parse(player.row.settlement ?? '{}').board, now, content()) }),
+    ...(settlementOpen(player.row) && { ordersLeft: ordersLeft(player.row, now), ordersReady: ordersReady(JSON.parse(player.row.settlement ?? '{}').board, now, content(), boardOak(player.row)) }),
     ...activitiesLeft(player, now),
     seed: player.row.id,
     createdAt: player.row.created_at,
@@ -1197,7 +1224,7 @@ export function questContext(player, now) {
 /** @returns {Record<string, number>} */
 function ordersLeft(row, now) {
   const { board } = JSON.parse(row.settlement ?? '{}');
-  return Object.fromEntries(QUEST_PERIODS.map((periodId) => [periodId, ordersBefore(board, questPeriod(periodId, now, content()).endsAt, now, content())]));
+  return Object.fromEntries(QUEST_PERIODS.map((periodId) => [periodId, ordersBefore(board, questPeriod(periodId, now, content()).endsAt, now, content(), boardOak(row))]));
 }
 
 // The activities of the quests' activity kinds (`activity` in quests.json)
@@ -1585,6 +1612,9 @@ function blessingView(player, levels, now, building) {
   return {
     fights: plan.fights,
     choices: building.blessings,
+    // All three at once, once a week, with the oak's privilege (oak.js):
+    // whether they wait this week; null without it.
+    all: leafOf(player.row, 'two-blessings') > 0 ? { waits: oakNotes(player.row).blessings !== questPeriod('weekly', now, content()).key } : null,
     canChoose: !today,
     current: blessing?.left > 0 ? { kind: blessing.kind, left: blessing.left, today } : null,
   };
@@ -1596,12 +1626,17 @@ function greenhouseView(player, levels, now) {
   if (!fortressOn() || greenhouseHours(levels, content()) <= 0) return null;
   const herbalism = professionState(JSON.parse(player.row.professions ?? '{}'), content().gathering.profession).level;
   const { greenhouse } = JSON.parse(player.row.fortress ?? '{}');
-  const store = greenhouseStore(levels, greenhouse, herbalism, now, content(), rankGoodsOf(player.row, 'herbalists'));
+  const storeOf = (state, share) => greenhouseStore(levels, state, herbalism, now, content(), rankGoodsOf(player.row, 'herbalists'), share);
+  const shown = (store) => store && { herb: store.herb, name: content().herbsById[store.herb].name, perDay: store.perDay, limit: store.limit, capacity: store.capacity, amount: store.amount, since: store.since };
+  const slow = leafOf(player.row, 'second-herb');
   return {
     // As hours in the Zagajnik (greenhouseGroveHours): what the page says.
     hours: greenhouseGroveHours(levels, content()),
     herbs: knownHerbs(herbalism, content()).map((herb) => ({ id: herb.id, name: herb.name })),
-    current: store && { herb: store.herb, name: content().herbsById[store.herb].name, perDay: store.perDay, limit: store.limit, capacity: store.capacity, amount: store.amount, since: store.since },
+    current: shown(storeOf(greenhouse, 1)),
+    // The second herb of the oak's privilege, how many times slower it grows,
+    // or null without it (oak.js).
+    second: slow > 0 ? { slower: Math.round(1 / slow), current: shown(storeOf(greenhouse?.second, slow)) } : null,
   };
 }
 
@@ -2491,7 +2526,7 @@ export function characterView(player, now) {
     // (stable.js in the engine), or null.
     mount: settlementOn() ? mountView(JSON.parse(row.settlement ?? '{}'), content()) : null,
     // What the brotherhoods' oak gives outside the glade (oak.js), or null.
-    oak: oakView(row, now),
+    oak: withMark(oakView(row, now), row, now),
     // A short mark of the companions who would go along on an exploration
     // now, for the Walka screen to ask for the threat again when they
     // change (companionsKey in hunts.js), or null for none.

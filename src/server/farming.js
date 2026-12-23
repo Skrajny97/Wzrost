@@ -12,6 +12,7 @@ import { avatarMark, questsNow, requireWorker, workOf } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { raced } from './atomic.js';
 import { ApiError, readJson } from './http.js';
+import { leafOf } from './oak.js';
 import { perkOf } from './perks.js';
 import { addTo, alreadyClaimed, beginWork, requireProfessions, workClaim, workClaimFailed, workGains } from './professions.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
@@ -36,7 +37,8 @@ export async function startFarming(context) {
   requireOpen(player, content().professionsById[farming.profession]);
   const { level } = professionState(JSON.parse(player.row.professions ?? '{}'), farming.profession);
   const plots = body.plots;
-  const count = plotCount(level, content());
+  // One more with the oak's Nowa grządka (oak.js).
+  const count = plotCount(level, content()) + leafOf(player.row, 'more-beds');
   if (!Array.isArray(plots) || plots.length === 0 || plots.length > count) throw new ApiError(400, 'invalid_plots', 'Obsiej grządki na swoim polu.');
   const known = new Set(knownCrops(level, content()).map((crop) => crop.id));
   for (const id of plots) {

@@ -148,7 +148,7 @@ export function bagPantry(row) {
       description: good.description,
       count: pantry[good.id],
       price: good.price,
-      ...(good.group === 'dish' && { bonus: mealBonusText(good, content()), stacks: mealStacks(good, content()) }),
+      ...(good.group === 'dish' && { bonus: mealBonusText(good, content()), stacks: mealStacks(good, content(), leafOf(row, 'hearty-meal') || 1) }),
     }));
 }
 
@@ -173,7 +173,8 @@ export function mealView(row) {
     bonus: mealBonusText(dish, content(), mealStrength(meal.portions, content())),
     portions: meal.portions,
     left: meal.left,
-    minutes: mealMinutes(meal.portions, content()),
+    // Twice as long with the oak's Syta potrawa (oak.js).
+    minutes: Math.max(meal.left, mealMinutes(meal.portions, content(), leafOf(row, 'hearty-meal') || 1)),
     swap: { title: texts.swapTitle[0], text: texts.swapText[0], eat: texts.swapEat[0], note: texts.swapNote[0] },
   };
 }
@@ -445,7 +446,7 @@ function cookingView(level, row) {
     maxMinutes: cooking.maxMinutes,
     // The most dishes one cooking holds, as the brewing's.
     cap: cookCap(level, content(), faster),
-    mealMinutes: cooking.meal.minutes,
+    mealMinutes: cooking.meal.minutes * (leafOf(row, 'hearty-meal') || 1),
     about: cooking.about.map((_, index) => say(cooking, 'about', index)),
     mastery: masteryText(cooking, cooking.texts, level),
     dishes: content().dishes.map((dish) =>
@@ -474,14 +475,16 @@ function cookingView(level, row) {
 // on its own, and how many are in the Spiżarnia) or hidden by the System.
 function farmingView(level, row) {
   const { farming } = content();
+  const more = leafOf(row, 'more-beds');
   const pantry = pantryOf(row);
   return {
     professionId: farming.profession,
     place: farming.place,
     minutes: farmingMinutes(content()),
     spread: farming.spread,
-    plots: plotCount(level, content()),
-    plotLevels: farming.plots,
+    // One more, and so on every level, with the oak's Nowa grządka (oak.js).
+    plots: plotCount(level, content()) + more,
+    plotLevels: more > 0 ? farming.plots.map((tier) => ({ ...tier, plots: tier.plots + more })) : farming.plots,
     stages: farming.texts.stages,
     about: farming.about.map((_, index) => say(farming, 'about', index)),
     mastery: masteryText(farming, farming.texts, level),

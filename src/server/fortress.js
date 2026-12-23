@@ -35,6 +35,7 @@ import { bagCapacityOf, bagPlaces, characterView, engineCharacter, equippedItems
 import { herbsOf } from './professions-view.js';
 import { atomically, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
+import { leafOf, oakNotes, withOakNotes } from './oak.js';
 import { rankGoodsOf } from './perks.js';
 
 const HOUR = 3600000;
@@ -98,15 +99,19 @@ export async function chooseBlessing(context) {
   const plan = fortressOn() ? blessingPlan(campLevels(player.buildings, now, content()), content()) : null;
   if (!plan) throw new ApiError(409, 'no_altar', 'Błogosławieństwo daje Ołtarz Systemu w Warowni.');
   const altar = content().buildings.find((building) => building.effect.kind === 'blessing');
-  const choice = altar.blessings.find((one) => one.id === body.kind);
+  // All three at once, once a week, with the oak's privilege (oak.js).
+  const week = questPeriod('weekly', now, content()).key;
+  const all = body.kind === 'all' && leafOf(player.row, 'two-blessings') > 0 && oakNotes(player.row).blessings !== week;
+  const choice = all ? { id: 'all' } : altar.blessings.find((one) => one.id === body.kind);
   if (!choice) throw new ApiError(400, 'invalid_blessing', 'Nie ma takiego błogosławieństwa.');
   const row = player.row;
   const state = stateOf(row);
   const day = questPeriod('daily', now, content()).key;
   if (samePeriod(state.blessing?.day, day)) throw new ApiError(409, 'blessed_today', 'Dzisiejsze błogosławieństwo już wybrane. Następne po północy.');
   const blessing = { day, kind: choice.id, bonus: plan.bonus, left: plan.fights };
-  const result = await context.env.DB.prepare('UPDATE characters SET fortress = ?, version = version + 1 WHERE id = ? AND version = ?')
-    .bind(JSON.stringify({ ...state, blessing }), row.id, row.version)
+  const settlement = all ? JSON.stringify(withOakNotes(JSON.parse(row.settlement ?? '{}'), { blessings: week })) : row.settlement;
+  const result = await context.env.DB.prepare('UPDATE characters SET fortress = ?, settlement = ?, version = version + 1 WHERE id = ? AND version = ?')
+    .bind(JSON.stringify({ ...state, blessing }), settlement, row.id, row.version)
     .run();
   if (result.meta.changes !== 1) throw new ApiError(409, 'character_changed', 'Postać zmieniła się w międzyczasie. Spróbuj jeszcze raz.');
   return json({ character: characterView(await loadPlayer(context.env.DB, session.userId), now) }, 201);
@@ -127,9 +132,11 @@ async function saveGreenhouse(context, row, state, herbs) {
 // What the store holds, all of it into the bag, where herbs take no places
 // (the author, 29.11.2026: „zioła muszą przestać zajmować miejsce w
 // plecaku”): the herbs after, the count taken, and the store's new start.
-function harvest(player, levels, state, now) {
-  const store = greenhouseStore(levels, state.greenhouse, herbalismOf(player.row), now, content(), rankGoodsOf(player.row, 'herbalists'));
-  if (!store || store.amount < 1) return { herbs: herbsOf(player.row), taken: 0, since: state.greenhouse?.since ?? now, store };
+// With `share` the second herb's, of the oak's privilege (oak.js).
+function harvest(player, levels, state, now, share = 1) {
+  const kept = share < 1 ? state.greenhouse?.second : state.greenhouse;
+  const store = greenhouseStore(levels, kept, herbalismOf(player.row), now, content(), rankGoodsOf(player.row, 'herbalists'), share);
+  if (!store || store.amount < 1) return { herbs: herbsOf(player.row), taken: 0, since: kept?.since ?? now, store };
   const taken = store.amount;
   return { herbs: addCounts(herbsOf(player.row), { [store.herb]: taken }), taken, since: greenhouseSince(store, taken, now), store };
 }
@@ -147,10 +154,19 @@ export async function chooseGreenhouseHerb(context) {
     throw new ApiError(400, 'unknown_herb', 'Szklarnia hoduje tylko zioła znane z Zielarstwa.');
   }
   const state = stateOf(row);
-  const { herbs, taken } = harvest(player, levels, state, now);
-  await saveGreenhouse(context, row, { ...state, greenhouse: { herb: body.herb, since: now } }, herbs);
+  // `second`: the herb beside it, slower, with the oak's privilege (oak.js).
+  const second = body.second === true;
+  const slow = leafOf(row, 'second-herb');
+  if (second && slow === 0) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  if (body.herb === (second ? state.greenhouse?.herb : slow > 0 && state.greenhouse?.second?.herb)) throw new ApiError(409, 'grows_already', 'To zioło już tu rośnie.');
+  const { herbs, taken } = harvest(player, levels, state, now, second ? slow : 1);
+  const next = { herb: body.herb, since: now };
+  await saveGreenhouse(context, row, { ...state, greenhouse: second ? { ...state.greenhouse, second: next } : { ...next, ...(state.greenhouse?.second && { second: state.greenhouse.second }) } }, herbs);
   return json({ collected: taken, character: characterView(await loadPlayer(context.env.DB, session.userId), now) }, 201);
 }
+
+// A request's body, {} where it has none.
+const optionalJson = async (request) => ((request.headers.get('Content-Type') ?? '').startsWith('application/json') ? readJson(request) : {});
 
 // "Zbierz": the herbs grown, all into the bag.
 export async function collectGreenhouse(context) {
@@ -159,9 +175,13 @@ export async function collectGreenhouse(context) {
   const levels = campLevels(player.buildings, now, content());
   const row = player.row;
   const state = stateOf(row);
-  const { herbs, taken, since, store } = harvest(player, levels, state, now);
+  // „Zbierz” of the second herb too (`second`), with the oak's privilege.
+  const second = (await optionalJson(context.request)).second === true;
+  const slow = leafOf(row, 'second-herb');
+  if (second && slow === 0) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  const { herbs, taken, since, store } = harvest(player, levels, state, now, second ? slow : 1);
   if (!fortressOn() || !store || store.amount < 1) throw new ApiError(409, 'nothing_grown', 'W Szklarni nic jeszcze nie urosło.');
-  await saveGreenhouse(context, row, { ...state, greenhouse: { ...state.greenhouse, since } }, herbs);
+  await saveGreenhouse(context, row, { ...state, greenhouse: { ...state.greenhouse, ...(second ? { second: { ...state.greenhouse.second, since } } : { since }) } }, herbs);
   return json({ collected: { herb: store.herb, name: content().herbsById[store.herb].name, count: taken }, character: characterView(await loadPlayer(context.env.DB, session.userId), now) });
 }
 

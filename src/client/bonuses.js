@@ -37,7 +37,9 @@ export function bonusList(character) {
   // Pełne juki, the privilege of the brotherhoods' oak (oak.js on the
   // server), while it waits for the day's first exploration.
   const bags = character?.oak?.bags ?? false;
-  if (buffs.length === 0 && !meal && !bags) return null;
+  // The second dish at work (the oak's Druga potrawa).
+  const side = character?.oak?.side?.current ?? null;
+  if (buffs.length === 0 && !meal && !bags && !side) return null;
   return h(
     'section',
     { class: 'bonus-list', 'aria-label': t('Aktywne bonusy') },
@@ -70,6 +72,18 @@ export function bonusList(character) {
             { class: 'bonus-text' },
             h('span', { class: 'bonus-name' }, h('strong', { text: t('Pełne juki') }), `: ${t('o połowę więcej materiałów ze stworów')}`),
             h('span', { class: 'bonus-left', text: t('na pierwszą eksplorację dnia') }),
+          ),
+        ),
+      side &&
+        h(
+          'li',
+          { class: 'bonus-row' },
+          h('span', { class: 'bonus-art', 'aria-hidden': 'true' }, dishSprite(side.id) ?? icon('pot', { size: 24 })),
+          h(
+            'span',
+            { class: 'bonus-text' },
+            h('span', { class: 'bonus-name' }, h('strong', { text: t('Druga potrawa: {dish}', { dish: side.name }) }), `: ${side.bonus}`),
+            h('span', { class: 'bonus-left', text: t('jeszcze {time} wypraw', { time: formatMinutes(side.left) }) }),
           ),
         ),
       // [/Bractwa]

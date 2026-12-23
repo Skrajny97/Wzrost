@@ -94,6 +94,8 @@ const ARENA_TABS = ['fights', 'teams', 'cards', 'table'];
 // The Tablica zleceń's tabs (boardTabs), the first without a name in the
 // address.
 const BOARD_TABS = ['orders', 'wanted'];
+// What the orders may ask for (Zlecenia po Twojemu), by the kind of goods.
+const ORDER_KINDS = { herb: 'zioła', potion: 'mikstury', fish: 'ryby', crop: 'plony', dish: 'potrawy', mineral: 'minerały', material: 'materiały', resource: 'surowce', part: 'części', craft: 'przedmioty', jewel: 'biżuteria' };
 // A resident's card table (904 B, cards.js) the address may name
 // (#/osada/herbalist/cards): it opens with the place.
 const RESIDENT_CARDS = 'cards';
@@ -352,11 +354,17 @@ export function mountSettlement(container, { params = {} } = {}) {
             if (!sure) return;
           }
           const answer = await call('POST', '/api/settlement/deliver', { orderId: order.id, ...(withChest && { fromChest: true }) });
-          const { gold, systemPoints } = answer.delivered;
+          const { gold, systemPoints, generous, parts, gem } = answer.delivered;
           const paid = systemPoints
             ? t('Zlecenie oddane: +{gold} złota, +{points} PS.', { gold: formatNumber(gold), points: systemPoints })
             : t('Zlecenie oddane: +{gold} złota.', { gold: formatNumber(gold) });
-          toast(paid);
+          // What the oak's privileges added (oakPayment on the server).
+          const more = [
+            generous && t('Hojny klient: zapłata jest podwójna.'),
+            parts && t('Części: {list}.', { list: parts.map((one) => `${one.name} ×${one.count}`).join(', ') }),
+            gem && t('Kamień tygodnia: {gem}.', { gem }),
+          ].filter(Boolean);
+          toast([paid, ...more].join(' '));
           apply(answer);
         }),
     });
@@ -367,7 +375,7 @@ export function mountSettlement(container, { params = {} } = {}) {
     // zleceń zostaw samo przelosowanie”). The new order stays unfolded where
     // this one was.
     const reroll =
-      order.id !== 'weekly' &&
+      !order.weekly &&
       data.board.reroll &&
       rerollDie({
         label: t('Przelosuj zlecenie: {order}', { order: ask }),
@@ -400,6 +408,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           { class: 'settlement-fold-name' },
           order.weekly && h('span', { class: 'settlement-weekly', text: t('Zlecenie tygodnia') }),
           order.special && h('span', { class: 'settlement-weekly', text: t('Zlecenie specjalne') }),
+          order.extra && h('span', { class: 'settlement-weekly', text: t('Dodatkowe zlecenie') }),
           h('span', { class: 'settlement-ask', text: ask }),
         ),
         (enough || withChest) && [h('span', { class: 'settlement-fold-dot', 'aria-hidden': 'true' }), h('span', { class: 'visually-hidden', text: t('Można oddać') })],
@@ -422,6 +431,7 @@ export function mountSettlement(container, { params = {} } = {}) {
             points: order.systemPoints,
           }),
         }),
+        order.extra && h('p', { class: 'muted', text: t('Dodatkowe zlecenie nie daje Punktów Systemu.') }),
         order.expiresAt && h('p', { class: 'muted', text: t('Termin: jeszcze {time}', { time: timeLeft(order.expiresAt - serverNow()) }) }),
         order.kind === 'craft' && h('p', { class: 'muted', text: t('Wyroby z Warsztatu oddajesz z plecaka, najpierw najsłabsze. Z Przechowalni włożysz je do plecaka w Warsztacie.') }),
         order.kind === 'jewel' && h('p', { class: 'muted', text: t('Biżuterię od jubilera oddajesz z plecaka, najpierw najsłabszą. Liczy się ta zrobiona od wersji 0.8.11.') }),
@@ -452,6 +462,28 @@ export function mountSettlement(container, { params = {} } = {}) {
   // An empty slot's line: when its new order comes.
   const showSlotClock = ({ line, readyAt }, now) => (line.textContent = t('Nowe zlecenie za {time}.', { time: formatCountdown(readyAt - now) }));
 
+  // Zlecenia po Twojemu, a privilege of the brotherhoods' oak: the kinds of
+  // goods the next orders ask for, each a tap; none chosen for any.
+  function wishesCard({ kinds, chosen }) {
+    const now = new Set(chosen);
+    const toggle = (kind) => (event) =>
+      withButton(event.currentTarget, async () => {
+        if (!now.delete(kind)) now.add(kind);
+        apply(await call('POST', '/api/settlement/wishes', { kinds: [...now] }));
+      });
+    return h(
+      'section',
+      { class: 'oak-choice', 'aria-label': t('Zlecenia po Twojemu') },
+      h('h3', { class: 'section-title', text: t('Zlecenia po Twojemu') }),
+      h('p', { class: 'muted', text: now.size > 0 ? t('Nowe zlecenia proszą tylko o to, co tu zaznaczysz.') : t('Zaznacz, o co mają prosić nowe zlecenia.') }),
+      h(
+        'div',
+        { class: 'oak-choice-kinds' },
+        kinds.map((kind) => h('button', { type: 'button', class: `oak-choice-kind${now.has(kind) ? ' is-on' : ''}`, 'aria-pressed': String(now.has(kind)), text: t(ORDER_KINDS[kind]), onClick: toggle(kind) })),
+      ),
+    );
+  }
+
   function boardCard() {
     const slots = data.board.slots.map((slot) => {
       if (slot.order) return orderCard(slot.order);
@@ -464,7 +496,10 @@ export function mountSettlement(container, { params = {} } = {}) {
     // Beside the title, the dice's rerolls left today, while an order has
     // its die (24.11.2026).
     const rerolls = data.board.reroll && data.board.slots.some((slot) => slot.order) && h('p', { class: 'board-rerolls', text: rerollsText(data.board.reroll) });
-    return h('section', { class: 'settlement-board' }, h('div', { class: 'board-head' }, h('h2', { class: 'section-title', text: t('Tablica zleceń') }), rerolls), slots, weekly);
+    // The second of the week and the choice of what the orders ask for, with
+    // the oak's privileges.
+    const { weeklyMore, wishes } = data.board;
+    return h('section', { class: 'settlement-board' }, h('div', { class: 'board-head' }, h('h2', { class: 'section-title', text: t('Tablica zleceń') }), rerolls), slots, weekly, weeklyMore && orderCard({ ...weeklyMore, weekly: true }), wishes && wishesCard(wishes));
   }
 
   // "Akceptacja Bractw" over the board (the author: "Niech przy wejściu do
@@ -1780,7 +1815,7 @@ export function mountSettlement(container, { params = {} } = {}) {
 
   // Whether the Tablica has an order to deliver now, or a wanted poster's
   // bounty waits (wanted.js), for its dot on the board and on its tabs.
-  const ordersReady = () => [...data.board.slots.map((slot) => slot.order), data.board.weekly].some((order) => order && order.have >= order.count);
+  const ordersReady = () => [...data.board.slots.map((slot) => slot.order), data.board.weekly, data.board.weeklyMore].some((order) => order && order.have >= order.count);
   const bountyReady = () => [data.wanted?.earlier, ...(data.wanted?.posters ?? [])].some((poster) => poster?.state === 'beaten');
   const deliverable = () => ordersReady() || bountyReady();
 

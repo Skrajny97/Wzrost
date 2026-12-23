@@ -75,7 +75,9 @@ import { content } from './content.js';
 import { assertion, atomically as atomicBatch, raced } from './atomic.js';
 import { featGains } from './achievements.js';
 import { favoriteIds, withoutFavorites } from './favorites.js';
+import { brotherhoodsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
+import { leafOf } from './oak.js';
 import { t } from './i18n.js';
 import { herbsOf, mineralsOf, pantryOf, potionsOf } from './professions-view.js';
 import { requireOpen, settlementOf } from './settlement.js';
@@ -238,6 +240,8 @@ export function offerView(row, wearer, team = teamOf(wearer)) {
     minBid: offer.piecePrice ? buyNow : minimumBid(offer, content()),
     leading: row.bidder_id === wearer.id,
     own,
+    // Put up until sold: to its seller alone.
+    ...(own && row.keep_hours > 0 && { keep: true }),
     myBid: row.my_bid ?? null,
     ...(item && {
       equipBlock: equipBlock(item, gearKey(wearer.class_id, wearer.evolution, content()), wearer.class_level, content(), wearer.level),
@@ -437,6 +441,10 @@ function piecesClosed(db, offer, event, now) {
   ];
 }
 
+// Whether an offer that ran out stands on: put up until sold (the oak's Do
+// skutku, `keep_hours`), with nobody bidding and its goods still known.
+const goesOn = (offer) => brotherhoodsOn() && offer.keep_hours > 0 && offer.bidder_id === null && (offer.kind === 'item' || isCardGood(offer.kind) || knownGood(offer.kind, offer.good));
+
 // The offers whose time ran out (questions 238 A, 239 A): a sold one gives
 // its bidder the goods and its seller the gold, and one without a bid goes
 // back to its seller (the test version's own trader just takes it away).
@@ -449,6 +457,14 @@ export async function settleMarket(db, now) {
     .bind(now)
     .all();
   for (const offer of ended.results) {
+    if (goesOn(offer)) {
+      // As long again as it was put up for, or as many times as that has
+      // passed since it ran out.
+      const length = offer.keep_hours * 3600000;
+      const until = offer.ends_at + Math.ceil((now - offer.ends_at + 1) / length) * length;
+      await db.prepare("UPDATE market_offers SET ends_at = ?, version = version + 1 WHERE id = ? AND state = 'open' AND version = ?").bind(until, offer.id, offer.version).run();
+      continue;
+    }
     if (offer.piece_price !== null) {
       try {
         await db.batch([assertion(db, "EXISTS (SELECT 1 FROM market_offers WHERE id = ? AND state = 'open' AND version = ?)", [offer.id, offer.version]), ...piecesClosed(db, offer, 'expired', now)]);
@@ -552,7 +568,7 @@ export async function marketCards(db, row) {
 function wandererFor(row, stored, now) {
   const today = questPeriod('daily', now, content());
   const called = stored.market?.wandererCalled === today.key ? today : undefined;
-  return wandererGoods({ level: row.level, classId: gearKey(row.class_id, row.evolution, content()), classLevel: row.class_level, seed: row.id }, now, content(), called, brotherhoodPerk('wandererItems', stored.reputation, content()));
+  return wandererGoods({ level: row.level, classId: gearKey(row.class_id, row.evolution, content()), classLevel: row.class_level, seed: row.id }, now, content(), called, brotherhoodPerk('wandererItems', stored.reputation, content()), leafOf(row, 'legendary-goods') > 0);
 }
 
 // The residents' offers (242 A): the merchant's goods of the day with what
@@ -663,6 +679,10 @@ export function listingNumbers(reputation) {
   };
 }
 
+// Whether the character may put an offer up until it is sold (the oak's Do
+// skutku).
+export const keepsUp = (row) => (leafOf(row, 'relist') > 0 ? { keep: true } : {});
+
 // The Targowisko for "Wystaw na Targowisku" on a card of the bag (a
 // player's proposal passed on by the author, 27.11.2026: „brak możliwości
 // wystawienia przedmiotu bezpośrednio z menu plecaka”), in the character's
@@ -671,7 +691,7 @@ export function listingNumbers(reputation) {
 // them; one past its end is settled at the next request to the Targowisko
 // and holds no place any more.
 export function bagMarket(row, ends, now) {
-  return { ...listingNumbers(settlementOf(row).reputation), open: ends.filter((at) => at > now).length };
+  return { ...listingNumbers(settlementOf(row).reputation), ...keepsUp(row), open: ends.filter((at) => at > now).length };
 }
 
 // Goods back without a buyer, or taken back, that can go up again straight
@@ -757,6 +777,7 @@ async function marketView(db, player, now, asked = {}) {
   const { reputation, browse } = tuning();
   return {
     ...listingNumbers(stored.reputation),
+    ...keepsUp(row),
     // The page of the search (browseOffers): the offers in its order, how
     // many it found in all, how many each choice holds, the search as made,
     // and how many more "Pokaż kolejne" adds, up to the most.
@@ -928,11 +949,11 @@ const askedHours = (body) => (body.hours === null || body.hours === undefined ? 
 
 // The row of an offer `row`'s character puts up now, with the fee of its
 // standing with the Kompania Kupców (592), which stays with the offer.
-const opened = (db, row, { kind, good, count, item = null, prices, hours, foreignCount }, now) =>
+const opened = (db, row, { kind, good, count, item = null, prices, hours, foreignCount, keep = false }, now) =>
   db
     .prepare(
-      `INSERT INTO market_offers (seller_id, seller_user_id, seller_name, kind, good, count, item, start_price, buy_now, created_at, ends_at, fee, foreign_count, piece_price, listed)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO market_offers (seller_id, seller_user_id, seller_name, kind, good, count, item, start_price, buy_now, created_at, ends_at, fee, foreign_count, piece_price, listed, keep_hours)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       row.id,
@@ -950,6 +971,8 @@ const opened = (db, row, { kind, good, count, item = null, prices, hours, foreig
       foreignCount,
       prices.piecePrice,
       prices.piecePrice === null ? null : count,
+      // Until sold, with the oak's Do skutku (oak.js).
+      keep === true && leafOf(row, 'relist') > 0 ? hours : 0,
     );
 
 // POST /api/market/list { kind, key or itemId, count, startPrice, buyNow,
@@ -1013,7 +1036,7 @@ export async function listOffer(context) {
             .bind(jsonPath(key), count, jsonPath(key), jsonPath(key), count, jsonPath(key), row.id),
     // An item put up is no favourite any more (favorites.js).
     db.prepare(`UPDATE characters SET favorites = ${withoutFavorites}, version = version + 1 WHERE id = ?`).bind(JSON.stringify(item ? [item.id] : []), row.id),
-    opened(db, row, { kind, good: item ? null : key, count, item: data, prices, hours, foreignCount }, now),
+    opened(db, row, { kind, good: item ? null : key, count, item: data, prices, hours, foreignCount, keep: body.keep }, now),
     // An offer put up, for the masters' trials (the Bractwa module, #366).
     ...featGains(db, row.id, { listings: 1 }),
   ]);
@@ -1065,7 +1088,7 @@ async function listCard(context, session, player, body) {
     ...givenAway(db, kind, row.id, { [key]: own }),
     // The version moves with the collection (card-goods.js).
     db.prepare('UPDATE characters SET version = version + 1 WHERE id = ?').bind(row.id),
-    opened(db, row, { kind, good: key, count, prices, hours, foreignCount: foreign }, now),
+    opened(db, row, { kind, good: key, count, prices, hours, foreignCount: foreign, keep: body.keep }, now),
     // An offer put up, for the masters' trials (the Bractwa module, #366).
     ...featGains(db, row.id, { listings: 1 }),
   ]);
@@ -1102,7 +1125,7 @@ export async function relistParcel(context) {
       limit,
     ]),
     db.prepare('DELETE FROM market_parcels WHERE id = ? AND character_id = ?').bind(parcel.id, row.id),
-    opened(db, row, { kind: parcel.kind, good: parcel.good, count: parcel.count, item: parcel.item, prices, hours, foreignCount: parcel.foreign_count ?? 0 }, now),
+    opened(db, row, { kind: parcel.kind, good: parcel.good, count: parcel.count, item: parcel.item, prices, hours, foreignCount: parcel.foreign_count ?? 0, keep: body.keep }, now),
     // An offer put up, for the masters' trials (the Bractwa module, #366).
     ...featGains(db, row.id, { listings: 1 }),
   ]);

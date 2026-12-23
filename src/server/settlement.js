@@ -132,6 +132,11 @@ import {
   questPeriod,
   residentRelation,
   residentTable,
+  WEEKLY,
+  isWeekly,
+  oakGem,
+  oakParts,
+  orderGoods,
 } from '../engine/index.js';
 import { featGains } from './achievements.js';
 import { trialHallView } from './trial-hall.js';
@@ -186,6 +191,7 @@ import { departedBefore } from './departed-before.js';
 import { say } from '../engine/text.js';
 import { weekFactorFor, weekFor } from './weeks.js';
 import { residentHere } from './parlour.js';
+import { leafOf, oakNotes, withOakNotes } from './oak.js';
 import { anvilPlusOf, sellBonusWith } from './perks.js';
 
 // A JSON path for a key with a hyphen or a colon ("iron-ore", "wolf-pelt:rare").
@@ -402,9 +408,36 @@ function orderView(order, stocks, sellBonus) {
     brotherhoodName: content().settlement.brotherhoods.find((one) => one.id === order.brotherhood).name,
     // The Punkty Systemu it pays, for its "Zapłata" line: the week's order
     // its own too (the code review, 13.11.2026: its line left them out).
-    systemPoints: orderSystemPoints(order, order.id === 'weekly', content()),
+    systemPoints: orderSystemPoints(order, isWeekly(order.id), content()),
     have,
   };
+}
+
+// The kinds of goods the board may ask this character for, in the order of
+// the brotherhoods.
+const orderKinds = (row) => {
+  const known = new Set(orderGoods(knowingCharacter(row), content()).map((good) => good.kind));
+  return content().settlement.brotherhoods.flatMap((one) => one.goods).filter((kind) => known.has(kind));
+};
+
+// POST /api/settlement/wishes { kinds }: what the board's next orders ask for
+// (the oak's Zlecenia po Twojemu); none for any goods. The orders hung
+// already stay.
+export async function chooseOrderKinds(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  requireOpen(row);
+  if (leafOf(row, 'chosen-order') === 0) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  const body = await readJson(context.request);
+  const known = orderKinds(row);
+  if (!Array.isArray(body.kinds) || body.kinds.some((kind) => !known.includes(kind))) throw new ApiError(400, 'invalid_kind', 'Wybierz, o co mają prosić zlecenia.');
+  const chosen = known.filter((kind) => body.kinds.includes(kind));
+  const db = context.env.DB;
+  const next = withOakNotes(settlementOf(row), { orders: chosen.length > 0 ? chosen : null });
+  await atomically(db, [sameVersion(db, row), db.prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ?').bind(JSON.stringify(next), row.id)]);
+  const after = await loadPlayer(db, session.userId);
+  const board = settlementBoard(after.row, settlementOf(after.row), context.now);
+  return json({ settlement: settlementView(after, settlementOf(after.row), board, context.now), character: characterView(after, context.now), orderChest: await orderChest(db, session.userId, after, board) });
 }
 
 // The sentence of the one who posts an order, kept in the Osada as it was
@@ -483,6 +516,13 @@ export function settlementView(player, stored, board, now) {
       slots: board.slots.map((slot) => (slot.order ? { order: orderView(slot.order, stocks, sellBonus) } : { readyAt: slot.readyAt })),
       weekly: board.weekly?.order && !board.weekly.done ? orderView({ ...board.weekly.order, id: 'weekly' }, stocks, sellBonus) : null,
       weeklyDone: board.weekly?.done ?? false,
+      // The second of the week, with the oak's Drugie zlecenie tygodnia, and
+      // the kinds of goods the orders may ask for, with Zlecenia po Twojemu
+      // (oak.js): those chosen, none for any.
+      ...(board.weeklyMore && {
+        weeklyMore: board.weeklyMore.order && !board.weeklyMore.done ? orderView({ ...board.weeklyMore.order, id: 'weekly-more' }, stocks, sellBonus) : null,
+      }),
+      ...(leafOf(player.row, 'chosen-order') > 0 && { wishes: { kinds: orderKinds(player.row), chosen: oakNotes(player.row).orders ?? [] } }),
       // The wait for a new order in a slot emptied (data/settlement.json).
       refillMinutes: content().settlement.orders.refillMinutes,
       // The dice's rerolls left today (orderRerolls, 24.11.2026).
@@ -1405,7 +1445,7 @@ function chestShares(order, chest) {
 // 8)" (screens/settlement.js).
 async function orderChest(db, userId, player, board) {
   const chest = await chestStocks(db, userId, player.row);
-  const orders = [...board.slots.map((slot) => slot.order).filter(Boolean), ...(board.weekly?.order && !board.weekly.done ? [{ ...board.weekly.order, id: 'weekly' }] : [])];
+  const orders = [...board.slots.map((slot) => slot.order).filter(Boolean), ...Object.entries(WEEKLY).flatMap(([id, field]) => (board[field]?.order && !board[field].done ? [{ ...board[field].order, id }] : []))];
   return Object.fromEntries(orders.map((order) => [order.id, chestShares(order, chest).reduce((sum, [, , count]) => sum + count, 0)]));
 }
 
@@ -1456,6 +1496,31 @@ export async function getSettlement(context) {
   });
 }
 
+// What the privileges of the brotherhoods' oak (oak.js) add to an order
+// delivered: now and then twice its gold (Hojny klient), parts (Części za
+// zlecenie), and for the week's a gem (Kamień tygodnia). Drawn from the order
+// itself, so the same whenever it is delivered. `saved(db, where)`: the
+// statements of the parts and the gem, for the delivery's batch, under its
+// condition; `view`: what the answer tells of them.
+function oakPayment(row, board, orderId) {
+  const order = findOrder(board, orderId);
+  const seed = `${row.id}:order:${isWeekly(orderId) ? `${orderId}:${board[WEEKLY[orderId]].period}` : order.id}`;
+  const generous = createRng(`${seed}:client`).chance(leafOf(row, 'generous-client'));
+  const count = leafOf(row, 'order-parts');
+  const parts = count > 0 ? oakParts(count, seed, content()) : {};
+  const gem = isWeekly(orderId) && leafOf(row, 'weekly-gem') > 0 ? oakGem(seed, content()) : null;
+  const gains = [addTo('parts', parts), addTo('minerals', gem ? { [gem]: 1 } : {})].filter((one) => one.sql);
+  return {
+    generous,
+    saved: (db, where) => gains.map((gain) => db.prepare(`UPDATE characters SET ${gain.sql.slice(2)} WHERE id = ? AND ${where.sql}`).bind(...gain.binds, row.id, ...where.binds)),
+    view: {
+      ...(generous && { generous: true }),
+      ...(count > 0 && { parts: Object.entries(parts).map(([id, many]) => ({ name: content().partsById[id].name, count: many })) }),
+      ...(gem && { gem: content().mineralsById[gem].name }),
+    },
+  };
+}
+
 // { orderId }: hands over what an order asks for, for its gold, the
 // brotherhood's reputation, the relation with the resident who posts the
 // orders and maybe Punkty Systemu.
@@ -1475,6 +1540,9 @@ export async function deliverSettlementOrder(context) {
   if (block) throw new ApiError(block.code === 'no_order' ? 404 : 409, block.code, block.message);
   // The brotherhood's reputation with the week's share (weeks.js).
   const done = deliverOrder(board, body.orderId, context.now, content(), sellBonusOf(player, context.now), weekFor(row, context.now));
+  const extra = oakPayment(row, board, body.orderId);
+  if (extra.generous) done.gold *= 2;
+  const delivered = { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation, ...extra.view };
   const add = (counts, more) => ({ ...counts, ...Object.fromEntries(Object.entries(more).map(([id, gain]) => [id, (counts[id] ?? 0) + gain])) });
   const next = { ...stored, reputation: add(stored.reputation, done.reputation), relations: add(stored.relations, done.relation), board: done.board };
   // The narrator's quests "Wykonaj N zleceń w Osadzie" (question 95).
@@ -1490,13 +1558,14 @@ export async function deliverSettlementOrder(context) {
     ...trialProgress(db, row.id, { orders: 1 }, context.now, where),
     ...sourceFamePoints(db, row.id, 'order', 1, context.now, where),
     ...featGains(db, row.id, { orders: 1 }, where),
+    ...extra.saved(db, where),
   ];
   if (done.take.kind === 'craft' || done.take.kind === 'jewel') {
     await deliverCrafted(db, player, done, { settlement: JSON.stringify(next), quests, trial });
     const after = await loadPlayer(db, session.userId);
     if (after.row.settlement !== JSON.stringify(next)) throw changed();
     return json({
-      delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation },
+      delivered,
       settlement: settlementView(after, next, done.board, context.now),
       character: characterView(after, context.now),
       orderChest: await orderChest(db, session.userId, after, done.board),
@@ -1519,7 +1588,7 @@ export async function deliverSettlementOrder(context) {
     if (saved.at(-1).meta.changes !== 1) throw changed();
     const after = await loadPlayer(db, session.userId);
     return json({
-      delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation },
+      delivered,
       settlement: settlementView(after, next, done.board, context.now),
       character: characterView(after, context.now),
       orderChest: await orderChest(db, session.userId, after, done.board),
@@ -1544,7 +1613,7 @@ export async function deliverSettlementOrder(context) {
   if (saved.at(-1).meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
   return json({
-    delivered: { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation },
+    delivered,
     settlement: settlementView(after, next, done.board, context.now),
     character: characterView(after, context.now),
     orderChest: await orderChest(db, session.userId, after, done.board),

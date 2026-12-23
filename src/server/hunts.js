@@ -12,6 +12,9 @@ import {
   mealStrength,
   mealTime,
   mealUse,
+  mealWithSide,
+  sideDish,
+  sideMealOf,
   boonLines,
   faintForfeit,
   areaDangers,
@@ -108,6 +111,7 @@ import {
   settlementOpen,
   trophiesFor,
   trophiesWon,
+  rumorOf,
 } from './characters.js';
 import { toHex } from './encoding.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
@@ -408,6 +412,8 @@ export async function huntOptions(context) {
     ...(watch.track > 0 && {
       scout: {
         share: watch.track,
+        // How many creatures at once: two with the oak's Drugi trop.
+        count: Math.max(1, leafOf(player.row, 'second-trail')),
         creatures: [...new Set([...place.encounters, ...(place.tough ?? [])].flatMap((encounter) => encounter.monsters))].map((id) => ({ id, name: content().monstersById[id].name })),
       },
     }),
@@ -417,7 +423,7 @@ export async function huntOptions(context) {
     maxHp,
     areas: areas.map((place) => {
       const { id } = place;
-      const rumor = rumorFactor(stored.rumor, id, context.now, content());
+      const rumor = rumorFactor(rumorOf(player.row, stored, context.now), id, context.now, content());
       // The chance of a defeat for each length: on an exploration that
       // meets the place's elite or champion, whichever is stronger for the
       // character (the author, 22.12.2026), with them sought (never below
@@ -475,16 +481,24 @@ const YIELD_MATERIALS = 8;
 // out, on top of the same dish at work, or else the meal at work, as
 // mealAtStart counts them but without its checks; null without either, or
 // where the game has no Gotowanie.
-function yieldMeal(player, dishId, portions, minutes) {
+function yieldMeal(player, dishId, portions, minutes, sideId = null) {
   const cooking = content().cooking;
   if (!cooking) return null;
   const before = mealOf(player.row.meal, content());
   const dish = dishId ? content().dishesById[dishId] : undefined;
   const most = cooking.meal.most;
   const count = Number.isInteger(portions) ? Math.min(most, Math.max(1, portions)) : 1;
-  const meal = dish ? freshMeal(dish.id, content(), Math.min(most, (before?.dish === dish.id ? before.portions : 0) + count)) : before;
-  return meal ? (mealUse(meal, minutes, content()).bonus ?? null) : null;
+  const longer = leafOf(player.row, 'hearty-meal') || 1;
+  const meal = dish ? freshMeal(dish.id, content(), Math.min(most, (before?.dish === dish.id ? before.portions : 0) + count), longer) : before;
+  const chosen = sideId && leafOf(player.row, 'two-meals') > 0 ? content().dishesById[sideId] : null;
+  const side = sideMealOf(player.row.meal, content()) ?? (chosen && sideDish(chosen) ? freshMeal(chosen.id, content(), 1, longer) : null);
+  return bonusWithSide(meal && mealUse(meal, minutes, content()).bonus, side && mealUse(side, minutes, content()).bonus);
 }
+
+// What the meal and the second dish (the oak's Druga potrawa) give an
+// exploration together, as simulateHunt takes it: the second beside the
+// first, or in its place where there is no other; null for neither.
+const bonusWithSide = (bonus, side) => (bonus ? { ...bonus, ...(side && { side }) } : (side ?? null));
 
 // GET /api/hunts/news: the Wieści z wyprawy (1581 A; the author's choice,
 // 8.12.2026) of the exploration on its way, as it was simulated when it set
@@ -552,7 +566,7 @@ export async function huntYieldView(context) {
       minutes,
       avoidRare,
       seekRare,
-      rumor: avoidRare ? 1 : rumorFactor(stored.rumor, area.id, now, content()),
+      rumor: avoidRare ? 1 : rumorFactor(rumorOf(player.row, stored, now), area.id, now, content()),
       rareMore: avoidRare ? 0 : perkOf(row, 'rareOdds'),
       materialsMore: perkWithRank(row, 'materialDrops'),
       goldMore: explorationGoldOf(row),
@@ -565,7 +579,7 @@ export async function huntYieldView(context) {
       blessing: blessingOf(row),
       hard,
       week: weekFor(row, now),
-      meal: yieldMeal(player, params.get('meal'), Number(params.get('portions') ?? 1), minutes),
+      meal: yieldMeal(player, params.get('meal'), Number(params.get('portions') ?? 1), minutes, params.get('side')),
       ...(healing && { potions: healing.potions, healBelow: healing.below }),
       cards: ownCards !== null && { maxed: [], owned: [], ...cardExplorationBonus(ownCards, content()) },
     },
@@ -690,7 +704,7 @@ export async function startHunt(context) {
 export async function beginHunt(
   db,
   player,
-  { areaId, regionId, minutes, avoidRare = false, seekRare = false, trackQuests = false, trackUnknown = false, potions, healBelow, scout = null, hard = false, hell = false, meal = null, mealPortions = 1, mealReplaces = null, pact = null } = {},
+  { areaId, regionId, minutes, avoidRare = false, seekRare = false, trackQuests = false, trackUnknown = false, potions, healBelow, scout = null, scoutAlso = null, hard = false, hell = false, meal = null, mealPortions = 1, mealReplaces = null, mealSide = null, pact = null } = {},
   now,
   { quick = false, flash = false, party: crew = null, mount = null, haste = 0, also = [], defer = false, quarry = null } = {},
 ) {
@@ -733,7 +747,7 @@ export async function beginHunt(
   // mealAtStart); the meal at work covers this exploration's time, as much
   // as it has left, and what is left waits for the next one. On a
   // Drużyna's trip the one's who set out (its copies eat nothing).
-  const fed = mealAtStart(player, meal, minutes, mealReplaces, mealPortions);
+  const fed = mealAtStart(player, meal, minutes, mealReplaces, mealPortions, mealSide);
   // The strengthening potions drunk before cover the exploration's first
   // fights, as many as theirs; they are used up only when its report is
   // claimed (the author: "bonusy wszelkie za picie mikstur itp. nie zużywają
@@ -750,7 +764,11 @@ export async function beginHunt(
   const unknown = trackUnknown ? unknownCreatures(area, JSON.parse(player.row.met ?? '[]')) : [];
   // The Warownia's Strażnica from its 2nd level: one creature of the place
   // tracked (fortress.js); not on a Drużyna's trip.
-  const scouted = scout !== null && fortressOn() ? scoutedCreature(campLevels(player.buildings, now, content()), area, scout, content()) : null;
+  const watched = (id) => (id !== null && fortressOn() ? scoutedCreature(campLevels(player.buildings, now, content()), area, id, content()) : null);
+  const first = watched(scout);
+  // And a second one with the oak's Drugi trop (oak.js).
+  const second = first && leafOf(player.row, 'second-trail') > 1 && scoutAlso !== scout ? watched(scoutAlso) : null;
+  const scouted = first && { ...first, ...(second && { also: second.id }) };
   if (scout !== null && (!scouted || crew)) {
     throw new ApiError(409, 'cannot_scout', 'Tropienie stwora wymaga Strażnicy Warowni na 2. poziomie i stwora z tego miejsca, a na wyprawie z przymierzem go nie ma.');
   }
@@ -764,7 +782,7 @@ export async function beginHunt(
   // rumor up. Not a Szybkie Polowanie, nor one avoiding them.
   const stored = JSON.parse(player.row.settlement ?? '{}');
   const kept = settlementOn() ? stored : null;
-  const rumor = !quick && !avoidRare && !quarry ? rumorFactor(stored.rumor, area.id, now, content()) : 1;
+  const rumor = !quick && !avoidRare && !quarry ? rumorFactor(rumorOf(player.row, stored, now), area.id, now, content()) : 1;
   // The Bractwo Łowców (591 A, B), as at the start: more materials from the
   // character's own creatures, and the elite and the champion more often (on
   // a Drużyna's trip, its leader's, as its encounters), not on a Szybkie
@@ -820,7 +838,7 @@ export async function beginHunt(
     rumor > 1 || healed || bags > 0 || shortcut > 0
       ? JSON.stringify({
           ...(bags > 0 || shortcut > 0 ? withOakNotes(stored, { ...(bags > 0 && { bags: today }), ...(shortcut > 0 && { shortcut: today }) }) : stored),
-          ...(rumor > 1 && { rumor: { ...stored.rumor, used: true } }),
+          ...(rumor > 1 && { rumor: { ...rumorOf(player.row, stored, now), used: true } }),
           ...(healed && { companions: kept.companions.map(({ wounded: _, ...companion }) => companion) }),
         })
       : null;
@@ -1020,12 +1038,27 @@ function mealEaten(player, dishId, replaces = null, count = 1) {
     throw new ApiError(409, 'meal_full', say(cooking.texts, 'mealFull', 0, { dish: mealName(dish, mealStrength(had, content()), content()), time: mealTime(before.left), most }));
   }
   if (!((pantryOf(player.row)[dish.id] ?? 0) >= count)) throw new ApiError(409, 'no_dish', say(cooking.texts, 'noDish', 0));
-  return { before, meal: freshMeal(dish.id, content(), had + count) };
+  return { before, meal: freshMeal(dish.id, content(), had + count, leafOf(player.row, 'hearty-meal') || 1) };
 }
 
 // The SQL taking `count` dishes out of the Spiżarnia, with its binds after
 // the meal's.
 const dishesTaken = (dishId, count) => ({ sql: ', pantry = json_set(pantry, ?, json_extract(pantry, ?) - ?)', binds: [`$."${dishId}"`, `$."${dishId}"`, count] });
+
+// The second dish of an exploration, with the oak's Druga potrawa (oak.js):
+// the one still at work, else the one chosen (`dishId`), one portion eaten
+// now. Never one with a bonus to gold or XP, nor the dish of the meal
+// (`main`). Null without either.
+function sideAtStart(player, dishId, main) {
+  const before = sideMealOf(player.row.meal, content());
+  if (before || dishId === null || dishId === undefined) return { before, side: before };
+  if (leafOf(player.row, 'two-meals') === 0) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  const dish = typeof dishId === 'string' ? content().dishesById[dishId] : undefined;
+  if (!dish) throw new ApiError(400, 'unknown_dish', 'Nie ma takiej potrawy.');
+  if (!sideDish(dish) || dish.id === main) throw new ApiError(409, 'wrong_side', 'Druga potrawa musi być inna niż pierwsza i nie może dawać złota ani XP.');
+  if (!((pantryOf(player.row)[dish.id] ?? 0) >= 1)) throw new ApiError(409, 'no_dish', say(content().cooking.texts, 'noDish', 0));
+  return { before, side: freshMeal(dish.id, content(), 1, leafOf(player.row, 'hearty-meal') || 1), eaten: dish.id };
+}
 
 // The meal an exploration of `minutes` sets out with (cooking.js): `count`
 // portions of the dish chosen (`dishId`, or null) eaten now (mealEaten), or
@@ -1034,19 +1067,24 @@ const dishesTaken = (dishId, count) => ({ sql: ', pantry = json_set(pantry, ?, j
 // `back`: the meal before, and the dishes eaten, for a call back; `sets`:
 // the row's changes, the meal after and the dishes taken from the
 // Spiżarnia.
-function mealAtStart(player, dishId, minutes, replaces = null, count = 1) {
+function mealAtStart(player, dishId, minutes, replaces = null, count = 1, sideId = null) {
   if (!content().cooking) return null;
   const eating = dishId !== null && dishId !== undefined ? mealEaten(player, dishId, replaces, count) : null;
   const before = eating ? eating.before : mealOf(player.row.meal, content());
   const { bonus, after } = mealUse(eating?.meal ?? before, minutes, content());
-  if (!bonus) return null;
-  const taken = eating && dishesTaken(eating.meal.dish, count);
+  const second = sideAtStart(player, sideId, (eating?.meal ?? before)?.dish);
+  const sideUse = mealUse(second.side, minutes, content());
+  if (!bonus && !sideUse.bonus) return null;
+  const left = mealWithSide(after, sideUse.after);
+  // The dishes eaten now, of each how many.
+  const eaten = { ...(eating && { [eating.meal.dish]: count }), ...(second.eaten && { [second.eaten]: 1 }) };
+  const taken = Object.entries(eaten).map(([dish, many]) => ({ path: `$."${dish}"`, many }));
   return {
-    bonus,
-    back: { before, ...(eating && { eaten: eating.meal.dish, count }) },
+    bonus: bonusWithSide(bonus, sideUse.bonus),
+    back: { before: mealWithSide(before, second.before), ...(eating && { eaten: eating.meal.dish, count }), ...(second.eaten && { side: second.eaten }) },
     sets: {
-      sql: `, meal = ?${taken ? taken.sql : ''}`,
-      binds: [after ? JSON.stringify(after) : null, ...(taken ? taken.binds : [])],
+      sql: `, meal = ?${taken.length > 0 ? `, pantry = json_set(pantry${', ?, json_extract(pantry, ?) - ?'.repeat(taken.length)})` : ''}`,
+      binds: [left ? JSON.stringify(left) : null, ...taken.flatMap(({ path, many }) => [path, path, many])],
     },
   };
 }
@@ -1079,7 +1117,7 @@ export async function eatDish(context) {
   // once, and an exploration set out meanwhile keeps its meal.
   await atomically(db, [
     sameVersion(db, player.row),
-    db.prepare(`UPDATE characters SET meal = ?${taken.sql}, version = version + 1 WHERE id = ?`).bind(JSON.stringify(meal), ...taken.binds, player.row.id),
+    db.prepare(`UPDATE characters SET meal = ?${taken.sql}, version = version + 1 WHERE id = ?`).bind(JSON.stringify(mealWithSide(meal, sideMealOf(player.row.meal, content()))), ...taken.binds, player.row.id),
   ]);
   return json({ character: characterView(await loadPlayer(db, session.userId), context.now) });
 }
@@ -1127,8 +1165,10 @@ export async function cancelHunt(context) {
   // The meal as it was before the start, and the dishes eaten back in the
   // Spiżarnia (mealAtStart), one where the start kept no count.
   const mealBack = options.mealBack ?? null;
-  const dishBack = mealBack?.eaten && content().dishesById[mealBack.eaten] ? `$."${mealBack.eaten}"` : null;
-  const dishesBack = Number.isInteger(mealBack?.count) && mealBack.count > 0 ? mealBack.count : 1;
+  const dishesBack = [
+    [mealBack?.eaten, Number.isInteger(mealBack?.count) && mealBack.count > 0 ? mealBack.count : 1],
+    [mealBack?.side, 1],
+  ].filter(([dish]) => dish && content().dishesById[dish]);
   // The potions written back are computed from the row read: the call holds
   // only while the row is as read and the exploration still goes on, so a
   // claim or a sale meanwhile is not undone (atomic.js).
@@ -1147,8 +1187,8 @@ export async function cancelHunt(context) {
     ...(mealBack
       ? [
           db
-            .prepare(`UPDATE characters SET meal = ?${dishBack ? ', pantry = json_set(pantry, ?, COALESCE(json_extract(pantry, ?), 0) + ?)' : ''}, version = version + 1 WHERE id = ?`)
-            .bind(mealBack.before ? JSON.stringify(mealBack.before) : null, ...(dishBack ? [dishBack, dishBack, dishesBack] : []), player.row.id),
+            .prepare(`UPDATE characters SET meal = ?${dishesBack.length > 0 ? `, pantry = json_set(pantry${', ?, COALESCE(json_extract(pantry, ?), 0) + ?'.repeat(dishesBack.length)})` : ''}, version = version + 1 WHERE id = ?`)
+            .bind(mealBack.before ? JSON.stringify(mealBack.before) : null, ...dishesBack.flatMap(([dish, many]) => [`$."${dish}"`, `$."${dish}"`, many]), player.row.id),
         ]
       : []),
     // What the oak's privileges gave it once a day waits for the next one
@@ -1715,7 +1755,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
       again: {
         ...options.asked,
         ...(options.hell ? { hell: true } : options.hard && { hard: true }),
-        ...(options.scouted && { scout: options.scouted.id }),
+        ...(options.scouted && { scout: options.scouted.id, ...(options.scouted.also && { scoutAlso: options.scouted.also }) }),
       },
     }),
   };

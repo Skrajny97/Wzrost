@@ -67,6 +67,10 @@ export async function playMinigame(activity, avatar, { all = false } = {}) {
     // tap caught it, and goes on from there after: as the server counts it
     // (minigameHits with the pause). A tap meanwhile does not count.
     const pause = game.pause ?? 0;
+    // Over after the last try, or, with a try more than the hits that count
+    // (the oak's Czwarta próba), as soon as those are in.
+    const best = game.shares.length - 1;
+    const over = () => taps.length >= game.zones.length || hits >= best;
     let standsUntil = 0;
     let stoodAt = 0;
     const standing = () => serverNow() < standsUntil;
@@ -104,7 +108,7 @@ export async function playMinigame(activity, avatar, { all = false } = {}) {
       onPointerdown: (event) => {
         if (event.pointerType === 'mouse' && event.button !== 0) return;
         if (standing()) return;
-        if (taps.length >= game.zones.length) {
+        if (over()) {
           touchedAgain = true;
           return;
         }
@@ -113,7 +117,7 @@ export async function playMinigame(activity, avatar, { all = false } = {}) {
       onClick: (event) => {
         if (standing()) return;
         const ownClick = !pointer || event.detail === 0;
-        if (taps.length < game.zones.length) {
+        if (!over()) {
           if (ownClick) tap();
           return;
         }
@@ -153,7 +157,7 @@ export async function playMinigame(activity, avatar, { all = false } = {}) {
       buzz(hit);
       const verdict = hit ? words.hit[0] : words.miss[0];
       state.textContent = verdict;
-      const last = taps.length >= game.zones.length;
+      const last = over();
       setTimeout(() => {
         if (done) return;
         marker.classList.remove('minigame-marker--hit', 'minigame-marker--miss');

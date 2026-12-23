@@ -60,6 +60,30 @@ function posterCard(poster, view, apply, label = null) {
   );
 }
 
+// Twoje listy gończe, a privilege of the brotherhoods' oak (Teren Bractw):
+// the land of the day's posters, each a tap; null without it.
+function landChoice(land, apply) {
+  if (!land || land.lands.length === 0) return null;
+  const pick = (id) => (event) =>
+    withButton(event.currentTarget, async () => {
+      apply(await call('POST', '/api/settlement/wanted/land', { land: id }));
+      if (!land.now) toast(t('Dzisiejsze listy zostają. Nowa kraina zacznie się jutro.'));
+    });
+  return h(
+    'section',
+    { class: 'oak-choice', 'aria-label': t('Kraina listów gończych') },
+    h('h3', { class: 'section-title', text: t('Kraina listów gończych') }),
+    h('p', { class: 'muted small', text: land.now ? t('Nagroda zależy od miejsca z listu.') : t('Dzisiejsze listy już ruszyły, więc zmiana zadziała od jutra.') }),
+    h(
+      'div',
+      { class: 'oak-choice-kinds' },
+      [{ id: null, name: t('Wybiera sołtys') }, ...land.lands].map((one) =>
+        h('button', { type: 'button', class: `oak-choice-kind${one.id === land.chosen ? ' is-on' : ''}`, 'aria-pressed': String(one.id === land.chosen), text: one.name, onClick: one.id === land.chosen ? null : pick(one.id) }),
+      ),
+    ),
+  );
+}
+
 // The Poszukiwani card for the Tablica zleceń: `view` is the Osada's
 // wanted, `apply` takes the server's answer (screens/settlement.js).
 export function wantedCard(view, apply) {
@@ -79,6 +103,7 @@ export function wantedCard(view, apply) {
     view.texts.strength && h('p', { class: 'wanted-strength', text: view.texts.strength }),
     // The dice's rerolls left today, while a poster has its die.
     view.reroll && view.posters.some((poster) => poster.state === 'open') && h('p', { class: 'board-rerolls wanted-rerolls', text: rerollsText(view.reroll) }),
+    landChoice(view.land, apply),
     h(
       'div',
       { class: 'wanted-posters' },

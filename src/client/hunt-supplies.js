@@ -52,7 +52,13 @@ const fightsFor = (use, minutes) => use.fightsByMinutes.filter(([from]) => from 
 export function supplyPickers(character, onChange) {
   const use = character.professions?.potionUse;
   const carried = use ? (character.potions ?? []).filter((potion) => potion.fight && potion.usable) : [];
-  return { potions: carried.length > 0 ? potionPicker(character, carried, use, onChange) : null, meal: mealPicker(character) };
+  const meal = mealPicker(character);
+  // [Bractwa]
+  // The oak's Druga potrawa beside the meal (sidePicker).
+  const side = sidePicker(character);
+  if (side) return { potions: carried.length > 0 ? potionPicker(character, carried, use, onChange) : null, meal: meal ? withSide(meal, side) : side };
+  // [/Bractwa]
+  return { potions: carried.length > 0 ? potionPicker(character, carried, use, onChange) : null, meal };
 }
 
 // What "Wyrusz" sends of them: the potions taken along with the healing
@@ -62,6 +68,7 @@ export function suppliesSent({ potions, meal }) {
   return {
     ...(potions && { potions: potions.taken(), healBelow: potions.below() }),
     ...(meal?.chosen() && { meal: meal.chosen(), mealPortions: meal.portions(), mealReplaces: meal.replaces() }),
+    ...(meal?.side?.() && { mealSide: meal.side() }),
   };
 }
 
@@ -115,6 +122,8 @@ function mealPicker(character) {
   let wanted = Number.isInteger(storedPortions) && storedPortions >= 1 && storedPortions < atOnce ? storedPortions : atOnce;
   let picked = current ? null : (dishes.find((dish) => dish.id === stored) ?? null);
   let portions = wanted;
+  // Told once another dish is picked (the second dish's list, withSide).
+  let onPick = null;
   // The meal a dish makes with `count` portions eaten now: its name, bonus
   // and minutes.
   const made = (dish, count) => dish.stacks[Math.min(dish.stacks.length, had(dish) + count) - 1];
@@ -185,6 +194,7 @@ function mealPicker(character) {
                 if (dish && current && dish.id !== current.id && dish.id !== picked?.id && !(await askMealSwap(current, dish))) return;
                 if (dish?.id !== picked?.id) portions = wanted;
                 picked = dish;
+                onPick?.();
                 // The choice made with no meal at work is the one remembered.
                 if (!current) keepChoice(MEAL_KEY, dish ? dish.id : null, character);
                 show();
@@ -214,12 +224,105 @@ function mealPicker(character) {
           time: formatMinutes(fullest.minutes),
         }),
       }),
+      character.oak?.longer && h('p', { class: 'muted', text: t('Syta potrawa: Twój posiłek działa dwa razy dłużej.') }),
     ),
     chosen: () => picked?.id ?? null,
+    // The dish eaten, or else the one at work, and what to call when another
+    // is picked.
+    eats: () => picked?.id ?? current?.id ?? null,
+    changed: (call) => {
+      onPick = call;
+    },
     portions: () => (picked ? portions : 1),
     replaces: () => (picked && current ? { dish: current.id, portions: current.portions } : null),
   };
 }
+
+// [Bractwa]
+// The second dish of an exploration, with the privilege of the brotherhoods'
+// oak (`character.oak.side`, oak.js on the server): one portion of a dish
+// with no bonus to gold or XP, other than the first one, its choice
+// remembered as the meal's; or the one at work with its time left. The shape
+// of mealPicker's, with `side()`: the dish's id or null. Null without the
+// privilege.
+const SIDE_KEY = 'wzrost.side-meal-choice';
+function sidePicker(character) {
+  const side = character.oak?.side;
+  if (!side) return null;
+  const { current } = side;
+  const dishes = (character.pantry ?? []).filter((good) => side.dishes.includes(good.id) && good.count > 0);
+  if (!current && dishes.length === 0) return null;
+  let first = () => null;
+  let picked = current ? null : (dishes.find((dish) => dish.id === keptChoice(SIDE_KEY, character)) ?? null);
+  const chosen = () => (picked && picked.id !== first() ? picked.id : null);
+  const line = (dish) => [
+    h('span', { class: 'potion-pick-art' }, (dish && dishSprite(dish.id)) ?? icon('pot', { size: 24 })),
+    h(
+      'span',
+      { class: 'meal-kind-text' },
+      h('span', { class: 'potion-kind-name', text: !dish ? t('Bez drugiej potrawy') : current ? `${t('Druga potrawa: {dish}', { dish: dish.name })} · ${t('jeszcze {time} wypraw', { time: formatMinutes(dish.left) })}` : `${dish.stacks[0].name} · ${t('na {time}', { time: formatMinutes(dish.stacks[0].minutes) })} · ${t('masz {count}', { count: dish.count })}` }),
+      h('span', { class: 'potion-kind-meta cook-bonus', text: dish?.bonus ?? t('bez premii') }),
+    ),
+  ];
+  const title = h('p', { class: 'duration-title', text: t('Druga potrawa') });
+  const nothing = { chosen: () => null, portions: () => 1, replaces: () => null };
+  if (current) return { ...nothing, element: h('div', { class: 'stack meal-picker' }, title, h('div', { class: 'potion-kind potion-kind--fixed' }, h('span', { class: 'potion-kind-current' }, ...line(current)))), side: () => null, beside: () => {} };
+  const shown = h('span', { class: 'potion-kind-current' });
+  const options = h('ul', { class: 'potion-kind-options', hidden: true, role: 'listbox', 'aria-label': t('Druga potrawa') });
+  const setOpen = (open) => {
+    options.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  const toggle = h('button', { type: 'button', class: 'potion-kind', 'aria-expanded': 'false', 'aria-label': t('Druga potrawa'), onClick: () => setOpen(options.hidden) }, shown, h('span', { class: 'potion-kind-caret', 'aria-hidden': 'true', text: '▾' }));
+  const show = () => {
+    const now = dishes.find((dish) => dish.id === chosen()) ?? null;
+    shown.replaceChildren(...line(now));
+    options.replaceChildren(
+      ...[null, ...dishes.filter((dish) => dish.id !== first())].map((dish) =>
+        h(
+          'li',
+          {},
+          h(
+            'button',
+            {
+              type: 'button',
+              role: 'option',
+              class: 'potion-kind-option',
+              'aria-selected': String((dish?.id ?? null) === (now?.id ?? null)),
+              onClick: () => {
+                setOpen(false);
+                picked = dish;
+                keepChoice(SIDE_KEY, dish?.id ?? null, character);
+                show();
+              },
+            },
+            ...line(dish),
+          ),
+        ),
+      ),
+    );
+  };
+  show();
+  return {
+    ...nothing,
+    element: h('div', { class: 'stack meal-picker' }, title, h('div', { class: 'potion-kind-box' }, toggle, options), h('p', { class: 'muted', text: t('Może to być każda potrawa oprócz tych, które dają złoto albo XP.') })),
+    side: chosen,
+    // The first dish as picked (`read`), left out of the list here.
+    beside: (read) => {
+      first = read;
+      show();
+      return show;
+    },
+  };
+}
+
+// The meal's picker with the second dish's under it, as one.
+function withSide(meal, side) {
+  const again = side.beside(meal.eats);
+  if (again) meal.changed(again);
+  return { ...meal, element: h('div', { class: 'stack' }, meal.element, side.element), side: side.side };
+}
+// [/Bractwa]
 
 // The potions to take along, up to one for each fight of the length, and
 // the healing mark, all remembered in this browser. Of healing and of mana

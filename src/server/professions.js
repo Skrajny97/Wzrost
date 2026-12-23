@@ -5,6 +5,8 @@
 // thrown away. All of it waits while the
 // professions are hidden in this deployment (features.js).
 
+import { createRng } from '../engine/rng.js';
+import { say } from '../engine/text.js';
 import {
   addQuestProgress,
   applyWork,
@@ -36,6 +38,7 @@ import { takenBefore, trialProgress } from './guild-trials.js';
 import { workFamePoints } from './fame.js';
 import { ApiError, json, readJson } from './http.js';
 import { herbsOf } from './professions-view.js';
+import { leafOf } from './oak.js';
 import { perkWithRank, sellBonusWith } from './perks.js';
 import { trimReports } from './reports.js';
 import { keptWeek, weekFor } from './weeks.js';
@@ -263,6 +266,9 @@ export async function finishGathering(db, player, now, { avatar = false, minigam
   const { found, lucky } = herbIds.length > 0 ? herbHarvest({ herbIds, minutes: activity.minutes, level: before.level, seed: activity.seed, more, week }, content()) : { found: {}, lucky: {} };
   // The mini-game's hits (minigame.js; 1006): their share more of what it brings.
   for (const [id, more] of Object.entries(minigameExtra(found, minigame?.share ?? 0, activity.seed))) found[id] = (found[id] ?? 0) + more;
+  // The oak's Szczęśliwy zbiór (oak.js): now and then all of it twice.
+  const twice = Object.keys(found).length > 0 && createRng(`${activity.seed}:oak`).chance(leafOf(row, 'favourite-herb'));
+  if (twice) for (const id of Object.keys(found)) found[id] *= 2;
   // All the herbs found go into the bag, whatever it holds: they take none
   // of its places (the author, 29.11.2026: „zioła muszą przestać zajmować
   // miejsce w plecaku”).
@@ -277,6 +283,7 @@ export async function finishGathering(db, player, now, { avatar = false, minigam
     ...avatarMark(avatar),
     ...(card && { cards: card.cards }),
   }, minigame);
+  if (twice) report.system = [say(content().texts, 'oakHerbs', 0), ...report.system];
   const summary = {
     placeName: report.placeName,
     minutes: report.minutes,

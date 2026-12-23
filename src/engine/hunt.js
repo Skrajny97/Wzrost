@@ -51,6 +51,7 @@ import { laboratoryLine } from './guild-laboratory.js';
 import { bannerLine } from './guild-lands.js';
 import { partyTripXpShare } from './parties.js';
 import { gearKey } from './gear.js';
+import { blesses } from './blessings.js';
 import { sideStats } from './side-stats.js';
 import { computeStats, pointSources } from './stats.js';
 
@@ -404,7 +405,8 @@ export function rollEncounter(area, rng, content, characterLevel, pace, tracked 
 // character tracks for its quests ("Trop przede wszystkim stwory z zadań"),
 // by a tenth more (unknownTrackBonus) with one it has not met yet, while it
 // tracks those ("Trop nieznane stwory"), and by the Strażnica's share with
-// the creature it tracks (`scouted`: { id, bonus }, fortress.js).
+// the creature it tracks (`scouted`: { id, bonus }, fortress.js; `also` a
+// second one, with the brotherhoods' oak).
 /**
  * @param {string[]} tracked
  * @param {string[]} unknown
@@ -415,7 +417,7 @@ const encounterWeight = (tracked, unknown, content, scouted = null) => (/** @typ
   encounter.weight *
   (encounter.monsters.some((/** @type {string} */ id) => tracked.includes(id)) ? 1 + content.balance.hunt.questTrackBonus : 1) *
   (encounter.monsters.some((/** @type {string} */ id) => unknown.includes(id)) ? 1 + content.balance.hunt.unknownTrackBonus : 1) *
-  (scouted && encounter.monsters.includes(scouted.id) ? 1 + scouted.bonus : 1);
+  (scouted && encounter.monsters.some((/** @type {string} */ id) => id === scouted.id || id === scouted.also) ? 1 + scouted.bonus : 1);
 
 // The creatures of a place's encounters, plain and demanding, that the
 // character has not met (`met`: ids), for "Trop nieznane stwory".
@@ -1156,7 +1158,7 @@ export function simulateHunt(
   // The Warownia's Ołtarz Systemu (fortress.js): a blessing of `kind` for the
   // exploration's first `blessing.fights` fights, its finds on the way among
   // them: `bonus` more XP, gold or chance of rarer items.
-  const blessedWith = (/** @type {string} */ kind, /** @type {number} */ fightsDone) => Boolean(blessing) && blessing.kind === kind && fightsDone < blessing.fights;
+  const blessedWith = (/** @type {string} */ kind, /** @type {number} */ fightsDone) => Boolean(blessing) && blesses(blessing, kind) && fightsDone < blessing.fights;
   const blessedLoot = (/** @type {Record<string, any>} */ base, /** @type {number} */ fightsDone) =>
     blessedWith('luck', fightsDone) ? { ...base, rarityBonus: (base.rarityBonus ?? 1) * (1 + blessing.bonus) } : base;
   const blessedBy = (/** @type {string} */ kind, /** @type {number} */ fightsDone) => (blessedWith(kind, fightsDone) ? 1 + blessing.bonus : 1);
@@ -1789,8 +1791,9 @@ function signLine(hunt, content) {
 function blessingLine(hunt, content) {
   if (!hunt.blessingKind || !(hunt.blessingFights > 0)) return null;
   const altar = content.buildings.find((/** @type {Record<string, any>} */ building) => building.effect.kind === 'blessing');
-  const blessing = altar?.blessings?.find((/** @type {{ id: string }} */ one) => one.id === hunt.blessingKind);
-  return blessing ? say(content.texts, 'blessingFights', 0, { blessing: blessing.name, fights: hunt.blessingFights, all: hunt.fights.length }) : null;
+  /** @type {{ id: string, name: string }[]} */
+  const blessings = altar?.blessings?.filter((/** @type {{ id: string }} */ one) => blesses({ kind: hunt.blessingKind }, one.id)) ?? [];
+  return blessings.length > 0 ? say(content.texts, 'blessingFights', 0, { blessing: blessings.map((one) => one.name).join(', '), fights: hunt.blessingFights, all: hunt.fights.length }) : null;
 }
 
 // The report's line of the Bractwo Łowców's share more materials from the
@@ -1897,6 +1900,8 @@ export function huntReport({ hunt, applied, character, areaId, startedAt, endsAt
         // The Plac treningowy's share more class XP (1493).
         applied.yard && say(content.texts, 'yardClassXp', 0, { level: applied.yard.level, share: Math.round(applied.yard.share * 1000) / 10, xp: applied.yard.xp }),
         mealLine(hunt, content),
+        // The second dish of the oak's privilege (3369).
+        hunt.meal?.side ? mealLine({ meal: hunt.meal.side }, content) : null,
         blessingLine(hunt, content),
         huntersLine(hunt, content),
         // The oak's Pełne juki (3369).

@@ -1691,6 +1691,10 @@ export function mountCombat(container, { params, navigate }) {
     );
   }
 
+  // The place the oak's Ślad elity marks today (`oak.mark`, eliteMark on the
+  // server), until an exploration there has used it.
+  const eliteTrail = (areaId) => state.character.oak?.mark === areaId;
+
   function areaTile(place, character, marks = null) {
     const circle = h('span', { class: 'area-circle' }, areaArt(place.id));
     // The place under the day's Znak dnia glows (1583), and once open says
@@ -1718,6 +1722,7 @@ export function mountCombat(container, { params, navigate }) {
       marks,
       signed && signChip(),
       sought && h('span', { class: 'area-wanted-tag', text: t('List gończy') }),
+      eliteTrail(place.id) && h('span', { class: 'area-wanted-tag area-elite-tag', text: t('Ślad elity') }),
     );
   }
 
@@ -1746,20 +1751,26 @@ export function mountCombat(container, { params, navigate }) {
     // (fortress.js in the engine). Not on a Drużyna's trip, whose fights are
     // shared.
     const watchLine = h('p', { class: 'watch-chances', hidden: true });
-    let scouted = null;
+    // The creatures tracked, one, or two with the oak's Drugi trop.
+    let scouted = [];
     let scoutShown = false;
     const scoutBox = h('div', { class: 'hunt-scout', hidden: true });
     const showScout = (scout) => {
       if (scoutShown || !scout || first) return;
       scoutShown = true;
+      const most = scout.count ?? 1;
       const pick = (id) => {
-        scouted = id;
-        for (const button of scoutBox.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.id === (id ?? '')));
+        // Another in place of the first one, or with room for two beside it;
+        // a second tap lets one go.
+        if (id === null) scouted = [];
+        else if (scouted.includes(id) && most > 1) scouted = scouted.filter((one) => one !== id);
+        else scouted = [...scouted.filter((one) => one !== id), id].slice(-most);
+        for (const button of scoutBox.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.id ? scouted.includes(button.dataset.id) : scouted.length === 0));
         showSummary();
       };
       fill(
         scoutBox,
-        h('p', { class: 'hunt-scout-title', text: t('Strażnica: tropiony stwór, spotykany o {share}% częściej', { share: Math.round(scout.share * 100) }) }),
+        h('p', { class: 'hunt-scout-title', text: t(most > 1 ? 'Strażnica: 2 tropione stwory, spotykane o {share}% częściej' : 'Strażnica: tropiony stwór, spotykany o {share}% częściej', { share: Math.round(scout.share * 100) }) }),
         h(
           'div',
           { class: 'fortress-choices' },
@@ -2139,7 +2150,7 @@ export function mountCombat(container, { params, navigate }) {
         });
     const yieldQuery = () => {
       const dish = meal?.chosen();
-      return `${avoiding() ? '&avoid=1' : seeking() ? '&seek=1' : ''}${hardQuery()}${healingQuery()}${dish ? `&meal=${encodeURIComponent(dish)}&portions=${meal.portions()}` : ''}`;
+      return `${avoiding() ? '&avoid=1' : seeking() ? '&seek=1' : ''}${hardQuery()}${healingQuery()}${dish ? `&meal=${encodeURIComponent(dish)}&portions=${meal.portions()}` : ''}${meal?.side?.() ? `&side=${encodeURIComponent(meal.side())}` : ''}`;
     };
     showThreat = () => {
       const known = options[area.id];
@@ -2213,7 +2224,7 @@ export function mountCombat(container, { params, navigate }) {
     const summary = h('span', { class: 'hunt-options-summary' });
     function showSummary() {
       const taken = Object.values(potions?.taken() ?? {}).reduce((sum, count) => sum + count, 0);
-      const ticked = [avoiding(), seeking(), questsTraced(), unknownTraced(), Boolean(scouted), hardOn(), hellOn()].filter(Boolean).length;
+      const ticked = [avoiding(), seeking(), questsTraced(), unknownTraced(), scouted.length > 0, hardOn(), hellOn()].filter(Boolean).length;
       summary.textContent = [
         formatMinutes(minutes),
         taken > 0 && countOf(taken, 'mikstura', 'mikstury', 'mikstur'),
@@ -2351,7 +2362,7 @@ export function mountCombat(container, { params, navigate }) {
             // (hunt-supplies.js): the character's own, also with the
             // Drużyna, whose copies take none (1.12.2026).
             ...suppliesSent({ potions, meal }),
-            ...(scouted && !along && { scout: scouted }),
+            ...(scouted.length > 0 && !along && { scout: scouted[0], ...(scouted[1] && { scoutAlso: scouted[1] }) }),
             // The Trudna or the Piekielna, alone or with the Drużyna
             // (parties.js).
             ...(hardOn() && { hard: true }),
@@ -2386,7 +2397,7 @@ export function mountCombat(container, { params, navigate }) {
           trackQuests: tracking(),
           trackUnknown: tracingUnknown(),
           ...suppliesSent({ potions, meal }),
-          ...(scouted && !along && { scout: scouted }),
+          ...(scouted.length > 0 && !along && { scout: scouted[0], ...(scouted[1] && { scoutAlso: scouted[1] }) }),
           ...(partyIn && { pact: partyTicked }),
           ...(along && { along: true }),
         }),
@@ -2454,7 +2465,7 @@ export function mountCombat(container, { params, navigate }) {
         const threat = fresh(answer) ? ratingsOf(answer)?.[minutes] : undefined;
         const chosen =
           Object.values(potions?.taken() ?? {}).filter((count) => count > 0).length +
-          [Boolean(meal?.chosen()), avoiding(), seeking(), questsTraced(), unknownTraced(), Boolean(scouted), hardOn(), hellOn()].filter(Boolean).length;
+          [Boolean(meal?.chosen()), avoiding(), seeking(), questsTraced(), unknownTraced(), scouted.length > 0, hardOn(), hellOn()].filter(Boolean).length;
         page.show({
           threat,
           threatName: threat ? t(THREAT_NAMES[threat]) : '…',
@@ -2491,6 +2502,7 @@ export function mountCombat(container, { params, navigate }) {
             region.safe && chip(t('bezpieczny'), 'chip--safe'),
             // The day's Znak dnia over the place (1583).
             signedArea(region.id, area.id) && chip(signChipText(), 'chip--sign'),
+            eliteTrail(area.id) && chip(t('Ślad elity: dziś łatwiej o elitę albo czempiona'), 'chip--elite'),
           ),
         ),
         h('p', { class: 'region-description', text: area.description }),

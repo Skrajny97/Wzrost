@@ -25,18 +25,21 @@ export const MINIGAME_KINDS = ['herbs', 'potions', 'items', 'minerals', 'jewels'
 const RARITY_KINDS = new Set(['items', 'jewels']);
 
 // A work's mini-game from its seed: each try's zone somewhere along the bar,
-// whole within it.
+// whole within it. `more`: tries more, with the oak's Czwarta próba (3369),
+// each in a zone of the narrowest, after those there are without it. The
+// game ends with as many hits as there are zones without them.
 /**
  * @param {unknown} seed
  * @param {Content} content
+ * @param {number} [more]
  * @returns {Challenge}
  */
-export function minigameChallenge(seed, content) {
+export function minigameChallenge(seed, content, more = 0) {
   const rules = content.minigame;
   const rng = createRng(`${seed}:minigame`);
   const edge = 0.04;
-  const zones = rules.zones.map((/** @type {number} */ width) => ({ center: rng.float(width / 2 + edge, 1 - width / 2 - edge), width }));
-  return { period: rules.period, zones, tries: rules.tries };
+  const zones = [...rules.zones, ...Array(more).fill(rules.zones.at(-1))].map((/** @type {number} */ width) => ({ center: rng.float(width / 2 + edge, 1 - width / 2 - edge), width }));
+  return { period: rules.period, zones, tries: rules.tries + more };
 }
 
 // The marker's place along the bar (0 at the left, 1 at the right) `ms`
@@ -83,6 +86,7 @@ export function minigameHits(taps, challenge, elapsed, content, pause = 0) {
     if (typeof tap !== 'number' || !Number.isFinite(tap) || tap <= last || tap < last + pause || tap < 0 || tap > elapsed + tolerance) break;
     last = tap;
     if (tapHits(tap - index * pause, challenge.zones[index], challenge)) hits += 1;
+    if (hits >= content.minigame.tries) break;
   }
   return hits;
 }
@@ -94,16 +98,17 @@ export function minigameHits(taps, challenge, elapsed, content, pause = 0) {
  * @param {string} kind
  * @param {number} hits
  * @param {Content} content
+ * @param {number} [more] The tries more it had.
  * @returns {{ hits: number, tries: number, share: number, luck: number, bonus: string | null }}
  */
-export function minigameResult(kind, hits, content) {
+export function minigameResult(kind, hits, content, more = 0) {
   const rules = content.minigame;
   const rarity = RARITY_KINDS.has(kind);
   const share = rarity ? 0 : (rules.shares[hits] ?? 0);
   const luck = rarity ? (rules.rarity[hits] ?? 0) : 0;
   const value = rarity ? Math.round(luck * 100) : Math.round(share * 100);
   const bonus = value > 0 ? rules.kinds[kind].bonus.replace('{value}', String(value)) : null;
-  return { hits, tries: rules.tries, share, luck, bonus };
+  return { hits, tries: rules.tries + more, share, luck, bonus };
 }
 
 // The pieces a share more of what a work found adds, by id: the whole part

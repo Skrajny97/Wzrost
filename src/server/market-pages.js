@@ -29,7 +29,7 @@ import { content } from './content.js';
 import { json } from './http.js';
 import {
   goodsView,
-  listingNumbers,
+  keepsUp, listingNumbers,
   marketAverages,
   marketCards,
   offerView,
@@ -68,7 +68,7 @@ const SCREENS = { home, buy, items, auctions, goods, good, find, sell, worth, mi
 // price, its places and how many are taken.
 async function numbersOf(db, row) {
   const open = await db.prepare("SELECT COUNT(*) AS open FROM market_offers WHERE seller_id = ? AND state = 'open'").bind(row.id).first('open');
-  return { ...listingNumbers(settlementOf(row).reputation), open };
+  return { ...listingNumbers(settlementOf(row).reputation), ...keepsUp(row), open };
 }
 
 // --- The open offers of others, in a light form -----------------------------

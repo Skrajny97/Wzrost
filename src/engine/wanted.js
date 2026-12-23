@@ -119,17 +119,39 @@ export function wantedPlaces(open, content) {
 // The places of the day's posters for a character of `classLevel`
 // (`early`: the place the Sala prób opened for it, if any), and for each of
 // them the place whose bounty its poster pays, `shift` places higher.
+// With `land`, the land the player chose (the oak's Twoje listy gończe,
+// 3369), all its open places, each paying its own bounty.
 /**
  * @param {number} classLevel
  * @param {Content} content
  * @param {string | null} early
+ * @param {string | null} [land]
  * @returns {{ places: Area[], paid: (area: Area) => Area }}
  */
-function dayPlaces(classLevel, content, early) {
+function dayPlaces(classLevel, content, early, land = null) {
   /** @type {Area[]} */
   const open = content.areas.filter((/** @type {Area} */ area) => areaOpenFor(area, classLevel, early, content));
+  const chosen = land ? open.filter((area) => area.regionId === land) : [];
+  if (chosen.length > 0) return { places: chosen, paid: (area) => area };
   const { places, shift } = wantedPlaces(open, content);
   return { places, paid: (area) => open[Math.min(open.indexOf(area) + shift, open.length - 1)] };
+}
+
+// The lands a player may choose for the day's posters: those with as many
+// open places as the day has posters of creatures.
+/**
+ * @param {number} classLevel
+ * @param {Content} content
+ * @param {string | null} [early]
+ * @returns {string[]}
+ */
+export function wantedLands(classLevel, content, early = null) {
+  const rules = wantedOf(content);
+  if (!rules) return [];
+  /** @type {Record<string, number>} */
+  const open = {};
+  for (const area of content.areas) if (areaOpenFor(area, classLevel, early, content)) open[area.regionId] = (open[area.regionId] ?? 0) + 1;
+  return Object.keys(open).filter((land) => open[land] >= rules.creatures);
 }
 
 // The posters of `day` for a character of `classLevel` (`seed`: the
@@ -147,12 +169,13 @@ function dayPlaces(classLevel, content, early) {
  * @param {unknown} seed
  * @param {Content} content
  * @param {string | null} [early]
+ * @param {string | null} [land] The land chosen (dayPlaces).
  * @returns {Poster[]}
  */
-export function wantedPosters(classLevel, day, seed, content, early = null) {
+export function wantedPosters(classLevel, day, seed, content, early = null, land = null) {
   const rules = wantedOf(content);
   if (!rules) return [];
-  const { places, paid } = dayPlaces(classLevel, content, early);
+  const { places, paid } = dayPlaces(classLevel, content, early, land);
   if (places.length === 0) return [];
   const rng = createRng(`${seed}:${day}:wanted`);
   const order = [...places];
@@ -221,17 +244,17 @@ export function swappedPosters(posters, rerolled) {
 // and with no outlaw left, a creature. `count`: which of the day's rerolls
 // it is, for its seed. Null with no such target left.
 /**
- * @param {{ classLevel: number, day: string, seed: unknown, early?: string | null }} basis
+ * @param {{ classLevel: number, day: string, seed: unknown, early?: string | null, land?: string | null }} basis
  * @param {{ kind: string }} replaced
  * @param {{ kind: string, areaId: string, monsterId: string }[]} seen
  * @param {number} count
  * @param {Content} content
  * @returns {Poster | null}
  */
-export function rerollPoster({ classLevel, day, seed, early = null }, replaced, seen, count, content) {
+export function rerollPoster({ classLevel, day, seed, early = null, land = null }, replaced, seen, count, content) {
   const rules = wantedOf(content);
   if (!rules) return null;
-  const { places, paid } = dayPlaces(classLevel, content, early);
+  const { places, paid } = dayPlaces(classLevel, content, early, land);
   const known = new Set(seen.map(targetOf));
   const creatures = places
     .map((area) => ({ area, variant: rules.variants.find((/** @type {{ area: string }} */ one) => one.area === area.id) }))

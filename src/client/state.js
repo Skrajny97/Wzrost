@@ -250,7 +250,7 @@ export const filledForCollector = (character = state.character, now = serverNow(
   return character.camp.buildings.some(
     (building) =>
       (building.production && !building.production.paused && storeAmount(building.production, now) >= 1 && now >= building.production.since + every + 1000) ||
-      (building.greenhouse?.current && herbsGrown(building.greenhouse.current, now) >= 1 && now >= building.greenhouse.current.since + every + 1000),
+      [building.greenhouse?.current, building.greenhouse?.second?.current].some((herb) => herb && herbsGrown(herb, now) >= 1 && now >= herb.since + every + 1000),
   );
 };
 
@@ -322,6 +322,7 @@ const SHARED_KEYS = [
   'wzrost.potion-choice',
   'wzrost.meal-choice',
   'wzrost.meal-portions',
+  'wzrost.side-meal-choice',
 ];
 
 // The key of a choice of `character` on this device; null without one.

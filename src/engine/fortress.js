@@ -263,6 +263,7 @@ export function scouting(levels, content) {
 
 // The Ołtarz Systemu (424 A, 425 A, the author's buffs counted in fights):
 // a blessing a day for 4 fights of explorations a level, of `bonus` strength.
+// The `all` of the brotherhoods' oak (3369) is all three at once (blesses).
 /**
  * @param {Levels} levels
  * @param {Content} content
@@ -371,12 +372,13 @@ const DAY = 24 * 3600000;
  * @param {number} now
  * @param {Content} content
  * @param {number} [more]
+ * @param {number} [share] Of the pace, for the second herb of the oak's privilege (3369): a quarter.
  */
-export function greenhouseStore(levels, state, herbalism, now, content, more = 0) {
+export function greenhouseStore(levels, state, herbalism, now, content, more = 0, share = 1) {
   const hours = greenhouseHours(levels, content);
   const herb = state?.herb ? content.herbsById[state.herb] : null;
   if (hours <= 0 || !herb || !state) return null;
-  const perDay = herbsPerHour(herb, herbalism, content, more) * hours;
+  const perDay = herbsPerHour(herb, herbalism, content, more) * hours * share;
   const limit = perDay + 1;
   const grown = Math.min(limit, Math.max(0, ((now - state.since) / DAY) * perDay));
   return { herb: herb.id, perDay, limit, capacity: Math.floor(limit), grown, amount: Math.floor(grown + 1e-9), since: state.since };
@@ -411,10 +413,11 @@ export const greenhouseSince = (store, taken, now) => now - Math.round(((store.g
  * @param {number} every
  * @param {Content} content
  * @param {number} [more]
+ * @param {number} [share]
  * @returns {{ herb: string, count: number, since: number } | null}
  */
-export function greenhouseCollectorTakes(levels, state, herbalism, now, from, every, content, more = 0) {
-  const store = greenhouseStore(levels, state, herbalism, now, content, more);
+export function greenhouseCollectorTakes(levels, state, herbalism, now, from, every, content, more = 0, share = 1) {
+  const store = greenhouseStore(levels, state, herbalism, now, content, more, share);
   if (!store || now - store.since < every) return null;
   const start = Math.min(now, Math.max(store.since, from));
   const before = Math.min(store.limit, ((start - store.since) / DAY) * store.perDay);

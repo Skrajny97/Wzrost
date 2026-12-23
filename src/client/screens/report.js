@@ -1139,7 +1139,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
       areaId: report.areaId ?? report.regionId,
       ...boxesOf(asked),
       ...keptSupplies(state.character, report.minutes),
-      ...(asked?.scout && !along && { scout: asked.scout }),
+      ...(asked?.scout && !along && { scout: asked.scout, ...(asked.scoutAlso && { scoutAlso: asked.scoutAlso }) }),
       ...pactOf(asked),
       ...(along && { along: true }),
     });
@@ -1256,7 +1256,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
               ...(character.hardHunt && (asked ? asked.hard === true : hardHuntOn()) && { hard: true }),
               ...(character.hellHunt && (asked ? asked.hell === true : hellHuntOn()) && { hell: true }),
               // The creature the Strażnica tracked, on a trip alone.
-              ...(asked?.scout && !going && { scout: asked.scout }),
+              ...(asked?.scout && !going && { scout: asked.scout, ...(asked.scoutAlso && { scoutAlso: asked.scoutAlso }) }),
               ...pactOf(asked),
             }));
             // With the toast of the echoes that went (setOutTrip); kept for

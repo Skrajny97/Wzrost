@@ -512,23 +512,28 @@ export function wandererDay(now, content) {
 // `rarities`, for its class, each `priceFactor` times what the scrapper pays.
 // `day` is his day, unless the test version calls him for another.
 // `count` items, more with the Kompania Kupców (592): the first ones are the
-// same with any count.
+// same with any count. `rare`: one more, legendary or now and then mythic,
+// with the brotherhoods' oak (Rzadki towar, 3369; `oak.goods`), last.
 /**
  * @param {Record<string, any>} character
  * @param {number} now
  * @param {Content} content
  * @param {Period} [day]
  * @param {number} [count]
+ * @param {boolean} [rare]
  */
-export function wandererGoods(character, now, content, day = wandererDay(now, content), count = tuning(content).wanderer.items) {
+export function wandererGoods(character, now, content, day = wandererDay(now, content), count = tuning(content).wanderer.items, rare = false) {
   if (now < day.startsAt || now >= day.endsAt) return { comes: day, goods: null };
   const { wanderer } = tuning(content);
   const rng = createRng(`market:wanderer:${day.key}:${character.seed}`);
-  const rarities = Object.entries(wanderer.rarities).map(([id, weight]) => ({ id, weight }));
-  const goods = Array.from({ length: count }, (_, index) => {
-    const item = randomItem(character.level, rng, content, /** @type {any} */ ({ classId: character.classId, maxClassLevel: character.classLevel ?? 1, rarityId: rng.weighted(rarities).id }));
-    return { id: `${day.key}:${index}`, item, price: Math.round(sellPrice(item, content) * wanderer.priceFactor) };
-  });
+  /** @param {string} id @param {import('./rng.js').Rng} dice @param {Record<string, number>} weights */
+  const good = (id, dice, weights) => {
+    const rarities = Object.entries(weights).map(([rarity, weight]) => ({ id: rarity, weight }));
+    const item = randomItem(character.level, dice, content, /** @type {any} */ ({ classId: character.classId, maxClassLevel: character.classLevel ?? 1, rarityId: dice.weighted(rarities).id }));
+    return { id: `${day.key}:${id}`, item, price: Math.round(sellPrice(item, content) * wanderer.priceFactor) };
+  };
+  const goods = Array.from({ length: count }, (_, index) => good(String(index), rng, wanderer.rarities));
+  if (rare) goods.push(good('oak', createRng(`market:wanderer:${day.key}:${character.seed}:oak`), content.brotherhoodPlace.oak.goods));
   return { comes: day, goods };
 }
 

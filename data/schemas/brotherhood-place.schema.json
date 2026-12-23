@@ -666,6 +666,7 @@
         "side",
         "parts",
         "gems",
+        "goods",
         "shortcutFrom",
         "leaves"
       ],
@@ -701,6 +702,15 @@
         "gems": {
           "type": "object",
           "description": "Kamień przywileju „Kamień tygodnia”: wagi losowania.",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "goods": {
+          "type": "object",
+          "description": "Przedmiot przywileju „Rzadki towar”: wagi losowania rzadkości.",
           "minProperties": 1,
           "additionalProperties": {
             "type": "number",

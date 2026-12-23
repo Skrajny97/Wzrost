@@ -1017,6 +1017,7 @@
     "standing": 2,
     "parts": { "scraps": 30, "straps": 28, "fittings": 22, "shards": 13, "amber": 5, "bloodstone": 2 },
     "gems": { "emerald": 60, "sapphire": 30, "ruby": 10 },
+    "goods": { "legendary": 4, "mythic": 1 },
     "shortcutFrom": 240,
     "leavesPerGuild": 6,
     "side": 3,

@@ -65,6 +65,7 @@ export * from './workshop.js';
 export * from './mining.js';
 export * from './fishing.js';
 export * from './farming.js';
+export * from './blessings.js';
 export * from './cooking.js';
 export * from './minigame.js';
 export * from './work-orders.js';

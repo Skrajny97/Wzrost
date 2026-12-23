@@ -34,6 +34,7 @@ import { zoneClock, zoneMidnight } from './quests.js';
 import { countEvents, createRng } from './rng.js';
 import { say, word } from './text.js';
 import { weekChance, weekFactor, weekFighter } from './weeks.js';
+import { blesses } from './blessings.js';
 import { gearKey } from './gear.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -868,8 +869,8 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
   // more XP or gold of a win, or its luck for the rarer items.
   const blessed = blessing && blessing.fights > 0 ? blessing : null;
   /** @param {string} kind */
-  const blessedBy = (kind) => (blessed?.kind === kind ? 1 + blessed.bonus : 1);
-  const luck = blessed?.kind === 'luck' ? blessed.bonus : 0;
+  const blessedBy = (kind) => (blessed && blesses(blessed, kind) ? 1 + blessed.bonus : 1);
+  const luck = blessed && blesses(blessed, 'luck') ? blessed.bonus : 0;
   const fight = simulateFight({ allies, enemies, rng, content, record: true, trait: null });
   const won = fight.won === true;
   const hpAfter = Math.max(0, fight.units.find((/** @type {{ id: string }} */ unit) => unit.id === player.id)?.hp ?? 0);

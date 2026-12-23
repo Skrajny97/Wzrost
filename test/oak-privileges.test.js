@@ -87,15 +87,169 @@ describe('the oak’s privileges in the engine', () => {
     assert.ok(Math.abs(twins.length - 300) < 60, String(twins.length));
     assert.equal(e.withTwins(results, 0, 's').twins.length, 0);
   });
+
+  test('Druga potrawa: nothing for gold or XP, and the two dishes add up; Syta potrawa works twice as long', () => {
+    const second = content.dishes.filter(e.sideDish);
+    assert.ok(second.length >= 5 && second.every((dish) => dish.bonuses.every((bonus) => !['gold', 'xp'].includes(bonus.kind))));
+    const main = { dish: 'zurek', bonuses: content.dishesById.zurek.bonuses, portions: 3, share: 1 };
+    const side = { dish: second[0].id, bonuses: second[0].bonuses, portions: 1, share: 0.5 };
+    const both = e.mealEffects({ ...main, side });
+    for (const kind of Object.keys(both)) assert.ok(Math.abs(both[kind] - e.mealEffects(main)[kind] - e.mealEffects(side)[kind]) < 1e-12);
+    assert.equal(e.freshMeal('zurek', content, 1, power['hearty-meal']).left, 2 * e.freshMeal('zurek', content).left);
+    assert.equal(e.mealStacks(content.dishesById.zurek, content, 2)[5].minutes, 960);
+    // The second goes on when the first is used up before it.
+    const kept = e.mealWithSide(null, { dish: side.dish, left: 60, portions: 1 });
+    assert.equal(e.mealOf(JSON.stringify(kept), content), null);
+    assert.equal(e.sideMealOf(JSON.stringify(kept), content).left, 60);
+    assert.equal(e.mealWithSide(null, null), null);
+  });
+
+  test('Trzy błogosławieństwa do what each of the three does', () => {
+    assert.deepEqual(['xp', 'gold', 'luck'].map((kind) => e.blesses({ kind: 'all' }, kind)), [true, true, true]);
+    assert.deepEqual(['xp', 'gold', 'luck'].map((kind) => e.blesses({ kind: 'gold' }, kind)), [false, true, false]);
+  });
+
+  test('Czwarta próba: a try more in a zone of the narrowest, and never more than the hits there are without it', () => {
+    const plain = e.minigameChallenge('s', content);
+    const game = e.minigameChallenge('s', content, power['fourth-try']);
+    assert.equal(game.tries, 4);
+    assert.deepEqual(game.zones.slice(0, 3), plain.zones);
+    assert.equal(game.zones[3].width, content.minigame.zones.at(-1));
+    // Each zone's first time the marker is in it after the tap before.
+    const taps = [];
+    for (const zone of game.zones) {
+      let ms = (taps.at(-1) ?? -1) + 1;
+      while (!e.tapHits(ms, zone, game)) ms += 1;
+      taps.push(ms);
+    }
+    assert.equal(e.minigameHits(taps, game, 1e6, content), 3);
+    const missed = [0, ...taps.slice(1)];
+    assert.equal(e.minigameHits(missed, game, 1e6, content), e.tapHits(0, game.zones[0], game) ? 3 : 3);
+    assert.equal(e.minigameLine(e.minigameResult('fish', 3, content, 1), content), 'Minigra: trafienia 3 z 4, +20% ryb.');
+  });
+
+  const herbalist = { classId: 'warrior', classLevel: 60, level: 60, professions: { herbalism: { level: 60, xp: 0 }, alchemy: { level: 60, xp: 0 }, fishing: { level: 60, xp: 0 }, farming: { level: 60, xp: 0 } }, met: [], patterns: [] };
+  const board = (oak, stored = null, now = 1000) => e.settleBoard(stored, { character: herbalist, reputation: {}, seed: 's', oak }, now, content);
+
+  test('Czwarte zlecenie and Drugie zlecenie tygodnia: more on the board, everything of theirs but Punkty Systemu', () => {
+    const plain = board(undefined);
+    assert.deepEqual([plain.slots.length, 'weeklyMore' in plain], [3, false]);
+    const more = board({ more: 1, weeklyMore: 1 });
+    // The first three and the week's are the same as without.
+    assert.deepEqual(more.slots.slice(0, 3), plain.slots);
+    assert.deepEqual(more.weekly, plain.weekly);
+    assert.deepEqual([more.slots[3].order.extra, more.weeklyMore.order.extra, more.weeklyMore.order.weekly], [true, true, true]);
+    assert.notDeepEqual([more.weeklyMore.order.kind, more.weeklyMore.order.key], [more.weekly.order.kind, more.weekly.order.key]);
+    // Two delivered already: the third ordinary one gives its point, an extra one does not and is not counted.
+    const third = { ...more, delivered: 2 };
+    const extra = e.deliverOrder(third, third.slots[3].order.id, 2000, content);
+    assert.deepEqual([extra.systemPoints, extra.board.delivered, extra.gold], [0, 2, e.orderGold(third.slots[3].order, 0, content)]);
+    assert.equal(e.deliverOrder(third, third.slots[0].order.id, 2000, content).systemPoints, 1);
+    const week = e.deliverOrder(more, 'weekly-more', 2000, content);
+    assert.deepEqual([week.systemPoints, week.board.weeklyMore.done, week.board.weekly.done], [0, true, false]);
+    assert.equal(e.deliverOrder(more, 'weekly', 2000, content).board.weeklyMore.done, false);
+    assert.equal(e.findOrder(week.board, 'weekly-more'), null);
+    assert.equal(e.rejectOrder(more, 'weekly-more', 2000, content), null);
+    // The quests count them too.
+    assert.equal(e.ordersReady(more, 2000, content, { more: 1, weeklyMore: 1 }), 4);
+    assert.equal(e.ordersReady(more, 2000, content), 3);
+    assert.equal(e.ordersBefore(more, 3000, 2000, content, { more: 1, weeklyMore: 1 }), e.ordersBefore(more, 3000, 2000, content) + 2);
+  });
+
+  test('Zlecenia po Twojemu: only the goods chosen, while there are any', () => {
+    for (let seed = 0; seed < 40; seed += 1) {
+      const order = e.drawOrder({ character: herbalist, seed: `z${seed}`, kinds: ['fish'] }, content);
+      assert.equal(order.kind, 'fish');
+      // With nothing of the chosen kind known, any goods.
+      assert.ok(e.drawOrder({ character: { ...herbalist, level: 5, professions: {} }, seed: `z${seed}`, kinds: ['fish'] }, content));
+    }
+    const chosen = board({ kinds: ['herb', 'potion'], more: 1, weeklyMore: 1 });
+    for (const { order } of [...chosen.slots, chosen.weekly, chosen.weeklyMore]) assert.ok(['herb', 'potion'].includes(order.kind));
+  });
+
+  test('Mniejsze zlecenia: half the herbs, crops and potions for the same gold, also of an order hung before', () => {
+    const smaller = power['smaller-orders'];
+    const plain = board({ kinds: ['herb', 'crop', 'potion', 'fish'] });
+    const less = board({ kinds: ['herb', 'crop', 'potion', 'fish'], smaller }, plain, 2000);
+    let seen = 0;
+    for (const [index, { order }] of [...plain.slots, plain.weekly].entries()) {
+      const light = [...less.slots, less.weekly][index].order;
+      const halved = order.kind !== 'fish';
+      seen += halved ? 1 : 0;
+      assert.equal(light.count, halved ? Math.ceil(order.count / 2) : order.count);
+      for (const bonus of [0, 0.5]) assert.equal(e.orderGold(light, bonus, content), e.orderGold(order, bonus, content));
+    }
+    assert.ok(seen > 0);
+    // Settled again it stays as it is.
+    assert.deepEqual(board({ kinds: ['herb', 'crop', 'potion', 'fish'], smaller }, less, 3000), less);
+  });
+
+  test('Kamień tygodnia is an Szmaragd at least', () => {
+    const gems = new Set(Array.from({ length: 200 }, (_, seed) => e.oakGem(String(seed), content)));
+    assert.deepEqual([...gems].sort(), ['emerald', 'ruby', 'sapphire']);
+  });
+
+  test('Twoje listy gończe: every poster from the land chosen, its bounty its own place’s', () => {
+    const lands = e.wantedLands(120, content);
+    assert.ok(lands.length >= 2);
+    for (const land of lands) {
+      const posters = e.wantedPosters(120, '2026-12-23', 7, content, null, land);
+      assert.equal(posters.length, e.wantedPosters(120, '2026-12-23', 7, content).length);
+      for (const poster of posters) {
+        const area = content.areasById[poster.areaId];
+        assert.deepEqual([area.regionId, poster.gold], [land, e.wantedGold(area, content, 120)]);
+      }
+      const fresh = e.rerollPoster({ classLevel: 120, day: '2026-12-23', seed: 7, land }, posters[0], posters, 1, content);
+      if (fresh) assert.equal(content.areasById[fresh.areaId].regionId, land);
+    }
+    // The best land never pays more than the posters the game chooses.
+    const best = (land) => Math.max(...e.wantedPosters(120, '2026-12-23', 7, content, null, land).map((poster) => poster.gold));
+    assert.ok(best(lands.at(-1)) <= best(null));
+  });
+
+  test('Drugi trop: each of the two creatures weighs as much more as the one tracked alone', () => {
+    const area = content.areasById['windfalls-edge'];
+    const pace = { championChance: 0, eliteChance: 0, toughChance: 0 };
+    const met = (scouted) => {
+      const rng = e.createRng('trop');
+      const count = {};
+      for (let i = 0; i < 8000; i += 1) for (const { monsterId } of e.rollEncounter(area, rng, content, 1, pace, [], [], scouted).members) count[monsterId] = (count[monsterId] ?? 0) + 1;
+      return count;
+    };
+    const plain = met(null);
+    const both = met({ id: 'badger', bonus: 1, also: 'squirrel' });
+    // Against a creature nobody tracks: twice as often as without.
+    for (const id of ['badger', 'squirrel']) {
+      const times = both[id] / both.wolf / (plain[id] / plain.wolf);
+      assert.ok(times > 1.75 && times < 2.25, `${id}: ${times}`);
+    }
+  });
+
+  test('Rzadki towar: one more item, legendary or now and then mythic, after the usual ones', () => {
+    const day = e.wandererDay(Date.UTC(2026, 11, 23), content);
+    const found = {};
+    for (let seed = 0; seed < 300; seed += 1) {
+      const goods = (rare) => e.wandererGoods({ level: 120, classId: 'warrior', classLevel: 120, seed }, day.startsAt, content, day, 3, rare).goods;
+      const more = goods(true);
+      assert.deepEqual(more.slice(0, 3), goods(false));
+      assert.equal(more.length, 4);
+      found[more[3].item.rarity] = (found[more[3].item.rarity] ?? 0) + 1;
+      assert.equal(more[3].price, Math.round(e.sellPrice(more[3].item, content) * content.settlement.market.wanderer.priceFactor));
+    }
+    assert.deepEqual(Object.keys(found).sort(), ['legendary', 'mythic']);
+    assert.ok(found.legendary > 3 * found.mythic);
+  });
 });
 
 for (const on of [true, false]) {
   describe(`the oak's privileges over the API, ${on ? 'with' : 'without'} the Bractwa module`, () => {
-    const { call, db, signUp } = useServer({ SETTLEMENT: 'on', ...(on && { BROTHERHOODS: 'on' }) });
+    const { call, db, signUp } = useServer({ SETTLEMENT: 'on', FORTRESS: 'on', ...(on && { BROTHERHOODS: 'on' }) });
     let cookie;
     const row = async () => (await db()).prepare('SELECT * FROM characters').first();
     const set = async (sql, ...binds) => (await db()).prepare(`UPDATE characters SET ${sql}`).bind(...binds).run();
     const character = async () => (await call('GET', '/api/character', { cookie })).data.character;
+    // What waits for the day's first time, or null.
+    const daily = ({ oak }) => oak && { shortcut: oak.shortcut, bags: oak.bags, twice: oak.twice };
     // The privileges taken, whatever the oak's acorns.
     const take = async (...leaves) => (await db()).prepare('INSERT OR REPLACE INTO brotherhood_places (character_id, state) VALUES (?, ?)').bind((await row()).id, JSON.stringify({ leaves, feasts: {} })).run();
     const skip = (minutes = 600) => (async () => (await db()).prepare('UPDATE activities SET started_at = started_at - ?, ends_at = ends_at - ?').bind(minutes * 60000, minutes * 60000).run())();
@@ -126,17 +280,17 @@ for (const on of [true, false]) {
         return { wait: (till - from) / 60000, options: JSON.parse(options), view: answer.data.character };
       };
       const cancel = () => call('POST', '/api/hunts/cancel', { cookie });
-      assert.deepEqual((await character()).oak, on ? { shortcut: { minutes: 30, from: 240 }, bags: true, twice: false } : null);
+      assert.deepEqual(daily(await character()), on ? { shortcut: { minutes: 30, from: 240 }, bags: true, twice: false } : null);
       // Too short for the shorter way, which waits; the bags do not.
       const short = await setOut(60);
       assert.deepEqual([short.wait, short.options.bags, short.options.shortcut], [60, on ? 0.5 : undefined, undefined]);
-      assert.deepEqual(short.view.oak, on ? { shortcut: { minutes: 30, from: 240 }, bags: false, twice: false } : null);
+      assert.deepEqual(daily(short.view), on ? { shortcut: { minutes: 30, from: 240 }, bags: false, twice: false } : null);
       assert.equal((await cancel()).status, 200);
       const long = await setOut(240);
       assert.deepEqual([long.wait, long.options.bags, long.options.shortcut], on ? [210, 0.5, 30] : [240, undefined, undefined]);
-      if (on) assert.deepEqual(long.view.oak, { shortcut: null, bags: false, twice: false });
+      if (on) assert.deepEqual(daily(long.view), { shortcut: null, bags: false, twice: false });
       assert.equal((await cancel()).status, 200);
-      assert.deepEqual((await character()).oak, on ? { shortcut: { minutes: 30, from: 240 }, bags: true, twice: false } : null);
+      assert.deepEqual(daily(await character()), on ? { shortcut: { minutes: 30, from: 240 }, bags: true, twice: false } : null);
       await setOut(240);
       await skip();
       const report = (await call('POST', '/api/hunts/claim', { cookie })).data.report;
@@ -151,6 +305,11 @@ for (const on of [true, false]) {
       const { id } = await row();
       for (const item of items) await (await db()).prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 1)').bind(id, JSON.stringify({ ...sword(50, 'rare'), ...item })).run();
       return (await (await db()).prepare('SELECT id FROM items WHERE character_id = ? AND slot IS NULL ORDER BY id').bind(id).all()).results.map((one) => one.id);
+    };
+    // The whole camp, so the Warownia stands.
+    const fortress = async () => {
+      for (const one of [...content.buildings.filter((building) => !building.fortress), content.camp]) await build(one.id, one.maxLevel);
+      await build('fortress', 1);
     };
     const build = async (building, level) => (await db()).prepare('INSERT OR REPLACE INTO buildings (character_id, building_id, level, started_at, ends_at, collected_at) VALUES (?, ?, ?, 0, 0, 0)').bind((await row()).id, building, level).run();
 
@@ -221,6 +380,247 @@ for (const on of [true, false]) {
       const order = await call('POST', '/api/professions/craft', { cookie, body: { baseId: 'broadsword', rarity: 'common', count: 1 } });
       assert.equal(order.status, 201, JSON.stringify(order.data).slice(0, 200));
       assert.equal(200 - JSON.parse((await row()).parts).scraps, on ? Math.ceil(full * 0.75) : full);
+    });
+
+    const herbs = content.herbs.filter((herb) => herb.level === 1 || herb.level <= 10).slice(0, 2).map((herb) => herb.id);
+    const learned = (level) => set('professions = ?', JSON.stringify(Object.fromEntries(content.professions.map((one) => [one.id, { level, xp: 0 }]))));
+
+    test('Nowa grządka: a plot more on the field', async () => {
+      await learned(20);
+      const plots = async () => (await character()).professions.farming.plots;
+      const usual = await plots();
+      await take('more-beds');
+      assert.equal(await plots(), usual + (on ? 1 : 0));
+      const sown = Array(usual + 1).fill(content.crops[0].id);
+      const answer = await call('POST', '/api/professions/farm', { cookie, body: { plots: sown, minutes: 60 } });
+      assert.equal(answer.status, on ? 201 : 400, JSON.stringify(answer.data).slice(0, 200));
+    });
+
+    test('Szczęśliwy zbiór: about every fifth gathering brings twice as many', async () => {
+      await learned(20);
+      await take('favourite-herb');
+      // A seed that is lucky and one that is not, the same but for that.
+      const lucky = (seed) => e.createRng(`${seed}:oak`).chance(power['favourite-herb']);
+      const seeds = Array.from({ length: 40 }, (_, index) => `g${index}`);
+      for (const seed of [seeds.find(lucky), seeds.find((one) => !lucky(one))]) {
+        await learned(20);
+        assert.equal((await call('POST', '/api/professions/gather', { cookie, body: { herbs, minutes: 240 } })).status, 201);
+        await (await db()).prepare('UPDATE activities SET seed = ?').bind(seed).run();
+        await skip();
+        const claimed = await call('POST', '/api/hunts/claim', { cookie });
+        assert.equal(claimed.status, 200, JSON.stringify(claimed.data).slice(0, 200));
+        const { report } = claimed.data;
+        const plain = e.herbHarvest({ herbIds: herbs, minutes: 240, level: 20, seed }, content).found;
+        const twice = on && lucky(seed);
+        for (const herb of report.herbs) assert.equal(herb.count, plain[herb.id] * (twice ? 2 : 1));
+        assert.equal(report.system.some((line) => line.startsWith('Szczęśliwy zbiór')), twice);
+      }
+    });
+
+    test('Drugie zioło: grows beside the first, four times slower, and is collected on its own', async () => {
+      await learned(20);
+      await fortress();
+      await build('greenhouse', 5);
+      await take('second-herb');
+      const grow = (body) => call('POST', '/api/fortress/greenhouse', { cookie, body });
+      assert.equal((await grow({ herb: herbs[0] })).status, 201);
+      const other = await grow({ herb: herbs[1], second: true });
+      assert.equal(other.status, on ? 201 : 404, JSON.stringify(other.data).slice(0, 200));
+      const view = async () => (await character()).camp.buildings.find((one) => one.id === 'greenhouse').greenhouse;
+      if (!on) return assert.equal((await view()).second, null);
+      assert.equal((await grow({ herb: herbs[0], second: true })).status, 409);
+      assert.equal((await grow({ herb: herbs[1] })).status, 409);
+      const state = JSON.parse((await row()).fortress);
+      state.greenhouse.since -= 864e5;
+      state.greenhouse.second.since -= 864e5;
+      await set('fortress = ?', JSON.stringify(state));
+      const { current, second } = await view();
+      const alone = e.herbsPerHour(content.herbsById[herbs[1]], 20, content) / e.herbsPerHour(content.herbsById[herbs[0]], 20, content);
+      assert.ok(Math.abs(second.current.perDay / current.perDay - 0.25 * alone) < 1e-9);
+      assert.equal(second.slower, 4);
+      const collected = (await call('POST', '/api/fortress/greenhouse/collect', { cookie, body: { second: true } })).data.collected;
+      assert.deepEqual([collected.herb, collected.count], [herbs[1], second.current.amount]);
+      assert.equal((await call('POST', '/api/fortress/greenhouse/collect', { cookie })).data.collected.count, current.amount);
+      assert.deepEqual(JSON.parse((await row()).herbs), { [herbs[0]]: current.amount, [herbs[1]]: second.current.amount });
+      // Another first herb leaves the second as it grows.
+      assert.equal((await grow({ herb: content.herbs.find((herb) => herb.level <= 20 && !herbs.includes(herb.id)).id })).status, 201);
+      assert.equal((await view()).second.current.herb, herbs[1]);
+    });
+
+    test('Trzy błogosławieństwa: all of them once a week', async () => {
+      await fortress();
+      await build('system-altar', 5);
+      await take('two-blessings');
+      const bless = (kind) => call('POST', '/api/fortress/blessing', { cookie, body: { kind } });
+      const all = await bless('all');
+      assert.equal(all.status, on ? 201 : 400);
+      if (!on) return;
+      const view = (data) => data.character.camp.buildings.find((one) => one.id === 'system-altar').blessing;
+      assert.deepEqual([view(all.data).current.kind, view(all.data).all.waits], ['all', false]);
+      assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 60 } })).status, 201);
+      await skip();
+      const { report } = (await call('POST', '/api/hunts/claim', { cookie })).data;
+      assert.ok(report.system.some((line) => line.includes('+10% XP, +10% złota, +10% szans na rzadsze przedmioty')), JSON.stringify(report.system));
+      // The next day one of the three again; all at once from the next week.
+      const state = JSON.parse((await row()).fortress);
+      await set('fortress = ?', JSON.stringify({ ...state, blessing: { ...state.blessing, day: '2020-01-01' } }));
+      assert.equal((await bless('all')).status, 400);
+      assert.equal((await bless('gold')).status, 201);
+    });
+
+    test('Druga potrawa and Syta potrawa: eaten as it sets out, and all of it back when called back', async () => {
+      const [side, other] = content.dishes.filter(e.sideDish).map((dish) => dish.id);
+      const full = { zurek: 3, [side]: 2, [other]: 1 };
+      await set('pantry = ?', JSON.stringify(full));
+      await take('two-meals', 'hearty-meal');
+      const setOut = (body) => call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 60, ...body } });
+      const pantry = async () => Object.fromEntries(Object.entries(JSON.parse((await row()).pantry)).filter(([, count]) => count > 0));
+      if (!on) return assert.equal((await setOut({ meal: 'zurek', mealPortions: 2, mealSide: side })).status, 404);
+      assert.equal((await setOut({ meal: side, mealSide: side })).status, 409);
+      assert.equal((await setOut({ mealSide: 'zurek' })).status, 409);
+      const out = await setOut({ meal: 'zurek', mealPortions: 2, mealSide: side });
+      assert.equal(out.status, 201, JSON.stringify(out.data).slice(0, 200));
+      assert.deepEqual(await pantry(), { zurek: 1, [side]: 1, [other]: 1 });
+      assert.deepEqual([out.data.character.meal.left, out.data.character.meal.minutes, out.data.character.oak.side.current.left], [420, 480, 420]);
+      assert.equal((await call('POST', '/api/hunts/cancel', { cookie })).status, 200);
+      assert.deepEqual([await pantry(), (await row()).meal], [full, null]);
+      // The second alone, then the one still at work goes along by itself.
+      assert.equal((await setOut({ mealSide: side })).status, 201);
+      await skip();
+      const { report } = (await call('POST', '/api/hunts/claim', { cookie })).data;
+      const { name } = content.dishesById[side];
+      assert.ok(report.system.some((line) => line.includes(name)), JSON.stringify(report.system));
+      await set('hp = 99999, hp_at = 0');
+      const again = await setOut({ meal: 'zurek' });
+      assert.equal(again.data.character.oak.side.current.left, 360);
+      assert.deepEqual(await pantry(), { zurek: 2, [side]: 1, [other]: 1 });
+      const eaten = await call('GET', '/api/character', { cookie });
+      assert.equal(eaten.data.character.meal.id, 'zurek');
+    });
+
+    test('Czwarta próba: the game a work began with keeps its tries', async () => {
+      await learned(20);
+      await take('fourth-try');
+      assert.equal((await call('POST', '/api/professions/gather', { cookie, body: { herbs, minutes: 60 } })).status, 201);
+      await skip();
+      const begun = await call('POST', '/api/minigame', { cookie, body: {} });
+      assert.equal(begun.status, 200, JSON.stringify(begun.data).slice(0, 200));
+      const { minigame } = begun.data;
+      assert.equal(minigame.zones.length, on ? 4 : 3);
+      await take();
+      assert.equal((await call('POST', '/api/minigame', { cookie, body: {} })).data.minigame.zones.length, on ? 4 : 3);
+      const { report } = (await call('POST', '/api/hunts/claim', { cookie, body: { minigame: { taps: [], pause: minigame.pause } } })).data;
+      assert.equal(report.minigame.tries, on ? 4 : 3);
+    });
+
+    test('the Tablica with the merchants’ and the joints’ privileges', async () => {
+      await learned(60);
+      await take('fourth-order', 'second-weekly', 'chosen-order', 'generous-client', 'order-parts', 'smaller-orders', 'weekly-gem');
+      await set("herbs = ?, pantry = ?", JSON.stringify(Object.fromEntries(content.herbs.map((herb) => [herb.id, 9999]))), '{}');
+      const wish = await call('POST', '/api/settlement/wishes', { cookie, body: { kinds: ['herb'] } });
+      assert.equal(wish.status, on ? 200 : 404, JSON.stringify(wish.data).slice(0, 200));
+      if (on) assert.equal((await call('POST', '/api/settlement/wishes', { cookie, body: { kinds: ['gold'] } })).status, 400);
+      const { settlement } = (await call('GET', '/api/settlement', { cookie })).data;
+      assert.equal(settlement.board.slots.length, on ? 4 : 3);
+      assert.equal(Boolean(settlement.board.weeklyMore), on);
+      assert.deepEqual(settlement.board.wishes?.chosen ?? null, on ? ['herb'] : null);
+      if (!on) return;
+      let seen = { gold: 0, twice: 0 };
+      for (const order of [...settlement.board.slots.map((slot) => slot.order), settlement.board.weekly, settlement.board.weeklyMore]) {
+        assert.equal(order.kind, 'herb');
+        assert.equal(order.systemPoints > 0, order.id === 'weekly' || Boolean(order.special));
+        const before = await row();
+        const answer = await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: order.id } });
+        assert.equal(answer.status, 200, JSON.stringify(answer.data).slice(0, 200));
+        const { delivered } = answer.data;
+        const after = await row();
+        const sum = (stored) => Object.values(JSON.parse(stored ?? '{}')).reduce((all, one) => all + one, 0);
+        assert.equal(after.gold - before.gold, delivered.gold);
+        assert.equal(delivered.gold, order.gold * (delivered.generous ? 2 : 1));
+        assert.equal(sum(after.parts) - sum(before.parts), 3);
+        assert.equal(sum(after.minerals) - sum(before.minerals), order.weekly ? 1 : 0);
+        assert.equal(Boolean(delivered.gem), Boolean(order.weekly));
+        assert.equal(delivered.parts.reduce((all, one) => all + one.count, 0), 3);
+        seen = { gold: seen.gold + 1, twice: seen.twice + (delivered.generous ? 1 : 0) };
+      }
+      assert.equal(seen.gold, 6);
+      const later = (await call('GET', '/api/settlement', { cookie })).data.settlement.board;
+      assert.deepEqual([later.weekly, later.weeklyMore, later.slots.every((slot) => slot.readyAt)], [null, null, true]);
+    });
+
+    test('Twoje listy gończe: today’s posters change only while they are untouched', async () => {
+      await set('level = 120, class_level = 120');
+      await take('own-posters');
+      const wanted = async () => (await call('GET', '/api/settlement', { cookie })).data.settlement.wanted;
+      const usual = await wanted();
+      const choose = (land) => call('POST', '/api/settlement/wanted/land', { cookie, body: { land } });
+      if (!on) {
+        assert.equal(usual.land, null);
+        return assert.equal((await choose('no-such')).status, 404);
+      }
+      const [first, second] = usual.land.lands;
+      assert.equal((await choose('no-such')).status, 400);
+      assert.equal((await choose(first.id)).status, 200);
+      const mine = await wanted();
+      assert.deepEqual([mine.land.chosen, mine.land.now], [first.id, true]);
+      assert.ok(mine.posters.every((poster) => content.areasById[poster.areaId].regionId === first.id));
+      assert.equal((await call('POST', '/api/settlement/wanted', { cookie, body: { posterId: mine.posters[0].id } })).status, 200);
+      // One in hand: another land from tomorrow on.
+      assert.equal((await choose(second.id)).status, 200);
+      const kept = await wanted();
+      assert.deepEqual([kept.land.chosen, kept.land.now, kept.posters.map((poster) => poster.id)], [second.id, false, mine.posters.map((poster) => poster.id)]);
+    });
+
+    test('Ślad elity: the day’s place is marked and works without the mug, once', async () => {
+      await take('elite-mark');
+      const { oak, level } = await character();
+      assert.equal(level, 60);
+      if (!on) return assert.equal(oak, null);
+      assert.ok(content.areasById[oak.mark]);
+      const options = async () => JSON.parse((await (await db()).prepare('SELECT options FROM activities').first()).options);
+      assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: oak.mark, minutes: 60 } })).status, 201);
+      assert.equal((await options()).rumor, content.settlement.tavern.rumor.factor);
+      await skip();
+      const claimed = (await call('POST', '/api/hunts/claim', { cookie })).data;
+      assert.equal(claimed.character.oak.mark, null);
+      // The Karczma still tells it over a mug, used up as it is.
+      assert.equal((await call('POST', '/api/settlement/tavern', { cookie })).status, 200);
+      assert.equal((await character()).oak.mark, null);
+    });
+
+    test('Drugi trop: the exploration keeps both creatures, and "Wyrusz ponownie" with them', async () => {
+      await fortress();
+      await build('watchtower', 3);
+      await take('second-trail');
+      const [one, two] = [...new Set(content.areasById['windfalls-edge'].encounters.flatMap((encounter) => encounter.monsters))];
+      const answer = await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 60, scout: one, scoutAlso: two } });
+      assert.equal(answer.status, 201, JSON.stringify(answer.data).slice(0, 200));
+      const { scouted } = JSON.parse((await (await db()).prepare('SELECT options FROM activities').first()).options);
+      assert.deepEqual([scouted.id, scouted.also], [one, on ? two : undefined]);
+      await skip();
+      const { report } = (await call('POST', '/api/hunts/claim', { cookie })).data;
+      assert.deepEqual([report.again.scout, report.again.scoutAlso], [one, on ? two : undefined]);
+    });
+
+    test('Do skutku: an offer without a buyer goes on by itself, one with a bid ends', async () => {
+      await take('relist');
+      const [one, two] = await give({}, {});
+      for (const itemId of [one, two]) {
+        const listed = await call('POST', '/api/market/list', { cookie, body: { kind: 'item', itemId, startPrice: 100, buyNow: null, hours: 5, keep: true } });
+        assert.equal(listed.status, 200, JSON.stringify(listed.data).slice(0, 200));
+      }
+      const offers = async () => (await (await db()).prepare('SELECT * FROM market_offers ORDER BY id').all()).results;
+      const [first, second] = await offers();
+      assert.equal(first.keep_hours, on ? 5 : 0);
+      await (await db()).prepare('UPDATE market_offers SET ends_at = ends_at - 40000000').run();
+      await (await db()).prepare('UPDATE market_offers SET bidder_id = seller_id, bid = 100 WHERE id = ?').bind(second.id).run();
+      assert.equal((await call('GET', '/api/market', { cookie })).status, 200);
+      const [after, sold] = await offers();
+      assert.deepEqual([after.state, sold.state], [on ? 'open' : 'expired', 'sold']);
+      if (on) assert.deepEqual([(after.ends_at - first.ends_at) % 3600000 !== 0, after.ends_at > Date.now(), after.ends_at <= Date.now() + 5 * 3600000 + 1000], [true, true, true]);
+      const mine = (await call('GET', '/api/market/screen?at=mine', { cookie })).data.screen;
+      if (on) assert.deepEqual([mine.numbers.keep, mine.offers[0].keep], [true, true]);
+      else assert.equal(mine.numbers.keep, undefined);
     });
 
     test('Części z elit and Pewne trofeum reach the character with the report', async () => {

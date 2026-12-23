@@ -13519,7 +13519,7 @@ button.farm-plot {
   padding: 0 14px;
   background: var(--bg-deep);
   border: 1px solid var(--line);
-  color: var(--rarity);
+  color: var(--rarity, inherit);
   font: inherit;
   font-weight: 700;
 }
@@ -17990,8 +17990,19 @@ button.farm-plot {
   gap: 6px;
 }
 
-/* The Stół rozbiórki's own choice of what goes to it by itself (3369). */
-.craft-auto {
+/* "Wystawiaj automatycznie do czasu sprzedania" of an offer (the same). */
+.mk-keep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 8px 0;
+  cursor: pointer;
+}
+
+/* A choice of kinds by taps, of the oak's privileges (3369): what goes to the
+   Stół rozbiórki by itself, what the Tablica's orders ask for. */
+.oak-choice {
   display: grid;
   gap: 8px;
   margin-bottom: 14px;
@@ -18000,33 +18011,33 @@ button.farm-plot {
   border-radius: 7px;
 }
 
-.craft-auto > * {
+.oak-choice > * {
   margin: 0;
 }
 
-.craft-auto-kinds {
+.oak-choice-kinds {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
 }
 
-.craft-auto-kind {
+.oak-choice-kind {
   min-height: 40px;
   padding: 6px 12px;
   border: 1px solid var(--bark-line);
   border-radius: 6px;
   background: none;
-  color: var(--rarity);
+  color: var(--rarity, inherit);
   font: inherit;
   cursor: pointer;
 }
 
-.craft-auto-kind.is-on {
-  border-color: var(--rarity);
-  background: color-mix(in srgb, var(--rarity) 22%, transparent);
+.oak-choice-kind.is-on {
+  border-color: var(--rarity, var(--gold));
+  background: color-mix(in srgb, var(--rarity, var(--gold)) 22%, transparent);
 }
 
-.craft-auto-kind:disabled {
+.oak-choice-kind:disabled {
   opacity: 0.45;
   cursor: default;
 }
