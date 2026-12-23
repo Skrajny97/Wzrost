@@ -50,6 +50,11 @@ const FORMS = [
   'horde-slayer', 'arena-legend', 'colossus', 'bow-master', 'perun-chosen', 'wild-lord', 'elemental-avatar', 'frost-monarch',
   'archdruid', 'saint', 'demon-slayer', 'prophet', 'godslayer', 'lich', 'shadow-lord',
 ];
+// The summoners of stages 1–3, whose summons strike at 70% in the duels
+// (1711 A), and since 22.12.2026 the Prorok: this model wins them far fewer
+// duels than the real Arena (test/pvp-arena.test.js; the Prorok 52% there),
+// so their floor there is 1%.
+const WEAK_HERE = new Set(['arcanist', 'poisoner', 'master-hunter', 'druid', 'necromancer', 'wild-lord', 'archdruid', 'lich', 'prophet']);
 const seconds = content.evolutions.filter((evolution) => evolution.stage === 2);
 const thirds = content.evolutions.filter((evolution) => evolution.stage === 3);
 
@@ -885,7 +890,7 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     assert.ok(Math.max(...rows.map(([, third]) => third.defeats)) <= 0.1);
   });
 
-  test('in the Arena at level 200 each third form wins 1–95% of its duels against the other paths (only a broken form fails, 0.7.28, 1711 A), and the duels last a few rounds', () => {
+  test('in the Arena at level 200 each third form wins 5–95% of its duels against the other paths, the summoners and the Prorok from 1% (only a broken form fails, 0.7.28, 1711 A), and the duels last a few rounds', () => {
     // The Inkwizytor's line was the weaker one in duels (779 A). Until
     // 1271 B seven third forms had their own strength in the players' duels
     // (evolutions.json duelPower, 992 A; 0.3.93 and 0.3.95): the Tier IX gear
@@ -927,19 +932,18 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     // the duels take 35 moves, the judge ending 8.6% of them.
     const result = measure({ level: 200, seeds: 1, model: 'realistic', paths: true }, content);
     assert.deepEqual(Object.keys(result.paths).sort(), [...FORMS].sort());
-    for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= 0.01 && share <= 0.95, `${id} wins ${share}`);
+    for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= (WEAK_HERE.has(id) ? 0.01 : 0.05) && share <= 0.95, `${id} wins ${share}`);
     // Since the statistics of 22.12.2026 the duels of these players, who
     // have no professions, take longer than those of the players' own
-    // characters (tools/equal-gear.mjs), and among them the Kleryk's forms
-    // win the least and the Cień's the most: even ones there, so here the
-    // bounds are wider still.
+    // characters, which last about as long as before
+    // (tools/equal-gear.mjs).
     assert.ok(result.median >= 16 && result.median <= 60, `median ${result.median} moves`);
     // The judge ends more duels since the tempo of 1495 A, as in
     // test/pvp-arena.test.js: at most two fifths.
     assert.ok(result.limits <= 0.4, `the judge ended ${result.limits}`);
   });
 
-  test('in the Łysogóry\'s levels (210–290) each third form wins on average 1–95% of its duels against the other paths (only a broken form fails, 0.7.28, 1711 A), and the duels last a few rounds', () => {
+  test('in the Łysogóry\'s levels (210–290) each third form wins on average 5–95% of its duels against the other paths, the summoners and the Prorok from 1% (only a broken form fails, 0.7.28, 1711 A), and the duels last a few rounds', () => {
     // One level's eight draws of the gear move a form's share by up to 15
     // points, so the levels count together (0.3.95; tools/pvp-arena-sim.mjs).
     // The third forms as the game has them without the fourth evolution:
@@ -980,7 +984,7 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
       for (const [id, share] of Object.entries(result.paths)) shares[id] = (shares[id] ?? 0) + share / levels.length;
     }
     assert.deepEqual(Object.keys(shares).sort(), [...FORMS].sort());
-    for (const [id, share] of Object.entries(shares)) assert.ok(share >= 0.01 && share <= 0.95, `${id} wins ${share}`);
+    for (const [id, share] of Object.entries(shares)) assert.ok(share >= (WEAK_HERE.has(id) ? 0.01 : 0.05) && share <= 0.95, `${id} wins ${share}`);
   });
 });
 

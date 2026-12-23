@@ -572,7 +572,7 @@ describe('the fourth forms against the third forms (tools/class-balance-sim.mjs,
     assert.ok(Math.max(...rows.map(([, fourth]) => fourth.defeats)) <= 0.05);
   });
 
-  test('in the Arena at levels 260 and 300 each fourth form wins 2–95% of its duels against the other paths (only a broken form fails, 0.7.28), and the duels last a few rounds', () => {
+  test('in the Arena at levels 260 and 300 each fourth form wins 5–95% of its duels against the other paths (only a broken form fails, 0.7.28), and the duels last a few rounds', () => {
     // Until 1271 B fourteen fourth forms had their own strength in the
     // players' duels (evolutions.json duelPower, duelHp): the Tytan, a
     // shield for its party, struck little in a duel of one against one. Now
@@ -604,17 +604,19 @@ describe('the fourth forms against the third forms (tools/class-balance-sim.mjs,
     // Nawii of this model wins 1-2% (7-8% before): with everybody's gear
     // alike its spectres fall to a blow or two. The real duels fought again
     // under the rule come out as before, and the author wants the form left
-    // as it is („Król Nawii radzi sobie dobrze”), so the least does not hold
-    // for it here (DECISIONS.md, „Przegląd wszystkich form”).
+    // as it is („Król Nawii radzi sobie dobrze”), so the least did not hold
+    // for it here (DECISIONS.md, „Przegląd wszystkich form”). Since the balance
+    // of all the forms (22.12.2026) he wins 80% here and is held to it again;
+    // the Wieszcz of this model, without professions, wins 3.8% at 260 (57%
+    // of the real duels), so it is the one left out.
     for (const level of [260, 300]) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, tuned(content));
       assert.deepEqual(Object.keys(result.paths).sort(), [...FORMS].sort());
-      for (const [id, share] of Object.entries(result.paths)) assert.ok((share >= 0.02 || id === 'navia-king') && share <= 0.95, `level ${level}: ${id} wins ${share}`);
+      for (const [id, share] of Object.entries(result.paths)) assert.ok((share >= 0.05 || id === 'seer') && share <= 0.95, `level ${level}: ${id} wins ${share}`);
       // Since the statistics of 22.12.2026 the duels of these players, who
       // have no professions, take longer than those of the players' own
-      // characters (tools/equal-gear.mjs), and among them the Kleryk's forms
-      // win the least and the Cień's the most: even ones there, so here the
-      // bounds are wider still.
+      // characters, which last about as long as before
+      // (tools/equal-gear.mjs).
       assert.ok(result.median >= 16 && result.median <= 60, `level ${level}: median ${result.median} moves`);
       // The judge ends more duels since the tempo of 1495 A, as in
       // test/pvp-arena.test.js: at most two fifths.

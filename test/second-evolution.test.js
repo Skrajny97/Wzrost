@@ -286,13 +286,12 @@ describe('the second forms in the Arena (992 A, 1271 B)', () => {
   // them here (14.4% before), while on the live characters of the Arena
   // census he wins about half of his real duels: the summoners of stages
   // 1–3 take their floor of 1% here too, as in test/pvp-arena.test.js
-  // (1711 A). The Arcykapłan too since the statistics of 22.12.2026: 3.8%
-  // here, half of the real ones.
-  test('at level 100 each second form wins 5–95% of its duels against the other paths, the summoners and the Arcykapłan from 1%: only a broken form fails (0.7.28, 1711 A)', () => {
+  // (1711 A).
+  test('at level 100 each second form wins 5–95% of its duels against the other paths, the summoners from 1%: only a broken form fails (0.7.28, 1711 A)', () => {
     const result = measure({ level: 100, seeds: 1, model: 'realistic', paths: true }, content);
     const second = content.evolutions.filter((form) => content.evolutionsById[form.from] && !content.evolutionsById[form.from].from).map((form) => form.id);
     assert.deepEqual(Object.keys(result.paths).sort(), [...second].sort());
-    const summoners = new Set(['arcanist', 'poisoner', 'master-hunter', 'druid', 'necromancer', 'high-priest']);
+    const summoners = new Set(['arcanist', 'poisoner', 'master-hunter', 'druid', 'necromancer']);
     for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= (summoners.has(id) ? 0.01 : 0.05) && share <= 0.95, `${id} wins ${share}`);
   });
 

@@ -380,10 +380,9 @@ describe("the Arena's rules", () => {
     const summoners = new Set(['arcanist', 'poisoner', 'master-hunter', 'druid', 'necromancer', 'wild-lord', 'archdruid', 'lich', 'navia-king']);
     for (const level of [50, 100, 200, 300, 400, 500]) {
       const { paths } = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
-      for (const [form, share] of Object.entries(paths)) // The Kleryk's forms too since the statistics of 22.12.2026: these
-      // players have no professions, and without them the Kleryk wins less
-      // and the Cień more than the players' own characters do.
-      assert.ok(share >= (summoners.has(form) || content.evolutionsById[form]?.classId === 'cleric' ? 0.01 : 0.05) && share <= 0.95, `level ${level}: ${form} wins ${share}`);
+      // The Prorok too since 22.12.2026: these players have no professions, and
+      // without them he wins far less than the players' own do (52%).
+      for (const [form, share] of Object.entries(paths)) assert.ok(share >= (summoners.has(form) || form === 'prophet' ? 0.01 : 0.05) && share <= 0.95, `level ${level}: ${form} wins ${share}`);
     }
   });
 
