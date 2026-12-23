@@ -499,7 +499,7 @@ for (const on of [true, false]) {
         return dot();
       };
       assert.equal(await waits((place) => { place.boughs.smiths = content.brotherhoodPlace.oak.acorns.smiths[0]; }), true, 'an acorn');
-      assert.equal(await waits((place) => { place.boughs = {}; place.leaves = ['transfer']; place.roads = [{ way: 'forest', who: ['gniewko'], until: Date.now() + HOUR, back: false }]; }), calm, 'still on the road');
+      assert.equal(await waits((place) => { place.boughs = {}; place.leaves = ['gold-back']; place.roads = [{ way: 'forest', who: ['gniewko'], until: Date.now() + HOUR, back: false }]; }), calm, 'still on the road');
       assert.equal(await waits((place) => { place.roads[0].until = Date.now() - HOUR; }), true, 'back');
     });
 

@@ -12,7 +12,6 @@
     "place": ["Land: {land}. Creature of lvl\u00a0{levels}."],
     "chance": ["Chance: 1 in {one} for each one beaten."],
     "sure": ["It always leaves it."],
-    "hall": ["Hung in the Stronghold's Trophy Hall, it raises your damage against this creature."],
     "won": ["New trophy in the Encyclopedia: {trophies}."],
     "wonMany": ["New trophies in the Encyclopedia: {trophies}."]
   },

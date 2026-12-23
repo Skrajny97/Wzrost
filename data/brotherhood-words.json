@@ -1119,7 +1119,7 @@
     },
     "own-posters": {
       "name": "Twoje listy gończe",
-      "text": "Sam wybierasz krainę dzisiejszych listów gończych.",
+      "text": "Wybierasz krainę dzisiejszych listów gończych.",
       "today": "3 listy z miejsc, które wybrała gra",
       "with": "3 listy z Twojej krainy",
       "where": "Osada"
@@ -1145,12 +1145,12 @@
       "with": "6 i 6",
       "where": "Walka"
     },
-    "transfer": {
-      "name": "Przełożenie",
-      "text": "Przenosisz ulepszenie ze starego przedmiotu na nowy tego samego rodzaju.",
-      "today": "Nowy hełm zaczyna od +0",
-      "with": "Po starym +7 dostaje +5",
-      "where": "Obóz, Kowadło"
+    "gold-back": {
+      "name": "Zwrot za ulepszenia",
+      "text": "Za sprzedany przedmiot dostajesz całe złoto wydane na jego ulepszenia.",
+      "today": "Miecz +5 ze 120. poziomu: wraca 3000 złota",
+      "with": "Wraca całe 6000 złota",
+      "where": "Obóz, Skup złomu"
     },
     "thrifty-smith": {
       "name": "Oszczędny kowal",
@@ -1166,12 +1166,12 @@
       "with": "Co jakiś czas 2 miecze",
       "where": "Rzemiosło"
     },
-    "own-affix": {
-      "name": "Wybrana cecha",
-      "text": "Raz dziennie sam wybierasz jedną cechę wytwarzanego przedmiotu.",
-      "today": "Epicki: 3 losowe cechy",
-      "with": "1 wybrana, 2 losowe",
-      "where": "Rzemiosło"
+    "double-scrap": {
+      "name": "Podwójna rozbiórka",
+      "text": "Raz dziennie rozebrany przedmiot daje dwa razy więcej części.",
+      "today": "Epicki miecz ze 120. poziomu: 14 części",
+      "with": "28 części",
+      "where": "Obóz, Stół rozbiórki"
     },
     "quick-scrap": {
       "name": "Automatyczna rozbiórka",
@@ -1182,9 +1182,9 @@
     },
     "weekly-gem": {
       "name": "Kamień tygodnia",
-      "text": "Za zlecenie tygodnia dostajesz też losowy kamień szlachetny.",
+      "text": "Za zlecenie tygodnia dostajesz też losowy kamień szlachetny, co najmniej Szmaragd.",
       "today": "Złoto i reputacja",
-      "with": "I kamień, od Kwarcu do Rubinu",
+      "with": "I kamień, od Szmaragdu w górę",
       "where": "Osada, Tablica"
     },
     "more-beds": {
@@ -1196,7 +1196,7 @@
     },
     "second-herb": {
       "name": "Drugie zioło",
-      "text": "W Szklarni rośnie też drugie zioło, o połowę wolniej.",
+      "text": "W Szklarni rośnie też drugie zioło, cztery razy wolniej.",
       "today": "Bylica",
       "with": "Bylica i Arnika",
       "where": "Obóz, Szklarnia"
@@ -1216,10 +1216,10 @@
       "where": "Obóz, Ołtarz Systemu"
     },
     "two-meals": {
-      "name": "Dwie potrawy",
-      "text": "Na eksplorację zabierasz dwie różne potrawy.",
+      "name": "Druga potrawa",
+      "text": "Na eksplorację zabierasz też drugą potrawę, ale inną niż na złoto albo XP.",
       "today": "1 potrawa",
-      "with": "2 potrawy",
+      "with": "I druga: na karty, materiały, surowce, skrzynie albo rzadsze przedmioty",
       "where": "Walka, Eksploracja"
     },
     "hearty-meal": {
@@ -1231,7 +1231,7 @@
     },
     "fourth-order": {
       "name": "Czwarte zlecenie",
-      "text": "Na Tablicy wiszą naraz 4 zwykłe zlecenia.",
+      "text": "Na Tablicy wiszą naraz 4 zwykłe zlecenia. Czwarte nie daje Punktów Systemu.",
       "today": "3 zlecenia",
       "with": "4 zlecenia",
       "where": "Osada, Tablica"
@@ -1259,7 +1259,7 @@
     },
     "second-weekly": {
       "name": "Drugie zlecenie tygodnia",
-      "text": "Masz dwa zlecenia tygodnia zamiast jednego.",
+      "text": "Masz dwa zlecenia tygodnia zamiast jednego. Drugie nie daje Punktów Systemu.",
       "today": "1 za około 2400 złota",
       "with": "2, czyli około 4800 złota",
       "where": "Osada, Tablica"
@@ -1273,16 +1273,16 @@
     },
     "elite-parts": {
       "name": "Części z elit",
-      "text": "Pokonana elita zostawia też część do Rzemiosła.",
+      "text": "Pokonana elita zostawia też 3 części do Rzemiosła.",
       "today": "Materiały",
-      "with": "Materiały i część",
+      "with": "Materiały i 3 części",
       "where": "Raport z eksploracji"
     },
     "shortcut": {
       "name": "Krótsza droga",
-      "text": "Raz dziennie eksploracja trwa godzinę krócej.",
+      "text": "Raz dziennie eksploracja trwa pół godziny krócej.",
       "today": "8 godzin",
-      "with": "7 godzin, a łupy jak za 8",
+      "with": "7 i pół godziny, a łupy jak za 8",
       "where": "Walka, eksploracje od 4 godzin"
     },
     "full-bags": {

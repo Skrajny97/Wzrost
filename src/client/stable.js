@@ -27,9 +27,19 @@ export function formatWait(ms) {
   return minutes > 0 ? `${formatMinutes(minutes)} ${rest} s` : `${rest} s`;
 }
 
-// The line under the length chosen: "Z wierzchowcem: 27 min", or '' when
-// the character has no mount.
-export const stableNote = (minutes, mount) => (mount ? t('Z wierzchowcem: {time}', { time: formatWait(stableWait(minutes, mount)) }) : '');
+// The minutes the oak's Krótsza droga takes off (oak.js on the server), once
+// a day, from a length on.
+const shortcutOf = (minutes, oak) => (oak?.shortcut && minutes >= oak.shortcut.from ? oak.shortcut.minutes : 0);
+
+// The wait of an exploration of `minutes` for the character, with its mount
+// and the shorter way of the day.
+export const tripWait = (minutes, { mount = null, oak = null }) => stableWait(minutes, mount) - shortcutOf(minutes, oak) * 60000;
+
+// What makes the wait shorter, in words, with the wait: "Z wierzchowcem: 27
+// min", or '' when nothing does.
+export const rideText = (time, { mount, shortcut }) =>
+  mount && shortcut ? t('Z wierzchowcem i krótszą drogą: {time}', { time }) : shortcut ? t('Krótszą drogą: {time}', { time }) : mount ? t('Z wierzchowcem: {time}', { time }) : '';
+export const stableNote = (minutes, { mount = null, oak = null }) => rideText(formatWait(tripWait(minutes, { mount, oak })), { mount: Boolean(mount), shortcut: shortcutOf(minutes, oak) > 0 });
 
 const percent = (share) => `${Math.round(share * 100)}%`;
 

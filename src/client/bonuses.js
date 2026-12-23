@@ -8,6 +8,9 @@
 // wszędzie").
 
 import { dishSprite, potionSprite } from './art.js';
+// [Bractwa]
+import { hutsArt } from './art.js';
+// [/Bractwa]
 import { h, icon } from './dom.js';
 import { countOf, formatMinutes } from './format.js';
 import { t } from './i18n.js';
@@ -31,7 +34,10 @@ export function bonusList(character) {
   // The Kultywacja's level and bonus are on the Statystyki, under the
   // Profesje (screens/stats.js; the author, 16.12.2026: „info o aktywnym
   // bonusie kultywacji usuń”), never among these.
-  if (buffs.length === 0 && !meal) return null;
+  // Pełne juki, the privilege of the brotherhoods' oak (oak.js on the
+  // server), while it waits for the day's first exploration.
+  const bags = character?.oak?.bags ?? false;
+  if (buffs.length === 0 && !meal && !bags) return null;
   return h(
     'section',
     { class: 'bonus-list', 'aria-label': t('Aktywne bonusy') },
@@ -53,6 +59,20 @@ export function bonusList(character) {
           ),
         );
       }),
+      // [Bractwa]
+      bags &&
+        h(
+          'li',
+          { class: 'bonus-row' },
+          h('span', { class: 'bonus-art', 'aria-hidden': 'true' }, h('img', { src: hutsArt('perk-full-bags'), alt: '', width: 32, height: 32, class: 'sprite', draggable: 'false' })),
+          h(
+            'span',
+            { class: 'bonus-text' },
+            h('span', { class: 'bonus-name' }, h('strong', { text: t('Pełne juki') }), `: ${t('o połowę więcej materiałów ze stworów')}`),
+            h('span', { class: 'bonus-left', text: t('na pierwszą eksplorację dnia') }),
+          ),
+        ),
+      // [/Bractwa]
       meal &&
         h(
           'li',

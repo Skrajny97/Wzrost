@@ -282,6 +282,8 @@ export function settlementOf(row) {
     // the Księga Bractw (hunts.js: settlementAfterHunt; brotherhood-tales.js:
     // meetingsOf; #366, 1810 A).
     ...(stored.meetings && { meetings: stored.meetings }),
+    // What the privileges of the brotherhoods' oak remember (oak.js).
+    ...(stored.oak && { oak: stored.oak }),
     // The masters' tales of the Bractwa module: the chapters claimed and the
     // open chapter's trial of each master (brotherhood-tales.js, #366).
     ...(stored.masters && { masters: stored.masters }),

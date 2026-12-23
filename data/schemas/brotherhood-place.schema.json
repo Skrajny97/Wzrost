@@ -664,6 +664,9 @@
         "feast",
         "standing",
         "side",
+        "parts",
+        "gems",
+        "shortcutFrom",
         "leaves"
       ],
       "properties": {
@@ -685,6 +688,29 @@
         "leavesPerGuild": {
           "type": "integer",
           "minimum": 0
+        },
+        "parts": {
+          "type": "object",
+          "description": "Losowe części przywilejów „Części z elit” i „Części za zlecenie”: wagi losowania.",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "gems": {
+          "type": "object",
+          "description": "Kamień przywileju „Kamień tygodnia”: wagi losowania.",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "shortcutFrom": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Od ilu minut eksploracji działa „Krótsza droga”."
         },
         "joints": {
           "type": "array",
@@ -732,6 +758,7 @@
             "required": [
               "id",
               "brotherhood",
+              "power",
               "now",
               "then"
             ],
@@ -741,6 +768,10 @@
               },
               "brotherhood": {
                 "type": "string"
+              },
+              "power": {
+                "type": "number",
+                "description": "Liczba przywileju w reszcie gry (src/server/oak.js): ile czego więcej, jaka szansa, udział albo ile minut."
               },
               "now": {
                 "type": "array",
@@ -765,7 +796,7 @@
                       "minimum": 0
                     },
                     "hours": {
-                      "type": "integer",
+                      "type": "number",
                       "minimum": 0
                     }
                   }
@@ -794,7 +825,7 @@
                       "minimum": 0
                     },
                     "hours": {
-                      "type": "integer",
+                      "type": "number",
                       "minimum": 0
                     }
                   }

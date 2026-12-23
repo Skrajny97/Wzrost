@@ -178,22 +178,6 @@ export function familyHallCreatures(met, kept, content) {
     .map((monster) => monster.id);
 }
 
-// The trophies of the families the hall counted before the Bractwa module
-// ("family:<id>" among the discoveries): every creature of such a family,
-// so that the bonus a character had won stays when the module comes.
-/**
- * @param {Record<string, unknown>} discovered
- * @param {Content} content
- * @returns {string[]}
- */
-export function keptFamilyTrophies(discovered, content) {
-  const families = new Set(keptFamilies(discovered));
-  if (families.size === 0) return [];
-  return creatures(content)
-    .filter((monster) => families.has(monster.family))
-    .map((monster) => monster.id);
-}
-
 // The families the hall holds, written down among the discoveries as
 // "family:<id>" once known in full (familyDiscoveries).
 /**

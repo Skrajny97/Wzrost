@@ -4,18 +4,15 @@ import { describe, test } from 'node:test';
 import {
   campLevels,
   createRng,
-  effectText,
   encyclopediaView,
   encyclopediaWithTrophies,
   fightsBeaten,
   heldTrophies,
-  keptFamilyTrophies,
   trophiesWonLine,
   trophyBook,
   trophyDiscoveries,
   trophyDrops,
   trophyHallBonuses,
-  trophyHallWithTrophies,
   trophyKey,
 } from '../src/engine/index.js';
 import { rngOf } from '../src/engine/rng.js';
@@ -95,18 +92,7 @@ describe('trophies', () => {
     assert.equal(content.encyclopedia.milestones.trophies, undefined);
   });
 
-  test("the module's words of the Sala trofeów take the place of the families' (1871 A)", () => {
-    const hall = content.buildings.find((building) => building.effect.kind === 'trophyHall');
-    const changed = trophyHallWithTrophies(hall, module);
-    assert.equal(changed.description, module.hall.description);
-    assert.equal(changed.brief, module.hall.brief);
-    assert.equal(effectText(changed, 1, content), 'Obrażenia +0,5% przeciw każdemu stworowi, którego trofeum masz');
-    assert.equal(effectText(hall, 1, content), 'Obrażenia +0,5% przeciw rodzinom stworów poznanym w całości w Bestiariuszu');
-    const other = content.buildings.find((building) => building.effect.kind !== 'trophyHall');
-    assert.equal(trophyHallWithTrophies(other, module), other);
-  });
-
-  test('with the module the Sala trofeów strikes harder at every creature whose trophy is held', () => {
+  test('the Sala trofeów strikes harder at every creature it counts', () => {
     const stones = Object.values(content.monstersById).filter((monster) => monster.family === 'stone' && !content.eventFoesById[monster.id]);
     assert.ok(stones.length > 1);
     const levels = { ...campLevels({}, 0, content), 'trophy-hall': 4 };
@@ -120,12 +106,6 @@ describe('trophies', () => {
     assert.deepEqual(trophyHallBonuses(campLevels({}, 0, content), held, content), {});
     assert.deepEqual(trophyHallBonuses(levels, ['no-such-creature'], content), {});
     assert.deepEqual(trophyHallBonuses(levels, held, content, ['wolf']), {});
-  });
-
-  test('a family the Sala trofeów counted before the module gives the trophies of all its creatures', () => {
-    const stones = Object.values(content.monstersById).filter((monster) => monster.family === 'stone' && !content.eventFoesById[monster.id]);
-    assert.deepEqual(keptFamilyTrophies({}, content), []);
-    assert.deepEqual(keptFamilyTrophies({ 'family:stone': 1 }, content).sort(), stones.map((monster) => monster.id).sort());
   });
 });
 

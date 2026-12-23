@@ -1,5 +1,5 @@
 {
-  "$comment": "Miejsce Bractw: cztery otwarte chaty, ich izby i ludzie (moduł Bractw, za flagą BROTHERHOODS; DECISIONS.md, „Bractwa: zarządzanie na co dzień”, 3340 i 3346). Liczą je src/engine/brotherhood-work.js (praca izb godzina po godzinie) i src/engine/brotherhood-place.js (reszta), a tempo pokazuje tools/brotherhood-place-sim.mjs. huts: chaty z dwiema drogami do wyboru, gdy stoją wszystkie izby (ways; powers: co daje: eatsLess o ile mniej jedzenia, roadsMore o ile więcej z dróg, dearer o ile więcej za towar tygodnia, dearSoon także za towar następnego, wearsLess o ile wolniej zużywają się narzędzia, mood, longerDays, neverIll, sleepsLess o ile krócej śpią, more:<izba> i allMore o ile więcej robi izba albo wszyscy, anyGem dowolny kamień), z mistrzem, izbą, od której się zaczyna, i tym, dla kogo ta izba na początku pracuje (aim: house dom, you gracz). rooms: izby; at to miejsce w chacie: floor (piętra po kolei, od dołu) albo cellar (piwnica, dostępna od cellarAfter prac); trades to zajęcia, w których ktoś radzi sobie tu dobrze; kind to towar, który izba robi dla gracza i na wóz, a house zapas domu, który daje, gdy pracuje dla domu (least: kupuje to, czego dom ma najmniej, za bought zwykłej wydajności); powers to moce izby na kolejnych poziomach (beds łóżka, noWolf wilk już nie przychodzi, sameDayCure chory po leku wstaje tego samego dnia, selfCure lek podaje się sam, foodStore ile razy większy zapas jedzenia, supper kolacja raz w tygodniu, wagonHolds ile razy więcej na wozie, storeHours o ile godzin więcej mieszczą izby, mood nastrój wszystkich, longerDays o ile dni później się męczą, alsoHouse drugi zapas z tej samej pracy, anyGood wybór z wszystkich znanych towarów, brew napar raz w tygodniu, toolsLast ile razy dłużej starczają narzędzia, cheaper o ile tańsza budowa, buildFaster o ile krótsza, moreSites ile budów więcej naraz, gems także kamienie), a opens to słowa o tym, co otwiera poziom drugi i trzeci. work: ile minut własnej pracy gracza zastępuje jedna osoba na dobę na kolejnych poziomach izby (minutes), ile osób się mieści (places), ile godzin pracy pełnej izby czeka na gracza (fillHours), a towar widać nad izbą po readyHours godzinach; blunt: o ile wolniej idzie bez narzędzi; countDays: ile ostatnich dni nieobecności liczy się godzina po godzinie. rest: po ilu dniach pracy człowiek jest zmęczony (after), ile wtedy robi (pace), ile godzin śpi (hours) i o której sam idzie spać (nightHour, czas UTC). house: zapasy domu: na początek (first), najwięcej (most: na początku i o ile więcej z każdą skończoną pracą, zawsze dość na następną budowę), ile daje minuta pracy (perMinute); jedzenie: porcje na osobę i dobę (perPerson) i porcje z towarów Spiżarni (portions); narzędzia: na izbę i dobę (perRoom); helpDays: po dobie bez czegoś izby, które to dają, pracują dla domu same, dopóki nie ma zapasu na tyle dni i na następną budowę. wagon: ile się mieści, w godzinach złota z eksploracji (holds), kiedy w poniedziałek rusza (leavesHour, UTC), ile co najmniej wart jest na nim towar z godziny pracy, choćby w sklepie był tańszy (least), ile droższy jest towar tygodnia (dearer) i kto nim jedzie (driver: nie ma go hours godzin, a tych z quick quickHours), drewno i kamień za godzinę na poziom postaci (timberPerLevelHour, podział w timber) i ile godzin kosztuje klejnot (gemHours). knows: z której Profesji bierze się wiedza o towarze, a dla materiałów i części od jakiego poziomu (postaci, Rzemiosła) jaka rzadkość. worth: ile wart jest towar z godziny pracy, w godzinach złota z eksploracji (explorationGold). build: praca numer n (od zera) kosztuje days.first + days.step × n dni pracy jednej osoby; stores i resources mówią, ile czego za taki dzień, a hours, ile trwa. standing: moce izb, które działają, choć nikt w nich nie pracuje. roads: drogi w świat: na ile godzin (hours), ile jedzenia na osobę (food), o ile dni bardziej zmęczony ktoś wraca (tires), ile przynosi ktoś z innego fachu (other), o ile więcej przyjaciele albo mniej pokłóceni (together), szansa na rzadkie znalezisko, większa we własnym fachu (find), a ways: dokąd, trades czyj to fach, gives co przynosi (resources w godzinach pracy obozu jak na wozie, house do zapasów domu, razy moc haul Składu łowców), rests wraca wypoczęty, find co się trafia, luck ile razy częściej, needs jakiej mocy trzeba. learning: nauka u mistrza: tyle godzin pracy obok niego (hours), mistrz robi wtedy masterPace, a quick uczą się quickTimes razy szybciej; points: punkty serca na koniec. weekly: supperFood porcji na osobę na kolację. care: punkty za położenie zmęczonego do łóżka. mood: nastrój od least do most. hearts: serca od 0 do most, na serce numer h trzeba razem per × h × h punktów. talk: ile nowych rozmów na dobę i ich punkty (każde zdanie pada tylko raz); gift: podarunki na dobę i ich punkty (wished: to, o czym ktoś dziś marzy). people: ludzie; after to liczba skończonych prac, po której ktoś przychodzi, jeśli ma gdzie spać; scenesAt to serca, przy których czeka scena z wyborem; tales: przy ilu sercach mistrz opowiada kolejne rozdziały swojej opowieści (słowa w settlement.json, brotherhoodsModule.masters) i ile rozdziałów dziennie na całej polanie; asks to prośby do gracza po kolei, każda od tylu serc (need: co trzeba dać albo jak ma być na polanie; opens: co zmienia na stałe; gives: ile razy cenę danych towarów oddaje w złocie); sceneAt: gdzie widać scenę (glade: na polanie, a nie w izbie: przy kobyle, przy studni, pod dębem albo na ścieżce; cold: ogień wygasł) i jak jest ciemno (dark, od 0 do 1); quirk to słabość, która mija po prośbie until; true mówi, kiedy zdanie albo scena danej osoby jest prawdą (klucze jak w brotherhood-words.json: serca, tired, sick, lost, glad, scene): room w której izbie pracuje, notIn w której nie, beside obok kogo, here kto już mieszka na polanie, built jaka izba stoi, wagon wóz stoi na polanie, opened jaka prośba spełniona; scene: ile scen na dobę i ile punktów daje każda; friends i quarrels to kto z kim lubi albo nie lubi pracować w jednej izbie. Rzeczy lubiane i nielubiane przez czterech mistrzów są robocze: autor jeszcze ich nie widział. life: kłopoty i prośby: szansa na kłopot przy pierwszym wejściu danego dnia (troubleChance) i na to, że ktoś źle się poczuje (unwellChance; bez łóżka albo leku nazajutrz ma gorączkę, czyli kłopot fever), po ilu dniach nieobecności pierwsza wizyta jest bez kłopotów (quietAfterDays), na ile godzin ktoś idzie coś załatwić (errandHours, quickHours, gdy zna się na tym najlepiej), jak długo trwa choroba bez leku i z lekiem, ile próśb czeka naraz, przez ile godzin ma być tak, jak ktoś prosił, i punkty serca; meetingShare: jaką część reputacji ze zdarzenia Bractwa na wyprawie dostają serca mistrza tego Bractwa; guestDays: po ilu dniach wraca ktoś, kogo gracz nie przyjął. troubles: kłopoty: rooms gdzie, person komu, needs kto musi być na polanie, a ways to dwa wyjścia (hands ile osób wysyła gracz, who kto idzie sam, out: robi to poza polaną, house zapasy domu, jedzenie w dniach, shut izba zamknięta do jutra, tires, sleeps, rests i slow: co dzieje się z ludźmi); left: co się dzieje, gdy nikt nic nie zrobi przez dobę. Słowa ludzi i kłopotów są w brotherhood-words.json. oak: konar Bractwa rośnie o punkty z każdej chwili z jego ludźmi, także po dziesiątym sercu, o scene za scenę, o work za skończoną pracę w jego chacie i o feast za święto; acorns to wzrost, przy którym na konarze każdego Bractwa jest kolejny żołądź (każdy konar ma je gdzie indziej, żeby przywileje przychodziły po kolei, mniej więcej co cztery tygodnie); pierwszy żołądź całego dębu przychodzi z pierwszym sercem (first); from: serca u mistrza dla tych, którzy mają już stopień w Bractwie (kolejne stopnie od Obcego), a od stopnia standing konar ma od razu pierwszy żołądź. feasts: dawne święta, od from do until (miesiąc-dzień); raz w roku można każde spędzić z ludźmi pod dębem.",
+  "$comment": "Miejsce Bractw: cztery otwarte chaty, ich izby i ludzie (moduł Bractw, za flagą BROTHERHOODS; DECISIONS.md, „Bractwa: zarządzanie na co dzień”, 3340 i 3346). Liczą je src/engine/brotherhood-work.js (praca izb godzina po godzinie) i src/engine/brotherhood-place.js (reszta), a tempo pokazuje tools/brotherhood-place-sim.mjs. huts: chaty z dwiema drogami do wyboru, gdy stoją wszystkie izby (ways; powers: co daje: eatsLess o ile mniej jedzenia, roadsMore o ile więcej z dróg, dearer o ile więcej za towar tygodnia, dearSoon także za towar następnego, wearsLess o ile wolniej zużywają się narzędzia, mood, longerDays, neverIll, sleepsLess o ile krócej śpią, more:<izba> i allMore o ile więcej robi izba albo wszyscy, anyGem dowolny kamień), z mistrzem, izbą, od której się zaczyna, i tym, dla kogo ta izba na początku pracuje (aim: house dom, you gracz). rooms: izby; at to miejsce w chacie: floor (piętra po kolei, od dołu) albo cellar (piwnica, dostępna od cellarAfter prac); trades to zajęcia, w których ktoś radzi sobie tu dobrze; kind to towar, który izba robi dla gracza i na wóz, a house zapas domu, który daje, gdy pracuje dla domu (least: kupuje to, czego dom ma najmniej, za bought zwykłej wydajności); powers to moce izby na kolejnych poziomach (beds łóżka, noWolf wilk już nie przychodzi, sameDayCure chory po leku wstaje tego samego dnia, selfCure lek podaje się sam, foodStore ile razy większy zapas jedzenia, supper kolacja raz w tygodniu, wagonHolds ile razy więcej na wozie, storeHours o ile godzin więcej mieszczą izby, mood nastrój wszystkich, longerDays o ile dni później się męczą, alsoHouse drugi zapas z tej samej pracy, anyGood wybór z wszystkich znanych towarów, brew napar raz w tygodniu, toolsLast ile razy dłużej starczają narzędzia, cheaper o ile tańsza budowa, buildFaster o ile krótsza, moreSites ile budów więcej naraz, gems także kamienie), a opens to słowa o tym, co otwiera poziom drugi i trzeci. work: ile minut własnej pracy gracza zastępuje jedna osoba na dobę na kolejnych poziomach izby (minutes), ile osób się mieści (places), ile godzin pracy pełnej izby czeka na gracza (fillHours), a towar widać nad izbą po readyHours godzinach; blunt: o ile wolniej idzie bez narzędzi; countDays: ile ostatnich dni nieobecności liczy się godzina po godzinie. rest: po ilu dniach pracy człowiek jest zmęczony (after), ile wtedy robi (pace), ile godzin śpi (hours) i o której sam idzie spać (nightHour, czas UTC). house: zapasy domu: na początek (first), najwięcej (most: na początku i o ile więcej z każdą skończoną pracą, zawsze dość na następną budowę), ile daje minuta pracy (perMinute); jedzenie: porcje na osobę i dobę (perPerson) i porcje z towarów Spiżarni (portions); narzędzia: na izbę i dobę (perRoom); helpDays: po dobie bez czegoś izby, które to dają, pracują dla domu same, dopóki nie ma zapasu na tyle dni i na następną budowę. wagon: ile się mieści, w godzinach złota z eksploracji (holds), kiedy w poniedziałek rusza (leavesHour, UTC), ile co najmniej wart jest na nim towar z godziny pracy, choćby w sklepie był tańszy (least), ile droższy jest towar tygodnia (dearer) i kto nim jedzie (driver: nie ma go hours godzin, a tych z quick quickHours), drewno i kamień za godzinę na poziom postaci (timberPerLevelHour, podział w timber) i ile godzin kosztuje klejnot (gemHours). knows: z której Profesji bierze się wiedza o towarze, a dla materiałów i części od jakiego poziomu (postaci, Rzemiosła) jaka rzadkość. worth: ile wart jest towar z godziny pracy, w godzinach złota z eksploracji (explorationGold). build: praca numer n (od zera) kosztuje days.first + days.step × n dni pracy jednej osoby; stores i resources mówią, ile czego za taki dzień, a hours, ile trwa. standing: moce izb, które działają, choć nikt w nich nie pracuje. roads: drogi w świat: na ile godzin (hours), ile jedzenia na osobę (food), o ile dni bardziej zmęczony ktoś wraca (tires), ile przynosi ktoś z innego fachu (other), o ile więcej przyjaciele albo mniej pokłóceni (together), szansa na rzadkie znalezisko, większa we własnym fachu (find), a ways: dokąd, trades czyj to fach, gives co przynosi (resources w godzinach pracy obozu jak na wozie, house do zapasów domu, razy moc haul Składu łowców), rests wraca wypoczęty, find co się trafia, luck ile razy częściej, needs jakiej mocy trzeba. learning: nauka u mistrza: tyle godzin pracy obok niego (hours), mistrz robi wtedy masterPace, a quick uczą się quickTimes razy szybciej; points: punkty serca na koniec. weekly: supperFood porcji na osobę na kolację. care: punkty za położenie zmęczonego do łóżka. mood: nastrój od least do most. hearts: serca od 0 do most, na serce numer h trzeba razem per × h × h punktów. talk: ile nowych rozmów na dobę i ich punkty (każde zdanie pada tylko raz); gift: podarunki na dobę i ich punkty (wished: to, o czym ktoś dziś marzy). people: ludzie; after to liczba skończonych prac, po której ktoś przychodzi, jeśli ma gdzie spać; scenesAt to serca, przy których czeka scena z wyborem; tales: przy ilu sercach mistrz opowiada kolejne rozdziały swojej opowieści (słowa w settlement.json, brotherhoodsModule.masters) i ile rozdziałów dziennie na całej polanie; asks to prośby do gracza po kolei, każda od tylu serc (need: co trzeba dać albo jak ma być na polanie; opens: co zmienia na stałe; gives: ile razy cenę danych towarów oddaje w złocie); sceneAt: gdzie widać scenę (glade: na polanie, a nie w izbie: przy kobyle, przy studni, pod dębem albo na ścieżce; cold: ogień wygasł) i jak jest ciemno (dark, od 0 do 1); quirk to słabość, która mija po prośbie until; true mówi, kiedy zdanie albo scena danej osoby jest prawdą (klucze jak w brotherhood-words.json: serca, tired, sick, lost, glad, scene): room w której izbie pracuje, notIn w której nie, beside obok kogo, here kto już mieszka na polanie, built jaka izba stoi, wagon wóz stoi na polanie, opened jaka prośba spełniona; scene: ile scen na dobę i ile punktów daje każda; friends i quarrels to kto z kim lubi albo nie lubi pracować w jednej izbie. Rzeczy lubiane i nielubiane przez czterech mistrzów są robocze: autor jeszcze ich nie widział. life: kłopoty i prośby: szansa na kłopot przy pierwszym wejściu danego dnia (troubleChance) i na to, że ktoś źle się poczuje (unwellChance; bez łóżka albo leku nazajutrz ma gorączkę, czyli kłopot fever), po ilu dniach nieobecności pierwsza wizyta jest bez kłopotów (quietAfterDays), na ile godzin ktoś idzie coś załatwić (errandHours, quickHours, gdy zna się na tym najlepiej), jak długo trwa choroba bez leku i z lekiem, ile próśb czeka naraz, przez ile godzin ma być tak, jak ktoś prosił, i punkty serca; meetingShare: jaką część reputacji ze zdarzenia Bractwa na wyprawie dostają serca mistrza tego Bractwa; guestDays: po ilu dniach wraca ktoś, kogo gracz nie przyjął. troubles: kłopoty: rooms gdzie, person komu, needs kto musi być na polanie, a ways to dwa wyjścia (hands ile osób wysyła gracz, who kto idzie sam, out: robi to poza polaną, house zapasy domu, jedzenie w dniach, shut izba zamknięta do jutra, tires, sleeps, rests i slow: co dzieje się z ludźmi); left: co się dzieje, gdy nikt nic nie zrobi przez dobę. Słowa ludzi i kłopotów są w brotherhood-words.json. oak: konar Bractwa rośnie o punkty z każdej chwili z jego ludźmi, także po dziesiątym sercu, o scene za scenę, o work za skończoną pracę w jego chacie i o feast za święto; acorns to wzrost, przy którym na konarze każdego Bractwa jest kolejny żołądź (każdy konar ma je gdzie indziej, żeby przywileje przychodziły po kolei, mniej więcej co cztery tygodnie); pierwszy żołądź całego dębu przychodzi z pierwszym sercem (first); from: serca u mistrza dla tych, którzy mają już stopień w Bractwie (kolejne stopnie od Obcego), a od stopnia standing konar ma od razu pierwszy żołądź; leaves: przywileje, z liczbą (power), którą każdy działa w reszcie gry (src/server/oak.js: ile czego więcej, szansa, udział, ile sztuk albo minut), parts i gems to wagi części i kamieni, które przywileje losują, a shortcutFrom to najkrótsza eksploracja, którą skraca „Krótsza droga”. feasts: dawne święta, od from do until (miesiąc-dzień); raz w roku można każde spędzić z ludźmi pod dębem.",
   "huts": [
     {
       "id": "hunters",
@@ -1015,12 +1015,16 @@
     "work": 30,
     "feast": 40,
     "standing": 2,
+    "parts": { "scraps": 30, "straps": 28, "fittings": 22, "shards": 13, "amber": 5, "bloodstone": 2 },
+    "gems": { "emerald": 60, "sapphire": 30, "ruby": 10 },
+    "shortcutFrom": 240,
     "leavesPerGuild": 6,
     "side": 3,
     "leaves": [
       {
         "id": "second-trail",
         "brotherhood": "hunters",
+        "power": 2,
         "now": [
           {
             "image": "art/monsters/boar.png"
@@ -1038,6 +1042,7 @@
       {
         "id": "elite-mark",
         "brotherhood": "hunters",
+        "power": 1,
         "now": [
           {
             "image": "art/areas/raven-hollows.png"
@@ -1055,6 +1060,7 @@
       {
         "id": "own-posters",
         "brotherhood": "hunters",
+        "power": 1,
         "now": [
           {
             "image": "art/monsters/bat.png"
@@ -1081,6 +1087,7 @@
       {
         "id": "sure-trophy",
         "brotherhood": "hunters",
+        "power": 40,
         "now": [
           {
             "image": "art/monsters/boar.png"
@@ -1098,6 +1105,7 @@
       {
         "id": "saved-loot",
         "brotherhood": "hunters",
+        "power": 0.25,
         "now": [
           {
             "image": "art/icons/gold.png"
@@ -1118,6 +1126,7 @@
       {
         "id": "sixth-hunt",
         "brotherhood": "hunters",
+        "power": 1,
         "now": [
           {
             "image": "perk",
@@ -1132,24 +1141,34 @@
         ]
       },
       {
-        "id": "transfer",
+        "id": "gold-back",
         "brotherhood": "smiths",
+        "power": 1,
         "now": [
           {
-            "image": "art/items/armet.png",
-            "plus": 0
+            "image": "art/items/broadsword.png",
+            "plus": 5
+          },
+          {
+            "image": "art/icons/gold.png",
+            "count": 3000
           }
         ],
         "then": [
           {
-            "image": "art/items/armet.png",
+            "image": "art/items/broadsword.png",
             "plus": 5
+          },
+          {
+            "image": "art/icons/gold.png",
+            "count": 6000
           }
         ]
       },
       {
         "id": "thrifty-smith",
         "brotherhood": "smiths",
+        "power": 0.25,
         "now": [
           {
             "image": "art/materials/shards.png",
@@ -1166,6 +1185,7 @@
       {
         "id": "second-copy",
         "brotherhood": "smiths",
+        "power": 0.1,
         "now": [
           {
             "image": "art/items/broadsword.png"
@@ -1181,8 +1201,9 @@
         ]
       },
       {
-        "id": "own-affix",
+        "id": "double-scrap",
         "brotherhood": "smiths",
+        "power": 2,
         "now": [
           {
             "image": "art/items/bow.png"
@@ -1200,6 +1221,7 @@
       {
         "id": "quick-scrap",
         "brotherhood": "smiths",
+        "power": 1,
         "now": [
           {
             "image": "art/items/dagger.png"
@@ -1220,6 +1242,7 @@
       {
         "id": "weekly-gem",
         "brotherhood": "smiths",
+        "power": 1,
         "now": [
           {
             "image": "art/icons/gold.png"
@@ -1240,6 +1263,7 @@
       {
         "id": "more-beds",
         "brotherhood": "herbalists",
+        "power": 1,
         "now": [
           {
             "image": "art/crops/carrot.png",
@@ -1256,6 +1280,7 @@
       {
         "id": "second-herb",
         "brotherhood": "herbalists",
+        "power": 0.25,
         "now": [
           {
             "image": "art/herbs/mugwort.png"
@@ -1273,6 +1298,7 @@
       {
         "id": "favourite-herb",
         "brotherhood": "herbalists",
+        "power": 0.2,
         "now": [
           {
             "image": "art/herbs/mugwort.png",
@@ -1289,6 +1315,7 @@
       {
         "id": "two-blessings",
         "brotherhood": "herbalists",
+        "power": 1,
         "now": [
           {
             "image": "art/camp/system-altar-3.png"
@@ -1306,6 +1333,7 @@
       {
         "id": "two-meals",
         "brotherhood": "herbalists",
+        "power": 1,
         "now": [
           {
             "image": "art/dishes/borscht.png"
@@ -1323,6 +1351,7 @@
       {
         "id": "hearty-meal",
         "brotherhood": "herbalists",
+        "power": 2,
         "now": [
           {
             "image": "art/dishes/borscht.png",
@@ -1339,6 +1368,7 @@
       {
         "id": "fourth-order",
         "brotherhood": "merchants",
+        "power": 1,
         "now": [
           {
             "image": "perk",
@@ -1355,6 +1385,7 @@
       {
         "id": "chosen-order",
         "brotherhood": "merchants",
+        "power": 1,
         "now": [
           {
             "image": "art/herbs/nettle.png"
@@ -1375,6 +1406,7 @@
       {
         "id": "generous-client",
         "brotherhood": "merchants",
+        "power": 0.2,
         "now": [
           {
             "image": "art/icons/gold.png"
@@ -1392,6 +1424,7 @@
       {
         "id": "relist",
         "brotherhood": "merchants",
+        "power": 1,
         "now": [
           {
             "image": "art/items/axe.png"
@@ -1409,6 +1442,7 @@
       {
         "id": "second-weekly",
         "brotherhood": "merchants",
+        "power": 1,
         "now": [
           {
             "image": "perk"
@@ -1426,6 +1460,7 @@
       {
         "id": "legendary-goods",
         "brotherhood": "merchants",
+        "power": 1,
         "now": [
           {
             "image": "art/items/dagger.png"
@@ -1449,6 +1484,7 @@
       {
         "id": "elite-parts",
         "brotherhood": "joints",
+        "power": 3,
         "now": [
           {
             "image": "art/materials/boar-tusk.png"
@@ -1466,6 +1502,7 @@
       {
         "id": "shortcut",
         "brotherhood": "joints",
+        "power": 30,
         "now": [
           {
             "image": "art/areas/raven-hollows.png",
@@ -1475,13 +1512,14 @@
         "then": [
           {
             "image": "art/areas/raven-hollows.png",
-            "hours": 7
+            "hours": 7.5
           }
         ]
       },
       {
         "id": "full-bags",
         "brotherhood": "joints",
+        "power": 0.5,
         "now": [
           {
             "image": "art/materials/bear-hide.png",
@@ -1498,6 +1536,7 @@
       {
         "id": "fourth-try",
         "brotherhood": "joints",
+        "power": 1,
         "now": [
           {
             "image": "perk",
@@ -1514,6 +1553,7 @@
       {
         "id": "order-parts",
         "brotherhood": "joints",
+        "power": 3,
         "now": [
           {
             "image": "art/icons/gold.png"
@@ -1534,6 +1574,7 @@
       {
         "id": "smaller-orders",
         "brotherhood": "joints",
+        "power": 0.5,
         "now": [
           {
             "image": "art/herbs/mugwort.png",

@@ -35,10 +35,10 @@ import {
   familyHallCreatures,
   keptFamilies,
   heldTrophies,
-  keptFamilyTrophies,
   trophyDiscoveries,
   trophyDrops,
   trophyHallBonuses,
+  trophiesAtCount,
   trophiesWonLine,
   fortressReady,
   fortressStands,
@@ -204,6 +204,7 @@ import { companionsKey, woundedWaiting } from './hunts.js';
 import { cultivationBusy, cultivationPlace, cultivationView } from './cultivation.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { partyOf, partyRemoval } from './parties.js';
+import { leafOf, oakView } from './oak.js';
 import { anvilDiscountOf, anvilPlusOf, giftOf, rankGoodsOf, sellBonusWith, tableMoreOf } from './perks.js';
 import { bagHerbs, bagMinerals, bagPantry, bagPotions, mealView, professionsView } from './professions-view.js';
 import { scrollById, scrollsOf } from './scroll-goods.js';
@@ -421,10 +422,12 @@ async function playerOf(db, row) {
     db.prepare('SELECT * FROM work_orders WHERE character_id = ? ORDER BY id').bind(row.id),
     // From when something waits on the brotherhoods' glade, and which feasts
     // were kept there (brotherhood-place.js), only with the Bractwa module.
-    ...(brotherhoodsOn() ? [db.prepare("SELECT json_extract(state, '$.waits') AS waits, json_extract(state, '$.feasts') AS feasts FROM brotherhood_places WHERE character_id = ?").bind(row.id)] : []),
+    ...(brotherhoodsOn() ? [db.prepare("SELECT json_extract(state, '$.waits') AS waits, json_extract(state, '$.feasts') AS feasts, json_extract(state, '$.leaves') AS leaves FROM brotherhood_places WHERE character_id = ?").bind(row.id)] : []),
   ]);
   // Its guild's patron goes with the row, as weekFor reads the row alone.
   if (parcels.results[0]?.guild_patron) row.guild_patron = parcels.results[0].guild_patron;
+  // The privileges taken under the brotherhoods' oak go with the row too (oak.js).
+  if (glade?.results[0]?.leaves) row.leaves = JSON.parse(glade.results[0].leaves);
   // Its guild's Siedziba, or where the Gildia is a board its Laboratorium
   // (guild-lab.js), from the same donations.
   const guild = guildPerks(JSON.parse(parcels.results[0]?.guild_seat ?? '{}'));
@@ -566,11 +569,10 @@ export async function settleDiscoveries(db, player, now) {
     const result = await db.prepare('UPDATE characters SET foreign_stacks = ? WHERE id = ? AND foreign_stacks = ?').bind(kept, row.id, row.foreign_stacks ?? '{}').run();
     if (result.meta.changes === 1) row.foreign_stacks = kept;
   }
-  // For the Warownia's Sala trofeów: with the Bractwa module the trophies
-  // of the creature families it counted before (keptFamilyTrophies, #343),
-  // without it the families known in full now, as before.
+  // For the Warownia's Sala trofeów: the creature families known in full
+  // now, with the Bractwa module too (3369 E).
   const before = JSON.parse(row.discovered ?? '{}');
-  const hall = brotherhoodsOn() ? trophyDiscoveries(keptFamilyTrophies(before, content()), content()) : familyDiscoveries(JSON.parse(row.met ?? '[]'), content());
+  const hall = familyDiscoveries(JSON.parse(row.met ?? '[]'), content());
   const merged = mergeDiscoveries(before, { ...found, ...hall });
   if (!merged) return;
   const discovered = JSON.stringify(merged);
@@ -1037,16 +1039,14 @@ export function blessingAfter(row, taken, used) {
 }
 
 // The bonus to the damage dealt to each of the creatures `ids`: the
-// Warownia's Sala trofeów (fortress.js), with the Bractwa module against
-// the creatures whose trophies the character holds (#343, 1871 A),
-// without it against the families known in full in the Bestiariusz. Up to
+// Warownia's Sala trofeów (fortress.js), against the families known in full
+// in the Bestiariusz, with the Bractwa module too (3369 E: its trophies are
+// for the Encyklopedia only). Up to
 // #295 the Encyklopedia's trophies of the creatures' materials added
 // theirs (1758 A: none since).
 export function trophiesFor(player, now, ids) {
   const discovered = JSON.parse(player.row.discovered ?? '{}');
-  const held = brotherhoodsOn()
-    ? heldTrophies(discovered, content())
-    : familyHallCreatures(JSON.parse(player.row.met ?? '[]'), keptFamilies(discovered), content());
+  const held = familyHallCreatures(JSON.parse(player.row.met ?? '[]'), keptFamilies(discovered), content());
   return trophyHallBonuses(campLevels(player.buildings, now, content()), held, content(), ids);
 }
 
@@ -1057,12 +1057,18 @@ export function trophiesFor(player, now, ids) {
 // up to 100 binds a statement). They join the record as it is when the
 // statement runs, so nothing written meanwhile is undone.
 export function trophiesWon(row, beaten, seed) {
-  const won = trophyDrops(beaten, JSON.parse(row.discovered ?? '{}'), createRng(`${seed}:trophies`), content());
+  const discovered = JSON.parse(row.discovered ?? '{}');
+  const lucky = trophyDrops(beaten, discovered, createRng(`${seed}:trophies`), content());
+  // And with Pewne trofeum (oak.js) one that has been long in coming.
+  const most = leafOf(row, 'sure-trophy');
+  const sure = most > 0 ? trophiesAtCount(beaten, discovered, lucky, most, content()) : { won: [], counts: {} };
+  const won = [...lucky, ...sure.won];
+  const record = { ...sure.counts, ...trophyDiscoveries(won, content()) };
   return {
     won,
     line: trophiesWonLine(won, content()),
-    sql: won.length > 0 ? ", discovered = json_patch(COALESCE(discovered, '{}'), ?)" : '',
-    binds: won.length > 0 ? [JSON.stringify(trophyDiscoveries(won, content()))] : [],
+    sql: Object.keys(record).length > 0 ? ", discovered = json_patch(COALESCE(discovered, '{}'), ?)" : '',
+    binds: Object.keys(record).length > 0 ? [JSON.stringify(record)] : [],
   };
 }
 
@@ -1266,7 +1272,8 @@ function labyrinthToday(row, now) {
 // character can still go on before `endsAt`: those left now and, once all
 // are used, all of them again every refillHours (huntsLeft).
 function huntsBefore(row, kind, now, endsAt) {
-  const { count, refillHours } = content().balance[kind === 'flash' ? 'flashHunt' : 'quickHunt'];
+  const { refillHours } = content().balance[kind === 'flash' ? 'flashHunt' : 'quickHunt'];
+  const count = huntsCount(row, kind);
   const { left, backAt } = huntsLeft(row, kind, now);
   const from = backAt ?? now;
   const refills = from < endsAt ? Math.floor((endsAt - from) / (refillHours * 3600000)) + (backAt === null ? 0 : 1) : 0;
@@ -2082,6 +2089,8 @@ function activityView(activity, level, now, classLevel = null) {
       // A Trudna wyprawa (629 A, hunts.js), or a Piekielna.
       ...(options.hard && { hard: true }),
       ...(options.hell && { hell: true }),
+      // The oak's Krótsza droga, in minutes (oak.js).
+      ...(options.shortcut && { shortcut: options.shortcut }),
       // The creatures the exploration tracks for the quests (hunts.js).
       tracksQuests: activity.tracked !== null && activity.tracked !== undefined,
       finished: activity.ends_at <= now,
@@ -2100,12 +2109,16 @@ const withOrbs = (view, orbs) => (view && orbs ? { ...view, orbs } : view);
 // flash: { used, at } }; the Szybkie Polowania counted by the day before
 // (day, used) start anew.
 export function huntsLeft(row, kind, now) {
-  const { count, refillHours } = content().balance[kind === 'flash' ? 'flashHunt' : 'quickHunt'];
+  const { refillHours } = content().balance[kind === 'flash' ? 'flashHunt' : 'quickHunt'];
+  const count = huntsCount(row, kind);
   const done = JSON.parse(row.quick_hunts ?? 'null')?.[kind];
   if (!done || done.used < count) return { left: count - (done?.used ?? 0), backAt: null };
   const backAt = done.at + refillHours * 3600000;
   return now >= backAt ? { left: count, backAt: null } : { left: 0, backAt };
 }
+
+// How many of them there are in all: one more with Szóste polowanie (oak.js).
+export const huntsCount = (row, kind) => content().balance[kind === 'flash' ? 'flashHunt' : 'quickHunt'].count + leafOf(row, 'sixth-hunt');
 
 // The Szybkie and the Błyskawiczne polowania left, or null below their
 // level.
@@ -2115,10 +2128,10 @@ function quickHuntsView(row, now) {
   return isUnlocked('quick-hunts', row.level, content())
     ? {
         ...huntsLeft(row, 'quick', now),
-        count: quick.count,
+        count: huntsCount(row, 'quick'),
         minutes: quick.minutes,
         refillHours: quick.refillHours,
-        flash: { ...huntsLeft(row, 'flash', now), count: flash.count, minutes: flash.minutes, refillHours: flash.refillHours },
+        flash: { ...huntsLeft(row, 'flash', now), count: huntsCount(row, 'flash'), minutes: flash.minutes, refillHours: flash.refillHours },
       }
     : null;
 }
@@ -2473,6 +2486,8 @@ export function characterView(player, now) {
     // The Stajnia's mount, which shortens the wait under the slider too
     // (stable.js in the engine), or null.
     mount: settlementOn() ? mountView(JSON.parse(row.settlement ?? '{}'), content()) : null,
+    // What the brotherhoods' oak gives outside the glade (oak.js), or null.
+    oak: oakView(row, now),
     // A short mark of the companions who would go along on an exploration
     // now, for the Walka screen to ask for the threat again when they
     // change (companionsKey in hunts.js), or null for none.

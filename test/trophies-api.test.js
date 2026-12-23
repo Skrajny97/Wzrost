@@ -63,25 +63,20 @@ for (const on of [true, false]) {
       assert.ok(encyclopedia.data.encyclopedia.trophies.found >= won.length);
     });
 
-    onlyOn('the content has the trophies, the tab Trofea after the Bestiariusz and the Sala trofeów of trophies', async () => {
+    onlyOn('the content has the trophies, the tab Trofea after the Bestiariusz, and the Sala trofeów still speaks of families (3369 E)', async () => {
       const game = await call('GET', '/api/content');
       assert.equal(game.data.trophies.length, content.trophies.length);
-      assert.equal(game.data.buildings.find((building) => building.id === 'trophy-hall')?.description, content.settlement.brotherhoodsModule.trophies.hall.description);
+      assert.match(game.data.buildings.find((building) => building.id === 'trophy-hall')?.description ?? '', /Rodziny stworów poznane w całości/);
       const encyclopedia = await call('GET', '/api/encyclopedia', { cookie });
       assert.equal(encyclopedia.data.encyclopedia.tabs[1].id, 'trophies');
       assert.equal(encyclopedia.data.encyclopedia.trophies.all, content.trophies.length);
     });
 
-    onlyOn('a family the Sala trofeów counted before the module gives all its trophies; meeting creatures alone gives none', async () => {
+    onlyOn('a family met in full counts in the Sala trofeów and gives no trophies', async () => {
       await set('met = ?', JSON.stringify(stones));
       const met = await call('GET', '/api/character', { cookie });
       assert.deepEqual(met.data.character.trophies, []);
-      assert.equal(JSON.parse((await row()).discovered ?? '{}')['family:stone'], undefined);
-      await set('discovered = ?', JSON.stringify({ 'family:stone': 1 }));
-      const kept = await call('GET', '/api/character', { cookie });
-      assert.deepEqual([...kept.data.character.trophies].sort(), [...stones].sort());
-      const after = JSON.parse((await row()).discovered);
-      for (const id of stones) assert.equal(after[`trophy:${id}`], 1);
+      assert.equal(JSON.parse((await row()).discovered ?? '{}')['family:stone'], 1);
     });
 
     onlyOff('without the module no creature leaves a trophy, the Encyklopedia has no Trofea and the Sala trofeów counts families', async () => {

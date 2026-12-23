@@ -14,6 +14,8 @@ import { liked, likedMore } from './brotherhood-life.js';
 import { boughGrown, oakOf } from './brotherhood-place.js';
 import { HOUR, areFriends, atHand, atTable, goodOf, haveQuarrelled, houseNeeds, knownKeys, minutesAnHour, pileOf, placeRules, roomHolds, roomOf, tradesOf } from './brotherhood-work.js';
 
+import { createRng } from './rng.js';
+
 /** @typedef {import('./brotherhood-work.js').Content} Content */
 /** @typedef {import('./brotherhood-work.js').Place} Place */
 /** @typedef {import('./brotherhood-work.js').Levels} Levels */
@@ -228,3 +230,32 @@ export function waitsFrom(place, content) {
   }
   return times.length > 0 ? Math.min(...times) : null;
 }
+
+// What some privileges draw.
+
+/**
+ * `count` random parts of Rzemiosło (Części z elit, Części za zlecenie), by
+ * the weights of `oak.parts`.
+ * @param {number} count
+ * @param {string} seed
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export function oakParts(count, seed, content) {
+  const rng = createRng(`${seed}:oak-parts`);
+  /** @type {Record<string, number>} */
+  const parts = {};
+  for (let i = 0; i < count; i += 1) {
+    const [id] = rng.weighted(/** @type {[string, number][]} */ (Object.entries(rules(content).oak.parts)), ([, weight]) => weight);
+    parts[id] = (parts[id] ?? 0) + 1;
+  }
+  return parts;
+}
+
+/**
+ * The gem of the week's order (Kamień tygodnia).
+ * @param {string} seed
+ * @param {Content} content
+ * @returns {string}
+ */
+export const oakGem = (seed, content) => createRng(`${seed}:oak-gem`).weighted(/** @type {[string, number][]} */ (Object.entries(rules(content).oak.gems)), ([, weight]) => weight)[0];

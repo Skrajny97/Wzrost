@@ -447,7 +447,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
                 className: 'report-bar--class',
               }),
             ),
-          !lost && h('div', { class: 'report-haul' }, goods),
+          (!lost || summary.kept) && h('div', { class: 'report-haul' }, goods),
           finds.length > 0 && h('div', { class: 'ex-finds' }, finds),
           againBar,
           squares([
@@ -733,8 +733,8 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
       summary.penalty > 0 && [t('Kara za porażkę'), t('−{xp} XP postaci', { xp: formatNumber(summary.penalty) })],
       // Reports from before the split have no classXp: the class got the same XP.
       !tiles && !lost && !below && shown(summary.classXp ?? summary.xp) && [t('XP klasy'), `+${formatNumber(summary.classXp ?? summary.xp)} XP`],
-      !tiles && !lost && !below && shown(summary.gold) && [t('Złoto'), `+${formatNumber(summary.gold)}`],
-      !tiles && !lost && !below && resourcesRow(summary.resources),
+      !tiles && (!lost || summary.kept) && !below && shown(summary.gold) && [t('Złoto'), `+${formatNumber(summary.gold)}`],
+      !tiles && (!lost || summary.kept) && !below && resourcesRow(summary.resources),
       !tiles && !below && summary.materials?.length > 0 && [t('Materiały'), capitalized(materialsText(summary.materials))],
       report.cards?.length > 0 && [t('Karty'), report.cards.map((card) => card.name).join(', ')],
       summary.timePoints > 0 && [t('Punkty Czasu'), `+${formatNumber(summary.timePoints)}`],

@@ -32,6 +32,7 @@ import {
   companionStays,
   campLevels,
   challengeAt,
+  countList,
   createRng,
   faintShare,
   gearKey,
@@ -55,6 +56,7 @@ import {
   huntReport,
   longestHunt,
   nextHuntUnlock,
+  oakParts,
   optionCost,
   optionLock,
   potionsPerKind,
@@ -94,6 +96,7 @@ import {
   earlyAreaOf,
   engineCharacter,
   equippedItems,
+  huntsCount,
   huntsLeft,
   loadPlayer,
   questsNow,
@@ -119,8 +122,9 @@ import { huntFamePoints } from './fame.js';
 import { featGains } from './achievements.js';
 import { favoriteIds } from './favorites.js';
 import { fallenGems, gemNamed, gemsBackSql, soldGold } from './inventory.js';
+import { leafOf, oakDay, oakNotes, withOakNotes } from './oak.js';
 import { explorationGoldOf, perkOf, perkWithRank, sellBonusWith } from './perks.js';
-import { finishGathering } from './professions.js';
+import { addTo, finishGathering } from './professions.js';
 import { pantryOf, potionUsableBy, potionsOf, usablePotionsOf } from './professions-view.js';
 import { finishCooking } from './cooking.js';
 import { minigameOutcome } from './minigame.js';
@@ -616,13 +620,14 @@ export async function quickHunt(context) {
   const { day, used, ...stored } = JSON.parse(player.row.quick_hunts ?? 'null') ?? {};
   const kind = flash ? 'flash' : 'quick';
   const rules = content().balance[flash ? 'flashHunt' : 'quickHunt'];
+  const count = huntsCount(player.row, kind);
   const { left } = huntsLeft(player.row, kind, now);
   if (left === 0) {
     if (flash) throw new ApiError(409, 'no_flash_hunts', `Błyskawiczne polowania się skończyły. Wrócą po ${rules.refillHours} godzinach od ostatniego.`);
     throw new ApiError(409, 'no_quick_hunts', `Szybkie Polowania się skończyły. Wrócą po ${rules.refillHours} godzinach od ostatniego.`);
   }
   const minutes = rules.minutes;
-  const next = { ...stored, [kind]: { used: rules.count - left + 1, at: now } };
+  const next = { ...stored, [kind]: { used: count - left + 1, at: now } };
   // Potions chosen for a longer "Wyrusz" are cut to what this length takes.
   const most = potionsPerKind(minutes, content());
   const asked = body.potions && typeof body.potions === 'object' && !Array.isArray(body.potions) ? body.potions : null;
@@ -763,6 +768,15 @@ export async function beginHunt(
   // a Drużyna's trip, its leader's, as its encounters), not on a Szybkie
   // Polowanie nor on one avoiding them, as the rumor.
   const materialsMore = perkWithRank(player.row, 'materialDrops');
+  // The privileges of the brotherhoods' oak (oak.js) that work once a day,
+  // on the first exploration of the day they can: Pełne juki, more
+  // materials, and from oak.shortcutFrom minutes on Krótsza droga, whose
+  // wait alone is shorter, as a mount's.
+  const today = oakDay(now);
+  const notes = oakNotes(player.row);
+  const oncePerDay = (leaf, note) => (!quick && !quarry && notes[note] !== today ? leafOf(player.row, leaf) : 0);
+  const bags = oncePerDay('full-bags', 'bags');
+  const shortcut = minutes >= (content().brotherhoodPlace?.oak.shortcutFrom ?? Infinity) ? oncePerDay('shortcut', 'shortcut') : 0;
   const rareMore = !quick && !avoidRare && !quarry ? perkOf(player.row, 'rareOdds') : 0;
   // The ranks of the Bractwa module (1813): the Bractwo Łowców's in
   // materialsMore above, the Kompania Kupców's more gold.
@@ -801,9 +815,9 @@ export async function beginHunt(
   // tripWanted).
   const sought = kept && !quick && !quarry ? wantedGoing(player.row, kept, area) : null;
   const settlement =
-    rumor > 1 || healed
+    rumor > 1 || healed || bags > 0 || shortcut > 0
       ? JSON.stringify({
-          ...stored,
+          ...(bags > 0 || shortcut > 0 ? withOakNotes(stored, { ...(bags > 0 && { bags: today }), ...(shortcut > 0 && { shortcut: today }) }) : stored),
           ...(rumor > 1 && { rumor: { ...stored.rumor, used: true } }),
           ...(healed && { companions: kept.companions.map(({ wounded: _, ...companion }) => companion) }),
         })
@@ -832,7 +846,7 @@ export async function beginHunt(
   // adds its share (#394, relationShorter): its own on a trip too, as the
   // mount is.
   const stage = quick ? 0 : (mount ?? (crew ? 0 : mountStage(kept, content())));
-  const endsAt = startsAt + huntWait(minutes, stage, content(), haste, stage > 0 ? relationShorter(kept, content()) : 0);
+  const endsAt = startsAt + huntWait(minutes, stage, content(), haste, stage > 0 ? relationShorter(kept, content()) : 0) - shortcut * 60000;
 
   // The Ołtarz's blessing of the day, for its first fights (fortress.js): on
   // an exploration of its own and on a trip with the copies of the others,
@@ -862,6 +876,8 @@ export async function beginHunt(
     ...(rumor > 1 && { rumor }),
     ...(rareMore > 0 && { rareMore }),
     ...(materialsMore > 0 && { materialsMore }),
+    ...(bags > 0 && { bags }),
+    ...(shortcut > 0 && { shortcut }),
     ...(goldMore > 0 && { goldMore }),
     ...(seat && { seat }),
     ...(banner > 0 && { banner }),
@@ -1133,6 +1149,11 @@ export async function cancelHunt(context) {
             .bind(mealBack.before ? JSON.stringify(mealBack.before) : null, ...(dishBack ? [dishBack, dishBack, dishesBack] : []), player.row.id),
         ]
       : []),
+    // What the oak's privileges gave it once a day waits for the next one
+    // (oak.js).
+    ...(options.bags || options.shortcut
+      ? [db.prepare("UPDATE characters SET settlement = json_remove(settlement, ?, ?), version = version + 1 WHERE id = ?").bind(options.bags ? '$.oak.bags' : '$.oak.none', options.shortcut ? '$.oak.shortcut' : '$.oak.none', player.row.id)]
+      : []),
     // The boon of a party event the trip took (parties.js: setOut) waits for
     // the next trip again; one given meanwhile keeps what it names
     // (party-events.js). Lost before (the code review, 10.12.2026).
@@ -1386,6 +1407,7 @@ function huntInput(player, activity, { options, fighter, area, trip }, { first, 
     rumor: (trip ? trip.encounter.rumor : options.rumor) ?? 1,
     rareMore: (trip ? trip.encounter.rareMore : options.rareMore) ?? 0,
     materialsMore: options.materialsMore ?? 0,
+    bags: options.bags ?? 0,
     goldMore: options.goldMore ?? 0,
     // The Siedziba Gildii's bonuses the exploration set out with: its own
     // XP, gold and items, so on a trip too.
@@ -1614,7 +1636,8 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   }
   // A faint loses everything the exploration brought (faintForfeit, 651 C),
   // and costs XP, less with the Warownia's Kapliczka (427 A).
-  hunt = faintForfeit(hunt);
+  // The oak's Ocalone łupy leave a share of it (oak.js).
+  hunt = faintForfeit(hunt, { keep: leafOf(row, 'saved-loot'), seed: activity.seed });
   // The Kultywacja's share more character XP (cultivation.js), and the
   // Warownia's Plac treningowy's more class XP (1493): every exploration's,
   // alone, quick, lightning or a Drużyna's trip, with the yard's level at
@@ -1715,6 +1738,12 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // own; none after a faint (faintForfeit).
   const trophyGain = trophiesWon(row, hunt.forfeit ? [] : fightsBeaten(hunt.fights, content()), `${activity.seed}:${row.id}`);
   if (trophyGain.line) report.system = [...report.system, trophyGain.line];
+  // The parts of the oak's Części z elit (oak.js), of every elite beaten.
+  const elites = hunt.forfeit ? 0 : hunt.fights.filter((fight) => fight.elite && fight.won).length;
+  const eliteParts = elites * leafOf(row, 'elite-parts');
+  const partsFound = eliteParts > 0 ? oakParts(eliteParts, `${activity.seed}:${row.id}`, content()) : {};
+  if (eliteParts > 0) report.system = [...report.system, say(content().texts, 'oakElites', 0, { parts: countList(partsFound, content().partsById) })];
+  const setParts = addTo('parts', partsFound);
   const summary = {
     areaName: report.areaName,
     regionName: report.regionName,
@@ -1822,7 +1851,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     trimReports(db, row.id, 'hunt'),
     db
       .prepare(
-        `UPDATE characters SET level = ?, xp = ?, class_level = ?, class_xp = ?, gold = MAX(0, gold + ? + ${storedPrice.sql})${setResources}${setMaterials}${setHerbs}${setGems.sql}${trophyGain.sql},
+        `UPDATE characters SET level = ?, xp = ?, class_level = ?, class_xp = ?, gold = MAX(0, gold + ? + ${storedPrice.sql})${setResources}${setMaterials}${setHerbs}${setGems.sql}${trophyGain.sql}${setParts.sql},
            time_points = time_points + ?, hp = ?, hp_at = ?, met = ?, quests = CASE WHEN quests = ? THEN ? ELSE quests END${potionsChanged ? ', potions = ?' : ''}${event ? ', event_test = NULL' : ''}${eventBuffs ? ', buffs = ?' : ''}${eventPoints > 0 ? ', bonus_points = bonus_points + ?' : ''}${settlementAfter ? ', settlement = ?' : ''}${fortressAfter ? ', fortress = ?' : ''}${winterGain.sql},
            version = version + 1
          WHERE id = ?`,
@@ -1841,6 +1870,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
         ...storedHerbs.flatMap(([id, count]) => [resourcePath(id), resourcePath(id), count]),
         ...setGems.binds,
         ...trophyGain.binds,
+        ...setParts.binds,
         applied.timePoints,
         hp,
         activity.ends_at,

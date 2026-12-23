@@ -9,7 +9,7 @@
 
 import { hutsArt } from './art.js';
 import { fill, h } from './dom.js';
-import { formatNumber } from './format.js';
+import { formatMinutes, formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { call } from './state.js';
 import { openSheet, toast } from './ui.js';
@@ -155,7 +155,7 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
   // What a privilege is like now and with it: the pictures' own pixels, and
   // how many of each.
   function shown(leaf, list) {
-    const count = (one) => (one.count !== undefined ? `×${one.count}` : one.plus !== undefined ? `+${one.plus}` : one.hours !== undefined ? t('{hours} h', { hours: one.hours }) : null);
+    const count = (one) => (one.count !== undefined ? `×${one.count}` : one.plus !== undefined ? `+${one.plus}` : one.hours !== undefined ? formatMinutes(one.hours * 60) : null);
     return h('div', { class: 'huts-leaf-shown' }, list.map((one) => (one.image === 'cross' ? h('span', { class: 'huts-leaf-cross', text: '✕' }) : h('span', {}, one.image === 'perk' ? art(`perk-${leaf.id}`, 48) : h('img', { src: `/${one.image}`, alt: '', class: 'sprite', draggable: 'false' }), count(one) && h('b', { text: count(one) })))));
   }
 

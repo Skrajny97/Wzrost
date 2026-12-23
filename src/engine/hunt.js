@@ -937,7 +937,7 @@ function settingOut(one, week, area, id, content) {
  * @param {Content} content
  */
 export function simulateHunt(
-  { character, equipped, hp, name, areaId, minutes, seed, lootSeed = null, roster = null, self = null, first = false, quarry = null, avoidRare = false, seekRare = false, rumor = 1, rareMore = 0, materialsMore = 0, goldMore = 0, tracked = [], unknown = [], met = null, potions = {}, healBelow, buffs = {}, speed = null, trophies = {}, companions = [], partners = [], blessing = null, scouted = null, wanted = null, seat = null, banner = 0, sign = 0, hard = false, week = null, cards = null, meal = null },
+  { character, equipped, hp, name, areaId, minutes, seed, lootSeed = null, roster = null, self = null, first = false, quarry = null, avoidRare = false, seekRare = false, rumor = 1, rareMore = 0, materialsMore = 0, bags = 0, goldMore = 0, tracked = [], unknown = [], met = null, potions = {}, healBelow, buffs = {}, speed = null, trophies = {}, companions = [], partners = [], blessing = null, scouted = null, wanted = null, seat = null, banner = 0, sign = 0, hard = false, week = null, cards = null, meal = null },
   content,
 ) {
   // A Drużyna's trip (src/server/trips.js) gives `roster`, its players in
@@ -950,7 +950,8 @@ export function simulateHunt(
   // (`lootSeed`) and its own character. Alone, one seed gives both, as ever.
   // The Bractwo Łowców (591 A, B): the elite and the champion come `rareMore`
   // more often (the trip's leader's, as its encounters), and the member's
-  // creatures leave `materialsMore` more materials. The rank in the Kompania
+  // creatures leave `materialsMore` more materials. `bags`: as many more with
+  // the oak's Pełne juki, on the day's first (3369). The rank in the Kompania
   // Kupców (the Bractwa module, 1813): `goldMore` more gold, of the fights
   // and of the finds, the member's own.
   const rng = createRng(seed);
@@ -1122,7 +1123,7 @@ export function simulateHunt(
   let materials = {}; // { "material:common": 2, … } from beaten creatures
   // Tropiciel (an evolution's trait, the character's or a companion's form's),
   // the Bractwo Łowców and a Piekielna wyprawa: more materials from creatures.
-  const moreMaterials = (1 + trackerMaterials(character, companions, content)) * (1 + materialsMore) * weekFactor(week, 'materials') * (1 + fed.materials) * hardDrop;
+  const moreMaterials = (1 + trackerMaterials(character, companions, content)) * (1 + materialsMore + bags) * weekFactor(week, 'materials') * (1 + fed.materials) * hardDrop;
   // The week's shares of the fights' XP and gold (weeks.js), and of the
   // resources the finds bring and those gathered on the way (resources: the
   // Kącina's Mokosz since 20.11.2026), as the meal's share of them.
@@ -1511,6 +1512,7 @@ export function simulateHunt(
     ...(signShare > 1 && { sign }),
     ...(blessing && { blessingKind: blessing.kind }),
     ...(materialsMore > 0 && { materialsMore }),
+    ...(bags > 0 && { bags }),
     hpStart,
     hpEnd: me.hp,
     maxHp: me.unit.maxHp,
@@ -1552,21 +1554,28 @@ export function simulateHunt(
 // the way. The XP penalty comes on top of that (applyHunt). The fights stay
 // in the report as they went, without their chests; the potions drunk, the
 // blessing's fights and an event's price stay spent, and a companion who
-// fell is wounded as before.
+// fell is wounded as before. With the oak's Ocalone łupy (3369) the share
+// `keep` of the gold, the resources and the materials is left, and each
+// item with that chance, drawn by `seed`.
 /**
  * @param {Hunt} hunt
+ * @param {{ keep?: number, seed?: string }} [saved]
  */
-export function faintForfeit(hunt) {
+export function faintForfeit(hunt, { keep = 0, seed = '' } = {}) {
   if (hunt.result !== 'fainted') return hunt;
+  const rng = createRng(`${seed}:saved`);
+  /** @param {Record<string, number> | undefined} counts */
+  const share = (counts) => Object.fromEntries(Object.entries(counts ?? {}).map(([id, count]) => [id, Math.floor(count * keep)]).filter(([, count]) => Number(count) > 0));
   return {
     ...hunt,
     forfeit: true,
+    ...(keep > 0 && { kept: true }),
     xp: 0,
-    gold: 0,
-    resources: {},
-    materials: {},
+    gold: Math.round(hunt.gold * keep),
+    resources: share(hunt.resources),
+    materials: share(hunt.materials),
     timePoints: 0,
-    items: [],
+    items: hunt.items.filter(() => keep > 0 && rng.chance(keep)),
     herbs: {},
     ...(hunt.cards && { cards: [] }),
     ...(hunt.packs && { packs: 0 }),
@@ -1829,7 +1838,7 @@ export function huntReport({ hunt, applied, character, areaId, startedAt, endsAt
     summary: {
       // A faint loses all the exploration brought (faintForfeit), said in
       // a line.
-      ...(hunt.forfeit && { forfeit: say(content.texts, 'faintForfeit', 0, {}) }),
+      ...(hunt.forfeit && { forfeit: say(content.texts, hunt.kept ? 'faintKept' : 'faintForfeit', 0, {}), ...(hunt.kept && { kept: true }) }),
       // Fights give the same XP to the character and the class (solo), the
       // character's with its Kultywacja's share more and the class's with
       // the Laboratorium's Szkolenie's (applyHunt); the fainting penalty
@@ -1890,6 +1899,8 @@ export function huntReport({ hunt, applied, character, areaId, startedAt, endsAt
         mealLine(hunt, content),
         blessingLine(hunt, content),
         huntersLine(hunt, content),
+        // The oak's Pełne juki (3369).
+        hunt.bags > 0 && Object.keys(hunt.materials ?? {}).length > 0 && say(content.texts, 'oakBags', 0, { value: Math.round(hunt.bags * 100) }),
       ].filter(Boolean),
     ],
     items: hunt.items.map((/** @type {Item} */ item, /** @type {number} */ index) => ({

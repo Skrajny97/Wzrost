@@ -95,6 +95,11 @@ function checkBrotherhoodPlace(errors, data) {
     if (person.scenesAt.some((at, i) => at > place.hearts.most || (i > 0 && at <= person.scenesAt[i - 1]))) errors.push(`${file}: ${person.id}: scenesAt muszą rosnąć, najwyżej do ${place.hearts.most} serc`);
     if (!place.rooms.some((room) => room.trades.includes(person.trade))) errors.push(`${file}: ${person.id}: zajęcie "${person.trade}" nie ma izby`);
   }
+  const { tales, oak } = place;
+  for (const master of data.settlement.brotherhoodsModule?.masters ?? []) if (master.chapters.length !== tales.hearts.length) errors.push(`${file}: tales.hearts: opowieść "${master.id}" ma ${master.chapters.length} rozdziałów, a serc jest ${tales.hearts.length}`);
+  if (tales.hearts.some((at, i) => at > place.hearts.most || (i > 0 && at <= tales.hearts[i - 1]))) errors.push(`${file}: tales.hearts muszą rosnąć, najwyżej do ${place.hearts.most} serc`);
+  for (const id of Object.keys(oak.parts)) if (!data.professions.parts?.some((one) => one.id === id) && !data.materials?.parts?.some((one) => one.id === id)) errors.push(`${file}: oak.parts: nieznana część "${id}"`);
+  for (const id of Object.keys(oak.gems)) if (!data.professions.minerals.some((one) => one.id === id)) errors.push(`${file}: oak.gems: nieznany kamień "${id}"`);
   // What people ask and say and what goes wrong speak of people, rooms and
   // goods there are, and have their words; every sentence once.
   const rooms = new Set(place.rooms.map((one) => one.id));

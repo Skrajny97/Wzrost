@@ -56,7 +56,7 @@ import {
 import { pointsTripLine } from '../stat-points.js';
 import { playSound } from '../sound.js';
 import { skipControl, timePoints } from '../time.js';
-import { formatWait, stableNote, stableWait } from '../stable.js';
+import { formatWait, rideText, stableNote, tripWait } from '../stable.js';
 import { afterSheet, closeSheet, confirmAction, lockLabel, openSheet, pageHeading, systemPanel, toast, withButton } from '../ui.js';
 import { simpleMode } from '../power.js';
 import { openEvent } from '../event.js';
@@ -916,7 +916,7 @@ export function mountCombat(container, { params, navigate }) {
         ...(activity.tracksQuests ? [h('p', { class: 'system-hint', text: t('Postać tropi stwory z zadań.') })] : []),
         // The Stajnia's mount made the wait shorter than the length (327 A).
         ...(activity.endsAt - activity.startedAt < activity.minutes * 60000
-          ? [h('p', { class: 'system-hint', text: t('Z wierzchowcem: {time}.', { time: formatWait(activity.endsAt - activity.startedAt) }) })]
+          ? [h('p', { class: 'system-hint', text: `${quickerRide(activity)}.` })]
           : []),
         // A trip with the copies of the others (1.12.2026, parties.js).
         ...(activity.party?.copies && activity.party.names?.length > 1
@@ -937,6 +937,10 @@ export function mountCombat(container, { params, navigate }) {
     return card;
   }
 
+  // Why an exploration on its way ends sooner than its length: the mount,
+  // the shorter way of the day (3369), or both.
+  const quickerRide = (activity) => rideText(formatWait(activity.endsAt - activity.startedAt), { mount: !activity.shortcut || activity.endsAt - activity.startedAt < (activity.minutes - activity.shortcut) * 60000, shortcut: Boolean(activity.shortcut) });
+
   // The same condensed (explore-compact.js): the scene, the time, the last
   // of the Wieści and three squares; the choices the trip set out with and
   // the week wait under "Szczegóły".
@@ -948,7 +952,7 @@ export function mountCombat(container, { params, navigate }) {
       activity.hard && t('Trudna wyprawa: silniejsze stwory, więcej XP i złota.'),
       activity.hell && t('Piekielna wyprawa: dużo silniejsze stwory, więcej XP, złota i łupów.'),
       activity.tracksQuests && t('Postać tropi stwory z zadań.'),
-      shorter && t('Z wierzchowcem: {time}.', { time: formatWait(activity.endsAt - activity.startedAt) }),
+      shorter && `${quickerRide(activity)}.`,
       activity.party?.copies &&
         activity.party.names?.length > 1 &&
         t('Z przymierzem: {names}. Idą z Tobą ich echa.', { names: activity.party.names.filter((name) => name !== state.character.name).join(', ') }),
@@ -2232,10 +2236,11 @@ export function mountCombat(container, { params, navigate }) {
     // screen stays open.
     const riding = h('p', { class: `duration-lock duration-end${character.mount ? ' duration-mount' : ''}` });
     const showRide = (now = serverNow()) => {
-      const end = new Date(now + (character.mount ? stableWait(minutes, character.mount) : minutes * 60000));
+      const end = new Date(now + tripWait(minutes, character));
       const time = timeFormat.format(end);
       const moment = end.toDateString() === new Date(now).toDateString() ? t('o {time}', { time }) : t('jutro o {time}', { time });
-      const text = character.mount ? t('{ride} · koniec {moment}', { ride: stableNote(minutes, character.mount), moment }) : t('Koniec wyprawy {moment}', { moment });
+      const ride = stableNote(minutes, character);
+      const text = ride ? t('{ride} · koniec {moment}', { ride, moment }) : t('Koniec wyprawy {moment}', { moment });
       if (riding.textContent !== text) riding.textContent = text;
     };
     // Gone with the place's screen: tick lets it go.

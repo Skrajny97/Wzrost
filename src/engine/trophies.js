@@ -58,19 +58,6 @@ export function encyclopediaWithTrophies(encyclopedia, trophies) {
   };
 }
 
-// A building with the module's words of the Sala trofeów (1871 A): its
-// description, brief and bonus of the trophies in place of the families'.
-// Any other building as it is.
-/**
- * @param {Record<string, any>} building
- * @param {Record<string, any>} trophies The module's `trophies`.
- * @returns {Record<string, any>}
- */
-export const trophyHallWithTrophies = (building, trophies) =>
-  building.effect?.kind === 'trophyHall'
-    ? { ...building, description: trophies.hall.description, brief: trophies.hall.brief, effect: { ...building.effect, text: trophies.hall.effect } }
-    : building;
-
 /**
  * @param {TrophyContent} content
  * @param {string} key
@@ -143,7 +130,6 @@ export function trophyBook(discovered, met, content) {
           known.has(monster.id) ? text(content, 'monster', { monster: named }) : text(content, 'unknown'),
           text(content, 'place', { land: land.name, levels }),
           rank ? text(content, 'sure') : text(content, 'chance', { one }),
-          text(content, 'hall'),
         ],
       };
     });
@@ -203,6 +189,35 @@ export function trophyDrops(beaten, discovered, rng, content) {
     if (sure || rng.chance(chance)) won.add(monsterId);
   }
   return [...won];
+}
+
+// Pewne trofeum (3369), the oak's privilege: the won fights with a creature
+// whose trophy the character lacks are counted in the record (winsKey), and
+// at `most` of them its trophy comes for sure. What this run adds: `won`,
+// the creatures at their count, and `counts`, the record's changes, null
+// for a count no longer needed.
+/** @param {string} monsterId */
+const winsKey = (monsterId) => `wins:${monsterId}`;
+/**
+ * @param {{ monsterId: string }[]} beaten
+ * @param {Record<string, any>} discovered
+ * @param {string[]} won The trophies the run has brought by chance.
+ * @param {number} most
+ * @param {TrophyContent} content
+ * @returns {{ won: string[], counts: Record<string, number | null> }}
+ */
+export function trophiesAtCount(beaten, discovered, won, most, content) {
+  /** @type {Record<string, number | null>} */
+  const counts = {};
+  const sure = [];
+  for (const id of new Set(beaten.map((one) => one.monsterId))) {
+    if (!content.trophyByMonster[id] || discovered[trophyKey(id)]) continue;
+    const wins = (discovered[winsKey(id)] ?? 0) + beaten.filter((one) => one.monsterId === id).length;
+    if (!won.includes(id) && wins >= most) sure.push(id);
+    if (!won.includes(id) && wins < most) counts[winsKey(id)] = wins;
+    else if (discovered[winsKey(id)]) counts[winsKey(id)] = null;
+  }
+  return { won: sure, counts };
 }
 
 // The report's line of the trophies won, by their names; null for none.

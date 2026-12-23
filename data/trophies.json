@@ -12,7 +12,6 @@
     "place": ["Kraina: {land}. Stwór na poz.\u00a0{levels}."],
     "chance": ["Szansa: 1 na {one} za każdego pokonanego."],
     "sure": ["Zostawia je zawsze."],
-    "hall": ["Zawieszone w Sali trofeów w Warowni zwiększa obrażenia przeciw temu stworowi."],
     "won": ["Nowe trofeum w Encyklopedii: {trophies}."],
     "wonMany": ["Nowe trofea w Encyklopedii: {trophies}."]
   },

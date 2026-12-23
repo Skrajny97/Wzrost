@@ -1112,7 +1112,7 @@
     },
     "own-posters": {
       "name": "Your wanted posters",
-      "text": "You choose the land of today's wanted posters yourself.",
+      "text": "You choose the land of today's wanted posters.",
       "today": "3 posters from places the game chose",
       "with": "3 posters from your land",
       "where": "Settlement"
@@ -1138,12 +1138,12 @@
       "with": "6 and 6",
       "where": "Combat"
     },
-    "transfer": {
-      "name": "Carried over",
-      "text": "You carry an upgrade over from an old item to a new one of the same kind.",
-      "today": "A new helmet starts at +0",
-      "with": "After an old +7 it gets +5",
-      "where": "Camp, Anvil"
+    "gold-back": {
+      "name": "Upgrades refunded",
+      "text": "For an item you sell you get back all the gold spent on its upgrades.",
+      "today": "A level 120 sword +5: 3000 gold comes back",
+      "with": "All 6000 gold comes back",
+      "where": "Camp, Scrapyard"
     },
     "thrifty-smith": {
       "name": "Thrifty smith",
@@ -1159,12 +1159,12 @@
       "with": "Now and then 2 swords",
       "where": "Crafting"
     },
-    "own-affix": {
-      "name": "Chosen property",
-      "text": "Once a day you choose one property of the item you make.",
-      "today": "Epic: 3 random properties",
-      "with": "1 chosen, 2 random",
-      "where": "Crafting"
+    "double-scrap": {
+      "name": "Double disassembly",
+      "text": "Once a day an item you take apart gives twice as many parts.",
+      "today": "An epic level 120 sword: 14 parts",
+      "with": "28 parts",
+      "where": "Camp, Disassembly Table"
     },
     "quick-scrap": {
       "name": "Automatic disassembly",
@@ -1175,9 +1175,9 @@
     },
     "weekly-gem": {
       "name": "Gem of the week",
-      "text": "For the order of the week you also get a random gem.",
+      "text": "For the order of the week you also get a random gem, at least an Emerald.",
       "today": "Gold and reputation",
-      "with": "And a gem, from Quartz to Ruby",
+      "with": "And a gem, from an Emerald up",
       "where": "Settlement, Order Board"
     },
     "more-beds": {
@@ -1189,7 +1189,7 @@
     },
     "second-herb": {
       "name": "Second herb",
-      "text": "A second herb grows in the Greenhouse too, half as fast.",
+      "text": "A second herb grows in the Greenhouse too, four times slower.",
       "today": "Mugwort",
       "with": "Mugwort and Arnica",
       "where": "Camp, Greenhouse"
@@ -1209,10 +1209,10 @@
       "where": "Camp, System Altar"
     },
     "two-meals": {
-      "name": "Two dishes",
-      "text": "You take two different dishes on an exploration.",
+      "name": "Second dish",
+      "text": "You take a second dish on an exploration too, but not one for gold or XP.",
       "today": "1 dish",
-      "with": "2 dishes",
+      "with": "And a second: for cards, materials, resources, chests or rarer items",
       "where": "Combat, Exploration"
     },
     "hearty-meal": {
@@ -1224,7 +1224,7 @@
     },
     "fourth-order": {
       "name": "Fourth order",
-      "text": "4 usual orders hang on the Board at once.",
+      "text": "4 usual orders hang on the Board at once. The fourth gives no System Points.",
       "today": "3 orders",
       "with": "4 orders",
       "where": "Settlement, Order Board"
@@ -1252,7 +1252,7 @@
     },
     "second-weekly": {
       "name": "Second order of the week",
-      "text": "You have two orders of the week instead of one.",
+      "text": "You have two orders of the week instead of one. The second gives no System Points.",
       "today": "1 for about 2400 gold",
       "with": "2, so about 4800 gold",
       "where": "Settlement, Order Board"
@@ -1266,16 +1266,16 @@
     },
     "elite-parts": {
       "name": "Parts from elites",
-      "text": "A beaten elite also leaves a part for Crafting.",
+      "text": "A beaten elite also leaves 3 parts for Crafting.",
       "today": "Materials",
-      "with": "Materials and a part",
+      "with": "Materials and 3 parts",
       "where": "Exploration report"
     },
     "shortcut": {
       "name": "Shorter way",
-      "text": "Once a day an exploration takes an hour less.",
+      "text": "Once a day an exploration takes half an hour less.",
       "today": "8 hours",
-      "with": "7 hours, with the loot of 8",
+      "with": "7 and a half hours, with the loot of 8",
       "where": "Combat, explorations from 4 hours"
     },
     "full-bags": {

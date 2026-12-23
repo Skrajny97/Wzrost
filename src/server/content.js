@@ -7,7 +7,7 @@
 // language has its own content, so what the engine keeps once for a
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
-import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, trophyHallWithTrophies, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
+import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
 import { withGateWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { guildGateOn } from './features.js';
@@ -320,22 +320,19 @@ function prepare(built, lang) {
       Object.defineProperty(built, 'achievements', { get: () => achievementParts[brotherhoodsOn() ? 'on' : 'off'] });
     }
     // The creatures' trophies (#343) come with it (the module's `trophies`):
-    // what the creatures leave, the Encyklopedia's tab Trofea after the
-    // Bestiariusz with the chests of its thresholds, and the Sala trofeów's
-    // words of them (1871 A). Without it no creature leaves one, and the
-    // Sala counts the families known in full, as before (characters.js).
+    // what the creatures leave and the Encyklopedia's tab Trofea after the
+    // Bestiariusz with the chests of its thresholds. Without it no creature
+    // leaves one. The Sala trofeów counts the families known in full either
+    // way (3369 E, characters.js).
     const { trophies } = brotherhoodsModule;
     if (trophies && built.encyclopedia) {
-      const buildingsOn = built.buildings.map((building) => trophyHallWithTrophies(building, trophies));
       const trophyParts = {
         on: {
           trophies: built.trophies,
           trophyByMonster: built.trophyByMonster,
           encyclopedia: encyclopediaWithTrophies(built.encyclopedia, trophies),
-          buildings: buildingsOn,
-          buildingsById: Object.assign(Object.create(null), built.buildingsById, Object.fromEntries(buildingsOn.filter((building) => building.effect?.kind === 'trophyHall').map((building) => [building.id, building]))),
         },
-        off: { trophies: [], trophyByMonster: Object.create(null), encyclopedia: built.encyclopedia, buildings: built.buildings, buildingsById: built.buildingsById },
+        off: { trophies: [], trophyByMonster: Object.create(null), encyclopedia: built.encyclopedia },
       };
       for (const key of Object.keys(trophyParts.on)) {
         Object.defineProperty(built, key, { get: () => trophyParts[brotherhoodsOn() ? 'on' : 'off'][key] });
