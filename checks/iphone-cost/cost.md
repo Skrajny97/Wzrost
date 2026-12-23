@@ -2,17 +2,17 @@
 
 Czas procesora w ms na sekundę gry, mediana z rund (3), w nawiasie najmniej i najwięcej: „strona” to główny wątek (skrypty, style, układ, spis tego, co narysować), „reszta” to pozostałe wątki przeglądarki (rysowanie, a u Smoka także jego wątek). To nie jest iPhone.
 
-## Ruch na ekranie
+## Całe obrazki
 
-Przeglądarka z oknem na wirtualnym ekranie, na nim same wierzchowce. Liczy się, ile zdjęć ekranu różni się od poprzedniego. Próba udana: konie poruszane po staremu widać w ruchu, a zatrzymanych nie.
+Ten sam ekran, sam wierzchowiec, oglądany bez przerwy, także gdy gra rysuje scenę od nowa (co 7 sekund, jak po powrocie gracza na stronę). Krok jest odrobinę wolniejszy, żeby rozmijał się z ekranem. Próba udana: obie usterki zrobione umyślnie znalezione.
 
-| Wariant | powinno | przed ukryciem strony | po powrocie | wynik |
-|---|---|---|---|---|
-| pięć koni po staremu | iść | na 24 z 24 (najwięcej 22727 punktów) | – | dobrze |
-| pięć koni zatrzymanych | stać | na 0 z 24 (najwięcej 0 punktów) | – | dobrze |
-| pięć koni po nowemu | iść | na 24 z 24 (najwięcej 22030 punktów) | na 24 z 24 (najwięcej 21780 punktów) | dobrze |
-| pięć różnych po nowemu | iść | na 24 z 24 (najwięcej 18884 punktów) | na 24 z 24 (najwięcej 18970 punktów) | dobrze |
-| pięć różnych z aurami po nowemu | iść | na 24 z 24 (najwięcej 34205 punktów) | na 24 z 24 (najwięcej 34205 punktów) | dobrze |
-| pięć Smoków | iść | na 24 z 24 (najwięcej 31287 punktów) | na 24 z 24 (najwięcej 31287 punktów) | dobrze |
-| pięć Turoni | iść | na 24 z 24 (najwięcej 23138 punktów) | na 24 z 24 (najwięcej 23140 punktów) | dobrze |
-| pięć Biesów | iść | na 24 z 24 (najwięcej 25805 punktów) | na 24 z 24 (najwięcej 25700 punktów) | dobrze |
+| Wariant | zdjęć ekranu | zmian obrazka | scena narysowana od nowa | nie cały obrazek | pusto | wynik |
+|---|---|---|---|---|---|---|
+| Rumak z przerwą między obrazkami (usterka) | 7107 | 716 | 4 razy | 84 | 0 | znaleziona |
+| Rumak pusty przez chwilę (usterka) | 7489 | 699 | 4 razy | 0 | 20 | znaleziona |
+| Rumak | 14727 | 1428 | 8 razy | 0 | 0 | dobrze |
+| Renifer | 14511 | 1428 | 8 razy | 0 | 0 | dobrze |
+| Jeleń z aurą | 13303 | 1426 | 8 razy | 1 | 0 | **ŹLE** |
+| Smok | 13874 | 1227 | 8 razy | nie sprawdza się | 0 | dobrze |
+| Turoń | 14413 | 1223 | 8 razy | nie sprawdza się | 0 | dobrze |
+| Bies | 14283 | 1216 | 8 razy | nie sprawdza się | 0 | dobrze |
