@@ -143,7 +143,7 @@ const lastDay = (until) => new Intl.DateTimeFormat(language() === 'en' ? 'en-GB'
 export const dismissButton = (companion, until, apply, done = () => {}) =>
   h('button', {
     type: 'button',
-    class: 'link-button companion-dismiss',
+    class: 'button button--world button--small companion-dismiss',
     text: t('Zwolnij na zawsze'),
     onClick: async (event) => {
       const button = event.currentTarget;

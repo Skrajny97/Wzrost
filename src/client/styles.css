@@ -39002,7 +39002,7 @@ button.core-socket:focus-visible {
   flex-wrap: wrap;
 }
 
-/* "Zwolnij na zawsze", quiet and on a line of its own at the end of the
+/* "Zwolnij na zawsze", a quieter button on a line of its own at the end of the
    card, away from the switch of the explorations (a player pressed the one
    for the other, 23.12.2026); and what its window says under the first
    sentence. */
@@ -39014,13 +39014,8 @@ button.core-socket:focus-visible {
 }
 
 .companion-dismiss {
-  min-height: 44px;
-  margin-top: 6px;
-  border-bottom: 0;
+  margin-top: 10px;
   color: var(--text-muted);
-  font-size: 14px;
-  text-decoration: underline dashed 1px;
-  text-underline-offset: 4px;
 }
 
 .companion-dismiss-more {
