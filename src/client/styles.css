@@ -3024,8 +3024,18 @@ a.segmented-option {
 }
 
 .item-row > .verdict,
-.item-row > .chip {
+.item-row > .chip,
+.item-row > .item-row-chips {
   margin-left: auto;
+}
+
+/* Two tags of one item, one under the other. */
+.item-row-chips {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
 }
 
 /* The Kowadło part of the item card. */

@@ -584,6 +584,14 @@ export function mountSettlement(container, { params = {} } = {}) {
   // own, and „Nosi Dobrogost” for one a hired companion wears (1.12.2026).
   const wornChip = (item) =>
     item.companion ? h('span', { class: 'chip', text: t('Nosi {name}', { name: item.companion.name }) }) : item.equipped && h('span', { class: 'chip', text: t('Założony') });
+  // In the Zaklinaczka's list, over it „Za darmo” for one with an affix she
+  // changes free (3338): one under the other, as both side by side pushed
+  // the window wider than a small phone (23.12.2026).
+  const affixChips = (item) => {
+    const free = item.hints?.some((hint) => hint.free) && h('span', { class: 'chip chip--free', text: t('Za darmo') });
+    const worn = wornChip(item);
+    return free && worn ? h('span', { class: 'item-row-chips' }, free, worn) : free || worn;
+  };
   // What a service's request names: the character's item by its id, or the
   // companion and the slot of one a companion wears.
   const itemTarget = (item) => (item.companion ? { companionId: item.companion.id, slot: item.slot } : { itemId: item.id });
@@ -755,7 +763,7 @@ export function mountSettlement(container, { params = {} } = {}) {
                   h(
                     'li',
                     {},
-                    h('button', { type: 'button', class: 'item-row', onClick: () => pickAffix(item.id) }, itemHead(item), item.hints?.some((hint) => hint.free) && h('span', { class: 'chip chip--free', text: t('Za darmo') }), wornChip(item)),
+                    h('button', { type: 'button', class: 'item-row', onClick: () => pickAffix(item.id) }, itemHead(item), affixChips(item)),
                   ),
                 ),
               ),
