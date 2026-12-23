@@ -16,7 +16,7 @@ export const DATA_FILES = [
   'item-bases', 'affixes', 'monsters', 'regions', 'balance', 'texts', 'unlocks',
   'resources', 'buildings', 'camp', 'music', 'sounds', 'appearances', 'tutorial', 'materials', 'quests', 'skills', 'professions', 'animations', 'skins', 'chat', 'community',
   'events', 'encyclopedia', 'evolutions', 'gift-codes', 'settlement', 'towers', 'portals', 'guilds', 'cosmetics', 'news', 'fame',
-  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names', 'brotherhood-place',
+  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names', 'brotherhood-place', 'brotherhood-words',
 ];
 // Unlocks the code refers to by id.
 const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss'];
@@ -95,6 +95,34 @@ function checkBrotherhoodPlace(errors, data) {
     if (person.scenesAt.some((at, i) => at > place.hearts.most || (i > 0 && at <= person.scenesAt[i - 1]))) errors.push(`${file}: ${person.id}: scenesAt muszą rosnąć, najwyżej do ${place.hearts.most} serc`);
     if (!place.rooms.some((room) => room.trades.includes(person.trade))) errors.push(`${file}: ${person.id}: zajęcie "${person.trade}" nie ma izby`);
   }
+  // What people ask and say and what goes wrong speak of people, rooms and
+  // goods there are, and have their words; every sentence once.
+  const rooms = new Set(place.rooms.map((one) => one.id));
+  const words = data['brotherhood-words'];
+  const known = (where, ids, among, what) => { for (const id of ids.flat().filter(Boolean)) if (!among.has(id)) errors.push(`${file}: ${where}: ${what} "${id}"`); };
+  for (const person of place.people) {
+    const said = words.people[person.id];
+    known(person.id, Object.values(person.true ?? {}).flatMap((so) => [so.beside, so.here]), people, 'nieznana osoba');
+    known(person.id, [...Object.values(person.true ?? {}).flatMap((so) => [so.room, so.notIn, so.built]), person.quirk?.room], rooms, 'nieznana izba');
+    known(person.id, Object.keys(person.true ?? {}), new Set([...Object.keys(said ?? {}), ...Object.keys(said?.lines ?? {})]), 'nie ma takiego zdania');
+    for (const { id, need } of person.asks) {
+      known(`${person.id}: ${id}`, [need.goods?.key], goods, 'nieznany towar');
+      known(`${person.id}: ${id}`, [need.at?.person, need.without?.person, need.brings?.to, need.talk, need.company, need.together], people, 'nieznana osoba');
+      known(`${person.id}: ${id}`, [need.at?.room, need.without?.room, need.helper, need.relief, need.level?.room], rooms, 'nieznana izba');
+    }
+    if (person.asks.map((ask) => ask.id).join() !== Object.keys(said?.asks ?? {}).join()) errors.push(`${file}: ${person.id}: prośby nie zgadzają się z brotherhood-words.json`);
+    if (person.scenesAt.length > 0 && said?.scene?.choices.length !== 3) errors.push(`${file}: ${person.id}: scena bez trzech wyjść w brotherhood-words.json`);
+    known(person.id, (said?.scene?.choices ?? []).map((choice) => choice.speaker), people, 'nieznana osoba');
+  }
+  for (const trouble of place.troubles) {
+    known(trouble.id, [trouble.needs, trouble.person === 'anybody' ? null : trouble.person, ...trouble.ways.flatMap((way) => [way.who, way.quick])], people, 'nieznana osoba');
+    known(trouble.id, [trouble.rooms, ...trouble.ways.map((way) => (way.shut === 'here' ? null : way.shut))], rooms, 'nieznana izba');
+    known(trouble.id, trouble.ways.map((way) => way.goods?.key), goods, 'nieznany towar');
+    if (words.troubles[trouble.id]?.ways.length !== trouble.ways.length) errors.push(`${file}: kłopot "${trouble.id}": słowa w brotherhood-words.json mają inną liczbę wyjść`);
+  }
+  if (Object.keys(words.troubles).length !== place.troubles.length) errors.push('brotherhood-words.json: słowa kłopotu, którego nie ma');
+  const sentences = Object.values(words.people).flatMap((one) => [...Object.values(one.lines ?? {}), one.tired, one.sick, one.lost, one.glad, ...Object.values(one.asks).flatMap((ask) => [ask.says, ask.thanks])]).filter(Boolean);
+  for (const sentence of new Set(sentences)) if (sentences.indexOf(sentence) !== sentences.lastIndexOf(sentence)) errors.push(`brotherhood-words.json: to samo zdanie dwa razy: ${sentence}`);
 }
 
 // The lands being made (regions.json, `soon`): their places and trait are

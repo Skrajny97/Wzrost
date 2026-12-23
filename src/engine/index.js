@@ -77,6 +77,8 @@ export * from './settlement.js';
 export * from './brotherhood-rewards.js';
 export * from './brotherhood-tales.js';
 export * from './brotherhood-place.js';
+export { atHand } from './brotherhood-work.js';
+export { answerTrouble, askCost, askHours, askOf, bedsFree, giveMedicine, handsFor, isAsAsked, lineOf, meetAsk, nextAsk, takeIn, troubleOf, troublePlace, wayCost, wayGains, withAsk, withGuests, withTrouble } from './brotherhood-life.js';
 export {
   CARGOES,
   aimRoom,
@@ -85,6 +87,7 @@ export {
   goodOf,
   helpsItself,
   houseNeeds,
+  isShut as roomIsShut,
   isTired,
   knownKeys,
   makes as roomMakes,

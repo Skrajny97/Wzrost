@@ -366,6 +366,7 @@ export function buildContent(raw) {
     winter: raw.winter ?? null,
     // The brotherhoods' place (brotherhood-place.js), where the module is.
     brotherhoodPlace: raw['brotherhood-place'] ?? null,
+    brotherhoodWords: raw['brotherhood-words'] ?? null,
     // The Kulki Systemu over the Walka scene of an exploration (orbs.js).
     orbs: raw.orbs ?? null,
     // The World Bosses (world-boss.js; 1222–1226 A): the rules, a boss for

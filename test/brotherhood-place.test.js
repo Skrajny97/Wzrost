@@ -10,7 +10,7 @@ const HOUR = 3600000;
 const DAY = 24 * HOUR;
 const LEVELS = levelsAt(120);
 const start = (standings) => e.startPlace({ now: 0, day: 'd1', levels: LEVELS, seed: 's', standings }, content);
-const at = (place, now) => e.placeAt(place, { now, day: 'd1' }, content);
+const at = (place, now, day = 'd1') => e.placeAt(place, { now, day, levels: LEVELS, seed: 's' }, content);
 // A place with much of everything, for what does not hang on the stores.
 const rich = (place) => ({ ...place, works: 43, stores: { food: 240, tools: 190, medicine: 20 } });
 const grown = (place, levels) => ({ ...place, rooms: { ...place.rooms, ...Object.fromEntries(Object.entries(levels).map(([id, level]) => [id, { ...place.rooms.kitchen, piles: {}, ...place.rooms[id], level }])) } });
@@ -43,13 +43,13 @@ test('four full boughs open all thirty privileges', () => {
   assert.deepEqual([e.oakOf(place, content).privileges, e.oakOf(place, content).most], [30, 30]);
 });
 
-test('a bough grows by the moments with its people, past ten hearts too, and by an old feast once a year', () => {
+test('a bough grows by what is done for its people, past ten hearts too, and by an old feast once a year', () => {
   let place = start();
   place.people.gniewko.points = e.pointsAt(10, content);
   const before = place.boughs.smiths;
-  place = e.sitWith(place, 'gniewko', { day: 'd1' }, content);
+  place = e.giveTo(place, 'gniewko', { kind: 'dish', key: 'pea-soup' }, { day: 'd1' }, content).place;
   assert.equal(place.people.gniewko.points, e.pointsAt(10, content));
-  assert.equal(place.boughs.smiths, before + content.brotherhoodPlace.company.points);
+  assert.equal(place.boughs.smiths, before + content.brotherhoodPlace.gift.points.loved);
   assert.equal(e.keepFeast(place, { day: '2027-03-01', today: '03-01' }, content), null);
   const kept = e.keepFeast(place, { day: '2027-06-21', today: '06-21' }, content);
   for (const guild of Object.keys(place.boughs)) assert.equal(kept.boughs[guild], place.boughs[guild] + content.brotherhoodPlace.oak.feast);
@@ -173,7 +173,11 @@ test('the marks of a carried person: their trade, a friend, a quarrel, and who m
   const place = start();
   for (const id of ['dzierzka', 'przeclaw', 'wojslaw', 'mikora', 'zegota']) place.people[id] = { room: null, points: 0, tired: 0 };
   const look = (id, room) => e.prospectOf(place, id, room, content);
-  assert.deepEqual(look('gniewko', 'forge'), { mark: 2, own: true, friend: 'twardosz', quarrel: null, leaves: null });
+  // He is afraid of the fire, so in the Kuźnia he does half, till the player has stood by him.
+  assert.deepEqual(look('gniewko', 'forge'), { mark: 1, own: false, friend: 'twardosz', quarrel: null, leaves: null, afraid: true });
+  const brave = { ...place, opened: ['fire'] };
+  assert.deepEqual(e.prospectOf(brave, 'gniewko', 'forge', content), { mark: 2, own: true, friend: 'twardosz', quarrel: null, leaves: null });
+  assert.ok(e.minutesAnHour(brave, 'forge', { fed: 1, sharp: 1 }, content) > 1.3 * e.minutesAnHour(place, 'forge', { fed: 1, sharp: 1 }, content));
   assert.equal(look('gniewko', 'herb-room').mark, 0);
   assert.equal(look('twardosz', 'herb-room'), null);
   // A full room: the one beside the master makes place and goes where the other came from.
@@ -257,26 +261,16 @@ test('a room makes what the character\'s Profession knows, not what its level do
   assert.ok(e.offersOf('herb-room', { roomLevel: 3, levels: novice, week: 3, seed: 's' }, content).every((id) => known.includes(id)));
 });
 
-test('a new person comes once there is a bed for them, one a day', () => {
-  const place = { ...start(), works: 20 };
-  const next = e.placeAt(place, { now: DAY, day: 'd2' }, content);
-  assert.equal(Object.keys(next.people).length, 7);
-  assert.equal(Object.keys(e.placeAt(next, { now: DAY + HOUR, day: 'd2' }, content).people).length, 7);
-});
-
-test('one new talk, two people to sit with and one gift a day, and no gift takes a heart away', () => {
+test('one new thing to say and one gift a day, and no gift takes a heart away', () => {
   let place = start();
-  const options = { day: 'd1', seed: 's', fresh: Object.keys(place.people) };
+  const options = { day: 'd1', seed: 's' };
   const today = e.talkers(place, options, content);
   assert.equal(today.length, 1);
-  place = e.talkTo(place, today[0], options, content);
-  assert.deepEqual(e.talkers(place, options, content), []);
-  assert.equal(e.talkTo(place, today[0], options, content), null);
-  for (const id of ['gniewko', 'wiesna']) {
-    place = e.sitWith(place, id, options, content);
-    assert.equal(e.sitWith(place, id, options, content), null);
-  }
-  assert.equal(e.sitWith(place, 'twardosz', options, content), null);
+  const { place: next, says } = e.talkTo(place, today[0], options, content);
+  assert.deepEqual(next.people[today[0]].said, [says]);
+  assert.deepEqual(e.talkers(next, options, content), []);
+  assert.equal(e.talkTo(next, today[0], options, content), null);
+  place = next;
   const { points } = place.people.stronislawa;
   const given = e.giveTo(place, 'stronislawa', { kind: 'fish', key: 'eel' }, options, content);
   assert.equal(given.taste, 'disliked');
@@ -285,10 +279,28 @@ test('one new talk, two people to sit with and one gift a day, and no gift takes
   assert.equal(e.giveTo(given.place, 'gniewko', { kind: 'dish', key: 'pea-soup' }, options, content), null);
 });
 
-test('nobody has the dots on a day without a new line, and only those with one have them', () => {
-  const place = start();
-  assert.deepEqual(e.talkers(place, { day: 'd1', seed: 's', fresh: [] }, content), []);
-  assert.deepEqual(e.talkers(place, { day: 'd1', seed: 's', fresh: ['wiesna'] }, content), ['wiesna']);
+test('a line is said once, only where it is true, and a day without one has no dots', () => {
+  let place = start();
+  const says = (id) => e.lineOf(place, id, content);
+  assert.equal(says('twardosz'), null, 'a master only asks');
+  assert.equal(says('gniewko'), '0');
+  // In a strange room he says so, and speaks of the Kuźnia only when he is there.
+  place.people.gniewko.room = 'kitchen';
+  assert.equal(says('gniewko'), 'lost');
+  place.people.gniewko.said = ['lost'];
+  assert.equal(says('gniewko'), null);
+  place.people.gniewko.room = 'forge';
+  place.people.gniewko.tired = 6;
+  assert.equal(says('gniewko'), 'tired');
+  place.people.gniewko.said = ['lost', 'tired', '0', '2', '4'];
+  place.people.gniewko.points = e.pointsAt(10, content);
+  assert.equal(says('gniewko'), null, 'he has not lit the fire yet');
+  place.opened = ['fire'];
+  assert.equal(says('gniewko'), '10');
+  place.people.gniewko.asleep = HOUR;
+  assert.equal(says('gniewko'), null);
+  for (const one of ['stronislawa', 'gniewko']) place.people[one].said = ['0', '2', '4', '7', '10', 'tired', 'lost', 'glad', 'sick'];
+  assert.deepEqual(e.talkers(place, { day: 'd1', seed: 's' }, content), []);
 });
 
 test('a loved gift on a birthday counts double', () => {
@@ -297,11 +309,15 @@ test('a loved gift on a birthday counts double', () => {
   const plain = e.giveTo(place, 'gniewko', gift, { day: 'd1', today: '04-11' }, content).place.people.gniewko.points;
   const birthday = e.giveTo(place, 'gniewko', gift, { day: 'd1', today: '04-12' }, content).place.people.gniewko.points;
   assert.equal(birthday, 2 * plain);
+  // What they wish for today is the best gift of all, once.
+  const wished = e.giveTo({ ...place, wish: { person: 'gniewko', kind: 'dish', key: 'pea-soup' } }, 'gniewko', gift, { day: 'd1' }, content);
+  assert.deepEqual([wished.taste, wished.place.wish], ['wished', null]);
+  assert.ok(wished.place.people.gniewko.points > plain);
 });
 
 test('a scene waits at its hearts, is chosen once, and every choice is worth the same', () => {
   const place = start();
-  place.people.gniewko.points = e.pointsAt(3, content);
+  place.people.gniewko.points = e.pointsAt(6, content);
   assert.ok(e.sceneWaits(place, 'gniewko', content));
   const chosen = [0, 1, 2].map((choice) => e.chooseInScene(place, 'gniewko', choice, content));
   assert.equal(new Set(chosen.map((one) => one.people.gniewko.points)).size, 1);
@@ -309,17 +325,8 @@ test('a scene waits at its hearts, is chosen once, and every choice is worth the
   assert.equal(e.sceneWaits(chosen[1], 'gniewko', content), false);
   assert.equal(e.chooseInScene(place, 'gniewko', 3, content), null);
   // One scene a day, whoever's it is.
-  place.people.stronislawa.points = e.pointsAt(3, content);
+  place.people.stronislawa.points = e.pointsAt(6, content);
   assert.equal(e.chooseInScene(e.chooseInScene(place, 'gniewko', 0, content), 'stronislawa', 0, content), null);
-});
-
-test('a master has a scene for each of the seven chapters of the tale, without a choice', () => {
-  const masters = content.brotherhoodPlace.people.filter((person) => person.master);
-  assert.equal(masters.length, 4);
-  for (const { id, scenesAt } of masters) assert.equal(scenesAt.length, content.settlement.brotherhoodsModule.masters.find((one) => one.id === id).chapters.length);
-  const place = start({ smiths: 1 });
-  assert.equal(e.chooseInScene(place, 'twardosz', 1, content), null);
-  assert.deepEqual(e.chooseInScene(place, 'twardosz', 0, content).people.twardosz.choices, [0]);
 });
 
 test('goods come of what the character knows, the same seed gives the same, and more work never fewer', () => {

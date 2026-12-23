@@ -1,0 +1,178 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "brotherhood-words.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$comment",
+    "people",
+    "troubles"
+  ],
+  "properties": {
+    "$comment": {
+      "type": "string"
+    },
+    "people": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asks"
+        ],
+        "properties": {
+          "lines": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            },
+            "propertyNames": {
+              "pattern": "^[0-9]+$"
+            }
+          },
+          "asks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "says",
+                "thanks"
+              ],
+              "properties": {
+                "says": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "thanks": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "need": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "button": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "minProperties": 1
+          },
+          "tired": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sick": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lost": {
+            "type": "string",
+            "minLength": 1
+          },
+          "glad": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scene": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "when",
+              "says",
+              "choices"
+            ],
+            "properties": {
+              "when": {
+                "type": "string",
+                "minLength": 1
+              },
+              "says": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              },
+              "choices": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "you",
+                    "then",
+                    "after"
+                  ],
+                  "properties": {
+                    "you": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "then": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "speaker": {
+                      "type": "string"
+                    },
+                    "after": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "troubles": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "says",
+          "ways"
+        ],
+        "properties": {
+          "says": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ways": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "do",
+                "after"
+              ],
+              "properties": {
+                "do": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "after": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

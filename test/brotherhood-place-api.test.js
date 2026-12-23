@@ -20,7 +20,9 @@ for (const on of [true, false]) {
       place.at -= hours * HOUR;
       for (const room of Object.values(place.rooms)) room.gathered -= hours * HOUR;
       for (const site of place.sites) site.until -= hours * HOUR;
-      for (const one of Object.values(place.people)) if (one.asleep) one.asleep -= hours * HOUR;
+      for (const one of Object.values(place.people)) for (const till of ['asleep', 'sick', 'busy', 'away']) if (one[till]) one[till] -= hours * HOUR;
+      if (place.trouble) place.trouble.since -= hours * HOUR;
+      place.looked -= hours * HOUR;
       await keep(place);
     };
     const keep = async (place) => (await db()).prepare('UPDATE brotherhood_places SET state = ?').bind(JSON.stringify(place)).run();
@@ -36,7 +38,7 @@ for (const on of [true, false]) {
 
     if (!on) {
       test('its addresses are not there', async () => {
-        for (const [method, path] of [['GET', ''], ['POST', '/gather'], ['POST', '/feed'], ['POST', '/send'], ['POST', '/build'], ['POST', '/aim'], ['POST', '/wagon'], ['POST', '/supper'], ['POST', '/brew']]) assert.equal((await call(method, `/api/brotherhoods/place${path}`, { cookie, ...(method === 'POST' && { body: {} }) })).status, 404);
+        for (const [method, path] of [['GET', ''], ['POST', '/gather'], ['POST', '/feed'], ['POST', '/send'], ['POST', '/build'], ['POST', '/aim'], ['POST', '/wagon'], ['POST', '/supper'], ['POST', '/brew'], ['POST', '/trouble'], ['POST', '/ask'], ['POST', '/talk'], ['POST', '/gift'], ['POST', '/medicine'], ['POST', '/scene'], ['POST', '/welcome']]) assert.equal((await call(method, `/api/brotherhoods/place${path}`, { cookie, ...(method === 'POST' && { body: {} }) })).status, 404);
         assert.equal((await (await db()).prepare('SELECT COUNT(*) AS n FROM brotherhood_places').first()).n, 0);
       });
       return;
@@ -120,7 +122,7 @@ for (const on of [true, false]) {
     test('a person goes to another room, in a full one two change places, and a master stays', async () => {
       const place = await look();
       const gniewko = place.people.find((one) => one.id === 'gniewko');
-      assert.deepEqual(Object.fromEntries(Object.entries(gniewko.prospects).map(([id, one]) => [id, [one.mark, one.leaves]])), { kitchen: [0, 'stronislawa'], 'counting-room': [0, null], 'herb-room': [0, null], forge: [2, null] });
+      assert.deepEqual(Object.fromEntries(Object.entries(gniewko.prospects).map(([id, one]) => [id, [one.mark, one.leaves]])), { kitchen: [0, 'stronislawa'], 'counting-room': [0, null], 'herb-room': [0, null], forge: [1, null] });
       assert.deepEqual(place.people.find((one) => one.id === 'twardosz').prospects, {});
       const sent = await post('send', { person: 'gniewko', room: 'herb-room' });
       assert.equal(sent.status, 200, JSON.stringify(sent.data).slice(0, 300));
@@ -154,13 +156,18 @@ for (const on of [true, false]) {
       await look();
       const kept = await state();
       kept.works = 3;
+      kept.looked = 0;
       kept.day.id = '2020-01-01';
       kept.people.stronislawa.tired = 6;
       await keep(kept);
       const done = await look();
       assert.deepEqual(done.huts[3].floors.map((room) => room.id), ['forge', 'smiths-beds']);
       assert.equal(done.sites.length, 0);
-      assert.deepEqual(done.people.filter((one) => !one.room).map((one) => one.id), ['mszczuj']);
+      assert.deepEqual(done.guests.map((one) => one.id), ['mszczuj', 'nawojka']);
+      assert.deepEqual([done.guests[1].rooms.map((one) => one.stands), done.guests[1].friends], [[true, false], []]);
+      const came = (await post('welcome', { person: 'nawojka' })).data.place;
+      assert.deepEqual([came.guests, came.people.filter((one) => !one.room).map((one) => one.id)], [[], ['nawojka']]);
+      assert.equal((await post('welcome', { person: 'mszczuj' })).status, 409);
       const asleep = await post('send', { person: 'stronislawa', room: 'smiths-beds' });
       assert.equal(asleep.status, 200, JSON.stringify(asleep.data).slice(0, 300));
       assert.deepEqual(roomIn(asleep.data.place, 'smiths-beds').asleep, ['stronislawa']);
@@ -213,6 +220,117 @@ for (const on of [true, false]) {
       kept.stores.food = 999;
       await keep(kept);
       assert.equal((await post('feed', { id: 'turnip', count: 1 })).status, 409);
+    });
+
+    // The place as kept, with something changed in it.
+    const changed = async (change) => {
+      await look();
+      const kept = await state();
+      change(kept);
+      await keep(kept);
+      return look();
+    };
+    const personIn = (view, id) => view.people.find((one) => one.id === id);
+
+    test('a trouble is ended by either way, for what it costs, once', async () => {
+      const view = await changed((kept) => {
+        kept.trouble = { id: 'fire', room: 'forge', person: null, since: kept.at };
+      });
+      assert.deepEqual([view.trouble.id, view.trouble.ways.map((way) => [way.hands, way.shut, way.enough])], ['fire', [[2, null, true], [0, 'Kuźnia', true]]]);
+      assert.equal(view.trouble.says, content.brotherhoodWords.troubles.fire.says);
+      assert.equal((await post('trouble', { way: 0, sent: ['gniewko'] })).status, 409, 'two are needed');
+      assert.equal((await post('trouble', { way: 0, sent: ['gniewko', 'twardosz'] })).status, 409, 'a master stays');
+      const done = await post('trouble', { way: 0, sent: ['gniewko', 'stronislawa'] });
+      assert.equal(done.status, 200, JSON.stringify(done.data).slice(0, 300));
+      assert.deepEqual(done.data.settled, { id: 'fire', room: 'forge', after: content.brotherhoodWords.troubles.fire.ways[0].after });
+      assert.equal(done.data.place.trouble, null);
+      assert.ok(personIn(done.data.place, 'gniewko').busy > done.data.place.now);
+      assert.equal((await post('trouble', { way: 0, sent: [] })).status, 409);
+      // What the character gives is taken from the commonest up, and no more than there is.
+      const goat = (kept) => { kept.trouble = { id: 'goat', room: 'herb-room', person: null, since: kept.at }; };
+      await (await db()).prepare(`UPDATE characters SET herbs = '{"comfrey": 6, "arnica": 3}'`).run();
+      assert.equal((await changed(goat)).trouble.ways[1].enough, false);
+      assert.equal((await post('trouble', { way: 1 })).status, 409);
+      await (await db()).prepare(`UPDATE characters SET herbs = '{"comfrey": 6, "arnica": 7}'`).run();
+      const taps = await Promise.all([1, 2].map(() => post('trouble', { way: 1 })));
+      assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409]);
+      assert.deepEqual(JSON.parse((await row()).herbs), { arnica: 3 });
+    });
+
+    test('what somebody asks for is given once and thanked for, and what is asked of the glade is shown with its hours', async () => {
+      const points = 25;
+      const ask = (person, id, more = {}) => (kept) => {
+        kept.asks = [{ person, id, hours: 0, done: false, ...more }];
+        kept.people[person].points = points;
+      };
+      let view = await changed(ask('stronislawa', 'cabbage'));
+      let asked = personIn(view, 'stronislawa').ask;
+      assert.deepEqual([asked.says, asked.costs.map((cost) => [cost.key, cost.count, cost.held]), asked.enough], [content.brotherhoodWords.people.stronislawa.asks.cabbage.says, [['cabbage', 10, 0]], false]);
+      assert.equal((await post('ask', { person: 'stronislawa' })).status, 409);
+      await (await db()).prepare(`UPDATE characters SET pantry = '{"cabbage": 13}'`).run();
+      const taps = await Promise.all([1, 2].map(() => post('ask', { person: 'stronislawa' })));
+      assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409]);
+      const { met, place } = taps.find((one) => one.status === 200).data;
+      assert.deepEqual(met, { person: 'stronislawa', thanks: content.brotherhoodWords.people.stronislawa.asks.cabbage.thanks });
+      assert.equal(JSON.parse((await row()).pantry).cabbage, 3);
+      assert.ok(personIn(place, 'stronislawa').hearts > 1 && personIn(place, 'stronislawa').ask === null);
+      // Gniewko in the Kuchnia for a day.
+      view = await changed(ask('gniewko', 'pierogi'));
+      asked = personIn(view, 'gniewko').ask;
+      assert.deepEqual([asked.tap, asked.hours, asked.of, asked.done], [false, 0, 24, false]);
+      assert.equal((await post('ask', { person: 'gniewko' })).status, 409);
+      view = await changed(ask('gniewko', 'pierogi', { hours: 24, done: true }));
+      assert.equal(personIn(view, 'gniewko').ask.done, true);
+      assert.equal((await post('ask', { person: 'gniewko' })).data.met.thanks, content.brotherhoodWords.people.gniewko.asks.pierogi.thanks);
+      // He asks to be stood by, and is not afraid from then on.
+      await changed(ask('gniewko', 'fire'));
+      assert.equal(personIn((await post('ask', { person: 'gniewko' })).data.place, 'gniewko').prospects.forge.mark, 2);
+      // Wojsław's bargain gives gold back.
+      await (await db()).prepare(`UPDATE characters SET minerals = '{"amethyst": 2}'`).run();
+      await changed((kept) => {
+        kept.people.wojslaw = { room: null, points, tired: 0 };
+        kept.asks = [{ person: 'wojslaw', id: 'bargain', hours: 0, done: false }];
+      });
+      const { gold } = await row();
+      const bargain = (await post('ask', { person: 'wojslaw' })).data.met;
+      assert.ok(bargain.gold > 0);
+      const after = await row();
+      assert.deepEqual([after.gold, JSON.parse(after.minerals)], [gold + bargain.gold, {}]);
+    });
+
+    test('a line, a gift, a medicine and a scene', async () => {
+      const words = content.brotherhoodWords.people;
+      const view = await changed((kept) => {
+        kept.unwell = 'gniewko';
+        kept.wish = { person: 'stronislawa', kind: 'crop', key: 'turnip' };
+        kept.people.stronislawa.points = 160;
+      });
+      assert.deepEqual(view.people.filter((one) => one.dots).map((one) => one.id), ['gniewko']);
+      assert.equal((await post('talk', { person: 'stronislawa' })).status, 409);
+      const said = await post('talk', { person: 'gniewko' });
+      assert.deepEqual(said.data.said, { person: 'gniewko', text: words.gniewko.sick });
+      assert.equal((await post('talk', { person: 'gniewko' })).status, 409);
+      assert.equal((await post('medicine', { person: 'stronislawa' })).status, 409);
+      const cured = await post('medicine', { person: 'gniewko' });
+      assert.equal(cured.status, 200, JSON.stringify(cured.data).slice(0, 300));
+      assert.equal(personIn(cured.data.place, 'gniewko').unwell, false);
+      // The gift she dreams of.
+      assert.deepEqual(view.bag.map((good) => good.key), ['turnip', 'carp']);
+      assert.equal(personIn(view, 'stronislawa').wish.key, 'turnip');
+      assert.equal((await post('gift', { person: 'stronislawa', kind: 'crop', key: 'beet' })).status, 409);
+      const gifts = await Promise.all([1, 2].map(() => post('gift', { person: 'stronislawa', kind: 'crop', key: 'turnip' })));
+      assert.deepEqual(gifts.map((one) => one.status).sort(), [200, 409]);
+      const given = gifts.find((one) => one.status === 200).data;
+      assert.deepEqual([given.given.taste, given.place.bag, JSON.parse((await row()).pantry).turnip], ['wished', null, 39]);
+      // Her scene, its choice for good.
+      const scene = personIn(given.place, 'stronislawa').scene;
+      assert.deepEqual(scene.choices, words.stronislawa.scene.choices.map((choice) => choice.you));
+      assert.equal((await post('scene', { person: 'stronislawa', choice: 3 })).status, 409);
+      const chose = await post('scene', { person: 'stronislawa', choice: 1 });
+      const { then, after } = words.stronislawa.scene.choices[1];
+      assert.deepEqual(chose.data.chose, { person: 'stronislawa', then, speaker: 'stronislawa', after });
+      assert.equal(personIn(chose.data.place, 'stronislawa').scene, null);
+      assert.equal((await post('scene', { person: 'stronislawa', choice: 0 })).status, 409);
     });
 
     test('a supper and a brew only from the rooms grown so far', async () => {

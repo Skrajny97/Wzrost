@@ -1,0 +1,940 @@
+{
+  "$comment": "English texts of data/brotherhood-words.json: what the people of the brotherhoods' glade say and what goes wrong there.",
+  "people": {
+    "gniewko": {
+      "lines": {
+        "0": "Looking for the master? He's by the hearth. I'd rather stand here, it's cooler.",
+        "2": "I swept the whole forge today. Twardosz says it's the first time he's seen the floor.",
+        "4": "I made a hook yesterday. It's a bit crooked, but my jacket hangs on it and hasn't fallen off.",
+        "10": "I lit the fire all by myself today, with nobody around. I'm telling you because I want somebody to know."
+      },
+      "asks": {
+        "ore": {
+          "says": "All I get to practise on is old nails. Will you bring me some ore? I want to forge something from start to finish.",
+          "thanks": "Look, I made a horseshoe out of it. The mare hasn't seen it yet, I'd rather fix it first."
+        },
+        "pierogi": {
+          "says": "Stronisława promised to teach me how to make pierogi. Can I work with her in the Kitchen tomorrow?",
+          "thanks": "I made forty pierogi. Stronisława ate one and said I could go back to the Forge.",
+          "need": "Gniewko is to work a day in the Kitchen."
+        },
+        "fire": {
+          "says": "I know, a smith's apprentice shouldn't be afraid of fire. Will you stand by me until I get the iron hot?",
+          "thanks": "It's hot! I was a bit scared, but I didn't let go of the hammer.",
+          "button": "Stand by him"
+        }
+      },
+      "tired": "My eyes keep closing. Yesterday I fell asleep standing up, leaning on a broom.",
+      "sick": "I'm shivering, and I'm standing right by the hearth. I think I'm ill.",
+      "lost": "Nobody forges anything here. When can I go back to the Forge?",
+      "glad": "Twardosz let me forge a hook on my own today. He stood next to me and never once took the hammer from me.",
+      "scene": {
+        "when": "Night. The forge is dark, the fire has gone out. Gniewko is standing at the hearth with a flint in his hand.",
+        "says": [
+          "Twardosz told me to light it before he gets up. I've been standing here since supper and I can't bring myself to do it.",
+          "Don't tell anybody I'm scared."
+        ],
+        "choices": [
+          {
+            "you": "Light it for him.",
+            "then": "Thanks. I'm not afraid of adding wood, I'll do that myself.",
+            "after": "From that night on Gniewko minds the fire, and in the morning the forge is warm."
+          },
+          {
+            "you": "Stand next to him and wait.",
+            "then": "All right, I'm trying. Oh, it caught! See? It's burning!",
+            "after": "From now on Gniewko lights the fire himself, as long as somebody stands next to him."
+          },
+          {
+            "you": "Wake Twardosz.",
+            "then": "You should have said so, lad. Come on, we'll light it together.",
+            "after": "From now on the two of them light it together every morning."
+          }
+        ]
+      }
+    },
+    "stronislawa": {
+      "lines": {
+        "0": "Wipe your boots and sit down. The bowls are on the shelf, the soup is on the stove.",
+        "2": "It's barley soup today. I'm not asking if you want some, only how much.",
+        "4": "Goworek brought a fish and says it's enormous. It'll fill half a pot, so I'll add some groats.",
+        "7": "Sit down for a moment, then I'll sit too. I haven't sat down since morning.",
+        "10": "I left your supper on the stove, under a lid. If you're back late, don't wake me, just eat."
+      },
+      "asks": {
+        "cabbage": {
+          "says": "I promised everybody bigos and I've nothing to make it from. Will you bring me ten heads of cabbage?",
+          "thanks": "The bigos will be ready in three days. Don't ask before then, it has to rest."
+        },
+        "knees": {
+          "says": "My knees hurt today and I need to lie down. Will you find somebody to mind the pots for me?",
+          "thanks": "I had a good sleep. Then I checked the pots, and not one was burnt.",
+          "need": "Stronisława is to go to bed and somebody else to work in the Kitchen."
+        },
+        "socks": {
+          "says": "I made socks for my grandson, but he lives far away. When the wagon leaves, let Dzierżka take them.",
+          "thanks": "A letter came. The socks fit, and they say the little one eats whatever he's given. Just like me.",
+          "need": "The wagon is to set out."
+        }
+      },
+      "tired": "I sat down for a moment and now I can't get up. And the soup won't stir itself.",
+      "sick": "I only sneezed, I'm fine. Well, all right, my head hurts too.",
+      "lost": "What am I to do here? There isn't even a pot.",
+      "glad": "Goworek brought some fish and scaled them himself. Just don't tell him I praised him.",
+      "scene": {
+        "when": "After supper. Stronisława is setting out bowls for the morning, one at every place. She puts one at the end of the table too, where nobody sits.",
+        "says": [
+          "I've put out one too many again."
+        ],
+        "choices": [
+          {
+            "you": "Sit down at that place.",
+            "then": "My husband Sulisław used to sit here. Stay, stay. It's good to have somebody sitting here again.",
+            "after": "That place at the table is yours now."
+          },
+          {
+            "you": "Put the bowl back on the shelf.",
+            "then": "Put it up high, or I'll reach for it again tomorrow. My husband has been dead three years, and I still set a place for him.",
+            "after": "Her husband's bowl stands on the top shelf, and there are as many bowls on the table as people."
+          },
+          {
+            "you": "Ask whose bowl it is.",
+            "then": "My husband's, Sulisław's. He's been dead three years. Sit down, I'll tell you how he asked for my hand.",
+            "after": "From now on Stronisława tells you about her husband while she cooks."
+          }
+        ]
+      }
+    },
+    "dobrochna": {
+      "lines": {
+        "0": "Careful, I'm digging. Stand behind me, nothing will fall on you there.",
+        "2": "Hear that dripping? There's water behind that wall, so we dig the other way.",
+        "4": "Go to supper without me. I lost my wedding ring in this mine, and I'll look for it a little longer.",
+        "7": "My husband wrote that the roof is leaking again. He always writes that when he misses me. I think I'll go home for a few days.",
+        "10": "I was always the last to leave this place. Tonight I'm going to supper with you, because Stronisława made sour rye soup."
+      },
+      "asks": {
+        "shovel": {
+          "says": "My shovel broke, and I have to dig with something. Will you give me tools from the house's stores?",
+          "thanks": "A good shovel. The old one lasted six years, let's see how long this one does."
+        },
+        "props": {
+          "says": "The ceiling in the mine is creaking. I need wood for props, and soon.",
+          "thanks": "I put up three props. The ceiling has stopped creaking, you can come in safely."
+        },
+        "home": {
+          "says": "My husband won't mend that roof by himself. Will you let me go home for two days?",
+          "thanks": "The roof doesn't leak any more. My husband held the ladder, and now he says we mended it together.",
+          "need": "Dobrochna will be away for two days.",
+          "button": "Let her go home"
+        }
+      },
+      "tired": "The shovel gets heavier and heavier. Time for bed, I think.",
+      "sick": "I've been coughing since morning. Everything echoes in the mine, so you hear it twice.",
+      "lost": "It's too bright here for me. I'd rather dig.",
+      "glad": "I struck silver today. The vein is thin, but it's coming our way.",
+      "scene": {
+        "when": "You're helping Dobrochna dig in the mine. Your shovel hits a wedding ring, covered in earth. Dobrochna is digging next to you and hasn't seen it yet.",
+        "says": [
+          "Why aren't you digging? Have you got something?"
+        ],
+        "choices": [
+          {
+            "you": "Give her the ring.",
+            "then": "That's mine! I've been looking for it for eight years. Wait, let me see if it still fits my finger.",
+            "after": "Dobrochna wears her ring again. She takes it off to dig and hangs it on a nail by the entrance."
+          },
+          {
+            "you": "Put it where Dobrochna will be digging tomorrow.",
+            "then": "It's here! Come, everybody, I found it!",
+            "after": "Dobrochna shows the ring to everybody who looks into the Ironworks. She's shown it to you twice already."
+          },
+          {
+            "you": "Say nothing and send the ring to her husband.",
+            "then": "You've got nothing? Then let's keep digging.",
+            "after": "A week later her husband comes and puts the ring on her finger himself."
+          }
+        ]
+      }
+    },
+    "dzierzka": {
+      "lines": {
+        "0": "Out of the way, please. My mare doesn't know how to back up.",
+        "2": "I spent all day pulling the wagon out of the mud. Now I have to wash it, or Sobiesława won't let me into the yard.",
+        "4": "I brought salt, thread and two cats. Nobody ordered the cats, they got on the wagon by themselves.",
+        "7": "When I drive alone for a long time, I talk to the mare. Yesterday I was telling her about you.",
+        "10": "I made a second seat on the wagon, there used to be sacks there. When you have a free day, we'll go together."
+      },
+      "asks": {
+        "carrots": {
+          "says": "The mare didn't get her carrots today and she's turning her back on me. Have you got any?",
+          "thanks": "She ate them all and she's not cross any more."
+        },
+        "load": {
+          "says": "I've been sitting here for three days. Load something on the wagon, so I have a reason to go.",
+          "thanks": "There, a load like that is worth the trip.",
+          "need": "The wagon is to be at least one fifth full."
+        },
+        "guide": {
+          "says": "Żegota was looking for the door again today. Put us in the same room and I'll keep an eye on him.",
+          "thanks": "He only got lost once, when he went for water. The well is round the corner.",
+          "need": "Dzierżka and Żegota are to work a day in the same room."
+        }
+      },
+      "tired": "I fell asleep on the wagon today. Luckily the mare knows the way.",
+      "sick": "I got soaked on the road and now I'm sneezing. The mare jumps every time.",
+      "lost": "How long do I have to sit here? At least you can see something from the wagon.",
+      "glad": "I'm never bored with Żegota. Today he asked me twice if he'd come in the right door.",
+      "scene": {
+        "when": "Evening. Dzierżka is back from the road and is looking at the mare's leg. There are sacks of flour on the wagon.",
+        "says": [
+          "She's been limping since noon. I was to take this flour to the Settlement in the morning, and she won't manage."
+        ],
+        "choices": [
+          {
+            "you": "Make the mare a comfrey poultice.",
+            "then": "All right, you hold the leg and I'll tie it. Don't worry, she doesn't kick.",
+            "after": "Two days later the mare walks as she used to. When she sees you, she comes up to you by herself."
+          },
+          {
+            "you": "Carry the flour to the Settlement with Dzierżka.",
+            "then": "On our backs? All right then, but I'm taking the heavier sack.",
+            "after": "The flour arrived on time and the mare had her rest. People in the Settlement still ask where you two lost the wagon."
+          },
+          {
+            "you": "Call Twardosz to look at the horseshoe.",
+            "then": "The shoe has slipped and it's pinching her. I'll nail on a new one.",
+            "after": "From now on Twardosz shoes the mare himself, and Dzierżka brings him coal in return."
+          }
+        ]
+      }
+    },
+    "nawojka": {
+      "lines": {
+        "0": "Don't step on the bed, I've only just sown it. The path is right there.",
+        "2": "You have to talk to herbs, they grow better. Not to nettles though, those grow anyway.",
+        "4": "Try this tea. If it's bitter, I mixed up the jars.",
+        "7": "Mszczuj comes to see me every evening. He can't hear a thing, so we just sit together.",
+        "10": "I planted a linden for you by the fence. In a few years we'll sit in its shade."
+      },
+      "asks": {
+        "tea": {
+          "says": "I'm out of St John's wort for my tea. It grows across the stream, and I don't walk that far any more.",
+          "thanks": "I made a whole pot of tea. Sit down while it's hot."
+        },
+        "beds": {
+          "says": "The beds need digging and my back hurts. Will you send somebody to the Herb Room to help me?",
+          "thanks": "All dug over. In a week I'll sow mint here.",
+          "need": "Somebody of another trade is to work a day in the Herb Room."
+        },
+        "beside": {
+          "says": "Mszczuj works all day on the other side of the glade. Give us at least one day in the same room.",
+          "thanks": "Neither of us said a word all day. It was a very nice day.",
+          "need": "Nawojka and Mszczuj are to work a day in the same room."
+        }
+      },
+      "tired": "That's the third time I've watered the same bed. I need to lie down.",
+      "sick": "I have a cold and can't smell the herbs. Mint and nettle smell the same to me.",
+      "lost": "Nothing grows here. I haven't even got anybody to talk to.",
+      "glad": "Mszczuj is here already. I poured his tea before he came, because I know what time he comes.",
+      "scene": {
+        "when": "A cold morning. Half the herbs in the beds have frozen. Nawojka is sitting on the doorstep with a watering can and isn't watering.",
+        "says": [
+          "I forgot to cover them. For forty years I've covered them for the night, and yesterday I fell asleep at the table."
+        ],
+        "choices": [
+          {
+            "you": "Look for herbs that survived.",
+            "then": "Look, the St John's wort is alive! Then we have something to start from.",
+            "after": "The beds are smaller, but green again. There's more St John's wort in them than anything else."
+          },
+          {
+            "you": "Offer to sow the beds again with her.",
+            "then": "Start again? At my age? All right then, you dig and I'll sow.",
+            "after": "The new beds are bigger than the old ones, and one of them is yours."
+          },
+          {
+            "you": "Show Mszczuj with signs that he should cover the beds every evening.",
+            "then": "He understood you? Well, well. Let him come, there's enough tea.",
+            "after": "Mszczuj covers the beds every evening, and then they drink tea together."
+          }
+        ]
+      }
+    },
+    "mszczuj": {
+      "lines": {
+        "0": "Speak up, I'm deaf. Or don't say anything, we'll get along anyway.",
+        "2": "I forged iron for forty years and the noise made me deaf. Now I mind the beer, because you don't need to hear beer.",
+        "4": "I made Stronisława a frying pan out of an old sword. She uses it every day, so I think it's a good one.",
+        "7": "In the evening I go to Nawojka's. She makes tea, I bring wood, and we sit until it gets dark.",
+        "10": "I don't hear you come in, but I feel steps in the floor. I know yours by now."
+      },
+      "asks": {
+        "rye": {
+          "says": "I'm out of rye and I want to start a new barrel. Will you find me some?",
+          "thanks": "Good grain. In a week you'll taste what came of it."
+        },
+        "barrel": {
+          "says": "One of my barrels is leaking. I'll seal it myself, just give me tools from the house's stores.",
+          "thanks": "It's stopped leaking. I used to forge swords, I can manage a barrel."
+        },
+        "lesson": {
+          "says": "Gniewko holds the hammer wrong. Put us in the same room for a day and I'll show him.",
+          "thanks": "He learns fast. At his age I dropped the hammer twice a day.",
+          "need": "Mszczuj and Gniewko are to work a day in the same room."
+        }
+      },
+      "tired": "I fell asleep by the barrels. They say somebody was calling me, but I can't hear, can I?",
+      "sick": "I cough so hard the barrels shake. I need to lie down.",
+      "lost": "No barrels here, and no anvil. I don't know what to do with my hands.",
+      "glad": "Nawojka poured my tea before I sat down. Work goes well today.",
+      "scene": {
+        "when": "Evening. A great smith's hammer lies on the floor of the Brewery. Mszczuj is trying to lift it and can't.",
+        "says": [
+          "I forged with it for forty years, and today I can't even lift it."
+        ],
+        "choices": [
+          {
+            "you": "Lift the hammer with him.",
+            "then": "Well, well, between the two of us it weighs nothing. Let's take it to the Forge, let somebody else use it.",
+            "after": "The hammer hangs in the Forge. Twardosz takes it for the heaviest work."
+          },
+          {
+            "you": "Hang the hammer on the wall in the Brewery.",
+            "then": "You can see it well there. I'll show people what I used to forge with.",
+            "after": "The hammer hangs over the barrels, and every morning Mszczuj wipes the dust off it."
+          },
+          {
+            "you": "Call Gniewko to try.",
+            "then": "It's heavy! But I lifted it! Did you see, Mszczuj, sir?",
+            "after": "Mszczuj gave the hammer to Gniewko and is showing him how to strike with it."
+          }
+        ]
+      }
+    },
+    "goworek": {
+      "lines": {
+        "0": "Pity you weren't here yesterday. I caught a pike as long as this bench.",
+        "2": "My mother-in-law, Stronisława, says the pike was small. She only saw it in the pot, and every fish looks small in there.",
+        "4": "I caught nothing today. If Stronisława asks, I let them all go.",
+        "7": "I know a place where the fish bite from early morning. I don't show it to anybody, but I'll show you.",
+        "10": "That pike was shorter than the bench. A lot shorter. You I can tell."
+      },
+      "asks": {
+        "bait": {
+          "says": "I'm out of bait. They bite best on peas, will you bring me some?",
+          "thanks": "Three bit right away! Well, all right, two. But really big ones."
+        },
+        "net": {
+          "says": "There's a hole in my net and the fish swim out the side. Will you give me tools from the house's stores? I'll sew it up.",
+          "thanks": "The net is whole. From now on, if I catch nothing, it won't be because of the hole."
+        },
+        "nameday": {
+          "says": "It's my mother-in-law's name day and she shouldn't stand over the pots today. Put her somewhere else and let me into the Kitchen.",
+          "thanks": "She ate it all and said \"not bad\". From her, that's really a lot.",
+          "need": "Goworek is to work a day in the Kitchen, and Stronisława elsewhere."
+        }
+      },
+      "tired": "I fell asleep by the water. A fish ate the bait and swam off.",
+      "sick": "I fell in the water and I've been shivering since morning. I haven't even got the strength to tell you about it.",
+      "lost": "There's no water here and no fish. What am I supposed to tell stories about?",
+      "glad": "I'm working with my mother-in-law today. She said the fish is fresh, so she's pleased.",
+      "scene": {
+        "when": "Evening. Goworek comes back from the water soaked through, with a broken rod and an empty bucket.",
+        "says": [
+          "An enormous catfish bit, broke my rod and got away. This time I'm really not making it up, only nobody saw it."
+        ],
+        "choices": [
+          {
+            "you": "Tell him you believe him.",
+            "then": "You do? Then I'll tell you everything from the start, just let me pour the water out of my boots.",
+            "after": "Goworek now tells you nothing but the truth about fish. To others he still adds a bit."
+          },
+          {
+            "you": "Go back to the water with him in the morning.",
+            "then": "There! See him? As long as a boat! Let's leave him, then I can show him to everybody.",
+            "after": "Goworek takes everybody who doesn't believe him to the water. Sometimes the catfish even comes up."
+          },
+          {
+            "you": "Ask Stronisława if she believes him.",
+            "then": "I do. When he makes things up, he comes back dry.",
+            "after": "From now on Stronisława asks him at supper what he caught, and listens to the end."
+          }
+        ]
+      }
+    },
+    "przeclaw": {
+      "lines": {
+        "0": "Wait, or I'll lose count. A hundred and twelve, a hundred and thirteen… There, I lost count.",
+        "2": "I count the sacks in the morning and in the evening. Once one vanished in the night, and I still don't know who took it.",
+        "4": "When I want something from my brother, I write him a note. Wojsław sits right next to me, but we haven't spoken for ten years.",
+        "7": "My brother and I fell out because I sold our cow. We had no money for bread then, but I never told him that.",
+        "10": "I counted who comes to see me most often. I counted twice, and both times it was you."
+      },
+      "asks": {
+        "abacus": {
+          "says": "Three beads on my abacus broke. Agates would be good, they're easy to see. Have you got three?",
+          "thanks": "They fit. Now I can count to a hundred again, not to ninety-seven."
+        },
+        "stock": {
+          "says": "I counted the food and I'm afraid it will run out. Will you make sure there's enough for four days?",
+          "thanks": "I checked, there's enough. I'll finally get some sleep tonight.",
+          "need": "There is to be food in the house for at least four days."
+        },
+        "dinner": {
+          "says": "Wojsław skipped his dinner again. Will you take him something warm? Just don't say it's from me.",
+          "thanks": "He ate it all? Good. I'll put that dinner down on my side.",
+          "button": "Take it to Wojsław"
+        }
+      },
+      "tired": "I counted the sacks five times and got a different number each time. I need some sleep.",
+      "sick": "I've sneezed twenty-three times today. Twenty-four.",
+      "lost": "There's nothing to count here. I've already counted all the floorboards.",
+      "glad": "Everything adds up today. I checked twice, because that rarely happens.",
+      "scene": {
+        "when": "Late evening. Przecław is counting the money in the Counting Room for the third time. One coin lies apart.",
+        "says": [
+          "I have one coin too many. Somebody lost it, and I don't know who."
+        ],
+        "choices": [
+          {
+            "you": "Count it with him once more.",
+            "then": "You got one too many too? That means I can count.",
+            "after": "Pakosława had left the coin, because she was paying back a debt. Nobody expected that, so nobody asked her."
+          },
+          {
+            "you": "Ask everybody at supper whose coin it is.",
+            "then": "Nobody owned up? Then I'll put it aside and write on a note that it isn't mine.",
+            "after": "The coin lies on a shelf in the Counting Room, next to a note: \"Not mine. Przecław\"."
+          },
+          {
+            "you": "Suggest he put the coin on his brother's table.",
+            "then": "On Wojsław's? He'll think I made a mistake. All right, let him think so.",
+            "after": "In the morning the coin was on Przecław's table again. Since then the brothers have been slipping it to each other every night."
+          }
+        ]
+      }
+    },
+    "pakoslawa": {
+      "lines": {
+        "0": "Will you lend me a shovel? I have my own, but I lent it to a neighbour.",
+        "2": "Here's your shovel back. No, wait, this one isn't yours. I'll bring yours tomorrow.",
+        "4": "A hare ate ten of my carrots. There are ninety left, so I'm not cross.",
+        "7": "You know why I don't give things back right away? Because when somebody comes for their ladder, they stay for tea.",
+        "10": "I had a key to my pantry made for you. Take what you like, and you don't have to give it back."
+      },
+      "asks": {
+        "oats": {
+          "says": "Will you lend me some oats? The goat has eaten all I had and started on the broom.",
+          "thanks": "She's full. I saved the broom too, there's a handle left."
+        },
+        "rake": {
+          "says": "I lent somebody my rake and I can't remember who. Will you give me tools from the house's stores? I'll make a new one.",
+          "thanks": "I have a new rake. The neighbour has already asked if I'd lend it to him."
+        },
+        "returns": {
+          "says": "I finally want to give everything back, but I can't carry it all alone. Will you send me somebody to help?",
+          "thanks": "Everything's been returned! The cottage felt so empty that I borrowed a stool right away.",
+          "need": "Somebody is to work a day together with Pakosława."
+        }
+      },
+      "tired": "I haven't the strength to lift the rake. Tomorrow is another day.",
+      "sick": "I've been sneezing since morning. I think I borrowed somebody's cold.",
+      "lost": "It's nice here, only I don't know what anything is for. I prefer my sheaves.",
+      "glad": "The sheaves are dry, the bread turned out well and nobody came for their things. A good day.",
+      "scene": {
+        "when": "Morning. A neighbour is standing outside the cottage and wants his goat back, the one Pakosława borrowed two years ago. The goat is chewing her apron.",
+        "says": [
+          "I took her for one day. Then I got used to her, and she got used to me."
+        ],
+        "choices": [
+          {
+            "you": "Talk Pakosława into giving the goat back.",
+            "then": "All right, I'll give her back. But I'll visit her.",
+            "after": "The goat went back to the neighbour, but every few days she comes to Pakosława of her own accord."
+          },
+          {
+            "you": "Pay the neighbour for the goat.",
+            "then": "You'll pay? Then I'll pay you back as soon as I sell some cheese. This time I really will.",
+            "after": "The goat stayed, and Pakosława really did pay you back."
+          },
+          {
+            "you": "Suggest that the goat live a week here and a week there.",
+            "then": "A week with me and a week with him? Agreed, but I go first.",
+            "after": "Every week the goat crosses to the other side of the road. Nobody has to lead her any more."
+          }
+        ]
+      }
+    },
+    "zegota": {
+      "lines": {
+        "0": "Which way to the Hunters' Watchtower? Is this it? Good, because this is the third time I've passed it today.",
+        "2": "An animal leaves tracks, so I always find it. My house leaves no tracks, and that's why I get lost.",
+        "4": "My wife hung a red scarf on the fence so I'd find my way home. Yesterday I found it first time.",
+        "7": "I go to the forest alone, because the others tread too loudly. You can come with me.",
+        "10": "When I don't know the way back, I look for your tracks. They always lead here."
+      },
+      "asks": {
+        "mugwort": {
+          "says": "Have you got some mugwort? I'll rub it on my boots, because the deer can smell me from far off.",
+          "thanks": "They can't smell me now. A doe walked by so close today that I could have stroked her."
+        },
+        "board": {
+          "says": "Will you put up a sign on the Watchtower? Big letters, please, so I can see them from the forest.",
+          "thanks": "Today I found it almost at once. I only walked past the Watchtower once."
+        },
+        "home": {
+          "says": "My wife is asking me to come home before dark for once. Let me go in the morning and I might make it.",
+          "thanks": "I was home before dinner! My wife thought something had happened.",
+          "need": "Żegota will be away for a day.",
+          "button": "Let him go home"
+        }
+      },
+      "tired": "I fell asleep in a tree. Good thing it was a low one.",
+      "sick": "I lost my cap in the forest and now my throat hurts.",
+      "lost": "Which room am I in? Because I don't think it's mine.",
+      "glad": "I'm working with Dzierżka today and I haven't got lost yet. She tells me which door to use.",
+      "scene": {
+        "when": "Night and thick fog. Żegota is standing outside the Watchtower with a lantern and doesn't know which way to go.",
+        "says": [
+          "I promised my wife I'd be back before dark. In this fog I won't see the scarf on the fence, and without it I won't find the way."
+        ],
+        "choices": [
+          {
+            "you": "Walk him to his door.",
+            "then": "This is it! Come in, my wife is bound to have cooked too much.",
+            "after": "Żegota's wife now sends you pierogi with him. Sometimes they're still warm when they arrive."
+          },
+          {
+            "you": "Ask Dzierżka to drive him home.",
+            "then": "Get on, the mare knows that road by heart.",
+            "after": "When there's fog, Dzierżka comes for Żegota and drives him home."
+          },
+          {
+            "you": "Hang the lantern on his fence.",
+            "then": "I see a light! That's our place! I know where I live!",
+            "after": "Next to the red scarf there's now a lantern, and Żegota finds his way home even in the dark."
+          }
+        ]
+      }
+    },
+    "mikora": {
+      "lines": {
+        "0": "Don't drink from that cup. Not from that one either. Best not to drink anything here.",
+        "2": "I made a great potion yesterday. I didn't write down the recipe, so there won't be another.",
+        "4": "Stronisława is cross with me about a pot. I was making syrup in it, it turned out glue and it won't come off.",
+        "10": "I named one potion after you. It's the only one I've managed to make twice."
+      },
+      "asks": {
+        "colour": {
+          "says": "My healing potion came out green. Will you show me yours? I'll compare the colours.",
+          "thanks": "Aha, it's supposed to be red. So the green one is for something else, I just don't know what yet."
+        },
+        "pot": {
+          "says": "Stronisława won't lend me any more pots. Will you make me one of my own from the house's stores?",
+          "thanks": "My very own pot! From now on I only burn my own."
+        },
+        "notebook": {
+          "says": "I bought a notebook and wrote down all my recipes in it. Now I just need to find the notebook.",
+          "thanks": "It was under the cauldron! It's a bit burnt, but you can read everything.",
+          "button": "Look for it together"
+        }
+      },
+      "tired": "Something bubbled all night and I didn't sleep. In the morning it turned out I'd left the cauldron on the fire.",
+      "sick": "I tried one of my own potions and now I'm ill. I have to write down which one.",
+      "lost": "There's no cauldron here. What am I supposed to stir?",
+      "glad": "Nothing boiled over today and nothing blew up. I wrote down the date.",
+      "scene": {
+        "when": "Night. Green smoke is coming from the Still Room. Mikora is standing over the cauldron, holding his head.",
+        "says": [
+          "It's medicine for a sick child, it has to be ready by morning. And I can't remember what I was to add at the end."
+        ],
+        "choices": [
+          {
+            "you": "Check which herb is lowest in the jars.",
+            "then": "There's least St John's wort! Yes, that's what I always add at the end.",
+            "after": "The jars in the Still Room now stand in the order in which Mikora adds the herbs."
+          },
+          {
+            "you": "Wake Wiesna.",
+            "then": "Move over, Mikora. I can smell that it's missing St John's wort. Add it, and this time write it down.",
+            "after": "A note from Wiesna hangs over the cauldron: \"First write it down, then add it\"."
+          },
+          {
+            "you": "Stay with him and start again from the beginning.",
+            "then": "All right. I'll add things and you say out loud what I added.",
+            "after": "The child got better. Mikora now says out loud everything he puts in the cauldron, even when nobody is there."
+          }
+        ]
+      }
+    },
+    "wojslaw": {
+      "lines": {
+        "0": "Whatever you're selling, it's too expensive. Now show me what you've got.",
+        "2": "I bought a bucket for half price today. It has no bottom, but at that price I won't complain.",
+        "4": "The thin one with the moustache is my brother, Przecław. We haven't spoken for ten years.",
+        "7": "My brother and I fell out over a cow. The cow is long gone, and we're still not speaking.",
+        "10": "Take as much as you need, I won't haggle. It's the first time in my life I've said that."
+      },
+      "asks": {
+        "chest": {
+          "says": "I bought a chest without a key because it was cheap. Will you give me tools from the house's stores? I'll make a key.",
+          "thanks": "I got it open! There was a key inside."
+        },
+        "bargain": {
+          "says": "Give me two amethysts and I'll show you how to haggle. We'll share the profit.",
+          "thanks": "The buyer offered too little, so I started to leave. Three times. Here, your half."
+        },
+        "shoes": {
+          "says": "Przecław goes about in boots full of holes. Buy him new ones, just don't say it was my idea.",
+          "thanks": "He's wearing them? And he said nothing? Good. Were they expensive?",
+          "button": "Buy the boots"
+        }
+      },
+      "tired": "I sold something for half price today. That's what comes of working without sleep.",
+      "sick": "Medicine is too expensive, I'll get better on my own. Achoo! All right, maybe I won't.",
+      "lost": "And what do we sell here? Nothing? Then why am I standing here?",
+      "glad": "Three people told me today that my prices are too high. And they all bought something.",
+      "scene": {
+        "when": "It's Wojsław's birthday. On his table lies a parcel with no name on it, and in it an old cowbell.",
+        "says": [
+          "It's our cow's bell, the cow we fell out over. Only Przecław could have had it."
+        ],
+        "choices": [
+          {
+            "you": "Take Przecław a piece of cake from his brother.",
+            "then": "From Wojsław? How much do I owe? Nothing? Are you sure it's from him?",
+            "after": "The brothers now say \"good morning\" to each other every day. Only that so far, but every day."
+          },
+          {
+            "you": "Talk Wojsław into going up to his brother.",
+            "then": "After ten years? All right then. Just stay close.",
+            "after": "The brothers now eat at the same table. They talk mostly about prices."
+          },
+          {
+            "you": "Hang the bell by the door of the Counting Room.",
+            "then": "Let it hang there. Whoever comes in can ring it.",
+            "after": "When the bell rings, both brothers look up."
+          }
+        ]
+      }
+    },
+    "twardosz": {
+      "asks": {
+        "anvil": {
+          "says": "One anvil, and two who want it. Build up the Forge.",
+          "thanks": "Well. Now there's room to stand.",
+          "need": "The Forge is to be at the second level."
+        },
+        "tools": {
+          "says": "Without tools the whole glade stands still. See that the store is half full.",
+          "thanks": "Well. That's how it should be.",
+          "need": "The store of tools is to be at least half full."
+        }
+      }
+    },
+    "wiesna": {
+      "asks": {
+        "jars": {
+          "says": "I have fewer medicines than I'd like. Let the Herb Room work for the house for a while.",
+          "thanks": "Six jars, all labelled. Now everybody can sneeze in peace.",
+          "need": "There are to be six medicines in the house."
+        },
+        "mistletoe": {
+          "says": "Mistletoe grows so high that I can't climb up for it myself. Will you bring me a few sprigs?",
+          "thanks": "I'll hang one over the door, and the rest will be medicine."
+        }
+      }
+    },
+    "jarogniew": {
+      "asks": {
+        "bread": {
+          "says": "A hungry hunter misses. See that there's food in the house for five days.",
+          "thanks": "Good. Now we can think about the forest, not about our bellies.",
+          "need": "There is to be food in the house for at least five days."
+        },
+        "hides": {
+          "says": "The hides lie on the floor, because there's nowhere to hang them. Build up the Hunters' Store.",
+          "thanks": "Every hide has its own hook. I'll find them even in the dark.",
+          "need": "The Hunters' Store is to be at the second level."
+        }
+      }
+    },
+    "sobieslawa": {
+      "asks": {
+        "wagon": {
+          "says": "An empty wagon only wears out the road. Load it half full before it leaves.",
+          "thanks": "That's what a proper load looks like.",
+          "need": "The wagon is to be at least half full."
+        },
+        "salt": {
+          "says": "Pakosława has owed me a sack of salt since autumn. Will you ask her? She always gives me tea and I forget why I came.",
+          "thanks": "She gave back two sacks? Well, now I'm the one who owes her one.",
+          "button": "Ask Pakosława"
+        }
+      }
+    }
+  },
+  "troubles": {
+    "wolf": {
+      "says": "A wolf got into the Hunters' Store in the night. It's lying under the table and growls at anybody who opens the door.",
+      "ways": [
+        {
+          "do": "Send somebody to lead it out",
+          "after": "The wolf went back to the forest. It left tooth marks on the table leg."
+        },
+        {
+          "do": "Throw it some meat",
+          "after": "The wolf ate, licked its lips and left. It may well look in again."
+        }
+      ]
+    },
+    "fire": {
+      "says": "A spark flew from the hearth and a beam under the Forge ceiling caught fire.",
+      "ways": [
+        {
+          "do": "Call people from two rooms",
+          "after": "They put it out. The beam is black, but it holds."
+        },
+        {
+          "do": "Pour water over everything",
+          "after": "The fire went out, and so did the hearth. Now Twardosz is drying the wood."
+        }
+      ]
+    },
+    "sack": {
+      "says": "A sack of rye is missing. Przecław says it was a thief, because he counted three times.",
+      "ways": [
+        {
+          "do": "Ask Pakosława",
+          "after": "She borrowed it yesterday. She gave back two right away, because she'd owed one since winter."
+        },
+        {
+          "do": "Put somebody on guard for the night",
+          "after": "Nobody came in the night. In the morning the sack was back in its place."
+        }
+      ]
+    },
+    "domowik": {
+      "says": "This morning there isn't a single hammer. Stronisława says the domowik took them, because nobody left him any supper.",
+      "ways": [
+        {
+          "do": "Leave him a bowl by the stove",
+          "after": "In the morning the hammers lay in a neat row on the doorstep, and the bowl was empty."
+        },
+        {
+          "do": "Let everybody search",
+          "after": "Two were in a barrel, one was on the roof and the last was in Twardosz's boot."
+        }
+      ]
+    },
+    "fever": {
+      "says": "{name} has a fever and has been lying under a blanket since morning.",
+      "ways": [
+        {
+          "do": "Give medicine",
+          "after": "After the medicine the fever was down before evening."
+        },
+        {
+          "do": "Let the patient rest",
+          "after": "The patient is asleep, and nobody is waking them for now."
+        }
+      ]
+    },
+    "water": {
+      "says": "Water is bursting from the wall of the Mine Gallery and flooding the floor.",
+      "ways": [
+        {
+          "do": "Board up the hole",
+          "after": "The boards are holding. Nobody digs behind that wall any more."
+        },
+        {
+          "do": "Carry the water out in buckets",
+          "after": "The floor is dry, but everybody has wet boots."
+        }
+      ]
+    },
+    "cauldron": {
+      "says": "The cauldron in the Still Room is boiling over, and green foam has reached the stairs.",
+      "ways": [
+        {
+          "do": "Carry the cauldron out to the glade",
+          "after": "The foam soaked into the ground. The grass there is already knee-high."
+        },
+        {
+          "do": "Close the door and wait until tomorrow",
+          "after": "By morning the foam had gone down. There was quite a good potion left at the bottom."
+        }
+      ]
+    },
+    "zmora": {
+      "says": "Nobody slept a wink last night. Nawojka says it's a zmora that sits on sleepers' chests.",
+      "ways": [
+        {
+          "do": "Put wormwood under the doorstep",
+          "after": "The zmora didn't come back, and in the morning everybody overslept."
+        },
+        {
+          "do": "Let them sleep it off by day",
+          "after": "They slept all day, and now they don't feel like sleeping at night."
+        }
+      ]
+    },
+    "mice": {
+      "says": "There are mice in the Granary. They started with the best grain.",
+      "ways": [
+        {
+          "do": "Let Dzierżka's cats in",
+          "after": "The cats caught three mice and fell asleep on the sacks."
+        },
+        {
+          "do": "Move the sacks to the top shelf",
+          "after": "The sacks are safe, and the mice look at them from below."
+        }
+      ]
+    },
+    "mare": {
+      "says": "The mare has stopped in the middle of the path and nobody can get between the huts.",
+      "ways": [
+        {
+          "do": "Give her a carrot",
+          "after": "She followed the carrot straight to the wagon."
+        },
+        {
+          "do": "Let Dzierżka talk to her",
+          "after": "Dzierżka sat down next to her and waited. After an hour the mare got bored."
+        }
+      ]
+    },
+    "bees": {
+      "says": "A swarm of bees flew into the Drying Loft and settled on the ceiling beam.",
+      "ways": [
+        {
+          "do": "Send somebody with a basket",
+          "after": "The bees went into the basket and now live behind the Garden."
+        },
+        {
+          "do": "Leave the window open and wait",
+          "after": "They flew away by themselves in the evening. One is still walking about on the floor."
+        }
+      ]
+    },
+    "goat": {
+      "says": "Pakosława's goat got into the Herb Room and ate the herbs from the lowest shelf.",
+      "ways": [
+        {
+          "do": "Let Pakosława gather new ones",
+          "after": "The shelf is full, and the herbs now hang higher."
+        },
+        {
+          "do": "Add some herbs of your own",
+          "after": "Wiesna said thank you, and wagged a finger at the goat."
+        }
+      ]
+    },
+    "roof": {
+      "says": "It poured in the night, and the roof is dripping right onto a bed.",
+      "ways": [
+        {
+          "do": "Send somebody up on the roof",
+          "after": "It's stopped dripping. You can see the whole glade from the roof, so it took a little longer."
+        },
+        {
+          "do": "Put a bucket under it",
+          "after": "The bucket had to be emptied every two hours."
+        }
+      ]
+    },
+    "hook": {
+      "says": "Goworek has a fish hook stuck in his finger and won't let anybody touch it.",
+      "ways": [
+        {
+          "do": "Give him medicine",
+          "after": "After the medicine it didn't hurt any more, and he let them take the hook out."
+        },
+        {
+          "do": "Call Stronisława",
+          "after": "She told him to talk about the pike and took the hook out in the middle of a sentence."
+        }
+      ]
+    },
+    "abacus": {
+      "says": "The brothers are both pulling at one abacus, and neither wants to let go.",
+      "ways": [
+        {
+          "do": "Buy another one",
+          "after": "Each has his own. Now they race each other at counting, but nobody admits it."
+        },
+        {
+          "do": "Separate them for a day",
+          "after": "The abacus stood alone all day. In the evening Przecław moved it to the middle of the table."
+        }
+      ]
+    },
+    "well": {
+      "says": "The well froze over in the night.",
+      "ways": [
+        {
+          "do": "Send somebody with an axe",
+          "after": "There's water. It's got slippery around the well, so be careful."
+        },
+        {
+          "do": "Melt snow on the stove",
+          "after": "There was enough water for everybody. The Kitchen is very clean now."
+        }
+      ]
+    },
+    "boy": {
+      "says": "A boy from the Settlement is sitting under the oak. He's lost his way home.",
+      "ways": [
+        {
+          "do": "Let Żegota walk him home",
+          "after": "They got there after dark. It was the boy who found the way."
+        },
+        {
+          "do": "Feed him and wait for his parents",
+          "after": "They came in the evening. The boy didn't want to go home, because he'd been given a second helping."
+        }
+      ]
+    },
+    "barrel": {
+      "says": "A hoop on the biggest barrel broke, and beer is running onto the floor.",
+      "ways": [
+        {
+          "do": "Tighten a new hoop",
+          "after": "The hoop is holding. Only one bucket ran out."
+        },
+        {
+          "do": "Drink it before it runs out",
+          "after": "Not a drop was wasted. In the evening everybody sang, even Mszczuj."
+        }
+      ]
+    },
+    "raven": {
+      "says": "A raven stole a shiny nail from the Ironworks, and now it keeps coming back for more.",
+      "ways": [
+        {
+          "do": "Hang something shiny on the oak for it",
+          "after": "The raven sits on the oak and guards its treasure. It leaves the nails alone."
+        },
+        {
+          "do": "Close the windows",
+          "after": "The raven walked up and down the windowsill and flew away."
+        }
+      ]
+    },
+    "pedlar": {
+      "says": "A pedlar has stopped on the glade. He has tools and would gladly trade.",
+      "ways": [
+        {
+          "do": "Take tools for food",
+          "after": "He ate half of it on the spot and drove on."
+        },
+        {
+          "do": "Say thank you and take nothing",
+          "after": "He left his greetings and wheel tracks in the grass."
+        }
+      ]
+    }
+  }
+}

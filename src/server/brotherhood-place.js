@@ -1,7 +1,8 @@
 // The place of the brotherhoods over the API (brotherhood-place.js and
 // brotherhood-work.js in the engine; DECISIONS.md, „Bractwa: zarządzanie na
 // co dzień”, 3340 and 3346): the four huts of the Teren Bractw with their
-// rooms and people, only where BROTHERHOODS is on (features.js). A
+// rooms and people, what goes wrong there and what the people ask, only
+// where BROTHERHOODS is on (features.js). A
 // character's place is made at the first look (startPlace, from the
 // reputation held) and kept in a table of its own, brotherhood_places.
 // Every change is saved in one batch with what it gives or takes, only
@@ -11,20 +12,33 @@
 import {
   CARGOES,
   aimRoom,
+  answerTrouble,
+  askCost,
+  askHours,
+  askOf,
   beginWork,
   brotherhoodStandingOf,
   buildable,
   buildersFor,
+  chooseInScene,
+  explorationGold,
   feedHouse,
   forHouse,
   gatherRoom,
   giveBrew,
+  giveMedicine,
+  giveTo,
   goodOf,
+  goodPrice,
+  handsFor,
   haveSupper,
+  heartsOf,
   helpsItself,
   houseNeeds,
   isTired,
+  knownKeys,
   materialView,
+  meetAsk,
   minutesAnHour,
   moveTo,
   offersOf,
@@ -33,17 +47,25 @@ import {
   professionState,
   prospectOf,
   questPeriod,
+  roomIsShut,
   roomMakes,
   roomOf,
   roomPower,
+  sceneWaits,
   sitesMost,
   startPlace,
   storeHolds,
+  takeIn,
+  talkTo,
+  talkers,
+  troubleOf,
   wagonBrings,
   wagonEmptied,
   wagonLeaves,
   wagonWeek,
   waitingIn,
+  wayCost,
+  wayGains,
   workCost,
   workersOf,
 } from '../engine/index.js';
@@ -83,7 +105,7 @@ async function readPlace(db, row, now) {
   const day = dayOf(now);
   if (kept) {
     const stored = JSON.parse(kept.state);
-    const place = placeAt(stored, { now, day }, content());
+    const place = placeAt(stored, { now, day, levels: levelsOf(row), seed: String(row.id) }, content());
     return { place, version: kept.version, moved: place.at !== stored.at || place.day.id !== stored.day.id };
   }
   const { reputation = {} } = settlementOf(row);
@@ -116,10 +138,10 @@ const roomSeed = (row, place, roomId) => `${row.id}:${roomId}:${place.rooms[room
 
 // What a room has ready to gather now: after some hours (`work.readyHours`),
 // so nothing calls for a tap every few minutes.
-const readyIn = (row, place, roomId, now) =>
-  roomMakes(roomId, content()) && now - place.rooms[roomId].gathered >= rules().work.readyHours * HOUR
-    ? waitingIn(place, roomId, { level: row.level, seed: roomSeed(row, place, roomId) }, content())
-    : [];
+const readyIn = (row, place, roomId, now) => (roomMakes(roomId, content()) && now - place.rooms[roomId].gathered >= rules().work.readyHours * HOUR ? waitingIn(place, roomId, goodsOptions(row, place, roomId), content()) : []);
+// The character's level, the room's seed and the goods of its kind known,
+// for whoever mixes them up.
+const goodsOptions = (row, place, roomId) => ({ level: row.level, seed: roomSeed(row, place, roomId), known: knownKeys(roomOf(roomId, content()).kind, levelsOf(row), content()) });
 
 // What a room can make for this character this week.
 const offersIn = (row, place, roomId, now) =>
@@ -141,6 +163,128 @@ function foodOf(row) {
 // What of one good a character holds.
 const heldOf = (row, column, key) => Math.floor(JSON.parse(row[column] ?? '{}')[key] ?? 0);
 
+// What of a character's bag can be given to somebody: everything the rooms'
+// people know what to do with, and the camp's ore.
+const GIFTS = () => ({ herb: content().herbs, crop: content().crops, fish: content().fish, dish: content().dishes, potion: content().potions, mineral: content().minerals, resource: content().resources.filter((one) => one.id === 'iron-ore') });
+const bagOf = (row) => {
+  const held = {};
+  return Object.entries(GIFTS()).flatMap(([kind, list]) => {
+    const counts = (held[STORES[kind]] ??= JSON.parse(row[STORES[kind]] ?? '{}'));
+    return list.filter((good) => counts[good.id] >= 1).map((good) => ({ kind, key: good.id, name: good.name, count: Math.floor(counts[good.id]) }));
+  });
+};
+
+// A price (brotherhood-life.js) for this character: each thing it takes
+// against what there is, and `takes`, what goes from which column. „Any” good
+// of a kind is taken from the commonest up.
+function priceOf(row, { goods, anyOf, resources = {}, gold = 0 }) {
+  const costs = [];
+  const takes = {};
+  const take = (column, key, count) => count > 0 && ((takes[column] ??= {})[key] = (takes[column][key] ?? 0) + count);
+  if (goods) {
+    costs.push({ ...goodView({ kind: goods.kind, key: goods.key }), count: goods.count, held: heldOf(row, STORES[goods.kind], goods.key) });
+    take(STORES[goods.kind], goods.key, goods.count);
+  }
+  if (anyOf) {
+    const own = bagOf(row).filter((good) => good.kind === anyOf.kind);
+    const held = own.reduce((sum, good) => sum + good.count, 0);
+    costs.push({ kind: 'any', key: anyOf.kind, count: anyOf.count, held });
+    let left = anyOf.count;
+    for (const good of own) {
+      const now = Math.min(left, good.count);
+      take(STORES[good.kind], good.key, now);
+      left -= now;
+    }
+  }
+  for (const [key, count] of Object.entries(resources)) {
+    costs.push({ kind: 'resource', key, name: content().resourcesById[key].name, count, held: heldOf(row, 'resources', key) });
+    take('resources', key, count);
+  }
+  if (gold > 0) costs.push({ kind: 'gold', key: 'gold', count: Math.round(gold * explorationGold(row.level, content())), held: row.gold });
+  return { costs, takes, gold: costs.find((cost) => cost.kind === 'gold')?.count ?? 0 };
+}
+
+// The write that takes a price from the character and gives it `gives` gold,
+// only while the character is as read; none where nothing changes hands.
+function payment(db, row, { costs, takes, gold }, gives = 0) {
+  if (costs.some((cost) => cost.held < cost.count)) throw new ApiError(409, 'not_enough', 'Nie masz tego, czego potrzeba.');
+  if (costs.length === 0 && gives === 0) return [];
+  const sets = Object.entries(takes).map(([column, amounts]) => {
+    let sql = column;
+    const binds = [];
+    for (const [key, count] of Object.entries(amounts)) {
+      const path = `$."${key}"`;
+      if (heldOf(row, column, key) > count) {
+        sql = `json_set(${sql}, ?, json_extract(${column}, ?) - ?)`;
+        binds.push(path, path, count);
+      } else {
+        sql = `json_remove(${sql}, ?)`;
+        binds.push(path);
+      }
+    }
+    return { sql: `, ${column} = ${sql}`, binds };
+  });
+  return [
+    sameVersion(db, row),
+    db.prepare(`UPDATE characters SET version = version + 1, gold = gold + ?${sets.map((one) => one.sql).join('')} WHERE id = ?`).bind(gives - gold, ...sets.flatMap((one) => one.binds), row.id),
+  ];
+}
+
+// The house's stores a thing takes, against what there is.
+const storeCosts = (place, stores) => Object.entries(stores).map(([key, count]) => ({ kind: 'store', key, count, held: Math.floor(place.stores[key]) }));
+const enough = (costs) => costs.every((cost) => cost.held >= cost.count);
+
+// What has gone wrong and the two ways out, with what each takes and who
+// would go.
+function troubleView(row, place) {
+  const { trouble } = place;
+  if (!trouble) return null;
+  const game = content();
+  const words = game.brotherhoodWords.troubles[trouble.id];
+  return {
+    id: trouble.id,
+    room: trouble.room,
+    person: trouble.person,
+    says: trouble.person ? words.says.replace('{name}', personOf(trouble.person, game).name) : words.says,
+    ways: troubleOf(trouble.id, game).ways.map((way, nth) => {
+      const { stores, price } = wayCost(place, way, game);
+      const costs = [...storeCosts(place, stores), ...priceOf(row, price).costs];
+      const free = way.hands ? handsFor(place, way, game) : [];
+      const shut = way.shut === 'here' ? trouble.room : way.shut;
+      return { do: words.ways[nth].do, costs, gains: Object.entries(wayGains(place, way, game)).map(([key, count]) => ({ kind: 'store', key, count })), hands: way.hands ?? 0, free, quick: way.quick ?? [], who: way.who ?? [], shut: shut && place.rooms[shut] ? roomOf(shut, game).name : null, enough: enough(costs) && free.length >= (way.hands ?? 0) };
+    }),
+  };
+}
+
+// What somebody asks of the player: the words, what it takes or how it is
+// to be, how much of that is done, and their thanks once it is.
+function askView(row, place, personId) {
+  const ask = place.asks.find((one) => one.person === personId);
+  if (!ask) return null;
+  const game = content();
+  const { need } = askOf(ask, game);
+  const words = game.brotherhoodWords.people[personId].asks[ask.id];
+  const cost = askCost(need);
+  const costs = cost ? [...storeCosts(place, cost.stores), ...priceOf(row, cost.price).costs] : [];
+  return { id: ask.id, says: words.says, need: words.need ?? null, button: words.button ?? null, costs, tap: Boolean(cost), enough: enough(costs), done: ask.done, waits: Boolean(need.away) && ask.hours > 0, hours: ask.hours, of: askHours(need, game) };
+}
+
+// Somebody's scene with a choice, as it stands before the player chooses.
+function sceneView(place, personId) {
+  if (place.day.scenes >= rules().scene.perDay || !sceneWaits(place, personId, content())) return null;
+  const { when, says, choices } = content().brotherhoodWords.people[personId].scene;
+  return { when, says, choices: choices.map((choice) => choice.you) };
+}
+
+// Who waits under the oak to be taken in: what they can do and where, and
+// whom they like to work with or do not.
+function guestView(place, id) {
+  const game = content();
+  const person = personOf(id, game);
+  const named = (what) => rules().people.filter((one) => place.people[one.id] && (person[what].includes(one.id) || one[what].includes(id))).map((one) => one.name);
+  return { id, name: person.name, trade: person.trade, rooms: rules().rooms.filter((room) => room.trades.includes(person.trade)).map((room) => ({ name: room.name, stands: Boolean(place.rooms[room.id]) })), friends: named('friends'), quarrels: named('quarrels') };
+}
+
 // What a room is for in one word, for the page's texts: its goods' kind or
 // the first of its powers.
 const givesOf = (room) => room.kind ?? Object.keys(room.powers)[0];
@@ -151,14 +295,10 @@ const opensAt = (room, level) => room.opens[String(level)] ?? null;
 function buildsOf(row, place) {
   if (place.sites.length >= sitesMost(place, content())) return [];
   const { stores, resources, hours } = workCost(place, content());
-  const costs = [
-    ...Object.entries(stores).map(([key, count]) => ({ kind: 'store', key, count, held: Math.floor(place.stores[key]) })),
-    ...Object.entries(resources).map(([key, count]) => ({ kind: 'resource', key, name: content().resourcesById[key].name, count, held: heldOf(row, 'resources', key) })),
-  ];
-  const enough = costs.every((cost) => cost.held >= cost.count);
+  const costs = [...storeCosts(place, stores), ...priceOf(row, { resources }).costs];
   return buildable(place, content()).map(({ room: roomId, level }) => {
     const room = roomOf(roomId, content());
-    return { room: roomId, hut: room.hut, name: room.name, at: room.at, gives: givesOf(room), level, opens: opensAt(room, level), hours, costs, enough };
+    return { room: roomId, hut: room.hut, name: room.name, at: room.at, gives: givesOf(room), level, opens: opensAt(room, level), hours, costs, enough: enough(costs) };
   });
 }
 
@@ -192,7 +332,9 @@ function aDayOf(row, place, roomId, pace) {
 export function placeView(player, place, now) {
   const { row } = player;
   const game = content();
-  const { huts, rooms, house, wagon, weekly } = rules();
+  const { huts, rooms, house, wagon, weekly, gift } = rules();
+  const day = dayOf(now);
+  const dots = talkers(place, { day, seed: String(row.id) }, game);
   const need = houseNeeds(place, game);
   const pace = { fed: place.stores.food > 0 ? 1 : 0, sharp: place.stores.tools > 0 ? 1 : 0 };
   const week = wagonWeek(now, game);
@@ -208,7 +350,8 @@ export function placeView(player, place, now) {
       level: record.level,
       gives: givesOf(room),
       people: workersOf(place, room.id),
-      asleep: Object.keys(place.people).filter((id) => place.people[id].asleep && place.people[id].bed === room.id),
+      asleep: Object.keys(place.people).filter((id) => (place.people[id].asleep || place.people[id].sick) && place.people[id].bed === room.id),
+      shut: roomIsShut(place, room.id) && place.trouble?.room !== room.id,
       ready: ready[0] ?? null,
       more: Math.max(0, ready.length - 1),
       opened: [2, 3].filter((level) => level <= record.level).map((level) => opensAt(room, level)),
@@ -243,10 +386,19 @@ export function placeView(player, place, now) {
         master: Boolean(person.master),
         room: one.room,
         isNew: !one.room && !one.placed,
-        away: Boolean(one.away),
         tired: isTired(place, id, game),
         asleep: one.asleep ?? null,
+        sick: one.sick ?? null,
+        busy: one.busy ?? one.away ?? null,
+        unwell: place.unwell === id,
         bed: one.bed ?? null,
+        hearts: heartsOf(one.points, game),
+        dots: dots.includes(id),
+        ask: askView(row, place, id),
+        scene: sceneView(place, id),
+        wish: place.wish?.person === id && place.day.gifts < gift.perDay ? goodView(place.wish) : null,
+        birthday: person.birthday === day.slice(5),
+        tastes: Object.entries(one.known ?? {}).map(([key, taste]) => ({ key, taste })),
         builds: site?.room ?? null,
         standsIn: one.from !== undefined,
         prospects: prospectsOf(place, id),
@@ -254,6 +406,9 @@ export function placeView(player, place, now) {
     }),
     house: Object.fromEntries(HOUSE.map((store) => [store, { have: Math.floor(place.stores[store]), most: storeHolds(place, store, game), aDay: Math.round(need[store] * 10) / 10, helps: place.lack[store] === -1 }])),
     pantry: foodOf(row),
+    trouble: troubleView(row, place),
+    guests: place.guests.map((id) => guestView(place, id)),
+    bag: place.day.gifts < gift.perDay ? bagOf(row) : null,
     wagon: {
       load: Math.min(1, place.wagon.load / holds),
       back: place.wagon.back,
@@ -298,8 +453,9 @@ async function changed(context, session, place, extra) {
   return json({ ...extra, place: placeView(after, place, context.now), character: characterView(after, context.now) });
 }
 
-// A change of the place alone: `change` takes the place as it is now and
-// what the player sent, and gives the new one with what to answer.
+// A change of the place: `change` takes the place as it is now and what the
+// player sent, and gives the new one with what to answer, what the character
+// pays for it (`price`) and the gold it gets (`gives`).
 async function changePlace(context, change) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -307,8 +463,8 @@ async function changePlace(context, change) {
   const body = await readJson(context.request);
   const db = context.env.DB;
   const read = await readPlace(db, row, context.now);
-  const { place, extra, checks = [] } = await change(read.place, body, row, db);
-  await atomically(db, [...checks, ...placeWrites(db, row, place, read.version)]);
+  const { place, extra, checks = [], price = {}, gives = 0 } = await change(read.place, body, row, db);
+  await atomically(db, [...checks, ...payment(db, row, priceOf(row, price), gives), ...placeWrites(db, row, place, read.version)]);
   return changed(context, session, place, extra);
 }
 
@@ -335,7 +491,7 @@ export async function gatherPlace(context) {
       continue;
     }
     if (readyIn(row, place, roomId, context.now).length === 0) continue;
-    const taken = gatherRoom(place, roomId, { now: context.now, level: row.level, seed: roomSeed(row, place, roomId) }, content());
+    const taken = gatherRoom(place, roomId, { now: context.now, ...goodsOptions(row, place, roomId) }, content());
     if (!taken) continue;
     place = taken.place;
     for (const good of taken.goods) got.push({ room: roomId, ...good });
@@ -463,3 +619,77 @@ export async function buildPlace(context) {
   ]);
   return changed(context, session, place, { begun: { room: body.room, level: build.level, by } });
 }
+
+const isHere = (place, id) => typeof id === 'string' && Object.hasOwn(place.people, id);
+const wordsOf = (id) => content().brotherhoodWords.people[id];
+const NOT_NOW = 'Tego nie da się teraz zrobić.';
+
+// POST /api/brotherhoods/place/trouble { way, sent }: one of the two ways
+// out of what has gone wrong, with whom the player sends.
+export const settleTrouble = (context) =>
+  changePlace(context, (place, body) => {
+    const sent = Array.isArray(body.sent) ? body.sent.filter((id) => isHere(place, id)) : [];
+    const done = answerTrouble(place, body.way, sent, content());
+    if (!done) throw new ApiError(409, 'not_settled', NOT_NOW);
+    return { place: done.place, price: done.price, extra: { settled: { id: place.trouble.id, room: place.trouble.room, after: content().brotherhoodWords.troubles[place.trouble.id].ways[body.way].after } } };
+  });
+
+// POST /api/brotherhoods/place/ask { person }: what somebody asked for is
+// given, or their thanks for what is done are heard.
+export const answerAsk = (context) =>
+  changePlace(context, (place, body, row) => {
+    const done = isHere(place, body.person) ? meetAsk(place, body.person, content()) : null;
+    if (!done) throw new ApiError(409, 'not_met', NOT_NOW);
+    const { goods } = done.price;
+    const gives = done.gives > 0 && goods ? Math.round(done.gives * goods.count * goodPrice(goods, content(), row.level)) : 0;
+    return { place: done.place, price: done.price, gives, extra: { met: { person: body.person, thanks: done.thanks ? wordsOf(body.person).asks[done.thanks].thanks : null, ...(gives > 0 && { gold: gives }) } } };
+  });
+
+// POST /api/brotherhoods/place/talk { person }: somebody with something new
+// to say says it.
+export const talkAtPlace = (context) =>
+  changePlace(context, (place, body, row) => {
+    const said = isHere(place, body.person) ? talkTo(place, body.person, { day: dayOf(context.now), seed: String(row.id) }, content()) : null;
+    if (!said) throw new ApiError(409, 'nothing_new', 'Ta osoba nie ma dziś nic nowego do powiedzenia.');
+    const words = wordsOf(body.person);
+    return { place: said.place, extra: { said: { person: body.person, text: words[said.says] ?? words.lines[said.says] } } };
+  });
+
+// POST /api/brotherhoods/place/gift { person, kind, key }: the day's gift.
+export const giveAtPlace = (context) =>
+  changePlace(context, (place, body, row) => {
+    const good = bagOf(row).find((one) => one.kind === body.kind && one.key === body.key);
+    if (!good) throw new ApiError(409, 'no_good', 'Nie masz tego w plecaku.');
+    const day = dayOf(context.now);
+    const given = isHere(place, body.person) ? giveTo(place, body.person, good, { day, today: day.slice(5) }, content()) : null;
+    if (!given) throw new ApiError(409, 'no_gift', 'Dzisiejszy podarunek już ktoś dostał albo tej osoby teraz nie ma.');
+    return { place: given.place, price: { goods: { kind: good.kind, key: good.key, count: 1 } }, extra: { given: { person: body.person, taste: given.taste, good: goodView(good) } } };
+  });
+
+// POST /api/brotherhoods/place/medicine { person }: a medicine for whoever
+// feels unwell, before they fall ill.
+export const cureAtPlace = (context) =>
+  changePlace(context, (place, body) => {
+    const next = isHere(place, body.person) ? giveMedicine(place, body.person, content()) : null;
+    if (!next) throw new ApiError(409, 'no_medicine', NOT_NOW);
+    return { place: next, extra: { cured: body.person } };
+  });
+
+// POST /api/brotherhoods/place/scene { person, choice }: a scene's choice,
+// for good.
+export const chooseAtPlace = (context) =>
+  changePlace(context, (place, body) => {
+    const next = isHere(place, body.person) ? chooseInScene(place, body.person, body.choice, content()) : null;
+    if (!next) throw new ApiError(409, 'no_scene', NOT_NOW);
+    const { then, speaker = body.person, after } = wordsOf(body.person).scene.choices[body.choice];
+    return { place: next, extra: { chose: { person: body.person, then, speaker, after } } };
+  });
+
+// POST /api/brotherhoods/place/welcome { person }: one of those under the
+// oak comes to live here.
+export const welcomeAtPlace = (context) =>
+  changePlace(context, (place, body) => {
+    const next = typeof body.person === 'string' ? takeIn(place, body.person, content()) : null;
+    if (!next) throw new ApiError(409, 'no_guest', 'Ta osoba teraz tu nie czeka.');
+    return { place: next, extra: { welcomed: body.person } };
+  });

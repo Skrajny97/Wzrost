@@ -23,10 +23,11 @@ import { createRng } from './rng.js';
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {'house' | 'you' | 'wagon'} Aim Whom a room works for. */
 /** @typedef {'food' | 'tools' | 'medicine'} HouseStore */
-/** @typedef {{ level: number, aim: Aim, make: string | null, told: boolean, piles: Record<string, number>, gathered: number, round: number }} RoomRecord A room's level, whom it works for and whether the player has said so, the good it makes for the player (null: it makes none), the minutes of work that lie in each good made and not gathered; when it was last gathered and how many times, which is what its next goods hang on. */
-/** @typedef {{ room: string | null, points: number, tired: number, asleep?: number, bed?: string | null, from?: string | null, talked?: string, sat?: string, choices?: number[], known?: Record<string, string>, away?: number, placed?: boolean }} PersonRecord `tired`: the days worked since the last sleep; `asleep`: till when, and in which bedroom (`bed`; null: by the stove of their hut's first room); `from`: the room of somebody who only stands in for one asleep or building; `placed`: the player has already given them a room, or taken one from them. */
+/** @typedef {{ level: number, aim: Aim, make: string | null, told: boolean, piles: Record<string, number>, gathered: number, round: number, shut?: number }} RoomRecord A room's level, whom it works for and whether the player has said so, the good it makes for the player (null: it makes none), the minutes of work that lie in each good made and not gathered; when it was last gathered and how many times, which is what its next goods hang on. */
+/** @typedef {{ room: string | null, points: number, tired: number, asleep?: number, bed?: string | null, from?: string | null, talked?: string, choices?: number[], known?: Record<string, string>, away?: number, placed?: boolean, busy?: number, sick?: number, asked?: string[], said?: string[] }} PersonRecord `busy` and `sick`: till when they are out on an errand or lie ill; `asked`: their requests behind the player; `said`: what they have said already, never to be said again; `tired`: the days worked since the last sleep; `asleep`: till when, and in which bedroom (`bed`; null: by the stove of their hut's first room); `from`: the room of somebody who only stands in for one asleep or building; `placed`: the player has already given them a room, or taken one from them. */
 /** @typedef {'timber' | 'gold' | 'gem'} Cargo What the wagon comes back with. */
 /** @typedef {{ load: number, back: Cargo, until: number | null, comes: { back: Cargo, hours: number } | null }} Wagon `load`: what lies on it, in hours of exploration gold; `until`: the hour it comes back, null while it stands on the glade; `comes`: what it has brought or is bringing. */
+/** @typedef {{ person: string, id: string, hours: number, done: boolean }} Ask Somebody's request: which of theirs, the hours it has been so as they asked, and whether it is met and they wait to thank. */
 /** @typedef {{ room: string, level: number, until: number, by: string }} Site A work under way and who builds. */
 /**
  * @typedef {object} Place
@@ -38,10 +39,20 @@ import { createRng } from './rng.js';
  * @property {Wagon} wagon
  * @property {Site[]} sites
  * @property {Record<string, number>} weekly The week each thing of once a week was last done.
+ * @property {{ id: string, room: string | null, person: string | null, since: number } | null} trouble What has gone wrong and waits for the player (brotherhood-life.js).
+ * @property {Ask[]} asks What people ask the player for now.
+ * @property {{ person: string, kind: string, key: string } | null} wish Who would like what today, shown without a word.
+ * @property {string[]} opened What people's requests have changed for good.
+ * @property {number} slowTill Till when everybody is slower.
+ * @property {string[]} troubled The troubles already met in this round.
+ * @property {string | null} unwell Who feels unwell today, and will lie ill tomorrow without a bed or a medicine.
+ * @property {string[]} guests Who waits under the oak to be taken in, two for a bed.
+ * @property {Record<string, number>} later Till when somebody not taken in stays away.
+ * @property {number} looked The hour the player last looked in on a new day.
  * @property {number} works The works finished.
  * @property {Record<string, number>} boughs How far each guild's bough of the oak has grown.
  * @property {Record<string, string>} feasts The year each old feast was last kept under the oak.
- * @property {{ id: string, talks: string[], sat: string[], gifts: number, scenes: number }} day What was done on the narrator's day `id`.
+ * @property {{ id: string, talks: string[], gifts: number, scenes: number }} day What was done on the narrator's day `id`.
  */
 /** @typedef {{ kind: string, key: string, count: number }} Good */
 /** @typedef {Record<string, number>} Levels The character's level (`character`) and its Professions' by their ids. */
@@ -100,11 +111,12 @@ export const wagonLeaves = (now, content) => weekStart(content) + (wagonWeek(now
 // Who works where, and how.
 
 /**
- * Whether somebody is at hand: not asleep, not building, not in the lands.
+ * Whether somebody is at hand: not asleep or ill, not building or out on
+ * an errand, not in the lands.
  * @param {Place} place
  * @param {string} id
  */
-export const atHand = (place, id) => !place.people[id].asleep && !place.people[id].away && !place.sites.some((site) => site.by === id);
+export const atHand = (place, id) => !place.people[id].asleep && !place.people[id].sick && !place.people[id].busy && !place.people[id].away && !place.sites.some((site) => site.by === id);
 
 /**
  * The people at work in a room: those sent there who are at hand.
@@ -180,6 +192,27 @@ export const restAfter = (place, content) => rules(content).rest.after + powerOf
 export const isTired = (place, personId, content) => !personOf(personId, content).master && place.people[personId].tired >= restAfter(place, content) - 1e-9;
 
 /**
+ * Whether a room stands still: a trouble keeps everybody out of it, for a
+ * day at most, or it was shut till tomorrow to be rid of one.
+ * @param {Place} place
+ * @param {string} roomId
+ */
+export const isShut = (place, roomId) => place.trouble?.room === roomId || (place.rooms[roomId].shut ?? 0) > place.at;
+
+/**
+ * Whether somebody's own weakness slows them in a room: Gniewko's fear of
+ * the fire in the Kuźnia, till the player has stood by him (`opened`).
+ * @param {Place} place
+ * @param {string} personId
+ * @param {string} roomId
+ * @param {Content} content
+ */
+export function isHeldBack(place, personId, roomId, content) {
+  const { quirk } = personOf(personId, content);
+  return Boolean(quirk?.pace && quirk.room === roomId && !place.opened.includes(quirk.until));
+}
+
+/**
  * The minutes of the player's own work a room does in an hour with the
  * people in it now, `fed` and `sharp` from 0 to 1.
  * @param {Place} place
@@ -189,10 +222,10 @@ export const isTired = (place, personId, content) => !personOf(personId, content
  */
 export function minutesAnHour(place, roomId, { fed, sharp }, content) {
   const record = place.rooms[roomId];
-  if (!record || roomOf(roomId, content).trades.length === 0) return 0;
+  if (!record || roomOf(roomId, content).trades.length === 0 || isShut(place, roomId)) return 0;
   const { work, rest } = rules(content);
-  const tools = 1 - work.blunt * (1 - sharp);
-  return workersOf(place, roomId).reduce((sum, id) => sum + (work.minutes[record.level - 1] / 24) * fitOf(id, roomId, content) * moodOf(place, id, fed, content) * tools * (isTired(place, id, content) ? rest.pace : 1), 0);
+  const tools = (1 - work.blunt * (1 - sharp)) * (place.slowTill > place.at ? 1 - work.blunt : 1);
+  return workersOf(place, roomId).reduce((sum, id) => sum + (work.minutes[record.level - 1] / 24) * fitOf(id, roomId, content) * moodOf(place, id, fed, content) * tools * (isTired(place, id, content) ? rest.pace : 1) * (isHeldBack(place, id, roomId, content) ? personOf(id, content).quirk.pace : 1), 0);
 }
 
 /**
@@ -244,7 +277,7 @@ export function storeHolds(place, store, content) {
  */
 export function houseNeeds(place, content) {
   const { house } = rules(content);
-  const busy = Object.keys(place.rooms).filter((id) => workersOf(place, id).length > 0).length;
+  const busy = Object.keys(place.rooms).filter((id) => workersOf(place, id).length > 0 && !isShut(place, id)).length;
   return { food: Object.keys(place.people).length * house.food.perPerson, tools: (busy * house.tools.perRoom) / Math.max(1, powerOf(place, 'toolsLast', content)), medicine: 0 };
 }
 
@@ -397,23 +430,32 @@ export function backToWork(place, id, content) {
  * @param {string} roomId
  * @param {Content} content
  */
-export const bunksFree = (place, roomId, content) => (place.rooms[roomId] ? roomOf(roomId, content).powers.beds[place.rooms[roomId].level - 1] - Object.values(place.people).filter((one) => one.asleep && one.bed === roomId).length : 0);
+export const bunksFree = (place, roomId, content) => (place.rooms[roomId] ? roomOf(roomId, content).powers.beds[place.rooms[roomId].level - 1] - Object.values(place.people).filter((one) => (one.asleep || one.sick) && one.bed === roomId).length : 0);
+
+/**
+ * A bedroom with a free bunk for somebody: their own hut's or any other,
+ * null while there is none.
+ * @param {Place} place
+ * @param {string} id
+ * @param {Content} content
+ * @returns {string | null}
+ */
+export function bedFor(place, id, content) {
+  const { hut } = personOf(id, content);
+  const free = rules(content).rooms.filter((/** @type {any} */ room) => room.powers?.beds && bunksFree(place, room.id, content) > 0);
+  return free.find((/** @type {any} */ room) => room.hut === hut)?.id ?? free[0]?.id ?? null;
+}
 
 /**
  * The place with somebody gone to bed at the hour `place.at`: in the
- * bedroom told, or their own hut's, or any with a free bunk.
+ * bedroom told, or wherever there is a bunk (`bedFor`).
  * @param {Place} place
  * @param {string} id
  * @param {Content} content
  * @param {string | null} [bed]
  * @returns {Place}
  */
-export function inBed(place, id, content, bed = null) {
-  const { hut } = personOf(id, content);
-  const free = rules(content).rooms.filter((/** @type {any} */ room) => room.powers?.beds && bunksFree(place, room.id, content) > 0);
-  const where = bed ?? free.find((/** @type {any} */ room) => room.hut === hut)?.id ?? free[0]?.id ?? null;
-  return { ...place, people: { ...place.people, [id]: { ...place.people[id], asleep: place.at + rules(content).rest.hours * HOUR, bed: where } } };
-}
+export const inBed = (place, id, content, bed = null) => ({ ...place, unwell: place.unwell === id ? null : place.unwell, people: { ...place.people, [id]: { ...place.people[id], asleep: place.at + rules(content).rest.hours * HOUR, bed: bed ?? bedFor(place, id, content) } } });
 
 /**
  * What an hour begins with: whoever has slept enough gets up, the tired go
@@ -426,9 +468,13 @@ function hourBegins(place, content) {
   const { rest, wagon } = rules(content);
   let next = place;
   for (const [id, one] of Object.entries(place.people)) {
-    if (!one.asleep || one.asleep > place.at) continue;
-    const { asleep, bed, ...awake } = next.people[id];
-    next = backToWork({ ...next, people: { ...next.people, [id]: { ...awake, tired: 0 } } }, id, content);
+    if ((one.asleep && one.asleep <= place.at) || (one.sick && one.sick <= place.at)) {
+      const { asleep, sick, bed, ...awake } = next.people[id];
+      next = backToWork({ ...next, people: { ...next.people, [id]: { ...awake, tired: 0 } } }, id, content);
+    } else if (one.busy && one.busy <= place.at) {
+      const { busy, ...home } = next.people[id];
+      next = backToWork({ ...next, people: { ...next.people, [id]: home } }, id, content);
+    }
   }
   if (new Date(place.at).getUTCHours() === rest.nightHour) for (const id of Object.keys(next.people)) if (atHand(next, id) && next.people[id].room && isTired(next, id, content)) next = inBed(next, id, content);
   if (next.wagon.until && next.wagon.until <= place.at) next = { ...next, wagon: { ...next.wagon, until: null } };
@@ -525,12 +571,12 @@ export function goodOf({ kind, key, minutes, level, seed }, content) {
  * it empty; null where there is nothing yet.
  * @param {Place} place
  * @param {string} roomId
- * @param {{ now: number, level: number, seed: string }} options
+ * @param {{ now: number, level: number, seed: string, known?: string[] }} options
  * @param {Content} content
  * @returns {{ place: Place, goods: Good[] } | null}
  */
-export function gatherRoom(place, roomId, { now, level, seed }, content) {
-  const goods = waitingIn(place, roomId, { level, seed }, content);
+export function gatherRoom(place, roomId, { now, level, seed, known }, content) {
+  const goods = waitingIn(place, roomId, { level, seed, known }, content);
   if (goods.length === 0) return null;
   const record = place.rooms[roomId];
   return { goods, place: { ...place, rooms: { ...place.rooms, [roomId]: { ...record, piles: {}, gathered: now, round: record.round + 1 } } } };
@@ -540,15 +586,21 @@ export function gatherRoom(place, roomId, { now, level, seed }, content) {
  * The goods waiting in a room, the most work first.
  * @param {Place} place
  * @param {string} roomId
- * @param {{ level: number, seed: string }} options
+ * @param {{ level: number, seed: string, known?: string[] }} options `known`: the goods of this room the character knows, for whoever mixes them up.
  * @param {Content} content
  * @returns {Good[]}
  */
-export function waitingIn(place, roomId, { level, seed }, content) {
+export function waitingIn(place, roomId, { level, seed, known = [] }, content) {
   const { kind } = roomOf(roomId, content);
+  const mixes = workersOf(place, roomId).some((id) => { const { quirk } = personOf(id, content); return quirk?.mixes && quirk.room === roomId && !place.opened.includes(quirk.until); });
+  // Mikora without his notebook: every second time another potion comes out.
+  const comes = (/** @type {string} */ key) => {
+    const rng = createRng(`${seed}:mixes:${key}`);
+    return mixes && known.length > 1 && rng.next() < 0.5 ? rng.pick(known.filter((one) => one !== key)) : key;
+  };
   return Object.entries(place.rooms[roomId].piles)
     .sort((a, b) => b[1] - a[1])
-    .flatMap(([key, minutes]) => goodOf({ kind, key, minutes, level, seed }, content) ?? []);
+    .flatMap(([key, minutes]) => goodOf({ kind, key: comes(key), minutes, level, seed }, content) ?? []);
 }
 
 /**

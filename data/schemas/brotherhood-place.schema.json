@@ -22,14 +22,15 @@
     "away",
     "oak",
     "people",
-    "company",
     "feasts",
     "rest",
     "house",
     "wagon",
     "knows",
     "weekly",
-    "care"
+    "care",
+    "life",
+    "troubles"
   ],
   "properties": {
     "$comment": {
@@ -271,6 +272,33 @@
                     "medicine"
                   ]
                 }
+              },
+              "noWolf": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "sameDayCure": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "selfCure": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
               }
             }
           },
@@ -511,12 +539,16 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
+            "wished",
             "loved",
             "liked",
             "other",
             "disliked"
           ],
           "properties": {
+            "wished": {
+              "type": "number"
+            },
             "loved": {
               "type": "number"
             },
@@ -638,7 +670,8 @@
           "dislikes",
           "friends",
           "quarrels",
-          "scenesAt"
+          "scenesAt",
+          "asks"
         ],
         "properties": {
           "id": {
@@ -689,7 +722,6 @@
           },
           "scenesAt": {
             "type": "array",
-            "minItems": 1,
             "items": {
               "type": "integer",
               "minimum": 1
@@ -697,6 +729,272 @@
           },
           "master": {
             "const": true
+          },
+          "asks": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "hearts",
+                "need"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "hearts": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "need": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "goods": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "key",
+                        "count"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "type": "string"
+                        },
+                        "key": {
+                          "type": "string"
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      }
+                    },
+                    "resources": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "minProperties": 1
+                    },
+                    "gold": {
+                      "type": "number"
+                    },
+                    "house": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "food": {
+                          "type": "number"
+                        },
+                        "tools": {
+                          "type": "number"
+                        },
+                        "medicine": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "act": {
+                      "const": true
+                    },
+                    "away": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "talk": {
+                      "type": "string"
+                    },
+                    "brings": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "to"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "type": "string"
+                        },
+                        "to": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "together": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "company": {
+                      "type": "string"
+                    },
+                    "at": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "person",
+                        "room"
+                      ],
+                      "properties": {
+                        "person": {
+                          "type": "string"
+                        },
+                        "room": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "without": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "person",
+                        "room"
+                      ],
+                      "properties": {
+                        "person": {
+                          "type": "string"
+                        },
+                        "room": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "helper": {
+                      "type": "string"
+                    },
+                    "relief": {
+                      "type": "string"
+                    },
+                    "leaves": {
+                      "const": true
+                    },
+                    "load": {
+                      "type": "number"
+                    },
+                    "level": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "room",
+                        "level"
+                      ],
+                      "properties": {
+                        "room": {
+                          "type": "string"
+                        },
+                        "level": {
+                          "type": "integer",
+                          "minimum": 2
+                        }
+                      }
+                    },
+                    "stock": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "store"
+                      ],
+                      "properties": {
+                        "store": {
+                          "enum": [
+                            "food",
+                            "tools",
+                            "medicine"
+                          ]
+                        },
+                        "days": {
+                          "type": "number"
+                        },
+                        "share": {
+                          "type": "number"
+                        },
+                        "count": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  },
+                  "minProperties": 1
+                },
+                "opens": {
+                  "type": "string"
+                },
+                "gives": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "quirk": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "room",
+              "until"
+            ],
+            "properties": {
+              "room": {
+                "type": "string"
+              },
+              "until": {
+                "type": "string"
+              },
+              "pace": {
+                "type": "number"
+              },
+              "mixes": {
+                "const": true
+              }
+            }
+          },
+          "true": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "room": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1
+                },
+                "notIn": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1
+                },
+                "beside": {
+                  "type": "string"
+                },
+                "here": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1
+                },
+                "built": {
+                  "type": "string"
+                },
+                "opened": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       },
@@ -713,23 +1011,6 @@
         "perDay": {
           "type": "integer",
           "minimum": 1
-        },
-        "points": {
-          "type": "number"
-        }
-      }
-    },
-    "company": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "perDay",
-        "points"
-      ],
-      "properties": {
-        "perDay": {
-          "type": "integer",
-          "minimum": 0
         },
         "points": {
           "type": "number"
@@ -1017,6 +1298,283 @@
       "properties": {
         "points": {
           "type": "number"
+        }
+      }
+    },
+    "life": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "troubleChance",
+        "unwellChance",
+        "quietAfterDays",
+        "errandHours",
+        "quickHours",
+        "sickHours",
+        "curedHours",
+        "sameDayHours",
+        "asksMost",
+        "askChance",
+        "askHours",
+        "reliefHours",
+        "askPoints",
+        "helpPoints",
+        "curePoints",
+        "guestDays"
+      ],
+      "properties": {
+        "troubleChance": {
+          "type": "number"
+        },
+        "unwellChance": {
+          "type": "number"
+        },
+        "askChance": {
+          "type": "number"
+        },
+        "quietAfterDays": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errandHours": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "quickHours": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sickHours": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "curedHours": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sameDayHours": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "asksMost": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "askHours": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reliefHours": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "askPoints": {
+          "type": "number"
+        },
+        "helpPoints": {
+          "type": "number"
+        },
+        "curePoints": {
+          "type": "number"
+        },
+        "guestDays": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "troubles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "ways"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "person": {
+            "type": "string"
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "unless": {
+            "type": "string"
+          },
+          "fever": {
+            "const": true
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            }
+          },
+          "wagon": {
+            "const": true
+          },
+          "beforeScene": {
+            "type": "string"
+          },
+          "left": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tires": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "food": {
+                "type": "number"
+              }
+            }
+          },
+          "ways": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "hands": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "quick": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1
+                },
+                "who": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1
+                },
+                "house": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "food": {
+                      "type": "number"
+                    },
+                    "tools": {
+                      "type": "number"
+                    },
+                    "medicine": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "goods": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "key",
+                    "count"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                },
+                "anyOf": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "count"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                },
+                "resources": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "minProperties": 1
+                },
+                "gold": {
+                  "type": "number"
+                },
+                "shut": {
+                  "type": "string"
+                },
+                "cures": {
+                  "const": true
+                },
+                "gains": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "food": {
+                      "type": "number"
+                    },
+                    "tools": {
+                      "type": "number"
+                    },
+                    "potion": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "tires": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "sleeps": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "rests": {
+                  "const": true
+                },
+                "slow": {
+                  "const": true
+                }
+              }
+            }
+          }
         }
       }
     }
