@@ -216,6 +216,8 @@ const placesDue = (read) => Boolean(state.character.settlementOpen) && read.has(
 // Whether the Bractwa module is on (its glade in the content, as
 // screens/brotherhoods.js's worldOn).
 const gladeOn = () => Boolean(state.content?.brotherhoodsGlade);
+// The glade itself, on its first visit, one line after another (3382).
+const onGlade = (hash, read) => gladeOn() && hash === '#/bractwa' && placesDue(read);
 // [/Bractwa]
 const onPlace = (placeId) => (hash, read) => (hash === `#/osada/${placeId}` || hash.startsWith(`#/osada/${placeId}/`)) && placesDue(read);
 // The Targowisko's lines point at its four squares, so they wait for its start.
@@ -617,7 +619,10 @@ const BEATS = {
   // [Bractwa]
   // The Teren Bractw and its Łowisko (#366, 2619–2622), each on its first
   // visit after the Osada's tour, where the Bractwa module is on.
-  'brotherhoods-glade': { when: (hash, read) => gladeOn() && hash === '#/bractwa' && placesDue(read) },
+  'brotherhoods-glade': { when: onGlade },
+  'brotherhoods-rooms': { place: mark('bractwa-kitchen'), when: onGlade },
+  'brotherhoods-people': { place: mark('bractwa-forge'), when: onGlade },
+  'brotherhoods-oak': { place: mark('bractwa-dab'), when: onGlade },
   'brotherhoods-hunting-ground': { when: (hash, read) => gladeOn() && hash === '#/bractwa/hunting-ground' && placesDue(read) },
   // [/Bractwa]
   'settlement-enchanter-affix': { place: mark('enchanter-services'), when: onPlace('enchanter') },

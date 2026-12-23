@@ -219,7 +219,7 @@ test('every sprite on the list has its file at its size, and every class has its
       ...data('brotherhood-place').people.filter((person) => !person.master).map((person) => `head-${person.id}`),
       ...['house', 'you', 'wagon'].map((aim) => `sign-${aim}`), ...['food', 'tools', 'medicine'].map((store) => `store-${store}`), 'wagon', 'mare', 'well', 'signpost', 'folk-boy', 'folk-pedlar', 'guest-goat', 'guest-mouse',
       // Under the oak: its own sheet with the leaves of each bough, the privileges, and the table of a feast.
-      'oak-acorn', 'oak-bare', 'feast-table', ...data('brotherhood-place').huts.flatMap((hut) => hut.ways.map((way) => `way-${way.id}`)), ...data('brotherhood-place').oak.leaves.map((leaf) => `perk-${leaf.id}`),
+      'oak-acorn', 'oak-bare', 'feast-table', ...data('brotherhood-place').feasts.map((feast) => `feast-${feast.id}`), ...data('brotherhood-place').huts.flatMap((hut) => hut.ways.map((way) => `way-${way.id}`)), ...data('brotherhood-place').oak.leaves.map((leaf) => `perk-${leaf.id}`),
       ...data('brotherhood-place').huts.flatMap(({ brotherhood }) => [`bough-${brotherhood}`, `tufts-${brotherhood}`, ...[1, 2, 3, 4, 5, 6].map((count) => `leaf-${brotherhood}-${count}`)]), 'bough-joints',
       'oak', 'oak-roots', 'earth', 'ground-top', 'ground-plain', 'ground-ring', 'ground-end', 'ground-wide-top', 'ground-wide-plain',
     ],

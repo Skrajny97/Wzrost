@@ -1290,7 +1290,8 @@ export const SPRITES = {
     height: 512,
     fit: true,
     ids: [
-      'bough-herbalists', 'bough-hunters', 'bough-joints', 'bough-merchants', 'bough-smiths', 'earth', 'feast-table', 'folk-boy', 'folk-dobrochna', 'folk-dzierzka',
+      'bough-herbalists', 'bough-hunters', 'bough-joints', 'bough-merchants', 'bough-smiths', 'earth', 'feast-dziady', 'feast-green-feast', 'feast-gromnice',
+      'feast-harvest', 'feast-jare-gody', 'feast-kupala-night', 'feast-perun-day', 'feast-szczodre-gody', 'feast-table', 'folk-boy', 'folk-dobrochna', 'folk-dzierzka',
       'folk-gniewko', 'folk-goworek', 'folk-jarogniew', 'folk-mikora', 'folk-mszczuj', 'folk-nawojka', 'folk-pakoslawa', 'folk-pedlar', 'folk-przeclaw',
       'folk-sobieslawa', 'folk-stronislawa', 'folk-twardosz', 'folk-wiesna', 'folk-wojslaw', 'folk-zegota', 'ground-end', 'ground-plain', 'ground-ring', 'ground-top',
       'ground-wide-plain', 'ground-wide-top', 'guest-goat', 'guest-mouse', 'head-dobrochna', 'head-dzierzka', 'head-gniewko', 'head-goworek', 'head-mikora',
