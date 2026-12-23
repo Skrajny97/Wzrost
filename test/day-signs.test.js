@@ -63,7 +63,7 @@ describe('Znak dnia (engine)', () => {
     let materials = 0;
     let materialsSigned = 0;
     const count = (hunt) => Object.values(hunt.materials).reduce((sum, one) => sum + one, 0);
-    for (let index = 0; index < 40; index += 1) {
+    for (let index = 0; index < 60; index += 1) {
       const hunt = (sign) => simulateHunt({ character, equipped, hp: 99999, name: 'Mira', areaId: 'boar-thicket', minutes: 60, seed: `znak:${index}`, sign }, content);
       const plain = hunt(0);
       const signed = hunt(0.3);
