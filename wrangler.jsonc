@@ -123,6 +123,7 @@
     // "on": the week of bosses stands in the Leże Bestii (guild-gate.js,
     // guild-beast.js; the author's 3384), only together with the new Brama.
     "GUILD_DEN": "off",
+    "GUILD_MAP": "off",
     // "on": the condensed screens of the Eksploracja (src/client/
     // explore-compact.js), in the game from version 0.8.46 (the author's
     // 3096–3098). Without it the long ones of before.
@@ -324,6 +325,7 @@
         "GUILD_GATE": "on",
         // The bosses in the Leże Bestii: off until the new Brama is worth seeing.
         "GUILD_DEN": "off",
+        "GUILD_MAP": "off",
         // The condensed screens of the Eksploracja, as in the game.
         "EXPLORE_COMPACT": "on",
         "NEWS_COMMENTS": "on",

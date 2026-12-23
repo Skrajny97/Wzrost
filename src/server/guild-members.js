@@ -61,6 +61,10 @@ function weeksAround(now) {
   return { current, previous: questPeriod('weekly', current.startsAt - 1, content()) };
 }
 
+// SQL of a five of the Mapa za Bramą that did the guild's deed at its place
+// or won at a door of the Serce (their numbers from 100 up).
+const DID_IT = (five) => `${five}.state = 'home' AND ${five}.won = 1 AND (${five}.deed = 'guild' OR ${five}.place >= 100)`;
+
 // SQL for the Sława the characters brought their guilds in a week (`week`:
 // its key and bounds), part by part, each a statement of rows (guild_id,
 // character_id, points) for the characters with any of that part in a
@@ -108,6 +112,19 @@ export function memberFame(week, guildId = null) {
               JOIN guild_expedition_hits h ON h.guardian_id = s.id JOIN characters c ON c.id = h.character_id AND c.created_at <= h.created_at
             WHERE e.week = ? AND s.fallen_at IS NOT NULL AND e.den_at IS NOT NULL AND s.stage > ${GATE_STAGE}${only('e.guild_id')} GROUP BY s.id, h.character_id`,
       binds: [GATE_STAGE + gateStages(content()), den.nemesis, den.perBoss, week.key, ...guild],
+    },
+    // The Mapa za Bramą, in the Brama's place: what a place whose road was
+    // opened and a door of the Serce brought, evenly between those who sat
+    // in the fives that did it (guild-map.js).
+    {
+      part: 'expedition',
+      sql: `SELECT m.guild_id, s.character_id,
+                   CAST(SUM(CAST(p.fame AS REAL) / (SELECT COUNT(*) FROM guild_fives g JOIN guild_five_members o ON o.five_id = g.id WHERE g.map_id = p.map_id AND g.place = p.place AND ${DID_IT('g')})) AS INTEGER) AS points
+            FROM guild_maps m JOIN guild_map_places p ON p.map_id = m.id AND p.done_at IS NOT NULL
+              JOIN guild_fives f ON f.map_id = p.map_id AND f.place = p.place AND ${DID_IT('f')}
+              JOIN guild_five_members s ON s.five_id = f.id JOIN characters c ON c.id = s.character_id AND c.created_at <= s.sat_at
+            WHERE m.week = ?${only('m.guild_id')} GROUP BY m.guild_id, s.character_id`,
+      binds: [week.key, ...guild],
     },
     // The Próby done, up to the cap.
     {
@@ -283,6 +300,8 @@ export function fameNumbers() {
     warSecond: points(war.places[1]),
     warThird: points(war.places[2]),
     landFame: points(content().guilds.lands.fame),
+    mapPlace: points(content().guilds.map.fame.place),
+    mapHeart: points(content().guilds.map.fame.heart),
   };
 }
 

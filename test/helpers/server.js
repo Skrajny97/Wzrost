@@ -47,6 +47,9 @@ export function useServer(vars = {}) {
   // explore-compact.test.js), in the game from 0.8.46: only the page's.
   // And the iPhone app's sign-in, notifications and purchases (APPLE_SIGN_IN,
   // APNS, PAYMENTS_APP), in the game from 0.8.62: only their own tests.
+  // And the bosses in the Leże Bestii and the Mapa za Bramą (GUILD_DEN,
+  // GUILD_MAP; guild-den.test.js, guild-map-api.test.js), which come
+  // together.
   // And the comments under the bigger changes of "Co nowego?"
   // (NEWS_COMMENTS, news-votes.test.js).
   // And the statistics given by the players (STATS_BY_HAND,
@@ -56,7 +59,7 @@ export function useServer(vars = {}) {
     workers: [
       {
         configPath: './wrangler.jsonc',
-        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', APPLE_SIGN_IN: '', APNS: '', PAYMENTS_APP: '', PAYMENTS_APP_FOR: '', CONQUEST: '', CONQUEST_BARS: '', GUILD_GATE: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', STATS_BY_HAND: '', ...vars },
+        vars: { TEST_LOGINS: '', TUTORIAL_TESTS: 'on', EVENTS: '', EVOLUTIONS: 'on', THIRD_EVOLUTION: 'on', FOURTH_EVOLUTION: '', FIFTH_EVOLUTION: '', SETTLEMENT: '', FORTRESS: '', ENGLISH: '', WEEKS: '', ARENA: '', GUILD_WARS: '', GUILD_BOARD: '', LABYRINTH: '', CARDS: '', PAYMENTS: '', PAYMENTS_FOR: '', PAYMENTS_WEB: '', PAYMENTS_WEB_FOR: '', APPLE_SIGN_IN: '', APNS: '', PAYMENTS_APP: '', PAYMENTS_APP_FOR: '', CONQUEST: '', CONQUEST_BARS: '', GUILD_GATE: '', GUILD_DEN: '', GUILD_MAP: '', EXPLORE_COMPACT: '', NEWS_COMMENTS: '', GUILD_FX: '', GAME_FX: '', FRIEND_DUELS: '', TEAM_ARENA: '', STATS_BY_HAND: '', ...vars },
       },
     ],
   });

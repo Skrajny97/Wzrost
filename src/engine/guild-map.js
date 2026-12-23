@@ -11,12 +11,12 @@
 // then to the companions of those who sat down (fillFive), and with fewer
 // fighters the creatures are fewer (groupOf) and weaker (forFighters).
 //
-// A five that wins takes the place, with a chest for each who sat down, and
-// does one of two things there: the guild's, which opens the road on, or a
-// second chest for each of its own. The first five chooses (mapVote), the
-// next does what is left (deedOf). On Sunday each band has a door of the
-// Serce, open once one road is, and the great chest is the same for every
-// member, by the doors that fell.
+// A five that wins brings a chest for each who sat down, and does one of two
+// things at the place, as most of it chose (mapVote): the guild's, which
+// opens the road on once enough fives did it (`work`), or a second chest
+// for each of its own while there are any left (`chests`; deedOf). On
+// Sunday each band has a door of the Serce, open once one road is, and the
+// great chest is the same for every member, by the doors that fell.
 //
 // How strong the creatures of a place are comes from the members
 // themselves, as the bar of the week's bosses (guild-gate.js): as a place
@@ -38,17 +38,17 @@ import { createRng, shuffled } from './rng.js';
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ from: number, to: number, size: number }} MapBand Class levels from the lowest to the highest member's, and how many members. */
 /** @typedef {{ areaId: string, monsterId: string }} Guard */
-/** @typedef {Guard & { id: number, kind: string, band: number, row: number, road: number, after: number | null }} Place `after`: the place whose guild's deed opens it, null for the first of a road. */
+/** @typedef {Guard & { id: number, kind: string, band: number, row: number, road: number, after: number | null, work: number, chests: number }} Place `after`: the place whose guild's deed opens it, null for the first of a road; `work`: how many fives that deed takes; `chests`: how many can have a second chest there. */
 /** @typedef {{ landId: string, days: number, roads: number, places: Place[], doors: (Guard & { band: number })[] }} GuildMap `doors`: the Serce's, none on a map of a Sunday alone. */
 /** @typedef {{ gold: { base: number, perLevel: number }, pieces: number, fine: number, itemChance: number, items: import('./guild-gate.js').RarityStep[] }} ChestTuning */
 /** @typedef {'guild' | 'chest'} Deed */
-/** @typedef {Record<string, { guild?: boolean, chest?: boolean }>} MapProgress What is done, by the place's id. */
+/** @typedef {Record<string, { guild?: number, chest?: number }>} MapProgress How many fives did each of the two, by the place's id. */
 /** @typedef {'done' | 'taken' | 'open' | 'near' | 'fog'} PlaceState */
 /** @typedef {{ kind?: 'player' | 'companion', name?: string, character: Record<string, any>, equipped?: Record<string, any>[], companion?: Record<string, any>, trophies?: Record<string, any> }} Fighter A copy: a member's with its gear, or a companion with its owner's `character`. */
 
 /**
  * @param {Content} content
- * @returns {{ seats: number, hours: number, band: { spread: number, highSpread: { above: number, spread: number } }, size: { most: number, rows: number[], tripsPerPlace: number, playing: number, perFive: number, tall: number }, fights: { kind: string }[], rest: number, blow: number, forFighters: { damage: number[], hp: number[] }, groups: number[], aims: { places: number[], door: number }, measure: { fives: number, trips: number, first: number, step: number, kept: number }, heart: { weaker: number }, kinds: { id: string, effect?: string }[], lands: { least: number }, chest: ChestTuning, great: ChestTuning }}
+ * @returns {{ seats: number, hours: number, band: { spread: number, highSpread: { above: number, spread: number } }, size: { most: number, rows: number[], tripsPerPlace: number, playing: number, left: number, tall: number }, leaves: { weekend: number, noon: number }, openFives: number, activeDays: number, fame: { place: number, heart: number }, pace: { road: number, roads: number, rows: number[], chests: number }, fights: { kind: string }[], rest: number, blow: number, forFighters: { damage: number[], hp: number[] }, groups: number[], aims: { places: number[], door: number }, measure: { fives: number, trips: number, first: number, step: number, kept: number }, heart: { weaker: number }, kinds: { id: string, effect?: string }[], lands: { least: number }, chest: ChestTuning, great: ChestTuning }}
  */
 const rules = (content) => content.guilds.map;
 
@@ -99,6 +99,54 @@ export function bandOf(classLevel, bands) {
   return best;
 }
 
+// How many fives a band sends in a day, on average: the part of its members
+// that plays, five in each, and half of one for those that are left over;
+// at least one.
+/**
+ * @param {{ size: number }} band
+ * @param {Content} content
+ */
+function bandFives({ size }, content) {
+  const { seats, size: { playing, left } } = rules(content);
+  return Math.max(1, (size * playing + left) / seats);
+}
+
+// How much each place of a map needs, by road and row: `work`, the fives
+// that do the guild's deed before the road goes on, and `chests`, the fives
+// that can have a second chest there. A road takes its bands `pace.road` of
+// the days before Sunday, and where there are more roads, one of which is
+// always the quickest, `pace.roads` more for each beyond the first; its
+// later places take more of it (`pace.rows`). By each band's own fives a
+// day, so a big guild has as much to do for as long as a small one. Whole
+// fives come from adding up along the road, each road from a start of its
+// own, so half a five more on average is one more on every second road.
+/**
+ * @param {{ bandAt: (road: number, row: number) => { size: number }, days: number, roads: number, rows: number }} map
+ * @param {Content} content
+ * @returns {{ work: number, chests: number }[][]}
+ */
+function mapNeeds({ bandAt, days, roads, rows }, content) {
+  const { pace } = rules(content);
+  const parts = Array.from({ length: rows }, (_, row) => pace.rows[Math.min(row, pace.rows.length - 1)]);
+  const all = parts.reduce((sum, part) => sum + part, 0);
+  /** @param {number} road @param {(row: number) => number} wanted */
+  const along = (road, wanted) => {
+    let [sum, given] = [(road + 0.5) / roads, 0];
+    return parts.map((_, row) => {
+      sum += wanted(row);
+      const whole = Math.max(1, Math.floor(sum + 1e-9) - given);
+      given += whole;
+      return whole;
+    });
+  };
+  return Array.from({ length: roads }, (_, road) => {
+    const fives = (/** @type {number} */ row) => bandFives(bandAt(road, row), content) * Math.max(1, days);
+    const work = along(road, (row) => (fives(row) * (pace.road + pace.roads * (roads - 1)) * parts[row]) / all);
+    const chests = along(road, (row) => (fives(row) * pace.chests) / rows);
+    return parts.map((_, row) => ({ work: work[row], chests: chests[row] }));
+  });
+}
+
 // How many places each road has: as many as the trips of the days left
 // (`days` before Sunday) can take; on a whole week at least the last of
 // `size.rows` and no more than `size.most` places in all, on a shorter one
@@ -109,9 +157,9 @@ export function bandOf(classLevel, bands) {
  * @returns {number}
  */
 export function mapRows({ bands, days, roads }, content) {
-  const { most, rows, tripsPerPlace, playing, perFive } = rules(content).size;
+  const { most, rows, tripsPerPlace } = rules(content).size;
   const least = rows[Math.min(days, rows.length - 1)];
-  const trips = days * bands.reduce((sum, band) => sum + Math.max(playing, (band.size * playing) / perFive), 0);
+  const trips = days * bands.reduce((sum, band) => sum + bandFives(band, content), 0);
   const fits = Math.max(1, Math.round(trips / tripsPerPlace / roads));
   return days < rows.length - 1 ? Math.min(least, fits) : Math.max(1, Math.min(Math.floor(most / roads), Math.max(least, fits)));
 }
@@ -147,12 +195,14 @@ export function guildMap({ seed, bands, days, level, avoid = null }, content) {
   const count = rows * roads;
   const helping = drawn.findIndex((kind) => kind.effect === 'heart');
   const names = helping < count ? drawn : [drawn[helping], ...drawn.filter((_, index) => index !== helping)];
+  const bandAt = (/** @type {number} */ road, /** @type {number} */ row) => (road + row) % bands.length;
+  const needs = mapNeeds({ bandAt: (road, row) => bands[bandAt(road, row)], days, roads, rows }, content);
   /** @type {Place[]} */
   const places = [];
   for (let row = 0; row < rows; row++) {
     for (let road = 0; road < roads; road++) {
       const index = places.length;
-      places.push({ id: index + 1, kind: names[index % names.length].id, band: (road + row) % bands.length, row, road, after: row === 0 ? null : index - roads + 1, ...guards[index % guards.length] });
+      places.push({ id: index + 1, kind: names[index % names.length].id, band: bandAt(road, row), row, road, after: row === 0 ? null : index - roads + 1, ...needs[road][row], ...guards[index % guards.length] });
     }
   }
   const champion = land.areas.find((/** @type {Record<string, any>} */ area) => area.champion);
@@ -176,9 +226,18 @@ function landGuards(landId, content) {
   return [...found].map(([monsterId, areaId]) => ({ monsterId, areaId }));
 }
 
-// Where each place stands: "done" (both deeds), "taken" (one is left),
-// "open", "near" (seen, still shut: the one before it is open) or "fog".
-// `sight`: the fire of a watchtower lit the whole map.
+// Whether the guild's deed is done at a place, by as many fives as it takes.
+/**
+ * @param {Place | undefined} place
+ * @param {MapProgress} progress
+ * @returns {boolean}
+ */
+export const placeOpened = (place, progress) => place !== undefined && (progress[place.id]?.guild ?? 0) >= place.work;
+
+// Where each place stands: "done" (both deeds, to the last), "taken" (a five
+// was there and something is left), "open", "near" (seen, still shut: the
+// one before it is open) or "fog". `sight`: the fire of a watchtower lit the
+// whole map.
 /**
  * @param {GuildMap} map
  * @param {MapProgress} progress
@@ -187,14 +246,14 @@ function landGuards(landId, content) {
  */
 export function placeStates(map, progress, content) {
   const effects = Object.fromEntries(rules(content).kinds.map((kind) => [kind.id, kind.effect]));
-  const sight = map.places.some((place) => effects[place.kind] === 'sight' && progress[place.id]?.guild);
+  const sight = map.places.some((place) => effects[place.kind] === 'sight' && placeOpened(place, progress));
   /** @type {Record<number, PlaceState>} */
   const states = {};
   for (const place of map.places) {
-    const own = progress[place.id] ?? {};
-    const before = place.after === null ? null : progress[place.after];
-    const open = place.after === null || Boolean(before?.guild);
-    states[place.id] = own.guild && own.chest ? 'done' : own.guild || own.chest ? 'taken' : open ? 'open' : sight || states[/** @type {number} */ (place.after)] === 'open' || states[/** @type {number} */ (place.after)] === 'taken' ? 'near' : 'fog';
+    const { guild = 0, chest = 0 } = progress[place.id] ?? {};
+    const before = map.places.find((one) => one.id === place.after);
+    if (before === undefined || placeOpened(before, progress)) states[place.id] = guild >= place.work && chest >= place.chests ? 'done' : guild + chest > 0 ? 'taken' : 'open';
+    else states[place.id] = sight || states[before.id] === 'open' || states[before.id] === 'taken' ? 'near' : 'fog';
   }
   return states;
 }
@@ -205,7 +264,24 @@ export function placeStates(map, progress, content) {
  * @param {GuildMap} map
  * @param {MapProgress} progress
  */
-export const heartReached = (map, progress) => map.places.some((place) => !map.places.some((next) => next.after === place.id) && progress[place.id]?.guild);
+export const heartReached = (map, progress) => map.places.some((place) => !map.places.some((next) => next.after === place.id) && placeOpened(place, progress));
+
+// Where a five of a band helps its guild most: of the places it can go to,
+// the one still to be opened on the road with the fewest fives left to the
+// Serce; else one with a second chest left, else its first. The screen
+// shows it first.
+/**
+ * @param {{ map: GuildMap, progress: MapProgress, band: number }} guild
+ * @param {Content} content
+ * @returns {Place | undefined}
+ */
+export function placeAdvice({ map, progress, band }, content) {
+  const states = placeStates(map, progress, content);
+  const mine = map.places.filter((place) => place.band === band && (states[place.id] === 'open' || states[place.id] === 'taken' || states[place.id] === 'done'));
+  const toHeart = (/** @type {number} */ road) => map.places.filter((place) => place.road === road).reduce((sum, place) => sum + Math.max(0, place.work - (progress[place.id]?.guild ?? 0)), 0);
+  const shut = mine.filter((place) => !placeOpened(place, progress)).sort((a, b) => toHeart(a.road) - toHeart(b.road) || b.row - a.row || a.id - b.id);
+  return shut[0] ?? mine.find((place) => states[place.id] !== 'done') ?? mine[0];
+}
 
 // What the votes of a five choose: most of them, and the guild's deed when
 // they are even (or there are none).
@@ -215,17 +291,20 @@ export const heartReached = (map, progress) => map.places.some((place) => !map.p
  */
 export const mapVote = (votes) => (votes.filter((vote) => vote === 'chest').length > votes.filter((vote) => vote === 'guild').length ? 'chest' : 'guild');
 
-// What a five that won does at the place: what it chose, or what is left of
-// the two; null when both are done, and it brings the usual chest alone.
+// What a five that won does at the place: what it chose, or the other when
+// nothing is left of that; null when nothing is left at all, and it brings
+// the usual chest alone.
 /**
  * @param {Deed} chosen
- * @param {{ guild?: boolean, chest?: boolean }} [done]
+ * @param {{ work: number, chests: number }} place
+ * @param {{ guild?: number, chest?: number }} [done]
  * @returns {Deed | null}
  */
-export function deedOf(chosen, done = {}) {
-  if (!done[chosen]) return chosen;
+export function deedOf(chosen, place, { guild = 0, chest = 0 } = {}) {
+  const left = { guild: guild < place.work, chest: chest < place.chests };
+  if (left[chosen]) return chosen;
   const other = chosen === 'guild' ? 'chest' : 'guild';
-  return done[other] ? null : other;
+  return left[other] ? other : null;
 }
 
 // The share the Serce's guards lose by the guild's deeds that weaken them
@@ -239,7 +318,7 @@ export function deedOf(chosen, done = {}) {
 export function heartWeaker(map, progress, content) {
   const effects = Object.fromEntries(rules(content).kinds.map((kind) => [kind.id, kind.effect]));
   const all = map.places.filter((place) => effects[place.kind] === 'heart');
-  return all.length === 0 ? 0 : (rules(content).heart.weaker * all.filter((place) => progress[place.id]?.guild).length) / all.length;
+  return all.length === 0 ? 0 : (rules(content).heart.weaker * all.filter((place) => placeOpened(place, progress)).length) / all.length;
 }
 
 // The five that goes: those seated, then copies of the band's other members
@@ -286,6 +365,26 @@ export function trialFives({ members, seed }, content) {
     const seated = drawn.slice(0, 1 + (index % Math.min(seats, drawn.length)));
     return fillFive({ seated, others: drawn.slice(seated.length), seed: `${seed}:trial:${index}` }, content);
   });
+}
+
+// When a five waiting for people sets out at the latest: at the end of the
+// Polish day (`endsAt`) it was opened on (`day`, 0 Monday); on Saturday at
+// `leaves.weekend` o'clock, so Sunday starts with the roads known; and on
+// Sunday at noon (`leaves.noon`), a five for a door of the Serce and one
+// opened after noon at `leaves.weekend`. Null when no five sets out any
+// more that week.
+/**
+ * @param {{ day: number, endsAt: number, now: number, door?: boolean }} five
+ * @param {Content} content
+ * @returns {number | null}
+ */
+export function fiveLeavesBy({ day, endsAt, now, door = false }, content) {
+  const { weekend, noon } = rules(content).leaves;
+  const at = (/** @type {number} */ hour) => endsAt - (24 - hour) * 3600000;
+  if (day < 5) return endsAt;
+  if (day === 5) return now < at(weekend) ? at(weekend) : endsAt;
+  if (now >= at(weekend)) return null;
+  return !door && now < at(noon) ? at(noon) : at(weekend);
 }
 
 // The level of the creatures a five meets: the average character level of

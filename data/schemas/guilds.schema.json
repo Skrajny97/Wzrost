@@ -2286,9 +2286,16 @@
       "description": "Mapa za Bramą: piątki, mapa tygodnia i jej skrzynie (src/engine/guild-map.js; flaga GUILD_MAP).",
       "type": "object",
       "additionalProperties": false,
-      "required": ["seats", "hours", "band", "size", "fights", "rest", "blow", "groups", "forFighters", "aims", "measure", "heart", "lands", "chest", "great", "kinds", "deeds"],
+      "required": ["seats", "hours", "band", "size", "fights", "rest", "blow", "groups", "forFighters", "aims", "measure", "heart", "lands", "chest", "great", "kinds", "deeds", "leaves", "openFives", "activeDays", "fame", "pace", "words", "texts"],
       "properties": {
         "$comment": { "type": "string" },
+        "leaves": { "type": "object", "additionalProperties": false, "required": ["weekend", "noon"], "properties": { "weekend": { "type": "integer", "minimum": 1, "maximum": 23 }, "noon": { "type": "integer", "minimum": 1, "maximum": 23 } } },
+        "openFives": { "type": "integer", "minimum": 1 },
+        "activeDays": { "type": "integer", "minimum": 1 },
+        "fame": { "type": "object", "additionalProperties": false, "required": ["place", "heart"], "properties": { "place": { "type": "integer", "minimum": 0 }, "heart": { "type": "integer", "minimum": 0 } } },
+        "pace": { "type": "object", "additionalProperties": false, "required": ["road", "roads", "rows", "chests"], "properties": { "road": { "type": "number", "exclusiveMinimum": 0 }, "roads": { "type": "number", "minimum": 0 }, "rows": { "type": "array", "minItems": 1, "items": { "type": "number", "exclusiveMinimum": 0 } }, "chests": { "type": "number", "minimum": 0 } } },
+        "words": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 } },
+        "texts": { "type": "object", "required": ["title", "how", "errors", "states"], "additionalProperties": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "array", "items": { "type": "string", "minLength": 1 } }, { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } }] } },
         "seats": { "type": "integer", "minimum": 1 },
         "hours": { "type": "number", "exclusiveMinimum": 0 },
         "band": {
@@ -2300,13 +2307,13 @@
         "size": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["most", "rows", "tripsPerPlace", "playing", "perFive", "tall"],
+          "required": ["most", "rows", "tripsPerPlace", "playing", "left", "tall"],
           "properties": {
             "most": { "type": "integer", "minimum": 1 },
             "rows": { "type": "array", "minItems": 7, "maxItems": 7, "items": { "type": "integer", "minimum": 1 } },
             "tripsPerPlace": { "type": "number", "exclusiveMinimum": 0 },
             "playing": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
-            "perFive": { "type": "number", "minimum": 1 },
+            "left": { "type": "number", "minimum": 0 },
             "tall": { "type": "integer", "minimum": 1 }
           }
         },

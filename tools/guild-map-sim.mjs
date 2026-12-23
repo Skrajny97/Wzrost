@@ -11,8 +11,8 @@
 // companions with 65% of the members of the big guilds and 27% of the small
 // ones. Who comes on a day, and at what hour, is as in
 // tools/guild-gate-sim.mjs (KINDS). A member sits down in the five of its
-// band that waits, else at the place of its band that opens the road, else
-// where something is left, else at any. `--guild`: how many of ten vote for
+// band that waits, else mostly at the place the screen shows first
+// (ADVISED), else at another where something is left. `--guild`: how many of ten vote for
 // the guild's deed.
 //
 //   node tools/guild-map-sim.mjs                      guilds of 2, 5, 12 and 30, an active and a usual one
@@ -29,6 +29,13 @@ const CLASSES = ['warrior', 'archer', 'mage', 'cleric', 'shadow'];
 // The gear of the members and how many of them have it.
 const MODELS = [['casual', 0.15], ['low', 0.3], ['realistic', 0.55]];
 const HOURS = [[0, 0], [1, 0.23], [3, 0.33], [6, 0.43], [8, 0.55], [9, 0.63], [10, 0.69], [12, 0.81], [15, 0.89], [18, 0.93], [20, 0.96], [22, 0.98], [24, 1]];
+
+// How many of ten who open a five go where the screen shows first
+// (placeAdvice); the rest anywhere something is left.
+const ADVISED = 0.7;
+// How many of ten come back later on a Sunday.
+const LATER = 0.7;
+const NOON = 12;
 
 const mean = (values) => (values.length === 0 ? 0 : values.reduce((sum, value) => sum + value, 0) / values.length);
 const percent = (share) => `${Math.round(100 * share)}%`;
@@ -86,10 +93,13 @@ function strengthOf(guildKey, members, guard, row, content) {
 
 // One week of a guild; `days` before Sunday, `forGuild`: the share of the
 // votes for the guild's deed.
-export function weekOf({ members, key, seed, days = 6, forGuild = 0.7 }, content) {
+export function weekOf({ members, key, seed, days = 6, forGuild = 0.7, quick = false }, content) {
   const rng = engine.createRng(`${seed}:week`);
   const rules = content.guilds.map;
-  const bands = engine.mapBands(members.map((one) => one.classLevel), content);
+  // Counted as the week begins: who was in the game in the two days before,
+  // as the week's bosses count them; the others sit in the nearest band.
+  const counted = members.filter((one) => rng.chance(1 - (1 - one.days) ** 2));
+  const bands = engine.mapBands((counted.length > 0 ? counted : members).map((one) => one.classLevel), content);
   const inBand = bands.map((_, band) => members.filter((one) => engine.bandOf(one.classLevel, bands) === band));
   const map = engine.guildMap({ seed, bands, days, level: Math.max(...members.map((one) => one.character.level)) }, content);
   const progress = {};
@@ -97,6 +107,7 @@ export function weekOf({ members, key, seed, days = 6, forGuild = 0.7 }, content
   const trips = [];
   const doors = new Set();
   let reached = null;
+  const seconds = []; // when each second chest went
   const home = []; // fives on the road: { back, five, place, votes, deed }
   const arrive = (until) => {
     home.sort((a, b) => a.back - b.back);
@@ -105,16 +116,20 @@ export function weekOf({ members, key, seed, days = 6, forGuild = 0.7 }, content
       const guard = door ?? place;
       const band = guard.band;
       const weaker = door ? 1 - engine.heartWeaker(map, progress, content) : 1;
-      const strength = weaker * strengthOf(`${key}:${band}`, inBand[band], guard, door ? 'door' : place.row, content);
-      const trip = engine.fiveTrip({ fighters: fightersOf(five), guard, strength, seed: `${seed}:${trips.length}` }, content);
+      // The door's odds as the real fights give them with all of the guards'
+      // weakening, for a quick look at the pace alone.
+      const odds = door ? engine.mapAim('door', content) + 1.2 * (1 - weaker) : engine.mapAim(place.row, content);
+      const strength = quick ? 0 : weaker * strengthOf(`${key}:${band}`, inBand[band], guard, door ? 'door' : place.row, content);
+      const trip = quick ? { won: rng.chance(odds) } : engine.fiveTrip({ fighters: fightersOf(five), guard, strength, seed: `${seed}:${trips.length}` }, content);
       trips.push({ door: Boolean(door), won: trip.won, seated: five.seated.length, echoes: five.echoes.length, companions: five.companions.length });
       for (const one of five.seated) got.get(one.id).trips += 1;
       if (!trip.won) continue;
       for (const one of five.seated) got.get(one.id).chests += 1;
       if (door) doors.add(band);
       else {
-        const deed = engine.deedOf(engine.mapVote(votes), progress[place.id]);
-        if (deed) progress[place.id] = { ...progress[place.id], [deed]: true };
+        const deed = engine.deedOf(engine.mapVote(votes), place, progress[place.id]);
+        if (deed) progress[place.id] = { ...progress[place.id], [deed]: (progress[place.id]?.[deed] ?? 0) + 1 };
+        if (deed === 'chest') seconds.push(back / 24);
         if (deed === 'chest') for (const one of five.seated) got.get(one.id).second += 1;
         if (reached === null && engine.heartReached(map, progress)) reached = back / 24;
       }
@@ -129,32 +144,58 @@ export function weekOf({ members, key, seed, days = 6, forGuild = 0.7 }, content
     const waiting = [];
     const go = (five, at) => {
       waiting.splice(waiting.indexOf(five), 1);
-      const others = inBand[five.band].filter((one) => !five.seated.includes(one)).map((one) => ({ ...one, rests: !seats.has(one.id) }));
+      const others = inBand[five.band].filter((one) => !five.seated.includes(one)).map((one) => ({ ...one, rests: !(five.door ? atDoor : seats).has(one.id) }));
       home.push({ back: at + rules.hours, five: engine.fillFive({ seated: five.seated, others, seed: `${seed}:${day}:${five.band}:${at}` }, content), place: five.place, door: five.door, votes: five.seated.map(() => (rng.chance(forGuild) ? 'guild' : 'chest')) });
     };
-    for (const { one, at } of comers) {
-      if (saturday && at >= 24 * day + 20) for (const five of [...waiting].filter((some) => some.since < 24 * day + 20)) go(five, 24 * day + 20);
-      arrive(at);
+    // On Sunday a seat at a door of the Serce beside the day's own: at once
+    // where the road is open, else on a later visit (LATER of the members).
+    if (sunday) comers.push(...comers.filter(() => rng.chance(LATER)).map(({ one, at }) => ({ one, at: rng.float(at, last), again: true })));
+    comers.sort((a, b) => a.at - b.at);
+    const atDoor = new Set();
+    const sit = (one, at, door) => {
       const band = engine.bandOf(one.classLevel, bands);
-      seats.add(one.id);
-      let five = waiting.find((some) => some.band === band);
+      let five = waiting.find((some) => some.band === band && Boolean(some.door) === Boolean(door));
       if (!five) {
         const states = engine.placeStates(map, progress, content);
-        const door = sunday && engine.heartReached(map, progress) && !doors.has(band) ? map.doors.find((some) => some.band === band) : null;
-        const mine = map.places.filter((place) => place.band === band && ['open', 'taken', 'done'].includes(states[place.id]));
-        const place = door ? null : (mine.find((some) => !progress[some.id]?.guild) ?? mine.find((some) => !progress[some.id]?.chest) ?? mine[0]);
+        const mine = map.places.filter((some) => some.band === band && ['open', 'taken'].includes(states[some.id]));
+        const place = door ? null : mine.length > 0 && rng.chance(1 - ADVISED) ? rng.pick(mine) : engine.placeAdvice({ map, progress, band }, content);
         five = { band, place, door, seated: [], since: at };
         waiting.push(five);
       }
       five.seated.push(one);
-      const left = inBand[band].some((some) => !seats.has(some.id) && some.days >= 0.5);
+      const taken = door ? atDoor : seats;
+      taken.add(one.id);
+      const left = inBand[band].some((some) => !taken.has(some.id) && some.days >= 0.5);
       if (five.seated.length === rules.seats || !left) go(five, at);
+    };
+    for (const { one, at, again = false } of comers) {
+      if (saturday && at >= 24 * day + 20) for (const five of [...waiting].filter((some) => some.since < 24 * day + 20)) go(five, 24 * day + 20);
+      if (sunday && at >= 24 * day + NOON) for (const five of [...waiting].filter((some) => !some.door && some.since < 24 * day + NOON)) go(five, 24 * day + NOON);
+      arrive(at);
+      const band = engine.bandOf(one.classLevel, bands);
+      if (!again) sit(one, at, null);
+      if (sunday && engine.heartReached(map, progress) && !doors.has(band) && !atDoor.has(one.id)) sit(one, at, map.doors.find((some) => some.band === band));
     }
     for (const five of [...waiting]) go(five, saturday && five.since < 24 * day + 20 ? 24 * day + 20 : last);
     if (sunday) arrive(Infinity);
   }
   const share = map.doors.length === 0 ? 0 : doors.size / map.doors.length;
-  return { bands: bands.length, places: map.places.length, roads: map.roads, reached, doors: share, done: map.places.filter((place) => progress[place.id]?.guild).length / map.places.length, second: map.places.filter((place) => progress[place.id]?.chest).length / map.places.length, weaker: engine.heartWeaker(map, progress, content), trips, got: [...got].map(([id, one]) => ({ ...one, days: members.find((some) => some.id === id).days })) };
+  const left = (what, need) => map.places.reduce((sum, place) => sum + Math.min(place[need], progress[place.id]?.[what] ?? 0), 0) / map.places.reduce((sum, place) => sum + place[need], 0);
+  const chests = map.places.reduce((sum, place) => sum + place.chests, 0);
+  return {
+    bands: bands.length,
+    places: map.places.length,
+    work: map.places.reduce((sum, place) => sum + place.work, 0) / map.places.length,
+    roads: map.roads,
+    reached,
+    doors: share,
+    done: left('guild', 'work'),
+    second: left('chest', 'chests'),
+    byFriday: seconds.filter((at) => at < 4).length / chests,
+    weaker: engine.heartWeaker(map, progress, content),
+    trips,
+    got: [...got].map(([id, one]) => ({ ...one, days: members.find((some) => some.id === id).days })),
+  };
 }
 
 const option = (args, name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback);
@@ -180,17 +221,19 @@ function main(args) {
       for (let guild = 0; guild < guilds; guild++) {
         const key = `${kind}:${size}:${guild}`;
         const members = guildOf(size, KINDS[kind], engine.createRng(key), content);
-        for (let week = 0; week < weeks; week++) found.push(weekOf({ members, key, seed: `${key}:${week}`, days, forGuild }, content));
+        for (let week = 0; week < weeks; week++) found.push(weekOf({ members, key, seed: `${key}:${week}`, days, forGuild, quick: args.includes('--quick') }, content));
         strengths.clear();
       }
       const trips = found.flatMap((one) => one.trips);
       const away = trips.filter((trip) => !trip.door);
       const doors = trips.filter((trip) => trip.door);
       const active = found.flatMap((one) => one.got).filter((one) => one.days >= 0.9);
+      const reached = found.filter((one) => one.reached !== null).map((one) => one.reached);
+      const by = (from, to) => percent(reached.filter((at) => at >= from && at < to).length / found.length);
       console.log(
-        `${kind}, ${size} os.: ${mean(found.map((one) => one.bands)).toFixed(1)} zakr., ${mean(found.map((one) => one.places)).toFixed(1)} miejsc | wygrane wyprawy ${percent(mean(away.map((trip) => Number(trip.won))))}, drzwi ${percent(mean(doors.map((trip) => Number(trip.won))))} | ` +
-          `Serce otwarte ${percent(mean(found.map((one) => Number(one.reached !== null))))} (dzień ${mean(found.filter((one) => one.reached !== null).map((one) => one.reached)).toFixed(1)}), wszystkie drzwi ${percent(mean(found.map((one) => Number(one.doors === 1))))}, udział ${percent(mean(found.map((one) => one.doors)))} | ` +
-          `rzeczy gildii ${percent(mean(found.map((one) => one.done)))}, drugie skrzynie ${percent(mean(found.map((one) => one.second)))} | w piątce ${mean(trips.map((trip) => trip.seated)).toFixed(1)} + ${mean(trips.map((trip) => trip.echoes)).toFixed(1)} ech + ${mean(trips.map((trip) => trip.companions)).toFixed(1)} tow. | ` +
+        `${kind}, ${size} os.: ${mean(found.map((one) => one.bands)).toFixed(1)} zakr., ${mean(found.map((one) => one.places)).toFixed(1)} miejsc po ${mean(found.map((one) => one.work)).toFixed(1)} | wygrane wyprawy ${percent(mean(away.map((trip) => Number(trip.won))))}, drzwi ${percent(mean(doors.map((trip) => Number(trip.won))))} | ` +
+          `Serce otwarte ${percent(reached.length / found.length)}: do czw. ${by(0, 4)}, pt. ${by(4, 5)}, sob. ${by(5, 6)}, niedz. ${by(6, 9)}; wszystkie drzwi ${percent(mean(found.map((one) => Number(one.doors === 1))))}, udział ${percent(mean(found.map((one) => one.doors)))} | ` +
+          `rzeczy gildii ${percent(mean(found.map((one) => one.done)))}, drugie skrzynie ${percent(mean(found.map((one) => one.second)))} (do czw. ${percent(mean(found.map((one) => one.byFriday)))}) | w piątce ${mean(trips.map((trip) => trip.seated)).toFixed(1)} + ${mean(trips.map((trip) => trip.echoes)).toFixed(1)} ech + ${mean(trips.map((trip) => trip.companions)).toFixed(1)} tow. | ` +
           `aktywny: ${mean(active.map((one) => one.chests)).toFixed(1)} skrzyń, ${mean(active.map((one) => one.second)).toFixed(1)} drugich`,
       );
     }

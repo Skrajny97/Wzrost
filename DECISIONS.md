@@ -22110,27 +22110,42 @@ Autor przyjął Leże 23.12.2026 bez uwag. Zasady są wyżej („Leże Bestii i 
 
 ## Mapa za Bramą: silnik piątek i mapy (3386, 23.12.2026, w kodzie, flaga GUILD_MAP)
 
-Zasady są wyżej („Leże Bestii i Mapa za Bramą”). Tu jest to, jak liczy je `src/engine/guild-map.js` i `data/guilds.json` `map`. Serwera i ekranów jeszcze nie ma.
+Zasady są wyżej („Leże Bestii i Mapa za Bramą”). Tu jest to, jak liczy je `src/engine/guild-map.js` i `data/guilds.json` `map`. Serwer jest opisany niżej, a ekranów jeszcze nie ma.
 
 1. **Mapa.** Każdy zakres poziomów ma swoją drogę i miejsce otwarte od pierwszego dnia, a dalej zakresy na drodze się zmieniają. Miejsc jest od 3 do 12, bo tyle mieści się na telefonie. Gdy zakresów jest mało, a grających dużo, dróg jest więcej, bo jedna ma najwyżej cztery miejsca. Kraina jest losowana z tych, które gildia zna, i nigdy ta sama dwa tygodnie z rzędu.
 2. **Miejsca.** Dwanaście rodzajów (`kinds`), każdy z rzeczą dla gildii i rzeczą dla piątki. Rzecz dla gildii zawsze otwiera dalszą drogę. Strażnica odsłania też całą mapę, a pięć rodzajów osłabia strażników Serca: razem o 15%, po równo z każdego takiego miejsca. Na każdej mapie jest choć jedno.
-3. **Wyprawa** to trzy walki: dwie ze stworami z okolicy (najwyżej trzy naraz, a przy mniejszej liczbie walczących mniej) i jedna ze strażnikiem miejsca. Między walkami wraca połowa straconego HP, a kto padł, wstaje. Stwory mają średni poziom postaci piątki, więc piątka z dołu zakresu nie trafia na za silne.
-4. **Siła stworów pochodzi od członków,** jak pasek bossów. Gdy miejsce się otwiera, serwer wysyła na próbę 200 wypraw piątek z tego zakresu i ustawia siłę, przy której wygrywa 90, 85 i 80% z nich (kolejne rzędy), a przy drzwiach Serca 70%, zanim cokolwiek osłabi strażników. Trwa to do pół sekundy na miejsce. Siła nie schodzi poniżej połowy tej z poprzednich tygodni, więc zdejmowanie sprzętu na czas próby niewiele da.
-5. **Sobota i niedziela:** piątki czekające ruszają najpóźniej o 20:00. W sobotę po to, żeby przed niedzielą było wiadomo, czy droga do Serca jest otwarta.
-6. **Skrzynia miejsca** (i druga na miejscu): złoto i materiały z godziny eksploracji oraz 12% szans na przedmiot od epickiego wzwyż. **Wielka skrzynia** ma przedmiot na pewno, gdy padły wszystkie drzwi, od epickiego do boskiego, z szansami rosnącymi z poziomem. Gdy padła część drzwi albo mapa miała mniej dni, wszystko w niej, także szansa na przedmiot, jest o tyle mniejsze.
-7. **Przedmioty** (`tools/loot-flow.mjs --map`, bardzo aktywny gracz, tydzień): legendarnych o 12–15% więcej, mitycznych o 22–26% więcej, na każdym poziomie od 60 do 400. Pilnuje tego `test/loot-flow.test.js`. To samo narzędzie liczyło dotąd dawną trasę Wyprawy zamiast bossów tygodnia. Teraz liczy bossów, więc dzisiejszy dzień ma na 60. poziomie 0,34 przedmiotu legendarnego lub rzadszego (przed bossami 0,19), a na 150. 0,57 (przed bossami 0,43).
+3. **Ile piątek potrzebuje miejsce** (`pace`): w małej gildii jednej, a w dużej kilku, na dalszych miejscach więcej. Miejsce ma też kilka drugich skrzyń. Liczby biorą się z tego, ile piątek dziennie wysyła dany zakres, więc droga do Serca otwiera się w dużej gildii zwykle w piątek albo w sobotę, a nie w środę. Powód: pierwsza skarga autora na dawną Bramę („trwa to wszystko za krótko”). Pilnuje tego `test/guild-map.test.js`.
+4. **Wyprawa** to trzy walki: dwie ze stworami z okolicy (najwyżej trzy naraz, a przy mniejszej liczbie walczących mniej) i jedna ze strażnikiem miejsca. Między walkami wraca połowa straconego HP, a kto padł, wstaje. Stwory mają średni poziom postaci piątki, więc piątka z dołu zakresu nie trafia na za silne.
+5. **Siła stworów pochodzi od członków,** jak pasek bossów. Gdy miejsce się otwiera, serwer wysyła na próbę 200 wypraw piątek z tego zakresu i ustawia siłę, przy której wygrywa 90, 85 i 80% z nich (kolejne rzędy), a przy drzwiach Serca 78%, zanim cokolwiek osłabi strażników. Trwa to do pół sekundy na miejsce. Siła nie schodzi poniżej połowy tej z poprzednich tygodni, więc zdejmowanie sprzętu na czas próby niewiele da.
+6. **Sobota i niedziela.** W sobotę czekające piątki ruszają najpóźniej o 20:00, żeby przed niedzielą było wiadomo, czy droga do Serca jest otwarta. W niedzielę ruszają najpóźniej w południe, a te, które usiadły później, o 20:00. Do drzwi Serca każdy ma w niedzielę osobne miejsce obok zwykłego. Inaczej ten, kto usiadł rano, zanim droga się otworzyła, nie mógłby już pójść na Serce.
+7. **Skrzynia miejsca** (i druga na miejscu): złoto i materiały z godziny eksploracji oraz 12% szans na przedmiot od epickiego wzwyż. **Wielka skrzynia** ma przedmiot na pewno, gdy padły wszystkie drzwi, od epickiego do boskiego, z szansami rosnącymi z poziomem. Gdy padła część drzwi albo mapa miała mniej dni, wszystko w niej, także szansa na przedmiot, jest o tyle mniejsze.
+8. **Przedmioty** (`tools/loot-flow.mjs --map`, bardzo aktywny gracz, tydzień): legendarnych o 13–16% więcej, mitycznych o 23–27% więcej, na każdym poziomie od 60 do 400. Pilnuje tego `test/loot-flow.test.js`. To samo narzędzie liczyło dotąd dawną trasę Wyprawy zamiast bossów tygodnia. Teraz liczy bossów, więc dzisiejszy dzień ma na 60. poziomie 0,34 przedmiotu legendarnego lub rzadszego (przed bossami 0,19), a na 150. 0,57 (przed bossami 0,43).
 
 **Symulacje** (`tools/guild-map-sim.mjs`, każda wyprawa to prawdziwa walka, gracze od słabo ubranych po realistycznych, obecność jak w spisie gry). „Aktywna” i „zwykła” to dwie połowy dzisiejszych gildii:
 
-| Gildia | Wygrane wyprawy | Droga do Serca otwarta | Padły wszystkie drzwi | Średnia część wielkiej skrzyni |
-|---|---|---|---|---|
-| 2 os., aktywna | 88% | 100% | 91% | 91% |
-| 2 os., zwykła | 88% | 95% | 74% | 74% |
-| 5 os., aktywna | 86% | 100% | 83% | 83% |
-| 5 os., zwykła | 84% | 98% | 88% | 88% |
-| 12 os., aktywna | 90% | 100% | 63% | 91% |
-| 12 os., zwykła | 89% | 100% | 50% | 84% |
-| 30 os., aktywna | 88% | 100% | 75% | 94% |
-| 30 os., zwykła | 86% | 100% | 56% | 88% |
+| Gildia | Wygrane wyprawy | Droga do Serca otwarta: do czw. / pt. / sob. / niedz. | Wygrane przy drzwiach | Średnia część wielkiej skrzyni | Drugie skrzynie wzięte do czwartku, z tylu do końca |
+|---|---|---|---|---|---|
+| 2 os., aktywna | 89% | 56 / 25 / 17 / 0% | 94% | 92% | 35 z 93% |
+| 2 os., zwykła | 87% | 28 / 22 / 25 / 14% | 93% | 72% | 30 z 81% |
+| 5 os., aktywna | 89% | 25 / 33 / 22 / 19% | 91% | 89% | 36 z 96% |
+| 5 os., zwykła | 86% | 14 / 19 / 19 / 42% | 97% | 86% | 32 z 91% |
+| 12 os., aktywna | 90% | 17 / 36 / 36 / 11% | 90% | 88% | 38 z 71% |
+| 12 os., zwykła | 84% | 8 / 14 / 44 / 28% | 88% | 78% | 32 z 63% |
+| 30 os., aktywna | 87% | 19 / 38 / 25 / 19% | 89% | 97% | 44 z 73% |
+| 30 os., zwykła | 84% | 0 / 13 / 50 / 38% | 91% | 92% | 36 z 73% |
 
-Gdy na rzecz dla gildii głosuje tylko co trzecia osoba, gildia dwóch osób zdobywa Serce w 56% tygodni zamiast w 74%, a gildia dwunastu dostaje średnio 58% wielkiej skrzyni zamiast 84%. Wybór więc coś znaczy. Mapa zaczęta w środku tygodnia daje podobne szanse od wtorku do piątku. W sobotę gildii dwóch osób udaje się to w 44% tygodni, a w niedzielę Serca nie ma.
+„Aktywna” i „zwykła” to dwie połowy dzisiejszych gildii. Tabela to prawdziwe walki, 16–36 tygodni na wiersz, więc pojedyncze liczby mogą się różnić o kilka punktów. Przed zmianą tempa duże gildie miały drogę otwartą w środę albo w czwartek, a ich średnia część wielkiej skrzyni wynosiła: 12 osób 91 i 84%, 30 osób 94 i 88%.
+
+Gdy na rzecz dla gildii głosuje tylko co trzecia osoba, zwykła gildia dwóch osób dostaje średnio 58% wielkiej skrzyni zamiast 72%, a zwykła gildia dwunastu 49% zamiast 78%. Wybór więc coś znaczy. Mapa zaczęta w środku tygodnia ma mniej miejsc i mniej roboty, więc szanse są podobne w każdym dniu startu do piątku. Od soboty zwykłej gildii dwóch osób udaje się w około 70% tygodni, a w niedzielę Serca nie ma.
+
+## Mapa za Bramą: serwer (3386, 23.12.2026, w kodzie za flagą GUILD_MAP)
+
+Kod: `src/server/guild-map.js`, migracja 0310, testy `test/guild-map-api.test.js`. Flaga działa tylko razem z `GUILD_DEN`, bo inaczej bossowie nie mieliby gdzie stać.
+
+1. **Miejsce i głos** to jedno stuknięcie. Baza sama pilnuje, żeby postać miała jedno miejsce na dzień (w niedzielę drugie przy Sercu), a z jednego konta była w piątce najwyżej jedna postać. Dopóki piątka czeka, miejsce można zwolnić.
+2. **Czekają najwyżej dwie piątki** jednego zakresu naraz, nie licząc tych przy Sercu. Nowa piątka w miejscu powstaje dopiero, gdy poprzednia jest pełna.
+3. **Wyjście i powrót** robi co minutę zadanie serwera, a gdyby się spóźniło, pierwsze spojrzenie kogokolwiek z gildii, w kolejności zdarzeń. Wynik ustala się przy wyjściu, a gra podaje go dopiero po powrocie. Echa innych członków idą do piątki takie, jakie są w chwili wyjścia. Premie Sali Trofeów się nie liczą.
+4. **Skrzynia** czeka do końca następnego tygodnia, także na tego, kto odszedł z gildii. Wielka skrzynia otwiera się od razu, gdy padną wszystkie drzwi, a w przeciwnym razie w poniedziałek. Dostaje ją każdy, kto był w gildii, gdy padły ostatnie z pokonanych drzwi, albo siedział w tym tygodniu w jej piątce. Jedna na postać i tydzień.
+5. **Sława gildii:** 10 punktów za miejsce, w którym otworzyła się dalsza droga, i 60 za wszystkie drzwi razem. W Rankingu członków punkty dzielą się po równo między tych, którzy byli w piątkach przy tej robocie.
+6. **Kronika** pisze o otwartej drodze, o drodze do Serca i o drzwiach. Kropka przy Bramie świeci, gdy czeka skrzynia albo wolne miejsce.
+7. **Start** sprawdzają testy dla każdego dnia tygodnia, o różnych porach. Mapa z niepełnego tygodnia liczy dni od wydania, a gildia założona w środku tygodnia od swojego założenia.

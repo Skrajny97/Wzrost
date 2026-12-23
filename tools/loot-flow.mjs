@@ -77,7 +77,7 @@ export const ASSUMPTIONS = {
 // The Mapa za Bramą's week of an active member (tools/guild-map-sim.mjs):
 // the chests of the trips it won, the second ones, and the part of the great
 // chest its guild gets. Not in the day before GUILD_MAP is on in the game.
-export const MAP_WEEK = { chests: 5.9, second: 2, great: 0.85 };
+export const MAP_WEEK = { chests: 6.6, second: 2, great: 0.88 };
 
 const empty = () => Object.fromEntries(KINDS.map((kind) => [kind, {}]));
 

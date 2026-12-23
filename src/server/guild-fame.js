@@ -62,12 +62,14 @@ function weeksAround(now) {
 // perHelp for each help with a member's build or work that week
 // (guild-help.js, 1196 A and B), each helper's up to its cap. Oblężenia:
 // the Sława of the rings the guild took or held in that week's sieges
-// (guild-siege.js, 1381 A), once each siege ended.
+// (guild-siege.js, 1381 A), once each siege ended. Mapa za Bramą: what each
+// place whose road it opened and each door of the Serce that fell brought as
+// it did (guild-map.js; data/guilds.json `map.fame`).
 function weekFame(week) {
   const { beast, expedition, trials, requests, exchange, help } = rules();
   const { den } = content().guilds;
   return {
-    sql: `SELECT g.id AS guild_id, COALESCE(b.points, 0) + COALESCE(t.points, 0) + COALESCE(r.points, 0) + COALESCE(x.points, 0) + COALESCE(w.points, 0) + COALESCE(v.points, 0) + COALESCE(l.points, 0) + COALESCE(p.points, 0) + COALESCE(o.points, 0) AS points
+    sql: `SELECT g.id AS guild_id, COALESCE(b.points, 0) + COALESCE(t.points, 0) + COALESCE(r.points, 0) + COALESCE(x.points, 0) + COALESCE(w.points, 0) + COALESCE(v.points, 0) + COALESCE(l.points, 0) + COALESCE(p.points, 0) + COALESCE(o.points, 0) + COALESCE(k.points, 0) AS points
       FROM guilds g
       LEFT JOIN (SELECT guild_id, SUM(CAST(MAX(0, max_hp - hp) * 100 / max_hp AS INTEGER) * ? + CASE WHEN fallen_at IS NULL THEN 0 ELSE ? END) AS points
                  FROM guild_beasts WHERE week = ? AND max_hp > 0 GROUP BY guild_id) b ON b.guild_id = g.id
@@ -88,7 +90,8 @@ function weekFame(week) {
       LEFT JOIN (SELECT guild_id, SUM(MIN(n, ?)) * ? AS points
                  FROM (SELECT guild_id, COUNT(*) AS n FROM guild_helps WHERE week = ? GROUP BY guild_id, helper_id)
                  GROUP BY guild_id) p ON p.guild_id = g.id
-      LEFT JOIN (SELECT guild_id, SUM(fame) AS points FROM guild_siege_results WHERE week = ? GROUP BY guild_id) o ON o.guild_id = g.id`,
+      LEFT JOIN (SELECT guild_id, SUM(fame) AS points FROM guild_siege_results WHERE week = ? GROUP BY guild_id) o ON o.guild_id = g.id
+      LEFT JOIN (SELECT m.guild_id, SUM(s.fame) AS points FROM guild_map_places s JOIN guild_maps m ON m.id = s.map_id WHERE m.week = ? AND s.done_at IS NOT NULL GROUP BY m.guild_id) k ON k.guild_id = g.id`,
     binds: [
       beast.perPercent,
       beast.fell,
@@ -118,6 +121,7 @@ function weekFame(week) {
       week.key,
       help.cap,
       help.perHelp,
+      week.key,
       week.key,
       week.key,
     ],

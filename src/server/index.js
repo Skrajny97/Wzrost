@@ -70,6 +70,7 @@ import { getGuildHeroes } from './guild-heroes.js';
 import { getGuildLands } from './guild-lands.js';
 import { buyFromGuildStall, getGuildStall } from './guild-stall.js';
 import { attackConquest, challengeConquest, claimConquestChest, getConquest, settleConquest } from './conquest.js';
+import { changeVote, claimMapChest, getFiveTrip, getGuildMap, leaveSeat, settleMaps, sitDown } from './guild-map.js';
 import { getGuildRanking } from './guild-members.js';
 import { claimFame, getFame } from './fame.js';
 import { cancelOrders, craftMaterials, moveOrder, salvageItem, salvageItems, sellMaterials, skipCrafting } from './crafting.js';
@@ -687,6 +688,12 @@ const routes = [
   ['POST', '/api/guild/beast/attack', attackGuildBeast],
   ['POST', '/api/guild/beast/claim', claimGuildBeastChest],
   ['POST', '/api/guild/den/claim', claimDenChest],
+  ['GET', '/api/guild/map', getGuildMap],
+  ['GET', '/api/guild/map/trip', getFiveTrip],
+  ['POST', '/api/guild/map/seat', sitDown],
+  ['POST', '/api/guild/map/vote', changeVote],
+  ['POST', '/api/guild/map/leave', leaveSeat],
+  ['POST', '/api/guild/map/claim', claimMapChest],
   // The World Bosses (world-boss.js; 1222–1226 A).
   ['GET', '/api/world-boss', getWorldBoss],
   ['POST', '/api/world-boss/attack', attackWorldBoss],
@@ -911,6 +918,11 @@ export default {
       // guilds' members' chests made, and the map's copies counted anew,
       // then and every hour on the hour (conquest.js), where CONQUEST is on.
       () => conquestOn() && settleConquest(env.DB, controller.scheduledTime, { cron: true }),
+      // The fives of the Mapa za Bramą that set out or came home, and the
+      // strengths of its places opened (guild-map.js, where GUILD_MAP is
+      // on), for at most 8 s of a run; the rest the next minute. Before the
+      // week gone is frozen: the last fives of a week come home as it ends.
+      () => settleMaps(env.DB, controller.scheduledTime, { until: Date.now() + 8000 }),
       // The week gone frozen for every guild, its lands' banners raised and
       // its heroes named (guild-fame.js, 1198 A, 1200 A), once, so they come
       // at midnight, whoever looks first.

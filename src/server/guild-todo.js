@@ -8,6 +8,8 @@
 // Wyprawa's guardian barring the way, for one who added minutes this week,
 // or a guardian's chest to open, and in a week of the Brama's bosses
 // (guild-gate.js) an attack left while one of them stands, or a chest;
+// (in the Leże where GUILD_DEN is on, and on the Brama's place then a chest
+// or a seat to take on the Mapa za Bramą, guild-map.js);
 // a gift to its request not thanked for yet, and a request of another
 // member it may give to and has not seen (the author, 22.12.2026: „Prośby od
 // Gildii powinny wywoływać powiadomienie u innych graczy”; `asked` of
@@ -36,8 +38,9 @@ import { chestWaiting } from './guild-chest.js';
 import { trialsChronicle } from './guild-chronicle.js';
 import { expeditionView } from './guild-expedition.js';
 import { lastChest } from './guild-fame-chest.js';
-import { conquestOn, guildBoardOn, guildDenOn } from './features.js';
+import { conquestOn, guildBoardOn, guildDenOn, guildMapOn } from './features.js';
 import { helpTodo } from './guild-help.js';
+import { mapTodo } from './guild-map.js';
 import { requestsView } from './guild-requests.js';
 import { shrineTodo } from './guild-shrine.js';
 import { guildPlayer, trialCards, trialsView } from './guild-trials.js';
@@ -54,7 +57,7 @@ export async function getGuildTodo(context) {
   if (!guild) return json({ todo: null });
   const cards = await trialCards(db, player, context.now);
   const board = guildBoardOn();
-  const [trials, beast, expedition, requests, chest, help, vote, fame, conquest, applied] = await Promise.all([
+  const [trials, beast, expedition, requests, chest, help, vote, fame, conquest, applied, map] = await Promise.all([
     trialsView(db, player, guild, context.now),
     // The bosses of the Leże stand on the same tab instead (GUILD_DEN).
     guildDenOn() ? null : beastView(db, player.row, context.now),
@@ -69,6 +72,8 @@ export async function getGuildTodo(context) {
     board ? lastChest(db, player, guild, context.now) : null,
     conquestTodo(db, player.row, guild, context.now),
     applicationsTodo(db, guild, context.now),
+    // The Mapa za Bramą: a chest to open or a seat to take now.
+    guildMapOn() && mapTodo(db, player.row, guild, context.now),
   ]);
   await trialsChronicle(db, guild.id, trials.bar, context.now);
   const ready = (bar) => Boolean(bar?.thresholds.some((threshold) => threshold.ready));
@@ -84,7 +89,7 @@ export async function getGuildTodo(context) {
       // A chest to open: the trials themselves run without taking (617).
       trials: ready(trials.bar) || ready(trials.previous) || trials.elsewhere.some(ready),
       beast: beast ? Boolean(beast.beast && !beast.beast.fallen && canAttack(beast.attacks)) || beast.chests.length > 0 : week,
-      expedition: beast ? week : false,
+      expedition: beast ? week : map,
       requests: Boolean(requests.mine?.gifts.some((gift) => !gift.thanked)),
       chest,
       guild: help > 0,

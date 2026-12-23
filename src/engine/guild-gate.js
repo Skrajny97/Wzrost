@@ -310,6 +310,11 @@ export const withGateWords = (guilds) => withGuildWords(guilds, guilds.gate.word
 /** @param {Record<string, any>} guilds @returns {Record<string, any>} */
 export const withDenWords = (guilds) => withGuildWords(withGateWords(guilds), guilds.den.words);
 
+// The guilds' data where the Brama has the Mapa za Bramą (GUILD_MAP): the
+// Leże's, and over them the words of `map.words`.
+/** @param {Record<string, any>} guilds @returns {Record<string, any>} */
+export const withMapWords = (guilds) => withGuildWords(withDenWords(guilds), guilds.map.words);
+
 // The guilds' data with `words` laid over it: each a text by its path, a
 // list's part by its number or its id ("board.places.gate.line").
 /**
