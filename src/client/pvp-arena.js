@@ -126,11 +126,16 @@ export function rivalStats(fight) {
   const statName = (id) => state.content.stats.find((stat) => stat.id === id)?.name ?? id;
   const share = (value) => `+${Math.round(value * 100)}%`;
   const { armor } = stats;
+  // The statistics that give it, each by the class's own table
+  // (data/classes.json), as on the Statystyki page. A fight kept from before
+  // those tables names Wytrzymałość and Wola apart.
+  const given = armor.stats ?? [
+    { id: 'endurance', value: armor.endurance ?? 0 },
+    { id: 'will', value: armor.will ?? 0 },
+  ];
   const armorFrom = [
     `${t('ekwipunek')} ${formatNumber(armor.equipment)}`,
-    `${statName('endurance')} ${formatNumber(armor.endurance)}`,
-    // Since 22.12.2026 Wola gives some too; a fight kept from before has none.
-    armor.will > 0 && `${statName('will')} ${formatNumber(armor.will)}`,
+    ...given.filter((part) => part.value > 0).map((part) => `${statName(part.id)} ${formatNumber(part.value)}`),
     armor.trait && `${armor.trait.name} ${share(armor.trait.share)}`,
     armor.core > 0 && `${t('Rdzeń')} ${share(armor.core)}`,
   ];
