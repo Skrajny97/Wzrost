@@ -19,7 +19,7 @@ import { computeStats, statMagicResist, statParts } from './stats.js';
 /**
  * @typedef {{ damageMin: number, damageMax: number, damage: number, reduction: number, dodge: number, crit: number, effectResist: number,
  *   speed: number, maxHp: number, mana: number, regen: number, recovery: number, skillPower: number, potions: number, magicResist: number, armorPierce: number,
- *   spell: number, critPower: number, wisdomForce: number }} CombatValues
+ *   spell: number, critPower: number, wisdomForce: number, shield: number, form: number }} CombatValues
  */
 /** @typedef {'damage' | 'skillPower' | 'reduction' | 'dodge' | 'armorPierce' | 'crit' | 'critPower' | 'effectResist' | 'speed' | 'maxHp' | 'mana' | 'regen' | 'recovery' | 'potions'} ValueKey */
 /** @typedef {ValueKey | 'resist' | 'resources' | 'professionXp'} ShareKey */
@@ -56,10 +56,7 @@ export function combatValues(character, equipped, content) {
     maxHp: unit.maxHp,
     mana: unit.maxMana,
     regen: regenPerMinute(unit.maxHp, totals.vitality, content),
-    // Never over the whole of the missing HP, as in the fights (hunt.js): a
-    // Kleryk's Mądrość gives more than that from about level 60, and neither
-    // the Statystyki nor an item's verdict may count what gives nothing.
-    recovery: Math.min(1, unit.recovery),
+    recovery: unit.recovery,
     // The evolution skills' strength from the evolution's stat (986 B).
     skillPower: unit.skillPower ?? 1,
     // The share more the healing and mana potions restore, from Mądrość.
@@ -73,8 +70,30 @@ export function combatValues(character, equipped, content) {
     spell: weaponSpell(unit, balance),
     // The share more its Mądrość gives its skills' heals and shields.
     wisdomForce: unit.wisdomForce ?? 0,
+    // What the Moc counts beside them (exactPower): the damage its mana
+    // shield holds, and how much its form's skills and trait add.
+    shield: manaShield(unit),
+    form: formPower(character.evolution, content),
   };
 }
+
+// The damage a unit's mana shields hold in a fight, each once a fight
+// (Osłona many and those that grow out of it: the share of the maximum mana
+// it takes times what it makes of a point); 0 without one.
+/** @param {{ maxMana: number, skills?: { params?: Record<string, any> }[] }} unit */
+export const manaShield = (unit) =>
+  (unit.skills ?? []).reduce((sum, { params }) => sum + (params?.pool && params.ratio && !params.hpFrom ? params.pool * params.ratio * unit.maxMana : 0), 0);
+
+// How many times stronger a form's skills and trait make a character than
+// those of its class before the evolution make it, with the same numbers
+// (data/form-power.json, measured by tools/form-power.mjs); 1 before the
+// evolution.
+/**
+ * @param {string | null | undefined} evolutionId
+ * @param {Content} content
+ * @returns {number}
+ */
+export const formPower = (evolutionId, content) => (evolutionId ? (content.formPower?.[evolutionId] ?? 1) : 1);
 
 // The few numbers the sliders of the points show at their foot (the server's
 // previewPoints): the HP, the middle of the blow, the armour and the mana.
@@ -114,9 +133,14 @@ export const weaponSpell = (unit, balance) => (unit.weapon?.category === 'magica
 // the magic resistance, which no dodge escapes (1712 A: „unik zmniejsza w
 // Mocy tylko ciosy bronią”). Moc is their geometric mean, so twice the
 // attack adds as much as twice the toughness. The same for a companion
-// (companionPower in companions.js), from its own numbers.
+// (companionPower in companions.js), from its own numbers. Since 23.12.2026
+// (the author: „żeby w nim wszystko działało i Moc też się dobrze liczyła”)
+// a mana shield counts as the HP it is in a fight, and the skills and the
+// trait of the form as much as they add (`form`): without them a Mag who
+// became an Arkanista, whose summons do its work, saw its Moc fall by a
+// fifth, and no evolution raised anybody's.
 /**
- * @param {Pick<CombatValues, 'damage' | 'crit' | 'speed' | 'skillPower' | 'reduction' | 'magicResist' | 'dodge' | 'maxHp'> & { spell?: number, critPower?: number }} values
+ * @param {Pick<CombatValues, 'damage' | 'crit' | 'speed' | 'skillPower' | 'reduction' | 'magicResist' | 'dodge' | 'maxHp'> & { spell?: number, critPower?: number, shield?: number, form?: number }} values
  * @param {Content} content
  * @returns {number}
  */
@@ -134,7 +158,7 @@ export function powerOf(values, content) {
 export function exactPower(values, content) {
   const attack = values.damage * (1 + values.crit * (values.critPower ?? content.balance.combat.critMultiplier - 1)) * values.speed * values.skillPower * (values.spell ?? 1);
   const taken = Math.max(0.05, 0.5 * (1 - values.reduction) * (1 - values.dodge) + 0.5 * (1 - values.magicResist));
-  return Math.sqrt((attack * values.maxHp) / taken);
+  return (values.form ?? 1) * Math.sqrt((attack * (values.maxHp + (values.shield ?? 0))) / taken);
 }
 
 // The gear as Moc counts it: every item's numbers final (its upgrade,
@@ -155,13 +179,18 @@ export function powerGear(equipped, content) {
   return equipped.map((item) => ({ ...upgradedItem(item, content), upgrade: 0, stars: 0, gem: null }));
 }
 
-// The character's Moc in `equipped`.
+// The character's Moc in `equipped`; with `bare` by its numbers alone, as
+// the Wieża Przymierzy weighs the helpers (towerHelp).
 /**
  * @param {Character} character
  * @param {Item[]} equipped
  * @param {Content} content
+ * @param {{ bare?: boolean }} [options]
  */
-export const gearPower = (character, equipped, content) => powerOf(combatValues(character, powerGear(equipped, content), content), content);
+export const gearPower = (character, equipped, content, { bare = false } = {}) => {
+  const values = combatValues(character, powerGear(equipped, content), content);
+  return powerOf(bare ? { ...values, shield: 0, form: 1 } : values, content);
+};
 
 // What a point of each attribute gives the wearer's Moc, as it stands now:
 // `powerWith` counts the Moc with some gear on, and each attribute in turn
@@ -565,7 +594,7 @@ export function valueChanges(now, after) {
 // On the trial fights of 1698 the attributes the class develops alone told
 // the winner of 82 duels in 100, all the attributes of 92.
 /** @type {(keyof CombatValues)[]} */
-const FIGHT = ['damage', 'crit', 'speed', 'skillPower', 'spell', 'reduction', 'magicResist', 'dodge', 'maxHp'];
+const FIGHT = ['damage', 'crit', 'critPower', 'speed', 'skillPower', 'spell', 'reduction', 'magicResist', 'dodge', 'maxHp', 'shield'];
 
 /**
  * @param {CombatValues} now The combat values before (combatValues).

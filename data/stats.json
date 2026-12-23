@@ -3,14 +3,14 @@
     "id": "strength",
     "name": "Siła",
     "accusative": "Siłę",
-    "combat": "Obrażenia mieczem, toporem i pięściami, a u niektórych ewolucji także łukiem. Od 50. poziomu postaci około dwie trzecie obrażeń ciosu daje Siła, a resztę broń. Gdy Twoja broń jej nie używa: trochę HP i +1% zasobów z wypraw za każde 50 pkt, najwyżej +10%.",
+    "combat": "Obrażenia mieczem i toporem, a u niektórych ewolucji także łukiem. Im wyższy poziom, tym więcej w ciosie znaczy Siła, a mniej broń: od 50. poziomu postaci Siła daje około dwie trzecie obrażeń. Gdy Twoja broń jej nie używa: trochę HP i +1% zasobów z wypraw za każde 50 pkt, najwyżej +10%.",
     "events": "Odsunięcie głazu, wyważenie wejścia."
   },
   {
     "id": "dexterity",
     "name": "Zręczność",
     "accusative": "Zręczność",
-    "combat": "Obrażenia sztyletem i łukiem. Od 50. poziomu postaci około dwie trzecie obrażeń ciosu daje Zręczność, a resztę broń. Szybkość: ruszasz się wcześniej i do 3 razy częściej. Unik ciosów fizycznych: najwyżej 30%. Od 50. poziomu w pełni czują to tylko ci, dla których Zręczność jest statystyką klasy. Wojownik, Mag i Kleryk mają swoją stałą szybkość. Przebicie pancerza: Twoje ciosy omijają część pancerza celu równą ¾ szansy na unik, najwyżej 22,5%, a u Łucznika całej szansie na unik, najwyżej 30%.",
+    "combat": "Obrażenia sztyletem i łukiem. Im wyższy poziom, tym więcej w ciosie znaczy Zręczność, a mniej broń: od 50. poziomu postaci Zręczność daje około dwie trzecie obrażeń. Szybkość: ruszasz się wcześniej i do 3 razy częściej. Unik ciosów fizycznych: najwyżej 30%. Przebicie pancerza: Twoje ciosy omijają część pancerza celu równą ¾ szansy na unik, najwyżej 22,5%, a u Łucznika całej szansie na unik, najwyżej 30%. Wojownik, Mag i Kleryk od 25. poziomu dostają własną szybkość.",
     "events": "Wspinaczka, rozbrajanie pułapek."
   },
   {
@@ -31,21 +31,21 @@
     "id": "intellect",
     "name": "Intelekt",
     "accusative": "Intelekt",
-    "combat": "Obrażenia kosturem i kropidłem, a u niektórych ewolucji także łukiem. Od 50. poziomu postaci około dwie trzecie obrażeń ciosu daje Intelekt, a resztę broń. Gdy Twoja broń go nie używa: trochę odporności na magię i +1% doświadczenia profesji za każde 50 pkt, najwyżej +10%.",
+    "combat": "Obrażenia kosturem i kropidłem, a u niektórych ewolucji także łukiem. Im wyższy poziom, tym więcej w ciosie znaczy Intelekt, a mniej broń: od 50. poziomu postaci Intelekt daje około dwie trzecie obrażeń. Gdy Twoja broń go nie używa: trochę odporności na magię i +1% doświadczenia profesji za każde 50 pkt, najwyżej +10%.",
     "events": "Odczytywanie run, rozpoznawanie nieznanych materiałów."
   },
   {
     "id": "wisdom",
     "name": "Mądrość",
     "accusative": "Mądrość",
-    "combat": "Od 25. poziomu Twoje ciosy, leczenie i osłony są mocniejsze, z każdym punktem o tyle samo. Maks. mana: 5 za każdy punkt. Niektóre czary leczące (te, które mają Mądrość w opisie) przywracają więcej HP. Mikstury leczenia i many: +1% za każde 20 pkt, najwyżej +50%. Kleryk: odzysk HP po wygranej walce na wyprawie +1% za każde 5 pkt, razem najwyżej 100%. Niektóre przywołańce mają więcej HP.",
+    "combat": "Każdy punkt o tyle samo wzmacnia Twoje ciosy, leczenie i osłony oraz mikstury leczenia i many. Maks. mana: 5 za każdy punkt. Od many zależą osłony z many i HP przywołańców. Kleryk odzyskuje też więcej HP po każdej wygranej walce na wyprawie.",
     "events": "Intencje zwierząt i duchów lasu."
   },
   {
     "id": "perception",
     "name": "Percepcja",
     "accusative": "Percepcję",
-    "combat": "Szansa na trafienie krytyczne: rośnie z każdym punktem. Trafienie krytyczne zadaje o 50% więcej obrażeń, a od 25. poziomu każdy punkt Percepcji jeszcze trochę to podnosi.",
+    "combat": "Szansa na trafienie krytyczne: rośnie z każdym punktem. Trafienie krytyczne zadaje o 50% więcej obrażeń, a każdy punkt Percepcji jeszcze trochę to podnosi.",
     "events": "Ślady, ukryte łupy, zagrożenia."
   },
   {

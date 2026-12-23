@@ -83,7 +83,7 @@ describe('Mana ×2, Mądrość and Zręczność (20.11.2026)', () => {
     const areaId = 'viper-heaps';
     const healing = { count: 3, amount: 0.2, below: 0.4, potions: { 'lesser-healing': 3 } };
     const input = { character, equipped, areaId, healing };
-    // The same character and potions a Bractwo's Zielnik makes stronger.
+    // The same character with stronger potions (`potionPower`).
     const weak = faintChances(input, content);
     const strong = faintChances({ ...input, character: { ...character, potionPower: 0.6 } }, content);
     assert.ok(Object.keys(strong).every((minutes) => strong[minutes] <= weak[minutes] + 1e-12));

@@ -10,7 +10,6 @@ import { describe, test } from 'node:test';
 import { WISE, combatValues, companionValues, evolutionView, isWise, playerCombatant, skillParams, skillText, skillView, skillsView } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 
-// Not a heal with Mądrość in it already („oraz 1 HP za każde 10 Mądrości”).
 const wise = (skill) => isWise(skill.params);
 const character = (form, level, wisdom) => ({
   classId: form.classId,
@@ -46,12 +45,12 @@ describe('what Mądrość adds to a skill, on its card', () => {
     }
   });
 
-  test('without Mądrość, and where the rule does not act yet, the card says the skill\'s own number', () => {
+  test('without Mądrość the card says the skill\'s own number, and from the first level on every point adds to it', () => {
     const [form] = forms;
     const skill = content.skillsById[form.skills.find((id) => wise(content.skillsById[id]))];
     assert.equal(skillView(skill, 5, content, null, 0).effect, skillText(skill.effect, skill, skillParams(skill, 5, content), content));
-    const early = { ...character(form, content.balance.statRule.fromLevel, 200), evolution: null, skills: {} };
-    assert.equal(combatValues(early, [], content).wisdomForce, 0);
+    const early = (wisdom) => combatValues({ ...character(form, 3, wisdom), evolution: null, skills: {} }, [], content).wisdomForce;
+    assert.ok(early(10) > early(0) && early(20) > early(10));
   });
 
   test('a companion\'s cards count with its own Mądrość', () => {

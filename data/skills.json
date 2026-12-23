@@ -148,7 +148,7 @@
     "kind": "sweep",
     "mana": 14,
     "cooldown": 3,
-    "params": { "power": [0.4, 0.6], "category": "magical", "element": "frost", "slow": [0.47, 0.645] }
+    "params": { "power": [0.4, 0.6], "category": "magical", "element": "frost", "slow": [0.46, 0.65] }
   },
   {
     "id": "mana-shield",
@@ -218,7 +218,7 @@
     "weak": "Sama nie leczy ani nie zadaje ciosów.",
     "kind": "buff",
     "mana": 15,
-    "params": { "armor": [0.13, 0.25], "resist": [0.13, 0.25], "damage": [0.06, 0.14], "crowd": 0.5 }
+    "params": { "armor": [0.11, 0.3], "resist": [0.11, 0.3], "damage": [0.055, 0.15], "crowd": 0.5 }
   },
   {
     "id": "backstab",

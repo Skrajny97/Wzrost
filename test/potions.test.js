@@ -462,12 +462,16 @@ describe('potions through the API', () => {
     await set('hp = ?, hp_at = ?', 99999, Date.now());
     assert.deepEqual([(await drink('lesser-healing')).status, (await drink('lesser-healing')).data.error.code], [409, 'full_hp']);
     assert.equal((await drink('lesser-mana')).data.error.code, 'fight_only');
-    const { maxHp } = await character();
+    // A fifth of the HP, and Mądrość's share more of it, as the Statystyki say.
+    const { maxHp, combat } = await character();
+    const restored = Math.round(0.2 * (1 + combat.extra.potions.bonus) * maxHp);
+    assert.ok(restored > Math.round(0.2 * maxHp));
     await set('hp = ?, hp_at = ?', 10, Date.now());
     const healed = await drink('lesser-healing');
     assert.equal(healed.status, 200);
-    assert.equal(healed.data.text, `Postać wypija Mniejszą miksturę leczenia: +${Math.round(0.2 * maxHp)} HP.`);
-    assert.ok(Math.abs(healed.data.character.hp - (10 + Math.round(0.2 * maxHp))) <= 1);
+    const said = Number(healed.data.text.match(/^Postać wypija Mniejszą miksturę leczenia: \+(\d+) HP\.$/)[1]);
+    assert.ok(Math.abs(said - restored) <= 1, `${said} against ${restored}`);
+    assert.ok(Math.abs(healed.data.character.hp - (10 + said)) <= 1);
     assert.equal(healed.data.character.potions[0].count, 4);
 
     const sped = await drink('lesser-speed');
