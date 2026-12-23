@@ -23,8 +23,10 @@
 // (with two allies), how much stronger creatures it stands on explorations
 // alone and with companions (steps of a tenth), the share of the duels won
 // against every other form of the stage, the damage of an attack on the
-// Brama's bosses. One line of numbers a form and variant: the means over the
-// characters and their errors.
+// Brama's bosses; and beside them the share of its duels the judge ends
+// (`judge`) and what the form gives over the one before it on the same
+// character: the duels won against it (`prev`) and how much stronger
+// creatures it stands alone (`step`). One line of numbers a form and variant.
 // Only reads. The repository and its logs are public: only forms and means
 // over at least 3 characters. An error says only where it was.
 // Run by .github/workflows/form-balance.yml.
@@ -214,21 +216,37 @@ function measure({ fighter, index, form, classLevel, variant }) {
   const mates = [lines.warrior, lines.archer].map((id) => asForm(fighter, id, classLevel, variant));
   const plan = playerOf('realistic', one.character.classId, Math.max(30, one.character.level), content, 0).plan;
   const companions = companionsOf(plan, one.character.level, index, content);
+  const from = STAGE === 0 ? null : (content.evolutionsById[form].from ?? BEFORE + classOf(form));
+  const past = from ? asForm(fighter, from, classLevel, variant) : null;
+  let judged = 0;
+  const duel = (attacker, defender, seed) => {
+    const fought = engine.arenaDuel({ attacker, defender, seed: `${SALT}${seed}` }, content, { record: false });
+    if (fought.limit) judged += 1;
+    return SCORE[fought.result];
+  };
   const again = (measured) => mean(Array.from({ length: REPEAT }, (_, time) => measured(time)));
   const whole = bosses.reduce((sum, boss) => sum + boss.weight, 0);
-  return {
+  const lone = again((time) => hardest(one, `lone:${index}:${time}`, []));
+  const seeds = STAGE === 0 ? 4 * REPEAT : REPEAT;
+  const found = {
     solo: again((time) => climb(one, `${index}:${time}`, [])),
     party: again((time) => climb(one, `${index}:${time}`, mates)),
-    lone: again((time) => hardest(one, `lone:${index}:${time}`, [])),
+    lone,
     team: again((time) => hardest(one, `team:${index}:${time}`, companions)),
     duels: mean(rivals.flatMap((id) => {
       const rival = asForm(fighter, id, classLevel, variant);
-      return Array.from({ length: STAGE === 0 ? 4 * REPEAT : REPEAT }, (_, time) => [
-        SCORE[engine.arenaDuel({ attacker: one, defender: rival, seed: `${SALT}duel:${index}:${time}` }, content, { record: false }).result],
-        1 - SCORE[engine.arenaDuel({ attacker: rival, defender: one, seed: `${SALT}duel:${index}:${time}:d` }, content, { record: false }).result],
-      ]).flat();
+      return Array.from({ length: seeds }, (_, time) => [duel(one, rival, `duel:${index}:${time}`), 1 - duel(rival, one, `duel:${index}:${time}:d`)]).flat();
     })),
     boss: bosses.reduce((sum, boss, place) => sum + (boss.weight / whole) * engine.guildBeastFight({ character: one.character, equipped: one.equipped, name: 'x', beast: { monsterId: boss.monsterId, areaId: boss.areaId, level: one.character.level, hp: 1e12, maxHp: 1e12 }, seed: `${SALT}boss:${index}:${place}` }, content).damage, 0),
+  };
+  const judge = judged / (rivals.length * seeds * 2);
+  return {
+    ...found,
+    judge,
+    ...(past && {
+      prev: mean(Array.from({ length: 6 }, (_, time) => [duel(one, past, `prev:${index}:${time}`), 1 - duel(past, one, `prev:${index}:${time}:d`)]).flat()),
+      step: 1.1 ** (lone - hardest(past, `lone:${index}:0`, [])),
+    }),
   };
 }
 
@@ -345,7 +363,7 @@ async function main() {
       if (own.length < LEAST) continue;
       const row = Object.fromEntries(Object.keys(own[0]).map((key) => {
         const values = own.map((one) => one[key]);
-        return [key, Number(mean(values).toFixed(['duels', 'boss'].includes(key) ? 4 : 2))];
+        return [key, Number(mean(values).toFixed(['duels', 'boss', 'judge', 'prev'].includes(key) ? 4 : 2))];
       }));
       console.log(`FB ${JSON.stringify({ stage: STAGE, roster: ROSTER, variant: variant.name, form, ...row })}`);
     }
