@@ -387,12 +387,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // `duel.summonStages` (all stages where the rules name none), 1 outside
   // the duels. A companion's stage is its form's (`formStage`, as it keeps
   // its own look, companionCombatant).
-  // On a boss whose bar many share (`soloBonus` false) the summons of the
-  // Druid's line strike by the share its trait names (`bossShare`,
-  // 23.12.2026): its mana never ends, so on a boss that stands to the end
-  // they struck twice as much as anybody else did.
   const summonShare = (/** @type {any} */ summoner) => {
-    if (!soloBonus && summoner.feat?.bossShare) return summoner.feat.bossShare;
     if (!duel?.summonPower) return 1;
     const stage = summoner.formStage ?? (summoner.evolution ? (content.evolutionsById[summoner.evolution]?.stage ?? 1) : 1);
     return stage <= (duel.summonStages ?? Infinity) ? duel.summonPower : 1;
@@ -2660,7 +2655,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
             const target = /** @type {Unit} */ (pickTarget(actor, front));
             strike(actor, target, t, {
               skill,
-              power: m.charge * stronger * summonShare(actor),
+              power: m.charge * stronger,
               category: 'physical',
               summoned: true,
               stun: true,
@@ -2722,13 +2717,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         // waits twice as long for it, 1 / (1 - slow) times. Only those the
         // sweep hit ("Każdy trafiony"): not one that vanished, blocked or
         // dodged it, or whose summon took the blow, nor one whose Will kept
-        // the slow off (stops). Many foes hit at once are slowed less than a
-        // lone one (`slowMany`, 23.12.2026: 76% put off each move of a whole
-        // group by three of its own).
+        // the slow off (stops).
         if (skill.params.slow && actor.hp > 0) {
           const slowed = hit.filter((/** @type {Unit} */ unit) => unit.hp > 0 && stops(actor, unit));
-          const slow = hit.length > 1 ? (skill.params.slowMany ?? skill.params.slow) : skill.params.slow;
-          const delay = slow / (1 - slow);
+          const delay = skill.params.slow / (1 - skill.params.slow);
           for (const unit of slowed) unit.next += delay * unit.interval;
           if (slowed.length > 0) {
             const one = slowed.length === 1;
@@ -3049,10 +3041,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // Drużyna, nor in the players' duels (the Arena, the guild wars), whose
   // foes are players, nor on the Postrach Krainy and the Bestia Gildii
   // (`soloBonus` false, 1407 B: „bez Bestii Gildii. Samotność działa na
-  // wyprawach i w Wieżach, czyli tam, skąd przyszła skarga”); since
-  // 23.12.2026 on these at a part of it (`soloShare.bosses`), as against
-  // players, the damage alone: with none of it the healing forms struck a
-  // boss at half of what the other forms of their stage did.
+  // wyprawach i w Wieżach, czyli tam, skąd przyszła skarga”).
   //
   // Leczenie razi (the trait's `aloneSmite`, 1487 B) and Ciosy leczą
   // (`aloneSteal`, 1489 B, 4.12.2026: the form heals by that share of what
@@ -3067,14 +3056,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // give them (`duel.solo`, pvp-arena.js duelRules: a quarter since 1709 A,
   // 12.12.2026; never before), the fight's opening line naming that share
   // and its foes, not creatures (aloneDuel…). Draws no random numbers.
-  const aloneShare = soloBonus ? 1 : (balance.combat.soloShare?.bosses ?? 0);
-  for (const unit of evolving && aloneShare > 0 ? units : NO_SKILLS) {
+  for (const unit of evolving && soloBonus ? units : NO_SKILLS) {
     const alone = unit.feat?.alone ?? 0;
     const smites = unit.feat?.aloneSmite ?? 0;
     const steals = unit.feat?.aloneSteal ?? 0;
     if (!alone && !smites && !steals) continue;
     const players = units.some((other) => other.side !== unit.side && other.isPlayer);
-    const share = players ? (duel?.solo ?? 0) : aloneShare;
+    const share = players ? (duel?.solo ?? 0) : 1;
     if (!share) continue;
     const mates = units.filter((other) => other !== unit && other.side === unit.side);
     const lone = mates.length === 0;
@@ -3082,8 +3070,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // companion's share is the companions' (#416), as the character's beside
     // its companions.
     const others = mates.filter((other) => other.isPlayer).length - (unit.companion ? 1 : 0);
-    // On a boss with a shared bar only the damage, not what heals.
-    const part = soloBonus ? (lone ? 1 : (balance.combat.soloShare?.[others > 0 ? 'players' : 'companions'] ?? 0)) * share : 0;
+    const part = (lone ? 1 : (balance.combat.soloShare?.[others > 0 ? 'players' : 'companions'] ?? 0)) * share;
     if (lone) unit.aloneBonus = alone * share;
     unit.soloSmite = smites * part;
     unit.aloneSteal = steals * part;

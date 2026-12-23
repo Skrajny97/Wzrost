@@ -78,7 +78,7 @@
     "name": "Frost Gust",
     "style": "area",
     "description": "An icy wind lashes every enemy and slows their every move.",
-    "effect": "A frost spell on all enemies deals {power%} damage. It slows those hit: a single enemy by {slow%}, several by {slowMany%}.",
+    "effect": "A frost spell on all enemies deals {power%} damage. Every enemy hit is slowed by {slow%}.",
     "brief": "Frost lashes every enemy and slows them down.",
     "strong": "Best when there are many enemies.",
     "weak": "Deals little damage to a single enemy."
