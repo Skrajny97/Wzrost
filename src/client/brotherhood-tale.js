@@ -5,14 +5,14 @@
 //   chapter: broken where the chapter is read (a tap reads it again),
 //   glowing where the chapter is the next, brighter still with sparks once
 //   the master will tell it, dim before its hearts;
-// - the chapter is read on its scroll (the drawn one where it is there)
-//   with its illustration;
+// - the chapter is read on a scroll like the narrator's, with its
+//   illustration;
 // - told for the first time („Posłuchaj”), its seal drops in, trembles and
 //   bursts in a flash and sparks, and the scroll unrolls with the chapter,
 //   sentence by sentence. A tap skips to the end; with the game's animations
 //   off the scroll is simply there.
 
-import { itemSprite, taleArt, taleScrollDrawn } from './art.js';
+import { itemSprite, taleArt } from './art.js';
 import { h } from './dom.js';
 import { t } from './i18n.js';
 import { motionOn } from './motion.js';
@@ -23,6 +23,9 @@ import { rewardGoodArt } from './goods.js';
 // unrolls, or at once when the chapter is only read again.
 const CLAIM_START = 2.3;
 const READ_START = 0.45;
+// A chapter's illustration: its own width, and the most of the page it takes.
+const PICTURE_WIDTH = 160;
+const PICTURE_MOST = 480;
 
 // A brotherhood's seal: its picture, or a disc in its colour while the
 // picture is not there.
@@ -114,7 +117,7 @@ export function showChapter(master, chapter, { claim = false } = {}) {
       ),
       gift.item && h('li', { vars: { '--rarity': gift.item.color } }, itemSprite({ base: gift.item.base }), h('span', { class: 'item-name', text: gift.item.name })),
     );
-  const close = h('button', { type: 'button', class: 'button button--world tale-show-close', text: claim ? t('Dalej') : t('Zamknij') });
+  const close = h('button', { type: 'button', class: 'button narrator-next tale-show-close', text: claim ? t('Dalej') : t('Zamknij') });
   const scene = h(
     'div',
     { class: `tale-show tale--${brotherhood}${claim ? ' tale-show--claim' : ''}`, role: 'dialog', 'aria-modal': 'true', 'aria-label': chapter.title, vars: { '--lines': String(lines.length) } },
@@ -124,11 +127,11 @@ export function showChapter(master, chapter, { claim = false } = {}) {
     claim && h('div', { class: 'tale-show-flash', 'aria-hidden': 'true' }),
     h(
       'div',
-      { class: `tale-show-scroll${taleScrollDrawn() ? ' tale-show-scroll--art' : ''}` },
-      h('span', { class: 'tale-show-rod tale-show-rod--top', 'aria-hidden': 'true' }),
+      { class: 'tale-show-scroll' },
+      h('span', { class: 'narrator-rod', 'aria-hidden': 'true' }),
       h(
         'div',
-        { class: 'tale-show-paper' },
+        { class: 'tale-show-paper narrator-sheet' },
         h('p', { class: 'tale-show-number', text: t('Rozdział {index} z {count}', { index: chapter.index + 1, count: master.chapters }) }),
         h('h2', { class: 'tale-show-title', text: chapter.title }),
         picture && h('div', { class: 'tale-show-picture' }, picture),
@@ -140,11 +143,21 @@ export function showChapter(master, chapter, { claim = false } = {}) {
         given,
         close,
       ),
-      h('span', { class: 'tale-show-rod tale-show-rod--bottom', 'aria-hidden': 'true' }),
+      h('span', { class: 'narrator-rod', 'aria-hidden': 'true' }),
     ),
   );
   if (!motionOn()) scene.classList.add('tale-show--done');
   document.body.append(scene);
+  // The illustration as large as the paper has room for in whole pixels of
+  // the screen, so that each of its own is as large as the others.
+  const fit = () => {
+    if (!picture) return;
+    const frame = picture.parentElement;
+    const step = Math.max(1, Math.floor((Math.min(frame.clientWidth, PICTURE_MOST) * devicePixelRatio) / PICTURE_WIDTH));
+    picture.style.width = `${(PICTURE_WIDTH * step) / devicePixelRatio}px`;
+  };
+  fit();
+  addEventListener('resize', fit);
   close.focus({ preventScroll: true });
   return new Promise((resolve) => {
     const finish = () => scene.classList.add('tale-show--done');
@@ -154,6 +167,7 @@ export function showChapter(master, chapter, { claim = false } = {}) {
     const end = () => {
       clearTimeout(timer);
       document.removeEventListener('keydown', key);
+      removeEventListener('resize', fit);
       scene.remove();
       resolve();
     };
