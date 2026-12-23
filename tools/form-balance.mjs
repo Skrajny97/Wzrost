@@ -1,0 +1,417 @@
+// The forms against one another, once and as a whole (the author,
+// 23.12.2026: „te statystyki i balans zrób raz a porządnie” and „klasy na tym
+// samym stopniu ewolucji miały mniej więcej balans na tym samym eq i
+// warunkach”): the same characters in the same gear as every form of a stage,
+// wherever one plays, with the game's numbers and with those proposed.
+//   STAGE=0..5   0: the five classes before their first evolution;
+//   ROSTER=real  the live game's characters of the stage; the fourth and the
+//                fifth, where hardly anyone is, those of the third grown to
+//                class levels of theirs, their gear with them;
+//   ROSTER=model the realistic players of tools/difficulty-sim.mjs;
+//   SALT         other fights with the same characters.
+// tools/form-balance.json: `bosses`, the Brama's by their kinds with how
+// often each comes; `variants`, each { name, spreads, blow, times, set }:
+// the suggested spread by form („S7V3”) or by class before its evolution
+// („class:mage”), a form's blow as many times as strong, places in the data
+// (tools/proposal-variants.mjs) times a number or set to a value; with
+// `each` the change is made to one form at a time, all others as in the
+// variant `on` (default the first).
+// Measured: the highest floor of the Wieża Solo and of the Wieża Przymierzy
+// (with two allies), how much stronger creatures it stands on explorations
+// alone and with companions (steps of a tenth), the share of the duels won
+// against every other form of the stage, the damage of an attack on the
+// Brama's bosses. One line of numbers a form and variant: the means over the
+// characters and their errors.
+// Only reads. The repository and its logs are public: only forms and means
+// over at least 3 characters. An error says only where it was.
+// Run by .github/workflows/form-balance.yml.
+
+import { readFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { Worker, isMainThread, parentPort } from 'node:worker_threads';
+
+import * as engine from '../src/engine/index.js';
+import { companionsOf, playerOf } from './difficulty-sim.mjs';
+import { evolvedSkills } from './evolution-sim.mjs';
+import { put } from './proposal-variants.mjs';
+import { areaForLevel, typicalCharacter } from './simulate.mjs';
+import { loadData } from './validate-data.mjs';
+
+const STAGE = Number(process.env.STAGE ?? 3);
+const ROSTER = process.env.ROSTER ?? 'model';
+const MANY = Number(process.env.MANY ?? 12);
+const SALT = process.env.SALT ?? '';
+const REPEAT = Number(process.env.REPEAT ?? 3);
+const LEAST = 3;
+const DAY = 24 * 3600000;
+const { bosses, variants } = JSON.parse(readFileSync(new URL(process.env.PLAN ?? 'form-balance.json', import.meta.url), 'utf8'));
+const chosen = process.env.VARIANTS ? variants.filter((one) => process.env.VARIANTS.split(',').includes(one.name)) : variants;
+
+function stop(error) {
+  const places = String(error?.stack ?? '').match(/(?:tools|src)\/[\w./-]+\.m?js:\d+/g) ?? [];
+  console.log(`stopped: ${error?.name ?? 'error'} at ${places.slice(0, 5).join(', ') || 'an unknown place'}`);
+  process.exit(1);
+}
+process.on('uncaughtException', stop);
+process.on('unhandledRejection', stop);
+
+const plain = engine.buildContent(loadData());
+let content = plain;
+const mean = (values) => values.reduce((sum, one) => sum + one, 0) / values.length;
+const stageOf = (formId) => {
+  let stage = 0;
+  for (let form = formId ? plain.evolutionsById[formId] : null; form; form = form.from ? plain.evolutionsById[form.from] : null) stage += 1;
+  return stage;
+};
+const BEFORE = 'class:';
+const formsAt = (stage) => (stage === 0 ? plain.classes.map((one) => BEFORE + one.id) : plain.evolutions.filter((form) => stageOf(form.id) === stage).map((form) => form.id));
+const classOf = (form) => (form.startsWith(BEFORE) ? form.slice(BEFORE.length) : plain.evolutionsById[form].classId);
+const nameOf = (form) => plain.evolutionsById[form]?.name ?? plain.classesById[classOf(form)].name;
+
+// --- A variant of the game ---------------------------------------------------
+
+const times = (value, by) => (Array.isArray(value) ? value.map((one) => times(one, by)) : typeof value === 'number' ? Math.round(value * by * 10000) / 10000 : value);
+function at(data, path) {
+  const [head, ...rest] = path.split('.');
+  const [kind, id] = head.split(':');
+  const own = { skill: () => data.evolutions.skills.find((one) => one.id === id) ?? data.skills.find((one) => one.id === id), trait: () => data.evolutions.evolutions.find((one) => one.id === id)?.trait, form: () => data.evolutions.evolutions.find((one) => one.id === id), class: () => data.classes.find((one) => one.id === id) }[kind];
+  let value = own ? own() : data[head];
+  if (kind === 'trait' || (kind === 'skill' && !['cooldown', 'once', 'mana'].includes(rest[0]))) value = value?.params;
+  for (const key of rest) value = value?.[key];
+  return value;
+}
+// The blows of the forms, each its own number, so that a changed one does
+// not pass to the forms after it.
+function blowsOf(data, blow) {
+  for (const form of data.evolutions.evolutions) form.weaponDamage = Math.round(engine.weaponShareOf(form.id, plain) * (blow[form.id] ?? 1) * 10000) / 10000;
+}
+let made = null;
+const strengths = new Map();
+function dataOf({ variant, form }) {
+  const data = loadData();
+  const list = variant.each ? [variants.find((one) => one.name === (variant.on ?? variants[0].name)), variant.each] : [variant];
+  const blow = {};
+  const own = (text) => text.replaceAll('*', form);
+  for (const one of list) {
+    for (const [id, by] of Object.entries(one.blow ?? {})) blow[own(id)] = (blow[own(id)] ?? 1) * by;
+    for (const [path, value] of Object.entries(one.set ?? {})) put(data, own(path), value);
+    for (const [path, by] of Object.entries(one.times ?? {})) if (at(data, own(path)) !== undefined) put(data, own(path), times(at(data, own(path)), by));
+  }
+  if (Object.keys(blow).length > 0) blowsOf(data, blow);
+  return data;
+}
+function use(job) {
+  const key = job.variant.each ? `${job.variant.name}|${job.form}` : job.variant.name;
+  if (made?.key === key) return;
+  made = { key, job };
+  strengths.clear();
+  content = engine.buildContent(dataOf(job));
+}
+const LETTERS = { S: 'strength', Z: 'dexterity', V: 'vitality', E: 'endurance', I: 'intellect', M: 'wisdom', P: 'perception', W: 'will' };
+const spreadOf = (text) => Object.fromEntries([...text.matchAll(/([A-Z])(\d+)/g)].map(([, letter, part]) => [LETTERS[letter], Number(part)]));
+// The spread a variant gives a form: its own, or that of the form before it
+// up to one that lives by other stats.
+function spreadFor(formId, variant) {
+  const { spreads } = variant.each ? variants.find((one) => one.name === (variant.on ?? variants[0].name)) : variant;
+  if (!spreads) return null;
+  if (formId.startsWith(BEFORE)) return spreads[formId] ? spreadOf(spreads[formId]) : null;
+  for (let form = plain.evolutionsById[formId]; form; form = form.from ? plain.evolutionsById[form.from] : null) {
+    if (spreads[form.id]) return spreadOf(spreads[form.id]);
+    if (form.autoPoints) return null;
+  }
+  return null;
+}
+
+// --- A character as a form ------------------------------------------------------
+
+const orderOf = (key) => {
+  const auto = engine.autoPointsOf(key, plain);
+  const taken = Object.keys(auto).filter((stat) => stat !== 'vitality').sort((a, b) => auto[b] - auto[a] || plain.statIds.indexOf(a) - plain.statIds.indexOf(b));
+  return [...taken, ...plain.statIds.filter((stat) => stat !== 'vitality' && !taken.includes(stat))];
+};
+function asForm({ character: own, equipped }, formId, classLevel, variant) {
+  const classId = classOf(formId);
+  const form = formId.startsWith(BEFORE) ? null : content.evolutionsById[formId];
+  const key = engine.gearKey(classId, form?.id, content);
+  const [from, to] = [orderOf(engine.gearKey(own.classId, own.evolution, content)), orderOf(key)];
+  const stat = Object.fromEntries(from.map((id, index) => [id, to[index]]));
+  const { evolution: _was, ...kept } = own;
+  const character = { ...kept, classId, ...(form && { evolution: form.id }), classLevel, position: content.classesById[classId].position, skills: form ? evolvedSkills(form, classLevel, content) : typicalCharacter(classId, own.level, content).character.skills, points: {} };
+  character.points = engine.autoDistribute(character, content);
+  const weights = spreadFor(formId, variant);
+  if (weights) {
+    const all = Object.values(character.points).reduce((sum, one) => sum + one, 0);
+    const parts = Object.values(weights).reduce((sum, one) => sum + one, 0);
+    character.points = Object.fromEntries(Object.entries(weights).map(([id, part]) => [id, Math.floor((all * part) / parts)]));
+    character.points[Object.keys(weights)[0]] += all - Object.values(character.points).reduce((sum, one) => sum + one, 0);
+  }
+  return {
+    character,
+    name: 'x',
+    equipped: equipped.map((item) => {
+      const fit = engine.regearItem(item, key, content) ?? item;
+      return { ...fit, affixes: (fit.affixes ?? []).map((affix) => (stat[affix.stat] ? { ...affix, stat: stat[affix.stat] } : affix)) };
+    }),
+  };
+}
+
+// --- The measures ------------------------------------------------------------------
+
+const champion = (floor) => engine.towerFloor(floor, content).encounter.champion === true;
+const enter = (one, floor, seed, partners) => engine.towerFight({ character: one.character, equipped: one.equipped, name: 'x', floor, seed, ...(partners.length > 0 && { partners }) }, content).result === 'success';
+function climb(one, tag, partners) {
+  const wins = (floor) => {
+    for (let attempt = 0; attempt < (champion(floor) ? 6 : 2); attempt++) if (enter(one, floor, `${SALT}tower:${tag}:${floor}:${attempt}`, partners)) return true;
+    return false;
+  };
+  let floor = Math.max(1, one.character.level - 40 - content.towers.firstFloorLevel + 1);
+  while (floor > 1 && (champion(floor) || !wins(floor))) floor = Math.max(1, floor - 7);
+  let top = floor;
+  while (top < floor + 700 && wins(top)) top += 1;
+  return top - 1;
+}
+// The game with the creatures of the newest place `k` steps of a tenth
+// stronger (balance.challenge.strength).
+function stronger(k) {
+  if (!strengths.has(k)) {
+    const data = dataOf(made.job);
+    const by = 0.3 * 1.1 ** k;
+    data.balance.challenge.strength = { ...data.balance.challenge.strength, fromLevel: STAGE === 0 ? 5 : 30, damage: by, hp: by };
+    if (strengths.size > 40) strengths.clear();
+    strengths.set(k, engine.buildContent(data));
+  }
+  return strengths.get(k);
+}
+function explore(one, k, seed, companions) {
+  const game = stronger(k);
+  const area = areaForLevel(one.character.level, game);
+  const place = game.areasById[area.id] ? game : { ...game, areasById: { ...game.areasById, [area.id]: area } };
+  const hp = engine.playerCombatant({ character: one.character, equipped: one.equipped, name: 'x' }, game).maxHp;
+  return engine.simulateHunt({ character: one.character, equipped: one.equipped, hp, name: 'x', areaId: area.id, minutes: 240, seed: `${SALT}${seed}`, companions }, place).result !== 'fainted';
+}
+function hardest(one, tag, companions) {
+  let [low, high] = [0, 40];
+  while (high - low > 1) {
+    const middle = (low + high) >> 1;
+    if ([0, 1, 2, 3].filter((time) => explore(one, middle, `${tag}:${time}`, companions)).length >= 2) low = middle;
+    else high = middle;
+  }
+  return low;
+}
+const SCORE = { win: 1, draw: 0.5, loss: 0 };
+
+function measure({ fighter, index, form, classLevel, variant }) {
+  use({ variant, form });
+  const one = asForm(fighter, form, classLevel, variant);
+  const rivals = formsAt(STAGE).filter((id) => id !== form);
+  const lines = { warrior: formsAt(STAGE).filter((id) => classOf(id) === 'warrior').at(-1), archer: formsAt(STAGE).find((id) => classOf(id) === 'archer') };
+  const mates = [lines.warrior, lines.archer].map((id) => asForm(fighter, id, classLevel, variant));
+  const plan = playerOf('realistic', one.character.classId, Math.max(30, one.character.level), content, 0).plan;
+  const companions = companionsOf(plan, one.character.level, index, content);
+  const again = (measured) => mean(Array.from({ length: REPEAT }, (_, time) => measured(time)));
+  const whole = bosses.reduce((sum, boss) => sum + boss.weight, 0);
+  return {
+    solo: again((time) => climb(one, `${index}:${time}`, [])),
+    party: again((time) => climb(one, `${index}:${time}`, mates)),
+    lone: again((time) => hardest(one, `lone:${index}:${time}`, [])),
+    team: again((time) => hardest(one, `team:${index}:${time}`, companions)),
+    duels: mean(rivals.flatMap((id) => {
+      const rival = asForm(fighter, id, classLevel, variant);
+      return Array.from({ length: STAGE === 0 ? 4 * REPEAT : REPEAT }, (_, time) => [
+        SCORE[engine.arenaDuel({ attacker: one, defender: rival, seed: `${SALT}duel:${index}:${time}` }, content, { record: false }).result],
+        1 - SCORE[engine.arenaDuel({ attacker: rival, defender: one, seed: `${SALT}duel:${index}:${time}:d` }, content, { record: false }).result],
+      ]).flat();
+    })),
+    boss: bosses.reduce((sum, boss, place) => sum + (boss.weight / whole) * engine.guildBeastFight({ character: one.character, equipped: one.equipped, name: 'x', beast: { monsterId: boss.monsterId, areaId: boss.areaId, level: one.character.level, hp: 1e12, maxHp: 1e12 }, seed: `${SALT}boss:${index}:${place}` }, content).damage, 0),
+  };
+}
+
+if (!isMainThread) {
+  parentPort.on('message', (job) => {
+    if (!job) return process.exit(0);
+    try {
+      parentPort.postMessage({ key: job.key, out: measure(job) });
+    } catch (error) {
+      const places = String(error?.stack ?? '').match(/(?:tools|src)\/[\w./-]+\.m?js:\d+/g) ?? [];
+      parentPort.postMessage({ key: job.key, failed: places.slice(0, 5).join(', ') });
+    }
+  });
+}
+
+async function run(jobs) {
+  const out = new Map();
+  let failed = null;
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.max(1, Math.min(Number(process.env.THREADS ?? availableParallelism()), jobs.length)) }, () => new Promise((done, broken) => {
+      const worker = new Worker(fileURLToPath(import.meta.url));
+      const give = () => worker.postMessage(next < jobs.length ? { ...jobs[next], key: next++ } : null);
+      worker.on('message', ({ key, out: result, failed: places }) => {
+        if (places !== undefined) failed ??= places;
+        else out.set(key, result);
+        give();
+      });
+      worker.on('error', broken);
+      worker.on('exit', done);
+      give();
+    })),
+  );
+  if (failed !== null) console.log(`stopped: some fights failed at ${failed}`);
+  return jobs.map((_, index) => out.get(index));
+}
+
+// --- The characters ---------------------------------------------------------------
+
+const LEVELS = { 0: [14, 20, 27, 34, 41, 48], 1: [55, 66, 80], 2: [93, 118, 150], 3: [178, 215, 262], 4: [285, 310, 340], 5: [362, 395, 430] };
+const CLASS_LEVELS = { 4: [306, 325, 350, 385], 5: [406, 430, 460, 495] };
+// The model's level at a class level, between its points.
+const PACE = Array.from({ length: 50 }, (_, step) => (step + 1) * 10).map((level) => [typicalCharacter('mage', level, plain).character.classLevel, level]);
+const levelAt = (classLevel) => {
+  const next = PACE.findIndex(([one]) => one >= classLevel);
+  if (next <= 0) return PACE.at(next)[1];
+  const [[a, x], [b, y]] = [PACE[next - 1], PACE[next]];
+  return x + ((y - x) * (classLevel - a)) / Math.max(1, b - a);
+};
+// A character grown to a class level: as many levels above or below the
+// model's as it is now, its gear as much higher, every number of it by the
+// budget of its level.
+function grown({ character, equipped }, classLevel) {
+  const ahead = Math.max(-30, Math.min(30, character.level - levelAt(character.classLevel)));
+  const level = Math.min(plain.balance.progression.maxLevel, Math.round(levelAt(classLevel) + ahead));
+  const by = level - character.level;
+  const base = (one) => engine.budget(one, plain.rarities[0].budget, plain.balance);
+  const scaled = (value, share) => (value === undefined ? undefined : Math.round(value * share));
+  return {
+    character: { ...character, level, classLevel },
+    equipped: equipped.map((item) => {
+      const next = Math.max(1, (item.level ?? 1) + by);
+      const share = base(next) / base(item.level ?? 1);
+      const affixes = engine.affixShare(item.level ?? 1, item.rarity ?? 'rare', plain);
+      const more = affixes > 0 ? engine.affixShare(next, item.rarity ?? 'rare', plain) / affixes : share;
+      return {
+        ...item,
+        level: next,
+        ...(item.damage && { damage: { min: scaled(item.damage.min, share), max: scaled(item.damage.max, share) } }),
+        ...(item.armor !== undefined && { armor: scaled(item.armor, share) }),
+        ...(item.implicit && { implicit: { ...item.implicit, value: scaled(item.implicit.value, share) } }),
+        affixes: (item.affixes ?? []).map((affix) => ({ ...affix, value: scaled(affix.value, more) })),
+      };
+    }),
+  };
+}
+
+async function main() {
+  const started = performance.now();
+  let people;
+  if (ROSTER === 'real') {
+    const all = (await live()).filter((one) => (STAGE > 3 ? one.stage >= 3 : one.stage === STAGE)).sort((a, b) => a.fighter.character.classLevel - b.fighter.character.classLevel);
+    const some = all.length <= MANY ? all : Array.from({ length: MANY }, (_, place) => all[Math.floor(((place + 0.5) * all.length) / MANY)]);
+    people = some.map(({ fighter }, place) => {
+      if (STAGE <= 3) return { fighter, classLevel: fighter.character.classLevel };
+      const classLevel = Math.max(CLASS_LEVELS[STAGE][place % CLASS_LEVELS[STAGE].length], fighter.character.classLevel);
+      return { fighter: grown(fighter, classLevel), classLevel };
+    });
+  } else {
+    people = Array.from({ length: MANY }, (_, place) => {
+      const level = LEVELS[STAGE][place % LEVELS[STAGE].length];
+      const one = playerOf('realistic', plain.classes[place % 5].id, level, plain, Math.floor(place / LEVELS[STAGE].length));
+      return { fighter: { character: one.character, equipped: one.equipped }, classLevel: one.character.classLevel };
+    });
+  }
+  const forms = formsAt(STAGE);
+  console.log(`=== formy ${ROSTER} etap ${STAGE}, postaci ${people.length}`);
+  if (people.length < LEAST) return console.log('  (za mało postaci)');
+  const jobs = chosen.flatMap((variant) => forms.flatMap((form) => people.map(({ fighter, classLevel }, index) => ({ fighter, index, form, classLevel, variant }))));
+  const out = await run(jobs);
+  // The damage on a boss against the mean of the stage's forms on the same
+  // character, of the variant itself or of the one it changes a form of.
+  const bossOf = (variant, index) => {
+    const of = variant.each ? (chosen.find((one) => one.name === (variant.on ?? variants[0].name)) ?? variant) : variant;
+    return mean(jobs.flatMap((job, place) => (job.variant === of && job.index === index && out[place] ? [out[place].boss] : [])));
+  };
+  const means = new Map(chosen.flatMap((variant) => people.map((_, index) => [`${variant.name}|${index}`, bossOf(variant, index)])));
+  jobs.forEach((job, place) => {
+    if (out[place]) out[place].boss /= means.get(`${job.variant.name}|${job.index}`);
+  });
+  for (const variant of chosen) {
+    for (const form of forms) {
+      const own = jobs.flatMap((job, place) => (job.variant === variant && job.form === form && out[place] ? [out[place]] : []));
+      if (own.length < LEAST) continue;
+      const row = Object.fromEntries(Object.keys(own[0]).map((key) => {
+        const values = own.map((one) => one[key]);
+        return [key, Number(mean(values).toFixed(['duels', 'boss'].includes(key) ? 4 : 2))];
+      }));
+      console.log(`FB ${JSON.stringify({ stage: STAGE, roster: ROSTER, variant: variant.name, form, ...row })}`);
+    }
+  }
+  console.log(`  (${Math.round((performance.now() - started) / 1000)} s)`);
+}
+
+// The live game's characters seen in the last two weeks.
+async function live() {
+  const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
+  const account = String(process.env.CLOUDFLARE_ACCOUNT_ID ?? '').trim();
+  if (!token || !account) throw new Error('no access');
+  const ask = async (address, init = {}) => {
+    for (let attempt = 1; ; attempt++) {
+      const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}${address}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+      const answer = await response.json().catch(() => null);
+      await new Promise((done) => setTimeout(done, response.status === 429 && attempt < 8 ? 15000 : 400));
+      if (response.status === 200) return answer;
+      if (response.status !== 429 || attempt >= 8) throw new Error('no answer');
+    }
+  };
+  const base = ((await ask('/d1/database?name=wzrost'))?.result ?? []).find((one) => one.name === 'wzrost')?.uuid;
+  if (!base) throw new Error('no database');
+  const select = async (text, params) => (await ask(`/d1/database/${base}/query`, { method: 'POST', body: JSON.stringify({ sql: text, params }) }))?.result?.[0]?.results ?? [];
+  const parse = (text, fallback) => {
+    try {
+      return JSON.parse(String(text ?? '')) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  };
+  const rows = await select(
+    `SELECT id, class_id, level, xp, class_level, class_xp, bonus_points, skills, evolution, professions, core
+     FROM characters WHERE role = 'player' AND ${STAGE === 0 ? 'evolution IS NULL AND level >= 12' : 'evolution IS NOT NULL'} AND seen_at > ?`,
+    [Date.now() - 14 * DAY],
+  );
+  const byId = new Map();
+  for (const row of rows) {
+    if (row.evolution && !plain.evolutionsById[row.evolution]) continue;
+    const stored = parse(row.core, {});
+    const absorbed = (Array.isArray(stored.absorbed) ? stored.absorbed : []).filter((artifact) => engine.knownArtifact(artifact, plain));
+    byId.set(row.id, {
+      stage: stageOf(row.evolution),
+      fighter: {
+        character: {
+          classId: row.class_id,
+          level: row.level,
+          xp: row.xp,
+          classLevel: row.class_level,
+          classXp: row.class_xp,
+          points: {},
+          bonusPoints: row.bonus_points ?? 0,
+          skills: parse(row.skills, {}),
+          ...(row.evolution && { evolution: row.evolution }),
+          professions: parse(row.professions, {}),
+          ...(absorbed.length > 0 && { core: { absorbed, gem: typeof stored.gem === 'string' ? stored.gem : null } }),
+        },
+        equipped: [],
+      },
+    });
+  }
+  const ids = [...byId.keys()];
+  for (let start = 0; start < ids.length; start += 50) {
+    const batch = ids.slice(start, start + 50);
+    const worn = await select(`SELECT character_id AS c, slot, data FROM items WHERE slot IS NOT NULL AND character_id IN (${batch.map(() => '?').join(', ')})`, batch);
+    for (const item of worn) {
+      const data = parse(item.data, null);
+      if (data) byId.get(item.c)?.fighter.equipped.push({ id: `${start}`, equippedSlot: item.slot, ...data });
+    }
+  }
+  return [...byId.values()];
+}
+
+if (isMainThread) await main();

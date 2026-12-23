@@ -1,0 +1,160 @@
+{
+ "$comment": "The plan of tools/form-balance.mjs: the Brama's bosses by their kinds (gate.pool) with how often each comes, and the variants measured.",
+ "bosses": [
+  {
+   "monsterId": "rainbow",
+   "areaId": "eternal-dawn",
+   "weight": 0.0459
+  },
+  {
+   "monsterId": "planetnik",
+   "areaId": "boar-thicket",
+   "weight": 0.0459
+  },
+  {
+   "monsterId": "drowned-maiden",
+   "areaId": "drowned-forest",
+   "weight": 0.0459
+  },
+  {
+   "monsterId": "wisp",
+   "areaId": "raven-hollows",
+   "weight": 0.0459
+  },
+  {
+   "monsterId": "plague-maiden",
+   "areaId": "rotting-logs",
+   "weight": 0.0459
+  },
+  {
+   "monsterId": "veles",
+   "areaId": "veles-court",
+   "weight": 0.0459
+  },
+  {
+   "monsterId": "koschei",
+   "areaId": "koschei-castle",
+   "weight": 0.0459
+  },
+  {
+   "monsterId": "turon",
+   "areaId": "veles-court",
+   "weight": 0.0424
+  },
+  {
+   "monsterId": "aurochs",
+   "areaId": "glade-heart",
+   "weight": 0.0424
+  },
+  {
+   "monsterId": "bayun",
+   "areaId": "koschei-castle",
+   "weight": 0.0424
+  },
+  {
+   "monsterId": "indrik",
+   "areaId": "gate-of-nav",
+   "weight": 0.0424
+  },
+  {
+   "monsterId": "hen-leg-hut",
+   "areaId": "baba-yaga-hut",
+   "weight": 0.0444
+  },
+  {
+   "monsterId": "resin-golem",
+   "areaId": "resin-pinewood",
+   "weight": 0.0444
+  },
+  {
+   "monsterId": "bastion",
+   "areaId": "white-city",
+   "weight": 0.0444
+  },
+  {
+   "monsterId": "heartwood",
+   "areaId": "bottomless-hollow",
+   "weight": 0.0444
+  },
+  {
+   "monsterId": "crocodile",
+   "areaId": "drowned-forest",
+   "weight": 0.0444
+  },
+  {
+   "monsterId": "anglerfish",
+   "areaId": "sea-caves",
+   "weight": 0.0444
+  },
+  {
+   "monsterId": "snake-maiden",
+   "areaId": "serpent-springs",
+   "weight": 0.0444
+  },
+  {
+   "monsterId": "octopus",
+   "areaId": "green-oak",
+   "weight": 0.0444
+  },
+  {
+   "monsterId": "pseudoscorpion",
+   "areaId": "frozen-caves",
+   "weight": 0.0324
+  },
+  {
+   "monsterId": "diving-beetle",
+   "areaId": "leech-pools",
+   "weight": 0.0315
+  },
+  {
+   "monsterId": "millipede",
+   "areaId": "fern-thicket",
+   "weight": 0.0315
+  },
+  {
+   "monsterId": "nightingale-robber",
+   "areaId": "mossy-dell",
+   "weight": 0.0294
+  },
+  {
+   "monsterId": "griffin",
+   "areaId": "stone-throne",
+   "weight": 0.0294
+  }
+ ],
+ "variants": [
+  {
+   "name": "today"
+  },
+  {
+   "name": "base",
+   "spreads": {
+    "class:warrior": "S4V6",
+    "class:archer": "Z4V6",
+    "class:mage": "I4V6",
+    "class:cleric": "I4V6",
+    "class:shadow": "Z4V6",
+    "barbarian": "S7V3",
+    "guardian": "S6V4",
+    "sniper": "Z7V2P1",
+    "storm-archer": "I7V2P1",
+    "elementalist": "I4V4M2",
+    "ice-lord": "I4V4M2",
+    "arcanist": "I4V4M2",
+    "assassin": "Z7V2P1",
+    "poisoner": "Z6V4",
+    "necromancer": "I7V2P1",
+    "night-dancer": "Z7V2P1"
+   }
+  },
+  {
+   "name": "blow",
+   "on": "base",
+   "each": {
+    "blow": {
+     "*": 1.1
+    }
+   }
+  }
+ ]
+}
