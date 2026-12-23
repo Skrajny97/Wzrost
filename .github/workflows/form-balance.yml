@@ -30,6 +30,9 @@ on:
       rosters:
         description: Only these characters, a list as ["real"]
         default: ''
+      rules:
+        description: game for the rules of the live game (main) in place of the draft's
+        default: ''
 
 permissions:
   contents: read
@@ -52,7 +55,11 @@ jobs:
       - run: npm ci
       # The draft's rules, not in the game yet, in this copy alone.
       - name: Szkic zasad
-        run: if [ -f tools/form-balance.patch ]; then git apply tools/form-balance.patch; fi
+        env:
+          RULES: ${{ inputs.rules }}
+        run: |
+          if [ "$RULES" = game ]; then git fetch --depth 1 origin main && git checkout FETCH_HEAD -- src data
+          elif [ -f tools/form-balance.patch ]; then git apply tools/form-balance.patch; fi
       - name: Formy obok siebie
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
