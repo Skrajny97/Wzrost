@@ -10,23 +10,56 @@
 // three characters (the repository is public).
 //   POINTS  now, auto or both (the default)
 //   SEEDS   fights of a pair each way (4)
+//   SWAP    1: also every evolved character in each of the fifteen forms of its
+//           stage against the same rivals (points by the class), so that a
+//           form is told apart from the gear of those who play it
 //   THREADS workers
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import { loadData } from './validate-data.mjs';
 import { givenPoints } from './given-points.mjs';
 import { playerOf } from './difficulty-sim.mjs';
+import { evolvedSkills } from './evolution-sim.mjs';
 import * as engine from '../src/engine/index.js';
 
 const content = engine.buildContent(loadData());
 const SEEDS = Number(process.env.SEEDS || 4);
 const NEAREST = 10;
 const SCORE = { win: 1, draw: 0.5, loss: 0 };
+
+// A character as another form of its stage, as tools/form-balance.mjs makes
+// one: its gear remade, its points by the class, its skills those of the form.
+const orderOf = (key) => {
+  const auto = engine.autoPointsOf(key, content);
+  const taken = Object.keys(auto).filter((stat) => stat !== 'vitality').sort((a, b) => auto[b] - auto[a] || content.statIds.indexOf(a) - content.statIds.indexOf(b));
+  return [...taken, ...content.statIds.filter((stat) => stat !== 'vitality' && !taken.includes(stat))];
+};
+function asForm({ character: own, equipped }, formId) {
+  const form = content.evolutionsById[formId];
+  const key = engine.gearKey(form.classId, form.id, content);
+  const [from, to] = [orderOf(engine.gearKey(own.classId, own.evolution, content)), orderOf(key)];
+  const stat = Object.fromEntries(from.map((id, index) => [id, to[index]]));
+  const character = { ...own, classId: form.classId, evolution: form.id, position: content.classesById[form.classId].position, skills: evolvedSkills(form, own.classLevel, content), points: {} };
+  character.points = engine.autoDistribute(character, content);
+  return { character, equipped: equipped.map((item) => { const fit = engine.regearItem(item, key, content) ?? item; return { ...fit, affixes: (fit.affixes ?? []).map((affix) => (stat[affix.stat] ? { ...affix, stat: stat[affix.stat] } : affix)) }; }) };
+}
 const LEAST = 3;
 
 // --- The fights, a part of the pairs in each worker ---
 if (!isMainThread) {
-  const { fighters, pairs } = workerData;
+  const { fighters, pairs, swaps } = workerData;
+  if (swaps) {
+    // A character in every form of its stage against its own rivals.
+    parentPort.postMessage(swaps.map(({ me, stage, rivals }) => {
+      const forms = content.evolutions.filter((one) => (one.stage ?? 1) === stage).map((one) => one.id);
+      return { stage, shares: Object.fromEntries(forms.map((form) => {
+        const one = { ...asForm(fighters[me], form), name: fighters[me].name };
+        let score = 0;
+        for (const j of rivals) for (let seed = 0; seed < 2; seed++) score += SCORE[engine.arenaDuel({ attacker: one, defender: fighters[j], seed: `swap:${me}:${j}:a:${seed}` }, content, { record: false }).result] + 1 - SCORE[engine.arenaDuel({ attacker: fighters[j], defender: one, seed: `swap:${me}:${j}:d:${seed}` }, content, { record: false }).result];
+        return [form, score / (4 * rivals.length)];
+      })) };
+    }));
+  } else {
   const out = pairs.map(([i, j, index]) => {
     let score = 0;
     let judged = 0;
@@ -40,6 +73,7 @@ if (!isMainThread) {
     return [i, j, score / (2 * SEEDS), judged / (2 * SEEDS)];
   });
   parentPort.postMessage(out);
+  }
 }
 
 async function database() {
@@ -180,6 +214,18 @@ async function main() {
         if (one.stage === two.stage && one.line !== two.line) add(`pair|${one.stage}|${one.line}|${two.line}`, me, mine, judged);
         if (one.stage === 0 && two.stage === 0 && one.classId !== two.classId) add(`pair0|${one.band}|${one.classId}|${two.classId}`, me, mine, judged);
         if (!magical[me] && magical[rival]) add(`kind|${one.band}`, me, mine, judged);
+      }
+    }
+    if (mode === 'auto' && process.env.SWAP !== '0') {
+      const rivalsOf = fighters.map(() => []);
+      for (const [i, j] of pairs) { rivalsOf[i].push(j); rivalsOf[j].push(i); }
+      const swaps = fighters.flatMap((_, me) => (about[me].stage > 0 && rivalsOf[me].length > 0 ? [{ me, stage: about[me].stage, rivals: rivalsOf[me].slice(0, 12) }] : []));
+      const shared = Array.from({ length: count }, (_, place) => swaps.filter((_one, index) => index % count === place));
+      const done = (await Promise.all(shared.map((part) => new Promise((finish, broken) => { const worker = new Worker(new URL(import.meta.url), { workerData: { fighters, pairs: [], swaps: part } }); worker.on('message', finish); worker.on('error', broken); })))).flat();
+      for (const stage of [1, 2, 3, 4, 5]) {
+        const these = done.filter((one) => one.stage === stage);
+        if (these.length < LEAST) continue;
+        for (const form of Object.keys(these[0].shares)) console.log(`SW ${JSON.stringify([stage, form, these.length, Number((these.reduce((sum, one) => sum + one.shares[form], 0) / these.length).toFixed(3))])}`);
       }
     }
     const rows = [...groups].map(([key, one]) => [key, one.who.size, one.n, Number((one.score / one.n).toFixed(3)), Number((one.judged / one.n).toFixed(3))]).filter(([, who]) => who >= LEAST);
