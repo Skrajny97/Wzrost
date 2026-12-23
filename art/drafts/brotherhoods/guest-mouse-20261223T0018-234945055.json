@@ -1,0 +1,14 @@
+{
+  "id": "guest-mouse",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small pixel art animal for a game map, the creature alone, no rocks, no grass, no ground, no background, no shadow, no people: one little grey-brown field mouse sitting up on its hind legs and nibbling a golden grain of wheat held in its front paws, round ears, a long thin pink tail, seen exactly from the side in profile facing left, only about 14 pixels long and 14 pixels tall, crisp dark outline, muted natural colours, big simple readable shapes, no text",
+  "style": "src/client/art/monsters/giant-rat.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02344413222885132
+  },
+  "images": 1
+}
