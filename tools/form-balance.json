@@ -126,7 +126,6 @@
   {
    "name": "draft",
    "set": {
-    "settlement.arena.duel.summonPower": 1,
     "settlement.arena.duel.tempo": [
      [
       25,
@@ -226,8 +225,444 @@
    }
   },
   {
-   "name": "today",
-   "set": {}
+   "name": "m0",
+   "set": {
+    "settlement.arena.duel.tempo": [
+     [
+      25,
+      1.25
+     ],
+     [
+      50,
+      1.45
+     ],
+     [
+      75,
+      1.8
+     ],
+     [
+      100,
+      2.1
+     ],
+     [
+      150,
+      2.3
+     ],
+     [
+      200,
+      3.7
+     ],
+     [
+      250,
+      4.7
+     ],
+     [
+      300,
+      6.5
+     ],
+     [
+      400,
+      7.23
+     ],
+     [
+      500,
+      7.39
+     ]
+    ],
+    "class:warrior.levelMana": [
+     [
+      20,
+      0
+     ],
+     [
+      25,
+      6
+     ],
+     [
+      30,
+      8
+     ],
+     [
+      50,
+      10
+     ]
+    ],
+    "class:archer.levelMana": [
+     [
+      20,
+      0
+     ],
+     [
+      25,
+      6
+     ],
+     [
+      30,
+      8
+     ],
+     [
+      50,
+      10
+     ]
+    ],
+    "class:shadow.levelMana": [
+     [
+      20,
+      0
+     ],
+     [
+      25,
+      6
+     ],
+     [
+      30,
+      8
+     ],
+     [
+      50,
+      10
+     ]
+    ],
+    "trait:necromancer.regen": null,
+    "trait:lich.regen": null,
+    "trait:navia-king.regen": null,
+    "trait:navia-emperor.regen": null,
+    "trait:master-hunter.regen": null,
+    "trait:wild-lord.regen": null,
+    "trait:beast-lord.regen": null,
+    "trait:hunt-god.regen": null,
+    "balance.combat.manaPerMove": 0
+   }
+  },
+  {
+   "name": "m3",
+   "set": {
+    "settlement.arena.duel.tempo": [
+     [
+      25,
+      1.25
+     ],
+     [
+      50,
+      1.45
+     ],
+     [
+      75,
+      1.8
+     ],
+     [
+      100,
+      2.1
+     ],
+     [
+      150,
+      2.3
+     ],
+     [
+      200,
+      3.7
+     ],
+     [
+      250,
+      4.7
+     ],
+     [
+      300,
+      6.5
+     ],
+     [
+      400,
+      7.23
+     ],
+     [
+      500,
+      7.39
+     ]
+    ],
+    "class:warrior.levelMana": [
+     [
+      20,
+      0
+     ],
+     [
+      25,
+      6
+     ],
+     [
+      30,
+      8
+     ],
+     [
+      50,
+      10
+     ]
+    ],
+    "class:archer.levelMana": [
+     [
+      20,
+      0
+     ],
+     [
+      25,
+      6
+     ],
+     [
+      30,
+      8
+     ],
+     [
+      50,
+      10
+     ]
+    ],
+    "class:shadow.levelMana": [
+     [
+      20,
+      0
+     ],
+     [
+      25,
+      6
+     ],
+     [
+      30,
+      8
+     ],
+     [
+      50,
+      10
+     ]
+    ],
+    "trait:necromancer.regen": null,
+    "trait:lich.regen": null,
+    "trait:navia-king.regen": null,
+    "trait:navia-emperor.regen": null,
+    "trait:master-hunter.regen": null,
+    "trait:wild-lord.regen": null,
+    "trait:beast-lord.regen": null,
+    "trait:hunt-god.regen": null,
+    "balance.combat.manaPerMove": 0.003
+   }
+  },
+  {
+   "name": "m5",
+   "set": {
+    "settlement.arena.duel.tempo": [
+     [
+      25,
+      1.25
+     ],
+     [
+      50,
+      1.45
+     ],
+     [
+      75,
+      1.8
+     ],
+     [
+      100,
+      2.1
+     ],
+     [
+      150,
+      2.3
+     ],
+     [
+      200,
+      3.7
+     ],
+     [
+      250,
+      4.7
+     ],
+     [
+      300,
+      6.5
+     ],
+     [
+      400,
+      7.23
+     ],
+     [
+      500,
+      7.39
+     ]
+    ],
+    "class:warrior.levelMana": [
+     [
+      20,
+      0
+     ],
+     [
+      25,
+      6
+     ],
+     [
+      30,
+      8
+     ],
+     [
+      50,
+      10
+     ]
+    ],
+    "class:archer.levelMana": [
+     [
+      20,
+      0
+     ],
+     [
+      25,
+      6
+     ],
+     [
+      30,
+      8
+     ],
+     [
+      50,
+      10
+     ]
+    ],
+    "class:shadow.levelMana": [
+     [
+      20,
+      0
+     ],
+     [
+      25,
+      6
+     ],
+     [
+      30,
+      8
+     ],
+     [
+      50,
+      10
+     ]
+    ],
+    "trait:necromancer.regen": null,
+    "trait:lich.regen": null,
+    "trait:navia-king.regen": null,
+    "trait:navia-emperor.regen": null,
+    "trait:master-hunter.regen": null,
+    "trait:wild-lord.regen": null,
+    "trait:beast-lord.regen": null,
+    "trait:hunt-god.regen": null,
+    "balance.combat.manaPerMove": 0.005
+   }
+  },
+  {
+   "name": "m8",
+   "set": {
+    "settlement.arena.duel.tempo": [
+     [
+      25,
+      1.25
+     ],
+     [
+      50,
+      1.45
+     ],
+     [
+      75,
+      1.8
+     ],
+     [
+      100,
+      2.1
+     ],
+     [
+      150,
+      2.3
+     ],
+     [
+      200,
+      3.7
+     ],
+     [
+      250,
+      4.7
+     ],
+     [
+      300,
+      6.5
+     ],
+     [
+      400,
+      7.23
+     ],
+     [
+      500,
+      7.39
+     ]
+    ],
+    "class:warrior.levelMana": [
+     [
+      20,
+      0
+     ],
+     [
+      25,
+      6
+     ],
+     [
+      30,
+      8
+     ],
+     [
+      50,
+      10
+     ]
+    ],
+    "class:archer.levelMana": [
+     [
+      20,
+      0
+     ],
+     [
+      25,
+      6
+     ],
+     [
+      30,
+      8
+     ],
+     [
+      50,
+      10
+     ]
+    ],
+    "class:shadow.levelMana": [
+     [
+      20,
+      0
+     ],
+     [
+      25,
+      6
+     ],
+     [
+      30,
+      8
+     ],
+     [
+      50,
+      10
+     ]
+    ],
+    "trait:necromancer.regen": null,
+    "trait:lich.regen": null,
+    "trait:navia-king.regen": null,
+    "trait:navia-emperor.regen": null,
+    "trait:master-hunter.regen": null,
+    "trait:wild-lord.regen": null,
+    "trait:beast-lord.regen": null,
+    "trait:hunt-god.regen": null,
+    "balance.combat.manaPerMove": 0.008
+   }
   }
  ]
 }

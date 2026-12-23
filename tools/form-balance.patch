@@ -450,10 +450,18 @@ index 43bcbb198..98d4225c5 100644
      {
        "id": "eternal-herd",
 diff --git a/data/schemas/balance.schema.json b/data/schemas/balance.schema.json
-index 31e8f6e41..a9027ef83 100644
+index 31e8f6e41..d6cadce32 100644
 --- a/data/schemas/balance.schema.json
 +++ b/data/schemas/balance.schema.json
-@@ -241,9 +241,10 @@
+@@ -234,6 +234,7 @@
+           "description": "Baza ciosu postaci z broni i ze statystyki głównej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”): (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy (data/classes.json), potem razy mnożnik ze statystyki jak dotąd. Część rośnie prosto od 0 na fromLevel do share na fullLevel. Bez tego klucza cała baza z broni."
+         },
+         "summonThrough": { "type": "number", "minimum": 0, "maximum": 1, "description": "Gdy cios umiejętności zabije przywołańca, ta część siły, która mu została, leci dalej: w następnego przywołańca, a potem w przywołującego (1: cała reszta, 0: cios kończy się na przywołańcu). Zwykły cios zawsze kończy się na przywołańcu." },
++        "manaPerMove": { "type": "number", "minimum": 0, "maximum": 0.05, "description": "Część maksymalnej many, która wraca każdemu po każdym jego ruchu w walce (23.12.2026: w długiej walce umiejętności kończyły się wszystkim po około 35 ruchach ze 195). Cecha formy z własnym powrotem many (regen, linia Arkanisty) działa zamiast niej. Bez tego klucza mana w walce nie wraca." },
+         "soloShare": {
+           "type": "object",
+           "additionalProperties": false,
+@@ -241,9 +242,10 @@
            "properties": {
              "$comment": { "type": "string" },
              "companions": { "type": "number", "minimum": 0, "maximum": 1 },
@@ -466,7 +474,7 @@ index 31e8f6e41..a9027ef83 100644
          }
        }
      },
-@@ -292,7 +293,7 @@
+@@ -292,7 +294,7 @@
          "armor": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
          "magicResist": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } }
        },
@@ -640,10 +648,16 @@ index 2629a097f..0c715aa55 100644
    }
  ]
 diff --git a/src/engine/combat.js b/src/engine/combat.js
-index 6e914d4f9..d4881d578 100644
+index 6e914d4f9..a54146050 100644
 --- a/src/engine/combat.js
 +++ b/src/engine/combat.js
-@@ -385,7 +385,12 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -380,12 +380,18 @@ const duelBlow = (/** @type {any} */ unit) => unit.blow ?? 1;
+  */
+ export function simulateFight({ allies, enemies, rng, content, record = false, trait = null, ambush = false, maxActions = null, even = false, soloBonus = true, duel = null }) {
+   const balance = content.balance;
++  const manaPerMove = /** @type {any} */ (balance.combat).manaPerMove ?? 0;
+   // The share of a summoner's summons' blows and poison in a players' duel
+   // (`duel.summonPower`, 1711 A): its form's stage up to
    // `duel.summonStages` (all stages where the rules name none), 1 outside
    // the duels. A companion's stage is its form's (`formStage`, as it keeps
    // its own look, companionCombatant).
@@ -656,7 +670,7 @@ index 6e914d4f9..d4881d578 100644
      if (!duel?.summonPower) return 1;
      const stage = summoner.formStage ?? (summoner.evolution ? (content.evolutionsById[summoner.evolution]?.stage ?? 1) : 1);
      return stage <= (duel.summonStages ?? Infinity) ? duel.summonPower : 1;
-@@ -2632,7 +2637,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2632,7 +2638,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
              const target = /** @type {Unit} */ (pickTarget(actor, front));
              strike(actor, target, t, {
                skill,
@@ -665,7 +679,7 @@ index 6e914d4f9..d4881d578 100644
                category: 'physical',
                summoned: true,
                stun: true,
-@@ -2694,10 +2699,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2694,10 +2700,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
          // waits twice as long for it, 1 / (1 - slow) times. Only those the
          // sweep hit ("Każdy trafiony"): not one that vanished, blocked or
          // dodged it, or whose summon took the blow, nor one whose Will kept
@@ -681,18 +695,25 @@ index 6e914d4f9..d4881d578 100644
            for (const unit of slowed) unit.next += delay * unit.interval;
            if (slowed.length > 0) {
              const one = slowed.length === 1;
-@@ -2813,7 +2821,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2813,7 +2822,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        if (foe.potions?.heal) healPotion(foe, t);
        if (foe.rally) rally(foe, t);
      }
 -    if (actor.feat?.kind === 'arcana') actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.round((actor.maxMana ?? 0) * actor.feat.regen));
-+    // A trait that gives mana back each move (Arkana's; Żniwo's, whose blow
-+    // alone does little in a long fight once the mana is out).
++    // Each own move gives back a share of the maximum mana (`manaPerMove`,
++    // 23.12.2026: without it everybody's skills ended after some 35 of the
++    // 195 moves of a long fight); a trait's own share stands in its place
++    // (Arkana's and those that grew from it).
 +    if (actor.feat?.regen) actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.round((actor.maxMana ?? 0) * actor.feat.regen));
++    else if (manaPerMove > 0 && (actor.maxMana ?? 0) > 0) {
++      // Whole points, as many over the moves as the share gives.
++      const back = manaPerMove * (actor.maxMana ?? 0);
++      actor.mana = Math.min(actor.maxMana ?? 0, actor.mana + Math.floor((actor.moves + 1) * back) - Math.floor(actor.moves * back));
++    }
      // Harmonia żywiołów: the elements of the unit's last move count from now.
      if (actor.harmony) {
        for (const element of actor.harmony.fresh) actor.harmony.used.add(element);
-@@ -3011,8 +3021,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -3011,8 +3029,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
    // (`soloBonus` false, 1407 B: „bez Bestii Gildii. Samotność działa na
    // wyprawach i w Wieżach, czyli tam, skąd przyszła skarga”); since
    // 23.12.2026 on these at a part of it (`soloShare.bosses`), as against
@@ -703,7 +724,7 @@ index 6e914d4f9..d4881d578 100644
    //
    // Leczenie razi (the trait's `aloneSmite`, 1487 B) and Ciosy leczą
    // (`aloneSteal`, 1489 B, 4.12.2026: the form heals by that share of what
-@@ -3042,7 +3052,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -3042,7 +3060,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      // companion's share is the companions' (#416), as the character's beside
      // its companions.
      const others = mates.filter((other) => other.isPlayer).length - (unit.companion ? 1 : 0);
