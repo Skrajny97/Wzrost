@@ -159,14 +159,14 @@ function skillsBefore(classId, classLevel, turn) {
   const top = content.balance.skills.maxLevel;
   return { ...(points > 0 && { [own[turn % 3]]: Math.min(top, points) }), ...(points > top && { [own[(turn + 1) % 3]]: Math.min(top, points - top) }) };
 }
-function asForm({ character: own, equipped }, formId, classLevel, variant, turn = 0) {
+function asForm({ character: own, equipped, kits }, formId, classLevel, variant, turn = 0) {
   const classId = classOf(formId);
   const form = formId.startsWith(BEFORE) ? null : content.evolutionsById[formId];
   const key = engine.gearKey(classId, form?.id, content);
   const [from, to] = [orderOf(engine.gearKey(own.classId, own.evolution, content)), orderOf(key)];
   const stat = Object.fromEntries(from.map((id, index) => [id, to[index]]));
   const { evolution: _was, ...kept } = own;
-  const character = { ...kept, classId, ...(form && { evolution: form.id }), classLevel, position: content.classesById[classId].position, skills: form ? evolvedSkills(form, classLevel, content) : skillsBefore(classId, classLevel, turn), points: {} };
+  const character = { ...kept, classId, ...(form && { evolution: form.id }), classLevel, position: content.classesById[classId].position, skills: form ? evolvedSkills(form, classLevel, content) : (kits?.[classId] ?? skillsBefore(classId, classLevel, turn)), points: {} };
   character.points = engine.autoDistribute(character, content);
   const weights = spreadFor(formId, variant);
   if (weights) {
@@ -451,6 +451,20 @@ async function main() {
       const one = playerOf('realistic', plain.classes[place % 5].id, level, plain, Math.floor(place / LEVELS[STAGE].length));
       return { fighter: { character: one.character, equipped: one.equipped }, classLevel: one.character.classLevel };
     });
+  }
+  // Before the evolution each fights with skills the live game's characters
+  // of that class really have at about its level: those of the five nearest
+  // to it in class level take turns.
+  if (STAGE === 0 && ROSTER === 'real') {
+    const known = Object.fromEntries(plain.classes.map(({ id }) => [id, people.filter(({ fighter }) => fighter.character.classId === id && Object.values(fighter.character.skills ?? {}).some((level) => level > 0)).map(({ fighter, classLevel }) => ({ classLevel, skills: fighter.character.skills }))]));
+    people = people.map((one, index) => ({ ...one, fighter: { ...one.fighter, kits: Object.fromEntries(Object.entries(known).flatMap(([id, list]) => {
+      if (list.length < LEAST) return [];
+      const near = [...list].sort((a, b) => Math.abs(a.classLevel - one.classLevel) - Math.abs(b.classLevel - one.classLevel)).slice(0, 5);
+      return [[id, near[index % near.length].skills]];
+    })) } }));
+    const pairs = new Map();
+    for (const [id, list] of Object.entries(known)) for (const { skills } of list) { const pair = `${id}: ${Object.keys(skills).filter((skill) => skills[skill] > 0).sort().join(' + ')}`; pairs.set(pair, (pairs.get(pair) ?? 0) + 1); }
+    for (const [pair, count] of pairs) if (count >= LEAST) console.log(`  (${count} × ${pair})`);
   }
   const forms = formsAt(STAGE);
   console.log(`=== formy ${ROSTER} etap ${STAGE}, postaci ${people.length}`);

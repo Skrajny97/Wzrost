@@ -126,19 +126,9 @@
   {
    "name": "draft",
    "set": {}
-  },
-  {
-   "name": "drop0",
-   "drop": 0
-  },
-  {
-   "name": "drop1",
-   "drop": 1
   }
  ],
  "places": [
-  "duels",
-  "team",
-  "echo"
+  "duels"
  ]
 }
