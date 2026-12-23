@@ -86,14 +86,16 @@ describe('Poboczne statystyki (1218)', () => {
     assert.deepEqual(unitOf(character), unitOf(character, noFights));
   });
 
-  test('B: taking the weapon off changes nothing, though the fists hit with Siła', () => {
+  // The fists hit with the stat of the class's weapons since 23.12.2026, with
+  // Siła for everybody until then.
+  test('B: taking the weapon off changes nothing, the fists hit with the same stat', () => {
     const base = content.bases.find((one) => (one.family ?? one.id) === 'staff' && one.slot === 'weapon');
     const staff = { ...generateItem({ baseId: base.id, level: 60 }, createRng('kostur'), content), implicit: null, affixes: [], imbue: null };
     const character = hero('mage');
     const armed = unitOf(character, content, [staff]);
     const bare = unitOf(character);
     assert.equal(armed.weapon.scaling, 'intellect');
-    assert.equal(bare.weapon.scaling, 'strength');
+    assert.equal(bare.weapon.scaling, 'intellect');
     assert.equal(armed.maxHp, bare.maxHp);
     assert.equal(armed.magicResist, bare.magicResist);
     assert.ok(bare.maxHp > unitOf(character, noFights).maxHp);

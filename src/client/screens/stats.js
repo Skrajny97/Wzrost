@@ -237,17 +237,7 @@ function openExtra(character) {
       row(t('Regeneracja'), `${formatPrecise(extra.regen)} HP/min`, t('między wyprawami, z premią Ogniska')),
       row(t('Odzysk HP po walce'), percent(Math.min(1, extra.recovery)), t('tyle brakującego HP wraca po każdej walce na wyprawie'), extra.recoveryCore > 0 && t('Rdzeń +{share} pkt proc.', { share: formatDecimal(extra.recoveryCore * 100) })),
       // Mądrość strengthens the healing and mana potions (preview.js).
-      potions?.rule &&
-        row(
-          t('Mikstury leczenia i many'),
-          `+${formatDecimal(potions.bonus * 100)}%`,
-          t('Mądrość {wisdom}: +{step}% za każde {per} pkt, najwyżej +{cap}%', {
-            wisdom: formatNumber(potions.wisdom),
-            step: formatDecimal(potions.rule.step * 100),
-            per: formatNumber(potions.rule.per),
-            cap: formatDecimal(potions.rule.cap * 100),
-          }),
-        ),
+      potions && row(t('Mikstury leczenia i many'), `+${formatDecimal(potions.bonus * 100)}%`, t('Mądrość wzmacnia je o tyle samo co leczenie i osłony')),
     ),
     sideRows.length > 0 && group(t('Poboczne statystyki'), ...sideRows),
   );

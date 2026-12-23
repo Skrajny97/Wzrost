@@ -2,7 +2,10 @@
 // 22.12.2026: „weź to wszystko ustaw dobrze, bo klasy dostają bazowe
 // statystyki, które im nic nie dają”; 3335 A, 3336, 3337): the class's own
 // stats act in full, any other for a tenth, every point adds and none takes
-// away, and the start of the game stays as it was.
+// away, at every level alike since 23.12.2026 (the author: „ogarnięcie tego
+// logicznie, nie łatanie, całościowo”): until then a stat of another class
+// acted in full up to the 25th level, so there a Mag gained more from Siła
+// than from Intelekt, and Mądrość gave nothing but mana.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -58,22 +61,47 @@ describe('the points', () => {
 });
 
 describe('what a point gives', () => {
-  test('nothing of the rule up to its first level, all of it at its last', () => {
+  test('a point gives the same by one rule from the first level on; the HP and the mana of the level itself come with the levels', () => {
     const { fromLevel, fullLevel, others, hp } = balance.statRule;
+    for (const level of [1, 10, fromLevel, 40, fullLevel, 400]) {
+      const rule = statRule(level, balance);
+      assert.equal(rule.others, others, `${level}`);
+      assert.equal(rule.hp.vitality, hp.vitality, `${level}`);
+      // Mądrość and Percepcja by K of the level: one percent a hundredth of it.
+      const k = balance.combat.kBase + balance.combat.kPerLevel * level;
+      assert.ok(Math.abs(statForce(k / 100, level, balance) - 0.01) < 1e-12, `${level}`);
+    }
     const start = statRule(fromLevel, balance);
     assert.equal(start.share, 0);
-    assert.equal(start.others, 1);
-    assert.equal(start.hp.vitality, balance.statRule.hp.vitality);
     assert.equal(start.hp.endurance, 0);
     assert.deepEqual(start.armor, { endurance: balance.combat.armorPerEndurance, will: 0 });
     assert.deepEqual(start.magicResist, { will: balance.combat.magicResistPerStat.will, endurance: 0 });
     assert.equal(levelHp(fromLevel, content.classes[0], balance), 0);
-    assert.equal(statForce(1000, fromLevel, balance), 0);
     const full = statRule(fullLevel, balance);
     assert.equal(full.share, 1);
-    assert.equal(full.others, others);
-    assert.equal(full.hp.vitality, hp.vitality);
     assert.deepEqual(statRule(400, balance), full);
+  });
+
+  test('from the first levels on no stat of another class is worth more than those of the class', () => {
+    const strength = (player) => {
+      const now = values(player);
+      const attack = now.damage * now.speed * (1 + now.crit * now.critPower);
+      const taken = 0.5 * (1 - now.reduction) * (1 - now.dodge) + 0.5 * (1 - now.magicResist);
+      return Math.log(attack) / 2 + Math.log(now.maxHp / taken) / 2;
+    };
+    for (const level of [3, 8, 15, 20, 28, 40]) {
+      for (const cls of content.classes) {
+        const player = { ...playerOf('realistic', cls.id, level, content, 0), name: 'x' };
+        const own = ownStatsOf(player.character, content);
+        const gain = Object.fromEntries(ids.map((stat) => [stat, strength(plus(player, stat, Math.round(1.4 * level))) - strength(player)]));
+        const least = Math.min(...own.map((stat) => gain[stat]));
+        const main = playerCombatant(player, content).weapon.scaling;
+        assert.ok(least > 0, `${cls.id} ${level} ${JSON.stringify(gain)}`);
+        for (const stat of ids.filter((id) => !own.includes(id))) {
+          assert.ok(gain[stat] < 0.5 * gain[main], `${cls.id} ${level}: ${stat} ${gain[stat].toFixed(4)} against ${main} ${gain[main].toFixed(4)}`);
+        }
+      }
+    }
   });
 
   test("a stat of the class acts in full, any other for a tenth, and the stats screen's totals stay whole", () => {
@@ -107,10 +135,9 @@ describe('what a point gives', () => {
     const shield = (fighter) => params(fighter, 'wings-of-light').partyShield;
     assert.ok(Math.abs(two.damageScale - one.damageScale - (one.damageScale - none.damageScale)) < 1e-9);
     assert.ok(Math.abs(shield(one) / shield(none) - one.damageScale / none.damageScale) < 1e-9);
-    // A heal with Mądrość in it already („oraz 1 HP za każde 8 Mądrości”)
-    // goes by its own number, and never heals more than the full HP.
-    assert.equal(params(two, 'divine-healing').heal, params(none, 'divine-healing').heal);
-    for (const skill of content.skills) if (skill.params?.wisdomPerHp !== undefined) assert.ok([skill.params.heal].flat().every((share) => share <= 1), skill.id);
+    // Every heal by the same share, and the healing and mana potions too.
+    assert.ok(Math.abs(params(one, 'divine-healing').heal / params(none, 'divine-healing').heal - one.damageScale / none.damageScale) < 1e-9);
+    assert.ok(Math.abs((1 + one.potionBonus) / (1 + none.potionBonus) - one.damageScale / none.damageScale) < 1e-3);
     const archer = players(300).find(({ character }) => character.classId === 'archer');
     const power = (points) => playerCombatant(plus(archer, 'perception', points), content).critPower;
     assert.ok(power(500) > power(0));
