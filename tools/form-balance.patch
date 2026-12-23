@@ -1,5 +1,5 @@
 diff --git a/data/balance.json b/data/balance.json
-index 48bec6076..5f38fe2a8 100644
+index 48bec6076..42e0f3051 100644
 --- a/data/balance.json
 +++ b/data/balance.json
 @@ -5,7 +5,7 @@
@@ -39,7 +39,7 @@ index 48bec6076..5f38fe2a8 100644
    },
    "statRule": {
 -    "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki: co robią i kto je daje (22.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Punkt statystyki, którą klasa żyje (jej podpowiedź i jej poziomy, ownStatsOf w src/engine/stats.js), działa w całości, a każdej innej jak others punktu. hp, armor i magicResist mówią, ile daje punkt. Mądrość wzmacnia ciosy, leczenie i osłony, a Percepcja siłę krytyka: o 1% za każdą setną część K poziomu postaci (combat.kBase + kPerLevel × poziom). Sam poziom daje levelHp klasy × poziom × (1 + poziom / levelHpDouble) HP. Do poziomu fromLevel wszystko działa jak dawniej (początek gry bez zmian), na fullLevel w całości, a pomiędzy rośnie prosto.",
-+    "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.67, 23.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Co i ile daje punkt każdej statystyki, mówi tabela klasy (statGives w classes.json; forma może ją zmienić u siebie, w evolutions.json; nazwy efektów i to, jak się liczą: src/engine/stat-gives.js). Sam poziom daje każdej klasie tyle samo HP: levelHp × poziom × (1 + poziom / levelHpDouble), a forma mnoży HP z poziomu i z punktów przez swoje hp (evolutions.json). Własna szybkość klas bez Zręczności (ownSpeed) i mana klas bez Mądrości (levelMana) rosną prosto od zera na 1. poziomie do całości na fullLevel. companionLevelHp: jaką część HP z poziomu ma towarzysz.",
++    "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.67, 23.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Co i ile daje punkt każdej statystyki, mówi tabela klasy (statGives w classes.json; forma może ją zmienić u siebie, w evolutions.json; nazwy efektów i to, jak się liczą: src/engine/stat-gives.js). Każdy poziom daje każdej klasie tyle samo HP: levelHp. Po każdej ewolucji poziom daje evolutionHp razy tyle, tak samo u wszystkich, więc nową formę od razu widać po HP. Forma mnoży jeszcze HP z poziomu i z punktów przez własne hp (evolutions.json). Własna szybkość klas bez Zręczności (ownSpeed) i mana klas bez Mądrości (levelMana) rosną prosto od zera na 1. poziomie do całości na fullLevel. companionLevelHp: jaką część HP z poziomu ma towarzysz.",
      "pointsPerLevel": 14,
 -    "fromLevel": 25,
      "fullLevel": 50,
@@ -49,8 +49,8 @@ index 48bec6076..5f38fe2a8 100644
 -    "armor": { "endurance": 3, "will": 1 },
 -    "magicResist": { "will": 2, "endurance": 1 },
 -    "companionLevelHp": 0.25
-+    "levelHp": 14.5,
-+    "levelHpDouble": 300,
++    "levelHp": 15.5,
++    "evolutionHp": [1.17, 1.4, 1.72, 2.03, 2.34],
 +    "companionLevelHp": 0.4
    },
    "skills": {
@@ -202,7 +202,7 @@ index 1d6b203dd..c8ee4738e 100644
      "offhands": ["misericorde"],
      "armor": ["hood", "tunic"]
 diff --git a/data/en/evolutions.json b/data/en/evolutions.json
-index 9a42dd5b8..825641592 100644
+index 9a42dd5b8..09685b2a8 100644
 --- a/data/en/evolutions.json
 +++ b/data/en/evolutions.json
 @@ -6,6 +6,7 @@
@@ -423,10 +423,12 @@ index 9a42dd5b8..825641592 100644
      },
      "fiery-sword": {
        "name": "Fiery Sword",
-@@ -2147,6 +2162,10 @@
+@@ -2147,6 +2162,12 @@
      "waiting": "Evolution awaits at class level {level}.",
      "notReady": "Before the evolution, choose a side path and spend your Skill Points.",
      "growth": "Growth per class level",
++    "atOnce": "At once after the evolution",
++    "atOnceParts": { "hp": "HP {from} → {to}", "blow": "strength of blows +{share}%" },
 +    "style": "Fighting style",
 +    "shines": "You shine here",
 +    "uphill": "You struggle here",
@@ -522,7 +524,7 @@ index 09a8997a1..89767ccf2 100644
      "weak": "Deals no damage."
    },
 diff --git a/data/en/sources.json b/data/en/sources.json
-index a4a8bf855..e30caf94f 100644
+index a4a8bf855..a5dc8ccd5 100644
 --- a/data/en/sources.json
 +++ b/data/en/sources.json
 @@ -4202,6 +4202,7 @@
@@ -706,6 +708,15 @@ index a4a8bf855..e30caf94f 100644
    "evolutions:skills.divine-healing.name": "365a7c63bf1d",
    "evolutions:skills.divine-healing.style": "81dff0e98cec",
    "evolutions:skills.divine-shield.brief": "3ada789f73ef",
+@@ -5026,7 +5041,7 @@
+   "evolutions:skills.elemental-ray.style": "ab3f9bb01683",
+   "evolutions:skills.elemental-shield.brief": "10492282f43f",
+   "evolutions:skills.elemental-shield.description": "94f70a2ead51",
+-  "evolutions:skills.elemental-shield.effect": "1cd723c690f0",
++  "evolutions:skills.elemental-shield.effect": "6fb87281d000",
+   "evolutions:skills.elemental-shield.name": "1c37e12b0576",
+   "evolutions:skills.elemental-shield.params.shockLabel": "823369781409",
+   "evolutions:skills.elemental-shield.style": "e1e1523a0822",
 @@ -5133,9 +5148,9 @@
    "evolutions:skills.great-frost.name": "93b31eb05456",
    "evolutions:skills.great-frost.params.stunLabel": "cd2a90064eed",
@@ -718,6 +729,24 @@ index a4a8bf855..e30caf94f 100644
    "evolutions:skills.great-renewal.name": "05b2e1b13f2d",
    "evolutions:skills.great-renewal.style": "81dff0e98cec",
    "evolutions:skills.harpoon.brief": "c1ed2be3d7f8",
+@@ -5177,7 +5192,7 @@
+   "evolutions:skills.hymn.style": "81dff0e98cec",
+   "evolutions:skills.ice-armor.brief": "85b00cd8bdb9",
+   "evolutions:skills.ice-armor.description": "d0c890f0dde4",
+-  "evolutions:skills.ice-armor.effect": "6754b3b0d28c",
++  "evolutions:skills.ice-armor.effect": "dfe978914f38",
+   "evolutions:skills.ice-armor.name": "9c9215c303c2",
+   "evolutions:skills.ice-armor.style": "e1e1523a0822",
+   "evolutions:skills.ice-eternity.brief": "6cc6abd7c3a5",
+@@ -5246,7 +5261,7 @@
+   "evolutions:skills.life-aura.style": "81dff0e98cec",
+   "evolutions:skills.mana-mirror.brief": "13d54ed980c1",
+   "evolutions:skills.mana-mirror.description": "b97100d9f284",
+-  "evolutions:skills.mana-mirror.effect": "b4ffcf1ac9ba",
++  "evolutions:skills.mana-mirror.effect": "59d93d973418",
+   "evolutions:skills.mana-mirror.name": "d7cbedb5a7b6",
+   "evolutions:skills.mana-mirror.style": "e1e1523a0822",
+   "evolutions:skills.master-shot.brief": "500ab05c5537",
 @@ -5269,9 +5284,9 @@
    "evolutions:skills.miracle.effect": "0206942601c2",
    "evolutions:skills.miracle.name": "f472a4a3b41b",
@@ -742,7 +771,17 @@ index a4a8bf855..e30caf94f 100644
    "evolutions:skills.renewal.name": "f1463722c0d6",
    "evolutions:skills.renewal.style": "81dff0e98cec",
    "evolutions:skills.riposte.brief": "ab457c9f15d4",
-@@ -5601,6 +5616,12 @@
+@@ -5584,6 +5599,9 @@
+   "evolutions:skills.world-genesis.params.stunLabel": "823369781409",
+   "evolutions:skills.world-genesis.style": "ab3f9bb01683",
+   "evolutions:texts.accept": "7dd21b658d2a",
++  "evolutions:texts.atOnce": "2c02f3e2fb39",
++  "evolutions:texts.atOnceParts.blow": "93daac0075e4",
++  "evolutions:texts.atOnceParts.hp": "20dcc6758e03",
+   "evolutions:texts.baseClass": "3e845603be4f",
+   "evolutions:texts.busy": "d8c02cfeae4a",
+   "evolutions:texts.ceremony": "e5fdd4300f2d",
+@@ -5601,6 +5619,12 @@
    "evolutions:texts.nextNotReady": "fe2f8bb91e23",
    "evolutions:texts.nextWaiting": "776579ad44cb",
    "evolutions:texts.notReady": "1bfe34b0c2ea",
@@ -755,7 +794,7 @@ index a4a8bf855..e30caf94f 100644
    "evolutions:texts.recommended": "5c360d0ab500",
    "evolutions:texts.reset": "e1dd3a133067",
    "evolutions:texts.resetDone": "60b2deee8896",
-@@ -5614,8 +5635,10 @@
+@@ -5614,8 +5638,10 @@
    "evolutions:texts.resetTitle": "40a9d7c331f9",
    "evolutions:texts.resetWarning": "c37d3d0b20a0",
    "evolutions:texts.scrollGift": "aa4cd999a8d1",
@@ -766,7 +805,7 @@ index a4a8bf855..e30caf94f 100644
    "evolutions:texts.take": "ca463e8ada40",
    "evolutions:texts.test": "d33324c90e2f",
    "evolutions:texts.testDone": "33133a3dc110",
-@@ -5628,6 +5651,7 @@
+@@ -5628,6 +5654,7 @@
    "evolutions:texts.trait": "07e89decea21",
    "evolutions:texts.undo": "60f138563700",
    "evolutions:texts.undone": "050560bbdb61",
@@ -774,7 +813,7 @@ index a4a8bf855..e30caf94f 100644
    "evolutions:texts.waiting": "4fa8ba0b2766",
    "evolutions:texts.wise": "576357bee609",
    "fame:sources.avatar.label": "dbffed7e228d",
-@@ -5683,7 +5707,7 @@
+@@ -5683,7 +5710,7 @@
    "faq:entries.arena.question": "95ea85822d91",
    "faq:entries.away.answer": "13863335864a",
    "faq:entries.away.question": "79ae68af8478",
@@ -783,7 +822,7 @@ index a4a8bf855..e30caf94f 100644
    "faq:entries.blow-from.question": "8175b05324f7",
    "faq:entries.bound.answer": "c7f407c48b8d",
    "faq:entries.bound.question": "e53a2cf5788e",
-@@ -5715,7 +5739,7 @@
+@@ -5715,7 +5742,7 @@
    "faq:entries.skin.question": "2de78c9f4adc",
    "faq:entries.stat-anew.answer": "c8ff83e2a75a",
    "faq:entries.stat-anew.question": "e08c84503c9c",
@@ -792,7 +831,7 @@ index a4a8bf855..e30caf94f 100644
    "faq:entries.stat-points.question": "a2504e663d58",
    "faq:entries.stat-reset.answer": "0ef4046969bf",
    "faq:entries.stat-reset.question": "fa69d984bf2f",
-@@ -11208,7 +11232,7 @@
+@@ -11208,7 +11235,7 @@
    "news:drafts.0.8.65.title": "9779be07b6f3",
    "news:drafts.0.8.66.body": "d4c848a6754e",
    "news:drafts.0.8.66.title": "84d617e74cdb",
@@ -801,7 +840,7 @@ index a4a8bf855..e30caf94f 100644
    "news:drafts.0.8.67.title": "b3bca9aec709",
    "news:drafts.0.8.7.body": "a6c154acf5dc",
    "news:drafts.0.8.7.title": "301869553a81",
-@@ -11852,6 +11876,7 @@
+@@ -11852,6 +11879,7 @@
    "professions:potionUse.texts.drunkWay[0]": "50028332e191",
    "professions:potionUse.texts.focusFights[0]": "85ca570cc149",
    "professions:potionUse.texts.poisonFights[0]": "67be719bfd82",
@@ -809,7 +848,7 @@ index a4a8bf855..e30caf94f 100644
    "professions:potionUse.texts.speedFights[0]": "311b5cf5248a",
    "professions:potionUse.texts.used[0]": "9e3d08db7542",
    "professions:potionUse.texts.wardFights[0]": "d2ba85391f92",
-@@ -11910,12 +11935,12 @@
+@@ -11910,12 +11938,12 @@
    "professions:potions.great-healing-balm.counted[0]": "2e129d1acece",
    "professions:potions.great-healing-balm.counted[1]": "5094435d14e5",
    "professions:potions.great-healing-balm.counted[2]": "03cf83f90cd7",
@@ -824,7 +863,7 @@ index a4a8bf855..e30caf94f 100644
    "professions:potions.greater-healing.name": "3c2d37951dbb",
    "professions:potions.greater-mana.counted[0]": "c0a728bc1e23",
    "professions:potions.greater-mana.counted[1]": "bd2e842cbf14",
-@@ -11946,7 +11971,7 @@
+@@ -11946,7 +11974,7 @@
    "professions:potions.jagna-balm.counted[0]": "392f2700b730",
    "professions:potions.jagna-balm.counted[1]": "08e05ff83e9b",
    "professions:potions.jagna-balm.counted[2]": "5d8759c0d8c2",
@@ -833,7 +872,7 @@ index a4a8bf855..e30caf94f 100644
    "professions:potions.jagna-balm.name": "392f2700b730",
    "professions:potions.lesser-healing.counted[0]": "8247e1ecee6f",
    "professions:potions.lesser-healing.counted[1]": "046da46c9f46",
-@@ -13719,9 +13744,9 @@
+@@ -13719,9 +13747,9 @@
    "skills:power-strike.strong": "e6ad45c8cc5d",
    "skills:power-strike.style": "b5d3347f7ef7",
    "skills:power-strike.weak": "4289e88978ac",
@@ -845,7 +884,7 @@ index a4a8bf855..e30caf94f 100644
    "skills:prayer-of-health.name": "82fcc0511307",
    "skills:prayer-of-health.path": "d81174ac81ea",
    "skills:prayer-of-health.strong": "a76cd22ee050",
-@@ -13769,51 +13794,52 @@
+@@ -13769,51 +13797,52 @@
    "slots:ring.name": "d322d29ad7b9",
    "slots:talisman.name": "d6b498141594",
    "slots:weapon.name": "84f1c13a8f44",
@@ -1030,7 +1069,7 @@ index d5ae690b7..a81ac16d6 100644
    "dodatkowa": "extra",
    "karty|kart|kart": "card|cards",
 diff --git a/data/evolutions.json b/data/evolutions.json
-index 43bcbb198..47157dc4d 100644
+index 43bcbb198..d0a122e17 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -16,9 +16,11 @@
@@ -2982,10 +3021,12 @@ index 43bcbb198..47157dc4d 100644
      }
    ],
    "place": "system-spring",
-@@ -3108,6 +3182,10 @@
+@@ -3108,6 +3182,12 @@
      "waiting": "Ewolucja czeka na {level}. poziomie klasy.",
      "notReady": "Przed ewolucją wybierz ścieżkę poboczną i rozdaj Punkty Umiejętności.",
      "growth": "Przyrost na poziom klasy",
++    "atOnce": "Od razu po ewolucji",
++    "atOnceParts": { "hp": "HP {from} → {to}", "blow": "siła ciosów +{share}%" },
 +    "style": "Styl walki",
 +    "shines": "Tu błyszczysz",
 +    "uphill": "Tu masz pod górkę",
@@ -3077,7 +3118,7 @@ index 097aa5a1c..93aa97f57 100644
      {
        "id": "bison-hide-brew",
 diff --git a/data/schemas/balance.schema.json b/data/schemas/balance.schema.json
-index 31e8f6e41..815d54d10 100644
+index 31e8f6e41..7bad4a298 100644
 --- a/data/schemas/balance.schema.json
 +++ b/data/schemas/balance.schema.json
 @@ -76,12 +76,6 @@
@@ -3128,7 +3169,7 @@ index 31e8f6e41..815d54d10 100644
        "type": "object",
        "additionalProperties": false,
 -      "required": ["pointsPerLevel", "fromLevel", "fullLevel", "others", "levelHpDouble", "companionLevelHp", "hp", "armor", "magicResist"],
-+      "required": ["pointsPerLevel", "fullLevel", "levelHp", "levelHpDouble", "companionLevelHp"],
++      "required": ["pointsPerLevel", "fullLevel", "levelHp", "evolutionHp", "companionLevelHp"],
        "properties": {
          "$comment": { "type": "string" },
          "pointsPerLevel": { "type": "integer", "minimum": 1, "description": "Punkty do rozdania za poziom postaci, tyle samo dla każdego." },
@@ -3141,8 +3182,8 @@ index 31e8f6e41..815d54d10 100644
 -        "armor": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } },
 -        "magicResist": { "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } }
 +        "fullLevel": { "type": "integer", "minimum": 2, "description": "Poziom, od którego własna szybkość klasy (ownSpeed) i mana za poziom (levelMana) działają w całości; rosną prosto od zera na 1. poziomie." },
-+        "levelHp": { "type": "number", "minimum": 0, "description": "HP za poziom postaci, każdej klasie tyle samo: levelHp × poziom × (1 + poziom / levelHpDouble), razy hp formy (evolutions.json)." },
-+        "levelHpDouble": { "type": "integer", "minimum": 1, "description": "Poziom, na którym jeden poziom daje dwa razy tyle HP co na początku." },
++        "levelHp": { "type": "number", "minimum": 0, "description": "HP za każdy poziom postaci, każdej klasie tyle samo, razy evolutionHp stopnia ewolucji i hp formy (evolutions.json)." },
++        "evolutionHp": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "number", "minimum": 1 }, "description": "Ile razy więcej HP daje poziom po pierwszej, drugiej, trzeciej, czwartej i piątej ewolucji niż przed nimi, tak samo u każdej klasy." },
 +        "companionLevelHp": { "type": "number", "minimum": 0, "maximum": 1, "description": "Jaką część HP za sam poziom postaci dostaje towarzysz, który nie ma profesji." }
        },
 -      "description": "Co dają statystyki postaci (statRule w src/engine/formulas.js; DECISIONS.md, „Statystyki: co robią i kto je daje (22.12.2026)”). hp, armor i magicResist: ile daje punkt każdej statystyki. Do poziomu fromLevel jak dawniej (character.hpPerVitality, combat.armorPerEndurance, combat.magicResistPerStat), na fullLevel w całości."
@@ -3254,7 +3295,7 @@ index 005bd7b3e..0d11cbc88 100644
    }
  }
 diff --git a/data/schemas/evolutions.schema.json b/data/schemas/evolutions.schema.json
-index 619626ba9..10c121415 100644
+index 619626ba9..61241d82e 100644
 --- a/data/schemas/evolutions.schema.json
 +++ b/data/schemas/evolutions.schema.json
 @@ -76,6 +76,13 @@
@@ -3289,12 +3330,13 @@ index 619626ba9..10c121415 100644
            "skillStat": { "type": "string", "enum": ["strength", "dexterity", "intellect", "wisdom", "vitality", "endurance", "perception", "will"], "description": "986 B: statystyka, którą wzrost ewolucji daje, a broń jej klasy nie używa; umiejętności ewolucji liczą się od statystyki broni razem z nią (balance.json skills.skillStatWeight razy)." },
            "perClassLevel": {
              "type": "object",
-@@ -184,6 +191,29 @@
+@@ -184,6 +191,30 @@
          }
        }
      },
 -    "texts": { "type": "object", "additionalProperties": { "type": "string" } }
-+    "texts": { "type": "object", "properties": { "places": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } } }, "additionalProperties": { "type": "string" } }
++    "texts": { "type": "object", "properties": { "atOnceParts": { "type": "object", "additionalProperties": false, "required": ["hp", "blow"], "properties": { "hp": { "type": "string", "minLength": 1 }, "blow": { "type": "string", "minLength": 1 } }, "description": "Co forma daje tej postaci od razu (atOnceOf w evolutions.js): hp: maks. HP przed ewolucją i po niej ({from}, {to}), blow: o ile procent mocniejsze są ciosy ({share})." },
++          "places": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } } }, "additionalProperties": { "type": "string" } }
 +  },
 +  "definitions": {
 +    "effects": {
@@ -3710,7 +3752,7 @@ index 17157b763..3788bc1b3 100644
    }
  ]
 diff --git a/src/engine/combat.js b/src/engine/combat.js
-index 6e914d4f9..0972732d7 100644
+index 6e914d4f9..d853ecf2d 100644
 --- a/src/engine/combat.js
 +++ b/src/engine/combat.js
 @@ -180,6 +180,7 @@
@@ -3721,7 +3763,17 @@ index 6e914d4f9..0972732d7 100644
  import { ACTIVE_KINDS, START_KINDS, STANCE_KINDS, WOUND_KINDS } from './skills.js';
  import { say, word } from './text.js';
  
-@@ -380,6 +381,7 @@ const duelBlow = (/** @type {any} */ unit) => unit.blow ?? 1;
+@@ -343,8 +344,7 @@ const openersFirst = (/** @type {Skill[]} */ skills) =>
+ // teams of characters were not equal: the allies won four battles in five.
+ // `soloBonus`: false for an attack on a boss whose damage goes into a bar
+ // shared by many (the Postrach Krainy, world-boss.js; the Bestia Gildii,
+-// guild-beast.js), where the Kleryk's Samotność counts only at a part
+-// (1407 B; balance.combat.soloShare.bosses).
++// guild-beast.js), where the Kleryk's Samotność does not count (1407 B).
+ // `duel`: the players' duels' own rules (settlement.json arena.duel, 1498
+ // A; the Arena and the sieges' fights, pvp-arena.js, and the guild wars'
+ // battles, guild-wars.js), or null: from move `healFade.from` on, every
+@@ -380,6 +380,7 @@ const duelBlow = (/** @type {any} */ unit) => unit.blow ?? 1;
   */
  export function simulateFight({ allies, enemies, rng, content, record = false, trait = null, ambush = false, maxActions = null, even = false, soloBonus = true, duel = null }) {
    const balance = content.balance;
@@ -3729,7 +3781,7 @@ index 6e914d4f9..0972732d7 100644
    // The share of a summoner's summons' blows and poison in a players' duel
    // (`duel.summonPower`, 1711 A): its form's stage up to
    // `duel.summonStages` (all stages where the rules name none), 1 outside
-@@ -616,8 +618,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -616,8 +617,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
    // and has not drunk yet in this fight; of the cures the one for the effect
    // `cures` (an antidote for Zatrucie, the burn brew for Oparzenie), each
    // once a fight. Gives whether it drank. A healing or mana potion restores
@@ -3741,7 +3793,7 @@ index 6e914d4f9..0972732d7 100644
    const drink = (/** @type {Unit} */ unit, /** @type {string} */ kind, /** @type {number} */ t, /** @type {string | null} */ cures = null) => {
      const potion = kind === 'cure' ? unit.potions?.cure?.[/** @type {string} */ (cures)] : unit.potions?.[kind];
      const once = kind === 'cure' ? `${unit.id}:cure:${cures}` : `${unit.id}:${kind}`;
-@@ -627,9 +630,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -627,9 +629,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      drinkers.push(unit.id);
      const vars = { actor: unit.name, potion: potion.accusative };
      const potionTexts = content.potionUse.texts;
@@ -3754,7 +3806,7 @@ index 6e914d4f9..0972732d7 100644
        log(() => ({ t, kind: 'potion', effect: 'heal', actor: unit.id, target: unit.id, potion: potion.id, amount, hp: unit.hp, text: say(potionTexts, 'drinkHeal', actions, { ...vars, amount }) }));
      } else if (kind === 'cure') {
        // The effect goes and stays off to the end of the fight.
-@@ -643,13 +647,23 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -643,13 +646,23 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        log(() => ({ t, kind: 'potion', effect: 'revive', actor: unit.id, target: unit.id, potion: potion.id, amount, hp: unit.hp, text: say(potionTexts, 'drinkRevive', actions, { ...vars, amount }) }));
      } else {
        const before = unit.mana;
@@ -3779,7 +3831,7 @@ index 6e914d4f9..0972732d7 100644
    // A healing potion the moment HP falls below the player's mark.
    const healPotion = (/** @type {Unit} */ unit, /** @type {number} */ t) => {
      if (unit.hp > 0 && unit.hp < unit.potions.heal.below * unit.maxHp) drink(unit, 'heal', t);
-@@ -915,10 +929,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -915,10 +928,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
            // kazdym poziomem umiejetnosci daje z tego wiecej osłony").
            // Lodowa zbroja slows those who strike it (`slow`); Tarcza
            // żywiołów burns, slows or shocks them (`retort`, in strike).
@@ -3796,7 +3848,7 @@ index 6e914d4f9..0972732d7 100644
              reflect: p.reflect,
              ...(p.slow && { slow: p.slow }),
              ...(p.retort && { retort: { burn: p.burn, burnTicks: p.burnTicks, frost: p.frost, shock: p.shock, label: p.shockLabel } }),
-@@ -1403,6 +1421,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1403,6 +1420,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        const hunter = partyFeat(actor, 'tracker');
        if (hunter && hunter.feat.families.includes(target.family)) factor *= 1 + hunter.feat.damage;
      }
@@ -3807,7 +3859,7 @@ index 6e914d4f9..0972732d7 100644
      for (const stance of actor.stances) if (stance.damage) factor *= 1 + stance.damage;
      for (const stance of target.stances) {
        if (stance.taken) factor *= 1 + stance.taken;
-@@ -1498,6 +1520,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1498,6 +1519,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
    const resistOf = (/** @type {Unit} */ actor, /** @type {Unit} */ unit, /** @type {Move} */ move) =>
      actor.coreMagicPierce && !move.summoned && !move.pet ? unit.magicResist * (1 - actor.coreMagicPierce) : unit.magicResist;
  
@@ -3819,7 +3871,7 @@ index 6e914d4f9..0972732d7 100644
    // A summon (Przywołanie żywiołaka, Trujący Szlam) stands before its
    // summoner and takes the foes' blows meant for it: it cannot dodge, it has
    // the summoner's armour and magic resistance, and when its HP runs out it falls
-@@ -1525,7 +1552,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1525,7 +1551,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      const weapon = actor.weapon;
      const category = move.category ?? weapon.category;
      const element = move.element ?? weapon.element;
@@ -3828,7 +3880,7 @@ index 6e914d4f9..0972732d7 100644
      const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) * (1 - corePierce(actor, move)) : resistOf(actor, owner, move);
      const struck = raw * (category === 'physical' ? 1 : spellPower(actor, balance)) * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element]);
      const amount = Math.max(1, Math.round(struck / duelBlow(actor)));
-@@ -1775,7 +1802,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1775,7 +1801,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      // stronger.
      const vanished = evolving && actor.nextCrit && ownBlow(move) ? actor.nextCrit : null;
      if (vanished) actor.nextCrit = null;
@@ -3837,7 +3889,16 @@ index 6e914d4f9..0972732d7 100644
      const feat = evolving ? actor.feat : null;
      // Zimna krew: the first blow that lands is critical (Sokole oko: the
      // first two).
-@@ -2694,10 +2721,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2046,7 +2072,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+       // Żniwo: a soul for every foe the unit kills; Taniec kosy: HP too, and
+       // Strzała przeznaczenia for every foe.
+       if (feat?.soul) actor.souls = (actor.souls ?? 0) + 1;
+-      const killHeal = (move.killHeal ?? 0) + (feat?.kind === 'coldBlood' ? (feat.killHeal ?? 0) : 0);
++      const killHeal = (move.killHeal ?? 0) + (feat?.killHeal ?? 0);
+       if (killHeal && actor.hp > 0) {
+         const healed = heal(actor, killHeal * actor.maxHp);
+         if (healed > 0) log(() => ({ t, kind: 'drain', actor: actor.id, target: actor.id, amount: healed, hp: actor.hp, text: say(texts, 'lifesteal', actions, { actor: actor.name, amount: healed }) }));
+@@ -2694,10 +2720,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
          // waits twice as long for it, 1 / (1 - slow) times. Only those the
          // sweep hit ("Każdy trafiony"): not one that vanished, blocked or
          // dodged it, or whose summon took the blow, nor one whose Will kept
@@ -3853,7 +3914,7 @@ index 6e914d4f9..0972732d7 100644
            for (const unit of slowed) unit.next += delay * unit.interval;
            if (slowed.length > 0) {
              const one = slowed.length === 1;
-@@ -2813,7 +2843,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2813,7 +2842,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        if (foe.potions?.heal) healPotion(foe, t);
        if (foe.rally) rally(foe, t);
      }
@@ -3871,7 +3932,7 @@ index 6e914d4f9..0972732d7 100644
      // Harmonia żywiołów: the elements of the unit's last move count from now.
      if (actor.harmony) {
        for (const element of actor.harmony.fresh) actor.harmony.used.add(element);
-@@ -3009,10 +3048,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -3009,10 +3047,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
    // Drużyna, nor in the players' duels (the Arena, the guild wars), whose
    // foes are players, nor on the Postrach Krainy and the Bestia Gildii
    // (`soloBonus` false, 1407 B: „bez Bestii Gildii. Samotność działa na
@@ -3883,7 +3944,7 @@ index 6e914d4f9..0972732d7 100644
    //
    // Leczenie razi (the trait's `aloneSmite`, 1487 B) and Ciosy leczą
    // (`aloneSteal`, 1489 B, 4.12.2026: the form heals by that share of what
-@@ -3027,14 +3063,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -3027,14 +3062,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
    // give them (`duel.solo`, pvp-arena.js duelRules: a quarter since 1709 A,
    // 12.12.2026; never before), the fight's opening line naming that share
    // and its foes, not creatures (aloneDuel…). Draws no random numbers.
@@ -3900,7 +3961,7 @@ index 6e914d4f9..0972732d7 100644
      if (!share) continue;
      const mates = units.filter((other) => other !== unit && other.side === unit.side);
      const lone = mates.length === 0;
-@@ -3121,6 +3156,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -3121,6 +3155,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      const enemiesLeft = alive.some((unit) => unit.side === 'enemy');
      const alliesLeft = alive.some((unit) => unit.side === 'ally');
      if (!enemiesLeft || !alliesLeft || actions >= actionLimit) {
@@ -3908,7 +3969,7 @@ index 6e914d4f9..0972732d7 100644
        return {
          // null: the fight dragged on for too long and the allies withdrew.
          won: !enemiesLeft ? true : !alliesLeft ? false : null,
-@@ -3155,6 +3191,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -3155,6 +3190,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      // freezes a little at the start of each of its moves.
      if (evolving && actor.hp > 0 && isChilled(actor)) frostbite(actor, t);
      if (actor.hp <= 0) continue;
@@ -3917,7 +3978,7 @@ index 6e914d4f9..0972732d7 100644
      // the start of each of her moves.
      if (actor.regen && actor.hp < actor.maxHp) {
 diff --git a/src/engine/combatant.js b/src/engine/combatant.js
-index 2c4221fe8..5bd874e94 100644
+index 2c4221fe8..c8efae583 100644
 --- a/src/engine/combatant.js
 +++ b/src/engine/combatant.js
 @@ -3,14 +3,15 @@
@@ -3935,7 +3996,7 @@ index 2c4221fe8..5bd874e94 100644
 -import { sideStats, weaponStatsOf } from './side-stats.js';
 -import { computeStats, ownStatsOf, statMagicResist, statParts } from './stats.js';
 +import { weaponStatsOf } from './side-stats.js';
-+import { formHpOf, given, givenShare, recoveryShare, statGivesOf } from './stat-gives.js';
++import { evolvedLevelHp, formHpOf, given, givenShare, recoveryShare, statGivesOf } from './stat-gives.js';
 +import { computeStats, ownStatsOf } from './stats.js';
  
  /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -3973,7 +4034,7 @@ index 2c4221fe8..5bd874e94 100644
    if (area?.trait.frontArmorBonus && character.position === 'front') armor *= 1 + area.trait.frontArmorBonus;
    // Szuwary: the back of the line hides in the reeds; Jodłowy cień: the
    // middle in the shade of the firs.
-@@ -117,14 +122,11 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
+@@ -117,14 +122,12 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
    // The Rdzeń's Artefakty (core.js): the character's own, never a
    // companion's (a companion's character has no core).
    const core = character.core ? coreEffects(character.core, key, content) : null;
@@ -3986,14 +4047,15 @@ index 2c4221fe8..5bd874e94 100644
 -  const fromLevel = levelHp(character.level, levelHpOf(character, content), balance) * (character.levelHpShare ?? 1);
 -  const hpBase = maxHp(sumOf(statParts('hp', totals, character.level, balance)), character.classLevel, perClassLevel, balance, fromLevel) + spare.hp;
 +  // The HP of the stats and of the level alone, both as many times more as the
-+  // form gives (formHpOf). A companion gets a part of the level's
-+  // (`levelHpShare`, companionCharacter).
++  // form gives (formHpOf), and the level's more after each evolution
++  // (evolvedLevelHp). A companion gets a part of the level's (`levelHpShare`,
++  // companionCharacter).
 +  const formHp = formHpOf(character, content);
-+  const hpBase = maxHp(formHp * gives('hp'), character.classLevel, perClassLevel, balance, formHp * levelHp(character.level, balance) * (character.levelHpShare ?? 1));
++  const hpBase = maxHp(formHp * gives('hp'), character.classLevel, perClassLevel, balance, formHp * evolvedLevelHp(character, content) * levelHp(character.level, balance) * (character.levelHpShare ?? 1));
    const hpMax = core?.hp ? Math.round(hpBase * (1 + core.hp)) : hpBase;
    // The evolution's trait (evolutions.js) works in fights (combat.js); some
    // shape the character itself: Opoka's armour and magic resistance, Arkana's
-@@ -133,31 +135,31 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
+@@ -133,31 +136,31 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
    const evolution = evolutionOf(character, content);
    const feat = evolution ? { kind: evolution.trait.kind, name: evolution.trait.name, ...evolution.trait.params } : null;
    // The mana a level gives a class that lives without Mądrość, and the speed
@@ -4040,7 +4102,7 @@ index 2c4221fe8..5bd874e94 100644
    if (feat?.kind === 'bulwark') {
      armor *= 1 + feat.armor;
      magicResist = Math.round(magicResist * (1 + feat.resist));
-@@ -172,10 +174,10 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
+@@ -172,10 +175,10 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
    const abilities = core?.abilities ?? {};
    // (Żniwo, the Nekromanta's trait grown from Toksyny, gives none.)
    const shelter = feat?.resist ? /** @type {Record<string, string>} */ ({ winter: 'frost', toxins: 'poison' })[feat.kind] : undefined;
@@ -4055,7 +4117,7 @@ index 2c4221fe8..5bd874e94 100644
    // The skills' cost (skillMana): a skill priced in a share of the maximum
    // mana pays manaShareFactor times that share (balance.skills.manaCost,
    // 20.11.2026: twice).
-@@ -203,7 +205,9 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
+@@ -203,7 +206,9 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
      hp: Math.min(hp ?? hpMax, hpMax),
      weapon,
      scalingValue: totals[weapon.scaling],
@@ -4066,7 +4128,7 @@ index 2c4221fe8..5bd874e94 100644
      armor: Math.round(armor),
      magicResist,
      // The resistances to the elements from the armour's zaklęcia żywiołu
-@@ -211,19 +215,16 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
+@@ -211,19 +216,16 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
      // weapon (combat.js).
      ...(Object.keys(bonuses.elementResist).length > 0 && { elementResist: bonuses.elementResist }),
      ...(shelter && { shelter: { [shelter]: feat.resist } }),
@@ -4093,7 +4155,7 @@ index 2c4221fe8..5bd874e94 100644
      ...(potions > 0 && { potionBonus: potions }),
      // A skill priced in a share of the maximum mana costs that share of it
      // (the Arkanista's summons, 934 A and 935 A), times manaShareFactor.
-@@ -231,32 +232,35 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
+@@ -231,32 +233,35 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
      // weapon does not use (986 B, evolutions.json skillStat): they scale with
      // the weapon's stat and that stat (balance.skills.skillStatWeight times
      // it) together, so the stat strengthens their blows, poisons, bleeding,
@@ -4139,7 +4201,7 @@ index 2c4221fe8..5bd874e94 100644
      ),
      // What the Rdzeń adds to the fights (combat.js): more damage, a share of
      // it back as HP, and its large Artefakty's abilities: a first blow that
-@@ -284,13 +288,15 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
+@@ -284,13 +289,15 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
   */
  const strikeOf = (strike, category) => strike ?? (category === 'magical' ? 'magic' : 'melee');
  
@@ -4156,7 +4218,7 @@ index 2c4221fe8..5bd874e94 100644
  /** @param {Record<string, any> | undefined} params */
  export const isWise = (params) => params !== undefined && WISE.some((key) => params[key] !== undefined);
  /**
-@@ -300,20 +306,17 @@ export const isWise = (params) => params !== undefined && WISE.some((key) => par
+@@ -300,20 +307,17 @@ export const isWise = (params) => params !== undefined && WISE.some((key) => par
  export function wiseParams(params, times) {
    if (!isWise(params)) return params;
    const out = { ...params };
@@ -4200,10 +4262,20 @@ index 92e5940ae..ff5cf29c1 100644
  
  // The traits' changes, summed: { damage, armor, hp, dodge, crit, speed, will }.
 diff --git a/src/engine/evolutions.js b/src/engine/evolutions.js
-index fae6cd112..21b12a35e 100644
+index fae6cd112..b69336d8c 100644
 --- a/src/engine/evolutions.js
 +++ b/src/engine/evolutions.js
-@@ -209,24 +209,6 @@ export function perClassLevelOf(character, content) {
+@@ -19,7 +19,8 @@
+ // grows the same way into its third form ("Trzecia ewolucja klas"), where
+ // the deployment has the third forms on (the server's content.js).
+ 
+-import { isWise } from './combatant.js';
++import { isWise, playerCombatant } from './combatant.js';
++import { gearKey, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
+ import { pointsLeft, skillParams, skillText, skillsBlock } from './skills.js';
+ 
+ /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
+@@ -209,24 +210,6 @@ export function perClassLevelOf(character, content) {
    return { hp: total.hp / character.classLevel, mana: total.mana / character.classLevel };
  }
  
@@ -4228,10 +4300,32 @@ index fae6cd112..21b12a35e 100644
  // The evolution in the character's view: the one it took, with its card,
  // or, once it may take one (class level 50 and the skills ready), the cards
  // of its two to choose from. With an evolution, the form it grows into
-@@ -250,6 +232,23 @@ export function evolutionPanel(character, content) {
-   return { current: null, choices: ready ? evolutionChoices(character, content).map((evolution) => evolutionView(evolution, content, character)) : [] };
- }
- 
+@@ -234,20 +217,62 @@ export function levelHpOf(character, content) {
+ /**
+  * @param {Character} character
+  * @param {Content} content
++ * @param {Record<string, any>[] | null} [equipped] What it wears, for what each form to take gives it at once (atOnceOf).
+  */
+-export function evolutionPanel(character, content) {
++export function evolutionPanel(character, content, equipped = null) {
+   const current = evolutionOf(character, content);
++  /** @param {Evolution} evolution */
++  const card = (evolution) => ({ ...evolutionView(evolution, content, character), ...(equipped && { atOnce: atOnceOf(evolution, character, equipped, content) }) });
+   if (current) {
+     const next = nextFormOf(current, content);
+     return {
+       current: evolutionView(current, content, character),
+       choices: [],
+-      next: next && !evolveBlock(character, next.id, content) ? evolutionView(next, content, character) : null,
++      next: next && !evolveBlock(character, next.id, content) ? card(next) : null,
+       nextLevel: next ? content.balance.progression.classEvolutionLevels[next.stage - 1] : null,
+     };
+   }
+   const ready = character.classLevel >= content.balance.progression.classEvolutionLevels[0] && !skillsBlock(character, content);
+-  return { current: null, choices: ready ? evolutionChoices(character, content).map((evolution) => evolutionView(evolution, content, character)) : [] };
++  return { current: null, choices: ready ? evolutionChoices(character, content).map(card) : [] };
++}
++
 +// How a line of evolution fights (`style` of its first form in
 +// evolutions.json): the places of the game its forms shine in, those where
 +// they have it harder, and a sentence of it, the same from the first form to
@@ -4249,10 +4343,30 @@ index fae6cd112..21b12a35e 100644
 +  return first.style ?? null;
 +}
 +
++// What a form gives a character at once beside its trait and its skills, for
++// the card it is taken from: its maximum HP before and after, in the gear it
++// wears, and how much stronger the blows of the form's weapons are (`blow`, a
++// share; none for a form that hits with another stat than the one before it,
++// as there a point is worth something else).
++/**
++ * @param {Evolution} evolution
++ * @param {Character} character
++ * @param {Record<string, any>[]} equipped
++ * @param {Content} content
++ * @returns {{ hp: [number, number], blow: number }}
++ */
++export function atOnceOf(evolution, character, equipped, content) {
++  const taken = /** @type {Character} */ ({ ...character, evolution: evolution.id, skills: evolvedSkills(evolution.id, content) });
++  /** @param {Character} one */
++  const hpOf = (one) => playerCombatant(/** @type {any} */ ({ character: one, equipped, name: '' }), content).maxHp;
++  const [was, key] = [character, taken].map((one) => gearKey(one.classId, one.evolution, content));
++  const same = weaponScalingOf(key, content) === weaponScalingOf(was, content) && statDamageOf(key, content) === statDamageOf(was, content);
++  const blow = same ? weaponShareOf(taken.evolution, content) / weaponShareOf(character.evolution, content) - 1 : 0;
++  return { hp: [hpOf(character), hpOf(taken)], blow: Math.max(0, Math.round(blow * 100) / 100) };
+ }
+ 
  // An evolution's card: its name (for the character's look), its
- // description, path or the evolution it grows out of, growth per class
- // level, trait and skills with their numbers at the top level (the author:
-@@ -272,6 +271,7 @@ export function evolutionView(evolution, content, character = null) {
+@@ -272,6 +297,7 @@ export function evolutionView(evolution, content, character = null) {
      // side and, below, its trait and skills in one sentence each.
      strong: evolution.strong ?? null,
      weak: evolution.weak ?? null,
@@ -4261,7 +4375,7 @@ index fae6cd112..21b12a35e 100644
      skillLevel: top,
      path: evolution.path ?? null,
 diff --git a/src/engine/formulas.js b/src/engine/formulas.js
-index 1e7bb0e4c..4246a030e 100644
+index 1e7bb0e4c..c5b84e37f 100644
 --- a/src/engine/formulas.js
 +++ b/src/engine/formulas.js
 @@ -98,78 +98,16 @@ export function creatureMagicResist(monster, level, balance) {
@@ -4374,10 +4488,10 @@ index 1e7bb0e4c..4246a030e 100644
 -// up with the gear's. The number is one for every level or points [level,
 -// number], straight between two, as the first before it and as the last past
 -// it.
-+// The HP a character has from its level alone, the same for every class
-+// (balance.statRule.levelHp a level, a level worth the more the higher it
-+// is: twice as much at levelHpDouble; built up over the first levels,
-+// levelShare), times as much as its form gives (formHpOf). The rest of its HP
++// The HP a character has from its level alone, the same for every class and
++// as much for every level (balance.statRule.levelHp; built up over the first
++// ones, levelShare), times as much as its form gives and as each evolution
++// adds (formHpOf and evolvedLevelHp in stat-gives.js). The rest of its HP
 +// comes from Witalność, and that differs by the class (statGives), as do the
 +// HP of a class level.
  /**
@@ -4405,7 +4519,7 @@ index 1e7bb0e4c..4246a030e 100644
 -  const [[a, from], [b, to]] = [points[next - 1], points[next]];
 -  return from + ((to - from) * (x - a)) / (b - a);
 -}
-+export const levelHp = (level, balance) => levelShare(level, balance) * balance.statRule.levelHp * level * (1 + level / balance.statRule.levelHpDouble);
++export const levelHp = (level, balance) => levelShare(level, balance) * balance.statRule.levelHp * level;
  
 -// Mana grows with Wisdom and, so that every class can use its skills, with
 -// each class level, by as much as the class gives.
@@ -4889,10 +5003,10 @@ index ab6fb15e3..77a3f7e56 100644
    };
 diff --git a/src/engine/stat-gives.js b/src/engine/stat-gives.js
 new file mode 100644
-index 000000000..364c296e3
+index 000000000..1a7a69014
 --- /dev/null
 +++ b/src/engine/stat-gives.js
-@@ -0,0 +1,123 @@
+@@ -0,0 +1,137 @@
 +// @ts-check
 +// What a point of each statistic gives a character (DECISIONS.md, „Statystyki
 +// i balans raz a porządnie”; the author, 23.12.2026: „u jednej klasy
@@ -5015,6 +5129,20 @@ index 000000000..364c296e3
 +export function formHpOf(character, content) {
 +  for (let form = evolutionOf(character, content); form; form = form.from ? content.evolutionsById[form.from] : null) if (form.hp !== undefined) return form.hp;
 +  return 1;
++}
++
++// How many times more HP a level gives after so many evolutions, the same
++// for every class (balance.statRule.evolutionHp, by the form's stage; 1
++// before the first): so a new form is felt in the HP at once.
++/**
++ * @param {Record<string, any>} character
++ * @param {Content} content
++ * @returns {number}
++ */
++export function evolvedLevelHp(character, content) {
++  const form = evolutionOf(character, content);
++  const { evolutionHp } = content.balance.statRule;
++  return form ? evolutionHp[Math.min(form.stage ?? 1, evolutionHp.length) - 1] : 1;
 +}
 diff --git a/src/engine/stat-points.js b/src/engine/stat-points.js
 index d920be0d5..5c9ca0636 100644
@@ -5244,3 +5372,16 @@ index 5299a188c..1d2902940 100644
      // Resting goes on from the HP the potion gave.
      also = { sql: 'hp = ?, hp_at = ?', binds: [hp + healed, now] };
      text = say(texts, 'drunkHeal', 0, { potion: potion.counted[0], amount: healed });
+diff --git a/src/server/characters.js b/src/server/characters.js
+index 099156cb9..36e116ac7 100644
+--- a/src/server/characters.js
++++ b/src/server/characters.js
+@@ -2538,7 +2538,7 @@ export function characterView(player, now) {
+     // The Umiejętności tab: the choices, the skills learned and the Skill Points.
+     skills: skillsView(character, content(), values.mana, values.wisdomForce, 1 + values.critPower),
+     // The evolution taken, or the two to choose from at class level 50.
+-    evolution: evolutionPanel(character, content()),
++    evolution: evolutionPanel(character, content(), equipped),
+     // On the test version, a test evolution can be undone (evolutions.js).
+     evolutionUndo: Boolean(row.evolution_undo),
+     // The free reset of the stat points after an evolution, while the player

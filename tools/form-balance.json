@@ -128,1121 +128,3383 @@
    "set": {}
   },
   {
-   "name": "blow",
-   "on": "draft",
-   "each": {
-    "blow": {
-     "*": 1.1
-    }
-   }
-  },
-  {
-   "name": "hp",
-   "on": "draft",
-   "each": {
-    "times": {
-     "form:*.hp": 1.1
-    }
-   }
-  },
-  {
-   "name": "R1",
+   "name": "S10",
    "on": "draft",
    "own": {
-    "barbarian": {
+    "arcanist": {
+     "blow": {
+      "arcanist": 0.6
+     },
      "set": {
-      "trait:barbarian.bosses": 0.2
-     }
-    },
-    "berserker": {
-     "set": {
-      "trait:berserker.bosses": 0.2
-     }
-    },
-    "horde-slayer": {
-     "set": {
-      "trait:horde-slayer.bosses": 0.2
-     }
-    },
-    "ravager": {
-     "set": {
-      "trait:ravager.bosses": 0.2
-     }
-    },
-    "unstoppable": {
-     "set": {
-      "trait:unstoppable.bosses": 0.2
-     }
-    },
-    "gladiator": {
-     "set": {
-      "skill:millstone.power": [
-       1.25,
-       1.85
+      "skill:elemental-summon.hp": 0.8,
+      "skill:elemental-summon.power": [
+       2.9,
+       3.3
       ]
      }
     },
-    "arena-champion": {
+    "druid": {
+     "blow": {
+      "druid": 0.75
+     },
      "set": {
-      "skill:steel-whirl.power": [
-       1.5,
-       2.3
+      "skill:ent-summon.power": [
+       1.53,
+       2.57
+      ],
+      "skill:bear-summon.power": [
+       2.12,
+       3.35
       ]
      }
     },
-    "arena-legend": {
+    "archdruid": {
+     "blow": {
+      "archdruid": 0.5
+     },
      "set": {
-      "skill:steel-hurricane.power": [
+      "skill:oak-awakening.power": [
+       4.4,
+       5.1
+      ],
+      "skill:oak-awakening.root": [
+       0.3,
+       0.5
+      ],
+      "skill:bison-call.pack.0.power": [
+       1.3324,
+       1.5441
+      ],
+      "skill:bison-call.pack.0.charge": [
+       4.4249,
+       5.1282
+      ],
+      "skill:bison-call.pack.1.power": [
+       7.2,
+       8.4
+      ]
+     }
+    },
+    "elder-druid": {
+     "blow": {
+      "elder-druid": 0.6
+     },
+     "set": {
+      "skill:oak-of-ages.power": [
+       3.6,
+       4.1
+      ],
+      "skill:oak-of-ages.partyHeal": [
+       0.003,
+       0.018
+      ],
+      "skill:ancient-herd.pack.0.power": [
+       1.0908,
+       1.2298
+      ],
+      "skill:ancient-herd.pack.0.charge": [
+       3.6228,
+       4.0843
+      ],
+      "skill:ancient-herd.pack.1.hp": [
+       0.1343,
+       0.3445
+      ],
+      "skill:ancient-herd.pack.1.power": [
+       6.65,
+       7.05
+      ]
+     }
+    },
+    "wilds-father": {
+     "blow": {
+      "wilds-father": 0.6
+     },
+     "set": {
+      "skill:eternal-grove.power": [
        1.7,
-       2.4
+       4.9
+      ],
+      "skill:eternal-grove.partyHeal": [
+       0.004,
+       0.02
+      ],
+      "skill:eternal-herd.pack.0.power": [
+       0.6201,
+       1.3333
+      ],
+      "skill:eternal-herd.pack.0.charge": [
+       2.0176,
+       4.439
+      ],
+      "skill:eternal-herd.pack.1.power": [
+       3.8,
+       8.1
+      ],
+      "skill:eternal-herd.pack.2.power": [
+       0.268,
+       0.5593
+      ],
+      "skill:eternal-herd.pack.2.charge": [
+       0.8435,
+       1.8529
       ]
      }
     },
-    "immortal": {
+    "master-hunter": {
+     "blow": {
+      "master-hunter": 0.5217
+     },
      "set": {
-      "skill:glory-hurricane.power": [
-       1.1,
-       3.0
+      "skill:harpoon.power": [
+       1.73,
+       2.44
+      ],
+      "skill:wolf-call.hp": [
+       0.23,
+       0.32
+      ],
+      "skill:wolf-call.power": [
+       1.22,
+       2.46
       ]
      }
     },
-    "gods-champion": {
+    "wild-lord": {
+     "blow": {
+      "wild-lord": 0.4959
+     },
      "set": {
-      "skill:gods-hurricane.power": [
-       1.95,
+      "skill:pack-leader.hp": [
+       0.38,
+       0.49
+      ],
+      "skill:pack-leader.power": [
+       2.24,
        3.6
+      ],
+      "skill:eagle-talon.power": [
+       4.8,
+       6.75
       ]
      }
     },
-    "guardian": {
+    "beast-lord": {
+     "blow": {
+      "beast-lord": 0.4511
+     },
      "set": {
-      "skill:challenge.damage": [
-       0.51,
-       0.7
+      "skill:pack-chief.hp": [
+       0.466,
+       0.5
+      ],
+      "skill:pack-chief.power": [
+       2.58,
+       4.0
+      ],
+      "skill:bear-call.power": [
+       0.88,
+       1.36
       ]
      }
     },
-    "bastion": {
+    "hunt-god": {
+     "blow": {
+      "hunt-god": 0.5245
+     },
      "set": {
-      "trait:bastion.intercept": 0.25
-     }
-    },
-    "colossus": {
-     "set": {
-      "trait:colossus.intercept": 0.45
-     }
-    },
-    "titan": {
-     "set": {
-      "trait:titan.aura": 0.12
-     }
-    },
-    "world-shield": {
-     "set": {
-      "trait:world-shield.aura": 0.28
-     }
-    },
-    "sniper": {
-     "set": {
-      "skill:piercing-shot.pierce": [
-       0.12,
-       0.25
+      "skill:white-pack.hp": [
+       0.14,
+       0.27
+      ],
+      "skill:white-pack.power": [
+       0.773,
+       1.48
+      ],
+      "skill:aurochs-call.power": [
+       1.52,
+       2.72
+      ],
+      "skill:aurochs-call.charge": [
+       1.04,
+       2.26
       ]
      }
     },
-    "marksman": {
+    "poisoner": {
+     "blow": {
+      "poisoner": 0.6422
+     },
      "set": {
-      "skill:heart-shot.pierce": [
+      "skill:black-venom.dotPower": [
+       0.29,
+       0.3
+      ],
+      "skill:black-venom.weaken": [
+       0.07,
+       0.1
+      ],
+      "skill:toxic-slime.dotPower": [
+       0.185,
+       0.225
+      ]
+     }
+    },
+    "necromancer": {
+     "blow": {
+      "necromancer": 0.4138
+     },
+     "set": {
+      "skill:raise-dead.power": [
+       1.42,
+       2.57
+      ],
+      "skill:curse-of-decay.dotPower": [
+       0.45,
+       0.73
+      ],
+      "trait:necromancer.raisePower": 1.11,
+      "skill:raise-dead.dotPower": [
+       0.22,
+       0.36
+      ]
+     }
+    },
+    "lich": {
+     "blow": {
+      "lich": 0.4138
+     },
+     "set": {
+      "skill:army-of-dead.hp": [
+       0.425,
+       0.5759
+      ],
+      "skill:army-of-dead.power": [
+       2.456,
+       3.549
+      ],
+      "skill:death-touch.power": [
+       3.85,
+       4.5
+      ],
+      "trait:lich.damage": 0.6,
+      "trait:lich.raisePower": 1.11,
+      "skill:army-of-dead.dotPower": [
+       0.4045,
+       0.556
+      ]
+     }
+    },
+    "navia-king": {
+     "blow": {
+      "navia-king": 0.4138
+     },
+     "set": {
+      "skill:navia-legion.power": [
+       2.014,
+       3.099
+      ],
+      "skill:navia-mist.power": [
+       5.4,
+       6
+      ],
+      "trait:navia-king.raisePower": 1.23,
+      "skill:navia-legion.dotPower": [
+       0.3693,
+       0.5682
+      ]
+     }
+    },
+    "navia-emperor": {
+     "blow": {
+      "navia-emperor": 0.4138
+     },
+     "set": {
+      "skill:eternal-legion.power": [
+       3.0,
+       4.6
+      ],
+      "skill:pestilence.power": [
+       6.2,
+       7.2
+      ],
+      "trait:navia-emperor.raisePower": 1.39,
+      "skill:eternal-legion.dotPower": [
+       0.5,
+       0.8
+      ]
+     }
+    },
+    "primordial": {
+     "blow": {
+      "primordial": 0.7083
+     },
+     "set": {
+      "skill:primal-chaos.power": [
+       3.75,
+       8.25
+      ],
+      "skill:primal-chaos.single": [
+       4.15,
+       11.85
+      ],
+      "skill:elemental.power": [
+       4.2,
+       16.6
+      ],
+      "trait:primordial.damage": 0.55
+     }
+    },
+    "heaven-sword": {
+     "blow": {
+      "heaven-sword": 0.7083
+     },
+     "set": {
+      "skill:fiery-sword.power": [
+       15.45,
+       19.2
+      ],
+      "skill:heavenly-host.hp": [
+       0.1572,
+       0.5963
+      ],
+      "skill:heavenly-host.power": [
+       1.46,
+       1.84
+      ],
+      "trait:heaven-sword.burn": 0.4
+     }
+    }
+   }
+  },
+  {
+   "name": "S15",
+   "on": "draft",
+   "own": {
+    "arcanist": {
+     "blow": {
+      "arcanist": 0.6
+     },
+     "set": {
+      "skill:elemental-summon.hp": 0.8,
+      "skill:elemental-summon.power": [
+       4.35,
+       4.95
+      ]
+     }
+    },
+    "druid": {
+     "blow": {
+      "druid": 0.75
+     },
+     "set": {
+      "skill:ent-summon.power": [
+       2.295,
+       3.855
+      ],
+      "skill:bear-summon.power": [
+       3.18,
+       5.025
+      ]
+     }
+    },
+    "archdruid": {
+     "blow": {
+      "archdruid": 0.5
+     },
+     "set": {
+      "skill:oak-awakening.power": [
+       6.6,
+       7.65
+      ],
+      "skill:oak-awakening.root": [
+       0.3,
+       0.5
+      ],
+      "skill:bison-call.pack.0.power": [
+       1.9986,
+       2.3161
+      ],
+      "skill:bison-call.pack.0.charge": [
+       6.6373,
+       7.6923
+      ],
+      "skill:bison-call.pack.1.power": [
+       10.8,
+       12.6
+      ]
+     }
+    },
+    "elder-druid": {
+     "blow": {
+      "elder-druid": 0.6
+     },
+     "set": {
+      "skill:oak-of-ages.power": [
+       5.4,
+       6.15
+      ],
+      "skill:oak-of-ages.partyHeal": [
+       0.003,
+       0.018
+      ],
+      "skill:ancient-herd.pack.0.power": [
+       1.6362,
+       1.8447
+      ],
+      "skill:ancient-herd.pack.0.charge": [
+       5.4342,
+       6.1265
+      ],
+      "skill:ancient-herd.pack.1.hp": [
+       0.1343,
+       0.3445
+      ],
+      "skill:ancient-herd.pack.1.power": [
+       9.975,
+       10.575
+      ]
+     }
+    },
+    "wilds-father": {
+     "blow": {
+      "wilds-father": 0.6
+     },
+     "set": {
+      "skill:eternal-grove.power": [
+       2.55,
+       7.35
+      ],
+      "skill:eternal-grove.partyHeal": [
+       0.004,
+       0.02
+      ],
+      "skill:eternal-herd.pack.0.power": [
+       0.9302,
+       1.9999
+      ],
+      "skill:eternal-herd.pack.0.charge": [
+       3.0264,
+       6.6585
+      ],
+      "skill:eternal-herd.pack.1.power": [
+       5.7,
+       12.15
+      ],
+      "skill:eternal-herd.pack.2.power": [
+       0.402,
+       0.839
+      ],
+      "skill:eternal-herd.pack.2.charge": [
+       1.2652,
+       2.7793
+      ]
+     }
+    },
+    "master-hunter": {
+     "blow": {
+      "master-hunter": 0.5217
+     },
+     "set": {
+      "skill:harpoon.power": [
+       1.73,
+       2.44
+      ],
+      "skill:wolf-call.hp": [
+       0.23,
+       0.32
+      ],
+      "skill:wolf-call.power": [
+       1.83,
+       3.69
+      ]
+     }
+    },
+    "wild-lord": {
+     "blow": {
+      "wild-lord": 0.4959
+     },
+     "set": {
+      "skill:pack-leader.hp": [
+       0.38,
+       0.49
+      ],
+      "skill:pack-leader.power": [
+       3.36,
+       5.4
+      ],
+      "skill:eagle-talon.power": [
+       4.8,
+       6.75
+      ]
+     }
+    },
+    "beast-lord": {
+     "blow": {
+      "beast-lord": 0.4511
+     },
+     "set": {
+      "skill:pack-chief.hp": [
+       0.466,
+       0.5
+      ],
+      "skill:pack-chief.power": [
+       3.87,
+       6.0
+      ],
+      "skill:bear-call.power": [
+       1.32,
+       2.04
+      ]
+     }
+    },
+    "hunt-god": {
+     "blow": {
+      "hunt-god": 0.5245
+     },
+     "set": {
+      "skill:white-pack.hp": [
+       0.14,
+       0.27
+      ],
+      "skill:white-pack.power": [
+       1.1595,
+       2.22
+      ],
+      "skill:aurochs-call.power": [
+       2.28,
+       4.08
+      ],
+      "skill:aurochs-call.charge": [
+       1.56,
+       3.39
+      ]
+     }
+    },
+    "poisoner": {
+     "blow": {
+      "poisoner": 0.6422
+     },
+     "set": {
+      "skill:black-venom.dotPower": [
+       0.435,
+       0.45
+      ],
+      "skill:black-venom.weaken": [
+       0.07,
+       0.1
+      ],
+      "skill:toxic-slime.dotPower": [
+       0.2775,
+       0.3375
+      ]
+     }
+    },
+    "necromancer": {
+     "blow": {
+      "necromancer": 0.4138
+     },
+     "set": {
+      "skill:raise-dead.power": [
+       2.13,
+       3.855
+      ],
+      "skill:curse-of-decay.dotPower": [
+       0.675,
+       1.095
+      ],
+      "trait:necromancer.raisePower": 1.665,
+      "skill:raise-dead.dotPower": [
+       0.33,
+       0.54
+      ]
+     }
+    },
+    "lich": {
+     "blow": {
+      "lich": 0.4138
+     },
+     "set": {
+      "skill:army-of-dead.hp": [
+       0.425,
+       0.5759
+      ],
+      "skill:army-of-dead.power": [
+       3.684,
+       5.3235
+      ],
+      "skill:death-touch.power": [
+       3.85,
+       4.5
+      ],
+      "trait:lich.damage": 0.6,
+      "trait:lich.raisePower": 1.665,
+      "skill:army-of-dead.dotPower": [
+       0.6068,
+       0.834
+      ]
+     }
+    },
+    "navia-king": {
+     "blow": {
+      "navia-king": 0.4138
+     },
+     "set": {
+      "skill:navia-legion.power": [
+       3.021,
+       4.6485
+      ],
+      "skill:navia-mist.power": [
+       5.4,
+       6
+      ],
+      "trait:navia-king.raisePower": 1.845,
+      "skill:navia-legion.dotPower": [
+       0.554,
+       0.8523
+      ]
+     }
+    },
+    "navia-emperor": {
+     "blow": {
+      "navia-emperor": 0.4138
+     },
+     "set": {
+      "skill:eternal-legion.power": [
+       4.5,
+       6.9
+      ],
+      "skill:pestilence.power": [
+       6.2,
+       7.2
+      ],
+      "trait:navia-emperor.raisePower": 2.085,
+      "skill:eternal-legion.dotPower": [
        0.75,
        1.2
       ]
      }
     },
-    "bow-master": {
-     "set": {
-      "skill:steady-hand.critBonus": [
-       0.21,
-       0.42
-      ]
-     }
-    },
-    "celestial-archer": {
-     "set": {
-      "skill:star-rain.power": [
-       1.1,
-       1.7
-      ]
-     }
-    },
-    "star-lord": {
-     "set": {
-      "skill:constellation.power": [
-       1.8,
-       3.25
-      ]
-     }
-    },
-    "storm-archer": {
-     "set": {
-      "skill:arrow-storm.power": [
-       1.5,
-       2.05
-      ]
-     }
-    },
-    "thunder-lord": {
-     "set": {
-      "skill:sky-thunder.single": [
-       2.2,
-       3.25
-      ]
-     }
-    },
-    "perun-chosen": {
-     "set": {
-      "skill:perun-wrath.stunChance": [
-       0.18,
-       0.27
-      ]
-     }
-    },
-    "thunderer": {
-     "set": {
-      "skill:perun-storm.stunChance": [
-       0.16,
-       0.31
-      ]
-     }
-    },
-    "perun-son": {
-     "set": {
-      "trait:perun-son.slow": 0.3
-     }
-    },
-    "hunter": {
-     "set": {
-      "skill:falcon.power": [
-       0.27,
-       0.74
-      ]
-     }
-    },
-    "master-hunter": {
-     "set": {
-      "trait:master-hunter.lure": true
-     }
-    },
-    "wild-lord": {
-     "set": {
-      "trait:wild-lord.lure": true
-     }
-    },
-    "beast-lord": {
-     "set": {
-      "trait:beast-lord.lure": true
-     }
-    },
-    "hunt-god": {
-     "set": {
-      "trait:hunt-god.lure": true
-     }
-    },
-    "elementalist": {
-     "set": {
-      "skill:elemental-ray.slow": [
-       0.38,
-       0.52
-      ]
-     }
-    },
-    "archmage": {
-     "set": {
-      "skill:meteor-shower.single": [
-       3.45,
-       5.1
-      ]
-     }
-    },
-    "elemental-avatar": {
-     "set": {
-      "skill:cataclysm.dotPower": [
-       0.25,
-       0.34
-      ]
-     }
-    },
     "primordial": {
+     "blow": {
+      "primordial": 0.7083
+     },
      "set": {
+      "skill:primal-chaos.power": [
+       3.75,
+       8.25
+      ],
+      "skill:primal-chaos.single": [
+       4.15,
+       11.85
+      ],
       "skill:elemental.power": [
-       2.1,
-       8.3
-      ]
-     }
-    },
-    "demiurge": {
-     "set": {
-      "skill:world-genesis.dotPower": [
-       0.06,
-       0.64
-      ]
-     }
-    },
-    "ice-lord": {
-     "set": {
-      "skill:blizzard.slow": [
-       0.48,
-       0.57
-      ]
-     }
-    },
-    "winter-lord": {
-     "set": {
-      "skill:ice-star.splash": [
-       0.4,
-       0.6
-      ]
-     }
-    },
-    "frost-monarch": {
-     "set": {
-      "skill:ice-storm.slow": [
-       0.26,
-       0.39
-      ]
-     }
-    },
-    "frost-god": {
-     "set": {
-      "skill:ice-eternity.targets": 1
-     }
-    },
-    "winter-incarnate": {
-     "set": {
-      "skill:winter-cloak.partyShield": [
-       0.035,
-       0.15
-      ]
-     }
-    },
-    "arcanist": {
-     "set": {
-      "trait:arcanist.lure": true
-     }
-    },
-    "druid": {
-     "set": {
-      "skill:ent-summon.power": [
-       0.86,
-       1.45
-      ]
-     }
-    },
-    "archdruid": {
-     "set": {
-      "skill:oak-awakening.power": [
-       2.05,
-       2.4
-      ]
-     }
-    },
-    "elder-druid": {
-     "set": {
-      "skill:ancient-herd.pack.0.power": [
-       0.67,
-       0.77
+       6.3,
+       24.9
       ],
-      "skill:ancient-herd.pack.0.charge": [
-       2.25,
-       2.5
-      ],
-      "skill:ancient-herd.pack.1.power": [
-       4.1,
-       4.4
-      ]
-     }
-    },
-    "wilds-father": {
-     "set": {
-      "skill:eternal-herd.pack.0.hp": [
-       0.31,
-       0.64
-      ],
-      "skill:eternal-herd.pack.1.hp": [
-       0.22,
-       0.45
-      ],
-      "skill:eternal-herd.pack.2.hp": [
-       0.22,
-       0.44
-      ]
-     }
-    },
-    "healer": {
-     "set": {
-      "skill:renewal.cooldown": 4
-     }
-    },
-    "miracle-worker": {
-     "set": {
-      "skill:life-aura.heal": [
-       0.04,
-       0.05
-      ]
-     }
-    },
-    "saint": {
-     "set": {
-      "skill:holy-light.single": [
-       2.85,
-       3.1
-      ]
-     }
-    },
-    "archangel": {
-     "set": {
-      "skill:wings-of-light.flareSingle": [
-       6.1,
-       6.75
-      ]
-     }
-    },
-    "seraph": {
-     "set": {
-      "skill:six-wings.flareSingle": [
-       8.3,
-       9.1
-      ]
-     }
-    },
-    "inquisitor": {
-     "set": {
-      "skill:judgement.single": [
-       2.9,
-       4.25
-      ]
-     }
-    },
-    "grand-inquisitor": {
-     "set": {
-      "skill:pyre.power": [
-       0.54,
-       1.1
-      ]
-     }
-    },
-    "demon-slayer": {
-     "set": {
-      "skill:last-judgment.power": [
-       3.35,
-       4.55
-      ]
-     }
-    },
-    "heaven-avenger": {
-     "set": {
-      "skill:pillar-of-light.single": [
-       8.3,
-       12.8
-      ]
+      "trait:primordial.damage": 0.55
      }
     },
     "heaven-sword": {
+     "blow": {
+      "heaven-sword": 0.7083
+     },
      "set": {
       "skill:fiery-sword.power": [
-       10.0,
-       12.5
-      ]
-     }
-    },
-    "priest": {
-     "set": {
-      "skill:great-blessing.damage": [
-       0.1,
-       0.1
-      ]
-     }
-    },
-    "high-priest": {
-     "set": {
-      "skill:choir.chorus": [
-       0.08,
-       0.18
-      ]
-     }
-    },
-    "prophet": {
-     "set": {
-      "trait:prophet.alone": 0.25
-     }
-    },
-    "seer": {
-     "set": {
-      "skill:clairvoyance.counter": [
-       1.55,
-       1.75
-      ]
-     }
-    },
-    "all-seeing": {
-     "set": {
-      "trait:all-seeing.foresee": 0.12
-     }
-    },
-    "assassin": {
-     "set": {
-      "skill:execution.power": [
-       3.35,
-       3.5
-      ]
-     }
-    },
-    "kingslayer": {
-     "set": {
-      "skill:vanish.power": [
-       0.08,
-       0.32
-      ]
-     }
-    },
-    "godslayer": {
-     "set": {
-      "skill:final-blow.power": [
-       6.7,
-       7.0
-      ]
-     }
-    },
-    "soul-reaper": {
-     "set": {
-      "skill:scythe-dance.power": [
-       1.2,
-       1.9
-      ]
-     }
-    },
-    "soul-lord": {
-     "set": {
-      "skill:last-harvest.power": [
-       13.2,
-       20.6
-      ]
-     }
-    },
-    "poisoner": {
-     "set": {
-      "skill:toxic-slime.hp": 0.24
-     }
-    },
-    "necromancer": {
-     "set": {
-      "skill:raise-dead.hp": [
-       0.39,
-       0.59
-      ]
-     }
-    },
-    "lich": {
-     "set": {
-      "skill:army-of-dead.hp": [
-       0.59,
-       0.81
-      ]
-     }
-    },
-    "navia-king": {
-     "set": {
-      "skill:navia-mist.power": [
-       2.25,
-       2.5
-      ]
-     }
-    },
-    "navia-emperor": {
-     "set": {
-      "skill:pestilence.power": [
-       2.1,
-       2.5
-      ]
-     }
-    },
-    "night-dancer": {
-     "set": {
-      "skill:shadow-whirl.power": [
-       0.75,
-       1.5
-      ]
-     }
-    },
-    "phantom": {
-     "set": {
-      "trait:phantom.hidden": 1
-     }
-    },
-    "shadow-lord": {
-     "set": {
-      "skill:shadow-storm.power": [
-       2.0,
-       2.45
-      ]
-     }
-    },
-    "dark-prince": {
-     "set": {
-      "skill:eternal-night.eclipse": [
-       0.22,
-       0.43
-      ]
-     }
-    },
-    "dark-king": {
-     "set": {
-      "skill:starless-night.eclipse": [
-       0.54,
-       0.57
-      ]
+       15.45,
+       19.2
+      ],
+      "skill:heavenly-host.hp": [
+       0.1572,
+       0.5963
+      ],
+      "skill:heavenly-host.power": [
+       2.19,
+       2.76
+      ],
+      "trait:heaven-sword.burn": 0.4
      }
     }
    }
   },
   {
-   "name": "R2",
+   "name": "S22",
    "on": "draft",
    "own": {
-    "barbarian": {
+    "arcanist": {
+     "blow": {
+      "arcanist": 0.6
+     },
      "set": {
-      "skill:crushing-blow.power": [
-       2.25,
-       3.7
+      "skill:elemental-summon.hp": 0.8,
+      "skill:elemental-summon.power": [
+       6.38,
+       7.26
       ]
      }
     },
-    "berserker": {
+    "druid": {
+     "blow": {
+      "druid": 0.75
+     },
      "set": {
-      "skill:berserker-roar.weaken": [
-       0.07,
-       0.15
-      ]
-     }
-    },
-    "horde-slayer": {
-     "set": {
-      "skill:slaughter.power": [
-       1.25,
-       1.35
+      "skill:ent-summon.power": [
+       3.366,
+       5.654
       ],
-      "skill:slaughter.single": [
-       2.0,
-       2.2
+      "skill:bear-summon.power": [
+       4.664,
+       7.37
       ]
      }
     },
-    "ravager": {
+    "archdruid": {
+     "blow": {
+      "archdruid": 0.5
+     },
      "set": {
-      "skill:carnage.power": [
-       1.6,
-       3.2
+      "skill:oak-awakening.power": [
+       9.68,
+       11.22
       ],
-      "skill:carnage.single": [
-       2.6,
-       5.2
+      "skill:oak-awakening.root": [
+       0.3,
+       0.5
+      ],
+      "skill:bison-call.pack.0.power": [
+       2.9313,
+       3.397
+      ],
+      "skill:bison-call.pack.0.charge": [
+       9.7348,
+       11.282
+      ],
+      "skill:bison-call.pack.1.power": [
+       15.84,
+       18.48
       ]
      }
     },
-    "unstoppable": {
+    "elder-druid": {
+     "blow": {
+      "elder-druid": 0.6
+     },
      "set": {
-      "trait:unstoppable.lifesteal": 0.12
-     }
-    },
-    "gladiator": {
-     "set": {
-      "trait:gladiator.max": 0.4
-     }
-    },
-    "arena-champion": {
-     "set": {
-      "skill:duel.damage": [
-       0.13,
-       0.32
+      "skill:oak-of-ages.power": [
+       7.92,
+       9.02
+      ],
+      "skill:oak-of-ages.partyHeal": [
+       0.003,
+       0.018
+      ],
+      "skill:ancient-herd.pack.0.power": [
+       2.3998,
+       2.7056
+      ],
+      "skill:ancient-herd.pack.0.charge": [
+       7.9702,
+       8.9855
+      ],
+      "skill:ancient-herd.pack.1.hp": [
+       0.1343,
+       0.3445
+      ],
+      "skill:ancient-herd.pack.1.power": [
+       14.63,
+       15.51
       ]
      }
     },
-    "arena-legend": {
+    "wilds-father": {
+     "blow": {
+      "wilds-father": 0.6
+     },
      "set": {
-      "skill:cheers.chorus": [
-       0.32,
-       0.52
+      "skill:eternal-grove.power": [
+       3.74,
+       10.78
+      ],
+      "skill:eternal-grove.partyHeal": [
+       0.004,
+       0.02
+      ],
+      "skill:eternal-herd.pack.0.power": [
+       1.3642,
+       2.9333
+      ],
+      "skill:eternal-herd.pack.0.charge": [
+       4.4387,
+       9.7658
+      ],
+      "skill:eternal-herd.pack.1.power": [
+       8.36,
+       17.82
+      ],
+      "skill:eternal-herd.pack.2.power": [
+       0.5896,
+       1.2305
+      ],
+      "skill:eternal-herd.pack.2.charge": [
+       1.8557,
+       4.0764
       ]
-     }
-    },
-    "immortal": {
-     "set": {
-      "skill:champion-challenge.tauntWeaken": [
-       0.16,
-       0.3
-      ]
-     }
-    },
-    "gods-champion": {
-     "set": {
-      "skill:triumph.chorus": [
-       0.22,
-       0.46
-      ]
-     }
-    },
-    "guardian": {
-     "set": {
-      "skill:indomitable.heal": [
-       0.1,
-       0.12
-      ]
-     }
-    },
-    "bastion": {
-     "set": {
-      "trait:bastion.aura": 0.1
-     }
-    },
-    "colossus": {
-     "set": {
-      "trait:colossus.aura": 0.1
-     }
-    },
-    "titan": {
-     "set": {
-      "trait:titan.intercept": 0.6
-     }
-    },
-    "world-shield": {
-     "set": {
-      "skill:stronghold.partyShield": [
-       0.05,
-       0.08
-      ]
-     }
-    },
-    "sniper": {
-     "set": {
-      "trait:sniper.critDamage": 0.35
-     }
-    },
-    "marksman": {
-     "set": {
-      "skill:target-lock.damage": [
-       0.15,
-       0.34
-      ]
-     }
-    },
-    "bow-master": {
-     "set": {
-      "skill:master-shot.power": [
-       5.2,
-       7.3
-      ]
-     }
-    },
-    "celestial-archer": {
-     "set": {
-      "trait:celestial-archer.critDamage": 0.64
-     }
-    },
-    "star-lord": {
-     "set": {
-      "skill:comet.power": [
-       4.95,
-       8.9
-      ]
-     }
-    },
-    "storm-archer": {
-     "set": {
-      "skill:arrow-storm.single": [
-       1.5,
-       2.15
-      ]
-     }
-    },
-    "thunder-lord": {
-     "set": {
-      "skill:sky-thunder.power": [
-       2.15,
-       3.3
-      ]
-     }
-    },
-    "perun-chosen": {
-     "set": {
-      "skill:perun-wrath.power": [
-       2.5,
-       3.55
-      ]
-     }
-    },
-    "thunderer": {
-     "set": {
-      "skill:perun-storm.single": [
-       7.4,
-       14.1
-      ]
-     }
-    },
-    "perun-son": {
-     "set": {
-      "skill:perun-arrows.stunChance": [
-       0.2,
-       0.36
-      ]
-     }
-    },
-    "hunter": {
-     "set": {
-      "trait:hunter.damage": 0.2
      }
     },
     "master-hunter": {
+     "blow": {
+      "master-hunter": 0.5217
+     },
      "set": {
+      "skill:harpoon.power": [
+       1.73,
+       2.44
+      ],
       "skill:wolf-call.hp": [
-       0.35,
-       0.48
+       0.23,
+       0.32
+      ],
+      "skill:wolf-call.power": [
+       2.684,
+       5.412
       ]
      }
     },
     "wild-lord": {
+     "blow": {
+      "wild-lord": 0.4959
+     },
      "set": {
       "skill:pack-leader.hp": [
-       0.53,
-       0.69
+       0.38,
+       0.49
+      ],
+      "skill:pack-leader.power": [
+       4.928,
+       7.92
+      ],
+      "skill:eagle-talon.power": [
+       4.8,
+       6.75
       ]
      }
     },
     "beast-lord": {
+     "blow": {
+      "beast-lord": 0.4511
+     },
      "set": {
-      "skill:bear-call.hp": [
-       0.32,
-       0.48
+      "skill:pack-chief.hp": [
+       0.466,
+       0.5
+      ],
+      "skill:pack-chief.power": [
+       5.676,
+       8.8
+      ],
+      "skill:bear-call.power": [
+       1.936,
+       2.992
       ]
      }
     },
     "hunt-god": {
+     "blow": {
+      "hunt-god": 0.5245
+     },
      "set": {
+      "skill:white-pack.hp": [
+       0.14,
+       0.27
+      ],
+      "skill:white-pack.power": [
+       1.7006,
+       3.256
+      ],
+      "skill:aurochs-call.power": [
+       3.344,
+       5.984
+      ],
+      "skill:aurochs-call.charge": [
+       2.288,
+       4.972
+      ]
+     }
+    },
+    "poisoner": {
+     "blow": {
+      "poisoner": 0.6422
+     },
+     "set": {
+      "skill:black-venom.dotPower": [
+       0.638,
+       0.66
+      ],
+      "skill:black-venom.weaken": [
+       0.07,
+       0.1
+      ],
+      "skill:toxic-slime.dotPower": [
+       0.407,
+       0.495
+      ]
+     }
+    },
+    "necromancer": {
+     "blow": {
+      "necromancer": 0.4138
+     },
+     "set": {
+      "skill:raise-dead.power": [
+       3.124,
+       5.654
+      ],
+      "skill:curse-of-decay.dotPower": [
+       0.99,
+       1.606
+      ],
+      "trait:necromancer.raisePower": 2.442,
+      "skill:raise-dead.dotPower": [
+       0.484,
+       0.792
+      ]
+     }
+    },
+    "lich": {
+     "blow": {
+      "lich": 0.4138
+     },
+     "set": {
+      "skill:army-of-dead.hp": [
+       0.425,
+       0.5759
+      ],
+      "skill:army-of-dead.power": [
+       5.4032,
+       7.8078
+      ],
+      "skill:death-touch.power": [
+       3.85,
+       4.5
+      ],
+      "trait:lich.damage": 0.6,
+      "trait:lich.raisePower": 2.442,
+      "skill:army-of-dead.dotPower": [
+       0.8899,
+       1.2232
+      ]
+     }
+    },
+    "navia-king": {
+     "blow": {
+      "navia-king": 0.4138
+     },
+     "set": {
+      "skill:navia-legion.power": [
+       4.4308,
+       6.8178
+      ],
+      "skill:navia-mist.power": [
+       5.4,
+       6
+      ],
+      "trait:navia-king.raisePower": 2.706,
+      "skill:navia-legion.dotPower": [
+       0.8125,
+       1.25
+      ]
+     }
+    },
+    "navia-emperor": {
+     "blow": {
+      "navia-emperor": 0.4138
+     },
+     "set": {
+      "skill:eternal-legion.power": [
+       6.6,
+       10.12
+      ],
+      "skill:pestilence.power": [
+       6.2,
+       7.2
+      ],
+      "trait:navia-emperor.raisePower": 3.058,
+      "skill:eternal-legion.dotPower": [
+       1.1,
+       1.76
+      ]
+     }
+    },
+    "primordial": {
+     "blow": {
+      "primordial": 0.7083
+     },
+     "set": {
+      "skill:primal-chaos.power": [
+       3.75,
+       8.25
+      ],
+      "skill:primal-chaos.single": [
+       4.15,
+       11.85
+      ],
+      "skill:elemental.power": [
+       9.24,
+       36.52
+      ],
+      "trait:primordial.damage": 0.55
+     }
+    },
+    "heaven-sword": {
+     "blow": {
+      "heaven-sword": 0.7083
+     },
+     "set": {
+      "skill:fiery-sword.power": [
+       15.45,
+       19.2
+      ],
+      "skill:heavenly-host.hp": [
+       0.1572,
+       0.5963
+      ],
+      "skill:heavenly-host.power": [
+       3.212,
+       4.048
+      ],
+      "trait:heaven-sword.burn": 0.4
+     }
+    }
+   }
+  },
+  {
+   "name": "Shp",
+   "on": "draft",
+   "own": {
+    "arcanist": {
+     "blow": {
+      "arcanist": 0.6
+     },
+     "set": {
+      "skill:elemental-summon.hp": 0.8,
+      "skill:elemental-summon.power": [
+       4.35,
+       4.95
+      ],
+      "form:arcanist.hp": 1.386
+     }
+    },
+    "druid": {
+     "blow": {
+      "druid": 0.75
+     },
+     "set": {
+      "skill:ent-summon.power": [
+       2.295,
+       3.855
+      ],
+      "skill:bear-summon.power": [
+       3.18,
+       5.025
+      ],
+      "form:druid.hp": 1.474
+     }
+    },
+    "archdruid": {
+     "blow": {
+      "archdruid": 0.5
+     },
+     "set": {
+      "skill:oak-awakening.power": [
+       6.6,
+       7.65
+      ],
+      "skill:oak-awakening.root": [
+       0.3,
+       0.5
+      ],
+      "skill:bison-call.pack.0.power": [
+       1.9986,
+       2.3161
+      ],
+      "skill:bison-call.pack.0.charge": [
+       6.6373,
+       7.6923
+      ],
+      "skill:bison-call.pack.1.power": [
+       10.8,
+       12.6
+      ],
+      "form:archdruid.hp": 1.837
+     }
+    },
+    "elder-druid": {
+     "blow": {
+      "elder-druid": 0.6
+     },
+     "set": {
+      "skill:oak-of-ages.power": [
+       5.4,
+       6.15
+      ],
+      "skill:oak-of-ages.partyHeal": [
+       0.003,
+       0.018
+      ],
+      "skill:ancient-herd.pack.0.power": [
+       1.6362,
+       1.8447
+      ],
+      "skill:ancient-herd.pack.0.charge": [
+       5.4342,
+       6.1265
+      ],
+      "skill:ancient-herd.pack.1.hp": [
+       0.1343,
+       0.3445
+      ],
+      "skill:ancient-herd.pack.1.power": [
+       9.975,
+       10.575
+      ],
+      "form:elder-druid.hp": 1.837
+     }
+    },
+    "wilds-father": {
+     "blow": {
+      "wilds-father": 0.6
+     },
+     "set": {
+      "skill:eternal-grove.power": [
+       2.55,
+       7.35
+      ],
+      "skill:eternal-grove.partyHeal": [
+       0.004,
+       0.02
+      ],
+      "skill:eternal-herd.pack.0.power": [
+       0.9302,
+       1.9999
+      ],
+      "skill:eternal-herd.pack.0.charge": [
+       3.0264,
+       6.6585
+      ],
+      "skill:eternal-herd.pack.1.power": [
+       5.7,
+       12.15
+      ],
+      "skill:eternal-herd.pack.2.power": [
+       0.402,
+       0.839
+      ],
+      "skill:eternal-herd.pack.2.charge": [
+       1.2652,
+       2.7793
+      ],
+      "form:wilds-father.hp": 2.024
+     }
+    },
+    "master-hunter": {
+     "blow": {
+      "master-hunter": 0.5217
+     },
+     "set": {
+      "skill:harpoon.power": [
+       1.73,
+       2.44
+      ],
+      "skill:wolf-call.hp": [
+       0.23,
+       0.32
+      ],
+      "skill:wolf-call.power": [
+       1.83,
+       3.69
+      ],
+      "form:master-hunter.hp": 1.221
+     }
+    },
+    "wild-lord": {
+     "blow": {
+      "wild-lord": 0.4959
+     },
+     "set": {
+      "skill:pack-leader.hp": [
+       0.38,
+       0.49
+      ],
+      "skill:pack-leader.power": [
+       3.36,
+       5.4
+      ],
+      "skill:eagle-talon.power": [
+       4.8,
+       6.75
+      ],
+      "form:wild-lord.hp": 1.727
+     }
+    },
+    "beast-lord": {
+     "blow": {
+      "beast-lord": 0.4511
+     },
+     "set": {
+      "skill:pack-chief.hp": [
+       0.466,
+       0.5
+      ],
+      "skill:pack-chief.power": [
+       3.87,
+       6.0
+      ],
+      "skill:bear-call.power": [
+       1.32,
+       2.04
+      ],
+      "form:beast-lord.hp": 1.837
+     }
+    },
+    "hunt-god": {
+     "blow": {
+      "hunt-god": 0.5245
+     },
+     "set": {
+      "skill:white-pack.hp": [
+       0.14,
+       0.27
+      ],
+      "skill:white-pack.power": [
+       1.1595,
+       2.22
+      ],
+      "skill:aurochs-call.power": [
+       2.28,
+       4.08
+      ],
+      "skill:aurochs-call.charge": [
+       1.56,
+       3.39
+      ],
+      "form:hunt-god.hp": 1.936
+     }
+    },
+    "poisoner": {
+     "blow": {
+      "poisoner": 0.6422
+     },
+     "set": {
+      "skill:black-venom.dotPower": [
+       0.435,
+       0.45
+      ],
+      "skill:black-venom.weaken": [
+       0.07,
+       0.1
+      ],
+      "skill:toxic-slime.dotPower": [
+       0.2775,
+       0.3375
+      ],
+      "form:poisoner.hp": 1.463
+     }
+    },
+    "necromancer": {
+     "blow": {
+      "necromancer": 0.4138
+     },
+     "set": {
+      "skill:raise-dead.power": [
+       2.13,
+       3.855
+      ],
+      "skill:curse-of-decay.dotPower": [
+       0.675,
+       1.095
+      ],
+      "trait:necromancer.raisePower": 1.665,
+      "skill:raise-dead.dotPower": [
+       0.33,
+       0.54
+      ],
+      "form:necromancer.hp": 1.474
+     }
+    },
+    "lich": {
+     "blow": {
+      "lich": 0.4138
+     },
+     "set": {
+      "skill:army-of-dead.hp": [
+       0.425,
+       0.5759
+      ],
+      "skill:army-of-dead.power": [
+       3.684,
+       5.3235
+      ],
+      "skill:death-touch.power": [
+       3.85,
+       4.5
+      ],
+      "trait:lich.damage": 0.6,
+      "trait:lich.raisePower": 1.665,
+      "skill:army-of-dead.dotPower": [
+       0.6068,
+       0.834
+      ],
+      "form:lich.hp": 1.595
+     }
+    },
+    "navia-king": {
+     "blow": {
+      "navia-king": 0.4138
+     },
+     "set": {
+      "skill:navia-legion.power": [
+       3.021,
+       4.6485
+      ],
+      "skill:navia-mist.power": [
+       5.4,
+       6
+      ],
+      "trait:navia-king.raisePower": 1.845,
+      "skill:navia-legion.dotPower": [
+       0.554,
+       0.8523
+      ],
+      "form:navia-king.hp": 1.826
+     }
+    },
+    "navia-emperor": {
+     "blow": {
+      "navia-emperor": 0.4138
+     },
+     "set": {
+      "skill:eternal-legion.power": [
+       4.5,
+       6.9
+      ],
+      "skill:pestilence.power": [
+       6.2,
+       7.2
+      ],
+      "trait:navia-emperor.raisePower": 2.085,
+      "skill:eternal-legion.dotPower": [
+       0.75,
+       1.2
+      ],
+      "form:navia-emperor.hp": 1.914
+     }
+    },
+    "primordial": {
+     "blow": {
+      "primordial": 0.7083
+     },
+     "set": {
+      "skill:primal-chaos.power": [
+       3.75,
+       8.25
+      ],
+      "skill:primal-chaos.single": [
+       4.15,
+       11.85
+      ],
+      "skill:elemental.power": [
+       6.3,
+       24.9
+      ],
+      "trait:primordial.damage": 0.55,
+      "form:primordial.hp": 1.771
+     }
+    },
+    "heaven-sword": {
+     "blow": {
+      "heaven-sword": 0.7083
+     },
+     "set": {
+      "skill:fiery-sword.power": [
+       15.45,
+       19.2
+      ],
+      "skill:heavenly-host.hp": [
+       0.1572,
+       0.5963
+      ],
+      "skill:heavenly-host.power": [
+       2.19,
+       2.76
+      ],
+      "trait:heaven-sword.burn": 0.4,
+      "form:heaven-sword.hp": 1.771
+     }
+    }
+   }
+  },
+  {
+   "name": "Ssh",
+   "on": "draft",
+   "own": {
+    "arcanist": {
+     "blow": {
+      "arcanist": 0.6
+     },
+     "set": {
+      "skill:elemental-summon.hp": 1.2,
+      "skill:elemental-summon.power": [
+       4.35,
+       4.95
+      ]
+     }
+    },
+    "druid": {
+     "blow": {
+      "druid": 0.75
+     },
+     "set": {
+      "skill:ent-summon.power": [
+       2.295,
+       3.855
+      ],
+      "skill:bear-summon.power": [
+       3.18,
+       5.025
+      ],
+      "skill:ent-summon.hp": [
+       1.1055,
+       1.3125
+      ],
+      "skill:bear-summon.hp": [
+       0.3199,
+       0.4539
+      ]
+     }
+    },
+    "archdruid": {
+     "blow": {
+      "archdruid": 0.5
+     },
+     "set": {
+      "skill:oak-awakening.power": [
+       6.6,
+       7.65
+      ],
+      "skill:oak-awakening.root": [
+       0.3,
+       0.5
+      ],
+      "skill:bison-call.pack.0.power": [
+       1.9986,
+       2.3161
+      ],
+      "skill:bison-call.pack.0.charge": [
+       6.6373,
+       7.6923
+      ],
+      "skill:bison-call.pack.1.power": [
+       10.8,
+       12.6
+      ],
+      "skill:oak-awakening.hp": [
+       1.1073,
+       1.501
+      ],
+      "skill:bison-call.pack.0.hp": [
+       0.4353,
+       0.6232
+      ],
+      "skill:bison-call.pack.1.hp": [
+       0.4129,
+       0.586
+      ]
+     }
+    },
+    "elder-druid": {
+     "blow": {
+      "elder-druid": 0.6
+     },
+     "set": {
+      "skill:oak-of-ages.power": [
+       5.4,
+       6.15
+      ],
+      "skill:oak-of-ages.partyHeal": [
+       0.003,
+       0.018
+      ],
+      "skill:ancient-herd.pack.0.power": [
+       1.6362,
+       1.8447
+      ],
+      "skill:ancient-herd.pack.0.charge": [
+       5.4342,
+       6.1265
+      ],
+      "skill:ancient-herd.pack.1.hp": [
+       0.2015,
+       0.5167
+      ],
+      "skill:ancient-herd.pack.1.power": [
+       9.975,
+       10.575
+      ],
+      "skill:oak-of-ages.hp": [
+       0.225,
+       0.96
+      ],
+      "skill:ancient-herd.pack.0.hp": [
+       0.2923,
+       0.7381
+      ]
+     }
+    },
+    "wilds-father": {
+     "blow": {
+      "wilds-father": 0.6
+     },
+     "set": {
+      "skill:eternal-grove.power": [
+       2.55,
+       7.35
+      ],
+      "skill:eternal-grove.partyHeal": [
+       0.004,
+       0.02
+      ],
+      "skill:eternal-herd.pack.0.power": [
+       0.9302,
+       1.9999
+      ],
+      "skill:eternal-herd.pack.0.charge": [
+       3.0264,
+       6.6585
+      ],
+      "skill:eternal-herd.pack.1.power": [
+       5.7,
+       12.15
+      ],
+      "skill:eternal-herd.pack.2.power": [
+       0.402,
+       0.839
+      ],
+      "skill:eternal-herd.pack.2.charge": [
+       1.2652,
+       2.7793
+      ],
+      "skill:eternal-grove.hp": [
+       0.3,
+       1.1475
+      ],
+      "skill:eternal-herd.pack.0.hp": [
+       0.3075,
+       0.6375
+      ],
+      "skill:eternal-herd.pack.1.hp": [
+       0.2205,
+       0.4455
+      ],
+      "skill:eternal-herd.pack.2.hp": [
+       0.2211,
+       0.4426
+      ]
+     }
+    },
+    "master-hunter": {
+     "blow": {
+      "master-hunter": 0.5217
+     },
+     "set": {
+      "skill:harpoon.power": [
+       1.73,
+       2.44
+      ],
+      "skill:wolf-call.hp": [
+       0.345,
+       0.48
+      ],
+      "skill:wolf-call.power": [
+       1.83,
+       3.69
+      ]
+     }
+    },
+    "wild-lord": {
+     "blow": {
+      "wild-lord": 0.4959
+     },
+     "set": {
+      "skill:pack-leader.hp": [
+       0.57,
+       0.735
+      ],
+      "skill:pack-leader.power": [
+       3.36,
+       5.4
+      ],
+      "skill:eagle-talon.power": [
+       4.8,
+       6.75
+      ]
+     }
+    },
+    "beast-lord": {
+     "blow": {
+      "beast-lord": 0.4511
+     },
+     "set": {
+      "skill:pack-chief.hp": [
+       0.699,
+       0.75
+      ],
+      "skill:pack-chief.power": [
+       3.87,
+       6.0
+      ],
+      "skill:bear-call.power": [
+       1.32,
+       2.04
+      ],
+      "skill:bear-call.hp": [
+       0.3,
+       0.45
+      ]
+     }
+    },
+    "hunt-god": {
+     "blow": {
+      "hunt-god": 0.5245
+     },
+     "set": {
+      "skill:white-pack.hp": [
+       0.21,
+       0.405
+      ],
+      "skill:white-pack.power": [
+       1.1595,
+       2.22
+      ],
+      "skill:aurochs-call.power": [
+       2.28,
+       4.08
+      ],
+      "skill:aurochs-call.charge": [
+       1.56,
+       3.39
+      ],
       "skill:aurochs-call.hp": [
        0.51,
        0.9
       ]
      }
     },
-    "elementalist": {
-     "set": {
-      "skill:fire-burst.power": [
-       2.8,
-       3.3
-      ]
-     }
-    },
-    "archmage": {
-     "set": {
-      "skill:elemental-harmony.bonus": [
-       0.14,
-       0.28
-      ]
-     }
-    },
-    "elemental-avatar": {
-     "set": {
-      "skill:elemental-shield.shock": [
-       0.48,
-       0.8
-      ]
-     }
-    },
-    "primordial": {
-     "set": {
-      "skill:primal-chaos.dotPower": [
-       0.19,
-       0.49
-      ]
-     }
-    },
-    "demiurge": {
-     "set": {
-      "skill:sunbirth.power": [
-       0.13,
-       1.75
-      ]
-     }
-    },
-    "ice-lord": {
-     "set": {
-      "skill:ice-lance.power": [
-       1.6,
-       2.75
-      ]
-     }
-    },
-    "winter-lord": {
-     "set": {
-      "skill:ice-armor.slow": [
-       0.56,
-       0.76
-      ]
-     }
-    },
-    "frost-monarch": {
-     "set": {
-      "trait:frost-monarch.freeze": 0.18
-     }
-    },
-    "frost-god": {
-     "set": {
-      "skill:ice-eternity.power": [
-       6.8,
-       16.0
-      ]
-     }
-    },
-    "winter-incarnate": {
-     "set": {
-      "skill:great-frost.targets": 2
-     }
-    },
-    "arcanist": {
-     "set": {
-      "skill:elemental-summon.hp": 1.1
-     }
-    },
-    "druid": {
-     "set": {
-      "skill:bear-summon.hp": [
-       0.32,
-       0.45
-      ]
-     }
-    },
-    "archdruid": {
-     "set": {
-      "skill:bison-call.pack.0.power": [
-       0.62,
-       0.73
-      ],
-      "skill:bison-call.pack.0.charge": [
-       2.05,
-       2.4
-      ],
-      "skill:bison-call.pack.1.power": [
-       3.35,
-       3.9
-      ]
-     }
-    },
-    "elder-druid": {
-     "set": {
-      "skill:oak-of-ages.hp": [
-       0.22,
-       0.96
-      ]
-     }
-    },
-    "wilds-father": {
-     "set": {
-      "skill:eternal-grove.hp": [
-       0.26,
-       0.99
-      ]
-     }
-    },
-    "healer": {
-     "set": {
-      "skill:renewal.hot": [
-       0.03,
-       0.05
-      ]
-     }
-    },
-    "miracle-worker": {
-     "set": {
-      "skill:life-aura.cooldown": 7
-     }
-    },
-    "saint": {
-     "set": {
-      "skill:holy-light.power": [
-       2.35,
-       2.6
-      ]
-     }
-    },
-    "archangel": {
-     "set": {
-      "skill:wings-of-light.partyShield": [
-       0.06,
-       0.07
-      ]
-     }
-    },
-    "seraph": {
-     "set": {
-      "skill:six-wings.partyShield": [
-       0.1,
-       0.13
-      ]
-     }
-    },
-    "inquisitor": {
-     "set": {
-      "skill:verdict.power": [
-       2.4,
-       4.45
-      ]
-     }
-    },
-    "grand-inquisitor": {
-     "set": {
-      "skill:final-verdict.power": [
-       2.65,
-       4.15
-      ]
-     }
-    },
-    "demon-slayer": {
-     "set": {
-      "skill:holy-seal.damage": [
-       0.38,
-       0.56
-      ]
-     }
-    },
-    "heaven-avenger": {
-     "set": {
-      "skill:pillar-of-light.power": [
-       5.95,
-       9.15
-      ]
-     }
-    },
-    "heaven-sword": {
-     "set": {
-      "skill:heavenly-host.power": [
-       1.75,
-       2.25
-      ]
-     }
-    },
-    "priest": {
-     "set": {
-      "skill:great-blessing.armor": [
-       0.56,
-       0.59
-      ],
-      "skill:great-blessing.resist": [
-       0.56,
-       0.59
-      ]
-     }
-    },
-    "high-priest": {
-     "set": {
-      "skill:choir.heal": [
-       0.045,
-       0.06
-      ]
-     }
-    },
-    "prophet": {
-     "set": {
-      "trait:prophet.aloneSteal": 0.06
-     }
-    },
-    "seer": {
-     "set": {
-      "skill:clairvoyance.evasion": [
-       0.13,
-       0.21
-      ]
-     }
-    },
-    "all-seeing": {
-     "set": {
-      "trait:all-seeing.start.armor": 0.15,
-      "trait:all-seeing.start.resist": 0.15,
-      "trait:all-seeing.start.damage": 0.07
-     }
-    },
-    "assassin": {
-     "set": {
-      "skill:execution.executeBonus": [
-       0.91,
-       1.8
-      ]
-     }
-    },
-    "kingslayer": {
-     "set": {
-      "skill:vanish.cooldown": 8
-     }
-    },
-    "godslayer": {
-     "set": {
-      "skill:blood-mark.power": [
-       2.1,
-       2.15
-      ]
-     }
-    },
-    "soul-reaper": {
-     "set": {
-      "skill:soul-harvest.cleave": [
-       0.18,
-       0.28
-      ]
-     }
-    },
-    "soul-lord": {
-     "set": {
-      "skill:soul-lament.drain": [
-       0.14,
-       0.2
-      ]
-     }
-    },
     "poisoner": {
+     "blow": {
+      "poisoner": 0.6422
+     },
      "set": {
+      "skill:black-venom.dotPower": [
+       0.435,
+       0.45
+      ],
+      "skill:black-venom.weaken": [
+       0.07,
+       0.1
+      ],
       "skill:toxic-slime.dotPower": [
-       0.21,
-       0.26
-      ]
+       0.2775,
+       0.3375
+      ],
+      "skill:toxic-slime.hp": 0.225
      }
     },
     "necromancer": {
+     "blow": {
+      "necromancer": 0.4138
+     },
      "set": {
+      "skill:raise-dead.power": [
+       2.13,
+       3.855
+      ],
       "skill:curse-of-decay.dotPower": [
-       0.27,
-       0.43
+       0.675,
+       1.095
+      ],
+      "trait:necromancer.raisePower": 1.665,
+      "skill:raise-dead.dotPower": [
+       0.33,
+       0.54
+      ],
+      "skill:raise-dead.hp": [
+       0.42,
+       0.63
       ]
      }
     },
     "lich": {
+     "blow": {
+      "lich": 0.4138
+     },
      "set": {
+      "skill:army-of-dead.hp": [
+       0.6375,
+       0.8639
+      ],
       "skill:army-of-dead.power": [
-       1.45,
-       2.1
+       3.684,
+       5.3235
+      ],
+      "skill:death-touch.power": [
+       3.85,
+       4.5
+      ],
+      "trait:lich.damage": 0.6,
+      "trait:lich.raisePower": 1.665,
+      "skill:army-of-dead.dotPower": [
+       0.6068,
+       0.834
       ]
      }
     },
     "navia-king": {
+     "blow": {
+      "navia-king": 0.4138
+     },
      "set": {
-      "skill:navia-mist.drain": [
-       0.14,
-       0.17
+      "skill:navia-legion.power": [
+       3.021,
+       4.6485
+      ],
+      "skill:navia-mist.power": [
+       5.4,
+       6
+      ],
+      "trait:navia-king.raisePower": 1.845,
+      "skill:navia-legion.dotPower": [
+       0.554,
+       0.8523
+      ],
+      "skill:navia-legion.hp": [
+       0.6006,
+       0.9242
       ]
      }
     },
     "navia-emperor": {
+     "blow": {
+      "navia-emperor": 0.4138
+     },
      "set": {
-      "skill:pestilence.drain": [
-       0.2,
-       0.24
+      "skill:eternal-legion.power": [
+       4.5,
+       6.9
+      ],
+      "skill:pestilence.power": [
+       6.2,
+       7.2
+      ],
+      "trait:navia-emperor.raisePower": 2.085,
+      "skill:eternal-legion.dotPower": [
+       0.75,
+       1.2
+      ],
+      "skill:eternal-legion.hp": [
+       0.5987,
+       1.0764
       ]
+     }
+    },
+    "primordial": {
+     "blow": {
+      "primordial": 0.7083
+     },
+     "set": {
+      "skill:primal-chaos.power": [
+       3.75,
+       8.25
+      ],
+      "skill:primal-chaos.single": [
+       4.15,
+       11.85
+      ],
+      "skill:elemental.power": [
+       6.3,
+       24.9
+      ],
+      "trait:primordial.damage": 0.55,
+      "skill:elemental.hp": [
+       0.3189,
+       1.2486
+      ]
+     }
+    },
+    "heaven-sword": {
+     "blow": {
+      "heaven-sword": 0.7083
+     },
+     "set": {
+      "skill:fiery-sword.power": [
+       15.45,
+       19.2
+      ],
+      "skill:heavenly-host.hp": [
+       0.2358,
+       0.8945
+      ],
+      "skill:heavenly-host.power": [
+       2.19,
+       2.76
+      ],
+      "trait:heaven-sword.burn": 0.4
+     }
+    }
+   }
+  },
+  {
+   "name": "Sow",
+   "on": "draft",
+   "own": {
+    "arcanist": {
+     "blow": {
+      "arcanist": 0.6
+     },
+     "set": {
+      "skill:elemental-summon.hp": 0.8,
+      "skill:elemental-summon.power": [
+       4.35,
+       4.95
+      ],
+      "trait:arcanist.regen": 0.042
+     }
+    },
+    "druid": {
+     "blow": {
+      "druid": 0.75
+     },
+     "set": {
+      "skill:ent-summon.power": [
+       2.295,
+       3.855
+      ],
+      "skill:bear-summon.power": [
+       3.18,
+       5.025
+      ],
+      "trait:druid.regen": 0.03
+     }
+    },
+    "archdruid": {
+     "blow": {
+      "archdruid": 0.5
+     },
+     "set": {
+      "skill:oak-awakening.power": [
+       6.6,
+       7.65
+      ],
+      "skill:oak-awakening.root": [
+       0.3,
+       0.5
+      ],
+      "skill:bison-call.pack.0.power": [
+       1.9986,
+       2.3161
+      ],
+      "skill:bison-call.pack.0.charge": [
+       6.6373,
+       7.6923
+      ],
+      "skill:bison-call.pack.1.power": [
+       10.8,
+       12.6
+      ],
+      "trait:archdruid.regen": 0.03
+     }
+    },
+    "elder-druid": {
+     "blow": {
+      "elder-druid": 0.6
+     },
+     "set": {
+      "skill:oak-of-ages.power": [
+       5.4,
+       6.15
+      ],
+      "skill:oak-of-ages.partyHeal": [
+       0.003,
+       0.018
+      ],
+      "skill:ancient-herd.pack.0.power": [
+       1.6362,
+       1.8447
+      ],
+      "skill:ancient-herd.pack.0.charge": [
+       5.4342,
+       6.1265
+      ],
+      "skill:ancient-herd.pack.1.hp": [
+       0.1343,
+       0.3445
+      ],
+      "skill:ancient-herd.pack.1.power": [
+       9.975,
+       10.575
+      ],
+      "trait:elder-druid.regen": 0.036
+     }
+    },
+    "wilds-father": {
+     "blow": {
+      "wilds-father": 0.6
+     },
+     "set": {
+      "skill:eternal-grove.power": [
+       2.55,
+       7.35
+      ],
+      "skill:eternal-grove.partyHeal": [
+       0.004,
+       0.02
+      ],
+      "skill:eternal-herd.pack.0.power": [
+       0.9302,
+       1.9999
+      ],
+      "skill:eternal-herd.pack.0.charge": [
+       3.0264,
+       6.6585
+      ],
+      "skill:eternal-herd.pack.1.power": [
+       5.7,
+       12.15
+      ],
+      "skill:eternal-herd.pack.2.power": [
+       0.402,
+       0.839
+      ],
+      "skill:eternal-herd.pack.2.charge": [
+       1.2652,
+       2.7793
+      ],
+      "trait:wilds-father.regen": 0.039
+     }
+    },
+    "master-hunter": {
+     "blow": {
+      "master-hunter": 0.5217
+     },
+     "set": {
+      "skill:harpoon.power": [
+       1.211,
+       1.708
+      ],
+      "skill:wolf-call.hp": [
+       0.23,
+       0.32
+      ],
+      "skill:wolf-call.power": [
+       1.83,
+       3.69
+      ]
+     }
+    },
+    "wild-lord": {
+     "blow": {
+      "wild-lord": 0.4959
+     },
+     "set": {
+      "skill:pack-leader.hp": [
+       0.38,
+       0.49
+      ],
+      "skill:pack-leader.power": [
+       3.36,
+       5.4
+      ],
+      "skill:eagle-talon.power": [
+       3.36,
+       4.725
+      ]
+     }
+    },
+    "poisoner": {
+     "blow": {
+      "poisoner": 0.6422
+     },
+     "set": {
+      "skill:black-venom.dotPower": [
+       0.435,
+       0.45
+      ],
+      "skill:black-venom.weaken": [
+       0.126,
+       0.18
+      ],
+      "skill:toxic-slime.dotPower": [
+       0.2775,
+       0.3375
+      ]
+     }
+    },
+    "necromancer": {
+     "blow": {
+      "necromancer": 0.4138
+     },
+     "set": {
+      "skill:raise-dead.power": [
+       2.13,
+       3.855
+      ],
+      "skill:curse-of-decay.dotPower": [
+       0.675,
+       1.095
+      ],
+      "trait:necromancer.raisePower": 1.665,
+      "skill:raise-dead.dotPower": [
+       0.33,
+       0.54
+      ],
+      "skill:curse-of-decay.decay": [
+       0.054,
+       0.108
+      ]
+     }
+    },
+    "lich": {
+     "blow": {
+      "lich": 0.4138
+     },
+     "set": {
+      "skill:army-of-dead.hp": [
+       0.425,
+       0.5759
+      ],
+      "skill:army-of-dead.power": [
+       3.684,
+       5.3235
+      ],
+      "skill:death-touch.power": [
+       2.695,
+       3.15
+      ],
+      "trait:lich.damage": 0.6,
+      "trait:lich.raisePower": 1.665,
+      "skill:army-of-dead.dotPower": [
+       0.6068,
+       0.834
+      ]
+     }
+    },
+    "navia-king": {
+     "blow": {
+      "navia-king": 0.4138
+     },
+     "set": {
+      "skill:navia-legion.power": [
+       3.021,
+       4.6485
+      ],
+      "skill:navia-mist.power": [
+       3.78,
+       4.2
+      ],
+      "trait:navia-king.raisePower": 1.845,
+      "skill:navia-legion.dotPower": [
+       0.554,
+       0.8523
+      ]
+     }
+    },
+    "navia-emperor": {
+     "blow": {
+      "navia-emperor": 0.4138
+     },
+     "set": {
+      "skill:eternal-legion.power": [
+       4.5,
+       6.9
+      ],
+      "skill:pestilence.power": [
+       4.34,
+       5.04
+      ],
+      "trait:navia-emperor.raisePower": 2.085,
+      "skill:eternal-legion.dotPower": [
+       0.75,
+       1.2
+      ]
+     }
+    },
+    "primordial": {
+     "blow": {
+      "primordial": 0.7083
+     },
+     "set": {
+      "skill:primal-chaos.power": [
+       2.8125,
+       6.1875
+      ],
+      "skill:primal-chaos.single": [
+       3.1125,
+       8.8875
+      ],
+      "skill:elemental.power": [
+       6.3,
+       24.9
+      ],
+      "trait:primordial.damage": 0.55
+     }
+    },
+    "heaven-sword": {
+     "blow": {
+      "heaven-sword": 0.7083
+     },
+     "set": {
+      "skill:fiery-sword.power": [
+       11.5875,
+       14.4
+      ],
+      "skill:heavenly-host.hp": [
+       0.1572,
+       0.5963
+      ],
+      "skill:heavenly-host.power": [
+       2.19,
+       2.76
+      ],
+      "trait:heaven-sword.burn": 0.4
+     }
+    }
+   }
+  },
+  {
+   "name": "Scd",
+   "on": "draft",
+   "own": {
+    "arcanist": {
+     "blow": {
+      "arcanist": 0.6
+     },
+     "set": {
+      "skill:elemental-summon.hp": 0.8,
+      "skill:elemental-summon.power": [
+       4.35,
+       4.95
+      ],
+      "skill:elemental-summon.cooldown": 6
+     }
+    },
+    "druid": {
+     "blow": {
+      "druid": 0.75
+     },
+     "set": {
+      "skill:ent-summon.power": [
+       2.295,
+       3.855
+      ],
+      "skill:bear-summon.power": [
+       3.18,
+       5.025
+      ],
+      "skill:bear-summon.cooldown": 8
+     }
+    },
+    "archdruid": {
+     "blow": {
+      "archdruid": 0.5
+     },
+     "set": {
+      "skill:oak-awakening.power": [
+       6.6,
+       7.65
+      ],
+      "skill:oak-awakening.root": [
+       0.3,
+       0.5
+      ],
+      "skill:bison-call.pack.0.power": [
+       1.9986,
+       2.3161
+      ],
+      "skill:bison-call.pack.0.charge": [
+       6.6373,
+       7.6923
+      ],
+      "skill:bison-call.pack.1.power": [
+       10.8,
+       12.6
+      ],
+      "skill:oak-awakening.cooldown": 8
+     }
+    },
+    "elder-druid": {
+     "blow": {
+      "elder-druid": 0.6
+     },
+     "set": {
+      "skill:oak-of-ages.power": [
+       5.4,
+       6.15
+      ],
+      "skill:oak-of-ages.partyHeal": [
+       0.003,
+       0.018
+      ],
+      "skill:ancient-herd.pack.0.power": [
+       1.6362,
+       1.8447
+      ],
+      "skill:ancient-herd.pack.0.charge": [
+       5.4342,
+       6.1265
+      ],
+      "skill:ancient-herd.pack.1.hp": [
+       0.1343,
+       0.3445
+      ],
+      "skill:ancient-herd.pack.1.power": [
+       9.975,
+       10.575
+      ],
+      "skill:oak-of-ages.cooldown": 8
+     }
+    },
+    "wilds-father": {
+     "blow": {
+      "wilds-father": 0.6
+     },
+     "set": {
+      "skill:eternal-grove.power": [
+       2.55,
+       7.35
+      ],
+      "skill:eternal-grove.partyHeal": [
+       0.004,
+       0.02
+      ],
+      "skill:eternal-herd.pack.0.power": [
+       0.9302,
+       1.9999
+      ],
+      "skill:eternal-herd.pack.0.charge": [
+       3.0264,
+       6.6585
+      ],
+      "skill:eternal-herd.pack.1.power": [
+       5.7,
+       12.15
+      ],
+      "skill:eternal-herd.pack.2.power": [
+       0.402,
+       0.839
+      ],
+      "skill:eternal-herd.pack.2.charge": [
+       1.2652,
+       2.7793
+      ],
+      "skill:eternal-grove.cooldown": 8
+     }
+    },
+    "master-hunter": {
+     "blow": {
+      "master-hunter": 0.5217
+     },
+     "set": {
+      "skill:harpoon.power": [
+       1.73,
+       2.44
+      ],
+      "skill:wolf-call.hp": [
+       0.23,
+       0.32
+      ],
+      "skill:wolf-call.power": [
+       1.83,
+       3.69
+      ],
+      "skill:wolf-call.cooldown": 5
+     }
+    },
+    "wild-lord": {
+     "blow": {
+      "wild-lord": 0.4959
+     },
+     "set": {
+      "skill:pack-leader.hp": [
+       0.38,
+       0.49
+      ],
+      "skill:pack-leader.power": [
+       3.36,
+       5.4
+      ],
+      "skill:eagle-talon.power": [
+       4.8,
+       6.75
+      ],
+      "skill:pack-leader.cooldown": 6
+     }
+    },
+    "beast-lord": {
+     "blow": {
+      "beast-lord": 0.4511
+     },
+     "set": {
+      "skill:pack-chief.hp": [
+       0.466,
+       0.5
+      ],
+      "skill:pack-chief.power": [
+       3.87,
+       6.0
+      ],
+      "skill:bear-call.power": [
+       1.32,
+       2.04
+      ],
+      "skill:pack-chief.cooldown": 6
+     }
+    },
+    "hunt-god": {
+     "blow": {
+      "hunt-god": 0.5245
+     },
+     "set": {
+      "skill:white-pack.hp": [
+       0.14,
+       0.27
+      ],
+      "skill:white-pack.power": [
+       1.1595,
+       2.22
+      ],
+      "skill:aurochs-call.power": [
+       2.28,
+       4.08
+      ],
+      "skill:aurochs-call.charge": [
+       1.56,
+       3.39
+      ],
+      "skill:white-pack.cooldown": 6
+     }
+    },
+    "necromancer": {
+     "blow": {
+      "necromancer": 0.4138
+     },
+     "set": {
+      "skill:raise-dead.power": [
+       2.13,
+       3.855
+      ],
+      "skill:curse-of-decay.dotPower": [
+       0.675,
+       1.095
+      ],
+      "trait:necromancer.raisePower": 1.665,
+      "skill:raise-dead.dotPower": [
+       0.33,
+       0.54
+      ],
+      "skill:raise-dead.cooldown": 6
+     }
+    },
+    "lich": {
+     "blow": {
+      "lich": 0.4138
+     },
+     "set": {
+      "skill:army-of-dead.hp": [
+       0.425,
+       0.5759
+      ],
+      "skill:army-of-dead.power": [
+       3.684,
+       5.3235
+      ],
+      "skill:death-touch.power": [
+       3.85,
+       4.5
+      ],
+      "trait:lich.damage": 0.6,
+      "trait:lich.raisePower": 1.665,
+      "skill:army-of-dead.dotPower": [
+       0.6068,
+       0.834
+      ],
+      "skill:army-of-dead.cooldown": 8
+     }
+    },
+    "navia-king": {
+     "blow": {
+      "navia-king": 0.4138
+     },
+     "set": {
+      "skill:navia-legion.power": [
+       3.021,
+       4.6485
+      ],
+      "skill:navia-mist.power": [
+       5.4,
+       6
+      ],
+      "trait:navia-king.raisePower": 1.845,
+      "skill:navia-legion.dotPower": [
+       0.554,
+       0.8523
+      ],
+      "skill:navia-legion.cooldown": 8
+     }
+    },
+    "navia-emperor": {
+     "blow": {
+      "navia-emperor": 0.4138
+     },
+     "set": {
+      "skill:eternal-legion.power": [
+       4.5,
+       6.9
+      ],
+      "skill:pestilence.power": [
+       6.2,
+       7.2
+      ],
+      "trait:navia-emperor.raisePower": 2.085,
+      "skill:eternal-legion.dotPower": [
+       0.75,
+       1.2
+      ],
+      "skill:eternal-legion.cooldown": 9
+     }
+    },
+    "primordial": {
+     "blow": {
+      "primordial": 0.7083
+     },
+     "set": {
+      "skill:primal-chaos.power": [
+       3.75,
+       8.25
+      ],
+      "skill:primal-chaos.single": [
+       4.15,
+       11.85
+      ],
+      "skill:elemental.power": [
+       6.3,
+       24.9
+      ],
+      "trait:primordial.damage": 0.55,
+      "skill:elemental.cooldown": 8
+     }
+    },
+    "heaven-sword": {
+     "blow": {
+      "heaven-sword": 0.7083
+     },
+     "set": {
+      "skill:fiery-sword.power": [
+       15.45,
+       19.2
+      ],
+      "skill:heavenly-host.hp": [
+       0.1572,
+       0.5963
+      ],
+      "skill:heavenly-host.power": [
+       2.19,
+       2.76
+      ],
+      "trait:heaven-sword.burn": 0.4,
+      "skill:heavenly-host.cooldown": 5
+     }
+    }
+   }
+  },
+  {
+   "name": "Skh",
+   "on": "draft",
+   "own": {
+    "poisoner": {
+     "blow": {
+      "poisoner": 0.6422
+     },
+     "set": {
+      "skill:black-venom.dotPower": [
+       0.435,
+       0.45
+      ],
+      "skill:black-venom.weaken": [
+       0.07,
+       0.1
+      ],
+      "skill:toxic-slime.dotPower": [
+       0.2775,
+       0.3375
+      ],
+      "trait:poisoner.killHeal": 0.1
+     }
+    },
+    "necromancer": {
+     "blow": {
+      "necromancer": 0.4138
+     },
+     "set": {
+      "skill:raise-dead.power": [
+       2.13,
+       3.855
+      ],
+      "skill:curse-of-decay.dotPower": [
+       0.675,
+       1.095
+      ],
+      "trait:necromancer.raisePower": 1.665,
+      "skill:raise-dead.dotPower": [
+       0.33,
+       0.54
+      ],
+      "trait:necromancer.killHeal": 0.1
+     }
+    },
+    "lich": {
+     "blow": {
+      "lich": 0.4138
+     },
+     "set": {
+      "skill:army-of-dead.hp": [
+       0.425,
+       0.5759
+      ],
+      "skill:army-of-dead.power": [
+       3.684,
+       5.3235
+      ],
+      "skill:death-touch.power": [
+       3.85,
+       4.5
+      ],
+      "trait:lich.damage": 0.6,
+      "trait:lich.raisePower": 1.665,
+      "skill:army-of-dead.dotPower": [
+       0.6068,
+       0.834
+      ],
+      "trait:lich.killHeal": 0.1
+     }
+    },
+    "navia-king": {
+     "blow": {
+      "navia-king": 0.4138
+     },
+     "set": {
+      "skill:navia-legion.power": [
+       3.021,
+       4.6485
+      ],
+      "skill:navia-mist.power": [
+       5.4,
+       6
+      ],
+      "trait:navia-king.raisePower": 1.845,
+      "skill:navia-legion.dotPower": [
+       0.554,
+       0.8523
+      ],
+      "trait:navia-king.killHeal": 0.1
+     }
+    },
+    "navia-emperor": {
+     "blow": {
+      "navia-emperor": 0.4138
+     },
+     "set": {
+      "skill:eternal-legion.power": [
+       4.5,
+       6.9
+      ],
+      "skill:pestilence.power": [
+       6.2,
+       7.2
+      ],
+      "trait:navia-emperor.raisePower": 2.085,
+      "skill:eternal-legion.dotPower": [
+       0.75,
+       1.2
+      ],
+      "trait:navia-emperor.killHeal": 0.1
+     }
+    },
+    "arcanist": {
+     "blow": {
+      "arcanist": 0.6
+     },
+     "set": {
+      "skill:elemental-summon.hp": 0.8,
+      "skill:elemental-summon.power": [
+       4.35,
+       4.95
+      ],
+      "trait:arcanist.lure": false
+     }
+    },
+    "master-hunter": {
+     "blow": {
+      "master-hunter": 0.5217
+     },
+     "set": {
+      "skill:harpoon.power": [
+       1.73,
+       2.44
+      ],
+      "skill:wolf-call.hp": [
+       0.23,
+       0.32
+      ],
+      "skill:wolf-call.power": [
+       1.83,
+       3.69
+      ],
+      "trait:master-hunter.lure": false
+     }
+    },
+    "wild-lord": {
+     "blow": {
+      "wild-lord": 0.4959
+     },
+     "set": {
+      "skill:pack-leader.hp": [
+       0.38,
+       0.49
+      ],
+      "skill:pack-leader.power": [
+       3.36,
+       5.4
+      ],
+      "skill:eagle-talon.power": [
+       4.8,
+       6.75
+      ],
+      "trait:wild-lord.lure": false
+     }
+    },
+    "beast-lord": {
+     "blow": {
+      "beast-lord": 0.4511
+     },
+     "set": {
+      "skill:pack-chief.hp": [
+       0.466,
+       0.5
+      ],
+      "skill:pack-chief.power": [
+       3.87,
+       6.0
+      ],
+      "skill:bear-call.power": [
+       1.32,
+       2.04
+      ],
+      "trait:beast-lord.lure": false
+     }
+    },
+    "hunt-god": {
+     "blow": {
+      "hunt-god": 0.5245
+     },
+     "set": {
+      "skill:white-pack.hp": [
+       0.14,
+       0.27
+      ],
+      "skill:white-pack.power": [
+       1.1595,
+       2.22
+      ],
+      "skill:aurochs-call.power": [
+       2.28,
+       4.08
+      ],
+      "skill:aurochs-call.charge": [
+       1.56,
+       3.39
+      ],
+      "trait:hunt-god.lure": false
+     }
+    }
+   }
+  },
+  {
+   "name": "blow",
+   "on": "draft",
+   "own": {
+    "barbarian": {
+     "blow": {
+      "barbarian": 1.1
+     }
+    },
+    "gladiator": {
+     "blow": {
+      "gladiator": 1.1
+     }
+    },
+    "guardian": {
+     "blow": {
+      "guardian": 1.1
+     }
+    },
+    "sniper": {
+     "blow": {
+      "sniper": 1.1
+     }
+    },
+    "storm-archer": {
+     "blow": {
+      "storm-archer": 1.1
+     }
+    },
+    "hunter": {
+     "blow": {
+      "hunter": 1.1
+     }
+    },
+    "elementalist": {
+     "blow": {
+      "elementalist": 1.1
+     }
+    },
+    "ice-lord": {
+     "blow": {
+      "ice-lord": 1.1
+     }
+    },
+    "healer": {
+     "blow": {
+      "healer": 1.1
+     }
+    },
+    "inquisitor": {
+     "blow": {
+      "inquisitor": 1.1
+     }
+    },
+    "priest": {
+     "blow": {
+      "priest": 1.1
+     }
+    },
+    "assassin": {
+     "blow": {
+      "assassin": 1.1
+     }
+    },
+    "night-dancer": {
+     "blow": {
+      "night-dancer": 1.1
+     }
+    },
+    "berserker": {
+     "blow": {
+      "berserker": 1.1
+     }
+    },
+    "arena-champion": {
+     "blow": {
+      "arena-champion": 1.1
+     }
+    },
+    "bastion": {
+     "blow": {
+      "bastion": 1.1
+     }
+    },
+    "marksman": {
+     "blow": {
+      "marksman": 1.1
+     }
+    },
+    "thunder-lord": {
+     "blow": {
+      "thunder-lord": 1.1
+     }
+    },
+    "archmage": {
+     "blow": {
+      "archmage": 1.1
+     }
+    },
+    "winter-lord": {
+     "blow": {
+      "winter-lord": 1.1
+     }
+    },
+    "miracle-worker": {
+     "blow": {
+      "miracle-worker": 1.1
+     }
+    },
+    "grand-inquisitor": {
+     "blow": {
+      "grand-inquisitor": 1.1
+     }
+    },
+    "high-priest": {
+     "blow": {
+      "high-priest": 1.1
+     }
+    },
+    "kingslayer": {
+     "blow": {
+      "kingslayer": 1.1
+     }
+    },
+    "phantom": {
+     "blow": {
+      "phantom": 1.1
+     }
+    },
+    "horde-slayer": {
+     "blow": {
+      "horde-slayer": 1.1
+     }
+    },
+    "arena-legend": {
+     "blow": {
+      "arena-legend": 1.1
+     }
+    },
+    "colossus": {
+     "blow": {
+      "colossus": 1.1
+     }
+    },
+    "bow-master": {
+     "blow": {
+      "bow-master": 1.1
+     }
+    },
+    "perun-chosen": {
+     "blow": {
+      "perun-chosen": 1.1
+     }
+    },
+    "elemental-avatar": {
+     "blow": {
+      "elemental-avatar": 1.1
+     }
+    },
+    "frost-monarch": {
+     "blow": {
+      "frost-monarch": 1.1
+     }
+    },
+    "saint": {
+     "blow": {
+      "saint": 1.1
+     }
+    },
+    "demon-slayer": {
+     "blow": {
+      "demon-slayer": 1.1
+     }
+    },
+    "prophet": {
+     "blow": {
+      "prophet": 1.1
+     }
+    },
+    "godslayer": {
+     "blow": {
+      "godslayer": 1.1
+     }
+    },
+    "shadow-lord": {
+     "blow": {
+      "shadow-lord": 1.1
+     }
+    },
+    "ravager": {
+     "blow": {
+      "ravager": 1.1
+     }
+    },
+    "immortal": {
+     "blow": {
+      "immortal": 1.1
+     }
+    },
+    "titan": {
+     "blow": {
+      "titan": 1.1
+     }
+    },
+    "celestial-archer": {
+     "blow": {
+      "celestial-archer": 1.1
+     }
+    },
+    "thunderer": {
+     "blow": {
+      "thunderer": 1.1
+     }
+    },
+    "frost-god": {
+     "blow": {
+      "frost-god": 1.1
+     }
+    },
+    "archangel": {
+     "blow": {
+      "archangel": 1.1
+     }
+    },
+    "heaven-avenger": {
+     "blow": {
+      "heaven-avenger": 1.1
+     }
+    },
+    "seer": {
+     "blow": {
+      "seer": 1.1
+     }
+    },
+    "soul-reaper": {
+     "blow": {
+      "soul-reaper": 1.1
+     }
+    },
+    "dark-prince": {
+     "blow": {
+      "dark-prince": 1.1
+     }
+    },
+    "unstoppable": {
+     "blow": {
+      "unstoppable": 1.1
+     }
+    },
+    "gods-champion": {
+     "blow": {
+      "gods-champion": 1.1
+     }
+    },
+    "world-shield": {
+     "blow": {
+      "world-shield": 1.1
+     }
+    },
+    "star-lord": {
+     "blow": {
+      "star-lord": 1.1
+     }
+    },
+    "perun-son": {
+     "blow": {
+      "perun-son": 1.1
+     }
+    },
+    "demiurge": {
+     "blow": {
+      "demiurge": 1.1
+     }
+    },
+    "winter-incarnate": {
+     "blow": {
+      "winter-incarnate": 1.1
+     }
+    },
+    "seraph": {
+     "blow": {
+      "seraph": 1.1
+     }
+    },
+    "all-seeing": {
+     "blow": {
+      "all-seeing": 1.1
+     }
+    },
+    "soul-lord": {
+     "blow": {
+      "soul-lord": 1.1
+     }
+    },
+    "dark-king": {
+     "blow": {
+      "dark-king": 1.1
+     }
+    }
+   }
+  },
+  {
+   "name": "hp",
+   "on": "draft",
+   "own": {
+    "barbarian": {
+     "times": {
+      "form:barbarian.hp": 1.1
+     }
+    },
+    "gladiator": {
+     "times": {
+      "form:gladiator.hp": 1.1
+     }
+    },
+    "guardian": {
+     "times": {
+      "form:guardian.hp": 1.1
+     }
+    },
+    "sniper": {
+     "times": {
+      "form:sniper.hp": 1.1
+     }
+    },
+    "storm-archer": {
+     "times": {
+      "form:storm-archer.hp": 1.1
+     }
+    },
+    "hunter": {
+     "times": {
+      "form:hunter.hp": 1.1
+     }
+    },
+    "elementalist": {
+     "times": {
+      "form:elementalist.hp": 1.1
+     }
+    },
+    "ice-lord": {
+     "times": {
+      "form:ice-lord.hp": 1.1
+     }
+    },
+    "healer": {
+     "times": {
+      "form:healer.hp": 1.1
+     }
+    },
+    "inquisitor": {
+     "times": {
+      "form:inquisitor.hp": 1.1
+     }
+    },
+    "priest": {
+     "times": {
+      "form:priest.hp": 1.1
+     }
+    },
+    "assassin": {
+     "times": {
+      "form:assassin.hp": 1.1
+     }
+    },
+    "night-dancer": {
+     "times": {
+      "form:night-dancer.hp": 1.1
+     }
+    },
+    "berserker": {
+     "times": {
+      "form:berserker.hp": 1.1
+     }
+    },
+    "arena-champion": {
+     "times": {
+      "form:arena-champion.hp": 1.1
+     }
+    },
+    "bastion": {
+     "times": {
+      "form:bastion.hp": 1.1
+     }
+    },
+    "marksman": {
+     "times": {
+      "form:marksman.hp": 1.1
+     }
+    },
+    "thunder-lord": {
+     "times": {
+      "form:thunder-lord.hp": 1.1
+     }
+    },
+    "archmage": {
+     "times": {
+      "form:archmage.hp": 1.1
+     }
+    },
+    "winter-lord": {
+     "times": {
+      "form:winter-lord.hp": 1.1
+     }
+    },
+    "miracle-worker": {
+     "times": {
+      "form:miracle-worker.hp": 1.1
+     }
+    },
+    "grand-inquisitor": {
+     "times": {
+      "form:grand-inquisitor.hp": 1.1
+     }
+    },
+    "high-priest": {
+     "times": {
+      "form:high-priest.hp": 1.1
+     }
+    },
+    "kingslayer": {
+     "times": {
+      "form:kingslayer.hp": 1.1
+     }
+    },
+    "phantom": {
+     "times": {
+      "form:phantom.hp": 1.1
+     }
+    },
+    "horde-slayer": {
+     "times": {
+      "form:horde-slayer.hp": 1.1
+     }
+    },
+    "arena-legend": {
+     "times": {
+      "form:arena-legend.hp": 1.1
+     }
+    },
+    "colossus": {
+     "times": {
+      "form:colossus.hp": 1.1
+     }
+    },
+    "bow-master": {
+     "times": {
+      "form:bow-master.hp": 1.1
+     }
+    },
+    "perun-chosen": {
+     "times": {
+      "form:perun-chosen.hp": 1.1
+     }
+    },
+    "elemental-avatar": {
+     "times": {
+      "form:elemental-avatar.hp": 1.1
+     }
+    },
+    "frost-monarch": {
+     "times": {
+      "form:frost-monarch.hp": 1.1
+     }
+    },
+    "saint": {
+     "times": {
+      "form:saint.hp": 1.1
+     }
+    },
+    "demon-slayer": {
+     "times": {
+      "form:demon-slayer.hp": 1.1
+     }
+    },
+    "prophet": {
+     "times": {
+      "form:prophet.hp": 1.1
+     }
+    },
+    "godslayer": {
+     "times": {
+      "form:godslayer.hp": 1.1
+     }
+    },
+    "shadow-lord": {
+     "times": {
+      "form:shadow-lord.hp": 1.1
+     }
+    },
+    "ravager": {
+     "times": {
+      "form:ravager.hp": 1.1
+     }
+    },
+    "immortal": {
+     "times": {
+      "form:immortal.hp": 1.1
+     }
+    },
+    "titan": {
+     "times": {
+      "form:titan.hp": 1.1
+     }
+    },
+    "celestial-archer": {
+     "times": {
+      "form:celestial-archer.hp": 1.1
+     }
+    },
+    "thunderer": {
+     "times": {
+      "form:thunderer.hp": 1.1
+     }
+    },
+    "frost-god": {
+     "times": {
+      "form:frost-god.hp": 1.1
+     }
+    },
+    "archangel": {
+     "times": {
+      "form:archangel.hp": 1.1
+     }
+    },
+    "heaven-avenger": {
+     "times": {
+      "form:heaven-avenger.hp": 1.1
+     }
+    },
+    "seer": {
+     "times": {
+      "form:seer.hp": 1.1
+     }
+    },
+    "soul-reaper": {
+     "times": {
+      "form:soul-reaper.hp": 1.1
+     }
+    },
+    "dark-prince": {
+     "times": {
+      "form:dark-prince.hp": 1.1
+     }
+    },
+    "unstoppable": {
+     "times": {
+      "form:unstoppable.hp": 1.1
+     }
+    },
+    "gods-champion": {
+     "times": {
+      "form:gods-champion.hp": 1.1
+     }
+    },
+    "world-shield": {
+     "times": {
+      "form:world-shield.hp": 1.1
+     }
+    },
+    "star-lord": {
+     "times": {
+      "form:star-lord.hp": 1.1
+     }
+    },
+    "perun-son": {
+     "times": {
+      "form:perun-son.hp": 1.1
+     }
+    },
+    "demiurge": {
+     "times": {
+      "form:demiurge.hp": 1.1
+     }
+    },
+    "winter-incarnate": {
+     "times": {
+      "form:winter-incarnate.hp": 1.1
+     }
+    },
+    "seraph": {
+     "times": {
+      "form:seraph.hp": 1.1
+     }
+    },
+    "all-seeing": {
+     "times": {
+      "form:all-seeing.hp": 1.1
+     }
+    },
+    "soul-lord": {
+     "times": {
+      "form:soul-lord.hp": 1.1
+     }
+    },
+    "dark-king": {
+     "times": {
+      "form:dark-king.hp": 1.1
+     }
+    }
+   }
+  },
+  {
+   "name": "mana5",
+   "set": {
+    "balance.combat.manaPerMove": 0.005
+   }
+  },
+  {
+   "name": "N1",
+   "on": "draft",
+   "own": {
+    "barbarian": {
+     "set": {
+      "skill:blood-frenzy.taken": 0.1
+     }
+    },
+    "gladiator": {
+     "set": {
+      "trait:gladiator.party": true
+     }
+    },
+    "guardian": {
+     "set": {
+      "trait:guardian.aura": 0.08
+     }
+    },
+    "sniper": {
+     "times": {
+      "skill:ambush-shot.power": 1.4
+     }
+    },
+    "storm-archer": {
+     "set": {
+      "trait:storm-archer.slow": 0.2
+     }
+    },
+    "hunter": {
+     "times": {
+      "skill:barbed-arrow.dotPower": 1.8
+     }
+    },
+    "elementalist": {
+     "set": {
+      "skill:elemental-ray.cooldown": 6
+     }
+    },
+    "ice-lord": {
+     "set": {
+      "skill:blizzard.slowMany": [
+       0.3,
+       0.4
+      ]
+     }
+    },
+    "healer": {
+     "times": {
+      "skill:miracle.hp": 1.4
+     }
+    },
+    "priest": {
+     "set": {
+      "trait:priest.crowd": 1
+     }
+    },
+    "assassin": {
+     "set": {
+      "trait:assassin.killHeal": 0.1
      }
     },
     "night-dancer": {
@@ -1250,1612 +3512,734 @@
       "trait:night-dancer.hidden": 1
      }
     },
-    "phantom": {
-     "set": {
-      "skill:blade-storm.power": [
-       1.8,
-       2.2
-      ]
-     }
-    },
-    "shadow-lord": {
-     "set": {
-      "skill:eclipse.eclipse": [
-       0.2,
-       0.29
-      ]
-     }
-    },
-    "dark-prince": {
-     "set": {
-      "skill:eternal-night.counter": [
-       0.83,
-       1.25
-      ]
-     }
-    },
-    "dark-king": {
-     "set": {
-      "skill:thousand-shadows.single": [
-       16.4,
-       18.7
-      ]
-     }
-    }
-   }
-  },
-  {
-   "name": "R3",
-   "on": "draft",
-   "own": {
-    "barbarian": {
-     "set": {
-      "skill:blood-frenzy.damage": [
-       0.2,
-       0.53
-      ]
-     }
-    },
     "berserker": {
      "set": {
-      "skill:shattering-blow.power": [
-       1.95,
-       2.9
-      ]
-     }
-    },
-    "horde-slayer": {
-     "set": {
-      "skill:smashing-blow.stunChance": [
-       0.24,
-       0.33
-      ]
-     }
-    },
-    "ravager": {
-     "set": {
-      "skill:breach.power": [
-       3.95,
-       7.8
-      ]
-     }
-    },
-    "unstoppable": {
-     "set": {
-      "trait:unstoppable.lastStand": 2
-     }
-    },
-    "gladiator": {
-     "set": {
-      "skill:riposte.power": [
-       0.51,
-       1.25
-      ]
+      "skill:shattering-blow.stunMoves": 1
      }
     },
     "arena-champion": {
      "set": {
-      "trait:arena-champion.heal": 0.1
-     }
-    },
-    "arena-legend": {
-     "set": {
-      "skill:steel-hurricane.dotPower": [
-       0.38,
-       0.57
-      ]
-     }
-    },
-    "immortal": {
-     "set": {
-      "trait:immortal.undyingHeal": 0.18
-     }
-    },
-    "gods-champion": {
-     "set": {
-      "trait:gods-champion.undyingHeal": 0.21
-     }
-    },
-    "guardian": {
-     "set": {
-      "skill:challenge.reflect": [
-       0.11,
-       0.17
-      ]
+      "trait:arena-champion.party": true
      }
     },
     "bastion": {
      "set": {
-      "skill:shield-wall.damage": [
-       0.54,
-       1.1
-      ]
-     }
-    },
-    "colossus": {
-     "set": {
-      "skill:earthquake.power": [
-       4.9,
-       5.5
-      ],
-      "skill:earthquake.single": [
-       8.1,
-       8.4
-      ]
-     }
-    },
-    "titan": {
-     "set": {
-      "skill:mountain-wrath.stunChance": [
-       0.14,
-       0.28
-      ]
-     }
-    },
-    "world-shield": {
-     "set": {
-      "skill:earth-wrath.stunChance": [
-       0.15,
-       0.33
-      ]
-     }
-    },
-    "sniper": {
-     "set": {
-      "skill:ambush-shot.power": [
-       1.45,
-       2.5
-      ]
+      "trait:bastion.aura": 0.08
      }
     },
     "marksman": {
      "set": {
-      "skill:heart-shot.power": [
-       2.95,
-       4.5
-      ]
-     }
-    },
-    "bow-master": {
-     "set": {
-      "trait:bow-master.killHeal": 0.07
-     }
-    },
-    "celestial-archer": {
-     "set": {
-      "skill:heaven-arrow.power": [
-       3.8,
-       6.15
-      ]
-     }
-    },
-    "star-lord": {
-     "set": {
-      "trait:star-lord.killHeal": 0.08
-     }
-    },
-    "storm-archer": {
-     "set": {
-      "skill:storm-cloud.power": [
-       0.21,
-       0.55
-      ]
+      "trait:marksman.killHeal": 0.08
      }
     },
     "thunder-lord": {
-     "set": {
-      "trait:thunder-lord.slow": 0.45
-     }
-    },
-    "perun-chosen": {
-     "set": {
-      "skill:perun-wrath.single": [
-       6.85,
-       9.65
-      ]
-     }
-    },
-    "thunderer": {
-     "set": {
-      "skill:ball-lightning.power": [
-       3.9,
-       6.05
-      ]
-     }
-    },
-    "perun-son": {
-     "set": {
-      "skill:storm-eye.shelter": [
-       0.12,
-       0.25
-      ]
-     }
-    },
-    "hunter": {
-     "set": {
-      "skill:barbed-arrow.power": [
-       1.6,
-       2.6
-      ]
-     }
-    },
-    "master-hunter": {
-     "set": {
-      "skill:harpoon.power": [
-       1.35,
-       1.95
-      ]
-     }
-    },
-    "wild-lord": {
-     "set": {
-      "skill:pack-leader.howl": [
-       0.15,
-       0.3
-      ]
-     }
-    },
-    "beast-lord": {
-     "set": {
-      "skill:pack-chief.power": [
-       1.05,
-       1.6
-      ]
-     }
-    },
-    "hunt-god": {
-     "set": {
-      "skill:white-pack.power": [
-       0.37,
-       0.7
-      ]
-     }
-    },
-    "elementalist": {
-     "set": {
-      "trait:elementalist.regen": 0.01
+     "times": {
+      "skill:thunder-orb.power": 1.4
      }
     },
     "archmage": {
-     "set": {
-      "skill:meteor-shower.power": [
-       1.7,
-       2.65
-      ]
-     }
-    },
-    "elemental-avatar": {
-     "set": {
-      "skill:cataclysm.chillWeaken": [
-       0.18,
-       0.37
-      ]
-     }
-    },
-    "primordial": {
-     "set": {
-      "skill:primal-chaos.power": [
-       2.8,
-       6.2
-      ]
-     }
-    },
-    "demiurge": {
-     "set": {
-      "skill:world-genesis.chillWeaken": [
-       0.06,
-       0.65
-      ]
-     }
-    },
-    "ice-lord": {
-     "set": {
-      "skill:blizzard.stunChance": [
-       0.03,
-       0.1
-      ]
+     "times": {
+      "skill:meteor-shower.power": 1.3
      }
     },
     "winter-lord": {
-     "set": {
-      "skill:ice-star.power": [
-       2.1,
-       3.25
-      ]
-     }
-    },
-    "frost-monarch": {
-     "set": {
-      "skill:ice-storm.single": [
-       4.85,
-       6.0
-      ]
-     }
-    },
-    "frost-god": {
-     "set": {
-      "trait:frost-god.weaken": 0.3
-     }
-    },
-    "winter-incarnate": {
-     "set": {
-      "trait:winter-incarnate.weaken": 0.35
-     }
-    },
-    "arcanist": {
-     "set": {
-      "skill:mana-mirror.most": 0.32
-     }
-    },
-    "druid": {
-     "set": {
-      "skill:bear-summon.power": [
-       1.2,
-       1.9
-      ]
-     }
-    },
-    "archdruid": {
-     "set": {
-      "skill:oak-awakening.root": [
-       0.18,
-       0.3
-      ]
-     }
-    },
-    "elder-druid": {
-     "set": {
-      "skill:oak-of-ages.partyHeal": [
-       0.005,
-       0.035
-      ]
-     }
-    },
-    "wilds-father": {
-     "set": {
-      "skill:eternal-grove.partyHeal": [
-       0.01,
-       0.04
-      ]
-     }
-    },
-    "healer": {
-     "set": {
-      "skill:miracle.hp": [
-       0.21,
-       0.32
-      ]
+     "times": {
+      "skill:ice-armor.ratio": 1.3
      }
     },
     "miracle-worker": {
      "set": {
-      "skill:great-renewal.heal": [
-       0.11,
-       0.15
-      ]
-     }
-    },
-    "saint": {
-     "set": {
-      "skill:miraculous-healing.hot": [
-       0.02,
-       0.025
-      ]
-     }
-    },
-    "archangel": {
-     "set": {
-      "skill:wings-of-light.flare": [
-       4.6,
-       5.05
-      ]
-     }
-    },
-    "seraph": {
-     "set": {
-      "skill:six-wings.flare": [
-       5.9,
-       6.45
-      ]
-     }
-    },
-    "inquisitor": {
-     "set": {
-      "skill:judgement.stunChance": [
-       0.09,
-       0.12
-      ]
+      "skill:great-renewal.cooldown": 6
      }
     },
     "grand-inquisitor": {
-     "set": {
-      "skill:pyre.single": [
-       1.75,
-       3.55
-      ]
-     }
-    },
-    "demon-slayer": {
-     "set": {
-      "trait:demon-slayer.aloneSteal": 0.12
-     }
-    },
-    "heaven-avenger": {
-     "set": {
-      "skill:pillar-of-light.blind": [
-       0.27,
-       0.5
-      ]
-     }
-    },
-    "heaven-sword": {
-     "set": {
-      "skill:heavenly-host.hp": [
-       0.22,
-       0.83
-      ]
-     }
-    },
-    "priest": {
-     "set": {
-      "skill:psalm.heal": [
-       0.025,
-       0.035
-      ]
+     "times": {
+      "skill:final-verdict.power": 1.2
      }
     },
     "high-priest": {
-     "set": {
-      "skill:divine-shield.guard": [
-       0.21,
-       0.29
-      ]
-     }
-    },
-    "prophet": {
-     "set": {
-      "skill:hymn.heal": [
-       0.06,
-       0.08
-      ]
-     }
-    },
-    "seer": {
-     "set": {
-      "trait:seer.start.armor": 0.12,
-      "trait:seer.start.resist": 0.12,
-      "trait:seer.start.damage": 0.06
-     }
-    },
-    "all-seeing": {
-     "set": {
-      "skill:book-of-fate.evasion": [
-       0.17,
-       0.31
-      ]
-     }
-    },
-    "assassin": {
-     "set": {
-      "skill:death-mark.echo": [
-       0.23,
-       0.32
-      ]
+     "times": {
+      "skill:divine-shield.guard": 1.4
      }
     },
     "kingslayer": {
      "set": {
-      "skill:beheading.power": [
-       2.9,
-       3.95
-      ]
-     }
-    },
-    "godslayer": {
-     "set": {
-      "skill:blood-mark.critMark": [
-       0.09,
-       0.18
-      ]
-     }
-    },
-    "soul-reaper": {
-     "set": {
-      "trait:soul-reaper.soul": 0.1,
-      "trait:soul-reaper.soulMax": 0.52
-     }
-    },
-    "soul-lord": {
-     "set": {
-      "skill:soul-lament.perSoul": [
-       0.31,
-       0.56
-      ]
-     }
-    },
-    "poisoner": {
-     "set": {
-      "skill:black-venom.dotPower": [
-       0.2,
-       0.21
-      ]
-     }
-    },
-    "necromancer": {
-     "set": {
-      "skill:raise-dead.power": [
-       0.84,
-       1.55
-      ]
-     }
-    },
-    "lich": {
-     "set": {
-      "skill:death-touch.power": [
-       1.3,
-       1.5
-      ]
-     }
-    },
-    "navia-king": {
-     "set": {
-      "trait:navia-king.raisePower": 0.96
-     }
-    },
-    "navia-emperor": {
-     "set": {
-      "skill:eternal-legion.power": [
-       1.8,
-       2.75
-      ]
-     }
-    },
-    "night-dancer": {
-     "set": {
-      "skill:blade-dance.dodge": [
-       0.59,
-       0.7
-      ]
+      "trait:kingslayer.killHeal": 0.08
      }
     },
     "phantom": {
      "set": {
-      "skill:shadow-double.power": [
-       0.44,
-       0.73
-      ]
-     }
-    },
-    "shadow-lord": {
-     "set": {
-      "trait:shadow-lord.afterDodge": 1.55
-     }
-    },
-    "dark-prince": {
-     "set": {
-      "skill:shadow-strike.power": [
-       9.5,
-       14.6
-      ]
-     }
-    },
-    "dark-king": {
-     "set": {
-      "trait:dark-king.shadows": 0.18
-     }
-    }
-   }
-  },
-  {
-   "name": "R4",
-   "on": "draft",
-   "own": {
-    "berserker": {
-     "set": {
-      "skill:shattering-blow.stunChance": [
-       0.15,
-       0.24
-      ]
+      "trait:phantom.hidden": 1
      }
     },
     "horde-slayer": {
      "set": {
-      "skill:smashing-blow.power": [
-       5.15,
-       5.7
-      ]
-     }
-    },
-    "ravager": {
-     "set": {
-      "trait:ravager.lifesteal": 0.07
-     }
-    },
-    "unstoppable": {
-     "set": {
-      "skill:last-frenzy.lifesteal": [
-       0.07,
-       0.08
-      ]
-     }
-    },
-    "gladiator": {
-     "set": {
-      "skill:millstone.armorShred": [
-       0.08,
-       0.2
-      ]
-     }
-    },
-    "arena-champion": {
-     "set": {
-      "skill:steel-whirl.dotPower": [
-       0.16,
-       0.32
-      ]
+      "skill:smashing-blow.stunMoves": 1
      }
     },
     "arena-legend": {
      "set": {
-      "trait:arena-legend.heal": 0.13
-     }
-    },
-    "immortal": {
-     "set": {
-      "skill:glory-hurricane.single": [
-       1.75,
-       3.6
-      ]
-     }
-    },
-    "gods-champion": {
-     "set": {
-      "skill:gods-hurricane.single": [
-       2.6,
-       5.25
-      ]
-     }
-    },
-    "bastion": {
-     "set": {
-      "skill:shield-wall.wall": [
-       0.76,
-       1.5
-      ]
+      "trait:arena-legend.party": true
      }
     },
     "colossus": {
-     "set": {
-      "skill:earthquake.stunChance": [
-       0.15,
-       0.24
-      ]
-     }
-    },
-    "titan": {
-     "set": {
-      "skill:mountain-wrath.power": [
-       9.0,
-       12.5
-      ],
-      "skill:mountain-wrath.single": [
-       9.2,
-       14.2
-      ]
-     }
-    },
-    "world-shield": {
-     "set": {
-      "trait:world-shield.thorns": 0.1
-     }
-    },
-    "sniper": {
-     "set": {
-      "skill:piercing-shot.power": [
-       2.35,
-       3.6
-      ]
+     "times": {
+      "skill:earthquake.power": 1.3
      }
     },
     "bow-master": {
-     "set": {
-      "trait:bow-master.bigGame": 0.6
-     }
-    },
-    "celestial-archer": {
-     "set": {
-      "trait:celestial-archer.killHeal": 0.08
-     }
-    },
-    "star-lord": {
-     "set": {
-      "skill:comet.dotPower": [
-       0.2,
-       0.37
-      ]
-     }
-    },
-    "storm-archer": {
-     "set": {
-      "trait:storm-archer.chance": 0.24
-     }
-    },
-    "thunder-lord": {
-     "set": {
-      "skill:sky-thunder.stunChance": [
-       0.09,
-       0.18
-      ]
-     }
-    },
-    "perun-chosen": {
-     "set": {
-      "trait:perun-chosen.slow": 0.18
-     }
-    },
-    "thunderer": {
-     "set": {
-      "skill:perun-storm.power": [
-       3.1,
-       4.8
-      ]
-     }
-    },
-    "perun-son": {
-     "set": {
-      "skill:perun-arrows.power": [
-       0.83,
-       8.3
-      ],
-      "skill:perun-arrows.single": [
-       6.1,
-       10.9
-      ],
-      "skill:perun-arrows.chainPower": [
-       0.15,
-       1.5
-      ]
-     }
-    },
-    "hunter": {
-     "set": {
-      "skill:falcon.turns": 6
-     }
-    },
-    "master-hunter": {
-     "set": {
-      "skill:wolf-call.power": [
-       0.47,
-       0.94
-      ]
-     }
-    },
-    "wild-lord": {
-     "set": {
-      "skill:pack-leader.power": [
-       0.73,
-       1.2
-      ]
-     }
-    },
-    "beast-lord": {
-     "set": {
-      "skill:pack-chief.howl": [
-       0.23,
-       0.44
-      ]
-     }
-    },
-    "hunt-god": {
-     "set": {
-      "skill:white-pack.hp": [
-       0.21,
-       0.41
-      ]
-     }
-    },
-    "elementalist": {
-     "set": {
-      "skill:fire-burst.splash": [
-       0.45,
-       0.9
-      ]
-     }
-    },
-    "archmage": {
-     "set": {
-      "skill:meteor-shower.dotPower": [
-       0.42,
-       0.62
-      ]
+     "times": {
+      "skill:master-shot.power": 0.8
      }
     },
     "elemental-avatar": {
      "set": {
-      "skill:cataclysm.single": [
-       2.8,
-       3.8
-      ]
-     }
-    },
-    "primordial": {
-     "set": {
-      "skill:primal-chaos.stunChance": [
-       0.09,
-       0.17
-      ]
-     }
-    },
-    "demiurge": {
-     "set": {
-      "skill:world-genesis.power": [
-       3.45,
-       7.25
-      ]
-     }
-    },
-    "ice-lord": {
-     "set": {
-      "skill:blizzard.power": [
-       0.73,
-       1.25
-      ]
-     }
-    },
-    "winter-lord": {
-     "set": {
-      "skill:ice-star.chilledBonus": [
-       0.3,
-       0.54
-      ]
+      "skill:elemental-shield.most": 0.35
      }
     },
     "frost-monarch": {
-     "set": {
-      "skill:ice-tomb.bonus": [
-       0.49,
-       0.97
-      ]
+     "times": {
+      "skill:ice-tomb.bonus": 0.4
      }
     },
-    "frost-god": {
-     "set": {
-      "trait:frost-god.freeze": 0.17
-     }
-    },
-    "winter-incarnate": {
-     "set": {
-      "trait:winter-incarnate.freeze": 0.2
-     }
-    },
-    "arcanist": {
-     "set": {
-      "trait:arcanist.regen": 0.04
-     }
-    },
-    "druid": {
-     "set": {
-      "skill:ent-summon.hp": [
-       0.92,
-       1.1
-      ]
-     }
-    },
-    "archdruid": {
-     "set": {
-      "skill:oak-awakening.hp": [
-       0.96,
-       1.3
-      ]
-     }
-    },
-    "elder-druid": {
-     "set": {
-      "skill:oak-of-ages.power": [
-       2.25,
-       2.5
-      ]
-     }
-    },
-    "wilds-father": {
-     "set": {
-      "trait:wilds-father.regen": 0.08
-     }
-    },
-    "healer": {
-     "set": {
-      "skill:renewal.heal": [
-       0.09,
-       0.14
-      ]
-     }
-    },
-    "miracle-worker": {
-     "set": {
-      "skill:great-renewal.hot": [
-       0.015,
-       0.02
-      ]
-     }
-    },
-    "seraph": {
-     "set": {
-      "trait:seraph.alone": 0.6
-     }
-    },
-    "inquisitor": {
-     "set": {
-      "skill:judgement.power": [
-       0.99,
-       1.6
-      ]
-     }
-    },
-    "grand-inquisitor": {
-     "set": {
-      "trait:grand-inquisitor.burn": 0.32
+    "saint": {
+     "times": {
+      "skill:holy-light.power": 1.3,
+      "skill:holy-light.single": 1.3
      }
     },
     "demon-slayer": {
-     "set": {
-      "skill:holy-seal.power": [
-       3.5,
-       4.75
-      ]
-     }
-    },
-    "heaven-avenger": {
-     "set": {
-      "skill:day-of-wrath.power": [
-       6.3,
-       9.7
-      ]
-     }
-    },
-    "heaven-sword": {
-     "set": {
-      "trait:heaven-sword.burn": 0.24
-     }
-    },
-    "priest": {
-     "set": {
-      "trait:priest.crowd": 0.6
-     }
-    },
-    "high-priest": {
-     "set": {
-      "trait:high-priest.alone": 0.12
+     "times": {
+      "skill:last-judgment.power": 1.2
      }
     },
     "prophet": {
-     "set": {
-      "skill:hymn.chorus": [
-       0.2,
-       0.27
-      ]
-     }
-    },
-    "seer": {
-     "set": {
-      "trait:seer.alone": 1.05
-     }
-    },
-    "all-seeing": {
-     "set": {
-      "skill:book-of-fate.chorus": [
-       0.08,
-       0.14
-      ]
-     }
-    },
-    "assassin": {
-     "set": {
-      "trait:assassin.critDamage": 0.42
-     }
-    },
-    "kingslayer": {
-     "set": {
-      "skill:beheading.executeBonus": [
-       1.75,
-       2.8
-      ]
+     "times": {
+      "skill:hymn.chorus": 1.4
      }
     },
     "godslayer": {
      "set": {
-      "skill:final-blow.executeBonus": [
-       2.25,
-       3.05
-      ]
+      "trait:godslayer.killHeal": 0.1
      }
     },
-    "soul-reaper": {
+    "shadow-lord": {
      "set": {
-      "skill:scythe-dance.killHeal": 0.23
+      "trait:shadow-lord.hidden": 1
      }
     },
-    "soul-lord": {
-     "set": {
-      "trait:soul-lord.soul": 0.13,
-      "trait:soul-lord.soulMax": 0.63
-     }
-    },
-    "poisoner": {
-     "set": {
-      "skill:black-venom.weaken": [
-       0.13,
-       0.18
-      ]
-     }
-    },
-    "necromancer": {
-     "set": {
-      "trait:necromancer.raisePower": 0.7
-     }
-    },
-    "lich": {
-     "set": {
-      "skill:death-touch.drain": [
-       0.48,
-       0.5
-      ]
-     }
-    },
-    "navia-king": {
-     "set": {
-      "skill:navia-mist.dotPower": [
-       1.75,
-       1.95
-      ]
-     }
-    },
-    "navia-emperor": {
-     "set": {
-      "skill:pestilence.weaken": [
-       0.13,
-       0.23
-      ]
-     }
-    },
-    "night-dancer": {
-     "set": {
-      "trait:night-dancer.afterDodge": 0.8
-     }
-    },
-    "phantom": {
-     "set": {
-      "trait:phantom.afterDodge": 1.1
-     }
-    },
-    "dark-king": {
-     "set": {
-      "skill:thousand-shadows.power": [
-       8.7,
-       10.0
-      ]
-     }
-    }
-   }
-  },
-  {
-   "name": "R5",
-   "on": "draft",
-   "own": {
     "ravager": {
-     "set": {
-      "skill:breach.sunder": [
-       0.24,
-       0.46
-      ]
-     }
-    },
-    "unstoppable": {
-     "set": {
-      "skill:devastation.power": [
-       5.05,
-       5.1
-      ],
-      "skill:devastation.single": [
-       7.7,
-       7.85
-      ]
-     }
-    },
-    "gladiator": {
-     "set": {
-      "skill:riposte.dodge": 0.1
-     }
-    },
-    "arena-champion": {
-     "set": {
-      "skill:steel-whirl.single": [
-       1.4,
-       2.05
-      ]
-     }
-    },
-    "arena-legend": {
-     "set": {
-      "skill:steel-hurricane.single": [
-       1.8,
-       2.4
-      ]
+     "times": {
+      "skill:carnage.power": 1.4
      }
     },
     "immortal": {
      "set": {
-      "skill:glory-hurricane.dotPower": [
-       0.5,
-       0.6
-      ]
-     }
-    },
-    "gods-champion": {
-     "set": {
-      "skill:gods-hurricane.dotPower": [
-       0.48,
-       0.63
-      ]
-     }
-    },
-    "bastion": {
-     "set": {
-      "skill:unbending.heal": [
-       0.13,
-       0.18
-      ]
-     }
-    },
-    "colossus": {
-     "set": {
-      "skill:unbroken.heal": [
-       0.17,
-       0.22
-      ]
+      "trait:immortal.party": true
      }
     },
     "titan": {
      "set": {
-      "trait:titan.thorns": 0.07
+      "trait:titan.regen": 0.01
      }
     },
-    "world-shield": {
+    "celestial-archer": {
      "set": {
-      "skill:earth-wrath.power": [
-       11.5,
-       13.0
-      ],
-      "skill:earth-wrath.single": [
-       13.2,
-       14.5
-      ]
+      "trait:celestial-archer.killHeal": 0.15
      }
     },
-    "perun-chosen": {
-     "set": {
-      "skill:thunder-sign.power": [
-       0.57,
-       0.98
-      ]
-     }
-    },
-    "perun-son": {
-     "set": {
-      "skill:storm-eye.damage": [
-       0.14,
-       0.32
-      ]
-     }
-    },
-    "beast-lord": {
-     "set": {
-      "skill:pack-chief.hp": [
-       0.65,
-       0.7
-      ]
-     }
-    },
-    "hunt-god": {
-     "set": {
-      "skill:white-pack.howl": [
-       0.13,
-       0.29
-      ]
-     }
-    },
-    "elementalist": {
-     "set": {
-      "skill:elemental-ray.power": [
-       0.71,
-       1.5
-      ]
-     }
-    },
-    "elemental-avatar": {
-     "set": {
-      "skill:cataclysm.power": [
-       2.4,
-       3.3
-      ]
-     }
-    },
-    "primordial": {
-     "set": {
-      "skill:primal-chaos.power": [
-       2.8,
-       6.2
-      ],
-      "skill:primal-chaos.single": [
-       3.1,
-       8.9
-      ]
-     }
-    },
-    "demiurge": {
-     "set": {
-      "skill:world-genesis.single": [
-       4.8,
-       11.4
-      ]
-     }
-    },
-    "ice-lord": {
-     "set": {
-      "skill:ice-lance.chilledBonus": [
-       0.1,
-       0.25
-      ]
-     }
-    },
-    "frost-monarch": {
-     "set": {
-      "skill:ice-storm.power": [
-       1.25,
-       1.55
-      ]
+    "thunderer": {
+     "times": {
+      "skill:ball-lightning.power": 0.7
      }
     },
     "frost-god": {
      "set": {
-      "skill:ice-eternity.bonus": [
-       0.42,
-       0.98
-      ]
+      "trait:frost-god.chillAll": false
+     }
+    },
+    "archangel": {
+     "times": {
+      "skill:wings-of-light.retort": 1.6
+     }
+    },
+    "heaven-avenger": {
+     "times": {
+      "skill:day-of-wrath.power": 1.25
+     }
+    },
+    "seer": {
+     "times": {
+      "skill:fate-reversal.heal": 0.6
+     }
+    },
+    "soul-reaper": {
+     "set": {
+      "trait:soul-reaper.killHeal": 0.1
+     }
+    },
+    "dark-prince": {
+     "set": {
+      "trait:dark-prince.killHeal": 0.1
+     }
+    },
+    "unstoppable": {
+     "times": {
+      "skill:devastation.power": 1.3
+     }
+    },
+    "gods-champion": {
+     "times": {
+      "skill:gods-hurricane.power": 1.3
+     }
+    },
+    "world-shield": {
+     "set": {
+      "trait:world-shield.regen": 0.01
+     }
+    },
+    "star-lord": {
+     "set": {
+      "trait:star-lord.killHeal": 0.2
+     }
+    },
+    "perun-son": {
+     "times": {
+      "skill:perun-arrows.chainPower": 0.5
+     }
+    },
+    "demiurge": {
+     "times": {
+      "skill:sunbirth.power": 2.0
      }
     },
     "winter-incarnate": {
      "set": {
-      "skill:winter-cloak.slow": [
-       0.25,
-       0.41
-      ]
+      "trait:winter-incarnate.chillAll": false
      }
     },
-    "elder-druid": {
-     "set": {
-      "trait:elder-druid.regen": 0.08
-     }
-    },
-    "wilds-father": {
-     "set": {
-      "skill:eternal-herd.pack.0.power": [
-       0.24,
-       0.53
-      ],
-      "skill:eternal-herd.pack.0.charge": [
-       0.8,
-       1.8
-      ],
-      "skill:eternal-herd.pack.1.power": [
-       1.5,
-       3.2
-      ],
-      "skill:eternal-herd.pack.2.power": [
-       0.1,
-       0.22
-      ],
-      "skill:eternal-herd.pack.2.charge": [
-       0.34,
-       0.73
-      ]
-     }
-    },
-    "heaven-sword": {
-     "set": {
-      "skill:fiery-sword.familyBonus": [
-       0.49,
-       0.94
-      ]
-     }
-    },
-    "prophet": {
-     "set": {
-      "skill:vision.evasion": [
-       0.12,
-       0.2
-      ]
-     }
-    },
-    "seer": {
-     "set": {
-      "skill:fate-reversal.afterHeal": [
-       0.03,
-       0.03
-      ]
+    "seraph": {
+     "times": {
+      "skill:six-wings.retort": 1.6
      }
     },
     "all-seeing": {
-     "set": {
-      "trait:all-seeing.alone": 0.6
+     "times": {
+      "skill:destiny.heal": 0.7
      }
     },
-    "night-dancer": {
+    "soul-lord": {
      "set": {
-      "skill:blade-dance.counter": [
-       1.2,
-       1.45
-      ]
+      "trait:soul-lord.killHeal": 0.1
+     }
+    },
+    "dark-king": {
+     "set": {
+      "trait:dark-king.killHeal": 0.1
      }
     }
    }
   },
   {
-   "name": "R6",
+   "name": "N2",
    "on": "draft",
    "own": {
-    "unstoppable": {
-     "set": {
-      "skill:devastation.single": [
-       7.2,
-       7.35
-      ]
+    "barbarian": {
+     "times": {
+      "skill:crushing-blow.stunChance": 0.5
      }
     },
     "gladiator": {
-     "set": {
-      "trait:gladiator.perKill": 0.08
-     }
-    },
-    "arena-champion": {
-     "set": {
-      "skill:duel.guard": [
-       0.21,
-       0.45
-      ]
-     }
-    },
-    "arena-legend": {
-     "set": {
-      "skill:cheers.perKill": [
-       0.13,
-       0.24
-      ]
-     }
-    },
-    "immortal": {
-     "set": {
-      "trait:immortal.heal": 0.19
-     }
-    },
-    "gods-champion": {
-     "set": {
-      "trait:gods-champion.heal": 0.22
+     "times": {
+      "skill:millstone.power": 1.3,
+      "skill:millstone.single": 1.3
      }
     },
     "guardian": {
-     "set": {
-      "skill:challenge.reflect": [
-       0.27,
-       0.42
-      ]
+     "times": {
+      "skill:indomitable.armor": 0.65
      }
     },
-    "bastion": {
+    "sniper": {
      "set": {
-      "skill:unbending.reflect": [
-       0.28,
-       0.49
-      ]
+      "trait:sniper.killHeal": 0.08
      }
     },
-    "colossus": {
-     "set": {
-      "skill:earthquake.single": [
-       8.45,
-       8.7
-      ]
+    "storm-archer": {
+     "times": {
+      "skill:arrow-storm.stunChance": 1.8
      }
     },
-    "titan": {
+    "hunter": {
      "set": {
-      "skill:mountain-wrath.single": [
-       10.3,
-       15.9
-      ]
-     }
-    },
-    "world-shield": {
-     "set": {
-      "skill:earth-wrath.single": [
-       14.8,
-       16.2
-      ]
-     }
-    },
-    "star-lord": {
-     "set": {
-      "trait:star-lord.critDamage": 1.2
-     }
-    },
-    "master-hunter": {
-     "set": {
-      "skill:harpoon.dotPower": [
-       0.36,
-       0.57
-      ]
-     }
-    },
-    "wild-lord": {
-     "set": {
-      "skill:eagle-talon.power": [
-       3.15,
-       4.4
-      ]
-     }
-    },
-    "beast-lord": {
-     "set": {
-      "skill:bear-call.power": [
-       0.75,
-       1.15
-      ]
-     }
-    },
-    "hunt-god": {
-     "set": {
-      "skill:aurochs-call.power": [
-       1.45,
-       2.55
-      ],
-      "skill:aurochs-call.charge": [
-       0.98,
-       2.1
-      ]
+      "trait:hunter.killHeal": 0.08
      }
     },
     "elementalist": {
+     "times": {
+      "skill:fire-burst.dotPower": 1.8
+     }
+    },
+    "ice-lord": {
+     "times": {
+      "skill:blizzard.slow": 0.85
+     }
+    },
+    "healer": {
+     "times": {
+      "skill:renewal.heal": 1.25
+     }
+    },
+    "priest": {
+     "times": {
+      "skill:great-blessing.damage": 1.5
+     }
+    },
+    "assassin": {
      "set": {
-      "trait:elementalist.damage": 0.24
+      "skill:execution.cooldown": 2
+     }
+    },
+    "night-dancer": {
+     "set": {
+      "trait:night-dancer.killHeal": 0.1
+     }
+    },
+    "berserker": {
+     "times": {
+      "skill:berserker-roar.lifesteal": 0.5
+     }
+    },
+    "arena-champion": {
+     "times": {
+      "skill:steel-whirl.power": 1.3,
+      "skill:steel-whirl.single": 1.3
+     }
+    },
+    "bastion": {
+     "times": {
+      "skill:unbending.armor": 0.65
+     }
+    },
+    "marksman": {
+     "set": {
+      "skill:heart-shot.pierces": 3
+     }
+    },
+    "thunder-lord": {
+     "set": {
+      "trait:thunder-lord.killHeal": 0.08
      }
     },
     "archmage": {
-     "set": {
-      "trait:archmage.damage": 0.35
-     }
-    },
-    "elemental-avatar": {
-     "set": {
-      "skill:elemental-shield.burn": [
-       0.48,
-       0.72
-      ]
-     }
-    },
-    "primordial": {
-     "set": {
-      "trait:primordial.damage": 0.39
-     }
-    },
-    "demiurge": {
-     "set": {
-      "trait:demiurge.damage": 0.78
+     "times": {
+      "skill:meteor-shower.dotPower": 0.6
      }
     },
     "winter-lord": {
      "set": {
-      "skill:ice-star.chilledBonus": [
-       0.75,
-       1.35
-      ]
+      "trait:winter-lord.chillAll": true
      }
     },
-    "frost-monarch": {
-     "set": {
-      "skill:ice-tomb.power": [
-       2.1,
-       2.8
-      ]
+    "miracle-worker": {
+     "times": {
+      "skill:life-aura.miracle": 0.5
      }
     },
-    "winter-incarnate": {
+    "grand-inquisitor": {
      "set": {
-      "skill:great-frost.power": [
-       15.7,
-       38.8
-      ]
-     }
-    },
-    "druid": {
-     "set": {
-      "trait:druid.regen": 0.03
-     }
-    },
-    "archdruid": {
-     "set": {
-      "trait:archdruid.regen": 0.03
-     }
-    },
-    "elder-druid": {
-     "set": {
-      "trait:elder-druid.regen": 0.04
-     }
-    },
-    "wilds-father": {
-     "set": {
-      "trait:wilds-father.regen": 0.04
-     }
-    },
-    "healer": {
-     "set": {
-      "trait:healer.alone": 0.15
-     }
-    },
-    "saint": {
-     "set": {
-      "trait:saint.alone": 0.75
-     }
-    },
-    "archangel": {
-     "set": {
-      "trait:archangel.alone": 1.0
-     }
-    },
-    "inquisitor": {
-     "set": {
-      "skill:judgement.mark": [
-       0.16,
-       0.4
-      ]
-     }
-    },
-    "heaven-avenger": {
-     "set": {
-      "trait:heaven-avenger.burn": 0.48
-     }
-    },
-    "heaven-sword": {
-     "set": {
-      "skill:fiery-sword.onKill": 0.3
-     }
-    },
-    "priest": {
-     "set": {
-      "skill:great-blessing.speed": [
-       0.1,
-       0.25
-      ]
+      "trait:grand-inquisitor.blindChance": 0.15,
+      "trait:grand-inquisitor.blind": 0.3,
+      "trait:grand-inquisitor.blindTurns": 2
      }
     },
     "high-priest": {
+     "times": {
+      "skill:choir.chorus": 1.6
+     }
+    },
+    "kingslayer": {
+     "times": {
+      "skill:vanish.power": 1.6
+     }
+    },
+    "phantom": {
+     "times": {
+      "skill:shadow-double.power": 1.4
+     }
+    },
+    "horde-slayer": {
+     "times": {
+      "skill:slaughter.power": 1.4
+     }
+    },
+    "arena-legend": {
+     "times": {
+      "skill:cheers.chorus": 0.5
+     }
+    },
+    "colossus": {
+     "times": {
+      "skill:unbroken.armor": 0.65
+     }
+    },
+    "bow-master": {
+     "times": {
+      "skill:steady-hand.critBonus": 2.0
+     }
+    },
+    "elemental-avatar": {
+     "times": {
+      "skill:cataclysm.chillWeaken": 0.5
+     }
+    },
+    "frost-monarch": {
+     "times": {
+      "skill:ice-storm.slow": 0.4
+     }
+    },
+    "saint": {
+     "times": {
+      "skill:miraculous-healing.hot": 1.6
+     }
+    },
+    "demon-slayer": {
      "set": {
-      "trait:high-priest.bonus": 0.56
+      "trait:demon-slayer.blindChance": 0.2,
+      "trait:demon-slayer.blind": 0.3,
+      "trait:demon-slayer.blindTurns": 2
      }
     },
     "prophet": {
-     "set": {
-      "trait:prophet.start.armor": 0.24,
-      "trait:prophet.start.resist": 0.24,
-      "trait:prophet.start.damage": 0.13
+     "times": {
+      "skill:vision.evasion": 3.0
      }
     },
-    "lich": {
-     "set": {
-      "trait:lich.damage": 0.78
+    "godslayer": {
+     "times": {
+      "skill:final-blow.executeBonus": 1.8
      }
     },
-    "navia-king": {
+    "shadow-lord": {
      "set": {
-      "trait:navia-king.damage": 0.6
+      "trait:shadow-lord.killHeal": 0.1
+     }
+    },
+    "ravager": {
+     "times": {
+      "skill:breach.power": 0.7
+     }
+    },
+    "immortal": {
+     "times": {
+      "skill:glory-hurricane.power": 1.3
+     }
+    },
+    "titan": {
+     "set": {
+      "trait:titan.regen": 0
+     }
+    },
+    "celestial-archer": {
+     "times": {
+      "skill:heaven-arrow.power": 1.2
+     }
+    },
+    "thunderer": {
+     "times": {
+      "skill:perun-storm.stunChance": 1.4
+     }
+    },
+    "frost-god": {
+     "times": {
+      "skill:ice-heart.reduction": 1.2
+     }
+    },
+    "archangel": {
+     "times": {
+      "skill:divine-healing.hot": 1.6
+     }
+    },
+    "heaven-avenger": {
+     "times": {
+      "skill:day-of-wrath.onKill": 1.6
+     }
+    },
+    "seer": {
+     "times": {
+      "skill:clairvoyance.counter": 0.6
+     }
+    },
+    "soul-reaper": {
+     "times": {
+      "skill:scythe-dance.power": 1.4
+     }
+    },
+    "dark-prince": {
+     "times": {
+      "skill:shadow-strike.power": 1.2
+     }
+    },
+    "unstoppable": {
+     "times": {
+      "skill:last-frenzy.damage": 0.5
+     }
+    },
+    "gods-champion": {
+     "set": {
+      "trait:gods-champion.undyingHeal": 0.2
+     }
+    },
+    "world-shield": {
+     "set": {
+      "trait:world-shield.regen": 0
+     }
+    },
+    "star-lord": {
+     "times": {
+      "skill:comet.power": 1.2
+     }
+    },
+    "perun-son": {
+     "times": {
+      "skill:storm-eye.power": 0.6
+     }
+    },
+    "demiurge": {
+     "times": {
+      "skill:world-genesis.single": 1.25
+     }
+    },
+    "winter-incarnate": {
+     "times": {
+      "trait:winter-incarnate.frostbite": 0.5
+     }
+    },
+    "seraph": {
+     "times": {
+      "skill:breath-of-life.hot": 1.6
+     }
+    },
+    "all-seeing": {
+     "times": {
+      "skill:book-of-fate.counter": 1.4
+     }
+    },
+    "soul-lord": {
+     "times": {
+      "skill:soul-lament.power": 1.4
+     }
+    },
+    "dark-king": {
+     "times": {
+      "skill:thousand-shadows.single": 1.2
+     }
+    }
+   }
+  },
+  {
+   "name": "N3",
+   "on": "draft",
+   "own": {
+    "barbarian": {
+     "times": {
+      "skill:blood-frenzy.lifesteal": 1.6
+     }
+    },
+    "gladiator": {
+     "times": {
+      "skill:riposte.power": 0.6
+     }
+    },
+    "guardian": {
+     "set": {
+      "skill:challenge.turns": 2
+     }
+    },
+    "sniper": {
+     "times": {
+      "skill:piercing-shot.critBonus": 1.6
+     }
+    },
+    "storm-archer": {
+     "set": {
+      "trait:storm-archer.killHeal": 0.08
+     }
+    },
+    "hunter": {
+     "times": {
+      "skill:barbed-arrow.power": 0.8
+     }
+    },
+    "elementalist": {
+     "times": {
+      "skill:elemental-ray.slow": 0.4
+     }
+    },
+    "ice-lord": {
+     "times": {
+      "skill:ice-lance.power": 0.75
+     }
+    },
+    "assassin": {
+     "times": {
+      "skill:death-mark.echo": 1.5
+     }
+    },
+    "night-dancer": {
+     "times": {
+      "skill:blade-dance.blades": 1.8
+     }
+    },
+    "berserker": {
+     "times": {
+      "skill:berserker-roar.weaken": 2.0
+     }
+    },
+    "arena-champion": {
+     "times": {
+      "skill:duel.guard": 0.5
+     }
+    },
+    "bastion": {
+     "times": {
+      "skill:shield-wall.wall": 0.6
+     }
+    },
+    "marksman": {
+     "times": {
+      "skill:target-lock.damage": 1.5
+     }
+    },
+    "winter-lord": {
+     "times": {
+      "skill:ice-star.splash": 0.6
+     }
+    },
+    "miracle-worker": {
+     "times": {
+      "skill:great-renewal.hot": 1.5
+     }
+    },
+    "phantom": {
+     "times": {
+      "skill:blade-storm.power": 0.8
+     }
+    },
+    "horde-slayer": {
+     "times": {
+      "skill:smashing-blow.power": 0.8
+     }
+    },
+    "colossus": {
+     "times": {
+      "skill:earthquake.stunChance": 1.5
+     }
+    },
+    "frost-monarch": {
+     "times": {
+      "trait:frost-monarch.weaken": 0.5
+     }
+    },
+    "godslayer": {
+     "set": {
+      "skill:final-blow.cooldown": 2
+     }
+    },
+    "shadow-lord": {
+     "times": {
+      "skill:shadow-storm.power": 1.2
+     }
+    },
+    "ravager": {
+     "times": {
+      "trait:ravager.pierce": 1.6
+     }
+    },
+    "immortal": {
+     "set": {
+      "trait:immortal.undyingHeal": 0.15
+     }
+    },
+    "titan": {
+     "times": {
+      "skill:mountain-wrath.power": 1.3
+     }
+    },
+    "celestial-archer": {
+     "times": {
+      "trait:celestial-archer.critArmorIgnore": 0.5
+     }
+    },
+    "frost-god": {
+     "times": {
+      "skill:ice-eternity.power": 0.75
+     }
+    },
+    "heaven-avenger": {
+     "times": {
+      "trait:heaven-avenger.blindChance": 2.0
+     }
+    },
+    "soul-reaper": {
+     "times": {
+      "skill:soul-harvest.power": 0.85
+     }
+    },
+    "dark-prince": {
+     "times": {
+      "skill:eternal-night.counter": 1.5
+     }
+    },
+    "unstoppable": {
+     "times": {
+      "trait:unstoppable.pierce": 1.5
+     }
+    },
+    "gods-champion": {
+     "times": {
+      "skill:triumph.perKill": 0.4
+     }
+    },
+    "world-shield": {
+     "times": {
+      "skill:stronghold.reduction": 1.6
+     }
+    },
+    "star-lord": {
+     "times": {
+      "trait:star-lord.armorIgnore": 1.6
+     }
+    },
+    "winter-incarnate": {
+     "times": {
+      "skill:winter-cloak.partyShield": 0.25
+     }
+    },
+    "soul-lord": {
+     "times": {
+      "skill:last-harvest.power": 1.2
+     }
+    },
+    "dark-king": {
+     "times": {
+      "skill:starless-night.evasion": 1.6
+     }
+    }
+   }
+  },
+  {
+   "name": "N4",
+   "on": "draft",
+   "own": {
+    "gladiator": {
+     "set": {
+      "skill:millstone.cooldown": 2
+     }
+    },
+    "guardian": {
+     "times": {
+      "skill:challenge.reflect": 2.0
      }
     }
    }
