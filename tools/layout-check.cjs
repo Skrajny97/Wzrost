@@ -56,12 +56,12 @@
 // long-named, and the creation of a new one.
 // Run against a dev server (npm run dev) from the repo folder whose local D1
 // the server uses, as tools/first-steps.cjs:
-//   NODE_PATH=$(npm root -g) node tools/layout-check.cjs http://localhost:8787 [folder for screenshots] [--lang pl|en] [--only <address>]
+//   NODE_PATH=$(npm root -g) node tools/layout-check.cjs http://localhost:8787 [folder for screenshots] [--lang pl|en] [--only <words>]
 // Where BROTHERHOODS is on (npm run dev -- --var BROTHERHOODS:on) also the
 // Świat, the Teren Bractw grown to its full (tools/glade-scene.mjs) with its
 // windows, and its Łowisko.
-// --only: the game's screens whose address has these words (bractwa), and
-// none of those before the game.
+// --only: the game's screens whose address has one of these words
+// (bractwa,swiat), and none of those before the game.
 // Exit code 1 when a screen has a problem; the "…" cuts never fail it.
 // --lang (Polish by default): the browser's language, so the accounts and
 // the page take it where the game offers English (src/client/i18n.js); the
@@ -726,6 +726,14 @@ function audit(frame) {
     const position = getComputedStyle(bar).position;
     if (position !== 'sticky') found.push({ kind: 'cover', where: label(bar), text: `pasek sprzedaży nie trzyma się dołu ekranu (position: ${position}) i zasłania przedmioty` });
   }
+  // What hangs on the oak of the Teren Bractw (huts-oak.js, 23.12.2026: on a
+  // picture too small the boughs' labels and the privileges lay on one
+  // another): each apart from the others.
+  const hung = [...top.querySelectorAll('.huts-oak > button')].filter(shown).map((each) => [each, each.getBoundingClientRect()]);
+  for (const [at, [one, box]] of hung.entries()) {
+    const over = hung.slice(at + 1).find(([, other]) => Math.min(box.right, other.right) - Math.max(box.left, other.left) > 2 && Math.min(box.bottom, other.bottom) - Math.max(box.top, other.top) > 2);
+    if (over) found.push({ kind: 'cover', where: label(one), text: `„${one.textContent.trim().slice(0, 30)}” zachodzi na „${over[0].textContent.trim().slice(0, 30)}”` });
+  }
   // A countdown's digits on one line (setTimer's .timer-run).
   for (const run of top.querySelectorAll('.timer-run')) {
     if (!shown(run)) continue;
@@ -1279,13 +1287,15 @@ async function main() {
   }
   // The Teren Bractw (BROTHERHOODS): a room that works for the house, its
   // master with the Księga's first event opened, a chapter read again, a
-  // gift; a room that works for the player, one somebody tired is in, a
+  // gift; a room that works for the player; a scene; somebody tired; a
   // bedroom; the oak with a bough and a privilege; the wagon, the signpost,
-  // a hut's roof, what has gone wrong and the house's stores.
+  // a hut's roof, what has gone wrong and the house's stores. A finger in
+  // the middle of a room may touch somebody there instead, so a room is
+  // opened as from the keyboard (`keyed`).
   if ((await page.evaluate(() => fetch('/api/content').then((response) => response.json()))).brotherhoodsGlade) {
     const { gladeSql } = await import('./glade-scene.mjs');
     sql(gladeSql({ name, level: 146 }).join('; '));
-    const room = (id) => ({ name: id, anew: true, tap: `[data-room="${id}"]`, script: true, ready: '.sheet-title', words: true });
+    const room = (id) => ({ name: id, anew: true, tap: `[data-room="${id}"]`, keyed: true, ready: '.huts-room-level', words: true });
     const glade = ['#/swiat', '#/bractwa', '#/bractwa/hunting-ground'];
     SCREENS.splice(SCREENS.indexOf('#/osada'), 0, ...glade);
     for (const screen of glade) TRANSLATED.add(screen);
@@ -1298,7 +1308,9 @@ async function main() {
       { name: 'podarunek', tap: '#sheet .huts-gift .button', script: true, ready: '.huts-pot-goods', words: true },
       room('herb-room'),
       room('forge'),
-      { name: 'zmęczona osoba', tap: '#sheet .huts-person >> nth=1', script: true, ready: '.huts-person-head', words: true },
+      { name: 'scena', tap: '#sheet .huts-person >> nth=1', script: true, ready: '.huts-choices', words: true },
+      room('brewery'),
+      { name: 'zmęczona osoba', tap: '#sheet .huts-person', script: true, ready: '.huts-places', words: true },
       room('smiths-beds'),
       { name: 'dąb', anew: true, tap: '[data-oak]', script: true, ready: '[data-bough]', words: true },
       { name: 'konar', tap: '#sheet [data-bough="hunters"]', script: true, ready: '[data-leaf]', words: true },
@@ -1306,12 +1318,12 @@ async function main() {
       { name: 'wóz', anew: true, tap: '[data-wagon]', script: true, ready: '.sheet-title', words: true },
       { name: 'drogowskaz', anew: true, tap: '[data-signpost]', script: true, ready: '.sheet-title', words: true },
       { name: 'dach', anew: true, tap: '[data-hut-roof="hunters"]', script: true, ready: '.sheet-title', words: true },
-      { name: 'kłopot', anew: true, tap: '[data-trouble]', script: true, ready: '.button', words: true },
+      { name: 'kłopot', anew: true, tap: '[data-room="gallery"]', keyed: true, ready: '.huts-ways', words: true },
       { name: 'zapasy', anew: true, tap: '[data-store="food"]', script: true, ready: '.huts-house', words: true },
     ];
     SHEETS['#/bractwa/hunting-ground'] = [{ name: 'stwór', tap: '.brotherhoods-hunt-pick', script: true, ready: '.brotherhoods-hunt-sheet', words: true }];
   }
-  if (ONLY) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => screen.includes(ONLY)));
+  if (ONLY) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => ONLY.split(',').some((word) => screen.includes(word))));
   if (SCREENS.length === 0) throw new Error(`Żaden adres nie ma w sobie „${ONLY}”.`);
   const storage = await first.storageState();
   // For the screens before the game: an account with two characters, both
@@ -1463,6 +1475,7 @@ async function main() {
           }
           if (step.pick) await view.locator(step.pick).setInputFiles(picture, { timeout: 5000 });
           else if (step.fill) await view.locator(step.fill).fill(step.value, { timeout: 5000 });
+          else if (step.keyed) await view.locator(step.tap).first().evaluate((element) => element.click(), null, { timeout: 5000 });
           else if (step.script) {
             const button = view.locator(step.tap).first();
             await button.click({ timeout: 3000 }).catch(() => button.evaluate((element) => element.click()));

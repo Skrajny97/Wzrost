@@ -84,16 +84,19 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
     return element;
   };
   // The picture in whole pixels of the screen, as large as the sheet and the
-  // window have room for.
+  // window have room for. Where that is too small for what hangs on it (a
+  // narrow window at one pixel a pixel), it fills the room instead.
   function room(...children) {
     const box = h('div', { class: 'huts-oak' }, children);
     const fit = () => {
       if (!box.isConnected) return;
-      const step = Math.max(1, Math.floor((Math.min(box.parentElement.clientWidth, Math.max(280, window.innerHeight - 330), 504) * devicePixelRatio) / SIZE)) / devicePixelRatio;
-      box.style.width = `${SIZE * step}px`;
-      box.style.height = `${SIZE * step}px`;
+      const space = Math.min(box.parentElement.clientWidth, Math.max(280, window.innerHeight - 330), 504);
+      const whole = (SIZE * Math.max(1, Math.floor((space * devicePixelRatio) / SIZE))) / devicePixelRatio;
+      const side = whole < 240 ? space : whole;
+      box.style.width = `${side}px`;
+      box.style.height = `${side}px`;
       // On a small picture the privileges' own are smaller, so none lies on another.
-      styled(box, { '--zoom': SIZE * step < 300 ? '1.3' : '2' });
+      styled(box, { '--zoom': side < 300 ? '1.3' : '2' });
     };
     requestAnimationFrame(fit);
     return box;

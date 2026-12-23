@@ -1,6 +1,6 @@
 // The brotherhoods' glade grown to its full, for a look at its screens (tools/layout-check.cjs, where BROTHERHOODS is on): every room at
 // its third level, everybody there with their hearts, the stores in big numbers, a load on the wagon, something wrong, one person unwell,
-// one tired and one asleep, a request, chapters told and to be told, the brotherhoods' events in the Księga, acorns on every bough.
+// one tired and one asleep, a scene, a request, chapters told and to be told, the brotherhoods' events in the Księga, acorns on every bough.
 import * as e from '../src/engine/index.js';
 import { loadData } from './validate-data.mjs';
 
@@ -28,7 +28,9 @@ export function gladeSql({ name, level, now = Date.now() }) {
   const people = Object.fromEntries(rules.people.map((person, index) => [person.id, {
     room: person.master ? rules.huts.find((hut) => hut.master === person.id).first : null,
     points: 5.5 * (3 + (index % 7)) ** 2 + 1,
-    tired: person.id === 'gniewko' ? 9 : 1,
+    tired: person.id === 'mszczuj' ? 9 : 1,
+    // Only Gniewko's scene waits.
+    ...(person.id !== 'gniewko' && { choices: person.scenesAt.map(() => 0) }),
     placed: true,
     ...(person.master && { tale: 4 }),
   }]));
@@ -46,14 +48,14 @@ export function gladeSql({ name, level, now = Date.now() }) {
     rooms,
     people,
     works: 40,
-    stores: { food: 238, tools: 187, medicine: 164 },
+    stores: { food: 238, tools: 180, medicine: 18 },
     wagon: { ...start.wagon, load: 3.4 },
     guests: [],
     boughs: Object.fromEntries(rules.huts.map(({ brotherhood }) => [brotherhood, 4000])),
     leaves: [],
     unwell: 'stronislawa',
     asks: [{ person: 'mikora', id: rules.people.find((one) => one.id === 'mikora').asks[0].id, hours: 0, done: false }],
-    trouble: { id: 'fire', room: 'forge', person: null, since: at },
+    trouble: { id: 'water', room: 'gallery', person: null, since: at },
   };
   const text = (value) => `'${JSON.stringify(value).replaceAll("'", "''")}'`;
   const own = `(SELECT id FROM characters WHERE name = '${name}')`;

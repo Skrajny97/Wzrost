@@ -3774,6 +3774,13 @@ Dąb zastąpił stopnie Brat i Mistrz, rangi, dary i Próby mistrzów, siedziby 
 
 Gdyby liczby dróg miały się jeszcze zmienić: `node tools/brotherhood-place-sim.mjs 120 ways`. Żadna droga nie może dawać dwa razy tyle co druga w tej samej chacie, a całość ma zostać poniżej jednej dziesiątej dnia.
 
+**Tła zdarzeń Bractw** (23.12.2026). Zdarzenie, które mówi, gdzie się dzieje, stoi na własnym tle, na wyprawie i w Księdze, a pozostałe dziewięć na tle krainy, w której się trafiło. `scene` w `data/events.json` to teraz obrazek zdarzeń, kraina albo miejsce (`eventScene` w `src/client/art.js`; z kwadratowego obrazka miejsca widać środek). Nowe są cztery tła z PixelLab: targ w wiosce, rozstaj w lesie, leśna droga i pod mostem.
+
+**Pierwsza wizyta** (23.12.2026): nowa postać z 20. poziomem przeszła polanę od pierwszej kwestii narratora do pierwszego zebranego towaru, podarunku, żołędzia i nocy, na telefonie i na komputerze. Poprawione:
+
+1. Dąb wołał wykrzyknikiem na święto, choć w domu brakowało jedzenia na stół. Teraz znak przy dębie, kropka na pieczęci i kropka przy Terenie Bractw świecą dopiero, gdy da się nakryć stół (`ready` w widoku święta, `feastFood` w zapisie miejsca), a okno dębu mówi, ile dni święto jeszcze potrwa.
+2. Zmęczona osoba miała podpowiedź, żeby przenieść ją do łóżka, także wtedy, gdy na polanie nie było jeszcze żadnej sypialni. Podpowiedź o łóżku pokazuje się teraz tylko wtedy, gdy łóżko jest.
+
 **Dane poprawia się od teraz wprost w plikach JSON.** Skrypty, którymi powstały, były robocze i nie ma ich w repozytorium.
 
 ### Co przełącza flaga `BROTHERHOODS`
@@ -3782,21 +3789,20 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 
 - **Świat i Teren Bractw.** Zakładka Osady staje się Światem z dwoma kwadratami, a Teren Bractw to polana z chatami (`/api/brotherhoods/place…`, tabela `brotherhood_places`).
 - **Panel „Akceptacja Bractw”** z nagrodą za stopień zostaje w Osadzie jak dziś, a jego kropka świeci przy Osadzie. Przez chwilę flaga przenosiła go na ekrany siedzib, do których z nowej polany nic już nie prowadzi, więc nagrody nie dałoby się odebrać (poprawione 23.12.2026).
-- **Kropka przy Terenie Bractw** świeci przed pierwszą wizytą, a potem, gdy na polanie coś czeka: kłopot, podziękowanie, żołądź, pełna izba, wóz albo ktoś z powrotem z drogi, i w dni święta, którego jeszcze nie było (`waitsFrom` w `src/engine/brotherhood-oak.js`).
+- **Kropka przy Terenie Bractw** świeci przed pierwszą wizytą, a potem, gdy na polanie coś czeka: kłopot, podziękowanie, żołądź, pełna izba, wóz albo ktoś z powrotem z drogi, i w dni święta, którego jeszcze nie było, gdy w domu jest jedzenie na stół (`waitsFrom` w `src/engine/brotherhood-oak.js`).
 - **Trzydzieści przywilejów dębu** w Osadzie, Obozie, Profesjach, na Walce i na Targowisku, każdy dopiero po wybraniu pod dębem.
 - **Trofea:** stwory zostawiają trofea, Encyklopedia ma ich zakładkę, a Sala trofeów liczy całe rodziny jak dziś (3369 E). Do tego Łowisko.
 - **24 zdarzenia Bractw na wyprawach** (1810 A) z rysunkami i z sercami mistrzów (3380).
+- **FAQ:** pytanie „Co robić na Terenie Bractw?” (`switch: "brotherhoods"` w `data/faq.json`), po polsku i po angielsku, z przyciskiem na polanę.
 - **Aplikacja na iPhone’a:** `tools/ios-client.mjs` wycina wyłączony moduł z paczki i sam go przywraca, gdy flaga jest włączona.
 
 ### Do zrobienia przed włączeniem
 
 1. **Poczekać na wydanie z nowym balansem** i dopiero na nim oprzeć gałąź. Od 23.12.2026 moduł jest też na gałęzi roboczej, za wyłączoną flagą.
 2. **Zrobione 23.12.2026:** przywileje działają w reszcie gry i są policzone na balansie 0.8.64, a stary moduł zniknął (oba punkty wyżej). Po następnym dużym balansie: `node tools/brotherhood-oak-worth.mjs`.
-3. **Nagranie 3396 po angielsku.**
-4. **Księga Bractw:** ocena autora, jak wygląda w oknie mistrza.
-5. **Migracja 0310** (`keep_hours` w ofertach Targowiska) wchodzi sama z pierwszym wdrożeniem gałęzi i nic nie zmienia bez przywileju.
-6. **Pierwsza wizyta.** Polana nie ma samouczka. Trzeba ją przejść nową postacią z 20. poziomem, na telefonie i na komputerze.
-7. **FAQ:** wpis o Terenie Bractw, po polsku i po angielsku.
+3. **Migracja 0310** (`keep_hours` w ofertach Targowiska) wchodzi sama z pierwszym wdrożeniem gałęzi i nic nie zmienia bez przywileju.
+4. **Oceny autora:** wygląd Księgi Bractw (3420), dary mistrzów (3421) i cztery nowe tła zdarzeń.
+5. **Zrobione 23.12.2026:** pierwsza wizyta, FAQ i sprawdzenie układu polany z oknami na dziewięciu rozmiarach ekranu (`npm run dev -- --var BROTHERHOODS:on`, potem `node tools/layout-check.cjs <adres> --only bractwa,swiat,faq`; polanę w pełnym rozkwicie zakłada `tools/glade-scene.mjs`).
 
 ### W dniu, w którym autor powie „włącz”
 
