@@ -881,7 +881,7 @@ Autor zauważył dwie postacie o tym samym imieniu na dwóch kontach i poprosił
     - ekran jedzie od 0,9 do 2,2 s, zależnie od odległości, łagodnie na początku i na końcu,
     - podświetlenie płynie z miejsca poprzedniego pergaminu do następnego razem z ekranem, co najmniej 0,7 s, także na tym samym ekranie,
     - dopiero potem wchodzi narrator i rozwija się pergamin.
-5. **Instalacja na iPhonie** (uwaga testerki). W nowym Safari „Udostępnij” jest w menu strony, pod kreseczkami obok adresu, a nie pod „…”. Instrukcja wymienia teraz kreseczki, a trzy kropki zostały jako wariant ze starszych wersji. Tak samo przy nazwie pozycji: „Do ekranu początkowego” albo „Dodaj do ekranu początkowego”.
+5. **Instalacja na iPhonie** (uwaga testerki). W nowym Safari „Udostępnij” jest w menu strony, pod kreseczkami obok adresu, a nie pod „…”. Instrukcja wymienia teraz kreseczki, a trzy kropki zostały jako wariant ze starszych wersji. Tak samo przy nazwie pozycji: „Do ekranu początkowego” albo „Dodaj do ekranu początkowego”. *Poprawione 23.12.2026 według tego, co pokazują iPhone’y w symulatorze Apple: pozycja nazywa się „Do ekranu głównego” (iOS 18, 26 i 27), „Udostępnij” jest na dole ekranu (18), pod „…” po prawej stronie adresu (26) albo pod kreseczkami po lewej (27). Starszych systemów nie dało się obejrzeć, dlatego krok podaje też znak przy pozycji: kwadrat z plusem.*
 6. **Następne miejsce czeka na koniec poprzedniego.** Po „Dalej” gra zapisuje przeczytany pergamin, a odpowiedź serwera wywoływała następne miejsce, zanim pergamin się zwinął. Stąd skok podświetlenia i ekranu, wyraźniejszy przy wolnej sieci w telefonie. Zwijający się pergamin sam teraz uruchamia następną kwestię.
 
 ## Kamera narratora i przełącznik animacji (24.10.2026)

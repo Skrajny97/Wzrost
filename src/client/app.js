@@ -291,7 +291,7 @@ function googleHint() {
     return t('Google nie pozwala logować się w przeglądarce wbudowanej w inną aplikację. Aby zalogować się przez Google, wybierz w jej menu „Otwórz w przeglądarce”.');
   }
   if (navigator.standalone === true) {
-    return t('Na iPhonie logowanie przez Google działa w Safari, ale jeszcze nie w grze z ekranu początkowego. Tutaj zaloguj się loginem i hasłem.');
+    return t('Na iPhonie logowanie przez Google działa w Safari, ale jeszcze nie w grze z ekranu głównego. Tutaj zaloguj się loginem i hasłem.');
   }
   return null;
 }

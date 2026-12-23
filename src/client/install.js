@@ -67,13 +67,15 @@ export function installBlock() {
   return button && h('div', { class: 'install-block' }, button, h('p', { class: 'install-hint', text: hint }));
 }
 
-// How to add the game to an iPhone's home screen. In the newer Safari
-// "Udostępnij" sits in the page menu: the little lines by the address (a
-// tester looked for "…" in vain).
+// How to add the game to an iPhone's home screen, by what the phones show
+// (seen in Apple's simulator, 23.12.2026, ios/InsightUITests/
+// HomeScreenTests.swift): "Udostępnij" is a button at the bottom on iOS 18,
+// behind "…" by the address on 26 and behind the little lines there on 27;
+// the item is "Do ekranu głównego" on all three.
 function showGuide() {
   const steps = [
-    'Otwórz grę w Safari i stuknij „Udostępnij”: kwadrat ze strzałką w górę. Jeśli go nie widać, najpierw stuknij kreseczki obok adresu strony (czasem są to trzy kropki „…”).',
-    'Przewiń listę i wybierz „Do ekranu początkowego” albo „Dodaj do ekranu początkowego”.',
+    'Otwórz grę w Safari i stuknij „Udostępnij”: kwadrat ze strzałką w górę. Jeśli nie widać go na dole ekranu, kryje się pod trzema kropkami „…” albo pod kreseczkami przy adresie strony.',
+    'Przewiń listę i wybierz „Do ekranu głównego”: kwadrat z plusem.',
     'Stuknij „Dodaj”. Na ekranie pojawi się ikona Insight.',
   ];
   openSheet(
