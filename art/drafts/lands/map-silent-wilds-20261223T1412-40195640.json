@@ -1,0 +1,14 @@
+{
+  "id": "map-silent-wilds",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, a wide wild land seen from high above at an angle, like the painted world map of an old strategy game, at night: an endless dense spruce forest seen from above, dark tops hung with grey moss, many small clearings of moss and fern between the groves, one little black lake on the left, cold mist between the trees, two or three pairs of tiny glowing eyes far away, the land itself is calm, open and low in contrast everywhere so that round icons can lie on it, no single big object in the middle, no roads, no paths, no buildings, no icons, no markers, the scene fills the whole canvas edge to edge, muted dark palette of black spruce greens and cold night blues, no text, no border, no frame, no people, no animals",
+  "style": "src/client/art/lands/silent-wilds.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
