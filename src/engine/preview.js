@@ -7,7 +7,7 @@ import { playerCombatant } from './combatant.js';
 import { coreEffects } from './core.js';
 import { evolutionOf } from './evolutions.js';
 import { gearKey } from './gear.js';
-import { armorPierce, armorPierceShare, cappedChance, critChance, reduction, spellPower } from './formulas.js';
+import { armorPierce, armorPierceShare, cappedChance, critChance, reduction, spellPower, statRule } from './formulas.js';
 import { itemLines, upgradedItem } from './items.js';
 import { regenPerMinute } from './progression.js';
 import { sideStats } from './side-stats.js';
@@ -316,6 +316,7 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
   const step = feat?.kind === 'shadowStep' ? (feat.dodge ?? 0) : 0;
   /** @param {{ rating: number, chance: number, cap: number }} plain */
   const dodgeOf = (plain) => (step ? { ...plain, chance: Math.min(0.95, plain.chance + step), cap: plain.cap + step } : plain);
+  const { others } = statRule(level, balance);
   const armorParts = statParts('armor', acting, level, balance);
   /** @param {string} stat */
   const armorOf = (stat) => Math.round(armorParts.find((part) => part.id === stat)?.value ?? 0);
@@ -377,7 +378,9 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
     // off the extra damage of its element of a weapon of the same level
     // (and with `creatures`, off the attacks of that element of creatures).
     elements: elementValues(unit, level, content),
-    side: { ...side, rule: balance.sideStats },
+    // What a point gives here is what it gives in a fight at this level,
+    // where a stat the character does not live by counts for a share.
+    side: { ...side, rule: { ...balance.sideStats, strengthHp: balance.sideStats.strengthHp * others, intellectResist: balance.sideStats.intellectResist * others } },
     potions: { bonus: unit.potionBonus ?? 0, wisdom: Math.round(totals.wisdom), rule: balance.potionWisdom ?? null },
   };
 }

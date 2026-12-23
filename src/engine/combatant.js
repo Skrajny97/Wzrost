@@ -10,7 +10,7 @@ import { imbueShare, upgradedItem, wornNow } from './items.js';
 import { gearLevel, midGameShare } from './progression.js';
 import { learnedSkills, manaCostRule, skillMana } from './skills.js';
 import { sideStats } from './side-stats.js';
-import { computeStats, statMagicResist, statParts } from './stats.js';
+import { computeStats, ownStatsOf, statMagicResist, statParts } from './stats.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Character A character, as its row keeps it. */
@@ -132,9 +132,11 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   const evolution = evolutionOf(character, content);
   const feat = evolution ? { kind: evolution.trait.kind, name: evolution.trait.name, ...evolution.trait.params } : null;
   // How much of the statistics' rule acts at the level (statRule): the mana a
-  // level gives a class that lives without Mądrość, and the speed of one
-  // that lives without Zręczność (levelMana and ownSpeed in classes.json).
+  // level gives a class that lives without Mądrość, and the speed of a
+  // character that lives without Zręczność (levelMana and ownSpeed in
+  // classes.json; the Gladiator's line lives by it, so it has none).
   const { share: ruled } = statRule(character.level, balance);
+  const ownSpeed = ruled > 0 && cls.ownSpeed && !ownStatsOf(character, content).includes(agile) ? ruled * cls.ownSpeed : 0;
   const manaMax = maxMana(totals.wisdom, character.classLevel, perClassLevel, balance) + Math.round(ruled * (cls.levelMana ?? 0) * character.level);
   // Mądrość strengthens every blow, heal and shield, Percepcja the critical
   // blows (statForce).
@@ -217,7 +219,7 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     critRating: totals.perception * balance.combat.critPerPerception * (1 + (core?.crit ?? 0)),
     ...(ruled > 0 && { critCurve: balance.combat.critCurve, critPower: statForce(totals.perception, character.level, balance) }),
     willRating: totals.will * balance.combat.willPerPoint * (1 + (core?.will ?? 0)),
-    speed: (speed(totals[agile], character.level, balance) + ruled * (cls.ownSpeed ?? 0)) * (feat?.kind === 'shadowStep' ? 1 + feat.speed : 1) * (1 + (core?.speed ?? 0)),
+    speed: (speed(totals[agile], character.level, balance) + ownSpeed) * (feat?.kind === 'shadowStep' ? 1 + feat.speed : 1) * (1 + (core?.speed ?? 0)),
     // Skills and the mana they spend, full at the start of a fight, but on
     // an exploration each fight starts with what the last left and a share
     // of the missing (1220 B, hunt.js: restedMana); Wisdom also strengthens
@@ -235,7 +237,10 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     skillPower,
     skills: learnedSkills(character, content).map((skill) => {
       const priced = skill.manaShare ? { ...skill, mana: Math.max(1, Math.round(manaFull * skill.manaShare * shareFactor)) } : { ...skill, mana: skillMana(skill.mana, manaFull, content, costRule) };
-      if (wisdomForce > 0 && priced.params) priced.params = wiseParams(priced.params, 1 + wisdomForce);
+      // Not a heal with Mądrość in it already (`wisdomPerHp`: „oraz 1 HP za
+      // każde 10 Mądrości”): it gives by its own number, and none passes the
+      // full HP for a share of it.
+      if (wisdomForce > 0 && priced.params && priced.params.wisdomPerHp === undefined) priced.params = wiseParams(priced.params, 1 + wisdomForce);
       return skillPower !== 1 && content.skillsById[skill.id]?.evolution ? { ...priced, params: poweredParams(priced.params, skillPower) } : priced;
     }),
     ...(feat && { feat }),

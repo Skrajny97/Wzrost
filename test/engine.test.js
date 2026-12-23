@@ -238,17 +238,17 @@ describe('statistics', () => {
     assert.equal(totals.strength, base + 5 + sword.affixes[0].value);
   });
 
-  test('a level gives 8 points and a class level 2', () => {
+  test('a character level gives 14 points, a class level none (3335 A)', () => {
     const character = newCharacter('mage', { level: 4, classLevel: 3, points: { intellect: 10 } });
-    assert.equal(earnedPoints(character, content), 8 * 3 + 2 * 2);
-    assert.equal(freePoints(character, content), 18);
+    assert.equal(earnedPoints(character, content), 14 * 3);
+    assert.equal(freePoints(character, content), 32);
   });
 
   test('"Rozdaj według klasy" spends every free point by the class weights', () => {
     const character = newCharacter('archer', { level: 3, classLevel: 2, points: { vitality: 1 } });
     const points = autoDistribute(character, content);
     assert.equal(freePoints({ ...character, points }, content), 0);
-    assert.ok(points.dexterity > points.perception && points.perception >= points.vitality - 1);
+    assert.ok(points.dexterity > points.perception && points.vitality > points.perception);
   });
 });
 
@@ -2005,13 +2005,15 @@ describe('item comparisons', () => {
     const stronger = playerCombatant({ character: more, equipped: [] }, content);
     assert.equal(stronger.magicResist - unit.magicResist, 80);
     const { totals } = computeStats(more, [], content);
-    assert.deepEqual(statMagicResist(totals, content.balance), [{ id: 'will', value: 2 * totals.will }]);
+    // At the start of the game as before the rule of 22.12.2026, when
+    // Wytrzymałość gives none yet.
+    assert.deepEqual(statMagicResist(totals, 1, content.balance).filter((part) => part.value > 0), [{ id: 'will', value: 2 * totals.will }]);
     const extra = extraValues(more, [], content);
     assert.deepEqual(extra.magicResist.stats, [{ id: 'will', value: 2 * totals.will }]);
     assert.equal(extra.magicResist.total, extra.magicResist.equipment + extra.magicResist.intellect + 2 * totals.will);
     assert.equal(statShares(more, [], content).will.resist, 2 * totals.will);
     // Creatures have none from their Wola.
-    assert.equal(statMagicResist({ will: 0 }, content.balance)[0].value, 0);
+    assert.equal(statMagicResist({ will: 0 }, 1, content.balance)[0].value, 0);
   });
 
   // "Bez ulepszeń" on a bag item's card (a player, 24.11.2026: „nie wiem

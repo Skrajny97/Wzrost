@@ -40,7 +40,7 @@
         "type": "number",
         "minimum": 0,
         "maximum": 2,
-        "description": "Szybkość klasy, która nie żyje Zręcznością, dodana do szybkości ze statystyki (od poziomów z balance.statRule): tyle, ile średnio dawała jej przypadkowa Zręczność z przedmiotów i profesji."
+        "description": "Szybkość postaci klasy, która nie żyje Zręcznością (linia Gladiatora nią żyje, więc tego nie dostaje), dodana do szybkości ze statystyki (od poziomów z balance.statRule): tyle, ile średnio dawała jej przypadkowa Zręczność z przedmiotów i profesji."
       },
       "autoPoints": { "$ref": "#/definitions/statMap" },
       "recovery": {

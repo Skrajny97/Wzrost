@@ -119,7 +119,9 @@ export function creatureMagicResist(monster, level, balance) {
 export function statRule(level, balance) {
   const rule = /** @type {Record<string, any> | undefined} */ (/** @type {any} */ (balance).statRule);
   const start = {
-    hp: { vitality: balance.character.hpPerVitality },
+    // The points put more into Witalność than before the rule, so each gives
+    // less from the first level on, and the start is as hard as it was.
+    hp: { vitality: rule?.hp.vitality ?? balance.character.hpPerVitality },
     armor: { endurance: balance.combat.armorPerEndurance },
     magicResist: /** @type {Record<string, number>} */ (balance.combat.magicResistPerStat ?? {}),
   };
