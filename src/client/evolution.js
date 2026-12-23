@@ -69,7 +69,7 @@ export function evolutionCard(evolution, { onChoose = null, busy = false, look =
         traitLine(evolution.trait, evolution.trait.brief || evolution.trait.text),
         h('h4', { class: 'evolution-subtitle', text: words.skills }),
         skillList(true),
-        detailsFold(t('Szczegóły: wszystkie liczby'), full()),
+        detailsFold(t('Szczegóły: wszystkie liczby'), full(), { keep: `form:${evolution.id}` }),
       ]
     : full();
   return h(

@@ -635,8 +635,8 @@
       "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Roots of the World",
-        "text": "+50% mana and up to four summons at once: two Oaks of Ages, the Bison and the Bear. 6% of mana comes back every turn, and summons have 40% more HP and deal 40% more damage. Every 20 points of Wisdom give the summons another 1% HP. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Oaks of Ages' roots slow enemies twice as much.",
-        "brief": "Has more mana, four summons fight together, and Wisdom gives them more HP."
+        "text": "+50% mana and up to four summons at once: two Oaks of Ages, the Bison and the Bear. 6% of mana comes back every turn, and summons have 135% more HP and deal 40% more damage. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Oaks of Ages' roots slow enemies twice as much.",
+        "brief": "Has more mana, and four summons with plenty of HP fight together."
       }
     },
     "archangel": {
@@ -818,8 +818,8 @@
       "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Soul of the Wilds",
-        "text": "+60% mana and up to five summons at once: two Eternal Oaks, the Bison, the Bear and the Elk. 6.5% of mana comes back every turn, and summons have 60% more HP and deal 45% more damage. Every 15 points of Wisdom give the summons another 1% HP. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Eternal Oaks' roots slow enemies 63% less.",
-        "brief": "Has more mana, five summons fight together, and Wisdom gives them more HP."
+        "text": "+60% mana and up to five summons at once: two Eternal Oaks, the Bison, the Bear and the Elk. 6.5% of mana comes back every turn, and summons have 185% more HP and deal 45% more damage. Each summon also gets an extra 75% of the character's max HP and draws the enemies' blows onto itself. In the System Towers the Eternal Oaks' roots slow enemies 63% less.",
+        "brief": "Has more mana, and five summons with plenty of HP fight together."
       }
     },
     "seraph": {
@@ -1043,7 +1043,7 @@
       "name": "Renewal",
       "style": "healing",
       "description": "The prayer does not end with a single word. Strength keeps returning long after it.",
-      "effect": "Once per fight, when someone in the party is below {below%} HP, heals everyone in the party by {heal%.1} of their max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of their max HP each turn.",
+      "effect": "Once per fight, when someone in the party is below {below%} HP, heals everyone in the party by {heal%.1} of their max HP. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of their max HP each turn.",
       "brief": "Once a fight, when things get dangerous, it heals the party at once and over a few moves."
     },
     "miracle": {
@@ -1277,7 +1277,7 @@
       "name": "Great Renewal",
       "style": "healing",
       "description": "The Miracle Worker's prayer raises the whole party from its knees. Wounds keep healing long after it.",
-      "effect": "Once per fight, when someone in the party is below {below%} HP, heals everyone in the party by {heal%.1} of their max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of their max HP each turn.",
+      "effect": "Once per fight, when someone in the party is below {below%} HP, heals everyone in the party by {heal%.1} of their max HP. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of their max HP each turn.",
       "brief": "Once a fight, when things get dangerous, it heals the party at once and long after."
     },
     "life-aura": {
@@ -1525,7 +1525,7 @@
       "name": "Miraculous Healing",
       "style": "healing",
       "description": "The Saint raises their hands, and the party rises from its knees stronger than before the fight.",
-      "effect": "Once per fight, when someone in the party is below {below%} HP, removes harmful effects from the party and heals everyone by {heal%.1} of their max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of their max HP each turn.",
+      "effect": "Once per fight, when someone in the party is below {below%} HP, removes harmful effects from the party and heals everyone by {heal%.1} of their max HP. Then, for {hotTurns} of their own turns, heals everyone by {hot%} of their max HP each turn.",
       "brief": "Once a fight, when things get dangerous, it heals and cleanses the party at once and long after."
     },
     "holy-light": {
@@ -1790,7 +1790,7 @@
       "name": "Divine Healing",
       "style": "healing",
       "description": "The Archangel spreads their arms, and light falls on the party like rain.",
-      "effect": "When someone in the party is below {below%} HP, removes bad effects from the party and heals everyone by {heal%.1} of their max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%} of their max HP each turn.",
+      "effect": "When someone in the party is below {below%} HP, removes bad effects from the party and heals everyone by {heal%.1} of their max HP. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%} of their max HP each turn.",
       "brief": "Every so often, when things get dangerous, it heals and cleanses the party at once and long after."
     },
     "wings-of-light": {
@@ -2057,7 +2057,7 @@
       "name": "Breath of Life",
       "style": "healing",
       "description": "The Seraph breathes the warmth of the sun into the party. Wounds close, and the weary rise as if the fight had only begun.",
-      "effect": "When someone in the party is below {below%} HP, removes bad effects from the party and heals everyone by {heal%} of their max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%} of their max HP each turn.",
+      "effect": "When someone in the party is below {below%} HP, removes bad effects from the party and heals everyone by {heal%} of their max HP. Then for {hotTurns|turn|turns|turns} heals everyone by {hot%} of their max HP each turn.",
       "brief": "Every so often, when things get dangerous, it heals and cleanses the whole party."
     },
     "fiery-sword": {

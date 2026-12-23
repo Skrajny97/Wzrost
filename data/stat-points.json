@@ -13,7 +13,7 @@
     "vitality": { "own": "Masz więcej HP." },
     "endurance": { "own": "Pancerz lepiej chroni Cię przed ciosami, a trochę też przed czarami. Daje też trochę HP." },
     "intellect": { "own": "Mocniej bijesz kosturem i kropidłem.", "hits": "Mocniej bijesz swoją bronią.", "side": "Mały dodatek: trochę odporności na czary i doświadczenia profesji." },
-    "wisdom": { "own": "Twoje ciosy, leczenie i osłony są mocniejsze. Masz też więcej many." },
+    "wisdom": { "own": "Twoje ciosy, leczenie i osłony są mocniejsze. Masz też więcej many.", "summons": "Masz więcej many, a od niej zależy HP Twoich przywołańców. Twoje ciosy, leczenie i osłony też są mocniejsze." },
     "perception": { "own": "Częściej i mocniej trafiasz krytycznie." },
     "will": { "own": "Lepiej znosisz czary, ogłuszenia i trucizny, a trochę też ciosy. Daje też trochę HP." }
   }

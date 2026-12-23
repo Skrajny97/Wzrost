@@ -116,7 +116,7 @@ function statsCard(companion) {
             h('p', { class: 'simple-number', text: formatNumber(powerNow(companion)) }),
             h('p', { class: 'simple-note', text: t('Rośnie z poziomami Twojej postaci, relacją i lepszymi przedmiotami.') }),
           ),
-          detailsFold(t('Szczegóły: wartości bojowe i atrybuty'), numbers),
+          detailsFold(t('Szczegóły: wartości bojowe i atrybuty'), numbers, { keep: 'numbers' }),
         ]
       : numbers,
   );
@@ -150,7 +150,7 @@ function skillsCard(companion) {
           ...(simpleMode() && skill.brief
             ? [
                 h('p', { class: 'companion-skill-effect', text: skill.brief }),
-                detailsFold(t('Szczegóły: wszystkie liczby'), [h('p', { class: 'companion-skill-effect', text: skill.effect }), skill.cost && h('p', { class: 'muted small', text: skill.cost })]),
+                detailsFold(t('Szczegóły: wszystkie liczby'), [h('p', { class: 'companion-skill-effect', text: skill.effect }), skill.cost && h('p', { class: 'muted small', text: skill.cost })], { keep: `skill:${skill.name}` }),
               ]
             : [h('p', { class: 'companion-skill-effect', text: skill.effect }), skill.cost && h('p', { class: 'muted small', text: skill.cost })]),
         ),
@@ -170,6 +170,7 @@ function skillsCard(companion) {
           { class: 'settlement-companion-list' },
           companion.traits.filter((trait) => trait.brief).map((trait) => traitItem(trait)),
         ),
+        { keep: 'traits' },
       ),
   );
 }

@@ -21,18 +21,10 @@ import { mountFaq } from './screens/faq.js';
 import { call, serverNow, state } from './state.js';
 import { afterSheet, closeSheet, openSheet, toast, withButton } from './ui.js';
 
-// Pictures the game has already, by the stat.
-const ART = {
-  strength: 'skills/crushing-blow',
-  dexterity: 'skills/shadow-dance',
-  vitality: 'skills/breath-of-life',
-  endurance: 'skills/shield-wall',
-  intellect: 'skills/book-of-fate',
-  wisdom: 'monsters/owl',
-  perception: 'skills/aimed-shot',
-  will: 'skills/holy-seal',
-};
-export const statArt = (id, className = 'points-art') => h('img', { class: className, src: `/art/${ART[id]}.png`, alt: '', width: 48, height: 48 });
+// Each stat's own picture (art/stats, 23.12.2026, the author: „Ikony
+// statystyk miałeś wygenerować ładne”), 32 × 32 and shown so, every pixel of
+// it as big as the others.
+export const statArt = (id) => h('img', { class: 'points-art', src: `/art/stats/${id}.png`, alt: '', width: 32, height: 32 });
 
 // The names under the sliders' foot of what the points give now.
 const VALUES = { maxHp: 'HP', damage: 'Obrażenia', armor: 'Pancerz', mana: 'Mana' };
@@ -239,7 +231,7 @@ export function pointsSheet({ given = {}, back = null, onSent = null } = {}) {
     h(
       'details',
       { class: 'points-others' },
-      h('summary', {}, h('span', { text: t('Pozostałe statystyki') }), h('span', { class: 'points-others-icons', 'aria-hidden': 'true' }, others.map(({ stat }) => statArt(stat.id, 'points-art points-art--small'))), icon('chevron', { size: 18 })),
+      h('summary', {}, h('span', { text: t('Pozostałe statystyki') }), h('span', { class: 'points-others-icons', 'aria-hidden': 'true' }, others.map(({ stat }) => statArt(stat.id))), icon('chevron', { size: 18 })),
       h('p', { class: 'points-text', text: t('To nie są statystyki Twojej klasy, więc dają tylko mały dodatek.') }),
       h('div', { class: 'points-list' }, others.map((one) => one.element)),
     );
@@ -334,7 +326,7 @@ function spreadLine(pool, stats) {
   return h(
     'span',
     { class: 'points-spread' },
-    stats.filter((stat) => stat.share > 0).map((stat) => h('span', { class: 'points-spread-one' }, statArt(stat.id, 'points-art points-art--small'), h('span', {}, h('b', { text: formatNumber(spread[stat.id]) }), h('small', { text: stat.name })))),
+    stats.filter((stat) => stat.share > 0).map((stat) => h('span', { class: 'points-spread-one' }, statArt(stat.id), h('span', {}, h('b', { text: formatNumber(spread[stat.id]) }), h('small', { text: stat.name })))),
   );
 }
 

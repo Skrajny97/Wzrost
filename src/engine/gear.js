@@ -135,6 +135,30 @@ export function gearWearers(family, content) {
  */
 export const autoPointsOf = (key, content) => fieldOf(key, 'autoPoints', content) ?? content.classesById[keyClass(key)]?.autoPoints ?? {};
 
+// What „Rozdaj według klasy” gives a character: the spread of its form, else
+// of the form before it in its line, up to one that lives by other stats
+// (`pointSpread` in evolutions.json, else that form's `autoPoints`), and
+// before its first evolution its class's (`pointSpread` in classes.json);
+// where none is written, the stats the class or the line lives by
+// (autoPointsOf), which name its own stats, the hints and the gear and stay
+// apart from it: what is worth the most points is not all that helps it
+// (23.12.2026).
+/**
+ * @param {{ classId: string, evolution?: string | null }} character
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export function pointSpreadOf(character, content) {
+  let form = character.evolution ? (content.evolutionsById?.[character.evolution] ?? null) : null;
+  if (!form) return content.classesById[character.classId]?.pointSpread ?? autoPointsOf(character.classId, content);
+  while (form) {
+    if (form.pointSpread) return form.pointSpread;
+    if (form.autoPoints) return form.autoPoints;
+    form = form.from ? (content.evolutionsById[form.from] ?? null) : null;
+  }
+  return autoPointsOf(character.classId, content);
+}
+
 // The stat the weapons of a gear key hit with instead of their own, or null.
 /**
  * @param {string} key

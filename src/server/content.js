@@ -67,6 +67,7 @@ import daySigns from '../../data/day-signs.json' with { type: 'json' };
 import trophies from '../../data/trophies.json' with { type: 'json' };
 import names from '../../data/names.json' with { type: 'json' };
 import statPoints from '../../data/stat-points.json' with { type: 'json' };
+import formPower from '../../data/form-power.json' with { type: 'json' };
 // The English texts (data/en/), by the data file they translate. A file
 // added there is named here too (tools/i18n-check.mjs checks it).
 import enAffixes from '../../data/en/affixes.json' with { type: 'json' };
@@ -176,6 +177,7 @@ const polishData = {
   trophies,
   names,
   'stat-points': statPoints,
+  'form-power': formPower,
 };
 
 export const OVERLAYS = {

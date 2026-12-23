@@ -1326,8 +1326,9 @@ describe('hunts', () => {
     // pace (about 73% of it since the creatures stand halfway, 25.11.2026;
     // 80% with the weaker creatures of 24.11.2026, about 63% before them;
     // about 86% with the smooth curve of #461, whose levels 6–12 cost less:
-    // 500 XP at level 6 instead of 1555).
-    assert.ok(long - 2 < (short - 2) * 8 * 0.9, `30 min: ${short}, 4 h: ${long}`);
+    // 500 XP at level 6 instead of 1555; about 90% since a stat acts by one
+    // rule from the first level on, 23.12.2026).
+    assert.ok(long - 2 < (short - 2) * 8 * 0.92, `30 min: ${short}, 4 h: ${long}`);
     assert.ok(long < 11, `4 h: level ${long}`);
   });
 
@@ -1806,6 +1807,21 @@ describe('stat previews', () => {
     const cleric = statShares(newCharacter('cleric'), kit('cleric'), content);
     assert.ok(cleric.wisdom.recovery > 0 && cleric.wisdom.mana > 0);
   });
+
+  test("a Kleryk's HP back after a fight never reaches the whole of the missing, and every point of Mądrość adds to it", () => {
+    // 787 of Mądrość gave „+157,4%” on the Statystyki (a player, 23.12.2026:
+    // „nie powinien on przekraczać 100%”), and an item with more of it was
+    // judged better for nothing.
+    const cleric = (wisdom) => ({ ...newCharacter('cleric', { level: 64, classLevel: 64 }), points: { strength: 0, dexterity: 0, vitality: 0, endurance: 0, intellect: 0, wisdom, perception: 0, will: 0 } });
+    const back = [0, 100, 300, 900, 3000, 20000].map((wisdom) => playerCombatant({ character: cleric(wisdom), equipped: kit('cleric'), name: 'x' }, content).recovery);
+    back.forEach((share, i) => assert.ok(share < 1 && (i === 0 || share > back[i - 1]), `${share}`));
+    assert.equal(combatValues(cleric(900), kit('cleric'), content).recovery, back[3]);
+    const { recovery } = statShares(cleric(900), kit('cleric'), content).wisdom;
+    assert.ok(recovery > 0 && recovery < 1, String(recovery));
+    // No other class has a share of its Mądrość in it.
+    const warrior = (wisdom) => ({ ...newCharacter('warrior', { level: 64, classLevel: 64 }), points: { ...cleric(wisdom).points } });
+    assert.equal(playerCombatant({ character: warrior(900), equipped: kit('warrior'), name: 'x' }, content).recovery, playerCombatant({ character: warrior(0), equipped: kit('warrior'), name: 'x' }, content).recovery);
+  });
 });
 
 describe('Parametry dodatkowe', () => {
@@ -1822,11 +1838,13 @@ describe('Parametry dodatkowe', () => {
     assert.equal(extra.dodge.chance, values.dodge);
     assert.equal(extra.crit.chance, values.crit);
     assert.equal(extra.effectResist.chance, values.effectResist);
-    for (const [chance, cap] of [[extra.dodge, tuning.dodgeCap], [extra.crit, tuning.critCap], [extra.effectResist, tuning.willCap]]) {
+    for (const [chance, cap] of [[extra.dodge, tuning.dodgeCap], [extra.crit, tuning.critCurve.cap], [extra.effectResist, tuning.willCap]]) {
       assert.equal(chance.cap, cap);
       assert.ok(chance.chance > 0 && chance.chance < cap);
     }
-    assert.equal(extra.crit.multiplier, tuning.critMultiplier);
+    // Percepcja makes the crits stronger from the first level on (statRule).
+    assert.equal(extra.crit.multiplier, tuning.critMultiplier + playerCombatant({ character, equipped: worn, name: 'x' }, content).critPower);
+    assert.ok(extra.crit.multiplier > tuning.critMultiplier);
     assert.equal(extra.speed, values.speed);
     assert.equal(extra.regen, values.regen);
     assert.equal(extra.recovery, values.recovery);
@@ -1849,7 +1867,8 @@ describe('Parametry dodatkowe', () => {
     assert.deepEqual(extra.armor.trait, { name: 'Opoka', share: 0.1 });
     assert.equal(extra.armor.total, Math.round((plain.armor.equipment + plain.armor.endurance) * 1.1));
     const sniper = extraValues({ ...newCharacter('archer'), evolution: 'sniper' }, kit('archer'), content);
-    assert.equal(sniper.crit.multiplier, content.balance.combat.critMultiplier * 1.25);
+    const archer = extraValues(newCharacter('archer'), kit('archer'), content);
+    assert.ok(Math.abs(sniper.crit.multiplier / archer.crit.multiplier - 1.25) < 1e-9);
   });
 
   // The author, 16.11.2026: „statystyki z rdzenia nie sumują się w
@@ -1901,10 +1920,11 @@ describe('item comparisons', () => {
     // A Wojownik's Zręczność gives it speed and dodge, its Intelekt and Wola
     // resistance to magic, its Percepcja crits: all better now.
     for (const stat of ['strength', 'dexterity', 'vitality', 'endurance', 'intellect', 'perception', 'will']) assert.equal(verdictOf(warrior, stat, bare), 'better', stat);
-    // Mądrość gives it mana alone, which the Moc does not count.
+    // Mądrość, for it a stat of another class, a little stronger blows and
+    // mana, which the Moc does not count.
     const wise = equipChange(warrior, bare, { ...ring, affixes: [{ kind: 'prefix', stat: 'wisdom', value: 30 }] }, content);
-    assert.ok(wise.changes.mana > 0);
-    assert.equal(wise.verdict, 'same');
+    assert.ok(wise.changes.mana > 0 && wise.changes.damage > 0);
+    assert.equal(wise.verdict, 'better');
     // For a Mag, Intelekt is the main attribute.
     const mage = newCharacter('mage');
     assert.equal(verdictOf(mage, 'intellect', kit('mage').filter((item) => item.slot !== 'ring')), 'better');

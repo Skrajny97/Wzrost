@@ -2,6 +2,7 @@
 // points (chosen here, sent together with "Zatwierdź") and combat values,
 // with the Parametry dodatkowe window behind them.
 
+import { updateChatBubble } from '../chat-bubble.js';
 import { scrollArt } from '../art.js';
 import { cultivationBonusText } from '../cultivation.js';
 import { fill, h, icon } from '../dom.js';
@@ -236,17 +237,7 @@ function openExtra(character) {
       row(t('Regeneracja'), `${formatPrecise(extra.regen)} HP/min`, t('między wyprawami, z premią Ogniska')),
       row(t('Odzysk HP po walce'), percent(Math.min(1, extra.recovery)), t('tyle brakującego HP wraca po każdej walce na wyprawie'), extra.recoveryCore > 0 && t('Rdzeń +{share} pkt proc.', { share: formatDecimal(extra.recoveryCore * 100) })),
       // Mądrość strengthens the healing and mana potions (preview.js).
-      potions?.rule &&
-        row(
-          t('Mikstury leczenia i many'),
-          `+${formatDecimal(potions.bonus * 100)}%`,
-          t('Mądrość {wisdom}: +{step}% za każde {per} pkt, najwyżej +{cap}%', {
-            wisdom: formatNumber(potions.wisdom),
-            step: formatDecimal(potions.rule.step * 100),
-            per: formatNumber(potions.rule.per),
-            cap: formatDecimal(potions.rule.cap * 100),
-          }),
-        ),
+      potions && row(t('Mikstury leczenia i many'), `+${formatDecimal(potions.bonus * 100)}%`, t('Mądrość wzmacnia je o tyle samo co leczenie i osłony')),
     ),
     sideRows.length > 0 && group(t('Poboczne statystyki'), ...sideRows),
   );
@@ -300,7 +291,7 @@ export function mountStats(container) {
         detailsFold(t('Szczegóły: atrybuty i wartości bojowe'), [
           h('section', { class: 'stat-list', 'aria-label': t('Atrybuty') }, statRows(character, sources, widest, false)),
           combatValues(character),
-        ]),
+        ], { keep: 'stats' }),
       );
       return;
     }
@@ -330,6 +321,8 @@ export function mountStats(container) {
       combatValues(character),
       pendingTotal > 0 && pendingBar(pendingTotal),
     );
+    // The round chat button goes up over the bar with „Zatwierdź”.
+    updateChatBubble();
   }
 
   // Before the first evolution, the class waiting at it for its skills or
@@ -428,7 +421,10 @@ export function mountStats(container) {
     const rows = (list) => list.map((one) => statRow(character.stats.find((stat) => stat.id === one.id), sources, widest, canAdd, one));
     const given = statsGiven(character);
     const others = given.filter((one) => !one.own);
-    return [...rows(given.filter((one) => one.own)), others.length > 0 && h('p', { class: 'points-side', text: t('To nie są statystyki Twojej klasy, więc dają tylko mały dodatek.') }), ...rows(others)];
+    // What the green mark by some of them means: a player took it for a list of
+    // the useful ones (23.12.2026). The simplified mode gives the points itself.
+    const legend = !simpleMode() && given.some((one) => one.share > 0) && h('p', { class: 'points-side points-side--mark' }, h('i', { class: 'points-mark', 'aria-hidden': 'true' }), h('span', { text: t('Tu gra sugeruje dać wolne punkty. Pozostałe statystyki Twojej klasy też są przydatne.') }));
+    return [legend, ...rows(given.filter((one) => one.own)), others.length > 0 && h('p', { class: 'points-side', text: t('To nie są statystyki Twojej klasy, więc dają tylko mały dodatek.') }), ...rows(others)];
   }
 
   // „Rozdawaj punkty automatycznie” (3331): the points of every new level go
@@ -651,7 +647,7 @@ export function mountStats(container) {
       h(
         'span',
         { class: 'stat-head' },
-        h('span', { class: 'stat-name' }, given && statArt(stat.id, 'points-art points-art--small'), stat.name, given?.share > 0 && h('i', { class: 'points-mark', title: t('sugerowane') })),
+        h('span', { class: 'stat-name' }, given && statArt(stat.id), stat.name, given?.share > 0 && !simpleMode() && h('i', { class: 'points-mark', title: t('sugerowane') })),
         h(
           'span',
           { class: 'stat-total' },

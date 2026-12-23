@@ -1,7 +1,7 @@
 // The Brama Wypraw as a week of bosses (src/engine/guild-gate.js,
 // src/server/guild-gate.js; the author, 22.12.2026; GUILD_GATE): six
-// different elites from Monday to Saturday and a champion on Sunday for a
-// guild that beat them all; a missed boss waiting (or, by the other rule,
+// different creatures of the same kinds each week from Monday to Saturday
+// and a champion on Sunday for a guild that beat them all; a missed boss waiting (or, by the other rule,
 // closing the way); a bar taken from the members' own attacks, which a
 // member of any level brings down alike; the chests' gold, pieces and
 // items, the same for the members who did not attack; and through the
@@ -11,6 +11,7 @@
 // the middle of a route with chests not opened yet.
 
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
 
 import {
@@ -23,6 +24,7 @@ import {
   gateFight,
   gateMaxHp,
   gateMeasure,
+  gatePool,
   gateOtherHalf,
   gateRarities,
   gateStages,
@@ -49,19 +51,60 @@ const pieces = (materials) => Object.values(materials).reduce((sum, count) => su
 const kinds = (missedWaits) => ({ ...content, guilds: { ...content.guilds, gate: { ...rules, missedWaits } } });
 
 describe('the week of bosses', () => {
-  test('six different elites and a champion at the end, each in a place of its own, none of the week before', () => {
+  test('six different creatures and a champion at the end, each in a place it lives in, none of the week before', () => {
     const week = gateBosses({ seed: '7:2026-12-28' }, content);
     assert.equal(week.length, gateStages(content));
     assert.equal(gateStages(content), 7);
     assert.equal(new Set(week.map((boss) => boss.monsterId)).size, 7);
     week.forEach((boss, index) => {
-      const kind = gateWeekly(index + 1, content) ? 'champion' : 'elite';
-      assert.equal(content.areasById[boss.areaId][kind], boss.monsterId);
+      const area = content.areasById[boss.areaId];
+      const lives = [...area.encounters, ...(area.tough ?? [])].some((one) => one.monsters.includes(boss.monsterId));
+      if (gateWeekly(index + 1, content)) assert.equal(area.champion, boss.monsterId);
+      else assert.ok(area.elite === boss.monsterId || (rules.pool.creatures.includes(boss.monsterId) && lives), boss.monsterId);
     });
     assert.deepEqual(gateBosses({ seed: '7:2026-12-28' }, content), week);
     const avoid = week.map((boss) => boss.monsterId);
     const next = gateBosses({ seed: '7:2027-01-04', avoid }, content);
     assert.ok(next.every((boss) => !avoid.includes(boss.monsterId)));
+  });
+
+  // The author, 23.12.2026: „Zrób zatem tak żeby połowa bossów nie była
+  // duchami i demonami”.
+  test('every week has the same kinds: two spirits or demons and four others, no kind two days in a row', () => {
+    const family = (boss) => content.monstersById[boss.monsterId].family;
+    const kindOf = (boss) => rules.pool.days.findIndex((kind) => kind.includes(family(boss)));
+    const wanted = rules.pool.days.map((kind) => rules.pool.days.findIndex((other) => other[0] === kind[0])).sort();
+    const counts = {};
+    let bosses = 0;
+    for (let guild = 0; guild < 12; guild += 1) {
+      let last = [];
+      for (let number = 0; number < 52; number += 1) {
+        const week = gateBosses({ seed: `${guild}:${number}`, avoid: last.map((boss) => boss.monsterId) }, content);
+        assert.equal(new Set(week.map((boss) => boss.monsterId)).size, 7);
+        assert.deepEqual(week.slice(0, 6).map(kindOf).sort(), wanted);
+        week.forEach((boss, day) => assert.ok(day === 0 || family(boss) !== family(week[day - 1]), JSON.stringify(week)));
+        assert.ok(week.every((boss) => !last.some((other) => other.monsterId === boss.monsterId)));
+        // Nor two Nemezis of one kind in turn.
+        if (last.length > 0) assert.notEqual(family(week[6]), family(last[6]));
+        for (const boss of week) counts[family(boss)] = (counts[family(boss)] ?? 0) + 1;
+        bosses += week.length;
+        last = week;
+      }
+    }
+    // Over a year about a third are spirits, and no other kind makes half:
+    // nor all the animals the Łowca's line hits harder together.
+    assert.ok(counts.spirit / bosses > 0.25 && counts.spirit / bosses < 0.36, JSON.stringify(counts));
+    assert.ok((counts.beast + counts.bird + counts.snake) / bosses < 0.45, JSON.stringify(counts));
+    for (const [kind, count] of Object.entries(counts)) if (kind !== 'spirit') assert.ok(count / bosses < 0.25, JSON.stringify([kind, counts]));
+  });
+
+  test('the creatures beside the elites have a picture and live in the places they come from', () => {
+    const { days, week } = gatePool(content);
+    assert.ok(rules.pool.creatures.every((id) => days.some((one) => one.monsterId === id)));
+    for (const { monsterId, areaIds } of [...days, ...week]) {
+      assert.ok(areaIds.length > 0, monsterId);
+      assert.ok(existsSync(new URL(`../src/client/art/monsters/${monsterId}.png`, import.meta.url)), monsterId);
+    }
   });
 
   test('each boss of the day takes more than the one before, the boss of the week the most', () => {

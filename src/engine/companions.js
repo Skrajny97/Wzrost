@@ -34,8 +34,8 @@
 import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
 import { armorPierce, cappedChance, critChance, reduction } from './formulas.js';
-import { gearKey } from './gear.js';
-import { combatValues, equipVerdict, gearVerdict, powerGear, powerOf, powerVerdict, weaponSpell } from './preview.js';
+import { autoPointsOf, gearKey } from './gear.js';
+import { combatValues, equipVerdict, formPower, gearVerdict, manaShield, powerGear, powerOf, powerVerdict, weaponSpell } from './preview.js';
 import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
 import { explorationGold } from './mining.js';
 import { questPeriod, samePeriod, zoneMidnight } from './quests.js';
@@ -439,7 +439,7 @@ export function companionCharacter(companion, content) {
   // gear and the professions gives less. A companion has no professions, so
   // it gets a part of it and stays as strong as it was.
   const levelHpShare = content.balance.statRule?.companionLevelHp;
-  return { ...base, points: autoDistribute(base, content), skills, position: cls.position, ...(levelHpShare !== undefined && { levelHpShare }) };
+  return { ...base, points: autoDistribute(base, content, autoPointsOf(gearKey(base.classId, form?.id, content), content)), skills, position: cls.position, ...(levelHpShare !== undefined && { levelHpShare }) };
 }
 
 // The traits' changes, summed: { damage, armor, hp, dodge, crit, speed, will }.
@@ -1172,15 +1172,17 @@ export function companionPreview(companion, owner, { item = null, slot = item?.s
 // (powerGear: the final numbers, all the attributes, 1698 A):
 // the simplified mode's number on its page and by its items, as the
 // character's own (powerOf; the author, 12.12.2026: „trzeba jeszcze
-// Towarzyszy tak samo uprościć”). `gear`: other items than those it wears.
+// Towarzyszy tak samo uprościć”). `gear`: other items than those it wears;
+// `bare`: by its numbers alone (gearPower).
 /**
  * @param {Companion} companion
  * @param {{ level?: number, classLevel?: number }} owner
  * @param {Content} content
  * @param {Item[] | null} [gear]
+ * @param {{ bare?: boolean }} [options]
  * @returns {number}
  */
-export function companionPower(companion, owner, content, gear = null) {
+export function companionPower(companion, owner, content, gear = null, { bare = false } = {}) {
   const at = companionAt(gear ? { ...companion, gear } : companion, owner, content);
   const unit = companionCombatant({ ...at, gear: powerGear(at.gear ?? [], content) }, { level: at.level, classLevel: at.classLevel }, content);
   const balance = content.balance;
@@ -1199,6 +1201,7 @@ export function companionPower(companion, owner, content, gear = null) {
       maxHp: unit.maxHp,
       // A magic weapon's spells as much harder as they strike (1712 A).
       spell: weaponSpell(unit, balance),
+      ...(!bare && { shield: manaShield(unit), form: formPower(companionForm(at, content)?.id, content) }),
     },
     content,
   );

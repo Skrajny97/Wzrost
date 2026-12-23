@@ -520,7 +520,7 @@ export function mountProfessions(container, { params, navigate }) {
       // In the simplified mode what the Awatar does, in one line, and the
       // description under "Pełny opis" (#299).
       simpleMode() && avatar.brief
-        ? [h('p', { class: 'region-description', text: avatar.brief }), detailsFold(t('Pełny opis'), h('p', { class: 'region-description', text: avatar.description }))]
+        ? [h('p', { class: 'region-description', text: avatar.brief }), detailsFold(t('Pełny opis'), h('p', { class: 'region-description', text: avatar.description }), { keep: 'avatar' })]
         : h('p', { class: 'region-description', text: avatar.description }),
       h('p', { class: 'avatar-price' }, goldArt(20), ` ${t('{gold} złota, jednorazowo i na zawsze', { gold: formatNumber(avatar.price) })}`),
       short > 0 && h('p', { class: 'muted', text: t('Brakuje jeszcze {gold} złota.', { gold: formatNumber(short) }) }),

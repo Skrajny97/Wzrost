@@ -17,6 +17,7 @@
       "strong": "Zadaje ogromne obrażenia jednemu wrogowi.",
       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
       "growth": { "strength": 3, "endurance": 2 },
+      "pointSpread": { "strength": 7, "vitality": 3 },
       "trait": { "name": "Furia", "text": "Im mniej HP, tym więcej obrażeń: do +30% przy 10% HP.", "brief": "Im mniej HP, tym mocniej bije.", "kind": "fury", "params": { "damage": 0.3, "at": 0.1 } },
       "skills": ["crushing-blow", "blood-frenzy"]
     },
@@ -43,6 +44,7 @@
       "strong": "Chroni drużynę: ściąga na siebie ciosy i dużo wytrzymuje.",
       "weak": "Zadaje mniej obrażeń.",
       "growth": { "strength": 3, "endurance": 2 },
+      "pointSpread": { "strength": 6, "vitality": 4 },
       "trait": { "name": "Opoka", "text": "+10% pancerza i odporności na magię, a wrogowie częściej biją w Strażnika niż w resztę drużyny.", "brief": "Mocniej się broni i ściąga na siebie ciosy wrogów.", "kind": "bulwark", "params": { "armor": 0.1, "resist": 0.1, "aggro": 2 } },
       "skills": ["indomitable", "challenge"]
     },
@@ -55,6 +57,7 @@
       "strong": "Mocno zaczyna walkę i najlepiej radzi sobie z jednym wrogiem.",
       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
       "growth": { "dexterity": 3, "perception": 2 },
+      "pointSpread": { "dexterity": 7, "vitality": 2, "perception": 1 },
       "trait": { "name": "Zimna krew", "text": "Krytyki zadają o 25% więcej, a pierwszy strzał w walce jest zawsze krytyczny.", "brief": "Krytyki zadają więcej, a pierwszy strzał w walce jest zawsze krytyczny.", "kind": "coldBlood", "params": { "critDamage": 0.25 } },
       "skills": ["piercing-shot", "ambush-shot"]
     },
@@ -67,6 +70,7 @@
       "strong": "Najlepiej radzi sobie, gdy wrogów jest wielu.",
       "weak": "Słabiej radzi sobie z jednym silnym wrogiem.",
       "growth": { "intellect": 3, "perception": 2 },
+      "pointSpread": { "intellect": 7, "vitality": 2, "perception": 1 },
       "scaling": "intellect",
       "as": { "dexterity": "intellect" },
       "autoPoints": { "intellect": 4, "vitality": 4, "perception": 2 },
@@ -99,6 +103,7 @@
       "strong": "Zadaje duże obrażenia, także wielu wrogom naraz.",
       "weak": "Słabiej się broni.",
       "growth": { "intellect": 3, "wisdom": 2 },
+      "pointSpread": { "intellect": 4, "vitality": 4, "wisdom": 2 },
       "trait": { "name": "Przewodnik żywiołów", "text": "Zaklęcia ognia, mrozu i elektryczności są o 15% silniejsze, a ich efekty trwają ruch dłużej.", "brief": "Zaklęcia ognia, mrozu i elektryczności działają mocniej i dłużej.", "kind": "elements", "params": { "damage": 0.15, "elements": ["fire", "frost", "lightning"], "ticks": 1 } },
       "skills": ["fire-burst", "elemental-ray"]
     },
@@ -110,6 +115,7 @@
       "strong": "Spowalnia i osłabia wielu wrogów naraz.",
       "weak": "Zadaje mniej obrażeń.",
       "growth": { "intellect": 3, "wisdom": 2 },
+      "pointSpread": { "intellect": 4, "vitality": 4, "wisdom": 2 },
       "trait": { "name": "Zimowy oddech", "text": "Wychłodzeni wrogowie zadają o 10% mniej obrażeń, a postać dostaje od mrozu o 15% mniej obrażeń.", "brief": "Osłabia wychłodzonych wrogów, a od mrozu obrywa mniej.", "kind": "winter", "params": { "weaken": 0.1, "resist": 0.15 } },
       "skills": ["blizzard", "ice-lance"]
     },
@@ -122,6 +128,7 @@
       "strong": "Dużo wytrzymuje: tarcza z many i żywiołak przyjmują ciosy.",
       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
       "growth": { "intellect": 3, "wisdom": 2 },
+      "pointSpread": { "intellect": 4, "vitality": 4, "wisdom": 2 },
       "perClassLevel": { "hp": 3, "mana": 4 },
       "weaponDamage": 0.6,
       "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "mana": 0.15, "regen": 0.03 } },
@@ -174,6 +181,7 @@
       "strong": "Szybko wykańcza jednego wroga, nawet tego z tyłu.",
       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
       "growth": { "dexterity": 3, "perception": 2 },
+      "pointSpread": { "dexterity": 7, "vitality": 2, "perception": 1 },
       "trait": { "name": "Zabójcza precyzja", "text": "Krytyki zadają o 30% więcej, a zatruty cel dostaje o 10% więcej.", "brief": "Krytyki są mocniejsze, a zatruty wróg dostaje więcej obrażeń.", "kind": "precision", "params": { "critDamage": 0.3, "poisoned": 0.1 } },
       "skills": ["execution", "death-mark"]
     },
@@ -186,6 +194,7 @@
       "strong": "Trucizną powoli zabija nawet silnych wrogów.",
       "weak": "Słabiej radzi sobie w krótkich walkach.",
       "growth": { "dexterity": 3, "perception": 2 },
+      "pointSpread": { "dexterity": 6, "vitality": 4 },
       "weaponDamage": 0.7,
       "trait": { "name": "Toksyny", "text": "Zatrucie zadaje o 25% więcej i trwa ruch dłużej, a postać dostaje od trucizny o 20% mniej obrażeń.", "brief": "Zatrucie rani mocniej i dłużej, a od trucizny dostaje mniej obrażeń.", "kind": "toxins", "params": { "damage": 0.25, "ticks": 1, "resist": 0.2 } },
       "skills": ["black-venom", "toxic-slime"]
@@ -199,6 +208,7 @@
       "strong": "Wymyka się ciosom i potrafi szybko kontrować.",
       "weak": "Słabiej radzi sobie z magią, której nie da się uniknąć.",
       "growth": { "dexterity": 3, "perception": 2 },
+      "pointSpread": { "dexterity": 7, "vitality": 2, "perception": 1 },
       "trait": { "name": "Krok cienia", "text": "+10% szybkości, a po każdym uniku następny cios jest o 50% silniejszy.", "brief": "Szybciej się rusza, a po uniku następny cios jest mocniejszy.", "kind": "shadowStep", "params": { "speed": 0.1, "afterDodge": 0.5 } },
       "skills": ["blade-dance", "shadow-whirl"]
     },
@@ -390,6 +400,7 @@
       "strong": "Zatruwa wszystkich wrogów i wskrzesza szkielety do walki.",
       "weak": "Własnymi ciosami zadaje mało obrażeń.",
       "growth": { "intellect": 4, "perception": 2 },
+      "pointSpread": { "intellect": 7, "vitality": 2, "perception": 1 },
       "gear": { "weapons": ["staff"], "offhands": ["focus"], "armor": ["hood", "robe"] },
       "weaponDamage": 0.48,
       "as": { "dexterity": "intellect" },
@@ -726,7 +737,7 @@
       "weak": "Bez przywołańców bije słabiej.",
       "growth": { "intellect": 5, "wisdom": 3 },
       "weaponDamage": 0.6,
-      "trait": { "name": "Korzenie świata", "text": "+50% many i do czterech przywołańców naraz: dwa Dęby wieków, Żubr i Niedźwiedź. Co ruch wraca 6% many, a przywołańce mają o 40% więcej HP i zadają o 40% więcej obrażeń. Każde 20 punktów Mądrości daje przywołańcom jeszcze 1% HP. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów. W Wieżach Systemu korzenie Dębów wieków spowalniają wrogów dwa razy mocniej.", "brief": "Ma więcej many, cztery przywołańce walczą razem, a Mądrość dodaje im HP.", "kind": "arcana", "params": { "mana": 0.5, "regen": 0.06, "summonHp": 0.4, "summonPower": 0.4, "summons": 4, "wisdomPer": 20, "summonLife": 0.75, "lure": true, "wisdomPower": false } },
+      "trait": { "name": "Korzenie świata", "text": "+50% many i do czterech przywołańców naraz: dwa Dęby wieków, Żubr i Niedźwiedź. Co ruch wraca 6% many, a przywołańce mają o 135% więcej HP i zadają o 40% więcej obrażeń. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów. W Wieżach Systemu korzenie Dębów wieków spowalniają wrogów dwa razy mocniej.", "brief": "Ma więcej many, a cztery przywołańce walczą razem i mają dużo HP.", "kind": "arcana", "params": { "mana": 0.5, "regen": 0.06, "summonHp": 1.35, "summonPower": 0.4, "summons": 4, "summonLife": 0.75, "lure": true } },
       "skills": ["oak-of-ages", "ancient-herd"]
     },
     {
@@ -927,7 +938,7 @@
       "weak": "Bez przywołańców bije słabiej.",
       "growth": { "intellect": 6, "wisdom": 3 },
       "weaponDamage": 0.6,
-      "trait": { "name": "Dusza puszczy", "text": "+60% many i do pięciu przywołańców naraz: dwa Odwieczne dęby, Żubr, Niedźwiedź i Łoś. Co ruch wraca 6,5% many, a przywołańce mają o 60% więcej HP i zadają o 45% więcej obrażeń. Każde 15 punktów Mądrości daje przywołańcom jeszcze 1% HP. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów. W Wieżach Systemu korzenie Odwiecznych dębów spowalniają wrogów o 63% słabiej.", "brief": "Ma więcej many, pięć przywołańców walczy razem, a Mądrość dodaje im HP.", "kind": "arcana", "params": { "mana": 0.6, "regen": 0.065, "summonHp": 0.6, "summonPower": 0.45, "summons": 5, "wisdomPer": 15, "summonLife": 0.75, "lure": true, "wisdomPower": false } },
+      "trait": { "name": "Dusza puszczy", "text": "+60% many i do pięciu przywołańców naraz: dwa Odwieczne dęby, Żubr, Niedźwiedź i Łoś. Co ruch wraca 6,5% many, a przywołańce mają o 185% więcej HP i zadają o 45% więcej obrażeń. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów. W Wieżach Systemu korzenie Odwiecznych dębów spowalniają wrogów o 63% słabiej.", "brief": "Ma więcej many, a pięć przywołańców walczy razem i ma dużo HP.", "kind": "arcana", "params": { "mana": 0.6, "regen": 0.065, "summonHp": 1.85, "summonPower": 0.45, "summons": 5, "summonLife": 0.75, "lure": true } },
       "skills": ["eternal-grove", "eternal-herd"]
     },
     {
@@ -1262,12 +1273,12 @@
       "name": "Odnowa",
       "style": "leczenie",
       "description": "Modlitwa nie kończy się na jednym słowie. Siły wracają jeszcze długo po niej.",
-      "effect": "Raz na walkę, gdy ktoś z drużyny ma mniej niż {below%} HP, leczy każdego z drużyny o {heal%.1} jego maks. HP oraz 1 HP za każde {wisdomPerHp} punktów Mądrości. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
+      "effect": "Raz na walkę, gdy ktoś z drużyny ma mniej niż {below%} HP, leczy każdego z drużyny o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
       "brief": "Raz na walkę, gdy robi się groźnie, leczy całą drużynę od razu i przez kilka ruchów.",
       "kind": "heal",
       "once": true,
       "mana": 16,
-      "params": { "heal": [0.7392, 0.88], "wisdomPerHp": 10, "party": true, "hot": [0.1, 0.14], "hotTurns": 3, "below": 0.25 }
+      "params": { "heal": [0.5476, 0.6519], "party": true, "hot": [0.0741, 0.1037], "hotTurns": 3, "below": 0.25 }
     },
     {
       "id": "miracle",
@@ -1662,12 +1673,12 @@
       "name": "Wielka odnowa",
       "style": "leczenie",
       "description": "Modlitwa Cudotwórcy podnosi z kolan całą drużynę. Rany goją się jeszcze długo po niej.",
-      "effect": "Raz na walkę, gdy ktoś z drużyny ma mniej niż {below%} HP, leczy każdego z drużyny o {heal%.1} jego maks. HP oraz 1 HP za każde {wisdomPerHp} punktów Mądrości. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
+      "effect": "Raz na walkę, gdy ktoś z drużyny ma mniej niż {below%} HP, leczy każdego z drużyny o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
       "brief": "Raz na walkę, gdy robi się groźnie, leczy całą drużynę od razu i jeszcze długo potem.",
       "kind": "heal",
       "once": true,
       "mana": 20,
-      "params": { "heal": [0.89, 0.968], "wisdomPerHp": 10, "party": true, "hot": [0.14, 0.18], "hotTurns": 4, "below": 0.35 }
+      "params": { "heal": [0.6449, 0.7014], "party": true, "hot": [0.1014, 0.1304], "hotTurns": 4, "below": 0.35 }
     },
     {
       "id": "life-aura",
@@ -2075,12 +2086,12 @@
       "name": "Cudowne uzdrowienie",
       "style": "leczenie",
       "description": "Święty unosi dłonie, a drużyna wstaje z kolan silniejsza niż przed walką.",
-      "effect": "Raz na walkę, gdy ktoś z drużyny ma mniej niż {below%} HP, zdejmuje z drużyny złe efekty i leczy każdego o {heal%.1} jego maks. HP oraz 1 HP za każde {wisdomPerHp} punktów Mądrości. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
+      "effect": "Raz na walkę, gdy ktoś z drużyny ma mniej niż {below%} HP, zdejmuje z drużyny złe efekty i leczy każdego o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
       "brief": "Raz na walkę, gdy robi się groźnie, zdejmuje złe efekty i leczy drużynę od razu i długo.",
       "kind": "heal",
       "once": true,
       "mana": 22,
-      "params": { "heal": [0.97, 1], "wisdomPerHp": 10, "party": true, "cleanse": true, "hot": [0.174, 0.184], "hotTurns": 4, "below": 0.35 }
+      "params": { "heal": [0.6831, 0.7042], "party": true, "cleanse": true, "hot": [0.1225, 0.1296], "hotTurns": 4, "below": 0.35 }
     },
     {
       "id": "holy-light",
@@ -2504,12 +2515,12 @@
       "name": "Boskie uzdrowienie",
       "style": "leczenie",
       "description": "Archanioł rozkłada ręce, a światło spływa na drużynę jak deszcz.",
-      "effect": "Gdy ktoś z drużyny ma mniej niż {below%} HP, zdejmuje z drużyny złe efekty i leczy każdego o {heal%.1} jego maks. HP oraz 1 HP za każde {wisdomPerHp} punktów Mądrości. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
+      "effect": "Gdy ktoś z drużyny ma mniej niż {below%} HP, zdejmuje z drużyny złe efekty i leczy każdego o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
       "brief": "Co jakiś czas, gdy robi się groźnie, zdejmuje złe efekty i leczy drużynę od razu i długo.",
       "kind": "heal",
       "mana": 24,
       "cooldown": 18,
-      "params": { "heal": 1, "wisdomPerHp": 8, "party": true, "cleanse": true, "hot": [0.22, 0.2734], "hotTurns": 4, "below": 0.5 }
+      "params": { "heal": 0.7143, "party": true, "cleanse": true, "hot": [0.1571, 0.1953], "hotTurns": 4, "below": 0.5 }
     },
     {
       "id": "wings-of-light",
@@ -2947,12 +2958,12 @@
       "name": "Tchnienie życia",
       "style": "leczenie",
       "description": "Serafin tchnie w drużynę ciepło słońca. Rany zamykają się, a zmęczeni wstają, jakby dopiero zaczynali walkę.",
-      "effect": "Gdy ktoś z drużyny ma mniej niż {below%} HP, zdejmuje z drużyny złe efekty i leczy każdego o {heal%} jego maks. HP oraz 1 HP za każde {wisdomPerHp} punktów Mądrości. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
+      "effect": "Gdy ktoś z drużyny ma mniej niż {below%} HP, zdejmuje z drużyny złe efekty i leczy każdego o {heal%} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
       "brief": "Co jakiś czas, gdy robi się groźnie, leczy całą drużynę i zdejmuje z niej złe efekty.",
       "kind": "heal",
       "mana": 24,
       "cooldown": 12,
-      "params": { "party": true, "heal": 1, "wisdomPerHp": 8, "cleanse": true, "hot": [0.28, 0.3316], "hotTurns": 4, "below": 0.6 }
+      "params": { "party": true, "heal": 0.7246, "cleanse": true, "hot": [0.2029, 0.2403], "hotTurns": 4, "below": 0.6 }
     },
     {
       "id": "fiery-sword",

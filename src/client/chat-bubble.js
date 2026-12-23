@@ -109,10 +109,12 @@ function savedPlace() {
   return { side: 'right', y: 1 };
 }
 
-// The room the button stands in: under the top bar, over the bottom bar.
+// The room the button stands in: under the top bar, over the bottom bar and
+// over a bar of buttons held above it, as the points picked on the Statystyki
+// have (a player's „Zatwierdź” was half under the button, 23.12.2026).
 function room() {
   const top = ($('#topbar')?.getBoundingClientRect().bottom ?? 0) + 8;
-  const bars = [...document.querySelectorAll('#menu .nav')].filter((bar) => !bar.hidden).map((bar) => bar.getBoundingClientRect().top);
+  const bars = [...document.querySelectorAll('#menu .nav, .pending-bar')].filter((bar) => !bar.hidden).map((bar) => bar.getBoundingClientRect().top);
   const floor = bars.length ? Math.min(...bars) : window.innerHeight;
   return { top, bottom: Math.max(top, floor - 8 - SIZE), width: document.documentElement.clientWidth };
 }
