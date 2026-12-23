@@ -1,0 +1,14 @@
+{
+  "id": "map-ford",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, a shallow river crossing: one row of big flat pale stepping stones leading straight across a dark river from the front to the far bank, this one thing is big in the middle and fills most of the square, its outline simple and clear, lit from the front by pale moonlight so that it stands out bright against the dark calm background with strong contrast, so that it is recognised at once even when shown very small in a round medallion, nothing important in the corners, no frame, no ring, no branches around the edges, muted dark palette of pale stone greys, dark teal water and deep greens, soft light, no text, no border, no people, no animals",
+  "style": "src/client/art/areas/rokita-deep.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
