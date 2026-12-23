@@ -6,7 +6,7 @@
 import { ApiError, request } from './api.js';
 import { watchPlayTime } from './play-time.js';
 import { forgetReferral, referralCode, showInvite, takeReferral } from './referral-invite.js';
-import { $, $$, clear, fill, h, icon } from './dom.js';
+import { $, $$, clear, fill, h, icon, inPlace } from './dom.js';
 import { ageAsked, legalLinks, mustConfirmAge, renderAge } from './age.js';
 import { emailRow, hideInvite, inviteToConfirm, mustConfirm, renderConfirm, takeEmailResult } from './email.js';
 import { openForgotPassword, openResetPassword, passwordRow, takeResetToken } from './password.js';
@@ -808,6 +808,9 @@ function navigate(hash) {
 // of data/winter.json (snow).
 onCharacterChange((character) => setSnow(character?.winterLook ? (state.content?.winter?.snow ?? null) : null));
 
+// The open screen drawn anew with what has changed, the page where it was.
+const updateScreen = () => inPlace($('#screen'), () => current.screen.update?.());
+
 onCharacterChange(() => {
   if (views.game.hidden || !current) return;
   updateTopbar();
@@ -816,7 +819,7 @@ onCharacterChange(() => {
   // button on a phone.
   updateSide();
   updateChatBubble();
-  current.screen.update?.();
+  updateScreen();
   // A moment later, at the page's address then: a chapter the claim of a
   // report brings begins after the report, not over it (664).
   narrateSoon();
@@ -830,7 +833,7 @@ onCharacterChange(() => {
 onAchievementsWaiting(() => {
   if (views.game.hidden || !current) return;
   renderNav();
-  if (current.route.tab === 'equipment') current.screen.update?.();
+  if (current.route.tab === 'equipment') updateScreen();
 });
 
 // Coming back to the page after a new version of the game was deployed

@@ -9266,18 +9266,69 @@ a.camp-level-button {
   border: 2px solid var(--gold);
   border-radius: 8px;
   box-shadow: 0 0 0 4px rgba(217, 180, 90, 0.25), 0 0 18px rgba(217, 180, 90, 0.55);
-  animation: guide-pulse 1.6s ease-in-out infinite;
+}
+
+/* The ring's glow pulses without being painted anew in every frame, on the
+   first screens of the game: over the glow at rest come two pictures of the
+   light it gains, halfway and full, painted once and faded by the phone's
+   graphics. Together they are 0 0 0 5.5px (0.215), 0 0 22px (0.625) and
+   0 0 0 7px (0.18), 0 0 26px (0.7). The curves are the two halves of
+   ease-in-out, so that halfway comes when it would in one. */
+.guide-ring::before,
+.guide-ring::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1.5px rgba(217, 180, 90, 0.21), 0 0 26px rgba(217, 180, 90, 0.12);
+  opacity: 0;
+  animation: guide-glow-half 1.6s infinite;
+}
+
+.guide-ring::after {
+  box-shadow: 0 0 0 3px rgba(217, 180, 90, 0.16), 0 0 25px rgba(217, 180, 90, 0.27);
+  animation-name: guide-glow-full;
 }
 
 .guide-ring--nudge {
-  animation:
-    guide-nudge 0.4s ease-in-out 1,
-    guide-pulse 1.6s ease-in-out 0.4s infinite;
+  animation: guide-nudge 0.4s ease-in-out 1;
 }
 
-@keyframes guide-pulse {
+.guide-ring--nudge::before,
+.guide-ring--nudge::after {
+  animation-delay: 0.4s;
+}
+
+@keyframes guide-glow-half {
+  0%,
+  50%,
+  100% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.42, 0, 0.71, 0.5);
+  }
+
+  25%,
+  75% {
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.29, 0.5, 0.58, 1);
+  }
+}
+
+@keyframes guide-glow-full {
+  0%,
+  25% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.29, 0.5, 0.58, 1);
+  }
+
   50% {
-    box-shadow: 0 0 0 7px rgba(217, 180, 90, 0.18), 0 0 26px rgba(217, 180, 90, 0.7);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.42, 0, 0.71, 0.5);
+  }
+
+  75%,
+  100% {
+    opacity: 0;
   }
 }
 
@@ -10061,8 +10112,9 @@ a.camp-level-button {
 .calm .camp-smoke,
 .calm .settlement-torch-glow,
 .calm .settlement-torch-flame,
-.calm .guide-ring,
 .calm .guide-ring--nudge,
+.calm .guide-ring::before,
+.calm .guide-ring::after,
 .calm .guide-note .sprite--narrator,
 .calm .quest-chest--ready .quest-chest-art,
 .calm .reorder-ghost,
