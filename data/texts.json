@@ -283,6 +283,7 @@
   "statPointsGained": ["Zdobyto wolne punkty statystyk: +{points}"],
   "statPointsWaiting": ["Zdobyto wolne punkty statystyk: +{points} (rozdasz je od poziomu {unlockLevel})"],
   "statPointsAuto": ["Zdobyto punkty statystyk: +{points}. Rozdały się same według klasy."],
+  "classStatsGained": ["Klasa dodała Ci: {stats}"],
   "timePointsGained": ["Zdobyto Punkty Czasu: +{time}"],
   "levelHeal": ["Awansowałeś. Twoje HP i Mana odnowiły się."],
   "levelHealFemale": ["Awansowałaś. Twoje HP i Mana odnowiły się."],

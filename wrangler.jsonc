@@ -132,6 +132,13 @@
     // "on": comments under the bigger changes of "Co nowego?" (src/server/
     // news.js; 3169–3172). Without it the changes are only rated.
     "NEWS_COMMENTS": "on",
+    // "on": the class gives its two main statistics and the player the rest
+    // (src/server/stat-points.js; DECISIONS.md, „Rozdawanie punktów od
+    // nowa”): every character gives its points anew
+    // before anything else, and for two weeks from the moment it is first on
+    // the Zaklinaczka changes affixes of other classes' stats free (3338).
+    // Off until the balance goes out with it.
+    "STATS_BY_HAND": "off",
     // "on": the Oblężenie's tutorial with its clips from the game
     // (src/client/siege-tutorial.js; the author's 1444 and 1445), in the
     // game from version 0.6.17.
@@ -314,6 +321,8 @@
         // The condensed screens of the Eksploracja, as in the game.
         "EXPLORE_COMPACT": "on",
         "NEWS_COMMENTS": "on",
+        // The statistics given by the players, off as in the game.
+        "STATS_BY_HAND": "off",
         // The Oblężenie's tutorial, as in the game (1444, 1445).
         "SIEGE_TUTORIAL": "on",
         // The effects of the Oblężenia and the Podbój, as in the game

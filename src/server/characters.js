@@ -69,6 +69,13 @@ import {
   fireTrade,
   fireUnitsMade,
   freePoints,
+  earnedPoints,
+  autoPointsOf,
+  mainStatsOf,
+  ownStatsOf,
+  pointsMissing,
+  pointValues,
+  statSentence,
   gainedTimePoints,
   goodStock,
   standingRewardsDue,
@@ -173,7 +180,8 @@ import { relationTo } from './community.js';
 import { content, contentIn } from './content.js';
 import { achievementsWaiting, featGains, titleText } from './achievements.js';
 import { favoriteIds } from './favorites.js';
-import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, weeksOn } from './features.js';
+import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, statsByHandOn, weeksOn } from './features.js';
+import { anewJson, anewState, givenAnew, newPoints, pointsJson, pointsOf, settleStatPoints } from './stat-points.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { questContentHere } from './parlour.js';
@@ -527,6 +535,7 @@ export async function settleCharacter(db, player, now) {
   await settleTable(db, player, now);
   await settleQuests(db, player, now);
   await settleDiscoveries(db, player, now);
+  await settleStatPoints(db, player, now, () => engineCharacter(player.row));
 }
 
 // The Encyklopedia's record with what the character holds now: its items,
@@ -1398,12 +1407,6 @@ export function workOf(player, avatar) {
   };
 }
 
-// The stat points as stored, only those of known stats in whole numbers, so
-// whatever else a request might once have stored counts for nothing (the
-// code review).
-const statPoints = (stored) =>
-  Object.fromEntries(Object.entries(stored ?? {}).filter(([stat, value]) => Object.hasOwn(content().statsById, stat) && Number.isInteger(value)));
-
 // The place a character opened early in the Sala prób (trial-hall.js;
 // the author's 620 B), or null.
 export function earlyAreaOf(row) {
@@ -1445,6 +1448,7 @@ export function coreOf(row) {
 export const lookOfRow = (row) => wornLook(JSON.parse(row.cosmetics ?? '{}'), { classId: row.class_id, evolution: row.evolution ?? null }, content());
 
 export function engineCharacter(row) {
+  const { points, more, byClass } = pointsOf(row);
   const { outfit, form } = row.cosmetics ? lookOfRow(row) : { outfit: null, form: null };
   // The Rdzeń's Artefakty and its gem work in the character's fights and
   // stats (core.js in the engine), where the Labirynt is on.
@@ -1458,9 +1462,10 @@ export function engineCharacter(row) {
     xp: row.xp,
     classLevel: row.class_level,
     classXp: row.class_xp,
-    points: statPoints(JSON.parse(row.points)),
-    // Free stat points an event gave beyond those of the levels.
-    bonusPoints: row.bonus_points ?? 0,
+    points,
+    // Free stat points an event gave beyond those of the levels, and those
+    // the change of the rule left missing (stat-points.js).
+    bonusPoints: (row.bonus_points ?? 0) + (more ?? 0),
     position: row.position,
     appearance: row.appearance,
     skin: row.skin ?? content().defaultSkin,
@@ -1481,11 +1486,15 @@ export function engineCharacter(row) {
   // the class's path as soon as it has them, as "Rozdaj według klasy" would
   // spread them, in every fight and on every screen: kept with the
   // character only when the mode is switched (setSimpleMode).
-  // The report's lines then say so (levelUpMessages in hunt.js).
-  if (simpleOn(row)) {
-    character.simple = true;
-    if (freePoints(character, content()) > 0) character.points = autoDistribute(character, content());
-  }
+  // The report's lines then say so (levelUpMessages in hunt.js). So do they
+  // with „Rozdawaj punkty automatycznie” (autoPointsOn).
+  const simple = simpleOn(row);
+  if (simple) character.simple = true;
+  else if (autoPointsOn(row)) character.autoPoints = true;
+  // A character that has not given its points anew yet counts with all of
+  // them spread by its class (stat-points.js).
+  if (byClass) character.bonusPoints += pointsMissing(character, content());
+  if ((simple || character.autoPoints || byClass) && freePoints(character, content()) > 0) character.points = autoDistribute(character, content());
   return character;
 }
 
@@ -1493,6 +1502,10 @@ export function engineCharacter(row) {
 // changes one: `simple`, the simplified mode (Ustawienia, 1693 A).
 export const prefsOf = (row) => JSON.parse(row.prefs ?? '{}');
 export const simpleOn = (row) => prefsOf(row).simple === true;
+// „Rozdawaj punkty automatycznie” on the Statystyki, where the players give
+// the points by hand (`autoPoints`; stat-points.js): the free points go out by
+// the class after every level, as in the simplified mode.
+export const autoPointsOn = (row) => statsByHandOn() && prefsOf(row).autoPoints === true;
 
 // What only the simplified mode offers („Załóż najlepsze”, #287).
 export function requireSimple(player) {
@@ -2163,6 +2176,41 @@ function countedStat(id, moved) {
   };
 }
 
+// The points given by the player as the page shows them: `each`, the points a
+// character level gives; `auto`, whether they go out by the class by
+// themselves; every stat, the class's own first (`own`, the main ones with
+// `main`): what the class gives of a main one (`fixed`), what the player gave
+// before (`had`), its share of the suggested spread and what it does for this
+// character; and `anew`, the points to give anew before anything else: when
+// ('now', 'loot' once the loot is collected, 'trip' once the exploration is
+// over) and how many.
+function givingView(player, character, sources, now) {
+  const { row } = player;
+  const game = content();
+  const state = anewState(row, player.activity, now);
+  const waits = state !== null && state !== 'quiet';
+  const main = mainStatsOf(character, game);
+  const shares = autoPointsOf(gearKey(character.classId, character.evolution, game), game);
+  const own = ownStatsOf(character, game);
+  const suggested = game.statIds.filter((id) => shares[id] > 0 && !main.includes(id)).sort((a, b) => shares[b] - shares[a]);
+  const order = [...new Set([...main, ...suggested, ...own, ...game.statIds])];
+  return {
+    each: pointSources({ level: 2, classLevel: 1 }, game).character,
+    auto: autoPointsOn(row),
+    stats: order.map((id) => ({
+      id,
+      accusative: game.statsById[id].accusative,
+      text: statSentence(id, character, game),
+      own: own.includes(id),
+      main: main.includes(id),
+      share: shares[id] ?? 0,
+      fixed: main.includes(id) ? sources[id].class : 0,
+      had: waits ? 0 : (character.points[id] ?? 0),
+    })),
+    anew: waits ? { when: state, points: earnedPoints(character, game) } : null,
+  };
+}
+
 export function characterView(player, now) {
   const { row, items, activity } = player;
   // With the Bractwa module (#366) what waits on the Teren Bractw and what
@@ -2427,7 +2475,7 @@ export function characterView(player, now) {
     // off at first.
     simpleMode: simple,
     // The Umiejętności tab: the choices, the skills learned and the Skill Points.
-    skills: skillsView(character, content(), values.mana),
+    skills: skillsView(character, content(), values.mana, values.wisdomForce, 1 + values.critPower),
     // The evolution taken, or the two to choose from at class level 50.
     evolution: evolutionPanel(character, content()),
     // On the test version, a test evolution can be undone (evolutions.js).
@@ -2435,8 +2483,8 @@ export function characterView(player, now) {
     // The free reset of the stat points after an evolution, while the player
     // has not decided: all the points there will be to give out again, from
     // the character's levels, the class's levels and events.
-    evolutionReset: row.evolution_reset && spent > 0 ? pointSources(character, content()) : null,
-    canResetPoints: (row.level <= content().balance.progression.freeResetMaxLevel || (row.oblivion_scrolls ?? 0) > 0) && spent > 0,
+    evolutionReset: row.evolution_reset && spent > 0 && givenAnew(row) ? pointSources(character, content()) : null,
+    canResetPoints: givenAnew(row) && (row.level <= content().balance.progression.freeResetMaxLevel || (row.oblivion_scrolls ?? 0) > 0) && spent > 0,
     // The Zwoje Niepamięci it holds (989): each resets the points once, free,
     // past the level of the free reset; `resetWithScroll`, whether "Wyzeruj
     // punkty" takes one now.
@@ -2451,6 +2499,9 @@ export function characterView(player, now) {
       gives: shares[stat.id],
       ...countedStat(stat.id, moved),
     })),
+    // Where the players give the points by hand (stat-points.js): what the
+    // sliders and the Statystyki show of them.
+    ...(statsByHandOn() && { giving: givingView(player, character, sources, now) }),
     combat: {
       damage: `${values.damageMin}–${values.damageMax}`,
       damageKind: weapon.category === 'physical' ? t('fizyczne') : t('magiczne, {element}', { element: content().elementsById[weapon.element].name }),
@@ -2673,7 +2724,7 @@ const profileStats = (/** @type {any} */ view) => {
     maxMana: combat.maxMana,
     damage: combat.damage,
     damageKind: combat.damageKind,
-    armor: { total: armor.total, equipment: armor.equipment, endurance: armor.endurance, trait: armor.trait, core: armor.core },
+    armor: { total: armor.total, equipment: armor.equipment, endurance: armor.endurance, will: armor.will, trait: armor.trait, core: armor.core },
     magicResist: magicResist.total,
     dodge: dodge.chance,
     crit: crit.chance,
@@ -2913,13 +2964,13 @@ export async function createCharacter(context) {
       // character over the limit.
       db
         .prepare(
-          `INSERT INTO characters (user_id, role, name, name_key, class_id, appearance, skin, position, hp, hp_at, created_at, gold, resources, time_points, time_points_at, tutorial, system_points)
-           SELECT ?, 'player', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', (SELECT system_points_waiting FROM users WHERE id = ?)
+          `INSERT INTO characters (user_id, role, name, name_key, class_id, appearance, skin, position, hp, hp_at, created_at, gold, resources, time_points, time_points_at, points, tutorial, system_points)
+           SELECT ?, 'player', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', (SELECT system_points_waiting FROM users WHERE id = ?)
            WHERE (SELECT COUNT(*) FROM characters WHERE user_id = ? AND ${OWN_CHARACTERS}) < ?`,
         )
         .bind(
           session.userId, name, nameKey(name), cls.id, appearance, skin, cls.position, hp, now, now,
-          supply.gold, JSON.stringify(supply.resources), content().balance.timePoints.start, now, session.userId, session.userId, max,
+          supply.gold, JSON.stringify(supply.resources), content().balance.timePoints.start, now, newPoints(), session.userId, session.userId, max,
         ),
       db.prepare("UPDATE users SET system_points_waiting = 0 WHERE id = ? AND EXISTS (SELECT 1 FROM characters WHERE user_id = ? AND role = 'player')").bind(session.userId, session.userId),
     ], full);
@@ -3251,37 +3302,100 @@ export function characterRemoval(db, id, now) {
 }
 
 // `scroll`: a Zwój Niepamięci goes with it (989), only while there is one.
-async function savePoints(context, player, points, { scroll = false } = {}) {
+// `prefs`: its small settings changed with it (setAutoPoints).
+async function savePoints(context, player, points, { scroll = false, prefs = null } = {}) {
+  const kept = pointsJson(player.row, points);
   const result = await context.env.DB.prepare(
-    `UPDATE characters SET points = ?, ${scroll ? 'oblivion_scrolls = oblivion_scrolls - 1, ' : ''}version = version + 1 WHERE id = ? AND version = ?${scroll ? ' AND oblivion_scrolls > 0' : ''}`,
+    `UPDATE characters SET points = ?, ${scroll ? 'oblivion_scrolls = oblivion_scrolls - 1, ' : ''}${prefs ? 'prefs = ?, ' : ''}version = version + 1 WHERE id = ? AND version = ?${scroll ? ' AND oblivion_scrolls > 0' : ''}`,
   )
-    .bind(JSON.stringify(points), player.row.id, player.row.version)
+    .bind(kept, ...(prefs ? [prefs] : []), player.row.id, player.row.version)
     .run();
   if (result.meta.changes !== 1) {
     throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
   }
   const updated = {
     ...player,
-    row: { ...player.row, points: JSON.stringify(points), version: player.row.version + 1, ...(scroll && { oblivion_scrolls: player.row.oblivion_scrolls - 1 }) },
+    row: { ...player.row, points: kept, version: player.row.version + 1, ...(prefs && { prefs }), ...(scroll && { oblivion_scrolls: player.row.oblivion_scrolls - 1 }) },
   };
   return json({ character: characterView(updated, context.now) });
 }
 
-export async function spendPoints(context) {
-  const { player } = await requireBuildPlayer(context);
-  const body = await readJson(context.request);
-  const added = body.points;
+// The points a request gives, { stat: whole number }, with their sum, or a
+// refusal.
+function pointsAsked(body) {
+  const added = body?.points;
   const invalid = new ApiError(400, 'invalid_points', 'Nieprawidłowy podział punktów.');
   if (added === null || typeof added !== 'object' || Array.isArray(added)) throw invalid;
+  let total = 0;
+  for (const [stat, value] of Object.entries(added)) {
+    if (!Object.hasOwn(content().statsById, stat) || !Number.isSafeInteger(value) || value < 0) throw invalid;
+    total += value;
+  }
+  return { added, total, invalid };
+}
+
+// POST /api/character/points/anew { points } or { auto: true }: all the
+// points given anew, once, on the day the players began to give them by hand
+// (stat-points.js): every one of them, by the sliders or by the class
+// („Rozdaj według klasy”). Kept beside the old ones, which an exploration
+// begun before the change still counts (hunts.js). The free reset an
+// evolution left waiting is this one.
+export async function givePointsAnew(context) {
+  if (!statsByHandOn()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  const { player } = await requirePlayer(context);
+  const body = await readJson(context.request);
+  const { row } = player;
+  const state = anewState(row, player.activity, context.now);
+  if (state === null || state === 'quiet') throw new ApiError(409, 'points_given', 'Te punkty są już rozdane.');
+  if (state !== 'now') throw new ApiError(409, state === 'loot' ? 'loot_first' : 'busy', state === 'loot' ? 'Najpierw odbierz łupy z wyprawy, a potem rozdaj punkty na nowo.' : 'Punkty rozdasz na nowo po tej wyprawie.');
+  const character = engineCharacter(row);
+  let points;
+  if (body?.auto === true) points = character.points;
+  else {
+    const { added, total } = pointsAsked(body);
+    const pool = earnedPoints(character, content());
+    if (total > pool) throw new ApiError(400, 'not_enough_points', 'Nie masz tylu wolnych punktów.');
+    if (total < pool) throw new ApiError(400, 'points_left', 'Najpierw rozdaj wszystkie punkty.');
+    points = Object.fromEntries(Object.entries(added).filter(([, value]) => value > 0));
+  }
+  const kept = anewJson(row, character, points, context.now);
+  const result = await context.env.DB.prepare(
+    "UPDATE characters SET points = ?, evolution_reset = 0, version = version + 1 WHERE id = ? AND version = ? AND json_extract(points, '$.anew') IS NULL AND NOT EXISTS (SELECT 1 FROM activities WHERE character_id = ? AND kind = 'hunt')",
+  )
+    .bind(kept, row.id, row.version, row.id)
+    .run();
+  if (result.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
+  return json({ character: characterView({ ...player, row: { ...row, points: kept, evolution_reset: 0, version: row.version + 1 } }, context.now) });
+}
+
+// POST /api/character/points/auto-always { on }: „Rozdawaj punkty
+// automatycznie” on the Statystyki (autoPointsOn), kept with the character.
+// Switched either way the points stay where they went, as with the
+// simplified mode (setSimpleMode).
+export async function setAutoPoints(context) {
+  if (!statsByHandOn()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  const { player } = await requirePlayer(context);
+  const body = await readJson(context.request);
+  if (typeof body?.on !== 'boolean') throw new ApiError(400, 'invalid_settings', 'Nieprawidłowe ustawienie.');
+  const { row } = player;
+  if (body.on === autoPointsOn(row)) return json({ character: characterView(player, context.now) });
+  if (body.on && freePoints(engineCharacter(row), content()) > 0) requireNotExploring(player, context.now);
+  const prefs = JSON.stringify({ ...prefsOf(row), autoPoints: body.on });
+  // With the switch turned on or still on, as it counts: by the class.
+  const { points } = engineCharacter(body.on ? { ...row, prefs } : row);
+  if (givenAnew(row)) return savePoints(context, player, points, { prefs });
+  const result = await context.env.DB.prepare('UPDATE characters SET prefs = ?, version = version + 1 WHERE id = ? AND version = ?').bind(prefs, row.id, row.version).run();
+  if (result.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
+  return json({ character: characterView({ ...player, row: { ...row, prefs, version: row.version + 1 } }, context.now) });
+}
+
+export async function spendPoints(context) {
+  const { player } = await requireBuildPlayer(context);
+  const { added, total, invalid } = pointsAsked(await readJson(context.request));
 
   const character = engineCharacter(player.row);
   const points = { ...character.points };
-  let total = 0;
-  for (const [stat, value] of Object.entries(added)) {
-    if (!content().statsById[stat] || !Number.isInteger(value) || value < 0) throw invalid;
-    if (value > 0) points[stat] = (points[stat] ?? 0) + value;
-    total += value;
-  }
+  for (const [stat, value] of Object.entries(added)) if (value > 0) points[stat] = (points[stat] ?? 0) + value;
   if (total === 0) throw invalid;
   if (!(total <= freePoints(character, content()))) {
     throw new ApiError(400, 'not_enough_points', 'Nie masz tylu wolnych punktów.');
@@ -3293,22 +3407,33 @@ export async function spendPoints(context) {
 // stats screen and not given yet would add, for each stat on its own
 // (pointGains in the engine), in the keys of a stat's `gives`. Nothing is
 // saved; points the character no longer has are refused as by "Zatwierdź".
+// Where the players give the points by hand also `values`, the HP, the
+// damage, the armour (and the mana) with them, for the sliders' foot.
 export async function previewPoints(context) {
   const { player } = await requirePlayer(context);
   const body = await readJson(context.request);
-  const added = body.points;
-  const invalid = new ApiError(400, 'invalid_points', 'Nieprawidłowy podział punktów.');
-  if (added === null || typeof added !== 'object' || Array.isArray(added)) throw invalid;
-  const character = engineCharacter(player.row);
-  let total = 0;
-  for (const [stat, value] of Object.entries(added)) {
-    if (!content().statsById[stat] || !Number.isInteger(value) || value < 0) throw invalid;
-    total += value;
-  }
-  if (!(total <= freePoints(character, content()))) {
+  const { added, total } = pointsAsked(body);
+  const { row } = player;
+  const equipped = equippedItems(player);
+  const state = anewState(row, player.activity, context.now);
+  const anew = state !== null && state !== 'quiet';
+  const character = engineCharacter(row);
+  // The points given anew start from none.
+  const base = anew ? { ...character, points: {} } : character;
+  if (!(total <= freePoints(base, content()))) {
     throw new ApiError(400, 'not_enough_points', 'Nie masz tylu wolnych punktów.');
   }
-  return json({ gains: pointGains(character, equippedItems(player), added, content()) });
+  if (!statsByHandOn()) return json({ gains: pointGains(base, equipped, added, content()) });
+  // The sliders' numbers with the points chosen, beside those of now
+  // (pointValues in the engine): of a character that gives them anew, those
+  // of the spread by its class, by which it counts until then.
+  const points = { ...base.points };
+  for (const [stat, value] of Object.entries(added)) points[stat] = (points[stat] ?? 0) + value;
+  const from = pointValues(character, equipped, content());
+  // The mana where Mądrość is one of the class's own.
+  const wise = ownStatsOf(character, content()).includes('wisdom');
+  const to = pointValues({ ...base, points }, equipped, content()).filter((one) => one.id !== 'mana' || wise);
+  return json({ values: to.map((one) => ({ ...one, from: from.find((other) => other.id === one.id)?.value ?? one.value })), ...(!anew && { gains: pointGains(base, equipped, added, content()) }) });
 }
 
 export async function autoPoints(context) {
@@ -3332,7 +3457,10 @@ export async function resetPoints(context) {
       `Darmowe zerowanie punktów jest dostępne do poziomu ${content().balance.progression.freeResetMaxLevel}. Na wyższych poziomach do zerowania potrzebny jest Zwój Niepamięci.`,
     );
   }
-  return savePoints(context, player, {}, { scroll: !free });
+  // With „Rozdawaj punkty automatycznie” on they would go out again at once:
+  // who takes them back gives them by hand.
+  const prefs = autoPointsOn(player.row) ? JSON.stringify({ ...prefsOf(player.row), autoPoints: false }) : null;
+  return savePoints(context, player, {}, { scroll: !free, prefs });
 }
 
 // Counts of Moc for many items at once, for `who`: the character ('me') or one
@@ -3405,7 +3533,7 @@ export async function setSimpleMode(context) {
   const raw = engineCharacter({ ...row, prefs: JSON.stringify({ ...prefsOf(row), simple: false }) });
   const free = freePoints(raw, content()) > 0;
   if (body.on && free) requireNotExploring(player, context.now);
-  const points = free && (body.on || simpleOn(row)) ? JSON.stringify(autoDistribute(raw, content())) : null;
+  const points = free && (body.on || simpleOn(row)) ? pointsJson(row, autoDistribute(raw, content())) : null;
   const prefs = JSON.stringify({ ...prefsOf(row), simple: body.on });
   const result = await context.env.DB.prepare(`UPDATE characters SET prefs = ?, ${points ? 'points = ?, ' : ''}version = version + 1 WHERE id = ? AND version = ?`)
     .bind(prefs, ...(points ? [points] : []), row.id, row.version)

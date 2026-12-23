@@ -16,17 +16,19 @@ import { content } from './helpers/content.js';
 const FRESH = 146; // the 290 points back and the first class level's two
 const BEFORE = {
   'navia-legion': { hp: 0.5616, power: 2.8246, dotPower: 0.518 },
-  'navia-mist': { power: 2.7445, dotPower: 0.4831, drain: 0.2078 },
+  // Mgła Nawii's since the balance of all the forms (22.12.2026; 2.7445,
+  // 0.4831 and 0.2078 before): twice as strong, with the Legion as it was.
+  'navia-mist': { power: 5.8485, dotPower: 1.4621, drain: 0.2674 },
 };
 
-test('Legion Nawii and Mgła Nawii: as before fresh after the evolution, at the top at most a tenth more', () => {
+test('Legion Nawii as before fresh after the evolution, Mgła Nawii as set on 22.12.2026, both at the top at most a tenth more', () => {
   for (const [id, numbers] of Object.entries(BEFORE)) {
     const skill = content.skillsById[id];
     const fresh = skillParams(skill, FRESH, content);
     const top = skillParams(skill, skill.maxLevel ?? 195, content);
     const first = skillParams(skill, 1, content);
     for (const [key, value] of Object.entries(numbers)) {
-      assert.ok(Math.abs(fresh[key] - value) / value < 0.005, `${id} ${key} fresh: ${fresh[key]} (before #526: ${value})`);
+      assert.ok(Math.abs(fresh[key] - value) / value < 0.005, `${id} ${key} fresh: ${fresh[key]} (set: ${value})`);
       assert.ok(top[key] <= fresh[key] * 1.1, `${id} ${key} at the top: ${top[key]}, fresh ${fresh[key]}`);
       assert.ok(first[key] >= top[key] * 0.6, `${id} ${key} grows evenly: ${first[key]} at level 1, ${top[key]} at the top`);
     }

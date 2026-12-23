@@ -77,20 +77,24 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     assert.equal(licz.character.evolution, 'lich');
     assert.ok(licz.character.skills['army-of-dead'] > 0);
     assert.equal(rival.character.evolution, 'horde-slayer');
-    assert.equal(army.cooldown, 8);
-    assert.equal(army.params.turns, 6);
+    // As the Król Nawii's Legion since 22.12.2026 (8 and 6 until then).
+    assert.equal(army.cooldown, 10);
+    assert.equal(army.params.turns, 5);
   });
 
-  test('a longer duel: the Licz calls its knight on its first move and again each time Armia umarłych is ready, 8 of its moves later, while its mana lasts', () => {
+  test('a longer duel: the Licz calls its knight on its first move and again each time Armia umarłych is ready, 10 of its moves later, while its mana lasts', () => {
     const duel = arenaDuel({ attacker: licz, defender: rival, seed: 'licz-1' }, content);
     const { events } = duel.fight;
     const times = ownMoves(events, 'a0');
     const calls = callsOf(events, 'a0', 'army-of-dead');
     const falls = fallsOf(events, 'a0', 'army-of-dead');
-    // Called on the Licz's first move and again on every 8th move after it.
+    // Called on the Licz's first move and again on every 10th move after it.
+    // (How many times depends on how long this duel lasts: three since the
+    // review of all forms, 22.12.2026, four before it.)
+    assert.ok(calls.length >= 3, `${calls.length} calls`);
     assert.deepEqual(
       calls.map((call) => times.indexOf(call.t)),
-      [0, 8, 16, 24],
+      calls.map((_, index) => army.cooldown * index),
     );
     // The knight has its whole share of the HP on the Licz's card, as its
     // skill says (1271 B, 1495 A, #491), though the Licz fights with the HP
@@ -118,7 +122,7 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     assert.ok(calls.at(-1).mana.a0 < start / 2, JSON.stringify({ start, left: calls.at(-1).mana.a0 }));
   });
 
-  test('in every duel, attacking and defending, the Licz calls its knight on its moves 0, 8, 16… while its mana lasts, and never while it stands', () => {
+  test('in every duel, attacking and defending, the Licz calls its knight on its moves 0, 10, 20… while its mana lasts, and never while it stands', () => {
     let again = 0;
     let once = 0;
     for (let seed = 0; seed < 12; seed++) {
@@ -159,13 +163,14 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     // with its seventh, so these two go here. Since 0.7.27 (the Licz's
     // skills ×0.9 again, the Pogromca Hord's ×1.1) the poison ends none of
     // its duels against the Pogromca Hord, so the rival here is an Awatar
-    // Żywiołów, whom it ends in 10 of 32 duels.
-    const mage = fighter('mage', LEVEL, 1, null, 'Rywal');
-    assert.equal(mage.character.evolution, 'elemental-avatar');
+    // Żywiołów, whom it ends in 10 of 32 duels. Since the balance of all the
+    // forms (22.12.2026) it ends none of those, so the rival is a Bogobójca.
+    const rival = fighter('shadow', LEVEL, 1, null, 'Rywal');
+    assert.equal(rival.character.evolution, 'godslayer');
     let raised = 0;
-    for (const side of [fighter('shadow', LEVEL, 5, 'poisoned-blade', 'Licz'), fighter('shadow', LEVEL, 6, 'poisoned-blade', 'Licz')]) {
+    for (const side of [fighter('shadow', LEVEL, 2, 'poisoned-blade', 'Licz'), fighter('shadow', LEVEL, 7, 'poisoned-blade', 'Licz')]) {
       for (let seed = 0; seed < 16; seed++) {
-        const { events } = arenaDuel({ attacker: side, defender: mage, seed: `licz-${seed}` }, content).fight;
+        const { events } = arenaDuel({ attacker: side, defender: rival, seed: `licz-${seed}` }, content).fight;
         const at = events.findIndex((event) => event.kind === 'summon' && event.skill === 'risen');
         if (at < 0) continue;
         raised += 1;
@@ -188,7 +193,7 @@ describe('the Cesarz Nawii in the Arena: Wieczny legion', () => {
     assert.equal(foe.character.evolution, 'unstoppable');
     let returns = 0;
     let late = 0;
-    for (let seed = 0; seed < 8; seed++) {
+    for (let seed = 0; seed < 32; seed++) {
       const { events } = arenaDuel({ attacker: cesarz, defender: foe, seed: `cesarz-${seed}` }, content).fight;
       const moves = movesOf(events, 'a0');
       const times = moves.map((move) => move.t);

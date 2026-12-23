@@ -223,7 +223,7 @@ export function runningPage(parts) {
     'section',
     { class: 'card ex-card ex-running' },
     parts.scene,
-    h('div', { class: 'ex-body' }, h('div', { class: 'ex-time' }, parts.countdown, h('p', { class: 'ex-caption', text: parts.ready })), parts.bar, parts.poster, last, parts.intro && parts.skip, squares([skip, details, back])),
+    h('div', { class: 'ex-body' }, h('div', { class: 'ex-time' }, parts.countdown, h('p', { class: 'ex-caption', text: parts.ready })), parts.bar, parts.points, parts.poster, last, parts.intro && parts.skip, squares([skip, details, back])),
     [newsBox, detailsBox, skipBox].filter(Boolean).map((box) => box.element),
   );
   return {
@@ -244,4 +244,4 @@ export function runningPage(parts) {
 
 // The exploration over, its report waiting: the place's still picture and
 // one button.
-export const finishedPage = (areaId, text, claim) => h('section', { class: 'card ex-card ex-finished' }, split(placeScene(areaId), h('div', { class: 'ex-body' }, h('p', { class: 'ex-caption ex-caption--large', text }), claim)));
+export const finishedPage = (areaId, text, claim, more = null) => h('section', { class: 'card ex-card ex-finished' }, split(placeScene(areaId), h('div', { class: 'ex-body' }, h('p', { class: 'ex-caption ex-caption--large', text }), claim, more)));

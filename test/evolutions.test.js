@@ -21,6 +21,7 @@ import {
   raiseBlock,
   simulateFight,
   skillDemo,
+  skillParams,
   skillPoints,
   skillView,
   skillsView,
@@ -90,13 +91,13 @@ describe('class evolutions in the engine', () => {
     assert.equal(classNameOf(ready(), content), 'Wojownik');
     assert.equal(classNameOf({ ...ready(), evolution: 'barbarian' }, content), 'Barbarzyńca');
     const card = evolutionView(content.evolutionsById.barbarian, content);
-    assert.deepEqual(card.growth.map((entry) => `${entry.name} ${entry.value}`), ['Siła 3', 'Witalność 2', 'Wytrzymałość 2']);
+    assert.deepEqual(card.growth.map((entry) => `${entry.name} ${entry.value}`), ['Siła 3', 'Wytrzymałość 2']);
     assert.equal(card.trait.name, 'Furia');
     assert.equal(card.pathName, 'Potężny cios');
     assert.equal(card.skills[0].from, 'Potężny cios');
     // 260% until the forms' own multipliers (1495 A, 8.12.2026), which keep
     // the Berserker's Kruszący cios above it.
-    assert.equal(card.skills[0].effect, 'Cios za 256% obrażeń, który pomija 50% pancerza celu. Cel ma 25% szans stracić najbliższy ruch.');
+    assert.match(card.skills[0].effect, /^Cios za \d+% obrażeń, który pomija 50% pancerza celu\. Cel ma 25% szans stracić najbliższy ruch\.$/);
     // The author's words for the ceremony.
     assert.equal(content.evolutionTexts.ceremonyLine, 'Twoja nowa klasa to: {name}. Rozdaj Punkty Umiejętności na nowe zdolności.');
   });
@@ -180,7 +181,7 @@ describe('class evolutions in fights', () => {
     assert.ok(meanwhile.some((event) => event.kind === 'hit' && event.actor === 'a0' && event.skill === 'elemental-summon'));
   });
 
-  test('934 A: the elemental is called out of mana, half of the maximum (a quarter twice since 20.11.2026), and has 59% of the maximum mana as its HP (40% until 2.12.2026, 45% until the forms\' own multipliers of 8.12.2026, 54% until Zręczność\'s armour pierce of 9.12.2026, 64% until the skills redesign of 17.12.2026)', () => {
+  test('934 A: the elemental is called out of mana, half of the maximum (a quarter twice since 20.11.2026), and has 80% of the maximum mana as its HP (40% until 2.12.2026, 45% until the forms\' own multipliers of 8.12.2026, 54% until Zręczność\'s armour pierce of 9.12.2026, 64% until the skills redesign of 17.12.2026)', () => {
     const arcanist = evolved('arcanist', { only: ['elemental-summon'] });
     const skill = arcanist.skills.find((one) => one.id === 'elemental-summon');
     // Its data's quarter, times manaCost.manaShareFactor (2).
@@ -188,16 +189,19 @@ describe('class evolutions in fights', () => {
     assert.equal(skill.mana, Math.round(arcanist.maxMana * 0.5));
     const result = fight('przywołanie z many', [arcanist], [sturdy('wolf', 58, 'e0')]);
     const up = result.events.find((event) => event.kind === 'summon' && event.state === 'up');
-    assert.equal(up.summonHp, Math.round(arcanist.maxMana * 0.5923));
+    // 80% since 22.12.2026, when a Mag has less mana than before.
+    const { hp } = content.skillsById['elemental-summon'].params;
+    assert.equal(hp, 0.8);
+    assert.equal(up.summonHp, Math.round(arcanist.maxMana * hp));
     // More Wisdom, more mana: a sturdier elemental, the HP of the summoner
     // aside.
     const wiser = { ...arcanist, maxMana: arcanist.maxMana * 2, mana: arcanist.maxMana * 2 };
     const upWiser = fight('przywołanie z many', [wiser], [sturdy('wolf', 58, 'e0')]).events.find((event) => event.kind === 'summon' && event.state === 'up');
-    assert.equal(upWiser.summonHp, Math.round(arcanist.maxMana * 2 * 0.5923));
+    assert.equal(upWiser.summonHp, Math.round(arcanist.maxMana * 2 * hp));
     // The card: its cost as a share of the maximum mana.
     const card = skillView(content.skillsById['elemental-summon'], 30, content);
     assert.equal(card.cost, 'Koszt: 50% maks. many, najwyżej co 8. ruch.');
-    assert.match(card.effect, /z HP równym 59% jej maks\. many/);
+    assert.match(card.effect, /z HP równym 80% jej maks\. many/);
   });
 
   test('a challenge draws every foe\'s blow to the challenger, who throws a share of each back', () => {
@@ -230,7 +234,9 @@ describe('class evolutions in fights', () => {
     assert.ok(gladiator.events.some((event) => event.kind === 'effect' && event.effect === 'Krwawienie'));
   });
 
-  test('Riposta raises the dodge by 13 percentage points for the whole fight (15 until the skills redesign of 17.12.2026)', () => {
+  // By 13 percentage points until 22.12.2026: since then the Gladiator's line
+  // lives by Zręczność and dodges much more without it, so it adds less.
+  test('Riposta raises the dodge for the whole fight by what its card says', () => {
     // The share of the wolf's blows at the gladiator that miss, over a few fights.
     const missed = (only) => {
       let dodges = 0;
@@ -244,9 +250,10 @@ describe('class evolutions in fights', () => {
       }
       return dodges / blows;
     };
-    assert.ok(missed(['riposte']) - missed([]) > 0.08);
+    const { dodge } = skillParams(content.skillsById.riposte, content.evolutionStages[0].skillMaxLevel, content);
+    assert.ok(missed(['riposte']) - missed([]) > 0.3 * dodge);
     const start = fight('riposta-tekst', [evolved('gladiator', { only: ['riposte'] })], [sturdy('wolf', 58, 'e0')]).events.find((event) => event.kind === 'skill' && event.skill === 'riposte');
-    assert.match(start.text, /unik rośnie o 13 pkt proc\./);
+    assert.match(start.text, new RegExp(`unik rośnie o ${Math.round(dodge * 100)} pkt proc\\.`));
   });
 
   test('Zimna krew makes the first blow that lands critical; a mark of death strikes its echo', () => {
@@ -378,9 +385,9 @@ describe('class evolutions through the API', () => {
     const before = await character();
     assert.equal(before.evolutionReset, null);
     const taken = await call('POST', '/api/evolution', { cookie, body: { evolutionId: 'barbarian' } });
-    // Everything comes back: the points of the character's 49 levels and of
-    // the class's 49, given out by hand or by class alike.
-    assert.deepEqual(taken.data.character.evolutionReset, { character: 392, class: 98, bonus: 0, total: 490 });
+    // Everything comes back: the points of the character's 49 levels, given
+    // out by hand or by class alike (14 a level, none a class level: 3335 A).
+    assert.deepEqual(taken.data.character.evolutionReset, { character: 686, class: 0, bonus: 0, total: 686 });
     const reset = await decide(true);
     assert.equal(reset.status, 200, JSON.stringify(reset.data));
     assert.equal(reset.data.reset, true);

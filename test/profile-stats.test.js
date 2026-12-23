@@ -71,9 +71,10 @@ describe("a rival's numbers only in a fight (#473, #479)", () => {
     const { stats } = fight.enemies[0];
     const endurance = stats.attributes.find((stat) => stat.id === 'endurance');
     assert.equal(endurance.sources.professions, 2 * 19 * 8);
-    // The armour: its items' and its Wytrzymałość's, 3 for each point.
+    // The armour: its items' and its Wytrzymałość's, 3 for each point, and
+    // since 22.12.2026 its Wola's.
     assert.equal(stats.armor.endurance, endurance.total * 3);
-    assert.equal(stats.armor.total, stats.armor.equipment + stats.armor.endurance);
+    assert.equal(stats.armor.total, stats.armor.equipment + stats.armor.endurance + (stats.armor.will ?? 0));
 
     // Górnik watches his defence: from his side, Rywal's numbers among the
     // foes and his own among the allies.

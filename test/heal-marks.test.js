@@ -40,16 +40,21 @@ const firstUse = (evolutionId, skillId, share) => {
 };
 
 describe('the heals wait until they are not wasted (#508)', () => {
-  test('the big heals wait for someone below a quarter of the HP, and then heal at once', () => {
-    for (const [evolutionId, skillId] of [
-      ['healer', 'renewal'],
-      ['miracle-worker', 'great-renewal'],
-      ['saint', 'miraculous-healing'],
+  // Below a quarter of the HP until 22.12.2026, below 25 to 35% since (the
+  // balance of all the forms).
+  test('the big heals wait for someone below the mark their cards name, and then heal at once', () => {
+    for (const [evolutionId, skillId, mark] of [
+      ['healer', 'renewal', 0.25],
+      ['miracle-worker', 'great-renewal', 0.35],
+      ['saint', 'miraculous-healing', 0.35],
     ]) {
-      assert.equal(skill(skillId).params.below, 0.25, skillId);
-      // Below half the HP, where they went out before, nothing yet.
-      assert.equal(firstUse(evolutionId, skillId, 0.4), null, `${skillId} at 40% HP`);
-      assert.equal(firstUse(evolutionId, skillId, 0.3), null, `${skillId} at 30% HP`);
+      const { below } = skill(skillId).params;
+      assert.equal(below, mark, skillId);
+      // What it gives is mostly needed at its mark (the author, 16.12.2026:
+      // „leczenie marnowane”).
+      assert.ok((1 - below) / skillParams(skill(skillId), 200, content).heal > 0.5, `${skillId} mostly wasted`);
+      assert.equal(firstUse(evolutionId, skillId, below + 0.1), null, `${skillId} above its mark`);
+      assert.ok(firstUse(evolutionId, skillId, below - 0.05), `${skillId} below its mark`);
       assert.ok(firstUse(evolutionId, skillId, 0.2), `${skillId} at 20% HP`);
     }
   });

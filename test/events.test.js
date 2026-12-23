@@ -605,8 +605,7 @@ describe('events (API)', () => {
     // brought a level too), and the points spent before are 150 + 140.
     assert.equal((await (await db()).prepare('SELECT bonus_points FROM characters').first()).bonus_points, 1);
     const view = await character();
-    const perLevel = content.statIds.length;
-    assert.equal(view.freePoints, perLevel * (view.level - 1) + Math.floor(perLevel / 4) * (view.classLevel - 1) + 1 - 290);
+    assert.equal(view.freePoints, content.balance.statRule.pointsPerLevel * (view.level - 1) + 1 - 290);
     await eat('damage');
     assert.deepEqual(
       (await character()).buffs.map(({ kind, fights, bonus }) => ({ kind, fights, bonus })),

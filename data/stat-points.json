@@ -1,0 +1,20 @@
+{
+  "$comment": "Punkty statystyk, które rozdaje gracz (STATS_BY_HAND, src/engine/stat-points.js, src/server/stat-points.js; DECISIONS.md, „Rozdawanie punktów od nowa”). Ile punktów daje poziom i co daje klasa, mówią balance.json i `growth`; tu jest sama zmiana. `before`: ile dawała stara zasada (punkty za poziom postaci i klasy oraz suma statystyk z poziomu klasy na poziomach samej klasy i każdej kolejnej ewolucji), żeby nikt nie miał po zmianie mniej. `quietTo`: do tego poziomu postać, która nigdy nie rozdała punktów, nie widzi prośby. `freeReforgeDays`: tyle dni od zmiany każdy afiks statystyki spoza klasy można raz zmienić u Zaklinaczki za darmo (3338). `texts`: co daje statystyka, jednym zdaniem: `own` w klasie, `side` w klasie, która jej nie ma, `hits`, gdy bije nią inna broń niż zwykle, `quick`, gdy nie bije nią broń.",
+  "before": {
+    "level": 8,
+    "classLevel": 2,
+    "growth": { "warrior": [6, 7, 9, 11, 13, 15], "archer": [4, 5, 7, 9, 11, 13], "mage": [4, 5, 7, 9, 11, 13], "cleric": [4, 5, 7, 9, 11, 13], "shadow": [4, 5, 7, 9, 11, 13] }
+  },
+  "quietTo": 20,
+  "freeReforgeDays": 14,
+  "texts": {
+    "strength": { "own": "Mocniej bijesz mieczem i toporem.", "hits": "Mocniej bijesz swoją bronią.", "side": "Mały dodatek: trochę HP i zasobów z wypraw." },
+    "dexterity": { "own": "Mocniej bijesz sztyletem i łukiem, szybciej się ruszasz i częściej unikasz ciosów.", "quick": "Szybciej się ruszasz i częściej unikasz ciosów.", "side": "Mały dodatek: trochę uników." },
+    "vitality": { "own": "Masz więcej HP." },
+    "endurance": { "own": "Pancerz lepiej chroni Cię przed ciosami, a trochę też przed czarami. Daje też trochę HP." },
+    "intellect": { "own": "Mocniej bijesz kosturem i kropidłem.", "hits": "Mocniej bijesz swoją bronią.", "side": "Mały dodatek: trochę odporności na czary i doświadczenia profesji." },
+    "wisdom": { "own": "Twoje ciosy, leczenie i osłony są mocniejsze. Masz też więcej many." },
+    "perception": { "own": "Częściej i mocniej trafiasz krytycznie." },
+    "will": { "own": "Lepiej znosisz czary, ogłuszenia i trucizny, a trochę też ciosy. Daje też trochę HP." }
+  }
+}

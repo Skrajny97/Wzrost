@@ -331,9 +331,12 @@ describe('findings', () => {
     for (const [evolutionId, skillId] of [['assassin', 'execution'], ['kingslayer', 'beheading']]) {
       const skill = content.skillsById[skillId];
       const level = topLevel(skill, content);
-      const card = skillView(skill, level, content).effect;
-      const shown = Number(/razem (\d+)%/.exec(card)[1]);
       const { character, equipped } = fighter(evolutionId, { [skillId]: level }, 120, 150);
+      // As the server shows it (characters.js): since 22.12.2026 Percepcja
+      // strengthens the critical hits, so the card takes the character's own.
+      const values = engine.combatValues(character, equipped, content);
+      const card = skillView(skill, level, content, values.mana, values.wisdomForce, 1 + values.critPower).effect;
+      const shown = Number(/razem (\d+)%/.exec(card)[1]);
       const multiplier = extraValues(character, equipped, content).crit.multiplier;
       const dealt = Math.round(skillParams(skill, level, content).power * multiplier * 100);
       if (Math.abs(shown - dealt) > 1) wrong.push(`${skill.name}: the card says ${shown}%, the fight deals ${dealt}% (×${multiplier})`);

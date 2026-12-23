@@ -53,6 +53,7 @@ import {
   trackQuestsOn,
   trackUnknownOn,
 } from '../state.js';
+import { pointsTripLine } from '../stat-points.js';
 import { playSound } from '../sound.js';
 import { skipControl, timePoints } from '../time.js';
 import { formatWait, stableNote, stableWait } from '../stable.js';
@@ -856,11 +857,11 @@ export function mountCombat(container, { params, navigate }) {
             else open(answer.report);
           }),
       });
-      if (compactPages()) return h('div', { class: 'stack' }, finishedPage(activity.areaId ?? activity.regionId, `${t('Eksploracja zakończona: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) })}`, claim));
+      if (compactPages()) return h('div', { class: 'stack' }, finishedPage(activity.areaId ?? activity.regionId, `${t('Eksploracja zakończona: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) })}`, claim, pointsTripLine()));
       return h(
         'div',
         { class: 'stack' },
-        systemPanel(t('Eksploracja zakończona: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) }), t('Raport czeka na odbiór.'), claim),
+        systemPanel(t('Eksploracja zakończona: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) }), t('Raport czeka na odbiór.'), claim, ...[pointsTripLine()].filter(Boolean)),
       );
     }
 
@@ -907,6 +908,7 @@ export function mountCombat(container, { params, navigate }) {
         t('Eksploracja w toku: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) }),
         countdown,
         h('div', { class: 'bar bar--system' }, progress),
+        ...[pointsTripLine()].filter(Boolean),
         ...(activity.avoidRare ? [h('p', { class: 'system-hint', text: t('Postać omija elity i czempionów.') })] : []),
         ...(activity.seekRare ? [h('p', { class: 'system-hint', text: t('Postać tropi elity i czempiony.') })] : []),
         ...(activity.hard ? [h('p', { class: 'system-hint', text: t('Trudna wyprawa: silniejsze stwory, więcej XP i złota.') })] : []),
@@ -967,6 +969,7 @@ export function mountCombat(container, { params, navigate }) {
       scene: scene && orbField(activity, scene.element),
       countdown,
       bar: h('div', { class: 'bar bar--system' }, progress),
+      points: pointsTripLine(),
       ready: t('Raport o {time}', { time: timeFormat.format(new Date(activity.endsAt)) }),
       news: news.list,
       poster: state.character.wanted && (state.character.wanted.beaten || state.character.wanted.areaId === activity.areaId) && wantedStrip(state.character, true),

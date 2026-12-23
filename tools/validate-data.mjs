@@ -16,7 +16,7 @@ export const DATA_FILES = [
   'item-bases', 'affixes', 'monsters', 'regions', 'balance', 'texts', 'unlocks',
   'resources', 'buildings', 'camp', 'music', 'sounds', 'appearances', 'tutorial', 'materials', 'quests', 'skills', 'professions', 'animations', 'skins', 'chat', 'community',
   'events', 'encyclopedia', 'evolutions', 'gift-codes', 'settlement', 'towers', 'portals', 'guilds', 'cosmetics', 'news', 'fame',
-  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names',
+  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names', 'stat-points',
 ];
 // Unlocks the code refers to by id.
 const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss'];
@@ -441,13 +441,19 @@ function checkReferences(data) {
     }
   }
 
+  // The points given by the player (stat-points.js): every class has what
+  // it gave before, and every stat its sentence.
+  for (const cls of data.classes) if (!data['stat-points'].before.growth[cls.id]) errors.push(`stat-points.json: brakuje klasy "${cls.id}"`);
+  statKeys('stat-points', 'texts', data['stat-points'].texts, { all: true });
+
   for (const cls of data.classes) {
     statKeys('classes', cls.id, cls.baseStats, { all: true });
     statKeys('classes', cls.id, cls.growth);
     statKeys('classes', cls.id, cls.autoPoints);
     const autoSum = Object.values(cls.autoPoints).reduce((sum, value) => sum + value, 0);
-    if (autoSum !== data.stats.length) {
-      errors.push(`classes.json: ${cls.id} rozdaje ${autoSum} punktów, a poziom daje ${data.stats.length}`);
+    // The spread in tenths, as the stats screen tells it.
+    if (autoSum !== 10) {
+      errors.push(`classes.json: podpowiedź ${cls.id} ma ${autoSum} części zamiast 10`);
     }
     for (const id of cls.weapons) {
       const base = basesById.get(id);
