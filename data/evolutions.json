@@ -1295,7 +1295,7 @@
       "brief": "Raz na walkę poległy z drużyny od razu wstaje.",
       "kind": "miracle",
       "mana": 20,
-      "params": { "hp": [0.6, 0.9] }
+      "params": { "hp": [0.3, 0.45] }
     },
     {
       "id": "judgement",
