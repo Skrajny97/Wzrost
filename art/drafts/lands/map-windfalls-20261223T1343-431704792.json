@@ -1,0 +1,23 @@
+{
+  "id": "map-windfalls",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, a wide wild land seen from high above at an angle, like the painted world map of an old strategy game, at night: a long belt of fallen and toppled trees in a primeval forest, trunks lying crosswise with upturned roots, ferns and moss between them, small dark clearings, a thin stream winding from the bottom to the top, patches of thick dark forest at the edges, two or three tiny far will-o'-the-wisp lights, the land itself is calm, dark, open and low in contrast everywhere so that round icons can lie on it, no single big object in the middle, no roads, no paths, no buildings, no icons, no markers, exactly the view and the calm style of the first reference, the scene fills the whole canvas edge to edge, muted dark palette of deep greens, moss and dark reddish browns, no text, no border, no frame, no people, no animals",
+  "style": "art/references/maps/black-bog.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/maps/black-bog.png",
+      "usage": "the view from above, the calm, the darkness and the pixel style of these maps, not its bog"
+    },
+    {
+      "path": "src/client/art/lands/windfalls.png",
+      "usage": "the same land: its plants, stone, light and colours"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
