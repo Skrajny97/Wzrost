@@ -37,7 +37,7 @@
       "weaponDamage": 1.18,
       "statDamage": 0.93,
       "autoPoints": { "strength": 4, "vitality": 4, "dexterity": 2 },
-      "statGives": { "dexterity": { "speed": 0.6, "dodge": 3.5 } },
+      "statGives": { "dexterity": { "speed": 0.5, "dodge": 3, "crit": 2 } },
       "trait": { "name": "Widowisko", "text": "Każdy pokonany wróg daje +5% obrażeń do końca walki, najwyżej +25%.", "brief": "Z każdym pokonanym wrogiem bije mocniej, aż do końca walki.", "kind": "spectacle", "params": { "perKill": 0.05, "max": 0.25 } },
       "skills": ["millstone", "riposte"]
     },
