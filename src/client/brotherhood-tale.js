@@ -12,10 +12,11 @@
 //   sentence by sentence. A tap skips to the end; with the game's animations
 //   off the scroll is simply there.
 
-import { taleArt, taleScrollDrawn } from './art.js';
+import { itemSprite, taleArt, taleScrollDrawn } from './art.js';
 import { h } from './dom.js';
 import { t } from './i18n.js';
 import { motionOn } from './motion.js';
+import { rewardGoodArt } from './goods.js';
 
 // How long the claim's scene takes, and the read's.
 // When the words begin (the CSS --d0): after the seal bursts and the scroll
@@ -86,8 +87,9 @@ const sentences = (text) => text.match(/[^.!?…]+[.!?…]+["”»]?\s*|[^.!?…
 
 // A chapter on its scroll, over the page: its number, title, illustration
 // and words, and told for the first time (`claim`) the seal breaking first.
-// `chapter`: { id, index, title, scene }. Returns a promise kept when it
-// closes.
+// `chapter`: { id, index, title, scene, gift }, `gift` what the master gives
+// the player with it ({ goods, item }), last under the words. Returns a
+// promise kept when it closes.
 export function showChapter(master, chapter, { claim = false } = {}) {
   const brotherhood = master.brotherhood.id;
   const picture = taleArt(`chapter-${master.id}-${chapter.id}`);
@@ -99,6 +101,19 @@ export function showChapter(master, chapter, { claim = false } = {}) {
         return h('span', { class: 'tale-show-spark', vars: { '--sx': `${Math.round(Math.cos(angle) * reach)}px`, '--sy': `${Math.round(Math.sin(angle) * reach)}px` } });
       })
     : [];
+  const { gift } = chapter;
+  const given =
+    gift &&
+    h(
+      'ul',
+      // Many goods at once (the herbs of the Zielnik) by their pictures.
+      { class: `tale-show-gift${gift.goods.length > 4 ? ' tale-show-gift--many' : ''}` },
+      h('li', { class: 'tale-show-gift-word', text: t('Dostajesz:') }),
+      gift.goods.map((good) =>
+        h('li', { title: good.name }, rewardGoodArt({ kind: good.kind, id: good.key }, 32), h('span', gift.goods.length > 4 ? { 'aria-label': `${good.name} ×${good.count}`, text: `×${good.count}` } : { text: `${good.name} ×${good.count}` })),
+      ),
+      gift.item && h('li', { vars: { '--rarity': gift.item.color } }, itemSprite({ base: gift.item.base }), h('span', { class: 'item-name', text: gift.item.name })),
+    );
   const close = h('button', { type: 'button', class: 'button button--world tale-show-close', text: claim ? t('Dalej') : t('Zamknij') });
   const scene = h(
     'div',
@@ -122,6 +137,7 @@ export function showChapter(master, chapter, { claim = false } = {}) {
           { class: 'tale-show-story' },
           lines.map((line, index) => h('span', { class: 'tale-show-line', vars: { '--line': String(index) }, text: `${line} ` })),
         ),
+        given,
         close,
       ),
       h('span', { class: 'tale-show-rod tale-show-rod--bottom', 'aria-hidden': 'true' }),

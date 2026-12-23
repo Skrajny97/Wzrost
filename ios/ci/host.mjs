@@ -32,6 +32,7 @@ import { createServer as createSecureServer } from 'node:tls';
 import { promisify } from 'node:util';
 import { createTestHarness } from 'wrangler';
 
+import { SCENES } from './scenes.mjs';
 import { seed } from './seed.mjs';
 
 const run = promisify(execFile);
@@ -96,6 +97,13 @@ const words = {
   // `seed old`: a character whose points wait to be given anew.
   async seed(kind) {
     return JSON.stringify(await seed({ base: inside.origin, sql, points: kind !== 'old', login: `gracz${randomBytes(3).toString('hex')}`, password: randomBytes(9).toString('hex') }));
+  },
+  // The film's character in one of the moving scenes; the answer is where on
+  // the page it shows. Without a name, the names of them all.
+  async scene(name) {
+    if (!name) return Object.keys(SCENES).join(' ');
+    await sql(...SCENES[name].statements(Date.now()));
+    return SCENES[name].hash;
   },
   async network(state) {
     if (state === 'off') closeDoor();

@@ -98,6 +98,16 @@ function checkBrotherhoodPlace(errors, data) {
   const { tales, oak } = place;
   for (const master of data.settlement.brotherhoodsModule?.masters ?? []) if (master.chapters.length !== tales.hearts.length) errors.push(`${file}: tales.hearts: opowieść "${master.id}" ma ${master.chapters.length} rozdziałów, a serc jest ${tales.hearts.length}`);
   if (tales.hearts.some((at, i) => at > place.hearts.most || (i > 0 && at <= tales.hearts[i - 1]))) errors.push(`${file}: tales.hearts muszą rosnąć, najwyżej do ${place.hearts.most} serc`);
+  for (const [masterId, chapters] of Object.entries(tales.gifts)) {
+    const master = data.settlement.brotherhoodsModule?.masters.find((one) => one.id === masterId);
+    const goodsOf = { herb: data.professions.herbs, potion: data.professions.potions, mineral: data.professions.minerals, part: data.materials.parts, dish: data.professions.dishes };
+    for (const [chapterId, gift] of Object.entries(chapters)) {
+      if (master && !master.chapters.some((chapter) => chapter.id === chapterId)) errors.push(`${file}: tales.gifts: "${masterId}" nie ma rozdziału "${chapterId}"`);
+      if (Boolean(gift.item) !== Boolean(data['brotherhood-words'].gifts[chapterId])) errors.push(`brotherhood-words.json: gifts: "${chapterId}" musi mieć nazwę wtedy, gdy rozdział daje przedmiot`);
+      if (gift.item && (!data['item-bases'].some((one) => one.id === gift.item.base) || !data.rarities.some((one) => one.id === gift.item.rarity))) errors.push(`${file}: tales.gifts: nieznany przedmiot "${gift.item.base}"`);
+      for (const { kind, key } of gift.goods ?? []) if (!goodsOf[kind].some((one) => one.id === key)) errors.push(`${file}: tales.gifts: nieznany towar "${kind}:${key}"`);
+    }
+  }
   for (const id of Object.keys(oak.parts)) if (!data.professions.parts?.some((one) => one.id === id) && !data.materials?.parts?.some((one) => one.id === id)) errors.push(`${file}: oak.parts: nieznana część "${id}"`);
   for (const id of Object.keys(oak.gems)) if (!data.professions.minerals.some((one) => one.id === id)) errors.push(`${file}: oak.gems: nieznany kamień "${id}"`);
   // What people ask and say and what goes wrong speak of people, rooms and

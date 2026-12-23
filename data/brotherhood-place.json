@@ -524,7 +524,24 @@
   },
   "tales": {
     "hearts": [1, 2, 4, 5, 7, 8, 10],
-    "perDay": 1
+    "perDay": 1,
+    "gifts": {
+      "wiesna": {
+        "rue": { "goods": [{ "kind": "potion", "key": "evil-eye-brew", "count": 5 }] },
+        "herbarium": { "goods": [{ "kind": "herb", "key": "fern-blossom", "count": 1 }], "eachHerb": 3 }
+      },
+      "twardosz": {
+        "mark": { "goods": [{ "kind": "part", "key": "star-shard", "count": 5 }] }
+      },
+      "jarogniew": {
+        "claw": { "item": { "base": "pendant", "rarity": "epic" } },
+        "horn": { "item": { "base": "aurochs-horn", "rarity": "legendary" } }
+      },
+      "sobieslawa": {
+        "seal": { "item": { "base": "signet-ring", "rarity": "epic" } },
+        "partner": { "item": { "base": "amber-charm", "rarity": "legendary" } }
+      }
+    }
   },
   "roads": {
     "hours": 24,

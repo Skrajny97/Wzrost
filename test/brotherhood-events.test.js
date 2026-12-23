@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { eventFor, eventsIn, withBrotherhoodsModule } from '../src/engine/index.js';
+import { bookOf, bookPages, eventFor, eventsIn, withBrotherhoodsModule } from '../src/engine/index.js';
 import { content as built } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -58,6 +58,31 @@ describe('the Bractwa events in the engine', () => {
     }
     assert.ok(drawn > 0);
   });
+
+  test('the Księga keeps each meeting on its master’s page: the choice and what it gave, the gold for herbs not known', () => {
+    const herb = content.herbs[0];
+    const meetings = [
+      { id: 'herbalists-bees', option: 'smoke', herbs: { [herb.id]: 3 }, land: content.regions[1].id },
+      { id: 'smiths-ore', option: 'carry', gold: 1234 },
+      { id: 'herbalists-dew', option: 'escort', gold: 50 },
+      { id: 'herbalists-oak', option: 'gone' },
+      { id: 'no-such-event', option: 'leave' },
+    ];
+    const herbalists = bookOf(meetings, 'herbalists', content);
+    assert.deepEqual(
+      herbalists.map((one) => [one.id, one.title, one.choice]),
+      [
+        ['herbalists-bees', 'Pszczoły z Ogrodu', 'Uspokój rój dymem z ziół'],
+        ['herbalists-dew', 'Rosa z siedmiu łąk', 'Idź z nią na ostatnią łąkę'],
+      ],
+    );
+    assert.match(herbalists[0].outcome, new RegExp(`\\(3 × ${herb.name}\\)`));
+    assert.match(herbalists[1].outcome, /\(\+50 złota\)/);
+    assert.ok(herbalists.every((one) => !/[{}]/.test(one.outcome) && one.figure && one.art));
+    assert.deepEqual(herbalists.map((one) => one.land), [content.regions[1].id, content.regions[0].id]);
+    assert.deepEqual(bookOf(meetings, 'smiths', content).map((one) => one.id), ['smiths-ore']);
+    for (const brotherhood of BROTHERHOODS) assert.equal(bookPages(brotherhood, content), 6);
+  });
 });
 
 describe('the Bractwa events through the API', () => {
@@ -104,7 +129,15 @@ describe('the Bractwa events through the API', () => {
         let stored = await settlement();
         assert.equal(stored.reputation.herbalists, 15);
         assert.deepEqual(stored.events, ['herbalists-bees']);
-        assert.deepEqual(stored.meetings, [{ id: 'herbalists-bees', option: 'branch' }]);
+        const { regionId } = built.areasById['windfalls-edge'];
+        assert.deepEqual(stored.meetings, [{ id: 'herbalists-bees', option: 'branch', land: regionId }]);
+        // The Księga Bractw in Wiesna's window, and in nobody else's, has it on the land it was met in.
+        const { place } = (await call('GET', '/api/brotherhoods/place', { cookie })).data;
+        const books = Object.fromEntries(place.people.filter((one) => one.book).map((one) => [one.id, one.book]));
+        assert.deepEqual(Object.entries(books).map(([id, { of, pages }]) => [id, of, pages.length]).sort(), [['jarogniew', 6, 0], ['sobieslawa', 6, 0], ['twardosz', 6, 0], ['wiesna', 6, 1]]);
+        const [page] = books.wiesna.pages;
+        assert.deepEqual([page.title, page.choice, page.scene, page.land], ['Pszczoły z Ogrodu', 'Odetnij gałąź z rojem i zanieś ją do Ogrodu', null, regionId]);
+        assert.match(page.outcome, /\(\+15 reputacji u Bractwa Zielarzy\)\.$/);
         // "Testuj zdarzenia" may bring it again; the first one is kept.
         await choose('herbalists-bees');
         await explore();

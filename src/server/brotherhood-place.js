@@ -20,7 +20,8 @@ import {
   atHand,
   atTable,
   beginWork,
-  standingOf,
+  bookOf,
+  bookPages,
   buildable,
   buildersFor,
   carersFor,
@@ -90,6 +91,7 @@ import {
   tableFood,
   takeIn,
   takeLeaf,
+  taleGift,
   takeRoad,
   taleOf,
   talkTo,
@@ -111,9 +113,11 @@ import {
   waysOpen,
   workCost,
   workersOf,
+  itemName,
+  standingOf,
 } from '../engine/index.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
-import { characterView, loadPlayer, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { brotherhoodsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
@@ -169,6 +173,10 @@ function placeWrites(db, row, now, version) {
     db.prepare('UPDATE brotherhood_places SET state = ?, version = version + 1 WHERE character_id = ?').bind(JSON.stringify(place), row.id),
   ];
 }
+
+// The Księga Bractw's pages of a brotherhood in its master's window: the
+// events met on explorations, of how many (brotherhood-book.js).
+const bookView = (row, brotherhood) => ({ of: bookPages(brotherhood, content()), pages: bookOf(settlementOf(row).meetings ?? [], brotherhood, content()) });
 
 // A good as the page shows it: its kind, its key for the picture and its
 // name, a material's with the material itself.
@@ -520,7 +528,9 @@ export function placeView(player, place, now) {
         dots: dots.includes(id),
         ask: askView(row, place, id),
         scene: sceneView(place, id),
-        ...(person.master && { tale: taleOf(place, id, game) }),
+        // A master's tale and the pages of the Księga Bractw: the events of
+        // the brotherhood met on explorations, of how many.
+        ...(person.master && { tale: taleOf(place, id, game), book: bookView(row, huts.find((hut) => hut.id === person.hut).brotherhood) }),
         wish: place.wish?.person === id && place.day.gifts < gift.perDay ? goodView(place.wish) : null,
         birthday: person.birthday === day.slice(5),
         tastes: Object.entries(one.known ?? {}).map(([key, taste]) => ({ key, taste, name: giftName(key) })),
@@ -601,7 +611,7 @@ async function changePlace(context, change) {
   const body = await readJson(context.request);
   const db = context.env.DB;
   const read = await readPlace(db, row, context.now);
-  const { place, extra, checks = [], price = {}, gives = 0, goods = [] } = await change(read.place, body, row, db, context.now);
+  const { place, extra, checks = [], price = {}, gives = 0, goods = [] } = await change(read.place, body, row, db, context.now, player);
   await atomically(db, [...checks, ...payment(db, row, priceOf(row, price), gives), ...(goods.length > 0 ? [given(db, row, goods)] : []), ...placeWrites(db, row, place, read.version)]);
   return changed(context, session, place, extra);
 }
@@ -850,16 +860,26 @@ export const chooseAtPlace = (context) =>
 
 // POST /api/brotherhoods/place/tale { person, chapter? }: a master tells the
 // next chapter of their tale, or one told already once more (`chapter`, its
-// number from 0).
+// number from 0). Where the chapter says that they give the player a thing,
+// the player gets it the first time (taleGift in the engine); an item waits
+// for a place in the bag, and the chapter with it.
 export const hearAtPlace = (context) =>
-  changePlace(context, (place, body) => {
+  changePlace(context, (place, body, row, db, now, player) => {
     const told = isHere(place, body.person) ? (place.people[body.person].tale ?? 0) : 0;
     const again = Number.isInteger(body.chapter) && body.chapter >= 0 && body.chapter < told;
     const next = again ? place : body.chapter === undefined && isHere(place, body.person) ? hearTale(place, body.person, content()) : null;
     if (!next) throw new ApiError(409, 'no_tale', NOT_NOW);
     const index = again ? body.chapter : told;
     const { id, title, story } = chaptersOf(body.person, content())[index];
-    return { place: next, extra: { told: { person: body.person, id, index, title, scene: story } } };
+    const levels = levelsOf(row);
+    const gift = again ? null : taleGift(body.person, id, { level: row.level, herbalism: levels[content().gathering.profession], seed: String(row.id) }, content());
+    if (gift?.item && bagPlaces(player) >= bagCapacityOf(player, now)) throw new ApiError(409, 'bag_full', 'Zrób miejsce w plecaku, bo w tym rozdziale dostaniesz przedmiot.');
+    return {
+      place: next,
+      goods: gift?.goods ?? [],
+      checks: gift?.item ? [db.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, ?)').bind(row.id, JSON.stringify(gift.item), now)] : [],
+      extra: { told: { person: body.person, id, index, title, scene: story, ...(gift && { gift: { goods: gift.goods.map(goodView), item: gift.item && { base: gift.item.base, rarity: gift.item.rarity, name: itemName(gift.item, content()), color: content().raritiesById[gift.item.rarity].color } } }) } },
+    };
   });
 
 // POST /api/brotherhoods/place/welcome { person }: one of those under the

@@ -19,8 +19,9 @@
 // Over the canvas lies a button for each room, unseen, so the place can be
 // used with a keyboard and read by a screen reader too.
 
-import { brotherhoodPlaceArt, goldArt, hutsArt, landArt, placeArt, resourceArt } from './art.js';
+import { brotherhoodPlaceArt, eventFigure, goldArt, hutsArt, landArt, placeArt, resourceArt } from './art.js';
 import { showChapter, taleSeals } from './brotherhood-tale.js';
+import { eventPicture } from './event.js';
 import { materialIcon } from './craft-table.js';
 import { clear, fill, h, icon } from './dom.js';
 import { formatMinutes, formatNumber } from './format.js';
@@ -543,6 +544,24 @@ export function mountHuts(container, { title, back }) {
     return h('section', { class: `huts-build huts-tale tale--${brotherhood}` }, h('h3', { class: 'section-title', text: t('Opowieść') }), taleSeals(master, { read: (chapter) => hear(master, chapter), claim: () => hear(master) }), next);
   }
 
+  // The Księga Bractw in the master's window: the events of the brotherhood
+  // met on explorations, each a line that opens on its picture, what
+  // happened, what the player chose and what came of it.
+  function bookCard({ book }) {
+    if (book.pages.length === 0) return h('section', { class: 'huts-build huts-book' }, h('h3', { class: 'section-title', text: t('Księga Bractw') }), line(t('Zapiszą się tu Twoje spotkania z wypraw, które dotyczą tego Bractwa.')));
+    const page = (one) => {
+      const opened = h('div', { class: 'huts-book-page' });
+      return h(
+        'details',
+        // The picture comes with the first look, as a page may hold six.
+        { class: 'huts-book-meeting', onToggle: (event) => event.currentTarget.open && !opened.firstChild && opened.append(eventPicture(one) ?? '', h('p', { class: 'huts-book-text', text: one.text }), h('p', { class: 'huts-book-choice' }, h('span', { text: t('Twój wybór:') }), ` ${one.choice}`), h('p', { class: 'huts-book-outcome', text: one.outcome })) },
+        h('summary', {}, h('span', { class: 'huts-book-art', 'aria-hidden': 'true' }, eventFigure(one.art)), h('span', { class: 'huts-book-title', text: one.title }), icon('chevron', { size: 18, className: 'huts-book-chevron' })),
+        opened,
+      );
+    };
+    return h('section', { class: 'huts-build huts-book' }, h('div', { class: 'huts-book-head' }, h('h3', { class: 'section-title', text: t('Księga Bractw') }), h('span', { class: 'huts-book-count', text: t('{count} z {of} spotkań', { count: book.pages.length, of: book.of }) })), h('div', { class: 'huts-book-pages' }, book.pages.map(page)));
+  }
+
   async function hear(master, chapter) {
     const answer = await change('tale', { person: master.id, chapter }, null);
     if (!answer) return;
@@ -614,6 +633,7 @@ export function mountHuts(container, { title, back }) {
       more,
       !words && one.ask && askCard(id, one.ask),
       one.tale && taleCard(one),
+      one.book && bookCard(one),
       one.unwell && h('section', { class: 'huts-build huts-ask' }, h('p', { text: t('Źle się dziś czuje. Bez leku albo łóżka jutro będzie mieć gorączkę.') }), h('button', { type: 'button', class: 'button button--world', disabled: place.house.medicine.have < 1, text: t('Podaj lek'), onClick: () => change('medicine', { person: id }, () => personSheet(id, null, h('p', { class: 'huts-asks', text: t('Po leku czuje się już dobrze.') }))) })),
       one.tired && up && h('p', { class: 'huts-asks', text: t('Ze zmęczenia robi teraz tylko połowę. W nocy pójdzie spać, ale możesz przenieść tę osobę do łóżka już teraz.') }),
       one.tired && up && !one.builds && place.brew?.ready && h('button', { type: 'button', class: 'button button--world', text: t('Podaj napar z Warzelni'), onClick: () => change('brew', { person: id }, () => personSheet(id)) }),

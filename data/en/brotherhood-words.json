@@ -1306,5 +1306,11 @@
       "with": "7 Mugwort for 400 gold",
       "where": "Settlement, Order Board"
     }
+  },
+  "gifts": {
+    "claw": "Lynx Claw",
+    "horn": "Jarogniew's Aurochs Horn",
+    "seal": "Seal of the Company",
+    "partner": "Amber with a Fly"
   }
 }
