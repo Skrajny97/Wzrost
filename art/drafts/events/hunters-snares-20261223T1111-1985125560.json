@@ -1,0 +1,14 @@
+{
+  "id": "hunters-snares",
+  "tool": "pixellab generate-image-v2",
+  "description": "a poacher's trap line: four nooses of thin shining wire tied to short sharpened wooden stakes standing one behind another, a tuft of grey hare fur caught in the first noose, isolated on a plain background, no ground, no scenery, no letters, muted forest colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08099576195081075
+  },
+  "images": 4
+}

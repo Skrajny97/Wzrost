@@ -1,0 +1,14 @@
+{
+  "id": "herbalists-mistletoe",
+  "tool": "pixellab generate-image-v2",
+  "description": "one old crooked linden tree, whole tree, with three round clumps of sick black mistletoe on its nearly bare branches, black dry leaves crumbling and falling from the clumps, isolated on a plain background, no ground, no scenery, no letters, muted forest colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0806723166041904
+  },
+  "images": 4
+}

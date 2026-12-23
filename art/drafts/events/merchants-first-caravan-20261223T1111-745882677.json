@@ -1,0 +1,14 @@
+{
+  "id": "merchants-first-caravan",
+  "tool": "pixellab generate-image-v2",
+  "description": "the wreck of an old merchant's wagon burnt long ago, charred black planks, bent ribs without canvas and one broken wheel, grass growing through it, a small embroidered purse showing from under a loose plank, the whole wagon, three-quarter view, isolated on a plain background, no ground, no scenery, no letters, muted forest colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08045083697636922
+  },
+  "images": 4
+}

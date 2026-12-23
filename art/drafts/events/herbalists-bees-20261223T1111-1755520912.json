@@ -1,0 +1,14 @@
+{
+  "id": "herbalists-bees",
+  "tool": "pixellab generate-image-v2",
+  "description": "a thick old linden branch reaching in from the left with a big brown-gold swarm of honey bees hanging from it in the shape of a drop, a few single bees flying around it, below the branch a toppled wooden log beehive lying on its side with a small leaf mark burned into it, isolated on a plain background, no ground, no scenery, no letters, muted forest colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08037186161677043
+  },
+  "images": 4
+}

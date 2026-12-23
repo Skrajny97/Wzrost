@@ -1,0 +1,14 @@
+{
+  "id": "merchants-salt",
+  "tool": "pixellab generate-image-v2",
+  "description": "a nervous carter in a dark hood sitting on a small wooden cart heaped with white sacks, one sack torn open with white salt pouring out, holding out a small purse of coins with one hand and a finger of the other hand on his lips, full body, three-quarter view, isolated on a plain background, no ground, no scenery, no letters, muted dark colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08023582092920939
+  },
+  "images": 4
+}

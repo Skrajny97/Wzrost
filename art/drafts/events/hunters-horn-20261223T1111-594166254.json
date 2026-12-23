@@ -1,0 +1,14 @@
+{
+  "id": "hunters-horn",
+  "tool": "pixellab generate-image-v2",
+  "description": "a short broad piece of an old oak trunk with a dark hollow in it, a carved hunting horn with bronze fittings half wrapped in greased leather sticking out of the hollow, isolated on a plain background, no ground, no scenery, no letters, muted forest colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08063259281052483
+  },
+  "images": 4
+}

@@ -1,0 +1,14 @@
+{
+  "id": "smiths-apprentice",
+  "tool": "pixellab generate-image-v2",
+  "description": "a teenage blacksmith's apprentice with short dark hair sitting hunched on a wooden block, a scorched leather apron, soot on his cheeks, holding a sword with a badly bent blade across his knees, ashamed downcast face, full body, three-quarter view, isolated on a plain background, no ground, no scenery, no letters, muted dark colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08025434941715665
+  },
+  "images": 4
+}

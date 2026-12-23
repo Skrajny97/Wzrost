@@ -1,0 +1,14 @@
+{
+  "id": "herbalists-dew",
+  "tool": "pixellab generate-image-v2",
+  "description": "a little peasant girl about eight years old with light brown braids, a white linen dress and a blue apron, barefoot, holding a big clay jug to her chest with both hands, tiny drops of dew shining on the jug, a brave hopeful face, full body, three-quarter view, isolated on a plain background, no ground, no scenery, no letters, muted forest colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08046214151382447
+  },
+  "images": 4
+}

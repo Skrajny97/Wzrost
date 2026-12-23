@@ -1,0 +1,14 @@
+{
+  "id": "smiths-forgery",
+  "tool": "pixellab generate-image-v2",
+  "description": "a shady sword seller, a stout man with a greasy black moustache in a patched red vest, holding up a cheap sword whose blade is bent like a bow, a wooden barrel full of cheap swords beside him, a nervous grin, full body, three-quarter view, isolated on a plain background, no ground, no scenery, no letters, muted forest colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08035947550667658
+  },
+  "images": 4
+}

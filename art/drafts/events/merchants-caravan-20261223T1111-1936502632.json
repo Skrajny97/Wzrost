@@ -1,0 +1,14 @@
+{
+  "id": "merchants-caravan",
+  "tool": "pixellab generate-image-v2",
+  "description": "a worried carter in a straw hat and a long coat scratching his head beside a covered merchant's wagon with a cream canvas, a small blue pennant with a sign of golden scales on the wagon, full body, three-quarter view, isolated on a plain background, no ground, no scenery, no letters, muted forest colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08054556732707553
+  },
+  "images": 4
+}

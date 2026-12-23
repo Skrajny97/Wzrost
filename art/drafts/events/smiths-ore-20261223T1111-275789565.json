@@ -1,0 +1,14 @@
+{
+  "id": "smiths-ore",
+  "tool": "pixellab generate-image-v2",
+  "description": "the upturned roots of a pine torn out by the wind, a tall round tangle of thick roots with dark earth between them, rusty red-brown lumps of iron ore gleaming among the roots, isolated on a plain background, no ground, no scenery, no letters, muted forest colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08021426089604695
+  },
+  "images": 4
+}

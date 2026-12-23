@@ -1,0 +1,14 @@
+{
+  "id": "herbalists-seedling",
+  "tool": "pixellab generate-image-v2",
+  "description": "a sly thin roadside trader in a patched brown hooded cloak, a crooked smile and one finger on his lips, holding out a small clay flowerpot with a seedling whose leaves shine like silver, full body, three-quarter view, isolated on a plain background, no ground, no scenery, no letters, muted forest colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0803360087606642
+  },
+  "images": 4
+}

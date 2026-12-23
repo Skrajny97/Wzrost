@@ -1,0 +1,14 @@
+{
+  "id": "merchants-bill",
+  "tool": "pixellab generate-image-v2",
+  "description": "one wet parchment letter with a big round amber-yellow wax seal, spread out to dry on a flat grey river stone and held down with a pebble, wavy lines instead of writing, drops of water falling from its corners, isolated on a plain background, no ground, no scenery, no letters, muted river colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0802866947915819
+  },
+  "images": 4
+}

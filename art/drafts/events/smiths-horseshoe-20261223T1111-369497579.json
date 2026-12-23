@@ -1,0 +1,14 @@
+{
+  "id": "smiths-horseshoe",
+  "tool": "pixellab generate-image-v2",
+  "description": "a sturdy brown draft horse in a leather collar and harness lifting one front hoof that has lost its horseshoe, a worried carter with a soot-stained face, a flat cap and a grey coat standing beside its head and holding the bridle, full body, three-quarter view, isolated on a plain background, no ground, no scenery, no letters, muted forest colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08044200950198703
+  },
+  "images": 4
+}

@@ -1,0 +1,14 @@
+{
+  "id": "hunters-track",
+  "tool": "pixellab generate-image-v2",
+  "description": "one enormous clawed paw print pressed deep into a round patch of wet brown mud, as big as a shield, a broken wooden spear with an orange and green ribbon lying across its edge, seen from above at an angle, isolated on a plain background, no ground, no scenery, no letters, muted forest colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08060107858975729
+  },
+  "images": 4
+}

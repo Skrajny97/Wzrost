@@ -1,0 +1,14 @@
+{
+  "id": "smiths-mountain-forge",
+  "tool": "pixellab generate-image-v2",
+  "description": "a very old thin blacksmith with a long white beard and a worn leather apron standing at a small stone forge with glowing coals, holding an unfinished glowing blade in tongs with tired trembling hands, thin smoke rising, full body, three-quarter view, isolated on a plain background, no ground, no scenery, no letters, muted dark colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08037478725115459
+  },
+  "images": 4
+}

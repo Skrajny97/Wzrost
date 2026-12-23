@@ -1,0 +1,14 @@
+{
+  "id": "hunters-wolf",
+  "tool": "pixellab generate-image-v2",
+  "description": "a large grey wolf sitting upright and calm like a statue, a bright white patch of fur on its chest, wise yellow eyes looking straight at the viewer without fear, full body, isolated on a plain background, no ground, no scenery, no letters, muted forest colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08045871904161242
+  },
+  "images": 4
+}

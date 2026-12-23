@@ -1,0 +1,14 @@
+{
+  "id": "hunters-hound",
+  "tool": "pixellab generate-image-v2",
+  "description": "a wounded hunting hound lying down, brown and white with long ears, a leather collar with a round bronze badge, one front paw cut and stained with blood, sad trusting eyes looking up, a few fern leaves around it, full body, three-quarter view, isolated on a plain background, no ground, no scenery, no letters, muted forest colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08035609367158678
+  },
+  "images": 4
+}

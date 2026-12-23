@@ -1,0 +1,14 @@
+{
+  "id": "smiths-anvil",
+  "tool": "pixellab generate-image-v2",
+  "description": "one ancient heavy iron anvil covered with green patina and hanging river weed, water dripping from it, a raised sign of a hammer crossed with a lightning bolt on its side, the whole anvil, three-quarter view, isolated on a plain background, no ground, no scenery, no letters, muted river colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08033075017399258
+  },
+  "images": 4
+}

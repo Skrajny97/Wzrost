@@ -1,0 +1,14 @@
+{
+  "id": "hunters-calving",
+  "tool": "pixellab generate-image-v2",
+  "description": "three rough bearded poachers in dirty fur and leather, two standing with a bow and a burning torch, one kneeling with a knife over a dead doe, wary faces, full body, three-quarter view, isolated on a plain background, no ground, no scenery, no letters, muted dark colours",
+  "style": "src/client/art/events/treasure-hunter.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08030829355451796
+  },
+  "images": 4
+}
