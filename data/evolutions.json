@@ -16,6 +16,7 @@
       "nameFemale": "Barbarzynka",
       "strong": "Zadaje ogromne obrażenia jednemu wrogowi.",
       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
+      "style": { "shines": ["alone", "bosses"], "uphill": ["alliance", "teams"], "text": "W pojedynkę Twój szał nie zna granic. W szyku z innymi trudno mu się rozpędzić." },
       "growth": { "strength": 3, "endurance": 2 },
       "hp": 1.05,
       "weaponDamage": 1.05,
@@ -30,6 +31,7 @@
       "nameFemale": "Gladiatorka",
       "strong": "Najlepiej radzi sobie, gdy wrogów jest wielu.",
       "weak": "Słabiej radzi sobie z jednym silnym wrogiem.",
+      "style": { "shines": ["duels", "teams"], "uphill": ["alone", "bosses"], "text": "Arena to Twój żywioł: przeciwnik przed Tobą, tłum dookoła. Na pustym szlaku brakuje Ci oklasków." },
       "growth": { "strength": 3, "dexterity": 2 },
       "hp": 1.05,
       "weaponDamage": 1.05,
@@ -47,6 +49,7 @@
       "nameFemale": "Strażniczka",
       "strong": "Chroni drużynę: ściąga na siebie ciosy i dużo wytrzymuje.",
       "weak": "Zadaje mniej obrażeń.",
+      "style": { "shines": ["company", "teams"], "uphill": ["bosses"], "text": "Stajesz przed swoimi jak mur i nic się nie przedrze. Największe bestie potrafią jednak ten mur przeczekać." },
       "growth": { "strength": 3, "endurance": 2 },
       "hp": 1.05,
       "weaponDamage": 1.05,
@@ -61,6 +64,7 @@
       "nameFemale": "Snajperka",
       "strong": "Mocno zaczyna walkę i najlepiej radzi sobie z jednym wrogiem.",
       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
+      "style": { "shines": ["bosses"], "uphill": ["alliance"], "text": "Im większa bestia, tym łatwiej trafić tam, gdzie boli. W zgiełku wspólnej walki trudniej o czysty strzał." },
       "growth": { "dexterity": 3, "perception": 2 },
       "hp": 1.05,
       "weaponDamage": 1.03,
@@ -75,6 +79,7 @@
       "nameFemale": "Strzelczyni Burzy",
       "strong": "Najlepiej radzi sobie, gdy wrogów jest wielu.",
       "weak": "Słabiej radzi sobie z jednym silnym wrogiem.",
+      "style": { "shines": ["tower", "alliance"], "uphill": ["duels"], "text": "Im wyżej się wspinasz, tym bliżej Ci do burzy. W pojedynku wróg rzadko czeka, aż uderzy grom." },
       "growth": { "intellect": 3, "perception": 2 },
       "hp": 1.05,
       "weaponDamage": 1.03,
@@ -93,6 +98,7 @@
       "nameFemale": "Łowczyni",
       "strong": "Zatrzymuje groźnego wroga i świetnie poluje na zwierzynę.",
       "weak": "Zadaje mniej obrażeń.",
+      "style": { "shines": ["alone", "company"], "uphill": ["bosses", "teams"], "text": "Puszcza zna Twoje kroki, więc na szlaku czujesz się jak w domu. Przed Bramą i na Arenie nie ma czego tropić." },
       "growth": { "strength": 3, "perception": 2 },
       "hp": 1.05,
       "weaponDamage": 1.03,
@@ -111,6 +117,7 @@
       "nameFemale": "Elementalistka",
       "strong": "Zadaje duże obrażenia, także wielu wrogom naraz.",
       "weak": "Słabiej się broni.",
+      "style": { "shines": ["bosses", "teams"], "uphill": ["alone"], "text": "Żywioły budzą się na dobre dopiero w wielkiej bitwie. Na długim, samotnym szlaku szybciej opadasz z sił." },
       "growth": { "intellect": 3, "wisdom": 2 },
       "hp": 1.05,
       "weaponDamage": 1.04,
@@ -124,6 +131,7 @@
       "name": "Władca Lodu",
       "strong": "Spowalnia i osłabia wielu wrogów naraz.",
       "weak": "Zadaje mniej obrażeń.",
+      "style": { "shines": ["alliance", "teams"], "uphill": ["bosses"], "text": "Mrozisz całe pole bitwy, a Twoi sojusznicy kończą dzieło. Olbrzyma przed Bramą zima ledwie łaskocze." },
       "growth": { "intellect": 3, "wisdom": 2 },
       "hp": 1.05,
       "weaponDamage": 1.04,
@@ -138,6 +146,7 @@
       "nameFemale": "Arkanistka",
       "strong": "Dużo wytrzymuje: tarcza z many i żywiołak przyjmują ciosy.",
       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
+      "style": { "shines": ["bosses", "company"], "uphill": ["alone", "tower"], "text": "Twoi przywołańcy nie cofną się przed żadną bestią. Bez wsparcia szybciej jednak ich brakuje." },
       "growth": { "intellect": 3, "wisdom": 2 },
       "hp": 1.05,
       "perClassLevel": { "hp": 3, "mana": 4 },
@@ -153,6 +162,7 @@
       "nameFemale": "Uzdrowicielka",
       "strong": "Leczy całą drużynę, a raz na walkę podnosi poległego.",
       "weak": "Słabiej radzi sobie w długich walkach.",
+      "style": { "shines": ["alone"], "uphill": ["duels", "bosses"], "text": "Rany goją Ci się w marszu, więc żadna droga nie jest za długa. W pojedynku brakuje Ci jednak mocnego ciosu." },
       "growth": { "wisdom": 3, "intellect": 2 },
       "hp": 1.05,
       "weaponDamage": 1.2,
@@ -167,6 +177,7 @@
       "nameFemale": "Inkwizytorka",
       "strong": "Najlepiej radzi sobie z wieloma wrogami, zwłaszcza z duchami.",
       "weak": "Nie leczy ani nie wzmacnia drużyny.",
+      "style": { "shines": ["bosses"], "uphill": ["teams"], "text": "Największe zło przyciąga Cię jak płomień ćmę, tylko że to ono płonie. W tłumie na Arenie trudniej je wskazać." },
       "growth": { "wisdom": 3, "intellect": 2 },
       "hp": 1.05,
       "weaponDamage": 1.04,
@@ -181,6 +192,7 @@
       "nameFemale": "Kapłanka",
       "strong": "Wzmacnia całą drużynę od początku walki i leczy ją pieśnią.",
       "weak": "Zadaje mniej obrażeń.",
+      "style": { "shines": ["alliance", "teams"], "uphill": ["bosses", "tower"], "text": "Twoja pieśń niesie każdego, kto walczy obok. W pojedynkę zostaje tylko pieśń." },
       "growth": { "wisdom": 3, "intellect": 2 },
       "hp": 1.05,
       "weaponDamage": 1.04,
@@ -195,6 +207,7 @@
       "nameFemale": "Skrytobójczyni",
       "strong": "Szybko wykańcza jednego wroga, nawet tego z tyłu.",
       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
+      "style": { "shines": ["tower"], "uphill": ["teams", "alliance"], "text": "Piętro po piętrze, cień po cieniu: w samotnej wspinaczce mało kto Ci dorówna. W tłumie sojuszników trudno się ukryć." },
       "growth": { "dexterity": 3, "perception": 2 },
       "hp": 1.05,
       "weaponDamage": 1.03,
@@ -209,6 +222,7 @@
       "nameFemale": "Trucicielka",
       "strong": "Trucizną powoli zabija nawet silnych wrogów.",
       "weak": "Słabiej radzi sobie w krótkich walkach.",
+      "style": { "shines": ["alone", "tower"], "uphill": ["alliance", "teams"], "text": "Trucizna nie lubi pośpiechu: im dłuższa walka, tym pewniejsza Twoja wygrana. Przy sojusznikach rzadko zdąży zadziałać." },
       "growth": { "dexterity": 3, "perception": 2 },
       "hp": 1.05,
       "weaponDamage": 1.03,
@@ -223,6 +237,7 @@
       "nameFemale": "Nocna Tancerka",
       "strong": "Wymyka się ciosom i potrafi szybko kontrować.",
       "weak": "Słabiej radzi sobie z magią, której nie da się uniknąć.",
+      "style": { "shines": ["duels", "teams"], "uphill": ["alone", "bosses"], "text": "Tańczysz między ostrzami, a cała Arena wstrzymuje oddech. Na długim szlaku i przed Bramą taniec szybciej męczy." },
       "growth": { "dexterity": 3, "perception": 2 },
       "hp": 1.05,
       "weaponDamage": 1.03,
@@ -1360,7 +1375,7 @@
       "brief": "Raz na walkę, gdy robi się groźnie, zamienia manę w tarczę, która odbija część obrażeń.",
       "kind": "shield",
       "mana": 0,
-      "params": { "below": 0.5, "pool": 0.26, "ratio": [2.5, 2.6], "most": 0.5, "reflect": [0.14, 0.33] }
+      "params": { "below": 0.5, "pool": 0.26, "ratio": [2.5, 2.6], "most": 0.45, "reflect": [0.14, 0.33] }
     },
     {
       "id": "elemental-summon",
@@ -1383,12 +1398,12 @@
       "name": "Odnowa",
       "style": "leczenie",
       "description": "Modlitwa nie kończy się na jednym słowie. Siły wracają jeszcze długo po niej.",
-      "effect": "Raz na walkę, gdy ktoś z drużyny ma mniej niż {below%} HP, leczy każdego z drużyny o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
-      "brief": "Raz na walkę, gdy robi się groźnie, leczy całą drużynę od razu i przez kilka ruchów.",
+      "effect": "Gdy komuś z drużyny brakuje co najmniej {heal%.1} HP, leczy każdego z drużyny o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%.1} jego maks. HP.",
+      "brief": "Co kilka ruchów, gdy ktoś jest ranny, leczy całą drużynę od razu i jeszcze przez chwilę.",
       "kind": "heal",
-      "once": true,
+      "cooldown": 5,
       "mana": 16,
-      "params": { "heal": [0.5476, 0.6519], "party": true, "hot": [0.0741, 0.1037], "hotTurns": 3, "below": 0.25 }
+      "params": { "heal": [0.145, 0.18], "party": true, "hot": [0.02, 0.03], "hotTurns": 3 }
     },
     {
       "id": "miracle",
@@ -1400,7 +1415,7 @@
       "brief": "Raz na walkę poległy z drużyny od razu wstaje.",
       "kind": "miracle",
       "mana": 20,
-      "params": { "hp": [0.6, 0.9] }
+      "params": { "hp": [0.3, 0.45] }
     },
     {
       "id": "judgement",
@@ -1745,7 +1760,7 @@
       "brief": "Raz na walkę, gdy zacznie obrywać, okrywa się lodową zbroją, która spowalnia napastników.",
       "kind": "shield",
       "mana": 0,
-      "params": { "below": 0.85, "pool": 0.21, "ratio": [3.3, 4.6], "most": 0.55, "slow": [0.43, 0.6] }
+      "params": { "below": 0.85, "pool": 0.21, "ratio": [3.3, 4.6], "most": 0.48, "slow": [0.43, 0.6] }
     },
     {
       "id": "ent-summon",
@@ -1783,12 +1798,12 @@
       "name": "Wielka odnowa",
       "style": "leczenie",
       "description": "Modlitwa Cudotwórcy podnosi z kolan całą drużynę. Rany goją się jeszcze długo po niej.",
-      "effect": "Raz na walkę, gdy ktoś z drużyny ma mniej niż {below%} HP, leczy każdego z drużyny o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
-      "brief": "Raz na walkę, gdy robi się groźnie, leczy całą drużynę od razu i jeszcze długo potem.",
+      "effect": "Gdy komuś z drużyny brakuje co najmniej {heal%.1} HP, leczy każdego z drużyny o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%.1} jego maks. HP.",
+      "brief": "Co kilka ruchów, gdy ktoś jest ranny, leczy całą drużynę od razu i jeszcze długo potem.",
       "kind": "heal",
-      "once": true,
+      "cooldown": 5,
       "mana": 20,
-      "params": { "heal": [0.6449, 0.7014], "party": true, "hot": [0.1014, 0.1304], "hotTurns": 4, "below": 0.35 }
+      "params": { "heal": [0.162, 0.2], "party": true, "hot": [0.026, 0.035], "hotTurns": 4 }
     },
     {
       "id": "life-aura",
@@ -1801,7 +1816,7 @@
       "kind": "stance",
       "mana": 16,
       "cooldown": 4,
-      "params": { "turns": 3, "regen": true, "heal": [0.085, 0.1], "miracle": [0.4, 0.6], "words": "stanceAura" }
+      "params": { "turns": 3, "regen": true, "heal": [0.085, 0.1], "miracle": [0.3, 0.45], "words": "stanceAura" }
     },
     {
       "id": "final-verdict",
@@ -2002,7 +2017,7 @@
       "brief": "Raz na walkę, gdy robi się groźnie, mocno leczy rany, twardo się broni i odbija ciosy.",
       "kind": "guard",
       "mana": 18,
-      "params": { "below": 0.7, "heal": [0.28, 0.35], "armor": [3.47, 3.66], "turns": [6, 7], "reflect": [0.36, 0.38] }
+      "params": { "below": 0.7, "heal": [0.24, 0.31], "armor": [3.47, 3.66], "turns": [6, 7], "reflect": [0.36, 0.38] }
     },
     {
       "id": "earthquake",
@@ -2122,7 +2137,7 @@
       "brief": "Raz na walkę, gdy zacznie obrywać, okrywa się tarczą, która parzy, spowalnia albo poraża.",
       "kind": "shield",
       "mana": 0,
-      "params": { "below": 0.85, "pool": 0.2, "ratio": [4.4, 5.9], "most": 0.6, "retort": true, "burn": [0.3, 0.45], "burnTicks": 3, "frost": [0.44, 0.6], "shock": [0.34, 0.57], "shockLabel": "porażony" }
+      "params": { "below": 0.85, "pool": 0.2, "ratio": [4.4, 5.9], "most": 0.5, "retort": true, "burn": [0.3, 0.45], "burnTicks": 3, "frost": [0.44, 0.6], "shock": [0.34, 0.57], "shockLabel": "porażony" }
     },
     {
       "id": "ice-storm",
@@ -2188,12 +2203,12 @@
       "name": "Cudowne uzdrowienie",
       "style": "leczenie",
       "description": "Święty unosi dłonie, a drużyna wstaje z kolan silniejsza niż przed walką.",
-      "effect": "Raz na walkę, gdy ktoś z drużyny ma mniej niż {below%} HP, zdejmuje z drużyny złe efekty i leczy każdego o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
-      "brief": "Raz na walkę, gdy robi się groźnie, zdejmuje złe efekty i leczy drużynę od razu i długo.",
+      "effect": "Gdy komuś z drużyny brakuje co najmniej {heal%.1} HP, zdejmuje z drużyny złe efekty i leczy każdego o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%.1} jego maks. HP.",
+      "brief": "Co kilka ruchów, gdy ktoś jest ranny, zdejmuje złe efekty i leczy całą drużynę od razu i jeszcze długo potem.",
       "kind": "heal",
-      "once": true,
+      "cooldown": 5,
       "mana": 22,
-      "params": { "heal": [0.7, 0.7045], "party": true, "cleanse": true, "hot": [0.13, 0.1315], "hotTurns": 4, "below": 0.35 }
+      "params": { "heal": [0.181, 0.21], "party": true, "cleanse": true, "hot": [0.03, 0.04], "hotTurns": 4 }
     },
     {
       "id": "holy-light",
@@ -2596,12 +2611,12 @@
       "name": "Boskie uzdrowienie",
       "style": "leczenie",
       "description": "Archanioł rozkłada ręce, a światło spływa na drużynę jak deszcz.",
-      "effect": "Gdy ktoś z drużyny ma mniej niż {below%} HP, zdejmuje z drużyny złe efekty i leczy każdego o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
-      "brief": "Co jakiś czas, gdy robi się groźnie, zdejmuje złe efekty i leczy drużynę od razu i długo.",
+      "effect": "Gdy komuś z drużyny brakuje co najmniej {heal%.1} HP, zdejmuje z drużyny złe efekty i leczy każdego o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%.1} jego maks. HP.",
+      "brief": "Co kilka ruchów, gdy ktoś jest ranny, zdejmuje złe efekty i leczy całą drużynę od razu i jeszcze długo potem.",
       "kind": "heal",
       "mana": 24,
-      "cooldown": 18,
-      "params": { "heal": 0.7143, "party": true, "cleanse": true, "hot": [0.1571, 0.1953], "hotTurns": 4, "below": 0.5 }
+      "cooldown": 5,
+      "params": { "heal": [0.18, 0.22], "party": true, "cleanse": true, "hot": [0.035, 0.045], "hotTurns": 4 }
     },
     {
       "id": "wings-of-light",
@@ -2965,7 +2980,7 @@
       "kind": "stance",
       "mana": 20,
       "cooldown": 7,
-      "params": { "turns": 3, "partyShield": [0.07, 0.59], "slow": [0.422, 0.675], "words": "stanceWinterCloak" }
+      "params": { "turns": 3, "partyShield": [0.07, 0.3], "slow": [0.422, 0.675], "words": "stanceWinterCloak" }
     },
     {
       "id": "eternal-grove",
@@ -3017,12 +3032,12 @@
       "name": "Tchnienie życia",
       "style": "leczenie",
       "description": "Serafin tchnie w drużynę ciepło słońca. Rany zamykają się, a zmęczeni wstają, jakby dopiero zaczynali walkę.",
-      "effect": "Gdy ktoś z drużyny ma mniej niż {below%} HP, zdejmuje z drużyny złe efekty i leczy każdego o {heal%} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%} jego maks. HP.",
-      "brief": "Co jakiś czas, gdy robi się groźnie, leczy całą drużynę i zdejmuje z niej złe efekty.",
+      "effect": "Gdy komuś z drużyny brakuje co najmniej {heal%.1} HP, zdejmuje z drużyny złe efekty i leczy każdego o {heal%.1} jego maks. HP. Potem przez {hotTurns|swój ruch|swoje ruchy|swoich ruchów} co ruch leczy każdego o {hot%.1} jego maks. HP.",
+      "brief": "Co kilka ruchów, gdy ktoś jest ranny, leczy całą drużynę i zdejmuje z niej złe efekty.",
       "kind": "heal",
       "mana": 24,
-      "cooldown": 12,
-      "params": { "party": true, "heal": 0.7246, "cleanse": true, "hot": [0.2029, 0.2403], "hotTurns": 4, "below": 0.6 }
+      "cooldown": 5,
+      "params": { "party": true, "heal": [0.2, 0.23], "cleanse": true, "hot": [0.04, 0.05], "hotTurns": 4 }
     },
     {
       "id": "fiery-sword",
@@ -3062,7 +3077,7 @@
       "brief": "Raz na walkę poległy z drużyny wstaje, wszyscy wrogowie tracą ruch, a reszta się leczy.",
       "kind": "miracle",
       "mana": 22,
-      "params": { "hp": [0.2873, 0.5167], "heal": [0.19, 0.34], "stunFoes": true, "stunLabel": "oszołomiony" }
+      "params": { "hp": [0.25, 0.45], "heal": [0.195, 0.23], "stunFoes": true, "stunLabel": "oszołomiony" }
     },
     {
       "id": "book-of-fate",
@@ -3167,6 +3182,12 @@
     "waiting": "Ewolucja czeka na {level}. poziomie klasy.",
     "notReady": "Przed ewolucją wybierz ścieżkę poboczną i rozdaj Punkty Umiejętności.",
     "growth": "Przyrost na poziom klasy",
+    "style": "Styl walki",
+    "shines": "Tu błyszczysz",
+    "uphill": "Tu masz pod górkę",
+    "ways": "Trzy drogi tej klasy",
+    "waysHint": "Na {level}. poziomie klasy wybierzesz jedną z nich.",
+    "places": {"alone": "Samotne wyprawy", "company": "Wyprawy z towarzyszami", "duels": "Pojedynki na Arenie", "teams": "Drużyny na Arenie", "tower": "Wieża Solo", "alliance": "Wieża Przymierzy", "bosses": "Brama Wypraw"},
     "trait": "Cecha",
     "skills": "Umiejętności",
     "wise": "Mądrość jeszcze to wzmacnia.",

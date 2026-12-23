@@ -7,7 +7,7 @@
 // language has its own content, so what the engine keeps once for a
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
-import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, trophyHallWithTrophies, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
+import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, classWays, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, trophyHallWithTrophies, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
 import { withGateWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { guildGateOn } from './features.js';
@@ -538,6 +538,8 @@ export function publicContent() {
         .filter(([, weight]) => weight > 0)
         .sort((a, b) => b[1] - a[1])
         .map(([stat]) => stat),
+      // The three lines of evolution it may take and how each fights.
+      ways: classWays(id, game),
     })),
     // The words of the class evolutions' choice and ceremony, and the
     // picture behind the Ewolucja tab's heading.

@@ -11,6 +11,7 @@
 
 import { placeArt, portraitSprite, scrollArt } from './art.js';
 import { h } from './dom.js';
+import { styleBlock } from './fight-style.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { motionOn } from './motion.js';
@@ -80,6 +81,7 @@ export function evolutionCard(evolution, { onChoose = null, busy = false, look =
     evolution.description && h('p', { class: 'evolution-description', text: evolution.description }),
     evolution.pathName && h('p', { class: 'muted', text: t('Ścieżka: {path}', { path: evolution.pathName }) }),
     evolution.fromName && h('p', { class: 'muted', text: filled(words.fromEvolution, { name: evolution.fromName }) }),
+    evolution.style && styleBlock(evolution.style),
     ...body,
     onChoose && h('button', { type: 'button', class: 'button button--system', disabled: busy, text: `${label}: ${evolution.name}`, onClick: (event) => onChoose(event.currentTarget, evolution) }),
   );

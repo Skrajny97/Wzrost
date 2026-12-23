@@ -12081,6 +12081,155 @@ button.skill-row {
   vertical-align: 1px;
 }
 
+/* How a line of evolution fights (fight-style.js): a sentence, and the
+   places it shines in and has it harder, as small pictures with their names. */
+.fight-style-words {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.style-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px 14px;
+  margin-top: 10px;
+}
+
+/* On an evolution's card the words go round the portrait and, on a phone,
+   both sides stand under it, beside each other. */
+@media (max-width: 599px) {
+  .evolution-card .style-sides {
+    clear: both;
+  }
+}
+
+.style-side {
+  min-width: 0;
+}
+
+.style-side-name {
+  margin: 0 0 6px;
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.style-side--weak .style-side-name {
+  color: var(--text-muted);
+}
+
+.style-places {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.style-place {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.style-place-art {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.style-side--weak .style-place {
+  color: var(--text-muted);
+}
+
+.style-side--weak .style-place-art {
+  opacity: 0.55;
+  filter: saturate(0.45);
+}
+
+.style-marks {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+/* The three ways of a class, under its words at the choice of the class and
+   in the Statystyki before the first evolution. */
+.class-ways-place:empty {
+  display: none;
+}
+
+.class-ways {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.class-card .class-ways {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+/* On a phone the chosen class alone shows its ways; a computer has the room
+   to compare them all. */
+.class-card[aria-checked='false'] .class-ways-place {
+  display: none;
+}
+
+:root[data-layout='desktop'] .class-card[aria-checked='false'] .class-ways-place {
+  display: block;
+}
+
+.class-ways-name {
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.class-way {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.class-way-arts {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 68px;
+  gap: 4px;
+}
+
+.class-way-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.class-way-places {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.class-ways-hint {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
 /* Under "Szczegóły" the growth, the trait and the skills keep the card's
    spacing, and under "Pełny opis" the stars' two paragraphs theirs. */
 .evolution-card .simple-more > :not(summary) + :not(summary),

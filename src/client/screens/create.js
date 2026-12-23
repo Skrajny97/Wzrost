@@ -6,6 +6,7 @@
 import { portraitSprite } from '../art.js';
 import { classArt } from '../class-art.js';
 import { $, fill, h, icon } from '../dom.js';
+import { classWays } from '../fight-style.js';
 import { countOf } from '../format.js';
 import { t } from '../i18n.js';
 import { renderEvolutionTree } from '../evolution-tree.js';
@@ -79,6 +80,7 @@ export function renderCreate(container, onCreated, counts = null) {
       ),
       h('span', { class: 'class-meta', text: t('{role} · pozycja: {position}', { role: cls.role, position: t(POSITION_NAMES[cls.position]) }) }),
       h('span', { class: 'class-description', text: cls.description }),
+      h('span', { class: 'class-ways-place' }, classWays(cls.id)),
       counts && h('span', { class: 'class-count', text: inGame(counts[cls.id] ?? 0) }),
     ),
   );
@@ -109,7 +111,10 @@ export function renderCreate(container, onCreated, counts = null) {
       onClick: () => {
         look = appearance.id;
         for (const button of looks) button.setAttribute('aria-pressed', String(button.dataset.look === look));
-        for (const card of cards) fill($('.class-icons', card), classIcons(card.dataset.classId));
+        for (const card of cards) {
+          fill($('.class-icons', card), classIcons(card.dataset.classId));
+          fill($('.class-ways-place', card), classWays(card.dataset.classId, { female: look === 'female' }));
+        }
         error.hidden = true;
         updateBar();
       },
