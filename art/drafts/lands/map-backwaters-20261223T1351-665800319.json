@@ -1,0 +1,23 @@
+{
+  "id": "map-backwaters",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, a wide wild land seen from high above at an angle, like the painted world map of an old strategy game, at night: a wide valley where an old river has overflowed: slow bends of still water from the bottom to the top, low reedy islands, beaver dams, dead trees standing in shallow water, old willows at the edges, pale mist over the water, the land itself is calm, dark, open and low in contrast everywhere so that round icons can lie on it, no single big object in the middle, no roads, no paths, no buildings, no icons, no markers, exactly the view and the calm style of the first reference, the scene fills the whole canvas edge to edge, muted dark palette of dark teal waters, grey-blues and reed browns, no text, no border, no frame, no people, no animals",
+  "style": "art/references/maps/black-bog.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/maps/black-bog.png",
+      "usage": "the view from above, the calm, the darkness and the pixel style of these maps, not its bog"
+    },
+    {
+      "path": "src/client/art/lands/backwaters.png",
+      "usage": "the same land: its plants, stone, light and colours"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
