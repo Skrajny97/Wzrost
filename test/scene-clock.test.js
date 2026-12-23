@@ -88,8 +88,10 @@ test("a mount's strip shows each picture in turn, on a canvas an older iPhone ca
 test('what the graphics move goes from place to place at once, and stands where two are the same', () => {
   const steps = stepsOf(['a', 'b', 'b', 'c']);
   assert.deepEqual(steps.map(({ transform }) => transform), ['a', 'a', 'b', 'b', 'c', 'c']);
-  assert.deepEqual(steps.map(({ offset }) => Math.round(offset * 1000) / 1000), [0, 0.25, 0.25, 0.75, 0.75, 1]);
-  for (let i = 1; i < steps.length; i += 1) assert.ok(steps[i].offset > steps[i - 1].offset, 'each keyframe after the one before');
+  // The place left and the place come to are at the same moment: between two
+  // moments there is one place only, so no screen can show halves of two.
+  assert.deepEqual(steps.map(({ offset }) => offset), [0, 0.25, 0.25, 0.75, 0.75, 1]);
+  for (let i = 1; i < steps.length; i += 1) assert.ok(steps[i].offset === steps[i - 1].offset || steps[i].transform === steps[i - 1].transform);
 });
 
 test('a mount has its canvas and its animation only while its scene is seen, and nothing is left behind', async () => {
@@ -106,7 +108,7 @@ test('a mount has its canvas and its animation only while its scene is seen, and
   const clock = sceneClock(stage, { getAnimations: () => [{ startTime: 500 }] }, 200);
   clock.hold({ fill: () => (filled = true), empty: () => (filled = false) });
   clock.move(element, ['a', 'b'], 2, 125);
-  assert.equal(element.style.transform, 'a');
+  assert.match(element.style.transform, /^[ab]$/);
   assert.deepEqual([running, filled], [0, false], 'nothing before it is on the screen');
   onScreen(true);
   assert.deepEqual([running, filled], [1, true]);
@@ -129,6 +131,31 @@ test('a mount has its canvas and its animation only while its scene is seen, and
   hide(false);
   assert.deepEqual([running, filled], [0, false], 'and stays gone');
   assert.equal(listeners.size, 0, 'nor does it listen any more');
+});
+
+test('a scene drawn anew has its mount at once, where it was in its step', async () => {
+  const { now } = performance;
+  try {
+    // The scene's own animations have not begun: as if they did at once.
+    performance.now = () => 1750;
+    const clock = sceneClock({ isConnected: false }, { getAnimations: () => [] }, 1750);
+    const element = { style: {} };
+    clock.move(element, ['a', 'b', 'c', 'd'], 4);
+    assert.equal(element.style.transform, 'd', 'three quarters of the way through its second');
+    const behind = { style: {} };
+    clock.move(behind, ['a', 'b', 'c', 'd'], 4, 500);
+    assert.equal(behind.style.transform, 'b', 'half a second ahead of it');
+    // A strip that can be a copy is full before the scene is seen, and empty
+    // again when it is not.
+    const calls = [];
+    clock.hold({ fill: () => calls.push('fill'), copy: () => calls.push('copy') > 0, empty: () => calls.push('empty') });
+    clock.hold({ fill: () => calls.push('fill'), copy: () => false, empty: () => {} });
+    assert.deepEqual(calls, ['copy']);
+    await new Promise((resolve) => setTimeout(resolve, 2100));
+    assert.deepEqual(calls, ['copy', 'empty'], 'its scene never came on the screen');
+  } finally {
+    performance.now = now;
+  }
 });
 
 test('a rider that never rises is not moved', () => {

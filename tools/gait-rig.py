@@ -120,8 +120,12 @@ class GaitLeg(Limb):
 
 def hoof(phase, plan, front):
     """A hoof at this phase of its own stride: how far ahead of its middle
-    place, how high, how it is turned (its toe down) and how far the knee is
-    bent. `carry`: the share of the stride it stands."""
+    place, how high, how it is turned (its toe down), how far the knee is
+    bent, and how it would be turned if it were not tucked. `carry`: the share
+    of the stride it stands. `tuck`: a forefoot folded back under the leg as it
+    is carried forward, a cat's paw most of all: how far it is turned and the
+    knee bent; by when (the share of its way through the air), until when and
+    when it is open again."""
     carry, travel = plan['carry'], plan['travel']
     phase %= 1
     if phase < carry:
@@ -129,7 +133,7 @@ def hoof(phase, plan, front):
         # The fetlock gives under the weight, then the heel comes up.
         sink = -plan['sink'] * math.sin(math.pi * min(1, part / 0.85)) ** 2
         heel = plan['roll'] * float(smooth(np.float64(part), 0.78, 1.04))
-        return travel * (0.5 - part), 0.0, sink + heel, 0.0
+        return travel * (0.5 - part), 0.0, sink + heel, 0.0, sink + heel
     part = (phase - carry) / (1 - carry)
     # Off the road and onto it again at about the road's speed.
     speed = -travel / carry * (1 - carry)
@@ -141,7 +145,13 @@ def hoof(phase, plan, front):
     foot = (start + (plan['curl'] - start) * math.sin(math.pi / 2 * min(1, part / 0.35))) if part < 0.35 else plan['curl'] * (0.5 + 0.5 * math.cos(math.pi * min(1, (part - 0.35) / 0.5)))
     foot -= plan['reach'] * float(smooth(np.float64(part), 0.6, 0.88) * (1 - smooth(np.float64(part), 0.9, 1.0)))
     fold = plan['fold'] * math.sin(math.pi * min(1, part / 0.86) ** 0.8) ** 1.3 if part < 0.86 else 0.0
-    return ahead, up, foot, fold
+    even = foot
+    if 'tuck' in plan and front:
+        curl, bend, folded, kept, opened = plan['tuck']
+        shut = float(smooth(np.float64(part), -0.12, folded) * (1 - smooth(np.float64(part), kept, opened)))
+        even = start * (1 - float(smooth(np.float64(part), 0.0, 0.5))) - plan['reach'] * float(smooth(np.float64(part), 0.6, 0.88) * (1 - smooth(np.float64(part), 0.9, 1.0)))
+        foot, fold = even + (curl - even) * shut, bend * shut
+    return ahead, up, foot, fold, even
 
 
 def shaded(a, ramp, dim, hoof, dyed=False, bright=105, rim=0):
@@ -213,6 +223,14 @@ class Animal:
         full = np.pad(own != 0, 1)
         inside = full[:-2, 1:-1] & full[2:, 1:-1] & full[1:-1, :-2] & full[1:-1, 2:]
         own = np.where((own != 0) & ~inside & ~body, np.uint32(plan['line']), own).astype(np.uint32)
+        # What a leg uncovers, drawn by hand: from its first column and row on,
+        # a letter of `ink` for each pixel, `.` as it is and `_` for none.
+        for x, y, *rows in plan.get('drawn', ()):
+            for down, row in enumerate(rows):
+                for right, letter in enumerate(row):
+                    if letter != '.':
+                        red, green, blue = plan['ink'].get(letter, (0, 0, 0))
+                        own[y + down, x + right] = 0 if letter == '_' else red << 24 | green << 16 | blue << 8 | 255
         self.parts = {'body': dotted(Part(own), own, plan['scale']) if plan.get('dots') else Part(own)}
         for name in mask:
             own = np.where(mask[name], whole, 0).astype(np.uint32)
@@ -234,7 +252,15 @@ class Animal:
             # On the far side it may go up further, behind the body.
             taken = mask[source] | polygon(plan.get('taller', {}).get(name, [(-9, -9)] * 3), image.size) & (whole != 0)
             own = np.where(taken, whole, 0).astype(np.uint32)
-            if source in cut:
+            if name in plan.get('shoulder', {}):
+                # With its upper arm, which stays behind the chest: an edge only
+                # where the whole of it ends.
+                taken |= polygon(plan['shoulder'][name], image.size) & (whole != 0)
+                own = np.where(taken, whole, 0).astype(np.uint32)
+                sides = np.pad(taken, 1)
+                rim = taken & ~(sides[1:-1, :-2] & sides[1:-1, 2:] & sides[2:, 1:-1])
+                own = np.where(rim & (np.arange(whole.shape[0])[:, None] >= 60), np.uint32(plan['line']), own).astype(np.uint32)
+            elif source in cut:
                 own = np.where(cut[source], np.uint32(plan['line']), own).astype(np.uint32)
             self.parts[name] = Part(shaded(own, plan['far'], plan['dim'], plan['hoof'][source], plan.get('dyed', False), plan.get('bright', 105), plan.get('rim', 0)))
         # The picture in the size it has in the game.
@@ -322,13 +348,19 @@ def gait(animal, frame, count):
     out = {}
     for name, (points, top, middle, moment) in plan['legs'].items():
         front_leg = name.startswith('fore')
-        ahead, up, foot, fold = hoof(t - moment, plan, front_leg)
+        ahead, up, foot, fold, even = hoof(t - moment, plan, front_leg)
         still, root = (0, 20) if front_leg else plan.get('root', (0, 24))
-        leg = GaitLeg(points, front_leg, soft=4 if front_leg else plan.get('soft', 4), root=root, still=still)
+        leg = GaitLeg(points, front_leg, soft=plan.get('supple', 4) if front_leg else plan.get('soft', 4), root=root, still=still)
         # The shoulder blade and the pelvis go a little way with the leg.
         slide = plan['slide'] * ahead
         top = (top[0] + slide, top[1] + float(height(top[0])))
-        turns, nodes = leg.stand(top, (middle[0] + ahead, middle[1] - up), foot, fold, (-slide, 0.0))
+        toe = np.array([middle[0] + ahead, middle[1] - up])
+        if foot != even:
+            # The joint over a tucked foot keeps its way, the toe goes under it.
+            last = np.subtract(points[-1], points[-2])
+            toe += np.subtract(turn(last, (0, 0), foot), turn(last, (0, 0), even))
+            toe[1] = min(toe[1], middle[1] - 3 * min(1, abs(foot - even) / 30))
+        turns, nodes = leg.stand(top, toe, foot, fold, (-slide, 0.0))
         out[name] = animal.hung(name, leg, turns, nodes)
         if name == 'hind':
             hock = round(float(nodes[np.argmax(leg.bone == 2)][1]) * plan['scale'])
@@ -336,6 +368,10 @@ def gait(animal, frame, count):
     base, poll = plan['neck']
     axis = np.subtract(poll, base)
     nod = plan['nod'] * math.cos(4 * math.pi * (t - 0.17))
+
+    def head():
+        far, high = np.subtract(turn(plan['skull'], base, nod), plan['skull']) + (0, float(height(plan['skull'][0])))
+        return [round(float(value) * plan['scale']) / plan['scale'] for value in (far, high)]
 
     def body(x, y, swing=0.0):
         dx, dy = np.zeros_like(x), height(x)
@@ -346,8 +382,7 @@ def gait(animal, frame, count):
             # the antlers and the face are the same in every picture.
             for x0, y0, x1, y1 in plan.get('rigid', ()):
                 w = np.where((x >= x0) & (x <= x1) & (y >= y0) & (y <= y1), 1.0, w)
-            far, high = np.subtract(turn(plan['skull'], base, nod), plan['skull']) + (0, float(height(plan['skull'][0])))
-            far, high = (round(float(value) * plan['scale']) / plan['scale'] for value in (far, high))
+            far, high = head()
             dx, dy = dx * (1 - w) + far * w, dy * (1 - w) + high * w
         else:
             hx, hy = turn((x, y), base, nod)
@@ -357,10 +392,11 @@ def gait(animal, frame, count):
             (bx, by), (wide, deep), much = plan['blade']
             lean = math.cos(2 * math.pi * (t - plan['legs']['fore'][3] - plan['carry'] / 2))
             dy = dy - much * lean * np.exp(-((x - bx) / wide) ** 2 - ((y - by) / deep) ** 2)
-        # The loop of the reins hangs behind the head's nod.
-        loop = smooth(x, *plan['loop'][:2]) * smooth(y, *plan['loop'][2:])
-        dx = dx + loop * 1.0 * math.sin(2 * math.pi * (2 * t - 0.5))
-        dy = dy + loop * 0.9 * math.cos(2 * math.pi * (2 * t - 0.62))
+        if 'loop' in plan:
+            # The loop of the reins hangs behind the head's nod.
+            loop = smooth(x, *plan['loop'][:2]) * smooth(y, *plan['loop'][2:])
+            dx = dx + loop * 1.0 * math.sin(2 * math.pi * (2 * t - 0.5))
+            dy = dy + loop * 0.9 * math.cos(2 * math.pi * (2 * t - 0.62))
         return dx, dy
 
     def mane(x, y):
@@ -376,6 +412,9 @@ def gait(animal, frame, count):
         return dx - off * 1.1 * beat, dy - off * 0.9 * beat
 
     def beard(x, y):
+        if not plan['beard'][2]:
+            # It does not swing: it goes with the chin.
+            return [np.full(x.shape, value) for value in head()]
         dx, dy = body(x, y)
         off = np.clip((y - plan['beard'][0]) / (plan['beard'][1] - plan['beard'][0]), 0, 1) ** 1.2
         return dx - off * plan['beard'][2] * np.sin(2 * np.pi * (2 * t - 0.38 - y * 0.006)), dy
@@ -524,9 +563,44 @@ SABERTOOTH = {
     'fill': {'tail': [(52, 46), (62, 42), (64, 52), (58, 56)]},
     'skin': {'hind': [(59, 47), (63, 40), (79, 34), (77, 58), (76, 64), (68, 68), (61, 60)], 'fore': [(126, 56), (142, 60), (144, 70), (140, 72), (127, 72)]},
     'edges': {'fore': 79, 'hind': 78},
-    'paint': [([(130, 74), (131, 72), (133, 78), (133, 84), (131, 84)], (54, 28, 26)), ([(138, 75), (139, 72), (141, 78), (141, 84), (139, 84)], (54, 28, 26)), ([(74, 56), (90, 56), (90, 66), (74, 66)], (186, 88, 32)), ([(70, 66), (90, 66), (90, 78), (70, 78)], (152, 116, 92)), ([(122, 76), (124, 73), (126, 76), (129, 72), (131, 75), (134, 71), (137, 75), (139, 72), (142, 74), (145, 70), (148, 72), (148, 84), (122, 84)], (164, 126, 98))],
+    'paint': [([(131, 73), (132, 73), (133, 77), (133, 77)], (54, 28, 26)), ([(139, 72), (140, 73), (142, 76), (142, 76)], (54, 28, 26)), ([(125, 79), (133, 78), (142, 77), (148, 75), (148, 86), (125, 86)], (158, 122, 98)), ([(74, 56), (90, 56), (90, 66), (74, 66)], (186, 88, 32)), ([(70, 66), (90, 66), (90, 78), (70, 78)], (152, 116, 92)), ([(125, 76), (128, 75), (130, 77), (133, 74), (136, 76), (138, 74), (141, 75), (145, 71), (148, 72), (148, 84), (125, 84)], (188, 152, 118))],
+    # The belly running on into the chest, and the flank before the thigh.
+    'drawn': [
+        (122, 73,
+         '........mmSmmmmmmmdS......',
+         'ccSdddmmmmdSmmmmmmmS......',
+         'BBScddmmcmmScmmcmmcBS.....',
+         'BLDBcdcBBccBBcBBcBBLB.....',
+         'BLBBBcBBLLBBBLLBBBBLBB....',
+         'BBBBBLLBBBBLLBBBBBBDDDD...',
+         'BBDBBBBBBBBBBBDDDDKKKKKK__',
+         'BBDBBBBBBBDDDDKKKK________',
+         'DDDBBBDDDDKKKK____________',
+         'DDDDDDKKKK________________',
+         'KKKKKK____________________',
+         '__________________________',
+         ),
+        (70, 63,
+         '....mmdSddddRS..........',
+         '....mddSSddRRS..........',
+         '...SmdddSSddRS..........',
+         '...SSddddSSdRS..........',
+         'ddddSSddcdSSRS..........',
+         'ddcdcSSdcdcSdR..........',
+         'DcDcDcScBcBcBc..........',
+         'KDDBBBDBBBBBBDD.........',
+         'KKDDBBBBLBBBBBB.........',
+         '..KKDDBBBBBBBBB.........',
+         '....KKKDDBBBBBB.........',
+         '.......KKKDDDDDDD.......',
+         '..........KKKKKKKKDDD...',
+         '..................KKKDDD',
+         '.....................KK.',
+         ),
+    ],
+    'ink': {'K': (16, 8, 8), 'S': (38, 16, 20), 'm': (208, 102, 38), 'd': (182, 86, 37), 'R': (154, 73, 38), 'c': (187, 117, 66), 'B': (176, 139, 108), 'L': (192, 161, 123), 'D': (149, 114, 94)},
     'flesh': [(60, 50), (64, 41), (78, 34), (100, 32), (126, 30), (150, 23), (165, 30), (156, 62), (150, 75), (143, 78), (126, 81), (100, 79), (88, 74), (80, 75), (66, 70), (61, 62)],
-    'copies': {'hind_far': 'hind', 'fore_far': 'fore'},
+    'copies': {'hind_far': 'hind', 'fore_far': 'fore'}, 'shoulder': {'fore_far': [(127, 80), (126, 62), (128, 51), (133, 55), (137, 59), (140, 62), (141, 68), (143, 80)]},
     'far': [(16, 8, 12), (36, 18, 22), (112, 86, 74), (140, 108, 90), (158, 122, 98), (176, 140, 108)], 'dyed': True, 'bright': 170, 'rim': 3, 'dim': 0.8, 'hoof': {'hind': 200, 'fore': 200}, 'line': 0x100808FF,
     'legs': {
         'hind': ([(68, 46), (74, 70), (60, 88), (62, 106), (73, 112.6)], (68, 46), (74, 112.6), 0.0),
@@ -534,7 +608,7 @@ SABERTOOTH = {
         'hind_far': ([(68, 46), (74, 70), (60, 88), (62, 106), (73, 112.6)], (74, 45.4), (81, 110.8), 0.5),
         'fore_far': ([(136, 40), (134, 74), (137, 97), (139, 107), (151, 114)], (142, 39.4), (156, 111.6), 0.75),
     },
-    'buttock': 56, 'slide': 0.12, 'carry': 0.62, 'sink': 0, 'roll': 30, 'curl': 46, 'reach': 5, 'lift': (6, 5), 'fold': 52,
+    'buttock': 56, 'slide': 0.12, 'carry': 0.62, 'sink': 0, 'roll': 30, 'curl': 46, 'tuck': (125, 95, 0.36, 0.36, 0.97), 'supple': 7, 'reach': 5, 'lift': (6, 5), 'fold': 52,
     'heave': (0.8, 0.8, 0.9), 'blade': ((132, 32), (13, 14), 1.9),
     'back': (68, 134), 'neck': ((134, 46), (160, 28)), 'nod': 2.0, 'skull': (174, 38), 'loop': (158, 168, 50, 58),
     'seat': (93, 37), 'strap': (107, 48),
@@ -551,7 +625,7 @@ BISON = {
         'hind': [(26, 50), (30, 45), (38, 38), (48, 37), (49, 45), (49, 66), (47, 73), (43, 79), (40, 83), (37, 88), (34, 92), (32, 98), (31, 104), (32, 108), (34, 111), (35, 113), (35, 115), (33, 117), (28, 117), (27, 113), (24, 110), (25, 106), (26, 100), (26, 93), (25, 90), (26, 86), (28, 82), (29, 78), (28, 72), (27, 66), (26, 62)],
         'fore': [(90, 72), (94, 66), (100, 66), (103, 72), (103, 80), (101, 88), (100, 94), (100, 98), (98, 101), (98, 106), (99, 110), (102, 112), (103, 115), (102, 118), (96, 118), (94, 114), (92, 112), (92, 108), (93, 102), (90, 99), (87, 95), (86, 91), (85, 86), (85, 81), (87, 78)],
         'old_hind': [(49, 74), (54, 78), (51, 85), (48, 90), (48, 99), (51, 107), (55, 111), (55, 114), (48, 114), (44, 108), (42, 100), (40, 92), (38, 88), (41, 84), (44, 79)],
-        'old_fore': [(102, 88), (106, 81), (118, 81), (114, 86), (111, 92), (109, 98), (108, 104), (109, 109), (113, 112), (113, 115), (106, 115), (102, 110), (102, 106), (103, 100), (101, 97)],
+        'old_fore': [(102, 88), (104, 84), (106, 87), (108, 83), (109, 86), (111, 82), (112, 85), (114, 81), (115, 83), (118, 80), (114, 86), (111, 92), (109, 98), (108, 104), (109, 109), (113, 112), (113, 115), (106, 115), (102, 110), (102, 106), (103, 100), (101, 97)],
         'beard': [(130, 72), (133, 67), (139, 67), (142, 70), (142, 75), (139, 81), (136, 81), (131, 76)],
         'stirrup': [(74, 70), (76, 66), (81, 66), (82, 70), (82, 74), (74, 75)],
         'saddle': [(51, 63), (51, 48), (52, 33), (54, 31), (58, 31), (58, 26), (63, 25), (65, 28), (73, 28), (79, 25), (81, 21), (82, 19), (85, 19), (86, 22), (85, 25), (87, 35), (87, 60), (83, 63), (80, 65), (62, 65)],
@@ -569,10 +643,10 @@ BISON = {
         'hind_far': ([(38, 46), (43, 66), (30, 88), (28.5, 108), (34.5, 117)], (43, 45.4), (44.5, 114.6), 0.5),
         'fore_far': ([(97, 36), (96, 74), (96, 99), (95, 111), (102.5, 118)], (105, 35.4), (111, 115.4), 0.75),
     },
-    'buttock': 46, 'slide': 0.09, 'carry': 0.64, 'sink': 0, 'roll': 30, 'curl': 48, 'reach': 8, 'lift': (5, 4.5), 'fold': 50,
+    'buttock': 46, 'slide': 0.09, 'carry': 0.64, 'sink': 0, 'roll': 30, 'curl': 78, 'tuck': (100, 82, 0.36, 0.36, 0.97), 'supple': 5, 'reach': 8, 'lift': (5, 4.5), 'fold': 50,
     'heave': (1.5, 1.1, 1.1),
-    'back': (38, 97), 'neck': ((112, 48), (128, 44)), 'nod': 5.0, 'skull': (138, 50), 'rigid': [(120, 20, 171, 84)], 'loop': (110, 118, 54, 62),
-    'seat': (64, 35), 'strap': (78.5, 42), 'beard': (68, 81, 1.8),
+    'back': (38, 97), 'neck': ((112, 48), (128, 44)), 'nod': 5.0, 'skull': (138, 50), 'rigid': [(120, 20, 171, 84)],
+    'seat': (64, 35), 'strap': (78.5, 42), 'beard': (68, 81, 0),
     'tail': [(31, 42), (25.5, 49), (23, 58), (23, 69), (23, 85)],
 }
 
