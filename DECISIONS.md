@@ -22084,6 +22084,10 @@ Autor: „Mam nadzieję, że nie zapomniałeś o trybie uproszczonym i żeby w n
 
 `tools/layout-check.cjs` umie teraz przejść wszystkie ekrany w trybie uproszczonym (`--simple`) i na wybranych szerokościach (`--sizes 390,1366`), a na każdym ekranie szuka też „NaN” i „undefined”.
 
+## Surowce na pasku komputera bez okienka (0.8.67, 23.12.2026)
+
+Autor o złocie, Punktach Systemu, surowcach i Punktach Czasu na górnym pasku: „niepotrzebnie klikalne są te rzeczy na komputerowym widoku”. Na komputerze wszystkie stoją na pasku od 505 A, więc nic się tam już nie klika, nie podświetla i nie otwiera. Pod myszką widać pełną liczbę, a przy klepsydrze, jak dotąd, kiedy przyjdzie następny Punkt Czasu i ile Punktów Czasu gracz ma dziś za czas w grze. Na telefonie okienko zostaje, bo tam pasek pokazuje tylko złoto i Punkty Systemu (`src/client/layout.js`).
+
 ## Wierzchowce w kawałkach zaraz po wydaniu (0.8.65, 23.12.2026)
 
 Gracze zgłosili po 0.8.64 konie pocięte na kawałki (autor: „u wielu osób jest to zgłoszenie z animacjami”). Telefon trzyma obrazki gry i po wydaniu pierwszy raz pokazuje jeszcze stary (`src/client/_headers`, `stale-while-revalidate`), a 0.8.64 dała wierzchowcom nowe arkusze z inną liczbą i wielkością klatek pod tymi samymi adresami. Nowa gra cięła więc stary arkusz nowymi liczbami, aż do ponownego otwarcia gry.

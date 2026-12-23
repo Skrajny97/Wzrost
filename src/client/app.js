@@ -240,6 +240,7 @@ function show(name) {
 // Another layout (the settings, or the window grown or shrunk past a
 // computer's width): the menu and the side column as it wants them.
 onLayoutChange(() => {
+  showWallet(false);
   renderNav();
   updateSide();
   updateChatBubble();

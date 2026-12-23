@@ -25490,9 +25490,9 @@ button.tcard-slot {
 }
 
 /* The gold over Punkty Systemu and beside them the camp's resources and the
-   Punkty Czasu, always in sight (505 A): one button, which still opens the
-   list with the time to the next Punkt Czasu. */
+   Punkty Czasu, always in sight (505 A), and nothing to press (layout.js). */
 :root[data-layout='desktop'] .gold {
+  cursor: default;
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: auto auto;
@@ -25504,9 +25504,6 @@ button.tcard-slot {
   border-radius: 6px;
 }
 
-:root[data-layout='desktop'] .gold:not([aria-expanded='true']):hover {
-  background: rgba(143, 227, 239, 0.06);
-}
 
 :root[data-layout='desktop'] .gold-stock {
   display: flex;
