@@ -1,0 +1,14 @@
+{
+  "id": "map-graves",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, one old stone crypt with an open iron door and two big leaning gravestones in front of it, thin mist on the ground, this one thing is big in the middle and fills most of the square, its outline simple and clear, lit from the front by pale moonlight so that it stands out bright against the dark calm background with strong contrast, so that it is recognised at once even when shown very small in a round medallion, nothing important in the corners, no frame, no ring, no branches around the edges, muted dark palette of cold stone greys, grey-greens and pale mist, soft light, no text, no border, no people, no animals",
+  "style": "src/client/art/areas/rokita-deep.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
