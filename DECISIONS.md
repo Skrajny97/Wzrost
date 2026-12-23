@@ -3792,7 +3792,7 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 2. **Zrobione 23.12.2026:** przywileje działają w reszcie gry i są policzone na balansie 0.8.64, a stary moduł zniknął (oba punkty wyżej). Po następnym dużym balansie: `node tools/brotherhood-oak-worth.mjs`.
 3. **Nagranie 3396 po angielsku.**
 4. **Księga Bractw:** czy spotkane zdarzenia mają mieć miejsce do przeczytania, to pytanie do autora.
-5. **Migracja 0293** (`keep_hours` w ofertach Targowiska) wchodzi sama z pierwszym wdrożeniem gałęzi i nic nie zmienia bez przywileju.
+5. **Migracja 0310** (`keep_hours` w ofertach Targowiska) wchodzi sama z pierwszym wdrożeniem gałęzi i nic nie zmienia bez przywileju.
 6. **Pierwsza wizyta.** Polana nie ma samouczka. Trzeba ją przejść nową postacią z 20. poziomem, na telefonie i na komputerze.
 7. **FAQ:** wpis o Terenie Bractw, po polsku i po angielsku.
 
@@ -4624,6 +4624,7 @@ Autor: „jest jeszcze sprawa starych animacji wierzchowców bo widzę, że tera
    - **Uniesiona noga zawsze się zgina** w kolanie i nad kopytem, a łapa kota podwija się cała. To, co zwisa, nie kołysze się samo: broda Żubra idzie tylko z głową.
    - **Obrazki są od razu w wielkości gry**, więc przeglądarka niczego nie skaluje.
    - **Tygrys** ma za wzór pierwszy obrazek swojego dotychczasowego chodu (`art/references/mounts/sabertooth-walk.png`), bo w pierwszym rysunku brakuje mu ogona i części łap.
+   - **Tygrys, trzecie podejście (po 3364; 3391, przyjęte 23.12.2026, w grze od 0.8.65):** autor o 3364: „to wygląda jakby mu się łapa przednia wyrywała całkowicie nie powinno tak być”. Przednia łapa była wycięta dopiero pod łokciem i kołysała się od punktu wysoko w grzbiecie, a futro barku stało w miejscu, więc góra łapy odjeżdżała od niego do 21 pikseli. Teraz łokieć porusza się tylko o kilka pikseli i futro barku z pręgami idzie razem z nim, przedramię i nadgarstek zginają się jak w dotychczasowym chodzie, a długość łapy jest stała. Krok ma 20 obrazków zamiast 24, żeby tygrys nie musiał sięgać tak daleko.
    - **Wodze** jeźdźców Renifera i Jelenia są narysowane od nowa pod nowy krok, także tych w strojach dawnych bogów (`tools/reindeer-reins.py`).
 3. **Konie obok siebie nie idą już w jednym takcie (brakujący szczegół).** Każdy w drużynie jest w innej chwili kroku, jak Smoki.
 4. **Rysuje sama grafika telefonu** (`src/client/strip.js`, `move` w `src/client/scene-clock.js`). Obrazki kroku leżą na jednym płótnie, które przesuwa się za okienkiem o jeden obrazek. Stare i nowe położenie przypadają na tę samą chwilę animacji, więc ekran nigdy nie pokaże połówek dwóch obrazków (dziesięciotysięczna część kroku przerwy dawała je raz na około 400 klatek). Zwykłe `step-end` też nie ma stanu pośredniego, ale WebKit robi je na wątku strony, trzy razy drożej. Strona nic przy tym nie liczy, dlatego płynniejszy koń kosztuje ją mniej niż dotychczasowy: pięciu jeźdźców 32 ms na sekundę zamiast 57, a jeden 23 zamiast 40 (Chromium, bez aur; z aurami tyle co dotąd).
@@ -22391,3 +22392,27 @@ Zgłoszenia gracza ze zrzutami: „Link zamiast przycisku Powrót na wzór innyc
 4. **Dłuższa kolejka zleceń** to czwarta karta Rozszerzeń: następny krok (5, potem 8 zleceń) z godzinami i ceną, a po obu „Kupione”. Widać ją, gdy postać ma otwarte Profesje. Miejsca, godziny, ceny i zasady się nie zmieniły (3143 A), a okno „Więcej miejsc” w kolejce znikło. „Oddaj kupione miejsca” zostaje w kolejce.
 5. **Dalej:** pozostałe podkreślone napisy w grze czekają na zgodę autora na nowy wygląd.
 6. **Testy:** `test/space-offers-page.test.js`, `test/guild-back-page.test.js`, `test/work-queue-page.test.js`.
+
+## Wierzchowce w kawałkach zaraz po wydaniu (0.8.65, 23.12.2026)
+
+Gracze zgłosili po 0.8.64 konie pocięte na kawałki (autor: „u wielu osób jest to zgłoszenie z animacjami”). Telefon trzyma obrazki gry i po wydaniu pierwszy raz pokazuje jeszcze stary (`src/client/_headers`, `stale-while-revalidate`), a 0.8.64 dała wierzchowcom nowe arkusze z inną liczbą i wielkością klatek pod tymi samymi adresami. Nowa gra cięła więc stary arkusz nowymi liczbami, aż do ponownego otwarcia gry.
+
+Adres każdego arkusza w scenach ma teraz liczbę klatek i ich wymiary (`sheetUrl` w `src/client/scenes.js`), więc arkusz z innymi wymiarami jest dla telefonu nowym obrazkiem. Obrazki dalej są trzymane na telefonie tak jak dotąd. Pilnuje tego `test/client.test.js`.
+
+## „Dodaj do ulubionych” lepiej widoczne (0.8.65, 23.12.2026)
+
+Gracz szukał na karcie przedmiotu ulubionych i nie zauważył szarej gwiazdki. Autor: „można trochę uwydatnić opcję "Ulubiony"” i „może nie aż przycisk pełnej szerokości, ale bardziej widoczne, tylko bez przesady”.
+
+Zamiast szarej pigułki stoi mały przycisk ze złotą gwiazdką: „Dodaj do ulubionych”, a po stuknięciu złoty „Ulubiony” z tym samym zdaniem co dotąd. Kod: `favoriteToggle` w `src/client/screens/character.js`. Obejrzane na 320, 390 i 1366 px.
+
+## Przyciski zamiast odnośników, część druga (0.8.65, 23.12.2026)
+
+Autor: „w ogóle wszędzie z takich hiperlinków trzeba zrezygnować i dać ładne przyciski”. Część pierwsza jest wyżej. Tę autor przyjął na stronie ocen (3404–3406).
+
+1. **Trzy formy zamiast podkreślenia.**
+    - Mały przycisk (`quiet-button`) na drobną rzecz: „wszystkie”, „najwięcej”, „nadmiar”, „Anuluj”, „Zgłoś słowa”, „Pokaż całość”, „Zaznacz najsłabsze”, „Nie pamiętam hasła”, a także „Jak to działa?” ze znakiem zapytania i „Zbiórka”, „Ataki”, „Zasady” pod Bramą Wypraw.
+    - Wiersz ze strzałką (`wayRow` w `src/client/ui.js`) tam, gdzie słowa prowadzą w inne miejsce: „W Skrzyni Konta: 1245 szt.”, „Twój towarzysz czeka w Kwaterach.”, „Zaklnij u Zaklinaczki”, „Przejdź do Kowadła”, „Pełne raporty są w Dzienniku”.
+    - Imię albo przedmiot na jasnej plakietce we własnym kolorze (`name-button`, w listach i na czacie `chat-name`): stuknięcie pokazuje postać, towarzysza albo przedmiot.
+2. **„Bezpieczniej: …” i podpowiedź o „Unikaj…”** na ekranie miejsca to też małe przyciski, a „Pomiń wprowadzenie” ma ramkę na pergaminie narratora.
+3. **Podkreślone zostają** adresy, które autor i gracze piszą na czacie i w „Co nowego?”, strony prawne w zdaniach (Regulamin, Polityka prywatności) i „zbuduj Kwatery w obozie” w Karczmie, bo o to podkreślenie prosił autor. Linki mają kolor Systemu zamiast niebieskiego i fioletowego z przeglądarki.
+4. **Test:** `test/client.test.js` pilnuje, żeby w stylach gry nie przybyło podkreślonych odnośników.

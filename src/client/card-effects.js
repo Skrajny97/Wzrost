@@ -123,7 +123,7 @@ export function effectsSection({ match, use, aim, texts, face, onPick, onCancel 
       ),
     ),
     chosen
-      ? h('p', { class: 'cards-skill-set' }, h('span', { class: 'chip chip--success', text: t('{skill}: w tej rundzie', { skill: chosen.name }) }), h('button', { type: 'button', class: 'link-button', text: t('Anuluj'), onClick: onCancel }))
+      ? h('p', { class: 'cards-skill-set' }, h('span', { class: 'chip chip--success', text: t('{skill}: w tej rundzie', { skill: chosen.name }) }), h('button', { type: 'button', class: 'quiet-button', text: t('Anuluj'), onClick: onCancel }))
       : aim && h('button', { type: 'button', class: 'button button--system', text: t('Anuluj'), onClick: onCancel }),
   );
 }

@@ -960,7 +960,7 @@ export function mountDuel(holder, { cardFace, redrawRow = null, atTable = () => 
     return h(
       'details',
       { class: 'how-more cards-account' },
-      h('summary', { class: 'how-toggle', text: t('Runda {round}: zbite {count}', { round: last.round, count: beaten.length }) }),
+      h('summary', { class: 'quiet-button how-toggle', text: t('Runda {round}: zbite {count}', { round: last.round, count: beaten.length }) }),
       h('ul', { class: 'cards-hits' }, lines),
       beaten.length > 0 && h('p', { class: 'muted', text: t('Zbite: {names}.', { names: beaten.join(', ') }) }),
     );
@@ -1021,7 +1021,7 @@ export function mountDuel(holder, { cardFace, redrawRow = null, atTable = () => 
       hero.used && !plan.skill
         ? h('p', { class: 'chip chip--dashed', text: t('Umiejętność użyta w tej partii') })
         : plan.skill
-          ? h('p', { class: 'cards-skill-set' }, h('span', { class: 'chip chip--success', text: t('{skill}: w tej rundzie', { skill: skill.name }) }), h('button', { type: 'button', class: 'link-button', text: t('Anuluj'), onClick: cancelSkill }))
+          ? h('p', { class: 'cards-skill-set' }, h('span', { class: 'chip chip--success', text: t('{skill}: w tej rundzie', { skill: skill.name }) }), h('button', { type: 'button', class: 'quiet-button', text: t('Anuluj'), onClick: cancelSkill }))
           : aiming
             ? h('button', { type: 'button', class: 'button button--system', text: t('Anuluj'), onClick: cancelSkill })
             : h('button', {

@@ -650,7 +650,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
           { label: place.name, guide: 'market-door', open },
         ),
       ),
-      h('p', { class: 'mk-foot' }, h('button', { type: 'button', class: 'link-button', 'data-guide': 'market-how', text: t('Jak to działa?'), onClick: () => rules(screen) })),
+      h('p', { class: 'mk-foot' }, h('button', { type: 'button', class: 'quiet-button', 'data-guide': 'market-how', onClick: () => rules(screen) }, icon('help', { size: 16 }), t('Jak to działa?'))),
     ];
   }
 

@@ -60,7 +60,7 @@ function giftPart(view, again) {
     view.taken
       ? h('button', { type: 'button', class: 'button button--world', text: words().close, onClick: closeSheet })
       : h('button', { type: 'button', class: 'button button--system wigilia-take', text: words().take, onClick: (event) => withButton(event.currentTarget, take) }),
-    h('button', { type: 'button', class: 'link-button wigilia-again', onClick: again }, icon('play', { size: 16 }), words().again),
+    h('button', { type: 'button', class: 'quiet-button wigilia-again', onClick: again }, icon('play', { size: 16 }), words().again),
   ];
 }
 

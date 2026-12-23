@@ -338,7 +338,7 @@ export function wearersFrame(team, wearers, wearFrom, { open = null } = {}) {
 
 // Companions' names as listNames joins them, each a button for `open`.
 function linkedNames(companions, open) {
-  const links = companions.map((companion) => h('button', { type: 'button', class: 'market-wearers-link', text: companion.name, onClick: (event) => open(event, companion) }));
+  const links = companions.map((companion) => h('button', { type: 'button', class: 'name-button market-wearers-link', text: companion.name, onClick: (event) => open(event, companion) }));
   if (links.length === 1) return links;
   const [before, between, after] = t('{first} i {last}', { first: '\u0001', last: '\u0002' }).split(/[\u0001\u0002]/);
   const first = links.slice(0, -1).flatMap((link, index) => (index === 0 ? [link] : [', ', link]));

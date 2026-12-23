@@ -22,7 +22,7 @@ import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { setMusicPlace } from '../music.js';
 import { dayPart } from '../scenes.js';
 import { call, isUnlocked, serverNow, state, unlockInfo } from '../state.js';
-import { closeSheet, confirmAction, howItWorks, openSheet, pageHeading, rerollDie, rerollsText, systemPanel, toast, withButton } from '../ui.js';
+import { closeSheet, confirmAction, howItWorks, openSheet, pageHeading, rerollDie, rerollsText, systemPanel, toast, wayRow, withButton } from '../ui.js';
 import { companionItemId } from '../companions.js';
 import { askGuildButton } from '../guild-requests.js';
 import { mountCasino } from '../casino.js';
@@ -1003,12 +1003,10 @@ export function mountSettlement(container, { params = {} } = {}) {
     );
     const beds =
       places > 0 &&
-      h(
-        'p',
-        { class: 'muted' },
-        `${t('Posłania: {count} z {all}.', { count: hired.length, all: places })}${full && moreBeds ? ` ${t('Kolejne da rozbudowa Kwater.')}` : ''} `,
-        hired.length > 0 && h('a', { href: '#/oboz/quarters', text: hired.length === 1 ? t('Twój towarzysz czeka w Kwaterach.') : t('Twoi towarzysze czekają w Kwaterach.') }),
-      );
+      [
+        h('p', { class: 'muted', text: `${t('Posłania: {count} z {all}.', { count: hired.length, all: places })}${full && moreBeds ? ` ${t('Kolejne da rozbudowa Kwater.')}` : ''}` }),
+        hired.length > 0 && wayRow('#/oboz/quarters', hired.length === 1 ? t('Twój towarzysz czeka w Kwaterach.') : t('Twoi towarzysze czekają w Kwaterach.')),
+      ];
     // "Nowi kandydaci" (890 B; the players' idea passed on by the author,
     // 12.11.2026): four others for the rest of the week, for gold, a few
     // times a week, each dearer; the companions hired stay.

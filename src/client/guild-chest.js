@@ -329,7 +329,7 @@ export function mountGuildChest(container) {
       const value = h('output', { class: 'herb-count-value' });
       const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Mniej'), text: '−', onClick: () => set(count - 1) });
       const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Więcej'), text: '+', onClick: () => set(count + 1) });
-      const all = h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => set(good.count) });
+      const all = h('button', { type: 'button', class: 'quiet-button', text: t('wszystkie'), onClick: () => set(good.count) });
       function set(next) {
         count = Math.min(good.count, Math.max(1, next));
         value.textContent = t('{count} szt.', { count: formatNumber(count) });

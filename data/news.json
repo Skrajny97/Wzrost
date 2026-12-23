@@ -3493,6 +3493,11 @@
         "name": "Statystyki i siła klas od nowa",
         "art": "art/squares/hermit-evolution"
       }
+    },
+    {
+      "id": "0.8.65",
+      "title": "Wersja 0.8.65",
+      "body": "- Wierzchowce nie rozpadają się już na kawałki zaraz po aktualizacji gry.\n- Podkreślone napisy w całej grze zmieniły się w przyciski, a imiona graczy i nazwy przedmiotów w raportach stoją na plakietkach. Działają tak jak dotąd.\n- Tygrys szablozębny też chodzi teraz płynnie, a jego łapy zginają się tak jak dotąd.\n- Przycisk „Dodaj do ulubionych” na karcie przedmiotu jest lepiej widoczny. Ulubiony przedmiot nie trafi na Stół rozbiórki ani do złomiarza."
     }
   ]
 }
