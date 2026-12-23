@@ -137,9 +137,6 @@
   }
  ],
  "places": [
-  "duels",
-  "boss",
-  "team",
-  "echo"
+  "duels"
  ]
 }
