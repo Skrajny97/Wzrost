@@ -1,0 +1,17 @@
+{
+  "id": "brotherhoods-people",
+  "payload": {
+    "text": "Przytrzymaj kogoś i przenieś go do innej izby. Każdy najlepiej pracuje w swoim fachu, a kto się zmęczy, musi się wyspać. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses]",
+  "files": [
+    "audio/drafts/narration/brotherhoods-people-20261223T1046-0.mp3",
+    "audio/drafts/narration/brotherhoods-people-20261223T1046-1.mp3"
+  ],
+  "credits": 258
+}

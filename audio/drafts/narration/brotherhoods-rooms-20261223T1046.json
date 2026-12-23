@@ -1,0 +1,17 @@
+{
+  "id": "brotherhoods-rooms",
+  "payload": {
+    "text": "Każda izba pracuje dla domu, dla Ciebie albo na wóz Kupców. Stuknij izbę i wybierz. Dom też musi jeść, więc na początek zostaw mu Kuchnię. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses]",
+  "files": [
+    "audio/drafts/narration/brotherhoods-rooms-20261223T1046-0.mp3",
+    "audio/drafts/narration/brotherhoods-rooms-20261223T1046-1.mp3"
+  ],
+  "credits": 294
+}

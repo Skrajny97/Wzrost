@@ -1,0 +1,17 @@
+{
+  "id": "brotherhoods-oak",
+  "payload": {
+    "text": "Gdy nad kimś zobaczysz dymek, ta osoba ma do Ciebie sprawę. Im bardziej ludzie Cię lubią, tym szybciej rośnie dąb. Za jego żołędzie wybierzesz przywileje, które działają w całej grze. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses]",
+  "files": [
+    "audio/drafts/narration/brotherhoods-oak-20261223T1046-0.mp3",
+    "audio/drafts/narration/brotherhoods-oak-20261223T1046-1.mp3"
+  ],
+  "credits": 384
+}
