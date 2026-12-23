@@ -8,7 +8,10 @@
 // in the page's language (t(), i18n.js).
 
 import { areaArt } from '../area-art.js';
-import { landArt, materialSprite, monsterSprite, trophySprite } from '../art.js';
+import { landArt, materialSprite, monsterSprite } from '../art.js';
+// [Bractwa]
+import { trophySprite } from '../art.js';
+// [/Bractwa]
 import { bonusList } from '../bonuses.js';
 import { kindsLine, kindsText } from '../damage-kinds.js';
 import { keptSupplies, suppliesSent, supplyPickers } from '../hunt-supplies.js';
@@ -311,9 +314,11 @@ function elementLine(label, kind, entries) {
 // the creature's level, more far below it, less far above.
 function dangersSheet(place, land = false, lead = null) {
   const met = new Set(state.character.met ?? []);
+  // [Bractwa]
   // The creatures whose trophies the character has (#343): beside each its
   // trophy, a shadow until won.
   const trophies = new Set(state.character.trophies ?? []);
+  // [/Bractwa]
   const elements = new Map((state.content.elements ?? []).map((element) => [element.id, element]));
   const { resistK } = state.content;
   const k = resistK ? resistK.base + resistK.perLevel * (state.character.level ?? 1) : Infinity;
@@ -349,14 +354,19 @@ function dangersSheet(place, land = false, lead = null) {
         // damage of the element it adds to each blow (#342), the percent left
         // out where it adds none yet.
         const deals = known ? (danger.deals ?? []) : [];
+        // [Bractwa]
         const trophy = danger.trophy && trophies.has(danger.monsterId);
+        const won = trophy ? `, ${t('trofeum zdobyte')}` : '';
+        // [Bractwa: else]
+        // const won = '';
+        // [/Bractwa]
         if (weak.length || magic > 0) explained = true;
         if (deals.length) dealing = true;
         return h(
           'li',
           {
             class: `danger-row${known ? '' : ' danger-row--unknown'}`,
-            'aria-label': `${known ? danger.name : t('Nieznany stwór')}, ${levels}${rank ? `, ${rank}` : ''}${said(t('Słaby punkt'), weak)}${magic > 0 ? `, ${t('Odporność na magię')}: −${magic}%` : ''}${deals.length ? `, ${t('Zadaje')}: ${kindsText(deals, danger.attack)}` : ''}${chance ? `, ${chance}` : ''}${trophy ? `, ${t('trofeum zdobyte')}` : ''}`,
+            'aria-label': `${known ? danger.name : t('Nieznany stwór')}, ${levels}${rank ? `, ${rank}` : ''}${said(t('Słaby punkt'), weak)}${magic > 0 ? `, ${t('Odporność na magię')}: −${magic}%` : ''}${deals.length ? `, ${t('Zadaje')}: ${kindsText(deals, danger.attack)}` : ''}${chance ? `, ${chance}` : ''}${won}`,
           },
           h('span', { class: 'danger-art' }, monsterSprite(danger.monsterId) ?? icon(danger.family, { size: 28 })),
           h(
@@ -374,7 +384,9 @@ function dangersSheet(place, land = false, lead = null) {
               ),
             known && kindsLine(t('Zadaje'), deals, danger.attack),
           ),
+          // [Bractwa]
           danger.trophy && h('span', { class: `danger-trophy${trophy ? '' : ' danger-trophy--missing'}`, 'aria-hidden': 'true' }, trophySprite(danger.trophy)),
+          // [/Bractwa]
           chance && h('span', { class: 'danger-chance', text: chance }),
         );
       }),

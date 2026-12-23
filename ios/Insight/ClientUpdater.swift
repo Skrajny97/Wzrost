@@ -19,6 +19,10 @@ final class ClientUpdater {
         case failed
     }
 
+    /// The app's own copy of the page's code on the server, with its list
+    /// (tools/ios-client.mjs): the browser's without the modules that are off.
+    static let folder = "/ios"
+
     private let files: ClientFiles
     /// The server's version (/api/health), or nil when it answers otherwise.
     /// Throws without a connection.
@@ -56,7 +60,7 @@ final class ClientUpdater {
         if version == files.pending?.version { return .ready }
         if version == files.current.version { return .current }
         do {
-            let manifest = try JSONDecoder().decode(ClientManifest.self, from: await fetch("/client-manifest.json"))
+            let manifest = try JSONDecoder().decode(ClientManifest.self, from: await fetch(Self.folder + "/client-manifest.json"))
             if manifest.minAppBuild > build { return .appTooOld }
             if manifest == files.current { return .current }
             try await take(files.missingCode(in: manifest))
@@ -74,7 +78,8 @@ final class ClientUpdater {
             func next() {
                 guard let file = rest.popFirst() else { return }
                 let fetch = self.fetch
-                group.addTask { (file.path, file.hash, try await fetch(file.path == "/index.html" ? "/" : file.path)) }
+                // A page is at its folder's address: the server sends "index.html" there.
+                group.addTask { (file.path, file.hash, try await fetch(Self.folder + (file.path == "/index.html" ? "/" : file.path))) }
             }
             for _ in 0..<8 { next() }
             while let (path, hash, data) = try await group.next() {

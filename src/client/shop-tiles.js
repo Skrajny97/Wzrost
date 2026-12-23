@@ -82,8 +82,7 @@ export function shopTiles(shop, goods, { key, art, color = () => null, price = (
 // whole of `most` at once) and "Kup za" with the gold the count takes at
 // `price` a piece; `buy(count)` makes the purchase. With `most` under one,
 // `why` in place of the slider. `action(count)` names the button in place
-// of "Kup za", where the panel sells or exchanges (the Kontrakty Kupców,
-// merchant-contracts.js).
+// of "Kup za", where the panel sells or exchanges.
 export function buyPanel(shop, { art, color = null, name, meta = [], facts = [], left = null, most, price, all = null, quick = t('najwięcej'), count: countLabel = t('Ile sztuk'), why, buy, action = null }) {
   const tint = color ? { '--rarity': color } : {};
   const head = h(

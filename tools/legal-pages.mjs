@@ -87,6 +87,12 @@ export function legalPages({ vars, today, changes, page, own }) {
 // wrangler.jsonc without its comments and last commas.
 export const settings = (text) => JSON.parse(text.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (_, string) => string ?? '').replace(/("(?:\\.|[^"\\])*")|,(?=\s*[}\]])/g, (_, string) => string ?? ''));
 
+// The switches of the game, or of an environment of wrangler.jsonc ("test").
+export function varsOf(env = null) {
+  const config = settings(readFileSync(new URL('wrangler.jsonc', ROOT), 'utf8'));
+  return (env ? config.env[env] : config).vars;
+}
+
 export const files = {
   changes: JSON.parse(readFileSync(new URL('legal/iphone/changes.json', ROOT), 'utf8')),
   page: (name) => readFileSync(new URL(`src/client/${name}.html`, ROOT), 'utf8'),

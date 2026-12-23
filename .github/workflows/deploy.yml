@@ -258,8 +258,10 @@ jobs:
           # (IPHONE_TEXTS in wrangler.jsonc; tools/legal-pages.mjs).
           node tools/legal-pages.mjs
           # The list of the page's files, by which the iPhone app updates its
-          # own copy of them (tools/client-manifest.mjs).
+          # own copy of them (tools/client-manifest.mjs), and that copy without
+          # the modules that are off (tools/ios-client.mjs).
           APP_VERSION="$APP_VERSION" node tools/client-manifest.mjs
+          APP_VERSION="$APP_VERSION" node tools/ios-client.mjs
           secrets=()
           if [ -f "$RUNNER_TEMP/worker-secrets.json" ]; then secrets=(--secrets-file "$RUNNER_TEMP/worker-secrets.json"); fi
           npx wrangler deploy --var "APP_VERSION:$APP_VERSION" "${secrets[@]}" | tee deploy.log
@@ -332,8 +334,10 @@ jobs:
           # the test version's switches).
           node tools/legal-pages.mjs --env test
           # The list of the page's files, by which the iPhone app updates its
-          # own copy of them (tools/client-manifest.mjs).
+          # own copy of them (tools/client-manifest.mjs), and that copy without
+          # the modules that are off (tools/ios-client.mjs).
           APP_VERSION="$APP_VERSION" node tools/client-manifest.mjs
+          APP_VERSION="$APP_VERSION" node tools/ios-client.mjs --env test
           secrets=()
           if [ -f "$RUNNER_TEMP/worker-secrets.json" ]; then secrets=(--secrets-file "$RUNNER_TEMP/worker-secrets.json"); fi
           npx wrangler deploy --env test --var "APP_VERSION:$APP_VERSION" "${secrets[@]}" | tee deploy.log
