@@ -618,7 +618,7 @@ const SHEETS = {
     // What of the Materiały lies elsewhere, over the pocket's own: on the
     // Stół rozbiórki and in the Skrzynia Konta, both in big numbers
     // (23.12.2026). On the page itself, that sheet closed.
-    { name: 'Materiały gdzie indziej', within: '#screen', anew: true, tap: pocket('Materiały').tap, ready: '.bag-elsewhere .link-button:nth-child(2)', words: true },
+    { name: 'Materiały gdzie indziej', within: '#screen', anew: true, tap: pocket('Materiały').tap, ready: '.bag-elsewhere .way-row:nth-child(2)', words: true },
   ],
 };
 
@@ -1093,7 +1093,7 @@ async function main() {
     { name: 'porównanie', tap: '#sheet .item-list > li:first-child .wear-choice > summary', ready: '.wear-choice[open] .preview-list', words: true },
     // Its weapon's slot, with the way to the Zaklinaczka under the Kowadło
     // (1.12.2026), as on the character's own item card.
-    { name: 'Broń', anew: true, tap: '[data-guide="companion-slot-weapon"]', ready: '.compare a.link-button[href="#/osada/enchanter"]', words: true },
+    { name: 'Broń', anew: true, tap: '[data-guide="companion-slot-weapon"]', ready: '.compare a.way-row[href="#/osada/enchanter"]', words: true },
   ];
   // A sword at +10 with three of the Zaklinaczka's stars and big numbers, and
   // her relation at Zaufany, for her "Gwiazdki" (ascension, 1180 B–1184 A),

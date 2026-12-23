@@ -11,7 +11,7 @@
       "asks": {
         "ore": {
           "says": "All I get to practise on is old nails. Will you bring me some ore? I want to forge something from start to finish.",
-          "thanks": "Look, I made a horseshoe out of it. The mare hasn't seen it yet, I'd rather fix it first."
+          "thanks": "Look, I made a horseshoe out of it. The mare hasn't seen it yet, I want to make it better first."
         },
         "pierogi": {
           "says": "Stronisława promised to teach me how to make pierogi. Can I work with her in the Kitchen tomorrow?",
@@ -20,16 +20,16 @@
         },
         "fire": {
           "says": "I know, a smith's apprentice shouldn't be afraid of fire. Will you stand by me until I get the iron hot?",
-          "thanks": "It's hot! I was a bit scared, but I didn't let go of the hammer.",
+          "thanks": "It's hot! I was a bit scared, but I didn't let go of the tongs.",
           "button": "Stand by him"
         }
       },
       "tired": "My eyes keep closing. Yesterday I fell asleep standing up, leaning on a broom.",
       "sick": "I'm shivering, and I'm standing right by the hearth. I think I'm ill.",
       "lost": "Nobody forges anything here. When can I go back to the Forge?",
-      "glad": "Twardosz let me forge a hook on my own today. He stood next to me and never once took the hammer from me.",
+      "glad": "Twardosz let me forge a hinge all by myself today. He stood next to me and never once took the hammer from me.",
       "scene": {
-        "when": "Night. The forge is dark, the fire has gone out. Gniewko is standing at the hearth with a flint in his hand.",
+        "when": "Night. It's dark in the Forge, as the fire has gone out. Gniewko is standing at the hearth with a flint in his hand.",
         "says": [
           "Twardosz told me to light it before he gets up. I've been standing here since supper and I can't bring myself to do it.",
           "Don't tell anybody I'm scared."
@@ -38,7 +38,7 @@
           {
             "you": "Light it for him.",
             "then": "Thanks. I'm not afraid of adding wood, I'll do that myself.",
-            "after": "From that night on Gniewko minds the fire, and in the morning the forge is warm."
+            "after": "From that night on Gniewko minds the fire, and in the morning the Forge is warm."
           },
           {
             "you": "Stand next to him and wait.",
@@ -75,7 +75,7 @@
         },
         "socks": {
           "says": "I made socks for my grandson, but he lives far away. When the wagon leaves, let Dzierżka take them.",
-          "thanks": "A letter came. The socks fit, and they say the little one eats whatever he's given. Just like me.",
+          "thanks": "A letter came. The socks fit, and they say the little one eats whatever he's given. He gets it from me.",
           "need": "The wagon is to set out."
         }
       },
@@ -134,7 +134,7 @@
         }
       },
       "tired": "The shovel gets heavier and heavier. Time for bed, I think.",
-      "sick": "I've been coughing since morning. Everything echoes in the mine, so you hear it twice.",
+      "sick": "I've been coughing since morning. Everything echoes in the mine, so you can hear me twice.",
       "lost": "It's too bright here for me. I'd rather dig.",
       "glad": "I struck silver today. The vein is thin, but it's coming our way.",
       "scene": {
@@ -190,11 +190,11 @@
       "tired": "I fell asleep on the wagon today. Luckily the mare knows the way.",
       "sick": "I got soaked on the road and now I'm sneezing. The mare jumps every time.",
       "lost": "How long do I have to sit here? At least you can see something from the wagon.",
-      "glad": "I'm never bored with Żegota. Today he asked me twice if he'd come in the right door.",
+      "glad": "I'm never bored with Żegota. Today he asked me twice if he was in the right place.",
       "scene": {
         "when": "Evening. Dzierżka is back from the road and is looking at the mare's leg. There are sacks of flour on the wagon.",
         "says": [
-          "She's been limping since noon. I was to take this flour to the Settlement in the morning, and she won't manage."
+          "She's been limping since noon. I have to take this flour to the Settlement tomorrow morning, and she won't manage."
         ],
         "choices": [
           {
@@ -233,7 +233,7 @@
         "beds": {
           "says": "The beds need digging and my back hurts. Will you send somebody to the Herb Room to help me?",
           "thanks": "All dug over. In a week I'll sow mint here.",
-          "need": "Somebody of another trade is to work a day in the Herb Room."
+          "need": "Somebody who isn't a herbalist is to work a day in the Herb Room."
         },
         "beside": {
           "says": "Mszczuj works all day on the other side of the glade. Give us at least one day in the same room.",
@@ -246,9 +246,9 @@
       "lost": "Nothing grows here. I haven't even got anybody to talk to.",
       "glad": "Mszczuj is here already. I poured his tea before he came, because I know what time he comes.",
       "scene": {
-        "when": "A cold morning. Half the herbs in the beds have frozen. Nawojka is sitting on the doorstep with a watering can and isn't watering.",
+        "when": "A cold morning. Half the herbs in the beds froze in the night. Nawojka is sitting on the doorstep with a watering can and isn't watering.",
         "says": [
-          "I forgot to cover them. For forty years I've covered them for the night, and yesterday I fell asleep at the table."
+          "I forgot to cover them. For fifty years I've covered them for the night, and yesterday I fell asleep at the table."
         ],
         "choices": [
           {
@@ -264,7 +264,7 @@
           {
             "you": "Show Mszczuj with signs that he should cover the beds every evening.",
             "then": "He understood you? Well, well. Let him come, there's enough tea.",
-            "after": "Mszczuj covers the beds every evening, and then they drink tea together."
+            "after": "Mszczuj covers the beds every evening, and then he drinks tea with Nawojka."
           }
         ]
       },
@@ -397,7 +397,7 @@
         },
         "dinner": {
           "says": "Wojsław skipped his dinner again. Will you take him something warm? Just don't say it's from me.",
-          "thanks": "He ate it all? Good. I'll put that dinner down on my side.",
+          "thanks": "He ate it all? That's good. I'll put down that this dinner is on me.",
           "button": "Take it to Wojsław"
         }
       },
@@ -658,7 +658,7 @@
       },
       "starts": "Let them come. For a month I'll forge more slowly, because everything has to be shown.",
       "ends": "There was nothing for me to correct at the anvil yesterday. The learning is over.",
-      "sits": "My hammer stayed in the forge, and I don't know what to do with my hands. Pass me the bread, I'll slice it."
+      "sits": "The hammer stayed in the Forge, so my hands are free. Pass me the bread, I'll cut it."
     },
     "wiesna": {
       "asks": {
@@ -672,7 +672,7 @@
           "thanks": "I'll hang one over the door, and the rest will be medicine."
         }
       },
-      "starts": "I'll gladly show what is good for what. Everybody knows nettles at once, the rest takes longer.",
+      "starts": "I'll gladly show which herb helps with what. Everybody knows nettle at once, the rest takes longer.",
       "ends": "I put ten jars without labels on the table. All of them were named right.",
       "sits": "Leave me a piece with the crust. Since I was a child I've eaten only the crusts of bread."
     },
@@ -804,7 +804,7 @@
       ]
     },
     "zmora": {
-      "says": "Nobody slept a wink last night. Nawojka says it's a zmora that sits on sleepers' chests.",
+      "says": "Nobody slept a wink last night. Nawojka says it's because of a zmora that sits on people's chests.",
       "ways": [
         {
           "do": "Put wormwood under the doorstep",
@@ -869,7 +869,7 @@
       ]
     },
     "roof": {
-      "says": "It poured in the night, and the roof is dripping right onto a bed.",
+      "says": "It poured in the night, and now it's dripping from the ceiling right onto a bed.",
       "ways": [
         {
           "do": "Send somebody up on the roof",
@@ -968,7 +968,7 @@
         },
         {
           "do": "Say thank you and take nothing",
-          "after": "He left his greetings and wheel tracks in the grass."
+          "after": "He wished everybody good health and drove off. All he left were wheel tracks in the grass."
         }
       ]
     }
@@ -1015,7 +1015,7 @@
         "Twelve boots hang on the hooks, all of them left ones.",
         "The tunnel ends with a door that has no handle. Nobody has opened it so far.",
         "The hammers here lie in a row from the biggest to the smallest. One is missing in the middle.",
-        "Somebody counted the days here with lines on the wall. They stopped at a hundred and forty, because the wall ends there."
+        "Somebody counted the days here with lines on the wall. They stopped at a hundred and forty, because they ran out of wall."
       ]
     }
   },
@@ -1030,7 +1030,7 @@
     },
     "great-market": {
       "name": "Great market",
-      "gives": "Every week the Merchants give more for two kinds of goods instead of one, and pay nearly twice as much as usual for them."
+      "gives": "Every week the Merchants pay more for two kinds of goods instead of one, nearly twice as much as usual."
     },
     "tavern": {
       "name": "Tavern",
@@ -1038,7 +1038,7 @@
     },
     "infirmary": {
       "name": "Infirmary",
-      "gives": "Nobody falls ill any more, and the tired are rested in half the usual time."
+      "gives": "Nobody falls ill any more, and the tired rest twice as fast."
     },
     "great-garden": {
       "name": "Great garden",
@@ -1046,7 +1046,7 @@
     },
     "good-steel": {
       "name": "Good steel",
-      "gives": "Tools don't wear out, and everybody on the glade works a little faster, by a twentieth."
+      "gives": "Tools don't wear out, and everybody on the glade works 5% faster."
     },
     "deep-mine": {
       "name": "Deep mine",
@@ -1082,7 +1082,7 @@
     "harvest": {
       "name": "Harvest Home",
       "what": "You put a wreath of wheat and bread from the new flour on the table.",
-      "gives": "The Merchants give a quarter more for the whole next wagon."
+      "gives": "The Merchants pay a quarter more for the whole next wagon."
     },
     "dziady": {
       "name": "Forefathers' Night",
@@ -1119,8 +1119,8 @@
     },
     "sure-trophy": {
       "name": "Certain trophy",
-      "text": "You get a creature's trophy in your 40th won fight with it at the latest.",
-      "today": "1 chance in 20 every time",
+      "text": "After your 40th won fight with a creature at the latest you get its trophy.",
+      "today": "1 chance in 20 after every fight",
       "with": "After 40 fights at the latest",
       "where": "Encyclopedia, Trophies"
     },
@@ -1154,7 +1154,7 @@
     },
     "second-copy": {
       "name": "Second copy",
-      "text": "About every tenth item from the Workshop comes out in two pieces.",
+      "text": "About every tenth item from the Workshop you get in two pieces.",
       "today": "1 sword",
       "with": "Now and then 2 swords",
       "where": "Crafting"
@@ -1177,7 +1177,7 @@
       "name": "Gem of the week",
       "text": "For the order of the week you also get a random gem, at least an Emerald.",
       "today": "Gold and reputation",
-      "with": "And a gem, from an Emerald up",
+      "with": "And a gem, at least an Emerald",
       "where": "Settlement, Order Board"
     },
     "more-beds": {
@@ -1231,7 +1231,7 @@
     },
     "chosen-order": {
       "name": "Orders your way",
-      "text": "You choose what the orders ask for.",
+      "text": "You choose what you hand in for orders.",
       "today": "Herbs one time, ore another",
       "with": "Only fish, if you like",
       "where": "Settlement, Order Board"
@@ -1301,7 +1301,7 @@
     },
     "smaller-orders": {
       "name": "Smaller orders",
-      "text": "Orders ask for half as many herbs, crops and potions, and pay the same.",
+      "text": "You hand in half as many herbs, crops and potions for orders, and get the same gold.",
       "today": "14 Mugwort for 400 gold",
       "with": "7 Mugwort for 400 gold",
       "where": "Settlement, Order Board"

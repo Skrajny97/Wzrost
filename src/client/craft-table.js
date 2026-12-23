@@ -72,7 +72,7 @@ export function piecesPicker(most, label, pick, quick = t('wszystkie')) {
   });
   const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Mniej'), text: '−', onClick: () => pick(shown - 1) });
   const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Więcej'), text: '+', onClick: () => pick(shown + 1) });
-  const all = quick && h('button', { type: 'button', class: 'link-button', text: quick, onClick: () => pick(most) });
+  const all = quick && h('button', { type: 'button', class: 'quiet-button', text: quick, onClick: () => pick(most) });
   const show = (count) => {
     shown = count;
     value.textContent = t('{count} szt.', { count: formatNumber(count) });

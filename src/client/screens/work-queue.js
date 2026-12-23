@@ -25,7 +25,7 @@ import { playSound } from '../sound.js';
 import { spaceRow } from '../space-offers.js';
 import { activityFinished, call, serverNow, state, timePointsNow } from '../state.js';
 import { skipControl } from '../time.js';
-import { closeSheet, confirmAction, howItWorks, openSheet, systemPanel, toast, withButton } from '../ui.js';
+import { closeSheet, confirmAction, howItWorks, openSheet, systemPanel, toast, wayRow, withButton } from '../ui.js';
 import {
   BREW_CHOICE,
   COOK_CHOICE,
@@ -397,7 +397,7 @@ export function mountWorkQueue(container, { params, navigate }) {
       waiting.length > 1 &&
         h('button', {
           type: 'button',
-          class: 'link-button',
+          class: 'quiet-button',
           text: t('Usuń wszystkie czekające ({count})', { count: count(waiting.length) }),
           onClick: (event) =>
             remove(event.currentTarget, { all: true, ...workerBody(number) }, {
@@ -1171,7 +1171,7 @@ export function mountWorkQueue(container, { params, navigate }) {
           [...levels].map(([label, value]) => line(label, t('poziom {level}', { level: count(value) }))),
         ),
         h('a', { class: 'button button--system', href: PROFESSIONS_HOME, text: t('Gotowe') }),
-        h('a', { class: 'link-button', href: '#/dziennik', text: t('Pełne raporty są w Dzienniku') }),
+        wayRow('#/dziennik', t('Pełne raporty są w Dzienniku')),
       ),
       droppedCardsSection(reports.flatMap((report) => report.cards ?? [])),
     );

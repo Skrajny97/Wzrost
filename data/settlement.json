@@ -196,12 +196,12 @@
         "id": "wiesna", "brotherhood": "herbalists", "name": "Wiesna", "title": "mistrzyni Zielarzy", 
         "description": "Zielarka po czterdziestce, z jasnym warkoczem i wiankiem z paproci.",
         "chapters": [
-          { "id": "mint", "title": "Mięta czy melisa", "story": "Wiesna wysypuje na stół dwie garści liści i każe Ci wskazać miętę. Pomyłka jej nie dziwi, bo sama myliła je przez cały pierwszy rok nauki." },
-          { "id": "sickle", "title": "Sierp babki", "story": "Pokazuje mały brązowy sierp, który nosi u pasa. To sierp jej babki, która ścinała zioła tylko o świcie, bo wtedy, jak mówiła, mają najwięcej siły." },
-          { "id": "goats", "title": "Kozy sąsiada", "story": "Sąsiad przyprowadza dwie chore kozy, a Wiesna stawia je na nogi naparem z rumianku. Mówi, że kozy to najlepsi pacjenci, bo nie pytają, czy będzie gorzkie." },
-          { "id": "kupala", "title": "Noc Kupały", "story": "Przy suszeniu ziół na strychu przyznaje, że jako dziewczyna znalazła w noc Kupały kwiat paproci. Nikt jej nie uwierzył, więc nigdy go nikomu nie pokazała, a wianek z paproci nosi na pamiątkę." },
-          { "id": "zorka", "title": "Zorka", "story": "Do Ogrodu przychodzi Zorka, córka młynarza, i chce się uczyć. Wiesna oddaje Ci ją na kilka dni nauki, bo, jak mówi, najlepiej tłumaczy ten, kto niedawno sam zaczynał." },
-          { "id": "rue", "title": "Wianek z ruty", "story": "Wiesna wije Ci wianek z ruty, tak jak dawniej witano nowych w Bractwie, a Zorka niesie go przez cały Ogród." },
+          { "id": "mint", "title": "Mięta czy melisa", "story": "Wiesna wysypuje na stół dwie garści liści i każe Ci wskazać miętę. Pomyłka jej nie dziwi, bo sama myliła miętę z melisą przez cały pierwszy rok nauki." },
+          { "id": "sickle", "title": "Sierp babki", "story": "Wiesna pokazuje mały sierp z brązu, który nosi u pasa. Dostała go po babce. Babka ścinała zioła tylko o świcie, bo mówiła, że wtedy mają najwięcej siły." },
+          { "id": "goats", "title": "Kozy sąsiada", "story": "Sąsiad przyprowadza dwie chore kozy, a Wiesna stawia je na nogi naparem z rumianku. Mówi, że kozy to najlepsi pacjenci, bo nie pytają, czy lek będzie gorzki." },
+          { "id": "kupala", "title": "Noc Kupały", "story": "Suszycie razem zioła na strychu. Wiesna przyznaje, że jako dziewczyna znalazła w noc Kupały kwiat paproci. Nikomu go nie pokazała, bo i tak nikt by jej nie uwierzył. Na pamiątkę nosi wianek z paproci." },
+          { "id": "zorka", "title": "Zorka", "story": "Do Ogrodu przychodzi Zorka, córka młynarza, i chce się uczyć. Wiesna na kilka dni powierza ją Tobie. Mówi, że najlepiej tłumaczy ten, kto niedawno sam zaczynał." },
+          { "id": "rue", "title": "Wianek z ruty", "story": "Dawniej każdego nowego witano w Bractwie wiankiem z ruty. Wiesna wije taki dla Ciebie, a Zorka niesie go przez cały Ogród." },
           { "id": "herbarium", "title": "Zielnik", "story": "Wiesna oddaje Ci zielnik z przepisami, które zbierała przez dwadzieścia lat. Między kartami leży zasuszony kwiat paproci z tamtej nocy. Mówi, że teraz Ty uczysz Zorkę, a ona wreszcie ma czas na swój ogród." }
         ]
       },
@@ -209,13 +209,13 @@
         "id": "twardosz", "brotherhood": "smiths", "name": "Twardosz", "title": "mistrz Kowali", 
         "description": "Łysy kowal z rudą brodą i blizną po piorunie, w czarnej skórzanej kamizelce.",
         "chapters": [
-          { "id": "tongs", "title": "Obcęgi", "story": "Twardosz podaje Ci obcęgi z rozgrzanym prętem i patrzy, czy go upuścisz. Obcych nie wpuszcza dalej niż do progu Huty." },
+          { "id": "tongs", "title": "Kleszcze", "story": "Twardosz podaje Ci kleszcze z rozgrzanym prętem i patrzy, czy go upuścisz. Nie upuszczasz, więc wpuszcza Cię za próg Huty. Obcych tam nie wpuszcza." },
           { "id": "beard", "title": "Broda", "story": "Śmieje się, że włosy z głowy wypaliły mu iskry. Brodę ocalił tylko dlatego, że co rano moczy ją w cebrze." },
           { "id": "scar", "title": "Blizna", "story": "Opowiada, jak piorun trafił w kowadło, przy którym kuł w czasie burzy. Przeżył, a od tamtej pory w burzę nawet nie rozpala paleniska." },
-          { "id": "lump", "title": "Gruda", "story": "Tam, gdzie trafił piorun, kowadło stopiło się w grudę żelaza. Twardosz trzyma ją pod ławą i mówi, że twardszego żelaza nie widział." },
-          { "id": "knife", "title": "Pierwszy nóż", "story": "Pokazuje krzywy nóż, który wykuł jako chłopiec. Ojciec kazał mu go nosić, dopóki nie wykuje lepszego, a Twardosz nosi go do dziś, choć lepszych wykuł setki." },
-          { "id": "hammer", "title": "Gromowy młot", "story": "Z grudy żelaza z pioruna kujecie razem młot. Twardosz oddaje go Tobie, bo, jak mówi, sam ma już dość piorunów na jedno życie." },
-          { "id": "mark", "title": "Znak na kowadle", "story": "Twardosz wybija swój znak na Twoim kowadle, co robi się tylko mistrzom, a z resztek żelaza z pioruna kuje małe kowadło do Twojego Obozu." }
+          { "id": "lump", "title": "Gruda", "story": "Tam, gdzie trafił piorun, kowadło stopiło się w grudę żelaza. Twardosz trzyma ją pod ławą i mówi, że twardszego żelaza w życiu nie widział." },
+          { "id": "knife", "title": "Pierwszy nóż", "story": "Twardosz pokazuje krzywy nóż, który wykuł jako chłopiec. Ojciec kazał mu go nosić, dopóki nie wykuje lepszego. Lepszych wykuł już setki, a ten nosi do dziś." },
+          { "id": "hammer", "title": "Gromowy młot", "story": "Z grudy spod ławy kujecie razem młot. Twardosz oddaje go Tobie. Mówi, że jemu jeden piorun na całe życie wystarczy." },
+          { "id": "mark", "title": "Znak na kowadle", "story": "Twardosz wybija swój znak na Twoim kowadle, a robi to tylko mistrzom. Z resztek grudy kuje Ci jeszcze małe kowadło do Obozu." }
         ]
       },
       {
@@ -223,12 +223,12 @@
         "description": "Siwy łowca po sześćdziesiątce, w kapturze z rysiego futra, z rogiem tura na piersi.",
         "chapters": [
           { "id": "quiet", "title": "Cicho", "story": "Jarogniew każe Ci przejść przez Strażnicę tak, żeby nie skrzypnęła żadna deska. Za pierwszym razem skrzypi siedem." },
-          { "id": "lynx", "title": "Ryś", "story": "Przez całą zimę tropił rysia, który pokazywał mu się tylko na chwilę i znikał. Futro nosi do dziś i mówi, że ten ryś nauczył go cierpliwości lepiej niż ojciec." },
-          { "id": "aurochs", "title": "Róg tura", "story": "Róg na jego piersi to róg tura, którego upolował jeszcze jego dziadek. Jarogniew dmie w niego raz w roku, gdy łowcy wracają z jesiennych łowów." },
-          { "id": "tracks", "title": "Tropy", "story": "Na skraju lasu uczy Cię czytać tropy: lis stawia łapy w jednej linii, a pies szeroko. Mówi, że kto umie czytać ślady, ten nie zabłądzi." },
-          { "id": "night", "title": "Pusta noc", "story": "Zabiera Cię na nocną zasiadkę. Do świtu nic nie przychodzi, a Jarogniew i tak mówi, że to była dobra noc, bo las był spokojny." },
-          { "id": "claw", "title": "Rysi pazur", "story": "Odcina pazur z rysiego futra i wiesza Ci go na rzemieniu. Od dziś, jak mówi, ryś pilnuje także Ciebie." },
-          { "id": "horn", "title": "Róg", "story": "Oddaje Ci róg tura. W tym roku to Ty zadmiesz na powrót łowców z jesiennych łowów." }
+          { "id": "lynx", "title": "Ryś", "story": "Jarogniew całą zimę tropił rysia, który pokazywał się tylko na chwilę i znikał. W końcu go upolował i nosi jego futro do dziś. Mówi, że cierpliwości nauczył go ten ryś, a nie ojciec." },
+          { "id": "aurochs", "title": "Róg tura", "story": "Róg, który Jarogniew nosi na piersi, to róg tura. Upolował go jeszcze jego dziadek. Jarogniew dmie w niego raz w roku, gdy łowcy wracają z jesiennych łowów." },
+          { "id": "tracks", "title": "Tropy", "story": "Na skraju lasu Jarogniew uczy Cię czytać tropy: lis stawia łapy w jednej linii, a pies szeroko. Sam po śladach pozna nawet, czy zwierzę się spieszyło." },
+          { "id": "night", "title": "Pusta noc", "story": "Jarogniew zabiera Cię na nocną zasiadkę. Do świtu nic nie przychodzi, ale on i tak jest zadowolony. Mówi, że las był spokojny, a o to przecież chodzi." },
+          { "id": "claw", "title": "Rysi pazur", "story": "Jarogniew odcina pazur z rysiego futra, nawleka go na rzemień i wiesza Ci na szyi. Mówi, że od dziś ryś pilnuje także Ciebie." },
+          { "id": "horn", "title": "Róg", "story": "Jarogniew oddaje Ci swój róg. W tym roku to Ty zadmiesz, gdy łowcy będą wracać z jesiennych łowów." }
         ]
       },
       {
@@ -236,12 +236,12 @@
         "description": "Kupcowa po pięćdziesiątce, w czerwonym kaftanie i bursztynach.",
         "chapters": [
           { "id": "goods", "title": "Cudzy towar", "story": "Sobiesława stawia przed Tobą bursztynową wagę. W Kompanii każdy zaczyna od ważenia cudzego towaru, a do własnego dochodzi dopiero po roku." },
-          { "id": "amber", "title": "Mucha w bursztynie", "story": "Pokazuje bursztyn, w którym siedzi mucha. To jej pierwszy zarobek: jako dziewczyna kupiła go od rybaka za grosz, bo ten myślał, że to zwykły kamień." },
-          { "id": "fog", "title": "Mgła", "story": "Opowiada, jak jej pierwsza karawana zgubiła drogę we mgle i dotarła na jarmark trzy dni po czasie. Towar i tak sprzedała, bo inni kupcy zdążyli już wyjechać." },
-          { "id": "candle", "title": "Jedna świeca", "story": "Rachunki Kompanii prowadzi sama, wieczorami, przy jednej świecy. Mówi, że świeca to najtańszy strażnik, bo przy niej nikt nie dopisze sobie złota." },
-          { "id": "supper", "title": "Kolacja", "story": "Na kolacji z kupcami z nizin sadza Cię obok siebie i przedstawia jako wspólnika Kompanii, choć w księgach jeszcze Cię nie ma." },
-          { "id": "seal", "title": "Pieczęć", "story": "Daje Ci bursztynową pieczęć Kompanii. Od dziś Twoja pieczęć na umowie znaczy tyle co jej." },
-          { "id": "partner", "title": "Wspólnik", "story": "Wpisuje Cię do ksiąg Kompanii jako wspólnika, a towar z Twoich wypraw jedzie od dziś jej szlakiem. Na pamiątkę oddaje Ci swoją bursztynową wagę, bo wspólnik waży już sam." }
+          { "id": "amber", "title": "Mucha w bursztynie", "story": "Sobiesława pokazuje bursztyn, w którym siedzi mucha. To był jej pierwszy dobry interes. Jako dziewczyna kupiła go od rybaka za grosz, bo myślał, że to zwykły kamień." },
+          { "id": "fog", "title": "Mgła", "story": "Pierwsza karawana Sobiesławy zgubiła drogę we mgle i dotarła na jarmark trzy dni za późno. Towar i tak się sprzedał, bo inni kupcy zdążyli już wyjechać." },
+          { "id": "candle", "title": "Jedna świeca", "story": "Rachunki Kompanii Sobiesława prowadzi sama, wieczorami, przy jednej świecy. Mówi, że kto sam liczy swoje pieniądze, ten śpi spokojnie." },
+          { "id": "supper", "title": "Kolacja", "story": "Przyjechali kupcy z nizin. Przy kolacji Sobiesława sadza Cię obok siebie i przedstawia jako wspólnika Kompanii, choć w księgach jeszcze Cię nie ma." },
+          { "id": "seal", "title": "Pieczęć", "story": "Sobiesława daje Ci bursztynową pieczęć Kompanii. Od dziś Twoja pieczęć na umowie znaczy tyle samo co jej." },
+          { "id": "partner", "title": "Wspólnik", "story": "Sobiesława wpisuje Cię do ksiąg Kompanii jako wspólnika. Na pamiątkę dostajesz jej bursztynową wagę, bo wspólnik sam waży swój towar." }
         ]
       }
     ],
@@ -258,7 +258,7 @@
       "encyclopediaTab": { "id": "trophies", "name": "Trofea" },
       "milestones": [10, 25, 50, 100, 150, 200, 275, 360],
       "wantedTexts": {
-        "footer": "Za pokonanie poszukiwanego nagroda u sołtysa: złoto, Punkty Czasu i reputacja Bractwa Łowców. Stwór zostawia swoje trofeum, które trafia do Encyklopedii, i materiał tej samej rzadkości co on. Wyjęty spod prawa zostawia rzadki łup. Jeden list naraz, nowe listy co dzień.",
+        "footer": "Za pokonanie poszukiwanego odbierzesz u sołtysa złoto, Punkty Czasu i reputację Bractwa Łowców. Stwór zostawia swoje trofeum, które trafia do Encyklopedii, i materiał tej samej rzadkości co on. Wyjęty spod prawa zostawia rzadki łup. Możesz mieć jeden list naraz, a nowe pojawiają się codziennie.",
         "trophy": ["Za list gończy: {material}."]
       }
     }

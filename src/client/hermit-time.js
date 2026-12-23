@@ -65,7 +65,7 @@ export function timePointsForm(offer, done) {
   return [
     h('p', { class: 'fire-trade-pick' }, timePointsArt(20), ' ', value),
     h('div', { class: 'duration-row' }, less, slider, more),
-    h('p', { class: 'builder-spirit-quick' }, h('button', { type: 'button', class: 'link-button', text: t('najwięcej'), onClick: () => set(most) })),
+    h('p', { class: 'builder-spirit-quick' }, h('button', { type: 'button', class: 'quiet-button', text: t('najwięcej'), onClick: () => set(most) })),
     h('div', { class: 'sheet-actions hermit-buy' }, buy),
   ];
 }

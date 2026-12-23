@@ -122,7 +122,7 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
       h('h2', { class: 'sheet-title', text: t('Dąb Bractw') }),
       feastCard(),
       room(canvas, words.boughs.map(tag)),
-      h('p', { class: waits.length > 0 ? 'huts-asks' : 'muted', text: waits.length > 0 ? t('Na dębie jest żołądź. Stuknij konar w złotej ramce i wybierz przywilej.') : t('Każdy liść to przywilej. Konar rośnie, gdy ludzie z jego chaty lubią Cię coraz bardziej i gdy ją rozbudowujesz.') }),
+      h('p', { class: waits.length > 0 ? 'huts-asks' : 'muted', text: waits.length > 0 ? t('Na dębie jest żołądź. Stuknij konar w złotej ramce i wybierz przywilej.') : t('Każdy liść to przywilej. Konar rośnie, gdy rozbudowujesz jego chatę i gdy jej mieszkańcy lubią Cię coraz bardziej.') }),
     );
     drawOak(canvas, taken);
   }
@@ -195,7 +195,7 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
       { class: 'huts-build huts-feast' },
       h('div', { class: 'huts-feast-head' }, sign, h('div', {}, h('h3', { class: 'section-title', text: when }), h('p', { text: feast.gives }))),
       food,
-      feast.in > 0 && h('p', { class: 'muted', text: t('Stół pod dębem możesz nakryć w każdym z siedmiu dni święta.') }),
+      feast.in > 0 && h('p', { class: 'muted', text: t('Święto trwa siedem dni. Stół pod dębem nakryjesz w dowolnym z nich.') }),
       feast.in === 0 && h('button', { type: 'button', class: 'button button--world', 'data-feast': '', disabled: house.food.have < feast.food, text: t('Nakryj stół'), onClick: feastSheet }),
     );
   }

@@ -353,7 +353,7 @@ export function worldBossCard({ onView } = {}) {
         h(
           'details',
           { class: 'guild-beast-log' },
-          h('summary', { class: 'how-toggle', text: texts.log }),
+          h('summary', { class: 'quiet-button how-toggle', text: texts.log }),
           h(
             'ol',
             {},

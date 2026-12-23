@@ -2760,6 +2760,10 @@
       "big": {
         "name": "Statistics and class balance anew"
       }
+    },
+    "0.8.65": {
+      "title": "Version 0.8.65",
+      "body": "- Mounts no longer fall to pieces right after the game is updated.\n- Underlined words all over the game have become buttons, and players' names and items in reports now stand on small plates. They work as before.\n- The Sabre-Toothed Tiger now walks smoothly too, and its paws bend as they did before.\n- The “Add to favourites” button on an item's card is easier to see. A favourite item never goes to the Disassembly Table or the scrap dealer."
     }
   }
 }

@@ -124,7 +124,7 @@ export async function playMinigame(activity, avatar, { all = false } = {}) {
         if (ownClick || touchedAgain) finish({ taps, pause });
       },
     });
-    const skip = h('button', { type: 'button', class: 'link-button minigame-skip', text: words.skip[0], onClick: () => finish({ skip: true }) });
+    const skip = h('button', { type: 'button', class: 'quiet-button minigame-skip', text: words.skip[0], onClick: () => finish({ skip: true }) });
     const showTry = () => {
       const index = taps.length;
       const current = game.zones[index];
