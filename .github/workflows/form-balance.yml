@@ -34,7 +34,7 @@ on:
         description: game for the rules of the live game (main) in place of the draft's
         default: ''
       tool:
-        description: arena for the live Arena's characters against each other (tools/arena-draft.mjs)
+        description: arena for the live Arena's characters against each other (tools/arena-draft.mjs), worth for what a point of each statistic gives (tools/stat-worth.mjs)
         default: ''
 
 permissions:
@@ -75,4 +75,4 @@ jobs:
           VARIANTS: ${{ inputs.variants }}
           TOOL: ${{ inputs.tool }}
         run: |
-          if [ "$TOOL" = arena ]; then node tools/arena-draft.mjs; else node tools/form-balance.mjs; fi
+          if [ "$TOOL" = arena ]; then node tools/arena-draft.mjs; elif [ "$TOOL" = worth ]; then node tools/stat-worth.mjs; else node tools/form-balance.mjs; fi

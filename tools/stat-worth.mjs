@@ -1,0 +1,100 @@
+// What a tenth of a character's points gives in each statistic, from the
+// split the game advises, by the Moc: against the main statistic, and how far
+// the advice stands from the best split in tenths between the main one,
+// Witalność and the second one of the class. On the live game's characters
+// (their level, gear, professions and Rdzeń; their points given by the
+// advice), under several tables of what a point gives (stat-worth.json).
+// Run by .github/workflows/form-balance.yml (`tool: worth`). Only reads;
+// prints medians and shares of groups of at least three characters by class
+// and level (the repository is public).
+import { readFileSync } from 'node:fs';
+import { arena } from './arena-draft.mjs';
+import { loadData } from './validate-data.mjs';
+import { playerOf } from './difficulty-sim.mjs';
+import * as engine from '../src/engine/index.js';
+
+const FINE = 1000; // the blows as many times bigger, so that no rounding hides a point's worth
+const BANDS = [5, 10, 15, 25, 35, 50, 75, 100, 150, 200, 250, 300, 400];
+const bandOf = (level) => BANDS.findLastIndex((least) => level >= least);
+const DAY = 24 * 3600000;
+
+function build(set) {
+  const raw = loadData();
+  for (const cls of raw.classes) cls.statDamage = cls.statDamage.map(([level, value]) => [level, value * FINE]);
+  for (const [path, value] of Object.entries(set)) {
+    const [head, ...rest] = path.split('.');
+    const [kind, id] = head.split(':');
+    const one = kind === 'form' ? raw.evolutions.evolutions.find((form) => form.id === id) : raw.classes.find((cls) => cls.id === id);
+    if (kind === 'rule') raw.balance.statRule[rest[0]] = value;
+    else if (kind === 'base') raw.balance.character[rest[0]] = value;
+    else if (kind === 'blow') raw.balance.combat.statDamage[rest[0]] = value;
+    else if (kind === 'cls') {
+      if (rest.length === 1) one[rest[0]] = rest[0] === 'statDamage' ? value.map(([level, points]) => [level, points * FINE]) : value;
+      else one[rest[0]][rest[1]] = value;
+    } else {
+      one.statGives ??= {};
+      one.statGives[rest[0]] ??= {};
+      if (value === null) delete one.statGives[rest[0]][rest[1]];
+      else one.statGives[rest[0]][rest[1]] = value;
+    }
+  }
+  return engine.buildContent(raw);
+}
+const fine = (equipped) => equipped.map((item) => (item.damage ? { ...item, damage: { min: item.damage.min * FINE, max: item.damage.max * FINE } } : item));
+
+function judge({ character, equipped }, content) {
+  const sum = engine.earnedPoints(character, content);
+  const advice = engine.pointSpreadOf(character, content);
+  const key = engine.gearKey(character.classId, character.evolution, content);
+  const as = engine.statAsOf(key, content);
+  const spread = (parts) => ({ ...character, points: Object.fromEntries(content.statIds.map((stat) => [stat, Math.round((sum * (parts[stat] ?? 0)) / 10)])) });
+  const values = (parts) => engine.combatValues(spread(parts), equipped, content);
+  const moc = (parts) => Math.log(engine.exactPower(values(parts), content));
+  const main = engine.weaponStatsOf(key, content).find((stat) => advice[stat] === 4) ?? Object.keys(advice).find((stat) => stat !== 'vitality' && advice[stat] === 4);
+  const second = Object.keys(advice).find((stat) => stat !== main && stat !== 'vitality');
+  const base = moc(advice);
+  const more = (stat) => ({ ...advice, [stat]: (advice[stat] ?? 0) + 0.5 });
+  const worth = Object.fromEntries(content.statIds.filter((stat) => !as[stat]).map((stat) => [stat, (moc(more(stat)) - base) * 2]));
+  let best = -Infinity;
+  let at = null;
+  for (let a = 0; a <= 10; a++) for (let b = 0; a + b <= 10; b++) { const found = moc({ [main]: a, vitality: b, [second]: 10 - a - b }); if (found > best) [best, at] = [found, [a, b, 10 - a - b]]; }
+  const side = Object.entries(worth).filter(([stat]) => ![main, second, 'vitality'].includes(stat)).sort((a, b) => b[1] - a[1]);
+  const now = values(advice);
+  const blow = (stat) => values(more(stat)).damage / now.damage - 1;
+  const { totals } = engine.computeStats(spread(advice), equipped, content);
+  const bare = engine.computeStats({ ...character, points: {} }, equipped, content).totals;
+  return { sum, main: worth[main], vitality: worth.vitality / worth[main], second: worth[second] / worth.vitality, side: side[0][1] / worth[main], sides: Object.fromEntries(side.map(([stat, value]) => [stat, value / worth[main]])), loss: best - base, at, all: moc({ vitality: 10 }) - base, five: moc({ [main]: 5, vitality: 5 }) - base, wiser: blow('wisdom') / Math.max(1e-9, blow(main)), hp: now.maxHp, attack: now.damage / FINE * (1 + now.crit * now.critPower) * now.speed, stats: { main: bare[main], vitality: bare.vitality, second: bare[second], other: Object.entries(bare).filter(([stat]) => ![main, second, 'vitality'].includes(stat)).reduce((all, [, value]) => all + value, 0) / 5 }, power: Math.exp(base), total: totals[main] };
+}
+const middle = (values, part = 0.5) => [...values].sort((a, b) => a - b)[Math.min(values.length - 1, Math.floor(part * values.length))];
+const round = (value, digits = 2) => Number(value.toFixed(digits));
+
+async function main() {
+  const { sets } = JSON.parse(readFileSync(new URL('./stat-worth.json', import.meta.url), 'utf8'));
+  const people = process.env.FAKE === '1'
+    ? [6, 12, 20, 30, 42, 60, 85, 120, 215, 310].flatMap((level) => ['warrior', 'archer', 'mage', 'cleric', 'shadow'].flatMap((id) => [0, 1, 2].map((set) => playerOf('realistic', id, level, engine.buildContent(loadData()), set))))
+    : await arena(`SELECT c.id, c.user_id, c.class_id, c.level, c.xp, c.class_level, c.class_xp, c.points, c.bonus_points, c.position, c.appearance, c.skin, c.skills, c.evolution, c.professions, c.core, c.prefs
+     FROM characters c WHERE c.role = 'player' AND c.level >= 5 AND c.seen_at > ?`, [Date.now() - 21 * DAY]);
+  console.log(`=== statystyki, postaci ${people.length}`);
+  for (const { name, set } of sets) {
+    const content = build(set);
+    const groups = new Map();
+    for (const { character, equipped } of people) {
+      if (character.evolution && !content.evolutionsById[character.evolution]) continue;
+      if (!equipped.some((item) => item.damage)) continue;
+      const found = judge({ character: { ...character, simple: false }, equipped: fine(equipped) }, content);
+      const key = `${character.classId}|${BANDS[bandOf(character.level)]}`;
+      groups.set(key, [...(groups.get(key) ?? []), found]);
+    }
+    for (const [key, list] of groups) {
+      if (list.length < 3) continue;
+      const m = (pick, part) => round(middle(list.map(pick), part), 3);
+      const wide = (pick) => [m(pick, 0.1), m(pick), m(pick, 0.9)];
+      console.log(`WO ${JSON.stringify({ set: name, group: key, n: list.length, main: wide((one) => one.main), vitality: wide((one) => one.vitality), second: wide((one) => one.second), side: wide((one) => one.side), sides: Object.fromEntries(Object.keys(list[0].sides).map((stat) => [stat, m((one) => one.sides[stat] ?? 0)])), loss: wide((one) => one.loss), over: round(list.filter((one) => one.loss > 0.02).length / list.length), best: [0, 1, 2].map((place) => m((one) => one.at[place])), all: m((one) => one.all, 0.9), wiser: m((one) => one.wiser, 0.9), hp: m((one) => one.hp), attack: m((one) => one.attack), power: m((one) => one.power), sum: m((one) => one.sum), stats: ['main', 'vitality', 'second', 'other'].map((kind) => m((one) => one.stats[kind])) })}`);
+    }
+  }
+}
+main().catch((error) => {
+  const places = String(error?.stack ?? '').match(/(?:tools|src)\/[\w./-]+\.m?js:\d+/g) ?? [];
+  console.log(`stopped: ${error?.name ?? 'error'} at ${places.slice(0, 4).join(', ')}`);
+  process.exit(1);
+});

@@ -84,7 +84,7 @@ if (!isMainThread) {
   }
 }
 
-async function database() {
+export async function database() {
   const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
   const account = String(process.env.CLOUDFLARE_ACCOUNT_ID ?? '').trim();
   if (!token || !account) throw new Error('no Cloudflare token or account');
@@ -109,14 +109,14 @@ async function database() {
 
 // The stored points and the Rdzeń, as arena-review.mjs reads them.
 const statPoints = (stored) => Object.fromEntries(Object.entries(givenPoints(stored)).filter(([stat, value]) => Object.hasOwn(content.statsById, stat) && Number.isInteger(value)));
-const parse = (text, fallback) => {
+export const parse = (text, fallback) => {
   try {
     return JSON.parse(text ?? '') ?? fallback;
   } catch {
     return fallback;
   }
 };
-const coreOf = (text) => {
+export const coreOf = (text) => {
   const stored = parse(text, {});
   const absorbed = (Array.isArray(stored.absorbed) ? stored.absorbed : []).filter((artifact) => engine.knownArtifact(artifact, content));
   return absorbed.length > 0 ? { absorbed, gem: typeof stored.gem === 'string' ? stored.gem : null } : null;
@@ -125,9 +125,9 @@ const coreOf = (text) => {
 // The characters of the Arena, each as the server makes it for a duel
 // (engineCharacter in src/server/characters.js), as arena-review.mjs reads
 // them.
-async function arena() {
+export async function arena(query = null, params = []) {
   const sql = await database();
-  const rows = await sql(
+  const rows = query ? await sql(query, params) : await sql(
     `SELECT c.id, c.user_id, c.class_id, c.level, c.xp, c.class_level, c.class_xp, c.points, c.bonus_points, c.position, c.appearance, c.skin, c.skills, c.evolution, c.professions, c.core, c.prefs
      FROM arena_ratings r JOIN characters c ON c.id = r.character_id`,
   );
@@ -255,7 +255,7 @@ async function main() {
     for (const row of rows.sort(([a], [b]) => (a < b ? -1 : 1))) console.log(`AR ${JSON.stringify([mode, ...row])}`);
   }
 }
-if (isMainThread) {
+if (isMainThread && process.argv[1]?.endsWith('arena-draft.mjs')) {
   main().catch((error) => {
     const places = String(error?.stack ?? '').match(/(?:tools|src)\/[\w./-]+\.m?js:\d+/g) ?? [];
     console.log(`stopped: ${error?.name ?? 'error'} ${String(error?.message ?? '').startsWith('query') || String(error?.message ?? '').startsWith('no ') || String(error?.message ?? '').startsWith('database') ? error.message : ''} at ${places.slice(0, 5).join(', ') || 'an unknown place'}`);
