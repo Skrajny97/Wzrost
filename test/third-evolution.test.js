@@ -572,6 +572,25 @@ describe('the third forms in fights', () => {
     near(nextOn(monarch) / nextOn(withParam(monarch, 'ice-tomb', 'bonus', 0)), 1 + paramOf(monarch, 'ice-tomb', 'bonus'), 0.02, 'Lodowy grobowiec');
   });
 
+  // The audit of the duel's rules, 23.12.2026: a move lost to the frost was
+  // taken for the frozen unit's own, so the count of the Lodowy Król's moves
+  // in a row began anew and a rival watched up to fifteen of them.
+  test('Wieczny lód: a lost move does not begin the count of moves in a row anew, so the foe moves after three of the Lodowy Król', () => {
+    // The chance raised so that nearly every move of the chilled foe is lost.
+    const plain = form('frost-monarch', { only: ['ice-storm'] });
+    const monarch = { ...plain, feat: { ...plain.feat, freeze: 0.9 } };
+    const result = fight('wieczny-lod-z-rzedu', [monarch], [sturdy('boar', 'e0', { hp: 400000 })]);
+    assert.ok(result.events.filter((event) => event.kind === 'stun' && /zamarza i traci ruch/.test(event.text)).length > 5);
+    // The Lodowy Król's moves, by their moments, since the foe's last own.
+    let run = new Set();
+    let most = 0;
+    for (const event of result.events) {
+      if (event.actor === 'e0') run = new Set();
+      else if (event.actor === monarch.id) most = Math.max(most, run.add(event.t).size);
+    }
+    assert.ok(most <= content.balance.combat.maxConsecutiveMoves, `${most} moves in a row`);
+  });
+
   // The summons standing after each summon event of a fight, by their skill
   // and place in a pack (a pack's events name it, `order`, `summonOrder`).
   const standingAfter = (result, check = () => {}) => {
