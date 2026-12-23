@@ -257,15 +257,33 @@ export function maxHp(fromStats, classLevel, perClassLevel, balance, fromLevel =
 // The HP a character has from its level alone: its class's number
 // (`levelHp` in data/classes.json) a level, a level worth the more the
 // higher it is (twice as much at statRule.levelHpDouble), so that they keep
-// up with the gear's.
+// up with the gear's. The number is one for every level or points [level,
+// number], straight between two, as the first before it and as the last past
+// it.
 /**
  * @param {number} level
- * @param {{ levelHp?: number }} cls
+ * @param {{ levelHp?: number | number[][] }} cls
  * @param {Balance} balance
  */
 export function levelHp(level, cls, balance) {
   const rule = /** @type {Record<string, any> | undefined} */ (/** @type {any} */ (balance).statRule);
-  return rule ? statRule(level, balance).share * (cls.levelHp ?? 0) * level * (1 + level / rule.levelHpDouble) : 0;
+  if (!rule) return 0;
+  const own = cls.levelHp ?? 0;
+  return statRule(level, balance).share * (Array.isArray(own) ? betweenPoints(level, own) : own) * level * (1 + level / rule.levelHpDouble);
+}
+
+// The value at `x` on points [x, value] of rising x, straight between two, as
+// the first before it and as the last past it.
+/**
+ * @param {number} x
+ * @param {number[][]} points
+ * @returns {number}
+ */
+function betweenPoints(x, points) {
+  const next = points.findIndex(([at]) => at >= x);
+  if (next <= 0) return next === 0 ? points[0][1] : points[points.length - 1][1];
+  const [[a, from], [b, to]] = [points[next - 1], points[next]];
+  return from + ((to - from) * (x - a)) / (b - a);
 }
 
 // Mana grows with Wisdom and, so that every class can use its skills, with

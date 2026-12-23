@@ -34,7 +34,7 @@
 import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
 import { armorPierce, cappedChance, critChance, reduction } from './formulas.js';
-import { gearKey } from './gear.js';
+import { autoPointsOf, gearKey } from './gear.js';
 import { combatValues, equipVerdict, formPower, gearVerdict, manaShield, powerGear, powerOf, powerVerdict, weaponSpell } from './preview.js';
 import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
 import { explorationGold } from './mining.js';
@@ -439,7 +439,7 @@ export function companionCharacter(companion, content) {
   // gear and the professions gives less. A companion has no professions, so
   // it gets a part of it and stays as strong as it was.
   const levelHpShare = content.balance.statRule?.companionLevelHp;
-  return { ...base, points: autoDistribute(base, content), skills, position: cls.position, ...(levelHpShare !== undefined && { levelHpShare }) };
+  return { ...base, points: autoDistribute(base, content, autoPointsOf(gearKey(base.classId, form?.id, content), content)), skills, position: cls.position, ...(levelHpShare !== undefined && { levelHpShare }) };
 }
 
 // The traits' changes, summed: { damage, armor, hp, dodge, crit, speed, will }.

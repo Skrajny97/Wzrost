@@ -70,10 +70,10 @@ import {
   fireUnitsMade,
   freePoints,
   earnedPoints,
-  autoPointsOf,
   mainStatsOf,
   ownStatsOf,
   pointsMissing,
+  pointSpreadOf,
   pointValues,
   statSentence,
   gainedTimePoints,
@@ -2190,7 +2190,7 @@ function givingView(player, character, sources, now) {
   const state = anewState(row, player.activity, now);
   const waits = state !== null && state !== 'quiet';
   const main = mainStatsOf(character, game);
-  const shares = autoPointsOf(gearKey(character.classId, character.evolution, game), game);
+  const shares = pointSpreadOf(character, game);
   const own = ownStatsOf(character, game);
   const suggested = game.statIds.filter((id) => shares[id] > 0 && !main.includes(id)).sort((a, b) => shares[b] - shares[a]);
   const order = [...new Set([...main, ...suggested, ...own, ...game.statIds])];

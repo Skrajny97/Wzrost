@@ -3,7 +3,7 @@
 // the combat code treats both alike (and later companions or other players).
 
 import { coreEffects } from './core.js';
-import { evolutionOf, perClassLevelOf } from './evolutions.js';
+import { evolutionOf, levelHpOf, perClassLevelOf } from './evolutions.js';
 import { budget, cappedChance, creatureMagicResist, damageScale, levelHp, maxHp, maxMana, recoveryShare, speed, statBlend, statDamageShare, statForce, statRule, weaponDamage } from './formulas.js';
 import { gearElementOf, gearKey, statAsOf, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
 import { imbueShare, upgradedItem, wornNow } from './items.js';
@@ -123,7 +123,7 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   // Rdzeń's, Opoka's and the like raise them by a share.
   const spare = sideStats(character, totals, content, totals);
   // A companion gets a part of it (`levelHpShare`, companionCharacter).
-  const fromLevel = levelHp(character.level, cls, balance) * (character.levelHpShare ?? 1);
+  const fromLevel = levelHp(character.level, levelHpOf(character, content), balance) * (character.levelHpShare ?? 1);
   const hpBase = maxHp(sumOf(statParts('hp', totals, character.level, balance)), character.classLevel, perClassLevel, balance, fromLevel) + spare.hp;
   const hpMax = core?.hp ? Math.round(hpBase * (1 + core.hp)) : hpBase;
   // The evolution's trait (evolutions.js) works in fights (combat.js); some
