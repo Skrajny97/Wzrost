@@ -121,12 +121,12 @@ export function mountGrounds(container, { params = {}, navigate = null } = {}) {
         h(
           'div',
           { class: 'brotherhoods-hunt-how' },
-          h('p', { text: t('Wybierz stwora, którego trofeum jeszcze nie masz. Łowy trwają {time}, a w każdej walce spotkasz tylko jego. Za wygraną zgarniesz jego trofeum na pewno.', { time: formatMinutes(ground.minutes) }) }),
+          h('p', { text: t('Wybierz stwora, którego trofeum jeszcze nie masz. Łowy trwają {time}, a w każdej walce spotkasz tylko jego. Za wygraną na pewno zgarniesz jego trofeum.', { time: formatMinutes(ground.minutes) }) }),
           state.character?.activity && h('p', { class: 'muted', text: awayText() }),
         ),
       ),
       groups.length === 0
-        ? systemPanel(t('Nie ma teraz stwora na łowy. Łowisko proponuje stwory spotkane już na wyprawach, których trofeum jeszcze nie masz.'))
+        ? systemPanel(t('Nie ma teraz stwora na łowy. Znajdziesz tu te, które już zdarzyło Ci się spotkać, a ich trofeum jeszcze nie masz.'))
         : groups.map((group) =>
             h(
               'section',
@@ -186,7 +186,7 @@ export function mountGrounds(container, { params = {}, navigate = null } = {}) {
           ),
         ),
       ),
-      h('p', { class: 'muted', text: t('Łowy trwają {time}, a w każdej walce spotkasz tylko tego stwora. Za wygraną zgarniesz jego trofeum na pewno, a do tego złoto, doświadczenie i łupy jak z wyprawy.', { time: formatMinutes(ground.minutes) }) }),
+      h('p', { class: 'muted', text: t('Łowy trwają {time}, a w każdej walce spotkasz tylko tego stwora. Za wygraną na pewno zgarniesz jego trofeum, a do tego złoto, XP i łupy jak z eksploracji.', { time: formatMinutes(ground.minutes) }) }),
       potions && h('div', { class: 'brotherhoods-hunt-potions' }, potions.element),
       away && h('p', { class: 'muted', text: awayText() }),
       h('button', {
