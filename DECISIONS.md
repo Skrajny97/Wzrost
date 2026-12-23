@@ -3736,7 +3736,9 @@ Słowa i drogi stoją w kodzie za flagą dokładnie tak, jak je przyjął, więc
 
 **Kwestie narratora** (3382) są w `data/tutorial.json` i po angielsku, i w grze pokazują się po kolei przy pierwszej wizycie na polanie: karta, potem Kuchnia, Kantor i dąb w świetle. Nagrania wybrane przez autora 23.12.2026 są w grze za flagą: polana (3394) po polsku A i po angielsku B, izby (3395) wszędzie B, dąb (3397) po polsku A i po angielsku B. Ludzie (3396) po polsku to B, a angielskie nagranie czeka na wybór, więc do tego czasu kwestia jest bez głosu w obu językach.
 
-**Rysunki zdarzeń** (3380): przyjęte 3398-A do F, 3399-A do F, 3400-A do F i 3401-A, C, D. Odrzucony 3401-B (Lekki odważnik), autor: „gościu zbyt czerwony i brak oczu”. Narysowany od nowa, z naturalną skórą i obojgiem oczu, czeka na ocenę pod nowym numerem. Na ocenę czekają też 3401-E, 3401-F, 3402 i 3403.
+**Rysunki zdarzeń** (3380): wszystkie 24 przyjęte 23.12.2026 (3398, 3399, 3400 i 3401). Lekki odważnik (3401-B) autor najpierw odrzucił: „gościu zbyt czerwony i brak oczu”, a narysowany od nowa, z naturalną skórą i obojgiem oczu, przyjął jako 3407.
+
+**Przyjęte tego samego dnia:** zimowa polana (3402) i opowieść mistrza na ekranie (3403-A i B). Na wybór autora czeka już tylko angielskie nagranie 3396.
 
 **Zbudowane 23.12.2026, za flagą:**
 
@@ -3788,7 +3790,7 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 
 1. **Poczekać na wydanie z nowym balansem** i dopiero na nim oprzeć gałąź. Od 23.12.2026 moduł jest też na gałęzi roboczej, za wyłączoną flagą.
 2. **Zrobione 23.12.2026:** przywileje działają w reszcie gry i są policzone na balansie 0.8.64, a stary moduł zniknął (oba punkty wyżej). Po następnym dużym balansie: `node tools/brotherhood-oak-worth.mjs`.
-3. **Nagranie 3396 po angielsku** i oceny rysunków zdarzeń, które jeszcze czekają.
+3. **Nagranie 3396 po angielsku.**
 4. **Księga Bractw:** czy spotkane zdarzenia mają mieć miejsce do przeczytania, to pytanie do autora.
 5. **Migracja 0293** (`keep_hours` w ofertach Targowiska) wchodzi sama z pierwszym wdrożeniem gałęzi i nic nie zmienia bez przywileju.
 6. **Pierwsza wizyta.** Polana nie ma samouczka. Trzeba ją przejść nową postacią z 20. poziomem, na telefonie i na komputerze.
