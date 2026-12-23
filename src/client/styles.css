@@ -28463,7 +28463,7 @@ a.social-button {
 
 .slot-favorite svg path,
 .item-favorite svg path,
-.favorite-toggle[aria-pressed='true'] svg path {
+.favorite-toggle--on svg path {
   fill: currentColor;
 }
 
@@ -28565,19 +28565,17 @@ a.social-button {
   align-items: center;
   justify-self: start;
   gap: 8px;
-  min-height: 40px;
-  padding: 4px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text-muted);
-  font-family: var(--font-system);
-  font-size: 14px;
+  padding-right: 16px;
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--bark-line));
 }
 
-.favorite-toggle[aria-pressed='true'] {
+.favorite-toggle svg {
+  color: var(--gold);
+}
+
+.favorite-toggle--on {
   border-color: var(--gold);
-  background: rgba(217, 180, 90, 0.14);
+  background: rgba(217, 180, 90, 0.16);
   color: var(--gold);
 }
 

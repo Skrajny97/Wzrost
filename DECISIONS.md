@@ -22067,3 +22067,9 @@ Zgłoszenia gracza ze zrzutami: „Link zamiast przycisku Powrót na wzór innyc
 4. **Dłuższa kolejka zleceń** to czwarta karta Rozszerzeń: następny krok (5, potem 8 zleceń) z godzinami i ceną, a po obu „Kupione”. Widać ją, gdy postać ma otwarte Profesje. Miejsca, godziny, ceny i zasady się nie zmieniły (3143 A), a okno „Więcej miejsc” w kolejce znikło. „Oddaj kupione miejsca” zostaje w kolejce.
 5. **Dalej:** pozostałe podkreślone napisy w grze czekają na zgodę autora na nowy wygląd.
 6. **Testy:** `test/space-offers-page.test.js`, `test/guild-back-page.test.js`, `test/work-queue-page.test.js`.
+
+## „Dodaj do ulubionych” lepiej widoczne (0.8.65, 23.12.2026)
+
+Gracz szukał na karcie przedmiotu ulubionych i nie zauważył szarej gwiazdki. Autor: „można trochę uwydatnić opcję "Ulubiony"” i „może nie aż przycisk pełnej szerokości, ale bardziej widoczne, tylko bez przesady”.
+
+Zamiast szarej pigułki stoi mały przycisk ze złotą gwiazdką: „Dodaj do ulubionych”, a po stuknięciu złoty „Ulubiony” z tym samym zdaniem co dotąd. Kod: `favoriteToggle` w `src/client/screens/character.js`. Obejrzane na 320, 390 i 1366 px.

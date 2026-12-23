@@ -1787,7 +1787,9 @@ function reopenItem(id) {
 // tego opcja dodawania do ulubionych, by przypadkiem nie rozebrać czegoś na
 // później"): a favourite is not taken apart on the Stół rozbiórki nor sold
 // to the scrapper, by hand, by the handful or when the bag overflows
-// (src/server/favorites.js). `reopen` shows the card again after a change.
+// (src/server/favorites.js). A small button with a gold star: the grey pill was
+// easy to miss (a player through the author, 23.12.2026), but not as wide as
+// „Ulepsz” (the author: „bardziej widoczne, tylko bez przesady”). `reopen` shows the card again after a change.
 function favoriteToggle(item, reopen) {
   const on = Boolean(item.favorite);
   return h(
@@ -1797,16 +1799,16 @@ function favoriteToggle(item, reopen) {
       'button',
       {
         type: 'button',
-        class: 'favorite-toggle',
-        'aria-pressed': String(on),
+        class: `button button--world button--small favorite-toggle${on ? ' favorite-toggle--on' : ''}`,
+        'aria-label': on ? t('Ulubiony, usuń z ulubionych') : null,
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
             await call('POST', `/api/items/${item.id}/favorite`, { favorite: !on });
             reopen();
           }),
       },
-      icon('star', { size: 18 }),
-      h('span', { text: t('Ulubiony') }),
+      icon('star', { size: 20 }),
+      h('span', { text: on ? t('Ulubiony') : t('Dodaj do ulubionych') }),
     ),
     on && h('p', { class: 'muted favorite-note', text: t('Z gwiazdką nie trafi na Stół rozbiórki ani do złomiarza, także gdy plecak się przepełni.') }),
   );
