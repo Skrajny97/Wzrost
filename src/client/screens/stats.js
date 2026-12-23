@@ -654,7 +654,7 @@ export function mountStats(container) {
       h(
         'span',
         { class: 'stat-head' },
-        h('span', { class: 'stat-name' }, given && statArt(stat.id, 'points-art points-art--small'), stat.name, given?.share > 0 && !simpleMode() && h('i', { class: 'points-mark', title: t('sugerowane') })),
+        h('span', { class: 'stat-name' }, given && statArt(stat.id), stat.name, given?.share > 0 && !simpleMode() && h('i', { class: 'points-mark', title: t('sugerowane') })),
         h(
           'span',
           { class: 'stat-total' },
