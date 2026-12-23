@@ -1271,7 +1271,7 @@ function settlementAfterHunt(row, hunt, kept, minutes, event = null) {
   const metNow = Boolean(event?.firstCase || event?.brotherhood) && !metBefore;
   const meeting =
     event?.brotherhood && !metBefore && hunt.event?.option
-      ? { id: event.id, option: hunt.event.option.id, ...(reward?.gold > 0 && { gold: reward.gold }), ...(reward?.herbs && { herbs: reward.herbs }) }
+      ? { id: event.id, option: hunt.event.option.id, land: content().areasById[hunt.areaId]?.regionId, ...(reward?.gold > 0 && { gold: reward.gold }), ...(reward?.herbs && { herbs: reward.herbs }) }
       : null;
   if (!went && !reward?.reputation && !reward?.relation && !reward?.companion && !heard && !wanted && !metNow) return null;
   const next = { ...stored, ...(wanted && { wanted }) };

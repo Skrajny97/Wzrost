@@ -659,6 +659,9 @@ function affixWord(affix, gender, content) {
  * @returns {string}
  */
 export function itemName(item, content) {
+  // A brotherhood master's gift goes by its own name (brotherhood-book.js).
+  const own = item.tale && content.brotherhoodWords?.gifts[item.tale];
+  if (own) return own;
   const base = content.basesById[item.base];
   const prefix = item.affixes.find((/** @type {Affix} */ affix) => affix.kind === 'prefix');
   const suffix = item.affixes.find((/** @type {Affix} */ affix) => affix.kind === 'suffix');

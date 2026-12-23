@@ -10,7 +10,8 @@
     "roads",
     "ways",
     "feasts",
-    "leaves"
+    "leaves",
+    "gifts"
   ],
   "properties": {
     "$comment": {
@@ -269,6 +270,14 @@
             "minLength": 1
           }
         }
+      }
+    },
+    "gifts": {
+      "type": "object",
+      "description": "Nazwy przedmiotów, które mistrz daje w opowieści, po id rozdziału (tales.gifts w brotherhood-place.json).",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
       }
     },
     "leaves": {

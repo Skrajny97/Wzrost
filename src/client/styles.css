@@ -18424,6 +18424,83 @@ button.farm-plot {
   --tale-light: #b9d3f2;
 }
 
+/* The Księga Bractw in a master's window: the events met on explorations,
+   each a line that opens on its picture and words. */
+.huts-book-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.huts-book-count {
+  color: var(--text-muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.huts-book-pages {
+  display: grid;
+}
+
+.huts-book-meeting {
+  border-top: 1px solid var(--bark-line);
+}
+
+.huts-book-meeting summary {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.huts-book-meeting summary::-webkit-details-marker {
+  display: none;
+}
+
+.huts-book-art {
+  height: 64px;
+}
+
+.huts-book-art .event-figure {
+  display: block;
+  width: 48px;
+  height: 64px;
+}
+
+.huts-book-title {
+  font-weight: 700;
+}
+
+.huts-book-chevron {
+  transition: transform 0.2s;
+}
+
+.huts-book-meeting[open] .huts-book-chevron {
+  transform: rotate(90deg);
+}
+
+.huts-book-page {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 14px;
+}
+
+.huts-book-page > * {
+  margin: 0;
+}
+
+.huts-book-text {
+  font-style: italic;
+}
+
+.huts-book-choice span {
+  color: var(--text-muted);
+}
+
 .tale-seals {
   position: relative;
   display: grid;
@@ -18808,6 +18885,49 @@ button.tale-seal-face {
 .tale-show-line {
   display: inline;
   animation: tale-line 0.5s calc(var(--d0) + 0.35s + var(--line) * 0.3s) ease-out both;
+}
+
+/* What the master gives the player with the chapter, after the words. */
+.tale-show-gift {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--tale-deep);
+  font-weight: 700;
+  animation: tale-pop 0.5s calc(var(--d0) + 0.5s + var(--lines) * 0.3s) ease-out both;
+}
+
+.tale-show-gift li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tale-show-gift--many {
+  gap: 4px 10px;
+}
+
+.tale-show-gift--many li {
+  gap: 2px;
+}
+
+.tale-show-gift--many .tale-show-gift-word {
+  flex-basis: 100%;
+  justify-content: center;
+}
+
+.tale-show-gift .sprite {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.tale-show-gift .item-name {
+  color: inherit;
 }
 
 /* The last to come in, after the words (brotherhood-tale.js waits for it

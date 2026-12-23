@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { waitsFrom } from '../src/engine/index.js';
+import { itemName, waitsFrom } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -81,6 +81,53 @@ for (const on of [true, false]) {
       assert.equal(all.status, 200);
       const shown = Object.fromEntries(place.huts.flatMap((hut) => hut.floors).filter((room) => room.ready && room.id !== 'counting-room').map((room) => [room.id, room.ready.key]));
       assert.deepEqual(Object.fromEntries(all.data.gathered.map((good) => [good.room, good.key])), shown);
+    });
+
+    test('a master who gives a thing in the tale gives it, once', async () => {
+      await look();
+      const chapters = Object.fromEntries(content.settlement.brotherhoodsModule.masters.map((master) => [master.id, master.chapters.map((chapter) => chapter.id)]));
+      const told = async (person, chapter) => {
+        const place = await state();
+        place.people[person] = { ...place.people[person], points: 5.5 * 100 + 1, tale: chapters[person].indexOf(chapter) };
+        delete place.people[person].busy;
+        place.day = { ...place.day, tales: 0 };
+        await keep(place);
+        return post('tale', { person });
+      };
+      await (await db()).prepare('UPDATE characters SET professions = ?').bind(JSON.stringify({ herbalism: { level: 12, xp: 0 } })).run();
+      const { gifts } = content.brotherhoodPlace.tales;
+      assert.equal(Object.values(gifts).flatMap((one) => Object.keys(one)).length, 7);
+      const bag = async () => (await (await db()).prepare('SELECT data FROM items WHERE slot IS NULL ORDER BY id').all()).results.map((one) => JSON.parse(one.data));
+      const before = (await bag()).length;
+      for (const [person, one] of Object.entries(gifts)) {
+        for (const [chapter, gift] of Object.entries(one)) {
+          const answer = await told(person, chapter);
+          assert.equal(answer.status, 200, `${person} ${chapter}: ${JSON.stringify(answer.data).slice(0, 200)}`);
+          assert.equal(answer.data.told.id, chapter);
+          assert.equal(answer.data.told.gift.goods.length > 0 || Boolean(answer.data.told.gift.item), true);
+          if (gift.item) assert.equal(answer.data.told.gift.item.base, gift.item.base);
+          // Told once more, it gives nothing.
+          const again = await post('tale', { person, chapter: chapters[person].indexOf(chapter) });
+          assert.equal('gift' in again.data.told, false);
+        }
+      }
+      const now = await row();
+      assert.equal(JSON.parse(now.potions)['evil-eye-brew'], 5);
+      assert.equal(JSON.parse(now.parts)['star-shard'], 5);
+      const herbs = JSON.parse(now.herbs);
+      assert.deepEqual([herbs['fern-blossom'], herbs.comfrey, Object.keys(herbs).length], [1, 3, 1 + content.herbs.filter((herb) => herb.level <= 12).length]);
+      const items = (await bag()).slice(before);
+      assert.deepEqual(items.map((item) => [item.base, item.rarity, item.level, item.bound]), [
+        ['pendant', 'epic', 60, true],
+        ['aurochs-horn', 'legendary', 60, true],
+        ['signet-ring', 'epic', 60, true],
+        ['amber-charm', 'legendary', 60, true],
+      ]);
+      assert.deepEqual(items.map((item) => itemName(item, content)), ['Rysi pazur', 'Róg tura Jarogniewa', 'Pieczęć Kompanii', 'Bursztyn z muchą']);
+      // A full bag: the chapter waits with its item.
+      for (let i = 0; i < 80; i += 1) await (await db()).prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 1)').bind(now.id, JSON.stringify(items[0])).run();
+      assert.equal((await told('jarogniew', 'horn')).data.error.code, 'bag_full');
+      assert.equal((await state()).people.jarogniew.tale, chapters.jarogniew.indexOf('horn'));
     });
 
     test('a master tells a chapter of their tale a day, and one told once more whenever asked', async () => {

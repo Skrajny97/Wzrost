@@ -17,12 +17,25 @@ import { playSound } from './sound.js';
 import { call } from './state.js';
 import { closeSheet, openSheet, withButton } from './ui.js';
 
-// `done` gets the report once an option is chosen.
-export function openEvent(event, done) {
+// An event's picture: the person sits in their place in the scene
+// (event.figure, in percent of it); without a scene they stand alone, and
+// without any art yet there is none (null).
+export function eventPicture(event) {
   // An event of any land stands on the background of the land explored.
   const scene = event.land ? landArt(event.land) : eventScene(event.scene);
   // A companion's errand shows the companion itself.
   const figure = event.companion ? companionFigure(event.companion.classId, event.companion.appearance, event.companion.form) : eventFigure(event.art);
+  if (!scene) return figure && h('div', { class: 'event-scene event-scene--bare' }, figure);
+  const { left, bottom, height } = event.figure;
+  return h(
+    'div',
+    { class: 'event-scene', vars: { '--scene': `url("${scene}")` } },
+    figure && h('div', { class: 'event-figure-place', vars: { '--left': `${left}%`, '--bottom': `${bottom}%`, '--height': `${height}%` } }, figure),
+  );
+}
+
+// `done` gets the report once an option is chosen.
+export function openEvent(event, done) {
   // An option with a price shows it; one the character cannot take (of
   // another class, or above the purse) stays in sight, greyed out, with why.
   const options = event.options.map((option) =>
@@ -48,22 +61,11 @@ export function openEvent(event, done) {
     ),
   );
   playSound('system');
-  // The person sits in their place in the scene (event.figure, in percent
-  // of it); without a scene they stand alone, and without any art yet the
-  // event shows only its text.
-  const { left, bottom, height } = event.figure;
-  const art = scene
-    ? h(
-        'div',
-        { class: 'event-scene', vars: { '--scene': `url("${scene}")` } },
-        figure && h('div', { class: 'event-figure-place', vars: { '--left': `${left}%`, '--bottom': `${bottom}%`, '--height': `${height}%` } }, figure),
-      )
-    : figure && h('div', { class: 'event-scene event-scene--bare' }, figure);
   // Further on, the choices made so far and what came of them, the latest
   // last, above the new options.
   const steps = event.steps ?? [];
   openSheet(
-    art,
+    eventPicture(event),
     h('h2', { class: 'sheet-title', text: event.title }),
     h('p', { class: `sheet-text event-text${steps.length > 0 ? ' event-text--before' : ''}`, text: event.text }),
     event.note && h('p', { class: 'sheet-text event-note', text: event.note }),

@@ -1313,5 +1313,11 @@
       "with": "7 Bylic za 400 złota",
       "where": "Osada, Tablica"
     }
+  },
+  "gifts": {
+    "claw": "Rysi pazur",
+    "horn": "Róg tura Jarogniewa",
+    "seal": "Pieczęć Kompanii",
+    "partner": "Bursztyn z muchą"
   }
 }
