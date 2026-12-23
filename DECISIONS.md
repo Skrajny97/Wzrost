@@ -22080,7 +22080,7 @@ Nad statystykami klasy stoi teraz jedno zdanie: „Tu gra sugeruje dać wolne pu
 
 ## Tryb uproszczony: „Szczegóły” zostają otwarte (0.8.67, 23.12.2026)
 
-Autor: „Mam nadzieję, że nie zapomniałeś o trybie uproszczonym i żeby w nim wszystko działało”. Przegląd ekranów w tym trybie znalazł błąd: Statystyki, strona towarzysza, Umiejętności, Ewolucja, Rdzeń, mieszkańcy i Awatar rysują się od nowa po każdej nowej wiadomości z serwera i po stuknięciu statystyki, a otwarte „Szczegóły” zwijały się wtedy same. Teraz zostają otwarte, dopóki gracz nie zejdzie z ekranu (`keep` w `detailsFold`, `src/client/power.js`). Zielonych znaków i zdania o nich w tym trybie nie ma, bo punkty rozdaje gra.
+Autor: „Mam nadzieję, że nie zapomniałeś o trybie uproszczonym i żeby w nim wszystko działało”. Przegląd ekranów w tym trybie znalazł błąd: Statystyki, strona towarzysza, Umiejętności, Ewolucja, Rdzeń, mieszkańcy i Awatar rysują się od nowa po każdej nowej wiadomości z serwera i po stuknięciu statystyki, a otwarte „Szczegóły” zwijały się wtedy same. Teraz zostają otwarte, dopóki gracz sam ich nie zwinie (`keep` w `detailsFold`, `src/client/power.js`). Zielonych znaków i zdania o nich w tym trybie nie ma, bo punkty rozdaje gra.
 
 `tools/layout-check.cjs` umie teraz przejść wszystkie ekrany w trybie uproszczonym (`--simple`) i na wybranych szerokościach (`--sizes 390,1366`), a na każdym ekranie szuka też „NaN” i „undefined”.
 

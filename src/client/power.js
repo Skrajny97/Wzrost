@@ -118,27 +118,22 @@ export function powerCard(power, { who = 'character', name = '', equipped = fals
 // liczby”), `onOpen` called the first time it opens (for numbers asked of
 // the server only then). A fold standing on a page of its own names itself
 // (`keep`): the page draws itself anew with every news of the character and
-// with every tap on a stat, and the fold the player opened stays open until
-// the player leaves the page.
-let keptOn = null;
-const keptOpen = new Set();
-function openFolds() {
-  const here = globalThis.location?.hash ?? '';
-  if (keptOn !== here) keptOpen.clear();
-  keptOn = here;
-  return keptOpen;
-}
+// with every tap on a stat, and the fold the player opened stays open there,
+// also after a look at another page, until the player closes it.
+const openFolds = new Set();
+const foldKey = (keep) => `${globalThis.location?.hash ?? ''} ${keep}`;
 
 export function detailsFold(title, children, { onOpen = null, keep = null } = {}) {
   let opened = false;
+  const key = keep === null ? null : foldKey(keep);
   return h(
     'details',
     {
       class: 'simple-more',
-      open: keep !== null && openFolds().has(keep),
+      open: key !== null && openFolds.has(key),
       onToggle: (event) => {
-        if (keep !== null && event.currentTarget.open) openFolds().add(keep);
-        else if (keep !== null) openFolds().delete(keep);
+        if (key !== null && event.currentTarget.open) openFolds.add(key);
+        else if (key !== null) openFolds.delete(key);
         if (!event.currentTarget.open || opened) return;
         opened = true;
         onOpen?.();
