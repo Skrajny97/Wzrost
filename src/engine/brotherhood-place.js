@@ -20,7 +20,8 @@
 
 import { createRng } from './rng.js';
 import { likedMore, lifeHour, lifeOnNewDay, lineOf, sceneIsTrue } from './brotherhood-life.js';
-import { HOUR, atHand, backToWork, bunksFree, countedTo, fitOf, inBed, isHeldBack, isTired, makes, offersOf, personOf, placeRules, powerOf, roomOf, workDays, workStores, workersOf } from './brotherhood-work.js';
+import { roadsEnd } from './brotherhood-roads.js';
+import { HOUR, atHand, backToWork, bunksFree, countedTo, dearAfter, fitOf, inBed, isHeldBack, isTired, leastMissed, makes, offersOf, personOf, placeRules, powerOf, roomOf, wagonWeek, workDays, workStores, workersOf } from './brotherhood-work.js';
 
 /** @typedef {import('./brotherhood-work.js').Content} Content */
 /** @typedef {import('./brotherhood-work.js').Place} Place */
@@ -169,7 +170,7 @@ export function keepFeast(place, { day, today }, content) {
 export function startPlace({ now, day, levels, seed, standings = {} }, content) {
   const { huts, people, oak, house } = rules(content);
   /** @type {Place} */
-  const place = { at: hourBefore(now), rooms: {}, people: {}, stores: { food: house.food.first, tools: house.tools.first, medicine: house.medicine.first }, lack: {}, wagon: { load: 0, back: 'timber', until: null, comes: null }, sites: [], weekly: {}, works: 0, boughs: {}, feasts: {}, trouble: null, troubled: [], unwell: null, asks: [], wish: null, opened: [], slowTill: 0, guests: [], later: {}, looked: hourBefore(now), day: { id: day, talks: [], gifts: 0, scenes: 0 } };
+  const place = { at: hourBefore(now), rooms: {}, people: {}, stores: { food: house.food.first, tools: house.tools.first, medicine: house.medicine.first }, lack: {}, wagon: { load: 0, back: 'timber', until: null, comes: null, driver: null, dear: null, next: null, week: 0 }, roads: [], roadsGone: 0, heard: [], foundIn: null, sites: [], weekly: {}, works: 0, boughs: {}, feasts: {}, trouble: null, troubled: [], unwell: null, asks: [], wish: null, opened: [], slowTill: 0, guests: [], later: {}, looked: hourBefore(now), day: { id: day, talks: [], gifts: 0, scenes: 0 } };
   for (const hut of huts) {
     const [make = null] = offersOf(hut.first, { roomLevel: 1, levels, week: 0, seed }, content);
     place.rooms[hut.first] = { level: 1, aim: hut.aim, make, told: true, piles: {}, gathered: now, round: 0 };
@@ -178,6 +179,9 @@ export function startPlace({ now, day, levels, seed, standings = {} }, content) 
     place.boughs[hut.brotherhood] = (standings[hut.brotherhood] ?? 0) >= oak.standing ? oak.acorns[hut.brotherhood][0] : 0;
   }
   for (const person of people) if (!person.master && person.after === 0) place.people[person.id] = { room: hutOf(person.hut, content).first, points: 0, tired: 0 };
+  const week = wagonWeek(place.at, content);
+  const dear = dearAfter(place, null, week, content);
+  place.wagon = { ...place.wagon, week, dear, next: dearAfter(place, dear, week + 1, content) };
   return place;
 }
 const hourBefore = (/** @type {number} */ now) => Math.floor(now / HOUR) * HOUR;
@@ -367,18 +371,8 @@ export function workCost(place, content) {
 /**
  * Who could build, the one whose own work suffers least by it first: anybody
  * but the masters who is at hand.
- * @param {Place} place
- * @param {Content} content
- * @returns {string[]}
  */
-export function buildersFor(place, content) {
-  const { minutes } = rules(content).work;
-  const loses = (/** @type {string} */ id) => {
-    const { room } = place.people[id];
-    return room ? minutes[place.rooms[room].level - 1] * fitOf(id, room, content) : 0;
-  };
-  return Object.keys(place.people).filter((id) => !personOf(id, content).master && atHand(place, id)).sort((a, b) => loses(a) - loses(b));
-}
+export const buildersFor = leastMissed;
 
 /**
  * The place with a work begun by somebody, the house's stores paid, or null
@@ -431,7 +425,8 @@ const worksEnd = (content) => (place) => {
 export function placeAt(place, { now, day, levels, seed }, content) {
   const ends = worksEnd(content);
   const life = lifeHour(content);
-  const next = countedTo(place, now, content, (one) => life(ends(one)));
+  const back = roadsEnd(content);
+  const next = countedTo(place, now, content, (one, passed) => life(back(ends(one)), passed));
   return next.day.id === day ? next : lifeOnNewDay({ ...next, day: { id: day, talks: [], gifts: 0, scenes: 0 } }, { day, levels, seed }, content);
 }
 
@@ -541,18 +536,4 @@ export function chooseInScene(place, personId, choice, content) {
   const next = likedMore(place, personId, scene.points, content);
   const record = next.people[personId];
   return boughGrown({ ...next, people: { ...next.people, [personId]: { ...record, choices: [...(record.choices ?? []), choice] } }, day: { ...place.day, scenes: place.day.scenes + 1 } }, guildOf(personId, content), rules(content).oak.scene - scene.points);
-}
-
-/**
- * The place with a person gone into the lands for some hours, or null: one
- * at a time, never a master. They bring what `away.minutes` of work of their
- * hut's first room is worth (the server gives it when they are back).
- * @param {Place} place
- * @param {string} personId
- * @param {Content} content
- * @returns {Place | null}
- */
-export function sendToLands(place, personId, content) {
-  if (!place.people[personId] || personOf(personId, content).master || !atHand(place, personId) || Object.values(place.people).some((one) => one.away)) return null;
-  return { ...place, people: { ...place.people, [personId]: { ...place.people[personId], away: place.at + rules(content).away.hours * HOUR } } };
 }

@@ -17565,6 +17565,117 @@ button.farm-plot {
   max-width: 400px;
 }
 
+.huts-road,
+.huts-return {
+  display: grid;
+  gap: 10px;
+}
+
+.huts-road > * {
+  margin: 0;
+}
+
+.huts-ways-out {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.huts-way-out {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 6px 8px;
+  border: 1px solid var(--bark-line);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.huts-way-out.is-on {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.14);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.huts-way-out img {
+  width: 100%;
+  aspect-ratio: 2;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+/* Whoever knows the work best has a gold arrow in the corner. */
+.huts-builder {
+  position: relative;
+}
+
+.huts-builder.is-best::after {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  border: 5px solid transparent;
+  border-top: 0;
+  border-bottom: 7px solid var(--gold);
+  content: '';
+}
+
+/* What comes against what goes, side by side. */
+.huts-scales {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.huts-scales > .huts-build {
+  align-content: start;
+  margin-top: 0;
+  padding: 10px;
+}
+
+.huts-sums {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.huts-sums li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  align-items: center;
+  font-family: var(--font-system);
+  font-variant-numeric: tabular-nums;
+}
+
+.huts-sums img {
+  width: 24px;
+  height: 24px;
+}
+
+.huts-sums small {
+  font-family: var(--font-world);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.huts-gone,
+.huts-return-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 8px;
+}
+
+.huts-dear {
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--gold);
+}
+
 .huts-choices {
   display: grid;
   gap: 8px;

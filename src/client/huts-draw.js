@@ -310,7 +310,7 @@ export class HutsPicture {
     const rooms = plan.rooms.map((room) => `room-${room.id}-${room.view.level}`);
     const goods = plan.rooms.filter((room) => room.view.ready).map((room) => this.goodSrc(room.view.ready));
     const wide = plan.wide ? ['ground-wide-top', 'ground-wide-plain', 'oak-roots'] : ['ground-top', 'ground-plain', 'ground-ring', 'ground-end'];
-    const ids = [...wide, 'earth', 'oak', 'store-food', 'store-tools', 'store-medicine', ...place.guests.map((one) => `folk-${one.id}`), ...troublePictures(place.trouble), ...bubblePictures(place.people, this.goodSrc), ...rooms, ...plan.huts.map((hut) => `roof-${hut.id}-${hut.roof.stage}`), ...place.people.flatMap((one) => [`folk-${one.id}`, ...(one.asleep || one.sick ? [`head-${one.id}`] : [])]), 'wagon', 'mare', 'well', ...goods.filter(Boolean), ...(place.wagon.ready ? [this.goodSrc(place.wagon.ready[0])] : [])];
+    const ids = [...wide, 'earth', 'oak', 'store-food', 'store-tools', 'store-medicine', ...place.guests.map((one) => `folk-${one.id}`), ...troublePictures(place.trouble), ...bubblePictures(place.people, this.goodSrc), ...rooms, ...plan.huts.map((hut) => `roof-${hut.id}-${hut.roof.stage}`), ...place.people.flatMap((one) => [`folk-${one.id}`, ...(one.asleep || one.sick ? [`head-${one.id}`] : [])]), 'wagon', 'mare', 'well', 'signpost', ...(place.roads.ready && place.roads.ready.kind !== 'store' ? [this.goodSrc(place.roads.ready)] : []), ...goods.filter(Boolean), ...(place.wagon.ready ? [this.goodSrc(place.wagon.ready[0])] : [])];
     const loaded = Object.fromEntries(await Promise.all([...new Set(ids)].map(async (id) => [id, await picture(id)])));
     this.pictures = loaded;
     this.plan = plan;
@@ -532,6 +532,12 @@ export class HutsPicture {
         c.drawImage(loaded.mare, 0, 0, head, loaded.mare.height, mare.x, mare.y - loaded.mare.height - cam - up, head, loaded.mare.height);
       }
     }
+    if (loaded.signpost && seen(plan.signpost.y - 50, 52)) {
+      const { x, y } = plan.signpost;
+      c.fillStyle = 'rgba(6,10,4,.35)';
+      c.fillRect(x + 4, y - 2 - cam, 18, 3);
+      c.drawImage(loaded.signpost, x, y - loaded.signpost.height - cam);
+    }
     if (loaded.well && seen(plan.well.y - 50, 52)) {
       const { x, y } = plan.well;
       c.fillStyle = 'rgba(6,10,4,.35)';
@@ -587,13 +593,16 @@ export class HutsPicture {
       else this.sign(c, 'new', room.x + ROOM.width / 2, room.y + 13 - cam + (Math.sin(time * 3) > 0 ? 0 : 1));
     }
     if (this.place.wagon.ready && !held && !this.quiet && seen(plan.wagon.y - 90, 60)) this.good(c, loaded[this.goodSrc(this.place.wagon.ready[0])], plan.wagon.x + 38, plan.wagon.y - 62 - cam + Math.round(Math.sin(time * 2.6) * 2), 1);
+    // What somebody has brought from the road hangs over the signpost.
+    const { ready: brought } = this.place.roads;
+    if (brought && !held && !this.quiet && seen(plan.signpost.y - 90, 60)) this.good(c, brought.kind === 'store' ? loaded[`store-${brought.key}`] : loaded[this.goodSrc(brought)], plan.signpost.x + 13, plan.signpost.y - 54 - cam + Math.round(Math.sin(time * 2.6 + 1) * 2), 1);
     const kitchen = plan.rooms.find((room) => room.id === 'kitchen');
     if (kitchen && !held && this.place.house.food.have === 0 && !kitchen.view.ready && seen(kitchen.y, ROOM.height)) this.bowl(c, kitchen.x + ROOM.width / 2, kitchen.y + 22 - cam + (Math.sin(time * 3) > 0 ? 0 : 1));
     this.taken = this.taken.filter((one) => time - one.time < 0.7);
     for (const one of this.taken) {
       const room = plan.rooms.find((candidate) => candidate.id === one.roomId);
       const gone = clamp((time - one.time) / 0.7);
-      const [x, y] = room ? [room.x + ROOM.width / 2, room.y + 20] : [plan.wagon.x + 38, plan.wagon.y - 62];
+      const [x, y] = room ? [room.x + ROOM.width / 2, room.y + 20] : one.roomId === 'roads' ? [plan.signpost.x + 13, plan.signpost.y - 54] : [plan.wagon.x + 38, plan.wagon.y - 62];
       this.good(c, loaded[one.src], x, y - cam - gone * 40, 1 - gone);
     }
     this.shine(c, time, cam);
@@ -672,7 +681,7 @@ export class HutsPicture {
   // While somebody is carried: the rooms they can go to in a frame, gold and
   // with arrows where they do well, red where badly, the rest darkened.
   marks(c, held, cam, high) {
-    const { plan } = this;
+    const { plan, pictures } = this;
     c.fillStyle = 'rgba(8,6,7,.4)';
     c.fillRect(0, 0, plan.width, high);
     for (const room of plan.rooms) {
@@ -693,6 +702,16 @@ export class HutsPicture {
       const half = c.lineWidth / 2;
       c.strokeRect(x + half, y + half, wide - half * 2, ROOM.height - half * 2);
       for (let k = 0; k < Math.abs(mark ?? 0); k += 1) this.sign(c, mark > 0 ? 'up' : 'down', x + 12 + k * 13, y + 12);
+    }
+    // The signpost, where the hand can send them on the road.
+    if (held.road && pictures.signpost) {
+      const { x, y } = plan.signpost;
+      const over = held.over === 'road';
+      c.drawImage(pictures.signpost, x, y - pictures.signpost.height - cam);
+      c.lineWidth = over ? 3 : 1;
+      c.strokeStyle = '#ffe08a';
+      const half = c.lineWidth / 2;
+      c.strokeRect(x - 5 + half, y - 46 - cam + half, 38 - half * 2, 52 - half * 2);
     }
   }
 

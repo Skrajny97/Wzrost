@@ -26,8 +26,9 @@ import { createRng } from './rng.js';
 /** @typedef {{ level: number, aim: Aim, make: string | null, told: boolean, piles: Record<string, number>, gathered: number, round: number, shut?: number }} RoomRecord A room's level, whom it works for and whether the player has said so, the good it makes for the player (null: it makes none), the minutes of work that lie in each good made and not gathered; when it was last gathered and how many times, which is what its next goods hang on. */
 /** @typedef {{ room: string | null, points: number, tired: number, asleep?: number, bed?: string | null, from?: string | null, talked?: string, choices?: number[], known?: Record<string, string>, away?: number, placed?: boolean, busy?: number, busyAt?: string | null, sick?: number, asked?: string[], said?: string[] }} PersonRecord `busy` and `sick`: till when they are out on an errand or lie ill, and `busyAt` where: a room, „glade”, or null somewhere out of sight; `asked`: their requests behind the player; `said`: what they have said already, never to be said again; `tired`: the days worked since the last sleep; `asleep`: till when, and in which bedroom (`bed`; null: by the stove of their hut's first room); `from`: the room of somebody who only stands in for one asleep or building; `placed`: the player has already given them a room, or taken one from them. */
 /** @typedef {'timber' | 'gold' | 'gem'} Cargo What the wagon comes back with. */
-/** @typedef {{ load: number, back: Cargo, until: number | null, comes: { back: Cargo, hours: number } | null }} Wagon `load`: what lies on it, in hours of exploration gold; `until`: the hour it comes back, null while it stands on the glade; `comes`: what it has brought or is bringing. */
+/** @typedef {{ load: number, back: Cargo, until: number | null, comes: { back: Cargo, hours: number } | null, driver: string | null, by?: string | null, dear: string | null, next: string | null, week: number }} Wagon `load`: what lies on it, in hours of exploration gold; `driver`: whom the player wants to drive it, `by` who does while it is away; `dear` and `next`: the kind of goods the Merchants give more for in the week `week` and in the next; `until`: the hour it comes back, null while it stands on the glade; `comes`: what it has brought or is bringing. */
 /** @typedef {{ person: string, id: string, hours: number, done: boolean }} Ask Somebody's request: which of theirs, the hours it has been so as they asked, and whether it is met and they wait to thank. */
+/** @typedef {{ way: string, who: string[], until: number, back: boolean, nth: number }} Road Somebody sent into the lands (brotherhood-roads.js): where, who, till when, whether they are back and what they brought waits; `nth`: the how manieth road it is. */
 /** @typedef {{ room: string, level: number, until: number, by: string }} Site A work under way and who builds. */
 /**
  * @typedef {object} Place
@@ -43,6 +44,10 @@ import { createRng } from './rng.js';
  * @property {Ask[]} asks What people ask the player for now.
  * @property {{ person: string, kind: string, key: string } | null} wish Who would like what today, shown without a word.
  * @property {string[]} opened What people's requests have changed for good.
+ * @property {Road[]} roads Those sent into the lands, till what they brought is taken.
+ * @property {number} roadsGone How many roads were taken in all.
+ * @property {string[]} heard The sentences about the roads read already.
+ * @property {number | null} foundIn The wagon's week of the last rare find.
  * @property {number} slowTill Till when everybody is slower.
  * @property {string[]} troubled The troubles already met in this round.
  * @property {string | null} unwell Who feels unwell today, and will lie ill tomorrow without a bed or a medicine.
@@ -143,7 +148,8 @@ export function fitOf(personId, roomId, content) {
 /**
  * What a power of the rooms is at the levels they have now (`powers` in the
  * data: a value for each level): the one of the only room that has it, 0
- * before it is built, and 0 where it needs hands and has none.
+ * before it is built, and 0 where it needs hands and has none (but for the
+ * `standing` ones).
  * @param {Place} place
  * @param {string} name
  * @param {Content} content
@@ -152,7 +158,7 @@ export function fitOf(personId, roomId, content) {
 export function powerOf(place, name, content) {
   const room = rules(content).rooms.find((/** @type {any} */ one) => one.powers?.[name]);
   const record = room && place.rooms[room.id];
-  if (!record || (room.trades.length > 0 && workersOf(place, room.id).length === 0)) return 0;
+  if (!record || (room.trades.length > 0 && !rules(content).standing.includes(name) && workersOf(place, room.id).length === 0)) return 0;
   return room.powers[name][record.level - 1];
 }
 
@@ -390,7 +396,7 @@ function hourLater(place, content) {
       if (kept > 0) rooms[id] = { ...record, piles: { ...record.piles, [record.make]: (record.piles[record.make] ?? 0) + kept } };
       left -= kept;
     } else if (record.aim === 'wagon') {
-      const hours = (made / 60) * worth[roomOf(id, content).kind];
+      const hours = (made / 60) * worth[roomOf(id, content).kind] * dearer(place, roomOf(id, content).kind, content);
       const put = Math.max(0, Math.min(hours, holds - load));
       load += put;
       left -= made * (put / hours);
@@ -477,12 +483,17 @@ function hourBegins(place, content) {
     }
   }
   if (new Date(place.at).getUTCHours() === rest.nightHour) for (const id of Object.keys(next.people)) if (atHand(next, id) && next.people[id].room && isTired(next, id, content)) next = inBed(next, id, content);
-  if (next.wagon.until && next.wagon.until <= place.at) next = { ...next, wagon: { ...next.wagon, until: null } };
-  // It leaves with something on it, and only once what it brought is taken.
-  if (!next.wagon.until && !next.wagon.comes && next.wagon.load > 0 && (place.at - weekStart(content)) % WEEK === 0) {
-    next = { ...next, wagon: { ...next.wagon, load: 0, until: place.at + wagon.awayHours * HOUR, comes: { back: next.wagon.back, hours: next.wagon.load } } };
+  if (next.wagon.until && next.wagon.until <= place.at) next = { ...next, wagon: { ...next.wagon, until: null, by: null } };
+  const week = wagonWeek(place.at, content);
+  if (week === next.wagon.week) return next;
+  // It leaves with something on it and somebody to drive, and only once what
+  // it brought is taken. A new week brings another better price.
+  const by = driverOf(next, content);
+  if (by && !next.wagon.until && !next.wagon.comes && next.wagon.load > 0) {
+    const until = place.at + (wagon.driver.quick.includes(by) ? wagon.driver.quickHours : wagon.driver.hours) * HOUR;
+    next = { ...next, wagon: { ...next.wagon, load: 0, until, by, comes: { back: next.wagon.back, hours: next.wagon.load } }, people: { ...next.people, [by]: { ...next.people[by], away: until } } };
   }
-  return next;
+  return { ...next, wagon: { ...next.wagon, week, dear: next.wagon.next, next: dearAfter(next, next.wagon.next, week + 1, content) } };
 }
 
 /**
@@ -492,7 +503,7 @@ function hourBegins(place, content) {
  * @param {Place} place
  * @param {number} now
  * @param {Content} content
- * @param {(place: Place) => Place} [each] What else an hour begins with (the works finished: brotherhood-place.js).
+ * @param {(place: Place, passed: boolean) => Place} [each] What else an hour begins with (the works finished: brotherhood-place.js); `passed`: whether an hour has gone by since the last call, or the player only looks in again.
  * @returns {Place}
  */
 export function countedTo(place, now, content, each = (one) => one) {
@@ -500,8 +511,8 @@ export function countedTo(place, now, content, each = (one) => one) {
   let next = place;
   const longest = rules(content).work.countDays * DAY;
   if (until - next.at > longest) next = { ...next, at: until - longest };
-  next = hourBegins(each(next), content);
-  while (next.at < until) next = hourBegins(each(hourLater(next, content)), content);
+  next = hourBegins(each(next, false), content);
+  while (next.at < until) next = hourBegins(each(hourLater(next, content), true), content);
   return next;
 }
 
@@ -621,6 +632,68 @@ export function aimRoom(place, roomId, { aim, make = null, offers }, content) {
 }
 
 // The wagon.
+
+/**
+ * How much more the Merchants give this week for a kind of goods: 1, or the
+ * better price.
+ * @param {Place} place
+ * @param {string} kind
+ * @param {Content} content
+ * @returns {number}
+ */
+export const dearer = (place, kind, content) => (place.wagon.dear === kind ? rules(content).wagon.dearer : 1);
+
+/**
+ * The kind of goods the Merchants give more for in the week after one of
+ * `kind`: of those the rooms here make now, never gold, another each time.
+ * @param {Place} place
+ * @param {string | null} kind
+ * @param {number} week The week it is for.
+ * @param {Content} content
+ * @returns {string | null}
+ */
+export function dearAfter(place, kind, week, content) {
+  const kinds = Object.keys(place.rooms).map((id) => roomOf(id, content).kind).filter((one) => one && one !== 'gold' && one !== kind);
+  return kinds.length > 0 ? createRng(`dear:${week}:${kinds.length}`).pick([...new Set(kinds)]) : kind;
+}
+
+/**
+ * Those at hand but the masters, whoever's own work suffers least first.
+ * @param {Place} place
+ * @param {Content} content
+ * @returns {string[]}
+ */
+export function leastMissed(place, content) {
+  const { minutes } = rules(content).work;
+  const loses = (/** @type {string} */ id) => {
+    const { room } = place.people[id];
+    return room ? minutes[place.rooms[room].level - 1] * fitOf(id, room, content) : 0;
+  };
+  return Object.keys(place.people).filter((id) => !personOf(id, content).master && atHand(place, id)).sort((a, b) => loses(a) - loses(b));
+}
+
+/**
+ * Who would drive the wagon now: whom the player has chosen, else whoever
+ * is quick at it, else the one missed least; null with nobody at hand.
+ * @param {Place} place
+ * @param {Content} content
+ * @returns {string | null}
+ */
+export function driverOf(place, content) {
+  const free = leastMissed(place, content);
+  const { driver } = place.wagon;
+  return driver && free.includes(driver) ? driver : (free.find((id) => rules(content).wagon.driver.quick.includes(id)) ?? free[0] ?? null);
+}
+
+/**
+ * The place with somebody told to drive the wagon from now on, or null: a
+ * master does not.
+ * @param {Place} place
+ * @param {string} driver
+ * @param {Content} content
+ * @returns {Place | null}
+ */
+export const drivenBy = (place, driver, content) => (place.people[driver] && !personOf(driver, content).master ? { ...place, wagon: { ...place.wagon, driver } } : null);
 
 /**
  * What the wagon has brought for a character of `level`: wood and stone for

@@ -120,6 +120,10 @@ function checkBrotherhoodPlace(errors, data) {
     known(trouble.id, trouble.ways.map((way) => way.goods?.key), goods, 'nieznany towar');
     if (words.troubles[trouble.id]?.ways.length !== trouble.ways.length) errors.push(`${file}: kłopot "${trouble.id}": słowa w brotherhood-words.json mają inną liczbę wyjść`);
   }
+  known('standing', place.standing, new Set(place.rooms.flatMap((room) => Object.keys(room.powers ?? {}))), 'nieznana moc izby');
+  known('wagon.driver', place.wagon.driver.quick, people, 'nieznana osoba');
+  known('roads', place.roads.ways.flatMap((way) => way.trades), new Set(place.rooms.flatMap((room) => room.trades)), 'nieznane zajęcie');
+  if (place.roads.ways.map((way) => way.id).join() !== Object.keys(words.roads).join()) errors.push(`${file}: roads nie zgadzają się z brotherhood-words.json`);
   if (Object.keys(words.troubles).length !== place.troubles.length) errors.push('brotherhood-words.json: słowa kłopotu, którego nie ma');
   const sentences = Object.values(words.people).flatMap((one) => [...Object.values(one.lines ?? {}), one.tired, one.sick, one.lost, one.glad, ...Object.values(one.asks).flatMap((ask) => [ask.says, ask.thanks])]).filter(Boolean);
   for (const sentence of new Set(sentences)) if (sentences.indexOf(sentence) !== sentences.lastIndexOf(sentence)) errors.push(`brotherhood-words.json: to samo zdanie dwa razy: ${sentence}`);

@@ -150,6 +150,12 @@ test('every request can be met, is thanked for once, and makes them like the pla
   }
 });
 
+test('the hours of a request go by the clock, however often the player looks in', () => {
+  let place = MEET.lesson(whole({ asks: [{ person: 'mszczuj', id: 'lesson', hours: 0, done: false }] }));
+  for (let look = 0; look < 50; look += 1) place = at(place, 0, 3);
+  assert.deepEqual([place.asks[0].hours, place.asks[0].done], [3, false]);
+});
+
 test('two or three people ask at a time, only for what the character can have and what is not so already', () => {
   let place = whole();
   for (const one of Object.values(place.people)) one.points = e.pointsAt(10, content);

@@ -22,6 +22,7 @@ for (const on of [true, false]) {
       for (const site of place.sites) site.until -= hours * HOUR;
       for (const one of Object.values(place.people)) for (const till of ['asleep', 'sick', 'busy', 'away']) if (one[till]) one[till] -= hours * HOUR;
       if (place.trouble) place.trouble.since -= hours * HOUR;
+      for (const road of place.roads) road.until -= hours * HOUR;
       place.looked -= hours * HOUR;
       await keep(place);
     };
@@ -38,7 +39,7 @@ for (const on of [true, false]) {
 
     if (!on) {
       test('its addresses are not there', async () => {
-        for (const [method, path] of [['GET', ''], ['POST', '/gather'], ['POST', '/feed'], ['POST', '/send'], ['POST', '/build'], ['POST', '/aim'], ['POST', '/wagon'], ['POST', '/supper'], ['POST', '/brew'], ['POST', '/trouble'], ['POST', '/ask'], ['POST', '/talk'], ['POST', '/gift'], ['POST', '/medicine'], ['POST', '/scene'], ['POST', '/welcome']]) assert.equal((await call(method, `/api/brotherhoods/place${path}`, { cookie, ...(method === 'POST' && { body: {} }) })).status, 404);
+        for (const [method, path] of [['GET', ''], ['POST', '/gather'], ['POST', '/feed'], ['POST', '/send'], ['POST', '/build'], ['POST', '/aim'], ['POST', '/wagon'], ['POST', '/supper'], ['POST', '/brew'], ['POST', '/trouble'], ['POST', '/ask'], ['POST', '/talk'], ['POST', '/gift'], ['POST', '/medicine'], ['POST', '/scene'], ['POST', '/welcome'], ['POST', '/road']]) assert.equal((await call(method, `/api/brotherhoods/place${path}`, { cookie, ...(method === 'POST' && { body: {} }) })).status, 404);
         assert.equal((await (await db()).prepare('SELECT COUNT(*) AS n FROM brotherhood_places').first()).n, 0);
       });
       return;
@@ -331,6 +332,84 @@ for (const on of [true, false]) {
       assert.deepEqual(chose.data.chose, { person: 'stronislawa', then, speaker: 'stronislawa', after });
       assert.equal(personIn(chose.data.place, 'stronislawa').scene, null);
       assert.equal((await post('scene', { person: 'stronislawa', choice: 0 })).status, 409);
+    });
+
+    test('somebody goes on the road for a day, and what they bring is given once, with one sentence', async () => {
+      const first = await look();
+      assert.deepEqual(first.roads, { most: 0, opens: 'Skład łowców' });
+      assert.equal((await post('road', { way: 'forest', who: ['gniewko'] })).status, 409);
+      const view = await changed((kept) => {
+        kept.rooms['hunters-store'] = { ...kept.rooms.kitchen, level: 1, make: null, piles: {} };
+        kept.people.zegota = { room: 'hunters-store', points: 0, tired: 0 };
+        kept.stores = { food: 50, tools: 30, medicine: 2 };
+      });
+      assert.deepEqual([view.roads.free, view.roads.party, view.roads.ways.map((way) => way.id)], [1, 1, ['forest', 'lake', 'mine']]);
+      assert.deepEqual(view.roads.ways[0].own, ['zegota']);
+      // What the glade goes without is shown before anybody goes.
+      const zegota = view.roads.who.find((one) => one.id === 'zegota');
+      assert.ok(zegota.missed.room === 'Skład łowców' && zegota.missed.house.food > 0, JSON.stringify(zegota));
+      const taps = await Promise.all([1, 2].map(() => post('road', { way: 'forest', who: ['zegota'] })));
+      assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409]);
+      const { place } = taps.find((one) => one.status === 200).data;
+      assert.deepEqual([place.roads.free, place.roads.going[0].who, personIn(place, 'zegota').out], [0, ['zegota'], 'road']);
+      assert.equal((await post('gather', { room: 'roads' })).status, 409);
+      await back(25);
+      assert.equal((await look()).roads.ready.key, 'wood');
+      const { wood = 0 } = JSON.parse((await row()).resources);
+      const home = await Promise.all([1, 2].map(() => post('gather', { room: 'roads' })));
+      assert.deepEqual(home.map((one) => one.status).sort(), [200, 409]);
+      const { roads, gathered } = home.find((one) => one.status === 200).data;
+      assert.ok(content.brotherhoodWords.roads.forest.said.includes(roads[0].says));
+      assert.equal(JSON.parse((await row()).resources).wood, wood + gathered.find((good) => good.key === 'wood').count);
+      // From the lake comes only what the house eats.
+      const lake = await post('road', { way: 'lake', who: ['gniewko'] });
+      assert.equal(lake.status, 200, JSON.stringify(lake.data).slice(0, 300));
+      await back(25);
+      const fish = (await post('gather', { all: true })).data;
+      assert.ok(fish.roads, JSON.stringify(fish).slice(0, 300));
+      assert.ok(fish.roads[0].stores.food > 0 && fish.roads[0].goods.length === 0);
+    });
+
+    test('a rare find comes to one character of an account in a week', async () => {
+      await look();
+      const bringsFind = async () => {
+        for (let nth = 0; nth < 30; nth += 1) {
+          await changed((kept) => {
+            kept.people.dobrochna = { room: null, points: 0, tired: 0 };
+            kept.roads = [{ way: 'mine', who: ['dobrochna'], until: kept.at, back: true, nth }];
+          });
+          const { roads } = (await post('gather', { room: 'roads' })).data;
+          if (roads[0].goods.some((good) => good.kind === 'mineral')) return true;
+        }
+        return false;
+      };
+      assert.equal(await bringsFind(), true);
+      assert.equal(await bringsFind(), false, 'the week has had its find');
+      const base = await db();
+      await base.prepare("UPDATE characters SET role = 'aside'").run();
+      await call('POST', '/api/character', { cookie, body: { name: 'Mirka', classId: 'mage', appearance: 'female' } });
+      await base.prepare("UPDATE characters SET level = 60, tutorial = NULL WHERE role = 'player'").run();
+      const id = (await base.prepare("SELECT id FROM characters WHERE role = 'player'").first()).id;
+      await look();
+      const kept = JSON.parse((await base.prepare('SELECT state FROM brotherhood_places WHERE character_id = ?').bind(id).first()).state);
+      for (let nth = 0; nth < 30; nth += 1) {
+        const now = { ...kept, people: { ...kept.people, dobrochna: { room: null, points: 0, tired: 0 } }, roads: [{ way: 'mine', who: ['dobrochna'], until: kept.at, back: true, nth }] };
+        await base.prepare('UPDATE brotherhood_places SET state = ? WHERE character_id = ?').bind(JSON.stringify(now), id).run();
+        const { roads } = (await post('gather', { room: 'roads' })).data;
+        assert.ok(roads[0].goods.every((good) => good.kind === 'resource'), `${nth}`);
+      }
+    });
+
+    test('the wagon shows who would drive it and what is dear, and takes whom the player says', async () => {
+      const { wagon } = await changed((kept) => {
+        kept.people.dzierzka = { room: 'counting-room', points: 0, tired: 0 };
+      });
+      assert.deepEqual([wagon.driver, wagon.next, wagon.quick], ['dzierzka', null, ['dzierzka']]);
+      assert.ok(['dish', 'herb', 'part'].includes(wagon.dear));
+      const driven = await post('wagon', { driver: 'gniewko' });
+      assert.equal(driven.data.place.wagon.driver, 'gniewko', JSON.stringify(driven.data).slice(0, 200));
+      assert.equal((await post('wagon', { driver: 'twardosz' })).status, 400);
+      assert.ok((await changed((kept) => (kept.rooms['counting-room'].level = 2))).wagon.next);
     });
 
     test('a supper and a brew only from the rooms grown so far', async () => {

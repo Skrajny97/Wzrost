@@ -936,5 +936,51 @@
         }
       ]
     }
+  },
+  "roads": {
+    "forest": {
+      "name": "The forest",
+      "gives": "Plenty of wood. Sometimes a herb you don't know yet.",
+      "said": [
+        "An oak felled by a storm lay in the forest. Nothing had to be cut down.",
+        "A bison was standing on the road and wouldn't move. It took half a day to go round.",
+        "Somebody had lost an axe in the forest. It came back with the wood, and Twardosz is already sharpening it.",
+        "It rained all day. The wood will be dry in a week, the boots a little later.",
+        "A beaver had made a neat pile of branches by the stream. Half of it was left for him."
+      ]
+    },
+    "lake": {
+      "name": "The lake",
+      "gives": "Fish for the house. Whoever goes there comes back rested.",
+      "said": [
+        "The water was so clear that you could see the fish from the shore.",
+        "The boat leaked. One hand held the rod and the other bailed out the water.",
+        "On the other side of the lake somebody played a pipe all evening. It was impossible to see who.",
+        "An otter stole three fish. The rest made it home.",
+        "It was so quiet by the water that you could sleep until noon."
+      ]
+    },
+    "mine": {
+      "name": "The old mine",
+      "gives": "Stone and iron ore. Sometimes a gem.",
+      "said": [
+        "One lamp still burns in the old mine. Nobody knows who fills it with oil.",
+        "Every second rung of the ladder was missing. Just getting down took an hour.",
+        "The old cart still runs on its rails. All it took was a good push.",
+        "There was a knocking from deep inside. After an hour it turned out to be dripping water.",
+        "Somebody carved a heart and two names on the wall. The second one can't be read any more."
+      ]
+    },
+    "tunnel": {
+      "name": "The old tunnel",
+      "gives": "Tools left by the miners of long ago. Gems turn up here more often.",
+      "said": [
+        "There's a table here with two chairs, and cards dealt out on it. Long ago somebody didn't finish the game.",
+        "Twelve boots hang on the hooks, all of them left ones.",
+        "The tunnel ends with a door that has no handle. Nobody has opened it so far.",
+        "The hammers here lie in a row from the biggest to the smallest. One is missing in the middle.",
+        "Somebody counted the days here with lines on the wall. They stopped at a hundred and forty, because the wall ends there."
+      ]
+    }
   }
 }

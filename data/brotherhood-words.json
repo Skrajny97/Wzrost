@@ -1,5 +1,5 @@
 {
-  "$comment": "Słowa ludzi z Terenu Bractw i kłopotów na polanie (moduł Bractw, za flagą BROTHERHOODS; src/engine/brotherhood-life.js). people: lines to zdania według serc, każde pada tylko raz; asks to prośby po ich id z brotherhood-place.json: says prośba, thanks podziękowanie, need czego trzeba, gdy nie da się tego pokazać obrazkiem, button napis na przycisku, gdy nie jest to zwykłe „Daj”; tired, sick, lost, glad: co mówi zmęczony, chory, w nie swojej izbie i w dobry dzień; scene: scena z wyborem (when kiedy i co widać, says co mówi, choices trzy wyjścia: you co robisz, then co na to mówi ta osoba albo speaker, after co jest potem). troubles: says co się stało, a ways dwa wyjścia: do napis, after jak się skończyło. Wszystkie zdania przyjął autor: 3358 i wcześniejsze.",
+  "$comment": "Słowa ludzi z Terenu Bractw i kłopotów na polanie (moduł Bractw, za flagą BROTHERHOODS; src/engine/brotherhood-life.js). people: lines to zdania według serc, każde pada tylko raz; asks to prośby po ich id z brotherhood-place.json: says prośba, thanks podziękowanie, need czego trzeba, gdy nie da się tego pokazać obrazkiem, button napis na przycisku, gdy nie jest to zwykłe „Daj”; tired, sick, lost, glad: co mówi zmęczony, chory, w nie swojej izbie i w dobry dzień; scene: scena z wyborem (when kiedy i co widać, says co mówi, choices trzy wyjścia: you co robisz, then co na to mówi ta osoba albo speaker, after co jest potem). troubles: says co się stało, a ways dwa wyjścia: do napis, after jak się skończyło. roads: drogi w świat: name nazwa, gives co przynosi, said zdania po powrocie, każde raz. Wszystkie zdania osób i kłopotów przyjął autor (3358 i wcześniejsze), a drogi czekają na jego ocenę (3363).",
   "people": {
     "gniewko": {
       "lines": {
@@ -941,6 +941,52 @@
           "do": "Podziękuj i nic nie bierz",
           "after": "Zostawił pozdrowienia i ślad kół na trawie."
         }
+      ]
+    }
+  },
+  "roads": {
+    "forest": {
+      "name": "Las",
+      "gives": "Dużo drewna. Czasem trafi się zioło, którego jeszcze nie znasz.",
+      "said": [
+        "W lesie leżał dąb powalony przez burzę. Nie trzeba było niczego ścinać.",
+        "Na drodze stał żubr i nie chciał zejść. Trzeba było nadłożyć pół dnia.",
+        "Ktoś zgubił w lesie siekierę. Wróciła razem z drewnem i Twardosz już ją ostrzy.",
+        "Cały dzień padało. Drewno wyschnie za tydzień, buty trochę później.",
+        "Bóbr ułożył nad strumieniem równy stos gałęzi. Połowa została dla niego."
+      ]
+    },
+    "lake": {
+      "name": "Jezioro",
+      "gives": "Ryby do domu. Kto tam idzie, wraca wypoczęty.",
+      "said": [
+        "Woda była tak czysta, że ryby było widać z brzegu.",
+        "Łódka przeciekała. Jedna ręka trzymała wędkę, a druga wylewała wodę.",
+        "Po drugiej stronie jeziora ktoś przez cały wieczór grał na fujarce. Nie udało się zobaczyć kto.",
+        "Wydra podkradła trzy ryby. Reszta dotarła do domu.",
+        "Nad wodą było tak cicho, że dało się spać do południa."
+      ]
+    },
+    "mine": {
+      "name": "Stara kopalnia",
+      "gives": "Kamień i ruda żelaza. Czasem trafi się klejnot.",
+      "said": [
+        "W starej kopalni pali się jedna lampa. Nikt nie wie, kto dolewa do niej oleju.",
+        "W drabinie brakowało co drugiego szczebla. Samo zejście trwało godzinę.",
+        "Stary wózek dalej jeździ po szynach. Wystarczyło go mocno popchnąć.",
+        "Z głębi dochodziło stukanie. Po godzinie okazało się, że to kapie woda.",
+        "Na ścianie ktoś wyrył serce i dwa imiona. Drugiego nie da się już przeczytać."
+      ]
+    },
+    "tunnel": {
+      "name": "Stary korytarz",
+      "gives": "Narzędzia po dawnych górnikach. Klejnot trafia się tu częściej.",
+      "said": [
+        "Stoi tu stół i dwa krzesła, a na stole leżą rozdane karty. Ktoś dawno temu nie dokończył gry.",
+        "Na hakach wisi dwanaście butów, same lewe.",
+        "Korytarz kończy się drzwiami bez klamki. Na razie nikt ich nie otworzył.",
+        "Młotki leżą tu od największego do najmniejszego. W środku jednego brakuje.",
+        "Ktoś liczył tu dni i robił kreski na ścianie. Skończył na stu czterdziestu, bo dalej nie ma już ściany."
       ]
     }
   }

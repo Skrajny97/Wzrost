@@ -19,7 +19,7 @@
 // returns a new place.
 
 import { createRng } from './rng.js';
-import { HOUR, atHand, bedFor, fitOf, houseNeeds, inBed, isTired, knownKeys, personOf, placeRules, powerOf, restAfter, roomOf, stocked, storeHolds, workersOf } from './brotherhood-work.js';
+import { HOUR, atHand, backToWork, bedFor, fitOf, houseNeeds, inBed, isTired, knownKeys, personOf, placeRules, powerOf, restAfter, roomOf, stocked, storeHolds, workersOf } from './brotherhood-work.js';
 
 /** @typedef {import('./brotherhood-work.js').Content} Content */
 /** @typedef {import('./brotherhood-work.js').Place} Place */
@@ -379,19 +379,20 @@ export const askHours = (need, content) => (need.together || need.at || need.hel
 /**
  * An hour of what people asked for, and of the trouble: what has been so for
  * long enough is done and they wait to thank; whoever was let go is back; a
- * trouble left alone for a day is over.
+ * trouble left alone for a day is over. Only an hour gone by counts
+ * (`passed`), however often the player looks in.
  * @param {Content} content
- * @returns {(place: Place) => Place}
+ * @returns {(place: Place, passed: boolean) => Place}
  */
-export const lifeHour = (content) => (place) => {
+export const lifeHour = (content) => (place, passed) => {
   let next = place;
   for (const [id, one] of Object.entries(place.people)) {
     if (!one.away || one.away > place.at) continue;
     const { away, ...home } = next.people[id];
-    next = { ...next, people: { ...next.people, [id]: home } };
+    next = backToWork({ ...next, people: { ...next.people, [id]: home } }, id, content);
   }
   if (place.trouble && place.at - place.trouble.since >= DAY) next = weary({ ...next, trouble: null }, troubleOf(place.trouble.id, content).left ?? {}, content);
-  if (!place.asks.some((ask) => !ask.done)) return next;
+  if (!passed || !place.asks.some((ask) => !ask.done)) return next;
   return {
     ...next,
     asks: next.asks.map((ask) => {

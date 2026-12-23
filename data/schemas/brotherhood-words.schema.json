@@ -6,7 +6,8 @@
   "required": [
     "$comment",
     "people",
-    "troubles"
+    "troubles",
+    "roads"
   ],
   "properties": {
     "$comment": {
@@ -170,6 +171,36 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "roads": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "gives",
+          "said"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "gives": {
+            "type": "string",
+            "minLength": 1
+          },
+          "said": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
           }
         }
       }

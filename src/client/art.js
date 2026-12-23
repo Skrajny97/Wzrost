@@ -1263,7 +1263,7 @@ export const SPRITES = {
       'room-merchants-beds-1', 'room-merchants-beds-2', 'room-merchants-beds-3', 'room-smiths-beds-1', 'room-smiths-beds-2', 'room-smiths-beds-3',
       'room-smokehouse-1', 'room-smokehouse-2', 'room-smokehouse-3', 'room-still-room-1', 'room-still-room-2', 'room-still-room-3', 'room-workshop-1',
       'room-workshop-2', 'room-workshop-3', 'seal-herbalists', 'seal-hunters', 'seal-merchants', 'seal-smiths', 'sign-house',
-      'sign-wagon', 'sign-you', 'store-food', 'store-medicine', 'store-tools', 'wagon', 'well',
+      'sign-wagon', 'sign-you', 'signpost', 'store-food', 'store-medicine', 'store-tools', 'wagon', 'well',
     ],
   },
   // The glade they stand on (2484 A), 320×352.

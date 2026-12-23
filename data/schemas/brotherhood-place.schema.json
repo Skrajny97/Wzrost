@@ -19,7 +19,6 @@
     "talk",
     "gift",
     "scene",
-    "away",
     "oak",
     "people",
     "feasts",
@@ -30,7 +29,9 @@
     "weekly",
     "care",
     "life",
-    "troubles"
+    "troubles",
+    "standing",
+    "roads"
   ],
   "properties": {
     "$comment": {
@@ -292,6 +293,51 @@
                 }
               },
               "selfCure": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "roads": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "party": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "freeFood": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "foresight": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "tunnel": {
                 "type": "array",
                 "minItems": 3,
                 "maxItems": 3,
@@ -564,22 +610,6 @@
           }
         },
         "birthday": {
-          "type": "number"
-        }
-      }
-    },
-    "away": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "hours",
-        "minutes"
-      ],
-      "properties": {
-        "hours": {
-          "type": "number"
-        },
-        "minutes": {
           "type": "number"
         }
       }
@@ -1237,10 +1267,11 @@
       "required": [
         "holds",
         "leavesHour",
-        "awayHours",
         "timber",
         "timberPerLevelHour",
-        "gemHours"
+        "gemHours",
+        "dearer",
+        "driver"
       ],
       "properties": {
         "holds": {
@@ -1250,10 +1281,6 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 23
-        },
-        "awayHours": {
-          "type": "integer",
-          "minimum": 0
         },
         "timber": {
           "type": "object",
@@ -1266,6 +1293,35 @@
         },
         "gemHours": {
           "type": "number"
+        },
+        "dearer": {
+          "type": "number"
+        },
+        "driver": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hours",
+            "quick",
+            "quickHours"
+          ],
+          "properties": {
+            "hours": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "quick": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "quickHours": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
         }
       }
     },
@@ -1598,6 +1654,141 @@
                 "out": {
                   "const": true
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "standing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "roads": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hours",
+        "food",
+        "tires",
+        "other",
+        "together",
+        "find",
+        "ways"
+      ],
+      "properties": {
+        "hours": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "food": {
+          "type": "number"
+        },
+        "tires": {
+          "type": "number"
+        },
+        "other": {
+          "type": "number"
+        },
+        "together": {
+          "type": "number"
+        },
+        "find": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "chance",
+            "own"
+          ],
+          "properties": {
+            "chance": {
+              "type": "number"
+            },
+            "own": {
+              "type": "number"
+            }
+          }
+        },
+        "ways": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "trades",
+              "gives"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "trades": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              },
+              "gives": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "resources": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "number"
+                    }
+                  },
+                  "house": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "food": {
+                        "type": "number"
+                      },
+                      "tools": {
+                        "type": "number"
+                      },
+                      "medicine": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              },
+              "find": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "count"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "herb",
+                      "mineral"
+                    ]
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "luck": {
+                "type": "number"
+              },
+              "rests": {
+                "const": true
+              },
+              "needs": {
+                "type": "string"
               }
             }
           }

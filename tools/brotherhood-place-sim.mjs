@@ -50,6 +50,14 @@ function lived(start, { spend, d }) {
   return place;
 }
 
+// Somebody sent on the road that brings the most in their trade, the tired to the lake.
+function sent(place) {
+  const open = e.roadsOpen(place, content); const tired = Object.keys(place.people).filter((id) => e.isTired(place, id, content) && e.atHand(place, id));
+  if (tired.length > 0) return e.takeRoad(place, 'lake', tired.slice(0, e.roadsMost(place, content).party), content) ?? place;
+  const way = open.find((one) => one.trades.includes(e.personOf(e.travellersFor(place, one.id, content)[0] ?? 'gniewko', content).trade)) ?? open[0];
+  return e.takeRoad(place, way.id, e.travellersFor(place, way.id, content).slice(0, 1), content) ?? place;
+}
+
 // What people ask, the scenes and somebody's illness.
 function asked(start, { spend }) {
   let place = start;
@@ -96,6 +104,7 @@ export function play(player, level, days, { standings = {} } = {}) {
       const take = (goods) => { for (const good of goods) { (got[good.kind] ??= { count: 0, worth: 0 }).count += good.count; got[good.kind].worth += good.kind === 'resource' ? 0 : price(good); if (good.kind === 'resource') got[good.kind].worth += (good.count / (content.brotherhoodPlace.wagon.timberPerLevelHour * level)) * e.explorationGold(level, content); } };
       for (const room of Object.keys(place.rooms)) { if (!e.roomMakes(room, content)) continue; const taken = e.gatherRoom(place, room, { now, level, seed: `${day}:${hour}:${room}` }, content); if (taken) { place = taken.place; take(taken.goods); } }
       if (place.wagon.comes && !place.wagon.until) { take(e.wagonBrings(place.wagon.comes, levels, content)); place = e.wagonEmptied(place); }
+      { const back = e.roadsGathered(place, { levels, seed, mayFind: place.foundIn !== e.wagonWeek(now, content), week: e.wagonWeek(now, content) }, content); if (back) { place = back.place; seen.roads = (seen.roads ?? 0) + back.roads.length; for (const road of back.roads) take(road.goods); } }
       if (player.careless?.(d)) { place = carelessly(place, { now, levels, seed, rng, most: left, spend }); continue; }
       place = lived(place, { spend, d });
       const next = wanted(place); if (next && place.sites.length < e.sitesMost(place, content)) { const by = e.buildersFor(place, content)[0]; const begun = by && e.beginWork(place, next.room, by, content); if (begun && spend('budowa')) place = begun; }
@@ -105,6 +114,8 @@ export function play(player, level, days, { standings = {} } = {}) {
       for (const id of Object.keys(place.people)) if (!place.people[id].room && !place.people[id].asleep) { const to = best(id); if (to && spend('praca')) place = e.moveTo(place, id, to.room, content); }
       // Somebody in a strange trade while their own room has a place.
       for (const id of Object.keys(place.people)) { const one = place.people[id]; if (!one.room || one.asleep || one.from !== undefined || e.personOf(id, content).master) continue; const here = e.prospectOf(place, id, one.room, content); const to = best(id); if (here && to && to.look.mark >= 2 && here.mark < 2 && spend('praca')) place = e.moveTo(place, id, to.room, content); }
+      // Out of tools or food: one more pair of hands to the room that gives them, from one that gives neither.
+      for (const [store, room] of [['tools', 'forge'], ['food', 'kitchen']]) if (place.lack[store] === -1 && e.workersOf(place, room).length < content.brotherhoodPlace.work.places[place.rooms[room].level - 1]) { const id = Object.keys(place.people).find((one) => { const at = place.people[one].room; return at && e.atHand(place, one) && !e.personOf(one, content).master && !['food', 'tools'].includes(e.roomOf(at, content).house) && e.prospectOf(place, one, room, content); }) ?? null; if (id && spend('praca')) place = e.moveTo(place, id, room, content) ?? place; }
       // The house: what runs out within two days, and what it has far too much of.
       const need = e.houseNeeds(place, content); const cost = e.workCost(place, content).stores;
       for (const store of ['food', 'tools']) { // The room whose goods are worth least works for the house first.
@@ -113,6 +124,7 @@ export function play(player, level, days, { standings = {} } = {}) {
         else if (place.stores[store] > enough * 1.5 && on.length > 0 && spend('izba')) { const id = on.at(-1); const offers = e.offersOf(id, { roomLevel: place.rooms[id].level, levels, week: e.wagonWeek(now, content), seed }, content); place = e.aimRoom(place, id, { aim: 'you', make: place.rooms[id].make ?? offers.at(-1), offers }, content); } }
       for (const id of rooms()) if (!place.rooms[id].told && spend('izba')) { const offers = e.offersOf(id, { roomLevel: place.rooms[id].level, levels, week: e.wagonWeek(now, content), seed }, content); place = e.aimRoom(place, id, { aim: 'you', make: offers.at(-1), offers }, content); }
       place = asked(place, { spend });
+      if (place.roads.length < e.roadsMost(place, content).roads && place.stores.food > e.houseNeeds(place, content).food * 2 && spend('droga')) place = sent(place);
       for (const id of e.talkers(place, { day, seed: 's' }, content)) place = e.talkTo(place, id, { day, seed: 's' }, content)?.place ?? place;
       place = e.keepFeast(place, { day, today }, content) ?? place;
       const friend = FAVOURITES.filter((id) => place.people[id] && e.heartsOf(place.people[id].points, content) < 10)[0] ?? Object.keys(place.people).filter((id) => e.heartsOf(place.people[id].points, content) < 10)[0] ?? Object.keys(place.people)[d % Object.keys(place.people).length];
