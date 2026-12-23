@@ -1002,14 +1002,14 @@
       "name": "Elemental Ray",
       "style": "area",
       "description": "Fire, frost and lightning twine into a single ray.",
-      "effect": "The ray hits every enemy for {power%} damage, split evenly between fire, frost and lightning. The frost slows those hit by {slow%}.",
+      "effect": "The ray hits every enemy for {power%} damage, split evenly between fire, frost and lightning. The frost slows those hit: a single enemy by {slow%}, several by {slowMany%}.",
       "brief": "A ray of fire, frost and lightning hits every enemy and slows them down."
     },
     "blizzard": {
       "name": "Blizzard",
       "style": "control",
       "description": "Frost does more than slow. An enemy that stops freezes on the spot.",
-      "effect": "A frost spell on all enemies deals {power%} damage and slows them by {slow%}. Every enemy hit may freeze and lose its next turn ({stunChance%} chance). Those hit stay chilled until the end of the fight.",
+      "effect": "A frost spell on all enemies deals {power%} damage. It slows those hit: a single enemy by {slow%}, several by {slowMany%}. Every enemy hit may freeze and lose its next turn ({stunChance%} chance). Those hit stay chilled until the end of the fight.",
       "brief": "Frost lashes every enemy, slows and chills them, and sometimes freezes them for a move.",
       "params": {
         "stunLabel": "frozen"
@@ -1480,7 +1480,7 @@
       "name": "Ice Storm",
       "style": "area",
       "description": "Ice stars fall from the sky one after another. Whoever already shivers with cold shatters first.",
-      "effect": "Ice falls on all enemies for {power%} frost damage, and on a single enemy for {single%}, and chills those hit, so they slow down by {slow%}. A chilled target takes {chilledBonus%} more.",
+      "effect": "Ice falls on all enemies for {power%} frost damage, and on a single enemy for {single%}, and chills those hit: a single enemy slows down by {slow%}, several by {slowMany%}. A chilled target takes {chilledBonus%} more.",
       "brief": "Ice falls on every enemy, chills and slows them, and hits the chilled ones harder."
     },
     "ice-tomb": {

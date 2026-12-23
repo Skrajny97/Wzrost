@@ -2694,10 +2694,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         // waits twice as long for it, 1 / (1 - slow) times. Only those the
         // sweep hit ("Każdy trafiony"): not one that vanished, blocked or
         // dodged it, or whose summon took the blow, nor one whose Will kept
-        // the slow off (stops).
+        // the slow off (stops). Many foes hit at once are slowed less than a
+        // lone one (`slowMany`, 23.12.2026: 76% put off each move of a whole
+        // group by three of its own).
         if (skill.params.slow && actor.hp > 0) {
           const slowed = hit.filter((/** @type {Unit} */ unit) => unit.hp > 0 && stops(actor, unit));
-          const delay = skill.params.slow / (1 - skill.params.slow);
+          const slow = hit.length > 1 ? (skill.params.slowMany ?? skill.params.slow) : skill.params.slow;
+          const delay = slow / (1 - slow);
           for (const unit of slowed) unit.next += delay * unit.interval;
           if (slowed.length > 0) {
             const one = slowed.length === 1;
