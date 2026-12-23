@@ -306,6 +306,17 @@ const opened = await sql(
 );
 if (new Set(opened.map((one) => one.guild)).size >= MIN_GUILDS) console.log(`  skrzyń bossów otwartych: ${opened.length}, w tym połówek (bez ataku): ${few(opened.filter((one) => !one.struck).length)}`);
 
+// Those who were in the game before the boss of 23.12 fell and did not
+// attack it: how many of them were in the game after the fall too.
+const idle = bosses.filter((boss) => boss.stage === 3 && boss.hp <= 0).flatMap((boss) => {
+  const struckIt = new Set(boss.hits.map((one) => one.id));
+  return (guilds.get(boss.guild) ?? []).flatMap((one) => {
+    const day = days.get(one.id)?.get(dayOf(boss.fell));
+    return day && day.first <= boss.fell && !struckIt.has(one.id) ? [[boss.guild, Math.max(day.last, one.seen ?? 0) > boss.fell + HOUR ? 1 : 0]] : [];
+  });
+});
+console.log(`  weszli 23.12 przed upadkiem bossa i nie zaatakowali: ${idle.length}, z nich w grze także ponad godzinę po upadku: ${share(idle)}`);
+
 // Each member's habit: how often it strikes on a day in the game with
 // something to strike, drawn towards its guild's; and the attacks it makes.
 const habit = new Map();
@@ -374,7 +385,7 @@ for (const [name, some] of [['wszystkie gildie', crews.filter((crew) => crew.lis
 // and the first hours their members were really in the game, their measured
 // strengths, their habit of striking, and the bosses as the game would send
 // them; the bars of the days `bar` times as long, the Nemezis's `nemesis`.
-function playGuild(guild, own, { bar = 1, nemesis = rules.week.attacks, most = 1 }, seed) {
+function playGuild(guild, own, { bars = rules.days.map((one) => one.attacks), nemesis = rules.week.attacks, most = 1 }, seed) {
   const rng = engine.createRng(seed);
   const stages = engine.gateStages(content);
   const noise = () => Math.exp(0.06 * Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next()));
@@ -387,7 +398,7 @@ function playGuild(guild, own, { bar = 1, nemesis = rules.week.attacks, most = 1
   const come = (stage, day) => {
     const counted = own.filter((one) => [1, 2].some((back) => days.get(one.id).has(week[day] - back)));
     counts.set(stage, Math.max(1, counted.length));
-    const attacks = stage === stages ? nemesis : bar * engine.gateTuning(stage, content).attacks;
+    const attacks = stage === stages ? nemesis : bars[stage - 1];
     left.set(stage, attacks * (counted.length > 0 ? counted : own.slice(0, 1)).reduce((sum, one) => sum + engine.gateStrength(power(one) * noise(), [], content), 0) * engine.strikeHpGrowth(content));
   };
   for (let day = 0; day < 7; day++) {
@@ -421,18 +432,24 @@ function playGuild(guild, own, { bar = 1, nemesis = rules.week.attacks, most = 1
 }
 const played = [...guilds].map(([guild, list]) => [guild, list.filter((one) => settled.includes(one))]).filter(([, own]) => own.length >= 2);
 const groups = [['wszystkie', played], ['2–9 grających członków', played.filter(([, own]) => own.length < 10)], ['10 i więcej', played.filter(([, own]) => own.length >= 10)]];
-console.log('\n== Tydzień 14–20.12 rozegrany na nowo z prawdziwymi dniami, godzinami, siłą i zwyczajem członków (40 razy na gildię)');
+console.log('\n== Tydzień 14–20.12 rozegrany na nowo z prawdziwymi dniami, godzinami, siłą i zwyczajem członków (60 razy na gildię)');
 for (const [name, some] of groups) {
   if (some.length < MIN_GUILDS) {
     console.log(`  ${name}: mniej niż 3 gildie`);
     continue;
   }
   console.log(`  ${name} (gildii ${some.length}): weszło przed upadkiem | atakujący / policzeni | boss w swoim dniu | godzina upadku (25/50/75%) | pokonanych z 6 | Nemezis przychodzi | pada, gdy przyszła`);
-  for (const [bar, nemesis, most] of [[1, 2, 1], [1.25, 2.25, 1], [1.4, 2.25, 1], [1.5, 2.5, 1], [1.6, 2.4, 1], [1.6, 2.5, 1], [1.7, 2.5, 1], [1.75, 2.6, 1], [2, 2.75, 1], [1, 2, 0.75], [1.4, 2.25, 0.75], [1.5, 2.4, 0.75], [1.6, 2.5, 0.75], [1.75, 2.6, 0.75], [1.5, 2.4, 0.6], [1.6, 2.5, 0.6]]) {
-    const all = some.flatMap(([guild, own]) => Array.from({ length: 40 }, (_, index) => playGuild(guild, own, { bar, nemesis, most }, `census:${guild}:${index}`)));
+  const TODAY = [1.2, 1.25, 1.3, 1.35, 1.4, 1.45];
+  const LOW = [1.7, 1.75, 1.8, 1.9, 1.95, 2];
+  const HALF = [1.8, 1.9, 1.95, 2.05, 2.1, 2.2];
+  const HIGH = [1.9, 2, 2.1, 2.2, 2.25, 2.3];
+  for (const [title, bars, nemesis, most] of [
+    ...[1, 0.85, 0.75, 0.65].flatMap((most) => [['dziś', TODAY, 2, most], ['×1,4', LOW, 2.25, most], ['×1,5', HALF, 2.3, most], ['×1,5', HALF, 2.4, most], ['×1,6', HIGH, 2.5, most]]),
+  ]) {
+    const all = some.flatMap(([guild, own]) => Array.from({ length: 60 }, (_, index) => playGuild(guild, own, { bars, nemesis, most }, `census:${guild}:${index}`)));
     const rows = all.flatMap((one) => one.rows);
     const fallen = rows.filter((one) => one.hour !== null).map((one) => [one.guild, one.hour]);
     const met = all.filter((one) => one.came);
-    console.log(`    dni ×${String(bar).padEnd(4)} Nemezis ${String(nemesis).padEnd(4)} bije ${most === 1 ? 'jak zwykle ' : `do ${pct(most)} będących`.padEnd(11)} ${pct(mean(rows.map((one) => one.could))).padStart(5)} ${pct(mean(rows.map((one) => one.by))).padStart(5)} ${pct(mean(rows.map((one) => one.onDay))).padStart(5)}   ${quartiles(fallen, clock)}   ${mean(all.map((one) => one.beaten)).toFixed(1)}  ${pct(mean(all.map((one) => one.came))).padStart(5)}  ${new Set(met.map((one) => one.guild)).size >= MIN_GUILDS ? pct(mean(met.map((one) => one.fell))).padStart(5) : 'mniej niż 3 gildie'}`);
+    console.log(`    dni ${title.padEnd(5)} Nemezis ${String(nemesis).padEnd(4)} bije ${most === 1 ? 'jak zwykle ' : `do ${pct(most)} będących`.padEnd(11)} ${pct(mean(rows.map((one) => one.could))).padStart(5)} ${pct(mean(rows.map((one) => one.by))).padStart(5)} ${pct(mean(rows.map((one) => one.onDay))).padStart(5)}   ${quartiles(fallen, clock)}   ${mean(all.map((one) => one.beaten)).toFixed(1)}  ${pct(mean(all.map((one) => one.came))).padStart(5)}  ${new Set(met.map((one) => one.guild)).size >= MIN_GUILDS ? pct(mean(met.map((one) => one.fell))).padStart(5) : 'mniej niż 3 gildie'}`);
   }
 }
