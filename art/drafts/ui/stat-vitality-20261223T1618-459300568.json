@@ -1,0 +1,14 @@
+{
+  "id": "stat-vitality",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a glossy deep red heart with a bright highlight and a thin gold rim, a small fantasy role-playing game icon, rich saturated colours, clear bold silhouette, clean shading with light from the upper left, thin dark outline, the single object alone, centred, filling the canvas, no frame, no background, no letters",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023177223515404598
+  },
+  "images": 1
+}

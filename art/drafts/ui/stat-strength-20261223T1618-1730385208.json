@@ -1,0 +1,14 @@
+{
+  "id": "stat-strength",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a clenched fist in a studded brown leather bracer seen from the front, strong warm orange light on the knuckles, a small fantasy role-playing game icon, rich saturated colours, clear bold silhouette, clean shading with light from the upper left, thin dark outline, the single object alone, centred, filling the canvas, no frame, no background, no letters",
+  "style": "src/client/art/materials/rat-tail.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023394248569700456
+  },
+  "images": 1
+}
