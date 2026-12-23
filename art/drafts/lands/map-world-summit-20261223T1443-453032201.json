@@ -1,0 +1,14 @@
+{
+  "id": "map-world-summit",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, a wide wild land seen from high above at an angle, like the painted world map of an old strategy game, at night: the highest mountains of the world above a sea of clouds at night: snowy ridges and rocky slopes spreading from the middle like a star, snowfields between them, dark storm clouds in the hollows, a few old oaks clinging to the rocks at the edges, faint far lightning along the top edge, the land itself is calm, open and low in contrast everywhere so that round icons can lie on it, no single big object in the middle, no roads, no paths, no buildings, no icons, no markers, the scene fills the whole canvas edge to edge, muted dark palette of very dark storm blues, dim blue-grey snow and a little dull gold, no white, no bright snow, no text, no border, no frame, no people, no animals",
+  "style": "src/client/art/lands/world-summit.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
