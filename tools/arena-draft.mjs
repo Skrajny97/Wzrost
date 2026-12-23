@@ -34,12 +34,20 @@ const orderOf = (key) => {
   const taken = Object.keys(auto).filter((stat) => stat !== 'vitality').sort((a, b) => auto[b] - auto[a] || content.statIds.indexOf(a) - content.statIds.indexOf(b));
   return [...taken, ...content.statIds.filter((stat) => stat !== 'vitality' && !taken.includes(stat))];
 };
-function asForm({ character: own, equipped }, formId) {
-  const form = content.evolutionsById[formId];
+// Before the evolution the forms are the classes themselves („class:mage”),
+// each with the skills of one of its paths, its own first.
+function skillsBefore(classId, classLevel, turn) {
+  const own = content.skills.filter((skill) => skill.classId === classId && !skill.evolution).map((skill) => skill.id);
+  const points = Math.max(0, Math.min(classLevel, 49) - 9);
+  const top = content.balance.skills.maxLevel;
+  return { ...(points > 0 && { [own[turn % 3]]: Math.min(top, points) }), ...(points > top && { [own[(turn + 1) % 3]]: Math.min(top, points - top) }) };
+}
+function asForm({ character: own, equipped }, formId, turn = 0) {
+  const form = content.evolutionsById[formId] ?? { classId: formId.slice(6), id: undefined };
   const key = engine.gearKey(form.classId, form.id, content);
   const [from, to] = [orderOf(engine.gearKey(own.classId, own.evolution, content)), orderOf(key)];
   const stat = Object.fromEntries(from.map((id, index) => [id, to[index]]));
-  const character = { ...own, classId: form.classId, evolution: form.id, position: content.classesById[form.classId].position, skills: evolvedSkills(form, own.classLevel, content), points: {} };
+  const character = { ...own, classId: form.classId, evolution: form.id ?? null, position: content.classesById[form.classId].position, skills: form.id ? evolvedSkills(form, own.classLevel, content) : skillsBefore(form.classId, own.classLevel, turn), points: {} };
   character.points = engine.autoDistribute(character, content);
   return { character, equipped: equipped.map((item) => { const fit = engine.regearItem(item, key, content) ?? item; return { ...fit, affixes: (fit.affixes ?? []).map((affix) => (stat[affix.stat] ? { ...affix, stat: stat[affix.stat] } : affix)) }; }) };
 }
@@ -51,9 +59,9 @@ if (!isMainThread) {
   if (swaps) {
     // A character in every form of its stage against its own rivals.
     parentPort.postMessage(swaps.map(({ me, stage, rivals }) => {
-      const forms = content.evolutions.filter((one) => (one.stage ?? 1) === stage).map((one) => one.id);
+      const forms = stage === 0 ? content.classes.map((one) => `class:${one.id}`) : content.evolutions.filter((one) => (one.stage ?? 1) === stage).map((one) => one.id);
       return { stage, shares: Object.fromEntries(forms.map((form) => {
-        const one = { ...asForm(fighters[me], form), name: fighters[me].name };
+        const one = { ...asForm(fighters[me], form, me), name: fighters[me].name };
         let score = 0;
         for (const j of rivals) for (let seed = 0; seed < 2; seed++) score += SCORE[engine.arenaDuel({ attacker: one, defender: fighters[j], seed: `swap:${me}:${j}:a:${seed}` }, content, { record: false }).result] + 1 - SCORE[engine.arenaDuel({ attacker: fighters[j], defender: one, seed: `swap:${me}:${j}:d:${seed}` }, content, { record: false }).result];
         return [form, score / (4 * rivals.length)];
@@ -219,10 +227,10 @@ async function main() {
     if (mode === 'auto' && process.env.SWAP !== '0') {
       const rivalsOf = fighters.map(() => []);
       for (const [i, j] of pairs) { rivalsOf[i].push(j); rivalsOf[j].push(i); }
-      const swaps = fighters.flatMap((_, me) => (about[me].stage > 0 && rivalsOf[me].length > 0 ? [{ me, stage: about[me].stage, rivals: rivalsOf[me].slice(0, 12) }] : []));
+      const swaps = fighters.flatMap((_, me) => (rivalsOf[me].length > 0 ? [{ me, stage: about[me].stage, rivals: rivalsOf[me].slice(0, 12) }] : []));
       const shared = Array.from({ length: count }, (_, place) => swaps.filter((_one, index) => index % count === place));
       const done = (await Promise.all(shared.map((part) => new Promise((finish, broken) => { const worker = new Worker(new URL(import.meta.url), { workerData: { fighters, pairs: [], swaps: part } }); worker.on('message', finish); worker.on('error', broken); })))).flat();
-      for (const stage of [1, 2, 3, 4, 5]) {
+      for (const stage of [0, 1, 2, 3, 4, 5]) {
         const these = done.filter((one) => one.stage === stage);
         if (these.length < LEAST) continue;
         for (const form of Object.keys(these[0].shares)) console.log(`SW ${JSON.stringify([stage, form, these.length, Number((these.reduce((sum, one) => sum + one.shares[form], 0) / these.length).toFixed(3))])}`);
