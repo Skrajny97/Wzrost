@@ -23606,6 +23606,7 @@ button.tcard-slot {
 .gmap-land {
   position: relative;
   /* As tall as the page leaves it, so all of it is seen at once. */
+  height: 300px;
   height: clamp(272px, calc(100dvh - 560px), 372px);
   border-bottom: 1px solid var(--bark-line);
   background: linear-gradient(rgba(13, 17, 11, 0.16), rgba(13, 17, 11, 0.16)), var(--land) 50% 50% / 512px 352px;
@@ -23613,6 +23614,7 @@ button.tcard-slot {
 }
 
 .gmap-land--long {
+  height: 350px;
   height: clamp(330px, calc(100dvh - 560px), 380px);
   background-size: auto, 558px 384px;
 }
@@ -24326,6 +24328,7 @@ p.gmap-sheet-line {
 }
 
 :root[data-layout='desktop'] .gmap-land {
+  height: 364px;
   height: clamp(320px, calc(100dvh - 404px), 384px);
   background-size: auto, 768px 528px;
 }
