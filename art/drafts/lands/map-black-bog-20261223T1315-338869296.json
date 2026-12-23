@@ -1,0 +1,14 @@
+{
+  "id": "map-black-bog",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, a wide wild land seen from high above at an angle, like the painted world map of an old strategy game, at night: a great black bog, a slow dark river winding through it from the bottom to the top, still black pools, low islands of moss and reeds, a few bare dead alders, scattered patches of dark spruce forest thicker at the edges, a faint pale mist lying in the hollows, two or three tiny far will-o'-the-wisp lights, low dark hills along the top edge under a thin band of night sky with a pale moon, the land itself is calm, open and low in contrast everywhere so that round icons can lie on it, no single big object in the middle, no roads, no paths, no buildings, no icons, no markers, the scene fills the whole canvas edge to edge, muted dark palette of deep teal greens, dark browns and cold grey-violet mist, no text, no border, no frame, no people, no animals",
+  "style": "src/client/art/lands/black-bog.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
