@@ -1,0 +1,45 @@
+# The spread of the free points of „Rozdaj według klasy” (tools/spread-census.mjs),
+# a job for each line of forms: every spread over the stats the line lives by,
+# on model players and on the live game's characters. Run on a push of the
+# tool to the work branch, and again with "Re-run" later. Only reads; prints
+# spreads, forms and means over at least 3 characters (the repository is
+# public).
+name: Podział punktów według klasy
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/spread-census.mjs, .github/workflows/spread-census.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  spread:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      # The live game's own database: not all at once.
+      max-parallel: 6
+      matrix:
+        roster: [real, model]
+        line: ['warrior:0', 'warrior:1', 'warrior:2', 'archer:0', 'archer:1', 'archer:2', 'mage:0', 'mage:1', 'mage:2', 'cleric:0', 'cleric:1', 'cleric:2', 'shadow:0', 'shadow:1', 'shadow:2']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Podziały punktów
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ROSTER: ${{ matrix.roster }}
+          LINE: ${{ matrix.line }}
+          FEW: 4
+          MANY: 9
+          BEST: 9
+        run: node tools/spread-census.mjs
