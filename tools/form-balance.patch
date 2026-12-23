@@ -15,46 +15,23 @@ index 42e0f3051..f2af9413c 100644
        "players": 0.25
      }
 diff --git a/data/classes.json b/data/classes.json
-index 477afc74d..c4ba6e552 100644
+index 477afc74d..a099f8917 100644
 --- a/data/classes.json
 +++ b/data/classes.json
-@@ -11,21 +11,21 @@
-     "perClassLevel": { "hp": 11, "mana": 1 },
-     "statGives": {
-       "strength": {},
-       "dexterity": { "speed": 0.07, "dodge": 0.6 },
-       "vitality": { "hp": 2.8 },
--      "endurance": { "armor": 4, "magicResist": 2.5 },
-+      "endurance": { "armor": 3.3, "magicResist": 2.5 },
-       "intellect": { "skills": 0.45 },
-       "wisdom": { "potions": 0.5, "recovery": 0.25, "heals": 0.5, "mana": 1 },
-       "perception": { "crit": 1 },
-       "will": { "magicResist": 2, "effectResist": 2 }
+@@ -21,11 +21,11 @@
      },
      "ownSpeed": 0.35,
      "levelMana": 10,
      "autoPoints": { "strength": 4, "vitality": 4, "endurance": 2 },
      "recovery": { "base": 0 },
 -    "statDamage": [[1, 0.11], [12, 0.12], [16, 0.135], [20, 0.15], [25, 0.1503], [30, 0.1317], [35, 0.1232], [40, 0.1187], [44, 0.1196], [48, 0.1151], [50, 0.1161], [70, 0.1258], [100, 0.1428], [150, 0.1662], [200, 0.1921], [250, 0.2142], [300, 0.2363], [350, 0.2414], [400, 0.2439], [500, 0.2474]],
-+    "statDamage": [[1, 0.11], [12, 0.12], [16, 0.135], [20, 0.15], [25, 0.1346], [30, 0.1132], [35, 0.1053], [40, 0.1013], [44, 0.1017], [48, 0.1084], [50, 0.1092], [70, 0.1184], [100, 0.1344], [150, 0.1564], [200, 0.1808], [250, 0.2016], [300, 0.2224], [350, 0.2272], [400, 0.2296], [500, 0.2328]],
++    "statDamage": [[1, 0.11], [12, 0.12], [16, 0.135], [20, 0.15], [25, 0.132], [30, 0.111], [35, 0.1032], [40, 0.0993], [44, 0.0997], [48, 0.1084], [50, 0.1092], [70, 0.1184], [100, 0.1344], [150, 0.1564], [200, 0.1808], [250, 0.2016], [300, 0.2224], [350, 0.2272], [400, 0.2296], [500, 0.2328]],
      "weapons": ["sword", "axe"],
      "offhands": ["shield"],
      "armor": ["helmet", "chainmail"]
    },
    {
-@@ -38,22 +38,22 @@
-     "baseStats": { "strength": 3, "dexterity": 8, "vitality": 6, "endurance": 4, "intellect": 2, "wisdom": 3, "perception": 7, "will": 4 },
-     "growth": { "dexterity": 2, "perception": 2 },
-     "perClassLevel": { "hp": 4, "mana": 1 },
-     "statGives": {
-       "strength": { "plain": 0.6 },
--      "dexterity": { "speed": 1, "dodge": 3 },
-+      "dexterity": { "speed": 0.84, "dodge": 3 },
-       "vitality": { "hp": 2.5 },
-       "endurance": { "armor": 1.2 },
-       "intellect": { "skills": 0.45 },
-       "wisdom": { "potions": 0.5, "recovery": 0.25, "heals": 0.5, "mana": 1 },
-       "perception": { "crit": 2, "critPower": 1 },
+@@ -49,11 +49,11 @@
        "will": { "magicResist": 2, "effectResist": 2 }
      },
      "levelMana": 10,
@@ -67,19 +44,6 @@ index 477afc74d..c4ba6e552 100644
      "armor": ["hood", "tunic"]
    },
    {
-@@ -92,11 +92,11 @@
-     "role": "wsparcie",
-     "description": "Włada sakrum. Lepiej odpoczywa między walkami, więc bezpieczniej znosi długie wyprawy.",
-     "position": "middle",
-     "baseStats": { "strength": 3, "dexterity": 3, "vitality": 5, "endurance": 5, "intellect": 6, "wisdom": 8, "perception": 3, "will": 4 },
-     "growth": { "wisdom": 2, "intellect": 2 },
--    "perClassLevel": { "hp": 10, "mana": 2 },
-+    "perClassLevel": { "hp": 11, "mana": 2 },
-     "statGives": {
-       "strength": { "plain": 0.4 },
-       "dexterity": { "speed": 0.07, "dodge": 0.6 },
-       "vitality": { "hp": 2.5 },
-       "endurance": { "armor": 1.5 },
 @@ -135,11 +135,11 @@
        "will": { "magicResist": 2, "effectResist": 2 }
      },
@@ -87,7 +51,7 @@ index 477afc74d..c4ba6e552 100644
      "autoPoints": { "dexterity": 4, "vitality": 4, "perception": 2 },
      "recovery": { "base": 0 },
 -    "statDamage": [[1, 0.09], [12, 0.095], [16, 0.1], [20, 0.106], [25, 0.1194], [30, 0.1153], [35, 0.1091], [40, 0.1008], [44, 0.0933], [48, 0.0855], [50, 0.082], [100, 0.082], [200, 0.0825], [300, 0.083], [400, 0.0835], [500, 0.084]],
-+    "statDamage": [[1, 0.09], [12, 0.095], [16, 0.1], [20, 0.106], [25, 0.1123], [30, 0.1084], [35, 0.1026], [40, 0.0949], [44, 0.0881], [48, 0.0855], [50, 0.082], [100, 0.082], [200, 0.0825], [300, 0.083], [400, 0.0835], [500, 0.084]],
++    "statDamage": [[1, 0.09], [12, 0.095], [16, 0.1], [20, 0.106], [25, 0.1158], [30, 0.1118], [35, 0.1058], [40, 0.0978], [44, 0.0908], [48, 0.0855], [50, 0.082], [100, 0.082], [200, 0.0825], [300, 0.083], [400, 0.0835], [500, 0.084]],
      "weapons": ["dagger"],
      "offhands": ["misericorde"],
      "armor": ["hood", "tunic"]
@@ -2898,3 +2862,21 @@ index f005b63ef..98f23c15b 100644
        for (const element of actor.harmony.fresh) actor.harmony.used.add(element);
        actor.harmony.fresh.clear();
      }
+diff --git a/src/engine/pvp-arena.js b/src/engine/pvp-arena.js
+index 6b2fd7042..a54da60fc 100644
+--- a/src/engine/pvp-arena.js
++++ b/src/engine/pvp-arena.js
+@@ -106,11 +106,12 @@ function curveAt(curve, level) {
+  */
+ export function duelist({ character, equipped, name }, id, side, tempo, content) {
+   // combatant.js is not checked yet: its options are typed by their
+   // defaults alone (hp, area).
+   const unit = playerCombatant(/** @type {any} */ ({ character, equipped, name, id, side }), content);
+-  return tempo === 1 ? unit : { ...unit, blow: 1 / tempo };
++  const cheap = content.settlement.arena.duel.manaByTempo && unit.skills ? { skills: unit.skills.map((/** @type {any} */ skill) => (skill.mana > 0 ? { ...skill, mana: skill.mana / tempo } : skill)) } : {};
++  return tempo === 1 ? unit : { ...unit, ...cheap, blow: 1 / tempo };
+ }
+ 
+ // The players' duels' own rules for the fight (simulateFight's `duel`,
+ // 1498 A): the heals and, since #414, the new shields fading from
+ // duel.healFade.from on; a reflection's cap is every fight's since #414

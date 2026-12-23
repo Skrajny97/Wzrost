@@ -240,9 +240,12 @@ function measure({ fighter, index, form, classLevel, variant }) {
   const path = STAGE === 1 ? content.skills.filter((skill) => skill.classId === classOf(form) && !skill.evolution).findIndex((skill) => skill.id === content.evolutionsById[form].path) : 0;
   const past = from ? asForm(fighter, from, classLevel, variant, Math.max(0, path)) : null;
   let judged = 0;
+  let [fights, turns] = [0, 0];
   const duel = (attacker, defender, seed) => {
     const fought = engine.arenaDuel({ attacker, defender, seed: `${SALT}${seed}` }, content, { record: false });
     if (fought.limit) judged += 1;
+    fights += 1;
+    turns += fought.moves;
     return SCORE[fought.result];
   };
   const again = (measured) => mean(Array.from({ length: REPEAT }, (_, time) => measured(time)));
@@ -268,6 +271,7 @@ function measure({ fighter, index, form, classLevel, variant }) {
     boss: !wanted('boss') ? 1 : bosses.reduce((sum, boss, place) => sum + (boss.weight / whole) * engine.guildBeastFight({ character: one.character, equipped: one.equipped, name: 'x', beast: { monsterId: boss.monsterId, areaId: boss.areaId, level: one.character.level, hp: 1e12, maxHp: 1e12 }, seed: `${SALT}boss:${index}:${place}` }, content).damage, 0),
   };
   const judge = judged / (rivals.length * seeds * 2);
+  const moves = fights > 0 ? turns / fights : 0;
   // The battles of three on three, each side with the same two companions;
   // three pairs of them take turns, so that no kind of help decides it all.
   const battle = STAGE === 0 || !wanted('battle') ? null : (() => {
@@ -290,6 +294,7 @@ function measure({ fighter, index, form, classLevel, variant }) {
     ...found,
     against,
     judge,
+    moves,
     ...(battle !== null && { battle }),
     ...kit,
     ...(past && wanted('prev') && {

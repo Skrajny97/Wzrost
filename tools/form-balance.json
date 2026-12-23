@@ -128,524 +128,76 @@
    "set": {}
   },
   {
-   "name": "T1",
-   "on": "draft",
-   "own": {
-    "barbarian": {
-     "blow": {
-      "barbarian": 1.17
-     },
-     "times": {
-      "form:barbarian.hp": 0.85
-     }
-    },
-    "gladiator": {
-     "blow": {
-      "gladiator": 1.17
-     },
-     "times": {
-      "form:gladiator.hp": 0.85
-     }
-    },
-    "berserker": {
-     "blow": {
-      "berserker": 1.17
-     },
-     "times": {
-      "form:berserker.hp": 0.85
-     }
-    },
-    "arena-champion": {
-     "blow": {
-      "arena-champion": 1.17
-     },
-     "times": {
-      "form:arena-champion.hp": 0.85
-     }
-    },
-    "horde-slayer": {
-     "blow": {
-      "horde-slayer": 1.17
-     },
-     "times": {
-      "form:horde-slayer.hp": 0.85
-     }
-    },
-    "arena-legend": {
-     "blow": {
-      "arena-legend": 1.17
-     },
-     "times": {
-      "form:arena-legend.hp": 0.85
-     }
-    },
-    "ravager": {
-     "blow": {
-      "ravager": 1.17
-     },
-     "times": {
-      "form:ravager.hp": 0.85
-     }
-    },
-    "immortal": {
-     "blow": {
-      "immortal": 1.17
-     },
-     "times": {
-      "form:immortal.hp": 0.85
-     }
-    },
-    "unstoppable": {
-     "blow": {
-      "unstoppable": 1.17
-     },
-     "times": {
-      "form:unstoppable.hp": 0.85
-     }
-    },
-    "gods-champion": {
-     "blow": {
-      "gods-champion": 1.17
-     },
-     "times": {
-      "form:gods-champion.hp": 0.85
-     }
-    }
+   "name": "free",
+   "set": {
+    "balance.skills.manaCost.share": 0
    }
   },
   {
-   "name": "T2",
-   "on": "draft",
-   "own": {
-    "barbarian": {
-     "blow": {
-      "barbarian": 1.36
-     },
-     "times": {
-      "form:barbarian.hp": 0.72
-     }
-    },
-    "gladiator": {
-     "blow": {
-      "gladiator": 1.36
-     },
-     "times": {
-      "form:gladiator.hp": 0.72
-     }
-    },
-    "berserker": {
-     "blow": {
-      "berserker": 1.36
-     },
-     "times": {
-      "form:berserker.hp": 0.72
-     }
-    },
-    "arena-champion": {
-     "blow": {
-      "arena-champion": 1.36
-     },
-     "times": {
-      "form:arena-champion.hp": 0.72
-     }
-    },
-    "horde-slayer": {
-     "blow": {
-      "horde-slayer": 1.36
-     },
-     "times": {
-      "form:horde-slayer.hp": 0.72
-     }
-    },
-    "arena-legend": {
-     "blow": {
-      "arena-legend": 1.36
-     },
-     "times": {
-      "form:arena-legend.hp": 0.72
-     }
-    },
-    "ravager": {
-     "blow": {
-      "ravager": 1.36
-     },
-     "times": {
-      "form:ravager.hp": 0.72
-     }
-    },
-    "immortal": {
-     "blow": {
-      "immortal": 1.36
-     },
-     "times": {
-      "form:immortal.hp": 0.72
-     }
-    },
-    "unstoppable": {
-     "blow": {
-      "unstoppable": 1.36
-     },
-     "times": {
-      "form:unstoppable.hp": 0.72
-     }
-    },
-    "gods-champion": {
-     "blow": {
-      "gods-champion": 1.36
-     },
-     "times": {
-      "form:gods-champion.hp": 0.72
-     }
-    }
+   "name": "M60",
+   "set": {
+    "classes.2.levelMana": 60
    }
   },
   {
-   "name": "T3",
-   "on": "draft",
-   "own": {
-    "guardian": {
-     "blow": {
-      "guardian": 0.87
-     },
-     "times": {
-      "form:guardian.hp": 1.15
-     }
-    },
-    "bastion": {
-     "blow": {
-      "bastion": 0.87
-     },
-     "times": {
-      "form:bastion.hp": 1.15
-     }
-    },
-    "colossus": {
-     "blow": {
-      "colossus": 0.87
-     },
-     "times": {
-      "form:colossus.hp": 1.15
-     }
-    },
-    "titan": {
-     "blow": {
-      "titan": 0.87
-     },
-     "times": {
-      "form:titan.hp": 1.15
-     }
-    },
-    "world-shield": {
-     "blow": {
-      "world-shield": 0.87
-     },
-     "times": {
-      "form:world-shield.hp": 1.15
-     }
-    }
+   "name": "M60_noshield",
+   "set": {
+    "classes.2.levelMana": 60,
+    "skill:mana-shield.ratio": [
+     0.01,
+     0.01
+    ]
    }
   },
   {
-   "name": "S1",
-   "on": "draft",
-   "own": {
-    "gladiator": {
-     "times": {
-      "skill:millstone.power": 1.55
-     }
-    },
-    "arena-champion": {
-     "times": {
-      "skill:steel-whirl.power": 1.55
-     }
-    },
-    "arena-legend": {
-     "times": {
-      "skill:steel-hurricane.power": 1.9
-     }
-    },
-    "immortal": {
-     "times": {
-      "skill:glory-hurricane.power": 1.9
-     }
-    },
-    "gods-champion": {
-     "times": {
-      "skill:gods-hurricane.power": 1.9
-     }
-    },
-    "colossus": {
-     "times": {
-      "skill:earthquake.power": 1.523
-     }
-    },
-    "titan": {
-     "times": {
-      "skill:mountain-wrath.power": 1.021
-     }
-    },
-    "world-shield": {
-     "times": {
-      "skill:earth-wrath.power": 1.115
-     }
-    },
-    "horde-slayer": {
-     "times": {
-      "skill:slaughter.power": 1.55
-     }
-    },
-    "ravager": {
-     "times": {
-      "skill:carnage.power": 1.55
-     }
-    },
-    "unstoppable": {
-     "times": {
-      "skill:devastation.power": 1.524
-     }
-    }
+   "name": "noshield",
+   "set": {
+    "skill:mana-shield.ratio": [
+     0.01,
+     0.01
+    ]
    }
   },
   {
-   "name": "S2",
-   "on": "draft",
-   "own": {
-    "barbarian": {
-     "blow": {
-      "barbarian": 1.17
-     },
-     "times": {
-      "form:barbarian.hp": 0.85
-     }
-    },
-    "gladiator": {
-     "blow": {
-      "gladiator": 1.17
-     },
-     "times": {
-      "skill:millstone.power": 1.55,
-      "form:gladiator.hp": 0.85
-     }
-    },
-    "berserker": {
-     "blow": {
-      "berserker": 1.17
-     },
-     "times": {
-      "form:berserker.hp": 0.85
-     }
-    },
-    "arena-champion": {
-     "blow": {
-      "arena-champion": 1.17
-     },
-     "times": {
-      "skill:steel-whirl.power": 1.55,
-      "form:arena-champion.hp": 0.85
-     }
-    },
-    "horde-slayer": {
-     "blow": {
-      "horde-slayer": 1.17
-     },
-     "times": {
-      "skill:slaughter.power": 1.55,
-      "form:horde-slayer.hp": 0.85
-     }
-    },
-    "arena-legend": {
-     "blow": {
-      "arena-legend": 1.17
-     },
-     "times": {
-      "skill:steel-hurricane.power": 1.9,
-      "form:arena-legend.hp": 0.85
-     }
-    },
-    "ravager": {
-     "blow": {
-      "ravager": 1.17
-     },
-     "times": {
-      "skill:carnage.power": 1.55,
-      "form:ravager.hp": 0.85
-     }
-    },
-    "immortal": {
-     "blow": {
-      "immortal": 1.17
-     },
-     "times": {
-      "skill:glory-hurricane.power": 1.9,
-      "form:immortal.hp": 0.85
-     }
-    },
-    "unstoppable": {
-     "blow": {
-      "unstoppable": 1.17
-     },
-     "times": {
-      "skill:devastation.power": 1.524,
-      "form:unstoppable.hp": 0.85
-     }
-    },
-    "gods-champion": {
-     "blow": {
-      "gods-champion": 1.17
-     },
-     "times": {
-      "skill:gods-hurricane.power": 1.9,
-      "form:gods-champion.hp": 0.85
-     }
-    }
+   "name": "tempo",
+   "set": {
+    "settlement.arena.duel.manaByTempo": true
    }
   },
   {
-   "name": "G1",
-   "on": "draft",
-   "own": {
-    "guardian": {
-     "times": {
-      "skill:indomitable.heal": 1.25
-     }
-    },
-    "bastion": {
-     "times": {
-      "trait:bastion.aggro": 1.67
-     }
-    },
-    "colossus": {
-     "times": {
-      "skill:earthquake.stunChance": 1.5
-     }
-    },
-    "titan": {
-     "times": {
-      "skill:mountain-wrath.stunChance": 1.5
-     }
-    },
-    "world-shield": {
-     "times": {
-      "skill:earth-wrath.stunChance": 1.5
-     }
-    }
+   "name": "M8",
+   "set": {
+    "classes.2.levelMana": 8
    }
   },
   {
-   "name": "G2",
-   "on": "draft",
-   "own": {
-    "guardian": {
-     "times": {
-      "skill:indomitable.heal": 1.25
-     }
-    },
-    "bastion": {
-     "times": {
-      "trait:bastion.aggro": 1.67
-     }
-    },
-    "colossus": {
-     "times": {
-      "skill:earthquake.stunChance": 1.5,
-      "skill:earthquake.power": 1.523
-     }
-    },
-    "titan": {
-     "times": {
-      "skill:mountain-wrath.stunChance": 1.5,
-      "skill:mountain-wrath.power": 1.021
-     }
-    },
-    "world-shield": {
-     "times": {
-      "skill:earth-wrath.stunChance": 1.5,
-      "skill:earth-wrath.power": 1.115
-     }
-    }
+   "name": "M14",
+   "set": {
+    "classes.2.levelMana": 14
    }
   },
   {
-   "name": "B1",
-   "on": "draft",
-   "own": {
-    "barbarian": {
-     "times": {
-      "trait:barbarian.damage": 1.5
-     }
-    },
-    "berserker": {
-     "times": {
-      "trait:berserker.damage": 1.5
-     }
-    },
-    "horde-slayer": {
-     "times": {
-      "trait:horde-slayer.damage": 1.4
-     }
-    },
-    "ravager": {
-     "times": {
-      "skill:breach.sunder": 1.6
-     }
-    },
-    "unstoppable": {
-     "times": {
-      "skill:devastation.dotPower": 1.6
-     }
-    }
+   "name": "M24",
+   "set": {
+    "classes.2.levelMana": 24
    }
   },
   {
-   "name": "B2",
-   "on": "draft",
-   "own": {
-    "barbarian": {
-     "blow": {
-      "barbarian": 1.3
-     },
-     "times": {
-      "trait:barbarian.damage": 1.5,
-      "form:barbarian.hp": 0.72
-     }
-    },
-    "berserker": {
-     "blow": {
-      "berserker": 1.3
-     },
-     "times": {
-      "trait:berserker.damage": 1.5,
-      "form:berserker.hp": 0.72
-     }
-    },
-    "horde-slayer": {
-     "blow": {
-      "horde-slayer": 1.3
-     },
-     "times": {
-      "trait:horde-slayer.damage": 1.4,
-      "form:horde-slayer.hp": 0.72
-     }
-    },
-    "ravager": {
-     "blow": {
-      "ravager": 1.3
-     },
-     "times": {
-      "skill:breach.sunder": 1.6,
-      "form:ravager.hp": 0.72
-     }
-    },
-    "unstoppable": {
-     "blow": {
-      "unstoppable": 1.3
-     },
-     "times": {
-      "skill:devastation.dotPower": 1.6,
-      "form:unstoppable.hp": 0.72
-     }
-    }
+   "name": "heal10",
+   "set": {
+    "settlement.arena.duel.healFade.from": 10,
+    "settlement.arena.duel.healFade.perMove": 0.03
+   }
+  },
+  {
+   "name": "heal0",
+   "set": {
+    "settlement.arena.duel.healFade.from": 0,
+    "settlement.arena.duel.healFade.perMove": 0.05
    }
   }
+ ],
+ "places": [
+  "duels"
  ]
 }
