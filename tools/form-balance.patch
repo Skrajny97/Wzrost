@@ -3053,6 +3053,23 @@ index 85e4a6800..54b988d73 100644
        "tableRules": "W tabeli tygodnia są postacie, które w tym tygodniu stoczyły na Arenie choć jedną walkę. W poniedziałek o północy tabela się zamyka. Za miejsce w swojej lidze zgarniesz Punkty Systemu i złoto, a za podium ligi także losowy przedmiot Twojej klasy. Nagrodę odbierzesz tutaj, a przedmiot trafi do plecaka.",
        "rating": "Ocena: {rating}",
        "place": "{place}. miejsce w tabeli tygodnia ({league})",
+diff --git a/data/skills.json b/data/skills.json
+index eb735be4b..ee0fdb32d 100644
+--- a/data/skills.json
++++ b/data/skills.json
+@@ -163,11 +163,11 @@
+     "brief": "Raz na walkę, gdy robi się groźnie, zamienia manę w tarczę.",
+     "strong": "Pomaga przetrwać trudne walki.",
+     "weak": "Nie zadaje obrażeń.",
+     "kind": "shield",
+     "mana": 0,
+-    "params": { "below": 0.5, "pool": 0.3, "ratio": [1, 1.7] }
++    "params": { "below": 0.5, "pool": 0.3, "ratio": [1, 1.7], "most": 0.5 }
+   },
+   {
+     "id": "prayer-of-health",
+     "path": "Uzdrowiciel",
+     "classId": "cleric",
 diff --git a/src/engine/combat.js b/src/engine/combat.js
 index f005b63ef..2fb0d726b 100644
 --- a/src/engine/combat.js

@@ -112,7 +112,11 @@ function dataOf({ variant, form }) {
   const own = (text) => text.replaceAll('*', form);
   for (const one of list) {
     for (const [id, by] of Object.entries(one.blow ?? {})) blow[own(id)] = (blow[own(id)] ?? 1) * by;
-    for (const [path, value] of Object.entries(one.set ?? {})) put(data, own(path), value);
+    for (const [path, value] of Object.entries(one.set ?? {})) {
+      const cost = own(path).match(/^skill:([^.]+)\.mana$/);
+      if (cost) (data.evolutions.skills.find((skill) => skill.id === cost[1]) ?? data.skills.find((skill) => skill.id === cost[1])).mana = value;
+      else put(data, own(path), value);
+    }
     for (const [path, by] of Object.entries(one.times ?? {})) if (at(data, own(path)) !== undefined) put(data, own(path), times(at(data, own(path)), by));
   }
   if (Object.keys(blow).length > 0) blowsOf(data, blow);
