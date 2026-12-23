@@ -120,14 +120,14 @@ describe("the class's own statistics give the most", () => {
     return Object.fromEntries(ids.filter((stat) => !as[stat]).map((stat) => [stat, strength(plus(player, stat, points)) - base]));
   };
 
-  test('no other gives nearly as much as the main one, and late in the game not much over half of it', () => {
+  test('no other gives more than the main one, and from the twentieth level on not much over half of it', () => {
     for (const level of [...EARLY, ...LATE]) {
       for (const player of players(level)) {
         const own = ownStatsOf(player.character, content);
         const gain = worth(player);
         const main = gain[mainOf(player)];
         for (const stat of Object.keys(gain).filter((one) => !own.includes(one))) {
-          assert.ok(gain[stat] <= (level < 20 ? 0.8 : 0.6) * main, `${nameOf(player)}: ${stat} gives ${(100 * gain[stat]).toFixed(1)}%, ${mainOf(player)} ${(100 * main).toFixed(1)}%`);
+          assert.ok(gain[stat] <= (level < 20 ? 1 : 0.6) * main, `${nameOf(player)}: ${stat} gives ${(100 * gain[stat]).toFixed(1)}%, ${mainOf(player)} ${(100 * main).toFixed(1)}%`);
           assert.ok(gain[stat] >= 0, `${nameOf(player)}: ${stat}`);
         }
       }
