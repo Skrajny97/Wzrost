@@ -3479,6 +3479,11 @@
       "id": "0.8.62",
       "title": "Wersja 0.8.62",
       "body": "- Gdy zbierzesz wszystkie karty stworów na najwyższym poziomie, dalej trafiają Ci się karty: dodatkowe sztuki, które możesz sprzedać na Targowisku, wymienić albo zatrzymać. Dają je pakiety, wyprawy, Labirynt, Profesje, Gildia i partie z mieszkańcami Osady. Z kartami efektów jest tak samo, osobno od kart stworów.\n- Pakiet kart ma teraz zawsze trzy karty. Szczęsny sprzedaje pakiety także przy pełnej kolekcji, a znaleziony pakiet otworzysz zawsze.\n- Karta, którą sprzedasz albo oddasz, nie wypada przez to częściej."
+    },
+    {
+      "id": "0.8.63",
+      "title": "Wersja 0.8.63",
+      "body": "- Wierzchowce chodzą teraz o wiele płynniej: Kuc, Koń wierzchowy, Rumak, Tygrys szablozębny, Żubr, Renifer, Jeleń i konie towarzyszy. Wyglądają tak samo jak dotąd, a każdy ma swój własny krok."
     }
   ]
 }

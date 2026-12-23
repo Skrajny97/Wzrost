@@ -2749,6 +2749,10 @@
     "0.8.62": {
       "title": "Version 0.8.62",
       "body": "- Once you have collected every creature card at the top level, cards keep coming: extra copies, which you can sell on the Marketplace, trade or keep. They come from packs, explorations, the Labyrinth, Professions, the Guild and matches with the residents of the Settlement. Effect cards work the same way, separately from creature cards.\n- A pack of cards now always has three cards. Szczęsny also sells packs when your collection is complete, and you can always open a pack you find.\n- A card you sell or give away does not drop more often because of it."
+    },
+    "0.8.63": {
+      "title": "Version 0.8.63",
+      "body": "- Mounts now walk far more smoothly: the Pony, the Riding Horse, the Steed, the Sabre-Toothed Tiger, the European Bison, the Reindeer, the Stag and the companions' horses. They look the same as before, and each has a gait of its own."
     }
   }
 }

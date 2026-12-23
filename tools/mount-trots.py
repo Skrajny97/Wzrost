@@ -114,6 +114,7 @@ ride = load_module('ride_sheets', 'ride-sheets.py')
 walk = load_module('walk_tones', 'walk-tones.py')
 flight = load_module('flight_frames', 'flight-frames.py')
 stroll = load_module('walk_rig', 'walk-rig.py')
+gait = load_module('gait_rig', 'gait-rig.py')
 
 
 def clean(frame, rules):
@@ -418,7 +419,7 @@ def main():
     data_path = os.path.join(ROOT, 'data', 'animations.json')
     out_dir = os.path.join(ROOT, 'src', 'client', 'art', 'scenes', 'mounts')
     os.makedirs(out_dir, exist_ok=True)
-    mounts = {}
+    mounts, reins = {}, {}
     for mount_id, mount in config['mounts'].items():
         trot = mount.get('trot')
         if not trot or (only and mount_id not in only):
@@ -433,6 +434,11 @@ def main():
             )
         if trot.get('walk'):
             frames, seats, parts = stroll.frames(trot['walk'], Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA'))
+        if trot.get('rig'):
+            # The drawing it has had from the start, stepping by its plan in
+            # tools/gait-rig.py, in the size it has in the game.
+            start = Image.open(os.path.join(ROOT, trot.get('from', mount['start']))).convert('RGBA')
+            frames, seats, room, bits = gait.frames(trot['rig'], patch(start, trot['patch'], (0, 0)) if trot.get('patch') else start)
         frames = frames if seats else [clean(Image.open(os.path.join(folder, f"{trot['draft']}-{n}.png")).convert('RGBA'), trot.get('clean', [])) for n in trot['frames']]
         if trot.get('own'):
             start = Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA')
@@ -463,7 +469,7 @@ def main():
         if trot.get('bob', {}).get('seat'):
             sx, sy = trot['bob']['seat']
             seats = [(sx, sy + sunk) for sunk in trot['bob']['body']]
-        if trot.get('patch'):
+        if trot.get('patch') and not trot.get('rig'):
             sx, sy = trot['seat'] if trot.get('seat_in') == 'start' else seats[0]
             frames = [patch(frame, trot['patch'], (x - sx, y - sy)) for frame, (x, y) in zip(frames, seats)]
             # The Stajnia's picture is the start frame cut to the mount.
@@ -493,6 +499,10 @@ def main():
             'fps': trot['fps'],
             'seats': [list(seat) for seat in seats],
         }
+        if trot.get('rig') and bits:
+            reins[mount_id] = {'bits': bits, 'hands': trot['hands']}
+        if trot.get('rig') and any(room):
+            mounts[mount_id]['reach'] = list(room)
         if trot.get('flight'):
             mounts[mount_id] = {**fly(mount_id, trot['flight'], out_dir, layers, shadows, breath), **{key: value for key, value in mounts[mount_id].items() if key != 'file'}}
         if trot.get('walk'):
@@ -505,9 +515,14 @@ def main():
     before, _ = json.JSONDecoder().raw_decode(text[start:])
     for key, value in mounts.items():
         for extra in ('scale', 'afoot', 'flies', 'reins'):
-            if extra in before.get(key, {}):
+            # A rig draws it in its size in the game.
+            if extra in before.get(key, {}) and not (extra == 'scale' and config['mounts'][key]['trot'].get('rig')):
                 value[extra] = before[key][extra]
-    mounts = {**{key: value for key, value in before.items() if key not in mounts}, **mounts} if only else mounts
+        if key in reins:
+            # The riders' own reins (tools/reindeer-reins.py --mount) meet these.
+            value['reins'] = {**value['reins'], **reins[key]}
+    # Each keeps its place among them.
+    mounts = {**{key: mounts.get(key, value) for key, value in before.items()}, **mounts} if only else mounts
     lines = [f'      {json.dumps(key)}: {{ {json.dumps(value, ensure_ascii=False)[1:-1]} }}' for key, value in mounts.items()]
     block = '{\n' + ',\n'.join(lines) + '\n    }' if lines else '{}'
     open(data_path, 'w', encoding='utf8').write(text[:start] + block + text[start + length:])

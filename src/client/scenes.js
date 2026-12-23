@@ -17,6 +17,7 @@ import { fullMotion, motionOn } from './motion.js';
 import { petSpots, petsShown } from './pet-places.js';
 import { WALK_BEATS, evenly, sceneClock } from './scene-clock.js';
 import { state } from './state.js';
+import { columnsOf, placesOf, stripOf } from './strip.js';
 import { bandPrint, isBand, livingBand, prepareBands } from './trail-bands.js';
 
 // Sheets and lands are drawn at twice their size (a sheet with its own
@@ -325,15 +326,22 @@ const AURA_BLURS = [2, 5];
 function bakeAura(figure, color) {
   const pictures = PICTURES.get(figure) ?? [];
   const pad = reachOf(AURA_BLURS);
-  const lights = pictures.map(({ src, frames, width, height }) => bakedLight(src, { frames, width, height, color, blurs: AURA_BLURS }));
+  const lights = pictures.map(({ src, frames, width, height }) => bakedLight(src, { frames, columns: columnsOf(frames, width + 2 * pad), width, height, color, blurs: AURA_BLURS }));
   Promise.all(lights).then((made) => {
     if (made.length === 0 || made.includes(null)) return;
-    pictures.forEach(({ element, frames, width, height, part, riding }, index) => {
-      const cell = width + 2 * pad;
+    pictures.forEach(({ element, frames, width, height, part, riding, step, follow }, index) => {
+      const [cell, tall] = [width + 2 * pad, height + 2 * pad];
       const light = h('div', { class: `${element.className.replace(/\bscene-aura\b/, '')} scene-light` });
+      if (step) {
+        Object.assign(light.style, { height: `${tall}px`, margin: `${-pad}px` });
+        step(light, { src: made[index], frames, columns: columnsOf(frames, cell), width: cell, height: tall, coarse: 2 });
+        element.before(light);
+        return;
+      }
       for (const name of ['--frame', '--sheet-width']) light.style.setProperty(name, element.style.getPropertyValue(name));
-      Object.assign(light.style, { width: `${cell}px`, height: `${height + 2 * pad}px`, margin: `${-pad}px`, background: `url("${made[index]}") 0 0 / ${cell * frames}px 100% no-repeat` });
+      Object.assign(light.style, { width: `${cell}px`, height: `${tall}px`, margin: `${-pad}px`, background: `url("${made[index]}") 0 0 / ${cell * frames}px 100% no-repeat` });
       element.before(light);
+      if (follow) return void follow(light);
       const drawer = riding ? null : sheetDrawer(light, cell);
       const { draw } = part;
       part.draw = (at) => {
@@ -348,7 +356,8 @@ function bakeAura(figure, color) {
 }
 // The pictures a figure on the way is drawn with, for its aura's light: of
 // each its element, its file, its frames and their size, and what the
-// scene's clock plays it by.
+// scene's clock plays it by, or how the phone's graphics step it (`step`) or
+// move it with the saddle (`follow`).
 const PICTURES = new WeakMap();
 
 // A mote about the walker, as on the portrait (cosmetics.js moteWay), in
@@ -599,44 +608,40 @@ function ride(clock, walk, character, place = 0) {
   // reins most riders hold, or a rider's own picture of them when it holds
   // reins of its own, from the bit to their ends.
   const reins = trot.reins && (trot.reins.riders?.[look] ? trot.reins.file.replace(/\.png$/, `-${look}.png`) : trot.reins.file);
-  const layer = reins ? h('div', { class: 'scene-ride-mount scene-ride-reins' }) : null;
-  layer?.style.setProperty('--sheet', `url("/${reins}")`);
   const mount = h('div', { class: 'scene-ride-mount' });
   const person = h('img', { src: `/${file}`, alt: '', width: riderWidth, height: riderHeight, class: 'scene-ride-rider', draggable: 'false' });
-  const element = h('div', { class: 'scene-ride' }, mount, layer, person);
+  const element = h('div', { class: 'scene-ride' }, mount, person);
   if (trot.afoot) element.dataset.afoot = String(trot.afoot);
   if (trot.flies) element.dataset.flies = '';
   element.style.setProperty('--ride-width', `${width - reachLeft - reachRight}px`);
   element.style.setProperty('--ride-height', `${height + top}px`);
   element.style.setProperty('--mount-height', `${height}px`);
-  if (trot.file) {
-    element.style.setProperty('--sheet', `url("/${trot.file}")`);
-    element.style.setProperty('--sheet-width', `${width * trot.frames}px`);
-  }
   element.style.setProperty('--rider-x', `${Math.round(x - reachLeft - seatX + nudgeX)}px`);
   element.style.setProperty('--rider-y', `${Math.round(top + y - seatY + nudgeY)}px`);
   if (trot.layers) {
     fly(clock, element, { trot, place, width, height, seats, reachLeft, glow: cosmeticOf(character.cosmetics?.aura)?.aura?.glow, factor, file, mount, person, riderWidth, riderHeight });
     return element;
   }
-  // The rider follows the saddle frame by frame, at one with the mount.
-  const sheets = [mount, layer].filter(Boolean).map((sheet) => sheetDrawer(sheet, width));
-  const part = clock.add({
-    ...evenly(trot.frames, trot.fps),
-    draw: (index) => {
-      for (const draw of sheets) draw(index);
-      sit(person, seats, index);
-    },
-  });
-  const row = { frames: trot.frames, width, height, part };
-  PICTURES.set(
-    element,
-    [
-      { ...row, element: mount, src: `/${trot.file}` },
-      layer && { ...row, element: layer, src: `/${reins}` },
-      { element: person, src: `/${file}`, frames: 1, width: riderWidth, height: riderHeight, part, riding: true },
-    ].filter(Boolean),
-  );
+  // The mount's pictures are stepped by the phone's graphics alone (strip.js),
+  // and the rider follows the saddle picture by picture, at one with it.
+  // Riders side by side do not step as one.
+  const lag = (Math.round(place * trot.frames * 0.37) * 1000) / trot.fps;
+  const step = (window, pictures) => {
+    // Its hooves may reach out of its place among the others (`reach`).
+    window.style.left = `${-reachLeft}px`;
+    window.style.width = `${pictures.width}px`;
+    const strip = stripOf(pictures);
+    window.append(strip.canvas);
+    clock.hold(strip);
+    clock.move(strip.canvas, placesOf(pictures), trot.fps, lag);
+  };
+  const saddle = seats.map((seat) => `translate(${seat[0] - x}px, ${seat[1] - y}px)`);
+  const follow = (figure) => clock.move(figure, saddle, trot.fps, lag);
+  // The reins lie on the mount's own canvas, over it.
+  const pictures = { src: [trot.file, reins].filter(Boolean).map((one) => `/${one}`), frames: trot.frames, width, height };
+  step(mount, pictures);
+  follow(person);
+  PICTURES.set(element, [{ ...pictures, element: mount, step }, { element: person, src: `/${file}`, frames: 1, width: riderWidth, height: riderHeight, follow }]);
   return element;
 }
 
