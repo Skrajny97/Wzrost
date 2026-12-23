@@ -621,7 +621,7 @@ const BEATS = {
   // visit after the Osada's tour, where the Bractwa module is on.
   'brotherhoods-glade': { when: onGlade },
   'brotherhoods-rooms': { place: mark('bractwa-kitchen'), when: onGlade },
-  'brotherhoods-people': { place: mark('bractwa-forge'), when: onGlade },
+  'brotherhoods-people': { place: mark('bractwa-counting-room'), when: onGlade },
   'brotherhoods-oak': { place: mark('bractwa-dab'), when: onGlade },
   'brotherhoods-hunting-ground': { when: (hash, read) => gladeOn() && hash === '#/bractwa/hunting-ground' && placesDue(read) },
   // [/Bractwa]

@@ -3710,7 +3710,7 @@ Po słowach autora „ja chcę Fallout Shelter z motywami Stardew Valley a nie n
 
 Słowa i drogi stoją w kodzie za flagą dokładnie tak, jak je przyjął, więc niczego nie trzeba było zmieniać. Szyldy ośmiu dróg rysuje PixelLab (`way-…` w `art/prompts.json`).
 
-**Krok piąty w kodzie: dąb i święta** (`src/engine/brotherhood-oak.js`, ekran w `src/client/huts-oak.js`). Działanie przywilejów poza polaną czeka: zmiany w nich (3369), święta (3370) i zdania przy stole (3371) ocenia autor. Do tego czasu wybrany przywilej tylko świeci na dębie. Szczegóły, których nie było w opisie:
+**Krok piąty w kodzie: dąb i święta** (`src/engine/brotherhood-oak.js`, ekran w `src/client/huts-oak.js`). Krok na ekranie (3378), święta (3370), zdania przy stole (3371) i zmienione przywileje (3369) autor przyjął bez uwag 23.12.2026. Działanie przywilejów poza polaną czeka na nowy balans gry. Do tego czasu wybrany przywilej tylko świeci na dębie. Szczegóły, których nie było w opisie:
 
 1. **Karta dębu** jest zrobiona według przyjętego obrazka: konary z liśćmi, świece za przywileje wspólne, a przy każdym przywileju, jak jest dziś i jak będzie. Otwiera ją stuknięcie dębu na polanie. Żołądź nad dębem i kropka przy jego znaku obok pieczęci mówią, że coś czeka. Oba miejsca pokazują ten sam żołądź z PixelLab (`oak-acorn`).
 2. **Jeden żołądź to jeden przywilej, wybrany na zawsze.** Na konarze idzie się od dołu, osobno po lewej i po prawej stronie. Wspólny przywilej bierze żołądź jednego z dwóch Bractw. Gra sama tak rozlicza żołędzie, żeby wszystkie trzydzieści dało się zdobyć w każdej kolejności. Przywilej usunięty z danych oddaje swój żołądź.
@@ -3728,17 +3728,15 @@ Słowa i drogi stoją w kodzie za flagą dokładnie tak, jak je przyjął, więc
 
 ### Odpowiedzi autora: co jest, a co czeka
 
-**Zrobione** (przyjęte 23.12.2026, bez uwag): 3361, 3362-A do E, 3363, 3365, 3365-D, 3366-A do H, 3367 i 3368. Kroki od pierwszego do czwartego są więc zamknięte. Zostały tylko szyldy ośmiu dróg: gra sama zawiesi je na chatach, gdy pliki `way-<droga>.png` dojdą do `src/client/art/brotherhoods-huts/` i do listy w `src/client/art.js`.
+**Przyjęte 23.12.2026, bez uwag:** 3361, 3362-A do E, 3363, 3365, 3365-D, 3366-A do H, 3367, 3368, 3369-A do H, 3370-A do H, 3371, 3378, 3379, 3380, 3381, 3382-2 do 4 i 3383. Kroki od pierwszego do piątego są więc zamknięte, a pytań do autora o tekst i działanie modułu nie ma.
 
-**Czeka na ocenę.** Odpowiedzi można brać w tej kolejności:
+**Odrzucone z uwagą:** 3382-1, pierwsza kwestia narratora. Autor: „Od dziś to Ty masz wpływ na to, kto gdzie pracuje.” To zdanie zastępuje w niej „Od dziś to Ty mówisz, kto gdzie pracuje.”, a reszta zostaje. Tekst jest jego, więc drugiej zgody nie trzeba.
 
-1. **3370** (osiem świąt): odrzucone znika z `data/brotherhood-place.json` i `data/brotherhood-words.json`. Potem zamawia się znaki przyjętych świąt (`feast-<święto>` w `art/prompts.json`).
-2. **3371** (zdania przy stole i napisy na ekranie): zmiana w `data/brotherhood-words.json` i od razu w `data/en/brotherhood-words.json`.
-3. **3378** (krok piąty na ekranie).
-4. **3379, 3380 i 3381** (opowieści mistrzów, zdarzenia Bractw, Łowisko przy drogowskazie): dopiero po zgodzie zaczyna się budowa.
-5. **3382-1 do 4** (cztery kwestie narratora): po zgodzie angielski, potem nagrania.
-6. **3383** (zimowa polana): dodatek.
-7. **3369-A do H** (zmienione przywileje) na końcu, bo dotyczą reszty gry. Tekst zmienia się w `leaves` w `data/brotherhood-words.json` i po angielsku.
+**Szyldy i znaki.** Osiem szyldów dróg i osiem znaków świąt narysował PixelLab, po cztery wersje, w jednej rundzie. Wybrane stoją w `src/client/art/brotherhoods-huts/` (`way-<droga>.png`, `feast-<święto>.png`), a na ocenę czekają na stronie autora (numery od 3390). Odrzucony wymienia się pod tą samą nazwą.
+
+**Kwestie narratora** (3382) są w `data/tutorial.json` i po angielsku, i w grze pokazują się po kolei przy pierwszej wizycie na polanie: karta, potem Kuchnia, Kantor i dąb w świetle. Pole `voice` dostaną, gdy autor wybierze nagrania: każda kwestia ma dwa, a „Stuknij izbę” i „Kliknij izbę” są nagrane osobno. Do tej pory narrator mówi je bez głosu.
+
+**Zostało:** opowieści mistrzów (3379), zdarzenia Bractw (3380), Łowisko przy drogowskazie (3381) i zimowa polana (3383), a na końcu przywileje poza polaną (3369), dopiero po wejściu nowego balansu do gry.
 
 Gdyby liczby dróg miały się jeszcze zmienić: `node tools/brotherhood-place-sim.mjs 120 ways`. Żadna droga nie może dawać dwa razy tyle co druga w tej samej chacie, a całość ma zostać poniżej jednej dziesiątej dnia.
 
@@ -3752,7 +3750,7 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 - **Panel „Akceptacja Bractw”** z nagrodą za stopień zostaje w Osadzie jak dziś, a jego kropka świeci przy Osadzie. Przez chwilę flaga przenosiła go na ekrany siedzib, do których z nowej polany nic już nie prowadzi, więc nagrody nie dałoby się odebrać (poprawione 23.12.2026).
 - **Kropka przy Terenie Bractw** świeci przed pierwszą wizytą, a potem, gdy na polanie coś czeka: kłopot, podziękowanie, żołądź, pełna izba, wóz albo ktoś z powrotem z drogi, i w dni święta, którego jeszcze nie było (`waitsFrom` w `src/engine/brotherhood-oak.js`).
 - **Stary moduł:** stopnie Brat i Mistrz, rangi, dary i opowieści mistrzów, Kontrakty Kupców, tytuły w Osiągnięciach. Dąb zastępuje stopnie, rangi, dary i Kontrakty.
-- **Trofea:** stwory zostawiają trofea, Encyklopedia ma ich zakładkę, a Sala trofeów liczy trofea zamiast całych rodzin (1871 A; 3369 E pyta autora, czy zostaje przy rodzinach). Do tego Łowisko.
+- **Trofea:** stwory zostawiają trofea, Encyklopedia ma ich zakładkę, a Sala trofeów liczy trofea zamiast całych rodzin (1871 A; według przyjętego 3369 E zostaje przy całych rodzinach). Do tego Łowisko.
 - **24 zdarzenia Bractw na wyprawach** (1810 A), które są na razie tylko na gałęzi roboczej.
 - **Aplikacja na iPhone’a:** `tools/ios-client.mjs` wycina wyłączony moduł z paczki i sam go przywraca, gdy flaga jest włączona.
 
@@ -3762,11 +3760,11 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 2. **Policzyć przywileje od nowa:** `node tools/brotherhood-oak-worth.mjs`. Założenia, których silnik nie mierzy, są opisane na początku pliku. Suma po roku ma być blisko 15% dnia. Dziś, po 3369 A do H, wychodzi około 23% przy najlepszej kolejności wybierania i 16% przy losowej, razem z towarem polany.
 3. **Zbudować działanie przywilejów w reszcie gry,** każdy tam, gdzie mówi lista w raporcie do 3369. Dwie zasady: „Twoje listy gończe” płacą według wybranej krainy, a przy „Oszczędnym kowalu” rozbiórka nie oddaje więcej części, niż przedmiot kosztował.
 4. **W tym samym kroku usunąć** Brata i Mistrza, rangi, dary i Kontrakty (`merchant-contracts.js`, `contracts.js`, `ranks`, `rewards` i `perks` w `brotherhoodsModule`) razem z ich testami.
-5. **Narrator.** Przyjęta kwestia pierwszego wejścia (2619 i 2621) mówi: „Gdy przy siedzibie zaświeci kropka, mistrz ma dla Ciebie nowy rozdział”. To już nieprawda. Nowy tekst, cztery krótkie kwestie, czeka na ocenę (3382-1 do 4). Po niej angielski i nowe nagrania.
+5. **Narrator.** Przyjęta kwestia pierwszego wejścia (2619 i 2621) mówi: „Gdy przy siedzibie zaświeci kropka, mistrz ma dla Ciebie nowy rozdział”. To już nieprawda. Nowe są cztery krótkie kwestie (3382-1 do 4), po polsku i po angielsku, nagrane i do wyboru przez autora.
 6. **Pierwsza wizyta.** Polana nie ma samouczka. Trzeba ją przejść nową postacią z 20. poziomem, na telefonie i na komputerze.
 7. **FAQ:** wpis o Terenie Bractw, po polsku i po angielsku.
 
-**Pytania, które czekają u autora, z propozycjami:**
+**Przyjęte propozycje, które wchodzą do kodu:**
 
 - **3379, opowieści mistrzów.** Rozdział otwiera się na karcie mistrza, przy sercach 1, 2, 4, 5, 7, 8 i 10, najwyżej jeden dziennie, z przyjętym obrazkiem i słowami. Dary z dwóch ostatnich rozdziałów zostają tylko w opowieści, bo ich działanie zastępuje dąb. „Broda” potrzebuje nowych słów: mówi, że w Hucie nikt nie ma włosów na głowie, a Gniewko stoi obok z pełną czupryną.
 - **3380, 24 zdarzenia na wyprawach.** Zostają z reputacją, a mistrz tego Bractwa lubi gracza bardziej o połowę tej liczby. Brakuje 24 rysunków.
