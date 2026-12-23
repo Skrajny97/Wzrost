@@ -32,6 +32,7 @@
 // Another browser or database: local-game.mjs.
 
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -214,6 +215,29 @@ const OLD_WAY = `(async () => {
     }
   }, 125);
 })();`;
+// A moment between two places of a strip, in which the screen can show halves
+// of two pictures, as it was at first.
+const SLIVER = `setInterval(() => {
+  for (const one of document.getAnimations()) {
+    if (!one.effect.target?.matches?.('.scene-strip') || one.slit) continue;
+    one.slit = true;
+    const steps = one.effect.getKeyframes();
+    one.effect.setKeyframes(steps.map(({ transform, offset }, at) => ({ transform, offset: steps[at + 1]?.offset === offset ? offset - 0.002 : offset })));
+  }
+}, 200);`;
+// Strips that stand empty for a moment, as after the scene was drawn anew.
+const GONE_FOR_A_MOMENT = `setInterval(() => {
+  for (const strip of document.querySelectorAll('.scene-strip')) {
+    if (strip.width === 0) continue;
+    const kept = Object.assign(document.createElement('canvas'), { width: strip.width, height: strip.height });
+    kept.getContext('2d').drawImage(strip, 0, 0);
+    strip.width = 0;
+    setTimeout(() => {
+      Object.assign(strip, { width: kept.width, height: kept.height });
+      strip.getContext('2d').drawImage(kept, 0, 0);
+    }, 50);
+  }
+}, 1500);`;
 // The steps of the graphics made to stand.
 const STOPPED = "for (const one of document.getAnimations()) if (one.effect.target?.matches?.('.scene-strip')) one.pause();";
 // Before the page's own scripts: no worker for the flight.
@@ -224,7 +248,8 @@ const NO_WORKER = 'delete window.Worker;';
 // stands (`run`), and whether a flight is looked at (`flight`) or a walk that
 // the graphics step (`walk`). A screen looked at as such (`onScreen`) is not
 // measured; there `stands` is a variant that must not move, and `changed` one
-// that a page drawn anew undoes, so it is not looked at after its return.
+// that a page drawn anew undoes, so it is not looked at after its return. Nor is
+// one looked at all along (`whole`), where `finds` is a fault it must find.
 const SCREENS = {
   Dziennik: {
     hash: '#/dziennik',
@@ -286,6 +311,23 @@ const SCREENS = {
       'pięć Smoków': { run: REST, look: riding('dragon', false, true) },
       'pięć Turoni': { run: REST, look: riding('turon', false, true) },
       'pięć Biesów': { run: REST, look: riding('bies', false, true) },
+    },
+  },
+  // Whether the screen shows a whole mount at every moment, also when the game
+  // draws the scene anew, as it does whenever the character is fetched again.
+  'Całe obrazki': {
+    hash: '#/walka',
+    look: { snow: false },
+    whole: true,
+    variants: {
+      'Rumak z przerwą między obrazkami': { run: REST, look: riding(null, false, false), fault: SLIVER, finds: 'torn' },
+      'Rumak pusty przez chwilę': { run: REST, look: riding(null, false, false), fault: GONE_FOR_A_MOMENT, finds: 'empty' },
+      Rumak: { run: REST, look: riding(null, false, false) },
+      Renifer: { run: REST, look: riding('reindeer', false, false) },
+      'Jeleń z aurą': { run: REST, look: riding('stag', true, false) },
+      Smok: { run: REST, look: riding('dragon', false, false), flight: true },
+      'Turoń': { run: REST, look: riding('turon', false, false), flight: true },
+      Bies: { run: REST, look: riding('bies', false, false), flight: true },
     },
   },
   // The Turoń and the Bies walk on canvases as the Smok flies.
@@ -370,8 +412,10 @@ const walks = (ms) =>
 // one before then shows that it is the mounts that move.
 const alone = (on) => {
   const sheet = [...document.styleSheets].find((one) => one.href?.includes('styles.css'));
-  if (on) for (const rule of ['body * { visibility: hidden !important }', 'body .scene-ride-mount, body .scene-ride-mount * { visibility: visible !important }']) sheet.insertRule(rule, sheet.cssRules.length);
-  else for (let last = 0; last < 2; last += 1) sheet.deleteRule(sheet.cssRules.length - 1);
+  // It stays in one place of the window, whatever comes above it.
+  const width = document.querySelector('.scene-walk').clientWidth;
+  if (on) for (const rule of [`body .scene-walk { position: fixed !important; top: 150px !important; left: 10px !important; width: ${width}px !important }`, 'html, body { background: #101810 !important }', 'body * { visibility: hidden !important }', 'body .scene-ride-mount, body .scene-ride-mount * { visibility: visible !important }']) sheet.insertRule(rule, sheet.cssRules.length);
+  else for (let last = 0; last < 4; last += 1) sheet.deleteRule(sheet.cssRules.length - 1);
 };
 // How much of a picture of the scene (base64) is quite black.
 const blackness = async (base64) => {
@@ -569,6 +613,20 @@ async function measure(screen, setting, variant) {
 }
 const shots = new Set();
 
+// Where the page begins on the screen.
+async function cornerOf(screen, page) {
+  await page.evaluate(() => {
+    const strip = Object.assign(document.createElement('div'), { id: 'corner' });
+    strip.style.cssText = 'position:fixed;inset:0 0 auto 0;height:12px;background:#f0f;z-index:99999';
+    document.body.append(strip);
+  });
+  await page.waitForTimeout(500);
+  const corner = screen.corner();
+  await page.evaluate(() => document.querySelector('#corner').remove());
+  if (!corner) throw new Error('strony nie widać na ekranie');
+  return corner;
+}
+
 // What the screen shows of a variant, the mounts alone on it: how many of its
 // grabs, an eighth of a second apart, are unlike the one before.
 const GRABS = 24;
@@ -580,15 +638,7 @@ async function watch(screen, setting, variant) {
     browser = await openBrowser(screen.display);
     const page = await openPage(browser, setting, { ...setting.look, ...setting.variants[variant].look }, { run }, () => {});
     const grabs = async () => {
-      await page.evaluate(() => {
-        const strip = Object.assign(document.createElement('div'), { id: 'corner' });
-        strip.style.cssText = 'position:fixed;inset:0 0 auto 0;height:12px;background:#f0f;z-index:99999';
-        document.body.append(strip);
-      });
-      await page.waitForTimeout(500);
-      const corner = screen.corner();
-      await page.evaluate(() => document.querySelector('#corner').remove());
-      if (!corner) throw new Error('strony nie widać na ekranie');
+      const corner = await cornerOf(screen, page);
       await page.evaluate(alone, true);
       await page.waitForTimeout(500);
       const scene = await page.locator('.scene-walk').boundingBox();
@@ -628,6 +678,117 @@ async function watch(screen, setting, variant) {
     await browser?.close().catch(() => {});
   }
   console.log(`Ruch na ekranie | ${JSON.stringify(motions.at(-1))}`);
+}
+// Whether the screen shows a whole mount at every moment: a walk that the
+// graphics step has a known number of pictures, taken one by one first, and
+// every grab after that is one of them; a flight, drawn point by point, is only
+// looked at for being there. The steps are put a little out of time with the
+// screen, so that each moment of a step comes to be seen. With a window WebKit
+// on Linux steps on the page's thread; what its graphics thread puts together
+// was looked at in a video, by hand (23.12.2026: 8 223 frames, all whole).
+const WHOLE_SECONDS = Number(process.env.WHOLE || 60);
+const wholes = [];
+async function lookLong(screen, setting, variant) {
+  const { run = '', fault = '', finds = null, flight = false } = setting.variants[variant];
+  let browser = null;
+  try {
+    browser = await openBrowser(screen.display);
+    const page = await openPage(browser, setting, { ...setting.look, ...setting.variants[variant].look }, { run }, () => {});
+    const corner = await cornerOf(screen, page);
+    await page.evaluate(alone, true);
+    await page.waitForTimeout(500);
+    const ride = await page.locator('.scene-ride').first().boundingBox();
+    const room = 24;
+    const box = { x: Math.max(0, Math.round(corner.x + ride.x) - room), y: Math.round(corner.y + ride.y) - room, width: Math.round(ride.width) + 2 * room, height: Math.round(ride.height) + 2 * room };
+    const print = (points) => createHash('md5').update(points).digest('hex');
+    const known = new Set();
+    const strips = (frame) => {
+      for (const one of document.getAnimations()) {
+        if (!one.effect.target?.matches?.('.scene-strip')) continue;
+        if (frame === null) one.play();
+        else {
+          one.pause();
+          one.currentTime = ((frame + 0.5) / 24) * one.effect.getTiming().duration;
+        }
+      }
+    };
+    await page.evaluate(() => (document.querySelector('.scene-ride-mount').closest('.scene-ride').style.opacity = 0));
+    await page.waitForTimeout(150);
+    const nothing = print(screen.grab(box));
+    await page.evaluate(() => (document.querySelector('.scene-ride-mount').closest('.scene-ride').style.opacity = ''));
+    if (!flight) {
+      for (let frame = 0; frame < 24; frame += 1) {
+        await page.evaluate(strips, frame);
+        await page.waitForTimeout(120);
+        known.add(print(screen.grab(box)));
+      }
+      await page.evaluate(strips, null);
+      if (known.size !== 24) throw new Error(`${known.size} różnych obrazków kroku zamiast 24 (scena narysowana w tym czasie od nowa?)`);
+    }
+    await page.evaluate(() => {
+      window.anew = 0;
+      let last = document.querySelector('.scene-ride');
+      const step = () => {
+        const now = document.querySelector('.scene-ride');
+        if (now && now !== last) window.anew += 1;
+        last = now ?? last;
+        requestAnimationFrame(step);
+      };
+      step();
+      setInterval(() => {
+        for (const one of document.getAnimations()) {
+          if (!one.effect.target?.matches?.('.scene-strip') || one.drifting) continue;
+          one.drifting = true;
+          one.effect.updateTiming({ duration: one.effect.getTiming().duration * 1.0137 });
+        }
+      }, 100);
+    });
+    if (fault) await page.evaluate(fault);
+    // The player back at the page, again and again: the character is fetched
+    // and the scene drawn anew.
+    await page.evaluate(() => setInterval(() => document.dispatchEvent(new Event('visibilitychange')), 7000));
+    await page.waitForTimeout(500);
+    const found = { grabs: 0, pictures: 0, torn: 0, empty: 0 };
+    const until = performance.now() + (finds ? WHOLE_SECONDS / 2 : WHOLE_SECONDS) * 1000;
+    // Points that are not the page's own dark ground.
+    const lit = (points) => {
+      let sum = 0;
+      for (let at = 0; at < points.length; at += 12) if (Math.max(points[at], points[at + 1], points[at + 2]) > 45) sum += 1;
+      return sum;
+    };
+    let last = '';
+    let usual = 0;
+    while (performance.now() < until) {
+      const points = screen.grab(box);
+      const now = print(points);
+      found.grabs += 1;
+      if (now !== last) {
+        const gone = now === nothing || (flight && lit(points) < usual * 0.6);
+        if (flight && !gone) usual = Math.max(usual, lit(points));
+        if (gone || (!flight && !known.has(now))) {
+          // Read while it was being drawn, or really there: it stands for a
+          // whole frame of the screen then.
+          await new Promise((resolve) => setTimeout(resolve, 3));
+          if (print(screen.grab(box)) !== now) continue;
+          if (gone) found.empty += 1;
+          else {
+            found.torn += 1;
+            if (found.torn === 1) writeFileSync(join(OUT, `torn-${plain(variant)}.ppm`), Buffer.concat([Buffer.from(`P6 ${box.width} ${box.height} 255\n`), points]));
+          }
+        } else found.pictures += 1;
+        last = now;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 3));
+    }
+    const anew = await page.evaluate(() => window.anew);
+    const right = finds ? found[finds] > 0 : found.torn + found.empty === 0 && anew > 1 && found.pictures > WHOLE_SECONDS * 15;
+    wholes.push({ variant, finds, flight, ...found, anew, right });
+  } catch (error) {
+    wholes.push({ variant, finds, right: false, why: String(error.message).split('\n')[0] });
+  } finally {
+    await browser?.close().catch(() => {});
+  }
+  console.log(`Całe obrazki | ${JSON.stringify(wholes.at(-1))}`);
 }
 // No page answers for this long only once its browser is gone.
 const GONE = 120000;
@@ -706,6 +867,12 @@ function report(rounds) {
     for (const one of motions) lines.push(`| ${one.variant} | ${one.stands ? 'stać' : 'iść'} | ${one.why ?? told(one.before)} | ${told(one.after)} | ${one.right ? 'dobrze' : '**ŹLE**'} |`);
     lines.push('');
   }
+  if (wholes.length > 0) {
+    const proof = wholes.filter(({ finds }) => finds);
+    lines.push('## Całe obrazki', '', `Ten sam ekran, sam wierzchowiec, oglądany bez przerwy, także gdy gra rysuje scenę od nowa (co 7 sekund, jak po powrocie gracza na stronę). Krok jest odrobinę wolniejszy, żeby rozmijał się z ekranem. ${proof.length > 1 && proof.every(({ right }) => right) ? 'Próba udana: obie usterki zrobione umyślnie znalezione.' : '**Próba nieudana albo jeszcze nie zrobiona, więc wyniki się nie liczą.**'}`, '', '| Wariant | zdjęć ekranu | zmian obrazka | scena narysowana od nowa | nie cały obrazek | pusto | wynik |', '|---|---|---|---|---|---|---|');
+    for (const one of wholes) lines.push(one.why ? `| ${one.variant} | ${one.why} | – | – | – | – | **ŹLE** |` : `| ${one.variant}${one.finds ? ' (usterka)' : ''} | ${one.grabs} | ${one.pictures} | ${one.anew} razy | ${one.flight ? 'nie sprawdza się' : one.torn} | ${one.empty} | ${one.right ? (one.finds ? 'znaleziona' : 'dobrze') : '**ŹLE**'} |`);
+    lines.push('');
+  }
   if (tried.length > 0) lines.push('## Próba narzędzia', '', 'Usterki zrobione umyślnie. Gdy narzędzie którejś nie widzi, jego wyniki się nie liczą.', '', ...tried.map(({ name, told, seen }) => `- ${seen ? 'widzi' : '**NIE WIDZI**'}: ${name} (${told})`), '');
   if (answers.length > 0) {
     lines.push('## Skąd przychodzi postać po powrocie na stronę', '', 'Ile odpowiedzi serwera przyszło, ile z nich przeszło przez podstawiony wygląd i ile dał service worker gry. Na stronie ma stać jeden Smok.', '', '| service worker gry | strona pod jego opieką | przed ukryciem strony | po powrocie |', '|---|---|---|---|');
@@ -725,24 +892,24 @@ let broken = false;
 const until = Date.now() + MINUTES * 60000;
 const asked = ([screen]) => !ONLY || ONLY.some((part) => screen.includes(part));
 try {
-  const looked = (kind) => Object.entries(SCREENS).filter(asked).some(([, { variants }]) => Object.values(variants).some((variant) => variant[kind]));
+  const looked = (kind) => Object.entries(SCREENS).filter(asked).some(([, { variants, whole }]) => !whole && Object.values(variants).some((variant) => variant[kind]));
   if (looked('flight') || looked('walk')) {
     await tryOut(looked('flight'), looked('walk'));
     for (const serviceWorkers of ['allow', 'block']) answers.push(await inTime(whoAnswers(serviceWorkers)));
     report(0);
   }
-  // Once is enough: they move or they do not.
-  for (const [, setting] of Object.entries(SCREENS).filter(asked).filter(([, { onScreen }]) => onScreen)) {
+  // Once is enough: they move or they do not, and each is looked at long.
+  for (const [, setting] of Object.entries(SCREENS).filter(asked).filter(([, { onScreen, whole }]) => onScreen || whole)) {
     const screen = await virtualScreen();
     for (const variant of Object.keys(setting.variants)) {
-      await inTime(watch(screen, setting, variant));
+      await inTime(setting.whole ? lookLong(screen, setting, variant) : watch(screen, setting, variant));
       report(0);
     }
     screen.close();
   }
   for (let round = 0; round < ROUNDS; round += 1) {
     for (const [screen, setting] of Object.entries(SCREENS).filter(asked)) {
-      if (setting.onScreen) continue;
+      if (setting.onScreen || setting.whole) continue;
       for (const variant of Object.keys(setting.variants)) {
         if (Date.now() > until) continue;
         await inTime(measure(screen, setting, variant));
@@ -755,4 +922,4 @@ try {
   console.log(`✖ ${error.message}`);
 }
 console.log(report(ROUNDS));
-process.exit(broken || results.length + motions.length === 0 || motions.some(({ right }) => !right) ? 1 : 0);
+process.exit(broken || results.length + motions.length + wholes.length === 0 || [...motions, ...wholes].some(({ right }) => !right) ? 1 : 0);
