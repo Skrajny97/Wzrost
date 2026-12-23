@@ -412,10 +412,13 @@ const walks = (ms) =>
 // one before then shows that it is the mounts that move.
 const alone = (on) => {
   const sheet = [...document.styleSheets].find((one) => one.href?.includes('styles.css'));
-  // It stays in one place of the window, whatever comes above it.
+  // It stays in one place of the window, whatever comes above it. The page
+  // does not scroll meanwhile: WebKit shows what is fixed for one frame where
+  // the page was before, a whole mount thirty pixels too low (23.12.2026).
   const width = document.querySelector('.scene-walk').clientWidth;
-  if (on) for (const rule of [`body .scene-walk { position: fixed !important; top: 150px !important; left: 10px !important; width: ${width}px !important }`, 'html, body { background: #101810 !important }', 'body * { visibility: hidden !important }', 'body .scene-ride-mount, body .scene-ride-mount * { visibility: visible !important }']) sheet.insertRule(rule, sheet.cssRules.length);
-  else for (let last = 0; last < 4; last += 1) sheet.deleteRule(sheet.cssRules.length - 1);
+  if (on) for (const rule of [`body .scene-walk { position: fixed !important; top: 150px !important; left: 10px !important; width: ${width}px !important }`, 'html, body { overflow: hidden !important; height: 100% !important }', 'html, body { background: #101810 !important }', 'body * { visibility: hidden !important }', 'body .scene-ride-mount, body .scene-ride-mount * { visibility: visible !important }']) sheet.insertRule(rule, sheet.cssRules.length);
+  else for (let last = 0; last < 5; last += 1) sheet.deleteRule(sheet.cssRules.length - 1);
+  if (on) scrollTo(0, 0);
 };
 // How much of a picture of the scene (base64) is quite black.
 const blackness = async (base64) => {
@@ -687,6 +690,94 @@ async function watch(screen, setting, variant) {
 // on Linux steps on the page's thread; what its graphics thread puts together
 // was looked at in a video, by hand (23.12.2026: 8 223 frames, all whole).
 const WHOLE_SECONDS = Number(process.env.WHOLE || 60);
+// More windows caught half drawn than one in a thousand grabs is no chance.
+const HALF_DRAWN = 0.001;
+// A window read while it was half drawn, row by row: up to a point, often in
+// the middle of a row, the picture that came next, and from it on the one that
+// stood before (or the other way), each in its place. Nothing in the game puts
+// two pictures together so, as its strips take a picture away with all of it
+// out of its place. Null for anything else.
+function halfDrawn(points, before, next, width) {
+  for (const [above, below] of [[next, before], [before, next]]) {
+    let upto = 0;
+    while (upto < points.length && points[upto] === above[upto]) upto += 1;
+    let from = points.length;
+    while (from > 0 && points[from - 1] === below[from - 1]) from -= 1;
+    if (from <= upto) return { row: Math.floor(from / 3 / width), column: Math.floor(from / 3) % width };
+  }
+  return null;
+}
+// What any other grab is that is none of the `whole` pictures (three numbers a
+// point, `width` points a row), all of them the game's: two of them one over
+// the other (`rows`) or side by side (`columns`), a whole one in another place
+// (`moved`), or unlike the nearest in so many points (`other`).
+function oddness(points, whole, width) {
+  const height = points.length / 3 / width;
+  const same = (one, x, y) => {
+    const at = (y * width + x) * 3;
+    return points[at] === one[at] && points[at + 1] === one[at + 1] && points[at + 2] === one[at + 2];
+  };
+  // How far from the beginning, and from the end, each picture has all points.
+  const cut = (lines, across, point) => {
+    const like = (one, line) => {
+      for (let at = 0; at < across; at += 1) if (!point(one, at, line)) return false;
+      return true;
+    };
+    let [first, upto] = [-1, 0];
+    let [second, from] = [-1, lines];
+    whole.forEach((one, index) => {
+      let far = 0;
+      while (far < lines && like(one, far)) far += 1;
+      if (far > upto) [first, upto] = [index, far];
+      let back = lines;
+      while (back > 0 && like(one, back - 1)) back -= 1;
+      if (back < from) [second, from] = [index, back];
+    });
+    return first >= 0 && second >= 0 && from <= upto ? { first, second, from, upto } : null;
+  };
+  const rows = cut(height, width, (one, x, y) => same(one, x, y));
+  if (rows) return { kind: 'rows', ...rows };
+  const columns = cut(width, height, (one, y, x) => same(one, x, y));
+  if (columns) return { kind: 'columns', ...columns };
+  // A whole one in another place, part of it perhaps out of the box: fifty
+  // points all over it that are not ground.
+  const ground = whole[0].subarray(0, 3);
+  for (const [index, one] of whole.entries()) {
+    const bright = [];
+    for (let at = 0; at < one.length; at += 3) if (Math.abs(one[at] - ground[0]) + Math.abs(one[at + 1] - ground[1]) + Math.abs(one[at + 2] - ground[2]) > 60) bright.push(at);
+    const marks = bright.filter((_, at) => at % Math.ceil(bright.length / 50) === 0).map((at) => [(at / 3) % width, Math.floor(at / 3 / width), at]);
+    for (let down = -100; down <= 100; down += 1) {
+      for (let right = -40; right <= 40; right += 1) {
+        if (right === 0 && down === 0) continue;
+        let fits = 0;
+        const all = marks.every(([x, y, at]) => {
+          const [column, row] = [x + right, y + down];
+          if (column < 0 || column >= width || row < 0 || row >= height) return true;
+          const to = (row * width + column) * 3;
+          fits += 1;
+          return points[to] === one[at] && points[to + 1] === one[at + 1] && points[to + 2] === one[at + 2];
+        });
+        if (all && fits > marks.length * 0.6) return { kind: 'moved', first: index, right, down };
+      }
+    }
+  }
+  let nearest = null;
+  whole.forEach((one, index) => {
+    const box = { left: width, right: 0, top: height, bottom: 0 };
+    let [unlike, most] = [0, 0];
+    for (let y = 0; y < height; y += 1) {
+      for (let x = 0; x < width; x += 1) {
+        if (same(one, x, y)) continue;
+        unlike += 1;
+        const at = (y * width + x) * 3;
+        most = Math.max(most, Math.abs(points[at] - one[at]), Math.abs(points[at + 1] - one[at + 1]), Math.abs(points[at + 2] - one[at + 2]));
+        Object.assign(box, { left: Math.min(box.left, x), right: Math.max(box.right, x), top: Math.min(box.top, y), bottom: Math.max(box.bottom, y) });
+      }
+    }
+    if (!nearest || unlike < nearest.unlike) nearest = { first: index, unlike, most, ...box };
+  });
+  return { kind: 'other', ...nearest };
+}
 const wholes = [];
 async function lookLong(screen, setting, variant) {
   const { run = '', fault = '', finds = null, flight = false } = setting.variants[variant];
@@ -701,7 +792,8 @@ async function lookLong(screen, setting, variant) {
     const room = 24;
     const box = { x: Math.max(0, Math.round(corner.x + ride.x) - room), y: Math.round(corner.y + ride.y) - room, width: Math.round(ride.width) + 2 * room, height: Math.round(ride.height) + 2 * room };
     const print = (points) => createHash('md5').update(points).digest('hex');
-    const known = new Set();
+    const known = new Map();
+    const whole = [];
     const strips = (frame) => {
       for (const one of document.getAnimations()) {
         if (!one.effect.target?.matches?.('.scene-strip')) continue;
@@ -720,7 +812,17 @@ async function lookLong(screen, setting, variant) {
       for (let frame = 0; frame < 24; frame += 1) {
         await page.evaluate(strips, frame);
         await page.waitForTimeout(120);
-        known.add(print(screen.grab(box)));
+        // Each is unlike the others and stands still; on a busy computer it
+        // comes later.
+        let one = screen.grab(box);
+        for (let more = 0; more < 40; more += 1) {
+          await page.waitForTimeout(40);
+          const again = screen.grab(box);
+          if (print(again) === print(one) && !known.has(print(one))) break;
+          one = again;
+        }
+        whole.push(one);
+        known.set(print(whole.at(-1)), frame);
       }
       await page.evaluate(strips, null);
       if (known.size !== 24) throw new Error(`${known.size} różnych obrazków kroku zamiast 24 (scena narysowana w tym czasie od nowa?)`);
@@ -748,7 +850,7 @@ async function lookLong(screen, setting, variant) {
     // and the scene drawn anew.
     await page.evaluate(() => setInterval(() => document.dispatchEvent(new Event('visibilitychange')), 7000));
     await page.waitForTimeout(500);
-    const found = { grabs: 0, pictures: 0, torn: 0, empty: 0 };
+    const found = { grabs: 0, pictures: 0, torn: 0, empty: 0, drawing: 0, odd: [] };
     const until = performance.now() + (finds ? WHOLE_SECONDS / 2 : WHOLE_SECONDS) * 1000;
     // Points that are not the page's own dark ground.
     const lit = (points) => {
@@ -757,6 +859,7 @@ async function lookLong(screen, setting, variant) {
       return sum;
     };
     let last = '';
+    let stood = 0;
     let usual = 0;
     while (performance.now() < until) {
       const points = screen.grab(box);
@@ -772,16 +875,42 @@ async function lookLong(screen, setting, variant) {
           if (print(screen.grab(box)) !== now) continue;
           if (gone) found.empty += 1;
           else {
-            found.torn += 1;
-            if (found.torn === 1) writeFileSync(join(OUT, `torn-${plain(variant)}.ppm`), Buffer.concat([Buffer.from(`P6 ${box.width} ${box.height} 255\n`), points]));
+            // How long it stood, and the picture that came next.
+            const seen = performance.now();
+            const next = { print: now, long: 0 };
+            while (performance.now() - seen < 500 && !known.has(next.print)) {
+              await new Promise((resolve) => setTimeout(resolve, 1));
+              next.print = print(screen.grab(box));
+              if (next.long === 0 && next.print !== now) next.long = Math.round(performance.now() - seen + 3);
+            }
+            // On a busy computer one picture may have gone by unseen on either
+            // side of it.
+            const after = known.get(next.print) ?? stood;
+            let half = null;
+            for (const first of [stood, (stood + 1) % 24]) {
+              for (const second of [after, (after + 23) % 24]) {
+                const cut = half || first === second ? null : halfDrawn(points, whole[first], whole[second], box.width);
+                if (cut) half = { first, second, ...cut };
+              }
+            }
+            const what = half ? { kind: 'drawing', ...half } : oddness(points, whole, box.width);
+            if (half) found.drawing += 1;
+            else found.torn += 1;
+            if (found.odd.filter(({ kind }) => kind === what.kind).length < 3) {
+              found.odd.push({ ...what, long: next.long || 500 });
+              writeFileSync(join(OUT, `odd-${plain(variant)}-${found.odd.length}-${what.kind}.ppm`), Buffer.concat([Buffer.from(`P6 ${box.width} ${box.height} 255\n`), points]));
+            }
           }
-        } else found.pictures += 1;
+        } else {
+          found.pictures += 1;
+          stood = known.get(now) ?? 0;
+        }
         last = now;
       }
       await new Promise((resolve) => setTimeout(resolve, 3));
     }
     const anew = await page.evaluate(() => window.anew);
-    const right = finds ? found[finds] > 0 : found.torn + found.empty === 0 && anew > 1 && found.pictures > WHOLE_SECONDS * 15;
+    const right = finds ? found[finds] > 0 : found.torn + found.empty === 0 && found.drawing <= Math.max(1, found.grabs * HALF_DRAWN) && anew > 1 && found.pictures > WHOLE_SECONDS * 15;
     wholes.push({ variant, finds, flight, ...found, anew, right });
   } catch (error) {
     wholes.push({ variant, finds, right: false, why: String(error.message).split('\n')[0] });
@@ -869,8 +998,11 @@ function report(rounds) {
   }
   if (wholes.length > 0) {
     const proof = wholes.filter(({ finds }) => finds);
-    lines.push('## Całe obrazki', '', `Ten sam ekran, sam wierzchowiec, oglądany bez przerwy, także gdy gra rysuje scenę od nowa (co 7 sekund, jak po powrocie gracza na stronę). Krok jest odrobinę wolniejszy, żeby rozmijał się z ekranem. ${proof.length > 1 && proof.every(({ right }) => right) ? 'Próba udana: obie usterki zrobione umyślnie znalezione.' : '**Próba nieudana albo jeszcze nie zrobiona, więc wyniki się nie liczą.**'}`, '', '| Wariant | zdjęć ekranu | zmian obrazka | scena narysowana od nowa | nie cały obrazek | pusto | wynik |', '|---|---|---|---|---|---|---|');
-    for (const one of wholes) lines.push(one.why ? `| ${one.variant} | ${one.why} | – | – | – | – | **ŹLE** |` : `| ${one.variant}${one.finds ? ' (usterka)' : ''} | ${one.grabs} | ${one.pictures} | ${one.anew} razy | ${one.flight ? 'nie sprawdza się' : one.torn} | ${one.empty} | ${one.right ? (one.finds ? 'znaleziona' : 'dobrze') : '**ŹLE**'} |`);
+    lines.push('## Całe obrazki', '', `Ten sam ekran, sam wierzchowiec, oglądany bez przerwy, także gdy gra rysuje scenę od nowa (co 7 sekund, jak po powrocie gracza na stronę). Krok jest odrobinę wolniejszy, żeby rozmijał się z ekranem. ${proof.length > 1 && proof.every(({ right }) => right) ? 'Próba udana: obie usterki zrobione umyślnie znalezione.' : '**Próba nieudana albo jeszcze nie zrobiona, więc wyniki się nie liczą.**'}`, '', '| Wariant | zdjęć ekranu | zmian obrazka | scena narysowana od nowa | nie cały obrazek | pusto | okno w połowie rysowania | wynik |', '|---|---|---|---|---|---|---|---|');
+    for (const one of wholes) lines.push(one.why ? `| ${one.variant} | ${one.why} | – | – | – | – | – | **ŹLE** |` : `| ${one.variant}${one.finds ? ' (usterka)' : ''} | ${one.grabs} | ${one.pictures} | ${one.anew} razy | ${one.flight ? 'nie sprawdza się' : one.torn} | ${one.empty} | ${one.flight ? 'nie sprawdza się' : one.drawing} | ${one.right ? (one.finds ? 'znaleziona' : 'dobrze') : '**ŹLE**'} |`);
+    const names = { drawing: (one) => `okno złapane w połowie rysowania, przecięte w wierszu ${one.row}, kolumnie ${one.column}: obrazki ${one.first + 1} (stał przed tym) i ${one.second + 1} (stanął po tym)`, rows: (one) => `dwa obrazki jeden nad drugim: do wiersza ${one.upto} obrazek ${one.first + 1}, niżej ${one.second + 1}`, columns: (one) => `dwa obrazki obok siebie: do kolumny ${one.upto} obrazek ${one.first + 1}, dalej ${one.second + 1}`, moved: (one) => `cały obrazek ${one.first + 1}, ale nie na swoim miejscu: o ${one.right} w prawo i ${one.down} w dół`, other: (one) => `najbliżej obrazka ${one.first + 1}, inne ${one.unlike} punktów w kolumnach ${one.left}–${one.right} i wierszach ${one.top}–${one.bottom}, najwięcej o ${one.most}` };
+    const odd = wholes.flatMap((one) => (one.odd ?? []).map((what) => `- ${one.variant}: ${names[what.kind](what)}; stało ${what.long} ms`));
+    if (odd.length > 0) lines.push('', 'Pierwsze z tych, które nie są całym obrazkiem (zdjęcia: `odd-*.ppm`):', '', ...odd);
     lines.push('');
   }
   if (tried.length > 0) lines.push('## Próba narzędzia', '', 'Usterki zrobione umyślnie. Gdy narzędzie którejś nie widzi, jego wyniki się nie liczą.', '', ...tried.map(({ name, told, seen }) => `- ${seen ? 'widzi' : '**NIE WIDZI**'}: ${name} (${told})`), '');
