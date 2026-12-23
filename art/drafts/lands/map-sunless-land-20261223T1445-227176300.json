@@ -1,0 +1,14 @@
+{
+  "id": "map-sunless-land",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, a wide wild land seen from high above at an angle, like the painted world map of an old strategy game, at night: a frozen underworld land in the deepest night without moon or stars: dim dark blue-grey snowfields almost as dark as the night, soft low snow ridges, a few small frozen lakes only a little darker than the snow, low cliffs of dark ice, dark spruces at the edges, a far row of dark peaks and a faint violet light along the top edge, the land itself is calm, open and low in contrast everywhere so that round icons can lie on it, no single big object in the middle, no roads, no paths, no buildings, no icons, no markers, the scene fills the whole canvas edge to edge, muted dark palette of very dark slate blues, blue-black and dull violet, no white, no bright snow, no text, no border, no frame, no people, no animals",
+  "style": "src/client/art/lands/sunless-land.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
