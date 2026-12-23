@@ -68,14 +68,14 @@ export function pictureAt(part, time) {
  */
 export const evenly = (frames, fps) => ({ at: Array.from({ length: frames }, (_, index) => (index * 1000) / fps), period: (frames * 1000) / fps });
 
-// Between two places something moved so passes in this share of its loop: at
-// once to the eye. (Steps of an animation's own timing Safari leaves to the
-// page's thread.)
-const HAIR = 1e-4;
-
 /**
  * The keyframes of an element that stands in each of `places` (transforms) for
- * as long and goes to the next at once, without end.
+ * as long and goes to the next at once, without end: the one it leaves and the
+ * one it comes to are at the very same moment, so there is nothing between
+ * them that a screen could show. (A ten-thousandth of the loop between them
+ * showed halves of two mounts about once in four hundred frames; and steps of
+ * an animation's own timing WebKit leaves to the page's thread, at three times
+ * the cost: measured 23.12.2026.)
  * @param {string[]} places
  * @returns {{ transform: string, offset: number }[]}
  */
@@ -83,11 +83,13 @@ export function stepsOf(places) {
   const steps = [{ transform: places[0], offset: 0 }];
   for (let index = 1; index < places.length; index += 1) {
     if (places[index] === places[index - 1]) continue;
-    steps.push({ transform: places[index - 1], offset: index / places.length - HAIR }, { transform: places[index], offset: index / places.length });
+    steps.push({ transform: places[index - 1], offset: index / places.length }, { transform: places[index], offset: index / places.length });
   }
   steps.push({ transform: places[places.length - 1], offset: 1 });
   return steps;
 }
+
+/** @typedef {{ fill: () => void, copy?: () => boolean, empty: () => void }} Held */
 
 /**
  * @param {HTMLElement} stage the scene
@@ -104,9 +106,9 @@ export function sceneClock(stage, anchor, phase) {
   let ahead = 0;
   /** @type {Animation | undefined} */
   let lead;
-  /** @type {Set<{ element: HTMLElement, steps: Keyframe[], period: number, lag: number, animation?: Animation }>} what the phone's graphics move, each `lag` ms ahead of the scene */
+  /** @type {Set<{ element: HTMLElement, steps: Keyframe[], first: string, period: number, lag: number, animation?: Animation }>} what the phone's graphics move, each `lag` ms ahead of the scene */
   const moved = new Set();
-  /** @type {Set<{ fill: () => void, empty: () => void }>} what holds a picture's memory only while it is seen (strip.js) */
+  /** @type {Set<Held>} what holds a picture's memory only while it is seen (strip.js) */
   const held = new Set();
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let leaving;
@@ -131,7 +133,6 @@ export function sceneClock(stage, anchor, phase) {
     const moving = seen && motionOn();
     now();
     clearTimeout(leaving);
-    const empty = () => held.forEach((one) => one.empty());
     if (seen) for (const one of held) one.fill();
     else if (document.hidden || !stage.isConnected) empty();
     else leaving = setTimeout(empty, KEPT);
@@ -139,11 +140,16 @@ export function sceneClock(stage, anchor, phase) {
       if (!moving) {
         one.animation?.cancel();
         one.animation = undefined;
+        if (!motionOn()) one.element.style.transform = one.first;
         continue;
       }
       one.animation ??= one.element.animate?.(one.steps, { duration: one.period, iterations: Infinity });
       if (one.animation && one.animation.startTime !== -ahead - one.lag) one.animation.startTime = -ahead - one.lag;
     }
+  }
+
+  function empty() {
+    for (const one of held) one.empty();
   }
 
   /** @param {Part} part @param {number} index */
@@ -219,21 +225,30 @@ export function sceneClock(stage, anchor, phase) {
      * @param {HTMLElement} element @param {string[]} places @param {number} fps @param {number} [lag]
      */
     move(element, places, fps, lag = 0) {
-      element.style.transform = places[0];
+      const period = (places.length * 1000) / fps;
+      // Where it stands now, for the frames until it is moved: the scene drawn
+      // anew goes on in the middle of a step.
+      const at = motionOn() ? Math.floor(((((now() + lag) % period) + period) % period) / (1000 / fps)) : 0;
+      element.style.transform = places[Math.min(at, places.length - 1)];
       if (places.every((place) => place === places[0])) return;
-      moved.add({ element, steps: stepsOf(places), period: (places.length * 1000) / fps, lag });
+      moved.add({ element, steps: stepsOf(places), first: places[0], period, lag });
       listen();
       if (running) settle();
     },
     /**
      * What holds much memory (a strip's canvas), filled while the scene is seen
-     * and emptied when it is not.
-     * @param {{ fill: () => void, empty: () => void }} one
+     * and emptied when it is not. One that can be the copy of another is full
+     * from the first, and emptied again should its scene not come to be seen.
+     * @param {Held} one
      */
     hold(one) {
       held.add(one);
       listen();
       if (running) settle();
+      else if (!document.hidden && one.copy?.()) {
+        clearTimeout(leaving);
+        leaving = setTimeout(empty, KEPT);
+      }
     },
     /** @param {(running: boolean) => void} watcher */
     watch(watcher) {

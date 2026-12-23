@@ -11,7 +11,11 @@
 // A canvas and not a picture, as the browser keeps a moving picture drawn in
 // the size of the screen's pixels, nine times as large on a phone. It is held
 // only while its scene is on the screen (scene-clock.js hold): a phone has
-// little room for canvases, and drawing one anew takes a moment.
+// little room for canvases, and drawing one anew takes a moment. The game draws
+// the scene anew whenever the character is fetched again (the player back at
+// the page, a hunt whose time was skipped), so a strip begins as the copy of
+// one like it that stands full: else the mount would be gone for a few frames
+// each time, until its pictures were here again.
 
 /**
  * A row (or, by `columns`, rows) of `frames` pictures, each shown
@@ -19,7 +23,7 @@
  * the reins over it. `coarse`: so many times smaller on the canvas, for what
  * is soft anyway (an aura's light).
  * @typedef {{ src: string | string[], frames: number, width: number, height: number, columns?: number, coarse?: number }} Pictures
- * @typedef {{ canvas: HTMLCanvasElement, fill: () => void, empty: () => void }} Strip
+ * @typedef {{ canvas: HTMLCanvasElement, fill: () => void, copy: () => boolean, empty: () => void }} Strip
  */
 
 // An older iPhone draws nothing on a canvas longer than this.
@@ -54,9 +58,13 @@ function load(src) {
   return image;
 }
 
+/** @type {Map<string, Set<HTMLCanvasElement>>} the canvases that stand full, by what is on them */
+const full = new Map();
+
 /**
  * The canvas for all the pictures: `fill` draws them on it once they are
- * here, `empty` lets go of its memory.
+ * here, `copy` at once from another that has them, if there is one, and
+ * `empty` lets go of its memory.
  * @param {Pictures} pictures
  * @returns {Strip}
  */
@@ -68,7 +76,12 @@ export function stripOf({ src, frames, width, height, columns = frames, coarse =
   canvas.width = 0;
   canvas.height = 0;
   Object.assign(canvas.style, { width: `${across * width}px`, height: `${down * height}px` });
+  const what = [src, frames, width, height, columns, coarse].join('|');
   let wanted = false;
+  const filled = () => {
+    if (!full.has(what)) full.set(what, new Set());
+    full.get(what)?.add(canvas);
+  };
   const draw = (/** @type {HTMLImageElement[]} */ images) => {
     if (!wanted) return;
     const [wide, tall] = [Math.ceil(width / coarse), Math.ceil(height / coarse)];
@@ -84,16 +97,30 @@ export function stripOf({ src, frames, width, height, columns = frames, coarse =
         context.drawImage(image, (index % columns) * from, Math.floor(index / columns) * high, from, high, (index % across) * own.wide, Math.floor(index / across) * own.tall, own.wide, own.tall);
       }
     }
+    filled();
+  };
+  const copy = () => {
+    const [like] = full.get(what) ?? [];
+    if (wanted || !like) return false;
+    canvas.width = like.width;
+    canvas.height = like.height;
+    canvas.getContext('2d')?.drawImage(like, 0, 0);
+    wanted = true;
+    filled();
+    return true;
   };
   return {
     canvas,
+    copy,
     fill() {
-      if (wanted) return;
+      if (wanted || copy()) return;
       wanted = true;
-      Promise.all([src].flat().map(load)).then(draw, () => {});
+      // Not here (no connection): it is tried again the next time.
+      Promise.all([src].flat().map(load)).then(draw, () => (wanted = false));
     },
     empty() {
       wanted = false;
+      full.get(what)?.delete(canvas);
       canvas.width = 0;
       canvas.height = 0;
     },
