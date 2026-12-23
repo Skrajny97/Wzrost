@@ -446,6 +446,12 @@ function checkReferences(data) {
   for (const cls of data.classes) if (!data['stat-points'].before.growth[cls.id]) errors.push(`stat-points.json: brakuje klasy "${cls.id}"`);
   statKeys('stat-points', 'texts', data['stat-points'].texts, { all: true });
 
+  // The strength of each form for the Moc (form-power.json): all of them, no
+  // other.
+  const powers = data['form-power'].forms;
+  for (const form of data.evolutions.evolutions) if (powers[form.id] === undefined) errors.push(`form-power.json: brakuje formy "${form.id}" (node tools/form-power.mjs --write)`);
+  for (const id of Object.keys(powers)) if (!data.evolutions.evolutions.some((form) => form.id === id)) errors.push(`form-power.json: nieznana forma "${id}"`);
+
   // What „Rozdaj według klasy” gives (`pointSpread`): ten parts, only of
   // stats its class or line lives by, so that every point acts in full.
   /** @param {string} file @param {string} id @param {Record<string, number> | undefined} spread @param {Set<string>} own */
@@ -455,12 +461,6 @@ function checkReferences(data) {
     if (sum !== 10) errors.push(`${file}: rozkład punktów ${id} ma ${sum} części zamiast 10`);
     for (const stat of Object.keys(spread)) if (!own.has(stat)) errors.push(`${file}: rozkład punktów ${id} daje "${stat}", którym ta postać nie żyje`);
   };
-  // The strength of each form for the Moc (form-power.json): all of them, no
-  // other.
-  const powers = data['form-power'].forms;
-  for (const form of data.evolutions.evolutions) if (powers[form.id] === undefined) errors.push(`form-power.json: brakuje formy "${form.id}" (node tools/form-power.mjs --write)`);
-  for (const id of Object.keys(powers)) if (!data.evolutions.evolutions.some((form) => form.id === id)) errors.push(`form-power.json: nieznana forma "${id}"`);
-
   for (const cls of data.classes) {
     statKeys('classes', cls.id, cls.baseStats, { all: true });
     statKeys('classes', cls.id, cls.growth);
