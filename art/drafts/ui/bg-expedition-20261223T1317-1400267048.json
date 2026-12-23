@@ -1,0 +1,14 @@
+{
+  "id": "bg-expedition",
+  "tool": "pixellab generate-image-v2",
+  "description": "the view out of the great stone gate of an old Slavic stronghold at night: the inner edges of a rounded arch of big weathered grey stones frame the picture at the left, right and top, an iron torch with a warm golden flame burns on each side, beyond the arch a pale winding road runs through a wide dark misty land of bogs and spruce forests towards low black hills on the horizon, five tiny golden lights of travellers' lanterns far away along the road, a faint teal glow behind the hills, a deep blue night sky with a few stars, calm dark empty ground in the lower middle with nothing on it, no people, no animals, no letters, tall vertical scene, pixel art scene background",
+  "style": "src/client/art/cosmetics/bg-camp.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
