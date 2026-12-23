@@ -234,6 +234,43 @@ export function gateChestPlan({ stage, level, classLevel }, content) {
   };
 }
 
+// The materials of a chest: `pieces` of the boss's land and `fine` of the
+// better ones.
+/**
+ * @param {{ pieces: number, fine: number }} counts
+ * @param {{ level: number, regionId: string }} place
+ * @param {ReturnType<typeof createRng>} rng
+ * @param {Content} content
+ */
+function drawnPieces({ pieces, fine }, { level, regionId }, rng, content) {
+  /** @type {Record<string, number>} */
+  let materials = {};
+  for (let piece = 0; piece < pieces; piece++) {
+    const key = landMaterial(regionId, level, rng, content);
+    if (key) materials = addCounts(materials, { [key]: 1 });
+  }
+  const weights = Object.entries(gateRarities(rules(content).fine, level));
+  for (let piece = 0; piece < fine; piece++) materials = addCounts(materials, { [stackKey(content.materials[0].id, rng.weighted(weights, ([, weight]) => weight)[0])]: 1 });
+  return materials;
+}
+
+// What a chest opened before 0.8.64 without an attack on its boss still
+// lacks (GATE_HALVES_SQL, src/server/guild-gate.js): the gold and the pieces
+// less the half it gave then, the odd one of each included, at the
+// character's level now; no item and no supplies, as the author chose. Of
+// no use from 4 January 2027 on, as the halves on the server.
+/**
+ * @param {{ stage: number, level: number, classLevel: number, boss: GateBoss, seed: unknown }} chest
+ * @param {Content} content
+ * @returns {ReturnType<typeof gateChest>}
+ */
+export function gateOtherHalf({ stage, level, classLevel, boss, seed }, content) {
+  const { gold, pieces, fine } = gateChestPlan({ stage, level, classLevel }, content);
+  const rest = (/** @type {number} */ whole) => Math.floor(whole / 2);
+  const { regionId } = content.areasById[boss.areaId];
+  return { gold: rest(gold), materials: drawnPieces({ pieces: rest(pieces), fine: rest(fine) }, { level, regionId }, createRng(`${seed}:half`), content), item: null, goods: emptyRewardGoods() };
+}
+
 // The chest of a fallen boss for a character as it is (gateChestPlan): the
 // gold; the pieces of its boss's land, as that land's fights leave them
 // (landMaterial); the better pieces by the weights of `fine`; an item of its
@@ -247,23 +284,16 @@ export function gateChestPlan({ stage, level, classLevel }, content) {
  */
 export function gateChest({ stage, level, classId, classLevel, wornSlots = [], boss, seed }, content) {
   const plan = gateChestPlan({ stage, level, classLevel }, content);
-  const { items, fine } = rules(content);
+  const { items } = rules(content);
   const rng = createRng(`${seed}:chest`);
   const area = content.areasById[boss.areaId];
   const roll = (/** @type {RarityStep[]} */ steps) => rng.weighted(Object.entries(gateRarities(steps, level)), ([, weight]) => weight)[0];
   const item = rng.chance(plan.itemChance)
     ? randomItem(level, rng, content, /** @type {any} */ ({ classId, maxClassLevel: classLevel, rarityId: roll(gateWeekly(stage, content) ? items.week : items.day), filled: new Set(wornSlots), area }))
     : null;
-  /** @type {Record<string, number>} */
-  let materials = {};
-  for (let piece = 0; piece < plan.pieces; piece++) {
-    const key = landMaterial(area.regionId, level, rng, content);
-    if (key) materials = addCounts(materials, { [key]: 1 });
-  }
-  for (let piece = 0; piece < plan.fine; piece++) materials = addCounts(materials, { [stackKey(content.materials[0].id, roll(fine))]: 1 });
   return {
     gold: plan.gold,
-    materials,
+    materials: drawnPieces(plan, { level, regionId: area.regionId }, rng, content),
     item,
     goods: rng.chance(plan.goodsChance) ? rewardGoods({ level, pieces: plan.goods, seed: `${seed}:chest` }, content) : emptyRewardGoods(),
   };
