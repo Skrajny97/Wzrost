@@ -38,8 +38,10 @@ describe('Moc', () => {
     // raise the Moc.
     assert.ok(gearPower(character, [plus('aurochs', 'strength')], content) > now);
     assert.ok(gearPower(character, [plus('spark', 'intellect')], content) > now);
-    // Mądrość gives a warrior mana, which no combat value of the Moc counts.
-    assert.equal(gearPower(character, [plus('leshy', 'wisdom')], content), now);
+    // Mądrość strengthens a warrior's blows a little, as a stat of another
+    // class, and gives it mana, which no combat value of the Moc counts.
+    const wise = gearPower(character, [plus('leshy', 'wisdom')], content);
+    assert.ok(wise > now && wise < gearPower(character, [plus('aurochs', 'strength')], content));
   });
 
   test('the verdict on an item goes by the change of the Moc alone, never "coś za coś" (1690 A)', () => {

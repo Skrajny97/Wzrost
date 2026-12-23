@@ -188,10 +188,11 @@ describe('Zasadzka (464)', () => {
     assert.equal(entry.fights[0].events[0].kind, 'ambush');
     assert.ok(creaturesFirst(entry.fights[0], entry.fights[0].enemiesView.map((enemy) => enemy.id)));
     // The threat estimate fights the same fights: it counts the ambush too.
-    // For the same one alone: with its companions none is lost there either
-    // way.
+    // For such ones alone, in four gears: with companions none is lost there
+    // either way.
     const without = { ...content, monstersById: { ...content.monstersById, sandman: { ...content.monstersById.sandman, ambush: false } } };
-    const lost = (game) => threatSamples({ character, equipped, areaId: 'heather-dunes', longest: 240 }, game).trips.reduce((sum, went) => sum + went.avoiding.filter((trip) => trip.faint).length, 0);
+    const alone = [0, 1, 2, 3].map((set) => playerOf('realistic', 'warrior', 130, content, set));
+    const lost = (game) => alone.reduce((all, one) => all + threatSamples({ character: one.character, equipped: one.equipped, areaId: 'heather-dunes', longest: 240 }, game).trips.reduce((sum, went) => sum + went.avoiding.filter((trip) => trip.faint).length, 0), 0);
     assert.ok(lost(content) > lost(without), `${lost(content)} / ${lost(without)}`);
   });
 });
