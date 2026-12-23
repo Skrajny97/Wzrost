@@ -76,8 +76,8 @@ describe('the Bractwa events in the engine', () => {
         ['herbalists-dew', 'Rosa z siedmiu łąk', 'Idź z nią na ostatnią łąkę'],
       ],
     );
-    assert.match(herbalists[0].outcome, new RegExp(`3 × ${herb.name}`));
-    assert.match(herbalists[1].outcome, /\+50 złota/);
+    assert.match(herbalists[0].outcome, new RegExp(`\\(3 × ${herb.name}, \\+15 `));
+    assert.match(herbalists[1].outcome, /\(\+50 złota\)/);
     assert.ok(herbalists.every((one) => !/[{}]/.test(one.outcome) && one.figure && one.art));
     assert.deepEqual(herbalists.map((one) => one.land), [content.regions[1].id, content.regions[0].id]);
     assert.deepEqual(bookOf(meetings, 'smiths', content).map((one) => one.id), ['smiths-ore']);

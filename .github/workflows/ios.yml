@@ -202,6 +202,12 @@ jobs:
         if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'arkusze' }}
         run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/SheetsTests
 
+      # Only by hand: whether WebKit shows the whole of a long strip.
+      - name: Paski klatek
+        timeout-minutes: 45
+        if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'paski' }}
+        run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/StripTests
+
       # Only by hand: the game added to the home screen from Safari.
       - name: Gra z ekranu początkowego
         timeout-minutes: 12
