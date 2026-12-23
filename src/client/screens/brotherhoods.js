@@ -126,7 +126,7 @@ export function mountGrounds(container, { params = {}, navigate = null } = {}) {
         ),
       ),
       groups.length === 0
-        ? systemPanel(t('Nie ma teraz stwora na łowy. Znajdziesz tu te, które już zdarzyło Ci się spotkać, a ich trofeum jeszcze nie masz.'))
+        ? systemPanel(t('Nie masz teraz na kogo polować. Znajdziesz tu stwory, które już znasz, ale nie masz jeszcze ich trofeów.'))
         : groups.map((group) =>
             h(
               'section',

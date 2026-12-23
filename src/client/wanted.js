@@ -60,20 +60,20 @@ function posterCard(poster, view, apply, label = null) {
   );
 }
 
-// Twoje listy gończe, a privilege of the brotherhoods' oak:
+// Wybrana kraina, a privilege of the brotherhoods' oak:
 // the land of the day's posters, each a tap; null without it.
 function landChoice(land, apply) {
   if (!land || land.lands.length === 0) return null;
   const pick = (id) => (event) =>
     withButton(event.currentTarget, async () => {
       apply(await call('POST', '/api/settlement/wanted/land', { land: id }));
-      if (!land.now) toast(t('Dzisiejsze listy zostają. Nowa kraina zacznie się jutro.'));
+      if (!land.now) toast(t('Dzisiejsze listy zostają. Nowa kraina będzie od jutra.'));
     });
   return h(
     'section',
     { class: 'oak-choice', 'aria-label': t('Kraina listów gończych') },
     h('h3', { class: 'section-title', text: t('Kraina listów gończych') }),
-    h('p', { class: 'muted small', text: land.now ? t('Nagroda zależy od miejsca z listu.') : t('Dzisiejsze listy już ruszyły, więc zmiana zadziała od jutra.') }),
+    h('p', { class: 'muted small', text: land.now ? t('Nagroda zależy od miejsca z listu.') : t('Dzisiejsze listy są już w użyciu, więc zmiana zadziała od jutra.') }),
     h(
       'div',
       { class: 'oak-choice-kinds' },

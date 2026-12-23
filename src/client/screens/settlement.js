@@ -475,7 +475,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       'section',
       { class: 'oak-choice', 'aria-label': t('Zlecenia po Twojemu') },
       h('h3', { class: 'section-title', text: t('Zlecenia po Twojemu') }),
-      h('p', { class: 'muted', text: now.size > 0 ? t('Nowe zlecenia proszą tylko o to, co tu zaznaczysz.') : t('Zaznacz, o co mają prosić nowe zlecenia.') }),
+      h('p', { class: 'muted', text: now.size > 0 ? t('W nowych zleceniach będzie tylko to, co tu zaznaczysz.') : t('Zaznacz, co chcesz oddawać w nowych zleceniach.') }),
       h(
         'div',
         { class: 'oak-choice-kinds' },

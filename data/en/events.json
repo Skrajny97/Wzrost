@@ -1884,7 +1884,7 @@
     },
     "smiths-anvil": {
       "title": "The Anvil in the River",
-      "text": "An anvil coated in green slime lies in the shallows of the river. A hammer with a lightning bolt is struck on its side. That is how the Smiths’ Ironworks marked its goods a hundred years ago.",
+      "text": "An anvil coated in green slime lies in the shallows of the river. Struck on its side are a hammer with a lightning bolt, the mark of the Smiths’ Ironworks, and a date from a hundred years ago.",
       "options": {
         "drag": {
           "label": "Drag it onto the bank",
@@ -1956,7 +1956,7 @@
     },
     "hunters-snares": {
       "title": "Snares on the Path",
-      "text": "Someone has set wire snares across a forest path, as thick as a fence. The hunters of the Watchtower never set snares where people walk.",
+      "text": "Someone has set wire snares across a forest path, one beside another. The hunters of the Watchtower never set snares where people walk.",
       "options": {
         "collect": {
           "label": "Gather up the snares",
@@ -2166,7 +2166,7 @@
     },
     "merchants-bill": {
       "title": "A Bill by the River",
-      "text": "A wet letter is drying on a stone by the river: a Merchants’ Company bill of exchange for a thousand gold pieces, signed by Sobiesława. The seal is real.",
+      "text": "A wet sheet of paper is drying on a stone by the river. It is a Merchants’ Company bill of exchange for a thousand gold pieces, signed by Sobiesława. The seal is real.",
       "options": {
         "return": {
           "label": "Return the bill to Sobiesława",
@@ -2177,7 +2177,7 @@
         "messenger": {
           "label": "Look for the messenger downstream",
           "outcome": {
-            "text": "Downstream you find the messenger, soaked through and searching the reeds. You hand him the letter and he nearly weeps with joy. At the Trading Post he tells everyone who will listen about you (+30 reputation with the Merchants' Company)."
+            "text": "Downstream you find the messenger, soaked through and searching the reeds. You hand him the bill and he nearly weeps with joy. At the Trading Post he tells everyone who will listen about you (+30 reputation with the Merchants' Company)."
           }
         },
         "leave": {
@@ -2214,7 +2214,7 @@
     },
     "merchants-first-caravan": {
       "title": "Sobiesława’s First Caravan",
-      "text": "A burned-out wagon stands by the road, Sobiesława’s name and a date thirty years old still visible on its side. Under a loose board you can see a purse embroidered with an amber scale.",
+      "text": "A burned-out wagon stands by the road, Sobiesława’s name and a date thirty years old still visible on its side. Under a loose board lies a purse embroidered with an amber scale.",
       "options": {
         "return": {
           "label": "Give the purse to Sobiesława",

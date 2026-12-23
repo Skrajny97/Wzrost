@@ -74,7 +74,7 @@
           "need": "Stronisława is to go to bed and somebody else to work in the Kitchen."
         },
         "socks": {
-          "says": "I made socks for my grandson, but he lives far away. When the wagon leaves, let Dzierżka take them.",
+          "says": "My son lives far away, and I've made socks for his little one. When the wagon leaves, let Dzierżka take them.",
           "thanks": "A letter came. The socks fit, and they say the little one eats whatever he's given. He gets it from me.",
           "need": "The wagon is to set out."
         }
@@ -145,7 +145,7 @@
         "choices": [
           {
             "you": "Give her the ring.",
-            "then": "That's mine! I've been looking for it for eight years. Wait, let me see if it still fits my finger.",
+            "then": "That's mine! I've been looking for it for so long. Wait, let me see if it still fits my finger.",
             "after": "Dobrochna wears her ring again. She takes it off to dig and hangs it on a nail by the entrance."
           },
           {
@@ -205,7 +205,7 @@
           {
             "you": "Carry the flour to the Settlement with Dzierżka.",
             "then": "On our backs? All right then, but I'm taking the heavier sack.",
-            "after": "The flour arrived on time and the mare had her rest. People in the Settlement still ask where you two lost the wagon."
+            "after": "The flour got there on time and the mare had a rest. In the Settlement they still ask where the wagon went."
           },
           {
             "you": "Call Twardosz to look at the horseshoe.",
@@ -231,7 +231,7 @@
           "thanks": "I made a whole pot of tea. Sit down while it's hot."
         },
         "beds": {
-          "says": "The beds need digging and my back hurts. Will you send somebody to the Herb Room to help me?",
+          "says": "The beds need digging and my back hurts. Will you send somebody to the Herb Room to help me? They needn't know anything about herbs.",
           "thanks": "All dug over. In a week I'll sow mint here.",
           "need": "Somebody who isn't a herbalist is to work a day in the Herb Room."
         },
@@ -618,7 +618,7 @@
       "lost": "And what do we sell here? Nothing? Then why am I standing here?",
       "glad": "Three people told me today that my prices are too high. And they all bought something.",
       "scene": {
-        "when": "It's Wojsław's birthday. On his table lies a parcel with no name on it, and in it an old cowbell.",
+        "when": "It's Wojsław's name day. On his table lies a parcel with no name on it, and in it an old cowbell.",
         "says": [
           "It's our cow's bell, the cow we fell out over. Only Przecław could have had it."
         ],
@@ -743,10 +743,10 @@
       "ways": [
         {
           "do": "Ask Pakosława",
-          "after": "She borrowed it yesterday. She gave back two right away, because she'd owed one since winter."
+          "after": "She borrowed it yesterday. She gave it back right away and added another, so that nobody would be cross."
         },
         {
-          "do": "Put somebody on guard for the night",
+          "do": "Let somebody keep watch at night",
           "after": "Nobody came in the night. In the morning the sack was back in its place."
         }
       ]
@@ -773,7 +773,7 @@
         },
         {
           "do": "Let the patient rest",
-          "after": "The patient is asleep, and nobody is waking them for now."
+          "after": "Asleep. Better not to wake them for now."
         }
       ]
     },
@@ -786,7 +786,7 @@
         },
         {
           "do": "Carry the water out in buckets",
-          "after": "The floor is dry, but everybody has wet boots."
+          "after": "In the end the water stopped. The floor is dry, but everybody has wet boots."
         }
       ]
     },
@@ -812,7 +812,7 @@
         },
         {
           "do": "Let them sleep it off by day",
-          "after": "They slept all day, and now they don't feel like sleeping at night."
+          "after": "They slept all day, so at night they didn't feel like sleeping."
         }
       ]
     },
@@ -979,7 +979,7 @@
       "gives": "Plenty of wood. Sometimes a herb you don't know yet.",
       "said": [
         "An oak felled by a storm lay in the forest. Nothing had to be cut down.",
-        "A bison was standing on the road and wouldn't move. It took half a day to go round.",
+        "A bison was standing on the path and wouldn't move. It took half a day to go round.",
         "Somebody had lost an axe in the forest. It came back with the wood, and Twardosz is already sharpening it.",
         "It rained all day. The wood will be dry in a week, the boots a little later.",
         "A beaver had made a neat pile of branches by the stream. Half of it was left for him."
@@ -1067,7 +1067,7 @@
     "green-feast": {
       "name": "Green Feast",
       "what": "You nail green branches over the doors.",
-      "gives": "For a week the Herb Room, the Drying Loft and the Granary give half as much again."
+      "gives": "For a week the Herb Room and the Drying Loft give half as much again."
     },
     "kupala-night": {
       "name": "Kupala Night",
@@ -1111,10 +1111,10 @@
       "where": "Combat, Exploration"
     },
     "own-posters": {
-      "name": "Your wanted posters",
+      "name": "A land of your choice",
       "text": "You choose the land of today's wanted posters.",
       "today": "3 posters from places the game chose",
-      "with": "3 posters from your land",
+      "with": "3 posters from the land you chose",
       "where": "Settlement"
     },
     "sure-trophy": {
@@ -1162,7 +1162,7 @@
     "double-scrap": {
       "name": "Double disassembly",
       "text": "Once a day an item you take apart gives twice as many parts.",
-      "today": "An epic level 120 sword: 14 parts",
+      "today": "An epic level 120 bow: 14 parts",
       "with": "28 parts",
       "where": "Camp, Disassembly Table"
     },
@@ -1238,7 +1238,7 @@
     },
     "generous-client": {
       "name": "Generous client",
-      "text": "About every fifth order pays double.",
+      "text": "For about every fifth order you get twice as much gold.",
       "today": "900 gold",
       "with": "1800 gold",
       "where": "Settlement, Order Board"

@@ -1142,7 +1142,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
       pieces ? t('Sztuka: {piece} zł · całość: {gold} zł', { piece: formatNumber(pieces.price), gold: formatNumber(offer.buyNow) }) : offer.fixed ? t('Cena: {gold} zł', { gold: formatNumber(offer.buyNow) }) : offer.bid ? t('Najwyższa oferta: {gold} zł', { gold: formatNumber(offer.bid) }) : t('Licytacja od {gold} zł', { gold: formatNumber(offer.startPrice) }),
       !offer.fixed && offer.buyNow && t('„Kup teraz”: {gold} zł', { gold: formatNumber(offer.buyNow) }),
       partly && t('Sprzedane: {count} z {listed} szt. za {gold} zł', { count: formatNumber(pieces.listed - goods.count), listed: formatNumber(pieces.listed), gold: formatNumber(pieces.takings) }),
-      offer.keep ? t('Wystawiane do skutku: bez kupca oferta przedłuży się sama.') : t('Koniec: {when} (za {time})', { when: untilText(offer.endsAt), time: left(offer.endsAt) }),
+      offer.keep ? t('Do skutku: gdy nikt nie kupi, oferta przedłuży się sama.') : t('Koniec: {when} (za {time})', { when: untilText(offer.endsAt), time: left(offer.endsAt) }),
     ].filter(Boolean);
     openSheet(
       goodsHead(goods, goods.kind === 'item' ? itemMeta(goods.item) : `${goodsMeta(goods)} · ${t('{count} szt.', { count: formatNumber(goods.count) })}`),

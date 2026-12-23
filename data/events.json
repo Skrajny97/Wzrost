@@ -3143,7 +3143,7 @@
       "art": "herbalists-ring",
       "scene": "land",
       "figure": { "left": 40, "bottom": 2, "height": 70 },
-      "text": "Na polanie wyrósł równy krąg grzybów. W środku zielarz z Ogrodu przytupuje w miejscu, jakby tańczył. „Nie mogę wyjść, nogi same mnie niosą! Wiesna mówiła, że kto wejdzie w czarci krąg, ten tańczy do świtu.”",
+      "text": "Na polanie wyrósł równy krąg grzybów. W środku zielarz z Ogrodu przytupuje w miejscu, jakby tańczył. „Nie mogę wyjść, nogi same mnie niosą! Wiesna mówiła, że kto wejdzie w czarci krąg, ten tańczy do świtu”.",
       "options": [
         {
           "id": "break",
@@ -3392,7 +3392,7 @@
       "art": "smiths-anvil",
       "scene": "land",
       "figure": { "left": 40, "bottom": 0, "height": 58 },
-      "text": "Na płyciźnie w rzece leży kowadło pokryte zielonym nalotem. Z boku wybito na nim młot z piorunem. Tak znaczono towar w Hucie Kowali sto lat temu.",
+      "text": "Na płyciźnie w rzece leży kowadło pokryte zielonym nalotem. Z boku wybito na nim młot z piorunem, znak Huty Kowali, i datę sprzed stu lat.",
       "options": [
         {
           "id": "drag",
@@ -3513,7 +3513,7 @@
       "art": "hunters-snares",
       "scene": "land",
       "figure": { "left": 40, "bottom": 0, "height": 56 },
-      "text": "Na leśnej ścieżce ktoś rozstawił wnyki z drutu, gęsto jak płot. Łowcy ze Strażnicy nigdy nie stawiają wnyków tam, gdzie chodzą ludzie.",
+      "text": "Na leśnej ścieżce ktoś rozstawił wnyki z drutu, jeden przy drugim. Łowcy ze Strażnicy nigdy nie stawiają wnyków tam, gdzie chodzą ludzie.",
       "options": [
         {
           "id": "collect",
@@ -3859,7 +3859,7 @@
       "art": "merchants-bill",
       "scene": "land",
       "figure": { "left": 40, "bottom": 2, "height": 54 },
-      "text": "Na kamieniu nad rzeką suszy się mokry list: weksel Kompanii Kupców na tysiąc sztuk złota, wystawiony przez Sobiesławę. Pieczęć jest prawdziwa.",
+      "text": "Na kamieniu nad rzeką suszy się mokra kartka. To weksel Kompanii Kupców na tysiąc sztuk złota, wystawiony przez Sobiesławę. Pieczęć jest prawdziwa.",
       "options": [
         {
           "id": "return",
@@ -3876,7 +3876,7 @@
           "label": "Poszukaj posłańca w dole rzeki",
           "outcome": {
             "kind": "reward",
-            "text": "W dole rzeki znajdujesz przemoczonego posłańca, który przeszukuje trzciny. Oddajesz mu list, a on o mało nie płacze ze szczęścia. W Faktorii opowiada o Tobie każdemu, kto chce słuchać (+30 reputacji u Kompanii Kupców).",
+            "text": "W dole rzeki znajdujesz przemoczonego posłańca, który przeszukuje trzciny. Oddajesz mu weksel, a on o mało nie płacze ze szczęścia. W Faktorii opowiada o Tobie każdemu, kto chce słuchać (+30 reputacji u Kompanii Kupców).",
             "reputation": { "merchants": 30 }
           }
         },
@@ -3938,7 +3938,7 @@
       "art": "merchants-first-caravan",
       "scene": "land",
       "figure": { "left": 36, "bottom": 0, "height": 72 },
-      "text": "Przy drodze stoi spalony wóz. Na jego burcie wciąż widać imię Sobiesławy i datę sprzed trzydziestu lat. Pod obluzowaną deską widać sakiewkę z wyszytą bursztynową wagą.",
+      "text": "Przy drodze stoi spalony wóz. Na jego burcie wciąż widać imię Sobiesławy i datę sprzed trzydziestu lat. Pod obluzowaną deską leży sakiewka z wyszytą bursztynową wagą.",
       "options": [
         {
           "id": "return",
