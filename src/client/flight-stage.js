@@ -54,6 +54,9 @@ function worker() {
   return asked;
 }
 
+/** `then` after so many frames of the page. @param {number} frames @param {() => void} then */
+const later = (frames, then) => void requestAnimationFrame(() => (frames > 1 ? later(frames - 1, then) : then()));
+
 /** @param {HTMLCanvasElement} canvas */
 function seesRed(canvas) {
   const context = h('canvas', { width: 4, height: 4 }).getContext('2d');
@@ -105,8 +108,13 @@ export function flyOn(clock, flown, { frames, fps, lag }, names, dark) {
     const state = () => ({ running: true, still: !motionOn() });
     taken.set(id, () => {
       if (!under.isConnected) return one.postMessage({ kind: 'land', id });
-      under.replaceWith(own.under);
-      if (own.over) over?.replaceWith(own.over);
+      // The canvas a worker has drawn on may come to the screen a frame or two
+      // after it says so: the page's own stays under it so long, or the mount
+      // was gone for a moment, now and then as the player came back.
+      const before = [under, over];
+      under.after(own.under);
+      if (own.over) over?.after(own.over);
+      later(3, () => before.forEach((canvas) => canvas?.remove()));
       ({ under, over } = own);
       clock.drop(part);
       painter = null;
