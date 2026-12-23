@@ -16,7 +16,7 @@ export const DATA_FILES = [
   'item-bases', 'affixes', 'monsters', 'regions', 'balance', 'texts', 'unlocks',
   'resources', 'buildings', 'camp', 'music', 'sounds', 'appearances', 'tutorial', 'materials', 'quests', 'skills', 'professions', 'animations', 'skins', 'chat', 'community',
   'events', 'encyclopedia', 'evolutions', 'gift-codes', 'settlement', 'towers', 'portals', 'guilds', 'cosmetics', 'news', 'fame',
-  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names',
+  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names', 'brotherhood-place', 'brotherhood-words',
 ];
 // Unlocks the code refers to by id.
 const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss'];
@@ -58,6 +58,83 @@ export function validateData(data = loadData()) {
     errors.push(...checkReferences({ ...data, regions: data.regions.filter((region) => !region.soon) }));
   }
   return errors;
+}
+
+// The brotherhoods' place (brotherhood-place.json): every hut of a known
+// brotherhood with its own master and a first room of its own, every person
+// in a known hut, with friends, quarrels and goods there are, nobody loving
+// and disliking the same good, and lists as long as the rooms' levels.
+function checkBrotherhoodPlace(errors, data) {
+  const place = data['brotherhood-place'];
+  const file = 'brotherhood-place.json';
+  uniqueIds(errors, file, place.rooms);
+  uniqueIds(errors, file, place.people);
+  const guilds = new Set(data.settlement.brotherhoods.map((one) => one.id));
+  const people = new Set(place.people.map((one) => one.id));
+  const huts = new Set(place.huts.map((one) => one.id));
+  const goods = new Set([...data.professions.herbs, ...data.professions.fish, ...data.professions.crops, ...data.professions.dishes, ...data.professions.potions, ...data.professions.minerals, ...data.resources].map((one) => one.id));
+  for (const hut of place.huts) {
+    if (!guilds.has(hut.brotherhood)) errors.push(`${file}: ${hut.id}: nieznane Bractwo "${hut.brotherhood}"`);
+    if (place.rooms.find((room) => room.id === hut.first)?.hut !== hut.id) errors.push(`${file}: ${hut.id}: pierwsza izba "${hut.first}" nie jest w tej chacie`);
+    if (!place.people.some((person) => person.id === hut.master && person.master && person.hut === hut.id)) errors.push(`${file}: ${hut.id}: brak mistrza "${hut.master}"`);
+  }
+  for (const room of place.rooms) {
+    if (!huts.has(room.hut)) errors.push(`${file}: ${room.id}: nieznana chata "${room.hut}"`);
+    if (room.kind && !(room.kind in place.worth)) errors.push(`${file}: ${room.id}: towar "${room.kind}" nie ma ceny w worth`);
+    if (!room.kind && !room.powers) errors.push(`${file}: ${room.id}: izba nic nie daje`);
+  }
+  for (const { brotherhood } of place.huts) if (!(place.oak.acorns[brotherhood]?.length > place.oak.leavesPerGuild) || place.oak.acorns[brotherhood].some((at, i, all) => i > 0 && at <= all[i - 1])) errors.push(`${file}: oak.acorns: konar "${brotherhood}" potrzebuje rosnącej listy dłuższej niż ${place.oak.leavesPerGuild}`);
+  for (const list of [place.work.minutes, place.work.places]) if (list.length !== place.levels) errors.push(`${file}: work: lista na ${list.length} poziomy zamiast ${place.levels}`);
+  for (const id of [...Object.keys(place.build.resources), ...Object.keys(place.wagon.timber)]) if (!data.resources.some((one) => one.id === id)) errors.push(`${file}: nieznany surowiec "${id}"`);
+  for (const id of Object.values(place.knows.professions)) if (!data.professions.professions.some((one) => one.id === id)) errors.push(`${file}: knows: nieznana Profesja "${id}"`);
+  for (const person of place.people) {
+    if (!huts.has(person.hut)) errors.push(`${file}: ${person.id}: nieznana chata "${person.hut}"`);
+    for (const id of [...person.friends, ...person.quarrels]) if (!people.has(id) || id === person.id) errors.push(`${file}: ${person.id}: nieznana osoba "${id}"`);
+    for (const id of [...person.loves, ...person.dislikes]) if (!goods.has(id)) errors.push(`${file}: ${person.id}: nieznany towar "${id}"`);
+    if (person.loves.some((id) => person.dislikes.includes(id))) errors.push(`${file}: ${person.id}: lubi i nie lubi tego samego`);
+    if (person.scenesAt.some((at, i) => at > place.hearts.most || (i > 0 && at <= person.scenesAt[i - 1]))) errors.push(`${file}: ${person.id}: scenesAt muszą rosnąć, najwyżej do ${place.hearts.most} serc`);
+    if (!place.rooms.some((room) => room.trades.includes(person.trade))) errors.push(`${file}: ${person.id}: zajęcie "${person.trade}" nie ma izby`);
+  }
+  // What people ask and say and what goes wrong speak of people, rooms and
+  // goods there are, and have their words; every sentence once.
+  const rooms = new Set(place.rooms.map((one) => one.id));
+  const words = data['brotherhood-words'];
+  const known = (where, ids, among, what) => { for (const id of ids.flat().filter(Boolean)) if (!among.has(id)) errors.push(`${file}: ${where}: ${what} "${id}"`); };
+  for (const person of place.people) {
+    const said = words.people[person.id];
+    known(person.id, Object.values(person.true ?? {}).flatMap((so) => [so.beside, so.here]), people, 'nieznana osoba');
+    known(person.id, [...Object.values(person.true ?? {}).flatMap((so) => [so.room, so.notIn, so.built]), person.quirk?.room], rooms, 'nieznana izba');
+    known(person.id, Object.keys(person.true ?? {}), new Set([...Object.keys(said ?? {}), ...Object.keys(said?.lines ?? {})]), 'nie ma takiego zdania');
+    for (const { id, need } of person.asks) {
+      known(`${person.id}: ${id}`, [need.goods?.key], goods, 'nieznany towar');
+      known(`${person.id}: ${id}`, [need.at?.person, need.without?.person, need.brings?.to, need.talk, need.company, need.together], people, 'nieznana osoba');
+      known(`${person.id}: ${id}`, [need.at?.room, need.without?.room, need.helper, need.relief, need.level?.room], rooms, 'nieznana izba');
+    }
+    if (person.asks.map((ask) => ask.id).join() !== Object.keys(said?.asks ?? {}).join()) errors.push(`${file}: ${person.id}: prośby nie zgadzają się z brotherhood-words.json`);
+    if (person.scenesAt.length > 0 && said?.scene?.choices.length !== 3) errors.push(`${file}: ${person.id}: scena bez trzech wyjść w brotherhood-words.json`);
+    known(person.id, (said?.scene?.choices ?? []).map((choice) => choice.speaker), people, 'nieznana osoba');
+  }
+  for (const trouble of place.troubles) {
+    known(trouble.id, [trouble.needs, trouble.person === 'anybody' ? null : trouble.person, ...trouble.ways.flatMap((way) => [way.who, way.quick])], people, 'nieznana osoba');
+    known(trouble.id, [trouble.rooms, ...trouble.ways.map((way) => (way.shut === 'here' ? null : way.shut))], rooms, 'nieznana izba');
+    known(trouble.id, trouble.ways.map((way) => way.goods?.key), goods, 'nieznany towar');
+    if (words.troubles[trouble.id]?.ways.length !== trouble.ways.length) errors.push(`${file}: kłopot "${trouble.id}": słowa w brotherhood-words.json mają inną liczbę wyjść`);
+  }
+  if (place.huts.flatMap((hut) => hut.ways.map((way) => way.id)).join() !== Object.keys(words.ways).join()) errors.push(`${file}: drogi chat nie zgadzają się z brotherhood-words.json`);
+  known('learning', place.learning.quick, people, 'nieznana osoba');
+  // The feasts and the oak's privileges have their words, and each boughs' privileges their acorns.
+  if (place.feasts.map((feast) => feast.id).join() !== Object.keys(words.feasts).join()) errors.push(`${file}: święta nie zgadzają się z brotherhood-words.json`);
+  if (place.oak.leaves.map((leaf) => leaf.id).join() !== Object.keys(words.leaves).join()) errors.push(`${file}: przywileje dębu nie zgadzają się z brotherhood-words.json`);
+  if (place.oak.leaves.filter((leaf) => leaf.brotherhood === 'joints').length !== place.oak.joints.length) errors.push(`${file}: wspólne przywileje dębu bez pary Bractw`);
+  known('oak', place.oak.leaves.map((leaf) => leaf.brotherhood), new Set(['joints', ...place.huts.map((hut) => hut.brotherhood)]), 'nieznany konar');
+  for (const person of place.people) for (const key of person.master ? ['starts', 'ends', 'sits'] : ['care', 'sits']) if (!words.people[person.id]?.[key]) errors.push(`brotherhood-words.json: ${person.id}: brak zdania „${key}”`);
+  known('standing', place.standing, new Set(place.rooms.flatMap((room) => Object.keys(room.powers ?? {}))), 'nieznana moc izby');
+  known('wagon.driver', place.wagon.driver.quick, people, 'nieznana osoba');
+  known('roads', place.roads.ways.flatMap((way) => way.trades), new Set(place.rooms.flatMap((room) => room.trades)), 'nieznane zajęcie');
+  if (place.roads.ways.map((way) => way.id).join() !== Object.keys(words.roads).join()) errors.push(`${file}: roads nie zgadzają się z brotherhood-words.json`);
+  if (Object.keys(words.troubles).length !== place.troubles.length) errors.push('brotherhood-words.json: słowa kłopotu, którego nie ma');
+  const sentences = Object.values(words.people).flatMap((one) => [...Object.values(one.lines ?? {}), one.tired, one.sick, one.lost, one.glad, one.sits, ...Object.values(one.asks).flatMap((ask) => [ask.says, ask.thanks])]).filter(Boolean);
+  for (const sentence of new Set(sentences)) if (sentences.indexOf(sentence) !== sentences.lastIndexOf(sentence)) errors.push(`brotherhood-words.json: to samo zdanie dwa razy: ${sentence}`);
 }
 
 // The lands being made (regions.json, `soon`): their places and trait are
@@ -367,6 +444,7 @@ function checkReferences(data) {
     if (!rarities.has(part.rarity)) errors.push(`materials.json: część ${part.id} ma nieznaną rzadkość "${part.rarity}"`);
   }
   // Every creature has one trophy (#343), with the icon of its old material.
+  checkBrotherhoodPlace(errors, data);
   const { trophies } = data.trophies;
   uniqueIds(errors, 'trophies', trophies);
   for (const trophy of trophies) {

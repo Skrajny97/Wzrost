@@ -165,6 +165,7 @@ import { arenaFight, claimArenaReward, getArena, getArenaDefence, rerollArenaRiv
 import { claimCardArenaReward, getCardArena, playCardArenaTurn, quickCardArena, redrawCardArena, rerollCardArena, startCardArenaMatch, surrenderCardArena } from './card-arena.js';
 import { claimTeamArenaReward, getTeamArena, getTeamArenaDefence, rerollTeamArena, teamArenaFight } from './team-arena.js';
 import { ascendAtEnchantress } from './ascension.js';
+import { aimPlace, answerAsk, brewAtPlace, buildPlace, careAtPlace, chooseAtPlace, chooseHutWay, cureAtPlace, feedPlace, gatherPlace, getOak, getPlace, giveAtPlace, keepAtOak, loadWagon, sendOnRoad, sendPerson, settleTrouble, supperAtPlace, takeAtOak, talkAtPlace, teachAtPlace, welcomeAtPlace } from './brotherhood-place.js';
 import { claimBrotherhoodChapter, getBrotherhoods, getHuntingGround, huntOnHuntingGround } from './brotherhoods.js';
 import { exchangeByContract, getContracts, orderByContract, sellByContract } from './contracts.js';
 import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, unequipCompanion, upgradeCompanionItem } from './settlement.js';
@@ -455,6 +456,29 @@ const routes = [
   ['POST', '/api/settlement/deliver', deliverSettlementOrder],
   ['POST', '/api/settlement/brotherhoods/reward', claimStandingReward],
   ['GET', '/api/brotherhoods', getBrotherhoods],
+  ['GET', '/api/brotherhoods/place', getPlace],
+  ['POST', '/api/brotherhoods/place/gather', gatherPlace],
+  ['POST', '/api/brotherhoods/place/feed', feedPlace],
+  ['POST', '/api/brotherhoods/place/send', sendPerson],
+  ['POST', '/api/brotherhoods/place/build', buildPlace],
+  ['POST', '/api/brotherhoods/place/aim', aimPlace],
+  ['POST', '/api/brotherhoods/place/wagon', loadWagon],
+  ['POST', '/api/brotherhoods/place/supper', supperAtPlace],
+  ['POST', '/api/brotherhoods/place/brew', brewAtPlace],
+  ['POST', '/api/brotherhoods/place/trouble', settleTrouble],
+  ['POST', '/api/brotherhoods/place/ask', answerAsk],
+  ['POST', '/api/brotherhoods/place/talk', talkAtPlace],
+  ['POST', '/api/brotherhoods/place/gift', giveAtPlace],
+  ['POST', '/api/brotherhoods/place/medicine', cureAtPlace],
+  ['POST', '/api/brotherhoods/place/scene', chooseAtPlace],
+  ['POST', '/api/brotherhoods/place/welcome', welcomeAtPlace],
+  ['POST', '/api/brotherhoods/place/road', sendOnRoad],
+  ['POST', '/api/brotherhoods/place/way', chooseHutWay],
+  ['POST', '/api/brotherhoods/place/teach', teachAtPlace],
+  ['POST', '/api/brotherhoods/place/care', careAtPlace],
+  ['GET', '/api/brotherhoods/place/oak', getOak],
+  ['POST', '/api/brotherhoods/place/leaf', takeAtOak],
+  ['POST', '/api/brotherhoods/place/feast', keepAtOak],
   ['POST', '/api/brotherhoods/chapter', claimBrotherhoodChapter],
   ['GET', '/api/brotherhoods/hunting-ground', getHuntingGround],
   ['POST', '/api/brotherhoods/hunting-ground', huntOnHuntingGround],

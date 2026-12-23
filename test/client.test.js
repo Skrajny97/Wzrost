@@ -208,6 +208,21 @@ test('every sprite on the list has its file at its size, and every class has its
     // The Teren Bractw (#366): a seat in each of its five looks (1798 A),
     // the Krąg Bractw and the Łowisko, on the glade.
     brotherhoods: (data('settlement').brotherhoodsModule?.glade?.places ?? []).flatMap((place) => (place.brotherhood ? [1, 2, 3, 4, 5].map((look) => `${place.brotherhood}-${look}`) : [place.id])),
+    // The Teren Bractw's open huts (brotherhood-place.json): each room at each
+    // level, each hut's roof at its three stages and its seal, everybody who lives
+    // there, the oak, its roots, the earth and the ground's bands.
+    'brotherhoods-huts': [
+      ...data('brotherhood-place').rooms.flatMap((room) => [1, 2, 3].map((level) => `room-${room.id}-${level}`)),
+      ...data('brotherhood-place').huts.flatMap((hut) => [1, 2, 3].map((stage) => `roof-${hut.id}-${stage}`)),
+      ...data('brotherhood-place').people.map((person) => `folk-${person.id}`),
+      ...data('brotherhood-place').huts.map((hut) => `seal-${hut.id}`),
+      ...data('brotherhood-place').people.filter((person) => !person.master).map((person) => `head-${person.id}`),
+      ...['house', 'you', 'wagon'].map((aim) => `sign-${aim}`), ...['food', 'tools', 'medicine'].map((store) => `store-${store}`), 'wagon', 'mare', 'well', 'signpost', 'folk-boy', 'folk-pedlar', 'guest-goat', 'guest-mouse',
+      // Under the oak: its own sheet with the leaves of each bough, the privileges, and the table of a feast.
+      'oak-acorn', 'oak-bare', 'feast-table', ...data('brotherhood-place').oak.leaves.map((leaf) => `perk-${leaf.id}`),
+      ...data('brotherhood-place').huts.flatMap(({ brotherhood }) => [`bough-${brotherhood}`, `tufts-${brotherhood}`, ...[1, 2, 3, 4, 5, 6].map((count) => `leaf-${brotherhood}-${count}`)]), 'bough-joints',
+      'oak', 'oak-roots', 'earth', 'ground-top', 'ground-plain', 'ground-ring', 'ground-end', 'ground-wide-top', 'ground-wide-plain',
+    ],
     'brotherhoods-board': data('settlement').brotherhoodsModule?.glade ? ['glade'] : [],
     // The masters' tales drawn (#504): each brotherhood's seal, the scroll
     // and each chapter's illustration, and the Kontrakty Kupców' pictures.

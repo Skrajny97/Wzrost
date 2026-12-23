@@ -723,7 +723,7 @@ const PARTS = {
       const grounds = Boolean(state.character.brotherhoodsWaiting);
       return [
         { id: 'osada', label: t('Osada'), icon: 'house', href: '#/osada', ready: Boolean(state.character.osadaWaiting), readyText: t('coś czeka') },
-        { id: 'bractwa', label: state.content.brotherhoodsGlade.name, icon: 'banner', href: GROUNDS, ready: grounds, readyText: t('nagroda czeka') },
+        { id: 'bractwa', label: state.content.brotherhoodsGlade.name, icon: 'banner', href: GROUNDS, ready: grounds, readyText: t('coś czeka') },
       ];
     }
     // [/Bractwa]

@@ -3621,6 +3621,169 @@ Przegląd całego kodu od 0.8.0 do 0.8.21 w czterech częściach: Wymiana, Targo
 - **Cztery od nowa** (3024–3027, przyjęte 22.12.2026 w miejsce odrzuconych 2980, 2983, 2995 i 2997): „Broda” wersja 2, „Pierwszy nóż” wersja 2, „Mgła” wersja 2 i „Kolacja” wersja 1. Wszystkie 28 rozdziałów ma teraz ilustrację.
 - Moduł nadal jest wyłączony w grze i na wersji testowej.
 
+## Bractwa: zarządzanie na co dzień (3340 i 3346 przyjęte, 22.12.2026, za flagą BROTHERHOODS)
+
+Po słowach autora „ja chcę Fallout Shelter z motywami Stardew Valley a nie na odwrót” sercem Terenu Bractw jest zarządzanie. Autor przyjął bez uwag opis (3340), plan budowy (3346) i film z etapu drugiego (3341). Budujemy w pięciu krokach: 1. dla kogo pracuje izba, sen, zapasy, nowa cena budowy i prosty wóz; 2. kłopoty i prośby; 3. handel wozem i drogi; 4. nauka, kierunki chat i izba pod opieką; 5. dąb i święta. Moduł zostaje wyłączony w grze i na wersji testowej, dopóki autor wyraźnie nie powie.
+
+1. **Dla kogo pracuje izba.** Dla domu, dla gracza albo na wóz. Rąk jest zawsze za mało na wszystko naraz.
+2. **Pełna izba pracuje dla domu,** dopóki gracz nie zbierze z niej towaru. Powód: ktoś, kto zagląda co dwa dni, bez tego dostaje 56% towaru gracza codziennego i zastaje listę obowiązków. Z tą zasadą dostaje 76%, a po dwóch tygodniach przerwy zastaje pełne zapasy domu. Gracz codzienny ma tyle samo co bez niej (własny model: `return-sim` w materiałach roboczych, nie pomiar z gry).
+3. **Zmęczony sam idzie spać na noc.** Gracz może położyć go wcześniej, ale nie musi. Powód: ludzie męczą się też wtedy, gdy gracza nie ma, więc inaczej każdy powrót zaczynałby się od układania ich do łóżek.
+4. **Pierwsza wizyta po trzech albo więcej dniach jest bez kłopotów.** Kłopot zdarza się zawsze dopiero po wejściu gracza, nigdy w czasie jego nieobecności, i zabiera najwyżej dzień pracy jednej izby.
+
+**Cztery zabezpieczenia przed nadużyciami.** Wchodzą razem z zasadami, a nie później:
+
+1. **Izba robi to, co postać zna w Profesji,** według poziomu tej Profesji, a nie poziomu postaci. Dziś kod patrzy na poziom postaci (`knownKeys` w `src/engine/brotherhood-place.js`), więc postać 120. poziomu bez Zielarstwa dostaje najrzadsze zioła. Dopóki towar losuje gra, to drobiazg. Gdy gracz go wybiera, taka postać staje się stałym źródłem rzadkich ziół, ryb i plonów na Targowisko.
+2. **Zmiana tego, co i dla kogo robi izba, liczy się od chwili zmiany.** To, co już powstało, zostaje takie, jakie było. Inaczej wystarczyłoby trzymać izby na towarze dla siebie i przestawiać je tuż przed zebraniem albo wybierać towar dopiero wtedy, gdy widać, co jest komu potrzebne.
+3. **Wóz bierze tylko to, co zrobiły izby,** nigdy towaru z plecaka ani ze Skrzyni Konta, a zapasów domu nie da się wyjąć. Kupcy co tydzień dają za coś więcej, więc wóz otwarty na wszystko byłby skupem bez dna, lepszym niż każdy inny w grze.
+4. **Rzadki klejnot z wozu i rzadkie znaleziska z dróg przychodzą raz w tygodniu na konto, a nie na postać.** Konto ma do pięciu postaci, a Skrzynia Konta przenosi między nimi wszystko od 20. poziomu, więc na postać byłoby ich pięć razy więcej za pięć krótkich wizyt.
+
+**Co sprawdzone i nie wymaga ograniczeń** (silnik gry, poziom 120, ceny gry; cen na Targowisku nie sprawdzano):
+
+- Kolejka Profesji: 24 godziny pracy jednej osoby w Zielarstwie są warte około 19 150 złota, a całe gotowe miejsce daje najwyżej 3600 na dobę.
+- Kilka postaci: cztery pierwsze, darmowe izby dają 1,3% dnia. Największy zysk z dodatkowych postaci to ich kolejki Profesji, a nie Teren Bractw.
+- Zamiana części na materiały Kontraktem wymiennym traci 92% wartości.
+
+**Cena i sens budowy (3346).** Przedtem budowa kosztowała według poziomu postaci (wszystkie prace: 209 tys. surowców na 20. poziomie, 1252 tys. na 120.), a w towarach zwracała się po ponad roku. Silna postać buduje więc słabej sześć razy taniej niż sobie, a „co budować dalej” nie było żadnym wyborem. Teraz cena zależy od tego, ile już zbudowano na polanie, a nie od poziomu postaci. Budowa numer n kosztuje 2 + 1,6 × (n − 1) dnia pracy jednej osoby, w jedzeniu i narzędziach z zapasów domu, do tego trochę drewna i kamienia. Gdy na budowę idzie czwarta część pracy, w modelu daje to 8 prac po miesiącu, 19 po trzech, a wszystkie 44 przed końcem roku, czyli przyjęte tempo. Zapasów domu nie da się przekazać innej postaci. Każdy poziom izby otwiera coś innego, np. Warsztat na trzecim poziomie dwie budowy naraz. Zmienia to dwa szczegóły przyjętego 3282: Sztolnia na pierwszym poziomie daje same kruszce, a budowa nie bierze już towaru z fachu swojej chaty.
+
+**Krok pierwszy w kodzie** (`src/engine/brotherhood-work.js`, `brotherhood-place.js`, `src/server/brotherhood-place.js`, `src/client/huts-view.js`, `huts-draw.js`). Szczegóły, których nie było w opisie:
+
+1. **Wszystko liczy się pełnymi godzinami,** więc zaglądanie co minutę i raz w tygodniu daje dokładnie to samo.
+2. **Nikt nie głoduje na rozkaz.** Po dobie bez jedzenia albo narzędzi izby, które je dają, pracują dla domu same, dopóki nie ma zapasu na dwa dni i na następną budowę. Bez tego miejsce mogło utknąć na zawsze: przybywało ludzi, Kuchnia nie nadążała, a na budowę niczego nie starczało. Test gra cztery miesiące graczem, który ustawia wszystko na chybił trafił.
+3. **Sen** trwa 20 godzin. Zmęczony kładzie się sam o 21 czasu UTC. Położenie go do łóżka przez gracza daje 3 punkty serca. Kto zajmie miejsce śpiącego albo budującego, wraca do swojej izby, gdy tamten wróci.
+4. **Towar do wyboru:** co tydzień trzy inne rzeczy, po jednej z prostszych, średnich i najtrudniejszych, które postać zna z Profesji. To, co izba już robi, zostaje do zmiany przez gracza.
+5. **Nowa izba** pracuje dla domu, dopóki gracz nie powie inaczej. Kantor kupuje dla domu to, czego jest najmniej, za 0,6 zwykłej wydajności. Mistrz w pierwszej izbie swojej chaty pracuje jak w swoim fachu.
+6. **Zapasy domu** rosną z każdą skończoną budową i zawsze mieszczą koszt następnej.
+7. **Wóz** rusza w poniedziałek o 5 czasu UTC, wraca po dobie i czeka z towarem, aż gracz go odbierze. Klejnot wymaga ładunku za trzy godziny eksploracji. Jedna postać na koncie naraz może mieć ustawiony klejnot.
+8. **Kuźnia na trzecim poziomie** daje do wyboru także części epickie. W planie było „wybierasz rzadkość części”, ale trzy zwykłe części i tak różnią się rzadkością.
+9. **Rysunki przyjęte bez uwag** (3347–3352, 22.12.2026): wóz, kobyła Dzierżki, jedzenie, narzędzia, leki i znak „dla domu”. „Dla Ciebie” to plecak ze Sklepu Systemu, a „na wóz” przyjęty obrazek Karawany (3001). Śpiący to głowy z przyjętych postaci, a drobne znaki nad izbami rysuje kod.
+10. **Liczby z prawdziwego silnika** (`tools/brotherhood-place-sim.mjs`, poziom 120, dwie minuty dziennie). Budowy: 9 po miesiącu, 19 po trzech, 34 po pół roku, wszystkie 44 przed końcem roku. Przywileje dębu w przyjętym tempie. Towar: 0,9% dnia po miesiącu, 2,3% po trzech, 3,6% po pół roku i 7% po roku, najwyżej 9%. Wcześniej przyjęte było 2 / 5 / 6–7%: w pierwszych miesiącach towaru jest mniej, bo część pracy idzie na dom i budowy.
+
+**Krok pierwszy przyjęty** (3355 i 3355-T, bez uwag, 22.12.2026), razem ze skromniejszym towarem w pierwszych miesiącach.
+
+**Krok drugi w kodzie: kłopoty i prośby** (`src/engine/brotherhood-life.js`, słowa w `data/brotherhood-words.json`, rysunek w `src/client/huts-life.js`). Wszystkie słowa przyjął autor (3358, 23.12.2026) i weszły bez zmian, z angielskimi obok. Szczegóły, których nie było w opisie:
+
+1. **Dwadzieścia kłopotów, około czterech w tygodniu.** Kłopot przychodzi przy pierwszym wejściu danego dnia (w połowie dni), nigdy dwa naraz, nigdy przed pierwszą budową ani na pierwszej wizycie po trzech dniach nieobecności. Następny taki sam wraca dopiero, gdy były już wszystkie, które mogą się tu zdarzyć. Dopóki kłopot czeka, jego izba stoi. Zostawiony sam sobie mija po dobie.
+2. **Wysłani ludzie** są zajęci do jutra (20 godzin), a kto zna się na tym najlepiej, tylko 8. Widać ich przy naprawie w izbie, w której coś się stało.
+3. **Choroba ma dzień na pomoc.** Zdania o chorobie mówi ktoś, kto jeszcze stoi. Dlatego człowiek najpierw źle się czuje w pracy: lek albo łóżko tego samego dnia stawia go na nogi. Bez nich nazajutrz leży z gorączką, trzy dni bez leku, dobę z lekiem.
+4. **Prośby:** trzy na osobę, od pierwszego, czwartego i siódmego serca, u mistrzów dwie, od pierwszego i piątego. Naraz czekają najwyżej trzy i nie przepadają. Nikt nie prosi o rzecz, której postać nie zna z Profesji, ani o to, co już jest zrobione. Spełniona prośba to 25 punktów serca.
+5. **Każde zdanie pada raz i tylko wtedy, gdy jest prawdziwe** (pole `true` osoby): „Uważaj, kopię” mówi Dobrochna w Sztolni, a nie w Kuchni. Kiedy nie ma nowego zdania, nie ma dymka.
+6. **Życzenie dnia bez słów:** nad głową jednej osoby widać rzecz, którą lubi i którą postać zna z Profesji. Podarowana tego dnia daje najwięcej (16 punktów).
+7. **Serca rosną od tego, co się dla kogoś robi:** prośba, lek, łóżko na czas, podarunek, pomoc przy kłopocie i nowe zdanie raz dziennie. Samo siedzenie z kimś (dwie osoby dziennie) usunięte. Na karcie osoby widać, ile brakuje do następnego serca: napełnia się od dołu na oczach gracza. Progi żołędzi na dębie obniżone o jedną piątą, żeby przywileje przychodziły w przyjętym tempie.
+8. **Słabości:** Gniewko robi w Kuźni połowę, dopóki gracz nie stanie przy nim, a Mikora co drugi raz daje inną miksturę, dopóki nie znajdzie się zeszyt.
+9. **Kogo przyjąć:** wolne łóżko to dwie osoby do wyboru pod dębem. Czekają, ile trzeba, a nieprzyjęta wraca po dwóch tygodniach. Łóżka liczą się dla całej polany, nie dla chaty: cztery na początek i po jednym na każdą pryczę w izbach do spania. Gdy mieszkają już wszyscy, kolejne łóżko służy tylko do spania i tak mówi opis budowy.
+10. **Sceny z wyborem** (dwanaście przyjętych, po jednej na osobę) otwierają się przy swoich sercach, jedna dziennie. Mistrzowie na razie tylko proszą. Ich siedem rozdziałów z `settlement.json` nie jest scenami polany.
+11. **Praca za kłopoty wyrównana:** minuta pracy daje o jedną dziesiątą więcej (11 / 15,4 / 22 minuty na dobę), jedzenie 0,66 i narzędzia 0,55 na minutę. Bez tego kłopoty, prośby i strach Gniewka spowalniały budowy prawie dwa razy.
+12. **Liczby z prawdziwego silnika** (`tools/brotherhood-place-sim.mjs`, poziom 120, dwie minuty dziennie): budowy 8 po miesiącu, 19 po trzech, 33 po pół roku, wszystkie 44 przed końcem dziewiątego miesiąca. Przywileje: 3 po 23 dniach, 6 po 71, 9 po 155, 16 po roku, wszystkie 30 po dwóch latach. Towar: 0,9% dnia po miesiącu, 2,3% po trzech, 4,3% po pół roku, 7% po roku, najwyżej 9,5%.
+13. **Rysunki:** wilk, domowik i kruk są z gry. Chłopiec, domokrążca, koza, mysz i studnia są nowe (czekają na ocenę autora). Mysz zmniejszona ręcznie o połowę, bo wyszła wielka jak pies. Ogień, wodę, pianę, piwo, krople, pszczoły, lód i zmorę rysuje kod, piksel po pikselu, jak iskry w Kuźni.
+
+**Krok trzeci w kodzie: wóz i drogi** (`src/engine/brotherhood-roads.js`, wóz w `brotherhood-work.js`, słowa w `data/brotherhood-words.json`). Szczegóły, których nie było w opisie:
+
+1. **Woźnica.** Nie ma go dwie doby, Dzierżki jedną. Gdy gracz nikogo nie wskaże, jedzie ostatni wybrany, potem Dzierżka, a potem ten, kogo najmniej brakuje w pracy. Mistrzowie nie jeżdżą. Gdy nikt nie ma wolnych rąk, ładunek czeka do następnego poniedziałku.
+2. **Droższy towar tygodnia:** o połowę więcej za jeden rodzaj, zawsze taki, który robi któraś ze stojących izb, nigdy złoto i co tydzień inny. Kantor na drugim poziomie pokazuje też następny tydzień.
+3. **Każdy towar jest na wozie coś wart:** godzina pracy to co najmniej 0,35 godziny eksploracji. Bez tego materiały ze Składu łowców dawały zero procent wozu, bo w skupie są najtańsze.
+4. **Drogi otwiera Skład łowców.** Poziom 2: dwie osoby razem, poziom 3: dwie drogi naraz. Droga trwa dobę i kosztuje cztery porcje na osobę. Wędzarnia na trzecim poziomie znosi koszt jedzenia, a Sztolnia na trzecim otwiera stary korytarz.
+5. **Co przynoszą:** las drewno, stara kopalnia kamień i rudę, jezioro jedzenie do domu, stary korytarz narzędzia. Drewna, kamienia i rudy nie robi żadna izba. Kto wraca znad jeziora, jest wypoczęty, z innych dróg wraca o jeden dzień bardziej zmęczony. Własny fach przynosi najwięcej, cudzy sześć dziesiątych, a dwoje przyjaciół trochę więcej. Jedzenie i narzędzia rosną z poziomem Składu łowców.
+6. **Rzadkie znalezisko** z lasu i spod ziemi to zioło albo klejnot tuż ponad tym, co postać zna z Profesji. Trafia się w co trzeciej, czwartej drodze, najwyżej raz w tygodniu na całe konto.
+7. **Gracz widzi obie strony naraz:** okno drogi i okno wozu pokazują, co przybędzie i czego przez ten czas ubędzie polanie, izba po izbie. Wyprawę zaczyna drogowskaz albo osoba przeniesiona na niego palcem.
+8. **Godziny próśb liczy zegar.** Przy okazji poprawiony błąd z kroku drugiego: samo częste zaglądanie przyspieszało prośby typu „pracujcie przez dobę razem”.
+9. **Liczby z prawdziwego silnika** (poziom 120, dwie minuty dziennie): budowy 7 po miesiącu, 22 po trzech, 41 po pół roku, wszystkie 44 po ośmiu miesiącach. Towar 0,6% dnia po miesiącu, 2,7% po trzech, 5,3% po pół roku, 7,3% po roku. Przywileje dębu: 3 po 25 dniach, 6 po 69, 9 po 171, 16 po 374, wszystkie 30 po 823.
+
+**Krok czwarty w kodzie: droga chaty, nauka u mistrza, izba pod opieką** (`src/engine/brotherhood-ways.js`, przyciski w `src/client/huts-view.js`). Osiem dróg (3366) i słowa (3367) czekają na ocenę autora. Szczegóły, których nie było w opisie:
+
+1. **Droga chaty** czeka, gdy stoją wszystkie cztery izby: znak nad dachem, dwie karty obok siebie i osobny przycisk „Wybierz na zawsze”. Szyld drogi zawiśnie na chacie, gdy autor przyjmie drogi i powstaną rysunki. Bez nich ekran działa tak samo.
+2. **Odrzucona droga to sprawa samych danych:** nazwa i słowa w `data/brotherhood-words.json`, działanie w `data/brotherhood-place.json`. Chata, której zostaje mniej niż dwie drogi, nie pyta o wybór, a kto wybrał usuniętą, wybiera jeszcze raz.
+3. **Dwie drogi jednej chaty dają podobnie dużo, ale komu innemu.** Pierwsza wersja była nierówna („Dobra stal” dawała prawie cztery razy tyle co „Głęboka sztolnia”), więc pięć opisów się zmieniło. Przy najlepszej grze na poziomie 120 dochodzi (w procentach dnia gry): Wielka kuchnia 0,49, Dalekie szlaki 0,78, Wielki targ 0,47, Karczma 0,42, Lecznica 0,46, Wielki ogród 0,45, Dobra stal 0,52, Głęboka sztolnia 0,42. Dalekie szlaki dają drewno, kamień i rudę, więc kto buduje Obóz, ma z nich do 1,4, a kto surowców nie potrzebuje, nic. Liczy to `node tools/brotherhood-place-sim.mjs 120 ways`, a test pilnuje, żeby żadna droga nie dawała dwa razy tyle co druga.
+4. **Sufit zostaje poniżej jednej dziesiątej dnia** (9,96% z najlepszą drogą w każdej chacie, 7,63% bez dróg), więc towar z izb jest o około jedną siódmą tańszy niż w kroku trzecim, a na wozie godzina pracy to co najmniej 0,3 godziny eksploracji.
+5. **Nauka** trwa 30 dni wspólnej pracy w pierwszej izbie mistrza. Gniewko uczy się dwa razy szybciej. Mistrz robi w tym czasie połowę i uczy jednej osoby naraz. Liczą się tylko godziny, w których pracują oboje. Drugi fach jest najwyżej jeden. Koniec nauki to dymek z sercem nad mistrzem.
+6. **Izba pod opieką** (dziesięć serc, osoba musi w niej pracować): zmęczony idzie spać od razu, a nie dopiero wieczorem, a gdy domowi kończy się to, co ta izba umie zrobić, pracuje dla domu. Ustawienie gracza wraca samo. Serce przy znaku izby mówi, że ktoś się nią opiekuje. Gdy opiekun pracuje gdzie indziej, izba czeka na jego powrót.
+7. **Lżejsza polana.** Rysunki modułu zapisane z paletą kolorów, bez zmiany ani jednego piksela: 531 kB zamiast 1386 kB. Światła lamp maluje się raz, obraz powiększa się raz na klatkę, a telefon, który nie nadąża, dostaje mniej klatek. Na telefonie sześć razy wolniejszym od komputera klatka kosztuje 23 ms zamiast 188, a polana pokazuje się po 1,8 s na zwykłym 4G, 5 s na słabym i 0,8 s przy następnym wejściu.
+8. **Liczby z prawdziwego silnika** (poziom 120, dwie minuty dziennie): budowy 7 po miesiącu, 23 po trzech, wszystkie 44 po pół roku. Towar 0,5% dnia po miesiącu, 2,3% po trzech, 5,5% po pół roku, 7,5% po roku. Przywileje dębu: 3 po 25 dniach, 6 po 69, 9 po 169, 16 po 395, wszystkie 30 po 839.
+
+**Krok piąty w kodzie: dąb i święta** (`src/engine/brotherhood-oak.js`, ekran w `src/client/huts-oak.js`). Działanie przywilejów poza polaną czeka: zmiany w nich (3369), święta (3370) i zdania przy stole (3371) ocenia autor. Do tego czasu wybrany przywilej tylko świeci na dębie. Szczegóły, których nie było w opisie:
+
+1. **Karta dębu** jest zrobiona według przyjętego obrazka: konary z liśćmi, świece za przywileje wspólne, a przy każdym przywileju, jak jest dziś i jak będzie. Otwiera ją stuknięcie dębu na polanie. Żołądź nad dębem i kropka przy jego znaku obok pieczęci mówią, że coś czeka. Oba miejsca pokazują ten sam żołądź z PixelLab (`oak-acorn`).
+2. **Jeden żołądź to jeden przywilej, wybrany na zawsze.** Na konarze idzie się od dołu, osobno po lewej i po prawej stronie. Wspólny przywilej bierze żołądź jednego z dwóch Bractw. Gra sama tak rozlicza żołędzie, żeby wszystkie trzydzieści dało się zdobyć w każdej kolejności. Przywilej usunięty z danych oddaje swój żołądź.
+3. **Konar rośnie** od serc ludzi z jego chaty, budów, scen i świąt, a nie od reputacji, jak było w pierwszym opisie. Dlatego zdanie o tym, od czego rośnie, jest nowe.
+4. **Święto** zapowiada się tydzień wcześniej. Stół kosztuje jedzenie całego domu na cztery dni, więc na początku trzeba na niego nastawić izby. Nakryć go można w każdym z siedmiu dni, raz w roku. Tego wieczoru nikt nie pracuje (dziesięć godzin), a na polanie widać wszystkich przy stole i ogniu.
+5. **Miejsce obok jednej osoby** daje jej 25 punktów serca i jej zdanie, każde tylko raz. Każde święto daje też wszystkim konarom po 40.
+6. **Osiem różnych skutków,** każdy przez tydzień, jeśli nie jest od razu: Gromnice bez kłopotów i chorób, Jare Gody wypoczynek i dwa dni pracy dłużej, Zielone Gody Zielnik, Suszarnia i Spichlerz o połowę więcej, Święto Peruna praca o jedną piątą szybsza, Dożynki najbliższy wóz o jedną czwartą więcej, Dziady po 20 punktów serca u każdego, Szczodre Gody po dwie godziny pracy każdego w towarze jego fachu. W Noc Kupały dwie wskazane osoby zostają przyjaciółmi: lepiej pracują razem i więcej przynoszą z dróg. Nie da się tak pogodzić pokłóconych, bo o ich kłótni mówią zdania i sceny.
+7. **Święto odrzucone przez autora to sprawa samych danych,** jak droga chaty.
+8. **Wielkość przywilejów policzona od nowa** (silnik 0.8.62, poziomy 50, 120 i 300). Wcześniejszy rachunek dla dwóch potraw był za niski: druga potrawa na złoto dawałaby 15% dnia na 120. poziomie i 32% na 300. Z tego powodu poszły do autora zmiany 3369. Po wejściu nowego balansu trzeba policzyć jeszcze raz.
+9. **Tempo** (poziom 120, dwie minuty dziennie): 3 przywileje po 25 dniach, 6 po 73, 9 po 165, 16 po 361, wszystkie 30 po 751.
+
+## Bractwa: przekazanie modułu, od ocen autora do „włącz” (23.12.2026)
+
+**Nic z tego nie włącza się bez jasnego słowa autora.** Kod polany (kroki od pierwszego do piątego) stoi na gałęzi roboczej za flagą `BROTHERHOODS`. Ta strona mówi, co zrobić z odpowiedziami, co przełącza flaga i co trzeba zrobić w dniu, w którym autor powie „włącz”.
+
+### Kolejność odpowiedzi autora
+
+Odpowiedzi można brać w tej kolejności, bo późniejsze rysunki i testy zależą od wcześniejszych. Uwaga do wcześniejszego kroku ma pierwszeństwo przed późniejszym.
+
+1. **3361 i 3362** (krok drugi, chłopiec, domokrążca, koza, mysz, studnia): odrzucony rysunek idzie od nowa do PixelLab, a plik wymienia się pod tą samą nazwą w `src/client/art/brotherhoods-huts/`.
+2. **3363, 3367, 3371** (zdania z dróg, mistrzów i opieki oraz przy stole): zmiana w `data/brotherhood-words.json` i od razu w `data/en/brotherhood-words.json`.
+3. **3365 i 3368** (wygląd kroku trzeciego i czwartego): zmiana w `src/client/huts-view.js` i `huts-draw.js`.
+4. **3366** (osiem dróg chat): droga odrzucona znika z obu plików danych. Chata z jedną drogą o nic nie pyta, więc potrzebna jest druga. Potem zamawia się znaki przyjętych dróg (gałąź `ccr-brac-art-ways`). Gra sama zawiesi je na chatach, gdy pliki `way-<droga>.png` dojdą do listy w `src/client/art.js`. Na koniec `node tools/brotherhood-place-sim.mjs 120 ways`: żadna droga nie może dawać dwa razy tyle co druga, a całość ma zostać poniżej jednej dziesiątej dnia.
+5. **3370** (osiem świąt): odrzucone znika z obu plików danych. Potem znaki przyjętych świąt (gałąź `ccr-brac-art-feasts`), pliki `feast-<święto>.png`.
+6. **3378** (krok piąty na ekranie).
+7. **3369 A do H** (zmienione przywileje) na końcu, bo dotyczą reszty gry. Tekst zmienia się w `leaves` w `data/brotherhood-words.json` i po angielsku.
+
+**Dane poprawia się od teraz wprost w plikach JSON.** Skrypty, którymi powstały, były robocze i nie ma ich w repozytorium.
+
+### Co przełącza flaga `BROTHERHOODS`
+
+Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na wersji testowej. Działa tylko razem z `SETTLEMENT`. Włączona zmienia naraz:
+
+- **Świat i Teren Bractw.** Zakładka Osady staje się Światem z dwoma kwadratami, a Teren Bractw to polana z chatami (`/api/brotherhoods/place…`, tabela `brotherhood_places`).
+- **Panel „Akceptacja Bractw”** z nagrodą za stopień zostaje w Osadzie jak dziś, a jego kropka świeci przy Osadzie. Przez chwilę flaga przenosiła go na ekrany siedzib, do których z nowej polany nic już nie prowadzi, więc nagrody nie dałoby się odebrać (poprawione 23.12.2026).
+- **Kropka przy Terenie Bractw** świeci przed pierwszą wizytą, a potem, gdy na polanie coś czeka: kłopot, podziękowanie, żołądź, pełna izba, wóz albo ktoś z powrotem z drogi, i w dni święta, którego jeszcze nie było (`waitsFrom` w `src/engine/brotherhood-oak.js`).
+- **Stary moduł:** stopnie Brat i Mistrz, rangi, dary i opowieści mistrzów, Kontrakty Kupców, tytuły w Osiągnięciach. Dąb zastępuje stopnie, rangi, dary i Kontrakty.
+- **Trofea:** stwory zostawiają trofea, Encyklopedia ma ich zakładkę, a Sala trofeów liczy trofea zamiast całych rodzin (1871 A; 3369 E pyta autora, czy zostaje przy rodzinach). Do tego Łowisko.
+- **24 zdarzenia Bractw na wyprawach** (1810 A), które są na razie tylko na gałęzi roboczej.
+- **Aplikacja na iPhone’a:** `tools/ios-client.mjs` wycina wyłączony moduł z paczki i sam go przywraca, gdy flaga jest włączona.
+
+### Do zrobienia przed włączeniem
+
+1. **Poczekać na wydanie z nowym balansem** i dopiero na nim oprzeć gałąź. Od 23.12.2026 moduł jest też na gałęzi roboczej, za wyłączoną flagą.
+2. **Policzyć przywileje od nowa:** `node tools/brotherhood-oak-worth.mjs`. Założenia, których silnik nie mierzy, są opisane na początku pliku. Suma po roku ma być blisko 15% dnia. Dziś, po 3369 A do H, wychodzi około 23% przy najlepszej kolejności wybierania i 16% przy losowej, razem z towarem polany.
+3. **Zbudować działanie przywilejów w reszcie gry,** każdy tam, gdzie mówi lista w raporcie do 3369. Dwie zasady: „Twoje listy gończe” płacą według wybranej krainy, a przy „Oszczędnym kowalu” rozbiórka nie oddaje więcej części, niż przedmiot kosztował.
+4. **W tym samym kroku usunąć** Brata i Mistrza, rangi, dary i Kontrakty (`merchant-contracts.js`, `contracts.js`, `ranks`, `rewards` i `perks` w `brotherhoodsModule`) razem z ich testami.
+5. **Narrator.** Przyjęta kwestia pierwszego wejścia (2619 i 2621) mówi: „Gdy przy siedzibie zaświeci kropka, mistrz ma dla Ciebie nowy rozdział”. To już nieprawda. Potrzebny jest nowy tekst, zgoda autora na polski i nowe nagrania.
+6. **Pierwsza wizyta.** Polana nie ma samouczka. Trzeba ją przejść nową postacią z 20. poziomem, na telefonie i na komputerze.
+7. **FAQ:** wpis o Terenie Bractw, po polsku i po angielsku.
+
+**Pytania do autora, na które nie ma odpowiedzi:**
+
+- **Łowisko.** Skąd się na nie wchodzi, skoro na nowej polanie go nie ma? Propozycja: jako jeszcze jedna droga przy drogowskazie, tylko dla gracza.
+- **Opowieści mistrzów** (28 rozdziałów z ilustracjami, dziś w starym module). Zostają w jakiejś postaci, czy wypadają?
+- **Zdarzenia Bractw na wyprawach.** Dają reputację i trafiały do Księgi Bractw. Czy zostają bez Księgi?
+
+### W dniu, w którym autor powie „włącz”
+
+1. **Najpierw wersja testowa:** `"BROTHERHOODS": "on"` w `vars` środowiska `test` w `wrangler.jsonc`, i dopiero po słowie autora w `vars` gry. Każde z tych słów to osobna zgoda.
+2. **Migracja 0280** zakłada pustą tabelę `brotherhood_places`. Wchodzi sama z pierwszym wdrożeniem gałęzi, także przy wyłączonej fladze, i niczego nie zmienia w danych graczy. Numer jest niższy od 0290 i 0291, które już są w grze, ale Cloudflare wykonuje każdą migrację, której jeszcze nie było. Miejsce postaci powstaje przy jej pierwszym wejściu na polanę.
+3. **Gracze z reputacją.** Nikt niczego nie traci: reputacja zostaje. Stopień w Bractwie daje na start serca jego mistrza (Znajomy 1, Stały klient 3, Zaufany 4, Przyjaciel 5), a od Stałego klienta także pierwszy żołądź na konarze tego Bractwa.
+4. **Ślady starego modułu.** Według tych zapisów flaga nie była włączona ani w grze, ani na wersji testowej, więc nikt nie powinien mieć stopnia Brat albo Mistrz, darów ani Kontraktów. Danych graczy nie sprawdzano. Przed włączeniem trzeba to sprawdzić jednym zapytaniem: ile postaci ma w `settlement` pola `masters` albo `meetings`, i ile ma w `rewarded` liczbę większą niż 4. Zero oznacza, że nic nie trzeba robić. Inaczej pola zostają w spokoju, bo po usunięciu starego modułu nic ich nie czyta, a wydane nagrody zostają u graczy.
+5. **Testy:** pełny zestaw, `tools/layout-check.cjs`, `tools/first-steps.cjs` i jedno przejście polany palcem.
+6. **Wyłączenie z powrotem** to ta sama flaga. Miejsca postaci zostają w tabeli i wracają po ponownym włączeniu, a godziny z przerwy policzą się najwyżej za ostatnie 21 dni (`work.countDays`).
+7. **Aplikacje.** Android bierze stronę z sieci, więc nie potrzebuje nowej wersji. Na iPhonie moduł dochodzi do paczki, więc trzeba sprawdzić, czy nie wymaga to ponownej oceny Apple.
+8. **„Co nowego?”** jako większa zmiana, z obrazkiem `art/squares/world-brotherhoods` (trzeba go dopisać do `arts` w `data/news.json`). Szkic poniżej autor może poprawić przed publikacją.
+
+> **Teren Bractw**
+> - Za Rozstajami stoją cztery chaty, a w nich mieszkają i pracują ludzie Bractw. Wejdziesz tam od 20. poziomu, z zakładki Świat.
+> - Ty decydujesz, kto gdzie pracuje i dla kogo: dla domu, dla Ciebie albo na wóz Kupców.
+> - Każdy ma swoje prośby, kłopoty i ulubione podarunki. Im bardziej ludzie Cię lubią, tym szybciej rośnie dąb.
+> - Za żołędzie z dębu wybierasz przywileje, które działają w całej grze.
+> - Osiem razy w roku na polanie jest święto. Najbliższe zapowie dąb.
+> - Twoje stopnie w Bractwach liczą się na start.
+
+> **Brotherhood Grounds**
+> - Beyond the Crossroads stand four huts where the people of the Brotherhoods live and work. You can go there from level 20, from the World tab.
+> - You decide who works where and for whom: for the house, for you or for the Merchants' wagon.
+> - Everybody has their own requests, troubles and favourite gifts. The more they like you, the faster the oak grows.
+> - For the oak's acorns you choose privileges that work in the whole game.
+> - Eight times a year there is a feast on the glade. The oak tells you of the next one.
+> - Your standings with the Brotherhoods count at the start.
+
 ## Towarzysze w strojach form: kod na gałęzi roboczej, męskie formy trzeciego, czwartego i piątego etapu na ocenie (#371, 2421–2465, 19.12.2026)
 
 - **Męskie formy na ocenie.** Trzeci etap 2421–2435, czwarty 2436–2450, piąty 2451–2465: po dwie wersje każdej formy z PixelLab. Z czterech wersji odpadły te, w których hełm zasłania twarz albo broń lub skrzydła są ucięte na brzegu.

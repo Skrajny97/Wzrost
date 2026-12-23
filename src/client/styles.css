@@ -16872,6 +16872,1233 @@ button.farm-plot {
   line-height: 1.4;
 }
 
+/* The four huts cut open (huts-view.js): the picture under the finger, the
+   canvas always in sight in it, and the rooms' unseen buttons over it. */
+.huts-board {
+  position: relative;
+  margin: 0 auto;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: #0c120b;
+  box-sizing: content-box;
+  max-width: 100%;
+  scrollbar-width: none;
+}
+
+/* The picture reaches down to the menu, so the page itself does not scroll. */
+.screen--game:has(.huts-board) {
+  gap: 10px;
+  padding-bottom: calc(var(--nav-height) + 4px + env(safe-area-inset-bottom));
+}
+
+:root[data-layout='desktop'] .screen--game:has(.huts-board) {
+  max-width: 1400px;
+  padding-bottom: 10px;
+}
+
+.huts-board::-webkit-scrollbar {
+  display: none;
+}
+
+.huts-world {
+  position: relative;
+}
+
+.huts-canvas {
+  position: sticky;
+  top: 0;
+  display: block;
+  width: 100%;
+}
+
+.huts-over {
+  position: absolute;
+  inset: 0;
+}
+
+.huts-room {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.huts-room:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+.huts-board--carrying,
+.huts-board--carrying .huts-room {
+  cursor: grabbing;
+}
+
+/* A finger resting on a person carries them; nothing of the page is
+   selected or called up under it. */
+.huts-board {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.huts-people,
+.huts-places {
+  display: grid;
+  gap: 8px;
+}
+
+.huts-people {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+}
+
+.huts-person {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border: 1px solid var(--bark-line);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.huts-person img,
+.huts-person-head img {
+  height: 88px;
+  width: auto;
+}
+
+.huts-person-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.huts-places {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.huts-place-choice {
+  display: grid;
+  gap: 1px;
+  padding: 9px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.huts-place-choice span {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.huts-place-choice.is-good {
+  border-color: var(--gold);
+}
+
+.huts-place-choice.is-good span {
+  color: var(--gold);
+}
+
+.huts-place-choice.is-bad span {
+  color: #ff9a84;
+}
+
+.huts-build {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 7px;
+}
+
+.huts-build .section-title,
+.huts-build p {
+  margin: 0;
+}
+
+.huts-costs {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.huts-costs li {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.huts-costs img {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.huts-cost-count {
+  font-family: var(--font-system);
+  font-variant-numeric: tabular-nums;
+}
+
+.huts-costs .is-short .huts-cost-count {
+  color: #ff9a84;
+}
+
+.huts-plus {
+  position: absolute;
+  z-index: 1;
+  font: 700 20px/1 var(--font-system);
+  color: #ffe08a;
+  text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 0 7px #000;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: huts-plus 1.1s ease-out both;
+}
+
+@keyframes huts-plus {
+  60% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translate(-50%, -170%);
+  }
+}
+
+.calm .huts-plus {
+  animation: none;
+}
+
+.huts-stores {
+  display: flex;
+  gap: 2px 6px;
+  align-items: center;
+  margin: 0 0 6px;
+  min-height: 38px;
+}
+
+.huts-stores .huts-seals {
+  margin: 0 0 0 auto;
+}
+
+/* The board with the one button over its foot. */
+.huts-frame {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.huts-all {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  z-index: 3;
+  width: auto;
+  min-height: 38px;
+  padding: 6px 18px;
+  transform: translateX(-50%);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+}
+
+/* On a computer it stands over the picture, at the end of the stores' row. */
+.huts-frame:has(.huts-board--wide) .huts-all {
+  bottom: calc(100% + 8px);
+  left: auto;
+  right: 0;
+  transform: none;
+  box-shadow: none;
+}
+
+.huts-all[hidden] {
+  display: none;
+}
+
+.huts-store {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 38px;
+  padding: 0 6px 0 2px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-system);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.huts-store:hover {
+  border-color: var(--bark-line);
+}
+
+.huts-store.is-low span,
+.huts-house-row.is-low .section-title {
+  color: #ff9a84;
+}
+
+.huts-all {
+  margin-left: auto;
+}
+
+.huts-work,
+.huts-house {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.huts-work .section-title,
+.huts-house .section-title,
+.huts-house p {
+  margin: 0;
+}
+
+.huts-asks {
+  margin: 0;
+  color: var(--gold);
+}
+
+.huts-aims {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.huts-aim,
+.huts-offer {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 6px;
+  border: 1px solid var(--bark-line);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+}
+
+.huts-aim.is-on,
+.huts-offer.is-on,
+.huts-builder.is-on {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.14);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.huts-aim-gives,
+.huts-offer-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 13px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.huts-offers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.huts-offer-name {
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.huts-cargo {
+  display: grid;
+  gap: 8px;
+}
+
+.huts-aim--row {
+  grid-template-columns: 1fr auto;
+  justify-items: start;
+  align-items: center;
+  padding: 10px 12px;
+  text-align: left;
+}
+
+.huts-goods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.huts-good {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-system);
+  font-variant-numeric: tabular-nums;
+}
+
+.huts-good img {
+  width: 24px;
+  height: 24px;
+}
+
+.huts-house-row {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.huts-opened {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0 0 0 18px;
+  color: var(--text-muted);
+}
+
+.huts-builders {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px;
+}
+
+/* With a mouse all the faces stand at once. */
+@media (min-width: 900px) {
+  .huts-builders {
+    flex-wrap: wrap;
+  }
+}
+
+.huts-builder {
+  flex: none;
+  display: grid;
+  place-items: end center;
+  width: 58px;
+  height: 74px;
+  padding: 4px;
+  border: 1px solid var(--bark-line);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+
+.huts-builder img {
+  height: 62px;
+  width: auto;
+}
+
+.huts-build .huts-label {
+  color: var(--text-muted);
+}
+
+.huts-heading {
+  align-items: center;
+}
+
+.huts-seals {
+  display: flex;
+  gap: 4px;
+}
+
+.huts-seals[hidden] {
+  display: none;
+}
+
+.huts-seal {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0.5;
+  cursor: pointer;
+}
+
+.huts-seal.is-on {
+  opacity: 1;
+}
+
+.huts-seal img {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+/* Drawn at 32 × 32, where the seals are 40 × 40: as large as they in its own
+   pixels. */
+.huts-seal[data-hut='oak'] img {
+  box-sizing: border-box;
+  padding: 10%;
+}
+
+/* On the narrower phones the seals, the oak's among them, and the stores
+   share one row; on the narrowest the oak has none. */
+@media (max-width: 480px) {
+  .huts-stores {
+    column-gap: 2px;
+  }
+
+  .huts-store {
+    gap: 2px;
+    padding: 0 3px 0 0;
+  }
+
+  .huts-store .huts-store-art {
+    width: 26px;
+    height: 26px;
+  }
+
+  .huts-seals {
+    gap: 0;
+    margin-left: auto;
+  }
+
+  .huts-seal,
+  .huts-seal img {
+    width: 33px;
+    height: 33px;
+  }
+}
+
+@media (max-width: 374px) {
+  .huts-stores {
+    column-gap: 0;
+  }
+
+  .huts-store {
+    font-size: 14px;
+  }
+
+  .huts-store .huts-store-art {
+    width: 24px;
+    height: 24px;
+  }
+
+  .huts-seal,
+  .huts-seal img {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media (max-width: 340px) {
+  .huts-seal[data-hut='oak'] {
+    display: none;
+  }
+}
+
+.huts-room-level {
+  margin: 0 0 6px;
+  color: var(--gold);
+}
+
+.huts-pot-words {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.huts-pot-goods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+}
+
+.huts-pot-good {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  min-height: 92px;
+  padding: 9px 5px;
+  border: 1px solid var(--bark-line);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.huts-pot-good:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.huts-pot-good img {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.huts-pot-name {
+  font-size: 14px;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.huts-pot-count {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* What happens on the glade: a living part of the picture at the top of the
+   sheet, what somebody says, their hearts, and the ways out of a trouble. */
+.huts-stage {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin: 0 auto 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+}
+
+.sheet-body:has(.huts-stage) .sheet-close {
+  border-radius: 50%;
+  background: rgba(12, 9, 8, 0.72);
+}
+
+.sheet-body .huts-happened {
+  margin: 4px 0 10px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.huts-says {
+  position: relative;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: #efe3c6;
+  color: #2a1d14;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.huts-says::before {
+  position: absolute;
+  bottom: 100%;
+  left: 26px;
+  border: 8px solid transparent;
+  border-bottom-color: #efe3c6;
+  content: '';
+}
+
+.huts-says + .huts-says::before {
+  display: none;
+}
+
+.huts-hearts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  margin: 2px 0 4px;
+  color: rgba(255, 255, 255, 0.24);
+}
+
+.huts-hearts > span {
+  position: relative;
+  display: block;
+}
+
+.huts-hearts svg {
+  display: block;
+}
+
+/* As much of the heart as somebody feels, from its foot up. */
+.huts-heart-full {
+  position: absolute;
+  inset: 0;
+  color: #d8525c;
+  clip-path: inset(calc(100% - var(--full)) 0 0 0);
+  transition: clip-path 1s ease-out;
+}
+
+.huts-heart-full svg {
+  fill: currentColor;
+}
+
+.huts-hearts .is-growing {
+  animation: huts-heart 0.5s ease-in-out 2;
+}
+
+@keyframes huts-heart {
+  50% {
+    transform: scale(1.28);
+  }
+}
+
+.calm .huts-heart-full {
+  transition: none;
+}
+
+.calm .huts-hearts .is-growing {
+  animation: none;
+}
+
+.huts-ask {
+  border-color: var(--gold);
+}
+
+.huts-wish {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.huts-faces {
+  display: flex;
+  gap: 6px;
+}
+
+.huts-faces img,
+.huts-guest > img {
+  height: 72px;
+  width: auto;
+}
+
+.huts-guest {
+  grid-template-columns: auto 1fr;
+  gap: 8px 14px;
+  align-items: center;
+}
+
+.huts-guest > div {
+  display: grid;
+  gap: 3px;
+}
+
+.huts-guest > .button {
+  grid-column: 1 / -1;
+}
+
+/* The two ways out, or the two guests: one under the other on a phone, side
+   by side on a computer. */
+.huts-ways {
+  display: grid;
+  gap: 12px;
+}
+
+.huts-ways > .huts-build {
+  align-content: start;
+  min-width: 0;
+  margin-top: 0;
+}
+
+:root[data-layout='desktop'] .huts-ways {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+:root[data-layout='desktop'] .sheet:has(.huts-ways) {
+  width: min(720px, calc(100vw - 64px));
+  max-width: 720px;
+}
+
+:root[data-layout='desktop'] .huts-stage {
+  max-width: 400px;
+}
+
+/* Under the oak: the tree in whole pixels with its boughs' labels, a bough
+   with its privileges, and a privilege with what it changes. */
+.huts-oak {
+  position: relative;
+  max-width: 100%;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #232c40;
+}
+
+.huts-oak > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.huts-bough,
+.huts-leaf {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  cursor: pointer;
+}
+
+.huts-bough {
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0 4px;
+  padding: 4px 8px 5px;
+  border: 1px solid var(--bark-line);
+  border-radius: 9px;
+  background: rgba(13, 17, 11, 0.86);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.huts-bough::before {
+  position: absolute;
+  inset: -8px;
+  content: '';
+}
+
+.huts-bough small {
+  font-family: var(--font-system);
+  font-size: 14px;
+}
+
+.huts-bough strong {
+  grid-column: 1 / -1;
+  font-family: var(--font-world);
+  font-size: 14px;
+  line-height: 1.1;
+  color: var(--bough);
+}
+
+.huts-bough:not(:has(img)) small {
+  grid-column: 1 / -1;
+}
+
+.huts-bough.is-ready,
+.huts-leaf.is-ready .huts-leaf-art {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold), 0 0 16px rgba(255, 214, 110, 0.55);
+}
+
+.huts-leaf {
+  gap: 3px;
+  width: 47%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+}
+
+.huts-leaf-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(36px * var(--zoom, 2));
+  height: calc(36px * var(--zoom, 2));
+  border: 2px solid var(--bough);
+  border-radius: 7px;
+  background: rgba(13, 17, 11, 0.86);
+}
+
+.huts-leaf-art > .sprite {
+  width: calc(32px * var(--zoom, 2));
+  height: calc(32px * var(--zoom, 2));
+}
+
+.huts-leaf.is-far .huts-leaf-art {
+  border-color: #4a4a3e;
+}
+
+.huts-leaf.is-far .huts-leaf-art > .sprite {
+  filter: grayscale(0.7) brightness(0.65);
+}
+
+.huts-leaf-art > i {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bough);
+  color: #14180f;
+  font: 700 14px/1 var(--font-system);
+}
+
+.huts-leaf-pair {
+  position: absolute;
+  right: -10px;
+  bottom: -6px;
+  display: flex;
+}
+
+.huts-leaf-name {
+  max-width: 100%;
+  padding: 1px 7px;
+  border-radius: 7px;
+  background: rgba(13, 17, 11, 0.86);
+  font-family: var(--font-world);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.huts-leaf.is-taken .huts-leaf-name {
+  color: var(--bough);
+}
+
+.huts-leaf.is-ready .huts-leaf-name {
+  color: var(--gold);
+}
+
+.huts-leaf.is-far .huts-leaf-name {
+  color: #b9b6a4;
+}
+
+.huts-leaf-sheet {
+  display: grid;
+  gap: 12px;
+}
+
+.huts-leaf-head {
+  --zoom: 1.75;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 40px;
+}
+
+.huts-leaf-change {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.huts-leaf-change figure {
+  display: grid;
+  grid-template-rows: auto 60px auto;
+  gap: 6px;
+  justify-items: center;
+  align-items: center;
+  margin: 0;
+  padding: 10px 6px;
+  border: 1px solid var(--bark-line);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+.huts-leaf-change figure.is-then {
+  border-color: var(--bough);
+}
+
+.huts-leaf-change small {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.huts-leaf-change .is-then small {
+  color: var(--bough);
+}
+
+.huts-leaf-change figcaption {
+  align-self: start;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.huts-leaf-shown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.huts-leaf-shown > span {
+  display: grid;
+  justify-items: center;
+}
+
+.huts-leaf-shown .sprite {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.huts-leaf-shown:has(:nth-child(3)) .sprite {
+  width: 36px;
+  height: 36px;
+}
+
+.huts-leaf-shown b {
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.huts-leaf-cross {
+  color: #ff8a72;
+  font-size: 22px;
+}
+
+.huts-feast-head,
+.huts-feast-beside {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.huts-feast-head > div,
+.huts-feast-beside > div {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.huts-feast-beside > img {
+  flex: none;
+  height: 84px;
+  width: auto;
+}
+
+.huts-feast-beside .huts-says {
+  margin-top: 2px;
+}
+
+.huts-feast-food {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.huts-feast-food.is-short {
+  color: #ff9a85;
+}
+
+.huts-care,
+.huts-way-chosen {
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.huts-care > img {
+  height: 72px;
+  width: auto;
+}
+
+.huts-care > div,
+.huts-way-chosen > div {
+  display: grid;
+  gap: 6px;
+}
+
+/* A hut's two ways, side by side wherever there is room for two. */
+.huts-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.huts-hut-way {
+  gap: 8px;
+  padding: 14px 10px;
+}
+
+.huts-hut-way strong {
+  font-size: 18px;
+}
+
+.huts-hut-way span {
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.huts-road,
+.huts-return {
+  display: grid;
+  gap: 10px;
+}
+
+.huts-road > * {
+  margin: 0;
+}
+
+.huts-ways-out {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.huts-ways-out--four {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.huts-way-out strong {
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+:root[data-layout='desktop'] .huts-ways-out--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.huts-lost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  color: var(--text-muted);
+}
+
+.huts-way-out {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 6px 8px;
+  border: 1px solid var(--bark-line);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.huts-way-out.is-on {
+  border-color: var(--gold);
+  background: rgba(217, 180, 90, 0.14);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.huts-way-out img {
+  width: 100%;
+  aspect-ratio: 2;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+/* Whoever knows the work best has a gold arrow in the corner. */
+.huts-builder {
+  position: relative;
+}
+
+.huts-builder.is-best::after {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  border: 5px solid transparent;
+  border-top: 0;
+  border-bottom: 7px solid var(--gold);
+  content: '';
+}
+
+/* What comes against what goes, side by side. */
+.huts-scales {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.huts-scales > .huts-build {
+  align-content: start;
+  margin-top: 0;
+  padding: 10px;
+}
+
+.huts-sums {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.huts-sums li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  align-items: center;
+  font-family: var(--font-system);
+  font-variant-numeric: tabular-nums;
+}
+
+.huts-sums img {
+  width: 24px;
+  height: 24px;
+}
+
+.huts-sums small {
+  font-family: var(--font-world);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.huts-gone,
+.huts-return-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 8px;
+}
+
+.huts-dear {
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--gold);
+}
+
+.huts-choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.huts-choices .huts-place-choice {
+  padding: 12px 14px;
+}
+
+.huts-pot-good.is-loved {
+  border-color: var(--gold);
+}
+
+.huts-pot-good.is-disliked {
+  opacity: 0.6;
+}
+
+/* Somebody in this hut waits for the player; red: something has gone wrong. */
+.huts-seal.is-waiting::after,
+.huts-seal.is-wrong::after {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #1a1210;
+  border-radius: 50%;
+  background: var(--gold);
+  content: '';
+}
+
+.huts-seal.is-waiting,
+.huts-seal.is-wrong {
+  opacity: 1;
+}
+
+.huts-seal.is-wrong::after {
+  background: #e0503a;
+}
+
 /* A master's chapter: its number and title, the scene as the master tells
    it, the trial with its bar, the reward and „Odbierz”. */
 .brotherhoods-chapter {

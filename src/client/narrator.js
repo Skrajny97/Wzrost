@@ -599,15 +599,8 @@ const BEATS = {
   'settlement-welcome': { when: settlementDue },
   'settlement-lead': { place: '.nav-item[href="#/osada"]', when: (hash, read) => settlementTour(hash, read) && !hash.startsWith('#/osada') },
   'settlement-board': { place: mark('osada-board'), when: settlementHere },
-  // [Bractwa]
-  // At the Akceptacja Bractw over the board, where the standings are; with
-  // the Bractwa module the standings are in the seats of the Teren Bractw
-  // instead, told on its first visit.
-  'settlement-brotherhoods': { place: mark('osada-standings'), when: (hash, read) => settlementHere(hash, read) && !gladeOn() },
-  // [Bractwa: else]
-  // // At the Akceptacja Bractw over the board, where the standings are.
-  // 'settlement-brotherhoods': { place: mark('osada-standings'), when: settlementHere },
-  // [/Bractwa]
+  // At the Akceptacja Bractw over the board, where the standings are.
+  'settlement-brotherhoods': { place: mark('osada-standings'), when: settlementHere },
   'settlement-ending': {
     place: ['tavern', 'enchanter', 'hermitage', 'herbalist', 'market', 'forge', 'tannery', 'stable', 'casino', 'trial-hall'].map((id) => mark(`osada-${id}`)).join(', '),
     whole: true,

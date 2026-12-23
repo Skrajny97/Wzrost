@@ -58,6 +58,8 @@ import cosmetics from '../../data/cosmetics.json' with { type: 'json' };
 import weeks from '../../data/weeks.json' with { type: 'json' };
 import achievements from '../../data/achievements.json' with { type: 'json' };
 import winter from '../../data/winter.json' with { type: 'json' };
+import brotherhoodPlace from '../../data/brotherhood-place.json' with { type: 'json' };
+import brotherhoodWords from '../../data/brotherhood-words.json' with { type: 'json' };
 import fame from '../../data/fame.json' with { type: 'json' };
 import orbs from '../../data/orbs.json' with { type: 'json' };
 import worldBosses from '../../data/world-bosses.json' with { type: 'json' };
@@ -110,6 +112,8 @@ import enUnlocks from '../../data/en/unlocks.json' with { type: 'json' };
 import enWeeks from '../../data/en/weeks.json' with { type: 'json' };
 import enAchievements from '../../data/en/achievements.json' with { type: 'json' };
 import enWinter from '../../data/en/winter.json' with { type: 'json' };
+import enBrotherhoodPlace from '../../data/en/brotherhood-place.json' with { type: 'json' };
+import enBrotherhoodWords from '../../data/en/brotherhood-words.json' with { type: 'json' };
 import enOrbs from '../../data/en/orbs.json' with { type: 'json' };
 import enWorldBosses from '../../data/en/world-bosses.json' with { type: 'json' };
 import enDaySigns from '../../data/en/day-signs.json' with { type: 'json' };
@@ -162,6 +166,8 @@ const polishData = {
   weeks,
   achievements,
   winter,
+  'brotherhood-place': brotherhoodPlace,
+  'brotherhood-words': brotherhoodWords,
   orbs,
   'world-bosses': worldBosses,
   'day-signs': daySigns,
@@ -217,6 +223,8 @@ export const OVERLAYS = {
     weeks: enWeeks,
     achievements: enAchievements,
     winter: enWinter,
+    'brotherhood-place': enBrotherhoodPlace,
+    'brotherhood-words': enBrotherhoodWords,
     orbs: enOrbs,
     'world-bosses': enWorldBosses,
     'day-signs': enDaySigns,
@@ -289,6 +297,10 @@ function prepare(built, lang) {
   for (const key of Object.keys(evolutionParts.on)) {
     Object.defineProperty(built, key, { get: () => (key === 'unlocks' ? unlocksNow() : evolutionParts[state()][key]) });
   }
+
+  // The brotherhoods' place (brotherhood-place.js), only where BROTHERHOODS is on.
+  const place = built.brotherhoodPlace;
+  Object.defineProperty(built, 'brotherhoodPlace', { get: () => (brotherhoodsOn() ? place : null) });
 
   // The Osada with the Bractwa module (#366: Brat and Mistrz, the ranks…;
   // withBrotherhoodsModule) where BROTHERHOODS is on (features.js), and

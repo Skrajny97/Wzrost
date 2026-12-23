@@ -1,0 +1,1317 @@
+{
+  "$comment": "Słowa ludzi z Terenu Bractw i kłopotów na polanie (moduł Bractw, za flagą BROTHERHOODS; src/engine/brotherhood-life.js). people: lines to zdania według serc, każde pada tylko raz; asks to prośby po ich id z brotherhood-place.json: says prośba, thanks podziękowanie, need czego trzeba, gdy nie da się tego pokazać obrazkiem, button napis na przycisku, gdy nie jest to zwykłe „Daj”; tired, sick, lost, glad: co mówi zmęczony, chory, w nie swojej izbie i w dobry dzień; scene: scena z wyborem (when kiedy i co widać, says co mówi, choices trzy wyjścia: you co robisz, then co na to mówi ta osoba albo speaker, after co jest potem). troubles: says co się stało, a ways dwa wyjścia: do napis, after jak się skończyło. roads: drogi w świat: name nazwa, gives co przynosi, said zdania po powrocie, każde raz. Wszystkie zdania osób i kłopotów przyjął autor (3358 i wcześniejsze), a drogi (3363), dwie drogi chat (ways, 3366) i zdania o nauce i opiece (starts, ends, care, 3367) czekają na jego ocenę.",
+  "people": {
+    "gniewko": {
+      "lines": {
+        "0": "Szukasz mistrza? Stoi przy palenisku. Ja wolę tutaj, bo tu chłodniej.",
+        "2": "Zamiotłem dziś całą kuźnię. Twardosz mówi, że pierwszy raz widzi tu podłogę.",
+        "4": "Zrobiłem wczoraj hak. Trochę krzywy, ale wisi na nim moja kurtka i nie spadła.",
+        "10": "Rozpaliłem dziś ogień zupełnie sam, nikogo przy tym nie było. Mówię Tobie, bo chcę, żeby ktoś wiedział."
+      },
+      "asks": {
+        "ore": {
+          "says": "Do ćwiczeń dostaję tylko stare gwoździe. Przyniesiesz mi trochę rudy? Chcę wykuć coś od początku do końca.",
+          "thanks": "Patrz, zrobiłem z niej podkowę. Kobyła jeszcze jej nie widziała, bo wolę najpierw poprawić."
+        },
+        "pierogi": {
+          "says": "Stronisława obiecała, że nauczy mnie lepić pierogi. Mogę jutro popracować u niej w Kuchni?",
+          "thanks": "Ulepiłem czterdzieści pierogów. Stronisława zjadła jednego i powiedziała, że mogę już wracać do Kuźni.",
+          "need": "Gniewko ma pracować przez dobę w Kuchni."
+        },
+        "fire": {
+          "says": "Wiem, uczeń kowala nie powinien bać się ognia. Postoisz przy mnie, aż rozgrzeję żelazo?",
+          "thanks": "Rozgrzane! Trochę się bałem, ale młota nie puściłem.",
+          "button": "Stań przy nim"
+        }
+      },
+      "tired": "Oczy mi się same zamykają. Wczoraj zasnąłem na stojąco, oparty o miotłę.",
+      "sick": "Trzęsę się z zimna, a stoję przy samym palenisku. Chyba jestem chory.",
+      "lost": "Tu nikt nic nie kuje. Kiedy będę mógł wrócić do Kuźni?",
+      "glad": "Twardosz pozwolił mi dziś samemu wykuć hak. Stał obok i ani razu nie wziął ode mnie młota.",
+      "scene": {
+        "when": "Noc. W kuźni jest ciemno, ogień zgasł. Gniewko stoi przed paleniskiem z krzesiwem w ręku.",
+        "says": [
+          "Twardosz kazał rozpalić, zanim wstanie. Stoję tu od kolacji i nie mogę się przemóc.",
+          "Nie mów nikomu, że się boję."
+        ],
+        "choices": [
+          {
+            "you": "Rozpal za niego.",
+            "then": "Dzięki. Dokładać drewna się nie boję, to już zrobię sam.",
+            "after": "Od tej nocy Gniewko pilnuje ognia i rano w kuźni jest ciepło."
+          },
+          {
+            "you": "Stań obok i poczekaj.",
+            "then": "Dobrze, próbuję. O, złapało! Widzisz? Pali się!",
+            "after": "Od tej pory Gniewko sam rozpala ogień, jeśli ktoś przy nim stoi."
+          },
+          {
+            "you": "Obudź Twardosza.",
+            "then": "Trzeba było mówić, chłopcze. Chodź, rozpalimy razem.",
+            "speaker": "twardosz",
+            "after": "Od tej pory co rano rozpalają we dwóch."
+          }
+        ]
+      },
+      "care": "Naprawdę cała izba? To ja najpierw zamiotę.",
+      "sits": "Twardosz powiedział, że dziś nikt nie kuje. Sprawdziłem, czy palenisko zgasło. Dwa razy."
+    },
+    "stronislawa": {
+      "lines": {
+        "0": "Wytrzyj buty i siadaj. Miski są na półce, zupa na piecu.",
+        "2": "Dzisiaj krupnik. Nie pytam, czy chcesz, tylko ile.",
+        "4": "Goworek przyniósł rybę i mówi, że ogromna. Starczy na pół garnka, więc dosypię kaszy.",
+        "7": "Usiądź na chwilę, to ja też usiądę. Od rana nie siedziałam.",
+        "10": "Zostawiłam Ci kolację na piecu, pod przykrywką. Jak wrócisz późno, to mnie nie budź, tylko zjedz."
+      },
+      "asks": {
+        "cabbage": {
+          "says": "Obiecałam wszystkim bigos, a nie mam z czego go zrobić. Przyniesiesz mi dziesięć główek kapusty?",
+          "thanks": "Bigos będzie za trzy dni. Wcześniej nie pytaj, bo musi się przegryźć."
+        },
+        "knees": {
+          "says": "Bolą mnie dziś kolana i muszę się położyć. Znajdziesz kogoś, kto postoi za mnie przy garnkach?",
+          "thanks": "Wyspałam się. Potem sprawdziłam garnki i żaden nie był przypalony.",
+          "need": "Stronisława ma iść do łóżka, a ktoś inny pracować w Kuchni."
+        },
+        "socks": {
+          "says": "Zrobiłam wnukowi skarpetki, a mieszka daleko. Jak wóz będzie ruszał, niech Dzierżka je zabierze.",
+          "thanks": "Przyszedł list. Skarpetki pasują, a mały podobno je wszystko, co mu dadzą. Cały po mnie.",
+          "need": "Wóz ma wyruszyć w drogę."
+        }
+      },
+      "tired": "Usiadłam na chwilę i nie mogę wstać. A zupa sama się nie zamiesza.",
+      "sick": "Tylko kichnęłam, nic mi nie jest. No dobrze, głowa też mnie boli.",
+      "lost": "Co ja mam tu robić? Tu nawet garnka nie ma.",
+      "glad": "Goworek przyniósł ryby i sam je oskrobał. Tylko mu nie mów, że go pochwaliłam.",
+      "scene": {
+        "when": "Po kolacji. Stronisława rozstawia miski na rano, po jednej na każde miejsce. Stawia też miskę na końcu stołu, gdzie nikt nie siada.",
+        "says": [
+          "Znowu postawiłam o jedną za dużo."
+        ],
+        "choices": [
+          {
+            "you": "Usiądź na tym miejscu.",
+            "then": "Tu siadał mój mąż, Sulisław. Siedź, siedź. Dobrze, że znowu ktoś tu siedzi.",
+            "after": "To miejsce przy stole jest teraz Twoje."
+          },
+          {
+            "you": "Odstaw miskę na półkę.",
+            "then": "Postaw ją wysoko, bo jutro znowu po nią sięgnę. Mąż nie żyje od trzech lat, a ja dalej mu nakrywam.",
+            "after": "Miska jej męża stoi na najwyższej półce, a na stole jest tyle misek, ilu ludzi."
+          },
+          {
+            "you": "Zapytaj, czyja to miska.",
+            "then": "Mojego męża, Sulisława. Nie żyje od trzech lat. Siadaj, opowiem Ci, jak prosił o moją rękę.",
+            "after": "Od tej pory Stronisława przy gotowaniu opowiada Ci o mężu."
+          }
+        ]
+      },
+      "care": "I tak wszystkiego tu pilnuję. Ale miło, że to mówisz.",
+      "sits": "Dziś tylko siedzę i jem. No, może zajrzę raz do garnka."
+    },
+    "dobrochna": {
+      "lines": {
+        "0": "Uważaj, kopię. Stań za mną, tam nic na Ciebie nie spadnie.",
+        "2": "Słyszysz, jak kapie? Za tą ścianą jest woda, więc kopiemy w drugą stronę.",
+        "4": "Idźcie na kolację beze mnie. Zgubiłam w tej sztolni obrączkę i jeszcze jej poszukam.",
+        "7": "Mąż napisał, że dach znowu przecieka. Zawsze tak pisze, kiedy za mną tęskni. Chyba pojadę do domu na parę dni.",
+        "10": "Zawsze wychodziłam stąd ostatnia. Dziś idę z Tobą na kolację, bo Stronisława ugotowała żurek."
+      },
+      "asks": {
+        "shovel": {
+          "says": "Pękła mi łopata, a kopać czymś muszę. Dasz mi narzędzia z zapasów domu?",
+          "thanks": "Dobra łopata. Stara wytrzymała sześć lat, zobaczymy, ile wytrzyma ta."
+        },
+        "props": {
+          "says": "Strop w sztolni trzeszczy. Potrzebuję drewna na podpory, i to szybko.",
+          "thanks": "Postawiłam trzy podpory. Strop już nie trzeszczy, możesz spokojnie wchodzić."
+        },
+        "home": {
+          "says": "Mąż sam tego dachu nie załata. Puścisz mnie do domu na dwa dni?",
+          "thanks": "Dach już nie przecieka. Mąż trzymał drabinę, a teraz opowiada, że naprawiliśmy go razem.",
+          "need": "Dobrochny nie będzie przez dwa dni.",
+          "button": "Puść ją do domu"
+        }
+      },
+      "tired": "Łopata robi się coraz cięższa. Chyba pora spać.",
+      "sick": "Kaszlę od rana. W sztolni wszystko się odbija, więc słychać to dwa razy.",
+      "lost": "Za jasno tu dla mnie. Wolę kopać.",
+      "glad": "Trafiłam dziś na srebro. Żyła jest cienka, ale idzie w naszą stronę.",
+      "scene": {
+        "when": "Pomagasz Dobrochnie kopać w sztolni. Twoja łopata trafia na obrączkę, całą w ziemi. Dobrochna kopie obok i jeszcze jej nie widzi.",
+        "says": [
+          "Czemu nie kopiesz? Masz coś?"
+        ],
+        "choices": [
+          {
+            "you": "Podaj jej obrączkę.",
+            "then": "To moja! Osiem lat jej szukałam. Poczekaj, sprawdzę, czy jeszcze wejdzie na palec.",
+            "after": "Dobrochna znowu nosi obrączkę. Do kopania zdejmuje ją i wiesza na gwoździu przy wejściu."
+          },
+          {
+            "you": "Włóż ją tam, gdzie Dobrochna będzie jutro kopać.",
+            "then": "Jest! Chodźcie wszyscy, znalazłam ją!",
+            "after": "Dobrochna pokazuje obrączkę każdemu, kto zajrzy do Huty. Tobie pokazała już dwa razy."
+          },
+          {
+            "you": "Nic nie mów i wyślij obrączkę jej mężowi.",
+            "then": "Nic nie masz? To kopiemy dalej.",
+            "after": "Po tygodniu przyjeżdża jej mąż i sam wkłada jej obrączkę na palec."
+          }
+        ]
+      },
+      "care": "Dobrze. Od jutra nikt nie zaczyna pracy, zanim nie obejrzę sufitu.",
+      "sits": "Pod ziemią nie widać, że już wieczór. Dobrze, że ktoś po mnie zszedł, bo kopałabym do rana."
+    },
+    "dzierzka": {
+      "lines": {
+        "0": "Zejdź z drogi, dobrze? Moja kobyła nie umie się cofać.",
+        "2": "Cały dzień wyciągałam wóz z błota. Teraz muszę go umyć, bo Sobiesława nie wpuści mnie na podwórze.",
+        "4": "Przywiozłam sól, nici i dwa koty. Kotów nikt nie zamawiał, same wsiadły na wóz.",
+        "7": "Kiedy długo jadę sama, rozmawiam z kobyłą. Wczoraj opowiadałam jej o Tobie.",
+        "10": "Zrobiłam na wozie drugie miejsce, wcześniej leżały tam worki. Jak będziesz mieć wolny dzień, pojedziemy razem."
+      },
+      "asks": {
+        "carrots": {
+          "says": "Kobyła nie dostała dziś marchewek i odwraca się do mnie tyłem. Masz jakieś?",
+          "thanks": "Zjadła wszystkie i już się nie gniewa."
+        },
+        "load": {
+          "says": "Trzeci dzień siedzę na miejscu. Załaduj coś na wóz, żebym miała po co jechać.",
+          "thanks": "No, z takim ładunkiem warto ruszać.",
+          "need": "Wóz ma być załadowany co najmniej w jednej piątej."
+        },
+        "guide": {
+          "says": "Żegota znowu szukał dziś drzwi. Posadź nas w jednej izbie, to go przypilnuję.",
+          "thanks": "Zgubił się tylko raz, kiedy poszedł po wodę. Studnia jest za rogiem.",
+          "need": "Dzierżka i Żegota mają pracować przez dobę w jednej izbie."
+        }
+      },
+      "tired": "Zasnęłam dziś na wozie. Na szczęście kobyła zna drogę.",
+      "sick": "Zmokłam w drodze i teraz kicham. Kobyła za każdym razem podskakuje.",
+      "lost": "Długo mam tu siedzieć? Z wozu przynajmniej coś widać.",
+      "glad": "Z Żegotą się nie nudzę. Dziś pytał mnie dwa razy, czy dobrze wszedł.",
+      "scene": {
+        "when": "Wieczór. Dzierżka wróciła z drogi i ogląda nogę kobyły. Na wozie leżą worki z mąką.",
+        "says": [
+          "Kuleje od południa. Rano miałam zawieźć tę mąkę do Osady, a ona nie da rady."
+        ],
+        "choices": [
+          {
+            "you": "Zrób kobyle okład z żywokostu.",
+            "then": "Dobrze, Ty trzymaj nogę, a ja zawiążę. Nie bój się, ona nie kopie.",
+            "after": "Po dwóch dniach kobyła chodzi jak dawniej. Kiedy Cię widzi, sama do Ciebie podchodzi."
+          },
+          {
+            "you": "Zanieś mąkę do Osady razem z Dzierżką.",
+            "then": "Na plecach? No dobrze, ale cięższy worek biorę ja.",
+            "after": "Mąka dotarła na czas, a kobyła odpoczęła. W Osadzie do dziś pytają, gdzie zgubiliście wóz."
+          },
+          {
+            "you": "Zawołaj Twardosza, żeby obejrzał podkowę.",
+            "then": "Podkowa się przekrzywiła i ją uwiera. Zaraz przybiję nową.",
+            "speaker": "twardosz",
+            "after": "Od tej pory Twardosz sam podkuwa kobyłę, a Dzierżka przywozi mu za to węgiel."
+          }
+        ]
+      },
+      "care": "Izba to nie wóz, ale też ma dach. Dam sobie radę.",
+      "sits": "Zaniosłam kobyle pół mojego chleba. Ona też ma dziś święto."
+    },
+    "nawojka": {
+      "lines": {
+        "0": "Nie stawaj na grządce, dopiero ją obsiałam. Ścieżka jest obok.",
+        "2": "Do ziół trzeba mówić, wtedy lepiej rosną. Do pokrzywy nie trzeba, ona i tak urośnie.",
+        "4": "Spróbuj tej herbaty. Jeśli jest gorzka, to pomyliłam słoiki.",
+        "7": "Mszczuj przychodzi do mnie co wieczór. Nic nie słyszy, więc po prostu siedzimy sobie razem.",
+        "10": "Posadziłam dla Ciebie lipę przy płocie. Za parę lat usiądziemy sobie w jej cieniu."
+      },
+      "asks": {
+        "tea": {
+          "says": "Do herbaty brakuje mi dziurawca. Rośnie za strumieniem, a tak daleko już nie chodzę.",
+          "thanks": "Zaparzyłam cały dzbanek herbaty. Siadaj, póki gorąca."
+        },
+        "beds": {
+          "says": "Trzeba przekopać grządki, a mnie bolą plecy. Przyślesz mi do Zielnika kogoś do pomocy?",
+          "thanks": "Wszystko przekopane. Za tydzień posieję tu miętę.",
+          "need": "Ktoś z innego fachu ma pracować przez dobę w Zielniku."
+        },
+        "beside": {
+          "says": "Mszczuj pracuje cały dzień po drugiej stronie polany. Daj nam choć jeden dzień w tej samej izbie.",
+          "thanks": "Nikt z nas nic nie powiedział przez cały dzień. To był bardzo miły dzień.",
+          "need": "Nawojka i Mszczuj mają pracować przez dobę w jednej izbie."
+        }
+      },
+      "tired": "Trzeci raz podlewam tę samą grządkę. Muszę się położyć.",
+      "sick": "Mam katar i nie czuję ziół. Mięta i pokrzywa pachną mi tak samo.",
+      "lost": "Tu nic nie rośnie. Nawet nie mam do kogo mówić.",
+      "glad": "Mszczuj już przyszedł. Herbatę nalałam mu wcześniej, bo wiem, o której przychodzi.",
+      "scene": {
+        "when": "Zimny ranek. Połowa ziół na grządkach zmarzła. Nawojka siedzi na progu z konewką i nie podlewa.",
+        "says": [
+          "Zapomniałam je przykryć. Czterdzieści lat przykrywam je na noc, a wczoraj zasnęłam przy stole."
+        ],
+        "choices": [
+          {
+            "you": "Poszukaj ziół, które przetrwały.",
+            "then": "Popatrz, dziurawiec żyje! No to mamy od czego zacząć.",
+            "after": "Grządki są mniejsze, ale znowu zielone. Najwięcej jest na nich dziurawca."
+          },
+          {
+            "you": "Zaproponuj, że obsiejesz z nią grządki od nowa.",
+            "then": "Od nowa? W moim wieku? No dobrze, Ty kopiesz, a ja sieję.",
+            "after": "Nowe grządki są większe niż stare, a jedna z nich jest Twoja."
+          },
+          {
+            "you": "Pokaż Mszczujowi na migi, żeby co wieczór przykrywał grządki.",
+            "then": "Zrozumiał Cię? No proszę. Niech przychodzi, herbaty starczy.",
+            "after": "Mszczuj co wieczór przykrywa grządki, a potem piją razem herbatę."
+          }
+        ]
+      },
+      "care": "Dopilnuję, żeby każdy się wyspał. Znam na to trzy różne herbaty.",
+      "sits": "Przyniosłam herbatę w dzbanku. Tym razem podpisałam, co w nim jest."
+    },
+    "mszczuj": {
+      "lines": {
+        "0": "Mów głośniej, bo jestem głuchy. Albo nic nie mów, też się dogadamy.",
+        "2": "Czterdzieści lat kułem żelazo i od tego huku ogłuchłem. Teraz pilnuję piwa, bo przy piwie nie trzeba słyszeć.",
+        "4": "Zrobiłem Stronisławie patelnię ze starego miecza. Smaży na niej codziennie, więc chyba jest dobra.",
+        "7": "Wieczorem idę do Nawojki. Ona parzy herbatę, ja przynoszę drewno i siedzimy, aż się ściemni.",
+        "10": "Nie słyszę, kiedy wchodzisz, ale czuję kroki w podłodze. Twoje już poznaję."
+      },
+      "asks": {
+        "rye": {
+          "says": "Skończyło mi się żyto, a chcę nastawić nową beczkę. Znajdziesz mi trochę?",
+          "thanks": "Dobre ziarno. Za tydzień spróbujesz, co z niego wyszło."
+        },
+        "barrel": {
+          "says": "Beczka mi przecieka. Zakleję ją sam, tylko daj mi narzędzia z zapasów domu.",
+          "thanks": "Już nie cieknie. Kiedyś kułem miecze, z beczką też sobie poradzę."
+        },
+        "lesson": {
+          "says": "Gniewko źle trzyma młot. Daj nas na jeden dzień do tej samej izby, to mu pokażę.",
+          "thanks": "Szybko się uczy. Mnie w jego wieku młot wypadał z ręki dwa razy dziennie.",
+          "need": "Mszczuj i Gniewko mają pracować przez dobę w jednej izbie."
+        }
+      },
+      "tired": "Zasnąłem przy beczkach. Podobno mnie wołali, ale ja przecież nie słyszę.",
+      "sick": "Kaszlę tak, że trzęsą się beczki. Muszę się położyć.",
+      "lost": "Ani tu beczek, ani kowadła. Nie wiem, co zrobić z rękami.",
+      "glad": "Nawojka nalała mi herbaty, zanim usiadłem. Dobrze mi się dziś pracuje.",
+      "scene": {
+        "when": "Wieczór. Na podłodze w Browarze leży wielki kowalski młot. Mszczuj próbuje go podnieść i nie daje rady.",
+        "says": [
+          "Kułem nim czterdzieści lat, a dziś nie mogę go nawet podnieść."
+        ],
+        "choices": [
+          {
+            "you": "Podnieś młot razem z nim.",
+            "then": "No proszę, razem to nic nie waży. Zanieśmy go do Kuźni, niech jeszcze komuś posłuży.",
+            "after": "Młot wisi w Kuźni. Twardosz bierze go do najcięższej roboty."
+          },
+          {
+            "you": "Powieś młot na ścianie w Browarze.",
+            "then": "Tu go dobrze widać. Będę pokazywał ludziom, czym kułem.",
+            "after": "Młot wisi nad beczkami, a Mszczuj co rano wyciera z niego kurz."
+          },
+          {
+            "you": "Zawołaj Gniewka, żeby spróbował.",
+            "then": "Ciężki! Ale podniosłem! Widział pan, panie Mszczuju?",
+            "speaker": "gniewko",
+            "after": "Mszczuj oddał młot Gniewkowi i pokazuje mu, jak nim uderzać."
+          }
+        ]
+      },
+      "care": "Dobrze. Kto jest zmęczony, to widać. Nie trzeba tego słyszeć.",
+      "sits": "Nie słyszę, jak śpiewają. Patrzę na ich miny i chyba nic nie tracę."
+    },
+    "goworek": {
+      "lines": {
+        "0": "Szkoda, że Cię wczoraj nie było. Złowiłem szczupaka długiego jak ta ławka.",
+        "2": "Moja teściowa, Stronisława, mówi, że szczupak był mały. Widziała go dopiero w garnku, a tam każda ryba wygląda na małą.",
+        "4": "Nic dziś nie złowiłem. Jakby Stronisława pytała, to wszystkie wypuściłem.",
+        "7": "Znam miejsce, gdzie ryby biorą od samego rana. Nikomu go nie pokazuję, ale Tobie pokażę.",
+        "10": "Tamten szczupak był krótszy niż ławka. Dużo krótszy. Tobie mogę to powiedzieć."
+      },
+      "asks": {
+        "bait": {
+          "says": "Skończyła mi się przynęta. Na groch biorą najlepiej, przyniesiesz mi trochę?",
+          "thanks": "Wzięły od razu trzy! No dobrze, dwie. Ale naprawdę duże."
+        },
+        "net": {
+          "says": "Mam dziurę w sieci i ryby wypływają bokiem. Dasz mi narzędzia z zapasów domu? Zaszyję ją.",
+          "thanks": "Sieć jest cała. Od dziś, jak nic nie złowię, to już nie przez dziurę."
+        },
+        "nameday": {
+          "says": "Teściowa ma imieniny i nie powinna dziś stać przy garnkach. Daj ją gdzie indziej, a mnie wpuść do Kuchni.",
+          "thanks": "Zjadła wszystko i powiedziała „niezłe”. Od niej to naprawdę dużo.",
+          "need": "Goworek ma pracować przez dobę w Kuchni, a Stronisława poza nią."
+        }
+      },
+      "tired": "Zasnąłem nad wodą. Ryba zjadła przynętę i odpłynęła.",
+      "sick": "Wpadłem do wody i trzęsę się od rana. Nawet nie mam siły o tym opowiadać.",
+      "lost": "Tu nie ma ani wody, ani ryb. O czym ja będę opowiadał?",
+      "glad": "Pracuję dziś z teściową. Powiedziała, że ryba świeża, więc jest zadowolona.",
+      "scene": {
+        "when": "Wieczór. Goworek wraca znad wody przemoczony, ze złamaną wędką i pustym wiadrem.",
+        "says": [
+          "Wziął ogromny sum, złamał mi wędkę i uciekł. Tym razem naprawdę nie zmyślam, tylko nikt tego nie widział."
+        ],
+        "choices": [
+          {
+            "you": "Powiedz, że mu wierzysz.",
+            "then": "Wierzysz? To opowiem Ci wszystko od początku, tylko wyleję wodę z butów.",
+            "after": "Tobie Goworek mówi już tylko prawdę o rybach. Innym dalej trochę dodaje."
+          },
+          {
+            "you": "Idź z nim rano jeszcze raz nad wodę.",
+            "then": "Jest! Widzisz go? Długi jak łódka! Zostawmy go, to pokażę go wszystkim.",
+            "after": "Goworek prowadzi nad wodę każdego, kto mu nie wierzy. Czasem sum nawet wypływa."
+          },
+          {
+            "you": "Zapytaj Stronisławę, czy mu wierzy.",
+            "then": "Wierzę. Kiedy zmyśla, to wraca suchy.",
+            "speaker": "stronislawa",
+            "after": "Od tej pory Stronisława pyta go przy kolacji, co złowił, i słucha do końca."
+          }
+        ]
+      },
+      "care": "Będzie tu taki porządek, że nikt mi w to nie uwierzy.",
+      "sits": "Ta ryba na stole jest ode mnie. Była większa, tylko skurczyła się w piecu."
+    },
+    "przeclaw": {
+      "lines": {
+        "0": "Poczekaj, bo się pomylę. Sto dwanaście, sto trzynaście… No i się pomyliłem.",
+        "2": "Liczę worki rano i wieczorem. Raz jeden zniknął w nocy i do dziś nie wiem, kto go wziął.",
+        "4": "Gdy mam coś do brata, piszę mu kartkę. Wojsław siedzi obok, ale od dziesięciu lat nie rozmawiamy.",
+        "7": "Pokłóciliśmy się z bratem, bo sprzedałem naszą krowę. Nie mieliśmy wtedy na chleb, ale tego mu nie powiedziałem.",
+        "10": "Policzyłem, kto zagląda do mnie najczęściej. Liczyłem dwa razy i za każdym razem wyszło, że Ty."
+      },
+      "asks": {
+        "abacus": {
+          "says": "W liczydle pękły mi trzy kamyki. Agaty byłyby dobre, bo dobrze je widać. Masz trzy?",
+          "thanks": "Pasują. Teraz znowu mogę liczyć do stu, a nie do dziewięćdziesięciu siedmiu."
+        },
+        "stock": {
+          "says": "Policzyłem jedzenie i boję się, że go zabraknie. Dopilnujesz, żeby starczyło na cztery dni?",
+          "thanks": "Sprawdziłem, starczy. Dziś się wreszcie wyśpię.",
+          "need": "Jedzenia w domu ma być co najmniej na cztery dni."
+        },
+        "dinner": {
+          "says": "Wojsław znowu nie zjadł obiadu. Zaniesiesz mu coś ciepłego? Tylko nie mów, że to ode mnie.",
+          "thanks": "Zjadł wszystko? To dobrze. Zapiszę ten obiad po swojej stronie.",
+          "button": "Zanieś Wojsławowi"
+        }
+      },
+      "tired": "Policzyłem worki pięć razy i za każdym razem wyszło inaczej. Muszę się przespać.",
+      "sick": "Kichnąłem dziś dwadzieścia trzy razy. Dwadzieścia cztery.",
+      "lost": "Tu nie ma czego liczyć. Policzyłem już wszystkie deski w podłodze.",
+      "glad": "Dziś wszystko się zgadza. Sprawdziłem dwa razy, bo rzadko się to zdarza.",
+      "scene": {
+        "when": "Późny wieczór. Przecław trzeci raz liczy pieniądze w Kantorze. Jedna moneta leży osobno.",
+        "says": [
+          "Wyszła mi jedna moneta za dużo. Ktoś ją zgubił, a ja nie wiem kto."
+        ],
+        "choices": [
+          {
+            "you": "Policz z nim jeszcze raz.",
+            "then": "Tobie też wyszła jedna za dużo? To znaczy, że umiem liczyć.",
+            "after": "Monetę zostawiła Pakosława, bo oddawała dług. Nikt się tego nie spodziewał, więc nikt jej nie zapytał."
+          },
+          {
+            "you": "Zapytaj wszystkich przy kolacji, czyja to moneta.",
+            "then": "Nikt się nie przyznał? To odłożę ją i napiszę na kartce, że nie moja.",
+            "after": "Moneta leży na półce w Kantorze, a obok niej kartka: „Nie moja. Przecław”."
+          },
+          {
+            "you": "Poradź mu, żeby położył monetę na stole brata.",
+            "then": "U Wojsława? Pomyśli, że się pomyliłem. No dobrze, niech myśli.",
+            "after": "Rano moneta znów leżała u Przecława. Od tej pory bracia podrzucają ją sobie co noc."
+          }
+        ]
+      },
+      "care": "Policzyłem wszystko i zapisałem. Możesz spać spokojnie.",
+      "sits": "Policzyłem miski i wyszła jedna za dużo. Potem zobaczyłem Ciebie i już się zgadza."
+    },
+    "pakoslawa": {
+      "lines": {
+        "0": "Pożyczysz mi łopatę? Swoją mam, ale pożyczyłam ją sąsiadowi.",
+        "2": "Oddaję Ci łopatę. Nie, czekaj, to nie Twoja. Twoją przyniosę jutro.",
+        "4": "Zając zjadł mi dziesięć marchewek. Zostało dziewięćdziesiąt, więc się nie gniewam.",
+        "7": "Wiesz, czemu nie oddaję od razu? Bo gdy ktoś przychodzi po swoją drabinę, to zostaje na herbatę.",
+        "10": "Dorobiłam Ci klucz do mojej spiżarni. Bierz, co chcesz, i nie musisz oddawać."
+      },
+      "asks": {
+        "oats": {
+          "says": "Pożyczysz mi trochę owsa? Koza zjadła już cały zapas i zabrała się za miotłę.",
+          "thanks": "Najadła się. Miotłę też uratowałam, został z niej kij."
+        },
+        "rake": {
+          "says": "Pożyczyłam komuś grabie i nie pamiętam komu. Dasz mi narzędzia z zapasów domu? Zrobię nowe.",
+          "thanks": "Mam nowe grabie. Sąsiad już pytał, czy mu pożyczę."
+        },
+        "returns": {
+          "says": "Chcę wreszcie wszystko pooddawać, ale sama tego nie udźwignę. Przyślesz mi kogoś do pomocy?",
+          "thanks": "Wszystko oddane! W chacie zrobiło się tak pusto, że od razu pożyczyłam stołek.",
+          "need": "Ktoś ma pracować przez dobę razem z Pakosławą."
+        }
+      },
+      "tired": "Nie mam już siły podnieść grabi. Jutro też jest dzień.",
+      "sick": "Kicham od rana. Chyba pożyczyłam od kogoś katar.",
+      "lost": "Ładnie tu, tylko nie wiem, co do czego służy. Wolę swoje snopki.",
+      "glad": "Snopki suche, chleb się udał i nikt nie przyszedł po swoje rzeczy. Dobry dzień.",
+      "scene": {
+        "when": "Rano. Przed chatą stoi sąsiad i chce z powrotem swoją kozę, którą Pakosława pożyczyła dwa lata temu. Koza żuje jej fartuch.",
+        "says": [
+          "Wzięłam ją na jeden dzień. Potem się do niej przyzwyczaiłam, a ona do mnie."
+        ],
+        "choices": [
+          {
+            "you": "Namów Pakosławę, żeby oddała kozę.",
+            "then": "Dobrze, oddam. Ale będę ją odwiedzać.",
+            "after": "Koza wróciła do sąsiada, ale co kilka dni przychodzi do Pakosławy z własnej woli."
+          },
+          {
+            "you": "Zapłać sąsiadowi za kozę.",
+            "then": "Zapłacisz? To ja Ci oddam, jak tylko sprzedam ser. Tym razem naprawdę.",
+            "after": "Koza została, a Pakosława naprawdę oddała Ci pieniądze."
+          },
+          {
+            "you": "Zaproponuj, żeby koza mieszkała tydzień tu, tydzień tam.",
+            "then": "Tydzień u mnie i tydzień u niego? Zgoda, tylko ja zaczynam.",
+            "after": "Koza co tydzień przechodzi na drugą stronę drogi. Nikt jej już nie musi prowadzić."
+          }
+        ]
+      },
+      "care": "Przypilnuję jak swojego. A swojego pilnuję lepiej niż pożyczonego.",
+      "sits": "Te ławki pożyczyłam, obrus też. Przypomnij mi jutro, że mam je oddać."
+    },
+    "zegota": {
+      "lines": {
+        "0": "Którędy do Strażnicy Łowców? To tutaj? Dobrze, bo mijam ją dziś już trzeci raz.",
+        "2": "Zwierzę zostawia ślady, więc zawsze je znajdę. Mój dom śladów nie zostawia i dlatego błądzę.",
+        "4": "Żona wywiesiła na płocie czerwoną chustę, żebym trafił do domu. Wczoraj trafiłem za pierwszym razem.",
+        "7": "Do lasu chodzę bez towarzystwa, bo inni za głośno stąpają. Ty możesz iść ze mną.",
+        "10": "Kiedy nie wiem, jak wrócić, szukam Twoich śladów. Zawsze prowadzą tutaj."
+      },
+      "asks": {
+        "mugwort": {
+          "says": "Masz trochę bylicy? Natrę nią buty, bo jelenie wyczuwają mnie już z daleka.",
+          "thanks": "Teraz mnie nie czują. Dziś sarna przeszła tak blisko, że mogłem ją pogłaskać."
+        },
+        "board": {
+          "says": "Powiesisz na Strażnicy tablicę z napisem? Tylko duże litery, żebym widział je spod lasu.",
+          "thanks": "Dziś trafiłem prawie od razu. Minąłem Strażnicę tylko raz."
+        },
+        "home": {
+          "says": "Żona prosi, żebym choć raz wrócił przed nocą. Puść mnie rano, to może zdążę.",
+          "thanks": "Byłem w domu przed obiadem! Żona myślała, że coś się stało.",
+          "need": "Żegoty nie będzie przez dobę.",
+          "button": "Puść go do domu"
+        }
+      },
+      "tired": "Usnąłem na drzewie. Dobrze, że na niskim.",
+      "sick": "Zgubiłem w lesie czapkę i teraz boli mnie gardło.",
+      "lost": "W której izbie ja jestem? Bo chyba nie w swojej.",
+      "glad": "Pracuję dziś z Dzierżką i jeszcze się nie zgubiłem. Mówi mi, w które drzwi wejść.",
+      "scene": {
+        "when": "Noc i gęsta mgła. Żegota stoi z latarnią przed Strażnicą i nie wie, w którą stronę iść.",
+        "says": [
+          "Obiecałem żonie, że wrócę przed nocą. We mgle nie zobaczę chusty na płocie, a bez niej nie trafię."
+        ],
+        "choices": [
+          {
+            "you": "Odprowadź go pod same drzwi.",
+            "then": "To tutaj! Wejdź, żona na pewno ugotowała za dużo.",
+            "after": "Żona Żegoty przysyła Ci teraz przez niego pierogi. Czasem docierają jeszcze ciepłe."
+          },
+          {
+            "you": "Poproś Dzierżkę, żeby go odwiozła.",
+            "then": "Wsiadaj, kobyła zna tę drogę na pamięć.",
+            "speaker": "dzierzka",
+            "after": "Kiedy jest mgła, Dzierżka zajeżdża po Żegotę i odwozi go do domu."
+          },
+          {
+            "you": "Zawieś latarnię na jego płocie.",
+            "then": "Widzę światło! To u nas! Wiem, gdzie mieszkam!",
+            "after": "Obok czerwonej chusty wisi teraz latarnia i Żegota trafia do domu także po ciemku."
+          }
+        ]
+      },
+      "care": "Jedną izbę zapamiętam. Zawieszę na drzwiach swoją czapkę.",
+      "sits": "Trafiłem od razu, bo ogień widać z daleka. Powinniście go palić codziennie."
+    },
+    "mikora": {
+      "lines": {
+        "0": "Nie pij z tego kubka. Z tamtego też nie. Najlepiej nic tu nie pij.",
+        "2": "Wczoraj wyszła mi świetna mikstura. Nie zapisałem przepisu, więc drugiej nie będzie.",
+        "4": "Stronisława gniewa się na mnie o garnek. Gotowałem w nim syrop, wyszedł klej i nie da się go domyć.",
+        "10": "Jedną miksturę nazwałem Twoim imieniem. To jedyna, która udała mi się dwa razy."
+      },
+      "asks": {
+        "colour": {
+          "says": "Moja mikstura leczenia wyszła zielona. Pokażesz mi swoją? Porównam kolory.",
+          "thanks": "Aha, powinna być czerwona. To ta zielona jest na coś innego, tylko jeszcze nie wiem na co."
+        },
+        "pot": {
+          "says": "Stronisława nie pożyczy mi już żadnego garnka. Zrobisz mi własny z zapasów domu?",
+          "thanks": "Mój własny garnek! Od dziś przypalam tylko swoje."
+        },
+        "notebook": {
+          "says": "Kupiłem zeszyt i zapisałem w nim wszystkie przepisy. Teraz muszę tylko znaleźć ten zeszyt.",
+          "thanks": "Leżał pod kotłem! Trochę się przypalił, ale wszystko da się przeczytać.",
+          "button": "Poszukajcie razem"
+        }
+      },
+      "tired": "Całą noc coś bulgotało i nie spałem. Rano okazało się, że zostawiłem kocioł na ogniu.",
+      "sick": "Spróbowałem własnej mikstury i jestem chory. Muszę zapisać, której.",
+      "lost": "Tu nie ma kotła. To w czym mam mieszać?",
+      "glad": "Dziś nic nie wykipiało i nic nie wybuchło. Zapisałem datę.",
+      "scene": {
+        "when": "Noc. Z Warzelni leci zielony dym. Mikora stoi nad kotłem i trzyma się za głowę.",
+        "says": [
+          "To lek dla chorego dziecka, ma być gotowy na rano. A ja nie pamiętam, co miałem wsypać na końcu."
+        ],
+        "choices": [
+          {
+            "you": "Sprawdź, którego zioła jest w słoikach najmniej.",
+            "then": "Dziurawca jest najmniej! Tak, to jego zawsze wsypuję na końcu.",
+            "after": "Słoiki w Warzelni stoją teraz w takiej kolejności, w jakiej Mikora wsypuje zioła."
+          },
+          {
+            "you": "Obudź Wiesnę.",
+            "then": "Przesuń się, Mikora. Czuję po zapachu, że brakuje dziurawca. Wsyp go i tym razem zapisz.",
+            "speaker": "wiesna",
+            "after": "Nad kotłem wisi kartka od Wiesny: „Najpierw zapisz, potem wsypuj”."
+          },
+          {
+            "you": "Zostań z nim i zacznijcie od początku.",
+            "then": "Dobrze. Ja wsypuję, a Ty mów na głos, co wsypałem.",
+            "after": "Dziecko wyzdrowiało. Mikora mówi teraz na głos wszystko, co wsypuje do kotła, nawet gdy nikogo przy nim nie ma."
+          }
+        ]
+      },
+      "care": "Zapiszę na drzwiach, kto kiedy śpi. Drzwi przynajmniej nie zgubię.",
+      "sits": "Niczego nie dolewałem do dzbanów. Wszyscy mnie dziś o to pytają."
+    },
+    "wojslaw": {
+      "lines": {
+        "0": "Cokolwiek sprzedajesz, jest za drogie. A teraz pokaż, co masz.",
+        "2": "Kupiłem dziś wiadro za pół ceny. Nie ma dna, ale za takie pieniądze nie będę narzekał.",
+        "4": "Ten chudy z wąsami to mój brat, Przecław. Od dziesięciu lat ze sobą nie rozmawiamy.",
+        "7": "Pokłóciliśmy się z bratem o krowę. Krowy dawno nie ma, a my dalej nie rozmawiamy.",
+        "10": "Bierz, ile potrzebujesz, nie będę się targował. Pierwszy raz w życiu to mówię."
+      },
+      "asks": {
+        "chest": {
+          "says": "Kupiłem skrzynię bez klucza, bo była tania. Dasz mi narzędzia z zapasów domu? Dorobię klucz.",
+          "thanks": "Otworzyłem! W środku był klucz."
+        },
+        "bargain": {
+          "says": "Daj mi dwa ametysty, a pokażę Ci, jak się targuje. Zyskiem się podzielimy.",
+          "thanks": "Kupiec chciał dać mniej, więc zacząłem wychodzić. Trzy razy. Proszę, Twoja połowa."
+        },
+        "shoes": {
+          "says": "Przecław chodzi w dziurawych butach. Kup mu nowe, tylko nie mów, że to mój pomysł.",
+          "thanks": "Ma je na nogach? I nic nie mówił? To dobrze. Drogie były?",
+          "button": "Kup buty"
+        }
+      },
+      "tired": "Sprzedałem dziś coś za pół ceny. Tak się kończy, kiedy pracuję niewyspany.",
+      "sick": "Lekarstwa są za drogie, samo mi przejdzie. Apsik! No dobrze, może jednak nie.",
+      "lost": "A co się tu sprzedaje? Nic? To po co tu stoję?",
+      "glad": "Trzy osoby powiedziały mi dziś, że mam za wysokie ceny. I wszystkie kupiły.",
+      "scene": {
+        "when": "Urodziny Wojsława. Na jego stole leży paczka bez podpisu, a w niej stary dzwonek dla krowy.",
+        "says": [
+          "To dzwonek naszej krowy, tej, o którą się pokłóciliśmy. Mógł go mieć tylko Przecław."
+        ],
+        "choices": [
+          {
+            "you": "Zanieś Przecławowi kawałek ciasta od brata.",
+            "then": "Od Wojsława? Ile mam zapłacić? Nic? To na pewno od niego?",
+            "speaker": "przeclaw",
+            "after": "Bracia mówią sobie teraz co rano „dzień dobry”. Na razie tylko tyle, ale codziennie."
+          },
+          {
+            "you": "Namów Wojsława, żeby podszedł do brata.",
+            "then": "Po dziesięciu latach? No dobrze. Tylko stój blisko.",
+            "after": "Bracia jedzą teraz przy jednym stole. Rozmawiają głównie o cenach."
+          },
+          {
+            "you": "Powieś dzwonek przy drzwiach Kantoru.",
+            "then": "Niech wisi. Kto wchodzi, niech dzwoni.",
+            "after": "Gdy dzwonek się odzywa, obaj bracia podnoszą głowy."
+          }
+        ]
+      },
+      "care": "Pod moim okiem nic się tu nie zmarnuje. Nawet gwóźdź.",
+      "sits": "Wszystko za darmo i nie ma się z kim targować. Nie wiem, co ze sobą zrobić."
+    },
+    "twardosz": {
+      "asks": {
+        "anvil": {
+          "says": "Kowadło jedno, a chętnych dwóch. Rozbuduj Kuźnię.",
+          "thanks": "No. Teraz jest gdzie stanąć.",
+          "need": "Kuźnia ma mieć drugi poziom."
+        },
+        "tools": {
+          "says": "Bez narzędzi cała polana stoi. Dopilnuj, żeby zapas był pełny do połowy.",
+          "thanks": "No. Tak ma być.",
+          "need": "Zapas narzędzi ma być pełny co najmniej do połowy."
+        }
+      },
+      "starts": "Niech przyjdzie. Przez miesiąc będę kuł wolniej, bo trzeba wszystko pokazać.",
+      "ends": "Wczoraj przy kowadle nie miałem nic do poprawienia. Nauka skończona.",
+      "sits": "Młot został w kuźni i nie wiem, co zrobić z rękami. Podaj mi chleb, to pokroję."
+    },
+    "wiesna": {
+      "asks": {
+        "jars": {
+          "says": "Mam mniej leków, niż bym chciała. Niech Zielnik popracuje trochę dla domu.",
+          "thanks": "Sześć słoików, wszystkie podpisane. Teraz każdy może spokojnie kichać.",
+          "need": "W zapasach domu ma być sześć leków."
+        },
+        "mistletoe": {
+          "says": "Jemioła rośnie tak wysoko, że sama po nią nie wejdę. Przyniesiesz mi kilka gałązek?",
+          "thanks": "Jedną powieszę nad drzwiami, a z reszty będą leki."
+        }
+      },
+      "starts": "Chętnie pokażę, co jest na co. Pokrzywę każdy poznaje od razu, z resztą trwa to dłużej.",
+      "ends": "Postawiłam na stole dziesięć słoików bez podpisów. Wszystkie nazwane dobrze.",
+      "sits": "Zostaw mi kawałek ze skórką. Od dziecka wyjadam z chleba same skórki."
+    },
+    "jarogniew": {
+      "asks": {
+        "bread": {
+          "says": "Głodny łowca chybia. Dopilnuj, żeby w domu było jedzenia na pięć dni.",
+          "thanks": "Dobrze. Teraz możemy myśleć o lesie, a nie o brzuchu.",
+          "need": "Jedzenia w domu ma być co najmniej na pięć dni."
+        },
+        "hides": {
+          "says": "Skóry leżą na podłodze, bo nie ma ich gdzie powiesić. Rozbuduj Skład łowców.",
+          "thanks": "Każda skóra ma swój hak. Znajdę je nawet po ciemku.",
+          "need": "Skład łowców ma mieć drugi poziom."
+        }
+      },
+      "starts": "Zaczniemy od chodzenia po cichu. To trwa najdłużej.",
+      "ends": "Dziś w lesie nie słyszałem za sobą żadnych kroków. Myślałem, że zostałem sam.",
+      "sits": "Całymi dniami siedzę cicho, żeby nie spłoszyć zwierzyny. Dziś mogę się pośmiać na głos."
+    },
+    "sobieslawa": {
+      "asks": {
+        "wagon": {
+          "says": "Pusty wóz tylko niszczy drogę. Załaduj go do połowy, zanim ruszy.",
+          "thanks": "Tak wygląda porządny ładunek.",
+          "need": "Wóz ma być załadowany co najmniej w połowie."
+        },
+        "salt": {
+          "says": "Pakosława jest mi winna worek soli od jesieni. Zapytasz ją? Mnie zawsze częstuje herbatą i zapominam, po co przyszłam.",
+          "thanks": "Oddała dwa worki? No to teraz ja jestem jej winna jeden.",
+          "button": "Zapytaj Pakosławę"
+        }
+      },
+      "starts": "Na początek ważenie. Kto nie umie ważyć, ten nie umie sprzedawać.",
+      "ends": "Sprzedaliśmy dziś cały wóz mąki i nikt nie pytał mnie o cenę.",
+      "sits": "Dziś ani słowa o handlu. O wóz zapytam Cię dopiero jutro rano."
+    }
+  },
+  "troubles": {
+    "wolf": {
+      "says": "W nocy do Składu łowców wszedł wilk. Leży pod stołem i warczy na każdego, kto otworzy drzwi.",
+      "ways": [
+        {
+          "do": "Wyślij kogoś, żeby go wyprowadził",
+          "after": "Wilk wrócił do lasu. Na nodze stołu zostały ślady zębów."
+        },
+        {
+          "do": "Rzuć mu mięso",
+          "after": "Wilk zjadł, oblizał się i wyszedł. Pewnie jeszcze tu zajrzy."
+        }
+      ]
+    },
+    "fire": {
+      "says": "Z paleniska wyskoczyła iskra i zapaliła się belka pod sufitem Kuźni.",
+      "ways": [
+        {
+          "do": "Zawołaj ludzi z dwóch izb",
+          "after": "Ugasili. Belka jest czarna, ale trzyma."
+        },
+        {
+          "do": "Zalej wszystko wodą",
+          "after": "Pożar zgasł razem z paleniskiem. Teraz Twardosz suszy drewno."
+        }
+      ]
+    },
+    "sack": {
+      "says": "Zniknął worek żyta. Przecław mówi, że to złodziej, bo liczył trzy razy.",
+      "ways": [
+        {
+          "do": "Zapytaj Pakosławę",
+          "after": "Pożyczyła go wczoraj. Oddała od razu dwa, bo jeden była winna od zimy."
+        },
+        {
+          "do": "Postaw kogoś na noc na straży",
+          "after": "W nocy nikt nie przyszedł. Rano worek stał na swoim miejscu."
+        }
+      ]
+    },
+    "domowik": {
+      "says": "Rano nie ma ani jednego młotka. Stronisława mówi, że zabrał je domowik, bo nikt nie zostawił mu kolacji.",
+      "ways": [
+        {
+          "do": "Zostaw mu miskę przy piecu",
+          "after": "Rano młotki leżały równo na progu, a miska była pusta."
+        },
+        {
+          "do": "Niech wszyscy szukają",
+          "after": "Dwa były w beczce, jeden na dachu, a ostatni w bucie Twardosza."
+        }
+      ]
+    },
+    "fever": {
+      "says": "{name} ma gorączkę i od rana leży pod kocem.",
+      "ways": [
+        {
+          "do": "Podaj lek",
+          "after": "Po leku gorączka spadła jeszcze przed wieczorem."
+        },
+        {
+          "do": "Niech odpoczywa",
+          "after": "Śpi i na razie nikt go nie budzi."
+        }
+      ]
+    },
+    "water": {
+      "says": "Ze ściany w Sztolni tryska woda i zalewa podłogę.",
+      "ways": [
+        {
+          "do": "Zabij dziurę deskami",
+          "after": "Deski trzymają. Za tą ścianą już nikt nie kopie."
+        },
+        {
+          "do": "Wynieście wodę wiadrami",
+          "after": "Podłoga jest sucha, za to wszyscy mają mokre buty."
+        }
+      ]
+    },
+    "cauldron": {
+      "says": "Kocioł w Warzelni kipi, a zielona piana wychodzi już na schody.",
+      "ways": [
+        {
+          "do": "Wynieście kocioł na polanę",
+          "after": "Piana wsiąkła w ziemię. Trawa w tym miejscu sięga już do kolan."
+        },
+        {
+          "do": "Zamknij drzwi i poczekaj do jutra",
+          "after": "Rano piana opadła. Na dnie kotła została całkiem dobra mikstura."
+        }
+      ]
+    },
+    "zmora": {
+      "says": "W nocy nikt nie zmrużył oka. Nawojka mówi, że to zmora siada śpiącym na piersi.",
+      "ways": [
+        {
+          "do": "Połóż pod progiem piołun",
+          "after": "Zmora już nie przyszła, a rano wszyscy zaspali."
+        },
+        {
+          "do": "Niech odeśpią w dzień",
+          "after": "Przespali cały dzień i teraz nie chce im się spać w nocy."
+        }
+      ]
+    },
+    "mice": {
+      "says": "W Spichlerzu są myszy. Zaczęły od najlepszego ziarna.",
+      "ways": [
+        {
+          "do": "Wpuść tam koty Dzierżki",
+          "after": "Koty złapały trzy myszy i zasnęły na workach."
+        },
+        {
+          "do": "Przenieście worki na górną półkę",
+          "after": "Worki są bezpieczne, a myszy patrzą na nie z dołu."
+        }
+      ]
+    },
+    "mare": {
+      "says": "Kobyła stanęła na środku drogi i nie da się przejść między chatami.",
+      "ways": [
+        {
+          "do": "Daj jej marchew",
+          "after": "Poszła za marchwią prosto do wozu."
+        },
+        {
+          "do": "Niech Dzierżka ją namówi",
+          "after": "Dzierżka usiadła obok i czekała. Po godzinie kobyle się znudziło."
+        }
+      ]
+    },
+    "bees": {
+      "says": "Do Suszarni wleciał rój pszczół i usiadł na belce pod sufitem.",
+      "ways": [
+        {
+          "do": "Wyślij kogoś z koszem",
+          "after": "Pszczoły weszły do kosza i mieszkają teraz za Ogrodem."
+        },
+        {
+          "do": "Zostaw otwarte okno i poczekaj",
+          "after": "Wieczorem odleciały same. Po podłodze chodzi jeszcze jedna."
+        }
+      ]
+    },
+    "goat": {
+      "says": "Koza Pakosławy weszła do Zielnika i zjadła zioła z najniższej półki.",
+      "ways": [
+        {
+          "do": "Niech Pakosława nazbiera nowych",
+          "after": "Półka jest pełna, a zioła wiszą teraz wyżej."
+        },
+        {
+          "do": "Dołóż swoje zioła",
+          "after": "Wiesna podziękowała, a kozie pogroziła palcem."
+        }
+      ]
+    },
+    "roof": {
+      "says": "W nocy lało i do izby kapie prosto na łóżko.",
+      "ways": [
+        {
+          "do": "Wyślij kogoś na dach",
+          "after": "Już nie kapie. Z dachu widać całą polanę, więc zeszło trochę dłużej."
+        },
+        {
+          "do": "Podstaw wiadro",
+          "after": "Wiadro trzeba było opróżniać co dwie godziny."
+        }
+      ]
+    },
+    "hook": {
+      "says": "Goworek wbił sobie haczyk w palec i nikomu nie daje go ruszyć.",
+      "ways": [
+        {
+          "do": "Podaj lek",
+          "after": "Po leku już nie bolało i pozwolił wyjąć haczyk."
+        },
+        {
+          "do": "Zawołaj Stronisławę",
+          "after": "Kazała mu opowiedzieć o szczupaku i wyjęła haczyk w połowie zdania."
+        }
+      ]
+    },
+    "abacus": {
+      "says": "Bracia ciągną do siebie jedno liczydło i żaden nie chce puścić.",
+      "ways": [
+        {
+          "do": "Kup drugie",
+          "after": "Każdy ma swoje. Liczą teraz na wyścigi, ale nikt się do tego nie przyznaje."
+        },
+        {
+          "do": "Rozdziel ich na dzień",
+          "after": "Liczydło stało cały dzień samo. Wieczorem Przecław przesunął je na środek stołu."
+        }
+      ]
+    },
+    "well": {
+      "says": "W nocy zamarzła studnia.",
+      "ways": [
+        {
+          "do": "Wyślij kogoś z siekierą",
+          "after": "Woda jest. Wokół studni zrobiło się ślisko, więc ostrożnie."
+        },
+        {
+          "do": "Topcie śnieg na piecu",
+          "after": "Wody wystarczyło dla wszystkich. Kuchnia jest teraz bardzo czysta."
+        }
+      ]
+    },
+    "boy": {
+      "says": "Pod dębem siedzi chłopiec z Osady. Zgubił drogę do domu.",
+      "ways": [
+        {
+          "do": "Niech odprowadzi go Żegota",
+          "after": "Dotarli po zmroku. Drogę znalazł chłopiec."
+        },
+        {
+          "do": "Nakarm go i poczekaj na rodziców",
+          "after": "Przyszli wieczorem. Chłopiec nie chciał wracać, bo dostał drugą dokładkę."
+        }
+      ]
+    },
+    "barrel": {
+      "says": "Pękła obręcz na największej beczce i piwo leci na podłogę.",
+      "ways": [
+        {
+          "do": "Zaciśnij nową obręcz",
+          "after": "Obręcz trzyma. Zdążyło wyciec tylko jedno wiadro."
+        },
+        {
+          "do": "Wypijcie, zanim wycieknie",
+          "after": "Nie zmarnowała się ani kropla. Wieczorem śpiewali wszyscy, nawet Mszczuj."
+        }
+      ]
+    },
+    "raven": {
+      "says": "Kruk ukradł z Huty błyszczący gwóźdź i teraz przylatuje po następne.",
+      "ways": [
+        {
+          "do": "Zawieś mu na dębie coś błyszczącego",
+          "after": "Kruk siedzi na dębie i pilnuje swojego skarbu. Gwoździ już nie rusza."
+        },
+        {
+          "do": "Zamknij okna",
+          "after": "Kruk pochodził po parapecie i odleciał."
+        }
+      ]
+    },
+    "pedlar": {
+      "says": "Na polanie zatrzymał się domokrążca. Ma narzędzia i chętnie się zamieni.",
+      "ways": [
+        {
+          "do": "Weź narzędzia za jedzenie",
+          "after": "Zjadł na miejscu połowę i pojechał dalej."
+        },
+        {
+          "do": "Podziękuj i nic nie bierz",
+          "after": "Zostawił pozdrowienia i ślad kół na trawie."
+        }
+      ]
+    }
+  },
+  "roads": {
+    "forest": {
+      "name": "Las",
+      "gives": "Dużo drewna. Czasem trafi się zioło, którego jeszcze nie znasz.",
+      "said": [
+        "W lesie leżał dąb powalony przez burzę. Nie trzeba było niczego ścinać.",
+        "Na drodze stał żubr i nie chciał zejść. Trzeba było nadłożyć pół dnia.",
+        "Ktoś zgubił w lesie siekierę. Wróciła razem z drewnem i Twardosz już ją ostrzy.",
+        "Cały dzień padało. Drewno wyschnie za tydzień, buty trochę później.",
+        "Bóbr ułożył nad strumieniem równy stos gałęzi. Połowa została dla niego."
+      ]
+    },
+    "lake": {
+      "name": "Jezioro",
+      "gives": "Ryby do domu. Kto tam idzie, wraca wypoczęty.",
+      "said": [
+        "Woda była tak czysta, że ryby było widać z brzegu.",
+        "Łódka przeciekała. Jedna ręka trzymała wędkę, a druga wylewała wodę.",
+        "Po drugiej stronie jeziora ktoś przez cały wieczór grał na fujarce. Nie udało się zobaczyć kto.",
+        "Wydra podkradła trzy ryby. Reszta dotarła do domu.",
+        "Nad wodą było tak cicho, że dało się spać do południa."
+      ]
+    },
+    "mine": {
+      "name": "Stara kopalnia",
+      "gives": "Kamień i ruda żelaza. Czasem trafi się klejnot.",
+      "said": [
+        "W starej kopalni pali się jedna lampa. Nikt nie wie, kto dolewa do niej oleju.",
+        "W drabinie brakowało co drugiego szczebla. Samo zejście trwało godzinę.",
+        "Stary wózek dalej jeździ po szynach. Wystarczyło go mocno popchnąć.",
+        "Z głębi dochodziło stukanie. Po godzinie okazało się, że to kapie woda.",
+        "Na ścianie ktoś wyrył serce i dwa imiona. Drugiego nie da się już przeczytać."
+      ]
+    },
+    "tunnel": {
+      "name": "Stary korytarz",
+      "gives": "Narzędzia po dawnych górnikach. Klejnot trafia się tu częściej.",
+      "said": [
+        "Stoi tu stół i dwa krzesła, a na stole leżą rozdane karty. Ktoś dawno temu nie dokończył gry.",
+        "Na hakach wisi dwanaście butów, same lewe.",
+        "Korytarz kończy się drzwiami bez klamki. Na razie nikt ich nie otworzył.",
+        "Młotki leżą tu od największego do najmniejszego. W środku jednego brakuje.",
+        "Ktoś liczył tu dni i robił kreski na ścianie. Skończył na stu czterdziestu, bo dalej nie ma już ściany."
+      ]
+    }
+  },
+  "ways": {
+    "big-kitchen": {
+      "name": "Wielka kuchnia",
+      "gives": "Nic się tu nie marnuje. Dom zużywa o połowę mniej jedzenia, a Kuchnia daje o jedną piątą więcej."
+    },
+    "far-trails": {
+      "name": "Dalekie szlaki",
+      "gives": "Z każdej drogi ludzie przynoszą o połowę więcej."
+    },
+    "great-market": {
+      "name": "Wielki targ",
+      "gives": "Co tydzień Kupcy dają więcej za dwa rodzaje towaru, a nie za jeden, i płacą za nie prawie dwa razy tyle co zwykle."
+    },
+    "tavern": {
+      "name": "Karczma",
+      "gives": "Wieczorem jest gdzie posiedzieć. Wszyscy mają lepszy nastrój i męczą się o dzień później."
+    },
+    "infirmary": {
+      "name": "Lecznica",
+      "gives": "Nikt już nie choruje, a zmęczony wstaje wypoczęty po połowie tego czasu co zwykle."
+    },
+    "great-garden": {
+      "name": "Wielki ogród",
+      "gives": "Zielnik, Suszarnia i Warzelnia dają o jedną piątą więcej."
+    },
+    "good-steel": {
+      "name": "Dobra stal",
+      "gives": "Narzędzia się nie zużywają, a wszyscy na polanie pracują trochę szybciej, o jedną dwudziestą."
+    },
+    "deep-mine": {
+      "name": "Głęboka sztolnia",
+      "gives": "Sztolnia daje dwa razy więcej, a Ty wybierasz dowolny kamień albo kruszec, który znasz."
+    }
+  },
+  "feasts": {
+    "gromnice": {
+      "name": "Gromnice",
+      "what": "Każdy zapala świecę i niesie ją do swojej izby.",
+      "gives": "Przez tydzień na polanie nic się nie zepsuje i nikt nie zachoruje."
+    },
+    "jare-gody": {
+      "name": "Jare Gody",
+      "what": "Topicie słomianą Marzannę, a potem wszyscy malują jajka.",
+      "gives": "Wszyscy wstają wypoczęci i przez tydzień męczą się o dwa dni później."
+    },
+    "green-feast": {
+      "name": "Zielone Gody",
+      "what": "Przybijacie nad drzwiami zielone gałęzie.",
+      "gives": "Przez tydzień Zielnik, Suszarnia i Spichlerz dają o połowę więcej."
+    },
+    "kupala-night": {
+      "name": "Noc Kupały",
+      "what": "Pleciecie wianki i skaczecie przez ogień.",
+      "gives": "Wskaż dwie osoby. Od tego wieczoru się przyjaźnią."
+    },
+    "perun-day": {
+      "name": "Święto Peruna",
+      "what": "Palicie wielki ogień, żeby pioruny omijały chaty.",
+      "gives": "Przez tydzień wszyscy pracują o jedną piątą szybciej."
+    },
+    "harvest": {
+      "name": "Dożynki",
+      "what": "Stawiacie na stole wieniec ze zboża i chleb z nowej mąki.",
+      "gives": "Kupcy dają o jedną czwartą więcej za cały najbliższy wóz."
+    },
+    "dziady": {
+      "name": "Dziady",
+      "what": "Zapalacie świece i stawiacie na stole miskę dla tych, których już nie ma.",
+      "gives": "Siedzicie razem do późna. Każdy lubi Cię po tym wieczorze bardziej."
+    },
+    "szczodre-gody": {
+      "name": "Szczodre Gody",
+      "what": "Chodzicie z kolędą od izby do izby.",
+      "gives": "Każdy daje Ci coś, co sam zrobił."
+    }
+  },
+  "leaves": {
+    "second-trail": {
+      "name": "Drugi trop",
+      "text": "Strażnica tropi dla Ciebie dwa stwory naraz.",
+      "today": "1 tropiony stwór",
+      "with": "2 tropione stwory",
+      "where": "Walka, przed wyruszeniem"
+    },
+    "elite-mark": {
+      "name": "Ślad elity",
+      "text": "Na mapie widzisz, gdzie dziś łatwiej trafić na elitę albo czempiona.",
+      "today": "Zgadujesz z plotki karczmarza",
+      "with": "Znak przy miejscu na mapie",
+      "where": "Walka, Eksploracja"
+    },
+    "own-posters": {
+      "name": "Twoje listy gończe",
+      "text": "Sam wybierasz krainę dzisiejszych listów gończych.",
+      "today": "3 listy z miejsc, które wybrała gra",
+      "with": "3 listy z Twojej krainy",
+      "where": "Osada"
+    },
+    "sure-trophy": {
+      "name": "Pewne trofeum",
+      "text": "Najpóźniej w 40. wygranej walce z tym samym stworem dostajesz jego trofeum.",
+      "today": "Za każdym razem 1 szansa na 20",
+      "with": "Najpóźniej po 40 walkach",
+      "where": "Encyklopedia, Trofea"
+    },
+    "saved-loot": {
+      "name": "Ocalone łupy",
+      "text": "Po porażce zostaje Ci ćwierć łupów z eksploracji.",
+      "today": "4000 złota przepada",
+      "with": "1000 złota zostaje",
+      "where": "Raport z eksploracji"
+    },
+    "sixth-hunt": {
+      "name": "Szóste polowanie",
+      "text": "Masz po 6 Szybkich i Błyskawicznych Polowań.",
+      "today": "5 i 5",
+      "with": "6 i 6",
+      "where": "Walka"
+    },
+    "transfer": {
+      "name": "Przełożenie",
+      "text": "Przenosisz ulepszenie ze starego przedmiotu na nowy tego samego rodzaju.",
+      "today": "Nowy hełm zaczyna od +0",
+      "with": "Po starym +7 dostaje +5",
+      "where": "Obóz, Kowadło"
+    },
+    "thrifty-smith": {
+      "name": "Oszczędny kowal",
+      "text": "Przedmiot w Warsztacie kosztuje o jedną czwartą mniej części.",
+      "today": "Broń ze 120. poziomu: 18 części",
+      "with": "14 części",
+      "where": "Rzemiosło"
+    },
+    "second-copy": {
+      "name": "Drugi egzemplarz",
+      "text": "Średnio co dziesiąty przedmiot z Warsztatu wychodzi w dwóch sztukach.",
+      "today": "1 miecz",
+      "with": "Co jakiś czas 2 miecze",
+      "where": "Rzemiosło"
+    },
+    "own-affix": {
+      "name": "Wybrana cecha",
+      "text": "Raz dziennie sam wybierasz jedną cechę wytwarzanego przedmiotu.",
+      "today": "Epicki: 3 losowe cechy",
+      "with": "1 wybrana, 2 losowe",
+      "where": "Rzemiosło"
+    },
+    "quick-scrap": {
+      "name": "Automatyczna rozbiórka",
+      "text": "Włączasz automatyczną rozbiórkę i wybierasz, jakie przedmioty na nią trafiają.",
+      "today": "Odkładasz każdy przedmiot ręcznie",
+      "with": "Same trafiają na Stół rozbiórki",
+      "where": "Obóz, Stół rozbiórki"
+    },
+    "weekly-gem": {
+      "name": "Kamień tygodnia",
+      "text": "Za zlecenie tygodnia dostajesz też losowy kamień szlachetny.",
+      "today": "Złoto i reputacja",
+      "with": "I kamień, od Kwarcu do Rubinu",
+      "where": "Osada, Tablica"
+    },
+    "more-beds": {
+      "name": "Nowa grządka",
+      "text": "Na Systemowym Polu masz jedną grządkę więcej.",
+      "today": "16 grządek",
+      "with": "17 grządek",
+      "where": "Rolnictwo"
+    },
+    "second-herb": {
+      "name": "Drugie zioło",
+      "text": "W Szklarni rośnie też drugie zioło, o połowę wolniej.",
+      "today": "Bylica",
+      "with": "Bylica i Arnika",
+      "where": "Obóz, Szklarnia"
+    },
+    "favourite-herb": {
+      "name": "Szczęśliwy zbiór",
+      "text": "Średnio co piąty zbiór ziół jest podwójny.",
+      "today": "45 Bylic",
+      "with": "90 Bylic",
+      "where": "Zielarstwo"
+    },
+    "two-blessings": {
+      "name": "Trzy błogosławieństwa",
+      "text": "Raz w tygodniu Ołtarz daje Ci wszystkie trzy błogosławieństwa naraz.",
+      "today": "XP, złoto albo rzadsze przedmioty",
+      "with": "XP, złoto i rzadsze przedmioty",
+      "where": "Obóz, Ołtarz Systemu"
+    },
+    "two-meals": {
+      "name": "Dwie potrawy",
+      "text": "Na eksplorację zabierasz dwie różne potrawy.",
+      "today": "1 potrawa",
+      "with": "2 potrawy",
+      "where": "Walka, Eksploracja"
+    },
+    "hearty-meal": {
+      "name": "Syta potrawa",
+      "text": "Potrawa działa dwa razy dłużej.",
+      "today": "4 godziny eksploracji",
+      "with": "8 godzin, czyli cała noc",
+      "where": "Walka, Eksploracja"
+    },
+    "fourth-order": {
+      "name": "Czwarte zlecenie",
+      "text": "Na Tablicy wiszą naraz 4 zwykłe zlecenia.",
+      "today": "3 zlecenia",
+      "with": "4 zlecenia",
+      "where": "Osada, Tablica"
+    },
+    "chosen-order": {
+      "name": "Zlecenia po Twojemu",
+      "text": "Wybierasz, o co proszą zlecenia.",
+      "today": "Raz zioła, raz ruda",
+      "with": "Same ryby, jeśli chcesz",
+      "where": "Osada, Tablica"
+    },
+    "generous-client": {
+      "name": "Hojny klient",
+      "text": "Średnio co piąte zlecenie płaci podwójnie.",
+      "today": "900 złota",
+      "with": "1800 złota",
+      "where": "Osada, Tablica"
+    },
+    "relist": {
+      "name": "Do skutku",
+      "text": "Przy ofercie zaznaczasz „Wystawiaj automatycznie do czasu sprzedania”.",
+      "today": "Po dobie towar wraca do Ciebie",
+      "with": "Wisi, aż ktoś go kupi",
+      "where": "Targowisko"
+    },
+    "second-weekly": {
+      "name": "Drugie zlecenie tygodnia",
+      "text": "Masz dwa zlecenia tygodnia zamiast jednego.",
+      "today": "1 za około 2400 złota",
+      "with": "2, czyli około 4800 złota",
+      "where": "Osada, Tablica"
+    },
+    "legendary-goods": {
+      "name": "Rzadki towar",
+      "text": "Wędrowny handlarz sprzedaje Ci co tydzień też legendarny albo mityczny przedmiot.",
+      "today": "Rzadkie i epickie",
+      "with": "I jeden legendarny, czasem mityczny",
+      "where": "Targowisko"
+    },
+    "elite-parts": {
+      "name": "Części z elit",
+      "text": "Pokonana elita zostawia też część do Rzemiosła.",
+      "today": "Materiały",
+      "with": "Materiały i część",
+      "where": "Raport z eksploracji"
+    },
+    "shortcut": {
+      "name": "Krótsza droga",
+      "text": "Raz dziennie eksploracja trwa godzinę krócej.",
+      "today": "8 godzin",
+      "with": "7 godzin, a łupy jak za 8",
+      "where": "Walka, eksploracje od 4 godzin"
+    },
+    "full-bags": {
+      "name": "Pełne juki",
+      "text": "Z pierwszej eksploracji dnia przynosisz o połowę więcej materiałów.",
+      "today": "14 materiałów w 8 godzin",
+      "with": "21 materiałów",
+      "where": "Raport z eksploracji"
+    },
+    "fourth-try": {
+      "name": "Czwarta próba",
+      "text": "W minigrach Profesji masz jedną próbę więcej.",
+      "today": "3 próby",
+      "with": "4 próby",
+      "where": "Profesje"
+    },
+    "order-parts": {
+      "name": "Części za zlecenie",
+      "text": "Za każde oddane zlecenie dostajesz też 3 losowe części.",
+      "today": "Złoto",
+      "with": "Złoto i 3 części, od Ścinków do Krwawnika",
+      "where": "Osada, Tablica"
+    },
+    "smaller-orders": {
+      "name": "Mniejsze zlecenia",
+      "text": "Zlecenia proszą o połowę mniej ziół, plonów i mikstur, a płacą tyle samo.",
+      "today": "14 Bylic za 400 złota",
+      "with": "7 Bylic za 400 złota",
+      "where": "Osada, Tablica"
+    }
+  }
+}
