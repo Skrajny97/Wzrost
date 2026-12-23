@@ -44,7 +44,9 @@ jobs:
   testflight:
     # Only from the working branch, and never in a copy of the repository.
     if: github.ref == 'refs/heads/ccr-4b1a11f5-e89xyi' && !github.event.repository.fork
-    runs-on: macos-26
+    # Xcode 27 with the iOS 27 SDK, which Apple asks for from April 2027
+    # (ITMS-90725).
+    runs-on: xcode-27
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v6
@@ -78,6 +80,7 @@ jobs:
         if: env.TASK == 'rehearse' || env.TASK == 'send'
         working-directory: source
         run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
           xcodebuild -version
           APP_VERSION="$(node -p "require('./package.json').version") ($(git rev-parse --short=7 HEAD))" node tools/ios-bundle.mjs
           xcodebuild archive -project ios/Insight.xcodeproj -scheme Insight -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Insight.xcarchive" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=$((GITHUB_RUN_NUMBER * 10 + GITHUB_RUN_ATTEMPT)) > "$RUNNER_TEMP/archive.log" 2>&1 \
