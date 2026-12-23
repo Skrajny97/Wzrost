@@ -63,7 +63,7 @@ index 48bec6076..5f38fe2a8 100644
 +  "sideStats": { "per": 50, "step": 0.01, "cap": 0.1 }
  }
 diff --git a/data/classes.json b/data/classes.json
-index 1d6b203dd..62dea12d4 100644
+index 1d6b203dd..a99755298 100644
 --- a/data/classes.json
 +++ b/data/classes.json
 @@ -8,14 +8,22 @@
@@ -72,7 +72,7 @@ index 1d6b203dd..62dea12d4 100644
      "growth": { "strength": 2, "endurance": 2 },
 -    "perClassLevel": { "hp": 14, "mana": 1 },
 -    "levelHp": 2.3,
-+    "perClassLevel": { "hp": 10, "mana": 1 },
++    "perClassLevel": { "hp": 11, "mana": 1 },
 +    "statGives": {
 +      "strength": {},
 +      "dexterity": { "speed": 0.07, "dodge": 0.6 },
@@ -91,7 +91,7 @@ index 1d6b203dd..62dea12d4 100644
 -    "statDamage": [[1, 0.32], [10, 0.3], [16, 0.285], [20, 0.25], [25, 0.235], [30, 0.255], [35, 0.22], [40, 0.195], [44, 0.192], [50, 0.1586], [100, 0.2143], [150, 0.2524], [200, 0.2582], [250, 0.3315], [275, 0.381], [300, 0.4351], [400, 0.353], [500, 0.3183]],
 +    "autoPoints": { "strength": 4, "vitality": 4, "endurance": 2 },
 +    "recovery": { "base": 0 },
-+    "statDamage": [[1, 0.11], [12, 0.125], [16, 0.15], [20, 0.18], [25, 0.1476], [30, 0.1403], [35, 0.1318], [40, 0.1262], [44, 0.1247], [48, 0.1329], [50, 0.1365], [70, 0.148], [100, 0.168], [150, 0.1955], [200, 0.226], [250, 0.252], [300, 0.278], [350, 0.284], [400, 0.287], [500, 0.291]],
++    "statDamage": [[1, 0.11], [12, 0.125], [16, 0.15], [20, 0.18], [25, 0.1503], [30, 0.1317], [35, 0.1232], [40, 0.1187], [44, 0.1196], [48, 0.1313], [50, 0.1365], [70, 0.148], [100, 0.168], [150, 0.1955], [200, 0.226], [250, 0.252], [300, 0.278], [350, 0.284], [400, 0.287], [500, 0.291]],
      "weapons": ["sword", "axe"],
      "offhands": ["shield"],
      "armor": ["helmet", "chainmail"]
@@ -202,7 +202,7 @@ index 1d6b203dd..62dea12d4 100644
      "offhands": ["misericorde"],
      "armor": ["hood", "tunic"]
 diff --git a/data/en/evolutions.json b/data/en/evolutions.json
-index 9a42dd5b8..deb22a79a 100644
+index 9a42dd5b8..825641592 100644
 --- a/data/en/evolutions.json
 +++ b/data/en/evolutions.json
 @@ -6,6 +6,7 @@
@@ -219,7 +219,7 @@ index 9a42dd5b8..deb22a79a 100644
        "strong": "Does best when there are many enemies.",
 -      "weak": "Does worse against one strong enemy.",
 +      "weak": "Does worse against great bosses.",
-+      "style": { "text": "Thanks to your speed and dodge, a duel with you is hard to win. You hit harder with every enemy you defeat, but on lone explorations and in the Expedition Gate there are too few enemies for that." },
++      "style": { "text": "Thanks to your speed and dodge, a duel with you is hard to win. You hit harder with every enemy you defeat, but in the Expedition Gate only one boss waits, so it does not help you there." },
        "trait": {
          "name": "Spectacle",
          "text": "Every enemy defeated gives +5% damage until the end of the fight, up to +25%.",
@@ -259,7 +259,7 @@ index 9a42dd5b8..deb22a79a 100644
        "nameFemale": "Elementalist",
        "strong": "Deals heavy damage, even to many enemies at once.",
        "weak": "Has weaker defences.",
-+      "style": { "text": "You deal huge damage both to bosses and to whole enemy teams. But you have little HP, so on a lone exploration you are easier to defeat." },
++      "style": { "text": "You deal huge damage both to bosses and to whole enemy teams. But you have little HP, so in the Solo Tower, where no one shields you, you are easier to defeat." },
        "trait": {
          "name": "Conduit of the Elements",
          "text": "Fire, frost and lightning spells are 15% stronger, and their effects last a turn longer.",
@@ -285,7 +285,7 @@ index 9a42dd5b8..deb22a79a 100644
        "strong": "Heals the whole party and once a fight raises a fallen ally.",
 -      "weak": "Does worse in long fights.",
 +      "weak": "Deals little damage.",
-+      "style": { "text": "You heal yourself in a fight, so you last through even the longest explorations. But you deal less damage than others to your Arena rivals and to the Gate's bosses." },
++      "style": { "text": "You heal the whole party, so with companions you last through even the longest explorations. But you deal less damage than others to your Arena rivals and to the Gate's bosses." },
        "trait": {
          "name": "Caretaker",
          "text": "Healing removes one harmful effect, such as Poison. The heal removes the effect at the moment a healing skill is used.",
@@ -320,7 +320,7 @@ index 9a42dd5b8..deb22a79a 100644
        "nameFemale": "Poisoner",
        "strong": "Slowly kills even strong enemies with poison.",
        "weak": "Does worse in short fights.",
-+      "style": { "text": "Your poison hurts slowly, but for many moves. When you fight alone it has the time, and in a party enemies fall before it has done its work." },
++      "style": { "text": "Your poison takes HP from many enemies at once for several moves, and several of them wait on every floor of the Solo Tower. In a party enemies fall faster, so the poison has no time to do all its work." },
        "trait": {
          "name": "Toxins",
          "text": "Poison deals 25% more and lasts a turn longer, and the character takes 20% less damage from poison.",
@@ -328,7 +328,7 @@ index 9a42dd5b8..deb22a79a 100644
        "nameFemale": "Night Dancer",
        "strong": "Slips past blows and can counter quickly.",
        "weak": "Does worse against magic, which cannot be dodged.",
-+      "style": { "text": "You move faster than others and are hard to hit, so in the Arena you give your rivals a lot of trouble. But you do not heal your wounds, so long boss fights and lone explorations are harder for you." },
++      "style": { "text": "You move faster than others and are hard to hit, so in the Arena you give your rivals a lot of trouble. But you do not heal your wounds, so long boss fights are harder for you." },
        "trait": {
          "name": "Shadow Step",
          "text": "+10% speed, and after every dodge the next blow is 50% stronger.",
@@ -430,7 +430,7 @@ index 9a42dd5b8..deb22a79a 100644
 +    "style": "Fighting style",
 +    "shines": "You shine here",
 +    "uphill": "You struggle here",
-+    "places": {"alone": "Lone explorations", "company": "Explorations with companions", "duels": "Arena duels", "teams": "Arena teams", "tower": "Solo Tower", "alliance": "Pact Tower", "bosses": "Expedition Gate"},
++    "places": {"company": "Explorations with companions", "duels": "Arena duels", "teams": "Arena teams", "tower": "Solo Tower", "alliance": "Pact Tower", "bosses": "Expedition Gate"},
      "trait": "Trait",
      "skills": "Skills",
      "wise": "Wisdom strengthens this further.",
@@ -522,7 +522,7 @@ index 09a8997a1..89767ccf2 100644
      "weak": "Deals no damage."
    },
 diff --git a/data/en/sources.json b/data/en/sources.json
-index a4a8bf855..62421cee7 100644
+index a4a8bf855..e30caf94f 100644
 --- a/data/en/sources.json
 +++ b/data/en/sources.json
 @@ -4202,6 +4202,7 @@
@@ -566,7 +566,7 @@ index a4a8bf855..62421cee7 100644
    "evolutions:evolutions.elementalist.name": "a64645970829",
    "evolutions:evolutions.elementalist.nameFemale": "e018d93246d6",
    "evolutions:evolutions.elementalist.strong": "b40465f4c977",
-+  "evolutions:evolutions.elementalist.style.text": "6b1bd5fef63f",
++  "evolutions:evolutions.elementalist.style.text": "0a573997b081",
    "evolutions:evolutions.elementalist.trait.brief": "d784280c7e21",
    "evolutions:evolutions.elementalist.trait.name": "f32d4a6a19cf",
    "evolutions:evolutions.elementalist.trait.text": "47e76404bcab",
@@ -574,7 +574,7 @@ index a4a8bf855..62421cee7 100644
    "evolutions:evolutions.gladiator.name": "c3b751c5b3c1",
    "evolutions:evolutions.gladiator.nameFemale": "be953ede153f",
    "evolutions:evolutions.gladiator.strong": "be7c0ae94def",
-+  "evolutions:evolutions.gladiator.style.text": "e6dd043acc78",
++  "evolutions:evolutions.gladiator.style.text": "87405664a4db",
    "evolutions:evolutions.gladiator.trait.brief": "851e07bd1987",
    "evolutions:evolutions.gladiator.trait.name": "0c4965f34cb5",
    "evolutions:evolutions.gladiator.trait.text": "d67510c715e5",
@@ -604,7 +604,7 @@ index a4a8bf855..62421cee7 100644
    "evolutions:evolutions.healer.name": "d81174ac81ea",
    "evolutions:evolutions.healer.nameFemale": "43153be1cdea",
    "evolutions:evolutions.healer.strong": "490ae93d2b03",
-+  "evolutions:evolutions.healer.style.text": "cd809d66f56f",
++  "evolutions:evolutions.healer.style.text": "bade38ec2ce2",
    "evolutions:evolutions.healer.trait.brief": "f6567b78ee7a",
    "evolutions:evolutions.healer.trait.name": "daaf3bf2ec35",
    "evolutions:evolutions.healer.trait.text": "07641879b10f",
@@ -646,7 +646,7 @@ index a4a8bf855..62421cee7 100644
    "evolutions:evolutions.night-dancer.name": "88e4ea64b656",
    "evolutions:evolutions.night-dancer.nameFemale": "4f237a735643",
    "evolutions:evolutions.night-dancer.strong": "dc2050e00ef6",
-+  "evolutions:evolutions.night-dancer.style.text": "378b497b5440",
++  "evolutions:evolutions.night-dancer.style.text": "c54f72c303f9",
    "evolutions:evolutions.night-dancer.trait.brief": "008f4dac1031",
    "evolutions:evolutions.night-dancer.trait.name": "f89edc3c60fb",
    "evolutions:evolutions.night-dancer.trait.text": "4531800a866f",
@@ -654,7 +654,7 @@ index a4a8bf855..62421cee7 100644
    "evolutions:evolutions.poisoner.name": "a1b1b0d4dece",
    "evolutions:evolutions.poisoner.nameFemale": "3de351c5d926",
    "evolutions:evolutions.poisoner.strong": "36257c7fe77f",
-+  "evolutions:evolutions.poisoner.style.text": "c490e5e9d376",
++  "evolutions:evolutions.poisoner.style.text": "c173edc2f482",
    "evolutions:evolutions.poisoner.trait.brief": "a5aa124f7ccb",
    "evolutions:evolutions.poisoner.trait.name": "93c4dc938708",
    "evolutions:evolutions.poisoner.trait.text": "c3e6ec7b3fdf",
@@ -742,12 +742,11 @@ index a4a8bf855..62421cee7 100644
    "evolutions:skills.renewal.name": "f1463722c0d6",
    "evolutions:skills.renewal.style": "81dff0e98cec",
    "evolutions:skills.riposte.brief": "ab457c9f15d4",
-@@ -5601,6 +5616,13 @@
+@@ -5601,6 +5616,12 @@
    "evolutions:texts.nextNotReady": "fe2f8bb91e23",
    "evolutions:texts.nextWaiting": "776579ad44cb",
    "evolutions:texts.notReady": "1bfe34b0c2ea",
 +  "evolutions:texts.places.alliance": "0e6efac48659",
-+  "evolutions:texts.places.alone": "3c995e651df3",
 +  "evolutions:texts.places.bosses": "54f54a00a7cd",
 +  "evolutions:texts.places.company": "0251dcb16095",
 +  "evolutions:texts.places.duels": "1641a0d9fde0",
@@ -756,7 +755,7 @@ index a4a8bf855..62421cee7 100644
    "evolutions:texts.recommended": "5c360d0ab500",
    "evolutions:texts.reset": "e1dd3a133067",
    "evolutions:texts.resetDone": "60b2deee8896",
-@@ -5614,8 +5636,10 @@
+@@ -5614,8 +5635,10 @@
    "evolutions:texts.resetTitle": "40a9d7c331f9",
    "evolutions:texts.resetWarning": "c37d3d0b20a0",
    "evolutions:texts.scrollGift": "aa4cd999a8d1",
@@ -767,7 +766,7 @@ index a4a8bf855..62421cee7 100644
    "evolutions:texts.take": "ca463e8ada40",
    "evolutions:texts.test": "d33324c90e2f",
    "evolutions:texts.testDone": "33133a3dc110",
-@@ -5628,6 +5652,7 @@
+@@ -5628,6 +5651,7 @@
    "evolutions:texts.trait": "07e89decea21",
    "evolutions:texts.undo": "60f138563700",
    "evolutions:texts.undone": "050560bbdb61",
@@ -775,7 +774,7 @@ index a4a8bf855..62421cee7 100644
    "evolutions:texts.waiting": "4fa8ba0b2766",
    "evolutions:texts.wise": "576357bee609",
    "fame:sources.avatar.label": "dbffed7e228d",
-@@ -5683,7 +5708,7 @@
+@@ -5683,7 +5707,7 @@
    "faq:entries.arena.question": "95ea85822d91",
    "faq:entries.away.answer": "13863335864a",
    "faq:entries.away.question": "79ae68af8478",
@@ -784,7 +783,7 @@ index a4a8bf855..62421cee7 100644
    "faq:entries.blow-from.question": "8175b05324f7",
    "faq:entries.bound.answer": "c7f407c48b8d",
    "faq:entries.bound.question": "e53a2cf5788e",
-@@ -5715,7 +5740,7 @@
+@@ -5715,7 +5739,7 @@
    "faq:entries.skin.question": "2de78c9f4adc",
    "faq:entries.stat-anew.answer": "c8ff83e2a75a",
    "faq:entries.stat-anew.question": "e08c84503c9c",
@@ -793,7 +792,7 @@ index a4a8bf855..62421cee7 100644
    "faq:entries.stat-points.question": "a2504e663d58",
    "faq:entries.stat-reset.answer": "0ef4046969bf",
    "faq:entries.stat-reset.question": "fa69d984bf2f",
-@@ -11208,7 +11233,7 @@
+@@ -11208,7 +11232,7 @@
    "news:drafts.0.8.65.title": "9779be07b6f3",
    "news:drafts.0.8.66.body": "d4c848a6754e",
    "news:drafts.0.8.66.title": "84d617e74cdb",
@@ -802,7 +801,7 @@ index a4a8bf855..62421cee7 100644
    "news:drafts.0.8.67.title": "b3bca9aec709",
    "news:drafts.0.8.7.body": "a6c154acf5dc",
    "news:drafts.0.8.7.title": "301869553a81",
-@@ -11852,6 +11877,7 @@
+@@ -11852,6 +11876,7 @@
    "professions:potionUse.texts.drunkWay[0]": "50028332e191",
    "professions:potionUse.texts.focusFights[0]": "85ca570cc149",
    "professions:potionUse.texts.poisonFights[0]": "67be719bfd82",
@@ -810,7 +809,7 @@ index a4a8bf855..62421cee7 100644
    "professions:potionUse.texts.speedFights[0]": "311b5cf5248a",
    "professions:potionUse.texts.used[0]": "9e3d08db7542",
    "professions:potionUse.texts.wardFights[0]": "d2ba85391f92",
-@@ -11910,12 +11936,12 @@
+@@ -11910,12 +11935,12 @@
    "professions:potions.great-healing-balm.counted[0]": "2e129d1acece",
    "professions:potions.great-healing-balm.counted[1]": "5094435d14e5",
    "professions:potions.great-healing-balm.counted[2]": "03cf83f90cd7",
@@ -825,7 +824,7 @@ index a4a8bf855..62421cee7 100644
    "professions:potions.greater-healing.name": "3c2d37951dbb",
    "professions:potions.greater-mana.counted[0]": "c0a728bc1e23",
    "professions:potions.greater-mana.counted[1]": "bd2e842cbf14",
-@@ -11946,7 +11972,7 @@
+@@ -11946,7 +11971,7 @@
    "professions:potions.jagna-balm.counted[0]": "392f2700b730",
    "professions:potions.jagna-balm.counted[1]": "08e05ff83e9b",
    "professions:potions.jagna-balm.counted[2]": "5d8759c0d8c2",
@@ -834,7 +833,7 @@ index a4a8bf855..62421cee7 100644
    "professions:potions.jagna-balm.name": "392f2700b730",
    "professions:potions.lesser-healing.counted[0]": "8247e1ecee6f",
    "professions:potions.lesser-healing.counted[1]": "046da46c9f46",
-@@ -13719,9 +13745,9 @@
+@@ -13719,9 +13744,9 @@
    "skills:power-strike.strong": "e6ad45c8cc5d",
    "skills:power-strike.style": "b5d3347f7ef7",
    "skills:power-strike.weak": "4289e88978ac",
@@ -846,7 +845,7 @@ index a4a8bf855..62421cee7 100644
    "skills:prayer-of-health.name": "82fcc0511307",
    "skills:prayer-of-health.path": "d81174ac81ea",
    "skills:prayer-of-health.strong": "a76cd22ee050",
-@@ -13769,51 +13795,52 @@
+@@ -13769,51 +13794,52 @@
    "slots:ring.name": "d322d29ad7b9",
    "slots:talisman.name": "d6b498141594",
    "slots:weapon.name": "84f1c13a8f44",
@@ -1031,14 +1030,14 @@ index d5ae690b7..a81ac16d6 100644
    "dodatkowa": "extra",
    "karty|kart|kart": "card|cards",
 diff --git a/data/evolutions.json b/data/evolutions.json
-index 43bcbb198..3104d5a2c 100644
+index 43bcbb198..0af73249c 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -16,8 +16,10 @@
        "nameFemale": "Barbarzynka",
        "strong": "Zadaje ogromne obrażenia jednemu wrogowi.",
        "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
-+      "style": { "shines": ["alone", "bosses"], "uphill": ["alliance", "teams"], "text": "Im mniej masz HP, tym mocniej bijesz. W drużynie wrogowie biją też innych, więc rzadziej pokazujesz pełną siłę." },
++      "style": { "shines": ["bosses"], "uphill": ["alliance", "teams"], "text": "Im mniej masz HP, tym mocniej bijesz. W drużynie wrogowie biją też innych, więc rzadziej pokazujesz pełną siłę." },
        "growth": { "strength": 3, "endurance": 2 },
 -      "pointSpread": { "strength": 7, "vitality": 3 },
 +      "hp": 1.15,
@@ -1052,7 +1051,7 @@ index 43bcbb198..3104d5a2c 100644
        "strong": "Najlepiej radzi sobie, gdy wrogów jest wielu.",
 -      "weak": "Słabiej radzi sobie z jednym silnym wrogiem.",
 +      "weak": "Słabiej radzi sobie z wielkimi bossami.",
-+      "style": { "shines": ["duels", "teams"], "uphill": ["alone", "bosses"], "text": "Dzięki szybkości i unikom trudno wygrać z Tobą pojedynek. Z każdym pokonanym wrogiem bijesz mocniej, ale na samotnych wyprawach i w Bramie Wypraw wrogów jest na to za mało." },
++      "style": { "shines": ["duels", "teams"], "uphill": ["bosses"], "text": "Dzięki szybkości i unikom trudno wygrać z Tobą pojedynek. Z każdym pokonanym wrogiem bijesz mocniej, ale w Bramie Wypraw czeka tylko jeden boss, więc tam Ci to nie pomoże." },
        "growth": { "strength": 3, "dexterity": 2 },
 +      "hp": 1.15,
 +      "weaponDamage": 1.19,
@@ -1103,7 +1102,7 @@ index 43bcbb198..3104d5a2c 100644
        "nameFemale": "Łowczyni",
        "strong": "Zatrzymuje groźnego wroga i świetnie poluje na zwierzynę.",
        "weak": "Zadaje mniej obrażeń.",
-+      "style": { "shines": ["alone", "company"], "uphill": ["bosses", "teams"], "text": "Zwierzęta i ptaki ranisz mocniej niż ktokolwiek inny, a na wyprawach często je spotykasz. Na Arenie ich nie ma, a wśród bossów Bramy jest ich niewiele." },
++      "style": { "shines": ["company"], "uphill": ["bosses", "teams"], "text": "Zwierzęta i ptaki ranisz mocniej niż ktokolwiek inny, a na wyprawach często je spotykasz. Na Arenie ich nie ma, a wśród bossów Bramy jest ich niewiele." },
        "growth": { "strength": 3, "perception": 2 },
 +      "hp": 1.1,
 +      "weaponDamage": 1.19,
@@ -1114,7 +1113,7 @@ index 43bcbb198..3104d5a2c 100644
        "nameFemale": "Elementalistka",
        "strong": "Zadaje duże obrażenia, także wielu wrogom naraz.",
        "weak": "Słabiej się broni.",
-+      "style": { "shines": ["bosses", "teams"], "uphill": ["alone"], "text": "Zadajesz ogromne obrażenia i bossom, i całym drużynom wrogów. Masz jednak mało HP, więc na samotnej wyprawie łatwiej Cię pokonać." },
++      "style": { "shines": ["bosses", "teams"], "uphill": ["tower"], "text": "Zadajesz ogromne obrażenia i bossom, i całym drużynom wrogów. Masz jednak mało HP, więc w Wieży Solo, gdzie nikt Cię nie osłania, łatwiej Cię pokonać." },
        "growth": { "intellect": 3, "wisdom": 2 },
 -      "pointSpread": { "intellect": 4, "vitality": 4, "wisdom": 2 },
 +      "hp": 1.1,
@@ -1138,7 +1137,7 @@ index 43bcbb198..3104d5a2c 100644
        "nameFemale": "Arkanistka",
        "strong": "Dużo wytrzymuje: tarcza z many i żywiołak przyjmują ciosy.",
        "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
-+      "style": { "shines": ["bosses", "company"], "uphill": ["alone", "tower"], "text": "Przywołańcy walczą za Ciebie i przyjmują ciosy, ale ich przywołanie trwa chwilę. Dlatego najlepiej idzie Ci w długiej walce z bossem i wtedy, gdy masz obok siebie towarzyszy." },
++      "style": { "shines": ["bosses", "company"], "uphill": ["tower"], "text": "Przywołańcy walczą za Ciebie i przyjmują ciosy, ale ich przywołanie trwa chwilę. Dlatego najlepiej idzie Ci w długiej walce z bossem i wtedy, gdy masz obok siebie towarzyszy." },
        "growth": { "intellect": 3, "wisdom": 2 },
 -      "pointSpread": { "intellect": 4, "vitality": 4, "wisdom": 2 },
 +      "hp": 1.1,
@@ -1154,7 +1153,7 @@ index 43bcbb198..3104d5a2c 100644
        "strong": "Leczy całą drużynę, a raz na walkę podnosi poległego.",
 -      "weak": "Słabiej radzi sobie w długich walkach.",
 +      "weak": "Zadaje mało obrażeń.",
-+      "style": { "shines": ["alone"], "uphill": ["duels", "bosses"], "text": "Leczysz się w walce, więc wytrzymujesz nawet najdłuższe wyprawy. Rywalom na Arenie i bossom Bramy zadajesz jednak mniej obrażeń niż inni." },
++      "style": { "shines": ["company"], "uphill": ["duels", "bosses"], "text": "Leczysz całą drużynę, więc z towarzyszami wytrzymujesz nawet najdłuższe wyprawy. Rywalom na Arenie i bossom Bramy zadajesz jednak mniej obrażeń niż inni." },
        "growth": { "wisdom": 3, "intellect": 2 },
 -      "weaponDamage": 1.4,
 +      "hp": 1.1,
@@ -1204,7 +1203,7 @@ index 43bcbb198..3104d5a2c 100644
        "nameFemale": "Trucicielka",
        "strong": "Trucizną powoli zabija nawet silnych wrogów.",
        "weak": "Słabiej radzi sobie w krótkich walkach.",
-+      "style": { "shines": ["alone", "tower"], "uphill": ["alliance", "teams"], "text": "Twoja trucizna rani powoli, ale przez wiele ruchów. Gdy walczysz w pojedynkę, ma na to czas, a w drużynie wrogowie padają, zanim zadziała do końca." },
++      "style": { "shines": ["tower"], "uphill": ["alliance", "teams"], "text": "Twoja trucizna przez kilka ruchów zabiera HP wielu wrogom naraz, a na każdym piętrze Wieży Solo czeka ich kilku. W drużynie wrogowie padają szybciej, więc trucizna nie zdąży zadziałać do końca." },
        "growth": { "dexterity": 3, "perception": 2 },
 -      "pointSpread": { "dexterity": 6, "vitality": 4 },
 -      "weaponDamage": 0.7,
@@ -1217,7 +1216,7 @@ index 43bcbb198..3104d5a2c 100644
        "nameFemale": "Nocna Tancerka",
        "strong": "Wymyka się ciosom i potrafi szybko kontrować.",
        "weak": "Słabiej radzi sobie z magią, której nie da się uniknąć.",
-+      "style": { "shines": ["duels", "teams"], "uphill": ["alone", "bosses"], "text": "Ruszasz się szybciej niż inni i trudno Cię trafić, więc na Arenie sprawiasz rywalom dużo kłopotów. Ran jednak nie leczysz, dlatego długie walki z bossami i samotne wyprawy są dla Ciebie trudniejsze." },
++      "style": { "shines": ["duels", "teams"], "uphill": ["bosses"], "text": "Ruszasz się szybciej niż inni i trudno Cię trafić, więc na Arenie sprawiasz rywalom dużo kłopotów. Ran jednak nie leczysz, dlatego długie walki z bossami są dla Ciebie trudniejsze." },
        "growth": { "dexterity": 3, "perception": 2 },
 -      "pointSpread": { "dexterity": 7, "vitality": 2, "perception": 1 },
 +      "hp": 1.1,
@@ -2341,7 +2340,7 @@ index 43bcbb198..3104d5a2c 100644
 +    "style": "Styl walki",
 +    "shines": "Tu błyszczysz",
 +    "uphill": "Tu masz pod górkę",
-+    "places": {"alone": "Samotne wyprawy", "company": "Wyprawy z towarzyszami", "duels": "Pojedynki na Arenie", "teams": "Drużyny na Arenie", "tower": "Wieża Solo", "alliance": "Wieża Przymierzy", "bosses": "Brama Wypraw"},
++    "places": {"company": "Wyprawy z towarzyszami", "duels": "Pojedynki na Arenie", "teams": "Drużyny na Arenie", "tower": "Wieża Solo", "alliance": "Wieża Przymierzy", "bosses": "Brama Wypraw"},
      "trait": "Cecha",
      "skills": "Umiejętności",
      "wise": "Mądrość jeszcze to wzmacnia.",
@@ -2429,7 +2428,7 @@ index 097aa5a1c..93aa97f57 100644
      {
        "id": "bison-hide-brew",
 diff --git a/data/schemas/balance.schema.json b/data/schemas/balance.schema.json
-index 31e8f6e41..bcdbc2e5c 100644
+index 31e8f6e41..815d54d10 100644
 --- a/data/schemas/balance.schema.json
 +++ b/data/schemas/balance.schema.json
 @@ -76,12 +76,6 @@
@@ -2453,20 +2452,7 @@ index 31e8f6e41..bcdbc2e5c 100644
          "soloShare": {
            "type": "object",
            "additionalProperties": false,
-@@ -241,9 +236,10 @@
-           "properties": {
-             "$comment": { "type": "string" },
-             "companions": { "type": "number", "minimum": 0, "maximum": 1 },
--            "players": { "type": "number", "minimum": 0, "maximum": 1 }
-+            "players": { "type": "number", "minimum": 0, "maximum": 1 },
-+            "bosses": { "type": "number", "minimum": 0, "maximum": 1 }
-           },
--          "description": "Leczenie razi (aloneSmite, 1487 B) i Ciosy leczą (aloneSteal, 1489 B) Kleryka obok innych walczących, jako część pełnej siły z walki w pojedynkę: companions obok samych towarzyszy z Kwater, players obok echa innego gracza (przymierze, Wieża Przymierzy; z towarzyszami czy bez). Nie działają przeciw graczom (Arena, wojny gildii) ani na Postrachu Krainy, Bestii Gildii i strażnikach Wyprawy Gildii (soloBonus false). Samotność (alone) działa tylko bez nikogo u boku (1406 A)."
-+          "description": "Leczenie razi (aloneSmite, 1487 B) i Ciosy leczą (aloneSteal, 1489 B) Kleryka obok innych walczących, jako część pełnej siły z walki w pojedynkę: companions obok samych towarzyszy z Kwater, players obok echa innego gracza (przymierze, Wieża Przymierzy; z towarzyszami czy bez). Nie działają na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw (soloBonus false). Samotność (alone) działa tylko bez nikogo u boku (1406 A), a na tych bossach w części bosses (23.12.2026)."
-         }
-       }
-     },
-@@ -253,8 +249,7 @@
+@@ -253,8 +248,7 @@
        "required": [
          "hpBase",
          "hpPerVitality",
@@ -2476,7 +2462,7 @@ index 31e8f6e41..bcdbc2e5c 100644
        ],
        "properties": {
          "hpBase": {
-@@ -268,31 +263,23 @@
+@@ -268,31 +262,23 @@
          "manaBase": {
            "type": "number",
            "minimum": 0
@@ -2515,7 +2501,7 @@ index 31e8f6e41..bcdbc2e5c 100644
      },
      "skills": {
        "type": "object",
-@@ -1731,12 +1718,10 @@
+@@ -1731,12 +1717,10 @@
      },
      "sideStats": {
        "type": "object",
@@ -2619,7 +2605,7 @@ index 005bd7b3e..0d11cbc88 100644
    }
  }
 diff --git a/data/schemas/evolutions.schema.json b/data/schemas/evolutions.schema.json
-index 619626ba9..d740124ba 100644
+index 619626ba9..0e7792179 100644
 --- a/data/schemas/evolutions.schema.json
 +++ b/data/schemas/evolutions.schema.json
 @@ -76,6 +76,13 @@
@@ -2631,7 +2617,7 @@ index 619626ba9..d740124ba 100644
 +            "additionalProperties": false,
 +            "required": ["shines", "uphill", "text"],
 +            "description": "Styl walki całej linii, tylko u pierwszej formy (0.8.67; autor, 23.12.2026: „jeśli któraś klasa radzi sobie lepiej w czymś, to gorzej w czymś innym”): miejsca gry, w których formy tej linii są wyraźnie mocniejsze i słabsze od innych form swojej ewolucji, i jedno, dwa zdania dla gracza bez liczb. Miejsca muszą zgadzać się z pomiarem (tools/form-profile.mjs).",
-+            "properties": { "shines": { "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": { "type": "string", "enum": ["alone", "company", "duels", "teams", "tower", "alliance", "bosses"] } }, "uphill": { "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": { "type": "string", "enum": ["alone", "company", "duels", "teams", "tower", "alliance", "bosses"] } }, "text": { "type": "string", "minLength": 1 } }
++            "properties": { "shines": { "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": { "type": "string", "enum": ["company", "duels", "teams", "tower", "alliance", "bosses"] } }, "uphill": { "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": { "type": "string", "enum": ["company", "duels", "teams", "tower", "alliance", "bosses"] } }, "text": { "type": "string", "minLength": 1 } }
 +          },
            "growth": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 }, "description": "Przyrost statystyk na poziom klasy po ewolucji, zamiast przyrostu klasy." },
            "gear": {
@@ -3068,7 +3054,7 @@ index 17157b763..3788bc1b3 100644
    }
  ]
 diff --git a/src/engine/combat.js b/src/engine/combat.js
-index 6e914d4f9..3bb145c03 100644
+index 6e914d4f9..f5f647b4a 100644
 --- a/src/engine/combat.js
 +++ b/src/engine/combat.js
 @@ -180,6 +180,7 @@
@@ -3079,7 +3065,7 @@ index 6e914d4f9..3bb145c03 100644
  import { ACTIVE_KINDS, START_KINDS, STANCE_KINDS, WOUND_KINDS } from './skills.js';
  import { say, word } from './text.js';
  
-@@ -380,12 +381,18 @@ const duelBlow = (/** @type {any} */ unit) => unit.blow ?? 1;
+@@ -380,6 +381,7 @@ const duelBlow = (/** @type {any} */ unit) => unit.blow ?? 1;
   */
  export function simulateFight({ allies, enemies, rng, content, record = false, trait = null, ambush = false, maxActions = null, even = false, soloBonus = true, duel = null }) {
    const balance = content.balance;
@@ -3087,18 +3073,7 @@ index 6e914d4f9..3bb145c03 100644
    // The share of a summoner's summons' blows and poison in a players' duel
    // (`duel.summonPower`, 1711 A): its form's stage up to
    // `duel.summonStages` (all stages where the rules name none), 1 outside
-   // the duels. A companion's stage is its form's (`formStage`, as it keeps
-   // its own look, companionCombatant).
-+  // On a boss whose bar many share (`soloBonus` false) the summons of the
-+  // Druid's line strike by the share its trait names (`bossShare`,
-+  // 23.12.2026): its mana never ends, so on a boss that stands to the end
-+  // they struck twice as much as anybody else did.
-   const summonShare = (/** @type {any} */ summoner) => {
-+    if (!soloBonus && summoner.feat?.bossShare) return summoner.feat.bossShare;
-     if (!duel?.summonPower) return 1;
-     const stage = summoner.formStage ?? (summoner.evolution ? (content.evolutionsById[summoner.evolution]?.stage ?? 1) : 1);
-     return stage <= (duel.summonStages ?? Infinity) ? duel.summonPower : 1;
-@@ -616,8 +623,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -616,8 +618,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
    // and has not drunk yet in this fight; of the cures the one for the effect
    // `cures` (an antidote for Zatrucie, the burn brew for Oparzenie), each
    // once a fight. Gives whether it drank. A healing or mana potion restores
@@ -3110,7 +3085,7 @@ index 6e914d4f9..3bb145c03 100644
    const drink = (/** @type {Unit} */ unit, /** @type {string} */ kind, /** @type {number} */ t, /** @type {string | null} */ cures = null) => {
      const potion = kind === 'cure' ? unit.potions?.cure?.[/** @type {string} */ (cures)] : unit.potions?.[kind];
      const once = kind === 'cure' ? `${unit.id}:cure:${cures}` : `${unit.id}:${kind}`;
-@@ -627,9 +635,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -627,9 +630,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      drinkers.push(unit.id);
      const vars = { actor: unit.name, potion: potion.accusative };
      const potionTexts = content.potionUse.texts;
@@ -3123,7 +3098,7 @@ index 6e914d4f9..3bb145c03 100644
        log(() => ({ t, kind: 'potion', effect: 'heal', actor: unit.id, target: unit.id, potion: potion.id, amount, hp: unit.hp, text: say(potionTexts, 'drinkHeal', actions, { ...vars, amount }) }));
      } else if (kind === 'cure') {
        // The effect goes and stays off to the end of the fight.
-@@ -643,13 +652,23 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -643,13 +647,23 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        log(() => ({ t, kind: 'potion', effect: 'revive', actor: unit.id, target: unit.id, potion: potion.id, amount, hp: unit.hp, text: say(potionTexts, 'drinkRevive', actions, { ...vars, amount }) }));
      } else {
        const before = unit.mana;
@@ -3148,7 +3123,7 @@ index 6e914d4f9..3bb145c03 100644
    // A healing potion the moment HP falls below the player's mark.
    const healPotion = (/** @type {Unit} */ unit, /** @type {number} */ t) => {
      if (unit.hp > 0 && unit.hp < unit.potions.heal.below * unit.maxHp) drink(unit, 'heal', t);
-@@ -915,10 +934,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -915,10 +929,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
            // kazdym poziomem umiejetnosci daje z tego wiecej osłony").
            // Lodowa zbroja slows those who strike it (`slow`); Tarcza
            // żywiołów burns, slows or shocks them (`retort`, in strike).
@@ -3165,7 +3140,7 @@ index 6e914d4f9..3bb145c03 100644
              reflect: p.reflect,
              ...(p.slow && { slow: p.slow }),
              ...(p.retort && { retort: { burn: p.burn, burnTicks: p.burnTicks, frost: p.frost, shock: p.shock, label: p.shockLabel } }),
-@@ -1498,6 +1521,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1498,6 +1516,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
    const resistOf = (/** @type {Unit} */ actor, /** @type {Unit} */ unit, /** @type {Move} */ move) =>
      actor.coreMagicPierce && !move.summoned && !move.pet ? unit.magicResist * (1 - actor.coreMagicPierce) : unit.magicResist;
  
@@ -3177,7 +3152,7 @@ index 6e914d4f9..3bb145c03 100644
    // A summon (Przywołanie żywiołaka, Trujący Szlam) stands before its
    // summoner and takes the foes' blows meant for it: it cannot dodge, it has
    // the summoner's armour and magic resistance, and when its HP runs out it falls
-@@ -1525,7 +1553,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1525,7 +1548,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      const weapon = actor.weapon;
      const category = move.category ?? weapon.category;
      const element = move.element ?? weapon.element;
@@ -3186,7 +3161,7 @@ index 6e914d4f9..3bb145c03 100644
      const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) * (1 - corePierce(actor, move)) : resistOf(actor, owner, move);
      const struck = raw * (category === 'physical' ? 1 : spellPower(actor, balance)) * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element]);
      const amount = Math.max(1, Math.round(struck / duelBlow(actor)));
-@@ -1775,7 +1803,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -1775,7 +1798,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      // stronger.
      const vanished = evolving && actor.nextCrit && ownBlow(move) ? actor.nextCrit : null;
      if (vanished) actor.nextCrit = null;
@@ -3195,32 +3170,7 @@ index 6e914d4f9..3bb145c03 100644
      const feat = evolving ? actor.feat : null;
      // Zimna krew: the first blow that lands is critical (Sokole oko: the
      // first two).
-@@ -2632,7 +2660,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
-             const target = /** @type {Unit} */ (pickTarget(actor, front));
-             strike(actor, target, t, {
-               skill,
--              power: m.charge * stronger,
-+              power: m.charge * stronger * summonShare(actor),
-               category: 'physical',
-               summoned: true,
-               stun: true,
-@@ -2694,10 +2722,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
-         // waits twice as long for it, 1 / (1 - slow) times. Only those the
-         // sweep hit ("Każdy trafiony"): not one that vanished, blocked or
-         // dodged it, or whose summon took the blow, nor one whose Will kept
--        // the slow off (stops).
-+        // the slow off (stops). Many foes hit at once are slowed less than a
-+        // lone one (`slowMany`, 23.12.2026: 76% put off each move of a whole
-+        // group by three of its own).
-         if (skill.params.slow && actor.hp > 0) {
-           const slowed = hit.filter((/** @type {Unit} */ unit) => unit.hp > 0 && stops(actor, unit));
--          const delay = skill.params.slow / (1 - skill.params.slow);
-+          const slow = hit.length > 1 ? (skill.params.slowMany ?? skill.params.slow) : skill.params.slow;
-+          const delay = slow / (1 - slow);
-           for (const unit of slowed) unit.next += delay * unit.interval;
-           if (slowed.length > 0) {
-             const one = slowed.length === 1;
-@@ -2813,7 +2844,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -2813,7 +2836,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
        if (foe.potions?.heal) healPotion(foe, t);
        if (foe.rally) rally(foe, t);
      }
@@ -3238,28 +3188,36 @@ index 6e914d4f9..3bb145c03 100644
      // Harmonia żywiołów: the elements of the unit's last move count from now.
      if (actor.harmony) {
        for (const element of actor.harmony.fresh) actor.harmony.used.add(element);
-@@ -3011,8 +3051,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -3009,10 +3041,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+   // Drużyna, nor in the players' duels (the Arena, the guild wars), whose
+   // foes are players, nor on the Postrach Krainy and the Bestia Gildii
    // (`soloBonus` false, 1407 B: „bez Bestii Gildii. Samotność działa na
-   // wyprawach i w Wieżach, czyli tam, skąd przyszła skarga”); since
-   // 23.12.2026 on these at a part of it (`soloShare.bosses`), as against
+-  // wyprawach i w Wieżach, czyli tam, skąd przyszła skarga”); since
+-  // 23.12.2026 on these at a part of it (`soloShare.bosses`), as against
 -  // players: with none of it the healing forms struck a boss at half of what
 -  // the other forms of their stage did.
-+  // players, the damage alone: with none of it the healing forms struck a
-+  // boss at half of what the other forms of their stage did.
++  // wyprawach i w Wieżach, czyli tam, skąd przyszła skarga”).
    //
    // Leczenie razi (the trait's `aloneSmite`, 1487 B) and Ciosy leczą
    // (`aloneSteal`, 1489 B, 4.12.2026: the form heals by that share of what
-@@ -3042,7 +3082,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
-     // companion's share is the companions' (#416), as the character's beside
-     // its companions.
-     const others = mates.filter((other) => other.isPlayer).length - (unit.companion ? 1 : 0);
--    const part = (lone ? 1 : (balance.combat.soloShare?.[others > 0 ? 'players' : 'companions'] ?? 0)) * share;
-+    // On a boss with a shared bar only the damage, not what heals.
-+    const part = soloBonus ? (lone ? 1 : (balance.combat.soloShare?.[others > 0 ? 'players' : 'companions'] ?? 0)) * share : 0;
-     if (lone) unit.aloneBonus = alone * share;
-     unit.soloSmite = smites * part;
-     unit.aloneSteal = steals * part;
-@@ -3121,6 +3162,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -3027,14 +3056,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+   // give them (`duel.solo`, pvp-arena.js duelRules: a quarter since 1709 A,
+   // 12.12.2026; never before), the fight's opening line naming that share
+   // and its foes, not creatures (aloneDuel…). Draws no random numbers.
+-  const aloneShare = soloBonus ? 1 : (balance.combat.soloShare?.bosses ?? 0);
+-  for (const unit of evolving && aloneShare > 0 ? units : NO_SKILLS) {
++  for (const unit of evolving && soloBonus ? units : NO_SKILLS) {
+     const alone = unit.feat?.alone ?? 0;
+     const smites = unit.feat?.aloneSmite ?? 0;
+     const steals = unit.feat?.aloneSteal ?? 0;
+     if (!alone && !smites && !steals) continue;
+     const players = units.some((other) => other.side !== unit.side && other.isPlayer);
+-    const share = players ? (duel?.solo ?? 0) : aloneShare;
++    const share = players ? (duel?.solo ?? 0) : 1;
+     if (!share) continue;
+     const mates = units.filter((other) => other !== unit && other.side === unit.side);
+     const lone = mates.length === 0;
+@@ -3121,6 +3149,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      const enemiesLeft = alive.some((unit) => unit.side === 'enemy');
      const alliesLeft = alive.some((unit) => unit.side === 'ally');
      if (!enemiesLeft || !alliesLeft || actions >= actionLimit) {
@@ -3267,7 +3225,7 @@ index 6e914d4f9..3bb145c03 100644
        return {
          // null: the fight dragged on for too long and the allies withdrew.
          won: !enemiesLeft ? true : !alliesLeft ? false : null,
-@@ -3155,6 +3197,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
+@@ -3155,6 +3184,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
      // freezes a little at the start of each of its moves.
      if (evolving && actor.hp > 0 && isChilled(actor)) frostbite(actor, t);
      if (actor.hp <= 0) continue;

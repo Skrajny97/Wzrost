@@ -21,12 +21,13 @@
 // holds the draft's rules and numbers, which the run puts on its copy.
 // Measured: the highest floor of the Wieża Solo and of the Wieża Przymierzy
 // (with two allies), how much stronger creatures it stands on explorations
-// alone and with companions (steps of a tenth), the share of the duels won
+// with companions and with two allies' echoes, before the first evolution
+// alone too (steps of a tenth), the share of the duels won
 // against every other form of the stage, the damage of an attack on the
 // Brama's bosses, the battles of three on three (`battle`); and beside them the share of its duels the judge ends
 // (`judge`) and what the form gives over the one before it on the same
 // character: the duels won against it (`prev`) and how much stronger
-// creatures it stands alone (`step`). One line of numbers a form and variant.
+// creatures it stands with companions (`step`). One line of numbers a form and variant.
 // Only reads. The repository and its logs are public: only forms and means
 // over at least 3 characters. An error says only where it was.
 // Run by .github/workflows/form-balance.yml.
@@ -50,7 +51,7 @@ const SALT = process.env.SALT ?? '';
 const REPEAT = Number(process.env.REPEAT ?? 3);
 const LEAST = 3;
 const DAY = 24 * 3600000;
-const { bosses, variants } = JSON.parse(readFileSync(new URL(process.env.PLAN ?? 'form-balance.json', import.meta.url), 'utf8'));
+const { bosses, variants, places = null } = JSON.parse(readFileSync(new URL(process.env.PLAN ?? 'form-balance.json', import.meta.url), 'utf8'));
 const chosen = process.env.VARIANTS ? variants.filter((one) => process.env.VARIANTS.split(',').includes(one.name)) : variants;
 
 function stop(error) {
@@ -205,11 +206,20 @@ function explore(one, k, seed, companions) {
   const hp = engine.playerCombatant({ character: one.character, equipped: one.equipped, name: 'x' }, game).maxHp;
   return engine.simulateHunt({ character: one.character, equipped: one.equipped, hp, name: 'x', areaId: area.id, minutes: 240, seed: `${SALT}${seed}`, companions }, place).result !== 'fainted';
 }
-function hardest(one, tag, companions) {
+// The same with two allies' echoes at its side (a Drużyna's trip, `roster`),
+// where the creatures grow for every player.
+function exploreWith(one, k, seed, allies) {
+  const game = stronger(k);
+  const area = areaForLevel(one.character.level, game);
+  const place = game.areasById[area.id] ? game : { ...game, areasById: { ...game.areasById, [area.id]: area } };
+  const roster = [one, ...allies].map((of, index) => ({ id: `p${index}`, character: of.character, equipped: of.equipped, name: 'x', hp: engine.playerCombatant({ character: of.character, equipped: of.equipped, name: 'x' }, game).maxHp, potions: {}, trophies: {} }));
+  return engine.simulateHunt({ character: one.character, equipped: one.equipped, hp: roster[0].hp, name: 'x', areaId: area.id, minutes: 240, seed: `${SALT}${seed}`, roster, self: 'p0' }, place).result !== 'fainted';
+}
+function hardest(one, tag, companions, allies = null) {
   let [low, high] = [0, 40];
   while (high - low > 1) {
     const middle = (low + high) >> 1;
-    if ([0, 1, 2, 3].filter((time) => explore(one, middle, `${tag}:${time}`, companions)).length >= 2) low = middle;
+    if ([0, 1, 2, 3].filter((time) => (allies ? exploreWith(one, middle, `${tag}:${time}`, allies) : explore(one, middle, `${tag}:${time}`, companions))).length >= 2) low = middle;
     else high = middle;
   }
   return low;
@@ -236,23 +246,28 @@ function measure({ fighter, index, form, classLevel, variant }) {
   };
   const again = (measured) => mean(Array.from({ length: REPEAT }, (_, time) => measured(time)));
   const whole = bosses.reduce((sum, boss) => sum + boss.weight, 0);
-  const lone = again((time) => hardest(one, `lone:${index}:${time}`, []));
+  const wanted = (place) => !places || places.includes(place);
+  // Alone only before the first evolution: later hardly anyone goes so (the
+  // author, 23.12.2026), with companions or with allies' echoes instead.
+  const lone = STAGE === 0 && wanted('lone') ? again((time) => hardest(one, `lone:${index}:${time}`, [])) : null;
+  const team = wanted('team') ? again((time) => hardest(one, `team:${index}:${time}`, companions)) : null;
   const seeds = STAGE === 0 ? 4 * REPEAT : REPEAT;
   const found = {
-    solo: again((time) => climb(one, `${index}:${time}`, [])),
-    party: again((time) => climb(one, `${index}:${time}`, mates)),
-    lone,
-    team: again((time) => hardest(one, `team:${index}:${time}`, companions)),
-    duels: mean(rivals.flatMap((id) => {
+    ...(wanted('solo') && { solo: again((time) => climb(one, `${index}:${time}`, [])) }),
+    ...(wanted('party') && { party: again((time) => climb(one, `${index}:${time}`, mates)) }),
+    ...(lone !== null && { lone }),
+    ...(team !== null && { team }),
+    ...(wanted('echo') && { echo: again((time) => hardest(one, `echo:${index}:${time}`, [], mates)) }),
+    ...(wanted('duels') && { duels: mean(rivals.flatMap((id) => {
       const rival = asForm(fighter, id, classLevel, variant, index + 1);
       return Array.from({ length: seeds }, (_, time) => [duel(one, rival, `duel:${index}:${form}:${id}:${time}`), 1 - duel(rival, one, `duel:${index}:${id}:${form}:${time}`)]).flat();
-    })),
-    boss: bosses.reduce((sum, boss, place) => sum + (boss.weight / whole) * engine.guildBeastFight({ character: one.character, equipped: one.equipped, name: 'x', beast: { monsterId: boss.monsterId, areaId: boss.areaId, level: one.character.level, hp: 1e12, maxHp: 1e12 }, seed: `${SALT}boss:${index}:${place}` }, content).damage, 0),
+    })) }),
+    boss: !wanted('boss') ? 1 : bosses.reduce((sum, boss, place) => sum + (boss.weight / whole) * engine.guildBeastFight({ character: one.character, equipped: one.equipped, name: 'x', beast: { monsterId: boss.monsterId, areaId: boss.areaId, level: one.character.level, hp: 1e12, maxHp: 1e12 }, seed: `${SALT}boss:${index}:${place}` }, content).damage, 0),
   };
   const judge = judged / (rivals.length * seeds * 2);
   // The battles of three on three, each side with the same two companions;
   // three pairs of them take turns, so that no kind of help decides it all.
-  const battle = STAGE === 0 ? null : (() => {
+  const battle = STAGE === 0 || !wanted('battle') ? null : (() => {
     const { level } = one.character;
     const pairs = ['warrior', 'mage', 'cleric'].map((id, set) => companionsOf(playerOf('realistic', id, Math.max(30, level), content, set).plan, level, set, content).slice(0, 2));
     const all = formsAt(STAGE);
@@ -273,9 +288,9 @@ function measure({ fighter, index, form, classLevel, variant }) {
     judge,
     ...(battle !== null && { battle }),
     ...kit,
-    ...(past && {
+    ...(past && wanted('prev') && {
       prev: mean(Array.from({ length: 6 }, (_, time) => [duel(one, past, `prev:${index}:${time}`), 1 - duel(past, one, `prev:${index}:${time}:d`)]).flat()),
-      step: 1.1 ** (lone - hardest(past, `lone:${index}:0`, [])),
+      step: 1.1 ** (STAGE === 0 || team === null ? 0 : team - hardest(past, `team:${index}:0`, companions)),
     }),
   };
 }
@@ -393,7 +408,7 @@ async function main() {
       if (own.length < LEAST) continue;
       const row = Object.fromEntries(Object.keys(own[0]).map((key) => {
         const values = own.map((one) => one[key]);
-        return [key, Number(mean(values).toFixed(['solo', 'party', 'lone', 'team'].includes(key) ? 2 : 4))];
+        return [key, Number(mean(values).toFixed(['solo', 'party', 'lone', 'team', 'echo'].includes(key) ? 2 : 4))];
       }));
       console.log(`FB ${JSON.stringify({ stage: STAGE, roster: ROSTER, variant: variant.name, form, ...row })}`);
     }
