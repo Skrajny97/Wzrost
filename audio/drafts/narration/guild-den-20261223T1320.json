@@ -1,0 +1,17 @@
+{
+  "id": "guild-den",
+  "payload": {
+    "text": "Codziennie o północy w Leżu Bestii pojawia się nowy boss. Możesz atakować trzy razy dziennie. Pokonajcie wszystkich sześciu, a staniecie w szranki z Nemezis. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses]",
+  "files": [
+    "audio/drafts/narration/guild-den-20261223T1320-0.mp3",
+    "audio/drafts/narration/guild-den-20261223T1320-1.mp3"
+  ],
+  "credits": 332
+}
