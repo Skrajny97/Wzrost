@@ -30,6 +30,7 @@
 import { loadData } from './validate-data.mjs';
 import { playerOf } from './difficulty-sim.mjs';
 import { proposalVariants } from './proposal-variants.mjs';
+import { givenPoints } from './given-points.mjs';
 import * as engine from '../src/engine/index.js';
 
 const FAKE = process.env.ARENA_REVIEW_FAKE === '1';
@@ -322,7 +323,7 @@ for (const [label, from] of PROPOSAL ? [] : PERIODS) {
 
 // --- Part 2: the characters of the Arena now, at nearly equal levels ---
 
-const statPoints = (stored) => Object.fromEntries(Object.entries(stored ?? {}).filter(([stat, value]) => Object.hasOwn(content.statsById, stat) && Number.isInteger(value)));
+const statPoints = (stored) => Object.fromEntries(Object.entries(givenPoints(stored)).filter(([stat, value]) => Object.hasOwn(content.statsById, stat) && Number.isInteger(value)));
 const parse = (text, fallback) => {
   try {
     return JSON.parse(text ?? '') ?? fallback;

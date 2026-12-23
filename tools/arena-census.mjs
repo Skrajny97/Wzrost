@@ -21,6 +21,7 @@
 //   node tools/arena-census.mjs
 
 import { sealed } from './seal.mjs';
+import { givenPoints } from './given-points.mjs';
 import { readFileSync } from 'node:fs';
 
 const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
@@ -430,7 +431,7 @@ for (const [label, from] of JUDGED) {
     const [model] = modelOf(row.c, row.lv, row.e);
     let points = {};
     try {
-      points = JSON.parse(row.p ?? '{}') ?? {};
+      points = givenPoints(JSON.parse(row.p ?? '{}'));
     } catch {
       points = {};
     }
