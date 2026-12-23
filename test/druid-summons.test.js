@@ -548,7 +548,7 @@ describe('the Pradruid in the Wieże (1249 B, re-tuned in 1271 B)', () => {
     assert.deepEqual(now, then);
   });
 
-  test('alone at level 300 it climbs the Wieża Solo near the best other fourth form but the Archanioł (at most a fifth lower, 9% higher), with the share and on the endless floors without it too (1271 B, 1647 A; far higher until then)', () => {
+  test('alone at level 300 it climbs the Wieża Solo near the best other fourth form but the Archanioł (15% lower since 22.12.2026, at most 9% higher), with the share and on the endless floors without it too (1271 B, 1647 A; far higher until then)', () => {
     // Each path's realistic player, each draw of its gear, climbs as in the
     // measurement (DECISIONS.md, „Druid: przywołańce na wyprawach i na
     // Arenie”, point 17): from a floor some 40 levels below it, every floor
@@ -609,7 +609,7 @@ describe('the Pradruid in the Wieże (1249 B, re-tuned in 1271 B)', () => {
     // Since the statistics of 22.12.2026 the Pradruid climbs to about 318 and
     // the best other to 373: the forms are even in the real duels, and the
     // towers of this model tell them further apart.
-    assert.ok(now / best >= 0.8 && now / best <= 1.09, `the Pradruid ${now}, the best other fourth form ${best}`);
+    assert.ok(now / best >= 0.85 && now / best <= 1.09, `the Pradruid ${now}, the best other fourth form ${best}`);
     // With its roots' full strength (1271 B: Wisdom no longer in its
     // summons' blows, its oaks' roots halved) it was more than 7% lower in
     // the Wieże of the lands, and until 1271 B more than 20% higher. On the

@@ -618,13 +618,13 @@ describe('the fifth forms against the fourth forms (tools/class-balance-sim.mjs,
       assert.deepEqual(Object.keys(result.paths).sort(), [...FORMS].sort());
       for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= 0.05 && share <= 0.95, `level ${level}: ${id} wins ${share}`);
       // Since the statistics of 22.12.2026 the duels of these players, who
-      // have no professions, take longer than those of the players' own
-      // characters, which last about as long as before
-      // (tools/equal-gear.mjs).
-      assert.ok(result.median >= 16 && result.median <= 60, `level ${level}: median ${result.median} moves`);
+      // have no professions, take longer, those of the players' own characters
+      // about as long as before (tools/equal-gear.mjs). Now 41 moves
+      // at 350 and 44 at 380 (40 before), the judge ending 22.9% and 26.1%.
+      assert.ok(result.median >= 16 && result.median <= (level === 380 ? 44 : 41), `level ${level}: median ${result.median} moves`);
       // The judge ends more duels since the tempo of 1495 A, as in
-      // test/pvp-arena.test.js: at most two fifths.
-      assert.ok(result.limits <= 0.4, `level ${level}: the judge ended ${result.limits}`);
+      // test/pvp-arena.test.js: a fifth before.
+      assert.ok(result.limits <= (level === 380 ? 0.262 : 0.23), `level ${level}: the judge ended ${result.limits}`);
     }
   });
 });

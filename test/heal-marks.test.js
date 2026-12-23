@@ -43,13 +43,13 @@ describe('the heals wait until they are not wasted (#508)', () => {
   // Below a quarter of the HP until 22.12.2026, below 25 to 35% since (the
   // balance of all the forms).
   test('the big heals wait for someone below the mark their cards name, and then heal at once', () => {
-    for (const [evolutionId, skillId] of [
-      ['healer', 'renewal'],
-      ['miracle-worker', 'great-renewal'],
-      ['saint', 'miraculous-healing'],
+    for (const [evolutionId, skillId, mark] of [
+      ['healer', 'renewal', 0.25],
+      ['miracle-worker', 'great-renewal', 0.35],
+      ['saint', 'miraculous-healing', 0.35],
     ]) {
       const { below } = skill(skillId).params;
-      assert.ok(below >= 0.25, skillId);
+      assert.equal(below, mark, skillId);
       // What it gives is mostly needed at its mark (the author, 16.12.2026:
       // „leczenie marnowane”).
       assert.ok((1 - below) / skillParams(skill(skillId), 200, content).heal > 0.5, `${skillId} mostly wasted`);

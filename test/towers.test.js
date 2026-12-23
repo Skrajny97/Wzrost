@@ -799,7 +799,7 @@ describe('a realistic climb (1397 C)', () => {
       const sorted = [...list].sort((a, b) => a - b);
       return sorted[Math.floor(sorted.length / 2)];
     };
-    for (const [level, target, within] of [[100, 49, 0.6], [200, 153, 0.35], [300, 225, 0.4]]) {
+    for (const [level, target, within] of [[100, 49, 0.52], [200, 153, 0.35], [300, 225, 0.35]]) {
       // These players have no professions. Since 22.12.2026 the HP of the
       // level itself makes such a one sturdier, so it climbs higher (74, 199
       // and 303); one like the players' own climbs about as high as before.

@@ -150,12 +150,12 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
       assert.match(english.skills[id].effect, /^When someone in the party is missing at least \{healTotal%\} HP,/, id);
     }
     // The big heals (#508: Wielka odnowa healed more than was lost) wait
-    // for someone below the mark their cards name (a quarter of the HP until
-    // 22.12.2026, up to 60% since for the forms that turn the rest into a
-    // shield), and
-    // heal everyone by a share of their own max HP.
-    for (const id of ['renewal', 'great-renewal', 'miraculous-healing', 'divine-healing', 'breath-of-life']) {
-      assert.ok(skill(id).params.below >= 0.25 && skill(id).params.below <= 0.6, id);
+    // for someone below the mark their cards name, and heal everyone by a
+    // share of their own max HP. The mark was a quarter of the HP for all
+    // until 22.12.2026; now each has its own, the last two higher, as their
+    // forms turn what is left of the heal into a shield.
+    for (const [id, mark] of [['renewal', 0.25], ['great-renewal', 0.35], ['miraculous-healing', 0.35], ['divine-healing', 0.5], ['breath-of-life', 0.6]]) {
+      assert.equal(skill(id).params.below, mark, id);
       assert.match(skill(id).effect, /^(Raz na walkę, gdy|Gdy) ktoś z drużyny ma mniej niż \{below%\} HP,/, id);
       assert.match(skill(id).effect, /jego maks\. HP/, id);
       assert.match(english.skills[id].effect, /^(Once per fight, when|When) someone in the party is below \{below%\} HP,/, id);

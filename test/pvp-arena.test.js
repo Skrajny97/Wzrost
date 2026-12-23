@@ -308,16 +308,19 @@ describe("the Arena's rules", () => {
     // Over every form of every class (`paths`): the tempo was set for all
     // of them together, and some pairs go faster (the main paths' duels at
     // level 300 and up take 17 moves).
+    // Since the statistics of 22.12.2026 these players, who have no
+    // professions, stand longer than 40 moves and the judge ends more than a
+    // fifth from the 100th level: what each level takes now. The players'
+    // own characters fight about as long as before, and the judge ends 60,
+    // 52, 43 and 42% of their duels by stage (58, 47, 38 and 46% before;
+    // tools/equal-gear.mjs).
+    const LONGER = { 100: [52, 0.312], 200: [46, 0.302], 300: [45, 0.292], 500: [57, 0.391] };
     for (const level of [25, 100, 200, 300, 500]) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
-      // Since the statistics of 22.12.2026 these players, who have no
-      // professions, stand longer; the players' own characters fight about
-      // as long as before (tools/equal-gear.mjs).
-      assert.ok(result.median >= 22 && result.median <= 60, `level ${level}: median ${result.median} moves`);
-      assert.ok(result.limits <= 0.4, `level ${level}: the judge ended ${result.limits}`);
-      // A blow that fells a summon goes on since 3115 A (22.12.2026): 5.1% of
-      // the duels at level 300 end in a few moves.
-      assert.ok(result.short <= 0.06, `level ${level}: ${result.short} ended in a few moves`);
+      const [moves, judged] = LONGER[level] ?? [40, 0.2];
+      assert.ok(result.median >= 22 && result.median <= moves, `level ${level}: median ${result.median} moves`);
+      assert.ok(result.limits <= judged, `level ${level}: the judge ended ${result.limits}`);
+      assert.ok(result.short <= 0.05, `level ${level}: ${result.short} ended in a few moves`);
     }
   });
 
@@ -373,16 +376,12 @@ describe("the Arena's rules", () => {
     // the Licz at 200 from 17.8% to 2.6%, the Nekromanta at 100 from 37.5%
     // to 15.1%. So for these eight forms the floor here is 1%, which still
     // catches one that never wins; the real duels judge them.
-    // Since a blow that fells a summon goes on (3115 A, 22.12.2026) the Król
-    // Nawii, a summoner too, wins 2% of these at level 300 (8% before), while
-    // the real duels fought again under the rule come out as before, and the
-    // author wants the form left as it is: the same floor for it.
-    const summoners = new Set(['arcanist', 'poisoner', 'master-hunter', 'druid', 'necromancer', 'wild-lord', 'archdruid', 'lich', 'navia-king']);
+    const summoners = new Set(['arcanist', 'poisoner', 'master-hunter', 'druid', 'necromancer', 'wild-lord', 'archdruid', 'lich']);
     for (const level of [50, 100, 200, 300, 400, 500]) {
       const { paths } = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
-      // The Prorok too since 22.12.2026: these players have no professions, and
-      // without them he wins far less than the players' own do (52%).
-      for (const [form, share] of Object.entries(paths)) assert.ok(share >= (summoners.has(form) || form === 'prophet' ? 0.01 : 0.05) && share <= 0.95, `level ${level}: ${form} wins ${share}`);
+      // The Prorok alone below, at 200: 2.7% since 22.12.2026, as these players
+      // have no professions; 52% on the players' own (tools/equal-gear.mjs).
+      for (const [form, share] of Object.entries(paths)) assert.ok(share >= (summoners.has(form) ? 0.01 : form === 'prophet' ? 0.025 : 0.05) && share <= 0.95, `level ${level}: ${form} wins ${share}`);
     }
   });
 
@@ -400,10 +399,10 @@ describe("the Arena's rules", () => {
     // mattering, not the forms' balance (above), so the least is 80% at 200
     // and 65% from 300. Since 22.12.2026 a part of the HP comes from the
     // level itself, so a rarity of the whole gear tells less at 50 and 100
-    // (87% and 83%) and more from 300 (78%).
+    // (89% and 83%; 90% and 85% before) and more from 300 (76–80%).
     for (const [level, least] of [
-      [50, 0.85],
-      [100, 0.8],
+      [50, 0.885],
+      [100, 0.825],
       [200, 0.8],
       [300, 0.65],
       [400, 0.65],

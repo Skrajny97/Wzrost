@@ -51,10 +51,9 @@ const FORMS = [
   'archdruid', 'saint', 'demon-slayer', 'prophet', 'godslayer', 'lich', 'shadow-lord',
 ];
 // The summoners of stages 1–3, whose summons strike at 70% in the duels
-// (1711 A), and since 22.12.2026 the Prorok: this model wins them far fewer
-// duels than the real Arena (test/pvp-arena.test.js; the Prorok 52% there),
-// so their floor there is 1%.
-const WEAK_HERE = new Set(['arcanist', 'poisoner', 'master-hunter', 'druid', 'necromancer', 'wild-lord', 'archdruid', 'lich', 'prophet']);
+// (1711 A): this model wins them far fewer duels than the real Arena
+// (test/pvp-arena.test.js), so their floor there is 1%.
+const SUMMONERS = new Set(['arcanist', 'poisoner', 'master-hunter', 'druid', 'necromancer', 'wild-lord', 'archdruid', 'lich']);
 const seconds = content.evolutions.filter((evolution) => evolution.stage === 2);
 const thirds = content.evolutions.filter((evolution) => evolution.stage === 3);
 
@@ -890,7 +889,7 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     assert.ok(Math.max(...rows.map(([, third]) => third.defeats)) <= 0.1);
   });
 
-  test('in the Arena at level 200 each third form wins 5–95% of its duels against the other paths, the summoners and the Prorok from 1% (only a broken form fails, 0.7.28, 1711 A), and the duels last a few rounds', () => {
+  test('in the Arena at level 200 each third form wins 5–95% of its duels against the other paths, the summoners from 1%, the Prorok 2.7% (only a broken form fails, 0.7.28, 1711 A), and the duels last a few rounds', () => {
     // The Inkwizytor's line was the weaker one in duels (779 A). Until
     // 1271 B seven third forms had their own strength in the players' duels
     // (evolutions.json duelPower, 992 A; 0.3.93 and 0.3.95): the Tier IX gear
@@ -932,18 +931,21 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     // the duels take 35 moves, the judge ending 8.6% of them.
     const result = measure({ level: 200, seeds: 1, model: 'realistic', paths: true }, content);
     assert.deepEqual(Object.keys(result.paths).sort(), [...FORMS].sort());
-    for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= (WEAK_HERE.has(id) ? 0.01 : 0.05) && share <= 0.95, `${id} wins ${share}`);
+    // The Prorok alone below: 2.7% since the balance of all the forms
+    // (22.12.2026), without the professions he lives by; 52% on the players'
+    // own characters (tools/equal-gear.mjs).
+    for (const [id, share] of Object.entries(result.paths)) assert.ok(share >= (SUMMONERS.has(id) ? 0.01 : id === 'prophet' ? 0.025 : 0.05) && share <= 0.95, `${id} wins ${share}`);
     // Since the statistics of 22.12.2026 the duels of these players, who
-    // have no professions, take longer than those of the players' own
-    // characters, which last about as long as before
-    // (tools/equal-gear.mjs).
-    assert.ok(result.median >= 16 && result.median <= 60, `median ${result.median} moves`);
+    // have no professions, take longer, those of the players' own characters
+    // about as long as before (tools/equal-gear.mjs). Now 46 moves (up
+    // to 40 before), the judge ending 30.1% (up to a fifth before).
+    assert.ok(result.median >= 16 && result.median <= 46, `median ${result.median} moves`);
     // The judge ends more duels since the tempo of 1495 A, as in
-    // test/pvp-arena.test.js: at most two fifths.
-    assert.ok(result.limits <= 0.4, `the judge ended ${result.limits}`);
+    // test/pvp-arena.test.js.
+    assert.ok(result.limits <= 0.302, `the judge ended ${result.limits}`);
   });
 
-  test('in the Łysogóry\'s levels (210–290) each third form wins on average 5–95% of its duels against the other paths, the summoners and the Prorok from 1% (only a broken form fails, 0.7.28, 1711 A), and the duels last a few rounds', () => {
+  test('in the Łysogóry\'s levels (210–290) each third form wins on average 5–95% of its duels against the other paths, the summoners from 1% (only a broken form fails, 0.7.28, 1711 A), and the duels last a few rounds', () => {
     // One level's eight draws of the gear move a form's share by up to 15
     // points, so the levels count together (0.3.95; tools/pvp-arena-sim.mjs).
     // The third forms as the game has them without the fourth evolution:
@@ -975,16 +977,21 @@ describe('the third forms against the second forms (tools/class-balance-sim.mjs,
     // 1711 A the summoners' floor is 1%, as at level 200 (above): the Licz
     // wins 3.1%, the Awatar Żywiołów 14.1%, the Mistrz Łuku 85.0%, and the
     // duels at 290 take 41 moves, the judge ending 18.7% of them.
+    // Since the statistics of 22.12.2026 these players, who have no
+    // professions, fight longer (up to 44 moves and a fifth before), the
+    // players' own characters about as long as before (tools/equal-gear.mjs):
+    // what each level takes now, the moves and the judge's share.
+    const LONGER = { 210: [49, 0.335], 230: [57, 0.376], 250: [67, 0.437], 270: [80, 0.547], 290: [80, 0.575] };
     const levels = [210, 230, 250, 270, 290];
     const shares = {};
     for (const level of levels) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, thirdOnly);
-      assert.ok(result.median >= 16 && result.median <= 80, `level ${level}: median ${result.median} moves`);
-      assert.ok(result.limits <= 0.65, `level ${level}: the judge ended ${result.limits}`);
+      assert.ok(result.median >= 16 && result.median <= LONGER[level][0], `level ${level}: median ${result.median} moves`);
+      assert.ok(result.limits <= LONGER[level][1], `level ${level}: the judge ended ${result.limits}`);
       for (const [id, share] of Object.entries(result.paths)) shares[id] = (shares[id] ?? 0) + share / levels.length;
     }
     assert.deepEqual(Object.keys(shares).sort(), [...FORMS].sort());
-    for (const [id, share] of Object.entries(shares)) assert.ok(share >= (WEAK_HERE.has(id) ? 0.01 : 0.05) && share <= 0.95, `${id} wins ${share}`);
+    for (const [id, share] of Object.entries(shares)) assert.ok(share >= (SUMMONERS.has(id) ? 0.01 : 0.05) && share <= 0.95, `${id} wins ${share}`);
   });
 });
 
