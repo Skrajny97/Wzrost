@@ -1,0 +1,14 @@
+{
+  "id": "way-big-kitchen",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an inventory item icon, bold clean dark outline, natural warm colours, very simple big shapes readable at a tiny size, a big round black iron cauldron full of thick golden soup with a wooden ladle standing in it, the item alone, no hands, no people, no ground, no background, no letters, no text",
+  "style": "src/client/art/resources/wood.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023168918223275083
+  },
+  "images": 1
+}
