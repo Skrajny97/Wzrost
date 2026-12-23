@@ -97,6 +97,7 @@ export {
   makes as roomMakes,
   minutesAnHour,
   offersOf,
+  onWagon,
   personOf,
   pileOf,
   powerOf as roomPower,

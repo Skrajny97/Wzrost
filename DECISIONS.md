@@ -3635,6 +3635,18 @@ Po słowach autora „ja chcę Fallout Shelter z motywami Stardew Valley a nie n
 12. **Liczby z prawdziwego silnika** (`tools/brotherhood-place-sim.mjs`, poziom 120, dwie minuty dziennie): budowy 8 po miesiącu, 19 po trzech, 33 po pół roku, wszystkie 44 przed końcem dziewiątego miesiąca. Przywileje: 3 po 23 dniach, 6 po 71, 9 po 155, 16 po roku, wszystkie 30 po dwóch latach. Towar: 0,9% dnia po miesiącu, 2,3% po trzech, 4,3% po pół roku, 7% po roku, najwyżej 9,5%.
 13. **Rysunki:** wilk, domowik i kruk są z gry. Chłopiec, domokrążca, koza, mysz i studnia są nowe (czekają na ocenę autora). Mysz zmniejszona ręcznie o połowę, bo wyszła wielka jak pies. Ogień, wodę, pianę, piwo, krople, pszczoły, lód i zmorę rysuje kod, piksel po pikselu, jak iskry w Kuźni.
 
+**Krok trzeci w kodzie: wóz i drogi** (`src/engine/brotherhood-roads.js`, wóz w `brotherhood-work.js`, słowa w `data/brotherhood-words.json`). Szczegóły, których nie było w opisie:
+
+1. **Woźnica.** Nie ma go dwie doby, Dzierżki jedną. Gdy gracz nikogo nie wskaże, jedzie ostatni wybrany, potem Dzierżka, a potem ten, kogo najmniej brakuje w pracy. Mistrzowie nie jeżdżą. Gdy nikt nie ma wolnych rąk, ładunek czeka do następnego poniedziałku.
+2. **Droższy towar tygodnia:** o połowę więcej za jeden rodzaj, zawsze taki, który robi któraś ze stojących izb, nigdy złoto i co tydzień inny. Kantor na drugim poziomie pokazuje też następny tydzień.
+3. **Każdy towar jest na wozie coś wart:** godzina pracy to co najmniej 0,35 godziny eksploracji. Bez tego materiały ze Składu łowców dawały zero procent wozu, bo w skupie są najtańsze.
+4. **Drogi otwiera Skład łowców.** Poziom 2: dwie osoby razem, poziom 3: dwie drogi naraz. Droga trwa dobę i kosztuje cztery porcje na osobę. Wędzarnia na trzecim poziomie znosi koszt jedzenia, a Sztolnia na trzecim otwiera stary korytarz.
+5. **Co przynoszą:** las drewno, stara kopalnia kamień i rudę, jezioro jedzenie do domu, stary korytarz narzędzia. Drewna, kamienia i rudy nie robi żadna izba. Kto wraca znad jeziora, jest wypoczęty, z innych dróg wraca o jeden dzień bardziej zmęczony. Własny fach przynosi najwięcej, cudzy sześć dziesiątych, a dwoje przyjaciół trochę więcej. Jedzenie i narzędzia rosną z poziomem Składu łowców.
+6. **Rzadkie znalezisko** z lasu i spod ziemi to zioło albo klejnot tuż ponad tym, co postać zna z Profesji. Trafia się w co trzeciej, czwartej drodze, najwyżej raz w tygodniu na całe konto.
+7. **Gracz widzi obie strony naraz:** okno drogi i okno wozu pokazują, co przybędzie i czego przez ten czas ubędzie polanie, izba po izbie. Wyprawę zaczyna drogowskaz albo osoba przeniesiona na niego palcem.
+8. **Godziny próśb liczy zegar.** Przy okazji poprawiony błąd z kroku drugiego: samo częste zaglądanie przyspieszało prośby typu „pracujcie przez dobę razem”.
+9. **Liczby z prawdziwego silnika** (poziom 120, dwie minuty dziennie): budowy 7 po miesiącu, 22 po trzech, 41 po pół roku, wszystkie 44 po ośmiu miesiącach. Towar 0,6% dnia po miesiącu, 2,7% po trzech, 5,3% po pół roku, 7,3% po roku. Przywileje dębu: 3 po 25 dniach, 6 po 69, 9 po 171, 16 po 374, wszystkie 30 po 823.
+
 ## Towarzysze w strojach form: kod na gałęzi roboczej, męskie formy trzeciego, czwartego i piątego etapu na ocenie (#371, 2421–2465, 19.12.2026)
 
 - **Męskie formy na ocenie.** Trzeci etap 2421–2435, czwarty 2436–2450, piąty 2451–2465: po dwie wersje każdej formy z PixelLab. Z czterech wersji odpadły te, w których hełm zasłania twarz albo broń lub skrzydła są ucięte na brzegu.

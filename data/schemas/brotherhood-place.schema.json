@@ -345,6 +345,14 @@
                   "type": "integer",
                   "minimum": 0
                 }
+              },
+              "haul": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
               }
             }
           },
@@ -1271,7 +1279,8 @@
         "timberPerLevelHour",
         "gemHours",
         "dearer",
-        "driver"
+        "driver",
+        "least"
       ],
       "properties": {
         "holds": {
@@ -1322,6 +1331,9 @@
               "minimum": 0
             }
           }
+        },
+        "least": {
+          "type": "number"
         }
       }
     },

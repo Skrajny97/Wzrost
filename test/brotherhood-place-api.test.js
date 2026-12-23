@@ -346,8 +346,7 @@ for (const on of [true, false]) {
       assert.deepEqual([view.roads.free, view.roads.party, view.roads.ways.map((way) => way.id)], [1, 1, ['forest', 'lake', 'mine']]);
       assert.deepEqual(view.roads.ways[0].own, ['zegota']);
       // What the glade goes without is shown before anybody goes.
-      const zegota = view.roads.who.find((one) => one.id === 'zegota');
-      assert.ok(zegota.missed.room === 'Skład łowców' && zegota.missed.house.food > 0, JSON.stringify(zegota));
+      assert.ok(view.missed.zegota.room === 'Skład łowców' && view.missed.zegota.house.food > 0, JSON.stringify(view.missed));
       const taps = await Promise.all([1, 2].map(() => post('road', { way: 'forest', who: ['zegota'] })));
       assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409]);
       const { place } = taps.find((one) => one.status === 200).data;
@@ -376,7 +375,7 @@ for (const on of [true, false]) {
         for (let nth = 0; nth < 30; nth += 1) {
           await changed((kept) => {
             kept.people.dobrochna = { room: null, points: 0, tired: 0 };
-            kept.roads = [{ way: 'mine', who: ['dobrochna'], until: kept.at, back: true, nth }];
+            kept.roads = [{ way: 'mine', who: ['dobrochna'], until: kept.at, back: true, nth, haul: 1 }];
           });
           const { roads } = (await post('gather', { room: 'roads' })).data;
           if (roads[0].goods.some((good) => good.kind === 'mineral')) return true;
@@ -393,7 +392,7 @@ for (const on of [true, false]) {
       await look();
       const kept = JSON.parse((await base.prepare('SELECT state FROM brotherhood_places WHERE character_id = ?').bind(id).first()).state);
       for (let nth = 0; nth < 30; nth += 1) {
-        const now = { ...kept, people: { ...kept.people, dobrochna: { room: null, points: 0, tired: 0 } }, roads: [{ way: 'mine', who: ['dobrochna'], until: kept.at, back: true, nth }] };
+        const now = { ...kept, people: { ...kept.people, dobrochna: { room: null, points: 0, tired: 0 } }, roads: [{ way: 'mine', who: ['dobrochna'], until: kept.at, back: true, nth, haul: 1 }] };
         await base.prepare('UPDATE brotherhood_places SET state = ? WHERE character_id = ?').bind(JSON.stringify(now), id).run();
         const { roads } = (await post('gather', { room: 'roads' })).data;
         assert.ok(roads[0].goods.every((good) => good.kind === 'resource'), `${nth}`);

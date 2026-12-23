@@ -759,12 +759,16 @@ export function mountHuts(container, { title, back }) {
     const makers = (kind) => roomsNow().filter((room) => room.gives === kind).map((room) => room.name).join(', ');
     openSheet(
       h('h2', { class: 'sheet-title', text: t('Wóz') }),
-      h('p', { text: wagon.load > 0 ? t('Załadowany w {percent}%. Rusza za {time}, w poniedziałek rano.', { percent: Math.round(wagon.load * 100), time: hoursLeft(wagon.leaves, place.now) }) : t('Pusty. W poniedziałek rano rusza, jeśli coś na nim leży.') }),
-      line(givers.length > 0 ? t('Pracuje na to: {names}.', { names: givers.join(', ') }) : t('Żadna izba nie pracuje teraz na wóz. Stuknij izbę na polanie i wybierz „Na wóz”.')),
+      h(
+        'div',
+        { class: 'huts-road' },
+        h('p', { text: wagon.load > 0 ? t('Załadowany w {percent}%. Rusza za {time}, w poniedziałek rano.', { percent: Math.round(wagon.load * 100), time: hoursLeft(wagon.leaves, place.now) }) : t('Pusty. W poniedziałek rano rusza, jeśli coś na nim leży.') }),
+        line(givers.length > 0 ? t('Pracuje na to: {names}.', { names: givers.join(', ') }) : t('Żadna izba nie pracuje teraz na wóz. Stuknij izbę na polanie i wybierz „Na wóz”.')),
+      ),
       wagon.dear && h('section', { class: 'huts-build huts-ask' }, h('p', { text: t('W tym tygodniu Kupcy dają o połowę więcej za {goods}.', { goods: kindText(wagon.dear) }) }), line(t('Pracuje na to: {names}.', { names: makers(wagon.dear) })), wagon.next && line(t('Za tydzień dadzą więcej za {goods}.', { goods: kindText(wagon.next) }))),
       h('h3', { class: 'section-title', text: t('Kto pojedzie') }),
       wagon.drivers.length > 0
-        ? [facesRow(wagon.drivers, () => [wagon.driver], (id) => id !== wagon.driver && change('wagon', { driver: id }, wagonSheet)), line(wagon.quick.includes(wagon.driver) ? t('{name} wróci już po jednym dniu.', { name: nameOf(wagon.driver) }) : t('{name} wróci dopiero po dwóch dniach.', { name: nameOf(wagon.driver) }))]
+        ? [facesRow([...wagon.drivers].sort((a, b) => wagon.quick.includes(b) - wagon.quick.includes(a)), () => [wagon.driver], (id) => id !== wagon.driver && change('wagon', { driver: id }, wagonSheet), wagon.quick), line(wagon.quick.includes(wagon.driver) ? t('{name} wróci już po jednym dniu.', { name: nameOf(wagon.driver) }) : t('{name} wróci dopiero po dwóch dniach.', { name: nameOf(wagon.driver) })), place.missed[wagon.driver] && h('div', { class: 'huts-lost' }, h('span', { text: t('Ubędzie') }), h('ul', { class: 'huts-sums' }, lost(wagon.driver, wagon.quick.includes(wagon.driver) ? 1 : 2)))]
         : line(t('Nikt nie ma teraz wolnych rąk.')),
       h('h3', { class: 'section-title', text: t('Z czym ma wrócić') }),
       h(
@@ -785,7 +789,18 @@ export function mountHuts(container, { title, back }) {
 
   // A thing and how much of it: „+168”, „−7”, or a word where it is no
   // number.
-  const sum = (good, count, sign) => h('li', {}, good.kind === 'store' ? storeArt(good.key, 24) : good.kind === 'resource' ? resourceArt(good.key, 24) : goodArt(good), h('span', { text: `${sign}${formatNumber(count)}` }));
+  const sum = (good, count, sign) => h('li', {}, good.kind === 'store' ? storeArt(good.key, 24) : good.kind === 'resource' ? resourceArt(good.key, 24) : goodArt(good), h('span', { text: `${sign}${formatNumber(count)}` }), ['herb', 'mineral'].includes(good.kind) && h('small', { text: good.name }));
+
+  // What the glade goes without while somebody is away for so many days.
+  function lost(id, days) {
+    const one = place.missed[id];
+    if (!one) return null;
+    const item = (picture, count) => h('li', {}, picture, h('span', { text: count }), h('small', { text: one.room }));
+    if (one.good) return one.good.count > 0 && item(goodArt(one.good), `−${formatNumber(one.good.count * days)}`);
+    if (one.wagon !== undefined) return item(null, t('−{percent}% wozu', { percent: one.wagon * days }));
+    if (one.house) return Object.entries(one.house).map(([store, count]) => count > 0 && item(storeArt(store, 24), `−${formatNumber(count * days)}`));
+    return h('li', {}, h('small', { text: one.idle ? t('{name}: nikogo nie będzie', { name: one.room }) : one.room }));
+  }
 
   // The roads: where to go, who goes, and on one card what they will bring
   // against what the glade goes without for the day. `first` was carried to
@@ -805,14 +820,13 @@ export function mountHuts(container, { title, back }) {
       const quarrel = pair && people[0].quarrels.includes(who[1]);
       const hands = who.reduce((all, id) => all + (chosen.own.includes(id) ? 1 : roads.other), 0) * (1 + (friends ? roads.together : 0) - (quarrel ? roads.together : 0));
       const food = roads.food * who.length;
-      const missed = people.map((one) => one.missed).filter(Boolean);
       const choose = (id) => {
         who = who.includes(id) ? (who.length > 1 ? who.filter((one) => one !== id) : who) : [...who, id].slice(-roads.party);
         show();
       };
       fill(
         body,
-        h('div', { class: 'huts-ways-out' }, roads.ways.map((one) => h('button', { type: 'button', class: `huts-way-out${one.id === way ? ' is-on' : ''}`, 'aria-pressed': String(one.id === way), onClick: () => { way = one.id; if (!first && who.length === 1) who = []; show(); } }, h('img', { src: ROAD_ART[one.id], alt: '', class: 'sprite', draggable: 'false' }), h('strong', { text: one.name })))),
+        h('div', { class: `huts-ways-out${roads.ways.length > 3 ? ' huts-ways-out--four' : ''}` }, roads.ways.map((one) => h('button', { type: 'button', class: `huts-way-out${one.id === way ? ' is-on' : ''}`, 'aria-pressed': String(one.id === way), onClick: () => { way = one.id; if (!first && who.length === 1) who = []; show(); } }, h('img', { src: ROAD_ART[one.id], alt: '', class: 'sprite', draggable: 'false' }), h('strong', { text: one.name })))),
         line(chosen.gives),
         h('p', { class: 'huts-label', text: roads.party > 1 ? t('Kto idzie: jedna albo dwie osoby') : t('Kto idzie') }),
         facesRow([...chosen.own, ...roads.who.map((one) => one.id).filter((id) => !chosen.own.includes(id))], () => who, choose, chosen.own),
@@ -827,14 +841,14 @@ export function mountHuts(container, { title, back }) {
             'section',
             { class: 'huts-build' },
             h('h3', { class: 'section-title', text: t('Ubędzie') }),
-            h('ul', { class: 'huts-sums' }, food > 0 && h('li', {}, storeArt('food', 24), h('span', { text: `−${food}` }), h('small', { text: t('na drogę') }))),
-            missed.map((one) => h('ul', { class: 'huts-sums' }, Object.entries(one.house ?? {}).map(([store, count]) => h('li', {}, storeArt(store, 24), h('span', { text: `−${formatNumber(count)}` }), h('small', { text: one.room }))), one.good && h('li', {}, goodArt(one.good), h('span', { text: `−${formatNumber(one.good.count)}` }), h('small', { text: one.room })), one.wagon !== undefined && h('li', {}, h('span', { text: t('−{percent}% wozu', { percent: one.wagon }) }), h('small', { text: one.room })), one.idle !== undefined && h('li', {}, h('small', { text: one.idle ? t('{name}: nikogo nie będzie', { name: one.room }) : one.room })))),
+            h('ul', { class: 'huts-sums' }, food > 0 && h('li', {}, storeArt('food', 24), h('span', { text: `−${food}` }), h('small', { text: t('na drogę') })), who.map((id) => lost(id, 1))),
           ),
         ),
-        h('button', { type: 'button', class: 'button button--world', disabled: roads.free < 1 || who.length === 0 || place.house.food.have < food, text: roads.free < 1 ? t('Ktoś jest już w drodze') : t('Wyślij na dobę'), onClick: () => change('road', { way, who }) }),
+        h('button', { type: 'button', class: 'button button--world', disabled: who.length === 0 || place.house.food.have < food, text: t('Wyślij na dobę'), onClick: () => change('road', { way, who }) }),
       );
     };
-    show();
+    if (roads.free > 0) show();
+    else fill(body, line(t('Następnych wyślesz, kiedy ktoś wróci.')));
     openSheet(h('h2', { class: 'sheet-title', text: t('W drogę') }), roads.going.map((one) => h('p', { class: 'huts-gone' }, faces(one.who), h('span', { text: t('{name}. Powrót za {time}.', { name: one.name, time: hoursLeft(one.until, place.now) }) }))), roads.who.length > 0 ? body : line(t('Nikt nie ma teraz wolnych rąk.')));
     return undefined;
   }

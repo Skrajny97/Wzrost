@@ -5239,11 +5239,11 @@
   "na drogę": "for the road",
   "−{percent}% wozu": "−{percent}% of the wagon",
   "{name}: nikogo nie będzie": "{name}: nobody there",
-  "Ktoś jest już w drodze": "Somebody is already on the road",
   "Wyślij na dobę": "Send for a day",
   "W drogę": "On the road",
   "{name}. Powrót za {time}.": "{name}. Back in {time}.",
   "Powrót: {name}": "Back from: {name}",
   "Jedzie z wozem. Wróci za {time}.": "Driving the wagon. Back in {time}.",
-  "W drodze. Wróci za {time}.": "On the road. Back in {time}."
+  "W drodze. Wróci za {time}.": "On the road. Back in {time}.",
+  "Następnych wyślesz, kiedy ktoś wróci.": "You can send others once somebody is back."
 }

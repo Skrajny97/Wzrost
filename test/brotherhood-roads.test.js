@@ -57,13 +57,15 @@ test('they are away for a day, come back to their work, a little more tired or r
 });
 
 test('each trade on its own road brings the most, two together more, and what the roads bring is no more than a day of good work', () => {
-  const brings = (way, who, seed = 's') => e.roadBrings({ way, who, nth: 0 }, { levels: LEVELS, seed, mayFind: false }, content);
+  const brings = (way, who, seed = 's') => e.roadBrings({ way, who, nth: 0, haul: 1 }, { levels: LEVELS, seed, mayFind: false }, content);
   const wood = (who) => brings('forest', who).goods.find((good) => good.key === 'wood').count;
   assert.ok(wood(['zegota']) > wood(['goworek']) && wood(['zegota', 'goworek']) > wood(['zegota']));
   // Friends together a little more than two who are nothing to each other.
   assert.ok(e.handsOf(['zegota', 'dzierzka'], 'forest', content) > e.handsOf(['zegota', 'goworek'], 'forest', content));
   assert.ok(e.handsOf(['stronislawa', 'mikora'], 'forest', content) < e.handsOf(['stronislawa', 'przeclaw'], 'forest', content));
   assert.deepEqual(Object.keys(brings('lake', ['goworek']).stores), ['food']);
+  // The Skład łowców grown, they carry more home.
+  assert.ok(e.takeRoad(glade(3), 'lake', ['goworek'], content).roads[0].haul > e.takeRoad(glade(1), 'lake', ['goworek'], content).roads[0].haul);
   assert.deepEqual(brings('mine', ['dobrochna']).goods.map((good) => good.key), ['stone', 'iron-ore']);
   for (const way of rules.roads.ways) for (const share of [...Object.values(way.gives.resources ?? {})]) assert.ok(share <= 0.25, `${way.id}: ${share} hours of an exploration for a day away`);
 });
@@ -73,13 +75,13 @@ test('a rare find is just beyond what the character knows, once a week, by a cha
   const herb = e.beyondKnown('herb', novice, content);
   assert.ok(content.herbsById[herb].level > 1 && content.herbsById[herb].level <= 5);
   assert.equal(e.beyondKnown('mineral', { ...LEVELS, mining: 500 }, content), 'vyraj-ore');
-  const finds = (who, mayFind) => Array.from({ length: 200 }, (_, nth) => e.roadBrings({ way: 'forest', who, nth }, { levels: LEVELS, seed: 's', mayFind }, content)).filter((one) => one.found).length;
+  const finds = (who, mayFind) => Array.from({ length: 200 }, (_, nth) => e.roadBrings({ way: 'forest', who, nth, haul: 1 }, { levels: LEVELS, seed: 's', mayFind }, content)).filter((one) => one.found).length;
   assert.equal(finds(['zegota'], false), 0);
   assert.ok(finds(['zegota'], true) > finds(['goworek'], true) && finds(['zegota'], true) < 100);
   // Two roads back at once: one find at most, and the week is kept.
   let place = glade(3);
   for (let nth = 0; nth < 60; nth += 1) {
-    const both = { ...place, roads: [0, 1].map((one) => ({ way: 'mine', who: ['dobrochna'], until: 0, back: true, nth: nth * 2 + one })) };
+    const both = { ...place, roads: [0, 1].map((one) => ({ way: 'mine', who: ['dobrochna'], until: 0, back: true, nth: nth * 2 + one, haul: 1 })) };
     const taken = e.roadsGathered(both, { levels: LEVELS, seed: 's', mayFind: true, week: 7 }, content);
     assert.ok(taken.roads.flatMap((road) => road.goods).filter((good) => good.kind === 'mineral').length <= 1);
     assert.equal(taken.place.foundIn, taken.found ? 7 : null);
@@ -90,7 +92,7 @@ test('one sentence about each road, never the same twice, and none once all were
   let place = glade();
   const read = [];
   for (let nth = 0; nth < 7; nth += 1) {
-    const taken = e.roadsGathered({ ...place, roads: [{ way: 'lake', who: ['goworek'], until: 0, back: true, nth }] }, { levels: LEVELS, seed: 's', mayFind: false, week: 1 }, content);
+    const taken = e.roadsGathered({ ...place, roads: [{ way: 'lake', who: ['goworek'], until: 0, back: true, nth, haul: 1 }] }, { levels: LEVELS, seed: 's', mayFind: false, week: 1 }, content);
     read.push(taken.roads[0].says);
     place = taken.place;
   }

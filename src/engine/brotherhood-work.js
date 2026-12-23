@@ -28,7 +28,7 @@ import { createRng } from './rng.js';
 /** @typedef {'timber' | 'gold' | 'gem'} Cargo What the wagon comes back with. */
 /** @typedef {{ load: number, back: Cargo, until: number | null, comes: { back: Cargo, hours: number } | null, driver: string | null, by?: string | null, dear: string | null, next: string | null, week: number }} Wagon `load`: what lies on it, in hours of exploration gold; `driver`: whom the player wants to drive it, `by` who does while it is away; `dear` and `next`: the kind of goods the Merchants give more for in the week `week` and in the next; `until`: the hour it comes back, null while it stands on the glade; `comes`: what it has brought or is bringing. */
 /** @typedef {{ person: string, id: string, hours: number, done: boolean }} Ask Somebody's request: which of theirs, the hours it has been so as they asked, and whether it is met and they wait to thank. */
-/** @typedef {{ way: string, who: string[], until: number, back: boolean, nth: number }} Road Somebody sent into the lands (brotherhood-roads.js): where, who, till when, whether they are back and what they brought waits; `nth`: the how manieth road it is. */
+/** @typedef {{ way: string, who: string[], until: number, back: boolean, nth: number, haul: number }} Road Somebody sent into the lands (brotherhood-roads.js): where, who, till when, whether they are back and what they brought waits; `nth`: the how manieth road it is; `haul`: how many times more they bring the house, by the Skład łowców as it was. */
 /** @typedef {{ room: string, level: number, until: number, by: string }} Site A work under way and who builds. */
 /**
  * @typedef {object} Place
@@ -362,7 +362,7 @@ export function workDays(place, content) {
  * @returns {Place}
  */
 function hourLater(place, content) {
-  const { worth, wagon, house } = rules(content);
+  const { wagon, house } = rules(content);
   const need = houseNeeds(place, content);
   const share = (/** @type {HouseStore} */ store) => (need[store] > 0 ? Math.min(1, place.stores[store] / (need[store] / 24)) : 1);
   const state = { fed: share('food'), sharp: share('tools') };
@@ -396,7 +396,7 @@ function hourLater(place, content) {
       if (kept > 0) rooms[id] = { ...record, piles: { ...record.piles, [record.make]: (record.piles[record.make] ?? 0) + kept } };
       left -= kept;
     } else if (record.aim === 'wagon') {
-      const hours = (made / 60) * worth[roomOf(id, content).kind] * dearer(place, roomOf(id, content).kind, content);
+      const hours = onWagon(place, roomOf(id, content).kind, made, content);
       const put = Math.max(0, Math.min(hours, holds - load));
       load += put;
       left -= made * (put / hours);
@@ -642,6 +642,17 @@ export function aimRoom(place, roomId, { aim, make = null, offers }, content) {
  * @returns {number}
  */
 export const dearer = (place, kind, content) => (place.wagon.dear === kind ? rules(content).wagon.dearer : 1);
+
+/**
+ * What so many minutes of a room's work are on the wagon, in hours of
+ * exploration gold: no kind of goods is worth nothing to the Merchants, and
+ * this week's one more.
+ * @param {Place} place
+ * @param {string} kind
+ * @param {number} minutes
+ * @param {Content} content
+ */
+export const onWagon = (place, kind, minutes, content) => (minutes / 60) * Math.max(rules(content).worth[kind], rules(content).wagon.least) * dearer(place, kind, content);
 
 /**
  * The kind of goods the Merchants give more for in the week after one of

@@ -92,7 +92,7 @@ export function takeRoad(place, way, who, content) {
   return {
     ...place,
     stores: { ...place.stores, food: place.stores.food - food },
-    roads: [...place.roads, { way: open.id, who: going, until, back: false, nth: place.roadsGone }],
+    roads: [...place.roads, { way: open.id, who: going, until, back: false, nth: place.roadsGone, haul: powerOf(place, 'haul', content) }],
     roadsGone: place.roadsGone + 1,
     people: { ...place.people, ...Object.fromEntries(going.map((id) => [id, { ...place.people[id], away: until }])) },
   };
@@ -148,18 +148,18 @@ export function beyondKnown(kind, levels, content) {
  * What a finished road has brought a character: goods, and what goes into
  * the house's stores. `mayFind`: the account has had no find this week;
  * `found` tells that it has one now. The same seed always brings the same.
- * @param {Pick<Road, 'way' | 'who' | 'nth'>} road
+ * @param {Pick<Road, 'way' | 'who' | 'nth' | 'haul'>} road
  * @param {{ levels: Levels, seed: string, mayFind: boolean }} options
  * @param {Content} content
  * @returns {{ goods: Good[], stores: Partial<Record<HouseStore, number>>, found: boolean }}
  */
-export function roadBrings({ way, who, nth }, { levels, seed, mayFind }, content) {
+export function roadBrings({ way, who, nth, haul }, { levels, seed, mayFind }, content) {
   const { chance, own } = rulesOf(content).find;
   const { gives, find, luck = 1, trades } = roadOf(way, content);
   const hands = handsOf(who, way, content);
   const perHour = placeRules(content).wagon.timberPerLevelHour * levels.character;
   const goods = Object.entries(gives.resources ?? {}).map(([key, hours]) => ({ kind: 'resource', key, count: Math.max(1, Math.round(Number(hours) * perHour * hands)) }));
-  const stores = Object.fromEntries(Object.entries(gives.house ?? {}).map(([store, count]) => [store, Math.max(1, Math.round(Number(count) * hands))]));
+  const stores = Object.fromEntries(Object.entries(gives.house ?? {}).map(([store, count]) => [store, Math.max(1, Math.round(Number(count) * hands * haul))]));
   const lucky = Boolean(find) && createRng(`${seed}:find:${nth}`).next() < (who.some((id) => trades.includes(personOf(id, content).trade)) ? own : chance) * luck;
   const found = lucky && mayFind;
   if (found) goods.push({ kind: find.kind, key: beyondKnown(find.kind, levels, content), count: find.count });

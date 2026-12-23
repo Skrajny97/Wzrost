@@ -17577,8 +17577,29 @@ button.farm-plot {
 
 .huts-ways-out {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+}
+
+.huts-ways-out--four {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.huts-way-out strong {
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+:root[data-layout='desktop'] .huts-ways-out--four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.huts-lost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  color: var(--text-muted);
 }
 
 .huts-way-out {

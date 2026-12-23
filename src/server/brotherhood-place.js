@@ -47,6 +47,7 @@ import {
   minutesAnHour,
   moveTo,
   offersOf,
+  onWagon,
   personOf,
   placeAt,
   professionState,
@@ -338,7 +339,7 @@ function aDayOf(row, place, roomId, pace) {
   return {
     house: Object.fromEntries(Object.entries(forHouse(place, roomId, minutes, game)).map(([store, count]) => [store, Math.round(count * 10) / 10])),
     you: good,
-    wagon: Math.round(((minutes / 60) * rules().worth[kind] * dearer(place, kind, game) * 100) / (rules().wagon.holds * Math.max(1, roomPower(place, 'wagonHolds', game)))),
+    wagon: Math.round((onWagon(place, kind, minutes, game) * 100) / (rules().wagon.holds * Math.max(1, roomPower(place, 'wagonHolds', game)))),
   };
 }
 
@@ -359,9 +360,9 @@ function missedOf(row, place, id, pace) {
 }
 
 // The roads into the lands: where one can go and what one person of the
-// road's trade brings, who can go and what the glade loses meanwhile, who is
-// out, and whether somebody has come back with something.
-function roadsView(row, place, pace) {
+// road's trade brings, who can go, who is out, and whether somebody has come
+// back with something.
+function roadsView(row, place) {
   const game = content();
   const { roads: most, party } = roadsMost(place, game);
   const { hours, other, together, ways } = rules().roads;
@@ -384,11 +385,11 @@ function roadsView(row, place, pace) {
       id: way.id,
       name: words[way.id].name,
       gives: words[way.id].gives,
-      brings: [...Object.entries(way.gives.resources ?? {}).map(([key, share]) => ({ kind: 'resource', key, name: game.resourcesById[key].name, count: share * perHour })), ...Object.entries(way.gives.house ?? {}).map(([key, count]) => ({ kind: 'store', key, count }))],
+      brings: [...Object.entries(way.gives.resources ?? {}).map(([key, share]) => ({ kind: 'resource', key, name: game.resourcesById[key].name, count: share * perHour })), ...Object.entries(way.gives.house ?? {}).map(([key, count]) => ({ kind: 'store', key, count: count * roomPower(place, 'haul', game) }))],
       own: free.filter((id) => way.trades.includes(personOf(id, game).trade)),
       rests: Boolean(way.rests),
     })),
-    who: free.map((id) => ({ id, missed: missedOf(row, place, id, pace), friends: free.filter((one) => personOf(id, game).friends.includes(one) || personOf(one, game).friends.includes(id)), quarrels: free.filter((one) => personOf(id, game).quarrels.includes(one) || personOf(one, game).quarrels.includes(id)) })),
+    who: free.map((id) => ({ id, friends: free.filter((one) => personOf(id, game).friends.includes(one) || personOf(one, game).friends.includes(id)), quarrels: free.filter((one) => personOf(id, game).quarrels.includes(one) || personOf(one, game).quarrels.includes(id)) })),
   };
 }
 
@@ -477,7 +478,9 @@ export function placeView(player, place, now) {
     house: Object.fromEntries(HOUSE.map((store) => [store, { have: Math.floor(place.stores[store]), most: storeHolds(place, store, game), aDay: Math.round(need[store] * 10) / 10, helps: place.lack[store] === -1 }])),
     pantry: foodOf(row),
     trouble: troubleView(row, place),
-    roads: roadsView(row, place, pace),
+    roads: roadsView(row, place),
+    // What the glade goes without for each day somebody is away.
+    missed: Object.fromEntries(buildersFor(place, game).map((id) => [id, missedOf(row, place, id, pace)])),
     guests: place.guests.map((id) => guestView(place, id)),
     bag: place.day.gifts < gift.perDay ? bagOf(row) : null,
     wagon: {
