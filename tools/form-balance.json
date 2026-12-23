@@ -128,204 +128,2367 @@
    "set": {}
   },
   {
-   "name": "tempo_x0.33",
-   "set": {
-    "settlement.arena.duel.tempo": [
-     [
-      25,
-      0.413
-     ],
-     [
-      50,
-      0.478
-     ],
-     [
-      75,
-      0.594
-     ],
-     [
-      100,
-      0.693
-     ],
-     [
-      150,
-      0.759
-     ],
-     [
-      200,
-      1.221
-     ],
-     [
-      250,
-      1.551
-     ],
-     [
-      300,
-      2.145
-     ],
-     [
-      400,
-      2.386
-     ],
-     [
-      500,
-      2.439
-     ]
-    ]
+   "name": "P1",
+   "on": "draft",
+   "own": {
+    "barbarian": {
+     "times": {
+      "skill:crushing-blow.power": 1.5
+     }
+    },
+    "gladiator": {
+     "times": {
+      "skill:millstone.power": 1.5
+     }
+    },
+    "guardian": {
+     "times": {
+      "skill:indomitable.heal": 1.5
+     }
+    },
+    "hunter": {
+     "times": {
+      "skill:barbed-arrow.power": 1.5
+     }
+    },
+    "elementalist": {
+     "times": {
+      "skill:fire-burst.power": 1.5
+     }
+    },
+    "ice-lord": {
+     "times": {
+      "skill:blizzard.power": 1.5
+     }
+    },
+    "arcanist": {
+     "times": {
+      "skill:mana-mirror.pool": 1.5
+     }
+    },
+    "assassin": {
+     "times": {
+      "skill:execution.power": 1.5
+     }
+    },
+    "night-dancer": {
+     "times": {
+      "skill:blade-dance.dodge": 1.152
+     }
+    },
+    "berserker": {
+     "times": {
+      "skill:shattering-blow.power": 1.5
+     }
+    },
+    "arena-champion": {
+     "times": {
+      "skill:steel-whirl.power": 1.5
+     }
+    },
+    "bastion": {
+     "times": {
+      "skill:unbending.heal": 1.5
+     }
+    },
+    "master-hunter": {
+     "times": {
+      "skill:harpoon.power": 1.5
+     }
+    },
+    "archmage": {
+     "times": {
+      "skill:meteor-shower.power": 1.5
+     }
+    },
+    "winter-lord": {
+     "times": {
+      "skill:ice-star.power": 1.5
+     }
+    },
+    "druid": {
+     "set": {
+      "skill:ent-summon.turns": 6
+     }
+    },
+    "kingslayer": {
+     "times": {
+      "skill:beheading.power": 1.5
+     }
+    },
+    "phantom": {
+     "set": {
+      "skill:blade-storm.blows": 6
+     }
+    },
+    "horde-slayer": {
+     "times": {
+      "skill:smashing-blow.power": 1.5
+     }
+    },
+    "arena-legend": {
+     "times": {
+      "skill:steel-hurricane.power": 1.5
+     }
+    },
+    "colossus": {
+     "times": {
+      "skill:unbroken.heal": 1.5
+     }
+    },
+    "wild-lord": {
+     "set": {
+      "skill:pack-leader.turns": 7
+     }
+    },
+    "elemental-avatar": {
+     "times": {
+      "skill:cataclysm.power": 1.5
+     }
+    },
+    "frost-monarch": {
+     "times": {
+      "skill:ice-storm.power": 1.5
+     }
+    },
+    "archdruid": {
+     "set": {
+      "skill:oak-awakening.turns": 6
+     }
+    },
+    "godslayer": {
+     "times": {
+      "skill:final-blow.power": 1.5
+     }
+    },
+    "shadow-lord": {
+     "set": {
+      "skill:shadow-storm.blows": 8
+     }
+    },
+    "ravager": {
+     "times": {
+      "skill:carnage.power": 1.5
+     }
+    },
+    "immortal": {
+     "times": {
+      "skill:glory-hurricane.power": 1.5
+     }
+    },
+    "titan": {
+     "times": {
+      "skill:mountain-wrath.power": 1.5
+     }
+    },
+    "beast-lord": {
+     "set": {
+      "skill:pack-chief.turns": 7
+     }
+    },
+    "primordial": {
+     "times": {
+      "skill:primal-chaos.power": 1.5
+     }
+    },
+    "frost-god": {
+     "times": {
+      "skill:ice-eternity.power": 1.5
+     }
+    },
+    "elder-druid": {
+     "set": {
+      "skill:oak-of-ages.turns": 7
+     }
+    },
+    "soul-reaper": {
+     "times": {
+      "skill:soul-harvest.power": 1.5
+     }
+    },
+    "dark-prince": {
+     "set": {
+      "skill:eternal-night.turns": 5
+     }
+    },
+    "unstoppable": {
+     "times": {
+      "skill:devastation.power": 1.5
+     }
+    },
+    "gods-champion": {
+     "times": {
+      "skill:gods-hurricane.power": 1.5
+     }
+    },
+    "world-shield": {
+     "times": {
+      "skill:earth-wrath.power": 1.5
+     }
+    },
+    "hunt-god": {
+     "set": {
+      "skill:white-pack.turns": 7
+     }
+    },
+    "demiurge": {
+     "times": {
+      "skill:world-genesis.power": 1.5
+     }
+    },
+    "winter-incarnate": {
+     "times": {
+      "skill:great-frost.power": 1.5
+     }
+    },
+    "wilds-father": {
+     "set": {
+      "skill:eternal-grove.turns": 7
+     }
+    },
+    "soul-lord": {
+     "times": {
+      "skill:last-harvest.power": 1.5
+     }
+    },
+    "dark-king": {
+     "times": {
+      "skill:thousand-shadows.power": 1.5
+     }
+    }
    }
   },
   {
-   "name": "tempo_x0.6",
-   "set": {
-    "settlement.arena.duel.tempo": [
-     [
-      25,
-      0.75
-     ],
-     [
-      50,
-      0.87
-     ],
-     [
-      75,
-      1.08
-     ],
-     [
-      100,
-      1.26
-     ],
-     [
-      150,
-      1.38
-     ],
-     [
-      200,
-      2.22
-     ],
-     [
-      250,
-      2.82
-     ],
-     [
-      300,
-      3.9
-     ],
-     [
-      400,
-      4.338
-     ],
-     [
-      500,
-      4.434
-     ]
-    ]
+   "name": "P2",
+   "on": "draft",
+   "own": {
+    "barbarian": {
+     "times": {
+      "skill:crushing-blow.armorIgnore": 1.5
+     }
+    },
+    "gladiator": {
+     "times": {
+      "skill:millstone.single": 1.5
+     }
+    },
+    "guardian": {
+     "times": {
+      "skill:indomitable.armor": 1.5
+     }
+    },
+    "hunter": {
+     "times": {
+      "skill:barbed-arrow.dotChance": 0.6
+     }
+    },
+    "elementalist": {
+     "times": {
+      "skill:fire-burst.dotChance": 0.6
+     }
+    },
+    "ice-lord": {
+     "times": {
+      "skill:blizzard.slow": 1.246
+     }
+    },
+    "arcanist": {
+     "times": {
+      "skill:mana-mirror.ratio": 1.5
+     }
+    },
+    "assassin": {
+     "times": {
+      "skill:execution.executeBonus": 1.5
+     }
+    },
+    "night-dancer": {
+     "times": {
+      "skill:blade-dance.counter": 1.5
+     }
+    },
+    "berserker": {
+     "times": {
+      "skill:shattering-blow.armorIgnore": 1.357
+     }
+    },
+    "arena-champion": {
+     "times": {
+      "skill:steel-whirl.single": 1.5
+     }
+    },
+    "bastion": {
+     "times": {
+      "skill:unbending.armor": 1.5
+     }
+    },
+    "master-hunter": {
+     "times": {
+      "skill:harpoon.dotChance": 0.6
+     }
+    },
+    "archmage": {
+     "times": {
+      "skill:meteor-shower.single": 1.5
+     }
+    },
+    "winter-lord": {
+     "times": {
+      "skill:ice-star.chilledBonus": 1.5
+     }
+    },
+    "druid": {
+     "times": {
+      "skill:ent-summon.hp": 1.5
+     }
+    },
+    "kingslayer": {
+     "times": {
+      "skill:beheading.executeBonus": 1.5
+     }
+    },
+    "phantom": {
+     "times": {
+      "skill:blade-storm.power": 1.5
+     }
+    },
+    "horde-slayer": {
+     "times": {
+      "skill:smashing-blow.armorIgnore": 0.6
+     }
+    },
+    "arena-legend": {
+     "times": {
+      "skill:steel-hurricane.single": 1.5
+     }
+    },
+    "colossus": {
+     "times": {
+      "skill:unbroken.armor": 1.5
+     }
+    },
+    "wild-lord": {
+     "times": {
+      "skill:pack-leader.hp": 1.5
+     }
+    },
+    "elemental-avatar": {
+     "times": {
+      "skill:cataclysm.single": 1.5
+     }
+    },
+    "frost-monarch": {
+     "times": {
+      "skill:ice-storm.single": 1.5
+     }
+    },
+    "archdruid": {
+     "times": {
+      "skill:oak-awakening.hp": 1.5
+     }
+    },
+    "godslayer": {
+     "times": {
+      "skill:final-blow.executeBonus": 1.5
+     }
+    },
+    "shadow-lord": {
+     "times": {
+      "skill:shadow-storm.power": 1.5
+     }
+    },
+    "ravager": {
+     "times": {
+      "skill:carnage.single": 1.5
+     }
+    },
+    "immortal": {
+     "times": {
+      "skill:glory-hurricane.single": 1.5
+     }
+    },
+    "titan": {
+     "times": {
+      "skill:mountain-wrath.single": 1.5
+     }
+    },
+    "beast-lord": {
+     "times": {
+      "skill:pack-chief.hp": 1.5
+     }
+    },
+    "primordial": {
+     "times": {
+      "skill:primal-chaos.single": 1.5
+     }
+    },
+    "frost-god": {
+     "set": {
+      "skill:ice-eternity.targets": 3
+     }
+    },
+    "elder-druid": {
+     "times": {
+      "skill:oak-of-ages.hp": 1.5
+     }
+    },
+    "soul-reaper": {
+     "times": {
+      "skill:soul-harvest.killBelow": 1.5
+     }
+    },
+    "dark-prince": {
+     "times": {
+      "skill:eternal-night.eclipse": 1.5
+     }
+    },
+    "unstoppable": {
+     "times": {
+      "skill:devastation.single": 1.5
+     }
+    },
+    "gods-champion": {
+     "times": {
+      "skill:gods-hurricane.single": 1.5
+     }
+    },
+    "world-shield": {
+     "times": {
+      "skill:earth-wrath.single": 1.5
+     }
+    },
+    "hunt-god": {
+     "set": {
+      "skill:white-pack.count": 4
+     }
+    },
+    "demiurge": {
+     "times": {
+      "skill:world-genesis.single": 1.5
+     }
+    },
+    "winter-incarnate": {
+     "set": {
+      "skill:great-frost.targets": 4
+     }
+    },
+    "wilds-father": {
+     "times": {
+      "skill:eternal-grove.hp": 1.5
+     }
+    },
+    "soul-lord": {
+     "times": {
+      "skill:last-harvest.killBelow": 1.5
+     }
+    },
+    "dark-king": {
+     "times": {
+      "skill:thousand-shadows.single": 1.5
+     }
+    }
    }
   },
   {
-   "name": "tempo_x2",
-   "set": {
-    "settlement.arena.duel.tempo": [
-     [
-      25,
-      2.5
-     ],
-     [
-      50,
-      2.9
-     ],
-     [
-      75,
-      3.6
-     ],
-     [
-      100,
-      4.2
-     ],
-     [
-      150,
-      4.6
-     ],
-     [
-      200,
-      7.4
-     ],
-     [
-      250,
-      9.4
-     ],
-     [
-      300,
-      13.0
-     ],
-     [
-      400,
-      14.46
-     ],
-     [
-      500,
-      14.78
-     ]
-    ]
+   "name": "P3",
+   "on": "draft",
+   "own": {
+    "barbarian": {
+     "times": {
+      "skill:crushing-blow.stunChance": 1.5
+     }
+    },
+    "gladiator": {
+     "times": {
+      "skill:millstone.armorShred": 1.5
+     }
+    },
+    "guardian": {
+     "set": {
+      "skill:indomitable.turns": [
+       5,
+       6
+      ]
+     }
+    },
+    "hunter": {
+     "times": {
+      "skill:barbed-arrow.dotPower": 1.5
+     }
+    },
+    "elementalist": {
+     "times": {
+      "skill:fire-burst.dotPower": 1.5
+     }
+    },
+    "ice-lord": {
+     "times": {
+      "skill:blizzard.stunChance": 1.5
+     }
+    },
+    "arcanist": {
+     "times": {
+      "skill:mana-mirror.reflect": 1.5
+     }
+    },
+    "assassin": {
+     "set": {
+      "skill:death-mark.turns": 4
+     }
+    },
+    "night-dancer": {
+     "set": {
+      "skill:blade-dance.hits": [
+       6,
+       7
+      ]
+     }
+    },
+    "berserker": {
+     "times": {
+      "skill:shattering-blow.stunChance": 1.5
+     }
+    },
+    "arena-champion": {
+     "times": {
+      "skill:steel-whirl.dotChance": 0.6
+     }
+    },
+    "bastion": {
+     "set": {
+      "skill:unbending.turns": [
+       6,
+       7
+      ]
+     }
+    },
+    "master-hunter": {
+     "times": {
+      "skill:harpoon.dotPower": 1.5
+     }
+    },
+    "archmage": {
+     "times": {
+      "skill:meteor-shower.dotChance": 0.6
+     }
+    },
+    "winter-lord": {
+     "times": {
+      "skill:ice-armor.pool": 1.5
+     }
+    },
+    "druid": {
+     "times": {
+      "skill:ent-summon.power": 1.5
+     }
+    },
+    "kingslayer": {
+     "set": {
+      "skill:vanish.turns": 2
+     }
+    },
+    "phantom": {
+     "set": {
+      "skill:shadow-double.turns": 4
+     }
+    },
+    "horde-slayer": {
+     "times": {
+      "skill:smashing-blow.stunChance": 1.5
+     }
+    },
+    "arena-legend": {
+     "set": {
+      "skill:steel-hurricane.spins": 3
+     }
+    },
+    "colossus": {
+     "set": {
+      "skill:unbroken.turns": [
+       7,
+       8
+      ]
+     }
+    },
+    "wild-lord": {
+     "times": {
+      "skill:pack-leader.power": 1.5
+     }
+    },
+    "elemental-avatar": {
+     "times": {
+      "skill:cataclysm.dotChance": 0.6
+     }
+    },
+    "frost-monarch": {
+     "times": {
+      "skill:ice-storm.chilledBonus": 1.5
+     }
+    },
+    "archdruid": {
+     "times": {
+      "skill:oak-awakening.power": 1.5
+     }
+    },
+    "godslayer": {
+     "times": {
+      "skill:final-blow.killBelow": 1.5
+     }
+    },
+    "shadow-lord": {
+     "set": {
+      "skill:eclipse.turns": 4
+     }
+    },
+    "ravager": {
+     "times": {
+      "skill:carnage.armorIgnore": 1.5
+     }
+    },
+    "immortal": {
+     "set": {
+      "skill:glory-hurricane.spins": 4
+     }
+    },
+    "titan": {
+     "times": {
+      "skill:mountain-wrath.armorIgnore": 1.187
+     }
+    },
+    "beast-lord": {
+     "times": {
+      "skill:pack-chief.power": 1.5
+     }
+    },
+    "primordial": {
+     "times": {
+      "skill:primal-chaos.dotChance": 0.6
+     }
+    },
+    "frost-god": {
+     "set": {
+      "skill:ice-eternity.stunMoves": 3
+     }
+    },
+    "elder-druid": {
+     "times": {
+      "skill:oak-of-ages.power": 1.5
+     }
+    },
+    "soul-reaper": {
+     "times": {
+      "skill:soul-harvest.cleave": 1.5
+     }
+    },
+    "dark-prince": {
+     "times": {
+      "skill:eternal-night.counter": 1.5
+     }
+    },
+    "unstoppable": {
+     "times": {
+      "skill:devastation.armorIgnore": 1.5
+     }
+    },
+    "gods-champion": {
+     "set": {
+      "skill:gods-hurricane.spins": 4
+     }
+    },
+    "world-shield": {
+     "times": {
+      "skill:earth-wrath.armorIgnore": 0.6
+     }
+    },
+    "hunt-god": {
+     "times": {
+      "skill:white-pack.hp": 1.5
+     }
+    },
+    "demiurge": {
+     "times": {
+      "skill:world-genesis.dotChance": 0.6
+     }
+    },
+    "winter-incarnate": {
+     "set": {
+      "skill:great-frost.stunMoves": 3
+     }
+    },
+    "wilds-father": {
+     "times": {
+      "skill:eternal-grove.power": 1.5
+     }
+    },
+    "soul-lord": {
+     "times": {
+      "skill:last-harvest.cleave": 1.5
+     }
+    },
+    "dark-king": {
+     "set": {
+      "skill:starless-night.turns": 5
+     }
+    }
    }
   },
   {
-   "name": "crit_x2.5",
-   "set": {
-    "balance.combat.critMultiplier": 2.5
+   "name": "P4",
+   "on": "draft",
+   "own": {
+    "barbarian": {
+     "set": {
+      "skill:blood-frenzy.turns": 4
+     }
+    },
+    "gladiator": {
+     "times": {
+      "skill:riposte.dodge": 1.5
+     }
+    },
+    "guardian": {
+     "times": {
+      "skill:indomitable.reflect": 1.5
+     }
+    },
+    "hunter": {
+     "set": {
+      "skill:barbed-arrow.dotTicks": 4
+     }
+    },
+    "elementalist": {
+     "set": {
+      "skill:fire-burst.dotTicks": 4
+     }
+    },
+    "ice-lord": {
+     "times": {
+      "skill:ice-lance.power": 1.5
+     }
+    },
+    "arcanist": {
+     "times": {
+      "skill:mana-mirror.most": 1.5
+     }
+    },
+    "assassin": {
+     "times": {
+      "skill:death-mark.echo": 1.5
+     }
+    },
+    "night-dancer": {
+     "times": {
+      "skill:blade-dance.blades": 1.5
+     }
+    },
+    "berserker": {
+     "set": {
+      "skill:shattering-blow.stunMoves": 3
+     }
+    },
+    "arena-champion": {
+     "times": {
+      "skill:steel-whirl.dotPower": 1.5
+     }
+    },
+    "bastion": {
+     "times": {
+      "skill:unbending.reflect": 1.5
+     }
+    },
+    "master-hunter": {
+     "set": {
+      "skill:harpoon.dotTicks": 6
+     }
+    },
+    "archmage": {
+     "times": {
+      "skill:meteor-shower.dotPower": 1.5
+     }
+    },
+    "winter-lord": {
+     "times": {
+      "skill:ice-armor.ratio": 1.5
+     }
+    },
+    "druid": {
+     "set": {
+      "skill:bear-summon.turns": 6
+     }
+    },
+    "kingslayer": {
+     "times": {
+      "skill:vanish.power": 1.5
+     }
+    },
+    "phantom": {
+     "times": {
+      "skill:shadow-double.power": 1.5
+     }
+    },
+    "horde-slayer": {
+     "set": {
+      "skill:smashing-blow.stunMoves": 3
+     }
+    },
+    "arena-legend": {
+     "times": {
+      "skill:steel-hurricane.dotChance": 0.6
+     }
+    },
+    "colossus": {
+     "times": {
+      "skill:unbroken.reflect": 1.5
+     }
+    },
+    "wild-lord": {
+     "times": {
+      "skill:pack-leader.howl": 1.5
+     }
+    },
+    "elemental-avatar": {
+     "times": {
+      "skill:cataclysm.dotPower": 1.5
+     }
+    },
+    "frost-monarch": {
+     "times": {
+      "skill:ice-storm.slow": 1.5
+     }
+    },
+    "archdruid": {
+     "times": {
+      "skill:oak-awakening.root": 1.5
+     }
+    },
+    "godslayer": {
+     "times": {
+      "skill:blood-mark.power": 1.5
+     }
+    },
+    "shadow-lord": {
+     "times": {
+      "skill:eclipse.eclipse": 1.5
+     }
+    },
+    "ravager": {
+     "times": {
+      "skill:carnage.rage": 1.5
+     }
+    },
+    "immortal": {
+     "times": {
+      "skill:glory-hurricane.dotChance": 0.6
+     }
+    },
+    "titan": {
+     "times": {
+      "skill:mountain-wrath.stunChance": 1.5
+     }
+    },
+    "beast-lord": {
+     "times": {
+      "skill:pack-chief.howl": 1.5
+     }
+    },
+    "primordial": {
+     "times": {
+      "skill:primal-chaos.dotPower": 1.5
+     }
+    },
+    "frost-god": {
+     "times": {
+      "skill:ice-eternity.bonus": 1.5
+     }
+    },
+    "elder-druid": {
+     "times": {
+      "skill:oak-of-ages.root": 1.5
+     }
+    },
+    "soul-reaper": {
+     "times": {
+      "skill:scythe-dance.power": 1.5
+     }
+    },
+    "dark-prince": {
+     "times": {
+      "skill:shadow-strike.power": 1.5
+     }
+    },
+    "unstoppable": {
+     "times": {
+      "skill:devastation.rage": 1.5
+     }
+    },
+    "gods-champion": {
+     "times": {
+      "skill:gods-hurricane.dotChance": 0.6
+     }
+    },
+    "world-shield": {
+     "times": {
+      "skill:earth-wrath.stunChance": 1.5
+     }
+    },
+    "hunt-god": {
+     "times": {
+      "skill:white-pack.power": 1.5
+     }
+    },
+    "demiurge": {
+     "times": {
+      "skill:world-genesis.dotPower": 1.5
+     }
+    },
+    "winter-incarnate": {
+     "times": {
+      "skill:great-frost.bonus": 1.5
+     }
+    },
+    "wilds-father": {
+     "times": {
+      "skill:eternal-grove.root": 1.5
+     }
+    },
+    "soul-lord": {
+     "times": {
+      "skill:soul-lament.power": 1.5
+     }
+    },
+    "dark-king": {
+     "times": {
+      "skill:starless-night.eclipse": 1.5
+     }
+    }
    }
   },
   {
-   "name": "crit_x4",
-   "set": {
-    "balance.combat.critMultiplier": 4
+   "name": "P5",
+   "on": "draft",
+   "own": {
+    "barbarian": {
+     "times": {
+      "skill:blood-frenzy.damage": 1.5
+     }
+    },
+    "gladiator": {
+     "times": {
+      "skill:riposte.power": 1.5
+     }
+    },
+    "guardian": {
+     "set": {
+      "skill:challenge.turns": 4
+     }
+    },
+    "hunter": {
+     "set": {
+      "skill:falcon.turns": 5
+     }
+    },
+    "elementalist": {
+     "times": {
+      "skill:fire-burst.splash": 1.5
+     }
+    },
+    "ice-lord": {
+     "times": {
+      "skill:ice-lance.chilledBonus": 1.5
+     }
+    },
+    "arcanist": {
+     "set": {
+      "skill:elemental-summon.turns": 6
+     }
+    },
+    "assassin": {
+     "times": {
+      "trait:assassin.critDamage": 1.5
+     }
+    },
+    "night-dancer": {
+     "set": {
+      "skill:shadow-whirl.blows": 5
+     }
+    },
+    "berserker": {
+     "set": {
+      "skill:berserker-roar.turns": 4
+     }
+    },
+    "arena-champion": {
+     "set": {
+      "skill:steel-whirl.dotTicks": 4
+     }
+    },
+    "bastion": {
+     "set": {
+      "skill:shield-wall.turns": 5
+     }
+    },
+    "master-hunter": {
+     "set": {
+      "skill:wolf-call.turns": 7
+     }
+    },
+    "archmage": {
+     "set": {
+      "skill:meteor-shower.dotTicks": 4
+     }
+    },
+    "winter-lord": {
+     "times": {
+      "skill:ice-armor.slow": 1.5
+     }
+    },
+    "druid": {
+     "times": {
+      "skill:bear-summon.hp": 1.5
+     }
+    },
+    "kingslayer": {
+     "times": {
+      "trait:kingslayer.critDamage": 1.5
+     }
+    },
+    "phantom": {
+     "times": {
+      "trait:phantom.speed": 1.5
+     }
+    },
+    "horde-slayer": {
+     "times": {
+      "skill:smashing-blow.pierce": 1.5
+     }
+    },
+    "arena-legend": {
+     "times": {
+      "skill:steel-hurricane.dotPower": 1.5
+     }
+    },
+    "colossus": {
+     "times": {
+      "skill:earthquake.power": 1.5
+     }
+    },
+    "wild-lord": {
+     "times": {
+      "skill:eagle-talon.power": 1.5
+     }
+    },
+    "elemental-avatar": {
+     "set": {
+      "skill:cataclysm.dotTicks": 4
+     }
+    },
+    "frost-monarch": {
+     "times": {
+      "skill:ice-tomb.power": 1.5
+     }
+    },
+    "archdruid": {
+     "set": {
+      "skill:bison-call.turns": 6
+     }
+    },
+    "godslayer": {
+     "times": {
+      "skill:blood-mark.dotChance": 0.6
+     }
+    },
+    "shadow-lord": {
+     "times": {
+      "trait:shadow-lord.speed": 1.5
+     }
+    },
+    "ravager": {
+     "times": {
+      "skill:breach.power": 1.5
+     }
+    },
+    "immortal": {
+     "times": {
+      "skill:glory-hurricane.dotPower": 1.5
+     }
+    },
+    "titan": {
+     "set": {
+      "skill:titan-shield.turns": 5
+     }
+    },
+    "beast-lord": {
+     "times": {
+      "skill:pack-chief.dotPower": 1.5
+     }
+    },
+    "primordial": {
+     "set": {
+      "skill:primal-chaos.dotTicks": 4
+     }
+    },
+    "frost-god": {
+     "set": {
+      "skill:ice-heart.turns": 5
+     }
+    },
+    "elder-druid": {
+     "times": {
+      "skill:oak-of-ages.partyHeal": 1.5
+     }
+    },
+    "soul-reaper": {
+     "set": {
+      "skill:scythe-dance.spins": 3
+     }
+    },
+    "dark-prince": {
+     "times": {
+      "trait:dark-prince.speed": 1.5
+     }
+    },
+    "unstoppable": {
+     "times": {
+      "skill:devastation.dotChance": 0.6
+     }
+    },
+    "gods-champion": {
+     "times": {
+      "skill:gods-hurricane.dotPower": 1.5
+     }
+    },
+    "world-shield": {
+     "set": {
+      "skill:stronghold.turns": 5
+     }
+    },
+    "hunt-god": {
+     "times": {
+      "skill:white-pack.howl": 1.5
+     }
+    },
+    "demiurge": {
+     "set": {
+      "skill:world-genesis.dotTicks": 4
+     }
+    },
+    "winter-incarnate": {
+     "set": {
+      "skill:winter-cloak.turns": 4
+     }
+    },
+    "wilds-father": {
+     "times": {
+      "skill:eternal-grove.partyHeal": 1.5
+     }
+    },
+    "soul-lord": {
+     "times": {
+      "skill:soul-lament.perSoul": 1.5
+     }
+    },
+    "dark-king": {
+     "times": {
+      "skill:starless-night.evasion": 1.5
+     }
+    }
    }
   },
   {
-   "name": "dodgeCap_0.6",
-   "set": {
-    "balance.combat.dodgeCap": 0.6
+   "name": "P6",
+   "on": "draft",
+   "own": {
+    "barbarian": {
+     "times": {
+      "skill:blood-frenzy.lifesteal": 1.5
+     }
+    },
+    "gladiator": {
+     "times": {
+      "skill:riposte.dotChance": 0.6
+     }
+    },
+    "guardian": {
+     "times": {
+      "skill:challenge.reflect": 1.5
+     }
+    },
+    "hunter": {
+     "times": {
+      "skill:falcon.power": 1.5
+     }
+    },
+    "elementalist": {
+     "times": {
+      "skill:elemental-ray.power": 1.5
+     }
+    },
+    "ice-lord": {
+     "times": {
+      "trait:ice-lord.weaken": 1.5
+     }
+    },
+    "arcanist": {
+     "times": {
+      "skill:elemental-summon.hp": 1.5
+     }
+    },
+    "assassin": {
+     "times": {
+      "trait:assassin.poisoned": 1.5
+     }
+    },
+    "night-dancer": {
+     "times": {
+      "skill:shadow-whirl.power": 1.5
+     }
+    },
+    "berserker": {
+     "times": {
+      "skill:berserker-roar.weaken": 1.5
+     }
+    },
+    "arena-champion": {
+     "times": {
+      "skill:duel.damage": 1.5
+     }
+    },
+    "bastion": {
+     "times": {
+      "skill:shield-wall.wall": 1.5
+     }
+    },
+    "master-hunter": {
+     "times": {
+      "skill:wolf-call.hp": 1.5
+     }
+    },
+    "archmage": {
+     "times": {
+      "skill:elemental-harmony.bonus": 1.5
+     }
+    },
+    "winter-lord": {
+     "times": {
+      "skill:ice-armor.most": 1.5
+     }
+    },
+    "druid": {
+     "times": {
+      "skill:bear-summon.power": 1.5
+     }
+    },
+    "kingslayer": {
+     "times": {
+      "trait:kingslayer.poisoned": 1.5
+     }
+    },
+    "phantom": {
+     "times": {
+      "trait:phantom.afterDodge": 1.5
+     }
+    },
+    "horde-slayer": {
+     "set": {
+      "skill:smashing-blow.pierces": 2
+     }
+    },
+    "arena-legend": {
+     "set": {
+      "skill:steel-hurricane.dotTicks": 4
+     }
+    },
+    "colossus": {
+     "times": {
+      "skill:earthquake.single": 1.5
+     }
+    },
+    "wild-lord": {
+     "times": {
+      "skill:eagle-talon.blind": 1.5
+     }
+    },
+    "elemental-avatar": {
+     "times": {
+      "skill:cataclysm.chillWeaken": 1.5
+     }
+    },
+    "frost-monarch": {
+     "set": {
+      "skill:ice-tomb.stunMoves": 3
+     }
+    },
+    "archdruid": {
+     "times": {
+      "trait:archdruid.regen": 1.5
+     }
+    },
+    "godslayer": {
+     "times": {
+      "skill:blood-mark.dotPower": 1.5
+     }
+    },
+    "shadow-lord": {
+     "times": {
+      "trait:shadow-lord.afterDodge": 1.5
+     }
+    },
+    "ravager": {
+     "times": {
+      "skill:breach.armorIgnore": 0.6
+     }
+    },
+    "immortal": {
+     "set": {
+      "skill:glory-hurricane.dotTicks": 4
+     }
+    },
+    "titan": {
+     "times": {
+      "skill:titan-shield.reduction": 1.5
+     }
+    },
+    "beast-lord": {
+     "set": {
+      "skill:pack-chief.dotTicks": 4
+     }
+    },
+    "primordial": {
+     "times": {
+      "skill:primal-chaos.chillWeaken": 1.5
+     }
+    },
+    "frost-god": {
+     "times": {
+      "skill:ice-heart.reduction": 1.26
+     }
+    },
+    "elder-druid": {
+     "set": {
+      "skill:ancient-herd.turns": 7
+     }
+    },
+    "soul-reaper": {
+     "times": {
+      "skill:scythe-dance.killHeal": 1.5
+     }
+    },
+    "dark-prince": {
+     "times": {
+      "trait:dark-prince.afterDodge": 1.5
+     }
+    },
+    "unstoppable": {
+     "times": {
+      "skill:devastation.dotPower": 1.5
+     }
+    },
+    "gods-champion": {
+     "set": {
+      "skill:gods-hurricane.dotTicks": 4
+     }
+    },
+    "world-shield": {
+     "times": {
+      "skill:stronghold.reduction": 1.5
+     }
+    },
+    "hunt-god": {
+     "times": {
+      "skill:white-pack.dotPower": 1.5
+     }
+    },
+    "demiurge": {
+     "times": {
+      "skill:world-genesis.chillWeaken": 1.5
+     }
+    },
+    "winter-incarnate": {
+     "times": {
+      "skill:winter-cloak.partyShield": 1.5
+     }
+    },
+    "wilds-father": {
+     "set": {
+      "skill:eternal-herd.turns": 7
+     }
+    },
+    "soul-lord": {
+     "times": {
+      "skill:soul-lament.drain": 1.5
+     }
+    },
+    "dark-king": {
+     "times": {
+      "trait:dark-king.speed": 1.5
+     }
+    }
    }
   },
   {
-   "name": "dodgeCap_0.1",
-   "set": {
-    "balance.combat.dodgeCap": 0.1
+   "name": "P7",
+   "on": "draft",
+   "own": {
+    "barbarian": {
+     "times": {
+      "skill:blood-frenzy.taken": 1.5
+     }
+    },
+    "gladiator": {
+     "times": {
+      "skill:riposte.dotPower": 1.5
+     }
+    },
+    "guardian": {
+     "times": {
+      "skill:challenge.damage": 1.5
+     }
+    },
+    "hunter": {
+     "times": {
+      "trait:hunter.damage": 1.5
+     }
+    },
+    "elementalist": {
+     "times": {
+      "skill:elemental-ray.slow": 1.377
+     }
+    },
+    "arcanist": {
+     "times": {
+      "skill:elemental-summon.power": 1.5
+     }
+    },
+    "night-dancer": {
+     "times": {
+      "trait:night-dancer.speed": 1.5
+     }
+    },
+    "berserker": {
+     "times": {
+      "skill:berserker-roar.damage": 1.5
+     }
+    },
+    "arena-champion": {
+     "times": {
+      "skill:duel.guard": 1.5
+     }
+    },
+    "bastion": {
+     "times": {
+      "skill:shield-wall.damage": 1.5
+     }
+    },
+    "master-hunter": {
+     "times": {
+      "skill:wolf-call.power": 1.5
+     }
+    },
+    "archmage": {
+     "times": {
+      "trait:archmage.damage": 1.5
+     }
+    },
+    "winter-lord": {
+     "times": {
+      "trait:winter-lord.weaken": 1.5
+     }
+    },
+    "druid": {
+     "times": {
+      "trait:druid.regen": 1.5
+     }
+    },
+    "phantom": {
+     "times": {
+      "trait:phantom.dodge": 1.5
+     }
+    },
+    "horde-slayer": {
+     "times": {
+      "skill:slaughter.power": 1.5
+     }
+    },
+    "arena-legend": {
+     "set": {
+      "skill:cheers.turns": 5
+     }
+    },
+    "colossus": {
+     "times": {
+      "skill:earthquake.stunChance": 1.5
+     }
+    },
+    "wild-lord": {
+     "set": {
+      "skill:eagle-talon.blindTurns": 4
+     }
+    },
+    "elemental-avatar": {
+     "times": {
+      "skill:cataclysm.stunChance": 1.5
+     }
+    },
+    "frost-monarch": {
+     "times": {
+      "skill:ice-tomb.bonus": 1.5
+     }
+    },
+    "archdruid": {
+     "times": {
+      "trait:archdruid.summonHp": 1.5
+     }
+    },
+    "godslayer": {
+     "set": {
+      "skill:blood-mark.dotTicks": 5
+     }
+    },
+    "shadow-lord": {
+     "times": {
+      "trait:shadow-lord.dodge": 1.5
+     }
+    },
+    "ravager": {
+     "times": {
+      "skill:breach.sunder": 1.5
+     }
+    },
+    "immortal": {
+     "times": {
+      "skill:champion-challenge.power": 1.5
+     }
+    },
+    "titan": {
+     "times": {
+      "trait:titan.armor": 1.5
+     }
+    },
+    "beast-lord": {
+     "set": {
+      "skill:bear-call.turns": 6
+     }
+    },
+    "primordial": {
+     "times": {
+      "skill:primal-chaos.stunChance": 1.5
+     }
+    },
+    "frost-god": {
+     "times": {
+      "skill:ice-heart.freezeChance": 1.5
+     }
+    },
+    "elder-druid": {
+     "times": {
+      "trait:elder-druid.regen": 1.5
+     }
+    },
+    "soul-reaper": {
+     "times": {
+      "trait:soul-reaper.critDamage": 1.5
+     }
+    },
+    "dark-prince": {
+     "times": {
+      "trait:dark-prince.dodge": 1.5
+     }
+    },
+    "unstoppable": {
+     "set": {
+      "skill:devastation.dotTicks": 4
+     }
+    },
+    "gods-champion": {
+     "set": {
+      "skill:triumph.turns": 5
+     }
+    },
+    "world-shield": {
+     "times": {
+      "skill:stronghold.partyShield": 1.5
+     }
+    },
+    "hunt-god": {
+     "set": {
+      "skill:white-pack.dotTicks": 4
+     }
+    },
+    "demiurge": {
+     "times": {
+      "skill:world-genesis.stunChance": 1.5
+     }
+    },
+    "winter-incarnate": {
+     "times": {
+      "skill:winter-cloak.slow": 1.407
+     }
+    },
+    "wilds-father": {
+     "times": {
+      "trait:wilds-father.regen": 1.5
+     }
+    },
+    "soul-lord": {
+     "times": {
+      "trait:soul-lord.critDamage": 1.5
+     }
+    },
+    "dark-king": {
+     "times": {
+      "trait:dark-king.afterDodge": 1.5
+     }
+    }
    }
   },
   {
-   "name": "critCap_0.25",
-   "set": {
-    "balance.combat.critCap": 0.25,
-    "balance.combat.critCurve.cap": 0.5
+   "name": "P8",
+   "on": "draft",
+   "own": {
+    "barbarian": {
+     "times": {
+      "trait:barbarian.damage": 1.5
+     }
+    },
+    "gladiator": {
+     "set": {
+      "skill:riposte.dotTicks": 4
+     }
+    },
+    "guardian": {
+     "times": {
+      "trait:guardian.armor": 1.5
+     }
+    },
+    "elementalist": {
+     "times": {
+      "trait:elementalist.damage": 1.5
+     }
+    },
+    "arcanist": {
+     "times": {
+      "trait:arcanist.regen": 1.5
+     }
+    },
+    "night-dancer": {
+     "times": {
+      "trait:night-dancer.afterDodge": 1.5
+     }
+    },
+    "berserker": {
+     "times": {
+      "skill:berserker-roar.lifesteal": 1.5
+     }
+    },
+    "arena-champion": {
+     "times": {
+      "trait:arena-champion.perKill": 1.5
+     }
+    },
+    "bastion": {
+     "times": {
+      "trait:bastion.armor": 1.5
+     }
+    },
+    "master-hunter": {
+     "times": {
+      "trait:master-hunter.damage": 1.5
+     }
+    },
+    "archmage": {
+     "set": {
+      "trait:archmage.ticks": 3
+     }
+    },
+    "druid": {
+     "times": {
+      "trait:druid.summonHp": 1.5
+     }
+    },
+    "horde-slayer": {
+     "times": {
+      "skill:slaughter.single": 1.5
+     }
+    },
+    "arena-legend": {
+     "times": {
+      "skill:cheers.chorus": 1.5
+     }
+    },
+    "colossus": {
+     "times": {
+      "skill:earthquake.armorIgnore": 1.5
+     }
+    },
+    "wild-lord": {
+     "times": {
+      "trait:wild-lord.damage": 1.5
+     }
+    },
+    "elemental-avatar": {
+     "times": {
+      "skill:elemental-shield.pool": 1.5
+     }
+    },
+    "frost-monarch": {
+     "times": {
+      "trait:frost-monarch.weaken": 1.5
+     }
+    },
+    "archdruid": {
+     "times": {
+      "trait:archdruid.summonPower": 1.5
+     }
+    },
+    "godslayer": {
+     "times": {
+      "skill:blood-mark.critMark": 1.5
+     }
+    },
+    "ravager": {
+     "times": {
+      "trait:ravager.damage": 1.5
+     }
+    },
+    "immortal": {
+     "times": {
+      "skill:champion-challenge.taunt": 1.5
+     }
+    },
+    "titan": {
+     "times": {
+      "trait:titan.intercept": 1.5
+     }
+    },
+    "beast-lord": {
+     "times": {
+      "skill:bear-call.hp": 1.5
+     }
+    },
+    "primordial": {
+     "times": {
+      "skill:primal-chaos.frontStun": 1.5
+     }
+    },
+    "frost-god": {
+     "times": {
+      "trait:frost-god.weaken": 1.5
+     }
+    },
+    "elder-druid": {
+     "times": {
+      "trait:elder-druid.summonHp": 1.5
+     }
+    },
+    "soul-reaper": {
+     "times": {
+      "trait:soul-reaper.poisoned": 1.5
+     }
+    },
+    "dark-prince": {
+     "set": {
+      "trait:dark-prince.hidden": 3
+     }
+    },
+    "unstoppable": {
+     "set": {
+      "skill:last-frenzy.turns": 5
+     }
+    },
+    "gods-champion": {
+     "times": {
+      "skill:triumph.chorus": 1.5
+     }
+    },
+    "world-shield": {
+     "times": {
+      "trait:world-shield.armor": 1.5
+     }
+    },
+    "hunt-god": {
+     "set": {
+      "skill:aurochs-call.turns": 7
+     }
+    },
+    "demiurge": {
+     "times": {
+      "skill:world-genesis.frontStun": 1.5
+     }
+    },
+    "winter-incarnate": {
+     "times": {
+      "trait:winter-incarnate.weaken": 1.5
+     }
+    },
+    "wilds-father": {
+     "times": {
+      "trait:wilds-father.summonHp": 1.5
+     }
+    },
+    "soul-lord": {
+     "times": {
+      "trait:soul-lord.poisoned": 1.5
+     }
+    },
+    "dark-king": {
+     "times": {
+      "trait:dark-king.dodge": 1.5
+     }
+    }
    }
   },
   {
-   "name": "moves_40",
-   "set": {
-    "settlement.arena.duel.maxMoves": 40
+   "name": "P9",
+   "on": "draft",
+   "own": {
+    "gladiator": {
+     "times": {
+      "trait:gladiator.perKill": 1.5
+     }
+    },
+    "guardian": {
+     "times": {
+      "trait:guardian.aggro": 1.5
+     }
+    },
+    "elementalist": {
+     "set": {
+      "trait:elementalist.ticks": 2
+     }
+    },
+    "berserker": {
+     "times": {
+      "trait:berserker.damage": 1.5
+     }
+    },
+    "arena-champion": {
+     "times": {
+      "trait:arena-champion.max": 1.5
+     }
+    },
+    "bastion": {
+     "times": {
+      "trait:bastion.aggro": 1.5
+     }
+    },
+    "druid": {
+     "times": {
+      "trait:druid.summonPower": 1.5
+     }
+    },
+    "horde-slayer": {
+     "times": {
+      "skill:slaughter.rage": 1.5
+     }
+    },
+    "arena-legend": {
+     "times": {
+      "skill:cheers.perKill": 1.5
+     }
+    },
+    "colossus": {
+     "times": {
+      "trait:colossus.armor": 1.5
+     }
+    },
+    "elemental-avatar": {
+     "times": {
+      "skill:elemental-shield.ratio": 1.5
+     }
+    },
+    "frost-monarch": {
+     "times": {
+      "trait:frost-monarch.freeze": 1.5
+     }
+    },
+    "archdruid": {
+     "set": {
+      "trait:archdruid.summons": 4
+     }
+    },
+    "godslayer": {
+     "times": {
+      "trait:godslayer.critDamage": 1.5
+     }
+    },
+    "ravager": {
+     "times": {
+      "trait:ravager.lifesteal": 1.5
+     }
+    },
+    "immortal": {
+     "times": {
+      "skill:champion-challenge.tauntWeaken": 1.5
+     }
+    },
+    "titan": {
+     "times": {
+      "trait:titan.thorns": 1.5
+     }
+    },
+    "beast-lord": {
+     "times": {
+      "skill:bear-call.power": 1.5
+     }
+    },
+    "primordial": {
+     "set": {
+      "skill:elemental.turns": 7
+     }
+    },
+    "frost-god": {
+     "times": {
+      "trait:frost-god.freeze": 1.5
+     }
+    },
+    "elder-druid": {
+     "times": {
+      "trait:elder-druid.summonPower": 1.5
+     }
+    },
+    "soul-reaper": {
+     "times": {
+      "trait:soul-reaper.soul": 1.5
+     }
+    },
+    "unstoppable": {
+     "times": {
+      "skill:last-frenzy.damage": 1.5
+     }
+    },
+    "gods-champion": {
+     "times": {
+      "skill:triumph.perKill": 1.5
+     }
+    },
+    "world-shield": {
+     "times": {
+      "trait:world-shield.intercept": 0.6
+     }
+    },
+    "hunt-god": {
+     "times": {
+      "skill:aurochs-call.hp": 1.5
+     }
+    },
+    "demiurge": {
+     "set": {
+      "skill:sunbirth.turns": 5
+     }
+    },
+    "winter-incarnate": {
+     "times": {
+      "trait:winter-incarnate.freeze": 1.5
+     }
+    },
+    "wilds-father": {
+     "times": {
+      "trait:wilds-father.summonPower": 1.5
+     }
+    },
+    "soul-lord": {
+     "times": {
+      "trait:soul-lord.soul": 1.5
+     }
+    },
+    "dark-king": {
+     "set": {
+      "trait:dark-king.hidden": 4
+     }
+    }
    }
   },
   {
-   "name": "moves_160",
-   "set": {
-    "settlement.arena.duel.maxMoves": 160
+   "name": "P10",
+   "on": "draft",
+   "own": {
+    "gladiator": {
+     "times": {
+      "trait:gladiator.max": 1.5
+     }
+    },
+    "berserker": {
+     "times": {
+      "trait:berserker.lifesteal": 1.5
+     }
+    },
+    "arena-champion": {
+     "times": {
+      "trait:arena-champion.heal": 1.5
+     }
+    },
+    "bastion": {
+     "times": {
+      "trait:bastion.block": 1.5
+     }
+    },
+    "druid": {
+     "set": {
+      "trait:druid.summons": 3
+     }
+    },
+    "horde-slayer": {
+     "times": {
+      "trait:horde-slayer.damage": 1.5
+     }
+    },
+    "arena-legend": {
+     "times": {
+      "trait:arena-legend.perKill": 1.5
+     }
+    },
+    "colossus": {
+     "times": {
+      "trait:colossus.intercept": 1.5
+     }
+    },
+    "elemental-avatar": {
+     "times": {
+      "skill:elemental-shield.burn": 1.5
+     }
+    },
+    "archdruid": {
+     "times": {
+      "trait:archdruid.summonLife": 1.5
+     }
+    },
+    "godslayer": {
+     "times": {
+      "trait:godslayer.poisoned": 1.5
+     }
+    },
+    "ravager": {
+     "times": {
+      "trait:ravager.lifestealBelow": 1.5
+     }
+    },
+    "immortal": {
+     "times": {
+      "trait:immortal.perKill": 1.5
+     }
+    },
+    "beast-lord": {
+     "times": {
+      "skill:bear-call.stunChance": 1.5
+     }
+    },
+    "primordial": {
+     "times": {
+      "skill:elemental.hp": 1.5
+     }
+    },
+    "frost-god": {
+     "times": {
+      "trait:frost-god.willPierce": 1.5
+     }
+    },
+    "elder-druid": {
+     "set": {
+      "trait:elder-druid.summons": 5
+     }
+    },
+    "soul-reaper": {
+     "times": {
+      "trait:soul-reaper.soulMax": 1.5
+     }
+    },
+    "unstoppable": {
+     "times": {
+      "skill:last-frenzy.lifesteal": 1.5
+     }
+    },
+    "gods-champion": {
+     "times": {
+      "trait:gods-champion.perKill": 1.5
+     }
+    },
+    "world-shield": {
+     "times": {
+      "trait:world-shield.thorns": 1.5
+     }
+    },
+    "hunt-god": {
+     "times": {
+      "skill:aurochs-call.power": 1.5
+     }
+    },
+    "demiurge": {
+     "times": {
+      "skill:sunbirth.power": 1.5
+     }
+    },
+    "winter-incarnate": {
+     "times": {
+      "trait:winter-incarnate.frostbite": 1.5
+     }
+    },
+    "wilds-father": {
+     "set": {
+      "trait:wilds-father.summons": 6
+     }
+    },
+    "soul-lord": {
+     "times": {
+      "trait:soul-lord.soulMax": 1.5
+     }
+    },
+    "dark-king": {
+     "times": {
+      "trait:dark-king.shadows": 1.5
+     }
+    }
    }
   },
   {
-   "name": "healFade_from0_0.05",
-   "set": {
-    "settlement.arena.duel.healFade.from": 0,
-    "settlement.arena.duel.healFade.perMove": 0.05
+   "name": "P11",
+   "on": "draft",
+   "own": {
+    "berserker": {
+     "times": {
+      "trait:berserker.lifestealBelow": 1.5
+     }
+    },
+    "druid": {
+     "times": {
+      "trait:druid.summonLife": 1.5
+     }
+    },
+    "horde-slayer": {
+     "times": {
+      "trait:horde-slayer.lifesteal": 1.5
+     }
+    },
+    "arena-legend": {
+     "times": {
+      "trait:arena-legend.max": 1.5
+     }
+    },
+    "elemental-avatar": {
+     "set": {
+      "skill:elemental-shield.burnTicks": 4
+     }
+    },
+    "ravager": {
+     "times": {
+      "trait:ravager.pierce": 1.5
+     }
+    },
+    "immortal": {
+     "times": {
+      "trait:immortal.max": 1.5
+     }
+    },
+    "beast-lord": {
+     "times": {
+      "trait:beast-lord.damage": 1.5
+     }
+    },
+    "primordial": {
+     "times": {
+      "skill:elemental.power": 1.5
+     }
+    },
+    "elder-druid": {
+     "times": {
+      "trait:elder-druid.summonLife": 1.5
+     }
+    },
+    "unstoppable": {
+     "times": {
+      "trait:unstoppable.damage": 1.5
+     }
+    },
+    "gods-champion": {
+     "times": {
+      "trait:gods-champion.max": 1.5
+     }
+    },
+    "world-shield": {
+     "times": {
+      "trait:world-shield.aura": 1.5
+     }
+    },
+    "hunt-god": {
+     "times": {
+      "skill:aurochs-call.charge": 1.5
+     }
+    },
+    "demiurge": {
+     "times": {
+      "skill:sunbirth.dotChance": 0.6
+     }
+    },
+    "wilds-father": {
+     "times": {
+      "trait:wilds-father.summonLife": 1.5
+     }
+    },
+    "soul-lord": {
+     "times": {
+      "trait:soul-lord.killBelow": 1.5
+     }
+    }
    }
   },
   {
-   "name": "solo_1",
-   "set": {
-    "settlement.arena.duel.solo": 1
+   "name": "P12",
+   "on": "draft",
+   "own": {
+    "horde-slayer": {
+     "times": {
+      "trait:horde-slayer.lifestealBelow": 1.5
+     }
+    },
+    "arena-legend": {
+     "times": {
+      "trait:arena-legend.heal": 1.5
+     }
+    },
+    "elemental-avatar": {
+     "times": {
+      "skill:elemental-shield.frost": 1.5
+     }
+    },
+    "immortal": {
+     "times": {
+      "trait:immortal.heal": 1.5
+     }
+    },
+    "beast-lord": {
+     "set": {
+      "trait:beast-lord.summons": 3
+     }
+    },
+    "primordial": {
+     "times": {
+      "trait:primordial.damage": 1.5
+     }
+    },
+    "unstoppable": {
+     "times": {
+      "trait:unstoppable.lifesteal": 1.5
+     }
+    },
+    "gods-champion": {
+     "times": {
+      "trait:gods-champion.heal": 1.5
+     }
+    },
+    "hunt-god": {
+     "times": {
+      "skill:aurochs-call.stunChance": 1.5
+     }
+    },
+    "demiurge": {
+     "times": {
+      "skill:sunbirth.dotPower": 1.5
+     }
+    }
+   }
+  },
+  {
+   "name": "P13",
+   "on": "draft",
+   "own": {
+    "elemental-avatar": {
+     "times": {
+      "skill:elemental-shield.shock": 1.5
+     }
+    },
+    "immortal": {
+     "times": {
+      "trait:immortal.undyingHeal": 1.5
+     }
+    },
+    "beast-lord": {
+     "times": {
+      "trait:beast-lord.summonPower": 1.5
+     }
+    },
+    "primordial": {
+     "set": {
+      "trait:primordial.ticks": 5
+     }
+    },
+    "unstoppable": {
+     "times": {
+      "trait:unstoppable.pierce": 1.5
+     }
+    },
+    "gods-champion": {
+     "times": {
+      "trait:gods-champion.undyingHeal": 1.5
+     }
+    },
+    "hunt-god": {
+     "times": {
+      "trait:hunt-god.damage": 1.5
+     }
+    },
+    "demiurge": {
+     "set": {
+      "skill:sunbirth.dotTicks": 4
+     }
+    }
+   }
+  },
+  {
+   "name": "P14",
+   "on": "draft",
+   "own": {
+    "elemental-avatar": {
+     "times": {
+      "skill:elemental-shield.most": 1.5
+     }
+    },
+    "unstoppable": {
+     "set": {
+      "trait:unstoppable.lastStand": 4
+     }
+    },
+    "hunt-god": {
+     "set": {
+      "trait:hunt-god.summons": 5
+     }
+    },
+    "demiurge": {
+     "times": {
+      "trait:demiurge.damage": 1.5
+     }
+    }
+   }
+  },
+  {
+   "name": "P15",
+   "on": "draft",
+   "own": {
+    "elemental-avatar": {
+     "times": {
+      "trait:elemental-avatar.damage": 1.5
+     }
+    },
+    "hunt-god": {
+     "times": {
+      "trait:hunt-god.summonPower": 1.5
+     }
+    },
+    "demiurge": {
+     "set": {
+      "trait:demiurge.ticks": 6
+     }
+    }
+   }
+  },
+  {
+   "name": "P16",
+   "on": "draft",
+   "own": {
+    "elemental-avatar": {
+     "set": {
+      "trait:elemental-avatar.ticks": 4
+     }
+    }
    }
   }
- ],
- "places": [
-  "duels"
  ]
 }
