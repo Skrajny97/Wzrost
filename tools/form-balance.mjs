@@ -16,9 +16,8 @@
 // (tools/proposal-variants.mjs) times a number or set to a value; with
 // `each` the change is made to one form at a time, all others as in the
 // variant `on` (default the first); with `own` too, each form its own change
-// and only the forms named. `rest`: what the Kleryk gets back after a fight
-// of an exploration, { base, most, half }: `most` of it by the share
-// f / (f + half) of f, its Mądrość against K of its level.
+// and only the forms named. tools/form-balance.patch, where it is there,
+// holds the draft's rules and numbers, which the run puts on its copy.
 // Measured: the highest floor of the Wieża Solo and of the Wieża Przymierzy
 // (with two allies), how much stronger creatures it stands on explorations
 // alone and with companions (steps of a tenth), the share of the duels won
@@ -188,19 +187,8 @@ function stronger(k) {
   }
   return strengths.get(k);
 }
-// The Kleryk's rest by the variant's curve (`rest`).
-function restBy(one, game) {
-  const { variant } = made.job;
-  const rest = variant.rest ?? (alone(variant) ? variants.find((other) => other.name === (variant.on ?? variants[0].name)).rest : null);
-  if (!rest || one.character.classId !== 'cleric') return game;
-  const { wisdom } = engine.playerCombatant({ character: one.character, equipped: one.equipped, name: 'x' }, game);
-  const { kBase, kPerLevel } = game.balance.combat;
-  const force = wisdom / (kBase + kPerLevel * one.character.level);
-  const cleric = { ...game.classesById.cleric, recovery: { base: rest.base, perWisdom: (rest.most * force) / (force + rest.half) / Math.max(1, wisdom) } };
-  return { ...game, classesById: { ...game.classesById, cleric } };
-}
 function explore(one, k, seed, companions) {
-  const game = restBy(one, stronger(k));
+  const game = stronger(k);
   const area = areaForLevel(one.character.level, game);
   const place = game.areasById[area.id] ? game : { ...game, areasById: { ...game.areasById, [area.id]: area } };
   const hp = engine.playerCombatant({ character: one.character, equipped: one.equipped, name: 'x' }, game).maxHp;
