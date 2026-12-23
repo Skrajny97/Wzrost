@@ -1,6 +1,6 @@
 [
  {
-  "name": "końcowe liczby",
+  "name": "do wydania",
   "set": {
    "balance.combat.critCurve": {
     "cap": 1,
@@ -465,8 +465,8 @@
     0.184
    ],
    "skill:holy-light.partyHeal": [
-    0.031,
-    0.033
+    0.0305,
+    0.0315
    ],
    "skill:hymn.heal": [
     0.046,
@@ -509,8 +509,8 @@
     0.02
    ],
    "skill:six-wings.partyShield": [
-    0.085,
-    0.105
+    0.075,
+    0.09
    ],
    "skill:breath-of-life.hot": [
     0.28,
@@ -1229,14 +1229,14 @@
     8.4
    ],
    "skill:holy-light.power": [
-    1.15,
-    1.3
+    1.8,
+    2
    ],
    "skill:holy-light.single": [
-    1.35,
-    1.5
+    2.2,
+    2.4
    ],
-   "form:saint.weaponDamage": 1.55,
+   "form:saint.weaponDamage": 1.25,
    "skill:last-judgment.power": [
     4.18,
     5.66
@@ -1403,14 +1403,14 @@
     7.05
    ],
    "skill:wings-of-light.flare": [
-    1.7,
-    1.8
+    3.3,
+    3.6
    ],
    "skill:wings-of-light.flareSingle": [
-    2.3,
-    2.5
+    4.7,
+    5.2
    ],
-   "form:archangel.weaponDamage": 1.55,
+   "form:archangel.weaponDamage": 1.25,
    "skill:day-of-wrath.power": [
     7.9,
     12.15
@@ -1613,14 +1613,14 @@
     8.1
    ],
    "skill:six-wings.flare": [
-    2.9,
-    3.1
+    4.2,
+    4.6
    ],
    "skill:six-wings.flareSingle": [
-    4.4,
-    4.7
+    6.4,
+    7
    ],
-   "form:seraph.weaponDamage": 1.55,
+   "form:seraph.weaponDamage": 1.4,
    "skill:fiery-sword.power": [
     15.45,
     19.2
