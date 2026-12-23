@@ -1,0 +1,14 @@
+{
+  "id": "map-bald-mountain",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art, a wide wild land seen from high above at an angle, like the painted world map of an old strategy game, at night: a chain of bare grassy rounded hilltops of an old low mountain range at night rising out of dark fir forests, weathered grey rocks, a few tiny far fires on the hilltops, thin night mist in the valleys, a pale moon low at the top edge, no water, the land itself is calm, open and low in contrast everywhere so that round icons can lie on it, no single big object in the middle, no roads, no paths, no buildings, no icons, no markers, the scene fills the whole canvas edge to edge, muted dark palette of night blues, dark grass greens and small ember lights, no text, no border, no frame, no people, no animals",
+  "style": "src/client/art/lands/bald-mountain.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
