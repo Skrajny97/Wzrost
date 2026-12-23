@@ -79,6 +79,14 @@
           "quick": {
             "type": "string",
             "minLength": 1
+          },
+          "summons": {
+            "type": "string",
+            "minLength": 1
+          },
+          "grown": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }

@@ -8,7 +8,7 @@
 // autoPointsOf), so the numbers have one place.
 
 import { classSpans, evolutionOf, levelsIn } from './evolutions.js';
-import { gearKey, gearLists, statAsOf } from './gear.js';
+import { autoPointsOf, gearKey, gearLists, statAsOf, summonsFromMana } from './gear.js';
 import { weaponStatsOf } from './side-stats.js';
 import { ownStatsOf, pointSources } from './stats.js';
 
@@ -65,7 +65,12 @@ export function statSentence(stat, character, content) {
     const usual = content.bases.some((/** @type {Record<string, any>} */ base) => base.scaling === stat && weapons.includes(base.family ?? base.id));
     return usual ? words.own : (words.hits ?? words.own);
   }
-  if (ownStatsOf(character, content).includes(stat)) return words.quick ?? words.own;
+  if (ownStatsOf(character, content).includes(stat)) {
+    const own = words.summons && summonsFromMana(evolutionOf(character, content)?.id, content) ? words.summons : (words.quick ?? words.own);
+    // One the class's levels give and the suggested spread leaves out (a Mag's
+    // Mądrość) has no dot by it, and says why.
+    return words.grown && mainStatsOf(character, content).includes(stat) && !autoPointsOf(key, content)[stat] ? `${own} ${words.grown}` : own;
+  }
   return words.side ?? words.own;
 }
 
