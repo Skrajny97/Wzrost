@@ -17,7 +17,7 @@
     "id": "vitality",
     "name": "Witalność",
     "accusative": "Witalność",
-    "combat": "Maks. HP: Wojownikowi punkt daje go najwięcej, a Magowi najmniej. Po ewolucji ten sam punkt daje więcej HP. Sam poziom postaci też daje HP, każdej klasie tyle samo. Między wyprawami HP wraca szybciej: każde 100 pkt to +2% maks. HP na minutę.",
+    "combat": "Maks. HP: Wojownikowi punkt daje go najwięcej, a Magowi najmniej. Sam poziom postaci też daje HP, każdej klasie tyle samo, a po każdej ewolucji wyraźnie więcej. Między wyprawami HP wraca szybciej: każde 100 pkt to +2% maks. HP na minutę.",
     "events": "Trucizny, wyczerpanie."
   },
   {
