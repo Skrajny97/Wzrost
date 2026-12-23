@@ -22284,9 +22284,16 @@ Wiadomość gracza przekazana przez autora: „Godzina 9 rano, Boss z bramy wypr
 1. **Było:** kto nie zaatakował bossa, dostawał połowę złota i materiałów, bez przedmiotu i zapasów.
 2. **Jest:** każdy, kto był w gildii, gdy boss padł, otwiera taką samą skrzynię: całe złoto, materiały, przedmiot z tą samą szansą (u Nemezis na pewno) i zapasy. Powodem do bicia jest samo pokonanie bossa: gdy prawie nikt nie zaatakuje, boss stoi i skrzyni nie ma dla nikogo.
 3. **Bez zmian.** Kto dołączył po upadku bossa, nie dostaje jego skrzyni. Kto bossa zaatakował, a potem odszedł z gildii, swoją skrzynię zachowuje. Kto w tygodniu zmieni gildię, otwiera jedną skrzynię na etap tygodnia, nawet gdy padli bossowie obu gildii.
-4. **Skrzynie, które już czekają,** też są całe, bo zawartość liczy się przy otwarciu. Połówki otwarte przed tą wersją zostają połówkami.
+4. **Skrzynie, które już czekają,** też są całe, bo zawartość liczy się przy otwarciu. O połówkach otwartych wcześniej mówi punkt 7.
 5. **Usunięte:** `absentShare`, `chestHalf` i słabsze otwarcie połowy skrzyni. Słabiej (`empty`) otwiera się już tylko pusta skrzynia z Podboju.
 6. **Kod:** `gateChestPlan` w `src/engine/guild-gate.js`, `GATE_CHESTS_SQL` w `src/server/guild-gate.js`, słowa w `data/guilds.json` (`gate.texts.how`). **Testy:** `test/guild-gate.test.js`, `test/gate-chest.test.js`, `test/gate-chest-page.test.js`.
+7. **Druga połowa otwartych wcześniej połówek (0.8.64).** Decyzja autora (23.12.2026): „B: tak, każdy z nich dostanie brakującą połowę złota i materiałów”.
+   - **Kto:** każdy, kto otworzył skrzynię bossa Bramy przed tą wersją i tego bossa nie atakował. Do południa 23.12 było takich skrzyń około połowy otwartych.
+   - **Co:** dokładnie reszta: złoto i sztuki materiałów z całej skrzyni bez wydanej połowy, na poziomie postaci z chwili odbioru. Bez przedmiotu i zapasów.
+   - **Jak:** w Bramie, jak każda inna skrzynia (kropka, wnęka albo „Skrzynie”), z nazwą „Druga połowa: Wtorek, …”. Otwiera się ciszej, jak pusta. Raz, do 3.01.2027 włącznie, także po zmianie gildii.
+   - **Skrzynia bossa z innej gildii,** którego miejsce zajmuje jeszcze stojący boss obecnej, czeka w „Skrzynie”. Dotąd zasłaniała stojącego bossa i nie dało się jej odebrać przed końcem tygodnia.
+   - **Technicznie:** migracja 0292 dodaje kolumnę `whole` (0: według starej zasady, 1: cała). Nowy kod zawsze zapisuje 1, więc skrzynia otwarta między migracją a nowym kodem też się liczy.
+   - **Do usunięcia od 4.01.2027:** `GATE_HALVES_SQL`, `gateOtherHalf`, `half`, `quiet`, `chestHalf` i `chestHalfLine` (sama kolumna może zostać).
 
 ## Brama Wypraw: mocniejsi bossowie (0.8.63, 23.12.2026)
 
@@ -22334,7 +22341,7 @@ Ta sama wiadomość gracza co wyżej, dalej: „Czy Boss nie powinien być mocni
 Zgłoszenie gracza przekazane przez autora: gracz zwerbował Strażnika, a potem nacisnął przy nim „Odpraw”, bo wziął to za wysłanie na wyprawę („Strażnikowi kazałem iść na odprawę i też zniknął”).
 
 1. **Przyczyna.** Na stronie towarzysza „Odpraw” stało obok „Idź na wyprawy” i „Zostań w kwaterze”, w tym samym wyglądzie, a okienko pisało tylko, że towarzysz „odejdzie na dobre”. Cofnąć się tego nie dało, a nowi kandydaci przychodzą dopiero w poniedziałek.
-2. **Przycisk** nazywa się teraz „Zwolnij na zawsze”. Stoi cicho we własnej linijce na końcu karty, z dala od przełącznika wypraw. Okienko z czerwonym przyciskiem mówi, że to nie jest wysłanie na wyprawę, co przepadnie (relacja, z nazwą stopnia powyżej pierwszego) i do którego dnia można się rozmyślić.
+2. **Przycisk** nazywa się teraz „Zwolnij”, a nie „Zwolnij na zawsze”, bo towarzysza można zawołać z powrotem (autor: „Skoro można przez 7 dni przywołać z powrotem towarzysza to nie powinno być "Zwolnij na zawsze" (…) co najwyżej Zwolnij”). Stoi we własnej linijce na końcu karty, z dala od przełącznika wypraw. Okienko z czerwonym przyciskiem mówi, że to nie jest wysłanie na wyprawę, do którego dnia można go zawołać z powrotem razem z relacją i że potem odejdzie na dobre.
 3. **Powrót.** Zwolniony czeka w Kwaterach pod towarzyszami, w części „Odeszli niedawno”, do końca siódmego dnia po zwolnieniu, a czeka tam najwyżej czworo ostatnich (`companions.recall` w `data/balance.json`). „Zawołaj z powrotem” jest za darmo i wymaga wolnego posłania. Towarzysz wraca cały: z relacją, rozmowami, historią i własnym ekwipunkiem, bez przedmiotów oddanych do plecaka i bez drugiego prezentu tygodnia. Gdy na wyprawy chodzi już dwóch, wraca jako rezerwowy, tak jak przy werbunku.
 4. **Zwolnieni wcześniej w tym tygodniu.** Po nich został tylko numer, ale z numeru gra losuje tę samą osobę: imię, klasę, cechy i umiejętności. Czekają w tej samej części do końca tygodnia, z relacją od zera, a ich prezent tego tygodnia liczy się jako odebrany. Kod tego jest osobno (`src/server/departed-before.js` i `test/departed-before.test.js`) i można go usunąć po 4.01.2027.
 5. **Nagrana kwestia** narratora o Kwaterach (`settlement-quarters`) zostaje ze słowem „odprawisz”, bo ma nagranie.

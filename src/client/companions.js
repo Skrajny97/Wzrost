@@ -7,7 +7,7 @@
 // (companion-page.js; the author: „karta Towarzyszy będzie musiala być
 // osobną stroną jak Labirynt żeby była czytelna”), and the parts of that
 // page that the Kwatery had before live here: its gift, its relation and
-// talks, its stay in the Kwatery and "Zwolnij na zawsze". Those sent away
+// talks, its stay in the Kwatery and "Zwolnij". Those sent away
 // not long ago wait below the companions, to be called back. `apply` takes
 // an action's answer (the Osada after it).
 
@@ -134,38 +134,43 @@ export const classLine = (companion) => (companion.baseClassName ? t('{name} (z 
 // midnight after it by the game's clock.
 const lastDay = (until) => new Intl.DateTimeFormat(language() === 'en' ? 'en-GB' : 'pl-PL', { day: 'numeric', month: 'long', timeZone: 'Europe/Warsaw' }).format(new Date(until - 1));
 
-// "Zwolnij na zawsze": the companion leaves, giving back what it got from
+// "Zwolnij": the companion leaves, giving back what it got from
 // the bag; asked first. Until 0.8.63 it was "Odpraw", beside the stay's
 // switch and in its look, and a player took it for sending the companion on
-// an exploration. So the window says that it is not, what goes with the
-// companion and until when it can be called back (`until`). `done` after it
-// left (its page goes back to the Kwatery).
+// an exploration. So the window says that it is not, and until when the
+// companion can be called back with its relation (`until`). Not „na zawsze”
+// (the author, 23.12.2026), as it can come back. `done` after it left (its
+// page goes back to the Kwatery).
 export const dismissButton = (companion, until, apply, done = () => {}) =>
   h('button', {
     type: 'button',
     class: 'button button--world button--small companion-dismiss',
-    text: t('Zwolnij na zawsze'),
+    text: t('Zwolnij'),
     onClick: async (event) => {
       const button = event.currentTarget;
       const female = companion.appearance === 'female';
       const given = companion.wear.some((place) => place.item?.given);
       const { bond } = companion;
       // A sentence for each case and form (t()), one English for both forms.
-      const lost = [
-        given && (female ? t('Odda Ci wszystko, co od Ciebie dostała.') : t('Odda Ci wszystko, co od Ciebie dostał.')),
-        bond.bonus > 0 ? t('Przepadnie Wasza relacja: {standing}.', { standing: bond.standing }) : bond.points > 0 && t('Przepadnie relacja, którą budujecie.'),
-      ].filter(Boolean);
       const day = { day: lastDay(until) };
+      const back =
+        bond.points > 0
+          ? female
+            ? t('Do {day} zawołasz ją z powrotem w Kwaterach i Wasza relacja też wróci. Potem odejdzie na dobre.', day)
+            : t('Do {day} zawołasz go z powrotem w Kwaterach i Wasza relacja też wróci. Potem odejdzie na dobre.', day)
+          : female
+            ? t('Do {day} zawołasz ją z powrotem w Kwaterach. Potem odejdzie na dobre.', day)
+            : t('Do {day} zawołasz go z powrotem w Kwaterach. Potem odejdzie na dobre.', day);
       const sure = await confirmAction({
-        title: t('Zwolnić na zawsze: {name}?', { name: companion.name }),
-        text: t('{name} odejdzie z Twojej drużyny na zawsze. To nie jest wysłanie na wyprawę.', { name: companion.name }),
+        title: t('Zwolnić: {name}?', { name: companion.name }),
+        text: t('{name} odejdzie z Twojej drużyny. To nie jest wysłanie na wyprawę.', { name: companion.name }),
         details: h(
           'div',
           { class: 'companion-dismiss-more' },
-          lost.length > 0 && h('p', { text: lost.join(' ') }),
-          h('p', { class: 'muted', text: female ? t('Jeśli się rozmyślisz, do {day} zawołasz ją z powrotem w Kwaterach.', day) : t('Jeśli się rozmyślisz, do {day} zawołasz go z powrotem w Kwaterach.', day) }),
+          given && h('p', { text: female ? t('Odda Ci wszystko, co od Ciebie dostała.') : t('Odda Ci wszystko, co od Ciebie dostał.') }),
+          h('p', { class: 'muted', text: back }),
         ),
-        confirmLabel: t('Zwolnij na zawsze'),
+        confirmLabel: t('Zwolnij'),
         danger: true,
       });
       if (!sure) return;

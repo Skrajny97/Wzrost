@@ -182,6 +182,40 @@ test('the Nemezis has a chest of her own, with the item and its name in the shee
   mounted.unmount();
 });
 
+test('the other half of a chest opened before says so, and opens as the others do', async () => {
+  const half = chestOf(2, { half: true, title: 'Druga połowa: Wtorek, Indryk' });
+  const mounted = await open(half);
+  await settled();
+  assert.equal(stages().length, 1);
+  stages()[0].click();
+  await settled();
+  assert.equal(named(sheet, 'sheet-text')[0].textContent, 'Druga połowa: Wtorek, Indryk');
+  assert.deepEqual(shown(), DAY);
+  mounted.unmount();
+  const container = globalThis.document.createElement('main');
+  const again = mountGuildGate(container, view([half]));
+  await settled();
+  assert.equal(named(container, 'gate-line')[0].textContent, 'Druga połowa skrzyni czeka na Ciebie.');
+  again.unmount();
+});
+
+test('a chest of another guild\'s boss, where this guild\'s own still stands, is among „Skrzynie”', async () => {
+  const chest = chestOf(3, { half: true, title: 'Druga połowa: Środa, Światogór' });
+  const here = view([chest]);
+  Object.assign(here.gate, { day: 2, midnight: Date.now() + 3600000 });
+  Object.assign(here.gate.bosses[2], { state: 'today', standing: true, hp: 5, maxHp: 10 });
+  const container = globalThis.document.createElement('main');
+  body().append(container);
+  const mounted = mountGuildGate(container, here);
+  await settled();
+  // The boss keeps its place, and its button is the fight's.
+  assert.equal(named(container, 'gate-button')[0].textContent, texts.fight);
+  const tool = container.find((node) => node.getAttribute?.('data-tool') === 'chests')[0];
+  tool.click();
+  assert.equal(named(sheet, 'expedition-chest-name').map((node) => node.textContent).join(), chest.title);
+  mounted.unmount();
+});
+
 test('economical animations, none, and a page out of sight: the open chest at once', async () => {
   for (const choice of ['saving', 'off', 'hidden']) {
     if (choice === 'hidden') globalThis.document.hidden = true;
