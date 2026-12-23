@@ -41,7 +41,7 @@ import {
   exploringHourGold,
   fightOdds,
   judgeShare,
-  leagueOfLevel,
+  leagueShare,
   monsterCombatant,
   playerCombatant,
   ratingChanges,
@@ -51,7 +51,6 @@ import {
   seriesRival,
   simulateFight,
   unlockMessages,
-  weekLeagues,
 } from '../src/engine/index.js';
 import { measure, measureEdge } from '../tools/pvp-arena-sim.mjs';
 import { playerOf } from '../tools/difficulty-sim.mjs';
@@ -494,59 +493,6 @@ describe("the Arena's rules", () => {
     assert.equal(duels(Date.UTC(2026, 11, 12, 12)).endsAt, Date.UTC(2027, 0, 3, 23));
     assert.equal(duels(Date.UTC(2026, 11, 12, 12)).endsAt, arenaWeek(Date.UTC(2027, 0, 1, 12), content).endsAt);
     assert.equal(duels(Date.UTC(2026, 10, 10, 12)).endsAt, Date.UTC(2026, 11, 6, 23));
-  });
-
-  test("the week's table in leagues by level, each by rating (1707 B)", () => {
-    const { leagues } = rules;
-    assert.deepEqual(leagues.systemPointShares, [1, 0.75, 0.5, 0.25]);
-    assert.equal(leagues.minSize, 10);
-    // Each league named, in both languages.
-    assert.ok(rules.texts.leagues.length >= leagues.systemPointShares.length);
-    // 71 characters (as many as the weeks' tables had on average): four
-    // leagues of 18, 18, 18 and 17, League I the highest levels.
-    const rows = Array.from({ length: 71 }, (_, index) => ({ id: index + 1, level: 30 + ((index * 37) % 300), rating: 900 + ((index * 53) % 400) }));
-    const split = weekLeagues(rows, content);
-    const of = (league) => rows.filter((one) => split.get(one.id).league === league);
-    assert.deepEqual([1, 2, 3, 4].map((league) => of(league).length), [18, 18, 18, 17]);
-    for (let league = 1; league < 4; league++) {
-      assert.ok(Math.min(...of(league).map((one) => one.level)) >= Math.max(...of(league + 1).map((one) => one.level)));
-    }
-    // In a league the places go by rating, at equal rating the older one
-    // (the lower id) first.
-    for (let league = 1; league <= 4; league++) {
-      const byPlace = of(league).sort((a, b) => split.get(a.id).place - split.get(b.id).place);
-      assert.deepEqual(byPlace.map((one) => split.get(one.id).place), byPlace.map((_, index) => index + 1));
-      for (let i = 1; i < byPlace.length; i++) {
-        assert.ok(byPlace[i].rating < byPlace[i - 1].rating || (byPlace[i].rating === byPlace[i - 1].rating && byPlace[i].id > byPlace[i - 1].id));
-      }
-    }
-    const tied = weekLeagues([{ id: 5, level: 40, rating: 1000 }, { id: 2, level: 40, rating: 1000 }], content);
-    assert.deepEqual([tied.get(2), tied.get(5)], [{ league: 1, place: 1 }, { league: 1, place: 2 }]);
-    // A small table has fewer leagues, of 10 characters at least: one
-    // league up to 19, two from 20, three from 30.
-    const leaguesOf = (count) => new Set([...weekLeagues(rows.slice(0, count), content).values()].map((one) => one.league)).size;
-    assert.deepEqual([0, 1, 9, 19, 20, 29, 30, 39, 40, 71].map(leaguesOf), [0, 1, 1, 1, 2, 2, 3, 3, 4, 4]);
-    // Before its first fight a character sees the league its level would
-    // fall in.
-    const top = Math.max(...rows.map((one) => one.level));
-    assert.equal(leagueOfLevel(rows, split, top + 10), 1);
-    assert.equal(leagueOfLevel(rows, split, 1), 4);
-    const third = of(3).map((one) => one.level);
-    assert.equal(leagueOfLevel(rows, split, Math.max(...third)), 3);
-    assert.equal(leagueOfLevel([], new Map(), 50), 1);
-    // A place in League II brings three quarters of the Punkty Systemu, in
-    // League III half, in League IV a quarter, rounded; the gold and the
-    // item as in League I, and without a league (the Karty, the Arena
-    // drużynowa, the weeks before the leagues) the whole.
-    for (const place of [1, 2, 3, 10, 40]) {
-      const whole = arenaReward(place, 60, content);
-      assert.deepEqual(arenaReward(place, 60, content, 1), whole);
-      leagues.systemPointShares.forEach((share, index) => {
-        const reward = arenaReward(place, 60, content, index + 1);
-        assert.deepEqual(reward, { ...whole, systemPoints: Math.round(whole.systemPoints * share) });
-      });
-    }
-    assert.deepEqual(arenaRewardTiers(60, content, 3).map((tier) => tier.systemPoints), arenaRewardTiers(60, content).map((tier) => Math.round(tier.systemPoints * 0.5)));
   });
 
   test('three rivals are drawn from the nearest ones, the one just fought only when no other is there', () => {
@@ -1049,7 +995,7 @@ describe('the Arena through the API', () => {
     await run('UPDATE arena_ratings SET week = ?, rating = 1050 WHERE character_id = ?', week, bolek.id);
     const view = (await arena(ala)).data.arena;
     const frozen = (await (await db()).prepare('SELECT character_id, league, place, rating FROM arena_weeks WHERE week = ? ORDER BY place').bind(week).all()).results;
-    // Two characters: one league (1707 B, ten at least to a league).
+    // Two characters: one league (arena-leagues.test.js).
     assert.deepEqual(frozen, [
       { character_id: ala.id, league: 1, place: 1, rating: 1100 },
       { character_id: bolek.id, league: 1, place: 2, rating: 1050 },
@@ -1101,10 +1047,11 @@ describe('the Arena through the API', () => {
     assert.equal(full.data.error.message, rules.texts.bagFull);
     assert.equal((await arena(bolek)).data.arena.rewards.due[0].place, 2);
     await run('DELETE FROM items WHERE id = (SELECT MAX(id) FROM items WHERE character_id = ?)', bolek.id);
-    // A place in League III brings half the Punkty Systemu and the whole
-    // gold (1707 B).
+    // A place in League III of a week of the four old leagues (1707 B)
+    // brings half the Punkty Systemu and the whole gold.
+    await run('DELETE FROM arena_leagues WHERE week = ?', week);
     await run('UPDATE arena_weeks SET league = 3 WHERE week = ? AND character_id = ?', week, bolek.id);
-    const third = arenaReward(2, 30, content, 3);
+    const third = arenaReward(2, 30, content, leagueShare(3, null, content));
     assert.equal(third.systemPoints, Math.round(arenaReward(2, 30, content).systemPoints * 0.5));
     const due = (await arena(bolek)).data.arena.rewards.due[0];
     assert.deepEqual([due.league, due.systemPoints, due.gold], [3, third.systemPoints, third.gold]);

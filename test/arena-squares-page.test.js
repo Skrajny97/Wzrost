@@ -4,8 +4,8 @@
 // tygodnia as squares with their addresses, the last two in the middle only
 // where the Arena has them; the gold dot by the table's name while a reward
 // of a week waits, of the duels, the teams or the cards; a page under its
-// name with „Powrót” to the board; and a page the Arena does not have leading
-// back to the board.
+// name with „Powrót” to the board; the week's league with its levels; and a
+// page the Arena does not have leading back to the board.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -56,8 +56,8 @@ describe("the Arena's board of squares", () => {
       rerolls: { left: 3, perDay: 3 },
       last: null,
       defences: [],
-      table: { endsAt: now + 3 * DAY, league: null, rows: [], own: null },
-      rewards: { league: 1, tiers: [], due },
+      table: { endsAt: now + 3 * DAY, league: { number: 3, from: 61, to: 80 }, rows: [], own: null },
+      rewards: { league: 3, tiers: [], due },
       season: { endsAt: now + 20 * DAY },
       numbers: { perDay: 5, rerolls: 3, tempo: 1, fadeFrom: 10, fadeEnd: 20, reflect: 30, moves: 60, start: 1000, share: 50 },
       texts: ARENA.texts,
@@ -141,6 +141,9 @@ describe("the Arena's board of squares", () => {
     // The week's table with its switch to the teams' and the cards' tables.
     assert.equal(byClass(holder, 'pvp-arena-table').length, 1);
     assert.equal(byClass(holder, 'pvp-arena-board').length, 1);
+    // Of the character's league, with its levels, and the rewards there.
+    assert.equal(byClass(holder, 'pvp-arena-league')[0].textContent, 'Liga III · poziomy postaci 61–80');
+    assert.equal(byClass(holder, 'pvp-arena-rewards')[0].children[0].textContent, 'Nagrody tygodnia: Liga III');
     byClass(holder, 'back-button')[0].click();
     assert.deepEqual(left, ['#/osada/arena']);
     panel.go(null);
@@ -150,6 +153,13 @@ describe("the Arena's board of squares", () => {
     assert.equal(byClass(holder, 'page-title')[0].textContent, ARENA.texts.tabFights);
     assert.equal(byClass(holder, 'pvp-arena-status').length, 1);
     assert.equal(replaced, null);
+  });
+
+  test('a league by its number in Roman numerals, the highest one with no last level', async () => {
+    const { leagueLine, roman } = await import('../src/client/arena-league.js');
+    assert.deepEqual([1, 2, 3, 4, 5, 8, 9, 10, 14, 19, 27, 40].map(roman), ['I', 'II', 'III', 'IV', 'V', 'VIII', 'IX', 'X', 'XIV', 'XIX', 'XXVII', 'XL']);
+    assert.equal(leagueLine(ARENA.texts, { number: 1, from: 261, to: null }), 'Liga I · poziomy postaci 261+');
+    assert.equal(leagueLine(ARENA.texts, { number: 9, from: 25, to: 40 }), 'Liga IX · poziomy postaci 25–40');
   });
 
   test('a page the Arena does not have leads to the board', async () => {

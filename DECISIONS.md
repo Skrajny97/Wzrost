@@ -22073,3 +22073,27 @@ Zgłoszenia gracza ze zrzutami: „Link zamiast przycisku Powrót na wzór innyc
 Gracz szukał na karcie przedmiotu ulubionych i nie zauważył szarej gwiazdki. Autor: „można trochę uwydatnić opcję "Ulubiony"” i „może nie aż przycisk pełnej szerokości, ale bardziej widoczne, tylko bez przesady”.
 
 Zamiast szarej pigułki stoi mały przycisk ze złotą gwiazdką: „Dodaj do ulubionych”, a po stuknięciu złoty „Ulubiony” z tym samym zdaniem co dotąd. Kod: `favoriteToggle` w `src/client/screens/character.js`. Obejrzane na 320, 390 i 1366 px.
+
+## Węższe ligi na Arenie, także w drużynach i kartach (0.8.65, 23.12.2026)
+
+Gracz: „Może by tak mniejszy zasięg poziomów poszczególnych lig? Obecnie jest 47–88 (u mnie), a myślę że lepiej pasowałoby maksymalnie 20 poziomów różnicy, a jak będzie więcej graczy to co 10. No i w grach karcianych też przydałoby się jakiekolwiek rozdzielenie graczy ze względu na poziom”. Autor przekazał to i dopisał: „W drużynach podobnie”. Od teraz wszystkie trzy tabele tygodnia mają ligi według jednej zasady. Zastępuje ona cztery równe ligi pojedynków (1707 B) i jedną tabelę w drużynach i kartach.
+
+1. **Spis** (`tools/arena-leagues-census.mjs`, „Ligi Areny w liczbach”, na gałęzi roboczej). W tygodniu od 21.12 (do środy) walczyło 148 postaci w pojedynkach, 85 w drużynach i 76 w kartach. Ligi pojedynków obejmowały około 110, 100, 40 i 20 poziomów, a tabele drużyn i kart około 270. Do 80. poziomu na każde 20 poziomów przypada od 18 do 28 postaci, a między 80. a 240. najwyżej 12.
+2. **Zasada** (`cutLeagues` w `src/engine/arena-leagues.js`, liczby w `arena.leagues` w `data/settlement.json`). Granice lig stoją co 10 poziomów. Gra dzieli tabelę tak, żeby w każdej lidze było co najmniej 12 postaci, a postacie miały wokół siebie jak najmniej poziomów (suma postaci razy rozpiętość ich ligi). Liga na 20 poziomów jest dość wąska i dzieli się na 10 i 10 tylko w tłoku, od 24 postaci w dziesiątce. Tam, gdzie graczy jest mało, liga bierze kolejne dziesiątki, aż ma 12 postaci, więc wyżej obejmuje dziś od 30 do 60 poziomów. Lig jest tyle, ile wyjdzie, a nazwy (Liga I, II, … XII) tworzy kod.
+3. **Ligi stoją przez cały tydzień.** Ustalają się przy pierwszym wejściu na Arenę po północy w poniedziałek, z postaci, które walczyły w poprzednim tygodniu, na ich obecnych poziomach (tabela `arena_leagues`, migracja 0293). Dlatego gracz zna swoją ligę jeszcze przed pierwszą walką, a nowi gracze nie przesuwają nikogo do innej ligi. Granice się nie ruszają: liga może się tylko podzielić na węższe, gdy ma dość własnych postaci z tego tygodnia. W spisie wychodzi najwyżej kilka podziałów na tydzień, głównie w najniższej lidze, do której dochodzą nowi.
+4. **Liczy się poziom z pierwszej walki tygodnia** (`week_level`), więc awans w środku tygodnia nie przenosi do innej ligi. Tabela pokazuje poziom obecny. Wcześniej liczył się poziom z chwili zamknięcia tabeli.
+5. **Nagrody.** W Lidze I za to samo miejsce jest tyle, co dotąd, na każdej z trzech Aren. Złoto i przedmiot za podium są w każdej lidze takie same, a Punkty Systemu spadają od całości w Lidze I do ćwierci w ostatniej, u góry powoli, a niżej szybciej (`leagueShare`, `shareCurve` 2). Gdy lig jest najwyżej cztery, udział nie jest mniejszy niż w dawnych czterech. Suma nagród z tygodnia od 21.12 w całej grze:
+
+| | Dotąd | Teraz |
+|---|---|---|
+| Lig (pojedynki, drużyny, karty) | 4, 1, 1 | 9, 6, 5 |
+| Punkty Systemu | 1647 | 2479 |
+| Złoto | 3,8 mln | 5,8 mln |
+| Przedmioty za podium | 6 legendarnych i 12 epickich | 20 legendarnych i 40 epickich |
+
+6. **Dlaczego nie taniej.** Przy równym spadku Punktów Systemu (`shareCurve` 1) suma to 2123, ale w pojedynkach 81 ze 148 postaci miałoby za to samo 1. miejsce mniej niż dotąd, najwięcej o 7 punktów. Teraz ma tak 17, najwięcej o 2. Różnica to około 5 Punktów Systemu tygodniowo na postać, tyle co jedna dzienna skrzynia narratora. 14 legendarnych i 28 epickich przedmiotów więcej to około 3% i 2% tego, co gracze znajdują w tydzień (z ostatnich 7 dni mają jeszcze 536 legendarnych i 1497 epickich).
+7. **Karty też według poziomu postaci.** Siła talii idzie za poziomem: korelacja 0,85, a samej kolejności 0,92. W lidze talie różnią się o połowę mniej niż w całej tabeli. Partie z rywalem o ponad 100 poziomów niższym wygrywa 80% wyzywających, z rywalem o 50–100 poziomów wyższym 33%, a przy podobnym poziomie 52%.
+8. **Tygodnie sprzed zmiany.** Tydzień, który trwa przy wdrożeniu, dostaje ligi od razu, z postaci obu tygodni, i na nich się zamyka. Nieodebrane nagrody zamkniętych tygodni się nie zmieniają: pojedynki mają dawny udział swojej ligi, a drużyny i karty całą nagrodę.
+9. **Teksty.** „Liga VI · poziomy postaci 61–80” i „Nagrody tygodnia: Liga VI” stoją teraz nad wszystkimi trzema tabelami, w wyglądzie tabeli pojedynków, a liga jest też przy miejscu na tablicy i przy nagrodzie do odebrania. Najwyższa liga nie ma końca („261+”). „Jak to działa?” ma wspólne trzy akapity o ligach (`leagueRules`). Poprawione też FAQ o Arenie. Osiągnięcie „Na podium” liczy, jak dotąd, tylko ligi pojedynków.
+10. **Bez zmian:** dobór rywali (w drużynach i kartach według oceny, nie poziomu), oceny, sezony i liczba walk.
+11. **Kod:** `src/engine/arena-leagues.js`, `src/server/arena-leagues.js` (jeden dla trzech Aren) i `src/client/arena-league.js`. **Testy:** `test/arena-leagues.test.js`. Obejrzane na 320, 390, 1366 i 1920 px.

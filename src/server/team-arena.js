@@ -9,8 +9,9 @@
 // the character with the companions who go on its explorations
 // (teamCompanions in the engine, at most two); only a character with one at
 // least fights here or is offered as a rival. Five fights a day, rivals
-// drawn again "Losuj innych", the week's table with its rewards (the
-// duels' at rewards.share), the monthly season, and the last defences with
+// drawn again "Losuj innych", the week's table in leagues by level, as the
+// duels' (arena-leagues.js), with its rewards (the duels' at rewards.share),
+// the monthly season, and the last defences with
 // their playbacks, each in tables of its own (0202_team_arena.sql), by the
 // rules of data/settlement.json (arena.teams). A team fight counts for no
 // quest of the narrator's ("Stocz … pojedynków na Arenie") and no
@@ -42,6 +43,7 @@ import {
   teamBattle,
   teamCompanions,
 } from '../engine/index.js';
+import { closingStatements, dueStatement, frozenShare, leagueReads, leagueTable, leagueWords, weekLevelBinds, WEEK_LEVEL_SET } from './arena-leagues.js';
 import { claimedItem, claimedReward, itemInserts, rewardView } from './arena-rewards.js';
 import { assertion, atomically } from './atomic.js';
 import { characterView, engineCharacter, loadCharacter, loadPlayer, requirePlayer } from './characters.js';
@@ -98,22 +100,19 @@ const HAS_TEAM = `EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(c.settlem
   WHERE COALESCE(json_extract(j.value, '$.stays'), 0) = 0)`;
 
 // Every request first catches up with time, in one batch, as the duels'
-// (pvp-arena.js): the weeks gone by are frozen once for everyone, a new
+// (pvp-arena.js): the weeks gone by are frozen once for everyone and this
+// week's leagues set (closingStatements), a new
 // month moves the team ratings of the months before toward the start, the
 // fights older than keepDays go.
 async function catchUp(db, now) {
-  const week = arenaWeek(now, content()).key;
   const season = arenaSeason(now, content()).index;
   const { start } = rules().rating;
-  const { results: seasons } = await db.prepare('SELECT DISTINCT season FROM team_arena_ratings WHERE season < ?').bind(season).all();
+  const [{ results: seasons }, closing] = await Promise.all([
+    db.prepare('SELECT DISTINCT season FROM team_arena_ratings WHERE season < ?').bind(season).all(),
+    closingStatements(db, 'teams', now),
+  ]);
   await db.batch([
-    db
-      .prepare(
-        `INSERT OR IGNORE INTO team_arena_weeks (character_id, week, place, rating)
-         SELECT character_id, week, ROW_NUMBER() OVER (PARTITION BY week ORDER BY rating DESC, character_id), rating
-         FROM team_arena_ratings r WHERE week IS NOT NULL AND week < ? AND NOT EXISTS (SELECT 1 FROM team_arena_weeks w WHERE w.week = r.week)`,
-      )
-      .bind(week),
+    ...closing,
     ...seasons.map(({ season: from }) =>
       db
         .prepare('UPDATE team_arena_ratings SET rating = ? + CAST(ROUND((rating - ?) * ?) AS INTEGER), season = ? WHERE season = ?')
@@ -264,48 +263,36 @@ async function recentDefences(db, row, record) {
 }
 
 // The Arena drużynowa for the page, in the shape of the duels' (arenaView
-// in pvp-arena.js): the character's team rating and place on this week's
-// table, the fights left today, its team, the rivals offered with theirs
-// and the draws left today, its last fight with its log, its last defences
-// (at a look), this week's table, the rewards of the places and those
-// waiting, the season's end, the numbers of the rules and the words.
+// in pvp-arena.js): the character's team rating, its league and place in it
+// on this week's table, the fights left today, its team, the rivals offered
+// with theirs and the draws left today, its last fight with its log, its last
+// defences (at a look), this week's table of its league (leagueTable), the
+// rewards of the places in it and those waiting, the season's end, the
+// numbers of the rules and the words.
 async function teamArenaView(db, player, record, rivals, now, defences = null) {
   const { row } = player;
   const arena = arenaRules(content());
   const teams = rules();
   const week = arenaWeek(now, content());
-  const [table, ownPlace, due] = await db.batch([
-    db
-      .prepare(
-        `SELECT r.character_id AS id, r.rating, c.name, c.class_id, c.level FROM team_arena_ratings r JOIN characters c ON c.id = r.character_id
-         WHERE r.week = ? ORDER BY r.rating DESC, r.character_id LIMIT ?`,
-      )
-      .bind(week.key, teams.table.size),
-    db
-      .prepare('SELECT COUNT(*) + 1 AS place FROM team_arena_ratings WHERE week = ? AND (rating > ? OR (rating = ? AND character_id < ?))')
-      .bind(week.key, record.rating, record.rating, row.id),
-    db.prepare('SELECT week, place FROM team_arena_weeks WHERE character_id = ? AND claimed_at IS NULL ORDER BY week').bind(row.id),
-  ]);
-  const place = record.week === week.key ? ownPlace.results[0].place : null;
+  const [all, floors, due] = await db.batch([...leagueReads(db, 'teams', week), dueStatement(db, 'teams', row.id)]);
+  const { place, league, share, table } = await leagueTable(db, 'teams', week, { row, record, size: teams.table.size }, [all, floors]);
   const last = record.last_fight ? JSON.parse(record.last_fight) : null;
   const season = arenaSeason(now, content());
   return {
     rating: record.rating,
     place,
+    league,
     fights: { left: fightsLeft(record, now, own()), perDay: teams.fightsPerDay, endsAt: arenaDay(now, content()).endsAt },
     team: { character: characterLook(row), companions: companionsView(row) },
     rivals: rivals.map((rival) => rivalView(rival, record.rating)),
     rerolls: { left: rerollsLeft(record, now, own()), perDay: teams.rivals.rerollsPerDay },
     last,
     defences,
-    table: {
-      endsAt: week.endsAt,
-      rows: table.results.map((one, index) => ({ place: index + 1, id: one.id, name: one.name, classId: one.class_id, level: one.level, rating: one.rating, own: one.id === row.id })),
-      own: place === null ? null : { place, rating: record.rating },
-    },
+    table,
     rewards: {
-      tiers: teamArenaRewardTiers(row.level, content()).map(rewardView),
-      due: due.results.map((frozen) => ({ week: frozen.week, place: frozen.place, ...rewardView(teamArenaReward(frozen.place, row.level, content())) })),
+      league: table.league.number,
+      tiers: teamArenaRewardTiers(row.level, content(), share).map(rewardView),
+      due: due.results.map((frozen) => ({ week: frozen.week, place: frozen.place, league: frozen.league ?? null, ...rewardView(teamArenaReward(frozen.place, row.level, content(), frozenShare(frozen))) })),
     },
     season: { endsAt: season.endsAt },
     // The numbers the rules name: how many fight beside the character at
@@ -321,7 +308,7 @@ async function teamArenaView(db, player, record, rivals, now, defences = null) {
       share: Math.round(teams.season.share * 100),
       fadeFrom: arena.duel.healFade.from,
     },
-    texts: teams.texts,
+    texts: { ...teams.texts, ...leagueWords() },
     now,
   };
 }
@@ -434,11 +421,11 @@ export async function teamArenaFight(context) {
       recordStatement(db, rivalId, now),
       db
         .prepare(
-          `UPDATE team_arena_ratings SET rating = MAX(?, rating + ?), fights = CASE WHEN day = ? THEN fights + 1 ELSE 1 END, day = ?, week = ?, rivals = ?,
+          `UPDATE team_arena_ratings SET rating = MAX(?, rating + ?), fights = CASE WHEN day = ? THEN fights + 1 ELSE 1 END, day = ?, ${WEEK_LEVEL_SET}, week = ?, rivals = ?,
              last_fight = json_set(?, '$.before', rating, '$.after', MAX(?, rating + ?), '$.change', MAX(?, rating + ?) - rating)
            WHERE character_id = ?`,
         )
-        .bind(floor, changes.attacker, today, today, week, JSON.stringify(next), JSON.stringify(last), floor, changes.attacker, floor, changes.attacker, row.id),
+        .bind(floor, changes.attacker, today, today, ...weekLevelBinds(week, row.level), week, JSON.stringify(next), JSON.stringify(last), floor, changes.attacker, floor, changes.attacker, row.id),
       db.prepare('UPDATE team_arena_ratings SET rating = MAX(?, rating + ?) WHERE character_id = ?').bind(floor, changes.defender, rivalId),
       db
         .prepare(
@@ -512,9 +499,9 @@ export async function getTeamArenaDefence(context) {
 }
 
 // POST /api/settlement/arena/teams/claim { week }: the reward of the
-// character's place on a frozen week's table, once: its Punkty Systemu and
-// the gold for its level now (teamArenaReward), and the podium's item into
-// the bag (arena-rewards.js).
+// character's place on a frozen week's table, once: its Punkty Systemu (its
+// league's share) and the gold for its level now (teamArenaReward), and the
+// podium's item into the bag (arena-rewards.js).
 export async function claimTeamArenaReward(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -524,9 +511,9 @@ export async function claimTeamArenaReward(context) {
   const db = context.env.DB;
   const now = context.now;
   await catchUp(db, now);
-  const frozen = await db.prepare('SELECT place FROM team_arena_weeks WHERE character_id = ? AND week = ? AND claimed_at IS NULL').bind(row.id, week).first();
+  const frozen = await dueStatement(db, 'teams', row.id, week).first();
   if (!frozen) throw new ApiError(409, 'no_reward', texts().noReward);
-  const reward = teamArenaReward(frozen.place, row.level, content());
+  const reward = teamArenaReward(frozen.place, row.level, content(), frozenShare(frozen));
   const item = claimedItem(player, reward, `${row.id}:team-arena:${week}`, now);
   const gone = () => new ApiError(409, 'no_reward', texts().noReward);
   await atomically(
