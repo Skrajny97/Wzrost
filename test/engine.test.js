@@ -1604,13 +1604,17 @@ describe('progression', () => {
     assert.equal(applied.xp, 5);
     assert.equal(applied.classLevel, 2);
     assert.equal(applied.classXp, xpToNext(1, content) + 5 - classXpToNext(1, content));
-    // One gain to a line: the levels, the points of both together, the heal,
-    // and then what level 2 opens (long hunts and the stats screen).
+    // One gain to a line: the levels, the class's own two stats, the points of
+    // the character's level, the heal, and then what level 2 opens (long
+    // hunts and the stats screen).
+    const { growth } = content.classesById.cleric;
+    const grew = (levels) => `Klasa dodała Ci: ${content.stats.filter((stat) => growth[stat.id]).map((stat) => `${stat.name} +${growth[stat.id] * levels}`).join(', ')}`;
     const unlocks = content.unlocks.filter((u) => u.level === 2).map((u) => u.message);
     assert.deepEqual(applied.messages, [
       'Osiągnięto poziom: 2',
       'Osiągnięto poziom Klasy Kleryk: 2',
-      'Zdobyto wolne punkty statystyk: +10',
+      grew(1),
+      `Zdobyto wolne punkty statystyk: +${content.balance.statRule.pointsPerLevel}`,
       'Zdobyto Punkty Czasu: +3',
       'Awansowałeś. Twoje HP i Mana odnowiły się.',
       ...unlocks,
@@ -1620,13 +1624,13 @@ describe('progression', () => {
     assert.equal(applied.timePoints, 3);
     // A woman's character is told in her form.
     const her = applyHunt({ ...character, appearance: 'female' }, { xp: xpToNext(1, content) + 5, result: 'success' }, content);
-    assert.equal(her.messages[4], 'Awansowałaś. Twoje HP i Mana odnowiły się.');
-    // A class level before character level 2 says when its points can be spent.
+    assert.equal(her.messages[5], 'Awansowałaś. Twoje HP i Mana odnowiły się.');
+    // A class level alone gives its stats and no points to give out.
     const early = applyHunt(character, { xp: classXpToNext(1, content), result: 'success' }, content);
     assert.equal(early.level, 1);
     assert.deepEqual(early.messages, [
       'Osiągnięto poziom Klasy Kleryk: 2',
-      'Zdobyto wolne punkty statystyk: +2 (rozdasz je od poziomu 2)',
+      grew(1),
       'Zdobyto Punkty Czasu: +1',
       'Awansowałeś. Twoje HP i Mana odnowiły się.',
     ]);
@@ -1637,10 +1641,11 @@ describe('progression', () => {
     const many = applyHunt(character, { xp, result: 'success' }, content);
     assert.equal(many.level, 4);
     const classLevels = many.classLevel - 1;
-    assert.deepEqual(many.messages.slice(0, 5), [
+    assert.deepEqual(many.messages.slice(0, 6), [
       'Osiągnięto poziom: 4',
       `Osiągnięto poziom Klasy Kleryk: ${many.classLevel}`,
-      `Zdobyto wolne punkty statystyk: +${24 + 2 * classLevels}`,
+      grew(classLevels),
+      `Zdobyto wolne punkty statystyk: +${3 * content.balance.statRule.pointsPerLevel}`,
       `Zdobyto Punkty Czasu: +${6 + classLevels}`,
       'Awansowałeś. Twoje HP i Mana odnowiły się.',
     ]);
