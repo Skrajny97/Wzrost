@@ -3665,7 +3665,7 @@ Autor po pytaniach 3115–3122 ze strony ocen. Przyjęte: 3115 A, 3116 A, 3117 A
 
 ## Statystyki: co robią i kto je daje (22.12.2026)
 
-Autor: „Ogólnie co to za jaja są, weź to wszystko ustaw dobrze, bo klasy dostają bazowe statystyki, które im nic nie dają, to jakiś żart?”, „Te dodatkowe statystyki miały dawać lekkie bonusy, ale też pomijalne w pewnym większym obrazku, a nie dominować...” i „I niech to będzie ustandaryzowane i tylko sugerowanie statystyk itp.”. Przyjął 3335 A (14 punktów za poziom postaci), 3336 (co daje każda z ośmiu) i 3337 (kierunek). Wchodzi w jednym wydaniu z balansem wszystkich form: „nowe statystyki mają być razem z pełnym balansem wdrażane, także wiesz”.
+Autor: „Ogólnie co to za jaja są, weź to wszystko ustaw dobrze, bo klasy dostają bazowe statystyki, które im nic nie dają, to jakiś żart?”, „Te dodatkowe statystyki miały dawać lekkie bonusy, ale też pomijalne w pewnym większym obrazku, a nie dominować...” i „I niech to będzie ustandaryzowane i tylko sugerowanie statystyk itp.”. Przyjął 3335 A (14 punktów za poziom postaci), 3336 (co daje każda z ośmiu) i 3337 (kierunek). Wchodzi w jednym wydaniu z balansem wszystkich form: „nowe statystyki mają być razem z pełnym balansem wdrażane, także wiesz”. Punkty 2, 4, 6 i 8 zmieniły się 23.12.2026 („Statystyki i balans raz a porządnie”, 0.8.67): zasada działa od 1. poziomu, a nie od 25., a Mądrość nie ma już osobnych dróg do leczenia, mikstur i przywołańców.
 
 1. **Kto daje punkty.** Poziom postaci: 14 punktów do rozdania, każdemu tyle samo (`balance.statRule.pointsPerLevel`, `pointSources` w `src/engine/stats.js`). Poziom klasy: dwie główne statystyki klasy (`growth` w `data/classes.json` i `data/evolutions.json`), razem 4 punkty, a po kolejnych ewolucjach 5, 6, 7, 8 i 9.
 2. **Statystyki klasy.** To te z podpowiedzi formy i te, które daje jej poziom klasy (`ownStatsOf`). Punkt takiej statystyki działa w całości, każdej innej jak jedna dziesiąta (`others`). Zasoby z wypraw i doświadczenie profesji z pobocznej Siły i Intelektu idą po pełnych punktach, jak dotąd.
@@ -22159,6 +22159,29 @@ Autor, 23.12.2026, wybrał 3413 A: w drużynach i kartach gra losuje rywali z po
 5. **Od razu po wdrożeniu.** Rywale wylosowani wcześniej znikają (migracja 0293), a gra losuje nowych przy pierwszym wejściu. Rozpoczęta partia kart toczy się dalej.
 6. **Bez zmian:** zmiany ocen, „Losuj innych”, wybór rywala przy „Walcz {count} razy” i „Rozegraj pozostałe partie”, talia, którą broni się postać bez własnej, i postacie z tabeli drużyn, które zostały bez towarzyszy. Z taliami gry (Szczęsny, mieszkańcy Osady) gra się w Salonie Gier, a nie na Arenie.
 7. **Teksty.** „Jak to działa?” w drużynach i kartach mówi teraz, jak w pojedynkach, o rywalach „z podobnego poziomu i o podobnej ocenie”. **Testy:** `test/arena-rivals.test.js`.
+
+## Statystyki i balans raz a porządnie (0.8.67, 23.12.2026)
+
+Autor: „te statystyki i balans zrób raz a porządnie” i „full focus oraz zasoby na wyrównanie, zbalansowanie i ogarnięcie tego logicznie, nie łatanie, całościowo” (23.12.2026). Do gry wchodzi dopiero, gdy przeczyta jeden opis całości i się zgodzi. Zmienia zasady z 22.12.2026 („Statystyki: co robią i kto je daje”, punkty 2–6 i 8).
+
+**Statystyki**
+
+1. **Jedna zasada od pierwszego poziomu.** Do 23.12.2026 statystyka spoza klasy działała do 25. poziomu w całości, a Mądrość i Percepcja nic wtedy nie wzmacniały. Mag zyskiwał więc na początku gry więcej z Siły i Zręczności niż z Intelektu, a Mądrość dawała mu samą manę. Teraz obca statystyka liczy się na każdym poziomie jak jedna dziesiąta, a Mądrość i Percepcja działają od razu. Statystyki klasy są na każdym poziomie najwięcej warte (`test/stat-rule.test.js`).
+2. **Mądrość to jeden procent.** Tyle samo wzmacnia ciosy, leczenie, osłony i mikstury (`statForce`). Druga droga zniknęła wszędzie: mikstury miały własny przelicznik z granicą 50%, leczenia Kleryka dodawały „oraz 1 HP za każde 10 Mądrości”, a przywołańce Pradruida i Ojca Puszczy dostawały HP z Mądrości drugi raz, poza maną. Liczby tych leczeń są podzielone przez to, co zwykle dokłada im Mądrość, a cechy obu Druidów dają HP od razu, więc zwykła postać ma tyle co przedtem.
+3. **Statystyka główna w ciosie** rośnie od 1. poziomu (było od 25.) do dwóch trzecich na 50. Na początku gry więcej daje broń.
+4. **Odzysk HP Kleryka po walce** to część tego, czego nie odzyskują inni: `wisdom` × M / (M + K poziomu), zwykle razem 33–46% brakującego HP. Nigdy nie dochodzi do całości, a każdy punkt coś daje. Przedtem punkt dawał stałe 0,2% i od około 60. poziomu wszystko ponad 100% przepadało.
+5. **Pięści** biją statystyką broni klasy, a nie Siłą.
+6. **Klasy przed pierwszą ewolucją** są wyrównane od nowa: pierwsze umiejętności i to, ile w ciosie daje punkt statystyki na każdym poziomie. Kleryk przegrywał na Arenie prawie wszystko (0–23% wygranych), Mag wygrywał 23–34%. Teraz od 25. poziomu, od którego działa Arena, każda klasa wygrywa mniej więcej od 40 do 60%, a na samotnych wyprawach wszystkie znoszą podobnie silne stwory.
+
+**Podpowiedzi i punkty już rozdane**
+
+7. **Co podpowiada gra** (`pointSpread` w `data/classes.json` i `data/evolutions.json`) jest teraz osobno od tego, które statystyki są „własne” (`autoPoints`, `ownStatsOf`).
+8. **Kto rozdał punkty po staremu.** Każda postać powyżej 20. poziomu dostaje Zwój Niepamięci (migracja 0296, jak przy zmianach ewolucji z 15.11.2026), więc rozda punkty od nowa za darmo, kiedy zechce. Nic nikomu nie blokuje gry. W trybie uproszczonym i przy „Rozdawaj punkty automatycznie” punkty rozłożone według starej podpowiedzi idą od razu według nowej (`spreadBefore`). Podziału zrobionego ręcznie gra nie rusza.
+
+**Moc**
+
+9. **Moc liczy też osłonę z many i siłę formy.** Osłona z many wchodzi do niej jak HP, bo tym jest w walce. Umiejętności i cecha formy wchodzą jako jedna liczba (`data/form-power.json`), którą mierzy `tools/form-power.mjs`: postać staje do walki z własną kopią o tych samych liczbach, ale bez umiejętności i cechy, w pojedynkach i sama na wyprawach. Przedtem żadna ewolucja nie podnosiła Mocy, a Arkaniście, którego biją przywołańce, spadała o jedną piątą.
+10. **Wieża Przymierzy** waży pomocników samymi liczbami, jak dotąd, więc jej trudność się nie zmienia.
 
 ## Brama Wypraw: rodzaje bossów (0.8.67, szkic, 23.12.2026)
 

@@ -5,7 +5,7 @@
     "scalingMax": 2.5,
     "armorPerEndurance": 3,
     "armorAffixWeight": 2,
-    "magicResistPerStat": { "will": 2 },
+   
     "dodgePerDexterity": 3,
     "dodgeCap": 0.3,
     "dexPierce": 0.75,
@@ -43,23 +43,23 @@
     }
   },
   "character": {
-    "hpBase": 42,
+    "hpBase": 65,
     "hpPerVitality": 5,
-    "manaBase": 20,
-    "manaPerWisdom": 5
+    "manaBase": 20
   },
   "statRule": {
-    "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki: co robią i kto je daje (22.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Punkt statystyki, którą klasa żyje (jej podpowiedź i jej poziomy, ownStatsOf w src/engine/stats.js), działa w całości, a każdej innej jak others punktu, na każdym poziomie (DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.67, 23.12.2026)”). hp, armor i magicResist mówią, ile daje punkt. Mądrość wzmacnia ciosy, leczenie, osłony i mikstury, a Percepcja siłę krytyka: o 1% za każdą setną część K poziomu postaci (combat.kBase + kPerLevel × poziom), od 1. poziomu. Sam poziom daje levelHp klasy × poziom × (1 + poziom / levelHpDouble) HP. HP i mana za sam poziom, własna szybkość klasy oraz HP, pancerz i odporność z Wytrzymałości i Woli (poza ich głównym działaniem) rosną prosto od zera na fromLevel do całości na fullLevel.",
+    "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.67, 23.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Co i ile daje punkt każdej statystyki, mówi tabela klasy (statGives w classes.json; forma może ją zmienić u siebie, w evolutions.json; nazwy efektów i to, jak się liczą: src/engine/stat-gives.js). Sam poziom daje każdej klasie tyle samo HP: levelHp × poziom × (1 + poziom / levelHpDouble), a forma mnoży HP z poziomu i z punktów przez swoje hp (evolutions.json). Własna szybkość klas bez Zręczności (ownSpeed) i mana klas bez Mądrości (levelMana) rosną prosto od zera na 1. poziomie do całości na fullLevel. companionLevelHp: jaką część HP z poziomu ma towarzysz.",
     "pointsPerLevel": 14,
-    "fromLevel": 25,
     "fullLevel": 50,
-    "others": 0.1,
-    "levelHpDouble": 60,
-    "hp": { "vitality": 3.5, "endurance": 1, "will": 1 },
-    "armor": { "endurance": 3, "will": 1 },
-    "magicResist": { "will": 2, "endurance": 1 },
+    "levelHp": 14.5,
+    "levelHpDouble": 300,
     "companionLevelHp": 0.25
   },
+
+
+
+
+
   "skills": {
     "unlockClassLevel": 10,
     "maxLevel": 20,
@@ -324,5 +324,5 @@
     "hard": { "damage": 1.5, "hp": 1.5, "xp": 0.5, "gold": 0.5 },
     "hell": { "damage": 3, "hp": 3, "xp": 1.25, "gold": 1.25, "drop": 0.5 }
   },
-  "sideStats": { "strengthHp": 3, "intellectResist": 4, "per": 50, "step": 0.01, "cap": 0.1 }
+  "sideStats": { "per": 50, "step": 0.01, "cap": 0.1 }
 }

@@ -17,7 +17,6 @@
       "strong": "Zadaje ogromne obrażenia jednemu wrogowi.",
       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
       "growth": { "strength": 3, "endurance": 2 },
-      "pointSpread": { "strength": 7, "vitality": 3 },
       "trait": { "name": "Furia", "text": "Im mniej HP, tym więcej obrażeń: do +30% przy 10% HP.", "brief": "Im mniej HP, tym mocniej bije.", "kind": "fury", "params": { "damage": 0.3, "at": 0.1 } },
       "skills": ["crushing-blow", "blood-frenzy"]
     },
@@ -31,7 +30,8 @@
       "weak": "Słabiej radzi sobie z jednym silnym wrogiem.",
       "growth": { "strength": 3, "dexterity": 2 },
       "statDamage": 0.93,
-      "autoPoints": { "strength": 3, "vitality": 3, "dexterity": 2, "endurance": 2 },
+      "autoPoints": { "strength": 4, "vitality": 4, "dexterity": 2 },
+      "statGives": { "dexterity": { "speed": 0.2, "dodge": 1.8 } },
       "trait": { "name": "Widowisko", "text": "Każdy pokonany wróg daje +5% obrażeń do końca walki, najwyżej +25%.", "brief": "Z każdym pokonanym wrogiem bije mocniej, aż do końca walki.", "kind": "spectacle", "params": { "perKill": 0.05, "max": 0.25 } },
       "skills": ["millstone", "riposte"]
     },
@@ -44,7 +44,6 @@
       "strong": "Chroni drużynę: ściąga na siebie ciosy i dużo wytrzymuje.",
       "weak": "Zadaje mniej obrażeń.",
       "growth": { "strength": 3, "endurance": 2 },
-      "pointSpread": { "strength": 6, "vitality": 4 },
       "trait": { "name": "Opoka", "text": "+10% pancerza i odporności na magię, a wrogowie częściej biją w Strażnika niż w resztę drużyny.", "brief": "Mocniej się broni i ściąga na siebie ciosy wrogów.", "kind": "bulwark", "params": { "armor": 0.1, "resist": 0.1, "aggro": 2 } },
       "skills": ["indomitable", "challenge"]
     },
@@ -57,7 +56,6 @@
       "strong": "Mocno zaczyna walkę i najlepiej radzi sobie z jednym wrogiem.",
       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
       "growth": { "dexterity": 3, "perception": 2 },
-      "pointSpread": { "dexterity": 7, "vitality": 2, "perception": 1 },
       "trait": { "name": "Zimna krew", "text": "Krytyki zadają o 25% więcej, a pierwszy strzał w walce jest zawsze krytyczny.", "brief": "Krytyki zadają więcej, a pierwszy strzał w walce jest zawsze krytyczny.", "kind": "coldBlood", "params": { "critDamage": 0.25 } },
       "skills": ["piercing-shot", "ambush-shot"]
     },
@@ -70,7 +68,6 @@
       "strong": "Najlepiej radzi sobie, gdy wrogów jest wielu.",
       "weak": "Słabiej radzi sobie z jednym silnym wrogiem.",
       "growth": { "intellect": 3, "perception": 2 },
-      "pointSpread": { "intellect": 7, "vitality": 2, "perception": 1 },
       "scaling": "intellect",
       "as": { "dexterity": "intellect" },
       "autoPoints": { "intellect": 4, "vitality": 4, "perception": 2 },
@@ -103,7 +100,6 @@
       "strong": "Zadaje duże obrażenia, także wielu wrogom naraz.",
       "weak": "Słabiej się broni.",
       "growth": { "intellect": 3, "wisdom": 2 },
-      "pointSpread": { "intellect": 4, "vitality": 4, "wisdom": 2 },
       "trait": { "name": "Przewodnik żywiołów", "text": "Zaklęcia ognia, mrozu i elektryczności są o 15% silniejsze, a ich efekty trwają ruch dłużej.", "brief": "Zaklęcia ognia, mrozu i elektryczności działają mocniej i dłużej.", "kind": "elements", "params": { "damage": 0.15, "elements": ["fire", "frost", "lightning"], "ticks": 1 } },
       "skills": ["fire-burst", "elemental-ray"]
     },
@@ -115,7 +111,6 @@
       "strong": "Spowalnia i osłabia wielu wrogów naraz.",
       "weak": "Zadaje mniej obrażeń.",
       "growth": { "intellect": 3, "wisdom": 2 },
-      "pointSpread": { "intellect": 4, "vitality": 4, "wisdom": 2 },
       "trait": { "name": "Zimowy oddech", "text": "Wychłodzeni wrogowie zadają o 10% mniej obrażeń, a postać dostaje od mrozu o 15% mniej obrażeń.", "brief": "Osłabia wychłodzonych wrogów, a od mrozu obrywa mniej.", "kind": "winter", "params": { "weaken": 0.1, "resist": 0.15 } },
       "skills": ["blizzard", "ice-lance"]
     },
@@ -128,7 +123,6 @@
       "strong": "Dużo wytrzymuje: tarcza z many i żywiołak przyjmują ciosy.",
       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
       "growth": { "intellect": 3, "wisdom": 2 },
-      "pointSpread": { "intellect": 4, "vitality": 4, "wisdom": 2 },
       "perClassLevel": { "hp": 3, "mana": 4 },
       "weaponDamage": 0.6,
       "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "mana": 0.15, "regen": 0.03, "lure": true } },
@@ -181,7 +175,6 @@
       "strong": "Szybko wykańcza jednego wroga, nawet tego z tyłu.",
       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
       "growth": { "dexterity": 3, "perception": 2 },
-      "pointSpread": { "dexterity": 7, "vitality": 2, "perception": 1 },
       "trait": { "name": "Zabójcza precyzja", "text": "Krytyki zadają o 30% więcej, a zatruty cel dostaje o 10% więcej.", "brief": "Krytyki są mocniejsze, a zatruty wróg dostaje więcej obrażeń.", "kind": "precision", "params": { "critDamage": 0.3, "poisoned": 0.1 } },
       "skills": ["execution", "death-mark"]
     },
@@ -194,7 +187,6 @@
       "strong": "Trucizną powoli zabija nawet silnych wrogów.",
       "weak": "Słabiej radzi sobie w krótkich walkach.",
       "growth": { "dexterity": 3, "perception": 2 },
-      "pointSpread": { "dexterity": 6, "vitality": 4 },
       "weaponDamage": 0.7,
       "trait": { "name": "Toksyny", "text": "Zatrucie zadaje o 25% więcej i trwa ruch dłużej, a postać dostaje od trucizny o 20% mniej obrażeń.", "brief": "Zatrucie rani mocniej i dłużej, a od trucizny dostaje mniej obrażeń.", "kind": "toxins", "params": { "damage": 0.25, "ticks": 1, "resist": 0.2 } },
       "skills": ["black-venom", "toxic-slime"]
@@ -208,7 +200,6 @@
       "strong": "Wymyka się ciosom i potrafi szybko kontrować.",
       "weak": "Słabiej radzi sobie z magią, której nie da się uniknąć.",
       "growth": { "dexterity": 3, "perception": 2 },
-      "pointSpread": { "dexterity": 7, "vitality": 2, "perception": 1 },
       "trait": { "name": "Krok cienia", "text": "+10% szybkości, a po każdym uniku następny cios jest o 50% silniejszy.", "brief": "Szybciej się rusza, a po uniku następny cios jest mocniejszy.", "kind": "shadowStep", "params": { "speed": 0.1, "afterDodge": 0.5 } },
       "skills": ["blade-dance", "shadow-whirl"]
     },
@@ -358,7 +349,7 @@
       "gear": { "weapons": ["sword", "axe"], "offhands": ["shield"], "armor": ["helmet", "chainmail"], "element": "sacred" },
       "weaponDamage": 0.8,
       "as": { "intellect": "strength" },
-      "autoPoints": { "strength": 3, "vitality": 3, "wisdom": 2, "endurance": 1, "will": 1 },
+      "autoPoints": { "strength": 4, "vitality": 4, "wisdom": 2 },
       "statDamage": 1.2,
       "trait": { "name": "Święty ogień", "text": "Sakrum jest o 30% silniejsze, a przeciw duchom o 60%. Trafione duchy płoną: przez 3 ruchy tracą po 20% obrażeń ciosu.", "brief": "Zadaje więcej obrażeń sakrum, a duchy rani jeszcze mocniej i podpala.", "kind": "zeal", "params": { "damage": 0.3, "spirits": 0.6, "element": "sacred", "burn": 0.2, "burnTicks": 3 } },
       "skills": ["final-verdict", "pyre"]
@@ -400,7 +391,6 @@
       "strong": "Zatruwa wszystkich wrogów i wskrzesza szkielety do walki.",
       "weak": "Własnymi ciosami zadaje mało obrażeń.",
       "growth": { "intellect": 4, "perception": 2 },
-      "pointSpread": { "intellect": 7, "vitality": 2, "perception": 1 },
       "gear": { "weapons": ["staff"], "offhands": ["focus"], "armor": ["hood", "robe"] },
       "weaponDamage": 0.48,
       "as": { "dexterity": "intellect" },

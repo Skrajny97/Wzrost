@@ -1504,6 +1504,11 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const resistOf = (/** @type {Unit} */ actor, /** @type {Unit} */ unit, /** @type {Move} */ move) =>
     actor.coreMagicPierce && !move.summoned && !move.pet ? unit.magicResist * (1 - actor.coreMagicPierce) : unit.magicResist;
 
+  // A blow without a skill, as many times stronger as the unit's stats make
+  // those (a side Siła, stat-gives.js); 1 for a skill's, a summon's, a pet's
+  // or a cloud's.
+  const plainly = (/** @type {Unit} */ actor, /** @type {Move} */ move) => (actor.plainPower && !move.skill && !move.summoned && !move.pet && !move.cloud ? actor.plainPower : 1);
+
   // A summon (Przywołanie żywiołaka, Trujący Szlam) stands before its
   // summoner and takes the foes' blows meant for it: it cannot dodge, it has
   // the summoner's armour and magic resistance, and when its HP runs out it falls
@@ -1531,7 +1536,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     const weapon = actor.weapon;
     const category = move.category ?? weapon.category;
     const element = move.element ?? weapon.element;
-    const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * (move.power ?? 1) * (actor.damageBonus ? 1 + actor.damageBonus : 1);
+    const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * (move.power ?? 1) * plainly(actor, move) * (actor.damageBonus ? 1 + actor.damageBonus : 1);
     const defense = category === 'physical' ? owner.armor * (1 - dexPierce(actor, owner, move)) * (1 - corePierce(actor, move)) : resistOf(actor, owner, move);
     const struck = raw * (category === 'physical' ? 1 : spellPower(actor, balance)) * (1 - reduction(defense, actor.level, balance)) * evolved(actor, owner, move, category, [element]);
     const amount = Math.max(1, Math.round(struck / duelBlow(actor)));
@@ -1781,7 +1786,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // stronger.
     const vanished = evolving && actor.nextCrit && ownBlow(move) ? actor.nextCrit : null;
     if (vanished) actor.nextCrit = null;
-    const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * (move.power ?? 1) * (actor.damageBonus ? 1 + actor.damageBonus : 1) * (vanished ? 1 + vanished.power : 1);
+    const raw = rng.float(weapon.min, weapon.max) * actor.damageScale * (move.power ?? 1) * plainly(actor, move) * (actor.damageBonus ? 1 + actor.damageBonus : 1) * (vanished ? 1 + vanished.power : 1);
     const feat = evolving ? actor.feat : null;
     // Zimna krew: the first blow that lands is critical (Sokole oko: the
     // first two).

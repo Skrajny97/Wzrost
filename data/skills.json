@@ -15,7 +15,7 @@
     "kind": "strike",
     "mana": 10,
     "cooldown": 3,
-    "params": { "power": [1.4, 2], "armorIgnore": [0.2, 0.4] }
+    "params": { "power": [1.4, 2.0], "armorIgnore": [0.2, 0.4] }
   },
   {
     "id": "wide-sweep",
@@ -33,7 +33,7 @@
     "kind": "sweep",
     "mana": 12,
     "cooldown": 3,
-    "params": { "power": [0.7, 1], "single": [1.15, 1.6] }
+    "params": { "power": [0.7, 1.0], "single": [1.15, 1.6] }
   },
   {
     "id": "unyielding",
@@ -104,7 +104,7 @@
     "kind": "strike",
     "mana": 12,
     "cooldown": 4,
-    "params": { "power": [1, 1.4], "stun": true, "stunLabel": "przyszpilony" }
+    "params": { "power": [1.0, 1.4], "stun": true, "stunLabel": "przyszpilony" }
   },
   {
     "id": "fireball",
@@ -122,7 +122,15 @@
     "kind": "strike",
     "mana": 12,
     "cooldown": 3,
-    "params": { "power": [1.25, 1.8], "category": "magical", "element": "fire", "dotEffect": "burning", "dotChance": [0.4, 0.7], "dotPower": [0.15, 0.2], "dotTicks": [2, 3] }
+    "params": {
+      "power": [1.25, 1.8],
+      "category": "magical",
+      "element": "fire",
+      "dotEffect": "burning",
+      "dotChance": [0.4, 0.7],
+      "dotPower": [0.15, 0.2],
+      "dotTicks": [2, 3]
+    }
   },
   {
     "id": "frost-gust",
