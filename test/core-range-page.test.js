@@ -125,3 +125,14 @@ test('the simplified mode has the same lines under „Cechy”', async () => {
   assert.deepEqual(texts(sheet, 'core-range'), ['Zakres rzadkości: 2,8–3,4%', 'Zakres rzadkości: 3,7–4,5%', 'Zakres rzadkości: 13–14%']);
   assert.deepEqual(texts(sheet, 'core-gem-note'), ['Wartości z klejnotem Rdzenia: +35%.']);
 });
+
+test('how high in its range an Artefakt was drawn stands on its card, on the sheet of an absorbed one and on its socket', async () => {
+  core = view([{ ...nature(1), roll: 0.34 }], [{ ...poison(2), roll: 0.72 }, { ...poison(3), roll: 0 }]);
+  await open();
+  const shares = (root, className) => root.find((node) => node.classList.contains(className)).map((node) => node.style.getPropertyValue('--roll'));
+  assert.deepEqual(texts(stash(), 'core-roll-note'), ['Wylosowane wartości: 72% zakresu', 'Wylosowane wartości: 0% zakresu']);
+  assert.deepEqual(shares(stash(), 'core-roll'), ['72%', '0%']);
+  assert.deepEqual(shares(holder, 'core-socket-roll'), ['34%']);
+  const sheet = await sheetOf(0);
+  assert.deepEqual(texts(sheet, 'core-roll-note'), ['Wylosowane wartości: 34% zakresu']);
+});

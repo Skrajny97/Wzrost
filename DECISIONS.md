@@ -22042,3 +22042,10 @@ Zgłoszenie gracza przekazane przez autora: gracz zwerbował Strażnika, a potem
 4. **Zwolnieni wcześniej w tym tygodniu.** Po nich został tylko numer, ale z numeru gra losuje tę samą osobę: imię, klasę, cechy i umiejętności. Czekają w tej samej części do końca tygodnia, z relacją od zera, a ich prezent tego tygodnia liczy się jako odebrany. Kod tego jest osobno (`src/server/departed-before.js` i `test/departed-before.test.js`) i można go usunąć po 4.01.2027.
 5. **Nagrana kwestia** narratora o Kwaterach (`settlement-quarters`) zostaje ze słowem „odprawisz”, bo ma nagranie.
 6. **Kod:** `departing`, `recallable` i `recallUntil` w `src/engine/companions.js`, `recallCompanion` i `departedOf` w `src/server/settlement.js` (`departed` w Osadzie postaci, bez zmiany bazy), `dismissButton` i `departedSection` w `src/client/companions.js`. **Testy:** `test/companion-recall.test.js`, `test/companion-recall-page.test.js`, `test/departed-before.test.js`. Obejrzane na 320, 390, 768, 1366 i 1920 px.
+
+## Rdzeń: wysokość wylosowanych wartości przy każdym Artefakcie (0.8.64, 23.12.2026)
+
+Pomysł gracza (poz. 91) przekazany przez autora: „na chwilę obecną poziom statystyk, które się wylosowały w zakresie swojej rzadkości pojawia się tylko w syntezie. (…) Tak samo już wchłonięte artefakty nie pokazują poziomu wartości, a chętnie bym powymieniała wszystkie słabsze.”
+
+1. **Teraz** pasek z Syntezy stoi też na karcie Artefaktu w Skrytce, w okienku wchłoniętego („Wylosowane wartości: 72% zakresu”) i na samym gnieździe Rdzenia, u góry, bo na dole jest poziom ulepszenia. Także w trybie uproszczonym.
+2. **Kod:** `rollBar` i `rollNote` w `src/client/screens/core.js`, `.core-roll` w `src/client/styles.css`. **Test:** `test/core-range-page.test.js`. Obejrzane na 320, 390 i 1366 px.

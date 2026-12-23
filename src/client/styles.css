@@ -30439,6 +30439,29 @@ button.core-socket {
   cursor: pointer;
 }
 
+/* How high its numbers were drawn, along the top of a taken socket: its
+   level's badge stands below. */
+.core-socket > .core-socket-roll {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 6px;
+  border: 1px solid #0b0f09;
+  border-radius: 0;
+  background: #3a4034;
+}
+
+.core-socket--taken > .labyrinth-art {
+  margin-top: 4px;
+}
+
+/* The same on an Artefakt's card, with the share beside it. */
+.core-roll-note {
+  display: grid;
+  gap: 5px;
+}
+
 button.core-socket:focus-visible {
   outline: 2px solid var(--system);
   outline-offset: 2px;
@@ -30691,7 +30714,8 @@ button.core-socket:focus-visible {
   transform: rotate(45deg);
 }
 
-.core-synthesis-roll {
+.core-roll {
+  display: block;
   position: relative;
   height: 4px;
   overflow: hidden;
@@ -30717,7 +30741,7 @@ button.core-socket:focus-visible {
   overflow-wrap: anywhere;
 }
 
-.core-synthesis-roll::after {
+.core-roll::after {
   content: '';
   position: absolute;
   inset: 0 auto 0 0;
