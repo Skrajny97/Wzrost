@@ -1,0 +1,14 @@
+{
+  "id": "bractwa-wide-b-snow",
+  "tool": "pixellab inpaint-v3",
+  "description": "top-down pixel art game map seen from above, a forest glade in deep winter: along the top a dense wall of fir trees and leafy trees with dark trunks, heavily covered in thick white snow and pale blue hoarfrost, frosted bushes in front of them, more snowy trees along the right edge, below them an open meadow under smooth fresh white snow with soft pale blue shadows and a few frosted tufts of grass, the same pixel art style as the trodden snowy path, seamless, no buildings, no people, no animals, no other paths",
+  "style": "src/client/art/camp/campfire-1.png",
+  "input": "art/inputs/winter/bractwa-wide-b.png",
+  "mask": "art/inputs/winter/bractwa-wide-b-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 1
+}
