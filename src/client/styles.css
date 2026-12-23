@@ -17264,6 +17264,13 @@ button.farm-plot {
   padding: 2px;
 }
 
+/* With a mouse all the faces stand at once. */
+@media (min-width: 900px) {
+  .huts-builders {
+    flex-wrap: wrap;
+  }
+}
+
 .huts-builder {
   flex: none;
   display: grid;
@@ -17322,7 +17329,7 @@ button.farm-plot {
 
 /* On the narrower phones the seals, the oak's among them, and the stores
    share one row; on the narrowest the oak has none. */
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .huts-stores {
     column-gap: 2px;
   }

@@ -92,7 +92,8 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
       const step = Math.max(1, Math.floor((Math.min(box.parentElement.clientWidth, Math.max(280, window.innerHeight - 330), 504) * devicePixelRatio) / SIZE)) / devicePixelRatio;
       box.style.width = `${SIZE * step}px`;
       box.style.height = `${SIZE * step}px`;
-      styled(box, { '--px': String(step) });
+      // On a small picture the privileges' own are smaller, so none lies on another.
+      styled(box, { '--zoom': SIZE * step < 300 ? '1.3' : '2' });
     };
     requestAnimationFrame(fit);
     return box;
@@ -215,6 +216,8 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
       show();
     };
     const show = () => {
+      // A row of faces stays where the finger has left it.
+      const slid = [...body.querySelectorAll('.huts-builders')].map((row) => row.scrollLeft);
       const can = pair.length === 1 ? [pair[0], ...feast.mates[pair[0]]] : (mates ?? []);
       fill(
         body,
@@ -225,6 +228,7 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
         h('p', { class: 'muted', text: t('Tego wieczoru nikt nie pracuje.') }),
         h('button', { type: 'button', class: 'button button--world', disabled: !beside || (mates && pair.length < 2), text: t('Zaproś wszystkich do stołu'), onClick: () => keep(beside, pair) }),
       );
+      body.querySelectorAll('.huts-builders').forEach((row, index) => { row.scrollLeft = slid[index] ?? 0; });
     };
     openSheet(h('h2', { class: 'sheet-title', text: feast.name }), body);
     show();
