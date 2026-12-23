@@ -296,3 +296,72 @@ for (const [name, test] of [['wyruszyły 6:00–22:00', (five) => !night(five)],
   const seen = (hours) => share(some.map((five) => [five.guild, five.seats.filter(({ one }) => seenIn(one, five.left, five.left + hours * HOUR)).length / five.seats.length]));
   console.log(`  ${name} (${pct(some.length / fives.length)} piątek): z piątki zajrzało do 2 h ${seen(2)}, 4 h ${seen(4)}, 6 h ${seen(6)}, 8 h ${seen(8)}`);
 }
+
+// The rule the hours above ask for: a five sets out when full, at the
+// latest `wait` hours after its first member sat down, and the vote is
+// given with the seat. In a guild with several members of a band the empty
+// places may be taken by echoes of the band's members of the last two days
+// who have no seat that day (`spare`).
+function timed(part, wait, seed) {
+  const draw = random(seed);
+  const fives = [];
+  for (const [guild, list] of active) {
+    const groups = bands(list.map((one) => one.classLevel), 50, 75);
+    const bandOf = (one) => groups.findIndex((group) => one.classLevel >= group[0] && one.classLevel <= group.at(-1));
+    for (const day of DAYS) {
+      const start = day * DAY - HOUR;
+      const own = list.filter((one) => one.joined <= start);
+      const here = own
+        .map((one) => ({ one, at: (moments.get(one.id) ?? []).find((at) => at >= start && at < start + DAY) }))
+        .filter(({ at }) => at !== undefined && draw() < part)
+        .sort((a, b) => a.at - b.at);
+      const day5 = [];
+      for (const { one, at } of here) {
+        const band = bandOf(one);
+        let five = day5.find((each) => each.band === band && each.seats.length < 5 && at < each.last && each.seats.every((seat) => seat.one.account !== one.account));
+        if (!five) {
+          five = { guild, day, band, size: list.length, seats: [], last: Math.min(at + wait * HOUR, start + DAY) };
+          day5.push(five);
+        }
+        five.seats.push({ one, at });
+        five.left = five.seats.length === 5 ? at : five.last;
+      }
+      const seated = new Set(here.map(({ one }) => one.id));
+      for (const five of day5) {
+        const accounts = new Set(five.seats.map((seat) => seat.one.account));
+        five.spare = own.filter((one) => bandOf(one) === five.band && !seated.has(one.id) && !accounts.has(one.account) && seenIn(one, start - 2 * DAY, five.left)).length;
+        five.others = own.filter((one) => bandOf(one) === five.band && !accounts.has(one.account) && seenIn(one, start - 2 * DAY, five.left)).length;
+      }
+      fives.push(...day5);
+    }
+  }
+  return fives;
+}
+console.log('\n== Piątka rusza pełna albo po czasie od pierwszego miejsca (zakres 50/75)');
+for (const wait of [1, 2, 3, 4, 6, 24]) {
+  for (const part of [0.75, 1]) {
+    const all = Array.from({ length: part === 1 ? 1 : RUNS }, (_, run) => timed(part, wait, 500 + run)).flat();
+    for (const [name, least, most] of [['1–9', 1, 9], ['10+', 10, 99]]) {
+      const some = all.filter((five) => five.size >= least && five.size <= most);
+      if (new Set(some.map((five) => five.guild)).size < MIN_GUILDS) continue;
+      const days = DAYS.length * (part === 1 ? 1 : RUNS);
+      const perDay = [...new Set(some.map((five) => five.guild))].map((guild) => [guild, some.filter((five) => five.guild === guild).length / days]);
+      const of = (count) => pct(some.filter((five) => five.seats.length === count).length / some.length);
+      const waited = some.flatMap((five) => five.seats.map((seat) => [five.guild, (five.left - seat.at) / HOUR]));
+      const odd = share(some.map((five) => [five.guild, five.seats.length % 2]));
+      console.log(`  najdłużej ${wait} h, gra ${pct(part)}, gildie ${name}: wypraw dziennie ${quartiles(perDay)}; ludzi w piątce 1: ${of(1)}, 2: ${of(2)}, 3: ${of(3)}, 4: ${of(4)}, 5: ${of(5)}, średnio ${tenth(mean(some.map((five) => five.seats.length)))}; czekał członek (h) ${quartiles(waited)}; nieparzyście głosów ${odd}; do pełnej starczy ech tych, którzy dziś nie siedli ${share(some.map((five) => [five.guild, five.seats.length + five.spare >= 5 ? 1 : 0]))}, wszystkich z zakresu ${share(some.map((five) => [five.guild, five.seats.length + five.others >= 5 ? 1 : 0]))}`);
+    }
+  }
+}
+// How many of the members of a band come on Sunday, for the doors of the Serce.
+const sunday = dayOf(midnight(20));
+const doors = [...active].filter(([, list]) => list.length >= 10).flatMap(([guild, list]) => {
+  const groups = bands(list.map((one) => one.classLevel), 50, 75);
+  return groups.map((group) => [guild, list.filter((one) => one.classLevel >= group[0] && one.classLevel <= group.at(-1) && seenIn(one, sunday * DAY - HOUR, (sunday + 1) * DAY - HOUR)).length / group.length]);
+});
+console.log(`  w niedzielę 20.12 w grze z zakresu poziomów: ${quartiles(doors, pct)}`);
+const sizes = [...active].filter(([, list]) => list.length >= 10).flatMap(([guild, list]) => bands(list.map((one) => one.classLevel), 50, 75).map((group) => [guild, group.length]));
+console.log(`  aktywnych w jednym zakresie (gildie 10+): ${quartiles(sizes, whole)}`);
+// The classes of a five made in a band.
+const kinds = timed(1, 4, 1).filter((five) => five.size >= 10 && five.seats.length >= 3).map((five) => [five.guild, new Set(five.seats.map((seat) => seat.one.class)).size]);
+console.log(`  różnych klas w piątce z 3–5 ludzi: ${quartiles(kinds, whole)}`);
