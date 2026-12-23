@@ -111,7 +111,7 @@ index 69e3ea42b..aa2dff8ca 100644
        if (!manaFor(actor, skill.mana, t)) continue;
        actor.mana -= skill.mana;
 diff --git a/src/engine/combatant.js b/src/engine/combatant.js
-index e21f39ee5..ef983f299 100644
+index e21f39ee5..c10bee399 100644
 --- a/src/engine/combatant.js
 +++ b/src/engine/combatant.js
 @@ -4,13 +4,13 @@
@@ -209,15 +209,18 @@ index e21f39ee5..ef983f299 100644
      // Skills and the mana they spend, full at the start of a fight, but on
      // an exploration each fight starts with what the last left and a share
      // of the missing (1220 B, hunt.js: restedMana); Wisdom also strengthens
-@@ -224,6 +237,7 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
+@@ -224,6 +237,10 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
      skillPower,
      skills: learnedSkills(character, content).map((skill) => {
        const priced = skill.manaShare ? { ...skill, mana: Math.max(1, Math.round(manaFull * skill.manaShare * shareFactor)) } : { ...skill, mana: skillMana(skill.mana, manaFull, content, costRule) };
-+      if (wisdomForce > 0 && priced.params) priced.params = wiseParams(priced.params, 1 + wisdomForce);
++      // Not a heal with Mądrość in it already (`wisdomPerHp`: „oraz 1 HP za
++      // każde 10 Mądrości”): it gives by its own number, and none passes the
++      // full HP for a share of it.
++      if (wisdomForce > 0 && priced.params && priced.params.wisdomPerHp === undefined) priced.params = wiseParams(priced.params, 1 + wisdomForce);
        return skillPower !== 1 && content.skillsById[skill.id]?.evolution ? { ...priced, params: poweredParams(priced.params, skillPower) } : priced;
      }),
      ...(feat && { feat }),
-@@ -266,6 +280,23 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
+@@ -266,6 +283,23 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id
   */
  const strikeOf = (strike, category) => strike ?? (category === 'magical' ? 'magic' : 'melee');
  
@@ -274,10 +277,10 @@ index 0b1fb60de..64fe3f5d3 100644
        skillPower: unit.skillPower ?? 1,
        reduction: reduction(unit.armor, level, balance),
 diff --git a/src/engine/formulas.js b/src/engine/formulas.js
-index 80fa0be81..625e7413d 100644
+index 80fa0be81..73b90713b 100644
 --- a/src/engine/formulas.js
 +++ b/src/engine/formulas.js
-@@ -98,6 +98,65 @@ export function creatureMagicResist(monster, level, balance) {
+@@ -98,6 +98,67 @@ export function creatureMagicResist(monster, level, balance) {
    return Math.round(power * own + (power - 1) * kValue(level, balance));
  }
  
@@ -302,7 +305,9 @@ index 80fa0be81..625e7413d 100644
 +export function statRule(level, balance) {
 +  const rule = /** @type {Record<string, any> | undefined} */ (/** @type {any} */ (balance).statRule);
 +  const start = {
-+    hp: { vitality: balance.character.hpPerVitality },
++    // The points put more into Witalność than before the rule, so each gives
++    // less from the first level on, and the start is as hard as it was.
++    hp: { vitality: rule?.hp.vitality ?? balance.character.hpPerVitality },
 +    armor: { endurance: balance.combat.armorPerEndurance },
 +    magicResist: /** @type {Record<string, number>} */ (balance.combat.magicResistPerStat ?? {}),
 +  };
@@ -343,7 +348,7 @@ index 80fa0be81..625e7413d 100644
  // Damage multiplier from the stat a weapon or attack uses. The bonus has the
  // same diminishing return against the attacker's own level, so damage grows
  // like HP with the level and fights last about as long at level 5 as at 500.
-@@ -152,17 +211,33 @@ export function speed(dexterity, level, balance) {
+@@ -152,17 +213,33 @@ export function speed(dexterity, level, balance) {
    return 1 + ((speedMax - 1) * dexterity) / (dexterity + speedKBase + speedKPerLevel * level);
  }
  
@@ -384,7 +389,7 @@ index 80fa0be81..625e7413d 100644
  
  // Mana grows with Wisdom and, so that every class can use its skills, with
 diff --git a/src/engine/preview.js b/src/engine/preview.js
-index 74d10b919..8c819c913 100644
+index 74d10b919..d9020210c 100644
 --- a/src/engine/preview.js
 +++ b/src/engine/preview.js
 @@ -7,11 +7,11 @@ import { playerCombatant } from './combatant.js';
@@ -392,7 +397,7 @@ index 74d10b919..8c819c913 100644
  import { evolutionOf } from './evolutions.js';
  import { gearKey } from './gear.js';
 -import { armorPierce, armorPierceShare, cappedChance, reduction, spellPower } from './formulas.js';
-+import { armorPierce, armorPierceShare, cappedChance, critChance, reduction, spellPower } from './formulas.js';
++import { armorPierce, armorPierceShare, cappedChance, critChance, reduction, spellPower, statRule } from './formulas.js';
  import { itemLines, upgradedItem } from './items.js';
  import { regenPerMinute } from './progression.js';
  import { sideStats } from './side-stats.js';
@@ -459,10 +464,11 @@ index 74d10b919..8c819c913 100644
    // The Rdzeń's shares in them (core.js, as combatant.js takes them), so the
    // window's sources add up to its totals (the author, 16.11.2026:
    // „statystyki z rdzenia nie sumują się w parametrach dodatkowych postaci”).
-@@ -313,12 +316,18 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
+@@ -313,12 +316,19 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
    const step = feat?.kind === 'shadowStep' ? (feat.dodge ?? 0) : 0;
    /** @param {{ rating: number, chance: number, cap: number }} plain */
    const dodgeOf = (plain) => (step ? { ...plain, chance: Math.min(0.95, plain.chance + step), cap: plain.cap + step } : plain);
++  const { others } = statRule(level, balance);
 +  const armorParts = statParts('armor', acting, level, balance);
 +  /** @param {string} stat */
 +  const armorOf = (stat) => Math.round(armorParts.find((part) => part.id === stat)?.value ?? 0);
@@ -479,7 +485,7 @@ index 74d10b919..8c819c913 100644
        trait,
        core: core?.armor ?? 0,
        reduction: reduction(unit.armor, level, balance),
-@@ -334,7 +343,13 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
+@@ -334,7 +344,13 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
      // Moc czarów (1689, formulas.js): how many times harder the character's
      // magic strikes.
      spellPower: spellPower(unit, balance),
@@ -494,7 +500,7 @@ index 74d10b919..8c819c913 100644
      effectResist: { ...chance(unit.willRating, tuning.willCap), core: core?.will ?? 0 },
      speed: unit.speed,
      speedCore: core?.speed ?? 0,
-@@ -350,7 +365,7 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
+@@ -350,7 +366,7 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
        equipment: Math.round(bonuses.magicResist),
        intellect: side.resist,
        // The stat that gives it since 1587, as Wytrzymałość the armour.
@@ -503,7 +509,18 @@ index 74d10b919..8c819c913 100644
        trait: bulwark ? { name: bulwark, share: feat.resist } : null,
        core: core?.resist ?? 0,
        reduction: reduction(unit.magicResist, level, balance),
-@@ -404,8 +419,8 @@ function elementValues(unit, level, content) {
+@@ -362,7 +378,9 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
+     // off the extra damage of its element of a weapon of the same level
+     // (and with `creatures`, off the attacks of that element of creatures).
+     elements: elementValues(unit, level, content),
+-    side: { ...side, rule: balance.sideStats },
++    // What a point gives here is what it gives in a fight at this level,
++    // where a stat the character does not live by counts for a share.
++    side: { ...side, rule: { ...balance.sideStats, strengthHp: balance.sideStats.strengthHp * others, intellectResist: balance.sideStats.intellectResist * others } },
+     potions: { bonus: unit.potionBonus ?? 0, wisdom: Math.round(totals.wisdom), rule: balance.potionWisdom ?? null },
+   };
+ }
+@@ -404,8 +422,8 @@ function elementValues(unit, level, content) {
   */
  export function statShares(character, equipped, content, only = content.statIds) {
    const now = combatValues(character, equipped, content);
@@ -514,7 +531,7 @@ index 74d10b919..8c819c913 100644
    /** @type {Record<string, Partial<Record<ShareKey, number>>>} */
    const spare = {
      strength: { ...(side.resources > 0 && { resources: side.resources }) },
-@@ -413,11 +428,11 @@ export function statShares(character, equipped, content, only = content.statIds)
+@@ -413,11 +431,11 @@ export function statShares(character, equipped, content, only = content.statIds)
    };
    // The Odporność na magię a stat gives since 1587 (statMagicResist), with
    // such Intelekt's where both give it.
