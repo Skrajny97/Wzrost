@@ -11,17 +11,22 @@ final class HomeScreenTests: XCTestCase {
     override func setUp() async throws { continueAfterFailure = false }
 
     /// The first of these names on the screen, tapped.
-    private func tap(_ names: [String], in app: XCUIApplication, scroll: Bool = false) throws {
-        let any = app.descendants(matching: .any).matching(NSPredicate(format: "(label IN %@ OR identifier IN %@) AND elementType IN %@", names, names, [XCUIElement.ElementType.button, .cell, .menuItem, .staticText, .other].map(\.rawValue)))
-        for turn in 0..<8 {
-            if any.firstMatch.waitForExistence(timeout: turn == 0 ? 20 : 3), any.firstMatch.isHittable {
-                any.firstMatch.tap()
-                return
+    private func tap(_ names: [String], in app: XCUIApplication, scroll: Bool = false, turns: Int = 10) throws {
+        for _ in 0..<turns {
+            for name in names {
+                for kind in [app.buttons, app.cells, app.menuItems, app.staticTexts] {
+                    let one = kind[name].firstMatch
+                    if one.exists, one.isHittable {
+                        one.tap()
+                        return
+                    }
+                }
             }
             if scroll { app.swipeUp() }
+            Thread.sleep(forTimeInterval: 2)
         }
-        let seen = (app.buttons.allElementsBoundByIndex + app.cells.allElementsBoundByIndex).prefix(60).map { "\($0.identifier)=\($0.label)" }.joined(separator: " | ")
-        print("▶︎ no \(names[0]); on the screen: \(seen)")
+        let seen = app.debugDescription.split(separator: "\n").filter { $0.contains("label:") || $0.contains("identifier:") }.map { $0.trimmingCharacters(in: .whitespaces).prefix(110) }
+        for line in seen.suffix(70) { print("▶︎ sees \(line)") }
         Host.call("shot ekran-\(names[0].lowercased().filter(\.isLetter))-failed")
         throw Game.NotThere(description: names[0])
     }
@@ -32,9 +37,10 @@ final class HomeScreenTests: XCTestCase {
         safari.open(URL(string: "https://127.0.0.1:8788/")!)
         Thread.sleep(forTimeInterval: 12)
         Host.call("shot ekran-1-safari")
-        do { try tap(["ShareButton", "Udostępnij"], in: safari) } catch {
+        do { try tap(["ShareButton", "Udostępnij"], in: safari, turns: 3) } catch {
             // A newer Safari keeps it in the menu beside the address.
-            try tap(["MoreMenuButton", "PageFormatMenuButton", "Więcej", "Menu strony"], in: safari)
+            try tap(["MoreMenuButton", "PageFormatMenuButton"], in: safari)
+            Thread.sleep(forTimeInterval: 2)
             try tap(["Udostępnij", "ShareButton", "Udostępnij…"], in: safari)
         }
         Thread.sleep(forTimeInterval: 3)
