@@ -24,6 +24,12 @@ on:
       variants:
         description: Only these variants of the plan
         default: ''
+      stages:
+        description: Only these stages, a list as [0, 1]
+        default: ''
+      rosters:
+        description: Only these characters, a list as ["real"]
+        default: ''
 
 permissions:
   contents: read
@@ -35,8 +41,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        stage: [0, 1, 2, 3, 4, 5]
-        roster: [real, model]
+        stage: ${{ fromJSON(inputs.stages || '[0, 1, 2, 3, 4, 5]') }}
+        roster: ${{ fromJSON(inputs.rosters || '["real", "model"]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
