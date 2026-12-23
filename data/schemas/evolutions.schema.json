@@ -81,7 +81,7 @@
             "additionalProperties": false,
             "required": ["shines", "uphill", "text"],
             "description": "Styl walki całej linii, tylko u pierwszej formy (0.8.67; autor, 23.12.2026: „jeśli któraś klasa radzi sobie lepiej w czymś, to gorzej w czymś innym”): miejsca gry, w których formy tej linii są wyraźnie mocniejsze i słabsze od innych form swojej ewolucji, i jedno, dwa zdania dla gracza bez liczb. Miejsca muszą zgadzać się z pomiarem (tools/form-profile.mjs).",
-            "properties": { "shines": { "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": { "type": "string", "enum": ["alone", "company", "duels", "teams", "tower", "alliance", "bosses"] } }, "uphill": { "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": { "type": "string", "enum": ["alone", "company", "duels", "teams", "tower", "alliance", "bosses"] } }, "text": { "type": "string", "minLength": 1 } }
+            "properties": { "shines": { "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": { "type": "string", "enum": ["company", "duels", "teams", "tower", "alliance", "bosses"] } }, "uphill": { "type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": { "type": "string", "enum": ["company", "duels", "teams", "tower", "alliance", "bosses"] } }, "text": { "type": "string", "minLength": 1 } }
           },
           "growth": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 }, "description": "Przyrost statystyk na poziom klasy po ewolucji, zamiast przyrostu klasy." },
           "gear": {
