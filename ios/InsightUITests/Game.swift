@@ -34,7 +34,9 @@ struct Game {
 
     func shows(_ selector: String) -> Bool { see("const e = [...document.querySelectorAll(\(quoted(selector)))].find((e) => e.checkVisibility?.() ?? e.offsetParent); return Boolean(e)") as? Bool == true }
 
-    func wait(_ what: String, seconds: Double = 20, until ready: () -> Bool) throws {
+    /// Longer than anything takes: GitHub's machine stands still for a minute
+    /// and a half at times, and the game's server on it as well.
+    func wait(_ what: String, seconds: Double = 120, until ready: () -> Bool) throws {
         let end = Date().addingTimeInterval(seconds)
         while Date() < end {
             if ready() { return }
@@ -43,7 +45,7 @@ struct Game {
         throw NotThere(description: "nie doczekano się: \(what)")
     }
 
-    func wait(for selector: String, seconds: Double = 20) throws { try wait(selector, seconds: seconds) { shows(selector) } }
+    func wait(for selector: String, seconds: Double = 120) throws { try wait(selector, seconds: seconds) { shows(selector) } }
 
     private func quoted(_ text: String) -> String { String(decoding: try! JSONSerialization.data(withJSONObject: text, options: .fragmentsAllowed), as: UTF8.self) }
 
@@ -51,7 +53,7 @@ struct Game {
 
     /// A tap in the middle of an element of the page, brought into sight
     /// first; `text`: the one that says so.
-    func tap(_ selector: String, text: String? = nil, seconds: Double = 15) throws {
+    func tap(_ selector: String, text: String? = nil, seconds: Double = 120) throws {
         var place: (Double, Double)?
         try wait("\(selector) \(text ?? "")", seconds: seconds) {
             place = middle(of: selector, text: text)

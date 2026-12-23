@@ -1,3 +1,4 @@
+import AVFoundation
 import WebKit
 import XCTest
 
@@ -138,6 +139,74 @@ final class PageTests: XCTestCase {
         let direct = try await plays("audio", "'\(Self.music)'")
         print("MUSIC direct \(direct ?? [:])")
         XCTAssertGreaterThan(direct?["at"] as? Double ?? 0, 0.3)
+    }
+
+    /// The trial of the sound under a new iOS: the phone's own players beside
+    /// the page's, each way the page has, to tell the simulator without a
+    /// sound card from a page that would be silent on a phone.
+    func testSoundTrial() async throws {
+        let file = Self.client.appending(path: String(Self.music.dropFirst()))
+        let session = AVAudioSession.sharedInstance()
+        print("MUSIC route \(session.currentRoute.outputs.map(\.portType.rawValue)) rate \(session.sampleRate) category \(session.category.rawValue)")
+        let own = try AVAudioPlayer(contentsOf: file)
+        let begun = own.play()
+        try await Task.sleep(for: .seconds(2))
+        print("MUSIC AVAudioPlayer began \(begun) at \(own.currentTime) of \(own.duration)")
+        own.stop()
+        let player = AVPlayer(url: file)
+        player.play()
+        try await Task.sleep(for: .seconds(3))
+        let length = try await player.currentItem?.asset.load(.duration).seconds ?? -1
+        print("MUSIC AVPlayer at \(player.currentTime().seconds) of \(length) status \(player.timeControlStatus.rawValue) reason \(player.reasonForWaitingToPlay?.rawValue ?? "-")")
+        player.pause()
+        for (name, muted, source) in [("mp3 muted", true, "blob"), ("mp3 loud", false, "blob"), ("wav loud", false, "wav")] {
+            let seen = try await run("""
+                const events = []; const from = performance.now();
+                const wav = () => {
+                  const rate = 8000, count = rate * 5, view = new DataView(new ArrayBuffer(44 + count));
+                  const text = (at, words) => [...words].forEach((letter, i) => view.setUint8(at + i, letter.charCodeAt(0)));
+                  text(0, 'RIFF'); view.setUint32(4, 36 + count, true); text(8, 'WAVEfmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+                  view.setUint32(24, rate, true); view.setUint32(28, rate, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true); text(36, 'data'); view.setUint32(40, count, true);
+                  for (let i = 0; i < count; i += 1) view.setUint8(44 + i, 128 + Math.round(60 * Math.sin(i / 3)));
+                  return new Blob([view.buffer], { type: 'audio/wav' });
+                };
+                const player = new Audio(); player.muted = \(muted);
+                for (const type of ['loadedmetadata', 'durationchange', 'canplay', 'playing', 'waiting', 'stalled', 'suspend', 'pause', 'ended', 'error']) player.addEventListener(type, () => events.push(`${type} ${Math.round(performance.now() - from)} ms, at ${player.currentTime.toFixed(3)} of ${player.duration}`));
+                player.src = URL.createObjectURL('\(source)' === 'wav' ? wav() : await (await fetch('\(Self.music)')).blob());
+                const refused = await player.play().then(() => null, String);
+                const seen = [];
+                for (const seconds of [1, 3, 6]) { await new Promise((resolve) => setTimeout(resolve, seconds * 1000 - (performance.now() - from))); seen.push(player.currentTime); }
+                return JSON.stringify({ refused, seen, ready: player.readyState, paused: player.paused, ended: player.ended, events });
+                """) as? String
+            print("MUSIC \(name) \(seen ?? "nothing")")
+        }
+        for way in ["element", "buffer"] {
+            print("MUSIC graph by \(way) \(try await heard(way) ?? "nothing")")
+        }
+    }
+
+    /// What comes out of the page's own sound graph within some seconds, the
+    /// way the game makes it: the music from an <audio> through it (music.js),
+    /// the effects and the narrator from decoded files (sound.js).
+    private func heard(_ way: String) async throws -> String? {
+        try await run("""
+            const context = new AudioContext();
+            const listener = context.createAnalyser(); listener.fftSize = 2048;
+            const data = await (await fetch('\(Self.music)')).blob();
+            let player = null;
+            if ('\(way)' === 'element') {
+              player = new Audio(); context.createMediaElementSource(player).connect(listener); player.src = URL.createObjectURL(data);
+            } else {
+              const source = context.createBufferSource(); source.buffer = await context.decodeAudioData(await data.arrayBuffer()); source.connect(listener); source.start();
+            }
+            listener.connect(context.destination);
+            const refused = await Promise.race([context.resume().then(() => player?.play()).then(() => null, String), new Promise((resolve) => setTimeout(resolve, 4000, 'no answer in 4 s'))]);
+            const wave = new Float32Array(listener.fftSize); let loudest = 0; const end = Date.now() + 12000;
+            while (Date.now() < end && loudest < 0.02) { listener.getFloatTimeDomainData(wave); for (const one of wave) loudest = Math.max(loudest, Math.abs(one)); await new Promise((resolve) => setTimeout(resolve, 50)); }
+            const seen = { refused, loudest, state: context.state, clock: context.currentTime, at: player?.currentTime ?? null, length: player?.duration ?? null };
+            player?.pause(); await context.close().catch(() => {});
+            return JSON.stringify(seen);
+            """) as? String
     }
 
     func testFilm() async throws {

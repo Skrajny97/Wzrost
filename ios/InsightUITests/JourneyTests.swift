@@ -29,7 +29,7 @@ final class JourneyTests: XCTestCase {
         let login = "nowy\(Int(Date().timeIntervalSince1970) % 1_000_000)"
         let password = UUID().uuidString.lowercased().prefix(12)
 
-        try step("01 start") { try game.wait(for: "#view-auth", seconds: 60) }
+        try step("01 start") { try game.wait(for: "#view-auth") }
         try step("02 new account") {
             try game.tap("[data-auth-mode=register]")
             try game.type(login, into: "#register-login")
@@ -38,7 +38,7 @@ final class JourneyTests: XCTestCase {
             game.hideKeyboard()
             try game.tap("label[for=register-adult]")
             try game.tap("#register-form button[type=submit]")
-            try game.wait(for: "#view-confirm:not([hidden]), #view-create:not([hidden])", seconds: 30)
+            try game.wait(for: "#view-confirm:not([hidden]), #view-create:not([hidden])")
         }
         try step("03 mail confirmed") {
             Host.call("confirm-email")
@@ -50,7 +50,7 @@ final class JourneyTests: XCTestCase {
             game.rest(5)
             print("▶︎ back from the mail: \(game.see("return JSON.stringify([document.visibilityState, window.__seen, document.querySelector('#confirm-panel')?.closest('[hidden]') ? 'gone on by itself' : 'waits'])") ?? "nothing")")
             if game.shows("#confirm-panel .button--system") { try game.tap("#confirm-panel .button--system") }
-            try game.wait(for: "#view-create:not([hidden]) .class-card", seconds: 30)
+            try game.wait(for: "#view-create:not([hidden]) .class-card")
         }
         try step("04 character") {
             try game.tap("[data-look=female]")
@@ -58,7 +58,7 @@ final class JourneyTests: XCTestCase {
             try game.type("Wierzba", into: "#character-name")
             game.hideKeyboard()
             try game.tap("#create-screen button[type=submit]")
-            try game.wait(for: ".narrator[open]", seconds: 30)
+            try game.wait(for: ".narrator[open]")
             game.rest(2)
         }
         try step("05 introduction") { try followNarrator(game, until: "/EKSPLORACJA/i.test(document.querySelector('#topbar').innerText)") }
@@ -75,8 +75,11 @@ final class JourneyTests: XCTestCase {
 
     /// What the narrator points at, tapped as he asks, until the page is where
     /// it should be (tools/first-steps.cjs does the same in a browser).
+    /// The machine stands still for a minute and a half at times, so he is
+    /// given minutes, not a number of taps.
     private func followNarrator(_ game: Game, until there: String) throws {
-        for _ in 0..<40 {
+        let end = Date().addingTimeInterval(240)
+        while Date() < end {
             if game.see("return Boolean(\(there))") as? Bool == true { return }
             let next = game.see("""
                 const middle = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return b.width > 0 ? [b.x + b.width / 2, b.y + b.height / 2] : null; };

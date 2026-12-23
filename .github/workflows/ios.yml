@@ -12,6 +12,11 @@ name: Aplikacja na iPhone’a
 
 on:
   workflow_dispatch:
+    inputs:
+      rows:
+        description: 'Tylko te części, np. [{"part":"budowa","os":"xcode-27","ios":"27"}]; puste: wszystkie'
+        type: string
+        default: ''
   push:
     branches: [ccr-4b1a11f5-e89xyi]
     paths: ['ios/**', '.github/workflows/ios.yml']
@@ -33,21 +38,22 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
+      # The newest system for the build and the app's own tests. The way
+      # through the game and the film on the one before: with iOS 26 a free
+      # runner's 7 GB of memory run out and everything stands for minutes.
+      # Xcode 27 with the iOS 27 SDK, which Apple asks for from April 2027
+      # (ITMS-90725), is GitHub's own label, on macOS 27: the build, the app's
+      # tests and a film beside the other one, to see that all looks the same.
+      # A run started by hand may name only some of them.
       matrix:
-        include:
-          # The newest system for the build and the app's own tests. The way
-          # through the game and the film on the one before: with iOS 26 a
-          # free runner's 7 GB of memory run out and everything stands for
-          # minutes.
-          - { part: budowa, os: macos-26, ios: '26' }
-          - { part: droga, os: macos-15, ios: '18' }
-          - { part: film, os: macos-15, ios: '18' }
-          # Xcode 27 with the iOS 27 SDK, which Apple asks for from April 2027
-          # (ITMS-90725): the build, the app's tests and a film beside the one
-          # above, to see that all of it looks the same. GitHub's own label for
-          # it, on macOS 27.
-          - { part: budowa, os: xcode-27, ios: '27' }
-          - { part: film, os: xcode-27, ios: '27' }
+        include: >-
+          ${{ fromJSON(inputs.rows || '[
+          {"part":"budowa","os":"macos-26","ios":"26"},
+          {"part":"droga","os":"macos-15","ios":"18"},
+          {"part":"film","os":"macos-15","ios":"18"},
+          {"part":"budowa","os":"xcode-27","ios":"27"},
+          {"part":"film","os":"xcode-27","ios":"27"}
+          ]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -75,6 +81,9 @@ jobs:
       - name: Symulator iPhone’a
         run: |
           xcodebuild -version
+          # Nobody searches this machine, and its index takes half of it for
+          # minutes.
+          sudo mdutil -a -i off > /dev/null 2>&1 || true
           xcrun simctl list runtimes | grep iOS
           # The newest plain iPhone of that iOS the runner has: with a notch
           # (Dynamic Island) and a home bar.
@@ -189,6 +198,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/film"
           data=$(xcrun simctl get_app_container "$DEVICE" com.insightrpg.app data) && cp "$data/Documents/probe.jsonl" "$RUNNER_TEMP/film/" || true
           grep '^»' "$RUNNER_TEMP/host.log" || true
+          # Whether a time-out may be the machine's and not the game's.
+          stood=$(sed -n 's/^» Postój \([0-9]*\) s.*/\1/p' "$RUNNER_TEMP/host.log" | sort -rn | head -n 1)
+          [ "${stood:-0}" -lt 15 ] || echo "::warning title=Maszyna stała::Najdłużej $stood s naraz, a z nią serwer gry obok. Zob. maszyna.txt w zapisie."
           ls ~/Library/Logs/DiagnosticReports 2> /dev/null | grep -i insight || true
           cat "$RUNNER_TEMP/film/measures.jsonl" 2> /dev/null || true
           grep -E '"(mark|failed)"' "$RUNNER_TEMP/film/probe.jsonl" | tail -n 60 || true
@@ -221,6 +233,7 @@ jobs:
   # app (tools/ios-words.cjs): the page in a browser, asked for as the app.
   words:
     name: Słowa na ekranach
+    if: ${{ !inputs.rows }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -248,7 +261,7 @@ jobs:
   film:
     name: Film na telefon, ${{ matrix.os }}
     needs: simulator
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && !inputs.rows }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:

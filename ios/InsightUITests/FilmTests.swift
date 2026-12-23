@@ -53,21 +53,21 @@ final class FilmTests: XCTestCase {
         // phone already, as for anyone who has played before; then signed out.
         // The app also learns where the game is, for a start from its icon.
         var game = Game.launch(fresh: true)
-        try game.wait(for: "#view-auth", seconds: 60)
+        try game.wait(for: "#view-auth")
         _ = game.see("""
             document.querySelector('#login-identifier').value = '\(account.login)';
             document.querySelector('#login-password').value = '\(account.password)';
             document.querySelector('#login-form').requestSubmit();
             return true;
             """)
-        try game.wait(for: "#view-game:not([hidden])", seconds: 60)
+        try game.wait(for: "#view-game:not([hidden])")
         for hash in ["#/postac", "#/oboz", "#/osada", "#/czat", "#/sklep", "#/walka"] {
             game.go(hash)
             game.rest(4)
         }
         game.app.terminate()
         game = Game.launch(fresh: true)
-        try game.wait(for: "#view-auth", seconds: 60)
+        try game.wait(for: "#view-auth")
         game.app.terminate()
         XCUIDevice.shared.press(.home)
         game.rest(1)
@@ -80,7 +80,7 @@ final class FilmTests: XCTestCase {
             game.rest(1)
             shot("01-ikona")
             try tapIcon(game)
-            try game.wait(for: "#view-auth", seconds: 60)
+            try game.wait(for: "#view-auth")
             game.rest(1)
             shot("02-logowanie")
         }
@@ -88,14 +88,14 @@ final class FilmTests: XCTestCase {
             try game.type(account.login, into: "#login-identifier")
             try game.type(account.password, into: "#login-password")
             game.app.typeText("\n")
-            try game.wait(for: "#view-game:not([hidden])", seconds: 30)
+            try game.wait(for: "#view-game:not([hidden])")
             game.rest(1.5)
             game.closeWindows(quiet: 1)
         }
         try scene("report") {
             game.rest(1)
             try game.tap("[data-guide=claim]")
-            try game.wait(for: "[data-guide=report-summary]", seconds: 20)
+            try game.wait(for: "[data-guide=report-summary]")
             game.rest(1.5)
             try game.openFight()
             game.rest(3)
@@ -166,7 +166,7 @@ final class FilmTests: XCTestCase {
             shot("11-bez-sieci")
             Host.call("network on")
             game.app.buttons.firstMatch.tap()
-            try game.wait(for: "#view-game:not([hidden])", seconds: 30)
+            try game.wait(for: "#view-game:not([hidden])")
             game.rest(2.5)
         }
         Host.call("stop")

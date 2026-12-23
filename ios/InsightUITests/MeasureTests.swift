@@ -28,13 +28,13 @@ final class MeasureTests: XCTestCase {
         // Three starts; the app writes when what came (Probe.swift).
         var game = Game.launch()
         for _ in 0..<3 {
-            try game.wait(for: "#view-game:not([hidden]), #view-auth:not([hidden])", seconds: 60)
+            try game.wait(for: "#view-game:not([hidden]), #view-auth:not([hidden])")
             game.rest(3)
             game.app.terminate()
             game.rest(1)
             game = Game.launch()
         }
-        try game.wait(for: "#view-game:not([hidden])", seconds: 60)
+        try game.wait(for: "#view-game:not([hidden])")
         game.closeWindows(quiet: 2, atMost: 20)
         Host.call("measure start")
         for (name, hash) in [("walka", "#/walki"), ("postac", "#/postac"), ("oboz", "#/oboz"), ("osada", "#/osada"), ("dziennik", "#/dziennik")] {
