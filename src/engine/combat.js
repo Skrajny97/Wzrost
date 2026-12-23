@@ -651,7 +651,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
 
   // A healing potion the moment HP falls below the player's mark.
   const healPotion = (/** @type {Unit} */ unit, /** @type {number} */ t) => {
-    if (unit.hp > 0 && unit.hp < unit.potions.heal.below * unit.maxHp) drink(unit, 'heal', t);
+    // Not while sealed: the potion would be drunk for nothing.
+    if (unit.hp > 0 && !unit.sealed && unit.hp < unit.potions.heal.below * unit.maxHp) drink(unit, 'heal', t);
   };
 
   // Mana enough for `need`, from a mana potion when short of it.
@@ -1291,8 +1292,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // #508 a quarter of the HP, not a half (the author, 19.12.2026: Wielka
   // odnowa „odnawia więcej hp niż postać traci”); the big heals of the
   // Uzdrowiciel's line name that mark themselves (`below`).
-  const needsHeal = (/** @type {Unit} */ member, /** @type {number} */ meant) =>
-    member.maxHp - member.hp >= meant || (tuning.healDanger !== undefined && member.hp < tuning.healDanger * member.maxHp);
+  // A sealed unit heals no more (Pieczęć świętości, restore), so it calls
+  // for no heal: until 23.12.2026 its healer went on casting heals that gave
+  // 0 HP, move after move, and paid their mana (the audit of the Kleryk).
+  // `sealedToo`: for a skill that does more than heal (Odwrócenie losu also
+  // stops the foes), which comes when it came.
+  const needsHeal = (/** @type {Unit} */ member, /** @type {number} */ meant, sealedToo = false) =>
+    (sealedToo || !member.sealed) && (member.maxHp - member.hp >= meant || (tuning.healDanger !== undefined && member.hp < tuning.healDanger * member.maxHp));
   // Anielska opieka: healing past full HP becomes a shield, up to a share of
   // the healed one's HP.
   const overheal = (/** @type {Unit} */ healer, /** @type {Unit} */ member, /** @type {number} */ meant, /** @type {number} */ healed) => {
@@ -2416,7 +2422,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         // of the HP, the number its card names (#508: without the HP of
         // the Wisdom on top), or down to the danger mark (needsHeal).
         const party = p.party ? units.filter((unit) => unit.side === actor.side && unit.hp > 0) : [actor];
-        if (p.below !== undefined ? !party.some((unit) => unit.hp < p.below * unit.maxHp) : !party.some((unit) => needsHeal(unit, p.heal * unit.maxHp))) continue;
+        // A sealed member calls for none of it (needsHeal).
+        const more = Boolean(p.stunFoes);
+        if (p.below !== undefined ? !party.some((unit) => (more || !unit.sealed) && unit.hp < p.below * unit.maxHp) : !party.some((unit) => needsHeal(unit, p.heal * unit.maxHp, more))) continue;
       }
       // Strzał z ukrycia works only on the first move; Wyrok waits for a foe
       // in sight below its mark (verdictOpen).
@@ -2842,7 +2850,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       // what it gives in all its moves (#414: no healing lost past full HP;
       // its card's {healTotal%}, regenValues) or down to the danger mark
       // (needsHeal); a choir sings on time for its damage.
-      if (p.regen && p.below !== undefined && !units.some((unit) => unit.side === actor.side && unit.hp > 0 && unit.hp < p.below * unit.maxHp)) continue;
+      // A sealed member calls for no regeneration that does nothing else.
+      const healsOnly = p.chorus === undefined && p.evasion === undefined;
+      if (p.regen && p.below !== undefined && !units.some((unit) => unit.side === actor.side && unit.hp > 0 && !(healsOnly && unit.sealed) && unit.hp < p.below * unit.maxHp)) continue;
       if (p.regen && p.below === undefined && p.chorus === undefined && p.evasion === undefined && !units.some((unit) => unit.side === actor.side && unit.hp > 0 && needsHeal(unit, p.heal * unit.maxHp * Math.round(p.turns)))) continue;
       if (!p.regen && p.below !== undefined && actor.hp >= p.below * actor.maxHp) continue;
       if (!manaFor(actor, skill.mana, t)) continue;
@@ -3152,6 +3162,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (actor === lastActor && streak >= tuning.maxConsecutiveMoves) {
       actor = earliest(alive.filter((unit) => unit !== actor)) ?? actor;
     }
+    /** @type {{ actor: Unit | null, streak: number }} */
     const ran = { actor: lastActor, streak };
     streak = actor === lastActor ? streak + 1 : 1;
     lastActor = actor;

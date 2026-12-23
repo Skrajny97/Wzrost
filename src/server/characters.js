@@ -3524,21 +3524,26 @@ export function itemPowers(player, item) {
 // POST /api/character/simple { on }: the simplified mode (1690 A, 1692 B,
 // 1693 A) on or off, kept with the character so that it holds on every
 // device. While it is on, the free points go out by the class's path at once
-// (engineCharacter); switched either way, they stay where they went, as
-// "Rozdaj według klasy" would have put them, so the character is just as
-// strong after it. Switched on with free points, which then go out, not
-// while it is out exploring, as "Rozdaj według klasy" itself.
+// and, where what the class suggests has changed since, all of them go out
+// anew (engineCharacter); switched either way, they are kept as the mode
+// counted them, so the character is just as strong after it. Switched on
+// where that moves its points, not while it is out exploring, as "Rozdaj
+// według klasy" itself.
 export async function setSimpleMode(context) {
   const { player } = await requirePlayer(context);
   const body = await readJson(context.request);
   if (typeof body?.on !== 'boolean') throw new ApiError(400, 'invalid_settings', 'Nieprawidłowe ustawienie.');
   const { row } = player;
-  // Its points as they are kept, without the mode's.
-  const raw = engineCharacter({ ...row, prefs: JSON.stringify({ ...prefsOf(row), simple: false }) });
-  const free = freePoints(raw, content()) > 0;
-  if (body.on && free) requireNotExploring(player, context.now);
-  const points = free && (body.on || simpleOn(row)) ? pointsJson(row, autoDistribute(raw, content())) : null;
   const prefs = JSON.stringify({ ...prefsOf(row), simple: body.on });
+  // Its points as it counts now, and as the mode counts them, switched on
+  // or still on. Until 23.12.2026 the points kept were those without the
+  // mode's, so leaving the mode put a character back on the suggestion of
+  // before, weaker and without a word (the audit of the statistics).
+  const now = engineCharacter(row).points;
+  const counted = body.on ? engineCharacter({ ...row, prefs }).points : now;
+  const differ = (one, other) => Object.keys({ ...one, ...other }).some((stat) => (one[stat] ?? 0) !== (other[stat] ?? 0));
+  if (body.on && differ(counted, now)) requireNotExploring(player, context.now);
+  const points = (body.on || simpleOn(row)) && givenAnew(row) && differ(counted, pointsOf(row).points) ? pointsJson(row, counted) : null;
   const result = await context.env.DB.prepare(`UPDATE characters SET prefs = ?, ${points ? 'points = ?, ' : ''}version = version + 1 WHERE id = ? AND version = ?`)
     .bind(prefs, ...(points ? [points] : []), row.id, row.version)
     .run();

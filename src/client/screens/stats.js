@@ -7,7 +7,7 @@ import { scrollArt } from '../art.js';
 import { cultivationBonusText } from '../cultivation.js';
 import { fill, h, icon } from '../dom.js';
 import { fightStyleSection } from '../fight-style.js';
-import { formatDecimal, formatHours, formatNumber, formatPrecise, plural } from '../format.js';
+import { formatDecimal, formatHours, formatNotZero, formatNumber, formatPrecise, plural } from '../format.js';
 import { t } from '../i18n.js';
 import { detailsFold, simpleMode } from '../power.js';
 import { buildLocked, buildLockedText, call, isUnlocked, state, unlockInfo } from '../state.js';
@@ -26,16 +26,18 @@ const SOURCES = [
 
 // What a stat's whole total gives now, in numbers (the author: „lepiej pisz
 // ile daja aktualne staty a nie jeden punkt”). Chances and reductions are
-// percentage points, shown simply as "%".
+// percentage points, shown simply as "%". A value above zero is never
+// written as zero (formatNotZero): one point at level 25 read „Wzrośnie:
+// unik +0% · przebicie pancerza +0% · szybkość +0” (the audit of 23.12.2026).
 const EFFECTS = [
-  { key: 'damage', label: 'obrażenia', format: (v) => `+${formatDecimal(v * 100)}%` },
+  { key: 'damage', label: 'obrażenia', format: percentPoints },
   // What a side Siła and a side Intelekt give (stat-gives.js), and what
   // Mądrość gives the heals and the shields.
   { key: 'plain', label: 'zwykłe ciosy', format: percentPoints },
   { key: 'skillPower', label: 'umiejętności', format: percentPoints },
   { key: 'wisdomForce', label: 'siła leczenia i osłon', format: percentPoints },
-  { key: 'maxHp', label: 'maks. HP', format: (v) => `+${formatNumber(v)}` },
-  { key: 'regen', label: 'regeneracja', format: (v) => `+${formatPrecise(v)} HP/min` },
+  { key: 'maxHp', label: 'maks. HP', format: (v) => `+${formatNotZero(v, formatNumber)}` },
+  { key: 'regen', label: 'regeneracja', format: (v) => `+${formatNotZero(v, formatPrecise)} HP/min` },
   { key: 'reduction', label: 'redukcja obrażeń', format: percentPoints },
   { key: 'dodge', label: 'unik', format: percentPoints },
   // Zręczność's armour pierce (1588 B).
@@ -43,10 +45,10 @@ const EFFECTS = [
   { key: 'crit', label: 'trafienie krytyczne', format: percentPoints },
   { key: 'critPower', label: 'siła krytyka', format: percentPoints },
   { key: 'effectResist', label: 'odporność na efekty', format: percentPoints },
-  { key: 'resist', label: 'odporność na magię', format: (v) => `+${formatNumber(v)}` },
-  { key: 'speed', label: 'szybkość', format: (v) => `+${formatPrecise(v)}` },
+  { key: 'resist', label: 'odporność na magię', format: (v) => `+${formatNotZero(v, formatNumber)}` },
+  { key: 'speed', label: 'szybkość', format: (v) => `+${formatNotZero(v, formatPrecise)}` },
   { key: 'recovery', label: 'odzysk HP po walce', format: percentPoints },
-  { key: 'mana', label: 'maks. mana', format: (v) => `+${formatNumber(v)}` },
+  { key: 'mana', label: 'maks. mana', format: (v) => `+${formatNotZero(v, formatNumber)}` },
   // Mądrość's share more of what the healing and mana potions restore.
   { key: 'potions', label: 'mikstury leczenia i many', format: percentPoints },
   // Siła and Intelekt the weapon does not use, outside the fights (1218).
@@ -55,7 +57,7 @@ const EFFECTS = [
 ];
 
 function percentPoints(value) {
-  return `+${formatDecimal(value * 100)}%`;
+  return `+${formatNotZero(value * 100, formatDecimal)}%`;
 }
 
 const percent = (value) => `${formatDecimal(value * 100)}%`;
@@ -94,9 +96,13 @@ function gainsAsker(onGains) {
 
 // "Wzrośnie: maks. HP +620 · regeneracja +0,8 HP/min", the values a stat's
 // points chosen raise, or null when none.
-function gainLine(gains, className) {
+export function gainWords(gains) {
   const values = EFFECTS.filter((effect) => (gains?.[effect.key] ?? 0) > 0).map((effect) => `${t(effect.label)} ${effect.format(gains[effect.key])}`);
-  return values.length > 0 ? h('span', { class: className, text: t('Wzrośnie: {values}', { values: values.join(' · ') }) }) : null;
+  return values.length > 0 ? t('Wzrośnie: {values}', { values: values.join(' · ') }) : null;
+}
+function gainLine(gains, className) {
+  const text = gainWords(gains);
+  return text ? h('span', { class: className, text }) : null;
 }
 
 // Parametry dodatkowe (the author, after a player asked whether the total
