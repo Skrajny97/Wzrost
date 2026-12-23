@@ -17,6 +17,7 @@
 // drunk stay in the bag. A potion is used from its level of the character,
 // or with its recipe known, whoever brewed it (potionUsable).
 
+import { strongerShare } from './formulas.js';
 import { countedForm } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -32,6 +33,26 @@ import { countedForm } from './text.js';
 // 817.4), and no potion has either.
 export const FIGHT_KINDS = ['heal', 'mana', 'cure', 'revive'];
 export const TIMED_KINDS = ['speed', 'armor', 'damage', 'focus', 'poison', 'ward', 'curse', 'wounds'];
+
+// What a healing potion gives back, in shares of the drinker's maximum HP:
+// `share` in all, more with its Mądrość (`bonus`, combatant.js potionBonus)
+// and never the whole; in a fight at most potionUse.atOnce at once (`now`)
+// and the rest in even parts (`later`) over its next `moves` moves, so that
+// no potion lifts anyone by most of its HP in one gulp (the author,
+// 23.12.2026: „nawet leczenie powyżej 50% wydaje się absurdalne. A wystarczy
+// tak naprawdę zrobić częstsze a mniejsze leczenie i tyle”).
+/**
+ * @param {number} amount
+ * @param {number} bonus
+ * @param {Content} content
+ */
+export function healingParts(amount, bonus, content) {
+  const { atOnce, restMoves } = content.potionUse;
+  const share = strongerShare(amount, 1 + bonus);
+  const now = Math.min(share, atOnce);
+  const moves = share > now ? restMoves : 0;
+  return { share, now, later: moves > 0 ? (share - now) / moves : 0, moves };
+}
 
 // The kind of a potion that works by itself in fights, or null for one drunk
 // from the bag.

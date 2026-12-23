@@ -1031,6 +1031,9 @@
       "drinkHeal": [
         "{actor} drinks {potion}: +{amount} HP."
       ],
+      "sipHeal": [
+        "{potion} is still at work: {actor} recovers {amount} HP."
+      ],
       "drinkMana": [
         "{actor} drinks {potion}: +{amount} mana."
       ],
@@ -1307,7 +1310,7 @@
         "Greater Healing Potions",
         "Greater Healing Potions"
       ],
-      "description": "A thick ruby brew of Comfrey and Cranberry. It knits even deep wounds: heals 50% of max HP."
+      "description": "A thick ruby brew of Comfrey and Cranberry. It knits even deep wounds: heals 50% of max HP. In a fight 35% comes back at once and the rest over the next three moves."
     },
     "greater-mana": {
       "name": "Greater Mana Potion",
@@ -1380,7 +1383,7 @@
         "Jagna's Balms",
         "Jagna's Balms"
       ],
-      "description": "A thick, red balm of Comfrey, Cranberry and Fern Flower, made to Jagna's recipe. It knits even the deepest wounds: heals 70% of max HP."
+      "description": "A thick, red balm of Comfrey, Cranberry and Fern Flower, made to Jagna's recipe. It knits even the deepest wounds: heals 70% of max HP. In a fight 35% comes back at once and the rest over the next three moves."
     },
     "fern-brew": {
       "name": "Fern Flower Draught",
@@ -1407,7 +1410,7 @@
         "Great Healing Balms",
         "Great Healing Balms"
       ],
-      "description": "A thick, crimson balm of Comfrey and Adder's-tongue. It knits even the deepest wounds: heals 85% of max HP."
+      "description": "A thick, crimson balm of Comfrey and Adder's-tongue. It knits even the deepest wounds: heals 85% of max HP. In a fight 35% comes back at once and the rest over the next three moves."
     },
     "bison-hide-brew": {
       "name": "Bison Hide Brew",
