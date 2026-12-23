@@ -122,17 +122,26 @@ async function changes(people, content) {
     if (gives === 'game' && engine.spreadBefore(now, content)) now.points = {};
     if (gives === 'game' && engine.freePoints(now, content) > 0) now.points = engine.autoDistribute(now, content);
     const values = (one, with_, game) => with_.combatValues(one, equipped, game);
-    const [was, is] = [values(own, live, old), values(now, engine, content)];
-    const blow = (one) => one.damage * (1 + one.crit * (one.critPower ?? 0.5)) * one.speed;
-    const seconds = { warrior: 'endurance', archer: 'perception', mage: 'wisdom', cleric: 'wisdom', shadow: 'perception' };
-    const found = { speed: is.speed / was.speed - 1, hp: is.maxHp / was.maxHp - 1, blow: blow(is) / blow(was) - 1, gives, none: (own.points[seconds[own.classId]] ?? 0) === 0, points: Object.values(own.points).reduce((sum, one) => sum + one, 0) };
-    for (const key of [own.classId, `${own.classId}|${gives}`]) groups.set(key, [...(groups.get(key) ?? []), found]);
+    // By the game's advice: all the points given anew.
+    const best = { ...now, points: {} };
+    best.points = engine.autoDistribute(best, content);
+    const [was, is, by] = [values(own, live, old), values(now, engine, content), values(best, engine, content)];
+    const crit = (one) => 1 + one.crit * (one.critPower ?? 0.5);
+    const blow = (one) => one.damage * crit(one) * one.speed;
+    const stage = (() => { let at = 0; for (let form = own.evolution ? content.evolutionsById[own.evolution] : null; form; form = form.from ? content.evolutionsById[form.from] : null) at += 1; return at; })();
+    const all = Math.max(1, Object.values(own.points).reduce((sum, one) => sum + one, 0));
+    const found = { hp: is.maxHp / was.maxHp - 1, blow: blow(is) / blow(was) - 1, speed: is.speed / was.speed - 1, damage: is.damage / was.damage - 1, crit: crit(is) / crit(was) - 1, armor: (1 - was.reduction) / (1 - is.reduction) - 1, magic: (1 - was.magicResist) / (1 - is.magicResist) - 1, bestHp: by.maxHp / was.maxHp - 1, bestBlow: blow(by) / blow(was) - 1, bestSpeed: by.speed / was.speed - 1, points: Object.fromEntries(content.statIds.map((stat) => [stat, (own.points[stat] ?? 0) / all])), level: own.level };
+    const band = own.level < 25 ? 'poniżej 25' : stage === 0 ? '25+' : stage;
+    for (const key of [own.classId, `${own.classId}|${band}`, `${own.classId}|${gives}`, ...(own.evolution ? [`${own.evolution}`] : [])]) groups.set(key, [...(groups.get(key) ?? []), found]);
   }
   for (const [key, list] of groups) {
     if (list.length < 3) continue;
     const share = (test) => { const count = list.filter(test).length; return count > 0 && count < 3 ? 'under 3' : count; };
     const mid = (pick) => round(middle(list.map(pick)), 3);
-    console.log(`CH ${JSON.stringify({ group: key, n: list.length, slower3: share((one) => one.speed < -0.03), slower10: share((one) => one.speed < -0.1), speed: mid((one) => one.speed), hp: mid((one) => one.hp), hp5: share((one) => one.hp < -0.05), blow: mid((one) => one.blow), blow5: share((one) => one.blow < -0.05), blow10: share((one) => one.blow < -0.1), none: share((one) => one.none) })}`);
+    const loses = (one) => one.hp < -0.05 || one.blow < -0.05;
+    const losers = list.filter(loses);
+    const mean = (these, pick) => round(these.reduce((sum, one) => sum + pick(one), 0) / these.length, 2);
+    console.log(`CH ${JSON.stringify({ group: key, n: list.length, hp: mid((one) => one.hp), blow: mid((one) => one.blow), speed: mid((one) => one.speed), damage: mid((one) => one.damage), crit: mid((one) => one.crit), armor: mid((one) => one.armor), magic: mid((one) => one.magic), best: [mid((one) => one.bestHp), mid((one) => one.bestBlow), mid((one) => one.bestSpeed)], loses: share(loses), losesHp: share((one) => one.hp < -0.05), losesBlow: share((one) => one.blow < -0.05), slower: share((one) => one.speed < -0.03), still: share((one) => loses(one) && (one.bestHp < -0.02 || one.bestBlow < -0.02)), ...(losers.length >= 3 && { points: Object.fromEntries(content.statIds.map((stat) => [stat, mean(losers, (one) => one.points[stat])]).filter(([, value]) => value >= 0.03)) }), ...(list.length - losers.length >= 3 && { others: Object.fromEntries(content.statIds.map((stat) => [stat, mean(list.filter((one) => !loses(one)), (one) => one.points[stat])]).filter(([, value]) => value >= 0.03)) }) })}`);
   }
 }
 const middle = (values, part = 0.5) => [...values].sort((a, b) => a - b)[Math.min(values.length - 1, Math.floor(part * values.length))];
