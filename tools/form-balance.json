@@ -128,81 +128,344 @@
    "set": {}
   },
   {
-   "name": "W3.3",
-   "set": {
-    "classes.0.statGives.endurance.armor": 3.3
-   }
-  },
-  {
-   "name": "W3_",
-   "set": {
-    "classes.0.statGives.endurance.armor": 3
-   }
-  },
-  {
-   "name": "S.85",
-   "set": {
-    "classes.1.statGives.dexterity.speed": 0.85
-   }
-  },
-  {
-   "name": "K11",
-   "set": {
-    "classes.3.perClassLevel.hp": 11
-   }
-  },
-  {
-   "name": "W3.3_S.85_K11",
+   "name": "P1",
    "set": {
     "classes.0.statGives.endurance.armor": 3.3,
-    "classes.1.statGives.dexterity.speed": 0.85,
-    "classes.3.perClassLevel.hp": 11
-   }
-  },
-  {
-   "name": "W3_S.8_K11",
-   "set": {
-    "classes.0.statGives.endurance.armor": 3,
-    "classes.1.statGives.dexterity.speed": 0.8,
-    "classes.3.perClassLevel.hp": 11
-   }
-  },
-  {
-   "name": "W3.3_crit1.6_K11",
-   "set": {
-    "classes.0.statGives.endurance.armor": 3.3,
-    "classes.1.statGives.perception.crit": 1.6,
-    "classes.1.statGives.perception.critPower": 0.8,
-    "classes.3.perClassLevel.hp": 11
-   }
-  },
-  {
-   "name": "W3_crit1.5_K11",
-   "set": {
-    "classes.0.statGives.endurance.armor": 3,
-    "classes.1.statGives.perception.crit": 1.5,
-    "classes.1.statGives.perception.critPower": 0.7,
-    "classes.3.perClassLevel.hp": 11
-   }
-  },
-  {
-   "name": "W3.3_S.85_K10",
-   "set": {
-    "classes.0.statGives.endurance.armor": 3.3,
-    "classes.1.statGives.dexterity.speed": 0.85
-   }
-  },
-  {
-   "name": "W3.3_S.8_K11_M4",
-   "set": {
-    "classes.0.statGives.endurance.armor": 3.3,
-    "classes.1.statGives.dexterity.speed": 0.8,
+    "classes.1.statGives.dexterity.speed": 0.84,
     "classes.3.perClassLevel.hp": 11,
-    "classes.2.perClassLevel.hp": 4
+    "classes.4.statDamage": [
+     [
+      1,
+      0.09
+     ],
+     [
+      12,
+      0.095
+     ],
+     [
+      16,
+      0.1
+     ],
+     [
+      20,
+      0.106
+     ],
+     [
+      25,
+      0.1123
+     ],
+     [
+      30,
+      0.1084
+     ],
+     [
+      35,
+      0.1026
+     ],
+     [
+      40,
+      0.0949
+     ],
+     [
+      44,
+      0.0881
+     ],
+     [
+      48,
+      0.0855
+     ],
+     [
+      50,
+      0.082
+     ],
+     [
+      100,
+      0.082
+     ],
+     [
+      200,
+      0.0825
+     ],
+     [
+      300,
+      0.083
+     ],
+     [
+      400,
+      0.0835
+     ],
+     [
+      500,
+      0.084
+     ]
+    ],
+    "classes.0.statDamage": [
+     [
+      1,
+      0.11
+     ],
+     [
+      12,
+      0.12
+     ],
+     [
+      16,
+      0.135
+     ],
+     [
+      20,
+      0.15
+     ],
+     [
+      25,
+      0.1346
+     ],
+     [
+      30,
+      0.1132
+     ],
+     [
+      35,
+      0.1053
+     ],
+     [
+      40,
+      0.1013
+     ],
+     [
+      44,
+      0.1017
+     ],
+     [
+      48,
+      0.1084
+     ],
+     [
+      50,
+      0.1092
+     ],
+     [
+      70,
+      0.1184
+     ],
+     [
+      100,
+      0.1344
+     ],
+     [
+      150,
+      0.1564
+     ],
+     [
+      200,
+      0.1808
+     ],
+     [
+      250,
+      0.2016
+     ],
+     [
+      300,
+      0.2224
+     ],
+     [
+      350,
+      0.2272
+     ],
+     [
+      400,
+      0.2296
+     ],
+     [
+      500,
+      0.2328
+     ]
+    ]
+   }
+  },
+  {
+   "name": "P2",
+   "set": {
+    "classes.0.statGives.endurance.armor": 3.3,
+    "classes.1.statGives.dexterity.speed": 0.85
+   }
+  },
+  {
+   "name": "P3",
+   "set": {
+    "classes.0.statGives.endurance.armor": 3.4,
+    "classes.1.statGives.dexterity.speed": 0.84,
+    "classes.3.perClassLevel.hp": 11,
+    "classes.4.statDamage": [
+     [
+      1,
+      0.09
+     ],
+     [
+      12,
+      0.095
+     ],
+     [
+      16,
+      0.1
+     ],
+     [
+      20,
+      0.106
+     ],
+     [
+      25,
+      0.1112
+     ],
+     [
+      30,
+      0.1073
+     ],
+     [
+      35,
+      0.1016
+     ],
+     [
+      40,
+      0.0939
+     ],
+     [
+      44,
+      0.0872
+     ],
+     [
+      48,
+      0.0855
+     ],
+     [
+      50,
+      0.082
+     ],
+     [
+      100,
+      0.082
+     ],
+     [
+      200,
+      0.0825
+     ],
+     [
+      300,
+      0.083
+     ],
+     [
+      400,
+      0.0835
+     ],
+     [
+      500,
+      0.084
+     ]
+    ],
+    "classes.2.statDamage": [
+     [
+      1,
+      0.52
+     ],
+     [
+      5,
+      0.47
+     ],
+     [
+      8,
+      0.375
+     ],
+     [
+      10,
+      0.32
+     ],
+     [
+      12,
+      0.275
+     ],
+     [
+      14,
+      0.239
+     ],
+     [
+      16,
+      0.21
+     ],
+     [
+      18,
+      0.187
+     ],
+     [
+      20,
+      0.1685
+     ],
+     [
+      22,
+      0.1533
+     ],
+     [
+      25,
+      0.1343
+     ],
+     [
+      30,
+      0.1127
+     ],
+     [
+      35,
+      0.0972
+     ],
+     [
+      40,
+      0.086
+     ],
+     [
+      44,
+      0.0788
+     ],
+     [
+      48,
+      0.0744
+     ],
+     [
+      50,
+      0.0716
+     ],
+     [
+      100,
+      0.0735
+     ],
+     [
+      150,
+      0.076
+     ],
+     [
+      200,
+      0.084
+     ],
+     [
+      250,
+      0.089
+     ],
+     [
+      300,
+      0.092
+     ],
+     [
+      400,
+      0.093
+     ],
+     [
+      500,
+      0.094
+     ]
+    ]
    }
   }
  ],
  "places": [
-  "duels"
+  "duels",
+  "lone",
+  "team"
  ]
 }

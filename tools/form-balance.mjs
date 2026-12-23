@@ -9,7 +9,8 @@
 //                fifth, where hardly anyone is, those of the third grown to
 //                class levels of theirs, their gear with them;
 //   ROSTER=model the realistic players of tools/difficulty-sim.mjs;
-//   SALT         other fights with the same characters.
+//   SALT         other fights with the same characters (low…: the classes at
+//                levels 2–24, the model's players only).
 // tools/form-balance.json: `bosses`, the Brama's by their kinds with how
 // often each comes; `variants`, each { name, spreads, blow, times, set }:
 // the suggested spread by form („S7V3”) or by class before its evolution
@@ -334,7 +335,8 @@ async function run(jobs) {
 
 // --- The characters ---------------------------------------------------------------
 
-const LEVELS = { 0: [26, 30, 34, 38, 43, 48], 1: [55, 66, 80], 2: [93, 118, 150], 3: [178, 215, 262], 4: [285, 310, 340], 5: [362, 395, 430] };
+// SALT=low…: the first levels in place of those before the evolution.
+const LEVELS = { 0: SALT.startsWith('low') ? [2, 4, 6, 9, 12, 15, 18, 21, 24] : [26, 30, 34, 38, 43, 48], 1: [55, 66, 80], 2: [93, 118, 150], 3: [178, 215, 262], 4: [285, 310, 340], 5: [362, 395, 430] };
 const CLASS_LEVELS = { 4: [306, 325, 350, 385], 5: [406, 430, 460, 495] };
 // The model's level at a class level, between its points.
 const PACE = Array.from({ length: 50 }, (_, step) => (step + 1) * 10).map((level) => [typicalCharacter('mage', level, plain).character.classLevel, level]);
