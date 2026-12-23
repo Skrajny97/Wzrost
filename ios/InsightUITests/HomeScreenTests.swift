@@ -35,16 +35,21 @@ final class HomeScreenTests: XCTestCase {
         Host.call("network on")
         safari.launch()
         safari.open(URL(string: "https://127.0.0.1:8788/")!)
-        Thread.sleep(forTimeInterval: 12)
+        _ = safari.staticTexts["[ SYSTEM ]"].firstMatch.waitForExistence(timeout: 90)
+        Thread.sleep(forTimeInterval: 5)
+        // A tip of the newer Safari lies over its menu.
+        let tip = safari.buttons["xmark.circle.fill"].firstMatch
+        if tip.waitForExistence(timeout: 5) { tip.tap() }
         Host.call("shot ekran-1-safari")
         do { try tap(["ShareButton", "Udostępnij"], in: safari, turns: 3) } catch {
             // A newer Safari keeps it in the menu beside the address.
             try tap(["MoreMenuButton", "PageFormatMenuButton"], in: safari)
-            Thread.sleep(forTimeInterval: 2)
+            Thread.sleep(forTimeInterval: 3)
+            Host.call("shot ekran-1-menu")
             try tap(["Udostępnij", "ShareButton", "Udostępnij…"], in: safari)
         }
         Thread.sleep(forTimeInterval: 3)
-        try tap(["Do ekranu początkowego", "Dodaj do ekranu początkowego", "Add to Home Screen"], in: safari, scroll: true)
+        try tap(["Do ekranu głównego", "Dodaj do ekranu głównego", "Do ekranu początkowego"], in: safari, scroll: true)
         Thread.sleep(forTimeInterval: 3)
         Host.call("shot ekran-2-dodaj")
         try tap(["Dodaj", "Add"], in: safari)
@@ -57,7 +62,11 @@ final class HomeScreenTests: XCTestCase {
         }
         print("▶︎ icons: \(home.icons.allElementsBoundByIndex.map(\.label).filter { $0.contains("Insight") })")
         icon.tap()
-        Thread.sleep(forTimeInterval: 12)
+        let game = XCUIApplication(bundleIdentifier: "com.apple.webapp")
+        _ = game.staticTexts["[ SYSTEM ]"].firstMatch.waitForExistence(timeout: 90)
+        Thread.sleep(forTimeInterval: 5)
+        // Where the page itself begins: 0 under the clock, 59 or so below it.
+        print("▶︎ the page: \(game.webViews.firstMatch.exists ? "\(game.webViews.firstMatch.frame)" : "not found"), the screen: \(home.frame), the picture of the game: \(game.images.firstMatch.exists ? "\(game.images.firstMatch.frame)" : "-")")
         Host.call("shot ekran-3-gra")
     }
 }
