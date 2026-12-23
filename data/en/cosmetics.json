@@ -314,10 +314,14 @@
     "queue": {
       "name": "Longer Build Queue",
       "description": "The build queue in this character's Camp holds 2 more builds: 5 instead of 3. You can plan more builds at once."
+    },
+    "places": {
+      "name": "Longer Order Queue",
+      "description": "The queues of this character and its Avatars in the Professions hold more orders, more hours ahead."
     }
   },
   "texts": {
-    "lead": "Here you can spend System Points on items that change how you look, and in the Expansions tab on more room in your bag and the Account Chest, and on a longer build queue.",
+    "lead": "Here you can spend System Points on items that change how you look, and in the Expansions tab on more room in your bag and the Account Chest, and on longer queues: of builds in the Camp and of orders in the Professions.",
     "rules": [
       "An item belongs to the character who bought it, just like their System Points.",
       "The Limited tab holds the items you can buy only until the day shown. When there are none, the tab is hidden. An item you have bought stays with your character for good.",
@@ -332,7 +336,7 @@
       "After your first evolution, under the “Free” button in the Outfits tab, you can put on the look of your class from before the evolution or of any form your character has gone through. Bought outfits are under the “Paid” button. Only the look changes: the class name, stats and skills stay as they are.",
       "A character wears one look at a time: an outfit or a look from evolution. “Unequip” brings back the look of the current form.",
       "A Camp look changes the character's whole Camp, the look of its decorations too. You can bring back the usual look at any time in the Camp tab, or in the Camp itself, in the “Camp decorations” panel.",
-      "An expansion is bought once, for good. The Bigger Bag and the Longer Build Queue belong to the character who bought them, just like their System Points. The Bigger Account Chest serves every character on the account, and you can buy it from character level 20, when the Chest opens."
+      "An expansion is bought once, for good. The Bigger Bag, the Longer Build Queue and the Longer Order Queue belong to the character who bought them, just like their System Points. The Bigger Account Chest serves every character on the account, and you can buy it from character level 20, when the Chest opens."
     ]
   }
 }

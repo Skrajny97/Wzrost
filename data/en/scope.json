@@ -855,6 +855,7 @@
     "src/client/party-doing.js",
     "src/client/screens/ranking.js",
     "src/client/guild-apply.js",
+    "src/client/space-offers.js",
     "src/client/screens/shop.js",
     "src/client/screens/shop-points.js",
     "src/client/screens/trade.js",
