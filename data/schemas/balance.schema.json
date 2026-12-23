@@ -26,8 +26,7 @@
     "companions",
     "journal",
     "challenge",
-    "sideStats",
-    "potionWisdom"
+    "sideStats"
   ],
   "properties": {
     "combat": {
@@ -1741,17 +1740,6 @@
         "per": { "type": "integer", "minimum": 1 },
         "step": { "type": "number", "minimum": 0 },
         "cap": { "type": "number", "minimum": 0, "maximum": 1 }
-      }
-    },
-    "potionWisdom": {
-      "type": "object",
-      "description": "Mądrość wzmacnia mikstury leczenia i many (20.11.2026, autor: „Daj też boost jakiś dla statystyki Mądrość”): step więcej tego, co przywracają (udziału maks. HP albo maks. many), za każde pełne per punktów Mądrości, najwyżej cap. Działa wszędzie, gdzie postać pije takie mikstury: w walkach wypraw, wypraw Drużyny, Wież i innych, i przy piciu mikstury leczenia z plecaka (src/engine/formulas.js: potionBonus).",
-      "additionalProperties": false,
-      "required": ["per", "step", "cap"],
-      "properties": {
-        "per": { "type": "integer", "minimum": 1 },
-        "step": { "type": "number", "minimum": 0 },
-        "cap": { "type": "number", "minimum": 0, "maximum": 2 }
       }
     }
   }

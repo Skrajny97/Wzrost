@@ -47,10 +47,11 @@
       "recovery": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["base", "perWisdom"],
+        "required": ["base", "wisdom"],
+        "description": "Część brakującego HP, która wraca po wygranej walce na wyprawie, ponad wspólną (balance.hunt i balance.challenge): base zawsze, a wisdom mówi, jak Mądrość klasy daje część reszty: wisdom × M / (M + K poziomu), więc nigdy całość (recoveryShare w src/engine/formulas.js).",
         "properties": {
           "base": { "type": "number", "minimum": 0, "maximum": 1 },
-          "perWisdom": { "type": "number", "minimum": 0, "maximum": 0.05 }
+          "wisdom": { "type": "number", "minimum": 0, "maximum": 1 }
         }
       },
       "statDamage": {

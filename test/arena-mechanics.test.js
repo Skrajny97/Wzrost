@@ -124,9 +124,9 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     assert.deepEqual(['harpoon', 'soul-harvest', 'last-harvest', 'divine-healing'].map((id) => skill(id).cooldown), [4, 2, 2, 18]);
     assert.equal(skill('divine-healing').once, undefined);
     assert.equal(content.evolutionsById.thunderer.trait.params.slow, 0.2);
-    assert.deepEqual(['elder-druid', 'wilds-father'].map((id) => content.evolutionsById[id].trait.params.wisdomPower), [false, false]);
-    // The other Druids keep Wisdom in their summons' blows.
-    assert.deepEqual(['druid', 'archdruid'].map((id) => content.evolutionsById[id].trait.params.wisdomPower), [undefined, undefined]);
+    // Since 23.12.2026 Mądrość strengthens the summons of the whole line one
+    // way, by the mana they are called out of, so its traits say no more of it.
+    for (const id of ['druid', 'archdruid', 'elder-druid', 'wilds-father']) assert.equal(content.evolutionsById[id].trait.params.wisdomPer, undefined, id);
   });
 
   test('each changed skill and trait says the new rule, in Polish and in English', () => {
@@ -162,9 +162,12 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     }
     assert.match(content.evolutionsById.thunderer.trait.text, /traci wtedy 20% szybkości/);
     assert.match(english.evolutions.thunderer.trait.text, /loses 20% speed/);
-    for (const [id, points] of [['elder-druid', 20], ['wilds-father', 15]]) {
-      assert.match(content.evolutionsById[id].trait.text, new RegExp(`Każde ${points} punktów Mądrości daje przywołańcom jeszcze 1% HP\\.`), id);
-      assert.match(english.evolutions[id].trait.text, new RegExp(`Every ${points} points of Wisdom give the summons another 1% HP\\.`), id);
+    for (const id of ['elder-druid', 'wilds-father']) {
+      const { text, params } = content.evolutionsById[id].trait;
+      const more = Math.round(params.summonHp * 100);
+      assert.ok(text.includes(`a przywołańce mają o ${more}% więcej HP i zadają o`), id);
+      assert.ok(english.evolutions[id].trait.text.includes(`summons have ${more}% more HP and deal`), id);
+      assert.ok(!text.includes('Mądroś'), id);
     }
   });
 
@@ -224,24 +227,26 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     assert.ok(healings.length >= 2, `${healings.length} healings`);
   });
 
-  test('the Pradruid\'s and the Ojciec Puszczy\'s Wisdom gives their summons more HP and no stronger blows (until 1271 B both)', () => {
-    // Twin fights against a sturdy boar, the summoner with 400 points more
-    // of Wisdom or not: the first summon's HP and its first blow.
+  test('the Pradruid\'s and the Ojciec Puszczy\'s summons stand by the summoner\'s mana and strike by its blows, and Mądrość on its own adds nothing on top', () => {
+    // Twin fights against a sturdy boar: the first summon's HP and its first
+    // blow. Mądrość gives the mana and the damage scale (combatant.js); until
+    // 23.12.2026 it gave these two forms' summons HP a second time as well.
     const first = (unit) => {
       const result = fight('madrosc', [unit], [sturdy('boar', unit.level, 'e0')], 30);
       const up = result.events.find((event) => event.kind === 'summon' && event.state === 'up');
       const blow = result.events.find((event) => event.actor === 'a0' && BLOWS.includes(event.kind) && content.skillsById[event.skill]?.kind === 'summon');
       return { hp: up.summonHp, blow: blow.damage };
     };
-    // The trait as it was: Wisdom in the blows too.
-    const before = (unit) => ({ ...unit, feat: { ...unit.feat, wisdomPower: undefined } });
     for (const evolutionId of ['elder-druid', 'wilds-father']) {
       const unit = form(evolutionId);
-      const wiser = { ...unit, wisdom: unit.wisdom + 400 };
-      const [plain, wise] = [first(unit), first(wiser)];
-      assert.ok(wise.hp > plain.hp, evolutionId);
-      assert.equal(wise.blow, plain.blow, evolutionId);
-      assert.ok(first(before(wiser)).blow > first(before(unit)).blow, evolutionId);
+      const plain = first(unit);
+      const deeper = first({ ...unit, maxMana: unit.maxMana * 1.2, mana: unit.maxMana * 1.2 });
+      assert.ok(deeper.hp > plain.hp, evolutionId);
+      assert.equal(deeper.blow, plain.blow, evolutionId);
+      const harder = first({ ...unit, damageScale: unit.damageScale * 1.2 });
+      assert.equal(harder.hp, plain.hp, evolutionId);
+      assert.ok(harder.blow > plain.blow, evolutionId);
+      assert.deepEqual(first({ ...unit, wisdom: unit.wisdom + 400 }), plain, evolutionId);
     }
   });
 });

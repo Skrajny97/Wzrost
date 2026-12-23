@@ -488,7 +488,7 @@ function checkReferences(data) {
     strike: ['power'],
     sweep: ['power'],
     // A heal waits for someone missing what it gives (#414), with no mark.
-    heal: ['heal', 'wisdomPerHp'],
+    heal: ['heal'],
     guard: ['below', 'heal', 'armor', 'turns'],
     buff: ['armor', 'resist', 'damage'],
     coat: ['dotEffect', 'dotChance', 'dotPower', 'dotTicks'],

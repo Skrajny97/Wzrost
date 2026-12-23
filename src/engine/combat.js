@@ -142,8 +142,7 @@
 //
 // The Arena through its mechanics (1271 B) adds a verdict that strikes a
 // lone foe at any HP (`loneAny`), a cloud's stronger blow at a lone foe
-// (`single`, as a sweep's) and summons whose Wisdom bonus is HP only (a
-// trait's `wisdomPower` false); in a players' duel every blow hits weaker
+// (`single`, as a sweep's); in a players' duel every blow hits weaker
 // (a unit's `blow`, #469), and what a shield took counts as dealt (`dealt`,
 // the duel's judge).
 //
@@ -416,7 +415,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // gives nothing once the fade has reached nothing, so it is not used
   // then (#414: no skill used where it does nothing); its other numbers
   // only say how it works.
-  const fadingKeys = new Set(['heal', 'hot', 'hotTurns', 'regen', 'party', 'wisdomPerHp', 'cleanse', 'turns', 'words', 'below', 'partyShield', 'retort', 'slow', 'guard', 'pool', 'ratio', 'reflect', 'burn', 'burnTicks', 'frost', 'shock', 'shockLabel', 'miracle']);
+  const fadingKeys = new Set(['heal', 'hot', 'hotTurns', 'regen', 'party', 'cleanse', 'turns', 'words', 'below', 'partyShield', 'retort', 'slow', 'guard', 'pool', 'ratio', 'reflect', 'burn', 'burnTicks', 'frost', 'shock', 'shockLabel', 'miracle']);
   const fadedAway = (/** @type {Record<string, any>} */ skill) =>
     faded() === 0 && (skill.kind === 'heal' || skill.kind === 'shield' || skill.kind === 'stance') && Object.keys(skill.params ?? {}).every((key) => fadingKeys.has(key));
   // Głębokie rany (#532, a Rdzeń's trait): every heal of a unit, of any
@@ -618,7 +617,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // `cures` (an antidote for Zatrucie, the burn brew for Oparzenie), each
   // once a fight. Gives whether it drank. A healing or mana potion restores
   // its share of the maximum HP or mana, a share more with the unit's
-  // Mądrość (`potionBonus`, balance.potionWisdom).
+  // Mądrość (`potionBonus`, combatant.js).
   const drink = (/** @type {Unit} */ unit, /** @type {string} */ kind, /** @type {number} */ t, /** @type {string | null} */ cures = null) => {
     const potion = kind === 'cure' ? unit.potions?.cure?.[/** @type {string} */ (cures)] : unit.potions?.[kind];
     const once = kind === 'cure' ? `${unit.id}:cure:${cures}` : `${unit.id}:${kind}`;
@@ -1270,14 +1269,13 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // weakness.
   const weakestOf = (/** @type {Unit} */ target, /** @type {string[]} */ elements) =>
     elements.reduce((/** @type {string} */ best, /** @type {string} */ each) => ((target.weak?.[each] ?? 0) > (target.weak?.[best] ?? 0) ? each : best));
-  // What a heal skill (`p`, its params) of `healer` gives `member` at once:
-  // its share of the member's HP and a HP for each so much of the healer's
-  // Wisdom. A caretaker's trait (Opiekun, Łaska…) no longer makes it more:
+  // What a heal skill (`p`, its params, with what the healer's Mądrość adds:
+  // wiseParams) gives `member` at once: its share of the member's HP. A
+  // caretaker's trait (Opiekun, Łaska…) no longer makes it more:
   // the skill's own numbers say what it heals (#414, the author,
   // 16.12.2026: „To nie mają być mnożniki jakieś tylko inne wartości i
   // sposób działania”).
-  const healMeant = (/** @type {Unit} */ healer, /** @type {Unit} */ member, /** @type {Record<string, any>} */ p) =>
-    p.heal * member.maxHp + (p.wisdomPerHp ? (healer.wisdom ?? 0) / p.wisdomPerHp : 0);
+  const healMeant = (/** @type {Unit} */ member, /** @type {Record<string, any>} */ p) => p.heal * member.maxHp;
   // Whether `member` needs a heal of `meant` HP: it misses at least that
   // much (nothing lost past full HP, #414), or it is down to
   // balance.combat.healDanger of its HP, so that a big heal does not wait
@@ -2434,7 +2432,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         const caretaker = evolving && actor.feat?.kind === 'caretaker';
         const party = p.party ? units.filter((unit) => unit.side === actor.side && unit.hp > 0) : [actor];
         for (const member of party) {
-          const meant = healMeant(actor, member, p);
+          const meant = healMeant(member, p);
           const amount = mend(member, meant);
           overheal(actor, member, meant, amount);
           const own = member === actor;
@@ -2526,25 +2524,22 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       } else if (skill.kind === 'summon') {
         // Moc puszczy: summons with more HP and stronger blows.
         const grove = evolving && (actor.feat?.kind === 'arcana' || actor.feat?.summonPower) ? actor.feat : null;
-        // Korzenie świata: every `wisdomPer` points of Wisdom give the summons
-        // one percent more HP and power; with the trait's `wisdomPower` false
-        // (the Pradruid's and the Ojciec Puszczy's since 1271 B) more HP only:
-        // their blows grow with the Druid's Intelekt as anyone's do, and
-        // Wisdom no longer adds to them without a limit.
-        const wise = grove?.wisdomPer ? (actor.wisdom ?? 0) / grove.wisdomPer / 100 : 0;
         // In a players' duel (the Arena, the guild wars) a summon has its
         // whole HP, and the blows on it strike whole (summonTakes, #491), so
         // it takes as many blows there as anywhere (1271 B, 1495 A).
         const hpBase = actor.maxHp;
         // The Arkanista's line calls its summons out of mana (934 A, 935 A):
-        // their HP is a share of the summoner's maximum mana, not its HP.
+        // their HP is a share of the summoner's maximum mana, not its HP, so
+        // Mądrość strengthens them by the mana it gives, and only so (until
+        // 23.12.2026 the Pradruid's and the Ojciec Puszczy's took it twice:
+        // 1% more HP for every 20 or 15 points on top).
         const pool = p.hpFrom === 'mana' ? (actor.maxMana ?? 0) : hpBase;
         // The Druid's line (24.11.2026): each summon has a share of the
         // summoner's maximum HP on top (its trait's `summonLife`), so it
         // grows with the Druid's level and Witalność too, not only with its
         // mana.
         const life = grove?.summonLife ? hpBase * grove.summonLife : 0;
-        const stronger = 1 + (grove?.summonPower ?? 0) + (grove?.wisdomPower === false ? 0 : wise);
+        const stronger = 1 + (grove?.summonPower ?? 0);
         // The slime's poison: a share of the summoner's average blow a move.
         const raw = ((actor.weapon.min + actor.weapon.max) / 2) * actor.damageScale;
         // Zew zwierząt and Gaj wieków call a pack at once (`pack`,
@@ -2554,7 +2549,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         // only with room for the whole pack (above).
         const members = p.pack ? p.pack.map((/** @type {Record<string, any>} */ one) => ({ ...p, ...one })) : [p];
         const called = members.map((/** @type {Record<string, any>} */ m, /** @type {number} */ index) => {
-          const hp = Math.max(1, Math.round((pool * m.hp * (1 + (grove?.summonHp ?? 0) + wise) + life) * summonHpShare));
+          const hp = Math.max(1, Math.round((pool * m.hp * (1 + (grove?.summonHp ?? 0)) + life) * summonHpShare));
           const name = m.summonName;
           const order = p.pack ? index + 1 : 0;
           const summon = {

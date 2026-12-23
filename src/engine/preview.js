@@ -56,11 +56,13 @@ export function combatValues(character, equipped, content) {
     maxHp: unit.maxHp,
     mana: unit.maxMana,
     regen: regenPerMinute(unit.maxHp, totals.vitality, content),
-    recovery: unit.recovery,
+    // Never over the whole of the missing HP, as in the fights (hunt.js): a
+    // Kleryk's Mądrość gives more than that from about level 60, and neither
+    // the Statystyki nor an item's verdict may count what gives nothing.
+    recovery: Math.min(1, unit.recovery),
     // The evolution skills' strength from the evolution's stat (986 B).
     skillPower: unit.skillPower ?? 1,
-    // The share more the healing and mana potions restore, from Mądrość
-    // (balance.potionWisdom).
+    // The share more the healing and mana potions restore, from Mądrość.
     potions: unit.potionBonus ?? 0,
     // The Odporność na magię (#193) as the share of magic damage it takes
     // away.
@@ -305,7 +307,7 @@ export function bestGear(judgeOf, worn, candidates, slots) {
 // its sources as the armour's, and the share less of an element's damage a
 // trait shelters from, what its side stats give (side-stats.js, 1218), with the rule's numbers, and how
 // much more its healing and mana potions restore with its Mądrość
-// (balance.potionWisdom), with the rule's numbers too.
+// (combatant.js).
 /**
  * @param {Character} character
  * @param {Item[]} equipped
@@ -402,7 +404,7 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
     // What a point gives here is what it gives in a fight at this level,
     // where a stat the character does not live by counts for a share.
     side: { ...side, rule: { ...balance.sideStats, strengthHp: balance.sideStats.strengthHp * others, intellectResist: balance.sideStats.intellectResist * others } },
-    potions: { bonus: unit.potionBonus ?? 0, wisdom: Math.round(totals.wisdom), rule: balance.potionWisdom ?? null },
+    potions: { bonus: unit.potionBonus ?? 0 },
   };
 }
 
@@ -432,7 +434,7 @@ function elementValues(unit, level, content) {
 // its shares more of the explorations' resources (`resources`, Siła's) and
 // of the professions' XP (`professionXp`, Intelekt's); its HP is among the
 // combat values. Mądrość also the share more its healing and mana potions
-// restore (`potions`, balance.potionWisdom).
+// restore (`potions`).
 // With `only`, those stats alone.
 /**
  * @param {Character} character

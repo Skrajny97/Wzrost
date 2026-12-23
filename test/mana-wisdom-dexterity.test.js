@@ -5,9 +5,10 @@
 // maximum mana, a summon priced in a share of it twice that share; the
 // players' duels pay the same since 1495 A (until then as before:
 // balance.skills.duelManaCost). Mądrość
-// strengthens the healing and mana potions, 1% for every 20 points, at
-// most 50% (balance.potionWisdom), in every fight, in the threat and from
-// the bag, and the stats screen says so. A point of Zręczność gives 3 of
+// strengthens the healing and mana potions, in every fight, in the threat
+// and from the bag, and the stats screen says so: by the same share as the
+// blows, the heals and the shields since 23.12.2026 (statForce; until then
+// 1% for every 20 points, at most 50%). A point of Zręczność gives 3 of
 // dodge rating instead of 2, and the creatures keep 2
 // (balance.monsters.dodgePerDexterity).
 
@@ -21,8 +22,8 @@ import {
   faintChances,
   monsterCombatant,
   playerCombatant,
-  potionBonus,
   simulateFight,
+  statForce,
   statShares,
 } from '../src/engine/index.js';
 import { typicalCharacter } from '../tools/simulate.mjs';
@@ -44,29 +45,28 @@ const drunk = (result, effect) => result.events.find((event) => event.kind === '
 
 describe('Mana ×2, Mądrość and Zręczność (20.11.2026)', () => {
   test('the numbers in the data', () => {
-    const { skills, potionWisdom, combat, monsters } = content.balance;
+    const { skills, combat, monsters } = content.balance;
     assert.deepEqual(skills.manaCost, { base: 1, share: 0.06, manaShareFactor: 2 });
     assert.equal(skills.duelManaCost, undefined);
-    assert.deepEqual(potionWisdom, { per: 20, step: 0.01, cap: 0.5 });
     assert.equal(combat.dodgePerDexterity, 3);
     assert.equal(combat.dodgeCap, 0.3);
     assert.equal(monsters.dodgePerDexterity, 2);
   });
 
-  test('Mądrość: 1% more of what the potions restore for every whole 20 points, at most 50%', () => {
-    const at = (wisdom) => potionBonus(wisdom, content.balance);
-    assert.deepEqual([at(0), at(19), at(20), at(39), at(245), at(999), at(1000), at(5000)], [0, 0, 0.01, 0.01, 0.12, 0.49, 0.5, 0.5]);
-    assert.equal(potionBonus(500, { ...content.balance, potionWisdom: undefined }), 0);
+  test('Mądrość: the potions restore more by the very share its blows get, each point as the one before', () => {
+    const at = (wisdom) => unitOf(wise(wisdom));
+    const [none, some, more] = [at(0), at(200), at(400)];
+    for (const unit of [none, some, more]) assert.ok(Math.abs((unit.potionBonus ?? 0) - statForce(unit.wisdom, 12, content.balance)) < 1e-4);
+    assert.ok(Math.abs(more.potionBonus - 2 * some.potionBonus + (none.potionBonus ?? 0)) < 2e-4);
+    assert.ok(Math.abs((1 + some.potionBonus) / (1 + (none.potionBonus ?? 0)) - some.damageScale / none.damageScale) < 1e-4);
   });
 
   test('a healing potion heals and a mana potion restores a share more with Mądrość, in the fight', () => {
     const heal = { id: 'lesser-healing', accusative: 'Mniejszą miksturę leczenia', amount: 0.2, below: 0.4 };
     const plain = unitOf(wise(0), 0.6);
     const sage = unitOf(wise(400), 0.6);
-    assert.equal(plain.potionBonus, undefined);
-    assert.equal(sage.potionBonus, potionBonus(sage.wisdom, content.balance));
-    assert.ok(sage.potionBonus >= 0.2);
-    assert.equal(drunk(fight('lecz', { ...plain, potions: { heal } }), 'heal').amount, Math.round(0.2 * plain.maxHp));
+    assert.ok(sage.potionBonus > (plain.potionBonus ?? 0) + 0.1);
+    assert.equal(drunk(fight('lecz', { ...plain, potions: { heal } }), 'heal').amount, Math.round(0.2 * (1 + (plain.potionBonus ?? 0)) * plain.maxHp));
     assert.equal(drunk(fight('lecz', { ...sage, potions: { heal } }), 'heal').amount, Math.round(0.2 * (1 + sage.potionBonus) * sage.maxHp));
     // A mana potion when Potężny cios lacks mana, as much more.
     const mana = { id: 'lesser-mana', accusative: 'Mniejszą miksturę many', amount: 0.3 };
@@ -83,22 +83,21 @@ describe('Mana ×2, Mądrość and Zręczność (20.11.2026)', () => {
     const areaId = 'viper-heaps';
     const healing = { count: 3, amount: 0.2, below: 0.4, potions: { 'lesser-healing': 3 } };
     const input = { character, equipped, areaId, healing };
-    // The same character in a game whose Mądrość gives the potions nothing.
-    const { potionWisdom: _, ...balance } = content.balance;
-    const weak = faintChances(input, { ...content, balance });
-    const strong = faintChances(input, content);
+    // The same character and potions a Bractwo's Zielnik makes stronger.
+    const weak = faintChances(input, content);
+    const strong = faintChances({ ...input, character: { ...character, potionPower: 0.6 } }, content);
     assert.ok(Object.keys(strong).every((minutes) => strong[minutes] <= weak[minutes] + 1e-12));
     assert.ok(Object.keys(strong).some((minutes) => strong[minutes] < weak[minutes]), JSON.stringify([weak, strong]));
   });
 
-  test('Postać › Statystyki: what Mądrość gives the potions, with the rule', () => {
+  test('Postać › Statystyki: what Mądrość gives the potions', () => {
     const { character, equipped } = wise(400);
     const shares = statShares(character, equipped, content);
     const unit = unitOf({ character, equipped });
     assert.equal(shares.wisdom.potions, unit.potionBonus);
     for (const stat of content.statIds.filter((id) => id !== 'wisdom')) assert.equal(shares[stat].potions, undefined, stat);
     const extra = extraValues(character, equipped, content);
-    assert.deepEqual(extra.potions, { bonus: unit.potionBonus, wisdom: Math.round(unit.wisdom), rule: content.balance.potionWisdom });
+    assert.deepEqual(extra.potions, { bonus: unit.potionBonus });
   });
 
   test('a skill costs its whole cost and 6%, a summon twice its share; in the players\' duels the same (1495 A)', () => {
