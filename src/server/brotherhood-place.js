@@ -13,9 +13,12 @@ import {
   CARGOES,
   aimRoom,
   answerTrouble,
+  areFriends,
   askCost,
   askHours,
   askOf,
+  atHand,
+  atTable,
   beginWork,
   brotherhoodStandingOf,
   buildable,
@@ -28,16 +31,19 @@ import {
   drivenBy,
   driverOf,
   explorationGold,
+  feastNear,
+  feastOn,
   feedHouse,
   forHouse,
   gatherRoom,
-  giveCare,
   giveBrew,
+  giveCare,
   giveMedicine,
   giveTo,
   goodOf,
   goodPrice,
   handsFor,
+  haveQuarrelled,
   haveSupper,
   hearTaught,
   heartFills,
@@ -46,9 +52,13 @@ import {
   houseNeeds,
   isAsAsked,
   isTired,
+  keepFeast,
   knownKeys,
   learnFrom,
+  leavesOf,
+  leavesReady,
   materialView,
+  matesFor,
   meetAsk,
   minutesAnHour,
   moveTo,
@@ -74,7 +84,9 @@ import {
   sitesMost,
   startPlace,
   storeHolds,
+  tableFood,
   takeIn,
+  takeLeaf,
   takeRoad,
   talkTo,
   talkers,
@@ -410,6 +422,16 @@ function roadsView(row, place) {
   };
 }
 
+// The feast of these days, or the one to come within a week: what the table
+// takes, and with whom it can be kept.
+function feastView(place, day) {
+  const game = content();
+  const near = feastNear(place, day, game);
+  if (!near || atTable(place)) return null;
+  const { feast } = near;
+  return { id: feast.id, ...game.brotherhoodWords.feasts[feast.id], in: near.in, left: near.left, food: tableFood(place, game), beside: Object.keys(place.people).filter((id) => atHand(place, id)), mates: feast.friends ? matesFor(place, game) : null };
+}
+
 // The place for the page: the huts with their rooms from the ground up, the
 // cellar apart, each with whom it works for, who works there and what is
 // ready; the people with where they are and how they would do elsewhere; the
@@ -499,6 +521,9 @@ export function placeView(player, place, now) {
     }),
     house: Object.fromEntries(HOUSE.map((store) => [store, { have: Math.floor(place.stores[store]), most: storeHolds(place, store, game), aDay: Math.round(need[store] * 10) / 10, helps: place.lack[store] === -1 }])),
     pantry: foodOf(row),
+    oak: { leaves: leavesOf(place, game), ready: leavesReady(place, game) },
+    feast: feastView(place, day),
+    evening: atTable(place) ? { ...place.feast, name: game.brotherhoodWords.feasts[place.feast.id].name } : null,
     trouble: troubleView(row, place),
     roads: roadsView(row, place),
     // What the glade goes without for each day somebody is away.
@@ -566,9 +591,24 @@ async function changePlace(context, change) {
   const body = await readJson(context.request);
   const db = context.env.DB;
   const read = await readPlace(db, row, context.now);
-  const { place, extra, checks = [], price = {}, gives = 0 } = await change(read.place, body, row, db);
-  await atomically(db, [...checks, ...payment(db, row, priceOf(row, price), gives), ...placeWrites(db, row, place, read.version)]);
+  const { place, extra, checks = [], price = {}, gives = 0, goods = [] } = await change(read.place, body, row, db, context.now);
+  await atomically(db, [...checks, ...payment(db, row, priceOf(row, price), gives), ...(goods.length > 0 ? [given(db, row, goods)] : []), ...placeWrites(db, row, place, read.version)]);
   return changed(context, session, place, extra);
+}
+
+// The write that puts goods with the character's own.
+function given(db, row, goods) {
+  const stores = {};
+  let gold = 0;
+  for (const { kind, key, count } of goods) {
+    if (kind === 'gold') gold += count;
+    else {
+      const store = (stores[STORES[kind]] ??= {});
+      store[key] = (store[key] ?? 0) + count;
+    }
+  }
+  const parts = Object.entries(stores).map(([column, amounts]) => addTo(column, amounts));
+  return db.prepare(`UPDATE characters SET version = version + 1, gold = gold + ?${parts.map((part) => part.sql).join('')} WHERE id = ?`).bind(gold, ...parts.flatMap((part) => part.binds), row.id);
 }
 
 // POST /api/brotherhoods/place/gather { room } or { all: true }: what is
@@ -617,21 +657,7 @@ export async function gatherPlace(context) {
     for (const good of taken.goods) got.push({ room: roomId, ...good });
   }
   if (got.length === 0 && told.length === 0) throw new ApiError(409, 'nothing_ready', 'Nie ma tu jeszcze nic do zebrania.');
-  const stores = {};
-  let gold = 0;
-  for (const { kind, key, count } of got) {
-    if (kind === 'gold') gold += count;
-    else {
-      const store = (stores[STORES[kind]] ??= {});
-      store[key] = (store[key] ?? 0) + count;
-    }
-  }
-  const parts = Object.entries(stores).map(([column, amounts]) => addTo(column, amounts));
-  await atomically(db, [
-    ...checks,
-    ...placeWrites(db, row, place, read.version),
-    db.prepare(`UPDATE characters SET version = version + 1, gold = gold + ?${parts.map((part) => part.sql).join('')} WHERE id = ?`).bind(gold, ...parts.flatMap((part) => part.binds), row.id),
-  ]);
+  await atomically(db, [...checks, ...placeWrites(db, row, place, read.version), given(db, row, got)]);
   return changed(context, session, place, { gathered: got.map((good) => ({ room: good.room, ...goodView(good) })), roads: told });
 }
 
@@ -860,4 +886,42 @@ export const careAtPlace = (context) =>
     const next = typeof body.room === 'string' && (body.person === null || isHere(place, body.person)) ? giveCare(place, body.room, body.person, content()) : null;
     if (!next) throw new ApiError(409, 'no_care', NOT_NOW);
     return { place: next, extra: { care: { room: body.room, person: body.person, text: body.person ? wordsOf(body.person).care : null } } };
+  });
+
+// GET /api/brotherhoods/place/oak: the oak's boughs with their privileges in
+// words and pictures, the same for everybody; which are taken comes with the
+// place.
+export async function getOak(context) {
+  const { player } = await requirePlayer(context);
+  requireHuts(player.row);
+  const { brotherhoodPlace, brotherhoodWords, settlement } = content();
+  const { leaves, joints, side } = brotherhoodPlace.oak;
+  const shared = leaves.filter((leaf) => leaf.brotherhood === 'joints');
+  return json({
+    side,
+    boughs: [...brotherhoodPlace.huts.map((hut) => hut.brotherhood), 'joints'].map((id) => ({
+      id,
+      name: settlement.brotherhoods.find((one) => one.id === id)?.short ?? null,
+      leaves: leaves.filter((leaf) => leaf.brotherhood === id).map(({ brotherhood, ...leaf }) => ({ ...leaf, ...brotherhoodWords.leaves[leaf.id], ...(id === 'joints' && { of: joints[shared.findIndex((one) => one.id === leaf.id)] }) })),
+    })),
+  });
+}
+
+// POST /api/brotherhoods/place/leaf { leaf }: a privilege of the oak is taken
+// for an acorn, for good.
+export const takeAtOak = (context) =>
+  changePlace(context, (place, body) => {
+    const next = takeLeaf(place, body.leaf, content());
+    if (!next) throw new ApiError(409, 'no_acorn', 'Tego przywileju nie możesz teraz wybrać.');
+    return { place: next, extra: { leaf: body.leaf } };
+  });
+
+// POST /api/brotherhoods/place/feast { beside, pair? }: today's old feast is
+// kept under the oak, the player beside one of the people; on Noc Kupały two
+// others (`pair`) become friends.
+export const keepAtOak = (context) =>
+  changePlace(context, (place, body, row, db, now) => {
+    const kept = keepFeast(place, { day: dayOf(now), beside: body.beside, pair: body.pair, levels: levelsOf(row), seed: String(row.id) }, content());
+    if (!kept) throw new ApiError(409, 'no_feast', NOT_NOW);
+    return { place: kept.place, goods: kept.goods, extra: { feast: { id: kept.place.feast.id, beside: body.beside, says: kept.says ? wordsOf(body.beside).sits : null, goods: kept.goods.map(goodView), pair: feastOn(dayOf(now).slice(5), content()).friends ? body.pair : null } } };
   });

@@ -25,6 +25,7 @@ import { clear, fill, h, icon } from './dom.js';
 import { formatMinutes, formatNumber } from './format.js';
 import { rewardGoodArt } from './goods.js';
 import { HutsPicture } from './huts-draw.js';
+import { oakSheets } from './huts-oak.js';
 import { NARROW, ROOM, WIDE, hutsPlan } from './huts-plan.js';
 import { t } from './i18n.js';
 import { onLayoutChange } from './layout-mode.js';
@@ -222,6 +223,7 @@ export function mountHuts(container, { title, back }) {
     fill(
       over,
       h('button', { type: 'button', class: 'huts-room huts-glade', tabindex: '-1', 'aria-hidden': 'true', style: at(plan.oak.x - 60, plan.oak.y + 90, 280, 66), onClick: (event) => { const point = pointOf(event); const who = !carriedJustNow && picture?.under(point.x, point.y, moment()); if (who) personTapped(who); } }),
+      h('button', { type: 'button', class: 'huts-room', 'data-oak': '', 'aria-label': [t('Dąb Bractw'), place.oak.ready.length > 0 && t('Na dębie jest żołądź.'), place.feast?.in === 0 && t('Dziś: {name}', { name: place.feast.name })].filter(Boolean).join('. '), style: at(plan.oak.x + 14, plan.oak.y, 132, place.evening ? 150 : 88), onClick: () => !carriedJustNow && oakSheet() }),
       !place.wagon.away && h('button', { type: 'button', class: 'huts-room', 'data-wagon': '', 'aria-label': place.wagon.ready ? t('Wóz. Do zebrania: {goods}', { goods: goodsText(place.wagon.ready) }) : t('Wóz'), style: at(plan.wagon.x - 4, plan.wagon.y - 78, 82, 82), onClick: () => !carriedJustNow && wagonTapped() }),
       h('button', { type: 'button', class: 'huts-room', 'data-signpost': '', 'aria-label': place.roads.ready ? t('Drogowskaz. Ktoś wrócił z drogi.') : t('Drogowskaz'), style: at(plan.signpost.x - 8, plan.signpost.y - 60, 44, 64), onClick: () => !carriedJustNow && signpostTapped() }),
       plan.huts.map((hut) => h('button', { type: 'button', class: 'huts-room', 'data-hut-roof': hut.id, 'aria-label': t('{name}: rozbudowa', { name: place.huts.find((one) => one.id === hut.id).name }), style: at(hut.x, hut.roof.y, ROOM.width, 66), onClick: () => !carriedJustNow && hutSheet(hut.id) })),
@@ -265,6 +267,10 @@ export function mountHuts(container, { title, back }) {
   // something has gone wrong.
   function marks() {
     for (const button of seals.children) {
+      if (button.dataset.hut === 'oak') {
+        button.classList.toggle('is-waiting', place.oak.ready.length > 0 || place.feast?.in === 0);
+        continue;
+      }
       const hut = place.huts.find((one) => one.id === button.dataset.hut);
       const rooms = [...hut.floors, ...(hut.cellar ? [hut.cellar] : [])];
       const wrong = rooms.some((room) => room.id === place.trouble?.room || (place.trouble?.person && [...room.people, ...room.asleep].includes(place.trouble.person)));
@@ -308,6 +314,7 @@ export function mountHuts(container, { title, back }) {
     if (who) return personTapped(who);
     return room.view.ready ? gather(room.id) : roomSheet(room.id);
   }
+  const { oakSheet } = oakSheets({ now: () => place, change, nameOf, face: (id) => face(id), facesRow: (...of) => facesRow(...of), storeArt, stage: (...of) => stage(...of), says: (text) => says(text), goodsRow: (goods) => goodsRow(goods) });
   const signpostTapped = () => (place.roads.ready ? gather('roads') : roadSheet());
   const wagonTapped = () => (place.wagon.ready ? gather('wagon') : wagonSheet());
 
@@ -434,15 +441,16 @@ export function mountHuts(container, { title, back }) {
 
   // A part of the picture in a sheet, alive while the sheet is open: a room,
   // or what is under the oak; for a moment with `alone` only they stand in
-  // it, at a spot of the glade when it is outside, and it may be dark.
-  function stage(roomId, { alone = null, glade = null, dark = 0, cold = false } = {}) {
+  // it, at a spot of the glade when it is outside, and it may be dark. With
+  // `table` everybody at the feast under the oak.
+  function stage(roomId, { alone = null, glade = null, dark = 0, cold = false, table = false } = {}) {
     const room = plan.rooms.find((one) => one.id === roomId);
     const at = place.trouble && !room && !alone ? troubleAt(place.trouble, plan) : null;
-    const wide = 160;
-    const tall = room ? ROOM.height + 4 : 96;
-    const [spot, floor] = room ? [room.x + 70, room.y + ROOM.height - 5] : { mare: [plan.mare.x - 14, plan.mare.y], well: [plan.well.x + 48, plan.well.y + 4], path: [plan.path.x + 4, plan.path.y] }[glade] ?? [at?.x ?? plan.oak.x + 40, at?.y ?? plan.oak.y + 146];
+    const wide = table ? 208 : 160;
+    const tall = room ? ROOM.height + 4 : table ? 112 : 96;
+    const [spot, floor] = room ? [room.x + 70, room.y + ROOM.height - 5] : { mare: [plan.mare.x - 14, plan.mare.y], well: [plan.well.x + 48, plan.well.y + 4], path: [plan.path.x + 4, plan.path.y] }[glade] ?? [at?.x ?? plan.oak.x + (table ? 80 : 40), at?.y ?? plan.oak.y + (table && plan.wide ? 138 : table ? 156 : 146)];
     const middle = room ? room.x + ROOM.width / 2 : glade === 'mare' ? spot + 24 : glade === 'well' ? spot - 10 : spot;
-    const box = { x: Math.round(Math.max(0, Math.min(plan.width - wide, middle - wide / 2))), y: Math.round(room ? room.y - 1 : Math.max(0, floor - tall + 14)), wide, tall, dark, cold, cast: alone && [{ id: alone, seed: 3, still: true, inside: Boolean(room), spot, floor }] };
+    const box = { x: Math.round(Math.max(0, Math.min(plan.width - wide, middle - wide / 2))), y: Math.round(room ? room.y - 1 : Math.max(0, floor - tall + 14)), wide, tall, dark, cold, table, cast: alone && [{ id: alone, seed: 3, still: true, inside: Boolean(room), spot, floor }] };
     const part = h('canvas', { class: 'huts-stage', width: wide * 4, height: tall * 4, 'aria-hidden': 'true' });
     picture.stage(part, box, moment());
     staged = { part, box };
@@ -1031,7 +1039,7 @@ export function mountHuts(container, { title, back }) {
     const hut = plan.huts.find((one) => one.id === id);
     const scale = Number(board.dataset.scale);
     const high = Number(board.dataset.high);
-    const middle = (hut.roof.y + hut.base + (hut.rooms.some((room) => room.floor < 0) ? 100 : 0)) / 2;
+    const middle = hut ? (hut.roof.y + hut.base + (hut.rooms.some((room) => room.floor < 0) ? 100 : 0)) / 2 : plan.oak.y + 80;
     board.scrollTo({ top: Math.max(0, (middle - high / 2) * scale), behavior: motionOn() ? 'smooth' : 'auto' });
   }
 
@@ -1049,7 +1057,7 @@ export function mountHuts(container, { title, back }) {
     else staged = null;
     for (const button of seals.children) {
       const hut = plan.huts.find((one) => one.id === button.dataset.hut);
-      const middle = hut.base - 40;
+      const middle = hut ? hut.base - 40 : plan.oak.y + 80;
       button.classList.toggle('is-on', middle > picture.cam && middle < picture.cam + high);
     }
     // What the picture has cost lately, the browser's own part guessed by how
@@ -1076,7 +1084,7 @@ export function mountHuts(container, { title, back }) {
     if (!board.isConnected) {
       fill(
         seals,
-        SEALS.map((id) => h('button', { type: 'button', class: 'huts-seal', 'data-hut': id, 'aria-label': place.huts.find((hut) => hut.id === id).name, onClick: () => goTo(id) }, hutsArt(`seal-${id}`) ? h('img', { src: hutsArt(`seal-${id}`), alt: '', width: 40, height: 40, class: 'sprite', draggable: 'false' }) : icon('banner', { size: 24 }))),
+        [...SEALS.slice(0, 2), 'oak', ...SEALS.slice(2)].map((id) => h('button', { type: 'button', class: 'huts-seal', 'data-hut': id, 'aria-label': id === 'oak' ? t('Dąb Bractw') : place.huts.find((hut) => hut.id === id).name, onClick: () => goTo(id) }, hutsArt(`seal-${id}`) ? h('img', { src: hutsArt(`seal-${id}`), alt: '', width: 40, height: 40, class: 'sprite', draggable: 'false' }) : icon('banner', { size: 24 }))),
       );
       heading.classList.add('huts-heading');
       fill(container, heading, stores, frame);

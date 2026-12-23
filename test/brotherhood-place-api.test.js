@@ -39,7 +39,7 @@ for (const on of [true, false]) {
 
     if (!on) {
       test('its addresses are not there', async () => {
-        for (const [method, path] of [['GET', ''], ['POST', '/gather'], ['POST', '/feed'], ['POST', '/send'], ['POST', '/build'], ['POST', '/aim'], ['POST', '/wagon'], ['POST', '/supper'], ['POST', '/brew'], ['POST', '/trouble'], ['POST', '/ask'], ['POST', '/talk'], ['POST', '/gift'], ['POST', '/medicine'], ['POST', '/scene'], ['POST', '/welcome'], ['POST', '/road'], ['POST', '/way'], ['POST', '/teach'], ['POST', '/care']]) assert.equal((await call(method, `/api/brotherhoods/place${path}`, { cookie, ...(method === 'POST' && { body: {} }) })).status, 404);
+        for (const [method, path] of [['GET', ''], ['GET', '/oak'], ['POST', '/leaf'], ['POST', '/feast'], ['POST', '/gather'], ['POST', '/feed'], ['POST', '/send'], ['POST', '/build'], ['POST', '/aim'], ['POST', '/wagon'], ['POST', '/supper'], ['POST', '/brew'], ['POST', '/trouble'], ['POST', '/ask'], ['POST', '/talk'], ['POST', '/gift'], ['POST', '/medicine'], ['POST', '/scene'], ['POST', '/welcome'], ['POST', '/road'], ['POST', '/way'], ['POST', '/teach'], ['POST', '/care']]) assert.equal((await call(method, `/api/brotherhoods/place${path}`, { cookie, ...(method === 'POST' && { body: {} }) })).status, 404);
         assert.equal((await (await db()).prepare('SELECT COUNT(*) AS n FROM brotherhood_places').first()).n, 0);
       });
       return;
@@ -445,6 +445,33 @@ for (const on of [true, false]) {
       assert.equal(personIn(view, 'wiesna').taught, true);
       assert.equal((await post('teach', { master: 'wiesna' })).data.taught.text, words.people.wiesna.ends);
       assert.deepEqual(personIn(await look(), 'stronislawa').trades, ['cooking', 'herbs']);
+    });
+
+    test('an acorn of the oak is taken for a privilege once, and the oak tells of each', async () => {
+      const { oak } = content.brotherhoodPlace;
+      const sheet = (await call('GET', '/api/brotherhoods/place/oak', { cookie })).data;
+      assert.deepEqual(sheet.boughs.map((bough) => bough.leaves.length), [6, 6, 6, 6, 6]);
+      assert.equal(sheet.boughs[0].leaves[0].text, content.brotherhoodWords.leaves[sheet.boughs[0].leaves[0].id].text);
+      assert.deepEqual(sheet.boughs.at(-1).leaves[0].of, oak.joints[0]);
+      const view = await changed((kept) => { kept.boughs = { ...kept.boughs, hunters: oak.acorns.hunters[0], smiths: 0, herbalists: 0, merchants: 0 }; });
+      assert.deepEqual(view.oak.leaves, []);
+      const [first] = view.oak.ready;
+      const taps = await Promise.all([1, 2].map(() => post('leaf', { leaf: first })));
+      assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409]);
+      assert.deepEqual((await look()).oak, { leaves: [first], ready: [] });
+      assert.equal((await post('leaf', { leaf: 'nothing' })).status, 409);
+    });
+
+    test('a feast is kept only on its days, and then everybody is under the oak', async () => {
+      const view = await changed((kept) => { kept.stores.food = 200; });
+      const kept = await post('feast', { beside: 'gniewko', pair: view.feast?.mates && [Object.keys(view.feast.mates)[0], Object.values(view.feast.mates)[0][0]] });
+      // Which day it is depends on when the tests run.
+      if (view.feast?.in !== 0) return assert.equal(kept.status, 409);
+      assert.equal(kept.data.feast.says, content.brotherhoodWords.people.gniewko.sits);
+      assert.equal(kept.data.place.evening.beside, 'gniewko');
+      assert.equal(kept.data.place.house.food.have, 200 - view.feast.food);
+      assert.equal(kept.data.place.feast, null);
+      return assert.equal((await post('feast', { beside: 'gniewko' })).status, 409);
     });
 
     test('a supper and a brew only from the rooms grown so far', async () => {

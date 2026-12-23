@@ -17320,16 +17320,32 @@ button.farm-plot {
   height: 40px;
 }
 
-/* On the narrower phones the seals and the stores share one row. */
+/* On the narrower phones the seals, the oak's among them, and the stores
+   share one row; on the narrowest the oak has none. */
 @media (max-width: 420px) {
+  .huts-stores {
+    column-gap: 2px;
+  }
+
+  .huts-store {
+    gap: 2px;
+    padding: 0 3px 0 0;
+  }
+
+  .huts-store .huts-store-art {
+    width: 26px;
+    height: 26px;
+  }
+
   .huts-seals {
     gap: 0;
+    margin-left: auto;
   }
 
   .huts-seal,
   .huts-seal img {
-    width: 34px;
-    height: 34px;
+    width: 33px;
+    height: 33px;
   }
 }
 
@@ -17339,18 +17355,24 @@ button.farm-plot {
   }
 
   .huts-store {
-    padding: 0 3px 0 0;
+    font-size: 14px;
   }
 
   .huts-store .huts-store-art {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
   }
 
   .huts-seal,
   .huts-seal img {
     width: 30px;
     height: 30px;
+  }
+}
+
+@media (max-width: 340px) {
+  .huts-seal[data-hut='oak'] {
+    display: none;
   }
 }
 
@@ -17563,6 +17585,277 @@ button.farm-plot {
 
 :root[data-layout='desktop'] .huts-stage {
   max-width: 400px;
+}
+
+/* Under the oak: the tree in whole pixels with its boughs' labels, a bough
+   with its privileges, and a privilege with what it changes. */
+.huts-oak {
+  position: relative;
+  max-width: 100%;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border: 1px solid var(--bark-line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #232c40;
+}
+
+.huts-oak > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.huts-bough,
+.huts-leaf {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  cursor: pointer;
+}
+
+.huts-bough {
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0 4px;
+  padding: 4px 8px 5px;
+  border: 1px solid var(--bark-line);
+  border-radius: 9px;
+  background: rgba(13, 17, 11, 0.86);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.huts-bough::before {
+  position: absolute;
+  inset: -8px;
+  content: '';
+}
+
+.huts-bough small {
+  font-family: var(--font-system);
+  font-size: 14px;
+}
+
+.huts-bough strong {
+  grid-column: 1 / -1;
+  font-family: var(--font-world);
+  font-size: 14px;
+  line-height: 1.1;
+  color: var(--bough);
+}
+
+.huts-bough:not(:has(img)) small {
+  grid-column: 1 / -1;
+}
+
+.huts-bough.is-ready,
+.huts-leaf.is-ready .huts-leaf-art {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold), 0 0 16px rgba(255, 214, 110, 0.55);
+}
+
+.huts-leaf {
+  gap: 3px;
+  width: 47%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+}
+
+.huts-leaf-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(36px * var(--zoom, 2));
+  height: calc(36px * var(--zoom, 2));
+  border: 2px solid var(--bough);
+  border-radius: 7px;
+  background: rgba(13, 17, 11, 0.86);
+}
+
+.huts-leaf-art > .sprite {
+  width: calc(32px * var(--zoom, 2));
+  height: calc(32px * var(--zoom, 2));
+}
+
+.huts-leaf.is-far .huts-leaf-art {
+  border-color: #4a4a3e;
+}
+
+.huts-leaf.is-far .huts-leaf-art > .sprite {
+  filter: grayscale(0.7) brightness(0.65);
+}
+
+.huts-leaf-art > i {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bough);
+  color: #14180f;
+  font: 700 14px/1 var(--font-system);
+}
+
+.huts-leaf-pair {
+  position: absolute;
+  right: -10px;
+  bottom: -6px;
+  display: flex;
+}
+
+.huts-leaf-name {
+  max-width: 100%;
+  padding: 1px 7px;
+  border-radius: 7px;
+  background: rgba(13, 17, 11, 0.86);
+  font-family: var(--font-world);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.huts-leaf.is-taken .huts-leaf-name {
+  color: var(--bough);
+}
+
+.huts-leaf.is-ready .huts-leaf-name {
+  color: var(--gold);
+}
+
+.huts-leaf.is-far .huts-leaf-name {
+  color: #b9b6a4;
+}
+
+.huts-leaf-sheet {
+  display: grid;
+  gap: 12px;
+}
+
+.huts-leaf-head {
+  --zoom: 1.75;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 40px;
+}
+
+.huts-leaf-change {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.huts-leaf-change figure {
+  display: grid;
+  grid-template-rows: auto 60px auto;
+  gap: 6px;
+  justify-items: center;
+  align-items: center;
+  margin: 0;
+  padding: 10px 6px;
+  border: 1px solid var(--bark-line);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+.huts-leaf-change figure.is-then {
+  border-color: var(--bough);
+}
+
+.huts-leaf-change small {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.huts-leaf-change .is-then small {
+  color: var(--bough);
+}
+
+.huts-leaf-change figcaption {
+  align-self: start;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.huts-leaf-shown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.huts-leaf-shown > span {
+  display: grid;
+  justify-items: center;
+}
+
+.huts-leaf-shown .sprite {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.huts-leaf-shown:has(:nth-child(3)) .sprite {
+  width: 36px;
+  height: 36px;
+}
+
+.huts-leaf-shown b {
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.huts-leaf-cross {
+  color: #ff8a72;
+  font-size: 22px;
+}
+
+.huts-feast-head,
+.huts-feast-beside {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.huts-feast-head > div,
+.huts-feast-beside > div {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.huts-feast-beside > img {
+  flex: none;
+  height: 84px;
+  width: auto;
+}
+
+.huts-feast-beside .huts-says {
+  margin-top: 2px;
+}
+
+.huts-feast-food {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.huts-feast-food.is-short {
+  color: #ff9a85;
 }
 
 .huts-care,

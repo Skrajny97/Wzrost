@@ -14,7 +14,7 @@
 
 import { hutsArt } from './art.js';
 import { groundOf } from './huts-ground.js';
-import { bubble, bubbleOf, bubblePictures, ice, mini, troubleAt, troubleInRoom, troublePictures, visitor, visits } from './huts-life.js';
+import { bubble, bubbleOf, bubblePictures, campfire, ice, mini, troubleAt, troubleInRoom, troublePictures, visitor, visits } from './huts-life.js';
 import { ROOM } from './huts-plan.js';
 
 const GLOW = 32;
@@ -74,6 +74,9 @@ const SIGNS = {
   asleep: { rows: ['####', '..#.', '.#..', '####'], colours: { '#': '#bcd6f2' } },
   // A room in somebody's care.
   care: { rows: ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'], colours: { '#': '#e0525c' } },
+  // An acorn on the oak, for a privilege to be taken, and a song at the table.
+  acorn: { rows: ['......kk.....', '.....kSk.....', '....kkSkk....', '..kkCcCcCkk..', '.kCcCcCcCcCk.', '.kcCcCcCcCck.', '.kkkkkkkkkkk.', '..kNnmmmddk..', '..kNnmmmddk..', '..knnmmmddk..', '...knmmmdk...', '...kkmmdkk...', '.....kdk.....', '......k......'], colours: { k: '#1c1206', S: '#8a6a3c', C: '#8b7040', c: '#66502a', N: '#ffe0a0', n: '#e2ac4c', m: '#c78836', d: '#935a22' } },
+  note: { rows: ['..##', '..#.', '..#.', '###.', '##..'], colours: { '#': '#ffe9ae' } },
   new: { rows: ['###', '###', '###', '###', '###', '###', '.#.', '...', '###', '###'], colours: { '#': GOLD } },
 };
 const signs = new Map();
@@ -272,6 +275,14 @@ const PLACES = { 1: [66], 2: [54, 98], 3: [40, 72, 104], 4: [30, 58, 84, 110], 5
 // The same while they keep away from somebody who has come into the room.
 const AWAY = { 1: [28], 2: [20, 46], 3: [16, 36, 56], 4: [14, 30, 46, 62], 5: [12, 26, 40, 54, 68] };
 
+// Everybody at the table of a feast, from its middle: those behind it in two
+// rows, and in front at its ends the one the player sits beside first.
+const TABLE = 92;
+const BEHIND = [0, -20, 20, -40, 40];
+const FARTHER = [-10, 10, -30, 30, -50, 50];
+const ENDS = [-60, 60, -76, 76, -92, 92];
+const tableOf = (plan) => ({ x: plan.oak.x + 80, y: plan.oak.y + (plan.wide ? 132 : 150) });
+
 // What a person does at `time` (seconds): stands and works at their own
 // spot, now and then goes a few steps and comes back. `seed` keeps two of
 // them from moving as one.
@@ -333,7 +344,7 @@ export class HutsPicture {
     const rooms = plan.rooms.map((room) => `room-${room.id}-${room.view.level}`);
     const goods = plan.rooms.filter((room) => room.view.ready).map((room) => this.goodSrc(room.view.ready));
     const wide = plan.wide ? ['ground-wide-top', 'ground-wide-plain', 'oak-roots'] : ['ground-top', 'ground-plain', 'ground-ring', 'ground-end'];
-    const ids = [...wide, 'earth', 'oak', 'store-food', 'store-tools', 'store-medicine', ...place.guests.map((one) => `folk-${one.id}`), ...troublePictures(place.trouble), ...bubblePictures(place.people, this.goodSrc), ...rooms, ...plan.huts.map((hut) => `roof-${hut.id}-${hut.roof.stage}`), ...place.people.flatMap((one) => [`folk-${one.id}`, ...(one.asleep || one.sick ? [`head-${one.id}`] : [])]), 'wagon', 'mare', 'well', 'signpost', ...place.huts.filter((hut) => hut.way).map((hut) => `way-${hut.way.id}`), ...(place.roads.ready && place.roads.ready.kind !== 'store' ? [this.goodSrc(place.roads.ready)] : []), ...goods.filter(Boolean), ...(place.wagon.ready ? [this.goodSrc(place.wagon.ready[0])] : [])];
+    const ids = [...wide, 'earth', 'oak', 'store-food', 'store-tools', 'store-medicine', ...place.guests.map((one) => `folk-${one.id}`), ...troublePictures(place.trouble), ...bubblePictures(place.people, this.goodSrc), ...rooms, ...plan.huts.map((hut) => `roof-${hut.id}-${hut.roof.stage}`), ...place.people.flatMap((one) => [`folk-${one.id}`, ...(one.asleep || one.sick ? [`head-${one.id}`] : [])]), 'wagon', 'mare', 'well', 'signpost', ...(place.evening ? ['feast-table'] : []), ...place.huts.filter((hut) => hut.way).map((hut) => `way-${hut.way.id}`), ...(place.roads.ready && place.roads.ready.kind !== 'store' ? [this.goodSrc(place.roads.ready)] : []), ...goods.filter(Boolean), ...(place.wagon.ready ? [this.goodSrc(place.wagon.ready[0])] : [])];
     const loaded = Object.fromEntries(await Promise.all([...new Set(ids)].map(async (id) => [id, await picture(id)])));
     this.pictures = loaded;
     this.plan = plan;
@@ -406,6 +417,7 @@ export class HutsPicture {
   // Everybody with the spot they stand at: in their room, or under the oak
   // while they have none.
   placed(plan, place) {
+    if (place.evening) return this.atTable(plan, place);
     const list = [];
     for (const room of plan.rooms) {
       const own = room.view.people;
@@ -443,6 +455,18 @@ export class HutsPicture {
     return list;
   }
 
+  // Everybody at hand round the table under the oak, the farthest first.
+  atTable(plan, place) {
+    const { x, y } = tableOf(plan);
+    const { beside } = place.evening;
+    const here = place.people.filter((one) => !one.asleep && !one.sick && !one.busy && !one.builds).sort((a, b) => Number(b.id === beside) - Number(a.id === beside) || Number(b.master) - Number(a.master));
+    const [first, ...rest] = here;
+    if (!first) return [];
+    const seats = [...BEHIND.map((dx) => [dx, -20]), [ENDS[1], 2], ...FARTHER.map((dx) => [dx, -34]), ...ENDS.slice(2).map((dx) => [dx, 2])];
+    const spots = [[first, [ENDS[0], 2]], ...rest.slice(0, seats.length).map((one, index) => [one, seats[index]])];
+    return spots.map(([one, [dx, dy]], index) => ({ id: one.id, spot: x + dx, floor: y + dy, inside: true, still: true, seed: index * 7 + 3, front: dy > 0, beside: one.id === beside })).sort((a, b) => a.floor - b.floor);
+  }
+
   // The goods of a room fly up from it for a moment (`time`, seconds).
   take(roomId, src, time) {
     this.taken.push({ roomId, src, time });
@@ -475,16 +499,17 @@ export class HutsPicture {
   // canvas of a sheet, four times its size; `cast` for a moment with
   // somebody, who then stand there alone, `dark` how dark it is, `cold` with
   // the fire gone out.
-  stage(canvas, { x, y, wide, tall, cast = null, dark = 0, cold = false }, time) {
+  stage(canvas, { x, y, wide, tall, cast = null, dark = 0, cold = false, table = false }, time) {
     if (!this.plan || !this.still) return;
     if (this.part?.canvas.width !== this.plan.width || this.part.canvas.height !== tall) [, this.part] = board(this.plan.width, tall);
     const { held, people } = this;
     this.held = null;
     if (cast) this.people = cast;
-    this.quiet = Boolean(cast);
+    this.quiet = Boolean(cast) || table;
+    this.alone = Boolean(cast);
     this.cold = cold;
     this.compose(this.part, y, tall, time);
-    Object.assign(this, { held, people, quiet: false, cold: false });
+    Object.assign(this, { held, people, quiet: false, alone: false, cold: false });
     if (dark > 0) {
       this.part.fillStyle = `rgba(6,8,22,${dark})`;
       this.part.fillRect(0, 0, this.plan.width, tall);
@@ -506,6 +531,13 @@ export class HutsPicture {
     c.fillStyle = '#0c120b';
     c.fillRect(0, 0, width, high);
     c.drawImage(this.still, 0, -cam);
+    // On the evening of a feast it is dark but for the fire and the lamps.
+    const table = this.place.evening && !this.alone ? tableOf(plan) : null;
+    if (table) {
+      c.fillStyle = 'rgba(8,9,24,.42)';
+      c.fillRect(0, 0, width, high);
+      shineAt(c, FIRE, table.x, table.y - 6 - cam, 96, 0.4 + 0.05 * Math.sin(time * 6) * Math.sin(time * 2.7));
+    }
     const seen = (y, tall) => y + tall > cam && y < cam + high;
     plan.rooms.forEach((room, index) => {
       const light = LIGHTS[room.id];
@@ -569,16 +601,22 @@ export class HutsPicture {
     if (at?.room && seen(at.room.y, ROOM.height)) this.inRoom(c, at.room, cam, () => troubleInRoom(c, trouble, { x: at.room.x, y: at.room.y - cam, level: at.room.view.level }, time));
     for (const site of this.place.sites) this.works(c, site, time, cam);
     if (at && !at.room) visitor(c, trouble, at, loaded, time, cam);
+    let laid = !table;
     for (const one of this.people) {
       if (one.id === held?.id) continue;
+      if (!laid && one.front) laid = this.laid(c, table, time, cam);
       const doing = living(one, time);
       if (!seen(doing.y - 60, 70)) continue;
       this.person(c, one, doing, time, cam);
       // Still on the way, they pass behind the oak.
       if (doing.comes && this.oak && doing.y > plan.oak.y) c.drawImage(this.oak, plan.oak.x, plan.oak.y - cam);
       if (one.id === leaves) goes = doing;
-      if (held || this.quiet || doing.comes) continue;
+      if (held || (this.quiet && !table) || doing.comes) continue;
       const over = [doing.x, doing.y - 45 - cam - (Math.sin(time * 2.4 + one.seed) > 0 ? 0 : 1)];
+      if (table) {
+        if (one.beside) said.push(() => bubble(c, ...over, { glyph: 'heart' }, time));
+        continue;
+      }
       const person = this.place.people.find((other) => other.id === one.id);
       const says = one.guest ? { glyph: 'who', asked: true } : person && one.room !== at?.room?.id && this.bubbleOf(person);
       if (says) said.push(() => bubble(c, ...over, says, time));
@@ -586,6 +624,17 @@ export class HutsPicture {
       else if (one.waits) this.sign(c, 'new', doing.x, doing.y - 53 - cam + (Math.sin(time * 3) > 0 ? 0 : 1));
       if (says) this.over.push({ room: one.room, x: doing.x });
       if (person?.tired && !one.sleeps) this.sign(c, 'tired', doing.x + (says ? 15 : 9), doing.y - (says ? 40 : 47) - cam + (Math.sin(time * 2 + one.seed) > 0 ? 0 : 1));
+    }
+    if (!laid) this.laid(c, table, time, cam);
+    if (table) {
+      campfire(c, table.x + 2, table.y + 15 - cam, time);
+      // They sing.
+      for (let k = 0; k < 4; k += 1) {
+        const gone = (time * 0.22 + k / 4) % 1;
+        c.globalAlpha = Math.sin(gone * Math.PI);
+        this.sign(c, 'note', table.x - 48 + k * 32 + Math.round(Math.sin(time * 1.6 + k * 2) * 5), table.y - 66 - Math.round(gone * 26) - cam);
+      }
+      c.globalAlpha = 1;
     }
     if (at?.room && seen(at.room.y, ROOM.height)) this.inRoom(c, at.room, cam, () => visitor(c, trouble, at, loaded, time, cam));
     // A room shut till tomorrow lies in the dark.
@@ -624,6 +673,17 @@ export class HutsPicture {
       this.good(c, loaded[one.src], x, y - cam - gone * 40, 1 - gone);
     }
     this.shine(c, time, cam);
+    // An acorn on the oak waits for the player, and so does a feast.
+    if (!held && !this.quiet && !table && seen(plan.oak.y, 90)) {
+      const { oak, feast } = this.place;
+      const x = plan.oak.x + 80;
+      if (feast?.in === 0) bubble(c, x - (oak.ready.length > 0 ? 16 : 0), plan.oak.y + 44 - cam - (Math.sin(time * 2.4) > 0 ? 0 : 1), { glyph: 'ask', asked: true }, time);
+      if (oak.ready.length > 0) {
+        const ax = x + (feast?.in === 0 ? 16 : 0);
+        shineAt(c, '255,224,138', ax, plan.oak.y + 34 - cam, 22, 0.5 + 0.2 * Math.sin(time * 3));
+        this.sign(c, 'acorn', ax, plan.oak.y + 34 - cam + (Math.sin(time * 3) > 0 ? 0 : 1));
+      }
+    }
     // What a hut has become hangs at its gable; one that may choose asks.
     if (!held && !this.quiet) for (const hut of plan.huts) {
       const view = this.place.huts.find((one) => one.id === hut.id);
@@ -637,6 +697,15 @@ export class HutsPicture {
     if (held) this.carried(c, held, cam);
     // Who would change places, beside whoever hangs over them.
     if (goes) this.sign(c, 'swap', goes.x + (goes.x < held.x ? -20 : 20), goes.y - 44 - cam);
+  }
+
+  // The laid table, over the knees of those behind it.
+  laid(c, { x, y }, time, cam) {
+    const image = this.pictures['feast-table'];
+    c.fillStyle = 'rgba(6,8,4,.4)';
+    c.fillRect(x - 40, y - 2 - cam, 80, 3);
+    if (image) c.drawImage(image, x - Math.round(TABLE / 2), y - image.height - cam);
+    return true;
   }
 
   // Draws something of a room, nothing of it past the room's walls.

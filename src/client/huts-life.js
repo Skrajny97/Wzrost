@@ -145,6 +145,28 @@ export function troubleAt(trouble, plan) {
 
 const FLAMES = ['#fff3b8', '#ffd35a', '#ff9a2e', '#e0531f', '#8d2a18'];
 
+// The fire at a feast: logs laid crosswise, flames over them and sparks going
+// up into the dark.
+export function campfire(c, x, y, time) {
+  for (const [dx, dy, wide, tall, colour] of [[-11, -4, 22, 5, '#1a1110'], [-10, -3, 20, 3, '#6b4527'], [-6, -5, 12, 2, '#8b5a30']]) {
+    c.fillStyle = colour;
+    c.fillRect(x + dx, y + dy, wide, tall);
+  }
+  for (let k = 0; k < 9; k += 1) {
+    const px = x - 9 + k * 2;
+    const tall = Math.round((8 + 9 * hash(k + Math.floor(time * 8)) + 4 * hash(k * 7 + Math.floor(time * 5))) * (1 - Math.abs(k - 4) / 6));
+    for (let j = 0; j < tall; j += 1) {
+      c.fillStyle = FLAMES[Math.min(4, Math.floor((j / tall) * 5))];
+      c.fillRect(px + (j > tall * 0.6 ? (Math.floor(time * 11 + k) % 3) - 1 : 0), y - 5 - j, j > tall * 0.7 ? 1 : 3, 1);
+    }
+  }
+  for (let k = 0; k < 7; k += 1) {
+    const gone = (time * (0.35 + hash(k) * 0.3) + hash(k + 3)) % 1;
+    c.fillStyle = FLAMES[1 + (k % 3)];
+    c.fillRect(Math.round(x - 8 + hash(k + 20) * 16 + Math.sin(time * 2 + k) * 4), Math.round(y - 12 - gone * 46), 1, 1);
+  }
+}
+
 const EFFECTS = {
   // Flames along the beam under the ceiling, and their light in the room.
   fire(c, x, y, time) {
