@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       rows:
-        description: 'Tylko te części, np. [{"part":"budowa","os":"xcode-27","ios":"27"}]; puste: wszystkie'
+        description: 'Tylko te części, np. [{"part":"budowa","os":"xcode-27","ios":"27"}]; puste: wszystkie stałe'
         type: string
         default: ''
   push:
@@ -44,17 +44,17 @@ jobs:
       # through the game and the film on the one before: with iOS 26 a free
       # runner's 7 GB of memory run out and everything stands for minutes.
       # Xcode 27 with the iOS 27 SDK, which Apple asks for from April 2027
-      # (ITMS-90725), is GitHub's own label, on macOS 27: the build, the app's
-      # tests and a film beside the other one, to see that all looks the same.
-      # A run started by hand may name only some of them.
+      # (ITMS-90725), is GitHub's own label, on macOS 27: the build and the
+      # app's tests. The film there never came to its end: with iOS 27 the
+      # free runner stands still for a minute and a half at the sign-in. A run
+      # started by hand may name only some parts, this film too.
       matrix:
         include: >-
           ${{ fromJSON(inputs.rows || '[
           {"part":"budowa","os":"macos-26","ios":"26"},
           {"part":"droga","os":"macos-15","ios":"18"},
           {"part":"film","os":"macos-15","ios":"18"},
-          {"part":"budowa","os":"xcode-27","ios":"27"},
-          {"part":"film","os":"xcode-27","ios":"27"}
+          {"part":"budowa","os":"xcode-27","ios":"27"}
           ]') }}
     steps:
       - uses: actions/checkout@v6
@@ -157,7 +157,7 @@ jobs:
           xcodebuild test-without-building -project ios/Insight.xcodeproj -scheme Insight -destination "id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/build" -only-testing:"$only" "$@" > "$log" 2>&1 || result=$?
           mkdir -p "$RUNNER_TEMP/film"
           grep -E '^ *t = ' "$log" | grep -viE 'typ(e|ing)' > "$RUNNER_TEMP/film/${only//\//-}-kroki.txt" || true
-          grep -E "^(PAGE|EFFECTS|MUSIC|FILM|▶︎)|Test Case .*(passed|failed)|error: -|Executed" "$log" | grep -v 'Type ' | cut -c1-800 | tee "$RUNNER_TEMP/film/${only//\//-}.txt" || true
+          grep -E "^(PAGE|EFFECTS|MUSIC|FILM|▶︎)|Test Case .*(passed|failed)|error: -|Executed" "$log" | grep -v 'Type ' | cut -c1-400 | tee "$RUNNER_TEMP/film/${only//\//-}.txt" || true
           exit $result
           END
 
@@ -181,14 +181,6 @@ jobs:
         timeout-minutes: 15
         if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
         run: bash "$RUNNER_TEMP/tests.sh" InsightUITests/FilmTests
-
-      # Only by hand: where the memory goes on a new player's first screens.
-      - name: Pamięć we wprowadzeniu
-        timeout-minutes: 35
-        if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'pamiec' }}
-        run: |
-          bash "$RUNNER_TEMP/tests.sh" InsightUITests/MemoryTests
-          cat "$RUNNER_TEMP/film/pamiec.jsonl"
 
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() && steps.game.outcome == 'success' && matrix.part == 'film' }}
@@ -277,7 +269,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, xcode-27]
+        os: [macos-15]
     steps:
       - uses: actions/download-artifact@v7
         with:

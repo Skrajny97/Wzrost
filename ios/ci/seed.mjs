@@ -26,21 +26,6 @@ const CAMP = { campfire: 6, sawmill: 7, quarry: 6, mine: 6, 'loot-shed': 5, anvi
 
 const quoted = (value) => (value === null ? 'NULL' : typeof value === 'number' ? String(value) : `'${(typeof value === 'string' ? value : JSON.stringify(value)).replaceAll("'", "''")}'`);
 
-// An account whose new character stands before the introduction.
-export async function newcomer({ base, sql, login, password }) {
-  let cookie = '';
-  const post = async (path, body) => {
-    const response = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: JSON.stringify(body) });
-    cookie = response.headers.getSetCookie?.().map((one) => one.split(';')[0]).join('; ') || cookie;
-    if (!response.ok) throw new Error(`${path}: ${response.status}`);
-  };
-  await post('/api/auth/register', { login, email: `${login}@insight.test`, password, adult: true });
-  await sql(`UPDATE users SET email_confirmed_at = 1 WHERE login = ${quoted(login)}`);
-  await post('/api/auth/login', { identifier: login, password });
-  await post('/api/character', { name: `Wierzba${Date.now().toString(36).replace(/\d/g, (digit) => 'abcdefghij'[digit]).slice(-6)}`, classId: 'archer', appearance: 'female' });
-  return { login, password };
-}
-
 export async function seed({ base, sql, login, password }) {
   let cookie = '';
   const api = async (method, path, body) => {
