@@ -192,7 +192,7 @@
       "screen": "stats",
       "switch": "stats",
       "question": "Co daje mocniejszy cios: broń czy statystyka?",
-      "answer": "Jedno i drugie, ale statystyka więcej. Od 50. poziomu postaci dwie trzecie ciosu zależy od statystyki, którą bije Twoja broń, a jedna trzecia od samej broni. Nowa broń podniesie więc obrażenia, ale punkty w głównej statystyce dadzą więcej.\n- Mieczem i toporem bijesz Siłą, sztyletem i łukiem Zręcznością, a kosturem i kropidłem Intelektem.\n- Niektóre ewolucje biją swoją bronią inną statystyką. Powie Ci o tym jej opis w Statystykach.\n- Mądrość wzmacnia każdy cios, a Percepcja trafienia krytyczne."
+      "answer": "Jedno i drugie, ale statystyka więcej. Od 50. poziomu postaci około dwie trzecie ciosu zależy od statystyki, którą bije Twoja broń, a reszta od samej broni. Nowa broń podniesie więc obrażenia, ale punkty w głównej statystyce dadzą więcej.\n- Mieczem i toporem bijesz Siłą, sztyletem i łukiem Zręcznością, a kosturem i kropidłem Intelektem.\n- Niektóre ewolucje biją swoją bronią inną statystyką. Powie Ci o tym jej opis w Statystykach.\n- Mądrość wzmacnia każdy cios, a Percepcja trafienia krytyczne."
     },
     {
       "id": "stat-reset",
