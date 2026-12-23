@@ -84,7 +84,7 @@ export function combatValues(character, equipped, content) {
 // The damage a unit's mana shields hold in a fight, each once a fight
 // (Osłona many and those that grow out of it: the share of the maximum mana
 // it takes times what it makes of a point); 0 without one.
-/** @param {{ maxMana: number, skills?: { params?: Record<string, any> }[] }} unit */
+/** @param {{ maxMana: number, maxHp: number, skills?: { params?: Record<string, any> }[] }} unit */
 export const manaShield = (unit) =>
   (unit.skills ?? []).reduce((sum, { params }) => sum + (params?.pool && params.ratio && !params.hpFrom ? Math.min(params.pool * params.ratio * unit.maxMana, params.most ? params.most * unit.maxHp : Infinity) : 0), 0);
 

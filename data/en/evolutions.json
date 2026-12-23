@@ -1026,7 +1026,7 @@
       "name": "Mana Mirror",
       "style": "defence",
       "description": "The shield does more than stop blows. It sends part of them back to whoever dealt them.",
-      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into a shield that stops damage equal to {ratio%} of the mana taken. The shield reflects {reflect%} of the damage it absorbs back at the attacker.",
+      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into a shield that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. The shield reflects {reflect%} of the damage it absorbs back at the attacker.",
       "brief": "Once a fight, when things get dangerous, it turns mana into a shield that reflects some damage."
     },
     "elemental-summon": {
@@ -1250,7 +1250,7 @@
       "name": "Ice Armour",
       "style": "defence",
       "description": "The Winter Lord wraps up in ice. Whoever strikes it feels their hands go numb.",
-      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into ice armour that stops damage equal to {ratio%} of the mana taken. Whoever strikes the armour is slowed by {slow%}.",
+      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into ice armour that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. Whoever strikes the armour is slowed by {slow%}.",
       "brief": "Once a fight, when it starts taking hits, it puts on ice armour that slows attackers."
     },
     "ent-summon": {
@@ -1470,7 +1470,7 @@
       "name": "Elemental Shield",
       "style": "defence",
       "description": "Fire, ice and lightning circle the Avatar. Whoever reaches for the Avatar will feel one of them.",
-      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into an elemental shield that stops damage equal to {ratio%} of the mana taken. Whoever strikes it burns (Burn: for {burnTicks} turns it loses {burn%} of the character's blow damage each turn), slows down by {frost%} or may lose its next turn ({shock%} chance).",
+      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into an elemental shield that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. Whoever strikes it burns (Burn: for {burnTicks} turns it loses {burn%} of the character's blow damage each turn), slows down by {frost%} or may lose its next turn ({shock%} chance).",
       "brief": "Once a fight, when it starts taking hits, it raises a shield that burns, slows or shocks.",
       "params": {
         "shockLabel": "shocked"
