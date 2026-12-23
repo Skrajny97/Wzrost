@@ -7,15 +7,16 @@
 // (companion-page.js; the author: „karta Towarzyszy będzie musiala być
 // osobną stroną jak Labirynt żeby była czytelna”), and the parts of that
 // page that the Kwatery had before live here: its gift, its relation and
-// talks, its stay in the Kwatery and "Odpraw". `apply` takes an action's
-// answer (the Osada after it).
+// talks, its stay in the Kwatery and "Zwolnij na zawsze". Those sent away
+// not long ago wait below the companions, to be called back. `apply` takes
+// an action's answer (the Osada after it).
 
 import { companionBust } from './art.js';
 import { bulkSheet } from './bulk.js';
 import { h, icon } from './dom.js';
 import { formatCountdown, formatDecimal, formatNumber } from './format.js';
 import { openView } from './history.js';
-import { t } from './i18n.js';
+import { language, t } from './i18n.js';
 import { simpleMode } from './power.js';
 import { call, serverNow } from './state.js';
 import { closeSheet, confirmAction, openSheet, toast, withButton } from './ui.js';
@@ -129,25 +130,45 @@ export function woundedText(companion) {
 // class's beside it.
 export const classLine = (companion) => (companion.baseClassName ? t('{name} (z klasy: {base})', { name: companion.className, base: companion.baseClassName }) : companion.className);
 
-// "Odpraw": the companion leaves for good, giving back what it got from the
-// bag; asked first. `done` after it left (its page goes back to the
-// Kwatery).
-export const dismissButton = (companion, apply, done = () => {}) =>
+// The last day one sent away can be called back ("30 grudnia"), its end the
+// midnight after it by the game's clock.
+const lastDay = (until) => new Intl.DateTimeFormat(language() === 'en' ? 'en-GB' : 'pl-PL', { day: 'numeric', month: 'long', timeZone: 'Europe/Warsaw' }).format(new Date(until - 1));
+
+// "Zwolnij na zawsze": the companion leaves, giving back what it got from
+// the bag; asked first. Until 0.8.63 it was "Odpraw", beside the stay's
+// switch and in its look, and a player took it for sending the companion on
+// an exploration. So the window says that it is not, what goes with the
+// companion and until when it can be called back (`until`). `done` after it
+// left (its page goes back to the Kwatery).
+export const dismissButton = (companion, until, apply, done = () => {}) =>
   h('button', {
     type: 'button',
-    class: 'button button--world button--small',
-    text: t('Odpraw'),
+    class: 'button button--world button--small companion-dismiss',
+    text: t('Zwolnij na zawsze'),
     onClick: async (event) => {
       const button = event.currentTarget;
+      const female = companion.appearance === 'female';
       const given = companion.wear.some((place) => place.item?.given);
+      const { bond } = companion;
       // A sentence for each case and form (t()), one English for both forms.
-      const name = { name: companion.name };
-      const text = !given
-        ? t('{name} odejdzie na dobre.', name)
-        : companion.appearance === 'female'
-          ? t('{name} odejdzie na dobre i odda wszystko, co od Ciebie dostała.', name)
-          : t('{name} odejdzie na dobre i odda wszystko, co od Ciebie dostał.', name);
-      if (!(await confirmAction({ title: t('Odprawić: {name}?', name), text, confirmLabel: t('Odpraw') }))) return;
+      const lost = [
+        given && (female ? t('Odda Ci wszystko, co od Ciebie dostała.') : t('Odda Ci wszystko, co od Ciebie dostał.')),
+        bond.bonus > 0 ? t('Przepadnie Wasza relacja: {standing}.', { standing: bond.standing }) : bond.points > 0 && t('Przepadnie relacja, którą budujecie.'),
+      ].filter(Boolean);
+      const day = { day: lastDay(until) };
+      const sure = await confirmAction({
+        title: t('Zwolnić na zawsze: {name}?', { name: companion.name }),
+        text: t('{name} odejdzie z Twojej drużyny na zawsze. To nie jest wysłanie na wyprawę.', { name: companion.name }),
+        details: h(
+          'div',
+          { class: 'companion-dismiss-more' },
+          lost.length > 0 && h('p', { text: lost.join(' ') }),
+          h('p', { class: 'muted', text: female ? t('Jeśli się rozmyślisz, do {day} zawołasz ją z powrotem w Kwaterach.', day) : t('Jeśli się rozmyślisz, do {day} zawołasz go z powrotem w Kwaterach.', day) }),
+        ),
+        confirmLabel: t('Zwolnij na zawsze'),
+        danger: true,
+      });
+      if (!sure) return;
       await withButton(button, async () => {
         apply(await call('POST', '/api/settlement/dismiss', { companionId: companion.id }));
         done();
@@ -259,9 +280,56 @@ function quartersCard(companion) {
   );
 }
 
+// Those sent away not long ago (`departed`), below the companions: each with
+// its face, name, class and the last day to call it back, free, while the
+// Kwatery have a bed for it. Null with none.
+function departedSection({ departed, hired, places, moreBeds }, apply) {
+  if (!departed?.length) return null;
+  const full = hired.length >= places;
+  return h(
+    'section',
+    { class: 'stack quarters-departed' },
+    h('h2', { class: 'section-title', text: t('Odeszli niedawno') }),
+    h('p', { class: 'muted', text: t('Możesz ich zawołać z powrotem za darmo.') }),
+    full && h('p', { class: 'region-warning', text: [t('Wszystkie posłania w Kwaterach są zajęte.'), moreBeds && t('Kolejne da rozbudowa Kwater.')].filter(Boolean).join(' ') }),
+    h(
+      'div',
+      { class: 'quarters-cards' },
+      departed.map((companion) => {
+        const bust = companionBust(companion.classId, companion.appearance, companion.form);
+        return h(
+          'div',
+          { class: 'card quarters-gone' },
+          bust && h('span', { class: 'quarters-card-bust' }, bust),
+          h(
+            'span',
+            { class: 'quarters-card-text' },
+            h('span', { class: 'quarters-card-name', text: companion.name }),
+            h('span', { class: 'quarters-card-class', text: classLine(companion) }),
+            h('span', { class: 'quarters-card-stay', text: t('Czeka do {day}.', { day: lastDay(companion.until) }) }),
+          ),
+          h('button', {
+            type: 'button',
+            class: 'button button--world button--small',
+            text: t('Zawołaj z powrotem'),
+            disabled: full,
+            onClick: (event) =>
+              withButton(event.currentTarget, async () => {
+                const answer = await call('POST', '/api/settlement/recall', { companionId: companion.id });
+                apply(answer);
+                toast(answer.text ?? t('{name} wraca do Kwater i znów chodzi z Tobą na wyprawy.', { name: companion.name }));
+              }),
+          }),
+        );
+      }),
+    ),
+  );
+}
+
 // The camp's Kwatery: the companions who live there, each on its short card
-// that opens its page, and how many beds there are. It loads the Osada for
-// them and redraws itself after each action; `holder` keeps it.
+// that opens its page, how many beds there are, and those sent away not long
+// ago. It loads the Osada for them and redraws itself after each action;
+// `holder` keeps it.
 export function mountQuarters(holder) {
   let companions = null;
   let failure = null;
@@ -285,6 +353,11 @@ export function mountQuarters(holder) {
       return;
     }
     const { hired, places } = companions;
+    const apply = (answer) => {
+      companions = answer.settlement.companions;
+      if (!gone) render();
+    };
+    const departed = departedSection(companions, apply);
     holder.replaceChildren(
       h(
         'section',
@@ -300,13 +373,11 @@ export function mountQuarters(holder) {
             )
           : [
               h('p', { class: 'muted', text: t('Stuknij towarzysza, żeby zobaczyć jego statystyki, ekwipunek i umiejętności.') }),
-              talkAllButton(hired, (answer) => {
-                companions = answer.settlement.companions;
-                if (!gone) render();
-              }),
+              talkAllButton(hired, apply),
               h('div', { class: 'quarters-cards' }, hired.map(quartersCard)),
             ],
       ),
+      ...(departed ? [departed] : []),
     );
   }
   render();

@@ -49,6 +49,7 @@ import {
   companionWearBlock,
   powerVerdict,
   deliverOrder,
+  departing,
   drawCandidates,
   drawRumor,
   ownStories,
@@ -109,6 +110,8 @@ import {
   chamberRefusal,
   chamberTaken,
   putInChamber,
+  recallable,
+  recallUntil,
   staying,
   talkWith,
   talkedToday,
@@ -177,6 +180,7 @@ import { settlementTestsFor } from './test-mode.js';
 import { stableView } from './stable.js';
 import { tanneryView } from './tannery.js';
 import { giftWords, residentGiftsView } from './resident-gifts.js';
+import { departedBefore } from './departed-before.js';
 import { say } from '../engine/text.js';
 import { weekFactorFor, weekFor } from './weeks.js';
 import { residentHere } from './parlour.js';
@@ -233,6 +237,8 @@ export function settlementOf(row) {
     ...(stored.rumor && { rumor: stored.rumor }),
     ...(stored.companions && { companions: Array.isArray(stored.companions) ? ownStories(stored.companions.map((companion) => keptCompanion(companion, row)), content()) : stored.companions }),
     ...(stored.dismissed && { dismissed: stored.dismissed }),
+    // Those sent away not long ago, whole, to be called back (departedOf).
+    ...(stored.departed && { departed: stored.departed }),
     // The new draws of the Karczma's candidates paid for this week (890 B).
     ...(stored.candidateDraws && { candidateDraws: stored.candidateDraws }),
     ...(stored.trade && { trade: stored.trade }),
@@ -886,8 +892,16 @@ const candidateDrawsOf = (stored, now) => {
   return stored.candidateDraws?.week === week ? stored.candidateDraws.count : 0;
 };
 
+// The companions sent away not long ago that can still be called back, the
+// oldest first ({ until, companion }; recallable in the engine). Until the
+// first one sent away or called back since 0.8.63 writes the list, those
+// sent away earlier this week, drawn again (departed-before.js, for a while
+// only).
+const departedOf = (row, stored, now) =>
+  stored.departed ? recallable(stored.departed, now) : departedBefore(stored, { character: engineCharacter(row), seed: `${row.id}:settlement` }, now, content());
+
 // This week's candidates not hired yet, of the character's last draw, none
-// with a story one hired already has (#318).
+// with a story one hired already has (#318), or one who may be called back.
 const candidatesOf = (row, stored, now) =>
   drawCandidates(
     { character: engineCharacter(row), seed: `${row.id}:settlement` },
@@ -895,8 +909,25 @@ const candidatesOf = (row, stored, now) =>
     content(),
     [...(stored.companions ?? []).map((companion) => companion.id), ...(stored.dismissed ?? [])],
     candidateDrawsOf(stored, now),
-    (stored.companions ?? []).map((companion) => companion.story),
+    [...(stored.companions ?? []), ...departedOf(row, stored, now).map((one) => one.companion)].map((companion) => companion.story),
   );
+
+// One sent away not long ago as the Kwatery show it: its look, name and
+// class, and until when it can be called back.
+function departedView({ until, companion }, row) {
+  const at = companionAt(companion, ownerLevels(row), content());
+  const named = companionClassName(at, content());
+  return {
+    id: companion.id,
+    name: companion.name,
+    appearance: companion.appearance,
+    classId: companion.classId,
+    form: companionForm(at, content())?.id ?? null,
+    className: named.name,
+    ...(named.base && { baseClassName: named.base }),
+    until,
+  };
+}
 
 // The Karczma's werbunek (questions 104–106) and the Kwatery: the places
 // the Kwatery give, the companions hired with this week's gift and this
@@ -985,6 +1016,12 @@ function companionsView(player, stored, now) {
       price: hireCost(candidate, content(), points),
       ...(simpleOn(row) && { power: companionPower(candidate, ownerLevels(row), content()) }),
     })),
+    // Those sent away not long ago, the last first, and until when one sent
+    // away now could be called back.
+    departed: departedOf(row, stored, now)
+      .map((one) => departedView(one, row))
+      .reverse(),
+    recallUntil: recallUntil(now, content()),
     // "Nowi kandydaci" (890 B): the next draw's gold and how many are left
     // this week, or none left ({ left: 0 }).
     redraw: candidateRedraw(row.level, candidateDrawsOf(stored, now), content()) ?? { gold: null, left: 0, perWeek: content().settlement.companions.redraws.perWeek },
@@ -1599,10 +1636,11 @@ export async function redrawCandidates(context) {
   return json({ settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now), character: characterView(after, context.now) });
 }
 
-// { companionId }: the companion leaves for good and does not come back as
-// a candidate this week. It gives back the items it got from the bag, so
-// they need free places there, and takes its own gear along. Also while it
-// is out on an exploration: it is not brought back from it (hunts.js).
+// { companionId }: the companion leaves and does not come back as a
+// candidate this week. It gives back the items it got from the bag, so
+// they need free places there, and takes its own gear along. For a week it
+// can be called back whole (`departed`, recallCompanion). Also while it is
+// out on an exploration: it is not brought back from it (hunts.js).
 export async function dismissCompanion(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -1622,7 +1660,7 @@ export async function dismissCompanion(context) {
         : `${companion.name} odda przedmioty z Twojego plecaka, a brakuje w nim miejsca.`,
     );
   }
-  const next = { ...stored, companions: hired.filter((one) => one !== companion), dismissed: [...(stored.dismissed ?? []), body.companionId] };
+  const next = { ...stored, companions: hired.filter((one) => one !== companion), dismissed: [...(stored.dismissed ?? []), body.companionId], departed: departing(departedOf(row, stored, context.now), companion, context.now, content()) };
   const saved = JSON.stringify(next);
   const db = context.env.DB;
   const [, result] = await atomically(
@@ -1637,6 +1675,38 @@ export async function dismissCompanion(context) {
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
   return json({ settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now), character: characterView(after, context.now) });
+}
+
+// { companionId }: one sent away not long ago comes back whole, free, to a
+// free bed of the Kwatery: with its relation, talks and own gear, and its
+// gift of the week taken if it was. It goes on the explorations or waits as
+// the reserve, as one hired does.
+export async function recallCompanion(context) {
+  const { session, player } = await requirePlayer(context);
+  const { row } = player;
+  requireOpen(row);
+  const body = await readJson(context.request);
+  const stored = settlementOf(row);
+  const hired = stored.companions ?? [];
+  const departed = departedOf(row, stored, context.now);
+  const back = departed.find((one) => one.companion.id === body.companionId)?.companion;
+  if (!back) throw new ApiError(404, 'not_departed', 'Tego towarzysza nie można już zawołać z powrotem.');
+  if (hired.length >= placesOf(player, context.now).places) throw new ApiError(409, 'no_bed', 'W Kwaterach w obozie nie ma wolnego posłania.');
+  const reserve = companionsSetToGo(hired) >= companionsGoingMost(content());
+  const next = {
+    ...stored,
+    companions: [...hired, staying(back, reserve)],
+    dismissed: (stored.dismissed ?? []).filter((id) => id !== back.id),
+    departed: departed.filter((one) => one.companion !== back),
+  };
+  const result = await context.env.DB.prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ? AND version = ?').bind(JSON.stringify(next), row.id, row.version).run();
+  if (result.meta.changes !== 1) throw changed();
+  const after = await loadPlayer(context.env.DB, session.userId);
+  return json({
+    ...(reserve && { text: companionText('hiredReserve', back, content()) }),
+    settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
+    character: characterView(after, context.now),
+  });
 }
 
 // An item a companion wore goes back to the bag, only after the batch's
