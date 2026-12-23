@@ -1046,6 +1046,8 @@ export function companionValues(companion, owner, content, gear = null) {
     /** @type {Record<string, number>} */
     points: Object.fromEntries(content.statIds.map((/** @type {string} */ stat) => [stat, Math.round(totals[stat] ?? 0)])),
     boost: companionBoost(companionClassLevel(at), content),
+    // The share more its Mądrość gives its skills' heals and shields.
+    wisdomForce: unit.wisdomForce ?? 0,
   };
 }
 

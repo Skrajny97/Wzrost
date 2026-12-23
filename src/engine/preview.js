@@ -19,7 +19,7 @@ import { computeStats, statMagicResist, statParts } from './stats.js';
 /**
  * @typedef {{ damageMin: number, damageMax: number, damage: number, reduction: number, dodge: number, crit: number, effectResist: number,
  *   speed: number, maxHp: number, mana: number, regen: number, recovery: number, skillPower: number, potions: number, magicResist: number, armorPierce: number,
- *   spell: number, critPower: number }} CombatValues
+ *   spell: number, critPower: number, wisdomForce: number }} CombatValues
  */
 /** @typedef {'damage' | 'skillPower' | 'reduction' | 'dodge' | 'armorPierce' | 'crit' | 'critPower' | 'effectResist' | 'speed' | 'maxHp' | 'mana' | 'regen' | 'recovery' | 'potions'} ValueKey */
 /** @typedef {ValueKey | 'resist' | 'resources' | 'professionXp'} ShareKey */
@@ -69,6 +69,8 @@ export function combatValues(character, equipped, content) {
     // spells' power of a magic weapon (spellPower, 1689 A), 1 for another,
     // for the Moc (1712 A).
     spell: weaponSpell(unit, balance),
+    // The share more its Mądrość gives its skills' heals and shields.
+    wisdomForce: unit.wisdomForce ?? 0,
   };
 }
 

@@ -3680,6 +3680,8 @@ Autor: „klasa daje tylko swoje główne statystyki, a resztę rozdaje gracz”
 - **E.** Podpowiedź Kleryka i linii Wielkiego Inkwizytora: Wytrzymałość 1 i Wola 1 zamiast Wytrzymałości 2.
 - **F.** Wojownik, Mag i Kleryk mają stałą szybkość swojej klasy, więc ich opis Zręczności mówi już tylko o unikach.
 
+**Liczby na kartach umiejętności (23.12.2026).** Mądrość podnosi w walce leczenie, tarcze, odbicie i premie pieśni (`WISE` w `src/engine/combatant.js`), więc karty muszą to mówić. W Umiejętnościach postaci i na stronie towarzysza stoją prawdziwe liczby z jego Mądrością, na tym poziomie umiejętności i na następnym (`skillView`). Karta ewolucji i Drzewko ewolucji nie dotyczą żadnej postaci, więc mają liczbę bazową i zdanie „Mądrość jeszcze to wzmacnia.”. Leczenie i tarcze poniżej 10% mają jedno miejsce po przecinku, bo przy 2% na ruch zaokrąglenie ukryłoby całą Mądrość.
+
 Krótkie zdania są w `data/stat-points.json`, a pełne opisy w `data/stats.json`, od razu po polsku i po angielsku. Liczby i zasadę wprowadza osobna zmiana silnika (`balance.statRule`), która wchodzi w tym samym wydaniu.
 
 **Na co dzień:** Statystyki mają najpierw statystyki klasy, a pod nimi pozostałe z dopiskiem, że dają tylko mały dodatek. „Rozdaj suwakami” otwiera te same suwaki, a punkty mogą tu poczekać. „Rozdawaj punkty automatycznie” (na początku wyłączone) rozdaje je po każdym poziomie według klasy. „Wyzeruj punkty” wyłącza to rozdawanie, bo inaczej punkty rozeszłyby się od razu z powrotem.

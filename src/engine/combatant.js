@@ -233,6 +233,9 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     // it) together, so the stat strengthens their blows, poisons, bleeding,
     // curses, summons and lightning. `skillPower`: their multiplier.
     skillPower,
+    // The share more Mądrość gives its heals and shields (wiseParams), for
+    // the skills' cards.
+    ...(wisdomForce > 0 && { wisdomForce }),
     skills: learnedSkills(character, content).map((skill) => {
       const priced = skill.manaShare ? { ...skill, mana: Math.max(1, Math.round(manaFull * skill.manaShare * shareFactor)) } : { ...skill, mana: skillMana(skill.mana, manaFull, content, costRule) };
       if (wisdomForce > 0 && priced.params) priced.params = wiseParams(priced.params, 1 + wisdomForce);
@@ -281,12 +284,12 @@ const strikeOf = (strike, category) => strike ?? (category === 'magical' ? 'magi
 // What of a skill's numbers Mądrość strengthens (statForce): its heals and
 // shields, shares of the maximum HP, and what its song adds to the party's
 // blows. Its blows go by the damage scale, which has it already.
-const WISE = ['heal', 'hot', 'partyHeal', 'partyShield', 'afterHeal', 'wall', 'chorus', 'afterChorus', 'reflect'];
+export const WISE = ['heal', 'hot', 'partyHeal', 'partyShield', 'afterHeal', 'wall', 'chorus', 'afterChorus', 'reflect'];
 /**
  * @param {Record<string, any>} params
  * @param {number} times
  */
-function wiseParams(params, times) {
+export function wiseParams(params, times) {
   const out = { ...params };
   for (const key of WISE) if (typeof out[key] === 'number') out[key] *= times;
   return out;

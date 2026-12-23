@@ -2149,6 +2149,7 @@
     "growth": "Growth per class level",
     "trait": "Trait",
     "skills": "Skills",
+    "wise": "Wisdom strengthens this further.",
     "choose": "Choose evolution",
     "confirm": "The evolution is for good. Only a resident of the Settlement will be able to change it. Choose {name}?",
     "ceremony": "Evolution: {name}",

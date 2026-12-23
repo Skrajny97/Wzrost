@@ -19,6 +19,7 @@
 // grows the same way into its third form ("Trzecia ewolucja klas"), where
 // the deployment has the third forms on (the server's content.js).
 
+import { WISE } from './combatant.js';
 import { pointsLeft, skillParams, skillText, skillsBlock } from './skills.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -270,6 +271,9 @@ export function evolutionView(evolution, content, character = null) {
         description: skill.description,
         brief: skill.brief ?? null,
         effect: skillText(skill.effect, skill, skillParams(skill, top, content), content),
+        // The card tells of the form, not of a character: Mądrość gives such
+        // a skill's heals and shields more than it says (combatant.js).
+        ...(content.balance.statRule && WISE.some((key) => skill.params?.[key] !== undefined) && { wise: true }),
       };
     }),
   };

@@ -54,6 +54,7 @@ export function evolutionCard(evolution, { onChoose = null, busy = false, look =
           h('strong', { text: skill.name }),
           skill.from && h('span', { class: 'muted', text: t(' · z: {name}', { name: skill.from }) }),
           h('p', { class: 'skill-effect', text: (short && skill.brief) || skill.effect }),
+          !(short && skill.brief) && skill.wise && h('p', { class: 'muted small', text: words.wise }),
         ),
       ),
     );

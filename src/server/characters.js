@@ -2473,7 +2473,7 @@ export function characterView(player, now) {
     // off at first.
     simpleMode: simple,
     // The Umiejętności tab: the choices, the skills learned and the Skill Points.
-    skills: skillsView(character, content(), values.mana),
+    skills: skillsView(character, content(), values.mana, values.wisdomForce),
     // The evolution taken, or the two to choose from at class level 50.
     evolution: evolutionPanel(character, content()),
     // On the test version, a test evolution can be undone (evolutions.js).

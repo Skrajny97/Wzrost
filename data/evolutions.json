@@ -3088,6 +3088,7 @@
     "growth": "Przyrost na poziom klasy",
     "trait": "Cecha",
     "skills": "Umiejętności",
+    "wise": "Mądrość jeszcze to wzmacnia.",
     "choose": "Wybierz ewolucję",
     "confirm": "Ewolucja jest na stałe. Zmienić ją będzie można tylko u mieszkańca Osady. Wybrać: {name}?",
     "ceremony": "Ewolucja: {name}",
