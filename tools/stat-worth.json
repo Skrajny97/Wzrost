@@ -1,10 +1,5 @@
 {
  "$comment": "The tables tools/stat-worth.mjs measures: by name, the numbers changed in the draft",
- "proxies": false,
- "sets": [
-  {
-   "name": "draft",
-   "set": {}
-  }
- ]
+ "changes": true,
+ "sets": []
 }

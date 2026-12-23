@@ -7,6 +7,7 @@
 // Run by .github/workflows/form-balance.yml (`tool: worth`). Only reads;
 // prints medians and shares of groups of at least three characters by class
 // and level (the repository is public).
+import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { arena } from './arena-draft.mjs';
 import { loadData } from './validate-data.mjs';
@@ -98,17 +99,48 @@ function proxies(people, content) {
     }
   }
 }
+// What the new rules change at once for a character with the points it has
+// now, against the live game's rules (main, in a copy beside): its speed, HP
+// and the strength of its blows. Points the game gives out by itself go out
+// anew by the advice, as the server does it (engineCharacter).
+async function changes(people, content) {
+  execSync('git fetch --quiet --depth 1 origin main && git worktree add --quiet --detach /tmp/live FETCH_HEAD && ln -s "$PWD/node_modules" /tmp/live/node_modules', { stdio: 'ignore' });
+  const live = await import('/tmp/live/src/engine/index.js');
+  const { loadData: liveData } = await import('/tmp/live/tools/validate-data.mjs');
+  const old = live.buildContent(liveData());
+  const groups = new Map();
+  for (const { character, equipped } of people) {
+    if (character.evolution && !content.evolutionsById[character.evolution]) continue;
+    const { gives, ...own } = character;
+    const now = { ...own };
+    if (gives === 'game' && engine.spreadBefore(now, content)) now.points = {};
+    if (gives === 'game' && engine.freePoints(now, content) > 0) now.points = engine.autoDistribute(now, content);
+    const values = (one, with_, game) => with_.combatValues(one, equipped, game);
+    const [was, is] = [values(own, live, old), values(now, engine, content)];
+    const blow = (one) => one.damage * (1 + one.crit * (one.critPower ?? 0.5)) * one.speed;
+    const seconds = { warrior: 'endurance', archer: 'perception', mage: 'wisdom', cleric: 'wisdom', shadow: 'perception' };
+    const found = { speed: is.speed / was.speed - 1, hp: is.maxHp / was.maxHp - 1, blow: blow(is) / blow(was) - 1, gives, none: (own.points[seconds[own.classId]] ?? 0) === 0, points: Object.values(own.points).reduce((sum, one) => sum + one, 0) };
+    for (const key of [own.classId, `${own.classId}|${gives}`]) groups.set(key, [...(groups.get(key) ?? []), found]);
+  }
+  for (const [key, list] of groups) {
+    if (list.length < 3) continue;
+    const share = (test) => { const count = list.filter(test).length; return count > 0 && count < 3 ? 'under 3' : count; };
+    const mid = (pick) => round(middle(list.map(pick)), 3);
+    console.log(`CH ${JSON.stringify({ group: key, n: list.length, slower3: share((one) => one.speed < -0.03), slower10: share((one) => one.speed < -0.1), speed: mid((one) => one.speed), hp: mid((one) => one.hp), hp5: share((one) => one.hp < -0.05), blow: mid((one) => one.blow), blow5: share((one) => one.blow < -0.05), blow10: share((one) => one.blow < -0.1), none: share((one) => one.none) })}`);
+  }
+}
 const middle = (values, part = 0.5) => [...values].sort((a, b) => a - b)[Math.min(values.length - 1, Math.floor(part * values.length))];
 const round = (value, digits = 2) => Number(value.toFixed(digits));
 
 async function main() {
-  const { sets, proxies: asked } = JSON.parse(readFileSync(new URL('./stat-worth.json', import.meta.url), 'utf8'));
+  const { sets, proxies: asked, changes: compared } = JSON.parse(readFileSync(new URL('./stat-worth.json', import.meta.url), 'utf8'));
   const people = process.env.FAKE === '1'
     ? [6, 12, 20, 30, 42, 60, 85, 120, 215, 310].flatMap((level) => ['warrior', 'archer', 'mage', 'cleric', 'shadow'].flatMap((id) => [0, 1, 2].map((set) => playerOf('realistic', id, level, engine.buildContent(loadData()), set))))
     : await arena(`SELECT c.id, c.user_id, c.class_id, c.level, c.xp, c.class_level, c.class_xp, c.points, c.bonus_points, c.position, c.appearance, c.skin, c.skills, c.evolution, c.professions, c.core, c.prefs
      FROM characters c WHERE c.role = 'player' AND c.level >= 5 AND c.seen_at > ?`, [Date.now() - 21 * DAY]);
   console.log(`=== statystyki, postaci ${people.length}`);
   if (asked) proxies(people, engine.buildContent(loadData()));
+  if (compared) await changes(people, engine.buildContent(loadData()));
   for (const { name, set } of sets) {
     const content = build(set);
     const groups = new Map();
