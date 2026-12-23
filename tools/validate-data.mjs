@@ -1204,20 +1204,40 @@ function checkGuildExpedition(data) {
 
 // The Brama Wypraw's week of bosses (guilds.json, gate): each boss of the
 // day takes its guild a little more than the one before, the usual damage
-// and the steps of the rarities rise with the level, there are elites for
-// two weeks in a row without the same one, and each of `words` stands in
-// for a text there is (withGateWords).
+// and the steps of the rarities rise with the level, each kind of its
+// bosses (`pool`) has creatures for two weeks in a row without the same one
+// and may stand on a day beside another, each creature added to the elites
+// lives somewhere, and each of `words` stands in for a text there is
+// (withGateWords).
 function checkGuildGate(data) {
   const errors = [];
-  const { days, typical, items, fine, words } = data.guilds.gate;
+  const { days, typical, items, fine, words, pool } = data.guilds.gate;
   const rising = (list) => list.every((one, index) => index === 0 || one > list[index - 1]);
   if (!rising(days.map((day) => day.attacks))) errors.push('guilds.json: gate.days ma rosnąć w attacks');
   if (!rising(typical.map(([level]) => level)) || !rising(typical.map(([, damage]) => damage))) errors.push('guilds.json: gate.typical ma rosnąć z poziomem');
   for (const [name, steps] of Object.entries({ 'items.day': items.day, 'items.week': items.week, fine })) {
     if (steps[0].fromLevel !== 1 || !rising(steps.map((step) => step.fromLevel))) errors.push(`guilds.json: gate.${name} ma iść od poziomu 1 w górę`);
   }
-  const elites = new Set(data.regions.flatMap((region) => region.areas.map((area) => area.elite ?? region.elite).filter(Boolean)));
-  if (elites.size < 2 * days.length) errors.push(`guilds.json: Brama potrzebuje ${2 * days.length} stworów elitarnych, a jest ich ${elites.size}`);
+  const areas = data.regions.flatMap((region) => region.areas.map((area) => ({ ...area, elite: area.elite ?? region.elite })));
+  const family = new Map(data.monsters.map((monster) => [monster.id, monster.family]));
+  const elites = new Set(areas.map((area) => area.elite).filter(Boolean));
+  const met = new Set(areas.flatMap((area) => [...area.encounters, ...(area.tough ?? [])].flatMap((one) => one.monsters)));
+  if (pool.days.length !== days.length) errors.push(`guilds.json: gate.pool.days ma mieć ${days.length} rodzajów, po jednym na dzień, a ma ${pool.days.length}`);
+  for (const id of pool.creatures) {
+    if (!met.has(id)) errors.push(`guilds.json: gate.pool.creatures: ${id} nie żyje w żadnym miejscu`);
+    if (elites.has(id)) errors.push(`guilds.json: gate.pool.creatures: ${id} jest już stworem elitarnym`);
+  }
+  for (const [name, kinds, ids, share] of [['days', pool.days, [...elites, ...pool.creatures], 1], ['week', pool.week, [...new Set(areas.map((area) => area.champion).filter(Boolean))], 0]]) {
+    for (const kind of kinds) {
+      const times = share * kinds.filter((other) => other.some((one) => kind.includes(one))).length || 1;
+      const own = ids.filter((id) => kind.includes(family.get(id))).length;
+      if (own < 2 * times) errors.push(`guilds.json: gate.pool.${name}: rodzaj ${kind.join(', ')} potrzebuje ${2 * times} stworów, a ma ${own}`);
+      if (times > Math.ceil(kinds.length / 2)) errors.push(`guilds.json: gate.pool.${name}: rodzaj ${kind.join(', ')} musiałby stanąć dwa dni z rzędu`);
+    }
+  }
+  // The boss of the week is of another kind than Saturday's and than the last
+  // week's: whatever those are, a kind is left.
+  if (new Set(pool.week.map((kind) => kind.join())).size < 3) errors.push('guilds.json: gate.pool.week potrzebuje co najmniej trzech rodzajów');
   for (const path of Object.keys(words)) {
     const text = path.split('.').reduce((value, key) => (Array.isArray(value) ? value.find((one, index) => String(index) === key || one?.id === key) : value?.[key]), data.guilds);
     if (typeof text !== 'string') errors.push(`guilds.json: gate.words zastępuje tekst, którego nie ma: ${path}`);

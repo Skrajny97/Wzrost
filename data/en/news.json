@@ -2768,6 +2768,10 @@
     "0.8.66": {
       "title": "Version 0.8.66",
       "body": "- Mounts no longer flicker or lose their heads for a moment on iPhones and slower phones.\n- Arena: the leagues now cover fewer levels, so you compete for your place with characters of a similar level. Teams and Cards have their own leagues too, and every league has its own podium and rewards.\n- In Teams and Cards your rivals are now of a level similar to yours too, as in the duels.\n- A level gained during the week no longer moves you to another league.\n- The steps for adding the game to an iPhone’s home screen now use the same words as the phone."
+    },
+    "0.8.67": {
+      "title": "Version 0.8.67",
+      "body": "- Expedition Gate: from next week the bosses are more varied. Every week brings two spirits or demons, and besides them a beast, a reptile or water creature, a creature of stone, and an insect, a spider or a bird. There are new ones among them too, such as the Wyrm, the Werewolf, Bayun the Cat and the Bastion."
     }
   }
 }
