@@ -1,0 +1,14 @@
+{
+  "id": "way-great-garden",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an inventory item icon, bold clean dark outline, natural warm colours, very simple big shapes readable at a tiny size, a wide wooden box full of dark earth with three strong green herbs growing out of it and one yellow flower, the item alone, no hands, no people, no ground, no background, no letters, no text",
+  "style": "src/client/art/resources/wood.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023263301860385475
+  },
+  "images": 1
+}

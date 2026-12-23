@@ -1,0 +1,14 @@
+{
+  "id": "way-good-steel",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "an inventory item icon, bold clean dark outline, natural warm colours, very simple big shapes readable at a tiny size, two shining blue-grey steel bars stacked crosswise with a big iron hammer lying on them, the item alone, no hands, no people, no ground, no background, no letters, no text",
+  "style": "src/client/art/resources/wood.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02314229291534424
+  },
+  "images": 1
+}
