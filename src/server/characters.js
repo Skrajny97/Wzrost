@@ -75,6 +75,7 @@ import {
   pointsMissing,
   pointSpreadOf,
   pointValues,
+  spreadBefore,
   statSentence,
   gainedTimePoints,
   goodStock,
@@ -1494,6 +1495,9 @@ export function engineCharacter(row) {
   // A character that has not given its points anew yet counts with all of
   // them spread by its class (stat-points.js).
   if (byClass) character.bonusPoints += pointsMissing(character, content());
+  // Where the game gives the points out by itself and what it suggests has
+  // changed since, all of them go out anew by the suggestion of today.
+  if ((simple || character.autoPoints) && spreadBefore(character, content())) character.points = {};
   if ((simple || character.autoPoints || byClass) && freePoints(character, content()) > 0) character.points = autoDistribute(character, content());
   return character;
 }

@@ -300,6 +300,27 @@ assert.equal(reset.data.character.freePoints, up.freePoints + up.stats.reduce((a
     assert.ok(back.data.character.freePoints > 0);
   });
 
+  // 23.12.2026: what „Rozdaj według klasy” suggests changed for some lines.
+  test('where the game gives the points itself, those spread by the suggestion before go out by today\'s; a spread by hand stays', async () => {
+    const points = { intellect: 330, vitality: 330, wisdom: 220, endurance: 110, will: 110 };
+    const now = { ...counted('cleric', 80, 45), points: {}, bonusPoints: 0 };
+    const all = earnedPoints(now, content);
+    const old = Object.fromEntries(Object.entries(points).map(([stat, value]) => [stat, Math.floor((value * all) / 1100)]));
+    const put = (kept, prefs) => run(`UPDATE characters SET level = 80, class_level = 45, points = '${JSON.stringify({ anew: { points: kept } })}', prefs = '${JSON.stringify(prefs)}' WHERE name = 'Jagna'`);
+    const given = async () => Object.fromEntries((await character()).stats.map((stat) => [stat.id, stat.sources.character]).filter(([, value]) => value > 0));
+    const today = autoDistribute(now, content);
+    for (const prefs of [{ simple: true }, { autoPoints: true }]) {
+      await put(old, prefs);
+      assert.deepEqual(await given(), today, JSON.stringify(prefs));
+      // By hand, or nobody asked the game to: as they were.
+      const own = { vitality: all - 100, wisdom: 100 };
+      await put(own, prefs);
+      assert.deepEqual(await given(), own);
+    }
+    await put(old, {});
+    assert.deepEqual(await given(), old);
+  });
+
   test('the Zaklinaczka changes an affix of a stat outside the class free, once, for two weeks (3338)', async () => {
     const now = Date.now();
     await before(60, { wisdom: 1 });

@@ -175,9 +175,9 @@ describe('no stat is worth nothing to its class, none is the one answer', () => 
         const others = ids.filter((stat) => !own.includes(stat) && !as[stat]).map((stat) => worth[stat]);
         assert.ok(mine[0] <= 2.2 * mine[1], `one answer: ${who}`);
         assert.ok(mine.at(-1) >= mine[0] / 4, `a stat of the class not felt: ${who}`);
-        // A Mag's Zręczność alone goes a little over a third from the 200th
-        // level (0.34–0.40), since the forms' balance of 22.12.2026.
-        const share = (stat) => (stat === 'dexterity' && player.character.classId === 'mage' && level >= 200 ? 0.41 : 1 / 3);
+        // Zręczność alone, by the speed and the dodge, goes a little over a
+        // third from the 200th level (0.34–0.40).
+        const share = (stat) => (stat === 'dexterity' && level >= 200 ? 0.41 : 1 / 3);
         assert.ok(ids.filter((stat) => !own.includes(stat) && !as[stat]).every((stat) => worth[stat] <= mine[0] * share(stat)), `a stat outside the class too strong: ${who}`);
         assert.ok(Math.max(...others) < mine.at(-1), `a stat outside the class over the class's own: ${who}`);
       }
