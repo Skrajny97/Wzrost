@@ -122,31 +122,82 @@
    "weight": 0.0294
   }
  ],
- "places": [
-  "duels"
- ],
  "variants": [
   {
    "name": "draft",
    "set": {}
   },
   {
-   "name": "blow",
-   "on": "draft",
-   "each": {
-    "blow": {
-     "*": 1.1
-    }
+   "name": "A_dodge0",
+   "set": {
+    "classes.1.statGives.dexterity.dodge": 0
    }
   },
   {
-   "name": "hp",
-   "on": "draft",
-   "each": {
-    "times": {
-     "form:*.hp": 1.1
-    }
+   "name": "A_speed_half",
+   "set": {
+    "classes.1.statGives.dexterity.speed": 0.5
+   }
+  },
+  {
+   "name": "A_pierce0",
+   "set": {
+    "balance.combat.dexPierceByClass.archer": 0
+   }
+  },
+  {
+   "name": "A_crit0",
+   "set": {
+    "classes.1.statGives.perception.crit": 0,
+    "classes.1.statGives.perception.critPower": 0
+   }
+  },
+  {
+   "name": "MK_mana",
+   "set": {
+    "classes.2.levelMana": 60,
+    "classes.3.levelMana": 60
+   }
+  },
+  {
+   "name": "M_hp",
+   "set": {
+    "classes.2.perClassLevel.hp": 8
+   }
+  },
+  {
+   "name": "K_hp",
+   "set": {
+    "classes.3.perClassLevel.hp": 14
+   }
+  },
+  {
+   "name": "spell17",
+   "set": {
+    "balance.combat.spellPower": 1.7
+   }
+  },
+  {
+   "name": "W_armor",
+   "set": {
+    "classes.0.statGives.endurance.armor": 2
+   }
+  },
+  {
+   "name": "W_hp",
+   "set": {
+    "classes.0.perClassLevel.hp": 8
+   }
+  },
+  {
+   "name": "noheal",
+   "set": {
+    "settlement.arena.duel.healFade.from": 0,
+    "settlement.arena.duel.healFade.perMove": 0.05
    }
   }
+ ],
+ "places": [
+  "duels"
  ]
 }
