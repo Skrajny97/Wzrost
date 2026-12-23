@@ -3182,6 +3182,8 @@
     "waiting": "Ewolucja czeka na {level}. poziomie klasy.",
     "notReady": "Przed ewolucją wybierz ścieżkę poboczną i rozdaj Punkty Umiejętności.",
     "growth": "Przyrost na poziom klasy",
+    "atOnce": "Od razu po ewolucji",
+    "atOnceParts": { "hp": "HP {from} → {to}", "blow": "siła ciosów +{share}%" },
     "style": "Styl walki",
     "shines": "Tu błyszczysz",
     "uphill": "Tu masz pod górkę",

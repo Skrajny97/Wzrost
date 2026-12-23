@@ -2162,6 +2162,8 @@
     "waiting": "Evolution awaits at class level {level}.",
     "notReady": "Before the evolution, choose a side path and spend your Skill Points.",
     "growth": "Growth per class level",
+    "atOnce": "At once after the evolution",
+    "atOnceParts": { "hp": "HP {from} → {to}", "blow": "strength of blows +{share}%" },
     "style": "Fighting style",
     "shines": "You shine here",
     "uphill": "You struggle here",

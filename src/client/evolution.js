@@ -44,6 +44,14 @@ export function evolutionCard(evolution, { onChoose = null, busy = false, look =
   // A second or third form is taken, not chosen: its button says so.
   const label = evolution.stage > 1 ? words.take : words.choose;
   const growth = () => h('p', { class: 'evolution-growth' }, h('strong', { text: `${words.growth}: ` }), evolution.growth.map((entry) => `${entry.name} +${entry.value}`).join(', '));
+  // What the form gives this character at once, beside its trait and its
+  // skills: its HP before and after, and how much stronger its blows are.
+  const atOnce = () => {
+    const { hp, blow = 0 } = evolution.atOnce ?? {};
+    if (!hp) return null;
+    const parts = [filled(words.atOnceParts.hp, { from: formatNumber(hp[0]), to: formatNumber(hp[1]) }), blow > 0 && filled(words.atOnceParts.blow, { share: Math.round(blow * 100) })];
+    return h('p', { class: 'evolution-growth' }, h('strong', { text: `${words.atOnce}: ` }), parts.filter(Boolean).join(', '));
+  };
   const skillList = (short) =>
     h(
       'ul',
@@ -61,7 +69,7 @@ export function evolutionCard(evolution, { onChoose = null, busy = false, look =
     );
   // The numbers are those of the skills' top level (the author, 18.11.2026:
   // „na maks. poziomie” instead of the level's number, which misled).
-  const full = () => [growth(), traitLine(evolution.trait), h('h4', { class: 'evolution-subtitle', text: t('{skills} (na maks. poziomie)', { skills: words.skills }) }), skillList(false)];
+  const full = () => [atOnce(), growth(), traitLine(evolution.trait), h('h4', { class: 'evolution-subtitle', text: t('{skills} (na maks. poziomie)', { skills: words.skills }) }), skillList(false)];
   const short = simpleMode() && Boolean(evolution.strong || evolution.trait.brief);
   const body = short
     ? [

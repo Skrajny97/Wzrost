@@ -19,7 +19,8 @@
 // grows the same way into its third form ("Trzecia ewolucja klas"), where
 // the deployment has the third forms on (the server's content.js).
 
-import { isWise } from './combatant.js';
+import { isWise, playerCombatant } from './combatant.js';
+import { gearKey, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
 import { pointsLeft, skillParams, skillText, skillsBlock } from './skills.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
@@ -216,20 +217,23 @@ export function perClassLevelOf(character, content) {
 /**
  * @param {Character} character
  * @param {Content} content
+ * @param {Record<string, any>[] | null} [equipped] What it wears, for what each form to take gives it at once (atOnceOf).
  */
-export function evolutionPanel(character, content) {
+export function evolutionPanel(character, content, equipped = null) {
   const current = evolutionOf(character, content);
+  /** @param {Evolution} evolution */
+  const card = (evolution) => ({ ...evolutionView(evolution, content, character), ...(equipped && { atOnce: atOnceOf(evolution, character, equipped, content) }) });
   if (current) {
     const next = nextFormOf(current, content);
     return {
       current: evolutionView(current, content, character),
       choices: [],
-      next: next && !evolveBlock(character, next.id, content) ? evolutionView(next, content, character) : null,
+      next: next && !evolveBlock(character, next.id, content) ? card(next) : null,
       nextLevel: next ? content.balance.progression.classEvolutionLevels[next.stage - 1] : null,
     };
   }
   const ready = character.classLevel >= content.balance.progression.classEvolutionLevels[0] && !skillsBlock(character, content);
-  return { current: null, choices: ready ? evolutionChoices(character, content).map((evolution) => evolutionView(evolution, content, character)) : [] };
+  return { current: null, choices: ready ? evolutionChoices(character, content).map(card) : [] };
 }
 
 // How a line of evolution fights (`style` of its first form in
@@ -247,6 +251,28 @@ export function styleOf(evolution, content) {
   let first = evolution;
   while (first.from) first = content.evolutionsById[first.from];
   return first.style ?? null;
+}
+
+// What a form gives a character at once beside its trait and its skills, for
+// the card it is taken from: its maximum HP before and after, in the gear it
+// wears, and how much stronger the blows of the form's weapons are (`blow`, a
+// share; none for a form that hits with another stat than the one before it,
+// as there a point is worth something else).
+/**
+ * @param {Evolution} evolution
+ * @param {Character} character
+ * @param {Record<string, any>[]} equipped
+ * @param {Content} content
+ * @returns {{ hp: [number, number], blow: number }}
+ */
+export function atOnceOf(evolution, character, equipped, content) {
+  const taken = /** @type {Character} */ ({ ...character, evolution: evolution.id, skills: evolvedSkills(evolution.id, content) });
+  /** @param {Character} one */
+  const hpOf = (one) => playerCombatant(/** @type {any} */ ({ character: one, equipped, name: '' }), content).maxHp;
+  const [was, key] = [character, taken].map((one) => gearKey(one.classId, one.evolution, content));
+  const same = weaponScalingOf(key, content) === weaponScalingOf(was, content) && statDamageOf(key, content) === statDamageOf(was, content);
+  const blow = same ? weaponShareOf(taken.evolution, content) / weaponShareOf(character.evolution, content) - 1 : 0;
+  return { hp: [hpOf(character), hpOf(taken)], blow: Math.max(0, Math.round(blow * 100) / 100) };
 }
 
 // An evolution's card: its name (for the character's look), its
