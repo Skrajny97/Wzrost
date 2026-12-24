@@ -248,14 +248,20 @@ function preview(text) {
 // the players it hides and those it closed, until a newer message comes.
 // Each also with its last message either way, for the bar over the chat
 // and the bubble of a new private message (#397).
+// Its messages are read either way apart, each by its own index of private
+// ones (0043 and 0303): with an OR between them, every look at the chat went
+// through all the character ever wrote on any channel, and these looks were
+// almost half of what the database reads (24.12.2026).
 const conversationsOf = (db, userId, characterId) =>
   db
     .prepare(
       `SELECT c.id, c.name, c.class_id, s.latest, s.last, l.text AS last_text, l.character_id AS last_from
-       FROM (SELECT CASE WHEN m.character_id = ? THEN m.recipient_id ELSE m.character_id END AS other,
-                    MAX(m.id) AS last, MAX(CASE WHEN m.character_id != ? THEN m.id END) AS latest
-             FROM chat_messages m
-             WHERE m.channel = '${PRIVATE}' AND (m.character_id = ? OR m.recipient_id = ?) AND m.hidden_at IS NULL
+       FROM (SELECT other, MAX(id) AS last, MAX(theirs) AS latest
+             FROM (SELECT m.recipient_id AS other, m.id, NULL AS theirs FROM chat_messages m
+                   WHERE m.character_id = ? AND m.recipient_id IS NOT NULL AND m.channel = '${PRIVATE}' AND m.hidden_at IS NULL
+                   UNION ALL
+                   SELECT m.character_id, m.id, m.id FROM chat_messages m
+                   WHERE m.recipient_id = ? AND m.character_id != ? AND m.channel = '${PRIVATE}' AND m.hidden_at IS NULL)
              GROUP BY other) s
        JOIN characters c ON c.id = s.other
        JOIN chat_messages l ON l.id = s.last
@@ -263,7 +269,7 @@ const conversationsOf = (db, userId, characterId) =>
        WHERE c.${OWN_CHARACTERS} AND c.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?) AND (x.last_id IS NULL OR s.last > x.last_id)
        ORDER BY s.last DESC LIMIT ?`,
     )
-    .bind(characterId, characterId, characterId, characterId, characterId, userId, content().chat.rules.conversations);
+    .bind(characterId, characterId, characterId, characterId, userId, content().chat.rules.conversations);
 // A conversation for the tabs: the other character, the newest message it
 // wrote (`latest`) and the conversation's last message: its id, its
 // beginning and whether the reader wrote it (`mine`).
