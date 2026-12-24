@@ -1,0 +1,14 @@
+{
+  "id": "rift-shard",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "one sharp jagged shard of broken magic glass standing upright, a piece of a cracked window into another world, dark violet crystal with bright glowing violet and pink cracked edges, a tiny glimpse of a misty teal forest shining inside the glass, bright highlights, the shard alone, no ground, no background, single inventory item icon, bold clean dark outline",
+  "style": "src/client/art/items/estoc.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02331733882310656
+  },
+  "images": 1
+}
