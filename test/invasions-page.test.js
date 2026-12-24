@@ -67,7 +67,7 @@ describe('the pages of Najazdy', () => {
     underway: [],
     history: [],
     shop: shop.map((good) => ({ ...good, name: [good.name].flat().at(-1), owned: false })),
-    numbers: { toll: 10, from: 42, to: 85, made: 3, received: 3, hours: 48 },
+    numbers: { toll: 10, most: 90, from: 42, to: 85, made: 3, received: 3, hours: 48 },
     texts,
     ...more,
   });
@@ -187,6 +187,7 @@ describe('the pages of Najazdy', () => {
     assert.equal(rules.length, texts.rules.length);
     assert.match(sheet.textContent, /na poziomach od 42 do 85/);
     assert.match(sheet.textContent, /Z 1000 złota to 100\./);
+    assert.match(sheet.textContent, /nawet 90%/);
     assert.ok(!sheet.textContent.includes('{'), sheet.textContent);
   });
 

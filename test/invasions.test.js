@@ -74,8 +74,8 @@ describe('who may be invaded', () => {
         assert.equal(invasionLevels(level, other, content), invasionLevels(other, level, content));
       }
     }
-    assert.equal(invasionLevels(200, 140, content), true);
-    assert.equal(invasionLevels(200, 139, content), false);
+    assert.equal(invasionLevels(200, 80, content), true);
+    assert.equal(invasionLevels(200, 79, content), false);
   });
 
   test('an exploration of an hour or more, till a minute before its end', () => {
@@ -159,7 +159,7 @@ describe('the Kara Najeźdźcy and the chance', () => {
     assert.equal(invasionReach(rules.strength.least - 0.01, content), 'strong');
     assert.equal(invasionReach(rules.strength.least, content), null);
     assert.equal(invasionReach(edge / (1 - rules.penalty.most), content), null);
-    assert.equal(invasionReach((edge / (1 - rules.penalty.most)) * 1.02, content), 'weak');
+    assert.equal(invasionReach((edge / (1 - rules.penalty.most)) * 1.1, content), 'weak');
   });
 });
 
@@ -366,8 +366,8 @@ describe('through the API', () => {
     // Bolek's is not open.
     assert.equal((await look(ala)).targets.length, 0);
     await gate(bolek, true);
-    // The exploration it set out on before it opened stays out of it.
-    assert.equal((await look(ala)).targets.length, 0);
+    // Opened, with the exploration already under way (the next test).
+    assert.equal((await look(ala)).targets.length, 1);
     await run('DELETE FROM activities');
     await explore(bolek);
     const [target] = (await look(ala)).targets;
@@ -394,6 +394,27 @@ describe('through the API', () => {
     }
     assert.equal((await look(ala, NOON + HOUR - 30_000)).targets.length, 0);
     assert.equal((await look(ala)).targets.length, 1);
+  });
+
+  test('an exploration already under way comes onto the list as its Szczelina first opens (24.12.2026)', async () => {
+    await gate(ala, true);
+    const trip = await explore(bolek);
+    assert.deepEqual((await look(ala)).targets, []);
+    assert.equal((await gate(bolek, true)).status, 200);
+    const { targets } = await look(ala);
+    assert.deepEqual(targets.map((one) => [one.id, one.endsAt]), [[bolek.id, trip.ends_at]]);
+    // With the strength of one that set out with its Szczelina open.
+    const { power } = await first('SELECT power FROM rift_trips WHERE character_id = ?', bolek.id);
+    assert.ok(power > 100, `${power}`);
+    const attacked = await attack(ala, targets[0]);
+    assert.equal(attacked.status, 200, JSON.stringify(attacked.data).slice(0, 200));
+    // The card of who one meets, from the fights to come too.
+    assert.equal(attacked.data.invasions.underway[0].other.card, true);
+    // Left shut, nothing is written down.
+    const cela = await player('najcela', 'Cela', 'mage', 60);
+    await explore(cela);
+    await gate(cela, false);
+    assert.equal(await first('SELECT 1 FROM rift_trips WHERE character_id = ?', cela.id), null);
   });
 
   test('an exploration that will end in a faint stands on the list as any other', async () => {
@@ -630,7 +651,7 @@ describe('through the API', () => {
   test('a target far too strong or too weak cannot be invaded', async () => {
     for (const who of [ala, bolek]) await gate(who, true);
     await explore(bolek);
-    for (const times of [10, 0.1]) {
+    for (const times of [10, 0.04]) {
       const { power } = await first('SELECT power FROM rift_trips');
       await run('UPDATE rift_trips SET power = ?', Math.round(power * times));
       const view = await look(ala);

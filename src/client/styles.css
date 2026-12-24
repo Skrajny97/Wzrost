@@ -50471,6 +50471,10 @@ button.rift-row:active {
   margin: 0;
 }
 
+.rift-profile {
+  align-self: flex-start;
+}
+
 .rift-odds {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
