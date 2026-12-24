@@ -1,0 +1,14 @@
+{
+  "id": "crest-axes",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "two old Slavic bearded battle axes crossed in an X, each with one wide blade on one side only, the blades at the top facing outwards, long shafts bound with leather, as a small heraldic emblem cast in antique gold: bright yellow-gold highlights, warm gold midtones, dark bronze shadows, one thin near-black outline, monochrome gold only, no other colours, bold simple silhouette readable at a tiny size, the emblem fills the picture, the emblem alone, no shield, no banner, no frame, no double blades, no background",
+  "style": "art/references/crests/deer.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023398891679339943
+  },
+  "images": 1
+}

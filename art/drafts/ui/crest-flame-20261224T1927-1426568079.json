@@ -1,0 +1,14 @@
+{
+  "id": "crest-flame",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a tall leaping flame with a few curling uneven tongues and a brighter inner core, one small spark beside its tip, as a small heraldic emblem cast in antique gold: bright yellow-gold highlights, warm gold midtones, dark bronze shadows, one thin near-black outline, monochrome gold only, no other colours, bold simple silhouette readable at a tiny size, the emblem fills the picture, the emblem alone, no shield, no banner, no frame, no torch, no wood, no background",
+  "style": "art/references/crests/deer.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02352043259239197
+  },
+  "images": 1
+}

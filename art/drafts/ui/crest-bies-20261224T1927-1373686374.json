@@ -1,0 +1,14 @@
+{
+  "id": "crest-bies",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the head of a bies, a demon of the old Slavic forest, seen exactly from the front, symmetrical: a broad shaggy bull-like head with two short thick horns curving up, a heavy brow, deep angry eyes, a wide muzzle with bared fangs, as a small heraldic emblem cast in antique gold: bright yellow-gold highlights, warm gold midtones, dark bronze shadows, one thin near-black outline, monochrome gold only, no other colours, bold simple silhouette readable at a tiny size, the emblem fills the picture, the emblem alone, no shield, no banner, no frame, no antlers, no star, no background",
+  "style": "art/references/crests/deer.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02365584973907471
+  },
+  "images": 1
+}

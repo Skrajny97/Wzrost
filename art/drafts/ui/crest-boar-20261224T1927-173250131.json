@@ -1,0 +1,14 @@
+{
+  "id": "crest-boar",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a wild boar's head seen exactly from the front, symmetrical, a wide round snout with two nostrils, two big tusks curving up beside the snout, small eyes, two pointed ears and a tall crest of bristles between them, as a small heraldic emblem cast in antique gold: bright yellow-gold highlights, warm gold midtones, dark bronze shadows, one thin near-black outline, monochrome gold only, no other colours, bold simple silhouette readable at a tiny size, the emblem fills the picture, the emblem alone, no shield, no banner, no frame, no antlers, no background",
+  "style": "art/references/crests/deer.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023610461205800376
+  },
+  "images": 1
+}

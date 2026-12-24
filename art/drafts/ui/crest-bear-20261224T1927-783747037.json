@@ -1,0 +1,14 @@
+{
+  "id": "crest-bear",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a bear's head seen exactly from the front, symmetrical, two small round ears, a broad heavy forehead, small eyes, a wide muzzle with a big nose, the mouth open in a roar with two fangs, as a small heraldic emblem cast in antique gold: bright yellow-gold highlights, warm gold midtones, dark bronze shadows, one thin near-black outline, monochrome gold only, no other colours, bold simple silhouette readable at a tiny size, the emblem fills the picture, the emblem alone, no shield, no banner, no frame, no antlers, no background",
+  "style": "art/references/crests/deer.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023425718381034005
+  },
+  "images": 1
+}

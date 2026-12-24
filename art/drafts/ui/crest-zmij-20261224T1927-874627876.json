@@ -1,0 +1,14 @@
+{
+  "id": "crest-zmij",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a zmij, the winged serpent of old Slavic legends: a horned dragon's head with open jaws at the top, a long scaly snake body coiled in an S, two spread leathery wings, a pointed tail, no legs, as a small heraldic emblem cast in antique gold: bright yellow-gold highlights, warm gold midtones, dark bronze shadows, one thin near-black outline, monochrome gold only, no other colours, bold simple silhouette readable at a tiny size, the emblem fills the picture, the emblem alone, no shield, no banner, no frame, no antlers, no fire, no background",
+  "style": "art/references/crests/deer.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023505350702497697
+  },
+  "images": 1
+}
