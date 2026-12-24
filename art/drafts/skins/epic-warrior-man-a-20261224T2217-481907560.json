@@ -1,0 +1,23 @@
+{
+  "id": "epic-warrior-man-a",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Spirit of the Mountains, a human warrior who has taken on the might of the mountains, clearly a man and not a creature: a mighty broad-shouldered man about forty years old, his human face fully visible, bright and well drawn, light natural skin, strong cheekbones, bright ice blue eyes, long snow-white hair blowing in the wind and a long thick snow-white beard braided with silver rings, heavy armour carved of blue-grey granite with bright silver veins and patches of green moss, each shoulder guard is a steep snow-capped mountain peak with tiny dark pine trees on its slopes, a broad belt with a silver clasp, human hands, stone gauntlets, fur-lined boots with granite greaves, a long wide cape that is a living waterfall pours from his shoulders down behind him, streams of ice blue water and white foam that break into bright mist on the ground, holding a colossal war hammer with a head of rough granite capped with snow on a long oak shaft, a palette of blue-grey granite, white snow, ice blue water, pine green and silver; standing in the middle of the image, the whole figure with everything he wears and carries inside the image, tall heroic human proportions with a small head, the figure about four fifths of the image height, empty space on every side, nothing cut off, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, majestic and epic, facing the viewer, three-quarter view, isolated figure on a plain background, Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/portraits/wojownik-A-gra.png",
+      "usage": "only the snowy mountain peaks with tiny pines on the shoulders, the ice blue waterfall and the granite hammer; but the person is a human man of flesh with a human face, not a stone creature"
+    },
+    {
+      "path": "src/client/art/portraits/skin-gods-warrior-male.png",
+      "usage": "only the human body proportions, the height, the size of the head and the light human skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08037483029895359
+  },
+  "images": 4
+}
