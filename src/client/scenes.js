@@ -12,13 +12,17 @@ import { companionRiderId, companionWalkerSheet, dishSprite, herbSprite, itemSpr
 import { bakedLight, reachOf } from './baked.js';
 import { BRAID, FIVE, characterLook, cosmeticOf } from './cosmetics.js';
 import { h } from './dom.js';
+import { farView } from './far-view.js';
 import { flyOn } from './flight-stage.js';
+import { sizesOf } from './flight.js';
 import { fullMotion, motionOn } from './motion.js';
 import { petSpots, petsShown } from './pet-places.js';
 import { WALK_BEATS, evenly, pictureAt, sceneClock } from './scene-clock.js';
 import { state } from './state.js';
 import { columnsOf, stripOf } from './strip.js';
 import { bandPrint, isBand, livingBand, prepareBands } from './trail-bands.js';
+import { walkLine } from './walk-line.js';
+import { zoomLevel } from './zoom.js';
 
 // Sheets and lands are drawn at twice their size (a sheet with its own
 // scale at that), the path at three times.
@@ -137,8 +141,9 @@ export function loopScene(sheet, className = '', { avatar = false } = {}) {
 // nakladaly"; since 1.12.2026 the copies of the others), and the companions
 // from the Kwatery who went walk in the same line, after them (648).
 // `character` is another than the player's own as it is only where pets are
-// being chosen (pet-picker.js).
-export function walkScene(activity, character = state.character) {
+// being chosen (pet-picker.js). `far`: seen from farther away where the
+// screen allows it, as the exploration under way is (far-view.js, 3437 B).
+export function walkScene(activity, character = state.character, { far = false } = {}) {
   const walk = config()?.walk;
   if (!walk) return null;
   const land = h('div', { class: 'scene-land' });
@@ -162,14 +167,20 @@ export function walkScene(activity, character = state.character) {
   // (styles.css, .scene-member--air).
   stage.append(...members.filter(inAir), ...members.filter((holder) => !inAir(holder)));
   const rides = members.flatMap((holder) => [...holder.querySelectorAll('.scene-ride')]);
+  // Those on foot beside the pony walk bigger than beside a horse (1081 B:
+  // walk.mounts.<id>.afoot); beside riders of both, the smallest scale.
+  const afoot = rides.length > 0 ? Math.min(...rides.map((element) => Number(element.dataset.afoot) || AFOOT)) : 1;
   if (rides.length > 0) {
     stage.classList.add('scene-walk--riders');
-    // Those on foot beside the pony walk bigger than beside a horse (1081 B:
-    // walk.mounts.<id>.afoot); beside riders of both, the smallest scale.
-    const afoot = Math.min(...rides.map((element) => Number(element.dataset.afoot) || AFOOT));
     if (afoot !== AFOOT) stage.style.setProperty('--afoot-scale', String(afoot));
   }
-  arrange(stage, members, petsAlong(clock, stage, party), boxOf(walk, members[0]));
+  // With two or three riding, those on the ground too go in layers, the one
+  // behind over the one ahead, so its head is seen (3437, styles.css
+  // .scene-member--ground).
+  if (rides.length > 1) for (const holder of members) if (!inAir(holder)) onGround(holder);
+  const view = far ? () => seeFromAfar(stage, land) : null;
+  view?.();
+  arrange(stage, members, petsAlong(clock, stage, party), { figure: boxOf(walk, members[0]), walkers: members.map((holder) => placeOf(walk, holder, afoot)), view });
   const strip = walk.lands[activity.regionId];
   if (strip) stage.style.setProperty('--land', `url("/${strip}")`);
   stage.style.setProperty('--land-width', `${LAND.width * SCALE}px`);
@@ -183,51 +194,48 @@ export function walkScene(activity, character = state.character) {
   return { element: h('div', { class: 'scene', 'aria-hidden': 'true' }, stage), update: () => {} };
 }
 
+// The scene seen from farther away (far-view.js), or as from near on a screen
+// that has no even size for it; the scale of those in it. styles.css draws
+// them, their pets and the path at --far (.scene-walk--far), and the land has
+// a size of its own.
+function seeFromAfar(stage, land) {
+  const seen = farView(screenRatio(), { height: LAND.height * SCALE, path: PATH.height * PATH.scale, land: { height: LAND.height, scale: SCALE } });
+  stage.classList.toggle('scene-walk--far', seen !== null);
+  stage.style.setProperty('--far', String(seen?.scale ?? 1));
+  land.style.setProperty('--land-width', `${LAND.width * (seen?.land ?? SCALE)}px`);
+  land.style.setProperty('--land-height', `${LAND.height * (seen?.land ?? SCALE)}px`);
+  return seen?.scale ?? 1;
+}
+
+// How many of the screen's pixels one of the page's takes, the game's own size
+// counted in (zoom.js); 1 where the browser cannot draw a part of the page
+// smaller pixel for pixel (a Firefox before 126), so that it is not.
+function screenRatio() {
+  if (typeof CSS !== 'object' || !CSS.supports?.('zoom', '0.5')) return 1;
+  return ((window.devicePixelRatio || 1) * zoomLevel()) / 100;
+}
+
 // The scene laid out for its width: once it has one, and again when it
-// changes, never in between. The line of a Drużyna or the companions first,
-// kept whole in the scene (the author, 16.11.2026: „źle ustawione są postaci
-// w wyprawie - chowańca ucina”): it is measured with its mounts; while it is
-// wider than the scene the step between the walkers shrinks, and then the
-// whole line moves so its middle is the scene's. Then the pets, each at its
-// spot about the figures (pet-places.js), out of the line's measure.
-const LINE_MARGIN = 6;
-function arrange(stage, members, pets, figure) {
+// changes, never in between. First the line of a Drużyna or the companions
+// (walk-line.js; `walkers`, what each of them takes in it), kept whole in the
+// scene, then the pets, each at its spot about the figures (pet-places.js),
+// out of the line's measure. All in the scene's own pixels: from farther away
+// (`view`) it is so much wider and higher for those in it.
+function arrange(stage, members, pets, { figure, walkers, view }) {
   const company = members.length > 1;
-  if (!company && pets.length === 0) return;
-  const parts = company ? members.flatMap((holder) => [...holder.querySelectorAll('.scene-walker, .scene-ride')]) : [];
-  const extent = () => {
-    const rects = parts.map((part) => part.getBoundingClientRect()).filter((rect) => rect.width > 0);
-    return rects.length > 0 ? { left: Math.min(...rects.map((rect) => rect.left)), right: Math.max(...rects.map((rect) => rect.right)) } : null;
-  };
-  const fitLine = (box) => {
-    stage.style.removeProperty('--party-step');
-    stage.style.removeProperty('--party-shift');
-    let line = extent();
-    if (!line) return null;
-    const room = box.width - 2 * LINE_MARGIN;
-    if (line.right - line.left > room) {
-      // The holders stand a step apart, so the first two give the step: by
-      // their places on the page, as those on foot beside a rider are drawn
-      // smaller (a transform the places leave out).
-      const step = members[0].offsetLeft - members[1].offsetLeft;
-      const shrink = (line.right - line.left - room) / (members.length - 1);
-      stage.style.setProperty('--party-step', `${Math.max(24, step - shrink)}px`);
-      line = extent() ?? line;
-    }
-    const shift = Math.round(box.left + box.width / 2 - (line.left + line.right) / 2);
-    stage.style.setProperty('--party-shift', `${shift}px`);
-    // The holders are as wide as the scene, so their places are their
-    // figures' from its middle.
-    return { half: (line.right - line.left) / 2, at: members.map((holder) => holder.offsetLeft) };
-  };
+  if (!company && pets.length === 0 && !view) return;
   const fit = () => {
     if (!stage.isConnected) return;
     const box = stage.getBoundingClientRect();
     if (box.width === 0) return;
-    const line = company ? fitLine(box) : null;
-    stage.style.setProperty('--scene-width', `${Math.round(box.width)}px`);
+    const scale = view?.() ?? 1;
+    const width = box.width / scale;
+    const line = company ? walkLine(walkers, width) : null;
+    line?.at.forEach((x, index) => (members[index].style.left = `${x}px`));
+    stage.style.setProperty('--scene-width', `${Math.round(width)}px`);
+    const sky = Math.round((LAND.height * SCALE) / scale) - LAND.height * SCALE;
     const shown = petsShown(pets, { width: box.width, company });
-    const spots = petSpots(shown.map((index) => pets[index]), { width: box.width, figure, line });
+    const spots = petSpots(shown.map((index) => pets[index]), { width, sky, figure, line });
     pets.forEach(({ element }, index) => {
       const spot = spots[shown.indexOf(index)];
       element.hidden = !spot;
@@ -270,25 +278,31 @@ function walkerOf(character) {
   return walkerSheet(look.classId, look.appearance, look.skin, look.evolution, look.outfit);
 }
 
-// Whether the one in this holder rides through the air (walk.mounts.<id>.flies).
+// Whether the one in this holder rides through the air (walk.mounts.<id>.flies),
+// and whether it walks.
 const inAir = (holder) => holder.querySelector('.scene-ride')?.dataset.flies !== undefined;
+const isAfoot = (holder) => holder.classList.contains('scene-member--afoot');
+
+// One on the ground among two or three riding: no layer of the holder's own,
+// and one on foot in the layer of the mounts (.scene-member--ground).
+function onGround(holder) {
+  holder.style.zIndex = isAfoot(holder) ? '3' : '';
+  if (!isAfoot(holder)) holder.classList.add('scene-member--ground');
+}
 
 // One walker on the way, in a holder of its own with its light and its
 // trail. With others on the way (`count` over one: a Drużyna, the
-// companions) the holders stand in a line (styles.css,
-// .scene-member--party): the character in front, on the right, leading the
-// way, and each next one a step behind it to the left, on the same ground.
+// companions) the holders stand in a line (arrange): the character in front,
+// on the right, leading the way, and each next one behind it to the left, on
+// the same ground.
 // One on foot (.scene-member--afoot) walks smaller beside a rider.
 function member(clock, walk, character, index, count) {
   const own = character?.companion ? companionWalkerSheet(character.classId, character.appearance, character.form) : character ? walkerOf(character) : null;
   const ridden = ride(clock, walk, character, index);
   const figure = ridden ?? (own ? clockedFrames(clock, { ...walk.walker, file: own }, 'scene-walker scene-walker--own') : clockedFrames(clock, walk.figure, 'scene-walker'));
-  const holder = h('div', { class: `scene-member${count > 1 ? ' scene-member--party' : ''}${index > 0 ? ' scene-member--other' : ''}${ridden ? '' : ' scene-member--afoot'}` }, figure);
-  if (count > 1) {
-    holder.style.setProperty('--slot', String((count - 1) / 2 - index));
-    if (inAir(holder)) holder.classList.add('scene-member--air');
-    else holder.style.zIndex = String(2 + count - index);
-  }
+  const holder = h('div', { class: `scene-member${index > 0 ? ' scene-member--other' : ''}${ridden ? '' : ' scene-member--afoot'}` }, figure);
+  if (count > 1 && inAir(holder)) holder.classList.add('scene-member--air');
+  else if (count > 1) holder.style.zIndex = String(2 + count - index);
   const worn = character?.cosmetics;
   const aura = cosmeticOf(worn?.aura)?.aura;
   if (aura) lightWalker(holder, figure, aura);
@@ -480,6 +494,19 @@ function boxOf(walk, holder) {
   return { width: size, height: size, bottom: own ? 'var(--walker-bottom)' : 'var(--figure-bottom)', riding: false };
 }
 
+// What the one in this holder takes in the line of those on the way
+// (walk-line.js): the box of its mount or of its walking frame, at the scale
+// it has beside riders (`afoot`), and what of it is drawn: a mount in all its
+// pictures, one on foot with its cloak or bow behind and its foot ahead.
+const DRAWN_ON_FOOT = { left: 46, right: 30 };
+const PLACES = new WeakMap();
+function placeOf(walk, holder, afoot) {
+  const riding = PLACES.get(holder.querySelector('.scene-ride'));
+  if (riding) return riding;
+  const { width } = boxOf(walk, holder);
+  return { rides: false, half: (width * afoot) / 2, left: DRAWN_ON_FOOT.left * afoot, right: DRAWN_ON_FOOT.right * afoot };
+}
+
 // The pets that may go with those on the way (the Sklep Systemu's chowańce;
 // the author: "Zatwierdzam 540.1, 540.2 i 540.3"), in the scene: all of the
 // character's own, up to three, in the player's order, then the first of
@@ -553,8 +580,8 @@ const MOTIONS = ['walk', 'pace', 'hop', 'roam', 'fly'];
 function stand(pet, { x, rise, from, z, motion, heights, lag }, figure) {
   const { element, parts } = pet;
   for (const each of MOTIONS) element.classList.toggle(`scene-pet--${each}`, each === motion);
-  // Beside others in the air it keeps to heights of its own; alone it has
-  // those of styles.css.
+  // Beside others in the air, or in a higher sky, it keeps to heights of its
+  // own; else it has those of styles.css.
   const [low, top] = heights ?? [];
   const flight = heights ? { '--fly-low': low, '--fly-top': top, '--fly-start': Math.round(low + (top - low) * 0.36) } : { '--fly-low': null, '--fly-top': null, '--fly-start': null };
   for (const [name, value] of Object.entries(flight)) {
@@ -632,6 +659,10 @@ function ride(clock, walk, character, place = 0) {
   element.style.setProperty('--mount-height', `${height}px`);
   element.style.setProperty('--rider-x', `${Math.round(x - reachLeft - seatX + nudgeX)}px`);
   element.style.setProperty('--rider-y', `${Math.round(top + y - seatY + nudgeY)}px`);
+  // Of one in the air its place counts: its wings may reach over the others.
+  const middle = (width + reachLeft - reachRight) / 2;
+  const [from, to] = trot.drawn?.map((column) => column * scale) ?? [reachLeft, width - reachRight];
+  PLACES.set(element, { rides: true, half: (width - reachLeft - reachRight) / 2, left: middle - from, right: to - middle });
   if (trot.layers) {
     fly(clock, element, { trot, place, width, height, seats, reachLeft, glow: cosmeticOf(character.cosmetics?.aura)?.aura?.glow, factor, file, mount, person, riderWidth, riderHeight });
     return element;
@@ -691,7 +722,8 @@ function fly(clock, element, { trot, place, width, height, seats, reachLeft, glo
   const lag = Math.round(place * 0.37 * trot.frames);
   const flown = { flight: { width, height, room, layers }, rider, light };
   const { under, over } = flyOn(clock, flown, { frames: trot.frames, fps: trot.fps, lag }, { under: 'scene-ride-mount', over: 'scene-ride-rider' }, () => element.classList.add('scene-aura'));
-  Object.assign(under.style, { left: `${-reachLeft - pad}px`, bottom: `${-pad}px`, width: `${width + room + 2 * pad}px`, height: `${height + 2 * pad}px` });
+  const canvas = sizesOf(flown).under;
+  Object.assign(under.style, { left: `${-reachLeft - pad}px`, bottom: `${height + pad - canvas.height}px`, width: `${canvas.width}px`, height: `${canvas.height}px` });
   mount.replaceWith(under);
   if (over) {
     Object.assign(over.style, { left: `calc(var(--rider-x) - ${pad}px)`, top: `calc(var(--rider-y) - ${seats[0][1] - highest + pad}px)` });
@@ -782,11 +814,14 @@ function show(stage, element, seconds) {
   setTimeout(() => element.remove(), seconds * 1000);
 }
 
+// The way across the scene, in its own pixels.
+const across = (stage) => `${stage.clientWidth / (Number(stage.style.getPropertyValue('--far')) || 1)}px`;
+
 // A small bird far away, crossing the top of the scene one way or the other.
 function bird(stage) {
   const flight = h('div', { class: `scene-bird${Math.random() < 0.5 ? ' scene-bird--back' : ''}` }, h('span'));
   flight.style.top = `${Math.round(4 + Math.random() * 12)}%`;
-  flight.style.setProperty('--across', `${stage.clientWidth}px`);
+  flight.style.setProperty('--across', across(stage));
   flight.style.setProperty('--bird', `url("/${config().bird}")`);
   flight.style.setProperty('--bird-width', `${BIRD.width * BIRD.scale}px`);
   flight.style.setProperty('--bird-height', `${BIRD.height * BIRD.scale}px`);
@@ -819,6 +854,6 @@ function shadow(stage, activity) {
     return;
   }
   const runner = h('div', { class: 'scene-shadow' }, sprite);
-  runner.style.setProperty('--across', `${stage.clientWidth}px`);
+  runner.style.setProperty('--across', across(stage));
   show(stage, runner, 8);
 }

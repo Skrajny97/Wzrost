@@ -909,7 +909,7 @@ export function mountCombat(container, { params, navigate }) {
       tick(serverNow());
       return h('div', { class: 'stack' }, page.element);
     }
-    const scene = walkScene(activity);
+    const scene = walkScene(activity, state.character, { far: true });
     const card = h(
       'div',
       { class: 'stack' },
@@ -976,7 +976,7 @@ export function mountCombat(container, { params, navigate }) {
       weekLine(state.character),
       omenLines(state.character),
     );
-    const scene = walkScene(activity);
+    const scene = walkScene(activity, state.character, { far: true });
     const page = runningPage({
       stale: render,
       intro: !introOver(state.character),

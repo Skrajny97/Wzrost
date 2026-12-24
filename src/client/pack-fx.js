@@ -14,7 +14,7 @@
 
 import { placeArt } from './art.js';
 import { createRun, createSparks } from './cards-fx.js';
-import { h } from './dom.js';
+import { h, sparkColors } from './dom.js';
 import { t } from './i18n.js';
 import { playSound } from './sound.js';
 
@@ -125,7 +125,7 @@ export function openPack(cards, { face, words, summary, onClose }) {
     playSound(rank >= 4 ? 'casino-win' : rank >= 3 ? 'magic' : 'tab');
     const box = one.body.getBoundingClientRect();
     const middle = centre(box);
-    if (SPARKS[rank] > 0) sparks.burst({ x: middle.x, y: middle.y, count: SPARKS[rank], colors: ['#fffaf0', color, color], spread: Math.PI, speed: [90, 240 + rank * 30], life: [380, 700 + rank * 60], sizes: [1.5, 3 + rank * 0.3], gravity: 160 });
+    if (SPARKS[rank] > 0) sparks.burst({ x: middle.x, y: middle.y, count: SPARKS[rank], colors: ['#fffaf0', ...sparkColors(color), ...sparkColors(color)], spread: Math.PI, speed: [90, 240 + rank * 30], life: [380, 700 + rank * 60], sizes: [1.5, 3 + rank * 0.3], gravity: 160 });
     run.animate(one.flash, [{ opacity: 0.95, transform: 'scale(0.6)' }, { opacity: 0, transform: 'scale(1.5)' }], { duration: 420 + rank * 60, easing: EASE_OUT, fill: 'forwards' });
     if (rank >= 1) run.animate(one.ring, [{ opacity: 1, transform: 'scale(0.4)' }, { opacity: 0, transform: `scale(${1.6 + rank * 0.15})` }], { duration: 520 + rank * 40, easing: EASE_OUT, fill: 'forwards' });
     if (rank >= 4) {

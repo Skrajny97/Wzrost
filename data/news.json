@@ -3528,6 +3528,11 @@
       "id": "0.8.71",
       "title": "Wersja 0.8.71",
       "body": "- Gra uruchamia się kilka razy szybciej, zwłaszcza gdy wracasz do niej na tym samym telefonie.\n- Po stuknięciu czekasz krócej na odpowiedź gry. Najbardziej poczujesz to w Gildii, na Arenie i w Osadzie.\n- Szansa porażki i „Co przyniesie wyprawa” liczą się tak samo jak dotąd, tylko szybciej, także z echami sprzymierzeńców.\n- Statystyki: umiejętności Wojownika są teraz same z siebie mocniejsze, a Intelekt wzmacnia je słabiej niż dotąd. Percepcja wzmacnia też umiejętności Truciciela i jego dalszych form, Pana Zwierząt i Boga Łowów, a Wytrzymałość lepiej chroni Burzyciela i Niepowstrzymanego.\n- Skrzynia Gildii: przy odkładaniu i zabieraniu wybierasz suwakiem, ile sztuk.\n- Jubilerstwo: na przycisku kamienia widać rzadkość, którą daje. Przycisk startu w Jubilerstwie i w Rzemiośle też mówi, jaka rzadkość wyjdzie.\n- Szczodre Gody: kto odebrał ostatnie okienko kalendarza przed wersją 0.8.70, zobaczy pytanie, co z zimowego zestawu było kupione wcześniej, i dostanie zwrot Punktów Systemu za to, co zaznaczy.\n- FAQ ma odpowiedź na pytanie o rzadkość przedmiotów z Rzemiosła i Jubilerstwa."
+    },
+    {
+      "id": "0.8.72",
+      "title": "Wersja 0.8.72",
+      "body": "- Boska rzadkość ma nowy kolor: boskie przedmioty są białe, a ich ramka i nazwa mienią się jak opal. Nie pomylisz ich już z legendarnymi. Tak samo wyglądają teraz boskie materiały, Gwiezdny odprysk, Diament i ramki boskich kart.\n- Wyprawy: na telefonie widać większy kawałek krainy, a wierzchowce Przymierza nie zasłaniają się nawzajem.\n- Porównanie przedmiotów mówi teraz po polsku, o ile zmienią się zwykłe ciosy."
     }
   ]
 }

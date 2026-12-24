@@ -503,6 +503,11 @@ def main():
             reins[mount_id] = {'bits': bits, 'hands': trot['hands']}
         if trot.get('rig') and any(room):
             mounts[mount_id]['reach'] = list(room)
+        if not trot.get('flight'):
+            # Where the mount is drawn in any of its frames: those riding side
+            # by side keep apart by it (src/client/walk-line.js).
+            boxes = [frame.getbbox() for frame in frames]
+            mounts[mount_id]['drawn'] = [min(box[0] for box in boxes), max(box[2] for box in boxes)]
         if trot.get('flight'):
             mounts[mount_id] = {**fly(mount_id, trot['flight'], out_dir, layers, shadows, breath), **{key: value for key, value in mounts[mount_id].items() if key != 'file'}}
         if trot.get('walk'):

@@ -276,7 +276,9 @@
     // database ID is filled in by the deploy workflow, as above.
     "test": {
       "name": "wzrost-test",
-      "placement": { "region": "aws:eu-north-1" },
+      // Its own base answers from Milan, not from Stockholm: ten questions one
+      // after another took 550 ms from there (24.12.2026).
+      "placement": { "region": "aws:eu-south-1" },
       "workers_dev": true,
       "routes": [{ "pattern": "test.insightrpg.com", "custom_domain": true }],
       "d1_databases": [
