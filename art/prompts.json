@@ -783,7 +783,8 @@
       "omen-heart": { "prompt": "a small figurine of hardened pale yellow candle wax shaped like a heart, smooth rounded drips of wax, a soft warm candlelight glow, single inventory item icon", "tool": "flash" },
       "omen-crown": { "prompt": "a small figurine of hardened pale yellow candle wax shaped like a small crown with three points, smooth rounded drips of wax, a soft warm candlelight glow, single inventory item icon", "tool": "flash" },
       "omen-candle": { "prompt": "a lit tallow candle in a small iron holder, drips of wax running down its side, a warm flame with a soft glow, single inventory item icon", "tool": "flash" },
-      "rift-shard": {"prompt": "one sharp jagged shard of broken magic glass standing upright, a piece of a cracked window into another world, dark violet crystal with bright glowing violet and pink cracked edges, a tiny glimpse of a misty teal forest shining inside the glass, bright highlights, the shard alone, no ground, no background, single inventory item icon, bold clean dark outline", "tool": "flash"}
+      "rift-shard": {"prompt": "one sharp jagged shard of broken magic glass standing upright, a piece of a cracked window into another world, dark violet crystal with bright glowing violet and pink cracked edges, a tiny glimpse of a misty teal forest shining inside the glass, bright highlights, the shard alone, no ground, no background, single inventory item icon, bold clean dark outline", "tool": "flash"},
+      "rift-honor": {"prompt": "a round badge of honour, a small wreath of golden laurel leaves around two crossed silver swords, a short deep violet ribbon hanging under it, seen straight from the front, bright highlights, the badge alone, no ground, no background, no text, single inventory item icon, bold clean dark outline", "tool": "flash"}
     },
     "pixellab": {
       "style": "src/client/art/items/estoc.png",
