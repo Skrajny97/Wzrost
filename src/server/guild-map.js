@@ -23,13 +23,18 @@
 // great chest of a week are each unique in the database.
 
 import {
+  achievementOf,
   bandOf,
+  canUse,
   countedForm,
   deedOf,
   fillFive,
   fiveLeavesBy,
   fiveTrip,
   gearKey,
+  giftItem,
+  greatGifts,
+  greatRoad,
   greatShare,
   guildMap,
   heartReached,
@@ -42,14 +47,15 @@ import {
   mapChestPlan,
   mapRarities,
   mapVote,
-  materialView,
   materialsText,
+  materialView,
   measuredStrength,
   placeAdvice,
   placeOpened,
   placeStates,
   questPeriod,
   teamCompanions,
+  titleOf,
   trialDay,
   trialFives,
   tripCreatures,
@@ -98,7 +104,7 @@ const readMap = async (db, guildId, week) => mapRow(await db.prepare('SELECT * F
 
 // The rows of the weeks before `week`, of every guild, taken away as a new
 // week's first map comes: nothing of them shows or opens any more. The great
-// chests opened stay: the gifts count them (giftsFrom).
+// chests opened stay: the gifts count them (greatGifts).
 const clearedBefore = (db, week) => [
   db.prepare('DELETE FROM guild_five_members WHERE five_id IN (SELECT f.id FROM guild_fives f JOIN guild_maps m ON m.id = f.map_id WHERE m.week < ?)').bind(week),
   db.prepare('DELETE FROM guild_fives WHERE map_id IN (SELECT id FROM guild_maps WHERE week < ?)').bind(week),
@@ -678,7 +684,7 @@ const greatReads = (db, row, weeks) => [
     )
     .bind(row.id, weeks.current.key, weeks.previous.key, row.created_at),
   // The weeks whose great chest it has opened, all of them: the gifts count
-  // them (giftsFrom).
+  // them (greatGifts).
   db.prepare('SELECT week FROM guild_map_chests WHERE character_id = ? AND claimed_at >= ?').bind(row.id, row.created_at),
 ];
 function greatFrom(weeks, [found, opened]) {
@@ -693,47 +699,79 @@ function greatFrom(weeks, [found, opened]) {
   return [...best.values()].sort((a, b) => a.week.localeCompare(b.week));
 }
 
-// The gifts of the great chests (data `gifts`): the background for the
-// character's first one and the aura for its fifth, each with how many it
-// takes, how many the character has opened (`opened`, greatReads), and
-// whether it has it.
-function giftsFrom(row, opened) {
-  const count = opened.results.length;
+const ornamentOf = (id) => {
+  const { kind, name, description } = content().cosmeticsById[id];
+  return { id, kind, name, description };
+};
+const titleWords = (id, row) => titleOf(achievementOf(id, content()), row.appearance);
+
+// The road of the gifts (greatRoad): how many great chests the character
+// has opened, and each chest of its stretch that brings something: an item
+// of a rarity, ornaments, titles. An item not drawn yet shows the outline of
+// the best base the character wears of a slot, of the slots by turns (`look`).
+function roadFrom(row, opened) {
+  const gear = gearKey(row.class_id, row.evolution, content());
+  const looks = content().slots.flatMap((slot) => content().bases.findLast((base) => base.slot === slot.id && canUse(base.id, gear, content(), row.class_level))?.id ?? []);
+  let drawn = 0;
+  return {
+    opened: opened.results.length,
+    gifts: greatRoad(opened.results.length, content()).map(({ chests, rarity, cosmetics, titles }) => ({
+      chests,
+      item: rarity && { rarity, name: words().giftItems[rarity], color: content().raritiesById[rarity].color, look: looks[drawn++ % looks.length] },
+      ornaments: cosmetics.map(ornamentOf),
+      titles: titles.map((id) => titleWords(id, row)),
+    })),
+  };
+}
+
+// What the great chest the character opens now brings beside what every
+// one holds, by its number (greatGifts), or null: the item, with a seed of
+// its own; the ornaments of that number and of those before it that it has
+// not got, for one that joined the road later; and the titles.
+function roundOf(row, opened, opener) {
+  const chests = opened.results.length + 1;
+  const { rarity } = greatGifts(chests, content());
   const { owned = [] } = JSON.parse(row.cosmetics ?? '{}');
-  return rules().gifts.map(({ chests, cosmetic }) => {
-    const item = content().cosmeticsById[cosmetic];
-    return { id: cosmetic, kind: item.kind, name: item.name, description: item.description, chests, opened: Math.min(chests, count), owned: owned.includes(cosmetic) };
-  });
+  const titled = JSON.parse(row.achievements ?? '{}');
+  const item = rarity && giftItem({ ...opener, rarity, seed: `${row.id}:map-gift:${chests}` }, content());
+  const ornaments = rules().gifts.cosmetics.filter((one) => one.chests <= chests && !owned.includes(one.cosmetic)).map((one) => ornamentOf(one.cosmetic));
+  const titles = rules().gifts.titles.filter((one) => one.chests <= chests && !titled[one.achievement]).map((one) => one.achievement);
+  return item || ornaments.length > 0 || titles.length > 0 ? { chests, item, ornaments, titles } : null;
 }
 
 // The character's chests as weekOf reads them: the fives that won for it
-// (`won`), the great chests to open (`great`) and the gifts of these.
+// (`won`), the great chests to open (`great`) and the road of their gifts.
 const chestReads = (db, row, weeks) => [wonFives(db, row, weeks), ...greatReads(db, row, weeks)];
-const chestsFrom = (row, weeks, [won, found, opened]) => ({ won: won.results, great: greatFrom(weeks, [found, opened]), gifts: giftsFrom(row, opened) });
+const chestsFrom = (row, weeks, [won, found, opened]) => ({ won: won.results, great: greatFrom(weeks, [found, opened]), road: roadFrom(row, opened) });
 
 // The statements that put chests into the character's hands: the gold, the
-// materials, the items and `gifts` among its cosmetics, together with
-// `marks`, what says they are open; held to the character as read. Gives
-// the answer's part about them.
-async function open(context, { session, player, db }, { chests, marks, claimed, gifts = [] }) {
+// materials, the items and what a great chest of a round number brings
+// (`round`: roundOf), together with `marks`, what says they are open; held
+// to the character as read. Gives the answer's part about them.
+async function open(context, { session, player, db }, { chests, marks, claimed, round = null }) {
   const { row } = player;
   const { now } = context;
-  const items = chests.flatMap((chest) => (chest.item ? [chest.item] : []));
-  if (items.length > 0 && bagPlaces(player) + items.length > bagCapacityOf(player, now)) throw refused('bagFull');
+  const items = [...chests, ...(round ? [round] : [])].flatMap((one) => (one.item ? [one.item] : []));
+  if (items.length > 0 && bagPlaces(player) + items.length > bagCapacityOf(player, now)) throw items.length > 1 ? new ApiError(409, 'bagFull', words().errors.bagShort) : refused('bagFull');
   const gold = chests.reduce((sum, chest) => sum + chest.gold, 0);
   const materials = {};
   for (const chest of chests) for (const [key, count] of Object.entries(chest.materials)) materials[key] = (materials[key] ?? 0) + count;
   const found = Object.entries(materials);
   const setMaterials = found.length > 0 ? `, materials = json_set(materials, ${found.map(() => '?, COALESCE(json_extract(materials, ?), 0) + ?').join(', ')})` : '';
   const cosmetics = JSON.parse(row.cosmetics ?? '{}');
-  const given = gifts.length > 0 ? JSON.stringify({ ...cosmetics, owned: [...new Set([...(Array.isArray(cosmetics.owned) ? cosmetics.owned : []), ...gifts.map((gift) => gift.id)])] }) : null;
+  const ornaments = round?.ornaments ?? [];
+  const given = [
+    ...(ornaments.length > 0 ? [['cosmetics', { ...cosmetics, owned: [...new Set([...(Array.isArray(cosmetics.owned) ? cosmetics.owned : []), ...ornaments.map((one) => one.id)])] }]] : []),
+    // The titles as claimed in the Osiągnięcia, so they can be worn at once.
+    ...(round?.titles.length > 0 ? [['achievements', { ...JSON.parse(row.achievements ?? '{}'), ...Object.fromEntries(round.titles.map((id) => [id, now])) }]] : []),
+  ];
   try {
     await atomically(db, [
       sameVersion(db, row),
       ...marks,
       db
-        .prepare(`UPDATE characters SET gold = gold + ?${setMaterials}${given ? ', cosmetics = ?' : ''}, version = version + 1 WHERE id = ? AND version = ?`)
-        .bind(gold, ...found.flatMap(([key, count]) => [path(key), path(key), count]), ...(given ? [given] : []), row.id, row.version),
+        .prepare(`UPDATE characters SET gold = gold + ?${setMaterials}${given.map(([column]) => `, ${column} = ?`).join('')}, version = version + 1 WHERE id = ? AND version = ?`)
+        .bind(gold, ...found.flatMap(([key, count]) => [path(key), path(key), count]), ...given.map(([, value]) => JSON.stringify(value)), row.id, row.version),
       ...items.map((item) =>
         db.prepare('INSERT INTO items (character_id, slot, data, created_at) SELECT ?, NULL, ?, ? WHERE EXISTS (SELECT 1 FROM characters WHERE id = ? AND version = ?)').bind(row.id, JSON.stringify(item), now, row.id, row.version + 1),
       ),
@@ -757,7 +795,9 @@ async function open(context, { session, player, db }, { chests, marks, claimed, 
         return { key, materialId: view.materialId, name: view.name, label: view.label, color: view.color, rarityName: view.rarityName, count };
       }),
       text: filled(words().opened, { contents }),
-      ...(gifts.length > 0 && { gifts: gifts.map(({ id, kind, name }) => ({ id, kind, name })) }),
+      ...(ornaments.length > 0 && { gifts: ornaments.map(({ id, kind, name }) => ({ id, kind, name })) }),
+      // Its number, which of the items came for it, and the titles.
+      ...(round && { round: { chests: round.chests, item: round.item ? ids.at(-1) : null, titles: round.titles.map((id) => titleWords(id, row)) } }),
     },
   };
 }
@@ -786,8 +826,9 @@ export async function claimMapChest(context) {
     const great = greatFrom(weeks, read).find((one) => one.week === body.week);
     const claimed = async () => Boolean(await db.prepare('SELECT 1 FROM guild_map_chests WHERE character_id = ? AND week = ? AND claimed_at >= ?').bind(row.id, body.week, row.created_at).first());
     if (!great) throw (await claimed()) ? refused('claimed') : refused('noChest', {}, 404);
+    const { areaId } = great.map.doors[0];
     opening = {
-      chests: [mapChest({ ...opener, areaId: great.map.doors[0].areaId, seed: `${row.id}:map:${great.week}`, share: great.share }, content())],
+      chests: [mapChest({ ...opener, areaId, seed: `${row.id}:map:${great.week}`, share: great.share }, content())],
       // OR REPLACE: a chest written down for a removed character whose id
       // came back does not count (greatReads), one of this character's does.
       marks: [
@@ -795,8 +836,7 @@ export async function claimMapChest(context) {
         db.prepare('INSERT OR REPLACE INTO guild_map_chests (character_id, week, map_id, claimed_at) VALUES (?, ?, ?, ?)').bind(row.id, great.week, great.id, now),
       ],
       claimed,
-      // What this chest is the first, or the fifth, for.
-      gifts: giftsFrom(row, read[1]).filter((gift) => !gift.owned && gift.opened + 1 >= gift.chests),
+      round: roundOf(row, read[1], { ...opener, areaId }),
     };
   } else {
     const five = await ownFive(db, row, id);
@@ -877,7 +917,7 @@ function mapTexts() {
   const { errors: _, rarities: __, dangers: ___, dangerDoor: ____, ...texts } = words();
   const numbers = { weekend: hourOf(rules().leaves.weekend), noon: hourOf(rules().leaves.noon) };
   const gate = content().guilds.gate.texts;
-  return { ...texts, how: texts.how.map((line) => filled(line, numbers)), hours: filled(texts.hours, { hours: rules().hours }), sundayShut: filled(texts.sundayShut, numbers), opening: { opened: gate.openedTitle, gold: gate.winGold, notInBag: gate.notInBag, gift: texts.giftNew } };
+  return { ...texts, how: texts.how.map((line) => filled(line, numbers)), hours: filled(texts.hours, { hours: rules().hours }), sundayShut: filled(texts.sundayShut, numbers), opening: { opened: gate.openedTitle, gold: gate.winGold, notInBag: gate.notInBag, gift: texts.giftNew, round: texts.giftRound, title: texts.giftTitleNew } };
 }
 
 // Everything the tab shows: the week's land, day and bands; each place with
@@ -889,7 +929,7 @@ async function mapPage(db, player, guild, now) {
   const { row } = player;
   const weeks = weeksAround(now);
   const texts = mapTexts();
-  const { state, won, great, gifts } = await weekOf(db, row, guild, now, { chests: true });
+  const { state, won, great, road } = await weekOf(db, row, guild, now, { chests: true });
   const chests = [
     ...won.map((five) => {
       const map = JSON.parse(five.map);
@@ -898,7 +938,9 @@ async function mapPage(db, player, guild, now) {
     }),
     ...great.map((one) => ({ week: one.week, great: true, name: one.week === weeks.current.key ? words().greatChest : words().greatPast, holds: chestWords(row, one.share), until: one.week === weeks.current.key ? weeks.nextEndsAt : weeks.current.endsAt })),
   ];
-  if (!state) return { map: null, chests, gifts, texts, noGuild: words().errors.noGuild };
+  // `gifts`: for a page of 0.8.73 still open, which lists them; none here.
+  const gifts = [];
+  if (!state) return { map: null, chests, gifts, road, texts, noGuild: words().errors.noGuild };
   const { map, today: date, band, progress, fallen, states } = state;
   const reached = heartReached(map.map, progress);
   const opens = (id) => {
@@ -961,6 +1003,7 @@ async function mapPage(db, player, guild, now) {
     holds: chestWords(row),
     chests,
     gifts,
+    road,
     texts,
   };
 }

@@ -437,10 +437,20 @@
       "fight": "Fight {number}",
       "guardFight": "Guard",
       "away2": "on its way",
-      "giftsTitle": "Only from the great chests",
-      "giftCount": "Great chests opened: {opened} of {chests}",
-      "giftOwned": "You already have it",
+      "giftsTitle": "Rewards for great chests",
+      "giftsOpened": "{opened} of {chests}",
+      "giftNext": "Next reward: chest {chests}",
+      "giftAt": "Great chest {chests}",
+      "giftTaken": "collected",
+      "giftItems": {
+        "legendary": "A random legendary item",
+        "mythic": "A random mythic item",
+        "divine": "A random divine item"
+      },
+      "giftTitle": "Title: {title}",
       "giftNew": "New ornament: {name}. Put it on in the System Shop.",
+      "giftTitleNew": "New title: {title}. Put it on in the Achievements.",
+      "giftRound": "This is your great chest number {chests}!",
       "chestFrom": "Chest: {place}",
       "chestTwo": "Two chests: {place}",
       "chestUntil": "The chest waits until {until}.",
@@ -453,7 +463,8 @@
         "The guild's tasks open the road ahead. In a larger guild one task takes several wins.",
         "After a defeat another team can set out for the same place.",
         "On Sunday you can set out twice: on the map and to the Heart, if you have opened at least one road to it. Each range of levels has its own door to break down there.",
-        "Everyone in the guild gets the great chest. The more doors you break down, the more there will be in it."
+        "Everyone in the guild gets the great chest. The more doors you break down, the more there will be in it.",
+        "Extra rewards await you for opening one great chest after another. You will find them all under Loot."
       ],
       "errors": {
         "locked": "The map beyond the Gate is open from character level {level}.",
@@ -474,6 +485,7 @@
         "noChest": "There is no chest for you here.",
         "claimed": "This chest is already open.",
         "bagFull": "Your bag is full. Make room and the chest will wait.",
+        "bagShort": "There are two items for you in this chest, and not enough room for them in your bag. Make room and the chest will wait.",
         "raced": "Someone was faster. Try again."
       }
     }

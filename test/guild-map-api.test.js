@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { greatShare, questPeriod, withMapWords } from '../src/engine/index.js';
+import { equipBlock, greatShare, questPeriod, withMapWords } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -317,7 +317,8 @@ describe('the Mapa through the API', () => {
     assert.equal(chest.great, true);
     // With the first great chest comes the background, and the aura is four chests away.
     assert.deepEqual(chest.gifts, [{ id: 'bg-expedition', kind: 'background', name: 'Za Bramą' }]);
-    assert.deepEqual((await view('ada')).gifts.map((gift) => [gift.id, gift.opened, gift.chests, gift.owned]), [['bg-expedition', 1, 1, true], ['aura-expedition', 1, 5, false]]);
+    assert.equal(chest.round.chests, 1);
+    assert.equal((await view('ada')).road.opened, 1);
     assert.deepEqual(JSON.parse((await first("SELECT cosmetics FROM characters WHERE name = 'Ada'")).cosmetics).owned, ['bg-expedition']);
     assert.equal(codeOf(await as('ada', 'POST', '/api/guild/map/claim', { week })), 'claimed');
     now += 60000;
@@ -357,12 +358,119 @@ describe('the Mapa through the API', () => {
     for (const [index, past] of ['2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28'].entries()) await run('INSERT INTO guild_map_chests (character_id, week, map_id, claimed_at) VALUES (?, ?, 999, ?)', id, past, index === 0 ? 1 : now - index * DAY);
     // Four of its own: the first was opened by who had this id before.
     await run('UPDATE characters SET created_at = ? WHERE id = ?', now - 30 * DAY, id);
-    assert.deepEqual((await view('ada')).gifts.map((gift) => [gift.opened, gift.owned]), [[1, true], [4, false]]);
+    assert.equal((await view('ada')).road.opened, 4);
     const { chest } = ok(await as('ada', 'POST', '/api/guild/map/claim', { week }));
     assert.deepEqual(chest.gifts.map((gift) => gift.id), ['aura-expedition']);
     assert.deepEqual(JSON.parse((await first('SELECT cosmetics FROM characters WHERE id = ?', id)).cosmetics).owned, ['bg-expedition', 'bg-dawn', 'aura-expedition']);
     // It puts them on as any other ornament.
     assert.equal((await as('ada', 'POST', '/api/cosmetics/wear', { kind: 'aura', id: 'aura-expedition' })).status, 200);
+  });
+
+  // The great chest of this week waiting for Ada, with `before` opened ones
+  // behind her, and nothing of what they gave.
+  async function greatAfter(before, { owned = ['bg-expedition', 'aura-expedition'], weeks = [week] } = {}) {
+    const id = await idOf('Ada');
+    await run("UPDATE characters SET created_at = 1, achievements = '{}', cosmetics = ? WHERE id = ?", JSON.stringify({ owned }), id);
+    await run('DELETE FROM items WHERE character_id = ?', id);
+    await run('DELETE FROM guild_map_chests');
+    if (before > 0) await (await db()).batch(await Promise.all(Array.from({ length: before }, async (_, index) => (await db()).prepare('INSERT INTO guild_map_chests (character_id, week, map_id, claimed_at) VALUES (?, ?, 999, ?)').bind(id, `past-${index}`, index + 1))));
+    for (const one of weeks) await run('INSERT INTO guild_map_places (map_id, place, done_at, fame) SELECT id, 100, ?, 60 FROM guild_maps WHERE week = ? AND guild_id <> 999 ON CONFLICT (map_id, place) DO UPDATE SET done_at = excluded.done_at', now, one);
+    return id;
+  }
+  const claimGreat = (which = week) => as('ada', 'POST', '/api/guild/map/claim', { week: which });
+  const itemsOf = async (id) => (await rows('SELECT id, data FROM items WHERE character_id = ? ORDER BY id', id)).map((one) => ({ id: one.id, ...JSON.parse(one.data) }));
+
+  test('the great chests of round numbers bring an item of a set rarity, once, and the road goes on past the fiftieth', async () => {
+    await view('ada');
+    for (const [number, rarity] of [[2, null], [3, 'legendary'], [5, 'legendary'], [10, 'mythic'], [15, 'legendary'], [50, 'divine'], [55, 'legendary'], [100, 'divine']]) {
+      const id = await greatAfter(number - 1);
+      const { chest, character, road } = ok(await claimGreat());
+      const own = await itemsOf(id);
+      assert.equal(road.opened, number);
+      if (!rarity) {
+        assert.deepEqual([own.length, chest.round], [1, undefined], String(number));
+        continue;
+      }
+      assert.equal(own.length, 2, String(number));
+      const gift = own.at(-1);
+      assert.equal(gift.rarity, rarity, String(number));
+      assert.equal(equipBlock(gift, 'warrior', 40, content, 40), null, String(number));
+      assert.deepEqual([chest.round.chests, chest.round.item], [number, gift.id]);
+      assert.deepEqual(chest.items.map((one) => one.id), own.map((one) => one.id));
+      assert.ok(character.bag.some((one) => one.id === gift.id && one.rarity === rarity));
+      // The title comes with the fiftieth alone, and can be worn at once.
+      assert.deepEqual(chest.round.titles, number === 50 || number === 55 || number === 100 ? ['Strażniczka Bramy'] : []);
+      assert.equal(Boolean(JSON.parse((await first('SELECT achievements FROM characters WHERE id = ?', id)).achievements)['gate-warden']), number >= 50);
+    }
+    // Who had the title already gets no second one.
+    const id = await greatAfter(54);
+    await run("UPDATE characters SET achievements = '{\"gate-warden\":7}' WHERE id = ?", id);
+    assert.deepEqual(ok(await claimGreat()).chest.round.titles, []);
+    assert.equal(JSON.parse((await first('SELECT achievements FROM characters WHERE id = ?', id)).achievements)['gate-warden'], 7);
+    const { achievements } = ok(await as('ada', 'GET', '/api/achievements'));
+    const warden = achievements.groups.find((group) => group.id === 'guild').list.find((one) => one.id === 'gate-warden');
+    assert.deepEqual([warden.done, warden.title], [true, 'Strażniczka Bramy']);
+    ok(await as('ada', 'POST', '/api/achievements/title', { id: 'gate-warden' }));
+  });
+
+  test('the item of a round number is the same at every try, comes once from many taps, and waits with the chest for room in the bag', async () => {
+    await view('ada');
+    const id = await greatAfter(9);
+    // Three taps at once: one chest, two items.
+    const taps = await Promise.all([claimGreat(), claimGreat(), claimGreat()]);
+    assert.equal(taps.filter((tap) => tap.status === 200).length, 1, JSON.stringify(taps.map(codeOf)));
+    const drawn = await itemsOf(id);
+    assert.equal(drawn.length, 2);
+    const { data: filler } = await first('SELECT data FROM items WHERE character_id = ? ORDER BY id LIMIT 1', id);
+    // One free place is not enough for two items: nothing is opened, and the text says why.
+    await greatAfter(9);
+    const capacity = content.balance.items.bagSlots;
+    await (await db()).batch(await Promise.all(Array.from({ length: capacity - 1 }, async () => (await db()).prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, ?)').bind(id, filler, now))));
+    const short = await claimGreat();
+    assert.deepEqual([short.status, codeOf(short), short.data.error.message], [409, 'bagFull', rules.texts.errors.bagShort]);
+    assert.equal((await first('SELECT COUNT(*) AS n FROM guild_map_chests')).n, 9);
+    await run('DELETE FROM items WHERE id = (SELECT MIN(id) FROM items WHERE character_id = ?)', id);
+    ok(await claimGreat());
+    assert.deepEqual((await itemsOf(id)).slice(-2).map(({ id: _, ...item }) => item), drawn.map(({ id: _, ...item }) => item));
+  });
+
+  test('two great chests opened at once are two numbers: the item of the tenth comes once', async () => {
+    await view('ada');
+    // Last week's map of this guild, its Serce taken too.
+    await run("INSERT INTO guild_maps (guild_id, week, starts, land_id, bands, map, created_at) SELECT guild_id, '2027-01-04', starts, land_id, bands, map, created_at FROM guild_maps WHERE week = ? AND guild_id <> 999", week);
+    await run('UPDATE guild_members SET joined_at = 1');
+    const both = ['2027-01-04', week];
+    const id = await greatAfter(9, { weeks: both });
+    assert.deepEqual((await view('ada')).chests.filter((one) => one.great).map((one) => one.week).sort(), both);
+    const taps = await Promise.all(both.map((one) => claimGreat(one)));
+    assert.ok(taps.some((tap) => tap.status === 200), JSON.stringify(taps.map(codeOf)));
+    for (const [index, tap] of taps.entries()) if (tap.status !== 200) ok(await claimGreat(both[index]));
+    const own = await itemsOf(id);
+    assert.equal(own.length, 3);
+    assert.equal((await view('ada')).road.opened, 11);
+  });
+
+  test('the road shows every chest of its stretch that brings something, and the next stretch after it', async () => {
+    await view('ada');
+    await greatAfter(0, { owned: [] });
+    const { road } = await view('ada');
+    assert.equal(road.opened, 0);
+    assert.deepEqual(road.gifts.map((gift) => gift.chests), [1, 3, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]);
+    assert.deepEqual(road.gifts.map((gift) => gift.item?.rarity ?? null), [null, 'legendary', 'legendary', 'mythic', 'legendary', 'mythic', 'legendary', 'mythic', 'legendary', 'mythic', 'legendary', 'divine']);
+    assert.deepEqual(road.gifts.flatMap((gift) => gift.ornaments.map((one) => [gift.chests, one.id])), [[1, 'bg-expedition'], [5, 'aura-expedition']]);
+    assert.deepEqual(road.gifts.at(-1).titles, ['Strażniczka Bramy']);
+    for (const { item } of road.gifts) if (item) assert.ok(content.basesById[item.look] && item.name && item.color, JSON.stringify(item));
+    await greatAfter(50);
+    const after = (await view('ada')).road;
+    assert.deepEqual([after.opened, after.gifts.map((gift) => gift.chests)], [50, [55, 60, 65, 70, 75, 80, 85, 90, 95, 100]]);
+  });
+
+  test('an ornament put on the road later comes with the next great chest, also for who is past its number', async () => {
+    await view('ada');
+    const id = await greatAfter(7, { owned: ['bg-expedition'] });
+    const { chest } = ok(await claimGreat());
+    assert.deepEqual([chest.round.chests, chest.round.item, chest.gifts.map((gift) => gift.id)], [8, null, ['aura-expedition']]);
+    assert.deepEqual(JSON.parse((await first('SELECT cosmetics FROM characters WHERE id = ?', id)).cosmetics).owned, ['bg-expedition', 'aura-expedition']);
   });
 
   test('a five fights with the Sala Trofeów of each of its people, as in the other fights of the guild', async () => {
