@@ -3,7 +3,7 @@
     "id": "strength",
     "name": "Siła",
     "accusative": "Siłę",
-    "combat": "Główna statystyka Wojownika: decyduje o sile każdego jego ciosu i każdej umiejętności. Biją nią też niektóre ewolucje innych klas. Im wyższy poziom, tym więcej znaczy statystyka, a mniej broń: od 50. poziomu postaci daje około dwóch trzecich siły ciosu. Pozostałym klasom wzmacnia zwykłe ciosy i daje +1% zasobów z wypraw za każde 50 pkt, najwyżej +10%.",
+    "combat": "Główna statystyka Wojownika: decyduje o sile każdego jego ciosu i każdej umiejętności. Biją nią też niektóre ewolucje innych klas. Im wyższy poziom, tym więcej znaczy statystyka, a mniej broń: od 50. poziomu postaci daje około dwóch trzecich siły ciosu. Pozostałym klasom dodaje trochę siły samym zwykłym ciosom, mniej niż ich główna statystyka, i daje +1% zasobów z wypraw za każde 50 pkt, najwyżej +10%.",
     "events": "Odsunięcie głazu, wyważenie wejścia."
   },
   {
@@ -31,7 +31,7 @@
     "id": "intellect",
     "name": "Intelekt",
     "accusative": "Intelekt",
-    "combat": "Główna statystyka Maga i Kleryka: decyduje o sile każdego ich ciosu i każdej umiejętności. Biją nią też niektóre ewolucje innych klas. Im wyższy poziom, tym więcej znaczy statystyka, a mniej broń: od 50. poziomu postaci daje około dwóch trzecich siły ciosu. Pozostałym klasom wzmacnia umiejętności i daje +1% doświadczenia profesji za każde 50 pkt, najwyżej +10%.",
+    "combat": "Główna statystyka Maga i Kleryka: decyduje o sile każdego ich ciosu i każdej umiejętności. Biją nią też niektóre ewolucje innych klas. Im wyższy poziom, tym więcej znaczy statystyka, a mniej broń: od 50. poziomu postaci daje około dwóch trzecich siły ciosu. Pozostałym klasom dodaje trochę siły samym umiejętnościom, mniej niż ich główna statystyka, i daje +1% doświadczenia profesji za każde 50 pkt, najwyżej +10%.",
     "events": "Odczytywanie run, rozpoznawanie nieznanych materiałów."
   },
   {

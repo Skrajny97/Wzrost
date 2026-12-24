@@ -33070,7 +33070,80 @@ button.core-socket:focus-visible {
 }
 
 .lab-walk-row .lab-walk {
-  width: min(100%, 420px);
+  flex: 1;
+  max-width: 420px;
+}
+
+/* „Co najpierw?” beside it (24.12.2026) and the rooms of its window, each with
+   its place in the order once chosen. */
+.lab-walk-row {
+  gap: 8px;
+}
+
+.lab-order {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  margin: 0;
+  pointer-events: auto;
+}
+
+.lab-order-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lab-order-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  min-height: 84px;
+  padding: 10px 4px 8px;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: var(--bark);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.lab-order-tile[aria-pressed='true'] {
+  border-color: var(--system);
+  background: rgba(143, 227, 239, 0.13);
+}
+
+.lab-order-place {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  min-width: 22px;
+  border-radius: 11px;
+  background: var(--system);
+  color: var(--bg-deep);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
+.lab-order-place:empty {
+  display: none;
+}
+
+.lab-order-buttons {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 8px;
+}
+
+.lab-order-buttons .button {
+  margin: 0;
 }
 
 .lab-walk-row + .lab-dock {
@@ -33078,7 +33151,8 @@ button.core-socket:focus-visible {
 }
 
 @media not all and (min-width: 900px) and (min-height: 560px) {
-  .lab-prompt--walk > .lab-walk {
+  .lab-prompt--walk > .lab-walk,
+  .lab-prompt--walk > .lab-order {
     display: none;
   }
 }
@@ -33329,6 +33403,18 @@ button.core-socket:focus-visible {
   .lab-prompt--walk > .labyrinth-spent-note {
     flex-basis: 100%;
     order: 2;
+  }
+
+  /* „Co najpierw?” as its cog alone, its words under the mouse, so the row
+     still fits over the board's foot. */
+  .lab-prompt--walk > .lab-order {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  .lab-prompt--walk > .lab-order > span {
+    display: none;
   }
 }
 

@@ -15,6 +15,7 @@ import {
   professionState,
   questPeriod,
   cosmeticsOf,
+  winterBoughtState,
   winterCalendar,
   winterCampPeriod,
   winterDecorationsOwned,
@@ -25,6 +26,7 @@ import {
   winterQuestList,
   winterQuestsGain,
   winterQuestsTaken,
+  winterRefund,
   winterReward,
   winterSale,
   winterSaleBlock,
@@ -83,13 +85,27 @@ function viewOf(row, now) {
   const today = winterNow(now);
   if (!today) return null;
   const calendar = winterCalendar(storedOf(row), today, row.level, content());
-  const sale = winterSale(today, ownedOf(row), content());
+  const owned = ownedOf(row);
+  const sale = winterSale(today, owned, content());
+  // What comes back with the set for its pieces bought before, while the
+  // character still has all the windows and has not taken the last one.
+  const set = calendar.days.find((day) => day.cosmetics.length > 0 && !day.setLost && day.state !== 'taken')?.cosmetics ?? [];
   return {
     ...calendar,
+    refund: winterRefund(storedOf(row), today, set, owned, content()).points,
     days: calendar.days.map(dayView),
     sale: { ...sale, items: sale.items.map((item) => ({ ...item, ...loweredNow(item.id, now), name: content().cosmeticsById[item.id]?.name ?? item.id, kind: content().cosmeticsById[item.id]?.kind ?? null })) },
     systemPoints: row.system_points,
   };
+}
+
+// The character's calendar once the piece `id` of the winter set is bought
+// for `price`, as JSON for its row (winterBoughtState; also for the Sklep
+// Systemu, cosmetics.js); null for any other cosmetic, and outside the
+// calendar's days.
+export function winterBought(row, id, price, now) {
+  const today = winterNow(now);
+  return today && Object.hasOwn(winter().calendar.sale.prices, id) ? JSON.stringify(winterBoughtState(storedOf(row), today.period, id, price)) : null;
 }
 
 // GET /api/winter: the calendar for its window (winter-calendar.js), null
@@ -117,6 +133,10 @@ export async function takeWinter(context) {
   const reward = winterReward(days[today.day - first], row.level, content());
   // The winter set only for all the windows taken (the author, 18.11.2026).
   if (!winterFull(stored, today, content())) reward.cosmetics = [];
+  // Its pieces bought before come back in Punkty Systemu (the author,
+  // 24.12.2026); kept in the calendar, none too, as `refunded`.
+  const refund = winterRefund(stored, today, reward.cosmetics, ownedOf(row), content());
+  const next = { ...winterTakenState(stored, today, content()), ...(reward.cosmetics.length > 0 && { refunded: { period: today.period, points: refund.points } }) };
 
   const potions = addTo('potions', reward.potion ? { [reward.potion.id]: reward.potion.count } : {});
   const others = reward.potion ? foreign({ potion: { [reward.potion.id]: reward.potion.count } }) : null;
@@ -134,13 +154,13 @@ export async function takeWinter(context) {
     .bind(
       reward.gold,
       reward.timePoints,
-      reward.systemPoints,
+      reward.systemPoints + refund.points,
       reward.packs,
       ...potions.binds,
       ...scrolls.binds,
       ...(others ? others.binds : []),
       ...(set ? [set] : []),
-      JSON.stringify(winterTakenState(stored, today, content())),
+      JSON.stringify(next),
       row.id,
       row.version,
     )
@@ -148,14 +168,15 @@ export async function takeWinter(context) {
   if (meta.changes !== 1) throw new ApiError(409, 'winter_changed', words().changed);
   const fresh = await loadPlayer(db, session.userId);
   const day = viewOf(fresh.row, context.now)?.days.find((one) => one.day === today.day) ?? null;
-  return json({ winter: viewOf(fresh.row, context.now), reward: day, character: characterView(fresh, context.now) });
+  return json({ winter: viewOf(fresh.row, context.now), reward: day && { ...day, refund: refund.points }, character: characterView(fresh, context.now) });
 }
 
 // POST /api/winter/buy { id }: a piece of the winter set bought for Punkty
 // Systemu in the calendar's window, from its sale's day to its last (the
 // author, 18.11.2026): among the cosmetics owned, the points paid, in one
 // statement that holds only while the character is as read and has the
-// points (the paid ones spent last, as the Sklep Systemu spends them).
+// points (the paid ones spent last, as the Sklep Systemu spends them). The
+// price paid stays in the calendar (winterBought), as in the Sklep Systemu.
 export async function buyWinterSet(context) {
   const { session, player } = await requirePlayer(context);
   const db = context.env.DB;
@@ -174,10 +195,10 @@ export async function buyWinterSet(context) {
   const next = JSON.stringify({ ...stored, owned: [...new Set([...(Array.isArray(stored.owned) ? stored.owned : []), body.id])] });
   const { meta } = await db
     .prepare(
-      `UPDATE characters SET system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?)), cosmetics = ?, version = version + 1
+      `UPDATE characters SET system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?)), cosmetics = ?, winter = ?, version = version + 1
        WHERE id = ? AND version = ? AND system_points >= ?`,
     )
-    .bind(price, price, next, row.id, row.version, price)
+    .bind(price, price, next, winterBought(row, body.id, price, context.now), row.id, row.version, price)
     .run();
   if (meta.changes !== 1) throw characterChanged();
   const fresh = await loadPlayer(db, session.userId);

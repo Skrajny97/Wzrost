@@ -21,7 +21,7 @@ import { settlementOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { loweredGood } from './friday-sale.js';
 import { limitedGood } from './limited-goods.js';
-import { winterQuestsKey } from './winter.js';
+import { winterBought, winterQuestsKey } from './winter.js';
 
 const STATUS = { invalid_cosmetic: 400, invalid_kind: 400, invalid_form: 400, invalid_space: 400, invalid_pets: 400, not_owned: 403, chest_locked: 403 };
 
@@ -64,15 +64,17 @@ const refuse = (block) => new ApiError(STATUS[block.code] ?? 409, block.code, bl
 // `spent` Punkty Systemu taken, never below none: a second tap, or a
 // change in between, finds the version moved and changes nothing. The
 // points won in the game go first, the bought ones last (payments.js in the
-// engine, spentFrom): the bought ones never outnumber the rest.
-async function save(context, session, row, next, spent = 0) {
+// engine, spentFrom): the bought ones never outnumber the rest. `winter`: the
+// character's calendar of Szczodre Gody with the price of a piece of the
+// winter set just bought (winterBought), or null to leave it as it is.
+async function save(context, session, row, next, spent = 0, winter = null) {
   const db = context.env.DB;
   const result = await db
     .prepare(
-      `UPDATE characters SET system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?)), cosmetics = ?, version = version + 1
+      `UPDATE characters SET system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?)), cosmetics = ?${winter ? ', winter = ?' : ''}, version = version + 1
        WHERE id = ? AND version = ? AND system_points >= ?`,
     )
-    .bind(spent, spent, JSON.stringify(next), row.id, row.version, spent)
+    .bind(spent, spent, JSON.stringify(next), ...(winter ? [winter] : []), row.id, row.version, spent)
     .run();
   if (result.meta.changes !== 1) throw characterChanged();
   return loadPlayer(db, session.userId);
@@ -100,7 +102,7 @@ export async function buyCosmetic(context) {
   const dearer = Number.isInteger(body.price) && price > body.price;
   if (block && !(dearer && block.code === 'not_enough_points')) throw refuse(block);
   if (dearer) throw new ApiError(409, 'dearer', `Obniżka już się skończyła. Teraz ten przedmiot kosztuje ${price} PS.`);
-  const after = await save(context, session, row, { ...stored, owned: [...stored.owned, item.id] }, price);
+  const after = await save(context, session, row, { ...stored, owned: [...stored.owned, item.id] }, price, winterBought(row, item.id, price, context.now));
   return json({ bought: { id: item.id, name: item.name, price }, character: characterView(after, context.now) });
 }
 

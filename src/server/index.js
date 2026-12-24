@@ -41,7 +41,7 @@ import { settlePartyEvents } from './party-events.js';
 import { sweepLegacyMaterials } from './legacy-materials.js';
 import { enterTower, getTowerChance, getTowerFloors, getTowers } from './towers.js';
 import { enterPortal, getPortals, sweepAllPortals, sweepPortal } from './portals.js';
-import { chooseLabyrinthBlessing, enterLabyrinth, getLabyrinth, labyrinthMerchant, resetLabyrinthDay } from './labyrinth.js';
+import { chooseLabyrinthBlessing, enterLabyrinth, getLabyrinth, labyrinthMerchant, resetLabyrinthDay, setLabyrinthOrder } from './labyrinth.js';
 import { absorbArtifact, absorbBest, bestAbsorbPlan, bestUpgradePlan, breakArtifact, dissolveArtifact, getCore, synthesizeArtifacts, upgradeArtifact, upgradeBest } from './core.js';
 import { acceptGuildInvite, cancelGuildInvite, declineGuildInvite, dissolveAbandonedGuilds, foundGuild, getGuild, handGuildLead, inviteToGuild, kickFromGuild, leaveGuild, promoteGuildNovice, setGuildRole } from './guilds.js';
 import { attackGuildBeast, claimGuildBeastChest, getGuildBeast } from './guild-beast.js';
@@ -759,6 +759,7 @@ const routes = [
   ['POST', '/api/labyrinth/blessing', chooseLabyrinthBlessing],
   ['POST', '/api/labyrinth/merchant', labyrinthMerchant],
   ['POST', '/api/labyrinth/reset', resetLabyrinthDay],
+  ['POST', '/api/labyrinth/order', setLabyrinthOrder],
   ['GET', '/api/core', getCore],
   ['POST', '/api/core/absorb', absorbArtifact],
   ['POST', '/api/core/upgrade', upgradeArtifact],

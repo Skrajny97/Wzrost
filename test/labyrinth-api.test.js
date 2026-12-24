@@ -479,6 +479,21 @@ describe('the Labirynt Systemu through the API', () => {
     assert.ok(own.size > 0);
     assert.deepEqual(whole.blessings, walk.blessings.filter((id) => !own.has(id)));
   });
+
+  // The author, 24.12.2026, at a player's proposal: „możliwość ustawiania
+  // priorytetu pod idź dalej sam w labiryncie do zrobienia”.
+  test('„Co najpierw?”: the rooms chosen are kept with the character in their order, its other preferences as they were; the guardian, a room twice or unknown refused', async () => {
+    const order = (rooms) => call('POST', '/api/labyrinth/order', { cookie, body: { order: rooms } });
+    assert.deepEqual((await get()).walk.order, []);
+    await set('prefs = ?', JSON.stringify({ everyone: false }));
+    const kept = await order(['elite', 'treasure']);
+    assert.deepEqual([kept.status, kept.data], [200, { order: ['elite', 'treasure'] }]);
+    for (const wrong of [['guardian'], ['elite', 'elite'], ['nowhere'], 'elite', null]) assert.equal((await order(wrong)).status, 400, JSON.stringify(wrong));
+    assert.deepEqual((await get()).walk.order, ['elite', 'treasure']);
+    assert.deepEqual(JSON.parse((await (await db()).prepare('SELECT prefs FROM characters').first()).prefs), { everyone: false, labyrinthOrder: ['elite', 'treasure'] });
+    assert.deepEqual((await order([])).data, { order: [] });
+    assert.deepEqual((await get()).walk.order, []);
+  });
 });
 
 describe('the Rdzeń through the API', () => {

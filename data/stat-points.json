@@ -14,14 +14,14 @@
   },
   "quietTo": 20,
   "freeReforgeDays": 14,
-  "main": "Decyduje o sile Twoich ciosów i umiejętności.",
-  "mainQuick": "Decyduje o sile Twoich ciosów i umiejętności. Szybciej się też ruszasz i częściej unikasz ciosów.",
+  "main": "Twoja główna statystyka: najmocniej wzmacnia i ciosy, i umiejętności.",
+  "mainQuick": "Twoja główna statystyka: najmocniej wzmacnia i ciosy, i umiejętności. Szybciej się też ruszasz i częściej unikasz ciosów.",
   "texts": {
-    "strength": { "side": "Mocniej bijesz zwykłymi ciosami i przynosisz trochę więcej zasobów z wypraw." },
+    "strength": { "side": "Zwykłe ciosy są trochę mocniejsze, ale {main} wzmacnia je bardziej. Z wypraw przynosisz też trochę więcej zasobów." },
     "dexterity": { "own": "Szybciej się ruszasz, częściej unikasz ciosów i częściej trafiasz krytycznie.", "side": "Trochę szybciej się ruszasz i czasem unikniesz ciosu." },
     "vitality": { "own": "Masz więcej HP." },
     "endurance": { "own": "Lepiej znosisz i ciosy, i czary.", "side": "Masz więcej pancerza, więc ciosy mniej Cię ranią." },
-    "intellect": { "side": "Twoje umiejętności są mocniejsze, a profesje dają trochę więcej doświadczenia." },
+    "intellect": { "side": "Umiejętności są trochę mocniejsze, ale {main} wzmacnia je bardziej. Profesje dają też trochę więcej doświadczenia." },
     "wisdom": {
       "mage": "Szybciej się ruszasz, masz więcej many i lepiej znosisz czary. Twoje czary są też trochę mocniejsze.",
       "cleric": "Mocniej leczysz i osłaniasz, szybciej się ruszasz i masz więcej many. Po wygranej walce na wyprawie wraca Ci więcej HP, a czary mniej Cię ranią.",
