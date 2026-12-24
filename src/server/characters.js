@@ -536,13 +536,25 @@ export function walletOf(row) {
   return { gold: row.gold, ...Object.fromEntries(content().resources.map((resource) => [resource.id, stored[resource.id] ?? 0])) };
 }
 
-export async function requirePlayer(context) {
+// `beside`: what else the request needs, read in the same go with the
+// database: each gives a SELECT of whose character asks (`id` and `account`
+// in SQL, as playerStatements has them), and `beside` in the answer holds
+// their rows in turn (the glade of the Teren Bractw, brotherhood-place.js).
+export async function requirePlayer(context, beside = []) {
   const db = context.env.DB;
-  const { session, read } = await requirePlayableWith(context, (id) => playerStatements(db, OF_SESSION, id));
+  const { session, read } = await requirePlayableWith(context, (id) => [...playerStatements(db, OF_SESSION, id), ...beside.map((sql) => db.prepare(sql(OF_SESSION)).bind(id))]);
+  const also = read.splice(read.length - beside.length).map((one) => one.results);
   const player = await playerOf(db, read);
   if (!player) throw new ApiError(404, 'no_character', 'Nie masz jeszcze postaci.');
   await settleCharacter(db, player, context.now);
-  return { session, player };
+  return { session, player, beside: also };
+}
+
+// Keeps a change (the statements of one batch, atomic.js) and reads the
+// character it changed as it is after it, in one go with the database.
+export async function keptAndLoaded(db, id, statements) {
+  const after = playerStatements(db, BY_ID, id);
+  return playerOf(db, (await atomically(db, [...statements, ...after])).slice(-after.length));
 }
 
 // What every request of the player settles first, of what time brought
