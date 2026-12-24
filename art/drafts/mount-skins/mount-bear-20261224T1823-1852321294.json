@@ -1,0 +1,19 @@
+{
+  "id": "mount-bear",
+  "tool": "pixellab generate-image-v2",
+  "description": "a huge old bear used as a riding mount, the Guide who knows every road of the Slavic forest: a very broad heavy body with a high hump over the shoulders, thick charcoal brown fur grizzled with silver grey along the back, the neck and the muzzle, small round ears, one calm amber eye, a closed mouth, a dark nose, a wide head carried level; a worn dark brown leather saddle with a stirrup in the middle of the back over a deep teal saddle cloth with a plain golden border, behind the saddle a bulging leather saddlebag with a rolled woollen blanket and a map case tied over it, one small iron lantern with a warm golden light hanging in front of the saddle on the shoulder and one on the saddlebag, a leather halter with reins, a few short curved turquoise glowing marks in the fur of the shoulder and of the thigh, standing calmly on all four thick legs with big paws and dark claws, a short tail, seen exactly from the side in profile facing right, the whole creature inside the image with empty space around it, all four legs visible, the creature alone, nothing floating or flying around it, no rider, no ground, no grass, no background",
+  "style": "art/references/mounts/steed.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/mounts/sabertooth.png",
+      "usage": "only the layout: seen exactly from the side, the size of the body, the place of the saddle and the stirrup, the level back and the four strong legs with paws; draw a big grizzled bear, not a tiger"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11543636306126913
+  },
+  "images": 4
+}
