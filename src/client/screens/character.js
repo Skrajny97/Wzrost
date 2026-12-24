@@ -2860,7 +2860,8 @@ function anvilPart(item, busy, open, { send, reopen }) {
 
 
 // The combat values an item changes, named as on the stats screen, with
-// their units.
+// their units: every one the server may send (VALUES_SHOWN in the
+// engine's preview.js; test/item-change-names.test.js).
 const CHANGES = {
   damage: ['Średnie obrażenia', ''],
   reduction: ['Redukcja obrażeń', '%'],
@@ -2870,7 +2871,10 @@ const CHANGES = {
   crit: ['Trafienie krytyczne', '%'],
   effectResist: ['Odporność na efekty', '%'],
   speed: ['Szybkość', ''],
-  skillPower: ['Umiejętności ewolucji', '%'],
+  // What a side Siła and a side Intelekt give, and Mądrość the potions.
+  plain: ['Zwykłe ciosy', '%'],
+  skillPower: ['Umiejętności', '%'],
+  potions: ['Mikstury leczenia i many', '%'],
   mana: ['Maks. mana', ''],
   regen: ['Regeneracja', ' HP/min'],
   recovery: ['Odzysk HP po walce', '%'],

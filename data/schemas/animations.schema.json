@@ -148,6 +148,7 @@
               "seats": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/point" } },
               "afoot": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "W jakiej skali idą piesi obok jeźdźca na tym wierzchowcu, gdy nie 0,7 (659 B): przy Kucu 0,85, bo jest dużo niższy od konia (1081 B; autor: „za duże sa niektore postaci na kucach nadal w porównaniu do towarzyszy chociażby”). Przy kilku jeźdźcach liczy się najmniejsza." },
               "flies": { "const": true, "description": "Wierzchowiec leci (Smok): w szeregu jest rysowany za jadącymi i idącymi po ziemi, żeby nikogo nie zasłaniał, i nie zostawia śladów na drodze (scenes.js member)." },
+              "drawn": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 0 }, "description": "Od której do której kolumny obrazka sięga to, co narysowane, we wszystkich klatkach razem (tools/mount-trots.py). Z tego gra liczy odstępy dwóch i trzech jadących obok siebie (src/client/walk-line.js, 3437). Smok go nie ma: jego skrzydła mogą wchodzić na innych, więc liczy się jego miejsce w szeregu (reach)." },
               "reach": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 0 }, "description": "O ile pikseli klatka wierzchowca wychodzi z lewej i z prawej poza jego miejsce w szeregu (skrzydła i ogon Smoka, tylne kopyta Rumaka)." },
               "reins": {
                 "type": "object",

@@ -29,7 +29,7 @@
 
 import { GATE_CHESTS, gateArt } from './art.js';
 import { createRun } from './cards-fx.js';
-import { h } from './dom.js';
+import { h, sparkColors } from './dom.js';
 import { EASE_IN, EASE_OUT, after } from './fx-kit.js';
 import { gameFxOn } from './game-fx.js';
 import { LEGENDARY, chestScale, gateChestPlan } from './gate-chest-plan.js';
@@ -571,7 +571,7 @@ export async function fxGateChest({ sheet, picture, scale, chest: kind, empty, f
     goods.forEach((slot, index) => {
       const { start, flight } = plan.pieces[index];
       move(slot, [{ opacity: 0, transform: 'scale(0.8)' }, { opacity: 1, transform: 'scale(1.14)', offset: 0.4 }, { opacity: 1, transform: 'scale(1)' }], { start: start + flight - 16, duration: 240, easing: EASE_OUT, fill: 'backwards' });
-      when(start + flight, () => spray.sparks(places[index], { count: quick ? 4 : 7, colors: ['#fffdf0', slot.style.getPropertyValue('--rarity') || '#ffe08a'], speed: [30, 90], life: [0.2, 0.4] }));
+      when(start + flight, () => spray.sparks(places[index], { count: quick ? 4 : 7, colors: ['#fffdf0', ...sparkColors(slot.style.getPropertyValue('--rarity') || '#ffe08a')], speed: [30, 90], life: [0.2, 0.4] }));
     });
     const amount = (empty ? 0.4 : 1) * (quick ? 0.6 : 1) * (kind === 'day' ? 1 : 1.5);
     when(burst + 30, () => {

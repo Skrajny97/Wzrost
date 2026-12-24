@@ -40,11 +40,14 @@ export async function sessionIdFromRequest(request) {
   return token ? sha256Hex(token) : null;
 }
 
-export async function getSession(db, request, now) {
+// The session the request's cookie names, or null: its id and the token.
+async function namedSession(request) {
   const token = sessionToken(request);
-  if (!token) return null;
-  const id = await sha256Hex(token);
-  const row = await db
+  return token ? { id: await sha256Hex(token), token } : null;
+}
+
+const sessionStatement = (db, id) =>
+  db
     .prepare(
       `SELECT s.expires_at, u.id AS user_id, u.login, u.email, u.created_at, u.google_sub, u.apple_sub, u.email_confirmed_at, u.email_required, u.news_seen,
          u.skip_tutorials, u.language, u.age_confirmed_at, u.age_required, u.adult_confirmed_at, u.adult_answered_at, u.password_hash != 'google' AS has_password,
@@ -52,8 +55,16 @@ export async function getSession(db, request, now) {
        FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.id = ?`,
     )
-    .bind(id)
-    .first();
+    .bind(id);
+
+export async function getSession(db, request, now) {
+  const named = await namedSession(request);
+  return named && sessionOf(db, named, await sessionStatement(db, named.id).first(), now);
+}
+
+// The session as read (`row`, sessionStatement), or null for none or one
+// that has ended.
+async function sessionOf(db, { id, token }, row, now) {
   if (!row) return null;
   if (row.expires_at <= now) {
     await deleteSession(db, id);
@@ -112,7 +123,10 @@ export function userView(row) {
 }
 
 export async function requireSession({ request, env, now }) {
-  const session = await getSession(env.DB, request, now);
+  return signedIn(await getSession(env.DB, request, now));
+}
+
+function signedIn(session) {
   if (!session) throw new ApiError(401, 'unauthorized', 'Nie jesteś zalogowany.');
   return session;
 }
@@ -122,7 +136,23 @@ export async function requireSession({ request, env, now }) {
 // (refused-names.js), and for the points to be given anew (stat-points.js).
 // The account, signing out and sending the link do not.
 export async function requirePlayable(context) {
-  const session = await requireSession(context);
+  return playable(context, await requireSession(context));
+}
+
+// requirePlayable, with what the request needs of the account besides, read
+// in the same go with the database: `beside(id)` gives the statements by the
+// session's id, and `read` holds their results. Each question of its own
+// takes some 15 ms, and every request of a player asks for its character
+// (24.12.2026: „serio się gra zacina”).
+export async function requirePlayableWith(context, beside) {
+  const { request, env, now } = context;
+  const named = await namedSession(request);
+  if (!named) return signedIn(null);
+  const [found, ...read] = await env.DB.batch([sessionStatement(env.DB, named.id), ...beside(named.id)]);
+  return { session: playable(context, signedIn(await sessionOf(env.DB, named, found.results[0], now))), read };
+}
+
+function playable(context, session) {
   if (session.user.emailRequired && !session.user.emailConfirmed) {
     throw new ApiError(403, 'email_unconfirmed', 'Najpierw potwierdź adres e-mail: link czeka w skrzynce.');
   }

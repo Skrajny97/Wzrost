@@ -16,6 +16,16 @@ export function h(tag, props, ...children) {
   return append(element, children);
 }
 
+// The colour of the rarity that shines (data/rarities.json, `shine`), told by
+// state.js with the game's content: whatever takes it as its `--rarity` is
+// marked `data-shine`, for the thicker frame and the glow of styles.css.
+let shining = null;
+export const shineOn = (color) => (shining = color ?? null);
+
+// The colours of the sparks that fly from a thing of a rarity: an opal's from
+// the one that shines (--shine-frame in styles.css).
+export const sparkColors = (color) => (shining && color === shining ? ['#ffffff', '#7fefff', '#ff9ff0', '#ffdf7a'] : [color]);
+
 function setProps(element, props) {
   for (const [key, value] of Object.entries(props ?? {})) {
     if (value === undefined || value === null) continue;
@@ -25,7 +35,10 @@ function setProps(element, props) {
     else if (key === 'class') element.className = value;
     else if (key === 'text') element.textContent = value;
     else if (key === 'style') Object.assign(element.style, value);
-    else if (key === 'vars') for (const [name, v] of Object.entries(value)) element.style.setProperty(name, v);
+    else if (key === 'vars') {
+      for (const [name, v] of Object.entries(value)) element.style.setProperty(name, v);
+      if (shining && value['--rarity'] === shining) element.dataset.shine = '';
+    }
     else if (key === 'dataset') Object.assign(element.dataset, value);
     else if (/^on[A-Z]/.test(key)) element.addEventListener(key.slice(2).toLowerCase(), value);
     else element.setAttribute(key, value === true ? '' : String(value));

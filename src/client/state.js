@@ -2,6 +2,7 @@
 // the character as the server last described it, and the server clock.
 
 import { answerTimes, ApiError, request } from './api.js';
+import { shineOn } from './dom.js';
 import { formatNumber } from './format.js';
 import { language, t } from './i18n.js';
 
@@ -91,6 +92,7 @@ export function loadContent() {
   contentRequest ??= request('GET', contentPath()).then(
     (content) => {
       if (asked === language()) state.content = content;
+      shineOn(content.rarities?.find((rarity) => rarity.shine)?.color);
       return content;
     },
     (error) => {

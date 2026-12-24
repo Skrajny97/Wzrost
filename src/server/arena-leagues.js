@@ -16,6 +16,20 @@
 import { arenaWeek, cutLeagues, leagueLevels, leagueOf, leaguePlaces, leagueShare } from '../engine/index.js';
 import { content } from './content.js';
 
+const HOUR = 60 * 60 * 1000;
+
+// True once an hour, for each copy of the server: when an Arena's fights older
+// than its keepDays go (catchUp). Until 24.12.2026 every look at the Arena
+// swept all three, writing to the database each time.
+export function hourly() {
+  let last = -Infinity;
+  return (now) => {
+    if (Math.abs(now - last) < HOUR) return false;
+    last = now;
+    return true;
+  };
+}
+
 // Where each Arena keeps its characters' ratings and its frozen weeks.
 const TABLES = {
   duels: { ratings: 'arena_ratings', weeks: 'arena_weeks' },

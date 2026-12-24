@@ -8,8 +8,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
-import { inflateSync } from 'node:zlib';
 import { petSpots, petsShown, ROOM } from '../src/client/pet-places.js';
+import { alphaOf } from './helpers/png.js';
 
 const data = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
 const { walk } = data('animations');
@@ -25,53 +25,6 @@ const ride = (width, height) => ({ width: Math.round(width), height: Math.round(
 const MOUNTS = Object.fromEntries(Object.entries(walk.mounts).map(([id, { width, height, scale = 1 }]) => [id, ride(width * scale, height * scale + 30)]));
 // Two mounts still being drawn: a flying dragon and a stag.
 Object.assign(MOUNTS, { dragon: ride(168, 172), stag: ride(150, 166) });
-
-// The alpha of a PNG of 8 bits a channel, RGBA or with a palette, a row at a time.
-function alphaOf(file) {
-  const png = readFileSync(new URL(`../src/client/${file}`, import.meta.url));
-  let at = 8;
-  let head = null;
-  let clear = null;
-  const parts = [];
-  while (at < png.length) {
-    const size = png.readUInt32BE(at);
-    const kind = png.toString('latin1', at + 4, at + 8);
-    const body = png.subarray(at + 8, at + 8 + size);
-    if (kind === 'IHDR') head = { width: body.readUInt32BE(0), height: body.readUInt32BE(4), depth: body[8], color: body[9] };
-    if (kind === 'tRNS') clear = body;
-    if (kind === 'IDAT') parts.push(body);
-    at += size + 12;
-  }
-  const { width, height, depth, color } = head;
-  const channels = { 3: 1, 6: 4 }[color];
-  assert.ok(channels && (depth === 8 || color === 3), `${file}: ${depth} bits, colour ${color}`);
-  const raw = inflateSync(Buffer.concat(parts));
-  const stride = Math.ceil((width * channels * depth) / 8);
-  const bpp = Math.max(1, (channels * depth) / 8);
-  const rows = [];
-  let before = new Uint8Array(stride);
-  for (let y = 0; y < height; y += 1) {
-    const filter = raw[y * (stride + 1)];
-    const row = Uint8Array.from(raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)));
-    for (let x = 0; x < stride; x += 1) {
-      const a = x >= bpp ? row[x - bpp] : 0;
-      const b = before[x];
-      const c = x >= bpp ? before[x - bpp] : 0;
-      const p = a + b - c;
-      const paeth = Math.abs(p - a) <= Math.abs(p - b) && Math.abs(p - a) <= Math.abs(p - c) ? a : Math.abs(p - b) <= Math.abs(p - c) ? b : c;
-      row[x] = (row[x] + [0, a, b, (a + b) >> 1, paeth][filter]) & 255;
-    }
-    before = row;
-    rows.push(
-      Array.from({ length: width }, (_, x) => {
-        if (color === 6) return row[x * 4 + 3];
-        const index = (row[Math.floor((x * depth) / 8)] >> (8 - depth - ((x * depth) % 8))) & ((1 << depth) - 1);
-        return clear?.[index] ?? 255;
-      }),
-    );
-  }
-  return rows;
-}
 
 // What is drawn of each pet in its walking frames, all of them together:
 // the columns and rows of its 64 px frame, and the lowest row of the first.
@@ -189,6 +142,25 @@ describe('the pets on the way', () => {
           if (b) assert.deepEqual([Math.abs(a.lag - b.lag), Math.abs(a.x - b.x) >= 64], [8, true], what);
         }
       }
+    }
+  });
+
+  // The exploration under way is seen from farther away on a phone (3437 B,
+  // src/client/far-view.js), so there is more of the sky over everybody.
+  test('in the higher sky of a scene seen from afar one that flies alone has all of it, and more of them still keep apart', () => {
+    const by = (id) => PETS.find((one) => one.id === id);
+    const scene = { width: 534, figure: MOUNTS.horse };
+    const near = petSpots(own([by('wisp'), by('fox'), by('cat')]), scene)[0];
+    assert.deepEqual(petSpots(own([by('wisp'), by('fox'), by('cat')]), { ...scene, sky: 96 })[0], { ...near, heights: [40, 224] });
+    for (const pets of threes) {
+      const spots = petSpots(own(pets), { ...scene, sky: 96 });
+      const flying = spots.map((spot, index) => ({ spot, ...pets[index] })).filter(({ spot }) => spot.heights);
+      const what = pets.map(({ id }) => id).join(', ');
+      for (const { spot, pet } of flying) assert.ok(spot.heights[0] >= 24 && spot.heights[0] < spot.heights[1] && spot.heights[1] + pet.walk.size - 14 <= 288, `${what}: ${spot.heights}`);
+      if (flying.length === 2) assert.ok(flying[0].spot.heights[0] >= flying[1].spot.heights[1] + 35, what);
+      // Those on the ground and by the head stand as ever.
+      const usual = petSpots(own(pets), scene);
+      spots.forEach((spot, index) => spot.motion !== 'fly' && assert.deepEqual(spot, usual[index], what));
     }
   });
 

@@ -19,6 +19,8 @@
 // so a strip takes over the sheet of one like it at once: else the mount would
 // be gone for a few frames each time, until its pictures were here again.
 
+import { inThrees } from './far-view.js';
+
 /**
  * A row (or, by `columns`, rows) of `frames` pictures, each shown
  * `width` × `height`; of several files (`src`) one over the other: a mount and
@@ -99,6 +101,9 @@ export function stripOf({ src, frames, width, height, columns = frames, coarse =
   canvas.width = 0;
   canvas.height = 0;
   Object.assign(canvas.style, { width: `${width}px`, height: `${height}px` });
+  // With room to whole threes (far-view.js), which the mount's window cuts
+  // off; of what is coarse, and soft, nobody sees the pixels.
+  const whole = coarse === 1 ? inThrees : (/** @type {number} */ size) => size;
   const what = [src, frames, width, height, columns, coarse].join('|');
   let wanted = false;
   let at = 0;
@@ -108,8 +113,11 @@ export function stripOf({ src, frames, width, height, columns = frames, coarse =
     const context = sheet && canvas.getContext('2d', PLAIN);
     if (!sheet || !context) return;
     const { across, wide, tall } = sheet;
-    if (canvas.width === wide && canvas.height === tall) context.clearRect(0, 0, wide, tall);
-    else Object.assign(canvas, { width: wide, height: tall });
+    if (canvas.width === whole(wide) && canvas.height === whole(tall)) context.clearRect(0, 0, wide, tall);
+    else {
+      Object.assign(canvas, { width: whole(wide), height: whole(tall) });
+      Object.assign(canvas.style, { width: `${(whole(wide) * width) / wide}px`, height: `${(whole(tall) * height) / tall}px` });
+    }
     context.drawImage(sheet.canvas, (at % across) * wide, Math.floor(at / across) * tall, wide, tall, 0, 0, wide, tall);
   };
   const take = (/** @type {Sheet} */ one) => {
