@@ -1,0 +1,14 @@
+{
+  "id": "aura-rift-cracks",
+  "tool": "pixellab generate-image-v2",
+  "description": "a sprite sheet of six small separate glowing cracks in the air, like tears in the space between two worlds, arranged in a grid of two rows and three columns with wide empty gaps between them, every crack a different jagged branching shape like a short bolt of lightning, some nearly upright, some slanted, each about thirty pixels tall and thin, a white and bright turquoise core with glowing violet edges, sharp pointed ends, each crack alone and complete, nothing else, no text, no background",
+  "style": "art/references/items/rift-shard.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08029303248723348
+  },
+  "images": 4
+}
