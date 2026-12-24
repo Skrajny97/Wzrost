@@ -50,6 +50,10 @@ const PERIODS = [
   ['0.7.60 (Skrytobójca ×1.2, Licz and the Cień without an evolution ×1.1) → 0.7.63', '2026-12-15T11:51:31Z', '2026-12-15T13:35:42Z', 2],
   ['0.7.63 (Mistrz Łuku, Inkwizytor ×1.2, Prorok ×1.11, Pan Zimy\'s Wieczna zima 35%) → now', '2026-12-15T13:35:42Z', null, 2],
 ];
+// SINCE (and TO): only the duels between two moments, a form from 30 of them,
+// and nothing more is read (the look right after a change of the balance).
+const { SINCE, TO } = process.env;
+if (SINCE) PERIODS.splice(0, PERIODS.length, [`${SINCE} → ${TO ?? 'teraz'}`, SINCE, TO ?? null, 30]);
 
 const evolutions = JSON.parse(readFileSync(new URL('../data/evolutions.json', import.meta.url), 'utf8'));
 const classes = JSON.parse(readFileSync(new URL('../data/classes.json', import.meta.url), 'utf8'));
@@ -233,6 +237,8 @@ for (const [label, from, to, least] of PERIODS) {
   console.log('Łucznik według swojego poziomu przeciw klasom (wygrane Łucznika/liczba):');
   for (const id of classOrder) if (archer[id]) console.log(`  przeciw: ${className[id]}: ${line(archer[id])}`);
 }
+
+if (SINCE) process.exit(0);
 
 // The judge's verdicts (the author, 10.12.2026, of a duel lost „4% wobec
 // 0%” with 43% of the HP bar left: „takie błędy są często”): of the duels
