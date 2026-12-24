@@ -21,7 +21,7 @@ const NAMED = {
   'companions.js': [1, 'simpleMode()'],
   'guild-apply.js': [1, 'simpleMode()'],
   'market-screens.js': [3, 'simpleMode()'],
-  'power.js': [10, 'the cards of Moc themselves, for those who asked for the mode'],
+  'power.js': [11, 'the cards of Moc themselves, for those who asked for the mode'],
   'screens/character.js': [8, 'simpleMode(), and "Załóż najlepsze" there only then'],
   'screens/core.js': [16, 'view.power and an Artefakt\'s own, from the server in the mode alone'],
   'screens/settlement.js': [2, 'simpleMode()'],
@@ -42,7 +42,7 @@ test('every text that names Moc waits for the tryb uproszczony', () => {
 test('the cards of Moc are drawn only where the mode is asked for', () => {
   for (const file of files.filter((one) => one !== 'power.js')) {
     const text = code(file);
-    if (!/\b(?:powerCard|powerBox|powerChange|signedPower)\(/.test(text)) continue;
+    if (!/\b(?:powerCard|powerBox|powerChange|signedPower|itemPower)\(/.test(text)) continue;
     assert.ok(/\bsimpleMode\(\)/.test(text) || /Boolean\(view\.power\)/.test(text), `${file} shows Moc without asking for the mode`);
   }
 });
