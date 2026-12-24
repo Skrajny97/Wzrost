@@ -1,0 +1,23 @@
+{
+  "id": "epic-archer-man-b",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Bird of Vyraj, a human archer half way into the form of the bird of paradise, still clearly a man at first glance: a tall athletic young man with light natural skin, a golden half mask with a short curved falcon beak covers only his forehead, eyes and nose, glowing golden eyes shine through it, below it his human mouth, cheeks, strong jaw, chin and neck are bare and well lit, long dark brown hair with emerald feathers woven in flows out from under the mask, small emerald feathers grow over his shoulders and along his forearms like folded wings, human hands with five fingers and light skin, a light golden breastplate chased with Slavic folk ornament, a golden belt, a skirt of long emerald feathers, human legs in dark blue trousers with golden greaves and leather boots, behind his back a magnificent round fan of long peacock tail feathers spread like a great wheel, every feather complete with a rounded tip and a large glowing eye of turquoise, violet and white-hot gold that shines like a lamp, holding a tall elegant golden bow whose two arms are shaped like curved bird necks, with a bowstring of pure light, a palette of emerald, sapphire, turquoise and radiant gold; standing in the middle of the image, the whole figure with everything he wears and carries inside the image, tall heroic human proportions with a small head, the figure about four fifths of the image height, empty space on every side, nothing cut off, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, majestic and epic, facing the viewer, three-quarter view, isolated figure on a plain background, Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/portraits/lucznik-B-gra.png",
+      "usage": "the round fan of peacock tail feathers behind the back, the size and place of the fan and of the figure, the golden breastplate, the feather skirt, the bow and the pose; but he is a human man: no bird head, no bird legs, no talons"
+    },
+    {
+      "path": "art/references/skins/epic-man-archer-a.png",
+      "usage": "the man himself: the same light human skin, jaw, mouth, long brown hair with feathers, human hands, blue trousers, golden greaves and leather boots; here with a golden half mask over the eyes and nose"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08045427314440409
+  },
+  "images": 4
+}
