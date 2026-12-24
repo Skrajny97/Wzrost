@@ -139,12 +139,12 @@ for (const [id, list] of strengthOf) strengthOf.set(id, mean(list));
 
 console.log(`== Brama Wypraw (stan na ${new Date(now + HOUR).toISOString().slice(0, 16)}, czas polski)`);
 console.log(`  gildii z członkami: ${few(guilds.size)}, członków: ${members.length}, bossów, którzy przyszli: ${bosses.length}, ataków: ${hits.length}`);
-console.log(`  członków w grze dziś (ostatnia wizyta): ${members.filter((one) => one.seen >= midnight(23)).length}, dziś z jakimś śladem w bazie: ${members.filter((one) => came(one.id, now)).length}`);
+console.log(`  członków w grze dziś (ostatnia wizyta): ${members.filter((one) => one.seen >= midnight(24)).length}, dziś z jakimś śladem w bazie: ${members.filter((one) => came(one.id, now)).length}`);
 console.log(`  podcięć na bossach: ${cuts?.guilds >= MIN_GUILDS ? cuts.n : '<3 gildie'}, zbiórek od 22.12: ${few(new Set(rallies.filter((one) => one.starts >= midnight(22)).map((one) => one.guild)).size)} gildii`);
 
 // The bands of guilds, by the members measured: each at least three guilds.
 const BANDS = [['wszystkie', 1, 99], ['1–4', 1, 4], ['5–9', 5, 9], ['10–14', 10, 14], ['15 i więcej', 15, 99], ['1–7', 1, 7], ['8 i więcej', 8, 99]];
-for (const date of ['22', '23']) {
+for (const date of ['22', '23', '24']) {
   const start = midnight(date);
   const end = Math.min(now, start + DAY);
   const stage = Number(date) - 20;
@@ -289,7 +289,7 @@ for (const [name, some] of [['wszystkie', chanceRows], ['2–9 aktywnych', chanc
 // The least of it on any day: the members of the last days who attacked
 // anything of the guild's, whether or not it stood all day.
 const podboj = new Set((await sql('Podbój', 'SELECT DISTINCT character_id AS id, CAST((at + 3600000) / 86400000 AS INTEGER) AS day FROM conquest_attacks WHERE at >= ?', [midnight(14)])).map((one) => `${one.id}:${one.day}`));
-for (const date of ['19', '20', '21', '22']) {
+for (const date of ['19', '20', '21', '22', '23']) {
   const day = dayOf(midnight(date));
   const rows = [...guilds].flatMap(([guild, list]) => {
     const own = list.filter((one) => one.joined <= day * DAY - HOUR && activeOn(one, day));
