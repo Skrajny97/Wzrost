@@ -88,14 +88,26 @@ for (const one of heavy?.d1QueriesAdaptiveGroups ?? []) {
   const sql = String(one.dimensions.query).replace(/\s+/g, ' ').replace(/'[^']{24,}'/g, "'…'");
   console.log(`czyta ${(one.sum.rowsRead / 1e6).toFixed(0)} mln wierszy (${((one.sum.rowsRead * 100) / Math.max(1, everyRow)).toFixed(0)}% z tych), razy ${one.count}, na raz ${Math.round(one.sum.rowsRead / Math.max(1, one.count))}, ${(one.sum.queryDurationMs / Math.max(1, one.count)).toFixed(1)} ms | ${sql.slice(0, 230)}`);
 }
+// The same of the last full hour alone: the questions asked the most often and
+// those that kept the base busy the longest, the look after a deployment.
+const lastHour = (back) => `${new Date(Date.now() - back * 3600000).toISOString().slice(0, 13)}:00:00Z`;
+for (const [title, order] of [['najczęściej', 'count_DESC'], ['najdłużej', 'sum_queryDurationMs_DESC']]) {
+  const often = await asked(title, `d1QueriesAdaptiveGroups(limit: 26, filter: { datetimeHour_geq: "${lastHour(1)}", datetimeHour_lt: "${lastHour(0)}", databaseId: "${base.uuid}" }, orderBy: [${order}]) { dimensions { query } count sum { rowsRead rowsWritten queryDurationMs } }`);
+  for (const one of often?.d1QueriesAdaptiveGroups ?? []) {
+    const sql = String(one.dimensions.query).replace(/\s+/g, ' ').replace(/'[^']{24,}'/g, "'…'");
+    console.log(`${title}: razy ${one.count}, razem ${(one.sum.queryDurationMs / 1000).toFixed(1)} s, ${Math.round(one.sum.rowsRead / Math.max(1, one.count))} wierszy na raz | ${sql.slice(0, 170)}`);
+  }
+}
+const rowsByHour = await asked('wiersze', `d1QueriesAdaptiveGroups(limit: 12, filter: { datetimeHour_geq: "${lastHour(8)}", databaseId: "${base.uuid}" }, orderBy: [datetimeHour_ASC]) { dimensions { datetimeHour } count sum { rowsRead rowsWritten queryDurationMs } }`);
+for (const one of rowsByHour?.d1QueriesAdaptiveGroups ?? []) console.log(`baza o ${String(one.dimensions.datetimeHour).slice(11, 16)}: pytań ${one.count}, wierszy ${(one.sum.rowsRead / 1e6).toFixed(1)} mln, pracy ${(one.sum.queryDurationMs / 1000).toFixed(0)} s`);
 // The game's server hour by hour, the last HOURS of them: the look before and
 // after a deployment.
 const HOURS = 8;
-const hourly = await asked('godziny', `workersInvocationsAdaptive(limit: ${HOURS * 3}, filter: { scriptName: "wzrost", datetime_geq: "${new Date(Math.floor(Date.now() / 3600000 - HOURS) * 3600000).toISOString()}" }, orderBy: [datetimeHour_ASC]) { dimensions { datetimeHour } sum { requests } quantiles { cpuTimeP50 cpuTimeP90 cpuTimeP99 wallTimeP50 wallTimeP90 wallTimeP99 } }`);
+const hourly = await asked('godziny', `workersInvocationsAdaptive(limit: ${HOURS * 3}, filter: { scriptName: "wzrost", datetime_geq: "${new Date(Math.floor(Date.now() / 3600000 - HOURS) * 3600000).toISOString()}" }, orderBy: [datetimeHour_ASC]) { dimensions { datetimeHour } sum { requests cpuTimeUs subrequests } quantiles { cpuTimeP50 cpuTimeP90 cpuTimeP99 wallTimeP50 wallTimeP90 wallTimeP99 } }`);
 for (const one of hourly?.workersInvocationsAdaptive ?? []) {
   const { cpuTimeP50, cpuTimeP90, cpuTimeP99, wallTimeP50, wallTimeP90, wallTimeP99 } = one.quantiles;
   const ms = (...times) => times.map((time) => (time / 1000).toFixed(0)).join(' / ');
-  console.log(`godzina ${String(one.dimensions.datetimeHour).slice(11, 16)}: żądań ${one.sum.requests}, zegar P50 / P90 / P99 ${ms(wallTimeP50, wallTimeP90, wallTimeP99)} ms, procesor ${ms(cpuTimeP50, cpuTimeP90, cpuTimeP99)} ms`);
+  console.log(`godzina ${String(one.dimensions.datetimeHour).slice(11, 16)}: żądań ${one.sum.requests}, zegar P50 / P90 / P99 ${ms(wallTimeP50, wallTimeP90, wallTimeP99)} ms, procesor ${ms(cpuTimeP50, cpuTimeP90, cpuTimeP99)} ms, średnio ${((one.sum.cpuTimeUs ?? 0) / 1000 / Math.max(1, one.sum.requests)).toFixed(0)} ms, pytań na żądanie ${((one.sum.subrequests ?? 0) / Math.max(1, one.sum.requests)).toFixed(1)}`);
 }
 // The month so far, for the account's bill: requests, the processor's time and
 // the rows read and written.
