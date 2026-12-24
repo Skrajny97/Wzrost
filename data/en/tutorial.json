@@ -552,7 +552,8 @@
       "voice": "audio/narration/en/guild-den.mp3"
     },
     "guild-map": {
-      "text": ["Beyond the Gate a new map awaits every week. Once a day, join a team, and your echo will set out. Open the road, and on Sunday you will attack the Heart of the Map."]
+      "text": ["Beyond the Gate a new map awaits every week. Once a day, join a team, and your echo will set out. Open the road, and on Sunday you will attack the Heart of the Map."],
+      "voice": "audio/narration/en/guild-map.mp3"
     },
     "guild-siege": {
       "text": [

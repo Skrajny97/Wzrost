@@ -121,9 +121,11 @@
     "CONQUEST_BARS": "on",
     "GUILD_GATE": "on",
     // "on": the week of bosses stands in the Leże Bestii (guild-gate.js,
-    // guild-beast.js; the author's 3384), only together with the new Brama.
-    "GUILD_DEN": "off",
-    "GUILD_MAP": "off",
+    // guild-beast.js; the author's 3384), and the Mapa za Bramą takes its
+    // place in the Brama Wypraw (guild-map.js; the author's 3386). They go
+    // together: without the Leże the bosses would have nowhere to stand.
+    "GUILD_DEN": "on",
+    "GUILD_MAP": "on",
     // "on": the condensed screens of the Eksploracja (src/client/
     // explore-compact.js), in the game from version 0.8.46 (the author's
     // 3096–3098). Without it the long ones of before.
@@ -335,9 +337,9 @@
         // The defenders' HP bars, as in the game (3062).
         "CONQUEST_BARS": "on",
         "GUILD_GATE": "on",
-        // The bosses in the Leże Bestii: off until the new Brama is worth seeing.
-        "GUILD_DEN": "off",
-        "GUILD_MAP": "off",
+        // The bosses in the Leże Bestii and the Mapa za Bramą, as in the game.
+        "GUILD_DEN": "on",
+        "GUILD_MAP": "on",
         // The condensed screens of the Eksploracja, as in the game.
         "EXPLORE_COMPACT": "on",
         "NEWS_COMMENTS": "on",

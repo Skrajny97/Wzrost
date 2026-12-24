@@ -127,7 +127,7 @@ export function boostsText(boosts) {
 export async function strikeView(db, { guild, row, target, now }) {
   const { classDay, undercut } = tuning();
   const classes = classesOfDay(now, content());
-  const waiting = target ? (await waitingOn(db, target).all()).results : [];
+  const [{ results: waiting }, rally] = await Promise.all([target ? waitingOn(db, target).all() : { results: [] }, rallyView(db, guild, now)]);
   const bonus = usableBy(waiting, row.user_id);
   const [one, few, many] = undercut.texts.strikeForms;
   return {
@@ -136,7 +136,7 @@ export async function strikeView(db, { guild, row, target, now }) {
       own: classOfDay(row.class_id, now, content()),
       percent: percentOf(classDay.power),
     },
-    rally: await rallyView(db, guild, now),
+    rally,
     undercuts: {
       waiting: waiting.map((cut) => ({ name: cut.name, left: cut.uses_left, strikes: countedForm(cut.uses_left, [one, few, many]), own: cut.user_id === row.user_id })),
       bonus: bonus ? { name: bonus.name } : null,

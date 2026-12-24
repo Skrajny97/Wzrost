@@ -25927,6 +25927,20 @@ button.tcard-slot {
   height: 48px;
 }
 
+/* On a phone the faces beside a place's name are smaller, so the longest of
+   the names keeps them in its row and the button under it stays clear of the
+   chat's. */
+@media (max-width: 420px) {
+  .gmap-head .gmap-faces {
+    gap: 2px;
+  }
+
+  .gmap-head .gmap-face {
+    width: 24px;
+    height: 24px;
+  }
+}
+
 .gmap-chairs {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
