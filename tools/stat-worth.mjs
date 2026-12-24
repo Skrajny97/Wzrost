@@ -119,8 +119,12 @@ async function changes(people, content) {
     const now = { ...own };
     if (!anew || chosen === 'game') own.points = live.freePoints(own, old) > 0 ? live.autoDistribute(own, old) : own.points;
     if (!anew) now.points = engine.autoDistribute(now, content);
-    if (gives === 'game' && engine.spreadBefore(now, content)) now.points = {};
-    if (gives === 'game' && engine.freePoints(now, content) > 0) now.points = engine.autoDistribute(now, content);
+    // Who holds the game's old advice gets the new one with the release, also
+    // when the points were given by hand (the coordinator, 24.12.2026).
+    const moved = Boolean(anew) && engine.spreadBefore(now, content);
+    if (moved) now.points = {};
+    if ((moved || gives === 'game') && engine.freePoints(now, content) > 0) now.points = engine.autoDistribute(now, content);
+    const kept = Boolean(anew) && !moved && chosen !== 'game';
     const values = (one, with_, game) => with_.combatValues(one, equipped, game);
     // By the game's advice: all the points given anew.
     const best = { ...now, points: {} };
@@ -130,9 +134,9 @@ async function changes(people, content) {
     const blow = (one) => one.damage * crit(one) * one.speed;
     const stage = (() => { let at = 0; for (let form = own.evolution ? content.evolutionsById[own.evolution] : null; form; form = form.from ? content.evolutionsById[form.from] : null) at += 1; return at; })();
     const all = Math.max(1, Object.values(own.points).reduce((sum, one) => sum + one, 0));
-    const found = { hp: is.maxHp / was.maxHp - 1, blow: blow(is) / blow(was) - 1, speed: is.speed / was.speed - 1, damage: is.damage / was.damage - 1, crit: crit(is) / crit(was) - 1, armor: (1 - was.reduction) / (1 - is.reduction) - 1, magic: (1 - was.magicResist) / (1 - is.magicResist) - 1, bestHp: by.maxHp / was.maxHp - 1, bestBlow: blow(by) / blow(was) - 1, bestSpeed: by.speed / was.speed - 1, points: Object.fromEntries(content.statIds.map((stat) => [stat, (own.points[stat] ?? 0) / all])), level: own.level };
+    const found = { moved, kept, hp: is.maxHp / was.maxHp - 1, blow: blow(is) / blow(was) - 1, speed: is.speed / was.speed - 1, damage: is.damage / was.damage - 1, crit: crit(is) / crit(was) - 1, armor: (1 - was.reduction) / (1 - is.reduction) - 1, magic: (1 - was.magicResist) / (1 - is.magicResist) - 1, bestHp: by.maxHp / was.maxHp - 1, bestBlow: blow(by) / blow(was) - 1, bestSpeed: by.speed / was.speed - 1, points: Object.fromEntries(content.statIds.map((stat) => [stat, (own.points[stat] ?? 0) / all])), level: own.level };
     const band = own.level < 25 ? 'poniżej 25' : stage === 0 ? '25+' : stage;
-    for (const key of [own.classId, `${own.classId}|${band}`, `${own.classId}|${gives}`, ...(own.evolution ? [`${own.evolution}`] : [])]) groups.set(key, [...(groups.get(key) ?? []), found]);
+    for (const key of ['razem', own.classId, `${own.classId}|${band}`, ...(kept ? [`${own.classId}|własny podział`, 'razem|własny podział'] : moved ? [`${own.classId}|przeniesieni`, 'razem|przeniesieni'] : []), ...(own.evolution ? [`${own.evolution}`] : [])]) groups.set(key, [...(groups.get(key) ?? []), found]);
   }
   for (const [key, list] of groups) {
     if (list.length < 3) continue;
