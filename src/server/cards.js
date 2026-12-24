@@ -833,23 +833,28 @@ export async function getDecks(context) {
 // cards (the author's 920 B, 13.11.2026). Made by the first draw that needs
 // it and kept in the database (server_settings, 'card_seed'); when two calls
 // meet, the key saved first stays, as with the push keys (push.js).
+export const seedKeyAsked = (db) => db.prepare("SELECT value FROM server_settings WHERE key = 'card_seed'");
 async function cardSeedKey(db) {
-  const read = () => db.prepare("SELECT value FROM server_settings WHERE key = 'card_seed'").first('value');
-  let stored = await read();
+  let stored = await seedKeyAsked(db).first('value');
   if (stored === null) {
     await db.prepare("INSERT INTO server_settings (key, value) VALUES ('card_seed', ?) ON CONFLICT (key) DO NOTHING").bind(toHex(crypto.getRandomValues(new Uint8Array(32)))).run();
-    stored = await read();
+    stored = await seedKeyAsked(db).first('value');
   }
   return stored;
 }
 
-// The seed of a draw from its public parts and the server's key (HMAC-SHA256,
+// The seeds of draws from their public parts and the server's key (HMAC-SHA256,
 // in hex): the same parts give the same draw on every try, as before, and
-// nobody without the key can work it out from the code.
-export async function keyedSeed(db, parts) {
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(await cardSeedKey(db)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return toHex(new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(parts))));
+// nobody without the key can work it out from the code. The key is asked for
+// once for them all, or comes in `stored` where the caller has read it along
+// with its own rows (seedKeyAsked): each trial of the Próby Gildii asked for
+// it apart, at every look of every member (24.12.2026).
+export async function keyedSeeds(db, parts, stored = null) {
+  if (parts.length === 0) return [];
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(stored ?? (await cardSeedKey(db))), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return Promise.all(parts.map(async (one) => toHex(new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(one))))));
 }
+const keyedSeed = async (db, parts) => (await keyedSeeds(db, [parts]))[0];
 
 // A pack's draw from `seed`, as Szczęsny's (902 C, openPack): the creatures'
 // ids and the effect card's to add, and the cards as they will be in the

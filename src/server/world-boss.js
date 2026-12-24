@@ -82,12 +82,11 @@ function periodsAround(now) {
 // on it: HP for the band's active characters now (worldBossHp). The
 // bosses, the fighters' periods of the periods before the last one and the
 // titles worn out go then, of every band: nothing of them shows or opens
-// any more.
-async function bossOf(db, band, now) {
-  const { current, previous } = periodsAround(now);
-  const read = () => db.prepare('SELECT * FROM world_bosses WHERE week = ? AND region = ?').bind(current.key, band.region).first();
-  const found = await read();
+// any more. `found`: its row where the caller has read it (bossAsked).
+const bossAsked = (db, band, week) => db.prepare('SELECT * FROM world_bosses WHERE week = ? AND region = ?').bind(week, band.region);
+async function bossOf(db, band, now, found) {
   if (found) return found;
+  const { current, previous } = periodsAround(now);
   const higher = 'MAX(c.level, c.class_level)';
   const { results } = await db
     .prepare(
@@ -105,7 +104,7 @@ async function bossOf(db, band, now) {
       .prepare('INSERT OR IGNORE INTO world_bosses (week, region, boss, players, level, max_hp, hp, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(current.key, band.region, made.boss, made.players, made.level, made.maxHp, made.maxHp, now),
   ]);
-  return read();
+  return bossAsked(db, band, current.key).first();
 }
 
 // The character's period with a boss (its first attack's row), or null.
@@ -116,14 +115,19 @@ const fighterOf = (db, row, week) => db.prepare('SELECT * FROM world_boss_fighte
 // of the period (`fighter`, null before the first attack).
 async function standingOf(db, row, now) {
   const { current } = periodsAround(now);
-  const fighter = await fighterOf(db, row, current.key).first();
-  if (fighter) {
-    const boss = await db.prepare('SELECT * FROM world_bosses WHERE id = ?').bind(fighter.boss_id).first();
-    const band = boss && worldBossBandOf(boss.region, content());
-    if (band) return { fighter, boss, band };
-  }
-  const band = worldBossBand(row.level, row.class_level, content());
-  return { fighter: null, boss: await bossOf(db, band, now), band };
+  const own = worldBossBand(row.level, row.class_level, content());
+  const [[fighter], [fought], [waiting]] = (
+    await db.batch([
+      fighterOf(db, row, current.key),
+      db
+        .prepare('SELECT b.* FROM world_boss_fighters f JOIN world_bosses b ON b.id = f.boss_id WHERE f.week = ? AND f.character_id = ? AND f.created_at >= ?')
+        .bind(current.key, row.id, row.created_at),
+      bossAsked(db, own, current.key),
+    ])
+  ).map((one) => one.results);
+  const band = fighter && fought && worldBossBandOf(fought.region, content());
+  if (band) return { fighter, boss: fought, band };
+  return { fighter: null, boss: await bossOf(db, own, now, waiting), band: own };
 }
 
 // The level the character fights its band's boss at, and its chest's.
@@ -215,7 +219,7 @@ export const worldBossTitleText = (bossId, appearance) => {
 export async function worldBossView(db, row, now) {
   const { current } = periodsAround(now);
   const day = questPeriod('daily', now, content()).key;
-  const { fighter, boss, band } = await standingOf(db, row, now);
+  const [{ fighter, boss, band }, chests, title] = await Promise.all([standingOf(db, row, now), chestsOf(db, row, now), worldBossTitleOf(db, row, now)]);
   const definition = content().worldBossesById[boss.boss];
   const places = rules().title.places;
   const damage = fighter?.damage ?? 0;
@@ -242,7 +246,6 @@ export async function worldBossView(db, row, now) {
   const next = fighter ? sizes.find((size) => size.damage > damage) : null;
   const used = fighter && fighter.day === day ? fighter.day_hits : 0;
   const land = content().regionsById[band.region];
-  const chests = await chestsOf(db, row, now);
   return {
     boss: {
       week: boss.week,
@@ -296,7 +299,7 @@ export async function worldBossView(db, row, now) {
       until: chest.until,
     })),
     worldBossChests: chests.length,
-    title: await worldBossTitleOf(db, row, now),
+    title,
     texts: cardTexts(),
   };
 }

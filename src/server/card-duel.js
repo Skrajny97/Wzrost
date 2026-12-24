@@ -145,13 +145,12 @@ async function settled(db, row, now) {
 
 // The character's challenge or match going on (settled first), or null:
 // `which` 'live' for either, 'playing' for a match only.
-async function liveRowOf(db, characterId, now, which = 'live') {
-  const { results } = await db
-    .prepare("SELECT * FROM card_duels WHERE (from_id = ? OR to_id = ?) AND state IN ('proposed', 'playing') ORDER BY id DESC")
-    .bind(characterId, characterId)
-    .all();
+const liveRowOf = async (db, characterId, now, which = 'live') => liveAmong(db, (await liveRows(db, characterId).all()).results, now, which);
+const liveRows = (db, characterId) =>
+  db.prepare("SELECT * FROM card_duels WHERE (from_id = ? OR to_id = ?) AND state IN ('proposed', 'playing') ORDER BY id DESC").bind(characterId, characterId);
+async function liveAmong(db, rows, now, which = 'live') {
   let found = null;
-  for (const row of results) {
+  for (const row of rows) {
     const fresh = await settled(db, row, now);
     if (!found && fresh && (which === 'playing' ? fresh.state === 'playing' : LIVE.includes(fresh.state))) found = fresh;
   }
@@ -230,11 +229,12 @@ function viewOf(row, viewer, people) {
 }
 
 // What the chat's poll tells the page (chat.js): the character's challenge
-// or match going on, settled as it is read, in short; null without one or
-// where the game has no live matches.
-export async function duelNews(db, characterId, now) {
-  if (!cardsHere() || !live()) return null;
-  const row = await liveRowOf(db, characterId, now);
+// or match going on, settled as it is read, in short; null without one.
+// duelsAsked asks for them (null where the game has no live matches),
+// duelNews reads its rows.
+export const duelsAsked = (db, characterId) => (cardsHere() && live() ? liveRows(db, characterId) : null);
+export async function duelNews(db, characterId, rows, now) {
+  const row = await liveAmong(db, rows, now);
   if (!row) return null;
   const view = viewOf(row, characterId, await peopleOf(db, row));
   return {

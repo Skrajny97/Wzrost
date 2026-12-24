@@ -150,19 +150,21 @@ async function changesOf(db, player, who, ids) {
 
 async function home(db, player, now) {
   const { row } = player;
-  const [parcels, bids] = (
-    await db.batch([
+  const [numbers, shelf, waiting] = await Promise.all([
+    numbersOf(db, row),
+    shelves(db, player, now),
+    db.batch([
       db.prepare('SELECT reason, kind, COUNT(*) AS parcels, SUM(CASE WHEN kind = \'gold\' THEN count ELSE 0 END) AS gold FROM market_parcels WHERE character_id = ? GROUP BY reason, kind').bind(row.id),
       db
         .prepare("SELECT COUNT(*) AS bids, COALESCE(SUM(o.bidder_id IS NOT b.character_id), 0) AS outbid FROM market_bids b JOIN market_offers o ON o.id = b.offer_id WHERE b.character_id = ? AND o.state = 'open' AND o.ends_at > ?")
         .bind(row.id, now),
-    ])
-  ).map((one) => one.results);
+    ]),
+  ]);
+  const [parcels, bids] = waiting.map((one) => one.results);
   const waits = (reason) => parcels.filter((one) => one.reason === reason).reduce((sum, one) => sum + one.parcels, 0);
-  const shelf = await shelves(db, player, now);
   const { merchant, wanderer } = residentsView(player, settlementOf(row), now);
   return {
-    numbers: await numbersOf(db, row),
+    numbers,
     trade: tradeNow(row, now),
     waiting: { gold: parcels.reduce((sum, one) => sum + one.gold, 0), sold: waits('sold'), returned: waits('returned'), won: waits('won'), bought: waits('bought') },
     offers: shelf.offers,

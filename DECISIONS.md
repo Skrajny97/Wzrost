@@ -22816,6 +22816,20 @@ Po 0.8.71 jedno pytanie serwera do bazy trwa około 15 ms, choć sama baza pracu
 6. **Najcięższe pytania** pokazuje `tools/latency-census.mjs` (sumy, bez danych graczy).
 7. **Test:** `test/one-question.test.js`.
 
+## Pełna optymalizacja, część trzecia: to, o co strona pyta sama (24.12.2026, od 0.8.74)
+
+Otwarta strona sama pyta serwer co 15 sekund o nowe wiadomości, a co minutę o to, co czeka w gildii. To większość wszystkich żądań gry, więc każde z nich ma kosztować jak najmniej.
+
+1. **Nowe wiadomości: 2 pytania do bazy zamiast 20.** Pierwsze czyta sesję, postać, konto, gildię, przymierze i to, co gracz już przeczytał (`requireChatter` z `beside`), a drugie całą resztę naraz (`atOnce` w `src/server/at-once.js`). Tak samo czyta się każdy kanał. Wysłanie wiadomości pyta o gildię raz, a nie trzy razy.
+2. **Co czeka w gildii: 3 po kolei zamiast 7.** Każdy ekran gildii dowiaduje się o gildii razem z postacią (`requirePlayer` z `beside`, `guildPlayer`). Próby czytają wszystko naraz, a tylko pierwsze spojrzenie w tygodniu, w dniu albo po dołączeniu do gildii najpierw losuje tablicę i czyta jeszcze raz.
+3. **Po kolei, przed i po:** Próby 7 i 2, Skrzynia Sławy 6 i 2, Postrach Krainy 6 i 3, Targowisko 5 i 3, Podbój 7 i 3.
+4. **Przymierze czyta się razem z postacią** (`playerStatements`): dotąd każde żądanie gracza w Przymierzu zadawało dwa pytania więcej. `partyOf` pyta osobno tylko wtedy, gdy trzeba je naprawić (jednoosobowe bez zaproszeń albo dwie postacie jednego gracza).
+5. **Klucz losowania kart** serwer czytał osobno dla każdej ukończonej Próby, przy każdym spojrzeniu każdego członka gildii: 18 tysięcy razy na godzinę, przy 27 tysiącach żądań. Teraz czyta go raz, razem z Próbami (`keyedSeeds`, `seedKeyAsked`). Losy są te same.
+6. **Zakładka Postać** czytała całe postacie konta, po kilkadziesiąt kilobajtów każda, choć pokazuje tylko popiersia. Teraz czyta dziesięć kolumn.
+7. **Pomiar po 0.8.72** (24.12, cała godzina 16:00–17:00 UTC, 27 tysięcy żądań; rano, przed 0.8.67): typowa odpowiedź 77 ms zamiast 280, 90% do 230 ms zamiast 700, 99% do 0,8 s zamiast 2–5 s; procesor średnio 37 ms na żądanie zamiast 115; 17 mln czytanych wierszy na godzinę zamiast około 110 mln. Przy 660 tysiącach żądań dziennie miesiąc kosztuje około 18 dolarów ponad abonament zamiast ponad 60.
+8. **Najczęstsze pytania** ostatniej godziny pokazuje teraz `tools/latency-census.mjs` (na gałęzi roboczej).
+9. **Testy:** `test/questions-at-once.test.js` (ile razy po kolei i czy odpowiedź jest ta sama), `test/helpers/rounds.js`.
+
 ## Leże Bestii i Mapa za Bramą: przyjęte zasady (3384–3389, 23.12.2026, przed budową, flagi GUILD_DEN i GUILD_MAP)
 
 Autor (23.12.2026): „Do tego trzeba będzie to co jest w Bramie Wypraw cały ten moduł przerobić odrobinę i wrzucić w Leże Bestii (bo one się stały tym samym tak naprawdę) a Bramę Wypraw jako moduł zbudować od nowa (…) ja myslalem o wyprawach po 5 członków poziomowo rozdzielanych takich jak normalna eksploracja albo coś porównywalnego”.

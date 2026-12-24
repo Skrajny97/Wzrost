@@ -109,15 +109,14 @@ async function close(db, trade, state, now) {
   return { ...trade, state, updated_at: now };
 }
 
-// The live trade of a character, if any; those that lapsed meanwhile are
-// marked so.
-async function liveTrade(db, characterId, now) {
-  const rows = await db
-    .prepare(`SELECT * FROM trades WHERE (from_id = ? OR to_id = ?) AND state IN ('proposed', 'open', 'locked') ORDER BY id DESC`)
-    .bind(characterId, characterId)
-    .all();
+// The live trade of a character, if any (liveTrades asks for them, liveAmong
+// takes it from the rows); those that lapsed meanwhile are marked so.
+const liveTrade = async (db, characterId, now) => liveAmong(db, (await liveTrades(db, characterId).all()).results, now);
+export const liveTrades = (db, characterId) =>
+  db.prepare(`SELECT * FROM trades WHERE (from_id = ? OR to_id = ?) AND state IN ('proposed', 'open', 'locked') ORDER BY id DESC`).bind(characterId, characterId);
+async function liveAmong(db, rows, now) {
   let live = null;
-  for (const row of rows.results) {
+  for (const row of rows) {
     if (!live && !lapsed(row, now)) live = row;
     else await close(db, row, 'expired', now);
   }
@@ -224,9 +223,10 @@ async function offerableCards(db, characterId) {
   return { texts: goodsWords(), own: await ownedCards(db, characterId, { collection, effects }) };
 }
 
-// A trade, as the light of the Społeczność tab needs it (chat.js).
-export async function tradeNews(db, characterId, now) {
-  const trade = await liveTrade(db, characterId, now);
+// The character's live trade among `rows` (liveTrades), as the light of the
+// Społeczność tab needs it (chat.js), or null.
+export async function tradeNews(db, characterId, rows, now) {
+  const trade = await liveAmong(db, rows, now);
   if (!trade) return null;
   const other = await db.prepare('SELECT name FROM characters WHERE id = ?').bind(trade.from_id === characterId ? trade.to_id : trade.from_id).first();
   return { id: trade.id, state: trade.state, proposer: trade.from_id === characterId, other: other?.name ?? '' };

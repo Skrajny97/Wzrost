@@ -212,7 +212,7 @@ import { anvilDiscountOf, sellBonusAt, sellTermsWith } from './perks.js';
 import { bagHerbs, bagMinerals, bagPantry, bagPotions, mealView, professionsView } from './professions-view.js';
 import { scrollById, scrollsOf } from './scroll-goods.js';
 import { OWN_CHARACTERS } from './roles.js';
-import { requirePlayable, requirePlayableWith } from './sessions.js';
+import { OF_SESSION, requirePlayable, requirePlayableWith } from './sessions.js';
 import { tradeBlockOf, tradesEnded } from './trades.js';
 import { skipIntroduction } from './tutorial.js';
 import { restOmens, weekFactorFor, weekOfCharacter } from './weeks.js';
@@ -261,10 +261,6 @@ export async function loadCharacter(db, id) {
 // the database.
 const OF_ACCOUNT = { id: "(SELECT id FROM characters WHERE user_id = ?1 AND role = 'player')", account: '?1' };
 const BY_ID = { id: '?1', account: '(SELECT user_id FROM characters WHERE id = ?1)' };
-const OF_SESSION = {
-  id: "(SELECT c.id FROM sessions s JOIN characters c ON c.user_id = s.user_id AND c.role = 'player' WHERE s.id = ?1)",
-  account: '(SELECT user_id FROM sessions WHERE id = ?1)',
-};
 
 // The worn weapon and off-hand of a family the character's gear does not
 // use, made once into the gear's own (regearItem in the engine) and kept
@@ -396,9 +392,10 @@ function playerStatements(db, whose, value) {
     `SELECT * FROM avatar_activities WHERE character_id = ${whose.id}`,
     `SELECT * FROM avatar2_activities WHERE character_id = ${whose.id}`,
     `SELECT building_id, level, started_at, ends_at, collected_at, cost FROM buildings WHERE character_id = ${whose.id}`,
-    // With the tag of its guild, for its own name (guilds.js), whether it
-    // is in a Drużyna, where its companions stay in the Kwatery (parties.js,
-    // companions.js in the engine), and the donations to its guild's
+    // With the tag of its guild, for its own name (guilds.js), the members of
+    // its Przymierze and their players, and whether it stands whole (the party
+    // is there, with another member or an invitation waiting; partyOf in
+    // parties.js mends one that is not), and the donations to its guild's
     // Siedziba, whose levels give it its bonuses (guild-seat.js).
     // The patron of its guild from the Kącina, the latest counted
     // (guild-shrine.js, 1201 A), whose effects weekFor gives it while its
@@ -412,7 +409,11 @@ function playerStatements(db, whose, value) {
     // limits (activitiesLeft). The names its player has to change
     // (refused-names.js).
     `SELECT (SELECT COUNT(*) FROM market_parcels WHERE character_id = one.id) AS waiting, ${guildTagSql('one.id')} AS guild_tag,
-       EXISTS (SELECT 1 FROM party_members WHERE character_id = one.id) AS in_party, ${guildSeatSql('one.id')} AS guild_seat,
+       (SELECT json_object('members', COUNT(*), 'players', COUNT(DISTINCT c.user_id),
+            'whole', EXISTS (SELECT 1 FROM parties WHERE id = mine.party_id) AND (COUNT(*) > 1 OR EXISTS (SELECT 1 FROM party_invites WHERE party_id = mine.party_id)))
+          FROM party_members mine JOIN party_members m ON m.party_id = mine.party_id JOIN characters c ON c.id = m.character_id
+          WHERE mine.character_id = one.id) AS party,
+       ${guildSeatSql('one.id')} AS guild_seat,
        ${guildPatronSql('one.id')} AS guild_patron,
        (SELECT json_group_array(ends_at) FROM market_offers WHERE seller_id = one.id AND state = 'open') AS market_ends,
        EXISTS (SELECT 1 FROM bag_space WHERE character_id = one.id) AS bag_space,
@@ -446,6 +447,7 @@ async function playerOf(db, [found, items, activities, avatarActivities, avatar2
   if (!found.results[0]) return null;
   const row = { ...found.results[0], ...also };
   await canonicalMaterials(db, row);
+  const party = JSON.parse(parcels.results[0]?.party ?? '{}');
   // Its guild's patron goes with the row, as weekFor reads the row alone.
   if (parcels.results[0]?.guild_patron) row.guild_patron = parcels.results[0].guild_patron;
   // The privileges taken under the brotherhoods' oak go with the row too (oak.js).
@@ -499,13 +501,14 @@ async function playerOf(db, [found, items, activities, avatarActivities, avatar2
     // last match of cards there ({ day, matches }), or null (activitiesLeft).
     arenaDay: JSON.parse(parcels.results[0]?.arena_day ?? 'null'),
     cardArenaDay: JSON.parse(parcels.results[0]?.card_arena_day ?? 'null'),
-    // The characters of its Przymierze, itself counted, 0 outside one. A
-    // party of one, with no invitation waiting, ends here too (partyOf), as
-    // soon as the character is loaded. Since 18.11.2026 a Drużyna no longer
+    // The characters of its Przymierze, itself counted, 0 outside one, read
+    // with the row while the party is whole and of different players. Else
+    // partyOf mends it: a party of one, with no invitation waiting, ends here
+    // too, as soon as the character is loaded. Since 18.11.2026 a Drużyna no longer
     // keeps the companions home but from its own trips (hunts.js
     // companionsGoing); the page learns from it whether the character has
     // allies (characterView's `allies`).
-    partyMembers: parcels.results[0]?.in_party ? ((await partyOf(db, row.id))?.memberIds.length ?? 0) : 0,
+    partyMembers: !party.members || (party.whole && party.players === party.members) ? (party.members ?? 0) : ((await partyOf(db, row.id))?.memberIds.length ?? 0),
     // The levels of its guild's Siedziba, by building, or of its
     // Laboratorium, by technology, all 0 outside a guild (guild-lab.js):
     // the bonuses it has as a member ({ xp, gold, anvil, rarity, materials,
@@ -536,13 +539,20 @@ export function walletOf(row) {
   return { gold: row.gold, ...Object.fromEntries(content().resources.map((resource) => [resource.id, stored[resource.id] ?? 0])) };
 }
 
-export async function requirePlayer(context) {
+// The account's character with all it has, settled. `beside(id)`: more
+// questions the request has of it, asked along by the session's id
+// (OF_SESSION in sessions.js), whose results come as `read`.
+export async function requirePlayer(context, beside = () => []) {
   const db = context.env.DB;
-  const { session, read } = await requirePlayableWith(context, (id) => playerStatements(db, OF_SESSION, id));
+  const more = [];
+  const { session, read } = await requirePlayableWith(context, (id) => {
+    more.push(...beside(id));
+    return [...playerStatements(db, OF_SESSION, id), ...more];
+  });
   const player = await playerOf(db, read);
   if (!player) throw new ApiError(404, 'no_character', 'Nie masz jeszcze postaci.');
   await settleCharacter(db, player, context.now);
-  return { session, player };
+  return { session, player, read: read.slice(read.length - more.length) };
 }
 
 // What every request of the player settles first, of what time brought
@@ -3109,7 +3119,11 @@ export async function listCharacters(context) {
   // classes; 1031, the load test: the Postać tab asked it at each visit).
   const withClasses = new URL(context.request.url).searchParams.get('with') === 'classes';
   const [rows, works, avatarWorks, avatar2Works, parked, perClass] = await db.batch([
-    db.prepare(`SELECT * FROM characters WHERE user_id = ? AND ${OWN_CHARACTERS} ORDER BY id`).bind(session.userId),
+    // What the busts show and nothing else of the rows: whole they are tens of
+    // kilobytes each, read at every visit of the Postać tab (24.12.2026).
+    db
+      .prepare(`SELECT id, name, class_id, appearance, skin, evolution, cosmetics, level, class_level, role FROM characters WHERE user_id = ? AND ${OWN_CHARACTERS} ORDER BY id`)
+      .bind(session.userId),
     db.prepare(`SELECT * FROM activities WHERE character_id IN (${own})`).bind(session.userId),
     // The Awatar Systemu's profession work, for the time over each bust on
     // the Postać tab (screens/character.js, 0.2.27).
@@ -3131,7 +3145,7 @@ export async function listCharacters(context) {
       id: row.id,
       name: row.name,
       classId: row.class_id,
-      className: classNameOf(engineCharacter(row), content()),
+      className: classNameOf({ classId: row.class_id, evolution: row.evolution, appearance: row.appearance }, content()),
       appearance: row.appearance,
       skin: row.skin ?? content().defaultSkin,
       evolution: content().evolutionsById[row.evolution] ? row.evolution : null,

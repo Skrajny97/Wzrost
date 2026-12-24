@@ -736,9 +736,6 @@ async function setOut(db, player, body, now, { quick = false, flash = false, als
   };
 }
 
-// How many party invitations wait for a character, for the light on the
-// Społeczność tab (chat.js).
-export async function partyNews(db, characterId) {
-  const row = await db.prepare('SELECT COUNT(*) AS count FROM party_invites WHERE character_id = ?').bind(characterId).first();
-  return row.count;
-}
+// The question how many party invitations wait for a character, for the light
+// on the Społeczność tab (chat.js).
+export const partyNews = (db, characterId) => db.prepare('SELECT COUNT(*) AS count FROM party_invites WHERE character_id = ?').bind(characterId);
