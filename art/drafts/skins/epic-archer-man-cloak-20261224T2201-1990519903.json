@@ -1,0 +1,27 @@
+{
+  "id": "epic-archer-man-cloak",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Bird of Vyraj, a human archer who has taken on the glory of the bird of paradise, clearly a man and not a creature: a handsome young man about twenty five years old, his human face fully visible and well lit, light natural skin, clean-shaven, bright golden eyes, long dark brown hair flowing back in the wind with a few long emerald and sapphire feathers woven among the strands and streaming back with the hair, no headdress and no upright feathers on the head, a thin golden diadem shaped like a small curved beak on his forehead, a tall athletic human body, human hands, golden bracers, a light golden breastplate chased with Slavic folk ornament over a close-fitting coat of small overlapping emerald feathers with long sleeves, human legs in dark blue trousers with golden greaves and boots, a huge magnificent cloak made of long peacock tail feathers hangs from golden clasps on his shoulders, billows open wide on both sides and behind him like a spread tail and sweeps over the ground, every long feather edged with thin gold and ending in a large glowing eye of turquoise, violet and white-hot gold that shines like a lamp, holding a tall elegant golden bow whose two arms are shaped like curved bird necks, with a bowstring of pure light, a palette of emerald, sapphire, turquoise and radiant gold; standing in the middle of the image, the whole figure from the top of the head to the feet, with everything he wears and carries, inside the image, tall heroic human proportions with a small head, the figure about four fifths of the image height, empty space on every side, nothing cut off, nothing touching the edges of the image, highly detailed pixel art with fine details, rich textures and ornaments, crisp clean dark outlines, mythic, majestic and epic, facing the viewer, three-quarter view, isolated figure on a plain background, Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/epic-man-archer.png",
+      "usage": "the same man, face, light skin, golden breastplate, belt, greaves and golden bow; but with long hair instead of the feather headdress, with a wide cloak of peacock feathers from the shoulders, drawn smaller and whole inside the image"
+    },
+    {
+      "path": "art/references/skins-epic/portraits/lucznik-B-gra.png",
+      "usage": "only the look of the peacock feathers with their glowing eyes and the way they spread wide behind the figure; not the bird"
+    },
+    {
+      "path": "src/client/art/portraits/archer-male.png",
+      "usage": "the same young human face and light skin as this character"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08045328272713555
+  },
+  "images": 4
+}
