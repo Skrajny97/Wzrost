@@ -82,7 +82,7 @@ import { weekFighter } from './weeks.js';
 /** @typedef {{ foe: 'elite' | 'champion' | null, wanted: boolean, trips: ThreatTrips[] }} ThreatSamples What the chances are counted from (threatSamples). */
 /**
  * @typedef {{ character: Record<string, any>, equipped: Record<string, any>[], areaId: string, hp?: number | null, hpShare?: number | null, companions?: Record<string, any>[], partners?: Partner[],
- *   hard?: boolean | 'hell', healing?: Healing | null, longest?: number, wanted?: Record<string, any> | null, week?: Record<string, any> | null, trophies?: Record<string, number> }} ThreatBuild
+ *   hard?: boolean | 'hell', healing?: Healing | null, longest?: number, wanted?: Record<string, any> | null, week?: Record<string, any> | null, trophies?: Record<string, number>, whole?: boolean }} ThreatBuild
  *   `hp`: what the character has now, or `hpShare`, the share of its most
  *   (full without either). `longest`: the
  *   longest exploration to estimate, in minutes, by default the game's
@@ -92,7 +92,8 @@ import { weekFighter } from './weeks.js';
  *   Piekielna ('hell'; exploreStrength in combatant.js). `wanted`: the
  *   poster's target for this place, or null. `week`: the week of the year
  *   (weeks.js), whose share of the players' stats works in the fights.
- *   `trophies`: the Sala trofeów's bonuses, as the exploration takes them.
+ *   `trophies`: the Sala trofeów's bonuses, as the exploration takes them. `whole`: every sample exploration, also where the
+ *   first of them leave no doubt (QUICK_TRIPS).
  */
 /** @typedef {ThreatBuild & { avoidRare?: boolean, seekRare?: boolean, rumor?: number, rareMore?: number }} ThreatInput `rumor`, `rareMore`: how much more often elites and champions come (withRareOdds). */
 
@@ -112,6 +113,13 @@ export const RECOMMENDED_BELOW = 0.1;
 // them takes those of the next one with at least as many fights, cut after
 // its own number of fights.
 export const THREAT_TRIPS = 100;
+// Where the first QUICK_TRIPS of them all come home with more than
+// STEADY_BELOW of the HP left after every fight, the rest are not gone on
+// (`whole` asks for all): their chance is near zero either way, and a place
+// far too easy for the character took the most fights of all, as none of its
+// explorations ends early (24.12.2026, players: „tak długo szacuje
+// procenty”).
+export const QUICK_TRIPS = 40;
 export const THREAT_TRIP_MINUTES = [30, 60, 120, 240];
 // The fights from full HP that tell which of the two is the stronger one for
 // this character (strongerFoe), against each.
@@ -176,7 +184,7 @@ export function tripLengths(longest, content) {
  * @param {Content} content
  * @returns {ThreatSamples}
  */
-export function threatSamples({ character: own, equipped, areaId, hp = null, hpShare = null, companions = [], partners = [], hard = false, healing = null, longest = undefined, wanted = null, week = null, trophies = {} }, content) {
+export function threatSamples({ character: own, equipped, areaId, hp = null, hpShare = null, companions = [], partners = [], hard = false, healing = null, longest = undefined, wanted = null, week = null, trophies = {}, whole = false }, content) {
   const area = content.areasById[areaId];
   const character = weekFighter(own, week);
   /** @param {Record<string, number> | undefined} bonuses */
@@ -206,7 +214,7 @@ export function threatSamples({ character: own, equipped, areaId, hp = null, hpS
   return {
     foe,
     wanted: Boolean(target),
-    trips: tripLengths(longest ?? content.balance.hunt.maxMinutes, content).map((minutes) => tripsOf(minutes, party, foe, content)),
+    trips: tripLengths(longest ?? content.balance.hunt.maxMinutes, content).map((minutes) => tripsOf(minutes, party, foe, content, whole)),
   };
 }
 
@@ -262,9 +270,10 @@ function strongerFoe({ area, player, mates, partners, strength, classLevel, play
  * @param {Party} party
  * @param {'elite' | 'champion' | null} foe
  * @param {Content} content
+ * @param {boolean} whole
  * @returns {ThreatTrips}
  */
-function tripsOf(minutes, party, foe, content) {
+function tripsOf(minutes, party, foe, content, whole) {
   const { level, area, player, mates, partners, target } = party;
   const pace = explorationPace(minutes, content, level);
   const calm = withRareOdds(pace, { avoidRare: true }, content);
@@ -291,6 +300,20 @@ function tripsOf(minutes, party, foe, content) {
     partnerMana: partners.map(() => null),
     partnerLeft: carried.map((kept) => ({ ...kept })),
   });
+  // The creatures of the encounters met so far, by their kinds and levels:
+  // most come again and again, and a fight never changes the ones it is given.
+  /** @type {Map<string, Record<string, any>[]>} */
+  const met = new Map();
+  /** @param {Record<string, any>} encounter */
+  const creaturesOf = (encounter) => {
+    const key = JSON.stringify([encounter.members, encounter.wanted ?? null]);
+    const known = met.get(key);
+    if (known) return known;
+    const strength = encounter.wanted ? party.targetStrength : party.strength;
+    const creatures = encounterCombatants(/** @type {any} */ (encounter), content, { strength, classLevel: party.classLevel, players: party.players });
+    met.set(key, creatures);
+    return creatures;
+  };
   const strata = Array.from({ length: fights }, (_, fight) =>
     Array.from({ length: ENCOUNTER_DRAWS }, (_, draw) => shuffled(STRATA, createRng(`threat-strata:${area.id}:${fight}:${draw}`))),
   );
@@ -319,8 +342,7 @@ function tripsOf(minutes, party, foe, content) {
     mates.forEach((mate, index) => {
       if (state.mateHp[index] > 0) allies.push({ ...mate, hp: state.mateHp[index] });
     });
-    const strength = encounter.wanted ? party.targetStrength : party.strength;
-    const result = simulateFight({ allies, enemies: encounterCombatants(/** @type {any} */ (encounter), content, { strength, classLevel: party.classLevel, players: party.players }), rng, content, trait: area.trait });
+    const result = simulateFight({ allies, enemies: creaturesOf(encounter), rng, content, trait: area.trait });
     // A potion drunk is the one player's that drank it (combat.js:
     // `drinkers`), the character's when no other player carries it.
     result.drunk.forEach((/** @type {string} */ id, /** @type {number} */ index) => {
@@ -395,9 +417,22 @@ function tripsOf(minutes, party, foe, content) {
     const seeks = !target || (sure && fights === 1) ? -1 : sure && seekings[trip] >= meets ? seekings[trip] + 1 : seekings[trip];
     return { meets, seeks };
   };
-  const without = STRATA.map((trip) => walked(trip, { meets: -1, seeks: planOf(trip).seeks, odds: calm }, { state: start(), path: '', before: [], low: [] }));
+  /** @type {(Trip & { before: State[], low: number[] })[]} */
+  const calmTrips = [];
+  /** @param {number} trip */
+  const calmTrip = (trip) => (calmTrips[trip] ??= walked(trip, { meets: -1, seeks: planOf(trip).seeks, odds: calm }, { state: start(), path: '', before: [], low: [] }));
+  // Every exploration of a kind, or the first of them where they leave no
+  // doubt (QUICK_TRIPS).
+  /** @param {(trip: number) => Trip & { before: State[], low: number[] }} tripOf */
+  const gone = (tripOf) => {
+    const first = STRATA.slice(0, whole ? THREAT_TRIPS : QUICK_TRIPS).map(tripOf);
+    const easy = first.every((one) => one.path.length === fights && one.low.every((left) => left > STEADY_BELOW));
+    return easy ? first : [...first, ...STRATA.slice(first.length).map(tripOf)];
+  };
+  const without = gone(calmTrip);
   const meeting = sure
-    ? without.map((other, trip) => {
+    ? gone((trip) => {
+        const other = calmTrip(trip);
         const { meets, seeks } = planOf(trip);
         // Up to the sure meeting, or an elite or a champion that comes by
         // the odds, it went as the one without.

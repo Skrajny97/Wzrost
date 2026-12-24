@@ -338,6 +338,33 @@ function marksOf(/** @type {Move} */ move) {
 const openersFirst = (/** @type {Skill[]} */ skills) =>
   skills.some((/** @type {Skill} */ skill) => skill.params.opener) ? [...skills.filter((/** @type {Skill} */ skill) => skill.params.opener), ...skills.filter((/** @type {Skill} */ skill) => !skill.params.opener)] : skills;
 
+// Every fighter has the same fields in the same order, whatever it brings to
+// the fight (blankFighter): the engine then reads them all one way. With
+// only the fields of its own, each creature, companion, summoner and form
+// was of another shape, seventeen of them in one estimate of a threat, and a
+// third of its time went on finding their fields (24.12.2026, players: „tak
+// długo szacuje procenty”). A field missing here still works, only slower.
+/** @returns {Record<string, any>} */
+const blankFighter = () => ({
+  id: undefined, side: undefined, name: undefined, isPlayer: undefined, family: undefined, elite: undefined, champion: undefined, position: undefined,
+  level: undefined, maxHp: undefined, hp: undefined, weapon: undefined, scalingValue: undefined, damageScale: undefined, armor: undefined,
+  magicResist: undefined, dodgeRating: undefined, dodgeChance: undefined, critRating: undefined, critChance: undefined, critCurve: undefined,
+  critPower: undefined, willRating: undefined, speed: undefined, skills: undefined, recovery: undefined, regen: undefined, mana: undefined,
+  maxMana: undefined, wisdom: undefined, skillPower: undefined, wisdomForce: undefined, potionBonus: undefined, potions: undefined,
+  trophies: undefined, feat: undefined, blow: undefined, order: undefined, dots: undefined, interval: undefined, next: undefined, moves: undefined,
+  damageBonus: undefined, guard: undefined, shield: undefined, veil: undefined, evade: undefined, shelter: undefined, stances: undefined,
+  summons: undefined, riposte: undefined, struck: undefined, nextBlow: undefined, chilled: undefined, marked: undefined, doom: undefined,
+  focus: undefined, nextCrit: undefined, harmony: undefined, blinded: undefined, frozen: undefined, sealed: undefined, bloodMark: undefined,
+  spared: undefined, raised: undefined, extraMove: undefined, silenced: undefined, taunted: undefined, cured: undefined, unbroken: undefined,
+  fallen: undefined, rallied: undefined, rally: undefined, openedCrit: undefined, firstSureUsed: undefined, stood: undefined, watched: undefined,
+  reborn: undefined, rescued: undefined, foreseen: undefined, souls: undefined, sundered: undefined, soloSmite: undefined, aloneSteal: undefined,
+  aloneBonus: undefined, elementResist: undefined, coreMagicPierce: undefined, coreArmorPierce: undefined, summonRootScale: undefined,
+  rallyBelow: undefined, openingShield: undefined, openingCrit: undefined, firstSure: undefined, firstStrike: undefined, lifesteal: undefined,
+  wound: undefined, ward: undefined, weak: undefined, groupFactor: undefined, vengeance: undefined, rises: undefined, shapes: undefined,
+  shapeTurn: undefined, hidden: undefined, ambush: undefined, wanted: undefined, monsterId: undefined, classId: undefined, appearance: undefined,
+  skin: undefined, evolution: undefined, companion: undefined, companionForm: undefined, formStage: undefined, outfit: undefined, form: undefined,
+});
+
 // `maxActions`: the moves after which a fight ends undecided (won: null),
 // balance.combat's unless a fight has its own (an Arena duel, pvp-arena.js).
 // `even`: both sides are players' characters and pick their targets as the
@@ -454,8 +481,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const gale = trait?.frontArmorMalus ?? 0;
   const wounding = allies.some((/** @type {Unit} */ unit) => unit.wound) || enemies.some((/** @type {Unit} */ unit) => unit.wound);
   /** @type {Unit[]} */
-  const units = [...allies, ...enemies].map((unit, order) => ({
-    ...unit,
+  const units = [...allies, ...enemies].map((unit, order) => Object.assign(blankFighter(), unit, {
     // Every blow of a unit, and of its summons, goes by its damageScale.
     ...(unit.blow && { damageScale: unit.damageScale * unit.blow }),
     ...(gale > 0 && unit.position === 'front' && { armor: Math.round(unit.armor * (1 - gale)) }),

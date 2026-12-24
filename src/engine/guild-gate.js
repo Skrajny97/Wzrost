@@ -48,7 +48,7 @@ import { createRng, shuffled } from './rng.js';
 
 /**
  * @param {Content} content
- * @returns {{ attacksPerDay: number, activeDays: number, missedWaits: boolean, days: GateTuning[], week: GateTuning, pool: GatePool, strength: { floor: number, above: number, kept: number }, typical: [number, number][], items: { day: RarityStep[], week: RarityStep[] }, fine: RarityStep[] }}
+ * @returns {{ attacksPerDay: number, activeDays: number, missedWaits: boolean, fullCrew: number, days: GateTuning[], week: GateTuning, pool: GatePool, strength: { floor: number, above: number, kept: number }, typical: [number, number][], items: { day: RarityStep[], week: RarityStep[] }, fine: RarityStep[] }}
  */
 const rules = (content) => content.guilds.gate;
 
@@ -203,19 +203,21 @@ export function gateStrength(measured, before, content) {
   return Math.min(1, strength) + above * Math.max(0, strength - 1);
 }
 
-// How many times as long a bar is for `counted` members, as their attacks
-// hit harder than plain ones: by the classes of the day and, where two or
-// more are counted, by the podcięcia (strikeHpGrowth). A podcięcie
-// strengthens only the Cios of another player's member (strikePower), so a
-// member counted alone never has one: with the podcięcia's part its bar took
-// 2.8 to 3.7 of its own plain attacks, of the three it has in a day, and the
-// boss stood after all of them (the review of 0.8.66).
+// How many times as long a bar is for `counted` members, as together their
+// attacks hit harder than plain ones: by the classes of the day and by the
+// podcięcia (strikeHpGrowth), in whole from `fullCrew` members on, and for
+// fewer by as much less, none for one. A podcięcie strengthens only the Cios
+// of another player's member (strikePower), so a member counted alone never
+// has one, and two or three have fewer than the bar of a big guild takes
+// for granted: with the whole of it, a guild of two needed more than the six
+// attacks it has in a day, the podcięcia played perfectly.
 /**
  * @param {number} counted
  * @param {Content} content
  * @returns {number}
  */
-export const gateHpGrowth = (counted, content) => strikeHpGrowth(content, { alone: counted < 2 });
+export const gateHpGrowth = (counted, content) =>
+  1 + (strikeHpGrowth(content) - 1) * Math.min(1, Math.max(0, (counted - 1) / Math.max(1, rules(content).fullCrew - 1)));
 
 // The bar of the boss of `stage` for the members counted (`strengths`,
 // gateStrength) at the guild's `level`: the stage's attacks of each, times
