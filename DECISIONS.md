@@ -22342,3 +22342,15 @@ Dwa zespoły agentów porównały wszystkie karty z silnikiem. Poprawione, po po
 5. **Cud, Odwrócenie losu i Przeznaczenie nie kosztują many** i działają raz na walkę. Walki z bossami są teraz dłuższe, więc przy dawnym koszcie many nie zostawało: Cud Uzdrowiciela, który dziś budzi się w 84% walk z bossem, nie budził się nigdy. Karta mówi „Nie kosztuje many. Działa raz na walkę.” (`skillCostFree`).
 6. **Mocne i słabsze miejsca po ostatnich liczbach** (średnia z pięciu ewolucji): Barbarzyńca jest na bossach przeciętny, najlepiej idzie mu w Wieży Solo; Gladiator jest mocny w walkach drużyn, a pojedynki ma równe; Strażnik na wyprawach z towarzyszami, za to słaby w Wieży Solo i na bossach; Łowca wyróżnia się materiałami ze stworów (10–50% więcej), a nie siłą na bossach; Kapłan nie jest już słaby w Wieży Solo. Znaczki tych linii i zdania Gladiatora, Łowcy i Kapłana są nowe (3434–3436 na stronie ocen). Pozostałe zdania zostały takie, jak przyjęte.
 7. **Do przemyślenia później:** przywołańcy linii Arkanisty od Arcydruida żyją z Mądrości, więc punkt Mądrości jest dla niej wart w pojedynkach więcej niż punkt Intelektu. Rozdanie 4/2/4 bije radę gry o najwyżej 8,5%.
+
+## Zmiana potwierdzonego adresu e-mail (24.12.2026)
+
+Pytanie gracza przekazane przez autora: czy da się zmienić adres e-mail, który jest już potwierdzony. Autor (23.12.2026): „jesteśmy w stanie dodać taką opcję?”, a potem, żeby zrobić to po balansie.
+
+1. **Gdzie.** W Ustawieniach przy potwierdzonym adresie jest przycisk „Zmień”. Okno prosi o nowy adres i obecne hasło, tak samo jak przy zmianie hasła.
+2. **Adres zmienia się dopiero po otwarciu linku** wysłanego na nową skrzynkę. Do tego czasu konto zostaje przy obecnym, więc literówka w adresie nikomu nie odbierze konta.
+3. **Ostrzeżenie na stary adres** przychodzi od razu, bez żadnego linku: kto o co poprosił i co zrobić, jeśli to nie właściciel. Zmiana hasła unieważnia link do zmiany adresu.
+4. **Po zmianie** przepadają linki „Nie pamiętam hasła” wysłane na stary adres. Punkty Systemu za e-mail nie przychodzą drugi raz.
+5. **Konta bez hasła** (założone przez Google albo Apple) nie mają tego przycisku: logują się bez adresu i bez hasła.
+6. **Limity** te same co przy linkach do potwierdzenia: raz na minutę i pięć na dobę, dla konta i dla skrzynki.
+7. **Kod:** `changeEmail` i `replaceEmail` w `src/server/email.js`, `openChangeEmail` w `src/client/email.js`, listy w `src/engine/mail.js`, kolumna `replaces` w `email_links` (`migrations/0297_email_change.sql`). **Testy:** `test/email-change.test.js`.
