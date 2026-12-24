@@ -1,0 +1,14 @@
+{
+  "id": "walka-invasions",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, square scene for a menu tile, a tall jagged crack torn open in the night air above a forest clearing like shattered glass, a rift between two worlds, its ragged edges burning with bright violet light, through the crack a strange other world with a deep violet stormy sky and black rocks, the dark silhouette of one lone armed warrior in a hooded cloak with a drawn sword stepping out of the crack toward the viewer, thin ice-blue glowing runes and faint luminous blue lines in the grass below, old twisted oaks and tall dark spruces framing it on both sides, small sharp violet shards floating around the crack, the crack with the warrior in the middle as a clear focal point, clear shapes readable at a small size, the scene fills the whole square canvas edge to edge, muted dark palette of deep greens, greys and blues with violet and ice-blue accents, no text, no border, no white bars, no animals",
+  "style": "src/client/art/squares/combat-world-boss.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
