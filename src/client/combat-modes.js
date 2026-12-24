@@ -56,7 +56,7 @@ const MODE_NEWS = {
   explore: () => state.character.activity?.kind === 'hunt' && activityFinished(state.character.activity) && t('raport czeka'),
   'world-boss': () => (state.worldBossChests ?? 0) > 0 && t('czeka do odebrania'),
   cultivation: () => activityFinished(meditationOf(state.character)?.activity) && t('raport czeka'),
-  invasions: () => (state.invasionNews ?? 0) > 0 && t('czeka do odebrania'),
+  invasions: () => (state.invasionNews === 'choice' ? t('czeka na Twój wybór') : (state.invasionNews ?? 0) > 0 && t('czeka do odebrania')),
 };
 
 // The parts this deployment has (one whose unlock the content lacks is

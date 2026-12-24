@@ -354,9 +354,25 @@ export function mountInvasions(container, { params = {} } = {}) {
     );
   }
 
+  // The rules at a glance: each with its picture, its name and a sentence,
+  // with the levels and the numbers of whoever looks.
+  const RULE_ART = {
+    rift: () => scrollArt('system-orb', 32),
+    target: () => navArt('postac'),
+    fight: () => navArt('walka'),
+    party: () => navArt('spolecznosc'),
+    penalty: () => navArt('stats'),
+    toll: () => goldArt(32),
+    limits: () => scrollArt('time-points', 32),
+    revenge: () => scrollArt('rally-horn', 32),
+  };
   function rulesSheet() {
-    const { texts, numbers, level } = view;
-    openSheet(h('h2', { class: 'sheet-title', text: t('Jak to działa?') }), h('ul', { class: 'rift-rules' }, texts.rules.map((rule) => h('li', { text: say(rule, { ...numbers, level }) }))));
+    const { texts, numbers } = view;
+    const words = { ...Object.fromEntries(Object.entries(numbers).map(([key, value]) => [key, formatNumber(value)])), example: formatNumber(numbers.toll * 10) };
+    openSheet(
+      h('h2', { class: 'sheet-title', text: t('Jak to działa?') }),
+      h('ul', { class: 'rift-rules' }, texts.rules.map((rule) => h('li', {}, h('span', { class: 'rift-rule-art', 'aria-hidden': 'true' }, RULE_ART[rule.id]?.()), h('div', {}, h('strong', { text: rule.title }), h('p', { text: say(rule.text, words) }))))),
+    );
   }
 
   const waitingOnes = () => view.history.filter((one) => one.waiting && one.result === 'won');

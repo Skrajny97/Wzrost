@@ -1,5 +1,5 @@
 {
-  "$comment": "English texts of data/invasions.json (src/engine/overlay.js): the ranks, the rewards and the opening screen's facts by their ids, the rules in their order. Najazdy are Invasions, the Najeźdźca the Invader, the Szczelina the Rift, Odłamki Szczeliny Rift Shards.",
+  "$comment": "English texts of data/invasions.json (src/engine/overlay.js): the ranks, the rewards and the opening screen's facts and the rules by their ids. Najazdy are Invasions, the Najeźdźca the Invader, the Szczelina the Rift, Odłamki Szczeliny Rift Shards.",
   "ranks": {
     "wanderer": { "name": ["Wanderer", "Wanderer"] },
     "scout": { "name": ["Scout", "Scout"] },
@@ -96,14 +96,40 @@
     "fromHonor": "from {honor} Honour",
     "missing": "Missing: {count}",
     "bought": "{name}: the reward is yours.",
-    "rules": [
-      "Invasions are for characters with their Rift open, from level {level}. The list shows explorations of characters at most {share}% above or below your level, outside your own guild.",
-      "The Invader is the last fight of a disrupted exploration. It plays by itself when the exploration ends. Those who went along fight beside the character, with the HP they have left. The Invader is alone, but at full HP.",
-      "The Invader's Penalty: whoever is stronger than the party they fight has less HP and weaker blows in that fight. Only a small edge is left, so a defence always has a chance.",
-      "A lost defence costs {toll}% of the gold and materials, and only of that one exploration. Experience and items stay.",
-      "You have {made} Invasions a day, and your explorations can be disrupted at most {received} times a day. You fight the same character at most once a day.",
-      "After a lost defence you have {hours} hours for one rematch, outside the daily limits. When your Invader sets out on an exploration, they will be first on the list. There is no rematch for a rematch."
-    ],
+    "rules": {
+      "rift": {
+        "title": "The Rift",
+        "text": "Whoever opens it can disrupt other players' explorations, and others can disrupt theirs."
+      },
+      "target": {
+        "title": "Whom you can disrupt",
+        "text": "Players at levels {from} to {to} who are on an exploration and are not in your guild."
+      },
+      "fight": {
+        "title": "The last fight",
+        "text": "The Invader waits at the end of the exploration, alone and at full HP. The fight plays by itself."
+      },
+      "party": {
+        "title": "The defenders",
+        "text": "Everyone who went on the exploration defends it, with the HP they have left."
+      },
+      "penalty": {
+        "title": "The Invader's Penalty",
+        "text": "A stronger Invader loses a part of their HP and of the strength of their blows, so a defence always has a chance."
+      },
+      "toll": {
+        "title": "A lost defence",
+        "text": "The Invader takes {toll}% of the gold and materials of that exploration. Of 1000 gold that is {example}."
+      },
+      "limits": {
+        "title": "Daily limits",
+        "text": "You have {made} Invasions a day, and your explorations can be disrupted at most {received} times. You fight the same character once a day."
+      },
+      "revenge": {
+        "title": "A rematch",
+        "text": "After a lost defence you have {hours} hours for it, outside the limits. There is no rematch for a rematch."
+      }
+    },
     "goneError": "This exploration can no longer be disrupted. Choose another one.",
     "takenError": "Someone has just disrupted this exploration. Choose another one.",
     "shutError": "Open your Rift first.",

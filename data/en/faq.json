@@ -57,6 +57,9 @@
     "arena": {
       "label": "Go to the Arena"
     },
+    "invasions": {
+      "label": "Go to Invasions"
+    },
     "guild": {
       "label": "Go to the Guild"
     },
@@ -161,6 +164,14 @@
     "party": {
       "question": "How do I play together with friends?",
       "answer": "Make a Pact in the Community, from character level 10. It holds 3 people.\nYou do not have to play at the same time. Set out “With the pact”, and the System calls your allies' echoes to fight beside you. Everyone gets their own loot. Your class levels may differ by at most 30, and above class level 100 by 50."
+    },
+    "invasions": {
+      "question": "How do Invasions work?",
+      "answer": "Invasions are in Combat, from character level 25. Once you open your Rift, you can disrupt other players' explorations, and they can disrupt yours. The first choice is free, and changing it later costs 100 System Points.\nThe Invader is the last fight of a disrupted exploration. It plays by itself, so nobody has to wait for it. The winner gets Rift Shards and Honour.\n- You have 3 Invasions a day, and your explorations can be disrupted at most 3 times a day.\n- Rift Shards get you things found nowhere else: titles, a portrait frame, an aura and a mount."
+    },
+    "invaded": {
+      "question": "What do I lose when someone disrupts my exploration?",
+      "answer": "If you beat the Invader, you lose nothing, and you get a Rift Chest on top. If you lose, the Invader takes 10% of the gold and materials of that one exploration. Experience, items and the rest of the loot stay.\n- Those who go with you fight beside you: companions or a Pact's echoes.\n- A stronger Invader loses a part of their HP and of the strength of their blows in that fight. That is the Invader's Penalty.\n- After a defeat you have 48 hours for a rematch.\nIf you do not want such fights, leave your Rift closed."
     },
     "device": {
       "question": "How do I play on another phone or on a computer?",

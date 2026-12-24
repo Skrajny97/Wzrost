@@ -51,7 +51,6 @@ describe('the pages of Najazdy', () => {
 
   // The module as the server gives it (view, src/server/invasions.js).
   const module = (more = {}) => ({
-    level: 25,
     open: true,
     price,
     busy: false,
@@ -67,7 +66,7 @@ describe('the pages of Najazdy', () => {
     underway: [],
     history: [],
     shop: shop.map((good) => ({ ...good, name: [good.name].flat().at(-1), owned: false, soon: good.soon === true })),
-    numbers: { toll: 10, share: 30, made: 3, received: 2, hours: 48 },
+    numbers: { toll: 10, from: 42, to: 85, made: 3, received: 3, hours: 48 },
     texts,
     ...more,
   });
@@ -95,6 +94,9 @@ describe('the pages of Najazdy', () => {
     };
     assert.deepEqual(squares().filter(([mode]) => mode === 'towers' || mode === 'invasions'), [['towers', '#/wieze', 0], ['invasions', '#/najazdy', 0]]);
     state.invasionNews = 1;
+    assert.deepEqual(squares().find(([mode]) => mode === 'invasions'), ['invasions', '#/najazdy', 1]);
+    // And before the first choice.
+    state.invasionNews = 'choice';
     assert.deepEqual(squares().find(([mode]) => mode === 'invasions'), ['invasions', '#/najazdy', 1]);
     state.content.invasions = false;
     assert.equal(squares().some(([mode]) => mode === 'invasions'), false);
@@ -159,6 +161,16 @@ describe('the pages of Najazdy', () => {
     await press(sheet, `${price} Punktów Systemu`);
     await settled();
     assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/invasions/gate', body: { open: true } });
+  });
+
+  test('the rules, each a sentence with the numbers of whoever looks', async () => {
+    const container = await open(module());
+    byClass(container, 'ex-square').find((one) => one.getAttribute('data-square') === 'rift-rules').click();
+    const rules = sheet.find((one) => one.tagName === 'LI');
+    assert.equal(rules.length, texts.rules.length);
+    assert.match(sheet.textContent, /na poziomach od 42 do 85/);
+    assert.match(sheet.textContent, /Z 1000 złota to 100\./);
+    assert.ok(!sheet.textContent.includes('{'), sheet.textContent);
   });
 
   test('the rewards: what the Odłamki and the Honor allow', async () => {

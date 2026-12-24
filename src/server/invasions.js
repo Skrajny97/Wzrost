@@ -446,7 +446,6 @@ function view({ rift, trips, own }, player) {
   const { rank, next, share } = honorRank(honor, content());
   const { limits, price, toll } = rules();
   return {
-    level: unlockLevel(),
     open: rift.open === null ? null : rift.open === 1,
     price,
     busy: player.activity?.kind === 'hunt' || fights.some((one) => one.result === 'coming'),
@@ -462,16 +461,22 @@ function view({ rift, trips, own }, player) {
     underway: fights.filter((one) => one.result === 'coming').sort((a, b) => a.at - b.at),
     history: fights.filter((one) => one.result !== 'coming').sort((a, b) => b.at - a.at).slice(0, HISTORY),
     shop: shopView(rift, row),
-    numbers: { toll: percent(toll), share: percent(target.levelShare), made: limits.made, received: limits.received, hours: limits.revengeHours },
+    numbers: { toll: percent(toll), ...invasionBand(row.level, content()), made: limits.made, received: limits.received, hours: limits.revengeHours },
     texts: texts(),
   };
 }
 
-// How many of the character's invasions have an answer it has not seen or a
-// reward it has not taken: the dot on the Walka (GET /api/character).
-export async function invasionNews(db, characterId) {
-  if (!invasionsHere()) return 0;
-  return (await db.prepare('SELECT COUNT(*) AS count FROM invasions WHERE invader_id = ? AND settled_at IS NOT NULL AND invader_done_at IS NULL').bind(characterId).first()).count;
+// What lights the module's dot on the Walka (GET /api/character): 'choice'
+// until the character of `row` has chosen whether its Szczelina is open
+// (one choice early in the game, the author), then how many of its invasions
+// have an answer it has not seen or a reward it has not taken.
+export async function invasionNews(db, row) {
+  if (!invasionsHere() || row.level < unlockLevel()) return 0;
+  const { chosen, waiting } = await db
+    .prepare('SELECT EXISTS (SELECT 1 FROM rifts WHERE character_id = ?) AS chosen, (SELECT COUNT(*) FROM invasions WHERE invader_id = ? AND settled_at IS NOT NULL AND invader_done_at IS NULL) AS waiting')
+    .bind(row.id, row.id)
+    .first();
+  return chosen ? waiting : 'choice';
 }
 
 // The page's answer for the character of `row`: `player`, it as it is, or a
@@ -488,7 +493,7 @@ async function answer(db, row, player, now, extra = () => ({})) {
   const invasions = view(rows, loaded);
   const seen = invasions.history.filter((one) => one.waiting && one.result !== 'won').map((one) => one.id);
   if (seen.length > 0) await db.prepare('UPDATE invasions SET invader_done_at = ? WHERE id IN (SELECT value FROM json_each(?))').bind(now, JSON.stringify(seen)).run();
-  return json({ invasions, invasionNews: invasions.history.filter((one) => one.waiting && one.result === 'won').length, ...extra(loaded) });
+  return json({ invasions, invasionNews: invasions.open === null ? 'choice' : invasions.history.filter((one) => one.waiting && one.result === 'won').length, ...extra(loaded) });
 }
 
 // ---- The routes ----
@@ -528,7 +533,9 @@ export async function setRift(context) {
         [row.id, open ? 1 : 0, row.id, price, row.id, row.id, row.id],
       ),
       db.prepare('UPDATE rifts SET open = ?, changed_at = ? WHERE character_id = ?').bind(open ? 1 : 0, now, row.id),
-      db.prepare('UPDATE characters SET system_points = system_points - ?, version = version + 1 WHERE id = ?').bind(price, row.id),
+      db
+        .prepare('UPDATE characters SET system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?)), version = version + 1 WHERE id = ?')
+        .bind(price, price, row.id),
       db.prepare('DELETE FROM rift_trips WHERE character_id = ?').bind(row.id),
     ],
     () => error(409, 'gateBusy'),

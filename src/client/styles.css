@@ -47325,12 +47325,38 @@ button.rift-row:active {
   gap: 8px;
 }
 
+/* The rules: a picture, a name and a sentence each. */
 .rift-rules {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   margin: 0;
-  padding-left: 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.rift-rules li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.rift-rules strong {
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.rift-rules p {
+  margin: 1px 0 0;
   color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.rift-rule-art {
+  display: grid;
+  min-height: 36px;
+  place-items: center;
 }
 
 /* The rewards: the Honor with its rank, the Odłamki and what they buy. */

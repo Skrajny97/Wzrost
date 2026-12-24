@@ -37,8 +37,9 @@ export const state = {
   // the World Boss's answers, src/server/world-boss.js), for the dot of the
   // Postrach Krainy's tab in the Walka (combat-modes.js).
   worldBossChests: 0,
-  // The results of the character's invasions it has not seen or claimed
-  // (invasions.js), for the dot of their square in the Walka.
+  // How many results of the character's invasions it has not seen or claimed
+  // (invasions.js), or 'choice' before it has chosen whether its Szczelina is
+  // open, for the dot of their square in the Walka.
   invasionNews: 0,
   // How many achievements reached wait for their rewards (GET
   // /api/character, the Osiągnięcia's answers and their check,

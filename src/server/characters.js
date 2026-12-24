@@ -2734,7 +2734,7 @@ export async function getCharacter(context) {
     fameNotice(context.env.DB, player.row.id, context.now),
     worldBossChestCount(context.env.DB, player.row, context.now),
     achievementsWaiting(context.env.DB, player.row, context.now),
-    invasionNews(context.env.DB, player.row.id),
+    invasionNews(context.env.DB, player.row),
   ]);
   // None yet: the week may be new, and championOf has just raised them.
   const landBanners = Object.keys(banners).length > 0 ? banners : await bannersNow(context.env.DB, context.now);
