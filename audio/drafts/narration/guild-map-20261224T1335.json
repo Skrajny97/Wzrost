@@ -1,0 +1,17 @@
+{
+  "id": "guild-map",
+  "payload": {
+    "text": "Za Bramą co tydzień czeka nowa mapa. Raz dziennie dołącz do drużyny, a na wyprawę wyruszy Twoje echo. Otwórzcie drogę, a w niedzielę zaatakujecie Serce mapy. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses]",
+  "files": [
+    "audio/drafts/narration/guild-map-20261224T1335-0.mp3",
+    "audio/drafts/narration/guild-map-20261224T1335-1.mp3"
+  ],
+  "credits": 332
+}
