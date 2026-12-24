@@ -79,6 +79,15 @@ const base1 = await asked('baza', `d1AnalyticsAdaptiveGroups(limit: 10, filter: 
 for (const one of base1?.d1AnalyticsAdaptiveGroups ?? []) console.log(`baza ${one.dimensions.date}: odczytów ${one.sum.readQueries}, zapisów ${one.sum.writeQueries}, wierszy czytanych ${one.sum.rowsRead}; czas paczki zapytań P50 ${one.quantiles.queryBatchTimeMsP50?.toFixed(1)} ms, P90 ${one.quantiles.queryBatchTimeMsP90?.toFixed(1)}, P99 ${one.quantiles.queryBatchTimeMsP99?.toFixed(1)}`);
 const work = await asked('serwer', `workersInvocationsAdaptive(limit: 10, filter: { date_geq: "${day(2)}" }, orderBy: [sum_requests_DESC]) { dimensions { scriptName date } sum { requests subrequests errors } quantiles { cpuTimeP50 cpuTimeP90 cpuTimeP99 wallTimeP50 wallTimeP90 wallTimeP99 } }`);
 for (const one of work?.workersInvocationsAdaptive ?? []) console.log(`serwer ${one.dimensions.date} (${one.dimensions.scriptName === 'wzrost' ? 'gra' : 'inny'}): żądań ${one.sum.requests}, błędów ${one.sum.errors}, zapytań na żądanie ${(one.sum.subrequests / Math.max(1, one.sum.requests)).toFixed(1)}; procesor P50 ${(one.quantiles.cpuTimeP50 / 1000).toFixed(0)} ms, P90 ${(one.quantiles.cpuTimeP90 / 1000).toFixed(0)}, P99 ${(one.quantiles.cpuTimeP99 / 1000).toFixed(0)}; zegar P50 ${(one.quantiles.wallTimeP50 / 1000).toFixed(0)} ms, P90 ${(one.quantiles.wallTimeP90 / 1000).toFixed(0)}, P99 ${(one.quantiles.wallTimeP99 / 1000).toFixed(0)}`);
+// The game's server hour by hour, the last HOURS of them: the look before and
+// after a deployment.
+const HOURS = 8;
+const hourly = await asked('godziny', `workersInvocationsAdaptive(limit: ${HOURS * 3}, filter: { scriptName: "wzrost", datetime_geq: "${new Date(Math.floor(Date.now() / 3600000 - HOURS) * 3600000).toISOString()}" }, orderBy: [datetimeHour_ASC]) { dimensions { datetimeHour } sum { requests } quantiles { cpuTimeP50 cpuTimeP90 cpuTimeP99 wallTimeP50 wallTimeP90 wallTimeP99 } }`);
+for (const one of hourly?.workersInvocationsAdaptive ?? []) {
+  const { cpuTimeP50, cpuTimeP90, cpuTimeP99, wallTimeP50, wallTimeP90, wallTimeP99 } = one.quantiles;
+  const ms = (...times) => times.map((time) => (time / 1000).toFixed(0)).join(' / ');
+  console.log(`godzina ${String(one.dimensions.datetimeHour).slice(11, 16)}: żądań ${one.sum.requests}, zegar P50 / P90 / P99 ${ms(wallTimeP50, wallTimeP90, wallTimeP99)} ms, procesor ${ms(cpuTimeP50, cpuTimeP90, cpuTimeP99)} ms`);
+}
 // The month so far, for the account's bill: requests, the processor's time and
 // the rows read and written.
 const month = `${new Date().toISOString().slice(0, 8)}01`;
