@@ -22369,3 +22369,11 @@ Autor (24.12.2026): „jeśli ktoś kupił wcześniej Zimowy zestaw za Punkty Sy
 5. **Jak drużyna wybiera drogę** (`safestStep` w `src/client/labyrinth-walk.js`): najpierw jak najmniej groźnych walk, potem jak najwięcej komnat z pierwszego miejsca, potem z drugiego i tak dalej, a na końcu najłatwiejsze walki. Silnych komnat nadal nie bierze nigdy. Skarb i zwykła walka przed miejscem porażki nic już nie dają, więc drużyna po nie nie zbacza.
 6. **Opisy statystyk.** Główna statystyka: „najmocniej wzmacnia i ciosy, i umiejętności”. Siła i Intelekt innych klas mówią, że dodają trochę, a główna statystyka, wymieniona z nazwy, wzmacnia to samo bardziej.
 7. **Czy opłaca się ładować wszystko w Intelekt?** Nie: ta sama postać ze wszystkimi punktami w Intelekcie wygrywa z rozdaną według klasy średnio 10% pojedynków u Wojownika, 8% u Cienia i 1% u Łucznika. Opłaca się natomiast wymienić na Intelekt drugą statystykę u Truciciela i w wyższych formach linii Gladiatora oraz u Tarczy Świata. To do poprawy w następnej wersji.
+
+## Skrzynia Gildii: ile sztuk zabrać (24.12.2026, od 0.8.71)
+
+Pomysł gracza, przekazany przez autora 24.12.2026: „Przy zabieraniu rzeczy powinna być możliwość zaznaczenia ilości jaką się chce zabrać bo np 140 żurków od razu zabiera a nie ma możliwości wyboru ile się chce”.
+
+1. **„Weź” i „Zabierz” przy stosie** (ryby, plony, potrawy) otwierają okno z suwakiem, przyciskami − i +, „wszystkie” oraz przyciskiem z liczbą sztuk, takie samo jak w Skrzyni Konta (`src/client/amount-pick.js`). Pojedyncza sztuka idzie od razu. Wkładanie do Skrzyni Gildii ma teraz ten sam suwak.
+2. **Reszta zostaje na swoim miejscu**, od tej samej osoby i dla tej samej osoby. „Ostatnie ruchy” mówią, ile sztuk ktoś zabrał.
+3. **Dwie osoby naraz:** zabranie przechodzi tylko wtedy, gdy stos ma tyle sztuk, ile gracz widział, więc nic się nie podwoi (`takeGoods` w `src/server/guild-chest.js`).
