@@ -1,0 +1,53 @@
+# Whether Safari on an iPhone plays the game's film: tools/film-check.mjs on
+# Apple's simulators, the live file and three ways of giving the same one.
+name: Film na iPhonie
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/film-check.mjs, .github/workflows/film-check.yml]
+  workflow_dispatch:
+    inputs:
+      extra:
+        description: Jeszcze jeden adres filmu do sprawdzenia
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  film:
+    name: iOS ${{ matrix.ios }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, ios: '18' }
+          - { os: macos-26, ios: '26' }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Film w Safari
+        env:
+          EXTRA: ${{ inputs.extra }}
+        run: |
+          sudo mdutil -a -i off > /dev/null 2>&1 || true
+          DEVICE=$(xcrun simctl list devices available -j | IOS=${{ matrix.ios }} node -e '
+            const { devices } = JSON.parse(require("fs").readFileSync(0));
+            const found = Object.entries(devices).filter(([runtime]) => runtime.includes(`iOS-${process.env.IOS}-`)).flatMap(([runtime, list]) => list.map((one) => ({ ...one, os: runtime.split("iOS-")[1] }))).filter((one) => /^iPhone \d+$/.test(one.name));
+            const number = (text) => text.split(/\D+/).filter(Boolean).reduce((sum, part) => sum * 100 + Number(part), 0);
+            const best = found.sort((a, b) => number(b.os.padEnd(4, "-0")) - number(a.os.padEnd(4, "-0")) || number(b.name) - number(a.name))[0];
+            console.error(`${best.name}, iOS ${best.os.replace("-", ".")}`);
+            console.log(best.udid);')
+          xcrun simctl boot "$DEVICE"
+          xcrun simctl bootstatus "$DEVICE" > /dev/null
+          node tools/film-check.mjs > wynik.txt &
+          sleep 2
+          xcrun simctl openurl "$DEVICE" http://localhost:8099/
+          wait $! || true
+          cat wynik.txt
