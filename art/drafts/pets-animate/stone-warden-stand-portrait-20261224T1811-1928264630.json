@@ -1,0 +1,15 @@
+{
+  "id": "stone-warden-stand-portrait",
+  "payload": {
+    "first_frame": "art/references/pets/portrait/stone-warden-stand.png",
+    "action": "standing still on guard in place, seen from the side and facing right, the stone body and the legs not moving at all, only the turquoise eyes and the turquoise marks on the belt slowly growing brighter and dimmer and the moss on the hat trembling a little, the hat, the faces, the arms and the feet the same in every frame, the stone solid in every frame, a calm seamless idle loop",
+    "frame_count": 8,
+    "seed": 1928264630,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.015119886643356747
+  },
+  "frames": 9
+}
