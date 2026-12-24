@@ -158,7 +158,7 @@ describe('the second evolution in the engine', () => {
     // The form's trait in fights.
     const { character, equipped } = typicalCharacter('warrior', 90, content);
     const unit = playerCombatant({ character: { ...character, classLevel: 110, skills: taken.skills, evolution: 'berserker' }, equipped, name: 'Berserker' }, content);
-    assert.deepEqual([unit.feat.kind, unit.feat.damage, unit.feat.lifesteal], ['fury', 0.5, 0.05]);
+    assert.deepEqual([unit.feat.kind, unit.feat.damage, unit.feat.lifesteal], ['fury', 0.5, 0.2]);
   });
 
   test('the stats grow by the class to 50, the first evolution from 51 to 100 and the second form from 101, HP and mana too', () => {
@@ -172,7 +172,9 @@ describe('the second evolution in the engine', () => {
     const druid = { classId: 'mage', level: 80, classLevel: 120, points: {}, skills: {}, evolution: 'druid' };
     const perLevel = perClassLevelOf(druid, content);
     assert.equal(Math.round(perLevel.mana * 120), 3 * 50 + 4 * 50 + 5 * 20);
-    assert.equal(Math.round(perLevel.hp * 120), 3 * 50 + 3 * 50 + 4 * 20);
+    // (Every class has 5 or less a class level since 24.12.2026, this line one
+    // more with each evolution, as before.)
+    assert.equal(Math.round(perLevel.hp * 120), 5 * 50 + 5 * 50 + 6 * 20);
     // A form without its own HP and mana takes those before it.
     assert.deepEqual(perClassLevelOf({ ...druid, evolution: 'winter-lord' }, content), content.classesById.mage.perClassLevel);
     assert.equal(Math.round(perClassLevelOf({ ...druid, classLevel: 100 }, content).mana * 100), 3 * 50 + 4 * 50);
@@ -365,6 +367,12 @@ describe('the second forms in fights', () => {
     const struck = fight('zniwo-cios', [form('necromancer', { only: [] })], [foe('wolf', 88, 'e0', { hp: 1 }), sturdy('boar', 88, 'e1')]);
     assert.ok(struck.events.some((event) => event.kind === 'kill' && event.target === 'e0'));
     assert.ok(!struck.events.some((event) => event.kind === 'summon'));
+    // The last foe to fall ends the fight, so it does not rise (the audit of
+    // the duel's rules, 23.12.2026: a won duel closed with a rising).
+    const last = fight('zniwo-ostatni', [necromancer], [foe('wolf', 88, 'e0', { hp: 1, speed: 50 })]);
+    assert.equal(last.won, true);
+    assert.equal(last.events.at(-1).kind, 'kill');
+    assert.ok(!last.events.some((event) => event.kind === 'summon' && event.skill === 'risen'));
   });
 
   test('Wskrzeszenie: a skeleton warrior that strikes and poisons; Klątwa rozkładu poisons every foe and wears its armour away', () => {
@@ -562,7 +570,9 @@ describe('the second forms in fights', () => {
         if (event.blocked) blocked += 1;
       }
     }
-    assert.ok(blocked / blows > 0.04 && blocked / blows < 0.2, `${blocked} / ${blows}`);
+    // As often as its trait says (a chance of 5% since 22.12.2026).
+    const share = content.evolutionsById.bastion.trait.params.block;
+    assert.ok(Math.abs(blocked / blows - share) < 0.03, `${blocked} / ${blows}, ${share}`);
     for (let seed = 0; seed < 5; seed++) {
       const shots = blowsOf(fight(`sokole-oko:${seed}`, [form('marksman', { only: [] })], [sturdy('boar', 88, 'e0')]), 'a0');
       assert.deepEqual(shots.slice(0, 2).map((event) => event.kind), ['crit', 'crit']);
@@ -580,13 +590,14 @@ describe('the second forms in fights', () => {
     const burns = (monsterId) => fight(`swiety-ogien:${monsterId}`, [form('grand-inquisitor', { only: [] })], [sturdy(monsterId, 88, 'e0')]).events.some((event) => event.kind === 'effect' && event.effect === 'Oparzenie');
     assert.equal(burns('wraith'), true);
     assert.equal(burns('boar'), false);
-    // Poisoned by a spider and burned by a wisp, the Cudotwórca's heal takes both off.
-    const cleansed = Array.from({ length: 12 }, (_, seed) => fight(`laska:${seed}`, [form('miracle-worker', { only: ['great-renewal'], hpShare: 0.75 })], [sturdy('spider', 88, 'e0'), sturdy('wisp', 88, 'e1')])).find(
-      (result) => result.events.filter((event) => event.kind === 'cleanse').length >= 2,
-    );
-    assert.ok(cleansed, 'a heal that took two effects off');
-    const heal = cleansed.events.findIndex((event) => event.skill === 'great-renewal');
-    assert.deepEqual(cleansed.events.slice(heal).filter((event) => event.kind === 'cleanse').map((event) => event.cleared).sort().slice(0, 2), ['Oparzenie', 'Zatrucie']);
+    // Poisoned by a spider and burned by a wisp, the Cudotwórca's heal takes
+    // both off at once (it heals every few moves since 23.12.2026, so it may
+    // take off one alone too).
+    const taken = Array.from({ length: 24 }, (_, seed) => fight(`laska:${seed}`, [form('miracle-worker', { only: ['great-renewal'], hpShare: 0.75 })], [sturdy('spider', 88, 'e0'), sturdy('wisp', 88, 'e1')])).flatMap((result) => {
+      const heals = result.events.filter((event) => event.skill === 'great-renewal').map((event) => event.t);
+      return heals.map((t) => result.events.filter((event) => event.kind === 'cleanse' && event.t === t).map((event) => event.cleared).sort());
+    });
+    assert.ok(taken.some((names) => names.includes('Oparzenie') && names.includes('Zatrucie')), 'a heal that took two effects off');
     // Widmowy krok raises the dodge above the cap (here by 30 points, to see it).
     const missed = (feat) => {
       let dodges = 0;

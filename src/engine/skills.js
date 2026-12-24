@@ -330,6 +330,23 @@ export const regenValues = (params) => {
   return { healTotal: Array.isArray(params.heal) ? params.heal.map(total) : total(params.heal) };
 };
 
+// What Namaszczenie and the traits grown from it make bigger in a fight
+// (combat.js): a blessing's bonuses, a choir's damage and a shield over the
+// whole party, for the skills of the form that has the trait. The cards show
+// it, as they show what Mądrość adds: Boska ochrona's said 39% and the
+// fight gave 55% (the audit of 23.12.2026).
+/**
+ * @param {Skill} skill
+ * @param {Record<string, any>} params
+ * @param {Record<string, any> | null | undefined} trait
+ * @returns {Record<string, any>}
+ */
+function anointedParams(skill, params, trait) {
+  if (trait?.kind !== 'anointing') return params;
+  const keys = skill.kind === 'buff' ? ['armor', 'resist', 'damage', 'speed'] : params.party && params.guard !== undefined ? ['guard'] : ['chorus'];
+  return { ...params, ...Object.fromEntries(keys.filter((key) => typeof params[key] === 'number').map((key) => [key, params[key] * (1 + trait.params.bonus)])) };
+}
+
 // The skill's effect in words at its numbers. {name} is a whole number,
 // {name%} a percent (a small heal or shield with one decimal, shownShare), {name%.1} a percent with one decimal, {name pp}
 // percentage points, {name.1} one decimal, {cooldown} the cooldown,
@@ -352,8 +369,9 @@ export function skillText(template, skill, params, content, critical = content.b
   // the code review, 12.11.2026: the card left it out).
   const evolution = skill.evolution ? content.evolutionsById?.[skill.evolution] : null;
   const critDamage = evolution?.trait?.params?.critDamage ?? 0;
+  const given = anointedParams(skill, params, evolution?.trait);
   /** @type {Record<string, any>} */
-  const values = { ...params, ...packValues(params), ...regenValues(params), cooldown: skill.cooldown, critPower: (params.power ?? 0) * critical * (1 + critDamage) };
+  const values = { ...given, ...packValues(given), ...regenValues(given), cooldown: skill.cooldown, critPower: (params.power ?? 0) * critical * (1 + critDamage) };
   return counted(template, values).replace(/\{(\w+)(%\.1|%| pp|\.1)?\}/g, (whole, name, format) => {
     const value = values[name];
     if (typeof value !== 'number') return whole;
@@ -419,6 +437,9 @@ export function skillCost(skill, content, params = skill.params, maxMana = null)
     const share = skill.manaShare * (manaCostRule(content)?.manaShareFactor ?? 1);
     return content.texts.skillCostShare[0].replace('{share}', `${Math.round(share * 100)}%`).replace('{cooldown}', String(skill.cooldown ?? 1));
   }
+  // A rescue that must come whatever is left of the mana (Cud,
+  // Przeznaczenie, Odwrócenie losu).
+  if (skill.once && skill.mana === 0) return content.texts.skillCostFree[0];
   const key = skill.once ? 'skillCostOnce' : ACTIVE_KINDS.has(skill.kind) || STANCE_KINDS.has(skill.kind) ? 'skillCostActive' : START_KINDS.has(skill.kind) ? 'skillCostStart' : 'skillCostOnce';
   // A skill with a cost pays a share of it and a share of the maximum mana
   // (balance.skills.manaCost, 1045 B; skillMana), never less than its own.

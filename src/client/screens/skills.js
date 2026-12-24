@@ -58,7 +58,7 @@ export const simpleSkillText = (skill, details = skillCardText(skill)) => [
   h('p', { class: 'skill-brief', text: skill.brief || skill.description }),
   skill.strong && h('p', { class: 'skill-trait skill-trait--strong', text: skill.strong }),
   skill.weak && h('p', { class: 'skill-trait skill-trait--weak', text: skill.weak }),
-  detailsFold(t('Szczegóły: wszystkie liczby'), details),
+  detailsFold(t('Szczegóły: wszystkie liczby'), details, { keep: `skill:${skill.name}` }),
 ];
 
 // How many points the card's second button adds at once.

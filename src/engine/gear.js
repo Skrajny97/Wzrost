@@ -135,6 +135,16 @@ export function gearWearers(family, content) {
  */
 export const autoPointsOf = (key, content) => fieldOf(key, 'autoPoints', content) ?? content.classesById[keyClass(key)]?.autoPoints ?? {};
 
+// What „Rozdaj według klasy” gives a character: the spread of its gear key.
+// The tables of the statistics (stat-gives.js) are set so that it is near
+// the best one at every level (test/stat-sense.test.js).
+/**
+ * @param {{ classId: string, evolution?: string | null }} character
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export const pointSpreadOf = (character, content) => autoPointsOf(gearKey(character.classId, character.evolution, content), content);
+
 // The stat the weapons of a gear key hit with instead of their own, or null.
 /**
  * @param {string} key

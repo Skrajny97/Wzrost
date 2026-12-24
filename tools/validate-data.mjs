@@ -16,7 +16,7 @@ export const DATA_FILES = [
   'item-bases', 'affixes', 'monsters', 'regions', 'balance', 'texts', 'unlocks',
   'resources', 'buildings', 'camp', 'music', 'sounds', 'appearances', 'tutorial', 'materials', 'quests', 'skills', 'professions', 'animations', 'skins', 'chat', 'community',
   'events', 'encyclopedia', 'evolutions', 'gift-codes', 'settlement', 'towers', 'portals', 'guilds', 'cosmetics', 'news', 'fame',
-  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names', 'stat-points',
+  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names', 'stat-points', 'form-power',
 ];
 // Unlocks the code refers to by id.
 const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss'];
@@ -446,6 +446,15 @@ function checkReferences(data) {
   for (const cls of data.classes) if (!data['stat-points'].before.growth[cls.id]) errors.push(`stat-points.json: brakuje klasy "${cls.id}"`);
   statKeys('stat-points', 'texts', data['stat-points'].texts, { all: true });
 
+  // The strength of each form for the Moc (form-power.json), and of each
+  // class before the first evolution: all of them, no other.
+  const powers = data['form-power'].forms;
+  for (const form of data.evolutions.evolutions) if (powers[form.id] === undefined) errors.push(`form-power.json: brakuje formy "${form.id}" (node tools/form-power.mjs --write)`);
+  for (const id of Object.keys(powers)) if (!data.evolutions.evolutions.some((form) => form.id === id)) errors.push(`form-power.json: nieznana forma "${id}"`);
+  const classPowers = data['form-power'].classes;
+  for (const cls of data.classes) if (classPowers[cls.id] === undefined) errors.push(`form-power.json: brakuje klasy "${cls.id}" (node tools/form-power.mjs --write)`);
+  for (const id of Object.keys(classPowers)) if (!data.classes.some((cls) => cls.id === id)) errors.push(`form-power.json: nieznana klasa "${id}"`);
+
   for (const cls of data.classes) {
     statKeys('classes', cls.id, cls.baseStats, { all: true });
     statKeys('classes', cls.id, cls.growth);
@@ -478,7 +487,7 @@ function checkReferences(data) {
     strike: ['power'],
     sweep: ['power'],
     // A heal waits for someone missing what it gives (#414), with no mark.
-    heal: ['heal', 'wisdomPerHp'],
+    heal: ['heal'],
     guard: ['below', 'heal', 'armor', 'turns'],
     buff: ['armor', 'resist', 'damage'],
     coat: ['dotEffect', 'dotChance', 'dotPower', 'dotTicks'],
@@ -1204,20 +1213,40 @@ function checkGuildExpedition(data) {
 
 // The Brama Wypraw's week of bosses (guilds.json, gate): each boss of the
 // day takes its guild a little more than the one before, the usual damage
-// and the steps of the rarities rise with the level, there are elites for
-// two weeks in a row without the same one, and each of `words` stands in
-// for a text there is (withGateWords).
+// and the steps of the rarities rise with the level, each kind of its
+// bosses (`pool`) has creatures for two weeks in a row without the same one
+// and may stand on a day beside another, each creature added to the elites
+// lives somewhere, and each of `words` stands in for a text there is
+// (withGateWords).
 function checkGuildGate(data) {
   const errors = [];
-  const { days, typical, items, fine, words } = data.guilds.gate;
+  const { days, typical, items, fine, words, pool } = data.guilds.gate;
   const rising = (list) => list.every((one, index) => index === 0 || one > list[index - 1]);
   if (!rising(days.map((day) => day.attacks))) errors.push('guilds.json: gate.days ma rosnąć w attacks');
   if (!rising(typical.map(([level]) => level)) || !rising(typical.map(([, damage]) => damage))) errors.push('guilds.json: gate.typical ma rosnąć z poziomem');
   for (const [name, steps] of Object.entries({ 'items.day': items.day, 'items.week': items.week, fine })) {
     if (steps[0].fromLevel !== 1 || !rising(steps.map((step) => step.fromLevel))) errors.push(`guilds.json: gate.${name} ma iść od poziomu 1 w górę`);
   }
-  const elites = new Set(data.regions.flatMap((region) => region.areas.map((area) => area.elite ?? region.elite).filter(Boolean)));
-  if (elites.size < 2 * days.length) errors.push(`guilds.json: Brama potrzebuje ${2 * days.length} stworów elitarnych, a jest ich ${elites.size}`);
+  const areas = data.regions.flatMap((region) => region.areas.map((area) => ({ ...area, elite: area.elite ?? region.elite })));
+  const family = new Map(data.monsters.map((monster) => [monster.id, monster.family]));
+  const elites = new Set(areas.map((area) => area.elite).filter(Boolean));
+  const met = new Set(areas.flatMap((area) => [...area.encounters, ...(area.tough ?? [])].flatMap((one) => one.monsters)));
+  if (pool.days.length !== days.length) errors.push(`guilds.json: gate.pool.days ma mieć ${days.length} rodzajów, po jednym na dzień, a ma ${pool.days.length}`);
+  for (const id of pool.creatures) {
+    if (!met.has(id)) errors.push(`guilds.json: gate.pool.creatures: ${id} nie żyje w żadnym miejscu`);
+    if (elites.has(id)) errors.push(`guilds.json: gate.pool.creatures: ${id} jest już stworem elitarnym`);
+  }
+  for (const [name, kinds, ids, share] of [['days', pool.days, [...elites, ...pool.creatures], 1], ['week', pool.week, [...new Set(areas.map((area) => area.champion).filter(Boolean))], 0]]) {
+    for (const kind of kinds) {
+      const times = share * kinds.filter((other) => other.some((one) => kind.includes(one))).length || 1;
+      const own = ids.filter((id) => kind.includes(family.get(id))).length;
+      if (own < 2 * times) errors.push(`guilds.json: gate.pool.${name}: rodzaj ${kind.join(', ')} potrzebuje ${2 * times} stworów, a ma ${own}`);
+      if (times > Math.ceil(kinds.length / 2)) errors.push(`guilds.json: gate.pool.${name}: rodzaj ${kind.join(', ')} musiałby stanąć dwa dni z rzędu`);
+    }
+  }
+  // The boss of the week is of another kind than Saturday's and than the last
+  // week's: whatever those are, a kind is left.
+  if (new Set(pool.week.map((kind) => kind.join())).size < 3) errors.push('guilds.json: gate.pool.week potrzebuje co najmniej trzech rodzajów');
   for (const path of Object.keys(words)) {
     const text = path.split('.').reduce((value, key) => (Array.isArray(value) ? value.find((one, index) => String(index) === key || one?.id === key) : value?.[key]), data.guilds);
     if (typeof text !== 'string') errors.push(`guilds.json: gate.words zastępuje tekst, którego nie ma: ${path}`);

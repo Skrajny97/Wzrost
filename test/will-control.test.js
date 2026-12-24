@@ -70,7 +70,7 @@ describe('Wola keeps off the control effects of skills', () => {
     assert.ok(frozen(STEADFAST) < frozen(0), `${frozen(STEADFAST)} of ${frozen(0)}`);
   });
 
-  test('the Lodowy Bóg’s freezes and chills pass 90% of the target’s Will (1282 C), and no other form’s do', () => {
+  test('the Lodowy Bóg’s freezes and chills pass 90% of the target’s Will (1282 C), and no other form’s do but the next one’s', () => {
     const god = caster('mage', { evolution: 'frost-god', skills: ['ice-eternity'], skillLevel: 150 });
     assert.equal(god.feat.willPierce, 0.9);
     const tombed = (event) => event.kind === 'stun' && event.skill === 'ice-eternity' && event.target === 'e0';
@@ -81,7 +81,8 @@ describe('Wola keeps off the control effects of skills', () => {
     // Without the trait's share, as any other form's: about 40%.
     const [, plain] = shares({ ...god, feat: { ...god.feat, willPierce: 0 } }, 'ice-eternity', tombed, 'wola-wiecznosc');
     assert.ok(plain > 0.25 && plain < 0.55, String(plain));
-    assert.deepEqual(content.evolutions.filter((form) => form.trait.params.willPierce !== undefined).map((form) => form.id), ['frost-god']);
+    // (And since 24.12.2026 the form that grows from it.)
+    assert.deepEqual(content.evolutions.filter((form) => form.trait.params.willPierce !== undefined).map((form) => [form.id, form.trait.params.willPierce]), [['frost-god', 0.9], ['winter-incarnate', 0.9]]);
   });
 
   test('a blindness (Szpon orła)', () => {

@@ -23,6 +23,7 @@ let opened;
 let screenOf;
 let postOf;
 let kept;
+const listeners = [];
 
 const HOUR = 3600000;
 const herb = (key, name, count) => ({ kind: 'herb', key, name, count });
@@ -46,6 +47,10 @@ before(async () => {
   dialog = globalThis.document.createElement('dialog');
   page.places.set('#sheet', [dialog]);
   globalThis.HTMLElement ??= globalThis.Node;
+  // What the page listens to on the document (the tab on show again), kept to
+  // be called here.
+  globalThis.document.addEventListener = (type, listener) => listeners.push({ type, listener });
+  globalThis.document.removeEventListener = (type, listener) => listeners.splice(0, listeners.length, ...listeners.filter((one) => one.type !== type || one.listener !== listener));
   const { getItem } = globalThis.localStorage;
   globalThis.localStorage = { getItem: (key) => kept[key] ?? getItem(key), setItem: (key, value) => (kept[key] = value), removeItem: (key) => delete kept[key] };
   globalThis.fetch = async (path, options = {}) => {
@@ -53,7 +58,8 @@ before(async () => {
     const body = options.body ? JSON.parse(options.body) : null;
     const asked = Object.fromEntries(url.searchParams);
     sent.push({ path: url.pathname, asked, body });
-    const answer = body ? postOf(url.pathname, body) : url.pathname === '/api/market/screen' ? { screen: screenOf(asked) } : url.pathname === '/api/market/log' ? { since: '0.2.36', limit: 100, log: LOG } : { power: { now: 100, item: 50, change: 10, worn: 40 }, companions: {} };
+    // An action's answer may come late (a promise), as on a slow connection.
+    const answer = body ? await postOf(url.pathname, body) : url.pathname === '/api/market/screen' ? { screen: screenOf(asked) } : url.pathname === '/api/market/log' ? { since: '0.2.36', limit: 100, log: LOG } : { power: { now: 100, item: 50, change: 10, worn: 40 }, companions: {} };
     return answer.error ? new Response(JSON.stringify({ error: answer.error }), { status: answer.status ?? 409 }) : new Response(JSON.stringify(answer), { status: 200 });
   };
   screens = await import('../src/client/market-screens.js');
@@ -140,7 +146,7 @@ describe('the Targowisko from square to square', () => {
 
   test('"Kupuję": what is better, the places of the gear, the kinds of goods; with nothing on sale, only that', async () => {
     let offers = 9;
-    screenOf = () => ({ at: 'buy', offers, better: 2, auctions: 6, items: 8, slots: [{ id: 'head', base: 'helmet', offers: 0, better: 0 }, { id: 'ring', base: 'ring', offers: 4, better: 2 }], kinds: [{ id: 'herb', offers: 5 }, { id: 'card', offers: 0 }], best: [{ base: 'ring', color: '#fff' }] });
+    screenOf = () => ({ at: 'buy', offers, better: 2, auctions: 6, items: 8, slots: [{ id: 'head', base: 'helmet', offers: 0, near: 0, better: 0 }, { id: 'ring', base: 'ring', offers: 4, near: 3, better: 2 }], kinds: [{ id: 'herb', offers: 9, goods: 5 }, { id: 'card', offers: 0, goods: 0 }], best: [{ base: 'ring', color: '#fff' }] });
     await mount('buy');
     for (const words of ['Czego szukasz?', 'Dla Ciebie', 'lepsze niż Twoje: 2', 'Hełm', 'ofert: 0', 'lepsze: 2', 'Zioła', 'ofert: 5', 'Wyszukaj', 'Licytacjeofert: 6', 'Wszystkie przedmiotyofert: 8']) assert.ok(says(container, words), words);
     by(container, 'data-square', 'auctions').click();
@@ -863,3 +869,129 @@ describe('one\'s own trade', () => {
     globalThis.fetch = fetch;
   });
 });
+
+// A player's report on 0.8.66 (23.12.2026): „Nie aktualizuje się widok ilości
+// ofert w Kupuję w Targowisku. W głównym widoku Kupuję jest np. Karty ofert 3, a
+// po kliknięciu w Karty są tylko 2 oferty”. A square says how many lines or
+// tiles a tap on it lists (the server counts them: market-counts.test.js), and
+// the page asks for them each time it comes on show.
+describe('the numbers on the squares of "Kupuję"', () => {
+  const CARD = (key, name, count, offers) => ({ goods: { kind: 'card', key, name, count }, offers, from: 50, bid: false });
+  const BUY = (more = {}) => ({
+    at: 'buy',
+    offers: 20,
+    better: 0,
+    auctions: 6,
+    items: 12,
+    slots: [{ id: 'head', base: 'helmet', offers: 7, near: 0, better: 0 }, { id: 'ring', base: 'ring', offers: 5, near: 3, better: 0 }],
+    kinds: [{ id: 'herb', offers: 5, goods: 2 }, { id: 'card', offers: 3, goods: 2 }, { id: 'potion', offers: 0, goods: 0 }],
+    best: [],
+    ...more,
+  });
+  const CARDS = (goods) => ({ at: 'goods', kind: 'card', goods, found: goods.length, page: 48, counts: { rarities: {} }, view: { sort: 'name', rarity: null }, cards: null });
+  const TWO = [CARD('likho', 'Licho', 3, 2), CARD('wisp', 'Błędny ognik', 1, 1)];
+  const value = (id) => plain(by(container, 'data-square', id).find((node) => node.classList.contains('ex-square-value'))[0].textContent);
+  const off = (id) => by(container, 'data-square', id).classList.contains('mk-square--off');
+  const tiles = () => all(container, (one) => one.classList.contains('mk-good-tile')).length;
+  const go = async (tab, sub = null) => {
+    panel.go({ tab, sub });
+    await settled();
+  };
+
+  test('the report: three offers of two cards are "ofert: 2" on the square, and two tiles after the tap', async () => {
+    screenOf = (asked) => (asked.at === 'goods' ? CARDS(TWO) : BUY());
+    await mount('buy');
+    assert.deepEqual([value('card'), value('herb'), value('potion'), off('card'), off('potion')], ['ofert: 2', 'ofert: 2', 'ofert: 0', false, true]);
+    await go('goods', 'card');
+    assert.equal(tiles(), 2);
+  });
+
+  test('a place of the gear says what its list opens with: "Dla mnie", and all of the place once "Wszystkie" was asked for there', async () => {
+    const RING = offer(1, { kind: 'item', item: ringItem(null, 'Pierścień Lisa', 40) }, { power: { item: 60, change: -5 } });
+    screenOf = (asked) => (asked.at === 'items' ? ITEMS(asked.fit === 'all' ? [RING, RING, RING, RING, RING].map((one, index) => ({ ...one, id: index + 1 })) : [RING, RING, RING].map((one, index) => ({ ...one, id: index + 1 })), { counts: { all: 5, better: 0, rarities: {}, tiers: {} }, view: { fit: asked.fit, who: 'me', way: null, tier: null, rarity: null } }) : BUY());
+    await mount('buy');
+    // Seven helmets stand, none for the character: nothing on the square, as in the list.
+    assert.deepEqual([value('head'), off('head'), value('ring'), off('ring')], ['ofert: 0', true, 'ofert: 3', false]);
+    await go('items', 'ring');
+    assert.equal(rowsOf(container).length, 3);
+    button(container, 'Wszystkie').click();
+    await settled();
+    assert.equal(rowsOf(container).length, 5);
+    // The lists of the places now open on all of them, and the squares say so.
+    await go('buy');
+    assert.deepEqual([value('head'), off('head'), value('ring')], ['ofert: 7', false, 'ofert: 5']);
+    await go('items', 'ring');
+    assert.deepEqual([asks().at(-1).fit, rowsOf(container).length], ['all', 5]);
+    // What is better is counted the same on the square and over the list.
+    screenOf = (asked) => (asked.at === 'items' ? ITEMS([RING], { counts: { all: 5, better: 2, rarities: {}, tiers: {} } }) : BUY({ better: 2, slots: [{ id: 'head', base: 'helmet', offers: 7, near: 0, better: 0 }, { id: 'ring', base: 'ring', offers: 5, near: 3, better: 2 }] }));
+    await go('buy');
+    assert.deepEqual([value('ring'), by(container, 'data-square', 'ring').classList.contains('mk-square--good')], ['lepsze: 2', true]);
+    await go('items', 'ring');
+    assert.ok(says(container, 'lepsze niż Twoje: 2'));
+  });
+
+  test('each time "Kupuję" comes on show it is asked anew: back from a page, after a purchase with nothing of before shown, and when the tab is on show again', async () => {
+    let cards = TWO;
+    screenOf = (asked) => (asked.at === 'goods' ? CARDS(cards) : asked.at === 'good' ? { at: 'good', good: cards[0], have: 0, pieces: [{ id: 1, count: 3, listed: 3, buyNow: 150, piecePrice: 50, endsAt: 1 }], sellers: 10, packs: [], packsFound: 0, usual: null, days: 30, cards: null } : BUY({ kinds: [{ id: 'card', offers: cards.length + 1, goods: cards.length }] }));
+    const buys = () => asks().filter((one) => one.at === 'buy').length;
+    await mount('buy');
+    assert.deepEqual([value('card'), buys()], ['ofert: 2', 1]);
+    // Someone bought the last "Błędny ognik" meanwhile.
+    cards = TWO.slice(0, 1);
+    await go('goods', 'card');
+    assert.equal(tiles(), 1);
+    await go('buy');
+    assert.deepEqual([value('card'), buys()], ['ofert: 1', 2]);
+    // The character buys the rest: the next "Kupuję" waits for the server, with no number of before.
+    await go('goods', 'card');
+    by(container, 'data-good', 'likho').click();
+    await settled();
+    cards = [];
+    postOf = (path, body) => ({ screen: CARDS(cards), bought: { price: body.price, count: body.count, sellers: 1 } });
+    button(dialog, /^Kup 3 szt\. za/).click();
+    await settled();
+    assert.deepEqual([posts().length, tiles()], [1, 0]);
+    panel.go({ tab: 'buy', sub: null });
+    assert.ok(says(container, 'Wczytywanie Targowiska…') && !by(container, 'data-square', 'card'));
+    await settled();
+    assert.deepEqual([value('card'), off('card'), buys()], ['ofert: 0', true, 3]);
+    // The tab, or the app, on show again after a while: asked anew; hidden, or once the Targowisko is left, not.
+    cards = TWO;
+    const visible = (state_) => {
+      globalThis.document.visibilityState = state_;
+      for (const one of listeners.filter((entry) => entry.type === 'visibilitychange')) one.listener();
+    };
+    visible('hidden');
+    await settled();
+    assert.equal(buys(), 3);
+    visible('visible');
+    await settled();
+    assert.deepEqual([value('card'), buys()], ['ofert: 2', 4]);
+    panel.unmount();
+    visible('visible');
+    await settled();
+    assert.equal(buys(), 4);
+  });
+
+  test('an answer to a purchase that comes after its page was left: the page on show is asked anew, not left waiting', async () => {
+    let cards = TWO;
+    let answer;
+    screenOf = (asked) => (asked.at === 'goods' ? CARDS(cards) : asked.at === 'good' ? { at: 'good', good: cards[0], have: 0, pieces: [{ id: 1, count: 3, listed: 3, buyNow: 150, piecePrice: 50, endsAt: 1 }], sellers: 10, packs: [], packsFound: 0, usual: null, days: 30, cards: null } : BUY({ kinds: [{ id: 'card', offers: cards.length + 1, goods: cards.length }] }));
+    postOf = (path, body) => new Promise((resolve) => (answer = () => resolve({ screen: CARDS(cards), bought: { price: body.price, count: body.count, sellers: 1 } })));
+    await mount('goods', 'card');
+    by(container, 'data-good', 'likho').click();
+    await settled();
+    button(dialog, /^Kup 3 szt\. za/).click();
+    await settled();
+    // The answer is on its way; the player goes back to "Kupuję", which shows.
+    await go('buy');
+    assert.equal(value('card'), 'ofert: 2');
+    cards = TWO.slice(1);
+    answer();
+    await settled();
+    await settled();
+    assert.ok(!says(container, 'Wczytywanie Targowiska…'));
+    assert.equal(value('card'), 'ofert: 1');
+  });
+});
+

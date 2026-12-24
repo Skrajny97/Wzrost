@@ -292,6 +292,7 @@ async function teamArenaView(db, player, record, rivals, now, defences = null) {
       most: content().balance.parties.size - 1,
       tempo: Math.round(duelTempo(row.level, row.level, content()) * 10) / 10,
       moves: teams.battle.movesPerFighter,
+      summonLess: Math.round((1 - (arena.duel.summonPower ?? 1)) * 100),
       start: teams.rating.start,
       share: Math.round(teams.season.share * 100),
       fadeFrom: arena.duel.healFade.from,

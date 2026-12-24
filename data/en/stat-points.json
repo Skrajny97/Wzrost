@@ -1,13 +1,20 @@
 {
   "$comment": "English texts of data/stat-points.json (src/engine/stat-points.js): what a statistic gives, in one sentence.",
+  "main": "It decides how hard your blows and skills hit.",
+  "mainQuick": "It decides how hard your blows and skills hit. You also move faster and dodge more often.",
   "texts": {
-    "strength": { "own": "Your sword and axe hit harder.", "hits": "Your weapon hits harder.", "side": "A small extra: some HP and resources from explorations." },
-    "dexterity": { "own": "Your dagger and bow hit harder, you move faster and dodge more often.", "quick": "You move faster and dodge more often.", "side": "A small extra: some dodge." },
+    "strength": { "side": "Your plain blows hit harder, and you bring back a few more resources from explorations." },
+    "dexterity": { "own": "You move faster, dodge more often and land more critical hits.", "side": "You move a little faster and sometimes dodge a blow." },
     "vitality": { "own": "You have more HP." },
-    "endurance": { "own": "Your armour stops blows better, and spells a little too. It also gives some HP." },
-    "intellect": { "own": "Your staff and aspergillum hit harder.", "hits": "Your weapon hits harder.", "side": "A small extra: some magic resistance and profession XP." },
-    "wisdom": { "own": "Your blows, healing and shields are stronger. You also have more mana." },
-    "perception": { "own": "You land critical hits more often, and they hurt more." },
-    "will": { "own": "You take spells, stuns and poisons better, and blows a little too. It also gives some HP." }
+    "endurance": { "own": "You take both blows and spells better.", "side": "You have more armour, so blows hurt you less." },
+    "intellect": { "side": "Your skills hit harder, and professions give a little more XP." },
+    "wisdom": {
+      "mage": "You move faster, have more mana and take spells better. Your spells are a little stronger too.",
+      "cleric": "Your healing and shields are stronger, you move faster and have more mana. More HP comes back after a fight won on an exploration, and spells hurt you less.",
+      "summons": "You have more mana, and your summons' HP depends on it. You also move faster and take spells better.",
+      "side": "Your blows are a touch stronger, potions work better, and a little more HP comes back after a fight won on an exploration."
+    },
+    "perception": { "own": "You land critical hits more often, and they hurt more. You also move faster.", "side": "You land critical hits more often." },
+    "will": { "side": "You take spells, stuns and poisons better." }
   }
 }

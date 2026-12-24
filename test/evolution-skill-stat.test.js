@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { computeStats, damageScale, duelist, playerCombatant, statShares } from '../src/engine/index.js';
+import { computeStats, damageScale, duelist, givenShare, playerCombatant, statGivesOf, statShares } from '../src/engine/index.js';
 import { playerOf } from '../tools/difficulty-sim.mjs';
 import { content } from './helpers/content.js';
 
@@ -33,12 +33,14 @@ describe('Statystyka ewolucji w jej umiejętnościach (986 B)', () => {
     assert.equal(character.evolution, 'kingslayer');
     const unit = playerCombatant({ character, equipped, name: 'Mira' }, withStat);
     const flat = playerCombatant({ character, equipped, name: 'Mira' }, withWeight(0));
-    const power = unit.skillPower;
     const { totals } = computeStats(character, equipped, withStat);
+    // Beside what its side Intelekt gives every skill (stat-gives.js).
+    const every = 1 + givenShare('skills', totals, statGivesOf(character, withStat), character.level, withStat);
+    const power = unit.skillPower / every;
     const expected = damageScale(totals.dexterity + 2 * totals.perception, character.level, withStat.balance) / damageScale(totals.dexterity, character.level, withStat.balance);
     assert.ok(power > 1.01 && power < 2, String(power));
     assert.ok(Math.abs(power - expected) < 1e-9, `${power} ${expected}`);
-    assert.equal(flat.skillPower, 1);
+    assert.ok(Math.abs(flat.skillPower - every) < 1e-9);
     assert.equal(unit.damageScale, flat.damageScale);
     for (const skill of unit.skills) {
       const before = flat.skills.find((one) => one.id === skill.id);

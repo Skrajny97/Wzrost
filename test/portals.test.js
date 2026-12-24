@@ -716,16 +716,16 @@ describe('the Portale through the API', () => {
 
   test('a series stops at its first loss: the stages won before it pay, the stage lost stays the next', async () => {
     // Of level 100 with nothing spent: the first ten stages it wins, and it
-    // loses about stage 40, so "Do oporu" stops on a loss. (Of level 300
-    // until 22.12.2026: since the level itself gives HP, such a one loses
-    // only about stage 70.)
+    // loses long before the hundredth, so "Do oporu" stops on a loss. (Of
+    // level 300 until 22.12.2026: since the level itself gives HP, such a one
+    // loses only later.)
     await set('level = 100');
     const before = await row();
     const fought = await series('gold', 'max', 1);
     assert.equal(fought.status, 200, JSON.stringify(fought.data).slice(0, 300));
     const { report } = fought.data;
     const lost = report.portal.series.to;
-    assert.ok(lost > 10 && lost <= 60, `lost on stage ${lost}`);
+    assert.ok(lost > 10 && lost < 100, `lost on stage ${lost}`);
     assert.equal(report.portal.won, false);
     assert.equal(report.portal.stage, lost);
     assert.equal(report.portal.next, lost);

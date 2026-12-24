@@ -3665,7 +3665,7 @@ Autor po pytaniach 3115–3122 ze strony ocen. Przyjęte: 3115 A, 3116 A, 3117 A
 
 ## Statystyki: co robią i kto je daje (22.12.2026)
 
-Autor: „Ogólnie co to za jaja są, weź to wszystko ustaw dobrze, bo klasy dostają bazowe statystyki, które im nic nie dają, to jakiś żart?”, „Te dodatkowe statystyki miały dawać lekkie bonusy, ale też pomijalne w pewnym większym obrazku, a nie dominować...” i „I niech to będzie ustandaryzowane i tylko sugerowanie statystyk itp.”. Przyjął 3335 A (14 punktów za poziom postaci), 3336 (co daje każda z ośmiu) i 3337 (kierunek). Wchodzi w jednym wydaniu z balansem wszystkich form: „nowe statystyki mają być razem z pełnym balansem wdrażane, także wiesz”.
+Autor: „Ogólnie co to za jaja są, weź to wszystko ustaw dobrze, bo klasy dostają bazowe statystyki, które im nic nie dają, to jakiś żart?”, „Te dodatkowe statystyki miały dawać lekkie bonusy, ale też pomijalne w pewnym większym obrazku, a nie dominować...” i „I niech to będzie ustandaryzowane i tylko sugerowanie statystyk itp.”. Przyjął 3335 A (14 punktów za poziom postaci), 3336 (co daje każda z ośmiu) i 3337 (kierunek). Wchodzi w jednym wydaniu z balansem wszystkich form: „nowe statystyki mają być razem z pełnym balansem wdrażane, także wiesz”. Punkty 2–8 zastąpiło 23.12.2026 „Statystyki i balans raz a porządnie” (0.8.67): każda klasa ma własną tabelę, ile daje jej punkt każdej statystyki. Punkt 1 obowiązuje dalej.
 
 1. **Kto daje punkty.** Poziom postaci: 14 punktów do rozdania, każdemu tyle samo (`balance.statRule.pointsPerLevel`, `pointSources` w `src/engine/stats.js`). Poziom klasy: dwie główne statystyki klasy (`growth` w `data/classes.json` i `data/evolutions.json`), razem 4 punkty, a po kolejnych ewolucjach 5, 6, 7, 8 i 9.
 2. **Statystyki klasy.** To te z podpowiedzi formy i te, które daje jej poziom klasy (`ownStatsOf`). Punkt takiej statystyki działa w całości, każdej innej jak jedna dziesiąta (`others`). Zasoby z wypraw i doświadczenie profesji z pobocznej Siły i Intelektu idą po pełnych punktach, jak dotąd.
@@ -4086,7 +4086,7 @@ Oceny autora z 22.12.2026:
 Brama ma bossów tam, gdzie włączona jest `GUILD_GATE`: w grze od 0.8.45.
 
 1. **Dlaczego trwało za krótko.** HP strażników liczyło się z tabeli „typowych” obrażeń (`beast.damage`), a prawdziwe postacie biją wielokrotnie mocniej. Pięcioosobowa gildia na 200. poziomie zabijała strażnika 0,5–1,1 ciosu całej gildii razem, na 300. poziomie 0,2–0,4 ciosu.
-2. **Tydzień.** Od poniedziałku do soboty codziennie o północy (czas polski) przychodzi jeden boss: sześć różnych stworów elitarnych z całej gry, losowanych dla gildii, bez tych z zeszłego tygodnia. W niedzielę przychodzi boss tygodnia, czempion, o ile padła cała szóstka. Stoi do północy. Podział 6 + 1 wygrał w symulacjach z 5 + weekend: przy dwóch dniach na bossa tygodnia padał on zwykłym gildiom w około połowie tygodni.
+2. **Tydzień.** Od poniedziałku do soboty codziennie o północy (czas polski) przychodzi jeden boss: sześć różnych stworów elitarnych z całej gry, losowanych dla gildii, bez tych z zeszłego tygodnia. W niedzielę przychodzi boss tygodnia, czempion, o ile padła cała szóstka. Stoi do północy. Podział 6 + 1 wygrał w symulacjach z 5 + weekend: przy dwóch dniach na bossa tygodnia padał on zwykłym gildiom w około połowie tygodni. Od 0.8.67 rodzaje bossów są stałe, zob. „Brama Wypraw: rodzaje bossów”.
 3. **Boss niepokonany w swoim dniu** (`missedWaits`): czeka do końca tygodnia, a bije się go tymi samymi atakami (A, wybór autora). Odrzucone B: odchodzi, a boss tygodnia nie przychodzi (zostaje w kodzie jako `missedWaits: false`). Przy B aktywna gildia spotyka bossa tygodnia w 22–78% tygodni, a zwykła w 6–38%. Gdy ostatni zaległy padnie w niedzielę, boss tygodnia staje od razu.
 4. **Ataki.** 3 na dobę na wszystkich bossów Bramy razem, osobno od Bestii i Podboju. Minuty wypraw przestają się liczyć: atakuje każdy członek. Klasa dnia, podcięcia i Róg zbiórki działają jak przy Bestii.
 5. **Każdy na swoim poziomie.** Boss ma w walce poziom atakującego, a pasek traci tyle, ile obrażenia znaczą wobec zwykłych obrażeń tego poziomu (`typical`, 21 poziomów zmierzonych przez `tools/guild-gate-sim.mjs --typical --write`). Dzięki temu w gildii o nierównych poziomach liczy się atak każdego. Pasek pokazuje procenty.
@@ -22072,6 +22072,34 @@ Zgłoszenia gracza ze zrzutami: „Link zamiast przycisku Powrót na wzór innyc
 5. **Dalej:** pozostałe podkreślone napisy w grze czekają na zgodę autora na nowy wygląd.
 6. **Testy:** `test/space-offers-page.test.js`, `test/guild-back-page.test.js`, `test/work-queue-page.test.js`.
 
+## Co znaczy zielony znak przy statystyce (0.8.67, 23.12.2026)
+
+Gracz zapytał, czemu Arcydruid nie ma zielonej kropki przy Mądrości. Znak pokazuje, gdzie gra sugeruje wolne punkty, a gracz wziął go za listę przydatnych statystyk. Autor: „to raczej powinno być opisane ogólnie, że te zielone kropki to nie oznaczają nieprzydatne statystyki”.
+
+Nad statystykami klasy stoi teraz jedno zdanie: „Tu gra sugeruje dać wolne punkty. Pozostałe statystyki Twojej klasy też są przydatne.” Przy Mądrości postaci, której przywołańce mają HP z many, ekran mówi też o ich HP. Same podpowiedzi sprawdza osobny pomiar: u Arcydruida Intelekt z Mądrością wypada lepiej niż dzisiejszy podział.
+
+## Tryb uproszczony: „Szczegóły” zostają otwarte (0.8.67, 23.12.2026)
+
+Autor: „Mam nadzieję, że nie zapomniałeś o trybie uproszczonym i żeby w nim wszystko działało”. Przegląd ekranów w tym trybie znalazł błąd: Statystyki, strona towarzysza, Umiejętności, Ewolucja, Rdzeń, mieszkańcy i Awatar rysują się od nowa po każdej nowej wiadomości z serwera i po stuknięciu statystyki, a otwarte „Szczegóły” zwijały się wtedy same. Teraz zostają otwarte, dopóki gracz sam ich nie zwinie (`keep` w `detailsFold`, `src/client/power.js`). Zielonych znaków i zdania o nich w tym trybie nie ma, bo punkty rozdaje gra.
+
+`tools/layout-check.cjs` umie teraz przejść wszystkie ekrany w trybie uproszczonym (`--simple`) i na wybranych szerokościach (`--sizes 390,1366`), a na każdym ekranie szuka też „NaN” i „undefined”.
+
+## Surowce na pasku komputera bez okienka (0.8.67, 23.12.2026)
+
+Autor o złocie, Punktach Systemu, surowcach i Punktach Czasu na górnym pasku: „niepotrzebnie klikalne są te rzeczy na komputerowym widoku”. Na komputerze wszystkie stoją na pasku od 505 A, więc nic się tam już nie klika, nie podświetla i nie otwiera. Pod myszką widać pełną liczbę, a przy klepsydrze, jak dotąd, kiedy przyjdzie następny Punkt Czasu i ile Punktów Czasu gracz ma dziś za czas w grze. Na telefonie okienko zostaje, bo tam pasek pokazuje tylko złoto i Punkty Systemu (`src/client/layout.js`).
+
+## Własne ikony statystyk (0.8.67, 23.12.2026)
+
+Autor: „Ikony statystyk miałeś wygenerować ładne”. Statystyki miały obrazki pożyczone od umiejętności i od sowy, zmniejszone z 48 do 36 i 24 px, więc rozmyte. Osiem własnych narysował PixelLab (`stat-*` w `art/prompts.json`, `src/client/art/stats`): pięść w karwaszu (Siła), but ze skrzydłem (Zręczność), serce (Witalność), tarcza (Wytrzymałość), księga z gwiazdą (Intelekt), głowa sowy (Mądrość), oko (Percepcja) i płomień (Wola). Mają 32 × 32 i wszędzie stoją w tej wielkości, żeby piksele były równe.
+
+## Odzysk HP Kleryka po walce: najwyżej 100% (0.8.67, 23.12.2026)
+
+Gracz pokazał Mądrość 787, która „daje” +157,4% odzysku HP po walce, i zaproponował, żeby nadwyżka ponad 100% dawała obrażenia albo obronę. Odzysk to część brakującego HP, która wraca po wygranej walce na wyprawie, i walka zawsze liczyła go najwyżej w całości. Za dużo pokazywały tylko Statystyki, a strzałki przy przedmiotach chwaliły Mądrość, która tu już nic nie dawała. Teraz `combatValues` (`src/engine/preview.js`) kończy na 100%, a opis Mądrości mówi o tej granicy. Nadwyżka nie jest zamieniana na nic innego, bo ta sama Mądrość już daje Klerykowi obrażenia, leczenie, osłony i manę.
+
+Sam przelicznik (1% za 5 punktów, `recovery.perWisdom`) jest starszy niż zmiana statystyk: w 0.8.63 Kleryk też przekraczał 100% od około 60. poziomu. Od tego poziomu po każdej wygranej walce wraca więc do pełnego HP. Czy to sprawiedliwe wobec innych klas, sprawdza pomiar całego balansu.
+
+Na tym samym zrzucie kółko czatu zasłaniało „Zatwierdź” przy rozdawaniu punktów. Teraz staje nad paskiem z tym przyciskiem.
+
 ## Wierzchowce w kawałkach zaraz po wydaniu (0.8.65, 23.12.2026)
 
 Gracze zgłosili po 0.8.64 konie pocięte na kawałki (autor: „u wielu osób jest to zgłoszenie z animacjami”). Telefon trzyma obrazki gry i po wydaniu pierwszy raz pokazuje jeszcze stary (`src/client/_headers`, `stale-while-revalidate`), a 0.8.64 dała wierzchowcom nowe arkusze z inną liczbą i wielkością klatek pod tymi samymi adresami. Nowa gra cięła więc stary arkusz nowymi liczbami, aż do ponownego otwarcia gry.
@@ -22131,6 +22159,204 @@ Autor, 23.12.2026, wybrał 3413 A: w drużynach i kartach gra losuje rywali z po
 5. **Od razu po wdrożeniu.** Rywale wylosowani wcześniej znikają (migracja 0293), a gra losuje nowych przy pierwszym wejściu. Rozpoczęta partia kart toczy się dalej.
 6. **Bez zmian:** zmiany ocen, „Losuj innych”, wybór rywala przy „Walcz {count} razy” i „Rozegraj pozostałe partie”, talia, którą broni się postać bez własnej, i postacie z tabeli drużyn, które zostały bez towarzyszy. Z taliami gry (Szczęsny, mieszkańcy Osady) gra się w Salonie Gier, a nie na Arenie.
 7. **Teksty.** „Jak to działa?” w drużynach i kartach mówi teraz, jak w pojedynkach, o rywalach „z podobnego poziomu i o podobnej ocenie”. **Testy:** `test/arena-rivals.test.js`.
+
+## Zacinanie: stare sceny w pamięci, śnieg i zegar sceny (0.8.67, 24.12.2026)
+
+Autor (23.12.2026): „dodatkowe błędy, zacina się też gra”. Trzy przyczyny w przeglądarce, wszystkie na ekranie eksploracji.
+
+1. **Stare sceny zostawały w pamięci (od 0.8.63).** Gra rysuje scenę eksploracji od nowa po każdym odczytaniu postaci. Zegar sceny z wierzchowcem słuchał, czy strona znika z ekranu, i przestawał dopiero wtedy, gdy naprawdę zniknęła. Dopóki karta stała na ekranie, zostawała więc każda narysowana scena, ze wszystkimi postaciami, chowańcami i licznikami. Teraz zegar słucha tylko wtedy, gdy jego scena jest na ekranie. Drugi, starszy powód był w Kulkach Systemu: licznik do następnej trzymał swoją scenę nawet 10 minut, a teraz co 15 s sprawdza, czy jego scena jeszcze jest. Pomiar (30 narysowań, 40 s odpoczynku): scen w pamięci 2 → 32, teraz 2 → 3; elementów strony 939 → 9733, teraz 935 → 1671; pamięć 6,4 → 12,0 MB, teraz 6,4 → 7,4 MB.
+2. **Śnieg i wierzchowce budziły stronę osobno (od 0.8.63).** Wierzchowiec zmienia obrazek 24 razy na sekundę, a grudniowy śnieg padał 23 razy na sekundę według własnego licznika. Telefon rysował przez to całą stronę około 45 razy na sekundę, w połowie dla samego śniegu. Śnieg pada teraz razem z obrazkami sceny (`alongBeats` w `src/client/scene-clock.js`). Bez sceny na ekranie pada jak dotąd.
+3. **Zegar sceny kręcił się w miejscu (od 22.12.2026).** Gdy obrazek śladu za wierzchowcem wypadał ułamek milisekundy po takcie, zegar nastawiał się na chwilę, która już minęła, i budził się bez przerwy do następnego taktu: około 30 razy w ósmej części sekundy. Teraz czeka na następny takt.
+4. **Pomiar całości** (Chromium, eksploracja z wierzchowcem, chowańcami, towarzyszami i śniegiem): liczniki budzą stronę 33 razy na sekundę zamiast 56, a przeglądarka ma o około jedną ósmą mniej pracy (145 → 125 ms na sekundę, tyle co przed 0.8.63; w drugim pomiarze, na innym koncie i dniu, 90 → 80). Gracz widzi to samo co dotąd: te same 24 obrazki wierzchowca i ten sam śnieg.
+5. **Czego nie sprawdzono:** iPhone’a i Safari (pomiar tylko w Chromium). Na telefonie z czterokrotnie zwolnionym procesorem gra szła płynnie i przed poprawką, i po niej, więc najwięcej zyskuje ten, kto trzyma eksplorację długo na ekranie, zwłaszcza na komputerze.
+6. **Testy:** `test/scene-clock.test.js`, `test/scene-clock-wake.test.js`, `test/snowfall.test.js`, `test/orb-timer.test.js`.
+
+## Targowisko: kwadraty „Kupuję” liczą to, co pokaże lista (0.8.67, 24.12.2026)
+
+Zgłoszenie gracza (0.8.66): „Nie aktualizuje się widok ilości ofert w Kupuję w Targowisku. W głównym widoku Kupuję jest np. Karty ofert 3, a po kliknięciu w Karty są tylko 2 oferty”. Wszystkie cztery usterki są w grze od nowego Targowiska (0.8.52); żadna nie pochodzi z wydań 0.8.63–0.8.66.
+
+1. **Kwadrat rodzaju towaru** (np. Karty) liczy kafelki, które pokaże strona po stuknięciu: jeden kafelek na towar, bez względu na to, ile ofert go sprzedaje (`kinds[].goods` w `shelves()`, `src/server/market-pages.js`). Dotąd liczył oferty, więc trzy oferty dwóch kart dawały „ofert: 3” i dwa kafelki. Napis „ofert: N” zostaje.
+2. **Kwadrat miejsca na ekwipunek** („Do założenia”) liczy to, co pokaże lista „Dla mnie”, bo z nią lista się otwiera (`slots[].near`). Gdy gracz w tej wizycie wybrał „Wszystkie”, kwadrat liczy wszystkie oferty miejsca. Miejsce, w którym są tylko oferty dla innych klas albo poziomów, pokazuje „ofert: 0” i jest przygaszone. Nadal się otwiera, a jego lista ma „Pokaż wszystkie”. „lepsze: N” bez zmian.
+3. **Odświeżanie.** Gdy karta przeglądarki albo aplikacja wraca na ekran z otwartym Targowiskiem, strona pyta serwer od nowa (jedno żądanie na powrót). Strona otwarta bez przerwy nie odświeża się sama: wymagałoby to żądania co minutę od każdego, kto na niej stoi.
+4. **„Wczytywanie Targowiska…” bez końca.** Gdy odpowiedź na zakup albo wycofanie oferty przyszła po zmianie strony, gra wczytuje stronę, która jest na ekranie (`send()` w `src/client/market-screens.js`).
+5. **Bez zmian.** „Kupuję: ofert N” na początku Targowiska liczy wszystkie otwarte oferty, więc kwadraty „Kupuję” nie sumują się do tej liczby. Filtry ustawione przez gracza (rzadkość, Tier, sposób sprzedaży, zakres poziomów zapisany na urządzeniu) nadal mogą skrócić listę poniżej liczby z kwadratu; mówią o tym wciśnięte „Filtry: N” i „Wyczyść filtry”.
+6. **Testy:** `test/market-counts.test.js`, `test/market-screens-page.test.js`, `test/market-screens.test.js`.
+
+## Brama Wypraw: boss Gildii, w której liczy się jeden członek (0.8.67, 24.12.2026)
+
+Szkoda po wydłużeniu pasków w 0.8.63 („Brama Wypraw: mocniejsi bossowie”), znaleziona w przeglądzie po zgłoszeniu autora z 23.12.2026. Wydłużenie było mierzone tylko na Gildiach od 8–10 członków.
+
+1. **Błąd.** Pasek bossa rośnie o premie klasy dnia (×1,2) i podcięć (×1,3), bo dzięki nim ataki biją mocniej. Podcięcie wzmacnia jednak tylko ciosy innych graczy, więc gdy boss policzył jednego członka, tej premii nie ma kto mu dać. Po 0.8.63 taki boss mieścił 2,8–3,4 zwykłego ataku tego członka, a Nemezis 3,7, przy trzech atakach dziennie. Po trzech atakach bossowi zostawała resztka HP, Gildia była dzień do tyłu, a Nemezis nie dało się pokonać bez Rogu zbiórki.
+2. **Zasada.** Gdy boss liczy mniej niż dwóch członków, jego pasek rośnie tylko o klasę dnia, bez części podcięć. Paski dla dwóch i więcej policzonych członków nie zmieniają się ani o 1 HP (126 000 porównanych pasków). Bestia, Podbój i dawna trasa zostają bez zmian (8428 porównanych pasków).
+3. **Liczby dla jednego policzonego członka** (zwykła siła; poniedziałek–sobota i Nemezis). Pasek w jego zwykłych atakach: było 2,81–3,43 i 3,74, jest 2,16–2,64 i 2,88. Boss pada w swoim dniu bez zbiórki (symulacja, 400 prób): było 89 / 80 / 74 / 59 / 57 / 45% i 47%, jest 95 / 94 / 93 / 95 / 95 / 94% i 88% (przed 0.8.63: 95–96% i 71%). Ze zbiórką: było 94–95% i 88%, jest 96–98% i 97%. Cały tydzień Gildii jednoosobowej, która gra prawie codziennie, bez zbiórki: boss w swoim dniu 46% → 76%, Nemezis przychodzi 66% → 90%, pada 2% → 55%.
+4. **Boss, który już stoi,** zostaje przy swoim HP, bo pasek zapisuje się, gdy boss przychodzi. Krótszy pasek mają bossowie, którzy przyjdą po wydaniu. Skracanie stojących bossów wymagałoby migracji po żywych wierszach (HP, udziały w „Atakach”, punkty członków), więc go nie ma.
+5. **Bez zmian, do wiedzy.** Postać dużo słabsza, niż zwykle bywa na jej poziomie (poniżej progu siły 0,25), nadal nie pokona bossa sama. Gildie z dwoma i trzema policzonymi członkami bez podcięć i zbiórki pokonują bossa w jego dniu coraz rzadziej w ciągu tygodnia (dwóch: 94% w poniedziałek, 58% w sobotę, Nemezis 42%); tak wyszło z decyzji autora o mocniejszych bossach („Boss padnie dopiero wtedy, gdy zaatakuje go większość z nich, najlepiej wszystkimi atakami”), więc zostaje.
+6. **Kod:** `gateHpGrowth` i `gateMaxHp` w `src/engine/guild-gate.js`, opcja `alone` w `strikeHpGrowth` (`src/engine/guild-strike.js`), ta sama zasada w symulacji (`tools/guild-gate-sim.mjs`). W punkcie 6 sekcji „Brama Wypraw: tydzień bossów” pasek liczy odtąd `gateHpGrowth`. **Testy:** `test/guild-gate.test.js`.
+
+## Dwie starsze drobnostki z przeglądu (0.8.67, 24.12.2026)
+
+Przegląd całej przeglądarkowej części wydań 0.8.63–0.8.66 (62 zmiany, 102 ekrany, ponad 1400 stuknięć na trzech rozmiarach) nie znalazł w nich innych błędów. Przy okazji wyszły dwa starsze:
+
+1. **Komora Czasu, okno z plecakiem (od 0.8.43).** Ramka plecaka leżała na przycisku X i zabierała jego stuknięcia; okno zamykało się tylko przyciskiem „Zamknij”. Plecak zaczyna się teraz pod przyciskiem (`.sheet-body > .chamber-bag` w `src/client/styles.css`). Inne okna bez zmian.
+2. **Postacie sprzed wprowadzenia** (bez listy narratora, `tutorial` puste) nigdy nie dostawały trzech okien, które czekają na koniec narratora: darmowego wyzerowania punktów po ewolucji, propozycji wymiany i zaproszenia do potwierdzenia adresu e-mail. Mają teraz ten sam wyjątek co sześć innych okien (`src/client/evolution.js`, `src/client/screens/trade.js`, `src/client/email.js`). Ile takich postaci jeszcze gra, nie wiadomo.
+
+## Serwer liczy zasadę statystyk raz na postać (0.8.67, 24.12.2026)
+
+Autor (23.12.2026): „zacina się też gra”. Przegląd serwera po wydaniach 0.8.63–0.8.66 znalazł jedną rzecz: od 0.8.64 każda liczba postaci (HP, pancerz, odporność na magię) budowała od nowa całą zasadę statystyk, około 8 razy na walczącego, a jedno żądanie liczy kilkuset walczących (każdy przedmiot z plecaka przymierzany na postaci i towarzyszach).
+
+1. **Poprawka.** Każda liczba bierze tylko swoją część zasady (`ruleShare` i `statWorth` w `src/engine/formulas.js`). Wyniki są te same co do bajtu: 162 232 porównania postaci wszystkich 75 form na 23 poziomach i 54 odpowiedzi serwera przy tych samych losowaniach.
+2. **Liczby** (czas procesora na żądanie, mediana, przed dzisiejszymi wydaniami / 0.8.66 / po poprawce): karta postaci 31,6 / 38,9 / 35,7 ms; Osada 37,3 / 49,5 / 41,7 ms; walka na Arenie 40,3 / 49,8 / 43,7 ms. To kilka milisekund na odpowiedź: gracz tego nie odczuje, więc „Co nowego?” o tym nie mówi.
+3. **Czego nie znaleziono.** Żadne żądanie nie trwa na serwerze sekund i żadne nie czeka dziś na więcej zapytań do bazy niż przed 0.8.63. Zacinanie, które zgłaszają gracze, nie ma przyczyny po stronie serwera.
+4. **Zostaje na później:** Arena drużyn i kart czyta przy każdym wejściu całą tabelę tygodnia (ok. 1 ms przy dzisiejszej liczbie graczy), „Walcz N razy” rozgrywa przed każdą walką 24 próbne pojedynki z każdym z 3 rywali, a strona „Przedmioty” Targowiska sprawdza każdą ofertę na całej drużynie (`wearersOf` w `src/engine/market.js`, 17 z 43 ms przy 450 ofertach).
+5. **Przy scalaniu balansu (0.8.68):** balans usuwa `statRule`, więc w `combatant.js`, `formulas.js`, `preview.js` i `stats.js` wchodzi strona balansu, a `test/stat-rule-parts.test.js` znika.
+
+## Szansa wyprawy liczy się szybciej (0.8.68, 24.12.2026)
+
+Gracz: „Czy u was też przelicznik skuteczność wyprawy tak długo szacuje procenty?” Drugi: „Tak”. Autor: „ludziom sie zacina liczenie wszystkiego”.
+
+1. **Skąd czekanie.** Szansę porażki liczą próbne wyprawy: po 100 bez elity i czempiona i po 100 z pewnym spotkaniem, dla czterech długości, w każdym miejscu krainy. Od 22.12.2026 (pewne spotkanie) walk było dwa razy więcej. Na serwerze trwało to ponad pół sekundy na miejsce, a ekran eksploracji pyta o wszystkie miejsca nawet trzech krain. Reszta ekranów gry odpowiada w kilka setnych sekundy, więc to było jedyne ciężkie liczenie.
+2. **Wszyscy w walce mają te same pola** (`blankFighter` w `src/engine/combat.js`). Stwór, towarzysz i postać miały dotąd każde inny zestaw pól, więc silnik przeglądarki i serwera za każdym razem szukał ich od nowa. Każda walka w grze liczy się przez to o około 40% krócej.
+3. **Stwory próbnych wypraw** powstają raz na rodzaj i poziom, a nie na każdą walkę od nowa (`creaturesOf` w `src/engine/threat.js`).
+4. **Łatwe miejsca:** gdy pierwsze 40 prób (`QUICK_TRIPS`) wróci w komplecie i po każdej walce zostaje ponad połowa HP, pozostałych 60 gra już nie liczy. Takie miejsca trwały najdłużej, bo żadna próba nie kończyła się wcześniej.
+5. **Wynik bez zmian.** Pełne szacowanie wychodzi co do znaku tak samo jak w 0.8.67 (62 miejsca, cztery klasy, poziomy 30–330), a skrócone różni się od niego o 0,0 punktu. Zapisy walk z bossem i wypraw wszystkich 75 form są identyczne.
+6. **Czas na serwerze:** z 0,55–0,65 s na miejsce do 0,15–0,28 s.
+7. **Testy:** `test/threat-trips.test.js` („where the first of them leave no doubt…”).
+
+## Brama Wypraw: HP bossów jeszcze raz (0.8.68, 24.12.2026)
+
+Autor: „w bramie wypraw bossy padają jak muchy dalej, jakby nie było wczoraj zadnego wzmocnienia”.
+
+1. **Wzmocnienie z 0.8.63 weszło i działa, ale było za małe.** W gildiach z 8 i więcej policzonymi członkami boss z 23.12 padł o 5:22, a boss z 24.12, pierwszy z większym HP, o 9:20 (mediana). Zaatakowało go 58% policzonych, prawie każdy wszystkimi trzema atakami.
+2. **Nowe HP.** Boss dnia: 2,45 / 2,48 / 2,51 / 2,54 / 2,57 / 2,6 ataku na policzonego członka (było 1,8–2,2), Nemezis 2,75 (było 2,4). To o około jedną czwartą więcej niż w 0.8.63 i blisko dwa razy tyle co na początku.
+3. **Małe gildie.** HP rośnie o premie klasy dnia i podcięć w całości dopiero od pięciu policzonych członków (`fullCrew`), przy dwóch, trzech i czterech odpowiednio mniej, a przy jednym wcale. Dwie osoby mają razem 6 ataków, więc z pełnymi premiami musiałyby zagrać lepiej, niż się da. Do trzech osób HP zostaje mniej więcej takie, jak było.
+4. **Tydzień 14–20.12 rozegrany na nowo** na siłach, dniach i godzinach prawdziwych członków (gildie z 10 i więcej grającymi, gdy atakuje 85–93% będących w grze, jak przy Bestii): boss pada w swoim dniu w 50–80% dni, zwykle między 11 a 13, a resztę gildia dobija następnego dnia. Do soboty pada zwykle cała szóstka. Nemezis przychodzi prawie zawsze, a pada w 15–45% tygodni. Przy dotychczasowym HP te liczby to 90–95% dni i około 9 rano.
+5. **Symulacja** (`tools/guild-gate-sim.mjs`, 20 osób): zgrana gildia pokonuje bossa w jego dniu w 88% dni, a Nemezis w 72% tygodni; aktywna w 48% dni i 25% tygodni.
+6. Boss, który już stoi, zostaje przy swoim HP.
+
+## Test skrzyni Bossa Krainy zależał od szczęścia (0.8.68, 24.12.2026)
+
+Materiał ze skrzyni trafia się czasem o rzadkość albo dwie wyższy, a test zakładał, że nigdy nie dorówna rzadkością materiałom elity. Jedno takie losowanie zatrzymało wdrożenie 0.8.67. Teraz test sprawdza większość sztuk (`test/world-boss-api.test.js`). W grze nic się nie zmieniło.
+
+5. **Przy scalaniu balansu (0.8.69):** balans usuwa `statRule`, więc w `combatant.js`, `formulas.js`, `preview.js` i `stats.js` wchodzi strona balansu, a `test/stat-rule-parts.test.js` znika.
+
+## Statystyki i balans raz a porządnie (0.8.69, 23.12.2026)
+
+Autor: „te statystyki i balans zrób raz a porządnie” i „full focus oraz zasoby na wyrównanie, zbalansowanie i ogarnięcie tego logicznie, nie łatanie, całościowo” (23.12.2026). Do gry weszło, gdy przeczytał jeden opis całości i się zgodził: „wdrażaj 0,8,69” (24.12.2026). Zastępuje zasady z 22.12.2026 („Statystyki: co robią i kto je daje”, punkty 2–8).
+
+Pierwsza wersja (jedna zasada dla wszystkich, obca statystyka liczona jak jedna dziesiąta, a różnice wyrównywane dziesiątkami liczb umiejętności) przepadła. Autor (23.12.2026): „u jednej klasy statystyka może dawać coś innego niż u drugiej i w innym stopniu. Czy zapomniałeś o tym i znowu na około wszystko robisz?”, „niech te poboczne statystyki, w które gracz może rozdawać punkty też coś dają każdej klasie”, „Mi chodzi przede wszystkim o to, by wszystko miało sens, a nie, że później jakieś leczenie 150% HP albo bezużyteczne statystyki, które nic nie zmieniają albo poboczne statystyki dające więcej niż główne” i „I w tym tkwi cała sztuka - to ma mieć i sens dla gracza i zgadzać się balansem”.
+
+**Co daje punkt**
+
+1. **Każda klasa ma własną tabelę** (`statGives` w `data/classes.json`, zmiany linii w `data/evolutions.json`, kod w `src/engine/stat-gives.js`): ile daje jej jeden punkt każdej z ośmiu statystyk. Każda statystyka robi jedną zrozumiałą rzecz, u jednych mocniej, u innych słabiej:
+   - **Siła:** główna Wojownika (każdy cios i umiejętność). Pozostałym wzmacnia zwykłe ciosy.
+   - **Zręczność:** główna Łucznika i Cienia, daje im też szybkość i uniki. Pozostałym trochę szybkości i uniku, a linii Gladiatora dużo więcej i do tego trafienia krytyczne, bo dostaje ją z poziomami klasy.
+   - **Intelekt:** główna Maga i Kleryka. Pozostałym wzmacnia umiejętności.
+   - **Mądrość:** Klerykowi przede wszystkim leczenie, osłony i odzysk HP po walce, a jemu i Magowi manę, szybkość, odporność na magię i trochę siły ciosów. Pozostałym odrobinę siły ciosów i odzysku HP po walce. Mikstury leczenia i many wzmacnia każdemu tak samo (`potionWisdom` w `data/balance.json`), bo mikstury to Alchemia, a nie balans klas.
+   - **Percepcja:** szansa na krytyk, Łucznikowi i Cieniowi trzy razy większa, razem z siłą krytyka i szybkością. Siła krytyka za punkt jest przed ewolucją mniejsza, u Łucznika o jedną trzecią, a u Cienia o jedną piątą, i w zamian mocniejszy jest zwykły cios (24.12.2026).
+   - **Witalność:** HP: za punkt najwięcej Wojownikowi, najmniej Magowi.
+   - **Wytrzymałość:** pancerz, Wojownikowi najwięcej i razem z odpornością na magię.
+   - **Wola:** odporność na magię i na efekty.
+   Siła i Intelekt, którymi broń nie bije, dawały do 0.8.66 HP i odporność na magię (1218 B), czyli to samo co Witalność i Wola, tylko mniej. Dodatek poza walką (1218 D: zasoby z wypraw i doświadczenie profesji) zostaje.
+2. **Kto bije inną statystyką** (Łowca, Strzelec Burzy, Nekromanta, Wielki Inkwizytor), ma ją w miejscu dawnej głównej, ze wszystkim, co tamta dawała.
+3. **HP** to: stała podstawa, HP za poziomy klasy, a do tego punkty i sam poziom postaci. Sam poziom daje każdej klasie tyle samo. Przedtem Łucznik i Cień mieli z samego poziomu nawet trzy czwarte swojego HP, a Wojownik miał go na późnych poziomach o połowę mniej niż oni. Forma ma jedną liczbę `hp`, która mnoży i punkty, i HP z poziomu. Punkt Witalności daje Wojownikowi najwięcej HP, a Magowi najmniej. Przed ewolucją Wojownik ma najwięcej HP, po niej linia Strażnika. Najwięcej pancerza ma Wojownik na każdym poziomie.
+4. **Każda ewolucja daje od razu wyraźnie więcej HP.** Poziom daje każdej klasie tyle samo HP (`levelHp`), a po każdej ewolucji daje go o kilkanaście do dwudziestu kilku procent więcej (`evolutionHp`), też tak samo u wszystkich. Część tego dodatku przychodzi od razu, a reszta równo z poziomami klasy aż do następnej ewolucji (dwie liczby na stopień, 24.12.2026): przedtem HP rosło wewnątrz stopnia coraz szybciej, więc przy samym skoku Cień i Łucznik mieli pod koniec trzeciego stopnia o kilkanaście procent mniej HP niż w grze. Forma może jeszcze mnożyć HP z poziomu i z Witalności (`hp`) i siłę ciosów (`weaponDamage`). Karta ewolucji do wzięcia mówi to na postaci gracza: „Od razu po ewolucji: HP 3120 → 3980, siła ciosów +12%” (`atOnceOf`). Żadna liczba nie spada ani z poziomem, ani przy ewolucji.
+5. **Jedna podpowiedź dla wszystkich klas:** cztery punkty na dziesięć w główną statystykę, cztery w Witalność, dwa w drugą statystykę klasy (`autoPoints`). Tabele są tak dobrane, że od pierwszej ewolucji ta podpowiedź traci do najlepszego możliwego podziału najwyżej 6% siły.
+
+**Nikt nie ma zobaczyć w Statystykach mniejszej liczby niż przed zmianą** (24.12.2026). Gracze zgłosili to po 0.8.64, która przeniosła siłę z ciosu do umiejętności („Czemu mam teraz takie małe obrażenia? Miałem 1500-2100, a teraz mam 1100-1390”). Pokazany cios i HP każdej formy są więc na początku, w środku i na końcu jej stopnia nie niższe niż 97% tych z 0.8.67, a siła w pojedynku zostaje ta sama, bo za mocniejszy cios formy oddają siłę przywołańców albo HP, których miały dużo więcej niż w grze. Wyjątek: Tytan pod koniec stopnia (91% ciosu), bo z mocniejszym ciosem i największym HP wygrywałby za często.
+
+**Zasady sensu**, których pilnuje `test/stat-sense.test.js` dla każdej klasy i linii na każdym poziomie:
+
+6. Punkty z kilku poziomów w każdej statystyce coś zmieniają w liczbie, którą gracz widzi, i nigdy niczego nie zabierają. Od 25. poziomu poboczna statystyka daje zwykle od jednej piątej do połowy tego co główna, a najwyżej dwie trzecie, a wcześniej nigdy więcej niż ona. Druga statystyka klasy i Witalność są warte swoich punktów.
+7. Żadna szansa, redukcja ani odzysk HP nie dochodzi do 100%. Odzysk HP po walce i leczenie rosną z Mądrością tak, że każdy punkt coś daje, ale całości nie przekroczą (`recoveryShare`, `strongerShare`).
+8. **Leczenie: mniejsze, a częstsze.** Autor (23.12.2026): „nawet leczenie powyżej 50% wydaje się absurdalne. A wystarczy tak naprawdę zrobić częstsze a mniejsze leczenie i tyle”. Jedno leczenie, razem z Mądrością, przywraca najwyżej około jednej trzeciej HP, tak samo tarcza z umiejętności używanej co kilka ruchów, a poległy wstaje z mniej niż połową. Modlitwa o zdrowie i duże leczenia linii Uzdrowiciela działają co kilka ruchów zamiast raz na walkę, gdy tylko brakuje tyle HP, ile leczą.
+9. Osłona z many ma na każdym poziomie umiejętności własny limit: od 30 do 50% maks. HP, tym większy, im wyższy poziom umiejętności. Bierze tylko tyle many, ile trzeba. Tak samo jedno użycie Lamentu dusz, Mgły Nawii i Pomoru oddaje najwyżej 35% maks. HP, choćby trafiło wielu wrogów (`most`; w Wieżach oddawało do 98%).
+
+**Moc**
+
+10. **Moc mówi, kto wygra pojedynek.** Liczy ciosy zwykłe tyle, ile naprawdę znaczą (około jednej trzeciej ciosów postaci), resztę umiejętności, osłonę z many jak HP, a leczenie, odzysk HP ponad to, co ma każdy na tym poziomie, i mikstury trochę. Umiejętności klasy przed ewolucją, a potem umiejętności i cecha formy wchodzą jako jedna liczba (`data/form-power.json`). Mierzy ją `tools/form-power.mjs` w samych pojedynkach, na zasadach Areny, przeciw czternastu innym liniom tej samej ewolucji. Do trzeciej ewolucji bierze średnie prawdziwych postaci (`tools/usual-characters.mjs`, same średnie grup), a później, gdzie prawie nikogo nie ma, postacie wzorcowe. Na postaciach, których pomiar nie widział, wyższa Moc wskazuje zwycięzcę w 82–91 parach na 100, a gdy różni się o ćwierć i więcej, w 95–99. Moc nie spada już na 10. poziomie, a po każdej ewolucji rośnie co najmniej o ćwierć. Artefakt „Leczenie po walce” nie liczy się już prawie jak „Obrażenia”. Gdy zmieni się liczba klasy, formy, umiejętności albo pojedynku, test każe zmierzyć Moc od nowa (`measured`).
+11. **Wieża Przymierzy** waży pomocników samymi liczbami, jak dotąd, a Moc towarzysza liczy to samo co Moc postaci.
+
+**Punkty już rozdane**
+
+12. Każda postać powyżej 20. poziomu dostaje Zwój Niepamięci (migracja 0296), więc rozda punkty od nowa za darmo, kiedy zechce. Nic nikomu nie blokuje gry. W trybie uproszczonym i przy „Rozdawaj punkty automatycznie” punkty rozłożone według starej podpowiedzi idą od razu według nowej (`spreadBefore`, stare podpowiedzi w `before.spread` w `data/stat-points.json`). Tak samo przechodzą, raz, punkty rozdane ręcznie dokładnie według starej podpowiedzi: kto posłuchał gry, dostaje jej nową radę, a Statystyki mówią, co się stało. Punkty rozdane po wydaniu mają znak nowej podpowiedzi (`anew.advice`), więc każdy późniejszy wybór gracza zostaje. Własnego podziału gra nigdy nie rusza.
+
+**Mocne i słabsze strony**
+
+13. Autor (23.12.2026): „nie musimy wyrównywać form idealnie, ale musisz jasno dać pewne przewagi, że jeśli któraś klasa radzi sobie lepiej w czymś, to gorzej w czymś innym i analogicznie reszta” oraz „Koniecznie też wtedy trzeba poinformować jakkolwiek graczy o tym, że klasa radzi sobie lepiej tu lub tu w jakimś sensownym miejscu i w odpowiedni sposób (nie łopatologicznie, tylko ładnie)”. Każda z piętnastu linii ma jeden lub dwa rodzaje walk, w których jest wyraźnie mocniejsza od innych form swojej ewolucji, i jeden lub dwa, w których jest wyraźnie słabsza, te same od pierwszej do piątej formy. Średnio wszystkie formy jednej ewolucji są tak samo mocne. Strony wzięły się z pomiaru walk, a nie z głowy. Samotnych wypraw nie ma ani wśród tych rodzajów walk, ani w pomiarze form od 50. poziomu. Autor (3431, 23.12.2026): „nikt prawie później już nie chodzi na Samotne wyprawy - tylko z towarzyszami lub echami przymierza” i „układasz rzeczy pod coś co funkcjonuje tylko na poczatku rozgrywki”, a potem: „samotnie to prawie nigdy poza Wieżą Solo oraz Areną”. Wyprawy liczą się więc z towarzyszami i z echami sprzymierzeńców, po połowie.
+14. **Gdzie gracz to widzi** (`style` pierwszej formy linii: dwa zdania i miejsca; `src/client/fight-style.js`): na karcie ewolucji i na Drzewku ewolucji, a po pierwszej ewolucji także w Statystykach (3428 i 3429 przyjęte). Bez liczb. Przy wyborze klasy nic o tym nie ma (3427 odrzucone, autor: „nowy gracz nie ma pojęcia zielonego o grze i nic mu to nie powie”). Zdania są proste i mówią, skąd bierze się mocna i słabsza strona, zgodnie z tym, co robią wszystkie formy linii. Pierwsza wersja, pełna przenośni, przepadła (3430: „zdania często irracjonalne”). Druga przyjęta (3431) poza zdaniem o Trucicielu, a pięć zdań zmieniło się razem z usunięciem samotnych wypraw (3432, przyjęte).
+
+## Brama Wypraw: rodzaje bossów (0.8.69, 23.12.2026)
+
+Pomiar po zmianie z 0.8.64: 68% bossów dnia i 60% bossów niedzielnych było duchami albo demonami, więc linia Inkwizytora, która bije je dużo mocniej, zabierała z paska 1,6–3,9 raza tyle co średnia. Propozycja 3419 (słabszy dar tej linii przy bossach) odrzucona. Autor (23.12.2026): „Zrób zatem tak żeby połowa bossów nie była duchami i demonami, od dupy strony się za to zabierasz.”, a o balansie: „to trzeba robić szeroko i patrzeć z różnych perspektyw a nie jakieś takie twarde ruchy robić”. Zmieniają się więc bossowie, a nie formy. Do gry wchodzi dopiero, gdy autor zobaczy cały obraz.
+
+1. **Skąd tyle duchów.** Bossów losowały same elity krain, a 15 z 22 to duchy albo demony. Czempionów jest 12 z 20.
+2. **Zasada.** Każdy tydzień ma te same rodzaje w innej kolejności: dwa duchy albo demony, zwierzę, gad albo stwór wodny, stwór z kamienia oraz owad, pająk albo ptak. Dwa takie same rodzaje nigdy nie stoją dzień po dniu. Nemezis jest innego rodzaju niż boss z soboty i niż Nemezis tydzień wcześniej. Ten sam stwór nie wraca w następnym tygodniu.
+3. **Nowi bossowie dnia** to 23 stwory, które już są w grze, z miejsc, w których żyją: m.in. Poczwara, Gnatojad, Wilkołak, Tur, Kot Bajun, Krokodyl, Żmij, Rekin, Wężowa Panna, Kamienny Rycerz, Pusta Zbroja, Baszta, Klepsydra, Kurza Chata, Wij i Kozioróg. Ptaków nie przybyło. Nowe rysunki nie były potrzebne. Wybrane są te, które wyglądają jak boss i przyjmują ciosy podobnie jak dotychczasowi.
+4. **Trzy sposoby losowania** (pomiar na postaciach z symulacji, 52 tygodnie):
+   - **Dzisiejsze stwory, sama zasada.** Zwierząt, ptaków i węży jest wtedy razem 53%, a Ptasznik przychodzi 37 razy w roku. Odrzucone: jedna większość zamiast drugiej.
+   - **Rodzaj losowany co dzień, z nowymi stworami.** Rodzajów jest po równo, ale co dwunasty tydzień (pn–sb) nie ma żadnego ducha, więc Inkwizytor nie ma wtedy swojego dnia.
+   - **Stały skład tygodnia, z nowymi stworami. Wybrany.** Każda linia ma co tydzień swoje dni, ten sam boss dnia wraca najwyżej 9–10 razy w roku, a wahania z tygodnia na tydzień są najmniejsze.
+5. **Udział rodzajów przez rok:** duchy i demony 32% (było 67%), gady i stwory wodne 18%, kamienne 18%, zwierzęta 17%, owady i pająki 9%, ptaki 6%. Zwierzęta, ptaki i węże, na które ma dar linia Łowcy, to razem 40%.
+6. **Kto zyskuje, kto traci** (prawdziwe postacie, każda jako każda forma swojego etapu w swoim rynsztunku; „Rodzaje bossów w liczbach” na gałęzi roboczej).
+   - **Traci linia Inkwizytora:** od 5% na pierwszej formie do 26% na czwartej. Dalej jest wysoko: czwarta i piąta forma biją bossów 1,9 i 2,3 raza mocniej niż średnia (było 2,5 i 3,0). Traci też Cudotwórca (14%), a po 5–7% Uzdrowiciel, Kapłan, Arcykapłan i Truciciel, bo duchy są częściej wrażliwe na sakrum, a stwory z kamienia mają gruby pancerz.
+   - **Zyskują** Łucznicy, Magowie i Cień, zwykle o 3–10%, i pierwsza oraz druga forma Gladiatora (17% i 11%). Linia Łowcy zyskuje 8–10% na czwartej i piątej formie.
+   - **Różnice maleją** na każdym etapie, najbardziej na czwartym i piątym. Najmocniejsza od trzeciej formy zostaje linia Druida (około dwóch średnich), ale to nie sprawa rodzajów bossów.
+   - **Tydzień bez szans** nie zdarza się nikomu: w najgorszym tygodniu na dwadzieścia żadna forma nie spada o więcej niż 12% od swojej zwykłej siły.
+7. **Co poczuje gildia.** HP bossów w liczbach rośnie o 15% w dużych gildiach i o 38% w małych, a ciosy o tyle samo, więc czas walki i liczba potrzebnych osób się nie zmieniają (69% policzonych w dużych gildiach przed i po). Skrzynie zostają takie same, tylko materiały pochodzą z krainy bossa.
+8. **Inne dary na rodzaj stwora.** Mają je tylko linia Inkwizytora (duchy) i linia Łowcy (zwierzęta, ptaki, od czwartej formy też węże). Sala trofeów daje do 5% na poznane rodziny, każdemu tak samo. Artefakty, karty i towarzysze nie mają darów na rodzaj, a w walce z bossem postać stoi sama. Pancerz i odporności nowych bossów są w pomiarze, bo to pełne walki.
+9. **Moc i tryb uproszczony.** Moc nie liczy darów na rodzaj stwora, więc ani jej liczba, ani rady się nie zmieniają. Ekran bossa, okienko „Walcz”, wynik ataku i skrzynia pokazują w obu trybach te same liczby.
+10. **Od kiedy.** Trwający tydzień zostaje. Nowy skład przychodzi z pierwszym tygodniem, który zacznie się po wydaniu. Losuje go jedno miejsce (`gateBosses`), więc działa tak samo w Bramie i w Leżu Bestii (`GUILD_DEN`).
+11. **Kod:** `gate.pool` w `data/guilds.json`, `gatePool` i `gateBosses` w `src/engine/guild-gate.js`, sprawdzenie danych w `tools/validate-data.mjs`. **Testy:** `test/guild-gate.test.js`.
+
+## Audyt zasad pojedynku: poprawki silnika i tekst zasad (0.8.69, 23.12.2026)
+
+Autor poprosił, żeby zespół agentów przejrzał cały system (statystyki, Moc, umiejętności, zasady pojedynku, towarzyszy). Pierwszy skończył audytor zasad pojedynku na Arenie. Co z jego znalezisk jest już poprawione:
+
+1. **Zamrożony rywal dostaje ruch po trzech ruchach przeciwnika.** Zasada silnika: nikt nie rusza się więcej niż trzy razy z rzędu (`maxConsecutiveMoves`). Ruch stracony przez cechę linii Władcy Lodu (Wieczny lód: Lodowy Król, Lodowy Bóg, Wcielenie Zimy) liczył się jak własny ruch zamrożonego, więc licznik zaczynał od nowa i rywal oglądał nawet kilkanaście ruchów z rzędu. Teraz stracony ruch nie rusza licznika. Błąd był też w grze na żywo. Kod: `src/engine/combat.js`, test: `test/third-evolution.test.js`.
+2. **Ostatni pokonany wróg nie wstaje.** Wróg zabity trucizną Nekromanty albo dowolnym ciosem przy Królu Nawii wstawał jako przywołaniec także wtedy, gdy był ostatni. Wygrany pojedynek kończył się linijką „… wstaje jako upiór Nawii i walczy teraz przeciw swoim”, po której nic już nie było. Teraz ostatni wróg nie wstaje. Wynik żadnej walki się nie zmienia. Kod: `rise` w `src/engine/combat.js`, testy: `test/second-evolution.test.js`, `test/arena-summons.test.js`.
+3. **Zasady Areny mówią o dwóch rzeczach, które gra robiła po cichu.** Przywołańce postaci do trzeciej ewolucji biją w pojedynku o 30% słabiej (1711 A), a osłony z many słabną w pojedynku tak samo jak ciosy (#469). Po jednym zdaniu w „Jak to działa?”, po polsku i po angielsku, z liczbą czytaną z zasad (`summonLess`). Kod: `data/settlement.json`, `data/en/settlement.json`, `src/server/pvp-arena.js`, `src/client/pvp-arena.js`, test: `test/pvp-arena.test.js`.
+
+Co zostaje bez zmiany i dlaczego:
+
+- **Zamieć Władcy Lodu i ogłuszenia Łowcy.** Spowolniony albo ogłuszony rywal wykonuje mniej ruchów, ale to jest siła tych form: bez spowolnienia Władca Lodu wygrywa 11% pojedynków zamiast 50%, a po osłabieniu Zamieci pary robią się bardziej jednostronne, nie mniej.
+- **Pierwszy ruch.** Kto zaczyna, o tym decyduje los, i między dwiema takimi samymi postaciami daje to 58–69% wygranych. Żadna liczba tego nie zmienia, a między różnymi formami jest to 49–58%.
+- **Długość pojedynku (3433 A, 23.12.2026).** Sędzia kończył walkę po 80 ruchach, a leczenie gasło do 70. ruchu, więc w grze na żywo sędzia rozstrzygał od 31 do 59% pojedynków (zależnie od etapu ewolucji). Autor przyjął sędziego po 100 ruchach, ale kazał poprawić przyczynę: „dlaczego tak się za to zabierać zamiast sprawić by walki nie przeciągały się w nieskończoność? Zwiększyć przeliczniki damage'u albo zmniejszyć działanie leczenia, czy przelicznik pancerza na redukcje obrażeń”. Dlatego pierwsza zmienia się liczba, przez którą pojedynek dzieli ciosy (`arena.duel.tempo`): tak, żeby walka znów kończyła się nokautem w około 30 ruchach, jak zakładało 1495 A. Sędzia zostaje tylko jako zabezpieczenie. Dokładne liczby dopisuję po pomiarze na postaciach z gry.
+
+## Karty i raporty mówią to, co robi walka (0.8.69, 24.12.2026)
+
+Dwa zespoły agentów porównały wszystkie karty z silnikiem. Poprawione, po polsku i po angielsku:
+
+1. **Zdania cech** mówią liczby, których używa walka. Balans zmieniał liczby, a zdania zostawały stare. Pilnuje tego `test/trait-texts.test.js`: każda liczba w zdaniu jest liczbą cechy, a każda liczba cechy jest w zdaniu.
+2. **Karty umiejętności:** limity osłon z many i wysysania życia; Taniec cieni i Taniec ostrzy działają tylko na ciosy fizyczne; ile szkieletów i upiorów stoi naraz; czyje HP budzi Boską ochronę; od czego liczy się drugi cios Wyroku; pancerz stracony przez Klątwę rozkładu nie wraca; w linię Strażnika częściej biją stwory, a nie rywale na Arenie.
+3. **Premie cechy Kapłana** (Namaszczenie i te, które z niej wyrosły) widać na kartach błogosławieństw, chórów i Boskiej ochrony. Karta mówiła 39%, a walka dawała 55%.
+4. **„Siła leczenia i osłon” przy Mądrości** stoi tylko u postaci, która ma co wzmacniać. Tak samo „umiejętności” przy Intelekcie.
+5. **Raport walki** nie pisze już „odzyskuje 0 HP”, a Boska ochrona podaje osłonę po osłabieniu z końca pojedynku.
+6. **Taniec cieni i Taniec ostrzy nie budzą się** przeciw samym czarującym, bo czaru nie da się uniknąć. Dotąd zabierały manę i nic nie dawały.
+7. **Zasady Areny** mówią, ile razy słabsze są ciosy, tylko tam, gdzie są słabsze. Zasady walk drużynowych mówią też o przywołańcach i o gasnącym leczeniu.
+8. **Zdania o statystykach** pilnuje `test/stat-sentences.test.js`: mówią to, co daje tabela klasy.
+
+## Reszta gry po balansie (0.8.69, 24.12.2026)
+
+1. **Towarzysze** nie mają mniej HP niż dotąd na żadnym poziomie: część HP z poziomu jest osobna dla klasy (`companionLevelHp`: Wojownik 0,45, pozostali 0,3).
+2. **Wyprawy i Wieże:** stwory zostają takie, jakie są, żeby nikt nie miał trudniej niż dotąd. Linia, która zyskała najmniej, wchodzi w Wieży Solo o 0–3 piętra wyżej, a przeciętna o kilka do kilkunastu, od 300. poziomu o kilkadziesiąt. Tak samo zostawiło piętra 1585 A, gdy postacie rosły.
+3. **Bestia Gildii, Podbój, Brama Wypraw i Postrach Krainy:** HP rośnie razem z ciosami, więc boss pada po tylu atakach co dotąd. Te same postacie biją w Bramie 1,4–2 razy mocniej niż w 0.8.66, a w Postrach Krainy 1,4–1,8 raza (`gate.typical` i `damage` w `data/world-bosses.json` razy tyle). Bestię porównuje się z wersją sprzed 0.8.64, bo wtedy ustalono jej siłę, a tabeli nikt nie poprawił po balansie z 23.12: 1,35–2,1 raza (`beast.damage`).
+4. **Koszt many** (`manaCost.share` 0,06) zostaje. Mniejszy psuł pojedynki (z 4 do 27–32 form poza 45–55%), a nie poprawiał walk z bossami.
+5. **Cud, Odwrócenie losu i Przeznaczenie nie kosztują many** i działają raz na walkę. Walki z bossami są teraz dłuższe, więc przy dawnym koszcie many nie zostawało: Cud Uzdrowiciela, który dziś budzi się w 84% walk z bossem, nie budził się nigdy. Karta mówi „Nie kosztuje many. Działa raz na walkę.” (`skillCostFree`).
+6. **Mocne i słabsze miejsca po ostatnich liczbach** (średnia z pięciu ewolucji): Barbarzyńca jest na bossach przeciętny, najlepiej idzie mu w Wieży Solo; Gladiator jest mocny w walkach drużyn, a pojedynki ma równe; Strażnik na wyprawach z towarzyszami, za to słaby w Wieży Solo i na bossach; Łowca wyróżnia się materiałami ze stworów (10–50% więcej), a nie siłą na bossach; Kapłan nie jest już słaby w Wieży Solo. Znaczki tych linii i zdania Gladiatora, Łowcy i Kapłana są nowe (3434–3436 na stronie ocen). Pozostałe zdania zostały takie, jak przyjęte.
+7. **Nikt nie ma zobaczyć wyraźnie mniejszej liczby niż w 0.8.68.** Rano gracz pisał: „Czemu mam teraz takie małe obrażenia? Miałem 1500-2100 a teraz mam 1100-1390. A broń ta sama” (0.8.64 przeniosło część siły Łucznika, Cienia i Maga z ciosu w umiejętności). Dlatego formy, którym spadłby pokazywany cios, mają go wyższy kosztem nadwyżki w umiejętnościach, przywołańcach albo HP, a HP z poziomu rośnie też wewnątrz stopnia. Z 715 prawdziwych postaci 57 zobaczy cios niższy o ponad 3%, a 19 HP niższe o ponad 3%, prawie same postacie przed pierwszą ewolucją albo z punktami rozdanymi po swojemu; każda dostaje Zwój Niepamięci. Wyjątek: Tytan pod koniec czwartego stopnia (cios 0,91 dzisiejszego, za to dwa razy więcej HP).
+8. **Do przemyślenia później:** przywołańcy linii Arkanisty od Arcydruida żyją z Mądrości, więc punkt Mądrości jest dla niej wart w pojedynkach więcej niż punkt Intelektu. Rozdanie 4/2/4 bije radę gry o najwyżej 8,5%.
+
+## Zmiana potwierdzonego adresu e-mail (24.12.2026)
+
+Pytanie gracza przekazane przez autora: czy da się zmienić adres e-mail, który jest już potwierdzony. Autor (23.12.2026): „jesteśmy w stanie dodać taką opcję?”, a potem, żeby zrobić to po balansie.
+
+1. **Gdzie.** W Ustawieniach przy potwierdzonym adresie jest przycisk „Zmień”. Okno prosi o nowy adres i obecne hasło, tak samo jak przy zmianie hasła.
+2. **Adres zmienia się dopiero po otwarciu linku** wysłanego na nową skrzynkę. Do tego czasu konto zostaje przy obecnym, więc literówka w adresie nikomu nie odbierze konta.
+3. **Ostrzeżenie na stary adres** przychodzi od razu, bez żadnego linku: kto o co poprosił i co zrobić, jeśli to nie właściciel. Zmiana hasła unieważnia link do zmiany adresu.
+4. **Po zmianie** przepadają linki „Nie pamiętam hasła” wysłane na stary adres. Punkty Systemu za e-mail nie przychodzą drugi raz.
+5. **Konta bez hasła** (założone przez Google albo Apple) nie mają tego przycisku: logują się bez adresu i bez hasła.
+6. **Limity** te same co przy linkach do potwierdzenia: raz na minutę i pięć na dobę, dla konta i dla skrzynki.
+7. **Kod:** `changeEmail` i `replaceEmail` w `src/server/email.js`, `openChangeEmail` w `src/client/email.js`, listy w `src/engine/mail.js`, kolumna `replaces` w `email_links` (`migrations/0297_email_change.sql`). **Testy:** `test/email-change.test.js`.
 
 ## Leże Bestii i Mapa za Bramą: przyjęte zasady (3384–3389, 23.12.2026, przed budową, flagi GUILD_DEN i GUILD_MAP)
 

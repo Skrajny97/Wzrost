@@ -63,28 +63,21 @@ import { content } from './helpers/content.js';
 const english = JSON.parse(readFileSync(new URL('../data/en/evolutions.json', import.meta.url), 'utf8'));
 const englishTexts = JSON.parse(readFileSync(new URL('../data/en/texts.json', import.meta.url), 'utf8'));
 
-// The share of more damage alone, by form: none on the Inkwizytor's line,
-// none on the first forms.
-const SHARES = {
-  'miracle-worker': 0.25,
-  'high-priest': 0.25,
-  saint: 1.25,
-  prophet: 1.25,
-  archangel: 2,
-  seer: 1.5,
-  seraph: 4,
-  'all-seeing': 1.5,
-};
+const paramOf = (key) => Object.fromEntries(content.evolutions.filter((one) => one.trait?.params?.[key] !== undefined).map((one) => [one.id, one.trait.params[key]]));
+// The share of more damage alone, by form: none on the Inkwizytor's line and
+// none on the first forms. (On 23.12.2026 a draft had at most as much again;
+// it is up to four times again, as in the game: with less these forms would
+// climb the Wieża Solo lower than before the statistics changed.)
+const SHARES = paramOf('alone');
 // Leczenie razi (1487 B): the share of the HP given back by the form's own
 // healing that strikes a foe, by form: the Uzdrowiciel's line alone. Since
-// #414 in halves up to six times, never less than in the form before: the
-// census's tuning on the live characters and the model's (0.7.90).
-const SMITES = { 'miracle-worker': 1, saint: 2, archangel: 3, seraph: 4 };
+// #414 never less than in the form before.
+const SMITES = paramOf('aloneSmite');
 // How the trait's text says it.
 const SMITE_PL = { 0.5: 'połowę tego, co przywróciło', 1: 'tyle HP, ile przywróciło', 1.5: 'półtora raza tyle, ile przywróciło', 2: 'dwa razy tyle, ile przywróciło', 2.5: 'dwa i pół raza tyle, ile przywróciło', 3: 'trzy razy tyle, ile przywróciło', 3.5: 'trzy i pół raza tyle, ile przywróciło', 4: 'cztery razy tyle, ile przywróciło', 4.5: 'cztery i pół raza tyle, ile przywróciło', 5: 'pięć razy tyle, ile przywróciło', 5.5: 'pięć i pół raza tyle, ile przywróciło', 6: 'sześć razy tyle, ile przywróciło' };
 const SMITE_EN = { 0.5: 'half the HP restored', 1: 'the HP restored', 1.5: 'one and a half times the HP restored', 2: 'twice the HP restored', 2.5: 'two and a half times the HP restored', 3: 'three times the HP restored', 3.5: 'three and a half times the HP restored', 4: 'four times the HP restored', 4.5: 'four and a half times the HP restored', 5: 'five times the HP restored', 5.5: 'five and a half times the HP restored', 6: 'six times the HP restored' };
 // Ciosy leczą (1489 B): the share of what the form deals that heals it.
-const STEALS = { 'demon-slayer': 0.2, prophet: 0.15, 'heaven-avenger': 0.1 };
+const STEALS = paramOf('aloneSteal');
 // The part of both beside companions and beside other players' echoes.
 const PARTS = { companions: 0.5, players: 0.25 };
 // 1709 A (12.12.2026): against players, in the duels, all three traits work
@@ -136,11 +129,15 @@ const ownBlows = (result, id = 'a0') => result.events.filter((event) => event.ac
 
 describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12.2026)', () => {
   test('the data: the share by form, and the sentence at the end of each trait, in Polish and in English', () => {
-    const forms = content.evolutions.filter((one) => one.trait?.params?.alone !== undefined);
-    assert.deepEqual(Object.fromEntries(forms.map((one) => [one.id, one.trait.params.alone])), SHARES);
-    for (const one of forms) assert.equal(one.classId, 'cleric', one.id);
-    assert.deepEqual(Object.fromEntries(content.evolutions.filter((one) => one.trait?.params?.aloneSmite !== undefined).map((one) => [one.id, one.trait.params.aloneSmite])), SMITES);
-    assert.deepEqual(Object.fromEntries(content.evolutions.filter((one) => one.trait?.params?.aloneSteal !== undefined).map((one) => [one.id, one.trait.params.aloneSteal])), STEALS);
+    assert.deepEqual(Object.keys(SHARES).sort(), ['all-seeing', 'archangel', 'high-priest', 'miracle-worker', 'prophet', 'saint', 'seer', 'seraph']);
+    assert.deepEqual(Object.keys(SMITES).sort(), ['archangel', 'miracle-worker', 'saint', 'seraph']);
+    assert.deepEqual(Object.keys(STEALS).sort(), ['demon-slayer', 'heaven-avenger', 'prophet']);
+    for (const [id, share] of Object.entries(SHARES)) {
+      const { classId, from } = content.evolutionsById[id];
+      assert.equal(classId, 'cleric', id);
+      assert.ok(share > 0 && share <= 4, `${id}: ${share}`);
+      assert.ok(share >= (SHARES[from] ?? 0) && (SMITES[id] ?? 0) >= (SMITES[from] ?? 0), `${id} has no less than ${from}`);
+    }
     for (const [id, share] of Object.entries(SHARES)) {
       const percent = Math.round(share * 100);
       const smite = SMITES[id];
@@ -240,7 +237,8 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
       // the second foe has the least HP, and neither resists magic (#193,
       // `bare`) nor is weak to sacred.
       const healer = form(id);
-      const enemies = [bare(sturdy('wolf', 60, 'e0')), { ...bare(sturdy('wolf', 60, 'e1')), hp: 300000 }];
+      // (Both with more HP than the healer takes off them.)
+      const enemies = [{ ...bare(sturdy('wolf', 60, 'e0')), hp: 9e6, maxHp: 9e6 }, { ...bare(sturdy('wolf', 60, 'e1')), hp: 3e6, maxHp: 9e6 }];
       for (const foe of enemies) assert.ok(!foe.magicResist && !foe.weak?.sacred, foe.id);
       const result = fight(`smite:${id}`, [{ ...healer, hp: Math.round(healer.maxHp * 0.2) }], enemies);
       const smites = result.events.filter((event) => event.kind === 'smite');
@@ -535,107 +533,34 @@ describe('Samotność: the Kleryk\'s support forms alone against creatures (2.12
     }
   });
 
+  // How high a Kleryk climbs the Wieża Solo: every tenth floor from the 170th
+  // to the 400th, 8 fights each, counted as floors won. (Until 24.12.2026 one
+  // floor for each form, lost without the trait and won with it, which had to
+  // be found again after every change of the balance or of the creatures.)
+  const climbs = (path, level, data) => {
+    let won = 0;
+    for (let floor = 170; floor <= 400; floor += 10) {
+      for (let i = 0; i < 8; i++) {
+        const { character, equipped } = playerOf('realistic', 'cleric', level, data, i, path);
+        if (towerFight({ character, equipped, name: 'Wspinacz', floor, seed: `alone-tower:${path}:${i}` }, data).result === 'success') won += 1;
+      }
+    }
+    return (10 * won) / 8;
+  };
+
   test('the Pogromca Demonów and the Prorok of level 265 and the Mściciel Niebios of level 300 win floors of the Wieża Solo they lost before (1489 B)', () => {
-    // Measured (4.12.2026) as below, 16 fights each, before → now: the
-    // Pogromca on floor 200 (Bazyliszek, Rokita, Stolem) 0 → 14, the Prorok
-    // there 3 → 14, the Mściciel on floor 250 (Świętowit, Łuskowiec, Jętka)
-    // 2 → 14. The forms of the other classes of those levels reach about
-    // floor 205 (level 265) and 245 (level 300) (1488 A). Since the forms'
-    // own multipliers (1495 A, 8.12.2026) the Pogromca is weaker and the
-    // Prorok stronger: on floor 200 the Pogromca wins 10 (the other classes'
-    // main paths 9, 16, 12 and 0) and the Prorok 10 even without it, so
-    // floor 212 (Nosorożec włochaty, Blask, Wykrotnik, Dwugłowiec; level
-    // 261) took its place there: the Pogromca 0 → 16, the Prorok 4 → 15. The
-    // Mściciel on floor 250: 2 → 14. Since Wola gives Odporność na magię
-    // (1587 A, 9.12.2026) the Prorok wins 11 there even without it, so its
-    // floor is 215 (Suchotnik, Rekin, Herold Wyraju, Ropucha; level 264): 4
-    // → 15. Since the armour items' own Odporność na magię (#203, 9.12.2026)
-    // it wins 10 there even without it, so its floor is 217 (Bęben Burzy,
-    // Łasica; level 266): 4 → 16. Since Wola gives 2 Odporności na magię a
-    // point and the Prorok's Wielkie błogosławieństwo grew (1640 D,
-    // 10.12.2026) it wins 9 there even without it, so its floor is 220
-    // (Kikimora, Wiedźma; level 269): 5 → 15. So does the Mściciel on floor
-    // 250, its Słup światła grown by a quarter, so its floor is 268
-    // (Pokrzyk, Jeleń; level 317): 5 → 16. Since the armour items give about
-    // as much Odporność na magię as Pancerz and the spells pierce 70% of it
-    // (1686 A, 11.12.2026) the creatures' magic wounds the Kleryk less, and
-    // the Prorok wins 9 to 16 fights of 16 on every floor up to 247 even
-    // without it, so its floor is 256 (Zjawa, Jenot, Kurhannik, Jutrobóg;
-    // level 305): 3 → 16. The
-    // Pogromca on floor 212 (0 → 16) and the Mściciel on floor 268 (5 → 16)
-    // stay. Since the spells strike half as hard again instead of their
-    // pierce (1689 A, 0.7.26) all three counts stay. Without the
-    // Encyklopedia's trophies (#295, 1758 A) the Prorok's becomes 2 → 16,
-    // the other two stay. Since every skill is designed anew (#414, 0.7.90)
-    // the Prorok wins only 7 on floor 256, so its floor is 253 (Słonik,
-    // Latawiec, Poczwara, Jemiołak, Promień; level 302): 0 → 15; the
-    // Mściciel on floor 268: 5 → 16. Since the balance of all the forms
-    // (22.12.2026) the floors are 207 (0 → 16), 220 (0 → 16) and 278 (7 →
-    // 16).
-    for (const [path, level, floor] of [['exorcism', 265, 207], ['blessing', 265, 220], ['exorcism', 300, 278]]) {
-      const wins = (data) => {
-        let won = 0;
-        for (let i = 0; i < 16; i++) {
-          const { character, equipped } = playerOf('realistic', 'cleric', level, data, i % 8, path);
-          if (towerFight({ character, equipped, name: 'Wspinacz', floor, seed: `steal-tower:${path}:${i}` }, data).result === 'success') won += 1;
-        }
-        return won;
-      };
-      const [now, then] = [wins(content), wins(without)];
-      assert.ok(now >= 12 && now >= then + 8, `${path} ${level}: ${now} wins of 16, before ${then}`);
+    for (const [path, level, form] of [['exorcism', 265, 'demon-slayer'], ['blessing', 265, 'prophet'], ['exorcism', 300, 'heaven-avenger']]) {
+      assert.equal(playerOf('realistic', 'cleric', level, content, 0, path).character.evolution, form);
+      const [now, then] = [climbs(path, level, content), climbs(path, level, without)];
+      assert.ok(now >= then + 15, `${form}: ${now} floors, before ${then}`);
     }
   });
 
-  test("at level 254 the Święty and the Prorok beat the Wieża Solo's floor 206 (level 255) far more often than before", () => {
-    // Measured first in the towers of before, on the Rarog's floor 200
-    // (level 249), 25 fights a draw of the gear over the 8 draws: the
-    // Święty 8% → 94%, the Prorok 21% → 90%, the other classes' forms 77%
-    // (median). In the endless towers (DECISIONS.md, "Nowe Wieże:
-    // przebudowa") floor 200 has three champions at once, which nobody of
-    // level 254 beats (the curve 1397 C reaches about floor 190 there), so
-    // floor 199, the last before it, took its place: the other classes'
-    // paths won it 63% (median, 8 fights each), the Święty 8 → 16 fights of
-    // 16, the Prorok 0 → 13. Prawia's lands draw every floor again, and on
-    // the new floor 199 (Nartnik, Ul, Słońca Poboczne, Gwiazdarz) the Prorok
-    // wins only 2 of 16 even so; the nearest floor on which both win far
-    // more often is 204 (Barciak, Portret, Gnatojad): the other classes'
-    // paths 44%, the Święty 3 → 16, the Prorok 0 → 12. Here 16 fights each,
-    // up to #295 with the Encyklopedia's trophies for the floor's creatures
-    // of the lands the character had reached (towerMet, 1399 A), as the
-    // realistic player had them. Since the forms' own multipliers (1495 A, 8.12.2026)
-    // both are stronger, and on floor 204 the Święty wins 10 of 16 even
-    // without it, so floor 215 (Suchotnik, Rekin, Herold Wyraju, Ropucha;
-    // level 264, below the class level 270 of the realistic Kleryk of level
-    // 254) took its place: the Święty 3 → 16, the Prorok 1 → 14. Since Wola
-    // gives Odporność na magię (1587 A, 9.12.2026) the Prorok wins 11 there
-    // even without it, so floor 206 (Wężowa Panna, Słońca Poboczne; level
-    // 255) took its place: the Święty 0 → 16, the Prorok 0 → 15. Since the
-    // armour items give about as much Odporność na magię as Pancerz and the
-    // spells pierce 70% of it (1686 A, 11.12.2026) the creatures' magic
-    // wounds the Kleryk less: there the Święty wins 13 and the Prorok 14 even
-    // without it, and the nearest floors on which both win far more often
-    // with it are 250 (the Prorok only 4 → 14) and 254 (Orzeł, Łasica; level
-    // 303), which took its place: the Święty 0 → 16, the Prorok 1 → 16.
-    // Since the spells strike half as hard again instead of their pierce
-    // (1689 A, 0.7.26) both counts stay. Without the Encyklopedia's trophies
-    // (#295, 1758 A): the Święty 0 → 15, the Prorok 0 → 15. Since every
-    // skill is designed anew (#414, 0.7.90) the Święty wins only 5 there and
-    // the Prorok 10, and floor 253 (Słonik, Latawiec, Poczwara, Jemiołak,
-    // Promień; level 302) took its place: the Święty 0 → 16, the Prorok 0 →
-    // 16. Since the balance of all the forms (22.12.2026) floor 206 again
-    // (level 255): both 0 → 16.
-    const floor = 206;
-    for (const path of [null, 'blessing']) {
-      const wins = (data) => {
-        let won = 0;
-        for (let i = 0; i < 16; i++) {
-          const { character, equipped } = playerOf('realistic', 'cleric', 254, data, i % 8, path);
-          if (towerFight({ character, equipped, name: 'Wspinacz', floor, seed: `alone-tower:${path}:${i}` }, data).result === 'success') won += 1;
-        }
-        return won;
-      };
-      const [now, then] = [wins(content), wins(without)];
-      assert.ok(now >= 12 && now >= then + 8, `${path ?? 'main'}: ${now} wins of 16, before ${then}`);
+  test('at level 254 the Święty and the Prorok climb the Wieża Solo far higher than before', () => {
+    for (const [path, form] of [[null, 'saint'], ['blessing', 'prophet']]) {
+      assert.equal(playerOf('realistic', 'cleric', 254, content, 0, path).character.evolution, form);
+      const [now, then] = [climbs(path, 254, content), climbs(path, 254, without)];
+      assert.ok(now >= then + 15, `${form}: ${now} floors, before ${then}`);
     }
   });
 });

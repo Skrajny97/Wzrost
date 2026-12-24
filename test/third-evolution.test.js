@@ -201,7 +201,7 @@ describe('the third evolution in the engine', () => {
     // The form's trait in fights.
     const { character, equipped } = typicalCharacter('warrior', 160, content);
     const unit = playerCombatant({ character: { ...character, classLevel: 210, skills: taken.skills, evolution: 'horde-slayer' }, equipped, name: 'Pogromca' }, content);
-    assert.deepEqual([unit.feat.kind, unit.feat.damage, unit.feat.at, unit.feat.lifesteal, unit.feat.lifestealBelow], ['fury', 0.7, 0.1, 0.08, 0.3]);
+    assert.deepEqual([unit.feat.kind, unit.feat.damage, unit.feat.at, unit.feat.lifesteal, unit.feat.lifestealBelow], ['fury', 0.7, 0.5, 0.2, 0.3]);
   });
 
   test('the stats grow by the class to 50, each form over its span and the third form from 201, HP and mana too', () => {
@@ -216,7 +216,7 @@ describe('the third evolution in the engine', () => {
     const archdruid = { classId: 'mage', level: 150, classLevel: 220, points: {}, skills: {}, evolution: 'archdruid' };
     const perLevel = perClassLevelOf(archdruid, content);
     assert.equal(Math.round(perLevel.mana * 220), 3 * 50 + 4 * 50 + 5 * 100 + 6 * 20);
-    assert.equal(Math.round(perLevel.hp * 220), 3 * 50 + 3 * 50 + 4 * 100 + 5 * 20);
+    assert.equal(Math.round(perLevel.hp * 220), 5 * 50 + 5 * 50 + 6 * 100 + 7 * 20);
     assert.equal(Math.round(perClassLevelOf({ ...archdruid, classLevel: 200 }, content).mana * 200), 3 * 50 + 4 * 50 + 5 * 100);
     // A form without its own HP and mana takes those before it.
     assert.deepEqual(perClassLevelOf({ ...archdruid, evolution: 'frost-monarch' }, content), content.classesById.mage.perClassLevel);
@@ -501,7 +501,7 @@ describe('the third forms in fights', () => {
   test('Prawo puszczy strikes beasts and birds harder; Przewodnik watahy\'s white wolf howls for the party; Szpon orła blinds the foe with the fewest HP', () => {
     const lord = form('wild-lord', { only: [] });
     const firstOn = (unit, monsterId) => blowsOf(fight(`prawo:${monsterId}`, [unit], [sturdy(monsterId, 'e0')]), 'a0')[0].damage;
-    near(firstOn(lord, 'boar') / firstOn(withFeat(lord, 'damage', 0), 'boar'), 1.3, 0.02, 'Prawo puszczy on a beast');
+    near(firstOn(lord, 'boar') / firstOn(withFeat(lord, 'damage', 0), 'boar'), 1 + content.evolutionsById['wild-lord'].trait.params.damage, 0.02, 'Prawo puszczy on a beast');
     near(firstOn(lord, 'spider') / firstOn(withFeat(lord, 'damage', 0), 'spider'), 1, 0.001, 'Prawo puszczy on a spider');
     const leader = form('wild-lord', { only: ['pack-leader'] });
     const howled = fight('wataha', [leader], [sturdy('spider', 'e0')]);
@@ -570,6 +570,25 @@ describe('the third forms in fights', () => {
     const nextOn = (unit) =>
       after(fight('grobowiec-sam', [unit], [sturdy('wolf', 'e1')]), (event) => event.skill === 'ice-tomb' && event.kind === 'stun').find((event) => event.target === 'e1' && BLOWS.includes(event.kind)).damage;
     near(nextOn(monarch) / nextOn(withParam(monarch, 'ice-tomb', 'bonus', 0)), 1 + paramOf(monarch, 'ice-tomb', 'bonus'), 0.02, 'Lodowy grobowiec');
+  });
+
+  // The audit of the duel's rules, 23.12.2026: a move lost to the frost was
+  // taken for the frozen unit's own, so the count of the Lodowy Król's moves
+  // in a row began anew and a rival watched up to fifteen of them.
+  test('Wieczny lód: a lost move does not begin the count of moves in a row anew, so the foe moves after three of the Lodowy Król', () => {
+    // The chance raised so that nearly every move of the chilled foe is lost.
+    const plain = form('frost-monarch', { only: ['ice-storm'] });
+    const monarch = { ...plain, feat: { ...plain.feat, freeze: 0.9 } };
+    const result = fight('wieczny-lod-z-rzedu', [monarch], [sturdy('boar', 'e0', { hp: 400000 })]);
+    assert.ok(result.events.filter((event) => event.kind === 'stun' && /zamarza i traci ruch/.test(event.text)).length > 5);
+    // The Lodowy Król's moves, by their moments, since the foe's last own.
+    let run = new Set();
+    let most = 0;
+    for (const event of result.events) {
+      if (event.actor === 'e0') run = new Set();
+      else if (event.actor === monarch.id) most = Math.max(most, run.add(event.t).size);
+    }
+    assert.ok(most <= content.balance.combat.maxConsecutiveMoves, `${most} moves in a row`);
   });
 
   // The summons standing after each summon event of a fight, by their skill
@@ -643,8 +662,9 @@ describe('the third forms in fights', () => {
         skill.id === 'bison-call' ? { ...skill, cooldown: 1, params: { ...skill.params, pack: skill.params.pack.map((one, index) => (index === 0 ? { ...one, hp: 1e-9 } : one)) } } : skill,
       ),
     };
-    const strong = foe('boar', 'e0');
-    const lone = fight('zew-sam', [quick], [{ ...strong, damageScale: strong.damageScale * 4 }, foe('crow', 'e1')]);
+    // (Foes that last, the first striking hard enough to fell it.)
+    const strong = sturdy('boar', 'e0');
+    const lone = fight('zew-sam', [quick], [{ ...strong, damageScale: strong.damageScale * 40 }, sturdy('crow', 'e1')]);
     let fell = false;
     standingAfter(lone, (event, standing) => {
       if (event.skill === 'bison-call' && event.order === 1) assert.equal(standing.size, 0, 'a new pack while one of the last stood');
@@ -654,8 +674,10 @@ describe('the third forms in fights', () => {
   });
 
   test('Cudowne ocalenie raises a fallen member of the party once; Cudowne uzdrowienie heals the party and takes every effect off; Święte światło heals the party', () => {
+    // The friend's blows give no HP back here (Szał bez granic below 30%), or
+    // it would never fall.
     const rescued = many(8, 'ocalenie', (seed) =>
-      fight(seed, [form('saint', { only: [], position: 'back' }), form('horde-slayer', { only: [], id: 'a1', hpShare: 0.01, position: 'front' })], [sturdy('boar', 'e0'), sturdy('wolf', 'e1')]),
+      fight(seed, [form('saint', { only: [], position: 'back' }), withFeat(form('horde-slayer', { only: [], id: 'a1', hpShare: 0.01, position: 'front' }), 'lifesteal', 0)], [sturdy('boar', 'e0'), sturdy('wolf', 'e1')]),
     ).find((result) => result.events.some((event) => event.kind === 'heal' && event.target === 'a1' && /wstaje z \d+ HP/.test(event.text)));
     assert.ok(rescued, 'a rescue');
     const raised = rescued.events.filter((event) => event.kind === 'heal' && /wstaje z \d+ HP/.test(event.text));
@@ -710,6 +732,33 @@ describe('the third forms in fights', () => {
     assert.ok(open.events.some((event) => event.kind === 'drain' && event.actor === 'e0'));
     const nextOn = (result) => after(result, (event) => event.skill === 'holy-seal' && event.kind === 'skill').find((event) => event.actor === 'a0' && !event.skill && BLOWS.includes(event.kind)).damage;
     near(nextOn(sealed) / nextOn(fight('pieczec', [withParam(sealer, 'holy-seal', 'damage', 0)], [sturdy('wraith', 'e0', { hp: 150000 })])), 1 + paramOf(sealer, 'holy-seal', 'damage'), 0.02, 'Pieczęć świętości');
+  });
+
+  // The audit of 23.12.2026: a sealed healer went on casting heals that
+  // gave 0 HP, move after move, and paid their mana.
+  test('Pieczęć świętości: the sealed one casts no heal that would give it nothing, and strikes instead', () => {
+    // With HP enough to wear the healer down to where it calls for a heal.
+    const sealer = { ...form('demon-slayer', { only: ['holy-seal'] }), hp: 400000, maxHp: 400000 };
+    const saint = { ...form('saint', { id: 'e0' }), side: 'enemy' };
+    const heals = new Set(saint.skills.filter((skill) => skill.kind === 'heal' || (skill.kind === 'stance' && skill.params.regen && skill.params.chorus === undefined)).map((skill) => skill.id));
+    assert.ok(heals.size > 0);
+    let sealedFights = 0;
+    let blows = 0;
+    for (let index = 0; index < 12; index++) {
+      const result = fight(`zapieczetowany:${index}`, [sealer], [saint]);
+      const seal = result.events.findIndex((event) => event.skill === 'holy-seal' && event.kind === 'skill');
+      if (seal < 0) continue;
+      sealedFights += 1;
+      const later = result.events.slice(seal + 1).filter((event) => event.actor === 'e0');
+      assert.deepEqual(later.filter((event) => heals.has(event.skill) && ['heal', 'skill'].includes(event.kind) && event.target === 'e0').map((event) => `${event.skill}: ${event.text}`), [], `fight ${index}`);
+      assert.ok(!later.some((event) => event.kind === 'heal' && event.amount === 0), `fight ${index}`);
+      blows += later.filter((event) => BLOWS.includes(event.kind)).length;
+    }
+    assert.ok(sealedFights >= 6, `sealed in ${sealedFights} fights`);
+    assert.ok(blows > 0);
+    // Not sealed, it heals as before, in the same fights.
+    const open = fight('zapieczetowany:0', [withParam(sealer, 'holy-seal', 'seal', false)], [saint]);
+    assert.ok(open.events.filter((event) => event.actor === 'e0' && event.kind === 'heal' && event.amount > 0).length >= 2);
   });
 
   test('Proroctwo: the party starts the fight blessed; Hymn heals the party and strengthens its blows; Wizja: the party dodges more', () => {

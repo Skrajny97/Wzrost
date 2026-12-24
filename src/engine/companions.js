@@ -34,8 +34,8 @@
 import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
 import { armorPierce, cappedChance, critChance, reduction } from './formulas.js';
-import { gearKey } from './gear.js';
-import { combatValues, equipVerdict, gearVerdict, powerGear, powerOf, powerVerdict, weaponSpell } from './preview.js';
+import { autoPointsOf, gearKey } from './gear.js';
+import { combatValues, equipVerdict, formPower, gearVerdict, healingForce, manaShield, ownRecovery, powerGear, powerOf, powerVerdict, weaponSpell } from './preview.js';
 import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
 import { explorationGold } from './mining.js';
 import { questPeriod, samePeriod, zoneMidnight } from './quests.js';
@@ -434,12 +434,11 @@ export function companionCharacter(companion, content) {
   /** @type {[string, number][]} */
   const levels = (form?.skills ?? companion.skills).map((/** @type {string} */ id) => [id, companionSkillLevel(id, classLevel, content)]);
   const skills = Object.fromEntries(levels.filter(([, level]) => level > 0));
-  // The HP of a character's level alone (levelHp, formulas.js) makes up for
-  // the points its class gave until 22.12.2026 and for what Witalność of the
-  // gear and the professions gives less. A companion has no professions, so
-  // it gets a part of it and stays as strong as it was.
-  const levelHpShare = content.balance.statRule?.companionLevelHp;
-  return { ...base, points: autoDistribute(base, content), skills, position: cls.position, ...(levelHpShare !== undefined && { levelHpShare }) };
+  // A companion has no professions and gets a part of the HP of its level
+  // alone (levelHp, formulas.js), by its class, so that none has less than
+  // before the statistics' new tables (24.12.2026: with one part for all, a
+  // Wojownik at the front of the party was a fifth weaker than the day before).
+  return { ...base, points: autoDistribute(base, content, autoPointsOf(gearKey(base.classId, form?.id, content), content)), skills, position: cls.position, levelHpShare: content.balance.statRule.companionLevelHp[companion.classId] };
 }
 
 // The traits' changes, summed: { damage, armor, hp, dodge, crit, speed, will }.
@@ -1172,15 +1171,17 @@ export function companionPreview(companion, owner, { item = null, slot = item?.s
 // (powerGear: the final numbers, all the attributes, 1698 A):
 // the simplified mode's number on its page and by its items, as the
 // character's own (powerOf; the author, 12.12.2026: „trzeba jeszcze
-// Towarzyszy tak samo uprościć”). `gear`: other items than those it wears.
+// Towarzyszy tak samo uprościć”). `gear`: other items than those it wears;
+// `bare`: by its numbers alone (gearPower).
 /**
  * @param {Companion} companion
  * @param {{ level?: number, classLevel?: number }} owner
  * @param {Content} content
  * @param {Item[] | null} [gear]
+ * @param {{ bare?: boolean }} [options]
  * @returns {number}
  */
-export function companionPower(companion, owner, content, gear = null) {
+export function companionPower(companion, owner, content, gear = null, { bare = false } = {}) {
   const at = companionAt(gear ? { ...companion, gear } : companion, owner, content);
   const unit = companionCombatant({ ...at, gear: powerGear(at.gear ?? [], content) }, { level: at.level, classLevel: at.classLevel }, content);
   const balance = content.balance;
@@ -1192,13 +1193,19 @@ export function companionPower(companion, owner, content, gear = null) {
       crit: critChance(unit, level, balance),
       critPower: tuning.critMultiplier - 1 + (unit.critPower ?? 0),
       speed: unit.speed,
+      // What a side Siła and Mądrość give it, as the character's Moc counts
+      // them (combatValues); a companion drinks no potions.
+      plain: unit.plainPower ?? 1,
       skillPower: unit.skillPower ?? 1,
+      healing: healingForce(unit),
+      ownRecovery: ownRecovery(unit, level, content),
       reduction: reduction(unit.armor, level, balance),
       magicResist: reduction(unit.magicResist, level, balance),
       dodge: cappedChance(unit.dodgeRating, level, tuning.dodgeCap, balance),
       maxHp: unit.maxHp,
       // A magic weapon's spells as much harder as they strike (1712 A).
       spell: weaponSpell(unit, balance),
+      ...(!bare && { shield: manaShield(unit), form: formPower(companionForm(at, content)?.id, at.classId, content) }),
     },
     content,
   );

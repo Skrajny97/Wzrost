@@ -1,0 +1,94 @@
+// The strength of each form for the Moc (data/form-power.json, measured by
+// tools/form-power.mjs; the author, 23.12.2026: „żeby w nim wszystko
+// działało i Moc też się dobrze liczyła”): the Moc counts the mana shield as
+// the HP it is in a fight and what the form's skills and trait add, so it
+// rises at every evolution of every line (the author, 15.12.2026: „Musi być
+// duży wzrost mocy co kolejną ewolucje i zmiane formy u wszystkich klas”),
+// and the numbers go with the balance of the forms.
+
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+
+import { combatValues, companionPower, exactPower, gearPower, playerCombatant, powerGear, towerHelp } from '../src/engine/index.js';
+import { companionsOf, playerOf } from '../tools/difficulty-sim.mjs';
+import { atEvolution, balanceMark } from '../tools/form-power.mjs';
+import { loadData } from '../tools/validate-data.mjs';
+import { content } from './helpers/content.js';
+
+const power = (id) => content.formPower[id];
+// Before the first evolution the character has its class's number.
+const before = (form) => (form.from ? power(form.from) : content.classPower[form.classId]);
+const valuesOf = ({ character, equipped }) => combatValues(character, powerGear(equipped, content), content);
+const arcanist = () => playerOf('realistic', 'mage', 75, content, 0, 'mana-shield');
+
+describe('the strength of the forms in the Moc', () => {
+  test('at every evolution the Moc of the same character rises by a sixth at least', () => {
+    for (const form of content.evolutions) {
+      const rise = (atEvolution(form, content) * power(form.id)) / before(form);
+      assert.ok(rise >= 1.16, `${form.id}: the Moc ×${rise.toFixed(2)} at the evolution`);
+    }
+  });
+
+  test("the numbers were measured on today's balance", () => {
+    const data = loadData();
+    assert.equal(
+      data['form-power'].measured,
+      balanceMark(data),
+      'the numbers of a class, a form, a skill or the duel have changed since the Moc was measured: run node tools/form-power.mjs --write (about two minutes) and commit data/form-power.json',
+    );
+  });
+
+  test('a changed number asks for a new measure, a changed text does not', () => {
+    const mark = balanceMark(loadData());
+    const changed = (change) => {
+      const data = loadData();
+      change(data);
+      return balanceMark(data);
+    };
+    const { evolutions } = loadData();
+    const damage = evolutions.skills.findIndex((skill) => Array.isArray(skill.params?.power));
+    const numbers = {
+      "a form's HP": (data) => (data.evolutions.evolutions[0].hp += 0.01),
+      "a trait's": (data) => (data.evolutions.evolutions[0].trait.params.damage += 0.01),
+      "a skill's power": (data) => (data.evolutions.skills[damage].params.power[1] += 0.01),
+      "a skill's mana": (data) => (data.evolutions.skills[damage].mana += 1),
+      "a class skill's cooldown": (data) => (data.skills[0].cooldown += 1),
+      "a class's table": (data) => (data.classes[0].statGives.vitality.hp += 0.1),
+      "the duel's tempo": (data) => (data.settlement.arena.duel.tempo[0][1] += 0.1),
+      'the rule of the statistics': (data) => (data.balance.statRule.levelHp += 1),
+    };
+    for (const [what, change] of Object.entries(numbers)) assert.notEqual(changed(change), mark, what);
+    const texts = {
+      "a form's name": (data) => (data.evolutions.evolutions[0].name = 'x'),
+      "a trait's sentence": (data) => (data.evolutions.evolutions[0].trait.text = 'x'),
+      "a skill's sentence": (data) => (data.evolutions.skills[damage].effect = 'x'),
+      'a comment': (data) => (data.settlement.arena.$comment = 'x'),
+    };
+    for (const [what, change] of Object.entries(texts)) assert.equal(changed(change), mark, what);
+  });
+
+  test('a mana shield counts as the HP it is, so more mana raises the Moc of who has one, and of nobody else', () => {
+    const { character, equipped } = arcanist();
+    assert.equal(character.evolution, 'arcanist');
+    const values = valuesOf({ character, equipped });
+    const unit = playerCombatant({ character, equipped, name: 'x' }, content);
+    // At most as much as its card says of the maximum HP (`most`).
+    const { pool, ratio, most } = unit.skills.find((skill) => skill.id === 'mana-mirror').params;
+    assert.ok(most > 0 && most <= 0.5, `${most}`);
+    assert.ok(Math.abs(values.shield - Math.min(pool * ratio * unit.maxMana, most * unit.maxHp)) < 1e-6);
+    assert.equal(exactPower(values, content), exactPower({ ...values, maxHp: values.maxHp + values.shield, shield: 0 }, content));
+    for (const [classId, path] of [['warrior', null], ['archer', null], ['mage', 'fireball'], ['cleric', null], ['shadow', null]]) assert.equal(valuesOf(playerOf('realistic', classId, 75, content, 0, path)).shield, 0, classId);
+  });
+
+  test('the character\'s Moc has its form in it, a companion\'s the same, and the Wieża Przymierzy weighs the helpers by the numbers alone', () => {
+    const { character, equipped, plan } = arcanist();
+    const values = valuesOf({ character, equipped });
+    assert.equal(gearPower(character, equipped, content), Math.round(power('arcanist') * exactPower({ ...values, form: 1 }, content)));
+    const owner = { level: character.level, classLevel: character.classLevel };
+    const companions = companionsOf(plan, character.level, 0, content);
+    for (const companion of companions) assert.ok(companionPower(companion, owner, content) > companionPower(companion, owner, content, null, { bare: true }), companion.classId);
+    const { shares } = towerHelp({ character, equipped, companions }, content);
+    const own = gearPower(character, equipped, content, { bare: true });
+    assert.deepEqual(shares, companions.map((companion) => Math.min(1, companionPower(companion, owner, content, null, { bare: true }) / own)));
+  });
+});

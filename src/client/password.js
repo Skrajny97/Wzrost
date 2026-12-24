@@ -38,7 +38,7 @@ export function passwordField(id, label, autocomplete, hint = null) {
 
 // A form in a sheet: its fields, the error under them and the button,
 // which shows `busy` while the answer comes.
-function sheetForm(fields, { label, busy, submit }) {
+export function sheetForm(fields, { label, busy, submit }) {
   const error = h('p', { class: 'form-error', role: 'alert', hidden: true });
   const button = h('button', { type: 'submit', class: 'button button--system', text: label });
   const form = h('form', { class: 'form password-form', novalidate: true }, fields, error, button);

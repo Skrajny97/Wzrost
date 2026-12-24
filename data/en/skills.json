@@ -88,7 +88,7 @@
     "name": "Mana Shield",
     "style": "defence",
     "description": "The mage surrounds themselves with a magic shield built upon their own mana.",
-    "effect": "Once per fight, when HP falls below {below%}, uses {pool%} of max mana and turns it into a shield that stops damage equal to {ratio%} of the mana taken. The shield takes blows until it is spent.",
+    "effect": "Once per fight, when HP falls below {below%}, uses up to {pool%} of max mana and turns it into a shield that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. The shield takes blows until it is spent.",
     "brief": "Once a fight, when things get dangerous, it turns mana into a shield.",
     "strong": "Helps you survive hard fights.",
     "weak": "Deals no damage."
@@ -98,8 +98,8 @@
     "name": "Prayer for Health",
     "style": "healing",
     "description": "The cleric whispers a prayer, and the wounds begin to close.",
-    "effect": "Once per fight, when the character is missing at least {heal%.1} HP, heals {heal%.1} of their max HP, plus 1 HP for every {wisdomPerHp} points of Wisdom.",
-    "brief": "Once a fight, when things get dangerous, it heals wounds strongly.",
+    "effect": "When the character is missing at least {heal%.1} HP, heals {heal%.1} of their max HP.",
+    "brief": "Every few moves it heals wounds when you are missing HP.",
     "strong": "Helps you survive hard fights.",
     "weak": "Deals no damage."
   },
@@ -151,7 +151,7 @@
     "name": "Shadow Dance",
     "style": "dodge",
     "description": "The Shadow blurs in motion. Enemy blows cut only air.",
-    "effect": "Once per fight, when HP falls below {below%}: for the next {hits} enemy blows, dodge rises by {dodge pp}. Each dodge brings a counter dealing {counter%} damage.",
+    "effect": "Once per fight, when HP falls below {below%}: for the next {hits} enemy blows, dodge rises by {dodge pp}. Each dodge brings a counter dealing {counter%} damage. It works on physical blows only.",
     "brief": "Once a fight, when things get dangerous, it dodges blows and strikes back.",
     "strong": "Helps you survive hard fights.",
     "weak": "Lasts only a few enemy blows."

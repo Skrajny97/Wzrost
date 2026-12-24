@@ -98,8 +98,11 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // healing from the HP of the fight, every 12th. Since 22.12.2026 the
     // statistics work anew and every form is evened out with them on the
     // players' own characters (DECISIONS.md, „Balans wszystkich form”), so
-    // these are that balance's numbers, and the Archanioł's heal comes every
-    // 18th move.
+    // these are that balance's numbers. Gniew ziemi and the bleeding of the
+    // two hurricanes grew once more on 24.12.2026, so that at an evolution
+    // they are stronger than what they grew out of
+    // (test/evolution-ladder.test.js), and the Archanioł's heal comes every
+    // 5th move and gives less back.
     const numbers = [
       ['thunder-orb', 'power', [0.31, 0.61]],
       ['sky-thunder', 'single', [2.74, 4.05]],
@@ -110,10 +113,10 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
       ['pillar-of-light', 'single', [12.8, 19.7]],
       ['mountain-wrath', 'single', [7.35, 11.35]],
       ['mountain-wrath', 'armorIgnore', [0.6, 0.8]],
-      ['earth-wrath', 'single', [10.6, 11.6]],
+      ['earth-wrath', 'single', [10.1, 11.9]],
       ['earth-wrath', 'armorIgnore', 1],
-      ['glory-hurricane', 'dotPower', [0.29, 0.35]],
-      ['gods-hurricane', 'dotPower', [0.32, 0.42]],
+      ['glory-hurricane', 'dotPower', [0.385, 0.42]],
+      ['gods-hurricane', 'dotPower', [0.42, 0.51]],
       ['last-harvest', 'power', [15.5, 24.2]],
       ['oak-of-ages', 'root', [0.2061, 0.3187]],
       ['blade-storm', 'power', [1.42, 1.75]],
@@ -121,12 +124,12 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     ];
     for (const [id, key, value] of numbers) assert.deepEqual(skill(id).params[key], value, `${id} ${key}`);
     for (const id of ['final-verdict', 'last-judgment', 'day-of-wrath', 'fiery-sword']) assert.equal(skill(id).params.loneAny, true, id);
-    assert.deepEqual(['harpoon', 'soul-harvest', 'last-harvest', 'divine-healing'].map((id) => skill(id).cooldown), [4, 2, 2, 18]);
+    assert.deepEqual(['harpoon', 'soul-harvest', 'last-harvest', 'divine-healing'].map((id) => skill(id).cooldown), [4, 2, 2, 5]);
     assert.equal(skill('divine-healing').once, undefined);
     assert.equal(content.evolutionsById.thunderer.trait.params.slow, 0.2);
-    assert.deepEqual(['elder-druid', 'wilds-father'].map((id) => content.evolutionsById[id].trait.params.wisdomPower), [false, false]);
-    // The other Druids keep Wisdom in their summons' blows.
-    assert.deepEqual(['druid', 'archdruid'].map((id) => content.evolutionsById[id].trait.params.wisdomPower), [undefined, undefined]);
+    // Since 23.12.2026 Mądrość strengthens the summons of the whole line one
+    // way, by the mana they are called out of, so its traits say no more of it.
+    for (const id of ['druid', 'archdruid', 'elder-druid', 'wilds-father']) assert.equal(content.evolutionsById[id].trait.params.wisdomPer, undefined, id);
   });
 
   test('each changed skill and trait says the new rule, in Polish and in English', () => {
@@ -149,22 +152,26 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
       assert.match(skill(id).effect, /^Gdy komuś z drużyny brakuje co najmniej \{healTotal%\} HP,/, id);
       assert.match(english.skills[id].effect, /^When someone in the party is missing at least \{healTotal%\} HP,/, id);
     }
-    // The big heals (#508: Wielka odnowa healed more than was lost) wait
-    // for someone below the mark their cards name, and heal everyone by a
-    // share of their own max HP. The mark was a quarter of the HP for all
-    // until 22.12.2026; now each has its own, the last two higher, as their
-    // forms turn what is left of the heal into a shield.
-    for (const [id, mark] of [['renewal', 0.25], ['great-renewal', 0.35], ['miraculous-healing', 0.35], ['divine-healing', 0.5], ['breath-of-life', 0.6]]) {
-      assert.equal(skill(id).params.below, mark, id);
-      assert.match(skill(id).effect, /^(Raz na walkę, gdy|Gdy) ktoś z drużyny ma mniej niż \{below%\} HP,/, id);
+    // The big heals (#508: Wielka odnowa healed more than was lost) are small
+    // and frequent since 23.12.2026 (the author: „wystarczy tak naprawdę
+    // zrobić częstsze a mniejsze leczenie”): they go out every few moves, as
+    // soon as someone misses as much as they give back.
+    for (const id of ['renewal', 'great-renewal', 'miraculous-healing', 'divine-healing', 'breath-of-life']) {
+      assert.equal(skill(id).params.below, undefined, id);
+      assert.equal(skill(id).once, undefined, id);
+      assert.ok(skill(id).cooldown >= 4 && skill(id).cooldown <= 8, id);
+      assert.match(skill(id).effect, /^Gdy komuś z drużyny brakuje co najmniej \{heal%\.1\} HP,/, id);
       assert.match(skill(id).effect, /jego maks\. HP/, id);
-      assert.match(english.skills[id].effect, /^(Once per fight, when|When) someone in the party is below \{below%\} HP,/, id);
+      assert.match(english.skills[id].effect, /^When someone in the party is missing at least \{heal%\.1\} HP,/, id);
     }
     assert.match(content.evolutionsById.thunderer.trait.text, /traci wtedy 20% szybkości/);
     assert.match(english.evolutions.thunderer.trait.text, /loses 20% speed/);
-    for (const [id, points] of [['elder-druid', 20], ['wilds-father', 15]]) {
-      assert.match(content.evolutionsById[id].trait.text, new RegExp(`Każde ${points} punktów Mądrości daje przywołańcom jeszcze 1% HP\\.`), id);
-      assert.match(english.evolutions[id].trait.text, new RegExp(`Every ${points} points of Wisdom give the summons another 1% HP\\.`), id);
+    for (const id of ['elder-druid', 'wilds-father']) {
+      const { text, params } = content.evolutionsById[id].trait;
+      const more = Math.round(params.summonHp * 100);
+      assert.ok(text.includes(`a przywołańce mają o ${more}% więcej HP i zadają o`), id);
+      assert.ok(english.evolutions[id].trait.text.includes(`summons have ${more}% more HP and deal`), id);
+      assert.ok(!text.includes('Mądroś'), id);
     }
   });
 
@@ -224,24 +231,25 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     assert.ok(healings.length >= 2, `${healings.length} healings`);
   });
 
-  test('the Pradruid\'s and the Ojciec Puszczy\'s Wisdom gives their summons more HP and no stronger blows (until 1271 B both)', () => {
-    // Twin fights against a sturdy boar, the summoner with 400 points more
-    // of Wisdom or not: the first summon's HP and its first blow.
+  test('the Pradruid\'s and the Ojciec Puszczy\'s summons stand by the summoner\'s mana and strike by its blows, and Mądrość on its own adds nothing on top', () => {
+    // Twin fights against a sturdy boar: the first summon's HP and its first
+    // blow. Mądrość gives the mana and the damage scale (combatant.js); until
+    // 23.12.2026 it gave these two forms' summons HP a second time as well.
     const first = (unit) => {
       const result = fight('madrosc', [unit], [sturdy('boar', unit.level, 'e0')], 30);
       const up = result.events.find((event) => event.kind === 'summon' && event.state === 'up');
       const blow = result.events.find((event) => event.actor === 'a0' && BLOWS.includes(event.kind) && content.skillsById[event.skill]?.kind === 'summon');
       return { hp: up.summonHp, blow: blow.damage };
     };
-    // The trait as it was: Wisdom in the blows too.
-    const before = (unit) => ({ ...unit, feat: { ...unit.feat, wisdomPower: undefined } });
     for (const evolutionId of ['elder-druid', 'wilds-father']) {
       const unit = form(evolutionId);
-      const wiser = { ...unit, wisdom: unit.wisdom + 400 };
-      const [plain, wise] = [first(unit), first(wiser)];
-      assert.ok(wise.hp > plain.hp, evolutionId);
-      assert.equal(wise.blow, plain.blow, evolutionId);
-      assert.ok(first(before(wiser)).blow > first(before(unit)).blow, evolutionId);
+      const plain = first(unit);
+      const deeper = first({ ...unit, maxMana: unit.maxMana * 1.2, mana: unit.maxMana * 1.2 });
+      assert.ok(deeper.hp > plain.hp, evolutionId);
+      assert.equal(deeper.blow, plain.blow, evolutionId);
+      const harder = first({ ...unit, damageScale: unit.damageScale * 1.2 });
+      assert.equal(harder.hp, plain.hp, evolutionId);
+      assert.ok(harder.blow > plain.blow, evolutionId);
     }
   });
 });

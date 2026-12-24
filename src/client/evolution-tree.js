@@ -17,6 +17,7 @@ import { classArt } from './class-art.js';
 import { stepTiles } from './craft-tiles.js';
 import { fill, h, icon } from './dom.js';
 import { evolutionCard } from './evolution.js';
+import { styleMarks } from './fight-style.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
@@ -155,7 +156,7 @@ export function renderEvolutionTree(container, { classId = null, appearance = nu
           h(
             'section',
             { class: 'evo-path', 'aria-label': t('Ścieżka: {path}', { path: path.name ?? '' }) },
-            h('p', { class: 'evo-path-name' }, h('span', { class: 'evo-path-label', text: t('Ścieżka') }), h('strong', { text: path.name ?? '' })),
+            h('p', { class: 'evo-path-name' }, h('span', { class: 'evo-path-label', text: t('Ścieżka') }), h('strong', { text: path.name ?? '' }), path.forms[0]?.style && styleMarks(path.forms[0].style)),
             h(
               'ol',
               { class: 'evo-path-forms' },

@@ -8,7 +8,8 @@
 // (balance.combat.statDamage, statDamage of each class): a better weapon
 // gives about a third of its extra, the main stat matters more, and with no
 // share the numbers of before. How hard a usual character hits is the
-// statistics' (test/stat-rule.test.js).
+// statistics' (test/stat-rule.test.js). Since 23.12.2026 the stat's part
+// grows from the first level on, not from the 25th.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -53,10 +54,10 @@ const strongerWeapon = (equipped, by) =>
   equipped.map((item) => (item.slot === 'weapon' ? { ...item, damage: { min: Math.round(item.damage.min * by), max: Math.round(item.damage.max * by) } } : item));
 
 describe('the blow base from the weapon and the main stat', () => {
-  test('the rule: two thirds from the stat from the 50th level, none up to the 25th, straight between', () => {
+  test('the rule: two thirds from the stat from the 50th level, none at the first, straight between', () => {
     const rule = content.balance.combat.statDamage;
     assert.equal(rule.share, 0.667);
-    assert.deepEqual([1, 10, 25, 30, 50, 120, 500].map((level) => Math.round(statDamageShare(level, content.balance) * 1000) / 1000), [0, 0, 0, 0.133, 0.667, 0.667, 0.667]);
+    assert.deepEqual([1, 10, 25, 30, 50, 120, 500].map((level) => Math.round(statDamageShare(level, content.balance) * 1000) / 1000), [0, 0.123, 0.327, 0.395, 0.667, 0.667, 0.667]);
     assert.equal(statDamageShare(100, before.balance), 0);
     // The curve: as the first point before it, straight between, as the last past it.
     const curve = [
@@ -70,14 +71,16 @@ describe('the blow base from the weapon and the main stat', () => {
     assert.equal(statBlend(100, 1000, 0.2, 0.5), 1.5);
     assert.equal(statBlend(100, 1000, 0.2, 0), 1);
     for (const cls of content.classes) assert.ok(cls.statDamage.length > 0, cls.id);
-    // A form that counts two stats as one has its own part of each point,
-    // its next forms too; the other forms their class's.
+    // A form that counts two stats as one, or whose strength is in what it
+    // calls, has its own part of each point (`statDamage`), its next forms no
+    // smaller one; the other forms their class's.
     const part = (classId, form) => statDamageOf(gearKey(classId, form, content), content);
-    assert.deepEqual(
-      [part('archer', 'storm-archer'), part('archer', 'thunder-lord'), part('archer', 'hunter'), part('cleric', 'grand-inquisitor'), part('cleric', 'demon-slayer')],
-      [1, 1, 0.87, 1.2, 1.2],
-    );
-    assert.deepEqual([part('archer', 'sniper'), part('shadow', 'necromancer'), part('warrior', null)], [1, 1, 1]);
+    for (const form of content.evolutions) {
+      const own = part(form.classId, form.id);
+      assert.ok(own > 0.8 && own < 2, `${form.id}: ${own}`);
+      if (form.from) assert.ok(own >= part(form.classId, form.from), `${form.id}: ${own} after ${part(form.classId, form.from)}`);
+    }
+    for (const [classId, form] of [['archer', 'sniper'], ['shadow', 'assassin'], ['warrior', 'barbarian'], ['mage', 'ice-lord'], ['cleric', 'priest'], ['warrior', null]]) assert.equal(part(classId, form), 1, form ?? classId);
   });
 
   test('with no share every number as before: the weapon as its item, the form’s share on it', () => {
@@ -98,13 +101,19 @@ describe('the blow base from the weapon and the main stat', () => {
     }
   });
 
-  test('the start of the game as before: up to the 25th level every blow the same', () => {
+  test('at the start of the game the weapon gives most of the blow, and the main stat more with every level', () => {
     for (const cls of content.classes) {
-      for (const level of [2, 5, 10, 18, 25]) {
-        for (let set = 0; set < 3; set++) {
+      let last = 0;
+      for (const level of [5, 12, 20, 30, 40]) {
+        const rises = [0, 1, 2].map((set) => {
           const player = playerOf('realistic', cls.id, level, content, set);
-          assert.equal(blow(player, content), blow(player, before), `${cls.id} ${level}`);
-        }
+          const share = blow({ ...player, equipped: strongerWeapon(player.equipped, 1.5) }, content) / blow(player, content) - 1;
+          return share / 0.5;
+        });
+        const weapon = rises.reduce((sum, value) => sum + value, 0) / rises.length;
+        if (level <= 12) assert.ok(weapon > 0.6, `${cls.id} ${level}: the weapon gives ${weapon.toFixed(2)}`);
+        else assert.ok(1 - weapon > last, `${cls.id} ${level}: the stat gives ${(1 - weapon).toFixed(2)}, ${last.toFixed(2)} before`);
+        last = 1 - weapon;
       }
     }
   });
@@ -126,10 +135,14 @@ describe('the blow base from the weapon and the main stat', () => {
     }
   });
 
-  test('fists as before; the companions as a character since 1287 B', () => {
+  test('fists as before, by the stat of the class; the companions as a character since 1287 B', () => {
     const player = playerOf('realistic', 'warrior', 120, content, 0);
     const bare = { ...player, equipped: player.equipped.filter((item) => item.slot !== 'weapon') };
     assert.equal(blow(bare, content), blow(bare, before));
+    for (const [classId, stat] of [['warrior', 'strength'], ['archer', 'dexterity'], ['mage', 'intellect'], ['cleric', 'intellect'], ['shadow', 'dexterity']]) {
+      const one = playerOf('realistic', classId, 5, content, 0);
+      assert.equal(playerCombatant({ character: one.character, equipped: one.equipped.filter((item) => item.slot !== 'weapon'), name: 'x' }, content).weapon.scaling, stat, classId);
+    }
     // A companion wears all a character wears at the character's levels
     // (1287 B), so its blow takes the main stat's share as a character's
     // (statBase), no longer all from its weapon.

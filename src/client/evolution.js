@@ -11,6 +11,7 @@
 
 import { placeArt, portraitSprite, scrollArt } from './art.js';
 import { h } from './dom.js';
+import { styleBlock } from './fight-style.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { motionOn } from './motion.js';
@@ -43,6 +44,14 @@ export function evolutionCard(evolution, { onChoose = null, busy = false, look =
   // A second or third form is taken, not chosen: its button says so.
   const label = evolution.stage > 1 ? words.take : words.choose;
   const growth = () => h('p', { class: 'evolution-growth' }, h('strong', { text: `${words.growth}: ` }), evolution.growth.map((entry) => `${entry.name} +${entry.value}`).join(', '));
+  // What the form gives this character at once, beside its trait and its
+  // skills: its HP before and after, and how much stronger its blows are.
+  const atOnce = () => {
+    const { hp, blow = 0 } = evolution.atOnce ?? {};
+    if (!hp) return null;
+    const parts = [filled(words.atOnceParts.hp, { from: formatNumber(hp[0]), to: formatNumber(hp[1]) }), blow > 0 && filled(words.atOnceParts.blow, { share: Math.round(blow * 100) })];
+    return h('p', { class: 'evolution-growth' }, h('strong', { text: `${words.atOnce}: ` }), parts.filter(Boolean).join(', '));
+  };
   const skillList = (short) =>
     h(
       'ul',
@@ -60,7 +69,7 @@ export function evolutionCard(evolution, { onChoose = null, busy = false, look =
     );
   // The numbers are those of the skills' top level (the author, 18.11.2026:
   // „na maks. poziomie” instead of the level's number, which misled).
-  const full = () => [growth(), traitLine(evolution.trait), h('h4', { class: 'evolution-subtitle', text: t('{skills} (na maks. poziomie)', { skills: words.skills }) }), skillList(false)];
+  const full = () => [atOnce(), growth(), traitLine(evolution.trait), h('h4', { class: 'evolution-subtitle', text: t('{skills} (na maks. poziomie)', { skills: words.skills }) }), skillList(false)];
   const short = simpleMode() && Boolean(evolution.strong || evolution.trait.brief);
   const body = short
     ? [
@@ -69,7 +78,7 @@ export function evolutionCard(evolution, { onChoose = null, busy = false, look =
         traitLine(evolution.trait, evolution.trait.brief || evolution.trait.text),
         h('h4', { class: 'evolution-subtitle', text: words.skills }),
         skillList(true),
-        detailsFold(t('Szczegóły: wszystkie liczby'), full()),
+        detailsFold(t('Szczegóły: wszystkie liczby'), full(), { keep: `form:${evolution.id}` }),
       ]
     : full();
   return h(
@@ -80,6 +89,7 @@ export function evolutionCard(evolution, { onChoose = null, busy = false, look =
     evolution.description && h('p', { class: 'evolution-description', text: evolution.description }),
     evolution.pathName && h('p', { class: 'muted', text: t('Ścieżka: {path}', { path: evolution.pathName }) }),
     evolution.fromName && h('p', { class: 'muted', text: filled(words.fromEvolution, { name: evolution.fromName }) }),
+    evolution.style && styleBlock(evolution.style),
     ...body,
     onChoose && h('button', { type: 'button', class: 'button button--system', disabled: busy, text: `${label}: ${evolution.name}`, onClick: (event) => onChoose(event.currentTarget, evolution) }),
   );
@@ -205,10 +215,12 @@ export async function ceremony(evolution, { from = null, scroll = false } = {}) 
 // author: "ostrzeż, że to darmowe jednorazowo"; "Musi od razu zdecydować o
 // wyzerowaniu przy wyświetleniu tego okienka (niech bedzie napis "zalecane"
 // przy "Zeruj")"). The window waits for the answer; closed without one, it
-// comes back (the app asks every second), while the character is at home.
+// comes back (the app asks every second), while the character is at home. A
+// character made before the introduction has no narrator to wait for
+// (`tutorial` null), here as in the other windows that wait for it.
 export function offerPointsReset() {
   const offer = state.character?.evolutionReset;
-  if (!offer || state.character.activity || !narratorIdle() || document.querySelector('dialog[open]')) return;
+  if (!offer || state.character.activity || (state.character.tutorial !== null && !narratorIdle()) || document.querySelector('dialog[open]')) return;
   const words = texts();
   // Where the player gives the points by hand, all of them from the
   // character's levels; they may go out by the class by themselves there too

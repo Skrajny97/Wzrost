@@ -4,13 +4,14 @@
 
 import { coreEffects } from './core.js';
 import { evolutionOf, perClassLevelOf } from './evolutions.js';
-import { budget, cappedChance, creatureMagicResist, damageScale, levelHp, maxHp, maxMana, potionBonus, speed, statBlend, statDamageShare, statForce, statRule, weaponDamage } from './formulas.js';
+import { budget, cappedChance, creatureMagicResist, damageScale, levelHp, levelShare, maxHp, maxMana, potionBonus, speed, statBlend, statDamageShare, weaponDamage } from './formulas.js';
 import { gearElementOf, gearKey, statAsOf, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
 import { imbueShare, upgradedItem, wornNow } from './items.js';
 import { gearLevel, midGameShare } from './progression.js';
 import { learnedSkills, manaCostRule, skillMana } from './skills.js';
-import { sideStats } from './side-stats.js';
-import { computeStats, ownStatsOf, statMagicResist, statParts } from './stats.js';
+import { weaponStatsOf } from './side-stats.js';
+import { evolvedLevelHp, formHpOf, given, givenShare, recoveryShare, statGivesOf } from './stat-gives.js';
+import { computeStats, ownStatsOf } from './stats.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Character A character, as its row keeps it. */
@@ -59,9 +60,7 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   // items.js), its weapon neither: also a defender's of the Arena or a
   // guild war who has not come back since the lock came in.
   const equipped = wornNow(worn, character, content);
-  // The points as they act in a fight (statRule: a stat the character does
-  // not live by counts for a share).
-  const { acting: stats, bonuses } = computeStats(character, equipped, content);
+  const { totals: stats, bonuses } = computeStats(character, equipped, content);
   const week = character.weekStats ?? null;
   const shares = week && statBoost ? Object.fromEntries([...new Set([...Object.keys(week), ...Object.keys(statBoost)])].map((stat) => [stat, (week[stat] ?? 0) + (statBoost[stat] ?? 0)])) : (week ?? statBoost);
   const totals = shares ? Object.fromEntries(Object.entries(stats).map(([stat, value]) => [stat, shares[stat] ? Math.round(value * (1 + shares[stat])) : value])) : stats;
@@ -72,6 +71,12 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   const key = gearKey(character.classId, character.evolution, content);
   const scalingOf = weaponScalingOf(key, content);
   const agile = statAsOf(key, content).dexterity ?? 'dexterity';
+  // What a point of each stat gives this class and form (stat-gives.js):
+  // `gives` all the points together, `force` those that go against K of the
+  // character's level.
+  const table = statGivesOf(character, content);
+  const gives = (/** @type {string} */ effect) => given(effect, totals, table);
+  const force = (/** @type {string} */ effect) => givenShare(effect, totals, table, character.level, content);
   // A form's own weapons may hit by a share less than in their own class's
   // hands (weaponDamage: the Nekromanta's kostury, as its class keeps a
   // Cień's HP and speed; a form with summons, whose strength comes from
@@ -106,8 +111,8 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
         ...(element && !held.element && { element }),
         ...(factor !== 1 && { min: Math.max(1, Math.round(held.min * factor)), max: Math.max(1, Math.round(held.max * factor)) }),
       }
-    : unarmed(character.level, content);
-  let armor = bonuses.armor + sumOf(statParts('armor', totals, character.level, balance));
+    : unarmed(character.level, content, scalingOf ?? weaponStatsOf(key, content)[0]);
+  let armor = bonuses.armor + gives('armor');
   if (area?.trait.frontArmorBonus && character.position === 'front') armor *= 1 + area.trait.frontArmorBonus;
   // Szuwary: the back of the line hides in the reeds; Jodłowy cień: the
   // middle in the shade of the firs.
@@ -117,14 +122,12 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   // The Rdzeń's Artefakty (core.js): the character's own, never a
   // companion's (a companion's character has no core).
   const core = character.core ? coreEffects(character.core, key, content) : null;
-  // Poboczne statystyki (side-stats.js, 1218 B): Siła its weapons do not
-  // hit with gives HP, and such Intelekt the Odporność na magię, from
-  // the totals with the week's and the potions' shares, before the
-  // Rdzeń's, Opoka's and the like raise them by a share.
-  const spare = sideStats(character, totals, content, totals);
-  // A companion gets a part of it (`levelHpShare`, companionCharacter).
-  const fromLevel = levelHp(character.level, cls, balance) * (character.levelHpShare ?? 1);
-  const hpBase = maxHp(sumOf(statParts('hp', totals, character.level, balance)), character.classLevel, perClassLevel, balance, fromLevel) + spare.hp;
+  // The HP of the stats and of the level alone, both as many times more as the
+  // form gives (formHpOf), and the level's more after each evolution
+  // (evolvedLevelHp). A companion gets a part of the level's (`levelHpShare`,
+  // companionCharacter).
+  const formHp = formHpOf(character, content);
+  const hpBase = maxHp(formHp * gives('hp'), character.classLevel, perClassLevel, balance, formHp * evolvedLevelHp(character, content) * levelHp(character.level, balance) * (character.levelHpShare ?? 1));
   const hpMax = core?.hp ? Math.round(hpBase * (1 + core.hp)) : hpBase;
   // The evolution's trait (evolutions.js) works in fights (combat.js); some
   // shape the character itself: Opoka's armour and magic resistance, Arkana's
@@ -132,32 +135,32 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   // (a share less of the damage of their element, blows and effects).
   const evolution = evolutionOf(character, content);
   const feat = evolution ? { kind: evolution.trait.kind, name: evolution.trait.name, ...evolution.trait.params } : null;
-  // How much of the statistics' rule acts at the level (statRule): the mana a
-  // level gives a class that lives without Mądrość, and the speed of a
-  // character that lives without Zręczność (levelMana and ownSpeed in
-  // classes.json; the Gladiator's line lives by it, so it has none).
-  const { share: ruled } = statRule(character.level, balance);
-  const ownSpeed = ruled > 0 && cls.ownSpeed && !ownStatsOf(character, content).includes(agile) ? ruled * cls.ownSpeed : 0;
-  const manaMax = maxMana(totals.wisdom, character.classLevel, perClassLevel, balance) + Math.round(ruled * (cls.levelMana ?? 0) * character.level);
-  // Mądrość strengthens every blow, heal and shield, Percepcja the critical
-  // blows (statForce).
-  const wisdomForce = statForce(totals.wisdom, character.level, balance);
+  // The mana a level gives a class that lives without Mądrość, and the speed
+  // of a class that lives without Zręczność (levelShare; levelMana and
+  // ownSpeed in classes.json): its skills and its moves without points in
+  // stats that are not its own.
+  const built = levelShare(character.level, balance);
+  const ownSpeed = built * (cls.ownSpeed ?? 0);
+  const manaMax = maxMana(gives('mana'), character.classLevel, perClassLevel, balance) + Math.round(built * (cls.levelMana ?? 0) * character.level);
+  // How much stronger the stats make the heals and the shields, and the
+  // skills (stat-gives.js).
+  const healForce = force('heals');
+  const skillForce = 1 + force('skills');
   // The evolution's stat counts in its skills as everywhere in the players'
   // duels too since 1495 A (before it, once there: 987 B).
   const skillStat = evolution?.skillStat ?? null;
   const skillWeight = balance.skills.skillStatWeight ?? 0;
-  const skillPower =
+  const formSkills =
     skillStat && skillWeight > 0 ? damageScale(totals[weapon.scaling] + skillWeight * (totals[skillStat] ?? 0), character.level, balance) / damageScale(totals[weapon.scaling], character.level, balance) : 1;
   // Odporność na magię (#193, the author 8.12.2026: „zbijamy odporności na
   // żywioły w jedną odporność na magię”): one number against the damage of
-  // every element, from the items and such Intelekt, raised by a share by
+  // every element, from the items and Wola, raised by a share by
   // Opoka's line and the Rdzeń. It took the place of a resistance to each
   // element counted 8 times (1497 A): all the items' resistances together
   // guard as much as those did on average over the elements. Since 1587
-  // a stat gives it too, as Wytrzymałość the armour
-  // (balance.combat.magicResistPerStat, statMagicResist in stats.js), from
-  // the totals with the week's and the potions' shares.
-  let magicResist = bonuses.magicResist + spare.resist + sumOf(statMagicResist(totals, character.level, balance));
+  // a stat gives it too (Wola), as Wytrzymałość the armour, from the totals
+  // with the week's and the potions' shares.
+  let magicResist = Math.round(bonuses.magicResist + gives('magicResist'));
   if (feat?.kind === 'bulwark') {
     armor *= 1 + feat.armor;
     magicResist = Math.round(magicResist * (1 + feat.resist));
@@ -172,13 +175,12 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   const abilities = core?.abilities ?? {};
   // (Żniwo, the Nekromanta's trait grown from Toksyny, gives none.)
   const shelter = feat?.resist ? /** @type {Record<string, string>} */ ({ winter: 'frost', toxins: 'poison' })[feat.kind] : undefined;
-  // Mądrość's share more of what its healing and mana potions restore
-  // (balance.potionWisdom, combat.js), from the totals with the week's and
-  // the potions' shares, and the Zielnik Wiesny's share on top of it (the
-  // Bractwa module: the character's `potionPower`, engineCharacter).
-  const wisdomPotions = potionBonus(totals.wisdom, balance);
-  const herbarium = character.potionPower ?? 0;
-  const potions = herbarium > 0 ? Math.round(((1 + wisdomPotions) * (1 + herbarium) - 1) * 10000) / 10000 : wisdomPotions;
+  // Mądrość's share more of what its healing and mana potions restore, the
+  // same for every class (balance.potionWisdom: the potions belong to
+  // Alchemia, not to the balance of the classes), from the totals with the
+  // week's and the potions' shares, and the Zielnik Wiesny's share on top of
+  // it (the Bractwa module: the character's `potionPower`, engineCharacter).
+  const potions = Math.round(((1 + potionBonus(totals.wisdom, balance)) * (1 + (character.potionPower ?? 0)) - 1) * 10000) / 10000;
   // The skills' cost (skillMana): a skill priced in a share of the maximum
   // mana pays manaShareFactor times that share (balance.skills.manaCost,
   // 20.11.2026: twice).
@@ -206,7 +208,9 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     hp: Math.min(hp ?? hpMax, hpMax),
     weapon,
     scalingValue: totals[weapon.scaling],
-    damageScale: damageScale(totals[weapon.scaling], character.level, balance) * (1 + wisdomForce),
+    damageScale: damageScale(totals[weapon.scaling], character.level, balance) * (1 + force('blows')),
+    // As many times stronger its blows without a skill (a side Siła).
+    ...(force('plain') > 0 && { plainPower: 1 + force('plain') }),
     armor: Math.round(armor),
     magicResist,
     // The resistances to the elements from the armour's zaklęcia żywiołu
@@ -214,19 +218,16 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     // weapon (combat.js).
     ...(Object.keys(bonuses.elementResist).length > 0 && { elementResist: bonuses.elementResist }),
     ...(shelter && { shelter: { [shelter]: feat.resist } }),
-    // 3 a point of Zręczność since 20.11.2026 (2 before; the creatures keep
-    // theirs, balance.monsters.dodgePerDexterity).
-    dodgeRating: totals[agile] * balance.combat.dodgePerDexterity * (1 + dodgeBonus) * (1 + (core?.dodge ?? 0)),
-    critRating: totals.perception * balance.combat.critPerPerception * (1 + (core?.crit ?? 0)),
-    ...(ruled > 0 && { critCurve: balance.combat.critCurve, critPower: statForce(totals.perception, character.level, balance) }),
-    willRating: totals.will * balance.combat.willPerPoint * (1 + (core?.will ?? 0)),
-    speed: (speed(totals[agile], character.level, balance) + ownSpeed) * (feat?.kind === 'shadowStep' ? 1 + feat.speed : 1) * (1 + (core?.speed ?? 0)),
+    dodgeRating: gives('dodge') * (1 + dodgeBonus) * (1 + (core?.dodge ?? 0)),
+    critRating: gives('crit') * (1 + (core?.crit ?? 0)),
+    critCurve: balance.combat.critCurve,
+    critPower: force('critPower'),
+    willRating: gives('effectResist') * (1 + (core?.will ?? 0)),
+    speed: (speed(gives('speed'), character.level, balance) + ownSpeed) * (feat?.kind === 'shadowStep' ? 1 + feat.speed : 1) * (1 + (core?.speed ?? 0)),
     // Skills and the mana they spend, full at the start of a fight, but on
     // an exploration each fight starts with what the last left and a share
-    // of the missing (1220 B, hunt.js: restedMana); Wisdom also strengthens
-    // healing, and the healing and mana potions.
+    // of the missing (1220 B, hunt.js: restedMana).
     maxMana: manaFull,
-    wisdom: totals.wisdom,
     ...(potions > 0 && { potionBonus: potions }),
     // A skill priced in a share of the maximum mana costs that share of it
     // (the Arkanista's summons, 934 A and 935 A), times manaShareFactor.
@@ -234,29 +235,35 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     // weapon does not use (986 B, evolutions.json skillStat): they scale with
     // the weapon's stat and that stat (balance.skills.skillStatWeight times
     // it) together, so the stat strengthens their blows, poisons, bleeding,
-    // curses, summons and lightning. `skillPower`: their multiplier.
-    skillPower,
+    // curses, summons and lightning; and every skill's by what a side
+    // Intelekt gives (`skills`). `skillPower`: their multiplier.
+    skillPower: formSkills * skillForce,
+    ...(skillForce !== 1 && { skillForce }),
     // The share more Mądrość gives its heals and shields (wiseParams), for
     // the skills' cards.
-    ...(wisdomForce > 0 && { wisdomForce }),
+    ...(healForce > 0 && { wisdomForce: healForce }),
     skills: learnedSkills(character, content).map((skill) => {
       const priced = skill.manaShare ? { ...skill, mana: Math.max(1, Math.round(manaFull * skill.manaShare * shareFactor)) } : { ...skill, mana: skillMana(skill.mana, manaFull, content, costRule) };
-      if (wisdomForce > 0 && priced.params) priced.params = wiseParams(priced.params, 1 + wisdomForce);
-      return skillPower !== 1 && content.skillsById[skill.id]?.evolution ? { ...priced, params: poweredParams(priced.params, skillPower) } : priced;
+      if (healForce > 0 && priced.params) priced.params = wiseParams(priced.params, 1 + healForce);
+      const times = content.skillsById[skill.id]?.evolution ? formSkills * skillForce : skillForce;
+      return times !== 1 && priced.params ? { ...priced, params: poweredParams(priced.params, times) } : priced;
     }),
     ...(feat && { feat }),
     // The share of the missing HP back after a won fight on an exploration:
     // less from the challenge's level (628 B), and less on a steep place
     // (the place's trait `restMalus`: Stromizna, which takes as much off the
-    // rest's mana, hunt.js: restedMana), never below none.
-    recovery: Math.max(
-      0,
+    // rest's mana, hunt.js: restedMana), never below none; and Mądrość a
+    // share of what is left (recoveryShare).
+    recovery: recoveryShare(
       (challengeAt(character.level, content)?.recoveryAfterFight ?? balance.hunt.recoveryAfterFight) +
         cls.recovery.base +
-        cls.recovery.perWisdom * totals.wisdom +
         (area?.trait.recoveryBonus ?? 0) -
         (area?.trait.restMalus ?? 0) +
         (core?.recovery ?? 0),
+      totals,
+      table,
+      character.level,
+      content,
     ),
     // What the Rdzeń adds to the fights (combat.js): more damage, a share of
     // it back as HP, and its large Artefakty's abilities: a first blow that
@@ -284,15 +291,26 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
  */
 const strikeOf = (strike, category) => strike ?? (category === 'magical' ? 'magic' : 'melee');
 
-// What of a skill's numbers Mądrość strengthens (statForce): its heals and
+// What of a skill's numbers Mądrość strengthens (`heals` in stat-gives.js): its heals and
 // shields, shares of the maximum HP, and what its song adds to the party's
 // blows. Its blows go by the damage scale, which has it already.
 export const WISE = ['heal', 'hot', 'partyHeal', 'partyShield', 'afterHeal', 'wall', 'chorus', 'afterChorus', 'reflect'];
-// Not of a heal with Mądrość in it already (`wisdomPerHp`: „oraz 1 HP za
-// każde 10 Mądrości”): it goes by its own numbers, so none heals more than
-// the full HP by a share of it.
+// Every one of them alike since 23.12.2026 (until then not the Kleryk's
+// heals with „oraz 1 HP za każde 10 Mądrości”, which a healer's Mądrość
+// raised by a hundredth).
+// They are shares of a whole (of the maximum HP, of the damage), so they grow
+// `times` in their odds, share : rest: a small one by almost `times`, a
+// large one by less, and none ever over the whole, so no heal gives back
+// more HP than there are and every point still gives something (the author,
+// 23.12.2026: „jakieś leczenie 150% HP”). A share of the whole or more stays
+// as it is.
+/**
+ * @param {number} share
+ * @param {number} times
+ */
+export const strongerShare = (share, times) => (share <= 0 || share >= 1 ? share : (share * times) / (1 + share * (times - 1)));
 /** @param {Record<string, any> | undefined} params */
-export const isWise = (params) => params !== undefined && params.wisdomPerHp === undefined && WISE.some((key) => params[key] !== undefined);
+export const isWise = (params) => params !== undefined && WISE.some((key) => params[key] !== undefined);
 /**
  * @param {Record<string, any>} params
  * @param {number} times
@@ -300,22 +318,22 @@ export const isWise = (params) => params !== undefined && params.wisdomPerHp ===
 export function wiseParams(params, times) {
   if (!isWise(params)) return params;
   const out = { ...params };
-  for (const key of WISE) if (typeof out[key] === 'number') out[key] *= times;
+  for (const key of WISE) if (typeof out[key] === 'number') out[key] = strongerShare(out[key], times);
   return out;
 }
 
-/** @param {{ value: number }[]} parts */
-const sumOf = (parts) => parts.reduce((sum, part) => sum + part.value, 0);
-
 // The numbers of a skill's blows (its power, its single target's, its
 // poison's or bleeding's and its chain's) times `power` (986 B).
+const POWERED = ['power', 'single', 'dotPower', 'chainPower'];
+/** @param {Record<string, any> | undefined} params */
+export const isPowered = (params) => params !== undefined && (Array.isArray(params.pack) || POWERED.some((key) => params[key] !== undefined));
 /**
  * @param {Record<string, any>} params
  * @param {number} power
  */
-function poweredParams(params, power) {
+export function poweredParams(params, power) {
   const out = { ...params };
-  for (const key of ['power', 'single', 'dotPower', 'chainPower']) if (typeof out[key] === 'number') out[key] *= power;
+  for (const key of POWERED) if (typeof out[key] === 'number') out[key] *= power;
   // A pack's summons (Zew zwierząt, Gaj wieków), each with its own power.
   if (Array.isArray(out.pack)) out.pack = out.pack.map((/** @type {Record<string, any>} */ one) => poweredParams(one, power));
   return out;
@@ -348,17 +366,20 @@ function itemWeapon(worn, content) {
 }
 
 // Without a weapon the character fights with its fists, which hit like a weak
-// common weapon of its level.
+// common weapon of its level, with the stat its own weapons hit with (Siła
+// for everybody until 23.12.2026, when a stat outside the class counted in
+// full at the start of the game).
 /**
  * @param {number} level
  * @param {Content} content
+ * @param {string} scaling
  */
-function unarmed(level, content) {
+function unarmed(level, content, scaling) {
   const balance = content.balance;
   const { attackName, damageFactor, variance } = balance.combat.unarmed;
   const average = weaponDamage(budget(level, content.rarities[0].budget, balance), damageFactor, balance);
   const min = Math.max(1, Math.round(average * (1 - variance)));
-  return { attackName, category: 'physical', strike: 'melee', sound: 'fist', scaling: 'strength', min, max: Math.max(min, Math.round(average * (1 + variance))) };
+  return { attackName, category: 'physical', strike: 'melee', sound: 'fist', scaling, min, max: Math.max(min, Math.round(average * (1 + variance))) };
 }
 
 // How much harder the creatures of the newest place are for a character of

@@ -124,10 +124,11 @@ describe('the threat of the same setup', () => {
     assert.ok(moved <= cells / 5, `the rating moved in ${moved} of ${cells}`);
   });
 
-  // The explorations of the estimate, each as the kinds of its encounters:
-  // those without elites and champions, and those that meet one for sure.
+  // The explorations of the estimate, all of them (`whole`), each as the
+  // kinds of its encounters: those without elites and champions, and those
+  // that meet one for sure.
   const paths = (who) =>
-    threatSamples({ character: who.character, equipped: who.equipped, areaId: who.area.id, companions: who.companions, hard: who.hard, healing: who.healing }, who.local).trips.map((went) => ({
+    threatSamples({ character: who.character, equipped: who.equipped, areaId: who.area.id, companions: who.companions, hard: who.hard, healing: who.healing, whole: true }, who.local).trips.map((went) => ({
       minutes: went.minutes,
       avoiding: went.avoiding.map((one) => one.path),
       meeting: went.meeting.map((one) => one.path),
