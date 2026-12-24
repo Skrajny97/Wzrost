@@ -485,6 +485,30 @@ export function equipBlock(item, classId, classLevel, content, level = classLeve
   return null;
 }
 
+// What a game's data says of its bases, found once for it: the samples of
+// „Co przyniesie wyprawa” draw hundreds of items one after another.
+/** @type {WeakMap<Content, Map<string, any>>} */
+const found = new WeakMap();
+/**
+ * @template T
+ * @param {Content} content
+ * @param {string} key
+ * @param {() => T} find
+ * @returns {T}
+ */
+function once(content, key, find) {
+  let known = found.get(content);
+  if (!known) found.set(content, (known = new Map()));
+  if (!known.has(key)) known.set(key, find());
+  return known.get(key);
+}
+// The first base of each family, those a class (or a gear key) uses, or all.
+/** @type {(classId: string | undefined, content: Content) => Record<string, any>[]} */
+const firstBases = (classId, content) =>
+  once(content, `first:${classId ?? ''}`, () => content.bases.filter((/** @type {Record<string, any>} */ candidate) => baseFamily(candidate) === candidate.id && (!classId || canUse(candidate.id, classId, content))));
+/** @type {(family: string, content: Content) => Record<string, any>[]} */
+const familyBases = (family, content) => once(content, `family:${family}`, () => content.bases.filter((/** @type {Record<string, any>} */ candidate) => baseFamily(candidate) === family));
+
 // Loot favours the slots the character has empty, only ever holds what its
 // class can use, and while it has no weapon a weapon is always one of its
 // class. It picks a family, as often as if each had one base, and then one
@@ -515,12 +539,9 @@ export function randomItem(level, rng, content, { rarityBonus = 1, uniqueBonus =
     own = false;
   } else {
     const weight = content.balance.items.emptySlotWeight;
-    const firsts = content.bases.filter(
-      (/** @type {Record<string, any>} */ candidate) => baseFamily(candidate) === candidate.id && (!classId || canUse(candidate.id, classId, content)),
-    );
-    family = rng.weighted(firsts, (candidate) => (filled && !filled.has(candidate.slot) ? weight : 1)).id;
+    family = rng.weighted(firstBases(classId, content), (candidate) => (filled && !filled.has(candidate.slot) ? weight : 1)).id;
   }
-  const bases = content.bases.filter((/** @type {Record<string, any>} */ candidate) => baseFamily(candidate) === family && baseClassLevel(candidate.id, content) <= maxClassLevel);
+  const bases = familyBases(family, content).filter((candidate) => baseClassLevel(candidate.id, content) <= maxClassLevel);
   // Only a real choice draws, so loot without one stays as it was.
   const base = bases.length === 1 ? bases[0] : rng.pick(bases);
   if (own) filled?.add(base.slot);
@@ -540,8 +561,7 @@ function otherClassFamily(classId, rng, content) {
   // A form with another class's gear (gearKey) has its own class's gear for
   // another class's too.
   const other = rng.pick(content.classes.filter((/** @type {{ id: string }} */ cls) => cls.id !== classId)).id;
-  /** @type {Record<string, any>[]} */
-  const firsts = content.bases.filter((/** @type {Record<string, any>} */ base) => baseFamily(base) === base.id && canUse(base.id, other, content));
+  const firsts = firstBases(other, content);
   const theirs = firsts.filter((base) => !canUse(base.id, classId, content));
   return rng.pick(theirs.length > 0 ? theirs : firsts).id;
 }

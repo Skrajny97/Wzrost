@@ -2784,6 +2784,10 @@
     "0.8.70": {
       "title": "Version 0.8.70",
       "body": "- Generous Feast: if you bought part of the winter set for System Points and then opened all 24 windows, you get back as many System Points as you paid. If you opened the last window before this version, you have been given the points back at once for the pieces that were surely bought before.\n- Labyrinth: next to “Go on automatically” there is the button “What first?”. Choose the rooms you care about, for example elites first, then treasures. The party will take the path with the most of them and avoid dangerous fights as long as there is another way.\n- The descriptions of the statistics now say plainly that the main statistic strengthens blows and skills the most, while Strength and Intellect of the other classes only add a little to them."
+    },
+    "0.8.71": {
+      "title": "Version 0.8.71",
+      "body": "- The game starts several times faster, above all when you come back to it on the same phone.\n- After a tap you wait less for the game to answer. You will feel it most in the Guild, in the Arena and in the Settlement.\n- The chance of defeat and “What the exploration brings” are counted faster, with your allies' echoes too. The numbers are the same as before.\n- Guild Chest: when you put things in or take them out, a slider sets how many.\n- Jewelcrafting: the button of each stone shows the rarity it gives. The start button in Jewelcrafting and in Crafting says which rarity you will get too.\n- Generous Feast: if you opened the last window of the calendar before version 0.8.70, you will be asked which pieces of the winter set you had bought earlier, and you will get your System Points back for the ones you mark.\n- The FAQ now answers the question about the rarity of items from Crafting and Jewelcrafting."
     }
   }
 }

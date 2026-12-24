@@ -145,6 +145,10 @@
       "question": "From what level can I set an Emerald, a Sapphire, a Ruby and a Diamond?",
       "answer": "From the same levels at which Crafting makes items of that rarity:\n- an Emerald from level 30,\n- a Sapphire from level 50,\n- a Ruby from level 80,\n- a Diamond from level 120.\nYour Mining level decides whether you find the stone, and your Jewelcrafting level whether you can set it and make jewellery from it. A stone you already have stays yours. You can keep it, sell it or give it as a gift.\nPerun's Stone, from level 140, and the Vyraj Stone, from level 170, are stronger still. You can set them in items, but you cannot make jewellery from them."
     },
+    "ordered-rarity": {
+      "question": "Can Crafting or Jewelcrafting give a lower rarity than the one I order?",
+      "answer": "No. You get the rarity you choose, and sometimes a better one.\nIn Jewelcrafting the stone decides the rarity:\n- Quartz: common,\n- Agate: rare,\n- Amethyst: unique,\n- Emerald: epic,\n- Sapphire: legendary,\n- Ruby: mythic,\n- Diamond: divine."
+    },
     "taken-apart": {
       "question": "What do I get when I take an item apart?",
       "answer": "An item taken apart gives parts of its own rarity: a legendary one gives legendary parts.\n- An item you found gives more parts the higher its level and upgrade.\n- An item from the Workshop gives back half the parts that went into it.\n- When a stroke of luck or the blacksmith raised its rarity, you get 1 part for every 8 that went into it. A small item may then give ordinary parts.\n- Jewellery also gives ore, and you have a 50% chance of a gemstone of its rarity. Made in the Gem Workshop, it gives only 1 part."
