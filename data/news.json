@@ -3559,6 +3559,15 @@
       "id": "0.8.75",
       "title": "Wersja 0.8.75",
       "body": "- Najazdy: na liście jest teraz dużo więcej wypraw, bo poziomy graczy mogą się różnić dwa razy bardziej niż dotąd. Im większa przewaga Najeźdźcy, tym większa Kara Najeźdźcy, nawet 90%, więc obrona zawsze ma szansę.\n- Najazdy: zanim zakłócisz wyprawę, możesz obejrzeć kartę gracza, jego przedmioty i statystyki. W oknie wyprawy wybierz „Zobacz postać”.\n- Najazdy: gdy otworzysz Szczelinę w trakcie wyprawy, ta wyprawa też trafi na listę.\n- Najazdy mają głos narratora.\n- Brama Wypraw: za kolejne otwarte wielkie skrzynie z mapy za Bramą czekają dodatkowe nagrody. Trzecia ma legendarny przedmiot, dziesiąta mityczny, a pięćdziesiąta boski i tytuł Strażnika Bramy. Po drodze zdobędziesz dwa chowańce, ramkę, tło i Niedźwiedzia Przewodnika. Całą drogę zobaczysz w Łupach Bramy Wypraw.\n- Gildia: ogłoszenie można teraz zmienić bez usuwania go i pisania od nowa."
+    },
+    {
+      "id": "0.8.76",
+      "title": "Wersja 0.8.76",
+      "body": "- Herby Gildii: lider i zastępcy wybierają dla gildii jeden z 12 znaków i jeden z 10 kolorów. Stuknij herb z ołówkiem w grodzie gildii albo „Zmień herb” w Sali Narad.\n- Herb nic nie kosztuje i możesz go zmienić, kiedy chcesz. Dopóki nikt go nie wybierze, gildia ma niebieski sztandar z jeleniem.\n- Mały herb widać przy skrócie gildii na czacie, w Rankingu i na listach graczy, a duży na karcie gildii.\n- Podbój: na mapie od razu widać, która gildia włada którym terytorium.\n- Ramka Sztandaru z Kramu Gildii pokazuje herb Twojej gildii.",
+      "big": {
+        "name": "Herby Gildii",
+        "art": "art/squares/community-guilds"
+      }
     }
   ]
 }

@@ -303,6 +303,13 @@
       "answer": "Tak, wystarczą 2 osoby. Im większa gildia, tym większa mapa, a siła strażników zależy od siły Twojej gildii.\nWolne miejsca w drużynie zajmują echa innych członków gildii, a gdy ich zabraknie, towarzysze. Drużyna wyrusza sama, najpóźniej o północy, a w weekend wcześniej, więc nie musicie grać o tej samej porze."
     },
     {
+      "id": "guild-crest",
+      "topic": "players",
+      "screen": "guild",
+      "question": "Jak zmienić herb gildii?",
+      "answer": "Zmieniają go lider i zastępcy. Stuknij herb z ołówkiem w grodzie gildii albo „Zmień herb” w Sali Narad i wybierz jeden z 12 znaków i jeden z 10 kolorów. To nic nie kosztuje, a herb możesz zmienić, kiedy chcesz.\nMały herb widać przy skrócie gildii na czacie i na listach graczy, a także w Rankingu i na mapie Podboju. Ramka Sztandaru z Kramu Gildii też pokazuje herb Twojej gildii.\nDopóki nikt nie wybierze herbu, gildia ma niebieski sztandar z jeleniem."
+    },
+    {
       "id": "party",
       "topic": "players",
       "screen": "party",

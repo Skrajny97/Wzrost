@@ -14,6 +14,46 @@
     "min": 2,
     "max": 4
   },
+  "crest": {
+    "$comment": "Herb gildii (src/server/guild-crest.js, src/client/crest.js; DECISIONS.md, „Herby Gildii”; przyjęte 3460–3463): złoty znak na płótnie w kolorze gildii. Wybierają lider i zastępcy, za darmo i kiedy chcą, tylko z tych list. default: herb gildii, która nic nie wybrała, czyli sztandar z Ramki Sztandaru. Kolejność list to kolejność obrazków w arkuszach src/client/art/crests (tools/guild-crests.py z art/references/crests): po każdej zmianie listy albo obrazka uruchom narzędzie. signs: glint to punkt na Ramce Sztandaru, w którym błyska znak. colours: cloth i shade to płótno i jego cień w oknie wyboru, dark: znak jest ciemny, bo złoty by na nim zginął.",
+    "default": "deer-blue",
+    "signs": [
+      { "id": "deer", "name": "jeleń", "glint": [60, 30] },
+      { "id": "sword", "name": "miecz", "glint": [67, 17] },
+      { "id": "bies", "name": "głowa biesa", "glint": [60, 20] },
+      { "id": "wolf", "name": "wilk", "glint": [60, 31] },
+      { "id": "bear", "name": "niedźwiedź", "glint": [62, 19] },
+      { "id": "zmij", "name": "żmij", "glint": [62, 26] },
+      { "id": "boar", "name": "dzik", "glint": [52, 35] },
+      { "id": "oak", "name": "dąb", "glint": [63, 22] },
+      { "id": "axes", "name": "topory", "glint": [48, 20] },
+      { "id": "tower", "name": "wieża", "glint": [60, 14] },
+      { "id": "flame", "name": "płomień", "glint": [60, 31] },
+      { "id": "moon", "name": "księżyc", "glint": [64, 29] }
+    ],
+    "colours": [
+      { "id": "blue", "name": "błękit", "cloth": "#274676", "shade": "#1a2f57" },
+      { "id": "red", "name": "czerwień", "cloth": "#8b181a", "shade": "#68060c" },
+      { "id": "green", "name": "zieleń", "cloth": "#265c31", "shade": "#164320" },
+      { "id": "violet", "name": "fiolet", "cloth": "#5a3180", "shade": "#411f5f" },
+      { "id": "teal", "name": "turkus", "cloth": "#0f686a", "shade": "#014e50" },
+      { "id": "amber", "name": "bursztyn", "cloth": "#ca7e1d", "shade": "#9e6009", "dark": true },
+      { "id": "burgundy", "name": "burgund", "cloth": "#56172e", "shade": "#39051a" },
+      { "id": "brown", "name": "brąz", "cloth": "#67442a", "shade": "#4c2f1a" },
+      { "id": "graphite", "name": "grafit", "cloth": "#3d4149", "shade": "#282b32" },
+      { "id": "silver", "name": "srebro", "cloth": "#abb2ba", "shade": "#898e95", "dark": true }
+    ],
+    "texts": {
+      "title": "Herb Gildii",
+      "sign": "Znak: {name}",
+      "colour": "Płótno: {name}",
+      "save": "Zapisz",
+      "rule": "Herb wybierają lider i zastępcy. Zmienisz go za darmo, kiedy chcesz.",
+      "change": "Zmień herb",
+      "saved": "Twoja gildia ma nowy herb.",
+      "unknown": "Nie ma takiego znaku albo koloru. Odśwież grę i wybierz jeszcze raz."
+    }
+  },
   "invites": 10,
   "applications": {
     "$comment": "Zgłoszenia do gildii (src/server/guild-applications.js, src/client/guild-apply.js; DECISIONS.md, „Zgłoszenia do gildii”; makiety 3243, 3244 A). atOnce: ile zgłoszeń postaci czeka naraz; days: ile dni czeka każde; againDays: po ilu dniach od odmowy można zgłosić się do tej samej gildii; wordLength: ile znaków ma najwyżej słowo od gracza; waitingMost: ile zgłoszeń czeka najwyżej w jednej gildii; quietDays: gildia, której lider i zastępcy nie grali od tylu dni, znika z listy; pushEveryMinutes: jak często najwyżej lider i zastępcy dostają powiadomienie na telefon; page: ile gildii na jednej stronie listy; levelMost: najwyższy poziom postaci, od którego gildia może przyjmować.",
@@ -1634,7 +1674,7 @@
         "ward-scroll": { "name": "Zwój ochronny", "description": "Chroni przedmiot przed rozpadem przy ulepszaniu na Kowadle od +7." },
         "item": { "name": "Przedmiot Twojej klasy", "description": "Na wybrane miejsce ekwipunku, na Twoim poziomie i w rzadkości jak ze skrzyni czempiona." },
         "title": { "name": "Tytuł „{title}”", "description": "Tytuł widać w Twoim profilu i w Rankingu. Założysz go w Osiągnięciach, w zakładce Postać." },
-        "frame": { "name": "Ramka Sztandaru", "description": "Ramka portretu ze sztandarem gildii. Założysz ją w Sklepie Systemu, w zakładce Ramki." }
+        "frame": { "name": "Ramka Sztandaru", "description": "Ramka portretu ze sztandarem i herbem Twojej gildii. Założysz ją w Sklepie Systemu, w zakładce Ramki." }
       },
       "weekly": "W tym tygodniu: {bought} z {limit}",
       "once": "Kupujesz raz",

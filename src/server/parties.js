@@ -55,7 +55,7 @@ import { characterView, currentHp, engineCharacter, equippedItems, loadCharacter
 import { content } from './content.js';
 import { nameColorOf, wayLook } from './cosmetics.js';
 import { settlementOn } from './features.js';
-import { guildTagSql } from './guilds.js';
+import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { beginHunt, runAtStart, runStatement } from './hunts.js';
 import { riftTrip } from './invasions.js';
 import { toHex } from './encoding.js';
@@ -239,7 +239,7 @@ export async function partyView(db, characterId, now) {
   const [members, sent, invites, self] = await db.batch([
     db
       .prepare(
-        `SELECT c.id, c.name, c.class_id, c.level, c.class_level, c.role, c.cosmetics, u.seen_at, ${guildTagSql('c.id')} AS guild_tag,
+        `SELECT c.id, c.name, c.class_id, c.level, c.class_level, c.role, c.cosmetics, u.seen_at, ${tagAndCrestSql('c.id')} AS tag_and_crest,
                 a.kind AS activity, a.ends_at AS activity_ends, a.region_id AS activity_region,
                 json_extract(a.options, '$.party.id') AS activity_party
          FROM party_members m JOIN characters c ON c.id = m.character_id JOIN users u ON u.id = c.user_id
@@ -270,7 +270,7 @@ export async function partyView(db, characterId, now) {
     return {
       id: row.id,
       name: row.name,
-      guildTag: row.guild_tag ?? null,
+      ...tagAndCrest(row.tag_and_crest),
       nameColor: nameColorOf(row.cosmetics),
       classId: row.class_id,
       className: content().classesById[row.class_id]?.name ?? '',

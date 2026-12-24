@@ -24,7 +24,9 @@ import { atomically, sameVersion } from './atomic.js';
 import { bagCapacityOf, bagPlaces, characterView, equippedItems, loadPlayer } from './characters.js';
 import { content } from './content.js';
 import { conquestOn, guildBoardOn } from './features.js';
+import { changesCrest } from './guild-crest.js';
 import { championOf, guildWeekFame } from './guild-fame.js';
+import { crestOf } from './tag-and-crest.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { goodsWrite } from './reward-goods.js';
@@ -133,8 +135,9 @@ async function chestView(db, player, guild, now) {
   const next = fameChestNext(fame, content());
   return {
     // `renaming`: the line under the board's title while the guild's leader
-    // has its name to change (refused-names.js).
-    guild: guild && { name: guild.name, tag: guild.tag, renaming },
+    // has its name to change (refused-names.js); `canCrest`: whether the
+    // character may change the crest beside it (guild-crest.js).
+    guild: guild && { name: guild.name, tag: guild.tag, ...crestOf(guild), canCrest: changesCrest(guild), renaming },
     guildFame: fame,
     tiers: tiers.map((tier) => ({ id: tier.id, roman: roman(tier), fame: tier.fame, points: tier.points, contents: tier.contents })),
     reached: reached?.id ?? null,

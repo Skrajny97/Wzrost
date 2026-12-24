@@ -50,6 +50,7 @@ import { attackGuildGuardian, claimDenChest, claimGuildExpeditionChest, getGuild
 import { claimGuildTrialChest, dropGuildTrial, getGuildTrials, openGuildTrials, takeGuildTrial } from './guild-trials.js';
 import { askGuild, cancelGuildRequest, getGuildRequests, giveToGuildRequest, thankForGuildGift } from './guild-requests.js';
 import { acceptApplication, applyToGuild, getGuildCard, getRecruiting, refuseApplication, setApplications, sweepApplications, withdrawApplication } from './guild-applications.js';
+import { setGuildCrest } from './guild-crest.js';
 import { getGuildTodo } from './guild-todo.js';
 import { announceRallies, cancelGuildRally, setGuildRally } from './guild-rally.js';
 import { getGuildExchange, postGuildOffer, takeGuildOffer, withdrawGuildOffer } from './guild-exchange.js';
@@ -663,6 +664,7 @@ const routes = [
   ['POST', '/api/guild/role', setGuildRole],
   ['POST', '/api/guild/promote', promoteGuildNovice],
   ['POST', '/api/guild/lead', handGuildLead],
+  ['POST', '/api/guild/crest', setGuildCrest],
   // The Ranking członków of the Gildia tab (guild-members.js, 897 A).
   ['GET', '/api/guild/ranking', getGuildRanking],
   // The Siedziba Gildii (guild-seat.js, 616 A).

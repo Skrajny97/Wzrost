@@ -26,6 +26,7 @@ import { cleanText, mutedText } from './chat.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { weekStanding } from './guild-fame.js';
+import { crestOf } from './tag-and-crest.js';
 import { guildAnswer, guildOf, joinGuild, memberCaps, ownGuild } from './guilds.js';
 import { ApiError, json, readJson } from './http.js';
 import { accountLanguage, runInLanguage, t } from './i18n.js';
@@ -102,7 +103,7 @@ const guildIdOf = (value) => {
 export async function applicationsView(db, characterId, now) {
   const { results } = await db
     .prepare(
-      `SELECT a.guild_id, a.created_at, a.refused_at, g.name, g.tag FROM guild_applications a JOIN guilds g ON g.id = a.guild_id
+      `SELECT a.guild_id, a.created_at, a.refused_at, g.name, g.tag, g.crest FROM guild_applications a JOIN guilds g ON g.id = a.guild_id
        WHERE a.character_id = ? AND a.accepted_at IS NULL AND ((a.refused_at IS NULL AND a.created_at > ?) OR a.refused_at > ?)
        ORDER BY a.refused_at IS NOT NULL, a.created_at DESC`,
     )
@@ -110,7 +111,7 @@ export async function applicationsView(db, characterId, now) {
     .all();
   return {
     atOnce: rules().atOnce,
-    own: results.map((row) => ({ guildId: row.guild_id, name: row.name, tag: row.tag, ...(row.refused_at === null ? { until: row.created_at + rules().days * DAY } : { again: row.refused_at + rules().againDays * DAY }) })),
+    own: results.map((row) => ({ guildId: row.guild_id, name: row.name, tag: row.tag, ...crestOf(row), ...(row.refused_at === null ? { until: row.created_at + rules().days * DAY } : { again: row.refused_at + rules().againDays * DAY }) })),
   };
 }
 
@@ -163,7 +164,7 @@ export async function getRecruiting(context) {
   // not empty the list.
   const asked = own.map((one) => one.guildId);
   const { results } = await db
-    .prepare(`SELECT g.id, g.name, g.tag, g.applications, g.applications_from, ${GUILD_STATE} FROM guilds g WHERE g.applications = 1 AND g.applications_from <= ? AND g.id NOT IN (SELECT value FROM json_each(?))`)
+    .prepare(`SELECT g.id, g.name, g.tag, g.crest, g.applications, g.applications_from, ${GUILD_STATE} FROM guilds g WHERE g.applications = 1 AND g.applications_from <= ? AND g.id NOT IN (SELECT value FROM json_each(?))`)
     .bind(...guildStateBinds(session.userId, now), row.level, JSON.stringify(asked))
     .all();
   const caps = await memberCaps(db, results.map((guild) => guild.id));
@@ -172,7 +173,7 @@ export async function getRecruiting(context) {
   const open = results.filter((guild) => refusal(guild, caps.get(guild.id), [], row.level, now) === null).sort((a, b) => fame(b.id) - fame(a.id) || a.id - b.id);
   const offset = Math.max(0, Math.trunc(Number(new URL(context.request.url).searchParams.get('offset')) || 0));
   return json({
-    guilds: open.slice(offset, offset + page).map((guild) => ({ id: guild.id, name: guild.name, tag: guild.tag, members: guild.members, size: caps.get(guild.id), from: guild.applications_from })),
+    guilds: open.slice(offset, offset + page).map((guild) => ({ id: guild.id, name: guild.name, tag: guild.tag, ...crestOf(guild), members: guild.members, size: caps.get(guild.id), from: guild.applications_from })),
     offset,
     total: open.length,
   });
@@ -187,7 +188,7 @@ export async function getGuildCard(context) {
   const { now } = context;
   const id = guildIdOf(new URL(context.request.url).searchParams.get('id'));
   const [found, leaders, invited] = await db.batch([
-    db.prepare(`SELECT g.id, g.name, g.tag, g.applications, g.applications_from, ${GUILD_STATE} FROM guilds g WHERE g.id = ?`).bind(...guildStateBinds(session.userId, now), id),
+    db.prepare(`SELECT g.id, g.name, g.tag, g.crest, g.applications, g.applications_from, ${GUILD_STATE} FROM guilds g WHERE g.id = ?`).bind(...guildStateBinds(session.userId, now), id),
     db.prepare("SELECT c.name FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = ? AND m.role = 'leader'").bind(id),
     db.prepare('SELECT 1 FROM guild_invites WHERE guild_id = ? AND character_id = ?').bind(id, row.id),
   ]);
@@ -206,7 +207,7 @@ export async function getGuildCard(context) {
       ? { state: guild.members >= cap ? 'full' : 'invited' }
       : (refusal(guild, cap, view.own, row.level, now) ?? { state: 'open', word: wordState(account, now) });
   return json({
-    guild: { id, name: guild.name, tag: guild.tag, members: guild.members, size: cap, from: guild.applications_from, open: guild.applications === 1, leader: leaders.results[0]?.name ?? null, fame: standing?.fame ?? 0, place: standing?.place ?? null },
+    guild: { id, name: guild.name, tag: guild.tag, ...crestOf(guild), members: guild.members, size: cap, from: guild.applications_from, open: guild.applications === 1, leader: leaders.results[0]?.name ?? null, fame: standing?.fame ?? 0, place: standing?.place ?? null },
     ...stands,
     level: row.level,
     rules: { atOnce: rules().atOnce, days: rules().days, wordLength: rules().wordLength, quietDays: rules().quietDays },

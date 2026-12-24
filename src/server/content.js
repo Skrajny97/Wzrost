@@ -471,6 +471,11 @@ function newYearContent(game) {
   };
 }
 
+// The guilds' crests for the page, without the comment and the server's answers.
+function guildCrestContent({ default: unchosen, signs, colours, texts: { title, sign, colour, save, rule, change } }) {
+  return { default: unchosen, signs, colours, texts: { title, sign, colour, save, rule, change } };
+}
+
 // Podbój for the page (data/guilds.json `conquest`, 1415–1436): the map's
 // picture, the nine kinds with their places on it, their loot in words and
 // their guardians' names, the Skarbiec's chance of Time Points (#535), the
@@ -612,6 +617,10 @@ export function publicContent() {
     // The Ranking's tabs and the periods of its "Gildie", and the words of
     // the best guild of last week by its gold tag (guild-fame.js, 380 C).
     guildFame: { tabs: game.guilds.fame.texts.tabs, periods: game.guilds.fame.texts.periods, champion: game.guilds.fame.texts.champion },
+    // The guilds' crests (guild-crest.js, src/client/crest.js): the signs and
+    // the colours to choose from, in the order of the sheets of their
+    // pictures, the crest of a guild that has not chosen one, and the words.
+    guildCrest: guildCrestContent(game.guilds.crest),
     // The Wieże of the Ranking's tab (screens/ranking.js, #531).
     rankingTowers: game.towers.towers.map(({ id, name }) => ({ id, name })),
     // The words of a banner over a land's card, for every player (1200 A,

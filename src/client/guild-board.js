@@ -25,6 +25,8 @@
 
 import { guildBoardArt } from './art.js';
 import { checkGuildTodo, guildTodoNews, noticeNews, onChatNews } from './chat-news.js';
+import { crestMark } from './crest.js';
+import { courtCrest } from './crest-window.js';
 import { fill, h, icon } from './dom.js';
 import { guildFameStrip } from './guild-fame-chest.js';
 import { lookAtWarLeague, warLeagueRunning } from './guild-war.js';
@@ -79,7 +81,11 @@ export function mountGuildBoard(container, { board, mounts, asked }) {
 function mountCourt(container, board) {
   const { texts } = board;
   const title = h('h1', { class: 'page-title', tabindex: '-1', text: t('Gildia') });
-  const words = h('div', { class: 'page-heading-text' }, title, h('p', { class: 'page-subtitle', text: texts.lead }));
+  // Beside the name the guild's crest (3460), over it where a computer's
+  // screen has room (styles.css); its leader and deputies change it there.
+  const { guildTag: tag, guildCrest } = state.character;
+  const named = h('div', { class: 'crest-heading' }, tag && crestMark(guildCrest, { look: 'court', guild: tag }), title);
+  const words = h('div', { class: 'page-heading-text' }, named, h('p', { class: 'page-subtitle', text: texts.lead }));
   const heading = h(
     'div',
     { class: 'page-heading page-heading--back guild-board-heading' },
@@ -88,6 +94,7 @@ function mountCourt(container, board) {
   );
   const strip = guildFameStrip((guild) => {
     fill(title, `${guild.name} `, guildTag(guild.tag));
+    fill(named, courtCrest(guild), title);
     // Its leader has its name to change (rename.js).
     if (guild.renaming) words.append(h('p', { class: 'page-subtitle', text: guild.renaming }));
   });

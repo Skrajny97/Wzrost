@@ -18,7 +18,7 @@ import { loadCharacter } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { friendDuelsOn } from './features.js';
-import { guildTagSql } from './guilds.js';
+import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { nameColorOf } from './cosmetics.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
@@ -51,7 +51,7 @@ const FRIENDS = (a, b) => `EXISTS (SELECT 1 FROM friends f WHERE f.accepted_at I
 const other = (row) => ({
   characterId: row.other,
   name: row.name,
-  guildTag: row.guild_tag ?? null,
+  ...tagAndCrest(row.tag_and_crest),
   nameColor: nameColorOf(row.cosmetics),
   classId: row.class_id,
   level: row.level,
@@ -68,7 +68,7 @@ export async function duelsOf(db, id, now) {
   const waiting = (mine, theirs) =>
     db
       .prepare(
-        `SELECT d.id, d.created_at, o.id AS other, o.name, o.class_id, o.level, o.cosmetics, ${guildTagSql('o.id')} AS guild_tag
+        `SELECT d.id, d.created_at, o.id AS other, o.name, o.class_id, o.level, o.cosmetics, ${tagAndCrestSql('o.id')} AS tag_and_crest
          FROM friend_duels d JOIN characters o ON o.id = d.${theirs}
          WHERE d.${mine} = ? AND d.fought_at IS NULL AND d.created_at > ? AND o.${OWN_CHARACTERS} AND ${FRIENDS('d.challenger_id', 'd.rival_id')}
          ORDER BY d.created_at DESC`,
@@ -79,7 +79,7 @@ export async function duelsOf(db, id, now) {
     waiting('challenger_id', 'rival_id'),
     db
       .prepare(
-        `SELECT d.id, d.fought_at, d.result, d.seen, d.challenger_id, o.id AS other, o.name, o.class_id, o.level, o.cosmetics, ${guildTagSql('o.id')} AS guild_tag
+        `SELECT d.id, d.fought_at, d.result, d.seen, d.challenger_id, o.id AS other, o.name, o.class_id, o.level, o.cosmetics, ${tagAndCrestSql('o.id')} AS tag_and_crest
          FROM friend_duels d JOIN characters o ON o.id = CASE WHEN d.challenger_id = ? THEN d.rival_id ELSE d.challenger_id END
          WHERE (d.challenger_id = ? OR d.rival_id = ?) AND d.fought_at IS NOT NULL AND d.fought_at > ?
          ORDER BY d.fought_at DESC, d.id DESC LIMIT ?`,

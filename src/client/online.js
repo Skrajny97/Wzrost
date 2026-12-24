@@ -28,7 +28,7 @@ import { CLASS_ICONS } from './icons.js';
 import { openProfile } from './profile.js';
 import { seenTag } from './screens/friends.js';
 import { call, isUnlocked } from './state.js';
-import { closeSheet, framedName, guildTag, openSheet, withButton } from './ui.js';
+import { closeSheet, framedName, openSheet, tagAndCrest, withButton } from './ui.js';
 
 const EVERY_MS = 60000;
 
@@ -83,7 +83,7 @@ function playerRow(player) {
       player.nameColor,
       player.name,
     ),
-    guildTag(player.guildTag),
+    tagAndCrest(player.guildTag, player.guildCrest),
     player.role && h('span', { class: `chat-role chat-role--${player.role}`, text: `(${player.role})` }),
     h('span', { class: 'chat-level online-player-level', text: t('poz. {level}', { level: player.level }) }),
   );
@@ -141,7 +141,7 @@ function friendRow(person) {
       person.nameColor,
       person.name,
     ),
-    guildTag(person.guildTag),
+    tagAndCrest(person.guildTag, person.guildCrest),
     h('span', { class: 'friend-level online-player-level' }, h('span', { class: 'chat-level', text: t('poz. {level}', { level: person.level }) }), seenTag(person.lastSeen, person.status !== 'offline')),
     h(
       'button',

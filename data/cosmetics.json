@@ -143,7 +143,7 @@
       "id": "frame-guild-banner",
       "kind": "frame",
       "name": "Ramka Sztandaru",
-      "description": "Ramka portretu ze sztandarem gildii. Co kilka sekund przebiega po niej blask. Tylko z Kramu Gildii, za Znaki Gildii.",
+      "description": "Ramka portretu ze sztandarem i herbem Twojej gildii. Co kilka sekund przebiega po niej blask. Tylko z Kramu Gildii, za Znaki Gildii.",
       "event": "guild",
       "art": "frame-guild-banner",
       "window": [24, 35, 95, 138],

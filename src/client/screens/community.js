@@ -89,6 +89,7 @@ import {
 import { accountNameHint, accountNameRow } from '../account-name.js';
 import { chatBubbleRow } from '../chat-bubble.js';
 import { chatLength, lengthState } from '../chat-length.js';
+import { recrest } from '../crest.js';
 import { discordButton } from '../discord.js';
 import { language, t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
@@ -101,7 +102,7 @@ import { slideInRow } from '../slide-row.js';
 import { squareDoors } from '../square-doors.js';
 import { openProfile } from '../profile.js';
 import { call, isUnlocked, serverNow, state } from '../state.js';
-import { closeSheet, confirmAction, framedName, guildTag, openSheet, pageHeading, toast, withButton } from '../ui.js';
+import { closeSheet, confirmAction, framedName, openSheet, pageHeading, tagAndCrest, toast, withButton } from '../ui.js';
 import { itemDetails, itemSummary } from './character.js';
 import { mountFame } from './fame.js';
 import { mountFriends } from './friends.js';
@@ -1228,7 +1229,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
           message.nameColor,
           message.name,
         ),
-        guildTag(message.guildTag),
+        tagAndCrest(message.guildTag, message.guildCrest),
         message.role && h('span', { class: `chat-role chat-role--${message.role}`, text: `(${message.role})` }),
         h('span', { class: 'chat-level', text: t('poz. {level}', { level: message.level }) }),
         // A message that tags the player: "@" in gold, read out as words.
@@ -1336,6 +1337,8 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
       messages.shift();
       list.firstElementChild?.remove();
     }
+    // A guild's new crest shows by its older messages too (crest.js).
+    if (known.size > 0) for (const [tag, crest] of new Map(added.map((message) => [message.guildTag, message.guildCrest]))) if (tag) recrest(tag, crest);
     if (follow) toBottom();
     following = following || follow;
     if (talk) privateRead(talk.id, messages.at(-1).id);

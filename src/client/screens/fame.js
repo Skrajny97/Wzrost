@@ -17,7 +17,7 @@ import { CLASS_ICONS, SYSTEM_POINTS_ICON } from '../icons.js';
 import { openProfile } from '../profile.js';
 import { playSound } from '../sound.js';
 import { call, serverNow } from '../state.js';
-import { foldPart, framedName, guildTag, howItWorks, toast, withButton } from '../ui.js';
+import { foldPart, framedName, howItWorks, tagAndCrest, toast, withButton } from '../ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 // A number with its noun, the forms from the data in the page's language.
@@ -99,7 +99,7 @@ export function mountFame(container, { news = null } = {}) {
           }),
           row.nameColor,
         ),
-        guildTag(row.guildTag),
+        tagAndCrest(row.guildTag, row.guildCrest),
         row.role && h('span', { class: `chat-role chat-role--${row.role}`, text: `(${row.role})` }),
       ),
     );

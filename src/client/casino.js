@@ -39,7 +39,7 @@ import { inIosApp } from './native-app.js';
 import { openProfile } from './profile.js';
 import { playSound } from './sound.js';
 import { call, serverNow, state } from './state.js';
-import { guildTag, howItWorks, systemPanel, toast, withButton } from './ui.js';
+import { howItWorks, systemPanel, tagAndCrest, toast, withButton } from './ui.js';
 import { itemEntry, stackButton } from './screens/market.js';
 import { mountCards } from './cards.js';
 import { banditMachine } from './bandit-machine.js';
@@ -366,7 +366,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
             'li',
             {},
             h('button', { type: 'button', class: 'name-button', text: player.name, onClick: () => openProfile(player.name) }),
-            player.guildTag && [' ', guildTag(player.guildTag)],
+            player.guildTag && [' ', tagAndCrest(player.guildTag, player.guildCrest)],
             player.multiplier > 1 && [' ', h('span', { class: 'casino-player-multiplier', text: times(player.multiplier) })],
           ),
         ),

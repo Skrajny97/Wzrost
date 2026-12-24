@@ -1050,6 +1050,7 @@ function checkReferences(data) {
   errors.push(...checkGuildStrike(data));
   errors.push(...checkGuildWeek(data));
   errors.push(...checkAchievements(data));
+  errors.push(...checkGuildCrest(data));
   errors.push(...checkGuildWar(data));
   errors.push(...checkWeeks(data, { stats }));
   errors.push(...checkPayments(data));
@@ -1179,6 +1180,29 @@ function checkPayments(data) {
     new Intl.DateTimeFormat('pl-PL', { timeZone });
   } catch {
     errors.push(`payments.json: nieznana strefa czasu ${timeZone}`);
+  }
+  return errors;
+}
+
+// The guilds' crests (guilds.json, crest; 3460–3463): the crest of a guild that
+// has not chosen one is on the lists, every sign has its two pictures, and the
+// page's sheets, made of them by tools/guild-crests.py, have a place for each.
+function checkGuildCrest(data) {
+  const errors = [];
+  const { default: unchosen, signs, colours } = data.guilds.crest;
+  const signIds = uniqueIds(errors, 'guilds (crest signs)', signs);
+  const colourIds = uniqueIds(errors, 'guilds (crest colours)', colours);
+  const [sign, colour] = unchosen.split('-');
+  if (!signIds.has(sign) || !colourIds.has(colour)) errors.push(`guilds.json: domyślnego herbu ${unchosen} nie ma na listach znaków i kolorów`);
+  for (const id of signIds) for (const file of [`${id}.png`, `small/${id}.png`]) if (!existsSync(new URL(`../art/references/crests/${file}`, import.meta.url))) errors.push(`guilds.json: znak herbu ${id} nie ma obrazka art/references/crests/${file}`);
+  const wanted = {
+    small: [signs.length * 23, colours.length * 24],
+    cloths: [colours.length * 84, 45],
+    signs: [signs.length * 84, (1 + colours.filter((colour) => colour.dark).length) * 45],
+  };
+  for (const [sheet, [width, height]] of Object.entries(wanted)) {
+    const size = pngSize(`art/crests/${sheet}.png`);
+    if (size?.width !== width || size?.height !== height) errors.push(`guilds.json: arkusz herbów src/client/art/crests/${sheet}.png nie pasuje do list znaków i kolorów. Uruchom python3 tools/guild-crests.py`);
   }
   return errors;
 }
