@@ -19,6 +19,8 @@ import { varsOf } from '../tools/legal-pages.mjs';
 
 const CLIENT = fileURLToPath(new URL('../src/client', import.meta.url));
 const OFF = { BROTHERHOODS: '' };
+// Whether the game itself has the module (wrangler.jsonc): the app gets it with the players.
+const IN_THE_GAME = varsOf().BROTHERHOODS === 'on';
 const app = iosClient('1.2.3 (abc)', OFF);
 const read = (path) => readFileSync(join(CLIENT, path), 'utf8');
 
@@ -89,8 +91,7 @@ test('with the module on, the app has the browser’s code whole, but for the ma
   assert.equal(on.files.get('/screens/brotherhoods.js'), read('/screens/brotherhoods.js'));
   assert.equal(on.files.get('/app.js'), read('/app.js'));
   assert.ok('/art/brotherhoods/hunting-ground.png' in on.manifest.media);
-  // Off in the game: when that changes, the app gets it with the players.
-  assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), ['Bractwa']);
+  assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), IN_THE_GAME ? [] : ['Bractwa']);
 });
 
 test('a page that starts its joined files starts the sources one by one in the app, without those files', () => {
@@ -133,6 +134,6 @@ describe('the app’s package', () => {
     assert.deepEqual(files.filter((path) => !media.includes(path)).sort(), [...Object.keys(manifest.code), '/client-manifest.json'].sort());
     assert.ok(media.length > 500 && media.every((path) => path in manifest.media));
     for (const [path, sum] of Object.entries(manifest.code)) assert.equal(createHash('sha256').update(readFileSync(join(folder, path))).digest('hex'), sum, path);
-    assert.deepEqual(files.filter((path) => /\.(js|css|html|json)$/.test(path)).flatMap((path) => named(readFileSync(join(folder, path), 'utf8')).map((name) => `${path}:${name}`)), []);
+    if (!IN_THE_GAME) assert.deepEqual(files.filter((path) => /\.(js|css|html|json)$/.test(path)).flatMap((path) => named(readFileSync(join(folder, path), 'utf8')).map((name) => `${path}:${name}`)), []);
   });
 });
