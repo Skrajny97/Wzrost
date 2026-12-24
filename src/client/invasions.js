@@ -42,7 +42,7 @@ const portrait = (one, className = '') => h('span', { class: `select-portrait ri
 // Who goes along, small: the middle of the face, not the top of the head.
 function mateFace(mate) {
   const art = mate.kind === 'companion' ? (companionPortrait(mate.classId, mate.appearance, mate.form) ?? icon('person', { size: 16 })) : bust(mate);
-  if (art instanceof HTMLImageElement) art.style.objectPosition = (art.style.objectPosition || '50% 0px').replace(/\S+$/, mate.kind === 'companion' ? '-17px' : '-7px');
+  if (art?.tagName === 'IMG') art.style.objectPosition = (art.style.objectPosition || '50% 0px').replace(/\S+$/, mate.kind === 'companion' ? '-17px' : '-7px');
   return h('span', { class: 'select-portrait rift-mate', title: mate.name }, art);
 }
 // Whose fight or exploration a window is about: its title, then the name
@@ -250,7 +250,6 @@ export function mountInvasions(container, { params = {} } = {}) {
   // the penalty, what a win brings, and the attack.
   function targetSheet(one) {
     const { texts, numbers } = view;
-    const female = state.character?.appearance === 'female';
     const names = one.party.map((mate) => mate.name).join(', ');
     openSheet(
       who(one, one.name, { more: `${one.area.name} · ${say(texts.ends, { time: clock(one.endsAt) })}` }),
@@ -264,7 +263,7 @@ export function mountInvasions(container, { params = {} } = {}) {
       h('p', { class: 'sheet-text', text: one.penalty > 0 ? say(texts.penaltyText, { penalty: one.penalty }) : texts.noPenaltyText }),
       h('h3', { class: 'rift-heading', text: texts.win }),
       h('ul', { class: 'rift-spoils' }, spoil(riftShardArt(32), formatNumber(one.shards), texts.shards), spoil(honorArt(32), formatNumber(one.honor), texts.honor), spoil(goldArt(26), `${numbers.toll}%`, texts.spoils, 'rift-spoil--wide')),
-      h('p', { class: 'muted rift-terms', text: say(female ? texts.termsFemale : texts.terms, { time: clock(one.endsAt) }) }),
+      h('p', { class: 'muted rift-terms', text: say(texts.terms, { time: clock(one.endsAt) }) }),
       view.left > 0 || one.revenge
         ? h('button', {
             type: 'button',
@@ -425,13 +424,23 @@ export function mountInvasions(container, { params = {} } = {}) {
           apply(answer);
         }),
       );
+    // A title is worn like those of the achievements (achievements.js).
+    const wear = (button) =>
+      withButton(button, async () => {
+        await call('POST', '/api/achievements/title', { id: good.id });
+        closeSheet();
+        toast(t('Tytuł: „{title}”', { title: good.name }));
+        load();
+      });
     const block = good.soon ? texts.soon : honor < good.honor ? say(texts.fromHonor, { honor: good.honor }) : shards < good.shards ? say(texts.missing, { count: good.shards - shards }) : null;
     openSheet(
       h('div', { class: 'rift-good-large' }, h('span', { class: 'rift-good-art' }, GOOD_ART[good.kind]?.())),
       h('h2', { class: 'sheet-title', text: good.name }),
       h('p', { class: 'sheet-text', text: good.description }),
       good.owned
-        ? h('p', { class: 'rift-note', text: texts.owned })
+        ? good.kind === 'title' && !good.worn
+          ? h('button', { type: 'button', class: 'button button--world', text: t('Noś ten tytuł'), onClick: (event) => wear(event.currentTarget) })
+          : h('p', { class: 'rift-note', text: good.worn ? t('Nosisz ten tytuł') : texts.owned })
         : [h('button', { type: 'button', class: 'button button--system rift-buy', disabled: Boolean(block), onClick: (event) => buy(event.currentTarget) }, h('span', { text: texts.buy }), riftShardArt(20), h('span', { text: formatNumber(good.shards) })), block && h('p', { class: 'muted rift-note', text: block })],
     );
   }

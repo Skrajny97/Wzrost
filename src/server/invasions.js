@@ -15,7 +15,7 @@
 // the explorer's report (hunts.js) or a look at the module. The explorer's
 // part comes with its report, the Najeźdźca's waits here for „Odbierz”.
 
-import { areaFor, classNameOf, companionFormId, gearKey, materialView, questPeriod } from '../engine/index.js';
+import { areaFor, classNameOf, companionFormId, defenderFight, gearKey, materialView, questPeriod } from '../engine/index.js';
 import {
   explorerPower,
   honorRank,
@@ -197,17 +197,19 @@ async function settleEnded(db, now, { of = null, most = 20 } = {}) {
     )
     .bind(now, ...(of ? [of, of] : []), most)
     .all();
-  for (const { hunt, ...invasion } of results) {
-    const player = await loadCharacter(db, invasion.target_id);
-    if (!player) continue;
-    try {
-      await db.batch(settleStatements(db, invasion, outcomeOf(invasion, player, hunt && JSON.parse(hunt)), now));
-    } catch (failure) {
-      // Settled meanwhile by the report or a look.
-      if (!raced(failure)) throw failure;
-    }
-  }
-  return results.length;
+  // Side by side: each asks for its own explorer and writes its own row.
+  await Promise.all(
+    results.map(async ({ hunt, ...invasion }) => {
+      const player = await loadCharacter(db, invasion.target_id);
+      if (!player) return;
+      try {
+        await db.batch(settleStatements(db, invasion, outcomeOf(invasion, player, hunt && JSON.parse(hunt)), now));
+      } catch (failure) {
+        // Settled meanwhile by the report or a look.
+        if (!raced(failure)) throw failure;
+      }
+    }),
+  );
 }
 
 // The cron's part (index.js): the last fights due this minute, and at the
@@ -249,10 +251,10 @@ export function invasionClaim(db, row, player, hunt, now) {
       const at = report.minutes * 60000;
       report.fights.push({ t: at, invasion: true, elite: false, champion: false, tough: false, won, hpBefore: fight.hpBefore, hpAfter: fight.hpAfter, xp: 0, gold: 0, materials: [], chests: 0, allies: fight.allies, enemies: fight.enemies, events: fight.events });
       report.keyFight = { index: report.fights.length - 1 };
-      const said = filled(texts().entry, { name, className: classOf(look), level });
-      report.entries.push({ t: at, type: 'fight', fight: report.fights.length - 1, text: `${said} ${won ? texts().entryWon : texts().entryLost}` });
+      const words = texts();
+      const entry = filled(words.entry, { name, className: classOf(look), level });
+      report.entries.push({ t: at, type: 'fight', fight: report.fights.length - 1, text: `${entry} ${won ? words.entryWon : words.entryLost}` });
       // Its words come with it, as the report's other parts have theirs.
-      const said_ = texts();
       const penalty = percent(invaderPenalty(row.ratio, content()));
       report.invasion = {
         won,
@@ -260,14 +262,14 @@ export function invasionClaim(db, row, player, hunt, now) {
         invader: { name, level, className: classOf(look), ...look },
         ...prizeView(prize, won),
         texts: {
-          title: won ? said_.wonDefence : said_.lostDefence,
-          text: filled(won ? said_.wonDefenceText : said_.lostDefenceText, { name, toll: percent(rules().toll) }),
-          penalty: penalty > 0 ? filled(said_.withPenalty, { penalty }) : null,
-          prize: won ? said_.chest : said_.taken,
-          revenge: won ? null : filled(said_.revengeReport, { hours: rules().limits.revengeHours }),
-          shards: said_.shards,
-          honor: said_.honor,
-          watch: said_.watch,
+          title: won ? words.wonDefence : words.lostDefence,
+          text: filled(won ? words.wonDefenceText : words.lostDefenceText, { name, toll: percent(rules().toll) }),
+          penalty: penalty > 0 ? filled(words.withPenalty, { penalty }) : null,
+          prize: won ? words.chest : words.taken,
+          revenge: won || row.revenge ? null : filled(words.revengeReport, { hours: rules().limits.revengeHours }),
+          shards: words.shards,
+          honor: words.honor,
+          watch: words.watch,
         },
       };
     },
@@ -302,10 +304,9 @@ function prizeView(prize, won) {
 // The rows behind the page, in one batch: the character's Szczelina with the
 // invasions of its day, the explorations it could invade, its own invasions
 // under way and its last results.
-async function read(db, player, now) {
-  const { row } = player;
+async function read(db, row, now) {
   const { from, to } = invasionBand(row.level, content());
-  const { target, limits } = rules();
+  const { limits } = rules();
   const day = today(now).key;
   const counted = (whose) => `(SELECT COUNT(*) FROM invasions d WHERE d.${whose} AND d.day = ? AND d.revenge = 0 AND COALESCE(d.winner, '') <> 'none')`;
   const [rift, trips, own] = await db.batch([
@@ -326,7 +327,7 @@ async function read(db, player, now) {
       )
       .bind(row.id, row.id, row.id, HISTORY + limits.made * 2),
   ]);
-  return { rift: rift.results[0], trips: trips.results, own: own.results, target };
+  return { rift: rift.results[0], trips: trips.results, own: own.results };
 }
 // How many past fights the page keeps in view.
 const HISTORY = 10;
@@ -337,13 +338,15 @@ const MOST_READ = 60;
 // `row` may invade by the rules of the day: under way for a while yet, of
 // another account, outside its guild, with nobody blocked between the two,
 // not invaded yet, the explorer below its day's limit and the two not met
-// today; or a rewanż's, outside the limits. `where` picks among them.
+// today; or a rewanż's, outside the limits: one for a lost defence, and none
+// for a lost rewanż, so two characters cannot trade wins without end. `where`
+// picks among them.
 function tripsStatement(db, row, now, { where, binds }) {
   const { target, limits } = rules();
   const day = today(now).key;
   const guilds = 'SELECT 1 FROM guild_members g JOIN guild_members m ON m.guild_id = g.guild_id WHERE g.character_id = ? AND m.character_id = t.character_id';
   const blocks = 'SELECT 1 FROM chat_blocks b WHERE (b.user_id = ? AND b.blocked_id = c.user_id) OR (b.user_id = c.user_id AND b.blocked_id = ?)';
-  const revenge = `EXISTS (SELECT 1 FROM invasions l WHERE l.target_id = ? AND l.invader_id = t.character_id AND l.winner = 'invader' AND l.settled_at >= ?
+  const revenge = `EXISTS (SELECT 1 FROM invasions l WHERE l.target_id = ? AND l.invader_id = t.character_id AND l.winner = 'invader' AND l.revenge = 0 AND l.settled_at >= ?
     AND NOT EXISTS (SELECT 1 FROM invasions w WHERE w.target_id = t.character_id AND w.invader_id = l.target_id AND w.revenge = 1 AND w.created_at > l.settled_at AND COALESCE(w.winner, '') <> 'none'))`;
   return db
     .prepare(
@@ -388,8 +391,9 @@ function targetView(trip, power, level) {
   };
 }
 
-// A past or coming fight of the character from its own side.
-function fightView(one, characterId) {
+// A past or coming fight of the character from its own side; `avenged`:
+// whether it has already taken its rewanż for it.
+function fightView(one, characterId, avenged) {
   const invading = one.invader_id === characterId;
   const won = one.winner === (invading ? 'invader' : 'target');
   const prize = JSON.parse(one.prize ?? 'null');
@@ -408,7 +412,7 @@ function fightView(one, characterId) {
     // The Najeźdźca's spoils wait for „Odbierz”; whoever lost has seen it
     // once the page showed it.
     waiting: invading && one.settled_at !== null && one.invader_done_at === null,
-    ...(!invading && !won && one.winner !== 'none' && one.settled_at && { revengeUntil: one.settled_at + rules().limits.revengeHours * HOUR }),
+    ...(!invading && one.winner === 'invader' && !one.revenge && !avenged && { revengeUntil: one.settled_at + rules().limits.revengeHours * HOUR }),
   };
 }
 
@@ -429,14 +433,15 @@ function shopView(rift, row) {
 // A rank's or a title's name in the character's form.
 const named = (name, appearance) => (Array.isArray(name) ? name[appearance === 'female' ? 1 : 0] : name);
 
-// GET /api/invasions' answer.
-async function view(db, player, now) {
+// GET /api/invasions' answer, from the module's rows and the character.
+function view({ rift, trips, own }, player) {
   const { row } = player;
-  const { rift, trips, own, target } = await read(db, player, now);
+  const { target } = rules();
   const power = invasionPower(fighterOf(player), content());
   const targets = rift.open === 1 ? trips.map((trip) => targetView(trip, power, row.level)) : [];
   const within = targets.filter((one) => !one.reach).sort((a, b) => Number(b.revenge) - Number(a.revenge) || b.chance - a.chance || a.endsAt - b.endsAt);
-  const fights = own.map((one) => fightView(one, row.id));
+  const taken = own.filter((one) => one.invader_id === row.id && one.revenge && one.winner !== 'none');
+  const fights = own.map((one) => fightView(one, row.id, taken.some((later) => later.target_id === one.invader_id && later.created_at > one.settled_at)));
   const honor = rift.honor ?? 0;
   const { rank, next, share } = honorRank(honor, content());
   const { limits, price, toll } = rules();
@@ -455,7 +460,7 @@ async function view(db, player, now) {
     targets: within.slice(0, target.shown).map(({ ratio: _, reach: __, ...one }) => one),
     beyond: targets.length - within.length,
     underway: fights.filter((one) => one.result === 'coming').sort((a, b) => a.at - b.at),
-    history: fights.filter((one) => one.result !== 'coming').slice(0, HISTORY),
+    history: fights.filter((one) => one.result !== 'coming').sort((a, b) => b.at - a.at).slice(0, HISTORY),
     shop: shopView(rift, row),
     numbers: { toll: percent(toll), share: percent(target.levelShare), made: limits.made, received: limits.received, hours: limits.revengeHours },
     texts: texts(),
@@ -469,24 +474,30 @@ export async function invasionNews(db, characterId) {
   return (await db.prepare('SELECT COUNT(*) AS count FROM invasions WHERE invader_id = ? AND settled_at IS NOT NULL AND invader_done_at IS NULL').bind(characterId).first()).count;
 }
 
-// The page's answer, with the results that bring nothing to take marked as
-// seen, so their dot goes out.
-async function answer(db, player, now, extra = {}) {
-  const invasions = await view(db, player, now);
+// The page's answer for the character of `row`: `player`, it as it is, or a
+// promise of it read again after an action, waited for beside the module's
+// rows. The results that bring nothing to take are marked as seen, so their
+// dot goes out. `extra(player)`: what else the answer has.
+async function answer(db, row, player, now, extra = () => ({})) {
+  let [rows, loaded] = await Promise.all([read(db, row, now), player]);
+  // A last fight nobody has settled yet, before the cron comes.
+  if (rows.own.some((one) => one.settled_at === null && (one.ends_at === null || one.ends_at <= now))) {
+    await settleEnded(db, now, { of: row.id });
+    rows = await read(db, row, now);
+  }
+  const invasions = view(rows, loaded);
   const seen = invasions.history.filter((one) => one.waiting && one.result !== 'won').map((one) => one.id);
   if (seen.length > 0) await db.prepare('UPDATE invasions SET invader_done_at = ? WHERE id IN (SELECT value FROM json_each(?))').bind(now, JSON.stringify(seen)).run();
-  return json({ invasions, invasionNews: invasions.history.filter((one) => one.waiting && one.result === 'won').length, ...extra });
+  return json({ invasions, invasionNews: invasions.history.filter((one) => one.waiting && one.result === 'won').length, ...extra(loaded) });
 }
 
 // ---- The routes ----
 
-// GET /api/invasions: the module, its ended fights settled first.
+// GET /api/invasions: the module.
 export async function getInvasions(context) {
   const { player } = await requirePlayer(context);
   requireInvasions(player.row);
-  const db = context.env.DB;
-  await settleEnded(db, context.now, { of: player.row.id });
-  return answer(db, player, context.now);
+  return answer(context.env.DB, player.row, player, context.now);
 }
 
 // POST /api/invasions/gate { open }: the Szczelina opened or left shut. The
@@ -501,9 +512,9 @@ export async function setRift(context) {
   if (typeof open !== 'boolean') throw new ApiError(400, 'invalid_choice', 'Wybierz, czy Szczelina ma być otwarta.');
   const db = context.env.DB;
   const now = context.now;
-  const said = { text: open ? texts().opened : texts().shut };
+  const text = open ? texts().opened : texts().shut;
   const made = await db.prepare('INSERT INTO rifts (character_id, open, chosen_at) VALUES (?, ?, ?) ON CONFLICT (character_id) DO NOTHING').bind(row.id, open ? 1 : 0, now).run();
-  if (made.meta.changes === 1) return answer(db, player, now, said);
+  if (made.meta.changes === 1) return answer(db, row, player, now, () => ({ text }));
   const { price } = rules();
   if (player.activity?.kind === 'hunt') throw error(409, 'gateBusy');
   if (row.system_points < price) throw error(409, 'pointsError');
@@ -522,8 +533,7 @@ export async function setRift(context) {
     ],
     () => error(409, 'gateBusy'),
   );
-  const after = await loadPlayer(db, session.userId);
-  return answer(db, after, now, { ...said, character: characterView(after, now) });
+  return answer(db, row, loadPlayer(db, session.userId), now, (after) => ({ text, character: characterView(after, now) }));
 }
 
 // POST /api/invasions/attack { id }: the exploration under way of the
@@ -572,7 +582,7 @@ export async function invade(context) {
     if (/UNIQUE/i.test(String(failure?.message))) throw error(409, 'takenError');
     throw failure;
   }
-  return answer(db, player, now, { attacked: { id, endsAt: trip.ends_at } });
+  return answer(db, row, player, now, () => ({ attacked: { id, endsAt: trip.ends_at } }));
 }
 
 // POST /api/invasions/claim { id }: the spoils of one of the character's won
@@ -599,23 +609,23 @@ export async function claimInvasion(context) {
     ],
     () => error(409, 'nothingError'),
   );
-  const after = await loadPlayer(db, session.userId);
-  return answer(db, after, now, { claimed: { id, ...prizeView(prize, true) }, text: texts().claimed, character: characterView(after, now) });
+  return answer(db, row, loadPlayer(db, session.userId), now, (after) => ({ claimed: { id, ...prizeView(prize, true) }, text: texts().claimed, character: characterView(after, now) }));
 }
 
 // GET /api/invasions/fights/:id: the last fight of one of the character's
-// invasions or defences, for its playback, the explorer's side at the
-// bottom; of a defence once its report is claimed.
+// invasions or defences, for its playback, its own side at the bottom
+// (defenderFight); of a defence once its report is claimed.
 export async function getInvasionFight(context) {
   const { player } = await requirePlayer(context);
   requireInvasions(player.row);
   const id = Number(context.params.id);
   const { row } = player;
   const found = Number.isSafeInteger(id)
-    ? await context.env.DB.prepare('SELECT fight FROM invasions WHERE id = ? AND settled_at IS NOT NULL AND (invader_id = ? OR (target_id = ? AND target_done_at IS NOT NULL))').bind(id, row.id, row.id).first()
+    ? await context.env.DB.prepare('SELECT invader_id, fight FROM invasions WHERE id = ? AND settled_at IS NOT NULL AND (invader_id = ? OR (target_id = ? AND target_done_at IS NOT NULL))').bind(id, row.id, row.id).first()
     : null;
   if (!found?.fight) throw new ApiError(404, 'no_replay', 'Tej walki nie ma już w zapisie.');
-  return json({ fight: JSON.parse(found.fight) });
+  const fight = JSON.parse(found.fight);
+  return json({ fight: found.invader_id === row.id ? defenderFight(fight) : fight });
 }
 
 // POST /api/invasions/buy { id }: a reward for the Odłamki Szczeliny, once,
@@ -639,8 +649,7 @@ export async function buyRiftGood(context) {
     ],
     () => error(409, 'shopError'),
   );
-  const after = await loadPlayer(db, session.userId);
-  return answer(db, after, now, { text: filled(texts().bought, { name: named(good.name, row.appearance) }), character: characterView(after, now) });
+  return answer(db, row, loadPlayer(db, session.userId), now, (after) => ({ text: filled(texts().bought, { name: named(good.name, row.appearance) }), character: characterView(after, now) }));
 }
 
 // ---- On the phone ----

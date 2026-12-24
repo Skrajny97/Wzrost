@@ -34,6 +34,8 @@ import {
   sidePower,
   withToll,
 } from '../src/engine/invasions.js';
+import { readFeatures } from '../src/server/features.js';
+import { invasionNotices } from '../src/server/invasions.js';
 import { companionsOf, playerOf } from '../tools/difficulty-sim.mjs';
 import { season, trials } from '../tools/invasions-sim.mjs';
 import { content } from './helpers/content.js';
@@ -55,6 +57,7 @@ const hunt = (shares, more = {}) => ({
   gold: 5000,
   materials: { 'material:legendary': 1, 'material:common': 5, 'material:rare': 6 },
   potionsUsed: {},
+  fights: [],
   companions: shares.slice(1).map((share, index) => ({ id: `c${index}`, hpEnd: Math.round(1000 * share), maxHp: 1000, fainted: share === 0 })),
   ...more,
 });
@@ -356,7 +359,7 @@ describe('through the API', () => {
     const [target] = (await look(ala)).targets;
     assert.deepEqual([target.id, target.name, target.level, target.party, target.revenge], [bolek.id, 'Bolek', 60, [], false]);
     assert.ok(target.chance > 5 && target.chance < 60);
-    assert.ok(['low', 'moderate', 'high'].includes(target.threat));
+    assert.equal(target.threat, invasionThreat(target.chance / 100, content));
     assert.equal(target.endsAt, NOON + HOUR);
     assert.ok(target.area.name);
     // Nothing of what the exploration will bring or how it ends.
@@ -365,7 +368,7 @@ describe('through the API', () => {
     await run('UPDATE rift_trips SET level = 20');
     assert.equal((await look(ala)).targets.length, 0);
     await run('UPDATE rift_trips SET level = 60');
-    await run("INSERT INTO guilds (id, name, name_key, tag, leader_id, created_at) VALUES (5, 'Dąb', 'dąb', 'DB', ?, 1)", ala.id);
+    await run("INSERT INTO guilds (id, name, name_key, tag, created_at) VALUES (5, 'Dąb', 'dąb', 'DB', 1)");
     for (const who of [ala, bolek]) await run("INSERT INTO guild_members (character_id, guild_id, role, joined_at) VALUES (?, 5, 'member', 2)", who.id);
     assert.equal((await look(ala)).targets.length, 0);
     await run('DELETE FROM guild_members');
@@ -427,7 +430,9 @@ describe('through the API', () => {
     const [won] = (await look(ala, NOON + HOUR + 2000)).history;
     assert.deepEqual([won.side, won.result, won.waiting, won.gold], ['invader', 'won', true, 300]);
     const fight = await call('GET', `/api/invasions/fights/${won.id}`, { cookie: ala.cookie, now: NOON + HOUR + 2000 });
-    assert.equal(fight.data.fight.won, false);
+    // The Najeźdźca watches it from its own side.
+    assert.equal(fight.data.fight.won, true);
+    assert.deepEqual([fight.data.fight.allies.map((one) => one.name), fight.data.fight.enemies.map((one) => one.name)], [['Ala'], ['Bolek']]);
     assert.equal((await call('GET', `/api/invasions/fights/${won.id}`, { cookie: cela.cookie, now: NOON + HOUR + 2000 })).status, 404);
     const mine = (await first('SELECT gold FROM characters WHERE id = ?', ala.id)).gold;
     const take = () => call('POST', '/api/invasions/claim', { cookie: ala.cookie, body: { id: won.id }, now: NOON + HOUR + 3000 });
@@ -461,6 +466,56 @@ describe('through the API', () => {
     assert.deepEqual([lost.history[0].result, lost.history[0].waiting, lost.shards], ['lost', true, 0]);
     assert.equal((await look(ala, NOON + 2 * HOUR)).history[0].waiting, false);
     assert.equal((await call('POST', '/api/invasions/claim', { cookie: ala.cookie, body: { id: lost.history[0].id }, now: NOON + 2 * HOUR })).status, 409);
+  });
+
+  test('the echoes of a Przymierze stand beside the explorer in the last fight', async () => {
+    for (const who of [ala, bolek]) await gate(who, true);
+    const cela = await player('najcela', 'Cela', 'cleric', 60);
+    const invited = await call('POST', '/api/party/invite', { cookie: bolek.cookie, body: { name: 'Cela' }, now: NOON });
+    assert.equal(invited.status, 200, JSON.stringify(invited.data));
+    assert.equal((await call('POST', '/api/party/accept', { cookie: cela.cookie, body: { partyId: invited.data.party.id }, now: NOON })).status, 200);
+    const alone = invasionPower(fighter('archer', 60), content);
+    const area = content.areas.filter((one) => one.maxLevel <= 52).at(-1);
+    const went = await call('POST', '/api/party/hunt', { cookie: bolek.cookie, body: { areaId: area.id, minutes: 60 }, now: NOON });
+    assert.equal(went.status, 201, JSON.stringify(went.data));
+    // Only the explorer's own trip is on the list, stronger by its echo.
+    const trips = (await (await db()).prepare('SELECT character_id, power, party FROM rift_trips').all()).results;
+    assert.deepEqual(trips.map((one) => [one.character_id, JSON.parse(one.party).map((mate) => [mate.kind, mate.name, mate.classId])]), [[bolek.id, [['echo', 'Cela', 'cleric']]]]);
+    assert.ok(trips[0].power > alone);
+    // Too strong for one alone, perhaps: made one that is within reach.
+    await run('UPDATE rift_trips SET power = ?', Math.round(alone));
+    assert.equal((await attack(ala, bolek)).status, 200);
+    const report = await claim(bolek, NOON + HOUR + 1000);
+    const last = report.fights.at(-1);
+    assert.equal(last.invasion, true);
+    assert.deepEqual([last.allies.map((one) => one.name), last.enemies.map((one) => one.name)], [['Bolek', 'Cela'], ['Ala']]);
+    // Whose echo went has nothing of it.
+    assert.equal(await first('SELECT 1 FROM rifts WHERE character_id = ?', cela.id), null);
+  });
+
+  test('the notices: to the Najeźdźca how it went, to the explorer in place of the end of its exploration, none at night', async () => {
+    readFeatures({ ARENA: 'on', SETTLEMENT: 'on', INVASIONS: 'on' });
+    for (const who of [ala, bolek]) await gate(who, true);
+    await explore(bolek);
+    await attack(ala, bolek);
+    await sure(bolek, 'invader');
+    const at = NOON + HOUR + 30_000;
+    await server.getWorker().scheduled({ cron: '* * * * *', scheduledTime: new Date(at) });
+    // No phone, no notice.
+    assert.equal((await invasionNotices(await db(), at - 60_000, at)).size, 0);
+    const users = {};
+    for (const who of [ala, bolek]) {
+      users[who.name] = (await first('SELECT user_id FROM characters WHERE id = ?', who.id)).user_id;
+      await run("INSERT INTO push_subscriptions (endpoint, user_id, p256dh, auth, created_at) VALUES (?, ?, 'x', 'x', 1)", `https://example.com/${who.name}`, users[who.name]);
+    }
+    const due = await invasionNotices(await db(), at - 60_000, at);
+    const { texts } = rules;
+    assert.deepEqual(due.get(users.Ala), [{ tag: 'invasion', url: '#/najazdy', at, title: texts.pushWonTitle, body: texts.pushWonBody.replace('{name}', 'Bolek') }]);
+    assert.deepEqual(due.get(users.Bolek), [{ tag: 'hunt', url: '#/walka', at, title: texts.pushDefenceLostTitle, body: texts.pushDefenceLostBody }]);
+    // Not twice, and not between eleven in the evening and seven.
+    assert.equal((await invasionNotices(await db(), at, at + 60_000)).size, 0);
+    await run('UPDATE invasions SET settled_at = settled_at + ?', 11 * HOUR);
+    assert.equal((await invasionNotices(await db(), at + 11 * HOUR - 60_000, at + 11 * HOUR)).size, 0);
   });
 
   test('an exploration that ends in a faint has no last fight, and the invasion comes back', async () => {
@@ -509,12 +564,24 @@ describe('through the API', () => {
     // invasions are gone and they have met.
     await claim(others[3], NOON + 2 * HOUR + 40_000);
     await explore(others[3], NOON + 2 * HOUR + 50_000);
-    const revenge = (await look(ala, NOON + 2 * HOUR + 60_000)).targets;
+    const before = await look(ala, NOON + 2 * HOUR + 60_000);
+    assert.equal(before.history.find((one) => one.side === 'target' && one.other.name === 'Franek').revengeUntil, NOON + HOUR + 1000 + 48 * HOUR);
+    const revenge = before.targets;
     assert.deepEqual(revenge.map((one) => [one.name, one.revenge]), [['Franek', true]]);
     const taken = await attack(ala, others[3], NOON + 2 * HOUR + 60_000);
     assert.equal(taken.status, 200, JSON.stringify(taken.data));
     assert.equal(taken.data.invasions.left, 0);
     assert.equal(taken.data.invasions.targets.length, 0);
+    // One rewanż for a lost defence, and none for a lost rewanż.
+    const lostTo = async (who, name, now) => (await look(who, now)).history.find((one) => one.side === 'target' && one.other.name === name);
+    assert.equal((await lostTo(ala, 'Franek', NOON + 2 * HOUR + 70_000)).revengeUntil, undefined);
+    await sure(others[3], 'invader');
+    const avenged = await claim(others[3], NOON + 3 * HOUR + 60_000);
+    assert.deepEqual([avenged.invasion.won, avenged.invasion.texts.revenge], [false, null]);
+    assert.equal((await lostTo(others[3], 'Ala', NOON + 3 * HOUR + 70_000)).revengeUntil, undefined);
+    await claim(ala, NOON + 3 * HOUR + 70_000);
+    await explore(ala, NOON + 3 * HOUR + 80_000);
+    assert.equal((await look(others[3], NOON + 3 * HOUR + 90_000)).targets.some((one) => one.id === ala.id), false);
     // The next day they are all back.
     assert.equal((await look(ala, NOON + 24 * HOUR)).left, 3);
   });

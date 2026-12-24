@@ -313,6 +313,9 @@ test('every sprite on the list has its file at its size, and every class has its
       // (guild-gate.js).
       'gate-chest',
       'gate-nemesis-chest',
+      // The Odłamki Szczeliny and the Honor of Najazdy (invasions.js).
+      'rift-shard',
+      'rift-honor',
       'fir-branch',
       data('orbs').art,
       'rally-horn',
@@ -359,6 +362,7 @@ test('every sprite on the list has its file at its size, and every class has its
     // (pvp-arena.js, #386).
     squares: [
       ...['explore', 'portals', 'towers', 'world-boss', 'cultivation'].filter((id) => id === 'explore' || data('unlocks').some((unlock) => unlock.id === id)).map((id) => `combat-${id}`),
+      ...(data('invasions').shop ? ['combat-invasions'] : []),
       ...['lottery', 'wheel', 'cards', 'bandit'].map((id) => `casino-${id}`),
       ...['play', 'packs', 'deck'].map((id) => `cards-${id}`),
       ...data('community').sections.map((section) => `community-${section.id}`),
@@ -372,6 +376,8 @@ test('every sprite on the list has its file at its size, and every class has its
       ...['growth', 'time', 'scroll', 'evolution', 'time-points', 'chamber'].map((id) => `hermit-${id}`),
     ],
     hermit: ['chamber-room'],
+    // The Szczelina of Najazdy (invasions.js).
+    invasions: ['rift'],
     // The Brama Wypraw's scene, lit and at dusk (guild-gate.js).
     gate: ['scene', 'dusk'],
   };
