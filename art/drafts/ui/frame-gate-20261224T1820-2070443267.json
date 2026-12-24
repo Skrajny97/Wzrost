@@ -1,0 +1,14 @@
+{
+  "id": "frame-gate",
+  "tool": "pixellab generate-image-v2",
+  "description": "an ornate portrait frame shaped as an ancient stone gate of the old Slavs: two thick standing stones of weathered blue grey granite as the left and right posts, one long heavy stone lintel across the top, short curved carved marks and dots glowing bright turquoise running down the middle of both posts, one iron lantern with a bright warm golden flame hanging on a short iron chain in front of the upper part of each post, soft green moss and a few small ferns on the lintel and at the foot of the posts, a low stone threshold along the bottom, the frame fills the whole image edge to edge, a large empty window in the middle for a portrait, no ornaments inside the window, no letters, no wheels, no crosses, no faces, seen flat from the front, pixel art user interface, symmetrical",
+  "style": "src/client/art/cosmetics/frame-guild-banner.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11616502777735392
+  },
+  "images": 4
+}
