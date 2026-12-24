@@ -1,0 +1,14 @@
+{
+  "id": "map-bridge",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, one old humpbacked bridge of pale stone with a single big arch over a dark river, seen from the side and whole in the picture, a piece broken out of the middle of its top so that a jagged gap shows, loose stones in the water below, this one thing is big in the middle and fills most of the square, its outline simple and clear, lit from the front by pale moonlight so that it stands out bright against the dark calm background with strong contrast, so that it is recognised at once even when shown very small in a round medallion, nothing important in the corners, no frame, no ring, no branches around the edges, muted dark palette of greys, wet browns and deep teal, soft light, no text, no border, no people, no animals",
+  "style": "src/client/art/areas/rokita-deep.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "generations",
+    "generations": 10
+  },
+  "images": 4
+}
