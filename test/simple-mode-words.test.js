@@ -16,6 +16,7 @@ const CLIENT = new URL('../src/client/', import.meta.url);
 // By file: how many texts name Moc, and what each waits for.
 const NAMED = {
   'app.js': [1, 'the switch in the Ustawienia, which says what the mode does'],
+  'brotherhood-tale.js': [1, 'simpleMode()'],
   'companion-page.js': [8, 'simpleFor, and "Załóż najlepsze" there only then'],
   'companions.js': [1, 'simpleMode()'],
   'guild-apply.js': [1, 'simpleMode()'],
