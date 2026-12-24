@@ -81,6 +81,14 @@
       "name": "Night of Fireworks",
       "description": "A snowy village at midnight under golden, red and silver fireworks. Only for a firework lit on New Year's Eve or New Year's Day."
     },
+    "stone-warden": {
+      "name": "Familiar: Stone Warden",
+      "description": "A small stone idol with four faces that look to the four corners of the world. On the way it patters along ahead of the character, and in the portrait it stands at its feet. Only from the tenth great chest of the map beyond the Gate."
+    },
+    "simargl-pup": {
+      "name": "Familiar: Young Simargl",
+      "description": "A winged puppy of the guardian of the sacred tree. On the way it runs ahead of the character and lights the road with a lantern, and in the portrait it sits at its feet. Only from the twenty-fifth great chest of the map beyond the Gate."
+    },
     "bg-expedition": {
       "name": "Beyond the Gate",
       "description": "The view from the Expedition Gate at night: a road in the mist and the lights of lanterns on it. Only from the first great chest of the map beyond the Gate."

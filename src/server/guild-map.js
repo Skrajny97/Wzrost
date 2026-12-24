@@ -917,7 +917,7 @@ function mapTexts() {
   const { errors: _, rarities: __, dangers: ___, dangerDoor: ____, ...texts } = words();
   const numbers = { weekend: hourOf(rules().leaves.weekend), noon: hourOf(rules().leaves.noon) };
   const gate = content().guilds.gate.texts;
-  return { ...texts, how: texts.how.map((line) => filled(line, numbers)), hours: filled(texts.hours, { hours: rules().hours }), sundayShut: filled(texts.sundayShut, numbers), opening: { opened: gate.openedTitle, gold: gate.winGold, notInBag: gate.notInBag, gift: texts.giftNew, round: texts.giftRound, title: texts.giftTitleNew } };
+  return { ...texts, how: texts.how.map((line) => filled(line, numbers)), hours: filled(texts.hours, { hours: rules().hours }), sundayShut: filled(texts.sundayShut, numbers), opening: { opened: gate.openedTitle, gold: gate.winGold, notInBag: gate.notInBag, gift: texts.giftNew, gifts: texts.giftNewOf, round: texts.giftRound, title: texts.giftTitleNew } };
 }
 
 // Everything the tab shows: the week's land, day and bands; each place with

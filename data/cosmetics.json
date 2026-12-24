@@ -662,6 +662,34 @@
       }
     },
     {
+      "id": "stone-warden",
+      "switch": "guildMap",
+      "kind": "pet",
+      "name": "Chowaniec: Kamienny Strażnik",
+      "description": "Kamienny posążek o czterech twarzach, które patrzą na cztery strony świata. W drodze drepcze przed postacią, a na portrecie stoi u jej stóp. Tylko z dziesiątej wielkiej skrzyni z mapy za Bramą.",
+      "event": "guildMap",
+      "pet": {
+        "walk": { "file": "art/pets/stone-warden-walk.png", "size": 64, "frames": 8, "fps": 8 },
+        "foot": { "edge": "front", "x": -36, "bottom": -10 },
+        "ride": { "edge": "front", "x": -14, "bottom": -10 },
+        "portrait": { "file": "art/pets/stone-warden-portrait.png", "size": 32, "frames": 8, "fps": 8, "x": 65, "y": 96 }
+      }
+    },
+    {
+      "id": "simargl-pup",
+      "switch": "guildMap",
+      "kind": "pet",
+      "name": "Chowaniec: Młody Simargł",
+      "description": "Skrzydlate szczenię strażnika świętego drzewa. W drodze biegnie przed postacią i przyświeca jej latarenką, a na portrecie siedzi u jej stóp. Tylko z dwudziestej piątej wielkiej skrzyni z mapy za Bramą.",
+      "event": "guildMap",
+      "pet": {
+        "walk": { "file": "art/pets/simargl-pup-walk.png", "size": 64, "frames": 8, "fps": 8 },
+        "foot": { "edge": "front", "x": -36, "bottom": -10 },
+        "ride": { "edge": "front", "x": -14, "bottom": -10 },
+        "portrait": { "file": "art/pets/simargl-pup-portrait.png", "size": 32, "frames": 8, "fps": 8, "x": 65, "y": 97 }
+      }
+    },
+    {
       "id": "snowman",
       "kind": "pet",
       "name": "Chowaniec: Bałwanek",

@@ -12,7 +12,7 @@ import { narratorPage, settled } from './helpers/narrator-page.js';
 
 const page = narratorPage();
 const { texts: own } = JSON.parse(readFileSync(new URL('../data/guilds.json', import.meta.url), 'utf8')).map;
-const texts = { ...own, title: 'Brama Wypraw', hours: '4 h', opening: { opened: 'Skrzynia otwarta', gold: '{gold} złota', notInBag: '', gift: own.giftNew, round: own.giftRound, title: own.giftTitleNew } };
+const texts = { ...own, title: 'Brama Wypraw', hours: '4 h', opening: { opened: 'Skrzynia otwarta', gold: '{gold} złota', notInBag: '', gift: own.giftNew, gifts: own.giftNewOf, round: own.giftRound, title: own.giftTitleNew } };
 const NOW = Date.UTC(2027, 0, 13, 9);
 
 let mountGuildMap;
@@ -293,7 +293,7 @@ test("a great chest of a round number has its card: the number, its item, the or
   await settled();
   const [card] = named(sheet, 'gate-round');
   assert.ok(card, sheet.textContent);
-  for (const words of ['To Twoja 50. wielka skrzynia!', gift.name, 'Nowa ozdoba: Aura Wypraw.', 'Nowy tytuł: Strażniczka Bramy.']) assert.ok(card.textContent.includes(words), card.textContent);
+  for (const words of ['To Twoja 50. wielka skrzynia!', gift.name, 'Aura Wypraw. Założysz ją w Sklepie Systemu.', 'Nowy tytuł: Strażniczka Bramy.']) assert.ok(card.textContent.includes(words), card.textContent);
   assert.ok(!card.textContent.includes(own.name));
   // The chest's own item keeps its place above, once.
   assert.deepEqual(words(sheet, 'gate-item'), [own.name, gift.name]);

@@ -166,6 +166,10 @@ describe('the Sklep Systemu in the engine', () => {
         ['aura-expedition', 'aura', 'Aura Wypraw', undefined, 'guildMap'],
         ['aura-rift', 'aura', 'Aura Szczeliny', undefined, 'invasions'],
         ['aura-sniezyca', 'aura', 'Śnieżyca', undefined, 'winter'],
+        // From its tenth and its twenty-fifth (3455; the author, 24.12.2026: „Daj
+        // pierwszego chowańca tego”, „A jako drugiego Simargła”).
+        ['stone-warden', 'pet', 'Chowaniec: Kamienny Strażnik', undefined, 'guildMap'],
+        ['simargl-pup', 'pet', 'Chowaniec: Młody Simargł', undefined, 'guildMap'],
         ['snowman', 'pet', 'Chowaniec: Bałwanek', undefined, 'wigilia'],
       ],
     );

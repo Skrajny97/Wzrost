@@ -24606,6 +24606,19 @@ p.gmap-sheet-line {
   transform: translate(-20px, 7px);
 }
 
+/* A pet with each of its pixels one of the screen's. */
+.gmap-gift-art--pet {
+  background: radial-gradient(ellipse 62% 40% at 50% 78%, rgba(47, 156, 148, 0.5), transparent 76%), #10150d;
+}
+
+.gmap-gift-art--pet i {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  background-repeat: no-repeat;
+  translate: -50%;
+}
+
 /* On a tile the ring is as small as the tile. */
 .great-tile-art .gmap-gift-art--aura i {
   scale: 0.62;

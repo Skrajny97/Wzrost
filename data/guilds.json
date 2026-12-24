@@ -532,7 +532,12 @@
         "at": [{ "chests": 3, "rarity": "legendary" }],
         "every": [{ "chests": 50, "rarity": "divine" }, { "chests": 10, "rarity": "mythic" }, { "chests": 5, "rarity": "legendary" }]
       },
-      "cosmetics": [{ "chests": 1, "cosmetic": "bg-expedition" }, { "chests": 5, "cosmetic": "aura-expedition" }],
+      "cosmetics": [
+        { "chests": 1, "cosmetic": "bg-expedition" },
+        { "chests": 5, "cosmetic": "aura-expedition" },
+        { "chests": 10, "cosmetic": "stone-warden" },
+        { "chests": 25, "cosmetic": "simargl-pup" }
+      ],
       "titles": [{ "chests": 50, "achievement": "gate-warden" }],
       "stretch": 50
     },
@@ -710,6 +715,13 @@
       },
       "giftTitle": "Tytuł: {title}",
       "giftNew": "Nowa ozdoba: {name}. Założysz ją w Sklepie Systemu.",
+      "giftNewOf": {
+        "background": "Nowe tło: {name}. Założysz je w Sklepie Systemu.",
+        "aura": "{name}. Założysz ją w Sklepie Systemu.",
+        "pet": "{name}. Wybierzesz go w Sklepie Systemu, w zakładce Chowańce.",
+        "frame": "Nowa ramka: {name}. Założysz ją w Sklepie Systemu.",
+        "mountSkin": "Nowy wygląd wierzchowca: {name}. Założysz go w Sklepie Systemu."
+      },
       "giftTitleNew": "Nowy tytuł: {title}. Założysz go w Osiągnięciach.",
       "giftRound": "To Twoja {chests}. wielka skrzynia!",
       "chestFrom": "Skrzynia: {place}",

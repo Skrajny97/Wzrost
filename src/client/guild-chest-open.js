@@ -34,7 +34,7 @@ export function chestSpot(button) {
  * @param {{
  *   line: string, held: { gold: number, timePoints?: number, systemPoints?: number, item?: { id: number } | null, materials: Record<string, any>[], goods?: Record<string, any>[], more?: { id: number }[], gifts?: { id: string, kind: string, name: string }[], round?: { chests: number, item: number | null, titles: string[] } | null },
  *   character: Record<string, any>, empty?: string | null, chest?: import('./gate-chest-fx.js').ChestKind, quiet?: boolean, from?: { left: number, top: number, width: number, height: number } | null,
- *   words?: { opened: string, gold: string, notInBag: string, gift?: string, round?: string, title?: string },
+ *   words?: { opened: string, gold: string, notInBag: string, gift?: string, gifts?: Record<string, string>, round?: string, title?: string },
  * }} chest `line`: which chest it was; `held`: what the server says it held;
  * `character`: as it is with it; `empty`: what to say when it held nothing;
  * `chest`: which one it is drawn as; `quiet`: opened as quietly as an empty
@@ -95,7 +95,7 @@ function roundCard({ round, gifts = [] }, character, words, { nameOf, powerOf })
   const loot = item && chestLoot({ item, materials: [], goods: [] }, words.notInBag);
   const name = item && nameOf(item);
   const rows = [
-    ...gifts.map((gift) => h('p', { class: 'gate-gift' }, cosmeticSwatch(gift, 'gate-gift-art'), h('span', { text: filled(words.gift, { name: gift.name }) }))),
+    ...gifts.map((gift) => h('p', { class: 'gate-gift' }, cosmeticSwatch(gift, 'gate-gift-art'), h('span', { text: filled(words.gifts?.[gift.kind] ?? words.gift, { name: gift.name }) }))),
     ...round.titles.map((title) => h('p', { class: 'gate-gift' }, titleMark('gate-gift-art'), h('span', { text: filled(words.title, { title }) }))),
   ];
   const card = h(

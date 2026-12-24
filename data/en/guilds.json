@@ -449,6 +449,13 @@
       },
       "giftTitle": "Title: {title}",
       "giftNew": "New ornament: {name}. Put it on in the System Shop.",
+      "giftNewOf": {
+        "background": "New background: {name}. Put it on in the System Shop.",
+        "aura": "{name}. Put it on in the System Shop.",
+        "pet": "{name}. Choose it in the System Shop, under Pets.",
+        "frame": "New frame: {name}. Put it on in the System Shop.",
+        "mountSkin": "New look for your mount: {name}. Put it on in the System Shop."
+      },
       "giftTitleNew": "New title: {title}. Put it on in the Achievements.",
       "giftRound": "This is your great chest number {chests}!",
       "chestFrom": "Chest: {place}",
