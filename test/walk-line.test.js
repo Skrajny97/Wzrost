@@ -90,7 +90,9 @@ test('on a computer no mount is over another, and on a phone seen from afar hard
     const seen = width / farView(ratio, scene).scale;
     for (const party of pairs) assert.ok(least(seen, party) >= 12, `${party.join(', ')} on ${width} px, ${ratio}`);
     // Three of the longest at once (the Tygrys, the Smok, the Rumak ze
-    // Szczeliny with its burning tail) come closest.
-    for (const party of threes) assert.ok(least(seen, party) >= (party.some((id) => ['sabertooth', 'dragon', 'rift'].includes(id)) ? -16 : 2), `${party.join(', ')} on ${width} px, ${ratio}: ${least(seen, party)}`);
+    // Szczeliny with its burning tail) come closest. The Niedźwiedź
+    // Przewodnik is long too, but only three of them at once touch.
+    const room = (party) => (party.some((id) => ['sabertooth', 'dragon', 'rift'].includes(id)) ? -16 : party.every((id) => id === 'bear') ? -3 : party.includes('bear') ? 0 : 2);
+    for (const party of threes) assert.ok(least(seen, party) >= room(party), `${party.join(', ')} on ${width} px, ${ratio}: ${least(seen, party)}`);
   }
 });

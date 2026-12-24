@@ -76,6 +76,26 @@ describe("the opening's parts in turn", () => {
     const next = gateChestPlan({ pieces: 3, rarity: 'mythic', quick: true }).item;
     assert.deepEqual([next.rise, next.hang, next.fall], [slow.rise, slow.hang, slow.fall]);
   });
+
+  test('a great chest of a round number has a second act: its card, the item of that number, then the rest one by one', () => {
+    for (const rarity of [null, 'epic', 'divine'])
+      for (const quick of [false, true])
+        for (const round of [{ rarity: 'mythic', rows: 1 }, { rarity: 'divine', rows: 2 }, { rarity: 'legendary' }, { rows: 2 }]) {
+          const first = gateChestPlan({ pieces: 3, rarity, weekly: true, quick });
+          const plan = gateChestPlan({ pieces: 3, rarity, weekly: true, quick, round });
+          const say = JSON.stringify({ rarity, quick, round });
+          // The first act stays as it is, and is over before the second one.
+          assert.deepEqual({ ...plan, round: null, total: first.total }, first, say);
+          assert.ok(plan.round.start > (first.item?.lands ?? first.pieces.at(-1).start), say);
+          assert.equal(Boolean(plan.round.item), Boolean(round.rarity), say);
+          const moments = [plan.round.start, plan.round.start + plan.round.stamp, ...(plan.round.item ? [plan.round.item.start, plan.round.item.lands] : []), ...plan.round.rows, plan.total];
+          moments.forEach((moment, index) => assert.ok(index === 0 || moment >= moments[index - 1], `${say}: ${moments}`));
+          assert.equal(plan.round.rows.length, round.rows ?? 0, say);
+          // Whole for the second chest in a row too, and never over three and a half seconds.
+          assert.ok(plan.total - plan.round.start <= 3500, `${say}: ${plan.total - plan.round.start}`);
+        }
+    assert.equal(gateChestPlan({ pieces: 3 }).round, null);
+  });
 });
 
 describe('the chest large', () => {

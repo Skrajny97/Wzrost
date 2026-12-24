@@ -364,10 +364,10 @@ function tripsStatement(db, row, now, { where, binds }) {
            JOIN rifts r ON r.character_id = t.character_id AND r.open = 1 JOIN characters c ON c.id = t.character_id
          WHERE ${where} AND a.ends_at >= ? AND a.minutes >= ? AND c.${OWN_CHARACTERS} AND c.user_id <> ?
            AND NOT EXISTS (${guilds}) AND NOT EXISTS (${blocks}) AND NOT EXISTS (SELECT 1 FROM invasions x WHERE x.target_id = t.character_id AND x.seed = t.seed)
-         ORDER BY a.ends_at LIMIT ?)
+         ORDER BY ABS(t.level - ?), a.ends_at LIMIT ?)
        WHERE revenge = 1 OR (received < ? AND met = 0)`,
     )
-    .bind(row.id, now - limits.revengeHours * HOUR, day, day, row.id, row.id, ...binds, now + target.secondsLeft * 1000, target.minutes, row.user_id, row.id, row.user_id, row.user_id, MOST_READ, limits.received);
+    .bind(row.id, now - limits.revengeHours * HOUR, day, day, row.id, row.id, ...binds, now + target.secondsLeft * 1000, target.minutes, row.user_id, row.id, row.user_id, row.user_id, row.level, MOST_READ, limits.received);
 }
 
 // One of those explorations as the list and its window show it, for a
@@ -403,7 +403,8 @@ function fightView(one, characterId, avenged) {
   const won = one.winner === (invading ? 'invader' : 'target');
   const prize = JSON.parse(one.prize ?? 'null');
   const kept = invading ? null : JSON.parse(one.invader_look ?? 'null');
-  const other = one.name ? { name: one.name, level: one.level, className: className(one), ...lookOf(one) } : { name: one.invader_name, level: one.invader_level, className: classOf(kept), ...kept };
+  // `card`: a character still in the game, whose card the page opens.
+  const other = one.name ? { card: true, name: one.name, level: one.level, className: className(one), ...lookOf(one) } : { name: one.invader_name, level: one.invader_level, className: classOf(kept), ...kept };
   return {
     id: one.id,
     side: invading ? 'invader' : 'target',
@@ -448,12 +449,14 @@ function view({ rift, trips, own }, player) {
   const { target } = rules();
   const power = invasionPower(fighterOf(player), content());
   const targets = rift.open === 1 ? trips.map((trip) => targetView(trip, power, row.level)) : [];
-  const within = targets.filter((one) => !one.reach).sort((a, b) => Number(b.revenge) - Number(a.revenge) || b.chance - a.chance || a.endsAt - b.endsAt);
+  // The best chance first, and of an equal one the nearest in strength, so
+  // the strong leave the weak to those who can reach no one else.
+  const within = targets.filter((one) => !one.reach).sort((a, b) => Number(b.revenge) - Number(a.revenge) || b.chance - a.chance || a.penalty - b.penalty || a.endsAt - b.endsAt);
   const taken = own.filter((one) => one.invader_id === row.id && one.revenge && one.winner !== 'none');
   const fights = own.map((one) => fightView(one, row.id, taken.some((later) => later.target_id === one.invader_id && later.created_at > one.settled_at)));
   const honor = rift.honor ?? 0;
   const { rank, next, share } = honorRank(honor, content());
-  const { limits, price, toll } = rules();
+  const { limits, price, toll, penalty } = rules();
   return {
     open: rift.open === null ? null : rift.open === 1,
     price,
@@ -470,7 +473,7 @@ function view({ rift, trips, own }, player) {
     underway: fights.filter((one) => one.result === 'coming').sort((a, b) => a.at - b.at),
     history: fights.filter((one) => one.result !== 'coming').sort((a, b) => b.at - a.at).slice(0, HISTORY),
     shop: shopView(rift, row),
-    numbers: { toll: percent(toll), ...invasionBand(row.level, content()), made: limits.made, received: limits.received, hours: limits.revengeHours },
+    numbers: { toll: percent(toll), most: percent(penalty.most), ...invasionBand(row.level, content()), made: limits.made, received: limits.received, hours: limits.revengeHours },
     texts: texts(),
   };
 }
@@ -518,7 +521,9 @@ export async function getInvasions(context) {
 }
 
 // POST /api/invasions/gate { open }: the Szczelina opened or left shut. The
-// first choice is free and may be made any time; a change costs `price`
+// first choice is free and may be made any time, and an exploration already
+// under way comes onto the list with it (on the first evening more than a
+// third had set out before their Szczelina opened); a change costs `price`
 // Punkty Systemu and waits for the exploration's report and for the
 // character's invasions under way.
 export async function setRift(context) {
@@ -531,7 +536,15 @@ export async function setRift(context) {
   const now = context.now;
   const text = open ? texts().opened : texts().shut;
   const made = await db.prepare('INSERT INTO rifts (character_id, open, chosen_at) VALUES (?, ?, ?) ON CONFLICT (character_id) DO NOTHING').bind(row.id, open ? 1 : 0, now).run();
-  if (made.meta.changes === 1) return answer(db, row, player, now, () => ({ text }));
+  if (made.meta.changes === 1) {
+    const { activity } = player;
+    if (open && activity?.kind === 'hunt') {
+      const run = await db.prepare('SELECT hunt FROM hunt_runs WHERE character_id = ? AND seed = ?').bind(row.id, activity.seed).first('hunt');
+      const listed = riftTrip(db, player, activity, run && JSON.parse(run));
+      if (listed.length > 0) await db.batch(listed);
+    }
+    return answer(db, row, player, now, () => ({ text }));
+  }
   const { price } = rules();
   if (player.activity?.kind === 'hunt') throw error(409, 'gateBusy');
   if (row.system_points < price) throw error(409, 'pointsError');

@@ -1,6 +1,6 @@
 """The walk of a mount moved like a living thing, pixel by pixel, out of its
 accepted drawing (tools/mount-trots.py, "walk" of a mount's "trot" in
-art/mounts.json): the Turoń and the Bies.
+art/mounts.json): the Turoń, the Bies and the Niedźwiedź Przewodnik.
 
 As the Smok's body (tools/flight-rig.py), the drawing is cut into parts and
 each pixel of a frame asks where in the drawing it comes from. The legs step:
@@ -215,6 +215,9 @@ class Beast:
                 top = np.zeros(own.shape, bool)
                 top[:plan['tops'][name]] = True
                 own = np.where(mask[name] & top, whole, own).astype(np.uint32)
+            # Under a thing that hangs and swings the coat round it goes on.
+            for name in plan.get('lit', ()):
+                own = grown(own, mask[name], 12)
             own = np.where((own == 0) & over & flesh, strands(flesh, plan['fur']['fill']), own).astype(np.uint32)
         self.parts = {'body': Part(grown(own, over & flesh, 26))}
         for name in mask:
@@ -581,7 +584,121 @@ def bies(beast, frame, stride, loop):
     return together(out), seat
 
 
-PLANS = {'turon': (TURON, turon), 'bies': (BIES, bies)}
+# ---- The Niedźwiedź Przewodnik ----
+
+BEAR = {
+    'cut': {
+        'hind_near': [(14, 86), (16, 76), (24, 72), (34, 68), (45, 70), (49, 80), (49, 92), (46, 100), (40, 104), (34, 110), (30, 114), (35, 119), (36, 126), (10, 126), (10, 108), (12, 96)],
+        'fore_near': [(85, 82), (86, 72), (92, 66), (104, 66), (110, 76), (109, 90), (106, 100), (105, 114), (112, 118), (117, 123), (117, 129), (90, 129), (87, 114), (81, 101), (81, 92)],
+        # The saddle with the blanket, the bag, the cloth and the stirrup goes with the rider.
+        'cloth': [(34, 24), (70, 24), (70, 36), (82, 35), (83, 25), (92, 25), (92, 32), (90, 38), (87.5, 44), (87, 53), (86, 53), (86, 76), (77, 77), (77, 78), (72, 78), (72, 77), (50, 76), (50, 69), (38, 69), (34, 64), (34, 49), (37, 47), (34, 42)],
+        'stirrup': [(72, 78), (77, 78), (80, 80), (80, 89), (69, 89), (69, 80)],
+        'lamp_fore': [(85, 46), (96, 46), (96, 69), (84.6, 69), (84.6, 63), (86, 62), (86, 53), (87, 50)],
+        'lamp_hind': [(24, 48), (35, 48), (35, 71), (23.6, 71), (23.6, 64), (25, 63), (25, 55)],
+        # Behind the body the drawing's far legs give way to the near ones in the shade.
+        'old_hind': [(43, 100), (47, 98), (62, 99), (72, 98), (69, 101), (66, 108), (64, 112), (75, 117), (76, 122), (49, 122), (46, 108)],
+        'old_fore': [(105, 101), (106, 96), (110, 90), (118, 84), (126, 78), (133, 77), (132, 84), (130, 92), (128, 100), (127, 111), (132, 116), (140, 119), (140, 124), (114, 124), (110, 112), (107, 104)],
+    },
+    'without': {'old_hind': ['hind_near'], 'old_fore': ['fore_near'], 'cloth': ['lamp_fore', 'lamp_hind'], 'hind_near': ['cloth', 'lamp_hind', 'stirrup'], 'fore_near': ['cloth', 'lamp_fore', 'stirrup']},
+    # Under a lantern that swings the light on the fur goes on.
+    'lit': ['lamp_fore', 'lamp_hind'],
+    'above': ['hind_near', 'fore_near'],
+    'tops': {'hind_near': 84, 'fore_near': 82},
+    'behind': ['old_hind', 'old_fore'],
+    'copies': {'hind_far': ('hind_near', 0.5, 4), 'fore_far': ('fore_near', 0.5, 4)},
+    'flesh': [(20, 52), (34, 42), (60, 40), (88, 34), (100, 28), (112, 28), (124, 32), (134, 60), (134, 74), (126, 80), (118, 86), (108, 92), (84, 94), (50, 97), (46, 94), (30, 92), (18, 84), (17, 66)],
+    'fur': {'fill': [(36, 27, 31), (43, 33, 35), (30, 22, 28), (39, 30, 33)], 'dark': [(28, 21, 26), (38, 29, 32), (18, 14, 20)]},
+    'legs': {
+        'hind_near': ([(33, 72), (38, 92), (20, 108), (26, 122.5)], (33, 72), (27, 122.5), 0.0),
+        'fore_near': ([(97, 72), (93, 95), (97, 113), (105, 125.5)], (97, 72), (102, 125.5), 0.25),
+        'hind_far': ([(33, 72), (38, 92), (20, 108), (26, 122.5)], (45, 71), (40, 119.5), 0.5),
+        'fore_far': ([(97, 72), (93, 95), (97, 113), (105, 125.5)], (112, 70), (118, 122.5), 0.75),
+    },
+    'level': 0.1, 'give': 1.5, 'toes': 9, 'stride': 35, 'lift': 7, 'stand': 0.63, 'curl': 26,
+    'seat': (74, 45),
+}
+
+
+CRESCENT = ('....x....', '..o...o..', '.........', 'x.......x', 'xx.....xx', 'oxx...xxo', '.oxxxxxo.', '...ooo...')
+
+
+def mark(beast, dx, dy, light):
+    """The crescent and its dots, whole pixels, as bright as `light` (0-1)."""
+    out = np.zeros(beast.x.shape, np.uint32)
+    tone = {'x': ((52, 190, 178), (128, 246, 228)), 'o': ((32, 126, 126), (58, 184, 174))}
+    level = round(light * 4) / 4
+    for j, row in enumerate(CRESCENT):
+        for i, key in enumerate(row):
+            if key != '.':
+                r, g, b = (round(low + (high - low) * level) for low, high in zip(*tone[key]))
+                out[76 + j + dy + MARGIN[1], 93 + i + dx + MARGIN[0]] = r << 24 | g << 16 | b << 8 | 255
+    return out
+
+
+def flames(lamp, t):
+    """The flame in a lantern flares and sinks, uneven as a flame is, and never goes out."""
+    red, green, blue = [(lamp >> s & 255).astype(float) for s in (24, 16, 8)]
+    lit = (lamp != 0) & (red > 190) & (green > 90) & (red - blue > 60)
+    level = 0.5 + 0.3 * wave(2 * t, 0.15) + 0.2 * wave(5 * t, 0.4)
+    level = round(min(1.0, max(0.0, level)) * 4) / 4
+    dim, bright = 0.86, 1.1
+    scale = dim + (bright - dim) * level
+    warm = [np.minimum(255, np.round(c * scale + add * level)).astype(np.uint32) for c, add in ((red, 6), (green, 14), (blue, 10))]
+    return np.where(lit, warm[0] << 24 | warm[1] << 16 | warm[2] << 8 | 255, lamp).astype(np.uint32)
+
+
+def bear(beast, frame, stride, loop):
+    plan, t, u = beast.plan, frame / stride, frame / loop
+    # A wide rolling walk: the shoulders and the rump sink in turn.
+    whole = 1.5 * math.cos(4 * math.pi * (t - 0.18))
+    front = whole + 1.6 * math.cos(4 * math.pi * (t - 0.07)) + 0.8 * wave(t, 0.12)
+    rear = whole + 1.5 * math.cos(4 * math.pi * (t - 0.32)) - 0.6 * wave(t, 0.12)
+    height = lambda x: rear + (front - rear) * np.clip((np.asarray(x, float) - 34) / 64, -0.4, 1.4)
+    breath = 0.5 + 0.5 * wave(u * 3, 0.1)
+    # Once in the loop it lowers its nose to the road, as one who follows a trail.
+    scent = base.bump(frame, loop * 0.42, loop * 0.76, 0.4)
+    nod = 2.2 * wave(2 * t, 0.22) + 1.6 * wave(u, 0.6) + 7.0 * scent
+    pivot = (112, 52)
+    legs = {}
+    for name, (points, hip, middle, moment) in plan['legs'].items():
+        ahead, up, foot = step(t - moment, plan['stride'], plan['lift'], plan['stand'], plan['curl'])
+        near = name.endswith('near')
+        down = float(height(hip[0]))
+        lead = 0.45 * down - plan['give']
+        hip = (hip[0], hip[1] + down - lead)
+        leg = Leg(points, soft=12, root={'hind_near': 16, 'fore_near': 18}.get(name, 14))
+        legs[name] = beast.hung(name, leg, *leg.stand(hip, footfall(plan, middle, ahead, up, foot), foot, lead))
+        if name == 'fore_near':
+            blade = math.cos(2 * math.pi * (t - moment - plan['stand'] / 2))
+
+    def body(x, y):
+        dx, dy = np.zeros_like(x), height(x)
+        w = smooth(x, 104, 128) * (1 - smooth(y, 74, 92))
+        hx, hy = turn((x, y), pivot, nod)
+        dx, dy = dx + (hx - x) * w, dy + (hy - y) * w
+        # The hump rises over the shoulder that carries the weight; the breath in the flank.
+        dy = dy - 1.7 * blade * np.exp(-((x - 102) / 13) ** 2 - ((y - 36) / 15) ** 2)
+        dy = dy + (0.7 + 0.7 * wave(t, 0.4)) * smooth(y, 70, 94) * smooth(x, 48, 60) * (1 - smooth(x, 78, 88))
+        dy = dy + 0.8 * breath * smooth(y, 80, 96) * smooth(x, 48, 60) * (1 - smooth(x, 78, 88))
+        # The long fur under the belly and on the throat.
+        dx = dx + smooth(y, 86, 98) * smooth(x, 44, 52) * (1 - smooth(x, 82, 90)) * 1.4 * np.sin(2 * np.pi * (2 * t - 0.3 - x * 0.012))
+        return dx, dy
+
+    out = [legs['hind_far'], legs['fore_far'], beast.bent('body', body), legs['hind_near'], legs['fore_near']]
+    lower = sunk(plan, height)
+    # All of the saddle by whole pixels, the stirrup under it a little behind.
+    out.append(beast.stiff('stirrup', (round(1.2 * wave(2 * t, 0.36)), lower, 0, (74, 78))))
+    out.append(beast.stiff('cloth', (0, lower, 0, (74, 45))))
+    for name, hook, lag in (('lamp_hind', (29.5, 48), 0.44), ('lamp_fore', (90.5, 46), 0.4)):
+        out.append(flames(beast.stiff(name, (0, lower, 5 * wave(2 * t, lag), hook)), t + lag))
+    # The crescent on its shoulder, never bent, its light rising and sinking
+    # with the breath; and the flames in the lanterns.
+    dx, dy = body(np.array([[97.0]]), np.array([[80.0]]))
+    out.append(mark(beast, round(float(dx[0, 0])), round(float(dy[0, 0])), 0.5 + 0.5 * wave(2 * t, 0.1)))
+    return together(out), (plan['seat'][0], plan['seat'][1] + lower)
+
+
+PLANS = {'turon': (TURON, turon), 'bies': (BIES, bies), 'bear': (BEAR, bear)}
 
 
 def frames(rule, image):

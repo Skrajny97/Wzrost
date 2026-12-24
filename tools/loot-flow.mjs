@@ -378,7 +378,8 @@ function mapPieces(into, player, { pieces, fine }, content) {
 
 // The Mapa za Bramą (guild-map.js): a week as tools/guild-map-sim.mjs plays
 // it (assumptions.map): the chests of the places a player wins, the second
-// ones, and the part of the great chest its guild gets on average.
+// ones, the part of the great chest its guild gets on average, and the items
+// for the numbers of its great chests, one a week.
 function guildMap(player, assumptions, content) {
   const source = empty();
   if (!content.guilds.map || !assumptions.map) return {};
@@ -388,7 +389,15 @@ function guildMap(player, assumptions, content) {
     mapPieces(source.materials, player, { pieces: plan.pieces * count, fine: plan.fine * count }, content);
     addOdds(source.items, shares(engine.mapRarities({ level: player.level, great: share !== null }, content)), (plan.itemChance * count) / 7);
   }
-  return { 'guild-map': source };
+  // Beside them, on their own: the items for the numbers of its great chests
+  // (data `gifts`), one chest a week, on average over the first stretch.
+  const gifts = empty();
+  const { stretch } = content.guilds.map.gifts;
+  for (let number = 1; number <= stretch; number += 1) {
+    const { rarity } = engine.greatGifts(number, content);
+    if (rarity) addOdds(gifts.items, { [rarity]: 1 }, 1 / stretch / 7);
+  }
+  return { 'guild-map': source, 'guild-map-gifts': gifts };
 }
 
 // The Próby Gildii (guild-trials.js): every threshold's chest of a week,

@@ -102,15 +102,16 @@ export function portraitBox(look, worn, className) {
 // within, one after another (amber, the Słupy chramu); the Szczelina at its
 // top flaring, and its light running down through the cracks into the
 // crystals (rift, the Ramka Szczeliny, with a picture of what shines in it,
-// <art>-light, as the mask). The band and the line light only the frame's own
-// pixels. The Ramka Sztandaru has the banner of its wearer's guild, whose sign
-// glints where it is the brightest; the banner's shape is the same for all, so
-// the light's mask is too.
+// <art>-light, as the mask); the marks on its posts lit by pairs from the
+// threshold up, and a light that lives in each lantern (lanterns, the Wrota).
+// The band and the line light only the frame's own pixels. The Ramka Sztandaru
+// has the banner of its wearer's guild, whose sign glints where it is the
+// brightest; the banner's shape is the same for all, so the light's mask is too.
 const BANNER_FRAME = 'frame-guild-banner';
 function frameLayer(item, crest) {
   const src = cosmeticArt(item.art);
   if (!src) return null;
-  const { kind } = item.effect;
+  const { kind, lights = [] } = item.effect;
   let { points = [] } = item.effect;
   const art = h('img', { alt: '', class: 'sprite portrait-frame-art', decoding: 'async', draggable: 'false' });
   if (item.id === BANNER_FRAME) {
@@ -119,7 +120,7 @@ function frameLayer(item, crest) {
     points = points.map((point) => (String(point) === String(stag) ? glint : point));
   } else art.src = src;
   const layer = h('div', { class: `portrait-frame portrait-frame--${kind}` }, art);
-  if (kind !== 'fireflies' && kind !== 'amber') {
+  if (!['fireflies', 'amber', 'lanterns'].includes(kind)) {
     const light = h('span', { class: 'portrait-frame-light' });
     const mask = kind === 'rift' ? (cosmeticArt(`${item.art}-light`) ?? src) : src;
     light.style.maskImage = `url("${mask}")`;
@@ -127,14 +128,14 @@ function frameLayer(item, crest) {
     layer.append(light);
   }
   points.forEach(([x, y], index) => {
-    const glints = kind === 'shine' || kind === 'frost' || kind === 'amber' || kind === 'rift';
+    const glints = kind !== 'fireflies';
     const spark = h('span', { class: glints ? 'portrait-frame-glint' : 'portrait-frame-firefly' });
     spark.style.left = across(x + 0.5);
     spark.style.top = down(y + 0.5);
     if (glints) {
       // As the band, from the left, reaches the ruby; the light of the
       // Szczelina comes down from the top.
-      spark.style.animationDelay = kind === 'amber' ? `${(index * 1.5).toFixed(2)}s` : kind === 'rift' ? `${((y / FRAME.height) * 1.9).toFixed(2)}s` : `${(0.2 + (x / FRAME.width) * 1.3).toFixed(2)}s`;
+      spark.style.animationDelay = kind === 'amber' ? `${(index * 1.5).toFixed(2)}s` : kind === 'lanterns' ? `${(Math.floor(index / 2) * 0.7).toFixed(2)}s` : kind === 'rift' ? `${((y / FRAME.height) * 1.9).toFixed(2)}s` : `${(0.2 + (x / FRAME.width) * 1.3).toFixed(2)}s`;
     } else {
       const [dx, dy] = FLIGHTS[index % FLIGHTS.length];
       spark.style.setProperty('--dx', String(dx));
@@ -144,6 +145,14 @@ function frameLayer(item, crest) {
       spark.style.animationDelay = `${-index * 0.7}s, ${-index * 0.45}s`;
     }
     layer.append(spark);
+  });
+  lights.forEach(([x, y], index) => {
+    const lantern = h('span', { class: 'portrait-frame-lantern' }, h('i'));
+    lantern.style.left = across(x + 0.5);
+    lantern.style.top = down(y + 0.5);
+    // No two of them at the same moment of their light.
+    lantern.style.setProperty('--at', `${-index * 1.9}s`);
+    layer.append(lantern);
   });
   return layer;
 }

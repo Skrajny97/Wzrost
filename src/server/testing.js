@@ -261,6 +261,7 @@ export const repeatCornerstoneTour = (context) => repeatChapter(context, 'corner
 export const repeatPartyTour = (context) => repeatChapter(context, 'party');
 export const repeatHardHuntTour = (context) => repeatChapter(context, 'hard-hunt');
 export const repeatAccountChestTour = (context) => repeatChapter(context, 'account-chest');
+export const repeatInvasionsTour = (context) => repeatChapter(context, 'invasions');
 export const repeatFaintTour = (context) => repeatChapter(context, 'faint');
 export const repeatWinterTour = (context) => repeatChapter(context, 'winter');
 export const repeatNewYearTour = (context) => repeatChapter(context, 'newyear');

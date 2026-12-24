@@ -151,6 +151,9 @@ describe('the Sklep Systemu in the engine', () => {
       content.cosmetics.filter((one) => one.event).map(({ id, kind, name, price, event }) => [id, kind, name, price, event]),
       [
         ['frame-szron', 'frame', 'Szron', undefined, 'winter'],
+        // From the twentieth great chest of the Mapa za Bramą (guild-map.js), as
+        // the bear from its thirtieth and the Serce mapy from its fortieth.
+        ['frame-gate', 'frame', 'Wrota', undefined, 'guildMap'],
         // The Kram Gildii's frame (1202 A), only for its Znaki Gildii.
         ['frame-guild-banner', 'frame', 'Ramka Sztandaru', undefined, 'guild'],
         // The rewards of the Najazdy, only for the Odłamki Szczeliny (invasions.js).
@@ -162,10 +165,16 @@ describe('the Sklep Systemu in the engine', () => {
         ['bg-newyear', 'background', 'Noc fajerwerków', undefined, 'newyear'],
         // From the first and the fifth great chest of the Mapa za Bramą (guild-map.js).
         ['bg-expedition', 'background', 'Za Bramą', undefined, 'guildMap'],
+        ['bg-heart', 'background', 'Serce mapy', undefined, 'guildMap'],
+        ['bear', 'mountSkin', 'Niedźwiedź Przewodnik', undefined, 'guildMap'],
         ['mount-rift', 'mountSkin', 'Rumak ze Szczeliny', undefined, 'invasions'],
         ['aura-expedition', 'aura', 'Aura Wypraw', undefined, 'guildMap'],
         ['aura-rift', 'aura', 'Aura Szczeliny', undefined, 'invasions'],
         ['aura-sniezyca', 'aura', 'Śnieżyca', undefined, 'winter'],
+        // From its tenth and its twenty-fifth (3455; the author, 24.12.2026: „Daj
+        // pierwszego chowańca tego”, „A jako drugiego Simargła”).
+        ['stone-warden', 'pet', 'Chowaniec: Kamienny Strażnik', undefined, 'guildMap'],
+        ['simargl-pup', 'pet', 'Chowaniec: Młody Simargł', undefined, 'guildMap'],
         ['snowman', 'pet', 'Chowaniec: Bałwanek', undefined, 'wigilia'],
       ],
     );

@@ -332,8 +332,8 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
   // first and the ones before folded. Its leader and deputies write there;
   // an announcement of another player may be reported to the moderation, as
   // any message of the chat, and one's own deleted (1.12.2026,
-  // src/server/chat.js deleteChat). Seen, it puts out the dot of the first
-  // tab.
+  // src/server/chat.js deleteChat) or changed in its place (24.12.2026,
+  // editNotice). Seen, it puts out the dot of the first tab.
   function noticeBoard(guildId) {
     const box = h('section', { class: 'card guild-notices', 'aria-labelledby': 'guild-notices-title' });
     box.dataset.guild = String(guildId);
@@ -349,17 +349,56 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
     // A long one shows its beginning, the rest at a tap; kept open while the
     // board is on the page.
     const unfolded = new Set();
-    const field = h('textarea', {
-      class: 'bug-text guild-notice-field',
-      maxlength: String(chat.linkMaxLength ?? most),
-      rows: '3',
-      placeholder: t('Nowe ogłoszenie dla całej gildii'),
-      'aria-label': t('Nowe ogłoszenie dla całej gildii'),
-    });
-    const count = h('p', { class: 'muted guild-notice-count', text: `0 / ${most}` });
-    field.addEventListener('input', () => {
-      count.textContent = `${chatLength(field.value, true, true)} / ${most}`;
-    });
+    const writing = (label, text = '') => {
+      const field = h('textarea', { class: 'bug-text guild-notice-field', maxlength: String(chat.linkMaxLength ?? most), rows: '3', placeholder: label, 'aria-label': label });
+      const count = h('p', { class: 'muted guild-notice-count' });
+      const fill = (words) => {
+        field.value = words;
+        counted();
+      };
+      const counted = () => {
+        count.textContent = `${chatLength(field.value, true, true)} / ${most}`;
+      };
+      field.addEventListener('input', counted);
+      fill(text);
+      return { field, count, fill };
+    };
+    const { field, count, fill: write } = writing(t('Nowe ogłoszenie dla całej gildii'));
+    // The announcement being changed: its id and what it is written in, kept
+    // over the board's redraws with what was typed.
+    let edited = null;
+    const leading = () => view.guild?.role === 'leader' || view.guild?.role === 'deputy';
+    const editing = (message) => [
+      edited.field,
+      edited.count,
+      h(
+        'div',
+        { class: 'guild-notice-actions' },
+        h('button', {
+          type: 'button',
+          class: 'quiet-button',
+          text: t('Anuluj'),
+          onClick: () => {
+            edited = null;
+            redraw();
+          },
+        }),
+        h('button', {
+          type: 'button',
+          class: 'button button--system button--small',
+          text: t('Zapisz'),
+          onClick: (event) =>
+            withButton(event.currentTarget, async () => {
+              const text = edited.field.value.trim();
+              if (!text) return;
+              await call('POST', '/api/chat/edit', { messageId: message.id, text });
+              edited = null;
+              toast(t('Ogłoszenie zmienione.'));
+              await load();
+            }),
+        }),
+      ),
+    ];
     const when = (at) => {
       const time = new Date(at);
       return (time.toDateString() === new Date(serverNow()).toDateString() ? timeFormat : dateTimeFormat).format(time);
@@ -396,8 +435,8 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
       h(
         'article',
         { class: `guild-notice${old ? ' guild-notice--old' : ''}` },
-        h('p', { class: 'guild-notice-head' }, h('span', { class: 'chat-name', text: message.name }), roleOf(message) && h('span', { class: 'party-leader', text: roleOf(message) }), h('time', { class: 'chat-time', datetime: new Date(message.createdAt).toISOString(), text: when(message.createdAt) })),
-        textOf(message),
+        h('p', { class: 'guild-notice-head' }, h('span', { class: 'chat-name', text: message.name }), roleOf(message) && h('span', { class: 'party-leader', text: roleOf(message) }), h('time', { class: 'chat-time', datetime: new Date(message.createdAt).toISOString(), text: when(message.createdAt) }), message.editedAt && h('span', { class: 'chat-time guild-notice-edited', text: t('zmienione {time}', { time: when(message.editedAt) }) })),
+        edited?.id === message.id ? h('div', { class: 'guild-notice-form' }, editing(message)) : textOf(message),
         !message.own &&
           h('button', {
             type: 'button',
@@ -413,28 +452,44 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
         // One's own, gone from the board for everyone once the player says
         // so again, as a message of the chat.
         message.own &&
-          h('button', {
-            type: 'button',
-            class: 'quiet-button guild-notice-report',
-            text: t('Usuń'),
-            onClick: (event) =>
-              withButton(event.currentTarget, async () => {
-                const sure = await confirmAction({
-                  title: t('Usunąć ogłoszenie?'),
-                  text: t('Ogłoszenie zniknie z tablicy u wszystkich. Tego nie da się cofnąć.'),
-                  confirmLabel: t('Usuń'),
-                  danger: true,
-                });
-                if (!sure) return;
-                await call('POST', '/api/chat/delete', { messageId: message.id });
-                toast(t('Ogłoszenie usunięte.'));
-                await load();
+          edited?.id !== message.id &&
+          h(
+            'div',
+            { class: 'guild-notice-actions' },
+            leading() &&
+              h('button', {
+                type: 'button',
+                class: 'quiet-button',
+                text: t('Edytuj'),
+                onClick: () => {
+                  edited = { id: message.id, ...writing(t('Treść ogłoszenia'), message.text) };
+                  redraw();
+                  edited.field.focus();
+                },
               }),
-          }),
+            h('button', {
+              type: 'button',
+              class: 'quiet-button',
+              text: t('Usuń'),
+              onClick: (event) =>
+                withButton(event.currentTarget, async () => {
+                  const sure = await confirmAction({
+                    title: t('Usunąć ogłoszenie?'),
+                    text: t('Ogłoszenie zniknie z tablicy u wszystkich. Tego nie da się cofnąć.'),
+                    confirmLabel: t('Usuń'),
+                    danger: true,
+                  });
+                  if (!sure) return;
+                  await call('POST', '/api/chat/delete', { messageId: message.id });
+                  toast(t('Ogłoszenie usunięte.'));
+                  await load();
+                }),
+            }),
+          ),
       );
     function redraw() {
       if (!view?.guild) return;
-      const leads = view.guild.role === 'leader' || view.guild.role === 'deputy';
+      const leads = leading();
       const list = messages ?? [];
       const [newest, ...before] = [...list].reverse();
       fill(
@@ -447,7 +502,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
         before.length > 0 &&
           h(
             'details',
-            { class: 'guild-members' },
+            { class: 'guild-members', open: before.some((one) => one.id === edited?.id) },
             h('summary', { class: 'guild-members-toggle', text: t('Wcześniejsze ogłoszenia ({count})', { count: before.length }) }),
             h('div', { class: 'guild-notices-old' }, before.map((one) => notice(one, true))),
           ),
@@ -466,8 +521,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
                   const text = field.value.trim();
                   if (!text) return;
                   await call('POST', '/api/chat', { channel: 'notice', text });
-                  field.value = '';
-                  count.textContent = `0 / ${most}`;
+                  write('');
                   toast(t('Ogłoszenie dodane.'));
                   await load();
                 }),

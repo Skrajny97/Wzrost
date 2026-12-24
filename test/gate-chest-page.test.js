@@ -170,6 +170,38 @@ test('left alone it ends by itself, the next one in a row in under a second and 
   mounted.unmount();
 });
 
+// In the graphics' memory the coins, drawn on it one by one in each frame,
+// made WebKit on Linux fall in the middle of the opening (gate-chest-fx.js
+// createSpray). A context keeps the settings of its first getContext.
+test("the coins fly on a canvas of the page's own memory, not of the graphics'", async () => {
+  const { createElement } = globalThis.document;
+  const settings = new Map();
+  globalThis.document.createElement = (tag) => {
+    const node = createElement(tag);
+    if (tag !== 'canvas') return node;
+    const { getContext } = node;
+    node.getContext = (kind, how) => {
+      if (!settings.has(node)) settings.set(node, how);
+      return getContext(kind, how);
+    };
+    return node;
+  };
+  try {
+    const mounted = await open(chestOf(7));
+    await settled();
+    await wait(500);
+    const [spray, ...more] = named(body(), 'gate-stage-spray');
+    assert.ok(spray);
+    assert.equal(more.length, 0);
+    assert.equal(settings.get(spray)?.willReadFrequently, true);
+    stages()[0].click();
+    await settled();
+    mounted.unmount();
+  } finally {
+    globalThis.document.createElement = createElement;
+  }
+});
+
 test('the Nemezis has a chest of her own, with the item and its name in the sheet', async () => {
   load = Promise.resolve();
   const mounted = await open(chestOf(7), { item: ITEM });
@@ -181,6 +213,43 @@ test('the Nemezis has a chest of her own, with the item and its name in the shee
   await settled();
   assert.deepEqual(shown(), { picture: ['/art/gate/nemesis-open.png'], gold: ['1636 złota'], item: ['Gończe Berło'] });
   mounted.unmount();
+});
+
+// The coordinator, 24.12.2026: the sparks of the pet and of the title flew
+// from the corner of the screen, as their places were measured once the card
+// had been made larger for its entrance.
+test('everything on the card of a round number is measured before anything moves', async () => {
+  const { openGuildChest } = await import('../src/client/guild-chest-open.js');
+  const { prototype } = globalThis.Node;
+  const { getBoundingClientRect, animate } = prototype;
+  const measured = [];
+  let moving = false;
+  prototype.getBoundingClientRect = function box(...args) {
+    if (named(body(), 'gate-round')[0]?.find((node) => node === this).length > 0) measured.push(moving);
+    return getBoundingClientRect?.apply(this, args) ?? { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 };
+  };
+  prototype.animate = function moved() {
+    moving = true;
+    return { ready: Promise.resolve(), finished: new Promise(() => {}), startTime: 0, finish() {}, cancel() {} };
+  };
+  try {
+    const gift = { ...ITEM, id: 8, name: 'Zaćmiona Księga' };
+    const held = { gold: 900, item: ITEM, more: [], materials: [], goods: [], gifts: [{ id: 'aura-expedition', kind: 'aura', name: 'Aura Wypraw' }], round: { chests: 50, item: 8, titles: ['Strażniczka Bramy'] } };
+    openGuildChest({ line: 'Wielka skrzynia', held, character: { ...characterWith(ITEM), bag: [ITEM, gift] }, chest: 'week', words: { opened: 'Skrzynia otwarta', gold: '{gold} złota', notInBag: '', gift: 'Nowa ozdoba: {name}', round: 'To Twoja {chests}. wielka skrzynia!', title: 'Nowy tytuł: {title}' } });
+    await settled();
+    await settled();
+    assert.equal(stages().length, 1);
+    assert.ok(moving);
+    // The card, the pictures of the ornament and of the title.
+    assert.ok(measured.length >= 3, `${measured.length}`);
+    assert.ok(measured.every((late) => !late), `${measured}`);
+    stages()[0].click();
+    await settled();
+  } finally {
+    Object.assign(prototype, { getBoundingClientRect, animate });
+    if (!animate) delete prototype.animate;
+    if (!getBoundingClientRect) delete prototype.getBoundingClientRect;
+  }
 });
 
 test('in the simplified mode a chest says the Moc of its item under its name, and by how much it is better', async () => {

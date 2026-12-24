@@ -661,6 +661,7 @@ describe('Time Points and the narrator', () => {
       ['cornerstone', ['fortress-stone']],
       ['hard-hunt', ['hard-hunt']],
       ['account-chest', ['account-chest']],
+      ['invasions', ['invasions-rift', 'invasions-last-fight']],
       ['faint', ['faint-first']],
     ]) {
       const read = (await see({ skip: true, chapter })).data.character.tutorial;

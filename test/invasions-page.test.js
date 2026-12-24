@@ -67,7 +67,7 @@ describe('the pages of Najazdy', () => {
     underway: [],
     history: [],
     shop: shop.map((good) => ({ ...good, name: [good.name].flat().at(-1), owned: false })),
-    numbers: { toll: 10, from: 42, to: 85, made: 3, received: 3, hours: 48 },
+    numbers: { toll: 10, most: 90, from: 42, to: 85, made: 3, received: 3, hours: 48 },
     texts,
     ...more,
   });
@@ -102,6 +102,22 @@ describe('the pages of Najazdy', () => {
     state.content.invasions = false;
     assert.equal(squares().some(([mode]) => mode === 'invasions'), false);
     state.content.invasions = true;
+  });
+
+  // The narrator's two lines (3456; narrator-places.test.js) come by what the
+  // page says of the module: its picture, on every one of its cards, and the
+  // rewards' square once the Szczelina is open.
+  test('the page tells the narrator of the module: before the choice, once the Szczelina is open, and when it is left', async () => {
+    const marks = (container) => container.find((one) => one.getAttribute('data-guide')).map((one) => one.getAttribute('data-guide'));
+    const container = await open(module({ open: null }));
+    assert.deepEqual([state.rift, marks(container)], [{ open: null }, ['rift-scene']]);
+    answers['/api/invasions/gate'] = { invasions: module(), text: texts.opened };
+    await press(container, texts.open);
+    assert.deepEqual([state.rift, marks(container)], [{ open: true }, ['rift-scene', 'rift-rewards']]);
+    mounted.stop();
+    assert.equal(state.rift, null);
+    await open(module({ open: false }));
+    assert.deepEqual(state.rift, { open: false });
   });
 
   test('the first choice is free, and says what a change will cost', async () => {
@@ -171,6 +187,7 @@ describe('the pages of Najazdy', () => {
     assert.equal(rules.length, texts.rules.length);
     assert.match(sheet.textContent, /na poziomach od 42 do 85/);
     assert.match(sheet.textContent, /Z 1000 złota to 100\./);
+    assert.match(sheet.textContent, /nawet 90%/);
     assert.ok(!sheet.textContent.includes('{'), sheet.textContent);
   });
 

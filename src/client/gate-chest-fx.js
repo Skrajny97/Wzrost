@@ -94,11 +94,11 @@ export function fitGateChest(sheet, picture, chest) {
 
 // --- The light ---------------------------------------------------------------
 
-function canvasOf(width, height, className) {
+function canvasOf(width, height, className, how) {
   const canvas = h('canvas', { class: className, 'aria-hidden': 'true' });
   canvas.width = width;
   canvas.height = height;
-  return { canvas, context: canvas.getContext('2d') };
+  return { canvas, context: canvas.getContext('2d', how) };
 }
 
 // Rays from the middle of a square, wide and narrow in turn, fading out.
@@ -194,12 +194,19 @@ const between = (low, high) => low + random() * (high - low);
 // line with the chest at `left`, `top`). It is drawn only while something
 // flies, and nothing flies past `ends` ms from now. Places are in CSS
 // pixels, speeds in the chest's pixels a second.
+//
+// It is kept in the page's own memory, as the mounts' are (strip.js), and
+// not in the graphics'. There WebKit on Linux keeps every coin drawn on it in
+// a store of its library (Skia) that breaks while other layers move, and the
+// page fell in the middle of the opening (24.12.2026). Safari on an iPhone
+// draws with another library; a canvas this small costs no more this way.
+const PLAIN = { willReadFrequently: true };
 function createSpray(stage, { scale, left, top, high, ends }) {
   const x0 = (left % scale) - scale;
   const y0 = top - Math.ceil(Math.min(top + scale, top - high) / scale) * scale;
   const width = Math.ceil((stage.clientWidth - x0) / scale);
   const height = Math.ceil((stage.clientHeight - y0) / scale);
-  const { canvas, context } = canvasOf(width, height, 'gate-stage-spray');
+  const { canvas, context } = canvasOf(width, height, 'gate-stage-spray', PLAIN);
   Object.assign(canvas.style, { left: px(x0), top: px(y0), width: px(width * scale), height: px(height * scale) });
   stage.append(canvas);
   const faces = coinFaces();
@@ -387,17 +394,20 @@ let lastOpened = -Infinity;
  *   sheet: HTMLDialogElement, picture: HTMLImageElement, scale: number, chest: ChestKind, empty: boolean,
  *   from: { left: number, top: number, width: number, height: number } | null, dusk: boolean, gold: { element: HTMLElement | null, value: number, format: (value: number) => string },
  *   name: HTMLElement | null, item: { rarity: string, color: string } | null, slots: HTMLElement[], label: string,
+ *   round?: { card: HTMLElement, item: { rarity: string, color: string } | null, slot: HTMLElement | null, name: HTMLElement | null, rows: HTMLElement[] } | null,
  * }} chest `from`: where the chest stood in its niche, `dusk`: the sheet was
- * opened now (the page darkens with it), `slots`: the item's, then the goods'
+ * opened now (the page darkens with it), `slots`: the item's, then the
+ * goods'; `round`: what a great chest of a round number brought, on a card of
+ * its own: its item with its slot and name, and the other gifts' lines
  */
-export async function fxGateChest({ sheet, picture, scale, chest: kind, empty, from, dusk, gold, name, item, slots, label }) {
+export async function fxGateChest({ sheet, picture, scale, chest: kind, empty, from, dusk, gold, name, item, slots, label, round = null }) {
   const art = GATE_CHESTS[kind];
   const weekly = kind === 'week';
   const pictures = ready.get(art.id);
   if (!gameFxOn() || !fullMotion() || document.hidden || !pictures || !sheet.isConnected) return;
   const quick = performance.now() - lastOpened < IN_A_ROW;
   const goods = item ? slots.slice(1) : slots;
-  const plan = gateChestPlan({ pieces: goods.length, rarity: item?.rarity, weekly, empty, quick });
+  const plan = gateChestPlan({ pieces: goods.length, rarity: item?.rarity, weekly, empty, quick, round: round && { rarity: round.item?.rarity, rows: round.rows.length } });
   const { arrive, burst, glare, dims, total } = plan;
   const tone = weekly ? VIOLET : GOLD;
   const strength = empty ? 0.5 : 1;
@@ -433,6 +443,20 @@ export async function fxGateChest({ sheet, picture, scale, chest: kind, empty, f
     };
     const places = goods.map(placeOf);
     const itemPlace = item && slots[0] ? placeOf(slots[0]) : null;
+    // The card of a round number may stand under the edge of a small screen:
+    // before its moment the sheet goes up by `up` pixels, the chest with it.
+    const card = round?.card.getBoundingClientRect() ?? null;
+    const seen = sheet.getBoundingClientRect();
+    const up = card ? Math.round(Math.max(0, Math.min(card.bottom + 14 - Math.min(seen.bottom, window.innerHeight), card.top - seen.top - 10, sheet.scrollHeight - sheet.clientHeight))) : 0;
+    const raised = (at) => ({ ...at, y: at.y - up });
+    const roundPlace = round?.slot ? raised(placeOf(round.slot)) : null;
+    const cardPlace = card && { left: card.left, top: card.top - up, width: card.width };
+    // The pictures of its other gifts. All of this is measured before
+    // anything moves: the card itself starts larger than it is.
+    const rowPlaces = (round?.rows ?? []).map((row) => {
+      const at = (row.firstElementChild ?? row).getBoundingClientRect();
+      return raised({ x: at.left + at.width / 2, y: at.top + at.height / 2 });
+    });
     const goldPlace = gold.element?.getBoundingClientRect() ?? null;
 
     // --- What the layer is made of ------------------------------------------
@@ -586,8 +610,10 @@ export async function fxGateChest({ sheet, picture, scale, chest: kind, empty, f
     });
 
     // --- The item, last and alone ----------------------------------------------
-    if (item && itemPlace && plan.item) {
-      const { start, rise, hang, fall, lands, rank } = plan.item;
+    // (of a chest of a round number once more, on its card, the chest then
+    // `higher` by so many pixels)
+    const itemAct = ({ start, rise, hang, fall, lands, rank }, item, itemPlace, slot, name, higher = 0) => {
+      const source = { x: mouth.x, y: mouth.y - higher };
       const rgb = rgbOf(item.color);
       const great = rank >= LEGENDARY;
       const beyond = Math.max(0, rank - LEGENDARY);
@@ -595,16 +621,16 @@ export async function fxGateChest({ sheet, picture, scale, chest: kind, empty, f
       // Its picture up to three times its own pixels, whole ones of the screen.
       const ratio = window.devicePixelRatio || 1;
       const size = 32 * Math.max(1, Math.floor((great ? 3 : 2) * ratio * Math.min(1, scale / 1.5 + 0.2)) / ratio);
-      const high = { x: mouth.x, y: Math.max(size / 2 + 16, box.top + box.height * (great ? 0.1 : 0.2)) };
+      const high = { x: source.x, y: Math.max(size / 2 + 16, box.top - higher + box.height * (great ? 0.1 : 0.2)) };
       const span = rise + hang + fall;
       const wide = great ? 96 + beyond * 34 : 64;
       const most = great ? 1 : 0.75;
       const at = (ms) => Math.min(1, ms / span);
-      move(slots[0], [{ opacity: 0, transform: 'scale(0.8)' }, { opacity: 1, transform: `scale(${great ? 1.3 : 1.18})`, offset: 0.4 }, { opacity: 1, transform: 'scale(1)' }], { start: lands - 16, duration: 280, easing: EASE_OUT, fill: 'backwards' });
+      move(slot, [{ opacity: 0, transform: 'scale(0.8)' }, { opacity: 1, transform: `scale(${great ? 1.3 : 1.18})`, offset: 0.4 }, { opacity: 1, transform: 'scale(1)' }], { start: lands - 16, duration: 280, easing: EASE_OUT, fill: 'backwards' });
       if (name) move(name, [{ opacity: 0, transform: 'scale(1.3)' }, { opacity: 1, transform: 'scale(0.98)', offset: 0.7 }, { opacity: 1, transform: 'scale(1)' }], { start: lands - 40, duration: 260, easing: EASE_OUT, fill: 'backwards' });
       when(start - 70, () => {
         const pillar = beam(rgb);
-        Object.assign(pillar.style, { left: px(mouth.x - wide / 2), top: '0px', width: px(wide), height: px(mouth.y + 6 * scale) });
+        Object.assign(pillar.style, { left: px(source.x - wide / 2), top: '0px', width: px(wide), height: px(Math.max(high.y, source.y + 6 * scale)) });
         const halo = light('gate-stage-halo', high, size * (great ? 3.2 + beyond * 0.5 : 2.4), rgb);
         const crown = great ? centred(rays(rgb, 14), high, size * (3.6 + beyond * 0.7)) : null;
         const piece = flying(itemPlace, size, high);
@@ -625,8 +651,8 @@ export async function fxGateChest({ sheet, picture, scale, chest: kind, empty, f
         move(
           piece,
           [
-            { opacity: 0, transform: `translate(0px, ${px(mouth.y - high.y)}) scale(0.25)`, easing: EASE_OUT },
-            { opacity: 1, transform: `translate(0px, ${px((mouth.y - high.y) * 0.6)}) scale(0.6)`, offset: at(rise * 0.25), easing: EASE_OUT },
+            { opacity: 0, transform: `translate(0px, ${px(source.y - high.y)}) scale(0.25)`, easing: EASE_OUT },
+            { opacity: 1, transform: `translate(0px, ${px((source.y - high.y) * 0.6)}) scale(0.6)`, offset: at(rise * 0.25), easing: EASE_OUT },
             { opacity: 1, transform: 'translate(0px, 0px) scale(1)', offset: at(rise), easing: 'ease-in-out' },
             { opacity: 1, transform: `translate(0px, ${great ? -5 : -3}px) scale(1)`, offset: at(rise + hang / 2), easing: 'ease-in-out' },
             { opacity: 1, transform: 'translate(0px, 0px) scale(1)', offset: at(rise + hang) },
@@ -644,9 +670,49 @@ export async function fxGateChest({ sheet, picture, scale, chest: kind, empty, f
       when(start, () => playSound(great ? 'casino-win' : 'magic'));
       when(start + rise * 0.6, () => {
         spray.sparks(high, { count: great ? 40 + beyond * 24 : 16, colors, speed: great ? [60, 190 + beyond * 30] : [40, 120], life: [0.35, great ? 0.9 : 0.55], gravity: 60 });
-        if (great) spray.sparks(mouth, { count: 26 + beyond * 22, colors, speed: [50, 130], life: [0.6, 1.1], rise: true, wide, over: hang / 1000 });
+        if (great) spray.sparks(source, { count: 26 + beyond * 22, colors, speed: [50, 130], life: [0.6, 1.1], rise: true, wide, over: hang / 1000 });
       });
       when(lands, () => spray.sparks(itemPlace, { count: great ? 22 : 10, colors, speed: [40, 130], life: [0.25, 0.55] }));
+    };
+    if (item && itemPlace && plan.item) itemAct(plan.item, item, itemPlace, slots[0], name);
+
+    // --- A round number: its card is stamped on the sheet, then its gifts -------
+    if (round && plan.round) {
+      const { start, stamp, item: time, rows } = plan.round;
+      if (up > 0)
+        when(start - 240, () => {
+          const from = performance.now();
+          const raise = () => {
+            if (!stage.isConnected) return;
+            const part = Math.min(1, (performance.now() - from) / 220);
+            const by = Math.round(up * (1 - (1 - part) ** 3));
+            sheet.scrollTop = by;
+            for (const one of [chest, glow]) one.style.translate = `0 ${-by}px`;
+            if (part < 1) requestAnimationFrame(raise);
+          };
+          raise();
+        });
+      const middle = { x: cardPlace.left + cardPlace.width / 2, y: cardPlace.top + 22 };
+      move(round.card, [{ opacity: 0, transform: 'scale(1.28)' }, { opacity: 1, transform: 'scale(0.97)', offset: 0.55 }, { opacity: 1, transform: 'scale(1.015)', offset: 0.78 }, { opacity: 1, transform: 'scale(1)' }], { start, duration: stamp, easing: EASE_IN, fill: 'backwards' });
+      when(start - 60, () => {
+        const flash = light('gate-stage-flash', middle, cardPlace.width * 1.3, GOLD.light);
+        layer.append(flash);
+        move(flash, [{ opacity: 0, transform: 'scale(0.6, 0.2)' }, { opacity: 0, transform: 'scale(0.6, 0.2)', offset: 0.3 }, { opacity: 0.9, transform: 'scale(1, 0.42)', offset: 0.42 }, { opacity: 0, transform: 'scale(1.25, 0.5)' }], { start, duration: 760, easing: 'linear' });
+        goes(start + 760, flash);
+      });
+      when(start + stamp * 0.55, () => {
+        playSound('system');
+        spray.sparks(middle, { count: 44, colors: GOLD.specks, speed: [70, 230], life: [0.35, 0.8], wide: cardPlace.width * 0.8 });
+      });
+      if (time && roundPlace) itemAct(time, round.item, roundPlace, round.slot, round.name, up);
+      rows.forEach((at, index) => {
+        const row = round.rows[index];
+        move(row, [{ opacity: 0, transform: 'translateY(8px) scale(0.96)' }, { opacity: 1, transform: 'translateY(0) scale(1.02)', offset: 0.6 }, { opacity: 1, transform: 'translateY(0) scale(1)' }], { start: at, duration: 320, easing: EASE_OUT, fill: 'backwards' });
+        when(at + 90, () => {
+          playSound('magic');
+          spray.sparks(rowPlaces[index], { count: 16, colors: GOLD.specks, speed: [40, 130], life: [0.3, 0.6] });
+        });
+      });
     }
 
     // --- Its sounds --------------------------------------------------------------

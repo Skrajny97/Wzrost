@@ -5,6 +5,7 @@
 
 import { itemSprite, timePointsArt } from './art.js';
 import { materialIcon, materialSheet, materialTitle } from './craft-table.js';
+import { cosmeticOf } from './cosmetics.js';
 import { h, icon } from './dom.js';
 import { formatNumber } from './format.js';
 import { rewardGoodSlots } from './goods.js';
@@ -56,10 +57,19 @@ const pointsSlot = (name, count, art) =>
     h('span', { class: 'slot slot--bag', role: 'img', title: name, 'aria-label': `${name}, ${formatNumber(count)}` }, art, h('span', { class: 'slot-level', text: formatNumber(count) })),
   );
 
-// An ornament of the Mapa's great chests as small as a slot: a background's
-// picture, or an aura's five lights.
-export const cosmeticSwatch = ({ id, kind }, className) =>
-  h('span', { class: `${className} gmap-gift-art gmap-gift-art--${kind}`, 'aria-hidden': 'true', style: kind === 'background' ? { backgroundImage: `url("/art/cosmetics/${id}.png")` } : {} }, kind === 'aura' && Array.from({ length: 5 }, () => h('i')));
+// An ornament of the Mapa's great chests as small as a slot: the picture of a
+// background, of a frame or of a mount on its card, a pet as it stands on the
+// portrait, or an aura's five lights.
+const SWATCHES = { background: 'cosmetics', frame: 'cosmetics', mountSkin: 'mounts' };
+export function cosmeticSwatch({ id, kind }, className) {
+  const pet = kind === 'pet' && cosmeticOf(id)?.pet?.portrait;
+  return h(
+    'span',
+    { class: `${className} gmap-gift-art gmap-gift-art--${kind}`, 'aria-hidden': 'true', style: SWATCHES[kind] ? { backgroundImage: `url("/art/${SWATCHES[kind]}/${id}.png")` } : {} },
+    kind === 'aura' && Array.from({ length: 5 }, () => h('i')),
+    pet && h('i', { style: { width: `${pet.size}px`, height: `${pet.size}px`, backgroundImage: `url("/${pet.file}")` } }),
+  );
+}
 
 // What a chest held, as the bag shows it, with the chest's counts; `more`:
 // the items beside the first, of two chests opened at once (guild-map.js).

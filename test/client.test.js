@@ -663,6 +663,7 @@ test("the narrator hears of the Gildia's tabs, also of the one the page opens on
     ['Przymierze', 'party-tour'],
     ['Trudna wyprawa', 'hard-hunt-tour'],
     ['Skrzynia Konta', 'account-chest-tour'],
+    ['Najazdy', 'invasions-tour'],
     ['Porażka', 'faint-tour'],
   ]) {
     assert.match(app, new RegExp(`row\\(t\\('${title}'\\),`));
@@ -689,6 +690,8 @@ test("the places of the narrator's lines of 6.11.2026 are marked on their screen
     [['guild-exchange.js'], 'guild-exchange'],
     [['screens', 'camp.js'], 'plot-cornerstone'],
     [['screens', 'chest.js'], 'account-chest'],
+    // The Szczelina's picture on the Najazdy's page (3456, 24.12.2026).
+    [['invasions.js'], 'rift-scene'],
     [['screens', 'combat.js'], 'hard-hunt'],
     [['screens', 'report.js'], 'report-summary'],
   ]) {
