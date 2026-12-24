@@ -1,0 +1,15 @@
+{
+  "id": "stone-warden-walk",
+  "payload": {
+    "first_frame": "art/references/pets/start/stone-warden-walk.png",
+    "action": "walking at a slow heavy pace in place, seen from the side and facing right, the two short stone legs stepping one after the other in a smooth seamless walk loop, the stone body stiff and upright, rocking a little from foot to foot, the arms folded and still, the hat, the faces, the glowing turquoise eyes, the moss and the marks the same in every frame, the stone solid in every frame",
+    "frame_count": 8,
+    "seed": 1261081176,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.013902985877460904
+  },
+  "frames": 9
+}
