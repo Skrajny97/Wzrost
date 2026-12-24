@@ -256,6 +256,11 @@ const SOUNDS = {
     tone({ type: 'triangle', from: 440, duration: 0.18, gain: 0.05, delay: 0.13, lowpass: 1400 });
   },
   done: () => bell(330, { gain: 0.07, length: 0.9 }),
+  // What is sold or claimed for gold, and a way opened by magic (the
+  // Szczelina of the Najazdy): both were asked for with no sound of their own
+  // until 24.12.2026, so they borrow the ones the game has.
+  coin: () => SOUNDS.collect(),
+  portal: () => playSound('magic'),
   // Fireworks (newyear.js), made here, without recordings: a rocket's hiss
   // going up, a burst (a deep boom, its echo off the hills and a crackle),
   // the same far off and soft for the others', the ticks of the last ten
