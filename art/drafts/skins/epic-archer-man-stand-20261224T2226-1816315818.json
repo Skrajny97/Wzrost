@@ -1,0 +1,23 @@
+{
+  "id": "epic-archer-man-stand",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Bird of Vyraj, a human archer half way into the form of the bird of paradise, a tall athletic young hero who stands calm and proud for his portrait, chest to the viewer, both feet firmly on the ground a little apart; a golden half mask shaped like a falcon's face with a short curved beak covers his forehead, eyes and nose, blazing golden eyes shine through it, below it his human mouth, jaw and chin are bare, light natural skin; long dark brown hair streams back with emerald and sapphire feathers growing among the strands; a golden breastplate chased with Slavic folk ornament over a close-fitting coat of small overlapping emerald feathers with long sleeves, sapphire feathers rising from the shoulders, one golden belt, golden bracers, dark blue trousers, golden greaves and boots; a huge cloak of long peacock tail feathers flies out behind him like the open tail of the bird, every feather with a rounded tip and a large glowing eye of turquoise, violet and white-hot gold; one hand holds a tall golden bow upright at his side, its arms shaped like curved bird necks; the other hand hangs relaxed and holds an arrow of blazing emerald light pointing to the ground; a palette of emerald, sapphire, turquoise and radiant gold; not shooting, not running, not a side view; standing in the middle of the image, the whole figure with everything he wears and carries inside the image, tall heroic human proportions with a small head, the figure about four fifths of the image height, empty space on every side, nothing cut off, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, majestic and epic, facing the viewer, three-quarter view, isolated figure on a plain background, Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/epic-man-archer-stand-2.png",
+      "usage": "the calm stance and the whole layout: the man facing the viewer, the bow upright at his side, the lowered arrow of light, the cloak flying out to the left; drawn as one clean finished picture with one belt"
+    },
+    {
+      "path": "art/references/skins/epic-man-archer-mask.png",
+      "usage": "the same golden falcon mask, burning eyes, hair with feathers, armour, coat, cloak of peacock feathers with glowing eyes and the emerald light; not this shooting pose"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08023808889918857
+  },
+  "images": 4
+}
