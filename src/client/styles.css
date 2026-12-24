@@ -18193,17 +18193,18 @@ button.farm-plot {
   border: 1px solid var(--bark-line);
   border-radius: 6px;
   background: none;
-  color: var(--rarity, inherit);
+  color: inherit;
   font: inherit;
   cursor: pointer;
 }
 
 .oak-choice-kind.is-on {
-  border-color: var(--rarity, var(--gold));
-  background: color-mix(in srgb, var(--rarity, var(--gold)) 22%, transparent);
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 22%, transparent);
 }
 
-.oak-choice-kind:disabled {
+.oak-choice-kind:disabled,
+.oak-choice-kinds .rarity-option:disabled {
   opacity: 0.45;
   cursor: default;
 }

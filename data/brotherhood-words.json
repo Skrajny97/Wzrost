@@ -75,7 +75,7 @@
           "need": "Stronisława ma iść do łóżka, a ktoś inny pracować w Kuchni."
         },
         "socks": {
-          "says": "Mój syn mieszka daleko, a zrobiłam jego małemu skarpetki. Jak wóz będzie ruszał, niech Dzierżka je zabierze.",
+          "says": "Mój syn mieszka daleko, a zrobiłam jego małemu skarpetki. Jak wóz będzie odjeżdżał, niech Dzierżka je zabierze.",
           "thanks": "Przyszedł list. Skarpetki pasują, a mały podobno zjada wszystko, co mu dadzą. Ma to po mnie.",
           "need": "Wóz ma wyruszyć w drogę."
         }
@@ -179,7 +179,7 @@
         },
         "load": {
           "says": "Trzeci dzień siedzę na miejscu. Załaduj coś na wóz, żebym miała po co jechać.",
-          "thanks": "No, z takim ładunkiem warto ruszać.",
+          "thanks": "No, z takim ładunkiem warto jechać.",
           "need": "Wóz ma być załadowany co najmniej w jednej piątej."
         },
         "guide": {
@@ -703,7 +703,7 @@
     "sobieslawa": {
       "asks": {
         "wagon": {
-          "says": "Pusty wóz tylko niszczy drogę. Załaduj go do połowy, zanim ruszy.",
+          "says": "Pusty wóz tylko niszczy drogę. Załaduj go do połowy, zanim odjedzie.",
           "thanks": "Tak wygląda porządny ładunek.",
           "need": "Wóz ma być załadowany co najmniej w połowie."
         },
@@ -889,7 +889,7 @@
       ]
     },
     "hook": {
-      "says": "Goworek wbił sobie haczyk w palec i nikomu nie daje go ruszyć.",
+      "says": "Goworek wbił sobie haczyk w palec i nikomu nie daje go dotknąć.",
       "ways": [
         {
           "do": "Podaj lek",
@@ -958,7 +958,7 @@
       "ways": [
         {
           "do": "Zawieś mu na dębie coś błyszczącego",
-          "after": "Kruk siedzi na dębie i pilnuje swojego skarbu. Gwoździ już nie rusza."
+          "after": "Kruk siedzi na dębie i pilnuje swojego skarbu. Gwoździ już nie kradnie."
         },
         {
           "do": "Zamknij okna",

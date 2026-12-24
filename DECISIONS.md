@@ -3760,9 +3760,9 @@ Każdy działa tylko u postaci, która wzięła go pod dębem, i tylko z flagą.
 
 **Klasy i formy się nie zmieniają:** żaden przywilej nie dotyka statystyk, obrażeń, HP ani umiejętności.
 
-**Ile są warte** (`node tools/brotherhood-oak-worth.mjs`, silnik 0.8.64, poziomy 50, 120 i 300): po roku, przy 16 przywilejach, od 16% do 24% złota z dnia przy najlepszej kolejności i od 10% do 17% przy losowej. Poprzedni rachunek dawał na 120. poziomie 23% i 16% razem z towarem polany, a teraz same przywileje dają 18–20% i 12–14%. Największe pojedyncze to Krótsza droga, Podwójna rozbiórka, Czwarta próba, Szóste polowanie i Drugie zioło, po około 2–3%, a na 50. poziomie też Pełne juki. Najmniej złota dają Kamień tygodnia, Drugi egzemplarz i Mniejsze zlecenia, do 0,2%. XP z eksploracji rośnie najwyżej o 10%, gdy ma się wszystkie trzy przywileje, które je dają.
+**Ile są warte** (`node tools/brotherhood-oak-worth.mjs`, silnik 0.8.73 z nowym balansem, poziomy 50, 120 i 300): po roku, przy 15 przywilejach, od 16% do 24% złota z dnia przy najlepszej kolejności i od 10% do 17% przy losowej, a na 120. poziomie 18–19% i 11–13%. To tyle samo co przed balansem (silnik 0.8.64): suma zmieniła się najwyżej o 1 punkt procentowy, a żaden przywilej o więcej niż 0,4. Największe pojedyncze to Czwarta próba, Krótsza droga, Szóste polowanie, Drugie zioło i Podwójna rozbiórka, po około 2–3%, a na 50. poziomie też Pełne juki (3,6% u spokojnego gracza). Najmniej złota dają Kamień tygodnia, Drugi egzemplarz i Mniejsze zlecenia, do 0,3%. XP z eksploracji rośnie najwyżej o 10%, gdy ma się wszystkie trzy przywileje, które je dają. Towar polany też się nie zmienił: 7,6% dnia przy najlepszej grze, z drogami chat 9,96%.
 
-**Ile dokładają łupów** (na tle `tools/loot-flow.mjs`, poziomy 60, 150 i 250): materiałów 5–7%, a legendarnych na 60. poziomie 15%; pospolitych, rzadkich i unikalnych części najwyżej 5%; epickich części około jednej trzeciej więcej, bo Podwójna rozbiórka podwaja co dzień jeden epicki przedmiot; legendarnych i mitycznych części najwyżej 4% od 150. poziomu; kamieni do 3%. Rzadki towar to jeden przedmiot na tydzień za złoto, czyli o jedną czwartą do dwóch trzecich więcej legendarnych przedmiotów, niż wypada. Dlatego Krwawnik ma w losowaniu wagę 0,5 zamiast 2, a Bursztyn 2,5 zamiast 5.
+**Ile dokładają łupów** (na tle `tools/loot-flow.mjs`, silnik 0.8.73, poziomy 60, 150 i 250): materiałów 5–7%, a legendarnych na 60. poziomie 14%; pospolitych, rzadkich i unikalnych części najwyżej 5%; epickich części około jednej trzeciej więcej, bo Podwójna rozbiórka podwaja co dzień jeden epicki przedmiot; legendarnych i mitycznych części najwyżej 3% od 150. poziomu; kamieni do 3%. Rzadki towar to jeden przedmiot na tydzień za złoto, czyli o jedną piątą do dwóch piątych więcej legendarnych przedmiotów, niż wypada. Dlatego Krwawnik ma w losowaniu wagę 0,5 zamiast 2, a Bursztyn 2,5 zamiast 5.
 
 ### Stary moduł usunięty (23.12.2026)
 
@@ -3786,7 +3786,24 @@ Gdyby liczby dróg miały się jeszcze zmienić: `node tools/brotherhood-place-s
 4. Obraz dębu w wąskim oknie na zwykłym monitorze był tak mały, że nazwy konarów i przywilejów zachodziły na siebie. Teraz wypełnia okno.
 5. Samouczki Osady (20. poziom) i Labiryntu stawały przy zakładce Świat: narrator szukał dawnej zakładki Osady i nie znajdował. Teraz wskazuje Świat, a z niego sam prowadzi dalej.
 
-**Tryb uproszczony** (autor 23.12.2026: „Mam nadzieję, że nie zapomniałeś o trybie uproszczonym i żeby w nim wszystko działało i Moc też się dobrze liczyła”). Obejrzane w tym trybie na 390 px: zwój, okno osoby, Łowisko z raportem, trofea, wędrowny handlarz, raport z Warsztatu, Stół rozbiórki, opcje wyprawy, Szklarnia, Ołtarz i wystawianie na Targowisku, a na 1366 px zwój, okno osoby i raport z Łowiska. Zostały: reszta okien polany i Tablica, a na 1366 px także ekrany przywilejów. Przedmiot od mistrza pokazuje na zwoju swoją Moc i różnicę do założonego, liczone tak jak w plecaku. Towar od wędrownego handlarza (Rzadki towar) ma Moc na swojej karcie. Drugi egzemplarz stoi w raporcie z Warsztatu jak każdy wyrób (jego karty jeszcze nie otwierano). Żaden tekst modułu nie wymienia statystyk, a żaden przywilej nie zmienia Mocy postaci.
+**Tryb uproszczony** (autor 23.12.2026: „Mam nadzieję, że nie zapomniałeś o trybie uproszczonym i żeby w nim wszystko działało i Moc też się dobrze liczyła”). Obejrzany cały 24.12.2026: na 390 px wszystkie okna polany, Tablica ze zleceniami i Poszukiwanymi, zwój, Łowisko z raportem, trofea, wędrowny handlarz, Warsztat, Stół rozbiórki, opcje wyprawy, Szklarnia, Ołtarz i wystawianie na Targowisku, a na 1366 px ekrany przywilejów, zwój, okno osoby, raport z Łowiska, handlarz i Warsztat. Żaden tekst modułu nie wymienia statystyk, a żaden przywilej nie zmienia Mocy postaci.
+
+- **Moc** przedmiotu jest w module co do jednego punktu ta sama co w plecaku: sprawdzone na darach mistrzów, na każdym towarze wędrownego handlarza (Rzadki towar) i na wyrobach z Warsztatu (Drugi egzemplarz).
+- **Poprawione, także w grze bez modułu:** przedmiot stuknięty w raporcie z Warsztatu albo Szlifierni, gdy czekał w Przechowalni, pokazywał w trybie uproszczonym same statystyki. Teraz ma Moc, a liczby są pod „Szczegóły”, tak jak w Przechowalni (`findSheet` w `src/client/screens/report.js`).
+
+**To, co doszło do gry od 23.12.2026** (sprawdzone na 0.8.73):
+
+1. **Mapa za Bramą i Leże Bestii.** Na wyprawę za Bramą idzie echo, a postać robi dalej swoje, więc żaden przywilej dębu tam nie działa ani się tam nie zużywa. Krótsza droga i Pełne juki dalej czekają na pierwszą eksplorację dnia, a skrzynie zza Bramy trafiają do plecaka także przy włączonej Automatycznej rozbiórce, bo ta bierze tylko łupy z eksploracji.
+2. **Boska rzadkość w kolorze opalu.** Dary mistrzów są epickie i legendarne, a Rzadki towar legendarny albo mityczny. Boskie są tylko Gwiezdne odpryski od Twardosza i na zwoju widać je w opalu. Rzadkości w „Automatycznej rozbiórce” to teraz te same przyciski co „Cała rzadkość” pod nimi, więc „boski” mieni się tak samo.
+3. **Oddalona scena wypraw.** Łowy z Łowiska idą po niej jak każda eksploracja, a zdarzenia Bractw mają własny obrazek, więc nic się w nich nie zmieniło (390, 412 i 1366 px).
+
+**Szybkość polany** (24.12.2026). Jedno pytanie serwera do bazy trwa około 15 ms, więc liczy się, ile ich idzie po kolei. Wejście na polanę pyta raz zamiast dwóch, a gdy musi coś zapisać, dwa razy zamiast trzech. Każde działanie pyta dwa razy zamiast czterech, a po powrocie z drogi i przy klejnocie na wozie zamiast pięciu. Dąb i Łowisko pytają raz, jak przedtem.
+
+- Miejsce czyta się razem z tym, kto pyta, i jego postacią (`beside` w `requirePlayer`), a zapis idzie jedną paczką z postacią po zmianie (`keptAndLoaded` w `src/server/characters.js`).
+- **Same godziny nie wymagają zapisu,** bo policzone jeszcze raz z tego samego miejsca wychodzą tak samo. Wejście zapisuje tylko nowy dzień, zdarzenia z wypraw i to, co ma zmienić kropkę przy Terenie Bractw. W modelu gracza, który zagląda osiem razy dziennie, przez miesiąc zapisu wymaga 31 z 239 wejść, a polana wychodzi co do wartości taka sama.
+- **Testy:** `test/one-question.test.js` liczy pytania polany, a `test/brotherhood-place-api.test.js` pilnuje, że wejście bez zapisu niczego nie gubi.
+
+**Teksty przeczytane jeszcze raz** (24.12.2026): wóz „odjeżdża”, w drogę się „idzie”, a przycisk Łowiska to „Wyrusz na łowy”, więc „rusza” nie ma już nigdzie. „Płaci” zostało tam, gdzie człowiek płaci za towar albo za pracę. Kto jest zmęczony albo boi się ognia, „pracuje o połowę wolniej”, a nie „robi tylko połowę”.
 
 **Raport z Łowiska** w skróconym widoku ma w tytule stwora, a zdobyte trofeum stoi pierwsze wśród łupów (`report.trophies`). Wcześniej było o nim słychać dopiero pod „System”. Trofeum z każdej innej eksploracji pokazuje się tak samo.
 
@@ -3807,40 +3824,51 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 - **FAQ:** pytanie „Co robić na Terenie Bractw?” (`switch: "brotherhoods"` w `data/faq.json`), po polsku i po angielsku, z przyciskiem na polanę.
 - **Aplikacja na iPhone’a:** `tools/ios-client.mjs` wycina wyłączony moduł z paczki i sam go przywraca, gdy flaga jest włączona.
 
-### Do zrobienia przed włączeniem
+### Przed włączeniem: nic, moduł czeka tylko na słowo autora (24.12.2026, na 0.8.73)
 
-1. **Poczekać na wydanie z nowym balansem** i dopiero na nim oprzeć gałąź. Od 23.12.2026 moduł jest też na gałęzi roboczej, za wyłączoną flagą.
-2. **Zrobione 23.12.2026:** przywileje działają w reszcie gry i są policzone na balansie 0.8.64, a stary moduł zniknął (oba punkty wyżej). Po następnym dużym balansie: `node tools/brotherhood-oak-worth.mjs`.
-3. **Migracja 0310** (`keep_hours` w ofertach Targowiska) wchodzi sama z pierwszym wdrożeniem gałęzi i nic nie zmienia bez przywileju.
-4. **Oceny autora:** wszystkie są. Przyjął Księgę Bractw (3420), dary mistrzów (3421), cztery tła zdarzeń (3422) i wybrał zwój 3423 B.
-5. **Zrobione 23.12.2026:** pierwsza wizyta, FAQ i sprawdzenie układu polany z oknami na dziewięciu rozmiarach ekranu (`npm run dev -- --var BROTHERHOODS:on`, potem `node tools/layout-check.cjs <adres> --only bractwa,swiat,faq`; polanę w pełnym rozkwicie zakłada `tools/glade-scene.mjs`).
+1. **Balans:** przywileje i towar polany policzone na nowym balansie, w tych samych granicach („Ile są warte”). Po każdym następnym dużym balansie: `node tools/brotherhood-oak-worth.mjs`.
+2. **Oceny autora:** wszystkie są. Ostatnie to Księga Bractw (3420), dary mistrzów (3421), cztery tła zdarzeń (3422) i zwój 3423 B. Pytań do autora nie ma.
+3. **Obejrzane i przeklikane:** pierwsza wizyta, FAQ, tryb uproszczony, układ polany z oknami na dziewięciu rozmiarach ekranu, po polsku i po angielsku, i wprowadzenie nowej postaci z flagą w obu językach.
+4. **Migracje 0280 i 0310** wchodzą same z pierwszym wdrożeniem gałęzi, także przy wyłączonej fladze, i niczego nie zmieniają w danych graczy. 0280 zakłada pustą tabelę `brotherhood_places`, a 0310 dodaje `keep_hours` do ofert Targowiska. Numery niższe od tych, które już są w grze, nie przeszkadzają: Cloudflare wykonuje każdą migrację, której jeszcze nie było.
 
 ### W dniu, w którym autor powie „włącz”
 
-1. **Najpierw wersja testowa:** `"BROTHERHOODS": "on"` w `vars` środowiska `test` w `wrangler.jsonc`, i dopiero po słowie autora w `vars` gry. Każde z tych słów to osobna zgoda.
-2. **Migracja 0280** zakłada pustą tabelę `brotherhood_places`. Wchodzi sama z pierwszym wdrożeniem gałęzi, także przy wyłączonej fladze, i niczego nie zmienia w danych graczy. Numer jest niższy od 0290 i 0291, które już są w grze, ale Cloudflare wykonuje każdą migrację, której jeszcze nie było. Miejsce postaci powstaje przy jej pierwszym wejściu na polanę.
-3. **Gracze z reputacją.** Nikt niczego nie traci: reputacja zostaje. Stopień w Bractwie daje na start serca jego mistrza (Znajomy 1, Stały klient 3, Zaufany 4, Przyjaciel 5), a od Stałego klienta także pierwszy żołądź na konarze tego Bractwa.
-4. **Ślady starego modułu.** Według tych zapisów flaga nie była włączona ani w grze, ani na wersji testowej, więc nikt nie powinien mieć stopnia Brat albo Mistrz, darów ani Kontraktów. Danych graczy nie sprawdzano. Przed włączeniem trzeba to sprawdzić jednym zapytaniem: ile postaci ma w `settlement` pola `masters` albo `meetings`, i ile ma w `rewarded` liczbę większą niż 4. Zero oznacza, że nic nie trzeba robić. Inaczej pola zostają w spokoju, bo po usunięciu starego modułu nic ich nie czyta, a wydane nagrody zostają u graczy.
-5. **Testy:** pełny zestaw, `tools/layout-check.cjs`, `tools/first-steps.cjs` i jedno przejście polany palcem.
-6. **Wyłączenie z powrotem** to ta sama flaga. Miejsca postaci zostają w tabeli i wracają po ponownym włączeniu, a godziny z przerwy policzą się najwyżej za ostatnie 21 dni (`work.countDays`).
-7. **Aplikacje.** Android bierze stronę z sieci, więc nie potrzebuje nowej wersji. Na iPhonie moduł dochodzi do paczki, więc trzeba sprawdzić, czy nie wymaga to ponownej oceny Apple.
-8. **„Co nowego?”** jako większa zmiana, z obrazkiem `art/squares/world-brotherhoods` (trzeba go dopisać do `arts` w `data/news.json`). Szkic poniżej autor może poprawić przed publikacją.
+1. **Najpierw wersja testowa:** `"BROTHERHOODS": "on"` w `env.test.vars` w `wrangler.jsonc`, a dopiero po następnym słowie autora w `vars` gry. Każde z tych słów to osobna zgoda.
+2. **Ślady starego modułu.** Według tych zapisów flaga nie była włączona ani w grze, ani na wersji testowej, ale danych graczy nikt nie sprawdzał. Przed włączeniem jedno zapytanie na bazie gry:
+
+   ```sql
+   SELECT COUNT(json_extract(settlement, '$.masters')) AS masters,
+     COUNT(json_extract(settlement, '$.meetings')) AS meetings,
+     SUM((SELECT MAX(value) FROM json_each(settlement, '$.rewarded')) > 4) AS rewarded
+   FROM characters;
+   ```
+
+   Same zera znaczą, że nic nie trzeba robić. Gdyby nie: `masters` nic już nie czyta, `meetings` to zdarzenia, które Księga i serca mistrzów policzą, jak powinny, a nagrody za dawne stopnie zostają u graczy.
+3. **Gracze z reputacją** niczego nie tracą. Stopień w Bractwie daje na start serca jego mistrza (Znajomy 1, Stały klient 3, Zaufany 4, Przyjaciel 5), a od Stałego klienta także pierwszy żołądź na konarze tego Bractwa. Miejsce postaci powstaje przy jej pierwszym wejściu na polanę.
+4. **„Co nowego?”** jako większa zmiana. Szkic niżej idzie do `drafts` w `data/news.json` pod numerem tej wersji, z `"big": { "name": "Teren Bractw", "art": "art/squares/world-brotherhoods" }`, a jego angielski do `data/en/news.json`. Obrazek trzeba dopisać do `arts` w `data/news.json` (plik już jest). Autor może szkic poprawić w Panelu przed publikacją.
+5. **Testy** są gotowe na włączoną flagę, więc oprócz niej i „Co nowego?” nic w kodzie się nie zmienia. Próba z 24.12.2026 (flaga w obu miejscach `wrangler.jsonc`, szkic i obrazek w `news.json`) wykryła, że `test/ios-client.test.js` zatrzymałby wdrożenie, bo zakładał wyłączony moduł. Teraz sam sprawdza, jak ustawiona jest gra, a testy reszty gry mają moduł wyłączony niezależnie od `wrangler.jsonc` (`test/helpers/server.js`). Po słowie autora: pełny zestaw na GitHubie, a przy działającym `npm run dev -- --var BROTHERHOODS:on` także `node tools/first-steps.cjs <adres>` i `node tools/layout-check.cjs <adres> --only bractwa,swiat,faq` (też z `--simple` i `--lang en`; polanę w pełnym rozkwicie zakłada `tools/glade-scene.mjs`), i jedno przejście polany palcem na wersji testowej.
+6. **Aplikacje.** Android bierze stronę z sieci. Na iPhonie aplikacja sama dociąga moduł z wdrożeniem, które go włącza (`tools/ios-client.mjs`), więc nowego wydania nie trzeba. Gdyby Apple akurat oceniało wtedy aplikację, lepiej poczekać z włączeniem do końca oceny.
+7. **Wyłączenie z powrotem** to ta sama flaga. Miejsca postaci zostają w tabeli i wracają po ponownym włączeniu, a godziny z przerwy policzą się najwyżej za ostatnie 21 dni (`work.countDays`).
 
 > **Teren Bractw**
 > - Za Rozstajami stoją cztery chaty, a w nich mieszkają i pracują ludzie Bractw. Wejdziesz tam od 20. poziomu, z zakładki Świat.
 > - Ty decydujesz, kto gdzie pracuje i dla kogo: dla domu, dla Ciebie albo na wóz Kupców.
 > - Każdy ma swoje prośby, kłopoty i ulubione podarunki. Im bardziej ludzie Cię lubią, tym szybciej rośnie dąb.
-> - Za żołędzie z dębu wybierasz przywileje, które działają w całej grze.
+> - Za żołędzie z dębu wybierasz przywileje, które działają w całej grze. Jest ich trzydzieści.
+> - Stwory zostawiają teraz trofea. Na Łowisku przez godzinę polujesz na jednego stwora, a za wygraną jego trofeum jest Twoje.
+> - Na wyprawach spotkasz ludzi Bractw w 24 nowych zdarzeniach. Mistrz będzie o nich pamiętał.
 > - Osiem razy w roku na polanie jest święto. Najbliższe zapowie dąb.
-> - Twoje stopnie w Bractwach liczą się na start.
+> - Im wyższy masz dziś stopień w Bractwie, tym bardziej jego mistrz lubi Cię od pierwszego dnia.
 
 > **Brotherhood Grounds**
 > - Beyond the Crossroads stand four huts where the people of the Brotherhoods live and work. You can go there from level 20, from the World tab.
 > - You decide who works where and for whom: for the house, for you or for the Merchants' wagon.
 > - Everybody has their own requests, troubles and favourite gifts. The more they like you, the faster the oak grows.
-> - For the oak's acorns you choose privileges that work in the whole game.
+> - For the oak's acorns you choose privileges that work in the whole game. There are thirty of them.
+> - Creatures now leave trophies. On the Hunting Ground you hunt one creature for an hour, and if you win, its trophy is yours.
+> - On your explorations you will meet the people of the Brotherhoods in 24 new events. Their master will remember it.
 > - Eight times a year there is a feast on the glade. The oak tells you of the next one.
-> - Your standings with the Brotherhoods count at the start.
+> - The higher your standing with a Brotherhood today, the more its master likes you from the first day.
 
 ## Towarzysze w strojach form: kod na gałęzi roboczej, męskie formy trzeciego, czwartego i piątego etapu na ocenie (#371, 2421–2465, 19.12.2026)
 

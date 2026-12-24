@@ -3129,7 +3129,7 @@
           "label": "Odejdź",
           "outcome": {
             "kind": "none",
-            "text": "Życzysz jej szczęścia i odchodzisz. Dziewczynka patrzy za Tobą, a potem rusza dalej, ściskając dzbanek."
+            "text": "Życzysz jej szczęścia i odchodzisz. Dziewczynka patrzy za Tobą, a potem idzie dalej, ściskając dzbanek."
           }
         }
       ]
@@ -3191,7 +3191,7 @@
           "goldPerLevel": 2,
           "outcome": {
             "kind": "reward",
-            "text": "Płacisz handlarzowi i niesiesz sadzonkę do Ogrodu. Wiesna długo milczy, a potem daje Ci zioła z grządki, której nikomu nie pozwala ruszać ({herbs}, +35 reputacji u Bractwa Zielarzy).",
+            "text": "Płacisz handlarzowi i niesiesz sadzonkę do Ogrodu. Wiesna długo milczy, a potem daje Ci zioła z grządki, której nikomu nie pozwala dotykać ({herbs}, +35 reputacji u Bractwa Zielarzy).",
             "herbsKnown": {
               "count": 6,
               "gold": 3,
@@ -3560,7 +3560,7 @@
           "label": "Opatrz mu łapę",
           "outcome": {
             "kind": "reward",
-            "text": "Owijasz łapę kawałkiem płótna. Ogar liże Cię po dłoni i prowadzi prosto do Strażnicy. Łowcy martwili się o niego od rana i zaraz ruszają na poszukiwanie jego pana (+20 reputacji u Bractwa Łowców).",
+            "text": "Owijasz łapę kawałkiem płótna. Ogar liże Cię po dłoni i prowadzi prosto do Strażnicy. Łowcy martwili się o niego od rana i zaraz idą szukać jego pana (+20 reputacji u Bractwa Łowców).",
             "reputation": { "hunters": 20 }
           }
         },

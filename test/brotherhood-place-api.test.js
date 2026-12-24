@@ -25,6 +25,7 @@ for (const on of [true, false]) {
       if (place.trouble) place.trouble.since -= hours * HOUR;
       for (const road of place.roads) road.until -= hours * HOUR;
       place.looked -= hours * HOUR;
+      if (place.waits) place.waits -= hours * HOUR;
       await keep(place);
     };
     const keep = async (place) => (await db()).prepare('UPDATE brotherhood_places SET state = ?').bind(JSON.stringify(place)).run();
@@ -61,6 +62,27 @@ for (const on of [true, false]) {
       assert.ok(place.huts.every((hut) => hut.floors.every((room) => room.ready === null)), 'nothing is ready at once');
       const again = await call('GET', '/api/brotherhoods/place', { cookie });
       assert.deepEqual(again.data.place.people, place.people);
+    });
+
+    test('a look keeps nothing for the hours alone, and they come to the same by the next change', async () => {
+      // Everybody works for the house, whose stores are low: nothing waits for the player.
+      await changed((one) => {
+        for (const room of Object.values(one.rooms)) Object.assign(room, { aim: 'house', make: null });
+        one.stores.food = 3;
+      });
+      const kept = async () => (await (await db()).prepare("SELECT version, json_extract(state, '$.at') AS at FROM brotherhood_places").first());
+      await back(5);
+      const before = await kept();
+      const [first, second] = [await look(), await look()];
+      assert.deepEqual(await kept(), before);
+      assert.deepEqual([first.house, first.people], [second.house, second.people]);
+      assert.ok(first.house.food.have > (await state()).stores.food, 'five hours in the Kuchnia');
+      const { place } = (await post('aim', { room: 'kitchen', aim: 'wagon' })).data;
+      assert.equal(place.house.food.have, first.house.food.have);
+      assert.deepEqual([(await kept()).version, (await kept()).at - before.at], [before.version + 1, 5 * HOUR]);
+      // The dot at the Świat, though, is kept as soon as it is to show otherwise.
+      await changed((one) => { one.asks = [{ person: 'gniewko', id: Object.keys(content.brotherhoodWords.people.gniewko.asks)[0], hours: 0, done: 'x' }]; });
+      assert.equal((await call('GET', '/api/character', { cookie })).data.character.brotherhoodsWaiting, true);
     });
 
     test('what is ready goes to the character once, and the good shown is the one given', async () => {

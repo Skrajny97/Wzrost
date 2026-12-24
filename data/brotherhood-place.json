@@ -130,7 +130,7 @@
         "haul": [1, 1.4, 2]
       },
       "opens": {
-        "2": "W drogę mogą ruszyć dwie osoby razem.",
+        "2": "W drogę mogą pójść dwie osoby razem.",
         "3": "Dwie drogi naraz."
       }
     },
@@ -162,7 +162,7 @@
       },
       "opens": {
         "2": "Wilk nie przychodzi już po mięso.",
-        "3": "Kto rusza w drogę, bierze wędzone mięso i nie zabiera jedzenia z domu."
+        "3": "Kto idzie w drogę, bierze wędzone mięso i nie zabiera jedzenia z domu."
       }
     },
     {

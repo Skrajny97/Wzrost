@@ -67,13 +67,13 @@ function landChoice(land, apply) {
   const pick = (id) => (event) =>
     withButton(event.currentTarget, async () => {
       apply(await call('POST', '/api/settlement/wanted/land', { land: id }));
-      if (!land.now) toast(t('Dzisiejsze listy zostają. Nowa kraina będzie od jutra.'));
+      if (!land.now) toast(t('Dzisiejsze listy już się nie zmienią. Nowa kraina będzie od jutra.'));
     });
   return h(
     'section',
     { class: 'oak-choice', 'aria-label': t('Kraina listów gończych') },
     h('h3', { class: 'section-title', text: t('Kraina listów gończych') }),
-    h('p', { class: 'muted small', text: land.now ? t('Nagroda zależy od miejsca z listu.') : t('Dzisiejsze listy są już w użyciu, więc zmiana zadziała od jutra.') }),
+    h('p', { class: 'muted small', text: land.now ? t('Nagroda zależy od miejsca z listu.') : t('Dzisiejsze listy już się nie zmienią. Nowa kraina będzie od jutra.') }),
     h(
       'div',
       { class: 'oak-choice-kinds' },

@@ -555,6 +555,13 @@ export async function requirePlayer(context, beside = () => []) {
   return { session, player, read: read.slice(read.length - more.length) };
 }
 
+// Keeps a change (the statements of one batch, atomic.js) and reads the
+// character it changed as it is after it, in one go with the database.
+export async function keptAndLoaded(db, id, statements) {
+  const after = playerStatements(db, BY_ID, id);
+  return playerOf(db, (await atomically(db, [...statements, ...after])).slice(-after.length));
+}
+
 // What every request of the player settles first, of what time brought
 // (requirePlayer); also for a Drużyna's member whose report its party's
 // setting out claims, as its own "Odbierz raport" would (parties.js).

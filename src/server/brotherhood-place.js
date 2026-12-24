@@ -117,12 +117,13 @@ import {
   standingOf,
 } from '../engine/index.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
-import { bagCapacityOf, bagPlaces, characterView, loadPlayer, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, keptAndLoaded, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { brotherhoodsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { addTo } from './professions.js';
+import { OF_SESSION } from './sessions.js';
 import { requireOpen, settlementOf } from './settlement.js';
 
 const HOUR = 3600000;
@@ -146,28 +147,53 @@ function levelsOf(row) {
   return { character: row.level, ...Object.fromEntries(content().professions.map(({ id }) => [id, professionState(professions, id).level])) };
 }
 
+// What a request reads of the place in one go with its character
+// (requirePlayer in characters.js): the place as it was kept, no row before
+// the first look, and where it is asked for (`more`) what comes once a week
+// to one character of the account: a rare find and the wagon's gem.
+const KEPT = (whose) => `SELECT state, version FROM brotherhood_places WHERE character_id = ${whose.id}`;
+const ACCOUNT = (whose) => `SELECT c.id, c.name, json_extract(p.state, '$.foundIn') AS foundIn, json_extract(p.state, '$.wagon.back') AS back
+  FROM brotherhood_places p JOIN characters c ON c.id = p.character_id WHERE c.user_id = ${whose.account}`;
+
+async function atPlace(context, more = []) {
+  const db = context.env.DB;
+  const { player, read } = await requirePlayer(context, (id) => [KEPT, ...more].map((sql) => db.prepare(sql(OF_SESSION)).bind(id)));
+  requireHuts(player.row);
+  const [[kept], account = []] = read.map((one) => one.results);
+  return { player, row: player.row, account, read: readPlace(kept, player.row, context.now) };
+}
+
 // The place as it stands now: the one kept, with the hours counted since
 // and who has come, or a new one. `version` is null for one not kept yet.
-async function readPlace(db, row, now) {
-  const kept = await db.prepare('SELECT state, version FROM brotherhood_places WHERE character_id = ?').bind(row.id).first();
+// `moved`: a look has to keep it, on a new day, with events met since, or
+// when the dot at the Świat would show otherwise than by the place kept. The
+// hours alone it need not: counted again from the same place they come to
+// the same (brotherhood-work.js).
+function readPlace(kept, row, now) {
   const day = dayOf(now);
   // The events of the brotherhoods met on explorations (hunts.js).
   const { reputation = {}, meetings = [] } = settlementOf(row);
   if (kept) {
     const stored = JSON.parse(kept.state);
     const place = likedOnTheWay(placeAt(stored, { now, day, levels: levelsOf(row), seed: String(row.id) }, content()), meetings, content());
-    return { place, version: kept.version, moved: place.at !== stored.at || place.day.id !== stored.day.id || place.meetings !== stored.meetings };
+    return { place, version: kept.version, moved: place.day.id !== stored.day.id || place.meetings !== stored.meetings || !sameMarks(stored, marksOf(place), now) };
   }
   const standings = Object.fromEntries(rules().huts.map(({ brotherhood }) => [brotherhood, standingOf(reputation[brotherhood] ?? 0, content()).index]));
   return { place: likedOnTheWay(startPlace({ now, day, levels: levelsOf(row), seed: String(row.id), standings }, content()), meetings, content()), version: null, moved: true };
 }
 
-// The writes that keep a place, only while the one read is still there, with
-// the moment something there waits for the player from (`waits`) and whether
-// the house has the food for a feast's table (`feastFood`): the character's
-// view reads these alone, for the dot at the Świat (characters.js).
+// The moment something there waits for the player from (`waits`) and whether
+// the house has the food for a feast's table (`feastFood`), kept with the
+// place: the character's view reads these alone, for the dot at the Świat
+// (gladeWaiting in characters.js).
+const marksOf = (place) => ({ waits: waitsFrom(place, content()), feastFood: place.stores.food >= tableFood(place, content()) });
+const waitsNow = (marks, now) => marks.waits !== null && marks.waits <= now;
+const sameMarks = (kept, marks, now) => kept.feastFood === marks.feastFood && (kept.waits === marks.waits || (waitsNow(kept, now) && waitsNow(marks, now)));
+
+// The writes that keep a place with its marks, only while the one read is
+// still there.
 function placeWrites(db, row, now, version) {
-  const place = { ...now, waits: waitsFrom(now, content()), feastFood: now.stores.food >= tableFood(now, content()) };
+  const place = { ...now, ...marksOf(now) };
   if (version === null) return [db.prepare('INSERT INTO brotherhood_places (character_id, state) VALUES (?, ?)').bind(row.id, JSON.stringify(place))];
   return [
     assertion(db, '(SELECT version FROM brotherhood_places WHERE character_id = ?) = ?', [row.id, version]),
@@ -578,14 +604,12 @@ export function placeView(player, place, now) {
   };
 }
 
-// GET /api/brotherhoods/place: a look at the huts, which keeps what has
-// moved since the last one.
+// GET /api/brotherhoods/place: a look at the huts, which keeps what a later
+// one could not count again (`moved` in readPlace).
 export async function getPlace(context) {
-  const { player } = await requirePlayer(context);
-  const { row } = player;
-  requireHuts(row);
+  const { player, row, read } = await atPlace(context);
   const db = context.env.DB;
-  const { place, version, moved } = await readPlace(db, row, context.now);
+  const { place, version, moved } = read;
   if (moved) {
     try {
       await atomically(db, placeWrites(db, row, place, version));
@@ -597,25 +621,23 @@ export async function getPlace(context) {
   return json({ place: placeView(player, place, context.now), character: characterView(player, context.now) });
 }
 
-// The answer after a change: the place and the character as they are now.
-async function changed(context, session, place, extra) {
-  const after = await loadPlayer(context.env.DB, session.userId);
+// Keeps a change and answers with the place and the character as they are
+// now, read in the same go as the writes.
+async function changed(context, row, writes, place, extra) {
+  const after = await keptAndLoaded(context.env.DB, row.id, writes);
   return json({ ...extra, place: placeView(after, place, context.now), character: characterView(after, context.now) });
 }
 
 // A change of the place: `change` takes the place as it is now and what the
 // player sent, and gives the new one with what to answer, what the character
-// pays for it (`price`) and the gold it gets (`gives`).
-async function changePlace(context, change) {
-  const { session, player } = await requirePlayer(context);
-  const { row } = player;
-  requireHuts(row);
+// pays for it (`price`) and the gold it gets (`gives`). `more`: what else it
+// reads (atPlace).
+async function changePlace(context, change, more = []) {
+  const { player, row, account, read } = await atPlace(context, more);
   const body = await readJson(context.request);
   const db = context.env.DB;
-  const read = await readPlace(db, row, context.now);
-  const { place, extra, checks = [], price = {}, gives = 0, goods = [] } = await change(read.place, body, row, db, context.now, player);
-  await atomically(db, [...checks, ...payment(db, row, priceOf(row, price), gives), ...(goods.length > 0 ? [given(db, row, goods)] : []), ...placeWrites(db, row, place, read.version)]);
-  return changed(context, session, place, extra);
+  const { place, extra, checks = [], price = {}, gives = 0, goods = [] } = change(read.place, body, row, { db, now: context.now, player, account });
+  return changed(context, row, [...checks, ...payment(db, row, priceOf(row, price), gives), ...(goods.length > 0 ? [given(db, row, goods)] : []), ...placeWrites(db, row, place, read.version)], place, extra);
 }
 
 // The write that puts goods with the character's own.
@@ -638,12 +660,9 @@ function given(db, row, goods) {
 // character's goods; `room` is „wagon” for the wagon alone and „roads” for
 // whoever has come back from the lands.
 export async function gatherPlace(context) {
-  const { session, player } = await requirePlayer(context);
-  const { row } = player;
-  requireHuts(row);
+  const { row, account, read } = await atPlace(context, [ACCOUNT]);
   const body = await readJson(context.request);
   const db = context.env.DB;
-  const read = await readPlace(db, row, context.now);
   let { place } = read;
   const wanted = body.all === true ? ['wagon', 'roads', ...Object.keys(place.rooms)] : typeof body.room === 'string' && (['wagon', 'roads'].includes(body.room) || Object.hasOwn(place.rooms, body.room)) ? [body.room] : null;
   if (!wanted) throw new ApiError(404, 'no_room', 'Nie ma takiej izby.');
@@ -655,11 +674,9 @@ export async function gatherPlace(context) {
       if (!place.roads.some((road) => road.back)) continue;
       // A rare find comes to one character of an account once a week.
       const week = wagonWeek(context.now, content());
-      const finds = "(SELECT COUNT(*) FROM brotherhood_places p JOIN characters c ON c.id = p.character_id WHERE c.user_id = ? AND json_extract(p.state, '$.foundIn') = ?)";
-      const { n } = await db.prepare(`SELECT ${finds} AS n`).bind(row.user_id, week).first();
-      const back = roadsGathered(place, { levels: levelsOf(row), seed: String(row.id), mayFind: n === 0, week }, content());
+      const back = roadsGathered(place, { levels: levelsOf(row), seed: String(row.id), mayFind: account.every((one) => one.foundIn !== week), week }, content());
       ({ place } = back);
-      if (back.found) checks.push(assertion(db, `${finds} = 0`, [row.user_id, week]));
+      if (back.found) checks.push(assertion(db, "(SELECT COUNT(*) FROM brotherhood_places p JOIN characters c ON c.id = p.character_id WHERE c.user_id = ? AND json_extract(p.state, '$.foundIn') = ?) = 0", [row.user_id, week]));
       for (const road of back.roads) for (const good of road.goods) got.push({ room: 'roads', ...good });
       const words = content().brotherhoodWords.roads;
       told = back.roads.map((road) => ({ name: words[road.way].name, who: road.who, goods: road.goods.map(goodView), stores: road.stores, says: road.says === null ? null : words[road.way].said[road.says] }));
@@ -679,16 +696,13 @@ export async function gatherPlace(context) {
     for (const good of taken.goods) got.push({ room: roomId, ...good });
   }
   if (got.length === 0 && told.length === 0) throw new ApiError(409, 'nothing_ready', 'Nie ma tu jeszcze nic do zebrania.');
-  await atomically(db, [...checks, ...placeWrites(db, row, place, read.version), given(db, row, got)]);
-  return changed(context, session, place, { gathered: got.map((good) => ({ room: good.room, ...goodView(good) })), roads: told });
+  return changed(context, row, [...checks, ...placeWrites(db, row, place, read.version), given(db, row, got)], place, { gathered: got.map((good) => ({ room: good.room, ...goodView(good) })), roads: told });
 }
 
 // POST /api/brotherhoods/place/feed { id, count }: so many of a crop, a fish
 // or a dish of the Spiżarnia into the house's food, no more than it takes.
 export async function feedPlace(context) {
-  const { session, player } = await requirePlayer(context);
-  const { row } = player;
-  requireHuts(row);
+  const { row, read } = await atPlace(context);
   const body = await readJson(context.request);
   const kind = FOOD().find(([, list]) => list.some((good) => good.id === body.id))?.[0];
   if (!kind) throw new ApiError(400, 'not_food', 'Tego nie da się włożyć do garnka.');
@@ -696,21 +710,20 @@ export async function feedPlace(context) {
   if (have < 1) throw new ApiError(409, 'no_good', 'Nie masz tego w Spiżarni.');
   if (!Number.isInteger(body.count) || body.count < 1 || body.count > have) throw new ApiError(400, 'invalid_count', `Wybierz od 1 do ${have} szt.`);
   const db = context.env.DB;
-  const read = await readPlace(db, row, context.now);
   // What there is no room for stays in the Spiżarnia.
   const most = storeHolds(read.place, 'food', content());
   const count = Math.min(body.count, Math.floor((most - read.place.stores.food) / rules().house.food.portions[kind]));
   const place = count > 0 ? feedHouse(read.place, { kind, count }, most, content()) : null;
   if (!place) throw new ApiError(409, 'pot_full', 'Zapas jedzenia jest pełny.');
   const path = `$."${body.id}"`;
-  await atomically(db, [
+  const writes = [
     sameVersion(db, row),
     ...placeWrites(db, row, place, read.version),
     db
       .prepare('UPDATE characters SET version = version + 1, pantry = CASE WHEN json_extract(pantry, ?) > ? THEN json_set(pantry, ?, json_extract(pantry, ?) - ?) ELSE json_remove(pantry, ?) END WHERE id = ?')
       .bind(path, count, path, path, count, path, row.id),
-  ]);
-  return changed(context, session, place, { fed: { ...goodView({ kind, key: body.id }), count } });
+  ];
+  return changed(context, row, writes, place, { fed: { ...goodView({ kind, key: body.id }), count } });
 }
 
 // POST /api/brotherhoods/place/send { person, room }: somebody goes to work
@@ -738,7 +751,7 @@ export const aimPlace = (context) =>
 // is to come back with, or who is to drive it. A gem comes to one character
 // of an account at a time.
 export const loadWagon = (context) =>
-  changePlace(context, async (place, body, row, db) => {
+  changePlace(context, (place, body, row, { db, account }) => {
     if (body.driver !== undefined) {
       const driven = typeof body.driver === 'string' ? drivenBy(place, body.driver, content()) : null;
       if (!driven) throw new ApiError(400, 'no_driver', 'Ta osoba nie poprowadzi wozu.');
@@ -747,11 +760,11 @@ export const loadWagon = (context) =>
     if (!CARGOES.includes(body.back)) throw new ApiError(400, 'no_cargo', 'Kupcy tego nie przywożą.');
     const next = { ...place, wagon: { ...place.wagon, back: body.back } };
     if (body.back !== 'gem') return { place: next, extra: {} };
-    const others = "FROM brotherhood_places p JOIN characters c ON c.id = p.character_id WHERE c.user_id = ? AND p.character_id <> ? AND json_extract(p.state, '$.wagon.back') = 'gem'";
-    const other = await db.prepare(`SELECT c.name ${others} LIMIT 1`).bind(row.user_id, row.id).first();
+    const other = account.find((one) => one.id !== row.id && one.back === 'gem');
     if (other) throw new ApiError(409, 'gem_elsewhere', `Klejnot przywozi już wóz innej Twojej postaci: ${other.name}. Na całe konto przypada jeden tygodniowo.`);
-    return { place: next, extra: {}, checks: [assertion(db, `(SELECT COUNT(*) ${others}) = 0`, [row.user_id, row.id])] };
-  });
+    const others = "(SELECT COUNT(*) FROM brotherhood_places p JOIN characters c ON c.id = p.character_id WHERE c.user_id = ? AND p.character_id <> ? AND json_extract(p.state, '$.wagon.back') = 'gem')";
+    return { place: next, extra: {}, checks: [assertion(db, `${others} = 0`, [row.user_id, row.id])] };
+  }, [ACCOUNT]);
 
 // POST /api/brotherhoods/place/supper: a supper for everybody, once a week.
 export const supperAtPlace = (context) =>
@@ -773,12 +786,9 @@ export const brewAtPlace = (context) =>
 // POST /api/brotherhoods/place/build { room, by }: somebody begins a new room
 // or the next level of one, for the house's stores and some wood and stone.
 export async function buildPlace(context) {
-  const { session, player } = await requirePlayer(context);
-  const { row } = player;
-  requireHuts(row);
+  const { row, read } = await atPlace(context);
   const body = await readJson(context.request);
   const db = context.env.DB;
-  const read = await readPlace(db, row, context.now);
   if (read.place.sites.length >= sitesMost(read.place, content())) throw new ApiError(409, 'building', 'Trwa już inna budowa.');
   const build = buildsOf(row, read.place).find((one) => one.room === body.room);
   if (!build) throw new ApiError(404, 'no_build', 'Tego nie można teraz zbudować.');
@@ -787,12 +797,12 @@ export async function buildPlace(context) {
   const place = build.enough ? beginWork(read.place, body.room, by, content()) : null;
   if (!place) throw new ApiError(409, 'not_enough', 'Nie masz jeszcze wszystkiego, czego trzeba do budowy.');
   const taken = build.costs.filter((cost) => cost.kind === 'resource').map(({ key, count }) => [`$."${key}"`, count]);
-  await atomically(db, [
+  const writes = [
     sameVersion(db, row),
     ...placeWrites(db, row, place, read.version),
     db.prepare(`UPDATE characters SET version = version + 1, resources = json_set(resources, ${taken.map(() => '?, json_extract(resources, ?) - ?').join(', ')}) WHERE id = ?`).bind(...taken.flatMap(([path, count]) => [path, path, count]), row.id),
-  ]);
-  return changed(context, session, place, { begun: { room: body.room, level: build.level, by } });
+  ];
+  return changed(context, row, writes, place, { begun: { room: body.room, level: build.level, by } });
 }
 
 const isHere = (place, id) => typeof id === 'string' && Object.hasOwn(place.people, id);
@@ -866,7 +876,7 @@ export const chooseAtPlace = (context) =>
 // the player gets it the first time (taleGift in the engine); an item waits
 // for a place in the bag, and the chapter with it.
 export const hearAtPlace = (context) =>
-  changePlace(context, (place, body, row, db, now, player) => {
+  changePlace(context, (place, body, row, { db, now, player }) => {
     const told = isHere(place, body.person) ? (place.people[body.person].tale ?? 0) : 0;
     const again = Number.isInteger(body.chapter) && body.chapter >= 0 && body.chapter < told;
     const next = again ? place : body.chapter === undefined && isHere(place, body.person) ? hearTale(place, body.person, content()) : null;
@@ -966,7 +976,7 @@ export const takeAtOak = (context) =>
 // kept under the oak, the player beside one of the people; on Noc Kupały two
 // others (`pair`) become friends.
 export const keepAtOak = (context) =>
-  changePlace(context, (place, body, row, db, now) => {
+  changePlace(context, (place, body, row, { now }) => {
     const kept = keepFeast(place, { day: dayOf(now), beside: body.beside, pair: body.pair, levels: levelsOf(row), seed: String(row.id) }, content());
     if (!kept) throw new ApiError(409, 'no_feast', NOT_NOW);
     return { place: kept.place, goods: kept.goods, extra: { feast: { id: kept.place.feast.id, beside: body.beside, says: kept.says ? wordsOf(body.beside).sits : null, goods: kept.goods.map(goodView), pair: feastOn(dayOf(now).slice(5), content()).friends ? body.pair : null } } };

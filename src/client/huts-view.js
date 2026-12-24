@@ -436,7 +436,7 @@ export function mountHuts(container, { title, back }) {
     bed
       ? t('Pośpi do jutra i wstanie z nowymi siłami.')
       : [
-          own ? t('Zna się na tej pracy.') : afraid ? t('Boi się ognia, więc robi tu tylko połowę.') : t('Poradzi sobie, ale wolniej.'),
+          own ? t('Zna się na tej pracy.') : afraid ? t('Boi się ognia, więc pracuje tu o połowę wolniej.') : t('Poradzi sobie, ale wolniej.'),
           friend && t('Pracuje tu {name}, lubią się.', { name: nameOf(friend) }),
           quarrel && t('Pracuje tu {name}, są pokłóceni.', { name: nameOf(quarrel) }),
           leaves && t('Miejsce zwolni {name}.', { name: nameOf(leaves) }),
@@ -635,7 +635,7 @@ export function mountHuts(container, { title, back }) {
       one.tale && taleCard(one),
       one.book && bookCard(one),
       one.unwell && h('section', { class: 'huts-build huts-ask' }, h('p', { text: t('Źle się dziś czuje. Bez leku albo łóżka jutro będzie mieć gorączkę.') }), h('button', { type: 'button', class: 'button button--world', disabled: place.house.medicine.have < 1, text: t('Podaj lek'), onClick: () => change('medicine', { person: id }, () => personSheet(id, null, h('p', { class: 'huts-asks', text: t('Po leku czuje się już dobrze.') }))) })),
-      one.tired && up && h('p', { class: 'huts-asks', text: places.some(({ look }) => look.bed) ? t('Ze zmęczenia robi teraz tylko połowę. W nocy pójdzie spać, ale możesz przenieść tę osobę do łóżka już teraz.') : t('Ze zmęczenia robi teraz tylko połowę. W nocy pójdzie spać.') }),
+      one.tired && up && h('p', { class: 'huts-asks', text: places.some(({ look }) => look.bed) ? t('Ze zmęczenia pracuje teraz o połowę wolniej. W nocy pójdzie spać, ale możesz przenieść tę osobę do łóżka już teraz.') : t('Ze zmęczenia pracuje teraz o połowę wolniej. W nocy pójdzie spać.') }),
       one.tired && up && !one.builds && place.brew?.ready && h('button', { type: 'button', class: 'button button--world', text: t('Podaj napar z Warzelni'), onClick: () => change('brew', { person: id }, () => personSheet(id)) }),
       // The day's gift, or once it is given when the next one can be.
       !place.bag && !one.busy && line(t('Następny podarunek możesz dać jutro.')),
@@ -897,8 +897,8 @@ export function mountHuts(container, { title, back }) {
       h(
         'div',
         { class: 'huts-road' },
-        h('p', { text: wagon.load > 0 ? t('Załadowany w {percent}%. Rusza za {time}, w poniedziałek rano.', { percent: Math.round(wagon.load * 100), time: hoursLeft(wagon.leaves, place.now) }) : t('Pusty. Ruszy w poniedziałek rano, jeśli do tego czasu coś na niego trafi.') }),
-        line(givers.length > 0 ? t('Izby, które to dają: {names}.', { names: givers.join(', ') }) : t('Żadna izba nie pracuje teraz na wóz. Stuknij izbę na polanie i wybierz „Na wóz”.')),
+        h('p', { text: wagon.load > 0 ? t('Załadowany w {percent}%. Odjeżdża za {time}, w poniedziałek rano.', { percent: Math.round(wagon.load * 100), time: hoursLeft(wagon.leaves, place.now) }) : t('Pusty. Odjedzie w poniedziałek rano, jeśli do tego czasu coś na niego trafi.') }),
+        line(givers.length > 0 ? t('Izby, które pracują na wóz: {names}.', { names: givers.join(', ') }) : t('Żadna izba nie pracuje teraz na wóz. Stuknij izbę na polanie i wybierz „Na wóz”.')),
       ),
       wagon.dear.length > 0 && h('section', { class: 'huts-build huts-ask' }, h('p', { text: t(wagon.times > 1.6 ? 'W tym tygodniu Kupcy płacą prawie dwa razy więcej za {goods}.' : 'W tym tygodniu Kupcy płacą o połowę więcej za {goods}.', { goods: wagon.dear.map(kindText).join(t(' i ')) }) }), line(t('Izby, które to dają: {names}.', { names: wagon.dear.map(makers).filter(Boolean).join(', ') })), wagon.next && wagon.dear.length < 2 && line(t('Za tydzień zapłacą więcej za {goods}.', { goods: kindText(wagon.next) }))),
       h('h3', { class: 'section-title', text: t('Kto pojedzie') }),
@@ -945,7 +945,7 @@ export function mountHuts(container, { title, back }) {
       closeSheet();
       pushView('#/bractwa/hunting-ground', 'bractwa');
     };
-    return h('section', { class: 'huts-build huts-care huts-own-road' }, brotherhoodPlaceArt('hunting-ground'), h('div', {}, h('h3', { class: 'section-title', text: ground.name }), h('p', { text: t('W tę drogę ruszasz w pojedynkę. Zapolujesz na stwora, którego trofeum jeszcze nie masz.') }), h('button', { type: 'button', class: 'button button--world', text: t('Idź na Łowisko'), onClick: go })));
+    return h('section', { class: 'huts-build huts-care huts-own-road' }, brotherhoodPlaceArt('hunting-ground'), h('div', {}, h('h3', { class: 'section-title', text: ground.name }), h('p', { text: t('W tę drogę idziesz w pojedynkę. Zapolujesz na stwora, którego trofeum jeszcze nie masz.') }), h('button', { type: 'button', class: 'button button--world', text: t('Idź na Łowisko'), onClick: go })));
   }
 
   // The roads: where to go, who goes, and on one card what they will bring
