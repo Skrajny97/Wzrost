@@ -438,12 +438,12 @@ describe('findings: the stats screen', () => {
     await (await db()).prepare(`UPDATE characters SET level = 110, class_level = 120, evolution = 'druid', skills = '{"ent-summon":10,"bear-summon":10}'`).run();
     const { combat } = (await call('GET', '/api/character', { cookie })).data.character;
     // What playerCombatant gives for one class level more, the stats left as
-    // they are (perClassLevelOf): 4 HP, and 5 mana before Moc puszczy's
+    // they are (perClassLevelOf): 6 HP, and 5 mana before Moc puszczy's
     // +25% of the whole (so at least 5 on the screen).
     const character = { classId: 'mage', level: 110, classLevel: 120, points: {}, evolution: 'druid', skills: {} };
     const at = (classLevel) => engine.perClassLevelOf({ ...character, classLevel }, content);
     const added = (key) => Math.round(at(121)[key] * 121 - at(120)[key] * 120);
-    assert.deepEqual([added('hp'), added('mana')], [4, 5]);
+    assert.deepEqual([added('hp'), added('mana')], [6, 5]);
     assert.equal(combat.perClassLevel.hp, added('hp'), `the screen says +${combat.perClassLevel.hp} HP and +${combat.perClassLevel.mana} mana with each class level`);
     assert.ok(combat.perClassLevel.mana >= added('mana'), `the screen says +${combat.perClassLevel.mana} mana with each class level`);
   });

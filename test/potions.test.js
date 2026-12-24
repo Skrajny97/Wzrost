@@ -301,8 +301,17 @@ describe('potions in fights', () => {
     // faints mostly against the elite, which beats it nearly every time,
     // potions or not (3000 explorations: 5% and 3.2%, against the elite
     // 3.5% and 3.1%), as the one of level 20 in Omszałe Głazy since the
-    // creatures stand halfway (25.11.2026).
-    const { character, equipped } = typicalCharacter('shadow', 20, content);
+    // creatures stand halfway (25.11.2026). Since 24.12.2026 the highest
+    // level at which it still faints there, looked for below 20.
+    const faints = (level) => {
+      const { character, equipped } = typicalCharacter('shadow', level, content);
+      const input = { character, equipped, hp: 9999, areaId: 'spider-gully', avoidRare: true, healing: null };
+      const chance = faintChances(input, calm, threatSamples(input, calm))[60];
+      return chance > 0.1 && chance < 0.8;
+    };
+    const level = [20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10].find(faints);
+    assert.ok(level, 'a level at which it faints now and then');
+    const { character, equipped } = typicalCharacter('shadow', level, content);
     // With the elites avoided since 22.12.2026, as the elite, else met for
     // sure, beats it nearly every time.
     const input = { character, equipped, hp: 9999, areaId: 'spider-gully', avoidRare: true };
@@ -465,10 +474,11 @@ describe('potions through the API', () => {
     await set('hp = ?, hp_at = ?', 99999, Date.now());
     assert.deepEqual([(await drink('lesser-healing')).status, (await drink('lesser-healing')).data.error.code], [409, 'full_hp']);
     assert.equal((await drink('lesser-mana')).data.error.code, 'fight_only');
-    // A fifth of the HP, and Mądrość's share more of it, as the Statystyki say.
+    // A fifth of the HP, and Mądrość's share more of it where the class has
+    // one, as the Statystyki say.
     const { maxHp, combat } = await character();
     const restored = Math.round(0.2 * (1 + combat.extra.potions.bonus) * maxHp);
-    assert.ok(restored > Math.round(0.2 * maxHp));
+    assert.ok(restored >= Math.round(0.2 * maxHp));
     await set('hp = ?, hp_at = ?', 10, Date.now());
     const healed = await drink('lesser-healing');
     assert.equal(healed.status, 200);

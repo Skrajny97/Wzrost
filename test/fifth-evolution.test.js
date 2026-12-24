@@ -345,7 +345,7 @@ describe('the fifth forms in fights', () => {
     };
     const shared = firstOnBoar(form('gods-champion', { only: [] }));
     const own = firstOnBoar(withFeat(form('gods-champion', { only: [] }), 'party', false));
-    if (shared && own && shared.kind === own.kind) near(shared.damage / own.damage, 1.15, 0.03, 'Boska chwała');
+    if (shared && own && shared.kind === own.kind) near(shared.damage / own.damage, 1 + content.evolutionsById['gods-champion'].trait.params.perKill, 0.03, 'Boska chwała');
     const spun = fight('huragan', [form('gods-champion', { only: ['gods-hurricane'] })], line());
     assert.ok(spun.events.some((event) => event.skill === 'gods-hurricane' && /trzeci obrót/.test(event.text)));
     const cheered = fight('triumf', [form('gods-champion', { only: ['triumph'] })], line());

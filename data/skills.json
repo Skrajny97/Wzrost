@@ -181,7 +181,7 @@
     "strong": "Pomaga przetrwać trudne walki.",
     "weak": "Nie zadaje obrażeń.",
     "kind": "heal",
-    "mana": 14,
+    "mana": 140,
     "cooldown": 6,
     "params": { "heal": [0.1, 0.16] }
   },

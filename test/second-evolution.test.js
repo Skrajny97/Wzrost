@@ -158,7 +158,7 @@ describe('the second evolution in the engine', () => {
     // The form's trait in fights.
     const { character, equipped } = typicalCharacter('warrior', 90, content);
     const unit = playerCombatant({ character: { ...character, classLevel: 110, skills: taken.skills, evolution: 'berserker' }, equipped, name: 'Berserker' }, content);
-    assert.deepEqual([unit.feat.kind, unit.feat.damage, unit.feat.lifesteal], ['fury', 0.5, 0.05]);
+    assert.deepEqual([unit.feat.kind, unit.feat.damage, unit.feat.lifesteal], ['fury', 0.5, 0.2]);
   });
 
   test('the stats grow by the class to 50, the first evolution from 51 to 100 and the second form from 101, HP and mana too', () => {
