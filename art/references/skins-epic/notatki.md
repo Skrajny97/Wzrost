@@ -40,3 +40,22 @@ Zamówienia są w grupie `skins` w `art/prompts.json` na gałęzi roboczej, szki
 - Każda skórka to jedna wersja na płeć (bez odcieni skóry): 6 plików zamiast 54.
 - Aura zostaje wolna: nic nie krąży wokół postaci. Własne ślady skórki (kałuże, znicze, oczka) ustępują śladom kupionym w Sklepie, gdy gracz je założy.
 - Telefon: portret jako gotowy pasek klatek, smuga na jednym małym płótnie, wszystko z jednego zegara sceny. Przy wyłączonych animacjach stoi nieruchoma pierwsza klatka.
+
+# Runda 2 (24.12.2026, po ocenie autora)
+
+Kierunek po ocenach: człowiek wyraźnie przemieniony (półmaska albo świecące oczy, broń ze światła, płaszcz z żywiołu), usta i broda odsłonięte, poza spokojna jak na portretach ewolucji, cała sylwetka w płótnie z choćby jednym pustym pikselem z każdej strony.
+
+## Z czego powstał każdy portret (`skins/ocena2/`)
+Zamówienia: grupa `skins`, gałąź robocza. Składanie i poprawki ręczne: `skins/art2/finish.py` (jedna funkcja na portret), wzory: `pose.py`, `pose2.py`, `mage_patterns.py`.
+- lucznik-A: `epic-archer-man-fan` (szkic 3); lucznik-B: `epic-archer-man-draw` (szkic 0), przyjęty z uwagą o pozie.
+- lucznik2-A: `epic-archer-man-stand` (szkic 2), maska domalowana na wzór lucznik-B; lucznik2-B: `epic-archer-man-a` (szkic 3) z domalowaną maską i strzałą, odłożony (dotyka brzegów).
+- wojownik-A: `epic-warrior-man-a` (szkic 1), w ruchu; wojownik-B: `epic-warrior-man-stone` (szkic 2).
+- mag-A: `epic-mage-man-bolt` (szkic 0); mag-B: `epic-mage-man-rain` (szkic 0, piana ze szkicu 3, maska malowana ręcznie).
+- kleryk-A: `epic-cleric-man-lantern` (szkic 2, mgła ze szkicu 0); kleryk-B: `epic-cleric-man-candles` (szkic 0, kostur bez zwieńczenia, żeby nie był krzyżem).
+- cien-A: `epic-shadow-man-moth` (szkic 2, głowa ze szkicu 1, maska malowana ręcznie); cien-B: `epic-shadow-man-skull` (szkic 3, głowa i buty ze szkicu 0).
+Skóra jest w kolorach z portretów gry (`SKIN` w `finish.py`), więc nada się do odcieni.
+
+## Film (`lucznik2-film.mp4`)
+`skins/art2/film2.py`: portret (`icon.py`), marsz i jazda (`flight.py`), strój, pióra, puch i ślady (`bird.py`); koń i krainy z rundy 1 (`skins/art/ride.py`, `scene.py`).
+Chód i jeździec są robocze: to Syn Peruna z gry, przebrany kodem w maskę i pióra. Właściwe chody i jeźdźców rysuje się w etapie 2 według przyjętego portretu.
+Płaszcz to osobne pióra rysowane z zegara sceny (8 w marszu, 7 w jeździe, 3 w trenie), więc w grze może to być małe płótno zamiast nowych klatek.

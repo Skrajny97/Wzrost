@@ -1,0 +1,74 @@
+[
+ {
+  "klasa": "Wojownik",
+  "plik": "wojownik",
+  "nazwa": "Duch Gór",
+  "nazwaEn": "Mountain Spirit",
+  "opis": "Granitowa zbroja z ośnieżonymi szczytami na barkach, śnieżnobiała broda i peleryna, która jest wodospadem.",
+  "opisEn": "Granite armour with snowy peaks on the shoulders, a snow-white beard and a cape that is a waterfall.",
+  "A": "Zwykły człowiek z odsłoniętą twarzą: mit jest w zbroi, na barkach i w pelerynie.",
+  "B": "Krok dalej: korona z ośnieżonych skał, przedramiona z kamienia ze złotymi pęknięciami i oczy świecące złotem.",
+  "efekty": "Peleryna płynie jak prawdziwy wodospad i rozbija się przy ziemi w mgiełkę, a wiatr zwiewa śnieg ze szczytów na barkach. W marszu i w jeździe zostaje za postacią krótka smuga wodnej mgły i śnieżnego pyłu, a w śladach wyrasta mech z drobnymi kwiatkami.",
+  "wierzchowiec": "Siada bokiem jak każdy jeździec, młot wisi na plecach, a wodospad spływa za siodłem po zadzie wierzchowca."
+ },
+ {
+  "klasa": "Łucznik",
+  "plik": "lucznik",
+  "nazwa": "Ptak z Wyraju",
+  "nazwaEn": "Bird of Vyraj",
+  "opis": "Złota zbroja, pióra rajskiego ptaka wplecione we włosy i płaszcz z pawich piór, na których świecą oczka.",
+  "opisEn": "Golden armour, feathers of the bird of paradise woven into the hair and a cloak of peacock plumes with glowing eyes.",
+  "A": "Twarz całkiem odsłonięta, za plecami koło z pawich piór, a na dole płaszcz z oczkami.",
+  "B": "Krok dalej: złota półmaska sokoła, świecące oczy, płaszcz rozwiany jak ogon ptaka i strzała ze światła.",
+  "efekty": "Oczka na piórach zapalają się falą, jedno po drugim, a włosy i płaszcz falują na wietrze. W marszu i w jeździe płaszcz ciągnie się za postacią krótkim świecącym trenem, z którego sypie się puch, a na drodze zostają gasnące pawie oczka.",
+  "wierzchowiec": "Siada bokiem jak każdy jeździec, a płaszcz z piór opada za siodłem na zad wierzchowca i powiewa za nim."
+ },
+ {
+  "klasa": "Łucznik",
+  "plik": "lucznik2",
+  "nazwa": "Ptak z Wyraju",
+  "nazwaEn": "Bird of Vyraj",
+  "opis": "Złota maska sokoła ze świecącymi oczami, zbroja z piór i płaszcz jak ogon rajskiego ptaka, a w dłoni strzała ze światła.",
+  "opisEn": "A golden falcon mask with glowing eyes, armour of feathers and a cloak like the tail of a bird of paradise, with an arrow of light in hand.",
+  "A": "Łuk pionowo przy boku, strzała ze światła w uniesionej dłoni, płaszcz otwarty jak ogon ptaka.",
+  "B": "Łuk przy boku z drugiej strony, strzała ze światła opuszczona, płaszcz szeroki aż do ziemi.",
+  "efekty": "Oczka na piórach zapalają się falą, jedno po drugim, strzała żarzy się, a włosy i płaszcz falują na wietrze. W marszu i w jeździe płaszcz ciągnie się za postacią krótkim świecącym trenem, z którego sypie się puch, a na drodze zostają gasnące pawie oczka.",
+  "wierzchowiec": "Siada bokiem jak każdy jeździec, łuk ma przypięty na plecach, a płaszcz z piór opada za siodłem na zad wierzchowca i powiewa za nim."
+ },
+ {
+  "klasa": "Mag",
+  "plik": "mag",
+  "nazwa": "Chmurnik",
+  "nazwaEn": "Thunderhead",
+  "opis": "Szata z burzowej chmury, srebrne włosy na wietrze i oczy, w których świecą błyskawice.",
+  "opisEn": "A robe of storm cloud, silver hair in the wind and eyes alight with lightning.",
+  "A": "Pioruny: wysoka korona z błyskawic, żyłki światła na twarzy, piorun na dłoni i płaszcz z burzowej chmury.",
+  "B": "Ulewa: szafirowa półmaska z błyskawicą, świecące oczy i płaszcz z deszczu, który rozbija się u stóp.",
+  "efekty": "W szacie przeskakują błyskawice i rozświetlają ją od środka, a włosy i rąbek płyną jak chmury. W marszu i w jeździe zostaje za postacią krótki obłok, z którego kropi deszcz, a na drodze lśnią małe kałuże.",
+  "wierzchowiec": "Siada bokiem jak każdy jeździec, a szata spływa po boku wierzchowca i kończy się obłokiem przy strzemieniu."
+ },
+ {
+  "klasa": "Kleryk",
+  "plik": "kleryk",
+  "nazwa": "Latarnik Dusz",
+  "nazwaEn": "Lantern-Bearer of Souls",
+  "opis": "Granatowa szata, zbroja, w której płonie ogień, świecące oczy, a wokół świece i kolorowe znicze.",
+  "opisEn": "A deep blue robe, armour with a fire burning inside, glowing eyes, and candles and coloured grave lights all around.",
+  "A": "Latarnia: kaptur i żelazna półmaska jak okienko latarni, za głową koło ze świecami i zniczami, płomyk nad dłonią i mgła z ognikami u stóp.",
+  "B": "Znicze: korona z płonących świec, wosk spływający na pół twarzy jak maska, w dłoni wielka latarnia i płaszcz obwieszony kolorowymi zniczami.",
+  "efekty": "Każdy płomień drży osobno, każdy znicz świeci swoim kolorem, a ogień w zbroi raz przygasa, raz jaśnieje. W marszu i w jeździe zostaje za postacią rząd małych zniczy, które gasną jeden po drugim, a latarnia na kosturze kołysze się i rzuca ciepłe światło na drogę.",
+  "wierzchowiec": "Siada bokiem jak każdy jeździec, koło ze świecami stoi za plecami, a szata opada po boku wierzchowca do strzemienia."
+ },
+ {
+  "klasa": "Cień",
+  "plik": "cien",
+  "nazwa": "Zmierzchnica",
+  "nazwaEn": "Death's-Head Hawkmoth",
+  "opis": "Indygowy pancerz, futro na ramionach, maska ze świecącymi oczami i skrzydła ćmy z czaszkami zamiast peleryny.",
+  "opisEn": "Indigo armour, fur on the shoulders, a mask with glowing eyes and moth wings with skulls in place of a cape.",
+  "A": "Ćma: półmaska ćmy i czułki we włosach, skrzydła rozłożone, a na nich dwie wielkie świecące czaszki.",
+  "B": "Trupia główka: kaptur i półmaska z kości, a złoto-indygowe skrzydła złożone jak długi płaszcz.",
+  "efekty": "Skrzydła lekko oddychają, a czaszki na nich rozżarzają się i przygasają. W marszu i w jeździe sypie się z nich świecący pył, który ciągnie się za postacią krótką smugą i powoli gaśnie.",
+  "wierzchowiec": "Siada bokiem jak każdy jeździec, a skrzydła ma złożone do tyłu jak pelerynę, tuż nad grzbietem wierzchowca."
+ }
+]
