@@ -93,6 +93,17 @@ console.log(`  wypraw ${few(fives.fives)}: czeka na ludzi ${few(fives.waiting)},
 console.log(`  zajętych miejsc ${few(seats.seats)} przez ${few(seats.people)} postaci, dziś ${few(seats.today)}; głos na gildię ${share(seats.forGuild, seats.seats)}`);
 console.log(`  ile osób w wyprawach, które wyszły: ${crews.map((row) => `${row.n}: ${few(row.fives)}`).join(', ') || 'jeszcze żadna'}; zdobytych miejsc ${few(places.done)}`);
 
+// What the server's task of each minute should have settled by now.
+const LATE = 5 * 60000;
+const late = await one("SELECT COALESCE(SUM(state = 'waiting' AND leaves_by < ?), 0) AS waiting, COALESCE(SUM(state = 'road' AND back_at < ?), 0) AS road FROM guild_fives", [now - LATE, now - LATE]);
+const chests = await one("SELECT COUNT(*) AS won, COALESCE(SUM(p.claimed_at IS NOT NULL), 0) AS opened FROM guild_five_members p JOIN guild_fives f ON f.id = p.five_id JOIN guild_maps m ON m.id = f.map_id WHERE m.week = ? AND f.state = 'home' AND f.won = 1", [week]);
+const sizes = await select(
+  `SELECT n, COUNT(*) AS trips, SUM(won) AS won FROM (SELECT f.won, COUNT(*) AS n FROM guild_five_members p JOIN guild_fives f ON f.id = p.five_id JOIN guild_maps m ON m.id = f.map_id WHERE m.week = ? AND f.state = 'home' GROUP BY f.id) GROUP BY n ORDER BY n`,
+  [week],
+);
+console.log(`  skrzynie z wygranych wypraw: ${few(chests.won)}, otwarte ${share(chests.opened, chests.won)}; spóźnione ponad 5 minut: czekające ${few(late.waiting)}, w drodze ${few(late.road)}`);
+console.log(`  wygrane według liczby osób: ${sizes.map((row) => `${row.n}: ${row.trips < LEAST ? `<${LEAST}` : `${row.trips}, wygrało ${share(row.won, row.trips)}`}`).join('; ') || 'jeszcze nic nie wróciło'}`);
+
 const hits = await one(
   `SELECT COUNT(*) AS hits, COUNT(DISTINCT h.character_id) AS people, COUNT(DISTINCT g.expedition_id) AS guilds, COALESCE(SUM(h.damage = 0), 0) AS zero
    FROM guild_expedition_hits h JOIN guild_expedition_guardians g ON g.id = h.guardian_id JOIN guild_expeditions e ON e.id = g.expedition_id WHERE e.den_at IS NOT NULL AND h.created_at >= ?`,
@@ -114,7 +125,8 @@ const invasions = await one(
    FROM invasions`,
 );
 const fought = invasions.kept + invasions.taken;
+const stuck = await one('SELECT COUNT(*) AS n FROM invasions i WHERE i.winner IS NULL AND NOT EXISTS (SELECT 1 FROM activities a WHERE a.character_id = i.target_id AND a.seed = i.seed AND a.ends_at > ?)', [now - LATE]);
 console.log('== Najazdy, od początku');
 console.log(`  postaci od 25. poziomu w grze przez ostatnią dobę ${few(grown.people)}, wybór zrobiło ${few(rifts.chosen)} (Szczelina otwarta u ${share(rifts.open, rifts.chosen)}), zmieniło zdanie ${few(rifts.changed)}; wypraw do najechania teraz ${few(trips.trips)}`);
 console.log(`  najazdów ${few(invasions.invasions)} (rewanże ${few(invasions.revenge)}), Najeźdźców ${few(invasions.invaders)}, najechanych ${few(invasions.targets)}; czeka na koniec wyprawy ${few(invasions.waiting)}, bez walki ${few(invasions.void)}`);
-console.log(`  rozstrzygniętych ${few(fought)}: obrona wygrała ${share(invasions.kept, fought)}, przy silniejszym Najeźdźcy ${share(invasions.keptStronger, invasions.stronger)}`);
+console.log(`  rozstrzygniętych ${few(fought)}: obrona wygrała ${share(invasions.kept, fought)}, przy silniejszym Najeźdźcy ${share(invasions.keptStronger, invasions.stronger)}; nierozstrzygnięte ponad 5 minut po wyprawie ${few(stuck.n)}`);
