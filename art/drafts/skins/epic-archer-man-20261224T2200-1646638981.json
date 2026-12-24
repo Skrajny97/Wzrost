@@ -1,0 +1,27 @@
+{
+  "id": "epic-archer-man",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Bird of Vyraj, a human archer who has taken on the glory of the bird of paradise, clearly a man and not a creature: a handsome young man about twenty five years old, his human face fully visible, light natural skin, clean-shaven, bright golden eyes, tousled dark brown hair out of which a tall crest of long emerald and sapphire feathers with glowing tips sweeps back like a crown, a thin golden diadem whose front is shaped like a small curved beak above his forehead, a tall athletic human body, bare muscular human arms with golden bracers and human hands, a light golden breastplate chased with Slavic folk ornament over a tunic of small overlapping emerald feathers, a collar of sapphire feathers on the shoulders, human legs in dark blue trousers with golden greaves and golden boots, a magnificent long train of peacock tail feathers falls from his belt behind him like the train of a royal cloak and sweeps wide over the ground on both sides, every feather ending in a large glowing eye of turquoise, violet and gold, holding a tall elegant golden bow whose two arms are shaped like curved bird necks, a palette of emerald, sapphire, turquoise and radiant gold; standing in the middle of the image, the whole figure from the top of the head to the feet, with everything he wears and carries, inside the image, tall heroic human proportions with a small head, the figure about four fifths of the image height, empty space on every side, nothing cut off, nothing touching the edges of the image, highly detailed pixel art with fine details, rich textures and ornaments, crisp clean dark outlines, mythic, majestic and epic, facing the viewer, three-quarter view, isolated figure on a plain background, Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/portraits/lucznik-B-gra.png",
+      "usage": "only the costume and the colours: the light golden breastplate, the golden diadem, the emerald and sapphire feathers, the peacock tail with glowing eyes and the golden bow; but the person is a human young man: no bird head, no beak on the face, no talons, no bird legs"
+    },
+    {
+      "path": "src/client/art/portraits/archer-male.png",
+      "usage": "the same young human face, light skin and brown hair as this character"
+    },
+    {
+      "path": "src/client/art/portraits/skin-gods-archer-male.png",
+      "usage": "only the human body proportions, the height and the size of the head"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08030555624432034
+  },
+  "images": 4
+}
