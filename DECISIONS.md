@@ -22220,34 +22220,34 @@ Pierwsza wersja (jedna zasada dla wszystkich, obca statystyka liczona jak jedna 
 
 1. **Każda klasa ma własną tabelę** (`statGives` w `data/classes.json`, zmiany linii w `data/evolutions.json`, kod w `src/engine/stat-gives.js`): ile daje jej jeden punkt każdej z ośmiu statystyk. Każda statystyka robi jedną zrozumiałą rzecz, u jednych mocniej, u innych słabiej:
    - **Siła:** główna Wojownika (każdy cios i umiejętność). Pozostałym wzmacnia zwykłe ciosy.
-   - **Zręczność:** główna Łucznika i Cienia, daje im też szybkość i uniki. Pozostałym trochę szybkości i uniku, a linii Gladiatora trzy razy więcej, bo dostaje ją z poziomami klasy.
+   - **Zręczność:** główna Łucznika i Cienia, daje im też szybkość i uniki. Pozostałym trochę szybkości i uniku, a linii Gladiatora dużo więcej i do tego trafienia krytyczne, bo dostaje ją z poziomami klasy.
    - **Intelekt:** główna Maga i Kleryka. Pozostałym wzmacnia umiejętności.
-   - **Mądrość:** Klerykowi przede wszystkim leczenie, osłony i odzysk HP po walce, Magowi ciosy, obu manę. Pozostałym mikstury i trochę odzysku HP po walce.
-   - **Percepcja:** szansa na krytyk, Łucznikowi i Cieniowi dwa razy większa i razem z siłą krytyka.
-   - **Witalność:** HP, Wojownikowi najwięcej, Magowi najmniej.
+   - **Mądrość:** Klerykowi przede wszystkim leczenie, osłony i odzysk HP po walce, a jemu i Magowi manę, szybkość, odporność na magię i trochę siły ciosów. Pozostałym odrobinę siły ciosów i odzysku HP po walce. Mikstury leczenia i many wzmacnia każdemu tak samo (`potionWisdom` w `data/balance.json`), bo mikstury to Alchemia, a nie balans klas.
+   - **Percepcja:** szansa na krytyk, Łucznikowi i Cieniowi trzy razy większa, razem z siłą krytyka i szybkością.
+   - **Witalność:** HP: za punkt najwięcej Wojownikowi, najmniej Magowi.
    - **Wytrzymałość:** pancerz, Wojownikowi najwięcej i razem z odpornością na magię.
    - **Wola:** odporność na magię i na efekty.
    Siła i Intelekt, którymi broń nie bije, dawały do 0.8.66 HP i odporność na magię (1218 B), czyli to samo co Witalność i Wola, tylko mniej. Dodatek poza walką (1218 D: zasoby z wypraw i doświadczenie profesji) zostaje.
 2. **Kto bije inną statystyką** (Łowca, Strzelec Burzy, Nekromanta, Wielki Inkwizytor), ma ją w miejscu dawnej głównej, ze wszystkim, co tamta dawała.
-3. **HP** to: stała podstawa, HP za poziomy klasy, a do tego punkty i sam poziom postaci. Sam poziom daje każdej klasie tyle samo. Przedtem Łucznik i Cień mieli z samego poziomu nawet trzy czwarte swojego HP, a Wojownik miał go na późnych poziomach o połowę mniej niż oni. Forma ma jedną liczbę `hp`, która mnoży i punkty, i HP z poziomu. Wojownik ma na każdym poziomie najwięcej HP i pancerza.
+3. **HP** to: stała podstawa, HP za poziomy klasy, a do tego punkty i sam poziom postaci. Sam poziom daje każdej klasie tyle samo. Przedtem Łucznik i Cień mieli z samego poziomu nawet trzy czwarte swojego HP, a Wojownik miał go na późnych poziomach o połowę mniej niż oni. Forma ma jedną liczbę `hp`, która mnoży i punkty, i HP z poziomu. Punkt Witalności daje Wojownikowi najwięcej HP, a Magowi najmniej. Przed ewolucją Wojownik ma najwięcej HP, po niej linia Strażnika. Najwięcej pancerza ma Wojownik na każdym poziomie.
 4. **Każda ewolucja daje od razu wyraźnie więcej HP.** Poziom daje każdej klasie tyle samo HP (`levelHp`), a po każdej ewolucji daje go o kilkanaście do dwudziestu kilku procent więcej (`evolutionHp`), też tak samo u wszystkich. HP całej postaci w środku każdego stopnia wychodzi takie jak przy dawnym, coraz szybszym przyroście z poziomu, tylko przychodzi skokiem przy ewolucji. Forma może jeszcze mnożyć HP z poziomu i z Witalności (`hp`) i siłę ciosów (`weaponDamage`). Karta ewolucji do wzięcia mówi to na postaci gracza: „Od razu po ewolucji: HP 3120 → 3980, siła ciosów +12%” (`atOnceOf`). Żadna liczba nie spada ani z poziomem, ani przy ewolucji.
-5. **Jedna podpowiedź dla wszystkich klas:** cztery punkty na dziesięć w główną statystykę, cztery w Witalność, dwa w drugą statystykę klasy (`autoPoints`). Tabele są tak dobrane, że od pierwszej ewolucji ta podpowiedź traci do najlepszego możliwego podziału najwyżej 7% Mocy.
+5. **Jedna podpowiedź dla wszystkich klas:** cztery punkty na dziesięć w główną statystykę, cztery w Witalność, dwa w drugą statystykę klasy (`autoPoints`). Tabele są tak dobrane, że od pierwszej ewolucji ta podpowiedź traci do najlepszego możliwego podziału najwyżej 6% siły.
 
 **Zasady sensu**, których pilnuje `test/stat-sense.test.js` dla każdej klasy i linii na każdym poziomie:
 
 6. Punkty z kilku poziomów w każdej statystyce coś zmieniają w liczbie, którą gracz widzi, i nigdy niczego nie zabierają. Od 25. poziomu poboczna statystyka daje zwykle od jednej piątej do połowy tego co główna, a najwyżej dwie trzecie, a wcześniej nigdy więcej niż ona. Druga statystyka klasy i Witalność są warte swoich punktów.
 7. Żadna szansa, redukcja ani odzysk HP nie dochodzi do 100%. Odzysk HP po walce i leczenie rosną z Mądrością tak, że każdy punkt coś daje, ale całości nie przekroczą (`recoveryShare`, `strongerShare`).
 8. **Leczenie: mniejsze, a częstsze.** Autor (23.12.2026): „nawet leczenie powyżej 50% wydaje się absurdalne. A wystarczy tak naprawdę zrobić częstsze a mniejsze leczenie i tyle”. Jedno leczenie, razem z Mądrością, przywraca najwyżej około jednej trzeciej HP, tak samo tarcza z umiejętności używanej co kilka ruchów, a poległy wstaje z mniej niż połową. Modlitwa o zdrowie i duże leczenia linii Uzdrowiciela działają co kilka ruchów zamiast raz na walkę, gdy tylko brakuje tyle HP, ile leczą.
-9. Osłona z many zatrzymuje najwyżej połowę maks. HP, więc nie opłaca się wkładać w Mądrość wszystkiego.
+9. Osłona z many ma na każdym poziomie umiejętności własny limit: od 30 do 50% maks. HP, tym większy, im wyższy poziom umiejętności. Bierze tylko tyle many, ile trzeba. Tak samo jedno użycie Lamentu dusz, Mgły Nawii i Pomoru oddaje najwyżej 35% maks. HP, choćby trafiło wielu wrogów (`most`; w Wieżach oddawało do 98%).
 
 **Moc**
 
-10. **Moc liczy wszystko, co dają statystyki:** ciosy zwykłe i umiejętności po połowie, osłonę z many jak HP, a leczenie, odzysk HP i mikstury trochę. Umiejętności i cecha formy wchodzą jako jedna liczba (`data/form-power.json`), którą mierzy `tools/form-power.mjs`: postać staje do walki z własną kopią o tych samych liczbach, ale bez umiejętności i cechy, w pojedynkach i sama na wyprawach. Przedtem żadna ewolucja nie podnosiła Mocy, a Arkaniście, którego biją przywołańce, spadała o jedną piątą. Zwykły tryb ocenia przedmiot (▲▼) po tych samych wartościach.
-11. **Wieża Przymierzy** waży pomocników samymi liczbami, jak dotąd.
+10. **Moc mówi, kto wygra pojedynek.** Liczy ciosy zwykłe tyle, ile naprawdę znaczą (około jednej trzeciej ciosów postaci), resztę umiejętności, osłonę z many jak HP, a leczenie, odzysk HP ponad to, co ma każdy na tym poziomie, i mikstury trochę. Umiejętności klasy przed ewolucją, a potem umiejętności i cecha formy wchodzą jako jedna liczba (`data/form-power.json`). Mierzy ją `tools/form-power.mjs` w samych pojedynkach, na zasadach Areny, przeciw czternastu innym liniom tej samej ewolucji. Do trzeciej ewolucji bierze średnie prawdziwych postaci (`tools/usual-characters.mjs`, same średnie grup), a później, gdzie prawie nikogo nie ma, postacie wzorcowe. Na postaciach, których pomiar nie widział, wyższa Moc wskazuje zwycięzcę w 82–91 parach na 100, a gdy różni się o ćwierć i więcej, w 95–99. Moc nie spada już na 10. poziomie, a po każdej ewolucji rośnie co najmniej o ćwierć. Artefakt „Leczenie po walce” nie liczy się już prawie jak „Obrażenia”. Gdy zmieni się liczba klasy, formy, umiejętności albo pojedynku, test każe zmierzyć Moc od nowa (`measured`).
+11. **Wieża Przymierzy** waży pomocników samymi liczbami, jak dotąd, a Moc towarzysza liczy to samo co Moc postaci.
 
 **Punkty już rozdane**
 
-12. Każda postać powyżej 20. poziomu dostaje Zwój Niepamięci (migracja 0296), więc rozda punkty od nowa za darmo, kiedy zechce. Nic nikomu nie blokuje gry. W trybie uproszczonym i przy „Rozdawaj punkty automatycznie” punkty rozłożone według starej podpowiedzi idą od razu według nowej (`spreadBefore`, stare podpowiedzi w `before.spread` w `data/stat-points.json`). Podziału zrobionego ręcznie gra nie rusza.
+12. Każda postać powyżej 20. poziomu dostaje Zwój Niepamięci (migracja 0296), więc rozda punkty od nowa za darmo, kiedy zechce. Nic nikomu nie blokuje gry. W trybie uproszczonym i przy „Rozdawaj punkty automatycznie” punkty rozłożone według starej podpowiedzi idą od razu według nowej (`spreadBefore`, stare podpowiedzi w `before.spread` w `data/stat-points.json`). Tak samo przechodzą, raz, punkty rozdane ręcznie dokładnie według starej podpowiedzi: kto posłuchał gry, dostaje jej nową radę, a Statystyki mówią, co się stało. Punkty rozdane po wydaniu mają znak nowej podpowiedzi (`anew.advice`), więc każdy późniejszy wybór gracza zostaje. Własnego podziału gra nigdy nie rusza.
 
 **Mocne i słabsze strony**
 
@@ -22290,3 +22290,23 @@ Co zostaje bez zmiany i dlaczego:
 - **Zamieć Władcy Lodu i ogłuszenia Łowcy.** Spowolniony albo ogłuszony rywal wykonuje mniej ruchów, ale to jest siła tych form: bez spowolnienia Władca Lodu wygrywa 11% pojedynków zamiast 50%, a po osłabieniu Zamieci pary robią się bardziej jednostronne, nie mniej.
 - **Pierwszy ruch.** Kto zaczyna, o tym decyduje los, i między dwiema takimi samymi postaciami daje to 58–69% wygranych. Żadna liczba tego nie zmienia, a między różnymi formami jest to 49–58%.
 - **Długość pojedynku (3433 A, 23.12.2026).** Sędzia kończył walkę po 80 ruchach, a leczenie gasło do 70. ruchu, więc w grze na żywo sędzia rozstrzygał od 31 do 59% pojedynków (zależnie od etapu ewolucji). Autor przyjął sędziego po 100 ruchach, ale kazał poprawić przyczynę: „dlaczego tak się za to zabierać zamiast sprawić by walki nie przeciągały się w nieskończoność? Zwiększyć przeliczniki damage'u albo zmniejszyć działanie leczenia, czy przelicznik pancerza na redukcje obrażeń”. Dlatego pierwsza zmienia się liczba, przez którą pojedynek dzieli ciosy (`arena.duel.tempo`): tak, żeby walka znów kończyła się nokautem w około 30 ruchach, jak zakładało 1495 A. Sędzia zostaje tylko jako zabezpieczenie. Dokładne liczby dopisuję po pomiarze na postaciach z gry.
+
+## Karty i raporty mówią to, co robi walka (0.8.68, 24.12.2026)
+
+Dwa zespoły agentów porównały wszystkie karty z silnikiem. Poprawione, po polsku i po angielsku:
+
+1. **Zdania cech** mówią liczby, których używa walka. Balans zmieniał liczby, a zdania zostawały stare. Pilnuje tego `test/trait-texts.test.js`: każda liczba w zdaniu jest liczbą cechy, a każda liczba cechy jest w zdaniu.
+2. **Karty umiejętności:** limity osłon z many i wysysania życia; Taniec cieni i Taniec ostrzy działają tylko na ciosy fizyczne; ile szkieletów i upiorów stoi naraz; czyje HP budzi Boską ochronę; od czego liczy się drugi cios Wyroku; pancerz stracony przez Klątwę rozkładu nie wraca; w linię Strażnika częściej biją stwory, a nie rywale na Arenie.
+3. **Premie cechy Kapłana** (Namaszczenie i te, które z niej wyrosły) widać na kartach błogosławieństw, chórów i Boskiej ochrony. Karta mówiła 39%, a walka dawała 55%.
+4. **„Siła leczenia i osłon” przy Mądrości** stoi tylko u postaci, która ma co wzmacniać. Tak samo „umiejętności” przy Intelekcie.
+5. **Raport walki** nie pisze już „odzyskuje 0 HP”, a Boska ochrona podaje osłonę po osłabieniu z końca pojedynku.
+6. **Taniec cieni i Taniec ostrzy nie budzą się** przeciw samym czarującym, bo czaru nie da się uniknąć. Dotąd zabierały manę i nic nie dawały.
+7. **Zasady Areny** mówią, ile razy słabsze są ciosy, tylko tam, gdzie są słabsze. Zasady walk drużynowych mówią też o przywołańcach i o gasnącym leczeniu.
+8. **Zdania o statystykach** pilnuje `test/stat-sentences.test.js`: mówią to, co daje tabela klasy.
+
+## Reszta gry po balansie (0.8.68, 24.12.2026)
+
+1. **Towarzysze** nie mają mniej HP niż dotąd na żadnym poziomie: część HP z poziomu jest osobna dla klasy (`companionLevelHp`: Wojownik 0,45, pozostali 0,3).
+2. **Wyprawy i Wieże:** stwory zostają takie, jakie są, żeby nikt nie miał trudniej niż dotąd. Linia, która zyskała najmniej, wchodzi w Wieży Solo o 0–3 piętra wyżej, a przeciętna o kilka do kilkunastu, od 300. poziomu o kilkadziesiąt. Tak samo zostawiło piętra 1585 A, gdy postacie rosły.
+3. **Bestia Gildii, Podbój, Brama Wypraw i Postrach Krainy:** HP rośnie razem z ciosami, więc boss pada po tylu atakach co dotąd.
+4. **Koszt many** (`manaCost.share` 0,06) zostaje. Mniejszy psuł pojedynki (z 4 do 27–32 form poza 45–55%), a nie poprawiał walk z bossami.

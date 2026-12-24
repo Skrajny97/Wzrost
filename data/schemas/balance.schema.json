@@ -278,7 +278,7 @@
         "evolutionHp": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "number", "minimum": 1 }, "description": "Ile razy więcej HP daje poziom po pierwszej, drugiej, trzeciej, czwartej i piątej ewolucji niż przed nimi, tak samo u każdej klasy." },
         "companionLevelHp": { "type": "object", "description": "Jaką część HP za sam poziom postaci dostaje towarzysz każdej klasy (nie ma profesji ani Rdzenia).", "additionalProperties": false, "required": ["warrior", "archer", "mage", "cleric", "shadow"], "properties": { "warrior": { "type": "number", "minimum": 0, "maximum": 1 }, "archer": { "type": "number", "minimum": 0, "maximum": 1 }, "mage": { "type": "number", "minimum": 0, "maximum": 1 }, "cleric": { "type": "number", "minimum": 0, "maximum": 1 }, "shadow": { "type": "number", "minimum": 0, "maximum": 1 } } }
       },
-      "description": "Wspólne zasady statystyk (src/engine/formulas.js, src/engine/stat-gives.js; DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.67, 23.12.2026)”). Co i ile daje punkt, mówi tabela każdej klasy (statGives w classes.json)."
+      "description": "Wspólne zasady statystyk (src/engine/formulas.js, src/engine/stat-gives.js; DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.68, 23.12.2026)”). Co i ile daje punkt, mówi tabela każdej klasy (statGives w classes.json)."
     },
     "skills": {
       "type": "object",
