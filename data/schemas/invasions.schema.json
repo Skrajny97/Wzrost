@@ -1,0 +1,139 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Najazdy: zakłócanie wypraw innych graczy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["target", "limits", "strength", "penalty", "threat", "toll", "prize", "chest", "price", "ranks", "shop", "texts"],
+  "definitions": {
+    "share": { "type": "number", "minimum": 0, "maximum": 1 },
+    "text": { "type": "string", "minLength": 1 },
+    "pair": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 2, "maxItems": 2 }
+  },
+  "properties": {
+    "$comment": { "type": "string" },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minutes", "secondsLeft", "levelShare", "levelMin", "usualShare", "shown"],
+      "properties": {
+        "minutes": { "type": "integer", "minimum": 1 },
+        "secondsLeft": { "type": "integer", "minimum": 1 },
+        "levelShare": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.9 },
+        "levelMin": { "type": "integer", "minimum": 0 },
+        "usualShare": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "shown": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["made", "received", "revengeHours", "keepDays", "quiet"],
+      "properties": {
+        "made": { "type": "integer", "minimum": 1 },
+        "received": { "type": "integer", "minimum": 1 },
+        "revengeHours": { "type": "integer", "minimum": 0 },
+        "keepDays": { "type": "integer", "minimum": 1 },
+        "quiet": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 23 }, "minItems": 2, "maxItems": 2 }
+      }
+    },
+    "strength": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["even", "steep", "levels", "least"],
+      "properties": {
+        "even": { "type": "number", "exclusiveMinimum": 0 },
+        "steep": { "type": "number", "exclusiveMinimum": 0 },
+        "levels": { "type": "number", "minimum": 0 },
+        "least": { "type": "number", "minimum": 0 }
+      }
+    },
+    "penalty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["edge", "most"],
+      "properties": { "edge": { "type": "number", "minimum": 1 }, "most": { "$ref": "#/definitions/share" } }
+    },
+    "threat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["low", "moderate", "high"],
+      "properties": { "low": { "$ref": "#/definitions/share" }, "moderate": { "$ref": "#/definitions/share" }, "high": { "$ref": "#/definitions/share" } }
+    },
+    "toll": { "$ref": "#/definitions/share" },
+    "prize": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["honor", "shards", "least", "most"],
+      "properties": {
+        "honor": { "type": "integer", "minimum": 1 },
+        "shards": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["target", "invader"],
+          "properties": { "target": { "type": "integer", "minimum": 1 }, "invader": { "type": "integer", "minimum": 1 } }
+        },
+        "least": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "most": { "type": "number", "minimum": 1 }
+      }
+    },
+    "chest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hours", "pieces", "rarest", "item", "itemChance"],
+      "properties": {
+        "hours": { "type": "number", "minimum": 0 },
+        "pieces": { "type": "integer", "minimum": 0 },
+        "rarest": { "$ref": "#/definitions/text" },
+        "item": { "$ref": "#/definitions/text" },
+        "itemChance": { "$ref": "#/definitions/share" }
+      }
+    },
+    "price": { "type": "integer", "minimum": 0 },
+    "ranks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "honor", "name"],
+        "properties": { "id": { "$ref": "#/definitions/text" }, "honor": { "type": "integer", "minimum": 0 }, "name": { "$ref": "#/definitions/pair" } }
+      }
+    },
+    "shop": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "shards", "honor", "name", "description"],
+        "properties": {
+          "id": { "$ref": "#/definitions/text" },
+          "kind": { "enum": ["title", "frame", "aura", "mountSkin"] },
+          "shards": { "type": "integer", "minimum": 1 },
+          "honor": { "type": "integer", "minimum": 0 },
+          "name": { "oneOf": [{ "$ref": "#/definitions/text" }, { "$ref": "#/definitions/pair" }] },
+          "description": { "$ref": "#/definitions/text" },
+          "soon": { "type": "boolean" }
+        }
+      }
+    },
+    "texts": {
+      "type": "object",
+      "required": ["title", "facts", "rules"],
+      "properties": {
+        "facts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "title", "text"],
+            "properties": { "id": { "enum": ["defence", "reward", "risk"] }, "title": { "$ref": "#/definitions/text" }, "text": { "$ref": "#/definitions/text" } }
+          }
+        },
+        "rules": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/text" } }
+      },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    }
+  }
+}

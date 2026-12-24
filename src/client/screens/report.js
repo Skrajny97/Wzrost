@@ -43,6 +43,7 @@ import { keptSupplies } from '../hunt-supplies.js';
 import { rewardGoodsRow } from '../goods.js';
 import { compactPages, drawer, square, squares } from '../explore-compact.js';
 import { huntManyButton, huntOnce, huntsLeftText, huntsOfKind, huntsRunning } from '../quick-hunts.js';
+import { invasionLine } from '../invasions.js';
 
 // "skóra wilka ×2, rzadkie pióro kruka": what beaten creatures left.
 const materialsText = (materials) => materials.map((material) => (material.count > 1 ? `${material.label} ×${material.count}` : material.label)).join(', ');
@@ -337,6 +338,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
       skipLines(report.skips).map((line) => h('p', { class: 'report-party', text: line })),
       report.portal?.series ? seriesCard(report) : summaryCard(report),
       partyPartsSection(report),
+      report.invasion && invasionLine(report.invasion, () => (select(report.invasion.fight), tabList.scrollIntoView({ block: 'start', behavior: 'smooth' }))),
       report.event && eventCard(report.event),
       report.system.length > 0 && guided(systemPanel(...report.system, ...[pointsBox(report)].filter(Boolean)), 'report-system'),
       count > 0 &&
@@ -449,6 +451,13 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
             ),
           !lost && h('div', { class: 'report-haul' }, goods),
           finds.length > 0 && h('div', { class: 'ex-finds' }, finds),
+          // The Najeźdźca at its end (invasions.js), if one came.
+          report.invasion &&
+            invasionLine(report.invasion, () => {
+              selected = report.invasion.fight;
+              if (fights.hidden) openFights();
+              else select(selected);
+            }),
           againBar,
           squares([
             count > 0 && square({ id: 'fights', name: t('Walki'), value: t('{known} z {all}', { known: won, all: count }), guide: 'report-fights', onClick: openFights }),
@@ -510,7 +519,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     );
   }
 
-  const fightKind = (fight) => (fight.champion ? 'champion' : fight.elite ? 'elite' : fight.event ? 'event' : fight.tough ? 'tough' : null);
+  const fightKind = (fight) => (fight.champion ? 'champion' : fight.elite ? 'elite' : fight.event ? 'event' : fight.invasion ? 'invasion' : fight.tough ? 'tough' : null);
 
   function renderTabs() {
     const count = report.fights?.length ?? 0;
@@ -571,7 +580,10 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
     // A portal's stage pays only its loot (portals.js), in the words of the
     // report's language.
     const portalLoot = report.portal && fight.won === true && report.portal.loot;
-    const outcome = portalLoot
+    // The Najeźdźca's fight brings what its own row tells (invasions.js).
+    const outcome = fight.invasion
+      ? `HP ${fight.hpBefore} → ${fight.hpAfter} · ${fightResult(fight.won)}`
+      : portalLoot
       ? t('HP {before} → {after} · łup: {loot}', { before: fight.hpBefore, after: fight.hpAfter, loot: portalLoot })
       : fight.won === true
         ? t('HP {before} → {after} · +{xp} XP · +{gold} złota{loot}{chests}', {
@@ -600,6 +612,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
           fight.elite && h('span', { class: 'chip chip--elite', text: t('elita') }),
           fight.tough && h('span', { class: 'chip chip--tough', text: t('wymagająca') }),
           fight.event && h('span', { class: 'chip chip--event', text: t('zdarzenie') }),
+          fight.invasion && h('span', { class: 'chip chip--invasion', text: t('Najeźdźca') }),
         ),
       h('p', {
         class: 'fight-meta',

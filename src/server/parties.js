@@ -57,6 +57,7 @@ import { nameColorOf, wayLook } from './cosmetics.js';
 import { settlementOn } from './features.js';
 import { guildTagSql } from './guilds.js';
 import { beginHunt, runAtStart, runStatement } from './hunts.js';
+import { riftTrip } from './invasions.js';
 import { toHex } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
@@ -712,7 +713,8 @@ async function setOut(db, player, body, now, { quick = false, flash = false, als
   // runAtStart), a Szybkie or a Błyskawiczne polowanie too.
   const started = JSON.parse(setup.draft.options);
   if (other) delete started.wanted;
-  const run = await runAtStart(db, player, { ...setup.draft, options: JSON.stringify({ ...started, party: crew }) });
+  const draft = { ...setup.draft, options: JSON.stringify({ ...started, party: crew }) };
+  const run = await runAtStart(db, player, draft);
   try {
     await db.batch([
       ...setup.statements,
@@ -722,6 +724,8 @@ async function setOut(db, player, body, now, { quick = false, flash = false, als
         .prepare(`UPDATE activities SET options = ${other ? `json_remove(${set}, '$.wanted')` : set} WHERE character_id = ? AND kind = 'hunt' AND started_at = ?`)
         .bind(JSON.stringify(crew), player.row.id, setup.startsAt),
       runStatement(db, player.row.id, setup.draft.seed, run),
+      // Where a Najeźdźca may come for it (invasions.js).
+      ...riftTrip(db, player, draft, run),
     ]);
   } catch (error) {
     // The character or its boon changed since read, or an exploration began

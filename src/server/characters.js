@@ -194,6 +194,7 @@ import { ACCOUNT_NAMES, ALL_CHARACTERS, looksTaken, nameKey, validateName, withP
 import { endWait, nameEverywhere, nameShown, refuseOrdered, waitingNamesSql } from './refused-names.js';
 import { championOf } from './guild-fame.js';
 import { badgesOf, badgeView } from './guild-heroes.js';
+import { invasionNews } from './invasions.js';
 import { worldBossChestCount, worldBossTitleOf } from './world-boss.js';
 import { bannersNow } from './guild-lands.js';
 import { fameNotice } from './fame.js';
@@ -2712,14 +2713,15 @@ export function characterView(player, now) {
 // day-signs.js), the same for everyone until the Polish midnight.
 export async function getCharacter(context) {
   const { player } = await requirePlayer(context);
-  const [champion, fame, worldBossChests, waiting] = await Promise.all([
+  const [champion, fame, worldBossChests, waiting, invasions] = await Promise.all([
     championOf(context.env.DB, context.now),
     fameNotice(context.env.DB, player.row.id, context.now),
     worldBossChestCount(context.env.DB, player.row, context.now),
     achievementsWaiting(context.env.DB, player.row, context.now),
+    invasionNews(context.env.DB, player.row.id),
   ]);
   const landBanners = await bannersNow(context.env.DB, context.now);
-  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, daySigns: daySigns(context.now, content()), worldBossChests, achievementsWaiting: waiting });
+  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, daySigns: daySigns(context.now, content()), worldBossChests, achievementsWaiting: waiting, invasionNews: invasions });
 }
 
 // A character's numbers as a rival on the Arena sees them (#473; the

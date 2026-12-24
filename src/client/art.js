@@ -837,8 +837,9 @@ export const SPRITES = {
     // 1203), drawn in PixelLab, the author's choice. The help of Pomoc przy
     // budowach i pracy (1196 A and B). The Rdzeń's slot in the equipment
     // (1646, version 2, the author's pick). The chest in a niche of the
-    // Brama Wypraw (guild-gate.js).
-    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot', 'gate-chest', 'gate-nemesis-chest'],
+    // Brama Wypraw (guild-gate.js). The Odłamki Szczeliny and the Honor of
+    // Najazdy (invasions.js).
+    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot', 'gate-chest', 'gate-nemesis-chest', 'rift-shard', 'rift-honor'],
   },
   // The menu's tabs: the bottom bar, the Postać's own tabs and the
   // computer's menu (1648 D, "Złoto", drawn in PixelLab, the author's pick;
@@ -908,6 +909,13 @@ export const SPRITES = {
       [117.5, 60],
     ],
   },
+  // The Szczelina of Najazdy (invasions.js): a crack between two worlds over
+  // three travellers with a lantern, 168×96.
+  invasions: {
+    width: 168,
+    height: 96,
+    ids: ['rift'],
+  },
   // The Brama Wypraw's week of bosses (guild-gate.js, 22.12.2026): the gate
   // in the light of its torches (`scene`) and at dusk, the torches out
   // (`dusk`, made of it), 168×112. Where the bosses stand: each niche's middle, its floor, how
@@ -943,6 +951,7 @@ export const SPRITES = {
       'combat-towers',
       'combat-world-boss',
       'combat-cultivation',
+      'combat-invasions',
       'casino-lottery',
       'casino-wheel',
       'casino-cards',
@@ -1567,6 +1576,9 @@ function iconArt(id, size, fallback) {
 }
 export const goldArt = (size) => iconArt('gold', size, 'coin');
 export const timePointsArt = (size) => iconArt('time-points', size, 'hourglass');
+// The Odłamki Szczeliny and the Honor of Najazdy (invasions.js).
+export const riftShardArt = (size) => iconArt('rift-shard', size, 'star');
+export const honorArt = (size) => iconArt('rift-honor', size, 'trophy');
 export const encyclopediaArt = (size) => iconArt('encyclopedia', size, 'book');
 // A scroll by its id: the Kowadło's (ward-scroll, steady-scroll) and the
 // Zwój Niepamięci (oblivion-scroll, 989).
@@ -1608,6 +1620,7 @@ export const placeArt = (placeId) => (available.places.has(placeId) ? `/art/plac
 // A square door's scene (squares above), or null while it has none.
 export const squareArt = (id) => (available.squares.has(id) ? `/art/squares/${id}.png` : null);
 // The Pustelnik's pictures (hermit above), or null while it has none.
+export const invasionArt = (id) => (available.invasions.has(id) ? `/art/invasions/${id}.png` : null);
 export const hermitArt = (id) => (available.hermit.has(id) ? `/art/hermit/${id}.png` : null);
 // The Brama Wypraw's scene, in the light of its torches or at dusk, and the
 // chest that waits in a niche (guild-gate.js).
