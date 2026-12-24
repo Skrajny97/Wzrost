@@ -86,6 +86,17 @@ console.log(`== Kogo można najechać (${new Date(now + HOUR).toISOString().slic
 console.log(`  Szczelina otwarta u ${few(people.length)}, w grze przez ostatnią godzinę ${few(people.filter((one) => one.seen > now - HOUR).length)}; wypraw w drodze przy otwartej Szczelinie ${few(trips.length)}, z nich już najechanych ${few(trips.filter((trip) => trip.taken).length)}`);
 const levels = [['wszyscy', 1, 9999], ['poziomy 25–99', 25, 99], ['100–199', 100, 199], ['200–299', 200, 299], ['od 300', 300, 9999]];
 for (const [name, from, to] of levels) console.log(`  ${name}: patrzących ${few(people.filter((one) => one.level >= from && one.level <= to).length)}, wypraw ${few(trips.filter((trip) => trip.level >= from && trip.level <= to).length)}`);
+// Why an exploration of somebody with an open Szczelina is not on any list.
+const out = await select(
+  `SELECT a.minutes, a.started_at, a.ends_at, r.changed_at, r.chosen_at, json_extract(a.options, '$.quick') AS quick, json_extract(a.options, '$.quarry') AS quarry, EXISTS (SELECT 1 FROM rift_trips t WHERE t.character_id = a.character_id AND t.seed = a.seed) AS listed
+   FROM activities a JOIN rifts r ON r.character_id = a.character_id AND r.open = 1 WHERE a.kind = 'hunt' AND a.ends_at >= ?`,
+  [now + 60000],
+);
+const why = (row) => (row.listed ? 'na liście' : row.quick || row.quarry ? 'szybka albo z listu gończego' : row.minutes < content.invasions.target.minutes ? 'krótsza niż godzina' : row.started_at < (row.changed_at ?? row.chosen_at) ? 'zaczęta przed otwarciem Szczeliny' : 'inne');
+const kinds = new Map(); for (const row of out) kinds.set(why(row), (kinds.get(why(row)) ?? 0) + 1);
+console.log(`  wyprawy postaci z otwartą Szczeliną teraz: ${[...kinds].sort((x, y) => y[1] - x[1]).map(([name, n]) => `${name} ${few(n)}`).join(', ') || 'żadna'}`);
+const made = await select("SELECT day, COUNT(*) AS n, COUNT(DISTINCT invader_id) AS who FROM invasions WHERE revenge = 0 GROUP BY day ORDER BY day DESC LIMIT 2");
+console.log(`  najazdów: ${made.map((row) => `${row.day}: ${few(row.n)} przez ${few(row.who)}`).join('; ') || 'żaden'}`);
 const pairs = people.flatMap((one) => trips.filter((trip) => trip.account !== one.account).map((trip) => ({ one, trip })));
 const today = pairs.map(({ one, trip }) => {
   if (one.guild !== null && one.guild === trip.guild) return 'ta sama gildia';
