@@ -1315,14 +1315,16 @@ export const SPRITES = {
   // Stajnia, and the look a mount can wear from the Sklep Systemu
   // ("sabertooth", the Tygrys szablozębny, a frame of its walk with its long
   // tail; "reindeer", the Renifer; "bison", the Żubr; "stag", the Jeleń; "dragon", the Smok; "turon" and "bies", the
-  // Turoń and the Bies), or from the Najazdy ("rift", the Rumak ze Szczeliny).
+  // Turoń and the Bies), or from the Najazdy ("rift", the Rumak ze Szczeliny)
+  // or the great chests of the Mapa za Bramą ("bear", the Niedźwiedź
+  // Przewodnik).
   // Their trot for the Walka scene is a sheet of its own
   // (data/animations.json, walk.mounts).
   mounts: {
     width: 176,
     height: 160,
     fit: true,
-    ids: ['pony', 'horse', 'steed', 'sabertooth', 'reindeer', 'bison', 'stag', 'dragon', 'turon', 'bies', 'rift'],
+    ids: ['pony', 'horse', 'steed', 'sabertooth', 'reindeer', 'bison', 'stag', 'dragon', 'turon', 'bies', 'rift', 'bear'],
   },
   // The Sklep Systemu's frames of the portrait, 120×160 with a window in the
   // middle, and its backgrounds behind the figure, 96×128
@@ -1378,7 +1380,7 @@ export const SPRITES = {
     width: 120,
     height: 160,
     fit: true,
-    ids: ['frame-chram', 'bg-grove', 'frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne', 'bg-newyear', 'bg-expedition', 'frame-newyear', 'bg-izba', 'frame-rift', 'frame-rift-light'],
+    ids: ['frame-chram', 'bg-grove', 'frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne', 'bg-newyear', 'bg-expedition', 'frame-newyear', 'bg-izba', 'frame-rift', 'frame-rift-light', 'frame-gate', 'bg-heart'],
   },
   // What the Aura Szczeliny (Najazdy) moves about the figure: its shards,
   // four of them a row each in six pictures of a turn (12 × 16), from

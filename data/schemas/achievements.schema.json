@@ -129,6 +129,7 @@
                     "andrzejki",
                     "newyear",
                     "bannerWarden",
+                    "greatChests",
                     "bossHits",
                     "bossFells",
                     "cardWins",
@@ -192,9 +193,10 @@
                 },
                 "switch": {
                   "enum": [
-                    "newyear"
+                    "newyear",
+                    "guildMap"
                   ],
-                  "description": "Osiągnięcie wydarzenia, które ma swój przełącznik na serwerze (newyear: NEWYEAR); dopóki jest wyłączony, nie widać go na liście."
+                  "description": "Osiągnięcie, które ma swój przełącznik na serwerze (newyear: NEWYEAR, guildMap: GUILD_MAP); dopóki jest wyłączony, nie widać go na liście."
                 },
                 "retired": {
                   "const": true,

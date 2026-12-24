@@ -24321,7 +24321,6 @@ p.gmap-sheet-line {
 }
 
 .gmap-list,
-.gmap-gifts,
 .gmap-chronicle {
   display: grid;
   gap: 10px;
@@ -24337,15 +24336,226 @@ p.gmap-sheet-line {
   gap: 10px;
 }
 
-.gmap-gifts {
-  margin: 10px 0 0;
+/* The road of the great chests' gifts (guild-map-gifts.js): a card with the
+   next one and how far it is, and under it a small tile for each. */
+.great-road {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
 }
 
-.gmap-gift {
+.great-road .gmap-sheet-title {
+  margin: 0;
+}
+
+.great-next {
   display: grid;
-  grid-template-columns: 60px minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 12px;
-  align-items: start;
+  align-items: center;
+  min-height: 86px;
+  padding: 10px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 10px;
+  background: linear-gradient(rgba(74, 55, 24, 0.34), rgba(16, 21, 13, 0.72));
+}
+
+.great-next-art {
+  display: flex;
+  gap: 6px;
+}
+
+.great-next-art > .great-art {
+  flex: none;
+  width: 48px;
+  height: 64px;
+}
+
+.great-next-words {
+  display: grid;
+  gap: 4px;
+}
+
+.great-next-words p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.great-next-words .great-next-title {
+  color: var(--accent);
+  font-family: var(--font-system);
+  font-size: 13px;
+}
+
+.great-next-item {
+  color: var(--rarity);
+  font-weight: 700;
+}
+
+.great-next-words .great-next-way {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.great-bar {
+  display: block;
+  overflow: hidden;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.great-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.great-next-words .great-next-taken {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--leaf);
+  font-size: 13px;
+}
+
+.great-tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 8px 6px;
+}
+
+.great-tile {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.great-tile-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 48px;
+  aspect-ratio: 1;
+}
+
+.great-tile-art > .great-art {
+  width: 100%;
+  height: 100%;
+}
+
+.great-tile.is-next {
+  color: var(--accent);
+}
+
+.great-tile[aria-pressed='true'] .great-tile-art {
+  border-radius: 7px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The item that comes beside an ornament: its question mark in a corner. */
+.great-tile-mark {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #10150d;
+  border-radius: 5px;
+  background: var(--rarity);
+  color: #10150d;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.great-check {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #10150d;
+  border-radius: 50%;
+  background: var(--leaf);
+  color: #10150d;
+}
+
+.great-check svg {
+  stroke-width: 3;
+}
+
+/* A random item: the shadow of one in its rarity's colour, and a question
+   mark over it. */
+.great-item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--rarity);
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--rarity) 30%, transparent), transparent 76%),
+    #10150d;
+}
+
+.great-item > * {
+  grid-area: 1 / 1;
+}
+
+.great-item i {
+  width: 90%;
+  max-width: 48px;
+  aspect-ratio: 1;
+  opacity: 0.5;
+  background:
+    linear-gradient(var(--rarity), var(--rarity)),
+    var(--look) 50% 50% / contain no-repeat;
+  background-blend-mode: color;
+  -webkit-mask: var(--look) 50% 50% / contain no-repeat;
+  mask: var(--look) 50% 50% / contain no-repeat;
+}
+
+.great-item b {
+  color: color-mix(in srgb, var(--rarity) 45%, #ffffff);
+  font-family: var(--font-system);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow:
+    0 0 4px #10150d,
+    0 0 10px #10150d;
+}
+
+.great-next .great-item b {
+  font-size: 30px;
+}
+
+.great-title {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: #1c1a0f;
+  color: var(--accent);
 }
 
 .gmap-gift-art {
@@ -24396,6 +24606,38 @@ p.gmap-sheet-line {
   transform: translate(-20px, 7px);
 }
 
+/* A frame and a mount whole, a dark mount on a lighter ground. */
+.gmap-gift-art--frame,
+.gmap-gift-art--mountSkin {
+  background-size: contain;
+  background-repeat: no-repeat;
+  image-rendering: auto;
+}
+
+.gmap-gift-art--mountSkin {
+  background-color: #2f3d34;
+  background-size: 94% auto;
+}
+
+/* A pet with each of its pixels one of the screen's. */
+.gmap-gift-art--pet {
+  background: radial-gradient(ellipse 62% 40% at 50% 78%, rgba(47, 156, 148, 0.5), transparent 76%), #10150d;
+}
+
+.gmap-gift-art--pet i {
+  position: absolute;
+  bottom: 8%;
+  left: 50%;
+  background-repeat: no-repeat;
+  translate: -50%;
+}
+
+/* On a tile the ring is as small as the tile. */
+.great-tile-art .gmap-gift-art--aura i {
+  scale: 0.62;
+  margin: -3px 0 0 -3px;
+}
+
 /* The Moc of what a chest gave, close under its name (the simplified
    mode). */
 .gate-item + .item-power {
@@ -24409,26 +24651,53 @@ p.gmap-sheet-line {
   align-items: center;
 }
 
-.gate-gift .gmap-gift-art {
+.gate-gift .gate-gift-art {
   width: 45px;
   height: 60px;
 }
 
-.gmap-gift-text {
+/* A great chest of a round number: which one it was, the item it brought,
+   and the ornaments and the title with it. */
+.gate-round {
   display: grid;
-  gap: 3px;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid #a87b32;
+  border-radius: 10px;
+  background: linear-gradient(rgba(107, 78, 30, 0.42), rgba(20, 23, 14, 0.8));
+}
+
+.gate-round :is(p, h3) {
+  margin: 0;
+}
+
+.gate-round-title {
+  color: var(--accent);
+  font-size: 17px;
+  text-align: center;
+}
+
+.gate-round-item {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.gate-round-words {
+  display: grid;
+  gap: 4px;
+}
+
+.gate-round .item-power {
+  margin: 0;
+}
+
+.gate-round .gate-gift {
+  grid-template-columns: 48px minmax(0, 1fr);
   font-size: 15px;
   line-height: 1.3;
-}
-
-.gmap-gift-state {
-  color: var(--accent);
-  font-family: var(--font-system);
-  font-size: 13px;
-}
-
-.gmap-gift.is-owned .gmap-gift-state {
-  color: var(--leaf);
 }
 
 .gmap-chronicle li {
@@ -26425,6 +26694,98 @@ p.gmap-sheet-line {
   }
 }
 
+/* The Wrota: the marks on its posts light up from the threshold to the
+   lintel, those of both posts together, and a light lives in each lantern: it
+   flares and sinks, uneven as a flame, and a spark wanders behind the glass. */
+.portrait-frame--lanterns .portrait-frame-glint {
+  width: 17cqw;
+  height: 17cqw;
+  background: radial-gradient(circle, rgba(176, 255, 242, 0.75) 0 6%, rgba(56, 236, 210, 0.42) 28%, transparent 62%);
+  animation: portrait-frame-amber 5.6s ease-in-out infinite;
+}
+
+.portrait-frame-lantern {
+  position: absolute;
+  width: 32cqw;
+  height: 32cqw;
+  translate: -50% -50%;
+  background: radial-gradient(circle, rgba(255, 228, 150, 0.6) 0 8%, rgba(255, 176, 66, 0.32) 27%, transparent 60%);
+  animation: portrait-frame-lantern 4.6s linear var(--at) infinite;
+}
+
+.portrait-frame-lantern i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.7cqw;
+  height: 1.7cqw;
+  margin: -0.85cqw;
+  background: #fffbe6;
+  animation: portrait-frame-wisp 5.2s ease-in-out var(--at) infinite;
+}
+
+@keyframes portrait-frame-lantern {
+  from,
+  to {
+    opacity: 0.74;
+    scale: 1;
+  }
+
+  9% {
+    opacity: 0.94;
+    scale: 1.05;
+  }
+
+  17% {
+    opacity: 0.66;
+    scale: 0.98;
+  }
+
+  31% {
+    opacity: 1;
+    scale: 1.08;
+  }
+
+  44% {
+    opacity: 0.8;
+    scale: 1.01;
+  }
+
+  58% {
+    opacity: 0.92;
+    scale: 1.04;
+  }
+
+  67% {
+    opacity: 0.6;
+    scale: 0.95;
+  }
+
+  82% {
+    opacity: 0.98;
+    scale: 1.06;
+  }
+}
+
+@keyframes portrait-frame-wisp {
+  from,
+  to {
+    translate: 0 2.4cqw;
+  }
+
+  22% {
+    translate: 1cqw -0.6cqw;
+  }
+
+  46% {
+    translate: -1cqw -2.6cqw;
+  }
+
+  71% {
+    translate: 0.6cqw 0.6cqw;
+  }
+}
+
 /* The System's: a pulsing ice-blue glow and a line of light running down. */
 .portrait-frame--pulse .portrait-frame-art {
   animation: portrait-frame-pulse 3s ease-in-out infinite alternate;
@@ -26503,7 +26864,9 @@ p.gmap-sheet-line {
 }
 
 .calm .portrait-frame-art,
-.calm .portrait-frame-firefly {
+.calm .portrait-frame-firefly,
+.calm .portrait-frame-lantern,
+.calm .portrait-frame-lantern i {
   animation: none;
 }
 
@@ -52240,7 +52603,7 @@ button.ranking-guild {
   --shine-light: rgba(190, 225, 255, 0.55);
 }
 
-[data-shine]:is(.slot:not(.slot--fits), .item-art, .salvage-last-art, .ex-find, .wq-find),
+[data-shine]:is(.slot:not(.slot--fits), .item-art, .salvage-last-art, .ex-find, .wq-find, .great-item),
 .bag--pack .bag-grid .slot[data-shine]:not(.slot--empty, .slot--core) {
   border: 2px solid transparent;
   background:
@@ -52269,6 +52632,7 @@ button.ranking-guild {
     .cards-rarity,
     .chamber-name,
     .gate-item,
+    .great-next-item,
     .guild-stash-move-item,
     .trade-stack-name
   ),

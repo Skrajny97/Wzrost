@@ -41,6 +41,8 @@ import { createRng, shuffled } from './rng.js';
 /** @typedef {Guard & { id: number, kind: string, band: number, row: number, road: number, after: number | null, work: number, chests: number }} MapPlace `after`: the place whose guild's deed opens it, null for the first of a road; `work`: how many fives that deed takes; `chests`: how many can have a second chest there. */
 /** @typedef {{ landId: string, days: number, roads: number, places: MapPlace[], doors: (Guard & { band: number })[] }} GuildMap `doors`: the Serce's, none on a map of a Sunday alone. */
 /** @typedef {{ gold: { base: number, perLevel: number }, pieces: number, fine: number, itemChance: number, items: import('./guild-gate.js').RarityStep[] }} ChestTuning */
+/** @typedef {{ items: { at: { chests: number, rarity: string }[], every: { chests: number, rarity: string }[] }, cosmetics: { chests: number, cosmetic: string }[], titles: { chests: number, achievement: string }[], stretch: number }} GiftRules */
+/** @typedef {{ chests: number, rarity: string | null, cosmetics: string[], titles: string[] }} ChestGifts What the great chest of that number brings beside what every one holds: an item of a rarity, ornaments and achievements by their ids. */
 /** @typedef {'guild' | 'chest'} Deed */
 /** @typedef {Record<string, { guild?: number, chest?: number }>} MapProgress How many fives did each of the two, by the place's id. */
 /** @typedef {'done' | 'taken' | 'open' | 'near' | 'fog'} PlaceState */
@@ -48,7 +50,7 @@ import { createRng, shuffled } from './rng.js';
 
 /**
  * @param {Content} content
- * @returns {{ seats: number, hours: number, band: { spread: number, highSpread: { above: number, spread: number } }, size: { most: number, rows: number[], tripsPerPlace: number, playing: number, left: number, tall: number }, leaves: { weekend: number, noon: number }, openFives: number, activeDays: number, gifts: { chests: number, cosmetic: string }[], fame: { place: number, heart: number }, pace: { road: number, roads: number, rows: number[], chests: number }, fights: { kind: string }[], rest: number, blow: number, forFighters: { damage: number[], hp: number[] }, groups: number[], aims: { places: number[], door: number }, measure: { fives: number, trips: number, first: number, step: number, kept: number }, heart: { weaker: number }, kinds: { id: string, effect?: string }[], lands: { least: number }, chest: ChestTuning, great: ChestTuning }}
+ * @returns {{ seats: number, hours: number, band: { spread: number, highSpread: { above: number, spread: number } }, size: { most: number, rows: number[], tripsPerPlace: number, playing: number, left: number, tall: number }, leaves: { weekend: number, noon: number }, openFives: number, activeDays: number, gifts: GiftRules, fame: { place: number, heart: number }, pace: { road: number, roads: number, rows: number[], chests: number }, fights: { kind: string }[], rest: number, blow: number, forFighters: { damage: number[], hp: number[] }, groups: number[], aims: { places: number[], door: number }, measure: { fives: number, trips: number, first: number, step: number, kept: number }, heart: { weaker: number }, kinds: { id: string, effect?: string }[], lands: { least: number }, chest: ChestTuning, great: ChestTuning }}
  */
 const rules = (content) => content.guilds.map;
 
@@ -557,3 +559,48 @@ export function mapChest({ level, classId, classLevel, wornSlots = [], areaId, s
   const item = rng.chance(plan.itemChance) ? randomItem(level, rng, content, /** @type {any} */ ({ classId, maxClassLevel: classLevel, rarityId, filled: new Set(wornSlots), area })) : null;
   return { gold: plan.gold, materials: drawnPieces(plan, { level, regionId: area.regionId }, rng, content), item };
 }
+
+// --- The gifts of the great chests ---------------------------------------
+
+// What a character's great chest brings beside what every one holds, by its
+// number (the first is 1; data `gifts`): the item of a single number, else
+// that of the first of `every` its number is a multiple of, so the road of
+// them never ends; the ornaments and the achievements of that number.
+/**
+ * @param {number} chests
+ * @param {Content} content
+ * @returns {ChestGifts}
+ */
+export function greatGifts(chests, content) {
+  const { items, cosmetics, titles } = rules(content).gifts;
+  return {
+    chests,
+    rarity: (items.at.find((one) => one.chests === chests) ?? items.every.find((one) => chests % one.chests === 0))?.rarity ?? null,
+    cosmetics: cosmetics.filter((one) => one.chests === chests).map((one) => one.cosmetic),
+    titles: titles.filter((one) => one.chests === chests).map((one) => one.achievement),
+  };
+}
+
+// The road of the gifts for who has opened `opened` great chests, as long
+// as `gifts.stretch` at a time: every chest of the stretch it is on that
+// brings something, from its first one on. Once a stretch is behind, the
+// next one.
+/**
+ * @param {number} opened
+ * @param {Content} content
+ * @returns {ChestGifts[]}
+ */
+export function greatRoad(opened, content) {
+  const { stretch } = rules(content).gifts;
+  const from = Math.floor(opened / stretch) * stretch;
+  return Array.from({ length: stretch }, (_, index) => greatGifts(from + index + 1, content)).filter((one) => one.rarity || one.cosmetics.length > 0 || one.titles.length > 0);
+}
+
+// The item such a chest brings: of its rarity, for the character as it is,
+// as the great chest's own (mapChest), from a seed of its own.
+/**
+ * @param {{ level: number, classId: string, classLevel: number, wornSlots?: string[], areaId: string, rarity: string, seed: unknown }} gift
+ * @param {Content} content
+ */
+export const giftItem = ({ level, classId, classLevel, wornSlots = [], areaId, rarity, seed }, content) =>
+  randomItem(level, createRng(`${seed}:gift`), content, /** @type {any} */ ({ classId, maxClassLevel: classLevel, rarityId: rarity, filled: new Set(wornSlots), area: content.areasById[areaId] }));

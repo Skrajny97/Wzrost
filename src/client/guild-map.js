@@ -21,7 +21,8 @@ import { formatMinutes, timeFormat } from './format.js';
 import { preloadGateChest } from './gate-chest-fx.js';
 import { mapPlan, roadPath } from './guild-map-plan.js';
 import { chestSpot, openGuildChest } from './guild-chest-open.js';
-import { cosmeticSwatch, lastDay } from './guild-loot.js';
+import { lastDay } from './guild-loot.js';
+import { giftRoad } from './guild-map-gifts.js';
 import { t } from './i18n.js';
 import { call, serverNow } from './state.js';
 import { closeSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
@@ -463,9 +464,11 @@ export function mountGuildMap(container) {
     picked = null;
     show(answer);
     const { chest: held, character } = answer;
+    // The item of a round number has its place on that number's card.
+    const own = held.items.filter((one) => one.id !== held.round?.item);
     openGuildChest({
       line: chest.great ? chest.name : filled(chest.second ? view.texts.chestTwo : view.texts.chestFrom, { place: chest.name }),
-      held: { ...held, item: held.items[0] ?? null, more: held.items.slice(1), goods: [] },
+      held: { ...held, item: own[0] ?? null, more: own.slice(1), goods: [] },
       character,
       chest: chest.great ? 'week' : 'day',
       from: spot,
@@ -516,7 +519,7 @@ export function mountGuildMap(container) {
   }
 
   function lootSheet() {
-    const { texts, map, holds, chests, gifts } = view;
+    const { texts, map, holds, chests, road } = view;
     openSheet(
       h('h2', { class: 'sheet-title', text: texts.loot }),
       chests.length > 0 &&
@@ -527,19 +530,7 @@ export function mountGuildMap(container) {
         ),
       holds && h('p', { class: 'gmap-sheet-line', text: holds }),
       map?.heart.great && h('p', { class: 'gmap-sheet-line', text: [map.heart.great, map.heart.short && texts.greatShort].filter(Boolean).join(' ') }),
-      h('h3', { class: 'gmap-sheet-title', text: texts.giftsTitle }),
-      h(
-        'ul',
-        { class: 'gmap-gifts' },
-        gifts.map((gift) =>
-          h(
-            'li',
-            { class: `gmap-gift${gift.owned ? ' is-owned' : ''}` },
-            cosmeticSwatch(gift, ''),
-            h('span', { class: 'gmap-gift-text' }, h('strong', { text: gift.name }), h('span', { text: gift.description }), h('span', { class: 'gmap-gift-state', text: gift.owned ? texts.giftOwned : filled(texts.giftCount, { opened: gift.opened, chests: gift.chests }) })),
-          ),
-        ),
-      ),
+      road && giftRoad(road, texts),
     );
   }
 
