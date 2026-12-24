@@ -80,8 +80,10 @@ function chestMove(db, row, { takes, taken }) {
     ),
     ...(gone.length > 0 ? [db.prepare('DELETE FROM chest_goods WHERE user_id = ? AND id IN (SELECT value FROM json_each(?))').bind(row.user_id, JSON.stringify(gone))] : []),
     ...takes.filter((take) => !take.gone).map((take) => db.prepare('UPDATE chest_goods SET count = count - ?, traded = traded - ? WHERE id = ?').bind(take.count, take.traded, take.row.id)),
+    // (Not `id = id`: setting the id made the database look for it in every
+    // table that names a character, some 150 ms each time.)
     db
-      .prepare(`UPDATE characters SET id = id${columns.map(([column, { sql }]) => `, ${column} = ${sql}`).join('')}${scrolled.sql} WHERE id = ?`)
+      .prepare(`UPDATE characters SET version = version${columns.map(([column, { sql }]) => `, ${column} = ${sql}`).join('')}${scrolled.sql} WHERE id = ?`)
       .bind(...columns.flatMap(([, { binds }]) => binds), ...scrolled.binds, row.id),
   ];
 }

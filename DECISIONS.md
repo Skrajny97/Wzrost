@@ -22456,3 +22456,18 @@ Gracz: boskie przedmioty „za łatwo jest pomylić z legendarnymi”. Autor: �
 1. **Porównanie przedmiotów** („Po założeniu”) miało wiersz „plain” zamiast „Zwykłe ciosy”. Teraz test pilnuje, żeby każda porównywana wartość miała nazwę (`test/item-change-names.test.js`).
 2. **Serwer wersji testowej** stoi w Mediolanie, przy swojej bazie. Baza gry jest w Sztokholmie i tam stoi serwer gry.
 3. **Film Wigilii na iPhonie.** Serwer plików oddaje film tylko w całości, a Safari najpierw prosi o kawałek. Sprawdzone na symulatorach (iOS 18.6 i 26.5): film z gry i tak się odtwarza, więc nic nie trzeba zmieniać.
+
+## Pełna optymalizacja, część druga: pytania do bazy razem (24.12.2026, od 0.8.72)
+
+Po 0.8.71 jedno pytanie serwera do bazy trwa około 15 ms, choć sama baza pracuje przy nim ułamek milisekundy. Ekran, który pyta kilkanaście razy po kolei, dalej więc czeka ćwierć sekundy.
+
+1. **Kto pyta i jego postać: jedno pytanie zamiast trzech** (`requirePlayer`, `playerStatements` w `src/server/characters.js`, `requirePlayableWith` w `src/server/sessions.js`). To przyspiesza każde żądanie gracza. Tak samo jednym pytaniem wczytuje się postać po każdej akcji i cudza postać.
+2. **Gildia: 3 pytania po kolei zamiast 17, Arena 4–5 zamiast 16, własna postać 2–3 zamiast 6.** To, co na siebie nie czeka, serwer pyta obok siebie. Rzadkie przypadki (nowy tydzień, nowy sezon, przywódca oddany z nieobecności) czytają dane drugi raz.
+3. **Stare walki Aren** serwer kasuje najwyżej raz na godzinę, a nie przy każdym wejściu na Arenę. Rekord na Arenie zapisuje tylko wtedy, gdy postać go jeszcze nie ma.
+4. **Mniej czytania.** Trzy pytania czytały 86% wszystkich wierszy bazy, bo przeszukiwały za dużo; odpowiedzi są te same co do wiersza:
+   - lista prywatnych rozmów przy każdym spojrzeniu na czat przeglądała wszystko, co postać kiedykolwiek napisała na dowolnym kanale; teraz tylko jej prywatne wiadomości (`conversationsOf`, migracja 0303);
+   - pomoc w Gildii brała wszystkie pomoce członków z dwóch tygodni; teraz tylko te do budów i prac, które trwają (`guildWork`);
+   - Sława jednej Gildii liczyła Sławę wszystkich (`weekFame` z numerem gildii).
+5. **Materiały ze Skrzyni Konta przy wytwarzaniu:** zapis postaci trwał przez pomyłkę około 150 ms, bo ustawiał jej numer na ten sam, a baza szukała go wtedy we wszystkich tabelach.
+6. **Najcięższe pytania** pokazuje `tools/latency-census.mjs` (sumy, bez danych graczy).
+7. **Test:** `test/one-question.test.js`.

@@ -43,7 +43,7 @@ import {
   teamBattle,
   teamCompanions,
 } from '../engine/index.js';
-import { closingStatements, dueStatement, frozenShare, leagueReads, leagueTable, leagueWords, weekLevelBinds, WEEK_LEVEL_SET } from './arena-leagues.js';
+import { closingStatements, dueStatement, frozenShare, hourly, leagueReads, leagueTable, leagueWords, weekLevelBinds, WEEK_LEVEL_SET } from './arena-leagues.js';
 import { claimedItem, claimedReward, itemInserts, rewardView } from './arena-rewards.js';
 import { rivalCandidates } from './arena-rivals.js';
 import { assertion, atomically } from './atomic.js';
@@ -104,6 +104,8 @@ const HAS_TEAM = `EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(c.settlem
 // week's leagues set (closingStatements), a new
 // month moves the team ratings of the months before toward the start, the
 // fights older than keepDays go.
+// Gives whether a week closed or a season began.
+const sweepNow = hourly();
 async function catchUp(db, now) {
   const season = arenaSeason(now, content()).index;
   const { start } = rules().rating;
@@ -111,6 +113,9 @@ async function catchUp(db, now) {
     db.prepare('SELECT DISTINCT season FROM team_arena_ratings WHERE season < ?').bind(season).all(),
     closingStatements(db, 'teams', now),
   ]);
+  const moved = closing.length > 0 || seasons.length > 0;
+  const old = sweepNow(now);
+  if (!moved && !old) return false;
   await db.batch([
     ...closing,
     ...seasons.map(({ season: from }) =>
@@ -118,8 +123,9 @@ async function catchUp(db, now) {
         .prepare('UPDATE team_arena_ratings SET rating = ? + CAST(ROUND((rating - ?) * ?) AS INTEGER), season = ? WHERE season = ?')
         .bind(start, start, seasonFactor(season - from, own()), season, from),
     ),
-    db.prepare('DELETE FROM team_arena_fights WHERE created_at < ?').bind(now - rules().keepDays * DAY),
+    ...(old ? [db.prepare('DELETE FROM team_arena_fights WHERE created_at < ?').bind(now - rules().keepDays * DAY)] : []),
   ]);
+  return moved;
 }
 
 // The statement that gives a character its record in the Arena drużynowa,
@@ -129,8 +135,18 @@ const recordStatement = (db, characterId, now) =>
 
 // The character's record, made at its first look.
 async function recordOf(db, row, now) {
-  const [, record] = await db.batch([recordStatement(db, row.id, now), db.prepare('SELECT * FROM team_arena_ratings WHERE character_id = ?').bind(row.id)]);
+  const read = () => db.prepare('SELECT * FROM team_arena_ratings WHERE character_id = ?').bind(row.id);
+  const kept = await read().first();
+  if (kept) return kept;
+  const [, record] = await db.batch([recordStatement(db, row.id, now), read()]);
   return record.results[0];
+}
+
+// The record once the Arena has caught up with time, both asked at once; the
+// record again when a week closed or a season began meanwhile.
+async function recordNow(db, row, now) {
+  const [moved, record] = await Promise.all([catchUp(db, now), recordOf(db, row, now)]);
+  return moved ? recordOf(db, row, now) : record;
 }
 
 // The characters a rival is drawn from (arena-rivals.js): those fair to
@@ -307,8 +323,9 @@ async function teamArenaView(db, player, record, rivals, now, defences = null) {
 // up with time; null where the Arena has none.
 export async function teamArenaBrief(db, row, now) {
   if (!teamArenaHere()) return null;
-  await catchUp(db, now);
-  const due = await db.prepare('SELECT COUNT(*) AS count FROM team_arena_weeks WHERE character_id = ? AND claimed_at IS NULL').bind(row.id).first();
+  const waiting = () => db.prepare('SELECT COUNT(*) AS count FROM team_arena_weeks WHERE character_id = ? AND claimed_at IS NULL').bind(row.id).first();
+  const [moved, asked] = await Promise.all([catchUp(db, now), waiting()]);
+  const due = moved ? await waiting() : asked;
   const words = texts();
   return { due: due?.count ?? 0, texts: { tab: words.tab, board: words.board, duels: words.boardDuels } };
 }
@@ -321,9 +338,8 @@ export async function getTeamArena(context) {
   requireTeamArena(player.row);
   const db = context.env.DB;
   const now = context.now;
-  await catchUp(db, now);
-  const offered = await offeredRivals(db, player.row, await recordOf(db, player.row, now), weekNow(now));
-  const defences = await recentDefences(db, player.row, offered.record);
+  const record = await recordNow(db, player.row, now);
+  const [offered, defences] = await Promise.all([offeredRivals(db, player.row, record, weekNow(now)), recentDefences(db, player.row, record)]);
   return json({ arena: await teamArenaView(db, player, offered.record, offered.rivals, now, defences) });
 }
 
@@ -367,8 +383,7 @@ export async function teamArenaFight(context) {
   const now = context.now;
   const body = await readJson(context.request);
   const db = context.env.DB;
-  await catchUp(db, now);
-  const record = await recordOf(db, row, now);
+  const record = await recordNow(db, row, now);
   if (teamOf(row).length === 0) throw new ApiError(409, 'no_team', texts().noTeam);
   if (fightsLeft(record, now, own()) <= 0) throw new ApiError(409, 'used', texts().used);
   const week = weekNow(now);
@@ -440,8 +455,7 @@ export async function rerollTeamArena(context) {
   requireTeamArena(row);
   const db = context.env.DB;
   const now = context.now;
-  await catchUp(db, now);
-  const record = await recordOf(db, row, now);
+  const record = await recordNow(db, row, now);
   if (teamOf(row).length === 0) throw new ApiError(409, 'no_team', texts().noTeam);
   if (rerollsLeft(record, now, own()) <= 0) throw new ApiError(409, 'no_rerolls', texts().rerollsUsed);
   const offered = JSON.parse(record.rivals);

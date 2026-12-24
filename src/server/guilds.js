@@ -146,20 +146,21 @@ export function noviceDay(ms) {
 // invite at a tap, those in no guild and not invited yet (the author: "Do
 // Gildii tez powinna być opcja zapraszania z pozycji ekranu Gildii").
 // `champion`: whether the guild was the best of last week (380 C).
-export async function guildView(db, characterId, now) {
-  const guild = await guildOf(db, characterId);
-  // A character in a guild has no invitations: any left from before go
-  // (the author, 7.11.2026: "Niech zaproszenia do gildii nie wyswietlaja
-  // sie osobom które już w jakiejś są").
-  if (guild) await db.prepare('DELETE FROM guild_invites WHERE character_id = ?').bind(characterId).run();
+// `known`: the character's guild (guildOf) and its row, where the request has
+// read them.
+export async function guildView(db, characterId, now, known = {}) {
+  const guild = known.guild === undefined ? await guildOf(db, characterId) : known.guild;
   const inviting = guild !== null && guild.role !== 'member';
   // The applications (guild-applications.js): those waiting for the guild, for
   // its leader and deputies, or outside a guild the character's own.
-  const viewer = inviting && (await db.prepare('SELECT id, user_id, prefs FROM characters WHERE id = ?').bind(characterId).first());
-  const applications = guild ? viewer && (await waitingView(db, viewer, guild, now)) : await applicationsView(db, characterId, now);
+  const applying = async () => {
+    if (!guild) return applicationsView(db, characterId, now);
+    const viewer = inviting && (known.viewer ?? (await db.prepare('SELECT id, user_id, prefs FROM characters WHERE id = ?').bind(characterId).first()));
+    return viewer && waitingView(db, viewer, guild, now);
+  };
   // Each member's Sława of this week, with the members (guild-members.js).
   const fame = weekFameJoins(guild?.id ?? 0, now, 'c.id');
-  const [members, sent, invites, friends, best] = await db.batch([
+  const reading = db.batch([
     db
       .prepare(
         `SELECT c.id, c.name, c.class_id, c.level, c.role AS played, c.cosmetics, c.appearance, m.role, m.probation_until, u.seen_at, ${fame.points} AS week_fame
@@ -189,13 +190,26 @@ export async function guildView(db, characterId, now) {
       .bind(characterId, characterId, characterId, inviting ? 1 : 0, guild?.id ?? 0),
     championStatement(db, now),
   ]);
+  // Beside them: how many members the guild may have, the badges of the
+  // Bohaterowie tygodnia of the week before (1198 A, guild-heroes.js), by
+  // member, and the line its members see while the leader has its name to
+  // change.
+  const [applications, [members, sent, invited, friends, best], ownCaps, heroes, renaming] = await Promise.all([
+    applying(),
+    reading,
+    guild && memberCaps(db, [guild.id]),
+    guild ? heroesOf(db, guild.id, now) : new Map(),
+    guild && guildRenaming(db, guild.id),
+  ]);
+  // A character in a guild has no invitations: any left from before go
+  // (the author, 7.11.2026: "Niech zaproszenia do gildii nie wyswietlaja
+  // sie osobom które już w jakiejś są").
+  const invites = guild ? { results: [] } : invited;
+  if (guild && invited.results.length > 0) await db.prepare('DELETE FROM guild_invites WHERE character_id = ?').bind(characterId).run();
   const { onlineSeconds } = content().community.trade;
   const online = (row) => row.played === 'player' && (row.seen_at ?? 0) >= now - onlineSeconds * 1000;
-  // How many members the guild and each inviting one may have.
-  const caps = await memberCaps(db, [...(guild ? [guild.id] : []), ...invites.results.map((row) => row.guild_id)]);
-  // The badges of the Bohaterowie tygodnia of the week before (1198 A,
-  // guild-heroes.js), by member.
-  const heroes = guild ? await heroesOf(db, guild.id, now) : new Map();
+  // Outside a guild, how many members each inviting one may have.
+  const caps = ownCaps ?? (await memberCaps(db, invites.results.map((row) => row.guild_id)));
   const { found, size, name, tag, ranks } = rules();
   const rankView = (membership) => {
     const rank = rankOf(membership, now);
@@ -214,8 +228,7 @@ export async function guildView(db, characterId, now) {
       // After how many days away a leader hands the guild to a deputy.
       leaderAwayDays: rules().leaderAway.days,
       champion: championFrom(best.results[0])?.id === guild.id,
-      // The line its members see while the leader has its name to change.
-      renaming: await guildRenaming(db, guild.id),
+      renaming,
       members: members.results.map((row) => ({
         id: row.id,
         name: row.name,
@@ -366,11 +379,16 @@ export async function dissolveAbandonedGuilds(db, now) {
 export async function getGuild(context) {
   const { session, player } = await requireGuildPlayer(context);
   const db = context.env.DB;
-  await championOf(db, context.now);
-  const own = await guildOf(db, player.row.id);
-  if (own) await awayLeaderHandover(db, own.id, context.now);
-  const settled = await settleOffers(db, player.row.id, context.now);
-  return guildAnswer(db, player.row.id, context.now, settled ? { character: characterView(await loadPlayer(db, session.userId), context.now) } : {});
+  // What does not wait for one another is asked side by side: until 24.12.2026
+  // the screen asked the database 17 times, one after another.
+  const [own, settled] = await Promise.all([guildOf(db, player.row.id), settleOffers(db, player.row.id, context.now), championOf(db, context.now)]);
+  const more = settled ? { character: characterView(await loadPlayer(db, session.userId), context.now) } : {};
+  const [view, handed] = await Promise.all([
+    guildView(db, player.row.id, context.now, { guild: own, viewer: player.row }),
+    own && awayLeaderHandover(db, own.id, context.now),
+  ]);
+  // Seldom, a leader long away has just handed the guild over: read again.
+  return handed ? guildAnswer(db, player.row.id, context.now, more) : json({ ...view, ...more });
 }
 
 // A guild's name from a request: letters, digits, spaces, hyphens and

@@ -323,7 +323,7 @@ export async function withdrawApplication(context) {
 // words, but those taken down or by a player this one hides. With the tryb
 // uproszczony of the one who looks on, its Moc.
 export async function waitingView(db, viewer, guild, now) {
-  const { results: applied } = await db
+  const asked = db
     .prepare(
       `SELECT a.character_id, a.created_at AS applied_at, u.seen_at AS account_seen, m.id AS word_id, m.text AS word
        FROM guild_applications a JOIN characters c ON c.id = a.character_id JOIN users u ON u.id = c.user_id
@@ -333,12 +333,15 @@ export async function waitingView(db, viewer, guild, now) {
     )
     .bind(viewer.user_id, guild.id, waitingSince(now), rules().waitingMost)
     .all();
+  const [{ results: applied }, settings] = await Promise.all([
+    asked,
+    db.prepare('SELECT applications, applications_from FROM guilds WHERE id = ?').bind(guild.id).first(),
+  ]);
   // The characters on their own: a row of theirs with anything more has too many
   // columns for D1, which gives a hundred at most.
-  const { results: characters } = await db.prepare('SELECT * FROM characters WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(applied.map((one) => one.character_id))).all();
+  const { results: characters } = applied.length === 0 ? { results: [] } : await db.prepare('SELECT * FROM characters WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(applied.map((one) => one.character_id))).all();
   const byId = new Map(characters.map((row) => [row.id, row]));
   const results = applied.filter((one) => byId.has(one.character_id)).map((one) => ({ ...byId.get(one.character_id), ...one }));
-  const settings = await db.prepare('SELECT applications, applications_from FROM guilds WHERE id = ?').bind(guild.id).first();
   const { onlineSeconds } = content().community.trade;
   const powers = simpleOn(viewer) ? await powersOf(db, results) : null;
   return {
