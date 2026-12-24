@@ -1,0 +1,14 @@
+{
+  "id": "epic-mage-male-storm",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Living Storm, a colossal being made only of thunderclouds, wind and lightning in the rough shape of a giant sorcerer, not a human and not a person in clothes: no hood, no robe, no fabric at all; an enormous towering thunderhead with a flat spreading anvil top forms his head and shoulders, billowing slate blue and violet grey cloud masses form a huge chest and massive arms, two blazing white eyes and a jagged glowing mouth of light in the dark cloud of the face, a crown of forked golden lightning bolts standing on his head, thick bright branching lightning bursting through cracks in the clouds of the chest, arms and shoulders, great hands of dark vapour with fingers of lightning, below the waist the body narrows into a spinning whirlwind of dark cloud, silver rain and wind that touches the ground, shining silver edges on the clouds, one raised hand holding a blinding ball of golden lightning, a palette of deep slate blue, violet grey, silver white and electric yellow; standing in the middle of the image, the whole figure from the top of the head to the ground, with everything around it, inside the image, the figure about four fifths of the image height, empty space on every side, nothing touching the edges of the image, highly detailed pixel art with fine details, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, facing the viewer, three-quarter view, isolated figure on a plain background, dark Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08034172304471333
+  },
+  "images": 4
+}
