@@ -13683,6 +13683,19 @@ button.farm-plot {
   font-weight: 700;
 }
 
+/* A gem of Jubilerstwo with the rarity it gives. */
+.rarity-option--gem {
+  padding: 5px 14px 6px;
+  line-height: 1.2;
+}
+
+.rarity-option > small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
 .rarity-option[aria-pressed='true'] {
   border-color: var(--rarity);
   background: color-mix(in srgb, var(--rarity) 14%, transparent);

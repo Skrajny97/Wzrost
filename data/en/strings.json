@@ -274,7 +274,7 @@
   "Czas wyrobu jednego przedmiotu: {time}": "Time to craft one item: {time}",
   "Czas wyrobu: {time}, po {each} na przedmiot": "Crafting time: {time}, {each} per item",
   "{time}. Zużyjesz: {used}.": "{time}. You will use: {used}.",
-  "Zacznij wyrób": "Start crafting",
+  "Zacznij wyrób: {rarity}": "Start crafting: {rarity}",
   "Każdy przedmiot ma {chance}% szans na powodzenie. Nieudany zabiera swoje części, a zasoby wracają.": "Each item has a {chance}% chance of success. A failed one takes its parts, and the resources come back.",
   "Przedmioty dostaną poziom postaci: {level}.": "The items will get the character's level: {level}.",
   "Poziom przedmiotów": "Item level",

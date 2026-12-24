@@ -22377,3 +22377,7 @@ Pomysł gracza, przekazany przez autora 24.12.2026: „Przy zabieraniu rzeczy po
 1. **„Weź” i „Zabierz” przy stosie** (ryby, plony, potrawy) otwierają okno z suwakiem, przyciskami − i +, „wszystkie” oraz przyciskiem z liczbą sztuk, takie samo jak w Skrzyni Konta (`src/client/amount-pick.js`). Pojedyncza sztuka idzie od razu. Wkładanie do Skrzyni Gildii ma teraz ten sam suwak.
 2. **Reszta zostaje na swoim miejscu**, od tej samej osoby i dla tej samej osoby. „Ostatnie ruchy” mówią, ile sztuk ktoś zabrał.
 3. **Dwie osoby naraz:** zabranie przechodzi tylko wtedy, gdy stos ma tyle sztuk, ile gracz widział, więc nic się nie podwoi (`takeGoods` w `src/server/guild-chest.js`).
+
+## Jubilerstwo: rzadkość na przyciskach kamieni (24.12.2026, od 0.8.71)
+
+Gracz: „Mam przedziwne wrażenie, że klikałam legendarny talizman, a wyszedł epicki”. Gra nie obniża rzadkości: 14 742 sztuki ze wszystkich wzorów, kamieni i poziomów nie dały ani jednej niższej. W Jubilerstwie wybiera się jednak kamień, a na przycisku stała tylko jego nazwa (Szmaragd to epicki, Szafir legendarny). Teraz pod nazwą kamienia stoi rzadkość, a przycisk startu w Jubilerstwie i w Rzemiośle mówi, jaka rzadkość wyjdzie („Zacznij wyrób: legendarny”).
