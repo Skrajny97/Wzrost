@@ -4198,6 +4198,12 @@ Autor (22.12.2026): „Otwarcie skrzyni w Bramie Wypraw też powinno być ładni
     - W tych skrzyniach złota zwykle nie ma. Wtedy okienko nie ma wiersza ze złotem, a ze skrzyni lecą iskry zamiast monet. Skrzynia pusta (władanie za krótkie) otwiera się słabiej, jak połowa skrzyni, i mówi, dlaczego nic w niej nie było.
     - Serwer podaje łup Podboju także kawałek po kawałku (`held`), z nazwami i kolorami: surowce, części, minerały, zioła, spiżarnia i zwoje mają te same obrazki co w plecaku.
 14. **Poprawka szybkiego otwarcia.** Skrzynia druga pod rząd z najwyżej dwiema rzeczami i bez przedmiotu otwierała się od razu, bez ruchu, bo jej światło miało przygasać, zanim skończył się błysk. Teraz przygasa najwcześniej po błysku (`glare`, `dims` w `gate-chest-plan.js`).
+15. **Strona padała w środku otwarcia w silniku Safari na Linuksie** (24.12.2026).
+    - **Przyczyna.** Monety lecą na płótnie, które leżało w pamięci karty graficznej. WebKit na Linuksie trzyma tam każdy rysowany obrazek w schowku swojej biblioteki (Skia), a schowek psuje się, gdy obok ruszają się inne warstwy. Widać to w zrzutach procesu z chwili padnięcia. To nie brak pamięci: strona zajmowała wtedy tyle samo co przy udanych otwarciach.
+    - **iPhone.** W źródłach WebKita wersje dla iPhone'a i Maca rysują przez CoreGraphics, a Skia jest włączona tylko w wersjach na Linuksa. W tym samym wydaniu silnika zbudowanym dla Maca nie ma po niej śladu, więc to padanie na iPhonie nie wystąpi. Prawdziwego iPhone'a nikt nie sprawdzał.
+    - **Poprawka.** Płótno monet leży w zwykłej pamięci strony (`willReadFrequently`), tak jak płótna wierzchowców (`strip.js`). Obraz jest ten sam: w Chromium co do piksela, w WebKicie najwyżej 2 z 255 odcieni różnicy w pojedynczych pikselach. Strona ma tyle samo pracy co przedtem.
+    - **Liczby** (WebKit 26, skrzynia nad ruchomą sceną): bez poprawki 26 padnięć na 296 otwarć, z poprawką 0 na 446, w tym 216 wielkich, 150 okrągłych, 40 zwykłych i 40 złotych. Paczki kart nie padały (0 na 44): ich iskry to prostokąty, a nie obrazki.
+    - **Na przyszłość:** duże płótno, na którym co klatkę rysują się obrazki, ma leżeć w zwykłej pamięci strony.
 
 ## Nowa nazwa od ręki w Panelu Autora (#561, 0.8.45, 22.12.2026)
 

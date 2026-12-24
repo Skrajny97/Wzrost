@@ -94,11 +94,11 @@ export function fitGateChest(sheet, picture, chest) {
 
 // --- The light ---------------------------------------------------------------
 
-function canvasOf(width, height, className) {
+function canvasOf(width, height, className, how) {
   const canvas = h('canvas', { class: className, 'aria-hidden': 'true' });
   canvas.width = width;
   canvas.height = height;
-  return { canvas, context: canvas.getContext('2d') };
+  return { canvas, context: canvas.getContext('2d', how) };
 }
 
 // Rays from the middle of a square, wide and narrow in turn, fading out.
@@ -194,12 +194,19 @@ const between = (low, high) => low + random() * (high - low);
 // line with the chest at `left`, `top`). It is drawn only while something
 // flies, and nothing flies past `ends` ms from now. Places are in CSS
 // pixels, speeds in the chest's pixels a second.
+//
+// It is kept in the page's own memory, as the mounts' are (strip.js), and
+// not in the graphics'. There WebKit on Linux keeps every coin drawn on it in
+// a store of its library (Skia) that breaks while other layers move, and the
+// page fell in the middle of the opening (24.12.2026). Safari on an iPhone
+// draws with another library; a canvas this small costs no more this way.
+const PLAIN = { willReadFrequently: true };
 function createSpray(stage, { scale, left, top, high, ends }) {
   const x0 = (left % scale) - scale;
   const y0 = top - Math.ceil(Math.min(top + scale, top - high) / scale) * scale;
   const width = Math.ceil((stage.clientWidth - x0) / scale);
   const height = Math.ceil((stage.clientHeight - y0) / scale);
-  const { canvas, context } = canvasOf(width, height, 'gate-stage-spray');
+  const { canvas, context } = canvasOf(width, height, 'gate-stage-spray', PLAIN);
   Object.assign(canvas.style, { left: px(x0), top: px(y0), width: px(width * scale), height: px(height * scale) });
   stage.append(canvas);
   const faces = coinFaces();
