@@ -931,13 +931,15 @@ function settingOut(one, week, area, id, content) {
 // with it (quarryEncounter), none with an elite, a champion or a wanted
 // target, and each one is marked `quarry`, so its trophy comes for sure
 // once it is beaten (fightsBeaten in trophies.js); null on any other
-// exploration.
+// exploration. `brief`: only what the exploration brought and how it ended,
+// without its fights' events, texts and cards for the playback, for the many
+// samples of „Co przyniesie wyprawa” (hunt-yield.js); all else the same.
 /**
  * @param {Record<string, any>} options
  * @param {Content} content
  */
 export function simulateHunt(
-  { character, equipped, hp, name, areaId, minutes, seed, lootSeed = null, roster = null, self = null, first = false, quarry = null, avoidRare = false, seekRare = false, rumor = 1, rareMore = 0, materialsMore = 0, goldMore = 0, tracked = [], unknown = [], met = null, potions = {}, healBelow, buffs = {}, speed = null, trophies = {}, companions = [], partners = [], blessing = null, scouted = null, wanted = null, seat = null, banner = 0, sign = 0, hard = false, week = null, cards = null, meal = null },
+  { character, equipped, hp, name, areaId, minutes, seed, lootSeed = null, roster = null, self = null, first = false, quarry = null, avoidRare = false, seekRare = false, rumor = 1, rareMore = 0, materialsMore = 0, goldMore = 0, tracked = [], unknown = [], met = null, potions = {}, healBelow, buffs = {}, speed = null, trophies = {}, companions = [], partners = [], blessing = null, scouted = null, wanted = null, seat = null, banner = 0, sign = 0, hard = false, week = null, cards = null, meal = null, brief = false },
   content,
 ) {
   // A Drużyna's trip (src/server/trips.js) gives `roster`, its players in
@@ -1290,7 +1292,7 @@ export function simulateHunt(
     const ally = players[fighters.indexOf(me)];
     const fighting = mates.filter((mate) => !mate.out);
     const allies = [...players, ...fighting.map((mate) => ({ ...mate.unit, hp: mate.hp }))];
-    const fight = simulateFight({ allies, enemies, rng, content, record: true, trait: area.trait });
+    const fight = simulateFight({ allies, enemies, rng, content, record: !brief, trait: area.trait });
     const hpBefore = me.hp;
     // The character's mana as the fight began (full, or what it brought,
     // never more than its most, as combat.js starts it).
@@ -1339,9 +1341,11 @@ export function simulateHunt(
       // Talia Systemu's cards the creatures left, with `cards` only.
       ...(cardRng && { cards: /** @type {string[]} */ ([]) }),
       recovered: 0,
-      allies: allies.map((unit) => combatantView(unit, enemies[0].level, content)),
-      enemiesView: enemies.map((/** @type {Record<string, any>} */ enemy) => combatantView(enemy, ally.level, content)),
-      events: fight.events,
+      ...(!brief && {
+        allies: allies.map((unit) => combatantView(unit, enemies[0].level, content)),
+        enemiesView: enemies.map((/** @type {Record<string, any>} */ enemy) => combatantView(enemy, ally.level, content)),
+        events: fight.events,
+      }),
     };
     fights.push(summary);
 

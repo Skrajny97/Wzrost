@@ -404,6 +404,11 @@ const blankFighter = () => ({
 // takes as many blows as anywhere else (1271 B).
 const duelBlow = (/** @type {any} */ unit) => unit.blow ?? 1;
 
+// What a skill that only heals or shields has (fadedAway in simulateFight).
+const FADING_KEYS = new Set(['heal', 'hot', 'hotTurns', 'regen', 'party', 'cleanse', 'turns', 'words', 'below', 'partyShield', 'retort', 'slow', 'guard', 'pool', 'ratio', 'most', 'reflect', 'burn', 'burnTicks', 'frost', 'shock', 'shockLabel', 'miracle']);
+// What a blow's words would name, in a fight nobody will read.
+const NO_WORDS = Object.freeze({});
+
 /**
  * @param {{ allies: Unit[], enemies: Unit[], rng: Rng, content: Content, record?: boolean, trait?: Record<string, any> | null, ambush?: boolean, maxActions?: number | null, even?: boolean, soloBonus?: boolean, duel?: { healFade?: { from: number, perMove: number } | null, reflectCap?: number | null, solo?: number, summonHp?: number, summonPower?: number, summonStages?: number } | null }} fight
  */
@@ -444,9 +449,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // gives nothing once the fade has reached nothing, so it is not used
   // then (#414: no skill used where it does nothing); its other numbers
   // only say how it works.
-  const fadingKeys = new Set(['heal', 'hot', 'hotTurns', 'regen', 'party', 'cleanse', 'turns', 'words', 'below', 'partyShield', 'retort', 'slow', 'guard', 'pool', 'ratio', 'most', 'reflect', 'burn', 'burnTicks', 'frost', 'shock', 'shockLabel', 'miracle']);
   const fadedAway = (/** @type {Record<string, any>} */ skill) =>
-    faded() === 0 && (skill.kind === 'heal' || skill.kind === 'shield' || skill.kind === 'stance') && Object.keys(skill.params ?? {}).every((key) => fadingKeys.has(key));
+    faded() === 0 && (skill.kind === 'heal' || skill.kind === 'shield' || skill.kind === 'stance') && Object.keys(skill.params ?? {}).every((key) => FADING_KEYS.has(key));
   // Głębokie rany (#532, a Rdzeń's trait): every heal of a unit, of any
   // kind, gives back the biggest share less any living foe of it brings.
   const healCut = (/** @type {Unit} */ unit) => {
@@ -530,6 +534,17 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       });
     }
   }
+  // The units whose trait every blow asks about, found once: a unit's trait
+  // stays the same through the fight, and most fights have none of these
+  // (24.12.2026: the estimates fight thousands of fights).
+  const withTrait = (/** @type {string} */ key) => (evolving ? units.filter((unit) => unit.feat?.[key]) : []);
+  const sharers = withTrait('party');
+  const shelterers = withTrait('aura');
+  const firstMissers = withTrait('firstMiss');
+  const foreseers = withTrait('foresee');
+  const interceptors = withTrait('intercept');
+  const freezers = withTrait('freeze');
+  const lurers = withTrait('lure');
   // Osłona Rdzenia and Osłona Systemu: a shield of a share of the unit's HP
   // from the start, as a mana shield's, until its points are spent.
   for (const unit of units) if (unit.openingShield) unit.shield = { points: Math.max(1, Math.round(unit.maxHp * unit.openingShield)) };
@@ -1173,7 +1188,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     : (/** @type {Unit} */ unit) => tuning.targetWeights[unit.position];
   // Wyzwanie: while it lasts, the foes strike only the one who challenged
   // them.
-  const challenger = (/** @type {Unit[]} */ opponents) => opponents.find((/** @type {Unit} */ unit) => unit.stances.some((/** @type {Stance} */ stance) => stance.provoke));
+  const challenger = (/** @type {Unit[]} */ opponents) => opponents.find((/** @type {Unit} */ unit) => unit.stances.length > 0 && unit.stances.some((/** @type {Stance} */ stance) => stance.provoke));
   // The Druid's line (its trait's `lure`, 24.11.2026; the author: „niech
   // oni jakoś ściągają aggro”): while one of its summons stands, the foes
   // and their summons (summonActs) choose among such Druids only, and the
@@ -1181,7 +1196,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // draws as before, so a fight with the Druid as the only target goes as
   // it did.
   const lured = (/** @type {Unit[]} */ opponents) => {
-    if (!evolving) return opponents;
+    if (lurers.length === 0) return opponents;
     const drawing = opponents.filter((/** @type {Unit} */ unit) => unit.feat?.lure && unit.summons.length > 0);
     return drawing.length > 0 ? drawing : opponents;
   };
@@ -1223,8 +1238,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // or one at many, as a sweep's, stays where it was meant. Draws a number
   // only where such a guardian stands.
   const intercepted = (/** @type {Unit} */ actor, /** @type {Unit} */ target, /** @type {number} */ t) => {
-    if (!evolving) return target;
-    const guardian = units.find((unit) => unit.side === target.side && unit !== target && unit.hp > 0 && unit.feat?.intercept);
+    if (interceptors.length === 0) return target;
+    const guardian = interceptors.find((unit) => unit.side === target.side && unit !== target && unit.hp > 0);
     if (!guardian || !rng.chance(guardian.feat.intercept)) return target;
     log(() => ({
       t,
@@ -1363,14 +1378,15 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (cap <= 0 || over <= 0 || member.hp <= 0) return;
     member.shield = { ...member.shield, points: Math.min(cap, (member.shield?.points ?? 0) + over) };
   };
-  // The biggest share a stance of the living units `of` gives by `key`: a
+  // The biggest share a stance of the living units of `side` (of the other
+  // one, with `own` false) gives by `key`: a
   // roar that weakens the other side (weaken), a wall of shields (wall), a
   // choir (chorus), the party's dodge (Wizja: evasion) or the other side's
   // misses (Zaćmienie: eclipse).
-  const stanceShare = (/** @type {string} */ key, /** @type {(unit: Unit) => boolean} */ of) => {
+  const stanceShare = (/** @type {string} */ key, /** @type {string} */ side, own = true) => {
     let most = 0;
     for (const unit of units) {
-      if (unit.hp <= 0 || !of(unit)) continue;
+      if (unit.stances.length === 0 || unit.hp <= 0 || (unit.side === side) !== own) continue;
       for (const stance of unit.stances) if ((stance[key] ?? 0) > most) most = stance[key];
     }
     return most;
@@ -1380,7 +1396,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const strongestStance = (/** @type {string} */ key, /** @type {string} */ side) => {
     let best = null;
     for (const unit of units) {
-      if (unit.hp <= 0 || unit.side !== side) continue;
+      if (unit.stances.length === 0 || unit.hp <= 0 || unit.side !== side) continue;
       for (const stance of unit.stances) if (stance[key] && (!best || stance.chance > best.chance)) best = stance;
     }
     return best;
@@ -1390,7 +1406,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const chorusOf = (/** @type {string} */ side) => {
     let most = 0;
     for (const unit of units) {
-      if (unit.hp <= 0 || unit.side !== side) continue;
+      if (unit.stances.length === 0 || unit.hp <= 0 || unit.side !== side) continue;
       for (const stance of unit.stances) {
         const value = (stance.chorus ?? 0) + (stance.perKill ? stance.perKill * fallenFoes(unit) : 0);
         if (value > most) most = value;
@@ -1403,7 +1419,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   const howlOf = (/** @type {string} */ side) => {
     let most = 0;
     for (const unit of units) {
-      if (unit.hp <= 0 || unit.side !== side) continue;
+      if (unit.summons.length === 0 || unit.hp <= 0 || unit.side !== side) continue;
       for (const summon of unit.summons) if ((summon.howl ?? 0) > most) most = summon.howl;
     }
     return most;
@@ -1412,14 +1428,14 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // shares with the whole party (`party`: Boska chwała, Prawo łowów), or
   // null; of several, the first.
   const partyFeat = (/** @type {Unit} */ actor, /** @type {string} */ kind) => {
-    for (const unit of units) if (unit !== actor && unit.side === actor.side && unit.hp > 0 && unit.feat?.kind === kind && unit.feat.party) return unit;
+    for (const unit of sharers) if (unit !== actor && unit.side === actor.side && unit.hp > 0 && unit.feat.kind === kind) return unit;
     return null;
   };
   // Mury świata: the biggest share less a living Tarcza Świata of `side`
   // gives its whole party.
   const auraOf = (/** @type {string} */ side) => {
     let most = 0;
-    for (const unit of units) if (unit.side === side && unit.hp > 0 && (unit.feat?.aura ?? 0) > most) most = unit.feat.aura;
+    for (const unit of shelterers) if (unit.side === side && unit.hp > 0 && unit.feat.aura > most) most = unit.feat.aura;
     return most;
   };
   // Gniew bez dna and Gniew wulkanu: the share of the HP lost that counts,
@@ -1429,7 +1445,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // a summon's blow is its own, not its blinded summoner's.
   const missOf = (/** @type {Unit} */ actor, /** @type {Move} */ move) => {
     const blind = actor.blinded && !move.summoned && actor.moves < actor.blinded.until ? actor.blinded.chance : 0;
-    const eclipse = stanceShare('eclipse', (unit) => unit.side !== actor.side);
+    const eclipse = stanceShare('eclipse', actor.side, false);
     return { chance: Math.min(0.9, blind + eclipse), words: blind ? 'blindMiss' : 'eclipseMiss' };
   };
   // The foes of `actor` in the foremost row still standing.
@@ -1482,7 +1498,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (feat?.soul && actor.souls) factor *= 1 + Math.min(feat.soulMax, feat.soul * actor.souls);
     // Tarcza tytana: the Tytan's party takes less; Lodowe serce: so does the
     // one in its ice armour while it lasts.
-    const sheltered = stanceShare('reduction', (/** @type {Unit} */ unit) => unit.side === target.side);
+    const sheltered = stanceShare('reduction', target.side);
     if (sheltered) factor *= 1 - sheltered;
     const aura = auraOf(target.side);
     if (aura) factor *= 1 - aura;
@@ -1491,7 +1507,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // the challenged foe deals its challenger less.
     if (target.sundered) factor *= 1 + target.sundered;
     if (actor.taunted?.source === target && actor.moves < actor.taunted.until) factor *= 1 - actor.taunted.weaken;
-    const weaken = actor.dots.reduce((/** @type {number} */ most, /** @type {Dot} */ dot) => Math.max(most, dot.weaken ?? 0), 0);
+    let weaken = 0;
+    for (const dot of actor.dots) if (dot.weaken > weaken) weaken = dot.weaken;
     if (weaken) factor *= 1 - weaken;
     if (actor.chilled?.weaken) factor *= 1 - actor.chilled.weaken;
     if (target.marked && target.moves < target.marked.until) factor *= 1 + target.marked.bonus;
@@ -1511,7 +1528,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     if (actor.focus?.source === target && actor.focus.guard) factor *= 1 - actor.focus.guard;
     // Ryk berserkera weakens the other side's blows; Chór, Hymn and Wiwaty
     // strengthen its own side's, and so does the howl of Przewodnik watahy.
-    const roar = stanceShare('weaken', (/** @type {Unit} */ unit) => unit.side !== actor.side);
+    const roar = stanceShare('weaken', actor.side, false);
     if (roar) factor *= 1 - roar;
     const chorus = chorusOf(actor.side);
     if (chorus) factor *= 1 + chorus;
@@ -1739,7 +1756,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       missed(actor, target, t, move, 'vanished');
       return;
     }
-    if (evolving && !move.counter && !target.foreseen && units.some((unit) => unit.side === target.side && unit.hp > 0 && unit.feat?.firstMiss)) {
+    if (evolving && !move.counter && !target.foreseen && firstMissers.some((unit) => unit.side === target.side && unit.hp > 0)) {
       target.foreseen = true;
       missed(actor, target, t, move, 'foreseen');
       return;
@@ -1747,8 +1764,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // Wszechwiedza (`foresee`): every blow of a foe that has struck at the
     // Wszechwidzący's party before (`watched`) may miss. Draws a number only
     // where such a seer stands.
-    if (evolving && !move.counter && target.side !== actor.side) {
-      const seer = units.find((unit) => unit.side === target.side && unit.hp > 0 && unit.feat?.foresee);
+    if (foreseers.length > 0 && !move.counter && target.side !== actor.side) {
+      const seer = foreseers.find((unit) => unit.side === target.side && unit.hp > 0);
       if (seer) {
         if (actor.watched && rng.chance(seer.feat.foresee)) {
           missed(actor, target, t, move, 'foreseen');
@@ -1780,8 +1797,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       ? weakestOf(target, maker.elements)
       : (move.element ?? (evolving && actor.feat?.weakest && move === PLAIN && category === 'magical' ? weakestOf(target, actor.feat.elements) : weapon.element));
     const attack = move.skill && !move.own ? move.skill.name : weapon.attackName;
-    const vars = { actor: actor.name, target: target.name, attack, skill: move.skill?.name, ...move.vars };
-    const marks = marksOf(move);
+    const vars = record ? { actor: actor.name, target: target.name, attack, skill: move.skill?.name, ...move.vars } : NO_WORDS;
+    const marks = record ? marksOf(move) : NO_WORDS;
     // Namierzenie: the foe the unit locked on cannot dodge its blows; Pewny
     // cios (the Rdzeń): nor the unit's first own blow; nor can any foe the
     // unit's own blows while Spokojna ręka lasts.
@@ -1802,7 +1819,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         (evading ? evading.dodge : 0) +
         (evolving && target.riposte ? target.riposte.dodge : 0) +
         (evolving && target.feat?.kind === 'shadowStep' ? (target.feat.dodge ?? 0) : 0) +
-        (evolving ? stanceShare('evasion', (/** @type {Unit} */ unit) => unit.side === target.side) : 0) +
+        (evolving ? stanceShare('evasion', target.side) : 0) +
         (target.dodgeChance ?? 0);
       const dodge = bonus ? Math.min(0.95, base + bonus) : base;
       if (rng.chance(dodge)) {
@@ -1866,7 +1883,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // evenly, each against its resistance and weakness. Mur tarcz hardens
     // the armour of the target's whole side.
     const spread = weakestAll ? undefined : move.elements;
-    const wall = evolving && category === 'physical' ? stanceShare('wall', (/** @type {Unit} */ unit) => unit.side === target.side) : 0;
+    const wall = evolving && category === 'physical' ? stanceShare('wall', target.side) : 0;
     const defense =
       category === 'physical'
         ? target.armor *
@@ -3258,7 +3275,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     // its move, less often by its Will (lands). Draws a number only for a
     // chilled unit facing one.
     if (evolving && isChilled(actor) && !unstoppable(actor)) {
-      const monarch = units.find((unit) => unit.side !== actor.side && unit.hp > 0 && unit.feat?.freeze);
+      const monarch = freezers.find((unit) => unit.side !== actor.side && unit.hp > 0);
       if (monarch && lands(monarch, actor, monarch.feat.freeze)) {
         log(() => ({ t, kind: 'stun', target: actor.id, label: monarch.feat.freezeLabel, hp: actor.hp, text: say(texts, 'frozenMove', actions, { target: actor.name }) }));
         actor.moves += 1;
