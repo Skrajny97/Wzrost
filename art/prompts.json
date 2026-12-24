@@ -5408,7 +5408,7 @@
     "pixellab": {
       "tool": "flash",
       "style": null,
-      "styles": {"aura-rift-cracks": "src/client/art/icons/rift-shard.png", "aura-rift-shards": "src/client/art/icons/rift-shard.png", "frame-rift": "src/client/art/cosmetics/frame-gold.png",  "frame-dragon": "src/client/art/cosmetics/frame-gold.png", "frame-stars": "src/client/art/cosmetics/frame-gold.png", "bg-aurora": "src/client/art/cosmetics/bg-szczodre.png", "bg-throne": "src/client/art/cosmetics/bg-izba.png", "bg-expedition": "src/client/art/cosmetics/bg-camp.png",
+      "styles": {"aura-rift-cracks": "art/references/items/rift-shard.png", "aura-rift-shards": "art/references/items/rift-shard.png", "frame-rift": "src/client/art/cosmetics/frame-gold.png",  "frame-dragon": "src/client/art/cosmetics/frame-gold.png", "frame-stars": "src/client/art/cosmetics/frame-gold.png", "bg-aurora": "src/client/art/cosmetics/bg-szczodre.png", "bg-throne": "src/client/art/cosmetics/bg-izba.png", "bg-expedition": "src/client/art/cosmetics/bg-camp.png",
         "warownia-postac": "src/client/art/materials/rat-tail.png",
         "warownia-walka": "src/client/art/materials/rat-tail.png",
         "warownia-osada": "src/client/art/materials/rat-tail.png",
