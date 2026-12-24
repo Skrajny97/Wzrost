@@ -725,7 +725,7 @@ function mountView(container, { navigate, board }) {
   // player's proposal: „możliwość ustawiania priorytetu pod idź dalej sam w
   // labiryncie do zrobienia”): the rooms the party goes out of its way for.
   const orderButton = () =>
-    walkOpen() && !walkingOn && h('button', { type: 'button', class: 'button button--world button--small lab-order', onClick: orderSheet }, icon('ladder', { size: 16 }), h('span', { text: t('Co najpierw?') }));
+    walkOpen() && !walkingOn && h('button', { type: 'button', class: 'button button--world button--small lab-order', title: t('Co najpierw?'), 'aria-label': t('Co najpierw?'), onClick: orderSheet }, icon('gear', { size: 18 }), h('span', { text: t('Co najpierw?') }));
 
   // Its window: a tap puts a kind of room next in the order, another takes
   // it out. Kept with the character (setLabyrinthOrder on the server).

@@ -32225,7 +32225,8 @@ button.core-socket:focus-visible {
 }
 
 @media not all and (min-width: 900px) and (min-height: 560px) {
-  .lab-prompt--walk > .lab-walk {
+  .lab-prompt--walk > .lab-walk,
+  .lab-prompt--walk > .lab-order {
     display: none;
   }
 }
@@ -32476,6 +32477,18 @@ button.core-socket:focus-visible {
   .lab-prompt--walk > .labyrinth-spent-note {
     flex-basis: 100%;
     order: 2;
+  }
+
+  /* „Co najpierw?” as its cog alone, its words under the mouse, so the row
+     still fits over the board's foot. */
+  .lab-prompt--walk > .lab-order {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  .lab-prompt--walk > .lab-order > span {
+    display: none;
   }
 }
 
