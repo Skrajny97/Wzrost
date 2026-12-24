@@ -1,0 +1,19 @@
+{
+  "id": "epic-cleric-male-iron",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Lantern-bearer of Souls, keeper of the grave lights of the Slavic Forefathers' Eve, a towering being of black wrought iron, glass and candlelight, not a human and not a person in clothes: instead of a head he has an ornate iron lantern with a tall golden flame burning behind clear glass like a face, his chest is an open cage of curved iron ribs with a great living golden fire burning inside, lighting the iron from within, behind his head rises a huge round wrought-iron chandelier wheel like a halo, its rim crowned with many burning wax candles, and from it hang on thin chains many small glass grave lanterns glowing red, amber, green and violet, strong arms of twisted black iron with long iron fingers, broad iron shoulders covered with dripping wax and burning candles, a heavy torn mantle of dusk blue night flows from the shoulders with a pale embroidered folk pattern along its edge, below the waist the mantle melts into dark blue mist full of tiny red and golden candle lights like a hillside cemetery on All Souls' night, no feet and no shoes, one hand holds a tall crook of black iron with one large glowing golden lantern hanging from it, a palette of black iron and deep indigo with radiant gold, red, amber, green and violet lights; standing in the middle of the image, the whole figure from the top of the head to the ground, with everything around it, inside the image, the figure about four fifths of the image height, empty space on every side, nothing touching the edges of the image, highly detailed pixel art with fine details, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, facing the viewer, three-quarter view, isolated figure on a plain background, dark Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/epic-cleric-lantern.png",
+      "usage": "the lantern head, the small coloured glass lanterns, the candles, the crook with the big lantern and the night blue and iron colours; not this plain robe, not these shoes and not this human body"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08051418497827319
+  },
+  "images": 4
+}
