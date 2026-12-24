@@ -592,7 +592,7 @@ export function pointGains(character, equipped, added, content) {
 // down and none up, "mixed" when some go up and some down, and "same" when
 // none changes.
 /** @type {Record<string, (value: number) => number>} */
-const shown = {
+export const VALUES_SHOWN = {
   damage: (value) => Math.round(value * 10) / 10,
   reduction: percent,
   magicResist: percent,
@@ -623,7 +623,7 @@ function percent(value) {
 export function valueChanges(now, after) {
   /** @type {Record<string, number>} */
   const changes = {};
-  for (const [key, round] of Object.entries(shown)) {
+  for (const [key, round] of Object.entries(VALUES_SHOWN)) {
     const change = Math.round((round(after[key]) - round(now[key])) * 100) / 100;
     if (change !== 0) changes[key] = change;
   }
@@ -654,7 +654,7 @@ export function fightVerdict(now, after) {
   let up = false;
   let down = false;
   for (const key of FIGHT) {
-    const round = shown[key] ?? ((/** @type {number} */ value) => value);
+    const round = VALUES_SHOWN[key] ?? ((/** @type {number} */ value) => value);
     const change = Math.round((round(after[key]) - round(now[key])) * 100) / 100;
     if (change > 0) up = true;
     if (change < 0) down = true;

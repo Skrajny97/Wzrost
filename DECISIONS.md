@@ -22426,6 +22426,52 @@ Autor (24.12.2026): „Ale to nie będzie teraz tak, że wszystkim się bedzie o
 7. **Moc** zmierzona od nowa. Liczba formy spada odtąd dopiero, gdy pomiar różni się o więcej niż jedną setną (`settled` w `tools/form-power.mjs`): tyle wynosi jego szum, a Moc gracza nie ma spadać tylko od niego.
 8. **Test** `test/stat-duels.test.js` pilnuje tego w pojedynkach: dla każdej klasy, dla jej późnych form i dla każdej linii.
 
+## Oddalona scena wypraw (3437-B, 24.12.2026, od 0.8.72)
+
+Gracz zauważył, że w wyprawie z Przymierzem zad wierzchowca z przodu zakrywa głowę następnego. Autor wybrał z makiet wersję B, „Oddaloną scenę”, a potem doprecyzował: „Chodzi o oddaloną scenę wypraw ogólnie”. Reszta ekranu Eksploracji zostaje bez zmian.
+
+1. **Co widać.** Na ekranie trwającej wyprawy wszyscy w drodze, ich wierzchowce i chowańce oraz sama droga są o około jedną trzecią mniejsi, a kraina w tle o kilka do kilkunastu procent, jakby kamera odsunęła się do tyłu. Scena ma dalej 192 piksele wysokości. Wszyscy stoją na jednej ziemi, a droga, kopyta i ślady przesuwają się tyle razy wolniej, ile razy są mniejsze, więc nic się nie ślizga. Dotyczy to każdej wyprawy: jednej postaci, pieszych, towarzyszy, Przymierza i wierzchowców w locie. Ognik dalej lata po całej scenie, bo ma nad sobą więcej nieba.
+2. **Piksel rysunku zostaje równym kwadratem** (`src/client/far-view.js`). Gra bierze całkowitą liczbę pikseli ekranu na piksel rysunku, przy której skala jest najbliższa 2/3 (przy remisie mniejszą), i oddala scenę tylko wtedy, gdy ta skala różni się od 2/3 najwyżej o 0,15. Ekran o gęstości:
+   - 3 (większość iPhone’ów): 0,67; 2,625: 0,76; 2,75: 0,73; 2,8125 (Galaxy S23 Ultra): 0,71; 3,5: 0,57; 3,75 (ten sam telefon w pełnej rozdzielczości): 0,53; 4: 0,75; komputer, na którym system powiększa wszystko do 125 albo 150%: 0,8 i 0,67;
+   - 1 (zwykły komputer), 2 (iPhone SE, XR i 11, iPad, Mac, prostsze Androidy) i 2,25: bez oddalenia. Równe skale to tam 1 i dopiero 1/2, a przy połowie postacie ginęły w krajobrazie.
+3. **Dwóch i trzech jeźdźców, na każdym ekranie** (3437-A, `src/client/walk-line.js`). Między wierzchowcami jest równy odstęp, liczony z tego, co narysowane we wszystkich klatkach (`drawn` w `walk.mounts`, pisze go `tools/mount-trots.py`). Gdzie brakuje miejsca, głowa tego z tyłu jest nad zadem tego przed nim, a jeźdźcy nad wszystkimi. Na komputerze trójka mieści się w swojej wielkości i nikt nikogo nie zasłania.
+4. **Jak to jest zrobione.** Przez `zoom` w CSS, a nie `transform`: przeglądarka rysuje wszystko od razu w tej wielkości i bez nowych warstw, a `transform` rozmywał piksele w Chromie. Safari maluje płótno tylko na pełnych pikselach strony, więc boki płócien wierzchowców zaokrąglają się do trójek. Klatki przełączają się jak dotąd.
+5. **Bez zmian** zostaje podgląd chowańców w Sklepie Systemu, jedyny inny ekran z tą sceną.
+6. **Brakujący szczegół.** Pieszy obok jeźdźca ma dalej 0,7 jego skali (659 B), więc jego piksele nie są równe, tak jak dotąd.
+7. **Sprawdzone** w Chromium, w WebKicie (silnik Safari) i w Firefoksie: u jeźdźców, wierzchowców, pieszych, chowańców i na drodze nie ma ani jednego nierównego piksela. Warstw jest tyle co przedtem, a pikseli w nich o 10–40% mniej (trzech jeźdźców: 3,9 → 2,3 mln); czas procesora się nie zmienił. Prawdziwego iPhone’a nikt jeszcze nie sprawdził.
+8. **Testy:** `test/far-view.test.js`, `test/walk-line.test.js` (każda dwójka i trójka wierzchowców na telefonach i na komputerze), `test/far-scene-page.test.js`.
+
+## Boska rzadkość w kolorze opalu (3446-B, 24.12.2026, od 0.8.72)
+
+Gracz: boskie przedmioty „za łatwo jest pomylić z legendarnymi”. Autor: „Trzeba zmienić kolor boskiej rzadkości na jakiś inny bardzo wyróżniający się”. Z czterech wariantów (biały z poświatą, biały mieniący się jak opal, turkusowy, różowy) przyjął opal, a potem dodał: „trzeba będzie wtedy też materiały i wszystko co boskie przerobić w kolor opalu”.
+
+1. **Kolor** jest w `data/rarities.json` (`color`, `#fffdfa`), a pole `shine` mówi, która rzadkość się mieni; najwyżej jedna. Wszędzie, gdzie gra bierze kolor z danych, zmienia się on sam.
+2. **Ramka i nazwa.** Co dostaje kolor tej rzadkości, `src/client/dom.js` oznacza `data-shine`, a `styles.css` („The rarity that shines”) daje temu grubszą ramkę w kolorach opalu, delikatną poświatę i mieniącą się nazwę. Nic się tam nie rusza, więc telefon rysuje to raz.
+3. **Obrazki** boskiego materiału, Gwiezdnego odprysku, Diamentu i ramki boskiej karty zostają rysunkami z PixelLab, zmieniają się tylko ich kolory (`tools/opal.py`; złote wersje leżą w `art/references/divine-gold`).
+4. **Bez zmian** zostają sakrum i umiejętności świetliste: ich jasne złoto oznacza światło, a nie rzadkość. Kamień Peruna i Kamień Wyraju mają własne kolory.
+5. **Test:** `test/shine.test.js`.
+
+## Drobne rzeczy w 0.8.72 (24.12.2026)
+
+1. **Porównanie przedmiotów** („Po założeniu”) miało wiersz „plain” zamiast „Zwykłe ciosy”. Teraz test pilnuje, żeby każda porównywana wartość miała nazwę (`test/item-change-names.test.js`).
+2. **Serwer wersji testowej** stoi w Mediolanie, przy swojej bazie. Baza gry jest w Sztokholmie i tam stoi serwer gry.
+3. **Film Wigilii na iPhonie.** Serwer plików oddaje film tylko w całości, a Safari najpierw prosi o kawałek. Sprawdzone na symulatorach (iOS 18.6 i 26.5): film z gry i tak się odtwarza, więc nic nie trzeba zmieniać.
+
+## Pełna optymalizacja, część druga: pytania do bazy razem (24.12.2026, od 0.8.72)
+
+Po 0.8.71 jedno pytanie serwera do bazy trwa około 15 ms, choć sama baza pracuje przy nim ułamek milisekundy. Ekran, który pyta kilkanaście razy po kolei, dalej więc czeka ćwierć sekundy.
+
+1. **Kto pyta i jego postać: jedno pytanie zamiast trzech** (`requirePlayer`, `playerStatements` w `src/server/characters.js`, `requirePlayableWith` w `src/server/sessions.js`). To przyspiesza każde żądanie gracza. Tak samo jednym pytaniem wczytuje się postać po każdej akcji i cudza postać.
+2. **Gildia: 3 pytania po kolei zamiast 17, Arena 4–5 zamiast 16, własna postać 2–3 zamiast 6.** To, co na siebie nie czeka, serwer pyta obok siebie. Rzadkie przypadki (nowy tydzień, nowy sezon, przywódca oddany z nieobecności) czytają dane drugi raz.
+3. **Stare walki Aren** serwer kasuje najwyżej raz na godzinę, a nie przy każdym wejściu na Arenę. Rekord na Arenie zapisuje tylko wtedy, gdy postać go jeszcze nie ma.
+4. **Mniej czytania.** Trzy pytania czytały 86% wszystkich wierszy bazy, bo przeszukiwały za dużo; odpowiedzi są te same co do wiersza:
+   - lista prywatnych rozmów przy każdym spojrzeniu na czat przeglądała wszystko, co postać kiedykolwiek napisała na dowolnym kanale; teraz tylko jej prywatne wiadomości (`conversationsOf`, migracja 0303);
+   - pomoc w Gildii brała wszystkie pomoce członków z dwóch tygodni; teraz tylko te do budów i prac, które trwają (`guildWork`);
+   - Sława jednej Gildii liczyła Sławę wszystkich (`weekFame` z numerem gildii).
+5. **Materiały ze Skrzyni Konta przy wytwarzaniu:** zapis postaci trwał przez pomyłkę około 150 ms, bo ustawiał jej numer na ten sam, a baza szukała go wtedy we wszystkich tabelach.
+6. **Najcięższe pytania** pokazuje `tools/latency-census.mjs` (sumy, bez danych graczy).
+7. **Test:** `test/one-question.test.js`.
+
 ## Leże Bestii i Mapa za Bramą: przyjęte zasady (3384–3389, 23.12.2026, przed budową, flagi GUILD_DEN i GUILD_MAP)
 
 Autor (23.12.2026): „Do tego trzeba będzie to co jest w Bramie Wypraw cały ten moduł przerobić odrobinę i wrzucić w Leże Bestii (bo one się stały tym samym tak naprawdę) a Bramę Wypraw jako moduł zbudować od nowa (…) ja myslalem o wyprawach po 5 członków poziomowo rozdzielanych takich jak normalna eksploracja albo coś porównywalnego”.

@@ -49,7 +49,8 @@ export function applyZoom() {
   tag.content = zoom === 100 ? NORMAL : `width=${Math.round(screenWidth / scale)}, initial-scale=${scale}, viewport-fit=cover`;
 }
 
-// A turned phone has another width, and the tag follows it.
-window.addEventListener('resize', () => {
+// A turned phone has another width, and the tag follows it. (The scenes ask
+// for the zoom, and the tests read them without a page.)
+globalThis.window?.addEventListener('resize', () => {
   if (zoom !== 100 && Math.abs(screenNow() - screenWidth) > 1) applyZoom();
 });

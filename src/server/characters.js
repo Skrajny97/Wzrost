@@ -210,7 +210,7 @@ import { anvilDiscountOf, anvilPlusOf, giftOf, rankGoodsOf, sellBonusWith, table
 import { bagHerbs, bagMinerals, bagPantry, bagPotions, mealView, professionsView } from './professions-view.js';
 import { scrollById, scrollsOf } from './scroll-goods.js';
 import { OWN_CHARACTERS } from './roles.js';
-import { requirePlayable } from './sessions.js';
+import { requirePlayable, requirePlayableWith } from './sessions.js';
 import { tradeBlockOf, tradesEnded } from './trades.js';
 import { skipIntroduction } from './tutorial.js';
 import { restOmens, weekFactorFor, weekOfCharacter } from './weeks.js';
@@ -245,16 +245,24 @@ async function refuseLookAlike(db, name, except = 0) {
 
 // The character the account plays, with all it has, or null.
 export async function loadPlayer(db, userId) {
-  const row = await db.prepare("SELECT * FROM characters WHERE user_id = ? AND role = 'player'").bind(userId).first();
-  return row ? playerOf(db, row) : null;
+  return playerOf(db, await db.batch(playerStatements(db, OF_ACCOUNT, userId)));
 }
 
 // Any character by its id, played or aside, as loadPlayer gives it (a
 // member of a Drużyna, parties.js), or null.
 export async function loadCharacter(db, id) {
-  const row = await db.prepare('SELECT * FROM characters WHERE id = ?').bind(id).first();
-  return row ? playerOf(db, row) : null;
+  return playerOf(db, await db.batch(playerStatements(db, BY_ID, id)));
 }
+
+// Whose character is read: its id and its account's in SQL, from the one
+// value bound (?1), so the character comes with all it has in one go with
+// the database.
+const OF_ACCOUNT = { id: "(SELECT id FROM characters WHERE user_id = ?1 AND role = 'player')", account: '?1' };
+const BY_ID = { id: '?1', account: '(SELECT user_id FROM characters WHERE id = ?1)' };
+const OF_SESSION = {
+  id: "(SELECT c.id FROM sessions s JOIN characters c ON c.user_id = s.user_id AND c.role = 'player' WHERE s.id = ?1)",
+  account: '(SELECT user_id FROM sessions WHERE id = ?1)',
+};
 
 // The worn weapon and off-hand of a family the character's gear does not
 // use, made once into the gear's own (regearItem in the engine) and kept
@@ -376,15 +384,16 @@ async function canonicalMaterials(db, row) {
   Object.assign(row, results.at(-1).results[0]);
 }
 
-// A character's row with its items, activities and camp buildings.
-async function playerOf(db, row) {
-  await canonicalMaterials(db, row);
-  const [items, activities, avatarActivities, avatar2Activities, buildings, parcels, stored, orders] = await db.batch([
-    db.prepare('SELECT id, slot, data FROM items WHERE character_id = ? ORDER BY id').bind(row.id),
-    db.prepare('SELECT * FROM activities WHERE character_id = ?').bind(row.id),
-    db.prepare('SELECT * FROM avatar_activities WHERE character_id = ?').bind(row.id),
-    db.prepare('SELECT * FROM avatar2_activities WHERE character_id = ?').bind(row.id),
-    db.prepare('SELECT building_id, level, started_at, ends_at, collected_at, cost FROM buildings WHERE character_id = ?').bind(row.id),
+// The statements that read a character, its row first, with its items,
+// activities and camp buildings (playerOf puts them together).
+function playerStatements(db, whose, value) {
+  return [
+    `SELECT * FROM characters WHERE id = ${whose.id}`,
+    `SELECT id, slot, data FROM items WHERE character_id = ${whose.id} ORDER BY id`,
+    `SELECT * FROM activities WHERE character_id = ${whose.id}`,
+    `SELECT * FROM avatar_activities WHERE character_id = ${whose.id}`,
+    `SELECT * FROM avatar2_activities WHERE character_id = ${whose.id}`,
+    `SELECT building_id, level, started_at, ends_at, collected_at, cost FROM buildings WHERE character_id = ${whose.id}`,
     // With the tag of its guild, for its own name (guilds.js), whether it
     // is in a Drużyna, where its companions stay in the Kwatery (parties.js,
     // companions.js in the engine), and the donations to its guild's
@@ -400,28 +409,33 @@ async function playerOf(db, row) {
     // match of cards there, with how many fell on it, for the quests'
     // limits (activitiesLeft). The names its player has to change
     // (refused-names.js).
-    db
-      .prepare(
-        `SELECT (SELECT COUNT(*) FROM market_parcels WHERE character_id = ?) AS waiting, ${guildTagSql('?')} AS guild_tag,
-           EXISTS (SELECT 1 FROM party_members WHERE character_id = ?) AS in_party, ${guildSeatSql('?')} AS guild_seat,
-           ${guildPatronSql('?')} AS guild_patron,
-           (SELECT json_group_array(ends_at) FROM market_offers WHERE seller_id = ? AND state = 'open') AS market_ends,
-           EXISTS (SELECT 1 FROM bag_space WHERE character_id = ?) AS bag_space,
-           EXISTS (SELECT 1 FROM queue_space WHERE character_id = ?) AS queue_space,
-           (SELECT chest_space FROM users WHERE id = ?) AS chest_space,
-           (SELECT json_group_array(step) FROM work_places WHERE character_id = ?) AS work_places,
-           (SELECT MIN(bought_at) FROM work_places WHERE character_id = ?) AS work_places_since,
-           (SELECT json_object('day', day, 'fights', fights) FROM arena_ratings WHERE character_id = ?) AS arena_day,
-           (SELECT json_object('day', day, 'matches', matches) FROM card_arena_ratings WHERE character_id = ?) AS card_arena_day,
-           ${waitingNamesSql('?')} AS renames`,
-      )
-      .bind(row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.user_id, row.id, row.id, row.id, row.id, row.user_id),
+    `SELECT (SELECT COUNT(*) FROM market_parcels WHERE character_id = one.id) AS waiting, ${guildTagSql('one.id')} AS guild_tag,
+       EXISTS (SELECT 1 FROM party_members WHERE character_id = one.id) AS in_party, ${guildSeatSql('one.id')} AS guild_seat,
+       ${guildPatronSql('one.id')} AS guild_patron,
+       (SELECT json_group_array(ends_at) FROM market_offers WHERE seller_id = one.id AND state = 'open') AS market_ends,
+       EXISTS (SELECT 1 FROM bag_space WHERE character_id = one.id) AS bag_space,
+       EXISTS (SELECT 1 FROM queue_space WHERE character_id = one.id) AS queue_space,
+       (SELECT chest_space FROM users WHERE id = one.account) AS chest_space,
+       (SELECT json_group_array(step) FROM work_places WHERE character_id = one.id) AS work_places,
+       (SELECT MIN(bought_at) FROM work_places WHERE character_id = one.id) AS work_places_since,
+       (SELECT json_object('day', day, 'fights', fights) FROM arena_ratings WHERE character_id = one.id) AS arena_day,
+       (SELECT json_object('day', day, 'matches', matches) FROM card_arena_ratings WHERE character_id = one.id) AS card_arena_day,
+       ${waitingNamesSql('one.account')} AS renames
+     FROM (SELECT ${whose.id} AS id, ${whose.account} AS account) one`,
     // What the Warsztat and the Szlifiernia made, waiting in the
     // Przechowalnia out of the bag (storage.js).
-    db.prepare('SELECT id, data FROM storage_items WHERE character_id = ? ORDER BY id').bind(row.id),
+    `SELECT id, data FROM storage_items WHERE character_id = ${whose.id} ORDER BY id`,
     // The orders of its queues in the Profesje (work-orders.js).
-    db.prepare('SELECT * FROM work_orders WHERE character_id = ? ORDER BY id').bind(row.id),
-  ]);
+    `SELECT * FROM work_orders WHERE character_id = ${whose.id} ORDER BY id`,
+  ].map((sql) => db.prepare(sql).bind(value));
+}
+
+// A character's row with its items, activities and camp buildings, from what
+// playerStatements read, or null for none. `also`: more on the row.
+async function playerOf(db, [found, items, activities, avatarActivities, avatar2Activities, buildings, parcels, stored, orders], also = {}) {
+  if (!found.results[0]) return null;
+  const row = { ...found.results[0], ...also };
+  await canonicalMaterials(db, row);
   // Its guild's patron goes with the row, as weekFor reads the row alone.
   if (parcels.results[0]?.guild_patron) row.guild_patron = parcels.results[0].guild_patron;
   // Its guild's Siedziba, or where the Gildia is a board its Laboratorium
@@ -509,10 +523,11 @@ export function walletOf(row) {
 }
 
 export async function requirePlayer(context) {
-  const session = await requirePlayable(context);
-  const player = await loadPlayer(context.env.DB, session.userId);
+  const db = context.env.DB;
+  const { session, read } = await requirePlayableWith(context, (id) => playerStatements(db, OF_SESSION, id));
+  const player = await playerOf(db, read);
   if (!player) throw new ApiError(404, 'no_character', 'Nie masz jeszcze postaci.');
-  await settleCharacter(context.env.DB, player, context.now);
+  await settleCharacter(db, player, context.now);
   return { session, player };
 }
 
@@ -2712,13 +2727,15 @@ export function characterView(player, now) {
 // day-signs.js), the same for everyone until the Polish midnight.
 export async function getCharacter(context) {
   const { player } = await requirePlayer(context);
-  const [champion, fame, worldBossChests, waiting] = await Promise.all([
+  const [champion, banners, fame, worldBossChests, waiting] = await Promise.all([
     championOf(context.env.DB, context.now),
+    bannersNow(context.env.DB, context.now),
     fameNotice(context.env.DB, player.row.id, context.now),
     worldBossChestCount(context.env.DB, player.row, context.now),
     achievementsWaiting(context.env.DB, player.row, context.now),
   ]);
-  const landBanners = await bannersNow(context.env.DB, context.now);
+  // None yet: the week may be new, and championOf has just raised them.
+  const landBanners = Object.keys(banners).length > 0 ? banners : await bannersNow(context.env.DB, context.now);
   return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, daySigns: daySigns(context.now, content()), worldBossChests, achievementsWaiting: waiting });
 }
 
@@ -2768,7 +2785,7 @@ export async function characterProfile(context) {
   // stands for the character's, as it did in the joined query.
   const account = await db.prepare('SELECT login, google_sub, chat_moderator, seen_at FROM users WHERE id = ?').bind(character.user_id).first();
   const found = { ...character, ...account };
-  const view = characterView(await playerOf(db, found), context.now);
+  const view = characterView(await playerOf(db, await db.batch(playerStatements(db, BY_ID, character.id)), account), context.now);
   // Whether the one who looks is a friend of this character (community.js);
   // another character of the same account is the player's own.
   const own = await db.prepare("SELECT id FROM characters WHERE user_id = ? AND role = 'player'").bind(session.userId).first();

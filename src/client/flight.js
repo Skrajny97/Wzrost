@@ -25,6 +25,8 @@
 // So does a browser that cannot unpack them. The light is then a sheet too,
 // white, coloured as it is laid.
 
+import { inThrees } from './far-view.js';
+
 /**
  * A layer of the flight: rows of `columns` pictures, each `width` × `height`;
  * in frame n of the loop its picture n - `lag`, or `order[n]` (-1: none), lies
@@ -272,13 +274,18 @@ function contextOf(canvas, width, height) {
 /** The red, green and blue of "#rrggbb"; null for another colour. @param {string} color */
 const partsOf = (color) => /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(color)?.slice(1).map((part) => Number.parseInt(part, 16)) ?? null;
 
-/** The size of the two canvases of a flight, with room for its light. @param {Flown} flown */
+/**
+ * The size of the two canvases of a flight, with room for its light, and on
+ * the right and under it to whole threes (far-view.js inThrees).
+ * @param {Flown} flown
+ */
 export function sizesOf({ flight, rider, light }) {
   const pad = light?.pad ?? 0;
+  const size = (/** @type {number} */ width, /** @type {number} */ height) => ({ width: inThrees(width + 2 * pad), height: inThrees(height + 2 * pad) });
   return {
     pad,
-    under: { width: flight.width + (flight.room ?? 0) + 2 * pad, height: flight.height + 2 * pad },
-    over: rider && { width: rider.width + 2 * pad, height: rider.height + Math.max(...rider.rises) + 2 * pad },
+    under: size(flight.width + (flight.room ?? 0), flight.height),
+    over: rider && size(rider.width, rider.height + Math.max(...rider.rises)),
   };
 }
 

@@ -87,8 +87,8 @@ async function underWay(member, builds, works, now) {
 // the old ones, unless moved back past them) and the helps the character
 // gave this week.
 async function guildWork(db, player, guild, now) {
-  const { current, previous } = weeksAround(now);
-  const [members, builds, works, helps, given] = await db.batch([
+  const { current } = weeksAround(now);
+  const [members, builds, works, given] = await db.batch([
     db
       .prepare(
         `SELECT c.id, c.user_id, c.name, c.class_id, c.level, c.cosmetics, c.build_queue FROM guild_members m JOIN characters c ON c.id = m.character_id
@@ -104,18 +104,25 @@ async function guildWork(db, player, guild, now) {
          WHERE m.guild_id = ? AND a.ends_at > ? AND a.kind IN (${WORK_KINDS.map(() => '?').join(', ')})`,
       )
       .bind(guild.id, now, ...WORK_KINDS),
-    db
-      .prepare(
-        `SELECT h.owner_id, h.target, h.helper_id, h.cut, h.created_at, c.name FROM guild_helps h LEFT JOIN characters c ON c.id = h.helper_id
-         WHERE h.week >= ? AND h.owner_id IN (SELECT character_id FROM guild_members WHERE guild_id = ?) ORDER BY h.created_at, h.id`,
-      )
-      .bind(previous.key, guild.id),
     db.prepare('SELECT COUNT(*) AS count FROM guild_helps WHERE helper_id = ? AND week = ?').bind(player.row.id, current.key),
   ]);
   const targets = (await Promise.all(members.results.map((member) => underWay(member, builds.results, works.results, now)))).flat();
-  for (const target of targets) {
-    target.helps = helps.results.filter((help) => help.owner_id === target.owner.id && help.target === target.key && help.created_at >= target.startedAt);
-  }
+  // The helps of what is under way, and no more (24.12.2026: all those the
+  // members had in two weeks were a third of what the database reads).
+  const { results: helps } =
+    targets.length === 0
+      ? { results: [] }
+      : await db
+          .prepare(
+            `SELECT h.owner_id, h.target, h.helper_id, h.cut, h.created_at, c.name
+             FROM json_each(?) t
+             JOIN guild_helps h ON h.owner_id = json_extract(t.value, '$[0]') AND h.target = json_extract(t.value, '$[1]') AND h.created_at >= json_extract(t.value, '$[2]')
+             LEFT JOIN characters c ON c.id = h.helper_id
+             ORDER BY h.created_at, h.id`,
+          )
+          .bind(JSON.stringify(targets.map((target) => [target.owner.id, target.key, target.startedAt])))
+          .all();
+  for (const target of targets) target.helps = helps.filter((help) => help.owner_id === target.owner.id && help.target === target.key);
   return { targets, given: given.results[0]?.count ?? 0 };
 }
 

@@ -13903,10 +13903,6 @@ button.farm-plot {
   --figure-bottom: 22px;
   --walker-bottom: 28px;
   --ride-bottom: 18px;
-  /* A Drużyna or the companions from the Kwatery on the way (scenes.js
-     member, 640 A, 648): the step between two walkers, a
-     fifth of the scene within 56-88 px (longer when one rides). */
-  --party-step: clamp(56px, 20%, 88px);
 }
 /* When one of them rides, those on foot walk on the line of the hooves and
    smaller, their head at the height of the horse's back (the author:
@@ -13914,7 +13910,6 @@ button.farm-plot {
    the ride's bottom, and the whole holder (the figure with its light and
    trail) is drawn at --afoot-scale from the feet. */
 .scene-walk--riders {
-  --party-step: clamp(72px, 26%, 120px);
   --walker-bottom: var(--ride-bottom);
   --afoot-scale: 0.7;
 }
@@ -13983,8 +13978,8 @@ button.farm-plot {
    holder the size of the scene. In a Drużyna, or with companions, the
    holders stand in a line on one ground (the author:
    "nierówno z postacią"): the character in front on the right, leading, and
-   each next one --slot steps to the left, behind the one before (its
-   z-index comes from scenes.js). */
+   each next one farther to the left, behind the one before (its place comes
+   from walk-line.js, its z-index from scenes.js). */
 .scene-member {
   position: absolute;
   top: 0;
@@ -13992,9 +13987,6 @@ button.farm-plot {
   z-index: 2;
   width: 100%;
   height: 100%;
-}
-.scene-member--party {
-  left: calc(var(--slot) * var(--party-step) + var(--party-shift, 0px));
 }
 /* Mounts in the air beside others (the Smok): no layer of the holder's own,
    but all these mounts in one and all their riders in the next, so no wing
@@ -14010,6 +14002,37 @@ button.farm-plot {
 .scene-member--air > .scene-ride > .scene-ride-rider,
 .scene-member--air > .scene-aura-motes {
   z-index: 2;
+}
+/* The same of two or three riding on the ground (3437, scenes.js onGround),
+   over those in the air: the head of the one behind is over the rump of the
+   one ahead, and the riders are over all the mounts. */
+.scene-member--ground,
+.scene-member--ground > .scene-ride {
+  z-index: auto;
+}
+.scene-member--ground > .scene-ride > .scene-ride-mount {
+  z-index: 3;
+}
+.scene-member--ground > .scene-ride > .scene-ride-rider,
+.scene-member--ground > .aura-motes.scene-aura-motes {
+  z-index: 4;
+}
+/* The scene seen from farther away (3437 B, far-view.js; scenes.js
+   seeFromAfar): the path, everybody on it, their pets and what passes by are
+   drawn at --far from the scene's bottom, so all keep to one ground and move
+   as much slower as they are smaller. By `zoom` and not a transform: that way
+   they are laid out and drawn at that size at once, without a layer of their
+   own, and each pixel of a picture is an even square of the screen's (scaled
+   by a transform, Chrome smears them). The land behind, a little smaller, may
+   end just where the path begins: its last rows, once more under it, show
+   between the blades of grass (three rows of the path, 9 px). */
+.scene-walk--far > :not(.scene-land) {
+  zoom: var(--far);
+}
+.scene-walk--far > .scene-land {
+  background:
+    var(--land, none) 0 0 / var(--land-width) var(--land-height) repeat-x,
+    var(--land, none) 0 calc(9px * var(--far)) / var(--land-width) var(--land-height) repeat-x;
 }
 /* A pet on the way (scenes.js stand, pet-places.js): its frames at its place
    in the scene, --x from the scene's middle and --y over its bottom, in
@@ -51481,4 +51504,82 @@ button.ranking-guild {
 .chip--free {
   border-color: var(--system);
   color: var(--system);
+}
+
+/* The rarity that shines (data/rarities.json, `shine`; dom.js marks whatever
+   takes its colour), so a divine thing is never taken for a legendary one (a
+   player, 24.12.2026: „za łatwo jest je pomylić z legendarnymi”): white, its
+   frame and its name in the colours of an opal (the author's 3446 B), with a
+   soft light round it. Drawn once: nothing here moves. The pictures of the
+   divine things are painted the same way by tools/opal.py. */
+:root {
+  --shine-frame: conic-gradient(from 200deg, #7fefff, #ffffff 18%, #ff9ff0 38%, #ffffff 52%, #ffdf7a 70%, #ffffff 84%, #7fefff);
+  --shine-words: linear-gradient(100deg, #ffffff, #9ff1ff 34%, #ffb5f4 66%, #ffe69a);
+  --shine-light: rgba(190, 225, 255, 0.55);
+}
+
+[data-shine]:is(.slot:not(.slot--fits), .item-art, .salvage-last-art, .ex-find, .wq-find),
+.bag--pack .bag-grid .slot[data-shine]:not(.slot--empty, .slot--core) {
+  border: 2px solid transparent;
+  background:
+    radial-gradient(circle at 50% 55%, rgba(220, 235, 255, 0.26), transparent 70%) padding-box,
+    linear-gradient(#10140e, #0d110b) padding-box,
+    var(--shine-frame) border-box;
+  box-shadow: 0 0 9px 1px var(--shine-light);
+}
+
+[data-shine]:is(.chat-good, .chamber-hour) {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--bg-deep), var(--bg-deep)) padding-box,
+    var(--shine-frame) border-box;
+  box-shadow: 0 0 6px var(--shine-light);
+}
+
+/* The letters in the opal's colours, where the browser can fill them so; else
+   they are plainly white. */
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  [data-shine]:is(
+    .item-title,
+    .item-name,
+    .item-gem-value,
+    .settlement-change-rarity,
+    .cards-rarity,
+    .chamber-name,
+    .gate-item,
+    .guild-stash-move-item,
+    .trade-stack-name
+  ),
+  [data-shine] :is(.chat-good-name, .chamber-hour-name, .ex-line-name, .core-synthesis-rarity-name, .mk-row-words strong, .mk-worn strong),
+  .hunt-yield-material[data-shine] > span {
+    background: var(--shine-words);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* The buttons of a rarity keep their own ground under the letters. */
+  .rarity-option[data-shine] {
+    background-color: transparent;
+    background-image: var(--shine-words), linear-gradient(var(--bg-deep), var(--bg-deep));
+    -webkit-background-clip: text, border-box;
+    background-clip: text, border-box;
+    color: transparent;
+  }
+
+  .rarity-option[data-shine][aria-pressed='true'] {
+    border-color: transparent;
+    background-image: var(--shine-words), linear-gradient(#262927, #262927), var(--shine-frame);
+    background-origin: padding-box, padding-box, border-box;
+    -webkit-background-clip: text, padding-box, border-box;
+    background-clip: text, padding-box, border-box;
+  }
+}
+
+/* Where the phone's own colours take over, the letters keep them. */
+@media (forced-colors: active) {
+  [data-shine],
+  [data-shine] * {
+    color: CanvasText;
+  }
 }

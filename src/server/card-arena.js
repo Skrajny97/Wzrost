@@ -63,7 +63,7 @@ import {
   turnBlock,
 } from '../engine/index.js';
 import { featGains } from './achievements.js';
-import { closingStatements, dueStatement, frozenShare, leagueReads, leagueTable, leagueWords, weekLevelBinds, WEEK_LEVEL_SET } from './arena-leagues.js';
+import { closingStatements, dueStatement, frozenShare, hourly, leagueReads, leagueTable, leagueWords, weekLevelBinds, WEEK_LEVEL_SET } from './arena-leagues.js';
 import { claimedItem, claimedReward, itemInserts, rewardView } from './arena-rewards.js';
 import { rivalCandidates } from './arena-rivals.js';
 import { assertion, atomically } from './atomic.js';
@@ -106,6 +106,8 @@ const fairRival = (rival, row) => rival.user_id !== row.user_id && ['player', 'a
 // match in them, and this week's leagues set (closingStatements); a new month
 // moving the ratings of the months before toward the start; the matches
 // finished more than keepDays ago gone.
+// Gives whether a week closed or a season began.
+const sweepNow = hourly();
 async function catchUp(db, now) {
   const season = arenaSeason(now, content()).index;
   const { start } = rules().rating;
@@ -113,6 +115,9 @@ async function catchUp(db, now) {
     db.prepare('SELECT DISTINCT season FROM card_arena_ratings WHERE season < ?').bind(season).all(),
     closingStatements(db, 'cards', now),
   ]);
+  const moved = closing.length > 0 || seasons.length > 0;
+  const old = sweepNow(now);
+  if (!moved && !old) return false;
   await db.batch([
     ...closing,
     ...seasons.map(({ season: from }) =>
@@ -120,8 +125,9 @@ async function catchUp(db, now) {
         .prepare('UPDATE card_arena_ratings SET rating = ? + CAST(ROUND((rating - ?) * ?) AS INTEGER), season = ? WHERE season = ?')
         .bind(start, start, cardSeasonFactor(season - from, content()), season, from),
     ),
-    db.prepare('DELETE FROM card_arena_results WHERE created_at < ?').bind(now - rules().keepDays * DAY),
+    ...(old ? [db.prepare('DELETE FROM card_arena_results WHERE created_at < ?').bind(now - rules().keepDays * DAY)] : []),
   ]);
+  return moved;
 }
 
 // The statement that gives a character its record in the Karty, with the
@@ -131,8 +137,18 @@ const recordStatement = (db, characterId, now) =>
 
 // The character's record, made at its first look at the Karty.
 async function recordOf(db, row, now) {
-  const [, record] = await db.batch([recordStatement(db, row.id, now), db.prepare('SELECT * FROM card_arena_ratings WHERE character_id = ?').bind(row.id)]);
+  const read = () => db.prepare('SELECT * FROM card_arena_ratings WHERE character_id = ?').bind(row.id);
+  const kept = await read().first();
+  if (kept) return kept;
+  const [, record] = await db.batch([recordStatement(db, row.id, now), read()]);
   return record.results[0];
+}
+
+// The record once the Arena has caught up with time, both asked at once; the
+// record again when a week closed or a season began meanwhile.
+async function recordNow(db, row, now) {
+  const [moved, record] = await Promise.all([catchUp(db, now), recordOf(db, row, now)]);
+  return moved ? recordOf(db, row, now) : record;
 }
 
 // The decks of the characters `ids` as a match plays them: each its twelve
@@ -356,8 +372,9 @@ async function cardArenaView(db, player, record, rivals, now, defences = null) {
 // the Arena has no Karty.
 export async function cardArenaBrief(db, row, now) {
   if (!cardArenaHere()) return null;
-  await catchUp(db, now);
-  const due = await db.prepare('SELECT COUNT(*) AS count FROM card_arena_weeks WHERE character_id = ? AND claimed_at IS NULL').bind(row.id).first();
+  const waiting = () => db.prepare('SELECT COUNT(*) AS count FROM card_arena_weeks WHERE character_id = ? AND claimed_at IS NULL').bind(row.id).first();
+  const [moved, asked] = await Promise.all([catchUp(db, now), waiting()]);
+  const due = moved ? await waiting() : asked;
   const words = texts();
   return { due: due?.count ?? 0, texts: { tab: words.tab, duels: words.boardDuels, cards: words.boardCards } };
 }
@@ -376,9 +393,8 @@ export async function getCardArena(context) {
   requireCardArena(player.row);
   const db = context.env.DB;
   const now = context.now;
-  await catchUp(db, now);
-  const offered = await offeredRivals(db, player.row, await recordOf(db, player.row, now));
-  const defences = await recentDefences(db, player.row, offered.record);
+  const record = await recordNow(db, player.row, now);
+  const [offered, defences] = await Promise.all([offeredRivals(db, player.row, record), recentDefences(db, player.row, record)]);
   return json({ arena: await cardArenaView(db, player, offered.record, offered.rivals, now, defences) });
 }
 
@@ -421,8 +437,7 @@ export async function startCardArenaMatch(context) {
   const body = await readJson(context.request);
   const db = context.env.DB;
   const now = context.now;
-  await catchUp(db, now);
-  const record = await recordOf(db, row, now);
+  const record = await recordNow(db, row, now);
   if (await runningMatch(db, row.id)) throw new ApiError(409, 'match_running', texts().running);
   if (cardMatchesLeft(record, now, content()) <= 0) throw new ApiError(409, 'used', texts().used);
   const rivalId = body?.pick === 'best' ? await seriesPick(db, row, record) : Number(body?.rivalId);
@@ -626,8 +641,7 @@ export async function rerollCardArena(context) {
   requireCardArena(row);
   const db = context.env.DB;
   const now = context.now;
-  await catchUp(db, now);
-  const record = await recordOf(db, row, now);
+  const record = await recordNow(db, row, now);
   if (cardRerollsLeft(record, now, content()) <= 0) throw new ApiError(409, 'no_rerolls', texts().rerollsUsed);
   const offered = JSON.parse(record.rivals);
   const seed = newSeed();
