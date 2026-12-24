@@ -5117,6 +5117,7 @@
   "Przydadzą się, gdy ktoś zachoruje.": "For when somebody falls ill.",
   "{name}: {have} z {most}": "{name}: {have} of {most}",
   "Izby, które to dają: {names}.": "Rooms that give it: {names}.",
+  "Izby, które pracują na wóz: {names}.": "Rooms working for the wagon: {names}.",
   "Żadna izba teraz tego nie daje.": "No room gives it now.",
   "Kolacja dla wszystkich": "A supper for everybody",
   "Zużyje {count} jedzenia, a jutro nikt nie będzie zmęczony.": "It takes {count} food, and tomorrow nobody will be tired.",

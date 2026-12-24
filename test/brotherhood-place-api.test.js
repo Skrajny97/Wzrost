@@ -75,10 +75,10 @@ for (const on of [true, false]) {
       const before = await kept();
       const [first, second] = [await look(), await look()];
       assert.deepEqual(await kept(), before);
-      assert.deepEqual([first.stores, first.people], [second.stores, second.people]);
-      assert.ok(first.stores.food > (await state()).stores.food, 'five hours in the Kuchnia');
+      assert.deepEqual([first.house, first.people], [second.house, second.people]);
+      assert.ok(first.house.food.have > (await state()).stores.food, 'five hours in the Kuchnia');
       const { place } = (await post('aim', { room: 'kitchen', aim: 'wagon' })).data;
-      assert.deepEqual(place.stores, first.stores);
+      assert.equal(place.house.food.have, first.house.food.have);
       assert.deepEqual([(await kept()).version, (await kept()).at - before.at], [before.version + 1, 5 * HOUR]);
       // The dot at the Świat, though, is kept as soon as it is to show otherwise.
       await changed((one) => { one.asks = [{ person: 'gniewko', id: Object.keys(content.brotherhoodWords.people.gniewko.asks)[0], hours: 0, done: 'x' }]; });
