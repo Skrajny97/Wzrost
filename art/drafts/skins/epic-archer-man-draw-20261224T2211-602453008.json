@@ -1,0 +1,23 @@
+{
+  "id": "epic-archer-man-draw",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Bird of Vyraj, a human archer half way into the form of the bird of paradise, still clearly a man at first glance: a tall athletic young hero with light natural skin, a sleek golden half mask shaped like a falcon's brow with a short curved beak covers his forehead, eyes and nose, blazing golden eyes shine through it, below it his human mouth, cheeks, jaw and chin are bare and well lit, long dark brown hair streams back in the wind with long emerald and sapphire feathers growing among the strands, human hands, golden bracers, a golden breastplate chased with Slavic folk ornament over a close-fitting coat of small overlapping emerald feathers with long sleeves, bigger sapphire feathers rising from the shoulders, human legs in dark blue trousers with golden greaves and boots, a huge cloak of long peacock tail feathers flies up and spreads behind him like the open tail of the bird, every feather with a rounded tip and a large glowing eye of turquoise, violet and white-hot gold that shines like a lamp, he draws a tall elegant golden bow whose arms are shaped like curved bird necks, with a bowstring of light and an arrow of blazing emerald light, a palette of emerald, sapphire, turquoise and radiant gold; no skirt of feathers, no bare arms; standing in the middle of the image, the whole figure with everything he wears and carries inside the image, tall heroic human proportions with a small head, the figure about four fifths of the image height, empty space on every side, nothing cut off, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, majestic and epic, facing the viewer, three-quarter view, isolated figure on a plain background, Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/epic-man-archer-draw.png",
+      "usage": "the same man, pose, drawn bow, arrow of light, coat, breastplate, greaves and flying cloak of peacock feathers; now with a golden falcon half mask over the eyes and nose, and whole inside the image"
+    },
+    {
+      "path": "art/references/skins/epic-man-archer-a.png",
+      "usage": "the light human skin, the drawing style and the colours"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08025479435920715
+  },
+  "images": 4
+}
