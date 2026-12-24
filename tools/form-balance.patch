@@ -369,7 +369,7 @@ index 232cd1ab9..ac491a154 100644
    "settlement:arena.texts.tabTable": "941366888044",
    "settlement:arena.texts.tableEmpty": "1fafcca4b910",
 diff --git a/data/evolutions.json b/data/evolutions.json
-index d0a122e17..3d5a86579 100644
+index d0a122e17..38e6a6e92 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -16,13 +16,13 @@
@@ -524,7 +524,7 @@ index d0a122e17..3d5a86579 100644
 -      "perClassLevel": { "hp": 3, "mana": 4 },
 -      "weaponDamage": 1,
 -      "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "mana": 0.15, "regen": 0.03, "lure": true } },
-+      "hp": 1.05,
++      "hp": 1.08,
 +      "perClassLevel": { "hp": 5, "mana": 4 },
 +      "weaponDamage": 0.6,
 +      "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "mana": 0.15, "regen": 0.03 } },
@@ -1786,7 +1786,7 @@ index d0a122e17..3d5a86579 100644
        "manaShare": 0.25,
        "cooldown": 8,
 -      "params": { "hpFrom": "mana", "turns": 5, "hp": 0.57, "power": [1.7, 1.95], "summon": "elemental", "summonName": "Żywiołak" }
-+      "params": { "hpFrom": "mana", "turns": 5, "hp": 0.8, "power": [3.3, 3.75], "summon": "elemental", "summonName": "Żywiołak" }
++      "params": { "hpFrom": "mana", "turns": 5, "hp": 0.8, "power": [3.4, 3.9], "summon": "elemental", "summonName": "Żywiołak" }
      },
      {
        "id": "renewal",
