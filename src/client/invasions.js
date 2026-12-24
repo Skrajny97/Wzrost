@@ -184,13 +184,14 @@ export function mountInvasions(container, { params = {} } = {}) {
   function askCard() {
     const { texts, numbers } = view;
     return card(
-      scene([]),
+      scene([], 'rift-scene--ask'),
       h('h2', { class: 'rift-title', text: texts.askTitle }),
       h('p', { class: 'rift-lead', text: texts.askLead }),
       h('ul', { class: 'rift-spoils rift-facts' }, texts.facts.map((fact) => spoil(FACT_ART[fact.id]?.(), fact.title, say(fact.text, { toll: numbers.toll })))),
+      // Before the choice, not under it: what changing it will cost.
+      h('p', { class: 'ex-hint rift-note', text: say(texts.askNote, { price: view.price }) }),
       h('button', { type: 'button', class: 'button button--system', text: texts.open, onClick: (event) => choose(true, event.currentTarget) }),
       h('button', { type: 'button', class: 'button button--world', text: texts.keepShut, onClick: (event) => choose(false, event.currentTarget) }),
-      h('p', { class: 'ex-hint rift-note', text: say(texts.askNote, { price: view.price }) }),
       h('button', { type: 'button', class: 'quiet-button rift-how', onClick: rulesSheet }, icon('help', { size: 16 }), t('Jak to działa?')),
     );
   }

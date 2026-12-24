@@ -84,7 +84,7 @@
     "voidInvasionText": "{name} nie kończy tej wyprawy, więc walki nie było. Odzyskujesz ten Najazd.",
     "wonDefenceText": "Na końcu Twojej wyprawy ze Szczeliny wychodzi {name}. Wygrywasz tę walkę.",
     "lostDefenceText": "Na końcu Twojej wyprawy ze Szczeliny wychodzi {name} i wygrywa. Zabiera {toll}% złota i materiałów z tej wyprawy.",
-    "withPenalty": "Kara Najeźdźcy odebrała mu {penalty}% HP i siły ciosów.",
+    "withPenalty": "Kara Najeźdźcy: −{penalty}% HP i siły ciosów.",
     "taken": "Zabrane z wyprawy",
     "chest": "Skrzynia Szczeliny",
     "revengeNote": "Na rewanż masz czas do {time}. Nie liczy się do dziennych Najazdów.",

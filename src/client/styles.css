@@ -46991,6 +46991,12 @@ button.siege-tag {
   filter: grayscale(0.85) brightness(0.6);
 }
 
+/* Lower at the first choice, so that both answers fit on a phone. */
+.rift-scene--ask {
+  height: 116px;
+  background-position: 50% -96px;
+}
+
 .rift-body {
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
@@ -47285,6 +47291,29 @@ button.rift-row:active {
   border-radius: 6px;
   background: rgba(13, 17, 11, 0.5);
   text-align: center;
+}
+
+/* By their number, so that none is left alone on a row of its own: four in
+   twos, seven as three, two and two; on a computer six in threes and seven
+   as four and three. */
+@media (max-width: 619px) {
+  .rift-spoil:first-child:nth-last-child(4),
+  .rift-spoil:first-child:nth-last-child(4) ~ .rift-spoil,
+  .rift-spoil:first-child:nth-last-child(7) ~ .rift-spoil:nth-child(n + 4) {
+    flex-basis: 40%;
+  }
+}
+
+@media (min-width: 620px) {
+  .rift-spoil:first-child:nth-last-child(6),
+  .rift-spoil:first-child:nth-last-child(6) ~ .rift-spoil {
+    flex-basis: 30%;
+  }
+
+  .rift-spoil:first-child:nth-last-child(7),
+  .rift-spoil:first-child:nth-last-child(7) ~ .rift-spoil {
+    flex-basis: 20%;
+  }
 }
 
 .rift-spoil-art {
