@@ -1,0 +1,23 @@
+{
+  "id": "epic-shadow-man-skull",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Death's-head Hawkmoth, a human rogue half way into the form of a moth, stands calm and proud for his portrait, chest to the viewer, both feet firmly on the ground: a lean athletic man with light natural skin, a half mask of carved white bone shaped like the upper half of a skull covers his forehead, eyes and nose, golden light burns in its eye holes, two feathery antennae rise from it, below it his human mouth, jaw and chin are bare and well lit; a deep hood and a broad mantle of soft pale cream moth fur over the shoulders, close-fitting dark indigo armour with golden chitin edges, dark gloves and boots; two pairs of great moth wings hang from his shoulders like a long royal cloak and open on both sides to the ground, golden and indigo with a pattern of shining eyes and one huge glowing skull drawn across each wing, golden dust falls from their edges; human hands hold two short curved daggers whose blades are pure golden light, lowered at his sides; a palette of deep indigo, radiant gold, cream and glowing bone white; standing in the middle of the image, the whole figure with everything he wears and carries inside the image, tall heroic human proportions with a small head, the figure about four fifths of the image height, empty space on every side, nothing cut off, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, majestic and epic, facing the viewer, three-quarter view, isolated figure on a plain background, Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/portraits/cien-A-gra.png",
+      "usage": "only the moth wings with glowing skulls, the fur, the indigo armour and the drawing style; but he is a human man with a half mask of bone: a bare human mouth, jaw and chin, human body, hands and legs in boots, no insect legs"
+    },
+    {
+      "path": "src/client/art/portraits/skin-night-raven-male.png",
+      "usage": "only the human body proportions, the height, the size of the head and the human skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08033910963270399
+  },
+  "images": 4
+}
