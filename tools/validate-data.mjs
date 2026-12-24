@@ -446,11 +446,14 @@ function checkReferences(data) {
   for (const cls of data.classes) if (!data['stat-points'].before.growth[cls.id]) errors.push(`stat-points.json: brakuje klasy "${cls.id}"`);
   statKeys('stat-points', 'texts', data['stat-points'].texts, { all: true });
 
-  // The strength of each form for the Moc (form-power.json): all of them, no
-  // other.
+  // The strength of each form for the Moc (form-power.json), and of each
+  // class before the first evolution: all of them, no other.
   const powers = data['form-power'].forms;
   for (const form of data.evolutions.evolutions) if (powers[form.id] === undefined) errors.push(`form-power.json: brakuje formy "${form.id}" (node tools/form-power.mjs --write)`);
   for (const id of Object.keys(powers)) if (!data.evolutions.evolutions.some((form) => form.id === id)) errors.push(`form-power.json: nieznana forma "${id}"`);
+  const classPowers = data['form-power'].classes;
+  for (const cls of data.classes) if (classPowers[cls.id] === undefined) errors.push(`form-power.json: brakuje klasy "${cls.id}" (node tools/form-power.mjs --write)`);
+  for (const id of Object.keys(classPowers)) if (!data.classes.some((cls) => cls.id === id)) errors.push(`form-power.json: nieznana klasa "${id}"`);
 
   for (const cls of data.classes) {
     statKeys('classes', cls.id, cls.baseStats, { all: true });

@@ -10,10 +10,12 @@
 //   - in duels, the copy's damage and HP raised until it wins half of them;
 //   - alone on explorations, the creatures raised until it falls half of the
 //     time, itself and the copy.
-// The middle of both, over what the skills of the class before the evolution
-// add, is the form's number in data/form-power.json: 1.5 is a character half
-// again as strong. Beside it, how much the Moc of one and the same character
-// grows at the evolution from the form before.
+// The middle of both is the form's number in data/form-power.json (`forms`):
+// 1.5 is a character half again as strong as its numbers alone say. The
+// classes before the first evolution are measured the same way, the middle
+// of the three lines of each (`classes`), so a class and its forms stand on
+// one yardstick. Beside each form, how much the Moc of one and the same
+// character grows at the evolution from the form, or the class, before.
 //
 //   node tools/form-power.mjs             every form
 //   STAGE=3 node tools/form-power.mjs     the forms of one stage
@@ -199,18 +201,19 @@ if (!isMainThread && workerData?.formPower) {
     worker.on('exit', done);
     give();
   })));
-  const ofClass = Object.fromEntries(content.classes.map((cls) => [cls.id, mean(jobs.filter((job) => job.stage === 0 && job.classId === cls.id).map((job) => found.get(job.path).both))]));
-  const forms = Object.fromEntries(jobs.filter((job) => job.formId).map((job) => [job.formId, Math.round((100 * found.get(job.formId).both) / ofClass[job.classId]) / 100]));
-  console.log(`Klasy przed ewolucją: ${content.classes.map((cls) => `${cls.name} ${ofClass[cls.id].toFixed(2)}`).join(', ')}`);
+  const hundredth = (value) => Math.round(100 * value) / 100;
+  const classes = Object.fromEntries(content.classes.map((cls) => [cls.id, hundredth(mean(jobs.filter((job) => job.stage === 0 && job.classId === cls.id).map((job) => found.get(job.path).both)))]));
+  const forms = Object.fromEntries(jobs.filter((job) => job.formId).map((job) => [job.formId, hundredth(found.get(job.formId).both)]));
+  console.log(`Klasy przed ewolucją: ${content.classes.map((cls) => `${cls.name} ${classes[cls.id].toFixed(2)}`).join(', ')}`);
   for (const job of jobs.filter((one) => one.formId)) {
     const form = content.evolutionsById[job.formId];
-    const before = form.from ? (forms[form.from] ?? content.formPower[form.from] ?? 1) : 1;
+    const before = form.from ? (forms[form.from] ?? content.formPower[form.from] ?? 1) : classes[form.classId];
     const { duels, alone } = found.get(job.formId);
     console.log(`  ${job.stage} ${job.name.padEnd(20)} ${forms[job.formId].toFixed(2)}  (pojedynki ${duels.toFixed(2)}, samotnie ${alone.toFixed(2)})  Moc przy ewolucji ×${((atEvolution(form, content) * forms[job.formId]) / before).toFixed(2)}`);
   }
   if (write) {
     const was = JSON.parse(readFileSync(FILE, 'utf8'));
-    writeFileSync(FILE, `${JSON.stringify({ $comment: was.$comment, forms }, null, 2)}\n`);
+    writeFileSync(FILE, `${JSON.stringify({ ...was, classes, forms }, null, 2)}\n`);
     console.log('Zapisane w data/form-power.json.');
   }
 }
