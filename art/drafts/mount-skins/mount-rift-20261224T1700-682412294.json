@@ -1,0 +1,19 @@
+{
+  "id": "mount-rift",
+  "tool": "pixellab generate-image-v2",
+  "description": "a legendary steed from another world used as a riding mount, the most magnificent horse there is, far richer than any earthly horse: a tall powerful stallion of polished black obsidian, muscular and noble, its whole black body covered with branching cracks like broken glass and inside the cracks burns bright turquoise light with glowing violet edges, a blazing turquoise eye, a long flowing mane and a long full tail made of violet flames that turn bright turquoise at their tips, streaming backwards, a crown of three tall sharp glowing violet crystal shards on the forehead, a row of smaller violet crystals along the crest of the neck, short violet and turquoise flames around the fetlocks above dark hooves, a few small glowing violet crystal shards floating close above the rump, a black leather saddle with one silver stirrup in the middle of the back over a deep violet saddle cloth with a wide silver border and small turquoise runes, a silver breast collar with one large turquoise gem, a dark leather bridle with silver fittings and reins, standing proudly, exactly in the pose of the reference, seen exactly from the side in profile facing right, full body from the crystals to the hooves and the tail, all four legs visible and clearly apart, the empty saddle has no rider, the creature alone, no rocks, no ground, no grass, no background",
+  "style": "art/references/mounts/steed.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/mounts/steed.png",
+      "usage": "only the layout: seen exactly from the side, the pose, the size of the body, the place of the saddle and the stirrup, the height of the back and where each of the four legs stands; draw another, far more magnificent and otherworldly horse, black and cracked, not this blue one"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11558227038383484
+  },
+  "images": 4
+}
