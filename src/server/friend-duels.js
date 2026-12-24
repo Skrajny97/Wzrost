@@ -105,20 +105,18 @@ export async function duelsOf(db, id, now) {
   };
 }
 
-// How many duels wait for the character's eye, for the light on the
-// Społeczność tab (friendNews): the challenges to answer and the results
-// of its challenges it has not seen.
-export async function duelNews(db, id, now) {
-  if (!duelsOn()) return 0;
-  const row = await db
-    .prepare(
-      `SELECT (SELECT COUNT(*) FROM friend_duels d WHERE d.rival_id = ? AND d.fought_at IS NULL AND d.created_at > ? AND ${FRIENDS('d.challenger_id', 'd.rival_id')}) AS waiting,
-              (SELECT COUNT(*) FROM friend_duels WHERE challenger_id = ? AND fought_at IS NOT NULL AND seen = 0 AND fought_at > ?) AS results`,
-    )
-    .bind(id, openSince(now), id, now - rules().keepDays * DAY)
-    .first();
-  return row.waiting + row.results;
-}
+// The question how many duels wait for the character's eye, for the light on
+// the Społeczność tab (friendsWaiting): the challenges to answer and the
+// results of its challenges it has not seen; null where the duels are off.
+export const duelNews = (db, id, now) =>
+  duelsOn()
+    ? db
+        .prepare(
+          `SELECT (SELECT COUNT(*) FROM friend_duels d WHERE d.rival_id = ? AND d.fought_at IS NULL AND d.created_at > ? AND ${FRIENDS('d.challenger_id', 'd.rival_id')})
+                  + (SELECT COUNT(*) FROM friend_duels WHERE challenger_id = ? AND fought_at IS NOT NULL AND seen = 0 AND fought_at > ?) AS count`,
+        )
+        .bind(id, openSince(now), id, now - rules().keepDays * DAY)
+    : null;
 
 // The duels gone: the challenges no longer waiting and the duels no longer
 // kept, cleared with each new challenge and each duel fought.

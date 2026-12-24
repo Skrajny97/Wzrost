@@ -29,24 +29,26 @@
 // message of its channel over the Gildia tab (pinChat).
 
 import { canonicalCounts, canonicalStack, isUnlocked, itemView, knownStack, materialView, questPeriod } from '../engine/index.js';
+import { atOnce } from './at-once.js';
 import { isAuthor } from './author.js';
 import { chatChannels, content } from './content.js';
-import { friendNews } from './community.js';
+import { friendNews, friendsWaiting } from './community.js';
 import { nameColorOf } from './cosmetics.js';
 import { chronicleShown } from './guild-chronicle.js';
-import { guildChannel, guildNews, guildOf, guildTagSql } from './guilds.js';
-import { findMentions, mentionPeople, mentionsSaved, mentionsSql, mentionsView, newestMentions } from './mentions.js';
+import { guildAsked, guildChannel, guildFrom, guildNews, guildOf, guildTagSql } from './guilds.js';
+import { findMentions, mentionPeople, mentionsAsked, mentionsSaved, mentionsSql, mentionsView, newestMentions } from './mentions.js';
 import { chatAccountName } from './names.js';
 import { withoutDraws } from './parlour.js';
 import { partyNews } from './parties.js';
 import { iosApp } from './platform.js';
-import { tradeNews } from './trades.js';
-import { duelNews } from './card-duel.js';
+import { liveTrades, tradeNews } from './trades.js';
+import { duelNews, duelsAsked } from './card-duel.js';
+import { duelNews as friendDuelNews } from './friend-duels.js';
 import { newsCommentsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, t } from './i18n.js';
 import { OWN_CHARACTERS } from './roles.js';
-import { requirePlayable, requireSession } from './sessions.js';
+import { OF_SESSION, requirePlayableWith, requireSession } from './sessions.js';
 import { guessLanguage, translateText, translationOn } from './translate.js';
 
 const DAY = 24 * 3600000;
@@ -135,8 +137,7 @@ function readsGuildChannel(guild, channel) {
 // asking character's guild, which only its members read and write in; the
 // leaders' only for its leader and deputies, and the board written only by
 // them (`writing`).
-async function guildChannelFor(db, character, kind = GUILD, writing = false) {
-  const guild = await guildOf(db, character.id);
+function guildChannelFor({ guild }, kind = GUILD, writing = false) {
   if (!guild) throw new ApiError(403, 'no_guild', 'Nie należysz do gildii.');
   if (kind === LEAD && !leadsGuild(guild)) throw new ApiError(403, 'no_lead', 'Kanał Dowództwo jest dla lidera i zastępców.');
   if (kind === NOTICE && writing && !leadsGuild(guild)) throw new ApiError(403, 'no_lead', 'Ogłoszenia piszą lider i zastępcy.');
@@ -151,15 +152,18 @@ const ofParty = (channel) => channel.startsWith(`${PARTY}:`);
 // The channel of the party the character is in, or null. A party's id is
 // never given again (AUTOINCREMENT), so a new party reads none of an old
 // one's messages.
-async function partyChannelOf(db, characterId) {
-  const row = await db.prepare('SELECT m.party_id FROM party_members m JOIN parties p ON p.id = m.party_id WHERE m.character_id = ?').bind(characterId).first();
-  return row ? `${PARTY}:${row.party_id}` : null;
+const partyChannelOf = async (db, characterId) => partyChannelFrom(await partyAsked(db, characterId).first());
+const partyAsked = (db, value, who = '?1') => db.prepare(`SELECT m.party_id FROM party_members m JOIN parties p ON p.id = m.party_id WHERE m.character_id = ${who}`).bind(value);
+const partyChannelFrom = (row) => (row ? `${PARTY}:${row.party_id}` : null);
+function partyChannelFor({ party }) {
+  if (!party) throw new ApiError(403, 'no_party', 'Nie jesteś w przymierzu.');
+  return party;
 }
-async function partyChannelFor(db, character) {
-  const channel = await partyChannelOf(db, character.id);
-  if (!channel) throw new ApiError(403, 'no_party', 'Nie jesteś w przymierzu.');
-  return channel;
-}
+// The guild and the party of the one who asks, read with its session
+// (requireChatter's `beside`): { guild, party }, the party's channel, each
+// null outside one.
+const groupsAsked = (db, id) => [guildAsked(db, id, OF_SESSION.id), partyAsked(db, id, OF_SESSION.id)];
+const groupsFrom = async (db, [guild, party]) => ({ guild: await guildFrom(db, guild.results[0]), party: partyChannelFrom(party.results[0]) });
 // The channel of the moderation, the tab Administracja (the author,
 // 18.11.2026: „dodaj też zakładkę czatu dla administracji (i moderatorów)
 // nazwij go administracja”): only the admin and the moderators (chatRole)
@@ -186,13 +190,13 @@ async function newsChannelFor(db, asked) {
   if (!there) throw new ApiError(404, 'no_entry', 'Tu nie można już pisać komentarzy.');
   return newsChannel(id);
 }
-// The channel of the character's own group a request names: its guild's
-// (GUILD_KINDS), its party's or the moderation's (`role`, chatRole), or the
-// comments' of an entry; null for another channel.
-function groupChannelFor(db, character, asked, writing = false, role = null) {
+// The channel of the character's own group (`groups`, groupsFrom) a request
+// names: its guild's (GUILD_KINDS), its party's or the moderation's (`role`,
+// chatRole), or the comments' of an entry; null for another channel.
+function groupChannelFor(db, groups, asked, writing = false, role = null) {
   if (ofNews(asked)) return newsChannelFor(db, asked);
-  if (GUILD_KINDS.includes(asked)) return guildChannelFor(db, character, asked, writing);
-  if (asked === PARTY) return partyChannelFor(db, character);
+  if (GUILD_KINDS.includes(asked)) return guildChannelFor(groups, asked, writing);
+  if (asked === PARTY) return partyChannelFor(groups);
   if (asked === STAFF) return staffChannelFor(role);
   return null;
 }
@@ -227,8 +231,9 @@ const pairOf = (one, other) => [one, other, other, one];
 
 // The other character of a private conversation: another player's, played
 // now or set aside (it reads the message when its player plays it again).
-async function partnerOf(db, character, id, userId) {
-  const other = id > 0 ? await db.prepare(`SELECT id, user_id, name, level FROM characters WHERE id = ? AND ${OWN_CHARACTERS}`).bind(id).first() : null;
+const partnerOf = async (db, character, id, userId) => partnerFrom(id > 0 ? await partnerAsked(db, id).first() : null, character, userId);
+const partnerAsked = (db, id) => db.prepare(`SELECT id, user_id, name, level FROM characters WHERE id = ? AND ${OWN_CHARACTERS}`).bind(id);
+function partnerFrom(other, character, userId) {
   if (!other) throw new ApiError(404, 'no_character', 'Nie ma takiej postaci.');
   if (other.id === character.id || other.user_id === userId) throw new ApiError(400, 'self', 'Do siebie nie napiszesz.');
   return other;
@@ -509,13 +514,18 @@ async function offeredStacks(db, channel, characterId, asked) {
 const blockedList = (db, userId) => db.prepare('SELECT id, name FROM chat_blocks WHERE user_id = ? ORDER BY id').bind(userId);
 
 // The account and its character as the chat needs them, once the character
-// reaches the chat's level.
-export async function requireChatter(context) {
-  const session = await requirePlayable(context);
+// reaches the chat's level, read in one go with the session
+// (requirePlayableWith). `beside(id)`: more questions the request has, by the
+// session's id (OF_SESSION), whose results come as `read`.
+export async function requireChatter(context, beside = () => []) {
   const db = context.env.DB;
-  const [characters, accounts] = await db.batch([
-    db.prepare("SELECT id, name, level, class_id, cosmetics FROM characters WHERE user_id = ? AND role = 'player'").bind(session.userId),
-    db.prepare('SELECT login, google_sub, chat_moderator, chat_rules_at, chat_muted_until, trade_off, seen_at, language, account_name FROM users WHERE id = ?').bind(session.userId),
+  const {
+    session,
+    read: [characters, accounts, ...read],
+  } = await requirePlayableWith(context, (id) => [
+    db.prepare(`SELECT id, name, level, class_id, cosmetics FROM characters WHERE id = ${OF_SESSION.id}`).bind(id),
+    db.prepare(`SELECT login, google_sub, chat_moderator, chat_rules_at, chat_muted_until, trade_off, seen_at, language, account_name FROM users WHERE id = ${OF_SESSION.account}`).bind(id),
+    ...beside(id),
   ]);
   const character = characters.results[0];
   if (!character) throw new ApiError(404, 'no_character', 'Nie masz jeszcze postaci.');
@@ -531,7 +541,7 @@ export async function requireChatter(context) {
       db.prepare('UPDATE characters SET seen_at = ? WHERE id = ?').bind(context.now, character.id),
     ]);
   }
-  return { session, character, account, role: chatRole(context.env, account), db };
+  return { session, character, account, role: chatRole(context.env, account), db, read };
 }
 
 // The moderation: the admin and the moderators, also below the chat's level.
@@ -560,14 +570,23 @@ async function requireAdmin(context) {
 // leader or a deputy; the page asks every few seconds, so a pin reaches the
 // whole guild with its next asking.
 export async function readChat(context) {
-  const { session, character, account, role, db } = await requireChatter(context);
+  const { DB } = context.env;
   const url = new URL(context.request.url);
   const withId = whole(url.searchParams.get('with'));
-  const other = withId ? await partnerOf(db, character, withId, session.userId) : null;
+  const {
+    session,
+    character,
+    account,
+    role,
+    db,
+    read: [inGuildRow, inPartyRow, partner],
+  } = await requireChatter(context, (id) => [...groupsAsked(DB, id), ...(withId ? [partnerAsked(DB, withId)] : [])]);
+  const other = withId ? partnerFrom(partner.results[0], character, session.userId) : null;
+  const groups = await groupsFrom(db, [inGuildRow, inPartyRow]);
   const asked = url.searchParams.get('channel') ?? 'global';
   // The channel of the character's guild or party, kept with its id, or
   // the moderation's.
-  const group = other ? null : await groupChannelFor(db, character, asked, false, role);
+  const group = other ? null : await groupChannelFor(db, groups, asked, false, role);
   const channel = other || group ? null : channelOf(asked);
   const where = other ? `m.channel = '${PRIVATE}' AND ${PAIR}` : 'm.channel = ?';
   const binds = other ? pairOf(character.id, other.id) : [group ?? channel.id];
@@ -580,7 +599,8 @@ export async function readChat(context) {
   const inGuild = Boolean(group) && ofGuild(group);
   // Without the Loteria's draws where the iPhone app has no Salon (parlour.js).
   const draws = withoutDraws('m.');
-  const [messages, hidden, blocked, reports, conversations, member, pin] = await db.batch([
+  const leads = inGuild && leadsGuild(groups.guild);
+  const [messages, hidden, blocked, reports, conversations, pin] = await db.batch([
     db
       .prepare(
         `SELECT m.id, m.channel, m.user_id, m.character_id, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.system, m.chronicle, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language, u.account_name,
@@ -595,7 +615,6 @@ export async function readChat(context) {
     blockedList(db, userId),
     db.prepare(role ? 'SELECT COUNT(DISTINCT message_id) AS count FROM chat_reports WHERE closed_at IS NULL' : 'SELECT NULL AS count'),
     conversationsOf(db, userId, character.id),
-    ...(inGuild ? [db.prepare('SELECT role FROM guild_members WHERE character_id = ?').bind(character.id)] : []),
     ...(pinned ? [pinOf(db, pinned, userId)] : []),
   ]);
   return json({
@@ -609,10 +628,10 @@ export async function readChat(context) {
     blocked: blocked.results,
     role,
     reports: role ? reports.results[0].count : undefined,
-    ...(pinned && { pin: pinView(pin.results[0]), canPin: leadsGuild(member.results[0]) }),
+    ...(pinned && { pin: pinView(pin.results[0]), canPin: leads }),
     // Whether the reader adds links here, as the guild's leader or a deputy
     // (#360); the admin does everywhere.
-    ...(inGuild && leadsGuild(member.results[0]) && { canLink: true }),
+    ...(leads && { canLink: true }),
   });
 }
 
@@ -655,52 +674,67 @@ function seenOf(text) {
 // the page follows. Also a live card match challenged or going on
 // (card-duel.js), its deadlines kept as it is read.
 export async function latestChat(context) {
-  const { session, character, role, db } = await requireChatter(context);
-  // The guild's channel and the invitations to guilds (guilds.js), and the
-  // party's channel.
-  const [guild, party] = await Promise.all([guildOf(db, character.id), partyChannelOf(db, character.id)]);
+  const { DB } = context.env;
+  // With what the character has read and when its activity ends.
+  const {
+    session,
+    character,
+    role,
+    db,
+    read: [inGuildRow, inPartyRow, own],
+  } = await requireChatter(context, (id) => [
+    ...groupsAsked(DB, id),
+    DB.prepare(`SELECT c.chat_seen, a.ends_at FROM characters c LEFT JOIN activities a ON a.character_id = c.id WHERE c.id = ${OF_SESSION.id}`).bind(id),
+  ]);
+  const { guild, party } = await groupsFrom(db, [inGuildRow, inPartyRow]);
+  const [state] = own.results;
   // The System's messages light it for everyone, the winner too.
   const draws = withoutDraws();
-  const newest = `SELECT MAX(id) AS id FROM chat_messages
-         WHERE channel = ? AND hidden_at IS NULL AND (system = 1 OR (user_id != ? AND user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?)))`;
+  const newest = (channel, { sql, binds } = { sql: '', binds: [] }) =>
+    db
+      .prepare(
+        `SELECT MAX(id) AS id FROM chat_messages
+         WHERE channel = ? AND hidden_at IS NULL AND (system = 1 OR (user_id != ? AND user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?)))${sql}`,
+      )
+      .bind(channel, session.userId, session.userId, ...binds);
   const leading = leadsGuild(guild);
-  const [row, conversations, friends, trade, read, partyInvites, guildRow, guildInvites, activity, mentions, duel, noticeRow, leadRow, partyRow, staffRow] = await Promise.all([
-    db.prepare(newest + draws.sql).bind(chatChannels({ own: true })[0].id, session.userId, session.userId, ...draws.binds).first(),
-    conversationsOf(db, session.userId, character.id).all(),
-    friendNews(db, character.id, context.now),
-    tradeNews(db, character.id, context.now),
-    db.prepare('SELECT chat_seen FROM characters WHERE id = ?').bind(character.id).first(),
-    partyNews(db, character.id),
-    guild ? db.prepare(newest).bind(guildChannel(guild.id), session.userId, session.userId).first() : null,
-    guildNews(db, character.id),
-    db.prepare('SELECT ends_at FROM activities WHERE character_id = ?').bind(character.id).first(),
-    newestMentions(db, character.id, session.userId, guild ? guildChannel(guild.id) : null),
-    duelNews(db, character.id, context.now),
-    guild ? db.prepare(newest).bind(`${NOTICE}:${guild.id}`, session.userId, session.userId).first() : null,
-    leading ? db.prepare(newest).bind(`${LEAD}:${guild.id}`, session.userId, session.userId).first() : null,
-    party ? db.prepare(newest).bind(party, session.userId, session.userId).first() : null,
-    role ? db.prepare(newest).bind(STAFF, session.userId, session.userId).first() : null,
-  ]);
+  const news = await atOnce(db, {
+    latest: newest(chatChannels({ own: true })[0].id, draws),
+    conversations: conversationsOf(db, session.userId, character.id),
+    friends: friendNews(db, character.id, context.now),
+    friendDuels: friendDuelNews(db, character.id, context.now),
+    trades: liveTrades(db, character.id),
+    partyInvites: partyNews(db, character.id),
+    guildInvites: guildNews(db, character.id),
+    mentions: mentionsAsked(db, character.id, session.userId),
+    duels: duelsAsked(db, character.id),
+    guild: guild && newest(guildChannel(guild.id)),
+    notice: guild && newest(`${NOTICE}:${guild.id}`),
+    lead: leading ? newest(`${LEAD}:${guild.id}`) : null,
+    party: party && newest(party),
+    staff: role ? newest(STAFF) : null,
+  });
+  const newestOf = (channel) => news[channel][0]?.id ?? 0;
   return json({
-    latest: row.id ?? 0,
-    conversations: conversations.results.map((one) => conversationView(one, character.id)),
-    mentions,
-    ...friends,
-    partyInvites,
-    trade,
-    duel,
+    latest: newestOf('latest'),
+    conversations: news.conversations.map((one) => conversationView(one, character.id)),
+    mentions: newestMentions(news.mentions, guild ? guildChannel(guild.id) : null),
+    ...friendsWaiting(news.friends[0], news.friendDuels[0]?.count ?? 0),
+    partyInvites: news.partyInvites[0].count,
+    trade: await tradeNews(db, character.id, news.trades, context.now),
+    duel: await duelNews(db, character.id, news.duels, context.now),
     // The guild's channel, its board and, for its leader and deputies, their
     // channel: the newest message of each by someone else.
-    guild: guild && { name: guild.name, tag: guild.tag, latest: guildRow?.id ?? 0, notice: noticeRow?.id ?? 0, ...(leading && { lead: leadRow?.id ?? 0 }) },
-    guildInvites,
+    guild: guild && { name: guild.name, tag: guild.tag, latest: newestOf('guild'), notice: newestOf('notice'), ...(leading && { lead: newestOf('lead') }) },
+    guildInvites: news.guildInvites[0].count,
     // The party's channel while the character is in one: the newest message
     // there by someone else.
-    party: party && { latest: partyRow?.id ?? 0 },
+    party: party && { latest: newestOf('party') },
     // The moderation's channel for the admin and the moderators: the newest
     // message there by someone else.
-    staff: role ? { latest: staffRow?.id ?? 0 } : null,
-    seen: seenOf(read?.chat_seen),
-    activityEndsAt: activity?.ends_at ?? null,
+    staff: role ? { latest: newestOf('staff') } : null,
+    seen: seenOf(state?.chat_seen),
+    activityEndsAt: state?.ends_at ?? null,
   });
 }
 
@@ -807,7 +841,8 @@ async function privateAllowed(db, userId, other) {
 // The characters it tags with "@" are kept with it (mentions.js); a
 // message refused tags nobody.
 export async function sendChat(context) {
-  const { session, character, account, role, db } = await requireChatter(context);
+  const { session, character, account, role, db, read } = await requireChatter(context, (id) => groupsAsked(context.env.DB, id));
+  const groups = await groupsFrom(db, read);
   const admin = isAuthor(context.env, session.user);
   // The admin's long message (1.12.2026), and a message with links of a
   // guild's leader or deputy (#360), takes more than a request's usual 4 KB:
@@ -819,7 +854,7 @@ export async function sendChat(context) {
   const other = Number.isInteger(body.with) ? await partnerOf(db, character, body.with, session.userId) : null;
   // The channel of the character's guild or party, kept with its id, or
   // the moderation's.
-  const group = other ? null : await groupChannelFor(db, character, body.channel, true, role);
+  const group = other ? null : await groupChannelFor(db, groups, body.channel, true, role);
   const channel = other || group ? null : channelOf(body.channel ?? 'global');
   const now = context.now;
   const { userId } = session;
@@ -829,7 +864,7 @@ export async function sendChat(context) {
   // author, 15.12.2026: „Pozwól liderom i zastępcom dodawać linki na czacie
   // gildii”), as the admin does everywhere.
   const guildHere = Boolean(group) && ofGuild(group);
-  const leads = guildHere && leadsGuild(await guildOf(db, character.id));
+  const leads = guildHere && leadsGuild(groups.guild);
   const text = cleanText(body.text, { admin, links: admin || leads, guild: guildHere, notice: guildHere && group.startsWith(`${NOTICE}:`) });
   if (other) await privateAllowed(db, userId, other);
   const offered = await offeredItems(db, channel, character.id, body.items);
@@ -842,7 +877,7 @@ export async function sendChat(context) {
   const binds = other ? pairOf(character.id, other.id) : [group ?? channel.id];
   // The entry a comment is written under: still there at the write, too.
   const entry = group && ofNews(group) ? whole(group.slice(NEWS.length + 1)) : 0;
-  const [sent] = await db.batch([
+  const [sent, , tagged] = await db.batch([
     db
       .prepare(
         `INSERT INTO chat_messages (channel, user_id, character_id, recipient_id, name, level, class_id, text, items, stacks, created_at)
@@ -856,6 +891,10 @@ export async function sendChat(context) {
            AND m.id NOT IN (SELECT message_id FROM chat_reports WHERE closed_at IS NULL))`,
       )
       .bind(...binds, ...binds, other ? privateKeep : keep),
+    // The writer's guild now, as the messages read later show it (a player,
+    // 21.11.2026: „jak piszę wiadomość to nie widać nazwy gildii, wraca
+    // dopiero po przełączeniu okna”).
+    db.prepare(`SELECT ${guildTagSql('?')} AS guild_tag`).bind(character.id),
   ]);
   if (sent.meta.changes !== 1 && entry) await newsChannelFor(db, group);
   if (sent.meta.changes !== 1) throw new ApiError(429, 'too_fast', `Za szybko. Kolejną wiadomość wyślesz po ${everySeconds} sekundach.`);
@@ -870,10 +909,6 @@ export async function sendChat(context) {
       console.error(error);
     }
   }
-  // The writer's guild now, as the messages read later show it (a player,
-  // 21.11.2026: „jak piszę wiadomość to nie widać nazwy gildii, wraca
-  // dopiero po przełączeniu okna”).
-  const guild = await db.prepare(`SELECT ${guildTagSql('?')} AS guild_tag`).bind(character.id).first();
   const row = {
     ...account,
     id,
@@ -884,7 +919,7 @@ export async function sendChat(context) {
     level: character.level,
     class_id: character.class_id,
     cosmetics: character.cosmetics,
-    guild_tag: guild?.guild_tag ?? null,
+    guild_tag: tagged.results[0]?.guild_tag ?? null,
     text,
     items,
     stacks,

@@ -212,15 +212,14 @@ async function holdEnds(db, territory, to, now) {
 // cron's every minute, and every look.
 export async function settleConquest(db, now, { cron = false } = {}) {
   if (!conquestOn()) return;
-  const made = await db.prepare('SELECT COUNT(*) AS count FROM conquest_territories').first();
-  if (!made?.count) {
+  const [made, { results: ended }] = await db.batch([
+    db.prepare('SELECT COUNT(*) AS count FROM conquest_territories'),
+    db.prepare('SELECT * FROM conquest_territories t WHERE t.guild_id IS NOT NULL AND (t.ends_at <= ? OR NOT EXISTS (SELECT 1 FROM guilds g WHERE g.id = t.guild_id))').bind(now),
+  ]);
+  if (!made.results[0]?.count) {
     await recountCopies(db, now);
     return;
   }
-  const { results: ended } = await db
-    .prepare('SELECT * FROM conquest_territories t WHERE t.guild_id IS NOT NULL AND (t.ends_at <= ? OR NOT EXISTS (SELECT 1 FROM guilds g WHERE g.id = t.guild_id))')
-    .bind(now)
-    .all();
   for (const territory of ended) {
     const to = Math.min(territory.ends_at, now);
     try {
@@ -288,16 +287,21 @@ export async function conquestView(db, player, guild, now) {
   const professions = JSON.parse(row.professions ?? '{}');
   const conquest = rules();
   const day = questPeriod('daily', now, game).key;
-  const [{ results: territories }, { results: bars }, { results: defenders }, { results: breaks }, used, { results: chests }] = await db.batch([
-    db.prepare('SELECT t.*, g.name AS guild_name, g.tag AS guild_tag FROM conquest_territories t LEFT JOIN guilds g ON g.id = t.guild_id ORDER BY t.kind, t.copy'),
-    db.prepare('SELECT b.* FROM conquest_bars b JOIN conquest_territories t ON t.id = b.territory_id AND t.tenure = b.tenure AND t.guild_id IS NULL'),
-    defendersStatement(db),
-    db.prepare('SELECT b.territory_id, b.defender_id FROM conquest_breaks b JOIN conquest_territories t ON t.id = b.territory_id AND t.tenure = b.tenure WHERE b.guild_id = ?').bind(guild?.id ?? 0),
-    attacksToday(db, row, day),
-    db.prepare('SELECT * FROM conquest_chests WHERE character_id = ? AND opened_at IS NULL AND created_at >= ? ORDER BY id').bind(row.id, row.created_at),
+  // The guild's members and its Wezwanie wait for none of the map's rows.
+  const [map, members, strike] = await Promise.all([
+    db.batch([
+      db.prepare('SELECT t.*, g.name AS guild_name, g.tag AS guild_tag FROM conquest_territories t LEFT JOIN guilds g ON g.id = t.guild_id ORDER BY t.kind, t.copy'),
+      db.prepare('SELECT b.* FROM conquest_bars b JOIN conquest_territories t ON t.id = b.territory_id AND t.tenure = b.tenure AND t.guild_id IS NULL'),
+      defendersStatement(db),
+      db.prepare('SELECT b.territory_id, b.defender_id FROM conquest_breaks b JOIN conquest_territories t ON t.id = b.territory_id AND t.tenure = b.tenure WHERE b.guild_id = ?').bind(guild?.id ?? 0),
+      attacksToday(db, row, day),
+      db.prepare('SELECT * FROM conquest_chests WHERE character_id = ? AND opened_at IS NULL AND created_at >= ? ORDER BY id').bind(row.id, row.created_at),
+    ]),
+    guild ? membersOf(db, guild.id, now) : [],
+    guild ? strikeView(db, { guild, row, target: null, now }) : null,
   ]);
+  const [{ results: territories }, { results: bars }, { results: defenders }, { results: breaks }, used, { results: chests }] = map;
   const surplus = await surplusKinds(db, territories, now);
-  const members = guild ? await membersOf(db, guild.id, now) : [];
   const strength = strengthOf(members);
   const active = members.filter((member) => member.active).length;
   const broken = new Set(breaks.map((one) => `${one.territory_id}:${one.defender_id}`));
@@ -318,7 +322,7 @@ export async function conquestView(db, player, guild, now) {
       held: territories.filter((territory) => territory.guild_id === guild.id).length,
     },
     attacks: { left: Math.max(0, conquest.attacksPerDay - (used.results[0]?.count ?? 0)), perDay: conquest.attacksPerDay },
-    strike: guild ? await strikeView(db, { guild, row, target: null, now }) : null,
+    strike,
     territories: territories.map((territory) => {
       const kind = conquestKind(territory.kind, game);
       const base = { id: territory.id, kind: territory.kind, copy: territory.copy, name: territoryName(territory) };

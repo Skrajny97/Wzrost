@@ -156,18 +156,19 @@ export function mentionsView(tags, readerId) {
 // trade, english (where English is on, chatChannels), guild, private: {
 // [the other character's id]: id } }, 0 where none. The guild's only in
 // the channel of its guild now (`guildChannelNow`, null outside a guild).
-export async function newestMentions(db, characterId, userId, guildChannelNow) {
-  const rows = await db
+// mentionsAsked asks for them, newestMentions reads its rows.
+export const mentionsAsked = (db, characterId, userId) =>
+  db
     .prepare(
       `SELECT m.channel, CASE WHEN m.channel = '${PRIVATE}' THEN m.character_id ELSE 0 END AS other, MAX(x.message_id) AS id
        FROM chat_mentions x JOIN chat_messages m ON m.id = x.message_id
        WHERE x.character_id = ? AND m.hidden_at IS NULL AND m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?)
        GROUP BY m.channel, other`,
     )
-    .bind(characterId, userId)
-    .all();
+    .bind(characterId, userId);
+export function newestMentions(rows, guildChannelNow) {
   const newest = { ...Object.fromEntries(chatChannels().map((channel) => [channel.id, 0])), guild: 0, private: {} };
-  for (const row of rows.results) {
+  for (const row of rows) {
     if (row.channel === PRIVATE) newest.private[row.other] = row.id;
     else if (row.channel.startsWith(GUILD_PREFIX)) {
       if (row.channel === guildChannelNow) newest.guild = row.id;

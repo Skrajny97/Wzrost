@@ -139,6 +139,14 @@ export async function requirePlayable(context) {
   return playable(context, await requireSession(context));
 }
 
+// The character the session's account plays and the account itself, in SQL
+// from the session's id bound as ?1: for what is read along with it
+// (requirePlayableWith).
+export const OF_SESSION = {
+  id: "(SELECT c.id FROM sessions s JOIN characters c ON c.user_id = s.user_id AND c.role = 'player' WHERE s.id = ?1)",
+  account: '(SELECT user_id FROM sessions WHERE id = ?1)',
+};
+
 // requirePlayable, with what the request needs of the account besides, read
 // in the same go with the database: `beside(id)` gives the statements by the
 // session's id, and `read` holds their results. Each question of its own

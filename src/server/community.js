@@ -15,7 +15,7 @@ import { nameColorOf } from './cosmetics.js';
 import { guildTagSql } from './guilds.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
-import { duelNews, duelsOf, duelsOn } from './friend-duels.js';
+import { duelsOf, duelsOn } from './friend-duels.js';
 import { askedPage, lastOffset } from './ranking-pages.js';
 import { worldBossTitleSql, worldBossTitleText } from './world-boss.js';
 import { OWN_CHARACTERS } from './roles.js';
@@ -236,13 +236,14 @@ async function friendsOf(db, id, now, { duels = true } = {}) {
 }
 
 // The invitations and the Upominki that wait for a character, for the light
-// on the Społeczność tab (chat.js): only as many Upominki as it may still
+// on the Społeczność tab (chat.js; friendNews asks for them, friendsWaiting
+// reads its row): only as many Upominki as it may still
 // collect today, and the friends it has not sent one to today (the author:
 // "że są upominki do wysłania/odebrania"); and the Pojedynki towarzyskie
 // waiting for its eye (friend-duels.js).
-export async function friendNews(db, id, now) {
+export function friendNews(db, id, now) {
   const day = today(now);
-  const row = await db
+  return db
     .prepare(
       `SELECT (SELECT COUNT(*) FROM friends WHERE friend_id = ? AND accepted_at IS NULL) AS invites,
               (SELECT COUNT(*) FROM gifts WHERE receiver_id = ? AND claimed_at IS NULL AND day >= ?) AS waiting,
@@ -251,17 +252,17 @@ export async function friendNews(db, id, now) {
                WHERE (f.character_id = ? OR f.friend_id = ?) AND f.accepted_at IS NOT NULL AND o.${OWN_CHARACTERS}
                  AND NOT EXISTS (SELECT 1 FROM gifts g WHERE g.sender_id = ? AND g.receiver_id = o.id AND g.day = ?)) AS unsent`,
     )
-    .bind(id, id, firstKept(now), id, day, id, id, id, id, day)
-    .first();
-  return {
-    invites: row.invites,
-    gifts: Math.min(row.waiting, Math.max(0, content().community.gift.claimsPerDay - row.claimed)),
-    unsent: row.unsent,
-    // The challenges to a duel to answer and the duels' results not seen
-    // (`friendDuels`: the chat's check also tells the card matches, `duel`).
-    friendDuels: await duelNews(db, id, now),
-  };
+    .bind(id, id, firstKept(now), id, day, id, id, id, id, day);
 }
+// `friendDuels`: the challenges to a duel to answer and the duels' results
+// not seen (duelNews in friend-duels.js; the chat's check also tells the card
+// matches, `duel`).
+export const friendsWaiting = (row, friendDuels) => ({
+  invites: row.invites,
+  gifts: Math.min(row.waiting, Math.max(0, content().community.gift.claimsPerDay - row.claimed)),
+  unsent: row.unsent,
+  friendDuels,
+});
 
 // How the other character stands to this one, for its profile.
 export async function relationTo(db, id, otherId, now) {

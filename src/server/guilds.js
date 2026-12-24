@@ -103,14 +103,21 @@ async function requireGuildPlayer(context) {
 // when it joined (`joinedAt`, ms) and till when it is the guild's Nowicjusz
 // (`probationUntil`, ms, or null; noviceIn), or null. A membership whose
 // guild is gone goes too.
-export async function guildOf(db, characterId) {
-  const row = await db
-    .prepare('SELECT m.guild_id, m.role, m.joined_at, m.probation_until, g.name, g.tag FROM guild_members m LEFT JOIN guilds g ON g.id = m.guild_id WHERE m.character_id = ?')
-    .bind(characterId)
-    .first();
+export const guildOf = async (db, characterId) => guildFrom(db, await guildAsked(db, characterId).first());
+
+// The question of it, to ask with others at once (`who`: SQL of the
+// character's id from the value bound as ?1), and what its row says.
+export const guildAsked = (db, value, who = '?1') =>
+  db
+    .prepare(
+      `SELECT m.character_id, m.guild_id, m.role, m.joined_at, m.probation_until, g.name, g.tag
+       FROM guild_members m LEFT JOIN guilds g ON g.id = m.guild_id WHERE m.character_id = ${who}`,
+    )
+    .bind(value);
+export async function guildFrom(db, row) {
   if (!row) return null;
   if (row.name === null) {
-    await db.prepare('DELETE FROM guild_members WHERE character_id = ? AND guild_id = ?').bind(characterId, row.guild_id).run();
+    await db.prepare('DELETE FROM guild_members WHERE character_id = ? AND guild_id = ?').bind(row.character_id, row.guild_id).run();
     return null;
   }
   return { id: row.guild_id, name: row.name, tag: row.tag, role: row.role, joinedAt: row.joined_at, probationUntil: row.probation_until ?? null };
@@ -844,12 +851,9 @@ export async function handGuildLead(context) {
   return guildAnswer(db, player.row.id, context.now, { text: t('{name} prowadzi teraz gildię.', { name: member.name }) });
 }
 
-// The invitations to guilds waiting for a character, for the light on the
-// Społeczność tab (chat.js); none for a character in a guild.
-export async function guildNews(db, characterId) {
-  const row = await db
+// The question how many invitations to guilds wait for a character, for the
+// light on the Społeczność tab (chat.js); none for a character in a guild.
+export const guildNews = (db, characterId) =>
+  db
     .prepare('SELECT COUNT(*) AS count FROM guild_invites WHERE character_id = ? AND NOT EXISTS (SELECT 1 FROM guild_members m WHERE m.character_id = ?)')
-    .bind(characterId, characterId)
-    .first();
-  return row.count;
-}
+    .bind(characterId, characterId);

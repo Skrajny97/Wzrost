@@ -55,9 +55,9 @@ import { json } from './http.js';
 export async function getGuildTodo(context) {
   const { player, guild, db } = await guildPlayer(context);
   if (!guild) return json({ todo: null });
-  const cards = await trialCards(db, player, context.now);
   const board = guildBoardOn();
-  const [trials, beast, expedition, requests, chest, help, vote, fame, conquest, applied, map] = await Promise.all([
+  const [cards, trials, beast, expedition, requests, chest, help, vote, fame, conquest, applied, map] = await Promise.all([
+    trialCards(db, player, context.now),
     trialsView(db, player, guild, context.now),
     // The bosses of the Leże stand on the same tab instead (GUILD_DEN).
     guildDenOn() ? null : beastView(db, player.row, context.now),

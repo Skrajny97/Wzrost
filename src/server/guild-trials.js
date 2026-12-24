@@ -45,17 +45,19 @@ import {
   trialText,
   trialThresholds,
 } from '../engine/index.js';
+import { atOnce } from './at-once.js';
 import { atomically, sameVersion } from './atomic.js';
 import { cardGameOf, cardsHere, cardUpserts, keyedSeed, packGains, sourceCards } from './cards.js';
 import { characterView, engineCharacter, loadPlayer, questContext, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { craftingOn, professionsOn, settlementOn } from './features.js';
-import { guildOf } from './guilds.js';
+import { guildAsked, guildFrom } from './guilds.js';
 import { boardPatron, patronOf } from './guild-shrine.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted } from './market.js';
 import { trialFame } from './fame.js';
 import { goodsWrite } from './reward-goods.js';
+import { OF_SESSION } from './sessions.js';
 import { say } from '../engine/text.js';
 
 const rules = () => content().guilds.trials;
@@ -67,12 +69,16 @@ const DAY = 24 * 3600000;
 // A character with the Społeczność, with its guild or null; `texts` gives
 // the errors' words (also for the Prośby Gildii, guild-requests.js).
 export async function guildPlayer(context, texts = errors()) {
-  const { session, player } = await requirePlayer(context);
+  const db = context.env.DB;
+  const {
+    session,
+    player,
+    read: [guild],
+  } = await requirePlayer(context, (id) => [guildAsked(db, id, OF_SESSION.id)]);
   if (!isUnlocked('community', player.row.level, content())) {
     throw new ApiError(403, 'locked', filled(texts.locked, { level: content().unlocksById.community.level }));
   }
-  const db = context.env.DB;
-  return { session, player, guild: await guildOf(db, player.row.id), db };
+  return { session, player, guild: await guildFrom(db, guild.results[0]), db };
 }
 
 // A member of a guild, with the Społeczność.
@@ -112,18 +118,19 @@ async function barOf(db, guildId, week, player, now) {
 // 7: a chest for each character that finished a trial in that guild that
 // week; the code review, 0.2.72: they were lost). Each bar with its
 // guild's name and tag (null for a guild gone) and whether it is this
-// week's, which waits until the end of the next.
-async function chestsElsewhere(db, player, guildId, now) {
-  const { current, previous } = weeksAround(now);
-  const { results } = await db
+// week's, which waits until the end of the next. elsewhereAsked asks for
+// those guilds and weeks, chestsElsewhere makes the bars of its `rows`.
+const elsewhereAsked = (db, characterId, guildId, { current, previous }) =>
+  db
     .prepare(
       `SELECT DISTINCT t.guild_id, t.week, g.name, g.tag FROM guild_trials t LEFT JOIN guilds g ON g.id = t.guild_id
        WHERE t.character_id = ? AND t.week IN (?, ?) AND t.state = 'done' AND t.guild_id IS NOT ? ORDER BY t.week, t.guild_id`,
     )
-    .bind(player.row.id, previous.key, current.key, guildId)
-    .all();
+    .bind(characterId, previous.key, current.key, guildId);
+async function chestsElsewhere(db, player, rows, now) {
+  const { current } = weeksAround(now);
   const bars = [];
-  for (const one of results) {
+  for (const one of rows) {
     const bar = await barOf(db, one.guild_id, one.week, player, now);
     if (bar?.thresholds.some((threshold) => threshold.ready)) {
       bars.push({ ...bar, guild: one.name ? { name: one.name, tag: one.tag } : null, thisWeek: one.week === current.key });
@@ -242,8 +249,9 @@ async function boardOf(db, guildId, now) {
     ]);
     row = await boardRow(db, guildId, current.key).first();
   }
-  return { trials: JSON.parse(row.trials), active: row.active, joined: row.joined ?? 0, opened: row.opened ?? 0 };
+  return boardFrom(row);
 }
+const boardFrom = (row) => ({ trials: JSON.parse(row.trials), active: row.active, joined: row.joined ?? 0, opened: row.opened ?? 0 });
 
 // The moment the trial at `index` of the week's board opens: the start of
 // its day of the week on the quests' clock (noon of that day, then back to
@@ -310,16 +318,21 @@ async function openTrials(db, guildId, board, now) {
 // makes before the cron did.
 async function ownRows(db, guildId, board, row, now) {
   const { key: week } = questPeriod('weekly', now, content());
-  const open = Math.min(board.trials.length, trialsOpen(trialDay(now, content()), content()));
   const [have, membership] = await db.batch([
-    db.prepare('SELECT trial FROM guild_trials WHERE guild_id = ? AND week = ? AND character_id = ?').bind(guildId, week, row.id),
+    ownTrials(db, guildId, week, row.id),
     db.prepare('SELECT joined_at FROM guild_members WHERE character_id = ? AND guild_id = ?').bind(row.id, guildId),
   ]);
-  const taken = new Set(have.results.map((one) => one.trial));
-  const missing = indicesBetween(0, open).filter((index) => !taken.has(index));
+  const missing = missingTrials(board, have.results, now);
   if (missing.length === 0 || !membership.results[0]) return;
   const member = { id: row.id, level: row.level, classLevel: row.class_level, joinedAt: membership.results[0].joined_at };
   await db.batch(trialRows(db, guildId, week, board.trials, [member], missing, now));
+}
+
+const ownTrials = (db, guildId, week, characterId) => db.prepare('SELECT trial FROM guild_trials WHERE guild_id = ? AND week = ? AND character_id = ?').bind(guildId, week, characterId);
+// The board's trials open now that are not among the member's (`have`).
+function missingTrials(board, have, now) {
+  const taken = new Set(have.map((one) => one.trial));
+  return indicesBetween(0, Math.min(board.trials.length, trialsOpen(trialDay(now, content()), content()))).filter((index) => !taken.has(index));
 }
 
 // A member who has just joined: its rows of the trials open on the guild's
@@ -344,7 +357,7 @@ export async function openGuildTrials(db, now) {
   for (const { id } of missing.results) await boardOf(db, id, now);
   const open = trialsOpen(trialDay(now, content()), content());
   const due = await db.prepare('SELECT guild_id, trials, active, joined, opened FROM guild_trial_boards WHERE week = ? AND opened < ? LIMIT 10').bind(current.key, open).all();
-  for (const board of due.results) await openTrials(db, board.guild_id, { trials: JSON.parse(board.trials), active: board.active, joined: board.joined, opened: board.opened }, now);
+  for (const board of due.results) await openTrials(db, board.guild_id, boardFrom(board), now);
 }
 
 // The trials of the guild's weeks taken or finished, with their takers'
@@ -460,33 +473,44 @@ function cardTexts() {
 // tomorrow, how many of this character's finished ones the bar counts today
 // and how many it counts later), the bar of this week and the chests of the
 // last one still waiting for it, who finished how many trials this week,
-// and the words. The trials opened since the board's rows were made, and
-// this character's missing ones, get their rows first.
+// and the words. All of it is read at once (the page asks every minute what
+// waits in the guild, guild-todo.js); only a look before the week's board,
+// before the trials opened today have their rows or before this character's
+// are there makes them first, and reads anew.
 export async function trialsView(db, player, guild, now) {
   const { row } = player;
-  const { current, previous } = weeksAround(now);
-  const board = await openTrials(db, guild.id, await boardOf(db, guild.id, now), now);
-  await ownRows(db, guild.id, board, row, now);
-  const [trials, before, claims, own] = await db.batch([
-    weekTrials(db, guild.id, [current.key, previous.key]),
-    boardRow(db, guild.id, previous.key),
-    db.prepare('SELECT week, threshold, guild_id FROM guild_trial_chests WHERE character_id = ? AND week IN (?, ?)').bind(row.id, current.key, previous.key),
-    db.prepare("SELECT COUNT(*) AS count FROM guild_trials WHERE character_id = ? AND week = ? AND state = 'done'").bind(row.id, current.key),
-  ]);
+  const weeks = weeksAround(now);
+  const { current, previous } = weeks;
+  const look = () =>
+    atOnce(db, {
+      board: boardRow(db, guild.id, current.key),
+      have: ownTrials(db, guild.id, current.key, row.id),
+      trials: weekTrials(db, guild.id, [current.key, previous.key]),
+      before: boardRow(db, guild.id, previous.key),
+      claims: db.prepare('SELECT week, threshold, guild_id FROM guild_trial_chests WHERE character_id = ? AND week IN (?, ?)').bind(row.id, current.key, previous.key),
+      own: db.prepare("SELECT COUNT(*) AS count FROM guild_trials WHERE character_id = ? AND week = ? AND state = 'done'").bind(row.id, current.key),
+      elsewhere: elsewhereAsked(db, row.id, guild.id, weeks),
+    });
+  let read = await look();
+  let board = read.board[0] ? boardFrom(read.board[0]) : null;
+  if (!board || board.opened < trialsOpen(trialDay(now, content()), content()) || missingTrials(board, read.have, now).length > 0) {
+    board = await openTrials(db, guild.id, await boardOf(db, guild.id, now), now);
+    await ownRows(db, guild.id, board, row, now);
+    read = await look();
+  }
   const day = trialDay(now, content());
   const open = trialsOpen(day, content());
   const limit = barLimit(board.trials, day);
-  const finished = own.results[0]?.count ?? 0;
-  const rows = trials.results.filter((one) => one.week === current.key);
+  const finished = read.own[0]?.count ?? 0;
+  const rows = read.trials.filter((one) => one.week === current.key);
   const mine = new Map(rows.filter((one) => one.character_id === row.id).map((one) => [one.trial, one]));
   const character = engineCharacter(row);
   const access = trialAccess(player, now);
   const { cap, steps, activeDays, opens, perDay } = rules();
   const counts = finishedBy(rows);
   const counted = (count) => Math.min(count, cap, limit);
-  const last = before.results[0]
-    ? barView(previous.key, trials.results.filter((one) => one.week === previous.key), before.results[0].active, before.results[0].joined ?? 0, claims.results, player, guild.id)
-    : null;
+  const [before] = read.before;
+  const last = before ? barView(previous.key, read.trials.filter((one) => one.week === previous.key), before.active, before.joined ?? 0, read.claims, player, guild.id) : null;
   return {
     guild: { name: guild.name, tag: guild.tag },
     week: current.key,
@@ -524,11 +548,11 @@ export async function trialsView(db, player, guild, now) {
       counted: counted(finished),
       later: Number.isFinite(limit) ? Math.max(0, Math.min(finished, cap) - limit) : 0,
     },
-    bar: barView(current.key, rows, board.active, board.joined, claims.results, player, guild.id, limit),
+    bar: barView(current.key, rows, board.active, board.joined, read.claims, player, guild.id, limit),
     // Last week's chests, while one of them waits for this character.
     previous: last?.thresholds.some((threshold) => threshold.ready) ? { ...last, until: current.endsAt } : null,
     // Those it earned in another guild, still to open (chestsElsewhere).
-    elsewhere: await chestsElsewhere(db, player, guild.id, now),
+    elsewhere: await chestsElsewhere(db, player, read.elsewhere, now),
     members: [...counts]
       .flatMap(([id, count]) => {
         const one = rows.find((other) => other.character_id === id);
@@ -544,7 +568,11 @@ const answer = async (db, player, guild, now, extra = {}) => json({ ...(await tr
 
 // The Próby outside a guild: the card's words (as the Bestia Gildii's) and
 // the chests earned in a guild the character is no longer in.
-const outsideView = async (db, player, now) => ({ guild: null, elsewhere: await chestsElsewhere(db, player, null, now), texts: cardTexts() });
+const outsideView = async (db, player, now) => ({
+  guild: null,
+  elsewhere: await chestsElsewhere(db, player, (await elsewhereAsked(db, player.row.id, null, weeksAround(now)).all()).results, now),
+  texts: cardTexts(),
+});
 
 // The cards of the Próby finished (903, drops.guild in data/cards.json):
 // each trial the character finished this week or the last one, in any
@@ -594,10 +622,12 @@ export async function trialCards(db, player, now) {
 // last look (trialCards), inside a guild and out of it.
 export async function getGuildTrials(context) {
   const { player, guild, db } = await guildPlayer(context);
-  const cards = await trialCards(db, player, context.now);
-  const given = cards.length > 0 ? { cards } : {};
-  if (!guild) return json({ ...(await outsideView(db, player, context.now)), ...given });
-  return answer(db, player, guild, context.now, given);
+  // The view tells nothing of the cards, so neither waits for the other.
+  const [cards, view] = await Promise.all([
+    trialCards(db, player, context.now),
+    guild ? trialsView(db, player, guild, context.now) : outsideView(db, player, context.now),
+  ]);
+  return json({ ...view, ...(cards.length > 0 && { cards }) });
 }
 
 // POST /api/guild/trials/take and /drop: nothing to take or drop any more,

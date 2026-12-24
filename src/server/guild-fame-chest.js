@@ -98,9 +98,11 @@ async function lastFame(db, guildId, week, now) {
 export async function lastChest(db, player, guild, now) {
   const { previous } = weeksAround(now);
   const { row } = player;
-  const { done, fame } = await lastFame(db, guild.id, previous, now);
+  const [{ done, fame }, opened] = await Promise.all([
+    lastFame(db, guild.id, previous, now),
+    db.prepare('SELECT tier FROM guild_fame_chests WHERE character_id = ? AND week = ? AND created_at >= ?').bind(row.id, previous.key, row.created_at).first(),
+  ]);
   if (!done) return { week: previous.key, state: 'pending', fame: 0, tier: null };
-  const opened = await db.prepare('SELECT tier FROM guild_fame_chests WHERE character_id = ? AND week = ? AND created_at >= ?').bind(row.id, previous.key, row.created_at).first();
   if (opened) return { week: previous.key, state: 'opened', fame, tier: rules().tiers.find((tier) => tier.id === opened.tier) ?? null };
   const tier = fameChestTier(fame, content());
   if (!tier) return { week: previous.key, state: 'below', fame, tier: null };
@@ -126,14 +128,13 @@ function lastText(last) {
 // its line) and the words.
 async function chestView(db, player, guild, now) {
   const { tiers, lowLevel, parts, texts } = rules();
-  const fame = guild ? await guildWeekFame(db, guild.id, weeksAround(now).current) : 0;
+  const [fame, last, renaming] = guild ? await Promise.all([guildWeekFame(db, guild.id, weeksAround(now).current), lastChest(db, player, guild, now), guildRenaming(db, guild.id)]) : [0, null];
   const reached = fameChestTier(fame, content());
   const next = fameChestNext(fame, content());
-  const last = guild ? await lastChest(db, player, guild, now) : null;
   return {
     // `renaming`: the line under the board's title while the guild's leader
     // has its name to change (refused-names.js).
-    guild: guild && { name: guild.name, tag: guild.tag, renaming: await guildRenaming(db, guild.id) },
+    guild: guild && { name: guild.name, tag: guild.tag, renaming },
     guildFame: fame,
     tiers: tiers.map((tier) => ({ id: tier.id, roman: roman(tier), fame: tier.fame, points: tier.points, contents: tier.contents })),
     reached: reached?.id ?? null,
