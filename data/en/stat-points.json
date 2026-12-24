@@ -14,7 +14,7 @@
       "summons": "You have more mana, and your summons' HP depends on it. You also move faster and take spells better.",
       "side": "Your blows are a touch stronger, potions work better, and a little more HP comes back after a fight won on an exploration."
     },
-    "perception": { "own": "You land critical hits more often, and they hurt more. You also move faster.", "side": "You land critical hits more often." },
+    "perception": { "own": "You land critical hits more often, and they hurt more. You also move faster.", "ownSkills": "You land critical hits more often, and they hurt more. You also move faster, and your skills hit a little harder.", "side": "You land critical hits more often." },
     "will": { "side": "You take spells, stuns and poisons better." }
   }
 }

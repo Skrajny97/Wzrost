@@ -88,8 +88,9 @@ export const bySuggestion = (character, content) => autoDistribute({ ...characte
 // stats screen: the stat its weapon hits with (`main`, and `mainQuick` where
 // it gives its speed and its dodge too, as the Łowca's Siła), another its
 // class or line lives by (its class's words, those of the forms whose
-// summons have their HP from the mana, so from Mądrość, or `own`), and any
-// other (`side`). A side one that adds to the blows or to the skills names
+// summons have their HP from the mana, so from Mądrość, those of a form
+// whose skills it strengthens too, as the Truciciel's Percepcja, or `own`),
+// and any other (`side`). A side one that adds to the blows or to the skills names
 // the main one, which adds more to both (the author, 24.12.2026: „opis
 // Intelektu jest mega mylący jakby tylko on zwiekszal obrażenia z
 // umiejętności”).
@@ -107,6 +108,7 @@ export function statSentence(stat, character, content) {
   if (mains.includes(stat)) return (statGivesOf(character, content)[stat]?.speed ?? 0) > 0 ? mainQuick : main;
   if (!ownStatsOf(character, content).includes(stat)) return (words.side ?? words.own).replace('{main}', content.statsById[mains[0]].name);
   if (words.summons && summonsFromMana(evolutionOf(character, content)?.id, content)) return words.summons;
+  if (words.ownSkills && (statGivesOf(character, content)[stat]?.skills ?? 0) > 0) return words.ownSkills;
   return words[character.classId] ?? words.own ?? words.side;
 }
 
