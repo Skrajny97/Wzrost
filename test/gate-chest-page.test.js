@@ -170,6 +170,38 @@ test('left alone it ends by itself, the next one in a row in under a second and 
   mounted.unmount();
 });
 
+// In the graphics' memory the coins, drawn on it one by one in each frame,
+// made WebKit on Linux fall in the middle of the opening (gate-chest-fx.js
+// createSpray). A context keeps the settings of its first getContext.
+test("the coins fly on a canvas of the page's own memory, not of the graphics'", async () => {
+  const { createElement } = globalThis.document;
+  const settings = new Map();
+  globalThis.document.createElement = (tag) => {
+    const node = createElement(tag);
+    if (tag !== 'canvas') return node;
+    const { getContext } = node;
+    node.getContext = (kind, how) => {
+      if (!settings.has(node)) settings.set(node, how);
+      return getContext(kind, how);
+    };
+    return node;
+  };
+  try {
+    const mounted = await open(chestOf(7));
+    await settled();
+    await wait(500);
+    const [spray, ...more] = named(body(), 'gate-stage-spray');
+    assert.ok(spray);
+    assert.equal(more.length, 0);
+    assert.equal(settings.get(spray)?.willReadFrequently, true);
+    stages()[0].click();
+    await settled();
+    mounted.unmount();
+  } finally {
+    globalThis.document.createElement = createElement;
+  }
+});
+
 test('the Nemezis has a chest of her own, with the item and its name in the sheet', async () => {
   load = Promise.resolve();
   const mounted = await open(chestOf(7), { item: ITEM });
