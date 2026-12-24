@@ -8,10 +8,14 @@ import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
 const HOUR = 3600000;
+// Every request at noon: at ten in the evening the tired go to bed by
+// themselves (rest.nightHour), and what the tests ask of them is refused.
+const NOON = Math.floor(Date.now() / (24 * HOUR)) * 24 * HOUR + 12 * HOUR;
 
 for (const on of [true, false]) {
   describe(`the brotherhoods' place, ${on ? 'with' : 'without'} the Bractwa module`, () => {
-    const { call, db, signUp } = useServer({ SETTLEMENT: 'on', ...(on && { BROTHERHOODS: 'on' }) });
+    const { call: ask, db, signUp } = useServer({ SETTLEMENT: 'on', TEST_CLOCK: 'on', ...(on && { BROTHERHOODS: 'on' }) });
+    const call = (method, path, options) => ask(method, path, { now: NOON, ...options });
     let cookie;
     const row = async () => (await db()).prepare('SELECT * FROM characters').first();
     const state = async () => JSON.parse((await (await db()).prepare('SELECT state FROM brotherhood_places').first()).state);
@@ -570,8 +574,8 @@ for (const on of [true, false]) {
         return dot();
       };
       assert.equal(await waits((place) => { place.boughs.smiths = content.brotherhoodPlace.oak.acorns.smiths[0]; }), true, 'an acorn');
-      assert.equal(await waits((place) => { place.boughs = {}; place.leaves = ['gold-back']; place.roads = [{ way: 'forest', who: ['gniewko'], until: Date.now() + HOUR, back: false }]; }), calm, 'still on the road');
-      assert.equal(await waits((place) => { place.roads[0].until = Date.now() - HOUR; }), true, 'back');
+      assert.equal(await waits((place) => { place.boughs = {}; place.leaves = ['gold-back']; place.roads = [{ way: 'forest', who: ['gniewko'], until: NOON + HOUR, back: false }]; }), calm, 'still on the road');
+      assert.equal(await waits((place) => { place.roads[0].until = NOON - HOUR; }), true, 'back');
     });
 
     test('a feast is kept only on its days, and then everybody is under the oak', async () => {
