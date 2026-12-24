@@ -1,0 +1,19 @@
+{
+  "id": "mount-rift-b",
+  "tool": "pixellab generate-image-v2",
+  "description": "a legendary steed from another world used as a riding mount, exactly the steed of the reference drawn whole: a tall powerful stallion of polished black obsidian, muscular and noble, its body covered with branching cracks in which burns bright turquoise light with violet edges, a blazing turquoise eye, a flowing mane and a long full tail made of violet flames that turn bright turquoise, streaming backwards, one great long sharp glowing violet crystal horn on the forehead pointing forward and up, with a small shard beside it, short violet and turquoise flames around the fetlocks above dark hooves, a few small glowing violet crystal shards floating close above the rump, a black leather saddle with one silver stirrup in the middle of the back over a deep violet saddle cloth with a wide silver border and small turquoise runes, a silver breast collar with one large turquoise gem, a dark leather bridle with silver fittings and reins, clean even pixel lines, standing proudly, seen exactly from the side in profile facing right, the whole horse visible with empty space on every side: the whole muzzle, the whole crystals, the whole tail and all four whole hooves, all four legs clearly apart, no rider, the creature alone, no rocks, no ground, no grass, no background",
+  "style": "art/references/mounts/steed.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/mounts/rift-b.png",
+      "usage": "the steed to draw cleanly anew and whole: keep its pose, its size in pixels, its place on the picture, its head, mane, cracks of light, saddle, cloth, collar and colours exactly as they are; only what the edges cut off here is to be drawn whole, with empty space around it: the whole muzzle and nose, the whole crystals, the whole end of the tail and all four hooves"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08015359457333883
+  },
+  "images": 1
+}
