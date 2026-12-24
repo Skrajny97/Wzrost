@@ -46,12 +46,12 @@
     "manaBase": 20
   },
   "statRule": {
-    "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.67, 23.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Co i ile daje punkt każdej statystyki, mówi tabela klasy (statGives w classes.json; forma może ją zmienić u siebie, w evolutions.json; nazwy efektów i to, jak się liczą: src/engine/stat-gives.js). Każdy poziom daje każdej klasie tyle samo HP: levelHp. Po każdej ewolucji poziom daje evolutionHp razy tyle, tak samo u wszystkich, więc nową formę od razu widać po HP. Forma mnoży jeszcze HP z poziomu i z punktów przez własne hp (evolutions.json). Własna szybkość klas bez Zręczności (ownSpeed) i mana klas bez Mądrości (levelMana) rosną prosto od zera na 1. poziomie do całości na fullLevel. companionLevelHp: jaką część HP z poziomu ma towarzysz.",
+    "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.67, 23.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Co i ile daje punkt każdej statystyki, mówi tabela klasy (statGives w classes.json; forma może ją zmienić u siebie, w evolutions.json; nazwy efektów i to, jak się liczą: src/engine/stat-gives.js). Każdy poziom daje każdej klasie tyle samo HP: levelHp. Po każdej ewolucji poziom daje evolutionHp razy tyle, tak samo u wszystkich, więc nową formę od razu widać po HP. Forma mnoży jeszcze HP z poziomu i z punktów przez własne hp (evolutions.json). Własna szybkość klas bez Zręczności (ownSpeed) i mana klas bez Mądrości (levelMana) rosną prosto od zera na 1. poziomie do całości na fullLevel. companionLevelHp: jaką część HP z poziomu ma towarzysz każdej klasy.",
     "pointsPerLevel": 14,
     "fullLevel": 50,
     "levelHp": 31,
     "evolutionHp": [1.13, 1.28, 1.46, 1.72, 2.05],
-    "companionLevelHp": 0.2
+    "companionLevelHp": { "warrior": 0.45, "archer": 0.3, "mage": 0.3, "cleric": 0.3, "shadow": 0.3 }
   },
   "skills": {
     "unlockClassLevel": 10,

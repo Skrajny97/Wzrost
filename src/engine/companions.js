@@ -435,8 +435,10 @@ export function companionCharacter(companion, content) {
   const levels = (form?.skills ?? companion.skills).map((/** @type {string} */ id) => [id, companionSkillLevel(id, classLevel, content)]);
   const skills = Object.fromEntries(levels.filter(([, level]) => level > 0));
   // A companion has no professions and gets a part of the HP of its level
-  // alone (levelHp, formulas.js), so it stays as strong as it was.
-  return { ...base, points: autoDistribute(base, content, autoPointsOf(gearKey(base.classId, form?.id, content), content)), skills, position: cls.position, levelHpShare: content.balance.statRule.companionLevelHp };
+  // alone (levelHp, formulas.js), by its class, so that none has less than
+  // before the statistics' new tables (24.12.2026: with one part for all, a
+  // Wojownik at the front of the party was a fifth weaker than the day before).
+  return { ...base, points: autoDistribute(base, content, autoPointsOf(gearKey(base.classId, form?.id, content), content)), skills, position: cls.position, levelHpShare: content.balance.statRule.companionLevelHp[companion.classId] };
 }
 
 // The traits' changes, summed: { damage, armor, hp, dodge, crit, speed, will }.
