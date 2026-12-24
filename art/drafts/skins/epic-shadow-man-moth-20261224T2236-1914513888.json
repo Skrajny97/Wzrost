@@ -1,0 +1,23 @@
+{
+  "id": "epic-shadow-man-moth",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Death's-head Hawkmoth, a human rogue half way into the form of a moth, stands calm and proud for his portrait, chest to the viewer, both feet firmly on the ground: a lean athletic man with light natural skin and short black hair, a smooth black half mask shaped like a moth's face covers his forehead, eyes and nose, two large amber eyes glow in it and two long feathery antennae rise from it like a crown, below it his human mouth, jaw and chin are bare and well lit; a thick high collar of pale cream fur, close-fitting armour of polished indigo chitin plates with violet and steel blue highlights, dark gloves and boots; from his shoulders spread four great velvety moth wings worn like a royal cloak, the upper ones rust red and black with ochre bands and on each a large bone white skull that glows with golden light, the lower ones ochre gold with a glowing eye spot, fine golden dust falls from their edges; human hands hold two short curved daggers of glowing bone white low at his sides, pointing down; a palette of indigo, violet, rust red, ochre gold and glowing bone white; standing in the middle of the image, the whole figure with everything he wears and carries inside the image, tall heroic human proportions with a small head, the figure about four fifths of the image height, empty space on every side, nothing cut off, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, majestic and epic, facing the viewer, three-quarter view, isolated figure on a plain background, Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/portraits/cien-A-gra.png",
+      "usage": "the four moth wings with a glowing skull on each upper wing, the fur collar, the indigo armour, the antennae, the daggers, the size and the colours; but he is a human man with a half mask: a bare human mouth, jaw and chin, human body, hands and legs in boots, no insect legs"
+    },
+    {
+      "path": "src/client/art/portraits/skin-night-raven-male.png",
+      "usage": "only the human body proportions, the height, the size of the head and the human skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08040100309583877
+  },
+  "images": 4
+}
