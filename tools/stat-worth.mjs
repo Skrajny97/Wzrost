@@ -138,7 +138,7 @@ async function changes(people, content) {
     const all0 = Math.max(1, Object.values(worn).reduce((sum, one) => sum + one, 0));
     const found = { gear: Object.fromEntries(content.statIds.map((stat) => [stat, (worn[stat] ?? 0) / all0])), moved, kept, hp: is.maxHp / was.maxHp - 1, blow: blow(is) / blow(was) - 1, speed: is.speed / was.speed - 1, damage: is.damage / was.damage - 1, crit: crit(is) / crit(was) - 1, armor: (1 - was.reduction) / (1 - is.reduction) - 1, magic: (1 - was.magicResist) / (1 - is.magicResist) - 1, bestHp: by.maxHp / was.maxHp - 1, bestBlow: blow(by) / blow(was) - 1, bestSpeed: by.speed / was.speed - 1, points: Object.fromEntries(content.statIds.map((stat) => [stat, (own.points[stat] ?? 0) / all])), level: own.level };
     const band = own.level < 25 ? 'poniżej 25' : stage === 0 ? '25+' : stage;
-    for (const key of ['razem', own.classId, `${own.classId}|${band}`, ...(kept ? [`${own.classId}|własny podział`, 'razem|własny podział'] : moved ? [`${own.classId}|przeniesieni`, 'razem|przeniesieni'] : []), ...(own.evolution ? [`${own.evolution}`] : [])]) groups.set(key, [...(groups.get(key) ?? []), found]);
+    for (const key of ['razem', `razem|etap ${stage}`, ...(kept ? [`razem|etap ${stage}, własny podział`, `${own.classId}|etap ${stage}, własny podział`] : [`razem|etap ${stage}, podział gry`]), ...(stage > 3 ? [`${own.classId}|etapy 4-5`] : []), own.classId, `${own.classId}|${band}`, ...(kept ? [`${own.classId}|własny podział`, 'razem|własny podział'] : moved ? [`${own.classId}|przeniesieni`, 'razem|przeniesieni'] : []), ...(own.evolution ? [`${own.evolution}`] : [])]) groups.set(key, [...(groups.get(key) ?? []), found]);
   }
   for (const [key, list] of groups) {
     if (list.length < 3) continue;

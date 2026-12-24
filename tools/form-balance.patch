@@ -1,10 +1,15 @@
 diff --git a/data/balance.json b/data/balance.json
-index 073c9bf48..af864fdfe 100644
+index 073c9bf48..303d34438 100644
 --- a/data/balance.json
 +++ b/data/balance.json
-@@ -48,11 +48,11 @@
+@@ -44,15 +44,15 @@
+     "hpBase": 75,
+     "hpPerVitality": 5,
+     "manaBase": 20
+   },
    "statRule": {
-     "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.69, 23.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Co i ile daje punkt każdej statystyki, mówi tabela klasy (statGives w classes.json; forma może ją zmienić u siebie, w evolutions.json; nazwy efektów i to, jak się liczą: src/engine/stat-gives.js). Każdy poziom daje każdej klasie tyle samo HP: levelHp. Po każdej ewolucji poziom daje evolutionHp razy tyle, tak samo u wszystkich, więc nową formę od razu widać po HP. Forma mnoży jeszcze HP z poziomu i z punktów przez własne hp (evolutions.json). Własna szybkość klas bez Zręczności (ownSpeed) i mana klas bez Mądrości (levelMana) rosną prosto od zera na 1. poziomie do całości na fullLevel. companionLevelHp: jaką część HP z poziomu ma towarzysz każdej klasy.",
+-    "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.69, 23.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Co i ile daje punkt każdej statystyki, mówi tabela klasy (statGives w classes.json; forma może ją zmienić u siebie, w evolutions.json; nazwy efektów i to, jak się liczą: src/engine/stat-gives.js). Każdy poziom daje każdej klasie tyle samo HP: levelHp. Po każdej ewolucji poziom daje evolutionHp razy tyle, tak samo u wszystkich, więc nową formę od razu widać po HP. Forma mnoży jeszcze HP z poziomu i z punktów przez własne hp (evolutions.json). Własna szybkość klas bez Zręczności (ownSpeed) i mana klas bez Mądrości (levelMana) rosną prosto od zera na 1. poziomie do całości na fullLevel. companionLevelHp: jaką część HP z poziomu ma towarzysz każdej klasy.",
++    "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.69, 23.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Co i ile daje punkt każdej statystyki, mówi tabela klasy (statGives w classes.json; forma może ją zmienić u siebie, w evolutions.json; nazwy efektów i to, jak się liczą: src/engine/stat-gives.js). Każdy poziom daje każdej klasie tyle samo HP: levelHp. Po każdej ewolucji poziom daje evolutionHp razy tyle, tak samo u wszystkich: pierwsza liczba działa zaraz po ewolucji, więc nową formę od razu widać po HP, a z każdym poziomem klasy rośnie równo do drugiej, którą ma ostatni poziom przed następną ewolucją. Forma mnoży jeszcze HP z poziomu i z punktów przez własne hp (evolutions.json). Własna szybkość klas bez Zręczności (ownSpeed) i mana klas bez Mądrości (levelMana) rosną prosto od zera na 1. poziomie do całości na fullLevel. companionLevelHp: jaką część HP z poziomu ma towarzysz każdej klasy.",
      "pointsPerLevel": 14,
      "fullLevel": 50,
      "levelHp": 31,
@@ -16,7 +21,7 @@ index 073c9bf48..af864fdfe 100644
      "unlockClassLevel": 10,
      "maxLevel": 20,
 diff --git a/data/classes.json b/data/classes.json
-index 2c2b13a16..a86112c11 100644
+index 2c2b13a16..c4806ae1a 100644
 --- a/data/classes.json
 +++ b/data/classes.json
 @@ -43,17 +43,17 @@
@@ -46,7 +51,7 @@ index 2c2b13a16..a86112c11 100644
        "intellect": { "skills": 0.3 },
        "wisdom": { "recovery": 0.2, "mana": 1, "blows": 0.05 },
 -      "perception": { "crit": 3, "critPower": 1, "speed": 0.8 },
-+      "perception": { "crit": 3, "critPower": 0.65, "speed": 0.8 },
++      "perception": { "crit": 3, "critPower": 0.8, "speed": 0.8 },
        "will": { "magicResist": 2, "effectResist": 2 }
      },
      "levelMana": 10,
