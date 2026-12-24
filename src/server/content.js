@@ -655,7 +655,7 @@ export function publicContent() {
     elements: game.elements.map(({ id, name, from, color }) => ({ id, name, from, color })),
     effects: game.effects.map(({ id, name, color }) => ({ id, name, color })),
     slots: game.slots,
-    rarities: game.rarities.map(({ id, name, forms, color }) => ({ id, name, forms, color })),
+    rarities: game.rarities.map(({ id, name, forms, color, shine }) => ({ id, name, forms, color, ...(shine && { shine }) })),
     regions: game.regions.map((region) => ({
       id: region.id,
       land: region.land,

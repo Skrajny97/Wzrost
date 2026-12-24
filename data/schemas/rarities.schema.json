@@ -24,6 +24,7 @@
       },
       "affixes": { "type": "integer", "minimum": 0, "maximum": 6 },
       "color": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+      "shine": { "type": "boolean", "description": "Rzadkość, której przedmioty mają poświatę i grubszą ramkę (najwyżej jedna)." },
       "dropWeight": { "type": "number", "exclusiveMinimum": 0 },
       "budget": { "type": "number", "exclusiveMinimum": 0 },
       "sell": { "type": "number", "minimum": 0, "description": "Mnożnik ceny u złomiarza." },

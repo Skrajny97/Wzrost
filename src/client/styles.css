@@ -50565,3 +50565,36 @@ button.ranking-guild {
   border-color: var(--system);
   color: var(--system);
 }
+
+/* The rarity that shines (data/rarities.json, `shine`; dom.js marks whatever
+   takes its colour): a thicker frame with a glow round it, and a name that
+   glows, so a divine thing is never taken for a legendary one (a player,
+   24.12.2026: „za łatwo jest je pomylić z legendarnymi”). Still, drawn once:
+   nothing here moves. */
+:root {
+  --shine: rgba(255, 238, 190, 0.7);
+  --shine-inner: rgba(255, 255, 255, 0.28);
+}
+
+[data-shine]:is(.slot, .item-art, .salvage-last-art, .core-socket, .ex-find, .wq-find, .chat-good, .chamber-hour) {
+  border-width: 2px;
+  box-shadow:
+    0 0 9px 1px var(--shine),
+    inset 0 0 9px var(--shine-inner);
+}
+
+[data-shine]:is(
+  .item-title,
+  .item-name,
+  .rarity-option,
+  .hunt-yield-material,
+  .settlement-change-rarity,
+  .cards-rarity,
+  .guild-chest-item,
+  .gate-item,
+  .guild-stash-move-item,
+  .core-synthesis-rarity
+),
+[data-shine] :is(.chat-good-name, .trade-stack-name, .chamber-hour-name, .chamber-name, .ex-line-name, .mk-row-words strong, .mk-worn strong) {
+  text-shadow: 0 0 9px var(--shine);
+}
