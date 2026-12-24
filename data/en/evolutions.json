@@ -33,7 +33,7 @@
       "style": { "text": "You draw the blows and shield those who fight beside you. In return you deal less damage, and damage is what counts against a Gate boss." },
       "trait": {
         "name": "Bulwark",
-        "text": "+10% armour and magic resistance, and enemies strike the Guardian more often than the rest of the party.",
+        "text": "+10% armour and magic resistance, and creatures strike the Guardian more often than the rest of the party.",
         "brief": "Defends better and draws the enemies' blows."
       }
     },
@@ -211,7 +211,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Fortress",
-        "text": "+15% armour and magic resistance, enemies strike the Bastion even more often than the rest of the party, and the shield stops 5% of blows.",
+        "text": "+15% armour and magic resistance, creatures strike the Bastion even more often than the rest of the party, and the shield stops 5% of blows.",
         "brief": "Defends better, draws the blows and sometimes stops them with its shield."
       }
     },
@@ -343,7 +343,7 @@
       "weak": "Deals little damage with its own blows.",
       "trait": {
         "name": "Harvest",
-        "text": "Poison deals 40% more and lasts 2 turns longer. An enemy killed by Poison rises as a skeleton and fights on the character's side until the end of the fight.",
+        "text": "Poison deals 40% more and lasts 2 turns longer. An enemy killed by Poison rises as a skeleton and fights on the character's side until the end of the fight. Only one skeleton stands at a time. The character takes 20% less damage from poison.",
         "brief": "Poison hurts more, and an enemy it kills rises to fight on your side.",
         "params": {
           "raiseName": "Skeleton"
@@ -391,7 +391,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Unconquered",
-        "text": "+30% armour and magic resistance, and takes part of the blows aimed at the party: 35% of the blows at anyone else in the party.",
+        "text": "+30% armour and magic resistance, and takes 35% of the blows aimed at someone else in the party. Creatures strike the Colossus more often than the rest of the party, and the shield stops 5% of blows.",
         "brief": "Defends better and takes some of the blows aimed at the party."
       }
     },
@@ -477,7 +477,7 @@
       "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Miraculous Rescue",
-        "text": "Once per fight raises a fallen member of the party: they rise with 30% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to twice the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
+        "text": "Once per fight raises a fallen member of the party: they rise with 36% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to twice the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Raises a fallen ally once a fight, and healing smites creatures."
       }
     },
@@ -524,7 +524,7 @@
       "weak": "Does worse when there are many enemies.",
       "trait": {
         "name": "Immortality",
-        "text": "Once per fight survives a fatal blow with 1 HP, and Poison deals 60% more. Poison lasts 2 turns longer, and an enemy killed by Poison rises as a skeleton and fights on the character's side until the end of the fight.",
+        "text": "Once per fight survives a fatal blow with 1 HP, and Poison deals 60% more. Poison lasts 2 turns longer, and an enemy killed by Poison rises as a skeleton and fights on the character's side until the end of the fight. Only one skeleton stands at a time. The character takes 20% less damage from poison.",
         "brief": "Once a fight it survives a deadly blow, and Poison hurts even more.",
         "params": {
           "raiseName": "Skeleton"
@@ -575,7 +575,7 @@
       "weak": "Deals less damage, especially alone.",
       "trait": {
         "name": "Living Fortress",
-        "text": "+45% armour and +30% magic resistance, and takes 50% of the blows aimed at someone else in the party. Reflects 15% of the damage of every blow taken back at the attacker.",
+        "text": "+45% armour and +30% magic resistance, and takes 50% of the blows aimed at someone else in the party. Reflects 15% of the damage of every blow taken back at the attacker. Creatures strike the Titan more often than the rest of the party, and the shield stops 5% of blows.",
         "brief": "Defends strongly, often takes blows for others and reflects part of them."
       }
     },
@@ -587,7 +587,7 @@
       "weak": "Does not heal itself or stop enemies.",
       "trait": {
         "name": "Star Arrowhead",
-        "text": "Critical hits deal 80% more, and the first five arrows of a fight are always critical. Arrows never miss, and critical hits ignore 40% of armour. Regains 15% of max HP for every enemy it kills.",
+        "text": "Critical hits deal 80% more, and the first five arrows of a fight are always critical. Arrows never miss, and critical hits ignore 40% of armour. Regains 15% of max HP for every enemy it kills. Aims at the most dangerous enemy first. Deals double damage to elites, champions and the wanted from posters, except the World Boss, the Guild Beast and the bosses of the Expedition Gate.",
         "brief": "Arrows never miss, and critical hits pierce armour."
       }
     },
@@ -662,7 +662,7 @@
       "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Angelic Care",
-        "text": "Once a fight raises a fallen member of the party: they rise with 35% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to three times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
+        "text": "Once a fight raises a fallen member of the party: they rise with 40% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to three times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Raises a fallen ally once a fight, and overhealing becomes a shield."
       }
     },
@@ -710,7 +710,7 @@
       "weak": "Takes time to get going, so short fights go worse.",
       "trait": {
         "name": "Lord of Nav",
-        "text": "Once a fight survives a deadly blow with 1 HP, and Poison deals 80% more and lasts 3 turns longer. Every enemy killed rises as a wraith of Nav and fights on the character’s side until the end of the fight, up to three at once.",
+        "text": "Once a fight survives a deadly blow with 1 HP, and Poison deals 80% more and lasts 3 turns longer. Every enemy killed rises as a wraith of Nav and fights on the character’s side until the end of the fight, up to three at once. The character takes 20% less damage from poison.",
         "brief": "Slain enemies rise as wraiths of Nav and fight on your side.",
         "params": {
           "raiseName": "Wraith of Nav"
@@ -760,7 +760,7 @@
       "weak": "Deals much less damage without a party.",
       "trait": {
         "name": "Walls of the World",
-        "text": "+45% armour and +30% magic resistance, and takes 70% of the blows aimed at someone else in the party. Reflects 20% of the damage of every blow taken back at the attacker. While it stands, the whole party takes 20% less damage.",
+        "text": "+45% armour and +30% magic resistance, and takes 70% of the blows aimed at someone else in the party. Reflects 20% of the damage of every blow taken back at the attacker. While it stands, the whole party takes 20% less damage. Creatures strike the Shield of the World more often than the rest of the party, and the shield stops 5% of blows.",
         "brief": "Takes most of the blows, and while it stands the whole party takes less damage."
       }
     },
@@ -772,7 +772,7 @@
       "weak": "Puts everything into attack and protects no one.",
       "trait": {
         "name": "Seven Stars",
-        "text": "Critical hits deal 100% more, and the first seven arrows of a fight are always critical. Arrows never miss and ignore 25% of armour, critical hits 55%. Regains 15% of max HP for every enemy it kills.",
+        "text": "Critical hits deal 100% more, and the first seven arrows of a fight are always critical. Arrows never miss and ignore 25% of armour, critical hits 55%. Regains 15% of max HP for every enemy it kills. Aims at the most dangerous enemy first. Deals double damage to elites, champions and the wanted from posters, except the World Boss, the Guild Beast and the bosses of the Expedition Gate.",
         "brief": "Arrows never miss and pierce armour, critical hits even more."
       }
     },
@@ -818,7 +818,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Everlasting Winter",
-        "text": "Chilled enemies deal 50% less damage, and each of their turns is lost with a 40% chance. The character takes 50% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of a fight all enemies are chilled, and at the start of each of its turns a chilled enemy freezes and loses 30% of the damage of the character’s plain blow.",
+        "text": "Chilled enemies deal 50% less damage, and each of their turns is lost with a 40% chance. The character takes 50% less damage from frost, and every frost spell chills those struck until the end of the fight. From the first turn of a fight all enemies are chilled, and at the start of each of its turns a chilled enemy freezes and loses 30% of the damage of the character’s plain blow. Freezes and chills ignore 90% of the enemies' Will.",
         "brief": "From the start, enemies hit less hard, may freeze and lose HP every move.",
         "params": {
           "freezeLabel": "frozen"
@@ -845,7 +845,7 @@
       "weak": "Deals less damage with someone at its side.",
       "trait": {
         "name": "Choir of Seraphim",
-        "text": "Once a fight raises every fallen member of the party: each rises with 40% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to four times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
+        "text": "Once a fight raises every fallen member of the party: each rises with 45% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to four times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Raises every fallen ally once a fight, and healing smites creatures."
       }
     },
@@ -892,7 +892,7 @@
       "weak": "Hits weakly with its weapon, so it relies on poison and the dead.",
       "trait": {
         "name": "Empire of the Dead",
-        "text": "Once a fight survives a deadly blow with 1 HP, and Poison deals 100% more and lasts 4 turns longer. When a poisoned enemy falls, its poison passes on to another enemy. Every enemy killed rises as a wraith of Nav and fights on the character’s side until the end of the fight, up to four at once.",
+        "text": "Once a fight survives a deadly blow with 1 HP, and Poison deals 100% more and lasts 4 turns longer. When a poisoned enemy falls, its poison passes on to another enemy. Every enemy killed rises as a wraith of Nav and fights on the character’s side until the end of the fight, up to four at once. The character takes 20% less damage from poison.",
         "brief": "When a poisoned enemy falls, its poison passes on to another enemy.",
         "params": {
           "raiseName": "Wraith of Nav"
@@ -1041,7 +1041,7 @@
       "name": "Mana Mirror",
       "style": "defence",
       "description": "The shield does more than stop blows. It sends part of them back to whoever dealt them.",
-      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into a shield that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. The shield reflects {reflect%} of the damage it absorbs back at the attacker.",
+      "effect": "Once per fight, when HP falls below {below%}, turns up to {pool%} of max mana into a shield that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. The shield reflects {reflect%} of the damage it absorbs back at the attacker.",
       "brief": "Once a fight, when things get dangerous, it turns mana into a shield that reflects some damage."
     },
     "elemental-summon": {
@@ -1134,7 +1134,7 @@
       "name": "Blade Dance",
       "style": "dodge",
       "description": "The Night Dancer whirls between the enemies' blades, and every blow that misses ends in a counter.",
-      "effect": "Once per fight, when HP falls below {below%}: for the next {hits} enemy blows, dodge rises by {dodge pp}. Each dodge brings a counter dealing {counter%} damage and a slash for {blades%} at a random enemy.",
+      "effect": "Once per fight, when HP falls below {below%}: for the next {hits} enemy blows, dodge rises by {dodge pp}, to 95% at most. Each dodge brings a counter dealing {counter%} damage and a slash for {blades%} at a random enemy. It works on physical blows only.",
       "brief": "Once a fight, when things get dangerous, it dodges, strikes back and slashes random enemies."
     },
     "shadow-whirl": {
@@ -1265,7 +1265,7 @@
       "name": "Ice Armour",
       "style": "defence",
       "description": "The Winter Lord wraps up in ice. Whoever strikes it feels their hands go numb.",
-      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into ice armour that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. Whoever strikes the armour is slowed by {slow%}.",
+      "effect": "Once per fight, when HP falls below {below%}, turns up to {pool%} of max mana into ice armour that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. Whoever strikes the armour is slowed by {slow%}.",
       "brief": "Once a fight, when it starts taking hits, it puts on ice armour that slows attackers."
     },
     "ent-summon": {
@@ -1327,7 +1327,7 @@
       "name": "Divine Protection",
       "style": "defence",
       "description": "A golden dome spreads over the party. The enemies' blows glance off it as off a rock.",
-      "effect": "Once per fight, when HP falls below {below%}, the whole party gets a shield that stops damage equal to {guard%} of each one's max HP.",
+      "effect": "Once per fight, when the character's own HP falls below {below%}, the whole party gets a shield that stops damage equal to {guard%} of each one's max HP.",
       "brief": "Once a fight, when things get dangerous, it covers the whole party with a shield."
     },
     "beheading": {
@@ -1348,7 +1348,7 @@
       "name": "Raise Dead",
       "style": "poison",
       "description": "A skeleton warrior rises from the ground. Its sword is coated in green venom.",
-      "effect": "A skeleton warrior rises for {turns} of the character's turns. It stands before the character with {hp%} of the character's max HP and takes the enemies' blows. Every turn it strikes a random enemy for {power%} damage and poisons it: for {dotTicks} turns the target loses {dotPower%} of the blow's damage each turn.",
+      "effect": "A skeleton warrior rises for {turns} of the character's turns. It stands before the character with {hp%} of the character's max HP and takes the enemies' blows. Every turn it strikes a random enemy for {power%} damage and poisons it: for {dotTicks} turns the target loses {dotPower%} of the blow's damage each turn. Only one skeleton stands at a time.",
       "brief": "For a few moves a skeleton warrior rises: it takes blows, strikes and poisons enemies.",
       "params": {
         "summonName": "Skeleton Warrior"
@@ -1358,7 +1358,7 @@
       "name": "Curse of Decay",
       "style": "poison",
       "description": "The Necromancer whispers words that wither the grass. Enemies rot while still alive, and their armour crumbles.",
-      "effect": "The curse falls on all enemies: for {dotTicks} of their turns, each loses {dotPower%} of the character's blow damage each turn (Poison), and its armour weakens by {decay%} every turn.",
+      "effect": "The curse falls on all enemies: for {dotTicks} of their turns, each loses {dotPower%} of the character's blow damage each turn (Poison), and its armour weakens by {decay%} every turn. The lost armour does not come back in this fight.",
       "brief": "A curse that poisons every enemy and weakens their armour every move."
     },
     "blade-storm": {
@@ -1372,7 +1372,7 @@
       "name": "Shadow Double",
       "style": "attack",
       "description": "The Phantom's shadow peels off the ground and stands at its side. It repeats every move like a reflection in black water.",
-      "effect": "Summons the character's shadow for {turns} of their own turns. The shadow repeats each of the character's blows on the same target for {power%} damage.",
+      "effect": "Summons the character's shadow for {turns} of their own turns. The shadow repeats each of the character's blows on the same target for {power%} of that blow's damage.",
       "brief": "For a few moves it summons its own shadow, which repeats every blow."
     },
     "smashing-blow": {
@@ -1485,7 +1485,7 @@
       "name": "Elemental Shield",
       "style": "defence",
       "description": "Fire, ice and lightning circle the Avatar. Whoever reaches for the Avatar will feel one of them.",
-      "effect": "Once per fight, when HP falls below {below%}, turns {pool%} of max mana into an elemental shield that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. Whoever strikes it burns (Burn: for {burnTicks} turns it loses {burn%} of the character's blow damage each turn), slows down by {frost%} or may lose its next turn ({shock%} chance).",
+      "effect": "Once per fight, when HP falls below {below%}, turns up to {pool%} of max mana into an elemental shield that stops damage equal to {ratio%} of the mana taken, up to {most%} of max HP. Whoever strikes it burns (Burn: for {burnTicks} turns it loses {burn%} of the character's blow damage each turn), slows down by {frost%} or may lose its next turn ({shock%} chance).",
       "brief": "Once a fight, when it starts taking hits, it raises a shield that burns, slows or shocks.",
       "params": {
         "shockLabel": "shocked"
@@ -1596,7 +1596,7 @@
       "name": "Army of the Dead",
       "style": "poison",
       "description": "A skeleton knight in rusted armour rises from the ground. Its sword drips with green venom.",
-      "effect": "A skeleton knight rises for {turns} of the character's turns. It stands before the character with {hp%} of the character's max HP and takes the enemies' blows. Every turn it strikes a random enemy for {power%} damage and poisons it: for {dotTicks} turns the target loses {dotPower%} of the blow's damage each turn.",
+      "effect": "A skeleton knight rises for {turns} of the character's turns. It stands before the character with {hp%} of the character's max HP and takes the enemies' blows. Every turn it strikes a random enemy for {power%} damage and poisons it: for {dotTicks} turns the target loses {dotPower%} of the blow's damage each turn. Only one skeleton stands at a time.",
       "brief": "For a few moves a skeleton knight rises: it takes blows, strikes hard and poisons enemies.",
       "params": {
         "summonName": "Skeleton Knight"
@@ -1819,7 +1819,7 @@
       "name": "Day of Wrath",
       "style": "attack",
       "description": "Heaven passes its sentence. When one sinner falls, the judgement goes on.",
-      "effect": "A sacred sentence of {power%} damage at an enemy with less than {below%} HP left. Spirits and demons take {familyBonus%} more. When the target falls, the sentence falls on the next enemy for {onKill%} damage. A lone enemy is struck at any HP.",
+      "effect": "A sacred sentence of {power%} damage at an enemy with less than {below%} HP left. Spirits and demons take {familyBonus%} more. When the target falls, the sentence falls on the next enemy for {onKill%} of its damage. A lone enemy is struck at any HP.",
       "brief": "A strong sacred verdict falls on a wounded or lone enemy, and on the next one if it falls."
     },
     "pillar-of-light": {
@@ -1864,7 +1864,7 @@
       "name": "Legion of Nav",
       "style": "poison",
       "description": "The ground cracks open, and out crawl the wraiths of Nav, who long ago forgot how to die.",
-      "effect": "For {turns|turn|turns|turns} two wraiths of Nav rise. Each stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn each strikes a random enemy for {power%} damage and poisons it: for {dotTicks|turn|turns|turns} the target loses {dotPower%} of the blow’s damage each.",
+      "effect": "For {turns|turn|turns|turns} two wraiths of Nav rise. Each stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn each strikes a random enemy for {power%} damage and poisons it: for {dotTicks|turn|turns|turns} the target loses {dotPower%} of the blow’s damage each. At most three wraiths stand at once.",
       "brief": "For a few moves two wraiths of Nav rise: they take blows, strike and poison enemies.",
       "params": {
         "summonName": "Wraith of Nav"
@@ -1874,7 +1874,7 @@
       "name": "Mist of Nav",
       "style": "area",
       "description": "The green mist of the underworld creeps out of the ground. Whoever breathes it gives their life to the lord of Nav.",
-      "effect": "The green mist of the underworld: all enemies take {power%} poison damage and are poisoned for {dotTicks|turn|turns|turns}, losing {dotPower%} of the damage each. The character heals by {drain%} of the damage dealt.",
+      "effect": "The green mist of the underworld: all enemies take {power%} poison damage and are poisoned for {dotTicks|turn|turns|turns}, losing {dotPower%} of the damage each. The character heals by {drain%} of the damage dealt, at most {most%} of max HP at once.",
       "brief": "A green mist that wounds and poisons every enemy and drains their life."
     },
     "eternal-night": {
@@ -2079,7 +2079,7 @@
       "name": "Fiery Sword",
       "style": "attack",
       "description": "A sword of white fire falls like a sentence from heaven. When one sinner falls, the fire seeks the next, until no one is left.",
-      "effect": "A sacred sentence dealing {power%} damage to an enemy with less than {below%} HP left. Spirits and demons take {familyBonus%} more. When the target falls, the sentence falls on the next enemy for {onKill%} damage, and so on, as long as they keep falling. A lone enemy is struck at any HP.",
+      "effect": "A sacred sentence dealing {power%} damage to an enemy with less than {below%} HP left. Spirits and demons take {familyBonus%} more. When the target falls, the sentence falls on the next enemy for {onKill%} of its damage, and so on, as long as they keep falling. A lone enemy is struck at any HP.",
       "brief": "A strong sacred verdict falls on a wounded or lone enemy, then on the next, as long as they fall."
     },
     "heavenly-host": {
@@ -2120,14 +2120,14 @@
       "name": "Lament of Souls",
       "style": "area",
       "description": "The gathered souls scream at once and strike every enemy. The more of them gathered, the more terrible the lament.",
-      "effect": "The gathered souls strike every enemy at once for {power%} damage, and another {perSoul%} for every soul gathered in this fight. The character heals by {drain%} of the damage dealt.",
+      "effect": "The gathered souls strike every enemy at once for {power%} damage, and another {perSoul%} for every soul gathered in this fight. The character heals by {drain%} of the damage dealt, at most {most%} of max HP at once.",
       "brief": "The gathered souls strike every enemy, harder the more there are, and drain their life."
     },
     "eternal-legion": {
       "name": "Eternal Legion",
       "style": "poison",
       "description": "The knights of Nav do not remember how to die. Cut down, they rise again as long as the Emperor needs them.",
-      "effect": "For {turns|turn|turns|turns} two wraith knights rise. Each stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn each strikes a random enemy for {power%} damage and poisons it: for {dotTicks|turn|turns|turns} the target loses {dotPower%} of the blow’s damage each. Whenever a knight falls, it rises again on the character’s next turn with {returns%} of its HP.",
+      "effect": "For {turns|turn|turns|turns} two wraith knights rise. Each stands in front of the character with {hp%} of the character’s max HP and takes the enemies’ blows. Every turn each strikes a random enemy for {power%} damage and poisons it: for {dotTicks|turn|turns|turns} the target loses {dotPower%} of the blow’s damage each. Whenever a knight falls, it rises again on the character’s next turn with {returns%} of its HP. At most four of the dead stand at once.",
       "brief": "Two wraith knights rise: they take blows, strike and poison enemies, and return when slain.",
       "params": {
         "summonName": "Wraith knight"
@@ -2137,7 +2137,7 @@
       "name": "Pestilence",
       "style": "poison",
       "description": "A plague blows from Nav, and there is no escape from it. Whoever catches it grows weaker with every breath.",
-      "effect": "A plague from Nav falls on every enemy: each takes {power%} poison damage and is poisoned for {dotTicks|turn|turns|turns}, losing {dotPower%} of the plague’s damage each, and while poisoned deals {weaken%} less damage. The character heals by {drain%} of the damage dealt.",
+      "effect": "A plague from Nav falls on every enemy: each takes {power%} poison damage and is poisoned for {dotTicks|turn|turns|turns}, losing {dotPower%} of the plague’s damage each, and while poisoned deals {weaken%} less damage. The character heals by {drain%} of the damage dealt, at most {most%} of max HP at once.",
       "brief": "A plague that wounds and poisons every enemy, weakens their blows and drains their life."
     },
     "thousand-shadows": {
@@ -2151,7 +2151,7 @@
       "name": "Starless Night",
       "style": "dodge",
       "description": "Every star goes out. In the dark the enemies strike blindly, and the party vanishes before their eyes.",
-      "effect": "For {turns|turn|turns|turns} a starless night falls: every enemy blow has an {eclipse%} chance to miss, and the whole party dodges blows {evasion pp} more often.",
+      "effect": "For {turns|turn|turns|turns} a starless night falls: every enemy blow has a {eclipse%} chance to miss, and the whole party dodges blows {evasion pp} more often.",
       "brief": "For a few moves darkness falls: enemy blows may miss, and the whole party dodges more often."
     }
   },

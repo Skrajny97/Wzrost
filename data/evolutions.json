@@ -54,7 +54,7 @@
       "growth": { "strength": 3, "endurance": 2 },
       "hp": 1.1,
       "weaponDamage": 1.06,
-      "trait": { "name": "Opoka", "text": "+10% pancerza i odporności na magię, a wrogowie częściej biją w Strażnika niż w resztę drużyny.", "brief": "Mocniej się broni i ściąga na siebie ciosy wrogów.", "kind": "bulwark", "params": { "armor": 0.1, "resist": 0.1, "aggro": 2 } },
+      "trait": { "name": "Opoka", "text": "+10% pancerza i odporności na magię, a stwory częściej biją w Strażnika niż w resztę drużyny.", "brief": "Mocniej się broni i ściąga na siebie ciosy wrogów.", "kind": "bulwark", "params": { "armor": 0.1, "resist": 0.1, "aggro": 2 } },
       "skills": ["indomitable", "challenge"]
     },
     {
@@ -287,7 +287,7 @@
       "growth": { "strength": 4, "endurance": 2 },
       "hp": 1.35,
       "weaponDamage": 1.14,
-      "trait": { "name": "Twierdza", "text": "+15% pancerza i odporności na magię, wrogowie jeszcze częściej biją w Bastion niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "brief": "Mocniej się broni, ściąga na siebie ciosy i czasem zatrzymuje je tarczą.", "kind": "bulwark", "params": { "armor": 0.15, "resist": 0.15, "aggro": 3, "block": 0.05 } },
+      "trait": { "name": "Twierdza", "text": "+15% pancerza i odporności na magię, stwory jeszcze częściej biją w Bastion niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "brief": "Mocniej się broni, ściąga na siebie ciosy i czasem zatrzymuje je tarczą.", "kind": "bulwark", "params": { "armor": 0.15, "resist": 0.15, "aggro": 3, "block": 0.05 } },
       "skills": ["unbending", "shield-wall"]
     },
     {
@@ -462,7 +462,7 @@
       "weaponDamage": 0.48,
       "as": { "dexterity": "intellect" },
       "autoPoints": { "intellect": 4, "vitality": 4, "perception": 2 },
-      "trait": { "name": "Żniwo", "text": "Zatrucie zadaje o 40% więcej i trwa 2 ruchy dłużej. Wróg zabity przez Zatrucie wstaje jako szkielet i walczy po stronie postaci do końca walki.", "brief": "Zatrucie rani mocniej, a zabity nim wróg wstaje i walczy po Twojej stronie.", "kind": "toxins", "params": { "damage": 0.4, "ticks": 2, "raise": true, "raiseHp": 0.32, "raisePower": 1.11, "raiseName": "Szkielet", "resist": 0.2 } },
+      "trait": { "name": "Żniwo", "text": "Zatrucie zadaje o 40% więcej i trwa 2 ruchy dłużej. Wróg zabity przez Zatrucie wstaje jako szkielet i walczy po stronie postaci do końca walki. Naraz stoi tylko jeden szkielet. Postać dostaje od trucizny o 20% mniej obrażeń.", "brief": "Zatrucie rani mocniej, a zabity nim wróg wstaje i walczy po Twojej stronie.", "kind": "toxins", "params": { "damage": 0.4, "ticks": 2, "raise": true, "raiseHp": 0.32, "raisePower": 1.11, "raiseName": "Szkielet", "resist": 0.2 } },
       "skills": ["raise-dead", "curse-of-decay"]
     },
     {
@@ -519,7 +519,7 @@
       "growth": { "strength": 4, "endurance": 3 },
       "hp": 1.37,
       "weaponDamage": 1.37,
-      "trait": { "name": "Niezdobyty", "text": "+30% pancerza i odporności na magię, a część ciosów wymierzonych w drużynę przyjmuje na siebie: 35% ciosów w kogoś innego z drużyny.", "brief": "Mocniej się broni i przyjmuje część ciosów wymierzonych w drużynę.", "kind": "bulwark", "params": { "armor": 0.3, "resist": 0.3, "intercept": 0.35, "aggro": 3, "block": 0.05 } },
+      "trait": { "name": "Niezdobyty", "text": "+30% pancerza i odporności na magię, a 35% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Stwory częściej biją w Kolosa niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "brief": "Mocniej się broni i przyjmuje część ciosów wymierzonych w drużynę.", "kind": "bulwark", "params": { "armor": 0.3, "resist": 0.3, "intercept": 0.35, "aggro": 3, "block": 0.05 } },
       "skills": ["unbroken", "earthquake"]
     },
     {
@@ -625,7 +625,7 @@
       "growth": { "wisdom": 4, "intellect": 3 },
       "hp": 1.01,
       "weaponDamage": 1.49,
-      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 30% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum dwa razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "alone": 1.25, "aloneSmite": 2 } },
+      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 36% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum dwa razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "alone": 1.25, "aloneSmite": 2 } },
       "skills": ["miraculous-healing", "holy-light"]
     },
     {
@@ -685,7 +685,7 @@
       "statDamage": 1.41,
       "hp": 1.36,
       "weaponDamage": 0.48,
-      "trait": { "name": "Nieśmiertelność", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 60% więcej. Zatrucie trwa 2 ruchy dłużej, a wróg zabity przez Zatrucie wstaje jako szkielet i walczy po stronie postaci do końca walki.", "brief": "Raz na walkę przeżywa śmiertelny cios, a Zatrucie rani jeszcze mocniej.", "kind": "toxins", "params": { "damage": 0.6, "ticks": 2, "raise": true, "raiseHp": 0.32, "raisePower": 1.11, "raiseName": "Szkielet", "undying": true, "resist": 0.2 } },
+      "trait": { "name": "Nieśmiertelność", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 60% więcej. Zatrucie trwa 2 ruchy dłużej, a wróg zabity przez Zatrucie wstaje jako szkielet i walczy po stronie postaci do końca walki. Naraz stoi tylko jeden szkielet. Postać dostaje od trucizny o 20% mniej obrażeń.", "brief": "Raz na walkę przeżywa śmiertelny cios, a Zatrucie rani jeszcze mocniej.", "kind": "toxins", "params": { "damage": 0.6, "ticks": 2, "raise": true, "raiseHp": 0.32, "raisePower": 1.11, "raiseName": "Szkielet", "undying": true, "resist": 0.2 } },
       "skills": ["army-of-dead", "death-touch"]
     },
     {
@@ -745,7 +745,7 @@
       "growth": { "strength": 5, "endurance": 3 },
       "hp": 1.59,
       "weaponDamage": 1.49,
-      "trait": { "name": "Żywa forteca", "text": "+45% pancerza i +30% odporności na magię, a 50% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 15% obrażeń w napastnika.", "brief": "Mocno się broni, często przyjmuje ciosy za innych i odbija ich część.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.3, "intercept": 0.5, "thorns": 0.15, "aggro": 3, "block": 0.05 } },
+      "trait": { "name": "Żywa forteca", "text": "+45% pancerza i +30% odporności na magię, a 50% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 15% obrażeń w napastnika. Stwory częściej biją w Tytana niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "brief": "Mocno się broni, często przyjmuje ciosy za innych i odbija ich część.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.3, "intercept": 0.5, "thorns": 0.15, "aggro": 3, "block": 0.05 } },
       "skills": ["mountain-wrath", "titan-shield"]
     },
     {
@@ -760,7 +760,7 @@
       "growth": { "dexterity": 5, "perception": 3 },
       "hp": 1.41,
       "weaponDamage": 1.46,
-      "trait": { "name": "Gwiezdny grot", "text": "Krytyki zadają o 80% więcej, a pięć pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają, a krytyki pomijają 40% pancerza. Za każdego zabitego wroga odzyskuje 15% maks. HP.", "brief": "Strzały nigdy nie chybiają, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.8, "sure": 5, "sureShots": true, "critArmorIgnore": 0.4, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
+      "trait": { "name": "Gwiezdny grot", "text": "Krytyki zadają o 80% więcej, a pięć pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają, a krytyki pomijają 40% pancerza. Za każdego zabitego wroga odzyskuje 15% maks. HP. Celuje najpierw w najgroźniejszego wroga. Elitom, czempionom i poszukiwanym z listów gończych zadaje dwa razy więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw.", "brief": "Strzały nigdy nie chybiają, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.8, "sure": 5, "sureShots": true, "critArmorIgnore": 0.4, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
       "skills": ["heaven-arrow", "star-rain"]
     },
     {
@@ -853,7 +853,7 @@
       "growth": { "wisdom": 5, "intellect": 3 },
       "hp": 1.26,
       "weaponDamage": 1.84,
-      "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 35% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 200% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum trzy razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.4, "overheal": 0.3, "alone": 2, "aloneSmite": 3 } },
+      "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 200% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum trzy razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.4, "overheal": 0.3, "alone": 2, "aloneSmite": 3 } },
       "skills": ["divine-healing", "wings-of-light"]
     },
     {
@@ -914,7 +914,7 @@
       "statDamage": 1.67,
       "hp": 1.58,
       "weaponDamage": 0.48,
-      "trait": { "name": "Władca Nawii", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 80% więcej i trwa 3 ruchy dłużej. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej trzech naraz.", "brief": "Zabici wrogowie wstają jako upiory Nawii i walczą po Twojej stronie.", "kind": "toxins", "params": { "damage": 0.8, "ticks": 3, "raise": true, "raiseAll": true, "summons": 3, "raiseHp": 0.35, "raisePower": 1.23, "raiseName": "Upiór Nawii", "undying": true, "resist": 0.2 } },
+      "trait": { "name": "Władca Nawii", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 80% więcej i trwa 3 ruchy dłużej. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej trzech naraz. Postać dostaje od trucizny o 20% mniej obrażeń.", "brief": "Zabici wrogowie wstają jako upiory Nawii i walczą po Twojej stronie.", "kind": "toxins", "params": { "damage": 0.8, "ticks": 3, "raise": true, "raiseAll": true, "summons": 3, "raiseHp": 0.35, "raisePower": 1.23, "raiseName": "Upiór Nawii", "undying": true, "resist": 0.2 } },
       "skills": ["navia-legion", "navia-mist"]
     },
     {
@@ -973,7 +973,7 @@
       "growth": { "strength": 6, "endurance": 3 },
       "hp": 1.66,
       "weaponDamage": 1.87,
-      "trait": { "name": "Mury świata", "text": "+45% pancerza i +30% odporności na magię, a 70% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 20% obrażeń w napastnika. Póki stoi, cała drużyna dostaje o 20% mniej obrażeń.", "brief": "Bierze na siebie większość ciosów, a póki stoi, cała drużyna mniej obrywa.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.3, "intercept": 0.7, "thorns": 0.2, "aura": 0.2, "aggro": 3, "block": 0.05 } },
+      "trait": { "name": "Mury świata", "text": "+45% pancerza i +30% odporności na magię, a 70% ciosów wymierzonych w kogoś innego z drużyny przyjmuje na siebie. Z każdego przyjętego ciosu odbija 20% obrażeń w napastnika. Póki stoi, cała drużyna dostaje o 20% mniej obrażeń. Stwory częściej biją w Tarczę Świata niż w resztę drużyny, a 5% ciosów zatrzymuje tarcza.", "brief": "Bierze na siebie większość ciosów, a póki stoi, cała drużyna mniej obrywa.", "kind": "bulwark", "params": { "armor": 0.45, "resist": 0.3, "intercept": 0.7, "thorns": 0.2, "aura": 0.2, "aggro": 3, "block": 0.05 } },
       "skills": ["earth-wrath", "stronghold"]
     },
     {
@@ -988,7 +988,7 @@
       "growth": { "dexterity": 6, "perception": 3 },
       "hp": 1.55,
       "weaponDamage": 2.01,
-      "trait": { "name": "Siedem gwiazd", "text": "Krytyki zadają o 100% więcej, a siedem pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają i pomijają 25% pancerza, a krytyki 55%. Za każdego zabitego wroga odzyskuje 15% maks. HP.", "brief": "Strzały nigdy nie chybiają i przebijają pancerz, a krytyki jeszcze mocniej.", "kind": "coldBlood", "params": { "critDamage": 1, "sure": 7, "sureShots": true, "armorIgnore": 0.25, "critArmorIgnore": 0.4, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
+      "trait": { "name": "Siedem gwiazd", "text": "Krytyki zadają o 100% więcej, a siedem pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają i pomijają 25% pancerza, a krytyki 55%. Za każdego zabitego wroga odzyskuje 15% maks. HP. Celuje najpierw w najgroźniejszego wroga. Elitom, czempionom i poszukiwanym z listów gończych zadaje dwa razy więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw.", "brief": "Strzały nigdy nie chybiają i przebijają pancerz, a krytyki jeszcze mocniej.", "kind": "coldBlood", "params": { "critDamage": 1, "sure": 7, "sureShots": true, "armorIgnore": 0.25, "critArmorIgnore": 0.4, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
       "skills": ["comet", "constellation"]
     },
     {
@@ -1048,7 +1048,7 @@
       "growth": { "intellect": 6, "wisdom": 3 },
       "hp": 1.31,
       "weaponDamage": 1.5,
-      "trait": { "name": "Odwieczna zima", "text": "Wychłodzeni wrogowie zadają o 50% mniej obrażeń, a każdy ich ruch przepada z szansą 40%. Postać dostaje od mrozu o 50% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni, a na początku każdego swojego ruchu wychłodzony wróg marznie i traci 30% obrażeń zwykłego ciosu postaci.", "brief": "Od początku walki wrogowie słabiej biją, czasem zamarzają i co ruch tracą HP.", "kind": "winter", "params": { "weaken": 0.5, "resist": 0.5, "frostChills": true, "freeze": 0.4, "freezeLabel": "zamarznięty", "chillAll": true, "frostbite": 0.3, "willPierce": 0.9 } },
+      "trait": { "name": "Odwieczna zima", "text": "Wychłodzeni wrogowie zadają o 50% mniej obrażeń, a każdy ich ruch przepada z szansą 40%. Postać dostaje od mrozu o 50% mniej obrażeń, a każde zaklęcie mrozu wychładza trafionych do końca walki. Od pierwszego ruchu walki wszyscy wrogowie są wychłodzeni, a na początku każdego swojego ruchu wychłodzony wróg marznie i traci 30% obrażeń zwykłego ciosu postaci. Zamrożenia i wychłodzenia omijają 90% Woli wrogów.", "brief": "Od początku walki wrogowie słabiej biją, czasem zamarzają i co ruch tracą HP.", "kind": "winter", "params": { "weaken": 0.5, "resist": 0.5, "frostChills": true, "freeze": 0.4, "freezeLabel": "zamarznięty", "chillAll": true, "frostbite": 0.3, "willPierce": 0.9 } },
       "skills": ["great-frost", "winter-cloak"]
     },
     {
@@ -1080,7 +1080,7 @@
       "growth": { "wisdom": 6, "intellect": 3 },
       "hp": 1.55,
       "weaponDamage": 2.51,
-      "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 400% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum cztery razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.45, "reviveAll": true, "overheal": 0.4, "alone": 4, "aloneSmite": 4 } },
+      "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 45% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 400% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum cztery razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.45, "reviveAll": true, "overheal": 0.4, "alone": 4, "aloneSmite": 4 } },
       "skills": ["six-wings", "breath-of-life"]
     },
     {
@@ -1141,7 +1141,7 @@
       "statDamage": 1.81,
       "hp": 1.64,
       "weaponDamage": 0.48,
-      "trait": { "name": "Cesarstwo umarłych", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 100% więcej i trwa 4 ruchy dłużej. Gdy zatruty wróg padnie, jego trucizna przechodzi na innego wroga. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej czterech naraz.", "brief": "Gdy zatruty wróg padnie, jego trucizna przechodzi na innego wroga.", "kind": "toxins", "params": { "damage": 1, "ticks": 4, "raise": true, "raiseAll": true, "summons": 4, "raiseHp": 0.45, "raisePower": 1.39, "raiseName": "Upiór Nawii", "undying": true, "spread": true, "resist": 0.2 } },
+      "trait": { "name": "Cesarstwo umarłych", "text": "Raz na walkę przeżywa śmiertelny cios z 1 HP, a Zatrucie zadaje o 100% więcej i trwa 4 ruchy dłużej. Gdy zatruty wróg padnie, jego trucizna przechodzi na innego wroga. Każdy zabity wróg wstaje jako upiór Nawii i walczy po stronie postaci do końca walki, najwyżej czterech naraz. Postać dostaje od trucizny o 20% mniej obrażeń.", "brief": "Gdy zatruty wróg padnie, jego trucizna przechodzi na innego wroga.", "kind": "toxins", "params": { "damage": 1, "ticks": 4, "raise": true, "raiseAll": true, "summons": 4, "raiseHp": 0.45, "raisePower": 1.39, "raiseName": "Upiór Nawii", "undying": true, "spread": true, "resist": 0.2 } },
       "skills": ["eternal-legion", "pestilence"]
     },
     {
@@ -1383,7 +1383,7 @@
       "name": "Lustro many",
       "style": "obrona",
       "description": "Osłona nie tylko zatrzymuje ciosy. Oddaje ich część temu, kto je zadał.",
-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, zamienia {pool%} maks. many w osłonę, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Osłona odbija {reflect%} pochłoniętych obrażeń w napastnika.",
+      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, zamienia do {pool%} maks. many w osłonę, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Osłona odbija {reflect%} pochłoniętych obrażeń w napastnika.",
       "brief": "Raz na walkę, gdy robi się groźnie, zamienia manę w tarczę, która odbija część obrażeń.",
       "kind": "shield",
       "mana": 0,
@@ -1502,7 +1502,7 @@
       "name": "Znak śmierci",
       "style": "atak",
       "description": "Znak na skórze wroga liczy każdą ranę. Potem oddaje je naraz.",
-      "effect": "Naznacza wroga. Po {turns} swoich ruchach naznaczony dostaje jeszcze raz {echo%} obrażeń, które przyjął w tym czasie.",
+      "effect": "Naznacza wroga. Po {turns} ruchach postaci naznaczony dostaje jeszcze raz {echo%} obrażeń, które przyjął w tym czasie.",
       "brief": "Znak liczy rany jednego wroga, a po kilku ruchach zadaje mu jeszcze raz ich część.",
       "kind": "mark",
       "mana": 14,
@@ -1542,7 +1542,7 @@
       "name": "Taniec ostrzy",
       "style": "unik",
       "description": "Nocny Tancerz wiruje między ostrzami wrogów, a każdy chybiony cios kończy się jego kontrą.",
-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}: przez {hits} następnych ciosów wrogów unik rośnie o {dodge pp}. Każdy unik daje kontrę za {counter%} obrażeń i cięcie za {blades%} w losowego wroga.",
+      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}: przez {hits} następnych ciosów wrogów unik rośnie o {dodge pp}, najwyżej do 95%. Każdy unik daje kontrę za {counter%} obrażeń i cięcie za {blades%} w losowego wroga. Działa tylko na ciosy fizyczne.",
       "brief": "Raz na walkę, gdy robi się groźnie, unika ciosów, kontruje i tnie losowych wrogów.",
       "kind": "evade",
       "mana": 14,
@@ -1768,7 +1768,7 @@
       "name": "Lodowa zbroja",
       "style": "obrona",
       "description": "Pan Zimy okrywa się lodem. Kto w niego uderzy, czuje, jak drętwieją mu ręce.",
-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, zamienia {pool%} maks. many w lodową zbroję, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Kto uderzy w zbroję, zwalnia o {slow%}.",
+      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, zamienia do {pool%} maks. many w lodową zbroję, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Kto uderzy w zbroję, zwalnia o {slow%}.",
       "brief": "Raz na walkę, gdy zacznie obrywać, okrywa się lodową zbroją, która spowalnia napastników.",
       "kind": "shield",
       "mana": 0,
@@ -1877,7 +1877,7 @@
       "name": "Boska ochrona",
       "style": "obrona",
       "description": "Nad drużyną rozpościera się złota kopuła. Ciosy wrogów odbijają się od niej jak od skały.",
-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, cała drużyna dostaje osłonę, która zatrzymuje obrażenia równe {guard%} maks. HP każdego.",
+      "effect": "Raz na walkę, gdy HP samej postaci spadnie poniżej {below%}, cała drużyna dostaje osłonę, która zatrzymuje obrażenia równe {guard%} maks. HP każdego.",
       "brief": "Raz na walkę, gdy robi się groźnie, okrywa całą drużynę tarczą.",
       "kind": "shield",
       "mana": 20,
@@ -1917,7 +1917,7 @@
       "name": "Wskrzeszenie",
       "style": "trucizna",
       "description": "Z ziemi wstaje szkielet wojownik. Jego miecz pokrywa zielony jad.",
-      "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstaje szkielet wojownik. Staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks} ruchy cel traci po {dotPower%} obrażeń ciosu.",
+      "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstaje szkielet wojownik. Staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks} ruchy cel traci po {dotPower%} obrażeń ciosu. Naraz stoi tylko jeden szkielet.",
       "brief": "Na kilka ruchów wstaje szkielet wojownik: przyjmuje ciosy, bije i zatruwa wrogów.",
       "kind": "summon",
       "mana": 20,
@@ -1930,7 +1930,7 @@
       "name": "Klątwa rozkładu",
       "style": "trucizna",
       "description": "Nekromanta szepcze słowa, od których więdnie trawa. Wrogowie gniją za życia, a ich zbroje kruszeją.",
-      "effect": "Klątwa pada na wszystkich wrogów: przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów} każdy traci po {dotPower%} obrażeń ciosu postaci (Zatrucie), a jego pancerz słabnie co ruch o {decay%}.",
+      "effect": "Klątwa pada na wszystkich wrogów: przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów} każdy traci po {dotPower%} obrażeń ciosu postaci (Zatrucie), a jego pancerz słabnie co ruch o {decay%}. Stracony pancerz nie wraca do końca walki.",
       "brief": "Klątwa zatruwa wszystkich wrogów i co ruch osłabia ich pancerz.",
       "kind": "sweep",
       "mana": 16,
@@ -1957,7 +1957,7 @@
       "name": "Cień-sobowtór",
       "style": "atak",
       "description": "Cień Widma odrywa się od ziemi i staje obok niego. Powtarza każdy jego ruch jak odbicie w czarnej wodzie.",
-      "effect": "Przywołuje cień postaci na {turns|swój ruch|swoje ruchy|swoich ruchów}. Cień powtarza każdy jej cios w ten sam cel za {power%} obrażeń.",
+      "effect": "Przywołuje cień postaci na {turns|swój ruch|swoje ruchy|swoich ruchów}. Cień powtarza każdy jej cios w ten sam cel za {power%} obrażeń tego ciosu.",
       "brief": "Na kilka ruchów przywołuje własny cień, który powtarza każdy cios.",
       "kind": "stance",
       "mana": 16,
@@ -2145,7 +2145,7 @@
       "name": "Tarcza żywiołów",
       "style": "obrona",
       "description": "Wokół Awatara krążą ogień, lód i błyskawica. Kto po niego sięgnie, poczuje któryś z nich.",
-      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, zamienia {pool%} maks. many w tarczę żywiołów, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Kto w nią uderzy, ten płonie (Oparzenie: przez {burnTicks|ruch|ruchy|ruchów} traci po {burn%} obrażeń ciosu postaci), zwalnia o {frost%} albo z szansą {shock%} traci najbliższy ruch.",
+      "effect": "Raz na walkę, gdy HP spadnie poniżej {below%}, zamienia do {pool%} maks. many w tarczę żywiołów, która zatrzymuje obrażenia równe {ratio%} wziętej many, najwyżej {most%} maks. HP. Kto w nią uderzy, ten płonie (Oparzenie: przez {burnTicks|ruch|ruchy|ruchów} traci po {burn%} obrażeń ciosu postaci), zwalnia o {frost%} albo z szansą {shock%} traci najbliższy ruch.",
       "brief": "Raz na walkę, gdy zacznie obrywać, okrywa się tarczą, która parzy, spowalnia albo poraża.",
       "kind": "shield",
       "mana": 0,
@@ -2323,7 +2323,7 @@
       "name": "Armia umarłych",
       "style": "trucizna",
       "description": "Z ziemi wstaje szkieletowy rycerz w zardzewiałej zbroi. Jego miecz ocieka zielonym jadem.",
-      "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstaje szkieletowy rycerz. Staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks|ruch|ruchy|ruchów} cel traci po {dotPower%} obrażeń ciosu.",
+      "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstaje szkieletowy rycerz. Staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks|ruch|ruchy|ruchów} cel traci po {dotPower%} obrażeń ciosu. Naraz stoi tylko jeden szkielet.",
       "brief": "Na kilka ruchów wstaje szkieletowy rycerz: przyjmuje ciosy, mocno bije i zatruwa wrogów.",
       "kind": "summon",
       "mana": 22,
@@ -2650,7 +2650,7 @@
       "name": "Dzień gniewu",
       "style": "atak",
       "description": "Niebo wydaje wyrok. Gdy jeden grzesznik padnie, sąd idzie dalej.",
-      "effect": "Wyrok sakrum za {power%} obrażeń we wroga, któremu zostało mniej niż {below%} HP. Duchy i demony dostają o {familyBonus%} więcej. Gdy cel padnie, wyrok spada na następnego wroga za {onKill%} obrażeń. Jedynego wroga wyrok trafia przy każdym jego HP.",
+      "effect": "Wyrok sakrum za {power%} obrażeń we wroga, któremu zostało mniej niż {below%} HP. Duchy i demony dostają o {familyBonus%} więcej. Gdy cel padnie, wyrok spada na następnego wroga za {onKill%} obrażeń wyroku. Jedynego wroga wyrok trafia przy każdym jego HP.",
       "brief": "Mocny wyrok sakrum spada na rannego albo jedynego wroga, a gdy ten padnie, na kolejnego.",
       "kind": "strike",
       "mana": 20,
@@ -2731,7 +2731,7 @@
       "name": "Legion Nawii",
       "style": "trucizna",
       "description": "Ziemia pęka i wypełzają z niej upiory Nawii, które dawno zapomniały, jak się umiera.",
-      "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstają dwa upiory Nawii. Każdy staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks|ruch|ruchy|ruchów} cel traci po {dotPower%} obrażeń ciosu.",
+      "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstają dwa upiory Nawii. Każdy staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks|ruch|ruchy|ruchów} cel traci po {dotPower%} obrażeń ciosu. Naraz stoją najwyżej trzy upiory.",
       "brief": "Na kilka ruchów wstają dwa upiory Nawii: przyjmują ciosy, biją i zatruwają wrogów.",
       "kind": "summon",
       "mana": 24,
@@ -2744,7 +2744,7 @@
       "name": "Mgła Nawii",
       "style": "grupa",
       "description": "Z ziemi wypełza zielona mgła zaświatów. Kto nią odetchnie, oddaje życie władcy Nawii.",
-      "effect": "Zielona mgła zaświatów: wszyscy wrogowie dostają {power%} obrażeń od trucizny i są zatruci przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń. Postać leczy się o {drain%} zadanych obrażeń.",
+      "effect": "Zielona mgła zaświatów: wszyscy wrogowie dostają {power%} obrażeń od trucizny i są zatruci przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń. Postać leczy się o {drain%} zadanych obrażeń, najwyżej o {most%} maks. HP naraz.",
       "brief": "Zielona mgła rani i zatruwa wszystkich wrogów oraz wysysa z nich życie.",
       "kind": "sweep",
       "mana": 20,
@@ -3058,7 +3058,7 @@
       "name": "Ognisty miecz",
       "style": "atak",
       "description": "Miecz z białego ognia spada jak wyrok z nieba. Gdy jeden grzesznik padnie, ogień szuka następnego, aż nikt nie zostanie.",
-      "effect": "Wyrok sakrum za {power%} obrażeń we wroga, któremu zostało mniej niż {below%} HP. Duchy i demony dostają o {familyBonus%} więcej. Gdy cel padnie, wyrok spada na następnego wroga za {onKill%} obrażeń, i tak dalej, dopóki kolejni padają. Jedynego wroga wyrok trafia przy każdym jego HP.",
+      "effect": "Wyrok sakrum za {power%} obrażeń we wroga, któremu zostało mniej niż {below%} HP. Duchy i demony dostają o {familyBonus%} więcej. Gdy cel padnie, wyrok spada na następnego wroga za {onKill%} obrażeń wyroku, i tak dalej, dopóki kolejni padają. Jedynego wroga wyrok trafia przy każdym jego HP.",
       "brief": "Mocny wyrok sakrum spada na rannego albo jedynego wroga, a potem na kolejnych, póki padają.",
       "kind": "strike",
       "mana": 22,
@@ -3124,7 +3124,7 @@
       "name": "Lament dusz",
       "style": "grupa",
       "description": "Zebrane dusze krzyczą naraz i uderzają we wszystkich wrogów. Im więcej ich zebrano, tym straszniejszy ten lament.",
-      "effect": "Zebrane dusze uderzają naraz w każdego wroga za {power%} obrażeń i jeszcze {perSoul%} za każdą duszę zebraną w tej walce. Postać leczy się o {drain%} zadanych obrażeń.",
+      "effect": "Zebrane dusze uderzają naraz w każdego wroga za {power%} obrażeń i jeszcze {perSoul%} za każdą duszę zebraną w tej walce. Postać leczy się o {drain%} zadanych obrażeń, najwyżej o {most%} maks. HP naraz.",
       "brief": "Zebrane dusze uderzają we wszystkich wrogów, tym mocniej, im ich więcej, i wysysają życie.",
       "kind": "sweep",
       "mana": 22,
@@ -3138,7 +3138,7 @@
       "name": "Wieczny legion",
       "style": "trucizna",
       "description": "Rycerze Nawii nie pamiętają, jak się umiera. Ścięci, wstają znowu, dopóki Cesarz ich potrzebuje.",
-      "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstają dwaj upiorni rycerze. Każdy staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks|ruch|ruchy|ruchów} cel traci po {dotPower%} obrażeń ciosu. Ilekroć rycerz padnie, w najbliższym ruchu postaci wstaje znowu z {returns%} swojego HP.",
+      "effect": "Na {turns|swój ruch|swoje ruchy|swoich ruchów} wstają dwaj upiorni rycerze. Każdy staje przed postacią z {hp%} jej maks. HP i przyjmuje ciosy wrogów. Co ruch bije losowego wroga za {power%} obrażeń i zatruwa go: przez {dotTicks|ruch|ruchy|ruchów} cel traci po {dotPower%} obrażeń ciosu. Ilekroć rycerz padnie, w najbliższym ruchu postaci wstaje znowu z {returns%} swojego HP. Naraz stoi najwyżej czterech umarłych.",
       "brief": "Wstają dwaj upiorni rycerze: przyjmują ciosy, biją i zatruwają wrogów, a gdy padną, wracają.",
       "kind": "summon",
       "mana": 26,
@@ -3151,7 +3151,7 @@
       "name": "Pomór",
       "style": "trucizna",
       "description": "Z Nawii wieje zaraza, przed którą nie ma ucieczki. Kto ją złapie, słabnie z każdym oddechem.",
-      "effect": "Zaraza z Nawii spada na wszystkich wrogów: każdy dostaje {power%} obrażeń od trucizny i jest zatruty przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń zarazy, a zatruty zadaje o {weaken%} mniej obrażeń. Postać leczy się o {drain%} zadanych obrażeń.",
+      "effect": "Zaraza z Nawii spada na wszystkich wrogów: każdy dostaje {power%} obrażeń od trucizny i jest zatruty przez {dotTicks|swój ruch|swoje ruchy|swoich ruchów}, tracąc po {dotPower%} obrażeń zarazy, a zatruty zadaje o {weaken%} mniej obrażeń. Postać leczy się o {drain%} zadanych obrażeń, najwyżej o {most%} maks. HP naraz.",
       "brief": "Zaraza rani i zatruwa wszystkich wrogów, osłabia ich ciosy i wysysa z nich życie.",
       "kind": "sweep",
       "mana": 22,

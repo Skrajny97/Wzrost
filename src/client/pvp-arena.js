@@ -72,6 +72,11 @@ const pagesOf = (view) => ['fights', view.teams && 'teams', view.cards && 'cards
 export const say = (text, values = {}) =>
   text.replace(/\{(\w+)\}/g, (whole, key) => (Object.hasOwn(values, key) ? (typeof values[key] === 'number' ? formatNumber(values[key]) : values[key]) : whole));
 
+// How much weaker blows are in the Arena's fights than on explorations at the
+// character's level (the duel's tempo), as the rules tell it; nothing where
+// they are as strong.
+export const weakerThere = ({ texts, numbers }) => (numbers.tempo > 1 ? say(texts.weaker, { tempo: formatDecimal(numbers.tempo) }) : '');
+
 // A rating's move with its sign: "+16", "−9", "0".
 export const signed = (change) => (change > 0 ? `+${formatNumber(change)}` : change < 0 ? `−${formatNumber(-change)}` : '0');
 
@@ -741,7 +746,7 @@ export function mountPvpArena(holder, place = null, { at = null, open = () => {}
       defencesCard(),
       rivalsPart(),
       howItWorks(null, [
-        say(texts.rules, { perDay: numbers.perDay, tempo: formatDecimal(numbers.tempo), fadeFrom: numbers.fadeFrom, fadeEnd: numbers.fadeEnd, reflect: numbers.reflect, moves: numbers.moves, summonLess: numbers.summonLess }),
+        say(texts.rules, { perDay: numbers.perDay, weaker: weakerThere(view), fadeFrom: numbers.fadeFrom, fadeEnd: numbers.fadeEnd, reflect: numbers.reflect, moves: numbers.moves, summonLess: numbers.summonLess }),
         say(texts.rerollRule, { rerolls: numbers.rerolls }),
         say(texts.ratingRules, { start: numbers.start, share: numbers.share }),
       ]),
