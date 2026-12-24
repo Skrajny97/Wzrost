@@ -89,10 +89,12 @@ describe("the Arena's rules", () => {
   });
 
   test('both sides fight with exactly what is on their cards, their HP too, every blow weaker by the tempo of their average level, without potions or companions (1495 A, #469)', () => {
-    const attacker = fighter('cleric', 40, 'Ala');
-    const defender = fighter('shadow', 60, 'Bolek');
+    // (Up to the 75th level every blow strikes whole, 24.12.2026.)
+    const attacker = fighter('cleric', 140, 'Ala');
+    const defender = fighter('shadow', 160, 'Bolek');
     const duel = arenaDuel({ attacker, defender, seed: 'hp' }, content);
-    const tempo = duelTempo(40, 60, content);
+    const tempo = duelTempo(140, 160, content);
+    assert.ok(tempo > 1);
     assert.equal(duel.tempo, tempo);
     for (const [view, one] of [
       [duel.fight.allies[0], attacker],
@@ -330,19 +332,15 @@ describe("the Arena's rules", () => {
     // Over every form of every class (`paths`): the tempo was set for all
     // of them together, and some pairs go faster (the main paths' duels at
     // level 300 and up take 17 moves).
-    // Since the statistics of 22.12.2026 these players, who have no
-    // professions, stand longer than 40 moves and the judge ends more than a
-    // fifth from the 100th level: what each level takes now. The players'
-    // own characters fight about as long as before, and the judge ends 60,
-    // 52, 43 and 42% of their duels by stage (58, 47, 38 and 46% before;
-    // tools/equal-gear.mjs).
-    const LONGER = { 100: [52, 0.312], 200: [46, 0.302], 300: [45, 0.292], 500: [57, 0.391] };
+    // Since 24.12.2026 the tempo is set by the players' own characters
+    // (tools/equal-gear.mjs), whose middle duel takes 30 to 40 moves at every
+    // stage, and the judge ends 2 to 9 of 100 (31 to 59 before); these
+    // players, with less HP to their blows, take 21 to 34.
     for (const level of [25, 100, 200, 300, 500]) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
-      const [moves, judged] = LONGER[level] ?? [40, 0.2];
-      assert.ok(result.median >= 22 && result.median <= moves, `level ${level}: median ${result.median} moves`);
-      assert.ok(result.limits <= judged, `level ${level}: the judge ended ${result.limits}`);
-      assert.ok(result.short <= 0.05, `level ${level}: ${result.short} ended in a few moves`);
+      assert.ok(result.median >= 20 && result.median <= 40, `level ${level}: median ${result.median} moves`);
+      assert.ok(result.limits <= 0.15, `level ${level}: the judge ended ${result.limits}`);
+      assert.ok(result.short <= 0.08, `level ${level}: ${result.short} ended in a few moves`);
     }
   });
 
@@ -421,10 +419,11 @@ describe("the Arena's rules", () => {
     // mattering, not the forms' balance (above), so the least is 80% at 200
     // and 65% from 300. Since 22.12.2026 a part of the HP comes from the
     // level itself, so a rarity of the whole gear tells less at 50 and 100
-    // (89% and 83%; 90% and 85% before) and more from 300 (76–80%).
+    // (82% and 84% since 24.12.2026; 90% and 85% before) and more from 300
+    // (76–80%).
     for (const [level, least] of [
-      [50, 0.885],
-      [100, 0.825],
+      [50, 0.8],
+      [100, 0.82],
       [200, 0.8],
       [300, 0.65],
       [400, 0.65],

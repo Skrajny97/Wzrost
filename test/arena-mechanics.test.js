@@ -98,8 +98,11 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // healing from the HP of the fight, every 12th. Since 22.12.2026 the
     // statistics work anew and every form is evened out with them on the
     // players' own characters (DECISIONS.md, „Balans wszystkich form”), so
-    // these are that balance's numbers, and the Archanioł's heal comes every
-    // 18th move.
+    // these are that balance's numbers. Gniew ziemi and the bleeding of the
+    // two hurricanes grew once more on 24.12.2026, so that at an evolution
+    // they are stronger than what they grew out of
+    // (test/evolution-ladder.test.js), and the Archanioł's heal comes every
+    // 5th move and gives less back.
     const numbers = [
       ['thunder-orb', 'power', [0.31, 0.61]],
       ['sky-thunder', 'single', [2.74, 4.05]],
@@ -110,10 +113,10 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
       ['pillar-of-light', 'single', [12.8, 19.7]],
       ['mountain-wrath', 'single', [7.35, 11.35]],
       ['mountain-wrath', 'armorIgnore', [0.6, 0.8]],
-      ['earth-wrath', 'single', [10.6, 11.6]],
+      ['earth-wrath', 'single', [10.1, 11.9]],
       ['earth-wrath', 'armorIgnore', 1],
-      ['glory-hurricane', 'dotPower', [0.29, 0.35]],
-      ['gods-hurricane', 'dotPower', [0.32, 0.42]],
+      ['glory-hurricane', 'dotPower', [0.38, 0.46]],
+      ['gods-hurricane', 'dotPower', [0.42, 0.51]],
       ['last-harvest', 'power', [15.5, 24.2]],
       ['oak-of-ages', 'root', [0.2061, 0.3187]],
       ['blade-storm', 'power', [1.42, 1.75]],
@@ -121,7 +124,7 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     ];
     for (const [id, key, value] of numbers) assert.deepEqual(skill(id).params[key], value, `${id} ${key}`);
     for (const id of ['final-verdict', 'last-judgment', 'day-of-wrath', 'fiery-sword']) assert.equal(skill(id).params.loneAny, true, id);
-    assert.deepEqual(['harpoon', 'soul-harvest', 'last-harvest', 'divine-healing'].map((id) => skill(id).cooldown), [4, 2, 2, 18]);
+    assert.deepEqual(['harpoon', 'soul-harvest', 'last-harvest', 'divine-healing'].map((id) => skill(id).cooldown), [4, 2, 2, 5]);
     assert.equal(skill('divine-healing').once, undefined);
     assert.equal(content.evolutionsById.thunderer.trait.params.slow, 0.2);
     // Since 23.12.2026 Mądrość strengthens the summons of the whole line one

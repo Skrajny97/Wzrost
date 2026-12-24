@@ -90,9 +90,9 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     const calls = callsOf(events, 'a0', 'army-of-dead');
     const falls = fallsOf(events, 'a0', 'army-of-dead');
     // Called on the Licz's first move and again on every 10th move after it.
-    // (How many times depends on how long this duel lasts: three since the
-    // review of all forms, 22.12.2026, four before it.)
-    assert.ok(calls.length >= 3, `${calls.length} calls`);
+    // (How many times depends on how long this duel lasts: twice since the
+    // duels are about half as long, 24.12.2026.)
+    assert.ok(calls.length >= 2, `${calls.length} calls`);
     assert.deepEqual(
       calls.map((call) => times.indexOf(call.t)),
       calls.map((_, index) => army.cooldown * index),
@@ -117,10 +117,10 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     // falls at the rival's first blow, as in 7 of 12 such duels.
     const blows = events.filter((event) => event.kind === 'summon' && event.state === 'hit' && event.target === 'a0' && event.t <= falls[0].t);
     assert.ok(blows.length >= 1, `${blows.length} blows`);
-    // Each call costs mana, and a duel this long spends most of it.
+    // Each call costs mana, and the duel spends it.
     const start = duel.fight.allies[0].mana;
     assert.ok(start - calls[0].mana.a0 > 0);
-    assert.ok(calls.at(-1).mana.a0 < start / 2, JSON.stringify({ start, left: calls.at(-1).mana.a0 }));
+    assert.ok(calls.at(-1).mana.a0 < 0.8 * start, JSON.stringify({ start, left: calls.at(-1).mana.a0 }));
   });
 
   test('in every duel, attacking and defending, the Licz calls its knight on its moves 0, 10, 20… while its mana lasts, and never while it stands', () => {

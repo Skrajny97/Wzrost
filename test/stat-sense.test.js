@@ -153,7 +153,9 @@ describe("the class's own statistics give the most", () => {
         const gain = worth(player);
         const main = gain[mainOf(player)];
         for (const stat of Object.keys(gain).filter((one) => !own.includes(one))) {
-          assert.ok(gain[stat] <= (level < 25 ? 1 : 0.7) * main, `${nameOf(player)}: ${stat} gives ${(100 * gain[stat]).toFixed(1)}%, ${mainOf(player)} ${(100 * main).toFixed(1)}%`);
+          // (Wola gives every class 2 Odporność na magię a point: the author's
+          // choice, 1640 D. For a Łucznik that is a little more.)
+          assert.ok(gain[stat] <= (level < 25 ? 1 : stat === 'will' ? 0.8 : 0.7) * main, `${nameOf(player)}: ${stat} gives ${(100 * gain[stat]).toFixed(1)}%, ${mainOf(player)} ${(100 * main).toFixed(1)}%`);
           assert.ok(gain[stat] >= 0, `${nameOf(player)}: ${stat}`);
         }
       }
@@ -250,14 +252,17 @@ describe('on the characters as they are, a point gives what the game says', () =
       const [mine, life, other] = [gain[main], gain.vitality, gain[second]];
       // On the first levels the weapon gives most of a blow, so a point of
       // Witalność is worth more there than one of the main statistic.
-      assert.ok(life <= (level < 10 ? 1.7 : 1.45) * mine && life >= 0.55 * mine, `${name}: Witalność ${(life / mine).toFixed(2)} of the main one`);
+      // The Tarcza many of an Arkanista holds as much as its mana, up to a
+      // share of its HP: below that share a point of Mądrość raises it and one
+      // of Witalność does not, so the two are weighed together.
+      assert.ok(life <= (level < 10 ? 1.7 : 1.45) * mine && life >= 0.4 * mine && (life + other) / 2 >= 0.5 * mine, `${name}: Witalność ${(life / mine).toFixed(2)} of the main one, ${second} ${(other / mine).toFixed(2)}`);
       assert.ok(other <= 1.2 * Math.max(mine, life) && other >= 0.38 * mine, `${name}: ${second} ${(other / mine).toFixed(2)} of the main one`);
     }
   });
 
-  test('no other statistic is worth more than two thirds of the main one', () => {
+  test('no other statistic is worth more than two thirds of the main one, Wola of a Łucznik three quarters', () => {
     for (const { name, gain, main, own } of usual) {
-      for (const stat of Object.keys(gain).filter((one) => !own.includes(one))) assert.ok(gain[stat] <= 0.67 * gain[main], `${name}: ${stat} ${(gain[stat] / gain[main]).toFixed(2)} of the main one`);
+      for (const stat of Object.keys(gain).filter((one) => !own.includes(one))) assert.ok(gain[stat] <= (stat === 'will' ? 0.76 : 0.67) * gain[main], `${name}: ${stat} ${(gain[stat] / gain[main]).toFixed(2)} of the main one`);
     }
   });
 
@@ -408,34 +413,59 @@ describe('nothing goes over the whole and nothing falls', () => {
   // before (at worst 2.6% of a blow a level); this only may not be noticed.
   // Till the 50th level the weapon's part of a blow gives way to the
   // statistic's, so there a blow waits for the level's points.
-  test('a new level lowers nothing: the HP never, the blow and the speed by less than anyone sees once its points are given', () => {
-    const fine = (() => {
-      const raw = loadData();
-      for (const cls of raw.classes) cls.statDamage = cls.statDamage.map(([level, points]) => [level, points * 1000]);
-      return buildContent(raw);
-    })();
-    const pace = Array.from({ length: 101 }, (_, step) => typicalCharacter('mage', Math.max(1, step * 5), content).character.classLevel);
-    const classLevelAt = (level) => {
-      const step = Math.min(99, Math.floor(level / 5));
-      return Math.round(pace[step] + ((pace[step + 1] - pace[step]) * (level - step * 5)) / 5);
+  // The same character in the same gear, some levels later: its card with
+  // the points given by the game's advice, or with those it had (`points`).
+  // (A blow in thousandths, so that its rounding hides nothing.)
+  const fine = (() => {
+    const raw = loadData();
+    for (const cls of raw.classes) cls.statDamage = cls.statDamage.map(([level, points]) => [level, points * 1000]);
+    return buildContent(raw);
+  })();
+  const pace = Array.from({ length: 101 }, (_, step) => typicalCharacter('mage', Math.max(1, step * 5), content).character.classLevel);
+  const classLevelAt = (level) => {
+    const step = Math.min(99, Math.floor(level / 5));
+    return Math.round(pace[step] + ((pace[step + 1] - pace[step]) * (level - step * 5)) / 5);
+  };
+  const laterOf = (player) => {
+    const equipped = player.equipped.map((item) => (item.damage ? { ...item, damage: { min: item.damage.min * 1000, max: item.damage.max * 1000 } } : item));
+    return (level, points) => {
+      const character = { ...player.character, level, classLevel: Math.max(player.character.classLevel, classLevelAt(level)), points: {} };
+      character.points = points ?? autoDistribute(character, content);
+      return { points: character.points, ...combatValues(character, equipped, fine) };
     };
-    for (let from = 20; from < 500; from += from < 60 ? 5 : 20) {
+  };
+
+  test('a new level lowers nothing: the HP never, the blow and the speed by less than anyone sees once its points are given', () => {
+    for (let from = 1; from < 500; from += from < 60 ? 5 : 20) {
       for (const player of players(Math.max(2, from))) {
-        const equipped = player.equipped.map((item) => (item.damage ? { ...item, damage: { min: item.damage.min * 1000, max: item.damage.max * 1000 } } : item));
-        const as = (level, points) => {
-          const character = { ...player.character, level, classLevel: Math.max(player.character.classLevel, classLevelAt(level)), points: {} };
-          character.points = points ?? autoDistribute(character, content);
-          return { points: character.points, ...combatValues(character, equipped, fine) };
-        };
+        const as = laterOf(player);
         for (let level = from; level < Math.min(500, from + (from < 60 ? 5 : 20)); level += from < 60 ? 1 : 5) {
           const now = as(level);
           const [given, waiting] = [as(level + 1), as(level + 1, now.points)];
           const name = `${nameOf(player)} at ${level}`;
           assert.ok(given.maxHp >= now.maxHp && waiting.maxHp >= now.maxHp, `${name}: HP`);
-          assert.ok(given.damage >= now.damage * (level < 50 ? 0.985 : 0.995), `${name}: the blow ${(100 * (given.damage / now.damage - 1)).toFixed(2)}%`);
-          assert.ok(waiting.damage >= now.damage * (level < 100 ? 0.98 : 0.993), `${name}: the blow before the points ${(100 * (waiting.damage / now.damage - 1)).toFixed(2)}%`);
+          assert.ok(given.damage >= now.damage * 0.994, `${name}: the blow ${(100 * (given.damage / now.damage - 1)).toFixed(2)}%`);
+          // (On the first levels the scale of the level grows faster than
+          // the numbers, as it always did; the points give it back.)
+          if (level >= 20) assert.ok(waiting.damage >= now.damage * (level < 50 ? 0.984 : 0.992), `${name}: the blow before the points ${(100 * (waiting.damage / now.damage - 1)).toFixed(2)}%`);
           assert.ok(given.speed >= now.speed * 0.995, `${name}: the speed`);
         }
+      }
+    }
+  });
+
+  // „I gain levels and hit more weakly”: in the same gear a blow may fall
+  // by 5% over 45 levels at most, by no more than in the game before
+  // 24.12.2026 where that was less, and 3% needs no mending. That game lost
+  // 8% between the 300th and the 400th level for a Mag and a Kleryk, up to 4%
+  // for a Wojownik and a Cień.
+  test('the same character in the same gear strikes hardly any weaker 45 levels later', () => {
+    const most = (classId, level) => (level < 285 || level >= 400 ? 0.03 : { mage: 0.05, cleric: 0.05, shadow: 0.038, warrior: 0.035 }[classId] ?? 0.03);
+    for (let level = 50; level <= 455; level += 9) {
+      for (const player of players(level)) {
+        const as = laterOf(player);
+        const change = as(level + 45).damage / as(level).damage - 1;
+        assert.ok(change >= -most(player.character.classId, level) - 0.003, `${nameOf(player)} from ${level}: the blow ${(100 * change).toFixed(1)}%`);
       }
     }
   });

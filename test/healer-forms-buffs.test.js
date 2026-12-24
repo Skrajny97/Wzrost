@@ -81,13 +81,12 @@ describe('the healers’ forms stronger than their previous forms (#536)', () =>
     assert.ok(healed.has('a1'), [...healed].join(','));
   });
 
-  test('Aura życia: once a fight a fallen member of the party rises with its share of max HP, no less than by the Uzdrowiciel’s Cud and under half', () => {
+  test('Aura życia: once a fight a fallen member of the party rises with its share of max HP, less than by the Uzdrowiciel’s Cud (3006 A)', () => {
     const aura = content.skillsById['life-aura'].params;
     const cud = content.skillsById.miracle.params;
-    // (Until 23.12.2026 less: the first form's Cud gave back up to 90%.)
-    assert.ok(aura.miracle[0] >= cud.hp[0] && aura.miracle[1] >= cud.hp[1] && aura.miracle[1] < 0.5, `${aura.miracle} vs ${cud.hp}`);
+    assert.ok(aura.miracle.every((share, end) => share > 0 && share < cud.hp[end]), `${aura.miracle} vs ${cud.hp}`);
     const healer = () => form('miracle-worker', { only: ['life-aura'], classLevel: 195, level: 165, skillLevel: 100 });
-    const friend = () => form('horde-slayer', { id: 'a1', hpShare: 0.01, classLevel: 195, level: 165 });
+    const friend = () => form('horde-slayer', { id: 'a1', hpShare: 0.001, classLevel: 195, level: 165 });
     const results = Array.from({ length: 8 }, (_, seed) => fight(`aura-cud:${seed}`, [healer(), friend()], [sturdy('boar', 'e0', 163), sturdy('wolf', 'e1', 163)]));
     const rescued = results.find((result) => result.events.some((event) => event.kind === 'heal' && event.skill === 'life-aura' && event.target === 'a1' && /wstaje z \d+ HP/.test(event.text ?? '')));
     assert.ok(rescued, 'a rescue');

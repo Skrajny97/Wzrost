@@ -172,7 +172,9 @@ describe('the second evolution in the engine', () => {
     const druid = { classId: 'mage', level: 80, classLevel: 120, points: {}, skills: {}, evolution: 'druid' };
     const perLevel = perClassLevelOf(druid, content);
     assert.equal(Math.round(perLevel.mana * 120), 3 * 50 + 4 * 50 + 5 * 20);
-    assert.equal(Math.round(perLevel.hp * 120), 3 * 50 + 3 * 50 + 4 * 20);
+    // (Every class has 5 or less a class level since 24.12.2026, this line one
+    // more with each evolution, as before.)
+    assert.equal(Math.round(perLevel.hp * 120), 5 * 50 + 5 * 50 + 6 * 20);
     // A form without its own HP and mana takes those before it.
     assert.deepEqual(perClassLevelOf({ ...druid, evolution: 'winter-lord' }, content), content.classesById.mage.perClassLevel);
     assert.equal(Math.round(perClassLevelOf({ ...druid, classLevel: 100 }, content).mana * 100), 3 * 50 + 4 * 50);
@@ -568,7 +570,9 @@ describe('the second forms in fights', () => {
         if (event.blocked) blocked += 1;
       }
     }
-    assert.ok(blocked / blows > 0.04 && blocked / blows < 0.2, `${blocked} / ${blows}`);
+    // As often as its trait says (a chance of 5% since 22.12.2026).
+    const share = content.evolutionsById.bastion.trait.params.block;
+    assert.ok(Math.abs(blocked / blows - share) < 0.03, `${blocked} / ${blows}, ${share}`);
     for (let seed = 0; seed < 5; seed++) {
       const shots = blowsOf(fight(`sokole-oko:${seed}`, [form('marksman', { only: [] })], [sturdy('boar', 88, 'e0')]), 'a0');
       assert.deepEqual(shots.slice(0, 2).map((event) => event.kind), ['crit', 'crit']);

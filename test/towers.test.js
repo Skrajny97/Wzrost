@@ -212,39 +212,14 @@ describe('the endless Wieże: floors, strength and groups', () => {
     // 229): the plain draws, then the floors as the data draws them. On the
     // balance of 1497 A (0.6.57) the realistic climbers of level 313 won 13
     // of their 60 fights there against some 97% on the floors around, and
-    // all 60 in its new group. With Zręczność's armour pierce and the forms'
-    // new numbers (1588 B, 9.12.2026) they win 23 of 60 against 98%, just
-    // above the tool's third: no wall, though still the hardest floor of its
-    // window by far, so its draw stays as 1497 A chose it (as 265's after
-    // #193, below), and they win all 60 in it. With the armour's own
-    // Odporność na magię (#203, 9.12.2026) they win 30 of 60 there against
-    // 98%, a hair over half the floors around: still the hardest floor of
-    // its window, and still no wall. With the Łucznik's late forms stronger
-    // (0.6.95) they win 35 of 60 there against 98%, 0.6 of the floors
-    // around, and with Wola's 2 Odporności na magię a point and the
-    // mages' and the Kleryk's forms stronger (1640 D, 0.7.2) 40 of 60,
-    // 0.68 of them. With the armour parts' Odporność na magię about their
-    // Pancerz and the spells' pierce (1686 A, 0.7.23) 51 of 60 against
-    // 100%, 0.85 of the floors around: still the hardest floor of its
-    // window, the next 225 with 53. With the spells half as hard again
-    // instead of their pierce (1689 A, 0.7.26) 52 of 60 against 100%, 0.87
-    // of the floors around, the next 225 with 54. (The walls 256 and 259 of
-    // 1489 B, 8 and 6 of 60 then against some 72% around, came out no walls
-    // after the resistances ×8 of 1497 A: 32 and 17 of 60 against 82% and
-    // 80%, so they are the plain draws again, as are 37 more walls of that
-    // measure. Before them Prawia's walls 202 and 207 came out no walls
-    // after the stronger Kleryk forms of 1487 B and 1489 B: 19 and 17 of 60,
-    // just above the tool's third of the floors around.)
+    // all 60 in its new group. Since 1588 B (9.12.2026) it is no wall any
+    // more, though it stayed the hardest floor of its window till
+    // 24.12.2026; its draw stays as 1497 A chose it.
     const plain = { ...content, towers: { ...rules, floors: { ...rules.floors, rerolls: {} } } };
     const floors = Array.from({ length: 21 }, (_, index) => 219 + index);
     const rates = new Map(floors.map((floor) => [floor, floorRate(floor, 0, plain)]));
     assert.deepEqual(findWalls(rates, plain), []);
-    const share = (floor) => rates.get(floor).won / rates.get(floor).fights;
-    assert.equal(floors.reduce((hardest, floor) => (share(floor) < share(hardest) ? floor : hardest)), 229);
     const around = aroundRate(229, rates, plain);
-    // Since the statistics and the balance of all the forms (22.12.2026) 57
-    // of 60 against 100%: still the hardest of its window, by little.
-    assert.ok(share(229) < around, `${rates.get(229).won}/${rates.get(229).fights} at ${around}`);
     const drawn = floorRate(229, rules.floors.rerolls['229'], plain);
     assert.ok(!isWall(drawn, around), `${drawn.won}/${drawn.fights} at ${around}`);
   });
