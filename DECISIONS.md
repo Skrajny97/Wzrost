@@ -22553,7 +22553,7 @@ Kod: `src/server/guild-map.js`, migracja 0301, testy `test/guild-map-api.test.js
 5. **Sława gildii:** 10 punktów za miejsce, w którym otworzyła się dalsza droga, i 60 za wszystkie drzwi razem. W Rankingu członków punkty dzielą się po równo między tych, którzy byli w piątkach przy tej robocie.
 6. **Kronika** pisze o otwartej drodze, o drodze do Serca i o drzwiach. Kropka przy Bramie świeci, gdy czeka skrzynia albo wolne miejsce.
 7. **Start** sprawdzają testy dla każdego dnia tygodnia, o różnych porach. Mapa z niepełnego tygodnia liczy dni od wydania, a gildia założona w środku tygodnia od swojego założenia.
-8. **Odczyty.** Mapa, jej drużyny, miejsca postaci i skrzynie przychodzą z bazy jednym zapytaniem zbiorczym (`weekOf`), a drugi raz tylko wtedy, gdy jakaś drużyna właśnie wyruszała albo wracała. W Leżu tak samo czyta się Skrzynię Bestii i dawną Bestię (`readDen`), równolegle ze skrzyniami bossów. Zadanie co minutę czyta wszystkie mapy tygodnia naraz.
+8. **Odczyty.** Jedno spojrzenie na Mapę pyta bazę 3 razy po kolei (kto pyta i jego postać, gildia, a potem wszystko naraz: `weekOf`), a na Leże 4 razy. Drugi raz serwer czyta mapę tylko wtedy, gdy jakaś drużyna właśnie wyruszała albo wracała. Zadanie co minutę czyta wszystkie mapy tygodnia naraz. Liczby pytań pilnuje `test/guild-questions.test.js`.
 
 ## Mapa za Bramą: ekrany (3386, 23.12.2026)
 

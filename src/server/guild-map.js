@@ -569,15 +569,18 @@ export async function sitDown(context) {
     }
   }
   if (!sat) throw refused('raced');
-  await goIfNobodyLeft(db, sat, row, now);
+  const [last, page] = await Promise.all([withNobodyLeft(db, sat, row, now), mapPage(db, player, guild, now)]);
+  if (!last) return json({ ...page, sat: id }, 201);
+  await setOut(db, sat.map, last, now);
   return json({ ...(await mapPage(db, player, guild, now)), sat: id }, 201);
 }
 
-// The five the character has just sat down in sets out now when it is full
-// or when nobody is left who could still join it: no member of its band who
-// was in the game in the last activeDays days, has no seat of that kind
-// that day and is of an account not in it.
-async function goIfNobodyLeft(db, { map, band, door }, row, now) {
+// The five the character has just sat down in when it has nobody to wait
+// for, so it sets out now: no member of its band who was in the game in the
+// last activeDays days, has no seat of that kind that day and is of an
+// account not in it; else null. Full, it goes with whatever else is due
+// (weekOf).
+async function withNobodyLeft(db, { map, band, door }, row, now) {
   const [found, others] = await db.batch([
     db.prepare("SELECT f.* FROM guild_fives f JOIN guild_five_members s ON s.five_id = f.id WHERE s.character_id = ? AND s.day = ? AND s.door = ? AND f.state = 'waiting'").bind(row.id, today(now), Number(door)),
     db
@@ -588,9 +591,7 @@ async function goIfNobodyLeft(db, { map, band, door }, row, now) {
       )
       .bind(map.guild_id, now - rules().activeDays * DAY, today(now), Number(door), row.id),
   ]);
-  const five = found.results[0];
-  if (five && !others.results.some((one) => bandOf(one.class_level, map.bands) === band)) await setOut(db, map, five, now);
-  // Full, it goes with whatever else is due (weekOf).
+  return others.results.some((one) => bandOf(one.class_level, map.bands) === band) ? null : (found.results[0] ?? null);
 }
 
 const fiveAsked = async (context) => {

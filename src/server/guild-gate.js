@@ -270,14 +270,15 @@ function gateTexts() {
 
 // The week for the tab: every boss with its picture, day and state, its bar
 // once it came, whether its chest waits, and until it falls what that may
-// hold; the attacks left; and midnight. `chests` are all
-// the character may open (guild-expedition.js, chestView). Outside a guild
-// no bosses.
-export async function gateView(db, { row, guild, route, chests, now }) {
+// hold; the attacks left; and midnight. `chests`: a promise of all the
+// character may open (guild-expedition.js, chestView), asked beside the
+// week. A boss that stands goes with its row's `id`, for what waits on it
+// (gatePage). Outside a guild no bosses.
+export async function gateView(db, { row, guild, route, chests: asked, now }) {
   const texts = gateTexts();
   const perDay = rules().attacksPerDay;
-  if (!guild) return { gate: { bosses: [] }, expedition: null, attacks: { left: 0, perDay }, chests, texts };
-  const state = await gateState(db, { guild, row, route, now });
+  if (!guild) return { gate: { bosses: [] }, expedition: null, attacks: { left: 0, perDay }, chests: await asked, texts };
+  const [state, chests] = await Promise.all([gateState(db, { guild, row, route, now }), asked]);
   const waiting = new Set(chests.filter((chest) => chest.gate && chest.week === route.week).map((chest) => chest.boss));
   const bosses = JSON.parse(route.guardians).map((boss, index) => {
     const stage = index + 1;
@@ -291,6 +292,7 @@ export async function gateView(db, { row, guild, route, chests, now }) {
       land: content().areasById[boss.areaId]?.regionId ?? null,
       state: state.states[index],
       standing,
+      ...(standing && { id: came.id }),
       chest: waiting.has(stage),
       ...(came && { hp: came.hp, maxHp: came.max_hp, fallenAt: came.fallen_at, fallenBy: came.fallen_name ?? null }),
       ...(!(came && came.hp <= 0) && { prize: filled(texts.prizeLine, { prize: prize(stage, row) }) }),
@@ -324,11 +326,6 @@ export async function gateContribution(db, { row, guild, week }) {
     .filter((one) => one.name)
     .map((one) => ({ name: one.name, attacks: `${one.attacks} ${countedForm(one.attacks, words().attackForms)}`, own: one.character_id === row.id, damage: one.damage, share: total > 0 ? one.part / total : 0 }));
 }
-
-// The ids of a guild's bosses standing in a week, for the podcięcia waiting
-// on them (guild-expedition.js, gatePage).
-export const gateTargets = (db, guildId, week) =>
-  db.prepare(`SELECT g.id, g.stage - ${GATE_STAGE} AS stage FROM guild_expedition_guardians g JOIN guild_expeditions e ON e.id = g.expedition_id WHERE e.guild_id = ? AND e.week = ? AND g.hp > 0 AND g.stage > ${GATE_STAGE} ORDER BY g.stage`).bind(guildId, week);
 
 // One attack on the boss of `stage` standing before the Brama (else the
 // one waiting the longest): a fight at the character's own level, as hard
