@@ -19,6 +19,7 @@ import { fromBase64Url } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
 import { applicationNotices } from './guild-applications.js';
 import { rallyNotices } from './guild-rally.js';
+import { invasionNotices } from './invasions.js';
 import { waitingBehind } from './work-orders.js';
 import { accountLanguage } from './i18n.js';
 import { mentionNotices, privateNotices } from './mentions.js';
@@ -155,6 +156,11 @@ export async function sendNotifications(env, now) {
   // applications to the guilds (guild-applications.js).
   for (const [userId, notices] of [...(await mentionNotices(db, from, now)), ...(await privateNotices(db, from, now)), ...(await rallyNotices(db, from, now)), ...(await applicationNotices(db, from, now))]) {
     due.set(userId, [...(due.get(userId) ?? []), ...notices]);
+  }
+  // The last fights of Najazdy (invasions.js); the explorer's takes the
+  // place of the word that its exploration has ended, which has the same tag.
+  for (const [userId, notices] of await invasionNotices(db, from, now)) {
+    due.set(userId, [...(due.get(userId) ?? []).filter((one) => !notices.some((notice) => notice.tag === one.tag)), ...notices]);
   }
   const keys = await vapidKeys(db);
   // One signature for each push service in a run.

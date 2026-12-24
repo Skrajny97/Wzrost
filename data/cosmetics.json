@@ -139,6 +139,18 @@
       "effect": { "kind": "shine", "points": [[14, 22], [106, 22], [106, 146], [14, 146], [60, 30]] }
     },
     {
+      "id": "frame-rift",
+      "switch": "invasions",
+      "kind": "frame",
+      "name": "Ramka Szczeliny",
+      "description": "Czarny obsydian w pęknięciach, z kryształami w rogach i Szczeliną na górze. W pęknięciach płonie światło innego świata. Tylko w Najazdach, za Odłamki Szczeliny.",
+      "event": "invasions",
+      "art": "frame-rift",
+      "window": [25, 26, 94, 130],
+      "nameColor": "#8ff5ee",
+      "effect": { "kind": "rift", "points": [[12, 13], [107, 13], [107, 146], [12, 146]] }
+    },
+    {
       "id": "bg-spring",
       "kind": "background",
       "name": "Źródło Systemu",
@@ -289,6 +301,15 @@
       "art": "bies"
     },
     {
+      "id": "mount-rift",
+      "switch": "invasions",
+      "kind": "mountSkin",
+      "name": "Rumak ze Szczeliny",
+      "description": "Postać jedzie na czarnym rumaku w pęknięciach, w których płonie światło innego świata. Grzywa i ogon to żywe płomienie. Tylko w Najazdach, za Odłamki Szczeliny.",
+      "event": "invasions",
+      "art": "rift"
+    },
+    {
       "id": "aura-system",
       "kind": "aura",
       "name": "Aura Systemu",
@@ -369,6 +390,15 @@
       "description": "Wokół postaci krąży pięć świateł, jak latarnie drużyny w drodze. Tylko z piątej wielkiej skrzyni z mapy za Bramą.",
       "event": "guildMap",
       "aura": { "glow": "#e8a63c", "glow2": "#2f9c94", "spark": "#ffd98a", "sparks": "five" }
+    },
+    {
+      "id": "aura-rift",
+      "switch": "invasions",
+      "kind": "aura",
+      "name": "Aura Szczeliny",
+      "description": "Wokół postaci krążą świecące odłamki innego świata, a powietrze pęka od ich światła. Tylko w Najazdach, za Odłamki Szczeliny.",
+      "event": "invasions",
+      "aura": { "glow": "#9b4dff", "glow2": "#35e0d8", "spark": "#a8fff6", "spark2": "#c58bff", "sparks": "shards" }
     },
     {
       "id": "aura-sniezyca",

@@ -837,8 +837,9 @@ export const SPRITES = {
     // 1203), drawn in PixelLab, the author's choice. The help of Pomoc przy
     // budowach i pracy (1196 A and B). The Rdzeń's slot in the equipment
     // (1646, version 2, the author's pick). The chest in a niche of the
-    // Brama Wypraw (guild-gate.js).
-    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot', 'gate-chest', 'gate-nemesis-chest'],
+    // Brama Wypraw (guild-gate.js). The Odłamki Szczeliny and the Honor of
+    // Najazdy (invasions.js).
+    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot', 'gate-chest', 'gate-nemesis-chest', 'rift-shard', 'rift-honor'],
   },
   // The menu's tabs: the bottom bar, the Postać's own tabs and the
   // computer's menu (1648 D, "Złoto", drawn in PixelLab, the author's pick;
@@ -908,6 +909,13 @@ export const SPRITES = {
       [117.5, 60],
     ],
   },
+  // The Szczelina of Najazdy (invasions.js): a crack between two worlds over
+  // three travellers with a lantern, 168×96.
+  invasions: {
+    width: 168,
+    height: 96,
+    ids: ['rift'],
+  },
   // The Brama Wypraw's week of bosses (guild-gate.js, 22.12.2026): the gate
   // in the light of its torches (`scene`) and at dusk, the torches out
   // (`dusk`, made of it), 168×112. Where the bosses stand: each niche's middle, its floor, how
@@ -972,6 +980,7 @@ export const SPRITES = {
       'combat-towers',
       'combat-world-boss',
       'combat-cultivation',
+      'combat-invasions',
       'casino-lottery',
       'casino-wheel',
       'casino-cards',
@@ -1306,14 +1315,14 @@ export const SPRITES = {
   // Stajnia, and the look a mount can wear from the Sklep Systemu
   // ("sabertooth", the Tygrys szablozębny, a frame of its walk with its long
   // tail; "reindeer", the Renifer; "bison", the Żubr; "stag", the Jeleń; "dragon", the Smok; "turon" and "bies", the
-  // Turoń and the Bies).
+  // Turoń and the Bies), or from the Najazdy ("rift", the Rumak ze Szczeliny).
   // Their trot for the Walka scene is a sheet of its own
   // (data/animations.json, walk.mounts).
   mounts: {
     width: 176,
     height: 160,
     fit: true,
-    ids: ['pony', 'horse', 'steed', 'sabertooth', 'reindeer', 'bison', 'stag', 'dragon', 'turon', 'bies'],
+    ids: ['pony', 'horse', 'steed', 'sabertooth', 'reindeer', 'bison', 'stag', 'dragon', 'turon', 'bies', 'rift'],
   },
   // The Sklep Systemu's frames of the portrait, 120×160 with a window in the
   // middle, and its backgrounds behind the figure, 96×128
@@ -1369,7 +1378,15 @@ export const SPRITES = {
     width: 120,
     height: 160,
     fit: true,
-    ids: ['frame-chram', 'bg-grove', 'frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne', 'bg-newyear', 'bg-expedition', 'frame-newyear', 'bg-izba'],
+    ids: ['frame-chram', 'bg-grove', 'frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne', 'bg-newyear', 'bg-expedition', 'frame-newyear', 'bg-izba', 'frame-rift', 'frame-rift-light'],
+  },
+  // What the Aura Szczeliny (Najazdy) moves about the figure: its shards,
+  // four of them a row each in six pictures of a turn (12 × 16), from
+  // PixelLab (art/prompts.json, aura-rift-shards).
+  auras: {
+    width: 72,
+    height: 64,
+    ids: ['rift-shards'],
   },
   // The character riding, <class>-<look> or an evolution's
   // <evolution>-<look>: one picture sitting in a saddle that is not drawn
@@ -1601,6 +1618,9 @@ function iconArt(id, size, fallback) {
 }
 export const goldArt = (size) => iconArt('gold', size, 'coin');
 export const timePointsArt = (size) => iconArt('time-points', size, 'hourglass');
+// The Odłamki Szczeliny and the Honor of Najazdy (invasions.js).
+export const riftShardArt = (size) => iconArt('rift-shard', size, 'star');
+export const honorArt = (size) => iconArt('rift-honor', size, 'trophy');
 export const encyclopediaArt = (size) => iconArt('encyclopedia', size, 'book');
 // A scroll by its id: the Kowadło's (ward-scroll, steady-scroll) and the
 // Zwój Niepamięci (oblivion-scroll, 989).
@@ -1642,6 +1662,7 @@ export const placeArt = (placeId) => (available.places.has(placeId) ? `/art/plac
 // A square door's scene (squares above), or null while it has none.
 export const squareArt = (id) => (available.squares.has(id) ? `/art/squares/${id}.png` : null);
 // The Pustelnik's pictures (hermit above), or null while it has none.
+export const invasionArt = (id) => (available.invasions.has(id) ? `/art/invasions/${id}.png` : null);
 export const hermitArt = (id) => (available.hermit.has(id) ? `/art/hermit/${id}.png` : null);
 // The Brama Wypraw's scene, in the light of its torches or at dusk, and the
 // chest that waits in a niche (guild-gate.js); the Leże Bestii's (`den`,
@@ -1954,6 +1975,8 @@ export const companionRiderId = (classId, appearance, form = null) => companionL
 // The address of a frame's or a background's picture (the Sklep Systemu),
 // or null while it has none.
 export const cosmeticArt = (art) => (available.cosmetics.has(art) ? `/art/cosmetics/${art}.png` : null);
+// A sheet of the Aura Szczeliny (cosmetics.js riftRing).
+export const auraArt = (id) => (available.auras.has(id) ? `/art/auras/${id}.png` : null);
 
 // A mount of the Stajnia on its card, or null while it has no picture.
 export const mountArt = (id) =>

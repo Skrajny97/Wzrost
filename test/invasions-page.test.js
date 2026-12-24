@@ -1,0 +1,239 @@
+// The pages of Najazdy (src/client/invasions.js; DECISIONS.md, „Najazdy”),
+// on just enough of a page (helpers/narrator-page.js): the Walka's sixth
+// square, only where the server has the module, with its dot while a won
+// invasion waits; the first choice, free; the explorations within reach, one
+// with its chance, its Kara Najeźdźcy and what a win brings, and the attack;
+// a won invasion with its spoils to claim; the Szczelina shut, opened again
+// for Punkty Systemu; and an invaded exploration's row on its report.
+
+import assert from 'node:assert/strict';
+import { afterEach, before, beforeEach, describe, test } from 'node:test';
+
+import { content } from './helpers/content.js';
+import { narratorPage, settled } from './helpers/narrator-page.js';
+
+const page = narratorPage();
+const { texts, shop, price } = content.invasions;
+const MINUTE = 60_000;
+const look = { classId: 'warrior', appearance: 'male', skin: 'fair', evolution: null, outfit: null, form: null };
+const mate = { kind: 'companion', name: 'Mirka', classId: 'archer', appearance: 'female', form: null };
+
+describe('the pages of Najazdy', () => {
+  let state;
+  let modes;
+  let invasions;
+  let sheet;
+  let answers;
+  let mounted;
+  before(async () => {
+    await page.ready;
+    ({ state } = page);
+    state.content = { ...state.content, invasions: true, cosmetics: { items: content.cosmetics }, unlocks: [{ id: 'arena', name: 'Arena', level: 25 }, { id: 'towers', name: 'Wieże', level: 50 }, { id: 'world-boss', name: 'Postrach Krainy', level: 15 }] };
+    state.character = { id: 1, name: 'Ala', level: 60, features: ['arena', 'towers', 'world-boss'], activity: null, classId: 'archer', appearance: 'female', skin: 'fair', cosmetics: {} };
+    sheet = new globalThis.Node('dialog');
+    sheet.dataset = {};
+    page.places.set('#sheet', [sheet]);
+    globalThis.HTMLElement ??= globalThis.Node;
+    globalThis.SVGElement ??= class {};
+    globalThis.fetch = async (path, options) => {
+      const body = options.body ? JSON.parse(options.body) : null;
+      page.sent.push({ method: options.method, path, body });
+      return new Response(JSON.stringify(answers[path] ?? {}), { status: 200 });
+    };
+    modes = await import('../src/client/combat-modes.js');
+    invasions = await import('../src/client/invasions.js');
+  });
+  beforeEach(() => {
+    answers = {};
+    page.sent.length = 0;
+    state.invasionNews = 0;
+  });
+  afterEach(() => mounted?.stop());
+
+  // The module as the server gives it (view, src/server/invasions.js).
+  const module = (more = {}) => ({
+    open: true,
+    price,
+    busy: false,
+    left: 3,
+    made: 3,
+    honor: 60,
+    rank: { id: 'scout', name: 'Zwiadowczyni' },
+    next: { id: 'skirmisher', name: 'Harcowniczka', honor: 200 },
+    share: 0.07,
+    shards: 40,
+    targets: [],
+    beyond: 0,
+    underway: [],
+    history: [],
+    shop: shop.map((good) => ({ ...good, name: [good.name].flat().at(-1), owned: false })),
+    numbers: { toll: 10, from: 42, to: 85, made: 3, received: 3, hours: 48 },
+    texts,
+    ...more,
+  });
+  const target = (more = {}) => ({ id: 7, name: 'Bolek', level: 62, className: 'Wojownik', ...look, area: { id: 'black-tarn', name: 'Czarna Toń' }, endsAt: Date.now() + 40 * MINUTE, party: [mate], chance: 48, threat: 'moderate', penalty: 12, honor: 9, shards: 5, revenge: false, ...more });
+  const byClass = (node, name) => node.find((one) => one.classList.contains(name));
+  const press = async (node, words) => {
+    const found = node.find((one) => one.tagName === 'BUTTON' && one.textContent.includes(words))[0];
+    assert.ok(found, `no button „${words}”`);
+    found.click();
+    await settled();
+  };
+  async function open(view, params) {
+    answers['/api/invasions'] = { invasions: view };
+    const container = globalThis.document.createElement('main');
+    mounted = invasions.mountInvasions(container, { params });
+    await settled();
+    return container;
+  }
+
+  test("the Walka's sixth square, after the Wieże, where the server has the module, with its dot", () => {
+    const squares = () => {
+      const container = globalThis.document.createElement('main');
+      modes.mountCombatHub(container);
+      return byClass(container, 'combat-door').map((door) => [door.getAttribute('data-mode'), door.getAttribute('href'), byClass(door, 'community-dot').length]);
+    };
+    assert.deepEqual(squares().filter(([mode]) => mode === 'towers' || mode === 'invasions'), [['towers', '#/wieze', 0], ['invasions', '#/najazdy', 0]]);
+    state.invasionNews = 1;
+    assert.deepEqual(squares().find(([mode]) => mode === 'invasions'), ['invasions', '#/najazdy', 1]);
+    // And before the first choice.
+    state.invasionNews = 'choice';
+    assert.deepEqual(squares().find(([mode]) => mode === 'invasions'), ['invasions', '#/najazdy', 1]);
+    state.content.invasions = false;
+    assert.equal(squares().some(([mode]) => mode === 'invasions'), false);
+    state.content.invasions = true;
+  });
+
+  test('the first choice is free, and says what a change will cost', async () => {
+    const container = await open(module({ open: null }));
+    assert.match(container.textContent, /Otworzyć Szczelinę\?/);
+    assert.ok(container.textContent.includes(`Późniejsza zmiana kosztuje ${price} Punktów Systemu.`));
+    answers['/api/invasions/gate'] = { invasions: module(), text: texts.opened };
+    await press(container, texts.open);
+    assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/invasions/gate', body: { open: true } });
+    assert.ok(container.textContent.includes(texts.none));
+  });
+
+  test('an exploration within reach: who, with whom, the chance, the penalty, what a win brings, and the attack', async () => {
+    const container = await open(module({ targets: [target(), target({ id: 8, name: 'Cela', revenge: true, party: [] })], beyond: 4 }));
+    const rows = byClass(container, 'rift-row');
+    assert.deepEqual(rows.map((row) => byClass(row, 'rift-row-name')[0].textContent), ['Bolek', 'Cela']);
+    assert.match(rows[0].textContent, /umiarkowane/);
+    assert.match(rows[1].textContent, /Rewanż/);
+    assert.ok(container.textContent.includes(texts.beyond.replace('{count}', '4')));
+    rows[0].click();
+    const words = sheet.textContent;
+    for (const part of ['Bolek', 'Czarna Toń', 'Mirka', 'około 48%', '−12%', 'stracisz 12% HP', texts.win, texts.shards, texts.honor, '10%', 'Przegrana nic Cię nie kosztuje.']) assert.ok(words.includes(part), `${part}: ${words}`);
+    answers['/api/invasions/attack'] = { invasions: module({ left: 2, underway: [{ id: 3, side: 'invader', result: 'coming', other: { name: 'Bolek', level: 62, className: 'Wojownik', ...look }, at: Date.now() + 40 * MINUTE }] }), attacked: { id: 7, endsAt: Date.now() + 40 * MINUTE } };
+    await press(sheet, texts.attack);
+    assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/invasions/attack', body: { id: 7 } });
+    assert.match(container.textContent, /Najazdy na dziś: 2 z 3/);
+    assert.match(container.textContent, /w drodze: 1/);
+  });
+
+  test('with the day’s Najazdy gone only a rewanż may be taken', async () => {
+    const container = await open(module({ left: 0, targets: [target({ penalty: 0 }), target({ id: 8, revenge: true })] }));
+    const rows = byClass(container, 'rift-row');
+    rows[0].click();
+    assert.ok(sheet.textContent.includes(texts.noneLeft) && sheet.textContent.includes(texts.noPenaltyText));
+    assert.equal(sheet.find((one) => one.tagName === 'BUTTON' && one.textContent === texts.attack).length, 0);
+    rows[1].click();
+    assert.equal(sheet.find((one) => one.tagName === 'BUTTON' && one.textContent === texts.attack).length, 1);
+  });
+
+  test('a won invasion waits at the top with its spoils', async () => {
+    const won = { id: 3, side: 'invader', result: 'won', other: { name: 'Bolek', level: 62, className: 'Wojownik', ...look }, at: Date.now(), revenge: false, penalty: 0, replay: true, honor: 9, shards: 5, gold: 321, materials: [], item: null, waiting: true };
+    const container = await open(module({ history: [won] }));
+    byClass(container, 'rift-row--claim')[0].click();
+    for (const part of ['Bolek przegrywa', '321', '+5', '+9', texts.watch]) assert.ok(sheet.textContent.includes(part), `${part}: ${sheet.textContent}`);
+    answers['/api/invasions/claim'] = { invasions: module({ history: [{ ...won, waiting: false }] }), text: texts.claimed };
+    await press(sheet, texts.claim);
+    assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/invasions/claim', body: { id: 3 } });
+    assert.equal(byClass(container, 'rift-row--claim').length, 0);
+  });
+
+  test('the Szczelina shut: no list, and opening it again asks first', async () => {
+    const container = await open(module({ open: false, targets: [target()] }));
+    assert.equal(byClass(container, 'rift-list').length, 0);
+    assert.ok(container.textContent.includes(texts.shutLead));
+    await press(container, 'Otwórz za');
+    assert.equal(page.sent.filter((one) => one.method === 'POST').length, 0);
+    answers['/api/invasions/gate'] = { invasions: module(), text: texts.opened };
+    await press(sheet, `${price} Punktów Systemu`);
+    await settled();
+    assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/invasions/gate', body: { open: true } });
+  });
+
+  test('the rules, each a sentence with the numbers of whoever looks', async () => {
+    const container = await open(module());
+    byClass(container, 'ex-square').find((one) => one.getAttribute('data-square') === 'rift-rules').click();
+    const rules = sheet.find((one) => one.tagName === 'LI');
+    assert.equal(rules.length, texts.rules.length);
+    assert.match(sheet.textContent, /na poziomach od 42 do 85/);
+    assert.match(sheet.textContent, /Z 1000 złota to 100\./);
+    assert.ok(!sheet.textContent.includes('{'), sheet.textContent);
+  });
+
+  test('the rewards: what the Odłamki and the Honor allow', async () => {
+    const container = await open(module({ honor: 60, shards: 60 }), { part: 'nagrody' });
+    assert.match(container.textContent, /140 Honoru do rangi: Harcowniczka/);
+    const goods = byClass(container, 'rift-good');
+    assert.equal(goods.length, shop.length);
+    goods[0].click();
+    answers['/api/invasions/buy'] = { invasions: module({ shards: 10 }), text: 'x' };
+    await press(sheet, texts.buy);
+    assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/invasions/buy', body: { id: shop[0].id } });
+    // One it has too few Odłamki for, or too little Honor, or no mount to
+    // dress, can be looked at and not bought.
+    const buy = () => sheet.find((one) => one.tagName === 'BUTTON' && one.textContent.includes(texts.buy))[0];
+    for (const index of [2, 3, 4]) {
+      goods[index].click();
+      assert.ok(sheet.textContent.includes(shop[index].name));
+      assert.equal(buy().disabled ?? buy().getAttribute('disabled') !== null, true, shop[index].id);
+    }
+    // The frame and the aura on the character's own portrait.
+    for (const [index, name] of [[2, 'portrait-frame--rift'], [3, 'aura-ring']]) {
+      goods[index].click();
+      assert.ok(byClass(sheet, name).length > 0, name);
+    }
+  });
+
+  test('the shards of the Aura Szczeliny: six in every picture, as many times before the figure as behind it, and never before its face', async () => {
+    const { riftRing } = await import('../src/client/cosmetics.js');
+    const drawn = { behind: [], before: [] };
+    const sides = ['behind', 'before'];
+    globalThis.Image = class {
+      async decode() {}
+    };
+    globalThis.Node.prototype.getContext = () => {
+      const side = sides.shift();
+      return { clearRect() {}, drawImage: (...what) => drawn[side].push([what[5] + 6 - 10, what[6] + 8 - 10]) };
+    };
+    const parts = [];
+    const [width, height] = [100, 130];
+    riftRing({ add: (part) => parts.push(part) }, { box: [0, 0, width, height], within: [width, height] });
+    delete globalThis.Node.prototype.getContext;
+    await settled();
+    const [{ at, draw }] = parts;
+    at.forEach((_, index) => {
+      const before = drawn.behind.length + drawn.before.length;
+      draw(index);
+      assert.equal(drawn.behind.length + drawn.before.length - before, 6, `picture ${index}`);
+    });
+    assert.equal(drawn.behind.length, drawn.before.length);
+    // The face: the middle of the figure, from under its hair to its chin.
+    assert.deepEqual(drawn.before.filter(([x, y]) => Math.abs(x - width / 2) < 14 && y > 0.14 * height && y < 0.34 * height), []);
+  });
+
+  test("an invaded exploration's report: the row with how it went, its window with the last fight", () => {
+    let watched = 0;
+    const said = { title: texts.lostDefence, text: 'Zabiera 10%', penalty: null, prize: texts.taken, revenge: 'rewanż', shards: texts.shards, honor: texts.honor, watch: texts.watch };
+    const row = invasions.invasionLine({ won: false, fight: 4, invader: { name: 'Bolek', level: 62, className: 'Wojownik', ...look }, gold: 120, materials: [], item: null, texts: said }, () => (watched += 1));
+    assert.match(row.textContent, /Najeźdźca wygrywa/);
+    const door = [row, ...row.find((one) => one.tagName === 'BUTTON')].find((one) => one.tagName === 'BUTTON');
+    door.click();
+    for (const part of ['Bolek', 'Zabiera 10%', '120', 'rewanż']) assert.ok(sheet.textContent.includes(part), `${part}: ${sheet.textContent}`);
+    sheet.find((one) => one.tagName === 'BUTTON' && one.textContent.includes(texts.watch))[0].click();
+    assert.equal(watched, 1);
+  });
+});

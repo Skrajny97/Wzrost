@@ -18,11 +18,19 @@
 export const achievementList = (content) => content.achievements.groups.flatMap((/** @type {{ list: Achievement[] }} */ group) => group.list);
 
 /**
+ * The achievement of an id, or one of the titles Najazdy give for the
+ * Odłamki Szczeliny (invasions.json, shop), which go among the claimed ones
+ * and are worn like theirs.
  * @param {string} id
  * @param {Content} content
  * @returns {Achievement | null}
  */
-export const achievementOf = (id, content) => achievementList(content).find((one) => one.id === id) ?? null;
+export function achievementOf(id, content) {
+  const own = achievementList(content).find((one) => one.id === id);
+  if (own) return own;
+  const good = content.invasions?.shop.find((/** @type {{ id: string, kind: string }} */ one) => one.id === id && one.kind === 'title');
+  return good ? /** @type {any} */ ({ id, title: good.name }) : null;
+}
 
 /**
  * The fact an achievement counts: its `count`, and for one of a land

@@ -5109,5 +5109,14 @@
   "Gdy rozdasz punkty, wrócisz prosto do gry.": "Once you spend them, you go straight back to the game.",
   "Po tej wyprawie rozdasz punkty na nowo.": "After this exploration you will spend your points anew.",
   "Potem rozdasz punkty na nowo.": "Then you will spend your points anew.",
-  "Punkty rozdane.": "Points spent."
+  "Punkty rozdane.": "Points spent.",
+  "Najazdy": "Invasions",
+  "Najeźdźca": "Invader",
+  "Szczelina": "Rift",
+  "otwarta": "open",
+  "zagrożenie": "threat",
+  "Najazdów jeszcze nie ma.": "There are no Invasions yet.",
+  "Wybierz, czy Szczelina ma być otwarta.": "Choose whether the Rift is to be open.",
+  "Tej walki nie ma już w zapisie.": "This fight is no longer kept.",
+  "czeka na Twój wybór": "waits for your choice"
 }

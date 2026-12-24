@@ -282,6 +282,22 @@ describe('the week of bosses', () => {
     assert.ok(measured > 0.2 && measured < 5, String(measured));
   });
 
+  test('the last HP of every boss falls to the weakest blow, also of one that heals, drains or rises (24.12.2026)', () => {
+    const { days, week } = gatePool(content);
+    const bare = { ...playerOf('realistic', 'warrior', 50, content).character, points: {}, skills: {}, evolution: null };
+    const attack = (boss, seed) => gateFight({ character: bare, equipped: [], name: 'Nowa', boss: { ...boss, level: 50 }, seed: `${boss.monsterId}:${seed}` }, content).damage;
+    for (const { monsterId, areaIds } of [...days, ...week]) {
+      for (let seed = 0; seed < 8; seed += 1) assert.equal(attack({ monsterId, areaId: areaIds[0], hp: 1, maxHp: 100000 }, seed), 1, monsterId);
+    }
+    // Nor does one that heals keep more of a bar half gone than of a full one.
+    for (const { monsterId, areaIds } of [...days, ...week].filter((one) => ['heartwood', 'rainbow', 'twardowski'].includes(one.monsterId))) {
+      for (let seed = 0; seed < 8; seed += 1) {
+        const [full, half] = [1e9, 5e8].map((hp) => attack({ monsterId, areaId: areaIds[0], hp, maxHp: 1e9 }, seed));
+        assert.equal(half, full, monsterId);
+      }
+    }
+  });
+
   test('the chests: gold and pieces each day, now and then an item from epic to mythic, on Sunday surely one from legendary to divine', () => {
     const boss = { monsterId: 'x', areaId: content.areas[3].id };
     for (const level of [10, 60, 250]) {

@@ -41,7 +41,8 @@
     "art/residents/merchant",
     "art/events/treasure-hunter",
     "art/cosmetics/collection-slavic",
-    "art/maps/black-bog"
+    "art/maps/black-bog",
+    "art/invasions/rift"
   ],
   "drafts": [
     {
@@ -3542,6 +3543,16 @@
       "big": {
         "name": "Nowa Brama Wypraw i Leże Bestii",
         "art": "art/maps/black-bog"
+      }
+    },
+    {
+      "id": "0.8.74",
+      "title": "Wersja 0.8.74",
+      "body": "- Najazdy: nowe miejsce w Walce, od 25. poziomu postaci. Otwórz Szczelinę, a zakłócisz wyprawę innego gracza i stoczysz jej ostatnią walkę. Inni mogą wtedy zakłócać Twoje wyprawy.\n- Walka toczy się sama, gdy wyprawa się kończy. Obejrzysz ją w raporcie z wyprawy albo w Najazdach.\n- Wyprawy bronią wszyscy, którzy na nią poszli, a Najeźdźca jest sam. Silniejszy Najeźdźca dostaje karę: traci część HP i siły ciosów, więc obrona zawsze ma szansę.\n- Za wygraną obronę zgarniesz Skrzynię Szczeliny: złoto, materiały, a czasem legendarny przedmiot. Za wygrany Najazd zgarniesz 10% złota i materiałów z tej wyprawy. Przegrany Najazd nic nie kosztuje.\n- Przegrana obrona kosztuje tylko 10% złota i materiałów z tej jednej wyprawy, a na rewanż masz 48 godzin.\n- Za każdą wygraną zgarniesz też Odłamki Szczeliny i Honor. Czekają za nie rzeczy, których nie ma nigdzie indziej: tytuły, Ramka Szczeliny, Aura Szczeliny i Rumak ze Szczeliny.\n- Nie chcesz Najazdów? Zostaw Szczelinę zamkniętą, a nikt nie zakłóci Twoich wypraw. Pierwszy wybór nic nie kosztuje, a późniejsza zmiana kosztuje 100 Punktów Systemu.\n- Gra odpowiada szybciej: czat, wszystkie ekrany gildii, Postrach Krainy, Targowisko i zakładka Postać.\n- Leże Bestii: ostatni cios zawsze się liczy, także przy bossach, które się leczą albo wstają.\n- Tryb uproszczony: przedmiot z raportu z Warsztatu pokazuje swoją Moc.",
+      "big": {
+        "name": "Najazdy",
+        "art": "art/invasions/rift",
+        "question": "Jak Ci się podobają Najazdy?"
       }
     }
   ]

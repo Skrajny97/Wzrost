@@ -375,6 +375,9 @@ export function buildContent(raw) {
     // The Znak dnia (day-signs.js; 1583): its bonus, its omens and the
     // report's line.
     daySigns: raw['day-signs'] ?? null,
+    // Najazdy (invasions.js): who may be invaded, the strengths, the Kara
+    // Najeźdźcy, the rewards and the words.
+    invasions: raw.invasions ?? null,
     // The points of the statistics given by the player (stat-points.js):
     // what the rule before gave, and what each stat does in one sentence.
     statPoints: raw['stat-points'] ?? null,

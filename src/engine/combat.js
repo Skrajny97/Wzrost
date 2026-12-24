@@ -248,10 +248,12 @@ const shieldLeft = (/** @type {Unit} */ unit) => (unit.shield || unit.veil ? (un
 // of a share (a blessing: 2/3 of it each for two, half for three).
 export const sharedBonus = (/** @type {number} */ members, crowd = 0) => 1 / (1 + crowd * (members - 1));
 
-// Pieczęć świętości: a sealed unit heals no more.
+// Pieczęć świętości: a sealed unit heals no more. A foe with a bar of the
+// guild's (`healTo`, guild-beast.js) heals no higher than the bar was as the
+// fight began.
 function restore(/** @type {Unit} */ unit, /** @type {number} */ amount) {
   if (unit.sealed) return 0;
-  const healed = Math.max(0, Math.min(unit.maxHp - unit.hp, Math.round(amount)));
+  const healed = Math.max(0, Math.min((unit.healTo ?? unit.maxHp) - unit.hp, Math.round(amount)));
   unit.hp += healed;
   return healed;
 }
@@ -350,7 +352,7 @@ const blankFighter = () => ({
   level: undefined, maxHp: undefined, hp: undefined, weapon: undefined, scalingValue: undefined, damageScale: undefined, armor: undefined,
   magicResist: undefined, dodgeRating: undefined, dodgeChance: undefined, critRating: undefined, critChance: undefined, critCurve: undefined,
   critPower: undefined, willRating: undefined, speed: undefined, skills: undefined, recovery: undefined, regen: undefined, mana: undefined,
-  maxMana: undefined, wisdom: undefined, skillPower: undefined, wisdomForce: undefined, potionBonus: undefined, potions: undefined,
+  maxMana: undefined, healTo: undefined, wisdom: undefined, skillPower: undefined, wisdomForce: undefined, potionBonus: undefined, potions: undefined,
   trophies: undefined, feat: undefined, blow: undefined, order: undefined, dots: undefined, interval: undefined, next: undefined, moves: undefined,
   damageBonus: undefined, guard: undefined, shield: undefined, veil: undefined, evade: undefined, shelter: undefined, stances: undefined,
   summons: undefined, riposte: undefined, struck: undefined, nextBlow: undefined, chilled: undefined, marked: undefined, doom: undefined,

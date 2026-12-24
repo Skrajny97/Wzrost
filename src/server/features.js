@@ -61,6 +61,7 @@ let conquestBars = false;
 let friendDuels = false;
 let teamArena = false;
 let brotherhoods = false;
+let invasions = false;
 let guildGate = false;
 let guildDen = false;
 let guildMap = false;
@@ -106,6 +107,7 @@ export function readFeatures(env) {
   friendDuels = env.FRIEND_DUELS === 'on';
   teamArena = env.TEAM_ARENA === 'on';
   brotherhoods = env.BROTHERHOODS === 'on';
+  invasions = env.INVASIONS === 'on';
   guildGate = env.GUILD_GATE === 'on';
   guildDen = env.GUILD_DEN === 'on';
   guildMap = env.GUILD_MAP === 'on';
@@ -271,6 +273,12 @@ export const teamArenaOn = () => arena && teamArena;
 // mock-ups, as the trophies (#343) that come with it: there the Osada is
 // as before it. The dev server takes it on with --var BROTHERHOODS:on.
 export const brotherhoodsOn = () => settlement && brotherhoods;
+// Najazdy, the Walka's sixth square (invasions.js; DECISIONS.md, „Najazdy”),
+// where INVASIONS is "on" and the Arena too, whose rules its fight goes by;
+// in the game from 0.8.74 (the author's 3448). Without it nothing of it
+// shows, its routes answer "not found" and an exploration asks the database
+// nothing more.
+export const invasionsOn = () => arena && invasions;
 // The Brama Wypraw as a week of bosses (guild-gate.js; DECISIONS.md, "Brama
 // Wypraw: tydzień bossów"), where GUILD_GATE is "on": from the moment of
 // the release that turns it on, whatever day it is (the author, 22.12.2026:

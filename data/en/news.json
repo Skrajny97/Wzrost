@@ -2799,6 +2799,14 @@
       "big": {
         "name": "The new Expedition Gate and the Beast's Lair"
       }
+    },
+    "0.8.74": {
+      "title": "Version 0.8.74",
+      "body": "- Invasions: a new place in Combat, from character level 25. Open the Rift to disrupt another player's exploration and fight its last fight. Others can then disrupt yours.\n- The fight plays by itself when the exploration ends. Watch it in the exploration report or in Invasions.\n- Everyone who went on the exploration defends it, and the Invader comes alone. A stronger Invader gets a penalty: they lose a part of their HP and of the strength of their blows, so a defence always has a chance.\n- If you win a defence, you get the Rift Chest: gold, materials and sometimes a legendary item. If you win an Invasion, you get 10% of the gold and materials of that exploration. A lost Invasion costs you nothing.\n- A lost defence costs only 10% of the gold and materials of that one exploration, and you have 48 hours for a rematch.\n- Every win also gives Rift Shards and Honour. They buy things found nowhere else: titles, the Rift Frame, the Rift Aura and the Steed from the Rift.\n- Don't want Invasions? Leave the Rift closed and nobody will disrupt your explorations. The first choice is free, and changing it later costs 100 System Points.\n- The game answers faster: the chat, all the guild screens, the World Boss, the Marketplace and the Character tab.\n- Beast's Lair: the last blow always counts, also against bosses that heal or rise again.\n- Simplified mode: an item in the Workshop report shows its Power.",
+      "big": {
+        "name": "Invasions",
+        "question": "How do you like the Invasions?"
+      }
     }
   }
 }
