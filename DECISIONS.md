@@ -22407,4 +22407,4 @@ Autor, 24.12.2026: „Najpierw pełna optymalizacja, bo serio się gra zacina”
 6. **Ta sama szansa liczona raz.** Serwer pamięta próbne walki po tym, jak walczący staną do walki (`threatKey`), a nie po całej postaci: dotąd punkt doświadczenia albo praca w Profesji kogokolwiek z Przymierza kazały liczyć wszystko od nowa. Pamięta je też wspólnie dla wszystkich kopii serwera, przez dobę i dla danej wersji gry (Cache API).
 7. **Szybsza walka.** Silnik szuka cech działających na całą drużynę raz na walkę, a nie przy każdym ciosie, i nie układa słów walk, których nikt nie przeczyta (także w „Co przyniesie wyprawa”). Sprawdzone walka po walce ze starym silnikiem: pojedynki, bitwy pięciu na pięciu, wyprawy, piętra Wieży i szanse dla wszystkich 75 form są co do słowa te same.
 
-Na spowolnionym telefonie i łączu 4G gra wstaje teraz po 1,5 s zamiast 4,8 s, a na nowym telefonie po 2,4 s zamiast 5,3 s.
+Na spowolnionym telefonie i łączu 4G (czysta maszyna GitHuba) gra wstaje teraz po 1,0 s zamiast 3,7 s, a na nowym telefonie po 1,7 s zamiast 4,1 s.
