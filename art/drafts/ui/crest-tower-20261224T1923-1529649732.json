@@ -1,0 +1,14 @@
+{
+  "id": "crest-tower",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a stout round stone watchtower seen from the front, three square battlements on a wider top, one small rounded window, a rounded gate at the foot, a few big stones marked on the wall, as a small heraldic emblem cast in antique gold: bright yellow-gold highlights, warm gold midtones, dark bronze shadows, one thin near-black outline, monochrome gold only, no other colours, bold simple silhouette readable at a tiny size, the emblem fills the picture, the emblem alone, no shield, no banner, no frame, no flag, no cross, no background",
+  "style": "art/references/crests/deer.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023609034938176475
+  },
+  "images": 1
+}

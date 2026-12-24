@@ -1,0 +1,14 @@
+{
+  "id": "crest-wolf",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a wolf's head seen exactly from the front, symmetrical, tall pointed ears, a narrow muzzle, fierce eyes, a thick fur ruff on both cheeks, as a small heraldic emblem cast in antique gold: bright yellow-gold highlights, warm gold midtones, dark bronze shadows, one thin near-black outline, monochrome gold only, no other colours, bold simple silhouette readable at a tiny size, the emblem fills the picture, the emblem alone, no shield, no banner, no frame, no antlers, no background",
+  "style": "art/references/crests/deer.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023391631513595582
+  },
+  "images": 1
+}

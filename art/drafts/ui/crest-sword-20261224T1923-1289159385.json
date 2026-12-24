@@ -1,0 +1,14 @@
+{
+  "id": "crest-sword",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a single broad old Slavic sword lying diagonally, its point to the upper right corner, a long wide blade with one groove, a short guard curved towards the blade, a wrapped grip and a large round pommel at the lower left, as a small heraldic emblem cast in antique gold: bright yellow-gold highlights, warm gold midtones, dark bronze shadows, one thin near-black outline, monochrome gold only, no other colours, bold simple silhouette readable at a tiny size, the emblem fills the picture, the emblem alone, no shield, no banner, no frame, no ribbon, no background",
+  "style": "art/references/crests/deer.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02344435836198595
+  },
+  "images": 1
+}
