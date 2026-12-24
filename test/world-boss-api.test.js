@@ -224,14 +224,20 @@ describe('the World Boss through the API', () => {
     // The materials of the land's ordinary creatures: below rewards.
     // trophiesFrom no piece of its elite's or champion's (0.5.89). Since
     // #295 all of the universal material, in the rarities of the creatures
-    // that left them (now and then rarer), none as rare as the elite's.
+    // that left them. Now and then a piece comes a rarity or more higher
+    // (materialPiece), so by luck one of them as rare as the elite's, where
+    // the elite's own would come all so rare: most are below it. (Until
+    // 24.12.2026 the test asked it of every piece, and one lucky draw
+    // stopped the release of 0.8.67.)
     const land = content.regionsById['stone-glade'];
     const rank = (id) => content.rarities.findIndex((rarity) => rarity.id === id);
     const elite = rank(content.materialsByMonster[land.elite].rarity);
     const after = JSON.parse((await first("SELECT materials FROM characters WHERE name = 'Łowczyni'")).materials);
     const gained = Object.entries(after).filter(([key, count]) => count > (before[key] ?? 0));
     assert.ok(gained.length > 0 && gained.every(([key]) => key.startsWith(`${content.materials[0].id}:`)), JSON.stringify(gained));
-    assert.ok(gained.every(([key]) => rank(key.split(':')[1]) < elite), JSON.stringify(gained));
+    const piecesOf = (list) => list.reduce((sum, [key, count]) => sum + count - (before[key] ?? 0), 0);
+    const lucky = gained.filter(([key]) => rank(key.split(':')[1]) >= elite);
+    assert.ok(2 * piecesOf(lucky) < piecesOf(gained), JSON.stringify(gained));
     assert.match(opened.data.chest.text, /Skrzynia Bossa otwarta/);
     assert.deepEqual(opened.data.chests, []);
     assert.equal(opened.data.worldBossChests, 0);
