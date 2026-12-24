@@ -287,6 +287,8 @@
         "scroll",
         "decorationGot",
         "setGot",
+        "refunded",
+        "refundWaits",
         "closed",
         "alreadyTaken",
         "changed",
@@ -381,6 +383,14 @@
         },
         "setGot": {
           "type": "string"
+        },
+        "refunded": {
+          "type": "string",
+          "pattern": "\\{points\\}"
+        },
+        "refundWaits": {
+          "type": "string",
+          "pattern": "\\{points\\}"
         },
         "closed": {
           "type": "string"
