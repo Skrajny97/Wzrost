@@ -211,7 +211,7 @@
       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
       "style": { "shines": ["tower"], "uphill": ["teams", "alliance"], "text": "Szybko pokonujesz wrogów jednego po drugim i nie potrzebujesz do tego pomocy, więc Wieża Solo jest w sam raz dla Ciebie. Sojuszników nie leczysz ani nie osłaniasz, dlatego w drużynie pomagasz mniej niż inni." },
       "growth": { "dexterity": 3, "perception": 2 },
-      "hp": 1.02,
+      "hp": 1.03,
       "weaponDamage": 1.06,
       "trait": { "name": "Zabójcza precyzja", "text": "Krytyki zadają o 30% więcej, a zatruty cel dostaje o 10% więcej.", "brief": "Krytyki są mocniejsze, a zatruty wróg dostaje więcej obrażeń.", "kind": "precision", "params": { "critDamage": 0.3, "poisoned": 0.1 } },
       "skills": ["execution", "death-mark"]
@@ -226,7 +226,7 @@
       "weak": "Słabiej radzi sobie w krótkich walkach.",
       "style": { "shines": ["tower"], "uphill": ["alliance", "teams"], "text": "Twoja trucizna przez kilka ruchów zabiera HP wielu wrogom naraz, a na każdym piętrze Wieży Solo czeka ich kilku. W drużynie wrogowie padają szybciej, więc trucizna nie zdąży zadziałać do końca." },
       "growth": { "dexterity": 3, "perception": 2 },
-      "hp": 1.01,
+      "hp": 1.03,
       "weaponDamage": 0.7,
       "trait": { "name": "Toksyny", "text": "Zatrucie zadaje o 25% więcej i trwa ruch dłużej, a postać dostaje od trucizny o 20% mniej obrażeń.", "brief": "Zatrucie rani mocniej i dłużej, a od trucizny dostaje mniej obrażeń.", "kind": "toxins", "params": { "damage": 0.25, "ticks": 1, "resist": 0.2 } },
       "skills": ["black-venom", "toxic-slime"]
@@ -532,7 +532,7 @@
       "strong": "Najlepiej radzi sobie z elitami i czempionami.",
       "weak": "Nie wspiera drużyny ani jej nie chroni.",
       "growth": { "dexterity": 4, "perception": 3 },
-      "hp": 1.25,
+      "hp": 1.27,
       "weaponDamage": 1.32,
       "trait": { "name": "Strzała przeznaczenia", "text": "Krytyki zadają o 60% więcej, a trzy pierwsze strzały w walce są zawsze krytyczne. Krytyki pomijają 30% pancerza. Celuje najpierw w najgroźniejszego wroga, a za każdego zabitego odzyskuje 15% maks. HP. Elitom, czempionom i poszukiwanym z listów gończych zadaje dwa razy więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw.", "brief": "Za każdego pokonanego wroga leczy rany, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.6, "sure": 3, "critArmorIgnore": 0.3, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
       "skills": ["master-shot", "steady-hand"]
@@ -547,7 +547,7 @@
       "strong": "Razi wszystkich wrogów i wzmacnia ciosy drużyny.",
       "weak": "Słabiej radzi sobie, gdy wróg jest tylko jeden.",
       "growth": { "intellect": 4, "perception": 3 },
-      "hp": 1.27,
+      "hp": 1.29,
       "weaponDamage": 1.39,
       "trait": { "name": "Grom Peruna", "text": "Każda strzała ma 25% szans dodać 40% obrażeń od elektryczności, a trafiony traci wtedy 30% szybkości. Piorun z trafionego grotu przeskakuje na drugiego wroga.", "brief": "Strzały czasem razią piorunem, który spowalnia i skacze na drugiego wroga.", "kind": "charged", "params": { "chance": 0.25, "power": 0.4, "element": "lightning", "slow": 0.3, "chain": true } },
       "skills": ["perun-wrath", "thunder-sign"]
@@ -2042,7 +2042,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 4,
-      "params": { "power": [3.9, 4.4], "single": [5.7, 6], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4], "armorIgnore": [0.1, 0.2] }
+      "params": { "power": [3.9, 4.4], "single": [5.4, 5.7], "undodgeable": true, "stunFront": true, "stunLabel": "ogłuszony", "stunChance": [0.25, 0.4], "armorIgnore": [0.1, 0.2] }
     },
     {
       "id": "master-shot",
