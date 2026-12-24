@@ -867,10 +867,21 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     return true;
   };
 
+  // Whether a foe may strike a blow that can be dodged: a spell cannot be
+  // (its weapon's blow, a skill's of its own kind, its summons').
+  const strikesPhysically = (/** @type {Unit} */ foe) =>
+    foe.weapon.category === 'physical' ||
+    Boolean(foe.feat?.raise) ||
+    (foe.summons ?? []).some((/** @type {Record<string, any>} */ summon) => summon.physical) ||
+    foe.skills.some((/** @type {{ params?: Record<string, any> }} */ { params }) => params?.category === 'physical' || params?.physical || (Array.isArray(params?.pack) && params.pack.some((/** @type {Record<string, any>} */ one) => one.physical)));
+
   // A wound skill wakes the moment HP falls below its mark, once a fight.
   const wounded = (/** @type {Unit} */ unit, /** @type {number} */ t) => {
     if (unit.hp <= 0) return;
     for (const skill of unit.skills) {
+      // Taniec cieni and Taniec ostrzy do nothing against casters alone (the
+      // audit of 23.12.2026: they woke, took their mana and dodged nothing).
+      if (skill.kind === 'evade' && !units.some((foe) => foe.side !== unit.side && foe.hp > 0 && strikesPhysically(foe))) continue;
       if (!WOUND_KINDS.has(skill.kind) || skill.used || unit.hp >= skill.params.below * unit.maxHp || fadedAway(skill) || !manaFor(unit, skill.mana, t)) continue;
       skill.used = true;
       unit.mana -= skill.mana;
@@ -923,7 +934,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
             member.shield = { ...member.shield, points: Math.max(member.shield?.points ?? 0, Math.round(member.maxHp * p.guard * anointed * faded())) };
             if (member !== unit) guarded.push({ id: member.id, shield: member.shield.points });
           }
-          text = say(texts, 'skillShieldParty', actions, { ...vars, percent: Math.round(p.guard * anointed * 100) });
+          text = say(texts, 'skillShieldParty', actions, { ...vars, percent: Math.round(p.guard * anointed * faded() * 100) });
         } else if (skill.kind === 'shield') {
           // A share of the unit's mana at once makes the shield, each point
           // of mana `ratio` points of damage, more with the skill's level
@@ -2473,8 +2484,10 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
           overheal(actor, member, meant, amount);
           const own = member === actor;
           // A companion already at full HP gets no line and no "+0": the
-          // caster's own line stays, as it says the skill was used.
-          if (own || amount > 0)
+          // caster's own line stays, as it says the skill was used, without
+          // the "0 HP" when only the others needed it.
+          if (own && amount === 0) log(() => ({ ...base, kind: 'skill', target: member.id, hp: member.hp, text: say(texts, 'skillUse', actions, vars) }));
+          else if (own || amount > 0)
             log(() => ({
               ...base,
               kind: 'heal',

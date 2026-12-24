@@ -3,7 +3,7 @@
 // stat gives in them now. Chances and reductions are measured against an
 // opponent of the character's own level.
 
-import { challengeAt, isWise, playerCombatant } from './combatant.js';
+import { challengeAt, isPowered, isWise, playerCombatant } from './combatant.js';
 import { coreEffects } from './core.js';
 import { evolutionOf } from './evolutions.js';
 import { gearKey } from './gear.js';
@@ -11,6 +11,7 @@ import { armorPierce, armorPierceShare, cappedChance, critChance, reduction, spe
 import { itemLines, upgradedItem } from './items.js';
 import { regenPerMinute } from './progression.js';
 import { sideStats } from './side-stats.js';
+import { learnedSkills } from './skills.js';
 import { givenParts, statGivesOf } from './stat-gives.js';
 import { computeStats } from './stats.js';
 
@@ -506,7 +507,9 @@ const rounded = (parts) => parts.map(({ id, value }) => ({ id, value: Math.round
 // its shares more of the explorations' resources (`resources`, Siła's) and
 // of the professions' XP (`professionXp`, Intelekt's); its HP is among the
 // combat values. Mądrość also the share more its healing and mana potions
-// restore (`potions`).
+// restore (`potions`). The strength of the skills and of the heals and
+// shields only for who has a skill they strengthen: a Berserker's Mądrość
+// told of his heals and he has none.
 // With `only`, those stats alone.
 /**
  * @param {Character} character
@@ -517,6 +520,8 @@ const rounded = (parts) => parts.map(({ id, value }) => ({ id, value: Math.round
  */
 export function statShares(character, equipped, content, only = content.statIds) {
   const now = combatValues(character, equipped, content);
+  const known = learnedSkills(character, content);
+  const useless = new Set([!known.some(({ params }) => isWise(params)) && 'wisdomForce', !known.some(({ params }) => isPowered(params)) && 'skillPower']);
   const { totals, sources } = computeStats(character, equipped, content);
   const side = sideStats(character, totals, content);
   /** @type {Record<string, Partial<Record<ShareKey, number>>>} */
@@ -538,6 +543,7 @@ export function statShares(character, equipped, content, only = content.statIds)
       /** @type {Partial<Record<ShareKey, number>>} */
       const shares = {};
       for (const key of keys) {
+        if (useless.has(key)) continue;
         const share = RELATIVE.has(key) ? now[key] / without[key] - 1 : now[key] - without[key];
         if (Math.abs(share) > 1e-9) shares[key] = share;
       }

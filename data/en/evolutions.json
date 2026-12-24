@@ -140,7 +140,7 @@
       "style": { "text": "You heal and strengthen everyone who fights beside you. In the Solo Tower and against Gate bosses you stand without a party, so there is no one to help." },
       "trait": {
         "name": "Anointing",
-        "text": "Blessing's bonuses are 25% greater and are split less thinly in a party.",
+        "text": "Blessing's bonuses are 25% greater and are split less thinly in a party. The skill's card already counts it.",
         "brief": "Blessing gives more, and in a party it is split less."
       }
     },
@@ -319,7 +319,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Great Anointing",
-        "text": "Bonuses from blessings are 40% greater and are not split in a party. With no one at its side, it deals 25% more damage to creatures, except the World Boss, the Guild Beast and the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
+        "text": "Bonuses from blessings are 40% greater and are not split in a party. The Choir's bonus and the shield of Divine Protection are greater in the same way, and their cards already count it. With no one at its side, it deals 25% more damage to creatures, except the World Boss, the Guild Beast and the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Blessings give more and are never split in a party."
       }
     },
@@ -501,7 +501,7 @@
       "weak": "Does less to save the party when things get dangerous.",
       "trait": {
         "name": "Prophecy",
-        "text": "Blessings 60% stronger and not shared out in the party, and the party starts the fight blessed: armour and magic resistance +24%, damage +13%. With no one at its side, it deals 125% more damage to creatures and heals by 15% of the damage dealt. With companions it deals no extra damage and heals half as much, and with allies' echoes a quarter as much. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
+        "text": "Blessings 60% stronger and not shared out in the party, and the party starts the fight blessed: armour and magic resistance +24%, damage +13%. The Hymn's bonus to damage is greater in the same way, and its card already counts it. With no one at its side, it deals 125% more damage to creatures and heals by 15% of the damage dealt. With companions it deals no extra damage and heals half as much, and with allies' echoes a quarter as much. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Blesses the party from the start, and alone it hits harder."
       }
     },
@@ -868,7 +868,7 @@
       "weak": "Heals only once a fight, when someone in the party falls.",
       "trait": {
         "name": "Omniscience",
-        "text": "Blessings are 100% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +60%, damage +30%. The first blow of an enemy at each member of the party always misses, and every later blow of an enemy that has already struck at the party misses with a 25% chance. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
+        "text": "Blessings are 100% stronger and are not shared out in the party, and the party starts the fight blessed: armour and magic resistance +60%, damage +30%. The Book of Fate's bonus to damage is greater in the same way, and its card already counts it. The first blow of an enemy at each member of the party always misses, and every later blow of an enemy that has already struck at the party misses with a 25% chance. With no one at its side, it deals 150% more damage to creatures, except the World Boss, the Guild Beast and the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
         "brief": "Blesses the party from the start, and enemy blows miss more often."
       }
     },

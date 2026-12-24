@@ -324,13 +324,16 @@ export function wiseParams(params, times) {
 
 // The numbers of a skill's blows (its power, its single target's, its
 // poison's or bleeding's and its chain's) times `power` (986 B).
+const POWERED = ['power', 'single', 'dotPower', 'chainPower'];
+/** @param {Record<string, any> | undefined} params */
+export const isPowered = (params) => params !== undefined && (Array.isArray(params.pack) || POWERED.some((key) => params[key] !== undefined));
 /**
  * @param {Record<string, any>} params
  * @param {number} power
  */
 export function poweredParams(params, power) {
   const out = { ...params };
-  for (const key of ['power', 'single', 'dotPower', 'chainPower']) if (typeof out[key] === 'number') out[key] *= power;
+  for (const key of POWERED) if (typeof out[key] === 'number') out[key] *= power;
   // A pack's summons (Zew zwierząt, Gaj wieków), each with its own power.
   if (Array.isArray(out.pack)) out.pack = out.pack.map((/** @type {Record<string, any>} */ one) => poweredParams(one, power));
   return out;
