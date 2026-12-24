@@ -10,7 +10,15 @@ import { describe, test } from 'node:test';
 
 import { loadData } from '../tools/validate-data.mjs';
 
-const forms = loadData().evolutions.evolutions;
+const { balance, evolutions } = loadData();
+// An element that comes with an arrow or a sword strikes as a spell does
+// (balance.combat.spellPower), so it is told as that much more of the damage
+// on the card, which has no spells in it (25.12.2026): the lightning of the
+// charged arrowheads always, the burning of the Wielki Inkwizytor's line
+// beside the burning by its spells.
+const SPELLS = balance.combat.spellPower;
+const forms = evolutions.evolutions.map((form) => (form.trait.kind === 'charged' ? { ...form, trait: { ...form.trait, params: { ...form.trait.params, power: form.trait.params.power * SPELLS } } } : form));
+const burning = ({ trait: { kind, params } }) => (kind === 'zeal' ? [params.burn, params.burnAll].filter(Boolean).map((share) => share * SPELLS) : []);
 const english = JSON.parse(readFileSync(new URL('../data/en/evolutions.json', import.meta.url), 'utf8')).evolutions;
 
 // What a sentence tells in words: the parameter and the words, in Polish and
@@ -36,6 +44,7 @@ function derived(form) {
   const { params } = form.trait;
   const start = params.start ?? {};
   return [
+    ...burning(form),
     // The blessing a fight starts with, made stronger by the trait itself.
     ...Object.values(start).map((share) => share * (1 + params.bonus)),
     // An arrow that ignores armour and the critical one's part on top of it.
@@ -83,6 +92,7 @@ describe("a trait's sentence and its numbers", () => {
           const inNumbers = told.some(([number, share]) => (share ? shares.some((one) => near(number, percent(one))) : number === value));
           assert.ok(inWords || inNumbers, `${form.id}: ${key} ${value} is not in „${sentence}”`);
         }
+        for (const share of burning(form)) assert.ok(told.some(([number, unit]) => unit && near(number, percent(share))), `${form.id}: the burning by a plain blow, ${percent(share)}%, is not in „${sentence}”`);
       }
     });
   }
