@@ -44,7 +44,7 @@ export const characterLook = (character) => ({
   // The outfit worn (skórka), by the cosmetic's id.
   outfit: character.cosmetics?.outfit ?? null,
   // Its guild's crest, for the Ramka Sztandaru (crest.js).
-  crest: character.guildCrest ?? null,
+  ...(character.guildCrest && { crest: character.guildCrest }),
 });
 
 // The layers of a portrait of `look` ({ classId, appearance, skin,

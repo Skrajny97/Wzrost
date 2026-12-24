@@ -107,7 +107,10 @@ describe("the Arena's rules", () => {
       // Every other stat as on the card: the armour and the blows (until
       // 1495 A the armour counted at a share, 772).
       assert.equal(view.armor, card.armor);
-      assert.equal(view.damage, combatantView(card, view.level, content).damage);
+      // The table tells the blows as they are in the duel (25.12.2026): the
+      // card's by the tempo.
+      assert.equal(view.damage, combatantView({ ...card, blow: 1 / tempo }, view.level, content).damage);
+      assert.equal(view.weaker, Math.round(tempo * 10) / 10);
     }
     assert.ok(duel.fight.events.every((event) => event.kind !== 'potion'));
     // Every blow of the side `tempo` times weaker (#469), at full HP.

@@ -250,6 +250,8 @@ describe('the numbers in the starting answers', () => {
     'guild-den': [guilds.gate.attacksPerDay],
     'guild-map': [guilds.map.hours],
     'guild-crest': [guilds.crest.signs.length, guilds.crest.colours.length],
+    // Its example: a blow for 1000 at 69% leaves 310.
+    'blow-takes': [1000, 69, 310],
     party: [level('party'), parties.size, parties.classSpread, parties.highClassSpread.above, parties.highClassSpread.spread],
     'system-points': chests,
     'work-queue': [professions.orders.places, ...professions.orders.spaces.map((one) => one.places), professions.orders.hours],

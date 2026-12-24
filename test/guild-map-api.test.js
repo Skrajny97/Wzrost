@@ -214,13 +214,23 @@ describe('the Mapa through the API', () => {
     const crew = JSON.parse(gone.crew);
     assert.deepEqual(crew.map((one) => one.role), ['seat', 'echo', 'echo', 'echo', 'echo']);
     assert.equal(new Set(crew.map((one) => one.id)).size, 5);
+    // A new day has begun and its seat is free, but its dot waits till the
+    // five is back (the author, 25.12.2026); one with nobody away has it.
+    const dot = async (login) => (await as(login, 'GET', '/api/guild/todo')).data.todo.expedition;
+    now = at(1, 0, 30);
+    assert.deepEqual([await dot('ada'), await dot('borys')], [false, true]);
     // With the job late, or never run, a look finds it all done at its hour.
     now = at(1, 12);
     const home = await view('borys');
     assert.deepEqual([home.map.fives[0].state, home.map.fives[0].backAt, home.map.places[1].state], ['home', at(1, 4), 'open']);
     // Only who sat has the chest.
     assert.equal(home.chests.length, 0);
-    assert.equal((await view('ada')).chests.length, 1);
+    const { chests } = await view('ada');
+    assert.equal(chests.length, 1);
+    assert.equal(await dot('ada'), true);
+    ok(await as('ada', 'POST', '/api/guild/map/claim', { five: chests[0].five }));
+    // Its chest taken, the seat of the day is what waits.
+    assert.equal(await dot('ada'), true);
   });
 
   test('many taps at once: five to a five, one seat each, one account once in a five, and it sets out once', async () => {

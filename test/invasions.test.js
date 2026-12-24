@@ -30,6 +30,7 @@ import {
   invasionThreat,
   invasionTime,
   invasionToll,
+  tollShare,
   invasionWorth,
   sidePower,
   withToll,
@@ -232,13 +233,27 @@ describe('what it brings', () => {
 
   test('a lost defence costs a tenth of the gold and of the materials, the commonest first', () => {
     const ended = hunt([1]);
-    const toll = invasionToll(ended, content);
+    const toll = invasionToll(ended, 1, content);
     assert.deepEqual(toll, { gold: 500, materials: { 'material:common': 1 } });
     assert.deepEqual(withToll(ended, toll).materials, { 'material:legendary': 1, 'material:common': 4, 'material:rare': 6 });
     assert.equal(withToll(ended, toll).gold, 4500);
     assert.equal(withToll({ ...ended, gold: 100 }, toll).gold, 0);
-    assert.deepEqual(invasionToll({ ...ended, result: 'fainted' }, content), { gold: 0, materials: {} });
-    assert.deepEqual(invasionToll(null, content), { gold: 0, materials: {} });
+    assert.deepEqual(invasionToll({ ...ended, result: 'fainted' }, 1, content), { gold: 0, materials: {} });
+    assert.deepEqual(invasionToll(null, 1, content), { gold: 0, materials: {} });
+  });
+
+  // A player's idea (25.12.2026): the weaker the one invaded, the less it brings.
+  test('the Kara Najeźdźcy takes as much off the loot: the whole from an equal, next to nothing from one far weaker', () => {
+    const ended = { result: 'success', gold: 5000, materials: {} };
+    const { edge, most } = rules.penalty;
+    const at = (penalty) => edge / (1 - penalty);
+    assert.deepEqual([0.7, 1, edge, at(0.4), at(most)].map((ratio) => Math.round(tollShare(ratio, content) * 1000)), [100, 100, 100, 60, 10]);
+    assert.deepEqual([1, at(0.4), at(most)].map((ratio) => invasionToll(ended, ratio, content).gold), [500, 300, 50]);
+    const prizes = [1, 1.5, 2, 3, 6, at(most)].map((ratio) => invasionHonor(ratio, 'invader', content));
+    for (let index = 1; index < prizes.length; index += 1) assert.ok(prizes[index].honor < prizes[index - 1].honor && prizes[index].shards <= prizes[index - 1].shards, JSON.stringify(prizes));
+    assert.deepEqual(prizes.at(-1), { honor: 1, shards: 1 });
+    // The one who defends against it loses nothing of its own prize.
+    assert.deepEqual(invasionHonor(6, 'target', content), invasionHonor(edge, 'target', content));
   });
 
   test("Honor's ranks", () => {

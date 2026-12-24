@@ -34,9 +34,11 @@ import {
   invasionThreat,
   invasionTime,
   invasionToll,
+  tollShare,
   withToll,
 } from '../engine/invasions.js';
 import { itemName, itemView } from '../engine/items.js';
+import { decimalText } from '../engine/text.js';
 import { PHONES } from './apns.js';
 import { assertion, atomically, raced } from './atomic.js';
 import { characterView, engineCharacter, equippedItems, loadCharacter, loadPlayer, lookOfRow, requirePlayer } from './characters.js';
@@ -152,7 +154,7 @@ function outcomeOf(invasion, player, hunt) {
   const fought = invasionFight({ ...side, invader, penalty, seed: `${invasion.seed}:${invasion.id}` }, content());
   const honor = invasionHonor(invasion.ratio, fought.winner, content());
   const lost = fought.winner === 'invader';
-  const toll = lost ? invasionToll(hunt, content()) : null;
+  const toll = lost ? { ...invasionToll(hunt, invasion.ratio, content()), percent: tollPercent(invasion.ratio) } : null;
   const chest = lost
     ? null
     : invasionChest(
@@ -268,7 +270,7 @@ export async function invasionClaim(db, row, player, hunt, now) {
         ...prizeView(prize, won),
         texts: {
           title: won ? words.wonDefence : words.lostDefence,
-          text: filled(won ? words.wonDefenceText : words.lostDefenceText, { name, toll: percent(rules().toll) }),
+          text: filled(won ? words.wonDefenceText : words.lostDefenceText, { name, toll: decimalText(tollTaken(prize), content()) }),
           penalty: penalty > 0 ? filled(words.withPenalty, { penalty }) : null,
           prize: won ? words.chest : words.taken,
           revenge: won || row.revenge ? null : filled(words.revengeReport, { hours: rules().limits.revengeHours }),
@@ -291,6 +293,10 @@ export async function invasionClaim(db, row, player, hunt, now) {
 // ---- What the page shows ----
 
 const percent = (share) => Math.round(share * 100);
+// The toll of an invasion in per cent, to a tenth: 10, 5.5, 1.6.
+const tollPercent = (ratio) => Math.round(tollShare(ratio, content()) * 1000) / 10;
+// And the one a settled invasion took, kept with it: the whole 10% before 0.8.76.
+const tollTaken = (prize) => prize?.toll?.percent ?? percent(rules().toll);
 // The class's name of one kept by its look, in the request's language.
 const classOf = (look) => (look ? classNameOf(look, content()) : '');
 const materialsOf = (materials) => Object.entries(materials ?? {}).map(([key, count]) => materialView(key, count, content()));
@@ -392,6 +398,7 @@ function targetView(trip, power, level) {
     threat: invasionThreat(chance, content()),
     penalty: percent(invaderPenalty(ratio, content())),
     ...invasionHonor(ratio, 'invader', content()),
+    toll: tollPercent(ratio),
     revenge: Boolean(trip.revenge),
   };
 }
@@ -413,6 +420,7 @@ function fightView(one, characterId, avenged) {
     at: one.settled_at ?? one.ends_at,
     revenge: Boolean(one.revenge),
     penalty: percent(invaderPenalty(one.ratio, content())),
+    toll: prize?.toll ? tollTaken(prize) : tollPercent(one.ratio),
     replay: Boolean(one.replay),
     ...(prize && prizeView(prize, won)),
     // The Najeźdźca's spoils wait for „Odbierz”; whoever lost has seen it

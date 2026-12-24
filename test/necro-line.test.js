@@ -50,17 +50,22 @@ describe('the Nekromanta and the Licz (1277 A)', () => {
 
   test('the skills\' words give their numbers, in Polish and in English, at the first and the top level', () => {
     const words = {
-      'raise-dead': ['power', (n) => [`za ${n}% obrażeń`, `for ${n}% damage`]],
-      'curse-of-decay': ['dotPower', (n) => [`traci po ${n}% obrażeń`, `loses ${n}% of`]],
-      'army-of-dead': ['power', (n) => [`za ${n}% obrażeń`, `for ${n}% damage`]],
+      'raise-dead': ['power', (n) => [`za ${n}% obrażeń`, `for ${n}% damage`], true],
+      'curse-of-decay': ['dotPower', (n) => [`traci po ${n}% obrażeń`, `loses ${n}% of`], false],
+      'army-of-dead': ['power', (n) => [`za ${n}% obrażeń`, `for ${n}% damage`], true],
     };
+    // Of the damage on the card, which has the staff's spells in it
+    // (25.12.2026): the dead strike with their blades, so that much less of
+    // it, and the curse poisons as a spell does. (The server's content has
+    // the Licz, whose staff it is, only with the second evolution on.)
     for (const [lang, index] of [['pl', 0], ['en', 1]]) {
       const data = contentIn(lang);
-      for (const [id, [key, said]] of Object.entries(words)) {
+      for (const [id, [key, said, blade]] of Object.entries(words)) {
         const one = data.skillsById[id];
+        const times = blade && data.evolutionsById[one.evolution] ? 1 / content.balance.combat.spellPower : 1;
         const at = (level) => skillText(one.effect, one, skillParams(one, level, data), data);
         for (const level of [1, topLevel(one, data)]) {
-          const number = Math.round(skillParams(one, level, data)[key] * 100);
+          const number = Math.round(skillParams(one, level, data)[key] * times * 100);
           assert.ok(at(level).includes(said(number)[index]), `${lang} ${id} ${level}: ${at(level)}`);
         }
       }

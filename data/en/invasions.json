@@ -22,7 +22,7 @@
     "facts": {
       "defence": { "title": "Defence", "text": "takes place during the last fight of your exploration" },
       "reward": { "title": "Reward", "text": "Rift Shards, Honour and a chest" },
-      "risk": { "title": "Risk", "text": "{toll}% of one exploration's gold and materials" }
+      "risk": { "title": "Risk", "text": "at most {toll}% of one exploration's gold and materials" }
     },
     "open": "Open the Rift",
     "keepShut": "Leave it closed",
@@ -47,7 +47,7 @@
     "chance": "Chance to win",
     "about": "about {chance}%",
     "penalty": "Invader's Penalty",
-    "penaltyText": "You are stronger than this party, so in this fight you lose {penalty}% of your HP and of the strength of your blows.",
+    "penaltyText": "You are stronger than this party, so in this fight you lose {penalty}% of your HP and of the strength of your blows, and your loot is that much smaller.",
     "noPenalty": "none",
     "noPenaltyText": "You are not stronger than this party, so you fight at full strength.",
     "win": "If you win, you get",
@@ -75,7 +75,7 @@
     "voidInvasionText": "{name} did not finish that exploration, so there was no fight. You get this Invasion back.",
     "wonDefenceText": "At the end of your exploration {name} steps out of the Rift. You win that fight.",
     "lostDefenceText": "At the end of your exploration {name} steps out of the Rift and wins, taking {toll}% of its gold and materials.",
-    "withPenalty": "The Invader's Penalty: −{penalty}% HP and strength of blows.",
+    "withPenalty": "The Invader's Penalty: −{penalty}% HP, strength of blows and loot.",
     "taken": "Taken from the exploration",
     "chest": "Rift Chest",
     "revengeNote": "You have until {time} for a rematch. It does not count towards your daily Invasions.",
@@ -114,11 +114,11 @@
       },
       "penalty": {
         "title": "The Invader's Penalty",
-        "text": "The stronger the Invader, the more of their HP and of the strength of their blows they lose, up to {most}%, so a defence always has a chance."
+        "text": "The stronger the Invader, the more of their HP and of the strength of their blows they lose, up to {most}%, so a defence always has a chance. Their loot is that much smaller too."
       },
       "toll": {
         "title": "A lost defence",
-        "text": "The Invader takes {toll}% of the gold and materials of that exploration. Of 1000 gold that is {example}."
+        "text": "The Invader takes at most {toll}% of the gold and materials of that exploration. Of 1000 gold that is {example}, and less when the Invader is much stronger than the defenders."
       },
       "limits": {
         "title": "Daily limits",

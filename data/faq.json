@@ -201,6 +201,14 @@
       "answer": "Jedno i drugie. Na początku gry więcej daje broń, a z każdym poziomem coraz więcej statystyka, którą ta broń bije. Od 50. poziomu postaci zależy od niej około dwie trzecie ciosu, więc nowa broń podniesie obrażenia, ale punkty w głównej statystyce dadzą więcej.\n- Mieczem i toporem bijesz Siłą, sztyletem i łukiem Zręcznością, a kosturem i kropidłem Intelektem.\n- Niektóre ewolucje biją swoją bronią inną statystyką. Powie Ci o tym jej opis w Statystykach.\n- Ta sama główna statystyka najmocniej wzmacnia też umiejętności. Siła dodaje trochę do zwykłych ciosów także tym klasom, które nią nie biją, a Intelekt trochę do ich umiejętności.\n- Magowi i Klerykowi mocniejsze ciosy daje też Mądrość, a każdej klasie Percepcja: szansę na trafienie krytyczne."
     },
     {
+      "id": "blow-takes",
+      "topic": "character",
+      "screen": "stats",
+      "switch": "stats",
+      "question": "Jak policzyć, ile HP zabierze cios?",
+      "answer": "Od Obrażeń tego, kto bije, odejmij to, co zatrzymuje cel: Redukcję obrażeń przy ciosach fizycznych albo Odporność na magię przy czarach. Cios za 1000 w kogoś, kto ma 69% Odporności na magię, zabierze 310 HP.\nObie liczby zobaczysz pod walką, w Statystykach uczestników, a u stworów w Bestiariuszu.\n- Umiejętność mówi, ile procent Obrażeń zadaje.\n- Więcej zadasz trafieniem krytycznym, cechą ewolucji, zaklętą bronią i ciosem w słaby punkt.\n- Statystyki uczestników uwzględniają już Przebicie, które omija część pancerza albo odporności celu.\n- W walkach graczy na wyższych poziomach ciosy są słabsze, żeby walka trwała kilka rund. To też jest już w tych statystykach."
+    },
+    {
       "id": "stat-reset",
       "topic": "character",
       "screen": "stats",
@@ -330,7 +338,7 @@
       "screen": "invasions",
       "switch": "invasions",
       "question": "Co tracę, gdy ktoś zakłóci moją wyprawę?",
-      "answer": "Jeśli pokonasz Najeźdźcę, nic nie tracisz, a do tego dostajesz Skrzynię Szczeliny. Jeśli przegrasz, Najeźdźca zabiera 10% złota i materiałów z tej jednej wyprawy. Doświadczenie, przedmioty i reszta łupów zostają.\n- Obok Ciebie walczą ci, z którymi idziesz: towarzysze albo echa Przymierza.\n- Silniejszy Najeźdźca traci w tej walce część HP i siły ciosów. To Kara Najeźdźcy.\n- Po przegranej masz 48 godzin na rewanż.\nJeśli nie chcesz takich walk, zostaw Szczelinę zamkniętą."
+      "answer": "Jeśli pokonasz Najeźdźcę, nic nie tracisz, a do tego dostajesz Skrzynię Szczeliny. Jeśli przegrasz, Najeźdźca zabiera najwyżej 10% złota i materiałów z tej jednej wyprawy. Doświadczenie, przedmioty i reszta łupów zostają.\n- Obok Ciebie walczą ci, z którymi idziesz: towarzysze albo echa Przymierza.\n- Silniejszy Najeźdźca traci w tej walce część HP i siły ciosów. To Kara Najeźdźcy. O tyle samo mniej Ci zabierze.\n- Po przegranej masz 48 godzin na rewanż.\nJeśli nie chcesz takich walk, zostaw Szczelinę zamkniętą."
     },
     {
       "id": "device",

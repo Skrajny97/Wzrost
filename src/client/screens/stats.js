@@ -215,8 +215,6 @@ function openExtra(character) {
       extra.corePierce?.armor > 0 && row(t('Przebicie pancerza z Rdzenia'), percent(extra.corePierce.armor), t('tyle pancerza celu omijają dodatkowo Twoje ciosy fizyczne')),
       extra.corePierce?.magic > 0 && row(t('Przebicie odporności'), percent(extra.corePierce.magic), t('tyle odporności celu na magię omijają Twoje czary (Rdzeń)')),
       extra.corePierce?.wound > 0 && row(t('Głębokie rany'), percent(extra.corePierce.wound), t('o tyle słabiej leczą się Twoi wrogowie (Rdzeń)')),
-      // Moc czarów (1689, preview.js): the magic strikes harder.
-      extra.spellPower > 1 && row(t('Moc czarów'), `+${formatDecimal((extra.spellPower - 1) * 100)}%`, t('o tyle mocniej biją Twoje czary i inne obrażenia magiczne')),
       // The weapon's zaklęcie żywiołu (#342, preview.js): extra damage of its
       // element on top of every blow.
       elements?.damage &&

@@ -1072,7 +1072,7 @@ export function labyrinthFight({ state, type, row, room, party, seed }, content)
     ...(packs > 0 && { packs }),
     recovered: 0,
     allies: allies.map((unit) => combatantView(unit, enemies[0].level, content)),
-    enemiesView: enemies.map((/** @type {any} */ enemy) => combatantView(enemy, me.unit.level, content)),
+    enemiesView: enemies.map((/** @type {any} */ enemy) => combatantView(enemy, me.unit, content)),
     events: fight.events,
   };
   return {
