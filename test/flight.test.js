@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { drawsAsSafari, lightAround, putLayer, readNumbers } from '../src/client/flight.js';
+import { drawsAsSafari, lightAround, putLayer, readNumbers, sizesOf } from '../src/client/flight.js';
 
 const mounts = JSON.parse(readFileSync(new URL('../data/animations.json', import.meta.url), 'utf8')).walk.mounts;
 const { dragon } = mounts;
@@ -56,6 +56,10 @@ test('the Turoń and the Bies walk without a stop: no picture twice in a row, no
     const all = createHash('sha256');
     for (const picture of drawn) all.update(new Uint8Array(picture.buffer));
     assert.equal(all.digest('hex'), WALKS[id], `${id}: other pictures than those shown to the author`);
+    // As wide as it is drawn, for the room it takes among others riding
+    // (walk-line.js).
+    const columns = Array.from({ length: width }, (_, x) => x).filter((x) => drawn.some((picture) => picture.some((colour, at) => colour && at % width === x)));
+    assert.deepEqual(mount.drawn, [columns[0], columns.at(-1) + 1], id);
     drawn.forEach((picture, index) => {
       const next = (index + 1) % frames;
       const moved = picture.reduce((sum, colour, at) => sum + (colour === drawn[next][at] ? 0 : 1), 0);
@@ -68,6 +72,13 @@ test('the Turoń and the Bies walk without a stop: no picture twice in a row, no
       assert.ok(before !== after || seats[index][1] === before, `${id}: the rider hops in frame ${index}`);
     });
   }
+});
+
+test("a flight's canvases hold it with its light, to whole threes (far-view.js)", () => {
+  const rider = { src: '/rider.png', width: 96, height: 104, rises: [0, 3, 7] };
+  assert.deepEqual(sizesOf({ flight: { width: 155, height: 123, layers: [] }, rider, light: null }), { pad: 0, under: { width: 156, height: 123 }, over: { width: 96, height: 111 } });
+  const light = { color: '#ff0000', blurs: [2, 5], pad: 21 };
+  assert.deepEqual(sizesOf({ flight: { width: 188, height: 173, room: 54, layers: [] }, rider: null, light }), { pad: 21, under: { width: 285, height: 216 }, over: null });
 });
 
 test('a picture that is not of palette numbers is left to the browser', async () => {
