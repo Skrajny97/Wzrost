@@ -22208,3 +22208,15 @@ Autor: „w bramie wypraw bossy padają jak muchy dalej, jakby nie było wczoraj
 ## Test skrzyni Bossa Krainy zależał od szczęścia (0.8.68, 24.12.2026)
 
 Materiał ze skrzyni trafia się czasem o rzadkość albo dwie wyższy, a test zakładał, że nigdy nie dorówna rzadkością materiałom elity. Jedno takie losowanie zatrzymało wdrożenie 0.8.67. Teraz test sprawdza większość sztuk (`test/world-boss-api.test.js`). W grze nic się nie zmieniło.
+
+## Zmiana potwierdzonego adresu e-mail (24.12.2026)
+
+Pytanie gracza przekazane przez autora: czy da się zmienić adres e-mail, który jest już potwierdzony. Autor (23.12.2026): „jesteśmy w stanie dodać taką opcję?”, a potem, żeby zrobić to po balansie.
+
+1. **Gdzie.** W Ustawieniach przy potwierdzonym adresie jest przycisk „Zmień”. Okno prosi o nowy adres i obecne hasło, tak samo jak przy zmianie hasła.
+2. **Adres zmienia się dopiero po otwarciu linku** wysłanego na nową skrzynkę. Do tego czasu konto zostaje przy obecnym, więc literówka w adresie nikomu nie odbierze konta.
+3. **Ostrzeżenie na stary adres** przychodzi od razu, bez żadnego linku: kto o co poprosił i co zrobić, jeśli to nie właściciel. Zmiana hasła unieważnia link do zmiany adresu.
+4. **Po zmianie** przepadają linki „Nie pamiętam hasła” wysłane na stary adres. Punkty Systemu za e-mail nie przychodzą drugi raz.
+5. **Konta bez hasła** (założone przez Google albo Apple) nie mają tego przycisku: logują się bez adresu i bez hasła.
+6. **Limity** te same co przy linkach do potwierdzenia: raz na minutę i pięć na dobę, dla konta i dla skrzynki.
+7. **Kod:** `changeEmail` i `replaceEmail` w `src/server/email.js`, `openChangeEmail` w `src/client/email.js`, listy w `src/engine/mail.js`, kolumna `replaces` w `email_links` (`migrations/0297_email_change.sql`). **Testy:** `test/email-change.test.js`.

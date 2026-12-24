@@ -61,6 +61,14 @@ export async function checkCurrentPassword(db, userId, current, now) {
 // phones sign up again as the game opens there (push.js syncPush in the
 // page), this one at once.
 const forgetPhones = (db, userId) => ['push_subscriptions', 'apns_devices'].map((table) => db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).bind(userId));
+// All that a new password ends: the links to another one and to another
+// e-mail address (email.js changeEmail: its notice to the old address says
+// so), and the phones.
+const endWithPassword = (db, userId) => [
+  db.prepare('DELETE FROM password_resets WHERE user_id = ?').bind(userId),
+  db.prepare('DELETE FROM email_links WHERE user_id = ? AND replaces IS NOT NULL').bind(userId),
+  ...forgetPhones(db, userId),
+];
 
 // POST /api/auth/password { current, password }: the account's password
 // changed, its other sessions ended (this one stays). A wrong password now
@@ -79,8 +87,7 @@ export async function changePassword(context) {
       assertion(db, 'EXISTS (SELECT 1 FROM users WHERE id = ? AND password_hash = ?)', [user.id, user.password_hash]),
       db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(await hashPassword(next), user.id),
       db.prepare('DELETE FROM sessions WHERE user_id = ? AND id != ?').bind(user.id, session.id),
-      db.prepare('DELETE FROM password_resets WHERE user_id = ?').bind(user.id),
-      ...forgetPhones(db, user.id),
+      ...endWithPassword(db, user.id),
     ],
     () => new ApiError(409, 'changed', 'Hasło zmieniło się w międzyczasie. Spróbuj jeszcze raz.'),
   );
@@ -193,8 +200,7 @@ export async function resetPassword(context) {
       assertion(db, 'EXISTS (SELECT 1 FROM password_resets WHERE token_hash = ? AND expires_at > ?)', [id, now]),
       db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').bind(await hashPassword(next), row.user_id),
       db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(row.user_id),
-      db.prepare('DELETE FROM password_resets WHERE user_id = ?').bind(row.user_id),
-      ...forgetPhones(db, row.user_id),
+      ...endWithPassword(db, row.user_id),
     ],
     resetInvalid,
   );
