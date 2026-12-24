@@ -274,11 +274,10 @@ export const teamArenaOn = () => arena && teamArena;
 // as before it. The dev server takes it on with --var BROTHERHOODS:on.
 export const brotherhoodsOn = () => settlement && brotherhoods;
 // Najazdy, the Walka's sixth square (invasions.js; DECISIONS.md, „Najazdy”),
-// where INVASIONS is "on" and the Arena too, whose rules its fight goes by.
-// Off in the game and on the test version until the author has accepted its
-// numbers and mock-ups: there nothing of it shows, its routes answer "not
-// found" and an exploration asks the database nothing more. The dev server
-// takes it on with --var INVASIONS:on.
+// where INVASIONS is "on" and the Arena too, whose rules its fight goes by;
+// in the game from 0.8.74 (the author's 3448). Without it nothing of it
+// shows, its routes answer "not found" and an exploration asks the database
+// nothing more.
 export const invasionsOn = () => arena && invasions;
 // The Brama Wypraw as a week of bosses (guild-gate.js; DECISIONS.md, "Brama
 // Wypraw: tydzień bossów"), where GUILD_GATE is "on": from the moment of

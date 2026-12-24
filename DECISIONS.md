@@ -22599,9 +22599,9 @@ Autor przyjął ekrany (3424) i krainy (3425), z uwagą do słów: „Ale weź t
    - w trzech czwartych i więcej, gdy atakuje 95%, czyli tylu, ilu biło Bestię.
    Zwykle dzieje się to około 11:30, a nie rano. W Leżu jest jeden cel ataków zamiast dwóch, więc bliżej prawdy są dwa ostatnie przypadki. Boss niepokonany w swoim dniu czeka do końca tygodnia, więc gildia pokonuje średnio 5,6–6 z sześciu.
 
-## Najazdy (22–24.12.2026, za wyłączoną flagą INVASIONS)
+## Najazdy (22–24.12.2026, od 0.8.74, flaga INVASIONS)
 
-Autor (22.12.2026): „ktoś komuś zaburza wyprawę i musi z nim stoczyć walkę, ale to daje super nagrody, jeśli się wygra z Najeźdźcą”. Autor przyjął ekrany (3448–3451) i rysunki nagród (3452–3454) 24.12.2026. Moduł jest gotowy i sprawdzony, ale nigdzie go nie widać: ani w grze, ani na wersji testowej. Czeka tylko na zgodę autora na włączenie. Liczby i teksty są w `data/invasions.json`, zasady w `src/engine/invasions.js`, serwer w `src/server/invasions.js`, ekrany w `src/client/invasions.js`.
+Autor (22.12.2026): „ktoś komuś zaburza wyprawę i musi z nim stoczyć walkę, ale to daje super nagrody, jeśli się wygra z Najeźdźcą”. Autor przyjął ekrany (3448–3451) i rysunki nagród (3452–3454) 24.12.2026. Flaga jest włączona od 0.8.74, w grze i na wersji testowej. Liczby i teksty są w `data/invasions.json`, zasady w `src/engine/invasions.js`, serwer w `src/server/invasions.js`, ekrany w `src/client/invasions.js`.
 
 Decyzje autora:
 

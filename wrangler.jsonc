@@ -126,6 +126,9 @@
     // together: without the Leże the bosses would have nowhere to stand.
     "GUILD_DEN": "on",
     "GUILD_MAP": "on",
+    // "on": Najazdy, the sixth square of the Walka (invasions.js; the
+    // author's 3448), in the game from version 0.8.74.
+    "INVASIONS": "on",
     // "on": the condensed screens of the Eksploracja (src/client/
     // explore-compact.js), in the game from version 0.8.46 (the author's
     // 3096–3098). Without it the long ones of before.
@@ -340,6 +343,8 @@
         // The bosses in the Leże Bestii and the Mapa za Bramą, as in the game.
         "GUILD_DEN": "on",
         "GUILD_MAP": "on",
+        // Najazdy, as in the game (3448).
+        "INVASIONS": "on",
         // The condensed screens of the Eksploracja, as in the game.
         "EXPLORE_COMPACT": "on",
         "NEWS_COMMENTS": "on",
