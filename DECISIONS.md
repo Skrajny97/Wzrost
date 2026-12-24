@@ -22808,3 +22808,27 @@ Kod: `src/client/guild-map.js` (zakładka Bramy) i `src/client/guild-map-plan.js
 7. **Krainy.** Każda mapa ma obraz swojej krainy z góry, z PixelLab, w stylu przyjętego Czarnego Bagna (3414). Wzorem stylu jest tło tej krainy z Walki, a nie mapa Czarnego Bagna, bo z nią jako wzorem każda kraina miała tę samą rzekę i te same drzewa.
 8. **Bez gildii** strona Gildii wygląda jak dotąd. Skrzynia z dawnej gildii czeka przy Bramie nowej, tak jak przy bossach.
 9. **Kwestie narratora** (3409 i 3410, nagrania 3417 i 3418): przy Leżu wersje A po polsku i po angielsku, przy Bramie A po polsku i B po angielsku.
+
+## Skrzynia Gildii: ile sztuk zabrać (24.12.2026, od 0.8.71)
+
+Pomysł gracza, przekazany przez autora 24.12.2026: „Przy zabieraniu rzeczy powinna być możliwość zaznaczenia ilości jaką się chce zabrać bo np 140 żurków od razu zabiera a nie ma możliwości wyboru ile się chce”.
+
+1. **„Weź” i „Zabierz” przy stosie** (ryby, plony, potrawy) otwierają okno z suwakiem, przyciskami − i +, „wszystkie” oraz przyciskiem z liczbą sztuk, takie samo jak w Skrzyni Konta (`src/client/amount-pick.js`). Pojedyncza sztuka idzie od razu. Wkładanie do Skrzyni Gildii ma teraz ten sam suwak.
+2. **Reszta zostaje na swoim miejscu**, od tej samej osoby i dla tej samej osoby. „Ostatnie ruchy” mówią, ile sztuk ktoś zabrał.
+3. **Dwie osoby naraz:** zabranie przechodzi tylko wtedy, gdy stos ma tyle sztuk, ile gracz widział, więc nic się nie podwoi (`takeGoods` w `src/server/guild-chest.js`).
+
+## Jubilerstwo: rzadkość na przyciskach kamieni (24.12.2026, od 0.8.71)
+
+Gracz: „Mam przedziwne wrażenie, że klikałam legendarny talizman, a wyszedł epicki”. Gra nie obniża rzadkości: 14 742 sztuki ze wszystkich wzorów, kamieni i poziomów nie dały ani jednej niższej. W Jubilerstwie wybiera się jednak kamień, a na przycisku stała tylko jego nazwa (Szmaragd to epicki, Szafir legendarny). Teraz pod nazwą kamienia stoi rzadkość, a przycisk startu w Jubilerstwie i w Rzemiośle mówi, jaka rzadkość wyjdzie („Zacznij wyrób: legendarny”).
+
+## Pytanie, co z zimowego zestawu było kupione wcześniej (3441-A, 24.12.2026)
+
+Autor przyjął 24.12.2026 wariant 3441-A: „Te postacie zobaczą po wejściu do gry pytanie, co z zestawu kupiły wcześniej, i dostaną zwrot za to, co zaznaczą. To na zaufanie, ale chodzi o najwytrwalszych graczy.”
+
+1. **Kto.** Tylko postacie ze znacznikiem `early` z migracji `0298_winter_refund.sql` (punkt 2 poprzedniego wpisu). Nikt inny nie zobaczy pytania.
+2. **Kiedy.** Okno otwiera się samo raz przy wejściu do gry: po nagrodzie za kolejne dni i po kalendarzu, przed prezentem od Mikołaja, także po 24 grudnia. Zamknięcie to nie odpowiedź, więc okno wraca przy następnym wejściu. Po odpowiedzi znika na zawsze.
+3. **Co pokazuje.** Trzy karty jak w kalendarzu, ale każda z samą swoją częścią na portrecie, bo te postacie mają już cały zestaw i mogą go nosić. Stuknięcie zaznacza kartę, a pod spodem stoi suma zwrotu. Część, za którą punkty już wróciły, stoi obok z napisem „Już oddane”.
+4. **Dwie odpowiedzi, zawsze jedna czynna.** „Odbierz zwrot” działa, gdy coś jest zaznaczone, a „Nic nie było kupione” (albo „Nic więcej nie było kupione”), gdy nic nie jest zaznaczone. Dzięki temu nikt nie straci zwrotu przez pomyłkę. Przed zapisem gra pyta jeszcze raz, bo odpowiedzi nie da się zmienić.
+5. **Zwrot** to pełna cena zaznaczonych części (300, 150 i 500), także kupionych z obniżką ostatniego dnia, tak samo jak w migracji.
+6. **Zapis.** Które części już oddano, wynika z `refunded.points`, bo każde połączenie części daje inną sumę. Odpowiedź dopisuje punkty postaci i do `refunded.points`, a w miejsce `early` wstawia `answered`: listę zaznaczonych części, pustą, gdy nic nie było kupione. Zapis ma warunek na `version`, więc dwie odpowiedzi naraz oddają punkty raz. Gdyby ceny w `data/winter.json` kiedyś się zmieniły, pytanie bez odpowiedzi zniknie, bo z sumy nie da się już odczytać części.
+7. **Kod:** `winterRefundQuestion` i `winterRefundAnswer` w `src/engine/winter.js`, `POST /api/winter/refund` w `src/server/winter.js`, okno w `src/client/winter-calendar.js`. **Testy:** `test/winter.test.js` i `test/winter-refund-page.test.js`.

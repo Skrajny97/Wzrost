@@ -13,7 +13,7 @@ import { openEncyclopediaChest, readEncyclopedia } from './encyclopedia.js';
 import { decidePointsReset, evolutionTree, takeEvolution, testClassLevel, testEvolutions, undoEvolution } from './evolutions.js';
 import { authorGiftCodes, createGiftCode, endGiftCode, moveGiftRewards, redeemGiftCode, returnGiftItems } from './gift-codes.js';
 import { getStreak, takeStreak } from './streak.js';
-import { buyCampDecoration, buyWinterSet, getWinter, switchCampDecoration, switchWinterLook, takeWinter } from './winter.js';
+import { answerWinterRefund, buyCampDecoration, buyWinterSet, getWinter, switchCampDecoration, switchWinterLook, takeWinter } from './winter.js';
 import { tellFortune } from './andrzejki.js';
 import { getWigilia, takeWigilia } from './wigilia.js';
 import { getNewYear, getNewYearSky, lightFirework } from './newyear.js';
@@ -315,6 +315,8 @@ const routes = [
   ['GET', '/api/winter', getWinter],
   ['POST', '/api/winter', takeWinter],
   ['POST', '/api/winter/buy', buyWinterSet],
+  // What of the winter set was bought before its last window gave it (3441 A).
+  ['POST', '/api/winter/refund', answerWinterRefund],
   // „Zimowy wygląd” in the Ustawienia, earned by all the calendar's windows.
   ['POST', '/api/winter/look', switchWinterLook],
   ['POST', '/api/andrzejki', tellFortune],

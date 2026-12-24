@@ -260,6 +260,15 @@
   "observability": {
     "enabled": true
   },
+  // The server runs beside its database, not beside the player: the database
+  // answers from Stockholm (tools/latency-census.mjs, 24.12.2026) and a screen
+  // asks it up to 17 questions one after another, each of them there and back
+  // from Warsaw, 270 ms an answer for 9 ms of work. From Stockholm the phone's
+  // question crosses the sea once. The files of src/client still come from the
+  // place nearest to the player.
+  "placement": {
+    "region": "aws:eu-north-1"
+  },
   "env": {
     // The test version at test.insightrpg.com: its own Worker and its own D1
     // database, deployed from the working branches (not main), so new parts of
@@ -267,6 +276,7 @@
     // database ID is filled in by the deploy workflow, as above.
     "test": {
       "name": "wzrost-test",
+      "placement": { "region": "aws:eu-north-1" },
       "workers_dev": true,
       "routes": [{ "pattern": "test.insightrpg.com", "custom_domain": true }],
       "d1_databases": [

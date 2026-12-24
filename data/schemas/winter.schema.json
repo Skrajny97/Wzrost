@@ -289,6 +289,21 @@
         "setGot",
         "refunded",
         "refundWaits",
+        "refundTitle",
+        "refundLead",
+        "refundBack",
+        "refundSum",
+        "refundTake",
+        "refundNone",
+        "refundNoMore",
+        "refundSure",
+        "refundSureText",
+        "refundNoneText",
+        "refundConfirm",
+        "refundGot",
+        "refundThanks",
+        "refundClosed",
+        "refundUnknown",
         "closed",
         "alreadyTaken",
         "changed",
@@ -391,6 +406,54 @@
         "refundWaits": {
           "type": "string",
           "pattern": "\\{points\\}"
+        },
+        "refundTitle": {
+          "type": "string"
+        },
+        "refundLead": {
+          "type": "string"
+        },
+        "refundBack": {
+          "type": "string"
+        },
+        "refundSum": {
+          "type": "string",
+          "pattern": "\\{points\\}"
+        },
+        "refundTake": {
+          "type": "string"
+        },
+        "refundNone": {
+          "type": "string"
+        },
+        "refundNoMore": {
+          "type": "string"
+        },
+        "refundSure": {
+          "type": "string"
+        },
+        "refundSureText": {
+          "type": "string",
+          "pattern": "\\{names\\}.*\\{points\\}"
+        },
+        "refundNoneText": {
+          "type": "string"
+        },
+        "refundConfirm": {
+          "type": "string"
+        },
+        "refundGot": {
+          "type": "string",
+          "pattern": "\\{points\\}"
+        },
+        "refundThanks": {
+          "type": "string"
+        },
+        "refundClosed": {
+          "type": "string"
+        },
+        "refundUnknown": {
+          "type": "string"
         },
         "closed": {
           "type": "string"
