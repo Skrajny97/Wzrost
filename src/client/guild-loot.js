@@ -57,13 +57,15 @@ const pointsSlot = (name, count, art) =>
     h('span', { class: 'slot slot--bag', role: 'img', title: name, 'aria-label': `${name}, ${formatNumber(count)}` }, art, h('span', { class: 'slot-level', text: formatNumber(count) })),
   );
 
-// An ornament of the Mapa's great chests as small as a slot: a background's
-// picture, a pet as it stands on the portrait, or an aura's five lights.
+// An ornament of the Mapa's great chests as small as a slot: the picture of a
+// background, of a frame or of a mount on its card, a pet as it stands on the
+// portrait, or an aura's five lights.
+const SWATCHES = { background: 'cosmetics', frame: 'cosmetics', mountSkin: 'mounts' };
 export function cosmeticSwatch({ id, kind }, className) {
   const pet = kind === 'pet' && cosmeticOf(id)?.pet?.portrait;
   return h(
     'span',
-    { class: `${className} gmap-gift-art gmap-gift-art--${kind}`, 'aria-hidden': 'true', style: kind === 'background' ? { backgroundImage: `url("/art/cosmetics/${id}.png")` } : {} },
+    { class: `${className} gmap-gift-art gmap-gift-art--${kind}`, 'aria-hidden': 'true', style: SWATCHES[kind] ? { backgroundImage: `url("/art/${SWATCHES[kind]}/${id}.png")` } : {} },
     kind === 'aura' && Array.from({ length: 5 }, () => h('i')),
     pet && h('i', { style: { width: `${pet.size}px`, height: `${pet.size}px`, backgroundImage: `url("/${pet.file}")` } }),
   );

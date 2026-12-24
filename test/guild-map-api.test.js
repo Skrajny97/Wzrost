@@ -457,7 +457,7 @@ describe('the Mapa through the API', () => {
     assert.equal(road.opened, 0);
     assert.deepEqual(road.gifts.map((gift) => gift.chests), [1, 3, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]);
     assert.deepEqual(road.gifts.map((gift) => gift.item?.rarity ?? null), [null, 'legendary', 'legendary', 'mythic', 'legendary', 'mythic', 'legendary', 'mythic', 'legendary', 'mythic', 'legendary', 'divine']);
-    assert.deepEqual(road.gifts.flatMap((gift) => gift.ornaments.map((one) => [gift.chests, one.id])), [[1, 'bg-expedition'], [5, 'aura-expedition'], [10, 'stone-warden'], [25, 'simargl-pup']]);
+    assert.deepEqual(road.gifts.flatMap((gift) => gift.ornaments.map((one) => [gift.chests, one.id])), [[1, 'bg-expedition'], [5, 'aura-expedition'], [10, 'stone-warden'], [20, 'frame-gate'], [25, 'simargl-pup'], [30, 'bear'], [40, 'bg-heart']]);
     assert.deepEqual(road.gifts.at(-1).titles, ['Strażniczka Bramy']);
     for (const { item } of road.gifts) if (item) assert.ok(content.basesById[item.look] && item.name && item.color, JSON.stringify(item));
     await greatAfter(50);
@@ -467,7 +467,7 @@ describe('the Mapa through the API', () => {
 
   test('the tenth brings the Kamienny Strażnik beside its item, the twenty-fifth the Młody Simargł, and they go along at once', async () => {
     await view('ada');
-    for (const [number, pet, name, owned] of [[10, 'stone-warden', 'Chowaniec: Kamienny Strażnik', ['bg-expedition', 'aura-expedition']], [25, 'simargl-pup', 'Chowaniec: Młody Simargł', ['bg-expedition', 'aura-expedition', 'stone-warden']]]) {
+    for (const [number, pet, name, owned] of [[10, 'stone-warden', 'Chowaniec: Kamienny Strażnik', ['bg-expedition', 'aura-expedition']], [25, 'simargl-pup', 'Chowaniec: Młody Simargł', ['bg-expedition', 'aura-expedition', 'stone-warden', 'frame-gate']]]) {
       const id = await greatAfter(number - 1, { owned });
       const { chest } = ok(await claimGreat());
       assert.deepEqual([chest.gifts, chest.items.length], [[{ id: pet, kind: 'pet', name }], 2]);

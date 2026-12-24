@@ -436,7 +436,9 @@ def main():
         if trot.get('walk'):
             # The steed of the Szczelina has a rig of its own (tools/rift-rig.py).
             rig = rift if trot['walk']['rig'] in rift.PLANS else stroll
-            frames, seats, parts = rig.frames(trot['walk'], Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA'))
+            # A rig may take a drawing of its own: the start without what the rig
+            # draws by itself (the bear's glowing crescent).
+            frames, seats, parts = rig.frames(trot['walk'], Image.open(os.path.join(ROOT, trot['walk'].get('drawing', mount['start']))).convert('RGBA'))
         if trot.get('rig'):
             # The drawing it has had from the start, stepping by its plan in
             # tools/gait-rig.py, in the size it has in the game.

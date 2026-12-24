@@ -536,7 +536,10 @@
         { "chests": 1, "cosmetic": "bg-expedition" },
         { "chests": 5, "cosmetic": "aura-expedition" },
         { "chests": 10, "cosmetic": "stone-warden" },
-        { "chests": 25, "cosmetic": "simargl-pup" }
+        { "chests": 20, "cosmetic": "frame-gate" },
+        { "chests": 25, "cosmetic": "simargl-pup" },
+        { "chests": 30, "cosmetic": "bear" },
+        { "chests": 40, "cosmetic": "bg-heart" }
       ],
       "titles": [{ "chests": 50, "achievement": "gate-warden" }],
       "stretch": 50

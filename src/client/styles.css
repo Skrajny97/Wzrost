@@ -24606,6 +24606,19 @@ p.gmap-sheet-line {
   transform: translate(-20px, 7px);
 }
 
+/* A frame and a mount whole, a dark mount on a lighter ground. */
+.gmap-gift-art--frame,
+.gmap-gift-art--mountSkin {
+  background-size: contain;
+  background-repeat: no-repeat;
+  image-rendering: auto;
+}
+
+.gmap-gift-art--mountSkin {
+  background-color: #2f3d34;
+  background-size: 94% auto;
+}
+
 /* A pet with each of its pixels one of the screen's. */
 .gmap-gift-art--pet {
   background: radial-gradient(ellipse 62% 40% at 50% 78%, rgba(47, 156, 148, 0.5), transparent 76%), #10150d;
@@ -26681,6 +26694,98 @@ p.gmap-sheet-line {
   }
 }
 
+/* The Wrota: the marks on its posts light up from the threshold to the
+   lintel, those of both posts together, and a light lives in each lantern: it
+   flares and sinks, uneven as a flame, and a spark wanders behind the glass. */
+.portrait-frame--lanterns .portrait-frame-glint {
+  width: 17cqw;
+  height: 17cqw;
+  background: radial-gradient(circle, rgba(176, 255, 242, 0.75) 0 6%, rgba(56, 236, 210, 0.42) 28%, transparent 62%);
+  animation: portrait-frame-amber 5.6s ease-in-out infinite;
+}
+
+.portrait-frame-lantern {
+  position: absolute;
+  width: 32cqw;
+  height: 32cqw;
+  translate: -50% -50%;
+  background: radial-gradient(circle, rgba(255, 228, 150, 0.6) 0 8%, rgba(255, 176, 66, 0.32) 27%, transparent 60%);
+  animation: portrait-frame-lantern 4.6s linear var(--at) infinite;
+}
+
+.portrait-frame-lantern i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.7cqw;
+  height: 1.7cqw;
+  margin: -0.85cqw;
+  background: #fffbe6;
+  animation: portrait-frame-wisp 5.2s ease-in-out var(--at) infinite;
+}
+
+@keyframes portrait-frame-lantern {
+  from,
+  to {
+    opacity: 0.74;
+    scale: 1;
+  }
+
+  9% {
+    opacity: 0.94;
+    scale: 1.05;
+  }
+
+  17% {
+    opacity: 0.66;
+    scale: 0.98;
+  }
+
+  31% {
+    opacity: 1;
+    scale: 1.08;
+  }
+
+  44% {
+    opacity: 0.8;
+    scale: 1.01;
+  }
+
+  58% {
+    opacity: 0.92;
+    scale: 1.04;
+  }
+
+  67% {
+    opacity: 0.6;
+    scale: 0.95;
+  }
+
+  82% {
+    opacity: 0.98;
+    scale: 1.06;
+  }
+}
+
+@keyframes portrait-frame-wisp {
+  from,
+  to {
+    translate: 0 2.4cqw;
+  }
+
+  22% {
+    translate: 1cqw -0.6cqw;
+  }
+
+  46% {
+    translate: -1cqw -2.6cqw;
+  }
+
+  71% {
+    translate: 0.6cqw 0.6cqw;
+  }
+}
+
 /* The System's: a pulsing ice-blue glow and a line of light running down. */
 .portrait-frame--pulse .portrait-frame-art {
   animation: portrait-frame-pulse 3s ease-in-out infinite alternate;
@@ -26759,7 +26864,9 @@ p.gmap-sheet-line {
 }
 
 .calm .portrait-frame-art,
-.calm .portrait-frame-firefly {
+.calm .portrait-frame-firefly,
+.calm .portrait-frame-lantern,
+.calm .portrait-frame-lantern i {
   animation: none;
 }
 
