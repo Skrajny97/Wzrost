@@ -102,7 +102,8 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
     // two hurricanes grew once more on 24.12.2026, so that at an evolution
     // they are stronger than what they grew out of
     // (test/evolution-ladder.test.js), and the Archanioł's heal comes every
-    // 5th move and gives less back.
+    // 5th move and gives less back. In 0.8.71 a Wojownik's skills are 4%
+    // stronger of themselves, for a side Intelekt gives them less.
     const numbers = [
       ['thunder-orb', 'power', [0.31, 0.61]],
       ['sky-thunder', 'single', [2.74, 4.05]],
@@ -111,12 +112,12 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
       ['unbending', 'reflect', [0.2016, 0.3528]],
       ['pyre', 'single', [1.36, 2.74]],
       ['pillar-of-light', 'single', [12.8, 19.7]],
-      ['mountain-wrath', 'single', [7.35, 11.35]],
+      ['mountain-wrath', 'single', [7.64, 11.8]],
       ['mountain-wrath', 'armorIgnore', [0.6, 0.8]],
-      ['earth-wrath', 'single', [10.1, 11.9]],
+      ['earth-wrath', 'single', [10.5, 12.38]],
       ['earth-wrath', 'armorIgnore', 1],
-      ['glory-hurricane', 'dotPower', [0.385, 0.42]],
-      ['gods-hurricane', 'dotPower', [0.42, 0.51]],
+      ['glory-hurricane', 'dotPower', [0.4, 0.437]],
+      ['gods-hurricane', 'dotPower', [0.437, 0.53]],
       ['last-harvest', 'power', [15.5, 24.2]],
       ['oak-of-ages', 'root', [0.2061, 0.3187]],
       ['blade-storm', 'power', [1.42, 1.75]],

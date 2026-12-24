@@ -1057,12 +1057,25 @@ async function bodyCome(request) {
   }
 }
 
-async function health({ env, now }) {
-  await env.DB.prepare('SELECT 1').first();
+// The most questions one check may ask of the database in a row.
+const MOST_ASKS = 20;
+
+async function health({ request, env, now }) {
+  // For the check after a deployment (tools/smoke-test.mjs), as the server
+  // runs beside its database and not beside the player (placement in
+  // wrangler.jsonc): how long the answers to `X-Ask` questions take, one
+  // after another (`wait`, in ms), and whether the address the caller says
+  // it has is the one the server sees (`address`): the limits by network
+  // (throttle.js) go by it.
+  const asks = Math.min(MOST_ASKS, Math.max(0, Math.floor(Number(request.headers.get('X-Ask')) || 0)));
+  const said = request.headers.get('X-Address');
+  const from = Date.now();
+  for (let asked = 0; asked < Math.max(1, asks); asked += 1) await env.DB.prepare('SELECT 1').first();
+  const checks = { ...(asks > 0 && { wait: Date.now() - from }), ...(said && { address: said === request.headers.get('CF-Connecting-IP') }) };
   // `google`: whether the Google sign-in buttons can show; `registration`:
   // whether new accounts can be made (not on the test version); `english`:
   // whether the page offers English beside Polish (only the test version).
-  return json({ ok: true, time: now, version: env.APP_VERSION, google: googleConfigured(env) && (!iosApp() || appSignInOn(env)), ...(iosApp() && { apple: appSignInOn(env), push: apnsOn(env) }), registration: registrationOpen(), english: englishOn() });
+  return json({ ok: true, time: now, version: env.APP_VERSION, google: googleConfigured(env) && (!iosApp() || appSignInOn(env)), ...(iosApp() && { apple: appSignInOn(env), push: apnsOn(env) }), registration: registrationOpen(), english: englishOn(), ...checks });
 }
 
 // The content is one for a version of the game in a language, so a page that

@@ -106,6 +106,21 @@ async function checkPhone() {
   console.log('Aplikacja na iPhone’a: serwer mówi to, co przełączniki.');
 }
 
+// The server beside its database (placement in wrangler.jsonc): ten questions
+// one after another come back in a moment, and the players' own network is
+// still known, by which the limits go. Told, not a reason to stop: the game
+// works without either, only slower, or with its limits shared.
+async function checkPlace() {
+  const trace = await fetch(`${url}/cdn-cgi/trace`).then((response) => response.text(), () => '');
+  const mine = trace.match(/^ip=(.+)$/m)?.[1]?.trim();
+  const response = await fetch(`${url}/api/health`, { headers: { 'X-Ask': '10', ...(mine && { 'X-Address': mine }) } });
+  const { wait, address } = await response.json();
+  const place = response.headers.get('cf-placement') ?? 'bez wskazania';
+  console.log(`Serwer: ${place}, dziesięć pytań do bazy po kolei: ${wait} ms, sieć pytającego ${address === true ? 'znana' : address === false ? 'NIE ta' : 'nie sprawdzona'}.`);
+  if (wait > 150) console.log(`::warning::Baza odpowiada wolno (${wait} ms na dziesięć pytań). Czy „placement” w wrangler.jsonc wskazuje miejsce bazy? Pokaże je tools/latency-census.mjs.`);
+  if (address === false) console.log('::error::Serwer nie widzi sieci graczy, tylko cudzą: limity kont i haseł z jednej sieci liczą wszystkich razem (src/server/throttle.js).');
+}
+
 let gotResponse = false;
 let stillOld = false;
 let lastProblem = '';
@@ -122,6 +137,7 @@ for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
       }
       await checkContent();
       await checkPage();
+      await checkPlace();
       await checkPhone();
       await checkDomains();
       process.exit(0);

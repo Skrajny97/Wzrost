@@ -31,6 +31,16 @@ describe('health', () => {
     assert.equal(data.registration, true);
     assert.ok(data.time >= before - 1000 && data.time <= Date.now() + 1000);
     assert.equal(headers.get('Cache-Control'), 'no-store');
+    assert.ok(!('wait' in data) && !('address' in data));
+  });
+
+  test('tells the check after a deployment how far the database is and whether it sees the caller\'s address', async () => {
+    const ask = async (headers) => (await server.fetch('/api/health', { headers })).json();
+    const { wait } = await ask({ 'X-Ask': '3' });
+    assert.ok(Number.isInteger(wait) && wait >= 0);
+    for (const none of ['0', '-5', 'x', '']) assert.ok(!('wait' in (await ask({ 'X-Ask': none }))), none);
+    const seen = (said, own) => ask({ 'X-Address': said, 'CF-Connecting-IP': own }).then(({ address }) => address);
+    assert.deepEqual([await seen('203.0.113.7', '203.0.113.7'), await seen('203.0.113.7', '203.0.113.8')], [true, false]);
   });
 });
 

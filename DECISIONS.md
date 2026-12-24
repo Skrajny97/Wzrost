@@ -22847,3 +22847,20 @@ Autor, 24.12.2026: „Najpierw pełna optymalizacja, bo serio się gra zacina”
 7. **Szybsza walka.** Silnik szuka cech działających na całą drużynę raz na walkę, a nie przy każdym ciosie, i nie układa słów walk, których nikt nie przeczyta (także w „Co przyniesie wyprawa”). Sprawdzone walka po walce ze starym silnikiem: pojedynki, bitwy pięciu na pięciu, wyprawy, piętra Wieży i szanse dla wszystkich 75 form są co do słowa te same.
 
 Na spowolnionym telefonie i łączu 4G (czysta maszyna GitHuba) gra wstaje teraz po 1,0 s zamiast 3,7 s, a na nowym telefonie po 1,7 s zamiast 4,1 s.
+
+## Ile dają poboczne statystyki w pojedynku (24.12.2026, po 0.8.70)
+
+Autor (24.12.2026): „Ale to nie będzie teraz tak, że wszystkim się bedzie oplacalo ładować w intelekt skoro wzmacnia umiejętności...?”. Zasada: żadna poboczna statystyka nie jest w pojedynku warta więcej niż druga statystyka klasy, a tym bardziej więcej niż główna.
+
+1. **Jak to mierzyć** (`node tools/stat-duels.mjs`). Postać z radą gry walczy z czternastoma innymi liniami swojego stopnia, najpierw wyrównanymi do niej siłą, a potem to samo z punktami przełożonymi gdzie indziej. Każdy pojedynek daje obu stronom własną szybkość, do 10% w jedną albo w drugą stronę, tak jak robi to ekwipunek. Jeden procent siły to około czterech albo pięciu wygranych więcej na sto równych walk.
+2. **Dlaczego nie pojedynek postaci z samą sobą.** Między dwiema postaciami o dokładnie tej samej szybkości decyduje włos. Truciciel, który drugiej statystyki nie ma wcale, wygrywa z takim samym Trucicielem z radą gry 82 walki na 100, a gdy ich szybkości choć trochę się różnią, po równo. Stąd wynik „Truciciel z Intelektem wygrywa 84%”. Przeciw innym formom Intelekt daje mu najmniej: piąta część punktów to 0,4% siły, a w Percepcji 3,1%. Zmiana rady na Intelekt osłabiłaby więc Truciciela.
+3. **Co było nie tak.** U późnych form Wojownika Intelekt dawał więcej niż ich druga statystyka: Nieśmiertelny, Niepowstrzymany, Pogromca Hord, Burzyciel, Tarcza Świata i Tytan (o 0,2–1,3% siły). Umiejętności to tam większość obrażeń, a Intelekt wzmacniał Wojownikowi umiejętności półtora raza mocniej niż Łucznikowi i Cieniowi (0,45 zamiast 0,3 za punkt).
+4. **Co się zmieniło.**
+   - Punkt Intelektu daje Wojownikowi 0,25 zamiast 0,45, a wszystkie jego umiejętności są same z siebie o 4% mocniejsze. Prawdziwi Wojownicy mają z ekwipunku tyle Intelektu, że wychodzi na to samo, więc nikt nie bije słabiej.
+   - Wytrzymałość daje Burzycielowi i Niepowstrzymanemu więcej pancerza i odporności na magię.
+   - Percepcja wzmacnia też umiejętności linii Truciciela oraz Pana Zwierząt i Boga Łowów, bo trucizna i przywołańcy nie korzystają z jej trafień krytycznych. Opis statystyki to mówi (`ownSkills` w `data/stat-points.json`).
+   - Rada gry i wzrost z poziomów klasy zostają, więc nikomu nie trzeba przekładać punktów.
+5. **Co wyszło.** Połowa punktów głównej statystyki przełożona w poboczną daje najwyżej 54 wygrane na 100, a wszystkie w pobocznej nie dają więcej nigdzie. Zamiana drugiej statystyki na inną niż Wola nie opłaca się w żadnej z 75 form (różnice do 0,1% to szum pomiaru).
+6. **Wola** daje Trucicielowi, Panu Zwierząt i Bogu Łowów o około 1% siły więcej niż Percepcja, a Nekromancie i Cesarzowi Nawii o pół procent (53–55 wygranych na 100). Autor wybrał, że daje każdej klasie 2 Odporności na magię (1640 D), więc zostaje. Percepcja mocna na tyle, żeby ją wyprzedzić, zrobiłaby te formy za silnymi, bo mają jej dużo z ekwipunku. Rada z Wolą zamiast Percepcji osłabiłaby Licza o 3%.
+7. **Moc** zmierzona od nowa. Liczba formy spada odtąd dopiero, gdy pomiar różni się o więcej niż jedną setną (`settled` w `tools/form-power.mjs`): tyle wynosi jego szum, a Moc gracza nie ma spadać tylko od niego.
+8. **Test** `test/stat-duels.test.js` pilnuje tego w pojedynkach: dla każdej klasy, dla jej późnych form i dla każdej linii.
