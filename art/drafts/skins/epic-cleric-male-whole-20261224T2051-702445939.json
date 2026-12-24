@@ -1,0 +1,23 @@
+{
+  "id": "epic-cleric-male-whole",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Lantern-bearer of Souls, keeper of the grave lights of the Slavic Forefathers' Eve, a towering being of black wrought iron, glass and candlelight, not a human and not a person in clothes: instead of a head he has an ornate iron lantern with a tall golden flame burning behind clear glass like a face, his chest is an open cage of curved iron ribs with a great living golden fire burning inside, lighting the iron from within, behind his head rises a huge round wrought-iron chandelier wheel like a halo, its rim crowned with many burning wax candles, and from it hang on thin chains many small glass grave lanterns glowing red, amber, green and violet, strong arms of twisted black iron with long iron fingers, broad iron shoulders covered with dripping wax and burning candles, a heavy torn mantle of dusk blue night flows from the shoulders with a pale embroidered folk pattern along its edge, below the waist the mantle melts into dark blue mist full of tiny red and golden candle lights like a hillside cemetery on All Souls' night, no feet and no shoes, one hand holds a tall crook of black iron with one large glowing golden lantern hanging from it, a palette of black iron and deep indigo with radiant gold, red, amber, green and violet lights; standing in the middle of the image, drawn small enough that the whole being is inside the image: the whole chandelier wheel with all its candles and lanterns, the crook and the mantle, the being about three quarters of the image height, at least eight pixels of empty space above the candles, on the left, on the right and below, nothing cut off, nothing touching the edges of the image, highly detailed pixel art with fine details, crisp clean dark outlines, mythic, overwhelming and epic, facing the viewer, isolated figure on a plain background, dark Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/epic-cleric-halo.png",
+      "usage": "this design: the lantern head, the burning iron rib cage, the round chandelier wheel behind the head with candles and coloured glass lanterns on chains, the iron arms, the crook with the big lantern and the blue mantle; drawn smaller, whole and with empty space around it, with crisper outlines"
+    },
+    {
+      "path": "art/references/skins/epic-cleric-mist.png",
+      "usage": "only the lower part: the mantle melting into swirling dark mist full of tiny red and golden candle lights"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08041055091222127
+  },
+  "images": 4
+}
