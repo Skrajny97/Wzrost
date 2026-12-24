@@ -205,10 +205,12 @@ export async function ceremony(evolution, { from = null, scroll = false } = {}) 
 // author: "ostrzeż, że to darmowe jednorazowo"; "Musi od razu zdecydować o
 // wyzerowaniu przy wyświetleniu tego okienka (niech bedzie napis "zalecane"
 // przy "Zeruj")"). The window waits for the answer; closed without one, it
-// comes back (the app asks every second), while the character is at home.
+// comes back (the app asks every second), while the character is at home. A
+// character made before the introduction has no narrator to wait for
+// (`tutorial` null), here as in the other windows that wait for it.
 export function offerPointsReset() {
   const offer = state.character?.evolutionReset;
-  if (!offer || state.character.activity || !narratorIdle() || document.querySelector('dialog[open]')) return;
+  if (!offer || state.character.activity || (state.character.tutorial !== null && !narratorIdle()) || document.querySelector('dialog[open]')) return;
   const words = texts();
   // Where the player gives the points by hand, all of them from the
   // character's levels; they may go out by the class by themselves there too
