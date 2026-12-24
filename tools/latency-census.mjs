@@ -19,6 +19,7 @@ const cf = async (path, init = {}) => {
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
   });
   return { status: response.status, answer: await response.json().catch(() => null) };
+};
 // The analytics of the same account, by its GraphQL.
 const graph = async (fields) => {
   const response = await fetch('https://api.cloudflare.com/client/v4/graphql', {
