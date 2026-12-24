@@ -1,0 +1,19 @@
+{
+  "id": "epic-warrior-man-stone",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Spirit of the Mountains, a human warrior half way into the form of a mountain, still clearly a man at first glance: a mighty broad-shouldered man, his human face with light natural skin is clearly visible and well lit, eyes blazing with warm golden light, one thin golden crack across his cheekbone, a heavy crown of jagged grey granite crags capped with snow sits on his head like a mountain ridge, long snow-white hair and a huge snow-white beard like falling snow with a little green moss in it, his forearms and fists are living grey granite with bright glowing golden cracks, heavy armour of blue-grey granite with thin veins of golden light and patches of green moss, two huge shoulder guards like steep snow-capped mountains with dark pine trees on their slopes, a broad belt with a silver clasp, granite knee guards and fur-lined boots, behind him from his shoulders down pours a mighty waterfall like a wide cape, bright ice blue streams and white foam that crash into spray and mist on the ground on both sides of his boots, holding in both hands a colossal war hammer with a head of rough granite capped with snow and cracked with golden light, a palette of blue-grey granite, white snow, ice blue water, pine green and warm gold; standing in the middle of the image, the whole figure with everything he wears and carries inside the image, tall heroic human proportions with a small head, the figure about four fifths of the image height, empty space on every side, nothing cut off, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, majestic and epic, facing the viewer, three-quarter view, isolated figure on a plain background, Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/epic-man-warrior-stone.png",
+      "usage": "this design, pose, size and colours: the man with golden eyes, the crown of crags, the granite forearms with golden cracks, the mountain shoulders with pines, the hammer and the waterfall behind him with foam on both sides; drawn as one finished picture with a natural flowing waterfall"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08026674056053162
+  },
+  "images": 4
+}
