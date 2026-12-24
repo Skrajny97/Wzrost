@@ -22369,3 +22369,15 @@ Autor (24.12.2026): „jeśli ktoś kupił wcześniej Zimowy zestaw za Punkty Sy
 5. **Jak drużyna wybiera drogę** (`safestStep` w `src/client/labyrinth-walk.js`): najpierw jak najmniej groźnych walk, potem jak najwięcej komnat z pierwszego miejsca, potem z drugiego i tak dalej, a na końcu najłatwiejsze walki. Silnych komnat nadal nie bierze nigdy. Skarb i zwykła walka przed miejscem porażki nic już nie dają, więc drużyna po nie nie zbacza.
 6. **Opisy statystyk.** Główna statystyka: „najmocniej wzmacnia i ciosy, i umiejętności”. Siła i Intelekt innych klas mówią, że dodają trochę, a główna statystyka, wymieniona z nazwy, wzmacnia to samo bardziej.
 7. **Czy opłaca się ładować wszystko w Intelekt?** Nie: ta sama postać ze wszystkimi punktami w Intelekcie wygrywa z rozdaną według klasy średnio 10% pojedynków u Wojownika, 8% u Cienia i 1% u Łucznika. Opłaca się natomiast wymienić na Intelekt drugą statystykę u Truciciela i w wyższych formach linii Gladiatora oraz u Tarczy Świata. To do poprawy w następnej wersji.
+
+## Pytanie, co z zimowego zestawu było kupione wcześniej (3441-A, 24.12.2026)
+
+Autor przyjął 24.12.2026 wariant 3441-A: „Te postacie zobaczą po wejściu do gry pytanie, co z zestawu kupiły wcześniej, i dostaną zwrot za to, co zaznaczą. To na zaufanie, ale chodzi o najwytrwalszych graczy.”
+
+1. **Kto.** Tylko postacie ze znacznikiem `early` z migracji `0298_winter_refund.sql` (punkt 2 poprzedniego wpisu). Nikt inny nie zobaczy pytania.
+2. **Kiedy.** Okno otwiera się samo raz przy wejściu do gry: po nagrodzie za kolejne dni i po kalendarzu, przed prezentem od Mikołaja, także po 24 grudnia. Zamknięcie to nie odpowiedź, więc okno wraca przy następnym wejściu. Po odpowiedzi znika na zawsze.
+3. **Co pokazuje.** Trzy karty jak w kalendarzu, ale każda z samą swoją częścią na portrecie, bo te postacie mają już cały zestaw i mogą go nosić. Stuknięcie zaznacza kartę, a pod spodem stoi suma zwrotu. Część, za którą punkty już wróciły, stoi obok z napisem „Już oddane”.
+4. **Dwie odpowiedzi, zawsze jedna czynna.** „Odbierz zwrot” działa, gdy coś jest zaznaczone, a „Nic nie było kupione” (albo „Nic więcej nie było kupione”), gdy nic nie jest zaznaczone. Dzięki temu nikt nie straci zwrotu przez pomyłkę. Przed zapisem gra pyta jeszcze raz, bo odpowiedzi nie da się zmienić.
+5. **Zwrot** to pełna cena zaznaczonych części (300, 150 i 500), także kupionych z obniżką ostatniego dnia, tak samo jak w migracji.
+6. **Zapis.** Które części już oddano, wynika z `refunded.points`, bo każde połączenie części daje inną sumę. Odpowiedź dopisuje punkty postaci i do `refunded.points`, a w miejsce `early` wstawia `answered`: listę zaznaczonych części, pustą, gdy nic nie było kupione. Zapis ma warunek na `version`, więc dwie odpowiedzi naraz oddają punkty raz. Gdyby ceny w `data/winter.json` kiedyś się zmieniły, pytanie bez odpowiedzi zniknie, bo z sumy nie da się już odczytać części.
+7. **Kod:** `winterRefundQuestion` i `winterRefundAnswer` w `src/engine/winter.js`, `POST /api/winter/refund` w `src/server/winter.js`, okno w `src/client/winter-calendar.js`. **Testy:** `test/winter.test.js` i `test/winter-refund-page.test.js`.
