@@ -1,0 +1,14 @@
+{
+  "id": "bg-heart",
+  "tool": "pixellab generate-image-v2",
+  "description": "the enormous ancient doors of the Heart of the forest at night, deep in the oldest Slavic wood: two huge closed door leaves of black oak bound with dark iron stand in a mossy stone frame between two giant old trees whose roots climb over the stones, bright golden light pours through the narrow crack between the two leaves and glows along their edges, a long soft golden beam falls from the crack on the mist and on the forest floor, a few short curved carved marks and dots on the doors glow faint turquoise, dark spruces at the left and right edges, a deep blue green darkness above, calm dark empty ground in the lower middle with nothing on it, mysterious and majestic, no people, no animals, no letters, no wheels, no crosses, tall vertical scene, pixel art scene background",
+  "style": "src/client/art/cosmetics/bg-expedition.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
