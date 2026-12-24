@@ -29,7 +29,7 @@ globalThis.IntersectionObserver = class {
   }
 };
 const onScreen = (isIntersecting, target = [...watched.keys()].at(-1)) => watched.get(target)([{ target, isIntersecting }]);
-const { WALK_BEATS, evenly, pictureAt, sceneClock } = await import('../src/client/scene-clock.js');
+const { WALK_BEATS, alongBeats, evenly, pictureAt, sceneClock } = await import('../src/client/scene-clock.js');
 
 test('a loop shows its pictures in turn, at any moment of the page', () => {
   const walk = evenly(8, 8);
@@ -151,6 +151,31 @@ test('a scene scrolled off the screen listens while it holds its canvases, and a
   assert.equal(filled, false);
   assert.equal(listeners.size, 0, 'off the screen with nothing held, it does not listen');
   assert.deepEqual(told.filter((running, index) => running !== told[index - 1]), [false, true, false, true, false], 'its watcher heard of each turn');
+});
+
+test('what follows the beats is told after each change of pictures, and when the next comes', async () => {
+  const waits = [];
+  const order = [];
+  alongBeats((wait) => {
+    waits.push(wait);
+    order.push('follower');
+  });
+  const stage = { isConnected: true };
+  const clock = sceneClock(stage, { getAnimations: () => [] }, 0);
+  clock.add({ ...evenly(24, 24), draw: () => order.push('picture') });
+  await new Promise((resolve) => setTimeout(resolve, 150));
+  assert.equal(waits.length, 0, 'not while the scene is off the screen');
+  onScreen(true);
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  onScreen(false);
+  assert.ok(waits.length >= 12 && waits.length <= 27, `${waits.length} beats in a second`);
+  // (A timer may wake a few ms before its beat.)
+  assert.ok(waits.every((wait) => wait > 0 && wait <= 1000 / 24 + 3.1), `the next beat is about a twenty-fourth of a second away: ${Math.max(...waits)}`);
+  assert.equal(order[0], 'picture', 'the pictures first');
+  for (let index = 1; index < order.length; index += 1) assert.ok(order[index] !== 'follower' || order[index - 1] === 'picture', 'told once after each change');
+  const before = waits.length;
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  assert.equal(waits.length, before, 'nothing off the screen');
 });
 
 test('a scene drawn anew has its mount at once', async () => {

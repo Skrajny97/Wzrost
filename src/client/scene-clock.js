@@ -15,6 +15,12 @@
 // while the scene is off the screen or the page hidden, and with the game's
 // animations off everything stands on its first picture. A portrait's pet
 // (cosmetics.js) has a clock of its own, with no animation to keep to.
+//
+// Each time the clock wakes, the phone draws the whole page once more: the
+// styles of all that moves, the paint, the hand-over to the graphics. That
+// costs far more than the pictures themselves, so what else is drawn by a
+// timer (the snow, snowfall.js) goes along with the clock's beats instead of
+// waking the page between them (alongBeats).
 
 import { motionOn } from './motion.js';
 
@@ -68,6 +74,19 @@ export function pictureAt(part, time) {
 export const evenly = (frames, fps) => ({ at: Array.from({ length: frames }, (_, index) => (index * 1000) / fps), period: (frames * 1000) / fps });
 
 /** @typedef {{ fill: () => void, copy?: () => boolean, empty: () => void }} Held */
+
+/** @type {Set<(wait: number) => void>} */
+const along = new Set();
+
+/**
+ * What draws itself by a timer of its own is told each time a clock has
+ * changed its pictures, and in how many ms that clock wakes next: drawn then,
+ * it shares the page's frame with them.
+ * @param {(wait: number) => void} follow
+ */
+export function alongBeats(follow) {
+  along.add(follow);
+}
 
 /**
  * @param {HTMLElement} stage the scene
@@ -139,6 +158,7 @@ export function sceneClock(stage, anchor, phase) {
         else wake = Math.min(wake, Math.ceil((moment + next) / beat - 0.001) * beat);
       }
       wait = wake - time;
+      if (wait < Infinity) for (const follow of along) follow(wait);
     }
     if (wait < Infinity) timer = setTimeout(tick, wait);
   }
