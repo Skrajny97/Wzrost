@@ -1,0 +1,14 @@
+{
+  "id": "rift-honor",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a round badge of honour, a small wreath of golden laurel leaves around two crossed silver swords, a short deep violet ribbon hanging under it, seen straight from the front, bright highlights, the badge alone, no ground, no background, no text, single inventory item icon, bold clean dark outline",
+  "style": "src/client/art/items/estoc.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023283029123306275
+  },
+  "images": 1
+}
