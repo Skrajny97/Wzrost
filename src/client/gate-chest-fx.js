@@ -444,6 +444,12 @@ export async function fxGateChest({ sheet, picture, scale, chest: kind, empty, f
     const raised = (at) => ({ ...at, y: at.y - up });
     const roundPlace = round?.slot ? raised(placeOf(round.slot)) : null;
     const cardPlace = card && { left: card.left, top: card.top - up, width: card.width };
+    // The pictures of its other gifts. All of this is measured before
+    // anything moves: the card itself starts larger than it is.
+    const rowPlaces = (round?.rows ?? []).map((row) => {
+      const at = (row.firstElementChild ?? row).getBoundingClientRect();
+      return raised({ x: at.left + at.width / 2, y: at.top + at.height / 2 });
+    });
     const goldPlace = gold.element?.getBoundingClientRect() ?? null;
 
     // --- What the layer is made of ------------------------------------------
@@ -694,11 +700,10 @@ export async function fxGateChest({ sheet, picture, scale, chest: kind, empty, f
       if (time && roundPlace) itemAct(time, round.item, roundPlace, round.slot, round.name, up);
       rows.forEach((at, index) => {
         const row = round.rows[index];
-        const box = row.getBoundingClientRect();
         move(row, [{ opacity: 0, transform: 'translateY(8px) scale(0.96)' }, { opacity: 1, transform: 'translateY(0) scale(1.02)', offset: 0.6 }, { opacity: 1, transform: 'translateY(0) scale(1)' }], { start: at, duration: 320, easing: EASE_OUT, fill: 'backwards' });
         when(at + 90, () => {
           playSound('magic');
-          spray.sparks({ x: box.left + 22, y: box.top - up + box.height / 2 }, { count: 16, colors: GOLD.specks, speed: [40, 130], life: [0.3, 0.6] });
+          spray.sparks(rowPlaces[index], { count: 16, colors: GOLD.specks, speed: [40, 130], life: [0.3, 0.6] });
         });
       });
     }
