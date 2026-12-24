@@ -7,7 +7,9 @@
 //
 // Everything is measured in duels, by the Arena's own rules (lone
 // explorations are not counted: nobody goes on them alone). The fifteen
-// lines of a stage, each as its realistic player (tools/difficulty-sim.mjs):
+// lines of a stage, up to the third evolution each as the live game's usual
+// character of its class and level (tools/usual-characters.mjs), and later,
+// where there are few or none, as its realistic player (difficulty-sim.mjs):
 //   - against the fourteen other lines: how many times stronger, in damage
 //     and in HP, the other has to be to win half of the duels. This says how
 //     the fifteen stand beside each other. Never against its own twin: a
@@ -45,12 +47,16 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import * as engine from '../src/engine/index.js';
 import { playerOf } from './difficulty-sim.mjs';
 import { evolvedSkills } from './evolution-sim.mjs';
+import { USUAL, usualCharacter } from './usual-characters.mjs';
 import { loadData } from './validate-data.mjs';
 
 const FILE = new URL('../data/form-power.json', import.meta.url);
-// The character levels each stage is measured at, each in SETS sets of gear.
-const LEVELS = [[25, 40], [62, 85], [118, 155], [222, 262], [295, 330], [390, 430]];
+// The character levels each stage is measured at, each in SETS sets of gear:
+// up to the third evolution the usual one, a little poorer and a little
+// richer (RICH), then two draws of the realistic player's.
+const LEVELS = [[30, 40], [62], [128], [235], [295, 330], [390, 430]];
 const SETS = 2;
+const RICH = [0.85, 1.2];
 // Duels of one question, each side first in half of them.
 const DUELS = 6;
 const PLAIN = { kind: 'none', params: {} };
@@ -90,7 +96,17 @@ export function linesOf(content) {
   ];
 }
 // The player of a line at a level, as the form it is there; null when it is another.
-export function playerAs({ classId, path, formId }, level, set, content) {
+export function playerAs({ stage, classId, path, formId }, level, set, content) {
+  const usual = USUAL.filter((one) => one.classId === classId && one.stage === stage).sort((a, b) => Math.abs(a.level - level) - Math.abs(b.level - level))[0];
+  if (usual) {
+    // Before the evolution the skill that leads the line, and its second one
+    // from the 30th class level on.
+    const own = content.skills.filter((skill) => skill.classId === classId && !skill.evolution).map((skill) => skill.id);
+    const top = content.balance.skills.maxLevel;
+    const second = usual.classLevel - 9 - top;
+    const skills = { [path]: Math.max(1, Math.min(top, usual.classLevel - 9)), ...(second > 0 && { [own.find((id) => id !== path)]: Math.min(top, second) }) };
+    return usualCharacter(usual, formId ? content.evolutionsById[formId] : null, content, { level, times: RICH[set], skills });
+  }
   const { character, equipped } = playerOf('realistic', classId, level, content, set, path);
   return (character.evolution ?? null) === formId ? { character, equipped, name: 'x' } : null;
 }

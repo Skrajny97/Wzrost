@@ -4,9 +4,9 @@
 // `other`: the points of the statistics from everything but the points given
 // by the player (`sum`), by the part each plays for the class; `armor`,
 // `resist` and `weapon` (the middle of its blow) from the gear.
-import { computeStats, gearKey, pointSpreadOf, regearItem, statAsOf, weaponStatsOf } from '../../src/engine/index.js';
-import { evolvedSkills } from '../../tools/evolution-sim.mjs';
-import { playerOf } from '../../tools/difficulty-sim.mjs';
+import { computeStats, gearKey, pointSpreadOf, regearItem, statAsOf, weaponStatsOf } from '../src/engine/index.js';
+import { evolvedSkills } from './evolution-sim.mjs';
+import { playerOf } from './difficulty-sim.mjs';
 
 export const USUAL = [
   { classId: 'warrior', stage: 0, level: 7, classLevel: 8, sum: 80, main: 23, vitality: 10, second: 23, other: 4, armor: 34, resist: 30, weapon: 9, of: 24 },
@@ -60,25 +60,31 @@ export function partsOf(character, content) {
   return { key, advice, main, second: Object.keys(advice).find((stat) => stat !== main && stat !== 'vitality'), as: statAsOf(key, content) };
 }
 
-// A usual character as each form of its class at its stage (before the first
-// evolution as its class), in gear that gives it what it usually has. Its
-// weapon's damage and so its blows `fine` times bigger, so that no rounding
-// hides what a point gives.
+// A usual character as a form of its class (null: before the first
+// evolution), in gear that gives it what it usually has. `level` (its own by
+// default), `times`: so many times as much from its gear, `skills`: before
+// the evolution, else those of the form. Its weapon's damage and so its blows
+// `fine` times bigger, so that no rounding hides what a point gives.
+export function usualCharacter(usual, form, content, { fine = 1, level = usual.level, times = 1, skills } = {}) {
+  const cls = content.classesById[usual.classId];
+  const first = content.skills.find((skill) => skill.classId === usual.classId).id;
+  const classLevel = usual.classLevel + level - usual.level;
+  const character = { classId: usual.classId, evolution: form?.id ?? null, level, classLevel, points: {}, professions: {}, position: cls.position, appearance: 'mira', skills: form ? evolvedSkills(form, classLevel, content) : (skills ?? { [first]: Math.max(1, Math.min(20, classLevel - 9)) }) };
+  const { key, main, second, as } = partsOf(character, content);
+  const bare = computeStats(character, [], content).totals;
+  const has = (stat) => times * (stat === main ? usual.main : stat === second ? usual.second : stat === 'vitality' ? usual.vitality : usual.other);
+  const held = playerOf('typical', usual.classId, usual.level, content, 0).equipped.find((item) => item.slot === 'weapon');
+  const plain = { level: 1, upgrade: 0, stars: 0, gem: null, imbue: null, implicit: null };
+  const blow = usual.weapon * times * fine;
+  const weapon = { ...(regearItem(held, key, content) ?? held), ...plain, affixes: [], damage: { min: blow, max: blow } };
+  const affixes = [...content.statIds.filter((stat) => !as[stat]).map((stat) => ({ stat, value: has(stat) - bare[stat] })), { stat: 'resist.fire', value: usual.resist * times }, { stat: 'armor', value: (usual.armor * times) / (content.balance.combat.armorAffixWeight ?? 1) }];
+  return { character, equipped: [weapon, { ...plain, id: 'rest', slot: 'ring1', rarity: 'common', affixes }], name: 'x', sum: usual.sum, of: usual.of };
+}
+
+// Every usual character as each form of its class at its stage.
 export function usualCharacters(content, fine = 1) {
   return USUAL.flatMap((usual) => {
     const forms = usual.stage === 0 ? [null] : content.evolutions.filter((form) => form.classId === usual.classId && (form.stage ?? 1) === usual.stage);
-    return forms.map((form) => {
-      const cls = content.classesById[usual.classId];
-      const first = content.skills.find((skill) => skill.classId === usual.classId).id;
-      const character = { classId: usual.classId, evolution: form?.id ?? null, level: usual.level, classLevel: usual.classLevel, points: {}, professions: {}, position: cls.position, appearance: 'mira', skills: form ? evolvedSkills(form, usual.classLevel, content) : { [first]: Math.max(1, Math.min(20, usual.classLevel - 9)) } };
-      const { key, main, second, as } = partsOf(character, content);
-      const bare = computeStats(character, [], content).totals;
-      const has = (stat) => (stat === main ? usual.main : stat === second ? usual.second : stat === 'vitality' ? usual.vitality : usual.other);
-      const held = playerOf('typical', usual.classId, usual.level, content, 0).equipped.find((item) => item.slot === 'weapon');
-      const plain = { level: 1, upgrade: 0, stars: 0, gem: null, imbue: null, implicit: null };
-      const weapon = { ...(regearItem(held, key, content) ?? held), ...plain, affixes: [], damage: { min: usual.weapon * fine, max: usual.weapon * fine } };
-      const affixes = [...content.statIds.filter((stat) => !as[stat]).map((stat) => ({ stat, value: has(stat) - bare[stat] })), { stat: 'resist.fire', value: usual.resist }, { stat: 'armor', value: usual.armor / (content.balance.combat.armorAffixWeight ?? 1) }];
-      return { character, equipped: [weapon, { ...plain, id: 'rest', slot: 'ring1', rarity: 'common', affixes }], name: 'x', sum: usual.sum, of: usual.of };
-    });
+    return forms.map((form) => usualCharacter(usual, form, content, { fine }));
   });
 }

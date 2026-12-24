@@ -40,7 +40,7 @@ import { bestPlayerOf, playerOf } from '../tools/difficulty-sim.mjs';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { loadData } from '../tools/validate-data.mjs';
 import { content } from './helpers/content.js';
-import { partsOf, usualCharacters } from './helpers/usual-characters.js';
+import { partsOf, usualCharacters } from '../tools/usual-characters.mjs';
 
 const { balance } = content;
 const ids = content.statIds;
@@ -218,7 +218,7 @@ describe("the class's own statistics give the most", () => {
 });
 
 // What a point gives, on the characters of the game as they usually are
-// (test/helpers/usual-characters.js), from the first levels on, with their
+// (tools/usual-characters.mjs), from the first levels on, with their
 // blows counted fine, so that no rounding hides it. Their gear and
 // professions give them more of some statistics than the simulations'
 // players have, and a point of a statistic one has much of gives less.
