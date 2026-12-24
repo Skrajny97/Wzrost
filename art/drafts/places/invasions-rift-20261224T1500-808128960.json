@@ -1,0 +1,14 @@
+{
+  "id": "invasions-rift",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art scene, wide view through a huge jagged crack torn open in the air between two worlds, like shattered glass: the ragged edges of the crack burn with bright violet light, small sharp violet shards float around it, on this side dark night, black rocks and bare twisted trees with faint violet light on them, through the wide crack a calm misty teal forest of another world with a winding dirt path, three tiny dark silhouettes of travellers with one small warm lantern walking away along the path in the distance, the crack fills the middle of the picture from the left third to the right third as a clear focal point, the scene fills the whole canvas edge to edge, muted dark palette of deep teal greens, greys and blues with violet accents and one small warm lantern light, no text, no letters, no border, no white bars, no animals",
+  "style": "art/references/places/walka-invasions.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
