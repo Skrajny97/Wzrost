@@ -1,0 +1,23 @@
+{
+  "id": "epic-cleric-male-bright",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Lantern-bearer of Souls, keeper of the grave lights of the Slavic Forefathers' Eve, a tall majestic being of wrought iron, glass and candlelight, not a human and not a person in clothes: instead of a head he has a large ornate iron lantern with a tall golden flame burning behind clear glass like a face, his chest is an open cage of curved iron ribs with a great golden fire burning inside, behind his head and shoulders stands a round wrought-iron wheel like a halo with a few thick white candles burning on its rim, and from the wheel hang seven clearly drawn small glass grave lanterns, each glowing in its own strong colour: ruby red, amber, emerald green and violet, long iron arms, broad shoulders with burning candles and dripping wax, a heavy royal blue mantle with a silver embroidered folk border opens to both sides and below the waist melts into swirling dusk blue mist with small red and golden candle lights, no feet, one hand holds a tall crook with one large golden lantern hanging from it, the iron is steel grey with bright silver blue highlights so every shape reads clearly against a dark background, a palette of steel grey, royal blue, radiant gold, ruby red, emerald and violet; standing in the middle of the image, drawn small enough that the whole being is inside the image with the whole wheel, all candles, the crook and the mist, at least eight pixels of empty space on every side, nothing cut off, nothing touching the edges of the image, detailed pixel art with clean readable shapes, no noise, crisp dark outlines, mythic, overwhelming and epic, facing the viewer, three-quarter view, isolated figure on a plain background, dark Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/epic-cleric-iron.png",
+      "usage": "this design: the lantern head, the burning iron rib cage, the round wheel with candles and coloured lanterns behind him, the crook, the mantle melting into mist; but with brighter steel grey iron, a brighter blue mantle, fewer and larger lanterns and cleaner shapes"
+    },
+    {
+      "path": "art/references/skins/epic-cleric-lantern.png",
+      "usage": "the clean crisp drawing: the clear shapes, the large lantern head, the size and look of the small coloured glass lanterns and of the big lantern on the crook; not the robe and not the shoes"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08055984812312657
+  },
+  "images": 4
+}
