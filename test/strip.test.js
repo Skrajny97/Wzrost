@@ -28,20 +28,31 @@ const horse = { src: '/horse.png', frames: 4, width: 10, height: 10 };
 // From where on its sheet the picture now on the canvas was taken.
 const from = ({ canvas }) => canvas.drawn.at(-1).slice(1, 5);
 
-test('a strip shows one picture at a time on a canvas as large as one, from a sheet kept off the page', async () => {
+test('a strip shows one picture at a time on a canvas with room for one, to whole threes (far-view.js), from a sheet kept off the page', async () => {
   const strip = stripOf(horse);
   assert.equal(strip.canvas.width, 0, 'it takes no memory before it is wanted');
   strip.show(2);
   assert.equal(strip.canvas.drawn.length, 0, 'nothing to show yet');
   strip.fill();
   await settled();
-  assert.deepEqual([strip.canvas.width, strip.canvas.height, loads], [10, 10, 1]);
+  assert.deepEqual([strip.canvas.width, strip.canvas.height, loads], [12, 12, 1]);
   assert.deepEqual(from(strip), [20, 0, 10, 10], 'the picture asked for while it was loading');
   strip.show(3);
   assert.deepEqual(from(strip), [30, 0, 10, 10]);
-  assert.deepEqual([strip.canvas.style.width, strip.canvas.style.transform], ['10px', undefined], 'in its size, and it is not moved');
+  assert.deepEqual([strip.canvas.style.width, strip.canvas.style.transform], ['12px', undefined], 'in its size, and it is not moved');
+  assert.deepEqual(strip.canvas.drawn.at(-1).slice(5), [0, 0, 10, 10], 'the picture itself no larger');
   strip.empty();
   assert.equal(strip.canvas.width, 0);
+});
+
+test("a picture drawn larger than on its sheet keeps its scale, and an aura's soft light its own size", async () => {
+  const large = stripOf({ ...horse, src: '/large.png', width: 15, height: 15 });
+  const soft = stripOf({ ...horse, src: '/soft.png', width: 20, height: 20, coarse: 2 });
+  for (const strip of [large, soft]) strip.fill();
+  await settled();
+  assert.deepEqual([large.canvas.width, large.canvas.style.width], [12, '18px']);
+  assert.deepEqual([soft.canvas.width, soft.canvas.style.width], [10, '20px']);
+  for (const strip of [large, soft]) strip.empty();
 });
 
 test('strips of the same mount share one sheet, without a file loaded again', async () => {
@@ -90,7 +101,7 @@ test('a strip whose file did not come is tried again', async () => {
   await new Promise((resolve) => setTimeout(resolve, 1100));
   strip.fill();
   await settled();
-  assert.equal(strip.canvas.width, 10);
+  assert.equal(strip.canvas.width, 12);
 });
 
 test("a sheet lies in rows an older iPhone can draw, and no mount's canvas is long", () => {

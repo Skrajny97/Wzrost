@@ -69,6 +69,8 @@ const BOTTOM = { foot: 28, ride: 18 };
 // scene's top. What is drawn in the air (a wisp, the raven) is 35 px high,
 // or as many as its data says (the Rusałka: `tall`).
 const AIR = { low: 24, overGround: 44, high: 132, top: 141, tall: 35 };
+// Those of one alone in the air, as in styles.css (.scene-pet--fly).
+const ALONE = [40, 128];
 
 /** @param {Pet} pet @param {boolean} riding */
 const placeOf = (pet, riding) => (riding ? pet.ride : pet.foot);
@@ -107,38 +109,40 @@ export function petsShown(pets, { width, company }) {
 }
 
 // The heights of `count` that fly about, the first the higher: null for one
-// alone in the air, which has the whole of it (styles.css); others share it,
-// under those by the head (`heads`, see aloft) and over them while there is
-// room.
+// alone in the air, which has the whole of it (styles.css), or that whole
+// where there is more of it (`sky`); others share it, under those by the head
+// (`heads`, see aloft) and over them while there is room.
 /**
  * @param {number} count
- * @param {{ heads: [number, number][], ground: boolean }} others
+ * @param {{ heads: [number, number][], ground: boolean, sky: number }} others
  * @returns {([number, number] | null)[]}
  */
-function flightHeights(count, { heads, ground }) {
+function flightHeights(count, { heads, ground, sky }) {
   const low = ground ? AIR.overGround : AIR.low;
+  const [high, top] = [AIR.high + sky, AIR.top + sky];
   /** @type {(from: number, to: number) => [number, number][]} */
   const halves = (from, to) => {
     const share = Math.round((to - from - AIR.tall) * 0.42);
     return [[from + share + AIR.tall, to], [from, from + share]];
   };
-  if (heads.length === 0) return count > 1 ? halves(low, AIR.high) : [null];
+  if (heads.length === 0) return count > 1 ? halves(low, high) : [sky > 0 ? [ALONE[0], ALONE[1] + sky] : null];
   const under = Math.min(...heads.map(([from]) => from)) - AIR.tall;
   const over = Math.max(...heads.map(([, to]) => to));
   if (count === 1) return [[low, under]];
-  return AIR.top - over >= 6 ? [[over, AIR.top], [low, under]] : halves(low, under);
+  return top - over >= 6 ? [[over, top], [low, under]] : halves(low, under);
 }
 
 // The spot of each of `pets` (those shown), in their order. `figure` is the
 // character's box; `line`, with others on the way, half of the width their
 // line takes about the scene's middle, and `at` the middle of each member's
-// figure from it.
+// figure from it; `sky`, how much higher the scene is than usual for those in
+// it (seen from farther away, far-view.js).
 /**
  * @param {Walker[]} pets
- * @param {{ width: number, figure: Figure, line?: { half: number, at: number[] } | null }} scene
+ * @param {{ width: number, figure: Figure, line?: { half: number, at: number[] } | null, sky?: number }} scene
  * @returns {Spot[]}
  */
-export function petSpots(pets, { width, figure, line = null }) {
+export function petSpots(pets, { width, figure, line = null, sky = 0 }) {
   const way = figure.riding ? 'ride' : 'foot';
   const kinds = pets.map(({ pet }) => (pet.walk.fly ? 'fly' : placeOf(pet, figure.riding).top !== undefined ? 'head' : 'ground'));
   const count = { fly: 0, head: 0, ground: 0 };
@@ -159,7 +163,7 @@ export function petSpots(pets, { width, figure, line = null }) {
     };
   };
   const heads = pets.filter((each, order) => kinds[order] === 'head').map(({ pet }, index) => aloft(pet, line ? SKY : BOTTOM[way] + own(pet).rise + SECOND * index));
-  const flights = flightHeights(count.fly, { heads, ground: count.ground > 0 });
+  const flights = flightHeights(count.fly, { heads, ground: count.ground > 0, sky });
   return pets.map(({ pet, member }, order) => {
     const kind = kinds[order];
     const index = next[kind];
@@ -171,6 +175,7 @@ export function petSpots(pets, { width, figure, line = null }) {
       const spot = own(pet);
       const heights = flights[index];
       if (!heights) return { ...spot, motion: 'fly', lag: 0 };
+      if (count.fly + count.head === 1) return { ...spot, motion: 'fly', heights, lag: 0 };
       // Where it stands with the animations off: in the middle of its
       // heights, the first one behind the character, the second ahead.
       const ahead = Math.max(spot.x, -spot.x - size);
