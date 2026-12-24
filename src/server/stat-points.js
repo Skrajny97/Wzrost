@@ -31,7 +31,7 @@ import { ApiError } from './http.js';
 
 const DAY = 24 * 3600000;
 // Which of the game's suggestions the points were given under: the second,
-// of 0.8.68 (none is written with those given before it).
+// of 0.8.69 (none is written with those given before it).
 const ADVICE = 2;
 
 // The points as stored, only those of known stats in whole numbers, so

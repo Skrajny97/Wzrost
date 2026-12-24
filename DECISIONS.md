@@ -22208,9 +22208,9 @@ Autor (23.12.2026): „zacina się też gra”. Przegląd serwera po wydaniach 0
 2. **Liczby** (czas procesora na żądanie, mediana, przed dzisiejszymi wydaniami / 0.8.66 / po poprawce): karta postaci 31,6 / 38,9 / 35,7 ms; Osada 37,3 / 49,5 / 41,7 ms; walka na Arenie 40,3 / 49,8 / 43,7 ms. To kilka milisekund na odpowiedź: gracz tego nie odczuje, więc „Co nowego?” o tym nie mówi.
 3. **Czego nie znaleziono.** Żadne żądanie nie trwa na serwerze sekund i żadne nie czeka dziś na więcej zapytań do bazy niż przed 0.8.63. Zacinanie, które zgłaszają gracze, nie ma przyczyny po stronie serwera.
 4. **Zostaje na później:** Arena drużyn i kart czyta przy każdym wejściu całą tabelę tygodnia (ok. 1 ms przy dzisiejszej liczbie graczy), „Walcz N razy” rozgrywa przed każdą walką 24 próbne pojedynki z każdym z 3 rywali, a strona „Przedmioty” Targowiska sprawdza każdą ofertę na całej drużynie (`wearersOf` w `src/engine/market.js`, 17 z 43 ms przy 450 ofertach).
-5. **Przy scalaniu balansu (0.8.68):** balans usuwa `statRule`, więc w `combatant.js`, `formulas.js`, `preview.js` i `stats.js` wchodzi strona balansu, a `test/stat-rule-parts.test.js` znika.
+5. **Przy scalaniu balansu (0.8.69):** balans usuwa `statRule`, więc w `combatant.js`, `formulas.js`, `preview.js` i `stats.js` wchodzi strona balansu, a `test/stat-rule-parts.test.js` znika.
 
-## Statystyki i balans raz a porządnie (0.8.68, 23.12.2026)
+## Statystyki i balans raz a porządnie (0.8.69, 23.12.2026)
 
 Autor: „te statystyki i balans zrób raz a porządnie” i „full focus oraz zasoby na wyrównanie, zbalansowanie i ogarnięcie tego logicznie, nie łatanie, całościowo” (23.12.2026). Do gry wchodzi dopiero, gdy przeczyta jeden opis całości i się zgodzi. Zastępuje zasady z 22.12.2026 („Statystyki: co robią i kto je daje”, punkty 2–8).
 
@@ -22254,7 +22254,7 @@ Pierwsza wersja (jedna zasada dla wszystkich, obca statystyka liczona jak jedna 
 13. Autor (23.12.2026): „nie musimy wyrównywać form idealnie, ale musisz jasno dać pewne przewagi, że jeśli któraś klasa radzi sobie lepiej w czymś, to gorzej w czymś innym i analogicznie reszta” oraz „Koniecznie też wtedy trzeba poinformować jakkolwiek graczy o tym, że klasa radzi sobie lepiej tu lub tu w jakimś sensownym miejscu i w odpowiedni sposób (nie łopatologicznie, tylko ładnie)”. Każda z piętnastu linii ma jeden lub dwa rodzaje walk, w których jest wyraźnie mocniejsza od innych form swojej ewolucji, i jeden lub dwa, w których jest wyraźnie słabsza, te same od pierwszej do piątej formy. Średnio wszystkie formy jednej ewolucji są tak samo mocne. Strony wzięły się z pomiaru walk, a nie z głowy. Samotnych wypraw nie ma ani wśród tych rodzajów walk, ani w pomiarze form od 50. poziomu. Autor (3431, 23.12.2026): „nikt prawie później już nie chodzi na Samotne wyprawy - tylko z towarzyszami lub echami przymierza” i „układasz rzeczy pod coś co funkcjonuje tylko na poczatku rozgrywki”, a potem: „samotnie to prawie nigdy poza Wieżą Solo oraz Areną”. Wyprawy liczą się więc z towarzyszami i z echami sprzymierzeńców, po połowie.
 14. **Gdzie gracz to widzi** (`style` pierwszej formy linii: dwa zdania i miejsca; `src/client/fight-style.js`): na karcie ewolucji i na Drzewku ewolucji, a po pierwszej ewolucji także w Statystykach (3428 i 3429 przyjęte). Bez liczb. Przy wyborze klasy nic o tym nie ma (3427 odrzucone, autor: „nowy gracz nie ma pojęcia zielonego o grze i nic mu to nie powie”). Zdania są proste i mówią, skąd bierze się mocna i słabsza strona, zgodnie z tym, co robią wszystkie formy linii. Pierwsza wersja, pełna przenośni, przepadła (3430: „zdania często irracjonalne”). Druga przyjęta (3431) poza zdaniem o Trucicielu, a pięć zdań zmieniło się razem z usunięciem samotnych wypraw (3432, przyjęte).
 
-## Brama Wypraw: rodzaje bossów (0.8.68, szkic, 23.12.2026)
+## Brama Wypraw: rodzaje bossów (0.8.69, szkic, 23.12.2026)
 
 Pomiar po zmianie z 0.8.64: 68% bossów dnia i 60% bossów niedzielnych było duchami albo demonami, więc linia Inkwizytora, która bije je dużo mocniej, zabierała z paska 1,6–3,9 raza tyle co średnia. Propozycja 3419 (słabszy dar tej linii przy bossach) odrzucona. Autor (23.12.2026): „Zrób zatem tak żeby połowa bossów nie była duchami i demonami, od dupy strony się za to zabierasz.”, a o balansie: „to trzeba robić szeroko i patrzeć z różnych perspektyw a nie jakieś takie twarde ruchy robić”. Zmieniają się więc bossowie, a nie formy. Do gry wchodzi dopiero, gdy autor zobaczy cały obraz.
 
@@ -22277,7 +22277,7 @@ Pomiar po zmianie z 0.8.64: 68% bossów dnia i 60% bossów niedzielnych było du
 10. **Od kiedy.** Trwający tydzień zostaje. Nowy skład przychodzi z pierwszym tygodniem, który zacznie się po wydaniu. Losuje go jedno miejsce (`gateBosses`), więc działa tak samo w Bramie i w Leżu Bestii (`GUILD_DEN`).
 11. **Kod:** `gate.pool` w `data/guilds.json`, `gatePool` i `gateBosses` w `src/engine/guild-gate.js`, sprawdzenie danych w `tools/validate-data.mjs`. **Testy:** `test/guild-gate.test.js`.
 
-## Audyt zasad pojedynku: poprawki silnika i tekst zasad (0.8.68, szkic, 23.12.2026)
+## Audyt zasad pojedynku: poprawki silnika i tekst zasad (0.8.69, szkic, 23.12.2026)
 
 Autor poprosił, żeby zespół agentów przejrzał cały system (statystyki, Moc, umiejętności, zasady pojedynku, towarzyszy). Pierwszy skończył audytor zasad pojedynku na Arenie. Co z jego znalezisk jest już poprawione:
 
@@ -22291,7 +22291,7 @@ Co zostaje bez zmiany i dlaczego:
 - **Pierwszy ruch.** Kto zaczyna, o tym decyduje los, i między dwiema takimi samymi postaciami daje to 58–69% wygranych. Żadna liczba tego nie zmienia, a między różnymi formami jest to 49–58%.
 - **Długość pojedynku (3433 A, 23.12.2026).** Sędzia kończył walkę po 80 ruchach, a leczenie gasło do 70. ruchu, więc w grze na żywo sędzia rozstrzygał od 31 do 59% pojedynków (zależnie od etapu ewolucji). Autor przyjął sędziego po 100 ruchach, ale kazał poprawić przyczynę: „dlaczego tak się za to zabierać zamiast sprawić by walki nie przeciągały się w nieskończoność? Zwiększyć przeliczniki damage'u albo zmniejszyć działanie leczenia, czy przelicznik pancerza na redukcje obrażeń”. Dlatego pierwsza zmienia się liczba, przez którą pojedynek dzieli ciosy (`arena.duel.tempo`): tak, żeby walka znów kończyła się nokautem w około 30 ruchach, jak zakładało 1495 A. Sędzia zostaje tylko jako zabezpieczenie. Dokładne liczby dopisuję po pomiarze na postaciach z gry.
 
-## Karty i raporty mówią to, co robi walka (0.8.68, 24.12.2026)
+## Karty i raporty mówią to, co robi walka (0.8.69, 24.12.2026)
 
 Dwa zespoły agentów porównały wszystkie karty z silnikiem. Poprawione, po polsku i po angielsku:
 
@@ -22304,7 +22304,7 @@ Dwa zespoły agentów porównały wszystkie karty z silnikiem. Poprawione, po po
 7. **Zasady Areny** mówią, ile razy słabsze są ciosy, tylko tam, gdzie są słabsze. Zasady walk drużynowych mówią też o przywołańcach i o gasnącym leczeniu.
 8. **Zdania o statystykach** pilnuje `test/stat-sentences.test.js`: mówią to, co daje tabela klasy.
 
-## Reszta gry po balansie (0.8.68, 24.12.2026)
+## Reszta gry po balansie (0.8.69, 24.12.2026)
 
 1. **Towarzysze** nie mają mniej HP niż dotąd na żadnym poziomie: część HP z poziomu jest osobna dla klasy (`companionLevelHp`: Wojownik 0,45, pozostali 0,3).
 2. **Wyprawy i Wieże:** stwory zostają takie, jakie są, żeby nikt nie miał trudniej niż dotąd. Linia, która zyskała najmniej, wchodzi w Wieży Solo o 0–3 piętra wyżej, a przeciętna o kilka do kilkunastu, od 300. poziomu o kilkadziesiąt. Tak samo zostawiło piętra 1585 A, gdy postacie rosły.
