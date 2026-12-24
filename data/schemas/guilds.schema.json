@@ -2277,6 +2277,7 @@
         "attacksPerDay",
         "activeDays",
         "missedWaits",
+        "fullCrew",
         "days",
         "week",
         "strength",
@@ -2304,8 +2305,13 @@
           "description": "Boss niepokonany w swoim dniu czeka do końca tygodnia (true) albo zamyka drogę do bossa tygodnia (false).",
           "type": "boolean"
         },
+        "fullCrew": {
+          "description": "Od tylu policzonych członków HP bossa rośnie o całe premie klasy dnia i podcięć (gateHpGrowth); przy mniejszej liczbie odpowiednio mniej, a przy jednym wcale.",
+          "type": "integer",
+          "minimum": 2
+        },
         "days": {
-          "description": "Bossowie dni od poniedziałku: attacks (zwykłe ataki na policzonego członka w HP bossa, razy gateHpGrowth: klasa dnia i podcięcia, a przy jednym policzonym członku sama klasa dnia) i skrzynia.",
+          "description": "Bossowie dni od poniedziałku: attacks (zwykłe ataki na policzonego członka w HP bossa, razy gateHpGrowth: klasa dnia i podcięcia, od fullCrew policzonych członków w całości) i skrzynia.",
           "type": "array",
           "minItems": 1,
           "maxItems": 6,

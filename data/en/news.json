@@ -2772,6 +2772,10 @@
     "0.8.67": {
       "title": "Version 0.8.67",
       "body": "- An exploration left open on the screen for a long time no longer slows the game down.\n- Snow and mounts are now drawn together, so your phone and computer have less work to do during an exploration.\n- In “Buy” on the Marketplace, the number of offers on a square now matches what you see after tapping it, and it refreshes when you come back to the game.\n- The Marketplace no longer gets stuck on “Loading the Marketplace…” when you go back before a purchase is confirmed.\n- Expedition Gate: if you are the only one playing in your guild, new bosses have less HP, so you can defeat them with your three attacks a day.\n- The backpack window in the Time Chamber can now also be closed with the X button.\n- The oldest characters now also get the window with a free points reset after an evolution."
+    },
+    "0.8.68": {
+      "title": "Version 0.8.68",
+      "body": "- The threat and the chance of defeat on the exploration screen are now worked out two to three times faster, with the same result as before.\n- New bosses of the Expedition Gate have about a quarter more HP, so more people from your guild get the chance to attack them. A boss already standing keeps its HP. In guilds where at most three people play, it stays about as it was."
     }
   }
 }

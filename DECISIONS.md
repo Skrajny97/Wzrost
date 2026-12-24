@@ -22181,3 +22181,30 @@ Autor (23.12.2026): „zacina się też gra”. Przegląd serwera po wydaniach 0
 3. **Czego nie znaleziono.** Żadne żądanie nie trwa na serwerze sekund i żadne nie czeka dziś na więcej zapytań do bazy niż przed 0.8.63. Zacinanie, które zgłaszają gracze, nie ma przyczyny po stronie serwera.
 4. **Zostaje na później:** Arena drużyn i kart czyta przy każdym wejściu całą tabelę tygodnia (ok. 1 ms przy dzisiejszej liczbie graczy), „Walcz N razy” rozgrywa przed każdą walką 24 próbne pojedynki z każdym z 3 rywali, a strona „Przedmioty” Targowiska sprawdza każdą ofertę na całej drużynie (`wearersOf` w `src/engine/market.js`, 17 z 43 ms przy 450 ofertach).
 5. **Przy scalaniu balansu (0.8.68):** balans usuwa `statRule`, więc w `combatant.js`, `formulas.js`, `preview.js` i `stats.js` wchodzi strona balansu, a `test/stat-rule-parts.test.js` znika.
+
+## Szansa wyprawy liczy się szybciej (0.8.68, 24.12.2026)
+
+Gracz: „Czy u was też przelicznik skuteczność wyprawy tak długo szacuje procenty?” Drugi: „Tak”. Autor: „ludziom sie zacina liczenie wszystkiego”.
+
+1. **Skąd czekanie.** Szansę porażki liczą próbne wyprawy: po 100 bez elity i czempiona i po 100 z pewnym spotkaniem, dla czterech długości, w każdym miejscu krainy. Od 22.12.2026 (pewne spotkanie) walk było dwa razy więcej. Na serwerze trwało to ponad pół sekundy na miejsce, a ekran eksploracji pyta o wszystkie miejsca nawet trzech krain. Reszta ekranów gry odpowiada w kilka setnych sekundy, więc to było jedyne ciężkie liczenie.
+2. **Wszyscy w walce mają te same pola** (`blankFighter` w `src/engine/combat.js`). Stwór, towarzysz i postać miały dotąd każde inny zestaw pól, więc silnik przeglądarki i serwera za każdym razem szukał ich od nowa. Każda walka w grze liczy się przez to o około 40% krócej.
+3. **Stwory próbnych wypraw** powstają raz na rodzaj i poziom, a nie na każdą walkę od nowa (`creaturesOf` w `src/engine/threat.js`).
+4. **Łatwe miejsca:** gdy pierwsze 40 prób (`QUICK_TRIPS`) wróci w komplecie i po każdej walce zostaje ponad połowa HP, pozostałych 60 gra już nie liczy. Takie miejsca trwały najdłużej, bo żadna próba nie kończyła się wcześniej.
+5. **Wynik bez zmian.** Pełne szacowanie wychodzi co do znaku tak samo jak w 0.8.67 (62 miejsca, cztery klasy, poziomy 30–330), a skrócone różni się od niego o 0,0 punktu. Zapisy walk z bossem i wypraw wszystkich 75 form są identyczne.
+6. **Czas na serwerze:** z 0,55–0,65 s na miejsce do 0,15–0,28 s.
+7. **Testy:** `test/threat-trips.test.js` („where the first of them leave no doubt…”).
+
+## Brama Wypraw: HP bossów jeszcze raz (0.8.68, 24.12.2026)
+
+Autor: „w bramie wypraw bossy padają jak muchy dalej, jakby nie było wczoraj zadnego wzmocnienia”.
+
+1. **Wzmocnienie z 0.8.63 weszło i działa, ale było za małe.** W gildiach z 8 i więcej policzonymi członkami boss z 23.12 padł o 5:22, a boss z 24.12, pierwszy z większym HP, o 9:20 (mediana). Zaatakowało go 58% policzonych, prawie każdy wszystkimi trzema atakami.
+2. **Nowe HP.** Boss dnia: 2,45 / 2,48 / 2,51 / 2,54 / 2,57 / 2,6 ataku na policzonego członka (było 1,8–2,2), Nemezis 2,75 (było 2,4). To o około jedną czwartą więcej niż w 0.8.63 i blisko dwa razy tyle co na początku.
+3. **Małe gildie.** HP rośnie o premie klasy dnia i podcięć w całości dopiero od pięciu policzonych członków (`fullCrew`), przy dwóch, trzech i czterech odpowiednio mniej, a przy jednym wcale. Dwie osoby mają razem 6 ataków, więc z pełnymi premiami musiałyby zagrać lepiej, niż się da. Do trzech osób HP zostaje mniej więcej takie, jak było.
+4. **Tydzień 14–20.12 rozegrany na nowo** na siłach, dniach i godzinach prawdziwych członków (gildie z 10 i więcej grającymi, gdy atakuje 85–93% będących w grze, jak przy Bestii): boss pada w swoim dniu w 50–80% dni, zwykle między 11 a 13, a resztę gildia dobija następnego dnia. Do soboty pada zwykle cała szóstka. Nemezis przychodzi prawie zawsze, a pada w 15–45% tygodni. Przy dotychczasowym HP te liczby to 90–95% dni i około 9 rano.
+5. **Symulacja** (`tools/guild-gate-sim.mjs`, 20 osób): zgrana gildia pokonuje bossa w jego dniu w 88% dni, a Nemezis w 72% tygodni; aktywna w 48% dni i 25% tygodni.
+6. Boss, który już stoi, zostaje przy swoim HP.
+
+## Test skrzyni Bossa Krainy zależał od szczęścia (0.8.68, 24.12.2026)
+
+Materiał ze skrzyni trafia się czasem o rzadkość albo dwie wyższy, a test zakładał, że nigdy nie dorówna rzadkością materiałom elity. Jedno takie losowanie zatrzymało wdrożenie 0.8.67. Teraz test sprawdza większość sztuk (`test/world-boss-api.test.js`). W grze nic się nie zmieniło.

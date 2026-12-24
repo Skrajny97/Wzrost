@@ -73,17 +73,14 @@ export function classDays(content) {
 // of each of the three that gives one (classDay.hp, undercut.hp), so a
 // guild attacking as before (only Cios, its classes as they are) ends in
 // about the time it did, and one that plays its podcięcia well in about the
-// time of before. `alone` leaves the podcięcia's part out, for a target only
-// one member attacks (gateHpGrowth, guild-gate.js): a podcięcie strengthens
-// another member's Cios, so that one has none.
+// time of before.
 /**
  * @param {Content} content
- * @param {{ alone?: boolean }} [attackers]
  * @returns {number}
  */
-export function strikeHpGrowth(content, { alone = false } = {}) {
+export function strikeHpGrowth(content) {
   const { classDay, undercut } = rules(content);
-  return (classDay?.hp ?? 1) * (alone ? 1 : (undercut?.hp ?? 1));
+  return (classDay?.hp ?? 1) * (undercut?.hp ?? 1);
 }
 
 // How hard one attack hits, as a multiple of a plain one: its class's day
