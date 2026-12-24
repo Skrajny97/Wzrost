@@ -303,6 +303,9 @@ function blowOf(/** @type {Skill} */ skill, /** @type {Record<string, any>} */ e
     family: p.family,
     familyBonus: p.familyBonus,
     drain: p.drain,
+    // The most one use of a drain gives back, of the maximum HP, on however
+    // many foes (`most`, as the shields have).
+    drainMost: p.drain ? p.most : undefined,
     killBelow: p.killBelow,
     blind: p.blind,
     blindTurns: p.blindTurns,
@@ -414,7 +417,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
   // gives nothing once the fade has reached nothing, so it is not used
   // then (#414: no skill used where it does nothing); its other numbers
   // only say how it works.
-  const fadingKeys = new Set(['heal', 'hot', 'hotTurns', 'regen', 'party', 'cleanse', 'turns', 'words', 'below', 'partyShield', 'retort', 'slow', 'guard', 'pool', 'ratio', 'reflect', 'burn', 'burnTicks', 'frost', 'shock', 'shockLabel', 'miracle']);
+  const fadingKeys = new Set(['heal', 'hot', 'hotTurns', 'regen', 'party', 'cleanse', 'turns', 'words', 'below', 'partyShield', 'retort', 'slow', 'guard', 'pool', 'ratio', 'most', 'reflect', 'burn', 'burnTicks', 'frost', 'shock', 'shockLabel', 'miracle']);
   const fadedAway = (/** @type {Record<string, any>} */ skill) =>
     faded() === 0 && (skill.kind === 'heal' || skill.kind === 'shield' || skill.kind === 'stance') && Object.keys(skill.params ?? {}).every((key) => fadingKeys.has(key));
   // Głębokie rany (#532, a Rdzeń's trait): every heal of a unit, of any
@@ -426,6 +429,16 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     return 1 - most;
   };
   const heal = (/** @type {Unit} */ unit, /** @type {number} */ amount) => restore(unit, amount * sunless * faded() * healCut(unit));
+  // Life drained by a skill on many foes (Lament dusz, Mgła Nawii, Pomór):
+  // one use gives back at most `drainMost` of the maximum HP in all, the
+  // rest of it is lost (23.12.2026: up to 98% in one use on a Tower's floor).
+  const drained = (/** @type {Unit} */ unit, /** @type {Move} */ move, /** @type {number} */ amount, /** @type {number} */ t) => {
+    if (!move.drainMost) return amount;
+    if (unit.drain?.t !== t || unit.drain.move !== unit.moves || unit.drain.skill !== move.skill) unit.drain = { t, move: unit.moves, skill: move.skill, left: move.drainMost * unit.maxHp };
+    const given = Math.min(amount, unit.drain.left);
+    unit.drain.left -= given;
+    return given;
+  };
   // A rise from fainting with a share of the HP (Cud, Cudowne ocalenie,
   // Wieczna chwała) is a heal like any other (#414): Bez słońca takes its
   // share and a duel's fade too, down to the 1 HP every such rise leaves.
@@ -683,8 +696,9 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
     }));
   };
 
-  // Odwrócenie losu (3005 A, `after*`): for a few of its user's moves the
-  // party heals every move and strikes harder, as under Proroka Hymn.
+  // Odwrócenie losu (3005 A, `after*`) and Przeznaczenie, which grows out of
+  // it: for a few of its user's moves the party heals every move and strikes
+  // harder, as under Proroka Hymn.
   const fateHymn = (/** @type {Unit} */ actor, /** @type {Skill} */ skill, /** @type {number} */ t) => {
     const p = skill.params;
     const turns = Math.round(p.afterTurns);
@@ -729,6 +743,8 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
         }
       }
       if (own && p.stunFoes) stopFoes(saint, skill, t);
+      // It grows out of Odwrócenie losu, so what that does after it goes on.
+      if (own && p.afterTurns) fateHymn(saint, skill, t);
       return true;
     }
     return false;
@@ -2040,7 +2056,7 @@ export function simulateFight({ allies, enemies, rng, content, record = false, t
       // at the duels' share, 1709 A) the form heals by a share of what its
       // blow or skill dealt.
       steal += actor.aloneSteal ?? 0;
-      const healed = steal && actor.hp > 0 ? heal(actor, amount * steal) : 0;
+      const healed = steal && actor.hp > 0 ? heal(actor, drained(actor, move, amount * steal, t)) : 0;
       if (healed > 0) log(() => ({ t, kind: 'drain', actor: actor.id, target: actor.id, amount: healed, hp: actor.hp, text: say(texts, 'lifesteal', actions, { actor: actor.name, amount: healed }) }));
       if (!move.counter) throwBack(target, actor, amount, absorbed, t);
     }

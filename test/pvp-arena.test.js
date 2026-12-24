@@ -222,6 +222,29 @@ describe("the Arena's rules", () => {
     assert.ok(faded.length >= 30);
   });
 
+  test('a mana shield is not cast once the duel has faded it to nothing, and holds back damage in every other fight (#414)', () => {
+    // Osłona many and the three that grow out of it, each with the most it
+    // may hold (`most`), at the first level its owner has it from.
+    const gone = { ...duelRules(content), healFade: { from: 0, perMove: 1 } };
+    const shields = [[45, null, 'mana-shield'], [66, 'arcanist', 'mana-mirror'], [120, 'winter-lord', 'ice-armor'], [215, 'elemental-avatar', 'elemental-shield']];
+    for (const [level, form, id] of shields) {
+      const path = form ? (() => { let root = content.evolutionsById[form]; while (root.from) root = content.evolutionsById[root.from]; return root.path; })() : null;
+      const one = fighter('mage', level, 'Ala', 0, path);
+      const character = form ? { ...one.character, evolution: form } : { ...one.character, skills: { [id]: 20 } };
+      const card = playerCombatant({ ...one, character }, content);
+      const shield = card.skills.find((skill) => skill.id === id);
+      assert.ok(shield?.params.most > 0, id);
+      const unit = { ...card, skills: [shield], maxHp: 1e6, hp: 1e5 };
+      const cast = (duel) => {
+        const boar = { ...monsterCombatant({ monsterId: 'boar', level, id: 'e0' }, content), hp: 1e9, maxHp: 1e9 };
+        const { events } = simulateFight({ allies: [{ ...unit }], enemies: [boar], rng: createRng(`mana-shield:${id}`), content, record: true, maxActions: 30, duel });
+        return events.filter((event) => event.skill === id).length;
+      };
+      assert.ok(cast(null) > 0, id);
+      assert.equal(cast(gone), 0, id);
+    }
+  });
+
   test('a reflection gives back at most three quarters of the blow, in a duel and in every other fight (1498 A, 1710 A, #414)', () => {
     const card = playerCombatant(fighter('warrior', 100, 'Ala'), content);
     const backs = (unit, duel) => {

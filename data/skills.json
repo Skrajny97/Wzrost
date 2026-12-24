@@ -165,7 +165,7 @@
     "weak": "Nie zadaje obrażeń.",
     "kind": "shield",
     "mana": 0,
-    "params": { "below": 0.5, "pool": 0.3, "ratio": [1, 1.7], "most": 0.5 }
+    "params": { "below": 0.5, "pool": 0.3, "ratio": [1, 1.7], "most": [0.3, 0.45] }
   },
   {
     "id": "prayer-of-health",
