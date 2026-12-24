@@ -337,7 +337,7 @@ function autoScrap() {
     h(
       'div',
       { class: 'oak-choice-kinds' },
-      auto.rarities.map(({ id, name, color, takes }) => h('button', { type: 'button', class: `oak-choice-kind${chosen.has(id) ? ' is-on' : ''}`, 'aria-pressed': String(chosen.has(id)), disabled: !takes && !chosen.has(id), vars: { '--rarity': color }, text: name, onClick: toggle(id) })),
+      auto.rarities.map(({ id, name, color, takes }) => h('button', { type: 'button', class: 'rarity-option', 'aria-pressed': String(chosen.has(id)), disabled: !takes && !chosen.has(id), vars: { '--rarity': color }, text: name, onClick: toggle(id) })),
     ),
   );
 }
