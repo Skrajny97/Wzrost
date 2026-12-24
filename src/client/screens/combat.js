@@ -500,6 +500,7 @@ export function mountCombat(container, { params, navigate }) {
   handedOptions = null;
   const choice = loadChoice(); // { [areaId]: minutes }
   let shownArea = null; // the inner region whose threat is on the screen
+  let shownMinutes = null; // and the length its slider stands at
   let showThreat = null;
   // The potions to take along on the screen (hunt-supplies.js), whose
   // healing ones count in the threat.
@@ -582,7 +583,7 @@ export function mountCombat(container, { params, navigate }) {
   async function loadLand() {
     const character = state.character;
     if (!region || !character || character.activity) return;
-    const asked = { build: buildKey(character), hp: hpStep(character, serverNow()), healing: healingQuery(), hard: hardQuery(), party: partyKey() };
+    const asked = { build: buildKey(character), hp: hpStep(character, serverNow()), healing: healingQuery(), hard: hardQuery(), party: partyKey(), upTo: null };
     const key = JSON.stringify([asked.build, asked.healing, asked.hard, asked.party]);
     if (landAsked === key) return;
     landAsked = key;
@@ -613,10 +614,16 @@ export function mountCombat(container, { params, navigate }) {
         const hard = hardQuery();
         const party = partyKey();
         const known = options[areaId];
-        if (known && known.build === build && known.hp === hp && known.healing === healing && known.hard === hard && known.party === party) continue;
-        const { areas } = await call('GET', `/api/hunts/options?area=${encodeURIComponent(areaId)}${healing}${hard}${party ? '&party=1' : ''}`);
+        const same = known && known.build === build && known.hp === hp && known.healing === healing && known.hard === hard && known.party === party;
+        if (same && known.upTo === null) continue;
+        // The threat at the length the slider stands at comes first, and
+        // then all the lengths, for the advice and the slider: the first
+        // takes the fewer fights the shorter the length (24.12.2026).
+        const upTo = !same && shownMinutes < character.huntDurations.at(-1) ? shownMinutes : null;
+        const { areas } = await call('GET', `/api/hunts/options?area=${encodeURIComponent(areaId)}${healing}${hard}${party ? '&party=1' : ''}${upTo === null ? '' : `&minutes=${upTo}`}`);
         const [found] = areas;
-        options[areaId] = optionsEntry(found, { build, hp, healing, hard, party });
+        options[areaId] = optionsEntry(found, { build, hp, healing, hard, party, upTo });
+        if (upTo !== null) loadAgain = true;
         showThreat?.();
       } while (loadAgain);
       failed = false;
@@ -661,9 +668,10 @@ export function mountCombat(container, { params, navigate }) {
   // potions this browser keeps for the character, the Trudna or the
   // Piekielna kept, and the echoes of the Przymierze, whom the server finds
   // itself ("&party=1": the character alone without any), at the HP of now.
+  // At the circles' length alone, a third of the server's work (24.12.2026).
   // { query, key(land) }.
   function landAsk(character) {
-    const query = `${healingQuery(supplyPickers(character).potions)}${hardQuery()}${isUnlocked('party') ? '&party=1' : ''}`;
+    const query = `${healingQuery(supplyPickers(character).potions)}${hardQuery()}${isUnlocked('party') ? '&party=1' : ''}&minutes=${ringMinutes(character)}`;
     const asked = [character.id, buildKey(character), hpStep(character, serverNow()), query];
     return { query, key: (land) => JSON.stringify([...asked, land.id]) };
   }
@@ -1748,6 +1756,7 @@ export function mountCombat(container, { params, navigate }) {
     if (index === -1) index = Math.max(0, allowed.indexOf(15));
     let minutes = allowed[index];
     shownArea = area.id;
+    shownMinutes = minutes;
 
     // With "Z drużyną" ticked, the line under it says whom the threat
     // counts: the whole party as it would go (gracz (poz. 95), 24.11.2026),
@@ -2297,6 +2306,7 @@ export function mountCombat(container, { params, navigate }) {
     function set(next) {
       index = Math.min(allowed.length - 1, Math.max(0, next));
       minutes = allowed[index];
+      shownMinutes = minutes;
       slider.value = String(index);
       slider.setAttribute('aria-valuetext', `${formatMinutes(minutes)}, ${lengthName(minutes)}`);
       slider.style.setProperty('--fill', `${(index / Math.max(1, allowed.length - 1)) * 100}%`);

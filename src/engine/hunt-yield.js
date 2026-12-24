@@ -33,7 +33,7 @@ export function huntYield(input, { seed, samples, xpShare = 0, classXpShare = 0 
   /** @type {Record<string, any>[]} */
   const done = [];
   for (let i = 0; i < samples; i++) {
-    const hunt = simulateHunt({ ...input, seed: `${seed}:${i}` }, content);
+    const hunt = simulateHunt({ ...input, seed: `${seed}:${i}`, brief: true }, content);
     if (hunt.result === 'success') done.push(hunt);
   }
   if (done.length === 0) return null;

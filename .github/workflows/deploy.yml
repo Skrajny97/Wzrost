@@ -264,9 +264,6 @@ jobs:
           # deployowanych też 0.0.1 -> 0.0.2 itd."), then the commit.
           APP_VERSION="$(node -p "require('./package.json').version") (${GITHUB_SHA::7})"
           echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
-          # What the iPhone app changes on the legal pages, once announced
-          # (IPHONE_TEXTS in wrangler.jsonc; tools/legal-pages.mjs).
-          node tools/legal-pages.mjs
           # The page's scripts and styles joined (3068 A), the very files the
           # introduction was walked through on just now. Each has the hash of
           # what is in it in its name, so a phone never keeps an older
@@ -274,10 +271,12 @@ jobs:
           # iPhone, 2.11.2026). Only this checkout's index.html changes.
           APP_VERSION="$APP_VERSION" node tools/build-client.mjs
           [ "$(sha256sum build/joined.txt | cut -d ' ' -f 1)" = "$WALKED" ] || { echo "::error::Połączone pliki strony są inne niż sprawdzone w pierwszych krokach."; exit 1; }
+          # What the iPhone app changes on the legal pages, once announced
+          # (IPHONE_TEXTS in wrangler.jsonc; tools/legal-pages.mjs).
+          node tools/legal-pages.mjs
           # The list of the page's files, by which the iPhone app updates its
-          # own copy of them (tools/client-manifest.mjs); after the joining. And
-          # that copy, its scripts one by one and without the modules that are
-          # off (tools/ios-client.mjs).
+          # own copy of them (tools/client-manifest.mjs), and that copy without
+          # the modules that are off (tools/ios-client.mjs).
           APP_VERSION="$APP_VERSION" node tools/client-manifest.mjs
           APP_VERSION="$APP_VERSION" node tools/ios-client.mjs
           secrets=()
@@ -345,18 +344,17 @@ jobs:
           # The number of the game this test version comes from, then its commit.
           APP_VERSION="$(node -p "require('./package.json').version") (${GITHUB_SHA::7})"
           echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
-          # What the iPhone app changes on the legal pages (the same tool, with
-          # the test version's switches).
-          node tools/legal-pages.mjs --env test
           # The page's scripts and styles joined (3068 A), the very files the
           # introduction was walked through on just now, unless main had these
           # very files.
           APP_VERSION="$APP_VERSION" node tools/build-client.mjs
           [ -z "$WALKED" ] || [ "$(sha256sum build/joined.txt | cut -d ' ' -f 1)" = "$WALKED" ] || { echo "::error::Połączone pliki strony są inne niż sprawdzone w pierwszych krokach."; exit 1; }
+          # What the iPhone app changes on the legal pages (the same tool, with
+          # the test version's switches).
+          node tools/legal-pages.mjs --env test
           # The list of the page's files, by which the iPhone app updates its
-          # own copy of them (tools/client-manifest.mjs); after the joining. And
-          # that copy, its scripts one by one and without the modules that are
-          # off (tools/ios-client.mjs).
+          # own copy of them (tools/client-manifest.mjs), and that copy without
+          # the modules that are off (tools/ios-client.mjs).
           APP_VERSION="$APP_VERSION" node tools/client-manifest.mjs
           APP_VERSION="$APP_VERSION" node tools/ios-client.mjs --env test
           secrets=()
