@@ -1,11 +1,14 @@
 // How long the live game's answers take, in sums (the author, 24.12.2026:
 // „serio się gra zacina”): where the database runs, how long a round trip to
 // it takes from the Worker, and the Worker's time on the processor and by the
-// clock. Counts and quantiles only: no address, no id, nothing of a player.
+// clock, for each of the game's routes. Counts and quantiles only: no name, no
+// id, no network address, nothing of a player.
 // Run by .github/workflows/gate-census.yml, or by hand with the variables.
 //
 //   node tools/latency-census.mjs
 
+
+import { readFileSync } from 'node:fs';
 
 const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
 const account = String(process.env.CLOUDFLARE_ACCOUNT_ID ?? '').trim();
@@ -61,21 +64,63 @@ const base1 = await asked('baza', `d1AnalyticsAdaptiveGroups(limit: 10, filter: 
 for (const one of base1?.d1AnalyticsAdaptiveGroups ?? []) console.log(`baza ${one.dimensions.date}: odczytów ${one.sum.readQueries}, zapisów ${one.sum.writeQueries}, wierszy czytanych ${one.sum.rowsRead}; czas paczki zapytań P50 ${one.quantiles.queryBatchTimeMsP50?.toFixed(1)} ms, P90 ${one.quantiles.queryBatchTimeMsP90?.toFixed(1)}, P99 ${one.quantiles.queryBatchTimeMsP99?.toFixed(1)}`);
 const work = await asked('serwer', `workersInvocationsAdaptive(limit: 10, filter: { date_geq: "${day(2)}" }, orderBy: [sum_requests_DESC]) { dimensions { scriptName date } sum { requests subrequests errors } quantiles { cpuTimeP50 cpuTimeP90 cpuTimeP99 wallTimeP50 wallTimeP90 wallTimeP99 } }`);
 for (const one of work?.workersInvocationsAdaptive ?? []) console.log(`serwer ${one.dimensions.date} (${one.dimensions.scriptName === 'wzrost' ? 'gra' : 'inny'}): żądań ${one.sum.requests}, błędów ${one.sum.errors}, zapytań na żądanie ${(one.sum.subrequests / Math.max(1, one.sum.requests)).toFixed(1)}; procesor P50 ${(one.quantiles.cpuTimeP50 / 1000).toFixed(0)} ms, P90 ${(one.quantiles.cpuTimeP90 / 1000).toFixed(0)}, P99 ${(one.quantiles.cpuTimeP99 / 1000).toFixed(0)}; zegar P50 ${(one.quantiles.wallTimeP50 / 1000).toFixed(0)} ms, P90 ${(one.quantiles.wallTimeP90 / 1000).toFixed(0)}, P99 ${(one.quantiles.wallTimeP99 / 1000).toFixed(0)}`);
-// Where the database answers from, so that the server can run beside it.
-const one = await cf(`/d1/database/${base.uuid}/query`, { method: 'POST', body: JSON.stringify({ sql: 'SELECT 1 AS one', params: [] }) });
-const meta = one.answer?.result?.[0]?.meta ?? {};
-console.log(`odpowiada z: region ${meta.served_by_region ?? '?'}, miejsce ${meta.served_by_colo ?? '?'}, główna ${meta.served_by_primary ?? '?'}; pola odpowiedzi: ${Object.keys(meta).join(', ')}`);
-const known = await graph('__typename');
-console.log(`analityka: ${known.status}`);
-const fields = async (type) => {
-  const response = await graph(`__typename } } __type(name: "${type}") { fields { name } } x: viewer { accounts(filter: { accountTag: "" }) { __typename`);
-  return (response.answer?.data?.__type?.fields ?? []).map((field) => field.name);
+// The month so far, for the account's bill: requests, the processor's time and
+// the rows read and written.
+const month = `${new Date().toISOString().slice(0, 8)}01`;
+const spent = await asked('miesiąc', `workersInvocationsAdaptive(limit: 10, filter: { date_geq: "${month}" }) { sum { requests cpuTimeUs } } d1AnalyticsAdaptiveGroups(limit: 10, filter: { date_geq: "${month}" }) { sum { rowsRead rowsWritten } }`);
+const total = (list, key) => (list ?? []).reduce((sum, each) => sum + (each.sum[key] ?? 0), 0);
+if (spent) console.log(`ten miesiąc: żądań ${(total(spent.workersInvocationsAdaptive, 'requests') / 1e6).toFixed(1)} mln, procesor ${(total(spent.workersInvocationsAdaptive, 'cpuTimeUs') / 1e9).toFixed(1)} mln ms, wierszy czytanych ${(total(spent.d1AnalyticsAdaptiveGroups, 'rowsRead') / 1e9).toFixed(1)} mld, zapisanych ${(total(spent.d1AnalyticsAdaptiveGroups, 'rowsWritten') / 1e6).toFixed(1)} mln`);
+
+// The server's time by address, the last SPAN hours: only the words of the
+// game's own routes are printed, everything else in an address is a „:x”.
+const SPAN = 6;
+const words = new Set((readFileSync(new URL('../src/server/index.js', import.meta.url), 'utf8').match(/'\/api\/[^']*'/g) ?? []).flatMap((route) => route.slice(1, -1).split('/')).filter((word) => /^[a-z0-9-]+$/.test(word)));
+const placeOf = (trigger) => {
+  const [method, address = ''] = String(trigger).split(' ');
+  if (!/^[A-Z]+$/.test(method) || !address.startsWith('/')) return 'inne';
+  return `${method} /${address.split('?')[0].split('/').filter(Boolean).map((word) => (words.has(word) ? word : ':x')).join('/')}`;
 };
-console.log(`wymiary serwera: ${(await fields('AccountWorkersInvocationsAdaptiveDimensions')).join(', ') || 'brak'}`);
-console.log(`wymiary bazy: ${(await fields('AccountD1AnalyticsAdaptiveGroupsDimensions')).join(', ') || 'brak'}`);
-// Where the players' requests come in (Cloudflare's own names of its places),
-// only those with many requests, in percent.
-const places = await asked('miejsca', `workersInvocationsAdaptive(limit: 40, filter: { date_geq: "${day(0)}", scriptName: "wzrost" }, orderBy: [sum_requests_DESC]) { dimensions { coloCode } sum { requests } quantiles { wallTimeP50 wallTimeP90 cpuTimeP50 } }`);
-const list = places?.workersInvocationsAdaptive ?? [];
-const all = list.reduce((sum, each) => sum + each.sum.requests, 0);
-for (const each of list) if (each.sum.requests >= 1000) console.log(`  ${each.dimensions.coloCode}: ${((each.sum.requests * 100) / all).toFixed(0)}% żądań, zegar P50 ${(each.quantiles.wallTimeP50 / 1000).toFixed(0)} ms, P90 ${(each.quantiles.wallTimeP90 / 1000).toFixed(0)}, procesor P50 ${(each.quantiles.cpuTimeP50 / 1000).toFixed(0)}`);
+const measured = [
+  ['razy', 'count'],
+  ['suma', 'sum', '$workers.cpuTimeMs'],
+  ['p50', 'median', '$workers.cpuTimeMs'],
+  ['p90', 'p90', '$workers.cpuTimeMs'],
+  ['p99', 'p99', '$workers.cpuTimeMs'],
+  ['zegar50', 'median', '$workers.wallTimeMs'],
+  ['zegar90', 'p90', '$workers.wallTimeMs'],
+];
+const asks = await cf('/workers/observability/telemetry/query', {
+  method: 'POST',
+  body: JSON.stringify({
+    queryId: 'times-by-address',
+    timeframe: { from: Date.now() - SPAN * 3600000, to: Date.now() },
+    view: 'calculations',
+    limit: 100,
+    parameters: {
+      datasets: ['cloudflare-workers'],
+      filters: [{ key: '$workers.scriptName', operation: 'eq', type: 'string', value: 'wzrost' }],
+      calculations: measured.map(([alias, operator, key]) => ({ operator, alias, ...(key && { key, keyType: 'number' }) })),
+      groupBys: [{ type: 'string', value: '$metadata.trigger' }],
+      orderBy: { value: 'suma', order: 'desc' },
+      limit: 100,
+    },
+  }),
+});
+console.log(`adresy: ${asks.status}${asks.answer?.errors?.length ? ` ${asks.answer.errors.map((each) => `${each.code} ${String(each.message).replace(/[0-9a-f]{16,}/g, '…').slice(0, 160)}`).join('; ')}` : ''}`);
+const byPlace = new Map();
+for (const calculation of asks.answer?.result?.calculations ?? []) {
+  const name = calculation.alias ?? calculation.calculation;
+  for (const each of calculation.aggregates ?? []) {
+    const place = placeOf(each.groups?.[0]?.value);
+    const row = byPlace.get(place) ?? {};
+    const value = Number(each.value) || 0;
+    // Several addresses of one route: their counts added, the slowest of their times.
+    row[name] = name === 'razy' || name === 'suma' ? (row[name] ?? 0) + value : Math.max(row[name] ?? 0, value);
+    byPlace.set(place, row);
+  }
+}
+const spentAll = [...byPlace.values()].reduce((sum, row) => sum + (row.suma ?? 0), 0);
+for (const [place, row] of [...byPlace].filter(([, row]) => (row.razy ?? 0) >= 20).sort((a, b) => (b[1].suma ?? 0) - (a[1].suma ?? 0)).slice(0, 60)) {
+  const ms = (key) => (row[key] ?? 0).toFixed(0);
+  console.log(`${(((row.suma ?? 0) * 100) / Math.max(1, spentAll)).toFixed(1)}% procesora | ${Math.round(row.razy)} razy | procesor ${ms('p50')}/${ms('p90')}/${ms('p99')} ms | zegar ${ms('zegar50')}/${ms('zegar90')} ms | ${place}`);
+}
