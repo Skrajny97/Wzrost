@@ -1,0 +1,23 @@
+{
+  "id": "epic-mage-male-both",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Cloudherder, lord of storms, a majestic being made of living thunderclouds in the shape of a tall slender sorcerer, not a human and not a person in clothes: a great mantle of billowing slate blue and violet grey thunderheads rises over his shoulders, a head of dark cloud with no face, only two blazing white-yellow eyes, above it a crown of swirling cloud with forked golden lightning bolts standing in it, bright branching lightning glowing through cracks in the cloud of his chest and arms, long arms of flowing cloud with hands of dark vapour, below the waist there are no legs and no cloth: his body turns into a wide spinning whirlwind of dark cloud with bright silver bands of wind and falling silver rain that touches the ground in a swirl of mist, shining silver edges on the clouds, one hand holds a tall crooked staff of dark lightning-struck oak with a crackling ball of golden lightning caught between its branches, thin sparks of lightning leaping from the staff, a palette of deep slate blue, violet grey, silver white and electric yellow; standing in the middle of the image, the whole figure from the top of the head to the ground, with everything around it, inside the image, the figure about four fifths of the image height, empty space on every side, nothing touching the edges of the image, highly detailed pixel art with fine details, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, facing the viewer, three-quarter view, isolated figure on a plain background, dark Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/epic-mage-cloud.png",
+      "usage": "the same being: the same mantle of billowing clouds, crown of swirling cloud, dark faceless head with blazing eyes, glowing lightning in the chest, staff with the ball of lightning, colours and pose; but no hood, no cloth and no robe"
+    },
+    {
+      "path": "art/references/skins/epic-mage-storm.png",
+      "usage": "only the lower half of this being: the same spinning whirlwind of dark cloud with silver bands, rain and mist in place of legs, and the same lightning crown; not its face, not its muscles, not its head"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.080482158475452
+  },
+  "images": 4
+}
