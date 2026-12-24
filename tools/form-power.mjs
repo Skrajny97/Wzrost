@@ -270,13 +270,17 @@ if (!isMainThread && workerData?.formPower) {
     give();
   })));
   const hundredth = (value) => Math.round(100 * value) / 100;
+  // A number falls only when it is over a hundredth lower than the one in
+  // the data: so much is the noise of the measure, and nobody's Moc should
+  // go down for that alone.
+  const settled = (value, known) => (known && hundredth(value) < known && hundredth(value) >= known * 0.9899 ? known : hundredth(value));
   const plain = hundredth(mean(answers.filter(({ kind, value }) => kind === 'plain' && value !== null).map(({ value }) => value)));
   // The numbers alone hold the plain blows by the share just measured.
   const counted = { ...content, plainShare: stage === null ? plain : content.plainShare };
   const found = Object.assign({}, ...stages.map((index) => numbersOfStage(index, answers, counted)));
-  const ofClass = (id) => hundredth(middle(content.skills.filter((skill) => skill.classId === id && !skill.evolution).map((skill) => found[skill.id])));
-  const classes = stages.includes(0) ? Object.fromEntries(content.classes.map((cls) => [cls.id, ofClass(cls.id)])) : content.classPower;
-  const forms = Object.fromEntries(content.evolutions.map((form) => [form.id, found[form.id] ? hundredth(found[form.id]) : content.formPower[form.id]]));
+  const ofClass = (id) => middle(content.skills.filter((skill) => skill.classId === id && !skill.evolution).map((skill) => found[skill.id]));
+  const classes = stages.includes(0) ? Object.fromEntries(content.classes.map((cls) => [cls.id, settled(ofClass(cls.id), content.classPower[cls.id])])) : content.classPower;
+  const forms = Object.fromEntries(content.evolutions.map((form) => [form.id, found[form.id] ? settled(found[form.id], content.formPower[form.id]) : content.formPower[form.id]]));
   console.log(`Ciosy bez umiejętności: ${plain.toFixed(2)} ciosów postaci (dziś w danych ${content.plainShare})`);
   console.log(`Klasy przed ewolucją: ${content.classes.map((cls) => `${cls.name} ${classes[cls.id].toFixed(2)}`).join(', ')}`);
   for (const form of content.evolutions.filter((one) => found[one.id])) {

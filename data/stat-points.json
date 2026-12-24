@@ -1,5 +1,5 @@
 {
-  "$comment": "Punkty statystyk, które rozdaje gracz (STATS_BY_HAND, src/engine/stat-points.js, src/server/stat-points.js; DECISIONS.md, „Rozdawanie punktów od nowa”). Ile punktów daje poziom i co daje klasa, mówią balance.json i `growth`; tu jest sama zmiana. `before`: ile dawała stara zasada (punkty za poziom postaci i klasy oraz suma statystyk z poziomu klasy na poziomach samej klasy i każdej kolejnej ewolucji), żeby nikt nie miał po zmianie mniej, a w `spread` podpowiedzi „Rozdaj według klasy” sprzed 0.8.67 tam, gdzie się zmieniły (spreadBefore). `quietTo`: do tego poziomu postać, która nigdy nie rozdała punktów, nie widzi prośby. `freeReforgeDays`: tyle dni od zmiany każdy afiks statystyki spoza klasy można raz zmienić u Zaklinaczki za darmo (3338). Co daje statystyka, jednym zdaniem (statSentence): `main`, gdy bije nią broń postaci, `mainQuick`, gdy do tego daje jej szybkość i uniki, a w `texts` pozostałe: `own` u postaci, która nią żyje (albo pod nazwą klasy, a `summons` u formy, której przywołańce mają HP z many), i `side` u każdej innej.",
+  "$comment": "Punkty statystyk, które rozdaje gracz (STATS_BY_HAND, src/engine/stat-points.js, src/server/stat-points.js; DECISIONS.md, „Rozdawanie punktów od nowa”). Ile punktów daje poziom i co daje klasa, mówią balance.json i `growth`; tu jest sama zmiana. `before`: ile dawała stara zasada (punkty za poziom postaci i klasy oraz suma statystyk z poziomu klasy na poziomach samej klasy i każdej kolejnej ewolucji), żeby nikt nie miał po zmianie mniej, a w `spread` podpowiedzi „Rozdaj według klasy” sprzed 0.8.67 tam, gdzie się zmieniły (spreadBefore). `quietTo`: do tego poziomu postać, która nigdy nie rozdała punktów, nie widzi prośby. `freeReforgeDays`: tyle dni od zmiany każdy afiks statystyki spoza klasy można raz zmienić u Zaklinaczki za darmo (3338). Co daje statystyka, jednym zdaniem (statSentence): `main`, gdy bije nią broń postaci, `mainQuick`, gdy do tego daje jej szybkość i uniki, a w `texts` pozostałe: `own` u postaci, która nią żyje (albo pod nazwą klasy, `summons` u formy, której przywołańce mają HP z many, a `ownSkills` u formy, której ta statystyka wzmacnia też umiejętności), i `side` u każdej innej.",
   "before": {
     "level": 8,
     "classLevel": 2,
@@ -28,7 +28,7 @@
       "summons": "Masz więcej many, a od niej zależy HP Twoich przywołańców. Szybciej się też ruszasz i lepiej znosisz czary.",
       "side": "Bijesz odrobinę mocniej, mikstury lepiej działają, a po wygranej walce na wyprawie wraca Ci trochę więcej HP."
     },
-    "perception": { "own": "Częściej i mocniej trafiasz krytycznie. Szybciej się też ruszasz.", "side": "Częściej trafiasz krytycznie." },
+    "perception": { "own": "Częściej i mocniej trafiasz krytycznie. Szybciej się też ruszasz.", "ownSkills": "Częściej i mocniej trafiasz krytycznie. Szybciej się też ruszasz, a Twoje umiejętności są trochę mocniejsze.", "side": "Częściej trafiasz krytycznie." },
     "will": { "side": "Lepiej znosisz czary, ogłuszenia i trucizny." }
   }
 }
