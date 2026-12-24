@@ -5,9 +5,13 @@
 // day plays as a day of the calendar. The camp's decorations of the days
 // taken are the character's for good, each turned on or off in „Ozdoby
 // Obozu”, and all the windows taken earn „Zimowy wygląd”, the winter look
-// outside December (the author, 1.12.2026).
+// outside December (the author, 1.12.2026). The winter set bought for Punkty
+// Systemu before the 24th window gives it for nothing comes back in points
+// (the author, 24.12.2026).
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import { beforeEach, describe, test } from 'node:test';
 
 import { explorationGold } from '../src/engine/mining.js';
@@ -15,12 +19,14 @@ import { questPeriod } from '../src/engine/quests.js';
 import {
   campDecorationSwitched,
   campDecorations,
+  winterBoughtState,
   winterCampPeriod,
   winterDecorationsOwned,
   winterLookEarned,
   winterLookShown,
   winterLookSwitched,
   winterQuestList,
+  winterRefund,
   winterTakenState,
   winterToday,
 } from '../src/engine/winter.js';
@@ -68,6 +74,59 @@ describe('the days of Szczodre Gody (engine)', () => {
       { id: 'snopek', day: 19, spot: 'fire-side', on: true },
     ]);
     assert.deepEqual(campDecorations(null, content), []);
+  });
+
+  test('the pieces of the winter set bought before it comes for nothing: back at the price paid in the same calendar; in the first one, which kept no prices before 0.8.70, at the whole price', () => {
+    const set = calendar.days[23].cosmetics;
+    const in2026 = { period: '2026-12', day: 24 };
+    const in2027 = { period: '2027-12', day: 24 };
+    assert.deepEqual(winterRefund(null, in2026, set, [], content), { points: 0, items: [] });
+    // Bought at the discount of the last day, and one before 0.8.70.
+    const stored = winterBoughtState({ period: '2026-12', taken: [1] }, '2026-12', 'aura-sniezyca', 250);
+    assert.deepEqual(stored, { period: '2026-12', taken: [1], bought: { period: '2026-12', paid: { 'aura-sniezyca': 250 } } });
+    assert.deepEqual(winterRefund(stored, in2026, set, ['bg-szczodre', 'aura-sniezyca', 'frame-gold'], content), {
+      points: 400,
+      items: [
+        { id: 'bg-szczodre', points: 150 },
+        { id: 'aura-sniezyca', points: 250 },
+      ],
+    });
+    // Next year: what was bought or given this year does not come back.
+    assert.equal(winterRefund(stored, in2027, set, set, content).points, 0);
+    assert.equal(winterRefund(winterBoughtState(stored, '2027-12', 'frame-szron', 300), in2027, set, set, content).points, 300);
+    // Without the set (a day missed) nothing comes back.
+    assert.equal(winterRefund(stored, in2026, [], set, content).points, 0);
+  });
+
+  test('the 24th window taken before 0.8.70: a piece out of the order the window writes was bought, and comes back once (the migration)', () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec('CREATE TABLE characters (id INTEGER PRIMARY KEY, system_points INTEGER, winter TEXT, cosmetics TEXT, version INTEGER)');
+    const [frame, background, aura] = calendar.days[23].cosmetics;
+    const all = Array.from({ length: 24 }, (_, index) => index + 1);
+    const cases = [
+      [['bg-camp', frame, background, aura], all, 0],
+      [[aura, 'bg-camp', frame, background], all, 500],
+      [[background, frame, aura], all, 150],
+      [[frame, 'bg-camp', background, aura], all, 300],
+      [[frame, background, 'bg-camp', aura], all, 450],
+      [[aura, background, frame, 'bg-camp'], all, 650],
+      [[frame, aura, background], all, 800],
+      // A day missed, or the 24th still waiting: nothing here.
+      [[frame, aura, background], all.slice(1), null],
+      [[frame, aura, background], all.slice(0, 23), null],
+    ];
+    const add = db.prepare('INSERT INTO characters VALUES (?, 10, ?, ?, 1)');
+    for (const [index, [owned, taken]] of cases.entries()) add.run(index, JSON.stringify({ period: '2026-12', taken, lookEarned: true }), JSON.stringify({ owned }));
+    add.run(cases.length, null, null);
+    const migration = readFileSync(new URL('../migrations/0298_winter_refund.sql', import.meta.url), 'utf8');
+    for (let run = 0; run < 2; run += 1) db.exec(migration);
+    for (const [index, [owned, , points]] of cases.entries()) {
+      const row = db.prepare('SELECT * FROM characters WHERE id = ?').get(index);
+      assert.equal(row.system_points, 10 + (points ?? 0), owned.join(' '));
+      const { refunded, lookEarned } = JSON.parse(String(row.winter));
+      assert.deepEqual([refunded, lookEarned], [points === null ? undefined : { period: '2026-12', points, early: true }, true]);
+    }
+    assert.equal(db.prepare('SELECT winter FROM characters WHERE id = ?').get(cases.length)?.winter, null);
   });
 
   test('all the windows taken earn the winter look, shown outside December only with its switch on', () => {
@@ -379,6 +438,30 @@ describe('the calendar of Szczodre Gody (1044)', () => {
     assert.equal((await call('POST', '/api/cosmetics/buy', { cookie, body: { id: 'frame-szron' } })).data.error.code, 'owned');
   });
 
+  test('the set bought before the 24th window gives it: the Punkty Systemu paid come back with the window, from both shops', async () => {
+    const [frame, background, aura] = calendar.days[23].cosmetics;
+    const taken = Array.from({ length: 23 }, (_, index) => index + 1);
+    await (await db()).prepare("UPDATE characters SET system_points = 1000, winter = ? WHERE name = 'Kolędniczka'").bind(JSON.stringify({ period: '2026-12', taken })).run();
+    // The aura in the calendar's window at its whole price, the frame in the
+    // Sklep Systemu on the 24th, half the price.
+    assert.equal((await call('POST', '/api/winter/buy', { cookie, now: noon(15), body: { id: aura } })).status, 200);
+    assert.equal((await call('POST', '/api/cosmetics/buy', { cookie, now: noon(24), body: { id: frame } })).status, 200);
+    assert.equal((await row()).system_points, 1000 - 500 - 150);
+    // The window says so before it is opened.
+    assert.equal((await look(24)).refund, 650);
+    const answer = await take(24);
+    assert.equal(answer.status, 200, JSON.stringify(answer.data));
+    assert.equal(answer.data.reward.refund, 650);
+    assert.equal((await row()).system_points, 1000);
+    const stored = JSON.parse((await row()).winter);
+    assert.deepEqual([stored.taken.length, stored.refunded, stored.lookEarned], [24, { period: '2026-12', points: 650 }, true]);
+    assert.deepEqual(JSON.parse((await row()).cosmetics).owned, [aura, frame, background]);
+    // Once: the window is open, nothing waits any more.
+    assert.equal((await take(24)).data.error.code, 'winter_taken');
+    assert.equal((await look(24)).refund, 0);
+    assert.equal((await row()).system_points, 1000);
+  });
+
   test('a day missed: the 24th gives its packs without the set, which the window sells from the 12th to the 24th', async () => {
     const buy = (day, id) => call('POST', '/api/winter/buy', { cookie, now: noon(day), body: { id } });
     await (await db()).prepare("UPDATE characters SET system_points = 900 WHERE name = 'Kolędniczka'").run();
@@ -415,6 +498,7 @@ describe('the calendar of Szczodre Gody (1044)', () => {
     const last = await take(24);
     assert.equal(last.status, 200, JSON.stringify(last.data));
     assert.equal((await row()).card_packs - before.card_packs, 2);
+    assert.deepEqual([last.data.reward.refund, (await row()).system_points], [0, before.system_points]);
     assert.deepEqual(JSON.parse((await row()).cosmetics).owned.sort(), ['aura-sniezyca', 'frame-szron']);
     // After the calendar, nothing more to buy.
     assert.equal((await buy(25, 'bg-szczodre')).data.error.code, 'sale_closed');
