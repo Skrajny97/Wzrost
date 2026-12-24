@@ -2768,6 +2768,10 @@
     "0.8.66": {
       "title": "Version 0.8.66",
       "body": "- Mounts no longer flicker or lose their heads for a moment on iPhones and slower phones.\n- Arena: the leagues now cover fewer levels, so you compete for your place with characters of a similar level. Teams and Cards have their own leagues too, and every league has its own podium and rewards.\n- In Teams and Cards your rivals are now of a level similar to yours too, as in the duels.\n- A level gained during the week no longer moves you to another league.\n- The steps for adding the game to an iPhone’s home screen now use the same words as the phone."
+    },
+    "0.8.67": {
+      "title": "Version 0.8.67",
+      "body": "- An exploration left open on the screen for a long time no longer slows the game down.\n- Snow and mounts are now drawn together, so your phone and computer have less work to do during an exploration.\n- In “Buy” on the Marketplace, the number of offers on a square now matches what you see after tapping it, and it refreshes when you come back to the game.\n- The Marketplace no longer gets stuck on “Loading the Marketplace…” when you go back before a purchase is confirmed.\n- Expedition Gate: if you are the only one playing in your guild, new bosses have less HP, so you can defeat them with your three attacks a day.\n- The backpack window in the Time Chamber can now also be closed with the X button.\n- The oldest characters now also get the window with a free points reset after an evolution."
     }
   }
 }

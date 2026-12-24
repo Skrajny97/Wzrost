@@ -3503,6 +3503,11 @@
       "id": "0.8.66",
       "title": "Wersja 0.8.66",
       "body": "- Wierzchowce nie migają już i nie tracą na chwilę głowy na iPhone’ach i słabszych telefonach.\n- Arena: ligi obejmują teraz mniej poziomów, więc o miejsce walczysz z postaciami o podobnym poziomie. Swoje ligi mają też Drużyny i Karty, a w każdej lidze jest osobne podium i osobne nagrody.\n- W Drużynach i Kartach rywale też mają teraz poziom podobny do Twojego, tak jak w pojedynkach.\n- Awans w trakcie tygodnia nie przenosi Cię już do innej ligi.\n- Instrukcja dodania gry do ekranu głównego iPhone’a używa teraz tych samych słów co telefon."
+    },
+    {
+      "id": "0.8.67",
+      "title": "Wersja 0.8.67",
+      "body": "- Eksploracja nie spowalnia już gry, gdy masz ją długo otwartą na ekranie.\n- Śnieg i wierzchowce rysują się teraz razem, więc podczas eksploracji Twój telefon i komputer mają mniej pracy.\n- Na Targowisku w „Kupuję” liczba ofert na kwadracie zgadza się z tym, co zobaczysz po stuknięciu, i odświeża się, gdy wracasz do gry.\n- Targowisko nie zatrzymuje się już na napisie „Wczytywanie Targowiska…”, gdy cofniesz się, zanim zakup się potwierdzi.\n- Brama Wypraw: jeśli w Twojej Gildii grasz tylko Ty, nowi bossowie mają mniej HP, więc możesz ich pokonać swoimi trzema atakami dziennie.\n- Okno z plecakiem w Komorze Czasu zamkniesz teraz także przyciskiem X.\n- Najstarsze postacie też dostaną po ewolucji okno z darmowym wyzerowaniem punktów."
     }
   ]
 }
