@@ -1890,8 +1890,10 @@ describe('Parametry dodatkowe', () => {
     // (Within a point: the statistics' part is shown rounded.)
     assert.ok(Math.abs(extra.armor.total - (plain.armor.equipment + plain.armor.stats[0].value) * 1.1) <= 1);
     const sniper = extraValues({ ...newCharacter('archer'), evolution: 'sniper' }, kit('archer'), content);
-    const archer = extraValues(newCharacter('archer'), kit('archer'), content);
-    assert.ok(Math.abs(sniper.crit.multiplier / archer.crit.multiplier - 1.25) < 1e-9);
+    // Beside another first form: before the evolution a point of Percepcja
+    // makes the Łucznik's crits a little less hard (24.12.2026).
+    const hunter = extraValues({ ...newCharacter('archer'), evolution: 'hunter' }, kit('archer'), content);
+    assert.ok(Math.abs(sniper.crit.multiplier / hunter.crit.multiplier - 1.25) < 1e-9);
   });
 
   // The author, 16.11.2026: „statystyki z rdzenia nie sumują się w

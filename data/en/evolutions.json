@@ -575,7 +575,7 @@
       "weak": "Deals less damage, especially alone.",
       "trait": {
         "name": "Living Fortress",
-        "text": "+45% armour and +30% magic resistance, and takes 50% of the blows aimed at someone else in the party. Reflects 15% of the damage of every blow taken back at the attacker. Creatures strike the Titan more often than the rest of the party, and the shield stops 5% of blows. Enemies strike the Titan more often than the rest of the party, and the shield stops 5% of blows.",
+        "text": "+45% armour and +30% magic resistance, and takes 50% of the blows aimed at someone else in the party. Reflects 15% of the damage of every blow taken back at the attacker. Creatures strike the Titan more often than the rest of the party, and the shield stops 5% of blows.",
         "brief": "Defends strongly, often takes blows for others and reflects part of them."
       }
     },
@@ -760,7 +760,7 @@
       "weak": "Deals much less damage without a party.",
       "trait": {
         "name": "Walls of the World",
-        "text": "+45% armour and +30% magic resistance, and takes 70% of the blows aimed at someone else in the party. Reflects 20% of the damage of every blow taken back at the attacker. While it stands, the whole party takes 20% less damage. Creatures strike the Shield of the World more often than the rest of the party, and the shield stops 5% of blows. Enemies strike the Shield of the World more often than the rest of the party, and the shield stops 5% of blows.",
+        "text": "+45% armour and +30% magic resistance, and takes 70% of the blows aimed at someone else in the party. Reflects 20% of the damage of every blow taken back at the attacker. While it stands, the whole party takes 20% less damage. Creatures strike the Shield of the World more often than the rest of the party, and the shield stops 5% of blows.",
         "brief": "Takes most of the blows, and while it stands the whole party takes less damage."
       }
     },
