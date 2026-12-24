@@ -1,0 +1,23 @@
+{
+  "id": "epic-warrior-man-b",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Spirit of the Mountains, a human warrior half way into the form of a mountain, still clearly a man at first glance: a mighty broad-shouldered man, his human face with light natural skin is visible and well lit, but cracked grey granite has grown over his temples and one cheekbone, his eyes blaze with warm golden light, a crown of jagged snowy crags grows from his brow like a mountain ridge, long snow-white hair and a huge snow-white beard like falling snow with a little green moss in it, his forearms and fists are living granite with glowing golden cracks, heavy armour of blue-grey granite with veins of golden light and patches of green moss, two huge shoulder guards like steep snow-capped mountains with dark pine forests on their slopes, among the pines one tiny wooden hut with a lit golden window, a broad belt with a silver clasp, granite greaves and fur-lined boots, a wide cape that is a mighty waterfall pours from his shoulders behind him, ice blue streams and white foam crashing into bright spray and mist around his boots, holding a colossal war hammer with a head of rough granite capped with snow and cracked with golden light, a palette of blue-grey granite, white snow, ice blue water, pine green and warm gold; standing in the middle of the image, the whole figure with everything he wears and carries inside the image, tall heroic human proportions with a small head, the figure about four fifths of the image height, empty space on every side, nothing cut off, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, majestic and epic, facing the viewer, three-quarter view, isolated figure on a plain background, Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/epic-man-warrior.png",
+      "usage": "the same man, armour, snowy mountain shoulders with pines, waterfall cape with foam on the ground, hammer, size and pose; now a step further into the mountain: the crown of crags, the glowing golden eyes and cracks and the granite forearms"
+    },
+    {
+      "path": "art/references/skins-epic/portraits/wojownik-B-gra.png",
+      "usage": "only the tiny wooden hut with the lit window on the shoulder among the pines"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08041781126128303
+  },
+  "images": 4
+}
