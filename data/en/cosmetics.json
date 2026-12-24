@@ -35,7 +35,7 @@
     },
     "frame-guild-banner": {
       "name": "Banner Frame",
-      "description": "A portrait frame with the guild banner. Every few seconds a gleam runs across it. Only from the Guild Stall, for Guild Marks."
+      "description": "A portrait frame with your guild's banner and crest. Every few seconds a gleam runs across it. Only from the Guild Stall, for Guild Marks."
     },
     "frame-rift": {
       "name": "Rift Frame",

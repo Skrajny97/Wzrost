@@ -11,7 +11,7 @@
 import { chatRole } from './chat.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
-import { guildTagSql } from './guilds.js';
+import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { json } from './http.js';
 import { chatAccountName } from './names.js';
 import { requirePlayable } from './sessions.js';
@@ -65,7 +65,7 @@ export async function getOnlinePlayers(context) {
     db
       .prepare(
         `SELECT c.name, c.class_id, c.level, c.class_level, c.cosmetics, u.id AS user_id, u.login, u.google_sub, u.chat_moderator, u.account_name,
-                ${guildTagSql('c.id')} AS guild_tag
+                ${tagAndCrestSql('c.id')} AS tag_and_crest
          FROM users u JOIN characters c ON c.user_id = u.id AND c.role = 'player'
          WHERE u.seen_at >= ?
          ORDER BY c.level DESC, c.class_level DESC, c.name_key
@@ -79,7 +79,7 @@ export async function getOnlinePlayers(context) {
       name: row.name,
       account: chatAccountName(row.account_name, row.name),
       nameColor: nameColorOf(row.cosmetics),
-      guildTag: row.guild_tag ?? null,
+      ...tagAndCrest(row.tag_and_crest),
       role: chatRole(context.env, row),
       classId: row.class_id,
       level: row.level,

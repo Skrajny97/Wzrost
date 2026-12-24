@@ -20,7 +20,7 @@ import { canShare, copyText, shareLink } from '../native-app.js';
 import { openProfile } from '../profile.js';
 import { playSound } from '../sound.js';
 import { call, serverNow, state, walletEntries } from '../state.js';
-import { afterSheet, foldPart, framedName, guildTag, howItWorks, openSheet, toast, withButton } from '../ui.js';
+import { afterSheet, foldPart, framedName, howItWorks, openSheet, tagAndCrest, toast, withButton } from '../ui.js';
 import { proposeTrade } from './trade.js';
 
 const resourceName = (id) => walletEntries().find((entry) => entry.id === id)?.name ?? id;
@@ -158,7 +158,7 @@ export function mountFriends(container) {
         }),
         person.nameColor,
       ),
-      guildTag(person.guildTag),
+      tagAndCrest(person.guildTag, person.guildCrest),
       // A friend's level and its last time online stay together on a line.
       Object.hasOwn(person, 'lastSeen')
         ? h('span', { class: 'friend-level' }, h('span', { class: 'chat-level', text: t('poz. {level}', { level: person.level }) }), seenLine(person))

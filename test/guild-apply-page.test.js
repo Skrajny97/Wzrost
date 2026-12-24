@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict';
 import { before, beforeEach, describe, test } from 'node:test';
+import { content } from './helpers/content.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 
 const page = narratorPage();
@@ -34,13 +35,15 @@ const by = (node, attribute, value) => all(node, (one) => one.getAttribute(attri
 const says = (node, text) => plain(node.textContent).includes(text);
 const rows = (node) => all(node, (one) => one.classList.contains('mk-row')).map((one) => plain(one.textContent));
 const disabled = (one) => one.disabled === true || (one.disabled === undefined && one.getAttribute('disabled') !== null);
+// The crests in `node` by their places in the lists of signs and colours (crest.js).
+const crests = (node) => all(node, (one) => one.classList.contains('crest')).map((one) => ['--sign', '--colour'].map((name) => Number(one.style.getPropertyValue(name))));
 const posts = () => sent.filter((one) => one.body).map(({ path, body }) => [path, body]);
 
 before(async () => {
   await page.ready;
   dialog = globalThis.document.createElement('dialog');
   page.places.set('#sheet', [dialog]);
-  page.state.content = { ...page.state.content, guildBoard: {}, guildPlace: null };
+  page.state.content = { ...page.state.content, guildBoard: {}, guildPlace: null, guildCrest: content.guilds.crest };
   globalThis.HTMLElement ??= globalThis.Node;
   globalThis.fetch = async (path, options = {}) => {
     const body = options.body ? JSON.parse(options.body) : null;
@@ -67,18 +70,20 @@ beforeEach(() => {
 
 describe('outside a guild', () => {
   test('the applications waiting, the refused ones with when to ask again, and the guilds that take people', async () => {
-    answers['/api/guild/recruiting'] = LIST([some(1, 'Wilcza Wataha'), some(2, 'Kruki', { members: 22, from: 50 })], 9);
+    answers['/api/guild/recruiting'] = LIST([some(1, 'Wilcza Wataha', { crest: 'wolf-red' }), some(2, 'Kruki', { members: 22, from: 50 })], 9);
     const card = apply.recruitingCard(() => {});
     card.draw({ atOnce: 3, own: [{ guildId: 5, name: 'Stary Dąb', tag: 'DĄB', until: Date.now() + 7 * DAY }, { guildId: 6, name: 'Żar', tag: 'ŻAR', again: Date.now() + 5 * 3600000 }] });
     await settled();
     assert.ok(says(card.element, 'Twoje zgłoszenia1 z 3'));
-    assert.deepEqual(rows(card.element), ['DĄBStary Dąbczeka na odpowiedź, jeszcze 7 dni', 'ŻARŻarnie tym razem · znów możesz za 5 h', 'T1Wilcza Wataha1 wolne miejsce · każdy poziom', 'T2Kruki8 wolnych miejsc · od 50. poz.']);
+    assert.deepEqual(rows(card.element), ['Stary Dąb [DĄB]czeka na odpowiedź, jeszcze 7 dni', 'Żar [ŻAR]nie tym razem · znów możesz za 5 h', 'Wilcza Wataha [T1]1 wolne miejsce · każdy poziom', 'Kruki [T2]8 wolnych miejsc · od 50. poz.']);
+    // Each with its crest, the blue one with the stag for a guild that has not chosen.
+    assert.deepEqual(crests(card.element), [[0, 0], [0, 0], [3, 1], [0, 0]]);
     // More of them, under those already there.
     answers['/api/guild/recruiting'] = LIST([some(2, 'Kruki'), some(3, 'Zorza')], 9);
     button(card.element, 'Pokaż kolejne (7)').click();
     await settled();
     assert.equal(sent.at(-1).path, '/api/guild/recruiting?offset=2');
-    assert.deepEqual(all(card.element, (one) => one.tagName === 'STRONG').map((one) => one.textContent), ['Stary Dąb', 'Żar', 'Wilcza Wataha', 'Kruki', 'Zorza']);
+    assert.deepEqual(all(card.element, (one) => one.tagName === 'STRONG').map((one) => one.textContent), ['Stary Dąb [DĄB]', 'Żar [ŻAR]', 'Wilcza Wataha [T1]', 'Kruki [T2]', 'Zorza [T3]']);
   });
 
   test('taken back with a tap; none to apply to, and a list that would not load', async () => {
@@ -117,11 +122,12 @@ describe('outside a guild', () => {
 describe("a guild's card", () => {
   test('who leads it, how many it has, and "Zgłoś się" with a few words', async () => {
     let after = null;
-    answers['/api/guild/card'] = CARD('open');
+    answers['/api/guild/card'] = CARD('open', { guild: { crest: 'oak-green' } });
     answers['/api/guild/apply'] = { text: 'Zgłoszenie wysłane do gildii Stary Dąb.' };
     await apply.openGuildCard(5, { after: (answer) => (after = answer) });
     assert.equal(sent[0].path, '/api/guild/card?id=5');
-    for (const words of ['Stary Dąb', '1. miejsce w Sławie tygodnia · lider: Jarogniew', '30 / 34', '18 420', 'od 50. poz.', '0 / 120', 'Zgłoszenie czeka 7 dni, a naraz możesz mieć 3.']) assert.ok(says(dialog, words), words);
+    assert.deepEqual([crests(dialog), all(dialog, (one) => one.classList.contains('crest--big')).length], [[[7, 2]], 1]);
+    for (const words of ['Stary Dąb [DĄB]', '1. miejsce w Sławie tygodnia · lider: Jarogniew', '30 / 34', '18 420', 'od 50. poz.', '0 / 120', 'Zgłoszenie czeka 7 dni, a naraz możesz mieć 3.']) assert.ok(says(dialog, words), words);
     const input = by(dialog, 'id', 'apply-word');
     input.value = 'Gram wieczorem';
     input.dispatchEvent(new Event('input'));

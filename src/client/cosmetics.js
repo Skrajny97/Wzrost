@@ -8,6 +8,7 @@
 // its frame's colour is ui.js framedName.
 
 import { auraArt, cosmeticArt, formShown, portraitPerch, portraitPetSpot, portraitSprite, SPRITES } from './art.js';
+import { crestFrame, crestGlint } from './crest.js';
 import { h } from './dom.js';
 import { portrait } from './portraits.js';
 import { evenly, sceneClock } from './scene-clock.js';
@@ -42,12 +43,15 @@ export const characterLook = (character) => ({
   evolution: formShown({ classId: character.classId, evolution: character.evolution?.current?.id, form: character.cosmetics?.form }),
   // The outfit worn (skórka), by the cosmetic's id.
   outfit: character.cosmetics?.outfit ?? null,
+  // Its guild's crest, for the Ramka Sztandaru (crest.js).
+  crest: character.guildCrest ?? null,
 });
 
 // The layers of a portrait of `look` ({ classId, appearance, skin,
-// evolution, outfit }): the forest, or the background worn, with the figure over it,
-// lit by the aura worn, and the pet worn by the figure; with a frame worn,
-// all this in its window and the frame over it.
+// evolution, outfit, crest }): the forest, or the background worn, with the
+// figure over it, lit by the aura worn, and the pet worn by the figure; with a
+// frame worn, all this in its window and the frame over it, the Ramka
+// Sztandaru with the crest of the guild.
 export function portraitLayers(look, { frame = null, background = null, aura = null, pet = null } = {}) {
   const figure = portraitSprite(look.classId, look.appearance, { skin: look.skin, evolution: look.evolution, outfit: look.outfit });
   const back = cosmeticArt(cosmeticOf(background)?.art);
@@ -65,7 +69,7 @@ export function portraitLayers(look, { frame = null, background = null, aura = n
   const kept = cosmeticOf(pet)?.pet;
   const petted = kept && petLayer(kept.portrait, look, pet);
   const framed = cosmeticOf(frame);
-  const layer = framed && frameLayer(framed);
+  const layer = framed && frameLayer(framed, look.crest);
   if (!layer) {
     if (petted) art.append(petted);
     return [art];
@@ -99,16 +103,22 @@ export function portraitBox(look, worn, className) {
 // top flaring, and its light running down through the cracks into the
 // crystals (rift, the Ramka Szczeliny, with a picture of what shines in it,
 // <art>-light, as the mask). The band and the line light only the frame's own
-// pixels.
-function frameLayer(item) {
+// pixels. The Ramka Sztandaru has the banner of its wearer's guild, whose sign
+// glints where it is the brightest; the banner's shape is the same for all, so
+// the light's mask is too.
+const BANNER_FRAME = 'frame-guild-banner';
+function frameLayer(item, crest) {
   const src = cosmeticArt(item.art);
   if (!src) return null;
-  const { kind, points = [] } = item.effect;
-  const layer = h(
-    'div',
-    { class: `portrait-frame portrait-frame--${kind}` },
-    h('img', { src, alt: '', class: 'sprite portrait-frame-art', decoding: 'async', draggable: 'false' }),
-  );
+  const { kind } = item.effect;
+  let { points = [] } = item.effect;
+  const art = h('img', { alt: '', class: 'sprite portrait-frame-art', decoding: 'async', draggable: 'false' });
+  if (item.id === BANNER_FRAME) {
+    crestFrame(art, src, crest);
+    const [stag, glint] = [crestGlint(null), crestGlint(crest)];
+    points = points.map((point) => (String(point) === String(stag) ? glint : point));
+  } else art.src = src;
+  const layer = h('div', { class: `portrait-frame portrait-frame--${kind}` }, art);
   if (kind !== 'fireflies' && kind !== 'amber') {
     const light = h('span', { class: 'portrait-frame-light' });
     const mask = kind === 'rift' ? (cosmeticArt(`${item.art}-light`) ?? src) : src;

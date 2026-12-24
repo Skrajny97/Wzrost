@@ -34,6 +34,7 @@ import { assertion, atomically, sameVersion } from './atomic.js';
 import { attacksAssertion, attacksToday, conquestView, fightersOf, filled, passOver, placesHold, standingDefenders, targetOf } from './conquest.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
+import { crestOf } from './tag-and-crest.js';
 import { boostsText, strikePlan } from './guild-strike.js';
 import { ApiError, json } from './http.js';
 import { numberText } from './i18n.js';
@@ -88,7 +89,7 @@ export async function defendersView(db, { guild, row, territories, defenders, br
          WHERE a.guild_id = ? AND a.damage > 0 GROUP BY a.territory_id, a.character_id ORDER BY damage DESC, a.character_id`,
       )
       .bind(guild?.id ?? 0),
-    db.prepare('SELECT DISTINCT g.id, g.name, g.tag FROM guilds g JOIN conquest_defender_bars b ON b.guild_id = g.id'),
+    db.prepare('SELECT DISTINCT g.id, g.name, g.tag, g.crest FROM guilds g JOIN conquest_defender_bars b ON b.guild_id = g.id'),
   ]);
   const guildById = new Map(guilds.map((one) => [one.id, one]));
   for (const territory of held) {
@@ -127,7 +128,7 @@ export async function defendersView(db, { guild, row, territories, defenders, br
   }
   return seen;
 }
-const pick = ({ name, tag }) => ({ name, tag });
+const pick = (guild) => ({ name: guild.name, tag: guild.tag, ...crestOf(guild) });
 
 // An attack on a defender of a territory another guild holds
 // (challengeConquest's, once the territory may be attacked: { territory,

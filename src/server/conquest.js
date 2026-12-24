@@ -68,6 +68,7 @@ import { toHex } from './encoding.js';
 import { defendersView, strikeDefender } from './conquest-defenders.js';
 import { conquestBarsOn, conquestOn } from './features.js';
 import { chronicle } from './guild-chronicle.js';
+import { crestOf } from './tag-and-crest.js';
 import { boostsText, strikePlan, strikeView, undercutsOn } from './guild-strike.js';
 import { guildPlayer } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
@@ -290,7 +291,7 @@ export async function conquestView(db, player, guild, now) {
   // The guild's members and its Wezwanie wait for none of the map's rows.
   const [map, members, strike] = await Promise.all([
     db.batch([
-      db.prepare('SELECT t.*, g.name AS guild_name, g.tag AS guild_tag FROM conquest_territories t LEFT JOIN guilds g ON g.id = t.guild_id ORDER BY t.kind, t.copy'),
+      db.prepare('SELECT t.*, g.name AS guild_name, g.tag AS guild_tag, g.crest FROM conquest_territories t LEFT JOIN guilds g ON g.id = t.guild_id ORDER BY t.kind, t.copy'),
       db.prepare('SELECT b.* FROM conquest_bars b JOIN conquest_territories t ON t.id = b.territory_id AND t.tenure = b.tenure AND t.guild_id IS NULL'),
       defendersStatement(db),
       db.prepare('SELECT b.territory_id, b.defender_id FROM conquest_breaks b JOIN conquest_territories t ON t.id = b.territory_id AND t.tenure = b.tenure WHERE b.guild_id = ?').bind(guild?.id ?? 0),
@@ -317,6 +318,7 @@ export async function conquestView(db, player, guild, now) {
       id: guild.id,
       tag: guild.tag,
       name: guild.name,
+      ...crestOf(guild),
       active,
       qualifies: active >= conquest.minActive,
       held: territories.filter((territory) => territory.guild_id === guild.id).length,
@@ -349,7 +351,7 @@ export async function conquestView(db, player, guild, now) {
       }
       return {
         ...base,
-        holder: { id: territory.guild_id, tag: territory.guild_tag, name: territory.guild_name, own: territory.guild_id === guild?.id },
+        holder: { id: territory.guild_id, tag: territory.guild_tag, name: territory.guild_name, ...crestOf(territory), own: territory.guild_id === guild?.id },
         since: territory.since,
         endsAt: territory.ends_at,
         // One of a kind with a copy too many: gone once it is back.

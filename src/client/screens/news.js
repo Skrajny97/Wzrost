@@ -20,7 +20,7 @@ import { NEWS_HASH, newsSeen } from '../news.js';
 import { openProfile } from '../profile.js';
 import { call, isUnlocked, serverNow, state, unlockInfo } from '../state.js';
 import { askTranslation } from '../translation.js';
-import { closeSheet, confirmAction, framedName, guildTag, openSheet, pageHeading, toast, withButton } from '../ui.js';
+import { closeSheet, confirmAction, framedName, openSheet, pageHeading, tagAndCrest, toast, withButton } from '../ui.js';
 import { hasWay, untilText, withWays } from './community.js';
 
 const ALL = 'wszystkie';
@@ -421,7 +421,7 @@ function mountTalk(id) {
           message.nameColor,
           message.name,
         ),
-        guildTag(message.guildTag),
+        tagAndCrest(message.guildTag, message.guildCrest),
         message.role && h('span', { class: `chat-role chat-role--${message.role}`, text: `(${message.role})` }),
         h('span', { class: 'chat-level', text: t('poz. {level}', { level: message.level }) }),
         h('time', { class: 'chat-time', datetime: new Date(message.createdAt).toISOString(), text: stamp(message.createdAt) }),

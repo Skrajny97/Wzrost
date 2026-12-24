@@ -34,7 +34,7 @@ import { chatRole, requireChatter } from './chat.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { guildDenOn } from './features.js';
-import { guildTagSql } from './guilds.js';
+import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { ApiError, json } from './http.js';
 import { OWN_CHARACTERS } from './roles.js';
 
@@ -222,7 +222,7 @@ async function fameView(db, env, character, now) {
   const fame = await fameNotice(db, character.id, now);
   const current = fameWeek(now, content());
   const previous = famePreviousWeek(now, content());
-  const person = `c.id, c.name, c.class_id, c.cosmetics, ${guildTagSql('c.id')} AS guild_tag, u.login, u.google_sub, u.chat_moderator`;
+  const person = `c.id, c.name, c.class_id, c.cosmetics, ${tagAndCrestSql('c.id')} AS tag_and_crest, u.login, u.google_sub, u.chat_moderator`;
   const [top, own, last, waiting] = await db.batch([
     db
       .prepare(
@@ -246,7 +246,7 @@ async function fameView(db, env, character, now) {
   ]);
   const view = (row) => ({
     name: row.name,
-    guildTag: row.guild_tag ?? null,
+    ...tagAndCrest(row.tag_and_crest),
     nameColor: nameColorOf(row.cosmetics),
     classId: row.class_id,
     role: chatRole(env, row),

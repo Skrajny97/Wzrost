@@ -35,7 +35,8 @@ import { chatChannels, content } from './content.js';
 import { friendNews, friendsWaiting } from './community.js';
 import { nameColorOf } from './cosmetics.js';
 import { chronicleShown } from './guild-chronicle.js';
-import { guildAsked, guildChannel, guildFrom, guildNews, guildOf, guildTagSql } from './guilds.js';
+import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
+import { guildAsked, guildChannel, guildFrom, guildNews, guildOf } from './guilds.js';
 import { findMentions, mentionPeople, mentionsAsked, mentionsSaved, mentionsSql, mentionsView, newestMentions } from './mentions.js';
 import { chatAccountName } from './names.js';
 import { withoutDraws } from './parlour.js';
@@ -395,8 +396,9 @@ const playerMessageView = (row, userId, env, readerId) => ({
   // The writer's account's name now, before the character's, "Wędrowiec
   // (Radomira)" (832 A, names.js), or null.
   account: chatAccountName(row.account_name, row.name),
-  // The writer's guild now, in square brackets beside its name (guilds.js).
-  guildTag: row.guild_tag ?? null,
+  // The writer's guild now: its crest and its tag in square brackets beside
+  // the name (guilds.js).
+  ...tagAndCrest(row.tag_and_crest),
   // The writer's name in its frame's colour now, or null (cosmetics.js).
   nameColor: nameColorOf(row.cosmetics),
   level: row.level,
@@ -604,7 +606,7 @@ export async function readChat(context) {
     db
       .prepare(
         `SELECT m.id, m.channel, m.user_id, m.character_id, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.system, m.chronicle, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language, u.account_name,
-                c.cosmetics, ${guildTagSql('m.character_id')} AS guild_tag, ${mentionsSql('m.id')} AS mentions
+                c.cosmetics, ${tagAndCrestSql('m.character_id')} AS tag_and_crest, ${mentionsSql('m.id')} AS mentions
          FROM chat_messages m JOIN users u ON u.id = m.user_id LEFT JOIN characters c ON c.id = m.character_id
          WHERE ${where} AND m.id > ? AND m.hidden_at IS NULL AND (m.system = 1 OR m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?))${draws.sql}
          ORDER BY m.id DESC LIMIT ?`,
@@ -894,7 +896,7 @@ export async function sendChat(context) {
     // The writer's guild now, as the messages read later show it (a player,
     // 21.11.2026: „jak piszę wiadomość to nie widać nazwy gildii, wraca
     // dopiero po przełączeniu okna”).
-    db.prepare(`SELECT ${guildTagSql('?')} AS guild_tag`).bind(character.id),
+    db.prepare(`SELECT ${tagAndCrestSql('?')} AS tag_and_crest`).bind(character.id),
   ]);
   if (sent.meta.changes !== 1 && entry) await newsChannelFor(db, group);
   if (sent.meta.changes !== 1) throw new ApiError(429, 'too_fast', `Za szybko. Kolejną wiadomość wyślesz po ${everySeconds} sekundach.`);
@@ -919,7 +921,7 @@ export async function sendChat(context) {
     level: character.level,
     class_id: character.class_id,
     cosmetics: character.cosmetics,
-    guild_tag: tagged.results[0]?.guild_tag ?? null,
+    tag_and_crest: tagged.results[0]?.tag_and_crest ?? null,
     text,
     items,
     stacks,

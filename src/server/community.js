@@ -12,7 +12,7 @@ import { chatRole, requireChatter } from './chat.js';
 import { content } from './content.js';
 import { titleText } from './achievements.js';
 import { nameColorOf } from './cosmetics.js';
-import { guildTagSql } from './guilds.js';
+import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { duelsOf, duelsOn } from './friend-duels.js';
@@ -93,7 +93,7 @@ export async function ranking(context) {
     db
       .prepare(
         `SELECT c.id, c.name, c.class_id, c.evolution, c.appearance, c.level, c.class_level, c.professions, u.login, u.google_sub, u.chat_moderator,
-                c.cosmetics, c.title, c.achievements, ${guildTagSql('c.id')} AS guild_tag, ${worldBossTitleSql} AS boss_title${tower ? `, ${towerFloor(tower)} AS floor` : ''}
+                c.cosmetics, c.title, c.achievements, ${tagAndCrestSql('c.id')} AS tag_and_crest, ${worldBossTitleSql} AS boss_title${tower ? `, ${towerFloor(tower)} AS floor` : ''}
          FROM characters c JOIN users u ON u.id = c.user_id
          WHERE c.${OWN_CHARACTERS}${where} ORDER BY ${order} LIMIT ? OFFSET ?`,
       )
@@ -130,7 +130,7 @@ export async function ranking(context) {
       title: titleText(row),
       // The title of a fallen World Boss it wears for a week (1224 A).
       bossTitle: worldBossTitleText(row.boss_title, row.appearance),
-      guildTag: row.guild_tag ?? null,
+      ...tagAndCrest(row.tag_and_crest),
       nameColor: nameColorOf(row.cosmetics),
       classId: row.class_id,
       // The evolution's name, a woman's for a female character.
@@ -176,7 +176,7 @@ const person = (row) => ({
   id: row.id,
   characterId: row.other,
   name: row.name,
-  guildTag: row.guild_tag ?? null,
+  ...tagAndCrest(row.tag_and_crest),
   nameColor: nameColorOf(row.cosmetics),
   classId: row.class_id,
   level: row.level,
@@ -191,7 +191,7 @@ async function friendsOf(db, id, now, { duels = true } = {}) {
     db
       .prepare(
         `SELECT f.id, f.character_id, f.friend_id, f.accepted_at, o.id AS other, o.name, o.class_id, o.level, o.class_level,
-                o.role, o.cosmetics, u.seen_at, u.trade_off, ${guildTagSql('o.id')} AS guild_tag,
+                o.role, o.cosmetics, u.seen_at, u.trade_off, ${tagAndCrestSql('o.id')} AS tag_and_crest,
                 EXISTS (SELECT 1 FROM activities a WHERE a.character_id = o.id) AS away,
                 EXISTS (SELECT 1 FROM trades t WHERE o.id IN (t.from_id, t.to_id)
                           AND ((t.state = 'proposed' AND t.created_at > ?) OR (t.state IN ('open', 'locked') AND t.updated_at > ?))) AS trading,
@@ -376,7 +376,7 @@ export async function friendSuggestions(context) {
   const rows = (
     await db
       .prepare(
-        `SELECT NULL AS id, c.id AS other, c.name, c.class_id, c.level, c.class_level, c.cosmetics, u.seen_at, ${guildTagSql('c.id')} AS guild_tag
+        `SELECT NULL AS id, c.id AS other, c.name, c.class_id, c.level, c.class_level, c.cosmetics, u.seen_at, ${tagAndCrestSql('c.id')} AS tag_and_crest
          FROM (SELECT p.id, RANDOM() AS draw FROM users a CROSS JOIN characters p ON p.user_id = a.id AND p.role = 'player'
                WHERE a.seen_at >= ? AND a.id <> ? AND p.level >= ?
                  AND p.id NOT IN (SELECT friend_id FROM friends WHERE character_id = ? UNION ALL SELECT character_id FROM friends WHERE friend_id = ?)

@@ -173,6 +173,10 @@
       "question": "Can a small guild manage the map beyond the Gate?",
       "answer": "Yes, 2 people are enough. The larger the guild, the larger the map, and how strong the guards are depends on how strong your guild is.\nEchoes of other guild members take the free places in a team, and when there are not enough of them, companions do. A team sets out by itself, at midnight at the latest and earlier at the weekend, so you do not have to play at the same time."
     },
+    "guild-crest": {
+      "question": "How do I change the guild's crest?",
+      "answer": "The leader and the deputies can change it. Tap the crest with a pencil in the guild's fort, or “Change crest” in the Council Hall, and pick one of 12 signs and one of 10 colours. It costs nothing, and you can change the crest whenever you like.\nThe small crest shows next to the guild's tag in the chat and on player lists, and also in the Ranking and on the Conquest map. The Banner Frame from the Guild Stall shows your guild's crest too.\nUntil someone picks a crest, the guild has a blue banner with a stag."
+    },
     "party": {
       "question": "How do I play together with friends?",
       "answer": "Make a Pact in the Community, from character level 10. It holds 3 people.\nYou do not have to play at the same time. Set out “With the pact”, and the System calls your allies' echoes to fight beside you. Everyone gets their own loot. Your class levels may differ by at most 30, and above class level 100 by 50."

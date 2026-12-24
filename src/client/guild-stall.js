@@ -9,11 +9,12 @@
 // the answer (data/guilds.json, stall), in the page's language.
 
 import { cosmeticArt, guildMarkArt, scrollArt } from './art.js';
+import { crestFrame } from './crest.js';
 import { fill, h, icon } from './dom.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { SLOT_ICONS } from './icons.js';
-import { call } from './state.js';
+import { call, state } from './state.js';
 import { closeSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
 import { shopTiles } from './shop-tiles.js';
 
@@ -28,13 +29,13 @@ function marksText(count, [one, few, many]) {
 }
 
 // A good's picture: the pack of cards, the scroll, a chest, the title's
-// trophy and the frame itself.
+// trophy and the frame itself, with the guild's own crest (crest.js).
 function goodArt(good) {
   if (good.id === 'pack') return h('img', { class: 'stall-art-image', src: '/art/cards/pack.png', alt: '', width: 30, height: 40 });
   if (good.id === 'ward-scroll') return scrollArt('ward-scroll', 32);
   if (good.id === 'frame') {
     const art = cosmeticArt('frame-guild-banner');
-    return art ? h('img', { class: 'stall-art-image', src: art, alt: '', width: 30, height: 40 }) : icon('star', { size: 28 });
+    return art ? crestFrame(h('img', { class: 'stall-art-image', alt: '', width: 30, height: 40 }), art, state.character?.guildCrest) : icon('star', { size: 28 });
   }
   return icon(good.id === 'item' ? 'coffer' : 'trophy', { size: 28 });
 }

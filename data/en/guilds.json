@@ -1,5 +1,43 @@
 {
   "$comment": "English texts of data/guilds.json (src/engine/overlay.js): the Guild's tabs, the Guild Hall (Siedziba) with its buildings, the Guild Expedition, the Guild Beast, the Guild Trials, the Guild Requests, the Resource exchange, the Guild Chest, the guild wars (War: the league, its trios, matches and fights, the war chest) and the guilds' Fame in the Ranking. A Hall building's `accusative` is its plain name; the sentences put \"the\" before it (\"Donate to the Banner?\"). The forms after a number (attackForms, trialForms, counted, pieceForms…) are [one, other, other] for the Polish [one, few, many]. Guild roles: lider leader, zastępca deputy. The Exchange's button „Wymień” is “Exchange”.",
+  "crest": {
+    "signs": {
+      "deer": { "name": "stag" },
+      "sword": { "name": "sword" },
+      "bies": { "name": "Fiend's head" },
+      "wolf": { "name": "wolf" },
+      "bear": { "name": "bear" },
+      "zmij": { "name": "Wyrm" },
+      "boar": { "name": "boar" },
+      "oak": { "name": "oak" },
+      "axes": { "name": "axes" },
+      "tower": { "name": "tower" },
+      "flame": { "name": "flame" },
+      "moon": { "name": "moon" }
+    },
+    "colours": {
+      "blue": { "name": "blue" },
+      "red": { "name": "red" },
+      "green": { "name": "green" },
+      "violet": { "name": "violet" },
+      "teal": { "name": "teal" },
+      "amber": { "name": "amber" },
+      "burgundy": { "name": "burgundy" },
+      "brown": { "name": "brown" },
+      "graphite": { "name": "graphite" },
+      "silver": { "name": "silver" }
+    },
+    "texts": {
+      "title": "Guild Crest",
+      "sign": "Sign: {name}",
+      "colour": "Cloth: {name}",
+      "save": "Save",
+      "rule": "The leader and the deputies choose the crest. You can change it for free, whenever you like.",
+      "change": "Change crest",
+      "saved": "Your guild has a new crest.",
+      "unknown": "There is no such sign or colour. Refresh the game and choose again."
+    }
+  },
   "tabs": {
     "guild": { "name": "Guild" },
     "seat": { "name": "Hall" },
@@ -1345,7 +1383,7 @@
         },
         "frame": {
           "name": "Banner Frame",
-          "description": "A portrait frame with the guild banner. Put it on in the System Shop, on the Frames tab."
+          "description": "A portrait frame with your guild's banner and crest. Put it on in the System Shop, on the Frames tab."
         }
       },
       "weekly": "This week: {bought} of {limit}",

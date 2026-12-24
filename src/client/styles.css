@@ -6401,6 +6401,62 @@ button.chat-name {
   text-shadow: 0 0 6px rgba(247, 211, 106, 0.55);
 }
 
+/* A guild's crest (crest.js; the sheets are tools/guild-crests.py's): a cell
+   of a sheet, of the sign and the colour set on the element, each pixel of the
+   drawing --crest-px large, whole pixels of the screen, and --crest-scale of
+   them where the crest is larger. The sheets' addresses say how many signs and
+   colours they have, so that a phone never lays a longer list over a sheet it
+   kept from before (test/guild-crest.test.js). */
+.crest {
+  --crest-unit: calc(var(--crest-scale, 1) * var(--crest-px, 1px));
+  display: block;
+  flex: none;
+  width: calc(23 * var(--crest-unit));
+  height: calc(24 * var(--crest-unit));
+  background: url('/art/crests/small.png?12x10') calc(var(--sign) * -23 * var(--crest-unit)) calc(var(--colour) * -24 * var(--crest-unit)) / calc(var(--crest-signs) * 23 * var(--crest-unit)) auto no-repeat;
+  image-rendering: pixelated;
+}
+
+/* The big banner: the sign's sheet over the cloths'. */
+.crest--big {
+  width: calc(84 * var(--crest-unit));
+  height: calc(45 * var(--crest-unit));
+  background:
+    url('/art/crests/signs.png?12x10') calc(var(--sign) * -84 * var(--crest-unit)) calc(var(--dark) * -45 * var(--crest-unit)) / calc(var(--crest-signs) * 84 * var(--crest-unit)) auto no-repeat,
+    url('/art/crests/cloths.png?12x10') calc(var(--colour) * -84 * var(--crest-unit)) 0 / calc(var(--crest-colours) * 84 * var(--crest-unit)) auto no-repeat;
+}
+
+/* The sign alone: 32 × 33 pixels about the middle of its place on the banner. */
+.crest--sign {
+  width: calc(32 * var(--crest-unit));
+  height: calc(33 * var(--crest-unit));
+  background: url('/art/crests/signs.png?12x10') calc((var(--sign) * -84 - 26) * var(--crest-unit)) calc((var(--dark) * -45 - 8) * var(--crest-unit)) / calc(var(--crest-signs) * 84 * var(--crest-unit)) auto no-repeat;
+}
+
+/* Beside a guild's tag, the two of them together on a line; and before a
+   guild's name. The crest takes no more of the line's height than the words. */
+.tag-and-crest,
+.crest-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tag-and-crest {
+  flex: none;
+  vertical-align: middle;
+}
+
+.crest-line {
+  gap: 9px;
+}
+
+.tag-and-crest > .crest,
+.crest-line > .crest {
+  margin-block: -2px;
+}
+
 .guild-champion {
   display: flex;
   align-items: center;
@@ -15304,6 +15360,40 @@ button.farm-plot {
 
 .ranking-who--parts > .chat-name {
   max-width: 100%;
+}
+
+/* A guild: its crest stands in the padding, the name beside it and, when the
+   line is short, the tag under the name. */
+.ranking-who--guild {
+  --crest-room: calc(23 * var(--crest-px, 1px) + 7px);
+  flex-wrap: wrap;
+  gap: 1px 7px;
+  padding-left: var(--crest-room);
+}
+
+.ranking-who--guild > .crest {
+  margin: -2px 0 -2px calc(-1 * var(--crest-room));
+}
+
+.ranking-who--guild > .chat-name {
+  max-width: 100%;
+}
+
+/* The members' column has the icon of people for its head on a phone, so that
+   a guild's name with its crest stays on one line. */
+.ranking-members svg {
+  display: none;
+  vertical-align: middle;
+}
+
+@media (max-width: 699px) {
+  .ranking-members span {
+    display: none;
+  }
+
+  .ranking-members svg {
+    display: inline-block;
+  }
 }
 
 .ranking-profession {
@@ -40648,7 +40738,200 @@ button.core-socket:focus-visible {
 }
 
 .guild-board-heading .page-title {
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* The guild's name with its crest (crest-window.js, 3460): the small banner
+   beside the name, and on a computer's tall screen the big one over it. */
+.crest-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.crest--court {
+  --crest-scale: 2;
+}
+
+@media (min-height: 900px) {
+  :root[data-layout='desktop'] .crest-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  :root[data-layout='desktop'] .crest--court {
+    width: calc(84 * var(--crest-unit));
+    height: calc(45 * var(--crest-unit));
+    background:
+      url('/art/crests/signs.png?12x10') calc(var(--sign) * -84 * var(--crest-unit)) calc(var(--dark) * -45 * var(--crest-unit)) / calc(var(--crest-signs) * 84 * var(--crest-unit)) auto no-repeat,
+      url('/art/crests/cloths.png?12x10') calc(var(--colour) * -84 * var(--crest-unit)) 0 / calc(var(--crest-colours) * 84 * var(--crest-unit)) auto no-repeat;
+  }
+}
+
+/* For the leader and the deputies the crest is a button, with a pencil. */
+.crest-change {
+  position: relative;
+  display: block;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.crest-pen {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg-deep);
+  color: var(--gold);
+}
+
+.crest-pen svg {
+  stroke-width: 2.2;
+}
+
+/* In the Sala Narad: the crest, the name and "Zmień herb", which goes under a
+   long name. */
+.crest-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.crest-title > .crest {
+  --crest-scale: 2;
+}
+
+.crest-title > .card-title {
+  flex: 1 1 140px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The window „Herb Gildii”: the banner as it will be, large and as small as
+   beside a name, the signs on the chosen cloth and the cloths. */
+.crest-window {
+  display: grid;
+  gap: 14px;
+}
+
+.crest-view {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 18px 12px 14px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background:
+    radial-gradient(90% 90% at 50% 30%, rgba(217, 180, 90, 0.1), transparent 70%),
+    var(--bg-deep);
+}
+
+.crest-view > .crest {
+  --crest-scale: 2;
+}
+
+.crest-view-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.crest-label {
+  margin: 0 0 7px;
+  color: var(--text-muted);
+  font: 600 13px/1.2 var(--font-system);
+  letter-spacing: 0.04em;
+}
+
+.crest-tiles {
+  display: grid;
+  gap: 7px;
+}
+
+.crest-tiles--signs {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.crest-tiles--colours {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.crest-tile {
+  display: grid;
+  place-items: center;
+  height: 52px;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  border-radius: 4px;
+  background: var(--cloth);
+  box-shadow: inset 0 0 0 1px rgba(231, 220, 194, 0.08);
+  cursor: pointer;
+}
+
+.crest-tile--colour {
+  height: 40px;
+  background: linear-gradient(180deg, var(--shade) 0 6px, var(--cloth) 6px);
+  box-shadow: none;
+}
+
+.crest-tile[aria-pressed='true'] {
+  border-color: var(--bg-deep);
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 14px rgba(217, 180, 90, 0.35);
+}
+
+.crest-window > .button {
+  width: 100%;
+}
+
+.crest-window .mk-legend {
+  margin: 0;
+  text-wrap: balance;
+}
+
+:root[data-layout='desktop'] .crest-tiles--colours {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+}
+
+/* All larger where the screen has room for it. */
+@media (min-width: 1000px) and (min-height: 900px) {
+  .crest-view {
+    padding: 24px 12px 18px;
+  }
+
+  .crest-view > .crest {
+    --crest-scale: 3;
+  }
+
+  .crest-tile--sign {
+    height: 78px;
+  }
+
+  .crest-tile--sign .crest {
+    --crest-scale: 2;
+  }
+
+  .crest-tile--colour {
+    height: 48px;
+  }
 }
 
 /* The court keeps the 360 × 576 shape of its picture (320 × 512); the
@@ -41583,6 +41866,12 @@ button.core-socket:focus-visible {
   font-size: 16px;
 }
 
+.siege-lead > .crest {
+  display: inline-block;
+  margin: -4px 5px -3px 0;
+  vertical-align: middle;
+}
+
 .siege-turn {
   display: flex;
   flex-wrap: wrap;
@@ -42236,6 +42525,10 @@ button.siege-tag {
 .siege-rewards svg {
   flex: none;
   margin-top: 1px;
+}
+
+.siege-banner > .crest {
+  margin: -1px 0;
 }
 
 /* The order sheet: the field to pick a section on, the sections as buttons,
@@ -43040,8 +43333,9 @@ button.siege-tag {
   gap: 2px;
   width: max-content;
   padding: 2px clamp(4px, 2cqw, 7px) 3px;
-  /* --plate-shift: moved inwards by the map's edge (guild-conquest.js). */
-  transform: translate(calc(-50% + var(--plate-shift, 0px)), -55%);
+  /* --plate-shift: moved inwards by the map's edge, and with --plate-lift
+     to a whole pixel of the screen (guild-conquest.js). */
+  transform: translate(calc(-50% + var(--plate-shift, 0px)), calc(-55% + var(--plate-lift, 0px)));
   background: rgba(13, 17, 11, 0.88);
   border: 1px solid var(--bark-line);
   font-family: var(--font-system);
@@ -43061,11 +43355,24 @@ button.siege-tag {
 
 .conquest-pips {
   display: inline-flex;
+  align-items: center;
   gap: 3px;
 }
 
-/* A copy's mark: free (the System's), the character's guild's or another
-   guild's. */
+/* With the crests of the guilds that hold it (3461). */
+.conquest-plate--crest {
+  gap: 4px;
+  padding-bottom: 4px;
+}
+
+/* On the smallest map (288 px) closer to one another, so that three plates of
+   three guilds each still stand side by side. */
+.conquest-plate--crest .conquest-pips {
+  gap: clamp(1px, 7.5cqw - 20.6px, 4px);
+}
+
+/* A copy's mark: free (the System's); by a copy's name also the character's
+   guild's or another guild's. */
 .conquest-pip {
   display: inline-block;
   flex: none;
@@ -43087,8 +43394,11 @@ button.siege-tag {
 }
 
 .conquest-legend {
+  /* Over the map's shadow. */
+  position: relative;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
   gap: 4px 14px;
   margin: 0;
@@ -43101,6 +43411,10 @@ button.siege-tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.conquest-legend .crest {
+  margin-block: -3px;
 }
 
 .conquest-legend .conquest-pip {
@@ -43193,6 +43507,9 @@ button.siege-tag {
 }
 
 .conquest-holder {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-width: 0;
   color: var(--text-muted);
   font-family: var(--font-system);
@@ -51419,23 +51736,9 @@ a.wq-job:active .wq-job-art {
 }
 
 /* Applying to a Gildia (guild-apply.js; 3243, 3244 A), in the rows of the
-   Targowisko (.mk-…): a guild's crest is its tag, as it has no picture. */
-.apply-crest {
-  display: grid;
-  place-items: center;
-  border-color: var(--bark-line);
-  background: var(--bg-deep);
-  color: var(--accent);
-  font-family: var(--font-system);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.apply-crest--big {
-  flex: none;
-  width: 72px;
-  height: 72px;
-  font-size: 20px;
+   Targowisko (.mk-…), each guild with its crest. */
+.mk-row > .crest {
+  --crest-scale: 2;
 }
 
 .apply-head .item-title {

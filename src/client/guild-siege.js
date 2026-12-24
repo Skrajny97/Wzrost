@@ -46,6 +46,7 @@
 
 import { createArena } from './arena.js';
 import { guildBoardArt, resourceArt } from './art.js';
+import { crestMark } from './crest.js';
 import { fill, h, icon, setTimer } from './dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatNumber, timeFormat } from './format.js';
 import { COURT_HEIGHT, COURT_WIDTH, FIELD_BOTTOM, FIELD_TOP, SIEGE_SECTIONS, fieldX, fieldY, hallOnField } from './guild-board-art.js';
@@ -262,7 +263,8 @@ export function mountGuildSiege(container) {
   function headCard() {
     const siege = now();
     const { texts } = view;
-    const rival = `${siege.rival.name} [${siege.rival.tag}]`;
+    const { rival } = siege;
+    const [before, after] = texts.lead[side].split('{rival}');
     return h(
       'section',
       { class: 'card siege-head', 'aria-labelledby': 'siege-title', 'data-guide': 'siege-head' },
@@ -275,7 +277,8 @@ export function mountGuildSiege(container) {
         !siege.hall && h('button', { type: 'button', class: 'button button--world button--small siege-fold-all', onClick: foldAll }),
       ),
       sideSwitch(),
-      h('p', { class: 'siege-lead', text: filled(texts.lead[side], { rival }) }),
+      // The rival by its crest, kept with the first word of its name.
+      h('p', { class: 'siege-lead' }, before, crestMark(rival.crest, { guild: rival.tag }), `\u2060${rival.name} [${rival.tag}]${after}`),
       turnLine(),
       h(
         'ol',
@@ -937,7 +940,7 @@ export function mountGuildSiege(container) {
       { class: 'card siege-foot' },
       siege && siege.state !== 'ended' && h('p', { class: 'siege-rewards' }, icon('trophy', { size: 18 }), h('span', { text: siege.rewards })),
       // The enemies' banners the guild took (1381 A), while they hang.
-      view.banners?.map((banner) => h('p', { class: 'siege-rewards siege-banner' }, icon('banner', { size: 18 }), h('span', { text: filled(texts.banner, { guild: banner.guild, date: dateTimeFormat.format(new Date(banner.until)) }) }))),
+      view.banners?.map((banner) => h('p', { class: 'siege-rewards siege-banner' }, crestMark(banner.crest), h('span', { text: filled(texts.banner, { guild: banner.guild, date: dateTimeFormat.format(new Date(banner.until)) }) }))),
       h('p', { class: 'muted', text: texts.week }),
       // The tutorial with its clips again (SIEGE_TUTORIAL), first in the rules.
       howItWorks(null, [view.tutorial && siegeTutorialButton(view.tutorial), ...texts.how].filter(Boolean)),

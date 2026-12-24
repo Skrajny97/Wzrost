@@ -8,6 +8,7 @@
     "size",
     "name",
     "tag",
+    "crest",
     "invites",
     "applications",
     "tabs",
@@ -142,6 +143,67 @@
     },
     "tag": {
       "$ref": "#/definitions/range"
+    },
+    "crest": {
+      "description": "Herb gildii (src/server/guild-crest.js, src/client/crest.js, tools/guild-crests.py): znaki i kolory do wyboru w kolejności arkuszy obrazków i herb gildii, która nic nie wybrała.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default", "signs", "colours", "texts"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "default": { "description": "Znak i kolor, zapisane tak jak herb gildii w bazie.", "type": "string", "pattern": "^[a-z]+-[a-z]+$" },
+        "signs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "glint"],
+            "properties": {
+              "id": { "$ref": "#/definitions/crestId" },
+              "name": { "type": "string", "minLength": 1 },
+              "glint": {
+                "description": "Punkt Ramki Sztandaru, w pikselach jej obrazka (120 × 160), w którym błyska znak.",
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": { "type": "integer", "minimum": 0 }
+              }
+            }
+          }
+        },
+        "colours": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "cloth", "shade"],
+            "properties": {
+              "id": { "$ref": "#/definitions/crestId" },
+              "name": { "type": "string", "minLength": 1 },
+              "cloth": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "shade": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+              "dark": { "description": "Znak na tym płótnie jest ciemny, bo złoty by na nim zginął.", "const": true }
+            }
+          }
+        },
+        "texts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "sign", "colour", "save", "rule", "change", "saved", "unknown"],
+          "properties": {
+            "title": { "type": "string", "minLength": 1 },
+            "sign": { "type": "string", "pattern": "\\{name\\}" },
+            "colour": { "type": "string", "pattern": "\\{name\\}" },
+            "save": { "type": "string", "minLength": 1 },
+            "rule": { "type": "string", "minLength": 1 },
+            "change": { "type": "string", "minLength": 1 },
+            "saved": { "type": "string", "minLength": 1 },
+            "unknown": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
     },
     "invites": {
       "type": "integer",
@@ -1025,6 +1087,11 @@
     }
   },
   "definitions": {
+    "crestId": {
+      "description": "Małe litery, bo herb zapisuje się w bazie jako znak-kolor.",
+      "type": "string",
+      "pattern": "^[a-z]+$"
+    },
     "help": {
       "description": "Pomoc przy budowach i przy pracy (1196 A i B; src/engine/guild-help.js, src/server/guild-help.js, src/client/guild-help.js): ile skraca jedna pomoc i ile pomocy przyjmie jedna budowa albo praca. Sława za pomoc jest w fame.help.",
       "type": "object",

@@ -1,6 +1,7 @@
 // Shared pieces of the interface: System messages, bottom sheets, a toast and
 // confirmation questions.
 
+import { crestMark } from './crest.js';
 import { $, append, clear, h, icon, say } from './dom.js';
 import { MOTIONS, motionChoice, setMotion } from './motion.js';
 import { narratorVoiceOn, playSound, setNarratorVoice } from './sound.js';
@@ -107,6 +108,10 @@ export function guildTag(tag) {
   const champion = tag === state.championTag;
   return h('span', { class: champion ? 'guild-tag guild-tag--champion' : 'guild-tag', title: champion ? state.content?.guildFame?.champion : null, text: `[${tag}]` });
 }
+
+// The guild beside a name: its small crest and its tag, kept together on a
+// line, or nothing outside a guild (3461, the author, 24.12.2026; crest.js).
+export const tagAndCrest = (tag, crest) => (tag ? h('span', { class: 'tag-and-crest' }, crestMark(crest, { guild: tag }), guildTag(tag)) : null);
 
 // A character's name in its frame's colour, with a soft glow (the Sklep
 // Systemu's "Kolor imienia jak ramka"), wherever its guild's tag goes with

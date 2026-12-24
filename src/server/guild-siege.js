@@ -57,6 +57,7 @@ import { characterView, engineCharacter, loadPlayer, walletOf } from './characte
 import { content, contentIn } from './content.js';
 import { fromBase64, toBase64, toHex } from './encoding.js';
 import { englishOn, guildBoardOn, siegeTutorialOn } from './features.js';
+import { crestOf } from './tag-and-crest.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, numberText } from './i18n.js';
@@ -463,7 +464,15 @@ export async function settleSieges(db, now, { guildId = null, until = Infinity }
 // The guild's sieges of a week: the one it attacks in and the one it
 // defends in, each null where it has none.
 async function siegesOf(db, weekKey, guildId) {
-  const { results } = await db.prepare('SELECT * FROM guild_sieges WHERE week = ? AND (attacker_id = ? OR defender_id = ?)').bind(weekKey, guildId, guildId).all();
+  // With the crest of each guild now (guild-crest.js): its name and tag are
+  // the siege's, written at its draw.
+  const { results } = await db
+    .prepare(
+      `SELECT s.*, (SELECT crest FROM guilds WHERE id = s.attacker_id) AS attacker_crest, (SELECT crest FROM guilds WHERE id = s.defender_id) AS defender_crest
+       FROM guild_sieges s WHERE s.week = ? AND (s.attacker_id = ? OR s.defender_id = ?)`,
+    )
+    .bind(weekKey, guildId, guildId)
+    .all();
   return { attack: results.find((row) => row.attacker_id === guildId) ?? null, defend: results.find((row) => row.defender_id === guildId) ?? null };
 }
 
@@ -602,7 +611,10 @@ async function sideView(db, siege, side, guild, members, viewer, now) {
   const own = byCharacter.get(viewer.id) ?? null;
   const hallReached = siege.ring >= hallRing(game);
   const atHall = hallReached && (state === 'going' || Boolean(lastTurn?.results.hall));
-  const rival = side === 'attack' ? { name: siege.defender_name, tag: siege.defender_tag } : { name: siege.attacker_name, tag: siege.attacker_tag };
+  const rival =
+    side === 'attack'
+      ? { name: siege.defender_name, tag: siege.defender_tag, ...crestOf({ crest: siege.defender_crest }) }
+      : { name: siege.attacker_name, tag: siege.attacker_tag, ...crestOf({ crest: siege.attacker_crest }) };
   return {
     side,
     state,
@@ -726,7 +738,10 @@ async function siegeAnswer(db, guild, viewer, now) {
             .join(' ');
   // The enemies' banners the guild took, while they hang (bannerDays).
   const { results: banners } = await db
-    .prepare("SELECT defender_name, defender_tag, ended_at FROM guild_sieges WHERE attacker_id = ? AND result = 'taken' AND ended_at > ? ORDER BY ended_at DESC")
+    .prepare(
+      `SELECT s.defender_name, s.defender_tag, (SELECT crest FROM guilds WHERE id = s.defender_id) AS crest, s.ended_at
+       FROM guild_sieges s WHERE s.attacker_id = ? AND s.result = 'taken' AND s.ended_at > ? ORDER BY s.ended_at DESC`,
+    )
     .bind(guild.id, now - rules().rewards.bannerDays * DAY)
     .all();
   const wallet = walletOf(viewer);
@@ -735,7 +750,7 @@ async function siegeAnswer(db, guild, viewer, now) {
     side: firstSide(sides),
     sides,
     none,
-    banners: banners.map((row) => ({ guild: rivalText({ name: row.defender_name, tag: row.defender_tag }), until: row.ended_at + rules().rewards.bannerDays * DAY })),
+    banners: banners.map((row) => ({ guild: rivalText({ name: row.defender_name, tag: row.defender_tag }), ...crestOf(row), until: row.ended_at + rules().rewards.bannerDays * DAY })),
     donation: {
       locked: viewer.level < minLevel(),
       level: minLevel(),
