@@ -193,11 +193,13 @@ describe('mana between the fights of an exploration (1220 B)', () => {
       estimate += chance(potions);
       without += chance(kit.potions);
       let faints = 0;
-      for (let i = 0; i < 120; i++) {
+      // 300 of each since 24.12.2026: of 120 the share came out up to four
+      // points off that of 400 by chance alone.
+      for (let i = 0; i < 300; i++) {
         const hunt = simulateHunt({ character: one.character, equipped: one.equipped, hp: maxHp, name: 'Próba', areaId: area.id, minutes: 240, seed: `mana-threat:${classId}:${build}:${i}`, companions, potions, healBelow: kit.healBelow, hard, avoidRare: true }, local);
         if (hunt.result === 'fainted') faints += 1;
       }
-      real += faints / 120;
+      real += faints / 300;
     }
     estimate /= builds.length;
     real /= builds.length;

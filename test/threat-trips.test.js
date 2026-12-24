@@ -39,7 +39,7 @@ function realistic(classId, level, build, { alone = false, model = 'realistic' }
   const maxHp = playerCombatant({ character: one.character, equipped: one.equipped, name: 'Próba', area }, local).maxHp;
   return { area, local, character: one.character, equipped: one.equipped, companions, kit, healing, maxHp };
 }
-const inputOf = (one, extra = {}) => ({ character: one.character, equipped: one.equipped, areaId: one.area.id, companions: one.companions, healing: one.healing, ...extra });
+const inputOf = (one, extra = {}) => ({ character: one.character, equipped: one.equipped, areaId: one.area.id, companions: one.companions, healing: one.healing, hard: one.hard ?? false, ...extra });
 // The place's wanted poster in hand (wanted.js).
 function posterFor(area) {
   const variant = content.settlement.wanted.variants.find((one) => one.area === area.id);
@@ -80,10 +80,12 @@ describe('the estimate\'s explorations', () => {
 
   // A Cień of level 300 with companions, who loses some of them; with gear a
   // rarity lower since the statistics of 22.12.2026, as the realistic one
-  // loses none; the first of its builds that does lose some.
-  const builds = Array.from({ length: 8 }, (_, build) => realistic('shadow', 300, build, { model: 'low' }));
-  const loses = (build) => faintChances(inputOf(build, { avoidRare: true }), build.local)[content.balance.hunt.maxMinutes];
-  const one = builds.find((build) => loses(build) > 0.02 && loses(build) < 0.6) ?? builds[0];
+  // loses none; since 24.12.2026 (0.8.69) that one loses none on a plain
+  // exploration either, so on a Trudna one, the first of its builds that
+  // loses some of those that meet the elite or the champion.
+  const builds = Array.from({ length: 8 }, (_, build) => ({ ...realistic('shadow', 300, build, { model: 'low' }), hard: true }));
+  const loses = (build) => faintChances(inputOf(build), build.local)[content.balance.hunt.maxMinutes];
+  const one = builds.find((build) => loses(build) > 0.2 && loses(build) < 0.8) ?? builds[0];
   const samples = threatSamples(inputOf(one, { whole: true }), one.local);
   const chances = (extra = {}, from = samples) => faintChances(inputOf(one, extra), one.local, from);
 

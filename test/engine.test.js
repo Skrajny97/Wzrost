@@ -1805,9 +1805,13 @@ describe('stat previews', () => {
     assert.ok(warrior.endurance.reduction > 0);
     assert.ok(warrior.perception.crit > 0);
     assert.ok(warrior.will.effectResist > 0);
-    // A side Intelekt strengthens the skills, not every blow.
+    // A side Intelekt strengthens the skills, not every blow, and says so
+    // once the character has a skill to strengthen.
     assert.equal(warrior.intellect.damage, undefined);
-    assert.ok(warrior.intellect.skillPower > 0);
+    assert.equal(warrior.intellect.skillPower, undefined);
+    const blow = content.skills.find((skill) => skill.classId === 'warrior' && !skill.evolution);
+    const learned = statShares({ ...character, skills: { [blow.id]: 1 } }, worn, content);
+    assert.ok(learned.intellect.skillPower > 0);
 
     const mage = statShares(newCharacter('mage'), kit('mage'), content);
     assert.ok(mage.intellect.damage > 0);

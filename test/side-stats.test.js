@@ -157,7 +157,9 @@ describe('Poboczne statystyki (1218)', () => {
   });
 
   test('the stats screen: what each side stat gives, and none for the Wielki Inkwizytor', () => {
-    const warrior = hero('warrior', { points: { strength: 300, intellect: 600 } });
+    // With a skill for the Intelekt to strengthen.
+    const blow = content.skills.find((skill) => skill.classId === 'warrior' && !skill.evolution);
+    const warrior = hero('warrior', { points: { strength: 300, intellect: 600 }, skills: { [blow.id]: 1 } });
     const shares = statShares(warrior, [], content);
     const { totals } = computeStats(warrior, [], content);
     assert.ok(Math.abs(shares.intellect.skillPower - forceOf('skills', warrior)) < 1e-9);
