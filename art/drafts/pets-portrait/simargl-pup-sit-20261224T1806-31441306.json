@@ -1,0 +1,14 @@
+{
+  "id": "simargl-pup-sit",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the same small winged puppy as in the reference style, a young Simargl sitting calmly like a good guard dog: cream white fur, a slate blue back, a floppy slate blue ear, a curled slate blue tail, two small folded cream wings with turquoise feather tips on its back, a brown collar with a tiny brass lantern glowing warm yellow under the chin, a small turquoise crescent mark on its flank, one amber eye, a dark nose, a friendly closed mouth, clean dark outline, seen from the side in profile facing right, no ground, no background, the whole creature inside the image, forest fantasy",
+  "style": "art/references/pets/portrait/simargl-pup-rough.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023479696693844265
+  },
+  "images": 1
+}
