@@ -1,0 +1,19 @@
+{
+  "id": "epic-mage-man-bolt",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Cloudherder, a human sorcerer half way into the form of the storm, stands calm and proud for his portrait, chest to the viewer, both feet firmly on the ground: a handsome young man, his human face visible and well lit, light natural skin, clean-shaven, eyes blazing white-gold, thin glowing veins of golden lightning run from his eyes over the cheeks and down the neck like a mask of light; long silver-white hair streams away like wisps of cloud; a tall crown of forked golden lightning bolts stands on his brow; a mantle of billowing slate blue and violet thunderclouds on his shoulders grows into a huge cloak of living storm cloud that opens on both sides behind him down to the ground, with golden lightning flashing inside it; a long robe of dark storm-grey cloth with silver edges, lightning branching over the chest, dark blue trousers and dark boots; one hand holds a tall crooked staff of dark oak with a blazing ball of golden lightning upright at his side, on the open palm of the other hand stands a forked bolt of white-gold lightning; a palette of slate blue, violet grey, silver white and electric yellow; standing in the middle of the image, the whole figure with everything he wears and carries inside the image, tall heroic human proportions with a small head, the figure about four fifths of the image height, empty space on every side, nothing cut off, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, majestic and epic, facing the viewer, three-quarter view, isolated figure on a plain background, Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/epic-man-mage-bolt.png",
+      "usage": "this design, stance, size and layout: the man, his crown of lightning, the glowing veins on his face, the staff, the bolt on his palm and the great cloak of storm cloud with lightning behind him; drawn as one clean finished picture, whole inside the image with empty space on the left and right"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0802180692354838
+  },
+  "images": 4
+}
