@@ -33,8 +33,9 @@ import { materialIcon } from '../craft-table.js';
 import { droppedCardsSection } from '../cards.js';
 import { LABYRINTH_BOARD, labyrinthReportOn, setLabyrinthReport } from '../labyrinth.js';
 import { narrate } from '../narrator.js';
+import { powerBox, simpleMode } from '../power.js';
 import { scrapperSheet } from '../scrapper.js';
-import { findMark, itemDetails, itemSheet, itemSummary, ownedCopy, storedCopy } from './character.js';
+import { classFits, findMark, itemDetails, itemSheet, itemSummary, ownedCopy, storedCopy } from './character.js';
 import { partyCopies, partyEchoes, setOutTrip, skipLines } from './party.js';
 import { portalFightButtons } from '../portal-board.js';
 import { cropsReport, dishesReport, fishReport, herbsReport, itemsReport, jewelsReport, mineralsReport, potionsReport } from './professions.js';
@@ -1017,12 +1018,21 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
       itemSheet(owned.item, { equipped: owned.equipped });
       return;
     }
-    // What the Warsztat and the Szlifiernia made waits in the Przechowalnia.
+    // What the Warsztat and the Szlifiernia made waits in the Przechowalnia:
+    // in the simplified mode (1690 A) with its Moc, as on its card there, and
+    // its numbers under "Szczegóły" (powerBox).
     const stored = storedCopy(item);
+    const team = state.character.team ?? [];
+    const card = itemDetails(stored ?? item);
+    const properties = stored && simpleMode() && (classFits(stored, state.character) || team.length > 0) ? card.querySelector('.item-properties') : null;
+    properties?.remove();
+    const moc = properties && powerBox(() => call('GET', `/api/professions/storage/power?id=${encodeURIComponent(stored.id)}`), { team, details: [properties] });
     openSheet(
-      itemDetails(stored ?? item),
+      card,
+      moc && moc.box,
       h('p', { class: 'muted', text: stored ? t('Ten przedmiot czeka w Przechowalni Warsztatu i Szlifierni.') : t('Tego przedmiotu nie ma już w plecaku ani w ekwipunku.') }),
     );
+    moc?.start();
   }
 
   function itemsSection(report) {
