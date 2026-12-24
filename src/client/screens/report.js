@@ -338,7 +338,7 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
       skipLines(report.skips).map((line) => h('p', { class: 'report-party', text: line })),
       report.portal?.series ? seriesCard(report) : summaryCard(report),
       partyPartsSection(report),
-      report.invasion && invasionLine(report.invasion, () => (select(report.invasion.fight), tabList.scrollIntoView({ block: 'start', behavior: 'smooth' }))),
+      report.invasion && invasionLine(report.invasion, () => watchInvasion(tabList)),
       report.event && eventCard(report.event),
       report.system.length > 0 && guided(systemPanel(...report.system, ...[pointsBox(report)].filter(Boolean)), 'report-system'),
       count > 0 &&
@@ -454,9 +454,8 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
           // The Najeźdźca at its end (invasions.js), if one came.
           report.invasion &&
             invasionLine(report.invasion, () => {
-              selected = report.invasion.fight;
-              if (fights.hidden) openFights();
-              else select(selected);
+              fights.hidden = false;
+              watchInvasion(fights);
             }),
           againBar,
           squares([
@@ -548,7 +547,19 @@ export function mountReport(container, { params, navigate, backHash = '#/walka' 
         );
       }),
     );
-    tabList.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    // The chosen tab in the middle of its row. The row alone scrolls: the page
+    // would open with its top, how the exploration went, under the bar.
+    const chosen = tabList.querySelector('[aria-selected="true"]');
+    if (chosen) tabList.scrollLeft = chosen.offsetLeft - tabList.offsetLeft - (tabList.clientWidth - chosen.offsetWidth) / 2;
+  }
+
+  // The Najeźdźca's fight from its start, whatever fight was open, brought
+  // into view at `place` (invasions.js).
+  function watchInvasion(place) {
+    selected = report.invasion.fight;
+    renderTabs();
+    showFight(selected, { autoplay: 'now' });
+    place.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }
 
   function select(index) {

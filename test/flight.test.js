@@ -39,7 +39,7 @@ test('the Smok flies in the very pictures the author accepted (3145)', async () 
 const WALKS = {
   turon: 'cff27dd6ecda3ea97764984b729494404fbaabd030985dc7ccf2d6bbcb8f34f5',
   bies: '740d49900dcadfb7e89b488c003cfef072f42158296571c0e1dee56c30c4d6c5',
-  rift: '145464568e214134ad8f74348e7b5fc8328bb0000bef3099d48a6f50a419f690',
+  rift: 'fcaded2669e1b4ad2559ae110d41adf0596b67125357ad5e66748b9778ba6378',
 };
 
 test('the Turoń, the Bies and the Rumak ze Szczeliny walk without a stop: no picture twice in a row, none cut off, the feet on the road', async () => {

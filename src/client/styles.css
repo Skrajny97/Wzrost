@@ -48303,6 +48303,42 @@ button.rift-row:active {
   height: 32px;
 }
 
+/* Who goes along and the threat, side by side; on the narrowest phones one
+   under the other, so that the name and the time the exploration ends are
+   whole. */
+.rift-row-side {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+}
+
+@media (max-width: 379px) {
+  .rift-row-side {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .rift-row-side .rift-mate {
+    zoom: 0.75;
+  }
+}
+
+@media (max-width: 340px) {
+  .rift-list .rift-row {
+    gap: 7px;
+  }
+
+  .rift-list .rift-row > svg {
+    display: none;
+  }
+
+  .rift-row-side .rift-threat {
+    font-size: 13px;
+  }
+}
+
 .rift-threat {
   flex: none;
   max-width: 84px;
@@ -48333,6 +48369,11 @@ button.rift-row:active {
 
 .rift-row--claim {
   border-color: var(--gold);
+}
+
+/* What there is to claim is said whole, in two lines if need be. */
+.rift-row--claim .rift-row-name {
+  white-space: normal;
 }
 
 .rift-claim {
@@ -48375,16 +48416,25 @@ button.rift-row:active {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-right: 40px;
 }
 
 .rift-who-text {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
   min-width: 0;
 }
 
 .rift-who-text > * {
   margin: 0;
+}
+
+/* The title keeps clear of the button that closes the window; the longest
+   name goes on in a second line. */
+.rift-who-text > .sheet-title {
+  padding-right: 40px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .rift-with {

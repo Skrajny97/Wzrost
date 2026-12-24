@@ -237,8 +237,10 @@ def tidy(flame):
 
 def drawn(steed, fire, plan, frame, stride, loop):
     """One picture of the walk and where the saddle is in it."""
-    t, u = frame / stride, frame / loop
-    layers, down = steed.picture(frame, stride)
+    # The same step of every stride, to the last pixel: what is the same in
+    # each is kept once (sheets, tools/walk-rig.py).
+    t, u = frame % stride / stride, frame / loop
+    layers, down = steed.picture(frame % stride, stride)
     x, y, wave = steed.x, steed.y, lambda n, lag=0.0: np.sin(2 * np.pi * (n - lag))
     root = lambda px, py: [float(v[0, 0]) for v in steed.field(np.array([[px]], float), np.array([[py]], float))]
 

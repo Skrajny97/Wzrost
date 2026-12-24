@@ -242,8 +242,7 @@ export function mountInvasions(container, { params = {} } = {}) {
         { type: 'button', class: 'rift-row', onClick: () => targetSheet(one), 'aria-label': `${one.name}, ${t('poz. {level}', { level: one.level })}, ${t('zagrożenie {level}', { level: t(THREATS[one.threat]) })}` },
         portrait(one),
         h('span', { class: 'rift-row-text' }, h('strong', { class: 'rift-row-name', text: one.name }), h('span', { class: 'rift-row-line' }, one.revenge ? h('span', { class: 'rift-revenge', text: texts.revenge }) : t('poz. {level}', { level: formatNumber(one.level) }), ` · ${say(texts.until, { time: clock(one.endsAt) })}`)),
-        faces(one.party),
-        threatWord(one),
+        h('span', { class: 'rift-row-side' }, faces(one.party), threatWord(one)),
         icon('chevron', { size: 16 }),
       ),
     );
@@ -461,9 +460,11 @@ export function mountInvasions(container, { params = {} } = {}) {
         load();
       });
     const block = good.noMount ? t('Najpierw kup wierzchowca w Stajni') : honor < good.honor ? say(texts.fromHonor, { honor: good.honor }) : shards < good.shards ? say(texts.missing, { count: good.shards - shards }) : null;
+    const parts = [h('div', { class: 'rift-good-large' }, GOOD_ART[good.kind]?.(good, true)), h('h2', { class: 'sheet-title', text: good.name })];
     openSheet(
-      h('div', { class: 'rift-good-large' }, GOOD_ART[good.kind]?.(good, true)),
-      h('h2', { class: 'sheet-title', text: good.name }),
+      // The steed's way is as wide as the window, so it goes under its name:
+      // over it, it covered the button that closes the window.
+      good.kind === 'mountSkin' ? parts.reverse() : parts,
       h('p', { class: 'sheet-text', text: good.description }),
       good.owned
         ? title && good.worn

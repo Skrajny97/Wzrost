@@ -22587,7 +22587,7 @@ Autor przyjął ekrany (3424) i krainy (3425), z uwagą do słów: „Ale weź t
 
 ## Najazdy (22–24.12.2026, za wyłączoną flagą INVASIONS)
 
-Autor (22.12.2026): „ktoś komuś zaburza wyprawę i musi z nim stoczyć walkę, ale to daje super nagrody, jeśli się wygra z Najeźdźcą”. Moduł jest gotowy i sprawdzony, ale nigdzie nie widać: ani w grze, ani na wersji testowej. Czeka na ocenę makiet i liczb. Liczby i teksty są w `data/invasions.json`, zasady w `src/engine/invasions.js`, serwer w `src/server/invasions.js`, ekrany w `src/client/invasions.js`.
+Autor (22.12.2026): „ktoś komuś zaburza wyprawę i musi z nim stoczyć walkę, ale to daje super nagrody, jeśli się wygra z Najeźdźcą”. Autor przyjął ekrany (3448–3451) i rysunki nagród (3452–3454) 24.12.2026. Moduł jest gotowy i sprawdzony, ale nigdzie go nie widać: ani w grze, ani na wersji testowej. Czeka tylko na zgodę autora na włączenie. Liczby i teksty są w `data/invasions.json`, zasady w `src/engine/invasions.js`, serwer w `src/server/invasions.js`, ekrany w `src/client/invasions.js`.
 
 Decyzje autora:
 
@@ -22597,11 +22597,17 @@ Decyzje autora:
 4. **Nagrody:** Odłamki Szczeliny na rzeczy, których nie ma nigdzie indziej (tytuły, ramka, aura, wierzchowiec), złoto, materiały i szansa na legendarny przedmiot. Bez mitycznych i boskich.
 5. **Kara Najeźdźcy** zostaje, ale mniejsza niż w pierwszym pomyśle.
 6. **Poziomy** różnią się najwyżej o 30% („różnicę do ±30% poziomu - wstępnie akceptuję”).
+7. **Słowa** (3448): „Obrona - toczy się podczas ostatniej walki Twojej wyprawy”, a wszędzie krótko „Szczelina zamknięta” i „Szczelina otwarta”, bez „Twoja”.
+8. **Oba widoki Eksploracji** (3448): „są dwa tryby wyświetlania eksploracji i trzeba pod oba zrobić temat”.
+9. **Zmiana wyboru** kosztuje 100 Punktów Systemu (3449 A).
+10. **Wierzchowiec** jest po około trzech miesiącach dla kogoś, kto gra prawie codziennie, „żeby był rzadkim trofeum” (3450 C). Tytułów, ramki i aury to nie przesuwa.
+11. **Wyprawy znajomych** można zakłócać (3451 A).
+12. **Rysunki** (3452–3454): ramka z okiem Szczeliny, aura z sześciu kryształów, rumak w kryształowej koronie. O rumaku: „Korona lepsza, ale te kryształki co za nim latają będą kolidować z aurą, więc trzeba je wywalić.”
 
 Rozstrzygnięte przy budowie:
 
-1. **Kiedy się otwiera.** Od 25. poziomu, razem z Areną, bo walka idzie według jej zasad. Na kwadracie w Walce świeci kropka, dopóki postać nie wybierze, czy otwiera Szczelinę. Zmiana wyboru kosztuje 100 Punktów Systemu, tyle co zmiana imienia, i czeka, aż skończy się wyprawa i rozstrzygną się Najazdy postaci.
-2. **Kogo można zakłócić.** Kogoś, kto jest na wyprawie trwającej co najmniej godzinę i ma do jej końca minutę lub więcej. Nie swoją postać, nie kogoś z własnej gildii i nie kogoś, z kim jest blokada na czacie. Znajomych można: zakaz i tak dałoby się obejść, a od 50. poziomu prawie każdy ma znajomych, więc lista byłaby pusta.
+1. **Kiedy się otwiera.** Od 25. poziomu, razem z Areną, bo walka idzie według jej zasad. Na kwadracie w Walce świeci kropka, dopóki postać nie wybierze, czy otwiera Szczelinę. Zmiana wyboru czeka, aż skończy się wyprawa i rozstrzygną się Najazdy postaci.
+2. **Kogo można zakłócić.** Kogoś, kto jest na wyprawie trwającej co najmniej godzinę i ma do jej końca minutę lub więcej. Nie swoją postać, nie kogoś z własnej gildii i nie kogoś, z kim jest blokada na czacie. Od 50. poziomu prawie każdy ma znajomych, więc bez nich lista byłaby pusta. Wyprawa echa za Bramę to nie eksploracja: nie można jej zakłócić ani nią atakować.
 3. **Limity.** Trzy Najazdy dziennie, najwyżej trzy zakłócone wyprawy dziennie, jeden Najeźdźca na wyprawę, z tą samą postacią raz dziennie. Po przegranej obronie jest 48 godzin na jeden rewanż poza limitami, a na rewanż nie ma już rewanżu, bo inaczej dwie postacie zbierałyby Odłamki bez końca.
 4. **Siła strony** (`sidePower`, `explorerPower`). Liczy się Moc każdego, kto stoi w ostatniej walce, mniejsza o ubytek HP. Trzech o tej samej Mocy jest wartych dwa i pół raza tyle co jeden, a nie trzy razy, bo padają po kolei. Wyższy poziom daje Najeźdźcy trochę więcej, niż pokazuje sama Moc. Serwer zapisuje siłę wyprawy, gdy ona wyrusza, więc lista niczego nie przelicza.
 5. **Kara Najeźdźcy** zabiera silniejszemu część HP i siły ciosów, tak że zostaje mu niewielka przewaga. Kto nie jest silniejszy, walczy bez kary. Wyprawy, w której kara musiałaby przekroczyć 60%, i takiej, z którą Najeźdźca nie ma szans, nie ma na jego liście.
@@ -22611,12 +22617,17 @@ Rozstrzygnięte przy budowie:
 9. **Przerwać zakłóconej wyprawy nie można**, bo wybór celu i czas Najeźdźcy poszłyby na nic. „Przewiń” działa.
 10. **Skrzynia Szczeliny** za wygraną obronę: złoto trzech godzin wyprawy, pięć materiałów z miejsca wyprawy, najwyżej legendarne, i jedna szansa na dwadzieścia na legendarny przedmiot dla klasy. Im silniejszy rywal, tym więcej wszystkiego, więc na słabszych się nie zarabia. Obrona daje dwa razy więcej Odłamków niż Najazd.
 11. **Honor** dostaje się za wygrane Najazdy i obrony i się go nie traci. Daje rangi: Wędrowiec, Zwiadowca, Harcownik, Pogromca, Władca Szczeliny. Droższe nagrody chcą też Honoru, ale dostaje się go tyle, że nigdy nie czeka się na niego dłużej niż na Odłamki.
-12. **Miesiąc gry** (`node tools/invasions-sim.mjs season`, na liczbie graczy ze spisu z 21.12.2026). Gracz atakuje mniej więcej dwa razy w dniu gry i tyle samo razy się broni. Tytuł ma po niespełna tygodniu, ramkę po dwóch, aurę po czterech, a wierzchowca po ośmiu, a gdy Szczelinę otworzy mniej graczy, po dziewięciu do piętnastu. Najsłabsza ćwiartka graczy zbiera tyle samo Odłamków, bo częściej się broni.
+12. **Miesiąc gry** (`node tools/invasions-sim.mjs season`, na liczbie graczy ze spisu z 21.12.2026). Gracz atakuje mniej więcej dwa razy w dniu gry i tyle samo razy się broni. Tytuł ma po niespełna tygodniu, ramkę po dwóch, aurę po czterech. Rumak kosztuje 1200 Odłamków Szczeliny: kto gra prawie codziennie, zbiera je przez 12 tygodni, a gdy Szczelinę otworzy mniej graczy, przez 13 do 15. Przeciętny gracz zbiera je przez 16. Próg 500 Honoru każdy ma dużo wcześniej, po czterech albo pięciu tygodniach, więc nigdy na niego nie czeka. Najsłabsza ćwiartka graczy zbiera tyle samo Odłamków, bo częściej się broni.
 13. **Największe ryzyko: pusta lista.** W modelu przy czterech do sześciu zajrzeniach na dziesięć ktoś jest w zasięgu, a przy pozostałych nikogo nie ma. Szerszy przedział poziomów (±40 albo ±50%) nic tu nie zmienia, bo wypraw brakuje nie przez poziomy, tylko dlatego, że inni już je zakłócili. Pomogło podniesienie dziennego limitu zakłóconych wypraw z dwóch do trzech: pustych spojrzeń jest 45 zamiast 58 na sto.
-14. **Baza.** Ekran Najazdów pyta ją dwa razy po kolei, raport wyprawy ani razu więcej niż dotąd. Ostatnie walki rozstrzyga zadanie serwera co minutę, a wcześniej ten, kto pierwszy spojrzy: raport albo moduł. Walki i wyniki zostają 14 dni.
+14. **Baza.** Ekran Najazdów pyta ją dwa razy po kolei, raport wyprawy ani razu więcej niż dotąd. Ostatnie walki rozstrzyga zadanie serwera co minutę, a wcześniej ten, kto pierwszy spojrzy: raport albo moduł. Walki i wyniki zostają 14 dni. Zapis jednej ostatniej walki to średnio 26 kB, a z echami do 167 kB, więc leży spakowany tak jak walki Oblężenia: średnio 5 kB, najwyżej 22. Kropkę modułu postać dostaje razem z resztą swoich danych, więc żadne wczytanie nie pyta przez Najazdy bazy ani razu więcej (`test/one-question.test.js`).
 15. **Powiadomienia:** Najeźdźca dowiaduje się, jak poszło, a broniący się zamiast zwykłego „Koniec wyprawy”. Między 23 a 7 nie ma ich wcale.
 16. **Ekrany** wyglądają jak skondensowana Eksploracja: jedna karta ze sceną, kwadraty, reszta w okienkach. Zasady to osiem wierszy z ikoną, nazwą i jednym zdaniem. Kto ogląda ostatnią walkę, widzi siebie na dole, jak na Arenie.
 17. **FAQ** ma dwa pytania o Najazdy (`switch: "invasions"`), które pokażą się razem z modułem.
-18. **Grafika** z PixelLab: scena Szczeliny, kwadrat w Walce, Odłamek Szczeliny i odznaka Honoru. Ramka, aura i wierzchowiec będą rysowane dopiero po przyjęciu ekranów, a do tego czasu są w sklepiku z napisem „Wkrótce”.
-19. **Zanim flaga się włączy:** wpis w „Co nowego?”, ewentualna kwestia narratora (polski tekst zatwierdza autor) i rysunki trzech nagród.
-20. **Testy:** `test/invasions.test.js` (silnik, trasy, zadanie co minutę, powiadomienia), `test/invasions-page.test.js` (ekrany), liczby w FAQ `test/faq.test.js`.
+18. **Grafika** z PixelLab: scena Szczeliny, kwadrat w Walce, Odłamek Szczeliny, odznaka Honoru i trzy nagrody. Ramka, aura i rumak są w `data/cosmetics.json` (`event` i `switch: "invasions"`): Sklep Systemu ich nie sprzedaje, a zakłada się je tak samo jak rzeczy z niego.
+   - **Ramka Szczeliny:** co pięć sekund światło spływa od oka przez pęknięcia, a kryształy w rogach błyskają (`effect.kind: "rift"`; co świeci, mówi osobny obrazek `frame-rift-light.png`).
+   - **Aura Szczeliny:** sześć kryształów krąży wokół postaci, za nią i przed nią, nigdy przed twarzą (`sparks: "shards"`, `riftRing` w `src/client/cosmetics.js`). Ruszają się tylko przesunięciem i przezroczystością, więc telefon niczego nie rysuje od nowa.
+   - **Rumak ze Szczeliny:** chód z przyjętego rysunku układa `tools/rift-rig.py` na krokach Rumaka: grzywa i ogon płoną, przez pęknięcia biegnie światło, a pod każdym stawianym kopytem otwiera się mała Szczelina. 72 klatki po 24 na sekundę, trzy kroki, bez luźnych pikseli. Nic wokół niego nie lata, więc nie zderza się z żadną z jedenastu aur. Do pobrania 147 kB, w pamięci 4,1 MB, mniej niż Bies.
+   - **W oknie nagrody** ramkę i aurę widać na własnej postaci, a rumak idzie pod nią drogą.
+19. **Oba widoki Eksploracji** (3448). Wyprawa w drodze, odmowa jej przerwania, raport z Najeźdźcą, okno z wynikiem i odtworzenie walki działają w widoku podstawowym i alternatywnym, także w trybie uproszczonym. Raport w widoku alternatywnym otwierał się lekko przewinięty, żeby pokazać zakładkę najważniejszej walki: teraz przewija się sam pasek zakładek.
+20. **Do włączenia flagi:** wpis w „Co nowego?” z obrazkiem `art/invasions/rift` i ewentualnie dwie kwestie narratora, których polski tekst zatwierdza autor.
+21. **Testy:** `test/invasions.test.js` (silnik, trasy, zadanie co minutę, powiadomienia), `test/invasions-page.test.js` (ekrany), liczby w FAQ `test/faq.test.js`.
