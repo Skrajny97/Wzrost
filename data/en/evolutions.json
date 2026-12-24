@@ -18,10 +18,10 @@
       "nameFemale": "Gladiator",
       "strong": "Does best when there are many enemies.",
       "weak": "Does worse against great bosses.",
-      "style": { "text": "Thanks to your speed and dodge, a duel with you is hard to win. You hit harder with every enemy you defeat, but in the Expedition Gate only one boss waits, so it does not help you there." },
+      "style": { "text": "You hit harder with every enemy you defeat, so the more enemies, the better for you. In the Expedition Gate only one boss waits, so it does not help you there." },
       "trait": {
         "name": "Spectacle",
-        "text": "Every enemy defeated gives +5% damage until the end of the fight, up to +25%.",
+        "text": "Every enemy defeated gives +10% damage until the end of the fight, up to +40%.",
         "brief": "Hits harder with each enemy it defeats, until the end of the fight."
       }
     },
@@ -66,10 +66,10 @@
       "nameFemale": "Huntress",
       "strong": "Stops a dangerous enemy and hunts beasts and birds well.",
       "weak": "Deals less damage.",
-      "style": { "text": "You hurt beasts and birds more than anyone else does, and on explorations you meet them often. There are none in the Arena, and few among the Gate's bosses." },
+      "style": { "text": "You gather more materials from defeated creatures than anyone else, and you hurt beasts and birds far more than the rest. There are none of them in the Arena, and few among the Gate's bosses." },
       "trait": {
         "name": "Tracker",
-        "text": "+10% damage against beasts and birds, and 10% more materials from creatures.",
+        "text": "+35% damage against beasts and birds, and 10% more materials from creatures.",
         "brief": "Hits beasts and birds harder and gets more materials from creatures."
       }
     },
@@ -137,7 +137,7 @@
       "nameFemale": "Priestess",
       "strong": "Strengthens the party from the start and heals it with song.",
       "weak": "Deals less damage.",
-      "style": { "text": "You heal and strengthen everyone who fights beside you. In the Solo Tower and against Gate bosses you stand without a party, so there is no one to help." },
+      "style": { "text": "You heal and strengthen everyone who fights beside you. Against Gate bosses you stand without a party, so there is no one to help." },
       "trait": {
         "name": "Anointing",
         "text": "Blessing's bonuses are 25% greater and are split less thinly in a party. The skill's card already counts it.",
@@ -188,7 +188,7 @@
       "weak": "Does worse against many enemies at once.",
       "trait": {
         "name": "Frenzy",
-        "text": "The less HP, the more damage: up to +50% at 10% HP. Below 30% HP the character heals by 5% of the damage dealt.",
+        "text": "The less HP, the more damage: up to +50% at 10% HP. Below 30% HP the character heals by 20% of the damage dealt.",
         "brief": "The less HP it has, the harder it hits; in danger it heals from its blows."
       }
     },
@@ -200,7 +200,7 @@
       "weak": "Does worse against great bosses.",
       "trait": {
         "name": "Ovation",
-        "text": "Every enemy defeated gives +8% damage until the end of the fight, up to +40%, and heals 5% of max HP.",
+        "text": "Every enemy defeated gives +13% damage until the end of the fight, up to +55%, and heals 8% of max HP.",
         "brief": "Hits harder and heals wounds with each enemy it defeats."
       }
     },
@@ -247,7 +247,7 @@
       "weak": "Does worse in short fights.",
       "trait": {
         "name": "Lord of the Wilds",
-        "text": "+20% damage against beasts and birds, and 20% more materials from creatures.",
+        "text": "+50% damage against beasts and birds, and 20% more materials from creatures.",
         "brief": "Hits beasts and birds even harder and gets more materials from creatures."
       }
     },
@@ -369,7 +369,7 @@
       "weak": "Neither protects nor supports the party.",
       "trait": {
         "name": "Boundless Frenzy",
-        "text": "The less HP, the more damage, up to +70% at 10% HP; below 30% HP heals by 8% of the damage dealt.",
+        "text": "The less HP, the more damage, up to +70% at 50% HP; below 30% HP heals by 20% of the damage dealt.",
         "brief": "Hits even harder the less HP it has, and in danger heals from its blows."
       }
     },
@@ -380,7 +380,7 @@
       "weak": "Does worse against great bosses.",
       "trait": {
         "name": "Glory",
-        "text": "+10% damage for every enemy defeated, up to +60%, and 8% of max HP back.",
+        "text": "+16% damage for every enemy defeated, up to +75%, and 11% of max HP back.",
         "brief": "Hits even harder and heals wounds with each enemy it defeats."
       }
     },
@@ -427,7 +427,7 @@
       "weak": "Takes longer to defeat many enemies at once.",
       "trait": {
         "name": "Law of the Wilds",
-        "text": "+30% damage against beasts and birds, and 30% more materials from creatures.",
+        "text": "+65% damage against beasts and birds, and 30% more materials from creatures.",
         "brief": "Hits beasts and birds much harder and gets far more materials from creatures."
       }
     },
@@ -551,7 +551,7 @@
       "weak": "Hits hardest only when its HP is low.",
       "trait": {
         "name": "Bottomless Wrath",
-        "text": "The less HP, the more damage, up to +100% at 10% HP; below 40% HP heals by 12% of the damage dealt. Every plain blow also hits the enemy standing behind the target, for 40% damage.",
+        "text": "The less HP, the more damage, up to +100% at 50% HP; below 40% HP heals by 20% of the damage dealt. Every plain blow also hits the enemy standing behind the target, for 40% damage.",
         "brief": "The less HP it has, the harder it hits; plain blows also hit the enemy behind."
       }
     },
@@ -563,7 +563,7 @@
       "weak": "Does worse in a long fight with a great boss.",
       "trait": {
         "name": "Eternal Glory",
-        "text": "+12% damage for every defeated enemy, up to +72%, and 12% of max HP back. Once a fight survives a deadly blow with 1 HP and at once returns to 30% of max HP.",
+        "text": "+19% damage for every defeated enemy, up to +90%, and 15% of max HP back. Once a fight survives a deadly blow with 1 HP and at once returns to 30% of max HP.",
         "brief": "Hits harder and heals with each enemy it defeats; once a fight it escapes death."
       }
     },
@@ -611,7 +611,7 @@
       "weak": "Deals less damage without its summons.",
       "trait": {
         "name": "Law of the Herd",
-        "text": "+40% damage against beasts, birds and snakes and 40% more materials from creatures. Two summons at once, each dealing 30% more damage.",
+        "text": "+80% damage against beasts, birds and snakes and 40% more materials from creatures. Two summons at once, each dealing 30% more damage.",
         "brief": "Can have two summons at once and hits beasts, birds and snakes harder."
       }
     },
@@ -737,7 +737,7 @@
       "weak": "Neither protects nor supports the party.",
       "trait": {
         "name": "Volcanic Wrath",
-        "text": "The less HP, the more damage, up to +130% at 10% HP, and the more healing from the damage dealt, up to 25% at 10% HP. Every plain blow also hits the enemy standing behind the target, for 50% damage. Once a fight a deadly blow leaves the character with 1 HP, and for the next 3 turns nothing fells or stops them.",
+        "text": "The less HP, the more damage, up to +130% at 50% HP, and the more healing from the damage dealt, up to 25% at 50% HP. Every plain blow also hits the enemy standing behind the target, for 50% damage. Once a fight a deadly blow leaves the character with 1 HP, and for the next 3 turns nothing fells or stops them.",
         "brief": "The less HP, the harder it hits and the more it heals; once a fight it escapes death."
       }
     },
@@ -749,7 +749,7 @@
       "weak": "Does worse against great bosses.",
       "trait": {
         "name": "Divine Glory",
-        "text": "+15% damage for every defeated enemy, up to +90%, and 15% of max HP back, for the whole party. Once a fight survives a deadly blow with 1 HP and at once returns to 35% of max HP.",
+        "text": "+22% damage for every defeated enemy, up to +110%, and 18% of max HP back, for the whole party. Once a fight survives a deadly blow with 1 HP and at once returns to 35% of max HP.",
         "brief": "Strengthens and heals the party as enemies fall; once a fight it escapes death."
       }
     },
@@ -796,7 +796,7 @@
       "weak": "Weakens when the pack and the aurochs fall.",
       "trait": {
         "name": "Law of the Hunt",
-        "text": "The whole party deals 50% more damage to beasts, birds and snakes, and creatures leave 50% more materials. Up to four summons at once, and each deals 40% more damage.",
+        "text": "The whole party deals 100% more damage to beasts, birds and snakes, and creatures leave 50% more materials. Up to four summons at once, and each deals 40% more damage.",
         "brief": "Has up to four summons; the party hits beasts, birds and snakes harder."
       }
     },

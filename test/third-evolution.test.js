@@ -201,7 +201,7 @@ describe('the third evolution in the engine', () => {
     // The form's trait in fights.
     const { character, equipped } = typicalCharacter('warrior', 160, content);
     const unit = playerCombatant({ character: { ...character, classLevel: 210, skills: taken.skills, evolution: 'horde-slayer' }, equipped, name: 'Pogromca' }, content);
-    assert.deepEqual([unit.feat.kind, unit.feat.damage, unit.feat.at, unit.feat.lifesteal, unit.feat.lifestealBelow], ['fury', 0.7, 0.1, 0.08, 0.3]);
+    assert.deepEqual([unit.feat.kind, unit.feat.damage, unit.feat.at, unit.feat.lifesteal, unit.feat.lifestealBelow], ['fury', 0.7, 0.5, 0.2, 0.3]);
   });
 
   test('the stats grow by the class to 50, each form over its span and the third form from 201, HP and mana too', () => {
@@ -501,7 +501,7 @@ describe('the third forms in fights', () => {
   test('Prawo puszczy strikes beasts and birds harder; Przewodnik watahy\'s white wolf howls for the party; Szpon orła blinds the foe with the fewest HP', () => {
     const lord = form('wild-lord', { only: [] });
     const firstOn = (unit, monsterId) => blowsOf(fight(`prawo:${monsterId}`, [unit], [sturdy(monsterId, 'e0')]), 'a0')[0].damage;
-    near(firstOn(lord, 'boar') / firstOn(withFeat(lord, 'damage', 0), 'boar'), 1.3, 0.02, 'Prawo puszczy on a beast');
+    near(firstOn(lord, 'boar') / firstOn(withFeat(lord, 'damage', 0), 'boar'), 1 + content.evolutionsById['wild-lord'].trait.params.damage, 0.02, 'Prawo puszczy on a beast');
     near(firstOn(lord, 'spider') / firstOn(withFeat(lord, 'damage', 0), 'spider'), 1, 0.001, 'Prawo puszczy on a spider');
     const leader = form('wild-lord', { only: ['pack-leader'] });
     const howled = fight('wataha', [leader], [sturdy('spider', 'e0')]);
@@ -674,8 +674,10 @@ describe('the third forms in fights', () => {
   });
 
   test('Cudowne ocalenie raises a fallen member of the party once; Cudowne uzdrowienie heals the party and takes every effect off; Święte światło heals the party', () => {
+    // The friend's blows give no HP back here (Szał bez granic below 30%), or
+    // it would never fall.
     const rescued = many(8, 'ocalenie', (seed) =>
-      fight(seed, [form('saint', { only: [], position: 'back' }), form('horde-slayer', { only: [], id: 'a1', hpShare: 0.01, position: 'front' })], [sturdy('boar', 'e0'), sturdy('wolf', 'e1')]),
+      fight(seed, [form('saint', { only: [], position: 'back' }), withFeat(form('horde-slayer', { only: [], id: 'a1', hpShare: 0.01, position: 'front' }), 'lifesteal', 0)], [sturdy('boar', 'e0'), sturdy('wolf', 'e1')]),
     ).find((result) => result.events.some((event) => event.kind === 'heal' && event.target === 'a1' && /wstaje z \d+ HP/.test(event.text)));
     assert.ok(rescued, 'a rescue');
     const raised = rescued.events.filter((event) => event.kind === 'heal' && /wstaje z \d+ HP/.test(event.text));

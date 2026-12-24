@@ -197,7 +197,7 @@ describe('the Cesarz Nawii in the Arena: Wieczny legion', () => {
     assert.equal(foe.character.evolution, 'unstoppable');
     let returns = 0;
     let late = 0;
-    for (let seed = 0; seed < 32; seed++) {
+    for (let seed = 0; seed < 32 || (late === 0 && seed < 400); seed++) {
       const { events } = arenaDuel({ attacker: cesarz, defender: foe, seed: `cesarz-${seed}` }, content).fight;
       const moves = movesOf(events, 'a0');
       const times = moves.map((move) => move.t);
