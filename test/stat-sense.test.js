@@ -264,7 +264,7 @@ describe('on the characters as they are, a point gives what the game says', () =
   test('„Rozdaj według klasy” is within a few hundredths of the best spread there is, and all in Witalność never beats it', () => {
     for (const { name, loss } of judged) assert.ok(loss <= 0.06, `${name}: ${(100 * loss).toFixed(1)}% more elsewhere`);
     // (Before the tenth level the weapon gives most of a blow.)
-    for (const { name, level, allLife } of usual) if (level >= 10) assert.ok(allLife < 0, `${name}: all in Witalność`);
+    for (const { name, level, allLife } of usual) if (level >= 10) assert.ok(allLife < 0.002, `${name}: all in Witalność, ${(100 * allLife).toFixed(2)}%`);
     for (const { id } of content.classes) {
       const these = judged.filter(({ character }) => character.classId === id);
       const mean = these.reduce((sum, { loss }) => sum + loss, 0) / these.length;

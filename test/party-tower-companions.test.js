@@ -38,11 +38,13 @@ describe('the Wieża Drużyn\'s rules in the data', () => {
     const partner = { character: newCharacter('cleric', { level: 60, classLevel: 50 }), equipped: [], name: 'Druh' };
     const ways = [{ companions: [companion('c1', 'Bratomir')] }, { companions: [companion('c1', 'Bratomir'), companion('c2', 'Dobrosław')] }, { partners: [partner], companions: [companion('c1', 'Bratomir')] }];
     for (const extra of ways) assert.equal(enemy(extra), expected(extra));
-    // The players first, then the companions, each by its Moc (the
-    // simplified mode's number) against the character's.
-    const own = gearPower(climber, [], content);
+    // The players first, then the companions, each by its Moc against the
+    // character's, by the numbers alone (`bare`: without what the skills of
+    // a class or a form add).
+    const bare = { bare: true };
+    const own = gearPower(climber, [], content, bare);
     const { shares } = towerHelp({ character: climber, equipped: [], partners: [partner], companions: [companion('c1', 'Bratomir')] }, content);
-    assert.deepEqual(shares, [Math.min(1, gearPower(partner.character, [], content) / own), Math.min(1, companionPower(companion('c1', 'Bratomir'), { level: 60, classLevel: 50 }, content) / own)]);
+    assert.deepEqual(shares, [Math.min(1, gearPower(partner.character, [], content, bare) / own), Math.min(1, companionPower(companion('c1', 'Bratomir'), { level: 60, classLevel: 50 }, content, null, bare) / own)]);
   });
 });
 
