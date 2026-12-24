@@ -1,0 +1,14 @@
+{
+  "id": "frame-rift",
+  "tool": "pixellab generate-image-v2",
+  "description": "a luxurious ornate portrait frame of polished black obsidian with thin silver edges, broken by a magical rift: jagged branching cracks run along all four borders and inside the cracks burns bright turquoise light with glowing violet edges, at the top center a larger open rift shaped like a long almond eye, glowing turquoise inside with a jagged violet rim, a cluster of sharp glowing violet crystal shards growing out of each of the four corners, a few small loose shards floating at the edges, the frame fills the whole image edge to edge, a large empty window in the middle for a portrait, seen flat from the front, pixel art user interface, symmetrical",
+  "style": "src/client/art/cosmetics/frame-gold.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.11564873578813341
+  },
+  "images": 4
+}
