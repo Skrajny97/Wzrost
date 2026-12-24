@@ -22644,5 +22644,9 @@ Rozstrzygnięte przy budowie:
    - **Rumak ze Szczeliny:** chód z przyjętego rysunku układa `tools/rift-rig.py` na krokach Rumaka: grzywa i ogon płoną, przez pęknięcia biegnie światło, a pod każdym stawianym kopytem otwiera się mała Szczelina. 72 klatki po 24 na sekundę, trzy kroki, bez luźnych pikseli. Nic wokół niego nie lata, więc nie zderza się z żadną z jedenastu aur. Do pobrania 147 kB, w pamięci 4,1 MB, mniej niż Bies, a w ruchu kosztuje tyle co Turoń i Bies.
    - **W oknie nagrody** ramkę i aurę widać na własnej postaci, a rumak idzie pod nią drogą.
 19. **Oba widoki Eksploracji** (3448). Wyprawa w drodze, odmowa jej przerwania, raport z Najeźdźcą, okno z wynikiem i odtworzenie walki działają w widoku podstawowym i alternatywnym, także w trybie uproszczonym. Raport w widoku alternatywnym otwierał się lekko przewinięty, żeby pokazać zakładkę najważniejszej walki: teraz przewija się sam pasek zakładek.
-20. **Do włączenia flagi:** wpis w „Co nowego?” z obrazkiem `art/invasions/rift` i ewentualnie dwie kwestie narratora, których polski tekst zatwierdza autor.
+20. **Kwestie narratora** (3456, autor przyjął obie 24.12.2026, drugą z własnym początkiem: „Na końcu wyprawy Najeźdźca toczy z Obrońcą ostatnią jego walkę.”). Każda przychodzi raz:
+   - pierwsza przy pierwszym wejściu w Najazdy, zanim postać wybierze, i wskazuje Szczelinę;
+   - druga zaraz po otwarciu Szczeliny i wskazuje kwadrat „Nagrody”.
+
+   Kto wybrał wcześniej, usłyszy je przy najbliższym wejściu, a przy zamkniętej Szczelinie tylko pierwszą, dopóki jej nie otworzy. „Pomiń objaśnienie” i „Pomijaj objaśnienia narratora” mijają obie naraz, a w Samouczkach mają własną część „Najazdy”, którą można objaśnić jeszcze raz. O tym, że moduł już widać i czy Szczelina jest otwarta, mówi narratorowi sama strona (`state.rift`). Nagrania w obu językach, głosem jak przy Leżu i Mapie, czekają na wybór autora. Do tego czasu kwestie są samym tekstem, bez `voice` w `data/tutorial.json`.
 21. **Testy:** `test/invasions.test.js` (silnik, trasy, zadanie co minutę, powiadomienia), `test/invasions-page.test.js` (ekrany), liczby w FAQ `test/faq.test.js`.

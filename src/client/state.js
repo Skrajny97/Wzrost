@@ -41,6 +41,10 @@ export const state = {
   // (invasions.js), or 'choice' before it has chosen whether its Szczelina is
   // open, for the dot of their square in the Walka.
   invasionNews: 0,
+  // The module of the Najazdy while its page shows it (invasions.js): whether
+  // the character's Szczelina is `open` (null before it has chosen), for the
+  // narrator's lines there (narrator.js).
+  rift: null,
   // How many achievements reached wait for their rewards (GET
   // /api/character, the Osiągnięcia's answers and their check,
   // achievements.js), for the dot on Postać and on its "Osiągnięcia"

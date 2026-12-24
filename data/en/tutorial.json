@@ -59,6 +59,11 @@
       "skipLabel": "Skip the explanation",
       "skippedText": "Explanation skipped. The Account Chest waits in the Camp tab."
     },
+    "invasions": {
+      "title": "Invasions",
+      "skipLabel": "Skip the explanation",
+      "skippedText": "Explanation skipped. Invasions wait in the Combat tab."
+    },
     "faint": {
       "title": "Defeat",
       "skipLabel": "Skip the explanation",
@@ -584,6 +589,16 @@
         "This chest is shared by all the characters on your account. An item put in by one character can be taken out by another."
       ],
       "voice": "audio/narration/en/account-chest.mp3"
+    },
+    "invasions-rift": {
+      "text": [
+        "The Rift leads into other players' explorations. Open it, and you can disrupt them… but they can disrupt yours."
+      ]
+    },
+    "invasions-last-fight": {
+      "text": [
+        "At the end of an exploration, the Invader faces the Defender in the Defender's last fight. Win, and you get Rift Shards, which buy things found nowhere else."
+      ]
     },
     "faint-first": {
       "text": [

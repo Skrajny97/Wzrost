@@ -1657,6 +1657,7 @@ async function openTutorialTests() {
       row(t('Przymierze'), t('Od 10. poziomu postaci, przy wejściu do Społeczności.'), repeatPartyTour, told && isUnlocked('party')),
       row(t('Trudna wyprawa'), t('Od 10. poziomu postaci, przy wejściu na miejsce wyprawy.'), repeatHardHuntTour, told && Boolean(state.character.hardHunt)),
       row(t('Skrzynia Konta'), t('Przy wejściu do Skrzyni Konta w obozie.'), repeatAccountChestTour, told),
+      state.content.invasions && row(t('Najazdy'), t('Od 25. poziomu postaci, przy wejściu w Najazdy i po otwarciu Szczeliny.'), repeatInvasionsTour, told && isUnlocked('arena')),
       row(t('Porażka'), t('Przy pierwszym raporcie z wyprawy zakończonej porażką.'), repeatFaintTour, told),
       row(t('Szczodre Gody'), t('W grudniu: powitanie i zimowe zadania, pierwsze zimowe zadanie i ostatnie okienko kalendarza.'), repeatWinterTour, told),
       state.content.winter?.newyear && row(t('Sylwester i Nowy Rok'), t('31 grudnia przed oknem Nieba życzeń i po północy.'), repeatNewYearTour, told),
@@ -2103,6 +2104,24 @@ async function repeatAccountChestTour() {
   try {
     await call('POST', '/api/test/account-chest-tour');
     forgetPart('account-chest');
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+// Test mode: the narrator's lines about the Najazdy from the start
+// (testing.js).
+async function repeatInvasionsTour() {
+  const sure = await confirmAction({
+    title: t('Najazdy od nowa?'),
+    text: t('Narrator powie o Szczelinie przy następnym wejściu w Najazdy.'),
+    confirmLabel: t('Od nowa'),
+  });
+  if (!sure) return;
+  closeSheet();
+  try {
+    await call('POST', '/api/test/invasions-tour');
+    forgetPart('invasions');
   } catch (error) {
     toast(error.message);
   }
