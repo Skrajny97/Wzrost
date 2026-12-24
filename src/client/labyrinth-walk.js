@@ -17,6 +17,15 @@
 // locked (#398, the author, 16.12.2026: „W Labiryncie Idź dalej sam miało
 // być po prostu zablokowane do 100 poziomu postaci”), so the careful walk
 // of 1492 A, which stopped before every guardian and deadly fight, is gone.
+//
+// „Co najpierw?” beside the button (the author, 24.12.2026, at a player's
+// proposal: „możliwość ustawiania priorytetu pod idź dalej sam w labiryncie
+// do zrobienia”; DECISIONS.md, "Labirynt: „Co najpierw?” pod „Idź dalej sam”"):
+// the kinds of rooms the player wants, the most wanted first (walk.order,
+// kept with the character). Of the ways to the level's guardian the party
+// takes the one with the fewest deadly fights, of those the one with the most
+// rooms of the first kind, then of the second and so on, and of those left
+// the safest; without an order, the safest way.
 
 // The weight of a room on the way by the danger of its fight against the
 // party as it is now (the server's roomDanger, 899 A): any number of easy
@@ -32,10 +41,10 @@ export const WALK_WEIGHTS = { easy: 1, even: 20, deadly: 400 };
 export const WHOLE_MOST = 120;
 
 /**
- * @typedef {{ type: string, links: number[], danger?: string | null, strong?: boolean }} WalkRoom
+ * @typedef {{ type: string, links: number[], danger?: string | null, strong?: boolean, spent?: boolean }} WalkRoom
  * @typedef {{ kind: string, choices?: { id: string }[], heal?: boolean, blessing?: boolean, prices?: { heal: number, blessing: number } }} WalkPending
  * @typedef {{ hp: number, maxHp: number }} WalkFighter
- * @typedef {{ whole?: boolean, blessings?: string[], healBelow?: number }} WalkRules
+ * @typedef {{ whole?: boolean, blessings?: string[], healBelow?: number, order?: string[] }} WalkRules
  * @typedef {{ map: WalkRoom[][], row: number, reachable: number[], over?: string | null | false, pending?: WalkPending | null, fighters?: WalkFighter[], walk?: WalkRules | null }} WalkView
  * @typedef {{ room: number } | { stop: 'over' | 'choice' | 'danger' }} WalkStep
  * @typedef {WalkStep | { blessing: string } | { buy: 'heal' | 'blessing' } | { leave: true }} WholeStep
@@ -45,7 +54,35 @@ export const WHOLE_MOST = 120;
  * @param {WalkRoom} room
  * @returns {number}
  */
-const weightOf = (room) => (room.strong ? Infinity : (/** @type {Record<string, number>} */ (WALK_WEIGHTS)[room.danger ?? ''] ?? 0));
+const weightOf = (room) => (/** @type {Record<string, number>} */ (WALK_WEIGHTS)[room.danger ?? ''] ?? 0);
+
+// The rooms that give nothing before the place of the defeat, once the
+// Labirynt started again (`spent`): nobody goes out of the way for them. An
+// elite there still gives its blessing.
+const EMPTY_WHEN_SPENT = ['treasure', 'fight'];
+
+// What a room adds to a way, compared from the first number on: a strong
+// room (never), a deadly fight, then one less for a room of the first kind
+// wanted, of the second and so on, and the weight of its fight.
+/**
+ * @param {WalkRoom} room
+ * @param {string[]} order
+ * @returns {number[]}
+ */
+function costOf(room, order) {
+  const given = !(room.spent && EMPTY_WHEN_SPENT.includes(room.type));
+  return [room.strong ? Infinity : 0, room.danger === 'deadly' ? 1 : 0, ...order.map((type) => (given && room.type === type ? -1 : 0)), weightOf(room)];
+}
+
+/**
+ * @param {number[]} one
+ * @param {number[]} other
+ * @returns {boolean}
+ */
+function cheaper(one, other) {
+  const at = one.findIndex((cost, index) => cost !== other[index]);
+  return at !== -1 && one[at] < other[at];
+}
 
 // The next room of „Idź dalej sam” from the Labirynt as the page has it:
 // `{ room }`, the room of the next row to enter, or `{ stop }`, why the
@@ -53,9 +90,10 @@ const weightOf = (room) => (room.strong ? Infinity : (/** @type {Record<string, 
 // blessing's choice or the merchant waits), "danger" (every way on goes
 // through a strong room). The way: the level's guardian when it is next;
 // else, of the rooms the party may enter, the one whose cheapest way to the
-// guardian's door weighs the least (WALK_WEIGHTS), a deadly fight too when
-// the safest way goes through one, the first on the board of those that
-// weigh the same.
+// guardian's door costs the least (costOf: the fewest deadly fights, the
+// most rooms of the player's „Co najpierw?”, the lightest fights), a deadly
+// fight too when every way goes through one, the first on the board of
+// those that cost the same.
 /**
  * @param {WalkView} view
  * @returns {WalkStep}
@@ -69,21 +107,26 @@ export function safestStep(view) {
   if (rows[next].some((room) => room.type === 'guardian')) {
     return { room: view.reachable.find((index) => rows[next][index]?.type === 'guardian') ?? view.reachable[0] };
   }
-  // The weight of the cheapest way from each room of a row to the guardian's
+  const order = view.walk?.order ?? [];
+  const noWay = [Infinity, 0, ...order.map(() => 0), 0];
+  // The cost of the cheapest way from each room of a row to the guardian's
   // door, from the row before the guardian's back to the next one.
   const last = rows.length - 2;
-  let ahead = rows[last].map(weightOf);
+  let ahead = rows[last].map((room) => costOf(room, order));
   for (let row = last - 1; row >= next; row -= 1) {
     const after = ahead;
-    ahead = rows[row].map((room) => weightOf(room) + Math.min(...room.links.map((link) => after[link] ?? Infinity)));
+    ahead = rows[row].map((room) => {
+      const on = room.links.map((link) => after[link] ?? noWay).reduce((best, cost) => (cheaper(cost, best) ? cost : best), noWay);
+      return costOf(room, order).map((cost, index) => cost + on[index]);
+    });
   }
-  /** @type {{ room: number, weight: number } | null} */
+  /** @type {{ room: number, cost: number[] } | null} */
   let best = null;
   for (const room of view.reachable) {
-    const weight = ahead[room] ?? Infinity;
-    if (!best || weight < best.weight) best = { room, weight };
+    const cost = ahead[room] ?? noWay;
+    if (!best || cheaper(cost, best.cost)) best = { room, cost };
   }
-  if (!best || !Number.isFinite(best.weight)) return { stop: 'danger' };
+  if (!best || !Number.isFinite(best.cost[0])) return { stop: 'danger' };
   return { room: best.room };
 }
 

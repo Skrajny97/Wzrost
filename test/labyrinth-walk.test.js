@@ -62,6 +62,41 @@ describe('„Idź dalej sam” in the Labirynt (1492 A)', () => {
     assert.deepEqual(safestStep(view(map, 0, [1, 2])), { room: 1 });
   });
 
+  test('„Co najpierw?”: the way with the most rooms of the first kind chosen, then of the second, then the safest (24.12.2026)', () => {
+    const ordered = (map, row, reachable, ...order) => safestStep(view(map, row, reachable, { walk: { order } }));
+    // Two elites the left way, a treasure and a spring the right one.
+    const map = [
+      [fight([0], 'easy'), fight([1], 'easy')],
+      [room('elite', [0], 'even'), room('treasure', [1])],
+      [room('elite', [0], 'even'), room('spring', [0])],
+      [fight([0], 'easy')],
+      guardianRow(),
+    ];
+    assert.deepEqual(safestStep(view(map, -1, [0, 1])), { room: 1 });
+    assert.deepEqual(ordered(map, -1, [0, 1], 'elite'), { room: 0 });
+    assert.deepEqual(ordered(map, -1, [0, 1], 'elite', 'treasure'), { room: 0 });
+    assert.deepEqual(ordered(map, -1, [0, 1], 'treasure', 'elite'), { room: 1 });
+    // Nothing of the kind on the way: the safest one.
+    assert.deepEqual(ordered(map, -1, [0, 1], 'merchant'), { room: 1 });
+    // As many of the first kind: the second decides.
+    const even = [[fight([0], 'easy'), fight([1], 'easy')], [room('elite', [0], 'even'), room('elite', [1], 'easy')], [room('altar', [0]), room('spring', [0])], guardianRow()];
+    assert.deepEqual(ordered(even, -1, [0, 1], 'elite'), { room: 1 });
+    assert.deepEqual(ordered(even, -1, [0, 1], 'elite', 'altar'), { room: 0 });
+  });
+
+  test('„Co najpierw?” leads into no deadly fight while there is another way, nor into a strong room, nor to what gives nothing any more', () => {
+    const ordered = (map, order) => safestStep(view(map, 0, [0, 1], { walk: { order } }));
+    const start = [fight([0, 1], 'easy')];
+    assert.deepEqual(ordered([start, [room('elite', [0], 'deadly'), fight([0], 'even')], guardianRow()], ['elite']), { room: 1 });
+    assert.deepEqual(ordered([start, [room('elite', [0], 'deadly'), fight([0], 'deadly')], guardianRow()], ['elite']), { room: 0 });
+    assert.deepEqual(ordered([start, [fight([0], 'easy', true), room('spring', [0])], guardianRow()], ['fight']), { room: 1 });
+    // Before the place of the defeat a treasure is empty; an elite still
+    // gives its blessing.
+    const spent = (one) => ({ ...one, spent: true });
+    assert.deepEqual(ordered([start, [room('spring', [0]), spent(room('treasure', [0]))], guardianRow()], ['treasure']), { room: 0 });
+    assert.deepEqual(ordered([start, [room('spring', [0]), spent(room('elite', [0], 'even'))], guardianRow()], ['elite']), { room: 1 });
+  });
+
   test('stops at a choice waiting and after the day is over', () => {
     const map = [[fight([0], 'easy')], [fight([0], 'easy')], guardianRow()];
     assert.deepEqual(safestStep(view(map, 0, [0], { pending: { kind: 'blessing' } })), { stop: 'choice' });

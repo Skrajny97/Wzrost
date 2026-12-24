@@ -30,7 +30,11 @@ describe('what the screens of the points tell (engine)', () => {
     const { main, mainQuick, texts } = content.statPoints;
     assert.equal(statSentence('strength', counted('warrior', 50, 40), content), main);
     assert.equal(statSentence('dexterity', counted('archer', 50, 40), content), mainQuick);
-    assert.equal(statSentence('strength', counted('mage', 50, 40), content), texts.strength.side);
+    // A side one names the main one, which strengthens the same more (the
+    // author, 24.12.2026).
+    assert.equal(statSentence('strength', counted('mage', 50, 40), content), texts.strength.side.replace('{main}', 'Intelekt'));
+    assert.equal(statSentence('intellect', counted('warrior', 50, 40), content), texts.intellect.side.replace('{main}', 'Siła'));
+    for (const text of [texts.strength.side, texts.intellect.side]) assert.ok(text.includes('{main}'), text);
     assert.equal(statSentence('endurance', counted('warrior', 50, 40), content), texts.endurance.own);
     assert.equal(statSentence('endurance', counted('mage', 50, 40), content), texts.endurance.side);
     // Mądrość gives each class something else, and the summons of a Druid

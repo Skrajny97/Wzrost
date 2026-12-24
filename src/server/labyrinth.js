@@ -59,7 +59,7 @@ import { say } from '../engine/text.js';
 import { atomically, sameVersion } from './atomic.js';
 import { featGains } from './achievements.js';
 import { cardsDropFor, cardSummary, cardUpserts, droppedCards, droppedEffect, dropsOf, effectChance, effectFoundLine, effectUpserts, packGains, packViews } from './cards.js';
-import { characterView, coreOf, engineCharacter, equippedItems, loadPlayer, questsNow, requirePlayer, trophiesFor, trophiesWon } from './characters.js';
+import { characterView, coreOf, engineCharacter, equippedItems, loadPlayer, prefsOf, questsNow, requirePlayer, trophiesFor, trophiesWon } from './characters.js';
 import { content } from './content.js';
 import { artifactData } from './core.js';
 import { toHex } from './encoding.js';
@@ -124,16 +124,21 @@ const blessingView = (id) => {
   return blessing ? { id, name: blessing.name, text: blessing.text } : null;
 };
 
+// The rooms „Co najpierw?” may put first: all but the guardian, at the end of
+// every way; and those the character's player chose, the most wanted first.
+const orderedRooms = () => rules().rooms.map((room) => room.id).filter((id) => id !== 'guardian');
+const walkOrder = (row) => (prefsOf(row).labyrinthOrder ?? []).filter((id) => orderedRooms().includes(id));
+
 // „Idź dalej sam” as the page needs it (labyrinth-walk.js): whether it works,
 // through the whole Labirynt, from the character's level walk.wholeFrom
 // (#391, the author, 16.12.2026; locked below it, #398), the blessings it
 // takes first, best first, without the companions' own when no companion
-// goes, and the share of the maximum HP below which it buys the merchant's
-// healing.
-function walkRules(level, companions) {
+// goes, the share of the maximum HP below which it buys the merchant's
+// healing, and the rooms the player wants first (`order`, setLabyrinthOrder).
+function walkRules(row, level, companions) {
   const walk = rules().walk;
   const forParty = (id) => companions.length > 0 || blessingRules(id, content())?.target !== 'companions';
-  return { whole: level >= walk.wholeFrom, from: walk.wholeFrom, blessings: walk.blessings.filter(forParty), healBelow: walk.healBelow };
+  return { whole: level >= walk.wholeFrom, from: walk.wholeFrom, blessings: walk.blessings.filter(forParty), healBelow: walk.healBelow, order: walkOrder(row) };
 }
 
 // The creatures waiting in a room of the map for the character (the page
@@ -249,7 +254,7 @@ function labyrinthView(player, state, now, waiting = 0) {
     // After a fight lost: the tries left today to start again, for free.
     reset: state.over === 'fainted' ? { left: resetsLeft(state, content()) } : null,
     rooms: rules().rooms.map((room) => roomView(room.id)),
-    walk: walkRules(character.level, companions),
+    walk: walkRules(player.row, character.level, companions),
   };
 }
 
@@ -268,6 +273,22 @@ export async function getLabyrinth(context) {
   requireLabyrinth(player.row);
   const state = todayOf(player, context.now);
   return json({ labyrinth: labyrinthView(player, state, context.now, await waitingArtifacts(context.env.DB, player.row)) });
+}
+
+// POST /api/labyrinth/order {order}: „Co najpierw?” of „Idź dalej sam” (the
+// author, 24.12.2026, at a player's proposal), the kinds of rooms the party
+// goes out of its way for, the most wanted first; none, the safest way. Kept
+// with the character, so on every device, its other preferences as they are.
+export async function setLabyrinthOrder(context) {
+  const { player } = await requirePlayer(context);
+  requireLabyrinth(player.row);
+  const { order } = await readJson(context.request);
+  const known = orderedRooms();
+  if (!Array.isArray(order) || order.some((id) => !known.includes(id)) || new Set(order).size !== order.length) throw new ApiError(400, 'invalid_settings', 'Nieprawidłowe ustawienie.');
+  await context.env.DB.prepare("UPDATE characters SET prefs = json_set(CASE WHEN json_valid(prefs) THEN prefs ELSE '{}' END, '$.labyrinthOrder', json(?)) WHERE id = ?")
+    .bind(JSON.stringify(order), player.row.id)
+    .run();
+  return json({ order });
 }
 
 // The page after a change: the Labirynt and the character as saved.

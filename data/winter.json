@@ -94,6 +94,8 @@
     "scroll": "Zwój",
     "decorationGot": "{name} stanie w Twoim Obozie i zostanie w nim na zawsze.",
     "setGot": "Zimowy zestaw jest Twój: ramka Szron, tło Szczodre Gody i aura Śnieżyca czekają w Sklepie Systemu, gotowe do założenia.",
+    "refunded": "Część zestawu była już kupiona, więc oddajemy Ci {points}.",
+    "refundWaits": "Część zestawu masz już kupioną. Gdy odbierzesz wszystkie 24 okienka, oddamy Ci {points}.",
     "closed": "Kalendarz Szczodrych Godów czeka od 1 do 24 grudnia.",
     "alreadyTaken": "Dzisiejsze okienko jest już otwarte. Wróć jutro.",
     "changed": "Kalendarz zmienił się w międzyczasie. Spróbuj jeszcze raz.",

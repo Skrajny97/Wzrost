@@ -193,6 +193,51 @@ export function winterSaleBlock(today, id, owned, systemPoints, content, lowered
  */
 const stateOf = (stored) => (stored && typeof stored === 'object' && !Array.isArray(stored) ? /** @type {Record<string, any>} */ (stored) : {});
 
+// The state stored once the character bought the piece `id` of the winter
+// set in the calendar of `period`: what it paid, so that it comes back should
+// the last window give the set for nothing (winterRefund).
+/**
+ * @param {unknown} stored
+ * @param {string} period
+ * @param {string} id
+ * @param {number} price
+ */
+export function winterBoughtState(stored, period, id, price) {
+  const state = stateOf(stored);
+  const paid = state.bought?.period === period ? state.bought.paid : {};
+  return { ...state, bought: { period, paid: { ...paid, [id]: price } } };
+}
+
+// The Punkty Systemu that come back with the winter set: a character that
+// bought pieces of it and then took all the windows of the same calendar
+// would have got them for nothing (the author, 24.12.2026: „jeśli ktoś kupił
+// wcześniej Zimowy zestaw za Punkty Systemu a jednak był pełne 24 dni i
+// dostałby go za darmo to należy się tej osobie zwrot Punktów Systemu w
+// wartości oryginalnej”). `given`: the set's pieces of the window; of those
+// owned already, each at what was paid for it in this calendar. The first
+// calendar kept no price before 0.8.70: there a piece without one comes back
+// at its whole price, as almost all were bought before the discount of its
+// last day.
+const PRICES_UNKEPT = '2026-12';
+/**
+ * @param {unknown} stored
+ * @param {WinterToday} today
+ * @param {string[]} given
+ * @param {string[]} owned
+ * @param {Content} content
+ * @returns {{ points: number, items: { id: string, points: number }[] }}
+ */
+export function winterRefund(stored, today, given, owned, content) {
+  const { bought } = stateOf(stored);
+  const paid = bought?.period === today.period ? (bought.paid ?? {}) : {};
+  const { prices } = content.winter.calendar.sale;
+  const items = given
+    .filter((id) => owned.includes(id))
+    .map((id) => ({ id, points: paid[id] ?? (today.period === PRICES_UNKEPT ? (prices[id] ?? 0) : 0) }))
+    .filter((item) => item.points > 0);
+  return { points: items.reduce((sum, item) => sum + item.points, 0), items };
+}
+
 // The state stored once today's reward is taken: the day among those of
 // its period, with the rest kept (the day's winter quests, the camp's
 // decorations and the winter look; before 0.5.73 taking the day dropped the

@@ -198,7 +198,7 @@
       "screen": "stats",
       "switch": "stats",
       "question": "Co daje mocniejszy cios: broń czy statystyka?",
-      "answer": "Jedno i drugie. Na początku gry więcej daje broń, a z każdym poziomem coraz więcej statystyka, którą ta broń bije. Od 50. poziomu postaci zależy od niej około dwie trzecie ciosu, więc nowa broń podniesie obrażenia, ale punkty w głównej statystyce dadzą więcej.\n- Mieczem i toporem bijesz Siłą, sztyletem i łukiem Zręcznością, a kosturem i kropidłem Intelektem.\n- Niektóre ewolucje biją swoją bronią inną statystyką. Powie Ci o tym jej opis w Statystykach.\n- Siła wzmacnia zwykłe ciosy także tym klasom, które nią nie biją, a Intelekt ich umiejętności.\n- Magowi i Klerykowi mocniejsze ciosy daje też Mądrość, a każdej klasie Percepcja: szansę na trafienie krytyczne."
+      "answer": "Jedno i drugie. Na początku gry więcej daje broń, a z każdym poziomem coraz więcej statystyka, którą ta broń bije. Od 50. poziomu postaci zależy od niej około dwie trzecie ciosu, więc nowa broń podniesie obrażenia, ale punkty w głównej statystyce dadzą więcej.\n- Mieczem i toporem bijesz Siłą, sztyletem i łukiem Zręcznością, a kosturem i kropidłem Intelektem.\n- Niektóre ewolucje biją swoją bronią inną statystyką. Powie Ci o tym jej opis w Statystykach.\n- Ta sama główna statystyka najmocniej wzmacnia też umiejętności. Siła dodaje trochę do zwykłych ciosów także tym klasom, które nią nie biją, a Intelekt trochę do ich umiejętności.\n- Magowi i Klerykowi mocniejsze ciosy daje też Mądrość, a każdej klasie Percepcja: szansę na trafienie krytyczne."
     },
     {
       "id": "stat-reset",

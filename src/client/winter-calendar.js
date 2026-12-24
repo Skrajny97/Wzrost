@@ -138,6 +138,8 @@ function salePart(view) {
     { class: 'winter-sale', 'aria-labelledby': 'winter-sale-title' },
     h('h3', { class: 'winter-sale-title', id: 'winter-sale-title', text: words().sale }),
     h('p', { class: 'sheet-text', text: words().saleLead }),
+    // The points that come back with the last window for the pieces bought.
+    view.refund > 0 && h('p', { class: 'sheet-text winter-refund', text: t(words().refundWaits, { points: systemPoints(view.refund) }) }),
     h('ul', { class: 'winter-sale-items' }, sale.items.map(card)),
   );
 }
@@ -172,8 +174,13 @@ export const winterSettled = () => answered && (!calendar || calendar.taken || o
 export const winterLastDay = () => Boolean(calendar && calendar.today === calendar.days[calendar.days.length - 1].day);
 
 // What today's reward gave beyond the window's tick: a decoration for the
-// camp, or the winter set waiting in the Sklep Systemu.
-const noteOf = (reward) => (reward?.decoration ? t(words().decorationGot, { name: reward.decoration.name }) : reward?.cosmetics?.length && !reward.setLost ? words().setGot : null);
+// camp, or the winter set waiting in the Sklep Systemu, with the Punkty
+// Systemu back for its pieces bought before (the author, 24.12.2026).
+function noteOf(reward) {
+  if (reward?.decoration) return t(words().decorationGot, { name: reward.decoration.name });
+  if (!reward?.cosmetics?.length || reward.setLost) return null;
+  return reward.refund > 0 ? `${words().setGot} ${t(words().refunded, { points: systemPoints(reward.refund) })}` : words().setGot;
+}
 
 // The tab on the left edge, under the series of days' (1041): today's day
 // of the calendar, gold and glowing while its reward waits; hidden outside
