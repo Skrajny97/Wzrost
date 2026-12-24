@@ -1,0 +1,17 @@
+{
+  "id": "invasions-rift",
+  "payload": {
+    "text": "The Rift leads into other players' explorations. Open it, and you can disrupt them… but they can disrupt yours. The fire crackles softly. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 1
+    },
+    "language_code": "en"
+  },
+  "ending": " The fire crackles softly. [pauses]",
+  "files": [
+    "audio/drafts/narrationEn/invasions-rift-20261224T2013-0.mp3",
+    "audio/drafts/narrationEn/invasions-rift-20261224T2013-1.mp3"
+  ],
+  "credits": 292
+}

@@ -1,0 +1,17 @@
+{
+  "id": "invasions-last-fight",
+  "payload": {
+    "text": "At the end of an exploration, the Invader faces the Defender in the Defender's last fight. Win, and you get Rift Shards, which buy things found nowhere else. The fire crackles softly. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 1
+    },
+    "language_code": "en"
+  },
+  "ending": " The fire crackles softly. [pauses]",
+  "files": [
+    "audio/drafts/narrationEn/invasions-last-fight-20261224T2013-0.mp3",
+    "audio/drafts/narrationEn/invasions-last-fight-20261224T2013-1.mp3"
+  ],
+  "credits": 384
+}
