@@ -28,8 +28,8 @@
 // (`classes`). A place's line comes on the first look at its place once no
 // chapter waits, also to a character that was there before the line was
 // written: the Osada's places, the Gildia's page and tabs, the Warownia,
-// the Drużyna, the Kamień węgielny, the Trudna wyprawa, the Skrzynia Konta
-// and the report of a faint (the Zbieracz Systemu has no line since 0.2.26:
+// the Drużyna, the Kamień węgielny, the Trudna wyprawa, the Skrzynia Konta,
+// the Najazdy and the report of a faint (the Zbieracz Systemu has no line since 0.2.26:
 // the player finds him alone). With "Pomijaj objaśnienia
 // narratora" on in the settings (the account's) nothing is told: each line
 // due is passed with its part, as its "Pomiń" would pass it, and a part
@@ -394,6 +394,8 @@ const HERE = {
   'guild-gate': (content) => Boolean(content.guildGate) && !content.guildDen,
   'guild-den': (content) => Boolean(content.guildDen),
   'guild-map': (content) => Boolean(content.guildMap),
+  'invasions-rift': (content) => Boolean(content.invasions),
+  'invasions-last-fight': (content) => Boolean(content.invasions),
 };
 export const lineHere = (id) => HERE[id]?.(state.content) ?? true;
 
@@ -404,6 +406,13 @@ export const lineHere = (id) => HERE[id]?.(state.content) ?? true;
 const onGuildPage = (hash) => hash === '#/gildia' || hash.startsWith('#/gildia/');
 const inGuild = (read) => Boolean(state.character.guildTag) && quietDue(read);
 const guildTab = (tab) => (hash, read) => hash === `#/gildia/${tab}` && inGuild(read);
+
+// The Najazdy (3456, 24.12.2026), once their page shows the module, which
+// says so itself (invasions.js, state.rift): the first line on the first look
+// at it, before the character chooses, the other as soon as its Szczelina is
+// open. One that chose before the lines were written hears them on its next
+// look.
+const riftShown = (hash, read) => hash === '#/najazdy' && Boolean(state.rift) && quietDue(read);
 
 // The Drużyna (6.11.2026): on the first look at the Społeczność's board
 // (#372) from the level it opens at; while Szybkie Polowanie's line waits
@@ -783,6 +792,10 @@ const BEATS = {
   // Only once the chest opens (843: the padlock below its level); a closed
   // chest's screen has no "W skrzyni" to point at.
   'account-chest': { place: mark('account-chest'), when: (hash, read) => hash === '#/oboz/skrzynia-konta' && !state.character.chestLock && quietDue(read) },
+  // The Najazdy: the Szczelina's picture, and the square with what the
+  // Odłamki Szczeliny buy.
+  'invasions-rift': { place: mark('rift-scene'), when: riftShown },
+  'invasions-last-fight': { place: mark('rift-rewards'), when: (hash, read) => riftShown(hash, read) && state.rift.open === true },
   // At the top of the report, where it says what the faint took, a moment
   // after the report opens: the player sees it first.
   'faint-first': { place: mark('report-summary'), delay: 2500, when: (hash, read) => faintReport(hash) && quietDue(read) },

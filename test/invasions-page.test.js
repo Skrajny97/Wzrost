@@ -104,6 +104,22 @@ describe('the pages of Najazdy', () => {
     state.content.invasions = true;
   });
 
+  // The narrator's two lines (3456; narrator-places.test.js) come by what the
+  // page says of the module: its picture, on every one of its cards, and the
+  // rewards' square once the Szczelina is open.
+  test('the page tells the narrator of the module: before the choice, once the Szczelina is open, and when it is left', async () => {
+    const marks = (container) => container.find((one) => one.getAttribute('data-guide')).map((one) => one.getAttribute('data-guide'));
+    const container = await open(module({ open: null }));
+    assert.deepEqual([state.rift, marks(container)], [{ open: null }, ['rift-scene']]);
+    answers['/api/invasions/gate'] = { invasions: module(), text: texts.opened };
+    await press(container, texts.open);
+    assert.deepEqual([state.rift, marks(container)], [{ open: true }, ['rift-scene', 'rift-rewards']]);
+    mounted.stop();
+    assert.equal(state.rift, null);
+    await open(module({ open: false }));
+    assert.deepEqual(state.rift, { open: false });
+  });
+
   test('the first choice is free, and says what a change will cost', async () => {
     const container = await open(module({ open: null }));
     assert.match(container.textContent, /Otworzyć Szczelinę\?/);

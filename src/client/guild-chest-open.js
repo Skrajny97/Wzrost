@@ -4,13 +4,17 @@
 // the Podbój's holds (guild-conquest.js). The server has already given what
 // it held; here is the sheet with it under the open chest, its item and
 // materials to tap, and the opening over the sheet (gate-chest-fx.js), which
-// only shows it: a page closed in the middle of it loses nothing.
+// only shows it: a page closed in the middle of it loses nothing. A great
+// chest of the Mapa za Bramą of a round number (guild-map.js) has a card of
+// its own under it all: which one it was, the item it brought, the ornaments
+// and the title.
 
 import { goldArt } from './art.js';
 import { h } from './dom.js';
 import { formatNumber } from './format.js';
 import { fitGateChest, fxGateChest, gateChestPicture } from './gate-chest-fx.js';
 import { chestLoot, cosmeticSwatch } from './guild-loot.js';
+import { titleMark } from './guild-map-gifts.js';
 import { t } from './i18n.js';
 import { itemPower, simpleMode } from './power.js';
 import { openSheet } from './ui.js';
@@ -28,9 +32,9 @@ export function chestSpot(button) {
 
 /**
  * @param {{
- *   line: string, held: { gold: number, timePoints?: number, systemPoints?: number, item?: { id: number } | null, materials: Record<string, any>[], goods?: Record<string, any>[], more?: { id: number }[], gifts?: { id: string, kind: string, name: string }[] },
+ *   line: string, held: { gold: number, timePoints?: number, systemPoints?: number, item?: { id: number } | null, materials: Record<string, any>[], goods?: Record<string, any>[], more?: { id: number }[], gifts?: { id: string, kind: string, name: string }[], round?: { chests: number, item: number | null, titles: string[] } | null },
  *   character: Record<string, any>, empty?: string | null, chest?: import('./gate-chest-fx.js').ChestKind, quiet?: boolean, from?: { left: number, top: number, width: number, height: number } | null,
- *   words?: { opened: string, gold: string, notInBag: string, gift?: string },
+ *   words?: { opened: string, gold: string, notInBag: string, gift?: string, gifts?: Record<string, string>, round?: string, title?: string },
  * }} chest `line`: which chest it was; `held`: what the server says it held;
  * `character`: as it is with it; `empty`: what to say when it held nothing;
  * `chest`: which one it is drawn as; `quiet`: opened as quietly as an empty
@@ -51,6 +55,7 @@ export function openGuildChest({ line, held, character, empty = null, chest = 'd
   const more = (held.more ?? []).map((other) => character.bag.find((one) => one.id === other.id)).filter(Boolean);
   const loot = chestLoot({ ...held, item, more }, words.notInBag);
   const slots = [...loot.querySelectorAll('.slot')];
+  const round = held.round ? roundCard(held, character, words, { nameOf, powerOf }) : null;
   const nothing = !gold && slots.length === 0;
   const dusk = !document.querySelector('#sheet')?.open;
   const sheet = openSheet(
@@ -61,9 +66,8 @@ export function openGuildChest({ line, held, character, empty = null, chest = 'd
     name,
     item && powerOf(item),
     more.flatMap((one) => [nameOf(one), powerOf(one)]),
-    // The ornaments that came with it (the Mapa's great chests).
-    (held.gifts ?? []).map((gift) => h('p', { class: 'gate-gift' }, cosmeticSwatch(gift, 'gate-gift-art'), h('span', { text: filled(words.gift, { name: gift.name }) }))),
     nothing ? h('p', { text: empty }) : loot,
+    round?.card,
   );
   sheet.scrollTop = 0;
   const scale = fitGateChest(sheet, picture, chest);
@@ -80,5 +84,26 @@ export function openGuildChest({ line, held, character, empty = null, chest = 'd
     item,
     slots,
     label: words.opened,
+    round,
   });
+}
+
+// The card of a round number, and its parts for the opening: the item's slot
+// and name, and the lines of the ornaments and titles.
+function roundCard({ round, gifts = [] }, character, words, { nameOf, powerOf }) {
+  const item = round.item === null ? null : (character.bag.find((one) => one.id === round.item) ?? null);
+  const loot = item && chestLoot({ item, materials: [], goods: [] }, words.notInBag);
+  const name = item && nameOf(item);
+  const rows = [
+    ...gifts.map((gift) => h('p', { class: 'gate-gift' }, cosmeticSwatch(gift, 'gate-gift-art'), h('span', { text: filled(words.gifts?.[gift.kind] ?? words.gift, { name: gift.name }) }))),
+    ...round.titles.map((title) => h('p', { class: 'gate-gift' }, titleMark('gate-gift-art'), h('span', { text: filled(words.title, { title }) }))),
+  ];
+  const card = h(
+    'section',
+    { class: 'gate-round' },
+    h('h3', { class: 'gate-round-title', text: filled(words.round, { chests: round.chests }) }),
+    item && h('div', { class: 'gate-round-item' }, loot, h('div', { class: 'gate-round-words' }, name, powerOf(item))),
+    rows,
+  );
+  return { card, item, slot: loot?.querySelector('.slot') ?? null, name, rows };
 }

@@ -22971,6 +22971,38 @@ Autor przyjął ekrany (3424) i krainy (3425), z uwagą do słów: „Ale weź t
    - w trzech czwartych i więcej, gdy atakuje 95%, czyli tylu, ilu biło Bestię.
    Zwykle dzieje się to około 11:30, a nie rano. W Leżu jest jeden cel ataków zamiast dwóch, więc bliżej prawdy są dwa ostatnie przypadki. Boss niepokonany w swoim dniu czeka do końca tygodnia, więc gildia pokonuje średnio 5,6–6 z sześciu.
 
+## Mapa za Bramą: nagrody za kolejne wielkie skrzynie (24.12.2026)
+
+Autor: „Trzeba dodać więcej nagród po uzbieraniu jakiejś ilości wielkich skrzyń z bramy wypraw. Np. przy 3 otwartych skrzyniach niech będzie losowy legendarny przedmiot, przy 5 kolejny obok Aury Wypraw, przy 10 np. losowy mityczny przedmiot, później co 5 raz legendarny raz mityczny i przy 50 wielkich skrzyniach boski. Do tego więcej przedmiotów kosmetycznych by później się pojawiały przy kolejnych skrzyniach, np. jakiś chowaniec dedykowany pasujący do Bramy Wypraw, coś symbolizującego strażnika np. z mitów słowiańskich”.
+
+1. **Droga** (`data/guilds.json`, `map.gifts`; `greatGifts` i `greatRoad` w `src/engine/guild-map.js`). Liczą się wielkie skrzynie, które postać sama otworzyła, z każdej gildii, w której była. Nagroda przychodzi razem ze skrzynią, raz.
+   - 1.: tło „Za Bramą”. 3.: legendarny przedmiot. 5.: legendarny przedmiot i Aura Wypraw. Potem co 5 na zmianę: 10. mityczny i chowaniec Kamienny Strażnik, 15. legendarny, 20. mityczny i ramka „Wrota”, 25. legendarny i chowaniec Młody Simargł, 30. mityczny i Niedźwiedź Przewodnik, 35. legendarny, 40. mityczny i tło „Serce mapy”, 45. legendarny. 50.: boski przedmiot i tytuł „Strażnik Bramy” („Strażniczka Bramy”).
+   - Po pięćdziesiątej droga idzie dalej tym samym rytmem, a boski przedmiot wraca przy setnej. W danych jest reguła (`items.every`), a nie lista, więc nagrody nigdy się nie kończą.
+   - Gdy dojdzie kolejna ozdoba, kto ma już tyle skrzyń, dostanie ją z następną skrzynią, więc nikt nic nie traci.
+2. **Przedmiot** jest losowy dla klasy i poziomu postaci, tak jak ten z samej wielkiej skrzyni, ale z własnego ziarna (postać i numer skrzyni). Przy każdej próbie jest ten sam. Gdy w plecaku nie ma miejsca na oba przedmioty, skrzynia zostaje zamknięta i czeka jak dotąd, a gra mówi, że potrzeba miejsca na dwa.
+3. **Tytuł** to osiągnięcie `gate-warden` z grupy Gildia, bez nagrody. Przychodzi od razu, bez odbierania w Osiągnięciach, tak jak „Strażnik Sztandaru” z Kramu. Do pięćdziesiątej skrzyni osiągnięcie pokazuje postęp. Na liście stoi tylko tam, gdzie mapa jest włączona (`switch`).
+4. **Ile to daje.** Jedna wielka skrzynia w tygodniu, więc pięćdziesiąta wypada najwcześniej po roku. Przez te pięćdziesiąt tygodni przychodzi sześć legendarnych, cztery mityczne i jeden boski przedmiot. Legendarnych to niewiele obok tego, co gracz grający codziennie i tak dostaje z całej gry. Mitycznych na niskich poziomach przybywa wyraźnie: na 60. poziomie z reszty gry przychodzi mniej więcej jeden na pięć tygodni, a z tych nagród jeden na dwanaście. Od 150. poziomu to już tylko dodatek, około jednej dziesiątej. `tools/loot-flow.mjs --map` liczy je jako osobne źródło (`guild-map-gifts`), więc granice dla samych skrzyń mapy zostają, jakie były.
+5. **Okno „Łupy”.** U góry nagród stoi karta następnej: numer skrzyni, co w niej będzie i ile brakuje. Pod nią jest cała droga do pięćdziesiątej jako dwanaście małych kafelków, bez przewijania: ozdoba własnym obrazkiem, a losowy przedmiot jako zarys w kolorze rzadkości ze znakiem zapytania. Odebrane mają ptaszka, a stuknięty kafelek pokazuje swoją skrzynię na karcie. Po pięćdziesiątej stoi tam następny odcinek, od 55. do 100.
+6. **Otwieranie.** Gdy skrzynia ma okrągły numer, po zwykłym otwarciu przychodzi druga część: karta „To Twoja 10. wielka skrzynia!” spada na okno, przedmiot z niej ma własny moment tak samo jak ten ze skrzyni, a ozdoba i tytuł pojawiają się po kolei. Na małym telefonie okno samo podjeżdża wtedy do karty. Stuknięcie kończy wszystko od razu, a przy „Oszczędnych animacjach” karta po prostu tam stoi.
+7. **Dwa chowańce strażnicy** (3455, przyjęte 24.12.2026 razem z nazwami i opisami). Autor o Kamiennym Strażniku: „Daj pierwszego chowańca tego”, a o Młodym Simargle: „A jako drugiego Simargła w pozniejszym etapie”.
+   - **Kamienny Strażnik** (`stone-warden`): posążek o czterech twarzach, jak idol ze Zbrucza. Światło w jego oczach wędruje od twarzy do twarzy. Nogi idą równym krokiem z jego własnych póz, a reszta kamienia się nie rusza.
+   - **Młody Simargł** (`simargl-pup`): skrzydlate szczenię, kremowo-niebieskie, żeby nie mylić go ze stworem Simargłem. W chodzie głowa, skrzydła i znak są takie same w każdej klatce.
+   - Rysunki są z PixelLab, po cztery wersje. Ruch na portretach jest zrobiony ręcznie na przyjętych rysunkach, bo animacje z PixelLab zmieniały im uszy i twarze.
+8. **Ramka, tło i wierzchowiec** (3457–3459, przyjęte 24.12.2026 bez uwag). Ozdoby z tej drogi łączy turkusowy znak, dawna lunula z kropkami, i ciepłe światło latarni. Rysunki są z PixelLab, po cztery wersje, poprawione ręcznie.
+   - **Wrota** (`frame-gate`): kamienne odrzwia, żeby nie powtarzać drewnianych Słupów chramu. Słupy są węższe niż na rysunku, więc okno ma szerokość innych ramek. Nowy efekt `lanterns`: znaki na słupach zapalają się parami od progu w górę, a w każdej latarni żyje światło (`lights`).
+   - **Serce mapy** (`bg-heart`): drzwi z bliska, na całą szerokość obrazka, bo przy mniejszych światło ze szczeliny znikało za postacią.
+   - **Niedźwiedź Przewodnik** (`bear`): idzie jak Turoń i Bies, z jednego rysunku (`tools/walk-rig.py`, plan `BEAR`). Krok trwa 1,2 s, a raz w pętli niedźwiedź pochyla nos do drogi. Nic nie lata wokół niego, bo to miejsce aury (autor, 24.12.2026: „te kryształki co za nim latają będą kolidować z aurą, więc trzeba je wywalić”). Światło mają tylko latarnie przy siodle i znak na łopatce, który nigdy się nie wygina. Do pobrania 132 kB. Wszyscy jeźdźcy pasują bez zmian.
+9. **Testy:** `test/guild-map-api.test.js` (3., 5., 10., 15., 25., 50., 55. i 100. skrzynia, kilka stuknięć naraz, dwie skrzynie naraz, brak miejsca w plecaku, ozdoba dodana później), `test/guild-map-page.test.js` i `test/gate-chest.test.js`.
+
+## Gildia: poprawianie ogłoszenia (24.12.2026, od 0.8.75)
+
+Pomysł gracza przysłany przez autora 24.12.2026: „Żeby można było edytować notkę gildii. Bo można tylko usunąć i dać nową”.
+
+1. **Kto.** Ogłoszenie zmienia ten, kto je napisał, dopóki jest liderem albo zastępcą. Cudzego nie zmieni nikt, bo stoi pod nim cudze imię. Zasady treści są te same co przy nowym (długość, linki, słowa zakryte gwiazdkami, wyciszenie).
+2. **Co się dzieje.** Ogłoszenie zostaje na swoim miejscu i ze swoją godziną, a obok widać „zmienione 21:11” (`chat_messages.edited_at`, migracja 0331). Kropka przy zakładce nie zapala się drugi raz: żeby wszyscy zajrzeli, pisze się nowe.
+3. **Moderacja.** Zgłoszonego ogłoszenia nie da się zmienić, dopóki moderacja nie zdecyduje, więc czyta ona dokładnie to, co zgłoszono. Usunąć je nadal można.
+4. **Ekran.** „Edytuj” stoi obok „Usuń”, a pole do pisania otwiera się w miejscu treści, także przy wcześniejszych ogłoszeniach. Test w `test/chat-guild-links.test.js`.
+
 ## Najazdy (22–24.12.2026, od 0.8.74, flaga INVASIONS)
 
 Autor (22.12.2026): „ktoś komuś zaburza wyprawę i musi z nim stoczyć walkę, ale to daje super nagrody, jeśli się wygra z Najeźdźcą”. Autor przyjął ekrany (3448–3451) i rysunki nagród (3452–3454) 24.12.2026. Flaga jest włączona od 0.8.74, w grze i na wersji testowej. Liczby i teksty są w `data/invasions.json`, zasady w `src/engine/invasions.js`, serwer w `src/server/invasions.js`, ekrany w `src/client/invasions.js`.
@@ -23015,5 +23047,9 @@ Rozstrzygnięte przy budowie:
    - **Rumak ze Szczeliny:** chód z przyjętego rysunku układa `tools/rift-rig.py` na krokach Rumaka: grzywa i ogon płoną, przez pęknięcia biegnie światło, a pod każdym stawianym kopytem otwiera się mała Szczelina. 72 klatki po 24 na sekundę, trzy kroki, bez luźnych pikseli. Nic wokół niego nie lata, więc nie zderza się z żadną z jedenastu aur. Do pobrania 147 kB, w pamięci 4,1 MB, mniej niż Bies, a w ruchu kosztuje tyle co Turoń i Bies.
    - **W oknie nagrody** ramkę i aurę widać na własnej postaci, a rumak idzie pod nią drogą.
 19. **Oba widoki Eksploracji** (3448). Wyprawa w drodze, odmowa jej przerwania, raport z Najeźdźcą, okno z wynikiem i odtworzenie walki działają w widoku podstawowym i alternatywnym, także w trybie uproszczonym. Raport w widoku alternatywnym otwierał się lekko przewinięty, żeby pokazać zakładkę najważniejszej walki: teraz przewija się sam pasek zakładek.
-20. **Do włączenia flagi:** wpis w „Co nowego?” z obrazkiem `art/invasions/rift` i ewentualnie dwie kwestie narratora, których polski tekst zatwierdza autor.
+20. **Kwestie narratora** (3456, autor przyjął obie 24.12.2026, drugą z własnym początkiem: „Na końcu wyprawy Najeźdźca toczy z Obrońcą ostatnią jego walkę.”). Każda przychodzi raz:
+   - pierwsza przy pierwszym wejściu w Najazdy, zanim postać wybierze, i wskazuje Szczelinę;
+   - druga zaraz po otwarciu Szczeliny i wskazuje kwadrat „Nagrody”.
+
+   Kto wybrał wcześniej, usłyszy je przy najbliższym wejściu, a przy zamkniętej Szczelinie tylko pierwszą, dopóki jej nie otworzy. „Pomiń objaśnienie” i „Pomijaj objaśnienia narratora” mijają obie naraz, a w Samouczkach mają własną część „Najazdy”, którą można objaśnić jeszcze raz. O tym, że moduł już widać i czy Szczelina jest otwarta, mówi narratorowi sama strona (`state.rift`). Nagrania w obu językach są głosem jak przy Leżu i Mapie: autor wybrał wszędzie drugie (3464 i 3465, 24.12.2026), a kwestie wchodzą razem z głosem w 0.8.75.
 21. **Testy:** `test/invasions.test.js` (silnik, trasy, zadanie co minutę, powiadomienia), `test/invasions-page.test.js` (ekrany), liczby w FAQ `test/faq.test.js`.

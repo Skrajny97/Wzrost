@@ -508,7 +508,7 @@
     }
   },
   "map": {
-    "$comment": "Mapa za Bramą: nowa Brama Wypraw (src/engine/guild-map.js; flaga GUILD_MAP; DECISIONS.md, „Leże Bestii i Mapa za Bramą”). Autor (23.12.2026): „ja myslalem o wyprawach po 5 członków poziomowo rozdzielanych takich jak normalna eksploracja albo coś porównywalnego”. seats, hours: miejsca w piątce i ile godzin trwa wyprawa. band: najwięcej poziomów klasy różnicy w jednym zakresie, a powyżej above więcej. size: most miejsc najwyżej na mapie; rows: miejsc na drodze przy tylu dniach przed niedzielą (od 0), w pełnym tygodniu co najmniej ostatnia liczba; tripsPerPlace wypraw na miejsce, żeby policzyć, czy starczy na dalsze; playing część członków, która siada danego dnia; left: ile miejsc zostaje w ostatniej, niepełnej piątce dnia (piątek na dzień jest wtedy (członkowie × playing + left) / seats, co najmniej jedna); tall: najwyżej tyle miejsc na jednej drodze, a gdy trzeba więcej, dróg przybywa. pace: ile piątek potrzebuje miejsce. Rzeczy dla gildii na jednej drodze zajmują jej zakresom road dni z tych przed niedzielą (jako część) i roads więcej za każdą kolejną drogę, a dalsze rzędy mają ich więcej (rows); chests to część wypraw, dla których jest druga skrzynia. Tak droga do Serca otwiera się w dużej gildii zwykle w piątek albo sobotę (test/guild-map.test.js). leaves: najpóźniejsza godzina wyjścia piątek w sobotę i niedzielę (weekend) oraz w niedzielę przed południem (noon). openFives: ile piątek jednego zakresu może naraz czekać. activeDays: kogo liczą zakresy, próby siły i czekanie na chętnych. fame: Sława gildii za otwarte miejsce i za wszystkie drzwi Serca razem. gifts: co postać dostaje obok zawartości z którą swoją wielką skrzynią z kolei (3389: „możemy wymyślić jakieś tło wypraw, aurę wypraw”; data/cosmetics.json). fights: walki wyprawy (road: stwory z okolicy, guard: strażnik miejsca), rest: część straconego HP wracająca po walce, blow: jaka część siły stworów idzie w ciosy (reszta w HP), groups: ile stworów na drodze przy tylu walczących, forFighters: ile razy silniejsze stwory przy tylu walczących. aims: jaka część piątek ma wygrywać w miejscu danego rzędu i przy drzwiach Serca, zanim cokolwiek osłabi strażników. measure: próba siły przy otwarciu miejsca: fives piątek z zakresu, trips wypraw, first siła na początek, step krok, kept część siły z dawnych tygodni, poniżej której nie schodzi. heart.weaker: o ile w sumie słabną strażnicy Serca za wszystkie miejsca z effect heart. lands.least: z ilu pierwszych krain losuje się mapę słabej gildii. chest i great: skrzynia miejsca (i druga na miejscu) oraz wielka skrzynia Serca; rzadkości jako wagi. Cel: aktywnemu graczowi około 15% legendarnych i 25% mitycznych przedmiotów w tygodniu więcej na każdym poziomie (tools/loot-flow.mjs, tools/guild-map-sim.mjs). kinds: miejsca (obrazek każdego: src/client/art/map-places/<id>.png), w każdym rzecz dla gildii (guild) i dla piątki (chest); effect sight odsłania całą mapę, heart osłabia strażników Serca, a rzecz dla gildii zawsze otwiera dalszą drogę.",
+    "$comment": "Mapa za Bramą: nowa Brama Wypraw (src/engine/guild-map.js; flaga GUILD_MAP; DECISIONS.md, „Leże Bestii i Mapa za Bramą”). Autor (23.12.2026): „ja myslalem o wyprawach po 5 członków poziomowo rozdzielanych takich jak normalna eksploracja albo coś porównywalnego”. seats, hours: miejsca w piątce i ile godzin trwa wyprawa. band: najwięcej poziomów klasy różnicy w jednym zakresie, a powyżej above więcej. size: most miejsc najwyżej na mapie; rows: miejsc na drodze przy tylu dniach przed niedzielą (od 0), w pełnym tygodniu co najmniej ostatnia liczba; tripsPerPlace wypraw na miejsce, żeby policzyć, czy starczy na dalsze; playing część członków, która siada danego dnia; left: ile miejsc zostaje w ostatniej, niepełnej piątce dnia (piątek na dzień jest wtedy (członkowie × playing + left) / seats, co najmniej jedna); tall: najwyżej tyle miejsc na jednej drodze, a gdy trzeba więcej, dróg przybywa. pace: ile piątek potrzebuje miejsce. Rzeczy dla gildii na jednej drodze zajmują jej zakresom road dni z tych przed niedzielą (jako część) i roads więcej za każdą kolejną drogę, a dalsze rzędy mają ich więcej (rows); chests to część wypraw, dla których jest druga skrzynia. Tak droga do Serca otwiera się w dużej gildii zwykle w piątek albo sobotę (test/guild-map.test.js). leaves: najpóźniejsza godzina wyjścia piątek w sobotę i niedzielę (weekend) oraz w niedzielę przed południem (noon). openFives: ile piątek jednego zakresu może naraz czekać. activeDays: kogo liczą zakresy, próby siły i czekanie na chętnych. fame: Sława gildii za otwarte miejsce i za wszystkie drzwi Serca razem. gifts: co postać dostaje obok zawartości z którą swoją wielką skrzynią z kolei. Autor (24.12.2026): „Trzeba dodać więcej nagród po uzbieraniu jakiejś ilości wielkich skrzyń z bramy wypraw”. items: przedmiot dla klasy i poziomu postaci, at przy pojedynczych skrzyniach, a poza nimi pierwsza rzadkość z every, której liczba dzieli numer skrzyni, więc droga nie kończy się na pięćdziesiątej. cosmetics: ozdoby (data/cosmetics.json; 3389: „możemy wymyślić jakieś tło wypraw, aurę wypraw”); nowa ozdoba przychodzi z następną skrzynią także do tego, kto ma ich już więcej. titles: osiągnięcia (data/achievements.json), których tytuł przychodzi od razu. stretch: na ile skrzyń naprzód pokazuje drogę okno „Łupy”. fights: walki wyprawy (road: stwory z okolicy, guard: strażnik miejsca), rest: część straconego HP wracająca po walce, blow: jaka część siły stworów idzie w ciosy (reszta w HP), groups: ile stworów na drodze przy tylu walczących, forFighters: ile razy silniejsze stwory przy tylu walczących. aims: jaka część piątek ma wygrywać w miejscu danego rzędu i przy drzwiach Serca, zanim cokolwiek osłabi strażników. measure: próba siły przy otwarciu miejsca: fives piątek z zakresu, trips wypraw, first siła na początek, step krok, kept część siły z dawnych tygodni, poniżej której nie schodzi. heart.weaker: o ile w sumie słabną strażnicy Serca za wszystkie miejsca z effect heart. lands.least: z ilu pierwszych krain losuje się mapę słabej gildii. chest i great: skrzynia miejsca (i druga na miejscu) oraz wielka skrzynia Serca; rzadkości jako wagi. Cel: aktywnemu graczowi około 15% legendarnych i 25% mitycznych przedmiotów w tygodniu więcej na każdym poziomie (tools/loot-flow.mjs, tools/guild-map-sim.mjs). kinds: miejsca (obrazek każdego: src/client/art/map-places/<id>.png), w każdym rzecz dla gildii (guild) i dla piątki (chest); effect sight odsłania całą mapę, heart osłabia strażników Serca, a rzecz dla gildii zawsze otwiera dalszą drogę.",
     "seats": 5,
     "hours": 4,
     "band": {"spread": 50, "highSpread": {"above": 100, "spread": 75}},
@@ -527,7 +527,23 @@
     "openFives": 2,
     "activeDays": 2,
     "fame": {"place": 10, "heart": 60},
-    "gifts": [{ "chests": 1, "cosmetic": "bg-expedition" }, { "chests": 5, "cosmetic": "aura-expedition" }],
+    "gifts": {
+      "items": {
+        "at": [{ "chests": 3, "rarity": "legendary" }],
+        "every": [{ "chests": 50, "rarity": "divine" }, { "chests": 10, "rarity": "mythic" }, { "chests": 5, "rarity": "legendary" }]
+      },
+      "cosmetics": [
+        { "chests": 1, "cosmetic": "bg-expedition" },
+        { "chests": 5, "cosmetic": "aura-expedition" },
+        { "chests": 10, "cosmetic": "stone-warden" },
+        { "chests": 20, "cosmetic": "frame-gate" },
+        { "chests": 25, "cosmetic": "simargl-pup" },
+        { "chests": 30, "cosmetic": "bear" },
+        { "chests": 40, "cosmetic": "bg-heart" }
+      ],
+      "titles": [{ "chests": 50, "achievement": "gate-warden" }],
+      "stretch": 50
+    },
     "chest": {
       "gold": {"base": 30, "perLevel": 14},
       "pieces": 6,
@@ -690,10 +706,27 @@
       "fight": "Walka {number}",
       "guardFight": "Strażnik",
       "away2": "w drodze",
-      "giftsTitle": "Tylko z wielkich skrzyń",
-      "giftCount": "Otwarte wielkie skrzynie: {opened} z {chests}",
-      "giftOwned": "Masz już tę ozdobę",
+      "giftsTitle": "Nagrody za wielkie skrzynie",
+      "giftsOpened": "{opened} z {chests}",
+      "giftNext": "Następna nagroda: {chests}. skrzynia",
+      "giftAt": "{chests}. wielka skrzynia",
+      "giftTaken": "odebrane",
+      "giftItems": {
+        "legendary": "Losowy legendarny przedmiot",
+        "mythic": "Losowy mityczny przedmiot",
+        "divine": "Losowy boski przedmiot"
+      },
+      "giftTitle": "Tytuł: {title}",
       "giftNew": "Nowa ozdoba: {name}. Założysz ją w Sklepie Systemu.",
+      "giftNewOf": {
+        "background": "Nowe tło: {name}. Założysz je w Sklepie Systemu.",
+        "aura": "{name}. Założysz ją w Sklepie Systemu.",
+        "pet": "{name}. Wybierzesz go w Sklepie Systemu, w zakładce Chowańce.",
+        "frame": "Nowa ramka: {name}. Założysz ją w Sklepie Systemu.",
+        "mountSkin": "Nowy wygląd wierzchowca: {name}. Założysz go w Sklepie Systemu."
+      },
+      "giftTitleNew": "Nowy tytuł: {title}. Założysz go w Osiągnięciach.",
+      "giftRound": "To Twoja {chests}. wielka skrzynia!",
       "chestFrom": "Skrzynia: {place}",
       "chestTwo": "Dwie skrzynie: {place}",
       "chestUntil": "Skrzynia czeka do {until}.",
@@ -706,7 +739,8 @@
         "Zadania dla gildii otwierają dalszą drogę. W większej gildii jedno zadanie wymaga kilku wygranych.",
         "Po przegranej w to samo miejsce może wyruszyć kolejna drużyna.",
         "W niedzielę możesz wyruszyć dwa razy: na mapę i do Serca, jeśli otworzyliście do niego choć jedną drogę. Każdy zakres poziomów ma tam własne drzwi do wyważenia.",
-        "Wielką skrzynię dostaje każdy w gildii. Im więcej drzwi wyważycie, tym więcej w niej będzie."
+        "Wielką skrzynię dostaje każdy w gildii. Im więcej drzwi wyważycie, tym więcej w niej będzie.",
+        "Za kolejne otwarte wielkie skrzynie czekają na Ciebie dodatkowe nagrody. Wszystkie zobaczysz w Łupach."
       ],
       "errors": {
         "locked": "Mapa za Bramą jest dostępna od {level}. poziomu postaci.",
@@ -727,6 +761,7 @@
         "noChest": "Nie ma tu dla Ciebie skrzyni.",
         "claimed": "Ta skrzynia jest już otwarta.",
         "bagFull": "Plecak jest pełny. Zrób miejsce, a skrzynia poczeka.",
+        "bagShort": "W skrzyni są dla Ciebie dwa przedmioty, a w plecaku nie ma na nie miejsca. Zrób miejsce, a skrzynia poczeka.",
         "raced": "Ktoś był szybszy. Spróbuj jeszcze raz."
       }
     }

@@ -280,6 +280,8 @@
               "fortress-stone",
               "hard-hunt",
               "account-chest",
+              "invasions-rift",
+              "invasions-last-fight",
               "faint-first",
               "evolution-welcome",
               "evolution-lead",
@@ -443,6 +445,7 @@
               "cornerstone",
               "hard-hunt",
               "account-chest",
+              "invasions",
               "faint",
               "winter",
               "newyear"

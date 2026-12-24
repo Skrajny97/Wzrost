@@ -298,7 +298,7 @@
       "switch": "guildMap",
       "screen": "guild",
       "question": "Jak działa mapa za Bramą Wypraw?",
-      "answer": "Co tydzień za Bramą czeka nowa mapa, wspólna dla całej gildii. Raz dziennie możesz dołączyć do drużyny, która wyrusza w jedno z miejsc. Idzie z nią Twoje echo, więc Twoja postać może w tym czasie robić co innego. Drużyna wraca po 4 godzinach. Za wygraną dostaniesz skrzynię, a po przegranej w to samo miejsce może wyruszyć kolejna drużyna.\nDołączając do drużyny, głosujesz, co wybierzecie po wygranej: zadanie dla gildii, które otwiera dalszą drogę, czy drugą skrzynię dla każdego z Was.\nW niedzielę masz dwie wyprawy: na mapę i do Serca. Im więcej drzwi Serca wyważycie, tym więcej będzie w wielkiej skrzyni, a dostanie ją każdy w gildii."
+      "answer": "Co tydzień za Bramą czeka nowa mapa, wspólna dla całej gildii. Raz dziennie możesz dołączyć do drużyny, która wyrusza w jedno z miejsc. Idzie z nią Twoje echo, więc Twoja postać może w tym czasie robić co innego. Drużyna wraca po 4 godzinach. Za wygraną dostaniesz skrzynię, a po przegranej w to samo miejsce może wyruszyć kolejna drużyna.\nDołączając do drużyny, głosujesz, co wybierzecie po wygranej: zadanie dla gildii, które otwiera dalszą drogę, czy drugą skrzynię dla każdego z Was.\nW niedzielę masz dwie wyprawy: na mapę i do Serca. Im więcej drzwi Serca wyważycie, tym więcej będzie w wielkiej skrzyni, a dostanie ją każdy w gildii. Za kolejne otwarte wielkie skrzynie czekają na Ciebie dodatkowe nagrody: losowe przedmioty od legendarnych po boskie, ozdoby i tytuł. Wszystkie zobaczysz w Łupach Bramy Wypraw."
     },
     {
       "id": "guild-map-small",

@@ -24,6 +24,7 @@ import { squares, square } from './explore-compact.js';
 import { dateTimeFormat, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
+import { narrate } from './narrator.js';
 import { say } from './pvp-arena.js';
 import { walkScene } from './scenes.js';
 import { playSound } from './sound.js';
@@ -129,13 +130,22 @@ export function mountInvasions(container, { params = {} } = {}) {
       failure = error;
     }
     render();
+    tell();
   }
 
   // An action's answer is the module after it.
   function apply(answer) {
     asked += 1;
     view = answer.invasions;
-    if (!gone) render();
+    if (gone) return;
+    render();
+    tell();
+  }
+  // The narrator hears of the module once it is drawn: its lines come on the
+  // first look at it and as soon as the Szczelina is open (narrator.js).
+  function tell() {
+    state.rift = view && { open: view.open };
+    narrate(location.hash);
   }
   // One refused because something changed meanwhile: its words show, and the
   // module comes again as it is now.
@@ -158,7 +168,7 @@ export function mountInvasions(container, { params = {} } = {}) {
   const scene = (marks, className = '') =>
     h(
       'div',
-      { class: `ex-scene rift-scene ${className}`.trim(), vars: { '--scene-art': `url("${invasionArt('rift')}")` } },
+      { class: `ex-scene rift-scene ${className}`.trim(), 'data-guide': 'rift-scene', vars: { '--scene-art': `url("${invasionArt('rift')}")` } },
       h('span', { class: 'ex-scene-marks' }, marks.map((text) => h('span', { class: 'ex-mark', text }))),
     );
   const card = (picture, ...body) => h('section', { class: 'card ex-card rift-card' }, h('div', { class: 'ex-split rift-split' }, picture, h('div', { class: 'ex-body rift-body' }, body)));
@@ -380,7 +390,7 @@ export function mountInvasions(container, { params = {} } = {}) {
   const waitingOnes = () => view.history.filter((one) => one.waiting && one.result === 'won');
   const squaresRow = () =>
     squares([
-      square({ id: 'rift-rewards', art: riftShardArt(32), name: view.texts.rewards, value: formatNumber(view.shards), href: REWARDS_PAGE }),
+      square({ id: 'rift-rewards', guide: 'rift-rewards', art: riftShardArt(32), name: view.texts.rewards, value: formatNumber(view.shards), href: REWARDS_PAGE }),
       square({ id: 'rift-fights', art: navArt('walka'), name: t('Walki'), value: view.underway.length > 0 ? say(view.texts.going, { count: view.underway.length }) : '', dot: waitingOnes().length > 0, onClick: historySheet }),
       square({ id: 'rift-rules', art: scrollArt('encyclopedia', 32), name: t('Zasady'), onClick: rulesSheet }),
       view.open && square({ id: 'rift-gate', art: scrollArt('system-orb', 32), name: t('Szczelina'), value: t('otwarta'), onClick: gateSheet }),
@@ -521,6 +531,7 @@ export function mountInvasions(container, { params = {} } = {}) {
   return {
     stop() {
       gone = true;
+      state.rift = null;
       clearTimeout(timer);
     },
   };

@@ -136,11 +136,18 @@ describe('the Mapa za Bramą (guild-map.js, GUILD_MAP)', () => {
   test('brings an active member 10–20% more legendary items than the rest of its week and 18–30% more mythic ones, at every level', () => {
     for (const level of [60, 100, ...LEVELS.slice(1)]) {
       const { sources, total } = lootFlow(level, content, { ...ASSUMPTIONS, map: MAP_WEEK });
-      const more = (rarity) => sources['guild-map'].items[rarity] / (total.items[rarity] - sources['guild-map'].items[rarity]);
+      const more = (rarity) => sources['guild-map'].items[rarity] / (total.items[rarity] - sources['guild-map'].items[rarity] - sources['guild-map-gifts'].items[rarity]);
       assert.ok(more('legendary') > 0.1 && more('legendary') < 0.2, `${level}: ${more('legendary')}`);
       assert.ok(more('mythic') > 0.18 && more('mythic') < 0.3, `${level}: ${more('mythic')}`);
     }
     assert.equal(flows[60].sources['guild-map'], undefined);
+  });
+
+  // The author, 24.12.2026: a legendary item with the third great chest, then
+  // a legendary and a mythic one by turns, and a divine one with the fiftieth.
+  test("its great chests' round numbers bring six legendary items, four mythic ones and a divine one in fifty weeks", () => {
+    const { items } = lootFlow(150, content, { ...ASSUMPTIONS, map: MAP_WEEK }).sources['guild-map-gifts'];
+    assert.deepEqual(Object.fromEntries(Object.entries(items).map(([rarity, count]) => [rarity, Math.round(count * 7 * 50)])), { legendary: 6, mythic: 4, divine: 1 });
   });
 });
 

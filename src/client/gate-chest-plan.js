@@ -12,6 +12,11 @@
 // From the second chest in a row on (`quick`) all of it is shorter, but a
 // legendary, mythic or divine item keeps its whole moment. A chest with
 // nothing in it (`empty`: the Podbój's of too short a hold) trembles less.
+//
+// A great chest of a round number (`round`: the Mapa's, guild-map.js) has a
+// second act once everything else lies in its place: its number is stamped
+// on the sheet (`stamp`), the item it brings has a whole moment of its own,
+// and its other gifts come up one after another (`rows`).
 
 export const RARITY_RANKS = ['common', 'rare', 'unique', 'epic', 'legendary', 'mythic', 'divine'];
 /** The place of a rarity among them. @param {string | null | undefined} rarity */
@@ -25,14 +30,33 @@ export const LEGENDARY = 4;
 /**
  * @typedef {{ start: number, flight: number }} PieceTime
  * @typedef {{ start: number, rise: number, hang: number, fall: number, lands: number, rank: number }} ItemTime
- * @typedef {{ arrive: number, jolts: number, burst: number, glare: number, dims: number, gold: { start: number, time: number }, pieces: PieceTime[], item: ItemTime | null, total: number }} Plan
+ * @typedef {{ start: number, stamp: number, item: ItemTime | null, rows: number[] }} RoundTime
+ * @typedef {{ arrive: number, jolts: number, burst: number, glare: number, dims: number, gold: { start: number, time: number }, pieces: PieceTime[], item: ItemTime | null, round: RoundTime | null, total: number }} Plan
  */
+
+/**
+ * @param {{ pieces?: number, rarity?: string | null, weekly?: boolean, empty?: boolean, quick?: boolean, round?: { rarity?: string | null, rows?: number } | null }} chest
+ * @returns {Plan}
+ */
+export function gateChestPlan({ round = null, ...chest }) {
+  const plan = chestPlan(chest);
+  if (!round) return plan;
+  // Whole each time, the second chest in a row too.
+  const start = (plan.item ? plan.item.lands : plan.total - 200) + 240;
+  const stamp = 420;
+  const rank = rarityRank(round.rarity);
+  const from = start + stamp;
+  const item = round.rarity ? { start: from, rise: 320, hang: HANGS[rank] + 180, fall: 340, lands: from + 320 + HANGS[rank] + 180 + 340, rank } : null;
+  const first = item ? item.lands + 80 : from;
+  const rows = Array.from({ length: round.rows ?? 0 }, (_, index) => first + index * 220);
+  return { ...plan, round: { start, stamp, item, rows }, total: Math.max(first, ...rows.map((one) => one + 320)) + 380 };
+}
 
 /**
  * @param {{ pieces?: number, rarity?: string | null, weekly?: boolean, empty?: boolean, quick?: boolean }} chest
  * @returns {Plan}
  */
-export function gateChestPlan({ pieces = 0, rarity = null, weekly = false, empty = false, quick = false }) {
+function chestPlan({ pieces = 0, rarity = null, weekly = false, empty = false, quick = false }) {
   const arrive = quick ? 220 : 340;
   const tremble = quick ? 280 : weekly ? 840 : empty ? 540 : 820;
   const burst = arrive + tremble;
@@ -49,7 +73,7 @@ export function gateChestPlan({ pieces = 0, rarity = null, weekly = false, empty
   const glare = burst + 420;
   if (!rarity) {
     const total = landed + (quick ? 200 : 360);
-    return { arrive, jolts: quick ? 1 : empty ? 2 : 3, burst, glare, dims: Math.max(glare, total - 340), gold, pieces: times, item: null, total };
+    return { arrive, jolts: quick ? 1 : empty ? 2 : 3, burst, glare, dims: Math.max(glare, total - 340), gold, pieces: times, item: null, round: null, total };
   }
   const rank = rarityRank(rarity);
   const whole = !quick || rank >= LEGENDARY;
@@ -58,7 +82,7 @@ export function gateChestPlan({ pieces = 0, rarity = null, weekly = false, empty
   const hang = whole ? HANGS[rank] : 140;
   const fall = whole ? 320 : 260;
   const lands = start + rise + hang + fall;
-  return { arrive, jolts: quick ? 1 : 3, burst, glare, dims: Math.max(glare, start), gold, pieces: times, item: { start, rise, hang, fall, lands, rank }, total: lands + (whole ? 320 : 200) };
+  return { arrive, jolts: quick ? 1 : 3, burst, glare, dims: Math.max(glare, start), gold, pieces: times, item: { start, rise, hang, fall, lands, rank }, round: null, total: lands + (whole ? 320 : 200) };
 }
 
 /**

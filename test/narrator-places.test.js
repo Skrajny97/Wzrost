@@ -71,6 +71,7 @@ function clean() {
   page.places.clear();
   for (const element of drawn.splice(0)) element.remove();
   reportCache.clear();
+  state.rift = null;
 }
 beforeEach(() => {
   clean();
@@ -347,6 +348,56 @@ test('the Skrzynia Konta is told on its first look', async () => {
   assert.equal(lights().length, 0);
 });
 
+// The Najazdy (3456, 24.12.2026): what the Szczelina is on the first look at
+// the module, before the character chooses; the last fight and the Odłamki as
+// soon as the Szczelina is open; each once, and never before the page has
+// the module (state.rift, invasions.js).
+const beforeRift = pastAll.filter((id) => !id.startsWith('invasions-'));
+test('the Najazdy: the Szczelina before the choice, the last fight once it is open, each once', async () => {
+  place(mark('rift-scene'));
+  place(mark('rift-rewards'));
+  state.character = character({ read: beforeRift, level: 25 });
+  narrator.narrate('#/najazdy');
+  assert.equal(lights().length, 0, 'the page still waits for the module');
+  state.rift = { open: null };
+  narrator.narrate('#/najazdy/nagrody');
+  assert.equal(lights().length, 0, 'the rewards are a page of their own');
+  narrator.narrate('#/najazdy');
+  assert.match(told(), /Szczelina prowadzi na wyprawy innych graczy\. .* ale inni mogą zakłócać Twoje\./);
+  await next();
+  assert.deepEqual(sent.map((one) => one.body), [{ card: 'invasions-rift' }]);
+  for (const open of [null, false]) {
+    state.rift = { open };
+    narrator.narrate('#/najazdy');
+    assert.equal(lights().length, 0, `the Szczelina ${open === null ? 'not chosen yet' : 'shut'}`);
+  }
+  state.rift = { open: true };
+  narrator.narrate('#/najazdy');
+  assert.match(told(), /Na końcu wyprawy Najeźdźca toczy z Obrońcą ostatnią jego walkę\./);
+  await next();
+  assert.deepEqual(sent.map((one) => one.body), [{ card: 'invasions-rift' }, { card: 'invasions-last-fight' }]);
+  narrator.narrate('#/najazdy');
+  assert.equal(lights().length, 0);
+});
+
+test('one that opened the Szczelina before the lines were written hears both on its next look, one after the other', async () => {
+  place(mark('rift-scene'));
+  place(mark('rift-rewards'));
+  state.character = character({ read: beforeRift, level: 60 });
+  state.rift = { open: true };
+  narrator.narrate('#/najazdy');
+  assert.match(told(), /Szczelina prowadzi/);
+  // Two lines: the first may pass the part with its "Pomiń objaśnienie".
+  assert.equal(button('guide-skip')?.textContent ?? tutorial.chapters.invasions.skipLabel, tutorial.chapters.invasions.skipLabel);
+  await next();
+  narrator.narrate('#/najazdy');
+  assert.match(told(), /ostatnią jego walkę/);
+  await next();
+  narrator.narrate('#/najazdy');
+  assert.equal(lights().length, 0);
+  assert.deepEqual(sent.map((one) => one.body), [{ card: 'invasions-rift' }, { card: 'invasions-last-fight' }]);
+});
+
 // The queue of orders (3144 A, 22.12.2026): on the Profesje tab, once the
 // character has worked in a profession, and never before its first work.
 test('orders one after another are told on the Profesje tab, to a character that has worked', async () => {
@@ -468,6 +519,16 @@ test('with the switch on, each line of a place goes without a word', async () =>
     await settled();
     assert.equal(toastBox.textContent, '', chapter);
   }
+  // The Najazdy's two, told at their page: both at once.
+  clean();
+  sent.length = 0;
+  state.rift = { open: true };
+  state.character = character({ read: beforeRift, level: 25 });
+  narrator.narrate('#/najazdy');
+  assert.equal(lights().length, 0);
+  assert.deepEqual(sent.map((one) => one.body), [{ skip: true, chapter: 'invasions' }]);
+  await settled();
+  assert.equal(toastBox.textContent, '');
   // The Zbieracz on the board, the stone's line read: nothing more to tell.
   clean();
   sent.length = 0;

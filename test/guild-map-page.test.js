@@ -12,7 +12,7 @@ import { narratorPage, settled } from './helpers/narrator-page.js';
 
 const page = narratorPage();
 const { texts: own } = JSON.parse(readFileSync(new URL('../data/guilds.json', import.meta.url), 'utf8')).map;
-const texts = { ...own, title: 'Brama Wypraw', hours: '4 h', opening: { opened: 'Skrzynia otwarta', gold: '{gold} złota', notInBag: '' } };
+const texts = { ...own, title: 'Brama Wypraw', hours: '4 h', opening: { opened: 'Skrzynia otwarta', gold: '{gold} złota', notInBag: '', gift: own.giftNew, gifts: own.giftNewOf, round: own.giftRound, title: own.giftTitleNew } };
 const NOW = Date.UTC(2027, 0, 13, 9);
 
 let mountGuildMap;
@@ -46,6 +46,18 @@ const place = (id, over = {}) => ({
 });
 const person = (name, over = {}) => ({ name, level: 40, classId: 'warrior', appearance: 'female', own: false, vote: 'guild', ...over });
 const five = (over = {}) => ({ id: 9, place: 1, name: 'Miejsce 1', band: 0, state: 'waiting', people: [person('Bogna')], own: false, vote: null, canVote: false, leavesBy: NOW + 3600000, backAt: null, won: null, deed: null, did: null, opened: false, ...over });
+// The road of the great chests' gifts for who has opened `opened` of them.
+const rarity = { legendary: '#e0a03c', mythic: '#e0506a', divine: '#ffffff' };
+const item = (id) => ({ rarity: id, name: texts.giftItems[id], color: rarity[id], look: 'sword' });
+const road = (opened) => ({
+  opened,
+  gifts: [
+    { chests: 1, item: null, ornaments: [{ id: 'bg-expedition', kind: 'background', name: 'Za Bramą', description: '' }], titles: [] },
+    { chests: 3, item: item('legendary'), ornaments: [], titles: [] },
+    { chests: 5, item: item('legendary'), ornaments: [{ id: 'aura-expedition', kind: 'aura', name: 'Aura Wypraw', description: '' }], titles: [] },
+    { chests: 50, item: item('divine'), ornaments: [], titles: ['Strażniczka Bramy'] },
+  ],
+});
 const view = (over = {}, rest = {}) => ({
   map: {
     week: '2027-01-11',
@@ -67,7 +79,7 @@ const view = (over = {}, rest = {}) => ({
   },
   holds: 'W skrzyni dla każdego: 400 złota.',
   chests: [],
-  gifts: [],
+  road: road(0),
   texts,
   ...rest,
 });
@@ -236,9 +248,58 @@ test('the Kronika tells whose choice it was, and when nothing else was left', as
 });
 
 test('without a guild the rules stand there, and a chest that still waits', async () => {
-  const { container, map, title, buttons } = await mounted({ map: null, holds: null, chests: [{ five: 3, place: 1, name: 'Miejsce 1', second: false, until: null }], gifts: [], texts, noGuild: texts.errors.noGuild });
+  const { container, map, title, buttons } = await mounted({ map: null, holds: null, chests: [{ five: 3, place: 1, name: 'Miejsce 1', second: false, until: null }], road: road(0), texts, noGuild: texts.errors.noGuild });
   assert.ok(container.textContent.includes(texts.errors.noGuild));
   assert.equal(title(), texts.chestFrom.replace('{place}', 'Miejsce 1'));
   assert.deepEqual(buttons(), [texts.claim]);
+  map.unmount();
+});
+
+test('the Łupy show the next gift of the great chests and how far it is, and a tile tapped shows its own', async () => {
+  const { container, map } = await mounted(view({}, { road: road(3) }));
+  named(container, 'gate-link').find((node) => node.textContent === texts.loot).click();
+  const tiles = named(sheet, 'great-tile');
+  const card = () => named(sheet, 'great-next')[0].textContent;
+  const pressed = () => tiles.map((tile) => tile.getAttribute('aria-pressed'));
+  assert.deepEqual(tiles.map((tile) => tile.children.at(-1).textContent), ['1', '3', '5', '50']);
+  // The fifth is next: the aura and an item; those behind are ticked.
+  assert.deepEqual(pressed(), ['false', 'false', 'true', 'false']);
+  assert.equal(named(sheet, 'great-check').length, 2);
+  for (const words of ['Następna nagroda: 5. skrzynia', 'Aura Wypraw', 'Losowy legendarny przedmiot', '3 z 5']) assert.ok(card().includes(words), card());
+  assert.equal(tiles[0].getAttribute('aria-label'), '1. wielka skrzynia: Za Bramą, odebrane');
+  assert.equal(tiles[2].getAttribute('aria-label'), '5. wielka skrzynia: Aura Wypraw, Losowy legendarny przedmiot');
+  tiles[3].click();
+  assert.deepEqual(pressed(), ['false', 'false', 'false', 'true']);
+  for (const words of ['50. wielka skrzynia', 'Losowy boski przedmiot', 'Tytuł: Strażniczka Bramy', '3 z 50']) assert.ok(card().includes(words), card());
+  tiles[0].click();
+  assert.ok(card().includes('Za Bramą') && card().includes(texts.giftTaken) && !card().includes(' z '), card());
+  map.unmount();
+});
+
+test("a great chest of a round number has its card: the number, its item, the ornament and the title", async () => {
+  const { setMotion } = await import('../src/client/motion.js');
+  setMotion('off');
+  const chest = { week: '2027-01-11', great: true, name: texts.greatChest, until: null };
+  const own = { id: 7, name: 'Gończe Berło', color: '#9a6ad0', rarityName: 'epicki', base: 'sword' };
+  const gift = { id: 8, name: 'Zaćmiona Księga', color: rarity.divine, rarityName: 'boski', base: 'tome' };
+  const before = view({}, { chests: [chest], road: road(49) });
+  const { container, map } = await mounted(before);
+  const character = { ...state.character, simpleMode: false, bag: [own, gift], equipment: {}, crafting: { materials: [] }, features: [], tutorial: null, position: null, serverTime: Date.now() };
+  const held = { gold: 900, items: [own, gift], materials: [], great: true, week: chest.week, gifts: [{ id: 'aura-expedition', kind: 'aura', name: 'Aura Wypraw' }], round: { chests: 50, item: 8, titles: ['Strażniczka Bramy'] } };
+  answers['POST /api/guild/map/claim'] = { chest: held, character, ...view({}, { road: road(50) }) };
+  named(container, 'gate-link').find((node) => node.textContent === texts.loot).click();
+  named(sheet, 'gmap-list')[0].find((node) => node.tagName?.toLowerCase() === 'button')[0].click();
+  await settled();
+  await settled();
+  const [card] = named(sheet, 'gate-round');
+  assert.ok(card, sheet.textContent);
+  for (const words of ['To Twoja 50. wielka skrzynia!', gift.name, 'Aura Wypraw. Założysz ją w Sklepie Systemu.', 'Nowy tytuł: Strażniczka Bramy.']) assert.ok(card.textContent.includes(words), card.textContent);
+  assert.ok(!card.textContent.includes(own.name));
+  // The chest's own item keeps its place above, once.
+  assert.deepEqual(words(sheet, 'gate-item'), [own.name, gift.name]);
+  // Its item lies on the card alone.
+  assert.equal(named(card, 'slot').length, 1);
+  assert.equal(named(sheet, 'slot').length, 2);
+  setMotion('on');
   map.unmount();
 });

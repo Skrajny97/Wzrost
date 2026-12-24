@@ -599,6 +599,14 @@
             "Banner Warden",
             "Banner Warden"
           ]
+        },
+        "gate-warden": {
+          "name": "Gate Warden",
+          "goal": "Open 50 great chests of the map beyond the Expedition Gate.",
+          "title": [
+            "Gate Warden",
+            "Gate Warden"
+          ]
         }
       }
     },
