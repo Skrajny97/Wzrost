@@ -1,0 +1,23 @@
+{
+  "id": "epic-mage-man-a",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Cloudherder, a human sorcerer who has taken on the might of the storm, clearly a man and not a creature: a handsome young man about twenty five years old, his human face fully visible, bright and well drawn, light natural skin, clean-shaven, no beard, vivid violet eyes, long silver-white hair that floats up and streams away like wisps of cloud in the wind, a crown of thin golden lightning bolts rises from his brow, a great mantle of billowing slate blue and violet grey thunderclouds with shining silver edges lies on his shoulders, under it a long majestic robe of storm cloud with silver Slavic embroidery, bright golden lightning branches through its folds across the chest, wide sleeves of rolling cloud, an old silver amulet, human hands with light skin, the robe opens in front over dark blue trousers and tall dark boots that stand firmly on the ground, thin mist curls round the hem, one hand holds a tall crooked staff of dark lightning-struck oak with a crackling ball of golden lightning caught between its branches, small lightning plays between the fingers of the other raised hand, a palette of deep slate blue, violet grey, silver white and electric yellow; standing in the middle of the image, the whole figure with everything he wears and carries inside the image, tall heroic human proportions with a small head, the figure about four fifths of the image height, empty space on every side, nothing cut off, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, majestic and epic, facing the viewer, three-quarter view, isolated figure on a plain background, Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/portraits/mag-A-gra.png",
+      "usage": "only the mantle of billowing clouds, the crown of lightning, the staff with the ball of lightning, the glowing lightning in the chest and the colours; but the person is a human young man with a human face, hands and legs, no whirlwind"
+    },
+    {
+      "path": "src/client/art/portraits/skin-gods-mage-male.png",
+      "usage": "only the human body proportions, the height, the size of the head, the young face and the light human skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08034462277094523
+  },
+  "images": 4
+}
