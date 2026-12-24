@@ -1,0 +1,14 @@
+{
+  "id": "epic-cleric-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Lantern-bearer of Souls, keeper of the grave lights of the Slavic Forefathers' Eve, a solemn spirit and not a human: instead of a head he has an old ornate wrought-iron lantern with clear glass panes and a tall warm golden flame burning inside it like a face, a tall majestic body in long layered robes of dusk blue night cloth with pale embroidered folk patterns, a broad wrought-iron yoke across the shoulders like a great candelabrum, hung with many small glass candle lanterns glowing red, amber, green and violet, thick wax candles burning on the shoulders with wax dripping down the cloth, hands of dark iron, holding a tall shepherd's crook of black iron with one large glowing golden lantern hanging from it, tiny candle lights shining in the folds of the robe like a hillside cemetery at night, a palette of deep indigo and black iron with warm gold, red, amber and a little green and violet light; standing in the middle of the image, the whole figure from the top of the head to the ground, with everything around it, inside the image, the figure about four fifths of the image height, empty space on every side, nothing touching the edges of the image, highly detailed pixel art with fine details, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, facing the viewer, three-quarter view, isolated figure on a plain background, dark Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.080224332385593
+  },
+  "images": 4
+}
