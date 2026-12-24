@@ -474,7 +474,7 @@ export async function previewItem(context) {
   const afterValues = combatValues(character, after, content());
   const view = (values) => ({
     damage: `${values.damageMin}–${values.damageMax}`,
-    damageAverage: Math.round(values.damage * 10) / 10,
+    damageAverage: Math.round(values.damage * values.spell * 10) / 10,
     reduction: Math.round(values.reduction * 100),
     maxHp: values.maxHp,
     dodge: Math.round(values.dodge * 1000) / 10,

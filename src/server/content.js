@@ -7,7 +7,7 @@
 // language has its own content, so what the engine keeps once for a
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
-import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
+import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
 import { withDenWords, withGateWords, withMapWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { guildDenOn, guildGateOn, guildMapOn } from './features.js';
@@ -429,9 +429,10 @@ export const firstSteps = tutorial.firstSteps;
 // A creature on a Bestiariusz list, with its name and family for the page,
 // and its weak points and its Odporność na magię (1074 A; the author: „I
 // skąd wiedzieć na co jest podatny stwór?”; #193): `weak` the share of more
-// damage from an element, `magicResist` its magic resistance at the middle
-// of its levels as in a fight (creatureMagicResist, 1689 A), which the page
-// turns into a percent at the character's level (resistK).
+// damage from an element, `armor` and `magicResist` its armour and its magic
+// resistance at the middle of its levels as in a fight (creatureArmor,
+// creatureMagicResist), which the page turns into percents at the
+// character's level (resistK).
 //
 // `attack`: the elements of its blows (#342, the author on 1874 A), each
 // with the share of extra damage of the element its blows add
@@ -442,6 +443,7 @@ const dangerView = (game) => (danger) => {
   const monster = game.monstersById[danger.monsterId];
   const level = Math.round((danger.minLevel + danger.maxLevel) / 2);
   const magicResist = creatureMagicResist(monster, level, game.balance);
+  const armor = creatureArmor(monster, level, game);
   const extra = game.balance.monsters.elementExtra;
   const share = extra && danger.maxLevel >= extra.fromLevel ? extra.share : 0;
   const attacks = [monster.attack, ...(monster.shapes ?? []).map((shape) => shape.attack)].filter(Boolean);
@@ -452,6 +454,7 @@ const dangerView = (game) => (danger) => {
     name: monster.name,
     family: monster.family,
     ...(monster.weaknesses && { weak: monster.weaknesses }),
+    ...(armor > 0 && { armor }),
     ...(magicResist > 0 && { magicResist }),
     ...(elements.length > 0 && { attack: Object.fromEntries(elements.map((element) => [element, share])) }),
     deals,
@@ -798,9 +801,6 @@ export function publicContent() {
     // + base + perLevel × level), as reduction in formulas.js; the
     // Bestiariusz shows it at the character's level (1074 A).
     resistK: { base: game.balance.combat.kBase, perLevel: game.balance.combat.kPerLevel },
-    // How many times harder the characters' spells hit (1689 A); the
-    // Bestiariusz counts it in (spellPower in formulas.js).
-    spellPower: game.balance.combat.spellPower ?? 1,
     // Background music: the client plays it on every screen (music.js).
     music: data.music,
     // Recorded combat sounds and voices (sound.js).

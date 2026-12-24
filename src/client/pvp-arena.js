@@ -128,6 +128,8 @@ const SOURCE_WORDS = [
 export function rivalStats(fight) {
   const stats = fight?.enemies?.[0]?.stats;
   if (!stats) return null;
+  // Its damage as the table over it has it, as it strikes in this fight.
+  const { damage = stats.damage } = fight.enemies[0];
   const statName = (id) => state.content.stats.find((stat) => stat.id === id)?.name ?? id;
   const share = (value) => `+${Math.round(value * 100)}%`;
   const { armor } = stats;
@@ -146,7 +148,7 @@ export function rivalStats(fight) {
   ];
   const values = [
     [t('Maks. mana'), formatNumber(stats.maxMana)],
-    [t('Obrażenia'), `${stats.damage} (${stats.damageKind})`],
+    [t('Obrażenia'), `${damage} (${stats.damageKind})`],
     [t('Pancerz'), formatNumber(armor.total), armorFrom.filter(Boolean).join(' · ')],
     [t('Odporność na magię'), formatNumber(stats.magicResist)],
     ...stats.attributes.map((stat) => [

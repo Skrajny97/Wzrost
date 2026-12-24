@@ -71,7 +71,7 @@ describe('the pages of Najazdy', () => {
     texts,
     ...more,
   });
-  const target = (more = {}) => ({ id: 7, name: 'Bolek', level: 62, className: 'Wojownik', ...look, area: { id: 'black-tarn', name: 'Czarna Toń' }, endsAt: Date.now() + 40 * MINUTE, party: [mate], chance: 48, threat: 'moderate', penalty: 12, honor: 9, shards: 5, revenge: false, ...more });
+  const target = (more = {}) => ({ id: 7, name: 'Bolek', level: 62, className: 'Wojownik', ...look, area: { id: 'black-tarn', name: 'Czarna Toń' }, endsAt: Date.now() + 40 * MINUTE, party: [mate], chance: 48, threat: 'moderate', penalty: 12, toll: 8.8, honor: 9, shards: 5, revenge: false, ...more });
   const byClass = (node, name) => node.find((one) => one.classList.contains(name));
   const press = async (node, words) => {
     const found = node.find((one) => one.tagName === 'BUTTON' && one.textContent.includes(words))[0];
@@ -139,7 +139,7 @@ describe('the pages of Najazdy', () => {
     assert.ok(container.textContent.includes(texts.beyond.replace('{count}', '4')));
     rows[0].click();
     const words = sheet.textContent;
-    for (const part of ['Bolek', 'Czarna Toń', 'Mirka', 'około 48%', '−12%', 'stracisz 12% HP', texts.win, texts.shards, texts.honor, '10%', 'Przegrana nic Cię nie kosztuje.']) assert.ok(words.includes(part), `${part}: ${words}`);
+    for (const part of ['Bolek', 'Czarna Toń', 'Mirka', 'około 48%', '−12%', 'stracisz 12% HP', texts.win, texts.shards, texts.honor, '8,8%', 'Przegrana nic Cię nie kosztuje.']) assert.ok(words.includes(part), `${part}: ${words}`);
     answers['/api/invasions/attack'] = { invasions: module({ left: 2, underway: [{ id: 3, side: 'invader', result: 'coming', other: { name: 'Bolek', level: 62, className: 'Wojownik', ...look }, at: Date.now() + 40 * MINUTE }] }), attacked: { id: 7, endsAt: Date.now() + 40 * MINUTE } };
     await press(sheet, texts.attack);
     assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/invasions/attack', body: { id: 7 } });
@@ -186,7 +186,7 @@ describe('the pages of Najazdy', () => {
     const rules = sheet.find((one) => one.tagName === 'LI');
     assert.equal(rules.length, texts.rules.length);
     assert.match(sheet.textContent, /na poziomach od 42 do 85/);
-    assert.match(sheet.textContent, /Z 1000 złota to 100\./);
+    assert.match(sheet.textContent, /Z 1000 złota to 100,/);
     assert.match(sheet.textContent, /nawet 90%/);
     assert.ok(!sheet.textContent.includes('{'), sheet.textContent);
   });

@@ -164,7 +164,7 @@ export function guildBeastFight({ character, equipped, name, beast, seed, trophi
     replay: {
       won: fight.won,
       allies: [combatantView(ally, beast.level, content)],
-      enemies: [combatantView(foe, character.level, content)],
+      enemies: [combatantView(foe, ally, content)],
       events: fight.events,
     },
   };

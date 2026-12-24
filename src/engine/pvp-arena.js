@@ -209,8 +209,8 @@ export function arenaDuel({ attacker, defender, seed }, content, { record = true
     dealt,
     tempo,
     fight: {
-      allies: [combatantView(ally, enemy.level, content)],
-      enemies: [combatantView(enemy, ally.level, content)],
+      allies: [combatantView(ally, enemy, content)],
+      enemies: [combatantView(enemy, ally, content)],
       events,
       won: result === 'win' ? true : result === 'loss' ? false : null,
       ...(result === 'draw' && { draw: true }),

@@ -273,7 +273,7 @@ export function worldBossFight({ character, equipped, name, companions = [], bos
     replay: {
       won: fight.won,
       allies: allies.map((ally) => combatantView(ally, boss.level, content)),
-      enemies: [combatantView(foe, character.level, content)],
+      enemies: [combatantView(foe, player, content)],
       events: fight.events,
     },
   };

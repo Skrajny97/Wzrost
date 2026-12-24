@@ -80,6 +80,19 @@ export function spellPower(unit, balance) {
   return unit.isPlayer || unit.companion ? power : 1;
 }
 
+// How many times harder a unit's weapon blows strike than its item and its
+// stats say: a magic weapon's are spells (spellPower), the others strike as
+// they are. Every number of damage the player sees has it in (the author,
+// 25.12.2026: „zeby sie wszystko zgadzalo liczbowo”): the card, the fighters
+// under a fight, the companions, and the skills' percents (skills.js,
+// skillText), so a blow is that damage less the other's armour or Odporność
+// na magię, and nothing more is told apart as „Moc czarów”.
+/**
+ * @param {{ weapon?: { category?: string }, isPlayer?: boolean, companion?: boolean }} unit
+ * @param {Balance} balance
+ */
+export const weaponSpell = (unit, balance) => (unit.weapon?.category === 'magical' ? spellPower(unit, balance) : 1);
+
 // A creature's Odporność na magię at a level (#193): its own, base and
 // perLevel a level more than the first (monsters.json magicResist), and as
 // much more as takes the characters' stronger spells (spellPower) back from

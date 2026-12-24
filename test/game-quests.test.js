@@ -422,11 +422,12 @@ describe('Bestiariusz', () => {
       const monster = content.monstersById[danger.monsterId];
       const middle = Math.round((danger.minLevel + danger.maxLevel) / 2);
       assert.deepEqual(danger.weak, monster.weaknesses);
-      assert.equal(danger.magicResist, monsterCombatant({ monsterId: danger.monsterId, level: middle, id: 'e1' }, content).magicResist || undefined);
+      const creature = monsterCombatant({ monsterId: danger.monsterId, level: middle, id: 'e1' }, content);
+      assert.equal(danger.magicResist, creature.magicResist || undefined);
+      assert.equal(danger.armor, creature.armor || undefined);
     }
     assert.ok(all.some((danger) => danger.weak) && all.some((danger) => danger.magicResist > 0));
     assert.deepEqual(data.resistK, { base: content.balance.combat.kBase, perLevel: content.balance.combat.kPerLevel });
-    assert.equal(data.spellPower, content.balance.combat.spellPower);
     assert.deepEqual((await call('GET', '/api/character', { cookie })).data.character.met, []);
     const { report, character } = await hunt();
     assert.ok(fought(report).length > 0);

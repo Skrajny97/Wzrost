@@ -308,14 +308,11 @@ function elementLine(label, kind, entries) {
 // come at and the chance of meeting each in a fight, or of a whole land
 // (`land`), all of its inner regions' creatures. One the character has not
 // met in a fight yet is only a shadow with "???"; its levels and chance
-// show from the start, its weak points and its Odporność na magię (1074 A,
-// #193) once met: the share of more damage from an element, and the magic
-// resistance as the share less against the character's level (reduction in
-// formulas.js), whole; one that comes to 0% is left out. The characters'
-// spells hit spellPower times harder and the creatures hold as much more
-// Odporność na magię as takes that back from a foe of their level (1689 A),
-// so the share is of what a spell does to a foe without any: as before at
-// the creature's level, more far below it, less far above.
+// show from the start, its weak points and what its Pancerz and its Odporność
+// na magię take off (1074 A, #193) once met: the share of more damage from an
+// element, and the shares less of the damage of the character's card at its
+// level (reduction in formulas.js), whole, so that what a blow does can be
+// counted from the two (25.12.2026).
 function dangersSheet(place, land = false, lead = null) {
   const met = new Set(state.character.met ?? []);
   // [Bractwa]
@@ -326,15 +323,11 @@ function dangersSheet(place, land = false, lead = null) {
   const elements = new Map((state.content.elements ?? []).map((element) => [element.id, element]));
   const { resistK } = state.content;
   const k = resistK ? resistK.base + resistK.perLevel * (state.character.level ?? 1) : Infinity;
-  const power = state.content.spellPower ?? 1;
   const weakOf = (danger) =>
     Object.entries(danger.weak ?? {})
       .filter(([id, share]) => share > 0 && elements.has(id))
       .map(([id, share]) => [elements.get(id), `+${Math.round(share * 100)}%`]);
-  const magicOf = (danger) => {
-    const value = danger.magicResist ?? 0;
-    return value > 0 ? Math.max(0, Math.round(100 * (1 - (power * k) / (value + k)))) : 0;
-  };
+  const lessOf = (value = 0) => Math.round((100 * value) / (value + k));
   const said = (label, entries) => (entries.length ? `, ${label}: ${entries.map(([element, percent]) => (percent ? `${element.name} ${percent}` : element.name)).join(', ')}` : '');
   let explained = false;
   let dealing = false;
@@ -353,7 +346,8 @@ function dangersSheet(place, land = false, lead = null) {
         const rank = danger.champion ? t('czempion') : danger.elite ? t('elita') : null;
         const chance = danger.chance === undefined ? null : chanceText(danger.chance);
         const weak = known ? weakOf(danger) : [];
-        const magic = known ? magicOf(danger) : 0;
+        // Its armour against the blows and its resistance against the spells.
+        const less = known ? [[t('Pancerz'), lessOf(danger.armor)], [t('Odporność na magię'), lessOf(danger.magicResist)]].filter(([, share]) => share > 0) : [];
         // What its blows deal (#405): physical or an element, with the extra
         // damage of the element it adds to each blow (#342), the percent left
         // out where it adds none yet.
@@ -364,13 +358,13 @@ function dangersSheet(place, land = false, lead = null) {
         // [Bractwa: else]
         // const won = '';
         // [/Bractwa]
-        if (weak.length || magic > 0) explained = true;
+        if (weak.length || less.length) explained = true;
         if (deals.length) dealing = true;
         return h(
           'li',
           {
             class: `danger-row${known ? '' : ' danger-row--unknown'}`,
-            'aria-label': `${known ? danger.name : t('Nieznany stwór')}, ${levels}${rank ? `, ${rank}` : ''}${said(t('Słaby punkt'), weak)}${magic > 0 ? `, ${t('Odporność na magię')}: −${magic}%` : ''}${deals.length ? `, ${t('Zadaje')}: ${kindsText(deals, danger.attack)}` : ''}${chance ? `, ${chance}` : ''}${won}`,
+            'aria-label': `${known ? danger.name : t('Nieznany stwór')}, ${levels}${rank ? `, ${rank}` : ''}${said(t('Słaby punkt'), weak)}${less.map(([label, share]) => `, ${label}: −${share}%`).join('')}${deals.length ? `, ${t('Zadaje')}: ${kindsText(deals, danger.attack)}` : ''}${chance ? `, ${chance}` : ''}${won}`,
           },
           h('span', { class: 'danger-art' }, monsterSprite(danger.monsterId) ?? icon(danger.family, { size: 28 })),
           h(
@@ -379,12 +373,14 @@ function dangersSheet(place, land = false, lead = null) {
             h('span', { class: 'danger-name', text: known ? danger.name : '???' }),
             h('span', { class: `danger-meta${danger.champion ? ' danger-meta--champion' : ''}`, text: rank ? `${levels} · ${rank}` : levels }),
             elementLine(t('Słaby punkt'), 'weak', weak),
-            magic > 0 &&
+            less.length > 0 &&
               h(
                 'span',
                 { class: 'danger-elements danger-elements--resist' },
-                h('span', { class: 'danger-elements-label', text: `${t('Odporność na magię')}: ` }),
-                h('span', { class: 'danger-element-value', text: `−${magic}%` }),
+                // Each with its share on one line, however narrow the phone.
+                less.map(([label, share], index) =>
+                  h('span', { class: 'danger-less' }, h('span', { class: 'danger-elements-label', text: `${label}: ` }), h('span', { class: 'danger-element-value', text: `−${share}%` }), index < less.length - 1 && ' · '),
+                ),
               ),
             known && kindsLine(t('Zadaje'), deals, danger.attack),
           ),
@@ -396,7 +392,7 @@ function dangersSheet(place, land = false, lead = null) {
       }),
     ),
     // What the two lines mean, under a list that has any.
-    explained && h('p', { class: 'muted danger-note', text: t('Słaby punkt: tym żywiołem, czarem albo zaklętą bronią, zadasz stworowi więcej. Odporność na magię: o tyle mniej zadasz mu magią (procent na Twoim poziomie).') }),
+    explained && h('p', { class: 'muted danger-note', text: t('Słaby punkt: tym żywiołem, czarem albo zaklętą bronią, zadasz stworowi więcej. Pancerz: o tyle mniej zadasz mu ciosami fizycznymi, a Odporność na magię: o tyle mniej czarami (procent na Twoim poziomie).') }),
     // And what the creatures' blows deal (#342, #405).
     dealing &&
       h('p', {

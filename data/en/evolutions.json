@@ -57,7 +57,7 @@
       "style": { "text": "Your lightning strikes all enemies at once, and several of them wait on every floor of a Tower. In a duel there is only one opponent, so that advantage is gone." },
       "trait": {
         "name": "Charged Arrowheads",
-        "text": "Every arrow has a 15% chance to add 30% lightning damage.",
+        "text": "Every arrow has a 15% chance to add 45% lightning damage.",
         "brief": "Arrows sometimes strike with extra lightning."
       }
     },
@@ -235,7 +235,7 @@
       "weak": "Takes longer to defeat one strong enemy.",
       "trait": {
         "name": "Thunder Arrowheads",
-        "text": "Every arrow has a 25% chance to add 40% lightning damage, and the enemy hit then loses 30% of its speed.",
+        "text": "Every arrow has a 25% chance to add 60% lightning damage, and the enemy hit then loses 30% of its speed.",
         "brief": "Arrows sometimes strike with lightning that slows the enemy."
       }
     },
@@ -307,7 +307,7 @@
       "weak": "Does not heal or protect the party.",
       "trait": {
         "name": "Holy Fire",
-        "text": "Sacred damage is 30% higher, and 60% higher against spirits. Spirits hit burn: for 3 turns they lose 20% of the blow's damage each turn.",
+        "text": "Sacred damage is 30% higher, and 60% higher against spirits. Spirits hit burn: for 3 turns they lose 20% of a spell's damage or 30% of a plain blow's each turn.",
         "brief": "Deals more sacred damage, hurts spirits even more and sets them alight."
       }
     },
@@ -415,7 +415,7 @@
       "weak": "Does worse when there is only one enemy.",
       "trait": {
         "name": "Perun's Thunder",
-        "text": "Every arrow has a 25% chance to add 40% lightning damage, and the enemy hit then loses 30% of its speed. The lightning from the arrowhead jumps to a second enemy.",
+        "text": "Every arrow has a 25% chance to add 60% lightning damage, and the enemy hit then loses 30% of its speed. The lightning from the arrowhead jumps to a second enemy.",
         "brief": "Some arrows strike with lightning that slows and leaps to a second enemy."
       }
     },
@@ -489,7 +489,7 @@
       "weak": "Does worse against many enemies at once.",
       "trait": {
         "name": "Great Exorcism",
-        "text": "Sacred damage 40% stronger, and 80% against spirits and demons. Spirits hit burn: for 3 turns they lose 20% of the blow's damage. With no one at its side, it heals by 20% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss and the bosses of the Beast's Lair. Against players this works at a quarter of its strength.",
+        "text": "Sacred damage 40% stronger, and 80% against spirits and demons. Spirits hit burn: for 3 turns they lose 20% of a spell's damage or 30% of a plain blow's each turn. With no one at its side, it heals by 20% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss and the bosses of the Beast's Lair. Against players this works at a quarter of its strength.",
         "brief": "Deals more sacred damage, most to spirits and demons, and heals from its blows."
       }
     },
@@ -599,7 +599,7 @@
       "weak": "Does not shield the party from blows.",
       "trait": {
         "name": "Lord of the Storm",
-        "text": "Every arrow has a 35% chance to add 60% lightning damage, and the target then loses 20% speed. The bolt from an arrowhead that hits leaps on to each other enemy in turn, 25% weaker each time.",
+        "text": "Every arrow has a 35% chance to add 90% lightning damage, and the target then loses 20% speed. The bolt from an arrowhead that hits leaps on to each other enemy in turn, 25% weaker each time.",
         "brief": "Arrows often strike with lightning that leaps to every enemy in turn."
       }
     },
@@ -674,7 +674,7 @@
       "weak": "Does not heal or shield the party.",
       "trait": {
         "name": "Fire of Heaven",
-        "text": "Sacred damage is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of the blow’s damage each turn. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows. With no one at its side, it heals by 10% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss and the bosses of the Beast's Lair. Against players this works at a quarter of its strength.",
+        "text": "Sacred damage is 55% stronger, and 110% against spirits and demons. Struck spirits burn: for 3 turns they lose 30% of a spell’s damage or 45% of a plain blow’s each turn. Every sacred hit has a 20% chance to blind the enemy: for 2 turns it misses 30% of its blows. With no one at its side, it heals by 10% of the damage it deals to creatures, with companions by half as much, and with allies' echoes by a quarter as much, except the World Boss and the bosses of the Beast's Lair. Against players this works at a quarter of its strength.",
         "brief": "Deals more sacred damage, most to spirits and demons, and may blind the enemy."
       }
     },
@@ -784,7 +784,7 @@
       "weak": "Loses its leaping lightning against a lone enemy.",
       "trait": {
         "name": "Blood of Perun",
-        "text": "Every arrow has a 45% chance to add 75% lightning damage, and the one struck then loses 50% of its speed. The lightning from an arrowhead that hits leaps on to each other enemy in turn, 20% weaker each time, and takes 50% of each one’s speed.",
+        "text": "Every arrow has a 45% chance to add 113% lightning damage, and the one struck then loses 50% of its speed. The lightning from an arrowhead that hits leaps on to each other enemy in turn, 20% weaker each time, and takes 50% of each one’s speed.",
         "brief": "Arrows often strike with lightning that slows every enemy it leaps to."
       }
     },
@@ -856,7 +856,7 @@
       "weak": "Does not heal or strengthen the party.",
       "trait": {
         "name": "Holy Flame",
-        "text": "Sacred damage is 70% stronger, and 140% against spirits and demons. Spirits struck with sacred damage burn: for 4 turns they lose 40% of the blow’s damage each turn, and other enemies 15%. Every sacred hit has a 25% chance to blind the enemy: for 2 turns it misses 35% of its blows. Two summons at once.",
+        "text": "Sacred damage is 70% stronger, and 140% against spirits and demons. Spirits struck with sacred damage burn: for 4 turns they lose 40% of a spell’s damage or 60% of a plain blow’s each turn, and other enemies 15% or 23%. Every sacred hit has a 25% chance to blind the enemy: for 2 turns it misses 35% of its blows. Two summons at once.",
         "brief": "Deals more sacred damage, and the enemies it hits burn and may go blind."
       }
     },
@@ -1874,7 +1874,7 @@
       "name": "Mist of Nav",
       "style": "area",
       "description": "The green mist of the underworld creeps out of the ground. Whoever breathes it gives their life to the lord of Nav.",
-      "effect": "The green mist of the underworld: all enemies take {power%} poison damage and are poisoned for {dotTicks|turn|turns|turns}, losing {dotPower%} of the damage each. The character heals by {drain%} of the damage dealt, at most {most%} of max HP at once.",
+      "effect": "The green mist of the underworld: all enemies take {power%} poison damage and are poisoned for {dotTicks|turn|turns|turns}, losing {dotPower%} of that damage each turn. The character heals by {drain%} of the damage dealt, at most {most%} of max HP at once.",
       "brief": "A green mist that wounds and poisons every enemy and drains their life."
     },
     "eternal-night": {
@@ -2002,7 +2002,7 @@
       "name": "Birth of the Sun",
       "style": "attack",
       "description": "The Demiurge raises a hand, and a new sun lights up over the battlefield. Its heat falls on the strongest enemy.",
-      "effect": "For {turns|turn|turns|turns} a sun blazes over the battlefield. On each of the character’s turns it strikes the enemy with the most HP for {power%} damage with the element that enemy is weakest to, and the one struck burns for {dotTicks|turn|turns|turns}, losing {dotPower%} of the damage each.",
+      "effect": "For {turns|turn|turns|turns} a sun blazes over the battlefield. On each of the character’s turns it strikes the enemy with the most HP for {power%} damage with the element that enemy is weakest to, and the one struck burns for {dotTicks|turn|turns|turns}, losing {dotPower%} of that damage each turn.",
       "brief": "For a few moves a sun strikes and burns the enemy with the most HP every move."
     },
     "great-frost": {

@@ -294,7 +294,7 @@ export function partyFight({ outcome, members, area, level, seed }, content) {
     enemies: enemies.map((enemy) => ({ name: enemy.name, level: enemy.level, monsterId: enemy.monsterId })),
     won: fight.won,
     allies: allies.map((unit) => combatantView(unit, level, content)),
-    enemiesView: enemies.map((enemy) => combatantView(enemy, allies[0].level, content)),
+    enemiesView: enemies.map((enemy) => combatantView(enemy, allies[0], content)),
     events: fight.events,
     hp: Object.fromEntries(members.map((member, index) => [member.id, { before: allies[index].hp, after: after(allies[index]) }])),
   };

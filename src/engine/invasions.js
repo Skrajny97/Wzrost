@@ -311,7 +311,7 @@ export function invasionFight({ explorer, mates = [], invader, penalty, seed }, 
     hpBefore: first.hp,
     hpAfter: Math.max(0, /** @type {{ hp: number }} */ (fight.units.find((/** @type {{ id: string }} */ unit) => unit.id === 'a0')).hp),
     maxHp: first.maxHp,
-    fight: record ? { allies: allies.map((unit) => combatantView(unit, foe.level, content)), enemies: [combatantView(foe, first.level, content)], events, won } : null,
+    fight: record ? { allies: allies.map((unit) => combatantView(unit, foe, content)), enemies: [combatantView(foe, first, content)], events, won } : null,
   };
 }
 
@@ -331,7 +331,29 @@ export function invasionWorth(ratio, winner, content) {
   return Math.max(prize.least, Math.min(prize.most, winner === 'target' ? edge * edge : 1 / (edge * edge)));
 }
 
-// The Honor and the Odłamki Szczeliny a win of that worth brings.
+// The share of what a Najeźdźca wins that its Kara leaves it: as much less as
+// it is off its HP and blows, so the whole from an equal or a stronger one
+// and next to nothing from one far weaker (a player's idea, the author on
+// 25.12.2026: „całkiem mądry pomysł”: „% zdobytych łupów zależy od siły
+// przeciwnika. Im słabszy tym mniej”).
+/**
+ * @param {number} ratio
+ * @param {Content} content
+ * @returns {number}
+ */
+export const invaderLoot = (ratio, content) => 1 - invaderPenalty(ratio, content);
+
+// The share of the explorer's gold and materials it takes with it: the toll
+// (10%) times that.
+/**
+ * @param {number} ratio
+ * @param {Content} content
+ * @returns {number}
+ */
+export const tollShare = (ratio, content) => Math.round(invasionRules(content).toll * invaderLoot(ratio, content) * 10000) / 10000;
+
+// The Honor and the Odłamki Szczeliny a win of that worth brings, a
+// Najeźdźca's less by its Kara (invaderLoot).
 /**
  * @param {number} ratio
  * @param {Side} winner
@@ -340,7 +362,7 @@ export function invasionWorth(ratio, winner, content) {
  */
 export function invasionHonor(ratio, winner, content) {
   const { prize } = invasionRules(content);
-  const worth = invasionWorth(ratio, winner, content);
+  const worth = invasionWorth(ratio, winner, content) * (winner === 'invader' ? invaderLoot(ratio, content) : 1);
   return { honor: Math.max(1, Math.round(prize.honor * worth)), shards: Math.max(1, Math.round(prize.shards[winner] * worth)) };
 }
 
@@ -374,7 +396,7 @@ export function invasionChest({ ratio, level, classId, classLevel, wornSlots = [
   return { gold: Math.round(chest.hours * worth * exploringHourGold(level, content)), materials, item };
 }
 
-// What a lost defence costs, and the Najeźdźca gets: `toll` of the
+// What a lost defence costs, and the Najeźdźca gets: tollShare of the
 // exploration's gold, rounded down, and of its creatures' materials all
 // together, to the nearest whole piece, the commonest pieces first, so the
 // rare ones stay with who found them (an hour's exploration leaves two
@@ -384,11 +406,12 @@ export function invasionChest({ ratio, level, classId, classLevel, wornSlots = [
 // nor where none is kept.
 /**
  * @param {Record<string, any> | null} hunt
+ * @param {number} ratio
  * @param {Content} content
  * @returns {Toll}
  */
-export function invasionToll(hunt, content) {
-  const share = invasionRules(content).toll;
+export function invasionToll(hunt, ratio, content) {
+  const share = tollShare(ratio, content);
   const brought = hunt ? faintForfeit(hunt) : null;
   const rank = (/** @type {string} */ key) => content.rarities.findIndex((/** @type {{ id: string }} */ rarity) => rarity.id === key.split(':')[1]);
   /** @type {[string, number][]} */

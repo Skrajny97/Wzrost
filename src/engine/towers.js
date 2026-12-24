@@ -957,7 +957,7 @@ export function towerFight({ character, equipped, name, floor, seed, partners = 
     chests: items.map((_, index) => index),
     recovered: 0,
     allies: allies.map((unit) => combatantView(unit, enemies[0].level, content)),
-    enemiesView: enemies.map((/** @type {any} */ enemy) => combatantView(enemy, player.level, content)),
+    enemiesView: enemies.map((/** @type {any} */ enemy) => combatantView(enemy, player, content)),
     events: fight.events,
   };
   return {

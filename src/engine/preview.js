@@ -7,7 +7,7 @@ import { challengeAt, isPowered, isWise, playerCombatant } from './combatant.js'
 import { coreEffects } from './core.js';
 import { evolutionOf } from './evolutions.js';
 import { gearKey } from './gear.js';
-import { armorPierce, armorPierceShare, cappedChance, critChance, reduction, spellPower } from './formulas.js';
+import { armorPierce, armorPierceShare, cappedChance, critChance, reduction, weaponSpell } from './formulas.js';
 import { itemLines, upgradedItem } from './items.js';
 import { regenPerMinute } from './progression.js';
 import { sideStats } from './side-stats.js';
@@ -41,9 +41,12 @@ export function combatValues(character, equipped, content) {
   const scale = unit.damageScale;
   // With the damage bonus the Rdzeń's Artefakty give (core.js).
   const bonus = 1 + (unit.damageBonus ?? 0);
+  // A magic weapon's blows strike harder (weaponSpell): the numbers shown
+  // have it in; `damage`, their middle for the Moc, does not (`spell`).
+  const spell = weaponSpell(unit, balance);
   return {
-    damageMin: Math.round(unit.weapon.min * scale * bonus),
-    damageMax: Math.round(unit.weapon.max * scale * bonus),
+    damageMin: Math.round(unit.weapon.min * scale * bonus * spell),
+    damageMax: Math.round(unit.weapon.max * scale * bonus * spell),
     damage: ((unit.weapon.min + unit.weapon.max) / 2) * scale * bonus,
     reduction: reduction(unit.armor, level, balance),
     dodge: cappedChance(unit.dodgeRating, level, tuning.dodgeCap, balance),
@@ -73,7 +76,7 @@ export function combatValues(character, equipped, content) {
     // How many times harder its weapon's blows strike in a fight: the
     // spells' power of a magic weapon (spellPower, 1689 A), 1 for another,
     // for the Moc (1712 A).
-    spell: weaponSpell(unit, balance),
+    spell,
     // The share more its Mądrość gives its skills' heals and shields.
     wisdomForce: unit.wisdomForce ?? 0,
     // What the Moc counts beside them (exactPower): that share where the
@@ -135,23 +138,15 @@ export const formPower = (evolutionId, classId, content) => (evolutionId ? conte
  * @returns {{ id: 'maxHp' | 'damage' | 'armor' | 'mana', value: number }[]}
  */
 export function pointValues(character, equipped, content) {
-  const { damage, maxHp, mana } = combatValues(character, equipped, content);
+  const { damage, spell, maxHp, mana } = combatValues(character, equipped, content);
   const { armor } = playerCombatant(/** @type {any} */ ({ character, equipped, name: '' }), content);
   return [
     { id: 'maxHp', value: Math.round(maxHp) },
-    { id: 'damage', value: Math.round(damage) },
+    { id: 'damage', value: Math.round(damage * spell) },
     { id: 'armor', value: Math.round(armor) },
     { id: 'mana', value: Math.round(mana) },
   ];
 }
-
-// How many times harder a unit's weapon blows strike: a magic weapon's are
-// spells (spellPower in formulas.js), the others strike as they are.
-/**
- * @param {{ weapon?: { category?: string }, isPlayer?: boolean, companion?: boolean }} unit
- * @param {Content['balance']} balance
- */
-export const weaponSpell = (unit, balance) => (unit.weapon?.category === 'magical' ? spellPower(unit, balance) : 1);
 
 // Moc, the simplified mode's one number (1690 A, 1691, 1692 B, 1698 A; the
 // author, 12.12.2026: „Moze zastąpić wtedy widok statystyk widokiem "Mocy
@@ -434,9 +429,6 @@ export function extraValues(character, equipped, content, { rest = 0 } = {}) {
     // The Rdzeń's pierces and wounds (#532, core.js), each already held to
     // its trait's cap.
     corePierce: { armor: core?.armorPierce ?? 0, magic: core?.magicPierce ?? 0, wound: core?.wound ?? 0 },
-    // Moc czarów (1689, formulas.js): how many times harder the character's
-    // magic strikes.
-    spellPower: spellPower(unit, balance),
     crit: {
       rating: Math.round(unit.critRating),
       chance: critChance(unit, level, balance),

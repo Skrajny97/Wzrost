@@ -21,7 +21,7 @@ import { characterLook, portraitBox } from './cosmetics.js';
 import { materialIcon } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { squares, square } from './explore-compact.js';
-import { dateTimeFormat, formatNumber, timeFormat } from './format.js';
+import { dateTimeFormat, formatDecimal, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { narrate } from './narrator.js';
@@ -280,7 +280,7 @@ export function mountInvasions(container, { params = {} } = {}) {
       ),
       h('p', { class: 'sheet-text', text: one.penalty > 0 ? say(texts.penaltyText, { penalty: one.penalty }) : texts.noPenaltyText }),
       h('h3', { class: 'rift-heading', text: texts.win }),
-      h('ul', { class: 'rift-spoils' }, spoil(riftShardArt(32), formatNumber(one.shards), texts.shards), spoil(honorArt(32), formatNumber(one.honor), texts.honor), spoil(goldArt(26), `${numbers.toll}%`, texts.spoils, 'rift-spoil--wide')),
+      h('ul', { class: 'rift-spoils' }, spoil(riftShardArt(32), formatNumber(one.shards), texts.shards), spoil(honorArt(32), formatNumber(one.honor), texts.honor), spoil(goldArt(26), `${formatDecimal(one.toll)}%`, texts.spoils, 'rift-spoil--wide')),
       h('p', { class: 'muted rift-terms', text: say(texts.terms, { time: clock(one.endsAt) }) }),
       view.left > 0 || one.revenge
         ? h('button', {
@@ -340,7 +340,7 @@ export function mountInvasions(container, { params = {} } = {}) {
       );
     openSheet(
       who(one.other, texts[words], { name: one.other.name }),
-      h('p', { class: 'sheet-text', text: say(texts[`${words}Text`], { name: one.other.name, toll: numbers.toll }) }),
+      h('p', { class: 'sheet-text', text: say(texts[`${words}Text`], { name: one.other.name, toll: formatDecimal(one.toll) }) }),
       one.result !== 'none' && one.penalty > 0 && h('p', { class: 'muted', text: say(texts.withPenalty, { penalty: one.penalty }) }),
       one.result === 'won' && spoilsRow(one, texts),
       one.result === 'lost' && one.side === 'target' && [h('h3', { class: 'rift-heading', text: texts.taken }), spoilsRow(one, texts, { loss: true })],

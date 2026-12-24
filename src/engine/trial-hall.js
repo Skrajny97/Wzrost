@@ -193,7 +193,7 @@ export function trialHallFights({ character, equipped, name, area, seed, potions
       chests: [],
       recovered: 0,
       allies: allies.map((unit) => combatantView(unit, enemies[0].level, content)),
-      enemiesView: enemies.map((enemy) => combatantView(enemy, player.level, content)),
+      enemiesView: enemies.map((enemy) => combatantView(enemy, player, content)),
       events: fight.events,
     });
     if (!won) break;

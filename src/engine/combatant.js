@@ -4,7 +4,7 @@
 
 import { coreEffects } from './core.js';
 import { evolutionOf, perClassLevelOf } from './evolutions.js';
-import { budget, cappedChance, creatureMagicResist, damageScale, levelHp, levelShare, maxHp, maxMana, potionBonus, speed, statBlend, statDamageShare, weaponDamage } from './formulas.js';
+import { armorPierce, budget, cappedChance, creatureMagicResist, damageScale, levelHp, levelShare, maxHp, maxMana, potionBonus, reduction, speed, statBlend, statDamageShare, weaponDamage, weaponSpell } from './formulas.js';
 import { gearElementOf, gearKey, statAsOf, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
 import { imbueShare, upgradedItem, wornNow } from './items.js';
 import { gearLevel, midGameShare } from './progression.js';
@@ -730,7 +730,7 @@ export function monsterCombatant({ monsterId, monster: own, level, id, name, pos
     weapon: shapes ? shapes[0].weapon : weaponOf(monster.attack),
     scalingValue: stat(monster.attack.scaling),
     damageScale: shapes ? shapes[0].damageScale : damageScale(stat(monster.attack.scaling), level, balance),
-    armor: Math.round(hide * balance.items.armorPerBudget * monster.armorFactor + stat('endurance') * balance.combat.armorPerEndurance),
+    armor: creatureArmor(monster, level, content),
     magicResist,
     // More damage from these elements, e.g. { fire: 0.5 }: half as much again.
     weak: monster.weaknesses,
@@ -744,15 +744,48 @@ export function monsterCombatant({ monsterId, monster: own, level, id, name, pos
   };
 }
 
+// A creature's armour at a level: its hide, as the items a character wears
+// there, and its Wytrzymałość. In a fight and on the Bestiariusz's list.
+/**
+ * @param {Record<string, any>} monster
+ * @param {number} level
+ * @param {Content} content
+ * @returns {number}
+ */
+export function creatureArmor(monster, level, content) {
+  const { balance } = content;
+  const hide = balance.monsters.budgetBase + balance.items.budgetPerLevel * gearLevel(level, content);
+  const endurance = (monster.stats.base.endurance ?? 0) + (monster.stats.growth.endurance ?? 0) * (level - 1);
+  return Math.round(hide * balance.items.armorPerBudget * monster.armorFactor + endurance * balance.combat.armorPerEndurance);
+}
+
+// The share of the other's armour the blows of a unit skip in a fight: its
+// Zręczność's and its Rdzeń's (combat.js, dexPierce and corePierce).
+/**
+ * @param {Record<string, any>} unit
+ * @param {number} level The other's.
+ * @param {Content['balance']} balance
+ */
+const pierced = (unit, level, balance) => 1 - (1 - armorPierce(unit, level, balance)) * (1 - (unit.coreArmorPierce ?? 0));
+
 // What the report shows when a participant's stats are expanded with "+".
+// `opponent`: the one it fights, or only the level of those it fights where
+// they are many.
 /**
  * @param {Combatant} unit
- * @param {number} opponentLevel
+ * @param {number | Record<string, any>} opponent
  * @param {Content} content
  */
-export function combatantView(unit, opponentLevel, content) {
+export function combatantView(unit, opponent, content) {
   const balance = content.balance;
-  const scale = unit.damageScale;
+  /** @type {Record<string, any>} */
+  const other = typeof opponent === 'number' ? { level: opponent } : opponent;
+  const opponentLevel = other.level;
+  // How hard its plain blow strikes in this fight: a magic weapon's spells
+  // (weaponSpell), what a side Siła adds to it (`plainPower`) and, in a
+  // players' duel, its pace (pvp-arena.js, `blow`).
+  const strikes = unit.damageScale * (1 + (unit.damageBonus ?? 0)) * weaponSpell(unit, balance) * (unit.plainPower ?? 1) * (unit.blow ?? 1);
+  const skips = unit.weapon.category === 'magical' ? (unit.coreMagicPierce ?? 0) : pierced(unit, opponentLevel, balance);
   /** @param {number} value */
   const percent = (value) => Math.round(value * 100);
   return {
@@ -796,8 +829,20 @@ export function combatantView(unit, opponentLevel, content) {
     element: unit.weapon.element ?? null,
     // With the damage bonus of potions, companions and events, as its blows
     // have it (combat.js; the code review, 12.11.2026).
-    damage: `${Math.round(unit.weapon.min * scale * (1 + (unit.damageBonus ?? 0)))}–${Math.round(unit.weapon.max * scale * (1 + (unit.damageBonus ?? 0)))}`,
+    damage: `${Math.round(unit.weapon.min * strikes)}–${Math.round(unit.weapon.max * strikes)}`,
     armor: unit.armor,
+    // What its armour takes off the opponent's blows and its Odporność na
+    // magię off the spells: the blow is the damage above less that (a player,
+    // 24.12.2026: „Jak działa redukcja obrażeń?”).
+    // Less what the other one's blows and spells skip of them (armorPierce,
+    // the Rdzeń's pierces).
+    guard: percent(reduction(unit.armor * (1 - pierced(other, unit.level, balance)), opponentLevel, balance)),
+    resist: percent(reduction((unit.magicResist ?? 0) * (1 - (other.coreMagicPierce ?? 0)), opponentLevel, balance)),
+    // The share its own weapon's blows skip: of the armour, or a spell's of
+    // the Odporność.
+    ...(skips >= 0.005 && { pierce: percent(skips) }),
+    // How many times weaker than on its card every blow is in this duel.
+    ...(unit.blow < 1 && { weaker: Math.round(10 / unit.blow) / 10 }),
     dodge: percent(cappedChance(unit.dodgeRating, opponentLevel, balance.combat.dodgeCap, balance)),
     crit: percent(cappedChance(unit.critRating, opponentLevel, balance.combat.critCap, balance)),
     speed: Math.round(unit.speed * 100) / 100,
