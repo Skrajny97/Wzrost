@@ -8,7 +8,7 @@ name: Brama w liczbach
 on:
   push:
     branches: [ccr-4b1a11f5-e89xyi]
-    paths: [tools/gate-census.mjs, .github/workflows/gate-census.yml]
+    paths: [tools/gate-census.mjs, tools/winter-census.mjs, .github/workflows/gate-census.yml]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,11 @@ jobs:
           node-version: 22
       # The tool runs the engine with the game's data (ajv).
       - run: npm ci
+      - name: Zimowy zestaw z bazy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/winter-census.mjs
       - name: Bossowie Bramy z bazy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
