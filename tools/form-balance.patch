@@ -212,9 +212,112 @@ index 477afc74d..2c2b13a16 100644
    }
  ]
 diff --git a/data/en/evolutions.json b/data/en/evolutions.json
-index 09685b2a8..d3d578898 100644
+index 09685b2a8..ba9d7d7c6 100644
 --- a/data/en/evolutions.json
 +++ b/data/en/evolutions.json
+@@ -19,11 +19,11 @@
+       "strong": "Does best when there are many enemies.",
+       "weak": "Does worse against great bosses.",
+       "style": { "text": "Thanks to your speed and dodge, a duel with you is hard to win. You hit harder with every enemy you defeat, but in the Expedition Gate only one boss waits, so it does not help you there." },
+       "trait": {
+         "name": "Spectacle",
+-        "text": "Every enemy defeated gives +5% damage until the end of the fight, up to +25%.",
++        "text": "Every enemy defeated gives +10% damage until the end of the fight, up to +40%.",
+         "brief": "Hits harder with each enemy it defeats, until the end of the fight."
+       }
+     },
+     "guardian": {
+       "name": "Guardian",
+@@ -67,11 +67,11 @@
+       "strong": "Stops a dangerous enemy and hunts beasts and birds well.",
+       "weak": "Deals less damage.",
+       "style": { "text": "You hurt beasts and birds more than anyone else does, and on explorations you meet them often. There are none in the Arena, and few among the Gate's bosses." },
+       "trait": {
+         "name": "Tracker",
+-        "text": "+10% damage against beasts and birds, and 10% more materials from creatures.",
++        "text": "+35% damage against beasts and birds, and 10% more materials from creatures.",
+         "brief": "Hits beasts and birds harder and gets more materials from creatures."
+       }
+     },
+     "elementalist": {
+       "name": "Elementalist",
+@@ -186,11 +186,11 @@
+       "description": "Lost in battle frenzy, a Berserker feels neither pain nor fear. The closer to death, the more dangerous.",
+       "strong": "Does best against one strong enemy.",
+       "weak": "Does worse against many enemies at once.",
+       "trait": {
+         "name": "Frenzy",
+-        "text": "The less HP, the more damage: up to +50% at 10% HP. Below 30% HP the character heals by 5% of the damage dealt.",
++        "text": "The less HP, the more damage: up to +50% at 10% HP. Below 30% HP the character heals by 20% of the damage dealt.",
+         "brief": "The less HP it has, the harder it hits; in danger it heals from its blows."
+       }
+     },
+     "arena-champion": {
+       "name": "Arena Champion",
+@@ -198,11 +198,11 @@
+       "description": "The terror of the arena, known to the crowd by name. Every enemy defeated adds to their strength.",
+       "strong": "Does best when there are many enemies.",
+       "weak": "Does worse against great bosses.",
+       "trait": {
+         "name": "Ovation",
+-        "text": "Every enemy defeated gives +8% damage until the end of the fight, up to +40%, and heals 5% of max HP.",
++        "text": "Every enemy defeated gives +13% damage until the end of the fight, up to +55%, and heals 8% of max HP.",
+         "brief": "Hits harder and heals wounds with each enemy it defeats."
+       }
+     },
+     "bastion": {
+       "name": "Bastion",
+@@ -245,11 +245,11 @@
+       "description": "The wilds hold no secrets from the Huntmaster. Game walks into the snares of its own accord.",
+       "strong": "Keeps enemies at bay: the wolf takes the blows.",
+       "weak": "Does worse in short fights.",
+       "trait": {
+         "name": "Lord of the Wilds",
+-        "text": "+20% damage against beasts and birds, and 20% more materials from creatures.",
++        "text": "+50% damage against beasts and birds, and 20% more materials from creatures.",
+         "brief": "Hits beasts and birds even harder and gets more materials from creatures."
+       }
+     },
+     "archmage": {
+       "name": "Elemental Archmage",
+@@ -367,22 +367,22 @@
+       "description": "The Horde Slayer stands alone against a whole horde, and it is the horde that backs away. Wounds only enrage them.",
+       "strong": "Does best in long fights against a strong enemy.",
+       "weak": "Neither protects nor supports the party.",
+       "trait": {
+         "name": "Boundless Frenzy",
+-        "text": "The less HP, the more damage, up to +70% at 10% HP; below 30% HP heals by 8% of the damage dealt.",
++        "text": "The less HP, the more damage, up to +70% at 50% HP; below 30% HP heals by 20% of the damage dealt.",
+         "brief": "Hits even harder the less HP it has, and in danger heals from its blows."
+       }
+     },
+     "arena-legend": {
+       "name": "Arena Legend",
+       "description": "Every arena chants the Legend's name. With every enemy defeated, the Legend fights better.",
+       "strong": "Breaks up crowds of enemies and strengthens the whole party.",
+       "weak": "Does worse against great bosses.",
+       "trait": {
+         "name": "Glory",
+-        "text": "+10% damage for every enemy defeated, up to +60%, and 8% of max HP back.",
++        "text": "+16% damage for every enemy defeated, up to +75%, and 11% of max HP back.",
+         "brief": "Hits even harder and heals wounds with each enemy it defeats."
+       }
+     },
+     "colossus": {
+       "name": "Colossus",
+@@ -425,11 +425,11 @@
+       "description": "Wolves follow them like the leader of the pack, and an eagle circles above their head.",
+       "strong": "Boosts the party with a howl, and its eagle picks off the weak.",
+       "weak": "Takes longer to defeat many enemies at once.",
+       "trait": {
+         "name": "Law of the Wilds",
+-        "text": "+30% damage against beasts and birds, and 30% more materials from creatures.",
++        "text": "+65% damage against beasts and birds, and 30% more materials from creatures.",
+         "brief": "Hits beasts and birds much harder and gets far more materials from creatures."
+       }
+     },
+     "elemental-avatar": {
+       "name": "Avatar of the Elements",
 @@ -448,11 +448,11 @@
        "description": "Their kingdom is eternal winter. Enemies freeze before they can raise a weapon.",
        "strong": "Freezes and slows enemies and weakens their blows.",
@@ -228,6 +331,45 @@ index 09685b2a8..d3d578898 100644
            "freezeLabel": "frozen"
          }
        }
+@@ -475,11 +475,11 @@
+       "description": "Where the Saint passes, wounds heal and the fallen rise.",
+       "strong": "Heals the whole party and wounds every enemy with its glow.",
+       "weak": "Deals less damage with someone at its side.",
+       "trait": {
+         "name": "Miraculous Rescue",
+-        "text": "Once per fight raises a fallen member of the party: they rise with 30% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to twice the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
++        "text": "Once per fight raises a fallen member of the party: they rise with 36% of max HP. Healing removes every harmful effect. With no one at its side, it deals 125% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to twice the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
+         "brief": "Raises a fallen ally once a fight, and healing smites creatures."
+       }
+     },
+     "demon-slayer": {
+       "name": "Demon Slayer",
+@@ -549,11 +549,11 @@
+       "description": "Their fury cracks the walls of fortresses. Wherever they pass, the enemy ranks fall apart.",
+       "strong": "Does best against a strong, armoured enemy.",
+       "weak": "Hits hardest only when its HP is low.",
+       "trait": {
+         "name": "Bottomless Wrath",
+-        "text": "The less HP, the more damage, up to +100% at 10% HP; below 40% HP heals by 12% of the damage dealt. Every plain blow also hits the enemy standing behind the target, for 40% damage.",
++        "text": "The less HP, the more damage, up to +100% at 50% HP; below 40% HP heals by 20% of the damage dealt. Every plain blow also hits the enemy standing behind the target, for 40% damage.",
+         "brief": "The less HP it has, the harder it hits; plain blows also hit the enemy behind."
+       }
+     },
+     "immortal": {
+       "name": "Immortal",
+@@ -561,11 +561,11 @@
+       "description": "A champion who rises after every fall. The crowds at the arenas chant their name.",
+       "strong": "Quickly deals with many enemies at once.",
+       "weak": "Does worse in a long fight with a great boss.",
+       "trait": {
+         "name": "Eternal Glory",
+-        "text": "+12% damage for every defeated enemy, up to +72%, and 12% of max HP back. Once a fight survives a deadly blow with 1 HP and at once returns to 30% of max HP.",
++        "text": "+19% damage for every defeated enemy, up to +90%, and 15% of max HP back. Once a fight survives a deadly blow with 1 HP and at once returns to 30% of max HP.",
+         "brief": "Hits harder and heals with each enemy it defeats; once a fight it escapes death."
+       }
+     },
+     "titan": {
+       "name": "Titan",
 @@ -585,11 +585,11 @@
        "description": "They shoot with stars. Their arrows never miss, and no armour can stop them.",
        "strong": "Deals huge damage, even to enemies in heavy armour.",
@@ -241,6 +383,58 @@ index 09685b2a8..d3d578898 100644
      },
      "thunderer": {
        "name": "Thunderer",
+@@ -609,11 +609,11 @@
+       "description": "The herd fights beside them as beside its leader. Wolf and bear obey a single whistle.",
+       "strong": "Fights beside a white wolf and a bear that take the blows.",
+       "weak": "Deals less damage without its summons.",
+       "trait": {
+         "name": "Law of the Herd",
+-        "text": "+40% damage against beasts, birds and snakes and 40% more materials from creatures. Two summons at once, each dealing 30% more damage.",
++        "text": "+80% damage against beasts, birds and snakes and 40% more materials from creatures. Two summons at once, each dealing 30% more damage.",
+         "brief": "Can have two summons at once and hits beasts, birds and snakes harder."
+       }
+     },
+     "primordial": {
+       "name": "Creator of Elements",
+@@ -660,11 +660,11 @@
+       "description": "The winged guardian of the party. Their light heals wounds before they can hurt.",
+       "strong": "Heals the whole party and guards it with wings of light.",
+       "weak": "Deals less damage with someone at its side.",
+       "trait": {
+         "name": "Angelic Care",
+-        "text": "Once a fight raises a fallen member of the party: they rise with 35% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to three times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
++        "text": "Once a fight raises a fallen member of the party: they rise with 40% of max HP. Healing removes all bad effects, and healing beyond full HP turns into a shield worth up to 30% of the target’s max HP. With no one at its side, it deals 200% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to three times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
+         "brief": "Raises a fallen ally once a fight, and overhealing becomes a shield."
+       }
+     },
+     "heaven-avenger": {
+       "name": "Heaven’s Avenger",
+@@ -735,11 +735,11 @@
+       "description": "Their wrath flows like lava: the closer to death, the harder it is to stop.",
+       "strong": "Does best in the hardest fights against a strong enemy.",
+       "weak": "Neither protects nor supports the party.",
+       "trait": {
+         "name": "Volcanic Wrath",
+-        "text": "The less HP, the more damage, up to +130% at 10% HP, and the more healing from the damage dealt, up to 25% at 10% HP. Every plain blow also hits the enemy standing behind the target, for 50% damage. Once a fight a deadly blow leaves the character with 1 HP, and for the next 3 turns nothing fells or stops them.",
++        "text": "The less HP, the more damage, up to +130% at 50% HP, and the more healing from the damage dealt, up to 25% at 50% HP. Every plain blow also hits the enemy standing behind the target, for 50% damage. Once a fight a deadly blow leaves the character with 1 HP, and for the next 3 turns nothing fells or stops them.",
+         "brief": "The less HP, the harder it hits and the more it heals; once a fight it escapes death."
+       }
+     },
+     "gods-champion": {
+       "name": "Champion of the Gods",
+@@ -747,11 +747,11 @@
+       "description": "Chosen by the gods themselves. Wherever they stand to fight, the whole party grows stronger.",
+       "strong": "Does best in a party when there are many enemies.",
+       "weak": "Does worse against great bosses.",
+       "trait": {
+         "name": "Divine Glory",
+-        "text": "+15% damage for every defeated enemy, up to +90%, and 15% of max HP back, for the whole party. Once a fight survives a deadly blow with 1 HP and at once returns to 35% of max HP.",
++        "text": "+22% damage for every defeated enemy, up to +110%, and 18% of max HP back, for the whole party. Once a fight survives a deadly blow with 1 HP and at once returns to 35% of max HP.",
+         "brief": "Strengthens and heals the party as enemies fall; once a fight it escapes death."
+       }
+     },
+     "world-shield": {
+       "name": "Shield of the World",
 @@ -770,11 +770,11 @@
        "description": "The stars obey this bow. When an arrow flies, a whole constellation shoots along with it.",
        "strong": "Does very well against one enemy and against many.",
@@ -254,6 +448,32 @@ index 09685b2a8..d3d578898 100644
      },
      "perun-son": {
        "name": "Son of Perun",
+@@ -794,11 +794,11 @@
+       "description": "When they sound the horn, the whole forest sets out on the hunt, and the pack runs first.",
+       "strong": "Boosts the whole party while its beasts take the blows.",
+       "weak": "Weakens when the pack and the aurochs fall.",
+       "trait": {
+         "name": "Law of the Hunt",
+-        "text": "The whole party deals 50% more damage to beasts, birds and snakes, and creatures leave 50% more materials. Up to four summons at once, and each deals 40% more damage.",
++        "text": "The whole party deals 100% more damage to beasts, birds and snakes, and creatures leave 50% more materials. Up to four summons at once, and each deals 40% more damage.",
+         "brief": "Has up to four summons; the party hits beasts, birds and snakes harder."
+       }
+     },
+     "demiurge": {
+       "name": "Demiurge",
+@@ -843,11 +843,11 @@
+       "description": "The highest choir of angels comes down to earth. The white fire of six wings heals friends and burns enemies to the bone.",
+       "strong": "Heals and shields the whole party, and whoever strikes it gets hit back.",
+       "weak": "Deals less damage with someone at its side.",
+       "trait": {
+         "name": "Choir of Seraphim",
+-        "text": "Once a fight raises every fallen member of the party: each rises with 40% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to four times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
++        "text": "Once a fight raises every fallen member of the party: each rises with 45% of max HP. Healing removes all bad effects, and healing beyond full HP becomes a shield worth up to 40% of the target’s max HP. With no one at its side, it deals 400% more damage to creatures, and its healing also strikes the creature with the least HP for sacred damage equal to four times the HP restored. With companions its healing strikes half as hard, and with allies' echoes a quarter as hard. This does not work against the World Boss, the Guild Beast or the bosses of the Expedition Gate. Against players this works at a quarter of its strength.",
+         "brief": "Raises every fallen ally once a fight, and healing smites creatures."
+       }
+     },
+     "heaven-sword": {
+       "name": "Sword of Heaven",
 @@ -1039,11 +1039,11 @@
      },
      "mana-mirror": {
@@ -369,7 +589,7 @@ index 232cd1ab9..ac491a154 100644
    "settlement:arena.texts.tabTable": "941366888044",
    "settlement:arena.texts.tableEmpty": "1fafcca4b910",
 diff --git a/data/evolutions.json b/data/evolutions.json
-index d0a122e17..636a12313 100644
+index d0a122e17..25625fcf9 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -16,13 +16,13 @@
@@ -382,7 +602,7 @@ index d0a122e17..636a12313 100644
 -      "weaponDamage": 1.22,
 -      "trait": { "name": "Furia", "text": "Im mniej HP, tym więcej obrażeń: do +30% przy 10% HP.", "brief": "Im mniej HP, tym mocniej bije.", "kind": "fury", "params": { "damage": 0.3, "at": 0.1, "bosses": 0.25 } },
 +      "hp": 1.01,
-+      "weaponDamage": 1.2,
++      "weaponDamage": 1.26,
 +      "trait": { "name": "Furia", "text": "Im mniej HP, tym więcej obrażeń: do +30% przy 10% HP.", "brief": "Im mniej HP, tym mocniej bije.", "kind": "fury", "params": { "damage": 0.3, "at": 0.1 } },
        "skills": ["crushing-blow", "blood-frenzy"]
      },
@@ -405,7 +625,7 @@ index d0a122e17..636a12313 100644
 -      "statGives": { "dexterity": { "speed": 0.2, "dodge": 1.8 } },
 -      "trait": { "name": "Widowisko", "text": "Każdy pokonany wróg daje +5% obrażeń do końca walki, najwyżej +25%.", "brief": "Z każdym pokonanym wrogiem bije mocniej, aż do końca walki.", "kind": "spectacle", "params": { "perKill": 0.08, "max": 0.25 } },
 +      "statGives": { "dexterity": { "speed": 0.5, "dodge": 3, "crit": 2 } },
-+      "trait": { "name": "Widowisko", "text": "Każdy pokonany wróg daje +5% obrażeń do końca walki, najwyżej +25%.", "brief": "Z każdym pokonanym wrogiem bije mocniej, aż do końca walki.", "kind": "spectacle", "params": { "perKill": 0.05, "max": 0.25 } },
++      "trait": { "name": "Widowisko", "text": "Każdy pokonany wróg daje +10% obrażeń do końca walki, najwyżej +40%.", "brief": "Z każdym pokonanym wrogiem bije mocniej, aż do końca walki.", "kind": "spectacle", "params": { "perKill": 0.1, "max": 0.4 } },
        "skills": ["millstone", "riposte"]
      },
      {
@@ -474,7 +694,7 @@ index d0a122e17..636a12313 100644
 -      "statDamage": 0.87,
 -      "trait": { "name": "Tropiciel", "text": "+10% obrażeń przeciw zwierzętom i ptakom i 10% więcej materiałów ze stworów.", "brief": "Mocniej rani zwierzęta i ptaki, a ze stworów zdobywa więcej materiałów.", "kind": "tracker", "params": { "damage": 0.2, "families": ["beast", "bird"], "materials": 0.1 } },
 +      "statDamage": 0.99,
-+      "trait": { "name": "Tropiciel", "text": "+10% obrażeń przeciw zwierzętom i ptakom i 10% więcej materiałów ze stworów.", "brief": "Mocniej rani zwierzęta i ptaki, a ze stworów zdobywa więcej materiałów.", "kind": "tracker", "params": { "damage": 0.1, "families": ["beast", "bird"], "materials": 0.1 } },
++      "trait": { "name": "Tropiciel", "text": "+35% obrażeń przeciw zwierzętom i ptakom i 10% więcej materiałów ze stworów.", "brief": "Mocniej rani zwierzęta i ptaki, a ze stworów zdobywa więcej materiałów.", "kind": "tracker", "params": { "damage": 0.35, "families": ["beast", "bird"], "materials": 0.1 } },
        "skills": ["barbed-arrow", "falcon"]
      },
      {
@@ -542,8 +762,8 @@ index d0a122e17..636a12313 100644
 -      "hp": 1.23,
 -      "weaponDamage": 1.21,
 -      "trait": { "name": "Opiekun", "text": "Leczenie zdejmuje jeden zły efekt, np. Zatrucie. Uleczenie zdejmuje efekt w chwili użycia umiejętności leczącej.", "brief": "Leczenie zdejmuje jeden zły efekt, np. zatrucie.", "kind": "caretaker", "params": { "alone": 0.19 } },
-+      "hp": 1.01,
-+      "weaponDamage": 1.29,
++      "hp": 1.11,
++      "weaponDamage": 1.17,
 +      "trait": { "name": "Opiekun", "text": "Leczenie zdejmuje jeden zły efekt, np. Zatrucie. Uleczenie zdejmuje efekt w chwili użycia umiejętności leczącej.", "brief": "Leczenie zdejmuje jeden zły efekt, np. zatrucie.", "kind": "caretaker", "params": {} },
        "skills": ["renewal", "miracle"]
      },
@@ -573,8 +793,8 @@ index d0a122e17..636a12313 100644
        "growth": { "wisdom": 3, "intellect": 2 },
 -      "hp": 1.35,
 -      "weaponDamage": 1,
-+      "hp": 1,
-+      "weaponDamage": 1.19,
++      "hp": 1.1,
++      "weaponDamage": 1.07,
        "trait": { "name": "Namaszczenie", "text": "Premie z Błogosławieństwa są o 25% większe i słabiej dzielą się w drużynie.", "brief": "Błogosławieństwo daje więcej, a w drużynie mniej się dzieli.", "kind": "anointing", "params": { "bonus": 0.25, "crowd": 0.25 } },
        "skills": ["great-blessing", "psalm"]
      },
@@ -639,8 +859,8 @@ index d0a122e17..636a12313 100644
 -      "weaponDamage": 1.22,
 -      "trait": { "name": "Szał", "text": "Im mniej HP, tym więcej obrażeń: do +50% przy 10% HP. Poniżej 30% HP postać leczy się o 5% zadanych obrażeń.", "brief": "Im mniej HP, tym mocniej bije, a gdy robi się groźnie, leczy się z ciosów.", "kind": "fury", "params": { "damage": 0.5, "at": 0.1, "lifesteal": 0.05, "lifestealBelow": 0.3, "bosses": 0.25 } },
 +      "hp": 1.01,
-+      "weaponDamage": 1.26,
-+      "trait": { "name": "Szał", "text": "Im mniej HP, tym więcej obrażeń: do +50% przy 10% HP. Poniżej 30% HP postać leczy się o 5% zadanych obrażeń.", "brief": "Im mniej HP, tym mocniej bije, a gdy robi się groźnie, leczy się z ciosów.", "kind": "fury", "params": { "damage": 0.5, "at": 0.1, "lifesteal": 0.05, "lifestealBelow": 0.3 } },
++      "weaponDamage": 1.33,
++      "trait": { "name": "Szał", "text": "Im mniej HP, tym więcej obrażeń: do +50% przy 10% HP. Poniżej 30% HP postać leczy się o 20% zadanych obrażeń.", "brief": "Im mniej HP, tym mocniej bije, a gdy robi się groźnie, leczy się z ciosów.", "kind": "fury", "params": { "damage": 0.5, "at": 0.1, "lifesteal": 0.2, "lifestealBelow": 0.3 } },
        "skills": ["shattering-blow", "berserker-roar"]
      },
      {
@@ -657,7 +877,7 @@ index d0a122e17..636a12313 100644
 -      "trait": { "name": "Owacja", "text": "Każdy pokonany wróg daje +8% obrażeń do końca walki, najwyżej +40%, i leczy 5% maks. HP.", "brief": "Z każdym pokonanym wrogiem bije mocniej i leczy rany.", "kind": "spectacle", "params": { "perKill": 0.08, "max": 0.4, "heal": 0.08 } },
 +      "hp": 1,
 +      "weaponDamage": 1.27,
-+      "trait": { "name": "Owacja", "text": "Każdy pokonany wróg daje +8% obrażeń do końca walki, najwyżej +40%, i leczy 5% maks. HP.", "brief": "Z każdym pokonanym wrogiem bije mocniej i leczy rany.", "kind": "spectacle", "params": { "perKill": 0.08, "max": 0.4, "heal": 0.05 } },
++      "trait": { "name": "Owacja", "text": "Każdy pokonany wróg daje +13% obrażeń do końca walki, najwyżej +55%, i leczy 8% maks. HP.", "brief": "Z każdym pokonanym wrogiem bije mocniej i leczy rany.", "kind": "spectacle", "params": { "perKill": 0.13, "max": 0.55, "heal": 0.08 } },
        "skills": ["steel-whirl", "duel"]
      },
      {
@@ -722,7 +942,7 @@ index d0a122e17..636a12313 100644
 +      "statDamage": 1.05,
 +      "hp": 1.23,
 +      "weaponDamage": 0.6,
-+      "trait": { "name": "Pan puszczy", "text": "+20% obrażeń przeciw zwierzętom i ptakom i 20% więcej materiałów ze stworów.", "brief": "Jeszcze mocniej rani zwierzęta i ptaki, a ze stworów zdobywa więcej materiałów.", "kind": "tracker", "params": { "damage": 0.2, "families": ["beast", "bird"], "materials": 0.2 } },
++      "trait": { "name": "Pan puszczy", "text": "+50% obrażeń przeciw zwierzętom i ptakom i 20% więcej materiałów ze stworów.", "brief": "Jeszcze mocniej rani zwierzęta i ptaki, a ze stworów zdobywa więcej materiałów.", "kind": "tracker", "params": { "damage": 0.5, "families": ["beast", "bird"], "materials": 0.2 } },
        "skills": ["harpoon", "wolf-call"]
      },
      {
@@ -787,8 +1007,8 @@ index d0a122e17..636a12313 100644
        "growth": { "wisdom": 4, "intellect": 2 },
 -      "hp": 1.25,
 -      "weaponDamage": 1.35,
-+      "hp": 1.01,
-+      "weaponDamage": 1.41,
++      "hp": 1.14,
++      "weaponDamage": 1.24,
        "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "alone": 0.25, "aloneSmite": 1 } },
        "skills": ["great-renewal", "life-aura"]
      },
@@ -822,8 +1042,8 @@ index d0a122e17..636a12313 100644
        "growth": { "wisdom": 4, "intellect": 2 },
 -      "hp": 1.45,
 -      "weaponDamage": 1.42,
-+      "hp": 1.02,
-+      "weaponDamage": 2.06,
++      "hp": 1.12,
++      "weaponDamage": 1.82,
        "trait": { "name": "Wielkie namaszczenie", "text": "Premie z błogosławieństw są o 40% większe i nie dzielą się w drużynie. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Błogosławieństwa dają więcej i w drużynie wcale się nie dzielą.", "kind": "anointing", "params": { "bonus": 0.4, "crowd": 1, "alone": 0.25 } },
        "skills": ["choir", "divine-shield"]
      },
@@ -892,14 +1112,14 @@ index d0a122e17..636a12313 100644
 -      "weaponDamage": 1.44,
 -      "trait": { "name": "Szał bez granic", "text": "Im mniej HP, tym więcej obrażeń, do +70% przy 10% HP; poniżej 30% HP leczy się o 8% zadanych obrażeń.", "brief": "Im mniej HP, tym jeszcze mocniej bije, a gdy robi się groźnie, leczy się z ciosów.", "kind": "fury", "params": { "damage": 0.7, "at": 0.1, "lifesteal": 0.08, "lifestealBelow": 0.3, "bosses": 0.25 } },
 +      "hp": 1.01,
-+      "weaponDamage": 1.63,
-+      "trait": { "name": "Szał bez granic", "text": "Im mniej HP, tym więcej obrażeń, do +70% przy 10% HP; poniżej 30% HP leczy się o 8% zadanych obrażeń.", "brief": "Im mniej HP, tym jeszcze mocniej bije, a gdy robi się groźnie, leczy się z ciosów.", "kind": "fury", "params": { "damage": 0.7, "at": 0.1, "lifesteal": 0.08, "lifestealBelow": 0.3 } },
++      "weaponDamage": 1.6,
++      "trait": { "name": "Szał bez granic", "text": "Im mniej HP, tym więcej obrażeń, do +70% przy 50% HP; poniżej 30% HP leczy się o 20% zadanych obrażeń.", "brief": "Im mniej HP, tym jeszcze mocniej bije, a gdy robi się groźnie, leczy się z ciosów.", "kind": "fury", "params": { "damage": 0.7, "at": 0.5, "lifesteal": 0.2, "lifestealBelow": 0.3 } },
        "skills": ["smashing-blow", "slaughter"]
      },
      {
        "id": "arena-legend",
        "classId": "warrior",
-@@ -497,12 +501,12 @@
+@@ -497,13 +501,13 @@
        "name": "Legenda Areny",
        "description": "Imię Legendy skanduje każda arena. Z każdym pokonanym wrogiem walczy lepiej.",
        "strong": "Rozbija tłumy wrogów i dodaje sił całej drużynie.",
@@ -907,13 +1127,15 @@ index d0a122e17..636a12313 100644
        "growth": { "strength": 4, "dexterity": 3 },
 -      "hp": 1.44,
 -      "weaponDamage": 1.66,
+-      "trait": { "name": "Chwała", "text": "+10% obrażeń za każdego pokonanego wroga, najwyżej +60%, i 8% maks. HP z powrotem.", "brief": "Z każdym pokonanym wrogiem bije jeszcze mocniej i leczy rany.", "kind": "spectacle", "params": { "perKill": 0.1, "max": 0.6, "heal": 0.08 } },
 +      "hp": 1,
 +      "weaponDamage": 1.34,
-       "trait": { "name": "Chwała", "text": "+10% obrażeń za każdego pokonanego wroga, najwyżej +60%, i 8% maks. HP z powrotem.", "brief": "Z każdym pokonanym wrogiem bije jeszcze mocniej i leczy rany.", "kind": "spectacle", "params": { "perKill": 0.1, "max": 0.6, "heal": 0.08 } },
++      "trait": { "name": "Chwała", "text": "+16% obrażeń za każdego pokonanego wroga, najwyżej +75%, i 11% maks. HP z powrotem.", "brief": "Z każdym pokonanym wrogiem bije jeszcze mocniej i leczy rany.", "kind": "spectacle", "params": { "perKill": 0.16, "max": 0.75, "heal": 0.11 } },
        "skills": ["steel-hurricane", "cheers"]
      },
      {
        "id": "colossus",
+       "classId": "warrior",
 @@ -511,13 +515,13 @@
        "name": "Kolos",
        "description": "Góra żelaza, o którą rozbija się każdy atak. Kto stoi za nim, jest bezpieczny.",
@@ -973,7 +1195,7 @@ index d0a122e17..636a12313 100644
 +      "statDamage": 1.23,
 +      "hp": 1.36,
 +      "weaponDamage": 0.6,
-+      "trait": { "name": "Prawo puszczy", "text": "+30% obrażeń przeciw zwierzętom i ptakom i 30% więcej materiałów ze stworów.", "brief": "Dużo mocniej rani zwierzęta i ptaki, a ze stworów zdobywa dużo więcej materiałów.", "kind": "tracker", "params": { "damage": 0.3, "families": ["beast", "bird"], "materials": 0.3 } },
++      "trait": { "name": "Prawo puszczy", "text": "+65% obrażeń przeciw zwierzętom i ptakom i 30% więcej materiałów ze stworów.", "brief": "Dużo mocniej rani zwierzęta i ptaki, a ze stworów zdobywa dużo więcej materiałów.", "kind": "tracker", "params": { "damage": 0.65, "families": ["beast", "bird"], "materials": 0.3 } },
        "skills": ["pack-leader", "eagle-talon"]
      },
      {
@@ -1039,9 +1261,9 @@ index d0a122e17..636a12313 100644
 -      "hp": 1.26,
 -      "weaponDamage": 1.96,
 -      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 30% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum dwa razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.3, "alone": 0.5, "aloneSmite": 2 } },
-+      "hp": 1.01,
-+      "weaponDamage": 1.49,
-+      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 30% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum dwa razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "alone": 1.25, "aloneSmite": 2 } },
++      "hp": 1.14,
++      "weaponDamage": 1.33,
++      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 36% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum dwa razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "alone": 1.25, "aloneSmite": 2 } },
        "skills": ["miraculous-healing", "holy-light"]
      },
      {
@@ -1071,8 +1293,8 @@ index d0a122e17..636a12313 100644
 -      "hp": 1.48,
 -      "weaponDamage": 1.75,
 -      "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +24%, obrażenia +13%. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń i leczy się o 15% zadanych obrażeń. Z towarzyszami nie zadaje więcej obrażeń i leczy się o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a w pojedynkę mocniej bije.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.11, "resist": 0.11, "damage": 0.06 }, "alone": 0.5, "aloneSteal": 0.05 } },
-+      "hp": 1.02,
-+      "weaponDamage": 2.17,
++      "hp": 1.12,
++      "weaponDamage": 1.92,
 +      "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +24%, obrażenia +13%. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń i leczy się o 15% zadanych obrażeń. Z towarzyszami nie zadaje więcej obrażeń i leczy się o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a w pojedynkę mocniej bije.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.15, "resist": 0.15, "damage": 0.08 }, "alone": 1.25, "aloneSteal": 0.15 } },
        "skills": ["hymn", "vision"]
      },
@@ -1135,14 +1357,14 @@ index d0a122e17..636a12313 100644
 -      "weaponDamage": 1.56,
 -      "trait": { "name": "Gniew bez dna", "text": "Im mniej HP, tym więcej obrażeń, do +100% przy 10% HP; poniżej 40% HP leczy się o 12% zadanych obrażeń. Każdy zwykły cios trafia też wroga stojącego za celem, za 40% obrażeń.", "brief": "Im mniej HP, tym mocniej bije, a zwykłe ciosy ranią też wroga za celem.", "kind": "fury", "params": { "damage": 1, "at": 0.1, "lifesteal": 0.12, "lifestealBelow": 0.4, "pierce": 0.4, "bosses": 0.25 } },
 +      "hp": 1.01,
-+      "weaponDamage": 1.88,
-+      "trait": { "name": "Gniew bez dna", "text": "Im mniej HP, tym więcej obrażeń, do +100% przy 10% HP; poniżej 40% HP leczy się o 12% zadanych obrażeń. Każdy zwykły cios trafia też wroga stojącego za celem, za 40% obrażeń.", "brief": "Im mniej HP, tym mocniej bije, a zwykłe ciosy ranią też wroga za celem.", "kind": "fury", "params": { "damage": 1.0, "at": 0.1, "lifesteal": 0.12, "lifestealBelow": 0.4, "pierce": 0.4 } },
++      "weaponDamage": 1.76,
++      "trait": { "name": "Gniew bez dna", "text": "Im mniej HP, tym więcej obrażeń, do +100% przy 50% HP; poniżej 40% HP leczy się o 20% zadanych obrażeń. Każdy zwykły cios trafia też wroga stojącego za celem, za 40% obrażeń.", "brief": "Im mniej HP, tym mocniej bije, a zwykłe ciosy ranią też wroga za celem.", "kind": "fury", "params": { "damage": 1, "at": 0.5, "lifesteal": 0.2, "lifestealBelow": 0.4, "pierce": 0.4 } },
        "skills": ["carnage", "breach"]
      },
      {
        "id": "immortal",
        "classId": "warrior",
-@@ -720,12 +726,12 @@
+@@ -720,13 +726,13 @@
        "nameFemale": "Nieśmiertelna",
        "description": "Czempion, który wstaje po każdym upadku. Tłumy na arenach skandują jego imię.",
        "strong": "Szybko rozprawia się z wieloma wrogami naraz.",
@@ -1150,13 +1372,15 @@ index d0a122e17..636a12313 100644
        "growth": { "strength": 5, "dexterity": 3 },
 -      "hp": 1.61,
 -      "weaponDamage": 1.94,
+-      "trait": { "name": "Wieczna chwała", "text": "+12% obrażeń za każdego pokonanego wroga, najwyżej +72%, i 12% maks. HP z powrotem. Raz na walkę przeżywa śmiertelny cios z 1 HP i od razu wraca do 30% maks. HP.", "brief": "Z każdym pokonanym wrogiem bije mocniej i leczy rany, a raz na walkę nie ginie.", "kind": "spectacle", "params": { "perKill": 0.12, "max": 0.72, "heal": 0.12, "undying": true, "undyingHeal": 0.3 } },
 +      "hp": 1,
 +      "weaponDamage": 1.51,
-       "trait": { "name": "Wieczna chwała", "text": "+12% obrażeń za każdego pokonanego wroga, najwyżej +72%, i 12% maks. HP z powrotem. Raz na walkę przeżywa śmiertelny cios z 1 HP i od razu wraca do 30% maks. HP.", "brief": "Z każdym pokonanym wrogiem bije mocniej i leczy rany, a raz na walkę nie ginie.", "kind": "spectacle", "params": { "perKill": 0.12, "max": 0.72, "heal": 0.12, "undying": true, "undyingHeal": 0.3 } },
++      "trait": { "name": "Wieczna chwała", "text": "+19% obrażeń za każdego pokonanego wroga, najwyżej +90%, i 15% maks. HP z powrotem. Raz na walkę przeżywa śmiertelny cios z 1 HP i od razu wraca do 30% maks. HP.", "brief": "Z każdym pokonanym wrogiem bije mocniej i leczy rany, a raz na walkę nie ginie.", "kind": "spectacle", "params": { "perKill": 0.19, "max": 0.9, "heal": 0.15, "undying": true, "undyingHeal": 0.3 } },
        "skills": ["glory-hurricane", "champion-challenge"]
      },
      {
        "id": "titan",
+       "classId": "warrior",
 @@ -735,13 +741,13 @@
        "nameFemale": "Tytanida",
        "description": "Żywa forteca. Za jego tarczą cała drużyna stoi jak za murem.",
@@ -1216,7 +1440,7 @@ index d0a122e17..636a12313 100644
 +      "statDamage": 1.43,
 +      "hp": 1.43,
 +      "weaponDamage": 0.6,
-+      "trait": { "name": "Prawo stada", "text": "+40% obrażeń przeciw zwierzętom, ptakom i wężom i 40% więcej materiałów ze stworów. Dwa przywołańce naraz, a każdy z nich zadaje o 30% więcej obrażeń.", "brief": "Może mieć dwa przywołańce naraz i mocniej rani zwierzęta, ptaki i węże.", "kind": "tracker", "params": { "damage": 0.4, "families": ["beast", "bird", "snake"], "materials": 0.4, "summons": 2, "summonPower": 0.3 } },
++      "trait": { "name": "Prawo stada", "text": "+80% obrażeń przeciw zwierzętom, ptakom i wężom i 40% więcej materiałów ze stworów. Dwa przywołańce naraz, a każdy z nich zadaje o 30% więcej obrażeń.", "brief": "Może mieć dwa przywołańce naraz i mocniej rani zwierzęta, ptaki i węże.", "kind": "tracker", "params": { "damage": 0.8, "families": ["beast", "bird", "snake"], "materials": 0.4, "summons": 2, "summonPower": 0.3 } },
        "skills": ["pack-chief", "bear-call"]
      },
      {
@@ -1286,7 +1510,7 @@ index d0a122e17..636a12313 100644
 -      "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 35% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 200% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum trzy razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.35, "overheal": 0.3, "alone": 0.75, "aloneSmite": 3 } },
 +      "hp": 1.26,
 +      "weaponDamage": 1.68,
-+      "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 35% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 200% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum trzy razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.4, "overheal": 0.3, "alone": 2, "aloneSmite": 3 } },
++      "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 200% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum trzy razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.4, "overheal": 0.3, "alone": 2, "aloneSmite": 3 } },
        "skills": ["divine-healing", "wings-of-light"]
      },
      {
@@ -1319,8 +1543,8 @@ index d0a122e17..636a12313 100644
 -      "hp": 1.49,
 -      "weaponDamage": 1.9,
 -      "trait": { "name": "Dar widzenia", "text": "Błogosławieństwa o 80% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +45%, obrażenia +22%. Pierwszy cios wroga w każdego z drużyny zawsze chybia. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a pierwszy cios w każdego chybia.", "kind": "anointing", "params": { "bonus": 0.8, "crowd": 1, "start": { "armor": 0.12, "resist": 0.12, "damage": 0.06 }, "firstMiss": true, "alone": 0.75 } },
-+      "hp": 1.02,
-+      "weaponDamage": 2.33,
++      "hp": 1.12,
++      "weaponDamage": 2.02,
 +      "trait": { "name": "Dar widzenia", "text": "Błogosławieństwa o 80% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +45%, obrażenia +22%. Pierwszy cios wroga w każdego z drużyny zawsze chybia. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a pierwszy cios w każdego chybia.", "kind": "anointing", "params": { "bonus": 0.8, "crowd": 1, "start": { "armor": 0.25, "resist": 0.25, "damage": 0.12 }, "firstMiss": true, "alone": 1.5 } },
        "skills": ["clairvoyance", "fate-reversal"]
      },
@@ -1387,14 +1611,14 @@ index d0a122e17..636a12313 100644
 -      "weaponDamage": 1.56,
 -      "trait": { "name": "Gniew wulkanu", "text": "Im mniej HP, tym więcej obrażeń, do +130% przy 10% HP, i tym więcej leczenia z zadanych obrażeń, do 25% przy 10% HP. Każdy zwykły cios trafia też wroga stojącego za celem, za 50% obrażeń. Raz na walkę śmiertelny cios zostawia postać z 1 HP, a przez 3 kolejne ruchy nic jej nie powali ani nie zatrzyma.", "brief": "Im mniej HP, tym mocniej bije i więcej się leczy, a raz na walkę nie ginie.", "kind": "fury", "params": { "damage": 1.3, "at": 0.1, "lifesteal": 0.25, "lifestealGrows": true, "pierce": 0.5, "lastStand": 2, "bosses": 0.08 } },
 +      "hp": 1.01,
-+      "weaponDamage": 2,
-+      "trait": { "name": "Gniew wulkanu", "text": "Im mniej HP, tym więcej obrażeń, do +130% przy 10% HP, i tym więcej leczenia z zadanych obrażeń, do 25% przy 10% HP. Każdy zwykły cios trafia też wroga stojącego za celem, za 50% obrażeń. Raz na walkę śmiertelny cios zostawia postać z 1 HP, a przez 3 kolejne ruchy nic jej nie powali ani nie zatrzyma.", "brief": "Im mniej HP, tym mocniej bije i więcej się leczy, a raz na walkę nie ginie.", "kind": "fury", "params": { "damage": 1.3, "at": 0.1, "lifesteal": 0.25, "lifestealGrows": true, "pierce": 0.5, "lastStand": 3 } },
++      "weaponDamage": 1.85,
++      "trait": { "name": "Gniew wulkanu", "text": "Im mniej HP, tym więcej obrażeń, do +130% przy 50% HP, i tym więcej leczenia z zadanych obrażeń, do 25% przy 50% HP. Każdy zwykły cios trafia też wroga stojącego za celem, za 50% obrażeń. Raz na walkę śmiertelny cios zostawia postać z 1 HP, a przez 3 kolejne ruchy nic jej nie powali ani nie zatrzyma.", "brief": "Im mniej HP, tym mocniej bije i więcej się leczy, a raz na walkę nie ginie.", "kind": "fury", "params": { "damage": 1.3, "at": 0.5, "lifesteal": 0.25, "lifestealGrows": true, "pierce": 0.5, "lastStand": 3 } },
        "skills": ["devastation", "last-frenzy"]
      },
      {
        "id": "gods-champion",
        "classId": "warrior",
-@@ -947,12 +955,12 @@
+@@ -947,13 +955,13 @@
        "nameFemale": "Czempionka Bogów",
        "description": "Wybraniec samych bogów. Gdzie staje do walki, tam cała drużyna rośnie w siłę.",
        "strong": "W drużynie najlepiej radzi sobie, gdy wrogów jest wielu.",
@@ -1402,13 +1626,15 @@ index d0a122e17..636a12313 100644
        "growth": { "strength": 6, "dexterity": 3 },
 -      "hp": 1.65,
 -      "weaponDamage": 1.99,
+-      "trait": { "name": "Boska chwała", "text": "+15% obrażeń za każdego pokonanego wroga, najwyżej +90%, i 15% maks. HP z powrotem, dla całej drużyny. Raz na walkę przeżywa śmiertelny cios z 1 HP i od razu wraca do 35% maks. HP.", "brief": "Z każdym pokonanym wrogiem wzmacnia i leczy drużynę, a raz na walkę nie ginie.", "kind": "spectacle", "params": { "perKill": 0.15, "max": 0.9, "heal": 0.15, "party": true, "undying": true, "undyingHeal": 0.35 } },
 +      "hp": 1,
 +      "weaponDamage": 2.18,
-       "trait": { "name": "Boska chwała", "text": "+15% obrażeń za każdego pokonanego wroga, najwyżej +90%, i 15% maks. HP z powrotem, dla całej drużyny. Raz na walkę przeżywa śmiertelny cios z 1 HP i od razu wraca do 35% maks. HP.", "brief": "Z każdym pokonanym wrogiem wzmacnia i leczy drużynę, a raz na walkę nie ginie.", "kind": "spectacle", "params": { "perKill": 0.15, "max": 0.9, "heal": 0.15, "party": true, "undying": true, "undyingHeal": 0.35 } },
++      "trait": { "name": "Boska chwała", "text": "+22% obrażeń za każdego pokonanego wroga, najwyżej +110%, i 18% maks. HP z powrotem, dla całej drużyny. Raz na walkę przeżywa śmiertelny cios z 1 HP i od razu wraca do 35% maks. HP.", "brief": "Z każdym pokonanym wrogiem wzmacnia i leczy drużynę, a raz na walkę nie ginie.", "kind": "spectacle", "params": { "perKill": 0.22, "max": 1.1, "heal": 0.18, "party": true, "undying": true, "undyingHeal": 0.35 } },
        "skills": ["gods-hurricane", "triumph"]
      },
      {
        "id": "world-shield",
+       "classId": "warrior",
 @@ -961,13 +969,13 @@
        "name": "Tarcza Świata",
        "description": "Żywy gród. Póki Tarcza Świata stoi, cała drużyna jest bezpieczna.",
@@ -1472,7 +1698,7 @@ index d0a122e17..636a12313 100644
 +      "statDamage": 1.55,
 +      "hp": 1.75,
 +      "weaponDamage": 0.75,
-+      "trait": { "name": "Prawo łowów", "text": "Cała drużyna zadaje o 50% więcej obrażeń zwierzętom, ptakom i wężom, a ze stworów jest 50% więcej materiałów. Do czterech przywołańców naraz, a każdy z nich zadaje o 40% więcej obrażeń.", "brief": "Ma do czterech przywołańców, a drużyna mocniej rani zwierzęta, ptaki i węże.", "kind": "tracker", "params": { "damage": 0.5, "families": ["beast", "bird", "snake"], "party": true, "materials": 0.5, "summons": 4, "summonPower": 0.4 } },
++      "trait": { "name": "Prawo łowów", "text": "Cała drużyna zadaje o 100% więcej obrażeń zwierzętom, ptakom i wężom, a ze stworów jest 50% więcej materiałów. Do czterech przywołańców naraz, a każdy z nich zadaje o 40% więcej obrażeń.", "brief": "Ma do czterech przywołańców, a drużyna mocniej rani zwierzęta, ptaki i węże.", "kind": "tracker", "params": { "damage": 1, "families": ["beast", "bird", "snake"], "party": true, "materials": 0.5, "summons": 4, "summonPower": 0.4 } },
        "skills": ["white-pack", "aurochs-call"]
      },
      {
@@ -1544,7 +1770,7 @@ index d0a122e17..636a12313 100644
 -      "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 400% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum cztery razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.4, "reviveAll": true, "overheal": 0.4, "alone": 1, "aloneSmite": 4 } },
 +      "hp": 1.55,
 +      "weaponDamage": 1.94,
-+      "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 400% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum cztery razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.45, "reviveAll": true, "overheal": 0.4, "alone": 4, "aloneSmite": 4 } },
++      "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 45% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 400% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum cztery razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.45, "reviveAll": true, "overheal": 0.4, "alone": 4, "aloneSmite": 4 } },
        "skills": ["six-wings", "breath-of-life"]
      },
      {
@@ -1577,8 +1803,8 @@ index d0a122e17..636a12313 100644
 -      "hp": 1.51,
 -      "weaponDamage": 2,
 -      "trait": { "name": "Wszechwiedza", "text": "Błogosławieństwa o 100% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +60%, obrażenia +30%. Pierwszy cios wroga w każdego z drużyny zawsze chybia, a każdy kolejny cios wroga, który już uderzył w drużynę, chybia z szansą 25%. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a ciosy wrogów częściej chybiają.", "kind": "anointing", "params": { "bonus": 1, "crowd": 1, "start": { "armor": 0.13, "resist": 0.13, "damage": 0.06 }, "firstMiss": true, "foresee": 0.25, "alone": 1 } },
-+      "hp": 1.02,
-+      "weaponDamage": 2.45,
++      "hp": 1.12,
++      "weaponDamage": 2.17,
 +      "trait": { "name": "Wszechwiedza", "text": "Błogosławieństwa o 100% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +60%, obrażenia +30%. Pierwszy cios wroga w każdego z drużyny zawsze chybia, a każdy kolejny cios wroga, który już uderzył w drużynę, chybia z szansą 25%. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a ciosy wrogów częściej chybiają.", "kind": "anointing", "params": { "bonus": 1.0, "crowd": 1, "start": { "armor": 0.3, "resist": 0.3, "damage": 0.15 }, "firstMiss": true, "foresee": 0.25, "alone": 1.5 } },
        "skills": ["destiny", "book-of-fate"]
      },
@@ -1641,7 +1867,7 @@ index d0a122e17..636a12313 100644
        "mana": 14,
        "cooldown": 3,
 -      "params": { "power": [1.3, 1.9], "single": [1.32, 1.98], "undodgeable": true, "armorShred": [0.1, 0.24] }
-+      "params": { "power": [0.836, 1.22], "single": [1.32, 1.98], "undodgeable": true, "armorShred": [0.04, 0.1] }
++      "params": { "power": [1.25, 1.8], "single": [1.32, 1.98], "undodgeable": true, "armorShred": [0.04, 0.1] }
      },
      {
        "id": "riposte",
@@ -1805,13 +2031,15 @@ index d0a122e17..636a12313 100644
      },
      {
        "id": "miracle",
-@@ -1413,11 +1425,11 @@
+@@ -1412,12 +1424,12 @@
+       "style": "leczenie",
        "description": "Czasem wiara jest silniejsza niż rany.",
        "effect": "Raz na walkę, gdy ktoś z drużyny padnie, wstaje z {hp%} maks. HP.",
        "brief": "Raz na walkę poległy z drużyny od razu wstaje.",
        "kind": "miracle",
-       "mana": 20,
+-      "mana": 20,
 -      "params": { "hp": [0.19, 0.29] }
++      "mana": 0,
 +      "params": { "hp": [0.3, 0.45] }
      },
      {
@@ -1929,7 +2157,7 @@ index d0a122e17..636a12313 100644
        "mana": 16,
        "cooldown": 6,
 -      "params": { "turns": 3, "weaken": [0.06, 0.13], "damage": [0.2, 0.34], "words": "stanceRoar", "lifesteal": [0.075, 0.095] }
-+      "params": { "turns": 3, "weaken": [0.15, 0.3], "damage": [0.36, 0.47], "words": "stanceRoar", "lifesteal": [0.14, 0.175] }
++      "params": { "turns": 3, "weaken": [0.15, 0.3], "damage": [0.3, 0.41], "words": "stanceRoar", "lifesteal": [0.08, 0.1] }
      },
      {
        "id": "steel-whirl",
@@ -1942,7 +2170,7 @@ index d0a122e17..636a12313 100644
        "mana": 16,
        "cooldown": 3,
 -      "params": { "power": [1.55, 2.35], "single": [1.62, 2.42], "undodgeable": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.1054, 0.2106], "dotTicks": 3 }
-+      "params": { "power": [0.9989, 1.519], "single": [1.62, 2.42], "undodgeable": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.1054, 0.2106], "dotTicks": 3 }
++      "params": { "power": [1.52, 2.12], "single": [1.62, 2.42], "undodgeable": true, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.1054, 0.2106], "dotTicks": 3 }
      },
      {
        "id": "duel",
@@ -2215,7 +2443,7 @@ index d0a122e17..636a12313 100644
        "mana": 18,
        "cooldown": 3,
 -      "params": { "power": [1.8, 2.55], "single": [2.09, 2.84], "undodgeable": true, "spins": 2, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.2, 0.29], "dotTicks": 3 }
-+      "params": { "power": [1.4, 1.6], "single": [2.09, 2.84], "undodgeable": true, "spins": 2, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.274, 0.41], "dotTicks": 3 }
++      "params": { "power": [1.9, 2.25], "single": [2.09, 2.84], "undodgeable": true, "spins": 2, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.274, 0.41], "dotTicks": 3 }
      },
      {
        "id": "cheers",
@@ -2228,7 +2456,7 @@ index d0a122e17..636a12313 100644
        "mana": 18,
        "cooldown": 6,
 -      "params": { "turns": 4, "chorus": [0.16, 0.26], "perKill": [0.08, 0.15], "words": "stanceCheers" }
-+      "params": { "turns": 4, "chorus": [0.23, 0.37], "perKill": [0.08, 0.15], "words": "stanceCheers" }
++      "params": { "turns": 4, "chorus": [0.23, 0.37], "perKill": [0.12, 0.2], "words": "stanceCheers" }
      },
      {
        "id": "unbroken",
@@ -2531,7 +2759,7 @@ index d0a122e17..636a12313 100644
        "mana": 20,
        "cooldown": 3,
 -      "params": { "power": [1.25, 3.3], "single": [1.75, 3.6], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.25, 0.31], "dotTicks": 3 }
-+      "params": { "power": [1.4, 1.95], "single": [2.06, 4.25], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.38, 0.46], "dotTicks": 3 }
++      "params": { "power": [2.06, 3.6], "single": [2.06, 4.25], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.38, 0.46], "dotTicks": 3 }
      },
      {
        "id": "champion-challenge",
@@ -2737,6 +2965,19 @@ index d0a122e17..636a12313 100644
        "id": "fate-reversal",
        "evolution": "seer",
        "name": "Odwrócenie losu",
+@@ -2680,11 +2692,11 @@
+       "description": "Gdy los drużyny wisi na włosku, wieszcz odwraca go jak klepsydrę.",
+       "effect": "Raz na walkę, gdy komuś z drużyny brakuje co najmniej {heal%} HP, postać odwraca los: wszyscy wrogowie tracą najbliższy ruch, a każdy z drużyny odzyskuje {heal%} swojego maks. HP. Potem przez {afterTurns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna odzyskuje co ruch po {afterHeal%} maks. HP i zadaje o {afterChorus%} więcej obrażeń.",
+       "brief": "Raz na walkę, gdy robi się groźnie, wszyscy wrogowie tracą ruch, a drużyna się leczy i przez kilka ruchów mocniej uderza.",
+       "kind": "heal",
+       "once": true,
+-      "mana": 20,
++      "mana": 0,
+       "params": { "party": true, "heal": [0.18, 0.22], "stunFoes": true, "stunLabel": "oszołomiony", "afterTurns": 4, "afterHeal": [0.045, 0.055], "afterChorus": [0.22, 0.25] }
+     },
+     {
+       "id": "soul-harvest",
+       "evolution": "soul-reaper",
 @@ -2708,11 +2720,11 @@
        "effect": "Kosa zatacza dwa koła: każde trafia każdego wroga za {power%} obrażeń. Każdy wróg zabity tym ciosem od razu daje duszę i {killHeal%} maks. HP.",
        "brief": "Kosa dwa razy trafia wszystkich wrogów, a każdy zabity daje duszę i trochę HP.",
@@ -2796,7 +3037,7 @@ index d0a122e17..636a12313 100644
        "mana": 22,
        "cooldown": 4,
 -      "params": { "power": [4.75, 4.85], "single": [7.25, 7.4], "armorIgnore": [0.25, 0.55], "rage": [0.7736, 1.397], "rageAt": 0.1, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.64, 0.65], "dotTicks": 3 }
-+      "params": { "power": [6.3, 6.4], "single": [9.6, 9.8], "armorIgnore": [0.25, 0.55], "rage": [0.7736, 1.397], "rageAt": 0.1, "dotEffect": "burning", "dotChance": 1, "dotPower": [0.64, 0.65], "dotTicks": 3 }
++      "params": { "power": [6.3, 6.4], "single": [9.6, 9.8], "armorIgnore": [0.25, 0.55], "rage": [0.7736, 1.397], "rageAt": 0.1, "dotEffect": "burning", "dotChance": 1, "dotPower": [1.05, 1.07], "dotTicks": 3 }
      },
      {
        "id": "last-frenzy",
@@ -2809,7 +3050,7 @@ index d0a122e17..636a12313 100644
        "mana": 20,
        "cooldown": 7,
 -      "params": { "turns": 4, "below": 0.7, "damage": [0.34, 0.4], "lifesteal": [0.14, 0.165], "words": "stanceLastFrenzy" }
-+      "params": { "turns": 4, "below": 0.7, "damage": [0.42, 0.52], "lifesteal": [0.16, 0.2], "words": "stanceLastFrenzy" }
++      "params": { "turns": 4, "below": 0.7, "damage": [0.41, 0.5], "lifesteal": [0.14, 0.17], "words": "stanceLastFrenzy" }
      },
      {
        "id": "gods-hurricane",
@@ -2822,7 +3063,7 @@ index d0a122e17..636a12313 100644
        "mana": 22,
        "cooldown": 3,
 -      "params": { "power": [2.15, 3.9], "single": [2.6, 5.2], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.34, 0.45], "dotTicks": 3 }
-+      "params": { "power": [1.4, 2.56], "single": [3.05, 6.15], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.42, 0.51], "dotTicks": 3 }
++      "params": { "power": [2.8, 4.8], "single": [3.05, 6.15], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.42, 0.51], "dotTicks": 3 }
      },
      {
        "id": "triumph",
@@ -2837,7 +3078,7 @@ index d0a122e17..636a12313 100644
 -      "cooldown": 7,
 -      "params": { "turns": 4, "chorus": [0.15, 0.31], "perKill": [0.07, 0.15], "words": "stanceCheers" }
 +      "cooldown": 6,
-+      "params": { "turns": 4, "chorus": [0.33, 0.41], "perKill": [0.14, 0.17], "words": "stanceCheers" }
++      "params": { "turns": 4, "chorus": [0.33, 0.41], "perKill": [0.2, 0.26], "words": "stanceCheers" }
      },
      {
        "id": "earth-wrath",
@@ -3047,8 +3288,9 @@ index d0a122e17..636a12313 100644
 +      "effect": "Raz na walkę, gdy ktoś z drużyny padnie, postać odwraca przeznaczenie: poległy wstaje z {hp%} maks. HP, reszta drużyny odzyskuje {heal%} maks. HP, a wszyscy wrogowie tracą najbliższy ruch. Potem przez {afterTurns|swój ruch|swoje ruchy|swoich ruchów} cała drużyna odzyskuje co ruch po {afterHeal%} maks. HP i zadaje o {afterChorus%} więcej obrażeń.",
        "brief": "Raz na walkę poległy z drużyny wstaje, wszyscy wrogowie tracą ruch, a reszta się leczy.",
        "kind": "miracle",
-       "mana": 22,
+-      "mana": 22,
 -      "params": { "hp": [0.25, 0.45], "heal": [0.15, 0.24], "stunFoes": true, "stunLabel": "oszołomiony" }
++      "mana": 0,
 +      "params": { "hp": [0.25, 0.45], "heal": [0.2, 0.245], "stunFoes": true, "stunLabel": "oszołomiony", "afterTurns": 4, "afterHeal": [0.05, 0.061], "afterChorus": [0.24, 0.28] }
      },
      {
@@ -3261,7 +3503,7 @@ index 85e4a6800..66e3aeb1b 100644
        "rating": "Ocena: {rating}",
        "place": "{place}. miejsce w tabeli tygodnia ({league})",
 diff --git a/data/skills.json b/data/skills.json
-index eb735be4b..e9ef26b55 100644
+index eb735be4b..f1141c8ca 100644
 --- a/data/skills.json
 +++ b/data/skills.json
 @@ -163,11 +163,11 @@
@@ -3277,6 +3519,19 @@ index eb735be4b..e9ef26b55 100644
      "id": "prayer-of-health",
      "path": "Uzdrowiciel",
      "classId": "cleric",
+@@ -179,11 +179,11 @@
+     "effect": "Gdy postaci brakuje co najmniej {heal%.1} HP, leczy {heal%.1} jej maks. HP.",
+     "brief": "Co kilka ruchów leczy rany, gdy brakuje Ci HP.",
+     "strong": "Pomaga przetrwać trudne walki.",
+     "weak": "Nie zadaje obrażeń.",
+     "kind": "heal",
+-    "mana": 14,
++    "mana": 140,
+     "cooldown": 6,
+     "params": { "heal": [0.1, 0.16] }
+   },
+   {
+     "id": "exorcism",
 diff --git a/src/engine/combat.js b/src/engine/combat.js
 index f005b63ef..15ee645c1 100644
 --- a/src/engine/combat.js
