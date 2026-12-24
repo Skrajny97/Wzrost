@@ -29,8 +29,11 @@
 // in the guild's chat (1195 A, guild-chronicle.js).
 
 import {
+  GATE_STAGE,
   beastChest,
   beastChestTier,
+  countedForm,
+  denChestTier,
   beastJoinHp,
   gearKey,
   guildBeast,
@@ -51,6 +54,7 @@ import { boostsText, strikeKind, strikePlan, strikeView } from './guild-strike.j
 import { bagCapacityOf, bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer, trophiesFor } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
+import { guildDenOn } from './features.js';
 import { guildOf } from './guilds.js';
 import { sourceFamePoints } from './fame.js';
 import { ApiError, json, readJson } from './http.js';
@@ -88,7 +92,8 @@ async function beastOf(db, guildId, now) {
   const { current, previous } = weeksAround(now);
   const read = () => db.prepare('SELECT * FROM guild_beasts WHERE guild_id = ? AND week = ?').bind(guildId, current.key).first();
   const found = await read();
-  if (found) return found;
+  // In the Leże of the bosses none comes any more (GUILD_DEN).
+  if (found || guildDenOn()) return found;
   const { results } = await db.prepare('SELECT m.character_id, c.level FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = ?').bind(guildId).all();
   const beast = guildBeast({ seed: `${guildId}:${current.key}`, levels: results.map((member) => member.level) }, content());
   await db.batch([
@@ -143,9 +148,12 @@ const attacksOn = (db, row, day) =>
 // stood), and whoever hit it. A member counted is this character only if
 // the beast came after it was made, or if it is in that guild now (a
 // removed character's id given again takes nothing of the one before).
-async function chestsOf(db, row, now) {
-  const { current, previous, nextEndsAt } = weeksAround(now);
-  const { results } = await db
+const chestsOf = async (db, row, now) => chestsFrom(await db.batch(chestReads(db, row, now)), now);
+
+// What they are found by: the beasts, and in the Leże its weeks (denReads).
+function chestReads(db, row, now) {
+  const { current, previous } = weeksAround(now);
+  const beasts = db
     .prepare(
       `SELECT b.* FROM guild_beasts b
        WHERE b.week IN (?, ?)
@@ -155,27 +163,148 @@ async function chestsOf(db, row, now) {
          AND NOT EXISTS (SELECT 1 FROM guild_beast_chests x WHERE x.character_id = ? AND x.week = b.week AND x.created_at >= ?)
        ORDER BY b.id`,
     )
-    .bind(previous.key, current.key, row.id, row.created_at, row.id, row.created_at, row.id, row.created_at, row.id, row.created_at)
-    .all();
+    .bind(previous.key, current.key, row.id, row.created_at, row.id, row.created_at, row.id, row.created_at, row.id, row.created_at);
+  return [beasts, ...(guildDenOn() ? denReads(db, row, { current, previous }) : [])];
+}
+
+function chestsFrom([beasts, ...den], now) {
+  const { current, nextEndsAt } = weeksAround(now);
   const rank = (tier) => rules().chests.indexOf(tier);
   const best = new Map();
-  for (const beast of results) {
-    if (beast.week === current.key && beast.hp > 0) continue;
+  for (const beast of beasts.results) {
+    if (beast.week === current.key && beast.hp > 0 && !guildDenOn()) continue;
     const tier = beastChestTier({ hp: beast.hp, maxHp: beast.max_hp }, content());
     if (!tier) continue;
     const known = best.get(beast.week);
     if (!known || rank(tier) < rank(known.tier)) best.set(beast.week, { beast, tier });
   }
-  return [...best.values()].map(({ beast, tier }) => ({
-    week: beast.week,
-    beast,
-    tier,
-    fallen: beast.hp <= 0,
-    share: Math.floor(((beast.max_hp - beast.hp) / beast.max_hp) * 100),
-    item: tier.item,
-    until: beast.week === current.key ? nextEndsAt : current.endsAt,
-  }));
+  // In a week of the Leże of bosses (den_at) the bosses of the days beaten
+  // count too, and the better of the two is the chest: only the week the
+  // Leże changed in has a beast beside them.
+  for (const { week, beaten, monster_id: monsterId, area_id: areaId, level } of denWeeks(den)) {
+    const tier = denChestTier(beaten, content());
+    const known = best.get(week);
+    if (tier && (!known || rank(tier) <= rank(known.tier))) best.set(week, { beaten, beast: { id: 0, week, monster_id: monsterId, area_id: areaId, level, hp: 0, max_hp: 1 }, tier });
+  }
+  return [...best.values()]
+    // A part of the chest of this week may still grow until its end.
+    .filter(({ beast, tier }) => beast.week !== current.key || rank(tier) === 0)
+    .map(({ beast, beaten, tier }) => ({
+      week: beast.week,
+      beast,
+      tier,
+      ...(beaten !== undefined && { beaten }),
+      fallen: beast.hp <= 0,
+      share: Math.floor(((beast.max_hp - beast.hp) / beast.max_hp) * 100),
+      item: tier.item,
+      until: beast.week === current.key ? nextEndsAt : current.endsAt,
+    }));
 }
+
+// The bosses of the days that count for the character's Skrzynia Bestii in
+// the last two weeks of the Leże (den_at), a row a week (`beaten`), with the
+// week's Nemezis, from whose land its materials come: all its guild beat,
+// for one in the guild when the last of them fell, as the whole guild has
+// the chest of a fallen beast; else those it hit itself, in any guild; the
+// more of the two. None for a week whose chest it has opened.
+function denReads(db, row, { current, previous }) {
+  const last = GATE_STAGE + content().guilds.gate.days.length;
+  return [
+    db
+      .prepare(
+        `SELECT e.week, e.level, e.guardians, COUNT(*) AS beaten, MAX(g.fallen_at) AS last, m.joined_at FROM guild_members m JOIN guild_expeditions e ON e.guild_id = m.guild_id AND e.week IN (?2, ?3)
+         JOIN guild_expedition_guardians g ON g.expedition_id = e.id
+         WHERE m.character_id = ?1 AND e.den_at IS NOT NULL AND g.stage > ${GATE_STAGE} AND g.stage <= ?5 AND g.hp <= 0
+           AND NOT EXISTS (SELECT 1 FROM guild_beast_chests x WHERE x.character_id = ?1 AND x.week = e.week AND x.created_at >= ?4)
+         GROUP BY e.id`,
+      )
+      .bind(row.id, previous.key, current.key, row.created_at, last),
+    db
+      .prepare(
+        `SELECT e.week, e.level, e.guardians, COUNT(DISTINCT g.stage) AS beaten FROM guild_expedition_hits h JOIN guild_expedition_guardians g ON g.id = h.guardian_id JOIN guild_expeditions e ON e.id = g.expedition_id
+         WHERE h.character_id = ?1 AND h.created_at >= ?4 AND e.week IN (?2, ?3) AND e.den_at IS NOT NULL AND g.stage > ${GATE_STAGE} AND g.stage <= ?5 AND g.hp <= 0
+           AND NOT EXISTS (SELECT 1 FROM guild_beast_chests x WHERE x.character_id = ?1 AND x.week = e.week AND x.created_at >= ?4)
+         GROUP BY e.week`,
+      )
+      .bind(row.id, previous.key, current.key, row.created_at, last),
+  ];
+}
+function denWeeks([own, hit]) {
+  if (!own) return [];
+  const weeks = new Map();
+  for (const one of [...own.results.filter((each) => each.joined_at <= each.last), ...hit.results]) {
+    if (one.beaten > (weeks.get(one.week)?.beaten ?? 0)) weeks.set(one.week, one);
+  }
+  return [...weeks.values()].map(({ week, level, guardians, beaten }) => {
+    const nemesis = JSON.parse(guardians).at(-1);
+    return { week, level, beaten, monster_id: nemesis.monsterId, area_id: nemesis.areaId };
+  });
+}
+
+// The Leże's own part of the page, read in one go: the Skrzynie Bestii the
+// character may open now (chestsOf) as the Leże lists its chests, each with
+// its title (`chests`); whether it has opened this week's (`opened`); and
+// the beast its guild had as the Leże changed (`beast`).
+export async function readDen(db, { row, guild, now }) {
+  const texts = content().guilds.den.texts;
+  const { current } = weeksAround(now);
+  const [opened, beasts, ...found] = await db.batch([
+    db.prepare('SELECT 1 FROM guild_beast_chests WHERE character_id = ? AND week = ? AND created_at >= ?').bind(row.id, current.key, row.created_at),
+    db.prepare('SELECT * FROM guild_beasts WHERE guild_id = ? AND week = ?').bind(guild?.id ?? 0, current.key),
+    ...chestReads(db, row, now),
+  ]);
+  return {
+    opened: opened.results.length > 0,
+    beast: beasts.results[0] ?? null,
+    chests: chestsFrom(found, now).map((chest) => ({ week: chest.week, beast: true, monsterId: chest.beast.monster_id, title: denTitle(chest, texts), until: chest.until })),
+  };
+}
+
+// The Skrzynia Bestii beside the arch of the Leże (guild-gate.js, client):
+// how many of the bosses of the days the guild has beaten this week and how
+// many there are, whether the chest waits or is opened already, what it
+// would hold now and what for all of them, in words; in the week the Leże
+// changed in, how much of its beast's bar is gone, while that is worth
+// more. `opened`, `beast`, `chests`: from readDen.
+export function denView({ beaten, opened, beast, chests, now }) {
+  const texts = content().guilds.den.texts;
+  const { current } = weeksAround(now);
+  const need = content().guilds.gate.days.length;
+  const share = beast ? Math.floor(((beast.max_hp - beast.hp) / beast.max_hp) * 100) : 0;
+  const tiers = rules().chests;
+  const byBosses = denChestTier(beaten, content());
+  const byBeast = beast && beastChestTier({ hp: beast.hp, maxHp: beast.max_hp }, content());
+  const better = byBeast && (!byBosses || tiers.indexOf(byBeast) < tiers.indexOf(byBosses));
+  const tier = better ? byBeast : byBosses;
+  return {
+    beaten,
+    need,
+    ready: chests.some((chest) => chest.week === current.key),
+    opened,
+    holds: tier ? filled(texts.holds, { contents: tierText(tier) }) : filled(texts.holdsNone, { least: tiers.at(-1).bosses }),
+    ...(tier !== tiers[0] && { all: filled(texts.holdsAll, { need, contents: tierText(tiers[0]) }) }),
+    ...(better && { beast: filled(texts.beast, { share }) }),
+    texts: { chest: texts.chest, line: texts.line, ready: texts.ready, opened: texts.opened, count: filled(texts.count, { beaten, need }) },
+  };
+}
+
+// What a chest of a tier holds, in words ("przedmiot Twojej klasy, 12
+// materiałów, 4 paczki zapasów").
+function tierText(tier) {
+  const texts = content().guilds.den.texts;
+  const pieces = (tier.ordinary ?? 0) + tier.materials;
+  return [
+    tier.item && texts.item,
+    pieces > 0 && filled(texts.materials, { count: pieces, materials: countedForm(pieces, content().guilds.gate.texts.pieceForms) }),
+    tier.goods > 0 && filled(texts.goods, { count: tier.goods, goods: countedForm(tier.goods, texts.goodsForms) }),
+  ]
+    .filter(Boolean)
+    .join(', ');
+}
+
+// A Skrzynia Bestii's title in the Leże: by its bosses, or by its beast.
+const denTitle = (chest, texts) =>
+  chest.beaten === undefined ? filled(texts.openedBeast, { share: chest.share }) : filled(texts.openedLine, { beaten: `${chest.beaten} ${countedForm(chest.beaten, texts.bossForms)}` });
 
 // The words of the card (all but the answers' errors), with the rules'
 // numbers filled in.
@@ -270,6 +399,8 @@ export async function attackGuildBeast(context) {
   const guild = await guildOf(db, row.id);
   if (!guild) throw new ApiError(409, 'no_guild', errors().noGuild);
   const day = questPeriod('daily', now, content()).key;
+  // A page from before the Leże of the bosses may still ask for it.
+  if (guildDenOn()) throw new ApiError(409, 'fallen', errors().fallen);
   const beast = await beastOf(db, guild.id, now);
   if (beast.hp <= 0) throw new ApiError(409, 'fallen', errors().fallen);
   const perDay = rules().attacksPerDay;
@@ -342,6 +473,14 @@ export async function attackGuildBeast(context) {
 // only with the chest written down by it (as the weekly quests' chest:
 // quests.js). The same week's chest holds the same, whenever it is opened.
 export async function claimGuildBeastChest(context) {
+  const { chest, after } = await openBeastChest(context);
+  return json({ chest, character: characterView(after, context.now), ...(await beastPage(context.env.DB, after.row, context.now)) });
+}
+
+// The opening itself, for the Bestia's card and the Leże of the bosses
+// (guild-expedition.js, claimDenChest): what the chest held and the player
+// with it.
+export async function openBeastChest(context) {
   const { session, player } = await requireBeastPlayer(context);
   const { row } = player;
   const db = context.env.DB;
@@ -393,9 +532,11 @@ export async function claimGuildBeastChest(context) {
   // The item came last, so its id is the highest of the character's: the
   // page finds it in the bag by it, for its card.
   const itemId = item && Math.max(...after.items.map((one) => one.id));
-  return json({
+  return {
+    after,
     chest: {
       week,
+      ...(guildDenOn() && { title: denTitle(chest, content().guilds.den.texts) }),
       item: item && { id: itemId, name: itemName(item, content()), rarity: item.rarity, color: content().raritiesById[item.rarity].color },
       materials: found.map(([key, count]) => {
         const view = materialView(key, count, content());
@@ -404,7 +545,5 @@ export async function claimGuildBeastChest(context) {
       goods: goods.list,
       text: filled(rules().texts.opened, { contents }),
     },
-    character: characterView(after, now),
-    ...(await beastPage(db, after.row, now)),
-  });
+  };
 }

@@ -40,7 +40,8 @@
     "art/squares/professions-herbalism",
     "art/residents/merchant",
     "art/events/treasure-hunter",
-    "art/cosmetics/collection-slavic"
+    "art/cosmetics/collection-slavic",
+    "art/maps/black-bog"
   ],
   "drafts": [
     {
@@ -3532,7 +3533,16 @@
     {
       "id": "0.8.72",
       "title": "Wersja 0.8.72",
-      "body": "- Boska rzadkość ma nowy kolor: boskie przedmioty są białe, a ich ramka i nazwa mienią się jak opal. Nie pomylisz ich już z legendarnymi. Tak samo wyglądają teraz boskie materiały, Gwiezdny odprysk, Diament i ramki boskich kart.\n- Wyprawy: na telefonie widać większy kawałek krainy, a wierzchowce Przymierza nie zasłaniają się nawzajem.\n- Gra szybciej odpowiada po stuknięciu, zwłaszcza w Gildii i na Arenie.\n- Porównanie przedmiotów mówi teraz po polsku, o ile zmienią się zwykłe ciosy."
+      "body": "- Boska rzadkość ma nowy kolor: boskie przedmioty są białe, a ich ramka i nazwa mienią się jak opal. Nie pomylisz ich już z legendarnymi. Tak samo wyglądają teraz boskie materiały, Gwiezdny odprysk, Diament i ramki boskich kart.\n- Wyprawy: na telefonie widać większy kawałek krainy, a wierzchowce Przymierza nie zasłaniają się nawzajem.\n- Gra szybciej odpowiada po stuknięciu, zwłaszcza w Gildii i na Arenie.\n- Tło portretu „Izba z kominkiem” z prezentu od Mikołaja już się wyświetla.\n- Porównanie przedmiotów mówi teraz po polsku, o ile zmienią się zwykłe ciosy."
+    },
+    {
+      "id": "0.8.73",
+      "title": "Wersja 0.8.73",
+      "body": "- Leże Bestii: bossowie tygodnia przenieśli się tu z Bramy Wypraw. Mają tyle samo HP, a Twoje dzisiejsze ataki i czekające skrzynie zostają.\n- Bestii Gildii nie można już atakować, ale Wasza praca nie przepada. W tym tygodniu Skrzynia Bestii liczy to, co dla Was lepsze: HP, które straciła Bestia, albo bossów pokonanych od poniedziałku.\n- Skrzynię Bestii otworzysz po pokonaniu szóstego bossa, a najpóźniej w poniedziałek. Jeśli Bestia już padła, a Ty nie masz jeszcze jej skrzyni, otworzysz ją od razu.\n- Brama Wypraw: co tydzień czeka za nią nowa mapa dla całej gildii. Raz dziennie dołączasz do pięcioosobowej drużyny, a na czterogodzinną wyprawę idzie Twoje echo, więc Twoja postać może w tym czasie robić co innego.\n- Za wygraną wyprawę zgarniesz skrzynię. Dołączając do drużyny, głosujesz też, co zrobicie po wygranej: zadanie, które otwiera gildii dalszą drogę, czy druga skrzynia dla każdego z Was.\n- W niedzielę gildia atakuje Serce mapy, a wielką skrzynię dostaje każdy jej członek. Są w niej też nowe ozdoby: tło portretu z pierwszej i aura z piątej.\n- Pierwsza mapa trwa tylko do niedzieli, więc w jej wielkiej skrzyni będzie najwyżej połowa tego co zwykle. W poniedziałek zacznie się pełna mapa.",
+      "big": {
+        "name": "Nowa Brama Wypraw i Leże Bestii",
+        "art": "art/maps/black-bog"
+      }
     }
   ]
 }

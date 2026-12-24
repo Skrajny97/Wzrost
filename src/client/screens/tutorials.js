@@ -5,14 +5,15 @@
 // the parts the character has come to (data/tutorial.json), to read again at
 // any time as text, without the scrolls and the pointing of the tour; each
 // line with its recording, to hear at a tap. The lines that only ask for a
-// tap ("Stuknij Wiatrołomy.") and the author's first card are left out.
+// tap ("Stuknij Wiatrołomy.") and the author's first card are left out, and
+// those of a place that is not there, or no longer (narrator.js, lineHere).
 // Under a part the narrator may tell again (1039.2 B), "Objaśnij jeszcze
 // raz": its lines unread, it comes again at its moment, with the scrolls.
 
 import { fill, h, icon } from '../dom.js';
 import { t } from '../i18n.js';
 import { duckMusic } from '../music.js';
-import { forgetPart, lineVoice, lineWords, narrate } from '../narrator.js';
+import { forgetPart, lineHere, lineVoice, lineWords, narrate } from '../narrator.js';
 import { playNarration, stopNarration } from '../sound.js';
 import { call, state } from '../state.js';
 import { confirmAction, foldPart, toast, withButton } from '../ui.js';
@@ -27,7 +28,7 @@ function parts() {
   const tutorial = state.content.tutorial;
   const before = !state.character?.tutorial;
   const read = new Set(state.character?.tutorial ?? []);
-  const shown = (line) => line.kind !== 'tap' && line.speaker !== 'author' && lineWords(line).some((text) => text.trim() !== '');
+  const shown = (line) => line.kind !== 'tap' && line.speaker !== 'author' && lineHere(line.id) && lineWords(line).some((text) => text.trim() !== '');
   const reached = (id, event) => (before && (!event || Boolean(state.character[event]))) || tutorial.lines.some((line) => line.chapter === id && read.has(line.id));
   return [
     { id: 'intro', title: tutorial.introTitle, lines: tutorial.lines.filter((line) => !line.chapter && shown(line)) },

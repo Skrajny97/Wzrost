@@ -43,6 +43,8 @@ import { engineCharacter, equippedItems, trophiesFor } from './characters.js';
 import { fightersOf } from './conquest.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
+import { sourceFamePoints } from './fame.js';
+import { guildDenOn } from './features.js';
 import { chronicle } from './guild-chronicle.js';
 import { boostsText, strikePlan } from './guild-strike.js';
 import { ApiError } from './http.js';
@@ -93,11 +95,11 @@ export async function makeGateWeek(db, guildId, weeks, now, { found, old }) {
     ...old,
     found
       ? db
-          .prepare('UPDATE guild_expeditions SET land_id = ?, level = ?, guardians = ?, active = ?, gate_at = ?, starts = ? WHERE id = ? AND gate_at IS NULL')
-          .bind(land, level, JSON.stringify(bosses), Math.max(1, active.length), now, starts, found.id)
+          .prepare('UPDATE guild_expeditions SET land_id = ?, level = ?, guardians = ?, active = ?, gate_at = ?, starts = ?, den_at = ? WHERE id = ? AND gate_at IS NULL')
+          .bind(land, level, JSON.stringify(bosses), Math.max(1, active.length), now, starts, guildDenOn() ? now : null, found.id)
       : db
-          .prepare('INSERT OR IGNORE INTO guild_expeditions (guild_id, week, land_id, level, guardians, active, counted, gate_at, starts, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-          .bind(guildId, current.key, land, level, JSON.stringify(bosses), Math.max(1, active.length), '[]', now, starts, now),
+          .prepare('INSERT OR IGNORE INTO guild_expeditions (guild_id, week, land_id, level, guardians, active, counted, gate_at, starts, den_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+          .bind(guildId, current.key, land, level, JSON.stringify(bosses), Math.max(1, active.length), '[]', now, starts, guildDenOn() ? now : null, now),
   ]);
 }
 
@@ -249,25 +251,34 @@ function prize(stage, row) {
     .join(', ');
 }
 
+// The Sława of a boss of the day and of the Nemezis, in the Leże
+// (data/guilds.json, den.fame) and in the Brama (fame.expedition).
+export function gateFame() {
+  const { fame, den } = content().guilds;
+  return guildDenOn() ? den.fame : { perBoss: fame.expedition.perGuardian, nemesis: fame.expedition.bossOfWeek };
+}
+
 // The tab's words with the rules' numbers in "Jak to działa?".
 function gateTexts() {
   const { errors: _, how, howMissed, ...texts } = words();
-  const fame = content().guilds.fame.expedition;
+  const { perBoss, nemesis } = gateFame();
   const { attacksPerDay, activeDays, missedWaits } = rules();
-  const numbers = { attacks: `${attacksPerDay} ${countedForm(attacksPerDay, texts.attackForms)}`, days: activeDays, fame: fame.perGuardian, fameLast: fame.bossOfWeek };
-  return { ...texts, how: [how[0], howMissed[missedWaits ? 'waits' : 'closes'], ...how.slice(1)].map((line) => filled(line, numbers)) };
+  const numbers = { attacks: `${attacksPerDay} ${countedForm(attacksPerDay, texts.attackForms)}`, days: activeDays, fame: perBoss, fameLast: nemesis };
+  const lines = [how[0], howMissed[missedWaits ? 'waits' : 'closes'], ...how.slice(1), ...(guildDenOn() ? [content().guilds.den.texts.how] : [])];
+  return { ...texts, how: lines.map((line) => filled(line, numbers)) };
 }
 
 // The week for the tab: every boss with its picture, day and state, its bar
 // once it came, whether its chest waits, and until it falls what that may
-// hold; the attacks left; and midnight. `chests` are all
-// the character may open (guild-expedition.js, chestView). Outside a guild
-// no bosses.
-export async function gateView(db, { row, guild, route, chests, now }) {
+// hold; the attacks left; and midnight. `chests`: a promise of all the
+// character may open (guild-expedition.js, chestView), asked beside the
+// week. A boss that stands goes with its row's `id`, for what waits on it
+// (gatePage). Outside a guild no bosses.
+export async function gateView(db, { row, guild, route, chests: asked, now }) {
   const texts = gateTexts();
   const perDay = rules().attacksPerDay;
-  if (!guild) return { gate: { bosses: [] }, expedition: null, attacks: { left: 0, perDay }, chests, texts };
-  const state = await gateState(db, { guild, row, route, now });
+  if (!guild) return { gate: { bosses: [] }, expedition: null, attacks: { left: 0, perDay }, chests: await asked, texts };
+  const [state, chests] = await Promise.all([gateState(db, { guild, row, route, now }), asked]);
   const waiting = new Set(chests.filter((chest) => chest.gate && chest.week === route.week).map((chest) => chest.boss));
   const bosses = JSON.parse(route.guardians).map((boss, index) => {
     const stage = index + 1;
@@ -281,6 +292,7 @@ export async function gateView(db, { row, guild, route, chests, now }) {
       land: content().areasById[boss.areaId]?.regionId ?? null,
       state: state.states[index],
       standing,
+      ...(standing && { id: came.id }),
       chest: waiting.has(stage),
       ...(came && { hp: came.hp, maxHp: came.max_hp, fallenAt: came.fallen_at, fallenBy: came.fallen_name ?? null }),
       ...(!(came && came.hp <= 0) && { prize: filled(texts.prizeLine, { prize: prize(stage, row) }) }),
@@ -314,11 +326,6 @@ export async function gateContribution(db, { row, guild, week }) {
     .filter((one) => one.name)
     .map((one) => ({ name: one.name, attacks: `${one.attacks} ${countedForm(one.attacks, words().attackForms)}`, own: one.character_id === row.id, damage: one.damage, share: total > 0 ? one.part / total : 0 }));
 }
-
-// The ids of a guild's bosses standing in a week, for the podcięcia waiting
-// on them (guild-expedition.js, gatePage).
-export const gateTargets = (db, guildId, week) =>
-  db.prepare(`SELECT g.id, g.stage - ${GATE_STAGE} AS stage FROM guild_expedition_guardians g JOIN guild_expeditions e ON e.id = g.expedition_id WHERE e.guild_id = ? AND e.week = ? AND g.hp > 0 AND g.stage > ${GATE_STAGE} ORDER BY g.stage`).bind(guildId, week);
 
 // One attack on the boss of `stage` standing before the Brama (else the
 // one waiting the longest): a fight at the character's own level, as hard
@@ -371,6 +378,9 @@ export async function attackGate(db, { player, guild, route, kind, stage: asked,
         .bind(fight.damage, fight.damage, now, fight.damage, row.id, boss.id),
       db.prepare('SELECT hp FROM guild_expedition_guardians WHERE id = ?').bind(boss.id),
       ...plan.statements,
+      // In the Leże an attack brings the character the Punkty Sławy the one
+      // on the Bestia did (fame.js).
+      ...(guildDenOn() ? sourceFamePoints(db, row.id, 'beast', 1, now) : []),
       chronicle(db, guild.id, weekly ? 'gateLast' : 'gateFell', { monster: boss.monster_id, name: row.name, stage }, now, {
         characterId: row.id,
         once: `guardian:${boss.id}`,

@@ -53,9 +53,10 @@ import {
 } from '../engine/index.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { cardGains, guildCard } from './cards.js';
-import { guildGateOn } from './features.js';
+import { guildDenOn, guildGateOn } from './features.js';
+import { denView, openBeastChest, readDen } from './guild-beast.js';
 import { chronicle } from './guild-chronicle.js';
-import { attackGate, gateChests, gateContribution, gateTargets, gateView, makeGateWeek } from './guild-gate.js';
+import { attackGate, gateChests, gateContribution, gateView, makeGateWeek } from './guild-gate.js';
 import { boostsText, strikeAsked, strikePlan, strikeView, undercutsOn } from './guild-strike.js';
 import { bagCapacityOf, bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer, trophiesFor } from './characters.js';
 import { content } from './content.js';
@@ -110,6 +111,8 @@ export function expeditionMinutes(db, characterId, minutes, now) {
 }
 
 const routeRow = (db, guildId, week) => db.prepare('SELECT * FROM guild_expeditions WHERE guild_id = ? AND week = ?').bind(guildId, week);
+// The same of the character's guild, to be read beside that guild itself.
+const ownRouteRow = (db, characterId, week) => db.prepare('SELECT e.* FROM guild_members m JOIN guild_expeditions e ON e.guild_id = m.guild_id AND e.week = ? WHERE m.character_id = ?').bind(week, characterId);
 
 // The rows of the weeks before `week`, of every guild, taken away as a new
 // week comes: nothing of them shows or opens any more (as the Bestia's
@@ -120,15 +123,30 @@ const clearedBefore = (db, week) => [
   db.prepare('DELETE FROM guild_expeditions WHERE week < ?').bind(week),
   db.prepare('DELETE FROM guild_expedition_minutes WHERE week < ?').bind(week),
   db.prepare('DELETE FROM guild_expedition_chests WHERE week < ?').bind(week),
+  // The Bestia's own rows, where its beasts, which would, come no more.
+  ...(guildDenOn()
+    ? [
+        db.prepare('DELETE FROM guild_beast_hits WHERE beast_id IN (SELECT id FROM guild_beasts WHERE week < ?)').bind(week),
+        db.prepare('DELETE FROM guild_beasts WHERE week < ?').bind(week),
+        db.prepare('DELETE FROM guild_beast_chests WHERE week < ?').bind(week),
+      ]
+    : []),
 ];
 
 // The guild's week: `found`, its row if it came, and `gate`, that row as a
 // week of the Brama's bosses (guild-gate.js), made now where GUILD_GATE is
 // on and it is not one yet, also of a route of minutes under way; null for
-// a route.
-async function weekOf(db, guild, now) {
+// a route. `known`: its row, or null, where the request has read it already.
+async function weekOf(db, guild, now, known) {
   const weeks = weeksAround(now);
-  const found = await routeRow(db, guild.id, weeks.current.key).first();
+  const found = known === undefined ? await routeRow(db, guild.id, weeks.current.key).first() : known;
+  // A week of bosses under way as they moved to the Leże (GUILD_DEN) is one
+  // of the Leże from the first look on: its bosses, their bars, the attacks
+  // and the chests stay as they are.
+  if (found?.gate_at && guildDenOn() && !found.den_at) {
+    await db.prepare('UPDATE guild_expeditions SET den_at = ? WHERE id = ? AND den_at IS NULL').bind(now, found.id).run();
+    found.den_at = now;
+  }
   if (found?.gate_at || !guildGateOn()) return { found, gate: found?.gate_at ? found : null };
   await makeGateWeek(db, guild.id, weeks, now, { found, old: clearedBefore(db, weeks.previous.key) });
   const made = await routeRow(db, guild.id, weeks.current.key).first();
@@ -319,10 +337,18 @@ const chestView = (chest) => ({
 // whether it may attack (it added minutes this week), the "Wkład tygodnia" (who added how many
 // minutes, the most first), its chests, and the words. In a week of the
 // Brama's bosses, that instead (`gate`; gateView, guild-gate.js).
-export async function expeditionView(db, row, guild, now) {
-  const week = guild ? await weekOf(db, guild, now) : null;
-  const chests = (await chestsOf(db, row, now)).map(chestView);
-  if (week ? week.gate : guildGateOn()) return gateView(db, { row, guild, route: week?.gate, chests, now });
+// What does not wait for one another is asked side by side.
+export async function expeditionView(db, row, guild, now, known) {
+  const week = guild ? await weekOf(db, guild, now, known) : null;
+  const listed = async () => (await chestsOf(db, row, now)).map(chestView);
+  if (week ? week.gate : guildGateOn()) {
+    // In the Leże the Skrzynie Bestii beside the bosses' (GUILD_DEN; denView).
+    const [view, den] = await Promise.all([gateView(db, { row, guild, route: week?.gate, chests: listed(), now }), guildDenOn() ? readDen(db, { row, guild, now }) : null]);
+    if (!den) return view;
+    const beaten = view.gate.bosses.filter((boss) => !boss.weekly && boss.state === 'fallen').length;
+    return { ...view, chests: [...view.chests, ...den.chests], den: guild ? denView({ ...den, beaten, now }) : null };
+  }
+  const chests = await listed();
   if (!guild) return { expedition: null, chests, texts: tabTexts() };
   return routeView(db, row, guild, chests, now, week.found);
 }
@@ -384,10 +410,13 @@ async function routeView(db, row, guild, chests, now, found) {
 // The Wyprawa for its tab: expeditionView, and in a guild the classes of
 // the day, the rally and the podcięcia waiting on the guardian barring the
 // way (strikeView, guild-strike.js); `strike` null outside a guild. Not for
-// the guild's dots (guild-todo.js).
-async function expeditionPage(db, row, guild, now) {
-  const view = await expeditionView(db, row, guild, now);
-  if (guild && view.gate) return gatePage(db, row, guild, view, now);
+// the guild's dots (guild-todo.js). `known` as weekOf has it.
+async function expeditionPage(db, row, guild, now, known) {
+  const [view, contribution] = await Promise.all([
+    expeditionView(db, row, guild, now, known),
+    guild && guildGateOn() ? gateContribution(db, { row, guild, week: weeksAround(now).current.key }) : null,
+  ]);
+  if (guild && view.gate) return gatePage(db, row, guild, { ...view, contribution }, now);
   if (!guild || !view.expedition) return { ...view, strike: null };
   const standing = await db
     .prepare(
@@ -403,22 +432,27 @@ async function expeditionPage(db, row, guild, now) {
 // standing go with the boss (`undercuts`), the first one's in `strike` too,
 // and who attacked this week.
 async function gatePage(db, row, guild, view, now) {
-  const { results } = await gateTargets(db, guild.id, view.gate.week).all();
-  const target = (stage) => `guardian:${results.find((one) => one.stage === stage)?.id}`;
-  const standing = view.gate.bosses.filter((boss) => boss.standing);
-  const [strike, undercuts, contribution] = await Promise.all([
-    strikeView(db, { guild, row, target: standing.length > 0 ? target(standing[0].stage) : null, now }),
-    undercutsOn(db, standing.map((boss) => target(boss.stage)), row),
-    gateContribution(db, { row, guild, week: view.gate.week }),
-  ]);
-  const bosses = view.gate.bosses.map((boss) => (boss.standing ? { ...boss, undercuts: undercuts.get(target(boss.stage)) } : boss));
-  return { ...view, gate: { ...view.gate, bosses }, contribution, strike };
+  const targets = view.gate.bosses.filter((boss) => boss.standing).map((boss) => `guardian:${boss.id}`);
+  const [strike, undercuts] = await Promise.all([strikeView(db, { guild, row, target: targets[0] ?? null, now }), undercutsOn(db, targets, row)]);
+  const bosses = view.gate.bosses.map(({ id, ...boss }) => (boss.standing ? { ...boss, undercuts: undercuts.get(`guardian:${id}`) } : boss));
+  return { ...view, gate: { ...view.gate, bosses }, strike };
 }
 
 // GET /api/guild/expedition
 export async function getGuildExpedition(context) {
   const { player, db } = await requireExpeditionPlayer(context);
-  return json(await expeditionPage(db, player.row, await guildOf(db, player.row.id), context.now));
+  const { row } = player;
+  const [guild, known] = await Promise.all([guildOf(db, row.id), ownRouteRow(db, row.id, weeksAround(context.now).current.key).first()]);
+  return json(await expeditionPage(db, row, guild, context.now, known));
+}
+
+// POST /api/guild/den/claim { week }: the Skrzynia Bestii of a week in the
+// Leże of the bosses (GUILD_DEN; openBeastChest), with the Leże anew.
+export async function claimDenChest(context) {
+  if (!guildDenOn()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  const { chest, after } = await openBeastChest(context);
+  const db = context.env.DB;
+  return json({ chest, character: characterView(after, context.now), ...(await expeditionPage(db, after.row, await guildOf(db, after.row.id), context.now)) });
 }
 
 // The engine's guardian, for the Bestia's fight, from its row.

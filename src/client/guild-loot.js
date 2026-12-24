@@ -56,12 +56,18 @@ const pointsSlot = (name, count, art) =>
     h('span', { class: 'slot slot--bag', role: 'img', title: name, 'aria-label': `${name}, ${formatNumber(count)}` }, art, h('span', { class: 'slot-level', text: formatNumber(count) })),
   );
 
-// What a chest held, as the bag shows it, with the chest's counts.
-export function chestLoot({ item, materials, goods, timePoints = 0, systemPoints = 0 }, gone) {
+// An ornament of the Mapa's great chests as small as a slot: a background's
+// picture, or an aura's five lights.
+export const cosmeticSwatch = ({ id, kind }, className) =>
+  h('span', { class: `${className} gmap-gift-art gmap-gift-art--${kind}`, 'aria-hidden': 'true', style: kind === 'background' ? { backgroundImage: `url("/art/cosmetics/${id}.png")` } : {} }, kind === 'aura' && Array.from({ length: 5 }, () => h('i')));
+
+// What a chest held, as the bag shows it, with the chest's counts; `more`:
+// the items beside the first, of two chests opened at once (guild-map.js).
+export function chestLoot({ item, more = [], materials, goods, timePoints = 0, systemPoints = 0 }, gone) {
   return h(
     'ul',
     { class: 'bag-grid guild-beast-loot' },
-    item &&
+    [item, ...more].filter(Boolean).map((item) =>
       h(
         'li',
         {},
@@ -71,6 +77,7 @@ export function chestLoot({ item, materials, goods, timePoints = 0, systemPoints
           itemSprite(item) ?? icon('sword', { size: 24 }),
         ),
       ),
+    ),
     materials.map((material) =>
       h(
         'li',

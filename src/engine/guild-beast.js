@@ -30,7 +30,7 @@ import { createRng } from './rng.js';
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ id: string, champion?: string }} Lair */
 /** @typedef {{ monsterId: string, areaId: string, level: number, hp: number, maxHp: number }} Beast */
-/** @typedef {{ share: number, item?: boolean, materials: number, ordinary?: number, goods?: number }} ChestTier A chest of data/guilds.json `beast.chests`. */
+/** @typedef {{ share: number, bosses?: number, item?: boolean, materials: number, ordinary?: number, goods?: number }} ChestTier A chest of data/guilds.json `beast.chests`. */
 
 /**
  * @param {Content} content
@@ -176,6 +176,16 @@ export function beastChestTier({ hp, maxHp }, content) {
   const knocked = hp <= 0 ? 1 : (maxHp - hp) / maxHp;
   return rules(content).chests.find((chest) => knocked >= chest.share) ?? null;
 }
+
+// The chest of a week in the Leże Bestii, where the bosses of the days stand
+// in for the beast's bar (GUILD_DEN; `bosses` of a tier): the first of the
+// chests for which enough of them fell, or null for too few.
+/**
+ * @param {number} beaten
+ * @param {Content} content
+ * @returns {ChestTier | null}
+ */
+export const denChestTier = (beaten, content) => rules(content).chests.find((/** @type {ChestTier} */ chest) => beaten >= /** @type {number} */ (chest.bosses)) ?? null;
 
 // What a chest (`tier`, beastChestTier) holds for a character (its level,
 // class and class level, and the slots it wears): with an item, one of its

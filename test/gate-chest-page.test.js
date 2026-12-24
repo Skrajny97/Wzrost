@@ -102,7 +102,8 @@ beforeEach(() => {
   globalThis.document.hidden = false;
 });
 
-const characterWith = (item) => ({ bag: item ? [item] : [], equipment: {}, crafting: { materials: [] }, features: [], tutorial: null, position: null, serverTime: Date.now() });
+let simple = false;
+const characterWith = (item) => ({ simpleMode: simple, bag: item ? [item] : [], equipment: {}, crafting: { materials: [] }, features: [], tutorial: null, position: null, serverTime: Date.now() });
 
 // The page with these chests waiting, `chest` opened by its button, and the
 // server's answer to it with `item` in it or none.
@@ -180,6 +181,25 @@ test('the Nemezis has a chest of her own, with the item and its name in the shee
   await settled();
   assert.deepEqual(shown(), { picture: ['/art/gate/nemesis-open.png'], gold: ['1636 złota'], item: ['Gończe Berło'] });
   mounted.unmount();
+});
+
+test('in the simplified mode a chest says the Moc of its item under its name, and by how much it is better', async () => {
+  load = Promise.resolve();
+  motion.setMotion('off');
+  const item = { ...ITEM, power: { now: 1000, item: 276, change: 89, worn: 187 } };
+  const line = () => named(sheet, 'item-power').map((node) => node.textContent);
+  const plain = await open(chestOf(7), { item });
+  await settled();
+  assert.deepEqual(line(), []);
+  plain.unmount();
+  simple = true;
+  const mounted = await open(chestOf(7), { item });
+  await settled();
+  assert.deepEqual(line(), ['Moc przedmiotu: 276 +89']);
+  assert.deepEqual(shown().item, [ITEM.name]);
+  simple = false;
+  mounted.unmount();
+  motion.setMotion('on');
 });
 
 test('the other half of a chest opened before says so, and opens as the others do', async () => {
@@ -397,4 +417,37 @@ test("a chest of a hold of the Podbój opens the same way, with the hold's words
   assert.deepEqual(slots(), []);
   assert.ok(sheet.textContent.includes(none), sheet.textContent);
   mounted.unmount();
+});
+
+// The Leże Bestii (GUILD_DEN): its own picture, and the Skrzynia Bestii
+// beside the arch, which grows with the bosses beaten and opens the same way.
+test('in the Leże the Skrzynia Bestii stands beside the arch: its count, what it holds, and its button once it waits', async () => {
+  load = Promise.resolve();
+  const den = { beaten: 3, need: 6, ready: false, opened: false, holds: 'Teraz w środku: 6 materiałów, 2 paczki zapasów.', all: 'Za wszystkich 6: przedmiot Twojej klasy.', texts: { chest: 'Skrzynia Bestii', line: 'Rośnie z każdym pokonanym bossem dnia.', ready: 'Skrzynia czeka na Ciebie.', opened: 'Skrzynia tego tygodnia jest już otwarta.', count: '3 z 6' } };
+  const waiting = { week: WEEK, beast: true, monsterId: 'wolf', title: 'Skrzynia Bestii: 6 pokonanych bossów', until: 0 };
+  const container = globalThis.document.createElement('main');
+  body().append(container);
+  const mounted = mountGuildGate(container, { ...view([]), den });
+  await settled();
+  const beside = named(container, 'gate-den-chest')[0];
+  assert.equal(beside.textContent.includes('3 z 6'), true);
+  beside.find((node) => node.tagName === 'BUTTON')[0].click();
+  assert.equal(named(container, 'gate-name')[0].textContent, 'Skrzynia Bestii · 3 z 6');
+  assert.match(container.textContent, /Teraz w środku: 6 materiałów/);
+  assert.equal(named(container, 'gate-button').length, 0);
+  mounted.unmount();
+
+  // All six: it waits, and one tap opens it.
+  const full = mountGuildGate(container, { ...view([waiting]), den: { ...den, beaten: 6, ready: true, all: undefined, texts: { ...den.texts, count: '6 z 6' } } });
+  await settled();
+  assert.equal(named(container, 'gate-name')[0].textContent, 'Skrzynia Bestii · 6 z 6');
+  answer = { status: 200, data: { ...view([]), den: { ...den, beaten: 6, opened: true }, chest: { week: WEEK, item: ITEM, materials: [], goods: [] }, character: characterWith(ITEM) } };
+  named(container, 'gate-button')[0].click();
+  await settled();
+  assert.deepEqual(page.sent.filter((one) => one.path === '/api/guild/den/claim').map((one) => one.body), [{ week: WEEK }]);
+  stages()[0].click();
+  await settled();
+  assert.deepEqual(shown().item, ['Gończe Berło']);
+  assert.match(container.textContent, /już otwarta/);
+  full.unmount();
 });

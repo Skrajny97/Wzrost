@@ -142,7 +142,7 @@
             "minLength": 1,
             "description": "Akapity w osobnych wierszach; wiersz zaczynający się od „- ” jest punktem listy."
           },
-          "switch": { "enum": ["stats", "invasions"], "description": "Część gry z własnym przełącznikiem, o której mówi pytanie: do jego włączenia pytania nie ma (stats: STATS_BY_HAND, invasions: INVASIONS)." },
+          "switch": { "enum": ["stats", "guildDen", "guildMap", "invasions"], "description": "Część gry z własnym przełącznikiem, o której mówi pytanie: do jego włączenia pytania nie ma (stats: STATS_BY_HAND, guildDen: GUILD_DEN, guildMap: GUILD_MAP, invasions: INVASIONS)." },
           "screen": {
             "type": "string",
             "description": "Ekran, do którego prowadzi przycisk pod odpowiedzią (screens)."

@@ -10,7 +10,7 @@
 
 import { companionRiderId, companionWalkerSheet, dishSprite, herbSprite, itemSprite, monsterSprite, placeArt, potionSprite, riderFile, riderLook, walkerSheet } from './art.js';
 import { bakedLight, reachOf } from './baked.js';
-import { BRAID, characterLook, cosmeticOf } from './cosmetics.js';
+import { BRAID, FIVE, characterLook, cosmeticOf } from './cosmetics.js';
 import { h } from './dom.js';
 import { farView } from './far-view.js';
 import { flyOn } from './flight-stage.js';
@@ -326,14 +326,14 @@ function lightWalker(holder, figure, { glow, glow2 = glow, spark, spark2 = spark
   const motes = h('div', { class: `scene-aura-motes${riding ? ' scene-aura-motes--ride' : ''} aura-motes aura-motes--${sparks}` });
   // Riding, the motes go about the rider and the mount, the ride's own box.
   if (riding) for (const name of ['--ride-width', '--ride-height']) motes.style.setProperty(name, figure.style.getPropertyValue(name));
-  for (let index = 0; index < (sparks === 'bloom' ? BRAID : 8); index += 1) {
+  for (let index = 0; index < (sparks === 'bloom' ? BRAID : sparks === 'five' ? FIVE.length : 8); index += 1) {
     const mote = h('span');
     const { x, y, dx, dy } = walkerMote(sparks, index);
     mote.style.left = `${x}%`;
     mote.style.top = `${y}%`;
     mote.style.setProperty('--dx', `${dx}px`);
     mote.style.setProperty('--dy', `${dy}px`);
-    mote.style.animationDelay = `${(-index * (sparks === 'bloom' ? 8.4 / BRAID : 0.6)).toFixed(2)}s`;
+    mote.style.animationDelay = `${(-index * (sparks === 'bloom' ? 8.4 / BRAID : sparks === 'five' ? 1.4 : 0.6)).toFixed(2)}s`;
     motes.append(mote);
   }
   figure.after(motes);
@@ -399,6 +399,7 @@ function walkerMote(sparks, index) {
   if (sparks === 'sparkler') return { x: 50 + side * 8, y: Math.min(75, y), dx: side * (16 + (index % 3) * 8), dy: -8 - (index % 4) * 6 };
   if (sparks === 'bloom') return { x: 50, y: 96, dx: side * 30, dy: -112 };
   if (sparks === 'orbit') return { x: 50, y, dx: 30 + (index % 3) * 4, dy: side * 4 };
+  if (sparks === 'five') return { x: 50, y: FIVE[index], dx: 32, dy: 7 };
   return { x, y, dx: side * (4 + (index % 3) * 3), dy: sparks === 'rise' ? -40 - (index % 4) * 10 : -10 - (index % 3) * 6 };
 }
 

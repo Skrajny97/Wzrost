@@ -293,14 +293,14 @@ export function gateChestPlan({ stage, level, classLevel }, content) {
 }
 
 // The materials of a chest: `pieces` of the boss's land and `fine` of the
-// better ones.
+// better ones (the Mapa za Bramą's too, guild-map.js).
 /**
  * @param {{ pieces: number, fine: number }} counts
  * @param {{ level: number, regionId: string }} place
  * @param {ReturnType<typeof createRng>} rng
  * @param {Content} content
  */
-function drawnPieces({ pieces, fine }, { level, regionId }, rng, content) {
+export function drawnPieces({ pieces, fine }, { level, regionId }, rng, content) {
   /** @type {Record<string, number>} */
   let materials = {};
   for (let piece = 0; piece < pieces; piece++) {
@@ -359,13 +359,28 @@ export function gateChest({ stage, level, classId, classLevel, wornSlots = [], b
 
 // The guilds' data (guilds.json) with the words of the other parts that
 // speak of the Brama (`gate.words`: the Sława's, the rally's…) in place of
-// those about the Wyprawa Gildii's route; a word by its path, a list's part
-// by its number or its id ("board.places.gate.line").
+// those about the Wyprawa Gildii's route.
+/** @param {Record<string, any>} guilds @returns {Record<string, any>} */
+export const withGateWords = (guilds) => withGuildWords(guilds, guilds.gate.words);
+
+// The guilds' data where the Leże Bestii has the bosses (GUILD_DEN): the
+// same, and over them the words of `den.words`, the bosses' own among them.
+/** @param {Record<string, any>} guilds @returns {Record<string, any>} */
+export const withDenWords = (guilds) => withGuildWords(withGateWords(guilds), guilds.den.words);
+
+// The guilds' data where the Brama has the Mapa za Bramą (GUILD_MAP): the
+// Leże's, and over them the words of `map.words`.
+/** @param {Record<string, any>} guilds @returns {Record<string, any>} */
+export const withMapWords = (guilds) => withGuildWords(withDenWords(guilds), guilds.map.words);
+
+// The guilds' data with `words` laid over it: each a text by its path, a
+// list's part by its number or its id ("board.places.gate.line").
 /**
  * @param {Record<string, any>} guilds
+ * @param {Record<string, string>} words
  * @returns {Record<string, any>}
  */
-export function withGateWords(guilds) {
+export function withGuildWords(guilds, words) {
   /**
    * @param {any} value
    * @param {string[]} path
@@ -377,5 +392,5 @@ export function withGateWords(guilds) {
     if (!Array.isArray(value)) return { ...value, [key]: put(value[key], rest, text) };
     return value.map((one, index) => (String(index) === key || one?.id === key ? put(one, rest, text) : one));
   };
-  return Object.entries(guilds.gate.words).reduce((data, [path, text]) => put(data, path.split('.'), text), guilds);
+  return Object.entries(words).reduce((data, [path, text]) => put(data, path.split('.'), text), guilds);
 }

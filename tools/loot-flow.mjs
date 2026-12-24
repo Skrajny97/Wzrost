@@ -23,8 +23,9 @@
 //     strength wins far fewer) on floors of its level; the World Boss every
 //     3 days, beaten, its chest for the character's share; Kulki Systemu
 //     and quests all done;
-//   - an active guild: the Bestia Gildii and every guardian of the Wyprawa
-//     Gildii fall each week, every threshold of the Próby Gildii reached,
+//   - an active guild: every boss of the week in the Leże falls, with the
+//     Skrzynia Bestii whole (and with `--map` the Mapa za Bramą goes as for
+//     the active member of tools/guild-map-sim.mjs), every threshold of the Próby Gildii reached,
 //     the Kram's item bought each week, a war league won now and then; in
 //     Podbój (where CONQUEST is on) the three territories with a rare
 //     bonus piece, the Ołtarz Pradawnych, the Kuźnia Runiczna and the
@@ -48,6 +49,7 @@
 //   node tools/loot-flow.mjs --levels 100,300 other levels
 //   node tools/loot-flow.mjs --portals        the Portale's views instead
 //   node tools/loot-flow.mjs --json           the numbers as JSON
+//   node tools/loot-flow.mjs --map            with the Mapa za Bramą (GUILD_MAP)
 
 import { fileURLToPath } from 'node:url';
 import * as engine from '../src/engine/index.js';
@@ -63,6 +65,7 @@ export const ASSUMPTIONS = {
   towerWins: 15,
   worldBossChest: 'large',
   guildMembers: 10,
+  map: null,
   warItemsPerWeek: 3,
   warWeeksWon: 0.25,
   conquestHours: 24,
@@ -70,6 +73,11 @@ export const ASSUMPTIONS = {
   miningHours: 8,
   salvage: true,
 };
+
+// The Mapa za Bramą's week of an active member (tools/guild-map-sim.mjs):
+// the chests of the trips it won, the second ones, and the part of the great
+// chest its guild gets. Not in the day before GUILD_MAP is on in the game.
+export const MAP_WEEK = { chests: 6.6, second: 2, great: 0.88 };
 
 const empty = () => Object.fromEntries(KINDS.map((kind) => [kind, {}]));
 
@@ -346,28 +354,41 @@ function guildBeast(player, assumptions, content) {
   return { 'guild-beast': source };
 }
 
-// The Wyprawa Gildii (guild-expedition.js): every guardian of the week
-// falls, each a chest with its draws of its material (an elite's and a
-// champion's from trophiesFrom on, before it as many ordinary pieces) and
-// its pieces of the land's ordinary creatures, the last an item.
-function guildExpedition(player, assumptions, content) {
+// The week of bosses (guild-gate.js): all six bosses of the days and the
+// Nemezis fall, each a chest with its pieces of a land's ordinary creatures
+// (the player's own land here), the better ones and its item.
+function guildGate(player, assumptions, content) {
   const source = empty();
-  const rules = content.guilds.expedition;
-  const land = engine.expeditionLand(player.level, content);
-  const guardians = engine.expeditionGuardians(land.id, content);
-  rules.guardians.forEach((tuning, index) => {
-    const guardian = guardians[index];
-    if (!guardian) return;
-    const level = player.level + index;
-    const monster = content.monstersById[guardian.monsterId];
-    const trophies = engine.trophiesAt(level, content) || !(monster?.elite || monster?.champion) ? tuning.materials : 0;
-    const ordinary = (tuning.ordinary ?? 0) + tuning.materials - trophies;
-    creatureDraws(source.materials, guardian.monsterId, level, trophies, content);
-    if (ordinary > 0) addOdds(source.materials, engine.landMaterialOdds(content.areasById[guardian.areaId].regionId, level, content), ordinary);
-    if (tuning.item) addOdds(source.items, championOdds(player.level, content), 1);
-  });
-  for (const kind of KINDS) for (const rarity of Object.keys(source[kind])) source[kind][rarity] /= 7;
-  return { 'guild-expedition': source };
+  const rules = content.guilds.gate;
+  for (let stage = 1; stage <= engine.gateStages(content); stage++) {
+    const plan = engine.gateChestPlan({ stage, level: player.level, classLevel: player.classLevel }, content);
+    const items = engine.gateWeekly(stage, content) ? rules.items.week : rules.items.day;
+    mapPieces(source.materials, player, plan, content);
+    addOdds(source.items, shares(engine.gateRarities(items, player.level)), plan.itemChance / 7);
+  }
+  return { 'guild-gate': source };
+}
+
+// The pieces of a chest of the Leże's bosses or of the Mapa, a day's share
+// of the week's.
+function mapPieces(into, player, { pieces, fine }, content) {
+  if (pieces > 0) addOdds(into, engine.landMaterialOdds(player.area.regionId, player.level, content), pieces / 7);
+  if (fine > 0) addOdds(into, shares(engine.gateRarities(content.guilds.gate.fine, player.level)), fine / 7);
+}
+
+// The Mapa za Bramą (guild-map.js): a week as tools/guild-map-sim.mjs plays
+// it (assumptions.map): the chests of the places a player wins, the second
+// ones, and the part of the great chest its guild gets on average.
+function guildMap(player, assumptions, content) {
+  const source = empty();
+  if (!content.guilds.map || !assumptions.map) return {};
+  const { chests, second, great } = assumptions.map;
+  for (const [count, share] of [[chests + second, null], [1, great]]) {
+    const plan = engine.mapChestPlan({ level: player.level, classLevel: player.classLevel, share }, content);
+    mapPieces(source.materials, player, { pieces: plan.pieces * count, fine: plan.fine * count }, content);
+    addOdds(source.items, shares(engine.mapRarities({ level: player.level, great: share !== null }, content)), (plan.itemChance * count) / 7);
+  }
+  return { 'guild-map': source };
 }
 
 // The Próby Gildii (guild-trials.js): every threshold's chest of a week,
@@ -570,7 +591,8 @@ export function lootFlowAt(level, content, assumptions = ASSUMPTIONS) {
     ...towers(player, assumptions, content),
     ...worldBoss(player, assumptions, content),
     ...guildBeast(player, assumptions, content),
-    ...guildExpedition(player, assumptions, content),
+    ...guildGate(player, assumptions, content),
+    ...guildMap(player, assumptions, content),
     ...guildTrials(player, assumptions, content),
     ...guildStall(player, assumptions, content),
     ...guildWars(player, assumptions, content),
@@ -693,7 +715,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const content = engine.buildContent(loadData());
   const at = process.argv.indexOf('--levels');
   const levels = at > 0 ? process.argv[at + 1].split(',').map(Number) : LEVELS;
-  const flows = levels.map((level) => lootFlow(level, content));
+  const assumptions = process.argv.includes('--map') ? { ...ASSUMPTIONS, map: MAP_WEEK } : ASSUMPTIONS;
+  const flows = levels.map((level) => lootFlow(level, content, assumptions));
   if (process.argv.includes('--json')) console.log(JSON.stringify(flows, null, 1));
   else if (process.argv.includes('--portals')) console.log(flows.map((flow) => printPortals(flow, content)).join('\n\n'));
   else console.log(flows.map((flow) => printFlow(flow, content)).join('\n\n'));

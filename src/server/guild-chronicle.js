@@ -12,7 +12,8 @@
 // week (1201 A, guild-shrine.js); a member who bought the title of the
 // Strażnik Sztandaru in the Kram (1202 A, guild-stall.js); and, where
 // CONQUEST is on, Podbój's territories taken, taken back, lost and gone
-// back to the System (conquest.js). Shown as the
+// back to the System (conquest.js); and where GUILD_MAP is on, a road opened
+// and a door of the Serce fallen on the Mapa za Bramą (guild-map.js). Shown as the
 // Loteria's lines are (chat.js), under [ SYSTEM ], nobody's to report or
 // hide.
 //
@@ -55,10 +56,12 @@ export function chronicleText(key, params = {}) {
   if (params.building) vars.building = game.guilds.seat.buildings.find((building) => building.id === params.building)?.name ?? params.building;
   if (params.technology) vars.technology = laboratoryTechnology(params.technology, game)?.name ?? params.technology;
   if (params.until) vars.until = hourText(params.until);
+  // A place of the Mapa za Bramą (guild-map.js) by its name.
+  if (params.mapPlace) vars.place = game.guilds.map.kinds.find((kind) => kind.id === params.mapPlace)?.name ?? params.mapPlace;
   // A territory of Podbój (conquest.js) by its name: "Kopalnia II".
   if (params.territory && typeof params.territory === 'object') vars.territory = conquestTerritoryName(params.territory.kind, params.territory.copy, game);
   // Plain numbers: a stage, a level, a threshold and fights won are small.
-  for (const name of ['stage', 'level', 'threshold', 'thresholds', 'percent']) if (typeof params[name] === 'number') vars[name] = String(params[name]);
+  for (const name of ['stage', 'level', 'threshold', 'thresholds', 'percent', 'fallen', 'doors']) if (typeof params[name] === 'number') vars[name] = String(params[name]);
   // The Bohaterowie tygodnia (1198 A): each hero's title, a woman's for a
   // woman ("Pogromczyni"), with its name, and the Punkty Czasu of the
   // reward with their noun.

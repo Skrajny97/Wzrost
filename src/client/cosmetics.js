@@ -135,6 +135,8 @@ function frameLayer(item) {
 
 // The motes of a braid (bloom), a half of them in each strand.
 export const BRAID = 22;
+// The heights the five lanterns (five) go round the figure at.
+export const FIVE = [58, 66, 50, 62, 54];
 
 // An aura (the Sklep Systemu; the author: "416 akcept", "417 akcept"): its
 // light around the figure's outline, a halo behind it that swells and fades,
@@ -145,7 +147,9 @@ export const BRAID = 22;
 // Aura Puszczy), sparks shooting up over a halo that beats as a heart
 // (flare, the Aura Gniewu), motes circling the figure (orbit, the Aura
 // Czarów), stars flashing in their places (twinkle, the Aura Jasności) and
-// sparks flying off to the sides (sparkler, the Złote Iskry of New Year).
+// sparks flying off to the sides (sparkler, the Złote Iskry of New Year),
+// and five lanterns going round the figure one after another (five, the
+// Aura Wypraw of the Mapa za Bramą).
 // The halo is the figure again, under it, all in the light; the game's
 // switch of animations stills it all (.calm in styles.css).
 export function light(art, figure, { glow, glow2 = glow, spark, spark2 = spark, sparks }) {
@@ -160,7 +164,7 @@ export function light(art, figure, { glow, glow2 = glow, spark, spark2 = spark, 
   figure.before(halo);
   const motes = h('div', { class: `aura-motes aura-motes--${sparks}` });
   // Snow falls thicker: the motes twice, the second time mirrored.
-  const spots = sparks === 'bloom' ? Array.from({ length: BRAID }, () => [50, 92, 0, 0]) : sparks === 'fall' ? [...MOTES, ...MOTES.map(([x, y, dx, dy]) => [100 - x, Math.min(96, y + 8), -dx, dy])] : MOTES;
+  const spots = sparks === 'five' ? FIVE.map((y) => [50, y, 0, 0]) : sparks === 'bloom' ? Array.from({ length: BRAID }, () => [50, 92, 0, 0]) : sparks === 'fall' ? [...MOTES, ...MOTES.map(([x, y, dx, dy]) => [100 - x, Math.min(96, y + 8), -dx, dy])] : MOTES;
   spots.forEach((spot, index) => {
     const mote = h('span');
     const { x, y, dx, dy } = moteWay(sparks, spot, index);
@@ -168,7 +172,7 @@ export function light(art, figure, { glow, glow2 = glow, spark, spark2 = spark, 
     mote.style.top = `${y}%`;
     mote.style.setProperty('--dx', `${dx}cqw`);
     mote.style.setProperty('--dy', `${dy}cqh`);
-    mote.style.animationDelay = `${(-index * (sparks === 'bloom' ? 8.4 / BRAID : 0.53)).toFixed(2)}s`;
+    mote.style.animationDelay = `${(-index * (sparks === 'bloom' ? 8.4 / BRAID : sparks === 'five' ? 1.4 : 0.53)).toFixed(2)}s`;
     motes.append(mote);
   });
   art.append(motes);
@@ -188,6 +192,7 @@ function moteWay(sparks, [x, y, dx, dy], index) {
   if (sparks === 'leaves') return { x, y: Math.max(0, y - 30), dx: 4 + (index % 3) * 2, dy: 24 + (index % 4) * 5 };
   if (sparks === 'bloom') return { x: 50, y: 93, dx: (index % 2 ? -1 : 1) * 32, dy: -84 };
   if (sparks === 'orbit') return { x: 50, y, dx: 30 + (index % 3) * 5, dy: (index % 2 ? 1 : -1) * 3 };
+  if (sparks === 'five') return { x: 50, y, dx: 36, dy: 7 };
   return { x, y, dx, dy };
 }
 

@@ -14,7 +14,7 @@ import faq from '../../data/faq.json' with { type: 'json' };
 import { overlayTexts } from '../engine/overlay.js';
 import { isAuthor } from './author.js';
 import { OVERLAYS } from './content.js';
-import { englishOn, invasionsOn, statsByHandOn } from './features.js';
+import { englishOn, guildDenOn, guildMapOn, invasionsOn, statsByHandOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language } from './i18n.js';
 import { forIos, iosApp } from './platform.js';
@@ -34,9 +34,10 @@ const topicIds = faq.topics.map((topic) => topic.id);
 const topicOf = (row) => (topicIds.includes(row.topic) ? row.topic : topicIds.at(-1));
 
 // A starting question about a part of the game with a switch of its own
-// (`switch`: "stats", STATS_BY_HAND; "invasions", INVASIONS) waits until the
-// switch is on, and so does such a part's screen in the Panel autora.
-const SWITCHES = { stats: statsByHandOn, invasions: invasionsOn };
+// (`switch`: "stats", STATS_BY_HAND; "guildDen", GUILD_DEN; "guildMap",
+// GUILD_MAP; "invasions", INVASIONS) waits until the switch is on, and so
+// does such a part's screen in the Panel autora.
+const SWITCHES = { stats: statsByHandOn, guildDen: guildDenOn, guildMap: guildMapOn, invasions: invasionsOn };
 const waits = (one) => Boolean(one?.switch) && !SWITCHES[one.switch]();
 
 // The questions that are not deleted, in their order, as the table keeps

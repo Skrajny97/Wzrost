@@ -221,6 +221,15 @@
       "art": "bg-newyear"
     },
     {
+      "id": "bg-expedition",
+      "switch": "guildMap",
+      "kind": "background",
+      "name": "Za Bramą",
+      "description": "Widok z Bramy Wypraw nocą: droga we mgle, a na niej światła latarni. Tylko z pierwszej wielkiej skrzyni z mapy za Bramą.",
+      "event": "guildMap",
+      "art": "bg-expedition"
+    },
+    {
       "id": "sabertooth",
       "kind": "mountSkin",
       "name": "Tygrys szablozębny",
@@ -351,6 +360,15 @@
       "price": 500,
       "aura": { "glow": "#f2b93c", "spark": "#fff0b8", "sparks": "sparkler" },
       "sale": { "from": "2026-12-31", "until": "2027-01-01" }
+    },
+    {
+      "id": "aura-expedition",
+      "switch": "guildMap",
+      "kind": "aura",
+      "name": "Aura Wypraw",
+      "description": "Wokół postaci krąży pięć świateł, jak latarnie drużyny w drodze. Tylko z piątej wielkiej skrzyni z mapy za Bramą.",
+      "event": "guildMap",
+      "aura": { "glow": "#e8a63c", "glow2": "#2f9c94", "spark": "#ffd98a", "sparks": "five" }
     },
     {
       "id": "aura-sniezyca",

@@ -2791,7 +2791,14 @@
     },
     "0.8.72": {
       "title": "Version 0.8.72",
-      "body": "- The divine rarity has a new colour: divine items are white, and their frame and name shimmer like an opal. You will no longer take them for legendary ones. Divine materials, the Star Shard, the Diamond and the frames of divine cards look the same way now.\n- Explorations: on a phone you see more of the land, and the mounts of your allies no longer hide one another.\n- The game answers your taps faster, above all in the Guild and in the Arena.\n- Comparing items now names the change of your plain blows."
+      "body": "- The divine rarity has a new colour: divine items are white, and their frame and name shimmer like an opal. You will no longer take them for legendary ones. Divine materials, the Star Shard, the Diamond and the frames of divine cards look the same way now.\n- Explorations: on a phone you see more of the land, and the mounts of your allies no longer hide one another.\n- The game answers your taps faster, above all in the Guild and in the Arena.\n- The portrait background “Room by the Hearth” from Santa's gift is now shown.\n- Comparing items now names the change of your plain blows."
+    },
+    "0.8.73": {
+      "title": "Version 0.8.73",
+      "body": "- The Beast's Lair: the bosses of the week have moved here from the Expedition Gate. They have the same HP, and the attacks you made today and the chests waiting for you stay.\n- The Guild Beast can no longer be attacked, but your work is not lost. This week the Beast Chest goes by whichever is better for you: the HP the Beast has lost, or the bosses beaten since Monday.\n- You open the Beast Chest once the sixth boss is beaten, on Monday at the latest. If the Beast has already fallen and you have not opened its chest yet, you can open it right away.\n- The Expedition Gate: every week a new map for the whole guild awaits beyond it. Once a day you join a team of five, and your echo goes on the four-hour trip, so your character is free to do other things meanwhile.\n- If your team wins, you get a chest. When you join, you also vote on what you do after a win: a task that opens the road ahead for the guild, or a second chest for each of you.\n- On Sunday the guild attacks the Heart of the map, and every member gets the great chest. It holds new decorations too: a portrait background from your first one and an aura from your fifth.\n- The first map lasts only until Sunday, so its great chest holds at most half of the usual. A full map starts on Monday.",
+      "big": {
+        "name": "The new Expedition Gate and the Beast's Lair"
+      }
     }
   }
 }

@@ -67,6 +67,7 @@ async function earnedIn(db, row, guildId, week) {
          OR EXISTS (SELECT 1 FROM guild_beast_hits h JOIN guild_beasts b ON b.id = h.beast_id WHERE b.guild_id = ?1 AND b.week = ?3 AND h.character_id = ?2 AND h.created_at >= ?6)
          OR EXISTS (SELECT 1 FROM guild_expedition_hits h JOIN guild_expedition_guardians s ON s.id = h.guardian_id JOIN guild_expeditions e ON e.id = s.expedition_id
                     WHERE e.guild_id = ?1 AND e.week = ?3 AND h.character_id = ?2 AND h.created_at >= ?6)
+         OR EXISTS (SELECT 1 FROM guild_five_members s JOIN guild_fives f ON f.id = s.five_id JOIN guild_maps m ON m.id = f.map_id WHERE m.guild_id = ?1 AND m.week = ?3 AND s.character_id = ?2 AND s.sat_at >= ?6)
          OR EXISTS (SELECT 1 FROM guild_siege_orders WHERE guild_id = ?1 AND character_id = ?2 AND at >= ?4 AND at < ?5 AND at >= ?6)
          OR EXISTS (SELECT 1 FROM conquest_attacks WHERE guild_id = ?1 AND character_id = ?2 AND at >= ?4 AND at < ?5 AND at >= ?6) AS earned`,
     )

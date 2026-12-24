@@ -15,6 +15,7 @@
     "shrine",
     "expedition",
     "gate",
+    "den",
     "chronicle",
     "classDay",
     "rally",
@@ -247,6 +248,7 @@
             "additionalProperties": false,
             "required": [
               "share",
+              "bosses",
               "item",
               "materials"
             ],
@@ -255,6 +257,11 @@
                 "type": "number",
                 "exclusiveMinimum": 0,
                 "maximum": 1
+              },
+              "bosses": {
+                "description": "Za ilu pokonanych bossów dnia w tygodniu jest ta skrzynia w Leżu (den, GUILD_DEN).",
+                "type": "integer",
+                "minimum": 1
               },
               "item": {
                 "type": "boolean"
@@ -447,6 +454,12 @@
     },
     "gate": {
       "$ref": "#/definitions/gate"
+    },
+    "den": {
+      "$ref": "#/definitions/den"
+    },
+    "map": {
+      "$ref": "#/definitions/map"
     },
     "trials": {
       "$ref": "#/definitions/trials"
@@ -2265,6 +2278,146 @@
               "type": "string",
               "minLength": 1
             }
+          }
+        }
+      }
+    },
+    "map": {
+      "description": "Mapa za Bramą: piątki, mapa tygodnia i jej skrzynie (src/engine/guild-map.js; flaga GUILD_MAP).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seats", "hours", "band", "size", "fights", "rest", "blow", "groups", "forFighters", "aims", "measure", "heart", "lands", "chest", "great", "kinds", "deeds", "leaves", "openFives", "activeDays", "fame", "gifts", "pace", "words", "texts"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "leaves": { "type": "object", "additionalProperties": false, "required": ["weekend", "noon"], "properties": { "weekend": { "type": "integer", "minimum": 1, "maximum": 23 }, "noon": { "type": "integer", "minimum": 1, "maximum": 23 } } },
+        "openFives": { "type": "integer", "minimum": 1 },
+        "activeDays": { "type": "integer", "minimum": 1 },
+        "fame": { "type": "object", "additionalProperties": false, "required": ["place", "heart"], "properties": { "place": { "type": "integer", "minimum": 0 }, "heart": { "type": "integer", "minimum": 0 } } },
+        "gifts": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["chests", "cosmetic"], "properties": { "chests": { "type": "integer", "minimum": 1 }, "cosmetic": { "type": "string" } } } },
+        "pace": { "type": "object", "additionalProperties": false, "required": ["road", "roads", "rows", "chests"], "properties": { "road": { "type": "number", "exclusiveMinimum": 0 }, "roads": { "type": "number", "minimum": 0 }, "rows": { "type": "array", "minItems": 1, "items": { "type": "number", "exclusiveMinimum": 0 } }, "chests": { "type": "number", "minimum": 0 } } },
+        "words": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 } },
+        "texts": { "type": "object", "required": ["title", "how", "errors", "states"], "additionalProperties": { "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "array", "items": { "type": "string", "minLength": 1 } }, { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } }] } },
+        "seats": { "type": "integer", "minimum": 1 },
+        "hours": { "type": "number", "exclusiveMinimum": 0 },
+        "band": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["spread", "highSpread"],
+          "properties": { "spread": { "type": "integer", "minimum": 1 }, "highSpread": { "type": "object", "additionalProperties": false, "required": ["above", "spread"], "properties": { "above": { "type": "integer", "minimum": 1 }, "spread": { "type": "integer", "minimum": 1 } } } }
+        },
+        "size": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["most", "rows", "tripsPerPlace", "playing", "left", "tall"],
+          "properties": {
+            "most": { "type": "integer", "minimum": 1 },
+            "rows": { "type": "array", "minItems": 7, "maxItems": 7, "items": { "type": "integer", "minimum": 1 } },
+            "tripsPerPlace": { "type": "number", "exclusiveMinimum": 0 },
+            "playing": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+            "left": { "type": "number", "minimum": 0 },
+            "tall": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "fights": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["kind"], "properties": { "kind": { "enum": ["road", "guard"] } } } },
+        "rest": { "type": "number", "minimum": 0, "maximum": 1 },
+        "blow": { "type": "number", "minimum": 0, "maximum": 1 },
+        "groups": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1, "maximum": 3 } },
+        "forFighters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["damage", "hp"],
+          "properties": { "damage": { "type": "array", "minItems": 1, "items": { "type": "number", "exclusiveMinimum": 0 } }, "hp": { "type": "array", "minItems": 1, "items": { "type": "number", "exclusiveMinimum": 0 } } }
+        },
+        "aims": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["places", "door"],
+          "properties": { "places": { "type": "array", "minItems": 1, "items": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 } }, "door": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 } }
+        },
+        "measure": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fives", "trips", "first", "step", "kept"],
+          "properties": { "fives": { "type": "integer", "minimum": 1 }, "trips": { "type": "integer", "minimum": 2 }, "first": { "type": "number", "exclusiveMinimum": 0 }, "step": { "type": "number", "exclusiveMinimum": 0 }, "kept": { "type": "number", "minimum": 0, "maximum": 1 } }
+        },
+        "heart": { "type": "object", "additionalProperties": false, "required": ["weaker"], "properties": { "weaker": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 } } },
+        "lands": { "type": "object", "additionalProperties": false, "required": ["least"], "properties": { "least": { "type": "integer", "minimum": 2 } } },
+        "chest": { "$ref": "#/definitions/mapChest" },
+        "great": { "$ref": "#/definitions/mapChest" },
+        "kinds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "guild", "chest"],
+            "properties": { "id": { "type": "string", "pattern": "^[a-z-]+$" }, "effect": { "enum": ["sight", "heart"] }, "name": { "type": "string", "minLength": 1 }, "guild": { "type": "string", "minLength": 1 }, "chest": { "type": "string", "minLength": 1 } }
+          }
+        },
+        "deeds": {
+          "description": "Co daje rzecz dla gildii (road, sight, heart, na końcu drogi last i lastHeart) i dla piątki (second).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["road", "sight", "heart", "last", "lastHeart", "second"],
+          "properties": { "road": { "type": "string" }, "sight": { "type": "string" }, "heart": { "type": "string" }, "last": { "type": "string" }, "lastHeart": { "type": "string" }, "second": { "type": "string" } }
+        }
+      }
+    },
+    "mapChest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gold", "pieces", "fine", "itemChance", "items"],
+      "properties": {
+        "gold": { "type": "object", "additionalProperties": false, "required": ["base", "perLevel"], "properties": { "base": { "type": "integer", "minimum": 0 }, "perLevel": { "type": "number", "minimum": 0 } } },
+        "pieces": { "type": "integer", "minimum": 0 },
+        "fine": { "type": "integer", "minimum": 0 },
+        "itemChance": { "type": "number", "minimum": 0, "maximum": 1 },
+        "items": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["fromLevel", "rarities"], "properties": { "fromLevel": { "type": "integer", "minimum": 1 }, "rarities": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "number", "minimum": 0 } } } } }
+      }
+    },
+    "den": {
+      "description": "Leże Bestii jako miejsce tygodnia bossów (src/server/guild-gate.js, src/server/guild-beast.js, src/client/guild-gate.js; flaga GUILD_DEN).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fame", "words", "texts"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "fame": {
+          "description": "Sława za bossa dnia i za Nemezis w tygodniach Leża.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["perBoss", "nemesis"],
+          "properties": { "perBoss": { "type": "integer", "minimum": 0 }, "nemesis": { "type": "integer", "minimum": 0 } }
+        },
+        "words": {
+          "description": "Słowa innych części, które mówią o bossach, po ścieżce w guilds.json, nakładane po gate.words.",
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "texts": {
+          "description": "Słowa Skrzyni Bestii obok łuku.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["chest", "count", "bossForms", "line", "ready", "opened", "beast", "holds", "holdsNone", "holdsAll", "item", "materials", "goods", "goodsForms", "openedLine", "openedBeast", "how"],
+          "properties": {
+            "chest": { "type": "string" },
+            "count": { "type": "string" },
+            "bossForms": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string" } },
+            "line": { "type": "string" },
+            "ready": { "type": "string" },
+            "opened": { "type": "string" },
+            "beast": { "type": "string" },
+            "holds": { "type": "string" },
+            "holdsNone": { "type": "string" },
+            "holdsAll": { "type": "string" },
+            "item": { "type": "string" },
+            "materials": { "type": "string" },
+            "goods": { "type": "string" },
+            "goodsForms": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string" } },
+            "openedLine": { "type": "string" },
+            "openedBeast": { "type": "string" },
+            "how": { "type": "string" }
           }
         }
       }

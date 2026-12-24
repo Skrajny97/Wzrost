@@ -35,7 +35,8 @@
       "label": "Settlement order"
     },
     "beast": {
-      "label": "Attack on the Guild Beast"
+      "label": "Attack on the Guild Beast",
+      "labelDen": "Attack on a boss in the Beast's Lair"
     },
     "trial": {
       "label": "Guild Trial completed"

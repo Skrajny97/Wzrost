@@ -30,7 +30,7 @@ import {
   rollRarity,
   trialChest,
 } from '../src/engine/index.js';
-import { ASSUMPTIONS, LEVELS, lootFlow, lootFlowAt, portalHeld, portalSeriesLoot, portalTopStage } from '../tools/loot-flow.mjs';
+import { ASSUMPTIONS, LEVELS, MAP_WEEK, lootFlow, lootFlowAt, portalHeld, portalSeriesLoot, portalTopStage } from '../tools/loot-flow.mjs';
 import { content } from './helpers/content.js';
 
 const RARITIES = content.rarities.map((rarity) => rarity.id);
@@ -90,9 +90,14 @@ describe('the day\'s inflow by rarity (tools/loot-flow.mjs)', () => {
     // weigh 1.5 times more on trips and in the Wieże: at 60 0.139 → 0.193
     // legendary or rarer a day and 0.014 → 0.020 mythic or divine, at 150
     // 0.318 → 0.432 and 0.060 → 0.081; 0.15, 0.015, 0.33 and 0.066 before it.
+    // The week of bosses (GUILD_GATE, on in the game since 0.8.45) is counted
+    // since 23.12.2026 in place of the Wyprawa's route: six chests of the
+    // days and the Nemezis's sure item bring 0.15 legendary or rarer items a
+    // day, so 0.193 → 0.338 at 60 and 0.432 → 0.575 at 150, and materials
+    // 3.01 and 5.03 a day; 3, 0.2 and 0.021, 4.75, 0.45 and 0.085 before it.
     const bounds = {
-      60: { materials: 3, share: 0.04, mythic: 0.5, items: 0.2, mythicItems: 0.021 },
-      150: { materials: 4.75, share: 0.05, mythic: 2, items: 0.45, mythicItems: 0.085 },
+      60: { materials: 3.1, share: 0.04, mythic: 0.5, items: 0.35, mythicItems: 0.028 },
+      150: { materials: 5.1, share: 0.05, mythic: 2, items: 0.59, mythicItems: 0.095 },
     };
     for (const [level, bound] of Object.entries(bounds)) {
       const { materials, items } = flows[level].total;
@@ -105,22 +110,37 @@ describe('the day\'s inflow by rarity (tools/loot-flow.mjs)', () => {
     // Below rewards.trophiesFrom (150) neither the guild's chests nor the
     // World Boss's hold an elite's or a champion's trophy, so their
     // materials are mostly the lower ones.
-    for (const id of ['guild-beast', 'guild-expedition', 'world-boss']) {
+    for (const id of ['guild-beast', 'guild-gate', 'world-boss']) {
       const materials = flows[60].sources[id].materials;
       assert.ok(sum(materials, top.slice(1)) < 0.02 * sum(materials), `${id}: ${JSON.stringify(materials)}`);
     }
   });
 
   test('the Wieże, the guild and the World Boss no longer pour out the rarest: at 400 each gives fewer mythic and divine materials than epic and legendary, and mostly epic or lower items', () => {
-    for (const id of ['towers', 'guild-beast', 'guild-expedition', 'world-boss', 'conquest']) {
+    for (const id of ['towers', 'guild-beast', 'guild-gate', 'world-boss', 'conquest']) {
       const { materials } = flows[400].sources[id];
       assert.ok((materials.legendary ?? 0) + (materials.epic ?? 0) > (materials.mythic ?? 0) + (materials.divine ?? 0), `${id}: ${JSON.stringify(materials)}`);
     }
-    // Their items mostly epic or below.
-    for (const id of ['towers', 'guild-beast', 'guild-expedition', 'world-boss', 'guild-stall']) {
+    // Their items mostly epic or below; not the week's bosses', of whose
+    // chests one is the Nemezis's, legendary or rarer for sure.
+    for (const id of ['towers', 'guild-beast', 'world-boss', 'guild-stall']) {
       const { items } = flows[400].sources[id];
       assert.ok(sum(items, RARITIES.slice(0, 4)) > sum(items, RARITIES.slice(4)), `${id}: ${JSON.stringify(items)}`);
     }
+  });
+});
+
+// The coordinator, 23.12.2026: about 15% more legendary items a week for a
+// very active player and about 25% more mythic ones, at every level.
+describe('the Mapa za Bramą (guild-map.js, GUILD_MAP)', () => {
+  test('brings an active member 10–20% more legendary items than the rest of its week and 18–30% more mythic ones, at every level', () => {
+    for (const level of [60, 100, ...LEVELS.slice(1)]) {
+      const { sources, total } = lootFlow(level, content, { ...ASSUMPTIONS, map: MAP_WEEK });
+      const more = (rarity) => sources['guild-map'].items[rarity] / (total.items[rarity] - sources['guild-map'].items[rarity]);
+      assert.ok(more('legendary') > 0.1 && more('legendary') < 0.2, `${level}: ${more('legendary')}`);
+      assert.ok(more('mythic') > 0.18 && more('mythic') < 0.3, `${level}: ${more('mythic')}`);
+    }
+    assert.equal(flows[60].sources['guild-map'], undefined);
   });
 });
 
@@ -194,7 +214,8 @@ describe('the Portale (the author, 2.12.2026: „trzeba zrewidować Portale - cz
     // 60, 0.45 at 150, 0.67 at 250 and 1.11 at 400 (0.38 at each before).
     for (const [level, bound] of [[60, 0.5], [150, 0.5], [250, 0.75], [400, 1.25]]) assert.ok(sum(portalHeld(level, content).materials, top) < bound, `${level}: ${JSON.stringify(portalHeld(level, content))}`);
     // At 150 4.75 since 1452 A, as in the bounds above (4.5 before it).
-    for (const [level, bound] of [[60, 3], [150, 4.75]]) {
+    // And 5.1 with the week of bosses.
+    for (const [level, bound] of [[60, 3.1], [150, 5.1]]) {
       const { sources, total } = flows[level];
       const day = sum(total.materials, top) - sum(sources.portals.materials, top) + sum(portalHeld(level, content).materials, top);
       assert.ok(day <= bound, `${level}: ${day}`);

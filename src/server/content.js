@@ -8,9 +8,9 @@
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
 import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, trophyHallWithTrophies, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
-import { withGateWords } from '../engine/index.js';
+import { withDenWords, withGateWords, withMapWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
-import { guildGateOn } from './features.js';
+import { guildDenOn, guildGateOn, guildMapOn } from './features.js';
 import { conquestBarsOn, exploreCompactOn, invasionsOn, newYearOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
@@ -339,27 +339,34 @@ function prepare(built, lang) {
 
   // The Gildia's words where the Brama Wypraw brings a week of bosses
   // (GUILD_GATE; withGateWords): the Sława's, the rally's and the others'
-  // that speak of the Wyprawa's route elsewhere.
-  const guildParts = { on: withGateWords(built.guilds), off: built.guilds };
-  Object.defineProperty(built, 'guilds', { get: () => guildParts[guildGateOn() ? 'on' : 'off'] });
+  // that speak of the Wyprawa's route elsewhere; and where the Leże Bestii
+  // has them (GUILD_DEN; withDenWords), and the Brama the Mapa (GUILD_MAP;
+  // withMapWords).
+  const guildParts = { map: withMapWords(built.guilds), den: withDenWords(built.guilds), on: withGateWords(built.guilds), off: built.guilds };
+  Object.defineProperty(built, 'guilds', { get: () => guildParts[guildMapOn() ? 'map' : guildDenOn() ? 'den' : guildGateOn() ? 'on' : 'off'] });
 
-  // What belongs to an event with a switch of its own (`switch` of a cosmetic
-  // and of an achievement: "newyear" for the Niebo życzeń, NEWYEAR) is not
-  // in the Sklep Systemu, on the page nor among the Osiągnięcia while the
-  // switch is off, also on the days of its sale. `cosmeticsById` keeps them
-  // all, for a character that owns one.
+  // What has a switch of its own (`switch` of a cosmetic and of an
+  // achievement: "newyear" for the Niebo życzeń, NEWYEAR, and "guildMap" for
+  // the gifts of the Mapa za Bramą, GUILD_MAP) is not in the Sklep Systemu,
+  // on the page nor among the Osiągnięcia while its switch is off, also on
+  // the days of its sale. `cosmeticsById` keeps them all, for a character
+  // that owns one.
+  const switches = { newyear: newYearOn, guildMap: guildMapOn };
+  const shownNow = (one) => !one.switch || switches[one.switch]();
   const without = (all, filter) => {
     const kept = new WeakMap();
     return () => {
       const whole = all();
-      if (newYearOn()) return whole;
-      if (!kept.has(whole)) kept.set(whole, filter(whole));
-      return kept.get(whole);
+      const on = Object.values(switches).map((isOn) => Number(isOn())).join('');
+      if (!on.includes('0')) return whole;
+      if (!kept.has(whole)) kept.set(whole, new Map());
+      if (!kept.get(whole).has(on)) kept.get(whole).set(on, filter(whole));
+      return kept.get(whole).get(on);
     };
   };
   const now = (key) => Object.getOwnPropertyDescriptor(built, key)?.get ?? (({ [key]: value }) => () => value)(built);
-  const cosmetics = without(now('cosmetics'), (all) => all.filter((item) => !item.switch));
-  const achievements = without(now('achievements'), (all) => ({ ...all, groups: all.groups.map((group) => (group.list.some((one) => one.switch) ? { ...group, list: group.list.filter((one) => !one.switch) } : group)) }));
+  const cosmetics = without(now('cosmetics'), (all) => all.filter(shownNow));
+  const achievements = without(now('achievements'), (all) => ({ ...all, groups: all.groups.map((group) => (group.list.some((one) => one.switch) ? { ...group, list: group.list.filter(shownNow) } : group)) }));
   Object.defineProperty(built, 'cosmetics', { get: cosmetics, configurable: true });
   Object.defineProperty(built, 'achievements', { get: achievements, configurable: true });
   return built;
@@ -562,6 +569,10 @@ export function publicContent() {
     // Whether the Brama Wypraw has its week of bosses (GUILD_GATE), for the
     // narrator's line about it.
     guildGate: guildGateOn(),
+    // Whether they stand in the Leże Bestii (GUILD_DEN): its tab has them.
+    guildDen: guildDenOn(),
+    // And whether the Brama has the Mapa in their place (GUILD_MAP).
+    guildMap: guildMapOn(),
     // The Gildia as a board instead of the tabs, where GUILD_BOARD is on
     // (1348 A; screens/guild.js): the court's picture, its places, each with
     // the parts of the page it opens (the Wojna only where the guild wars

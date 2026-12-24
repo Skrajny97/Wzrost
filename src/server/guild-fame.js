@@ -53,21 +53,26 @@ function weeksAround(now) {
 // taker's up to its cap (a taker gone leaves each exchange on its own).
 // Wyprawa: perGuardian for each guardian of its route of that week that
 // fell, and `last` instead for the last of them (638 A: 20 each and 50 for
-// the seventh, up to 170 a week). Wojna: the Sława of its place in that
+// the seventh, up to 170 a week); a boss of the Brama as a guardian and
+// the Nemezis bossOfWeek, and in a week of the Leże (den_at) den.fame for
+// both, as much as the Bestia and the Brama gave together. Wojna: the Sława of its place in that
 // week's league of the wars (fame.war.places), once its Sunday's matches
 // are fought and its places written (guild-wars.js). Krainy: lands.fame for
 // each land whose banner the guild raised for that week (1200 A). Pomoc:
 // perHelp for each help with a member's build or work that week
 // (guild-help.js, 1196 A and B), each helper's up to its cap. Oblężenia:
 // the Sława of the rings the guild took or held in that week's sieges
-// (guild-siege.js, 1381 A), once each siege ended.
+// (guild-siege.js, 1381 A), once each siege ended. Mapa za Bramą: what each
+// place whose road it opened and each door of the Serce that fell brought as
+// it did (guild-map.js; data/guilds.json `map.fame`).
 function weekFame(week, guildId = null) {
   const { beast, expedition, trials, requests, exchange, help } = rules();
+  const { den } = content().guilds;
   // Each source of one guild alone, by its own index.
   const only = (column = 'guild_id') => (guildId === null ? '' : ` AND ${column} = ?`);
   const one = guildId === null ? [] : [guildId];
   return {
-    sql: `SELECT g.id AS guild_id, COALESCE(b.points, 0) + COALESCE(t.points, 0) + COALESCE(r.points, 0) + COALESCE(x.points, 0) + COALESCE(w.points, 0) + COALESCE(v.points, 0) + COALESCE(l.points, 0) + COALESCE(p.points, 0) + COALESCE(o.points, 0) AS points
+    sql: `SELECT g.id AS guild_id, COALESCE(b.points, 0) + COALESCE(t.points, 0) + COALESCE(r.points, 0) + COALESCE(x.points, 0) + COALESCE(w.points, 0) + COALESCE(v.points, 0) + COALESCE(l.points, 0) + COALESCE(p.points, 0) + COALESCE(o.points, 0) + COALESCE(k.points, 0) AS points
       FROM guilds g
       LEFT JOIN (SELECT guild_id, SUM(CAST(MAX(0, max_hp - hp) * 100 / max_hp AS INTEGER) * ? + CASE WHEN fallen_at IS NULL THEN 0 ELSE ? END) AS points
                  FROM guild_beasts WHERE week = ? AND max_hp > 0${only()} GROUP BY guild_id) b ON b.guild_id = g.id
@@ -80,7 +85,7 @@ function weekFame(week, guildId = null) {
       LEFT JOIN (SELECT guild_id, SUM(MIN(n, ?)) * ? AS points
                  FROM (SELECT guild_id, COUNT(*) AS n FROM guild_offers WHERE state = 'taken' AND closed_at >= ? AND closed_at < ?${only()} GROUP BY guild_id, COALESCE(taker_id, -id))
                  GROUP BY guild_id) x ON x.guild_id = g.id
-      LEFT JOIN (SELECT e.guild_id, SUM(CASE s.stage WHEN ? THEN ? WHEN ? THEN ? ELSE ? END) AS points
+      LEFT JOIN (SELECT e.guild_id, SUM(CASE WHEN s.stage = ? THEN ? WHEN s.stage = ? THEN CASE WHEN e.den_at IS NULL THEN ? ELSE ? END WHEN s.stage > ? AND e.den_at IS NOT NULL THEN ? ELSE ? END) AS points
                  FROM guild_expedition_guardians s JOIN guild_expeditions e ON e.id = s.expedition_id
                  WHERE e.week = ? AND s.fallen_at IS NOT NULL${only('e.guild_id')} GROUP BY e.guild_id) w ON w.guild_id = g.id
       LEFT JOIN (SELECT guild_id, fame AS points FROM guild_league_places WHERE week = ?${only()}) v ON v.guild_id = g.id
@@ -88,7 +93,8 @@ function weekFame(week, guildId = null) {
       LEFT JOIN (SELECT guild_id, SUM(MIN(n, ?)) * ? AS points
                  FROM (SELECT guild_id, COUNT(*) AS n FROM guild_helps WHERE week = ?${only()} GROUP BY guild_id, helper_id)
                  GROUP BY guild_id) p ON p.guild_id = g.id
-      LEFT JOIN (SELECT guild_id, SUM(fame) AS points FROM guild_siege_results WHERE week = ?${only()} GROUP BY guild_id) o ON o.guild_id = g.id${guildId === null ? '' : ' WHERE g.id = ?'}`,
+      LEFT JOIN (SELECT guild_id, SUM(fame) AS points FROM guild_siege_results WHERE week = ?${only()} GROUP BY guild_id) o ON o.guild_id = g.id
+      LEFT JOIN (SELECT m.guild_id, SUM(s.fame) AS points FROM guild_map_places s JOIN guild_maps m ON m.id = s.map_id WHERE m.week = ? AND s.done_at IS NOT NULL${only('m.guild_id')} GROUP BY m.guild_id) k ON k.guild_id = g.id${guildId === null ? '' : ' WHERE g.id = ?'}`,
     binds: [
       beast.perPercent,
       beast.fell,
@@ -112,6 +118,9 @@ function weekFame(week, guildId = null) {
       expedition.last,
       GATE_STAGE + gateStages(content()),
       expedition.bossOfWeek,
+      den.fame.nemesis,
+      GATE_STAGE,
+      den.fame.perBoss,
       expedition.perGuardian,
       week.key,
       ...one,
@@ -122,6 +131,8 @@ function weekFame(week, guildId = null) {
       ...one,
       help.cap,
       help.perHelp,
+      week.key,
+      ...one,
       week.key,
       ...one,
       week.key,
