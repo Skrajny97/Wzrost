@@ -94,7 +94,7 @@ describe('the Druid line\'s summons at each evolution (#530)', () => {
     });
   }
 
-  test('the Arcydruid\'s weapons strike by half (the Druid\'s by 0.75); the Pradruid\'s and the Ojciec Puszczy\'s by 0.6', () => {
-    assert.deepEqual(['druid', 'archdruid', 'elder-druid', 'wilds-father'].map((id) => weaponShareOf(id, content)), [0.75, 0.5, 0.6, 0.6]);
+  test('the weapons of the Druid\'s line strike by less than its class\'s, for its strength is in its summons', () => {
+    assert.deepEqual(['druid', 'archdruid', 'elder-druid', 'wilds-father'].map((id) => weaponShareOf(id, content)), [0.75, 0.635, 0.755, 0.755]);
   });
 });
