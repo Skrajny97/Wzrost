@@ -15,7 +15,7 @@
 // the explorer's report (hunts.js) or a look at the module. The explorer's
 // part comes with its report, the Najeźdźca's waits here for „Odbierz”.
 
-import { areaFor, classNameOf, companionFormId, defenderFight, gearKey, materialView, questPeriod } from '../engine/index.js';
+import { areaFor, classNameOf, companionFormId, defenderFight, gearKey, materialView, mountStage, questPeriod } from '../engine/index.js';
 import {
   explorerPower,
   honorRank,
@@ -42,6 +42,7 @@ import { assertion, atomically, raced } from './atomic.js';
 import { characterView, engineCharacter, equippedItems, loadCharacter, loadPlayer, lookOfRow, requirePlayer } from './characters.js';
 import { content, contentIn } from './content.js';
 import { invasionsOn } from './features.js';
+import { pack, unpack } from './guild-siege.js';
 import { ApiError, json, readJson } from './http.js';
 import { accountLanguage } from './i18n.js';
 import { addTo } from './professions.js';
@@ -174,13 +175,16 @@ function outcomeOf(invasion, player, hunt) {
 }
 
 // The statements that settle an invasion, once: the first holds only while
-// nobody has settled it (a batch that loses the race fails whole).
-function settleStatements(db, invasion, outcome, now) {
+// nobody has settled it (a batch that loses the race fails whole). The fight
+// is kept packed (guild-siege.js): some 26 KB as it is, 167 KB at most, and
+// under 5 KB and 22 KB packed.
+async function settleStatements(db, invasion, outcome, now) {
+  const fight = outcome.fight ? await pack(outcome.fight) : null;
   return [
     assertion(db, '(SELECT settled_at FROM invasions WHERE id = ?) IS NULL', [invasion.id]),
     db
       .prepare('UPDATE invasions SET winner = ?, settled_at = ?, fight = ?, prize = ? WHERE id = ?')
-      .bind(outcome.winner, now, outcome.fight ? JSON.stringify(outcome.fight) : null, outcome.prize ? JSON.stringify(outcome.prize) : null, invasion.id),
+      .bind(outcome.winner, now, fight, outcome.prize ? JSON.stringify(outcome.prize) : null, invasion.id),
   ];
 }
 
@@ -203,7 +207,7 @@ async function settleEnded(db, now, { of = null, most = 20 } = {}) {
       const player = await loadCharacter(db, invasion.target_id);
       if (!player) return;
       try {
-        await db.batch(settleStatements(db, invasion, outcomeOf(invasion, player, hunt && JSON.parse(hunt)), now));
+        await db.batch(await settleStatements(db, invasion, outcomeOf(invasion, player, hunt && JSON.parse(hunt)), now));
       } catch (failure) {
         // Settled meanwhile by the report or a look.
         if (!raced(failure)) throw failure;
@@ -229,11 +233,11 @@ export async function settleInvasions(db, now) {
 // hunt)`: the fight, its words and its spoils on the report, and
 // `statements(now)`: those that settle it and give the Honor and the
 // Odłamki, for the claim's batch.
-export function invasionClaim(db, row, player, hunt, now) {
+export async function invasionClaim(db, row, player, hunt, now) {
   if (!row) return null;
   const open = row.settled_at === null;
-  const outcome = open ? outcomeOf(row, player, hunt) : { winner: row.winner, fight: JSON.parse(row.fight ?? 'null'), prize: JSON.parse(row.prize ?? 'null') };
-  const settle = open ? settleStatements(db, row, outcome, now) : [];
+  const outcome = open ? outcomeOf(row, player, hunt) : { winner: row.winner, fight: row.fight ? await unpack(row.fight) : null, prize: JSON.parse(row.prize ?? 'null') };
+  const settle = open ? await settleStatements(db, row, outcome, now) : [];
   const done = db.prepare('UPDATE invasions SET target_done_at = ? WHERE id = ?').bind(now, row.id);
   if (outcome.winner === 'none') return { statements: () => [...settle, done], apply: (one) => one, show: () => {} };
   const { fight, prize } = outcome;
@@ -249,6 +253,7 @@ export function invasionClaim(db, row, player, hunt, now) {
     },
     show(report) {
       const at = report.minutes * 60000;
+      report.summary.fights += 1;
       report.fights.push({ t: at, invasion: true, elite: false, champion: false, tough: false, won, hpBefore: fight.hpBefore, hpAfter: fight.hpAfter, xp: 0, gold: 0, materials: [], chests: 0, allies: fight.allies, enemies: fight.enemies, events: fight.events });
       report.keyFight = { index: report.fights.length - 1 };
       const words = texts();
@@ -418,6 +423,7 @@ function fightView(one, characterId, avenged) {
 
 function shopView(rift, row) {
   const owned = JSON.parse(rift?.goods ?? '[]');
+  const worn = JSON.parse(row.cosmetics ?? '{}');
   return rules().shop.map((good) => ({
     id: good.id,
     kind: good.kind,
@@ -426,10 +432,13 @@ function shopView(rift, row) {
     shards: good.shards,
     honor: good.honor,
     owned: owned.includes(good.id),
-    soon: good.soon === true,
-    ...(good.kind === 'title' && { worn: row.title === good.id }),
+    worn: good.kind === 'title' ? row.title === good.id : worn[good.kind] === good.id,
+    // A mount's look dresses one from the Stajnia, as in the Sklep Systemu.
+    ...(good.kind === 'mountSkin' && !hasMount(row) && { noMount: true }),
   }));
 }
+// A mount from the Stajnia, kept with the character's Osada.
+const hasMount = (row) => mountStage(JSON.parse(row.settlement ?? '{}'), content()) > 0;
 // A rank's or a title's name in the character's form.
 const named = (name, appearance) => (Array.isArray(name) ? name[appearance === 'female' ? 1 : 0] : name);
 
@@ -467,16 +476,19 @@ function view({ rift, trips, own }, player) {
 }
 
 // What lights the module's dot on the Walka (GET /api/character): 'choice'
-// until the character of `row` has chosen whether its Szczelina is open
-// (one choice early in the game, the author), then how many of its invasions
-// have an answer it has not seen or a reward it has not taken.
-export async function invasionNews(db, row) {
+// until the character has chosen whether its Szczelina is open (one choice
+// early in the game, the author), then how many of its invasions have an
+// answer it has not seen or a reward it has not taken. The two numbers behind
+// it are read with the character, in the one question of every request
+// (characters.js, playerStatements), only where the module is here.
+export const invasionNewsSql = (id) =>
+  invasionsHere()
+    ? `, EXISTS (SELECT 1 FROM rifts WHERE character_id = ${id}) AS rift_chosen,
+       (SELECT COUNT(*) FROM invasions WHERE invader_id = ${id} AND settled_at IS NOT NULL AND invader_done_at IS NULL) AS invasions_waiting`
+    : '';
+export function invasionNews(row, read) {
   if (!invasionsHere() || row.level < unlockLevel()) return 0;
-  const { chosen, waiting } = await db
-    .prepare('SELECT EXISTS (SELECT 1 FROM rifts WHERE character_id = ?) AS chosen, (SELECT COUNT(*) FROM invasions WHERE invader_id = ? AND settled_at IS NOT NULL AND invader_done_at IS NULL) AS waiting')
-    .bind(row.id, row.id)
-    .first();
-  return chosen ? waiting : 'choice';
+  return read?.rift_chosen ? read.invasions_waiting : 'choice';
 }
 
 // The page's answer for the character of `row`: `player`, it as it is, or a
@@ -631,20 +643,22 @@ export async function getInvasionFight(context) {
     ? await context.env.DB.prepare('SELECT invader_id, fight FROM invasions WHERE id = ? AND settled_at IS NOT NULL AND (invader_id = ? OR (target_id = ? AND target_done_at IS NOT NULL))').bind(id, row.id, row.id).first()
     : null;
   if (!found?.fight) throw new ApiError(404, 'no_replay', 'Tej walki nie ma już w zapisie.');
-  const fight = JSON.parse(found.fight);
+  const fight = await unpack(found.fight);
   return json({ fight: found.invader_id === row.id ? defenderFight(fight) : fight });
 }
 
 // POST /api/invasions/buy { id }: a reward for the Odłamki Szczeliny, once,
 // from its Honor on. A title goes among the character's own, to be worn
-// like those of the achievements (achievements.js).
+// like those of the achievements (achievements.js); the frame, the aura and
+// the steed among its cosmetics (data/cosmetics.json, `event`: "invasions"),
+// worn as those of the Sklep Systemu.
 export async function buyRiftGood(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
   requireInvasions(row);
   const { id } = await readJson(context.request);
   const good = rules().shop.find((one) => one.id === id);
-  if (!good || good.soon) throw error(409, 'shopError');
+  if (!good || (good.kind === 'mountSkin' && !hasMount(row))) throw error(409, 'shopError');
   const db = context.env.DB;
   const now = context.now;
   await atomically(
@@ -652,7 +666,13 @@ export async function buyRiftGood(context) {
     [
       assertion(db, '(SELECT shards >= ? AND honor >= ? AND NOT EXISTS (SELECT 1 FROM json_each(goods) WHERE value = ?) FROM rifts WHERE character_id = ?) = 1', [good.shards, good.honor, id, row.id]),
       db.prepare("UPDATE rifts SET shards = shards - ?, goods = json_insert(goods, '$[#]', ?) WHERE character_id = ?").bind(good.shards, id, row.id),
-      ...(good.kind === 'title' ? [db.prepare('UPDATE characters SET achievements = json_set(COALESCE(achievements, ?), ?, ?), version = version + 1 WHERE id = ?').bind('{}', `$."${id}"`, now, row.id)] : []),
+      good.kind === 'title'
+        ? db.prepare('UPDATE characters SET achievements = json_set(COALESCE(achievements, ?), ?, ?), version = version + 1 WHERE id = ?').bind('{}', `$."${id}"`, now, row.id)
+        : db
+            .prepare(
+              `UPDATE characters SET cosmetics = json_set(COALESCE(cosmetics, '{}'), '$.owned', json_insert(COALESCE(json_extract(cosmetics, '$.owned'), json_array()), '$[#]', ?)), version = version + 1 WHERE id = ?`,
+            )
+            .bind(id, row.id),
     ],
     () => error(409, 'shopError'),
   );

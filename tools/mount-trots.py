@@ -115,6 +115,7 @@ walk = load_module('walk_tones', 'walk-tones.py')
 flight = load_module('flight_frames', 'flight-frames.py')
 stroll = load_module('walk_rig', 'walk-rig.py')
 gait = load_module('gait_rig', 'gait-rig.py')
+rift = load_module('rift_rig', 'rift-rig.py')
 
 
 def clean(frame, rules):
@@ -433,7 +434,9 @@ def main():
                 lambda draft, n: Image.open(os.path.join(folder, f'{draft}-{n}.png')).convert('RGBA'),
             )
         if trot.get('walk'):
-            frames, seats, parts = stroll.frames(trot['walk'], Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA'))
+            # The steed of the Szczelina has a rig of its own (tools/rift-rig.py).
+            rig = rift if trot['walk']['rig'] in rift.PLANS else stroll
+            frames, seats, parts = rig.frames(trot['walk'], Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA'))
         if trot.get('rig'):
             # The drawing it has had from the start, stepping by its plan in
             # tools/gait-rig.py, in the size it has in the game.

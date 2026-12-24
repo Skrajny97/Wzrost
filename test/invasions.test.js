@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { createRng, simulateHunt } from '../src/engine/index.js';
+import { createRng, questPeriod, simulateHunt } from '../src/engine/index.js';
 import {
   explorerPower,
   honorRank,
@@ -249,13 +249,19 @@ describe('what it brings', () => {
     assert.deepEqual([honorRank(1e6, content).next, honorRank(1e6, content).share], [null, 1]);
   });
 
-  test('a month of it: a title in about a week, the steed in months, the weakest not left behind', () => {
+  test('a month of it: a title in about a week, the steed in about three months of almost daily play, the weakest not left behind', () => {
     const { players } = season({}, content);
     const weekly = (group) => average(group.map((player) => player.shards)) / 4;
     const weakest = [...players].sort((a, b) => a.luck - b.luck).slice(0, Math.ceil(players.length / 4));
     assert.ok(weekly(weakest) > weekly(players) * 0.75);
-    const weeks = Object.fromEntries(rules.shop.map((good) => [good.id, good.shards / weekly(players)]));
-    assert.ok(weeks['title-invader'] < 2 && weeks['frame-rift'] > 1.5 && weeks['mount-rift'] > 7 && weeks['mount-rift'] < 16, JSON.stringify(weeks));
+    const weeksOf = (group) => Object.fromEntries(rules.shop.map((good) => [good.id, good.shards / weekly(group)]));
+    const weeks = weeksOf(players);
+    assert.ok(weeks['title-invader'] < 2 && weeks['frame-rift'] > 1.5 && weeks['aura-rift'] < 7, JSON.stringify(weeks));
+    // The steed (3450 C, the author: „żeby był rzadkim trofeum”).
+    const keen = players.filter((player) => player.keen);
+    assert.ok(weeksOf(keen)['mount-rift'] > 10 && weeksOf(keen)['mount-rift'] < 16, JSON.stringify(weeksOf(keen)));
+    // No reward's Honor makes anyone wait longer than its Odłamki.
+    for (const group of [players, keen, weakest]) for (const good of rules.shop) assert.ok(good.honor / (average(group.map((player) => player.honor)) / 4) <= good.shards / weekly(group), good.id);
   });
 });
 
@@ -425,6 +431,8 @@ describe('through the API', () => {
     assert.ok(last.events.length > 0);
     assert.match(report.entries.at(-1).text, /Szczelina/);
     assert.equal(report.summary.gold, 2700);
+    // The summary of the long view counts it too (3448-3).
+    assert.equal(report.summary.fights, report.fights.length);
     assert.equal(report.result, 'success');
     assert.equal(report.summary.penalty, 0);
     const after = await first('SELECT gold, materials FROM characters WHERE id = ?', bolek.id);
@@ -646,10 +654,83 @@ describe('through the API', () => {
     assert.equal(worn.status, 200, JSON.stringify(worn.data));
     assert.equal((await call('GET', '/api/profile/Ala', { cookie: bolek.cookie, now: NOON })).data.profile.title, title.name[1]);
     assert.equal((await look(ala)).shop.find((good) => good.id === title.id).worn, true);
-    // What has no drawing yet waits.
-    await run('UPDATE rifts SET shards = 5000 WHERE character_id = ?', ala.id);
-    const soon = rules.shop.find((good) => good.soon);
-    if (soon) assert.equal((await buy(soon.id)).status, 409);
+  });
+
+  test('the frame, the aura and the steed: bought once for the Odłamki, worn and taken off like those of the Sklep Systemu', async () => {
+    await gate(ala, true);
+    const at = NOON + 60_000;
+    const send = (path, body) => call('POST', path, { cookie: ala.cookie, body, now: at });
+    const [frame, aura, steed] = ['frame', 'aura', 'mountSkin'].map((kind) => rules.shop.find((good) => good.kind === kind));
+    const all = frame.shards + aura.shards + steed.shards;
+    await run('UPDATE rifts SET shards = ?, honor = ? WHERE character_id = ?', all, steed.honor - 1, ala.id);
+    // Not without its Honor, and the steed not without a mount to dress.
+    assert.equal((await send('/api/invasions/buy', { id: steed.id })).data.error.code, 'shopError');
+    await run('UPDATE rifts SET honor = ? WHERE character_id = ?', steed.honor, ala.id);
+    assert.equal((await look(ala, at)).shop.find((good) => good.id === steed.id).noMount, true);
+    assert.equal((await send('/api/invasions/buy', { id: steed.id })).data.error.code, 'shopError');
+    await run(`UPDATE characters SET settlement = json_set(COALESCE(settlement, '{}'), '$.mount', 1) WHERE id = ?`, ala.id);
+    for (const good of [frame, aura, steed]) {
+      assert.equal((await send('/api/cosmetics/buy', { id: good.id })).data.error.code, 'event_only', 'never for the Punkty Systemu');
+      const bought = await send('/api/invasions/buy', { id: good.id });
+      assert.equal(bought.status, 200, JSON.stringify(bought.data));
+      assert.equal((await send('/api/invasions/buy', { id: good.id })).status, 409, `${good.id} twice`);
+      const worn = await send('/api/cosmetics/wear', { kind: good.kind, id: good.id });
+      assert.equal(worn.status, 200, JSON.stringify(worn.data));
+      assert.equal(worn.data.character.cosmetics[good.kind], good.id);
+      const mine = (await look(ala, at)).shop.find((one) => one.id === good.id);
+      assert.deepEqual([mine.owned, mine.worn, mine.noMount], [true, true, undefined]);
+    }
+    assert.equal((await look(ala, at)).shards, 0);
+    const { profile } = (await call('GET', '/api/profile/Ala', { cookie: bolek.cookie, now: at })).data;
+    assert.deepEqual([profile.frame, profile.aura], [frame.id, aura.id]);
+    assert.equal((await send('/api/cosmetics/wear', { kind: 'aura', id: null })).data.character.cosmetics.aura, null);
+    assert.equal((await look(ala, at)).shop.find((one) => one.id === aura.id).worn, false);
+  });
+});
+
+// An echo beyond the Brama (guild-map.js) is no exploration of its
+// character's: nobody can invade it, nor does it stand in anybody's way.
+describe('beside the Mapa za Bramą', () => {
+  const { call, db, signUp } = useServer({ SETTLEMENT: 'on', ARENA: 'on', INVASIONS: 'on', GUILD_GATE: 'on', GUILD_DEN: 'on', GUILD_MAP: 'on', TEST_CLOCK: 'on' });
+  const run = async (sql, ...binds) => (await db()).prepare(sql).bind(...binds).run();
+  const first = async (sql, ...binds) => (await db()).prepare(sql).bind(...binds).first();
+
+  test('a team on its way is on no list, and its characters explore and invade as ever', async () => {
+    const monday = questPeriod('weekly', Date.UTC(2027, 0, 12, 12), content).startsAt;
+    let now = monday - 3 * 24 * 3_600_000;
+    const cookies = {};
+    const as = (login, method, path, body) => call(method, path, { cookie: cookies[login], body, now });
+    const ok = ({ status, data }) => {
+      assert.ok(status < 300, JSON.stringify(data).slice(0, 300));
+      return data;
+    };
+    for (const [login, name] of [['ada', 'Ada'], ['borys', 'Borys'], ['ewa', 'Ewa']]) {
+      ({ cookie: cookies[login] } = await signUp(login));
+      ok(await as(login, 'POST', '/api/character', { name, classId: 'warrior', appearance: 'female' }));
+      await run('UPDATE characters SET level = 40, class_level = 40, gold = 5000, hp = 999999, tutorial = NULL, created_at = ?, seen_at = ? WHERE name = ?', monday - 30 * 24 * 3_600_000, now, name);
+    }
+    ok(await as('ada', 'POST', '/api/guild/found', { name: 'Piątka', tag: 'PI' }));
+    ok(await as('ada', 'POST', '/api/guild/invite', { name: 'Borys' }));
+    ok(await as('borys', 'POST', '/api/guild/accept', { guildId: ok(await as('borys', 'GET', '/api/guild')).invites[0].guildId }));
+    await run("INSERT INTO guild_maps (guild_id, week, starts, land_id, bands, map, created_at) VALUES (999, '2027-01-04', 0, 'windfalls', '[]', '{\"places\":[],\"doors\":[]}', ?)", monday - 7 * 24 * 3_600_000);
+    now = monday + 11 * 3_600_000;
+    await run('UPDATE characters SET seen_at = ?', now);
+    for (const login of ['ada', 'borys', 'ewa']) ok(await as(login, 'POST', '/api/invasions/gate', { open: true }));
+    ok(await as('ada', 'GET', '/api/guild/map'));
+    ok(await as('ada', 'POST', '/api/guild/map/seat', { place: 1, vote: 'guild' }));
+    assert.equal(ok(await as('borys', 'POST', '/api/guild/map/seat', { place: 1, vote: 'guild' })).map.fives[0].state, 'road');
+
+    const list = async (login) => ok(await as(login, 'GET', '/api/invasions')).invasions;
+    const { id } = await first("SELECT id FROM characters WHERE name = 'Ada'");
+    assert.equal((await first('SELECT COUNT(*) AS count FROM rift_trips')).count, 0);
+    assert.deepEqual((({ targets, beyond }) => [targets, beyond])(await list('ewa')), [[], 0]);
+    assert.equal((await as('ewa', 'POST', '/api/invasions/attack', { id })).data.error.code, 'goneError');
+    // Ada's own exploration goes on the list while her echo is away, and she
+    // is free to change her mind about the Szczelina before it.
+    assert.equal((await list('ada')).busy, false);
+    ok(await as('ada', 'POST', '/api/hunts', { areaId: content.areas.filter((one) => one.maxLevel <= 30).at(-1).id, minutes: 60 }));
+    const view = await list('ewa');
+    assert.equal(view.targets.length + view.beyond, 1);
   });
 });
 

@@ -339,8 +339,11 @@ test('every sprite on the list has its file at its size, and every class has its
         ...data('cosmetics').items.filter((item) => item.kind === 'mountSkin').map((item) => item.art),
       ]),
     ],
-    // The Sklep Systemu's frames and backgrounds.
-    cosmetics: data('cosmetics').items.filter((item) => item.kind !== 'mountSkin').map((item) => item.art),
+    // The Sklep Systemu's frames and backgrounds, and what shines in the
+    // Ramka Szczeliny (cosmetics.js frameLayer).
+    cosmetics: data('cosmetics').items.filter((item) => item.kind !== 'mountSkin').flatMap((item) => (item.effect?.kind === 'rift' ? [item.art, `${item.art}-light`] : item.art)),
+    // The shards of the Aura Szczeliny (cosmetics.js riftRing).
+    auras: ['rift-shards'],
     // The winter camp's decorations from the calendar of Szczodre Gody (1044).
     winter: Object.values(data('winter').decorations).map((decoration) => decoration.art),
     // The camp's decorations sold for Punkty Systemu (#292).

@@ -1532,7 +1532,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // fight, settled by the cron or here.
   const [ran, came] = await db.batch([runRead(db, row.id, activity.seed), ...(invasionsHere() ? [invasionRead(db, row.id, activity.seed)] : [])]);
   const stored = runOf(ran.results[0]);
-  const invasion = invasionClaim(db, came?.results[0] ?? null, player, stored, now);
+  const invasion = await invasionClaim(db, came?.results[0] ?? null, player, stored, now);
   // The strengthening potions cover the exploration's first fights and use
   // up those they worked in as the report is claimed (potions.js): those at
   // work as it set out, kept with it (one simulated as it set out, and a

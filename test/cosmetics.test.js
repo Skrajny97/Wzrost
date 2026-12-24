@@ -153,6 +153,8 @@ describe('the Sklep Systemu in the engine', () => {
         ['frame-szron', 'frame', 'Szron', undefined, 'winter'],
         // The Kram Gildii's frame (1202 A), only for its Znaki Gildii.
         ['frame-guild-banner', 'frame', 'Ramka Sztandaru', undefined, 'guild'],
+        // The rewards of the Najazdy, only for the Odłamki Szczeliny (invasions.js).
+        ['frame-rift', 'frame', 'Ramka Szczeliny', undefined, 'invasions'],
         ['bg-szczodre', 'background', 'Szczodre Gody', undefined, 'winter'],
         ['bg-andrzejki', 'background', 'Wieczór andrzejkowy', undefined, 'andrzejki'],
         ['bg-izba', 'background', 'Izba z kominkiem', undefined, 'wigilia'],
@@ -160,7 +162,9 @@ describe('the Sklep Systemu in the engine', () => {
         ['bg-newyear', 'background', 'Noc fajerwerków', undefined, 'newyear'],
         // From the first and the fifth great chest of the Mapa za Bramą (guild-map.js).
         ['bg-expedition', 'background', 'Za Bramą', undefined, 'guildMap'],
+        ['mount-rift', 'mountSkin', 'Rumak ze Szczeliny', undefined, 'invasions'],
         ['aura-expedition', 'aura', 'Aura Wypraw', undefined, 'guildMap'],
+        ['aura-rift', 'aura', 'Aura Szczeliny', undefined, 'invasions'],
         ['aura-sniezyca', 'aura', 'Śnieżyca', undefined, 'winter'],
         ['snowman', 'pet', 'Chowaniec: Bałwanek', undefined, 'wigilia'],
       ],

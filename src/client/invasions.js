@@ -15,8 +15,9 @@
 // the rules and the Szczelina itself.
 
 import { createArena } from './arena.js';
-import { companionPortrait, goldArt, honorArt, invasionArt, itemSprite, navArt, riftShardArt, scrollArt } from './art.js';
+import { companionPortrait, goldArt, honorArt, invasionArt, itemSprite, mountArt, navArt, riftShardArt, scrollArt } from './art.js';
 import { combatHeading } from './combat-modes.js';
+import { characterLook, portraitBox } from './cosmetics.js';
 import { materialIcon } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { squares, square } from './explore-compact.js';
@@ -24,6 +25,7 @@ import { dateTimeFormat, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { say } from './pvp-arena.js';
+import { walkScene } from './scenes.js';
 import { playSound } from './sound.js';
 import { call, isUnlocked, serverNow, state, unlockInfo } from './state.js';
 import { afterSheet, closeSheet, confirmAction, openSheet, pageHeading, systemPanel, toast, withButton } from './ui.js';
@@ -400,28 +402,34 @@ export function mountInvasions(container, { params = {} } = {}) {
 
   // ---- The rewards and the Honor ----
 
+  // What each good looks like: on its tile small, and in its window (`large`)
+  // as the character will have it: the frame and the aura on its own
+  // portrait, with what it wears besides, and the steed walking under it.
+  const onOwn = (good, large) => {
+    const { frame, background, aura, pet } = state.character.cosmetics ?? {};
+    return portraitBox(characterLook(state.character), { frame, background, aura, pet, [good.kind]: good.id }, large ? 'rift-good-portrait rift-good-portrait--large' : 'rift-good-portrait');
+  };
   const GOOD_ART = {
     title: () => h('span', { class: 'rift-good-title', 'aria-hidden': 'true' }, honorArt(64)),
-    frame: () => h('span', { class: 'rift-good-frame', 'aria-hidden': 'true' }, bust(ownLook())),
-    aura: () => h('span', { class: 'rift-good-aura', 'aria-hidden': 'true' }, h('span', {}, bust(ownLook()))),
-    mountSkin: () => h('span', { class: 'rift-good-mount', 'aria-hidden': 'true' }),
-  };
-  const ownLook = () => {
-    const { classId, appearance, skin, evolution, cosmetics } = state.character;
-    return { classId, appearance, skin, evolution: evolution?.current?.id ?? null, outfit: cosmetics?.outfit ?? null, form: cosmetics?.form ?? null };
+    frame: onOwn,
+    aura: onOwn,
+    mountSkin: (good, large) =>
+      large
+        ? h('div', { class: 'rift-good-ride' }, walkScene({ kind: 'exploration', regionId: 'windfalls' }, { ...state.character, mount: state.character.mount ?? { id: 'steed' }, cosmetics: { ...state.character.cosmetics, mountSkin: good.id } })?.element)
+        : mountArt('rift'),
   };
 
   function goodTile(good) {
     const { texts, honor, shards } = view;
     const short = honor < good.honor;
-    const state_ = good.owned ? texts.owned : good.soon ? texts.soon : short ? say(texts.fromHonor, { honor: good.honor }) : null;
+    const state_ = good.owned ? texts.owned : short ? say(texts.fromHonor, { honor: good.honor }) : null;
     return h(
       'li',
       {},
       h(
         'button',
         { type: 'button', class: `rift-good${good.owned ? ' rift-good--owned' : ''}${short && !good.owned ? ' rift-good--shut' : ''}`, onClick: () => goodSheet(good) },
-        h('span', { class: 'rift-good-art' }, GOOD_ART[good.kind]?.()),
+        h('span', { class: 'rift-good-art' }, GOOD_ART[good.kind]?.(good)),
         h('span', { class: 'rift-good-name', text: good.name }),
         h('span', { class: `rift-good-price${shards >= good.shards ? '' : ' rift-good-price--short'}` }, good.owned ? texts.owned : [riftShardArt(18), formatNumber(good.shards)]),
         !good.owned && state_ && h('span', { class: 'rift-good-state', text: state_ }),
@@ -441,23 +449,26 @@ export function mountInvasions(container, { params = {} } = {}) {
           apply(answer);
         }),
       );
-    // A title is worn like those of the achievements (achievements.js).
+    // A title is worn like those of the achievements (achievements.js), the
+    // rest like what the Sklep Systemu sells (screens/shop.js).
+    const title = good.kind === 'title';
     const wear = (button) =>
       withButton(button, async () => {
-        await call('POST', '/api/achievements/title', { id: good.id });
+        if (title) await call('POST', '/api/achievements/title', { id: good.id });
+        else await call('POST', '/api/cosmetics/wear', { kind: good.kind, id: good.worn ? null : good.id });
         closeSheet();
-        toast(t('Tytuł: „{title}”', { title: good.name }));
+        toast(title ? t('Tytuł: „{title}”', { title: good.name }) : good.worn ? t('Zdjęto: {name}.', { name: good.name }) : t('Założono: {name}.', { name: good.name }));
         load();
       });
-    const block = good.soon ? texts.soon : honor < good.honor ? say(texts.fromHonor, { honor: good.honor }) : shards < good.shards ? say(texts.missing, { count: good.shards - shards }) : null;
+    const block = good.noMount ? t('Najpierw kup wierzchowca w Stajni') : honor < good.honor ? say(texts.fromHonor, { honor: good.honor }) : shards < good.shards ? say(texts.missing, { count: good.shards - shards }) : null;
     openSheet(
-      h('div', { class: 'rift-good-large' }, h('span', { class: 'rift-good-art' }, GOOD_ART[good.kind]?.())),
+      h('div', { class: 'rift-good-large' }, GOOD_ART[good.kind]?.(good, true)),
       h('h2', { class: 'sheet-title', text: good.name }),
       h('p', { class: 'sheet-text', text: good.description }),
       good.owned
-        ? good.kind === 'title' && !good.worn
-          ? h('button', { type: 'button', class: 'button button--world', text: t('Noś ten tytuł'), onClick: (event) => wear(event.currentTarget) })
-          : h('p', { class: 'rift-note', text: good.worn ? t('Nosisz ten tytuł') : texts.owned })
+        ? title && good.worn
+          ? h('p', { class: 'rift-note', text: t('Nosisz ten tytuł') })
+          : h('button', { type: 'button', class: `button ${good.worn ? 'button--world' : 'button--system'}`, text: title ? t('Noś ten tytuł') : good.worn ? t('Zdejmij') : t('Załóż'), onClick: (event) => wear(event.currentTarget) })
         : [h('button', { type: 'button', class: 'button button--system rift-buy', disabled: Boolean(block), onClick: (event) => buy(event.currentTarget) }, h('span', { text: texts.buy }), riftShardArt(20), h('span', { text: formatNumber(good.shards) })), block && h('p', { class: 'muted rift-note', text: block })],
     );
   }

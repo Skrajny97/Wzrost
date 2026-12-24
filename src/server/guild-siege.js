@@ -86,13 +86,13 @@ function requireBoard() {
 }
 
 // A fight's playback as kept: its JSON, gzipped, in base64 (as the guild
-// wars' battles, guild-wars.js).
-async function pack(value) {
+// wars' battles, guild-wars.js; the last fights of Najazdy, invasions.js).
+export async function pack(value) {
   const stream = new Blob([JSON.stringify(value)]).stream().pipeThrough(new CompressionStream('gzip'));
   return toBase64(new Uint8Array(await new Response(stream).arrayBuffer()));
 }
 
-async function unpack(text) {
+export async function unpack(text) {
   const stream = new Blob([fromBase64(text)]).stream().pipeThrough(new DecompressionStream('gzip'));
   return JSON.parse(await new Response(stream).text());
 }

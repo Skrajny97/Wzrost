@@ -1315,14 +1315,14 @@ export const SPRITES = {
   // Stajnia, and the look a mount can wear from the Sklep Systemu
   // ("sabertooth", the Tygrys szablozębny, a frame of its walk with its long
   // tail; "reindeer", the Renifer; "bison", the Żubr; "stag", the Jeleń; "dragon", the Smok; "turon" and "bies", the
-  // Turoń and the Bies).
+  // Turoń and the Bies), or from the Najazdy ("rift", the Rumak ze Szczeliny).
   // Their trot for the Walka scene is a sheet of its own
   // (data/animations.json, walk.mounts).
   mounts: {
     width: 176,
     height: 160,
     fit: true,
-    ids: ['pony', 'horse', 'steed', 'sabertooth', 'reindeer', 'bison', 'stag', 'dragon', 'turon', 'bies'],
+    ids: ['pony', 'horse', 'steed', 'sabertooth', 'reindeer', 'bison', 'stag', 'dragon', 'turon', 'bies', 'rift'],
   },
   // The Sklep Systemu's frames of the portrait, 120×160 with a window in the
   // middle, and its backgrounds behind the figure, 96×128
@@ -1378,7 +1378,15 @@ export const SPRITES = {
     width: 120,
     height: 160,
     fit: true,
-    ids: ['frame-chram', 'bg-grove', 'frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne', 'bg-newyear', 'bg-expedition', 'frame-newyear', 'bg-izba'],
+    ids: ['frame-chram', 'bg-grove', 'frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne', 'bg-newyear', 'bg-expedition', 'frame-newyear', 'bg-izba', 'frame-rift', 'frame-rift-light'],
+  },
+  // What the Aura Szczeliny (Najazdy) moves about the figure: its shards,
+  // four of them a row each in six pictures of a turn (12 × 16), from
+  // PixelLab (art/prompts.json, aura-rift-shards).
+  auras: {
+    width: 72,
+    height: 64,
+    ids: ['rift-shards'],
   },
   // The character riding, <class>-<look> or an evolution's
   // <evolution>-<look>: one picture sitting in a saddle that is not drawn
@@ -1967,6 +1975,8 @@ export const companionRiderId = (classId, appearance, form = null) => companionL
 // The address of a frame's or a background's picture (the Sklep Systemu),
 // or null while it has none.
 export const cosmeticArt = (art) => (available.cosmetics.has(art) ? `/art/cosmetics/${art}.png` : null);
+// A sheet of the Aura Szczeliny (cosmetics.js riftRing).
+export const auraArt = (id) => (available.auras.has(id) ? `/art/auras/${id}.png` : null);
 
 // A mount of the Stajnia on its card, or null while it has no picture.
 export const mountArt = (id) =>

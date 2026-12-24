@@ -194,7 +194,7 @@ import { ACCOUNT_NAMES, ALL_CHARACTERS, looksTaken, nameKey, validateName, withP
 import { endWait, nameEverywhere, nameShown, refuseOrdered, waitingNamesSql } from './refused-names.js';
 import { championOf } from './guild-fame.js';
 import { badgesOf, badgeView } from './guild-heroes.js';
-import { invasionNews } from './invasions.js';
+import { invasionNews, invasionNewsSql } from './invasions.js';
 import { worldBossChestCount, worldBossTitleOf } from './world-boss.js';
 import { bannersNow } from './guild-lands.js';
 import { fameNotice } from './fame.js';
@@ -409,7 +409,8 @@ function playerStatements(db, whose, value) {
     // Profesje (work-orders.js). The day of its last duel on the Arena and of its last
     // match of cards there, with how many fell on it, for the quests'
     // limits (activitiesLeft). The names its player has to change
-    // (refused-names.js).
+    // (refused-names.js). And what lights the dot of the Najazdy, where they
+    // are (invasions.js).
     `SELECT (SELECT COUNT(*) FROM market_parcels WHERE character_id = one.id) AS waiting, ${guildTagSql('one.id')} AS guild_tag,
        EXISTS (SELECT 1 FROM party_members WHERE character_id = one.id) AS in_party, ${guildSeatSql('one.id')} AS guild_seat,
        ${guildPatronSql('one.id')} AS guild_patron,
@@ -421,7 +422,7 @@ function playerStatements(db, whose, value) {
        (SELECT MIN(bought_at) FROM work_places WHERE character_id = one.id) AS work_places_since,
        (SELECT json_object('day', day, 'fights', fights) FROM arena_ratings WHERE character_id = one.id) AS arena_day,
        (SELECT json_object('day', day, 'matches', matches) FROM card_arena_ratings WHERE character_id = one.id) AS card_arena_day,
-       ${waitingNamesSql('one.account')} AS renames
+       ${waitingNamesSql('one.account')} AS renames${invasionNewsSql('one.id')}
      FROM (SELECT ${whose.id} AS id, ${whose.account} AS account) one`,
     // What the Warsztat and the Szlifiernia made, waiting in the
     // Przechowalnia out of the bag (storage.js).
@@ -476,6 +477,8 @@ async function playerOf(db, [found, items, activities, avatarActivities, avatar2
     guildTag: parcels.results[0]?.guild_tag ?? null,
     // The names its player has to change first: [{ kind, name }].
     renames: JSON.parse(parcels.results[0]?.renames ?? '[]'),
+    // What lights the dot of the Najazdy on the Walka (invasions.js).
+    invasionNews: invasionNews(row, parcels.results[0]),
     // Whether it bought the Większy Plecak in the Sklep Systemu (1634 A;
     // bagCapacityOf) and the Dłuższa kolejka budowy (queueSizeOf), and its
     // account the Większa Skrzynia Konta (1633 A; chestSlots).
@@ -2728,17 +2731,16 @@ export function characterView(player, now) {
 // day-signs.js), the same for everyone until the Polish midnight.
 export async function getCharacter(context) {
   const { player } = await requirePlayer(context);
-  const [champion, banners, fame, worldBossChests, waiting, invasions] = await Promise.all([
+  const [champion, banners, fame, worldBossChests, waiting] = await Promise.all([
     championOf(context.env.DB, context.now),
     bannersNow(context.env.DB, context.now),
     fameNotice(context.env.DB, player.row.id, context.now),
     worldBossChestCount(context.env.DB, player.row, context.now),
     achievementsWaiting(context.env.DB, player.row, context.now),
-    invasionNews(context.env.DB, player.row),
   ]);
   // None yet: the week may be new, and championOf has just raised them.
   const landBanners = Object.keys(banners).length > 0 ? banners : await bannersNow(context.env.DB, context.now);
-  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, daySigns: daySigns(context.now, content()), worldBossChests, achievementsWaiting: waiting, invasionNews: invasions });
+  return json({ character: characterView(player, context.now), championTag: champion?.tag ?? null, fame, landBanners, daySigns: daySigns(context.now, content()), worldBossChests, achievementsWaiting: waiting, invasionNews: player.invasionNews });
 }
 
 // A character's numbers as a rival on the Arena sees them (#473; the

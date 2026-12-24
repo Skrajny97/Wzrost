@@ -10,7 +10,7 @@
 
 import { companionRiderId, companionWalkerSheet, dishSprite, herbSprite, itemSprite, monsterSprite, placeArt, potionSprite, riderFile, riderLook, walkerSheet } from './art.js';
 import { bakedLight, reachOf } from './baked.js';
-import { BRAID, FIVE, characterLook, cosmeticOf } from './cosmetics.js';
+import { BRAID, FIVE, characterLook, cosmeticOf, riftRing } from './cosmetics.js';
 import { h } from './dom.js';
 import { farView } from './far-view.js';
 import { flyOn } from './flight-stage.js';
@@ -323,6 +323,16 @@ function lightWalker(holder, figure, { glow, glow2 = glow, spark, spark2 = spark
   // One in the air has its light on its own canvases (fly).
   if (!figure.querySelector('canvas')) figure.classList.add('scene-aura');
   const riding = figure.classList.contains('scene-ride');
+  // The Aura Szczeliny goes round behind the figure too, in two layers.
+  if (sparks === 'shards') {
+    const place = `scene-aura-motes${riding ? ' scene-aura-motes--ride' : ''}`;
+    const rings = [riftRing({ behind: true, className: `${place} scene-aura-motes--behind` }), riftRing({ className: place })];
+    if (riding) for (const ring of rings) for (const name of ['--ride-width', '--ride-height']) ring.style.setProperty(name, figure.style.getPropertyValue(name));
+    figure.before(rings[0]);
+    figure.after(rings[1]);
+    bakeAura(figure, glow2 === glow ? glow : [glow, glow2]);
+    return;
+  }
   const motes = h('div', { class: `scene-aura-motes${riding ? ' scene-aura-motes--ride' : ''} aura-motes aura-motes--${sparks}` });
   // Riding, the motes go about the rider and the mount, the ride's own box.
   if (riding) for (const name of ['--ride-width', '--ride-height']) motes.style.setProperty(name, figure.style.getPropertyValue(name));

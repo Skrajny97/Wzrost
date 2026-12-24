@@ -195,8 +195,10 @@ const USUAL_POWER = [[25, 330], [30, 520], [40, 1130], [60, 3420], [90, 9000], [
 // What the model takes for granted: how many open their Szczelina, come on a
 // day, look at the list at a visit and set out again when idle; how much the
 // players of one level differ; and that they invade only with a chance of at
-// least `wants`, the likeliest target first.
-export const SEASON = { days: 28, open: 0.6, daily: 0.65, visits: [4, 9], looks: 0.7, setsOut: 0.75, spread: 0.35, wants: 0.12, guilds: 25, seed: 'season' };
+// least `wants`, the likeliest target first. `daily`: how likely a player
+// comes on a day, on average; a share of them, `keen`, comes almost every
+// day (`keenDaily`): the steed's price is counted for them.
+export const SEASON = { days: 28, open: 0.6, daily: 0.65, keen: 0.3, keenDaily: 0.9, visits: [4, 9], looks: 0.7, setsOut: 0.75, spread: 0.35, wants: 0.12, guilds: 25, seed: 'season' };
 
 function usualPower(level) {
   const next = Math.max(1, USUAL_POWER.findIndex(([at]) => at >= level) === -1 ? USUAL_POWER.length - 1 : USUAL_POWER.findIndex(([at]) => at >= level));
@@ -209,11 +211,13 @@ export function season(options, content) {
   const { limits } = invasions.invasionRules(content);
   const rng = engine.createRng(rules.seed);
   const normal = () => Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next());
+  // The others come as often as leaves the average at `daily`.
+  const often = Math.max(0, (rules.daily - rules.keen * rules.keenDaily) / (1 - rules.keen));
   const players = BANDS.flatMap(([from, to, count]) =>
     Array.from({ length: count }, () => {
       const level = Math.round(from * (to / from) ** rng.next());
       const luck = normal() * rules.spread;
-      return { level, luck, power: usualPower(level) * Math.exp(luck), guild: rng.int(1, rules.guilds), open: rng.next() < rules.open, days: 0, looks: [], within: [], made: 0, received: 0, won: 0, defended: 0, shards: 0, honor: 0 };
+      return { level, luck, power: usualPower(level) * Math.exp(luck), guild: rng.int(1, rules.guilds), open: rng.next() < rules.open, keen: rng.next() < rules.keen, days: 0, looks: [], within: [], made: 0, received: 0, won: 0, defended: 0, shards: 0, honor: 0 };
     }),
   );
   // Those who go along: alone three in twenty, else companions (one below
@@ -227,7 +231,7 @@ export function season(options, content) {
   for (let day = 0; day < rules.days; day += 1) {
     for (const player of players) {
       player.today = { made: 0, received: 0, met: new Set() };
-      const comes = rng.next() < rules.daily;
+      const comes = rng.next() < (player.keen ? rules.keenDaily : often);
       player.at = comes ? Array.from({ length: rng.int(...rules.visits) }, () => rng.int(7 * 60, 23 * 60)) : [];
       if (comes) player.days += 1;
       // An exploration of the night, over in the morning.
@@ -289,6 +293,7 @@ function printSeason(options, content) {
     const group = players.filter((player) => player.level >= from && player.level <= to);
     row(`levels ${from}–${to} (${group.length})`, group);
     row('  the weakest quarter', [...group].sort((a, b) => a.luck - b.luck).slice(0, Math.ceil(group.length / 4)));
+    row('  at the game almost daily', group.filter((player) => player.keen));
   }
 }
 

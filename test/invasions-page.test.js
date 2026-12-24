@@ -28,12 +28,13 @@ describe('the pages of Najazdy', () => {
   before(async () => {
     await page.ready;
     ({ state } = page);
-    state.content = { ...state.content, invasions: true, unlocks: [{ id: 'arena', name: 'Arena', level: 25 }, { id: 'towers', name: 'Wieże', level: 50 }, { id: 'world-boss', name: 'Postrach Krainy', level: 15 }] };
+    state.content = { ...state.content, invasions: true, cosmetics: { items: content.cosmetics }, unlocks: [{ id: 'arena', name: 'Arena', level: 25 }, { id: 'towers', name: 'Wieże', level: 50 }, { id: 'world-boss', name: 'Postrach Krainy', level: 15 }] };
     state.character = { id: 1, name: 'Ala', level: 60, features: ['arena', 'towers', 'world-boss'], activity: null, classId: 'archer', appearance: 'female', skin: 'fair', cosmetics: {} };
     sheet = new globalThis.Node('dialog');
     sheet.dataset = {};
     page.places.set('#sheet', [sheet]);
     globalThis.HTMLElement ??= globalThis.Node;
+    globalThis.SVGElement ??= class {};
     globalThis.fetch = async (path, options) => {
       const body = options.body ? JSON.parse(options.body) : null;
       page.sent.push({ method: options.method, path, body });
@@ -65,7 +66,7 @@ describe('the pages of Najazdy', () => {
     beyond: 0,
     underway: [],
     history: [],
-    shop: shop.map((good) => ({ ...good, name: [good.name].flat().at(-1), owned: false, soon: good.soon === true })),
+    shop: shop.map((good) => ({ ...good, name: [good.name].flat().at(-1), owned: false })),
     numbers: { toll: 10, from: 42, to: 85, made: 3, received: 3, hours: 48 },
     texts,
     ...more,
@@ -182,10 +183,19 @@ describe('the pages of Najazdy', () => {
     answers['/api/invasions/buy'] = { invasions: module({ shards: 10 }), text: 'x' };
     await press(sheet, texts.buy);
     assert.deepEqual(page.sent.at(-1), { method: 'POST', path: '/api/invasions/buy', body: { id: shop[0].id } });
-    // What has no drawing yet cannot be bought.
-    goods[2].click();
-    const buy = sheet.find((one) => one.tagName === 'BUTTON' && one.textContent.includes(texts.buy))[0];
-    assert.equal(buy.disabled ?? buy.getAttribute('disabled') !== null, true);
+    // One it has too few Odłamki for, or too little Honor, or no mount to
+    // dress, can be looked at and not bought.
+    const buy = () => sheet.find((one) => one.tagName === 'BUTTON' && one.textContent.includes(texts.buy))[0];
+    for (const index of [2, 3, 4]) {
+      goods[index].click();
+      assert.ok(sheet.textContent.includes(shop[index].name));
+      assert.equal(buy().disabled ?? buy().getAttribute('disabled') !== null, true, shop[index].id);
+    }
+    // The frame and the aura on the character's own portrait.
+    for (const [index, name] of [[2, 'portrait-frame--rift'], [3, 'aura-motes--shards']]) {
+      goods[index].click();
+      assert.ok(byClass(sheet, name).length > 0, name);
+    }
   });
 
   test("an invaded exploration's report: the row with how it went, its window with the last fight", () => {

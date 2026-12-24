@@ -37,6 +37,10 @@
       "name": "Banner Frame",
       "description": "A portrait frame with the guild banner. Every few seconds a gleam runs across it. Only from the Guild Stall, for Guild Marks."
     },
+    "frame-rift": {
+      "name": "Rift Frame",
+      "description": "Black obsidian covered in cracks, with crystals in the corners and a Rift at the top. The light of another world burns in the cracks. Only in Invasions, for Rift Shards."
+    },
     "bg-spring": {
       "name": "System Spring",
       "description": "A clearing at night with a spring that shines with the System's light."
@@ -109,6 +113,10 @@
       "name": "Fiend",
       "description": "Your character rides a tamed fiend: ferns and mushrooms grow in its black fur, and amber hangs from its broken chain."
     },
+    "mount-rift": {
+      "name": "Steed from the Rift",
+      "description": "The character rides a black steed covered in cracks, with the light of another world burning in them. Its mane and tail are living flames. Only in Invasions, for Rift Shards."
+    },
     "aura-system": {
       "name": "System Aura",
       "description": "The System's cool light shines around the character, and bright motes drift in the air."
@@ -144,6 +152,10 @@
     "aura-expedition": {
       "name": "Expedition Aura",
       "description": "Five lights circle the character, like the lanterns of a team on the road. Only from the fifth great chest of the map beyond the Gate."
+    },
+    "aura-rift": {
+      "name": "Rift Aura",
+      "description": "Glowing shards of another world circle the character, and the air cracks with their light. Only in Invasions, for Rift Shards."
     },
     "aura-sniezyca": {
       "name": "Snowstorm",

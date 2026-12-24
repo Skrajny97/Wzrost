@@ -7,7 +7,7 @@
 // animations stills the light and the pet (.calm in styles.css). A name in
 // its frame's colour is ui.js framedName.
 
-import { cosmeticArt, formShown, portraitPerch, portraitPetSpot, portraitSprite, SPRITES } from './art.js';
+import { auraArt, cosmeticArt, formShown, portraitPerch, portraitPetSpot, portraitSprite, SPRITES } from './art.js';
 import { h } from './dom.js';
 import { portrait } from './portraits.js';
 import { evenly, sceneClock } from './scene-clock.js';
@@ -95,8 +95,11 @@ export function portraitBox(look, worn, className) {
 // (shine; frost the same in a cold light, the Szron of Szczodre Gody); a
 // pulsing glow and a line of light running down it (pulse);
 // fireflies drifting and blinking about it (fireflies); its ambers lit from
-// within, one after another (amber, the Słupy chramu). The band and the line
-// light only the frame's own pixels.
+// within, one after another (amber, the Słupy chramu); the Szczelina at its
+// top flaring, and its light running down through the cracks into the
+// crystals (rift, the Ramka Szczeliny, with a picture of what shines in it,
+// <art>-light, as the mask). The band and the line light only the frame's own
+// pixels.
 function frameLayer(item) {
   const src = cosmeticArt(item.art);
   if (!src) return null;
@@ -108,18 +111,20 @@ function frameLayer(item) {
   );
   if (kind !== 'fireflies' && kind !== 'amber') {
     const light = h('span', { class: 'portrait-frame-light' });
-    light.style.maskImage = `url("${src}")`;
-    light.style.webkitMaskImage = `url("${src}")`;
+    const mask = kind === 'rift' ? (cosmeticArt(`${item.art}-light`) ?? src) : src;
+    light.style.maskImage = `url("${mask}")`;
+    light.style.webkitMaskImage = `url("${mask}")`;
     layer.append(light);
   }
   points.forEach(([x, y], index) => {
-    const glints = kind === 'shine' || kind === 'frost' || kind === 'amber';
+    const glints = kind === 'shine' || kind === 'frost' || kind === 'amber' || kind === 'rift';
     const spark = h('span', { class: glints ? 'portrait-frame-glint' : 'portrait-frame-firefly' });
     spark.style.left = across(x + 0.5);
     spark.style.top = down(y + 0.5);
     if (glints) {
-      // As the band, from the left, reaches the ruby.
-      spark.style.animationDelay = kind === 'amber' ? `${(index * 1.5).toFixed(2)}s` : `${(0.2 + (x / FRAME.width) * 1.3).toFixed(2)}s`;
+      // As the band, from the left, reaches the ruby; the light of the
+      // Szczelina comes down from the top.
+      spark.style.animationDelay = kind === 'amber' ? `${(index * 1.5).toFixed(2)}s` : kind === 'rift' ? `${((y / FRAME.height) * 1.9).toFixed(2)}s` : `${(0.2 + (x / FRAME.width) * 1.3).toFixed(2)}s`;
     } else {
       const [dx, dy] = FLIGHTS[index % FLIGHTS.length];
       spark.style.setProperty('--dx', String(dx));
@@ -150,6 +155,8 @@ export const FIVE = [58, 66, 50, 62, 54];
 // sparks flying off to the sides (sparkler, the Złote Iskry of New Year),
 // and five lanterns going round the figure one after another (five, the
 // Aura Wypraw of the Mapa za Bramą).
+// The Aura Szczeliny (shards) has pictures of its own: crystals that go
+// round the figure, behind it and before it (riftRing).
 // The halo is the figure again, under it, all in the light; the game's
 // switch of animations stills it all (.calm in styles.css).
 export function light(art, figure, { glow, glow2 = glow, spark, spark2 = spark, sparks }) {
@@ -162,6 +169,11 @@ export function light(art, figure, { glow, glow2 = glow, spark, spark2 = spark, 
   const halo = figure.cloneNode(true);
   halo.classList.replace('aura-figure', 'aura-halo');
   figure.before(halo);
+  if (sparks === 'shards') {
+    halo.before(riftRing({ behind: true }));
+    art.append(riftRing());
+    return;
+  }
   const motes = h('div', { class: `aura-motes aura-motes--${sparks}` });
   // Snow falls thicker: the motes twice, the second time mirrored.
   const spots = sparks === 'five' ? FIVE.map((y) => [50, y, 0, 0]) : sparks === 'bloom' ? Array.from({ length: BRAID }, () => [50, 92, 0, 0]) : sparks === 'fall' ? [...MOTES, ...MOTES.map(([x, y, dx, dy]) => [100 - x, Math.min(96, y + 8), -dx, dy])] : MOTES;
@@ -176,6 +188,30 @@ export function light(art, figure, { glow, glow2 = glow, spark, spark2 = spark, 
     motes.append(mote);
   });
   art.append(motes);
+}
+
+// The shards of the Aura Szczeliny: how high each goes round the figure, how
+// wide and how tilted its round is, all in hundredths of the box about the
+// figure (none before the face). Those behind the figure and those before it
+// are two layers, each shown for its half of the round, so a shard passes
+// behind the figure and comes out again.
+const SHARDS = [[39, 38, 8], [70, 34, -6], [50, 41, 8], [83, 36, -6], [12, 30, -7], [61, 39, 6]];
+export function riftRing({ behind = false, className = '' } = {}) {
+  const shards = SHARDS.map(([y, dx, dy], index) => {
+    const shard = h('span', { class: 'aura-shard' });
+    const styles = {
+      top: `${y}%`,
+      '--sheet': `url("${auraArt('rift-shards')}")`,
+      '--row': index % 4,
+      '--dx': `${dx}cqw`,
+      '--dy': `${dy}cqh`,
+      '--lag': `${(-index * (7.2 / SHARDS.length)).toFixed(2)}s`,
+      '--turn': `${(1.5 + (index % 3) * 0.3).toFixed(1)}s`,
+    };
+    for (const [name, value] of Object.entries(styles)) shard.style.setProperty(name, value);
+    return shard;
+  });
+  return h('div', { class: `aura-motes aura-motes--shards${behind ? ' aura-motes--behind' : ''} ${className}`.trim() }, shards);
 }
 
 // Where a mote of the portrait starts and where it goes (in hundredths of

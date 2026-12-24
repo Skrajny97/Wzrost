@@ -112,8 +112,7 @@
           "shards": { "type": "integer", "minimum": 1 },
           "honor": { "type": "integer", "minimum": 0 },
           "name": { "oneOf": [{ "$ref": "#/definitions/text" }, { "$ref": "#/definitions/pair" }] },
-          "description": { "$ref": "#/definitions/text" },
-          "soon": { "type": "boolean" }
+          "description": { "$ref": "#/definitions/text" }
         }
       }
     },
