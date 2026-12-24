@@ -1,7 +1,7 @@
 // The Gildia's own page (#/gildia; src/server/guilds.js), opened from its
 // tab in the Społeczność (the author: "Wygeneruj też tło do zakładki
 // Gildii, ona powinna uruchamiać osobną stronę ... raczej strony z tłem"):
-// its picture behind the heading, the way back to the Społeczność, the
+// its heading with „Powrót” to the Społeczność, its picture, the
 // invitations waiting for this character; its guild with the members, the
 // leader and the deputies marked, each with when it was last online as in
 // the Znajomi and the Sława it brought the guild this week, under a
@@ -57,11 +57,12 @@ import { mountGuildBoard } from '../guild-board.js';
 import { mountGuildStall } from '../guild-stall.js';
 import { mountGuildTrials } from '../guild-trials.js';
 import { mountGuildWar } from '../guild-war.js';
+import { recruitingCard, waitingCard } from '../guild-apply.js';
 import { CLASS_ICONS } from '../icons.js';
 import { narrate } from '../narrator.js';
 import { openProfile } from '../profile.js';
 import { call, isUnlocked, serverNow, state } from '../state.js';
-import { confirmAction, foldPart, framedName, guildTag, toast, withButton } from '../ui.js';
+import { confirmAction, foldPart, framedName, guildTag, pageHeading, toast, withButton } from '../ui.js';
 import { sortButtons } from './character.js';
 import { seenTag } from './friends.js';
 import { lockedScreen } from './locked.js';
@@ -153,13 +154,12 @@ export function mountGuildPage(container, context) {
   // the first tab had them, with no tabs.
   const board = state.content.guildBoard;
   if (board && state.character.guildTag) return mountGuildBoard(container, { board, mounts: BOARD_MOUNTS, asked: context?.params?.tab ?? null });
+  const heading = pageHeading(t('Gildia'), null, { back: '#/spolecznosc' });
   const art = placeArt(state.content.guildPlace);
-  const heading = h('div', { class: `page-heading${art ? ' guild-heading' : ''}` }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Gildia') }));
-  if (art) heading.style.setProperty('--place-art', `url("${art}")`);
-  const back = h('a', { class: 'link-button guild-back', href: '#/spolecznosc' }, icon('back', { size: 16 }), t('Społeczność'));
+  const picture = art && h('div', { class: 'place-picture', 'aria-hidden': 'true', vars: { '--place-art': `url("${art}")` } });
   if (board) {
     const body = h('div', { class: 'guild-body' });
-    fill(container, back, heading, body);
+    fill(container, heading, picture, body);
     const part = mountGuild(body);
     return { unmount: () => part.unmount() };
   }
@@ -170,7 +170,7 @@ export function mountGuildPage(container, context) {
   // Społeczność's does (styles.css).
   const picker = h('div', { class: 'community-picker guild-picker' }, row);
   const body = h('div', { class: 'guild-body' });
-  fill(container, back, heading, picker, body);
+  fill(container, heading, picture, picker, body);
   const topbar = $('.topbar');
   const stick = () => picker.style.setProperty('--community-top', `${topbar?.offsetHeight ?? 0}px`);
   const watcher = topbar && typeof ResizeObserver === 'function' ? new ResizeObserver(stick) : null;
@@ -280,6 +280,9 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
   // The Bohaterowie tygodnia (guild-heroes.js, 1198 A), under the members,
   // made once for the guild too.
   let heroes = null;
+  // Outside a guild, one's own applications and the guilds that take people
+  // (guild-apply.js), made once.
+  let recruiting = null;
   // The members' list as the player left it (#407, the author: „Jeśli mam
   // rozwiniętą listę członków w gildii i awansuję członka na zastępcę …
   // lista członków się zwija a widok ekranu rzuca na sam dół”): it stays
@@ -307,10 +310,13 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
       heroes = guildHeroesCard();
       heroes.dataset.guild = String(view.guild.id);
     }
-    if (!view.guild) fill(body, invitesCard(), foundCard());
-    else if (shown === 'members') fill(body, invitesCard(), guildCard(), inviteCard(), sentCard(), leaveCard());
+    if (!view.guild) {
+      recruiting ??= recruitingCard(show);
+      fill(body, invitesCard(), recruiting.element, foundCard());
+      recruiting.draw(view.applications);
+    } else if (shown === 'members') fill(body, invitesCard(), applicationsCard(), guildCard(), inviteCard(), sentCard(), leaveCard());
     else if (shown === 'notices') fill(body, board, help, heroes, ranking);
-    else fill(body, invitesCard(), board, help, guildCard(), heroes, ranking, inviteCard(), sentCard(), leaveCard());
+    else fill(body, invitesCard(), board, help, applicationsCard(), guildCard(), heroes, ranking, inviteCard(), sentCard(), leaveCard());
     board?.markRead();
   }
 
@@ -327,13 +333,16 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
     box.dataset.guild = String(guildId);
     let messages = null;
     let failure = null;
-    // The most signs of an announcement, as of a message of the chat: the
-    // admin's more; counted as the server counts them (../chat-length.js).
+    // The most signs of an announcement, more than of a message of the chat
+    // (the author, 22.12.2026: „limit znaków daj 5000”), with its lines;
+    // counted as the server counts them (../chat-length.js).
     // Those who write here, the leader and deputies, write links too (#360),
     // their addresses beyond the length shown.
-    const admin = Boolean(state.user?.author);
     const chat = state.content.chat ?? {};
-    const most = (admin ? chat.adminMaxLength : chat.maxLength) ?? 500;
+    const most = chat.noticeMaxLength ?? 500;
+    // A long one shows its beginning, the rest at a tap; kept open while the
+    // board is on the page.
+    const unfolded = new Set();
     const field = h('textarea', {
       class: 'bug-text guild-notice-field',
       maxlength: String(chat.linkMaxLength ?? most),
@@ -343,7 +352,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
     });
     const count = h('p', { class: 'muted guild-notice-count', text: `0 / ${most}` });
     field.addEventListener('input', () => {
-      count.textContent = `${chatLength(field.value, true)} / ${most}`;
+      count.textContent = `${chatLength(field.value, true, true)} / ${most}`;
     });
     const when = (at) => {
       const time = new Date(at);
@@ -353,20 +362,40 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
       const member = view.guild?.members.find((one) => one.id === message.characterId);
       return member?.role === 'leader' ? t('Lider') : member?.role === 'deputy' ? t('Zastępca') : null;
     };
+    const textOf = (message) => {
+      const long = message.text.length > 600 || message.text.split('\n').length > 12;
+      // Its links as their labels, opening the address in a new tab, as in
+      // the chat (#360; links.js).
+      const linked = (message.links === true || message.role === 'admin') && /https?:\/\//i.test(message.text);
+      const shown = h('p', { class: 'guild-notice-text' }, linked ? linkedText(message.text) : message.text);
+      if (!long) return shown;
+      const more = h('button', {
+        type: 'button',
+        class: 'quiet-button guild-notice-more',
+        onClick: () => {
+          if (!unfolded.delete(message.id)) unfolded.add(message.id);
+          fold();
+        },
+      });
+      const fold = () => {
+        const open = unfolded.has(message.id);
+        shown.classList.toggle('guild-notice-text--short', !open);
+        more.setAttribute('aria-expanded', String(open));
+        more.textContent = open ? t('Zwiń') : t('Pokaż całość');
+      };
+      fold();
+      return [shown, more];
+    };
     const notice = (message, old) =>
       h(
         'article',
         { class: `guild-notice${old ? ' guild-notice--old' : ''}` },
         h('p', { class: 'guild-notice-head' }, h('span', { class: 'chat-name', text: message.name }), roleOf(message) && h('span', { class: 'party-leader', text: roleOf(message) }), h('time', { class: 'chat-time', datetime: new Date(message.createdAt).toISOString(), text: when(message.createdAt) })),
-        // Its links as their labels, opening the address in a new tab, as
-        // in the chat (#360; links.js).
-        (message.links === true || message.role === 'admin') && /https?:\/\//i.test(message.text)
-          ? h('p', { class: 'guild-notice-text' }, linkedText(message.text))
-          : h('p', { class: 'guild-notice-text', text: message.text }),
+        textOf(message),
         !message.own &&
           h('button', {
             type: 'button',
-            class: 'guild-notice-report',
+            class: 'quiet-button guild-notice-report',
             text: t('Zgłoś'),
             onClick: (event) =>
               withButton(event.currentTarget, async () => {
@@ -380,7 +409,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
         message.own &&
           h('button', {
             type: 'button',
-            class: 'guild-notice-report',
+            class: 'quiet-button guild-notice-report',
             text: t('Usuń'),
             onClick: (event) =>
               withButton(event.currentTarget, async () => {
@@ -521,13 +550,27 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
     );
   }
 
+  // Who applied to the guild, for its leader and deputies (guild-apply.js).
+  function applicationsCard() {
+    const { guild } = view;
+    if (!guild.applications) return null;
+    return waitingCard(guild, {
+      act: async (path, data) => {
+        await act(path, data)();
+        // The dot goes with the last one answered.
+        checkGuildTodo({ now: true });
+      },
+      reload: async () => show(await call('GET', '/api/guild')),
+    });
+  }
+
   // Founding a guild: its name and tag, from the level for the gold.
   function foundCard() {
     const { foundLevel, foundGold, name: names, tag: tags } = view.rules;
     // The author's words (1.11.2026).
     const intro = h('p', {
       class: 'muted',
-      text: t('Gildia to miejsce dla Twojej własnej społeczności w grze. Gwarantuje dodatkowe aktywności i współpracę z innymi graczami. Do gildii dołączysz na zaproszenie liderów lub możesz założyć ją sam.'),
+      text: t('Gildia to miejsce dla Twojej własnej społeczności w grze. Gwarantuje dodatkowe aktywności i współpracę z innymi graczami. Do gildii dołączysz na zaproszenie liderów, zgłaszając się do niej, lub możesz założyć ją sam.'),
     });
     if (state.character.level < foundLevel) {
       return h('section', { class: 'card', 'aria-labelledby': 'guild-title' }, h('h2', { class: 'card-title', id: 'guild-title' }, icon('banner', { size: 22 }), t('Gildia')), intro, h('p', { class: 'muted', text: t('Własną gildię założysz od {level}. poziomu postaci. Twój poziom: {own}.', { level: foundLevel, own: state.character.level }) }));
@@ -538,23 +581,26 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
     return h(
       'section',
       { class: 'card', 'aria-labelledby': 'guild-title' },
-      h('h2', { class: 'card-title', id: 'guild-title' }, icon('banner', { size: 22 }), t('Załóż gildię')),
-      intro,
-      h('p', { class: 'muted', text: t('Nazwa: od {min} do {max} znaków. Skrót: od {tagMin} do {tagMax} liter albo cyfr, widoczny przy nazwie. Nazwa i skrót nie mogą być wulgarne ani obraźliwe.', { min: names.min, max: names.max, tagMin: tags.min, tagMax: tags.max }) }),
-      h(
-        'form',
-        {
-          class: 'guild-found',
-          onSubmit: (event) => {
-            event.preventDefault();
-            withButton(found, act('/api/guild/found', { name: nameInput.value, tag: tagInput.value }));
+      // Folded, under the guilds that take people.
+      foldPart(
+        { key: 'guild-found', title: t('Załóż gildię'), card: true, id: 'guild-title', open: false },
+        intro,
+        h('p', { class: 'muted', text: t('Nazwa: od {min} do {max} znaków. Skrót: od {tagMin} do {tagMax} liter albo cyfr, widoczny przy nazwie. Nazwa i skrót nie mogą być wulgarne ani obraźliwe.', { min: names.min, max: names.max, tagMin: tags.min, tagMax: tags.max }) }),
+        h(
+          'form',
+          {
+            class: 'guild-found',
+            onSubmit: (event) => {
+              event.preventDefault();
+              withButton(found, act('/api/guild/found', { name: nameInput.value, tag: tagInput.value }));
+            },
           },
-        },
-        nameInput,
-        tagInput,
-        found,
+          nameInput,
+          tagInput,
+          found,
+        ),
+        state.character.gold < foundGold && h('p', { class: 'muted', text: t('Brakuje złota: masz {gold}.', { gold: formatNumber(state.character.gold) }) }),
       ),
-      state.character.gold < foundGold && h('p', { class: 'muted', text: t('Brakuje złota: masz {gold}.', { gold: formatNumber(state.character.gold) }) }),
     );
   }
 
@@ -740,7 +786,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
             ? t('Przywództwo przejmie pierwszy zastępca, a gdy go nie ma, członek z najdłuższym stażem.')
             : guild.members.length === 1
               ? t('W gildii nie ma nikogo poza Twoją postacią: po wyjściu gildia zniknie razem ze swoim kanałem.')
-              : t('Wrócić możesz tylko na nowe zaproszenie.');
+              : t('Wrócisz na nowe zaproszenie albo po zgłoszeniu się do niej.');
         if (!(await confirmAction({ title: t('Opuścić gildię?'), text, confirmLabel: t('Opuść') }))) return;
         await act('/api/guild/leave')();
       }),
@@ -756,6 +802,7 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
   return {
     unmount() {
       gone = true;
+      recruiting?.unmount();
     },
   };
 }

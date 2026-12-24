@@ -1,10 +1,10 @@
 {
   "$comment": "English texts of data/professions.json (src/engine/overlay.js): Herbalism, Alchemy and Crafting with their places, herbs, potions, reports and messages, the System Avatar, and how potions are drunk on explorations. Mining and Jewelcrafting (stage 4): the System Mine and the System Gem Workshop, stones and ores (Jewelcrafting speaks of stones, as the glossary's Stone, not of gems); a mineral's `genitive` is its plain name too. Herbs and potions are names, in Title Case wherever they appear (the bag, recipes, quests, reports). A herb's or a profession's `genitive` is its plain name: the quests say \"Gather 12 pieces of Comfrey\" and a report \"Herbalism level reached: 5\". A potion's `counted` is its name after a number, [one, other, other] for the Polish [one, few, many] (src/engine/text.js, countedForm): \"Brew 3 Healing Potions\"; its first form also stands alone in the fight lines (\"Mira drinks Healing Potion: +40 HP\"). potionUse.fightForms make {fights}: \"for 2 fights\". The Polish kinds of potion keep their own words: mikstura Potion, wywar Brew, napar Draught, eliksir Elixir, olejek Oil, balsam Balm, and the one woda Water (Woda żywa, Living Water). A name of more words takes no hyphens, as Wolf Strength Brew and Bison Hide Brew; Halny, the Tatra wind, keeps its name. The places: Systemowy Zagajnik System Grove, Systemowa Pracownia System Laboratory, Systemowy Warsztat System Workshop.",
-  "intro": "While working, the character does not set out on explorations, and their wounds heal. Each profession level strengthens two stats. You can develop every profession, but you work in only one at a time.",
+  "intro": "While working, the character does not set out on explorations, and their wounds heal. Each profession level strengthens two stats. You can develop every profession, but you work in only one at a time. Your next orders wait in the queue and start by themselves, one after another.",
   "avatar": {
     "name": "System Avatar",
-    "description": "A reflection of the character that the System will weave in their likeness. It works at the professions alongside them, even while the character is on an exploration or working too. It knows their herbs, recipes and patterns and works just as efficiently. From its work the character gets all the profession progress and a quarter of the character experience the same work would give them.",
-    "brief": "Works at the professions alongside your character, even while it is on an exploration. It gives all the profession progress, but only a quarter of the Character XP.",
+    "description": "A reflection of the character that the System will weave in their likeness. It works at the professions alongside them, even while the character is on an exploration or working too. It knows their herbs, recipes and patterns and works just as efficiently. From its work the character gets all the profession progress and half of the character experience the same work would give them.",
+    "brief": "Works at the professions alongside your character, even while it is on an exploration. It gives all the profession progress and half of the Character XP.",
     "texts": {
       "bought": [
         "The System has woven the Avatar. It waits for work in the Professions."
@@ -33,7 +33,7 @@
     },
     "second": {
       "name": "Second System Avatar",
-      "description": "A second reflection of the character that the System will weave in their likeness. It works at the Professions at the same time as the first Avatar, just as efficiently and for the same: all the profession progress and a quarter of the character experience.",
+      "description": "A second reflection of the character that the System will weave in their likeness. It works at the Professions at the same time as the first Avatar, just as efficiently and for the same: all the profession progress and half of the character experience.",
       "brief": "Works at the professions alongside your character and the first Avatar, just as it does.",
       "texts": {
         "bought": [
@@ -109,7 +109,11 @@
     "place": {
       "name": "System Grove",
       "description": "More grows here than meets the eye. The System reveals herbs only when it judges that you can recognise them."
-    }
+    },
+    "about": [
+      "You choose the herbs and the time of the gathering, from 10 minutes to 12 hours. You gather every kind you choose for the whole of that time, so the more kinds you choose, the more herbs you bring back.",
+      "With each Herbalism level the System reveals new herbs and lets you gather several kinds at once. In Alchemy you brew potions from them, and Jagna the herbalist and the scrap dealer buy them."
+    ]
   },
   "brewing": {
     "place": {
@@ -136,9 +140,6 @@
       ],
       "hidden": [
         "Hidden by the System until Alchemy level {level}."
-      ],
-      "herbalistHidden": [
-        "Jagna's rare recipe: needs standing {standing} with Jagna or with the Brotherhood of Herbalists, and Alchemy level {level}."
       ],
       "busy": [
         "The character is brewing potions. Wait until the brewing ends."
@@ -235,7 +236,8 @@
     "about": [
       "You dig up everything the System has already revealed to you: gemstones, one for each rarity, and ores. Each Mining level gives {yield}% more output.",
       "Along the way your pickaxe strikes gold veins. On average they give {share}% of the gold an hour of exploration brings at your character level.",
-      "Stones and ores take no room in the bag. The scrap dealer will buy them, and in Jewelcrafting you can make jewellery from them."
+      "Stones and ores take no room in the bag. The scrap dealer will buy them, and in Jewelcrafting you can make jewellery from them.",
+      "From Mining level 140 you may come across Perun's Stone, and from level 170 the Vyraj Stone. They are rarer and stronger than a Diamond."
     ],
     "texts": {
       "report": [
@@ -264,6 +266,9 @@
       "revealedOre": [
         "The System reveals a new ore: {mineral}"
       ],
+      "moved": [
+        "Emerald, Sapphire, Ruby and Diamond are now revealed at the same levels at which Crafting makes epic, legendary, mythic and divine items: {a}, {b}, {c} and {d}. The stones you have stay yours."
+      ],
       "hidden": [
         "Hidden by the System until Mining level {level}."
       ],
@@ -287,7 +292,7 @@
       "description": "The water here is so still that the sky shows in it. The System reveals fish only when it judges that you can catch them."
     },
     "about": [
-      "You choose the fish and the time of the fishing, from 10 minutes to 12 hours. With each Fishing level the System reveals new fish and lets you catch several kinds at once.",
+      "You choose the fish and the time of the fishing, from 10 minutes to 12 hours. You catch every kind you choose for the whole of that time, so the more kinds you choose, the more fish you bring home. With each Fishing level the System reveals new fish and lets you catch several kinds at once.",
       "Fish take no room in the bag: you keep them in the Pantry. Zbylut the innkeeper will buy them, and they are also used in Cooking and Alchemy."
     ],
     "texts": {
@@ -476,7 +481,8 @@
       ],
       "set": [
         "Each item can hold one stone. It raises all the item's values by the percentage the stone gives: the rarer the stone, the more.",
-        "A new stone destroys the previous one, and only a stronger stone can take its place. You can set a stone from the same Jewelcrafting level at which Mining finds it."
+        "A new stone destroys the previous one, and only a stronger stone can take its place. You can set a stone from the same Jewelcrafting level at which Mining finds it.",
+        "You can only set Perun's Stone and the Vyraj Stone in an item. You cannot make jewellery from them."
       ],
       "transmute": [
         "Ten stones make one stone a rarity higher. The transmutation happens at once and does not keep your character busy.",
@@ -540,6 +546,15 @@
       "gem": [
         "The System now lets you cut and set the stone: {gem}"
       ],
+      "kept": [
+        "Saved: {gems}."
+      ],
+      "mastery": [
+        "Each piece of jewellery has a {chance}% chance not to use up its stone."
+      ],
+      "moved": [
+        "You now make epic, legendary, mythic and divine jewellery from the same levels as such items in Crafting: {a}, {b}, {c} and {d}. Your jewellery and stones stay, and orders already begun finish as before."
+      ],
       "hidden": [
         "Hidden by the System until Jewelcrafting level {level}."
       ],
@@ -601,6 +616,16 @@
       "name": "Diamond",
       "genitive": "Diamond",
       "description": "The hardest stone in the Mine. In the light it flashes every colour of the rainbow."
+    },
+    "perun-ore": {
+      "name": "Perun's Stone",
+      "genitive": "Perun's Stone",
+      "description": "A stone from a place struck by lightning. It still sparks inside."
+    },
+    "vyraj-ore": {
+      "name": "Vyraj Stone",
+      "genitive": "Vyraj Stone",
+      "description": "A pale stone from the land of eternal spring. It stays warm even in winter."
     },
     "silver-ore": {
       "name": "Silver Ore",
@@ -800,6 +825,13 @@
       "name": "Mokosh Grain",
       "genitive": "Mokosh Grain",
       "description": "A grain of the earth goddess. Where it falls, nobody goes hungry for a year."
+    }
+  },
+  "orders": {
+    "game": {
+      "kicker": "Order queue · one mini-game for all",
+      "text": "Tap “{button}” while the marker is in the green field. Each hit: +5% finds, three hits: +20%. Items and jewellery get a better chance of a higher rarity.",
+      "bonus": "+{value}% finds"
     }
   },
   "minigame": {

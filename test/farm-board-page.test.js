@@ -123,4 +123,16 @@ describe("the Systemowe Pole's board", () => {
     assert.equal(byClass(root, 'farm-stage-note').length, 0);
     assert.equal(root.find((node) => /Stadium|kołyszą/.test(node.textContent ?? '') && node.children.length === 0).length, 0);
   });
+
+  test('a level reached while the field grows opens its plots at once, for the next sowing', () => {
+    const growing = { kind: 'crops', placeName: 'Systemowe Pole', minutes: 60, plots: Array.from({ length: 6 }, () => TURNIP), startedAt: Date.now() - HOUR / 2, endsAt: Date.now() + HOUR / 2 };
+    const [field] = byClass(show(25, growing), 'farm-card');
+    assert.deepEqual(board(field), { all: 16, locked: locks({ 50: 3, 100: 4 }) });
+    assert.equal(title(field), 'Pole · 9 z 16 grządek');
+    assert.deepEqual(byClass(field, 'farm-plot--fallow').map((cell) => byClass(cell, 'farm-plot-name')[0].textContent), ['nowa', 'nowa', 'nowa']);
+    assert.equal(byClass(field, 'farm-legend')[0].textContent, 'Nowe grządki (3) obsiejesz, gdy ustawisz następną uprawę.');
+    // With no new plots nothing is said of them.
+    const [same] = byClass(show(10, growing), 'farm-card');
+    assert.equal(byClass(same, 'farm-legend').length, 0);
+  });
 });

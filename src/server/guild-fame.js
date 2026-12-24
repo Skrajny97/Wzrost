@@ -20,7 +20,7 @@
 // best guild of the week before (the most Sława, if any; of two with as
 // much, the older) has its tag in gold the whole week (380 C).
 
-import { countedForm, questPeriod } from '../engine/index.js';
+import { GATE_STAGE, countedForm, gateStages, questPeriod } from '../engine/index.js';
 import { requireChatter } from './chat.js';
 import { content } from './content.js';
 import { guildBoardOn, guildLeagueOn, guildWarsOn } from './features.js';
@@ -77,7 +77,7 @@ function weekFame(week) {
       LEFT JOIN (SELECT guild_id, SUM(MIN(n, ?)) * ? AS points
                  FROM (SELECT guild_id, COUNT(*) AS n FROM guild_offers WHERE state = 'taken' AND closed_at >= ? AND closed_at < ? GROUP BY guild_id, COALESCE(taker_id, -id))
                  GROUP BY guild_id) x ON x.guild_id = g.id
-      LEFT JOIN (SELECT e.guild_id, SUM(CASE WHEN s.stage = ? THEN ? ELSE ? END) AS points
+      LEFT JOIN (SELECT e.guild_id, SUM(CASE s.stage WHEN ? THEN ? WHEN ? THEN ? ELSE ? END) AS points
                  FROM guild_expedition_guardians s JOIN guild_expeditions e ON e.id = s.expedition_id
                  WHERE e.week = ? AND s.fallen_at IS NOT NULL GROUP BY e.guild_id) w ON w.guild_id = g.id
       LEFT JOIN (SELECT guild_id, fame AS points FROM guild_league_places WHERE week = ?) v ON v.guild_id = g.id
@@ -103,6 +103,8 @@ function weekFame(week) {
       week.endsAt,
       content().guilds.expedition.guardians.length,
       expedition.last,
+      GATE_STAGE + gateStages(content()),
+      expedition.bossOfWeek,
       expedition.perGuardian,
       week.key,
       week.key,
@@ -123,6 +125,20 @@ export async function guildWeekFame(db, guildId, week) {
   const fame = weekFame(week);
   const row = await db.prepare(`SELECT points FROM (${fame.sql}) WHERE guild_id = ?`).bind(...fame.binds, guildId).first();
   return row?.points ?? 0;
+}
+
+// Where every guild stands in the Sława of this week, as the Ranking counts it
+// (guildRanking): its points and place, and the points of the week before, by the
+// guild's id: for a guild's card and the guilds one may apply to
+// (guild-applications.js).
+export async function weekStanding(db, now) {
+  const { current, previous } = weeksAround(now);
+  const fame = weekFame(current);
+  const { results } = await db
+    .prepare(`SELECT live.guild_id AS id, live.points AS fame, COALESCE(f.points, 0) AS before FROM (${fame.sql}) live LEFT JOIN guild_fame f ON f.guild_id = live.guild_id AND f.week = ? ORDER BY fame DESC, id`)
+    .bind(...fame.binds, previous.key)
+    .all();
+  return new Map(results.map(({ id, fame: points, before }, index) => [id, { fame: points, before, place: index + 1 }]));
 }
 
 // The best guild of a week as frozen, or no row.

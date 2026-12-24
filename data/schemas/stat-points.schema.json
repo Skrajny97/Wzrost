@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Punkty statystyk rozdawane przez gracza",
+  "description": "Zmiana, po której klasa daje dwie główne statystyki, a punkty za poziomy postaci rozdaje gracz (STATS_BY_HAND, src/engine/stat-points.js).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "before",
+    "quietTo",
+    "freeReforgeDays",
+    "main",
+    "mainQuick",
+    "texts"
+  ],
+  "properties": {
+    "$comment": {
+      "type": "string"
+    },
+    "before": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "classLevel",
+        "growth",
+        "spread"
+      ],
+      "description": "Ile punktów dawała stara zasada.",
+      "properties": {
+        "level": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "classLevel": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spread": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } }, "description": "Podpowiedzi „Rozdaj według klasy” sprzed 0.8.67 u klas i form, u których się zmieniły." },
+        "growth": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "quietTo": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Do tego poziomu postać, która nigdy nie rozdała punktów, nie widzi okna z prośbą."
+    },
+    "freeReforgeDays": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Ile dni od zmiany trwa darmowa zmiana afiksów u Zaklinaczki."
+    },
+    "main": { "type": "string", "minLength": 1, "description": "Co daje statystyka, którą bije broń postaci." },
+    "mainQuick": { "type": "string", "minLength": 1, "description": "To samo, gdy daje jej też szybkość i uniki." },
+    "texts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "minProperties": 1,
+        "description": "Co daje statystyka, którą broń postaci nie bije: own u postaci, która nią żyje (albo pod id klasy, summons u formy z przywołańcami z many, a ownSkills u formy, której wzmacnia też umiejętności), side u każdej innej.",
+        "properties": {
+          "own": { "type": "string", "minLength": 1 },
+          "side": { "type": "string", "minLength": 1 },
+          "ownSkills": { "type": "string", "minLength": 1 },
+          "mage": { "type": "string", "minLength": 1 },
+          "cleric": { "type": "string", "minLength": 1 },
+          "summons": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

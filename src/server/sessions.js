@@ -6,7 +6,9 @@ import { sha256Hex, toBase64Url } from './encoding.js';
 import { englishOn } from './features.js';
 import { accountLanguage } from './i18n.js';
 import { accountNameView } from './names.js';
+import { adultAnswer, iosApp, noteAdult } from './platform.js';
 import { renameFirst, waitingNamesSql } from './refused-names.js';
+import { pointsFirst, waitingPointsSql } from './stat-points.js';
 
 export const SESSION_COOKIE = '__Host-sid';
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -44,9 +46,9 @@ export async function getSession(db, request, now) {
   const id = await sha256Hex(token);
   const row = await db
     .prepare(
-      `SELECT s.expires_at, u.id AS user_id, u.login, u.email, u.created_at, u.google_sub, u.email_confirmed_at, u.email_required, u.news_seen,
-         u.skip_tutorials, u.language, u.age_confirmed_at, u.age_required, u.password_hash != 'google' AS has_password,
-         u.account_name, u.account_name_at, u.account_name_hint, u.rating_asked_at, ${waitingNamesSql('u.id')} AS renames
+      `SELECT s.expires_at, u.id AS user_id, u.login, u.email, u.created_at, u.google_sub, u.apple_sub, u.email_confirmed_at, u.email_required, u.news_seen,
+         u.skip_tutorials, u.language, u.age_confirmed_at, u.age_required, u.adult_confirmed_at, u.adult_answered_at, u.password_hash != 'google' AS has_password,
+         u.account_name, u.account_name_at, u.account_name_hint, u.rating_asked_at, ${waitingNamesSql('u.id')} AS renames, ${waitingPointsSql('u.id')} AS points_wait
        FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.id = ?`,
     )
@@ -57,6 +59,7 @@ export async function getSession(db, request, now) {
     await deleteSession(db, id);
     return null;
   }
+  noteAdult(adultAnswer(row));
   return {
     id,
     token,
@@ -68,6 +71,8 @@ export async function getSession(db, request, now) {
     // The names its player has to change before anything else
     // (refused-names.js): [{ kind, name }].
     renames: JSON.parse(row.renames ?? '[]'),
+    // Its character, while its points wait to be given anew (stat-points.js).
+    pointsWait: row.points_wait ?? null,
   };
 }
 
@@ -91,6 +96,9 @@ export function userView(row) {
     // A new account made with Google answers once that its player is 16 or
     // over before it plays (725 A, accounts.js confirmAge).
     ageRequired: row.age_required === 1 && (row.age_confirmed_at ?? null) === null,
+    // In the iPhone app, the answer to „Masz skończone 18 lat?” (parlour.js).
+    // And whether Apple signs it in (apple.js).
+    ...(iosApp() && { parlour: adultAnswer(row), apple: (row.apple_sub ?? null) !== null }),
     // A password to change in the Ustawienia (838 A, password.js): an
     // account made with Google has none (NO_PASSWORD in google.js).
     password: row.has_password === 1,
@@ -111,14 +119,16 @@ export async function requireSession({ request, env, now }) {
 
 // The game itself waits for a confirmed e-mail on an account that needs one
 // (email.js), and for a new name in place of one the game does not allow
-// (refused-names.js). The account, signing out and sending the link do not.
+// (refused-names.js), and for the points to be given anew (stat-points.js).
+// The account, signing out and sending the link do not.
 export async function requirePlayable(context) {
   const session = await requireSession(context);
   if (session.user.emailRequired && !session.user.emailConfirmed) {
     throw new ApiError(403, 'email_unconfirmed', 'Najpierw potwierdź adres e-mail: link czeka w skrzynce.');
   }
-  if (session.user.ageRequired) throw new ApiError(403, 'age_unconfirmed', 'Najpierw potwierdź, że masz co najmniej 16 lat.');
+  if (session.user.ageRequired) throw new ApiError(403, 'age_unconfirmed', iosApp() ? 'Najpierw potwierdź, że masz co najmniej 18 lat.' : 'Najpierw potwierdź, że masz co najmniej 16 lat.');
   renameFirst(context, session.renames);
+  pointsFirst(context, session.pointsWait);
   return session;
 }
 

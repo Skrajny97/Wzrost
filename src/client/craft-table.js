@@ -7,7 +7,7 @@
 // app.js fetches the character again when an order ends.
 
 import { materialSprite } from './art.js';
-import { h, icon } from './dom.js';
+import { growBar, h, icon } from './dom.js';
 import { countOf, formatCountdown, formatDecimal, formatMinutes, formatNumber, saleGold, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { chestPut } from './chest-put.js';
@@ -15,7 +15,7 @@ import { reorderable } from './reorder.js';
 import { playSound } from './sound.js';
 import { call, state, testModeOn } from './state.js';
 import { afterSheet, closeSheet, confirmAction, openSheet, systemPanel, toast, withButton } from './ui.js';
-import { bagListing } from './screens/market.js';
+import { bagListing } from './market-sell.js';
 
 // A material's picture, the universal material's by its rarity (#295), a
 // part's by its id, or a hammer. `material` is a part's id, a stack's key
@@ -72,7 +72,7 @@ export function piecesPicker(most, label, pick, quick = t('wszystkie')) {
   });
   const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Mniej'), text: '−', onClick: () => pick(shown - 1) });
   const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Więcej'), text: '+', onClick: () => pick(shown + 1) });
-  const all = quick && h('button', { type: 'button', class: 'link-button', text: quick, onClick: () => pick(most) });
+  const all = quick && h('button', { type: 'button', class: 'quiet-button', text: quick, onClick: () => pick(most) });
   const show = (count) => {
     shown = count;
     value.textContent = t('{count} szt.', { count: formatNumber(count) });
@@ -166,7 +166,7 @@ export function materialSheet(material, start = 1) {
     ),
     pieces.node,
     // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
-    bagListing({ kind: 'material', key: material.key, name: materialTitle(material), count: material.count, scrap: material.price }, () => count),
+    bagListing({ kind: 'material', key: material.key, name: materialTitle(material), rarity: material.rarity, material, count: material.count, scrap: material.price }, () => count),
     toChest?.node,
     h('div', { class: 'sheet-actions' }, process, sell),
   );
@@ -449,7 +449,7 @@ function queueCard(crafting, ticks) {
   ticks.push((now) => {
     countdown.textContent = formatCountdown(first.endsAt - now);
     const done = (now - first.startsAt) / (first.endsAt - first.startsAt);
-    progress.style.width = `${Math.min(100, Math.max(0, done * 100))}%`;
+    growBar(progress, done);
   });
   const cancel = (order) =>
     order.cancellable

@@ -7,7 +7,8 @@
 // in the page's language (t(), i18n.js).
 
 import { herbSprite, resourceArt } from './art.js';
-import { h, icon } from './dom.js';
+import { atHand, costUse, withChest } from './chest-goods.js';
+import { growBar, h, icon } from './dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatDecimal, formatHours, formatMinutes, formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { playSound } from './sound.js';
@@ -48,7 +49,7 @@ export function trainingSection(training, ticks) {
   ticks.push((now) => {
     const left = current.endsAt - now;
     countdown.textContent = left > 0 ? t('Do końca treningu: {time}', { time: formatCountdown(left) }) : t('Trening skończony.');
-    fill.style.width = `${Math.min(100, Math.max(0, ((now - current.startedAt) / (current.endsAt - current.startedAt)) * 100))}%`;
+    growBar(fill, (now - current.startedAt) / (current.endsAt - current.startedAt));
     claim.disabled = left > 0;
   });
   return part(t('Trening'), h('p', { class: 'muted', text: t('Za ten trening: {xp} XP klasy.', { xp: formatNumber(current.xp) }) }), h('div', { class: 'bar' }, fill), countdown, claim);
@@ -144,7 +145,7 @@ export function greenhouseSection(greenhouse, ticks) {
   ticks.push((now) => {
     const held = Math.floor(grown(now) + 1e-9);
     amount.textContent = `${formatNumber(held)} / ${formatNumber(current.capacity)}`;
-    fill.style.width = `${(grown(now) / current.capacity) * 100}%`;
+    growBar(fill, grown(now) / current.capacity);
     const fullAt = current.since + (current.limit / current.perDay) * DAY;
     hint.textContent = held >= current.capacity ? t('Grządki pełne: zioła rosną dalej po zebraniu.') : t('Pełne za {time}.', { time: formatCountdown(fullAt - now) });
     hint.hidden = Boolean(collector);
@@ -266,8 +267,16 @@ export function fortressPart(fortress, back) {
     return h('section', { class: 'fortress-transform' }, title, h('p', { text: fortress.texts.building }), h('p', { class: 'store-hint', text: t('Koniec: {time}.', { time: dateTimeFormat.format(new Date(fortress.building.endsAt)) }) }));
   }
   if (fortress.queued) return h('section', { class: 'fortress-transform' }, title, h('p', { class: 'muted', text: t('Przemiana czeka w kolejce budowy.') }));
-  const have = Object.fromEntries(walletEntries().map((entry) => [entry.id, entry.amount]));
-  const lacking = costShortfall(fortress.cost);
+  return withChest(['resource'], () => transformPart(fortress, title, back));
+}
+
+// Its cost, with the Skrzynia Konta's resources among the character's
+// (chest-goods.js), its time and the start.
+function transformPart(fortress, title, back) {
+  const mine = atHand(state.character);
+  const have = Object.fromEntries(walletEntries(mine).map((entry) => [entry.id, entry.amount]));
+  const lacking = costShortfall(fortress.cost, mine);
+  const fromChest = lacking.length === 0 && costUse(fortress.cost);
   return h(
     'section',
     { class: 'fortress-transform' },
@@ -286,6 +295,7 @@ export function fortressPart(fortress, back) {
         ),
       ),
     ),
+    fromChest && h('p', { class: 'muted', text: fromChest }),
     h('p', { class: 'building-time' }, icon('hourglass', { size: 16 }), t('Czas przemiany: {time}', { time: formatMinutes(fortress.minutes) })),
     h('button', {
       type: 'button',

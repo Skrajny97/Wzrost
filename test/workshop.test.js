@@ -801,10 +801,16 @@ describe('the Warsztat, step 2, in the engine', () => {
     assert.ok(share > 0.52 && share < 0.67, String(share));
   });
 
-  test('a made item taken apart gives back half its parts, and the Kowadło\'s upgrades above those it came with', () => {
+  test('a made item taken apart gives back half its parts, and the Kowadło\'s upgrades above those it came with, up to three fifths', () => {
     const made = { base: 'sword', rarity: 'rare', level: 25, upgrade: 2, crafted: { parts: 8, upgrade: 2 } };
     assert.deepEqual(salvageYield(made, content), { partId: 'straps', count: 4 });
-    assert.equal(salvageYield({ ...made, upgrade: 5 }, content).count, 7);
+    assert.equal(salvageYield({ ...made, crafted: { parts: 20, upgrade: 2 }, upgrade: 3 }, content).count, 11);
+    // Never more than three fifths of the parts it took.
+    assert.equal(salvageYield({ ...made, crafted: { parts: 20, upgrade: 2 }, upgrade: 7 }, content).count, 12);
+    assert.equal(salvageYield({ ...made, upgrade: 5 }, content).count, 4);
+    for (let parts = 1; parts <= 60; parts += 1) {
+      for (let upgrade = 0; upgrade <= 10; upgrade += 1) assert.ok(salvageYield({ ...made, upgrade, crafted: { parts, upgrade: 0 } }, content).count <= (parts * 3) / 5, `${parts} +${upgrade}`);
+    }
     assert.equal(salvageYield({ ...made, upgrade: 1 }, content).count, 4);
     assert.equal(salvageYield({ ...made, crafted: { parts: 9, upgrade: 2 } }, content).count, 4);
     // Loot is taken apart as before: 2 + 25 / 10 + 2.
@@ -1001,8 +1007,9 @@ describe('the Warsztat, step 2, through the API', () => {
   });
 
   // A player's report (6.12.2026): a legendary item from the Warsztat gave
-  // crystal shards, not amber, with nothing on its card to say why.
-  test('a made item luck made rarer gives back parts of the rarity ordered, and its card says why', async () => {
+  // crystal shards, not amber, with nothing on its card to say why. Since
+  // the author's word of 22.12.2026 it gives its own rarity, fewer of them.
+  test('a made item luck made rarer gives parts of its own rarity, one for every 8 it took, and its card says so', async () => {
     await build('craft-table', 1);
     const sword = { base: 'sword', slot: 'weapon', level: 15, affixes: [], damage: { min: 5, max: 9 } };
     const rarer = await addItem({ ...sword, rarity: 'rare', crafted: { parts: 7, rarity: 'common', upgrade: 0 } });
@@ -1010,9 +1017,9 @@ describe('the Warsztat, step 2, through the API', () => {
     const found = await addItem({ ...sword, rarity: 'rare' });
     const card = async (id) => (await character()).bag.find((item) => item.id === id).salvage;
     const lucky = await card(rarer);
-    assert.deepEqual([lucky.part, lucky.parts, lucky.rarer], ['Ścinki', 3, true]);
-    assert.equal((await card(ordered)).rarer, undefined);
-    assert.deepEqual([(await card(found)).part, (await card(found)).rarer], ['Rzemienie', undefined]);
+    assert.deepEqual([lucky.part, lucky.parts, lucky.rate, lucky.chance], ['Rzemienie', 0, 8, { percent: 87.5, otherwise: { part: 'Ścinki', parts: 3 } }]);
+    assert.deepEqual([(await card(ordered)).parts, (await card(ordered)).rate], [3, undefined]);
+    assert.deepEqual([(await card(found)).part, (await card(found)).rate], ['Rzemienie', undefined]);
   });
 
   test('parts go for one of the next rarity at once, also while the character works, with the table\'s parts done by now', async () => {

@@ -19,7 +19,10 @@
 // nothing. Beside them, for good, whatever the period: "decorations", the
 // camp's decorations owned; "off", those of them turned off in „Ozdoby
 // Obozu”; "lookEarned", the winter look earned; "lookOn", its switch in the
-// Ustawienia.
+// Ustawienia. And of the winter set: "bought", what was paid for its pieces in
+// a calendar (winterBoughtState); "refunded", the Punkty Systemu that came
+// back for them, with "early" while the game asks what else was bought
+// (winterRefundQuestion) and "answered", the pieces ticked then.
 
 import { explorationGold } from './mining.js';
 
@@ -173,12 +176,13 @@ export function winterSale(today, owned, content) {
  * @param {string[]} owned
  * @param {number} systemPoints
  * @param {Content} content
+ * @param {number} [lowered] Its price now, lowered by a discount of the day (discounts.js).
  * @returns {{ code: string, price?: number } | null}
  */
-export function winterSaleBlock(today, id, owned, systemPoints, content) {
+export function winterSaleBlock(today, id, owned, systemPoints, content, lowered) {
   const { fromDay, prices } = content.winter.calendar.sale;
   if (!today || today.day < fromDay) return { code: 'sale_closed' };
-  const price = typeof id === 'string' && Object.hasOwn(prices, id) ? prices[id] : null;
+  const price = typeof id === 'string' && Object.hasOwn(prices, id) ? (lowered ?? prices[id]) : null;
   if (price === null) return { code: 'sale_unknown' };
   if (owned.includes(/** @type {string} */ (id))) return { code: 'sale_owned' };
   if (systemPoints < price) return { code: 'sale_points', price };
@@ -191,6 +195,101 @@ export function winterSaleBlock(today, id, owned, systemPoints, content) {
  * @returns {Record<string, any>}
  */
 const stateOf = (stored) => (stored && typeof stored === 'object' && !Array.isArray(stored) ? /** @type {Record<string, any>} */ (stored) : {});
+
+// The state stored once the character bought the piece `id` of the winter
+// set in the calendar of `period`: what it paid, so that it comes back should
+// the last window give the set for nothing (winterRefund).
+/**
+ * @param {unknown} stored
+ * @param {string} period
+ * @param {string} id
+ * @param {number} price
+ */
+export function winterBoughtState(stored, period, id, price) {
+  const state = stateOf(stored);
+  const paid = state.bought?.period === period ? state.bought.paid : {};
+  return { ...state, bought: { period, paid: { ...paid, [id]: price } } };
+}
+
+// The Punkty Systemu that come back with the winter set: a character that
+// bought pieces of it and then took all the windows of the same calendar
+// would have got them for nothing (the author, 24.12.2026: „jeśli ktoś kupił
+// wcześniej Zimowy zestaw za Punkty Systemu a jednak był pełne 24 dni i
+// dostałby go za darmo to należy się tej osobie zwrot Punktów Systemu w
+// wartości oryginalnej”). `given`: the set's pieces of the window; of those
+// owned already, each at what was paid for it in this calendar. The first
+// calendar kept no price before 0.8.70: there a piece without one comes back
+// at its whole price, as almost all were bought before the discount of its
+// last day.
+const PRICES_UNKEPT = '2026-12';
+/**
+ * @param {unknown} stored
+ * @param {WinterToday} today
+ * @param {string[]} given
+ * @param {string[]} owned
+ * @param {Content} content
+ * @returns {{ points: number, items: { id: string, points: number }[] }}
+ */
+export function winterRefund(stored, today, given, owned, content) {
+  const { bought } = stateOf(stored);
+  const paid = bought?.period === today.period ? (bought.paid ?? {}) : {};
+  const { prices } = content.winter.calendar.sale;
+  const items = given
+    .filter((id) => owned.includes(id))
+    .map((id) => ({ id, points: paid[id] ?? (today.period === PRICES_UNKEPT ? (prices[id] ?? 0) : 0) }))
+    .filter((item) => item.points > 0);
+  return { points: items.reduce((sum, item) => sum + item.points, 0), items };
+}
+
+// What the characters that took the last window before 0.8.70 are asked, as
+// no purchase was kept until then (3441 A; the author accepted: „Te postacie
+// zobaczą po wejściu do gry pytanie, co z zestawu kupiły wcześniej, i dostaną
+// zwrot za to, co zaznaczą”): the set's pieces whose points have not come back
+// (`items`) and those whose have (`back`), at their whole prices. Null for
+// everyone else, and for good once answered. The migration 0298 marked those
+// characters (refunded.early) and gave back what was surely bought: which
+// pieces those were its points tell, as the prices of any pieces of the set
+// (300, 150 and 500) add up to a sum of their own. With other prices one day,
+// a sum that fits no pieces asks nothing.
+/** @typedef {{ id: string, price: number }} WinterPiece */
+/**
+ * @param {unknown} stored
+ * @param {Content} content
+ * @returns {{ items: WinterPiece[], back: WinterPiece[] } | null}
+ */
+export function winterRefundQuestion(stored, content) {
+  const { refunded } = stateOf(stored);
+  if (refunded?.early !== true) return null;
+  /** @type {WinterPiece[]} */
+  const set = Object.entries(content.winter.calendar.sale.prices).map(([id, price]) => ({ id, price }));
+  // Every choice of the pieces but the whole set, which leaves nothing to ask.
+  for (let choice = 0; choice < 2 ** set.length - 1; choice += 1) {
+    const back = set.filter((_, index) => choice & (1 << index));
+    if (back.reduce((sum, piece) => sum + piece.price, 0) === refunded.points) return { items: set.filter((piece) => !back.includes(piece)), back };
+  }
+  return null;
+}
+
+// The answer to that question, `ids` the pieces ticked as bought before (none
+// of them, too): the Punkty Systemu they give back, and the state stored then,
+// with those points among the ones back and, in place of `early`, the pieces
+// ticked (`answered`), so the question never comes again. Null where nothing
+// is asked, or where one of `ids` is not among the pieces asked about.
+/**
+ * @param {unknown} stored
+ * @param {unknown} ids
+ * @param {Content} content
+ * @returns {{ points: number, state: Record<string, any> } | null}
+ */
+export function winterRefundAnswer(stored, ids, content) {
+  const items = winterRefundQuestion(stored, content)?.items ?? [];
+  if (items.length === 0 || !Array.isArray(ids) || !ids.every((id) => items.some((item) => item.id === id))) return null;
+  const ticked = items.filter((item) => ids.includes(item.id));
+  const points = ticked.reduce((sum, item) => sum + item.price, 0);
+  const state = stateOf(stored);
+  const { early, ...refunded } = state.refunded;
+  return { points, state: { ...state, refunded: { ...refunded, points: refunded.points + points, answered: ticked.map((item) => item.id) } } };
+}
 
 // The state stored once today's reward is taken: the day among those of
 // its period, with the rest kept (the day's winter quests, the camp's

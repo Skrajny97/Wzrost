@@ -5,9 +5,14 @@
 // day plays as a day of the calendar. The camp's decorations of the days
 // taken are the character's for good, each turned on or off in „Ozdoby
 // Obozu”, and all the windows taken earn „Zimowy wygląd”, the winter look
-// outside December (the author, 1.12.2026).
+// outside December (the author, 1.12.2026). The winter set bought for Punkty
+// Systemu before the 24th window gives it for nothing comes back in points
+// (the author, 24.12.2026); the characters that took that window before the
+// game kept the purchases say themselves what they had bought (3441 A).
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import { beforeEach, describe, test } from 'node:test';
 
 import { explorationGold } from '../src/engine/mining.js';
@@ -15,17 +20,22 @@ import { questPeriod } from '../src/engine/quests.js';
 import {
   campDecorationSwitched,
   campDecorations,
+  winterBoughtState,
   winterCampPeriod,
   winterDecorationsOwned,
   winterLookEarned,
   winterLookShown,
   winterLookSwitched,
   winterQuestList,
+  winterRefund,
+  winterRefundAnswer,
+  winterRefundQuestion,
   winterTakenState,
   winterToday,
 } from '../src/engine/winter.js';
-import { winterGainSql, winterQuestsPeriod } from '../src/server/winter.js';
+import { answerWinterRefund, winterGainSql, winterQuestsPeriod } from '../src/server/winter.js';
 import { content } from './helpers/content.js';
+import { meanwhile, posted } from './helpers/meanwhile.js';
 import { useServer } from './helpers/server.js';
 
 const DAY = 24 * 3600000;
@@ -68,6 +78,95 @@ describe('the days of Szczodre Gody (engine)', () => {
       { id: 'snopek', day: 19, spot: 'fire-side', on: true },
     ]);
     assert.deepEqual(campDecorations(null, content), []);
+  });
+
+  test('the pieces of the winter set bought before it comes for nothing: back at the price paid in the same calendar; in the first one, which kept no prices before 0.8.70, at the whole price', () => {
+    const set = calendar.days[23].cosmetics;
+    const in2026 = { period: '2026-12', day: 24 };
+    const in2027 = { period: '2027-12', day: 24 };
+    assert.deepEqual(winterRefund(null, in2026, set, [], content), { points: 0, items: [] });
+    // Bought at the discount of the last day, and one before 0.8.70.
+    const stored = winterBoughtState({ period: '2026-12', taken: [1] }, '2026-12', 'aura-sniezyca', 250);
+    assert.deepEqual(stored, { period: '2026-12', taken: [1], bought: { period: '2026-12', paid: { 'aura-sniezyca': 250 } } });
+    assert.deepEqual(winterRefund(stored, in2026, set, ['bg-szczodre', 'aura-sniezyca', 'frame-gold'], content), {
+      points: 400,
+      items: [
+        { id: 'bg-szczodre', points: 150 },
+        { id: 'aura-sniezyca', points: 250 },
+      ],
+    });
+    // Next year: what was bought or given this year does not come back.
+    assert.equal(winterRefund(stored, in2027, set, set, content).points, 0);
+    assert.equal(winterRefund(winterBoughtState(stored, '2027-12', 'frame-szron', 300), in2027, set, set, content).points, 300);
+    // Without the set (a day missed) nothing comes back.
+    assert.equal(winterRefund(stored, in2026, [], set, content).points, 0);
+  });
+
+  test('the 24th window taken before 0.8.70: a piece out of the order the window writes was bought, and comes back once (the migration)', () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec('CREATE TABLE characters (id INTEGER PRIMARY KEY, system_points INTEGER, winter TEXT, cosmetics TEXT, version INTEGER)');
+    const [frame, background, aura] = calendar.days[23].cosmetics;
+    const all = Array.from({ length: 24 }, (_, index) => index + 1);
+    const cases = [
+      [['bg-camp', frame, background, aura], all, 0],
+      [[aura, 'bg-camp', frame, background], all, 500],
+      [[background, frame, aura], all, 150],
+      [[frame, 'bg-camp', background, aura], all, 300],
+      [[frame, background, 'bg-camp', aura], all, 450],
+      [[aura, background, frame, 'bg-camp'], all, 650],
+      [[frame, aura, background], all, 800],
+      // A day missed, or the 24th still waiting: nothing here.
+      [[frame, aura, background], all.slice(1), null],
+      [[frame, aura, background], all.slice(0, 23), null],
+    ];
+    const add = db.prepare('INSERT INTO characters VALUES (?, 10, ?, ?, 1)');
+    for (const [index, [owned, taken]] of cases.entries()) add.run(index, JSON.stringify({ period: '2026-12', taken, lookEarned: true }), JSON.stringify({ owned }));
+    add.run(cases.length, null, null);
+    const migration = readFileSync(new URL('../migrations/0298_winter_refund.sql', import.meta.url), 'utf8');
+    for (let run = 0; run < 2; run += 1) db.exec(migration);
+    for (const [index, [owned, , points]] of cases.entries()) {
+      const row = db.prepare('SELECT * FROM characters WHERE id = ?').get(index);
+      assert.equal(row.system_points, 10 + (points ?? 0), owned.join(' '));
+      const { refunded, lookEarned } = JSON.parse(String(row.winter));
+      assert.deepEqual([refunded, lookEarned], [points === null ? undefined : { period: '2026-12', points, early: true }, true]);
+      // What is left to ask about is what did not come back (3441 A).
+      const question = winterRefundQuestion(JSON.parse(String(row.winter)), content);
+      assert.equal(question?.back.reduce((sum, piece) => sum + piece.price, 0) ?? null, points, owned.join(' '));
+    }
+    assert.equal(db.prepare('SELECT winter FROM characters WHERE id = ?').get(cases.length)?.winter, null);
+  });
+
+  test('the characters marked by the migration are asked what else they had bought, the points already back telling for which pieces; nobody else, and once (3441 A)', () => {
+    const [frame, background, aura] = calendar.days[23].cosmetics;
+    const { prices } = calendar.sale;
+    const marked = (points, more = { early: true }) => ({ period: '2026-12', taken: [24], lookEarned: true, refunded: { period: '2026-12', points, ...more } });
+    const pieces = (ids) => ids.map((id) => ({ id, price: prices[id] }));
+    for (const [points, items, back] of [
+      [0, [frame, background, aura], []],
+      [150, [frame, aura], [background]],
+      [300, [background, aura], [frame]],
+      [450, [aura], [frame, background]],
+      [500, [frame, background], [aura]],
+      [650, [frame], [background, aura]],
+      [800, [background], [frame, aura]],
+    ]) {
+      assert.deepEqual(winterRefundQuestion(marked(points), content), { items: pieces(items), back: pieces(back) }, String(points));
+      // Every piece asked about brings its whole price, and all of them the whole set's.
+      assert.equal(points + winterRefundAnswer(marked(points), items, content).points, 950);
+      // One whose points are back already brings nothing.
+      if (back.length > 0) assert.equal(winterRefundAnswer(marked(points), [items[0], back[0]], content), null);
+    }
+    // Nobody without the mark: no calendar, one whose window gave the points back, one that answered; nor where nothing is left to ask.
+    for (const stored of [null, {}, { period: '2026-12', taken: [1] }, marked(500, {}), marked(500, { answered: [] }), marked(950), marked(200)]) {
+      assert.equal(winterRefundQuestion(stored, content), null, JSON.stringify(stored));
+      assert.equal(winterRefundAnswer(stored, [], content), null);
+    }
+    // The answer takes the mark's place, with the pieces ticked, each once; the rest stays.
+    const { early, ...kept } = marked(500).refunded;
+    assert.equal(early, true);
+    assert.deepEqual(winterRefundAnswer(marked(500), [background, frame, frame], content), { points: 450, state: { ...marked(500), refunded: { ...kept, points: 950, answered: [frame, background] } } });
+    assert.deepEqual(winterRefundAnswer(marked(500), [], content), { points: 0, state: { ...marked(500), refunded: { ...kept, points: 500, answered: [] } } });
+    for (const ids of [undefined, null, frame, { [frame]: true }, ['frame-gold'], [frame, null]]) assert.equal(winterRefundAnswer(marked(500), ids, content), null, JSON.stringify(ids));
   });
 
   test('all the windows taken earn the winter look, shown outside December only with its switch on', () => {
@@ -379,6 +478,102 @@ describe('the calendar of Szczodre Gody (1044)', () => {
     assert.equal((await call('POST', '/api/cosmetics/buy', { cookie, body: { id: 'frame-szron' } })).data.error.code, 'owned');
   });
 
+  test('the set bought before the 24th window gives it: the Punkty Systemu paid come back with the window, from both shops', async () => {
+    const [frame, background, aura] = calendar.days[23].cosmetics;
+    const taken = Array.from({ length: 23 }, (_, index) => index + 1);
+    await (await db()).prepare("UPDATE characters SET system_points = 1000, winter = ? WHERE name = 'Kolędniczka'").bind(JSON.stringify({ period: '2026-12', taken })).run();
+    // The aura in the calendar's window at its whole price, the frame in the
+    // Sklep Systemu on the 24th, half the price.
+    assert.equal((await call('POST', '/api/winter/buy', { cookie, now: noon(15), body: { id: aura } })).status, 200);
+    assert.equal((await call('POST', '/api/cosmetics/buy', { cookie, now: noon(24), body: { id: frame } })).status, 200);
+    assert.equal((await row()).system_points, 1000 - 500 - 150);
+    // The window says so before it is opened.
+    assert.equal((await look(24)).refund, 650);
+    const answer = await take(24);
+    assert.equal(answer.status, 200, JSON.stringify(answer.data));
+    assert.equal(answer.data.reward.refund, 650);
+    assert.equal((await row()).system_points, 1000);
+    const stored = JSON.parse((await row()).winter);
+    assert.deepEqual([stored.taken.length, stored.refunded, stored.lookEarned], [24, { period: '2026-12', points: 650 }, true]);
+    assert.deepEqual(JSON.parse((await row()).cosmetics).owned, [aura, frame, background]);
+    // Once: the window is open, nothing waits any more.
+    assert.equal((await take(24)).data.error.code, 'winter_taken');
+    assert.equal((await look(24)).refund, 0);
+    assert.equal((await row()).system_points, 1000);
+  });
+
+  describe('the question of the set bought before 0.8.70 (3441 A)', () => {
+    const [frame, background, aura] = calendar.days[23].cosmetics;
+    const taken = Array.from({ length: 24 }, (_, index) => index + 1);
+    // The character as the migration left it: `points` back already.
+    const early = { period: '2026-12', early: true };
+    const set = async (refunded) =>
+      (await db())
+        .prepare("UPDATE characters SET system_points = 100, cosmetics = ?, winter = ? WHERE name = 'Kolędniczka'")
+        .bind(JSON.stringify({ owned: [aura, frame, background], frame }), JSON.stringify({ period: '2026-12', taken, lookEarned: true, off: ['snopek'], ...(refunded && { refunded }) }))
+        .run();
+    const asked = async (day) => (await call('GET', '/api/winter', { cookie, now: noon(day) })).data.refundQuestion;
+    const answer = (ids, day = 24) => call('POST', '/api/winter/refund', { cookie, now: noon(day), body: { ids } });
+    const kept = async () => {
+      const { system_points: points, winter, cosmetics } = await row();
+      return { points, winter: JSON.parse(winter), cosmetics: JSON.parse(cosmetics) };
+    };
+
+    test('asked with the names, the kinds and the whole prices, on the last day and after the calendar too; nobody else is', async () => {
+      const piece = (id, name, kind) => ({ id, price: calendar.sale.prices[id], name, kind });
+      const question = { items: [piece(frame, 'Szron', 'frame'), piece(background, 'Szczodre Gody', 'background')], back: [piece(aura, 'Śnieżyca', 'aura')] };
+      await set({ ...early, points: 500 });
+      assert.deepEqual(await asked(24), question);
+      // The calendar's days are over, the question still waits.
+      const later = await call('GET', '/api/winter', { cookie, now: noon(40) });
+      assert.deepEqual(later.data, { winter: null, refundQuestion: question });
+      // A character that got its points with the window, and one with no calendar at all.
+      await set({ period: '2026-12', points: 500 });
+      assert.equal(await asked(24), null);
+      await set(null);
+      assert.equal(await asked(24), null);
+      assert.deepEqual([(await answer([])).data.error.code, (await answer([frame])).data.error.code, (await kept()).points], ['refund_closed', 'refund_closed', 100]);
+    });
+
+    test('the pieces ticked bring their whole price, once and for good, kept with what was ticked; none ticked, nothing', async () => {
+      await set({ ...early, points: 500 });
+      const before = await kept();
+      const got = await answer([frame]);
+      assert.equal(got.status, 200, JSON.stringify(got.data));
+      assert.deepEqual([got.data.refund, got.data.character.systemPoints], [300, 400]);
+      const after = { ...before, points: 400, winter: { ...before.winter, refunded: { period: '2026-12', points: 800, answered: [frame] } } };
+      assert.deepEqual(await kept(), after);
+      // Never asked again, and the piece left out brings nothing any more.
+      assert.equal(await asked(24), null);
+      const again = await answer([background]);
+      assert.deepEqual([again.status, again.data.error.code, again.data.error.message], [409, 'refund_closed', 'Odpowiedź jest już zapisana.']);
+      assert.deepEqual(await kept(), after);
+      // Nothing was bought: an answer too, months later as well.
+      await set({ ...early, points: 0 });
+      const none = await answer([], 200);
+      assert.deepEqual([none.status, none.data.refund, (await kept()).points, (await kept()).winter.refunded], [200, 0, 100, { period: '2026-12', points: 0, answered: [] }]);
+      assert.equal(await asked(200), null);
+    });
+
+    test('two answers at once count once: the one that came first; a piece already back, one from outside the set and no list bring nothing', async () => {
+      await set({ ...early, points: 500 });
+      const before = await kept();
+      for (const ids of [[aura], [frame, aura], ['frame-gold'], [frame, 7], frame, null, undefined]) {
+        const refused = await answer(ids);
+        assert.deepEqual([refused.status, refused.data.error.code, refused.data.error.message], [400, 'refund_unknown', 'Za to nie ma zwrotu.'], JSON.stringify(ids));
+      }
+      assert.deepEqual(await kept(), before);
+      // The other answer comes between this one's read and its write.
+      let first = null;
+      const racing = meanwhile(await db(), /^UPDATE characters SET system_points = system_points \+/, async () => {
+        first = await answer([background]);
+      });
+      await assert.rejects(answerWinterRefund({ request: posted('/api/winter/refund', cookie, { ids: [frame, background] }), env: { DB: racing }, now: noon(24) }), { status: 409, code: 'character_changed' });
+      assert.deepEqual([racing.done, first.status, first.data.refund], [true, 200, 150]);
+      assert.deepEqual(await kept(), { ...before, points: 250, winter: { ...before.winter, refunded: { period: '2026-12', points: 650, answered: [background] } } });
+    });
+  });
+
   test('a day missed: the 24th gives its packs without the set, which the window sells from the 12th to the 24th', async () => {
     const buy = (day, id) => call('POST', '/api/winter/buy', { cookie, now: noon(day), body: { id } });
     await (await db()).prepare("UPDATE characters SET system_points = 900 WHERE name = 'Kolędniczka'").run();
@@ -415,6 +610,7 @@ describe('the calendar of Szczodre Gody (1044)', () => {
     const last = await take(24);
     assert.equal(last.status, 200, JSON.stringify(last.data));
     assert.equal((await row()).card_packs - before.card_packs, 2);
+    assert.deepEqual([last.data.reward.refund, (await row()).system_points], [0, before.system_points]);
     assert.deepEqual(JSON.parse((await row()).cosmetics).owned.sort(), ['aura-sniezyca', 'frame-szron']);
     // After the calendar, nothing more to buy.
     assert.equal((await buy(25, 'bg-szczodre')).data.error.code, 'sale_closed');

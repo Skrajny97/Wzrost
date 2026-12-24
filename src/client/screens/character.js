@@ -6,7 +6,9 @@
 import { coreSlotArt, herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, resourceArt, scrollArt } from '../art.js';
 import { bonusList } from '../bonuses.js';
 import { achievementsDot, checkAchievements, showAchievements } from '../achievements.js';
+import { bindingNote, sureToBind } from '../binding.js';
 import { keepCharacterOrder, orderedCharacters } from '../character-order.js';
+import { atHand, chestPieces, costUse, haveText, inChest, needAtHand, withChest } from '../chest-goods.js';
 import { chestPut } from '../chest-put.js';
 import { askMealSwap, mealSwapNote } from '../meal.js';
 import { openCompanionFor } from '../companions.js';
@@ -26,9 +28,10 @@ import { buildLocked, buildLockedText, call, costShortfall, isUnlocked, serverNo
 import { scrapperSheet } from '../scrapper.js';
 import { slideInRow } from '../slide-row.js';
 import { itemTip, setTipRenderer } from '../item-tip.js';
-import { afterSheet, closeSheet, confirmAction, openSheet, pageHeading, systemLink, systemPanel, toast, withButton } from '../ui.js';
+import { afterSheet, closeSheet, confirmAction, openSheet, pageHeading, systemLink, systemPanel, toast, wayRow, withButton } from '../ui.js';
 import { bust } from './select.js';
-import { bagListing, wearersFrame } from './market.js';
+import { bagListing } from '../market-sell.js';
+import { wearersFrame } from './market.js';
 import { transmutePart } from '../transmute.js';
 
 // The words of these tables are written in Polish and shown in the page's
@@ -247,12 +250,15 @@ function companionGains(item, { busy }) {
         fill(box);
       }
     };
-    const put = (event) =>
-      withButton(event.currentTarget, async () => {
+    const put = async (event) => {
+      const button = event.currentTarget;
+      if (!(await sureToBind(item))) return itemSheet(item, { equipped: false });
+      return withButton(button, async () => {
         await call('POST', '/api/settlement/equip', { companionId: companion.id, itemId: item.id });
         closeSheet();
         toast(t('{name} nosi teraz: {item}.', { name: companion.name, item: item.name }));
       });
+    };
     const actions = h(
       'div',
       { class: 'sheet-actions' },
@@ -336,6 +342,8 @@ export function findMark(item) {
 // while the page is open.
 let bagTab = 'items';
 
+// The kind of goods in the Skrzynia Konta (chest-goods.js) of each pocket.
+const POCKET_GOODS = { materials: 'material', parts: 'part', herbs: 'herb', potions: 'potion', minerals: 'mineral', pantry: 'pantry' };
 // How the bag's items and materials are sorted (the author: "dodaj tez
 // jakas opcje sortowania w plecaku"), each tab its own choice, kept on the
 // device: in the order the game gives them (items the newest first,
@@ -796,9 +804,35 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       bagActions(bag),
       h('div', { class: 'bag-pockets', role: 'group', 'aria-label': t('Zawartość plecaka') }, pockets.map(pocket)),
       h('p', { class: 'bag-pocket-caption', text: pockets.find(([id]) => id === shown)?.[1] ?? '' }),
-      (grids[shown] ?? grids.items)(),
+      POCKET_GOODS[shown] ? withChest([POCKET_GOODS[shown]], () => h('div', { class: 'bag-pocket-body' }, elsewhere(shown), grids[shown]())) : (grids[shown] ?? grids.items)(),
     );
   }
+
+  // What of the pocket shown lies elsewhere: in the Skrzynia Konta, whose
+  // goods the workshops count as at hand (chest-goods.js), and the materials
+  // waiting on the Stół rozbiórki. Without it a pocket whose goods were used
+  // up or ordered looked robbed, while the workshop still had them (a
+  // player's report, 23.12.2026: „znikły mi z podglądu, a w warsztacie dalej
+  // mam do przeróbki”).
+  function elsewhere(id) {
+    const chest = chestPieces(POCKET_GOODS[id]);
+    const waiting = waitingPieces(id);
+    const table = state.character.camp.buildings.find((building) => building.crafts);
+    if (chest === 0 && waiting === 0) return null;
+    return h(
+      'div',
+      { class: 'bag-elsewhere' },
+      waiting > 0 && wayRow(table ? `#/oboz/${table.id}` : '#/oboz', t('W kolejce Stołu rozbiórki: {count} szt.', { count: formatNumber(waiting) })),
+      chest > 0 && wayRow('#/oboz/skrzynia-konta', t('W Skrzyni Konta: {count} szt.', { count: formatNumber(chest) })),
+    );
+  }
+
+  // The materials on the Stół rozbiórki, for their pocket alone.
+  const waitingPieces = (id) => (id === 'materials' ? state.character.crafting.queue.filter((order) => order.kind === 'material').reduce((sum, order) => sum + order.count, 0) : 0);
+
+  // An empty pocket: where its goods come from (`hint`), or only that it is
+  // empty when the character has them elsewhere, as said right over it.
+  const emptyPocket = (id, hint) => h('p', { class: 'muted', text: chestPieces(POCKET_GOODS[id]) + waitingPieces(id) > 0 ? t('Ta kieszeń plecaka jest pusta.') : hint });
 
   // How full the bag is, a bar beside its title; red once full.
   function bagMeter(used, capacity) {
@@ -992,7 +1026,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
 
   // The parts for the Warsztat, a slot for each, outside the bag's room too.
   function partsGrid(parts) {
-    if (parts.length === 0) return h('p', { class: 'muted', text: t('Nie masz jeszcze części. Stół rozbiórki robi je z materiałów i rozebranych przedmiotów.') });
+    if (parts.length === 0) return emptyPocket('parts', t('Nie masz jeszcze części. Stół rozbiórki robi je z materiałów i rozebranych przedmiotów.'));
     return [
       h('p', { class: 'bag-note', text: t('Części nie zajmują miejsca w plecaku.') }),
       h(
@@ -1050,7 +1084,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       // that take them.
       (toChest || state.character.market) && pieces.node,
       // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
-      bagListing({ kind: 'part', key: part.id, name: part.name, count: part.count }, () => count),
+      bagListing({ kind: 'part', key: part.id, name: part.name, rarity: part.rarity, count: part.count }, () => count),
       toChest?.node,
     );
   }
@@ -1058,7 +1092,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
   // The gems and ores of Górnictwo, a slot for each, outside the bag's room
   // too, framed in their rarity's colour.
   function mineralsGrid(minerals) {
-    if (minerals.length === 0) return h('p', { class: 'muted', text: t('Nie masz jeszcze kamieni ani kruszców. Wydobędziesz je w Górnictwie.') });
+    if (minerals.length === 0) return emptyPocket('minerals', t('Nie masz jeszcze kamieni ani kruszców. Wydobędziesz je w Górnictwie.'));
     return [
       h('p', { class: 'bag-note', text: t('Kamienie i kruszce nie zajmują miejsca w plecaku.') }),
       h(
@@ -1139,7 +1173,9 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     const kind = mineral.kind === 'gem' ? t('Kamień szlachetny · {rarity}', { rarity: mineral.rarityName }) : t('Kruszec');
     const meta = h('p', { class: 'item-meta', text: t('{kind} · {count} szt.', { kind, count: formatNumber(mineral.count) }) });
     const use =
-      mineral.kind === 'gem'
+      mineral.setOnly
+        ? t('Oprawiony w przedmiot podnosi o {percent}% każdą jego wartość. Biżuterii z niego nie zrobisz.', { percent: formatNumber(Math.round(mineral.bonus * 100)) })
+        : mineral.kind === 'gem'
         ? t('Daje biżuterii rzadkość: {rarity}. Oprawiony w przedmiot podnosi wszystkie jego liczby o {percent}%.', {
             rarity: mineral.rarityName,
             percent: formatNumber(Math.round(mineral.bonus * 100)),
@@ -1158,7 +1194,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       pieces.node,
       jeweller && h('a', { class: 'button button--world', href: '#/profesje/jubilerstwo', onClick: closeSheet, text: t('Do Szlifierni') }),
       // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
-      bagListing({ kind: 'mineral', key: mineral.id, name: mineral.name, count: mineral.count, scrap: mineral.price }, () => count),
+      bagListing({ kind: 'mineral', key: mineral.id, name: mineral.name, rarity: mineral.rarity, count: mineral.count, scrap: mineral.price }, () => count),
       toChest?.node,
       h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', onClick: discard, text: t('Wyrzuć') }), sell),
       // The przemiana of this gem into the next one (913 B), under selling.
@@ -1177,7 +1213,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     // The meal at work (cooking.js), with the time of explorations it still works for.
     const meal = state.character.meal;
     const mealNote = meal && h('p', { class: 'bag-note cook-bonus', text: t('Posiłek: {dish}, {bonus}. Jeszcze {time} wypraw.', { dish: meal.name, bonus: meal.bonus, time: formatMinutes(meal.left) }) });
-    if (pantry.length === 0) return [mealNote, h('p', { class: 'muted', text: t('Spiżarnia jest pusta. Ryby złowisz w Rybołówstwie, a plony zbierzesz w Rolnictwie.') })];
+    if (pantry.length === 0) return [mealNote, emptyPocket('pantry', t('Spiżarnia jest pusta. Ryby złowisz w Rybołówstwie, a plony zbierzesz w Rolnictwie.'))];
     const tile = (good) =>
       h(
         'li',
@@ -1321,7 +1357,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
           ? state.character.professions?.farming && h('a', { class: 'button button--world', href: '#/profesje/rolnictwo', onClick: closeSheet, text: t('Do Rolnictwa') })
           : state.character.professions?.fishing && h('a', { class: 'button button--world', href: '#/profesje/rybolowstwo', onClick: closeSheet, text: t('Do Rybołówstwa') }),
       // The Targowisko's "Wystaw" from here (bagListing), the pieces chosen above to start with.
-      bagListing({ kind: 'pantry', key: good.id, name: good.name, count: good.count, scrap: good.price }, () => count),
+      bagListing({ kind: 'pantry', key: good.id, name: good.name, group: good.group, count: good.count, scrap: good.price }, () => count),
       toChest?.node,
       h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', onClick: discard, text: t('Wyrzuć') }), sell),
     );
@@ -1329,7 +1365,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
 
   // The materials from beaten creatures, a slot for each stack, outside the bag's room.
   function materialsGrid(materials) {
-    if (materials.length === 0) return h('p', { class: 'muted', text: t(MATERIALS_HINT) });
+    if (materials.length === 0) return emptyPocket('materials', t(MATERIALS_HINT));
     return [
       h('p', { class: 'bag-note', text: t('Materiały nie zajmują miejsca w plecaku.') }),
       h(
@@ -1384,7 +1420,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
   // goods of the other tabs they take none of the bag's places (29.11.2026),
   // as the line over them says.
   function herbsGrid(herbs) {
-    if (herbs.length === 0) return h('p', { class: 'muted', text: t('Nie masz jeszcze ziół. Zbierzesz je w Zielarstwie.') });
+    if (herbs.length === 0) return emptyPocket('herbs', t('Nie masz jeszcze ziół. Zbierzesz je w Zielarstwie.'));
     return [
       h('p', { class: 'bag-note', text: t('Zioła nie zajmują miejsca w plecaku.') }),
       h('ul', { class: 'bag-grid' }, stackTiles('herbs', herbs)),
@@ -1395,7 +1431,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
   // tab since 15.12.2026, #337): like the herbs they take none of the bag's
   // places, as the line over them says.
   function potionsGrid(potions) {
-    if (potions.length === 0) return h('p', { class: 'muted', text: t('Nie masz jeszcze mikstur. Uwarzysz je w Alchemii.') });
+    if (potions.length === 0) return emptyPocket('potions', t('Nie masz jeszcze mikstur. Uwarzysz je w Alchemii.'));
     return [
       h('p', { class: 'bag-note', text: t('Mikstury nie zajmują miejsca w plecaku.') }),
       h('ul', { class: 'bag-grid' }, stackTiles('potions', potions)),
@@ -1571,7 +1607,7 @@ export const classFits = (item, character) =>
 // Where items taken off went when a saved set of the Zbrojownia keeps them:
 // back onto its racks, not into the bag (`racked` of the answer, inventory.js;
 // #444, 17.12.2026: a player looked everywhere for such an item).
-const rackedText = (racked) =>
+export const rackedText = (racked) =>
   racked.length === 1
     ? t('„{item}” należy do zapisanego zestawu, więc wisi teraz na stojaku w Zbrojowni, a nie w plecaku.', { item: racked[0].name })
     : t('Rzeczy z zapisanych zestawów wróciły na stojaki w Zbrojowni, a nie do plecaka: {items}.', { items: racked.map((one) => one.name).join(', ') });
@@ -1599,12 +1635,15 @@ function slotSheet(slot) {
   const wearable = bestFirst(fitting.filter((item) => !item.equipBlock));
   const later = bestFirst(fitting.filter((item) => item.equipBlock));
   const card = worn && itemCard(worn, { equipped: true, preview: false, reopen: () => reopenSlot(slot) });
-  const put = (item) => (event) =>
-    withButton(event.currentTarget, async () => {
+  const put = (item) => async (event) => {
+    const button = event.currentTarget;
+    if (!(await sureToBind(item))) return slotSheet(slot);
+    return withButton(button, async () => {
       const { racked } = await call('POST', `/api/items/${item.id}/equip`);
       closeSheet();
       if (racked) toast(rackedText(racked));
     });
+  };
   // In the simplified mode each with its Moc in place of its numbers, and
   // unfolded the Moc's card over the comparison, which waits under
   // "Szczegóły" (1690 A).
@@ -1721,6 +1760,7 @@ async function bestSheet() {
         ? t('Zdjęte przedmioty trafią do plecaka, a te z zapisanych zestawów na stojaki w Zbrojowni.')
         : t('Zdjęte przedmioty trafią do plecaka.'),
     }),
+    bindingNote(picks.map((pick) => pick.item)),
     h(
       'div',
       { class: 'sheet-actions' },
@@ -1747,7 +1787,9 @@ function reopenItem(id) {
 // tego opcja dodawania do ulubionych, by przypadkiem nie rozebrać czegoś na
 // później"): a favourite is not taken apart on the Stół rozbiórki nor sold
 // to the scrapper, by hand, by the handful or when the bag overflows
-// (src/server/favorites.js). `reopen` shows the card again after a change.
+// (src/server/favorites.js). A small button with a gold star: the grey pill was
+// easy to miss (a player through the author, 23.12.2026), but not as wide as
+// „Ulepsz” (the author: „bardziej widoczne, tylko bez przesady”). `reopen` shows the card again after a change.
 function favoriteToggle(item, reopen) {
   const on = Boolean(item.favorite);
   return h(
@@ -1757,16 +1799,16 @@ function favoriteToggle(item, reopen) {
       'button',
       {
         type: 'button',
-        class: 'favorite-toggle',
-        'aria-pressed': String(on),
+        class: `button button--world button--small favorite-toggle${on ? ' favorite-toggle--on' : ''}`,
+        'aria-label': on ? t('Ulubiony, usuń z ulubionych') : null,
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
             await call('POST', `/api/items/${item.id}/favorite`, { favorite: !on });
             reopen();
           }),
       },
-      icon('star', { size: 18 }),
-      h('span', { text: t('Ulubiony') }),
+      icon('star', { size: 20 }),
+      h('span', { text: on ? t('Ulubiony') : t('Dodaj do ulubionych') }),
     ),
     on && h('p', { class: 'muted favorite-note', text: t('Z gwiazdką nie trafi na Stół rozbiórki ani do złomiarza, także gdy plecak się przepełni.') }),
   );
@@ -1804,12 +1846,15 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
   const early = usable && item.classLevel !== null && character.classLevel < item.classLevel;
   const high = usable && !equipped && levelLocked(item, character);
   const worn = equipped ? null : character.equipment[item.slot];
-  const act = (path) => async (event) =>
-    withButton(event.currentTarget, async () => {
+  const act = (path) => async (event) => {
+    const button = event.currentTarget;
+    if (path === 'equip' && !(await sureToBind(item))) return itemSheet(item, { equipped: false, anvil, chest });
+    return withButton(button, async () => {
       const { racked } = await call('POST', `/api/items/${item.id}/${path}`);
       closeSheet();
       if (racked) toast(rackedText(racked));
     });
+  };
 
   const discard = async (event) => {
     if (item.favorite) return refuseFavorite('discard');
@@ -1985,7 +2030,7 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
       // (bagListing in market.js; a player's proposal, 27.11.2026): only an
       // item in the bag, not one worn or a report's copy, nor one bound to
       // the account (#418, #453).
-      !equipped && inBag(item) && !item.bound && bagListing({ kind: 'item', itemId: item.id, name: itemTitle(item), count: 1, scrap: item.price }),
+      !equipped && inBag(item) && !item.bound && bagListing({ kind: 'item', item, itemId: item.id, name: itemTitle(item), count: 1, scrap: item.price }),
       toChest,
       // An item of a saved set comes off onto the Zbrojownia's rack, not
       // into the bag (#444): so it says before „Zdejmij”, and an item that
@@ -1997,15 +2042,6 @@ function itemCard(item, { equipped, anvil = false, chest = true, preview: withPr
         !high &&
         worn?.inSet &&
         h('p', { class: 'muted', text: t('„{item}” należy do zapisanego zestawu: po zamianie wróci na stojak w Zbrojowni, a nie do plecaka.', { item: worn.name }) }),
-      // Put on, an item binds to the account (#418, #453): so it says
-      // before „Załóż”, of one the character can wear now.
-      !equipped &&
-        inBag(item) &&
-        !item.bound &&
-        usable &&
-        !early &&
-        !high &&
-        h('p', { class: 'muted', text: t('Po założeniu przypisze się do konta: nie trafi już do Wymiany, na Targowisko ani do Skrzyni Gildii.') }),
       h(
         'div',
         { class: 'sheet-actions' },
@@ -2110,6 +2146,44 @@ function patternsByPlace(patterns) {
 // apart (salvage.minerals), as words: "Złoty kruszec ×8, Ametyst ×1".
 const mineralsLine = (minerals) => (minerals ?? []).map((one) => `${one.name} ×${formatNumber(one.count)}`).join(', ');
 
+// The parts an item gives, as words: the sure ones, with a chance of one
+// more for an item that came out rarer than it was ordered, or for a small
+// one of those the chance alone and what comes when it fails.
+function partsWords({ part, parts, chance }) {
+  if (!chance) return `${part} ×${formatNumber(parts)}`;
+  const percent = formatNumber(chance.percent);
+  if (!chance.otherwise) return t('{part} ×{count} i {percent}% szans na jeszcze 1', { part, count: formatNumber(parts), percent });
+  return t('{percent}% szans na: {part} ×1, a gdy się nie uda: {other} ×{count}', { percent, part, other: chance.otherwise.part, count: formatNumber(chance.otherwise.parts) });
+}
+
+// The chances of the gems of some jewellery, as words: "50% szans na:
+// Szafir, Rubin ×2"; empty without any.
+function gemsWords(salvages) {
+  const names = new Map();
+  for (const { gem } of salvages) if (gem) names.set(gem.name, { percent: gem.percent, count: (names.get(gem.name)?.count ?? 0) + 1 });
+  if (names.size === 0) return '';
+  return t('{percent}% szans na: {gems}.', {
+    percent: formatNumber([...names.values()][0].percent),
+    gems: [...names].map(([name, { count }]) => (count > 1 ? `${name} ×${formatNumber(count)}` : name)).join(', '),
+  });
+}
+
+// What falls or not of several items taken apart, as words: the parts of
+// small ones that came out rarer than they were ordered, whether others give
+// one more, and jewellery's gems; empty when all is sure.
+export function chancesWords(items) {
+  const found = items.filter((item) => item.salvage);
+  const small = found.filter(({ salvage }) => salvage.chance?.otherwise);
+  const more = found.some(({ salvage }) => salvage.chance && !salvage.chance.otherwise);
+  return [
+    ...small.map((item) => `${itemTitle(item)}: ${partsWords(item.salvage)}.`),
+    more && t('Przedmioty rzadsze, niż je zamówiono, mogą dać o 1 część więcej.'),
+    gemsWords(found.map((item) => item.salvage)),
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
 // What the Stół rozbiórki took from "Rozbierz kilka" (the bag's, or the
 // Przechowalnia's in the Warsztat and the Szlifiernia): the items, the
 // parts and when they are ready, the gems and ores for Jubilerstwo, the
@@ -2145,13 +2219,9 @@ function salvageSection(item, busy) {
     const sure = await confirmAction({
       title: t('Rozebrać przedmiot?'),
       text: [
-        t('{item} zniknie, a stół zrobi z niego: {part} ×{count}, w {time}.', {
-          item: itemTitle(item),
-          part: salvage.part,
-          count: salvage.parts,
-          time: formatMinutes(salvage.minutes),
-        }),
+        t('{item} zniknie, a stół zrobi z niego w {time}: {parts}.', { item: itemTitle(item), parts: partsWords(salvage), time: formatMinutes(salvage.minutes) }),
         salvage.minerals && t('Od razu dostaniesz do Jubilerstwa: {minerals}.', { minerals: mineralsLine(salvage.minerals) }),
+        gemsWords([salvage]),
         salvage.pattern && t('System odsłoni Ci wzór {at}: {pattern}.', { at: salvage.patternAt, pattern: salvage.pattern }),
         gemFallsText(item),
       ]
@@ -2184,11 +2254,11 @@ function salvageSection(item, busy) {
       'p',
       { class: 'anvil-step' },
       `${t('Rozbiórka:')} `,
-      h('span', { class: 'item-name', vars: { '--rarity': salvage.color }, text: `${salvage.part} ×${salvage.parts}` }),
+      h('span', { class: 'item-name', vars: { '--rarity': salvage.color }, text: partsWords(salvage) }),
       salvage.minutes !== null ? ` · ${formatMinutes(salvage.minutes)}` : '',
     ),
-    salvage.rarer && h('p', { class: 'muted', text: t('Ten przedmiot wyszedł z Warsztatu rzadszy, niż go zamówiono. Rozbiórka oddaje połowę części, które na niego zużyto.') }),
-    salvage.minerals && h('p', { class: 'anvil-step', text: t('Do Jubilerstwa od razu: {minerals}', { minerals: mineralsLine(salvage.minerals) }) }),
+    salvage.rate && h('p', { class: 'muted', text: t('Rozebrany przedmiot daje części swojej rzadkości. Ten jest rzadszy, niż go zamówiono: dostaniesz 1 część za każde {rate}, które na niego poszły.', { rate: formatNumber(salvage.rate) }) }),
+    salvage.minerals && h('p', { class: 'anvil-step', text: [t('Do Jubilerstwa od razu: {minerals}.', { minerals: mineralsLine(salvage.minerals) }), gemsWords([salvage])].filter(Boolean).join(' ') }),
     !built && h('p', { class: 'muted', text: t('Zbuduj w obozie Stół rozbiórki, żeby rozbierać przedmioty na części.') }),
     needs && h('p', { class: 'muted', text: t('Ta rzadkość wymaga Stołu rozbiórki na poziomie {level}.', { level: needs }) }),
     salvage.pattern && h('p', { class: 'system-hint', text: t('Rozbiórka odsłoni wzór {at}: {pattern}.', { at: salvage.patternAt, pattern: salvage.pattern }) }),
@@ -2226,9 +2296,11 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
   // The parts the items make, by kind: [name, { color, count }].
   const partsOf = (items) => {
     const parts = new Map();
-    for (const { salvage } of items) parts.set(salvage.part, { color: salvage.color, count: (parts.get(salvage.part)?.count ?? 0) + salvage.parts });
+    for (const { salvage } of items) if (salvage.parts > 0) parts.set(salvage.part, { color: salvage.color, count: (parts.get(salvage.part)?.count ?? 0) + salvage.parts });
     return [...parts];
   };
+  // Every kind of part they may make, each an order of its own.
+  const kindsOf = (items) => new Set(items.flatMap(({ salvage }) => [salvage.part, ...(salvage.chance?.otherwise ? [salvage.chance.otherwise.part] : [])])).size;
   const minutesOf = (items) => items.reduce((sum, item) => sum + item.salvage.minutes, 0);
   // Jewellery's gem and ore, added up by mineral.
   const mineralsOf = (items) => {
@@ -2260,21 +2332,23 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
       items.length === 0
         ? t('Nic jeszcze nie zaznaczono.')
         : [
-            `${t('Zaznaczone: {count}. Stół zrobi z nich:', { count: formatNumber(items.length) })} `,
+            parts.length > 0 ? `${t('Zaznaczone: {count}. Stół zrobi z nich:', { count: formatNumber(items.length) })} ` : t('Zaznaczone: {count}', { count: formatNumber(items.length) }),
             parts.map(([part, { color, count }], index) => [
               index > 0 && ', ',
               h('span', { class: 'item-name', vars: { '--rarity': color }, text: `${part} ×${formatNumber(count)}` }),
             ]),
             t(', w {time}.', { time: formatMinutes(minutesOf(items)) }),
             mineralsOf(items).length > 0 && ` ${t('Do Jubilerstwa od razu: {minerals}.', { minerals: mineralsLine(mineralsOf(items)) })}`,
+            chancesWords(items) && ` ${chancesWords(items)}`,
           ],
     );
-    const tooMany = parts.length > room;
+    const kinds = kindsOf(items);
+    const tooMany = kinds > room;
     roomNote.hidden = !tooMany;
     roomNote.textContent =
       room === 0
         ? t('Kolejka stołu jest pełna. Poczekaj, aż skończy się pierwsze zlecenie.')
-        : t('Każda rzadkość części to osobne zlecenie stołu. Zaznaczone potrzebują ich: {count}, a wolne miejsca w kolejce: {room}.', { count: parts.length, room });
+        : t('Każda rzadkość części to osobne zlecenie stołu. Zaznaczone potrzebują ich: {count}, a wolne miejsca w kolejce: {room}.', { count: kinds, room });
     takeApart.textContent = items.length > 0 ? t('Rozbierz ({count})', { count: formatNumber(items.length) }) : t('Rozbierz');
     takeApart.disabled = items.length === 0 || tooMany;
     markAll.textContent = allMarked() ? t('Odznacz wszystko') : t('Zaznacz wszystko ({count})', { count: formatNumber(markable.length) });
@@ -2298,7 +2372,7 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
           item.rarityName,
           item.slotName,
           t('poziom {level}', { level: item.level }),
-          t('daje: {what}', { what: `${item.salvage.part} ×${item.salvage.parts}${item.salvage.minerals ? `, ${mineralsLine(item.salvage.minerals)}` : ''}` }),
+          t('daje: {what}', { what: [partsWords(item.salvage), mineralsLine(item.salvage.minerals), gemsWords([item.salvage])].filter(Boolean).join(', ') }),
           favorite && t('ulubiony'),
           companionWords(item),
         ]
@@ -2429,12 +2503,14 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
         t('{items} {vanish} z plecaka, a stół zrobi z nich: {parts}, w {time}.', {
           items: countOf(items.length, 'przedmiot', 'przedmioty', 'przedmiotów'),
           vanish: plural(items.length, 'zniknie', 'znikną', 'zniknie'),
-          parts: partsOf(items)
-            .map(([part, { count }]) => `${part} ×${formatNumber(count)}`)
-            .join(', '),
+          parts:
+            partsOf(items)
+              .map(([part, { count }]) => `${part} ×${formatNumber(count)}`)
+              .join(', ') || t('części'),
           time: formatMinutes(minutesOf(items)),
         }),
         mineralsOf(items).length > 0 && t('Od razu dostaniesz do Jubilerstwa: {minerals}.', { minerals: mineralsLine(mineralsOf(items)) }),
+        chancesWords(items),
         upgraded > 0 && t('Ulepszone wśród nich: {count}.', { count: formatNumber(upgraded) }),
         gems.length > 0 && t('Kamienie z nich wypadną i wrócą do Twoich minerałów: {gems}.', { gems: gems.join(', ') }),
         ...patterns.map(([at, names]) => t('System odsłoni Ci {patterns} {at}: {names}.', { patterns: plural(names.length, 'wzór', 'wzory', 'wzory'), at, names: names.join(', ') })),
@@ -2543,14 +2619,9 @@ export function enchanterLink(item, { id = item.id, away = false } = {}) {
     h('p', { class: 'compare-title', text: t('Zaklinaczka') }),
     h('p', { class: 'system-hint', text: hint }),
     !away &&
-      h('a', {
-        class: 'link-button',
-        href: '#/osada/enchanter',
-        onClick: () => {
-          state.enchantItem = id;
-          closeSheet();
-        },
-        text: reforge || imbue ? t('Zaklnij u Zaklinaczki') : starWords('cardButton'),
+      wayRow('#/osada/enchanter', reforge || imbue ? t('Zaklnij u Zaklinaczki') : starWords('cardButton'), () => {
+        state.enchantItem = id;
+        closeSheet();
       }),
   );
 }
@@ -2579,8 +2650,13 @@ const anvilPower = ({ item, change }) =>
 // card after it: by default those of the character's own item; a
 // companion's item has its own (companions.js).
 export function anvilSection(item, busy, open = false, { send = (choices) => call('POST', `/api/items/${item.id}/upgrade`, choices), reopen = reopenOwned } = {}) {
+  if (!item.anvil) return null;
+  // The Skrzynia Konta's goods pay too (chest-goods.js).
+  return withChest(['resource', 'material', 'scroll'], () => anvilPart(item, busy, open, { send, reopen }));
+}
+
+function anvilPart(item, busy, open, { send, reopen }) {
   const anvil = item.anvil;
-  if (!anvil) return null;
   const title = h('p', { class: 'compare-title', text: t('Kowadło') });
   if (anvil.level >= anvil.max) {
     return h('div', { class: 'compare anvil' }, title, h('p', { class: 'muted', text: t('Przedmiot ma najwyższe ulepszenie: +{max}.', { max: anvil.max }) }));
@@ -2591,17 +2667,19 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
       anvil.cap === 0
         ? t('Zbuduj Kowadło w obozie, żeby ulepszać przedmioty.')
         : t('Kowadło na poziomie {level} ulepsza do +{level}. Rozbuduj je w obozie, żeby iść wyżej.', { level: anvil.cap });
-    return h('div', { class: 'compare anvil' }, title, h('p', { class: 'system-hint', text: hint }), h('a', { class: 'link-button', href: '#/oboz/anvil', onClick: closeSheet, text: t('Przejdź do Kowadła') }));
+    return h('div', { class: 'compare anvil' }, title, h('p', { class: 'system-hint', text: hint }), wayRow('#/oboz/anvil', t('Przejdź do Kowadła'), closeSheet));
   }
-  const have = Object.fromEntries(walletEntries().map((entry) => [entry.id, entry]));
+  const mine = atHand(state.character);
+  const have = Object.fromEntries(walletEntries(mine).map((entry) => [entry.id, entry]));
   const short = Object.entries(next.cost).some(([resource, amount]) => (have[resource]?.amount ?? 0) < amount);
   // From +5 on materials of the item's rarity too (proposal 4: "Wyższe
   // ulepszenia biorą też materiał rzadkości przedmiotu"), since #295 the
   // one material of the rarity: the pieces held (`have`) and those the
   // server takes (`takes`, null while too few).
-  const need = next.materials;
+  const need = needAtHand(next.materials);
   const lacks = Boolean(need && !need.takes);
   const missing = short || lacks;
+  const fromChest = !missing && costUse(next.cost, need);
   const rarityName = need ? (state.content.rarities.find((rarity) => rarity.id === need.rarity)?.name ?? need.rarity) : '';
   const paid = need ? t('złoto, rudę i materiały') : t('złoto i rudę');
   const risk =
@@ -2629,10 +2707,10 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
   // utrwalenia only where a failure would take a level (the author's of
   // 4.11.2026); the boxes start empty, so a scroll goes only when the player
   // says so.
-  const scrolls = state.character.scrolls ?? 0;
+  const scrolls = (state.character.scrolls ?? 0) + inChest('scroll', 'ward-scroll');
   const ward =
     next.breakChance > 0 && scrolls > 0 ? h('input', { type: 'checkbox', class: 'avoid-rare-box', id: `ward-${item.id}`, 'aria-describedby': `ward-note-${item.id}` }) : null;
-  const steadyScrolls = state.character.steadyScrolls ?? 0;
+  const steadyScrolls = (state.character.steadyScrolls ?? 0) + inChest('scroll', 'steady-scroll');
   const steady =
     anvil.level > 0 && steadyScrolls > 0 ? h('input', { type: 'checkbox', class: 'avoid-rare-box', id: `steady-${item.id}`, 'aria-describedby': `steady-note-${item.id}` }) : null;
   const failed = (done) => {
@@ -2702,6 +2780,7 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
     ),
     // Which pieces go: the server's pick (481 B).
     need && !lacks && h('p', { class: 'muted', text: t('Ulepszenie weźmie: {pieces}.', { pieces: piecesText(need.takes) }) }),
+    fromChest && h('p', { class: 'muted', text: fromChest }),
     lacks && h('p', { class: 'system-hint', text: t('To ulepszenie bierze też {count} szt. materiałów tej samej rzadkości co przedmiot.', { count: formatNumber(need.count) }) }),
     // A material of the item's rarity, from the guild (346 A): what is
     // missing in all, of whichever material is asked for.
@@ -2713,7 +2792,7 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
         { class: 'avoid-rare', for: `ward-${item.id}` },
         ward,
         scrollArt('ward-scroll', 24),
-        h('span', { text: t('Użyj Zwoju ochronnego (masz {count})', { count: formatNumber(scrolls) }) }),
+        h('span', { text: t('Użyj Zwoju ochronnego (masz {count})', { count: haveText(scrolls, inChest('scroll', 'ward-scroll')) }) }),
       ),
     ward && h('p', { class: 'muted', id: `ward-note-${item.id}`, text: t('Zwój chroni przed rozpadem, ale nie przed spadkiem ulepszenia. Przepada przy tej próbie.') }),
     steady &&
@@ -2722,7 +2801,7 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
         { class: 'avoid-rare', for: `steady-${item.id}` },
         steady,
         scrollArt('steady-scroll', 24),
-        h('span', { text: t('Użyj Zwoju utrwalenia (masz {count})', { count: formatNumber(steadyScrolls) }) }),
+        h('span', { text: t('Użyj Zwoju utrwalenia (masz {count})', { count: haveText(steadyScrolls, inChest('scroll', 'steady-scroll')) }) }),
       ),
     steady && h('p', { class: 'muted', id: `steady-note-${item.id}`, text: t('Po nieudanej próbie przedmiot zostaje na swoim poziomie. Zwój przepada przy tej próbie.') }),
     next.breakChance > 0 && !ward && canGet && h('p', { class: 'system-hint', text: where(t('Zwój ochronny chroni przed rozpadem na Kowadle.'), state.character.professions?.workshop?.scroll) }),
@@ -2735,7 +2814,7 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
       class: 'button button--system',
       disabled: busy || missing,
       onClick: upgrade,
-      text: short ? t('Brakuje: {what}', { what: costShortfall(next.cost).join(', ') }) : missing ? t('Brakuje materiału') : t('Ulepsz do +{level}', { level: next.level }),
+      text: short ? t('Brakuje: {what}', { what: costShortfall(next.cost, mine).join(', ') }) : missing ? t('Brakuje materiału') : t('Ulepsz do +{level}', { level: next.level }),
     }),
   );
   if (open) return full;
@@ -2743,7 +2822,7 @@ export function anvilSection(item, busy, open = false, { send = (choices) => cal
   // "Niech Ulepsz jeśli chodzi o przedmiot nie otwiera się tylko pokazuje
   // czego brakuje jeśli nie da się ulepszyć").
   const lacking = [
-    ...costShortfall(next.cost),
+    ...costShortfall(next.cost, mine),
     lacks && t('{count} szt. materiałów ({rarity}): to ulepszenie bierze {need} szt.', { count: formatNumber(need.count - need.have), rarity: rarityName, need: formatNumber(need.count) }),
   ].filter(Boolean);
   const note = h('p', { class: 'region-warning', role: 'status', hidden: true });

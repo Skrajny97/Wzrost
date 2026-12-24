@@ -1002,18 +1002,22 @@ describe('companions through the API', () => {
     const row = await database.prepare('SELECT * FROM characters').first();
     assert.equal((await database.prepare('SELECT COUNT(*) AS count FROM items').first()).count, 0);
     const hero = { classId: row.class_id, level: row.level, xp: row.xp, classLevel: row.class_level, classXp: row.class_xp, points: JSON.parse(row.points), position: row.position, appearance: row.appearance, skills: JSON.parse(row.skills ?? '{}'), evolution: null, professions: {} };
-    const areaId = 'mossy-boulders';
     // A Trudna wyprawa: since the weaker creatures (24.11.2026) a plain
     // exploration there is of low threat with either bond.
     // As the server asks: up to the character's longest exploration (#335).
+    // With the elites avoided: this one without gear falls to the elite, met
+    // for sure since 22.12.2026, with either bond.
     const longest = longestHunt(hero.level, content);
-    const expected = (one) => {
+    const threatIn = (areaId, one) => {
       const samples = threatSamples({ character: hero, equipped: [], areaId, companions: [one], hard: true, longest }, content);
-      return estimateThreat({ character: hero, equipped: [], hp: samples.maxHp, areaId, longest }, content, samples);
+      return estimateThreat({ character: hero, equipped: [], areaId, longest, avoidRare: true }, content, samples);
     };
-    const options = async () => (await call('GET', `/api/hunts/options?area=${areaId}&hard=1`, { cookie })).data.areas[0].threat;
-    // The bond changes the threat of some lengths here.
-    assert.notDeepEqual(expected(close), expected(companion));
+    // The first place about its level where the bond changes the threat of
+    // some lengths (which one moves with the strength of the creatures).
+    const areaId = ['boar-thicket', 'mossy-boulders', 'glade-heart', 'spider-gully', 'lynx-ridge'].find((id) => JSON.stringify(threatIn(id, close)) !== JSON.stringify(threatIn(id, companion)));
+    assert.ok(areaId, 'a place where the bond counts');
+    const expected = (one) => threatIn(areaId, one);
+    const options = async () => (await call('GET', `/api/hunts/options?area=${areaId}&hard=1`, { cookie })).data.areas[0].threatAvoiding;
     await write(companion);
     assert.deepEqual(await options(), expected(companion));
     await write(close);

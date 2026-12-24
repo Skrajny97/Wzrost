@@ -12,22 +12,24 @@
 // character's bust, its companions' faces and names, what a win or a loss
 // would bring and "Walcz", with „Walcz {count} razy” beside it while two
 // fights or more are left today (#307); "Losuj innych". The
-// table: the rewards waiting for "Odbierz", the week's team table, the
-// rewards of the places and the season. The rules wait under "Jak to
-// działa?". The words are the data's (data/settlement.json, arena.teams.texts),
-// in the page's language; the panel's own few go through t().
+// table: the rewards waiting for "Odbierz", the week's team table of the
+// character's league, the rewards of the places in it and the season. The
+// rules wait under "Jak to działa?". The words are the data's
+// (data/settlement.json, arena.teams.texts), in the page's language; the
+// panel's own few go through t().
 //
 // The Arena's panel mounts this one at the first look at its page or its
 // table and keeps it while it lives, as the Karty's (card-arena.js).
 
 import { createArena } from './arena.js';
+import { leagueName } from './arena-league.js';
 import { companionFace, formShown, portraitFace } from './art.js';
 import { bulkSheet, repeated } from './bulk.js';
 import { h, icon } from './dom.js';
-import { dateTimeFormat, formatDecimal, formatNumber } from './format.js';
+import { dateTimeFormat, formatNumber } from './format.js';
 import { chestContents } from './guild-trials.js';
 import { t } from './i18n.js';
-import { nameButton, rewardsCard, say, signed, statusCard, tableCard, timeLeft, weekLabel } from './pvp-arena.js';
+import { nameButton, rewardsCard, say, signed, statusCard, tableCard, timeLeft, weekLabel, weakerThere } from './pvp-arena.js';
 import { call, serverNow } from './state.js';
 import { afterSheet, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
 import { bust } from './screens/select.js';
@@ -429,7 +431,7 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
       defencesCard(),
       rivalsPart(),
       howItWorks(null, [
-        say(texts.rules, { perDay: numbers.perDay, most: numbers.most, tempo: formatDecimal(numbers.tempo), moves: numbers.moves }),
+        say(texts.rules, { perDay: numbers.perDay, most: numbers.most, weaker: weakerThere(view), summonLess: numbers.summonLess, moves: numbers.moves }),
         say(texts.rerollRule, { rerolls: numbers.rerolls }),
         say(texts.ratingRules, { start: numbers.start, share: numbers.share }),
       ]),
@@ -442,7 +444,7 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
     return h(
       'section',
       { class: 'card stack pvp-arena-due' },
-      h('p', { text: say(texts.due, { place: reward.place, date: weekLabel(reward.week) }) }),
+      h('p', { text: reward.league ? say(texts.dueLeague, { place: reward.place, league: leagueName(texts, reward.league), date: weekLabel(reward.week) }) : say(texts.due, { place: reward.place, date: weekLabel(reward.week) }) }),
       chestContents({ gold: reward.gold, timePoints: 0, materials: [], systemPoints: reward.systemPoints, item: reward.item }, texts.rewards),
       h('button', {
         type: 'button',
@@ -471,7 +473,7 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
       tableCard(view),
       rewards,
       h('p', { class: 'muted pvp-arena-season', text: say(texts.season, { time: timeLeft(view.season.endsAt - serverNow()), share: numbers.share, start: numbers.start }) }),
-      howItWorks(null, texts.tableRules),
+      howItWorks(null, [texts.tableRules, ...texts.leagueRules]),
     ];
   }
 

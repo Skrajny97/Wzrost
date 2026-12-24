@@ -98,6 +98,31 @@ export function creatureMagicResist(monster, level, balance) {
   return Math.round(power * own + (power - 1) * kValue(level, balance));
 }
 
+// How much there is already, at a level, of what the first levels build up:
+// the speed a class without Zręczność has of its own and the mana of the
+// classes that live without Mądrość (`ownSpeed` and `levelMana` in
+// classes.json). Nothing at the 1st level, straight to all of it at
+// statRule.fullLevel.
+/**
+ * @param {number} level
+ * @param {Balance} balance
+ */
+export const levelShare = (level, balance) => clamp((level - 1) / Math.max(1, balance.statRule.fullLevel - 1), 0, 1);
+
+// A character's chance of a critical hit (and a companion's and an echo's)
+// goes by a curve of its own (balance.combat.critCurve, which playerCombatant
+// puts on it): up to `cap`, each next point losing its worth `slow` times
+// slower, so its Percepcja is felt to the end. A creature's goes by critCap.
+/**
+ * @param {{ critRating: number, critCurve?: { cap: number, slow: number } }} unit
+ * @param {number} opponentLevel
+ * @param {Balance} balance
+ */
+export function critChance({ critRating, critCurve }, opponentLevel, balance) {
+  if (!critCurve) return cappedChance(critRating, opponentLevel, balance.combat.critCap, balance);
+  return critRating > 0 ? (critCurve.cap * critRating) / (critRating + critCurve.slow * kValue(opponentLevel, balance)) : 0;
+}
+
 // Damage multiplier from the stat a weapon or attack uses. The bonus has the
 // same diminishing return against the attacker's own level, so damage grows
 // like HP with the level and fights last about as long at level 5 as at 500.
@@ -113,9 +138,9 @@ export function damageScale(stat, level, balance) {
 // The share of a character's blow base its main stat gives in place of its
 // weapon (balance.combat.statDamage; the author, 28.11.2026: „Chodzi o to by
 // broń mniej dawała, czyli obniżyć jej wpływ na obrażenia względem głównych
-// statystyk”): none up to fromLevel, so the start of the game stays as it
-// was, growing straight to `share` at fullLevel and `share` past it; none
-// without the rule.
+// statystyk”): growing straight from `fromLevel`, the first level of the game
+// (the 25th until 23.12.2026), to `share` at fullLevel and `share` past it;
+// none without the rule.
 /**
  * @param {number} level
  * @param {Balance} balance
@@ -152,30 +177,43 @@ export function speed(dexterity, level, balance) {
   return 1 + ((speedMax - 1) * dexterity) / (dexterity + speedKBase + speedKPerLevel * level);
 }
 
-// HP grows with Vitality and with each class level, by as much as the class
-// gives (perClassLevel in data/classes.json).
+// HP grows with the statistics, by what a point of each gives the class
+// (statGives), with each class level, by as much as the class gives
+// (perClassLevel in data/classes.json), and with the character's level
+// (`fromLevel`, levelHp).
 /**
- * @param {number} vitality
+ * @param {number} fromStats
  * @param {number} classLevel
  * @param {PerClassLevel} perClassLevel
  * @param {Balance} balance
+ * @param {number} [fromLevel]
  */
-export function maxHp(vitality, classLevel, perClassLevel, balance) {
-  const { hpBase, hpPerVitality } = balance.character;
-  return Math.round(hpBase + hpPerVitality * vitality + perClassLevel.hp * classLevel);
+export function maxHp(fromStats, classLevel, perClassLevel, balance, fromLevel = 0) {
+  return Math.round(balance.character.hpBase + fromStats + perClassLevel.hp * classLevel + fromLevel);
 }
 
-// Mana grows with Wisdom and, so that every class can use its skills, with
-// each class level, by as much as the class gives.
+// The HP a character has from its level alone, the same for every class and
+// as much for every level (balance.statRule.levelHp; built up over the first
+// ones, levelShare), times as much as its form gives and as each evolution
+// adds (formHpOf and evolvedLevelHp in stat-gives.js). The rest of its HP
+// comes from Witalność, and that differs by the class (statGives), as do the
+// HP of a class level.
 /**
- * @param {number} wisdom
+ * @param {number} level
+ * @param {Balance} balance
+ */
+export const levelHp = (level, balance) => levelShare(level, balance) * balance.statRule.levelHp * level;
+
+// Mana grows with the statistics (Mądrość) and, so that every class can use
+// its skills, with each class level, by as much as the class gives.
+/**
+ * @param {number} fromStats
  * @param {number} classLevel
  * @param {PerClassLevel} perClassLevel
  * @param {Balance} balance
  */
-export function maxMana(wisdom, classLevel, perClassLevel, balance) {
-  const { manaBase, manaPerWisdom } = balance.character;
-  return Math.round(manaBase + manaPerWisdom * wisdom + perClassLevel.mana * classLevel);
+export function maxMana(fromStats, classLevel, perClassLevel, balance) {
+  return Math.round(balance.character.manaBase + fromStats + perClassLevel.mana * classLevel);
 }
 
 // Mądrość strengthens the healing and mana potions (the author, 20.11.2026:

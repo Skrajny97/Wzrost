@@ -14,11 +14,13 @@
 // i18n.js); the buildings' own words come from the server in it.
 
 import { campIcon, goldArt, materialSprite, resourceArt } from '../art.js';
+import { boardFireworks } from '../board-fireworks.js';
 import { spiritPart, spiritSaleSheet } from '../builder-spirit.js';
 import { BOARD_WIDTH, PLOT_HEIGHT, PLOT_WIDTH, boardArt, boardHeight, buildingTier, campPlots, campTouchesArt, cornerstoneArt, plotArt, stretchY } from '../camp-art.js';
 import { campDecorationsPart } from '../camp-decorations.js';
+import { atHand, costUse, haveText, inChest, withChest } from '../chest-goods.js';
 import { craftTableSection, materialIcon, piecesPicker } from '../craft-table.js';
-import { fill, h, icon, setTimer } from '../dom.js';
+import { fill, growBar, h, icon, setTimer } from '../dom.js';
 import { countOf, dateTimeFormat, formatCountdown, formatMinutes, formatNumber, timeFormat } from '../format.js';
 import { fxCampStore } from '../game-fx.js';
 import { glideIntoSight } from '../fx-kit.js';
@@ -39,6 +41,7 @@ import { itemOrder, itemSheet, itemSummary, salvagePicker, sortButtons } from '.
 import { mountChest } from './chest.js';
 import { mountQuarters } from '../companions.js';
 import { dayPart } from '../scenes.js';
+import { spaceRow } from '../space-offers.js';
 
 const CAMP = '#/oboz';
 const HISTORY_KEY = 'oboz'; // a building's screen lies one view below the board
@@ -377,7 +380,7 @@ function constructionPanel(running, ticks) {
   ticks.push((now) => {
     setTimer(countdown, formatCountdown(running.endsAt - now));
     const done = (now - running.startedAt) / (running.endsAt - running.startedAt);
-    progress.style.width = `${Math.min(100, Math.max(0, done * 100))}%`;
+    growBar(progress, done);
     skipper.update(now);
   });
   return h(
@@ -459,6 +462,8 @@ function mountBoard(container, backHash) {
       collectorLink(),
       tall() && cornerstone(),
       campLevelButton(running),
+      // Fireworks on New Year's Eve and New Year's Day (board-fireworks.js).
+      boardFireworks(),
     );
   }
 
@@ -774,7 +779,7 @@ function mountBuilding(container, id) {
       testTools(running),
       underway && constructionPanel(running, ticks),
       waitingNote(id),
-      nextLevel(building),
+      withChest(['resource'], () => nextLevel(building)),
       // At the camp's top with more to come in the Warownia (618).
       building.beyond && h('p', { class: 'muted small', text: building.beyond }),
       building.crafts && craftTableSection(ticks, salvagePicker),
@@ -800,7 +805,7 @@ function mountBuilding(container, id) {
         building.trade && tradeView(building.trade),
         building.shop && saleView(),
         building.shop && shopView(building.shop),
-        building.exchange && exchangeView(building.exchange),
+        building.exchange && withChest(['resource'], () => exchangeView(building.exchange)),
       ),
     );
     tick(serverNow());
@@ -898,7 +903,7 @@ function mountBuilding(container, id) {
     ticks.push((now) => {
       const held = storeAmount(store, now);
       amount.textContent = `${formatNumber(held)} / ${formatNumber(store.capacity)}`;
-      fillBar.style.width = `${(held / store.capacity) * 100}%`;
+      growBar(fillBar, held / store.capacity);
       hint.textContent = store.paused
         ? t('Rozbudowa: produkcja ruszy po jej końcu.')
         : held >= store.capacity
@@ -1032,7 +1037,7 @@ function mountBuilding(container, id) {
   // stosunku 1 za 10 i aż do 1 do 1 przy poziomie 10-tym").
   function exchangeView(exchange) {
     const section = h('section', { class: 'fire-trade resource-exchange', 'aria-label': exchange.title });
-    const have = (id) => state.character.resources[id] ?? 0;
+    const have = (id) => (state.character.resources[id] ?? 0) + inChest('resource', id);
     const pieces = (count) => countOf(count, 'sztuka', 'sztuki', 'sztuk');
     function draw() {
       // The last resource given, or the one there is most of.
@@ -1056,7 +1061,7 @@ function mountBuilding(container, id) {
               },
             },
             h('span', { class: 'exchange-option-name' }, resourceArt(id, 16), resourceName(id)),
-            h('small', { text: t('masz {count}', { count: formatNumber(have(id)) }) }),
+            h('small', { text: t('masz {count}', { count: haveText(have(id), inChest('resource', id)) }) }),
           ),
         ),
       );
@@ -1100,6 +1105,7 @@ function mountBuilding(container, id) {
         });
       const less = stepButton(-1, t('O sztukę mniej'));
       const more = stepButton(1, t('O sztukę więcej'));
+      const fromChest = h('p', { class: 'store-hint' });
       const buttons = exchange.resources
         .filter((id) => id !== from)
         .map((id) => {
@@ -1125,6 +1131,8 @@ function mountBuilding(container, id) {
         slider.setAttribute('aria-valuetext', price);
         slider.style.setProperty('--fill', `${((amount - 1) / Math.max(1, most - 1)) * 100}%`);
         value.textContent = price;
+        fromChest.textContent = costUse({ [from]: given });
+        fromChest.hidden = !fromChest.textContent;
         less.disabled = amount <= 1;
         more.disabled = amount >= most;
         for (const { id, button, label } of buttons) {
@@ -1141,6 +1149,7 @@ function mountBuilding(container, id) {
         ...head,
         h('p', { class: 'fire-trade-pick' }, value),
         h('div', { class: 'duration-row' }, less, slider, more),
+        fromChest,
         h('div', { class: 'fire-trade-buttons' }, buttons.map(({ button }) => button)),
         next,
       );
@@ -1285,27 +1294,18 @@ function mountBuilding(container, id) {
     );
   }
 
-  // The way to the Dłuższa kolejka budowy in the Sklep Systemu's
-  // Rozszerzenia, or nothing once the character has it.
-  function longerQueue() {
-    const offer = state.content.cosmetics?.space?.queue;
-    if (!offer || state.character.space?.queue) return null;
-    return h(
-      'p',
-      { class: 'system-hint' },
-      h('a', { href: '#/sklep/rozszerzenia', text: t('Dłuższą kolejkę, do {count} budów, kupisz w Sklepie Systemu.', { count: state.character.camp.queueSize + offer.plus }) }),
-    );
-  }
-
   // The level after those under way and waiting. With a build under way it
   // joins the queue, as long as there is room in it.
   function nextLevel(building) {
     const next = building.next;
     const own = building.id === campOf().id;
     if (!next) return h('p', { class: 'muted', text: building.evolution ?? (building.queued.length > 0 ? t('Najwyższy poziom jest już w kolejce.') : t('Najwyższy poziom.')) });
-    const have = Object.fromEntries(walletEntries().map((entry) => [entry.id, entry.amount]));
+    // The Skrzynia Konta's resources among the character's (chest-goods.js).
+    const mine = atHand(state.character);
+    const have = Object.fromEntries(walletEntries(mine).map((entry) => [entry.id, entry.amount]));
     // What is missing, named (311).
-    const lacking = costShortfall(next.cost);
+    const lacking = costShortfall(next.cost, mine);
+    const fromChest = lacking.length === 0 && costUse(next.cost);
     const missing = lacking.length > 0;
     const busy = underWay();
     const full = busy >= state.character.camp.queueSize;
@@ -1338,6 +1338,7 @@ function mountBuilding(container, id) {
           ),
         ),
       ),
+      fromChest && h('p', { class: 'muted', text: fromChest }),
       h(
         'p',
         { class: 'building-time' },
@@ -1365,7 +1366,7 @@ function mountBuilding(container, id) {
         }),
       // The Dłuższa kolejka budowy of the Sklep Systemu, while the character
       // has not bought it (cosmetics.js, buySpace).
-      full && longerQueue(),
+      full && spaceRow('queue'),
       !full &&
         missing &&
         h('p', {

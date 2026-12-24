@@ -62,9 +62,9 @@ export function fishingMinutes(content) {
   return Array.from({ length: Math.floor((max - min) / step) + 1 }, (_, index) => min + index * step);
 }
 
-// What a fishing of `minutes` should bring of each fish, the time shared
-// evenly among them: the expected count, and the lowest and highest the
-// spread allows.
+// What a fishing of `minutes` should bring of each fish, each one chosen
+// caught the whole of the time (3044, as the herbs, expectedHerbs): the
+// expected count, and the lowest and highest the spread allows.
 /**
  * @param {string[]} fishIds
  * @param {number} minutes
@@ -77,7 +77,7 @@ export function expectedFish(fishIds, minutes, level, content, week = 1) {
   const { spread } = content.fishing;
   return Object.fromEntries(
     fishIds.map((id) => {
-      const expected = (fishPerHour(content.fishById[id], level, content, week) * fishingYield(content) * minutes) / 60 / fishIds.length;
+      const expected = (fishPerHour(content.fishById[id], level, content, week) * fishingYield(content) * minutes) / 60;
       return [id, { expected, low: Math.floor(expected * (1 - spread)), high: Math.ceil(expected * (1 + spread)) }];
     }),
   );

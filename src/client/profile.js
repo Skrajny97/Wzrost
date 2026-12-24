@@ -29,6 +29,7 @@ import { classLines, gemFold, itemSummary, propertyLines, requirementLines, star
 import { simpleSkillText, skillCardText, skillIcon } from './screens/skills.js';
 import { proposeTrade } from './screens/trade.js';
 import { duelButton } from './card-duel.js';
+import { openGuildCard } from './guild-apply.js';
 import { heroBadges } from './guild-heroes.js';
 
 // Shown in the page's language (t(), i18n.js).
@@ -59,7 +60,8 @@ export async function openProfile(name, { onChange, mention } = {}) {
         // The title of a fallen World Boss it wears for a week (1224 A).
         profile.worldBossTitle && h('p', { class: 'profile-boss-title' }, icon('trophy', { size: 16 }), h('span', { text: profile.worldBossTitle })),
         h('p', { class: 'profile-levels', text: t('{className} · poziom {level} · klasa {classLevel}', { className: profile.className, level: profile.level, classLevel: profile.classLevel }) }),
-        profile.guild && h('p', { class: 'profile-levels', text: t('Gildia: {name} [{tag}]', { name: profile.guild.name, tag: profile.guild.tag }) }),
+        // Its guild, whose card a tap opens (guild-apply.js).
+        profile.guild && h('p', { class: 'profile-levels' }, h('button', { type: 'button', class: 'name-button', text: t('Gildia: {name} [{tag}]', { name: profile.guild.name, tag: profile.guild.tag }), onClick: (event) => withButton(event.currentTarget, () => openGuildCard(profile.guild.id)) })),
       ),
     ),
     profile.relation?.state !== 'self' && friendship(profile, onChange, mention),

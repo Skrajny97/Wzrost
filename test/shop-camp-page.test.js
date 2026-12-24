@@ -99,7 +99,7 @@ test('the tab Obóz, between Skórki and Rozszerzenia: the camp’s own look and
   buttonNamed(dialog, 'Kup').click();
   await settled();
   assert.deepEqual(page.sent, [
-    { method: 'POST', path: '/api/cosmetics/buy', body: { id: 'camp-style-future' } },
+    { method: 'POST', path: '/api/cosmetics/buy', body: { id: 'camp-style-future', price: 2000 } },
     { method: 'POST', path: '/api/cosmetics/wear', body: { kind: 'campStyle', id: 'camp-style-future' } },
   ]);
 });

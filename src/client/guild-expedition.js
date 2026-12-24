@@ -18,20 +18,20 @@
 // answer (data/guilds.json, expedition.texts), in the page's language; its
 // own few words go through t() (i18n.js). mountGuildExpedition
 // (container) adds the cards to the container and gives { unmount() },
-// which takes them away.
+// which takes them away. In a week of the Brama's bosses (the answer has a
+// `gate`) the tab is guild-gate.js's.
 
 import { createArena } from './arena.js';
-import { itemSprite, monsterSprite } from './art.js';
+import { monsterSprite } from './art.js';
 import { bulkSheet, repeated } from './bulk.js';
 import { checkGuildTodo } from './chat-news.js';
-import { materialIcon, materialSheet, materialTitle } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber } from './format.js';
-import { rewardGoodSlots } from './goods.js';
+import { mountGuildGate } from './guild-gate.js';
+import { bar, chestLoot, lastDay } from './guild-loot.js';
 import { language, t } from './i18n.js';
 import { call, state } from './state.js';
 import { foldPart, howItWorks, openSheet, toast, withButton } from './ui.js';
-import { itemSheet } from './screens/character.js';
 import { attackChoice, classDayPart, rallyCard, rallyTurn, undercutsPart } from './guild-strike.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -54,23 +54,6 @@ function weekLabel(key) {
   return `${day(monday)}–${day(sunday)}`;
 }
 
-// The last day a chest opens: the day before the midnight it waits until,
-// as the page's language writes a day.
-const lastDay = (until) => new Intl.DateTimeFormat(language() === 'en' ? 'en-GB' : 'pl-PL', { day: 'numeric', month: 'numeric' }).format(new Date(until - 1));
-
-// A bar of `value` of `max`, as the Próby's and the Bestia's, read aloud
-// by `name` (else its label).
-function bar({ label, value, max, text, kind, className = '', name = label }) {
-  const fillBar = h('div', { class: 'meter-fill' });
-  fillBar.style.width = `${max > 0 ? Math.max(0, Math.min(1, value / max)) * 100 : 0}%`;
-  return h(
-    'div',
-    { class: `meter meter--${kind} ${className}` },
-    h('div', { class: 'meter-label' }, h('span', { text: label }), text && h('span', { class: 'meter-value', text })),
-    h('div', { class: 'meter-track', role: 'progressbar', 'aria-label': name, 'aria-valuemin': 0, 'aria-valuemax': max, 'aria-valuenow': value }, fillBar),
-  );
-}
-
 // The dotted path between the stops, under them: in the box's per cent,
 // stretched with it, its line as thick at any width.
 function routePath(count) {
@@ -91,11 +74,18 @@ export function mountGuildExpedition(container) {
   let last = null;
   let opened = null;
   let gone = false;
+  let bosses = null;
   const body = h('div', { class: 'guild-expedition' }, h('section', { class: 'card' }, h('p', { class: 'muted', text: t('Wczytywanie…') })));
   container.append(body);
 
   function show(next) {
     if (gone) return;
+    if (next.gate) {
+      clearTimeout(turn);
+      body.remove();
+      bosses = mountGuildGate(container, next);
+      return;
+    }
     view = next;
     render();
   }
@@ -182,23 +172,6 @@ export function mountGuildExpedition(container) {
     opened = { text: chest.text, item: chest.item && character.bag.find((one) => one.id === chest.item.id), materials: chest.materials };
     show(answer);
     toast(chest.text);
-  }
-
-  // A tap on the chest's item or material: its card as the bag has it now,
-  // or the item's as worn once put on; a word when it is gone.
-  function openItem(id) {
-    const { bag, equipment } = state.character;
-    const inBag = bag.find((one) => one.id === id);
-    if (inBag) return itemSheet(inBag, { equipped: false });
-    const worn = Object.values(equipment).find((one) => one?.id === id);
-    if (worn) return itemSheet(worn, { equipped: true });
-    toast(view.texts.notInBag);
-  }
-
-  function openMaterial(key) {
-    const stack = state.character.crafting?.materials.find((one) => one.key === key);
-    if (stack) materialSheet(stack);
-    else toast(view.texts.notInBag);
   }
 
   // The route: seven stops on a winding path, each the guardian at the end
@@ -335,51 +308,13 @@ export function mountGuildExpedition(container) {
         h(
           'details',
           { class: 'guild-beast-log' },
-          h('summary', { class: 'how-toggle', text: texts.log }),
+          h('summary', { class: 'quiet-button how-toggle', text: texts.log }),
           h(
             'ol',
             {},
             last.log.map((line) => h('li', { text: line })),
           ),
         ),
-    );
-  }
-
-  // What the chest held, as the bag shows it, with the chest's counts.
-  function lootPart() {
-    const { item, materials, goods } = opened;
-    return h(
-      'ul',
-      { class: 'bag-grid guild-beast-loot' },
-      item &&
-        h(
-          'li',
-          {},
-          h(
-            'button',
-            { type: 'button', class: 'slot slot--bag', vars: { '--rarity': item.color }, 'aria-label': `${item.name}, ${item.rarityName}`, onClick: () => openItem(item.id) },
-            itemSprite(item) ?? icon('sword', { size: 24 }),
-          ),
-        ),
-      materials.map((material) =>
-        h(
-          'li',
-          {},
-          h(
-            'button',
-            {
-              type: 'button',
-              class: 'slot slot--bag',
-              vars: { '--rarity': material.color },
-              'aria-label': `${materialTitle(material)}, ${material.rarityName}, ${formatNumber(material.count)}`,
-              onClick: () => openMaterial(material.key),
-            },
-            materialIcon(material),
-            h('span', { class: 'slot-level', text: formatNumber(material.count) }),
-          ),
-        ),
-      ),
-      rewardGoodSlots(goods),
     );
   }
 
@@ -393,7 +328,7 @@ export function mountGuildExpedition(container) {
       { class: 'card guild-expedition-card', 'aria-labelledby': 'guild-expedition-chests' },
       h('h2', { class: 'card-title', id: 'guild-expedition-chests', text: texts.chestTitle }),
       opened && h('p', { class: 'guild-beast-opened', text: opened.text }),
-      opened && lootPart(),
+      opened && chestLoot(opened, texts.notInBag),
       chests.length > 0 &&
         h(
           'ul',
@@ -479,7 +414,7 @@ export function mountGuildExpedition(container) {
     return call('GET', '/api/guild/expedition')
       .then(show)
       .catch((error) => {
-        if (!gone) fill(body, h('section', { class: 'card' }, h('p', { class: 'muted', text: error.message ?? t('Nie udało się wczytać Wyprawy Gildii.') })));
+        if (!gone) fill(body, h('section', { class: 'card' }, h('p', { class: 'muted', text: error.message ?? (state.content.guildGate ? t('Nie udało się wczytać Bramy Wypraw.') : t('Nie udało się wczytać Wyprawy Gildii.')) })));
       });
   }
   refresh();
@@ -489,6 +424,7 @@ export function mountGuildExpedition(container) {
       gone = true;
       clearTimeout(turn);
       body.remove();
+      bosses?.unmount();
     },
   };
 }

@@ -16,7 +16,7 @@ import { countEvents, createRng } from './rng.js';
 import { say } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ id: string, name: string, level: number, perHour: number, kind?: string }} Mineral A mineral of data/professions.json. */
+/** @typedef {{ id: string, name: string, level: number, formerLevel?: number, perHour: number, kind?: string }} Mineral A mineral of data/professions.json. */
 
 // The minerals the System shows at a level of Górnictwo.
 /**
@@ -36,6 +36,21 @@ export const knownMinerals = (level, content) => content.minerals.filter((/** @t
  * @returns {number}
  */
 export const mineralsPerHour = (mineral, level, content, week = 1) => mineral.perHour * (1 + content.mining.yieldPerLevel * (level - 1)) * week;
+
+// Whether a character of a profession's `level` is between a gem's level of
+// before 0.8.49 and its level now (3053 A), so the page says what moved; and
+// the levels the four gems moved to.
+/**
+ * @param {number} level
+ * @param {Content} content
+ * @returns {boolean}
+ */
+export const gemsMovedFor = (level, content) => content.minerals.some((/** @type {Mineral} */ mineral) => mineral.formerLevel !== undefined && mineral.formerLevel <= level && level < mineral.level);
+/**
+ * @param {Content} content
+ * @returns {number[]}
+ */
+export const movedGemLevels = (content) => content.minerals.filter((/** @type {Mineral} */ mineral) => mineral.formerLevel !== undefined).map((/** @type {Mineral} */ mineral) => mineral.level);
 
 // The slider's times: the shortest, then every step up to the longest.
 /**
@@ -91,15 +106,18 @@ export const veinGoldPerHour = (level, content) => content.mining.veins.share * 
 // each piece dug has the mastery's chance of one more (masteryChance),
 // drawn after the rest, so the minerals and the veins come out as without
 // it: `found` has them all, `lucky` those the mastery added.
+// `former`: a digging begun before 0.8.49, whose gems open at the levels
+// they had then (formerLevel, 3053 A).
 /**
- * @param {{ minutes: number, level: number, characterLevel: number, seed: unknown, week?: number }} digging
+ * @param {{ minutes: number, level: number, characterLevel: number, seed: unknown, week?: number, former?: boolean }} digging
  * @param {Content} content
  * @returns {{ found: Record<string, number>, lucky: Record<string, number>, veins: number, gold: number }}
  */
-export function mineMinerals({ minutes, level, characterLevel, seed, week = 1 }, content) {
+export function mineMinerals({ minutes, level, characterLevel, seed, week = 1, former = false }, content) {
   const rng = createRng(seed);
   const { spread, veins } = content.mining;
-  const known = knownMinerals(level, content);
+  /** @type {Mineral[]} */
+  const known = former ? content.minerals.filter((/** @type {Mineral} */ mineral) => (mineral.formerLevel ?? mineral.level) <= level) : knownMinerals(level, content);
   const hours = minutes / 60;
   /** @type {Record<string, number>} */
   const found = {};

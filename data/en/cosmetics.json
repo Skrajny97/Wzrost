@@ -21,9 +21,17 @@
       "name": "Starry Frame",
       "description": "Midnight-blue enamel with golden constellations and a silver crescent moon with a star on top. A cold gleam runs across the frame, and the stars in its corners glitter."
     },
+    "frame-chram": {
+      "name": "Temple Posts",
+      "description": "Carved oak posts of an old temple, amber and a red woven band, and at the top the four-faced head of Svetovit. The ambers light up one after another with a warm glow."
+    },
     "frame-szron": {
       "name": "Hoarfrost",
       "description": "A frame bound in ice, with icicles and snowflakes in the corners. Every few seconds a frosty gleam runs across it. Part of the Generous Feast winter set: a reward for all 24 calendar windows, or for System Points."
+    },
+    "frame-newyear": {
+      "name": "The Stroke of Midnight",
+      "description": "Midnight blue enamel in silver, golden fireworks in the corners and a clock at the top just striking midnight. Every few seconds a gleam runs across the frame and the fireworks sparkle. On sale only on 31 December and 1 January."
     },
     "frame-guild-banner": {
       "name": "Banner Frame",
@@ -49,6 +57,10 @@
       "name": "Throne Room",
       "description": "A royal hall with golden pillars, banners and an empty throne beneath a stained-glass window."
     },
+    "bg-grove": {
+      "name": "Grove of Idols",
+      "description": "Wooden idols of the old gods in an oak grove, small fires and the mist of the night."
+    },
     "bg-szczodre": {
       "name": "Generous Feast",
       "description": "A winter night in a forest village: snow, a bonfire and warm light in the windows. Part of the Generous Feast winter set: a reward for all 24 calendar windows, or for System Points."
@@ -60,6 +72,10 @@
     "bg-izba": {
       "name": "Room by the Hearth",
       "description": "A warm room on Christmas Eve: a fire in the hearth, stockings for gifts and a Christmas tree. Only from Santa's gift."
+    },
+    "bg-newyear": {
+      "name": "Night of Fireworks",
+      "description": "A snowy village at midnight under golden, red and silver fireworks. Only for a firework lit on New Year's Eve or New Year's Day."
     },
     "sabertooth": {
       "name": "Sabre-Toothed Tiger",
@@ -76,6 +92,18 @@
     "stag": {
       "name": "Stag",
       "description": "The character rides a slender stag with tall antlers, in a green saddle cloth with a golden pattern border, instead of the mount from the Stable."
+    },
+    "dragon": {
+      "name": "Dragon",
+      "description": "The character flies on a copper dragon with golden horns and wine-red wings instead of riding the mount from the Stable."
+    },
+    "turon": {
+      "name": "Turoń",
+      "description": "Your character rides a shaggy turoń with a snapping wooden jaw, bells and red ribbons on its horns."
+    },
+    "bies": {
+      "name": "Fiend",
+      "description": "Your character rides a tamed fiend: ferns and mushrooms grow in its black fur, and amber hangs from its broken chain."
     },
     "aura-system": {
       "name": "System Aura",
@@ -101,6 +129,14 @@
       "name": "Radiant Aura",
       "description": "The character shines pure white, and little stars flash and fade around it."
     },
+    "aura-fern": {
+      "name": "Fern Flower Aura",
+      "description": "Golden light surrounds the character, fading into the deep blue of the night, and two strands of sparks, gold and blue, wind up around it."
+    },
+    "aura-newyear": {
+      "name": "Golden Sparks",
+      "description": "The character gleams in warm gold and sparks fly around it as from a sparkler. On sale only on 31 December and 1 January."
+    },
     "aura-sniezyca": {
       "name": "Snowstorm",
       "description": "Snow falls around the character, and its outline gleams in frosty blue. Part of the Generous Feast winter set: a reward for all 24 calendar windows, or for System Points."
@@ -124,6 +160,10 @@
     "trail-forest": {
       "name": "Forest Trail",
       "description": "Grass and small flowers grow behind the character in the Combat scene. They sway in the wind, then wilt."
+    },
+    "trail-fern": {
+      "name": "Fern Flower Trail",
+      "description": "At every step a fern grows behind the character, and for a moment the golden flower of Kupala Night blooms on it."
     },
     "fox": {
       "name": "Familiar: Fox",
@@ -156,6 +196,18 @@
     "dog": {
       "name": "Familiar: Dog",
       "description": "A loyal brown dog in a red collar runs beside the character in the Combat scene, and on the portrait it sits at their feet."
+    },
+    "domowik": {
+      "name": "Familiar: Domowik",
+      "description": "A small shaggy house spirit with a long beard. It walks beside the character and lights the way with a lantern."
+    },
+    "rusalka": {
+      "name": "Familiar: Rusalka",
+      "description": "A small rusalka with green hair and a wreath. She floats beside the character, drops of water falling behind her."
+    },
+    "strzyga": {
+      "name": "Familiar: Strzyga",
+      "description": "A small strzyga with two rows of teeth and glowing eyes. It creeps beside the character on its long arms."
     },
     "snowman": {
       "name": "Familiar: Snowman",
@@ -201,6 +253,26 @@
       "name": "Red Fox Cloak",
       "description": "A cloak of red fox fur with a fox-eared hood, a white-tipped fox tail, black leather with brass buckles and two daggers in golden flame. The Shadow wears it on the portrait, on the march and in the saddle, at every evolution."
     },
+    "svarog": {
+      "name": "Svarog's Armour",
+      "description": "Bronze and black iron straight from the heavenly forge, embers glowing in the seams and a great smith's hammer. The Warrior wears it on the portrait, on the march and in the saddle, at every evolution."
+    },
+    "devana": {
+      "name": "Devana's Garb",
+      "description": "Lynx fur, small golden antlers and a bow that blooms with yellow mullein. The Archer wears it on the portrait, on the march and in the saddle, at every evolution."
+    },
+    "veles": {
+      "name": "Veles's Robe",
+      "description": "Dark green embroidered with silver, bull horns and a silver serpent on the staff. The Mage wears it on the portrait, on the march and in the saddle, at every evolution."
+    },
+    "dazhbog": {
+      "name": "Dazhbog's Vestments",
+      "description": "Saffron and crimson, a crown like the rising sun and a sheaf of ripe wheat. The Cleric wears them on the portrait, on the march and in the saddle, at every evolution."
+    },
+    "marzanna": {
+      "name": "Marzanna's Cloak",
+      "description": "A hood and cloak of frosted straw, a mask of birch bark and two iron sickles. The Shadow wears it on the portrait, on the march and in the saddle, at every evolution."
+    },
     "winter-warrior": {
       "name": "Generous Feast Armour",
       "description": "Silver armour with white fur, a red cape and a helmet with a sprig of holly. The Warrior wears it on the portrait, on the march and in the saddle, in every evolution. On sale only in December."
@@ -221,6 +293,10 @@
       "name": "Winter Night Cloak",
       "description": "A black cloak with white fur, a red scarf over the face and ice daggers. The Shadow wears it on the portrait, on the march and in the saddle, in every evolution. On sale only in December."
     },
+    "newyear-night": {
+      "name": "New Year's Eve Attire",
+      "description": "Midnight blue velvet in golden sparks, a fur-trimmed hat, a golden mask and a sparkler in the hand. For every class: on the portrait, walking and in the saddle, at every evolution. On sale only on 31 December and 1 January."
+    },
     "camp-style-future": {
       "name": "Camp of the Future",
       "description": "The whole Camp from the future: a metal wall, floor plates with neon paths, and machines and labs in place of the wooden buildings. The decorations get a look from the future too. At every building level, in the Settlement and in the Stronghold."
@@ -238,13 +314,19 @@
     "queue": {
       "name": "Longer Build Queue",
       "description": "The build queue in this character's Camp holds 2 more builds: 5 instead of 3. You can plan more builds at once."
+    },
+    "places": {
+      "name": "Longer Order Queue",
+      "description": "The queues of this character and its Avatars in the Professions hold more orders, more hours ahead."
     }
   },
   "texts": {
-    "lead": "Here you can spend System Points on items that change how you look, and in the Expansions tab on more room in your bag and the Account Chest, and on a longer build queue.",
+    "lead": "Here you can spend System Points on items that change how you look, and in the Expansions tab on more room in your bag and the Account Chest, and on longer queues: of builds in the Camp and of orders in the Professions.",
     "rules": [
       "An item belongs to the character who bought it, just like their System Points.",
       "The Limited tab holds the items you can buy only until the day shown. When there are none, the tab is hidden. An item you have bought stays with your character for good.",
+      "The Reduced tab holds the items that are cheaper right now. You see it only when something is reduced.",
+      "Every Friday five items of the standing offer cost 20% less, each from a different section. We choose the ones players buy least often.",
       "A frame and a background adorn the portrait in the Character tab and on the character card that other players see.",
       "With a frame on, the character's name can take the frame's colour: in the chat, in the Ranking, among Friends, in the Pact and in the Guild.",
       "A mount changes only the look of the one bought at the Stable, so only a character who already has a mount can buy it.",
@@ -254,7 +336,7 @@
       "After your first evolution, under the “Free” button in the Outfits tab, you can put on the look of your class from before the evolution or of any form your character has gone through. Bought outfits are under the “Paid” button. Only the look changes: the class name, stats and skills stay as they are.",
       "A character wears one look at a time: an outfit or a look from evolution. “Unequip” brings back the look of the current form.",
       "A Camp look changes the character's whole Camp, the look of its decorations too. You can bring back the usual look at any time in the Camp tab, or in the Camp itself, in the “Camp decorations” panel.",
-      "An expansion is bought once, for good. The Bigger Bag and the Longer Build Queue belong to the character who bought them, just like their System Points. The Bigger Account Chest serves every character on the account, and you can buy it from character level 20, when the Chest opens."
+      "An expansion is bought once, for good. The Bigger Bag, the Longer Build Queue and the Longer Order Queue belong to the character who bought them, just like their System Points. The Bigger Account Chest serves every character on the account, and you can buy it from character level 20, when the Chest opens."
     ]
   }
 }

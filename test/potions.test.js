@@ -65,7 +65,9 @@ describe('potions in fights', () => {
     const [drunk, ...more] = drinks(result, 'heal');
     assert.ok(drunk, 'drunk');
     assert.equal(more.length, 0, 'once a fight');
-    assert.equal(drunk.amount, Math.round(0.2 * ally.maxHp));
+    // And a little more with its few points of Mądrość.
+    assert.equal(drunk.amount, Math.round(0.2 * (1 + (ally.potionBonus ?? 0)) * ally.maxHp));
+    assert.ok(drunk.amount < 0.21 * ally.maxHp);
     assert.equal(drunk.text, `Mira wypija Mniejszą miksturę leczenia: +${drunk.amount} HP.`);
     // The blow before it took HP below 40%.
     const before = result.events[result.events.indexOf(drunk) - 1];
@@ -224,7 +226,8 @@ describe('potions in fights', () => {
     // Focus: Intelekt and Mądrość 10% higher, and the mana they give.
     const unit = (statBoost) => playerCombatant({ character, equipped, name: 'Mira', statBoost }, content);
     const [before, after] = [unit(null), unit({ intellect: 0.1, wisdom: 0.1 })];
-    assert.ok(after.maxMana > before.maxMana && after.wisdom === Math.round(before.wisdom * 1.1), `${before.wisdom} → ${after.wisdom}`);
+    assert.ok(after.maxMana > before.maxMana && after.damageScale > before.damageScale);
+    assert.ok(Math.abs(after.wisdomForce / before.wisdomForce - 1.1) < 0.01, `${before.wisdomForce} → ${after.wisdomForce}`);
     assert.equal(after.maxHp, before.maxHp);
   });
 
@@ -298,9 +301,20 @@ describe('potions in fights', () => {
     // faints mostly against the elite, which beats it nearly every time,
     // potions or not (3000 explorations: 5% and 3.2%, against the elite
     // 3.5% and 3.1%), as the one of level 20 in Omszałe Głazy since the
-    // creatures stand halfway (25.11.2026).
-    const { character, equipped } = typicalCharacter('shadow', 20, content);
-    const input = { character, equipped, hp: 9999, areaId: 'spider-gully' };
+    // creatures stand halfway (25.11.2026). Since 24.12.2026 the highest
+    // level at which it still faints there, looked for below 20.
+    const faints = (level) => {
+      const { character, equipped } = typicalCharacter('shadow', level, content);
+      const input = { character, equipped, hp: 9999, areaId: 'spider-gully', avoidRare: true, healing: null };
+      const chance = faintChances(input, calm, threatSamples(input, calm))[60];
+      return chance > 0.1 && chance < 0.8;
+    };
+    const level = [20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10].find(faints);
+    assert.ok(level, 'a level at which it faints now and then');
+    const { character, equipped } = typicalCharacter('shadow', level, content);
+    // With the elites avoided since 22.12.2026, as the elite, else met for
+    // sure, beats it nearly every time.
+    const input = { character, equipped, hp: 9999, areaId: 'spider-gully', avoidRare: true };
     const chances = (healing) => faintChances({ ...input, healing }, calm, threatSamples({ ...input, healing }, calm));
     const plain = chances(null);
     const none = chances({ count: 0, amount: 0.2, below: 0.4, potions: {} });
@@ -460,12 +474,17 @@ describe('potions through the API', () => {
     await set('hp = ?, hp_at = ?', 99999, Date.now());
     assert.deepEqual([(await drink('lesser-healing')).status, (await drink('lesser-healing')).data.error.code], [409, 'full_hp']);
     assert.equal((await drink('lesser-mana')).data.error.code, 'fight_only');
-    const { maxHp } = await character();
+    // A fifth of the HP, and Mądrość's share more of it where the class has
+    // one, as the Statystyki say.
+    const { maxHp, combat } = await character();
+    const restored = Math.round(0.2 * (1 + combat.extra.potions.bonus) * maxHp);
+    assert.ok(restored >= Math.round(0.2 * maxHp));
     await set('hp = ?, hp_at = ?', 10, Date.now());
     const healed = await drink('lesser-healing');
     assert.equal(healed.status, 200);
-    assert.equal(healed.data.text, `Postać wypija Mniejszą miksturę leczenia: +${Math.round(0.2 * maxHp)} HP.`);
-    assert.ok(Math.abs(healed.data.character.hp - (10 + Math.round(0.2 * maxHp))) <= 1);
+    const said = Number(healed.data.text.match(/^Postać wypija Mniejszą miksturę leczenia: \+(\d+) HP\.$/)[1]);
+    assert.ok(Math.abs(said - restored) <= 1, `${said} against ${restored}`);
+    assert.ok(Math.abs(healed.data.character.hp - (10 + said)) <= 1);
     assert.equal(healed.data.character.potions[0].count, 4);
 
     const sped = await drink('lesser-speed');

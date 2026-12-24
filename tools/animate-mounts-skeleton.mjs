@@ -15,6 +15,10 @@
 //     mount, its first frame's skeleton and the skeletons of its frames;
 //     the frames come back as <id>-<stamp>-<seed>-<n>.png.
 //   node tools/animate-mounts-skeleton.mjs --ids pony,horse --variants 2 --max-cost 2 [--estimate] [--dry-run]
+// A mount that flies ("gait": {"kind": "flight"}, the dragon) has a skeleton
+// of its own, with joints for its wings: --estimate asks PixelLab to build
+// it (estimate-custom-skeleton), and its frames go with it as `rig`
+// (tools/mount-flight.py writes them).
 // The run stops before its animations could cost more than --max-cost
 // dollars (one is a few generations of PixelLab, at most JOB_USD).
 
@@ -84,7 +88,27 @@ const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 13);
 const lines = [];
 const failed = [];
 
+// A background job, polled until it is done; its answer.
+async function finished(job, what) {
+  for (let attempt = 0; attempt < POLL_LIMIT; attempt++) {
+    await wait(POLL_MS);
+    const state = await request('GET', `/background-jobs/${job.background_job_id}`);
+    if (state.status === 'failed') throw new Error(`${what} nie powiodło się: ${JSON.stringify(state.last_response ?? {}).slice(0, 400)}`);
+    if (state.status === 'completed') return state;
+  }
+  throw new Error(`${what} trwa zbyt długo (zadanie ${job.background_job_id})`);
+}
+
 async function estimate(id) {
+  const mount = config.mounts[id];
+  if (mount.gait?.kind === 'flight') {
+    const job = await request('POST', '/estimate-custom-skeleton', { images: [image(mount.start)], description: mount.description.slice(0, 480), action: 'flap', direction: 'east', view: 'side' });
+    const state = await finished(job, 'odczytanie szkieletu');
+    const { rig, kind, frames } = state.last_response ?? {};
+    writeFileSync(`${outDir}/${id}-skeleton.json`, `${JSON.stringify({ id, start: mount.start, kind, rig, keypoints: frames?.[0], usage: state.usage ?? null }, null, 2)}\n`);
+    lines.push(`| ${id} | własny szkielet: ${rig?.length ?? 0} punktów |`);
+    return;
+  }
   const result = await request('POST', '/estimate-skeleton', { image: image(config.mounts[id].start) });
   writeFileSync(`${outDir}/${id}-skeleton.json`, `${JSON.stringify({ id, start: config.mounts[id].start, keypoints: result.keypoints, usage: result.usage ?? null }, null, 2)}\n`);
   lines.push(`| ${id} | szkielet: ${result.keypoints.length} punktów |`);
@@ -102,6 +126,7 @@ async function animate(id, seed) {
     first_frame_keypoints: gait.first,
     keypoints: gait.frames,
     template_id: gait.template,
+    ...(gait.rig && { rig: gait.rig }),
     seed,
     no_background: true,
   };

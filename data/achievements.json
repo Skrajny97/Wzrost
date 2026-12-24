@@ -1701,6 +1701,25 @@
             "omen",
             "candle"
           ]
+        },
+        {
+          "id": "newyear-sky",
+          "switch": "newyear",
+          "name": "Dwa lata na jednym niebie",
+          "goal": "Odpal fajerwerk w Sylwestra i w Nowy Rok.",
+          "count": "newyear",
+          "target": 1,
+          "title": [
+            "Ogniomistrz",
+            "Ogniomistrzyni"
+          ],
+          "reward": {
+            "timePoints": 25
+          },
+          "art": [
+            "icon",
+            "firework"
+          ]
         }
       ]
     }

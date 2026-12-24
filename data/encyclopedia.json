@@ -1,10 +1,11 @@
 {
-  "$comment": "Encyklopedia (DECISIONS.md, „Encyklopedia”): wszystko, co postać już zdobyła, w zakładkach i tierach, ze wskazówką, skąd to wziąć. Przedmioty mają zestawy: w każdym tierze jeden na klasę i jeden z dodatkami dla wszystkich. Biżuteria stoi w tierach jak inne przedmioty, według poziomu klasy, od którego się ją zakłada, a ten sam poziom Jubilerstwa odsłania jej wzór w Szlifierni. Wpis przedmiotu, którego wzór ma Warsztat albo Szlifiernia, podaje poziom profesji, od którego jest wzór, albo że postać już go zna (itemPatternKnown, itemJewelPatternKnown), i ma przycisk „Do Warsztatu” albo „Do Szlifierni” (patternWay w src/engine/encyclopedia.js). Dopóki profesja albo wzór są zamknięte, przycisk jest wyłączony, a pod nim stoi poziom, na który czeka (patternProfession, patternLevel). Mikstury, zioła i minerały Górnictwa stoją w tierach według poziomu swojej profesji (upTo). Materiały to od #295 siedem wpisów, po jednym na rzadkość materiału uniwersalnego, bez tierów (jak części), z wpisem, od którego stopnia relacji sprzedaje go garbarz Wszebor (materialTannery); do #295 był wpis na materiał każdego stwora, w tierach według najwyższego poziomu stwora. Rzadki przepis zielarki (taught w professions.json) mówi, od którego stopnia w relacji z nią albo w reputacji Bractwa Zielarzy go zna postać (potionTaught). Mikstury, zioła, materiały, części i minerały mają progi odkryć (milestones). Pełny zestaw albo próg otwiera skrzynię: zestaw ze skrzynią swojego tieru, kolejne progi z kolejnymi skrzyniami (chests). Progi materiałów od #295 to 3, 5 i 7 rzadkości (do #295 10–290 materiałów stworów: skrzynie z tych progów, do których postać doszła, a których nie otworzyła, dała jej migracja 0205). Do #295 materiał zdobyty w stopniu swojego gatunku i w dwóch wyższych był trofeum: +5% obrażeń przeciw jego stworowi. Od #295 trofeów nie ma (1758 A), a premię przeciw stworom daje dalej Sala trofeów w Warowni. Zakładka cards to karty Talii Systemu (src/engine/card-collection.js, słowa w cards.json), tylko tam, gdzie gra ma karty (CARDS).",
+  "$comment": "Encyklopedia (DECISIONS.md, „Encyklopedia”): wszystko, co postać już zdobyła, w zakładkach i tierach, ze wskazówką, skąd to wziąć. Przedmioty mają zestawy: w każdym tierze jeden na klasę i jeden z dodatkami dla wszystkich. Biżuteria stoi w tierach jak inne przedmioty, według poziomu klasy, od którego się ją zakłada, a ten sam poziom Jubilerstwa odsłania jej wzór w Szlifierni. Wpis przedmiotu, którego wzór ma Warsztat albo Szlifiernia, podaje poziom profesji, od którego jest wzór, albo że postać już go zna (itemPatternKnown, itemJewelPatternKnown), i ma przycisk „Do Warsztatu” albo „Do Szlifierni” (patternWay w src/engine/encyclopedia.js). Dopóki profesja albo wzór są zamknięte, przycisk jest wyłączony, a pod nim stoi poziom, na który czeka (patternProfession, patternLevel). Mikstury, zioła i minerały Górnictwa stoją w tierach według poziomu swojej profesji (upTo). Materiały to od #295 siedem wpisów, po jednym na rzadkość materiału uniwersalnego, bez tierów (jak części), z wpisem, od którego stopnia relacji sprzedaje go garbarz Wszebor (materialTannery); do #295 był wpis na materiał każdego stwora, w tierach według najwyższego poziomu stwora. Spiżarnia (pantry, 3048 A, od 0.8.49) to jedna zakładka na ryby, plony i potrawy, w trzech częściach. Mikstury, zioła, dobra Spiżarni, materiały, części i minerały mają progi odkryć (milestones). Pełny zestaw albo próg otwiera skrzynię: zestaw ze skrzynią swojego tieru, kolejne progi z kolejnymi skrzyniami (chests). Progi materiałów od #295 to 3, 5 i 7 rzadkości (do #295 10–290 materiałów stworów: skrzynie z tych progów, do których postać doszła, a których nie otworzyła, dała jej migracja 0205). Do #295 materiał zdobyty w stopniu swojego gatunku i w dwóch wyższych był trofeum: +5% obrażeń przeciw jego stworowi. Od #295 trofeów nie ma (1758 A), a premię przeciw stworom daje dalej Sala trofeów w Warowni. Zakładka cards to karty Talii Systemu (src/engine/card-collection.js, słowa w cards.json), tylko tam, gdzie gra ma karty (CARDS).",
   "tabs": [
     { "id": "bestiary", "name": "Bestiariusz" },
     { "id": "items", "name": "Przedmioty" },
     { "id": "potions", "name": "Mikstury" },
     { "id": "herbs", "name": "Zioła" },
+    { "id": "pantry", "name": "Spiżarnia" },
     { "id": "materials", "name": "Materiały" },
     { "id": "parts", "name": "Części" },
     { "id": "minerals", "name": "Minerały" },
@@ -43,9 +44,10 @@
   "milestones": {
     "potions": [4, 8, 12, 16, 20, 24, 28, 31],
     "herbs": [3, 6, 9, 13, 16, 18],
+    "pantry": [9, 18, 28, 38, 47, 56],
     "materials": [3, 5, 7],
     "parts": [3, 5, 7],
-    "minerals": [3, 6, 10]
+    "minerals": [3, 6, 10, 12]
   },
   "texts": {
     "accessories": ["Dodatki"],
@@ -70,9 +72,15 @@
     "itemBest": ["Najlepszy zdobyty: {rarity}."],
     "potionRecipe": ["Alchemia: przepis od {level}. poziomu."],
     "potionHerbs": ["Składniki: {herbs}."],
-    "potionTaught": ["Rzadki przepis: zdradza go zielarka Jagna od stopnia {standing} w relacji z nią albo w reputacji Bractwa Zielarzy."],
     "herbGather": ["Zielarstwo: od {level}. poziomu, w Zagajniku."],
     "herbEvent": ["Czasem daje go też zdarzenie na wyprawie."],
+    "pantryFish": ["Ryby"],
+    "pantryCrops": ["Plony"],
+    "pantryDishes": ["Potrawy"],
+    "fishCatch": ["Rybołówstwo: od {level}. poziomu, w Stawie."],
+    "cropGrow": ["Rolnictwo: od {level}. poziomu, na Polu."],
+    "dishRecipe": ["Gotowanie: przepis od {level}. poziomu."],
+    "dishBonus": ["Posiłek na wyprawę: {bonus}."],
     "materialSource": ["Zostawiają go pokonane stwory: im rzadszy stwór i wyższy jego poziom, tym rzadszy materiał."],
     "materialTannery": ["Garbarnia w Osadzie: Wszebor sprzedaje go od stopnia {standing} w relacji z nim."],
     "partTable": ["Stół rozbiórki: z materiałów i przedmiotów tej samej rzadkości."],
@@ -82,6 +90,7 @@
     "mineralCraft": ["Jubilerstwo: od {level}. poziomu, w Szlifierni."],
     "mineralGem": ["Daje biżuterii rzadkość: {rarity}. Oprawiony podnosi wszystkie wartości przedmiotu o {percent}%."],
     "mineralOre": ["Idzie na oprawy biżuterii rzadkości: {rarities}."],
+    "mineralGemSet": ["Oprawiony podnosi wszystkie wartości przedmiotu o {percent}%. Biżuterii z niego nie zrobisz."],
     "unknown": ["???"]
   }
 }

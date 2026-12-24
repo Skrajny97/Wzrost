@@ -30,6 +30,9 @@
     "character": {
       "label": "Go to Character"
     },
+    "stats": {
+      "label": "Go to the Stats"
+    },
     "skills": {
       "label": "Go to Skills"
     },
@@ -65,20 +68,35 @@
     },
     "tutorials": {
       "label": "Go to the Tutorials"
+    },
+    "news": {
+      "label": "Go to “What's new?”"
     }
   },
   "entries": {
     "away": {
       "question": "Does an exploration go on when I close the game?",
-      "answer": "Yes. An exploration, a rest, work in a profession and building in the Camp all go on, even with the phone switched off. The exploration's report waits until you come back to the game."
+      "answer": "Yes. An exploration, a rest, work in a profession and building in the Camp all go on, even with the phone switched off. In the Professions the next order in the queue begins too. The exploration's report waits until you come back to the game."
     },
     "time-points": {
       "question": "Where do Time Points come from and what are they for?",
       "answer": "One Time Point takes a minute off an exploration, a rest, work in a profession or building in the Camp. You use them with the “Skip” button.\nYou get Time Points:\n- one every 30 minutes, also while you are not playing,\n- one for each minute in the game, up to 60 a day,\n- for new character and class levels,\n- for the chests of the narrator's quests.\nThe Hermit in the Settlement sells you up to 30 a day for gold. To see how many you have, tap the gold in the top bar."
     },
+    "threat": {
+      "question": "What does the percentage by the threat mean?",
+      "answer": "It is the chance of defeat on an exploration where you run into the elite or the champion of the place. The one more dangerous to you counts.\nA low threat is under 5%, a moderate one up to 20%, a high one up to 50%, and a very high one even more.\nOn most explorations you meet neither, so you lose less often than the number says. When you choose “Avoid” in the Options, the percentage is for an exploration without elites and champions, and it is much lower.\nWhen you hold a wanted poster for the place, the wanted one counts too. “Avoid” does not avoid them."
+    },
+    "place-levels": {
+      "question": "Why does the same exploration not get easier as I level up?",
+      "answer": "As long as your level is within the levels of the place, the creatures grow with you. Once you are above them they stop growing, and the exploration gets much easier.\nThe levels of a place stand by its name, e.g. “lvl 21–25”."
+    },
     "defeat": {
       "question": "What do I lose after a defeat on an exploration?",
       "answer": "Everything from that exploration is lost: the loot, the gold and the XP. Your character also loses part of the XP of its current level: at most half of what the next level needs, and from level 250 at most a quarter.\nYour level never drops, and your gear, your gold and the things in your bag stay. Rest before the next exploration, as the character comes back with little HP."
+    },
+    "work-queue": {
+      "question": "How do I set up several works in the Professions one after another?",
+      "answer": "In the Professions tab, tap your character or an Avatar, then “Add an order”. When a work ends, the next one starts by itself, also while you are not playing.\n- Your character and each Avatar have a queue of their own. It holds 3 orders, counting the one under way and the finished ones still to be claimed. For System Points you can extend it to 5, and then to 8.\n- You can set the queue at most 15 hours ahead, counting the work under way: 18 hours with 5 orders and 24 with 8.\n- The ingredients are taken at once. Remove a waiting order from the queue and all of it goes back to your character.\n- When you stop your character's work, its queue pauses until you resume it. You can then go on an exploration.\n- What is done you claim all at once, with one mini-game."
     },
     "evolution": {
       "question": "At what level are the evolutions?",
@@ -87,6 +105,22 @@
     "evolution-change": {
       "question": "Can I change the evolution I chose?",
       "answer": "Yes, at the Hermit's in the Settlement. The first change is free, and each one after it costs gold. You start the new evolution's skills from zero, and the points from the old ones come back to spend."
+    },
+    "stat-points": {
+      "question": "Where do my stat points come from and how do I spend them?",
+      "answer": "Each class level gives you your class's two main statistics. Each character level gives you 14 points to spend as you like. You do it on the Character screen, in the Stats tab:\n- “Spend by class” spends them at once the way the game suggests.\n- “Spend with sliders” lets you choose where and how many. The green mark by a slider is the suggestion.\n- “Spend points automatically” does the same after every level.\nEvery statistic gives something to every class, but your class's main statistic and Vitality give the most. Tap a statistic to see what it gives you and how much."
+    },
+    "blow-from": {
+      "question": "What makes a blow stronger: the weapon or the statistic?",
+      "answer": "Both. At the start of the game the weapon gives more, and with every level the statistic it hits with gives more and more. From character level 50 about two thirds of a blow come from it, so a new weapon raises your damage, but points in your main statistic give more.\n- A sword and an axe hit with Strength, a dagger and a bow with Dexterity, a staff and an aspergillum with Intellect.\n- Some evolutions hit with their weapon by another statistic. Its description on the Stats screen tells you so.\n- The same main statistic strengthens skills the most as well. Strength also adds a little to the plain blows of the classes that do not hit with it, and Intellect a little to their skills.\n- Wisdom also makes the blows of the Mage and the Cleric stronger, and Perception gives every class a chance of a critical hit."
+    },
+    "stat-reset": {
+      "question": "Can I change the points I spent?",
+      "answer": "Yes, with “Reset points” on the Stats screen. Up to character level 20 it is free, and later it uses up a Scroll of Oblivion. The System gives you a scroll for every evolution, and the Hermit in the Settlement sells the next one."
+    },
+    "stat-anew": {
+      "question": "Why does the game ask me to spend my points anew?",
+      "answer": "Statistics work differently now: the class gives only two main ones, and the rest is up to you. That is why every character spends all its points once more. Nothing is lost: whoever would have fewer points than before was given the difference.\n- The rest of the game waits until you spend all the points.\n- An exploration under way ends the old way. The game asks about the points only after it.\n- Not sure what to choose? “Spend by class” does it for you, and you can change the points later.\nFor two weeks from the change the Enchantress changes affixes of statistics outside your class for free, each once."
     },
     "skin": {
       "question": "How do I change my character's skin tone or sex?",
@@ -98,15 +132,31 @@
     },
     "market": {
       "question": "How do I sell things to other players?",
-      "answer": "On the Marketplace in the Settlement, from character level 20. You can put up items, herbs, potions, materials and cards. An offer waits up to 24 hours, and you can have 5 offers at a time. When something sells, the Marketplace takes 1% of the price. What nobody buys comes back to you."
+      "answer": "At the Marketplace in the Settlement, from character level 20. Tap “Sell” and choose an item, herbs, potions, materials or a card from your bag. You will see what other players usually sell it for.\nYou set a fixed price or an auction. More pieces at once, 500 herbs for example, you can also sell by the piece: everyone then buys as many as they need.\nAn offer waits up to 24 hours, and you can have 5 offers at a time. When something sells, the Marketplace takes 1% of the price, and you collect the gold in “My offers”. What nobody buys comes back there too."
+    },
+    "chest-at-hand": {
+      "question": "Do I have to take materials out of the Account Chest to use them?",
+      "answer": "No. From level 20 a character reaches for what lies in the Account Chest on its own when it runs short. It works the same for every character on your account:\n- in Alchemy, Cooking, Crafting and Jewelcrafting, also when you transmute gems and exchange parts,\n- on the Anvil, at the smith's, at the Enchantress's and when Wszebor re-stitches material,\n- when you build in the Camp and exchange resources at the Disassembly Table.\nThe character's own goods go first, and only then those from the chest. When you call a work off or remove it from the queue, the ingredients come back to the character that began it.\nSelling, trading with players, donations to the Guild and presents take only what the character carries. With orders in the Settlement and Guild Requests the game asks first whether to reach into the chest."
+    },
+    "gem-levels": {
+      "question": "From what level can I set an Emerald, a Sapphire, a Ruby and a Diamond?",
+      "answer": "From the same levels at which Crafting makes items of that rarity:\n- an Emerald from level 30,\n- a Sapphire from level 50,\n- a Ruby from level 80,\n- a Diamond from level 120.\nYour Mining level decides whether you find the stone, and your Jewelcrafting level whether you can set it and make jewellery from it. A stone you already have stays yours. You can keep it, sell it or give it as a gift.\nPerun's Stone, from level 140, and the Vyraj Stone, from level 170, are stronger still. You can set them in items, but you cannot make jewellery from them."
+    },
+    "ordered-rarity": {
+      "question": "Can Crafting or Jewelcrafting give a lower rarity than the one I order?",
+      "answer": "No. You get the rarity you choose, and sometimes a better one.\nIn Jewelcrafting the stone decides the rarity:\n- Quartz: common,\n- Agate: rare,\n- Amethyst: unique,\n- Emerald: epic,\n- Sapphire: legendary,\n- Ruby: mythic,\n- Diamond: divine."
+    },
+    "taken-apart": {
+      "question": "What do I get when I take an item apart?",
+      "answer": "An item taken apart gives parts of its own rarity: a legendary one gives legendary parts.\n- An item you found gives more parts the higher its level and upgrade.\n- An item from the Workshop gives back half the parts that went into it.\n- When a stroke of luck or the blacksmith raised its rarity, you get 1 part for every 8 that went into it. A small item may then give ordinary parts.\n- Jewellery also gives ore, and you have a 50% chance of a gemstone of its rarity. Made in the Gem Workshop, it gives only 1 part."
     },
     "arena": {
       "question": "How does the Arena work?",
-      "answer": "The Arena is in the Settlement, from character level 25. You have 5 fights a day. You pick one of three rivals and the fight takes place at once, as the rival's character defends itself. Yours does too when someone challenges it.\nYou fight with your own gear and skills, without companions and potions. With your companions you fight in the Team Arena.\nOn Monday at midnight the week's table closes and you can claim the reward for your place."
+      "answer": "The Arena is in the Settlement, from character level 25. You have 5 fights a day. You pick one of three rivals and the fight takes place at once, as the rival's character defends itself. Yours does too when someone challenges it.\nYou fight with your own gear and skills, without companions and potions. With your companions you fight in the Team Arena.\nThe duels, the teams and the cards each have their own weekly table, split into leagues by character level. On Monday at midnight the tables close and you can claim the reward for your place in your league."
     },
     "guild": {
       "question": "How do I join a guild or found my own?",
-      "answer": "A guild's leader or a deputy invites new members. Write in the chat that you are looking for a guild, and you will find the invitation in the Community, in the Guild part.\nYou can found a guild of your own from character level 30, for 1000 gold."
+      "answer": "Look into the Community, in the Guild part: the guilds looking for members are there. Tap “Apply” and, if you like, add a few words. The leader or a deputy will answer. You can have 3 applications at a time, and each waits 7 days. You can also apply from a guild's card in the Ranking.\nA leader or a deputy can invite you too. You will find the invitation in the same place.\nYou can found your own guild from character level 30, for 1000 gold."
     },
     "party": {
       "question": "How do I play together with friends?",
@@ -118,7 +168,11 @@
     },
     "system-points": {
       "question": "Where do System Points come from and what can I spend them on?",
-      "answer": "You get them for the chests of the narrator's quests: 5 for the daily one, 30 for the weekly one and 100 for the monthly one. Achievements, Arena rewards and the seventh day of play in a row give them too. In the app from Google Play you can also buy them.\nYou spend them in the System Shop: on decorations, which change only the look, and on more room in the bag, in the Account Chest and in the building queue."
+      "answer": "You get them for the chests of the narrator's quests: 5 for the daily one, 30 for the weekly one and 100 for the monthly one. Achievements, Arena rewards and the seventh day of play in a row give them too. In the app from Google Play you can also buy them.\nYou spend them in the System Shop: on decorations, which change only the look, and on more room in the bag, in the Account Chest and in the building queue. In the Professions they extend your queue of orders."
+    },
+    "rate-changes": {
+      "question": "Where can I say what I think of the changes in the game?",
+      "answer": "In “What's new?”: tap the scroll in the top bar, or the scroll icon by the title of the Chat. There you rate the bigger changes with a thumb up or down, and when you open one you can also leave a comment. You need character level 5.\nYou will see the result once you vote, and you can change your vote. When something does not work, use “Report a bug” in the Settings."
     }
   }
 }

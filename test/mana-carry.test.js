@@ -69,13 +69,14 @@ describe('mana between the fights of an exploration (1220 B)', () => {
   test('a fight starts with the mana a unit brings, never above its most, else full, and gives it back at the end', () => {
     const area = placeOf(28);
     const unit = playerCombatant({ ...warrior, name: 'Mira', area }, content);
-    assert.ok(unit.skills.length > 0 && unit.maxMana === 63);
+    const most = unit.maxMana;
+    assert.ok(unit.skills.length > 0 && most > 0);
     const fight = (extra) => simulateFight({ allies: [{ ...unit, ...extra }], enemies: [monsterCombatant({ monsterId: area.encounters[0].monsters[0], level: 28, id: 'e0' }, content)], rng: createRng('mana'), content, record: true });
     const skilled = (result) => result.events.some((event) => event.actor === 'a0' && event.skill);
     const full = fight({});
     assert.ok(skilled(full));
     const left = full.units.find((one) => one.id === 'a0').mana;
-    assert.ok(left >= 0 && left < 63);
+    assert.ok(left >= 0 && left < most);
     // Without mana and without potions, no skill at all.
     const dry = fight({ mana: 0 });
     assert.ok(!skilled(dry));
@@ -92,9 +93,11 @@ describe('mana between the fights of an exploration (1220 B)', () => {
     assert.ok(hunt.fights.some((fight) => fight.manaBefore < maxMana));
     // With mana potions it drinks them, one a fight when short, and goes on
     // from what they gave; with all the mana back after each fight (as
-    // before 1220 B) it needs none.
+    // before 1220 B) it needs none. (A Wojownik has enough here for four
+    // hours since 23.12.2026, so its skills cost three times as much.)
     const potions = { 'lesser-mana': 10 };
-    const drinking = simulateHunt({ ...warrior, hp: 99999, name: 'Mira', areaId: area.id, minutes: 240, seed: 'mana-carry', potions }, content);
+    const dear = { ...content, skillsById: Object.fromEntries(Object.entries(content.skillsById).map(([id, skill]) => [id, { ...skill, mana: skill.mana * 3 }])) };
+    const drinking = simulateHunt({ ...warrior, hp: 99999, name: 'Mira', areaId: area.id, minutes: 240, seed: 'mana-carry', potions }, dear);
     assertCarried(drinking, maxMana);
     assert.ok((drinking.potionsUsed['lesser-mana'] ?? 0) > 0);
     const rested = simulateHunt({ ...warrior, hp: 99999, name: 'Mira', areaId: area.id, minutes: 240, seed: 'mana-carry', potions }, recovering(1));
@@ -158,8 +161,12 @@ describe('mana between the fights of an exploration (1220 B)', () => {
     // the gear they come with from the Karczma: since 1287 B (1.12.2026)
     // those with the player's hand-me-downs in all nine slots keep even a
     // Trudna wyprawa of this level from ending in a faint, so the mana
-    // potions would change nothing to measure.
-    const hard = true;
+    // potions would change nothing to measure. With the elites avoided:
+    // else the threat is that of an exploration that meets one for sure
+    // (22.12.2026), not of any. A Piekielna one since the statistics of
+    // 22.12.2026: at this level a character stands more, and hardly ever
+    // faints on a Trudna one.
+    const hard = 'hell';
     let estimate = 0;
     let real = 0;
     let without = 0;
@@ -181,16 +188,18 @@ describe('mana between the fights of an exploration (1220 B)', () => {
       const maxHp = playerCombatant({ character: one.character, equipped: one.equipped, name: 'Próba', area }, local).maxHp;
       const chance = (taken) => {
         const samples = threatSamples({ character: one.character, equipped: one.equipped, areaId: area.id, companions, healing: healing(taken), hard }, local);
-        return faintChances({ character: one.character, equipped: one.equipped, hp: maxHp, areaId: area.id, healing: healing(taken), hard }, local, samples)[240];
+        return faintChances({ character: one.character, equipped: one.equipped, areaId: area.id, avoidRare: true }, local, samples)[240];
       };
       estimate += chance(potions);
       without += chance(kit.potions);
       let faints = 0;
-      for (let i = 0; i < 120; i++) {
-        const hunt = simulateHunt({ character: one.character, equipped: one.equipped, hp: maxHp, name: 'Próba', areaId: area.id, minutes: 240, seed: `mana-threat:${classId}:${build}:${i}`, companions, potions, healBelow: kit.healBelow, hard }, local);
+      // 300 of each since 24.12.2026: of 120 the share came out up to four
+      // points off that of 400 by chance alone.
+      for (let i = 0; i < 300; i++) {
+        const hunt = simulateHunt({ character: one.character, equipped: one.equipped, hp: maxHp, name: 'Próba', areaId: area.id, minutes: 240, seed: `mana-threat:${classId}:${build}:${i}`, companions, potions, healBelow: kit.healBelow, hard, avoidRare: true }, local);
         if (hunt.result === 'fainted') faints += 1;
       }
-      real += faints / 120;
+      real += faints / 300;
     }
     estimate /= builds.length;
     real /= builds.length;

@@ -1,6 +1,6 @@
 // Awatar Systemu: bought once for gold on the Profesje tab, it does one
 // profession's work at a time beside the character, with the character's
-// levels of the professions, and brings a quarter of the XP and of the
+// levels of the professions, and brings half of the XP and all of the
 // profession's progress the character's own work would (10.11.2026; before,
 // none: avatar-share.test.js).
 
@@ -49,7 +49,7 @@ describe('Awatar Systemu', () => {
     assert.equal((await buy()).data.error.code, 'owned');
   });
 
-  test('gathers herbs while the character explores, and brings them with a quarter of the XP and of the profession\'s progress', async () => {
+  test('gathers herbs while the character explores, and brings them with half of the XP and all of the profession\'s progress', async () => {
     await bought();
     assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 1 } })).status, 201);
     assert.equal((await gather({ herbs: ['comfrey'], minutes: 60 })).data.error.code, 'busy');
@@ -70,7 +70,7 @@ describe('Awatar Systemu', () => {
     assert.equal(report.kind, 'herbs');
     assert.equal(report.avatar, true);
     assert.equal(report.summary.xp, Math.round(workXp(10, 60, content) * content.avatar.share));
-    // All of the profession's progress since 0.3.87 (1020.1), a quarter of the XP.
+    // All of the profession's progress since 0.3.87 (1020.1), half of the XP.
     const herbs = workProfession(content.professionsById.herbalism, { level: 1, xp: 0 }, Math.round(60 * content.avatar.professionShare));
     assert.equal(report.profession.levelAfter, herbs.level);
     const found = report.herbs.find((herb) => herb.id === 'comfrey').count;

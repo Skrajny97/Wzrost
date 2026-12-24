@@ -147,6 +147,40 @@ test('the Rzemiosło waiting for a free worker does not begin in the middle of t
   assert.match(cards()[0].textContent, /System otworzył przed Tobą Rzemiosło/);
 });
 
+// The Górnictwo's line of the other three professions of the 25th level
+// (3054 A) stands before the chapter's ending, so a character that heard the
+// ending before it came has the chapter behind it: no card of it comes, not
+// at the Szlifiernia either, and the later chapters go on. One halfway hears
+// the line in its place, then the ending.
+test('the line of the 25th level\'s other professions comes before the ending, and never to a character past it', async () => {
+  state.user = { skipTutorials: false };
+  const earlier = [...intro, 'community-ending', 'quick-hunts-ending', ...['skills', 'community', 'quick-hunts', 'professions', 'crafting', 'settlement', 'evolution', 'towers'].flatMap(part)];
+  const mining = part('mining');
+  assert.deepEqual(mining.slice(-3), ['mining-setting', 'mining-more', 'mining-ending']);
+  const at25 = (read) => character({ read, level: 25, features: ['community', 'professions', 'crafting', 'mining', 'jewelcrafting'] });
+  const past = at25([...earlier, ...mining.filter((id) => id !== 'mining-more')]);
+  for (const place of ['#/profesje/jubilerstwo', '#/profesje', '#/profesje/gornictwo', '#/walka']) {
+    state.character = past;
+    globalThis.location.hash = place;
+    narrator.narrate(place);
+    assert.equal(cards().length, 0, place);
+    assert.equal(globalThis.location.hash, place, 'the narrator takes nobody to the Szlifiernia');
+    assert.equal(narrator.narratorIdle(), true, place);
+  }
+  state.character = null;
+  narrator.narrate();
+  state.character = at25([...earlier, ...mining.slice(0, -2)]);
+  narrator.narrate('#/profesje/jubilerstwo');
+  assert.equal(cards().length, 1);
+  assert.match(cards()[0].textContent, /łowić ryby, uprawiać pole i gotować/);
+  state.character = null;
+  narrator.narrate();
+  state.character = at25([...earlier, ...mining.slice(0, -1)]);
+  narrator.narrate('#/profesje/jubilerstwo');
+  assert.equal(cards().length, 1);
+  assert.match(cards()[0].textContent, /Rzadsze kamienie leżą głębiej/);
+});
+
 // "Testuj samouczki" (app.js) starts a chapter anew: its line comes on the
 // next look at its place, also when it was passed on this page. The
 // Wyprawa Gildii's line passed, then "Od nowa": nothing came on the next

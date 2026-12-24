@@ -11,18 +11,20 @@ import { encyclopediaArt, goldArt, narratorFace, navArt, resourceArt, timePoints
 import { bestiaryReady } from './bestiary.js';
 import { activeBuffs, bonusList, fightsLeft } from './bonuses.js';
 import { communityNews, communityNewsText } from './chat-news.js';
-import { $, fill, h, icon, setTimer } from './dom.js';
+import { $, fill, h, icon, say, setTimer } from './dom.js';
 import { formatCountdown, formatMinutes, formatNumber, formatShort } from './format.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { CULTIVATION_HASH } from './cultivation.js';
-import { limitedNews } from './limited-goods.js';
+import { limitedNews, loweredNews } from './limited-goods.js';
 import { combatHome, combatModeList, combatModeNews, combatNews } from './combat-modes.js';
 import { anyClaimable, showQuests } from './quests.js';
 import { SECTION_ICONS, SECTION_NEWS, sectionHash } from './screens/community.js';
+// [Bractwa]
 import { GROUNDS, WORLD, worldOn } from './screens/brotherhoods.js';
+// [/Bractwa]
 import { activityFinished, classTag, currentHp, fullStores, isUnlocked, restRate, serverNow, state, timePointsNow, unlockInfo, walletEntries } from './state.js';
 import { meter, meterTooLong, toast } from './ui.js';
-import { newsWaiting, openNews } from './news.js';
+import { NEWS_HASH, newsWaiting } from './news.js';
 import { faqTile } from './faq.js';
 import { desktopLayout } from './layout-mode.js';
 import { t } from './i18n.js';
@@ -99,7 +101,7 @@ export function buildTopbar(onSettings) {
   // On a computer the camp's resources and the Punkty Czasu stand beside the
   // gold, always in sight (505 A; the player: "Sporo jest jeszcze miejsca na
   // HUD'zie na PC"); on a phone they wait in the list under it, and
-  // styles.css hides them there. A tap on them opens the list too.
+  // styles.css hides them there.
   const stock = [
     ...state.content.resources.map((resource) => ({ id: resource.id, name: resource.name, art: resourceArt(resource.id, STOCK_ICON) })),
     { id: 'time', name: t('Punkty Czasu'), art: timePointsArt(STOCK_ICON) },
@@ -107,6 +109,12 @@ export function buildTopbar(onSettings) {
     const value = h('span', { class: 'gold-stock-value' });
     return { ...entry, value, element: h('span', { class: `gold-stock gold-stock--${entry.id}`, title: entry.name }, entry.art, value) };
   });
+  // On a computer nothing opens under them (23.12.2026, the author:
+  // „niepotrzebnie klikalne są te rzeczy na komputerowym widoku”): the list
+  // would only say again what the bar shows; the whole amounts and the time
+  // to the next Punkt Czasu show under the mouse (updateTopbar).
+  const goldRow = h('span', { class: 'gold-row', title: t('Złoto') }, goldArt(TOPBAR_ICON), gold);
+  const pointsRow = h('span', { class: 'points', title: t('Punkty Systemu') }, icon(SYSTEM_POINTS_ICON, { size: TOPBAR_ICON }), points);
   const goldButton = h(
     'button',
     {
@@ -115,10 +123,10 @@ export function buildTopbar(onSettings) {
       'aria-label': t('Złoto, Punkty Systemu i zasoby'),
       'aria-expanded': 'false',
       'aria-controls': 'wallet-list',
-      onClick: () => showWallet(wallet.hidden),
+      onClick: () => showWallet(wallet.hidden && !desktopLayout()),
     },
-    h('span', { class: 'gold-row', title: t('Złoto') }, goldArt(TOPBAR_ICON), gold),
-    h('span', { class: 'points', title: t('Punkty Systemu') }, icon(SYSTEM_POINTS_ICON, { size: TOPBAR_ICON }), points),
+    goldRow,
+    pointsRow,
     stock.map((entry) => entry.element),
   );
   // The narrator waits with his quests between the levels and the gold.
@@ -197,7 +205,7 @@ export function buildTopbar(onSettings) {
   const settings = h('button', { type: 'button', class: 'icon-button settings-button', 'aria-label': t('Ustawienia'), onClick: onSettings }, icon('gear'));
   // "Co nowego?" beside them (594 C): the latest entries, with a yellow dot
   // while an entry the account has not seen waits (news.js).
-  const news = h('button', { type: 'button', class: 'icon-button news-button', 'aria-label': t('Co nowego?'), onClick: () => openNews().catch((error) => toast(error.message)) }, icon('scroll'));
+  const news = h('a', { class: 'icon-button news-button', href: NEWS_HASH, 'aria-label': t('Co nowego?') }, icon('scroll'));
 
   const element = $('#topbar');
   fill(element,
@@ -232,6 +240,8 @@ export function buildTopbar(onSettings) {
     gold,
     points,
     stock,
+    goldRow,
+    pointsRow,
     goldButton,
     wallet,
     timeNote,
@@ -288,7 +298,13 @@ const playLine = (character) => (character?.play ? t('Za czas w grze: {points} z
 export function showWallet(open) {
   if (!topbar) return;
   topbar.wallet.hidden = !open;
-  topbar.goldButton.setAttribute('aria-expanded', String(open));
+  // On a computer it is no button to a reader of the screen either.
+  const still = desktopLayout();
+  topbar.goldButton.tabIndex = still ? -1 : 0;
+  for (const [name, value] of Object.entries({ role: still ? 'group' : null, 'aria-expanded': still ? null : String(open), 'aria-controls': still ? null : 'wallet-list' })) {
+    if (value === null) topbar.goldButton.removeAttribute(name);
+    else topbar.goldButton.setAttribute(name, value);
+  }
   topbar.walletKey = null;
   if (open) refreshWallet();
 }
@@ -394,30 +410,34 @@ document.addEventListener('keydown', (event) => {
   if (!topbar.avatarDrop.hidden) showAvatarDrop(false);
 });
 
+// The words under the mouse, not changed while it is over them: changed every
+// second, they went out and came back each time (a player, 16.11.2026: „co
+// sekundę znika stara wartość i się nowa pojawia”); they show the moment the
+// mouse came, and count on once it leaves.
+function tip(element, words) {
+  if (element.title !== words && !element.matches(':hover')) element.title = words;
+}
+
 export function updateTopbar(now = serverNow()) {
   const character = state.character;
   if (!topbar || !character) return;
-  topbar.level.textContent = t('POZ. {level}', { level: character.level });
+  say(topbar.level, t('POZ. {level}', { level: character.level }));
   // The class by its short name, so the bar fits a phone (classTag).
-  topbar.className.textContent = classTag(character);
-  topbar.classNumber.textContent = String(character.classLevel);
+  say(topbar.className, classTag(character));
+  say(topbar.classNumber, String(character.classLevel));
   topbar.classLevel.setAttribute('aria-label', `${character.className} ${character.classLevel}`);
-  topbar.gold.textContent = formatShort(character.gold);
-  topbar.points.textContent = formatShort(character.systemPoints);
+  say(topbar.gold, formatShort(character.gold));
+  say(topbar.points, formatShort(character.systemPoints));
   // The resources and the Punkty Czasu beside the gold on a computer, the
   // hourglass saying under the mouse when the next point comes.
   const time = timePointsNow(character, now);
+  tip(topbar.goldRow, `${t('Złoto')}: ${formatNumber(character.gold)}`);
+  tip(topbar.pointsRow, `${t('Punkty Systemu')}: ${formatNumber(character.systemPoints)}`);
   const stocked = topbar.stock.map((entry) => {
     const amount = entry.id === 'time' ? time.points : (character.resources[entry.id] ?? 0);
-    entry.value.textContent = formatShort(amount);
-    // Not while the mouse is over it: a pointer's words changed every second
-    // went out and came back each time (a player, 16.11.2026: „co sekundę
-    // znika stara wartość i się nowa pojawia”); they show the moment the
-    // mouse came, and count on once it leaves.
-    if (entry.id === 'time' && !entry.element.matches(':hover')) {
-      const play = playLine(character);
-      entry.element.title = t('{name}: +1 za {time}', { name: entry.name, time: formatCountdown(time.nextAt - now) }) + (play ? `\n${play}` : '');
-    }
+    say(entry.value, formatShort(amount));
+    const play = entry.id === 'time' ? playLine(character) : '';
+    tip(entry.element, entry.id === 'time' ? t('{name}: +1 za {time}', { name: entry.name, time: formatCountdown(time.nextAt - now) }) + (play ? `\n${play}` : '') : `${entry.name}: ${formatNumber(amount)}`);
     return `, ${entry.name}: ${formatNumber(amount)}`;
   });
   topbar.goldButton.setAttribute(
@@ -437,10 +457,11 @@ export function updateTopbar(now = serverNow()) {
   topbar.news.classList.toggle('news-button--ready', unread);
   topbar.news.setAttribute('aria-label', unread ? t('Co nowego?, nowy wpis') : t('Co nowego?'));
   // A dot on the Sklep Systemu while something it sells only until some day
-  // is new to the player (limited-goods.js).
+  // is new to the player, or a Friday's discount (limited-goods.js).
   const limited = limitedNews();
-  topbar.shop.classList.toggle('system-shop--ready', limited);
-  topbar.shop.setAttribute('aria-label', limited ? t('Sklep Systemu, nowe przedmioty w Limitowanych') : t('Sklep Systemu'));
+  const lowered = loweredNews();
+  topbar.shop.classList.toggle('system-shop--ready', limited || lowered);
+  topbar.shop.setAttribute('aria-label', limited ? t('Sklep Systemu, nowe przedmioty w Limitowanych') : lowered ? t('Sklep Systemu, nowe obniżki') : t('Sklep Systemu'));
   // A dot when a chest of the Encyklopedia or a Bestiariusz waits.
   const chests = (character.encyclopedia?.ready ?? 0) + bestiaryReady(character, state.content);
   topbar.encyclopedia.classList.toggle('encyclopedia-button--ready', chests > 0);
@@ -455,7 +476,7 @@ export function updateTopbar(now = serverNow()) {
   topbar.camp.classList.toggle('camp-button--busy', camp.busy);
   topbar.camp.classList.toggle('camp-button--ready', camp.ready);
   if (camp.busy) setTimer(topbar.campLabel, formatCountdown(camp.building.endsAt - now));
-  else topbar.campLabel.textContent = t(CAMP_TAB.label);
+  else say(topbar.campLabel, t(CAMP_TAB.label));
   topbar.camp.setAttribute('aria-label', camp.said);
   updateNavTimers(now);
   topbar.hp.set(currentHp(character, now), character.maxHp);
@@ -473,8 +494,8 @@ export function updateTopbar(now = serverNow()) {
   const left = Math.max(0, ...buffs.map((buff) => buff.fights));
   topbar.speed.hidden = !(left > 0);
   if (left > 0) {
-    topbar.speedTime.textContent = fightsLeft(left);
-    topbar.speedCount.textContent = String(left);
+    say(topbar.speedTime, fightsLeft(left));
+    say(topbar.speedCount, String(left));
     topbar.speed.setAttribute('aria-label', buffs.map((buff) => t('{name}, jeszcze {fights}', { name: buff.label, fights: fightsLeft(buff.fights) })).join('; '));
   }
   // The open list follows the bonuses: redrawn when one changes, closed
@@ -490,20 +511,25 @@ export function updateTopbar(now = serverNow()) {
   const meditating = activity?.kind === 'cultivation';
   topbar.activity.setAttribute('href', work ? work.href : meditating ? CULTIVATION_HASH : '#/walka');
   if (activity) {
-    activityLabel.textContent = work
-      ? t('{work} · {place}', { work: t(work.label), place: activity.placeName })
-      : meditating
-        ? t('KULTYWACJA')
-        : t('EKSPLORACJA · {area}', { area: activity.areaName });
+    say(
+      activityLabel,
+      work
+        ? t('{work} · {place}', { work: t(work.label), place: activity.placeName })
+        : meditating
+          ? t('KULTYWACJA')
+          : t('EKSPLORACJA · {area}', { area: activity.areaName }),
+    );
     if (!activityFinished(activity, now)) setTimer(activityTime, formatCountdown(activity.endsAt - now));
-    else activityTime.textContent = t('RAPORT GOTOWY');
+    else say(activityTime, t('RAPORT GOTOWY'));
   } else {
     const hpNow = currentHp(character, now);
-    activityLabel.textContent = t('ODPOCZYNEK');
-    activityTime.textContent =
+    say(activityLabel, t('ODPOCZYNEK'));
+    say(
+      activityTime,
       hpNow >= character.maxHp
         ? t('PEŁNE HP')
-        : t('PEŁNE HP ZA {time}', { time: formatMinutes(Math.ceil((character.maxHp - hpNow) / restRate(character))) }).toUpperCase();
+        : t('PEŁNE HP ZA {time}', { time: formatMinutes(Math.ceil((character.maxHp - hpNow) / restRate(character))) }).toUpperCase(),
+    );
   }
 
   // The Awatar's work (1021 B): how long it still works, or that its report
@@ -527,8 +553,8 @@ export function updateTopbar(now = serverNow()) {
     topbar.avatarWork.classList.toggle('activity--done', finished);
     // One Awatar meditating (cultivation.js) leads to the Kultywacja.
     topbar.avatarWork.setAttribute('href', both ? '#/profesje' : avatarHref(shown));
-    topbar.avatarLabel.textContent = both ? `${t('AWATARY')} ${topbar.avatarDrop.hidden ? '▾' : '▴'}` : label;
-    if (finished) topbar.avatarTime.textContent = t('RAPORT');
+    say(topbar.avatarLabel, both ? `${t('AWATARY')} ${topbar.avatarDrop.hidden ? '▾' : '▴'}` : label);
+    if (finished) say(topbar.avatarTime, t('RAPORT'));
     else setTimer(topbar.avatarTime, formatCountdown(shown.endsAt - now));
     const left = finished ? t('raport czeka') : topbar.avatarTime.textContent;
     const what = [screen && t(screen.label), shown.placeName].filter(Boolean).join(' · ');
@@ -593,9 +619,12 @@ function tabTime(id, now = serverNow()) {
   const avatarRunning = Boolean(avatar);
   const byAvatar = !ownRunning && avatarRunning;
   const work = byAvatar ? avatar : own;
-  const ready = id === 'walka' ? Boolean(combatNews()) : (Boolean(own) && !ownRunning) || avatars.some((one) => one.kind !== 'cultivation' && activityFinished(one, now));
+  const ready = id === 'walka' ? Boolean(combatNews()) : (Boolean(own) && !ownRunning) || avatars.some((one) => one.kind !== 'cultivation' && activityFinished(one, now)) || ordersDone();
   return { work, running: ownRunning || avatarRunning, ready, byAvatar };
 }
+// Whether an order of a queue in the Profesje ended and waits for its report
+// while the queue goes on (work-queue.js).
+const ordersDone = () => (state.character?.professions?.queue?.workers ?? []).some((one) => one.done.length > 0);
 // The build under way in the camp and whether a production building's
 // store is full and waits: the tent in the top bar shows both on a phone,
 // the camp's tab in the menu on a computer.
@@ -630,9 +659,13 @@ function navButton(tab, active, onBack) {
   const unlock = tab.unlock && unlockInfo(tab.unlock);
   const lockText = unlocked ? null : unlock.level ? t('poz. {level}', { level: unlock.level }) : unlock.classLevel ? t('poz. kl. {level}', { level: unlock.classLevel }) : t('zablokowane');
   const ready = WAITING[tab.id]?.() ?? false;
+  // [Bractwa]
   // With the Bractwa module the Osada's tab is the Świat (#366, 1797).
   const world = tab.id === 'osada' && worldOn();
   const label = t(world ? 'Świat' : tab.label);
+  // [Bractwa: else]
+  // const label = t(tab.label);
+  // [/Bractwa]
   const children = [
     h('span', { class: 'nav-icon' }, navArt(tab.id) ?? icon(tab.icon), !unlocked && icon('lock', { size: 12, className: 'nav-lock' })),
     h('span', { class: 'nav-label', text: label }),
@@ -646,7 +679,11 @@ function navButton(tab, active, onBack) {
   };
   if (tab.id === 'back') return h('button', { ...props, type: 'button', onClick: onBack }, children);
   // The Walka tab opens its board of squares once it has one (1778 A).
+  // [Bractwa]
   return h('a', { ...props, href: tab.id === 'walka' ? combatHome() : world ? WORLD : tab.href }, children);
+  // [Bractwa: else]
+  // return h('a', { ...props, href: tab.id === 'walka' ? combatHome() : tab.href }, children);
+  // [/Bractwa]
 }
 
 // The shortcuts under a tab of the computer's menu while its part of the
@@ -690,11 +727,16 @@ const PARTS = {
       );
     });
   },
+  // [Bractwa]
   // The places of the Osada's board (data/settlement.json); with the Bractwa
   // module the Świat's two squares, the Osada and the Teren Bractw (#366,
   // 1797: „Na komputerze menu po lewej dostaje te same dwa skróty”).
+  // [Bractwa: else]
+  // // The places of the Osada's board (data/settlement.json).
+  // [/Bractwa]
   osada: () => {
     if (!state.character.settlementOpen) return [];
+    // [Bractwa]
     if (worldOn()) {
       const grounds = Boolean(state.character.brotherhoodsWaiting);
       return [
@@ -702,6 +744,7 @@ const PARTS = {
         { id: 'bractwa', label: state.content.brotherhoodsGlade.name, icon: 'banner', href: GROUNDS, ready: grounds, readyText: t('nagroda czeka') },
       ];
     }
+    // [/Bractwa]
     return (state.content.settlementPlaces ?? []).map((place) => ({ id: place.id, label: place.name, icon: PLACE_ICONS[place.id] ?? 'house', href: `#/osada/${place.id}`, lock: place.soon && t('wkrótce') }));
   },
   // The parts of the Społeczność, as the squares of its board
@@ -753,6 +796,9 @@ export function updateNav({ kind, active, part = null, onBack }) {
   const faq = topbar?.activityRow.querySelector('.faq-button');
   if (active === 'faq') faq?.setAttribute('aria-current', 'page');
   else faq?.removeAttribute('aria-current');
+  const news = $('.news-button');
+  if (active === 'news') news?.setAttribute('aria-current', 'page');
+  else news?.removeAttribute('aria-current');
   if (active === 'encyklopedia') encyclopedia?.setAttribute('aria-current', 'page');
   else encyclopedia?.removeAttribute('aria-current');
   const shop = $('.system-shop');
@@ -790,7 +836,7 @@ export function updateNavTimers(now = serverNow()) {
     item.classList.toggle('nav-item--busy', running);
     item.classList.toggle('nav-item--ready', ready);
     if (running) setTimer(label, formatCountdown(work.endsAt - now));
-    else label.textContent = t(tab.label);
+    else say(label, t(tab.label));
     // An Awatar meditating counts down on Profesje too, as its slot's.
     const whose = byAvatar ? (work.kind === 'cultivation' ? t('Kultywacja Awatara') : t('praca Awatara')) : t(tab.doing);
     item.setAttribute('aria-label', [t(tab.label), running && `${whose}: ${label.textContent}`, ready && waitingText(id)].filter(Boolean).join(', '));
@@ -802,7 +848,7 @@ export function updateNavTimers(now = serverNow()) {
   camp.classList.toggle('nav-item--busy', busy);
   camp.classList.toggle('nav-item--ready', ready);
   if (busy) setTimer(label, formatCountdown(building.endsAt - now));
-  else label.textContent = t(CAMP_TAB.label);
+  else say(label, t(CAMP_TAB.label));
   camp.setAttribute('aria-label', said);
 }
 

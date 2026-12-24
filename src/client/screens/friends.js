@@ -16,6 +16,7 @@ import { countOf, dateTimeFormat, formatNumber } from '../format.js';
 import { t } from '../i18n.js';
 import { CLASS_ICONS } from '../icons.js';
 import { lastSeen } from '../last-seen.js';
+import { canShare, copyText, shareLink } from '../native-app.js';
 import { openProfile } from '../profile.js';
 import { playSound } from '../sound.js';
 import { call, serverNow, state, walletEntries } from '../state.js';
@@ -522,7 +523,7 @@ export function mountFriends(container) {
     const url = h('span', { class: 'referral-url', text: referral.link.replace(/^https?:\/\//, '') });
     const copyLink = async () => {
       try {
-        await navigator.clipboard.writeText(referral.link);
+        await copyText(referral.link);
         toast(words.copied);
       } catch {
         // Where the phone refuses the clipboard, the link is selected for a
@@ -530,7 +531,7 @@ export function mountFriends(container) {
         getSelection()?.selectAllChildren(url);
       }
     };
-    const share = () => navigator.share?.({ title: 'Insight', text: words.shareText, url: referral.link }).catch(() => {});
+    const share = () => shareLink({ title: 'Insight', text: words.shareText, url: referral.link });
     // A reward of a player who came by the link.
     const reward = (person, one) =>
       one.state === 'given'
@@ -565,7 +566,7 @@ export function mountFriends(container) {
         'div',
         { class: 'referral-link' },
         url,
-        h('div', { class: 'referral-actions' }, button(words.copy, copyLink, 'system'), typeof navigator.share === 'function' && button(words.share, share, 'system')),
+        h('div', { class: 'referral-actions' }, button(words.copy, copyLink, 'system'), canShare() && button(words.share, share, 'system')),
       ),
       h('p', { class: 'muted small', text: filled(words.month, { given: referral.month.given, limit: referral.month.limit }) }),
       referral.players.length > 0 && h('h3', { class: 'referral-subtitle', text: filled(words.players, { count: formatNumber(referral.players.length) }) }),

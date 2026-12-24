@@ -15,6 +15,18 @@
     "max": 4
   },
   "invites": 10,
+  "applications": {
+    "$comment": "Zgłoszenia do gildii (src/server/guild-applications.js, src/client/guild-apply.js; DECISIONS.md, „Zgłoszenia do gildii”; makiety 3243, 3244 A). atOnce: ile zgłoszeń postaci czeka naraz; days: ile dni czeka każde; againDays: po ilu dniach od odmowy można zgłosić się do tej samej gildii; wordLength: ile znaków ma najwyżej słowo od gracza; waitingMost: ile zgłoszeń czeka najwyżej w jednej gildii; quietDays: gildia, której lider i zastępcy nie grali od tylu dni, znika z listy; pushEveryMinutes: jak często najwyżej lider i zastępcy dostają powiadomienie na telefon; page: ile gildii na jednej stronie listy; levelMost: najwyższy poziom postaci, od którego gildia może przyjmować.",
+    "atOnce": 3,
+    "days": 7,
+    "againDays": 7,
+    "wordLength": 120,
+    "waitingMost": 20,
+    "quietDays": 7,
+    "pushEveryMinutes": 60,
+    "page": 8,
+    "levelMost": 999
+  },
   "tabs": [
     { "id": "guild", "name": "Gildia" },
     { "id": "seat", "name": "Siedziba" },
@@ -146,6 +158,7 @@
         "title": "bogini ziemi i ziół",
         "effects": [
           { "kind": "herbs", "value": 5 },
+          { "kind": "crops", "value": 5 },
           { "kind": "profession-xp", "value": 5 },
           { "kind": "materials", "value": 5 },
           { "kind": "resources", "value": 5 },
@@ -276,14 +289,176 @@
       }
     }
   },
+  "gate": {
+    "$comment": "Brama Wypraw jako tydzień bossów (src/engine/guild-gate.js, src/server/guild-gate.js, src/client/guild-gate.js; DECISIONS.md, „Brama Wypraw: tydzień bossów”). Autor (22.12.2026): „Powinien być solidny rework i podział na dni, że każdego dnia trzeba działać i jak uda się wszystkie bossy dzień po dniu w tygodniu pokonać to na końcu tygodnia jest jeden główny boss tygodnia”. Działa zamiast trasy minut (expedition), gdzie włączona jest flaga GUILD_GATE (src/server/features.js). days: bossowie dni po kolei, od poniedziałku, każdy od północy czasu polskiego: sześć różnych stworów z całej gry, losowanych co tydzień gildii (nie te co tydzień wcześniej; pool niżej); week: boss tygodnia, czempion, który przychodzi w dniu po ostatnim z nich, gdy padli wszyscy. missedWaits: boss niepokonany w swoim dniu czeka do końca tygodnia (true) albo odchodzi i zamyka drogę do bossa tygodnia (false). pool: jakich rodzajów (rodziny stworów, family z monsters.json) są bossowie. days: po jednym z każdej pozycji listy na sześć dni, w losowej kolejności, nigdy dwa takie same rodzaje dzień po dniu, więc każdy tydzień ma dwa duchy albo demony i po jednym stworze czterech innych rodzajów; week: lista, z której losuje się rodzaj bossa tygodnia, inny niż w sobotę i niż tydzień wcześniej; creatures: stwory, które poza elitami krain mogą być bossem dnia, w miejscach, w których żyją. Do 0.8.66 bossowie losowali się bez patrzenia na rodzaj i 68% bossów dnia było duchami albo demonami (autor, 23.12.2026: „Zrób zatem tak żeby połowa bossów nie była duchami i demonami”). attacksPerDay: ataki postaci na dobę na wszystkich bossów Bramy razem, osobno od ataków na Bestię. Każdy walczy z bossem na swoim poziomie, a pasek traci tyle, ile zadane obrażenia znaczą wobec zwykłych obrażeń postaci tego poziomu (typical: poziom i średnie obrażenia jednego ataku realistycznej postaci na elity i czempiony, zmierzone przez tools/guild-gate-sim.mjs --typical --write), więc atak słabszego członka też się liczy. HP bossa liczy się przy jego przyjściu z prawdziwej siły członków, którzy byli w grze w ostatnich activeDays dniach: serwer rozgrywa z nim po jednej walce każdego z nich, a pasek mieści attacks takich ataków każdego, razy premie klasy dnia i podcięć (strikeHpGrowth). Pełne premie liczą się od fullCrew policzonych członków, przy mniejszej liczbie odpowiednio mniej, a przy jednym wcale (gateHpGrowth): podcięcie wzmacnia tylko ciosy innych graczy, więc sam nie ma z niego nic, a dwóch ani trzech nie wyciągnie z podcięć tyle, ile duża gildia. attacks: w 0.8.63 półtora raza tyle co na początku (z 1,2–1,45 na 1,8–2,2, a u Nemezis z 2 na 2,4), a od 0.8.68 jeszcze blisko jedną trzecią więcej (autor, 24.12.2026: „w bramie wypraw bossy padają jak muchy dalej, jakby nie było wczoraj zadnego wzmocnienia”), żeby boss padał dopiero wtedy, gdy zaatakuje około trzech na czterech policzonych członków (tools/guild-gate-sim.mjs --needed i --most; prawdziwe gildie: tools/gate-census.mjs na gałęzi roboczej). strength: floor — najmniejsza siła, jaką się liczy (1 to zwykła siła poziomu), kept — jaką część średniej z jego poprzednich bossów tygodnia liczy się co najmniej (żeby nikt nie zdejmował rynsztunku na przyjście bossa), above — jaka część siły ponad zwykłą wchodzi do HP (reszta to przewaga mocnych gildii). Skrzynia (raz na postać, tydzień i bossa, do końca następnego tygodnia) dla każdego, kto był w gildii, gdy boss padł, także bez ataku, i dla każdego, kto go atakował, a potem odszedł, taka sama dla wszystkich (autor, 23.12.2026: „niech każdy dostaje wszystko”; do 0.8.62 członek bez ataku dostawał połowę złota i materiałów, a drugą połowę takiej skrzyni odbiera od 0.8.64: chestHalf i chestHalfLine, do usunięcia od 4.01.2027): gold.base + gold.perLevel × poziom złota, pieces sztuk materiałów krainy bossa, fine sztuk lepszych materiałów (rzadkości: fine niżej), z szansą itemChance przedmiot klasy postaci (rzadkości: items.day albo items.week, od poziomu fromLevel), z szansą goodsChance goods paczek zapasów. texts: słowa zakładki i odpowiedzi gry; {…} wypełnia gra.",
+    "attacksPerDay": 3,
+    "activeDays": 2,
+    "missedWaits": true,
+    "fullCrew": 5,
+    "days": [
+      { "attacks": 2.45, "pieces": 5, "gold": { "base": 30, "perLevel": 11 }, "itemChance": 0.15 },
+      { "attacks": 2.48, "pieces": 6, "gold": { "base": 30, "perLevel": 12 }, "itemChance": 0.15 },
+      { "attacks": 2.51, "pieces": 6, "gold": { "base": 30, "perLevel": 13 }, "itemChance": 0.15 },
+      { "attacks": 2.54, "pieces": 7, "gold": { "base": 30, "perLevel": 14 }, "itemChance": 0.15 },
+      { "attacks": 2.57, "pieces": 7, "gold": { "base": 30, "perLevel": 16 }, "itemChance": 0.15 },
+      { "attacks": 2.6, "pieces": 8, "gold": { "base": 30, "perLevel": 18 }, "itemChance": 0.15 }
+    ],
+    "week": { "attacks": 2.75, "fine": 10, "gold": { "base": 120, "perLevel": 56 }, "itemChance": 1, "goods": 4, "goodsChance": 0.6 },
+    "pool": {
+      "days": [["spirit"], ["spirit"], ["beast"], ["snake"], ["stone"], ["insect", "spider", "bird"]],
+      "week": [["spirit"], ["spirit"], ["beast", "bird"], ["snake"], ["stone"]],
+      "creatures": [
+        "abomination", "bone-gnawer", "werewolf", "aurochs", "bayun",
+        "crocodile", "zmij", "veles-serpent", "shark", "snake-maiden", "anglerfish", "lions-mane",
+        "resin-golem", "stone-knight", "empty-armor", "bastion", "hourglass", "hen-leg-hut",
+        "millipede", "capricorn-beetle", "diving-beetle", "bog-worm", "pseudoscorpion"
+      ]
+    },
+    "strength": { "floor": 0.25, "above": 0.85, "kept": 0.5 },
+    "typical": [[5, 954], [10, 1570], [20, 5160], [30, 11900], [40, 14900], [50, 35000], [60, 40700], [75, 42700], [90, 89100], [100, 111000], [125, 164000], [150, 272000], [175, 406000], [200, 520000], [225, 664000], [250, 836000], [300, 1790000], [350, 2160000], [400, 3230000], [450, 4010000], [500, 4420000]],
+    "items": {
+      "day": [
+        { "fromLevel": 1, "rarities": { "epic": 97, "legendary": 2.7, "mythic": 0.3 } },
+        { "fromLevel": 50, "rarities": { "epic": 94, "legendary": 5.5, "mythic": 0.5 } },
+        { "fromLevel": 100, "rarities": { "epic": 90, "legendary": 8.8, "mythic": 1.2 } },
+        { "fromLevel": 150, "rarities": { "epic": 86, "legendary": 11.5, "mythic": 2.5 } },
+        { "fromLevel": 200, "rarities": { "epic": 80, "legendary": 16, "mythic": 4 } },
+        { "fromLevel": 300, "rarities": { "epic": 74, "legendary": 20.5, "mythic": 5.5 } },
+        { "fromLevel": 400, "rarities": { "epic": 68, "legendary": 25, "mythic": 7 } }
+      ],
+      "week": [
+        { "fromLevel": 1, "rarities": { "legendary": 97.5, "mythic": 2.3, "divine": 0.2 } },
+        { "fromLevel": 50, "rarities": { "legendary": 96, "mythic": 3.7, "divine": 0.3 } },
+        { "fromLevel": 100, "rarities": { "legendary": 93, "mythic": 6.3, "divine": 0.7 } },
+        { "fromLevel": 150, "rarities": { "legendary": 90, "mythic": 8.5, "divine": 1.5 } },
+        { "fromLevel": 200, "rarities": { "legendary": 86, "mythic": 11.5, "divine": 2.5 } },
+        { "fromLevel": 300, "rarities": { "legendary": 82, "mythic": 14.5, "divine": 3.5 } },
+        { "fromLevel": 400, "rarities": { "legendary": 78, "mythic": 17.5, "divine": 4.5 } }
+      ]
+    },
+    "fine": [
+      { "fromLevel": 1, "rarities": { "epic": 85, "legendary": 14.5, "mythic": 0.5 } },
+      { "fromLevel": 100, "rarities": { "epic": 72, "legendary": 22, "mythic": 5, "divine": 1 } },
+      { "fromLevel": 150, "rarities": { "epic": 60, "legendary": 26, "mythic": 11, "divine": 3 } }
+    ],
+    "words": {
+      "tabs.expedition.name": "Brama",
+      "board.places.gate.line": "Boss na każdy dzień",
+      "chronicle.texts.rally": "Róg zbiórki! Do {until} ataki na Bestię, bossów Bramy i strażników biją o {percent}% mocniej.",
+      "classDay.texts.how": "Co dzień od północy dwie klasy są klasami dnia, razem ze swoimi ewolucjami. Ich ataki na Bestię i bossów Bramy biją o {percent}% mocniej. Każda klasa ma swoje dni w tygodniu: {schedule}.",
+      "rally.texts.lead": "Lider albo zastępca wyznacza godzinę zbiórki. Przez godzinę ataki na Bestię, bossów Bramy i strażników biją o {percent}% mocniej.",
+      "rally.texts.how.2": "Przez {minutes} minut ataki wszystkich członków na Bestię, bossów Bramy i strażników w Podboju biją o {percent}% mocniej. Karta pokazuje, kto przyszedł, czyli kto w tym czasie zaatakował, także w Podboju.",
+      "rally.texts.onBonus": "Ataki na Bestię, bossów Bramy i strażników biją o {percent}% mocniej.",
+      "rally.texts.cameNone": "Nikt jeszcze nie przyszedł. Zaatakuj Bestię, bossa Bramy albo strażnika, a staniesz na liście.",
+      "rally.texts.pushBody": "Zbiórka trwa do {hour}! Ataki na Bestię, bossów Bramy i strażników biją o {percent}% mocniej.",
+      "undercut.texts.how.2": "Czekające podcięcia stoją w kolejce: każdy cios innego członka zużywa najstarsze. Znikają, gdy bestia albo boss padnie, i z końcem tygodnia.",
+      "fame.texts.how.1": "Brama Wypraw: {perGuardian} za każdego bossa dnia, a za Nemezis {lastGuardian}.",
+      "members.parts.expedition": "Brama",
+      "members.how.1": "Brama Wypraw: {perGuardian} za każdego bossa dnia, a za Nemezis {lastGuardian}. Punkty dzielą się według obrażeń zadanych bossowi.",
+      "heroes.texts.how.1": "Pogromca: najwięcej obrażeń zadanych Bestii i bossom Bramy Wypraw.",
+      "fameChest.texts.activities.expedition": "walka z bossem Bramy Wypraw"
+    },
+    "texts": {
+      "title": "Brama Wypraw",
+      "nemesis": "Nemezis",
+      "how": [
+        "Codziennie o północy staje przed Bramą nowy boss, od poniedziałku do soboty.",
+        "Gdy pokonacie wszystkich sześciu, w niedzielę przyjdzie Nemezis. Jest najsilniejsza z nich i zostaje tylko do północy.",
+        "Masz {attacks} dziennie na wszystkich bossów Bramy razem, osobno od ataków na Bestię.",
+        "Każdy walczy z bossem na swoim poziomie, a HP bossa zależy od liczby i siły członków, którzy grali w ostatnich {days} dniach.",
+        "Boss padnie dopiero wtedy, gdy zaatakuje go większość z nich, najlepiej wszystkimi atakami.",
+        "Gdy boss padnie, każdy członek Gildii dostanie taką samą skrzynię, także ten, kto nie zdążył zaatakować.",
+        "Skrzynie odbierzesz do końca następnego tygodnia.",
+        "Gildia dostanie też Sławę: {fame} za bossa dnia i {fameLast} za Nemezis."
+      ],
+      "howMissed": {
+        "waits": "Boss niepokonany w swoim dniu czeka do końca tygodnia.",
+        "closes": "Boss niepokonany w swoim dniu odchodzi, a wtedy Nemezis nie przyjdzie."
+      },
+      "howStrikes": "Klasy dnia i podcięcia",
+      "attackForms": ["atak", "ataki", "ataków"],
+      "week": "Bossowie tygodnia",
+      "dayShort": ["pon.", "wt.", "śr.", "czw.", "pt.", "sob.", "ndz."],
+      "dayNames": ["Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek", "Sobota", "Niedziela"],
+      "dayOn": ["w poniedziałek", "we wtorek", "w środę", "w czwartek", "w piątek", "w sobotę", "w niedzielę"],
+      "stop": "{day}: {name}, {state}",
+      "states": {
+        "fallen": "pokonany",
+        "today": "stoi przed Bramą",
+        "late": "zaległy",
+        "ahead": "jeszcze nie przyszedł",
+        "lost": "odszedł",
+        "shut": "nie przyjdzie",
+        "chest": "skrzynia do odebrania",
+        "out": "przed otwarciem Bramy"
+      },
+      "midnight": "Do północy {time}",
+      "comes": "Stanie tu {day}, zaraz po północy.",
+      "comesNemesis": "Przyjdzie w niedzielę, gdy pokonacie wszystkich sześciu.",
+      "comesLast": "Przyjdzie, gdy tylko pokonacie zaległych bossów.",
+      "gone": "Nie został pokonany w swoim dniu i odszedł.",
+      "shut": "Nie przyjdzie, bo jeden z bossów odszedł.",
+      "winPieces": "{count} {materials}",
+      "pieceForms": ["materiał", "materiały", "materiałów"],
+      "fineForms": [
+        "lepszy materiał",
+        "lepsze materiały",
+        "lepszych materiałów"
+      ],
+      "attackDone": "Twój atak zabrał bossowi {damage} HP ({percent}%).",
+      "fell": "Boss pada! Skrzynia czeka na Ciebie.",
+      "fellLast": "Nemezis pada! Skrzynia czeka na Ciebie.",
+      "fightTitle": "Atak na bossa",
+      "bulkTitle": "Ataki na bossa",
+      "bulkTotal": "Razem: {damage} HP ({percent}%).",
+      "log": "Przebieg walki",
+      "toolRally": "Zbiórka",
+      "toolAttacks": "Ataki",
+      "toolRules": "Zasady",
+      "toolChests": "Skrzynie",
+      "chestTitle": "Skrzynie do odebrania",
+      "chest": "{day}: {name}",
+      "chestNemesis": "Nemezis: {name}",
+      "chestHalf": "Druga połowa: {day}, {name}",
+      "chestPast": "zeszły tydzień",
+      "chestUntil": "Odbierzesz do {until}.",
+      "claim": "Odbierz",
+      "openChest": "Otwórz skrzynię",
+      "opened": "W skrzyni: {contents}.",
+      "contribution": "Ataki tygodnia",
+      "contributionDamage": "{damage} obrażeń",
+      "contributionRow": "{attacks} · {percent}%",
+      "noHits": "W tym tygodniu nikt jeszcze nie zaatakował bossa.",
+      "notInBag": "Tego nie ma już w plecaku.",
+      "noGuild": "Przed Bramą walczy cała gildia. Dołącz do gildii albo załóż własną.",
+      "errors": {
+        "noBoss": "Tego bossa nie ma teraz przed Bramą.",
+        "noAttacks": "Ataki na dziś się skończyły. Nowe od północy.",
+        "raced": "Boss albo postać zmieniła się w międzyczasie. Spróbuj jeszcze raz."
+      },
+      "late": "Zaległy boss",
+      "fallenLine": "Pokonany. Ostatni cios: {name}.",
+      "fallenNemesis": "Pokonana. Ostatni cios: {name}.",
+      "chestLine": "Skrzynia czeka na Ciebie.",
+      "chestHalfLine": "Druga połowa skrzyni czeka na Ciebie.",
+      "out": "Nowa Brama otworzyła się {day}.",
+      "startTitle": "Nowa Brama Wypraw",
+      "startLine": "Pierwszy boss stanie tu dziś o północy.",
+      "fight": "Walcz",
+      "prizeLine": "Za wygraną zgarniesz: {prize}.",
+      "winGold": "{gold} złota",
+      "winItem": "przedmiot {from}–{to}",
+      "winItemChance": "przedmiot {from}–{to} ({percent}% szans)",
+      "winGoods": "zioła, mikstury albo jedzenie ({percent}% szans)",
+      "newAttacks": "Nowe ataki o północy",
+      "openedTitle": "Skrzynia otwarta"
+    }
+  },
   "beast": {
     "$comment": "Bestia Gildii (src/engine/guild-beast.js, src/server/guild-beast.js, src/client/guild-beast.js; DECISIONS.md, „Bestia Gildii”). Autor: „344 A”: cotygodniowe polowanie całej gildii na jedną ogromną bestię, bez grania w tym samym czasie. Tydzień jak przy zadaniach tygodniowych: od poniedziałku, od północy czasu polskiego. Bestia to czempion jednego z regionów, losowany z ziarna gildii i tygodnia, na zaokrąglonym średnim poziomie postaci członków z chwili, gdy przychodzi (pierwsze spojrzenie albo atak w tygodniu). HP bestii: członkowie z tej chwili × memberAttacks × damage, tak że memberAttacks typowych ataków jednej postaci zbija 1/członków paska. Na początku memberAttacks było 12 (3 ataki dziennie przez 4 dni); od 18.11.2026 jest 48, cztery razy więcej (autor: „Zrób 4 razy więcej HP, 2 razy to za mało bedzie skoro w trójkę pokonalismy Bestię w jeden dzień”), czyli więcej niż tydzień ataków postaci typowej, bo prawdziwe postacie biją mocniej od typowych z symulacji: trzy postacie zbiły bestię na 36 typowych ataków w jeden dzień, 9 atakami. Od 21.12.2026 (0.8.40) jest 144, trzy razy więcej (autor: „Bestia w Gildii musi być średnio około pewnie ze 3 razy silniejsza. Aktualnie padła w jeden dzień w mojej gildii.”); bestia, która już stoi, zostaje przy swoim HP, a trzy razy silniejsze przychodzą od następnego tygodnia. Kto dołączy do gildii, gdy bestia tygodnia już stoi, dokłada jej część członka, jak w Próbach i Wyprawie: memberAttacks × damage razy (7 − dzień tygodnia) / 7, raz w tygodniu (counted; 0.2.72). damage: [poziom bestii, średnie obrażenia jednego ataku], zmierzone typowymi postaciami z tools/simulate.mjs (typicalCharacter): pięć klas, czterech czempionów, po 40 walk na każdą parę; między punktami po prostej, poniżej pierwszego jak w pierwszym, powyżej ostatniego proporcjonalnie do poziomu. Od 9.12.2026 (0.6.77) części zbroi dają własną Odporność na magię, więc postacie dłużej stoją przed bestiami, które biją magią: każdy punkt damage urósł o tyle, o ile więcej zadają teraz typowe postacie tymi samymi walkami (od 0 do 6%), i bestia pada w tym samym tempie co dotąd. Od 11.12.2026 (0.7.23, 1686 A) części zbroi dają Odporność na magię mniej więcej równą swojemu Pancerzowi, a czary postaci omijają 70% Odporności celu, więc punkty urosły znowu: o 6% na 10. poziomie i o 14–16,5% od 30. (między pomiarami na 10., 30., 50., 100., 150. i 200. poziomie po prostej). Od 12.12.2026 (0.7.26, 1689 A) czary postaci nie omijają już Odporności celu, tylko biją o 50% mocniej, a stwory, także bestie, mają więcej Odporności na magię, więc punkty spadły tymi samymi walkami: o 0,9% na 10. poziomie i o 0,55% na 200. (między pomiarami po prostej). attacksPerDay: ataki postaci na dobę (od północy czasu polskiego), osobno od wejść do Wież, liczone na postać, także po zmianie gildii. chests: Skrzynia Bestii dla każdego członka gildii z tygodnia bestii, także bez ataku (autor, 18.11.2026: „Niech każdy w Gildii dostaje skrzynie bestii nie tylko ten kto atakował”): dla każdego, kogo bestia liczy (counted: w gildii, gdy przyszła, albo dołączył, zanim padła), i każdej postaci, która ją zaatakowała, jedna na tydzień (po zmianie gildii w tygodniu liczy się najlepsza z jej bestii); liczy się pierwsza skrzynia, której share (część paska zbita przez gildię) bestia osiągnęła, a share 1 to bestia powalona. item: przedmiot klasy postaci, który może ona założyć, na jej poziomie, z rzadkością jak w skrzyni czempiona. materials: ile razy losuje się materiał bestii (jej trofeum), każdy raz jak po pokonanym czempionie, na poziomie bestii, co najmniej jedna sztuka, a poniżej poziomu balance.json rewards.trophiesFrom tyle samo sztuk ordinary; ordinary: sztuki materiałów zwykłych stworów krainy bestii, każda jak zostawiają je walki jednego z jej miejsc. Od 1.12.2026 materials 0 i ordinary 12, 9, 6, 3 zamiast 4, 3, 2, 1 losowań trofeum (autor: „Za dużo też zewsząd leci mitycznych, boskich a nawet legendarnych materiałów i przedmiotów.. Sprawdź te ilości w gildii i wszędzie”; DECISIONS.md, „Wersja 0.5.89”). Poniżej najmniejszego share skrzyni nie ma. Skrzynię otwiera się od upadku bestii albo od końca tygodnia, najpóźniej do końca następnego tygodnia. texts: słowa karty Bestii i odpowiedzi gry; {…} wypełnia gra.",
     "attacksPerDay": 3,
     "memberAttacks": 144,
-    "damage": [
-      [5, 294], [10, 549], [15, 835], [20, 1156], [25, 1703], [30, 2273], [35, 2842], [40, 3326], [45, 4087], [50, 4413],
-      [60, 5411], [70, 6429], [80, 7524], [90, 8505], [100, 9224], [125, 12200], [150, 14664], [200, 20042]
-    ],
+    "damage": [[5, 403], [10, 793], [15, 1346], [20, 2017], [25, 3043], [30, 4068], [35, 5067], [40, 6865], [45, 8577], [50, 9343], [60, 10139], [70, 12151], [80, 14334], [90, 16247], [100, 17358], [125, 21670], [150, 25775], [200, 34297]],
     "chests": [
       { "share": 1, "item": true, "materials": 0, "ordinary": 12, "goods": 4 },
       { "share": 0.75, "item": false, "materials": 0, "ordinary": 9, "goods": 3 },
@@ -324,6 +499,8 @@
       "chestShare": "Tydzień {week}: gildia zbiła {share}% paska. W środku materiały stworów z krainy bestii i zapasy.",
       "chestUntil": "Otworzysz ją do {until}.",
       "open": "Otwórz skrzynię",
+      "openedFallen": "Tydzień {week}: bestia padła",
+      "openedShare": "Tydzień {week}: gildia zbiła {share}% paska",
       "opened": "Skrzynia Bestii otwarta. W środku: {contents}.",
       "notInBag": "Tego nie ma już w plecaku.",
       "noGuild": "Na Bestię Gildii poluje cała gildia. Dołącz do gildii albo załóż własną.",
@@ -345,6 +522,8 @@
       "beastFell": "Bestia padła: {monster}. Ostatni cios: {name}.",
       "guardianFell": "Strażnik etapu {stage} Wyprawy padł: {monster}. Ostatni cios: {name}.",
       "guardianLast": "Strażnik etapu {stage} Wyprawy padł: {monster}. Ostatni cios: {name}. Trasa tygodnia przebyta!",
+      "gateFell": "Boss Bramy pokonany: {monster}. Ostatni cios: {name}.",
+      "gateLast": "Nemezis pokonana: {monster}! Ostatni cios: {name}.",
       "trials": "Próby Gildii: próg {threshold} z {thresholds} osiągnięty.",
       "seat": "Siedziba: {building} wchodzi na {level}. poziom.",
       "laboratory": "Laboratorium: {technology} wchodzi na {level}. poziom.",
@@ -462,7 +641,7 @@
     }
   },
   "trials": {
-    "$comment": "Próby Gildii (src/engine/guild-trials.js, src/server/guild-trials.js, src/client/guild-trials.js; DECISIONS.md, „Próby i Prośby Gildii”). Autor: „345 A”: cotygodniowa tablica wspólnych prób. Tydzień jak przy zadaniach tygodniowych: od poniedziałku, od północy czasu polskiego. Tablica gildii ma board prób, losowanych z ziarna gildii i tygodnia przy pierwszym spojrzeniu na nią w tygodniu: każda próba to rodzaj (kinds) i rozmiar (sizes: factor razy liczba; waga losowania to weight rodzaju razy weight rozmiaru), bez powtórzeń par. Autor: „615 A”: w poniedziałek widać pierwsze opens.first prób tablicy, a każdego następnego dnia tygodnia opens.perDay więcej. Prób nie trzeba brać (autor: „617 prób nie trzeba będzie brać, one będą wszystkie na raz odpalone u gracza”): każda otwarta próba tablicy biegnie u każdego członka naraz, od chwili otwarcia (albo od dołączenia do gildii, gdy było później), jako jego własny wiersz z liczbą dla poziomu postaci w tej chwili; wiersze robi cron na początku dnia, dołączenie do gildii i spojrzenie na tablicę. Każdą próbę członek wykona raz w tygodniu. Liczy się to, co liczą zadania od narratora (killAny: stwory z wypraw i Wież, explore: minuty wypraw, gatherAny: zebrane zioła, brewAny: uwarzone mikstury, makeAny: wyroby Warsztatu, process i salvage: Stół rozbiórki, orders: zlecenia Osady), a do tego towers: walki wygrane w Wieżach, każda wygrana (od nowych Wież z 2.12.2026, w których postać zawsze walczy na pierwszym niezdobytym piętrze, a piętra rosną w siłę szybciej niż poziom; wcześniej tylko na piętrach najwyżej levelsBelow poziomów poniżej poziomu postaci, 488 A, z dopiskiem note o najniższym takim piętrze), upgrade: udane ulepszenia na Kowadle i gifts: sztuki dane w Prośbach Gildii. Ile trzeba: count (od, do) co step (od 0.2.24 dwa razy więcej niż wcześniej we wszystkich rodzajach poza towers, orders i gifts; autor 8.11.2026: „Za szybko się robi próby Gildii, trzeba zwiększyć progi gdzieś ze dwa razy”; Wieże są od 0.2.11 dużo trudniejsze, a zlecenia Osady i Prośby mają własne tempo, którego gracz nie przyspieszy), a w killAny tyle stworów, ile średnio przynosi fights walk w najnowszym miejscu klasy; miejsce w zakresie losuje się z tablicą, a liczba mnoży się przez factor i udział z krzywej zadań tygodniowych (quests.json, weekly.curve) dla poziomu postaci w chwili wzięcia. note: dopisek pod próbą. requires: czego rodzaj potrzebuje; locks: dlaczego próba jest zamknięta ({level}: poziom odblokowania; off: tej części gry nie ma we wdrożeniu). Każda wykonana próba to punkt gildii, ale jedna postać dokłada najwyżej cap punktów w tygodniu, żeby nikt nie robił wszystkiego za innych, a na pasek tego tygodnia wchodzi najwyżej perDay jego prób za każdy dzień tygodnia do dziś (w poniedziałek perDay, do wtorku łącznie dwa razy tyle i tak dalej); wykonane ponad to wchodzą w kolejnych dniach (615 A). Progi paska (ostatni równy cap, czyli wszyscy członkowie wykonali wszystko, co mogli zaliczyć; autor: „jak wszyscy wykonają wszystkie to wtedy maksa się zdobywa”): aktywni członkowie (konto było w grze w ostatnich activeDays dniach; liczeni przy losowaniu tablicy, co najmniej 1) razy steps. Kto dołącza po losowaniu, dodaje część członka: (7 − dzień tygodnia) / 7, w poniedziałek całego, w niedzielę 1/7 (zapisane przy tablicy, joined), a próg to iloczyn zaokrąglony w górę (615 A). Osiągnięty próg zostaje. Każdy próg daje skrzynię (chests, po kolei) każdemu, kto w tym tygodniu wykonał choć jedną próbę w tej gildii, raz na postać, tydzień i próg, do końca następnego tygodnia, także po wyjściu z gildii, usunięciu z niej albo jej rozpadzie (0.2.72; texts.elsewhere): złoto gold.base + gold.perLevel × poziom postaci, timePoints Punktów Czasu, materials sztuk jednego materiału zwykłego stwora z najnowszego miejsca klasy (w rzadkości gatunku; od 1.12.2026 stwór losowany tak często, jak często zostawia swój materiał: materialChance jego rzadkości), goods paczek zapasów na poziomie postaci (od 0.6.93, autor 10.12.2026: nagrody nie tylko z materiałów stworów; rodzaje i liczby w professions.json rewardGoods, mikstury, które nie zmieszczą się w plecaku, przepadają) i systemPoints Punktów Systemu. Tablice, próby i skrzynie sprzed poprzedniego tygodnia znikają, gdy przychodzi nowa tablica. texts: słowa karty Prób i odpowiedzi gry; {…} wypełnia gra.",
+    "$comment": "Próby Gildii (src/engine/guild-trials.js, src/server/guild-trials.js, src/client/guild-trials.js; DECISIONS.md, „Próby i Prośby Gildii”). Autor: „345 A”: cotygodniowa tablica wspólnych prób. Tydzień jak przy zadaniach tygodniowych: od poniedziałku, od północy czasu polskiego. Tablica gildii ma board prób, losowanych z ziarna gildii i tygodnia przy pierwszym spojrzeniu na nią w tygodniu: każda próba to rodzaj (kinds) i rozmiar (sizes: factor razy liczba; waga losowania to weight rodzaju razy weight rozmiaru), bez powtórzeń par. Autor: „615 A”: w poniedziałek widać pierwsze opens.first prób tablicy, a każdego następnego dnia tygodnia opens.perDay więcej. Prób nie trzeba brać (autor: „617 prób nie trzeba będzie brać, one będą wszystkie na raz odpalone u gracza”): każda otwarta próba tablicy biegnie u każdego członka naraz, od chwili otwarcia (albo od dołączenia do gildii, gdy było później), jako jego własny wiersz z liczbą dla poziomu postaci w tej chwili; wiersze robi cron na początku dnia, dołączenie do gildii i spojrzenie na tablicę. Każdą próbę członek wykona raz w tygodniu. Liczy się to, co liczą zadania od narratora (killAny: stwory z wypraw i Wież, explore: minuty wypraw, gatherAny: zebrane zioła, brewAny: uwarzone mikstury, makeAny: wyroby Warsztatu, od 0.8.49 także mineAny, jewelAny, fishAny, farmAny i cookAny: minerały, biżuteria, ryby, plony i potrawy (3049 A, każdy losowany o połowę rzadziej niż starsze rodzaje), process i salvage: Stół rozbiórki, orders: zlecenia Osady), a do tego towers: walki wygrane w Wieżach, każda wygrana (od nowych Wież z 2.12.2026, w których postać zawsze walczy na pierwszym niezdobytym piętrze, a piętra rosną w siłę szybciej niż poziom; wcześniej tylko na piętrach najwyżej levelsBelow poziomów poniżej poziomu postaci, 488 A, z dopiskiem note o najniższym takim piętrze), upgrade: udane ulepszenia na Kowadle i gifts: sztuki dane w Prośbach Gildii. Ile trzeba: count (od, do) co step (od 0.2.24 dwa razy więcej niż wcześniej we wszystkich rodzajach poza towers, orders i gifts; autor 8.11.2026: „Za szybko się robi próby Gildii, trzeba zwiększyć progi gdzieś ze dwa razy”; Wieże są od 0.2.11 dużo trudniejsze, a zlecenia Osady i Prośby mają własne tempo, którego gracz nie przyspieszy), a w killAny tyle stworów, ile średnio przynosi fights walk w najnowszym miejscu klasy; miejsce w zakresie losuje się z tablicą, a liczba mnoży się przez factor i udział z krzywej zadań tygodniowych (quests.json, weekly.curve) dla poziomu postaci w chwili wzięcia. note: dopisek pod próbą. requires: czego rodzaj potrzebuje; locks: dlaczego próba jest zamknięta ({level}: poziom odblokowania; off: tej części gry nie ma we wdrożeniu). Każda wykonana próba to punkt gildii, ale jedna postać dokłada najwyżej cap punktów w tygodniu, żeby nikt nie robił wszystkiego za innych, a na pasek tego tygodnia wchodzi najwyżej perDay jego prób za każdy dzień tygodnia do dziś (w poniedziałek perDay, do wtorku łącznie dwa razy tyle i tak dalej); wykonane ponad to wchodzą w kolejnych dniach (615 A). Progi paska (ostatni równy cap, czyli wszyscy członkowie wykonali wszystko, co mogli zaliczyć; autor: „jak wszyscy wykonają wszystkie to wtedy maksa się zdobywa”): aktywni członkowie (konto było w grze w ostatnich activeDays dniach; liczeni przy losowaniu tablicy, co najmniej 1) razy steps. Kto dołącza po losowaniu, dodaje część członka: (7 − dzień tygodnia) / 7, w poniedziałek całego, w niedzielę 1/7 (zapisane przy tablicy, joined), a próg to iloczyn zaokrąglony w górę (615 A). Osiągnięty próg zostaje. Każdy próg daje skrzynię (chests, po kolei) każdemu, kto w tym tygodniu wykonał choć jedną próbę w tej gildii, raz na postać, tydzień i próg, do końca następnego tygodnia, także po wyjściu z gildii, usunięciu z niej albo jej rozpadzie (0.2.72; texts.elsewhere): złoto gold.base + gold.perLevel × poziom postaci, timePoints Punktów Czasu, materials sztuk jednego materiału zwykłego stwora z najnowszego miejsca klasy (w rzadkości gatunku; od 1.12.2026 stwór losowany tak często, jak często zostawia swój materiał: materialChance jego rzadkości), goods paczek zapasów na poziomie postaci (od 0.6.93, autor 10.12.2026: nagrody nie tylko z materiałów stworów; rodzaje i liczby w professions.json rewardGoods, mikstury, które nie zmieszczą się w plecaku, przepadają) i systemPoints Punktów Systemu. Tablice, próby i skrzynie sprzed poprzedniego tygodnia znikają, gdy przychodzi nowa tablica. texts: słowa karty Prób i odpowiedzi gry; {…} wypełnia gra.",
     "board": 16,
     "cap": 14,
     "activeDays": 7,
@@ -480,6 +659,11 @@
       { "id": "gatherAny", "text": "Zbierz łącznie {count} {noun}.", "counted": ["zioło", "zioła", "ziół"], "requires": "professions", "weight": 1, "count": [80, 160], "step": 5 },
       { "id": "brewAny", "text": "Uwarz łącznie {count} {noun}.", "counted": ["miksturę", "mikstury", "mikstur"], "requires": "professions", "weight": 1, "count": [20, 32] },
       { "id": "makeAny", "text": "Wykonaj w Warsztacie {count} {noun}.", "counted": ["przedmiot", "przedmioty", "przedmiotów"], "requires": "crafting", "weight": 1, "count": [6, 10] },
+      { "id": "mineAny", "text": "Wydobądź łącznie {count} {noun}.", "counted": ["minerał", "minerały", "minerałów"], "requires": "mining", "weight": 0.5, "count": [60, 120], "step": 5 },
+      { "id": "jewelAny", "text": "Wykonaj w Szlifierni {count} {noun} biżuterii.", "counted": ["sztukę", "sztuki", "sztuk"], "requires": "jewelcrafting", "weight": 0.5, "count": [4, 8] },
+      { "id": "fishAny", "text": "Złów łącznie {count} {noun}.", "counted": ["rybę", "ryby", "ryb"], "requires": "fishing", "weight": 0.5, "count": [80, 160], "step": 5 },
+      { "id": "farmAny", "text": "Zbierz z pola łącznie {count} {noun}.", "counted": ["plon", "plony", "plonów"], "requires": "farming", "weight": 0.5, "count": [80, 160], "step": 5 },
+      { "id": "cookAny", "text": "Ugotuj łącznie {count} {noun}.", "counted": ["potrawę", "potrawy", "potraw"], "requires": "cooking", "weight": 0.5, "count": [20, 32] },
       { "id": "process", "text": "Przerób na Stole rozbiórki {count} {noun}.", "counted": ["materiał", "materiały", "materiałów"], "requires": "table", "weight": 1, "count": [30, 60], "step": 5 },
       { "id": "salvage", "text": "Rozbierz na Stole rozbiórki {count} {noun}.", "counted": ["przedmiot", "przedmioty", "przedmiotów"], "requires": "table", "weight": 1, "count": [12, 24] },
       { "id": "orders", "text": "Wykonaj {count} {noun} w Osadzie.", "counted": ["zlecenie", "zlecenia", "zleceń"], "requires": "settlement", "weight": 1, "count": [4, 6] },
@@ -490,6 +674,11 @@
       "towers": "Wieże otworzą się na {level}. poziomie postaci.",
       "professions": "Profesje otworzą się na {level}. poziomie postaci.",
       "crafting": "Rzemiosło otworzy się na {level}. poziomie postaci.",
+      "mining": "Górnictwo otworzy się na {level}. poziomie postaci.",
+      "jewelcrafting": "Jubilerstwo otworzy się na {level}. poziomie postaci.",
+      "fishing": "Rybołówstwo otworzy się na {level}. poziomie postaci.",
+      "farming": "Rolnictwo otworzy się na {level}. poziomie postaci.",
+      "cooking": "Gotowanie otworzy się na {level}. poziomie postaci.",
       "table": "Najpierw zbuduj Stół rozbiórki w obozie.",
       "settlement": "Osada otworzy się na {level}. poziomie postaci.",
       "anvil": "Najpierw zbuduj Kowadło w obozie.",
@@ -993,9 +1182,9 @@
     }
   },
   "fame": {
-    "$comment": "Ranking gildii: Sława tygodnia (src/server/guild-fame.js, screens/ranking.js; DECISIONS.md, „Ranking gildii: Sława tygodnia”). Autor: „379 A”, „380 C”, „381 A”. Tydzień jak przy zadaniach tygodniowych: od poniedziałku, od północy czasu polskiego. Sława gildii w tygodniu: beast.perPercent za każdy pełny 1% paska HP bestii tygodnia zbity przez gildię i beast.fell, gdy bestia padła; expedition.perGuardian za każdego strażnika Wyprawy Gildii pokonanego na trasie tygodnia, a za ostatniego (siódmego) expedition.last zamiast tego, razem do 170 (autor: „638 A”); trials.perTrial za każdą próbę wykonaną w tygodniu, z jednej postaci najwyżej tyle prób, ile liczy pasek Prób (trials.cap Prób Gildii); requests.perPiece za każdą sztukę daną w tygodniu w Prośbach Gildii, z jednej postaci najwyżej requests.cap sztuk; exchange.perExchange za każdą ofertę Wymiany wziętą w tygodniu, z jednej biorącej postaci najwyżej exchange.cap wymian; help.perHelp za każdą pomoc przy budowie albo pracy członka (1196 A i B, help), z jednej pomagającej postaci najwyżej help.cap pomocy w tygodniu. Liga wojen gildii (tylko tam, gdzie GUILD_WARS jest włączone): war.places to Sława za 1., 2. i 3. miejsce w lidze tygodnia (war.league.prizes mówi, od ilu gildii w lidze), liczona w tygodniu tej ligi; howWar to jej linijka pod „Jak to działa?”. Najpierw limity postaci, potem suma gildii. Pierwsze w nowym tygodniu spojrzenie na ranking gildii, stronę Gildii albo najlepszą gildię (każde wczytanie postaci) zapisuje raz Sławę poprzedniego tygodnia każdej gildii; „Od początku” to zapisane tygodnie i Sława tego tygodnia. Najlepsza gildia poprzedniego tygodnia (najwięcej Sławy, większej niż zero; przy remisie starsza gildia) ma przez cały tydzień złoty skrót wszędzie, gdzie skrót stoi, a jej strona Gildii mówi o tym słowami champion. texts: słowa Rankingu (zakładki, okresy, kolumny), opis pod „Jak to działa?” i strona Gildii; {…} wypełnia gra (pointForms: rzeczownik po liczbie punktów).",
+    "$comment": "Ranking gildii: Sława tygodnia (src/server/guild-fame.js, screens/ranking.js; DECISIONS.md, „Ranking gildii: Sława tygodnia”). Autor: „379 A”, „380 C”, „381 A”. Tydzień jak przy zadaniach tygodniowych: od poniedziałku, od północy czasu polskiego. Sława gildii w tygodniu: beast.perPercent za każdy pełny 1% paska HP bestii tygodnia zbity przez gildię i beast.fell, gdy bestia padła; expedition.perGuardian za każdego strażnika Wyprawy Gildii pokonanego na trasie tygodnia, a za ostatniego (siódmego) expedition.last zamiast tego (gdzie Brama Wypraw ma tydzień bossów, gate: tyle samo za bossa dnia, a za bossa tygodnia expedition.bossOfWeek, razem do 190), razem do 170 (autor: „638 A”); trials.perTrial za każdą próbę wykonaną w tygodniu, z jednej postaci najwyżej tyle prób, ile liczy pasek Prób (trials.cap Prób Gildii); requests.perPiece za każdą sztukę daną w tygodniu w Prośbach Gildii, z jednej postaci najwyżej requests.cap sztuk; exchange.perExchange za każdą ofertę Wymiany wziętą w tygodniu, z jednej biorącej postaci najwyżej exchange.cap wymian; help.perHelp za każdą pomoc przy budowie albo pracy członka (1196 A i B, help), z jednej pomagającej postaci najwyżej help.cap pomocy w tygodniu. Liga wojen gildii (tylko tam, gdzie GUILD_WARS jest włączone): war.places to Sława za 1., 2. i 3. miejsce w lidze tygodnia (war.league.prizes mówi, od ilu gildii w lidze), liczona w tygodniu tej ligi; howWar to jej linijka pod „Jak to działa?”. Najpierw limity postaci, potem suma gildii. Pierwsze w nowym tygodniu spojrzenie na ranking gildii, stronę Gildii albo najlepszą gildię (każde wczytanie postaci) zapisuje raz Sławę poprzedniego tygodnia każdej gildii; „Od początku” to zapisane tygodnie i Sława tego tygodnia. Najlepsza gildia poprzedniego tygodnia (najwięcej Sławy, większej niż zero; przy remisie starsza gildia) ma przez cały tydzień złoty skrót wszędzie, gdzie skrót stoi, a jej strona Gildii mówi o tym słowami champion. texts: słowa Rankingu (zakładki, okresy, kolumny), opis pod „Jak to działa?” i strona Gildii; {…} wypełnia gra (pointForms: rzeczownik po liczbie punktów).",
     "beast": { "perPercent": 1, "fell": 50 },
-    "expedition": { "perGuardian": 20, "last": 50 },
+    "expedition": { "perGuardian": 20, "last": 50, "bossOfWeek": 70 },
     "trials": { "perTrial": 10 },
     "requests": { "perPiece": 1, "cap": 30 },
     "exchange": { "perExchange": 2, "cap": 10 },

@@ -13,6 +13,7 @@ import {
   explorationGold,
   gemOf,
   gemProperties,
+  gemsMovedFor,
   generateItem,
   createRng,
   drawQuests,
@@ -35,6 +36,7 @@ import {
   knownMinerals,
   mineMinerals,
   mineralsPerHour,
+  movedGemLevels,
   nextGem,
   miningMinutes,
   miningReport,
@@ -98,14 +100,24 @@ describe('Górnictwo in the engine', () => {
         ['Kwarc', 'common', 1],
         ['Agat', 'rare', 5],
         ['Ametyst', 'unique', 15],
-        ['Szmaragd', 'epic', 25],
-        ['Szafir', 'legendary', 40],
-        ['Rubin', 'mythic', 60],
-        ['Diament', 'divine', 80],
+        // From the epic one on as Rzemiosło's rarities (3053 A; 25, 40, 60
+        // and 80 before 0.8.49).
+        ['Szmaragd', 'epic', 30],
+        ['Szafir', 'legendary', 50],
+        ['Rubin', 'mythic', 80],
+        ['Diament', 'divine', 120],
+        // Only to set (3046).
+        ['Kamień Peruna', 'divine', 140],
+        ['Kamień Wyraju', 'divine', 170],
       ],
     );
-    assert.deepEqual(knownMinerals(25, content).map((mineral) => mineral.id), ['quartz', 'agate', 'amethyst', 'emerald', 'silver-ore', 'gold-ore']);
-    assert.equal(knownMinerals(80, content).length, 10);
+    for (const gem of content.minerals.filter((mineral) => mineral.kind === 'gem' && !mineral.setOnly)) assert.equal(gem.level, content.workshop.rarities.find((rarity) => rarity.id === gem.rarity).level, gem.id);
+    assert.deepEqual(knownMinerals(25, content).map((mineral) => mineral.id), ['quartz', 'agate', 'amethyst', 'silver-ore', 'gold-ore']);
+    assert.equal(knownMinerals(80, content).length, 9);
+    // Two gems only to set, rarer than the Diament (3046).
+    assert.equal(knownMinerals(120, content).length, 10);
+    assert.equal(knownMinerals(140, content).length, 11);
+    assert.equal(knownMinerals(170, content).length, 12);
     assert.deepEqual(miningMinutes(content).slice(0, 2), [10, 20]);
     assert.equal(miningMinutes(content).at(-1), 720);
   });
@@ -177,7 +189,7 @@ describe('Górnictwo in the engine', () => {
     const found = heldDiscoveries({ minerals: { quartz: 2, 'silver-ore': 1, nothing: 3 } }, content);
     assert.deepEqual(found, { 'mineral:quartz': 1, 'mineral:silver-ore': 1 });
     const { minerals } = encyclopediaView({ discovered: found, claimed: [], met: [] }, content);
-    assert.deepEqual([minerals.found, minerals.all], [2, 10]);
+    assert.deepEqual([minerals.found, minerals.all], [2, 12]);
     const entries = minerals.tiers.flatMap((tier) => tier.entries);
     assert.deepEqual(
       entries.slice(0, 2).map((entry) => [entry.name, entry.sources]),
@@ -190,8 +202,20 @@ describe('Górnictwo in the engine', () => {
       ],
     );
     assert.deepEqual(entries.at(-1).name, '???');
-    assert.deepEqual(entries.at(-1).sources, ['Górnictwo: od 80. poziomu, w Kopalni.', 'Jubilerstwo: od 80. poziomu, w Szlifierni.']);
-    assert.deepEqual(minerals.chests.map((chest) => chest.need), [3, 6, 10]);
+    assert.deepEqual(entries.at(-1).sources, ['Górnictwo: od 170. poziomu, w Kopalni.', 'Jubilerstwo: od 170. poziomu, w Szlifierni.']);
+    assert.deepEqual(minerals.chests.map((chest) => chest.need), [3, 6, 10, 12]);
+    // A gem only to set says so once found (3046).
+    const perun = encyclopediaView({ discovered: { 'mineral:perun-ore': 1 }, claimed: [], met: [] }, content).minerals.tiers.flatMap((tier) => tier.entries).find((entry) => entry.id === 'perun-ore');
+    assert.deepEqual([perun.name, perun.sources.at(-1)], ['Kamień Peruna', 'Oprawiony podnosi wszystkie wartości przedmiotu o 40%. Biżuterii z niego nie zrobisz.']);
+  });
+
+  // 3053 A: the gems moved to Rzemiosło's levels; nothing a player has goes.
+  test('between a gem’s old level and its new one the page says so, and a digging begun before finds it still', () => {
+    assert.deepEqual([24, 25, 29, 30, 39, 40, 49, 50, 60, 79, 80, 119, 120, 200].map((level) => gemsMovedFor(level, content)), [false, true, true, false, false, true, true, false, true, true, true, true, false, false]);
+    assert.deepEqual(movedGemLevels(content), [30, 50, 80, 120]);
+    const dug = (former) => Array.from({ length: 60 }, (_, index) => mineMinerals({ minutes: 720, level: 90, characterLevel: 90, seed: `d${index}`, former }, content).found.diamond ?? 0).reduce((sum, count) => sum + count, 0);
+    assert.ok(dug(true) > 20, String(dug(true)));
+    assert.equal(dug(false), 0);
   });
 
   // The author: "elementy z Górnictwa i Jubilerstwa musza korespondować z
@@ -202,10 +226,13 @@ describe('Górnictwo in the engine', () => {
     assert.deepEqual(
       minerals.tiers.map((tier) => [tier.name, tier.range, tier.current, tier.entries.map((entry) => content.mineralsById[entry.id].name)]),
       [
-        ['Tier I', 'poziomy 1–25', false, ['Kwarc', 'Srebrny kruszec', 'Agat', 'Ametyst', 'Szmaragd', 'Złoty kruszec']],
-        ['Tier II', 'poziomy 26–50', true, ['Szafir']],
-        ['Tier III', 'poziomy 51–75', false, ['Rubin', 'Gwiezdny kruszec']],
-        ['Tier IV', 'poziomy 76–100', false, ['Diament']],
+        ['Tier I', 'poziomy 1–25', false, ['Kwarc', 'Srebrny kruszec', 'Agat', 'Ametyst', 'Złoty kruszec']],
+        ['Tier II', 'poziomy 26–50', true, ['Szmaragd', 'Szafir']],
+        ['Tier III', 'poziomy 51–75', false, ['Gwiezdny kruszec']],
+        ['Tier IV', 'poziomy 76–100', false, ['Rubin']],
+        ['Tier V', 'poziomy 101–125', false, ['Diament']],
+        ['Tier VI', 'poziomy 126–150', false, ['Kamień Peruna']],
+        ['Tier VII', 'poziomy 151–175', false, ['Kamień Wyraju']],
       ],
     );
   });
@@ -511,10 +538,60 @@ describe('Jubilerstwo in the engine', () => {
     }
   });
 
+  // 3046: the author chose them as gems to set, stronger than the Diament
+  // („Ale to miało być chyba opcją do oprawiania w przedmioty”, 22.12.2026).
+  test('Kamień Peruna and Kamień Wyraju: the strongest gems, only to set, each about twice as rare as the one before', () => {
+    const [diamond, perun, vyraj] = ['diamond', 'perun-ore', 'vyraj-ore'].map((id) => content.mineralsById[id]);
+    assert.deepEqual([diamond, perun, vyraj].map((gem) => [gem.kind, gem.rarity, gem.level, gem.setBonus]), [['gem', 'divine', 120, 0.35], ['gem', 'divine', 140, 0.4], ['gem', 'divine', 170, 0.45]]);
+    assert.ok(perun.perHour * 2 <= diamond.perHour && vyraj.perHour * 2 <= perun.perHour);
+    // Told apart from the Diament of the same rarity by their own colours.
+    assert.equal(new Set([perun.color, vyraj.color, ...content.rarities.map((rarity) => rarity.color)]).size, content.rarities.length + 2);
+    // The divine jewellery is still made of the Diament, and salvage gives none of them.
+    assert.equal(gemOf('divine', content).id, 'diamond');
+    assert.deepEqual(jewelCost(content.basesById.ring, 'divine', 1, content), { diamond: 1, 'star-ore': 2 });
+    // Only a stronger gem in place of a weaker one (13.11.2026).
+    assert.deepEqual([['perun-ore', 'diamond'], ['vyraj-ore', 'perun-ore'], ['diamond', 'perun-ore'], ['perun-ore', 'vyraj-ore']].map(([gem, now]) => weakerGem(gem, now, content)), [false, false, true, true]);
+    // The przemiana goes on up to them, at the level of Jubilerstwo that sets them.
+    assert.equal(transmuteBlock({ gemId: 'diamond', count: 1, have: 10, level: 139 }, content).code, 'locked');
+    assert.equal(transmuteBlock({ gemId: 'diamond', count: 1, have: 10, level: 140 }, content), null);
+    // Set, it raises the item's numbers as any gem.
+    const item = { ...generateItem({ baseId: 'ring', rarityId: 'divine', level: 300 }, createRng('set'), content) };
+    const view = itemView({ ...item, gem: 'vyraj-ore' }, content);
+    assert.equal(view.gem.bonus, 0.45);
+    assert.equal(view.gem.name, 'Kamień Wyraju');
+  });
+
+  // Joint trips give a gem by the character's level: never one of these.
+  test('nothing but Górnictwo and the przemiana gives a gem only to set', () => {
+    const setOnly = new Set(content.minerals.filter((mineral) => mineral.setOnly).map((mineral) => mineral.id));
+    assert.deepEqual([...setOnly], ['perun-ore', 'vyraj-ore']);
+    for (const rarity of content.rarities) assert.ok(!setOnly.has(gemOf(rarity.id, content).id), rarity.id);
+    for (const level of [150, 300, 500]) {
+      for (let seed = 0; seed < 40; seed += 1) {
+        const salvaged = salvageYield({ ...generateItem({ baseId: 'ring', rarityId: 'divine', level }, createRng(`s${seed}`), content), jewel: true }, content);
+        assert.ok(!Object.keys(salvaged.minerals ?? {}).some((id) => setOnly.has(id)));
+      }
+    }
+  });
+
+  // 3047 A.
+  test('past the 100th level of Jubilerstwo a jewel may keep its gem, up to one in ten, and comes out the same', () => {
+    const order = { baseId: 'ring', rarityId: 'common', count: 4000, level: 10, met: [], seed: 'keep' };
+    const kept = (professionLevel) => craftJewels({ ...order, professionLevel }, content).filter((result) => result.kept).length;
+    assert.equal(kept(100), 0);
+    assert.ok(Math.abs(kept(150) / 4000 - 0.05) < 0.015, String(kept(150)));
+    assert.ok(Math.abs(kept(200) / 4000 - 0.1) < 0.02, String(kept(200)));
+    const items = (professionLevel) => craftJewels({ ...order, count: 20, professionLevel }, content).map((result) => result.item);
+    assert.deepEqual(items(200), items(100));
+    // Stopped early, the jewels done keep the same gems.
+    const all = craftJewels({ ...order, count: 200, professionLevel: 200 }, content).map((result) => Boolean(result.kept));
+    assert.deepEqual(craftJewels({ ...order, count: 80, professionLevel: 200 }, content).map((result) => Boolean(result.kept)), all.slice(0, 80));
+  });
+
   test('a set gem raises every number of the item by its percent, each by at least 1, and shows on its card', () => {
     assert.deepEqual(
       content.minerals.filter((mineral) => mineral.kind === 'gem').map((gem) => gem.setBonus),
-      [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35],
+      [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45],
     );
     const item = generateItem({ baseId: 'sword', level: 30, rarityId: 'epic' }, createRng('i'), content);
     const plain = upgradedItem(item, content);
@@ -643,17 +720,17 @@ describe('Jubilerstwo in the engine', () => {
   test('przemiana: ten gems give one a rarity up, at once, only into a gem the System shows (913, the author 13.11.2026)', () => {
     assert.equal(content.jewelcrafting.transmute.cost, 10);
     assert.deepEqual(
-      ['quartz', 'agate', 'amethyst', 'emerald', 'sapphire', 'ruby', 'diamond'].map((id) => nextGem(id, content)?.id ?? null),
-      ['agate', 'amethyst', 'emerald', 'sapphire', 'ruby', 'diamond', null],
+      ['quartz', 'agate', 'amethyst', 'emerald', 'sapphire', 'ruby', 'diamond', 'perun-ore', 'vyraj-ore'].map((id) => nextGem(id, content)?.id ?? null),
+      ['agate', 'amethyst', 'emerald', 'sapphire', 'ruby', 'diamond', 'perun-ore', 'vyraj-ore', null],
     );
     assert.equal(nextGem('silver-ore', content), null);
-    // Agat shows from the 5th level of Jubilerstwo, Diament has none above.
+    // Agat shows from the 5th level of Jubilerstwo, Kamień Wyraju has none above.
     assert.equal(transmuteBlock({ gemId: 'quartz', count: 1, have: 10, level: 4 }, content).code, 'locked');
     assert.equal(transmuteBlock({ gemId: 'quartz', count: 1, have: 10, level: 5 }, content), null);
     assert.equal(transmuteBlock({ gemId: 'quartz', count: 2, have: 19, level: 5 }, content).message, 'Brakuje: Kwarc (potrzeba 20).');
     assert.equal(transmuteBlock({ gemId: 'quartz', count: 0, have: 19, level: 5 }, content).code, 'invalid_count');
     assert.equal(transmuteBlock({ gemId: 'quartz', count: 1.5, have: 19, level: 5 }, content).code, 'invalid_count');
-    assert.equal(transmuteBlock({ gemId: 'diamond', count: 1, have: 10, level: 200 }, content).code, 'top_gem');
+    assert.equal(transmuteBlock({ gemId: 'vyraj-ore', count: 1, have: 10, level: 200 }, content).code, 'top_gem');
     assert.equal(transmuteBlock({ gemId: 'silver-ore', count: 1, have: 10, level: 200 }, content).code, 'unknown_gem');
     assert.deepEqual(transmuteGems({ quartz: 23, agate: 1 }, 'quartz', 2, content), { quartz: 3, agate: 3 });
     assert.deepEqual(transmuteGems({ quartz: 20 }, 'quartz', 2, content), { agate: 2 });
@@ -886,6 +963,58 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.deepEqual(minerals(stopped.data.character), { quartz: 1, 'silver-ore': 6 });
   });
 
+  // 3046 and 3045 A.
+  test('Kamień Peruna set in place of a Diament, which breaks; no jewellery of it; the Bractwo Kowali works and digs a fifth better', async () => {
+    await set(`level = 200, class_level = 200, professions = '{"jewelcrafting":{"level":145,"xp":0},"mining":{"level":145,"xp":0}}', minerals = '{"diamond":11,"perun-ore":2,"vyraj-ore":1,"emerald":2,"gold-ore":60}'`);
+    const page = (await character()).professions;
+    const gems = page.jewelcrafting.gems;
+    assert.deepEqual(gems.slice(-3).map((gem) => [gem.id, gem.bonus ?? null, gem.have ?? null]), [['diamond', 0.35, 11], ['perun-ore', 0.4, 2], ['vyraj-ore', null, null]]);
+    assert.ok(!page.jewelcrafting.rarities.some((rarity) => ['perun-ore', 'vyraj-ore'].includes(rarity.gem?.id)));
+    const bag = (await character()).minerals;
+    assert.deepEqual(bag.filter((mineral) => mineral.setOnly).map((mineral) => [mineral.id, mineral.color]), [['perun-ore', '#b9c8ff'], ['vyraj-ore', '#b8f5b0']]);
+    const sword = { ...generateItem({ baseId: 'sword', rarityId: 'divine', level: 200 }, createRng('kamień'), content), gem: 'diamond' };
+    const { meta } = await (await db()).prepare('INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, ?, 0 FROM characters').bind(JSON.stringify(sword)).run();
+    const row = { id: meta.last_row_id };
+    assert.equal((await jewel({ set: true, itemId: row.id, gem: 'vyraj-ore' })).data.error.code, 'locked');
+    const started = await jewel({ set: true, itemId: row.id, gem: 'perun-ore' });
+    assert.equal(started.status, 201, JSON.stringify(started.data));
+    await age(960);
+    const { report, character: after } = (await claim()).data;
+    assert.equal(report.kind, 'jewels');
+    assert.equal(JSON.parse((await (await db()).prepare('SELECT data FROM items WHERE id = ?').bind(row.id).first()).data).gem, 'perun-ore');
+    assert.deepEqual([minerals(after).diamond, minerals(after)['perun-ore']], [11, 1]);
+    // The Diament does not go back in, and ten of them make one stone more.
+    assert.equal((await jewel({ set: true, itemId: row.id, gem: 'diamond' })).data.error.code, 'weaker_gem');
+    const changed = await call('POST', '/api/professions/transmute', { cookie, body: { gem: 'diamond', count: 1 } });
+    assert.equal(changed.status, 200, JSON.stringify(changed.data));
+    assert.deepEqual([minerals(changed.data.character).diamond, minerals(changed.data.character)['perun-ore']], [1, 2]);
+    // A friend of the Bractwo Kowali works a fifth sooner and digs a fifth more.
+    const order = { baseId: 'ring', rarity: 'epic', count: 2, level: 20 };
+    await set(`settlement = '{"relations":{},"reputation":{"smiths":1400}}', minerals = '{"emerald":2,"gold-ore":60}'`);
+    assert.equal((await jewel(order)).data.character.activity.minutes, 192);
+    const friend = (await character()).professions.mining.minerals.find((mineral) => mineral.id === 'quartz').perHour;
+    assert.ok(Math.abs(friend / page.mining.minerals.find((mineral) => mineral.id === 'quartz').perHour - 1.2) < 1e-9);
+  });
+
+  // 3053 A.
+  test('a level between a gem’s old one and its new one: the gem stays, waits for the new level, and the page says so', async () => {
+    await set(`level = 100, professions = '{"jewelcrafting":{"level":90,"xp":0},"mining":{"level":90,"xp":0}}', minerals = '{"diamond":2,"star-ore":200}'`);
+    const { professions, minerals: bag } = await character();
+    assert.deepEqual(bag.map((mineral) => [mineral.id, mineral.count]), [['diamond', 2], ['star-ore', 200]]);
+    assert.match(professions.mining.moved, /30\., 50\., 80\. i 120\. Kamienie, które masz, zostają Twoje\.$/);
+    assert.match(professions.jewelcrafting.moved, /30\., 50\., 80\. i 120\./);
+    assert.equal(professions.mining.minerals.find((mineral) => mineral.id === 'diamond').hint, 'Ukryte przez System do 120. poziomu Górnictwa.');
+    assert.equal((await jewel({ baseId: 'ring', rarity: 'divine', count: 1 })).data.error.code, 'unknown_rarity');
+    // An order begun before the change ends as it began.
+    const { id } = await (await db()).prepare('SELECT id FROM characters').first();
+    await (await db())
+      .prepare("INSERT INTO activities (character_id, kind, region_id, minutes, started_at, ends_at, seed, hp_at_start, options) VALUES (?, 'jewels', 'system-lapidary', 960, 0, 1, 's', 10, ?)")
+      .bind(id, JSON.stringify({ base: 'ring', rarity: 'divine', count: 1, level: 100, minerals: { diamond: 1, 'star-ore': 22 } }))
+      .run();
+    const { report } = (await claim()).data;
+    assert.deepEqual(report.items.map((item) => [item.base, item.rarity, item.level]), [['ring', 'divine', 100]]);
+  });
+
   // The author, 13.12.2026: „Jubilerstwo powinno mieć te sama opcje co
   // Rzemiosło czyli robienie przedmiotów poniżej swojego poziomu postaci”.
   test('an order of jewels of a level chosen from the pattern\'s Tier up to the character\'s own, taking the ore of that level', async () => {
@@ -999,7 +1128,8 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.equal((await jewel({ set: true, itemId: weapon.id, gem: 'agate' })).data.error.code, 'locked');
     const started = await jewel({ set: true, itemId: weapon.id, gem: 'quartz' });
     assert.equal(started.status, 201);
-    assert.deepEqual(started.data.character.activity.set, { gem: 'Kwarc', item: weapon.name });
+    // With the gem and the item's id, for their pictures in the queue of orders.
+    assert.deepEqual(started.data.character.activity.set, { gem: 'Kwarc', item: weapon.name, gemId: 'quartz', itemId: weapon.id });
     assert.equal(started.data.character.activity.minutes, 15);
     await age(15);
     const { report, character: after } = (await claim()).data;
@@ -1067,8 +1197,8 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.deepEqual(done.data.transmuted, { from: 'quartz', to: 'agate', count: 2 });
     assert.deepEqual(minerals(done.data.character), { quartz: 5, agate: 2, 'silver-ore': 4 });
     // The rarest gem has nothing above it.
-    await set(`minerals = '{"diamond":10}', professions = '{"jewelcrafting":{"level":200,"xp":0}}'`);
-    assert.equal((await transmute({ gem: 'diamond', count: 1 })).data.error.code, 'top_gem');
+    await set(`minerals = '{"vyraj-ore":10}', professions = '{"jewelcrafting":{"level":200,"xp":0}}'`);
+    assert.equal((await transmute({ gem: 'vyraj-ore', count: 1 })).data.error.code, 'top_gem');
   });
 
   test('two przemiany at once never use the same gems twice', async () => {
@@ -1210,7 +1340,7 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.deepEqual(sold.data.character.bag.map((item) => item.gem?.id ?? null), ['quartz']);
   });
 
-  test('the Awatar Systemu digs while the character explores and brings the minerals, the gold and a quarter of the XP and of the profession\'s progress (10.11.2026)', async () => {
+  test('the Awatar Systemu digs while the character explores and brings the minerals, the gold, half of the XP and all of the profession\'s progress', async () => {
     await set('gold = 10000');
     await call('POST', '/api/avatar/buy', { cookie });
     assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 1 } })).status, 201);
@@ -1223,7 +1353,7 @@ describe('Górnictwo and Jubilerstwo through the API', () => {
     assert.equal(report.avatar, true);
     assert.equal(report.summary.xp, Math.round(workXp(25, 120, content) * content.avatar.share));
     assert.equal(after.gold, report.gold);
-    // All of the profession's progress since 0.3.87 (1020.1), a quarter of the XP.
+    // All of the profession's progress since 0.3.87 (1020.1), half of the XP.
     assert.equal(after.professions.list.find((profession) => profession.id === 'mining').level, workProfession(content.professionsById.mining, { level: 1, xp: 0 }, Math.round(120 * content.avatar.professionShare)).level);
     assert.ok(after.minerals.length > 0);
   });

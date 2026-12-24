@@ -403,7 +403,7 @@ export function mountParty(container) {
       // How it works (1286), folded under "Jak to działa?" (the author: "ten
       // taki długi tekst o Drużynie schowaj pod "Jak to działa?"") with the
       // first sentence in sight.
-      howItWorks(t('Na wyprawę z przymierzem wyruszasz w Walce: wybierz miejsce i naciśnij „Wyrusz”, a pole „Z przymierzem” zostaw zaznaczone.'), howLines(view)),
+      howItWorks(t('Na wyprawę z przymierzem wyruszasz w Walce: wybierz miejsce i naciśnij „Wyrusz”, a „Z przymierzem” zostaw zaznaczone.'), howLines(view)),
     );
   }
 

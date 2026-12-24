@@ -46,6 +46,18 @@ function setProps(element, props) {
 // ("2 dni") still wrap as words.
 export function setTimer(element, text) {
   if (element.textContent === text && element.firstElementChild) return;
+  // Only the time went on: the digits that are others now, in their boxes. The
+  // whole line taken out and put in again made Safari's page a line shorter
+  // for a moment, and one read to its end moved up (inPlace, below).
+  const shape = (words) => words.replace(/\d/g, '0');
+  const next = text.match(/\d/g) ?? [];
+  const boxes = element.querySelectorAll('.timer-digit');
+  if (boxes.length > 0 && boxes.length === next.length && shape(element.textContent) === shape(text)) {
+    boxes.forEach((box, index) => {
+      if (box.textContent !== next[index]) box.firstChild.nodeValue = next[index];
+    });
+    return;
+  }
   const digits = (run) => [...run].map((char) => (char >= '0' && char <= '9' ? h('span', { class: 'timer-digit', text: char }) : char));
   element.replaceChildren(
     ...text
@@ -53,6 +65,24 @@ export function setTimer(element, text) {
       .filter(Boolean)
       .map((part) => (/^\d/.test(part) ? h('span', { class: 'timer-run' }, digits(part)) : part)),
   );
+}
+
+// Text told again every second (the top bar's), written only when it
+// changes: the same words written anew are taken out of the page and put
+// back in, and laid out again.
+export function say(element, text) {
+  if (element.textContent !== String(text)) element.textContent = text;
+}
+
+// A bar that fills with time (an exploration, a build, a camp's store), told
+// its share, 0 to 1, every second. It grows by a transform, which the
+// phone's graphics draw alone: as its width slid from second to second, the
+// whole page was laid out anew sixty times a second for as long as the
+// screen was open. The share goes by thousandths, a pixel of a phone's
+// screen each, so a long one rests between them.
+export function growBar(bar, share) {
+  const grown = `scaleX(${Math.min(1, Math.max(0, share)).toFixed(3)})`;
+  if (bar.style.transform !== grown) bar.style.transform = grown;
 }
 
 export function append(parent, children) {
@@ -71,6 +101,25 @@ export function clear(element) {
 // Replaces the contents; empty values (false, null) are skipped, as in h().
 export function fill(element, ...children) {
   return append(clear(element), children);
+}
+
+// Part of the page drawn anew (`draw`) while `box` around it stays as high as
+// it was, so that the page keeps its place. When Safari lays out a page whose
+// content was changed for another, it counts it short for a moment, though the
+// new content is as high, and goes back to its top: the player who came back
+// to the hunt under way, the Profesje or the Społeczność found them there
+// (23.12.2026). So the new content is laid out while the box is held. The place
+// is not put back afterwards instead, as that would stop a finger that is
+// scrolling.
+export function inPlace(box, draw) {
+  box.style.minHeight = `${box.offsetHeight}px`;
+  try {
+    draw();
+    // Laid out while it is held.
+    void box.offsetHeight;
+  } finally {
+    box.style.minHeight = '';
+  }
 }
 
 // A 24×24 stroke icon from icons.js, coloured by CSS through currentColor.

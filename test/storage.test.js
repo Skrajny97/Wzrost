@@ -64,7 +64,9 @@ describe('the Przechowalnia', () => {
     assert.equal(after.bagUsed, after.bagCapacity);
     const swords = stored(after);
     assert.deepEqual(swords.map((item) => item.base), ['sword', 'sword']);
-    assert.ok(swords.every((item) => item.price > 0 && item.salvage.part === 'Ścinki' && !('favorite' in item)));
+    // One made luckier gives its own rarity's part (0.8.50).
+    const partOf = (rarity) => content.parts.find((part) => part.rarity === rarity).name;
+    for (const item of swords) assert.ok(item.price > 0 && item.salvage.part === partOf(item.rarity) && !('favorite' in item), JSON.stringify([item.rarity, item.salvage]));
   });
 
   test('"Gotowe przedmioty trafiają:" takes the bag or the Przechowalnia, saved at once, and nothing else', async () => {

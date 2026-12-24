@@ -1,7 +1,7 @@
 // What the page knows about the game: the signed-in user, the content labels,
 // the character as the server last described it, and the server clock.
 
-import { ApiError, request } from './api.js';
+import { answerTimes, ApiError, request } from './api.js';
 import { formatNumber } from './format.js';
 import { language, t } from './i18n.js';
 
@@ -13,6 +13,8 @@ export const state = {
   offset: 0,
   // Whether the server offers Google sign-in (/api/health).
   googleLogin: false,
+  // Whether the server sends the iPhone app's notifications (/api/health).
+  nativePush: false,
   // The report just claimed, until the player leaves it: it has the music
   // of its result (data/music.json "reports").
   freshReport: null,
@@ -40,6 +42,10 @@ export const state = {
   // (3.12.2026), and when the server last told it, by the page's clock.
   achievementsWaiting: 0,
   achievementsAt: -Infinity,
+  // The goods of the Skrzynia Konta as last told (chest-goods.js): whose
+  // account's, the pieces by kind and good, and when each kind was asked for,
+  // how many times something left the chest, and the answers on their way.
+  chest: { user: null, goods: {}, at: {}, moves: 0, waiting: {} },
 };
 
 const listeners = new Set();
@@ -68,13 +74,18 @@ export function setCharacter(character) {
 // another language, as after the account's own was taken, they are asked
 // for again, and an answer in the language left behind, coming late, no
 // longer replaces them.
+// The page that goes out says which version it is (tools/build-client.mjs);
+// the repository's own does not. With the version and the language in its
+// address the browser keeps the content until the next version.
+export const pageVersion = () => document.documentElement.dataset.pageVersion ?? null;
+const contentPath = () => (pageVersion() === null ? '/api/content' : `/api/content?v=${encodeURIComponent(pageVersion())}&lang=${language()}`);
 let contentRequest = null;
 let contentLanguage = null;
 export function loadContent() {
   if (contentLanguage !== language()) contentRequest = null;
   const asked = language();
   contentLanguage = asked;
-  contentRequest ??= request('GET', '/api/content').then(
+  contentRequest ??= request('GET', contentPath()).then(
     (content) => {
       if (asked === language()) state.content = content;
       return content;
@@ -94,6 +105,26 @@ export const handleSessionLost = (handler) => {
   onSessionLost = handler;
 };
 
+// Called when a game of chance or a stake waits for „Masz skończone 18 lat?”
+// (adult.js, the iPhone app only): resolves to whether it may go on.
+let askAge = null;
+export const onAdultQuestion = (handler) => {
+  askAge = handler;
+};
+
+// The Skrzynia Konta's goods after an answer (chest-goods.js): those a work
+// took out of it (`fromChest`) are gone from the counts at once, and a change
+// made in the chest itself (`stale`) has the next page that needs them ask
+// again.
+function chestMoved(data, stale) {
+  if (stale) state.chest.at = {};
+  if (stale || data?.fromChest) state.chest.moves += 1;
+  for (const [kind, taken] of Object.entries(data?.fromChest ?? {})) {
+    const goods = state.chest.goods[kind];
+    if (goods) for (const [id, count] of Object.entries(taken)) goods[id] = Math.max(0, (goods[id] ?? 0) - count);
+  }
+}
+
 // Answers to actions (all but GET) shown so far. A read sent before the
 // last of them may come back after it, with the character as it was before.
 let actionsShown = 0;
@@ -102,15 +133,23 @@ let actionsShown = 0;
 // With `hold` it waits until the page shows it itself (`showCharacter()` on
 // the answer), as when the Jednoręki bandyta's reels stop (casino.js), so the
 // gold on the bar never tells how a spin ends before the reels do; a
-// character shown meanwhile, as new as it or newer, stays.
-export async function call(method, path, body, { hold = false } = {}) {
-  const sentAt = Date.now();
+// character shown meanwhile, as new as it or newer, stays. `early`: the same
+// request made ahead of time (app.js, start), whose answer is taken; one lost
+// on the way is asked for again.
+export async function call(method, path, body, { hold = false, early = null } = {}) {
   const action = method !== 'GET';
   const shownBefore = actionsShown;
   let data;
   try {
-    data = await request(method, path, body);
+    data = await (early
+      ? early.catch((error) => {
+          if (error instanceof ApiError && error.status !== 0) throw error;
+          return request(method, path, body);
+        })
+      : request(method, path, body));
   } catch (error) {
+    if (action && error instanceof ApiError && error.status === 409) state.chest.at = {};
+    if (error instanceof ApiError && error.code === 'adult_question' && askAge && (await askAge())) return call(method, path, body, { hold });
     if (error instanceof ApiError && error.status === 401) onSessionLost();
     // The server says the character is not as this page shows it (409), or
     // the answer was lost on the way, as when the phone puts the browser in
@@ -119,8 +158,12 @@ export async function call(method, path, body, { hold = false } = {}) {
     else if (action && state.character && error instanceof ApiError && (error.status === 409 || error.status === 0)) {
       call('GET', '/api/character').catch(() => {});
     }
+    // All the points wait to be given anew first (stat-points.js), and this
+    // page does not know it yet.
+    else if (error instanceof ApiError && error.code === 'points_first' && state.character && state.character.giving?.anew?.when !== 'now') call('GET', '/api/character').catch(() => {});
     throw error;
   }
+  chestMoved(data, action && (path.startsWith('/api/chest/') || body?.fromChest === true));
   if (data && Object.hasOwn(data, 'championTag')) state.championTag = data.championTag;
   if (data && Object.hasOwn(data, 'fame')) state.fame = data.fame;
   if (data && Object.hasOwn(data, 'landBanners')) state.landBanners = data.landBanners ?? {};
@@ -138,7 +181,8 @@ export async function call(method, path, body, { hold = false } = {}) {
   }
   if (data?.character && (action || actionsShown === shownBefore)) {
     if (action) actionsShown += 1;
-    state.offset = data.character.serverTime - (sentAt + Date.now()) / 2;
+    const { sentAt, cameAt } = answerTimes(data);
+    state.offset = data.character.serverTime - (sentAt + cameAt) / 2;
     if (hold) {
       const before = state.character;
       const { character } = data;

@@ -101,8 +101,9 @@ export function wornTitle(worn, claimed, appearance, content) {
  * @param {string | null} worn
  * @param {string} appearance
  * @param {Content} content
+ * @param {string[]} [coming] The events (`switch`) that have not come yet: their achievements stay unseen.
  */
-export function achievementsView(facts, claimed, worn, appearance, content) {
+export function achievementsView(facts, claimed, worn, appearance, content, coming = []) {
   const { since, texts } = content.achievements;
   const shown = /** @type {Record<string, { count: number, target: number }>} */ (facts.shown ?? {});
   const waiting = new Set(waitingAchievements(facts, claimed, content).map((one) => one.id));
@@ -116,7 +117,7 @@ export function achievementsView(facts, claimed, worn, appearance, content) {
       id: group.id,
       name: group.name,
       // A retired one only where claimed, its title still worn (3.12.2026).
-      list: group.list.filter((one) => !one.retired || claimed[one.id]).map((one) => {
+      list: group.list.filter((one) => (!one.retired && !coming.includes(one.switch ?? '')) || claimed[one.id]).map((one) => {
         const done = Boolean(claimed[one.id]);
         const ready = waiting.has(one.id);
         const bar = !done && !ready && shown[one.count] ? shown[one.count] : { count: done || ready ? one.target : achievementCount(one, facts), target: one.target };

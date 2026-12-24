@@ -2,9 +2,8 @@
 // Alchemia (data/professions.json: brewing and potions): the character brews
 // potions in the Systemowa Pracownia, one recipe at a time, with no fights
 // and no risk. The profession's level shows the recipes and makes each potion
-// quicker; a few rare recipes the Osada's herbalist teaches besides, at a
-// standing of the relation with her or of the reputation with her
-// brotherhood (recipeTaught). Some recipes take beside the herbs an
+// quicker (since 0.8.49 the level alone, 3043 A: until then Jagna taught six
+// of them, by the relation with her). Some recipes take beside the herbs an
 // ingredient (`ingredients`, 1.12.2026, in place of the creatures'
 // materials, the catalysts; the author: „Trzeba usunąć katalizatory z
 // mikstur w miarę sprawnie a najlepiej zastąpić je tak, by wymagać użycia
@@ -21,64 +20,15 @@ import { createRng } from './rng.js';
 import { say } from './text.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ id: string, name: string, level: number, herbs: Record<string, number>, ingredients?: Record<string, number>, taught?: string }} Recipe A potion of data/professions.json, as a recipe. */
-/** @typedef {{ id: string, points: number, name: string }} Standing A standing of the relation with a resident (data/settlement.json). */
-/** @typedef {{ relations?: Record<string, number>, reputation?: Record<string, number> } | null | undefined} SettlementPoints */
+/** @typedef {{ id: string, name: string, level: number, herbs: Record<string, number>, ingredients?: Record<string, number> }} Recipe A potion of data/professions.json, as a recipe. */
 
-// The standing from which the herbalist teaches a rare recipe (121 A:
-// "zaufanym zdradza rzadkie receptury"; `taught`), or null for a recipe of
-// the System.
-/**
- * @param {Recipe} potion
- * @param {Content} content
- * @returns {Standing | null}
- */
-export const recipeStanding = (potion, content) => (potion.taught ? (content.settlement?.standings.find((/** @type {Standing} */ standing) => standing.id === potion.taught) ?? null) : null);
-
-// The points that count for the herbalist's rare recipes in a character's
-// Osada (`settlement`: its relations with the residents and its reputation
-// with the brotherhoods, as stored, { relations: { herbalist: 720 },
-// reputation: { herbalists: 300 } }): the most of those her `teaching`
-// lists, the relation with her and the reputation of the Bractwo Zielarzy
-// (682 A and C: whichever reaches a standing first). Relations and
-// reputation share the same standings.
-/**
- * @param {SettlementPoints} settlement
- * @param {Content} content
- * @returns {number}
- */
-export function teachingPoints(settlement, content) {
-  /** @type {{ kind: string, id: string }[]} */
-  const teaching = content.settlement?.herbalist?.teaching ?? [];
-  return Math.max(0, ...teaching.map(({ kind, id }) => (kind === 'relation' ? settlement?.relations : settlement?.reputation)?.[id] ?? 0));
-}
-
-// Whether the character may know a recipe beside its level: one of the
-// System always, a rare one once the herbalist has taught it, that is once
-// the points that count for it (teachingPoints) have reached its standing.
-// Brewing it still waits for its level, as with any recipe. Using a potion
-// takes the recipe or the potion's level of the character (potionUsable in
-// potions.js, 1272).
-/**
- * @param {Recipe} potion
- * @param {SettlementPoints} settlement
- * @param {Content} content
- */
-export function recipeTaught(potion, settlement, content) {
-  if (!potion.taught) return true;
-  const standing = recipeStanding(potion, content);
-  return standing !== null && teachingPoints(settlement, content) >= standing.points;
-}
-
-// The recipes the System shows at a level of the brewing profession, and of
-// the herbalist's rare ones those she has taught (recipeTaught).
+// The recipes the System shows at a level of the brewing profession.
 /**
  * @param {number} level
  * @param {Content} content
- * @param {SettlementPoints} [settlement]
  * @returns {Recipe[]}
  */
-export const knownPotions = (level, content, settlement = {}) => content.potions.filter((/** @type {Recipe} */ potion) => potion.level <= level && recipeTaught(potion, settlement, content));
+export const knownPotions = (level, content) => content.potions.filter((/** @type {Recipe} */ potion) => potion.level <= level);
 
 // The minutes of one potion at a level: each level takes speedPerLevel of
 // the first level's time off, down to `fastest` of it, and the Bractwo
@@ -102,6 +52,18 @@ export function potionMinutes(level, content, faster = 0) {
  */
 export const brewMinutes = (count, level, content, faster = 0) => Math.ceil(Math.round(count * potionMinutes(level, content, faster) * 1000) / 1000);
 
+// The most potions the longest brewing holds, whatever the goods at hand.
+/**
+ * @param {number} level
+ * @param {Content} content
+ */
+export function brewCap(level, content, faster = 0) {
+  const { maxMinutes } = content.brewing;
+  let count = Math.floor(maxMinutes / potionMinutes(level, content, faster));
+  while (count > 0 && brewMinutes(count, level, content, faster) > maxMinutes) count -= 1;
+  return count;
+}
+
 // The most potions of a recipe brewed at once: as many as the longest
 // brewing allows and the herbs and the ingredients at hand suffice for
 // (`stock`: the bag's herbs, the Spiżarnia's fish and crops and the parts,
@@ -113,9 +75,7 @@ export const brewMinutes = (count, level, content, faster = 0) => Math.ceil(Math
  * @param {Content} content
  */
 export function mostPotions(potion, level, stock, content, faster = 0) {
-  const { maxMinutes } = content.brewing;
-  let count = Math.floor(maxMinutes / potionMinutes(level, content, faster));
-  while (count > 0 && brewMinutes(count, level, content, faster) > maxMinutes) count -= 1;
+  let count = brewCap(level, content, faster);
   for (const [id, need] of [...Object.entries(potion.herbs), ...Object.entries(potion.ingredients ?? {})]) count = Math.min(count, Math.floor((stock[id] ?? 0) / need));
   return count;
 }
@@ -177,32 +137,34 @@ export function brewPotions({ count, seed, extraChance = 0, level = 1 }, content
 }
 
 // What the scrapper pays for a potion, before the camp's Skup złomu:
-// priceFactor times the price of its herbs (its ingredient beside them
-// counts for nothing, as the catalyst did not).
+// priceFactor times the price of its herbs and of its fish or crop beside
+// them, as a dish's (3051 A, 0.8.49: until then the herbs alone); a part
+// counts for nothing, or a part bought in the Skup złomu would pay back in
+// a potion sold.
 /**
  * @param {Recipe} potion
  * @param {Content} content
  * @returns {number}
  */
 export const potionPrice = (potion, content) =>
-  content.brewing.priceFactor * Object.entries(potion.herbs).reduce((sum, [id, need]) => sum + content.herbsById[id].price * need, 0);
+  content.brewing.priceFactor *
+  [...Object.entries(potion.herbs), ...Object.entries(potion.ingredients ?? {})].reduce((sum, [id, need]) => sum + ((content.herbsById[id] ?? content.pantryById[id])?.price ?? 0) * need, 0);
 
 // The report of a brewing: a line about the workshop from the seed, the
 // potions made and the lucky ones among them (all go into the bag, as
 // potions take none of its places since 15.12.2026, #337), the
 // profession's new levels with their stats and the recipes the System
-// revealed with them (of the herbalist's rare ones only those she has
-// taught, by the character's Osada, `settlement`), and the character's XP.
+// revealed with them, and the character's XP.
 // `stopped`: the player called the character back before the end.
 /**
  * @param {Record<string, any>} brewing
  * @param {Content} content
  */
-export function brewingReport({ potion, minutes, startedAt, endsAt, seed, made, stopped, before, after, character, xp, work, settlement = {} }, content) {
+export function brewingReport({ potion, minutes, startedAt, endsAt, seed, made, stopped, before, after, character, xp, work }, content) {
   const texts = content.brewing.texts;
   const profession = content.professionsById[content.brewing.profession];
   /** @type {Recipe[]} */
-  const revealed = content.potions.filter((/** @type {Recipe} */ candidate) => candidate.level > before.level && candidate.level <= after.level && recipeTaught(candidate, settlement, content));
+  const revealed = content.potions.filter((/** @type {Recipe} */ candidate) => candidate.level > before.level && candidate.level <= after.level);
   /** @param {number} count */
   const list = (count) => countList({ [potion.id]: count }, content.potionsById);
   return {

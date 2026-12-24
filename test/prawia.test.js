@@ -301,6 +301,8 @@ describe('a land written before its creatures (`soon`)', () => {
     for (const boss of raw['world-bosses'].bosses.filter((one) => one.region === 'world-summit')) delete raw.sounds.voices[boss.sound];
     raw['world-bosses'].bosses = raw['world-bosses'].bosses.filter((boss) => boss.region !== 'world-summit');
     for (const id of gone) delete raw.sounds.voices[id];
+    // Nor its strip behind the walkers (0.8.46).
+    delete raw.animations.walk.lands['world-summit'];
     return raw;
   };
 
@@ -378,8 +380,11 @@ describe('the traits of Prawia', () => {
     assert.ok(stuns.every((event) => event.label === 'ogłuszony'));
     const names = { a0: allies[0].name, e0: enemies[0].name };
     for (const event of stuns) assert.ok(content.texts.thunderStun.map((text) => text.replaceAll('{target}', names[event.target])).includes(event.text), event.text);
-    // A stunned character loses moves.
-    assert.ok(landed(stormy, 'a0').length < landed(fight(allies, enemies, 'grzmot'), 'a0').length);
+    // A stunned character loses moves: fewer blows in the same time (since
+    // the statistics of 22.12.2026 neither side falls before the last move of
+    // the longest fight, so the blows alone would tell nothing).
+    const pace = (result) => landed(result, 'a0').length / result.events.at(-1).t;
+    assert.ok(pace(stormy) < pace(fight(allies, enemies, 'grzmot')), `${pace(stormy)}`);
   });
 
   test('Grzmot: Will keeps the stun off, as it does a creature’s', () => {

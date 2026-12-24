@@ -62,6 +62,9 @@
       "pushTitle": "Chat: {channel}",
       "pushBody": "{name} tagged you in the chat: {text}",
       "pushPrivate": "{name} wrote to you: {text}",
+      "pushPrivateBare": "{name} wrote to you.",
+      "pushBodyBare": "{name} tagged you in the chat.",
+      "pushEveryoneBare": "{name} tagged the whole guild in the chat.",
       "pushEveryone": "{name} tagged the whole guild in the chat: {text}",
       "everyone": "everyone",
       "everyoneNote": "the whole guild",
@@ -88,6 +91,7 @@
       "Do not give out your personal details, such as your address, phone number or password.",
       "Report a message that breaks the rules: press it and choose “Report”. You can hide the messages of someone you do not want to read in the same way.",
       "For breaking the rules, the moderators may mute the chat for an account for a day or for good."
-    ]
+    ],
+    "translated": "Another player can translate your message. Artificial intelligence, Cloudflare's Workers AI service, then gets its text, without your name or account."
   }
 }

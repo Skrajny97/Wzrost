@@ -7,7 +7,8 @@
 // of days' window; closed without taking, it comes back at the next visit
 // that day. A thin tab on the left edge, under the series' tab, shows
 // today's day while the calendar runs, gold while its reward waits, and
-// opens the window at a tap.
+// opens the window at a tap. After it comes the question of the winter set
+// bought before, for the few characters it concerns (3441 A).
 
 import { goldArt, scrollArt, timePointsArt } from './art.js';
 import { characterLook, portraitBox } from './cosmetics.js';
@@ -17,6 +18,7 @@ import { formatNumber } from './format.js';
 import { fxStreak } from './game-fx.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
+import { priceCut, priceLowest, priceWas } from './limited-goods.js';
 import { systemPoints } from './quests.js';
 import { call, state } from './state.js';
 import { closeSheet, confirmAction, openSheet, toast, withButton } from './ui.js';
@@ -119,6 +121,8 @@ function salePart(view) {
       { class: 'winter-sale-item' },
       portraitBox(characterLook(character), { frame, background, aura, pet, [item.kind]: item.id }, 'winter-sale-preview'),
       h('span', { class: 'winter-sale-name', text: item.name }),
+      !item.owned && item.was && h('p', { class: 'winter-sale-cut' }, priceWas(item), priceCut(item)),
+      !item.owned && priceLowest(item),
       item.owned
         ? h('span', { class: 'chip chip--success', text: words().owned })
         : h('button', {
@@ -135,6 +139,8 @@ function salePart(view) {
     { class: 'winter-sale', 'aria-labelledby': 'winter-sale-title' },
     h('h3', { class: 'winter-sale-title', id: 'winter-sale-title', text: words().sale }),
     h('p', { class: 'sheet-text', text: words().saleLead }),
+    // The points that come back with the last window for the pieces bought.
+    view.refund > 0 && h('p', { class: 'sheet-text winter-refund', text: t(words().refundWaits, { points: systemPoints(view.refund) }) }),
     h('ul', { class: 'winter-sale-items' }, sale.items.map(card)),
   );
 }
@@ -160,17 +166,105 @@ async function buy(item) {
   }
 }
 
-// Whether the calendar has had its turn this visit: asked for, and its
-// window offered, or none waiting (Mikołaj's gift waits for it, wigilia.js).
-export const winterSettled = () => answered && (!calendar || calendar.taken || offered);
+const priceOf = (items) => items.reduce((sum, item) => sum + item.price, 0);
+// The answer that nothing was bought, or nothing more than what is back already.
+const noneWords = () => (question.back.length > 0 ? words().refundNoMore : words().refundNone);
+
+// What of the winter set was bought for Punkty Systemu before its last window
+// gave it for nothing (3441 A), asked of the characters that took that window
+// before the game kept the purchases (winterRefundQuestion in the engine): the
+// pieces to tick, each alone on the character's portrait, as it owns them all
+// by now, and beside them those whose points are back already. Under them the
+// points to come back and two answers, one of them at a time: the refund for
+// what is ticked, or, with nothing ticked, that none of it was bought.
+function openRefundQuestion(ticked = []) {
+  const { items, back } = question;
+  const picked = new Set(ticked);
+  const piece = (item, ...line) => [
+    portraitBox(characterLook(state.character), { [item.kind]: item.id }, 'winter-sale-preview'),
+    h('span', { class: 'winter-sale-name', text: item.name }),
+    h('span', { class: 'winter-ask-line' }, line),
+  ];
+  const pick = (item) =>
+    h(
+      'button',
+      {
+        type: 'button',
+        class: 'winter-ask-piece winter-ask-pick',
+        'aria-pressed': picked.has(item.id),
+        onClick: (event) => {
+          if (!picked.delete(item.id)) picked.add(item.id);
+          event.currentTarget.setAttribute('aria-pressed', String(picked.has(item.id)));
+          show();
+        },
+      },
+      piece(item, h('span', { class: 'winter-ask-mark', 'aria-hidden': 'true' }, icon('check', { size: 14 })), icon(SYSTEM_POINTS_ICON, { size: 16 }), formatNumber(item.price)),
+    );
+  const done = (item) => h('div', { class: 'winter-ask-piece' }, piece(item, h('span', { class: 'chip chip--success', text: words().refundBack })));
+  const sum = h('p', { class: 'winter-ask-sum', 'aria-live': 'polite' });
+  const take = h('button', { type: 'button', class: 'button button--system', text: words().refundTake, onClick: (event) => withButton(event.currentTarget, () => answerRefund([...picked])) });
+  const none = h('button', { type: 'button', class: 'button button--world', text: noneWords(), onClick: (event) => withButton(event.currentTarget, () => answerRefund([])) });
+  const show = () => {
+    sum.textContent = t(words().refundSum, { points: systemPoints(priceOf(items.filter((item) => picked.has(item.id)))) });
+    take.disabled = picked.size === 0;
+    none.disabled = picked.size > 0;
+  };
+  show();
+  openSheet(
+    h('h2', { class: 'sheet-title', text: words().refundTitle }),
+    h('p', { class: 'sheet-text', text: words().refundLead }),
+    h('ul', { class: 'winter-sale-items' }, [...items.map(pick), ...back.map(done)].map((card) => h('li', {}, card))),
+    sum,
+    take,
+    none,
+  );
+}
+
+// The answer, after the game's own question, as it is for good. Thought over,
+// or refused by the server (the character changed meanwhile), the window
+// stands again with the same pieces ticked.
+async function answerRefund(ids) {
+  const items = question.items.filter((item) => ids.includes(item.id));
+  const sure = await confirmAction(
+    items.length > 0
+      ? { title: words().refundSure, text: t(words().refundSureText, { names: items.map((item) => item.name).join(', '), points: systemPoints(priceOf(items)) }), confirmLabel: words().refundTake }
+      : { title: `${noneWords()}?`, text: words().refundNoneText, confirmLabel: words().refundConfirm },
+  );
+  try {
+    if (!sure) return;
+    const { refund } = await call('POST', '/api/winter/refund', { ids });
+    question = null;
+    toast(refund > 0 ? t(words().refundGot, { points: systemPoints(refund) }) : words().refundThanks);
+  } catch (error) {
+    // Answered already, on another device.
+    if (error.code === 'refund_closed') question = null;
+    throw error;
+  } finally {
+    if (question && !document.querySelector('dialog[open]')) openRefundQuestion(ids);
+  }
+}
+
+// Whether the calendar's window waits for its turn this visit, today's reward
+// not taken, and whether the question of the winter set does.
+const calendarWaits = () => Boolean(calendar) && !calendar.taken && !offered;
+const questionWaits = () => Boolean(question) && !questioned;
+
+// Whether both have had their turn this visit: asked for, and offered or none
+// waiting (Mikołaj's gift waits for them, wigilia.js).
+export const winterSettled = () => answered && !calendarWaits() && !questionWaits();
 
 // Whether today is the calendar's last day (Christmas Eve): the narrator's
 // line of the last window (narrator.js).
 export const winterLastDay = () => Boolean(calendar && calendar.today === calendar.days[calendar.days.length - 1].day);
 
 // What today's reward gave beyond the window's tick: a decoration for the
-// camp, or the winter set waiting in the Sklep Systemu.
-const noteOf = (reward) => (reward?.decoration ? t(words().decorationGot, { name: reward.decoration.name }) : reward?.cosmetics?.length && !reward.setLost ? words().setGot : null);
+// camp, or the winter set waiting in the Sklep Systemu, with the Punkty
+// Systemu back for its pieces bought before (the author, 24.12.2026).
+function noteOf(reward) {
+  if (reward?.decoration) return t(words().decorationGot, { name: reward.decoration.name });
+  if (!reward?.cosmetics?.length || reward.setLost) return null;
+  return reward.refund > 0 ? `${words().setGot} ${t(words().refunded, { points: systemPoints(reward.refund) })}` : words().setGot;
+}
 
 // The tab on the left edge, under the series of days' (1041): today's day
 // of the calendar, gold and glowing while its reward waits; hidden outside
@@ -223,11 +317,15 @@ async function openFromTab() {
 // The window offered by itself, once a visit, while today's reward waits:
 // the calendar asked for once, and the window opened at the first moment
 // with nothing else on the screen, once the series of days has had its
-// turn (streakSettled). Called every second (app.js).
+// turn (streakSettled). After it, in the same way, the question of the winter
+// set, also when the calendar's days are over: closed without an answer, it
+// comes back at the next visit. Called every second (app.js).
 let asked = false;
 let answered = false;
 let offered = false;
 let calendar = null;
+let question = null;
+let questioned = false;
 let retryAt = 0;
 // Each character its own calendar: another character played, asked anew.
 let owner = null;
@@ -239,16 +337,18 @@ export function offerWinter() {
     answered = false;
     offered = false;
     calendar = null;
+    question = null;
+    questioned = false;
     retryAt = 0;
     showTab();
   }
-  if (offered) return;
   if (!asked) {
     if (Date.now() < retryAt) return;
     asked = true;
     call('GET', '/api/winter')
       .then((data) => {
         calendar = data.winter;
+        question = data.refundQuestion ?? null;
         answered = true;
         showTab();
       })
@@ -261,8 +361,13 @@ export function offerWinter() {
       });
     return;
   }
-  if (!calendar || calendar.taken || !streakSettled()) return;
+  if ((!calendarWaits() && !questionWaits()) || !streakSettled()) return;
   if (document.querySelector('dialog[open]') || !document.querySelector('#toast')?.hidden) return;
-  offered = true;
-  openWinter(calendar, take);
+  if (calendarWaits()) {
+    offered = true;
+    openWinter(calendar, take);
+  } else {
+    questioned = true;
+    openRefundQuestion();
+  }
 }

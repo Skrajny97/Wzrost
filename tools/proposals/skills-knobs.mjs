@@ -46,7 +46,7 @@ const scaled = (value, k, cap) => {
 // Identity floors: the least top a number may have, by kind.
 const FLOOR_ABS = { heal: 0.15, regenHeal: 0.03, hot: 0.03, partyHeal: 0.02, partyShield: 0.1, hp: 0.15, packHp: 0.1, reduction: 0.2, wall: 0.3, reflect: 0.15, retort: 0.3, evasion: 0.1, dodge: 0.1, guard: 0.15, pool: 0.15, chorus: 0.15, lifesteal: 0.1, killHeal: 0.05, armor: 0.3, resist: 0.3, strikePower: 1, power: 0.2, single: 1 };
 const DAMAGE = new Set(['power', 'single', 'dotPower', 'chainPower', 'splash', 'cleave', 'perSoul', 'executeBonus', 'familyBonus', 'counter', 'drain', 'damage', 'bonus', 'critBonus', 'chilledBonus']);
-const LOWER_KEYS = new Set(['wisdomPerHp', 'taken', 'cooldown', 'mana', 'rageAt', 'manaShare', 'below']);
+const LOWER_KEYS = new Set(['taken', 'cooldown', 'mana', 'rageAt', 'manaShare', 'below']);
 const topOf = (value) => (Array.isArray(value) ? value[1] : value);
 const isNum = (value) => typeof value === 'number' || (Array.isArray(value) && value.length === 2 && value.every((one) => typeof one === 'number'));
 function floorOf(skill, key, was, pack) {
@@ -84,7 +84,7 @@ function floorAll(data, reference) {
 }
 
 // --- The ladder: an evolution never weakens a skill ---
-const LOWER = new Set(['wisdomPerHp', 'taken', 'cooldown', 'mana', 'rageAt', 'manaShare']);
+const LOWER = new Set(['taken', 'cooldown', 'mana', 'rageAt', 'manaShare']);
 const SCALED = new Set(['power', 'single', 'dotPower', 'chainPower', 'splash', 'cleave', 'perSoul', 'executeBonus', 'familyBonus', 'counter', 'drain', 'damage', 'bonus', 'heal', 'hot', 'partyHeal', 'partyShield', 'guard', 'chorus', 'lifesteal', 'hp', 'retort', 'armor', 'reflect', 'evasion', 'reduction', 'dodge', 'wall', 'pool', 'resist', 'killHeal', 'critBonus', 'chilledBonus', 'eclipse', 'weaken', 'stunChance', 'slow', 'charge', 'root', 'sunder']);
 const PACKED = new Set(['hp', 'power']);
 // Counts (turns, blows) step by whole numbers: growth leaves them.

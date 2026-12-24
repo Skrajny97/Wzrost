@@ -22,8 +22,8 @@
 //   territory shows again after the fight: the guardian cut and shaken,
 //   the damage over it and its bar draining; a territory taken: its banner
 //   dropping onto it in gold and its place on the map lit; an echo broken
-//   in a duel: cut and greyed, or lit in blue where it stood; a chest of a
-//   hold opened: the chest bursting with what it held;
+//   in a duel: cut and greyed, or lit in blue where it stood (a chest of a
+//   hold opens as the Gildia's others do, guild-chest-open.js);
 // - a donation to a technology of the Laboratorium (guild-seat.js), as to
 //   a machine: its gold and resource flying into its bars, a level it
 //   completed lit in gold and its words stamped in (the author, 3.12.2026:
@@ -35,7 +35,7 @@
 // game's animations off ("Animacje", motion.js) none plays: the page shows
 // at once how things stand.
 
-import { goldArt, herbSprite, landBannerArt, materialSprite, mineralSprite, pantrySprite, resourceArt, scrollArt } from './art.js';
+import { landBannerArt } from './art.js';
 import { h, icon } from './dom.js';
 import { formatNumber } from './format.js';
 import {
@@ -49,7 +49,6 @@ import {
   countTo,
   cut,
   drainBar,
-  dropChest,
   endSparks,
   fillBars,
   floatNumber,
@@ -75,7 +74,7 @@ import {
   writeMark,
 } from './fx-kit.js';
 import { SIEGE_SECTIONS } from './guild-board-art.js';
-import { chestPieces, sameMark, siegeMark, siegeNews } from './guild-fx-plan.js';
+import { sameMark, siegeMark, siegeNews } from './guild-fx-plan.js';
 import { motionOn } from './motion.js';
 import { state } from './state.js';
 
@@ -594,70 +593,6 @@ export function fxPlace(root, kindId, tone) {
     sparks.burst({ x: at.x, y: at.y, count: 18, colors, spread: Math.PI, speed: [50, 140], life: [360, 640], sizes: [2, 3], gravity: tone === 'gold' ? 0 : 160, drag: 2.5 });
     for (const pip of plate.querySelectorAll('.conquest-pip--ours')) stamp(run, pip, { delay: 300, from: 2.2, duration: 380 });
     await run.wait(1000);
-  });
-}
-
-// The picture of a piece out of a chest (chestPieces).
-function pieceArt(piece) {
-  const art =
-    piece.kind === 'gold'
-      ? goldArt(28)
-      : piece.kind === 'resource'
-        ? resourceArt(piece.id, 28)
-        : piece.kind === 'scroll'
-          ? scrollArt(piece.id, 28)
-          : piece.kind === 'herb'
-            ? herbSprite(piece.id)
-            : piece.kind === 'mineral'
-              ? mineralSprite(piece.id)
-              : piece.kind === 'pantry'
-                ? pantrySprite(piece.id)
-                : materialSprite(piece.id);
-  return art ?? icon('pouch', { size: 20 });
-}
-
-// A chest of a hold opened (`goods`, what it held): the chest dropping in
-// beside the Skrzynie's title, shaking and bursting open, the pieces flying
-// out of it, and the words of what it held coming in.
-export function fxConquestChest(root, goods) {
-  if (!moving()) return;
-  const card = root.querySelector('.conquest-summary');
-  const title = card?.querySelector('.conquest-chests .conquest-subtitle');
-  const line = card?.querySelector('.conquest-opened');
-  if (!title || !line) return;
-  play(card, async ({ run, layer, sparks }) => {
-    const head = spot(title, layer);
-    const at = { x: Math.round(layer.clientWidth * 0.72), y: head.y - 2 };
-    const opening = dropChest(run, layer, sparks, at);
-    run.animate(line, [{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }], { duration: 420, delay: 760, easing: EASE_OUT, fill: 'backwards' });
-    await opening;
-    // The pieces fan out along the title's line, past its words, where they
-    // cover nothing.
-    const pieces = chestPieces(goods);
-    const words = document.createRange();
-    words.selectNodeContents(title);
-    const from = words.getBoundingClientRect().right - layer.getBoundingClientRect().left + 20;
-    const to = layer.clientWidth - 17;
-    const step = Math.max(0, Math.min(34, (to - from) / Math.max(1, pieces.length - 1)));
-    const span = step * (pieces.length - 1);
-    const middle = Math.min(Math.max(at.x, from + span / 2), to - span / 2);
-    pieces.forEach((piece, index) => {
-      const element = put(layer, h('span', { class: 'gfx-loot' }, pieceArt(piece)), at);
-      const off = index - (pieces.length - 1) / 2;
-      const dx = Math.round(middle + off * step - at.x);
-      const dy = Math.round(-8 + Math.abs(off) * 2);
-      run.animate(
-        element,
-        [
-          { opacity: 0, transform: 'translate(0, 0) scale(0.4)' },
-          { opacity: 1, transform: `translate(${dx}px, ${dy}px) scale(1.1)`, offset: 0.4 },
-          { opacity: 1, transform: `translate(${dx}px, ${dy - 3}px) scale(1)`, offset: 0.7 },
-          { opacity: 0, transform: `translate(${dx}px, ${dy - 7}px) scale(0.9)` },
-        ],
-        { duration: 1000, delay: index * 70, easing: EASE_OUT, fill: 'both' },
-      );
-    });
-    await run.wait(1000 + pieces.length * 70);
   });
 }
 

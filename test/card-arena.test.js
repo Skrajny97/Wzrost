@@ -656,7 +656,7 @@ describe('the Karty of the Arena through the API', () => {
     const view = await look(ala);
     const epic = content.raritiesById.epic;
     const duelTexts = content.settlement.arena.texts;
-    assert.deepEqual(view.rewards.due, [{ week: last, place: 2, ...cardArenaReward(2, 30, content), item: { text: duelTexts.rewardItem.replace('{rarity}', epic.name), color: epic.color } }]);
+    assert.deepEqual(view.rewards.due, [{ week: last, place: 2, league: 1, ...cardArenaReward(2, 30, content), item: { text: duelTexts.rewardItem.replace('{rarity}', epic.name), color: epic.color } }]);
     assert.deepEqual(cardArenaReward(2, 30, content), { systemPoints: Math.round(arenaReward(2, 30, content).systemPoints / 2), gold: Math.round(arenaReward(2, 30, content).gold / 2), itemRarity: 'epic' });
     // Frozen once: a later change moves nothing of it.
     await run('UPDATE card_arena_ratings SET rating = 1500 WHERE character_id = ?', ala.id);

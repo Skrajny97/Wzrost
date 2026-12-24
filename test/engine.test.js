@@ -82,7 +82,6 @@ import {
   estimateThreat,
   explorationPace,
   faintChances,
-  threatSamples,
   faintPenalty,
   freePoints,
   gainedTimePoints,
@@ -107,8 +106,6 @@ import {
   itemUpgradeCost,
   itemProperties,
   lowLevelMultiplier,
-  lowerThreat,
-  higherThreat,
   withRareOdds,
   easyPlace,
   rareCatchUp,
@@ -120,6 +117,7 @@ import {
   orderSalvage,
   orderSalvageMany,
   playerCombatant,
+  pointSpreadOf,
   randomItem,
   rarityUpChances,
   reduction,
@@ -133,7 +131,6 @@ import {
   simulateHunt,
   youngChestFactor,
   statShares,
-  statMagicResist,
   extraValues,
   combatValues,
   compareWithoutUpgrades,
@@ -182,7 +179,7 @@ import {
   warChest,
   wheelPrizes,
 } from '../src/engine/index.js';
-import { simulateMany, typicalCharacter } from '../tools/simulate.mjs';
+import { typicalCharacter } from '../tools/simulate.mjs';
 import { content, newCharacter } from './helpers/content.js';
 import { progressionBefore } from './helpers/curve-before.js';
 
@@ -241,17 +238,22 @@ describe('statistics', () => {
     assert.equal(totals.strength, base + 5 + sword.affixes[0].value);
   });
 
-  test('a level gives 8 points and a class level 2', () => {
+  test('a character level gives 14 points, a class level none (3335 A)', () => {
     const character = newCharacter('mage', { level: 4, classLevel: 3, points: { intellect: 10 } });
-    assert.equal(earnedPoints(character, content), 8 * 3 + 2 * 2);
-    assert.equal(freePoints(character, content), 18);
+    assert.equal(earnedPoints(character, content), 14 * 3);
+    assert.equal(freePoints(character, content), 32);
   });
 
   test('"Rozdaj według klasy" spends every free point by the class weights', () => {
     const character = newCharacter('archer', { level: 3, classLevel: 2, points: { vitality: 1 } });
     const points = autoDistribute(character, content);
     assert.equal(freePoints({ ...character, points }, content), 0);
-    assert.ok(points.dexterity > points.perception && points.perception >= points.vitality - 1);
+    // In the parts the class suggests: four of ten into its main stat and
+    // into Witalność, two into its second one.
+    const parts = pointSpreadOf(character, content);
+    assert.deepEqual(parts, { dexterity: 4, vitality: 4, perception: 2 });
+    for (const stat of content.statIds) assert.equal((points[stat] ?? 0) - (character.points[stat] ?? 0) > 0, (parts[stat] ?? 0) > 0, stat);
+    assert.ok(points.dexterity > points.perception);
   });
 });
 
@@ -928,7 +930,8 @@ describe('combat', () => {
 
   test('a viper bite can poison, and poison ticks every turn', () => {
     const target = { ...playerCombatant({ character: newCharacter('mage'), equipped: [], name: 'Cel' }, content), maxHp: 5000, hp: 5000, willRating: 0 };
-    const viper = monsterCombatant({ monsterId: 'viper', level: 3, id: 'e0' }, content);
+    // Sturdy enough to live till its bite poisons.
+    const viper = { ...monsterCombatant({ monsterId: 'viper', level: 3, id: 'e0' }, content), hp: 5000, maxHp: 5000 };
     const events = fight('jad', [target], [viper]).events;
     assert.ok(events.some((event) => event.kind === 'effect' && event.effect === 'Zatrucie'));
     assert.ok(events.some((event) => event.kind === 'tick' && event.target === target.id && event.damage > 0));
@@ -1329,8 +1332,9 @@ describe('hunts', () => {
     // pace (about 73% of it since the creatures stand halfway, 25.11.2026;
     // 80% with the weaker creatures of 24.11.2026, about 63% before them;
     // about 86% with the smooth curve of #461, whose levels 6–12 cost less:
-    // 500 XP at level 6 instead of 1555).
-    assert.ok(long - 2 < (short - 2) * 8 * 0.9, `30 min: ${short}, 4 h: ${long}`);
+    // 500 XP at level 6 instead of 1555; about 90% since a stat acts by one
+    // rule from the first level on, 23.12.2026).
+    assert.ok(long - 2 < (short - 2) * 8 * 0.92, `30 min: ${short}, 4 h: ${long}`);
     assert.ok(long < 11, `4 h: level ${long}`);
   });
 
@@ -1607,13 +1611,17 @@ describe('progression', () => {
     assert.equal(applied.xp, 5);
     assert.equal(applied.classLevel, 2);
     assert.equal(applied.classXp, xpToNext(1, content) + 5 - classXpToNext(1, content));
-    // One gain to a line: the levels, the points of both together, the heal,
-    // and then what level 2 opens (long hunts and the stats screen).
+    // One gain to a line: the levels, the class's own two stats, the points of
+    // the character's level, the heal, and then what level 2 opens (long
+    // hunts and the stats screen).
+    const { growth } = content.classesById.cleric;
+    const grew = (levels) => `Klasa dodała Ci: ${content.stats.filter((stat) => growth[stat.id]).map((stat) => `${stat.name} +${growth[stat.id] * levels}`).join(', ')}`;
     const unlocks = content.unlocks.filter((u) => u.level === 2).map((u) => u.message);
     assert.deepEqual(applied.messages, [
       'Osiągnięto poziom: 2',
       'Osiągnięto poziom Klasy Kleryk: 2',
-      'Zdobyto wolne punkty statystyk: +10',
+      grew(1),
+      `Zdobyto wolne punkty statystyk: +${content.balance.statRule.pointsPerLevel}`,
       'Zdobyto Punkty Czasu: +3',
       'Awansowałeś. Twoje HP i Mana odnowiły się.',
       ...unlocks,
@@ -1623,13 +1631,13 @@ describe('progression', () => {
     assert.equal(applied.timePoints, 3);
     // A woman's character is told in her form.
     const her = applyHunt({ ...character, appearance: 'female' }, { xp: xpToNext(1, content) + 5, result: 'success' }, content);
-    assert.equal(her.messages[4], 'Awansowałaś. Twoje HP i Mana odnowiły się.');
-    // A class level before character level 2 says when its points can be spent.
+    assert.equal(her.messages[5], 'Awansowałaś. Twoje HP i Mana odnowiły się.');
+    // A class level alone gives its stats and no points to give out.
     const early = applyHunt(character, { xp: classXpToNext(1, content), result: 'success' }, content);
     assert.equal(early.level, 1);
     assert.deepEqual(early.messages, [
       'Osiągnięto poziom Klasy Kleryk: 2',
-      'Zdobyto wolne punkty statystyk: +2 (rozdasz je od poziomu 2)',
+      grew(1),
       'Zdobyto Punkty Czasu: +1',
       'Awansowałeś. Twoje HP i Mana odnowiły się.',
     ]);
@@ -1640,10 +1648,11 @@ describe('progression', () => {
     const many = applyHunt(character, { xp, result: 'success' }, content);
     assert.equal(many.level, 4);
     const classLevels = many.classLevel - 1;
-    assert.deepEqual(many.messages.slice(0, 5), [
+    assert.deepEqual(many.messages.slice(0, 6), [
       'Osiągnięto poziom: 4',
       `Osiągnięto poziom Klasy Kleryk: ${many.classLevel}`,
-      `Zdobyto wolne punkty statystyk: +${24 + 2 * classLevels}`,
+      grew(classLevels),
+      `Zdobyto wolne punkty statystyk: +${3 * content.balance.statRule.pointsPerLevel}`,
       `Zdobyto Punkty Czasu: +${6 + classLevels}`,
       'Awansowałeś. Twoje HP i Mana odnowiły się.',
     ]);
@@ -1787,7 +1796,7 @@ describe('stat previews', () => {
     const { totals } = computeStats(character, worn, content);
     const values = combatValues(character, worn, content);
     // All of a stat, against none of it: Witalność's HP is all its points'.
-    assert.equal(warrior.vitality.maxHp, content.balance.character.hpPerVitality * totals.vitality);
+    assert.ok(Math.abs(warrior.vitality.maxHp - content.classesById.warrior.statGives.vitality.hp * totals.vitality) <= 1);
     assert.ok(warrior.vitality.regen > 0);
     assert.ok(Math.abs(warrior.strength.damage - (damageScale(totals.strength, character.level, content.balance) - 1)) < 1e-9);
     // Without Zręczność there is no dodge and the speed is the base one.
@@ -1796,13 +1805,37 @@ describe('stat previews', () => {
     assert.ok(warrior.endurance.reduction > 0);
     assert.ok(warrior.perception.crit > 0);
     assert.ok(warrior.will.effectResist > 0);
+    // A side Intelekt strengthens the skills, not every blow, and says so
+    // once the character has a skill to strengthen.
     assert.equal(warrior.intellect.damage, undefined);
+    assert.equal(warrior.intellect.skillPower, undefined);
+    const blow = content.skills.find((skill) => skill.classId === 'warrior' && !skill.evolution);
+    const learned = statShares({ ...character, skills: { [blow.id]: 1 } }, worn, content);
+    assert.ok(learned.intellect.skillPower > 0);
 
     const mage = statShares(newCharacter('mage'), kit('mage'), content);
     assert.ok(mage.intellect.damage > 0);
     assert.equal(mage.strength.damage, undefined);
+    assert.ok(mage.strength.plain > 0);
     const cleric = statShares(newCharacter('cleric'), kit('cleric'), content);
     assert.ok(cleric.wisdom.recovery > 0 && cleric.wisdom.mana > 0);
+  });
+
+  test("a Kleryk's HP back after a fight never reaches the whole of the missing, and every point of Mądrość adds to it", () => {
+    // 787 of Mądrość gave „+157,4%” on the Statystyki (a player, 23.12.2026:
+    // „nie powinien on przekraczać 100%”), and an item with more of it was
+    // judged better for nothing.
+    const cleric = (wisdom) => ({ ...newCharacter('cleric', { level: 64, classLevel: 64 }), points: { strength: 0, dexterity: 0, vitality: 0, endurance: 0, intellect: 0, wisdom, perception: 0, will: 0 } });
+    const back = [0, 100, 300, 900, 3000, 20000].map((wisdom) => playerCombatant({ character: cleric(wisdom), equipped: kit('cleric'), name: 'x' }, content).recovery);
+    back.forEach((share, i) => assert.ok(share < 1 && (i === 0 || share > back[i - 1]), `${share}`));
+    assert.equal(combatValues(cleric(900), kit('cleric'), content).recovery, back[3]);
+    const { recovery } = statShares(cleric(900), kit('cleric'), content).wisdom;
+    assert.ok(recovery > 0 && recovery < 1, String(recovery));
+    // The other classes have less of it from theirs, and never the whole.
+    const warrior = (wisdom) => ({ ...newCharacter('warrior', { level: 64, classLevel: 64 }), points: { ...cleric(wisdom).points } });
+    const theirs = [0, 900, 20000].map((wisdom) => playerCombatant({ character: warrior(wisdom), equipped: kit('warrior'), name: 'x' }, content).recovery);
+    assert.ok(theirs[0] < theirs[1] && theirs[1] < theirs[2] && theirs[2] < 1, theirs.join(' '));
+    assert.ok(theirs[1] - theirs[0] < back[3] - back[0]);
   });
 });
 
@@ -1813,26 +1846,35 @@ describe('Parametry dodatkowe', () => {
     const extra = extraValues(character, worn, content);
     const values = combatValues(character, worn, content);
     const tuning = content.balance.combat;
-    assert.ok(extra.armor.equipment > 0 && extra.armor.endurance > 0);
-    assert.equal(extra.armor.total, extra.armor.equipment + extra.armor.endurance);
+    assert.ok(extra.armor.equipment > 0);
+    assert.deepEqual(extra.armor.stats.map((part) => part.id), ['endurance']);
+    assert.ok(extra.armor.stats[0].value > 0);
+    assert.equal(extra.armor.total, extra.armor.equipment + extra.armor.stats[0].value);
     assert.equal(extra.armor.trait, null);
     assert.equal(extra.armor.reduction, values.reduction);
     assert.equal(extra.dodge.chance, values.dodge);
     assert.equal(extra.crit.chance, values.crit);
     assert.equal(extra.effectResist.chance, values.effectResist);
-    for (const [chance, cap] of [[extra.dodge, tuning.dodgeCap], [extra.crit, tuning.critCap], [extra.effectResist, tuning.willCap]]) {
+    for (const [chance, cap] of [[extra.dodge, tuning.dodgeCap], [extra.crit, tuning.critCurve.cap], [extra.effectResist, tuning.willCap]]) {
       assert.equal(chance.cap, cap);
       assert.ok(chance.chance > 0 && chance.chance < cap);
     }
+    // Percepcja makes a Łucznik's and a Cień's crits stronger too, not a
+    // Wojownik's.
     assert.equal(extra.crit.multiplier, tuning.critMultiplier);
+    const archer = newCharacter('archer');
+    const quiver = kit('archer');
+    const sharper = extraValues(archer, quiver, content).crit.multiplier;
+    assert.equal(sharper, tuning.critMultiplier + playerCombatant({ character: archer, equipped: quiver, name: 'x' }, content).critPower);
+    assert.ok(sharper > tuning.critMultiplier);
     assert.equal(extra.speed, values.speed);
     assert.equal(extra.regen, values.regen);
     assert.equal(extra.recovery, values.recovery);
-    // The Odporność na magię (#193): the equipment's, the side Intelekt's
-    // and since 1587 the stat's that gives it.
+    // The Odporność na magię (#193): the equipment's and since 1587 the
+    // stats' that give it.
     assert.ok(extra.magicResist.total > 0);
     const fromStats = extra.magicResist.stats.reduce((sum, part) => sum + part.value, 0);
-    assert.equal(extra.magicResist.total, extra.magicResist.equipment + extra.magicResist.intellect + fromStats);
+    assert.equal(extra.magicResist.total, extra.magicResist.equipment + fromStats);
     assert.equal(extra.magicResist.reduction, values.magicResist);
     assert.deepEqual([extra.magicResist.trait, extra.magicResist.core, extra.magicResist.shelter], [null, 0, []]);
     // The Ognisko's share speeds up the HP at rest.
@@ -1845,9 +1887,13 @@ describe('Parametry dodatkowe', () => {
     const plain = extraValues(newCharacter('warrior'), worn, content);
     const extra = extraValues(guardian, worn, content);
     assert.deepEqual(extra.armor.trait, { name: 'Opoka', share: 0.1 });
-    assert.equal(extra.armor.total, Math.round((plain.armor.equipment + plain.armor.endurance) * 1.1));
+    // (Within a point: the statistics' part is shown rounded.)
+    assert.ok(Math.abs(extra.armor.total - (plain.armor.equipment + plain.armor.stats[0].value) * 1.1) <= 1);
     const sniper = extraValues({ ...newCharacter('archer'), evolution: 'sniper' }, kit('archer'), content);
-    assert.equal(sniper.crit.multiplier, content.balance.combat.critMultiplier * 1.25);
+    // Beside another first form: before the evolution a point of Percepcja
+    // makes the Łucznik's crits a little less hard (24.12.2026).
+    const hunter = extraValues({ ...newCharacter('archer'), evolution: 'hunter' }, kit('archer'), content);
+    assert.ok(Math.abs(sniper.crit.multiplier / hunter.crit.multiplier - 1.25) < 1e-9);
   });
 
   // The author, 16.11.2026: „statystyki z rdzenia nie sumują się w
@@ -1866,7 +1912,7 @@ describe('Parametry dodatkowe', () => {
       [core.armor, core.dodge, core.crit, core.will, core.speed, core.recovery, core.resist],
     );
     assert.ok(core.armor > 0);
-    assert.equal(extra.armor.total, Math.round((extra.armor.equipment + extra.armor.endurance) * (1 + core.armor)));
+    assert.ok(Math.abs(extra.armor.total - (extra.armor.equipment + extra.armor.stats[0].value) * (1 + core.armor)) <= 1);
     assert.equal([plain.armor.core, plain.crit.core].join(), '0,0');
   });
 });
@@ -1896,13 +1942,15 @@ describe('item comparisons', () => {
     const ring = { base: 'ring', slot: 'ring', level: 1, rarity: 'common', affixes: [] };
     const bare = worn.filter((item) => item.slot !== 'ring');
     const verdictOf = (character, stat, gear) => equipVerdict(character, { ...ring, affixes: [{ kind: 'prefix', stat, value: 30 }] }, content, gear);
-    // A Wojownik's Zręczność gives it speed and dodge, its Intelekt and Wola
-    // resistance to magic, its Percepcja crits: all better now.
+    // Each gives a Wojownik something of its own (statGives): Zręczność
+    // speed and dodge, Intelekt stronger skills, Wola resistance to magic,
+    // Percepcja crits: all better now.
     for (const stat of ['strength', 'dexterity', 'vitality', 'endurance', 'intellect', 'perception', 'will']) assert.equal(verdictOf(warrior, stat, bare), 'better', stat);
-    // Mądrość gives it mana alone, which the Moc does not count.
+    // Mądrość mana, which the Moc does not count, stronger potions and more
+    // HP back after a fight.
     const wise = equipChange(warrior, bare, { ...ring, affixes: [{ kind: 'prefix', stat: 'wisdom', value: 30 }] }, content);
-    assert.ok(wise.changes.mana > 0);
-    assert.equal(wise.verdict, 'same');
+    assert.ok(wise.changes.mana > 0 && wise.changes.potions > 0 && wise.changes.recovery > 0, JSON.stringify(wise.changes));
+    assert.equal(wise.verdict, 'better');
     // For a Mag, Intelekt is the main attribute.
     const mage = newCharacter('mage');
     assert.equal(verdictOf(mage, 'intellect', kit('mage').filter((item) => item.slot !== 'ring')), 'better');
@@ -1995,26 +2043,25 @@ describe('item comparisons', () => {
 
   // 1587 (the author, 9.12.2026: „Niech któraś statystyka (może Wola albo
   // Mądrość bardziej) daje też odporność na magię tak jak daje Wytrzymałość
-  // Pancerz”): the stat in balance.combat.magicResistPerStat gives its
-  // points times the number for a point, in the fight, in the Parametry
+  // Pancerz”): Wola gives every class so many points of it for each of its
+  // own (statGives in classes.json), in the fight, in the Parametry
   // dodatkowe's sources and in what the stat gives on the stats screen.
   // Since 1640 D (the author, 10.12.2026) 2 for a point of Wola, not 1.
-  test('a stat gives Odporność na magię as Wytrzymałość the armour (1587, 1640 D)', () => {
-    const per = content.balance.combat.magicResistPerStat;
-    assert.deepEqual(per, { will: 2 });
-    const character = newCharacter('warrior');
+  test('Wola gives Odporność na magię as Wytrzymałość the armour (1587, 1640 D)', () => {
+    for (const { id, statGives } of content.classes) assert.equal(statGives.will.magicResist, 2, id);
+    const character = newCharacter('archer');
     const more = { ...character, points: { ...character.points, will: (character.points.will ?? 0) + 40 } };
     const unit = playerCombatant({ character, equipped: [] }, content);
     const stronger = playerCombatant({ character: more, equipped: [] }, content);
     assert.equal(stronger.magicResist - unit.magicResist, 80);
     const { totals } = computeStats(more, [], content);
-    assert.deepEqual(statMagicResist(totals, content.balance), [{ id: 'will', value: 2 * totals.will }]);
     const extra = extraValues(more, [], content);
     assert.deepEqual(extra.magicResist.stats, [{ id: 'will', value: 2 * totals.will }]);
-    assert.equal(extra.magicResist.total, extra.magicResist.equipment + extra.magicResist.intellect + 2 * totals.will);
+    assert.equal(extra.magicResist.total, extra.magicResist.equipment + 2 * totals.will);
     assert.equal(statShares(more, [], content).will.resist, 2 * totals.will);
-    // Creatures have none from their Wola.
-    assert.equal(statMagicResist({ will: 0 }, content.balance)[0].value, 0);
+    // A Wojownik's Wytrzymałość gives it too, beside the armour.
+    const warrior = extraValues({ ...newCharacter('warrior') }, [], content).magicResist.stats.map((part) => part.id);
+    assert.deepEqual(warrior.sort(), ['endurance', 'will']);
   });
 
   // "Bez ulepszeń" on a bag item's card (a player, 24.11.2026: „nie wiem
@@ -2087,13 +2134,23 @@ test('the threat level follows the whole character, not its level alone', () => 
 });
 
 test('the threat level follows the simulated chance of fainting', () => {
-  // A level 26 mage, new to the first unsafe inner region, faints now and then on a 4-hour exploration
-  // (with the slower levels of 28.10.2026 its gear lags less, so about one in twenty).
-  const { character, equipped } = typicalCharacter('mage', 26, content);
-  const estimated = faintChances({ character, equipped, hp: 9999, areaId: 'mossy-boulders' }, content)[240];
-  const simulated = simulateMany({ classId: 'mage', level: 26, minutes: 240, hunts: 300 }, content).faintRate;
+  // A mage new to the first unsafe inner region faints now and then on a
+  // 4-hour exploration: the highest level at which it does more than once in
+  // thirty (the 26th until 23.12.2026).
+  const lost = (one) => faintChances({ ...one, hp: 9999, areaId: 'mossy-boulders', avoidRare: true }, content)[240];
+  const level = [26, 25, 24, 23, 22, 21, 20, 19, 18].find((one) => lost(typicalCharacter('mage', one, content)) > 0.05);
+  assert.ok(level, 'a mage of the place never faints there');
+  const { character, equipped } = typicalCharacter('mage', level, content);
+  // With the elites avoided on both sides; with one met for sure
+  // (22.12.2026) no lower (threat-trips.test.js).
+  const input = { character, equipped, hp: 9999, areaId: 'mossy-boulders' };
+  const estimated = faintChances({ ...input, avoidRare: true }, content)[240];
+  let fainted = 0;
+  for (let i = 0; i < 300; i++) if (simulateHunt({ ...input, avoidRare: true, name: 'Próba', minutes: 240, seed: `zagrożenie:${i}` }, content).result === 'fainted') fainted += 1;
+  const simulated = fainted / 300;
   assert.ok(simulated > 0.03, `simulated ${simulated}`);
   assert.ok(Math.abs(estimated - simulated) < 0.1, `estimated ${estimated}, simulated ${simulated}`);
+  assert.ok(faintChances(input, content)[240] >= estimated);
   assert.ok(['moderate', 'high', 'very-high'].includes(estimateThreat({ character, equipped, hp: 9999, areaId: 'mossy-boulders' }, content)[240]));
 
   // An inner region far above the character is hopeless, by sample fights too.
@@ -2119,12 +2176,19 @@ test('the threat estimate for one inner region stays well within the CPU budget'
   // explorations of 1, 2 and 4 hours too, as with companions: about 1450
   // fights for each of these estimates instead of 65, 38 ms instead of 2.5
   // here, so the limits are 100 ms here and 200 ms there, from 6 and 10.
-  const limit = process.env.CI ? 200 : 100;
+  // Since 22.12.2026 those that meet the elite for sure are fought beside
+  // those without, from where the two part, and the sample fights are gone:
+  // about 1.4 times the work, so 140 and 300. Counted in the processor's
+  // time, not the clock's: beside other programs the clock told 227 ms where
+  // the work took about 95.
+  // Since 23.12.2026 the Mag stands more of those fights: 305 ms there.
+  const limit = process.env.CI ? 340 : 150;
   let best = Infinity;
   for (let round = 0; round < 5; round++) {
-    const started = performance.now();
+    const started = process.cpuUsage();
     for (const { character, equipped } of cases) faintChances({ character, equipped, hp: 9999, areaId: 'mossy-boulders' }, content);
-    best = Math.min(best, (performance.now() - started) / cases.length);
+    const { user, system } = process.cpuUsage(started);
+    best = Math.min(best, (user + system) / 1000 / cases.length);
   }
   assert.ok(best < limit, `the average estimate took too long: ${best.toFixed(2)} ms (limit ${limit} ms)`);
 });
@@ -2832,17 +2896,19 @@ describe('champions', () => {
     assert.deepEqual(glade.fights[0].enemies.map((enemy) => enemy.monsterId), ['basilisk']);
   });
 
-  test('the threat estimate counts the champion: a retreat in a safe region, fainting elsewhere', () => {
-    const weak = geared('mage', 24);
-    const input = { ...weak, hp: 99999, areaId: 'boar-thicket' };
-    const usual = faintChances(input, content);
-    const met = faintChances(input, always());
-    // In Wiatrołomy a lost champion fight ends the exploration without fainting.
-    assert.ok(met[60] <= usual[60] + 1e-9, `${met[60]} vs ${usual[60]}`);
+  test('the threat estimate counts the elite and the champion met for sure, but where a lost fight with them is a retreat', () => {
+    // In the safe Dzicza Głusza a lost fight with either ends the
+    // exploration without a defeat: the chance is that of the other fights,
+    // however often they come.
+    const input = { ...geared('mage', 24), hp: 99999, areaId: 'boar-thicket' };
+    assert.deepEqual(faintChances(input, always()), faintChances(input, content));
+    assert.deepEqual(faintChances({ ...input, avoidRare: true }, content), faintChances(input, content));
     // A mage below the place's levels: since the weaker creatures
     // (24.11.2026) one of its own levels hardly ever faints there.
-    const glade = { ...geared('mage', 40), hp: 99999, areaId: 'glade-heart' };
-    assert.ok(faintChances(glade, always())[60] > faintChances(glade, content)[60]);
+    const glade = { ...geared('mage', 32), hp: 99999, areaId: 'glade-heart' };
+    assert.ok(faintChances(glade, content)[60] > faintChances({ ...glade, avoidRare: true }, content)[60]);
+    // Met in every fight, more of them than the one for sure.
+    assert.ok(faintChances(glade, always())[60] >= faintChances(glade, content)[60]);
   });
 
   test('an exploration that avoids them meets neither the elite nor the champion, and its threat counts neither', () => {
@@ -2856,40 +2922,20 @@ describe('champions', () => {
       const avoids = simulateHunt({ ...hero, hp: 99999, name: 'Mira', areaId, minutes: 60, seed: `unik:${areaId}`, avoidRare: true }, game);
       assert.ok(avoids.fights.length > 0 && avoids.fights.every((fight) => !fight.elite && !fight.champion), areaId);
     }
-    // Without them, fainting in Serce Uroczyska is as likely as with neither
-    // in the game at all (a mage below the place's levels, as above). Here
-    // every exploration of the estimate meets them, so with them avoided none
-    // is left to count, and the sample fights tell it alone, as they do with
-    // neither in the game; where the odds are the game's, only the
-    // explorations that met neither count (threat-trips.test.js), which a
-    // character alone goes on too since 1429 B.
-    const glade = { ...geared('mage', 40), hp: 99999, areaId: 'glade-heart' };
-    const none = {
-      ...content,
-      balance: { ...content.balance, hunt: { ...content.balance.hunt, eliteChancePerFight: 0, championChancePerFight: 0 } },
-    };
+    // Avoided, the threat is the same however often they come, as neither is
+    // met; else it is higher (a mage below the place's levels, as above).
+    const glade = { ...geared('mage', 32), hp: 99999, areaId: 'glade-heart' };
     const avoided = faintChances({ ...glade, avoidRare: true }, game);
-    const without = faintChances(glade, none, { ...threatSamples(glade, none), trips: null });
-    for (const minutes of [15, 60]) assert.ok(Math.abs(avoided[minutes] - without[minutes]) < 1e-9, `${minutes}: ${avoided[minutes]} vs ${without[minutes]}`);
+    assert.deepEqual(avoided, faintChances({ ...glade, avoidRare: true }, content));
     assert.ok(avoided[60] < faintChances(glade, game)[60]);
   });
 
-  test('avoiding them never shows a higher threat, even where a retreat before them would end the exploration early', () => {
-    // In the safe Dzicza Głusza every fight would be the champion's: without
-    // the box the first lost one is a retreat, with it the regular fights go on.
-    const game = always();
-    // An archer far below the place (since the weaker creatures of
-    // 24.11.2026 one of 18 meets no threat there either way).
-    const hero = { ...geared('archer', 14), hp: 99999, areaId: 'boar-thicket' };
-    const threat = estimateThreat(hero, game);
-    const avoiding = estimateThreat({ ...hero, avoidRare: true }, game);
-    assert.ok(THREAT_LEVELS.indexOf(avoiding[60]) > THREAT_LEVELS.indexOf(threat[60]), `${avoiding[60]} vs ${threat[60]}`);
-    const shown = lowerThreat(avoiding, threat);
-    for (const minutes of Object.keys(threat)) {
-      assert.ok(THREAT_LEVELS.indexOf(shown[minutes]) <= THREAT_LEVELS.indexOf(threat[minutes]), minutes);
-      assert.ok(THREAT_LEVELS.indexOf(shown[minutes]) <= THREAT_LEVELS.indexOf(avoiding[minutes]), minutes);
+  test('avoiding them never shows a higher threat, nor seeking them a lower one', () => {
+    for (const hero of [{ ...geared('archer', 14), areaId: 'boar-thicket' }, { ...geared('warrior', 49), areaId: 'glade-heart' }]) {
+      const plain = faintChances({ ...hero, hp: 99999 }, content);
+      const avoiding = faintChances({ ...hero, hp: 99999, avoidRare: true }, content);
+      for (const minutes of Object.keys(plain)) assert.ok(avoiding[minutes] <= plain[minutes], `${hero.areaId}, ${minutes} min: ${avoiding[minutes]} / ${plain[minutes]}`);
     }
-    assert.deepEqual(lowerThreat({ 15: 'high', 60: 'low' }, { 15: 'moderate', 60: 'very-high' }), { 15: 'moderate', 60: 'low' });
   });
 
   test('an exploration that seeks them meets the elite and the champion twice as often, and its threat counts them so', () => {
@@ -2916,11 +2962,10 @@ describe('champions', () => {
     const plain = rareShare(false);
     const seeking = rareShare(true);
     assert.ok(seeking > plain * 1.7 && seeking < plain * 2.3, `${seeking} vs ${plain}`);
-    // Outside a safe region more of them make fainting more likely (a mage
-    // below the place's levels, as above).
+    // Outside a safe region more of them make fainting no less likely (a mage
+    // below the place's levels, as above, who meets one for sure anyway).
     const glade = { ...geared('mage', 40), hp: 99999, areaId: 'glade-heart' };
-    assert.ok(faintChances({ ...glade, seekRare: true }, content)[240] > faintChances(glade, content)[240]);
-    assert.deepEqual(higherThreat({ 15: 'high', 60: 'low' }, { 15: 'moderate', 60: 'very-high' }), { 15: 'high', 60: 'very-high' });
+    assert.ok(faintChances({ ...glade, seekRare: true }, content)[240] >= faintChances(glade, content)[240]);
   });
 
   test('in a place too easy for the character, the elite and the champion it has not met come far more often, until met', () => {

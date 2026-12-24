@@ -117,7 +117,21 @@ describe('the Próby Gildii', () => {
     assert.deepEqual(trialGains({ herbs: { comfrey: 4 } }), { gatherAny: 4 });
     assert.deepEqual(trialGains({ potions: { 'lesser-healing': 2 }, made: 1, processed: 3, salvaged: 1, orders: 1 }), { brewAny: 2, makeAny: 1, process: 3, salvage: 1, orders: 1 });
     assert.deepEqual(trialGains({ towerWins: 1, upgrades: 1, gifts: 5 }), { towers: 1, upgrade: 1, gifts: 5 });
+    // The other professions since 0.8.49 (3049 A).
+    assert.deepEqual(trialGains({ minerals: { quartz: 3, 'silver-ore': 9 }, jewels: 2, fish: { roach: 4 }, crops: { turnip: 6 }, dishes: 5 }), { mineAny: 12, jewelAny: 2, fishAny: 4, farmAny: 6, cookAny: 5 });
     assert.deepEqual(trialGains({ towerWins: 0 }), {});
+  });
+
+  test('a trial for every profession, half as often as the older ones, shut until its profession opens (3049 A)', () => {
+    const kinds = { gatherAny: 'professions', brewAny: 'professions', makeAny: 'crafting', mineAny: 'mining', jewelAny: 'jewelcrafting', fishAny: 'fishing', farmAny: 'farming', cookAny: 'cooking' };
+    assert.equal(Object.keys(kinds).length, content.professions.length);
+    for (const [id, requires] of Object.entries(kinds)) assert.equal(rules.kinds.find((kind) => kind.id === id).requires, requires, id);
+    for (const id of ['mineAny', 'jewelAny', 'fishAny', 'farmAny', 'cookAny']) {
+      assert.equal(rules.kinds.find((kind) => kind.id === id).weight, 0.5, id);
+      assert.equal(trialLock(id, { [kinds[id]]: true }, content), null);
+      assert.match(trialLock(id, { [kinds[id]]: false }, content), /otworzy się na 25\. poziomie postaci\.$/);
+      assert.equal(trialLock(id, { [kinds[id]]: 'off' }, content), rules.locks.off);
+    }
   });
 
   test('the bar: each member\'s trials up to the cap, the thresholds by the members active', () => {

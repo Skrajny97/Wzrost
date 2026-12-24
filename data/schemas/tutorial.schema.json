@@ -121,6 +121,10 @@
             "minLength": 1,
             "description": "Nazwa części w Samouczkach (1039)."
           },
+          "event": {
+            "const": "newyear",
+            "description": "Część wydarzenia: postać sprzed narratora, która ma w Samouczkach wszystkie części, widzi ją tylko w jego dni."
+          },
           "replay": {
             "type": "boolean",
             "description": "Część, którą narrator może objaśnić jeszcze raz z Samouczków (1039.2 B): jej warunki nie zależą od stanu gry, który trzeba by cofnąć."
@@ -209,6 +213,7 @@
               "professions-intro",
               "professions-list",
               "professions-ending",
+              "professions-queue",
               "community-welcome",
               "community-lead",
               "community-tabs",
@@ -252,6 +257,7 @@
               "settlement-board-wanted",
               "settlement-trial-hall",
               "guild-expedition",
+              "guild-gate",
               "guild-siege",
               "guild-tabs",
               "guild-court",
@@ -284,6 +290,7 @@
               "mining-dig",
               "mining-jewels",
               "mining-setting",
+              "mining-more",
               "mining-ending",
               "portals-welcome",
               "portals-lead",
@@ -299,7 +306,9 @@
               "winter-welcome",
               "winter-quests",
               "winter-first-quest",
-              "winter-eve"
+              "winter-eve",
+              "newyear-eve",
+              "newyear-midnight"
             ]
           },
           "kind": {
@@ -428,7 +437,8 @@
               "hard-hunt",
               "account-chest",
               "faint",
-              "winter"
+              "winter",
+              "newyear"
             ],
             "description": "Część po wprowadzeniu, do której należy kwestia (chapters). Jej kwestie przychodzą dopiero po zakończeniu wprowadzenia, w swoim momencie gry."
           },

@@ -9,6 +9,7 @@
 import { placeArt } from './art.js';
 import { h } from './dom.js';
 import { t } from './i18n.js';
+import { haptic } from './native-app.js';
 import { effectsVolume, playSound } from './sound.js';
 import { call, serverNow } from './state.js';
 import { closeSheet, openDecision } from './ui.js';
@@ -28,11 +29,12 @@ const markerAt = (ms, period) => {
 // A short buzz of the phone at a tap (1022; the author: „może dac jakiś
 // efekt dźwiękowy, wibracje i chwilową pauzę po trafieniu (lub inny dźwięk
 // przy nietrafieniu)?”): one at a hit, two at a miss. Only where the
-// browser can (not on an iPhone), and not with the game's sounds off.
+// phone can (on an iPhone only in the app, native-app.js), and not with
+// the game's sounds off.
 function buzz(hit) {
   if (effectsVolume() === 0) return;
   try {
-    navigator.vibrate?.(hit ? 35 : [25, 60, 25]);
+    haptic(hit ? 'success' : 'failure', hit ? 35 : [25, 60, 25]);
   } catch {
     // A buzz is a nicety.
   }
@@ -45,11 +47,13 @@ const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Obje
 // the second Awatar's, 2) and
 // resolves with what the claim sends: { taps } after the tries, { skip: true }
 // when skipped, or null when the work has none or the game cannot begin.
-export async function playMinigame(activity, avatar) {
+// With `all`, the one game for every work that ended (work-queue.js, 3141 A):
+// `activity` is any of them that has one, or null.
+export async function playMinigame(activity, avatar, { all = false } = {}) {
   if (!hasMinigame(activity)) return null;
   let game;
   try {
-    ({ minigame: game } = await call('POST', '/api/minigame', avatar === 2 ? { avatar: 2 } : avatar ? { avatar: true } : {}));
+    ({ minigame: game } = await call('POST', '/api/minigame', all ? { all: true } : avatar === 2 ? { avatar: 2 } : avatar ? { avatar: true } : {}));
   } catch {
     return null;
   }
@@ -66,7 +70,8 @@ export async function playMinigame(activity, avatar) {
     let standsUntil = 0;
     let stoodAt = 0;
     const standing = () => serverNow() < standsUntil;
-    const rarity = game.kind === 'items' || game.kind === 'jewels';
+    // One game for several works tells the share more of what they bring.
+    const rarity = !game.works && (game.kind === 'items' || game.kind === 'jewels');
     const zone = h('div', { class: 'minigame-zone' });
     const marker = h('div', { class: 'minigame-marker' });
     const gauge = h('div', { class: `minigame-gauge minigame-gauge--${game.look}`, role: 'img', 'aria-label': game.title }, zone, marker);
@@ -115,7 +120,7 @@ export async function playMinigame(activity, avatar) {
         if (ownClick || touchedAgain) finish({ taps, pause });
       },
     });
-    const skip = h('button', { type: 'button', class: 'link-button minigame-skip', text: words.skip[0], onClick: () => finish({ skip: true }) });
+    const skip = h('button', { type: 'button', class: 'quiet-button minigame-skip', text: words.skip[0], onClick: () => finish({ skip: true }) });
     const showTry = () => {
       const index = taps.length;
       const current = game.zones[index];

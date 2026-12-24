@@ -71,6 +71,25 @@ export function gearLists(key, content) {
   return { weapons: gear?.weapons ?? cls.weapons, offhands: gear?.offhands ?? cls.offhands, armor: gear?.armor ?? cls.armor };
 }
 
+// The Tier I item of a slot for a gear key: the first of the kinds it wears
+// there, or of the slot where every class wears one kind (gloves, boots, the
+// jewellery). For a picture that stands for the slot whatever the character
+// wears (the author, 22.12.2026, on the Targowisko: „zamiast ikony z
+// ekwipunku powinny jawić się jakieś ustandaryzowane wybrane pod daną klasę,
+// najlepiej Tier I danej klasy, bo jak talizman niezałożony na przykład to
+// się świeci puste miejsce”).
+/**
+ * @param {string} slotId
+ * @param {string} key
+ * @param {Content} content
+ * @returns {string | null}
+ */
+export function firstBase(slotId, key, content) {
+  const first = /** @type {Record<string, any>[]} */ (Object.values(content.basesById)).filter((base) => base.slot === slotId && !base.family);
+  const worn = Object.values(gearLists(key, content)).flat();
+  return worn.find((id) => first.some((base) => base.id === id)) ?? first[0]?.id ?? null;
+}
+
 // Who wears a kind of gear (a base's family) beside the classes whose own
 // gear it is, for the cards (the author, 15.11.2026: „niech Nekromanta czy
 // jego dalsze ewolucje mogą nosić tylko to co Mag za broń i w ogóle tak
@@ -115,6 +134,16 @@ export function gearWearers(family, content) {
  * @returns {Record<string, number>}
  */
 export const autoPointsOf = (key, content) => fieldOf(key, 'autoPoints', content) ?? content.classesById[keyClass(key)]?.autoPoints ?? {};
+
+// What „Rozdaj według klasy” gives a character: the spread of its gear key.
+// The tables of the statistics (stat-gives.js) are set so that it is near
+// the best one at every level (test/stat-sense.test.js).
+/**
+ * @param {{ classId: string, evolution?: string | null }} character
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export const pointSpreadOf = (character, content) => autoPointsOf(gearKey(character.classId, character.evolution, content), content);
 
 // The stat the weapons of a gear key hit with instead of their own, or null.
 /**
@@ -165,6 +194,12 @@ export function statWeightsOf(key, content, formId = null) {
   /** @type {Record<string, number>} */
   const weights = { ...autoPointsOf(key, content) };
   for (const [from, to] of Object.entries(statAsOf(key, content))) weights[from] = Math.max(weights[from] ?? 0, weights[to] ?? 0);
+  // By the statistics' rule a stat the class or the form grows by itself is
+  // its own even where its suggested spread leaves it out (a Mag's Mądrość,
+  // which strengthens its blows, heals and shields): at least half as
+  // important as the most important one.
+  const grown = content.balance.statRule ? Object.keys((content.evolutionsById?.[formId ?? key] ?? content.classesById[key])?.growth ?? {}) : [];
+  for (const stat of grown) weights[stat] = Math.max(weights[stat] ?? 0, Math.max(0, ...Object.values(weights)) / 2);
   if (summonsFromMana(formId, content)) weights.wisdom = Math.max(weights.wisdom ?? 0, Math.max(0, ...Object.values(weights)) / 2);
   return weights;
 }

@@ -38,7 +38,7 @@ export function passwordField(id, label, autocomplete, hint = null) {
 
 // A form in a sheet: its fields, the error under them and the button,
 // which shows `busy` while the answer comes.
-function sheetForm(fields, { label, busy, submit }) {
+export function sheetForm(fields, { label, busy, submit }) {
   const error = h('p', { class: 'form-error', role: 'alert', hidden: true });
   const button = h('button', { type: 'submit', class: 'button button--system', text: label });
   const form = h('form', { class: 'form password-form', novalidate: true }, fields, error, button);
@@ -93,6 +93,17 @@ export function openChangePassword() {
 // The row in the Ustawienia, for an account with a password (one made
 // with Google signs in without one).
 export function passwordRow({ onOpen } = {}) {
+  // An account made with Apple has none until its player sets one, by the
+  // same link: the only way into it from a browser (src/server/password.js).
+  if (state.user?.apple && !state.user.password && !state.user.google) {
+    return h(
+      'div',
+      { class: 'status-row status-row--password status-row--hinted' },
+      h('dt', { text: t('Hasło') }),
+      h('dd', {}, h('button', { type: 'button', class: 'button button--world button--small', text: t('Ustaw'), onClick: () => openForgotPassword(state.user.login) })),
+      h('dd', { class: 'status-hint', text: t('Z hasłem zalogujesz się też w przeglądarce, na każdym urządzeniu.') }),
+    );
+  }
   if (!state.user?.password) return null;
   return h(
     'div',

@@ -69,6 +69,15 @@ import {
   fireTrade,
   fireUnitsMade,
   freePoints,
+  earnedPoints,
+  mainStatsOf,
+  ownStatsOf,
+  pointsMissing,
+  pointSpreadOf,
+  pointValues,
+  bySuggestion,
+  spreadBefore,
+  statSentence,
   gainedTimePoints,
   goodStock,
   standingRewardsDue,
@@ -102,7 +111,8 @@ import {
   resourceExchange,
   restBonus,
   restedHp,
-  salvageYield,
+  salvageOdds,
+  salvageWork,
   settleBoard,
   rerollOrder,
   settleCrafting,
@@ -172,9 +182,12 @@ import { relationTo } from './community.js';
 import { content, contentIn } from './content.js';
 import { achievementsWaiting, featGains, titleText } from './achievements.js';
 import { favoriteIds } from './favorites.js';
-import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, weeksOn } from './features.js';
+import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, statsByHandOn, weeksOn } from './features.js';
+import { anewJson, anewState, givenAnew, newPoints, pointsJson, pointsOf, settleStatPoints } from './stat-points.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
+import { questContentHere } from './parlour.js';
+import { noticeForIos } from './platform.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
 import { bagMarket, marketRemoval, teamOf, teamView } from './market.js';
 import { ACCOUNT_NAMES, ALL_CHARACTERS, looksTaken, nameKey, validateName, withPoints } from './names.js';
@@ -184,6 +197,7 @@ import { badgesOf, badgeView } from './guild-heroes.js';
 import { worldBossChestCount, worldBossTitleOf } from './world-boss.js';
 import { bannersNow } from './guild-lands.js';
 import { fameNotice } from './fame.js';
+import { applicationsOf } from './guild-applications.js';
 import { guildOf, guildRemoval, guildTagSql } from './guilds.js';
 import { campShare, guildPerks } from './guild-lab.js';
 import { guildSeatSql } from './guild-seat.js';
@@ -193,7 +207,7 @@ import { cultivationBusy, cultivationPlace, cultivationView } from './cultivatio
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { partyOf, partyRemoval } from './parties.js';
 import { anvilDiscountOf, anvilPlusOf, giftOf, rankGoodsOf, sellBonusWith, tableMoreOf } from './perks.js';
-import { bagHerbs, bagMinerals, bagPantry, bagPotions, mealView, professionsView, settlementPointsOf } from './professions-view.js';
+import { bagHerbs, bagMinerals, bagPantry, bagPotions, mealView, professionsView } from './professions-view.js';
 import { scrollById, scrollsOf } from './scroll-goods.js';
 import { OWN_CHARACTERS } from './roles.js';
 import { requirePlayable } from './sessions.js';
@@ -201,11 +215,14 @@ import { tradeBlockOf, tradesEnded } from './trades.js';
 import { skipIntroduction } from './tutorial.js';
 import { restOmens, weekFactorFor, weekOfCharacter } from './weeks.js';
 import { campLooksView, winterQuestsPeriod } from './winter.js';
+import { loweredGoodsNow } from './friday-sale.js';
 import { limitedGoodsNow } from './limited-goods.js';
 import { wantedLeft } from './wanted.js';
 import { andrzejkiView } from './andrzejki.js';
+import { newYearOfCharacter } from './newyear.js';
 import { orbsView } from './orbs.js';
 import { workOrbsView } from './profession-orbs.js';
+import { allWorks, isWork, ordersOf, queueView, settleWorks, workBy } from './work-orders.js';
 
 // A character's name (names.js): 2 to 20 signs, the filter of words, and no
 // two players share one, whatever the letter case; neither does a character
@@ -362,7 +379,7 @@ async function canonicalMaterials(db, row) {
 // A character's row with its items, activities and camp buildings.
 async function playerOf(db, row) {
   await canonicalMaterials(db, row);
-  const [items, activities, avatarActivities, avatar2Activities, buildings, parcels, stored] = await db.batch([
+  const [items, activities, avatarActivities, avatar2Activities, buildings, parcels, stored, orders] = await db.batch([
     db.prepare('SELECT id, slot, data FROM items WHERE character_id = ? ORDER BY id').bind(row.id),
     db.prepare('SELECT * FROM activities WHERE character_id = ?').bind(row.id),
     db.prepare('SELECT * FROM avatar_activities WHERE character_id = ?').bind(row.id),
@@ -378,7 +395,8 @@ async function playerOf(db, row) {
     // places left there (bagMarket in market.js). Whether it has the
     // Większy Plecak (bagCapacityOf), the Dłuższa kolejka budowy
     // (queueSizeOf) and its account the Większa Skrzynia Konta
-    // (chestSlots). The day of its last duel on the Arena and of its last
+    // (chestSlots), and the places it bought for its queues of orders in the
+    // Profesje (work-orders.js). The day of its last duel on the Arena and of its last
     // match of cards there, with how many fell on it, for the quests'
     // limits (activitiesLeft). The names its player has to change
     // (refused-names.js).
@@ -391,14 +409,18 @@ async function playerOf(db, row) {
            EXISTS (SELECT 1 FROM bag_space WHERE character_id = ?) AS bag_space,
            EXISTS (SELECT 1 FROM queue_space WHERE character_id = ?) AS queue_space,
            (SELECT chest_space FROM users WHERE id = ?) AS chest_space,
+           (SELECT json_group_array(step) FROM work_places WHERE character_id = ?) AS work_places,
+           (SELECT MIN(bought_at) FROM work_places WHERE character_id = ?) AS work_places_since,
            (SELECT json_object('day', day, 'fights', fights) FROM arena_ratings WHERE character_id = ?) AS arena_day,
            (SELECT json_object('day', day, 'matches', matches) FROM card_arena_ratings WHERE character_id = ?) AS card_arena_day,
            ${waitingNamesSql('?')} AS renames`,
       )
-      .bind(row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.user_id, row.id, row.id, row.user_id),
+      .bind(row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.id, row.user_id, row.id, row.id, row.id, row.id, row.user_id),
     // What the Warsztat and the Szlifiernia made, waiting in the
     // Przechowalnia out of the bag (storage.js).
     db.prepare('SELECT id, data FROM storage_items WHERE character_id = ? ORDER BY id').bind(row.id),
+    // The orders of its queues in the Profesje (work-orders.js).
+    db.prepare('SELECT * FROM work_orders WHERE character_id = ? ORDER BY id').bind(row.id),
   ]);
   // Its guild's patron goes with the row, as weekFor reads the row alone.
   if (parcels.results[0]?.guild_patron) row.guild_patron = parcels.results[0].guild_patron;
@@ -427,6 +449,11 @@ async function playerOf(db, row) {
     // and of the second Awatar (1066).
     avatarActivity: avatarActivities.results[0] ?? null,
     avatar2Activity: avatar2Activities.results[0] ?? null,
+    // The orders before and after those works, and the places bought for
+    // them (work-orders.js).
+    orders: orders.results,
+    workPlaces: JSON.parse(parcels.results[0]?.work_places ?? '[]'),
+    workPlacesSince: parcels.results[0]?.work_places_since ?? null,
     // What waits to be collected at the Targowisko (market.js), and when
     // each of its offers open there ends.
     marketWaiting: parcels.results[0]?.waiting ?? 0,
@@ -493,6 +520,9 @@ export async function requirePlayer(context) {
 // (requirePlayer); also for a Drużyna's member whose report its party's
 // setting out claims, as its own "Odbierz raport" would (parties.js).
 export async function settleCharacter(db, player, now) {
+  // The queues of orders first: a work that ended gives its place to the
+  // next (work-orders.js).
+  await settleWorks(db, player, now);
   await settleBuilds(db, player, now);
   // The Zbieracz Systemu collects here, where every request of the player
   // settles what time brought: so GET /api/character and every action see
@@ -507,11 +537,13 @@ export async function settleCharacter(db, player, now) {
   await settleTable(db, player, now);
   await settleQuests(db, player, now);
   await settleDiscoveries(db, player, now);
+  await settleStatPoints(db, player, now, () => engineCharacter(player.row));
 }
 
 // The Encyklopedia's record with what the character holds now: its items,
-// those waiting in the Przechowalnia too, potions, herbs, materials and
-// parts, those of the Stół rozbiórki's finished orders too (encyclopedia.js
+// those waiting in the Przechowalnia too, potions, herbs, the Spiżarnia's
+// goods (since 0.8.49, 3048 A: what a character held then counted at once),
+// materials and parts, those of the Stół rozbiórki's finished orders too (encyclopedia.js
 // in the engine). So whatever passes through the bag or the Przechowalnia
 // between two requests is written down, but for what came from a Wymiana
 // or the Skrzynia Konta (ownDiscoveries): of the stacks from a trade, only
@@ -523,7 +555,7 @@ export async function settleDiscoveries(db, player, now) {
   const { row } = player;
   const { materials, parts } = settleCrafting(craftingState(row), now);
   const stored = JSON.parse(row.foreign_stacks ?? '{}');
-  const holdings = { items: [...player.items, ...(player.stored ?? [])], potions: JSON.parse(row.potions ?? '{}'), herbs: JSON.parse(row.herbs ?? '{}'), materials, parts, minerals: JSON.parse(row.minerals ?? '{}') };
+  const holdings = { items: [...player.items, ...(player.stored ?? [])], potions: JSON.parse(row.potions ?? '{}'), herbs: JSON.parse(row.herbs ?? '{}'), pantry: JSON.parse(row.pantry ?? '{}'), materials, parts, minerals: JSON.parse(row.minerals ?? '{}') };
   const { found, foreign } = ownDiscoveries(holdings, stored, content());
   // The trade pieces used up meanwhile are written down as gone.
   if (Object.keys(stored).some((key) => foreign[key] !== stored[key])) {
@@ -556,10 +588,12 @@ export function taughtPattern(item, learned) {
   return { id, name: base.name, at: say(texts, 'patternAt', 0) };
 }
 
-// The character as it is now, with the builds whose time has come started:
-// for an answer after something moved the camp's time (a skipped build).
+// The character as it is now, with the builds and the orders of the
+// Profesje whose time has come started: for an answer after something moved
+// the camp's time or a work's (Przewiń, a work called back).
 export async function loadSettled(db, userId, now) {
   const player = await loadPlayer(db, userId);
+  await settleWorks(db, player, now);
   await settleBuilds(db, player, now);
   return player;
 }
@@ -625,11 +659,12 @@ export function requireOffRack(player, ...items) {
 
 // The ids of the character's items a gem is being set in now, by the
 // character or by its Awatary Systemu (jewelcraft.js: a setting's options
-// name its item).
+// name its item), or will be: in an order of the queue, or in one that
+// ended and waits for its report.
 export function itemsInSetting(player) {
   const ids = new Set();
-  for (const work of [player.activity, player.avatarActivity, player.avatar2Activity]) {
-    if (work?.kind !== 'jewels') continue;
+  for (const work of allWorks(player)) {
+    if (work.kind !== 'jewels') continue;
     const options = JSON.parse(work.options ?? '{}');
     if (options.set === true && options.item !== undefined) ids.add(options.item);
   }
@@ -1058,10 +1093,8 @@ export function settlementGoods(row, items, now) {
 }
 
 // The character as an order of the Osada and a companion's gift see it: what
-// it knows, with the creatures it met, the patterns it learned and its
-// relations and reputation in the Osada (`settlement`: the herbalist's rare
-// recipes, 121 A).
-export const knowingCharacter = (row) => ({ ...engineCharacter(row), met: JSON.parse(row.met ?? '[]'), patterns: JSON.parse(row.patterns ?? '[]'), settlement: settlementPointsOf(row) });
+// it knows, with the creatures it met and the patterns it learned.
+export const knowingCharacter = (row) => ({ ...engineCharacter(row), met: JSON.parse(row.met ?? '[]'), patterns: JSON.parse(row.patterns ?? '[]') });
 
 // The Osada's board at `now` for the character as it is: the stored one
 // (settlement.js) with the orders whose time has come. Settled in Polish
@@ -1127,11 +1160,9 @@ export function questContext(player, now) {
   const hasProfessions = professionsOn() && isUnlocked('professions', player.row.level, content());
   const crafting = content().professionsById[content().workshop.profession];
   return {
-    // With its relations and reputation in the Osada, for the herbalist's
-    // rare recipes (121 A).
     // With whether its Rdzeń is open: only then may a quest bring Odłamki
     // Rdzenia (#458).
-    character: { ...engineCharacter(player.row), settlement: settlementPointsOf(player.row), ...(labyrinthOn() && coreOf(player.row).open && { coreOpen: true }) },
+    character: { ...engineCharacter(player.row), ...(labyrinthOn() && coreOf(player.row).open && { coreOpen: true }) },
     hasTable: craftTable(campLevels(player.buildings, now, content()), content()).pace > 0,
     hasProfessions,
     hasCrafting: hasProfessions && craftingOn() && professionOpen(crafting, player.row.level, content()),
@@ -1324,35 +1355,59 @@ export const avatarAsked = (body) => (body?.avatar === 2 ? 2 : body?.avatar === 
 // The same for a Kultywacja (cultivation.js): an Awatar meditating is busy
 // for a work too, as it is one slot (the author, 26.11.2026: „żeby użycie
 // go zajmowało też slot tego z Profesji”), and says so in its own words.
-export async function requireWorker(context, body) {
+//
+// With `queue` (every work of a profession, and no Kultywacja) a worker busy
+// with a work takes the next one as an order of its queue (work-orders.js)
+// when the request asks for it: `queue` in the body is the order's mark, a
+// word the page makes anew for each order. The mark stays with the order, so
+// a request sent twice adds it once. The answer has `queued`, whether the
+// work waits in the queue, and `mark`.
+export async function requireWorker(context, body, { queue = false } = {}) {
   const avatar = avatarAsked(body);
-  if (!avatar) return { ...(await requireIdlePlayer(context)), avatar: false };
   const found = await requirePlayer(context);
   const { row } = found.player;
-  if (avatar === 2 ? !row.avatar2_at : !row.avatar_at) throw new ApiError(409, 'no_avatar', avatar === 2 ? 'Nie masz jeszcze drugiego Awatara Systemu.' : 'Nie masz jeszcze Awatara Systemu.');
+  if (avatar && (avatar === 2 ? !row.avatar2_at : !row.avatar_at)) throw new ApiError(409, 'no_avatar', avatar === 2 ? 'Nie masz jeszcze drugiego Awatara Systemu.' : 'Nie masz jeszcze Awatara Systemu.');
+  const mark = queue && typeof body.queue === 'string' && /^[\w-]{8,64}$/.test(body.queue) ? body.queue : null;
+  if (mark) {
+    const { done, waiting } = ordersOf(found.player, avatar);
+    const running = workBy(found.player, avatar);
+    if ([...done, running, ...waiting].some((work) => work && JSON.parse(work.options ?? '{}').mark === mark)) throw new ApiError(409, 'already_added', 'To zlecenie jest już w kolejce.');
+    if (isWork(running) || (!running && waiting.length > 0)) return { ...found, avatar, queued: true, mark };
+  }
+  if (!avatar) {
+    requireIdle(found.player, context.now);
+    return { ...found, avatar, queued: false, mark };
+  }
   const work = avatarWorkOf(found.player, avatar);
   if (work) {
     const texts = avatarTexts(avatar);
     const [ended, going] = work.kind === 'cultivation' ? [texts.meditated, texts.meditating] : [texts.claimFirst, texts.busy];
     throw work.ends_at <= context.now ? new ApiError(409, 'claim_first', ended[0]) : new ApiError(409, 'busy', going[0]);
   }
-  return { ...found, avatar };
+  return { ...found, avatar, queued: false, mark };
 }
 
 // The work of the character or, with `avatar`, of its Awatar Systemu (true)
-// or second Awatar (2): the table it sits in, the activity and the key of
-// its report.
+// or second Awatar (2): the table it sits in, the activity, the condition
+// that finds its row (`same`, over the character's id and its start) and the
+// key of its report. While the ended orders of a queue are collected
+// (work-queue.js), the one collected now is `player.order`.
 export function workOf(player, avatar) {
-  const activity = avatar ? avatarWorkOf(player, avatar) : player.activity;
+  const { order } = player;
+  const activity = order ?? (avatar ? avatarWorkOf(player, avatar) : player.activity);
   const own = avatar === 2 ? ':avatar2' : avatar ? ':avatar' : '';
-  return { table: workTable(avatar), activity, key: `${player.row.id}${own}:${activity.started_at}` };
+  // An order of the queue begins to the millisecond the one before it ends,
+  // so one skipped by as many minutes as that one lasted has its very start:
+  // its seed tells the two apart.
+  const queued = JSON.parse(activity.options ?? '{}').queued ? `:${activity.seed.slice(0, 16)}` : '';
+  return {
+    table: order ? 'work_orders' : workTable(avatar),
+    // An ended order is told from another worker's by its own row.
+    same: `character_id = ? AND started_at = ?${order ? ` AND id = ${Number(order.id)}` : ''}`,
+    activity,
+    key: `${player.row.id}${own}:${activity.started_at}${queued}`,
+  };
 }
-
-// The stat points as stored, only those of known stats in whole numbers, so
-// whatever else a request might once have stored counts for nothing (the
-// code review).
-const statPoints = (stored) =>
-  Object.fromEntries(Object.entries(stored ?? {}).filter(([stat, value]) => Object.hasOwn(content().statsById, stat) && Number.isInteger(value)));
 
 // The place a character opened early in the Sala prób (trial-hall.js;
 // the author's 620 B), or null.
@@ -1395,6 +1450,7 @@ export function coreOf(row) {
 export const lookOfRow = (row) => wornLook(JSON.parse(row.cosmetics ?? '{}'), { classId: row.class_id, evolution: row.evolution ?? null }, content());
 
 export function engineCharacter(row) {
+  const { points, more, byClass, advised } = pointsOf(row);
   const { outfit, form } = row.cosmetics ? lookOfRow(row) : { outfit: null, form: null };
   // The Rdzeń's Artefakty and its gem work in the character's fights and
   // stats (core.js in the engine), where the Labirynt is on.
@@ -1408,9 +1464,10 @@ export function engineCharacter(row) {
     xp: row.xp,
     classLevel: row.class_level,
     classXp: row.class_xp,
-    points: statPoints(JSON.parse(row.points)),
-    // Free stat points an event gave beyond those of the levels.
-    bonusPoints: row.bonus_points ?? 0,
+    points,
+    // Free stat points an event gave beyond those of the levels, and those
+    // the change of the rule left missing (stat-points.js).
+    bonusPoints: (row.bonus_points ?? 0) + (more ?? 0),
     position: row.position,
     appearance: row.appearance,
     skin: row.skin ?? content().defaultSkin,
@@ -1431,11 +1488,26 @@ export function engineCharacter(row) {
   // the class's path as soon as it has them, as "Rozdaj według klasy" would
   // spread them, in every fight and on every screen: kept with the
   // character only when the mode is switched (setSimpleMode).
-  // The report's lines then say so (levelUpMessages in hunt.js).
-  if (simpleOn(row)) {
-    character.simple = true;
-    if (freePoints(character, content()) > 0) character.points = autoDistribute(character, content());
+  // The report's lines then say so (levelUpMessages in hunt.js). So do they
+  // with „Rozdawaj punkty automatycznie” (autoPointsOn).
+  const simple = simpleOn(row);
+  if (simple) character.simple = true;
+  else if (autoPointsOn(row)) character.autoPoints = true;
+  // A character that has not given its points anew yet counts with all of
+  // them spread by its class (stat-points.js).
+  if (byClass) character.bonusPoints += pointsMissing(character, content());
+  // Points that lie as the game suggested before it changed its mind go out
+  // anew by the suggestion of today: all of them where the game gives them
+  // out by itself, and as many as were given where the player does, once
+  // (`advised`: given since then), and the Statystyki say so (`movedPoints`).
+  if (spreadBefore(character, content())) {
+    if (simple || character.autoPoints) character.points = {};
+    else if (!advised) {
+      character.points = bySuggestion(character, content());
+      character.movedPoints = true;
+    }
   }
+  if ((simple || character.autoPoints || byClass) && freePoints(character, content()) > 0) character.points = autoDistribute(character, content());
   return character;
 }
 
@@ -1443,6 +1515,10 @@ export function engineCharacter(row) {
 // changes one: `simple`, the simplified mode (Ustawienia, 1693 A).
 export const prefsOf = (row) => JSON.parse(row.prefs ?? '{}');
 export const simpleOn = (row) => prefsOf(row).simple === true;
+// „Rozdawaj punkty automatycznie” on the Statystyki, where the players give
+// the points by hand (`autoPoints`; stat-points.js): the free points go out by
+// the class after every level, as in the simplified mode.
+export const autoPointsOn = (row) => statsByHandOn() && prefsOf(row).autoPoints === true;
 
 // What only the simplified mode offers („Załóż najlepsze”, #287).
 export function requireSimple(player) {
@@ -1942,15 +2018,24 @@ function activityPlace(activity, level) {
   // A Kultywacja (cultivation.js).
   if (activity.kind === 'cultivation') return cultivationPlace();
   if (activity.kind === 'jewels') {
-    const { base: baseId, rarity, count, set, gem, itemName, companionName } = JSON.parse(activity.options ?? '{}');
+    const { base: baseId, rarity, count, set, gem, itemName, companionName, companion, slot, item, core } = JSON.parse(activity.options ?? '{}');
     const base = content().basesById[baseId];
     return {
       profession: content().jewelcrafting.profession,
       placeName: content().jewelcrafting.place.name,
       // A setting in an item a companion wears names the companion after
-      // the item (jewelcraft.js, 1.12.2026).
+      // the item (jewelcraft.js, 1.12.2026); with the gem and which item it
+      // is, for their pictures in the queue of orders and so the page asks
+      // for no second gem in it.
       ...(set
-        ? { set: { gem: content().mineralsById[gem]?.name ?? '', item: companionName ? `${itemName ?? ''} (${companionName})` : (itemName ?? '') } }
+        ? {
+            set: {
+              gem: content().mineralsById[gem]?.name ?? '',
+              item: companionName ? `${itemName ?? ''} (${companionName})` : (itemName ?? ''),
+              gemId: gem,
+              ...(core ? { core: true } : companion !== undefined ? { companionId: companion, slot } : { itemId: item }),
+            },
+          }
         : { base: base ? { id: base.id, name: base.name } : null, rarityName: content().raritiesById[rarity]?.name ?? '', count: count ?? 0 }),
     };
   }
@@ -2104,6 +2189,43 @@ function countedStat(id, moved) {
   };
 }
 
+// The points given by the player as the page shows them: `each`, the points a
+// character level gives; `auto`, whether they go out by the class by
+// themselves; every stat, the class's own first (`own`, the main ones with
+// `main`): what the class gives of a main one (`fixed`), what the player gave
+// before (`had`), its share of the suggested spread and what it does for this
+// character; and `anew`, the points to give anew before anything else: when
+// ('now', 'loot' once the loot is collected, 'trip' once the exploration is
+// over) and how many.
+function givingView(player, character, sources, now) {
+  const { row } = player;
+  const game = content();
+  const state = anewState(row, player.activity, now);
+  const waits = state !== null && state !== 'quiet';
+  const main = mainStatsOf(character, game);
+  const shares = pointSpreadOf(character, game);
+  const own = ownStatsOf(character, game);
+  const suggested = game.statIds.filter((id) => shares[id] > 0 && !main.includes(id)).sort((a, b) => shares[b] - shares[a]);
+  const order = [...new Set([...main, ...suggested, ...own, ...game.statIds])];
+  return {
+    each: pointSources({ level: 2, classLevel: 1 }, game).character,
+    auto: autoPointsOn(row),
+    // Given out by the new suggestion of the game in place of the old one.
+    moved: character.movedPoints === true,
+    stats: order.map((id) => ({
+      id,
+      accusative: game.statsById[id].accusative,
+      text: statSentence(id, character, game),
+      own: own.includes(id),
+      main: main.includes(id),
+      share: shares[id] ?? 0,
+      fixed: main.includes(id) ? sources[id].class : 0,
+      had: waits ? 0 : (character.points[id] ?? 0),
+    })),
+    anew: waits ? { when: state, points: earnedPoints(character, game) } : null,
+  };
+}
+
 export function characterView(player, now) {
   const { row, items, activity } = player;
   // With the Bractwa module (#366) what waits on the Teren Bractw and what
@@ -2129,19 +2251,23 @@ export function characterView(player, now) {
   const table = craftTable(levels, content());
   const learned = JSON.parse(row.patterns ?? '[]');
   const salvage = (item) => {
-    const { partId, count, minerals } = salvageYield(item, content());
+    const { partId, count, minerals, chance, gem } = salvageOdds(item, content());
     const part = content().partsById[partId];
     const takes = table.pace > 0 && craftTakes(table, item.rarity, content());
     const pattern = taughtPattern(item, learned);
+    const share = (value) => Math.round(value * 1000) / 10;
     return {
       part: part.name,
       color: content().raritiesById[part.rarity].color,
+      // The sure parts, 0 for a small item with a chance alone.
       parts: count,
-      // A Warsztat's item that luck made rarer gives back parts of the
-      // rarity ordered (salvageYield), which its card says (a player's
-      // report, 6.12.2026: a legendary item gave crystal shards, not amber).
-      ...(part.rarity !== item.rarity && item.crafted && { rarer: true }),
-      minutes: takes ? craftMinutes(item.rarity, count, table.pace, content()) : null,
+      // An item rarer than it was ordered: the parts put in for one back.
+      ...(item.crafted && content().partsByRarity[item.crafted.rarity] && item.crafted.rarity !== item.rarity && { rate: content().balance.crafting.luckyParts }),
+      // The chance of a part more, and what comes when it fails.
+      ...(chance && { chance: { percent: share(chance.chance), ...(chance.otherwise && { otherwise: { part: content().partsById[chance.otherwise.partId].name, parts: chance.otherwise.count } }) } }),
+      // The chance of jewellery's gem.
+      ...(gem && { gem: { name: content().mineralsById[gem.id].name, percent: share(gem.chance) } }),
+      minutes: takes ? craftMinutes(item.rarity, salvageWork(item, content()), table.pace, content()) : null,
       needs: table.pace > 0 && !takes ? craftLevelFor(item.rarity, content()) : null,
       ...(pattern && { pattern: pattern.name, patternAt: pattern.at }),
       // Jewellery's gem and ore for Jubilerstwo, given at once.
@@ -2328,7 +2454,7 @@ export function characterView(player, now) {
     // The one change of the name the Ustawienia offer, and the System's
     // word after it gave the character a new name itself.
     canRename: !row.name_changed,
-    nameNotice: row.name_notice ?? null,
+    nameNotice: noticeForIos(row.name_notice ?? null),
     // An order of the Osada that can be delivered now lights its tab.
     settlementWaiting: osada || Boolean(grounds),
     // With the Bractwa module (#366), what waits on the Teren Bractw and
@@ -2364,16 +2490,16 @@ export function characterView(player, now) {
     // off at first.
     simpleMode: simple,
     // The Umiejętności tab: the choices, the skills learned and the Skill Points.
-    skills: skillsView(character, content(), values.mana),
+    skills: skillsView(character, content(), values.mana, values.wisdomForce, 1 + values.critPower),
     // The evolution taken, or the two to choose from at class level 50.
-    evolution: evolutionPanel(character, content()),
+    evolution: evolutionPanel(character, content(), equipped),
     // On the test version, a test evolution can be undone (evolutions.js).
     evolutionUndo: Boolean(row.evolution_undo),
     // The free reset of the stat points after an evolution, while the player
     // has not decided: all the points there will be to give out again, from
     // the character's levels, the class's levels and events.
-    evolutionReset: row.evolution_reset && spent > 0 ? pointSources(character, content()) : null,
-    canResetPoints: (row.level <= content().balance.progression.freeResetMaxLevel || (row.oblivion_scrolls ?? 0) > 0) && spent > 0,
+    evolutionReset: row.evolution_reset && spent > 0 && givenAnew(row) ? pointSources(character, content()) : null,
+    canResetPoints: givenAnew(row) && (row.level <= content().balance.progression.freeResetMaxLevel || (row.oblivion_scrolls ?? 0) > 0) && spent > 0,
     // The Zwoje Niepamięci it holds (989): each resets the points once, free,
     // past the level of the free reset; `resetWithScroll`, whether "Wyzeruj
     // punkty" takes one now.
@@ -2388,6 +2514,9 @@ export function characterView(player, now) {
       gives: shares[stat.id],
       ...countedStat(stat.id, moved),
     })),
+    // Where the players give the points by hand (stat-points.js): what the
+    // sliders and the Statystyki show of them.
+    ...(statsByHandOn() && { giving: givingView(player, character, sources, now) }),
     combat: {
       damage: `${values.damageMin}–${values.damageMax}`,
       damageKind: weapon.category === 'physical' ? t('fizyczne') : t('magiczne, {element}', { element: content().elementsById[weapon.element].name }),
@@ -2483,6 +2612,9 @@ export function characterView(player, now) {
     professions: professions && {
       ...professions,
       avatar: avatarView(player, now),
+      // The queues of orders (work-orders.js): the character's and each
+      // Awatar's.
+      queue: queueView(player, (order) => activityView(order, row.level, now), now),
       // The share sooner the Laboratorium Gildii's Mechanika ends every work
       // of the professions (guild-lab.js, workHaste), said on their screens
       // (gracz (poz. 135), 3.12.2026: 8 h of herbs ending in 7 h 12 min).
@@ -2504,10 +2636,17 @@ export function characterView(player, now) {
     // soonest first, for its tab „Limitowane” and the labels on its cards;
     // the same for every character.
     limitedGoods: limitedGoodsNow(now),
+    // Its standing goods cheaper now, on a Friday (friday-sale.js), for the
+    // tab „Przecenione” and their cards; the same for every character too.
+    loweredGoods: loweredGoodsNow(now),
     // Andrzejki's fortune evening and the omens running (andrzejki.js, 1082
     // C): the card on the Walka screen and the line by the week; null
     // outside them.
     andrzejki: andrzejkiView(row, now),
+    // The Niebo życzeń (newyear.js): whether its two days are on, for the
+    // fireworks over the camp's and the Osada's boards, and the wishes
+    // running, for their lines by the week; null outside them.
+    newyear: newYearOfCharacter(row, now),
     // The Skrzynia Konta's padlock while the character is below the level
     // it opens at (chestLock), for the camp's board; absent once it opens.
     ...(chestLock(row) && { chestLock: chestLock(row) }),
@@ -2534,7 +2673,7 @@ export function characterView(player, now) {
     // The potions for a time still working (potions.js).
     buffs: activeBuffs(player, now),
     // The narrator's daily, weekly and monthly quests (quests.js).
-    quests: withWinterQuests(questsView(questsNow(player, now), now, content(), JSON.parse(row.met ?? '[]'), row.level), row, now),
+    quests: withWinterQuests(questsView(questsNow(player, now), now, questContentHere(), JSON.parse(row.met ?? '[]'), row.level), row, now),
     // The narrator's cards seen so far, or null for a character made before
     // the introduction (tutorial.js).
     tutorial: row.tutorial === null ? null : JSON.parse(row.tutorial),
@@ -2600,7 +2739,7 @@ const profileStats = (/** @type {any} */ view) => {
     maxMana: combat.maxMana,
     damage: combat.damage,
     damageKind: combat.damageKind,
-    armor: { total: armor.total, equipment: armor.equipment, endurance: armor.endurance, trait: armor.trait, core: armor.core },
+    armor: { total: armor.total, equipment: armor.equipment, stats: armor.stats, trait: armor.trait, core: armor.core },
     magicResist: magicResist.total,
     dodge: dodge.chance,
     crit: crit.chance,
@@ -2715,7 +2854,7 @@ export async function characterProfile(context) {
       classLevel: view.classLevel,
       role: chatRole(context.env, found),
       // Its guild, by name and tag (guilds.js), or null.
-      guild: guild && { name: guild.name, tag: guild.tag },
+      guild: guild && { id: guild.id, name: guild.name, tag: guild.tag },
       // Its badges of the Bohaterowie tygodnia of the week before (1198 A,
       // guild-heroes.js), worn the whole week, whatever its guild now.
       heroes: (await badgesOf(db, found.id, context.now)).map((kind) => badgeView(kind, found.appearance)),
@@ -2840,13 +2979,13 @@ export async function createCharacter(context) {
       // character over the limit.
       db
         .prepare(
-          `INSERT INTO characters (user_id, role, name, name_key, class_id, appearance, skin, position, hp, hp_at, created_at, gold, resources, time_points, time_points_at, tutorial, system_points)
-           SELECT ?, 'player', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', (SELECT system_points_waiting FROM users WHERE id = ?)
+          `INSERT INTO characters (user_id, role, name, name_key, class_id, appearance, skin, position, hp, hp_at, created_at, gold, resources, time_points, time_points_at, points, tutorial, system_points)
+           SELECT ?, 'player', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', (SELECT system_points_waiting FROM users WHERE id = ?)
            WHERE (SELECT COUNT(*) FROM characters WHERE user_id = ? AND ${OWN_CHARACTERS}) < ?`,
         )
         .bind(
           session.userId, name, nameKey(name), cls.id, appearance, skin, cls.position, hp, now, now,
-          supply.gold, JSON.stringify(supply.resources), content().balance.timePoints.start, now, session.userId, session.userId, max,
+          supply.gold, JSON.stringify(supply.resources), content().balance.timePoints.start, now, newPoints(), session.userId, session.userId, max,
         ),
       db.prepare("UPDATE users SET system_points_waiting = 0 WHERE id = ? AND EXISTS (SELECT 1 FROM characters WHERE user_id = ? AND role = 'player')").bind(session.userId, session.userId),
     ], full);
@@ -3136,6 +3275,9 @@ export function characterRemoval(db, id, now) {
     db.prepare('DELETE FROM hunt_runs WHERE character_id = ?').bind(id),
     db.prepare('DELETE FROM avatar_activities WHERE character_id = ?').bind(id),
     db.prepare('DELETE FROM avatar2_activities WHERE character_id = ?').bind(id),
+    // Its queues of orders and the places it bought for them (work-orders.js).
+    db.prepare('DELETE FROM work_orders WHERE character_id = ?').bind(id),
+    db.prepare('DELETE FROM work_places WHERE character_id = ?').bind(id),
     db.prepare('DELETE FROM items WHERE character_id = ?').bind(id),
     // What waits in its Przechowalnia (storage.js).
     db.prepare('DELETE FROM storage_items WHERE character_id = ?').bind(id),
@@ -3150,11 +3292,15 @@ export function characterRemoval(db, id, now) {
     // a new character given its id.
     db.prepare('DELETE FROM bag_space WHERE character_id = ?').bind(id),
     db.prepare('DELETE FROM queue_space WHERE character_id = ?').bind(id),
+    // Its fireworks in the sky of New Year's Eve (newyear.js).
+    db.prepare('DELETE FROM newyear_fireworks WHERE character_id = ?').bind(id),
     // Its tickets of the Loteria not drawn yet (casino.js).
     db.prepare('DELETE FROM lottery_tickets WHERE character_id = ?').bind(id),
     ...marketRemoval(db, '?', [id]),
     ...partyRemoval(db, '?', [id]),
     ...guildRemoval(db, '?', [id], now),
+    // Its applications to guilds (guild-applications.js).
+    applicationsOf(db, '?', [id]),
     // Its purchases of Punkty Systemu stay for the bookkeeping, detached
     // (the id made negative), as its id may be given again (payments.js).
     db.prepare('UPDATE purchases SET character_id = -character_id WHERE character_id = ?').bind(id),
@@ -3171,37 +3317,100 @@ export function characterRemoval(db, id, now) {
 }
 
 // `scroll`: a Zwój Niepamięci goes with it (989), only while there is one.
-async function savePoints(context, player, points, { scroll = false } = {}) {
+// `prefs`: its small settings changed with it (setAutoPoints).
+async function savePoints(context, player, points, { scroll = false, prefs = null } = {}) {
+  const kept = pointsJson(player.row, points);
   const result = await context.env.DB.prepare(
-    `UPDATE characters SET points = ?, ${scroll ? 'oblivion_scrolls = oblivion_scrolls - 1, ' : ''}version = version + 1 WHERE id = ? AND version = ?${scroll ? ' AND oblivion_scrolls > 0' : ''}`,
+    `UPDATE characters SET points = ?, ${scroll ? 'oblivion_scrolls = oblivion_scrolls - 1, ' : ''}${prefs ? 'prefs = ?, ' : ''}version = version + 1 WHERE id = ? AND version = ?${scroll ? ' AND oblivion_scrolls > 0' : ''}`,
   )
-    .bind(JSON.stringify(points), player.row.id, player.row.version)
+    .bind(kept, ...(prefs ? [prefs] : []), player.row.id, player.row.version)
     .run();
   if (result.meta.changes !== 1) {
     throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
   }
   const updated = {
     ...player,
-    row: { ...player.row, points: JSON.stringify(points), version: player.row.version + 1, ...(scroll && { oblivion_scrolls: player.row.oblivion_scrolls - 1 }) },
+    row: { ...player.row, points: kept, version: player.row.version + 1, ...(prefs && { prefs }), ...(scroll && { oblivion_scrolls: player.row.oblivion_scrolls - 1 }) },
   };
   return json({ character: characterView(updated, context.now) });
 }
 
-export async function spendPoints(context) {
-  const { player } = await requireBuildPlayer(context);
-  const body = await readJson(context.request);
-  const added = body.points;
+// The points a request gives, { stat: whole number }, with their sum, or a
+// refusal.
+function pointsAsked(body) {
+  const added = body?.points;
   const invalid = new ApiError(400, 'invalid_points', 'Nieprawidłowy podział punktów.');
   if (added === null || typeof added !== 'object' || Array.isArray(added)) throw invalid;
+  let total = 0;
+  for (const [stat, value] of Object.entries(added)) {
+    if (!Object.hasOwn(content().statsById, stat) || !Number.isSafeInteger(value) || value < 0) throw invalid;
+    total += value;
+  }
+  return { added, total, invalid };
+}
+
+// POST /api/character/points/anew { points } or { auto: true }: all the
+// points given anew, once, on the day the players began to give them by hand
+// (stat-points.js): every one of them, by the sliders or by the class
+// („Rozdaj według klasy”). Kept beside the old ones, which an exploration
+// begun before the change still counts (hunts.js). The free reset an
+// evolution left waiting is this one.
+export async function givePointsAnew(context) {
+  if (!statsByHandOn()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  const { player } = await requirePlayer(context);
+  const body = await readJson(context.request);
+  const { row } = player;
+  const state = anewState(row, player.activity, context.now);
+  if (state === null || state === 'quiet') throw new ApiError(409, 'points_given', 'Te punkty są już rozdane.');
+  if (state !== 'now') throw new ApiError(409, state === 'loot' ? 'loot_first' : 'busy', state === 'loot' ? 'Najpierw odbierz łupy z wyprawy, a potem rozdaj punkty na nowo.' : 'Punkty rozdasz na nowo po tej wyprawie.');
+  const character = engineCharacter(row);
+  let points;
+  if (body?.auto === true) points = character.points;
+  else {
+    const { added, total } = pointsAsked(body);
+    const pool = earnedPoints(character, content());
+    if (total > pool) throw new ApiError(400, 'not_enough_points', 'Nie masz tylu wolnych punktów.');
+    if (total < pool) throw new ApiError(400, 'points_left', 'Najpierw rozdaj wszystkie punkty.');
+    points = Object.fromEntries(Object.entries(added).filter(([, value]) => value > 0));
+  }
+  const kept = anewJson(row, character, points, context.now);
+  const result = await context.env.DB.prepare(
+    "UPDATE characters SET points = ?, evolution_reset = 0, version = version + 1 WHERE id = ? AND version = ? AND json_extract(points, '$.anew') IS NULL AND NOT EXISTS (SELECT 1 FROM activities WHERE character_id = ? AND kind = 'hunt')",
+  )
+    .bind(kept, row.id, row.version, row.id)
+    .run();
+  if (result.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
+  return json({ character: characterView({ ...player, row: { ...row, points: kept, evolution_reset: 0, version: row.version + 1 } }, context.now) });
+}
+
+// POST /api/character/points/auto-always { on }: „Rozdawaj punkty
+// automatycznie” on the Statystyki (autoPointsOn), kept with the character.
+// Switched either way the points stay where they went, as with the
+// simplified mode (setSimpleMode).
+export async function setAutoPoints(context) {
+  if (!statsByHandOn()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  const { player } = await requirePlayer(context);
+  const body = await readJson(context.request);
+  if (typeof body?.on !== 'boolean') throw new ApiError(400, 'invalid_settings', 'Nieprawidłowe ustawienie.');
+  const { row } = player;
+  if (body.on === autoPointsOn(row)) return json({ character: characterView(player, context.now) });
+  if (body.on && freePoints(engineCharacter(row), content()) > 0) requireNotExploring(player, context.now);
+  const prefs = JSON.stringify({ ...prefsOf(row), autoPoints: body.on });
+  // With the switch turned on or still on, as it counts: by the class.
+  const { points } = engineCharacter(body.on ? { ...row, prefs } : row);
+  if (givenAnew(row)) return savePoints(context, player, points, { prefs });
+  const result = await context.env.DB.prepare('UPDATE characters SET prefs = ?, version = version + 1 WHERE id = ? AND version = ?').bind(prefs, row.id, row.version).run();
+  if (result.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
+  return json({ character: characterView({ ...player, row: { ...row, prefs, version: row.version + 1 } }, context.now) });
+}
+
+export async function spendPoints(context) {
+  const { player } = await requireBuildPlayer(context);
+  const { added, total, invalid } = pointsAsked(await readJson(context.request));
 
   const character = engineCharacter(player.row);
   const points = { ...character.points };
-  let total = 0;
-  for (const [stat, value] of Object.entries(added)) {
-    if (!content().statsById[stat] || !Number.isInteger(value) || value < 0) throw invalid;
-    if (value > 0) points[stat] = (points[stat] ?? 0) + value;
-    total += value;
-  }
+  for (const [stat, value] of Object.entries(added)) if (value > 0) points[stat] = (points[stat] ?? 0) + value;
   if (total === 0) throw invalid;
   if (!(total <= freePoints(character, content()))) {
     throw new ApiError(400, 'not_enough_points', 'Nie masz tylu wolnych punktów.');
@@ -3213,22 +3422,33 @@ export async function spendPoints(context) {
 // stats screen and not given yet would add, for each stat on its own
 // (pointGains in the engine), in the keys of a stat's `gives`. Nothing is
 // saved; points the character no longer has are refused as by "Zatwierdź".
+// Where the players give the points by hand also `values`, the HP, the
+// damage, the armour (and the mana) with them, for the sliders' foot.
 export async function previewPoints(context) {
   const { player } = await requirePlayer(context);
   const body = await readJson(context.request);
-  const added = body.points;
-  const invalid = new ApiError(400, 'invalid_points', 'Nieprawidłowy podział punktów.');
-  if (added === null || typeof added !== 'object' || Array.isArray(added)) throw invalid;
-  const character = engineCharacter(player.row);
-  let total = 0;
-  for (const [stat, value] of Object.entries(added)) {
-    if (!content().statsById[stat] || !Number.isInteger(value) || value < 0) throw invalid;
-    total += value;
-  }
-  if (!(total <= freePoints(character, content()))) {
+  const { added, total } = pointsAsked(body);
+  const { row } = player;
+  const equipped = equippedItems(player);
+  const state = anewState(row, player.activity, context.now);
+  const anew = state !== null && state !== 'quiet';
+  const character = engineCharacter(row);
+  // The points given anew start from none.
+  const base = anew ? { ...character, points: {} } : character;
+  if (!(total <= freePoints(base, content()))) {
     throw new ApiError(400, 'not_enough_points', 'Nie masz tylu wolnych punktów.');
   }
-  return json({ gains: pointGains(character, equippedItems(player), added, content()) });
+  if (!statsByHandOn()) return json({ gains: pointGains(base, equipped, added, content()) });
+  // The sliders' numbers with the points chosen, beside those of now
+  // (pointValues in the engine): of a character that gives them anew, those
+  // of the spread by its class, by which it counts until then.
+  const points = { ...base.points };
+  for (const [stat, value] of Object.entries(added)) points[stat] = (points[stat] ?? 0) + value;
+  const from = pointValues(character, equipped, content());
+  // The mana where Mądrość is one of the class's own.
+  const wise = ownStatsOf(character, content()).includes('wisdom');
+  const to = pointValues({ ...base, points }, equipped, content()).filter((one) => one.id !== 'mana' || wise);
+  return json({ values: to.map((one) => ({ ...one, from: from.find((other) => other.id === one.id)?.value ?? one.value })), ...(!anew && { gains: pointGains(base, equipped, added, content()) }) });
 }
 
 export async function autoPoints(context) {
@@ -3252,7 +3472,28 @@ export async function resetPoints(context) {
       `Darmowe zerowanie punktów jest dostępne do poziomu ${content().balance.progression.freeResetMaxLevel}. Na wyższych poziomach do zerowania potrzebny jest Zwój Niepamięci.`,
     );
   }
-  return savePoints(context, player, {}, { scroll: !free });
+  // With „Rozdawaj punkty automatycznie” on they would go out again at once:
+  // who takes them back gives them by hand.
+  const prefs = autoPointsOn(player.row) ? JSON.stringify({ ...prefsOf(player.row), autoPoints: false }) : null;
+  return savePoints(context, player, {}, { scroll: !free, prefs });
+}
+
+// Counts of Moc for many items at once, for `who`: the character ('me') or one
+// of its companions by id (the Targowisko's lists, market-pages.js). `of` an
+// item it can put on: its Moc and the change from what is worn; `worn` a
+// slot's Moc, null where nothing is worn there; `key`, all that these come
+// from, the same as long as they are.
+export function powerCounter(player, who = 'me') {
+  const { row } = player;
+  if (who === 'me') {
+    const worn = equippedItems(player);
+    const judge = powerJudge(engineCharacter(row), worn, content());
+    return { key: JSON.stringify([engineCharacter(row), worn]), of: judge.of, worn: (slot) => (worn.some((one) => one.equippedSlot === slot) ? judge.worn(slot) : null) };
+  }
+  const companion = teamOf(row).companions.find((one) => one.id === who);
+  const owner = { level: row.level, classLevel: row.class_level };
+  const powers = companionPowers(companion, owner, content());
+  return { key: JSON.stringify([companion, owner]), of: powers.of, worn: (slot) => ((companion.gear ?? []).some((one) => one.slot === slot) ? powers.worn(slot) : null) };
 }
 
 // The simplified mode's Moc of an item out of the bag (1690 A: the
@@ -3294,21 +3535,26 @@ export function itemPowers(player, item) {
 // POST /api/character/simple { on }: the simplified mode (1690 A, 1692 B,
 // 1693 A) on or off, kept with the character so that it holds on every
 // device. While it is on, the free points go out by the class's path at once
-// (engineCharacter); switched either way, they stay where they went, as
-// "Rozdaj według klasy" would have put them, so the character is just as
-// strong after it. Switched on with free points, which then go out, not
-// while it is out exploring, as "Rozdaj według klasy" itself.
+// and, where what the class suggests has changed since, all of them go out
+// anew (engineCharacter); switched either way, they are kept as the mode
+// counted them, so the character is just as strong after it. Switched on
+// where that moves its points, not while it is out exploring, as "Rozdaj
+// według klasy" itself.
 export async function setSimpleMode(context) {
   const { player } = await requirePlayer(context);
   const body = await readJson(context.request);
   if (typeof body?.on !== 'boolean') throw new ApiError(400, 'invalid_settings', 'Nieprawidłowe ustawienie.');
   const { row } = player;
-  // Its points as they are kept, without the mode's.
-  const raw = engineCharacter({ ...row, prefs: JSON.stringify({ ...prefsOf(row), simple: false }) });
-  const free = freePoints(raw, content()) > 0;
-  if (body.on && free) requireNotExploring(player, context.now);
-  const points = free && (body.on || simpleOn(row)) ? JSON.stringify(autoDistribute(raw, content())) : null;
   const prefs = JSON.stringify({ ...prefsOf(row), simple: body.on });
+  // Its points as it counts now, and as the mode counts them, switched on
+  // or still on. Until 23.12.2026 the points kept were those without the
+  // mode's, so leaving the mode put a character back on the suggestion of
+  // before, weaker and without a word (the audit of the statistics).
+  const now = engineCharacter(row).points;
+  const counted = body.on ? engineCharacter({ ...row, prefs }).points : now;
+  const differ = (one, other) => Object.keys({ ...one, ...other }).some((stat) => (one[stat] ?? 0) !== (other[stat] ?? 0));
+  if (body.on && differ(counted, now)) requireNotExploring(player, context.now);
+  const points = (body.on || simpleOn(row)) && givenAnew(row) && differ(counted, pointsOf(row).points) ? pointsJson(row, counted) : null;
   const result = await context.env.DB.prepare(`UPDATE characters SET prefs = ?, ${points ? 'points = ?, ' : ''}version = version + 1 WHERE id = ? AND version = ?`)
     .bind(prefs, ...(points ? [points] : []), row.id, row.version)
     .run();

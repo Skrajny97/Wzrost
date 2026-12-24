@@ -6,8 +6,10 @@
 // eighth, Obóz (#292): the looks of the whole camp with the camp's own, the
 // same cards as in the camp's „Ozdoby Obozu” (camp-decorations.js), and
 // the last, Rozszerzenia (1633 A, 1634 A, 1635): more places in the bag and
-// in the Skrzynia Konta and a longer build queue in the Obóz, each bought
-// once. Each cosmetic shows itself on the
+// in the Skrzynia Konta and longer queues in the Obóz and in the Profesje,
+// each bought once (space-offers.js); an address with one's name
+// (#/sklep/rozszerzenia/queue), from the queue it lengthens, opens the tab
+// at its card, marked for a moment. Each cosmetic shows itself on the
 // character's own
 // portrait, with what else it wears (a trail behind the character walking on
 // the path, the mount's look its picture, once it has one), its words and
@@ -36,14 +38,18 @@ import { formShown, mountArt, walkerSheet } from '../art.js';
 import { campStyleCard, campStylesList } from '../camp-decorations.js';
 import { characterLook, portraitBox } from '../cosmetics.js';
 import { fill, h, icon } from '../dom.js';
-import { countOf, formatNumber } from '../format.js';
+import { formatNumber } from '../format.js';
+import { screenRoom } from '../fx-kit.js';
+import { leaveView } from '../history.js';
 import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
-import { inShop, limitedGood, limitedItems, limitedLabel, limitedNews, limitedSeen } from '../limited-goods.js';
+import { buyAt, goodsSeen, inShop, limitedItems, limitedLabel, limitedNews, loweredItems, loweredNews, saleOf, priceCut, priceLowest, priceNow, priceWas } from '../limited-goods.js';
 import { motionOn } from '../motion.js';
 import { ownPets, petPicker } from '../pet-picker.js';
+import { inIosApp, offersStore } from '../native-app.js';
 import { appBuild, inPlayApp, openedBy, playBilling, webPurchaseHere } from '../play-billing.js';
 import { systemPoints } from '../quests.js';
+import { SHOP_VIEW, spaceOffers } from '../space-offers.js';
 import { call, state } from '../state.js';
 import { confirmAction, howItWorks, lockLabel, pageHeading, toast, withButton } from '../ui.js';
 import { bandPrint, isBand } from '../trail-bands.js';
@@ -52,6 +58,9 @@ import { mountShopPoints } from './shop-points.js';
 const HOME = '#/sklep';
 // The tab over the others, only while something is limited (limited-goods.js).
 const LIMITED = { id: 'limitowane', kind: null, name: 'Limitowane' };
+// The tab beside it, only while something the character does not have is
+// cheaper (discounts.js).
+const LOWERED = { id: 'przecenione', kind: null, name: 'Przecenione' };
 // The tabs, their names shown in the page's language (t()).
 const TABS = [
   { id: 'ramki', kind: 'frame', name: 'Ramki' },
@@ -72,8 +81,9 @@ const SIDES = [
   { id: 'paid', name: 'Płatne', none: 'brak dla tej klasy', lock: false },
 ];
 
-// An item's price: the winter set has one only in its days' sale.
-const priceOf = (item) => limitedGood(item.id)?.price ?? item.price;
+// An item's price: the winter set has one only in its days' sale, a standing
+// one is cheaper on some days.
+const priceOf = (item) => saleOf(item.id)?.price ?? item.price;
 
 // Whether this account can buy Punkty Systemu here, asked once a page load:
 // null until the server answers, then 'open', 'none', or, where Google
@@ -129,14 +139,26 @@ function playNote(kind) {
     : t('Punkty Systemu kupisz przez Google Play w aplikacji Insight ze Sklepu Play. Grasz z ikony dodanej z przeglądarki? Zainstaluj tę aplikację. Grasz już w niej? Zaktualizuj ją, Sklep Play oraz Chrome i uruchom grę ponownie.');
 }
 
+// How long a Rozszerzenie opened from its queue stays marked.
+const POINTED_MS = 2600;
+
 export function mountShop(container, { params }) {
   if (params.tab === 'punkty') return mountShopPoints(container);
   // The tab of the address, or the first one there is (render).
-  let tab = [LIMITED, ...TABS].find((each) => each.id === params.tab) ?? null;
+  let tab = [LIMITED, LOWERED, ...TABS].find((each) => each.id === params.tab) ?? null;
   // The Skórki's side tapped, none till a tap: a new visit, or another tab,
   // starts with the two buttons alone.
   let side = null;
   let picker = null;
+  // The Rozszerzenie the address names, marked while its card is new to the
+  // eye.
+  let pointed = params.card ?? null;
+  if (pointed) {
+    setTimeout(() => {
+      pointed = null;
+      container.querySelector('.shop-item--pointed')?.classList.remove('shop-item--pointed');
+    }, POINTED_MS);
+  }
   if (paymentsOpen === null) {
     // Through Google Play only in the app from the Sklep Play (867 A): a
     // browser has nothing to buy with there (play-billing.js); on Stripe's
@@ -144,6 +166,7 @@ export function mountShop(container, { params }) {
     call('GET', '/api/payments')
       .then(
         async (shop) => {
+          if (inIosApp()) return offersStore() ? 'open' : 'none';
           const play = shop.provider === 'google-play' ? (await playBilling()) !== null : Boolean(shop.provider);
           if (play || (Boolean(shop.web) && (await webPurchaseHere()))) return 'open';
           if (shop.provider !== 'google-play' || !inPlayApp()) return 'none';
@@ -167,12 +190,15 @@ export function mountShop(container, { params }) {
     // outfit, or with looks of evolution; Rozszerzenia for every one.
     const tabs = TABS.filter((each) => each.kind === 'space' || (each.kind === 'outfit' && looks.length > 0) || items.some((item) => item.kind === each.kind && inShop(item, character)));
     const limited = limitedItems(character);
+    const lowered = loweredItems(character);
+    if (lowered.length > 0) tabs.unshift(LOWERED);
     if (limited.length > 0) tabs.unshift(LIMITED);
     if (!tabs.includes(tab)) [tab] = tabs;
-    const all = tab === LIMITED;
-    if (all) limitedSeen(limited);
+    // The tabs over the others hold goods of every kind.
+    const all = tab === LIMITED ? limited : tab === LOWERED ? lowered : null;
+    if (all) goodsSeen(all);
     const pets = tab.kind === 'pet' && ownPets(character).length > 0;
-    const sold = all ? limited : items.filter((item) => item.kind === tab.kind && inShop(item, character) && !(pets && character.cosmetics.owned.includes(item.id)));
+    const sold = all ?? items.filter((item) => item.kind === tab.kind && inShop(item, character) && !(pets && character.cosmetics.owned.includes(item.id)));
     if (pets) {
       picker ??= petPicker();
       picker.render();
@@ -184,7 +210,7 @@ export function mountShop(container, { params }) {
     if (side && !open[side]) side = null;
     fill(
       container,
-      pageHeading(t('Sklep Systemu')),
+      shopHeading(),
       h(
         'p',
         { class: 'shop-points' },
@@ -199,8 +225,8 @@ export function mountShop(container, { params }) {
       h(
         'div',
         { class: 'shop-sections', role: 'group', 'aria-label': t('Działy Sklepu Systemu') },
-        limited.length > 0 && h('div', { class: 'segmented shop-limited' }, limitedButton()),
-        h('div', { class: 'segmented shop-tabs' }, tabs.filter((each) => each !== LIMITED).map(tabButton)),
+        (limited.length > 0 || lowered.length > 0) && h('div', { class: 'segmented shop-limited' }, limited.length > 0 && limitedButton(), lowered.length > 0 && loweredButton()),
+        h('div', { class: 'segmented shop-tabs' }, tabs.filter((each) => each !== LIMITED && each !== LOWERED).map(tabButton)),
       ),
       tab.kind === 'frame' && character.cosmetics.frame && nameSwitch(character),
       skins && h('div', { class: 'segmented shop-sides', role: 'group', 'aria-label': t('Skórki darmowe i płatne') }, SIDES.map((each) => sideButton(each, open[each.id]))),
@@ -219,7 +245,28 @@ export function mountShop(container, { params }) {
               : sold.map((item) => (item.kind === 'campStyle' ? campStyleCard(item, character) : card(item, character))),
         ),
     );
+    if (pointed) showPointed();
   }
+
+  // Its card right under the top bar.
+  function showPointed() {
+    const card = container.querySelector('.shop-item--pointed');
+    if (!card) return;
+    card.style.scrollMarginTop = `${screenRoom().top + 12}px`;
+    card.scrollIntoView?.({ block: 'start' });
+  }
+
+  // The shop's name; opened from a queue, with „Powrót” to it.
+  const fromQueue = Boolean(history.state?.[SHOP_VIEW]);
+  const shopHeading = () =>
+    fromQueue
+      ? h(
+          'div',
+          { class: 'page-heading page-heading--back' },
+          h('div', { class: 'page-heading-text' }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Sklep Systemu') })),
+          h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(HOME, 1, SHOP_VIEW) }, icon('back', { size: 20 }), t('Powrót')),
+        )
+      : pageHeading(t('Sklep Systemu'));
 
   // The tab changes here; the address keeps it for a reload, the first
   // tab's without its name. The Skórki open again with their two buttons
@@ -227,7 +274,8 @@ export function mountShop(container, { params }) {
   function openTab(each) {
     tab = each;
     side = null;
-    const first = limitedItems(state.character).length > 0 ? LIMITED : TABS[0];
+    pointed = null;
+    const first = limitedItems(state.character).length > 0 ? LIMITED : loweredItems(state.character).length > 0 ? LOWERED : TABS[0];
     history.replaceState(history.state, '', each === first ? HOME : `${HOME}/${each.id}`);
     render();
   }
@@ -248,6 +296,24 @@ export function mountShop(container, { params }) {
       },
       icon('hourglass', { size: 16 }),
       h('span', { text: t(LIMITED.name) }),
+    );
+  }
+
+  // „Przecenione” beside it, or across the top alone, with a dot while a
+  // Friday's goods are new to the player.
+  function loweredButton() {
+    const fresh = loweredNews();
+    return h(
+      'button',
+      {
+        type: 'button',
+        class: `segmented-option${fresh ? ' shop-limited--ready' : ''}`,
+        'aria-pressed': tab === LOWERED,
+        'aria-label': fresh ? t('Przecenione, nowe obniżki') : null,
+        onClick: () => openTab(LOWERED),
+      },
+      icon('tag', { size: 16 }),
+      h('span', { text: t(LOWERED.name) }),
     );
   }
 
@@ -272,55 +338,25 @@ export function mountShop(container, { params }) {
       !open && [' ', each.lock ? lockLabel(t(each.none)) : h('span', { class: 'lock-label', text: t(each.none) })],
     );
 
-  // The Rozszerzenia (the server's buySpace): the Większa Skrzynia Konta of
-  // the whole account, once the Skrzynia Konta opens for the character (no
-  // chestLock), the Większy Plecak of this character, beside the Magazyn's
-  // places, and its Dłuższa kolejka budowy in the Obóz; each with the
-  // places (the builds of the queue) now and after it, or as bought.
-  function spaceOffers(character) {
-    const { space } = state.content.cosmetics;
-    const own = character.space;
-    const bag = character.bagCapacity - (own.bag ? space.bag.plus : 0);
-    const chest = own.chestSlots - (own.chest ? space.chest.plus : 0);
-    const queue = character.camp.queueSize - (own.queue ? space.queue.plus : 0);
-    return [
-      !character.chestLock && {
-        kind: 'chest',
-        ...space.chest,
-        label: t('Skrzynia'),
-        from: chest,
-        to: chest + space.chest.plus,
-        has: own.chest,
-        owner: t('Kupione dla całego konta.'),
-      },
-      { kind: 'bag', ...space.bag, label: t('Plecak'), from: bag, to: bag + space.bag.plus, has: own.bag, owner: t('Kupione dla tej postaci.') },
-      space.queue && {
-        kind: 'queue',
-        ...space.queue,
-        label: t('Kolejka budowy'),
-        from: queue,
-        to: queue + space.queue.plus,
-        has: own.queue,
-        owner: t('Kupione dla tej postaci.'),
-      },
-    ].filter(Boolean);
-  }
-
+  // A Rozszerzenie (space-offers.js): the places now and after it, or as
+  // bought, and for the Profesje's queue how many hours ahead it goes; the
+  // steps after the next one said under it.
   function spaceCard(offer, character) {
     const short = offer.price - character.systemPoints;
-    const places = (count) => (offer.kind === 'queue' ? countOf(count, 'budowa', 'budowy', 'budów') : countOf(count, 'miejsce', 'miejsca', 'miejsc'));
+    const change = (from, to) => h('span', { class: 'shop-space-change' }, `${from} → `, h('strong', { text: to }));
+    const line = (label, value, ...more) => h('p', { class: 'shop-space-count' }, h('span', { text: `${label}: ` }), value, more);
+    const { hours, later } = offer;
     return h(
       'li',
-      { class: ['card', 'shop-item', 'shop-item--space', offer.has && 'shop-item--worn'].filter(Boolean).join(' '), 'data-space': offer.kind },
+      { class: ['card', 'shop-item', 'shop-item--space', offer.has && 'shop-item--worn', offer.kind === pointed && 'shop-item--pointed'].filter(Boolean).join(' '), 'data-space': offer.kind },
       h('div', { class: 'shop-space-art', 'aria-hidden': 'true' }, h('img', { src: `/${offer.art}`, alt: '', width: 32, height: 32, class: 'sprite' })),
       h(
         'div',
         { class: 'shop-item-text' },
         h('h2', { class: 'shop-item-name' }, offer.name, offer.has && [' ', h('span', { class: 'chip chip--success', text: t('Kupione') })]),
         h('p', { class: 'muted', text: offer.description }),
-        offer.has
-          ? h('p', { class: 'shop-space-count' }, h('span', { text: `${offer.label}: ` }), h('strong', { text: places(offer.to) }), ' ', h('span', { class: 'muted', text: offer.owner }))
-          : h('p', { class: 'shop-space-count' }, h('span', { text: `${offer.label}: ` }), h('span', { class: 'shop-space-change' }, `${formatNumber(offer.from)} → `, h('strong', { text: places(offer.to) }))),
+        offer.has ? line(offer.label, h('strong', { text: offer.words(offer.to) }), ' ', h('span', { class: 'muted', text: offer.owner })) : line(offer.label, change(formatNumber(offer.from), offer.words(offer.to))),
+        hours && line(t('Łączny czas'), offer.has ? h('strong', { text: t('{hours} h', { hours: hours.to }) }) : change(hours.from, t('{hours} h', { hours: hours.to }))),
         !offer.has && h('p', { class: 'shop-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), systemPoints(offer.price)),
         !offer.has &&
           h('button', {
@@ -330,14 +366,17 @@ export function mountShop(container, { params }) {
             disabled: short > 0,
             onClick: (event) => buySpace(event.currentTarget, offer),
           }),
+        later && h('p', { class: 'muted small', text: t('Potem możesz dokupić miejsca do {places} zleceń i {hours} h, za kolejne {price}.', { places: later.places, hours: later.hours, price: formatNumber(later.price) }) }),
       ),
     );
   }
 
   // "Kup" asks first, as for a cosmetic: the chest's stays with the
-  // account, the bag's and the queue's with the character.
+  // account, the others with the character. The Profesje's queue is bought
+  // in steps, so its name says which one.
   async function buySpace(button, offer) {
-    const words = { name: offer.name, price: systemPoints(offer.price) };
+    const name = offer.kind === 'places' ? `${offer.name} (${offer.words(offer.to)})` : offer.name;
+    const words = { name, price: systemPoints(offer.price) };
     const sure = await confirmAction({
       title: t('Kupić rozszerzenie?'),
       text:
@@ -348,8 +387,8 @@ export function mountShop(container, { params }) {
     });
     if (!sure) return;
     await withButton(button, async () => {
-      await call('POST', '/api/cosmetics/space', { kind: offer.kind });
-      toast(t('Kupiono: {name}.', { name: offer.name }));
+      await call('POST', ...offer.buy);
+      toast(t('Kupiono: {name}.', { name }));
     });
   }
 
@@ -367,7 +406,8 @@ export function mountShop(container, { params }) {
         h('h2', { class: 'shop-item-name' }, item.name, worn && [' ', h('span', { class: 'chip chip--success', text: t('W użyciu') })]),
         limitedLabel(item, owned),
         h('p', { class: 'muted', text: item.description }),
-        !owned && h('p', { class: 'shop-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), systemPoints(priceOf(item))),
+        !owned && h('p', { class: 'shop-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), priceWas(saleOf(item.id)), priceNow(saleOf(item.id)) ?? systemPoints(priceOf(item)), priceCut(saleOf(item.id))),
+        !owned && priceLowest(saleOf(item.id)),
         action(item, character, { owned, worn }),
       ),
     );
@@ -478,14 +518,15 @@ export function mountShop(container, { params }) {
   }
 
   async function buy(button, item) {
+    const price = priceOf(item);
     const sure = await confirmAction({
       title: t('Kupić przedmiot?'),
-      text: t('{name} za {price}. Przedmiot zostanie przy tej postaci na stałe.', { name: item.name, price: systemPoints(priceOf(item)) }),
+      text: t('{name} za {price}. Przedmiot zostanie przy tej postaci na stałe.', { name: item.name, price: systemPoints(price) }),
       confirmLabel: t('Kup'),
     });
     if (!sure) return;
     await withButton(button, async () => {
-      await call('POST', '/api/cosmetics/buy', { id: item.id });
+      await buyAt(item.id, price);
       if (item.kind === 'pet') {
         // Its card is gone from under the thumb: its tile waits at the top.
         toast(t('Kupiono: {name}. Wybierz, czy idzie na wyprawę.', { name: item.name }));

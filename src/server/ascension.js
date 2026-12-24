@@ -5,7 +5,8 @@
 // server's fresh seed; a success sets the star, a failure takes the payment
 // only. Each try grows the relation with her, as her zaklęcia do.
 
-import { createRng, itemLines, itemName, maxStars, maxUpgrade, nextStar, rollStar, starBlock, starCost, starStanding } from '../engine/index.js';
+import { createRng, itemLines, itemName, maxStars, maxUpgrade, nextStar, rollStar, starBlock, starCost, starStanding, wantsOf } from '../engine/index.js';
+import { goodsAtHand } from './at-hand.js';
 import { characterView, loadPlayer, requirePlayer, requireUnworn, settlementBoard } from './characters.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
@@ -14,6 +15,12 @@ import { takenOff } from './market.js';
 import { companionChanged, companionItemOf, requireCompanionHome, requireOpen, serviceItems, settingFollows, settlementOf, settlementView, wearView } from './settlement.js';
 
 const tuning = () => content().settlement.ascension;
+// The parts the item's next star takes, those the character lacks from the
+// Skrzynia Konta (at-hand.js).
+const starHand = (context, player, item) => {
+  const next = nextStar(item, content());
+  return goodsAtHand(context.env.DB, player, next ? wantsOf('part', { [next.part]: next.count }) : [], context.now);
+};
 
 // What the page shows in the Zaklinaczka's "Gwiazdki" (the words come with
 // the game's content, publicContent): whether her relation lets her set
@@ -69,7 +76,8 @@ export async function ascendAtEnchantress(context) {
   if (body.stars !== undefined && body.stars !== stars) throw changed();
   const stored = settlementOf(row);
   const { resident, relationGain } = tuning();
-  const block = starBlock(item, { gold: row.gold, parts: JSON.parse(row.parts ?? '{}'), relation: stored.relations[resident] ?? 0 }, content());
+  const hand = await starHand(context, player, item);
+  const block = starBlock(item, { gold: row.gold, parts: JSON.parse(hand.player.row.parts ?? '{}'), relation: stored.relations[resident] ?? 0 }, content());
   if (block) throw new ApiError(409, block.code, block.message);
   const cost = starCost(item, stars + 1, content());
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
@@ -77,7 +85,7 @@ export async function ascendAtEnchantress(context) {
   const next = { ...stored, relations: { ...stored.relations, [resident]: (stored.relations[resident] ?? 0) + relationGain } };
   const pay = takenOff('parts', { [cost.part]: cost.count });
   const db = context.env.DB;
-  const [saved] = await db.batch([
+  const [saved] = await hand.run([
     db
       .prepare(
         `UPDATE items SET data = json_set(data, '$.stars', ?, '$.lastRoll', ?)
@@ -89,10 +97,11 @@ export async function ascendAtEnchantress(context) {
     db
       .prepare(`UPDATE characters SET gold = gold - ?, parts = ${pay.sql}, settlement = ?, version = version + 1 WHERE id = ? AND EXISTS (SELECT 1 FROM items WHERE id = ? AND json_extract(data, '$.lastRoll') = ?)`)
       .bind(cost.gold, ...pay.binds, JSON.stringify(next), row.id, item.id, roll),
-  ]);
+  ], changed);
   if (saved.meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
   return json({
+    ...hand.told,
     stars: starsResult(item.id, item, outcome, cost),
     settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
     character: characterView(after, context.now),
@@ -117,7 +126,8 @@ async function ascendOnCompanion(context, session, player, body) {
   const stars = item.stars ?? 0;
   if (body.stars !== undefined && body.stars !== stars) throw changed();
   const { resident, relationGain } = tuning();
-  const block = starBlock(item, { gold: row.gold, parts: JSON.parse(row.parts ?? '{}'), relation: stored.relations[resident] ?? 0 }, content());
+  const hand = await starHand(context, player, item);
+  const block = starBlock(item, { gold: row.gold, parts: JSON.parse(hand.player.row.parts ?? '{}'), relation: stored.relations[resident] ?? 0 }, content());
   if (block) throw new ApiError(409, block.code, block.message);
   const cost = starCost(item, stars + 1, content());
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
@@ -127,15 +137,16 @@ async function ascendOnCompanion(context, session, player, body) {
   const pay = takenOff('parts', { [cost.part]: cost.count });
   const saved = JSON.stringify(next);
   const db = context.env.DB;
-  const [result] = await db.batch([
+  const [result] = await hand.run([
     db
       .prepare(`UPDATE characters SET gold = gold - ?, parts = ${pay.sql}, settlement = ?, version = version + 1 WHERE id = ? AND version = ? AND gold >= ? AND ${pay.enough}`)
       .bind(cost.gold, ...pay.binds, saved, row.id, row.version, cost.gold, ...pay.enoughBinds),
     ...settingFollows(db, row, companion.id, slot, item, starred, saved),
-  ]);
+  ], changed);
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
   return json({
+    ...hand.told,
     stars: starsResult(id, item, outcome, cost),
     settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
     character: characterView(after, context.now),

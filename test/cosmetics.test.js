@@ -34,17 +34,24 @@ describe('the Sklep Systemu in the engine', () => {
         // 300)”; 3013–3016).
         ['frame-dragon', 'frame', 'Smocza ramka', 500],
         ['frame-stars', 'frame', 'Gwiezdna ramka', 500],
+        // The Slavic collection (the author, 22.12.2026: „trochę kosmetyków (w tym skórek) w stylu słowiańskim”).
+        ['frame-chram', 'frame', 'Słupy chramu', 500],
+        ['frame-newyear', 'frame', 'Wybiła północ', 300],
         ['bg-spring', 'background', 'Źródło Systemu', 150],
         ['bg-tower', 'background', 'Wieża', 150],
         ['bg-camp', 'background', 'Obóz nocą', 150],
         ['bg-aurora', 'background', 'Zorza', 300],
         ['bg-throne', 'background', 'Sala tronowa', 300],
+        ['bg-grove', 'background', 'Gaj posągów', 300],
         ['sabertooth', 'mountSkin', 'Tygrys szablozębny', 1000],
         // The reindeer (1059 C, 1064): sold only in December (1049 A).
         ['reindeer', 'mountSkin', 'Renifer', 1000],
         // The bison (345, its walk 1894 B and its riders 1895).
         ['bison', 'mountSkin', 'Żubr', 1000],
         ['stag', 'mountSkin', 'Jeleń', 1000],
+        ['dragon', 'mountSkin', 'Smok', 1500],
+        ['turon', 'mountSkin', 'Turoń', 1200],
+        ['bies', 'mountSkin', 'Bies', 1200],
         ['aura-system', 'aura', 'Aura Systemu', 500],
         ['aura-ember', 'aura', 'Aura Żaru', 500],
         // The auras of #431 (the author, 17.12.2026: „opcja dodania nowych
@@ -53,6 +60,9 @@ describe('the Sklep Systemu in the engine', () => {
         ['aura-wrath', 'aura', 'Aura Gniewu', 500],
         ['aura-spell', 'aura', 'Aura Czarów', 500],
         ['aura-radiance', 'aura', 'Aura Jasności', 500],
+        ['aura-fern', 'aura', 'Aura Kwiatu Paproci', 500],
+        // New Year's, on sale on its two days (newyear.js).
+        ['aura-newyear', 'aura', 'Złote Iskry', 500],
         ['trail-light', 'trail', 'Świetliste ślady', 300],
         // The trail of #432 (the author, 17.12.2026: „Ślady, bo są tylko
         // świetliste, a trzeba by dodać inne”).
@@ -62,6 +72,7 @@ describe('the Sklep Systemu in the engine', () => {
         ['trail-fire', 'trail', 'Ogniste ślady', 300],
         ['trail-frost', 'trail', 'Szronowe ślady', 300],
         ['trail-forest', 'trail', 'Ślady Puszczy', 300],
+        ['trail-fern', 'trail', 'Ślady Kwiatu Paproci', 300],
         // The pets (413, 414, "415 A"): each for 600 PS, the
         // will-o'-the-wisp too from 0.4.6 (till then 800; the author, 16.11.2026).
         ['fox', 'pet', 'Chowaniec: Lis', 600],
@@ -85,6 +96,10 @@ describe('the Sklep Systemu in the engine', () => {
         // as dear as the other new familiars.
         ['cat', 'pet', 'Chowaniec: Kot', 1000],
         ['dog', 'pet', 'Chowaniec: Pies', 1000],
+        // Three creatures of the old tales (the author: „Chowaniec też jakiś stwór”).
+        ['domowik', 'pet', 'Chowaniec: Domowik', 1000],
+        ['rusalka', 'pet', 'Chowaniec: Rusałka', 1000],
+        ['strzyga', 'pet', 'Chowaniec: Strzyga', 1000],
         // The outfits (skórki, 763 A: about 800 PS), the Cień's first.
         ['night-raven', 'outfit', 'Płaszcz Nocnego Kruka', 800],
         ['forest-lord', 'outfit', 'Strój Leśnego Pana', 800],
@@ -98,20 +113,35 @@ describe('the Sklep Systemu in the engine', () => {
         ['steppe', 'outfit', 'Strój Jeźdźca Stepów', 800],
         ['deep', 'outfit', 'Szata Głębin', 800],
         ['red-fox', 'outfit', 'Płaszcz Rudego Lisa', 800],
+        // The old gods, one for each class (the author, 22.12.2026: „Skórki
+        // musisz motyw wymyślić i zrobić każdą klasę w tym motywie”).
+        ['svarog', 'outfit', 'Zbroja Swaroga', 800],
+        ['devana', 'outfit', 'Strój Dziewanny', 800],
+        ['veles', 'outfit', 'Szata Welesa', 800],
+        ['dazhbog', 'outfit', 'Szaty Dadźboga', 800],
+        ['marzanna', 'outfit', 'Płaszcz Marzanny', 800],
         // The winter outfits of Szczodre Gody (1044), sold only in December.
         ['winter-warrior', 'outfit', 'Zbroja Szczodrych Godów', 800],
         ['winter-archer', 'outfit', 'Strój Zimowego Strzelca', 800],
         ['winter-mage', 'outfit', 'Futro Mroźnego Maga', 800],
         ['winter-cleric', 'outfit', 'Szaty Gwiazdora', 800],
         ['winter-shadow', 'outfit', 'Płaszcz Zimowej Nocy', 800],
+        // New Year's, one for every class (newyear.js).
+        ['newyear-night', 'outfit', 'Strój Nocy Sylwestrowej', 800],
         // The look of the whole camp (#292).
         ['camp-style-future', 'campStyle', 'Obóz przyszłości', 2000],
       ],
     );
+    // The Slavic collection came all on one day, and its goods tell which: a
+    // thing new in the shop is not one that nobody buys.
+    const collection = ['frame-chram', 'bg-grove', 'aura-fern', 'trail-fern', 'domowik', 'rusalka', 'strzyga', 'svarog', 'devana', 'veles', 'dazhbog', 'marzanna'];
+    const days = new Set(collection.map((id) => content.cosmetics.find((one) => one.id === id).since));
+    assert.equal(days.size, 1);
+    assert.match([...days][0], /^\d{4}-\d{2}-\d{2}$/);
     // A name in its frame's colour: gold brighter than the names' own gold.
     assert.deepEqual(
       content.cosmetics.filter((one) => one.kind === 'frame' && !one.event).map((one) => one.nameColor),
-      ['#ffd76a', '#8fe3ef', '#7fd36b', '#ff9a3c', '#b9c8ff'],
+      ['#ffd76a', '#8fe3ef', '#7fd36b', '#ff9a3c', '#b9c8ff', '#ffb347', '#ffdf8a'],
     );
     // The winter set of Szczodre Gody (1044.2 B): only from the calendar's
     // 24th day (winter.js), and Andrzejki's background, only for fortunes on
@@ -126,6 +156,8 @@ describe('the Sklep Systemu in the engine', () => {
         ['bg-szczodre', 'background', 'Szczodre Gody', undefined, 'winter'],
         ['bg-andrzejki', 'background', 'Wieczór andrzejkowy', undefined, 'andrzejki'],
         ['bg-izba', 'background', 'Izba z kominkiem', undefined, 'wigilia'],
+        // For a firework on New Year's Eve or New Year's Day (newyear.js).
+        ['bg-newyear', 'background', 'Noc fajerwerków', undefined, 'newyear'],
         ['aura-sniezyca', 'aura', 'Śnieżyca', undefined, 'winter'],
         ['snowman', 'pet', 'Chowaniec: Bałwanek', undefined, 'wigilia'],
       ],
@@ -339,7 +371,10 @@ describe('the Sklep Systemu through the API', () => {
     assert.equal(character.nameColor, null);
     // The page has the cosmetics and the words of the shop.
     const { cosmetics } = (await call('GET', '/api/content')).data;
-    assert.equal(cosmetics.items.length, content.cosmetics.length);
+    // An event's own goods (`switch`) are among them only where it is on.
+    const events = cosmetics.items.filter((one) => one.switch).length;
+    assert.ok([0, content.cosmetics.filter((one) => one.switch).length].includes(events));
+    assert.equal(cosmetics.items.length - events, content.cosmetics.filter((one) => !one.switch).length);
     assert.deepEqual(cosmetics.items[0].window, [25, 26, 94, 130]);
     assert.ok(cosmetics.texts.lead.length > 0);
   });
@@ -710,7 +745,7 @@ describe('the Rozszerzenia of the Sklep Systemu', () => {
     ({ cookie } = await signUp('poszerzacz'));
   });
 
-  test('the page has the three offers', async () => {
+  test('the page has the three offers, and the words of the fourth, sold with the queue of the Profesje', async () => {
     const { space } = (await call('GET', '/api/content')).data.cosmetics;
     assert.deepEqual(
       Object.entries(space).map(([kind, offer]) => [kind, offer.name, offer.price, offer.plus]),
@@ -718,8 +753,12 @@ describe('the Rozszerzenia of the Sklep Systemu', () => {
         ['bag', 'Większy Plecak', 1000, 50],
         ['chest', 'Większa Skrzynia Konta', 1000, 100],
         ['queue', 'Dłuższa kolejka budowy', 500, 2],
+        // Its steps and their prices: work-orders.test.js.
+        ['places', 'Dłuższa kolejka zleceń', undefined, undefined],
       ],
     );
+    await create('Mira', { points: 1000 });
+    assert.deepEqual(refusal(await buy('places')), [400, 'invalid_space']);
   });
 
   test('the Większy Plecak: 50 more places for this character, from the first level, once', async () => {

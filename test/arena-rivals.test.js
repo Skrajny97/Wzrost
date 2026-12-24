@@ -1,0 +1,128 @@
+// The rivals of the Arena drużynowa and of its Karty from near levels, as
+// the duels' (src/server/arena-rivals.js; DECISIONS.md, „Rywale z podobnego
+// poziomu w drużynach i kartach”, 3413 A; the duels' own test in
+// pvp-arena.test.js): only near ones while enough of them are there, the
+// rating deciding among them; those nearest in level when they are few;
+// rivals for everyone while there are any; and the ratings' moves as before.
+
+import assert from 'node:assert/strict';
+import { beforeEach, describe, test } from 'node:test';
+
+import { cardRatingStakes, ratingChanges, teamArenaContent } from '../src/engine/index.js';
+import { arenaCrowd, crowd } from './helpers/arena-crowd.js';
+import { content } from './helpers/content.js';
+import { useServer } from './helpers/server.js';
+
+const { levelShare, levelMin, pool } = content.settlement.arena.rivals;
+
+describe('rivals of a near level in the teams and the cards (3413 A)', () => {
+  const server = useServer({ SETTLEMENT: 'on', ARENA: 'on', TEAM_ARENA: 'on', CARDS: 'on' });
+  const { call } = server;
+  const { run, first, all, player, others } = arenaCrowd(server);
+  let ala;
+  let bolek;
+  beforeEach(async () => {
+    // Bolek of a far level, his account the crowd's.
+    ala = await player('rywalala', 'Ala', 'warrior', 100);
+    bolek = await player('rywalbolek', 'Bolek', 'mage', 400);
+  });
+
+  test("the numbers are the duels' own, for all three", () => {
+    assert.deepEqual([pool, levelShare, levelMin], [12, 0.1, 5]);
+    for (const own of [content.settlement.arena.teams, content.settlement.arena.cards]) assert.equal(own.rivals.pool, pool);
+  });
+
+  for (const { title, ratings, path, fight, change } of [
+    {
+      title: 'the teams',
+      ratings: 'team_arena_ratings',
+      path: '/api/settlement/arena/teams',
+      fight: async (rivalId) => {
+        const fought = await call('POST', '/api/settlement/arena/teams/fight', { cookie: ala.cookie, body: { rivalId } });
+        assert.equal(fought.status, 200, JSON.stringify(fought.data).slice(0, 300));
+        return fought.data.fight.result;
+      },
+      change: (mine, theirs, result) => ratingChanges(mine, theirs, result, teamArenaContent(content)),
+    },
+    {
+      title: 'the cards',
+      ratings: 'card_arena_ratings',
+      path: '/api/cards/arena',
+      fight: async (rivalId) => {
+        const started = await call('POST', '/api/cards/arena/match', { cookie: ala.cookie, body: { rivalId } });
+        assert.equal(started.status, 200, JSON.stringify(started.data).slice(0, 300));
+        assert.equal((await call('POST', '/api/cards/arena/surrender', { cookie: ala.cookie })).status, 200);
+        return 'loss';
+      },
+      change: (mine, theirs, result) => {
+        const stakes = cardRatingStakes(mine, theirs, content);
+        return { attacker: stakes.attacker[result], defender: stakes.defender[result] };
+      },
+    },
+  ]) {
+    // The rivals offered at `looks` looks, each with new ones drawn.
+    async function offered(looks) {
+      const seen = new Map();
+      for (let look = 0; look < looks; look += 1) {
+        const view = (await call('GET', path, { cookie: ala.cookie })).data.arena;
+        for (const rival of view.rivals) seen.set(rival.id, rival);
+        assert.ok(view.rivals.length > 0);
+        await run(`UPDATE ${ratings} SET rivals = '[]' WHERE character_id = ?`, ala.id);
+      }
+      return seen;
+    }
+    const rate = (ids, rating) => run(`INSERT INTO ${ratings} (character_id, rating, season) SELECT value, ?, 999999 FROM json_each(?)`, rating, JSON.stringify(ids));
+
+    test(`${title}: near rivals only while enough of them are there, the rating deciding among them`, async () => {
+      // Near level 100 are the levels 90 to 111; twelve of them of a rating
+      // like Ala's, and two whose rating is far. Those of 60, 89, 112 and
+      // 150 have her very rating.
+      const near = await others(bolek, crowd({ 90: 4, 100: 4, 111: 4 }));
+      await rate(near, 1100);
+      const rated = await others(bolek, [95, 105]);
+      await rate(rated, 1600);
+      await others(bolek, crowd({ 60: 5, 89: 5, 112: 5, 150: 5 }));
+      const seen = await offered(14);
+      assert.ok(seen.size > 6, `${seen.size} rivals`);
+      assert.deepEqual([...seen.keys()].filter((id) => !near.includes(id)), []);
+      // "Losuj innych" draws from the same ones.
+      const before = (await call('GET', path, { cookie: ala.cookie })).data.arena.rivals.map((one) => one.id);
+      const drawn = await call('POST', `${path}/reroll`, { cookie: ala.cookie });
+      assert.equal(drawn.status, 200, JSON.stringify(drawn.data).slice(0, 300));
+      const after = drawn.data.arena.rivals.map((one) => one.id);
+      assert.ok(after.every((id) => near.includes(id) && !before.includes(id)));
+    });
+
+    test(`${title}: with few near, those nearest in level fill the pool, and no farther ones`, async () => {
+      // Two near level 100, and ten more nearest in level, up to 40 levels
+      // away; the others, of Ala's rating, are farther yet.
+      const near = await others(bolek, [96, 104]);
+      const next = await others(bolek, crowd({ 75: 3, 120: 3, 140: 4 }));
+      await rate([...near, ...next], 1400);
+      await others(bolek, crowd({ 50: 4, 160: 4, 300: 4 }));
+      const seen = await offered(14);
+      assert.deepEqual([...seen.keys()].filter((id) => ![...near, ...next].includes(id)), []);
+      assert.ok([...seen.values()].some((one) => one.level >= 120));
+    });
+
+    test(`${title}: nobody is left without a rival, however far the others are`, async () => {
+      // Bolek alone, 300 levels above; then one more, of the Arena's level.
+      assert.deepEqual([...(await offered(2)).keys()], [bolek.id]);
+      const [young] = await others(bolek, [25]);
+      assert.deepEqual([...(await offered(2)).keys()].sort((a, b) => a - b), [bolek.id, young]);
+      assert.equal((await call('GET', path, { cookie: ala.cookie })).data.arena.rivals.length, 2);
+    });
+
+    test(`${title}: the ratings move as before, by the ratings alone`, async () => {
+      const [rival] = await others(bolek, [108]);
+      await rate([rival], 1200);
+      const stakes = (await call('GET', path, { cookie: ala.cookie })).data.arena.rivals.find((one) => one.id === rival).stakes;
+      const result = await fight(rival);
+      const moved = change(1000, 1200, result);
+      assert.equal(stakes[result], moved.attacker);
+      const now = Object.fromEntries((await all(`SELECT character_id AS id, rating FROM ${ratings}`)).map((one) => [one.id, one.rating]));
+      assert.deepEqual([now[ala.id], now[rival]], [1000 + moved.attacker, 1200 + moved.defender]);
+      assert.equal((await first(`SELECT week_level FROM ${ratings} WHERE character_id = ?`, ala.id)).week_level, 100);
+    });
+  }
+});

@@ -67,11 +67,9 @@ describe('the Spiżarnia on the Targowisko and in the Wymiana', () => {
     assert.equal(roach.bonus, undefined);
     const bought = await market('Kucharz', 'buy', { offerId: offer.id });
     assert.equal(bought.status, 200, JSON.stringify(bought.data));
-    const collected = await market('Kucharz', 'collect', {});
-    assert.equal(collected.status, 200, JSON.stringify(collected.data));
     assert.deepEqual(await pantry('Kucharz'), { 'pea-soup': 2 });
     assert.deepEqual(
-      collected.data.character.pantry.map(({ id, count }) => [id, count]),
+      bought.data.character.pantry.map(({ id, count }) => [id, count]),
       [['pea-soup', 2]],
     );
     // The fish, put up and taken back, comes back to the Spiżarnia.
@@ -205,6 +203,39 @@ describe('the Spiżarnia in the Skrzynia Gildii', () => {
         ['put', 'Kucharka', 'Płotka ×6'],
       ],
     );
+  });
+
+  // A player's words, 24.12.2026: „Przy zabieraniu rzeczy powinna być
+  // możliwość zaznaczenia ilości jaką się chce zabrać bo np 140 żurków od
+  // razu zabiera”.
+  test('as many pieces of a lot as asked for, the rest left in its place; two takes at once never give a piece twice', async () => {
+    await (await db()).prepare('UPDATE characters SET pantry = ? WHERE name = ?').bind(JSON.stringify({ 'pea-soup': 140 }), 'Kucharka').run();
+    assert.equal((await as('kucharka', 'POST', '/api/guild/chest/put-goods', { kind: 'pantry', key: 'pea-soup', count: 140 })).status, 200);
+    const lots = async () => (await as('rybak', 'GET', '/api/guild/chest')).data.items.map((one) => [one.id, one.goods.count, one.from]);
+    const [[lot]] = await lots();
+    const take = (who, count) => as(who, 'POST', '/api/guild/chest/take', { id: lot, count });
+    for (const wrong of [0, -5, 1.5, '20']) assert.equal((await take('rybak', wrong)).data.error.code, 'invalid_count', String(wrong));
+    assert.equal((await take('rybak', 141)).data.error.code, 'changed');
+    const some = await take('rybak', 20);
+    assert.equal(some.status, 200, JSON.stringify(some.data).slice(0, 300));
+    assert.deepEqual(await pantry('Rybak'), { 'pea-soup': 20 });
+    assert.deepEqual(await lots(), [[lot, 120, 'Kucharka']]);
+    // Both at once: each gets its own pieces or none.
+    const both = await Promise.all([take('rybak', 100), take('trzeci', 100)]);
+    assert.deepEqual(both.map((one) => one.status).sort(), [200, 409], JSON.stringify(both.map((one) => one.data.error)));
+    assert.deepEqual(await lots(), [[lot, 20, 'Kucharka']]);
+    // The last pieces empty the place; without a count all of them go.
+    assert.equal((await as('trzeci', 'POST', '/api/guild/chest/take', { id: lot })).status, 200);
+    assert.deepEqual(await lots(), []);
+    const sum = ((await pantry('Rybak'))['pea-soup'] ?? 0) + ((await pantry('Trzeci'))['pea-soup'] ?? 0);
+    assert.equal(sum, 140);
+    const log = (await as('kucharka', 'GET', '/api/guild/chest')).data.log.map((move) => [move.kind, move.item.name]);
+    assert.deepEqual(log, [
+      ['take', 'Grochówka ×20'],
+      ['take', 'Grochówka ×100'],
+      ['take', 'Grochówka ×20'],
+      ['put', 'Grochówka ×140'],
+    ]);
   });
 });
 

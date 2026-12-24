@@ -3,7 +3,7 @@
 // five tiers of the Skrzynia Sławy as marks on a bar, the tier reached and
 // what the next one lacks („Do IV progu brakuje 360 Sławy”), and, from
 // Monday, a line with the dot while the character's chest of the week
-// before waits to be opened. A tap opens a sheet with that chest (its tier,
+// before waits to be opened (guild-chest-open.js). A tap opens a sheet with that chest (its tier,
 // or why there is none, and "Otwórz skrzynię"), the tiers, what each chest
 // holds, gold by the character's level, the rule below level 150 and what
 // earns a member the chest. The bar's marks stand evenly apart, as the
@@ -16,9 +16,11 @@ import { materialSprite } from './art.js';
 import { checkGuildTodo } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
 import { formatNumber } from './format.js';
+import { preloadGateChest } from './gate-chest-fx.js';
+import { chestSpot, openGuildChest } from './guild-chest-open.js';
 import { t } from './i18n.js';
 import { call } from './state.js';
-import { openSheet, toast, withButton } from './ui.js';
+import { openSheet, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
 
@@ -39,6 +41,8 @@ const tierName = (view, id) => view.tiers.find((tier) => tier.id === id)?.roman 
 
 // The chest of the week before waits to be opened.
 const waiting = (view) => view.last?.state === 'ready';
+// The top tier's chest is a golden one of its own.
+const chestKind = (view, tier) => (tier?.id === view.tiers.at(-1)?.id ? 'fame' : 'day');
 
 function stripBody(view) {
   const { texts } = view;
@@ -84,7 +88,7 @@ function lastPart(view, open) {
     h('h3', { class: 'guild-subtitle', text: texts.last }),
     h('p', { class: waiting(view) ? 'fame-sheet-last-text' : 'muted', text: last.text }),
     waiting(view) &&
-      h('button', { type: 'button', class: 'button button--system fame-sheet-claim', onClick: (event) => withButton(event.currentTarget, open) }, materialSprite('chest') ?? icon('coffer', { size: 20 }), h('span', { text: texts.claim })),
+      h('button', { type: 'button', class: 'button button--system fame-sheet-claim', onClick: ({ currentTarget: button }) => withButton(button, () => open(button)) }, materialSprite('chest') ?? icon('coffer', { size: 20 }), h('span', { text: texts.claim })),
   );
 }
 
@@ -139,17 +143,21 @@ export function guildFameStrip(onGuild = () => {}) {
   // The strip anew from an answer: its words, its dot.
   const draw = (next) => {
     view = next;
+    if (waiting(view)) preloadGateChest(chestKind(view, view.last.tier));
     strip.setAttribute('aria-label', [filled(view.texts.open, { fame: formatNumber(view.guildFame) }), waiting(view) && view.texts.waiting].filter(Boolean).join('. '));
     fill(strip, stripBody(view));
   };
-  // The chest of the week before opened: its words in a toast, the strip,
-  // the sheet and the guild's dots anew.
-  const open = async () => {
+  // The chest of the week before opened, out of its button and in place of
+  // the sheet it stands in (guild-chest-open.js); the strip and the guild's
+  // dots anew.
+  const open = async (button) => {
     const answer = await call('POST', '/api/guild/fame-chest/claim', { week: view.last.week });
-    toast(answer.chest.text);
-    draw(answer);
-    chestSheet(view, open);
     checkGuildTodo({ now: true });
+    const from = chestSpot(button);
+    draw(answer);
+    const { texts } = view;
+    const { chest: held, character } = answer;
+    openGuildChest({ line: [texts.chest, filled(texts.tier, { tier: held.tier.roman })].join('. '), held: { ...held, systemPoints: held.points }, character, chest: chestKind(view, held.tier), from });
   };
   call('GET', '/api/guild/fame-chest')
     .then((answer) => {

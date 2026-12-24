@@ -55,6 +55,7 @@ import {
   conquestPayout,
   countedForm,
   goodsEmpty,
+  materialView,
   materialsText,
   professionState,
   questPeriod,
@@ -246,8 +247,9 @@ export async function settleConquest(db, now, { cron = false } = {}) {
 export async function fightersOf(db, rows) {
   const ids = [...new Set(rows.map((row) => row.id))];
   const { results } = await db
-    .prepare(`SELECT id, character_id, slot, data FROM items WHERE slot IS NOT NULL AND character_id IN (${ids.map(() => '?').join(', ')}) ORDER BY id`)
-    .bind(...ids)
+    .prepare(`SELECT id, character_id, slot, data FROM items WHERE slot IS NOT NULL AND character_id IN (SELECT value FROM json_each(?)) ORDER BY id`)
+    // One list however many: D1 takes a hundred bound values a query.
+    .bind(JSON.stringify(ids))
     .all();
   const worn = new Map(ids.map((id) => [id, []]));
   for (const item of results) worn.get(item.character_id).push({ id: item.id, equippedSlot: item.slot, ...JSON.parse(item.data) });
@@ -775,6 +777,35 @@ function goodsText(goods) {
     .join(', ');
 }
 
+// The same for the page's slots (guild-chest-open.js): the materials as the
+// bag names them, the rest each with its kind, name and count.
+function goodsHeld(goods) {
+  const game = content();
+  const scrolls = Object.fromEntries([game.workshop?.scroll, game.workshop?.steadyScroll].filter(Boolean).map((scroll) => [scroll.id, scroll]));
+  const named = (kind, stacks, byId) =>
+    Object.entries(stacks ?? {})
+      .filter(([, count]) => count > 0)
+      .map(([id, count]) => ({ kind, id, name: byId[id]?.name ?? id, count }));
+  return {
+    gold: goods.gold,
+    timePoints: goods.timePoints ?? 0,
+    materials: Object.entries(goods.materials)
+      .filter(([, count]) => count > 0)
+      .map(([key, count]) => {
+        const { materialId, name, label, color, rarityName } = materialView(key, count, game);
+        return { key, materialId, name, label, color, rarityName, count };
+      }),
+    goods: [
+      ...named('resource', goods.resources, game.resourcesById),
+      ...named('part', goods.parts, game.partsById),
+      ...named('mineral', goods.minerals, game.mineralsById),
+      ...named('herb', goods.herbs, game.herbsById),
+      ...named('pantry', goods.pantry, game.pantryById),
+      ...named('scroll', goods.scrolls, scrolls),
+    ],
+  };
+}
+
 // POST /api/guild/conquest/claim { chest }: a chest of a hold opened, once:
 // its loot drawn at the character's level now (conquestChest) and given,
 // the chest written down with it, in one batch that holds only while the
@@ -818,7 +849,7 @@ export async function claimConquestChest(context) {
   ]);
   const after = await loadPlayer(db, session.userId);
   return json({
-    chest: { id: chest.id, goods, text: filled(words().opened, { territory: territoryName(chest), contents: goodsText(goods) }) },
+    chest: { id: chest.id, goods, held: goodsHeld(goods), text: filled(words().opened, { territory: territoryName(chest), contents: goodsText(goods) }) },
     character: characterView(after, now),
     conquest: await conquestView(db, after, guild, now),
   });

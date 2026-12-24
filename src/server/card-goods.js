@@ -31,6 +31,12 @@
 // Each move writes the copies a character holds after it (setCopies) in one
 // batch whose head asserts its row exactly as read (heldCondition): two taps
 // or two buyers never move a copy twice.
+//
+// And wherever copies of the character's own leave it, the same batch counts
+// them (`cards_given`, givenAway), and counts them off when they come back as
+// its own (givenBack: out of the Skrzynia Konta, an offer without a buyer):
+// the sources of cards take them for still there (dropsOf in cards.js,
+// cardHave in the engine).
 
 import { CARD_GOODS, cardAfter, cardHomes, cardStats, cardView, effectRules, effectView, isCard, isEffect } from '../engine/index.js';
 import { cardsHere, deckSlots } from './cards.js';
@@ -239,11 +245,45 @@ export function setManyCopies(db, kind, characterId, finals, now) {
 }
 
 // Copies of a card leaving the character (`count` of `held`), those from
-// others first: what it holds after, and how many of those leaving came
-// from others (for a card coming back so, as the Targowisko's goods do).
+// others first: what it holds after, how many of those leaving came from
+// others (for a card coming back so, as the Targowisko's goods do) and how
+// many are its own (givenAway). No effect card is marked as from others, so
+// each of its copies counts as the character's own.
 export function leaving(held, count) {
   const after = cardAfter(held, count);
-  return { after, foreign: held.traded - after.traded };
+  const foreign = held.traded - after.traded;
+  return { after, foreign, own: count - foreign };
+}
+
+// The statement that counts the character's own copies that leave it with
+// this batch, `counts` of each card of a kind ({ id: copies }); none for none.
+export function givenAway(db, kind, characterId, counts) {
+  const left = Object.fromEntries(Object.entries(counts).filter(([, copies]) => copies > 0));
+  if (Object.keys(left).length === 0) return [];
+  return [
+    db
+      .prepare(
+        `INSERT INTO cards_given (character_id, kind, card, copies) SELECT ?, ?, key, value FROM json_each(?) WHERE true
+         ON CONFLICT (character_id, kind, card) DO UPDATE SET copies = copies + excluded.copies`,
+      )
+      .bind(characterId, kind, JSON.stringify(left)),
+  ];
+}
+
+// And the one that counts off those that come back to it as its own; a copy
+// that left before they were counted has nothing to count off.
+export function givenBack(db, kind, characterId, counts) {
+  const back = Object.fromEntries(Object.entries(counts).filter(([, copies]) => copies > 0));
+  if (Object.keys(back).length === 0) return [];
+  const json = JSON.stringify(back);
+  return [
+    db
+      .prepare(
+        `UPDATE cards_given SET copies = MAX(0, copies - (SELECT value FROM json_each(?) WHERE key = cards_given.card))
+         WHERE character_id = ? AND kind = ? AND card IN (SELECT key FROM json_each(?))`,
+      )
+      .bind(json, characterId, kind, json),
+  ];
 }
 
 // The saved decks (938, 939) each of the character's cards is in: a

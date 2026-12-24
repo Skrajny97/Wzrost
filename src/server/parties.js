@@ -566,6 +566,8 @@ export async function threatCrew(db, player) {
     equipped: equippedItems(member),
     hpShare: 1,
     potions: {},
+    // For what the trip takes of it at the place (its trophies, hunts.js).
+    member,
   }));
 }
 
@@ -707,11 +709,10 @@ async function setOut(db, player, body, now, { quick = false, flash = false, als
   const set = "json_set(options, '$.party', json(?))";
   // Wieści z wyprawy (1581 A): the trip simulated as it sets out, its crew
   // with it, as the activity's row holds it once written (hunts.js:
-  // runAtStart); a Szybkie or a Błyskawiczne polowanie, over as it starts,
-  // at its claim as before.
+  // runAtStart), a Szybkie or a Błyskawiczne polowanie too.
   const started = JSON.parse(setup.draft.options);
   if (other) delete started.wanted;
-  const run = quick ? null : await runAtStart(db, player, { ...setup.draft, options: JSON.stringify({ ...started, party: crew }) });
+  const run = await runAtStart(db, player, { ...setup.draft, options: JSON.stringify({ ...started, party: crew }) });
   try {
     await db.batch([
       ...setup.statements,
@@ -720,7 +721,7 @@ async function setOut(db, player, body, now, { quick = false, flash = false, als
         // `minutes` ago (beginHunt).
         .prepare(`UPDATE activities SET options = ${other ? `json_remove(${set}, '$.wanted')` : set} WHERE character_id = ? AND kind = 'hunt' AND started_at = ?`)
         .bind(JSON.stringify(crew), player.row.id, setup.startsAt),
-      ...(run ? [runStatement(db, player.row.id, setup.draft.seed, run)] : []),
+      runStatement(db, player.row.id, setup.draft.seed, run),
     ]);
   } catch (error) {
     // The character or its boon changed since read, or an exploration began

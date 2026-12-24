@@ -287,6 +287,23 @@
         "scroll",
         "decorationGot",
         "setGot",
+        "refunded",
+        "refundWaits",
+        "refundTitle",
+        "refundLead",
+        "refundBack",
+        "refundSum",
+        "refundTake",
+        "refundNone",
+        "refundNoMore",
+        "refundSure",
+        "refundSureText",
+        "refundNoneText",
+        "refundConfirm",
+        "refundGot",
+        "refundThanks",
+        "refundClosed",
+        "refundUnknown",
         "closed",
         "alreadyTaken",
         "changed",
@@ -380,6 +397,62 @@
           "pattern": "\\{name\\}"
         },
         "setGot": {
+          "type": "string"
+        },
+        "refunded": {
+          "type": "string",
+          "pattern": "\\{points\\}"
+        },
+        "refundWaits": {
+          "type": "string",
+          "pattern": "\\{points\\}"
+        },
+        "refundTitle": {
+          "type": "string"
+        },
+        "refundLead": {
+          "type": "string"
+        },
+        "refundBack": {
+          "type": "string"
+        },
+        "refundSum": {
+          "type": "string",
+          "pattern": "\\{points\\}"
+        },
+        "refundTake": {
+          "type": "string"
+        },
+        "refundNone": {
+          "type": "string"
+        },
+        "refundNoMore": {
+          "type": "string"
+        },
+        "refundSure": {
+          "type": "string"
+        },
+        "refundSureText": {
+          "type": "string",
+          "pattern": "\\{names\\}.*\\{points\\}"
+        },
+        "refundNoneText": {
+          "type": "string"
+        },
+        "refundConfirm": {
+          "type": "string"
+        },
+        "refundGot": {
+          "type": "string",
+          "pattern": "\\{points\\}"
+        },
+        "refundThanks": {
+          "type": "string"
+        },
+        "refundClosed": {
+          "type": "string"
+        },
+        "refundUnknown": {
           "type": "string"
         },
         "closed": {
@@ -633,7 +706,7 @@
       "type": "object",
       "description": "Wigilia: prezent od Mikołaja (pomysł autora 11.12.2026; src/engine/wigilia.js).",
       "additionalProperties": false,
-      "required": ["from", "until", "film", "poster", "curtain", "rewards", "texts"],
+      "required": ["from", "until", "film", "filmSeconds", "poster", "curtain", "rewards", "texts"],
       "properties": {
         "$comment": { "type": "string" },
         "from": {
@@ -659,6 +732,7 @@
           }
         },
         "film": { "type": "string", "pattern": "^/video/[a-z0-9/-]+\\.mp4$", "description": "Film z Mikołajem, w src/client." },
+        "filmSeconds": { "type": "number", "exclusiveMinimum": 0, "description": "Długość filmu w sekundach: koniec dużo wcześniejszy znaczy, że film się nie odtworzył." },
         "poster": { "type": "string", "pattern": "^/video/[a-z0-9/-]+\\.jpg$", "description": "Pierwszy obraz filmu, zanim ruszy." },
         "curtain": { "type": "string", "pattern": "^/video/[a-z0-9/-]+\\.jpg$", "description": "Ostatni obraz filmu, zamknięta kurtyna: pod prezentem, gdy film się skończy albo zostanie pominięty." },
         "rewards": {
@@ -678,6 +752,149 @@
           "type": "object",
           "description": "Słowa okna z prezentem.",
           "additionalProperties": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "newyear": {
+      "type": "object",
+      "description": "Niebo życzeń, Sylwester i Nowy Rok (3087–3094, 22.12.2026; src/engine/newyear.js).",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "hours",
+        "value",
+        "rewards",
+        "background",
+        "feat",
+        "scene",
+        "sky",
+        "wishes",
+        "texts"
+      ],
+      "properties": {
+        "$comment": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Pierwszy dzień wydarzenia (czas polski). Przed nim gra nie pokazuje niczego z niego, także osiągnięcia."
+        },
+        "hours": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Ile godzin działa życzenie."
+        },
+        "value": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Premia życzenia w procentach."
+        },
+        "rewards": {
+          "type": "object",
+          "description": "Za każdy fajerwerk: Punkty Systemu i Punkty Czasu.",
+          "additionalProperties": false,
+          "required": [
+            "systemPoints",
+            "timePoints"
+          ],
+          "properties": {
+            "systemPoints": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "timePoints": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "background": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Tło portretu za pierwszy fajerwerk (cosmetics.json, event: newyear)."
+        },
+        "feat": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Wyczyn za fajerwerki w oba dni."
+        },
+        "scene": {
+          "type": "string",
+          "pattern": "^/art/[a-z0-9/-]+\\.png$",
+          "description": "Niebo i Osada, 160 × 160, w src/client."
+        },
+        "sky": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "latest"
+          ],
+          "properties": {
+            "latest": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 40,
+              "description": "Ile ostatnich fajerwerków innych graczy pokazuje okno."
+            }
+          }
+        },
+        "wishes": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "color",
+              "burst"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "xp",
+                  "gold",
+                  "items",
+                  "materials",
+                  "profession-xp",
+                  "herbs",
+                  "reputation"
+                ]
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^#[0-9a-f]{6}$"
+              },
+              "burst": {
+                "enum": [
+                  "willow",
+                  "peony",
+                  "ring",
+                  "snow"
+                ]
+              }
+            }
+          }
+        },
+        "texts": {
+          "type": "object",
+          "description": "Słowa okna.",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       }
     },

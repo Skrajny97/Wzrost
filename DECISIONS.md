@@ -881,7 +881,7 @@ Autor zauważył dwie postacie o tym samym imieniu na dwóch kontach i poprosił
     - ekran jedzie od 0,9 do 2,2 s, zależnie od odległości, łagodnie na początku i na końcu,
     - podświetlenie płynie z miejsca poprzedniego pergaminu do następnego razem z ekranem, co najmniej 0,7 s, także na tym samym ekranie,
     - dopiero potem wchodzi narrator i rozwija się pergamin.
-5. **Instalacja na iPhonie** (uwaga testerki). W nowym Safari „Udostępnij” jest w menu strony, pod kreseczkami obok adresu, a nie pod „…”. Instrukcja wymienia teraz kreseczki, a trzy kropki zostały jako wariant ze starszych wersji. Tak samo przy nazwie pozycji: „Do ekranu początkowego” albo „Dodaj do ekranu początkowego”.
+5. **Instalacja na iPhonie** (uwaga testerki). W nowym Safari „Udostępnij” jest w menu strony, pod kreseczkami obok adresu, a nie pod „…”. Instrukcja wymienia teraz kreseczki, a trzy kropki zostały jako wariant ze starszych wersji. Tak samo przy nazwie pozycji: „Do ekranu początkowego” albo „Dodaj do ekranu początkowego”. *Poprawione 23.12.2026 według tego, co pokazują iPhone’y w symulatorze Apple: pozycja nazywa się „Do ekranu głównego” (iOS 18, 26 i 27), „Udostępnij” jest na dole ekranu (18), pod „…” po prawej stronie adresu (26) albo pod kreseczkami po lewej (27). Starszych systemów nie dało się obejrzeć, dlatego krok podaje też znak przy pozycji: kwadrat z plusem.*
 6. **Następne miejsce czeka na koniec poprzedniego.** Po „Dalej” gra zapisuje przeczytany pergamin, a odpowiedź serwera wywoływała następne miejsce, zanim pergamin się zwinął. Stąd skok podświetlenia i ekranu, wyraźniejszy przy wolnej sieci w telefonie. Zwijający się pergamin sam teraz uruchamia następną kwestię.
 
 ## Kamera narratora i przełącznik animacji (24.10.2026)
@@ -2014,7 +2014,7 @@ Trzecia część wprowadzenia, po Umiejętnościach (W3, W4). Kwestie narratora 
 1. **Kiedy.** Profesje otwiera 10. poziom postaci, więc objaśnienie przychodzi do postaci, która ma Profesje i skończyła wprowadzenie. Zwykle rusza po „Powrót” z raportu, który dał 10. poziom. W grze głównej przyjdzie po wdrożeniu Profesji także do postaci, które mają już 10. poziom albo wyższy. Postacie sprzed wprowadzenia narratora go nie dostają.
 2. **Umiejętności zawsze pierwsze** (autor: „może czasowo nakładać się z Umiejętnościami, jakoś trzeba to rozwiązać, jakby coś to Umiejętności mają pierwszeństwo zawsze”). Gdy czeka objaśnienie Umiejętności, Profesje czekają, aż się skończy albo zostanie pominięte. Jeśli Umiejętności staną się dostępne w trakcie objaśnienia Profesji, narrator przechodzi do nich i wraca do Profesji potem. Objaśnienie Profesji nie zaczyna się też na ekranach Postaci, bo tam gracz wybiera umiejętność po objaśnieniu Umiejętności, a dolny pasek nie ma tam zakładki Profesje. Rusza na najbliższym innym ekranie, np. po „Powrót”.
 3. **Przebieg.** Karta na środku ekranu, potem prowadzenie do zakładki Profesje. Tam narrator wskazuje słowa Systemu, potem trzy kwadraty profesji naraz. Na koniec karta o miksturach na wyprawie. „Pomiń objaśnienie” pomija tylko tę część, a komunikat mówi: „Objaśnienie pominięte. Profesje czekają w zakładce Profesje.”
-4. **Komunikaty Systemu** (W4, szkic do poprawy). W raporcie z awansem na 10. poziom: „Odblokowano Profesje. Zajrzyj do zakładki Profesje.” (`message` w `data/unlocks.json`). Na górze zakładki Profesje, na stałe: „W czasie pracy postać nie wyrusza na wyprawy, a jej rany się goją. Każdy poziom profesji wzmacnia dwie statystyki. Rozwijać możesz wszystkie profesje, ale naraz pracujesz tylko w jednej.” (`intro` w `data/professions.json`).
+4. **Komunikaty Systemu** (W4, szkic do poprawy). W raporcie z awansem na 10. poziom: „Odblokowano Profesje. Zajrzyj do zakładki Profesje.” (`message` w `data/unlocks.json`). Na górze zakładki Profesje, na stałe: „W czasie pracy postać nie wyrusza na wyprawy, a jej rany się goją. Każdy poziom profesji wzmacnia dwie statystyki. Rozwijać możesz wszystkie profesje, ale naraz pracujesz tylko w jednej.” (`intro` w `data/professions.json`). *Z dopiskiem o kolejce od 22.12.2026: zob. „Kolejka zleceń w Profesjach”.*
 5. **Rzemiosło** dostanie własną kwestię, gdy będzie gotowe (krok 3). Do tego czasu narrator mówi: „Na Rzemieślnictwo przyjdzie jeszcze czas.”
 6. **Sprawdzanie w trybie testowym.** W Ustawieniach jest „Objaśnienie Profesji od nowa” (`POST /api/test/professions-tour`). Narrator zaczyna od początku, a poziomy profesji zostają.
 7. **Na później** (uwagi autora z 27.10, nie do tego etapu):
@@ -3314,7 +3314,7 @@ Obrazki przyjęte: 978.1 D, 978.2 B, 978.3 C, 978.4 B, 978.5 C, 978.6 D, 978.7 D
    - **Pierwsza wygrana o stawkę na każdym stopniu Szczęsnego,** także na stopniu pokonanym przed kartami efektów: karta pospolita, rzadka, unikatowa, epicka i epicka na stopniach I–V. Najpierw taka, której postać nie ma.
    - **Wyprawa bez omdlenia:** szansa 1% za każdą godzinę.
    - **Strażnik Labiryntu:** szansa 3% za każdego pokonanego.
-   - Karty na 5. poziomie nigdy nie wypadają. Liczby są w `data/cards.json` (`effects`).
+   - Karty na 5. poziomie nie wypadają, dopóki wszystkie karty efektów go nie mają (od 0.8.62, „Pełna kolekcja kart i karty oddane”). Liczby są w `data/cards.json` (`effects`).
 5. **Rywale** (977.4 A):
    - Szczęsny od III stopnia gra Niedźwiedzią siłą i Kamienną skórą (poziom 1), na IV Klątwą słabości i Żywą wodą (2), na V Pętami i Piorunem Peruna (3).
    - Przy stołach mieszkańców grają nimi wszyscy poza Zbylutem i stajennym (`residents.tables[].effects`).
@@ -3334,12 +3334,31 @@ Obrazki przyjęte: 978.1 D, 978.2 B, 978.3 C, 978.4 B, 978.5 C, 978.6 D, 978.7 D
 
 Autor zapytał, czemu część graczy nie ma pakietu trzech kart u Szczęsnego (pakiet losował z krain niższych niż kraina postaci, więc w pierwszej krainie, do 50. poziomu, go nie było) i wybrał 981 B: „w Skraju Puszczy pakiet losuje karty z tej samej krainy”. Zaraz potem napisał: „no i te 3 karty Szczęsnego niech losuje całkowicie nie że słabsze, moga sie trafic tez lepsze ale niech pakiet bedzie drogi, tańszy dzieki relacji ze Szczesnym” i „niech to bedzie cos ala boostery w Pokemonach i tez trzeba zrobic jakas animacje ich otwierania”. Ta wiadomość zastępuje 981 B: pakiet losuje ze wszystkich krain, więc jest też w pierwszej.
 
-1. **Losowanie** (`packCards` w `src/engine/cards.js`): trzy karty stworów ze wszystkich krain (dziś 207). Każda karta najpierw losuje rzadkość: pospolita 32%, rzadka 30%, unikalna 22%, epicka 12%, legendarna 2,5%, mityczna 1%, boska 0,5%. Ostatnia karta, jak rzadka karta w boosterze, losuje tylko spośród rzadkości od unikalnej w górę: unikalna 57,9%, epicka 31,6%, legendarna 6,6%, mityczna 2,6%, boska 1,3%. Potem jedna karta tej rzadkości, wszystkie po równo. Zostaje: nigdy karta na najwyższym poziomie i nigdy dwa razy ta sama w jednym pakiecie. Odpada „najpierw karty, których postać nie ma” (902 C), bo autor chce losowania całkowicie. Rzadkość, której wszystkie karty są już na najwyższym poziomie, oddaje swoją szansę pozostałym.
+1. **Losowanie** (`packCards` w `src/engine/cards.js`): trzy karty stworów ze wszystkich krain (dziś 207). Każda karta najpierw losuje rzadkość: pospolita 32%, rzadka 30%, unikalna 22%, epicka 12%, legendarna 2,5%, mityczna 1%, boska 0,5%. Ostatnia karta, jak rzadka karta w boosterze, losuje tylko spośród rzadkości od unikalnej w górę: unikalna 57,9%, epicka 31,6%, legendarna 6,6%, mityczna 2,6%, boska 1,3%. Potem jedna karta tej rzadkości, wszystkie po równo. Zostaje: nigdy karta na najwyższym poziomie (od 0.8.62: dopóki kolekcja nie jest pełna) i nigdy dwa razy ta sama w jednym pakiecie. Odpada „najpierw karty, których postać nie ma” (902 C), bo autor chce losowania całkowicie. Rzadkość, której wszystkie karty są już na najwyższym poziomie, oddaje swoją szansę pozostałym.
 2. **Cena:** złoto 4 godzin wyprawy na poziomie postaci (dotąd 1 godziny), mniej zniżka za relację ze Szczęsnym: Obcy 0%, Znajomy 10%, Stały klient 20%, Zaufany 30%, Przyjaciel 40%, w górę do pełnego złota. Kupiony pakiet podnosi relację ze Szczęsnym o 10, tyle co los na Loterię. Podnoszą ją też podarunki.
 3. **Karta pakietu** w zakładce Karty pokazuje szanse każdej rzadkości (każdej karty i ostatniej) i relację ze Szczęsnym ze zniżką. Tytuł: „Pakiet kart”.
 4. **Brakujące szczegóły:** pakiet zostaje raz dziennie (902 C), bo autor o tym nie pisał. Liczby (4 godziny, wagi rzadkości, zniżki) są w `data/cards.json` (`pack`). Paczki dadzą później też karty efektów (977.3 B).
 5. **Przy okazji:** zasady kart mówiły „najwyżej +15% za wszystkie 156 kart”, a od Łysogór kart jest 207, więc teraz: „najwyżej +15%, od 150 kart”.
-6. **Dalej:** animacja otwierania pakietu. Obrazek pakietu w PixelLab i makieta animacji (MP4 z telefonu) idą na stronę ocen, a do gry po akceptacji.
+6. **Gdy brakuje kart do wylosowania (od 0.8.62):** pakiet ma zawsze trzy karty, a Szczęsny sprzedaje go zawsze. Zasady w następnej sekcji, „Pełna kolekcja kart i karty oddane”.
+7. **Dalej:** animacja otwierania pakietu. Obrazek pakietu w PixelLab i makieta animacji (MP4 z telefonu) idą na stronę ocen, a do gry po akceptacji.
+
+## Pełna kolekcja kart i karty oddane (23.12.2026, od 0.8.62)
+
+Gracz zapytał na czacie, co z pakietami, gdy wszystkie karty są na 5. poziomie: dotąd pakiet dawał wtedy mniej kart albo się nie otwierał. Autor: „Może po zapełnieniu i wbiciu kart na 5 poziom otwiera się możliwość zbierania kart właśnie na sprzedaż jako duplikaty? Wcześniej to się nie zdarza tylko dlatego, że za dużo niefarta by było”. Wcześniejszy pomysł (złoto za brakującą kartę) odpada i nie był w grze.
+
+1. **Dopóki choć jedna karta stwora jest poniżej 5. poziomu,** wszystko działa jak dotąd: źródła dają najpierw to, czego brakuje, a karta na 5. poziomie nie wypada z żadnego z nich.
+2. **Pełna kolekcja,** czyli wszystkie karty stworów na 5. poziomie. Od tej chwili każde źródło daje karty swoją zwykłą szansą, wszystkie po równo, a karta na 5. poziomie przychodzi jako dodatkowa sztuka: na sprzedaż, na wymianę albo do zatrzymania. Dotyczy to pakietów (kupionych i znalezionych), stworów na wyprawach i w Labiryncie, kart z niższych krain, profesji, Gildii i stołów mieszkańców. Karta nowego stwora dodanego do gry otwiera kolekcję na nowo, dopóki i ona nie dojdzie do 5. poziomu.
+3. **Karty efektów** to osobny komplet z tą samą zasadą. Gdy są pełne, a karty stworów jeszcze nie, pakiet nie daje dodatkowej karty efektu, bo zabrałaby miejsce karcie stwora, której brakuje. Z wypraw i od strażników Labiryntu dodatkowe sztuki efektów wypadają od razu.
+4. **Karty oddane.** Własne sztuki, które wyszły od postaci (Skrzynia Konta, Targowisko, Wymiana), źródła liczą tak, jakby dalej u niej były (`cards_given`, migracja 0291; `cardHave` w `src/engine/cards.js`). Dzięki temu karta sprzedana albo oddana nie wypada częściej niż inne: ma taką szansę, jaką ma każda karta przy zwykłym losowaniu z tego źródła. Pełna kolekcja zostaje pełna także po sprzedaży. Sztuka, która wraca jako własna (wyjęta ze skrzyni, z oferty bez kupca), przestaje się liczyć jako oddana. Sztuki od innych się nie liczą, a że przy kartach efektów gra nie zaznacza, skąd są, tam liczy się każda. Zapis zaczyna się od tej wersji.
+   - To osobna tabela, a nie kolumna w `cards`, bo wiersz karty znika z jej ostatnią sztuką.
+5. **Pakiet ma zawsze trzy karty.** Gdy brakuje mniej niż trzech kart stworów, pakiet daje najpierw je, a resztę miejsc zajmują dodatkowe sztuki. Karta efektu zastępuje wtedy dodatkową sztukę, a nie brakującą kartę. Szczęsny sprzedaje zawsze, a znaleziony pakiet zawsze da się otworzyć.
+6. **Pierwsza wygrana na stopniu Szczęsnego** zostaje bez zmian (919 B): gdy wszystkie karty tej rzadkości są już zebrane na 5. poziomie, daje stawkę stopnia w złocie, także przy pełnej kolekcji.
+7. **Czego dodatkowe sztuki nie zmieniają:** poziom karty kończy się na 5., a Encyklopedia, premia kolekcji i osiągnięcia liczą różne karty, a nie sztuki.
+8. **Zmierzone** (360 kart, 2 pakiety dziennie):
+   - zbieranie wszystkiego od zera na 5. poziom trwa tyle samo co dotąd: 307 dni z samych pakietów, 261 dni z pracami profesji i partiami z mieszkańcami;
+   - przy pełnej kolekcji postać z całodobowymi wyprawami, dwoma pakietami i dziesięcioma wygranymi partiami z mieszkańcami trafia dziennie około 7 kart na 100. poziomie i 9 na 200. i 300., czyli tyle, ile każda postać, która dopiero zbiera. Boska wypada średnio raz na 46 pakietów, mityczna raz na 23, legendarna raz na 9.
+9. **Na stronie.** Karta pakietu mówi: „Udało Ci się zebrać wszystkie karty stworów na najwyższym poziomie. Od teraz trafiają Ci się dodatkowe sztuki, na sprzedaż albo wymianę.” (`texts.pack.complete`). Otwarty pakiet i raporty nazywają taką kartę dodatkową sztuką. To samo mówią stół mieszkańca, Encyklopedia (z szansą, z jaką stwór zostawia kartę) i zasady w Salonie Gier. Słowa „udało Ci się zebrać” zamiast „masz” są prawdziwe także wtedy, gdy postać część sztuk sprzedała.
+10. **Pliki:** `src/engine/cards.js` (`cardHave`, `pickCard`, `packCards`, `openPack`, `cardDrop`, `firstWinCard`), `src/server/cards.js` (`dropsOf`, `effectDropsOf`), `src/server/card-goods.js` (`givenAway`, `givenBack`), testy `test/card-return.test.js` i `test/card-packs-page.test.js`.
 
 ## Ewolucje, które zmieniają broń (988; 15.11.2026, od 0.3.64)
 
@@ -3627,6 +3646,503 @@ Autor: „musisz zrobić wszystkie ewolucje towarzyszy nie tylko pierwsze formy 
 - **Jeźdźcy** są narysowani od razu w rozmiarze jeźdźców (`tools/rider-bake.py`), więc mają skalę 1 w `walk.rider.scales` i stoją na liście `baked` w `tools/rider-size.json`.
 - **Sprawdzone lokalnie** na postaci z 320. poziomem klasy: Kwatery (popiersia Burzyciela i Nieśmiertelnego) i scena Walki pieszo i wierzchem (m.in. Niebiański Łucznik i Lodowy Bóg na swoich koniach, tej samej wielkości co postać), na telefonie i na komputerze.
 
+## Szał bestii zamiast Ostatniego szału (3207, 22.12.2026)
+
+Autor przyjął liczby Niepowstrzymanego i dodał, że nazwa „Ostatni szał” nie pasuje już do umiejętności, która rusza poniżej 70% HP. Nazywa się teraz „Szał bestii” („Beast Frenzy”), jak ryk rogatej bestii w jej animacji, a opis nie mówi o ostatnim zrywie. Identyfikator `last-frenzy`, animacja i dźwięk zostają.
+
+
+## Przegląd wszystkich form: cztery przyjęte odpowiedzi (22.12.2026)
+
+Autor po pytaniach 3115–3122 ze strony ocen. Przyjęte: 3115 A, 3116 A, 3117 A i 3119 A. Reszta poszła do poprawki z zasadą na przyszłość: „Nie robi się osobnych mechanik w balansu tylko działa na formach ewolucji konkretnych” i „Możesz działać na tym jak statystyki wpływają na daną postać lub formę a nie jakieś takie wymysły”. Balans form zmienia więc tylko liczby umiejętności i cech, które forma już ma, i to, ile daje jej punkt statystyki.
+
+1. **Cios, który powali przywołańca, leci dalej** (3115 A, `balance.combat.summonThrough`: 1, `summonTakes` w `src/engine/combat.js`). Zmienia zapisaną zasadę „cios przejmuje przywołaniec”: gdy cios umiejętności powali przywołańca, reszta jego siły trafia w następnego przywołańca albo w postać. Zwykły cios i ciosy stworów zatrzymują się na przywołańcu jak dotąd. Odtwarzanie pokazuje trafienie w obie karty (`src/client/sweep-landing.js`).
+2. **Kolos** (3116 A): Nieprzełamany leczy 34–46% HP zamiast 42–57%, a Trzęsienie ziemi pomija 10–20% pancerza. Autor: „Tylko sprawdź czy po obniżce leczenia nie będzie gorszy od swojej poprzedniej formy przypadkiem, także pod względem wartości w skillach”. Nie jest: Niezachwiany Bastionu leczy 18–25%, a każda inna liczba Nieprzełamanego też jest wyższa.
+3. **Arcykapłan** (3117 A): Chór leczy 6–8,5% HP co ruch zamiast 8,2–9,9% i daje +25–55% obrażeń zamiast +31–61%. Psalm Kapłana leczy 2–3%, a Hymn Proroka 8–11%, więc żadna ewolucja tej linii nie traci.
+4. **Wieszcz** (3119 A): Jasnowidzenie daje 20–32% uników zamiast 26–40%, a w zamian leczy drużynę o 1,2–1,6% HP co ruch. Brakujący szczegół: Księga losu Wszechwidzącego leczy 1,5–2,2%, żeby ewolucja nie traciła tego leczenia. Umiejętność z unikami rusza od razu, bez czekania na ranę.
+5. **Sam ten pakiet** na prawdziwych postaciach z Areny: Arcykapłan 57% wygranych zamiast 61%, Kolos 58% zamiast 59%, a żadna forma nie zmienia się o więcej niż 4 punkty procentowe. Przeciw stworom zasada z punktu 1 niczego nie zmienia. Testy: `test/form-answers.test.js`.
+6. **Koszt zasady przy równym ekwipunku** (model, poziomy 260 i 300): formy z przywołańcami wygrywają mniej, Pan Zwierząt 38–45% zamiast ponad 60%, a Król Nawii 1–2% zamiast 7–8%. W odtworzonych prawdziwych pojedynkach tej straty nie widać, a autor chce zostawić Króla Nawii w spokoju, więc jego liczb nie ruszamy, a dolna granica w `test/fourth-evolution.test.js` go nie dotyczy. W `test/pvp-arena.test.js` ma tę samą granicę 1% co inni przywoływacze, a pojedynków kończących się w kilku ruchach może być 6% (na 300. poziomie jest 5,1%, było do 5%).
+
+
+## Statystyki: co robią i kto je daje (22.12.2026)
+
+Autor: „Ogólnie co to za jaja są, weź to wszystko ustaw dobrze, bo klasy dostają bazowe statystyki, które im nic nie dają, to jakiś żart?”, „Te dodatkowe statystyki miały dawać lekkie bonusy, ale też pomijalne w pewnym większym obrazku, a nie dominować...” i „I niech to będzie ustandaryzowane i tylko sugerowanie statystyk itp.”. Przyjął 3335 A (14 punktów za poziom postaci), 3336 (co daje każda z ośmiu) i 3337 (kierunek). Wchodzi w jednym wydaniu z balansem wszystkich form: „nowe statystyki mają być razem z pełnym balansem wdrażane, także wiesz”. Punkty 2–8 zastąpiło 23.12.2026 „Statystyki i balans raz a porządnie” (0.8.67): każda klasa ma własną tabelę, ile daje jej punkt każdej statystyki. Punkt 1 obowiązuje dalej.
+
+1. **Kto daje punkty.** Poziom postaci: 14 punktów do rozdania, każdemu tyle samo (`balance.statRule.pointsPerLevel`, `pointSources` w `src/engine/stats.js`). Poziom klasy: dwie główne statystyki klasy (`growth` w `data/classes.json` i `data/evolutions.json`), razem 4 punkty, a po kolejnych ewolucjach 5, 6, 7, 8 i 9.
+2. **Statystyki klasy.** To te z podpowiedzi formy i te, które daje jej poziom klasy (`ownStatsOf`). Punkt takiej statystyki działa w całości, każdej innej jak jedna dziesiąta (`others`). Zasoby z wypraw i doświadczenie profesji z pobocznej Siły i Intelektu idą po pełnych punktach, jak dotąd.
+3. **Co daje punkt** (`statRule` w `src/engine/formulas.js`): Witalność 3,5 HP (było 5, także na początku gry, z wyższą podstawą HP), Wytrzymałość 3 pancerza jak dotąd, a do tego 1 odporności na magię i 1 HP, Wola 2 odporności jak dotąd, a do tego 1 pancerza i 1 HP. Resztę HP daje sam poziom postaci: `levelHp` klasy × poziom × (1 + poziom / 60). Łucznik i Cień dostają go najwięcej, bo nie żyją ani Wytrzymałością, ani Wolą. Towarzysz dostaje z tego ćwierć (`companionLevelHp`): nie ma profesji ani tylu właściwości, więc z całością miałby na wysokich poziomach nawet trzy razy więcej HP niż dziś.
+4. **Mądrość** wzmacnia ciosy, leczenie i osłony, a **Percepcja** siłę krytyka: o 1% za każdą setną część K poziomu postaci (na 300. poziomie za 60 punktów). Każdy punkt daje tyle samo co poprzedni i żaden niczego nie odbiera (`statForce`). Nie ma ukrytej „zwykłej” liczby punktów, poniżej której postać słabnie. Liczby leczenia i osłon Maga i Kleryka są przez to w danych niższe o tyle, ile zwykle dokłada im Mądrość. Leczenia, które mają Mądrość w opisie („oraz 1 HP za każde 10 Mądrości”), idą po swoich liczbach i nie rosną drugi raz, więc żadne nie leczy ponad pełne HP.
+5. **Szansa na krytyk** postaci rośnie po własnej krzywej, także ponad 50% (`critCurve`, `critChance`). Stwory idą po `critCap`.
+6. **Broń i statystyka główna:** od 50. poziomu dwie trzecie bazy ciosu daje statystyka, a jedną trzecią broń (`combat.statDamage.share`, było po połowie), a krzywe `statDamage` klas są dobrane od nowa, tak że zwykła postać bije tyle co przed zmianą.
+7. **Szybkość.** Wojownik, Mag i Kleryk mieli ją z przypadkowej Zręczności z przedmiotów i profesji. Teraz mają swoją (`ownSpeed`), taką jak średnio mieli. Linia Gladiatora żyje Zręcznością, więc ma szybkość z niej, a nie tę stałą.
+8. **Początek gry bez zmian:** do 25. poziomu wszystko działa jak dawniej, od 50. w całości, a pomiędzy rośnie prosto, tak samo jak zasada o broni.
+9. **Strojenie.** Zwykła postać klasy, z tym, co prawdziwe postacie mają na sobie i z profesji (`tools/equal-gear.mjs`, „z czego jest postać”), jest tak samo silna jak przed zmianą, z różnicą do kilkunastu procent między klasami. Miarą jest to, o ile silniejsza jest postać z trzema przeciętnymi właściwościami jednej statystyki w pojedynkach z każdą formą etapu i na wyprawach. Pilnuje tego `test/stat-rule.test.js`: na poziomach 50, 100, 200, 300 i 400 żaden punkt nie obniża żadnej liczby, najlepsza statystyka daje najwyżej około dwa razy tyle co druga, każda statystyka klasy daje co najmniej ćwierć najlepszej, a obca mniej niż połowę najlepszej i mniej niż każda własna.
+
+## Balans wszystkich form (23.12.2026)
+
+Autor: „klasy na tym samym stopniu ewolucji miały mniej więcej balans na tym samym eq i warunkach, a żeby jednocześnie kolejne formy były wyraźnie silniejsze. Tylko tyle i aż tyle” i „nowe statystyki mają być razem z pełnym balansem wdrażane, także wiesz”. Wchodzi więc w jednym wydaniu ze statystykami (wyżej). Zmieniają się tylko liczby umiejętności i cech, które forma już ma, i to, ile daje jej punkt statystyki, bez nowych mechanik.
+
+1. **Miara.** Prawdziwe postacie z gry, każda w każdej formie swojego etapu, w tym samym ekwipunku i z tymi samymi profesjami, każda para form po kilka razy (`tools/equal-gear.mjs`, tylko sumy dla co najmniej 3 postaci). Przed zmianą klasy wygrywały od 25 do 71% pojedynków, a formy od 17 do 94%. Teraz klasy 44–56%, a formy 42–62%. Na 5. etapie jest za mało postaci na taki pomiar, więc jego liczby pochodzą z modelu, który na niższych etapach myli się średnio o 1–4 punkty.
+2. **Najbardziej odstaje para** Kleryk i Cień na 4. etapie: Kleryk wygrywa 77% (było 76%). Każda inna para klas na etapach 1–4 mieści się między 35 a 65%. Przed zmianą pary dochodziły do 93%.
+3. **Pierwszy dzień:** postać w tych samych rzeczach ma cios razy wytrzymałość na poziomie 96–118% dzisiejszego w każdej klasie na etapach 1–3.
+4. **Każda forma wygrywa ze swoją poprzednią** (3004–3006 A, `test/form-ladder.test.js`), zaraz po ewolucji, w środku i pod koniec etapu. Zmierzone na prawdziwych postaciach (63–100%, Archanioł ze Świętym 69% zamiast 3%) i na modelu 22 poziomów. Ta zasada stoi wyżej niż dokładny procent wygranych w etapie: gdy obu naraz się nie da, słabnie forma niższa. Zostają: Uzdrowiciel z Klerykiem bez ewolucji 37% (było 15%, nikt w tym pojedynku nie pada), Truciciel bez dobrych rzeczy zaraz po ewolucji, a Kolos i Demiurg na kilku poziomach mniej więcej po równo.
+5. **Linia Nekromanty.** Legion Króla Nawii zostaje taki, jakim osłabił go autor (5 ruchów, co 10). Ustąpił Licz: Armia umarłych też 5 ruchów, co 10 (było 6, co 8), a Wskrzeszenie Nekromanty 5 ruchów (było 6), za to z mocniejszym szkieletem. Król Nawii wygrywa z Liczem zawsze (było 53%), a z Niebiańskim Łucznikiem mniej więcej co drugi pojedynek.
+6. **Przywołańce Arcydruida** dalej biją o co najmniej jedną piątą mocniej niż Druida, a Pradruida i Ojca Puszczy nie słabiej niż poprzedniej formy (#530, `test/druid-chain.test.js`).
+7. **Duże leczenia Kleryka** nie mogą się marnować: próg jest tak dobrany, żeby przydawała się większość leczenia. Odnowa rusza poniżej 25% HP (jak dotąd), Wielka odnowa i Cudowne uzdrowienie poniżej 35%, Boskie uzdrowienie poniżej 50%, a Tchnienie życia poniżej 60%, bo Archanioł i Serafin zamieniają nadwyżkę w tarczę (30 i 40% HP). Wyższe progi (55–75%) wygrywały tyle samo, ale marnowały do dwóch trzecich leczenia. Zamiast nich formy leczące mają mocniejsze zwykłe ciosy: najbardziej Cudotwórca, który nie ma umiejętności zadającej obrażenia, a Święty, Archanioł i Serafin mniej, żeby Święte światło, Skrzydła światłości i Sześć skrzydeł zostały mocnymi umiejętnościami.
+8. **Długość pojedynków.** Postacie z nowymi statystykami są trochę twardsze, więc tempo Areny (`arena.duel.tempo` w `data/settlement.json`) na poziomach 50–250 jest o jedną dziesiątą niższe. Sędzia kończy 60, 52, 43 i 42% pojedynków prawdziwych postaci na etapach 1–4 (było 58, 47, 38 i 46%).
+9. **Słabo rozwinięte postacie.** HP za sam poziom liczy się tak samo z ekwipunkiem i bez niego, więc postać bez profesji i dobrych właściwości jest twardsza niż dotąd: na poziomach 30–60 omdlewa rzadziej. Za to szanse klas są wśród takich postaci mniej równe niż dotąd. Najsłabiej rozwinięta trzecia część postaci 1. etapu ma 66% zwykłych punktów z przedmiotów i profesji i wygrywa jako Kleryk 39% pojedynków (było 47%), jako Wojownik 42% (53%), jako Mag 58% (44%), a jako Cień 57% (49%). Sprawdzone i odrzucone: 20 HP za poziom klasy dla pierwszych form Kleryka i mocniejsze pierwsze poziomy umiejętności.
+10. **Wyprawy samotnej postaci** są tak trudne jak dotąd, z różnicą do kilkunastu procent siły stworów. Więcej tracą Pan Zwierząt, Władca Puszczy, Arcykapłan, Prorok i Wieszcz (jedną czwartą do jednej trzeciej), którzy byli tam jednymi z najsilniejszych. Przywołańce linii Druida mają mniej HP, bo biorą je z many, a Mag ma jej teraz mniej, ale cała forma znosi na wyprawach tyle co dotąd.
+11. **Forma i jej poprzedniczka na samotnych wyprawach** (o ile mocniejsze stwory znosi nowa forma na postaci takiej jak u graczy, zaraz po ewolucji i dalej w etapie). Większość znosi stwory o 10% do dwóch razy mocniejsze. Mniej więcej po równo są zaraz po ewolucji: Kapłan (×1,02, było ×1,15), Strzelec Wyborowy (×1,05), Truciciel (×1,07), Tytan (×1,07, było ×0,77) i Awatar Żywiołów (×0,98, było ×0,98), a trochę słabsze: Pan Zimy (×0,92, było ×1,00), Arcymag Żywiołów (×0,95, było ×1,00) i Wieszcz (×0,95, było ×1,18). Dalej w etapie wszystkie trzy są mocniejsze (×1,06–1,18). Arcymag kończy walki szybciej, ale Promień Żywiołów Elementalisty spowalnia wrogów, więc Elementalista mniej obrywa. Same obrażenia w grupę Deszczu meteorów naprawiłyby to bez ruszania pojedynków, ale musiałyby przewyższyć obrażenia w jednego wroga, co byłoby nielogiczne.
+12. **Ryzyko w najnowszym miejscu (wybór B z 19.11.2026).** Postać bez profesji, na której było mierzone, omdlewa tam rzadziej: na 210. poziomie 9% wypraw 4 h zamiast 33%, na 245. 1% zamiast 12%, na 296. prawie nigdy zamiast 6% (300 wypraw na poziom, towarzysze tacy jak z Karczmy). Postacie takie jak u graczy prawie tam nie omdlewały (najwyżej 1% na 210. poziomie), ani przed zmianą, ani po niej, więc siła miejsca na razie zostaje. Jeśli autor zechce z powrotem jednego omdlenia na pięć wypraw, najlepiej ustawić ją po wydaniu, z tego, jak naprawdę idzie graczom.
+13. **Wieże.** Środkowa forma etapu wchodzi tak wysoko jak dotąd. Niżej o 9–17% zatrzymują się Pan Zwierząt, Gromowładny, Mściciel Niebios, Archanioł, Wieszcz i Kolos, wyżej m.in. Lodowy Król, Lodowy Bóg i Cudotwórca.
+14. **Testy z zasadami autora.** Zasady zostają takie same dla wszystkich form, a forma albo poziom, którym się nie udaje, stoi w teście z nazwy, ze zmierzoną liczbą. Są to: Arcymag Żywiołów (na wyprawach mniej więcej tak dobry jak Elementalista, wszystkie inne drugie formy wyraźnie lepsze od pierwszych), Prorok (2,7% pojedynków modelowych postaci bez profesji na 200. poziomie, u graczy 52%), Wieszcz (3,8% na 260., u graczy 57%), Pradruid (w Wieży Solo o 15% niżej od najlepszej czwartej formy poza Archaniołem, na postaciach takich jak u graczy o 5%), Zręczność Maga (od 200. poziomu do 40% wartości jego najlepszej statystyki, inne statystyki spoza klasy najwyżej jedna trzecia) oraz długość pojedynków modelowych postaci bez profesji: 45–57 ruchów na poziomach 100–500 i do 80 w Łysogórach (przed zmianą do 40 i 44).
+
+## Kolejka zleceń: na ile godzin naprzód (22.12.2026)
+
+Gracz zaproponował w komentarzu do „Co nowego?”, żeby cała kolejka miała limit godzin: krótkie prace da się wtedy ustawić jedna za drugą, a gracz i tak zagląda do gry. Autor: „mądre z tym ograniczeniem godzin, ale jak ktoś sobie ustawił już coś na dłużej to tego nie bedziemy kasować. I przy 8 kolejkach wtedy maksymalne zlecenia ustawione do 24h”.
+
+1. **Limit:** 3 zlecenia do 15 godzin, 5 zleceń do 18 godzin, 8 zleceń do 24 godzin (`orders` w `data/professions.json`: `hours` i `spaces[].hours`).
+2. **Co się liczy** (brakujący szczegół): reszta pracy, która trwa, i wszystkie czekające zlecenia razem. Z każdą godziną robi się więc miejsce na następną. Dotąd limit wynosił 24 godziny samych czekających, przy każdej liczbie miejsc.
+3. **Dłuższe kolejki ustawione wcześniej zostają.** Nowe zlecenie dodasz do takiej, gdy zostanie w niej mniej godzin niż limit.
+4. **Pierwsza praca** może trwać tyle, na ile pozwala jej profesja.
+5. **Okno „Więcej miejsc”** mówi też, na ile godzin naprzód ustawisz kolejkę po zakupie.
+6. **Zwrot kupionych miejsc.** Autor: „Osoby, które kupiły miejsca w kolejce mają zwrot na życzenie przez tydzień”. Kto kupił miejsca najpóźniej 22.12.2026, może je oddać do końca 30.12.2026 (`orders.returns` w `data/professions.json`). Przycisk „Oddaj kupione miejsca” stoi w kolejce, pod „Więcej miejsc”. Szczegóły rozstrzygnięte przy budowie:
+   - Oddaje się wszystkie kupione miejsca naraz, za tyle Punktów Systemu, ile kosztowały. Kolejka ma znowu 3 miejsca i 15 godzin, a zlecenia, które już w niej czekają, zostają.
+   - Wracające Punkty liczą się znowu jako kupione, w takiej liczbie, jaką dały pakiety tej postaci. Kto kupił pakiet tylko dla miejsc, może więc oddać także pakiet, na zwykłych zasadach.
+   - Oddane miejsca można kupić jeszcze raz, ale już bez prawa do takiego zwrotu.
+
+## Rozdawanie punktów od nowa (3335 A, 3338, 3339, 23.12.2026, włączone w jednym wydaniu z balansem wszystkich form)
+
+Autor: „klasa daje tylko swoje główne statystyki, a resztę rozdaje gracz” (wariant B), „Każdy zostanie oczywiście poproszony przy wejściu o rozdysponowanie statystyk raz jeszcze - suwakami lub automatycznie”, „Nie może być "Później", po prostu to okno musi się wyświetlić przy pierwszej sytuacji, w której nie trwa żadna wyprawa.”, „Nie no, powinna być blokowana rozgrywka całkiem, bo sobie ludzie będą psuć rozgrywkę.” i „nowe statystyki mają być razem z pełnym balansem wdrażane, także wiesz”. Przyjął okna (3339), suwaki (3329), wygląd na co dzień (3331), 14 punktów za poziom postaci (3335 A) i dwa tygodnie darmowej zmiany afiksów (3338).
+
+1. **Jeden przełącznik.** Wszystko z tej sekcji działa tylko tam, gdzie `STATS_BY_HAND` jest „on” (`wrangler.jsonc`), a włącza się je w wydaniu z balansem, w grze i na wersji testowej naraz. **W chwili wydania:** trwająca wyprawa kończy się walkami policzonymi przy wyruszeniu. Pojedynek na Arenie liczy się cały w chwili stuknięcia, więc żaden nie trwa. W Podboju paski strażników i obrońców zostają takie, jak są, a następny cios liczy się już po nowemu.
+2. **Prośba.** Gdy nie trwa żadna wyprawa, okno wypełnia ekran. Do wyboru „Rozdaj według klasy” (jedno stuknięcie) i „Rozdam samodzielnie” (suwaki). Nie ma „Później” ani krzyżyka. „Zatwierdź” działa dopiero, gdy nie został ani jeden punkt. W zasięgu są tylko FAQ, Ustawienia i wylogowanie.
+3. **Blokada na serwerze** (`pointsFirst` w `src/server/stat-points.js`): do rozdania punktów serwer odmawia wszystkiego poza postacią, kontem, FAQ, raportami i samym rozdaniem, więc okna nie obejdzie się z pominięciem strony. Punkty rozdaje się raz: serwer liczy sumę, a drugie rozdanie (druga karta, drugie urządzenie) nie przejdzie.
+4. **Trwająca wyprawa kończy się po staremu.** Jej walki są policzone i zapisane przy wyruszeniu (`hunt_runs`). W jej trakcie widać linię „Po tej wyprawie rozdasz punkty na nowo.”, a reszta gry działa. Gdy wyprawa się skończy, serwer przyjmuje już tylko odbiór łupów. Potem można obejrzeć raport, a w miejscu „Wyrusz ponownie” stoi „Rozdaj punkty na nowo”.
+5. **Dawne punkty zostają w bazie** obok nowych (`characters.points`, nowe w `anew`), bez nowej kolumny i migracji: tabela postaci nie ma już miejsca na kolumny.
+6. **Nikt nie ma mniej.** Kto po zmianie miałby mniej punktów niż przed nią (klasa dużo wyżej niż postać), dostaje różnicę do rozdania (`pointsMissing`, stara zasada w `data/stat-points.json`).
+
+**Nasze wybory** (brakujące szczegóły):
+
+7. **Tryb uproszczony:** punkty idą według klasy bez okna, tak jak zawsze w tym trybie.
+8. **Bez okna:** nowa postać, postać do 20. poziomu, która nigdy nie rozdała punktów (czekają jak po każdym poziomie), i postać w trakcie wprowadzenia (jej punkty idą według klasy, żeby okno nie przerwało początku gry).
+9. **Nieobecni gracze:** dopóki właściciel nie wejdzie do gry, jego postać na Arenie, w Gildii i w Bramie Wypraw walczy z punktami rozłożonymi według klasy.
+10. **Każda postać konta** ma swoje okno, gdy się nią pierwszy raz zagra. Prace w Profesjach, które już trwają, idą dalej. Nową nazwę w miejsce niedozwolonej zmienia się przed punktami.
+11. **Liczby pod suwakami** pokazują przy rozdawaniu od nowa różnicę wobec podziału według klasy, bo do tej chwili postać liczy się właśnie tak.
+12. **Czekające darmowe zerowanie po ewolucji** przepada razem z rozdaniem od nowa: to było to samo.
+
+**Opisy statystyk po pomiarach (3353 A–F, przyjęte 23.12.2026).** Autor przyjął sześć zmian w opisach z 3335 i 3336:
+
+- **A.** Mądrość: „Twoje ciosy, leczenie i osłony są mocniejsze. Masz też więcej many.” Wzmacnia także zwykłe ciosy.
+- **B.** Wytrzymałość i Wola dają też trochę HP.
+- **C.** Dwie trzecie ciosu zależy od statystyki, a jedna trzecia od broni (było po połowie). Mówi o tym nowe pytanie w FAQ.
+- **D.** Punkt statystyki spoza klasy liczy się w jednej dziesiątej, tak samo w każdej z nich.
+- **E.** Podpowiedź Kleryka i linii Wielkiego Inkwizytora: Wytrzymałość 1 i Wola 1 zamiast Wytrzymałości 2.
+- **F.** Wojownik, Mag i Kleryk mają stałą szybkość swojej klasy, więc ich opis Zręczności mówi już tylko o unikach.
+
+**Liczby na kartach umiejętności (23.12.2026).** Mądrość podnosi w walce leczenie, tarcze, odbicie i premie pieśni (`WISE` w `src/engine/combatant.js`), więc karty muszą to mówić. W Umiejętnościach postaci i na stronie towarzysza stoją prawdziwe liczby z jego Mądrością, na tym poziomie umiejętności i na następnym (`skillView`). Karta ewolucji i Drzewko ewolucji nie dotyczą żadnej postaci, więc mają liczbę bazową i zdanie „Mądrość jeszcze to wzmacnia.”. Leczenie i tarcze poniżej 10% mają jedno miejsce po przecinku, bo przy 2% na ruch zaokrąglenie ukryłoby całą Mądrość.
+
+**Kwestia narratora `lead-stats` (3359 i 3360, przyjęte 23.12.2026).** Poziom klasy nie daje już punktów do rozdania, więc z kwestii znika wtrącenie „– czy to klasy, czy postaci –”. Teraz brzmi: „Zdobycie poziomów w wyniku wypraw daje Ci również punkty statystyk do rozdysponowania. Zajrzyjmy do nich.”, a po angielsku: „Gaining levels on explorations also gives you stat points to distribute. Let us take a look at them.”. Nagrania są wycięte z dotychczasowych, nic nie jest nagrane od nowa, i kończą się 0,3 s po ostatnim słowie. Autor przyjął oba bez uwag: 3359 po polsku, 3360 po angielsku. W grze są dokładnie te pliki, które ocenił.
+
+Krótkie zdania są w `data/stat-points.json`, a pełne opisy w `data/stats.json`, od razu po polsku i po angielsku. Liczby i zasadę wprowadza osobna zmiana silnika (`balance.statRule`), która wchodzi w tym samym wydaniu.
+
+**Na co dzień:** Statystyki mają najpierw statystyki klasy, a pod nimi pozostałe z dopiskiem, że dają tylko mały dodatek. „Rozdaj suwakami” otwiera te same suwaki, a punkty mogą tu poczekać. „Rozdawaj punkty automatycznie” (na początku wyłączone) rozdaje je po każdym poziomie według klasy. „Wyzeruj punkty” wyłącza to rozdawanie, bo inaczej punkty rozeszłyby się od razu z powrotem.
+
+**Zaklinaczka (3338):** „Przez dwa tygodnie każdy może za darmo zmienić u Zaklinaczki afiksy statystyk spoza swojej klasy, każdy raz.” Dwa tygodnie liczą się od pierwszej chwili z włączonym przełącznikiem (zapisanej w `server_settings`) do końca czternastego dnia po niej, a datę końca widać u Zaklinaczki. Statystyki klasy to jej dwie główne i te z podpowiedzi. W rzeczach towarzysza liczy się jego klasa. Darmowa zmiana nie podnosi ceny następnej i nie daje relacji, żeby nie opłacało się nią nabijać. Dotyczy też rzeczy zdobytych w tych dwóch tygodniach.
+
+## Eksploracja i Targowisko: list gończy i ikony ekwipunku (22.12.2026)
+
+1. **List gończy ma znowu swój pasek** z obrazkiem poszukiwanego, imieniem i miejscem. Autor: „List gończy w nowej Eksploracji musi być podpisany ikonką stwora też, najlepiej starym paskiem tak naprawdę”. Stoi pod „Twoją wyprawą”, w krainie i na miejscu, gdzie poszukiwany żyje, oraz w trakcie wyprawy do tego miejsca. Znikł za to sam napis „List gończy” i pasek schowany w oknie Bestiariusza.
+2. **Kwadraty rodzajów ekwipunku na Targowisku** pokazują przedmiot Tier I klasy postaci, a nie to, co postać nosi. Autor: „powinny jawić się jakieś ustandaryzowane wybrane pod daną klasę, najlepiej Tier I danej klasy, bo jak talizman niezałożony na przykład to się świeci puste miejsce”. Forma, która walczy bronią innej klasy (np. Nekromanta), ma jej przedmioty (`firstBase` w `src/engine/gear.js`).
+
+## Sklep Systemu: obniżki na Święta i zakładka „Przecenione” (22.12.2026)
+
+Autor: „Trzeba też zrobić jakieś rabaty.”, „myślę o przecenieniu tych limitowanych rzeczy, które są do 24 grudnia właśnie w dzień 24 grudnia na przykład o 50%, a do tego od 24 grudnia do 31 grudnia reszta (czyli renifer i reszta limitek) o 20%” i „w kwestii rabatów oczywiście warto wtedy poza kategorią Limitowane zrobić jeszcze kategorię "Przecenione"”.
+
+1. **24 grudnia o 50% taniej:** Szron 150, Szczodre Gody 75 i Śnieżyca 250 Punktów Systemu, w sklepie i w oknie kalendarza. Od 25 grudnia nie ma ich już w sprzedaży, jak dotąd.
+2. **Od 24 do 31 grudnia o 20% taniej:** Renifer 800 i zimowe stroje po 640.
+3. **Rzeczy z Nocy Sylwestrowej bez obniżki.** Wchodzą do sklepu 31 grudnia, więc nie mają ceny, od której można by je przecenić.
+4. **„Przecenione”** stoi obok „Limitowanych” na górze sklepu i pokazuje tylko to, co jest tańsze i czego postać jeszcze nie ma, od największej obniżki. Gdy nic takiego nie ma, zakładki nie widać.
+5. **Przy cenie** jest cena przekreślona, procent i najniższa cena z 30 dni przed obniżką, jak każe ustawa o informowaniu o cenach (art. 4 ust. 2).
+6. **Dane, nie kod:** `discounts` w `data/cosmetics.json` ma procent, pierwszy i ostatni dzień i listę rzeczy (`src/engine/discounts.js`). Dwie obniżki się nie dodają, liczy się większa.
+7. **Brakujący szczegół:** kto kupił coś przed obniżką, nie dostaje różnicy. Autor o tym nie pisał.
+8. **Piątki** są osobno: zob. „Sklep Systemu: piątkowe obniżki”.
+
+## Sklep Systemu: piątkowe obniżki (22.12.2026)
+
+Autor: „w piątki robić rabaty ogólne na rzeczy w sklepie systemu, które najrzadziej schodzą - 5 takich itemów, każdy z innej kategorii. Rabat też 20%”.
+
+1. **Co piątek, przez cały dzień czasu polskiego,** pięć rzeczy ze stałej oferty jest o 20% tańszych, każda innego rodzaju (ramka, tło, aura, ślady, wygląd wierzchowca, chowaniec, skórka, wygląd Obozu). Pierwszy raz 25.12.2026. Bez rzeczy limitowanych, sezonowych i z wydarzeń oraz bez Rozszerzeń.
+2. **„Najrzadziej schodzą”.** Gra nie prowadzi spisu zakupów, więc liczy, ile postaci ma daną rzecz (`characters.cosmetics`). W każdym rodzaju wybiera tę, którą ma najmniejsza część postaci, a z tych pięć najrzadszych. Skórkę liczy tylko wśród postaci jej klasy. Rzecz z kodu albo podarowana przez autora liczy się jak kupiona.
+3. **Raz na tydzień, nie przy każdym wejściu.** Wybór robi zegar serwera w ostatnie dwie godziny czwartku i zapisuje go w bazie (`friday_sales`), więc jest ten sam dla wszystkich przez cały dzień. Gdyby w czwartek się nie udało, robi to pierwsza minuta piątku.
+4. **Odpoczynek.** Ta sama rzecz wraca najwcześniej po ośmiu tygodniach, a nowa (`since` w `data/cosmetics.json`) nie jest przeceniana przez pierwsze 30 dni. Dzięki temu najniższa cena z 30 dni zawsze jest pełną ceną. Rzecz bez `since` jest w sklepie od dawna. Gdy w jakimś rodzaju nic nie zostaje, wchodzi inny rodzaj.
+5. **W sklepie:** zakładka „Przecenione” i zakładka danej rzeczy, z napisem „Tylko dziś”, ceną przekreśloną, −20% i najniższą ceną z 30 dni. Kropka na stoisku i na zakładce, dopóki gracz tam nie zajrzy.
+6. **Cenę ustala serwer.** Strona wysyła cenę, na którą zgodził się gracz. Gdy obniżka skończyła się o północy, serwer nic nie sprzedaje i mówi, ile rzecz kosztuje teraz.
+7. **Liczby w danych:** `fridays` w `data/cosmetics.json` (procent, ile rzeczy, po ilu dniach rzecz wraca, ile dni nowa rzecz czeka). `discounts` może teraz obniżać także rzeczy ze stałej oferty, a sprawdzanie danych to przepuszcza.
+8. **Dlaczego osiem tygodni** (brakujący szczegół): przy pięciu te same 25 rzeczy wracałyby co piąty piątek, a 19 z 44 nie trafiłoby na obniżkę nigdy. Przy ośmiu dostają ją prawie wszystkie, dalej po pięć w tygodniu. To jedna liczba (`againDays`).
+9. **Testy:** `test/friday-sale.test.js` (wybór, cały rok piątków, północ czasu polskiego, zakup) i `test/limited-goods-page.test.js` (strona).
+
+## Zaklinaczka: „Warto zakląć” według tego, co statystyka naprawdę daje (zgłoszenie gracza, 22.12.2026)
+
+1. **Zgłoszenie:** Zręczność dawała Klerykowi 3000 Mocy, a Zaklinaczka radziła ją wymienić. Podpowiedź (319 A) patrzyła tylko na to, w co klasa wkłada punkty, a żaden Kleryk nie wkłada ich w Zręczność.
+2. **Sprawdzone:** z tym samym afiksem w każdej statystyce po kolei Zręczność daje Świętemu i Archaniołowi najwięcej Mocy ze wszystkich. W pojedynkach z własną kopią bez tego afiksu Kleryk ze Zręcznością wygrywał 100% walk, a z Percepcją 61–64%.
+3. **Od teraz:** gwiazdkę ma statystyka, w którą klasa wkłada dużo punktów, i ta, która daje co najmniej połowę tego, co najlepsza. „Warto zakląć” wskazuje spośród pozostałych afiksów ten, który daje najmniej. Liczy się Moc z tego, co postać ma na sobie (`powerPerPoint`), a przy przedmiotach towarzyszy Moc towarzysza. Działa także bez trybu uproszczonego, bo samej Mocy nie pokazuje.
+4. **Bez zmian:** Zręczność Nekromanty liczona jako Intelekt i Mądrość ważna dla form, których przywołańcy biorą HP z many (#506).
+
+## Zagrożenie liczy spotkanie z elitą albo czempionem (22.12.2026)
+
+Gracz zgłosił, że przegrał kilka wypraw, przy których gra pokazywała „poniżej 1%”, i że w każdej był czempion albo elita. Autor: „Po prostu powinno liczyć zawsze jakbyś spotkał elitę lub czempiona (silniejszego)”, a o unikaniu: „Tak "unikaj elit i czempionów" liczy tak jak do tej pory - z szansą o wiele mniejszą”.
+
+1. **Co było nie tak.** Zagrożenie było średnią ze wszystkich wypraw, a elitę albo czempiona spotyka się mniej więcej w jednej na pięć czterogodzinnych. Kto przegrywał z czempionem zawsze, widział średnią bliską zera. Trudność gry się nie zmieniła.
+2. **Co liczy teraz** (`src/engine/threat.js`). Szansę porażki na wyprawie tej długości, na której postać raz na pewno trafia na elitę albo czempiona: na tego, z którym ta postać radzi sobie gorzej. Spotkanie wypada w każdej walce wyprawy tak samo często. Z „Szukaj” (także z plotką i z rangą u Łowców) dochodzą kolejne, według ich szans.
+3. **„Unikaj”** liczy wyprawę bez nich, jak dotąd. Tak samo miejsca bez elity i czempiona oraz miejsca bezpieczne, bo tam przed nimi się ucieka i nie ma porażki.
+4. **List gończy.** Poszukiwany z listu w ręku liczy się jako spotkany, obok elity albo czempiona, także z „Unikaj”, które go nie omija. Do tej pory zagrożenie nic o nim nie wiedziało, a na czterogodzinnej wyprawie spotyka się go ponad cztery razy na pięć. Gra pokazuje, ile wynosi szansa bez niego, gdy to inny stopień paska.
+5. **HP na starcie** liczy się naprawdę: próbne wyprawy ruszają z tym HP, które postać ma, z dokładnością do jednej dziesiątej. Dotąd przeliczał to wzór, który mylił się w obie strony (Wojownik z połową HP: 85% zamiast 12%, Łucznik z ćwiercią: 3% zamiast 22%). Doszły też tydzień roku i Sala trofeów.
+6. **Blisko zera.** Gdy ze stu próbnych wypraw przegrane są najwyżej dwie, walki z elitą, czempionem i poszukiwanym, które były bliskie, toczą się jeszcze po cztery razy z tego samego miejsca wyprawy. Dłuższa wyprawa nigdy nie pokazuje mniej niż krótsza.
+7. **Czego zagrożenie nie liczy i czemu.** Mikstur wzmacniających (tylko ułatwiają), tropu i Strażnicy (zmieniają tylko to, które zwykłe stwory się spotka), wydarzeń na końcu wyprawy (walkę wybiera gracz, prawie każde ma wyjście bez walki).
+8. **Sprawdzone** na 67 losowych postaciach z poziomów 20–300, 600 prawdziwych wypraw każda. „Unikaj”: pokazane średnio 10,0%, naprawdę 10,3%. Nowa liczba: pokazane 31,6%, a wśród wypraw, które trafiły na elitę albo czempiona, przegranych 29,5%. Trochę za wysoko wychodzi tylko tam, gdzie wiele wypraw pada, zanim do spotkania dojdzie.
+9. **Ile to zmienia** (te same postacie, najnowsze miejsce ich poziomu, godzina wyprawy, średnia szansa). Samotny gracz ze zwykłym ekwipunkiem: 21% → 69%, „bardzo wysokie” u 84% zamiast 38%. Ze słabym ekwipunkiem i Towarzyszami: 5% → 20%. Z dobrze ubranymi Towarzyszami: 0% → 0%. Dlatego stopnie paska są łagodniejsze (punkt 10).
+10. **Nowe stopnie paska (3299 B).** Autor, po tabeli z tymi liczbami: „wdrażaj, ale z łagodniejszymi progami: umiarkowane od 5%, wysokie od 20%, bardzo wysokie od 50%”. Dotąd było 1%, 5% i 15% (`THREAT_LIMITS`). „Bardzo wysokie” widzi teraz 76% samotnych graczy ze zwykłym ekwipunkiem przy godzinie (z dawnymi progami byłoby 84%), a wśród tych ze słabym ekwipunkiem i Towarzyszami 18% (38%). „Poniżej 1%” znaczy teraz dokładnie to, a nie całe „niskie”: przy 3% gra mówi „ok. 3%”.
+11. **„Polecane miejsce”** to najwyższe miejsce z niskim albo umiarkowanym zagrożeniem, w którym poza spotkaniem z elitą przegrywa się rzadziej niż raz na dziesięć wypraw (`RECOMMENDED_BELOW`). Bez tego drugiego warunku gracz z „Unikaj” dostawałby miejsca, w których naprawdę przegrywa do 19% wypraw. Wobec tego, co było przed zmianą, 141 ze 160 graczy dostaje to samo miejsce, 13 o jedno niższe, 4 o jedno wyższe, a 2 nadal nie ma żadnego. Najgorszy z nich przegrywa tam ok. 6% wypraw.
+12. **Ekran, oba widoki.** Pod paskiem stoją obie liczby w jednej linii, gdy różnią się o cały stopień albo o co najmniej 10 punktów: „Szansa porażki, gdy trafisz na elitę: ok. 68%. Z „Unikaj elit i czempionów”: ok. 19%.” Stuknięcie prowadzi do wyboru w Opcjach. Ta sama podpowiedź stoi nad „Wyrusz”, gdy „Unikaj” daje niskie albo umiarkowane. Rada mówi wtedy „Elita jest na razie za silna.”, a nie „Za trudne na teraz.”. Przy „Unikaj” stoi zdanie, że poszukiwanego z listu i tak można spotkać.
+13. **Sołtys** mówi przed wzięciem listu, że poszukiwani są tak silni jak elity ze swoich miejsc i że na dłuższej wyprawie zwykle się ich spotyka. **FAQ** ma dwa nowe pytania: co oznacza procent przy zagrożeniu i dlaczego ta sama wyprawa nie robi się łatwiejsza z awansem (stwory rosną z graczem w granicach poziomów miejsca).
+14. **„Strzała przeznaczenia” a poszukiwany.** Mistrz Łuku zadaje elitom i czempionom dwa razy więcej obrażeń, ale poszukiwany nie miał w walce żadnego znaku, więc trafiał go jak zwykłego stwora i przegrywał z nim zawsze tam, gdzie elita wygrywała raz na cztery. Poszukiwany ma teraz własny znak (`wanted`), nie znak elity, więc liczniki elit i ich łupy się nie zmieniają. Ustawia go tylko wyprawa, więc Arena, Brama, Inwazje, Labirynt i Wieże są bez zmian. Poza tym poszukiwany jest tak silny, jak mówią zasady: w 592 parach walk wygrywał 39,7%, a elita 35,5%.
+15. **Koszt.** Pierwsze pytanie o miejsce liczy się około 1,4 raza dłużej niż dotąd, z listem gończym na to miejsce dwa razy tyle. Potem wynik jest w pamięci, dopóki nic się nie zmieni.
+16. **Testy:** `test/threat-trips.test.js` (nowy sens, wobec prawdziwych wypraw), `test/threat-steady.test.js`, `test/wanted.test.js`, `test/explore-compact.test.js` i miejsca, które używały dawnej średniej.
+
+## Oceny i komentarze do zmian w „Co nowego?” (3169–3172, 22.12.2026, 0.8.52)
+
+Pomysł gracza: ankiety, w których gracze ocenią „nie każdą mniejszą” zmianę, „jak hotfixy”, ale „te najbardziej znaczące”. Autor: „Albo po prostu do "Co nowego?" dodać taką opcję oceniania, dzięki czemu miałbym wgląd w to co gracze sądzą” i „Można też dodać opcje "Zostaw komentarz" do każdej aktualizacji”. Przyjął makiety (3169), ocenianie tylko większych zmian, które sam zaznaczy (3170 A), liczby widoczne po oddaniu głosu (3171 A) i komentarze od 5. poziomu (3172 A).
+
+1. **Ekran `#/co-nowego`** (`src/client/screens/news.js`) zamiast okna: zakładka „Większe zmiany” (20 ostatnich) z kafelkami i zakładka „Wszystkie” (30 ostatnich wpisów), w której drobne wpisy rozwijają się z jednej linijki. Powód: 30 wpisów miało na telefonie 19 ekranów i starczało na 5 dni. Zmiana ma własny adres (`#/co-nowego/12`).
+2. **Większa zmiana** (`news.big`, migracja 0250) ma nazwę, obrazek z listy `arts` w `data/news.json` i pytanie. Szkic dostaje je w polu `big`, a autor zaznacza „Większa zmiana” przy publikowaniu. Przy wpisach już opublikowanych „Oceny zmian” w Panelu Autora proponują oznaczenie jednym stuknięciem.
+3. **Głos** (`news_votes`): jeden na konto, można go zmienić i cofnąć, nie częściej niż co sekundę. Zapisuje poziom postaci z chwili głosu. Cofnięty głos zostaje w tabeli jako 0, żeby cofanie nie omijało tej sekundy. Liczby wychodzą z serwera dopiero po własnym głosie, więc nie widać ich też w odpowiedziach serwera.
+4. **Komentarze to kanał czatu** `news:<wpis>` w `chat_messages`: te same zasady do przyjęcia, długość, filtr słów, zakaz linków, przerwa, wyciszenia, ukrywanie graczy, tłumaczenie, zgłoszenia i moderacja, 300 ostatnich. Oznaczenia „@” są tam zwykłym tekstem, bo nic nie zapalają (brakujący szczegół). Najnowsze są na górze i nie mają własnych łapek: stary komentarz stałby na górze na zawsze.
+5. **Usunięcie wpisu** zabiera jego głosy, komentarze i ich zgłoszenia. Wpis odznaczony jako większa zmiana zachowuje głosy i komentarze, ale nikt ich nie widzi, dopóki nie zostanie znów oznaczony (brakujący szczegół).
+6. **Pytanie w grze** (`src/client/news-ask.js`): jedna linijka, raz na zmianę i najwyżej jedna dziennie, od następnego dnia (czas polski) do 7 dni po zmianie, tylko dla kont starszych niż zmiana i bez głosu. Pojawia się wyłącznie razem z nowym ekranem (Postać, Walka, Profesje, Społeczność), więc nic nie ucieka spod palca, nigdy przy otwartym oknie, narratorze ani we wprowadzeniu. Zmiana bez pytania o nic nie pyta.
+7. **Panel Autora, „Oceny zmian”** (`src/client/screens/author-changes.js`): procent łapek w górę, osobno nowi (poz. 1–50), średni (51–200) i starzy (od 201), komentarze z głosem ich autora, „Usuń”, „Wycisz na dobę” i przypięta odpowiedź. Widzi to tylko konto autora.
+8. **Wejścia:** zwój w górnym pasku i „Nowości” przy tytule Czatu, z tą samą kropką. Na telefonach węższych niż 390 px i w kolumnie czatu na komputerze zostaje sama ikona. Strona pyta serwer co 10 minut o samo `/api/news/latest`, a nie o 30 wpisów.
+9. **Przełącznik `NEWS_COMMENTS`:** bez „on” zmiany można tylko oceniać, a komentarze czekają. Regulamin w obecnym brzmieniu obejmuje komentarze: punkt 4 zakazuje „zamieszczania treści bezprawnych, obraźliwych, wulgarnych”, nękania, spamu i reklamy w całej grze, a punkt 5 daje Twórcy prawo ukryć wiadomość i odebrać dostęp do czatu. Prawo zgłoszenia mówi jednak o „wiadomości na czacie”, dlatego komentarze są kanałem czatu i mają jego zasady. Polityka prywatności dostała wpis o głosach.
+10. **Testy:** `test/news-votes.test.js` (serwer), `test/news-page.test.js` (strona). `tools/layout-check.cjs` ogląda nowe ekrany.
+
+## Zgłoszenia do gildii (3243, 3244 A, 22.12.2026)
+
+Autor: „Zrób też opcję aplikowania do Gildii, bo można tylko kogoś zaprosić póki co.” Wygląd i zasady przyjął na stronie ocen (3243), a dla gildii, które już istnieją, wybrał 3244 A: każda od razu przyjmuje zgłoszenia, bez najniższego poziomu.
+
+1. **Gracz bez gildii** widzi na stronie Gildii swoje zgłoszenia i listę „Szukają ludzi”: gildie, do których może się teraz zgłosić, od najwięcej Sławy w tym i poprzednim tygodniu. Kartę gildii otwiera stamtąd, z Rankingu i z karty postaci. Założenie własnej gildii jest zwinięte pod spodem.
+2. **Karta gildii** pokazuje lidera, członków, Sławę i to, od którego poziomu przyjmuje. Gdy zgłosić się nie można, w miejscu przycisku stoi powód: pełna, nie przyjmuje, za niski poziom, nikt z prowadzących nie grał od 7 dni, niedawna odmowa, komplet zgłoszeń, własna gildia.
+3. **Liczby** (`applications` w `data/guilds.json`): 3 zgłoszenia postaci naraz, każde czeka 7 dni, do tej samej gildii po odmowie znów po 7 dniach, najwyżej 20 czekających w gildii, 120 znaków słowa od gracza. Oba limity trzyma sam zapis w bazie, więc dwa zgłoszenia w tej samej chwili ich nie przekroczą.
+4. **„Przyjmij”** wprowadza gracza od razu (jak przyjęte zaproszenie, tą samą funkcją `joinGuild`), a jego inne zgłoszenia i zaproszenia znikają. Gdy dwie osoby odpowiadają naraz, liczy się pierwsza, a druga widzi, że zgłoszenie już rozpatrzono. Gdy w tej samej chwili ktoś zajmie ostatnie miejsce, zgłoszenie czeka dalej. Zgłoszenie do gildii, która już zaprosiła gracza, i zaproszenie kogoś, kto się zgłosił, to od razu dołączenie.
+5. **Słowa gracza** to wiadomość czatu w kanale `apply:<gildia>`, którego nie ma w żadnej zakładce. Przechodzą więc przez ten sam filtr, bez linków, a wyciszony gracz ich nie dopisze. „Zgłoś słowa” przy zgłoszeniu wysyła je do moderacji jak wiadomość z czatu albo ukrywa wiadomości tej postaci. Znikają razem ze zgłoszeniem, a zgłoszone moderacji czekają na jej decyzję.
+6. **Ukryci gracze i własne postacie.** Gdy lider ukrył gracza na czacie albo gracz lidera, zgłosić się nie można, jak dziś z zaproszeniem. Zgłoszenia własnej postaci nie przyjmie się samemu.
+7. **Ustawienie** „Kto może się zgłosić” mają lider i zastępcy pod listą zgłoszeń w Sali Narad, w Członkach. Zgłoszenia, które już czekają, zostają.
+8. **Kropka i telefon.** Kropka świeci liderowi i zastępcom, dopóki ktoś czeka. Powiadomienie na telefon dostają najwyżej raz na godzinę dla gildii, a gracz wtedy, gdy go przyjmą.
+9. **Testy:** `test/guild-applications.test.js` (serwer, także zdarzenia w tej samej chwili) i `test/guild-apply-page.test.js` (strona).
+
+## Targowisko: wszystkie licytacje, rzadkość i Tier pod ręką (22.12.2026)
+
+Dwie uwagi graczy do nowego Targowiska: żeby coś zalicytować, trzeba było zaglądać do każdego towaru w każdej kategorii, a filtrów rzadkości i Tieru nie było widać (stały tylko w „Filtry”). Do tego na komputerze rząd rodzajów w „Sprzedaję” nie dawał się przewinąć.
+
+1. **„Licytacje”** w „Kupuję” (`#/osada/market/auctions`): przedmioty i towary razem, najpierw te, które kończą się najwcześniej. Nad listą rodzaje z liczbą ofert. Wiersz mówi, od ilu można licytować i jak stoi oferta gracza, a stuknięcie otwiera okno z polem na ofertę. Oferty z samym „Kup teraz” tu nie stoją. Kolejność i filtry tej listy są jej własne i nie zmieniają list przedmiotów.
+2. **„Wszystkie przedmioty”** w „Kupuję” (`#/osada/market/items`): każde miejsce w jednej liście. Otwiera się na „Wszystkie”, a „Dla mnie” zostaje pod ręką.
+3. **Rzadkość i Tier** stoją jako osobne przyciski obok „Filtry”. Stuknięcie otwiera krótki wybór z liczbą ofert, a przycisk pokazuje potem to, co wybrano. W oknie „Filtry” już ich nie ma. Tier jest tylko tam, gdzie stoją same przedmioty.
+4. **Rzędy, które przewija się w bok bez paska,** od szerokości tabletu i wszędzie, gdzie jest mysz, stoją w tylu wierszach, ilu potrzebują: rodzaje na Targowisku, postacie konta, zakładki Rankingu, Gildii, Garbarni i pozostałe takie same. Zakładki walk w raporcie dostają kilka wierszy, a resztę przewija kółko myszy. Na telefonie bez zmian.
+5. **Bez trybu uproszczonego** cena i licytowanie stoją w oknie oferty nad liczbami przedmiotu, żeby nie trzeba było do nich przewijać.
+6. **Testy:** `test/market-screens.test.js` i `test/market-screens-page.test.js`.
+
+## Moc tylko w trybie uproszczonym (22.12.2026)
+
+Autor o nowym Targowisku: „Targowisko pokazuje teraz moc nawet pomimo wyłączenia trybu uproszczonego - nie powinno tak być”.
+
+1. **Zasada.** Liczby Mocy widać tylko z włączonym trybem uproszczonym. Kto go nie ma, nie zobaczy na Targowisku słowa „Moc”.
+2. **Bez trybu** wiersz oferty mówi, co przedmiot zmienia wobec noszonego, najwyżej dwiema liczbami, zielonymi albo czerwonymi. Przy broni to obrażenia, przy zbroi i tarczy pancerz, a obok największa z pozostałych różnic w drugą stronę, jeśli taka jest. Przy biżuterii i reszcie: największy zysk i największa strata. Okno oferty pokazuje od razu wszystkie liczby i porównanie, jak karta w plecaku.
+3. **„Lepsze niż Twoje” i kolejność „Najlepsze”** liczą się tak samo w obu trybach. Pod listą stoi zdanie, że „lepsze” to przedmioty, z którymi postać ma więcej siły w walce.
+4. **Przełączenie w Ustawieniach** widać od razu. Strona pyta przy tym serwer od nowa, bo tryb rozdaje też wolne punkty i Moc się zmienia.
+5. **Reszta gry** pytała o tryb wszędzie. Jedyny wyjątek to zdanie o Wieży Przymierzy („ma mniejszą Moc niż Ty”), które mówi teraz „jest słabszy od Ciebie”.
+6. **Testy:** każda strona Targowiska w obu trybach (`test/market-screens-page.test.js`) i spis wszystkich tekstów z Mocą (`test/simple-mode-words.test.js`): nowy tekst trzeba tam dopisać razem z tym, co go chowa.
+
+## Targowisko od nowa (0.8.53, 22.12.2026)
+
+Autor chciał, żeby Targowisko wyglądało i działało bardziej intuicyjnie. Makiety przyjął na stronie ocen: 3173 (układ), 3174 B (przedmioty jako lista, nie kafelki) i 3175 (wszystkie pięć zmian zasad). Obrazki czterech kwadratów wybrał z wersji PixelLab: Kupuję 2, Sprzedaję 1, Moje oferty 2, Kupcy 2 (`src/client/art/squares/market-*.png`).
+
+1. **Start** (`#/osada/market`): cztery kwadraty Kupuję, Sprzedaję, Moje oferty i Kupcy, każdy ze słowem, co się tam dzieje. Nad nimi to, co czeka na odebranie, z przyciskiem „Odbierz”. Pod nimi „Jak to działa?”.
+2. **Kupuję** (`/buy`): „Dla Ciebie” (`/better`, przedmioty lepsze od noszonych, dla postaci i dla każdego towarzysza), miejsca na ekwipunek (`/items/<miejsce>`), rodzaje towarów (`/goods/<rodzaj>`) i wyszukiwanie po nazwie (`/find`).
+3. **Lista przedmiotów** (3174 B): obrazek, nazwa, poziom i czas do końca, o ile wzrośnie Moc, cena. Wiersze są takie same na telefonie i na komputerze. „Dla mnie” to przedmioty, które ktoś z drużyny może założyć i które nie są dużo niższe od poziomu postaci (`market.browse.nearShare`). Klasa, Tier, rzadkość, poziom, sposób sprzedaży i kolejność są w jednym oknie „Filtry”. Poziom i kolejność zapamiętuje urządzenie.
+4. **Towar na sztuki.** Gracz wpisuje, ile chce, a gra bierze od najtańszych sprzedawców, najwyżej od dziesięciu naraz (`browse.sellers`, `piecesPlan`). Cena stoi na przycisku. Strona liczy ją tak samo jak serwer (`market-plan.js`, test porównuje oba). Oferty tylko w całości i licytacje są pod „Całe paczki i licytacje”.
+5. **Nikt nie zapłaci więcej, niż mówił przycisk.** Zakup wysyła cenę z przycisku, a gdy w tej chwili wychodzi drożej, serwer odmawia i podaje nową („Cena się zmieniła. Teraz to … zł.”). Taniej kupuje od razu. Dlatego osobne pytanie „Na pewno?” znikło. Gdy ktoś był szybszy i zostało mniej sztuk, kupuje się tyle, ile zostało, a gra mówi ile.
+6. **Prosto do plecaka.** To, co kupione od razu, trafia do plecaka, a przedmiot można od razu założyć. Gdy plecak jest pełny, przedmiot czeka w „Moje oferty”. Wygrane licytacje, zapłata i towar bez kupca czekają tam jak dotąd. Reputacja z handlu przychodzi razem z towarem i złotem, z tym samym limitem dnia.
+7. **Ceny podobnych przedmiotów:** środkowa cena (mediana) sprzedanych w ostatnich 30 dniach, ten sam rodzaj i rzadkość, poziom o najwyżej 10 albo 10% wyższy lub niższy (`market.similar`). Przy wystawianiu cena wpisuje się sama: zwykła, gdy sprzedano co najmniej 3 podobne, inaczej najniższa z wystawionych.
+8. **Sprzedaję** (`/sell`): plecak w kafelkach, pod każdym zwykła cena (złota) albo cena złomiarza (szara). To samo okno otwiera „Wystaw na Targowisku” z plecaka. Sposób sprzedaży (na sztuki, w całości, licytacja) zapamiętuje urządzenie.
+9. **Moje oferty** (`/mine`): co czeka, co stoi i ile się już sprzedało, licytacje, historia (dawny Rejestr) i miejsca. „Wystaw znów” wystawia od razu z tą samą ceną, a stuknięcie w rzecz pozwala zmienić cenę.
+10. **Kupcy** (`/merchants`): Gościwit z podarunkami i kartami, jego towar i wędrowny handlarz.
+11. **Serwer** (`src/server/market-pages.js`): `GET /api/market/screen?at=…` daje tylko to, co pokazuje jeden ekran, po kawałku (`browse.page`, najwyżej `browse.most`). Zakup, licytacja i wystawienie oddają od razu świeży ekran. Stare `GET /api/market` zostaje dla stron otwartych przed aktualizacją i dla testów.
+12. **Narrator:** cztery kwestie bez zmian i bez nowych nagrań, pokazują teraz kwadraty i „Jak to działa?”, tylko na starcie.
+13. **Nie weszło:** „Wystawiaj, aż się sprzeda” zostaje pomysłem na później.
+14. **Testy:** `test/market-screens.test.js` (serwer: ekrany, zakup od kilku sprzedawców, dwóch kupujących naraz, pełny plecak, droższa cena), `test/market-screens-page.test.js` i `test/market-bag-page.test.js` (strona).
+
+## Listy w zapytaniach do bazy (22.12.2026)
+
+1. **Co się psuło.** D1 przyjmuje najwyżej 100 wartości w jednym zapytaniu. Lista wpisana po jednej wartości (`IN (?, ?, …)`) działa, dopóki gracz nie ma czegoś więcej niż 100. Tak przestawały działać „Odbierz wszystko” przy 48 paczkach albo około 17 różnych towarach i sprzedaż 99 przedmiotów naraz (poprawione w 0.8.50).
+2. **Zasada.** Lista, która rośnie z tym, co ma gracz, gildia albo gra, idzie jako jedna wartość: `IN (SELECT value FROM json_each(?))` i `JSON.stringify(lista)`.
+3. **Pilnuje tego** `test/bound-values.test.js`: każda lista wpisywana po jednej wartości musi być tam wymieniona razem z powodem, dla którego zawsze jest krótka.
+4. Tak samo zmienione zostały listy gildii, wojowników, rywali, Artefaktów i kart, choć tam jeszcze nic się nie zepsuło.
+
+## App Store: decyzje autora (D1–D8, 22.12.2026)
+
+Autor (22.12.2026): „App Store: D1 A, D2 B, D3 A, D4 A, D5 A, D6 A, D7 A, D8 A”. Instrukcja ze wszystkimi wariantami: https://claude.ai/artifact/D6GoagW5BKpArHaETuxYCf.
+
+1. **D1 A:** sprzedawcą jest osoba prywatna. **D4 A:** adres z umowy.
+2. **D2 B:** Salon Gier zostaje na iPhonie w całości, więc wiek to 18+. Na wypadek odmowy Apple te cztery gry da się ukryć na iPhonie z serwera, bez nowej wersji aplikacji.
+3. **D3 A:** logowanie Google zostaje, a obok dochodzi logowanie Apple.
+4. **D5 A:** kraje jak w Sklepie Play, bez tych, które nie dopuszczają takiej gry (Chiny, Wietnam, a przez D2 B także Korea). **D6 A:** nazwa „Insight RPG”.
+5. **D7 A:** opłata dla Apple dopiero po nagraniu aplikacji z symulatora. **D8 A:** testerzy z iPhone’em przez TestFlight.
+6. **Muzyka z Suno** powstała na płatnym planie, więc może iść razem z grą.
+
+## Aplikacja na iPhone’a: pierwszy etap (22.12.2026, na gałęzi roboczej)
+
+Program leży w `ios/`, buduje go i sprawdza `.github/workflows/ios.yml` w symulatorze Apple na GitHubie. Konta Apple jeszcze nie ma i nic nie jest podpisane.
+
+1. **Gra jest w aplikacji.** Pliki strony (kod, czcionki, grafiki głównych ekranów, pierwsza muzyka i dźwięki walk) idą razem z aplikacją i otwierają się pod jej własnym adresem `insight://app`. Aplikacja zajmuje 24 MB, do pobrania ok. 16 MB. Resztę grafik, dźwięków i filmów aplikacja pobiera, gdy strona o nie poprosi, i zachowuje na telefonie (`tools/ios-bundle.mjs`, `ios/Insight/ClientFiles.swift`).
+2. **Zapytania do serwera wysyła aplikacja**, nie strona (`src/client/native-app.js`, `ios/Insight/Bridge.swift`). Sesja gracza zostaje w aplikacji, a strona może prosić tylko o adresy `/api/` naszego serwera.
+3. **Nowe wersje gry bez nowej aplikacji.** Każde wdrożenie zapisuje spis plików strony ze skrótami (`tools/client-manifest.mjs`, `client-manifest.json`). Aplikacja porównuje go ze swoim, pobiera to, co się zmieniło, i przełącza się dopiero, gdy ma cały komplet. Plik ze złym skrótem albo brak sieci niczego nie zmienia. `minAppBuild` w spisie każe starej aplikacji zaktualizować się w App Store.
+4. **Bez aplikacji nic się nie zmienia.** W przeglądarce i w aplikacji ze Sklepu Play strona działa jak dotąd: `native-app.js` robi wtedy to samo co wcześniej.
+5. **Od iPhone’a:** ekran bez sieci z „Spróbuj ponownie” (słowa z `offline.html`), krótkie drgnięcia telefonu przy nagrodach i minigrach, okno udostępniania, strony regulaminu w przeglądarce nad grą, ikona i ekran startowy z logo gry.
+6. **Sprawdzone w symulatorze:** moduły strony, zapis ustawień, dźwięki, muzyka, filmy i obrazki na płótnie działają pod własnym adresem aplikacji, więc wyjście awaryjne z planu (otwieranie strony insightrpg.com) nie jest potrzebne. Nowy gracz przechodzi rejestrację, wprowadzenie i pierwszą wyprawę, a po powrocie z poczty gra sama widzi potwierdzony adres. Film i przejście gry powstają na iOS 18, a aplikację buduje i sprawdza też najnowszy system (iOS 26), na którym darmowej maszynie GitHuba brakuje pamięci na całą grę.
+7. **Na później:** powiadomienia widać na razie tylko w wersji próbnej, a przycisku Google nie ma, dopóki nie powstanie logowanie przez przeglądarkę telefonu (etap 3). Zakupy, Apple i ukrywanie tego, czego Apple nie pozwala pokazać, to etapy 2 i 3.
+8. **Zegar i wycięcie ekranu** (23.12.2026). W aplikacji strona sięga pod zegar, a tam nic nie da się stuknąć. Okno „Rozdaj punkty na nowo” (0.8.64) wypełnia cały ekran, więc „Wróć”, FAQ i „Wyloguj” wypadły właśnie tam. Teraz górny pas zostaje pusty, a najwyższe okna (Wigilia, Niebo życzeń, punkty statystyk) kończą się pod zegarem. W przeglądarce nic się nie zmienia, bo tam ten pas ma 0. Pilnuje tego `test/safe-area.test.js`: każde okno na prawie cały ekran musi zostawiać miejsce u góry.
+
+## Aplikacja na iPhone’a: logowanie, powiadomienia i zakupy (etap 3, 22.12.2026)
+
+Napisane i sprawdzone na zastępczych serwerach Google i Apple, bez konta Apple. W grze nic się nie zmienia, dopóki trzy przełączniki w `wrangler.jsonc` są puste: `APPLE_SIGN_IN` (`on`), `APNS` (`on`), `PAYMENTS_APP` (`app-store`, a `PAYMENTS_APP_FOR` `authors` zostawia zakup tylko na kontach autora). Kluczy nie ma w repozytorium, są tylko nazwy sekretów: `APPLE_TEAM_ID`, `APPLE_SERVICE_KEY_ID`, `APPLE_SERVICE_KEY_P8`, `ASC_ISSUER_ID`, `APPLE_IAP_KEY_ID`, `APPLE_IAP_KEY_P8`. Bez kluczy powiadomienia i zakupy zostają wyłączone.
+
+1. **Google w aplikacji** otwiera przeglądarkę telefonu, bo Google nie pozwala logować się na stronie wewnątrz aplikacji. Przeglądarka wraca do aplikacji z jednorazowym kodem na minutę, a sesję daje dopiero serwer, gdy aplikacja pokaże też swój sekret (`src/server/app-sign-in.js`). Niedokończone logowanie, razem z adresem e-mail, serwer kasuje sam najpóźniej po dwóch minutach. Przycisk Google pojawia się w aplikacji tylko razem z przyciskiem Apple, bo tego wymaga Apple.
+2. **Logowanie przez Apple** (D3 A, `src/server/apple.js`): serwer sprawdza podpis Apple, aplikację, czas i jednorazową liczbę. Konto znajduje po numerze gracza u Apple, nigdy po mailu, więc nikt nie wejdzie na cudze konto z tym samym adresem. Konto autora i konta z trybem testowym otwierają się nadal tylko przez Google. Po usunięciu konta gra kończy też jego połączenie u Apple. Przycisk ma logo z pliku Apple i napis Apple („Zaloguj się, używając konta Apple”), bo Apple nie pozwala na inne, a logo jest rysunkiem w kodzie, więc nie zależy od czcionki.
+3. **Konto założone przez Apple** może ustawić hasło w Ustawieniach (link na mail). Bez hasła nie weszłoby się na nie w przeglądarce ani na Androidzie.
+4. **Powiadomienia** (`src/server/apns.js`) mają te same treści co w przeglądarce. Wyjątek: powiadomienie o wiadomości na czacie mówi na iPhonie tylko, kto napisał, bez treści (3272 A, 22.12.2026), bo Apple dostaje je niezaszyfrowane. Dotyczy to rozmów prywatnych i tak samo oznaczeń na czacie gildii. Otwarte kanały nie wysyłają powiadomień wcale. Telefon należy do konta, które ostatnio się na nim zalogowało. Nowe hasło i usunięcie konta wypisują jego telefony.
+5. **Zakupy** (`src/server/app-store.js`, `payments.js`): ta sama księga i te same limity co w Google Play i Stripe. Punkty daje wyłącznie odpowiedź Apple, raz, na konto, dla którego powstało zamówienie, także gdy na telefonie jest już zalogowany ktoś inny. Zakup przerwany (zamknięta gra, brak sieci) dochodzi przy następnym otwarciu gry.
+6. **Zwroty** daje Apple, bo to ono sprzedaje. Przycisk „Poproś o zwrot” jest przy zakupie w aplikacji, a gra po zwrocie zabiera punkty. Gdy Apple cofnie zwrot, punkty oddaje autor ręcznie (wpis w logach).
+7. **Darmowe zakupy testerów** (TestFlight i recenzent Apple) dają prawdziwe punkty, najwyżej 6 zakupów na konto. Zwrócony też się liczy, bo jego punkty mogły być już wydane. Są oznaczone (`sandbox`), nie liczą się do limitów i po premierze można je cofnąć.
+8. **Regulaminy i polityka** (3271 A, 3273 A, 3274 B, 22.12.2026). Przyjęte zmiany czekają w `legal/iphone/changes.json` jako pary „było, będzie”, a wdrożenie wstawia je na strony (`tools/legal-pages.mjs`) dopiero, gdy `IPHONE_TEXTS` w `wrangler.jsonc` ma dwie daty: ogłoszenia i wejścia, co najmniej 14 dni później. To osobny przełącznik, bo logowanie, powiadomienia i zakupy włączą się wcześniej, na próbę u autora, a ogłoszenie ma przyjść dopiero po niej. Do dnia wejścia Regulamin pokazuje nowe punkty na liście pod datą, a stare zostają na miejscu.
+9. **Regulamin zakupu na iPhonie** to osobna, krótsza strona tylko z zasadami Apple (`/zakupy-iphone`, `/purchases-iphone`). Prowadzi do niej ekran zakupu w aplikacji, a po ogłoszeniu także jedno zdanie w Regulaminie zakupu i Pomoc. Zakup zapisuje, którą jej wersję przyjął gracz (`appTermsVersion`). Sprzedaż dla wszystkich bez ogłoszonych zmian zatrzymuje wdrożenie.
+10. **Cena u Apple jest inna niż w `data/payments.json`** (22.12.2026: 250 Punktów za 6,00 zł albo 1,49 EUR zamiast 6,09 zł). Serwer nie porównuje kwoty ani waluty: przyjmuje zakup, gdy Apple go potwierdzi. „Twoje zakupy”, w aplikacji i w przeglądarce, pokazują kwotę, którą pobrało Apple, a dopóki jej nie znamy, sam czas (`paidPrice` w `src/server/payments.js`). Limity i zestawienia autora liczą dalej cenę pakietu z gry.
+11. **Przełączniki włączone od 0.8.62, na próbę autora** w TestFlight: `APPLE_SIGN_IN`, `APNS` i `PAYMENTS_APP`, a zakup dzięki `PAYMENTS_APP_FOR` `authors` tylko na kontach autora. Gracz w przeglądarce i w aplikacji ze Sklepu Play nie widzi żadnej różnicy (`test/ios-switches.test.js`). Po każdym wdrożeniu `tools/smoke-phone.mjs` pyta grę jak aplikacja na iPhone’a i zatrzymuje się na błędzie, gdy coś nie działa tak, jak mówią przełączniki, np. gdy brakuje klucza.
+12. **Innych testerów nie zapraszamy, dopóki** Polityka prywatności nie mówi o Apple (`IPHONE_TEXTS`). Sprzedaż w aplikacji dla wszystkich też czeka na to ogłoszenie.
+13. **Wyłączony moduł nie wchodzi do aplikacji na iPhone’a** (23.12.2026). Apple nie chce w paczce uśpionych funkcji, a stary kod modułu Bractw leży w grze za wyłączoną flagą `BROTHERHOODS`. Aplikacja dostaje kod strony bez niego (`tools/ios-client.mjs`), a gra w przeglądarce i na Androidzie zostaje, jak jest.
+    - To, co należy tylko do modułu, stoi w plikach strony między znacznikami `// [Bractwa]` i `// [/Bractwa]`. Pliki, do których nic już nie prowadzi, odpadają same.
+    - Przy każdym wdrożeniu ten sam kod trafia pod `/ios/`, skąd aplikacja się aktualizuje, więc moduł nie wróci z aktualizacją. Pierwsza wersja w TestFlight (121) aktualizuje się jeszcze po staremu.
+    - Gdy flaga będzie włączona dla graczy, aplikacja dostanie moduł razem z nimi.
+    - `test/ios-client.test.js` szuka nazw modułu w całej paczce. Nowa część modułu bez znaczników zatrzyma testy.
+
+## Aplikacja na iPhone’a: czego nie pokazuje (22.12.2026)
+
+Zasady Apple nie pozwalają aplikacji wspominać o innych sklepach, telefonach i sposobach płacenia ani dawać niczego za kod. Aplikacja podpisuje każde zapytanie nagłówkiem `X-Insight-App`, a serwer (`src/server/platform.js`) odpowiada wtedy bez tych rzeczy. Nagłówek można podrobić, więc nigdy nic nie daje, tylko chowa. W przeglądarce i na Androidzie nic się nie zmienia.
+
+1. **Zakupy:** w aplikacji serwer odpowiada, że zakupu nie ma, a Sklep Systemu nie pokazuje przycisku „Kup Punkty Systemu”. Wróci z zakupem przez Apple (etap 3). Punkty kupione w przeglądarce są na koncie także na iPhonie.
+2. **Kody podarunkowe:** pola nie ma, a serwer odmawia. Obejście dla gracza: ten sam kod wpisze w przeglądarce, na tym samym koncie.
+3. **Ocena w Sklepie Play:** okna i wiersza nie ma.
+4. **„Co nowego?” i FAQ:** znika punkt albo zdanie ze słowami o Google Play, Stripe, BLIK-u, Androidzie, Chrome albo kodach. Reszta wpisu zostaje. Dotyczy też wpisów, które autor doda później.
+5. **Zmienione imię:** gracz z iPhone’em czyta, że imię łamało „zasady gry”, a nie „zasady Google Play”.
+6. **Losowanie na Discordzie zostaje** (życzenie autora do D2, żeby nie wyłączać funkcji). Apple chce wtedy zasad losowania w aplikacji, więc w Ustawieniach pod przyciskiem Discorda jest „Jak to działa?” z zasadami i zdaniem, że Apple nie jest sponsorem.
+7. **Jednoręki bandyta** pokazuje w aplikacji szanse od razu nad przyciskami, a nie dopiero pod „Jak to działa?”.
+8. **Pilnują tego** `test/ios-platform.test.js` (odpowiedzi serwera i pliki strony) i `tools/ios-words.cjs`, który przechodzi w przeglądarce ok. 80 ekranów po polsku i po angielsku i czyta każde słowo (zadanie „Słowa na ekranach” w `ios.yml`).
+9. **Strony pomocy** `insightrpg.com/pomoc` i `/support`, których wymaga App Store: kontakt (tylko mail z Regulaminu), zgłaszanie błędów i graczy, zwroty i usunięcie konta. Nie wymieniają żadnego sklepu. Link „Pomoc” jest w Ustawieniach samej aplikacji, a w przeglądarce prowadzi do nich tylko adres.
+10. **Salon Gier na iPhonie ma wyłącznik w Panelu autora** („Salon Gier na iPhonie”, `ios_parlour` w `server_settings`, `src/server/parlour.js`). Na start jest włączony: Salon jest w aplikacji cały (D2 B). Wyłączamy go tylko wtedy, gdy Apple odmówi, bez nowej aplikacji i bez wdrożenia; działa po najwyżej 30 sekundach, a gracz widzi to po ponownym otwarciu gry. Ponowne włączenie wymaga wiedzy Apple.
+11. **Po wyłączeniu** w aplikacji nie ma Loterii, Koła Fortuny, Jednorękiego bandyty i partii kart o stawkę, a serwer odmawia ich także na wprost. Zostają karty: trening u Szczęsnego i mieszkańców, pakiety, talie, Arena kart i partie na żywo bez stawki. Wyzwanie o złoto wysłane z przeglądarki można na iPhonie tylko odrzucić, z podpowiedzią, żeby wysłać własne bez złota. Znikają też słowa o tych grach: u Szczęsnego (własna historia i powitania, `withoutGames`), w zasadach kart (`withoutStakes`), w samouczku, na czacie, w „Co nowego?” i w FAQ, a zadanie „Zagraj partie kart” prowadzi na Arenę. W przeglądarce i na Androidzie to samo konto ma wszystko.
+12. **Powiadomienia:** 22.12.2026 wersja testowa sprawdziła, że serwer gry sam łączy się z usługą powiadomień Apple (odpowiedź 403 `InvalidProviderToken` na zmyślony klucz, czyli taka, jak trzeba). Nie potrzeba pośrednika.
+13. **Tłumaczenie czatu pyta na iPhonie o zgodę.** Apple chce, żeby gracz wiedział, że treść trafia do cudzej sztucznej inteligencji, i zgodził się, zanim to się stanie. Przy pierwszym „Przetłumacz”, na czacie albo pod wpisem w „Co nowego?”, okno mówi, co i dokąd idzie (treść jednej wiadomości do Workers AI firmy Cloudflare, bez imienia i konta). Bez zgody serwer niczego nie wysyła. Zgoda jest na koncie (`users.translate_consent_at`), a cofa się ją w ustawieniach czatu. Zasady czatu w aplikacji mają też zdanie dla piszących, że ich wiadomość ktoś może przetłumaczyć. W przeglądarce i na Androidzie nic się nie zmienia: mówi o tym Polityka prywatności.
+14. **„Masz skończone 18 lat?” tylko w aplikacji na iPhone’a** (3209 A, 22.12.2026). W przeglądarce i na Androidzie gra zostaje od 16 lat, nikt tam nie pyta i nic nie znika.
+    - Gra pyta raz, przy pierwszym wejściu do Salonu Gier w aplikacji. Kto wcześniej zagra o stawkę gdzie indziej (stół mieszkańca, partia na żywo), odpowiada przy tej stawce.
+    - Bez odpowiedzi serwer odmawia każdej gry losowej i każdej stawki z aplikacji (`requireParlour`, kod `adult_question`), a strona pyta i po „Tak” dokańcza to, co gracz stuknął. Zamknięcie okna niczego nie zapisuje, więc następne wejście pyta znowu.
+    - „Tak”: cały Salon. „Nie”: dla tego konta aplikacja działa jak z wyłącznikiem z punktu 11, czyli karty bez stawek i cała reszta gry. W przeglądarce to samo konto ma dalej wszystko.
+    - Odpowiedź jest na koncie (`adult_answered_at`, a po „Tak” też `adult_confirmed_at`, migracja 0231). Zmienia się ją pod planszą Salonu, w obie strony.
+    - Nowe konto zakładane w aplikacji zaznacza „Mam co najmniej 18 lat” zamiast 16 i w Salonie nie jest już pytane. Tak samo nowe konto z logowania przez Google. Serwer nie przyjmuje w aplikacji potwierdzenia od 16 lat.
+
+## Skrzynia Konta pod ręką (0.8.49, 22.12.2026)
+
+Pomysł gracza, przekazany i przyjęty przez autora: „Sprawić żeby materiały do craftu znajdujące się w skrzyni konta były dostępne do użytku dla wszystkich postaci bez wyciągania ich. Uciążliwe jest ciągłe przerzucanie tych materiałów pomiędzy postaciami”. Autor: „nie zamykaj opcji za Punktami Systemu, zrób żeby to było domyślnie dostępne za darmo”.
+
+1. **Zasada.** To, co postać sama zużywa, może leżeć w Skrzyni Konta i nie trzeba go wyjmować. Najpierw idą zapasy postaci, a czego zabraknie, bierze ze skrzyni: najpierw to, co włożyła ta postać, potem to, co inne. Za darmo, zawsze, bez przełącznika, dla każdej postaci od poziomu Skrzyni Konta (`balance.account.chestLevel`); niżej nic się nie zmienia.
+2. **Gdzie działa:**
+   - Warsztat (przedmioty i zwoje, z zasobami obozu) i wymiana części,
+   - Alchemia i Gotowanie,
+   - Szlifiernia: biżuteria, oprawianie (przedmiot, Rdzeń, przedmiot towarzysza) i przemiana kamieni,
+   - Kowadło (ruda, materiały, zwoje), też na przedmiotach towarzyszy,
+   - Kuźnia (przekucie), Zaklinaczka (afiks, żywioł, Gwiazdki) i Garbarnia (przeszywanie),
+   - Obóz: budowa, kolejka budowy, przemiana w Warownię i wymiana zasobów na Stole rozbiórki.
+3. **Gdzie gra pyta** (bez zmian, #534): zlecenia z tablicy i Prośby Gildii.
+4. **Gdzie liczy się tylko to, co postać ma przy sobie,** bo gracz coś oddaje i sam o tym decyduje: sprzedaż, Targowisko, Wymiana, Wymiana Gildii, datki dla Gildii, prezenty dla mieszkańców Osady, Kontrakty Kupców. Tak samo materiały przerabiane na części („Przerób wszystko” opróżniłoby wspólną skrzynię), mikstury i potrawy (bierze się je ze sobą) oraz złoto (ma w skrzyni osobny wiersz).
+5. **Na stronie** liczby są razem: „masz 13, w tym 8 ze Skrzyni Konta”, największa liczba sztuk liczy oba zapasy, a pod zużyciem stoi, ile pójdzie ze skrzyni: „Ze Skrzyni Konta: 4 × Mięta.”. W Skrzyni Konta przy towarach stoi zdanie, że nie trzeba ich wyjmować.
+6. **Przerwana praca** oddaje wszystko postaci, która ją zaczęła. Towary nie zajmują miejsca w plecaku, więc zawsze się zmieszczą.
+7. **Serwer** (`goodsAtHand` w `src/server/at-hand.js`; rachunek w `src/engine/account-chest.js`). Gdy postaci starcza własnych zapasów, nie ma żadnego dodatkowego zapytania. Gdy czegoś brakuje, jedno zapytanie czyta tylko wiersze brakujących towarów. Sztuki wychodzą ze skrzyni w tej samej transakcji, w której zaczyna się praca, pod warunkiem, że postać i te wiersze są takie jak przy odczycie. Dwie postacie albo dwa urządzenia naraz nie zużyją więc tej samej sztuki, a gdy praca się nie zacznie, wszystko zostaje w skrzyni. Odpowiedź mówi, co wyszło ze skrzyni (`fromChest`).
+8. **Strona** (`src/client/chest-goods.js`) pyta o stan skrzyni osobno (`GET /api/chest/stock?kinds=…`), tylko o rodzaje towarów, których używa otwarty ekran, najwyżej raz na pół minuty. `GET /api/character` nie czyta skrzyni.
+9. **Nowe miejsce, które zużywa towary,** podłącza się tak: `goodsAtHand` przed sprawdzeniem zapasów, `run` w miejsce `atomically` i `...told` w odpowiedzi, a na stronie `withChest` i `atHand`.
+10. **Kwestia narratora przy Skrzyni Konta** zostaje bez zmian: nadal mówi prawdę i nie każe niczego wyjmować. Skrzynia Konta nie ma dziennika, więc nie było czego dopisywać.
+11. **Testy:** `test/at-hand.test.js` (każde z tych miejsc, własne zapasy najpierw, przerwana praca, dwa żądania naraz) i `test/chest-at-hand-page.test.js` (liczby na stronie).
+## Targowisko: poziom przedmiotów w wyszukiwaniu (0.8.49, 22.12.2026)
+
+Gracz: „Czy można pomyśleć aby w markecie dodać więcej filtrowania przedmiotów np oprócz ceny i czasu dać jeszcze po lvlu. Im dalej w las tym więcej drzew i teraz często trzeba przewijać dziesiątki niskolvlowych przedmiotów w poszukiwaniu czegoś dla siebie”. Autor: „A najlepiej to przerobić targowisko by wyglądało i działało bardziej intuicyjnie”. To jest pierwszy, mały krok w dzisiejszym ekranie. Nowy wygląd idzie najpierw jako makiety.
+
+1. **„Na mój poziom”** jednym stuknięciem pokazuje przedmioty, które postać może teraz założyć, z poziomów bliskich jej poziomowi. Na przycisku od razu widać poziomy i liczbę ofert, np. „Na mój poziom: 116–185”.
+2. **Jakie poziomy.** W górę do najwyższego, na jaki pozwala blokada poziomu przedmiotów. W dół do czterech piątych niższego z dwóch poziomów, postaci i klasy (`browse.nearShare` w `data/settlement.json`). Skąd 4/5: każda wyższa rzadkość daje przedmiotowi o około 1/4 więcej, więc przedmiot o 1/5 niższy, ale o jedną rzadkość lepszy, jest mniej więcej tak samo dobry. Niżej już odstaje. Niższy z dwóch poziomów, bo przedmiot z własnego poziomu postaci zawsze musi się zmieścić.
+3. **W „Dla mnie”** działa też dla wybranego towarzysza, a po wybraniu klasy w „Wszystko” pokazuje przedmioty tej klasy.
+4. **„Poziom od–do”** otwiera okienko z dwoma polami. Wystarczy wypełnić jedno, a wpisane na odwrót same się zamieniają.
+5. **Kolejność** „Poziom ↓” i „Poziom ↑” jest tylko przy przedmiotach, bo zioła i materiały poziomu nie mają.
+6. **Serwer** liczy to po wszystkich ofertach, a nie po wczytanej stronie (`levelsNear` i `browseOffers` w `src/engine/market.js`).
+7. **Pamięć.** Wybór zostaje w przeglądarce do następnej wizyty. Inne filtry bez pasujących ofert same się wyłączają, a ten zostaje, żeby lista nigdy nie pokazywała innych poziomów, niż mówi przycisk.
+8. **Testy:** `test/market-search.test.js`, `test/market-pieces-page.test.js`.
+
+## Targowisko: „Tylko Kup teraz” i sprzedaż na sztuki (22.12.2026)
+
+Pomysł gracza: „chętnie bym zobaczył zmianę w targowisku dotyczącą itemów w dużych ilościach typu jedzenie, potki, matsy, zamiast wystawiać jakieś "pakiety" po 50 po prostu wystawić np. 500 i niech każdy kupi tyle, ile chce/potrzebuje”. Autor: „Zmiana targowiska, polegająca na pozwalaniu z pozycji sprzedającego włączyć opcje kupowania po sztuce (i ustawić cenę za sztukę, choćby inną niż za komplet)”, „nie może się licytować jako całość, bo wtedy się wszystko rozsypie, nie da się tego skonstruować, więc tylko kup teraz wchodzi w grę” oraz „też jeśli to nie jest dostępne - włączyć możliwość sprzedawania na zasadzie tylko Kup teraz, bez licytacji”.
+
+1. **Jak było.** Każda oferta miała cenę wywoławczą i licytację, a „Kup teraz” było dodatkiem. Bez licytacji dało się wystawić tylko sztuczką, wpisując obie ceny takie same.
+2. **Wybór w „Wystaw”.** Na górze są dwie możliwości: „Licytacja” (jak dotąd, z „Kup teraz”, jeśli sprzedający chce) i „Tylko „Kup teraz”” z jedną ceną, także dla pojedynczego przedmiotu. Ostatni wybór pamięta urządzenie. W bazie to dalej cena wywoławcza równa cenie „Kup teraz” (`fixedPrice` w `src/engine/market.js`), więc oferty wystawione tak wcześniej też pokazują się jako „Tylko „Kup teraz””.
+3. **Na sztuki.** Pod „Tylko „Kup teraz”” przy co najmniej 2 sztukach jest „Sprzedawaj też na sztuki”: cena za sztukę i cena za całość. Ekran mówi, po ile wychodzi sztuka w całości, i ostrzega, gdy sztuki osobno są tańsze niż całość. Dotyczy wszystkiego, co leży w stosach, także kart i zwojów. Brakujący szczegół: cena za całość może zostać pusta, wtedy to liczba sztuk razy cena sztuki.
+4. **Kupowanie.** „Kup sztuki” (pole, − i +, 1, 10, 100 i wszystkie albo „Na ile Cię stać”) albo „Kup całość”. Cena całości maleje razem z tym, co zostało, w górę do pełnego złota, i nigdy nie jest wyższa niż te sztuki kupione osobno (`wholePrice`). Gdy tyle sztuk kosztowałoby nie mniej niż całość, okno o tym mówi.
+5. **Opłata 1%** liczy się od wszystkiego, co oferta zarobiła, a nie osobno od każdego zakupu (`piecesShare`). Zaokrąglana w górę przy każdej sztuce za 12 zł zabierałaby 8%.
+6. **Jedna paczka i jeden wpis.** Złoto sprzedającego i sztuki jednego kupującego zbierają się w jednej paczce na ofertę, a Rejestr ma jeden wpis: „Sprzedane: 40 z 500 szt. za 480 zł”. Paczka rośnie, dopóki czeka, więc odbiór sprawdza, czy nic do niej w tej chwili nie doszło, żeby złoto nie przepadło.
+7. **Dwie osoby naraz** nigdy nie kupią więcej, niż jest. Zakup sztuk sam próbuje jeszcze raz, dopóki tyle zostało, a dwa stuknięcia tej samej osoby nie kupią dwa razy. Kto był wolniejszy, widzi: „Ktoś był szybszy. Zostało 7 szt.”
+8. **Koniec oferty.** To, co zostało, wraca jak dotąd i da się wystawić ponownie z tymi samymi cenami. Wycofać można zawsze, bo licytacji nie ma. Najpierw sprzedają się sztuki własne, a dopiero po nich te od innych graczy, jak wszędzie (923 A).
+9. **Nic do nabicia.** Sława za sprzedaż przychodzi raz na ofertę, gdy się skończy. Osiągnięcia za handel liczą jedną transakcję na kupującego i ofertę, a sprzedającemu jedną na ofertę. Reputacja u Kompanii Kupców i jej dzienny limit bez zmian. Wszystkie sztuki razem mogą kosztować najwyżej 100 000 000 zł, tyle co jedna oferta dotąd, więc przez ofertę na sztuki nie przejdzie więcej złota między kontami niż przez zwykłą. Postacie jednego konta dalej od siebie nie kupują, a limit ofert jest ten sam.
+10. **Lista.** Oferta bez licytacji ma podpis „Tylko „Kup teraz”, bez licytacji” albo „Na sztuki, bez licytacji” i żadnego przycisku licytowania. Sortowanie „Najtańsze” i „Najdroższe” bierze najniższą cenę, po jakiej wychodzi sztuka, więc działa dla obu rodzajów. Nowy filtr „Sprzedaż”: Licytacja albo Tylko „Kup teraz”.
+11. **Średnie ceny z 30 dni** ważą się liczbą sztuk i od razu liczą to, co sprzedała oferta jeszcze otwarta.
+12. **Powiadomienia.** Targowisko nie wysyła powiadomień na telefon, tylko świeci kropką przy „Moje”, i tak zostaje.
+13. **Teksty.** „Jak to działa?” i FAQ mówią o obu sposobach, po polsku i po angielsku. Kwestia narratora o licytacji zostaje, bo dalej jest prawdziwa.
+14. **Kod.** Migracja `0240_market_pieces.sql` (`piece_price`, `listed`, `takings`, tabela `market_buyers`), `buyPieces` i `piecesClosed` w `src/server/market.js`, `priceSheet` i `piecesSheet` w `src/client/screens/market.js`, testy `test/market-pieces.test.js`, `test/market-pieces-page.test.js` i `test/market-bag-page.test.js`.
+
+## „Łupy” przed eksploracją i ogłoszenie Gildii do 5000 znaków (0.8.48, 22.12.2026)
+
+Autor (ze zrzutem pustego okienka): „Pole Łupów jest wadliwe i się nie wyświetla”, a do prośby gracza o dłuższe ogłoszenia: „limit znaków daj 5000”.
+
+1. **Prognoza bierze mikstury.** „Co przyniesie wyprawa” liczy próbne wyprawy z miksturami leczenia i many wybranymi w „Opcjach”, tak jak zagrożenie (`heal`, `below`, `kind`, `mana`, `manaKind` w `GET /api/hunts/yield`). Wcześniej szły bez nich, więc przy wyprawie, którą udaje się skończyć tylko z miksturami, żadna próba nie dochodziła do końca i okienko zostawało puste przy zagrożeniu 2%.
+2. **Okienko zawsze coś mówi:** że gra liczy, że tak długa wyprawa rzadko się tu udaje, albo że nie udało się policzyć, z przyciskiem „Spróbuj ponownie”.
+3. **Ogłoszenie na tablicy Gildii** ma do 5000 widocznych znaków (`rules.noticeMaxLength` w `data/chat.json`) i zachowuje linijki oraz odstępy: najwyżej 2 puste linijki i 8 odstępów z rzędu. Czat zostaje przy 500 znakach w jednej linijce.
+4. **Długie ogłoszenie** (ponad 600 znaków albo 12 linijek) pokazuje początek i „Pokaż całość”.
+
+## Widok eksploracji do wyboru (0.8.51, 22.12.2026)
+
+Gracz: „Można zrobić jakiś tryb alternatywny dla eksploracji? Poprzedni widok dużo bardziej do mnie przemawiał”. Autor: „pozwól przełączać widok eksploracji z nowego na stary nazwij je "podstawowy" i "alternatywny" w ustawieniach”.
+
+1. **Ustawienia, „Widok eksploracji”:** Podstawowy to ekrany z 0.8.46, a Alternatywny to długie ekrany sprzed tej wersji. Wybór dotyczy Eksploracji i raportu z niej, zostaje na urządzeniu jak „Animacje”, a ekran pod Ustawieniami rysuje się od nowa po ich zamknięciu.
+2. **Każdy zaczyna od podstawowego.** Oba układy mają te same znaki, na które pokazuje narrator, więc samouczki działają w obu.
+3. **Nowe części Eksploracji** trzeba od teraz dodawać do obu układów.
+
+## Eksploracja na jednym ekranie (3096–3098, 0.8.46, 22.12.2026)
+
+Autor: „strasznie dużo scrolluje się w wyprawach - one wyglądają ładnie, ale powinny być skondensowane jakimiś kafelkami/przyciskami i rozwijane dopiero po kliknięciu, bo tak jak teraz jest to wszystko się mieni w oczach” (22.12.2026). Z dwóch wariantów autor wybrał A dla miejsca (3096) i A dla wyprawy w toku (3097), a listę krain, krainę i raport przyjął w całości (3098). Wariant B (wszystko w obrazie, mapa walk zamiast idących) nie wszedł i nie ma go w kodzie.
+
+1. **Wysokość na telefonie 390 × 844:** miejsce 2,1–2,6 ekranu → 1, wyprawa w toku 2,7–2,8 → 1, kraina 2,2 → 1, raport ok. 4 → 1, lista krain 1,5–1,6 → 1,1–1,2.
+2. **Jeden układ wszędzie:** jedna karta, obraz od krawędzi do krawędzi, pod nim jedna rzecz do zrobienia i rząd jednakowych kwadratów, które otwierają okna. Jeden kolor ramek, błękit tylko dla startu wyprawy, złota kropka tam, gdzie coś czeka. Piksel obrazu to zawsze całe piksele ekranu. Na komputerze obraz stoi obok reszty.
+3. **Miejsce:** obraz (stuknięcie otwiera Bestiariusz i opis), zagrożenie w jednej linijce, suwak długości, godzina końca, „Wyrusz” i kwadraty Opcje, Drużyna (tylko w Przymierzu), Łupy, Bestiariusz i Szybkie. Przy pięciu kwadratach i na najwęższych telefonach Bestiariusz nazywa się krótko „Stwory”.
+4. **Wyprawa w toku:** idące postacie (tu widać wierzchowca, aurę i chowańce), czas, ostatnia z Wieści i kwadraty Przewiń, Szczegóły i Przerwij.
+5. **Krainy:** „Twoja wyprawa” z „Powtórz ostatnią”, trzy krainy najbliższe poziomowi postaci i okno „Wszystkie krainy”. **Kraina:** miejsca na ścieżce w jednym obrazie, podpisy na własnych tabliczkach, za którymi idzie ścieżka, a pod obrazem Bestiariusz, Znak dnia, „O krainie” i „Dalej” z następną krainą. Zagrożenie miejsca jest słowem, a nie kolorem obwódki. Złota kropka przy miejscu mówi o stworze z zadania albo listu gończego.
+6. **Raport:** wynik, XP, złoto, zasoby, znaleziska i „Wyrusz ponownie”, a walki, komunikaty Systemu, szczegóły i pełna relacja są pod kwadratami.
+7. **Nic nie zniknęło.** Każda część dawnych ekranów jest o jedno stuknięcie dalej i liczy się jak dotąd, bo czeka w tej samej stronie, tylko ukryta. Zasady, liczby i odpowiedzi serwera są te same.
+8. **Samouczek.** Autor: „pamiętaj, że jak eksploracje zmieniasz i wszystko to samouczki też trzeba edytować, nie zapomnij o tym” (22.12.2026).
+   - Wskaźniki Szybkiego Polowania i Trudnej wyprawy stoją na kwadratach „Szybkie” i „Opcje”, a na pierwszej wyprawie jest tylko kwadrat „Bestiariusz”, bo tak nazywa go narrator.
+   - Pierwszy raport z narratorem zostaje długi, bo narrator pokazuje jego części po kolei. W czasie wprowadzenia „Przewiń” stoi od razu na ekranie wyprawy.
+   - Zmienia się jedna kwestia (`party-intro`): znikają z niej słowa „nad »Wyrusz«”, bo wybór „Z przymierzem” jest teraz w oknie „Drużyna”. Autor zatwierdził nowe słowa (3104), a nagranie wybiera na słuch.
+   - Naprawiony błąd sprzed tej zmiany: po karcie o Szybkim Polowaniu narrator miał od razu prowadzić gracza do miejsca z tym polowaniem, ale robił to tylko wtedy, gdy gracz był już w Walce. Wprowadzenie kończy się w Encyklopedii, więc nikogo tam nie zaprowadzał (`justPassed` w `src/client/narrator.js`, test w `test/narrator-places.test.js`).
+   - Sprawdzone w przeglądarce na 390, 1366 i 1920 px: całe wprowadzenie od pierwszej karty do końca oraz późniejsze kwestie o Szybkim Polowaniu, Trudnej wyprawie, Przymierzu i porażce.
+9. **Powrót do długich ekranów:** `EXPLORE_COMPACT` w `wrangler.jsonc` (włączone w grze i na wersji testowej, w testach tylko tam, gdzie test o to prosi).
+10. **Pliki:** `src/client/explore-compact.js` (układ), `src/client/screens/combat.js` (`compactPlace`, `compactRunning`, `compactLands`, `compactTrip`, `compactLand`, `compactRest`), `src/client/screens/report.js` (`renderCompact`), `src/client/styles.css` (klasy `ex-`), `test/explore-compact.test.js`.
+11. **Długie nazwy miejsc (0.8.61).** Na telefonie co piąte miejsce ma nazwę w dwóch wierszach (np. Skraj Wiatrołomów), a gdy pod suwakiem stała jeszcze podpowiedź („Za łatwe miejsce: mało doświadczenia”), ekran przewijał się na 390 × 844 o 26–30 px. Ekran miejsca ma teraz do szerokości 480 px mniejsze puste odstępy. Obraz, napisy, przyciski i kwadraty mają te same rozmiary i są na swoich miejscach. Na 360 × 800 i 390 × 844 mieści się też nazwa w dwóch wierszach razem z zagrożeniem w dwóch wierszach i podpowiedzią. Z paskiem listu gończego (88 px) ekran miejsca, którego list dotyczy, nadal przewija się na 390 × 844 o 35–85 px (przedtem 71–127), a na 430 × 932 już wcale.
+
+## Tło sceny Walki we wszystkich krainach (0.8.46, 22.12.2026)
+
+1. **Usterka.** Od 201. poziomu postać szła w scenie Walki na czarnym tle. Dwanaście krain od Gołoborza po Wierzchołek Świata nie miało swojego pasa za idącymi (`walk.lands` w `data/animations.json`), bo pasy powstały tylko dla ośmiu pierwszych i nic tego nie sprawdzało.
+2. **Pasy bez nowych rysunków.** Powstały tak jak osiem dotychczasowych: przyjęty obraz krainy i jego lustrzane odbicie obok siebie (384 × 96), więc pas zapętla się bez szwu. Porównanie piksel po pikselu potwierdza, że tak samo zrobione są dotychczasowe. PixelLab nie był potrzebny.
+3. **Na przyszłość.** `python3 -I tools/land-strips.py . --write` robi brakujące pasy, a sprawdzanie danych (`tools/validate-data.mjs`) nie przejdzie, gdy kraina nie ma pasa.
+4. **Pliki:** `src/client/art/scenes/lands/` (12 nowych), `data/animations.json`, `tools/land-strips.py`, `tools/validate-data.mjs`.
+
+## Niebo życzeń: Sylwester i Nowy Rok (3087–3094, 3105–3111 i 3114, flaga NEWYEAR, 22.12.2026)
+
+Autor (22.12.2026): „zbuduj propozycję eventu na Sylwestra i Nowy Rok (myślę też nad Limitowanymi Skórkami tylko w te dwa dni)”. Odrzucona druga propozycja: „Przepędzić Stary Rok”, olbrzym ze wspólnym paskiem życia.
+
+1. **Kiedy i co (3087 A).** 31 grudnia i 1 stycznia, całe dni czasu polskiego. Raz dziennie gracz wybiera jedno z czterech życzeń, stuka w niebo nad zaśnieżoną Osadą i leci jego fajerwerk. Na tym samym niebie wybuchają fajerwerki innych graczy, z imionami ich postaci. Kolejne stuknięcia puszczają fajerwerki tylko u gracza.
+2. **Teksty autora**, słowo w słowo: przed fajerwerkiem „Wybierz życzenie noworoczne”, po nim „Ogień Twojego życzenia rozbłysnął na niebie”, bez zdania o dalszym stukaniu.
+3. **Życzenie działa dobę:** Bogactwo +10% złota z walk, Siła +10% XP z walk, Szczęście +10% szansy na przedmiot w łupach, Mądrość +10% XP profesji. Dwa takie same życzenia nie dodają się, liczy się późniejsze. Z premią Tygodnia Nowego Roku (28.12–3.01, +5% szansy na przedmiot) Szczęście dodaje się do 15%, tak jak wróżby z Andrzejek z premią tygodnia. Działające życzenie widać pod tygodniem w Walce i w raporcie.
+4. **Nagrody (3088).** Za każdy z dwóch fajerwerków 50 Punktów Systemu i 50 Punktów Czasu, bez złota. Za pierwszy także tło portretu „Noc fajerwerków” (3092, wersja 1). Za oba dni osiągnięcie „Dwa lata na jednym niebie” z tytułem Ogniomistrz albo Ogniomistrzyni i 25 Punktami Czasu, jak za Andrzejki. Każda postać osobno i bez wymaganego poziomu, tak jak prezent w Wigilię: Punkty Systemu, Punkty Czasu i przedmioty wyglądu zostają przy postaci, więc dodatkowe konta niczego nie przeniosą na główne.
+5. **Północ.** Okno odlicza, ostatnie 10 sekund dużymi cyframi, a potem gra pokaz z rokiem z iskier. Pokaz niczego nie daje, a 1 stycznia można go obejrzeć jeszcze raz („Pokaz z północy”), więc kto o północy jest poza grą, niczego nie traci. Pokaz gra sama strona, bez pytania serwera, więc północ go nie obciąża.
+6. **Limitowane (3091, 3093),** tylko 31 grudnia i 1 stycznia: ramka „Wybiła północ” (wersja 2, 300 Punktów Systemu), aura „Złote Iskry” (500) i Strój Nocy Sylwestrowej (800).
+7. **Strój (3089, 3090, 3105, 3106)** jest jeden dla wszystkich klas, dla mężczyzny i kobiety: maska zasłania oczy, więc pasuje do każdej postaci. Przyjęte portrety: mężczyzna 1 i kobieta 1, jeźdźcy: mężczyzna 1 i kobieta 1. Skórka bez `classId` w `data/cosmetics.json` jest dla każdej klasy. Chody przyjęte: kobieta 3107, mężczyzna 3114.
+8. **Narrator (3094, nagrania 3108–3111),** dwie kwestie przyjęte słowo w słowo: przed oknem w Sylwestra i po północy. Nagrania: początek PL 1 i EN 1, północ PL 1 i EN 2. Mają własny rozdział „Sylwester i Nowy Rok” z wierszem w „Testuj samouczki”. Podczas wprowadzenia okno nie otwiera się samo, żeby nie przerywać początku gry.
+9. **Fajerwerki nad Obozem i Osadą.** Po zmroku (18:00–8:00 zegara gry) co kilka sekund jeden wybuch nad planszą. Rysuje je jedno małe płótno, które nie odświeża niczego poza sobą (#556). Przy animacjach oszczędnych i wyłączonych nie ma ich, jak śniegu.
+10. **Dźwięk** robi syntezator gry, bez nowych nagrań: start rakiety, wybuch, cichsze wybuchy innych, odliczanie i dzwon o północy.
+11. **Flaga.** Bez `NEWYEAR` nie ma niczego z tej listy: ani okna, ani osiągnięcia, ani towarów w ich dni (`switch` przy przedmiotach i osiągnięciu). `on` włącza całość w jej dni, a `test` (wersja testowa) gra oba dni w kółko, po pięć minut, z odliczaniem.
+12. **Przed 31 grudnia i po 1 stycznia.** Przed pierwszym dniem (`from` w `data/winter.json`) gra nie pokazuje niczego z wydarzenia, także osiągnięcia ani części w Samouczkach. Po 1 stycznia sprzedaż się kończy, a to, co ktoś kupił albo zdobył (strój, ramka, aura, tło, tytuł), zostaje na zawsze i można to zakładać i zdejmować. Dlatego `NEWYEAR` zostaje po wydarzeniu na `on`: bez niej gra nie zna nazw i wyglądu tych rzeczy.
+13. **Czas polski u każdego.** Dni liczy serwer według czasu polskiego, a odliczanie idzie według zegara serwera, więc zły zegar albo inna strefa w telefonie niczego nie zmienia. Tam, gdzie polska północ wypada o innej godzinie, nad zegarem stoi „Do północy w Polsce”. Strona otwarta od dawna sama pokazuje wydarzenie 31 grudnia, nowy fajerwerk 1 stycznia i chowa je 2 stycznia. Serwer pyta o to tylko raz, w pierwszą północ, rozłożone na 20 sekund.
+14. **Gdzie co jest.** `newyear` w `data/winter.json`, `src/engine/newyear.js`, `src/server/newyear.js` (`GET` i `POST /api/newyear`, `GET /api/newyear/sky`), `src/client/newyear.js` (okno i przycisk przy krawędzi), `src/client/fireworks.js`, `src/client/board-fireworks.js`, migracja 0220 (wspólne niebo), testy w `test/newyear.test.js` i `test/newyear-page.test.js`.
+
+## Brama Wypraw: tydzień bossów (flaga GUILD_GATE, w grze od 0.8.45, 22.12.2026)
+
+Autor (22.12.2026): „Kolejna sprawa dotycząca Gildii to problem z Bramą Wypraw - trwa to wszystko za krótko. Powinien być solidny rework i podział na dni, że każdego dnia trzeba działać i jak uda się wszystkie bossy dzień po dniu w tygodniu pokonać to na końcu tygodnia jest jeden główny boss tygodnia. Codzienne bossy wtedy powinny dawać złoto, materiały i czasem jakiś przedmiot (od epickiego do mitycznego z wiadomym skalowaniem prawdopodobieństwa), a boss tygodnia - jeszcze lepsze materiały, czasem jakieś inne rzeczy typu zioła, mikstury itp. w drobnych ilościach, złoto, ale przede wszystkim przedmioty, tym razem w zakresie legendarne-boskie. Boss tygodnia powinien być dość trudny do pokonania.”
+
+Oceny autora z 22.12.2026:
+- wygląd (3055) odrzucony: „Zbyt rozjechana ta makieta, powinna być bardziej skondensowane wszystko, dążymy do kafelkowości jak wszędzie a nie scrollowania”; zasad, liczb ani nagród nie zakwestionował;
+- drugi wygląd, z kafelków (3063), też odrzucony: „zbyt nieestetycznie, napaćkane, za mało spójności stylistycznej”. Trzeci, malowana scena, przyjęty: punkt 15;
+- boss niepokonany w swoim dniu (3056): A, czeka do końca tygodnia;
+- kwestia narratora (3057), słowa autora: „Codziennie o północy przy Bramie pojawia się nowy boss. Możesz atakować 3 razy dziennie. Pokonajcie wszystkich sześciu, a staniecie w szranki z Nemezis”. Dlatego boss tygodnia nazywa się w grze **Nemezis** (po angielsku Nemesis), a imię czempiona stoi pod tą nazwą.
+
+Brama ma bossów tam, gdzie włączona jest `GUILD_GATE`: w grze od 0.8.45.
+
+1. **Dlaczego trwało za krótko.** HP strażników liczyło się z tabeli „typowych” obrażeń (`beast.damage`), a prawdziwe postacie biją wielokrotnie mocniej. Pięcioosobowa gildia na 200. poziomie zabijała strażnika 0,5–1,1 ciosu całej gildii razem, na 300. poziomie 0,2–0,4 ciosu.
+2. **Tydzień.** Od poniedziałku do soboty codziennie o północy (czas polski) przychodzi jeden boss: sześć różnych stworów elitarnych z całej gry, losowanych dla gildii, bez tych z zeszłego tygodnia. W niedzielę przychodzi boss tygodnia, czempion, o ile padła cała szóstka. Stoi do północy. Podział 6 + 1 wygrał w symulacjach z 5 + weekend: przy dwóch dniach na bossa tygodnia padał on zwykłym gildiom w około połowie tygodni. Od 0.8.67 rodzaje bossów są stałe, zob. „Brama Wypraw: rodzaje bossów”.
+3. **Boss niepokonany w swoim dniu** (`missedWaits`): czeka do końca tygodnia, a bije się go tymi samymi atakami (A, wybór autora). Odrzucone B: odchodzi, a boss tygodnia nie przychodzi (zostaje w kodzie jako `missedWaits: false`). Przy B aktywna gildia spotyka bossa tygodnia w 22–78% tygodni, a zwykła w 6–38%. Gdy ostatni zaległy padnie w niedzielę, boss tygodnia staje od razu.
+4. **Ataki.** 3 na dobę na wszystkich bossów Bramy razem, osobno od Bestii i Podboju. Minuty wypraw przestają się liczyć: atakuje każdy członek. Klasa dnia, podcięcia i Róg zbiórki działają jak przy Bestii.
+5. **Każdy na swoim poziomie.** Boss ma w walce poziom atakującego, a pasek traci tyle, ile obrażenia znaczą wobec zwykłych obrażeń tego poziomu (`typical`, 21 poziomów zmierzonych przez `tools/guild-gate-sim.mjs --typical --write`). Dzięki temu w gildii o nierównych poziomach liczy się atak każdego. Pasek pokazuje procenty.
+6. **HP bossa z prawdziwej siły gildii.** Gdy boss przychodzi, serwer rozgrywa z nim po jednej walce każdego członka, który był w grze w ostatnich 2 dniach (i tego, kto patrzy). Pasek mieści 1,2 / 1,25 / 1,3 / 1,35 / 1,4 / 1,45 takiego ataku na członka, a boss tygodnia 2, razy premie klasy dnia i podcięć (`strikeHpGrowth`); od 0.8.63 więcej, zob. „Brama Wypraw: mocniejsi bossowie”. Siła ponad zwykłą liczy się w 85%, a najmniejsza to 0,25 zwykłej. Kto zdejmie rynsztunek na przyjście bossa, liczy się co najmniej w połowie swojej średniej z trzech ostatnich bossów.
+7. **Bez poprawiania HP z historii.** Sprawdzone i odrzucone: HP rosnące po łatwym tygodniu karało silne, duże gildie (boss tygodnia padał im w 19% tygodni zamiast w 64%). Pomiar członków sam nadąża za ich rozwojem.
+8. **Skrzynie.** Kto choć raz zaatakował bossa, otwiera pełną. Członek, który był w gildii, gdy boss padł, ale go nie atakował, dostaje połowę złota i materiałów, bez przedmiotu i zapasów (od 0.8.63 taką samą skrzynię jak atakujący, zob. „Brama Wypraw: ta sama skrzynia dla każdego”). Jedna skrzynia na postać, tydzień i bossa, do końca następnego tygodnia, także po odejściu z gildii (za bossów, których się atakowało). Gdy w skrzyni jest przedmiot, a plecak jest pełny, skrzynia czeka.
+9. **Nagrody.** Boss dnia: 30 + 11–18 × poziom złota, 5–8 materiałów krainy bossa i z szansą 15% przedmiot epicki–mityczny. Boss tygodnia: 120 + 56 × poziom złota, 10 lepszych materiałów (od epickich), na pewno jeden przedmiot legendarny–boski i z szansą 60% 4 paczki zapasów. Pełny tydzień na 250. poziomie, dziś → po zmianie: złoto 28 280 → 35 300, przedmioty epickie 0,80 → 0,72, legendarne 0,15 → 1,00, mityczne 0,04 → 0,15, boskie 0,01 → 0,025, paczki zapasów 16 → 2,4.
+10. **Sława.** 20 za bossa dnia i 70 za bossa tygodnia, razem do 190 (trasa: do 170).
+11. **Dołączenie i odejście w tygodniu.** Nowy członek atakuje od razu, a HP podnosi dopiero następnym bossom. Gildia założona w środku tygodnia ma te same zasady: wcześniejsi bossowie są dla niej zaległi.
+12. **Włączenie od razu.** Autor (22.12.2026): „nowa Brama Wypraw ma wejść od razu - zostać zresetowana i ustawiona normalnie na dzisiaj, jak już będzie zrobiona”. `GUILD_GATE` ma jedną wartość, „on”, bez daty: dzień startu serwer znajduje sam. To dzień, w którym pierwsza gildia zobaczyła bossów (`gate_at`), o ile w zeszłym tygodniu żadna ich nie miała, więc kolejne wdrożenia niczego nie zmieniają.
+    - Trasa minut z tego tygodnia kończy się od razu, a boss tego dnia stoi od startu, z trzema atakami. Ataki zrobione tego dnia na dawnego strażnika się nie liczą.
+    - Dni tygodnia sprzed startu są „poza grą” (`out`): ani zaległe, ani pokonane, bez skrzyni i bez przeszkody dla Nemezis, która przychodzi w niedzielę, gdy padną wszyscy bossowie od dnia startu do soboty.
+    - Start w niedzielę: tego dnia nie ma bossa ani Nemezis, a ekran mówi „Pierwszy boss stanie tu dziś o północy.”
+    - Nic zdobytego nie przepada: skrzynie pokonanych strażników trasy czekają tyle, ile by czekały, a ich Sława się liczy. Przepada tylko etap w toku i jego minuty.
+    - Bossowie mają w bazie etapy 11–17, a strażnicy trasy 1–7, więc w tygodniu startu stoją w jednym wierszu tygodnia i nie zderzają się skrzyniami. Migracja 0209 dodaje trzy kolumny (`gate_at`, `starts`, `strengths`).
+13. **Symulacja** (`tools/guild-gate-sim.mjs`, 200 tygodni na wiersz, 3–20 osób, poziomy 50–300). Rodzaje gildii (kto ile dni gra) są założeniem, nie spisem prawdziwych gildii: przed włączeniem i po pierwszym tygodniu warto sprawdzić je spisem (`game-census`, tylko sumy). Spis z 23.12.2026 i nowe HP: „Brama Wypraw: mocniejsi bossowie”.
+
+| Gildia | Boss dnia w swoim dniu | Boss tygodnia przychodzi | Boss tygodnia pada |
+|---|---|---|---|
+| zgrana (wszyscy, podcięcia, zbiórki) | 93–100% | 100% | 89–100% |
+| aktywna | 64–97% | 86–100% | 35–63% |
+| zwykła | 48–84% | 71–100% | 15–36% |
+| luźna | 31–56% | 43–96% | 6–17% |
+
+14. **Narrator.** Nowa kwestia `guild-gate` ma słowa autora i wskazuje kafelki tygodnia; gra tylko tam, gdzie Brama ma bossów, a dawna (`guild-expedition`) tylko tam, gdzie jest trasa. Nagrania wybrał autor 22.12.2026: po polsku wersja 1, po angielsku wersja 2.
+15. **Ekran: jedna malowana scena** (3095 A, przyjęta przez autora 22.12.2026; kwadraty, wersja B, odrzucone i nigdy nie były w kodzie). Startuje w dniu wydania, zgodnie z jego słowami z punktu 12.
+    - **Scena.** Brama narysowana w PixelLab w stylu Komory Czasu (`src/client/art/gate/scene.png`, 168 × 112, `lands` w `art/prompts.json`: pierwszy rysunek miał za małe wnęki, więc drugi powstał na jego wzór i na szkicu układu z `art/references/gate/`). `dusk.png` to ten sam obrazek o zmierzchu, ze zgaszonymi pochodniami. Sześć wnęk to dni, a wielki łuk to Nemezis (`SPRITES.gate`: gdzie kto stoi, w pikselach obrazka).
+    - **Stany bez ramek i znaczków.** Boss, który stoi, jest widoczny, przyszły to cień, po pokonanym zostaje pusta wnęka z ptaszkiem albo jego skrzynia (`icons/gate-chest.png`), a dni sprzed startu są puste. Światło pochodni pada tylko na wybraną wnękę i tylko to prowadzi wzrok.
+    - **Pod sceną** nazwa bossa, pasek, jedna linijka („Do północy 5 h 12 min · 3 ataki”) i jeden przycisk: „Walcz” albo „Otwórz skrzynię”. „Walcz” otwiera okienko z nagrodą oraz Ciosem i Podcięciem jak przy Bestii. Zbiórka, Ataki, Zasady i skrzynie z wcześniej to ciche słowa pod kartą.
+    - **Piksele.** Scena ma piksel 2 × 2 na telefonie i 4 × 4 na komputerze. Zakładki przy brzegach ekranu i dymek czatu niczego do stuknięcia nie zakrywają. Bez przewijania od 360 × 800, przy 390 × 740 i na komputerze; przy 320 × 568 strona trochę się przewija.
+16. **Zostaje na później:** nowe źródło w `tools/loot-flow.mjs` w miejsce trasy, własne rysunki bossa tygodnia (sam pomysł: jeden lub kilku stałych Strażników Bramy).
+17. **Teksty i samouczki po zmianie** (autor: „jak eksploracje zmieniasz i wszystko to samouczki też trzeba edytować”). Narrator mówi o bossach przy pierwszym wejściu do Bramy z planszy gildii i wskazuje całą scenę (sprawdzone przy 390 i 1366 px). Słowa o dawnych strażnikach zniknęły z reguł kart, z opisów cech 11 ewolucji („poza … Bestią Gildii i bossami Bramy Wypraw”) i z komunikatu o błędzie wczytania, po polsku i po angielsku; reszta Gildii ma swoje słowa w `gate.words`. Dawna trasa (`expedition`) i jej kwestia zostają w danych tylko dla wyłączonej flagi.
+
+## Ikony umiejętności: własne ikony drugich form i 11 narysowanych od nowa (3099–3103, 0.8.45, 22.12.2026)
+
+Autor (22.12.2026): „Przywołanie niedźwiedzia i przywołanie enta ma nieadekwatne i dziwne ikony umiejętności. Przejrzyj też inne ikony umiejętności i sprawdź czy nie są absurdalne lub nieadekwatne - jeśli tak - wygeneruj nowe i daj propozycje do sprawdzenia wtedy.”
+
+1. **Skąd dziwne ikony.** Drugie formy (100. poziom klasy) nigdy nie dostały ikon umiejętności: 30 umiejętności, a do tego Pradawne stado Pradruida, pokazywało ikonę zastępczą, czyli ikonę umiejętności wcześniejszej formy (`evolutionArt`). Dlatego niedźwiedź miał tarczę Lustra many, ent ognistego żywiołaka, Wilk sokoła, a Wskrzeszenie szlam.
+2. **Przegląd.** Obejrzane są wszystkie 165 umiejętności, w powiększeniu i w wielkości z gry (56 i 42 px). Od nowa narysowanych jest 11 ikon, które nie pokazywały swojej umiejętności: Wyrok (kielnia), Cud (samo piórko, a umiejętność podnosi poległego), Ognisty miecz (niebieski i taki sam jak Dzień gniewu), Taniec cieni (szara plama), Strzał z ukrycia, Kataklizm i Promień Żywiołów (nieczytelne, Promień ucięty w rogach), Ognisty wybuch (obręcz zamiast wybuchu), Młyn (miecz na pniaku), Nawałnica cieni (fioletowy kosz) i Sokół (skrzydła ucięte na brzegach). Pozostałe 123 zostają.
+3. **Razem 42 ikony, wszystkie przyjęte przez autora.** Przywołania pokazują tego samego stwora, który staje w walce (niedźwiedź, ent, wilk, szkielet); ich wzorem stylu jest jego obrazek z gry, a pozostałych ikona umiejętności, z której wyrastają, albo inna w podobnych kolorach (`skills` w `art/prompts.json`, `pixellab.styles`).
+4. **Rysunek.** PixelLab Pro Flash, 48 × 48, przezroczyste tło: po 2 wersje, a 8 umiejętności, w których żadna nie pasowała, dostało jeszcze 2 (cztery to najwięcej). Razem 100 wywołań, 2,33 USD. Żaden rysunek nie dotyka brzegu. Około 40 pojedynczych pikseli w złym kolorze jest poprawionych ręcznie (13 ikon), a Strzał z ukrycia dostał cięciwę.
+5. **Pliki:** `src/client/art/skills/<id umiejętności>.png` i lista `skills` w `src/client/art.js`, na której każda druga forma ma osobny wiersz. Gdy autor odrzuci ikonę drugiej formy, wystarczy usunąć jej plik i id: umiejętność znowu pokaże zastępczą (id trzeba też wpisać w `test/second-evolution.test.js`). Odrzucona ikona z jedenastki wraca do poprzedniego pliku.
+6. **Czego to nie zmienia.** Umiejętności Towarzyszy, cechy klas i przyciski walki nie mają ikon, tylko nazwy. Wygląd w walce drugie formy mają własny od 960–964 (`SKILL_LOOKS` w `src/client/skill-fx.js`). Własnych dźwięków nie miały: zob. punkt 8.
+7. **Testy:** `test/second-evolution.test.js` (każda umiejętność ewolucji ma swoją ikonę, a swój dźwięk każda poza Pradawnym stadem z punktu 8).
+8. **Dźwięki tych samych umiejętności (22.12.2026).** Tak jak ikony, drugie formy i Pradawne stado grały dźwięk umiejętności wcześniejszej formy (`evolutionArt`): niedźwiedź Lustra many, ent żywiołaka, Wilk sokoła, a Wskrzeszenie szlamu. Autor przyjął nowe dźwięki 30 z 31 umiejętności, każdy opisany w `audio/prompts.json` (`skill-<id>` w `effects`).
+   - **Wybór autora.** Nagranie 1: Kruszący cios, Pojedynek, Niezachwiany, Mur tarcz, Strzał w serce, Namierzenie, Grom z nieba, Harpun, Deszcz meteorów, Wielka odnowa, Aura życia, Boska ochrona, Ścięcie, Wskrzeszenie, Klątwa rozkładu i Burza ostrzy. Nagranie 2: Ryk berserkera, Lodowa gwiazda, Lodowa zbroja, Stos, Chór, Zniknięcie i Cień-sobowtór.
+   - **Osiem nagranych od nowa.** Autor odrzucił bez uwagi oba nagrania Wiru stali, Kuli piorunów, Wilka, Przywołania niedźwiedzia, Przywołania enta, Pradawnego stada, Harmonii żywiołów i Ostatecznego wyroku. Pomiar pokazał, czym różniły się od przyjętych: równy szum bez początku i uderzenia, szelest zamiast wyraźnego głosu albo sam cienki dzwoneczek. Każda dostała dwie nowe wersje: jeden naturalny dźwięk i dźwięk złożony z początku, uderzenia i końca (706 kredytów, `skill-<id>`, `-start` i `-hit` w `audio/prompts.json`).
+   - **Przyjęte złożone (wersja 2):** Wir stali (wyciągnięcie miecza, świst obrotu, mocne cięcie), Wilk (warknięcie i kłapnięcie, dwa razy), Przywołanie enta (korzenie, skrzypienie, ciężki krok), Harmonia żywiołów (płomyk, lód, iskra i wspólny akord) i Ostateczny wyrok (pęd ognia, cios młota, dzwon). Autorowi podobają się więc dźwięki z warstw, z wyraźnym uderzeniem.
+   - **Trzecie podejście.** Przy trzech autor odrzucił też drugie nagrania: niedźwiedź „nie brzmi jak niedźwiedź”, stado „brzmi płasko i komicznie”, a Kula piorunów jest „za mało epickie, ciche i nieznaczące”. Pomiar: niedźwiedź nie miał prawie nic między 100 a 250 Hz, a Kula piorunów poniżej 1000 Hz. Z nowych (416 kredytów) autor przyjął wersję 1 Przywołania niedźwiedzia (chrapliwy ryk z głębi piersi, zwolniony o około 14%, pod nim niski pomruk, a na końcu cios łapą) i wersję 1 Kuli piorunów (narastające buczenie prądu, piorun tuż obok, iskry i grzmot), obie tak głośne jak Grom z nieba.
+   - **Pradawne stado** czeka na kolejne nagranie („nie brzmi tak jak opisujesz”) i do tego czasu gra dźwięk Zewu zwierząt.
+   - **Nagranie.** ElevenLabs jak w 1266, po dwa nagrania. Trzynaście umiejętności poszło drugi raz, bo nagrania były prawie całe poniżej 300 Hz (głośnik telefonu prawie tego nie gra) albo nie było w nich tego, co robi umiejętność. Razem 2900 kredytów.
+   - **Obróbka.** Od pierwszego dźwięku do 0,3 s po jego wygaśnięciu, głośność jak w grze (−17,5 dBFS w czasie trwania dźwięku; nagrania z rzadkimi trzaskami są o 2–4 dB ciszej), MP3 mono 96 kb/s, głośność 0,7 w `data/sounds.json`. Deszcz meteorów, Stos i Zniknięcie mają odcięte dudnienie (od 170 albo 320 Hz w dół). Siedem dźwięków jest złożonych z nagrań, bo ElevenLabs dawał jedno uderzenie zamiast kilku: Mur tarcz (trzy tarcze), Strzał w serce (trzy trafienia), Burza ostrzy (seria cięć), Wskrzeszenie (kości i miecz), Niezachwiany (uderzenie i ton leczenia), Boska ochrona (migotanie i gong) i Namierzenie (to samo nagranie, niżej i wolniej).
+   - **Dźwięki ciche na telefonie.** Pomiar gotowych plików pokazał sześć przyjętych kiedyś dźwięków, które prawie w całości leżą poniżej 300 Hz albo są bardzo ciche, więc głośnik telefonu prawie ich nie gra. Z nowych nagrań (376 kredytów) autor przyjął cztery: nagranie 1 Lodowego serca i Mgły Nawii, a nagranie 2 Znaku gromu i Krwawego szału. Przy Czarnym jadzie i Skrzydłach światłości odrzucił oba, więc zostają dotychczasowe dźwięki i nowych nie będzie.
+   - **Przegląd pozostałych.** Z opisów każdy inny dźwięk pasuje do swojej umiejętności. Szkielet i upiór, które podnosi cecha (Żniwo, Władca Nawii), grały zwykły dźwięk czaru, a teraz brzmią jak Wskrzeszenie (`artChain` w `src/client/art.js`).
+   - **W walce.** Dźwięki ładują się razem z walką, w której są potrzebne (0.8.44), więc nowe pliki nie obciążają startu gry. Animacje się nie zmieniły.
+
 ## Podbój: nadmiarowa kopia terytorium znika z mapy na czas (22.12.2026)
 
 Autor (22.12.2026): „Wszystkiego w Podboju jest po jednej kopii poza Skarbcem i Obeliskiem Systemu juz od dluzszego czasu - nie wiem czy to nie jakiś exploit”.
@@ -3637,6 +4153,81 @@ Autor (22.12.2026): „Wszystkiego w Podboju jest po jednej kopii poza Skarbcem 
 4. **Karta terytorium** mówi o tym przed atakiem: „Ta kopia zniknie z mapy, gdy wróci do Systemu. Przejęcie nie przedłuża jej czasu.” Gildia, która włada, widzi pierwsze zdanie.
 5. **Brakujące szczegóły.** Ochrona Systemu trwa godzinę, ale nie dłużej niż samo terytorium. Gdy do końca zostało mniej niż 12 godzin, pasek władania nie obiecuje premii, tylko mówi „za krótko na premię”.
 6. **Testy:** `test/conquest-engine.test.js` i `test/conquest.test.js` („a copy too many of a kind”).
+
+## Pytanie przed założeniem nieprzypisanego przedmiotu (#564, 0.8.46, 22.12.2026)
+
+Autor (22.12.2026): „Przedmiot nieprzypisany do konta przed założeniem powinien ostrzegać, że zostanie przypisany do konta”.
+
+Przed założeniem przedmiotu, który nie jest jeszcze przypisany, gra pyta „Przypisać do konta?” i mówi, że nie trafi już do Wymiany, na Targowisko ani do Skrzyni Gildii (`src/client/binding.js`). Tak jest u postaci i u towarzyszy, z karty przedmiotu i z miejsca w ekwipunku. „Anuluj” wraca do karty. „Załóż najlepsze” samo jest pytaniem, więc wymienia te przedmioty w swoim okienku. Szary wiersz na karcie przedmiotu (#453) wypadł, bo mówił to samo.
+
+## Brama Wypraw: HP w liczbach, animacja ciosu i obrażenia w „Atakach” (#562, #563, 0.8.46, 22.12.2026)
+
+Autor (22.12.2026): „Brakuje animacji i wartości liczbowej paska HP w Bramie Wypraw” i „W Atakach nie pokazuje też ile kto zadał obrażeń a powinno”.
+
+1. Pasek bossa ma napis „HP” i liczby (ile zostało z ilu).
+2. Po zamknięciu walki cios widać na scenie jak u Bestii (`fxBossBlow`): błysk na bossie, liczba obrażeń przy nazwie, a pasek i liczba HP schodzą do nowej wartości. Kilka ataków naraz pokazuje się jako jeden cios po podsumowaniu.
+3. Tekst ataku i podsumowanie podają obrażenia i procent, a „Ataki” obrażenia każdej osoby, a pod nimi liczbę ataków i udział.
+
+## Skrzynie w Gildii: otwarcie (3208, 0.8.54, 22.12.2026)
+
+Autor (22.12.2026): „Otwarcie skrzyni w Bramie Wypraw też powinno być ładnie zanimowane”. Nagranie z Bramy (3208) przyjęte, a zaraz potem: „Te otwarcie skrzyni co w Bramie Wypraw to możesz też zrobić w innych miejscach w Gildii”.
+
+1. **Co widać.** Po „Otwórz skrzynię” Brama ciemnieje, skrzynia wychodzi z wnęki na środek, drży, przez szczeliny bije światło, wieko odskakuje z błyskiem i promieniami, złoto tryska i opada. Dookoła skrzyni wysuwa się okienko z zawartością: złoto się dolicza, materiały i zapasy wpadają kolejno na swoje miejsca, a przedmiot wychodzi na końcu, sam, w słupie światła koloru swojej rzadkości. Zostaje okienko z otwartą skrzynią u góry i zawartością do dotykania jak dotąd.
+2. **Czas** (`src/client/gate-chest-plan.js`). Skrzynia bez przedmiotu 2,5 s, z epickim do 3,5 s, z legendarnym około 3,7 s, z mitycznym 4,1 s, z boskim 4,4 s: im rzadszy przedmiot, tym dłużej wisi w świetle. Liczba materiałów nie wydłuża animacji. Od drugiej skrzyni pod rząd (minuta od poprzedniej, z dowolnego miejsca) 1,3 s, ale chwila przedmiotu legendarnego i rzadszego zostaje cała. Połowa skrzyni drży słabiej, bez promieni i z mniejszą ilością złota (od 0.8.63 połówek nie ma; tak otwiera się już tylko pusta skrzynia z Podboju).
+3. **Skrzynia Nemezis** jest większa, z czarnego dębu i żelaza, z rogatą czaszką, i świeci na fioletowo. Fiolet, bo w tej skrzyni nie ma przedmiotów epickich, więc światło skrzyni nie myli się ze światłem przedmiotu. We wnęce bramy stoi od razu jej własna mała skrzynia (`gate-nemesis-chest`), nie ta co u bossów dnia.
+4. **Najpierw odpowiedź serwera**, potem animacja tego, co naprawdę było w skrzyni. Gdy serwer odmówi, nic się nie otwiera. Dotknięcie, Escape albo „wstecz” kończą animację od razu; kończy ją też schowanie strony.
+5. **Oszczędne albo wyłączone animacje**, strona w tle i skrzynia, której obrazki jeszcze się nie wczytały: od razu okienko z otwartą skrzynią, bez ruchu.
+6. **Lekkość na telefonie.** Ruszają się tylko gotowe obrazki (`transform` i `opacity`), światło rysuje się raz, a monety lecą na jednym małym płótnie w pikselach skrzyni. Każda część wchodzi na warstwę tuż przed swoim ruchem i znika zaraz po nim, a na końcu nic nie zostaje. Piksel skrzyni to zawsze pełna liczba pikseli ekranu.
+7. **Grafika.** PixelLab (`art/prompts.json`, `gate-chest-*` i `gate-nemesis-chest*`): zamknięte skrzynie narysowane od nowa na wzór dotychczasowej z wnęki, a pęknięcia ze światłem i otwarte wieka domalowane w tym samym obrazku, więc wszystkie trzy stany leżą na sobie co do piksela.
+8. **Dźwięki** z gry: monety skrzyni przy otwarciu (u Nemezis z głuchym uderzeniem), czar przy epickim przedmiocie, wygrana z Kasyna przy legendarnym i rzadszym, ciche stuki przy drżeniu.
+9. **Gdzie.** Jeden kod dla wszystkich miejsc (`src/client/guild-chest-open.js`), te same obrazki i to samo tempo:
+   - Brama Wypraw: skrzynie bossów, Nemezis i zaległe z „Skrzynie”;
+   - Próby Gildii: skrzynia każdego progu, także z zeszłego tygodnia i z poprzedniej gildii. Skrzynia wychodzi z dotkniętego przycisku;
+   - Skrzynia Sławy: na miejscu swojego okienka.
+   - Skrzynia Bestii i Skrzynie Podboju, od następnego wydania (punkt 13).
+   Wszędzie zamiast dymka z listą jest okienko z otwartą skrzynią. Punkty Czasu i Punkty Systemu są w nim jak zapasy: obrazek i liczba.
+10. **Bez zmian.**
+   - Skrzyń za pierścienie Oblężenia i skrzyni wojennej nikt nie otwiera: serwer dolicza je sam, a skrzynia wojenna trafia do Skrzyni Gildii.
+   - Skrzynia Gildii to magazyn, a nie nagroda.
+   - Dawna trasa Wyprawy (tylko tam, gdzie `GUILD_GATE` jest wyłączone) zostaje bez animacji. Jej zaległe skrzynie otwierają się w Bramie tak jak pozostałe.
+11. **Złota skrzynia V progu Skrzyni Sławy** (2 A, 22.12.2026). Czaszka i fiolet to znak Nemezis, więc najwyższy próg ma własną: ciemny dąb, kute złoto, rubiny i zamek ze słońcem w wieńcu. Tego samego rozmiaru i w tym samym miejscu co zwykła, ze złotym światłem i większą ilością złota. PixelLab: `fame-chest-closed` i domalowane w nim `fame-chest-*-crack` i `fame-chest-*-open` (`art/prompts.json`). Progi I–IV otwierają zwykłą skrzynię.
+12. **Testy:** `test/gate-chest.test.js` i `test/gate-chest-page.test.js`.
+13. **Skrzynia Bestii i Skrzynie Podboju** (1 B, 22.12.2026). Autor wybrał dla nich to samo otwarcie w miejsce własnych animacji przyjętych 3.12.2026, więc tamta zgoda już nie obowiązuje („Efekty w innych modułach”, punkt 9; „Efekty Oblężeń i Podboju”, punkt 8). Postrach Krainy nie jest w Gildii i zostaje przy swojej.
+    - Okienko mówi, która to skrzynia: u Bestii tydzień i czy padła, a jeśli nie, ile paska zbiła gildia; w Podboju terytorium, godziny władania i premia za władanie z rzędu. Imienia bestii te ekrany nigdy nie podawały.
+    - Opis łupu zostaje na stronie jak dotąd („W środku: …”, u Bestii z ikonami do dotykania), ale pojawia się dopiero po animacji.
+    - W tych skrzyniach złota zwykle nie ma. Wtedy okienko nie ma wiersza ze złotem, a ze skrzyni lecą iskry zamiast monet. Skrzynia pusta (władanie za krótkie) otwiera się słabiej, jak połowa skrzyni, i mówi, dlaczego nic w niej nie było.
+    - Serwer podaje łup Podboju także kawałek po kawałku (`held`), z nazwami i kolorami: surowce, części, minerały, zioła, spiżarnia i zwoje mają te same obrazki co w plecaku.
+14. **Poprawka szybkiego otwarcia.** Skrzynia druga pod rząd z najwyżej dwiema rzeczami i bez przedmiotu otwierała się od razu, bez ruchu, bo jej światło miało przygasać, zanim skończył się błysk. Teraz przygasa najwcześniej po błysku (`glare`, `dims` w `gate-chest-plan.js`).
+
+## Nowa nazwa od ręki w Panelu Autora (#561, 0.8.45, 22.12.2026)
+
+Autor (22.12.2026): „Pozwól mi ręcznie wymusić zmianę nazwy przed upływem dwóch tygodni nielogowania się do gry”.
+
+W „Nazwy do zmiany” każda czekająca nazwa ma przycisk „Nadaj nową teraz”. Autor wpisuje nazwę, a gdy zostawi pole puste, losuje ją System (konto zostaje wtedy bez nazwy). Wpisana nazwa przechodzi te same zasady i ten sam filtr co wybierana przez gracza. Gracz gra dalej bez okienka i przy wejściu czyta, jak teraz nazywa się jego postać albo Gildia. Zapis w `refused_names` mówi, kto ją wybrał (`given` autor, `generated` System).
+
+## Oszczędne animacje i płynność w „Zgłoś błąd” (3066–3069, #556, 0.8.45, 22.12.2026)
+
+Autor wybrał na stronie ocen: 3066 B, 3067 B, 3068 A, 3069 A.
+
+1. **Oszczędne animacje** (3066 B): trzecia opcja w Ustawieniach obok pełnych i wyłączonych. Wyłącza padający śnieg oraz iskry i ślady innych osób z drużyny, reszta zostaje. Gra proponuje ją raz na urządzeniu, gdy przez około 2 minuty rysuje wyraźnie za wolno (poniżej 24 klatek na sekundę w 9 z 12 pomiarów). Bez zgody gracza nic się nie zmienia.
+2. **Iskry i ślady w drużynie** (3067 B) zostają bez zmian, bo gracze kupują te ozdoby także po to, żeby widzieli je inni.
+3. **Pliki gry łączone w jeden** (3068 A): osobne wydanie, żeby było widać jego skutek. Składa je `tools/build-client.mjs` przy wdrożeniu, a źródła i testy zostają jak są.
+4. **Płynność w „Zgłoś błąd”** (3069 A): do zgłoszenia dołącza się liczba klatek na sekundę z ostatnich minut, dłuższe pauzy, ustawienie animacji i rodzaj urządzenia. Gracz widzi to przed wysłaniem, a autor w Panelu Autora. Polityka prywatności mówi o tym od 22.12.2026.
+
+## 53. tydzień roku ma własną premię (#558, 0.8.44, 22.12.2026)
+
+Autor (22.12.2026): „Powtarzają się dwa tygodnie z rzędu?” (na liście Tygodnie dwa razy stał Tydzień Godów). Rok 2026 ma 53 tygodnie, a lista premii miała 52 wpisy, więc ostatni brał wpis poprzedniego. Teraz ma własny: „Tydzień Nowego Roku” („Week of the New Year”), o 5% większa szansa na przedmiot w łupach, od 28 grudnia do 3 stycznia. Lista „Cały rok” pokazuje go tylko w latach, które mają 53 tygodnie (następny taki rok to 2032).
+
+## Mniej zacinania: gra rysuje tylko to, co się rusza (#556, 0.8.44, 22.12.2026)
+
+Autor (22.12.2026): „optymalizacja - użytkownicy skarżą się, że gra się zacina, szczególnie na iOS, trzeba zrobić porządny przegląd sytuacji i zaproponować rozwiązanie, jeśli takie istnieje.”
+
+1. **Skąd zacinanie.** Gra rysowała cały ekran 60 razy na sekundę także wtedy, gdy nic się na nim nie działo: przez poświaty (dymek pomocy gildii, seria dni), paski czasu z płynnym ruchem szerokości, tło sceny Walki, aury i ślady z setek cieni, światło ramek portretu i śnieg.
+2. **Co zmienione, bez zmiany wyglądu:** poświaty rysują się raz i zmieniają tylko przezroczystość; paski czasu i ziemia w scenie Walki przesuwają się bez liczenia układu strony; klatki postaci w scenie mają jeden zegar (`src/client/scene-clock.js`), a aury i ślady raz narysowany obraz (`src/client/baked.js`); śnieg rysuje się tak często, jak się rusza, i wcale, gdy gra jest w tle; dźwięki umiejętności ładują się do walki, w której są potrzebne, a nie wszystkie naraz przy pierwszym dotknięciu.
+3. **Pomiar** (Chromium w wielkości telefonu, środkowy z 3 przebiegów, czas procesora na sekundę gry): Dziennik 93 → 14 ms, z grudniowym śniegiem 128 → 47, Czat 207 → 16, Obóz 166 → 17, Postać 215 → 68, Sklep Systemu 349 → 121, scena Walki w pojedynkę 157 → 49. Drużyna pięciu osób z kosmetykami jest dalej najcięższa, ale rysuje się dwa razy częściej (11 → 23 klatki na sekundę), a walka na planszy prawie się nie zmieniła. Po pierwszym dotknięciu 56 plików dźwięku zamiast 189.
+4. **Czego nie wiadomo.** Na prawdziwym iPhonie nikt tego nie zmierzył. Przyczyny nie dotyczą tylko iPhone'ów, a poświaty i filtry Safari zwykle znosi gorzej.
+5. **Drobne różnice:** płomienie śladów zmieniają się 8 razy na sekundę, w równych odstępach, a w środku rozbłysku poświata ma odrobinę inny odcień.
+6. **Ramka narratora we wprowadzeniu (23.12.2026).** Złota ramka wokół wskazywanego miejsca rysowała swoją pulsującą poświatę od nowa w każdej klatce, i to na pierwszych ekranach gry. Teraz poświata w spoczynku stoi, a nad nią zmieniają przezroczystość dwa raz narysowane obrazy: w połowie i w pełni błysku. Rytm jest ten sam, na początku błysku obraz jest identyczny, a w połowie i w pełni różni się najwyżej o 10 z 255 stopni jasności. Pomiędzy tymi chwilami brzeg pasa wokół ramki, który rośnie z 4 do 7 px, jest odrobinę bardziej miękki. Pomiar w WebKicie na Linuksie, gdy poza ramką nic się nie rusza: 2 klatki na sekundę przed zmianą, 45 po niej, 60 bez pulsowania. Na prawdziwym iPhonie nikt tego nie mierzył.
 
 ## Podbój: paski HP obrońców (#555, 3062, 0.8.44, 22.12.2026)
 
@@ -3680,8 +4271,86 @@ Autor: „zrobienie wierzchowca smoka - trudne zadanie, bo smok musi latać, szy
 2. **Smok: wersje 1 i 2 odrzucone.** Autor: „zdecydowanie zbyt chudy ten smok, wygląda na wychudzonego, powinien być bardziej dostojny”. Smok idzie od nowa: masywny, umięśniony tułów, gruba szyja i nasada ogona, większa głowa z koroną rogów. Długość (ok. 156 pikseli) i wysokość lotu zostają, żeby reszta drużyny mieściła się na ekranie. Pozę i masę podaje szary manekin (`art/references/mounts/mannequin-dragon.png`).
    - **Wersje 3 i 4 (3038) też odrzucone.** Autor: „brzydki ogon, jest szersza szyja, a powinien być tułów bardziej masywny raczej”. Masa idzie w tułów, szyja jest węższa od niego i wygięta, a długi ogon płynie jednym łukiem i kończy się płetwą. Smok może mieć do ok. 165 pikseli długości.
 3. **Miejsce w scenie Walki.** Scena ma 192 piksele wysokości. Smok leci z siodłem 114 pikseli nad jej dołem i lekko się unosi i opada, a na ścieżce ma cień. Oba wierzchowce są narysowane od razu w wielkości gry (skala 1).
-4. **Brakujące szczegóły.** Oba kosztują po 1000 Punktów Systemu, jak pozostałe wierzchowce w Sklepie Systemu. Wierzchowiec w locie nie zostawia śladów na ziemi (kupiony ślad widać pod nim tylko wtedy, gdy sam unosi się w powietrzu), a w szeregu jest rysowany za pozostałymi jeźdźcami, żeby nikogo nie zasłaniał.
+4. **Brakujące szczegóły.** Oba miały kosztować po 1000 Punktów Systemu, jak pozostałe wierzchowce w Sklepie Systemu; o cenie Smoka zdecydował potem autor (punkt 6). Wierzchowiec w locie nie zostawia śladów na ziemi (kupiony ślad widać pod nim tylko wtedy, gdy sam unosi się w powietrzu), a w szeregu jest rysowany za pozostałymi jeźdźcami, żeby nikogo nie zasłaniał.
    - **Jeźdźcy na Jeleniu (3059) przyjęci** bez uwag, a ze Smoków wersja 2 z 3058: łuski, masywny tułów i ogon w jednym łuku. Smok dostaje teraz animację lotu i jeźdźców.
+5. **Lot Smoka, pierwsza wersja (3077, odrzucona).** Autor: „Skrzydła się zacinają, a sam smok za mało się rusza, powinien o wiele ciekawiej”. Szybowanie z jednym uderzeniem, 11 klatek na sekundę, a ciało tylko przesuwane. Rysunek Smoka (3058, wersja 2) został przyjęty.
+   - **Prawdziwe tempo Jelenia (3078) przyjęte** bez uwag. Pierwszy film z jego chodem szedł za szybko, bo gra w trakcie nagrywania narysowała ekran od nowa.
+6. **Lot Smoka, druga wersja (3145, przyjęta).** Autor: „Akceptuję, ale niech smok kosztuje 1500 Punktów Systemu, bo jest bardziej zaawansowany”.
+   - **W Sklepie Systemu:** „Smok” („Dragon”) za 1500 Punktów Systemu, zawsze w sprzedaży. Jeleń zostaje za 1000.
+   - **Pętla:** 90 klatek, 20 na sekundę, trzy równe uderzenia skrzydeł, bez powtórzonych klatek. Raz w pętli Smok rozgląda się, a raz cofa szyję i zieje krótkim ogniem, po którym zostaje dym.
+   - **Skrzydła** narysował PixelLab w 30 pozach jednego uderzenia (`tools/mount-flight.py`): w dół szybko, w górę wolniej, a końce zostają z tyłu i uginają się.
+   - **Ciało** to przyjęty rysunek, zginany wzdłuż szyi, ogona i łap z dokładnością do piksela (`tools/flight-rig.py`). Unosi się i opada o 14 pikseli, a jeździec z nim.
+   - **Jeźdźcy:** wszystkie 192 wyglądy w ośmiu odcieniach siedzą w tym samym miejscu siodła, bez nowych rysunków i bez osobnej warstwy wodzy.
+   - **Kilka Smoków obok siebie (brakujący szczegół).** Wszystkie lecące wierzchowce są w jednej warstwie, a ich jeźdźcy w następnej. Dalszy Smok jest rysowany na tym przed nim, więc skrzydło nikomu nie zasłania głowy. Każdy macha w innej chwili, a ogniem zieje tylko pierwszy.
+   - **Mniejsze pliki, te same piksele.** Cień, ciało, oba skrzydła i ogień to osobne arkusze (razem 266 kB, w pamięci ok. 3 MB zamiast 12), które gra składa na płótnie (`src/client/flight.js`). `test/flight.test.js` pilnuje, że wychodzą dokładnie przyjęte klatki.
+   - **Rysuje go osobny wątek** (`src/client/flight-worker.js`). Smok zmienia obraz 20 razy na sekundę, a koń 8, więc na głównym wątku strony kosztował ok. 2 razy tyle co koń. Scena zaczyna rysować sama, a wątek przejmuje Smoka dopiero po sprawdzeniu, że jego obraz naprawdę widać (`src/client/flight-stage.js`). Gdzie to nie działa, rysuje dalej strona. Pomiar w Chromium, pięć osób bez aur, praca głównego wątku na sekundę: Smoki 18 ms, konie 47 ms. Wątek Smoków zużywa przy tym 71 ms własnych.
+   - **W Safari i we wszystkich przeglądarkach iPhone'a rysuje strona, prosto z arkuszy** (22.12.2026, `drawsAsSafari` w `src/client/flight.js`). W silniku Safari (WebKit 26 na Linuksie) wątek rusza i jego próba przechodzi, ale przy dwóch i więcej Smokach strona padała po kilku sekundach, a raz zamiast jednego Smoka stał czarny prostokąt. Dzieje się to w części WebKita, która na Linuksie zastępuje kartę graficzną: bez niej strona stoi. iPhone tej części nie ma, więc nie wiadomo, czy zdarza się to na telefonie. Wątek i tak nic tam nie daje: rysowanie z arkuszy zamiast z liczb kosztuje główny wątek prawie tyle co konie (pięć Smoków 52 ms na sekundę, konie 46; z aurami 85 i 77; z liczb było 80 i 207). Obraz jest ten sam (najwyżej 2 z 255 odcieni różnicy w pojedynczych pikselach). Światło aury to jeden biały arkusz dla całej drużyny (ok. 18 MB, tylko gdy Smok ma aurę), barwiony przy rysowaniu.
+   - **Aura** świeci wokół Smoka i jeźdźca, a cień i ogień zostają bez niej.
+
+## Kolekcja słowiańska w Sklepie Systemu (3213–3327, 22.12.2026)
+
+Autor (22.12.2026): „chcemy zrobić jakiegoś wierzchowca i w ogóle trochę kosmetyków (w tym skórek) w stylu słowiańskim” i „Wierzchowiec ma być z legend i mitów słowiańskich jakiś stwór najlepiej a nie takie generyczne pasujące do wszystkiego coś. Skórki musisz motyw wymyślić i zrobić każdą klasę w tym motywie. Ramkę motyw typowo słowiański pradawny. Chowaniec też jakiś stwór”.
+
+1. **Co jest w kolekcji.** Pięć strojów dawnych bogów, po jednym dla klasy, po 800 Punktów Systemu: Zbroja Swaroga (Wojownik), Strój Dziewanny (Łucznik), Szata Welesa (Mag), Szaty Dadźboga (Kleryk), Płaszcz Marzanny (Cień). Ramka Słupy chramu i aura Kwiatu Paproci po 500, tło Gaj posągów i ślady Kwiatu Paproci po 300. Chowańce Domowik, Rusałka i Strzyga po 1000. Wszystko zostaje w sklepie na stałe. Wierzchowce Turoń i Bies mają własny wpis.
+2. **Bez kołowrotów.** Hafty to szachownice, linie i kropki, a słońce to gładki krąg, żeby żaden wzór nie przypominał znaków używanych przez skrajne ugrupowania.
+3. **Przyjęte rysunki.** Mężczyźni: Swaróg 1, Dziewanna 2, Weles 1, Dadźbóg 1, Marzanna 2. Kobiety: Swaróg 1, Dziewanna 1, Weles 1, Dadźbóg 2, Marzanna 1. Ramka i tło w wersji 2.
+4. **Chody.** Głowa z klatki startowej jest w każdej klatce ta sama, a czerwony haft na dole koszuli namalowany ręcznie jednakowo w ośmiu klatkach, bo PixelLab gubił jego kolor. Marzanna wróciła raz z uwagą „słabo zarysowane oczy w masce”: szczelina to teraz ciemny, skośny migdał z bladoniebieskim światłem w środku, te same piksele w każdej klatce i na wierzchowcu.
+5. **Jeźdźcy.** Mężczyźni: Swaróg 1, Dziewanna 2, Weles 2, Dadźbóg 2, Marzanna 2. Kobiety: Swaróg 1, Dziewanna 2, Weles 2, Dadźbóg 1, Marzanna 1. Autor o jeźdźcu Welesa: „nie jest taka sama jak w chodzie ta twarz a jeśli jest to w chodzie też do zmiany”, a o Dziewannie: „twarz brzydka”. Dlatego każdy z dziesięciu jeźdźców ma teraz głowę wziętą ze swojego chodu: zmniejszoną do 85% (`tools/rider-bake.py`, całe wiersze i kolumny) i z twarzą poprawioną ręcznie. Strój i siedzenie zostały z rysunku PixelLab. Weles dostał nową twarz także w chodzie, według portretu, jednakową w ośmiu klatkach. Autor przyjął dziewięciu z dziesięciu (3313–3320, 3322, 3323), a o zmniejszonych twarzach napisał: „W jeździe jest skurczona ta twarz, ale chyba tak musi być dla proporcji...”. Kobieta Welesa wróciła (3321): „trzeba ten piksel czarny na brodzie w chodzie ogarnąć i poprawić całą twarz w jeździe”. Ciemny piksel w rogu jej brody jest teraz cieniem skóry, a samotne czarne piksele pod brodą są włosami, w każdej klatce i odcieniu. Twarz na wierzchowcu jest narysowana od nowa według chodu, jego kolorami: miękka brew, małe ciemne oko z jednym jasnym pikselem i blade usta. Tę wersję przyjął (3327). Jeźdźców pokazujemy autorowi na jednym wierzchowcu i duże, bo: „jak dajesz wyglądy jeźdźców to dawaj na jednym wierzchowcu bo nie widać ich dobrze”.
+6. **Miejsce w siodle.** `tools/rider-place.py` liczy siodło 21 pikseli za kolanem na szkicu, więc jeździec narysowany mniejszy i potem powiększony siedział za bardzo z przodu. Jeźdźcy kolekcji są cofnięci o 21 × (skala − 1) pikseli, tak że kolano wypada tam, gdzie u jeźdźców w grze.
+7. **Chowańce.** Rusałka jest na portrecie i na karcie sklepu mniejsza (22 piksele), po uwadze autora „w karcie sklepu systemu powinna być mniejsza (i na karcie postaci pewnie też)”. Unosi się przy postaci, a nie lata po całej scenie jak ogniki. Strzyga ma w każdej klatce tę samą twarz, a jej krok to pół kroku tam i z powrotem.
+8. **Dwa chowańce przy głowie naraz.** Kruk i Rusałka mają to samo miejsce, więc drugi z nich leci za postacią, także z Drużyną. `walk.tall` w danych mówi, ile wierszy zajmuje taki chowaniec, żeby ogniki omijały go wyżej albo niżej (`src/client/pet-places.js`).
+9. **Własne miejsca na portrecie.** Kruk ma miejsce na każdym z dziesięciu portretów, a Rusałka i ogniki osobne przy Dziewannie i Dadźbogu, żeby nie zasłaniały dziewanny i snopa.
+10. **Ramka i połysk.** Na Słupach chramu błyszczą tylko cztery bursztyny, jeden po drugim, a połysk nie idzie po całej ramce. Przy okazji zniknęła jasna smuga, którą połysk zostawiał na Złotej ramce i na pozostałych.
+11. **Odcienie skóry.** Kolor skóry zmienia tylko skóra. Obok szyi Wojownika odcień łapał też brzeg kołnierza, a u innych pojedyncze piksele włosów, rękawów i rąbka: to, co w chodzie rusza się z ubraniem, zostaje teraz w kolorze ubrania.
+12. **Aura i ślady** Kwiatu Paproci rysuje sama gra, bez nowych obrazków. Aura to złote światło, które na brzegach przechodzi w granat, i dwa warkocze iskier, złoty i niebieski (`sparks: bloom`, `src/client/cosmetics.js`, `scenes.js`, `baked.js`). Przy każdym kroku wyrasta paproć i na chwilę zakwita na niej złoty kwiat (`src/client/trail-bands.js`).
+13. **Od kiedy w sklepie.** Każda rzecz z kolekcji ma w danych `since`, dzień wydania. Niczego nie ogranicza: późniejsze piątkowe rabaty na rzeczy, które schodzą najrzadziej, mają nie liczyć nowości z pierwszych tygodni.
+
+## Turoń i Bies: wierzchowce ze słowiańskich podań (3264, 3265, 22.12.2026)
+
+Autor: „Wierzchowiec ma być z legend i mitów słowiańskich jakiś stwór najlepiej a nie takie generyczne pasujące do wszystkiego coś”. Przyjął rysunek Turonia (wersja 1) i Biesa (wersja 1), każdy po 1200 Punktów Systemu, na stałe w Sklepie Systemu. Chód obu też jest przyjęty (3264, 3265).
+
+1. **Chód jest z przyjętych rysunków, bez nowych.** `tools/walk-rig.py` rozcina rysunek na części (nogi, szczękę, dzwonki, wstążki, ogon, bursztyn, czaprak) i porusza nimi z dokładnością do piksela. `tools/mount-trots.py` składa z tego klatki, a `test/flight.test.js` pilnuje, że żadna się nie powtarza, że stopy są na drodze i że jeździec nie podskakuje.
+   - **Tempo:** 20 klatek na sekundę. Jeden krok Turonia trwa 1,1 s, a Biesa 1,2 s. Cała pętla to cztery kroki, więc głowa, szczęka i wstążki nie robią w kółko tego samego.
+   - **Turoń:** stąpa kopyto po kopycie, kiwa rogami, a raz w pętli dwa razy kłapie drewnianą paszczą. Dzwonki, wstążki, broda i frędzle czapraka kołyszą się z opóźnieniem.
+   - **Bies:** idzie ciężko na łapach z pazurami i przetacza się przez palce. Oddycha, raz w pętli warczy, a paprocie, ogon i bursztyn na łańcuchu kołyszą się za ruchem.
+2. **Brakujące szczegóły.**
+   - Bliższa wstążka Turonia jest krótsza niż na rysunku i wisi przy rogu, żeby nigdy nie zasłaniała twarzy jeźdźca.
+   - Dalsze nogi Biesa to przyciemnione bliższe, bo na rysunku dalsza przednia łapa jest podwinięta i nie dałoby się na niej stanąć.
+   - Siodło i czaprak opadają razem z jeźdźcem o całe piksele, bo zginany wzór w kratkę migotał.
+3. **Rysowanie jak u Smoka** (`src/client/flight.js`). Piksel, który w każdym kroku pętli wygląda tak samo, jest w arkuszu jednego kroku. Reszta (głowa, to, co z niej zwisa, i ogon) jest w arkuszach całej pętli.
+   - **Do pobrania:** Turoń 137 kB, Bies 182 kB (Smok 266 kB).
+   - **W pamięci, raz na rodzaj wierzchowca:** po rozpakowaniu, tak jak trzyma je Safari, Turoń 3,7 MB, a Bies 5,1 MB (Smok 12,7 MB). W Chromie i Firefoksie są to numery kolorów: 0,9 i 1,3 MB (Smok 3,2 MB).
+   - **Światło aury w Safari** to osobny arkusz: Turoń 10,9 MB, Bies 12,5 MB (Smok 17,8 MB). Powstaje dopiero, gdy ktoś na takim wierzchowcu ma aurę.
+   - **Zmierzone w WebKit** (22.12.2026, `Wierzchowce`, przebieg 51162346400): pięć Turoniów kosztuje 0,9, a pięć Biesów 1,0 tego, co pięć koni, z aurami do 1,2, przy 20 klatkach na sekundę. Żadna strona się nie zamknęła.
+   - **Czarne prostokąty i powrót do gry:** drugi przebieg (22.12.2026, WebKit 26 na Linuksie) nie znalazł czarnych prostokątów na żadnym z 432 zdjęć, przed ukryciem strony ani po jej ponownym pokazaniu, a wierzchowce ruszają dalej po powrocie, około 20 obrazów na sekundę. W pierwszym przebiegu narzędzie miało po powrocie w scenie innego wierzchowca, bo odpowiedź serwera omijała podstawiony wygląd. To nie jest prawdziwy iPhone.
+4. **Jeźdźcy.** Wszystkie 192 wyglądy w ośmiu odcieniach i 160 obrazków towarzyszy siedzą w tym samym miejscu siodła, bez nowych rysunków i bez osobnej warstwy wodzy. Nowy wygląd nie wymaga tu żadnej zmiany: wystarczy jego jeździec na zwykłym siodle.
+5. **Po angielsku:** Turoń i Fiend (Bies jest tak nazwany w słowniku od bestiariusza).
+
+## Nowe kroki starszych wierzchowców (3312, 3324–3326, 3342–3345, 0.8.63, 23.12.2026)
+
+Autor: „jest jeszcze sprawa starych animacji wierzchowców bo widzę, że teraz animowane są one jakoś o wiele płynniej i warto byłoby podrównać te starsze opcje pod tym względem”. Przyjęte bez uwag: Koń (3312), Kuc (3324), Rumak (3325), siwy koń towarzyszy (3326), Renifer (3344) i Jeleń (3345). Odrzucone i poprawione: Tygrys szablozębny (3342, „powinny mu się przednie łapy uginać tak jak dziś”) i Żubr (3343, „broda nie powinna się tak kołysać i trochę powinien racice uginać”). Poprawiony Żubr (3354) jest przyjęty, a poprawiony Tygrys (3364) odrzucony: „to wygląda jakby mu się łapa przednia wyrywała całkowicie nie powinno tak być”. Dlatego 0.8.63 zostawia Tygrysowi dotychczasowy chód, a nowy dostanie w jednej z następnych wersji.
+
+1. **Skąd była różnica.** Koń miał 8 obrazków na sekundę, więc każdy stał przez jedną ósmą sekundy. Między nimi ruszały się naprawdę tylko nogi i ogon, a głowa, szyja i grzywa były jednym sztywnym obrazkiem przesuwanym o piksel lub dwa.
+2. **Ten sam wierzchowiec, tylko lepiej się rusza.** Chód powstaje z rysunku, który wierzchowiec ma od początku (`tools/gait-rig.py`). Kolory, wielkość, siodło i miejsce jeźdźca zostają.
+   - **24 obrazki na sekundę**, każdy inny.
+   - **Kopyta nie ślizgają się:** na ziemi cofają się dokładnie z drogą (94 piksele na sekundę).
+   - **Cztery takty chodu:** kolano, pęcina i staw skokowy zginają się jak u prawdziwego konia, szyja kiwa, a grzywa, wodze, strzemię i ogon idą za ruchem.
+   - **Każdy ma coś swojego:** Kuc drepcze szybciej (20 obrazków na krok zamiast 24), Rumak ciężko stawia wielkie kopyta, Żubr stąpa ciężko i zgina racice, a Renifer i Jeleń niosą głowy bez drgnięcia poroża.
+   - **Uniesiona noga zawsze się zgina** w kolanie i nad kopytem, a łapa kota podwija się cała. To, co zwisa, nie kołysze się samo: broda Żubra idzie tylko z głową.
+   - **Obrazki są od razu w wielkości gry**, więc przeglądarka niczego nie skaluje.
+   - **Tygrys** ma za wzór pierwszy obrazek swojego dotychczasowego chodu (`art/references/mounts/sabertooth-walk.png`), bo w pierwszym rysunku brakuje mu ogona i części łap.
+   - **Tygrys, trzecie podejście (po 3364; 3391, przyjęte 23.12.2026, w grze od 0.8.65):** autor o 3364: „to wygląda jakby mu się łapa przednia wyrywała całkowicie nie powinno tak być”. Przednia łapa była wycięta dopiero pod łokciem i kołysała się od punktu wysoko w grzbiecie, a futro barku stało w miejscu, więc góra łapy odjeżdżała od niego do 21 pikseli. Teraz łokieć porusza się tylko o kilka pikseli i futro barku z pręgami idzie razem z nim, przedramię i nadgarstek zginają się jak w dotychczasowym chodzie, a długość łapy jest stała. Krok ma 20 obrazków zamiast 24, żeby tygrys nie musiał sięgać tak daleko.
+   - **Wodze** jeźdźców Renifera i Jelenia są narysowane od nowa pod nowy krok, także tych w strojach dawnych bogów (`tools/reindeer-reins.py`).
+3. **Konie obok siebie nie idą już w jednym takcie (brakujący szczegół).** Każdy w drużynie jest w innej chwili kroku, jak Smoki.
+4. **Każdy wierzchowiec stoi na małym nieruchomym płótnie (0.8.66, 23.12.2026).** Do 0.8.65 cały krok leżał na jednym długim płótnie, które telefon przesuwał za okienkiem. Telefon maluje tak długą warstwę kawałkami i gdy któryś nie zdążył, wierzchowcowi brakowało na chwilę głowy albo migał. Autor: „u mnie na samsung galaxy s23 ultra wszystko okey, wiec pewnie Iphone'y albo starsze telefony nie wiem, sprawdz na rozne przegladarki a nie tak byle jak”.
+   - Zegar sceny (`src/client/scene-clock.js`) mówi, który obrazek jest teraz, a `src/client/strip.js` rysuje go z arkusza trzymanego poza stroną. Jeździec i światło aury zmieniają się w tej samej chwili.
+   - Koszt dla strony: czterech jeźdźców 33 ms na sekundę, z aurami 47 (Chromium na telefonie ×3). To nie więcej niż przed płynnymi chodami, a długie płótno nie kosztowało strony nic.
+   - `tools/mount-films.cjs` (przebieg „Wierzchowce na filmie”) nagrywa każdego wierzchowca w Chromium, Firefoksie i WebKicie, nowych i starszych, i sprawdza każdą klatkę filmu.
+5. **Pamięć na telefonie (brakujący szczegół).** Arkusz kroku ma od 1,1 MB (Kuc) do 2,7 MB (Jeleń), a jeźdźcy na takich samych wierzchowcach mają jeden wspólny.
+   - Gra rysuje scenę Walki od nowa, gdy pobiera postać jeszcze raz, np. po powrocie gracza na stronę. Nowe płótno od razu bierze arkusz starego i zaczyna w tej samej chwili kroku, inaczej wierzchowiec znikałby za każdym razem na kilka klatek.
+   - Płótno istnieje tylko wtedy, gdy scenę widać. W ukrytej karcie znika od razu, a po przewinięciu poza ekran po 2 sekundach. Arkusz znika z ostatnim płótnem.
+   - Wodze Renifera i Jelenia leżą na tym samym arkuszu co wierzchowiec.
+   - Światło aury ma płótno w połowie wielkości, bo i tak jest rozmyte. Różnicy nie widać.
 
 ## Cenzura nazw postaci, kont i Gildii (#553, 0.8.43, 22.12.2026)
 
@@ -3760,6 +4429,92 @@ Autor (22.12.2026): „w sklepie systemu powinna powstać osobna zakładka, wyś
 5. **Wejście.** Gdy coś jest limitowane, zakładka stoi nad pozostałymi i sklep otwiera się na niej. Gdy nic nie ma, zakładki nie widać i sklep otwiera się na Ramkach. Linki do innych zakładek działają jak dotąd.
 6. **Kropka.** Na sklepie w górnym pasku i na zakładce, tylko dopóki jest w niej coś, czego postać nie ma i czego gracz jeszcze nie widział na tym urządzeniu. Gaśnie po otwarciu zakładki.
 7. **Bez dat zostają** nagrody, których nie da się kupić: ozdoby z kalendarza, Bałwanek, Sanie Mikołaja i Izba z kominkiem z Wigilii oraz tło z Andrzejek.
+
+## Rozbiórka: części rzadkości przedmiotu (22.12.2026, od 0.8.50)
+
+Autor: „usuńmy te sytuacje, że legendarny przedmiot daje np. epickie części, dlatego że wyszedł z łutu szczęścia czy tam z przekucia […] ogólnie legendarny przedmiot zawsze daje legendarne części i tak w przypadku każdej rzadkości i każdego przedmiotu - to samo z jubilerstwem i kruszcami. Jak ktos ma łut szczescia to ma łut szczescia i rozlozenie tez daje wiecej niz nierozkładanie”. O liczbach: „Okey, póki nie będzie exploitów to trzeba tak zrobić jak mówię, jeśli coś namierzycie to trzeba jakoś inaczej do tego podejść” i „Pamiętaj że Profesje też kosztują czas, więc nawet jeśli coś wygląda na exploit do dzięki konieczności upływu czasu - nie musi nim być”.
+
+1. **Przedmiot rzadszy, niż go zamówiono** (łut szczęścia w Warsztacie albo kowal), daje części swojej rzadkości: 1 za każde 8, które na niego poszły (`luckyParts` w `data/balance.json`), a reszta z dzielenia to szansa na jeszcze jedną. Miecz z 36 części daje 4 na pewno i ma 50% szans na piątą.
+2. **Mały przedmiot**, na który poszło mniej niż 8 części, ma szansę na 1 część swojej rzadkości, a gdy się nie uda, oddaje połowę zwykłych części, co najmniej jedną. Nigdy nie daje niczego.
+3. **Dlaczego 1 za 8:** połowa części przedmiotu rzadszego byłaby warta za godzinę pracy ponad 10 razy tyle, co godzina wyprawy, bo dwa stopnie wyżej to sto razy tyle w Wymianie części. Przy 1 za 8 godzina pracy Awatara w ośmiogodzinnej zmianie daje co najwyżej 0,79 tego, co godzina wyprawy, a przy 1 za 7 już 1,07 (najlepsza możliwa gra, z premią Stołu rozbiórki, Bractwem i minigrą).
+4. **Zwykły przedmiot z Warsztatu** oddaje połowę części, z ulepszeniami najwyżej trzy piąte (0.8.47). **Znaleziony** daje części jak dotąd.
+5. **Biżuteria** daje części i kruszec swojej rzadkości, a z szansą 50% kamień swojej rzadkości (`gemChance`), zamiast kamienia o stopień niższego na pewno. Średnio to tyle samo warte. Biżuteria zrobiona w Szlifierni daje zawsze 1 część, bo żadnych części na nią nie poszło (3131 A, wybór autora 22.12.2026; wcześniej pierścień z jednego Diamentu dawał na 300. poziomie 10 boskich części), a znaleziona tyle, co dotąd. Cały kamień za każdym razem pozwalałby mnożyć kamienie bez końca, a przy połowie robienie i rozbieranie biżuterii daje dwa razy mniej niż Przemiana.
+6. **Los zostaje przy przedmiocie** (`rolls`): losuje się raz, przy pierwszym oddaniu na stół, więc odwołanie zlecenia i oddanie przedmiotu jeszcze raz niczego nie zmienia. Karta pokazuje szansę, a nigdy wynik.
+7. **Gdzie to widać:** karta przedmiotu, okno „Rozebrać przedmiot?”, „Rozbierz kilka” w plecaku i w Przechowalni oraz nowe pytanie w FAQ.
+8. **Testy:** `test/jewel-salvage.test.js`, `test/workshop.test.js`, `test/review.test.js` (przegląd kodu wymagał odwrotnie: części rzadkości zamówionej), `test/faq.test.js`.
+## Kolejka zleceń w Profesjach (3139–3144 A, wygląd 3197, 22.12.2026)
+
+Autor chciał kolejkowania zleceń tam, gdzie wystarcza materiałów, z kolejką 3 zleceń na start, 5 i 8 za Punkty Systemu. 22.12.2026 wybrał na stronie ocen: 3139 A (osobne kolejki postaci i Awatarów), 3140 A (najwyżej 24 godziny naprzód), 3141 A (jedna minigra przy odbiorze), 3142 A (kamienie także w założone przedmioty), 3143 A (5 miejsc za 500 Punktów Systemu, 8 za kolejne 500) i 3144 (kwestia narratora z nagraniami). Dwa pierwsze wyglądy odrzucił. O drugim napisał: „Wyeliminowałeś całkiem te fajne animacje ludka… oraz usunąłeś Oprawianie na widoku postaci, nie może tak być”. Trzeci, 3197, przyjął i według niego powstały ekrany.
+
+1. **Kto ma kolejkę.** Postać i każdy z jej Awatarów mają osobną, a w niej razem wszystkie osiem Profesji i oprawianie. Kultywacja nie wchodzi do kolejki.
+2. **Miejsca.** W kolejce mieszczą się 3 zlecenia (`orders.places` w `data/professions.json`), razem z tym, które trwa, i z gotowymi, które czekają na odbiór. Inaczej gotowych raportów przybywałoby bez końca. Więcej miejsc (`orders.spaces`) kupuje się raz, na zawsze, dla wszystkich kolejek tej postaci. Najpierw schodzą Punkty Systemu zdobyte w grze, jak przy innych Rozszerzeniach.
+3. **24 godziny** (`orders.hours`) liczą się dla zleceń, które czekają, razem. Praca, która trwa, się w to nie wlicza, a zlecenie, które rusza od razu, trwa najwyżej tyle, ile dotąd. Kupione miejsca są wygodą i nie dają więcej godzin pracy.
+4. **Składniki schodzą przy dodaniu zlecenia,** najpierw z postaci, potem ze Skrzyni Konta. Po usunięciu zlecenia z kolejki wszystko wraca do postaci, a następne ruszą wcześniej.
+5. **Koniec pracy.** Następne zlecenie rusza dokładnie w chwili, w której skończyło się poprzednie, także gdy nikt nie patrzy. Liczy to serwer, własnym zegarem: przy pierwszym żądaniu gracza po tej chwili albo co minutę sam (`advanceWorks`, do 25 postaci na minutę). Zlecenie dodane, gdy poprzednia praca już się skończyła, rusza w chwili dodania.
+6. **Raz i tylko raz.** Przesunięcie kolejki to jedna operacja w bazie, związana z wersją postaci i z tą samą pracą na jej miejscu, więc dwie karty, dwa telefony i wdrożenie w trakcie niczego nie powielą. Samo przesunięcie nic nie daje: raport, zdobycz i XP przychodzą dopiero przy odbiorze, a raport każdego zlecenia ma własny klucz (`:<ziarno zlecenia>`). Zlecenie wysłane drugi raz po zgubionej odpowiedzi ma ten sam znak (`queue`) i wchodzi do kolejki raz. Kupno miejsc podaje krok, więc drugie stuknięcie nie bierze Punktów Systemu drugi raz.
+7. **„Odbierz wszystko”** zbiera to, co skończyli postać i Awatary, z jedną minigrą, której trafienia liczą się dla każdego zlecenia tak jak dotąd. Każda praca ma nadal własny raport w Dzienniku. Przy jednym raporcie otwiera się on sam, a przy kilku ekran „Odebrane zlecenia” z sumą.
+8. **„Przerwij”** u postaci zatrzymuje jej kolejkę do „Wznów”, bo postać przerywa pracę zwykle po to, żeby iść na wyprawę. U Awatara następne zlecenie rusza od razu.
+9. **Punkty Czasu** skracają pracę, która trwa, a następna rusza zaraz po niej.
+10. **Oprawianie.** Jeden przedmiot to jedno zlecenie. Przedmiot jest zajęty od dodania zlecenia, tak jak dotąd w czasie oprawiania, a drugi kamień do tego samego przedmiotu nie wejdzie do kolejki. „Co oprawić?” to ta sama sylwetka postaci co w Szlifierni (`src/client/setting-form.js`), z założonymi rzeczami, plecakiem i towarzyszami.
+11. **Powiadomienie na telefon** przychodzi raz, gdy skończy się ostatnie zlecenie danej osoby. Kropka na zakładce Profesje świeci już po pierwszym gotowym.
+12. **Zapis.** Praca, która trwa, zostaje w tych samych tabelach co dotąd. Czekające i gotowe zlecenia są w `work_orders`, a kupione miejsca w `work_places` (migracja `0260_work_orders.sql`). Zasady są w `src/engine/work-orders.js`, baza w `src/server/work-orders.js`, żądania w `src/server/work-queue.js`. Zlecenie dodaje ten sam adres co zwykłą pracę, z polem `queue`.
+13. **Ekrany.** Na zakładce Profesje „Kto pracuje” pokazuje każdego z jego animacją, czasem i następnym zleceniem. Stuknięcie otwiera jego kolejkę (`#/profesje/kolejka/postac`, `awatar`, `awatar2`): scena pracy, która trwa, a pod nią czekające zlecenia, jedno po drugim. Nowe zlecenie to trzy krótkie kroki: jaka praca, co, ile. Ekrany Profesji zostały, a gdy wybrana osoba pracuje, ich przycisk to „Dodaj do kolejki”. Ostatnie wybory są wspólne dla obu dróg. Dlatego formularze i ikony przeszły do wspólnych plików (`work-parts.js`, `choice-list.js`, `farm-field.js`, `setting-form.js`).
+14. **Kwestia narratora** (3144, `professions-queue`) pada raz, na zakładce Profesje, gdy postać już kiedyś pracowała w Profesji. Wskazuje „Kto pracuje”. Nowy gracz słyszy ją dopiero po pierwszej pracy, żeby początek gry się nie wydłużył.
+15. **Do sprawdzenia po tygodniu:** ceny na Targowisku. Kolejka zapełnia noce, więc towarów z Profesji może przybyć.
+16. **Ile czego masz i ile zużyjesz** (autor, 22.12.2026, po pierwszej grze z kolejką: „W Gotowaniu i Alchemii pokazuje na ile czego starczy, a powinno ile czego się ma i też wcześniej pokazywało ile czego się zużyje, trochę w tych Profesjach uciąłeś info...”). Nowe zlecenie pokazuje wszystko, co ekrany Profesji sprzed kolejki:
+    - lista przepisów to wiersze: ile gotowych sztuk masz, na ile starczy składników i przy każdym składniku „2 z 84” (tyle bierze jedna sztuka z tego, co masz), a brakujący na czerwono;
+    - formularz ma obrazki z liczbami „48 z 84”, które zmieniają się z suwakiem, i pod nimi, ile idzie na sztukę i ile z tego leży w Skrzyni Konta. Przy zbiorach, połowach, plonach i urobku są tak samo zapisane spodziewane ilości i to, co już masz;
+    - gdy czegoś brakuje, formularz mówi, ile masz i ile potrzeba, i prowadzi tam, skąd to wziąć, także na Stół rozbiórki i do Górnictwa;
+    - pod przyciskiem Rzemiosła i Jubilerstwa są klasy, poziomy, szanse i kolejne rzadkości, a pod pierwszym krokiem każdej pracy poziom Profesji z „Jak to działa?”. Kafelek ukrytych po stuknięciu wypisuje poziomy, od których się odsłonią.
+17. **Testy:** `test/work-orders.test.js`, `test/work-queue-page.test.js`, `test/narrator-places.test.js`, `test/faq.test.js`.
+
+## Awatar daje połowę XP postaci (3139, 22.12.2026, od 0.8.49)
+
+Autor: „Trzeba to zmienić i postać musi dostawać dwa razy mniej XP z pracy Awatara zamiast cztery, ale kolejka musi być osobna”.
+
+1. **XP postaci** z pracy obu Awatarów to połowa tego, co dałaby ta sama praca postaci, zamiast ćwierci (`avatar.share` w `data/professions.json`), w każdej z ośmiu Profesji.
+2. **Bez zmian:** postęp profesji jest cały od 0.3.87 (`professionShare`), Kultywacja Awatara daje całe XP od 0.7.94 (`cultivationShare`), a Sława z pracy Awatara ma własną stawkę w `data/fame.json`.
+3. **Ile to jest:** godzina pracy postaci w profesji daje dziesiątą część XP godziny wyprawy, więc godzina pracy Awatara daje teraz jedną dwudziestą zamiast jednej czterdziestej.
+4. **Praca zaczęta wcześniej** liczy nowy udział, bo udział bierze się przy odbiorze.
+
+## Profesje po przeglądzie: jedna zasada dla przepisów, pełne zbiory, Bractwa dla wszystkich (3043–3054, 22.12.2026, od 0.8.49)
+
+Autor wybrał 22.12.2026 na stronie ocen: 3043 A, 3044 A i B, 3045 A, 3046 B, 3047 A, 3048 A, 3049 A, 3050 A, 3051 A, 3052 A, 3053 A i 3054 A.
+
+1. **Przepisy Jagny (3043 A).** Sześć przepisów Alchemii, których uczyła Jagna (40., 44., 50., 60., 70. i 75. poziom), otwiera teraz sam poziom Alchemii, jak wszystkie inne. Zniknęły `taught`, `recipeTaught`, część „Rzadkie przepisy” w jej chacie, wzmianki w Encyklopedii i w raportach. Jagna zostaje przy lepszej cenie, towarze i podarku tygodnia, a raz na stopniu Zaufany i raz na stopniu Przyjaciel daje po 3 swoje mikstury, po jednej z każdego rodzaju (`gifts.standing` w `data/settlement.json`, `standingPresent` w `src/engine/resident-gifts.js`). Dostaje je też ten, kto miał już ten stopień: czekają u niej z „Odbierz”, przed podarkiem tygodnia. Liczy się relacja z Jagną, nie reputacja Bractwa (brakujący szczegół: to podarek od niej).
+2. **Pełne zbiory (3044 A i B).** W Zielarstwie i w Rybołówstwie każdy wybrany rodzaj zbiera się i łowi przez cały czas pracy, jak na grządkach, bez dzielenia czasu. Praca zaczęta wcześniej też przyniesie więcej, niż obiecywała. Podbój, Szklarnia i nagrody liczą jak dotąd. Zielarstwo ma teraz „Jak to działa?”, jak pozostałe Profesje zbierackie.
+   - **Złoto na godzinę, 100. poziom:** ryby 179 → 686 zł, zioła 179 → 686 zł, a u Jagny Przyjaciółki z pełnym Skupem złomu 465 → 1783 zł.
+   - **Bez poprawki cen.** Godzina wyprawy daje wtedy 1390 zł samego złota, ale jej przedmioty i materiały sprzedaje się w tym samym Skupie i u Wszebora: razem około 1933 zł. Liczone tak samo, zioła dają od 30% do 98% tego, co wyprawa, na każdym poziomie od 10. do 200. Dopiero z reputacją Przyjaciel u Zielarzy (20% więcej ziół) wychodzą na poziomach 65–120 o 11–17% wyżej niż wyprawa bez posiłku i bez premii Bractw. Wyprawa daje poza tym XP klasy, karty i zasoby. Zbieranie razem z warzeniem i sprzedażą mikstur daje przy najlepszym przepisie od 74% do 103% tego, co wyprawa.
+3. **Bractwa pomagają wszystkim Profesjom (3045 A).** Zielarze: do 10% więcej plonów. Kowale: do 20% więcej minerałów (bez złota z żył) i Jubilerstwo z oprawianiem do 20% krócej. Łowcy: do 20% więcej ryb i Gotowanie do 20% krócej. Udział plonów, minerałów i ryb zapisuje się przy rozpoczęciu pracy, jak u Zielarstwa (`more`).
+4. **Kamień Peruna i Kamień Wyraju (3046 B).** Dwa najmocniejsze kamienie do oprawiania w przedmioty. Kamień Peruna podnosi wszystkie wartości przedmiotu o 40%, od 140. poziomu, a Kamień Wyraju o 45%, od 170. Diament daje 35%, od 120.
+   - **Słowa autora (22.12.2026):** najpierw były to kruszce na „szlachetne oprawy” biżuterii, od 120. i 160. poziomu. O nazwie: „Może nie Kruszec Peruna i Wyraju tylko "Kamień"”. O roli: „Ale to miało być chyba opcją do oprawiania w przedmioty”. O sile (A: +40% i +45%; B: jak Diament, z dodatkowym działaniem): „A”.
+   - **Poziomy (brakujący szczegół):** 140 i 170, a nie 120 i 160, bo Diament odsłania się teraz dopiero na 120. poziomie i ma mieć swój czas.
+   - **Jak rzadkie:** Kamień Peruna trafia się 2 razy rzadziej niż Diament, a Kamień Wyraju 4 razy. Na 200. poziomie Górnictwa jeden Diament wypada na 6 godzin kopania, Kamień Peruna na 12, a Kamień Wyraju na 24. Z wypraw Drużyny, Podbojów i rozbiórki ich nie ma (`setOnly`).
+   - **Zasady jak przy innych kamieniach:** nowy kamień niszczy poprzedni, a oprawisz tylko mocniejszy. Oprawisz je też w Rdzeń i w przedmioty towarzyszy. Biżuterii się z nich nie robi: boską dalej daje Diament, więc mistrzostwo z punktu 5 ich nie dotyczy.
+   - **Przemiana (brakujący szczegół):** działa dalej, 10 Diamentów za Kamień Peruna i 10 Kamieni Peruna za Kamień Wyraju. Zbędne Diamenty mają na co iść, a drogi na skróty nie ma: 10 Diamentów to 5 razy więcej kopania niż jeden Kamień Peruna.
+   - **Rzadkość i kolor:** oba są boskie jak Diament, więc mają własny kolor nazwy (`color`).
+   - **Obrazki (3129 i 3130):** autor wybrał rysunek 1 Kamienia Peruna i rysunek 2 Kamienia Wyraju, oba z PixelLab, jako oszlifowane kamienie.
+   - **O ile mocniejsza postać (`bestPlayerOf`: 9 przedmiotów +10, 15 form, ten sam ekwipunek, zmienione tylko kamienie):** komplet Kamieni Wyraju zamiast Diamentów daje około 9% więcej Mocy.
+     - Na 300. poziomie: Moc +8,7%, HP +3,8%. Z taką samą postacią z Diamentami wygrywa na Arenie 71% pojedynków, a ze wszystkimi formami 60%. W Wieży Solo dochodzi średnio o 14 pięter wyżej (478 i 492).
+     - Na 500. poziomie: Moc +9,2%, HP +4,0%, na Arenie 66% i 59%, w Wieży Solo o 18 pięter wyżej (664 i 682).
+     - Komplet Kamieni Peruna daje mniej więcej połowę tego: Moc +4,3% i +4,5%, na Arenie 62% i 58% z taką samą postacią, a 55% i 54% ze wszystkimi.
+     - Te wyniki daje model z testów, w którym obie strony różnią się tylko kamieniami, a nie prawdziwe pojedynki z gry.
+5. **Mistrzostwo Jubilerstwa (3047 A).** Od 100. do 200. poziomu rośnie do 10% szansa, że kamień szlachetny się nie zużyje. Losuje się osobno od przedmiotów, a raport mówi, co udało się zachować.
+6. **Encyklopedia: Spiżarnia (3048 A).** Jedna zakładka z trzema częściami: Ryby, Plony i Potrawy (56 wpisów), i sześć skrzyń jak przy ziołach, za 9, 18, 28, 38, 47 i 56 odkryć. To, co postać ma w Spiżarni, liczy się od razu, a towary od innych graczy nie, jak zioła (`pantry` w `FOREIGN_KINDS`, także w Wymianie zasobów Gildii). Tego, co gracz ma dziś, gra nie odróżnia od kupionego, więc zalicza wszystko.
+7. **Próby Gildii i podarunki (3049 A).** Pięć nowych prób: minerały, biżuteria, ryby, plony i potrawy, od poziomu, na którym otwiera się Profesja, każda losowana o połowę rzadziej niż starsze (brakujący szczegół, jak w zadaniach narratora). Pierwsza tablica z nimi przyjdzie w najbliższy poniedziałek. Zbylut obok mikstur przyjmuje ryby, plony i potrawy; rzadsza sztuka daje więcej relacji w obrębie swojej grupy.
+8. **Tygodnie i Mokosz (3050 A).** Tydzień Szczupaka: 5% więcej ryb zamiast złota. Tydzień Dożynek: także 5% więcej plonów. Mokosz: także 5% więcej plonów.
+9. **Cena mikstury (3051 A)** liczy rybę albo plon tak jak zioła, półtorej ich ceny. Część z Warsztatu dalej się nie liczy, bo dałoby się zarabiać na kupowaniu części w Skupie złomu.
+10. **Zioła, ryby i plony z 65. i 90. poziomu (3052 A):** 1,6 zamiast 1 i 0,65 zamiast 0,5 sztuki na godzinę. Kolejne towary od 50. poziomu są teraz warte na godzinę 36, 38,4, 39 i 40 zł (przed premią z poziomu). Ceny i przepisy bez zmian.
+11. **Progi kamieni i Jubilerstwa (3053 A)** jak w Rzemiośle: Szmaragd od 30. (było 25.), Szafir od 50. (40.), Rubin od 80. (60.), Diament od 120. (80.).
+    - Nikt nie traci kamieni ani biżuterii. Zaczęte zlecenie Szlifierni kończy się po staremu, a kopanie zaczęte przed 0.8.49 liczy stare progi (`formerLevel`, znacznik `gems` w opcjach pracy).
+    - Gracz między starym a nowym progiem ma kamień w plecaku i może go sprzedać, wymienić albo podarować, ale szlifować i oprawiać go będzie od nowego progu. W Kopalni i w Szlifierni widzi zdanie, od jakich poziomów są teraz te kamienie i że to, co ma, zostaje.
+12. **Narrator na 25. poziomie (3054 A, 3146):** autor wybrał 22.12.2026 kwestię „To nie wszystko. Od dziś możesz też łowić ryby, uprawiać pole i gotować. Dobry posiłek przyda się na każdej wyprawie.”. Autor przyjął nagrania 22.12.2026 (3162: polska wersja 2, angielska 1). Kwestia `mining-more` jest w grze od 0.8.50, w Systemowej Szlifierni, przed ostatnią kwestią o Górnictwie.
+    - Kto ma już za sobą ostatnią kwestię rozdziału, ma za sobą cały rozdział: nowa kwestia sama się nie odezwie, niczego nie zatrzyma i nigdzie gracza nie zabierze. Znajdzie ją w Samouczkach, z nagraniem i z „Objaśnij jeszcze raz”.
+    - Kto jest w połowie rozdziału, usłyszy ją na swoim miejscu. Z włączonym „Pomijaj objaśnienia narratora” rozdział przechodzi po cichu, jak dotąd.
+    - Kwestia o kolejce zleceń (3163: polska wersja 1, angielska 2) czeka poza grą na samą kolejkę.
+    - **Samouczki i FAQ:** żadna mówiona kwestia nie przeczy zmianom (nie mówią o przepisach Jagny, dzieleniu czasu ani poziomach kamieni), więc zostają bez zmian. „Jak to działa?” w Encyklopedii wymienia też ryby, plony i potrawy, a w Zielarstwie, Rybołówstwie, Górnictwie i Jubilerstwie mówi o nowych zasadach. FAQ ma nowe pytanie o poziomy kamieni.
+    - **Obrazki towarów Profesji:** `test/client.test.js` nie przepuści zioła, mikstury, minerału, ryby, plonu ani potrawy bez obrazka.
+13. **Testy:** `test/herbalist-recipes.test.js`, `test/resident-gifts.test.js`, `test/brotherhood-perks.test.js`, `test/mining.test.js`, `test/fishing.test.js`, `test/professions.test.js`, `test/guild-trials.test.js`, `test/encyclopedia.test.js`, `test/weeks.test.js`, `test/guild-shrine.test.js`, `test/herbalist.test.js`, `test/faq.test.js`.
 
 ## Przegląd Profesji: teksty zgodne z grą (22.12.2026)
 
@@ -6091,6 +6846,7 @@ Autor, 11.12.2026: „animację superową, taką naprawdę efektowną z Mikołaj
    - tło portretu „Izba z kominkiem” (1674, wersja 1, `bg-izba`) i chowaniec Bałwanek (1679, `snowman`). Oba mają w `data/cosmetics.json` wydarzenie `wigilia`, więc Sklep Systemu ich nie sprzedaje.
 4. **Okno.** W tym czasie okno otwiera się samo przy wejściu do gry, po oknach serii dni i kalendarza Szczodrych Godów:
    - najpierw film z Mikołajem (1680, `src/client/video/wigilia/`), z dźwiękiem, gdy przeglądarka na to pozwala, a inaczej bez dźwięku i z przyciskiem „Włącz dźwięk”; na czas dźwięku filmu muzyka gry się ścisza, jak przy narratorze,
+   - prezent przychodzi zawsze, także gdy film się nie odtworzy (23.12.2026, `src/client/film.js`): film, który nie rusza z dźwiękiem, gra wyciszony, a gdy i to się nie uda, kończy się zaraz po starcie albo nie ma pliku, przez 5 sekund stoi jego pierwszy obraz i pokazuje się prezent; na plik, który nie dochodzi, okno czeka tyle, ile trwa film (`filmSeconds`),
    - „Pomiń” albo koniec filmu odsłania prezent na obrazie zamkniętej kurtyny (`kurtyna.jpg`), ostatniej klatce filmu. Gra nie przewija filmu na koniec, bo serwer lokalny nie obsługuje zapytań o fragment pliku,
    - przyciski pod filmem chowają się przy prezencie, ale zostawiają swoje miejsce, więc okno nie skacze. Na najwęższych telefonach (poniżej 360 px) obrazki i odstępy są mniejsze, żeby nazwy mieściły się całymi słowami,
    - przy odebraniu linijki prezentu rozbłyskują (`fxWigiliaGift`, z efektami gry),
@@ -7016,7 +7772,7 @@ Czwarty etap przyjętych propozycji 1575–1584 (zob. niżej „Znak dnia i «Co
    - Wyprawa, która wyruszyła przed 0.6.70, nie ma wieści: karty nie ma.
 2. **Walki liczą się przy wyruszeniu.** `beginHunt` liczy całą wyprawę od razu (`runAtStart` w `src/server/hunts.js`) i zapisuje ją w osobnej tabeli `hunt_runs` (migracja 0195), a nie w `activities`. Dzięki temu wczytanie postaci nie ciągnie 17–47 KB wyprawy, a strona nigdy nie dostaje tego, co dopiero się zdarzy: serwer (`GET /api/hunts/news`) daje tylko to, co już minęło, i chwilę następnej wieści. „Walka 3 z 6” liczy walki zaplanowane, więc wcześniejszy koniec wyprawy nie wychodzi przed czasem.
 3. **Czas prawdziwy.** Chwila każdej wieści to jej część prawdziwego czekania (`newsMoment`): wierzchowiec, dar Drużyny i „Przewiń” skracają je, więc wieści przychodzą o tyle wcześniej.
-4. **Raport mówi to samo co wieści:** odbiór bierze zapisaną wyprawę. Wyprawy sprzed 0.6.70 oraz Szybkie i Błyskawiczne Polowanie, które kończą się od razu, liczą się przy odbiorze jak dotąd. Wyprawa Przymierza liczy się przy wyruszeniu z całą drużyną echa.
+4. **Raport mówi to samo co wieści:** odbiór bierze zapisaną wyprawę. Wyprawy sprzed 0.6.70 liczą się przy odbiorze jak dotąd, a Szybkie i Błyskawiczne Polowanie od 22.12.2026 też przy wyruszeniu (zob. ostatni punkt). Wyprawa Przymierza liczy się przy wyruszeniu z całą drużyną echa.
 5. **Mikstury wzmacniające (rozstrzygnięte bez pytania, zgodnie z 1581 A i z wyprawami Przymierza):** liczą się te, z którymi postać wyruszyła. Wypita w drodze albo po powrocie, przed odebraniem raportu, działa od następnej wyprawy, a gra mówi to przy piciu: „Postać walczy w tej wyprawie tak, jak wyruszyła, więc ten bonus zadziała od następnej wyprawy.” Odbiór raportu nadal zdejmuje tylko walki, w których mikstury zadziałały, „w wysokości zadanej przed wyprawą”. Mikstury leczenia działają jak dotąd.
 6. **Przerwanie wyprawy:** dopóki wieści nie pokazały omdlenia, jak dotąd (nic nie zyskujesz i nic nie tracisz). Gdy już pokazały, wyprawy nie da się przerwać, bo przerwanie cofnęłoby omdlenie i jego koszt: „Postać omdlała w walce i wraca już do obozu, więc tej wyprawy nie da się przerwać. Odbierz raport, gdy wróci.” Przycisk „Przerwij eksplorację” znika wtedy z ekranu.
 7. **Co jeszcze bierze się przy wyruszeniu:** czy to pierwsza wyprawa postaci, poznane stwory Bestiariusza i kolekcja kart Talii Systemu. Teksty znalezisk i imiona stworów są w języku z chwili wyruszenia. „Uczciwy wynik” zostaje: ekwipunek i punkty są zablokowane do odbioru raportu.
@@ -7034,6 +7790,7 @@ Czwarty etap przyjętych propozycji 1575–1584 (zob. niżej „Znak dnia i «Co
     - Tytuł karty zwija ją i rozwija (`foldPart` z kluczem `hunt-news`, jak inne zwijane części gry). Na początku karta jest rozwinięta, a gra pamięta wybór na tym urządzeniu, także po wczytaniu strony od nowa.
     - Drobna zmiana w istniejącym ekranie, więc bez makiet. Sprawdzone na zrzutach z telefonu (375 px) i komputera (1366 px): kolejność, zwijanie, stan po wczytaniu strony od nowa, bez przewijania na boki.
     - Pliki: `src/client/hunt-news.js`, `src/client/screens/combat.js`.
+13. **Szybkie i Błyskawiczne Polowanie też zapisane przy wyruszeniu (22.12.2026).** Autor o zmianie statystyk: „niech wyprawa ma zapisany stary tryb jakby”. Oba polowania ruszają i oddają raport w jednym żądaniu, więc dla gracza nic się nie zmienia: raport jest ten sam i od razu, wieści nie ma. Zapis (`hunt_runs`) przydaje się tylko wtedy, gdy odbiór się nie uda, np. zerwie się połączenie z bazą: odebrane później polowanie kończy się tak, jak wyruszyło, nawet gdy postać albo zasady zdążyły się zmienić. Tak samo z echami Przymierza (`setOut` w `src/server/parties.js`). Test: `test/set-out-rules.test.js`.
 
 ## Znak dnia i „Co przyniesie wyprawa” (1578, 1583; 8.12.2026, od 0.6.69)
 
@@ -7107,7 +7864,7 @@ Autor ocenił propozycje 1575–1584 na stronie ocen (8.12.2026). Ten etap wprow
    - „Trudność”: Zwykła / Trudna / Piekielna. Rząd widać od poziomu Trudnej wyprawy, a Piekielną od jej poziomu.
 
    Pod każdym rzędem jedno zdanie o tym, co wybór zmienia, z liczbami z danych gry (`huntOdds` w treści wysyłanej do gry: ile razy częściej elity przy „Szukaj”, o ile procent częściej stwory z tropu). Zasady wypraw się nie zmieniły. Zwinięty pasek opcji liczy tylko opcje, które w tym miejscu działają.
-2. **Wskaźnik zagrożenia (1579).** Pasek z czterech stopni (niskie, umiarkowane, wysokie, bardzo wysokie) ze znacznikiem. Znacznik stoi w stopniu zagrożenia, a w nim według szansy porażki między granicami stopnia: 1%, 5% i 15% (`THREAT_LIMITS` w `src/engine/threat.js`, w grze `threatLimits`). Pod paskiem szansa porażki („poniżej 1%” przy niskim, wyżej „ok. X%”) i przypomnienie, co zabiera porażka. Serwer podaje przy zagrożeniu także szansę porażki (`faint`, `faintAvoiding`, `faintSeeking`, z dokładnością do 0,01%), z tych samych próbnych wypraw co zagrożenie, więc stopień i procent zawsze się zgadzają.
+2. **Wskaźnik zagrożenia (1579).** Pasek z czterech stopni (niskie, umiarkowane, wysokie, bardzo wysokie) ze znacznikiem. Znacznik stoi w stopniu zagrożenia, a w nim według szansy porażki między granicami stopnia: 1%, 5% i 15% (od 22.12.2026: 5%, 20% i 50%, zob. „Zagrożenie liczy spotkanie z elitą albo czempionem”; `THREAT_LIMITS` w `src/engine/threat.js`, w grze `threatLimits`). Pod paskiem szansa porażki („poniżej 1%” przy niskim, wyżej „ok. X%”) i przypomnienie, co zabiera porażka. Serwer podaje przy zagrożeniu także szansę porażki (`faint`, `faintAvoiding`, `faintSeeking`, z dokładnością do 0,01%), z tych samych próbnych wypraw co zagrożenie, więc stopień i procent zawsze się zgadzają.
 3. **Rada pod paskiem.** Przy niskim zagrożeniu: „Możesz śmiało iść nawet na {czas}: zagrożenie zostaje niskie.”, z najdłuższą długością o niskim zagrożeniu, gdy jest dłuższa od wybranej. Przy wysokim („Spore ryzyko.”) i bardzo wysokim („Za trudne na teraz.”): najbliższa krótsza długość z niskim albo umiarkowanym zagrożeniem i jej szansa porażki, a gdy takiej nie ma, „Nawet przy {najkrótszy czas} zagrożenie zostaje …”. Przy umiarkowanym rady nie ma.
 4. **Bezpieczniejsze miejsce.** Przy wysokim i bardzo wysokim zagrożeniu pod radą stoi przycisk „Bezpieczniej: {miejsce}, zagrożenie niskie” (albo umiarkowane): najwyższe inne otwarte miejsce tej krainy z niskim zagrożeniem przy tej samej długości, a bez takiego z umiarkowanym. Gra pyta o nie raz (`GET /api/hunts/options?land=`, wszystkie otwarte miejsca krainy naraz) i tylko przy wysokim zagrożeniu. Zmierzone lokalnie: 0,24–0,49 s CPU na krainę z 5 miejscami. Przycisk otwiera to miejsce z tą samą długością, a „wstecz” wraca do krainy, nie do poprzedniego miejsca.
 5. **Góra raportu (1582, bez „Co dalej”).** Pod wynikiem stoją kafelki:
@@ -8016,7 +8773,7 @@ Autor po ocenie efektów Oblężeń i Podboju: „Wszystko ocenione, super te an
 6. **Nagroda za kolejne dni.** Po „Odbierz nagrodę dnia …” okienko rysuje się od nowa, a dzisiejszy dzień świeci złotem, z dwoma złotymi kółkami, złotym błyskiem i złotymi iskrami. Jego ptaszek wbija się jak pieczęć, nagrody rosną na chwilę, a zdanie „Odebrane. Wróć jutro…” wsuwa się pod dniami.
 7. **Atak na Postrach Krainy.** Efekt gra na karcie Postrachu po zamknięciu okienka z przebiegiem walki, jak cios w Podboju. Przez obrazek bossa przechodzi złota linia, boss drży, błyska i świeci na czerwono, sypią się iskry, a obok jego imienia wypływa czerwona liczba obrażeń („−98 649”). Pasek HP spada od miejsca, w którym stał przed ciosem, z jasnym śladem tego, co ubyło, i z HP liczonymi w dół. Pasek pokazuje tylko Twój cios: to, co inni zabrali w tym czasie, już na nim jest. Po ciosie, który powalił bossa, nad obrazkiem pękają złote kółka i iskry, przez kartę przechodzi złoty błysk, a „Boss padł …” wbija się jak pieczęć. Gdy obrazek i pasek są poza ekranem, strona najpierw płynnie do nich przewija, a pasek stoi tak jak przed ciosem.
 8. **Cios i Podcięcie na Bestię Gildii.** Tak samo jak przy Postrachu, na karcie Bestii. Podcięcie przecinają dwie niebieskie linie, a jego obrażenia są w kolorze Systemu. Bestia powalona: złoto i wbite „Bestia padła …”.
-9. **Skrzynia Postrachu i Skrzynia Bestii.** Po „Otwórz skrzynię” w wierszu tytułu („Skrzynia Bossa”, „Skrzynia Bestii”), za jego słowami, spada skrzynia, chwieje się i pęka ze złotymi iskrami. Pod tytułem wsuwa się opis łupu, a pod nim po kolei wyskakują obrazki tego, co było w skrzyni, każdy ze złotymi drobinkami. To ten sam pomysł co przy Skrzyni Podboju.
+9. **Skrzynia Postrachu i Skrzynia Bestii.** Po „Otwórz skrzynię” w wierszu tytułu („Skrzynia Bossa”, „Skrzynia Bestii”), za jego słowami, spada skrzynia, chwieje się i pęka ze złotymi iskrami. Pod tytułem wsuwa się opis łupu, a pod nim po kolei wyskakują obrazki tego, co było w skrzyni, każdy ze złotymi drobinkami. To ten sam pomysł co przy Skrzyni Podboju. *Od 22.12.2026 (1 B) tak otwiera się tylko Skrzynia Postrachu, a Skrzynia Bestii jak inne skrzynie Gildii: zob. „Skrzynie w Gildii: otwarcie”, punkt 13.*
 10. **Pominięte.**
     - Wszystko, co ma już własny ruch: odtwarzanie walk (wyprawy, lochy, Wieże, Labirynt, Arena, okienko walki z Postrachem i Bestią), gra karciana, Arena, umiejętności i otwieranie pakietów kart.
     - Wybory i przejścia: zakładki, zwijanie części, filtry, ustawienia, przechodzenie między ekranami.
@@ -8049,7 +8806,7 @@ Autor: „Trzeba też później jakoś urozmaicić i zanimować Oblężenia i Po
 5. **Cios i Podcięcie w Podboju.** Efekt gra, gdy po walce terytorium pokazuje się znowu: na telefonie po „Wróć do …” w okienku walki, na komputerze w panelu obok mapy. Strażnika przecina złota linia (Cios) albo dwie niebieskie (Podcięcie), strażnik drży i błyska, sypią się iskry, a pasek spada od miejsca, w którym stał, z jasnym śladem tego, co ubyło, i z HP liczonymi w dół. Liczba obrażeń („−12 345”) wypływa obok strażnika, w wierszu jego imienia, tuż za nim, gdzie niczego nie zasłania; na najwęższych telefonach staje przy prawej krawędzi karty i na chwilę zachodzi na koniec imienia. Przy Podcięciu Twój wiersz na liście czekających podcięć wbija się jak pieczęć. Gdy gracz zamknie okienko walki, zamiast wrócić do terytorium, na mapie świeci na czerwono miejsce tego terytorium.
 6. **Zdobyte terytorium.** Obok nazwy terytorium wsuwa się „Twoja gildia” ze znaczkiem gildii, a tuż za tym napisem spada sztandar, gdzie niczego nie zasłania, ze złotymi kółkami, iskrami i błyskiem. Karta świeci złotem, a zielony kwadracik przy nazwie, ten sam co przy „Twojej gildii” na mapie, wbija się jak pieczęć. Na mapie miejsce terytorium świeci złotem, na telefonie po zamknięciu okienka. Po „Zajmij terytorium” (bez walki) okienko terytorium na telefonie otwiera się od nowa, już z nowym właścicielem i z efektem; bez przełącznika zostaje tak jak dotąd.
 7. **Pojedynek z echem.** Złamane echo przecina złota linia, echo drży i szarzeje, a jego „złamane” wbija się jak pieczęć. Echo, które się obroniło, świeci na niebiesko, z kółkiem.
-8. **Skrzynia Podboju.** Po „Odbierz” w wierszu tytułu „Skrzynie Podboju”, za jego słowami, spada skrzynia, chwieje się i pęka ze złotymi iskrami, a wyskakuje z niej na boki, w tym samym wierszu, gdzie niczego nie zasłania, do pięciu obrazków tego, co w niej było: najpierw złoto, potem zasoby, materiały, części, minerały, zioła, spiżarnia i zwoje. Pod tytułem pojawia się opis łupu.
+8. **Skrzynia Podboju.** Po „Odbierz” w wierszu tytułu „Skrzynie Podboju”, za jego słowami, spada skrzynia, chwieje się i pęka ze złotymi iskrami, a wyskakuje z niej na boki, w tym samym wierszu, gdzie niczego nie zasłania, do pięciu obrazków tego, co w niej było: najpierw złoto, potem zasoby, materiały, części, minerały, zioła, spiżarnia i zwoje. Pod tytułem pojawia się opis łupu. *Od 22.12.2026 (1 B) otwiera się jak inne skrzynie Gildii: zob. „Skrzynie w Gildii: otwarcie”, punkt 13.*
 9. **Pominięte**, bo to wybór albo przejście, a nie działanie, albo ma już własny ruch: przełącznik „Nasz atak” i „Nasza obrona”, zwijanie części i „Zwiń wszystko”, wybór odcinka i sposobu w okienku rozkazu (efekt przychodzi po „Wydaj rozkaz”), „Obejrzyj walkę” (odtwarzanie walki ma własne animacje), „Ustaw czempionów” (to formularz, a wynik widać w pojedynkach), samouczek Oblężenia, chodzenie po mapie Podboju i „Powrót”, a także linia Twojego starcia w turze.
 10. **Ustalone przy makiecie** (do zmiany przez autora przy ocenie):
     - Każdy efekt trwa najwyżej około półtorej sekundy, gra po narysowaniu odpowiedzi serwera, nie blokuje stukania i nie wychodzi poza swoją kartę albo planszę.
@@ -11117,6 +11874,7 @@ Autor: „Automatyczne jedzenie w drużynie i w ogóle trzeba ustawić tak mogł
 4. **Bez zmian (brakujący szczegół):** „Zjedz” na karcie potrawy w Spiżarni dalej zaczyna od 1 porcji, bo to jedzenie ręczne, a autor pisał o automatycznym.
 5. **API.** `PUT /api/party/meal { dish, auto, portions }`: `portions` od 1 do 3, bez niego 3; inna liczba: „Wybierz od 1 do 3 porcji.”. `GET /api/party`: `meal` z `portions` i `mealMost` (najwięcej porcji naraz, `cooking.meal.portions`) dla rubryki.
 6. **Kod i testy.** `portionsWanted` i `mealRefill` (teraz `{ dish, portions }`) w `src/engine/cooking.js`; `partyMealOf`, `memberMeal`, `setPartyMeal` i widok drużyny w `src/server/parties.js`; `mealRubric` w `src/client/screens/party.js`; `mealPicker` w `src/client/screens/combat.js` (w przeglądarce `wzrost.meal-portions`, tylko gdy wybrano mniej niż najwięcej); słowa `party.texts.mealHint` w `data/community.json` i `data/en/community.json`. Testy: `test/party-meal.test.js` (silnik i API: 3 porcje naraz, potem reszta Spiżarni, ×1 i ×2, stary wybór jak ×3, posiłek tej samej potrawy bez dokładania, sprawdzanie liczby), `test/party-meal-page.test.js` (rubryka: ×3 na początku, −/+ zapisuje liczbę z wyborem), `test/meal-picker-page.test.js` („Opcje wyprawy”: start od najwięcej, granice Spiżarni i działającego posiłku, zapamiętana liczba). Rubryka i wybór posiłku z rozwiniętą listą sprawdzone na 320, 360, 375, 390, 414, 430, 768, 1366 i 1920 px, z potrawą o najdłuższej nazwie i 123 456 porcjami: bez przewijania na boki i bez tekstu poza ramką.
+
 ## Kultywacja (1230 A, 24.11.2026)
 
 Autor po pytaniu 1227 („Jest straszny rozstrzał między Poziomami Klasy a Poziomami Postaci”, 24.11.2026) zaproponował „coś w rodzaju Kultywacji, która powoduje że postać medytuje i wtedy zdobywa mocno zwiększony XP postaci”, a na stronie ocen wybrał wariant A (1230 A, w symulacji `tools/level-gap-sim.mjs` wariant `cult4cap`). Potem dodał: „Niech Kultywacja ma swoje poziomy (max 100) i daje +1% do XP postaci podczas wypraw” i „wbicie pierwszego poziomu powinno zająć już z 4 godziny” (24.11.2026). Na stronie ocen autor przyjął makiety ekranu i karty w Walce (1247-1 i 1247-2) i wybrał tempo poziomów Kultywacji 1248 B: „od 4 godzin na pierwszy poziom do 20 godzin na setny” (24.11.2026). Odrzucił A (każdy poziom o 4 godziny dłuższy, jak w profesjach: setny po 20 200 godzinach) i C (każdy poziom po 4 godziny: setny po 400 godzinach). Scenę (v1), jej animację (v1) i muzykę przysłał autor.
@@ -12763,14 +13521,14 @@ Gracz (poz. 33) na czacie gry: „możliwość wymiany kartami talii między pos
 8. **Bez dublowania i gubienia sztuk.** Każdy ruch to jeden zapis z warunkiem na początku: wiersz karty dokładnie taki, jak go odczytano (sztuki i sztuki od innych), ta sama wersja postaci, te same wiersze skrzyni albo oferta, brak trwającej partii z tą kartą. Nieaktualne stuknięcie dostaje zwykłe „Coś zmieniło się w międzyczasie. Spróbuj jeszcze raz.”. Dwa stuknięcia naraz, dwie zakładki albo dwie postacie biorące tę samą kartę ze skrzyni przenoszą sztuki raz. Każdy ruch zmienia wersję postaci, jak karta zdobyta na wyprawie.
 9. **Poziomy bez zmian:** Skrzynia Konta od 20. poziomu postaci, Targowisko z Osadą, Wymiana od 20. poziomu obu postaci.
 10. **Słowa** w `data/cards.json` (`texts.goods`), po angielsku w `data/en/cards.json`.
-11. **Pliki:** serwer `src/server/card-goods.js` (to, co wspólne), `chest-cards.js`, `chest.js`, `market.js`, `trades.js`, `cards.js` (także `dropCollection`, punkt 12), `encyclopedia.js`, `achievements.js`, `hunts.js`, `labyrinth.js`; silnik `account-chest.js` (`CARD_GOODS`, `cardAfter`) i `market.js` (`kindTab`, rzadkość kart); strona `screens/chest.js`, `screens/market.js`, `screens/trade.js`, `cards.js` (`cardThumb`, `cardAtLevel`); migracja `0160_card_trade.sql`; testy `test/chest-cards.test.js`, `test/card-trade.test.js` i `test/card-own-copy.test.js`.
+11. **Pliki:** serwer `src/server/card-goods.js` (to, co wspólne), `chest-cards.js`, `chest.js`, `market.js`, `trades.js`, `cards.js` (także `dropsOf`, punkt 12), `encyclopedia.js`, `achievements.js`, `hunts.js`, `labyrinth.js`; silnik `account-chest.js` (`CARD_GOODS`, `cardAfter`) i `market.js` (`kindTab`, rzadkość kart); strona `screens/chest.js`, `screens/market.js`, `screens/trade.js`, `cards.js` (`cardThumb`, `cardAtLevel`); migracja `0160_card_trade.sql`; testy `test/chest-cards.test.js`, `test/card-trade.test.js` i `test/card-own-copy.test.js`.
 12. **Odpowiedzi autora (19.11.2026):**
    - **1191 A: bez limitu przenoszenia kart**, tak jak jest zrobione. Karty od innych i tak nie liczą się w Encyklopedii, premii kolekcji ani osiągnięciach. Inne warianty: B (dzienny limit kart na konto) i C (opłata w złocie za każdą sztukę).
    - **1192 A: premia kolekcji i osiągnięcia „Kolekcjoner” i „Znawca kart” liczą tylko karty, które postać ma z własnego znaleziska**, jak Encyklopedia (punkt 5), tak jak jest zrobione. Inny wariant: B (wszystkie karty postaci).
-   - **1193 B: karta na najwyższym poziomie, którą postać ma tylko ze sztuk od innych, wypada dalej, aż postać znajdzie własną sztukę.** To zmiana. Dotąd karta na najwyższym poziomie przestawała wypadać, więc postać z samymi sztukami od innych nie mogła znaleźć własnej i zaliczyć karty w Encyklopedii. Wariant A zostawiał to tak: żeby karta znów wypadała, postać musiała najpierw oddać sztukę. Teraz źródła kart liczą taką kartę o poziom niżej (`dropCollection` w `src/server/cards.js`): stwory na wyprawach i w Labiryncie, karty z niższych krain, z profesji i z Gildii, pakiety (dzienny u Szczęsnego i znalezione), pierwsza wygrana na stopniu Szczęsnego i wygrane przy stołach mieszkańców. Brakujące szczegóły, rozstrzygnięte najprościej:
+   - **1193 B: karta na najwyższym poziomie, którą postać ma tylko ze sztuk od innych, wypada dalej, aż postać znajdzie własną sztukę.** To zmiana. Dotąd karta na najwyższym poziomie przestawała wypadać, więc postać z samymi sztukami od innych nie mogła znaleźć własnej i zaliczyć karty w Encyklopedii. Wariant A zostawiał to tak: żeby karta znów wypadała, postać musiała najpierw oddać sztukę. Teraz źródła kart liczą taką kartę o poziom niżej (`dropsOf` w `src/server/cards.js`): stwory na wyprawach i w Labiryncie, karty z niższych krain, z profesji i z Gildii, pakiety (dzienny u Szczęsnego i znalezione), pierwsza wygrana na stopniu Szczęsnego i wygrane przy stołach mieszkańców. Brakujące szczegóły, rozstrzygnięte najprościej:
      - Taka karta liczy się jak karta poniżej najwyższego poziomu, a nie jak karta, której postać jeszcze nie ma. Stwór na wyprawie i w Labiryncie zostawia ją ze swoją zwykłą szansą. Źródła, które dają najpierw karty, których postać nie ma (niższe krainy, profesje, Gildia, stoły mieszkańców), dają ją dopiero wtedy, gdy takich już nie ma.
      - Pierwsza wygrana na stopniu Szczęsnego daje ją przed stawką z 919 B: stawka przychodzi dopiero wtedy, gdy wszystkie karty tej rzadkości są na najwyższym poziomie z własną sztuką.
-     - Pakiet u Szczęsnego da się kupić i otworzyć, dopóki jest choć jedna taka karta. „Masz już wszystkie karty na najwyższym poziomie.” pojawia się dopiero wtedy, gdy wszystkie mają własną sztukę. Tak samo stół mieszkańca pokazuje, że jego karty mogą jeszcze przyjść.
+     - Pakiet u Szczęsnego daje taką kartę tak jak każdą, której brakuje. Kolekcja jest pełna dopiero wtedy, gdy wszystkie mają własną sztukę („Pełna kolekcja kart i karty oddane”). Tak samo stół mieszkańca pokazuje, że jego karty mogą jeszcze przyjść.
      - Sztuka, która wypadnie, jest własna, a sztuki od innych zostają oznaczone. Karta od razu liczy się więc w Encyklopedii, w premii kolekcji i w osiągnięciach i przestaje wypadać. Poziom zostaje najwyższy, a sztuka ponad niego zostaje u postaci, jak każda inna (punkt 1). Raport pokazuje kartę na najwyższym poziomie, jak każdą kartę, którą postać już ma.
      - Kart efektów to nie dotyczy, bo nie ma ich w Encyklopedii.
      - Test: `test/card-own-copy.test.js` (pakiet, pierwsza wygrana, wyprawa i to, jak źródła liczą kolekcję).
@@ -18678,6 +19436,7 @@ Autor: „439 A / 440 OK … 461 OK” z poprawkami grafik, a po poprawkach „4
 1. **Grafiki.** Wszystkie 17 stworów z materiałami, kręgi pięciu miejsc, kraina z tłem A (439 A) i panorama sceny Walki. Poprawki po ocenie autora: Ważka bez zbędnych pikseli w lewym górnym rogu (447), Szczupak z całym ogonem (448), czarniejszy Drewniany bożek (451), Wąż Welesa narysowany od nowa, cały i bardziej majestatyczny (452), nowy Róg biesa (457) i cały Warkocz mamuny (460). Wybory i poprawki zapisuje `picks.json` roboczego skryptu `install.py`.
 2. **Wielki Kleszcz (455).** Kleszcz nazywa się Wielki Kleszcz, w Bestiariuszu i w nazwach przedmiotów („… Wielkiego Kleszcza”). Brakujący szczegół: jego materiał to Pancerz wielkiego kleszcza zamiast Pancerzyka kleszcza, a opis Trzęsawiska mówi o wielkich kleszczach, żeby nazwy do siebie pasowały.
 3. **Dźwięki stworów.** Autor: „Też do wszystkich stworów trzeba wygenerować”. Stwory czterech pierwszych krain miały już odgłosy bólu i śmierci, brakowało ich tylko 17 stworom Czarnego Bagna. Mają je teraz z ElevenLabs (`voices` w `audio/prompts.json`), po dwie wersje grane na zmianę, przerobione `tools/build-drafts.py` jak pozostałe. Autor dostał film z odsłuchem (504) i przyjął wszystko poza dwoma nagraniami: „ważki śmierć do poprawy, bo to jakieś bąbelki wody a nie śmierć ważki” i „bóle Rokity o wiele bardziej groźne horrorowe”. Te dwa są nagrane od nowa (gasnące bzyczenie skrzydeł bez wody; groźny, piekielny ryk) i poszły do odsłuchu; wchodzą do gry od razu, bo zastępują odrzucone, a jeśli nie spodobają się autorowi, następna wersja je wymieni. Stwory kolejnych krain dostaną odgłosy razem z grafikami.
+
 ## Kod PC dla jednej postaci i odpowiedzi 500.7, 500.14, 500.17 (3.11.2026)
 
 Autor: „Przygotuj jednorazowy kod podarunkowy "PC" dla gracza […] 60 Punktów Czasu za zaangażowanie”, „Ogólnie na stałe może byc ten kod, ale dostępny tylko dla danej konkretnej postaci i tylko na moje polecenie przy takich sytuacjach”, „500.7 wyższa rozdzielczość potrzebna”, „500.14 A”, „500.17 B”.
@@ -18746,7 +19505,7 @@ Plan „Druga ewolucja, Warownia i dwie nowe profesje” (punkt 1: 382 A, 383 A,
 8. **Bez zerowania statystyk.** Po drugiej ewolucji nie ma darmowego zerowania punktów statystyk, bo ścieżka zostaje ta sama. Zerowanie po pierwszej ewolucji, jeśli jeszcze czeka, czeka dalej.
 9. **Pustelnik.** Postać z dalszą postacią zmienia u Pustelnika ścieżkę i dostaje dalszą postać innej ewolucji swojej klasy, np. Berserker zmienia się w Czempiona Areny albo Bastion. Umiejętności zaczynają od 0, a punkty wracają. Ceny i darmowe zerowanie statystyk są jak przy zmianie pierwszej ewolucji.
 10. **Testuj ewolucję.** Na wersji testowej postać z pierwszą ewolucją może wypróbować jej dalszą postać na dowolnym poziomie klasy. „Ustaw 100. poziom klasy” zostawia pierwszą ewolucję. „Cofnij ewolucję” wraca do stanu sprzed testu: do pierwszej ewolucji przyjętej na stałe albo do klasy, z umiejętnościami sprzed testu.
-11. **Grafika zastępcza.** Dopóki dalsza postać nie ma swojej grafiki, ma portret, chód i jazdę pierwszej ewolucji, w swoim kolorze skóry. Rozwinięta umiejętność ma ikonę, dźwięk i wygląd w walce umiejętności, z której wyrasta. Nowa ma te umiejętności pierwszej ewolucji, która stoi na tym samym miejscu, a gdy rozwinięta wyrasta właśnie z niej, tej drugiej: Boska ochrona ma Wielkie błogosławieństwo, a Przywołanie niedźwiedzia Lustro many. Przywołaniec bez obrazka pokazuje stwora z Bestiariusza (wilk, niedźwiedź, szkielet), a ent żywiołaka. *Od 0.3.1 ent i Prastary dąb mają własne postacie (893 B i C).* Prawdziwa grafika potrzebuje tylko plików i ich id na listach w `src/client/art.js`, a dźwięk wpisu `skill-<id>` w `data/sounds.json`, bez zmian w kodzie.
+11. **Grafika zastępcza.** Dopóki dalsza postać nie ma swojej grafiki, ma portret, chód i jazdę pierwszej ewolucji, w swoim kolorze skóry. Rozwinięta umiejętność ma ikonę, dźwięk i wygląd w walce umiejętności, z której wyrasta. Nowa ma te umiejętności pierwszej ewolucji, która stoi na tym samym miejscu, a gdy rozwinięta wyrasta właśnie z niej, tej drugiej: Boska ochrona ma Wielkie błogosławieństwo, a Przywołanie niedźwiedzia Lustro many. Przywołaniec bez obrazka pokazuje stwora z Bestiariusza (wilk, niedźwiedź, szkielet), a ent żywiołaka. *Od 0.3.1 ent i Prastary dąb mają własne postacie (893 B i C).* Prawdziwa grafika potrzebuje tylko plików i ich id na listach w `src/client/art.js`, a dźwięk wpisu `skill-<id>` w `data/sounds.json`, bez zmian w kodzie. *Od 22.12.2026 umiejętności drugich form mają własne ikony: zob. „Ikony umiejętności”.*
 12. **Walka.**
     - Kruszący cios ogłusza na dwa ruchy. Wir stali i Deszcz meteorów kładą swój efekt na każdego trafionego.
     - Ryk berserkera osłabia ciosy wszystkich wrogów, Mur tarcz wzmacnia pancerz całej drużyny, a Chór dodaje jej obrażeń, każde przez kilka ruchów postaci. Chór nie czeka na rany.
@@ -18996,6 +19755,7 @@ Autor: „przez Przelosowanie zadań chowa sie troche klawisz »Odbierz wszystko
     - Na tym komputerze przeszły wszystkie testy (857). Test dwóch równoczesnych odbiorów raportu przyjmuje teraz także „character_changed”: przegrany wyścig dostaje 409 i nic nie zarabia, tak jak przy dwóch dotychczasowych kodach, a pod obciążeniem test czasem trafiał na ten trzeci.
     - Nowa postać przeszła w przeglądarce wprowadzenie do pierwszej wyprawy na telefonie, komputerze i dużym monitorze (`tools/first-steps.cjs`).
     - Pergamin zadań sprawdzono w przeglądarce na telefonach 360×640, 390×844 i 412×732: „Odbierz wszystkie” cały na widoku, także po przewinięciu listy do końca.
+
 ## Czarne Bagno: poziomy 101–125 (propozycja 439–461, 2.11.2026)
 
 Autor: „Od 20:00 popracujesz nad kolejnymi krainami i regionami wewnętrznymi + ich stworami.” Dokument projektowy zapowiada trzecią część Torfowisk, Czarne Bagno. To propozycja do oceny autora, pozycja po pozycji (439–461), i nie wchodzi do gry bez zatwierdzonych grafik.
@@ -21190,3 +21950,478 @@ Autor: „Pomyśl nad modułem Osady. Ja na pewno chciałbym żeby trafiła tam 
     - szkic planszy Osady i ekranu miejsca, kolejność prac i 20 pytań z zaleceniami (E1–E9, O1–O11).
 2. **Nic z niego nie wchodzi do gry** przed odpowiedziami autora.
 3. **Liczby z krzywej.** 50. poziom klasy przychodzi według obecnej krzywej po ok. 80 godzinach wypraw, przy ok. 44. poziomie postaci, a 100. po ok. 400 godzinach.
+
+## Lżejsze rysunki (0.8.63, 23.12.2026)
+
+Rysunki gry ważyły 75,3 MB, teraz 51,0 MB, bez zmiany ani jednego widocznego piksela.
+
+1. **Co się zmieniło.** Rysunek, który ma najwyżej 256 kolorów, jest zapisany jako PNG z paletą zamiast z pełnym kolorem na każdy piksel. Dotyczy to 4660 z 8547 plików. Nazwy plików są te same.
+2. **Narzędzie:** `python3 tools/thin-art.py` pokazuje, ile da się zyskać, a z `--write` zapisuje pliki. Każdy nowy plik odczytuje z powrotem i porównuje ze starym: przezroczystość w każdym pikselu, kolor w każdym widocznym. Można je puszczać po każdej nowej partii grafik.
+3. **Czego nie rusza:** plików, które już mają paletę (Smok, Turoń i Bies są czytane wprost po jej numerach, `src/client/flight.js`, tak samo jak niektóre narzędzia do chodów), rysunków o większej liczbie kolorów i plików z profilem kolorów.
+4. **Sprawdzenie:** poza samym narzędziem 700 rysunków porównano w Chromium, piksel po pikselu, bez różnic.
+
+## Plecak mówi, co leży gdzie indziej (0.8.63, 23.12.2026)
+
+Zgłoszenie gracza (poz. 303) przekazane przez autora: „Robiłem przemianę materiałów i znikły mi z podglądu, a w warsztacie dalej mam do przeróbki”.
+
+1. **Nic nie ginie.** Materiał zlecony na Stole rozbiórki od razu znika z Plecaka i czeka w kolejce Stołu, a kamienie i inne towary ze Skrzyni Konta liczą się w warsztatach razem z tymi z Plecaka. Plecak nie mówił ani o jednym, ani o drugim, a przy pustej kieszeni pisał „Nie masz jeszcze…”.
+2. **Teraz** nad zawartością kieszeni stoi „W kolejce Stołu rozbiórki: 120 szt.” (tylko przy Materiałach) i „W Skrzyni Konta: 12 450 szt.” (przy Materiałach, Częściach, Ziołach, Miksturach, Minerałach i Spiżarni). Stuknięcie prowadzi do Stołu albo do Skrzyni. Pusta kieszeń, której towary leżą gdzie indziej, mówi „Ta kieszeń plecaka jest pusta.”
+3. **Kod:** `elsewhere` i `emptyPocket` w `src/client/screens/character.js`, `chestPieces` w `src/client/chest-goods.js`. **Test:** `test/pocket-elsewhere-page.test.js`. Obejrzane na 320, 390 i 1366 px.
+
+## Kropka w zakładkach Encyklopedii (0.8.63, 23.12.2026)
+
+Zgłoszenie gracza (poz. 18) przekazane przez autora: „mam kropkę w encyklopedii po pokonaniu bossa pod bramą ale nie mam czego dotyczy”.
+
+1. **Przyczyna.** Zakładka z czekającą skrzynią miała kropkę w prawym górnym rogu. Na telefonie róg „Materiałów” leży pod boczną zakładką graczy online, więc na książce świeciła kropka, a w zakładkach nie było widać żadnej.
+2. **Teraz** zakładka z czekającą skrzynią ma złotą ramkę, złoty napis i kropkę pośrodku u góry, gdzie boczne zakładki nie sięgają.
+3. **Kod:** `.encyclopedia-tab--ready` w `src/client/styles.css`. Obejrzane na 320, 412, 1366 i 1920 px.
+
+## Nowe grządki w trakcie uprawy (0.8.63, 23.12.2026)
+
+Zgłoszenie gracza (poz. 89) przekazane przez autora: „25 poziom rolnictwa a nie mam odblokowanych pól”.
+
+1. **Przyczyna.** Pole w trakcie uprawy rysowało kłódki od liczby grządek z chwili sadzenia, a nie od poziomu Rolnictwa. Gdy 25. poziom przyszedł w trakcie uprawy, przy grządkach z tego poziomu stała kłódka „poz. 25”. Grządki były odblokowane, tylko pole tego nie pokazywało.
+2. **Teraz** takie grządki są od razu otwarte, z podpisem „nowa”, tytuł liczy je do pola („9 z 16”), a pod polem stoi „Nowe grządki (3) obsiejesz, gdy ustawisz następną uprawę.”. Zlecenia ustawione w kolejce wcześniej zostają takie, jakie były.
+3. **Kod:** `growingField` w `src/client/screens/professions.js`. **Test:** `test/farm-board-page.test.js`. Obejrzane na 320, 390 i 1366 px.
+
+## Brama Wypraw: ta sama skrzynia dla każdego (0.8.63, 23.12.2026)
+
+Wiadomość gracza przekazana przez autora: „Godzina 9 rano, Boss z bramy wypraw już leży martwy, a ja dostaję połowę materiałów w skrzyni za niego, bo nie miałam nawet szans, żeby go zobaczyć i uderzyć.” Autor (23.12.2026): „Albo nie powinno być połowy materiałów za brak uderzenia albo i powinien być silniejszy a najlepiej dwa jednocześnie”, a potem: „no trzeba tak ustawić żeby było po co bić w sensie zbić go rzeczywiście, bo trudno jak prawie wszyscy w gildii nie zaatakują i niech każdy dostaje wszystko”.
+
+1. **Było:** kto nie zaatakował bossa, dostawał połowę złota i materiałów, bez przedmiotu i zapasów.
+2. **Jest:** każdy, kto był w gildii, gdy boss padł, otwiera taką samą skrzynię: całe złoto, materiały, przedmiot z tą samą szansą (u Nemezis na pewno) i zapasy. Powodem do bicia jest samo pokonanie bossa: gdy prawie nikt nie zaatakuje, boss stoi i skrzyni nie ma dla nikogo.
+3. **Bez zmian.** Kto dołączył po upadku bossa, nie dostaje jego skrzyni. Kto bossa zaatakował, a potem odszedł z gildii, swoją skrzynię zachowuje. Kto w tygodniu zmieni gildię, otwiera jedną skrzynię na etap tygodnia, nawet gdy padli bossowie obu gildii.
+4. **Skrzynie, które już czekają,** też są całe, bo zawartość liczy się przy otwarciu. O połówkach otwartych wcześniej mówi punkt 7.
+5. **Usunięte:** `absentShare`, `chestHalf` i słabsze otwarcie połowy skrzyni. Słabiej (`empty`) otwiera się już tylko pusta skrzynia z Podboju.
+6. **Kod:** `gateChestPlan` w `src/engine/guild-gate.js`, `GATE_CHESTS_SQL` w `src/server/guild-gate.js`, słowa w `data/guilds.json` (`gate.texts.how`). **Testy:** `test/guild-gate.test.js`, `test/gate-chest.test.js`, `test/gate-chest-page.test.js`.
+7. **Druga połowa otwartych wcześniej połówek (0.8.64).** Decyzja autora (23.12.2026): „B: tak, każdy z nich dostanie brakującą połowę złota i materiałów”.
+   - **Kto:** każdy, kto otworzył skrzynię bossa Bramy przed tą wersją i tego bossa nie atakował. Do południa 23.12 było takich skrzyń około połowy otwartych.
+   - **Co:** dokładnie reszta: złoto i sztuki materiałów z całej skrzyni bez wydanej połowy, na poziomie postaci z chwili odbioru. Bez przedmiotu i zapasów.
+   - **Jak:** w Bramie, jak każda inna skrzynia (kropka, wnęka albo „Skrzynie”), z nazwą „Druga połowa: Wtorek, …”. Otwiera się ciszej, jak pusta. Raz, do 3.01.2027 włącznie, także po zmianie gildii.
+   - **Skrzynia bossa z innej gildii,** którego miejsce zajmuje jeszcze stojący boss obecnej, czeka w „Skrzynie”. Dotąd zasłaniała stojącego bossa i nie dało się jej odebrać przed końcem tygodnia.
+   - **Technicznie:** migracja 0292 dodaje kolumnę `whole` (0: według starej zasady, 1: cała). Nowy kod zawsze zapisuje 1, więc skrzynia otwarta między migracją a nowym kodem też się liczy.
+   - **Do usunięcia od 4.01.2027:** `GATE_HALVES_SQL`, `gateOtherHalf`, `half`, `quiet`, `chestHalf` i `chestHalfLine` (sama kolumna może zostać).
+
+## Brama Wypraw: mocniejsi bossowie (0.8.63, 23.12.2026)
+
+Ta sama wiadomość gracza co wyżej, dalej: „Czy Boss nie powinien być mocniejszy, żeby więcej osób mogło go uderzyć?” Autor (23.12.2026): „no trzeba tak ustawić żeby było po co bić w sensie zbić go rzeczywiście, bo trudno jak prawie wszyscy w gildii nie zaatakują i niech każdy dostaje wszystko”.
+
+1. **Zasada.** Boss pada dopiero wtedy, gdy zaatakuje większość grających członków. Gdy prawie nikt nie bije, boss stoi, i tak ma być. Zmienia się tylko długość paska. Osłabianie bossa wieczorem i liczenie HP z wczorajszych wejść, o których była mowa wcześniej, odpadły.
+2. **Prawdziwy obraz** (bossowie z 22 i 23.12.2026; mediany, a liczby o upadku i atakujących z gildii, w których boss policzył co najmniej 8 członków):
+   - boss z 23.12 padł o 5:22, 5 godzin po przyjściu;
+   - zaatakowało go 40% policzonych członków (tych, którzy grali w ostatnich 2 dniach), a w grze było tego dnia 91% z nich;
+   - tylko 54% tych, którzy weszli tego dnia do gry, zrobiło to przed upadkiem;
+   - użyte ataki: 39% z możliwych (3 na policzonego), a kto atakuje, robi średnio 2,9 ataku;
+   - atak zabiera 1,55 raza tyle co zwykły atak zmierzony przy przyjściu bossa: klasa dnia, podcięcia (co czwarty atak) i zbiórki. Poza klasą dnia to średnio ×1,25;
+   - pierwsze wejście dnia: 23% przed 1:00, 63% przed 9:00, 81% przed południem;
+   - gdy Bestia stoi cały dzień, bije ją 93% aktywnych członków dużych gildii; w dniach, w których cel padał w trakcie, 53–70%.
+3. **Długości paska.** Pierwsze kolumny mówią, jaka część policzonych członków musi zaatakować (boss dnia / Nemezis). Dalej jest tydzień 14–20.12 rozegrany na nowo dla gildii z 10 i więcej grającymi, z prawdziwymi dniami, godzinami, siłą i zwyczajami członków.
+
+| Boss dnia / Nemezis (ataków na członka) | Musi zaatakować, po 3 ataki | Musi zaatakować, średnio 2,9 ataku | Boss w swoim dniu | Pada o | Weszło przed upadkiem | Nemezis pada |
+|---|---|---|---|---|---|---|
+| dotąd: 1,2–1,45 / 2 | 41% / 59% | 43% / 62% | 100% | 6:50 | 53% | 88% |
+| ×1,25 / 2,25 | 51% / 67% | 53% / 71% | 97% | 8:18 | 66% | 71% |
+| ×1,4 / 2,25 | 57% / 67% | 60% / 71% | 94% | 9:35 | 73% | 65% |
+| **×1,5 / 2,4** | **62% / 71%** | **65% / 75%** | **88%** | **10:35** | **79%** | **53%** |
+| ×1,6 / 2,5 | 66% / 74% | 69% / 78% | 81% | 11:01 | 84% | 30% |
+| ×1,75 / 2,6 | 72% / 77% | 75% / 81% | 66% | 11:50 | 90% | 16% |
+| ×2 / 2,75 | 82% / 82% | 86% / 86% | 33% | 12:24 | 97% | 1% |
+
+4. **Wybrane: półtora raza więcej HP.** Boss dnia ma 1,8 / 1,9 / 1,95 / 2,05 / 2,1 / 2,2 ataku na policzonego członka, a Nemezis 2,4. Musi więc zaatakować około dwóch na trzech grających, a Nemezis trzech z czterech. Gdy bije połowa, boss dnia pada w około 5% dni, gdy 60%, w około 25%, gdy 70%, w około 80%, a gdy 80%, prawie zawsze. Przy ×1,6 i więcej zapas jest za mały: do policzonych należy też ten, kto zajrzał raz, a w grze jest danego dnia 91% z nich. Gdyby z będących w grze atakowało tylko 75%, boss padałby w swoim dniu w 64% dni przy ×1,5, w 49% przy ×1,6 i w 30% przy ×1,75.
+5. **Gildia bez podcięć i zbiórek** potrzebuje 77% policzonych zamiast 62%, więc współpraca też się liczy.
+6. **Bez zmian:** pomiar siły członków, liczenie grających z ostatnich 2 dni, 3 ataki, klasa dnia, podcięcia, Róg zbiórki i to, że niepokonany boss czeka do końca tygodnia. Boss, który już stoi, zostaje przy swoim HP. Mocniejsi są ci, którzy przyjdą po wydaniu.
+7. **Symulacja** (`tools/guild-gate-sim.mjs`) ma teraz siłę, godziny i ataki członków ze spisu, a rodzaje gildii według niego. Nowe tabele: `--needed` (ilu musi zaatakować), `--most` (jak często boss pada, gdy atakuje dana część), `--bar`. Przy nowych HP, gildie 20 osób:
+
+| Gildia | Boss w swoim dniu | Nemezis przychodzi | Nemezis pada |
+|---|---|---|---|
+| zgrana | 99% | 100% | 96% |
+| aktywna | 93% | 100% | 65% |
+| zwykła (atakuje mniej więcej 6 na 10) | 40%, ale do niedzieli zwykle cała szóstka | 95% | 5% |
+| luźna (atakuje co drugi z będących w grze) | 2% | 0% | 0% |
+
+8. **Nagrody.** Z tą samą skrzynią dla każdego i nowymi HP członek dużej aktywnej gildii na 250. poziomie dostaje z Bramy średnio 32 300 złota tygodniowo zamiast 26 800 i 1,7 przedmiotu zamiast 1,0 (legendarnych i rzadszych 0,97 zamiast 0,72). To około 2% więcej epickich i 5–6% więcej legendarnych i mitycznych przedmiotów, niż aktywny gracz zbiera w tygodniu ze wszystkiego (`tools/loot-flow.mjs`). Nikt nie dostaje więcej, niż dotąd dawała pełna skrzynia.
+9. **Teksty.** W „Zasadach” Bramy nowa linijka: „Boss padnie dopiero wtedy, gdy zaatakuje go większość z nich, najlepiej wszystkimi atakami.”, a o Nemezis „Jest najsilniejsza z nich”.
+10. **Kod:** `gate.days` i `gate.week` w `data/guilds.json`. **Spis** (`tools/gate-census.mjs`, „Brama w liczbach”) jest na gałęzi roboczej: puszczony jeszcze raz po kilku dniach pokaże, czy gildie nadążają. **Testy:** `test/guild-gate.test.js` („a boss falls only when most of the members counted attack it”, „a guild that plays beats all six”).
+
+## Towarzysza można zawołać z powrotem (0.8.63, 23.12.2026)
+
+Zgłoszenie gracza przekazane przez autora: gracz zwerbował Strażnika, a potem nacisnął przy nim „Odpraw”, bo wziął to za wysłanie na wyprawę („Strażnikowi kazałem iść na odprawę i też zniknął”).
+
+1. **Przyczyna.** Na stronie towarzysza „Odpraw” stało obok „Idź na wyprawy” i „Zostań w kwaterze”, w tym samym wyglądzie, a okienko pisało tylko, że towarzysz „odejdzie na dobre”. Cofnąć się tego nie dało, a nowi kandydaci przychodzą dopiero w poniedziałek.
+2. **Przycisk** nazywa się teraz „Zwolnij”, a nie „Zwolnij na zawsze”, bo towarzysza można zawołać z powrotem (autor: „Skoro można przez 7 dni przywołać z powrotem towarzysza to nie powinno być "Zwolnij na zawsze" (…) co najwyżej Zwolnij”). Stoi we własnej linijce na końcu karty, z dala od przełącznika wypraw. Okienko z czerwonym przyciskiem mówi, że to nie jest wysłanie na wyprawę, do którego dnia można go zawołać z powrotem razem z relacją i że potem odejdzie na dobre.
+3. **Powrót.** Zwolniony czeka w Kwaterach pod towarzyszami, w części „Odeszli niedawno”, do końca siódmego dnia po zwolnieniu, a czeka tam najwyżej czworo ostatnich (`companions.recall` w `data/balance.json`). „Zawołaj z powrotem” jest za darmo i wymaga wolnego posłania. Towarzysz wraca cały: z relacją, rozmowami, historią i własnym ekwipunkiem, bez przedmiotów oddanych do plecaka i bez drugiego prezentu tygodnia. Gdy na wyprawy chodzi już dwóch, wraca jako rezerwowy, tak jak przy werbunku.
+4. **Zwolnieni wcześniej w tym tygodniu.** Po nich został tylko numer, ale z numeru gra losuje tę samą osobę: imię, klasę, cechy i umiejętności. Czekają w tej samej części do końca tygodnia, z relacją od zera, a ich prezent tego tygodnia liczy się jako odebrany. Kod tego jest osobno (`src/server/departed-before.js` i `test/departed-before.test.js`) i można go usunąć po 4.01.2027.
+5. **Nagrana kwestia** narratora o Kwaterach (`settlement-quarters`) zostaje ze słowem „odprawisz”, bo ma nagranie.
+6. **Kod:** `departing`, `recallable` i `recallUntil` w `src/engine/companions.js`, `recallCompanion` i `departedOf` w `src/server/settlement.js` (`departed` w Osadzie postaci, bez zmiany bazy), `dismissButton` i `departedSection` w `src/client/companions.js`. **Testy:** `test/companion-recall.test.js`, `test/companion-recall-page.test.js`, `test/departed-before.test.js`. Obejrzane na 320, 390, 768, 1366 i 1920 px.
+
+## Rdzeń: wysokość wylosowanych wartości przy każdym Artefakcie (0.8.64, 23.12.2026)
+
+Pomysł gracza (poz. 91) przekazany przez autora: „na chwilę obecną poziom statystyk, które się wylosowały w zakresie swojej rzadkości pojawia się tylko w syntezie. (…) Tak samo już wchłonięte artefakty nie pokazują poziomu wartości, a chętnie bym powymieniała wszystkie słabsze.”
+
+1. **Teraz** pasek z Syntezy stoi też na karcie Artefaktu w Skrytce, w okienku wchłoniętego („Wylosowane wartości: 72% zakresu”) i na samym gnieździe Rdzenia, u góry, bo na dole jest poziom ulepszenia. Także w trybie uproszczonym.
+2. **Kod:** `rollBar` i `rollNote` w `src/client/screens/core.js`, `.core-roll` w `src/client/styles.css`. **Test:** `test/core-range-page.test.js`. Obejrzane na 320, 390 i 1366 px.
+
+## Przyciski zamiast odnośników, część pierwsza (0.8.63, 23.12.2026)
+
+Zgłoszenia gracza ze zrzutami: „Link zamiast przycisku Powrót na wzór innych widoków” (strona Gildii) i „Dwa różne typy odnośników do kupienia kolejek” (Obóz i Profesje). Autor: „chodzi o to ze rozne style odnośników i brzydkie są, a do tego powinno przenosić do sklepu systemu do rozszerzeń jak sie chce zlecenia w wiekszej ilosci dawać” i „w ogóle wszędzie z takich hiperlinków trzeba zrezygnować i dać ładne przyciski”.
+
+1. **„Powrót”.** Strona Gildii (poza gildią i nad grodem) oraz Drzewko ewolucji mają po lewej nazwę, a po prawej ten sam „Powrót” co inne ekrany. Obrazek stoi pod nagłówkiem. Krok wstecz wewnątrz okna („Inny przedmiot” w Kuźni i u Zaklinaczki, „Podbój Twojej gildii”, powrót do drużyn wojny) to mały przycisk z własną nazwą (`step-back`).
+2. **Jeden wiersz do dłuższej kolejki** w Obozie (gdy kolejka budowy jest pełna) i w kolejce Profesji: ikona, nazwa, „5 zleceń zamiast 3”, cena i strzałka (`spaceRow` w `src/client/space-offers.js`). Innych miejsc, które odsyłają po więcej miejsca do sklepu, gra nie ma.
+3. **Sklep Systemu.** Wiersz otwiera zakładkę Rozszerzenia przy swojej karcie (`#/sklep/rozszerzenia/queue` i `…/places`), która przez chwilę świeci. Sklep otwarty z kolejki ma „Powrót”, który do niej wraca, tak jak przycisk wstecz w telefonie.
+4. **Dłuższa kolejka zleceń** to czwarta karta Rozszerzeń: następny krok (5, potem 8 zleceń) z godzinami i ceną, a po obu „Kupione”. Widać ją, gdy postać ma otwarte Profesje. Miejsca, godziny, ceny i zasady się nie zmieniły (3143 A), a okno „Więcej miejsc” w kolejce znikło. „Oddaj kupione miejsca” zostaje w kolejce.
+5. **Dalej:** pozostałe podkreślone napisy w grze czekają na zgodę autora na nowy wygląd.
+6. **Testy:** `test/space-offers-page.test.js`, `test/guild-back-page.test.js`, `test/work-queue-page.test.js`.
+
+## Co znaczy zielony znak przy statystyce (0.8.67, 23.12.2026)
+
+Gracz zapytał, czemu Arcydruid nie ma zielonej kropki przy Mądrości. Znak pokazuje, gdzie gra sugeruje wolne punkty, a gracz wziął go za listę przydatnych statystyk. Autor: „to raczej powinno być opisane ogólnie, że te zielone kropki to nie oznaczają nieprzydatne statystyki”.
+
+Nad statystykami klasy stoi teraz jedno zdanie: „Tu gra sugeruje dać wolne punkty. Pozostałe statystyki Twojej klasy też są przydatne.” Przy Mądrości postaci, której przywołańce mają HP z many, ekran mówi też o ich HP. Same podpowiedzi sprawdza osobny pomiar: u Arcydruida Intelekt z Mądrością wypada lepiej niż dzisiejszy podział.
+
+## Tryb uproszczony: „Szczegóły” zostają otwarte (0.8.67, 23.12.2026)
+
+Autor: „Mam nadzieję, że nie zapomniałeś o trybie uproszczonym i żeby w nim wszystko działało”. Przegląd ekranów w tym trybie znalazł błąd: Statystyki, strona towarzysza, Umiejętności, Ewolucja, Rdzeń, mieszkańcy i Awatar rysują się od nowa po każdej nowej wiadomości z serwera i po stuknięciu statystyki, a otwarte „Szczegóły” zwijały się wtedy same. Teraz zostają otwarte, dopóki gracz sam ich nie zwinie (`keep` w `detailsFold`, `src/client/power.js`). Zielonych znaków i zdania o nich w tym trybie nie ma, bo punkty rozdaje gra.
+
+`tools/layout-check.cjs` umie teraz przejść wszystkie ekrany w trybie uproszczonym (`--simple`) i na wybranych szerokościach (`--sizes 390,1366`), a na każdym ekranie szuka też „NaN” i „undefined”.
+
+## Surowce na pasku komputera bez okienka (0.8.67, 23.12.2026)
+
+Autor o złocie, Punktach Systemu, surowcach i Punktach Czasu na górnym pasku: „niepotrzebnie klikalne są te rzeczy na komputerowym widoku”. Na komputerze wszystkie stoją na pasku od 505 A, więc nic się tam już nie klika, nie podświetla i nie otwiera. Pod myszką widać pełną liczbę, a przy klepsydrze, jak dotąd, kiedy przyjdzie następny Punkt Czasu i ile Punktów Czasu gracz ma dziś za czas w grze. Na telefonie okienko zostaje, bo tam pasek pokazuje tylko złoto i Punkty Systemu (`src/client/layout.js`).
+
+## Własne ikony statystyk (0.8.67, 23.12.2026)
+
+Autor: „Ikony statystyk miałeś wygenerować ładne”. Statystyki miały obrazki pożyczone od umiejętności i od sowy, zmniejszone z 48 do 36 i 24 px, więc rozmyte. Osiem własnych narysował PixelLab (`stat-*` w `art/prompts.json`, `src/client/art/stats`): pięść w karwaszu (Siła), but ze skrzydłem (Zręczność), serce (Witalność), tarcza (Wytrzymałość), księga z gwiazdą (Intelekt), głowa sowy (Mądrość), oko (Percepcja) i płomień (Wola). Mają 32 × 32 i wszędzie stoją w tej wielkości, żeby piksele były równe.
+
+## Odzysk HP Kleryka po walce: najwyżej 100% (0.8.67, 23.12.2026)
+
+Gracz pokazał Mądrość 787, która „daje” +157,4% odzysku HP po walce, i zaproponował, żeby nadwyżka ponad 100% dawała obrażenia albo obronę. Odzysk to część brakującego HP, która wraca po wygranej walce na wyprawie, i walka zawsze liczyła go najwyżej w całości. Za dużo pokazywały tylko Statystyki, a strzałki przy przedmiotach chwaliły Mądrość, która tu już nic nie dawała. Teraz `combatValues` (`src/engine/preview.js`) kończy na 100%, a opis Mądrości mówi o tej granicy. Nadwyżka nie jest zamieniana na nic innego, bo ta sama Mądrość już daje Klerykowi obrażenia, leczenie, osłony i manę.
+
+Sam przelicznik (1% za 5 punktów, `recovery.perWisdom`) jest starszy niż zmiana statystyk: w 0.8.63 Kleryk też przekraczał 100% od około 60. poziomu. Od tego poziomu po każdej wygranej walce wraca więc do pełnego HP. Czy to sprawiedliwe wobec innych klas, sprawdza pomiar całego balansu.
+
+Na tym samym zrzucie kółko czatu zasłaniało „Zatwierdź” przy rozdawaniu punktów. Teraz staje nad paskiem z tym przyciskiem.
+
+## Wierzchowce w kawałkach zaraz po wydaniu (0.8.65, 23.12.2026)
+
+Gracze zgłosili po 0.8.64 konie pocięte na kawałki (autor: „u wielu osób jest to zgłoszenie z animacjami”). Telefon trzyma obrazki gry i po wydaniu pierwszy raz pokazuje jeszcze stary (`src/client/_headers`, `stale-while-revalidate`), a 0.8.64 dała wierzchowcom nowe arkusze z inną liczbą i wielkością klatek pod tymi samymi adresami. Nowa gra cięła więc stary arkusz nowymi liczbami, aż do ponownego otwarcia gry.
+
+Adres każdego arkusza w scenach ma teraz liczbę klatek i ich wymiary (`sheetUrl` w `src/client/scenes.js`), więc arkusz z innymi wymiarami jest dla telefonu nowym obrazkiem. Obrazki dalej są trzymane na telefonie tak jak dotąd. Pilnuje tego `test/client.test.js`.
+
+## „Dodaj do ulubionych” lepiej widoczne (0.8.65, 23.12.2026)
+
+Gracz szukał na karcie przedmiotu ulubionych i nie zauważył szarej gwiazdki. Autor: „można trochę uwydatnić opcję "Ulubiony"” i „może nie aż przycisk pełnej szerokości, ale bardziej widoczne, tylko bez przesady”.
+
+Zamiast szarej pigułki stoi mały przycisk ze złotą gwiazdką: „Dodaj do ulubionych”, a po stuknięciu złoty „Ulubiony” z tym samym zdaniem co dotąd. Kod: `favoriteToggle` w `src/client/screens/character.js`. Obejrzane na 320, 390 i 1366 px.
+
+## Przyciski zamiast odnośników, część druga (0.8.65, 23.12.2026)
+
+Autor: „w ogóle wszędzie z takich hiperlinków trzeba zrezygnować i dać ładne przyciski”. Część pierwsza jest wyżej. Tę autor przyjął na stronie ocen (3404–3406).
+
+1. **Trzy formy zamiast podkreślenia.**
+    - Mały przycisk (`quiet-button`) na drobną rzecz: „wszystkie”, „najwięcej”, „nadmiar”, „Anuluj”, „Zgłoś słowa”, „Pokaż całość”, „Zaznacz najsłabsze”, „Nie pamiętam hasła”, a także „Jak to działa?” ze znakiem zapytania i „Zbiórka”, „Ataki”, „Zasady” pod Bramą Wypraw.
+    - Wiersz ze strzałką (`wayRow` w `src/client/ui.js`) tam, gdzie słowa prowadzą w inne miejsce: „W Skrzyni Konta: 1245 szt.”, „Twój towarzysz czeka w Kwaterach.”, „Zaklnij u Zaklinaczki”, „Przejdź do Kowadła”, „Pełne raporty są w Dzienniku”.
+    - Imię albo przedmiot na jasnej plakietce we własnym kolorze (`name-button`, w listach i na czacie `chat-name`): stuknięcie pokazuje postać, towarzysza albo przedmiot.
+2. **„Bezpieczniej: …” i podpowiedź o „Unikaj…”** na ekranie miejsca to też małe przyciski, a „Pomiń wprowadzenie” ma ramkę na pergaminie narratora.
+3. **Podkreślone zostają** adresy, które autor i gracze piszą na czacie i w „Co nowego?”, strony prawne w zdaniach (Regulamin, Polityka prywatności) i „zbuduj Kwatery w obozie” w Karczmie, bo o to podkreślenie prosił autor. Linki mają kolor Systemu zamiast niebieskiego i fioletowego z przeglądarki.
+4. **Test:** `test/client.test.js` pilnuje, żeby w stylach gry nie przybyło podkreślonych odnośników.
+
+## Węższe ligi na Arenie, także w drużynach i kartach (0.8.66, 23.12.2026)
+
+Gracz: „Może by tak mniejszy zasięg poziomów poszczególnych lig? Obecnie jest 47–88 (u mnie), a myślę że lepiej pasowałoby maksymalnie 20 poziomów różnicy, a jak będzie więcej graczy to co 10. No i w grach karcianych też przydałoby się jakiekolwiek rozdzielenie graczy ze względu na poziom”. Autor przekazał to i dopisał: „W drużynach podobnie”. Od teraz wszystkie trzy tabele tygodnia mają ligi według jednej zasady. Zastępuje ona cztery równe ligi pojedynków (1707 B) i jedną tabelę w drużynach i kartach.
+
+1. **Spis** (`tools/arena-leagues-census.mjs`, „Ligi Areny w liczbach”, na gałęzi roboczej). W tygodniu od 21.12 (do środy) walczyło 148 postaci w pojedynkach, 85 w drużynach i 76 w kartach. Ligi pojedynków obejmowały około 110, 100, 40 i 20 poziomów, a tabele drużyn i kart około 270. Do 80. poziomu na każde 20 poziomów przypada od 18 do 28 postaci, a między 80. a 240. najwyżej 12.
+2. **Zasada** (`cutLeagues` w `src/engine/arena-leagues.js`, liczby w `arena.leagues` w `data/settlement.json`). Granice lig stoją co 10 poziomów. Gra dzieli tabelę tak, żeby w każdej lidze było co najmniej 12 postaci, a postacie miały wokół siebie jak najmniej poziomów (suma postaci razy rozpiętość ich ligi). Liga na 20 poziomów jest dość wąska i dzieli się na 10 i 10 tylko w tłoku, od 24 postaci w dziesiątce. Tam, gdzie graczy jest mało, liga bierze kolejne dziesiątki, aż ma 12 postaci, więc wyżej obejmuje dziś od 30 do 60 poziomów. Lig jest tyle, ile wyjdzie, a nazwy (Liga I, II, … XII) tworzy kod.
+3. **Ligi stoją przez cały tydzień.** Ustalają się przy pierwszym wejściu na Arenę po północy w poniedziałek, z postaci, które walczyły w poprzednim tygodniu, na ich obecnych poziomach (tabela `arena_leagues`, migracja 0293). Dlatego gracz zna swoją ligę jeszcze przed pierwszą walką, a nowi gracze nie przesuwają nikogo do innej ligi. Granice się nie ruszają: liga może się tylko podzielić na węższe, gdy ma dość własnych postaci z tego tygodnia. W spisie wychodzi najwyżej kilka podziałów na tydzień, głównie w najniższej lidze, do której dochodzą nowi.
+4. **Liczy się poziom z pierwszej walki tygodnia** (`week_level`), więc awans w środku tygodnia nie przenosi do innej ligi. Tabela pokazuje poziom obecny. Wcześniej liczył się poziom z chwili zamknięcia tabeli.
+5. **Nagrody.** W Lidze I za to samo miejsce jest tyle, co dotąd, na każdej z trzech Aren. Złoto i przedmiot za podium są w każdej lidze takie same, a Punkty Systemu spadają od całości w Lidze I do ćwierci w ostatniej, u góry powoli, a niżej szybciej (`leagueShare`, `shareCurve` 2). Gdy lig jest najwyżej cztery, udział nie jest mniejszy niż w dawnych czterech. Suma nagród z tygodnia od 21.12 w całej grze:
+
+| | Dotąd | Teraz |
+|---|---|---|
+| Lig (pojedynki, drużyny, karty) | 4, 1, 1 | 9, 6, 5 |
+| Punkty Systemu | 1647 | 2479 |
+| Złoto | 3,8 mln | 5,8 mln |
+| Przedmioty za podium | 6 legendarnych i 12 epickich | 20 legendarnych i 40 epickich |
+
+6. **Wybór autora, 23.12.2026: 3411 A i 3412 A.** 3411 A to powolny spadek Punktów Systemu u góry, a 3412 A pełne podium w każdej lidze, także w drużynach i kartach. Tańsze warianty odpadły. Przy równym spadku Punktów Systemu (`shareCurve` 1) suma to 2123, ale w pojedynkach 81 ze 148 postaci miałoby za to samo 1. miejsce mniej niż dotąd, najwięcej o 7 punktów. Teraz ma tak 17, najwięcej o 2. Różnica to około 5 Punktów Systemu tygodniowo na postać, tyle co jedna dzienna skrzynia narratora. 14 legendarnych i 28 epickich przedmiotów więcej to około 3% i 2% tego, co gracze znajdują w tydzień (z ostatnich 7 dni mają jeszcze 536 legendarnych i 1497 epickich).
+7. **Karty też według poziomu postaci.** Siła talii idzie za poziomem: korelacja 0,85, a samej kolejności 0,92. W lidze talie różnią się o połowę mniej niż w całej tabeli. Partie z rywalem o ponad 100 poziomów niższym wygrywa 80% wyzywających, z rywalem o 50–100 poziomów wyższym 33%, a przy podobnym poziomie 52%.
+8. **Tygodnie sprzed zmiany.** Tydzień, który trwa przy wdrożeniu, dostaje ligi od razu, z postaci obu tygodni, i na nich się zamyka. Nieodebrane nagrody zamkniętych tygodni się nie zmieniają: pojedynki mają dawny udział swojej ligi, a drużyny i karty całą nagrodę.
+9. **Teksty.** „Liga VI · poziomy postaci 61–80” i „Nagrody tygodnia: Liga VI” stoją teraz nad wszystkimi trzema tabelami, w wyglądzie tabeli pojedynków, a liga jest też przy miejscu na tablicy i przy nagrodzie do odebrania. Najwyższa liga nie ma końca („261+”). „Jak to działa?” ma wspólne trzy akapity o ligach (`leagueRules`). Poprawione też FAQ o Arenie. Osiągnięcie „Na podium” liczy, jak dotąd, tylko ligi pojedynków.
+10. **Bez zmian:** oceny, sezony i liczba walk. Rywale w drużynach i kartach: zob. następny wpis (3413 A).
+11. **Kod:** `src/engine/arena-leagues.js`, `src/server/arena-leagues.js` (jeden dla trzech Aren) i `src/client/arena-league.js`. **Testy:** `test/arena-leagues.test.js`. Obejrzane na 320, 390, 1366 i 1920 px.
+
+## Rywale z podobnego poziomu w drużynach i kartach (3413 A, 0.8.66, 23.12.2026)
+
+Autor, 23.12.2026, wybrał 3413 A: w drużynach i kartach gra losuje rywali z podobnego poziomu, tak jak w pojedynkach (1706 A).
+
+1. **Dlaczego.** Dotąd liczyła się tam tylko ocena. Połowa partii kart z ostatnich dwóch tygodni to gra z rywalem o ponad 50 poziomów wyższym albo niższym, a z rywalem o ponad 100 poziomów niższym wyzywający wygrywał w 80%.
+2. **Jedna zasada na trzech Arenach** (`rivalCandidates` w `src/server/arena-rivals.js`). Trzech rywali gra losuje z 12 postaci o ocenie najbliższej ocenie gracza, ale tylko z tych, których poziom różni się najwyżej o 10% wyższego z dwóch poziomów, a u niskich poziomów o 5 poziomów. Gdy takich jest mniej niż 12, dopełniają je najbliżsi poziomem, więc nikt nie zostaje bez rywali. Liczby są wspólne (`arena.rivals.levelShare` i `levelMin` w `data/settlement.json`).
+3. **Czy starcza rywali** (spis „Ligi Areny w liczbach”). Gra losuje ze wszystkich postaci od 25. poziomu, a nie tylko z tabeli tygodnia: jest ich 489, z drużyną 296. Szerzej trzeba szukać u 4 ze 108 grających drużynami i u 3 z 94 grających w karty, między 100. a 200. i powyżej 260. poziomu. Najdalszy rywal w puli różni się u nich średnio o 12–13% poziomu zamiast o 10%. Mniej niż trzech bliskich rywali nie ma nikt.
+4. **Co się zmienia.** Różnica poziomów w puli spada średnio z 31 do 8 w drużynach i z 51 do 7 w kartach. Różnica ocen rośnie trochę: z 25 do 38 i z 15 do 36.
+5. **Od razu po wdrożeniu.** Rywale wylosowani wcześniej znikają (migracja 0293), a gra losuje nowych przy pierwszym wejściu. Rozpoczęta partia kart toczy się dalej.
+6. **Bez zmian:** zmiany ocen, „Losuj innych”, wybór rywala przy „Walcz {count} razy” i „Rozegraj pozostałe partie”, talia, którą broni się postać bez własnej, i postacie z tabeli drużyn, które zostały bez towarzyszy. Z taliami gry (Szczęsny, mieszkańcy Osady) gra się w Salonie Gier, a nie na Arenie.
+7. **Teksty.** „Jak to działa?” w drużynach i kartach mówi teraz, jak w pojedynkach, o rywalach „z podobnego poziomu i o podobnej ocenie”. **Testy:** `test/arena-rivals.test.js`.
+
+## Zacinanie: stare sceny w pamięci, śnieg i zegar sceny (0.8.67, 24.12.2026)
+
+Autor (23.12.2026): „dodatkowe błędy, zacina się też gra”. Trzy przyczyny w przeglądarce, wszystkie na ekranie eksploracji.
+
+1. **Stare sceny zostawały w pamięci (od 0.8.63).** Gra rysuje scenę eksploracji od nowa po każdym odczytaniu postaci. Zegar sceny z wierzchowcem słuchał, czy strona znika z ekranu, i przestawał dopiero wtedy, gdy naprawdę zniknęła. Dopóki karta stała na ekranie, zostawała więc każda narysowana scena, ze wszystkimi postaciami, chowańcami i licznikami. Teraz zegar słucha tylko wtedy, gdy jego scena jest na ekranie. Drugi, starszy powód był w Kulkach Systemu: licznik do następnej trzymał swoją scenę nawet 10 minut, a teraz co 15 s sprawdza, czy jego scena jeszcze jest. Pomiar (30 narysowań, 40 s odpoczynku): scen w pamięci 2 → 32, teraz 2 → 3; elementów strony 939 → 9733, teraz 935 → 1671; pamięć 6,4 → 12,0 MB, teraz 6,4 → 7,4 MB.
+2. **Śnieg i wierzchowce budziły stronę osobno (od 0.8.63).** Wierzchowiec zmienia obrazek 24 razy na sekundę, a grudniowy śnieg padał 23 razy na sekundę według własnego licznika. Telefon rysował przez to całą stronę około 45 razy na sekundę, w połowie dla samego śniegu. Śnieg pada teraz razem z obrazkami sceny (`alongBeats` w `src/client/scene-clock.js`). Bez sceny na ekranie pada jak dotąd.
+3. **Zegar sceny kręcił się w miejscu (od 22.12.2026).** Gdy obrazek śladu za wierzchowcem wypadał ułamek milisekundy po takcie, zegar nastawiał się na chwilę, która już minęła, i budził się bez przerwy do następnego taktu: około 30 razy w ósmej części sekundy. Teraz czeka na następny takt.
+4. **Pomiar całości** (Chromium, eksploracja z wierzchowcem, chowańcami, towarzyszami i śniegiem): liczniki budzą stronę 33 razy na sekundę zamiast 56, a przeglądarka ma o około jedną ósmą mniej pracy (145 → 125 ms na sekundę, tyle co przed 0.8.63; w drugim pomiarze, na innym koncie i dniu, 90 → 80). Gracz widzi to samo co dotąd: te same 24 obrazki wierzchowca i ten sam śnieg.
+5. **Czego nie sprawdzono:** iPhone’a i Safari (pomiar tylko w Chromium). Na telefonie z czterokrotnie zwolnionym procesorem gra szła płynnie i przed poprawką, i po niej, więc najwięcej zyskuje ten, kto trzyma eksplorację długo na ekranie, zwłaszcza na komputerze.
+6. **Testy:** `test/scene-clock.test.js`, `test/scene-clock-wake.test.js`, `test/snowfall.test.js`, `test/orb-timer.test.js`.
+
+## Targowisko: kwadraty „Kupuję” liczą to, co pokaże lista (0.8.67, 24.12.2026)
+
+Zgłoszenie gracza (0.8.66): „Nie aktualizuje się widok ilości ofert w Kupuję w Targowisku. W głównym widoku Kupuję jest np. Karty ofert 3, a po kliknięciu w Karty są tylko 2 oferty”. Wszystkie cztery usterki są w grze od nowego Targowiska (0.8.52); żadna nie pochodzi z wydań 0.8.63–0.8.66.
+
+1. **Kwadrat rodzaju towaru** (np. Karty) liczy kafelki, które pokaże strona po stuknięciu: jeden kafelek na towar, bez względu na to, ile ofert go sprzedaje (`kinds[].goods` w `shelves()`, `src/server/market-pages.js`). Dotąd liczył oferty, więc trzy oferty dwóch kart dawały „ofert: 3” i dwa kafelki. Napis „ofert: N” zostaje.
+2. **Kwadrat miejsca na ekwipunek** („Do założenia”) liczy to, co pokaże lista „Dla mnie”, bo z nią lista się otwiera (`slots[].near`). Gdy gracz w tej wizycie wybrał „Wszystkie”, kwadrat liczy wszystkie oferty miejsca. Miejsce, w którym są tylko oferty dla innych klas albo poziomów, pokazuje „ofert: 0” i jest przygaszone. Nadal się otwiera, a jego lista ma „Pokaż wszystkie”. „lepsze: N” bez zmian.
+3. **Odświeżanie.** Gdy karta przeglądarki albo aplikacja wraca na ekran z otwartym Targowiskiem, strona pyta serwer od nowa (jedno żądanie na powrót). Strona otwarta bez przerwy nie odświeża się sama: wymagałoby to żądania co minutę od każdego, kto na niej stoi.
+4. **„Wczytywanie Targowiska…” bez końca.** Gdy odpowiedź na zakup albo wycofanie oferty przyszła po zmianie strony, gra wczytuje stronę, która jest na ekranie (`send()` w `src/client/market-screens.js`).
+5. **Bez zmian.** „Kupuję: ofert N” na początku Targowiska liczy wszystkie otwarte oferty, więc kwadraty „Kupuję” nie sumują się do tej liczby. Filtry ustawione przez gracza (rzadkość, Tier, sposób sprzedaży, zakres poziomów zapisany na urządzeniu) nadal mogą skrócić listę poniżej liczby z kwadratu; mówią o tym wciśnięte „Filtry: N” i „Wyczyść filtry”.
+6. **Testy:** `test/market-counts.test.js`, `test/market-screens-page.test.js`, `test/market-screens.test.js`.
+
+## Brama Wypraw: boss Gildii, w której liczy się jeden członek (0.8.67, 24.12.2026)
+
+Szkoda po wydłużeniu pasków w 0.8.63 („Brama Wypraw: mocniejsi bossowie”), znaleziona w przeglądzie po zgłoszeniu autora z 23.12.2026. Wydłużenie było mierzone tylko na Gildiach od 8–10 członków.
+
+1. **Błąd.** Pasek bossa rośnie o premie klasy dnia (×1,2) i podcięć (×1,3), bo dzięki nim ataki biją mocniej. Podcięcie wzmacnia jednak tylko ciosy innych graczy, więc gdy boss policzył jednego członka, tej premii nie ma kto mu dać. Po 0.8.63 taki boss mieścił 2,8–3,4 zwykłego ataku tego członka, a Nemezis 3,7, przy trzech atakach dziennie. Po trzech atakach bossowi zostawała resztka HP, Gildia była dzień do tyłu, a Nemezis nie dało się pokonać bez Rogu zbiórki.
+2. **Zasada.** Gdy boss liczy mniej niż dwóch członków, jego pasek rośnie tylko o klasę dnia, bez części podcięć. Paski dla dwóch i więcej policzonych członków nie zmieniają się ani o 1 HP (126 000 porównanych pasków). Bestia, Podbój i dawna trasa zostają bez zmian (8428 porównanych pasków).
+3. **Liczby dla jednego policzonego członka** (zwykła siła; poniedziałek–sobota i Nemezis). Pasek w jego zwykłych atakach: było 2,81–3,43 i 3,74, jest 2,16–2,64 i 2,88. Boss pada w swoim dniu bez zbiórki (symulacja, 400 prób): było 89 / 80 / 74 / 59 / 57 / 45% i 47%, jest 95 / 94 / 93 / 95 / 95 / 94% i 88% (przed 0.8.63: 95–96% i 71%). Ze zbiórką: było 94–95% i 88%, jest 96–98% i 97%. Cały tydzień Gildii jednoosobowej, która gra prawie codziennie, bez zbiórki: boss w swoim dniu 46% → 76%, Nemezis przychodzi 66% → 90%, pada 2% → 55%.
+4. **Boss, który już stoi,** zostaje przy swoim HP, bo pasek zapisuje się, gdy boss przychodzi. Krótszy pasek mają bossowie, którzy przyjdą po wydaniu. Skracanie stojących bossów wymagałoby migracji po żywych wierszach (HP, udziały w „Atakach”, punkty członków), więc go nie ma.
+5. **Bez zmian, do wiedzy.** Postać dużo słabsza, niż zwykle bywa na jej poziomie (poniżej progu siły 0,25), nadal nie pokona bossa sama. Gildie z dwoma i trzema policzonymi członkami bez podcięć i zbiórki pokonują bossa w jego dniu coraz rzadziej w ciągu tygodnia (dwóch: 94% w poniedziałek, 58% w sobotę, Nemezis 42%); tak wyszło z decyzji autora o mocniejszych bossach („Boss padnie dopiero wtedy, gdy zaatakuje go większość z nich, najlepiej wszystkimi atakami”), więc zostaje.
+6. **Kod:** `gateHpGrowth` i `gateMaxHp` w `src/engine/guild-gate.js`, opcja `alone` w `strikeHpGrowth` (`src/engine/guild-strike.js`), ta sama zasada w symulacji (`tools/guild-gate-sim.mjs`). W punkcie 6 sekcji „Brama Wypraw: tydzień bossów” pasek liczy odtąd `gateHpGrowth`. **Testy:** `test/guild-gate.test.js`.
+
+## Dwie starsze drobnostki z przeglądu (0.8.67, 24.12.2026)
+
+Przegląd całej przeglądarkowej części wydań 0.8.63–0.8.66 (62 zmiany, 102 ekrany, ponad 1400 stuknięć na trzech rozmiarach) nie znalazł w nich innych błędów. Przy okazji wyszły dwa starsze:
+
+1. **Komora Czasu, okno z plecakiem (od 0.8.43).** Ramka plecaka leżała na przycisku X i zabierała jego stuknięcia; okno zamykało się tylko przyciskiem „Zamknij”. Plecak zaczyna się teraz pod przyciskiem (`.sheet-body > .chamber-bag` w `src/client/styles.css`). Inne okna bez zmian.
+2. **Postacie sprzed wprowadzenia** (bez listy narratora, `tutorial` puste) nigdy nie dostawały trzech okien, które czekają na koniec narratora: darmowego wyzerowania punktów po ewolucji, propozycji wymiany i zaproszenia do potwierdzenia adresu e-mail. Mają teraz ten sam wyjątek co sześć innych okien (`src/client/evolution.js`, `src/client/screens/trade.js`, `src/client/email.js`). Ile takich postaci jeszcze gra, nie wiadomo.
+
+## Serwer liczy zasadę statystyk raz na postać (0.8.67, 24.12.2026)
+
+Autor (23.12.2026): „zacina się też gra”. Przegląd serwera po wydaniach 0.8.63–0.8.66 znalazł jedną rzecz: od 0.8.64 każda liczba postaci (HP, pancerz, odporność na magię) budowała od nowa całą zasadę statystyk, około 8 razy na walczącego, a jedno żądanie liczy kilkuset walczących (każdy przedmiot z plecaka przymierzany na postaci i towarzyszach).
+
+1. **Poprawka.** Każda liczba bierze tylko swoją część zasady (`ruleShare` i `statWorth` w `src/engine/formulas.js`). Wyniki są te same co do bajtu: 162 232 porównania postaci wszystkich 75 form na 23 poziomach i 54 odpowiedzi serwera przy tych samych losowaniach.
+2. **Liczby** (czas procesora na żądanie, mediana, przed dzisiejszymi wydaniami / 0.8.66 / po poprawce): karta postaci 31,6 / 38,9 / 35,7 ms; Osada 37,3 / 49,5 / 41,7 ms; walka na Arenie 40,3 / 49,8 / 43,7 ms. To kilka milisekund na odpowiedź: gracz tego nie odczuje, więc „Co nowego?” o tym nie mówi.
+3. **Czego nie znaleziono.** Żadne żądanie nie trwa na serwerze sekund i żadne nie czeka dziś na więcej zapytań do bazy niż przed 0.8.63. Zacinanie, które zgłaszają gracze, nie ma przyczyny po stronie serwera.
+4. **Zostaje na później:** Arena drużyn i kart czyta przy każdym wejściu całą tabelę tygodnia (ok. 1 ms przy dzisiejszej liczbie graczy), „Walcz N razy” rozgrywa przed każdą walką 24 próbne pojedynki z każdym z 3 rywali, a strona „Przedmioty” Targowiska sprawdza każdą ofertę na całej drużynie (`wearersOf` w `src/engine/market.js`, 17 z 43 ms przy 450 ofertach).
+5. **Przy scalaniu balansu (0.8.68):** balans usuwa `statRule`, więc w `combatant.js`, `formulas.js`, `preview.js` i `stats.js` wchodzi strona balansu, a `test/stat-rule-parts.test.js` znika.
+
+## Szansa wyprawy liczy się szybciej (0.8.68, 24.12.2026)
+
+Gracz: „Czy u was też przelicznik skuteczność wyprawy tak długo szacuje procenty?” Drugi: „Tak”. Autor: „ludziom sie zacina liczenie wszystkiego”.
+
+1. **Skąd czekanie.** Szansę porażki liczą próbne wyprawy: po 100 bez elity i czempiona i po 100 z pewnym spotkaniem, dla czterech długości, w każdym miejscu krainy. Od 22.12.2026 (pewne spotkanie) walk było dwa razy więcej. Na serwerze trwało to ponad pół sekundy na miejsce, a ekran eksploracji pyta o wszystkie miejsca nawet trzech krain. Reszta ekranów gry odpowiada w kilka setnych sekundy, więc to było jedyne ciężkie liczenie.
+2. **Wszyscy w walce mają te same pola** (`blankFighter` w `src/engine/combat.js`). Stwór, towarzysz i postać miały dotąd każde inny zestaw pól, więc silnik przeglądarki i serwera za każdym razem szukał ich od nowa. Każda walka w grze liczy się przez to o około 40% krócej.
+3. **Stwory próbnych wypraw** powstają raz na rodzaj i poziom, a nie na każdą walkę od nowa (`creaturesOf` w `src/engine/threat.js`).
+4. **Łatwe miejsca:** gdy pierwsze 40 prób (`QUICK_TRIPS`) wróci w komplecie i po każdej walce zostaje ponad połowa HP, pozostałych 60 gra już nie liczy. Takie miejsca trwały najdłużej, bo żadna próba nie kończyła się wcześniej.
+5. **Wynik bez zmian.** Pełne szacowanie wychodzi co do znaku tak samo jak w 0.8.67 (62 miejsca, cztery klasy, poziomy 30–330), a skrócone różni się od niego o 0,0 punktu. Zapisy walk z bossem i wypraw wszystkich 75 form są identyczne.
+6. **Czas na serwerze:** z 0,55–0,65 s na miejsce do 0,15–0,28 s.
+7. **Testy:** `test/threat-trips.test.js` („where the first of them leave no doubt…”).
+
+## Brama Wypraw: HP bossów jeszcze raz (0.8.68, 24.12.2026)
+
+Autor: „w bramie wypraw bossy padają jak muchy dalej, jakby nie było wczoraj zadnego wzmocnienia”.
+
+1. **Wzmocnienie z 0.8.63 weszło i działa, ale było za małe.** W gildiach z 8 i więcej policzonymi członkami boss z 23.12 padł o 5:22, a boss z 24.12, pierwszy z większym HP, o 9:20 (mediana). Zaatakowało go 58% policzonych, prawie każdy wszystkimi trzema atakami.
+2. **Nowe HP.** Boss dnia: 2,45 / 2,48 / 2,51 / 2,54 / 2,57 / 2,6 ataku na policzonego członka (było 1,8–2,2), Nemezis 2,75 (było 2,4). To o około jedną czwartą więcej niż w 0.8.63 i blisko dwa razy tyle co na początku.
+3. **Małe gildie.** HP rośnie o premie klasy dnia i podcięć w całości dopiero od pięciu policzonych członków (`fullCrew`), przy dwóch, trzech i czterech odpowiednio mniej, a przy jednym wcale. Dwie osoby mają razem 6 ataków, więc z pełnymi premiami musiałyby zagrać lepiej, niż się da. Do trzech osób HP zostaje mniej więcej takie, jak było.
+4. **Tydzień 14–20.12 rozegrany na nowo** na siłach, dniach i godzinach prawdziwych członków (gildie z 10 i więcej grającymi, gdy atakuje 85–93% będących w grze, jak przy Bestii): boss pada w swoim dniu w 50–80% dni, zwykle między 11 a 13, a resztę gildia dobija następnego dnia. Do soboty pada zwykle cała szóstka. Nemezis przychodzi prawie zawsze, a pada w 15–45% tygodni. Przy dotychczasowym HP te liczby to 90–95% dni i około 9 rano.
+5. **Symulacja** (`tools/guild-gate-sim.mjs`, 20 osób): zgrana gildia pokonuje bossa w jego dniu w 88% dni, a Nemezis w 72% tygodni; aktywna w 48% dni i 25% tygodni.
+6. Boss, który już stoi, zostaje przy swoim HP.
+
+## Test skrzyni Bossa Krainy zależał od szczęścia (0.8.68, 24.12.2026)
+
+Materiał ze skrzyni trafia się czasem o rzadkość albo dwie wyższy, a test zakładał, że nigdy nie dorówna rzadkością materiałom elity. Jedno takie losowanie zatrzymało wdrożenie 0.8.67. Teraz test sprawdza większość sztuk (`test/world-boss-api.test.js`). W grze nic się nie zmieniło.
+
+5. **Przy scalaniu balansu (0.8.69):** balans usuwa `statRule`, więc w `combatant.js`, `formulas.js`, `preview.js` i `stats.js` wchodzi strona balansu, a `test/stat-rule-parts.test.js` znika.
+
+## Statystyki i balans raz a porządnie (0.8.69, 23.12.2026)
+
+Autor: „te statystyki i balans zrób raz a porządnie” i „full focus oraz zasoby na wyrównanie, zbalansowanie i ogarnięcie tego logicznie, nie łatanie, całościowo” (23.12.2026). Do gry weszło, gdy przeczytał jeden opis całości i się zgodził: „wdrażaj 0,8,69” (24.12.2026). Zastępuje zasady z 22.12.2026 („Statystyki: co robią i kto je daje”, punkty 2–8).
+
+Pierwsza wersja (jedna zasada dla wszystkich, obca statystyka liczona jak jedna dziesiąta, a różnice wyrównywane dziesiątkami liczb umiejętności) przepadła. Autor (23.12.2026): „u jednej klasy statystyka może dawać coś innego niż u drugiej i w innym stopniu. Czy zapomniałeś o tym i znowu na około wszystko robisz?”, „niech te poboczne statystyki, w które gracz może rozdawać punkty też coś dają każdej klasie”, „Mi chodzi przede wszystkim o to, by wszystko miało sens, a nie, że później jakieś leczenie 150% HP albo bezużyteczne statystyki, które nic nie zmieniają albo poboczne statystyki dające więcej niż główne” i „I w tym tkwi cała sztuka - to ma mieć i sens dla gracza i zgadzać się balansem”.
+
+**Co daje punkt**
+
+1. **Każda klasa ma własną tabelę** (`statGives` w `data/classes.json`, zmiany linii w `data/evolutions.json`, kod w `src/engine/stat-gives.js`): ile daje jej jeden punkt każdej z ośmiu statystyk. Każda statystyka robi jedną zrozumiałą rzecz, u jednych mocniej, u innych słabiej:
+   - **Siła:** główna Wojownika (każdy cios i umiejętność). Pozostałym wzmacnia zwykłe ciosy.
+   - **Zręczność:** główna Łucznika i Cienia, daje im też szybkość i uniki. Pozostałym trochę szybkości i uniku, a linii Gladiatora dużo więcej i do tego trafienia krytyczne, bo dostaje ją z poziomami klasy.
+   - **Intelekt:** główna Maga i Kleryka. Pozostałym wzmacnia umiejętności.
+   - **Mądrość:** Klerykowi przede wszystkim leczenie, osłony i odzysk HP po walce, a jemu i Magowi manę, szybkość, odporność na magię i trochę siły ciosów. Pozostałym odrobinę siły ciosów i odzysku HP po walce. Mikstury leczenia i many wzmacnia każdemu tak samo (`potionWisdom` w `data/balance.json`), bo mikstury to Alchemia, a nie balans klas.
+   - **Percepcja:** szansa na krytyk, Łucznikowi i Cieniowi trzy razy większa, razem z siłą krytyka i szybkością. Siła krytyka za punkt jest przed ewolucją mniejsza, u Łucznika o jedną trzecią, a u Cienia o jedną piątą, i w zamian mocniejszy jest zwykły cios (24.12.2026).
+   - **Witalność:** HP: za punkt najwięcej Wojownikowi, najmniej Magowi.
+   - **Wytrzymałość:** pancerz, Wojownikowi najwięcej i razem z odpornością na magię.
+   - **Wola:** odporność na magię i na efekty.
+   Siła i Intelekt, którymi broń nie bije, dawały do 0.8.66 HP i odporność na magię (1218 B), czyli to samo co Witalność i Wola, tylko mniej. Dodatek poza walką (1218 D: zasoby z wypraw i doświadczenie profesji) zostaje.
+2. **Kto bije inną statystyką** (Łowca, Strzelec Burzy, Nekromanta, Wielki Inkwizytor), ma ją w miejscu dawnej głównej, ze wszystkim, co tamta dawała.
+3. **HP** to: stała podstawa, HP za poziomy klasy, a do tego punkty i sam poziom postaci. Sam poziom daje każdej klasie tyle samo. Przedtem Łucznik i Cień mieli z samego poziomu nawet trzy czwarte swojego HP, a Wojownik miał go na późnych poziomach o połowę mniej niż oni. Forma ma jedną liczbę `hp`, która mnoży i punkty, i HP z poziomu. Punkt Witalności daje Wojownikowi najwięcej HP, a Magowi najmniej. Przed ewolucją Wojownik ma najwięcej HP, po niej linia Strażnika. Najwięcej pancerza ma Wojownik na każdym poziomie.
+4. **Każda ewolucja daje od razu wyraźnie więcej HP.** Poziom daje każdej klasie tyle samo HP (`levelHp`), a po każdej ewolucji daje go o kilkanaście do dwudziestu kilku procent więcej (`evolutionHp`), też tak samo u wszystkich. Część tego dodatku przychodzi od razu, a reszta równo z poziomami klasy aż do następnej ewolucji (dwie liczby na stopień, 24.12.2026): przedtem HP rosło wewnątrz stopnia coraz szybciej, więc przy samym skoku Cień i Łucznik mieli pod koniec trzeciego stopnia o kilkanaście procent mniej HP niż w grze. Forma może jeszcze mnożyć HP z poziomu i z Witalności (`hp`) i siłę ciosów (`weaponDamage`). Karta ewolucji do wzięcia mówi to na postaci gracza: „Od razu po ewolucji: HP 3120 → 3980, siła ciosów +12%” (`atOnceOf`). Żadna liczba nie spada ani z poziomem, ani przy ewolucji.
+5. **Jedna podpowiedź dla wszystkich klas:** cztery punkty na dziesięć w główną statystykę, cztery w Witalność, dwa w drugą statystykę klasy (`autoPoints`). Tabele są tak dobrane, że od pierwszej ewolucji ta podpowiedź traci do najlepszego możliwego podziału najwyżej 6% siły.
+
+**Nikt nie ma zobaczyć w Statystykach mniejszej liczby niż przed zmianą** (24.12.2026). Gracze zgłosili to po 0.8.64, która przeniosła siłę z ciosu do umiejętności („Czemu mam teraz takie małe obrażenia? Miałem 1500-2100, a teraz mam 1100-1390”). Pokazany cios i HP każdej formy są więc na początku, w środku i na końcu jej stopnia nie niższe niż 97% tych z 0.8.67, a siła w pojedynku zostaje ta sama, bo za mocniejszy cios formy oddają siłę przywołańców albo HP, których miały dużo więcej niż w grze. Wyjątek: Tytan pod koniec stopnia (91% ciosu), bo z mocniejszym ciosem i największym HP wygrywałby za często.
+
+**Zasady sensu**, których pilnuje `test/stat-sense.test.js` dla każdej klasy i linii na każdym poziomie:
+
+6. Punkty z kilku poziomów w każdej statystyce coś zmieniają w liczbie, którą gracz widzi, i nigdy niczego nie zabierają. Od 25. poziomu poboczna statystyka daje zwykle od jednej piątej do połowy tego co główna, a najwyżej dwie trzecie, a wcześniej nigdy więcej niż ona. Druga statystyka klasy i Witalność są warte swoich punktów.
+7. Żadna szansa, redukcja ani odzysk HP nie dochodzi do 100%. Odzysk HP po walce i leczenie rosną z Mądrością tak, że każdy punkt coś daje, ale całości nie przekroczą (`recoveryShare`, `strongerShare`).
+8. **Leczenie: mniejsze, a częstsze.** Autor (23.12.2026): „nawet leczenie powyżej 50% wydaje się absurdalne. A wystarczy tak naprawdę zrobić częstsze a mniejsze leczenie i tyle”. Jedno leczenie, razem z Mądrością, przywraca najwyżej około jednej trzeciej HP, tak samo tarcza z umiejętności używanej co kilka ruchów, a poległy wstaje z mniej niż połową. Modlitwa o zdrowie i duże leczenia linii Uzdrowiciela działają co kilka ruchów zamiast raz na walkę, gdy tylko brakuje tyle HP, ile leczą.
+9. Osłona z many ma na każdym poziomie umiejętności własny limit: od 30 do 50% maks. HP, tym większy, im wyższy poziom umiejętności. Bierze tylko tyle many, ile trzeba. Tak samo jedno użycie Lamentu dusz, Mgły Nawii i Pomoru oddaje najwyżej 35% maks. HP, choćby trafiło wielu wrogów (`most`; w Wieżach oddawało do 98%).
+
+**Moc**
+
+10. **Moc mówi, kto wygra pojedynek.** Liczy ciosy zwykłe tyle, ile naprawdę znaczą (około jednej trzeciej ciosów postaci), resztę umiejętności, osłonę z many jak HP, a leczenie, odzysk HP ponad to, co ma każdy na tym poziomie, i mikstury trochę. Umiejętności klasy przed ewolucją, a potem umiejętności i cecha formy wchodzą jako jedna liczba (`data/form-power.json`). Mierzy ją `tools/form-power.mjs` w samych pojedynkach, na zasadach Areny, przeciw czternastu innym liniom tej samej ewolucji. Do trzeciej ewolucji bierze średnie prawdziwych postaci (`tools/usual-characters.mjs`, same średnie grup), a później, gdzie prawie nikogo nie ma, postacie wzorcowe. Na postaciach, których pomiar nie widział, wyższa Moc wskazuje zwycięzcę w 82–91 parach na 100, a gdy różni się o ćwierć i więcej, w 95–99. Moc nie spada już na 10. poziomie, a po każdej ewolucji rośnie co najmniej o ćwierć. Artefakt „Leczenie po walce” nie liczy się już prawie jak „Obrażenia”. Gdy zmieni się liczba klasy, formy, umiejętności albo pojedynku, test każe zmierzyć Moc od nowa (`measured`).
+11. **Wieża Przymierzy** waży pomocników samymi liczbami, jak dotąd, a Moc towarzysza liczy to samo co Moc postaci.
+
+**Punkty już rozdane**
+
+12. Każda postać powyżej 20. poziomu dostaje Zwój Niepamięci (migracja 0296), więc rozda punkty od nowa za darmo, kiedy zechce. Nic nikomu nie blokuje gry. W trybie uproszczonym i przy „Rozdawaj punkty automatycznie” punkty rozłożone według starej podpowiedzi idą od razu według nowej (`spreadBefore`, stare podpowiedzi w `before.spread` w `data/stat-points.json`). Tak samo przechodzą, raz, punkty rozdane ręcznie dokładnie według starej podpowiedzi: kto posłuchał gry, dostaje jej nową radę, a Statystyki mówią, co się stało. Punkty rozdane po wydaniu mają znak nowej podpowiedzi (`anew.advice`), więc każdy późniejszy wybór gracza zostaje. Własnego podziału gra nigdy nie rusza.
+
+**Mocne i słabsze strony**
+
+13. Autor (23.12.2026): „nie musimy wyrównywać form idealnie, ale musisz jasno dać pewne przewagi, że jeśli któraś klasa radzi sobie lepiej w czymś, to gorzej w czymś innym i analogicznie reszta” oraz „Koniecznie też wtedy trzeba poinformować jakkolwiek graczy o tym, że klasa radzi sobie lepiej tu lub tu w jakimś sensownym miejscu i w odpowiedni sposób (nie łopatologicznie, tylko ładnie)”. Każda z piętnastu linii ma jeden lub dwa rodzaje walk, w których jest wyraźnie mocniejsza od innych form swojej ewolucji, i jeden lub dwa, w których jest wyraźnie słabsza, te same od pierwszej do piątej formy. Średnio wszystkie formy jednej ewolucji są tak samo mocne. Strony wzięły się z pomiaru walk, a nie z głowy. Samotnych wypraw nie ma ani wśród tych rodzajów walk, ani w pomiarze form od 50. poziomu. Autor (3431, 23.12.2026): „nikt prawie później już nie chodzi na Samotne wyprawy - tylko z towarzyszami lub echami przymierza” i „układasz rzeczy pod coś co funkcjonuje tylko na poczatku rozgrywki”, a potem: „samotnie to prawie nigdy poza Wieżą Solo oraz Areną”. Wyprawy liczą się więc z towarzyszami i z echami sprzymierzeńców, po połowie.
+14. **Gdzie gracz to widzi** (`style` pierwszej formy linii: dwa zdania i miejsca; `src/client/fight-style.js`): na karcie ewolucji i na Drzewku ewolucji, a po pierwszej ewolucji także w Statystykach (3428 i 3429 przyjęte). Bez liczb. Przy wyborze klasy nic o tym nie ma (3427 odrzucone, autor: „nowy gracz nie ma pojęcia zielonego o grze i nic mu to nie powie”). Zdania są proste i mówią, skąd bierze się mocna i słabsza strona, zgodnie z tym, co robią wszystkie formy linii. Pierwsza wersja, pełna przenośni, przepadła (3430: „zdania często irracjonalne”). Druga przyjęta (3431) poza zdaniem o Trucicielu, a pięć zdań zmieniło się razem z usunięciem samotnych wypraw (3432, przyjęte).
+
+## Brama Wypraw: rodzaje bossów (0.8.69, 23.12.2026)
+
+Pomiar po zmianie z 0.8.64: 68% bossów dnia i 60% bossów niedzielnych było duchami albo demonami, więc linia Inkwizytora, która bije je dużo mocniej, zabierała z paska 1,6–3,9 raza tyle co średnia. Propozycja 3419 (słabszy dar tej linii przy bossach) odrzucona. Autor (23.12.2026): „Zrób zatem tak żeby połowa bossów nie była duchami i demonami, od dupy strony się za to zabierasz.”, a o balansie: „to trzeba robić szeroko i patrzeć z różnych perspektyw a nie jakieś takie twarde ruchy robić”. Zmieniają się więc bossowie, a nie formy. Do gry wchodzi dopiero, gdy autor zobaczy cały obraz.
+
+1. **Skąd tyle duchów.** Bossów losowały same elity krain, a 15 z 22 to duchy albo demony. Czempionów jest 12 z 20.
+2. **Zasada.** Każdy tydzień ma te same rodzaje w innej kolejności: dwa duchy albo demony, zwierzę, gad albo stwór wodny, stwór z kamienia oraz owad, pająk albo ptak. Dwa takie same rodzaje nigdy nie stoją dzień po dniu. Nemezis jest innego rodzaju niż boss z soboty i niż Nemezis tydzień wcześniej. Ten sam stwór nie wraca w następnym tygodniu.
+3. **Nowi bossowie dnia** to 23 stwory, które już są w grze, z miejsc, w których żyją: m.in. Poczwara, Gnatojad, Wilkołak, Tur, Kot Bajun, Krokodyl, Żmij, Rekin, Wężowa Panna, Kamienny Rycerz, Pusta Zbroja, Baszta, Klepsydra, Kurza Chata, Wij i Kozioróg. Ptaków nie przybyło. Nowe rysunki nie były potrzebne. Wybrane są te, które wyglądają jak boss i przyjmują ciosy podobnie jak dotychczasowi.
+4. **Trzy sposoby losowania** (pomiar na postaciach z symulacji, 52 tygodnie):
+   - **Dzisiejsze stwory, sama zasada.** Zwierząt, ptaków i węży jest wtedy razem 53%, a Ptasznik przychodzi 37 razy w roku. Odrzucone: jedna większość zamiast drugiej.
+   - **Rodzaj losowany co dzień, z nowymi stworami.** Rodzajów jest po równo, ale co dwunasty tydzień (pn–sb) nie ma żadnego ducha, więc Inkwizytor nie ma wtedy swojego dnia.
+   - **Stały skład tygodnia, z nowymi stworami. Wybrany.** Każda linia ma co tydzień swoje dni, ten sam boss dnia wraca najwyżej 9–10 razy w roku, a wahania z tygodnia na tydzień są najmniejsze.
+5. **Udział rodzajów przez rok:** duchy i demony 32% (było 67%), gady i stwory wodne 18%, kamienne 18%, zwierzęta 17%, owady i pająki 9%, ptaki 6%. Zwierzęta, ptaki i węże, na które ma dar linia Łowcy, to razem 40%.
+6. **Kto zyskuje, kto traci** (prawdziwe postacie, każda jako każda forma swojego etapu w swoim rynsztunku; „Rodzaje bossów w liczbach” na gałęzi roboczej).
+   - **Traci linia Inkwizytora:** od 5% na pierwszej formie do 26% na czwartej. Dalej jest wysoko: czwarta i piąta forma biją bossów 1,9 i 2,3 raza mocniej niż średnia (było 2,5 i 3,0). Traci też Cudotwórca (14%), a po 5–7% Uzdrowiciel, Kapłan, Arcykapłan i Truciciel, bo duchy są częściej wrażliwe na sakrum, a stwory z kamienia mają gruby pancerz.
+   - **Zyskują** Łucznicy, Magowie i Cień, zwykle o 3–10%, i pierwsza oraz druga forma Gladiatora (17% i 11%). Linia Łowcy zyskuje 8–10% na czwartej i piątej formie.
+   - **Różnice maleją** na każdym etapie, najbardziej na czwartym i piątym. Najmocniejsza od trzeciej formy zostaje linia Druida (około dwóch średnich), ale to nie sprawa rodzajów bossów.
+   - **Tydzień bez szans** nie zdarza się nikomu: w najgorszym tygodniu na dwadzieścia żadna forma nie spada o więcej niż 12% od swojej zwykłej siły.
+7. **Co poczuje gildia.** HP bossów w liczbach rośnie o 15% w dużych gildiach i o 38% w małych, a ciosy o tyle samo, więc czas walki i liczba potrzebnych osób się nie zmieniają (69% policzonych w dużych gildiach przed i po). Skrzynie zostają takie same, tylko materiały pochodzą z krainy bossa.
+8. **Inne dary na rodzaj stwora.** Mają je tylko linia Inkwizytora (duchy) i linia Łowcy (zwierzęta, ptaki, od czwartej formy też węże). Sala trofeów daje do 5% na poznane rodziny, każdemu tak samo. Artefakty, karty i towarzysze nie mają darów na rodzaj, a w walce z bossem postać stoi sama. Pancerz i odporności nowych bossów są w pomiarze, bo to pełne walki.
+9. **Moc i tryb uproszczony.** Moc nie liczy darów na rodzaj stwora, więc ani jej liczba, ani rady się nie zmieniają. Ekran bossa, okienko „Walcz”, wynik ataku i skrzynia pokazują w obu trybach te same liczby.
+10. **Od kiedy.** Trwający tydzień zostaje. Nowy skład przychodzi z pierwszym tygodniem, który zacznie się po wydaniu. Losuje go jedno miejsce (`gateBosses`), więc działa tak samo w Bramie i w Leżu Bestii (`GUILD_DEN`).
+11. **Kod:** `gate.pool` w `data/guilds.json`, `gatePool` i `gateBosses` w `src/engine/guild-gate.js`, sprawdzenie danych w `tools/validate-data.mjs`. **Testy:** `test/guild-gate.test.js`.
+
+## Audyt zasad pojedynku: poprawki silnika i tekst zasad (0.8.69, 23.12.2026)
+
+Autor poprosił, żeby zespół agentów przejrzał cały system (statystyki, Moc, umiejętności, zasady pojedynku, towarzyszy). Pierwszy skończył audytor zasad pojedynku na Arenie. Co z jego znalezisk jest już poprawione:
+
+1. **Zamrożony rywal dostaje ruch po trzech ruchach przeciwnika.** Zasada silnika: nikt nie rusza się więcej niż trzy razy z rzędu (`maxConsecutiveMoves`). Ruch stracony przez cechę linii Władcy Lodu (Wieczny lód: Lodowy Król, Lodowy Bóg, Wcielenie Zimy) liczył się jak własny ruch zamrożonego, więc licznik zaczynał od nowa i rywal oglądał nawet kilkanaście ruchów z rzędu. Teraz stracony ruch nie rusza licznika. Błąd był też w grze na żywo. Kod: `src/engine/combat.js`, test: `test/third-evolution.test.js`.
+2. **Ostatni pokonany wróg nie wstaje.** Wróg zabity trucizną Nekromanty albo dowolnym ciosem przy Królu Nawii wstawał jako przywołaniec także wtedy, gdy był ostatni. Wygrany pojedynek kończył się linijką „… wstaje jako upiór Nawii i walczy teraz przeciw swoim”, po której nic już nie było. Teraz ostatni wróg nie wstaje. Wynik żadnej walki się nie zmienia. Kod: `rise` w `src/engine/combat.js`, testy: `test/second-evolution.test.js`, `test/arena-summons.test.js`.
+3. **Zasady Areny mówią o dwóch rzeczach, które gra robiła po cichu.** Przywołańce postaci do trzeciej ewolucji biją w pojedynku o 30% słabiej (1711 A), a osłony z many słabną w pojedynku tak samo jak ciosy (#469). Po jednym zdaniu w „Jak to działa?”, po polsku i po angielsku, z liczbą czytaną z zasad (`summonLess`). Kod: `data/settlement.json`, `data/en/settlement.json`, `src/server/pvp-arena.js`, `src/client/pvp-arena.js`, test: `test/pvp-arena.test.js`.
+
+Co zostaje bez zmiany i dlaczego:
+
+- **Zamieć Władcy Lodu i ogłuszenia Łowcy.** Spowolniony albo ogłuszony rywal wykonuje mniej ruchów, ale to jest siła tych form: bez spowolnienia Władca Lodu wygrywa 11% pojedynków zamiast 50%, a po osłabieniu Zamieci pary robią się bardziej jednostronne, nie mniej.
+- **Pierwszy ruch.** Kto zaczyna, o tym decyduje los, i między dwiema takimi samymi postaciami daje to 58–69% wygranych. Żadna liczba tego nie zmienia, a między różnymi formami jest to 49–58%.
+- **Długość pojedynku (3433 A, 23.12.2026).** Sędzia kończył walkę po 80 ruchach, a leczenie gasło do 70. ruchu, więc w grze na żywo sędzia rozstrzygał od 31 do 59% pojedynków (zależnie od etapu ewolucji). Autor przyjął sędziego po 100 ruchach, ale kazał poprawić przyczynę: „dlaczego tak się za to zabierać zamiast sprawić by walki nie przeciągały się w nieskończoność? Zwiększyć przeliczniki damage'u albo zmniejszyć działanie leczenia, czy przelicznik pancerza na redukcje obrażeń”. Dlatego pierwsza zmienia się liczba, przez którą pojedynek dzieli ciosy (`arena.duel.tempo`): tak, żeby walka znów kończyła się nokautem w około 30 ruchach, jak zakładało 1495 A. Sędzia zostaje tylko jako zabezpieczenie. Dokładne liczby dopisuję po pomiarze na postaciach z gry.
+
+## Karty i raporty mówią to, co robi walka (0.8.69, 24.12.2026)
+
+Dwa zespoły agentów porównały wszystkie karty z silnikiem. Poprawione, po polsku i po angielsku:
+
+1. **Zdania cech** mówią liczby, których używa walka. Balans zmieniał liczby, a zdania zostawały stare. Pilnuje tego `test/trait-texts.test.js`: każda liczba w zdaniu jest liczbą cechy, a każda liczba cechy jest w zdaniu.
+2. **Karty umiejętności:** limity osłon z many i wysysania życia; Taniec cieni i Taniec ostrzy działają tylko na ciosy fizyczne; ile szkieletów i upiorów stoi naraz; czyje HP budzi Boską ochronę; od czego liczy się drugi cios Wyroku; pancerz stracony przez Klątwę rozkładu nie wraca; w linię Strażnika częściej biją stwory, a nie rywale na Arenie.
+3. **Premie cechy Kapłana** (Namaszczenie i te, które z niej wyrosły) widać na kartach błogosławieństw, chórów i Boskiej ochrony. Karta mówiła 39%, a walka dawała 55%.
+4. **„Siła leczenia i osłon” przy Mądrości** stoi tylko u postaci, która ma co wzmacniać. Tak samo „umiejętności” przy Intelekcie.
+5. **Raport walki** nie pisze już „odzyskuje 0 HP”, a Boska ochrona podaje osłonę po osłabieniu z końca pojedynku.
+6. **Taniec cieni i Taniec ostrzy nie budzą się** przeciw samym czarującym, bo czaru nie da się uniknąć. Dotąd zabierały manę i nic nie dawały.
+7. **Zasady Areny** mówią, ile razy słabsze są ciosy, tylko tam, gdzie są słabsze. Zasady walk drużynowych mówią też o przywołańcach i o gasnącym leczeniu.
+8. **Zdania o statystykach** pilnuje `test/stat-sentences.test.js`: mówią to, co daje tabela klasy.
+
+## Reszta gry po balansie (0.8.69, 24.12.2026)
+
+1. **Towarzysze** nie mają mniej HP niż dotąd na żadnym poziomie: część HP z poziomu jest osobna dla klasy (`companionLevelHp`: Wojownik 0,45, pozostali 0,3).
+2. **Wyprawy i Wieże:** stwory zostają takie, jakie są, żeby nikt nie miał trudniej niż dotąd. Linia, która zyskała najmniej, wchodzi w Wieży Solo o 0–3 piętra wyżej, a przeciętna o kilka do kilkunastu, od 300. poziomu o kilkadziesiąt. Tak samo zostawiło piętra 1585 A, gdy postacie rosły.
+3. **Bestia Gildii, Podbój, Brama Wypraw i Postrach Krainy:** HP rośnie razem z ciosami, więc boss pada po tylu atakach co dotąd. Te same postacie biją w Bramie 1,4–2 razy mocniej niż w 0.8.66, a w Postrach Krainy 1,4–1,8 raza (`gate.typical` i `damage` w `data/world-bosses.json` razy tyle). Bestię porównuje się z wersją sprzed 0.8.64, bo wtedy ustalono jej siłę, a tabeli nikt nie poprawił po balansie z 23.12: 1,35–2,1 raza (`beast.damage`).
+4. **Koszt many** (`manaCost.share` 0,06) zostaje. Mniejszy psuł pojedynki (z 4 do 27–32 form poza 45–55%), a nie poprawiał walk z bossami.
+5. **Cud, Odwrócenie losu i Przeznaczenie nie kosztują many** i działają raz na walkę. Walki z bossami są teraz dłuższe, więc przy dawnym koszcie many nie zostawało: Cud Uzdrowiciela, który dziś budzi się w 84% walk z bossem, nie budził się nigdy. Karta mówi „Nie kosztuje many. Działa raz na walkę.” (`skillCostFree`).
+6. **Mocne i słabsze miejsca po ostatnich liczbach** (średnia z pięciu ewolucji): Barbarzyńca jest na bossach przeciętny, najlepiej idzie mu w Wieży Solo; Gladiator jest mocny w walkach drużyn, a pojedynki ma równe; Strażnik na wyprawach z towarzyszami, za to słaby w Wieży Solo i na bossach; Łowca wyróżnia się materiałami ze stworów (10–50% więcej), a nie siłą na bossach; Kapłan nie jest już słaby w Wieży Solo. Znaczki tych linii i zdania Gladiatora, Łowcy i Kapłana są nowe (3434–3436 na stronie ocen). Pozostałe zdania zostały takie, jak przyjęte.
+7. **Nikt nie ma zobaczyć wyraźnie mniejszej liczby niż w 0.8.68.** Rano gracz pisał: „Czemu mam teraz takie małe obrażenia? Miałem 1500-2100 a teraz mam 1100-1390. A broń ta sama” (0.8.64 przeniosło część siły Łucznika, Cienia i Maga z ciosu w umiejętności). Dlatego formy, którym spadłby pokazywany cios, mają go wyższy kosztem nadwyżki w umiejętnościach, przywołańcach albo HP, a HP z poziomu rośnie też wewnątrz stopnia. Z 715 prawdziwych postaci 57 zobaczy cios niższy o ponad 3%, a 19 HP niższe o ponad 3%, prawie same postacie przed pierwszą ewolucją albo z punktami rozdanymi po swojemu; każda dostaje Zwój Niepamięci. Wyjątek: Tytan pod koniec czwartego stopnia (cios 0,91 dzisiejszego, za to dwa razy więcej HP).
+8. **Do przemyślenia później:** przywołańcy linii Arkanisty od Arcydruida żyją z Mądrości, więc punkt Mądrości jest dla niej wart w pojedynkach więcej niż punkt Intelektu. Rozdanie 4/2/4 bije radę gry o najwyżej 8,5%.
+
+## Zmiana potwierdzonego adresu e-mail (24.12.2026)
+
+Pytanie gracza przekazane przez autora: czy da się zmienić adres e-mail, który jest już potwierdzony. Autor (23.12.2026): „jesteśmy w stanie dodać taką opcję?”, a potem, żeby zrobić to po balansie.
+
+1. **Gdzie.** W Ustawieniach przy potwierdzonym adresie jest przycisk „Zmień”. Okno prosi o nowy adres i obecne hasło, tak samo jak przy zmianie hasła.
+2. **Adres zmienia się dopiero po otwarciu linku** wysłanego na nową skrzynkę. Do tego czasu konto zostaje przy obecnym, więc literówka w adresie nikomu nie odbierze konta.
+3. **Ostrzeżenie na stary adres** przychodzi od razu, bez żadnego linku: kto o co poprosił i co zrobić, jeśli to nie właściciel. Zmiana hasła unieważnia link do zmiany adresu.
+4. **Po zmianie** przepadają linki „Nie pamiętam hasła” wysłane na stary adres. Punkty Systemu za e-mail nie przychodzą drugi raz.
+5. **Konta bez hasła** (założone przez Google albo Apple) nie mają tego przycisku: logują się bez adresu i bez hasła.
+6. **Limity** te same co przy linkach do potwierdzenia: raz na minutę i pięć na dobę, dla konta i dla skrzynki.
+7. **Kod:** `changeEmail` i `replaceEmail` w `src/server/email.js`, `openChangeEmail` w `src/client/email.js`, listy w `src/engine/mail.js`, kolumna `replaces` w `email_links` (`migrations/0297_email_change.sql`). **Testy:** `test/email-change.test.js`.
+
+## Zwrot za zimowy zestaw, „Co najpierw?” w Labiryncie i opisy statystyk (24.12.2026, od 0.8.70)
+
+Autor (24.12.2026): „jeśli ktoś kupił wcześniej Zimowy zestaw za Punkty Systemu a jednak był pełne 24 dni i dostałby go za darmo to należy się tej osobie zwrot Punktów Systemu w wartości oryginalnej”, „możliwość ustawiania priorytetu pod idź dalej sam w labiryncie do zrobienia” (pomysł gracza) i „jeśli tak to opis Intelektu jest mega mylący jakby tylko on zwiększał obrażenia z umiejętności”.
+
+1. **Zwrot.** Kto odbierze 24. okienko z kompletem, dostaje razem z zestawem tyle Punktów Systemu, ile zapłacił za jego części w tym samym kalendarzu. Cenę zapisuje od 0.8.70 każdy zakup, w okienku kalendarza i w Sklepie Systemu (`bought` w `characters.winter`). Część kupiona wcześniej bez zapisanej ceny wraca po pełnej cenie: 300, 150 i 500. Okienko mówi o zwrocie przed odebraniem i po nim.
+2. **Kto odebrał okienko przed 0.8.70** (32 postacie), dostaje w migracji `0298_winter_refund.sql` pełną cenę za części, które na pewno były kupione. Okienko dopisywało brakujące części na końcu listy, obok siebie i zawsze w tej samej kolejności, więc część poza tą kolejnością musiała być kupiona wcześniej. Tych postaci dotyczy znacznik `early`, bo o pozostałych częściach nie da się nic powiedzieć. Co dalej z nimi, rozstrzyga autor (3441).
+3. **Następne lata.** Zwrot liczy tylko zakupy z tego samego kalendarza, więc rzecz kupiona albo dostana rok wcześniej nie wraca.
+4. **„Co najpierw?”.** Przycisk obok „Idź dalej sam” otwiera okno z sześcioma rodzajami komnat. Stuknięcia ustawiają kolejność, a „Wyczyść” wraca do najbezpieczniejszej drogi. Kolejność zostaje przy postaci na każdym urządzeniu (`prefs.labyrinthOrder`, `POST /api/labyrinth/order`).
+5. **Jak drużyna wybiera drogę** (`safestStep` w `src/client/labyrinth-walk.js`): najpierw jak najmniej groźnych walk, potem jak najwięcej komnat z pierwszego miejsca, potem z drugiego i tak dalej, a na końcu najłatwiejsze walki. Silnych komnat nadal nie bierze nigdy. Skarb i zwykła walka przed miejscem porażki nic już nie dają, więc drużyna po nie nie zbacza.
+6. **Opisy statystyk.** Główna statystyka: „najmocniej wzmacnia i ciosy, i umiejętności”. Siła i Intelekt innych klas mówią, że dodają trochę, a główna statystyka, wymieniona z nazwy, wzmacnia to samo bardziej.
+7. **Czy opłaca się ładować wszystko w Intelekt?** Nie: ta sama postać ze wszystkimi punktami w Intelekcie wygrywa z rozdaną według klasy średnio 10% pojedynków u Wojownika, 8% u Cienia i 1% u Łucznika. Opłaca się natomiast wymienić na Intelekt drugą statystykę u Truciciela i w wyższych formach linii Gladiatora oraz u Tarczy Świata. To do poprawy w następnej wersji.
+
+## Skrzynia Gildii: ile sztuk zabrać (24.12.2026, od 0.8.71)
+
+Pomysł gracza, przekazany przez autora 24.12.2026: „Przy zabieraniu rzeczy powinna być możliwość zaznaczenia ilości jaką się chce zabrać bo np 140 żurków od razu zabiera a nie ma możliwości wyboru ile się chce”.
+
+1. **„Weź” i „Zabierz” przy stosie** (ryby, plony, potrawy) otwierają okno z suwakiem, przyciskami − i +, „wszystkie” oraz przyciskiem z liczbą sztuk, takie samo jak w Skrzyni Konta (`src/client/amount-pick.js`). Pojedyncza sztuka idzie od razu. Wkładanie do Skrzyni Gildii ma teraz ten sam suwak.
+2. **Reszta zostaje na swoim miejscu**, od tej samej osoby i dla tej samej osoby. „Ostatnie ruchy” mówią, ile sztuk ktoś zabrał.
+3. **Dwie osoby naraz:** zabranie przechodzi tylko wtedy, gdy stos ma tyle sztuk, ile gracz widział, więc nic się nie podwoi (`takeGoods` w `src/server/guild-chest.js`).
+
+## Jubilerstwo: rzadkość na przyciskach kamieni (24.12.2026, od 0.8.71)
+
+Gracz: „Mam przedziwne wrażenie, że klikałam legendarny talizman, a wyszedł epicki”. Gra nie obniża rzadkości: 14 742 sztuki ze wszystkich wzorów, kamieni i poziomów nie dały ani jednej niższej. W Jubilerstwie wybiera się jednak kamień, a na przycisku stała tylko jego nazwa (Szmaragd to epicki, Szafir legendarny). Teraz pod nazwą kamienia stoi rzadkość, a przycisk startu w Jubilerstwie i w Rzemiośle mówi, jaka rzadkość wyjdzie („Zacznij wyrób: legendarny”).
+
+## Pytanie, co z zimowego zestawu było kupione wcześniej (3441-A, 24.12.2026)
+
+Autor przyjął 24.12.2026 wariant 3441-A: „Te postacie zobaczą po wejściu do gry pytanie, co z zestawu kupiły wcześniej, i dostaną zwrot za to, co zaznaczą. To na zaufanie, ale chodzi o najwytrwalszych graczy.”
+
+1. **Kto.** Tylko postacie ze znacznikiem `early` z migracji `0298_winter_refund.sql` (punkt 2 poprzedniego wpisu). Nikt inny nie zobaczy pytania.
+2. **Kiedy.** Okno otwiera się samo raz przy wejściu do gry: po nagrodzie za kolejne dni i po kalendarzu, przed prezentem od Mikołaja, także po 24 grudnia. Zamknięcie to nie odpowiedź, więc okno wraca przy następnym wejściu. Po odpowiedzi znika na zawsze.
+3. **Co pokazuje.** Trzy karty jak w kalendarzu, ale każda z samą swoją częścią na portrecie, bo te postacie mają już cały zestaw i mogą go nosić. Stuknięcie zaznacza kartę, a pod spodem stoi suma zwrotu. Część, za którą punkty już wróciły, stoi obok z napisem „Już oddane”.
+4. **Dwie odpowiedzi, zawsze jedna czynna.** „Odbierz zwrot” działa, gdy coś jest zaznaczone, a „Nic nie było kupione” (albo „Nic więcej nie było kupione”), gdy nic nie jest zaznaczone. Dzięki temu nikt nie straci zwrotu przez pomyłkę. Przed zapisem gra pyta jeszcze raz, bo odpowiedzi nie da się zmienić.
+5. **Zwrot** to pełna cena zaznaczonych części (300, 150 i 500), także kupionych z obniżką ostatniego dnia, tak samo jak w migracji.
+6. **Zapis.** Które części już oddano, wynika z `refunded.points`, bo każde połączenie części daje inną sumę. Odpowiedź dopisuje punkty postaci i do `refunded.points`, a w miejsce `early` wstawia `answered`: listę zaznaczonych części, pustą, gdy nic nie było kupione. Zapis ma warunek na `version`, więc dwie odpowiedzi naraz oddają punkty raz. Gdyby ceny w `data/winter.json` kiedyś się zmieniły, pytanie bez odpowiedzi zniknie, bo z sumy nie da się już odczytać części.
+7. **Kod:** `winterRefundQuestion` i `winterRefundAnswer` w `src/engine/winter.js`, `POST /api/winter/refund` w `src/server/winter.js`, okno w `src/client/winter-calendar.js`. **Testy:** `test/winter.test.js` i `test/winter-refund-page.test.js`.
+
+## Pełna optymalizacja, część pierwsza: serwer przy bazie i pliki w jednym (24.12.2026, od 0.8.71)
+
+Autor, 24.12.2026: „Najpierw pełna optymalizacja, bo serio się gra zacina”. Najpierw pomiar: na czystych maszynach GitHuba (`tools/smoothness.cjs`, workflow „Płynność w liczbach”) i w sumach z żywej gry (`tools/latency-census.mjs`).
+
+1. **Co mierzone telefonem było w porządku.** Ekran wielkości Galaxy S23 Ultra, procesor spowolniony cztery razy: po stuknięciu nowy ekran stoi po 25–60 ms, przewijanie trzyma 60 klatek na sekundę, arkusz stylów i `:has()` kosztują ułamki milisekund. Zacinało czekanie.
+2. **Serwer obok bazy.** Baza odpowiada ze Sztokholmu, a serwer pracował w Warszawie, przy graczu. Połowa odpowiedzi trwała ponad 270 ms, z tego 9 ms liczenia: reszta to pytania do bazy zadawane jedno po drugim, przez Bałtyk i z powrotem (ekran Gildii zadaje 17 po kolei, Arena 16). `placement` w `wrangler.jsonc` stawia serwer w Sztokholmie: morze przechodzi jedno pytanie telefonu, a nie każde pytanie serwera. Pliki strony dalej przychodzą z miejsca najbliższego graczowi. Gdy baza kiedyś zmieni miejsce, pokaże to `tools/latency-census.mjs`.
+3. **Pliki strony w jednym (3068 A).** Telefon prosił przy każdym starcie o 252 skrypty, falami. Przy wdrożeniu `tools/build-client.mjs` składa je w jeden plik, a arkusz stylów oczyszcza z opisów. Nazwy plików mają skrót treści, więc telefon trzyma je na stałe i przy kolejnym wejściu nie prosi o nic; nowa wersja ma nowe nazwy. `start.js` pilnuje, że pliki przyszły, a gdy ich jeszcze nie ma (chwila wdrożenia), wczytuje stronę ponownie. Źródła, testy i aplikacja na iPhone’a zostają przy osobnych plikach.
+4. **Pytania o start naraz.** Telefon, na którym ostatnio grała postać, pyta o treść gry i o postać od razu, obok reszty, a nie po kolei. Treść gry (482 KB) przeglądarka trzyma do następnej wersji.
+
+5. **Szansa wyprawy.** Prawie cały czas procesora serwera szedł na jedno ze stu żądań: próbne walki pod szansą porażki, dla drużyny pięciu graczy kilka tysięcy na jedno miejsce. Mapa krainy i „Twoja wyprawa” pokazują szansę tylko dla godziny, a serwer liczył wszystkie długości: teraz liczy te, o które pyta ekran (`minutes`, `lengthsTo`), z tych samych walk, więc liczby są te same. Ekran miejsca dostaje najpierw szansę dla długości na suwaku, potem resztę.
+6. **Ta sama szansa liczona raz.** Serwer pamięta próbne walki po tym, jak walczący staną do walki (`threatKey`), a nie po całej postaci: dotąd punkt doświadczenia albo praca w Profesji kogokolwiek z Przymierza kazały liczyć wszystko od nowa. Pamięta je też wspólnie dla wszystkich kopii serwera, przez dobę i dla danej wersji gry (Cache API).
+7. **Szybsza walka.** Silnik szuka cech działających na całą drużynę raz na walkę, a nie przy każdym ciosie, i nie układa słów walk, których nikt nie przeczyta (także w „Co przyniesie wyprawa”). Sprawdzone walka po walce ze starym silnikiem: pojedynki, bitwy pięciu na pięciu, wyprawy, piętra Wieży i szanse dla wszystkich 75 form są co do słowa te same.
+
+Na spowolnionym telefonie i łączu 4G (czysta maszyna GitHuba) gra wstaje teraz po 1,0 s zamiast 3,7 s, a na nowym telefonie po 1,7 s zamiast 4,1 s.
+
+## Ile dają poboczne statystyki w pojedynku (24.12.2026, po 0.8.70)
+
+Autor (24.12.2026): „Ale to nie będzie teraz tak, że wszystkim się bedzie oplacalo ładować w intelekt skoro wzmacnia umiejętności...?”. Zasada: żadna poboczna statystyka nie jest w pojedynku warta więcej niż druga statystyka klasy, a tym bardziej więcej niż główna.
+
+1. **Jak to mierzyć** (`node tools/stat-duels.mjs`). Postać z radą gry walczy z czternastoma innymi liniami swojego stopnia, najpierw wyrównanymi do niej siłą, a potem to samo z punktami przełożonymi gdzie indziej. Każdy pojedynek daje obu stronom własną szybkość, do 10% w jedną albo w drugą stronę, tak jak robi to ekwipunek. Jeden procent siły to około czterech albo pięciu wygranych więcej na sto równych walk.
+2. **Dlaczego nie pojedynek postaci z samą sobą.** Między dwiema postaciami o dokładnie tej samej szybkości decyduje włos. Truciciel, który drugiej statystyki nie ma wcale, wygrywa z takim samym Trucicielem z radą gry 82 walki na 100, a gdy ich szybkości choć trochę się różnią, po równo. Stąd wynik „Truciciel z Intelektem wygrywa 84%”. Przeciw innym formom Intelekt daje mu najmniej: piąta część punktów to 0,4% siły, a w Percepcji 3,1%. Zmiana rady na Intelekt osłabiłaby więc Truciciela.
+3. **Co było nie tak.** U późnych form Wojownika Intelekt dawał więcej niż ich druga statystyka: Nieśmiertelny, Niepowstrzymany, Pogromca Hord, Burzyciel, Tarcza Świata i Tytan (o 0,2–1,3% siły). Umiejętności to tam większość obrażeń, a Intelekt wzmacniał Wojownikowi umiejętności półtora raza mocniej niż Łucznikowi i Cieniowi (0,45 zamiast 0,3 za punkt).
+4. **Co się zmieniło.**
+   - Punkt Intelektu daje Wojownikowi 0,25 zamiast 0,45, a wszystkie jego umiejętności są same z siebie o 4% mocniejsze. Prawdziwi Wojownicy mają z ekwipunku tyle Intelektu, że wychodzi na to samo, więc nikt nie bije słabiej.
+   - Wytrzymałość daje Burzycielowi i Niepowstrzymanemu więcej pancerza i odporności na magię.
+   - Percepcja wzmacnia też umiejętności linii Truciciela oraz Pana Zwierząt i Boga Łowów, bo trucizna i przywołańcy nie korzystają z jej trafień krytycznych. Opis statystyki to mówi (`ownSkills` w `data/stat-points.json`).
+   - Rada gry i wzrost z poziomów klasy zostają, więc nikomu nie trzeba przekładać punktów.
+5. **Co wyszło.** Połowa punktów głównej statystyki przełożona w poboczną daje najwyżej 54 wygrane na 100, a wszystkie w pobocznej nie dają więcej nigdzie. Zamiana drugiej statystyki na inną niż Wola nie opłaca się w żadnej z 75 form (różnice do 0,1% to szum pomiaru).
+6. **Wola** daje Trucicielowi, Panu Zwierząt i Bogu Łowów o około 1% siły więcej niż Percepcja, a Nekromancie i Cesarzowi Nawii o pół procent (53–55 wygranych na 100). Autor wybrał, że daje każdej klasie 2 Odporności na magię (1640 D), więc zostaje. Percepcja mocna na tyle, żeby ją wyprzedzić, zrobiłaby te formy za silnymi, bo mają jej dużo z ekwipunku. Rada z Wolą zamiast Percepcji osłabiłaby Licza o 3%.
+7. **Moc** zmierzona od nowa. Liczba formy spada odtąd dopiero, gdy pomiar różni się o więcej niż jedną setną (`settled` w `tools/form-power.mjs`): tyle wynosi jego szum, a Moc gracza nie ma spadać tylko od niego.
+8. **Test** `test/stat-duels.test.js` pilnuje tego w pojedynkach: dla każdej klasy, dla jej późnych form i dla każdej linii.

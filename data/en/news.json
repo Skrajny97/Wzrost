@@ -2591,7 +2591,10 @@
     },
     "0.8.30": {
       "title": "Version 0.8.30",
-      "body": "- Your companions from the Quarters now look like their form: after each evolution they get a new bust, a new fight portrait, their own walk on expeditions and their own rider on horseback. Every form of every class has its art, for both men and women."
+      "body": "- Your companions from the Quarters now look like their form: after each evolution they get a new bust, a new fight portrait, their own walk on expeditions and their own rider on horseback. Every form of every class has its art, for both men and women.",
+      "big": {
+        "name": "New looks for Companions"
+      }
     },
     "0.8.31": {
       "title": "Version 0.8.31",
@@ -2631,7 +2634,10 @@
     },
     "0.8.40": {
       "title": "Version 0.8.40",
-      "body": "- Evolution tree: a new button in the Evolution tab and at the top of the character creation screen. Pick a class and a look to see its three paths with every form and the class level it comes at. Tap a form to see its look, trait and skills.\n- First forms have women's names too, e.g. Huntress and Priestess.\n- The Guild Beast has three times as much HP. Beasts already out stay as they were; the stronger ones come from Monday.\n- Settings: the players' wiki button is gone.\n- Conquest: one copy of the territories for each started group of 7 guilds with at least 3 active members (6 so far)."
+      "body": "- Evolution tree: a new button in the Evolution tab and at the top of the character creation screen. Pick a class and a look to see its three paths with every form and the class level it comes at. Tap a form to see its look, trait and skills.\n- First forms have women's names too, e.g. Huntress and Priestess.\n- The Guild Beast has three times as much HP. Beasts already out stay as they were; the stronger ones come from Monday.\n- Settings: the players' wiki button is gone.\n- Conquest: one copy of the territories for each started group of 7 guilds with at least 3 active members (6 so far).",
+      "big": {
+        "name": "The Evolution tree"
+      }
     },
     "0.8.41": {
       "title": "Version 0.8.41",
@@ -2643,7 +2649,145 @@
     },
     "0.8.43": {
       "title": "Version 0.8.43",
-      "body": "- The System Shop has a “Limited” tab at the very top. It gathers everything you can buy only until some day, with the date on each item. The winter set (the Hoarfrost frame, the Generous Feast background and the Snowstorm aura) is there until 24 December, and the Reindeer and the winter outfits until 31 December.\n- You can take up to three familiars at a time on an exploration. Separately you pick which one stands on your portrait, or none. You choose them in the System Shop, in the Pets tab.\n- The portraits of all classes, evolutions and outfits have better skin tones. Shadows are in the colour of the skin, and eyes, brows and beards stay as drawn.\n- The Hermit's Hut now has squares. In the Space of Growth you buy a Scroll of Oblivion and change your evolution; in the Space of Time you find Time Points and the new Time Chamber.\n- The Time Chamber takes the account binding off an item. Put it in one of its three places, and once its time is up you can sell it on the Marketplace, give it in a Trade or put it in the Guild Chest again.\n- The rarer the item, the longer it lies in the Chamber: common 6 hours, rare 12, unique 18, epic 24, legendary 48, mythic 96 and divine 168. Each Time Point cuts this short by a minute. An item taken out sooner stays bound.\n- The price of the Hermit's Time Points now depends on your character's level: about 170 gold each at level 10, about 3,000 at level 150 (as before) and about 8,000 at level 300. You can still buy 30 a day.\n- By the title of the Chat there is an FAQ button with answers to common questions. You can send a link to a question in the chat.\n- The System Shop has a new mount: the Stag with tall antlers, for 1,000 System Points.\n- The dot by Conquest no longer lights while your guild holds all the lands it can. It lights when a chest is waiting or there is a land to win again.\n- A new request in your guild now lights a yellow dot for the other members. It goes out once you open Requests.\n- Names of characters, accounts and Guilds that break the rules of the game now have to be changed. The game asks for a new one when you enter, free of charge.\n- The descriptions in the Professions, the Greenhouse and the Guild Trials now match how the game works."
+      "body": "- The System Shop has a “Limited” tab at the very top. It gathers everything you can buy only until some day, with the date on each item. The winter set (the Hoarfrost frame, the Generous Feast background and the Snowstorm aura) is there until 24 December, and the Reindeer and the winter outfits until 31 December.\n- You can take up to three familiars at a time on an exploration. Separately you pick which one stands on your portrait, or none. You choose them in the System Shop, in the Pets tab.\n- The portraits of all classes, evolutions and outfits have better skin tones. Shadows are in the colour of the skin, and eyes, brows and beards stay as drawn.\n- The Hermit's Hut now has squares. In the Space of Growth you buy a Scroll of Oblivion and change your evolution; in the Space of Time you find Time Points and the new Time Chamber.\n- The Time Chamber takes the account binding off an item. Put it in one of its three places, and once its time is up you can sell it on the Marketplace, give it in a Trade or put it in the Guild Chest again.\n- The rarer the item, the longer it lies in the Chamber: common 6 hours, rare 12, unique 18, epic 24, legendary 48, mythic 96 and divine 168. Each Time Point cuts this short by a minute. An item taken out sooner stays bound.\n- The price of the Hermit's Time Points now depends on your character's level: about 170 gold each at level 10, about 3,000 at level 150 (as before) and about 8,000 at level 300. You can still buy 30 a day.\n- By the title of the Chat there is an FAQ button with answers to common questions. You can send a link to a question in the chat.\n- The System Shop has a new mount: the Stag with tall antlers, for 1,000 System Points.\n- The dot by Conquest no longer lights while your guild holds all the lands it can. It lights when a chest is waiting or there is a land to win again.\n- A new request in your guild now lights a yellow dot for the other members. It goes out once you open Requests.\n- Names of characters, accounts and Guilds that break the rules of the game now have to be changed. The game asks for a new one when you enter, free of charge.\n- The descriptions in the Professions, the Greenhouse and the Guild Trials now match how the game works.",
+      "big": {
+        "name": "The Hermit's Time Chamber"
+      }
+    },
+    "0.8.44": {
+      "title": "Version 0.8.44",
+      "body": "- Conquest: the defenders of another guild's territory now have HP bars. Each attack is a fight as in the Arena, and what you knock off stays off for the next members of your guild. The territory changes hands once all three have fallen.\n- Conquest: when a territory has more copies on the map than the number of guilds calls for, the extra copy disappears once it is back with the System. Taking it from another guild no longer extends its time, and the territory's card says so before you attack.\n- The game stutters less: on most screens your phone has several times less to do, and nothing looks different.\n- From 8 January 2027 the point of the Terms on names changes: characters, accounts and Guilds may not have names that are vulgar, offensive or refer to criminal ideologies.\n- From 28 December to 3 January the Week of the New Year is on: a 5% better chance of an item in the loot. The Week of Gody will not come twice in a row any more."
+    },
+    "0.8.45": {
+      "title": "Version 0.8.45",
+      "body": "- The new Expedition Gate! From Monday to Saturday a different boss stands there each day, and once your guild has defeated all six, Nemesis comes on Sunday. A boss you have not beaten waits for you beside the next one. Chests already won stay.\n- 42 new skill icons. Summoning a bear finally shows a bear, not a mirror.\n- New “Reduced animations” in Settings: no falling snow, and no sparks or trails of others in your party. When the game slows down on your device, it will suggest them itself.\n- “Report a bug” now also says how smoothly the game ran. You see it before you send it.",
+      "big": {
+        "name": "The new Expedition Gate",
+        "question": "How do you like the new Expedition Gate?"
+      }
+    },
+    "0.8.46": {
+      "title": "Version 0.8.46",
+      "body": "- Explorations now fit on one screen: the place, an exploration under way, a land and the report. The squares under the picture open the rest, such as Options, Loot or the Bestiary.\n- From level 201 on, the land moves behind your walking characters. Until now there was only black.\n- Once the narrator introduces the Quick Hunt, he takes you straight to where you find it.\n- Expedition Gate: the boss's bar shows its HP in numbers, and after an attack you see the blow and the bar drop. “Attacks” shows how much damage each person dealt.\n- Before you put on an item that is not bound to your account, the game asks if you are sure.",
+      "big": {
+        "name": "New exploration screens",
+        "question": "How do you like the new exploration screens?"
+      }
+    },
+    "0.8.47": {
+      "title": "Version 0.8.47",
+      "body": "- An item made in the Workshop gives back at most 60% of the parts it took when taken apart, also after upgrades."
+    },
+    "0.8.48": {
+      "title": "Version 0.8.48",
+      "body": "- “Loot” before an exploration is fixed: its window could stand empty when you took potions. The forecast now counts them as the threat does.\n- A Guild announcement can have up to 5000 characters and keeps its lines and spaces. A long one opens with “Show all”.\n- On narrow phones the names of the squares before an exploration fit their frames.\n- 23 skills of the second forms have sounds of their own, and four others are easier to hear on a phone."
+    },
+    "0.8.49": {
+      "title": "Version 0.8.49",
+      "body": "- Herbalism and Fishing: you gather and catch every kind you choose for the whole of the work. The more kinds you choose, the more you bring back.\n- Alchemy: Jagna's recipes now open with your Alchemy level alone. Instead, Jagna gives you her own potions as a gift, 3 at Trusted and 3 at Friend. If you already have that standing, they are waiting in her cottage.\n- The Brotherhoods now help in every profession. The Herbalists add crops, the Smiths add minerals and speed up Jewelcrafting, and the Hunters add fish and speed up Cooking.\n- Jewelcrafting from level 100: a growing chance not to use up the stone, up to 10% at level 200.\n- Emerald, Sapphire, Ruby and Diamond, and the jewellery made from them, now open at the same levels as in Crafting: 30, 50, 80 and 120. The stones and jewellery you have stay yours, and work already begun finishes as before.\n- The Encyclopedia has a new Pantry tab: fish, crops and dishes, with six chests. What you have in your Pantry counts at once.\n- The Guild Trials have five new trials: minerals, jewellery, fish, crops and dishes. Zbylut the innkeeper now also accepts fish, crops and dishes as gifts.\n- The Week of the Pike brings more fish, and the Week of the Harvest Feast and Mokosh's care bring more crops too.\n- Potions with a fish or a crop sell for more, and herbs, fish and crops of levels 65 and 90 are gathered faster.\n- The System Avatar's work now gives your character half of the Character XP, not a quarter. The profession progress is whole, as before.\n- You no longer have to take materials out of the Account Chest. Professions, the Anvil, the Forge, the Enchantress, the Tannery and building in the Camp reach for them on their own when a character runs short. Free, for every character from level 20.\n- The game shows how much you have in all and how much of it lies in the Account Chest. The character's own goods go first, and when you call a work off, its ingredients come back to that character.\n- On the Marketplace you can now sell for “Buy now” only, with no bidding, and sell herbs, potions, materials and other stacks by the piece too.\n- Filter Marketplace items by level: “For my level” in one tap, or a range of your own. You can also sort them from the highest or the lowest level.",
+      "big": {
+        "name": "New at the Marketplace"
+      }
+    },
+    "0.8.50": {
+      "title": "Version 0.8.50",
+      "body": "- Two new stones, stronger than a Diamond: Perun's Stone (+40%) from Mining level 140 and the Vyraj Stone (+45%) from level 170. Set them in your items, in your Core and in your companions' gear.\n- An item taken apart now always gives parts of its own rarity: a legendary one gives legendary parts. When a stroke of luck raised its rarity, you get 1 part for every 8 that went into it, and a small item has a chance of one.\n- Jewellery taken apart has a 50% chance to give a gemstone of its rarity. Made in the Gem Workshop, it gives back ore and 1 part.\n- At level 25 the narrator now also tells you about catching fish, tending a field and cooking. If you are past that point, you will find the line in the Tutorials.\n- Seven more skills have sounds of their own, among them the bear, the ent, the wolf and the ball of lightning.\n- “Collect all” on the Marketplace and selling many items at once are fixed. With a very large number of things they ended in an error."
+    },
+    "0.8.51": {
+      "title": "Version 0.8.51",
+      "body": "- Settings now have “Exploration view”. Basic fits on one screen, and Alternative is the previous view, with everything at once, one part under another."
+    },
+    "0.8.52": {
+      "title": "Version 0.8.52",
+      "body": "- The System Shop has a new mount: the Dragon, for 1,500 System Points. It flies, beats its wings and now and then breathes fire.\n- “What's new?” has a new look: the bigger changes stand apart, and you can rate them with a thumb up or down. You will see the result once you vote.\n- Under every bigger change you can leave a comment and read what others think. The chat's rules hold there, from level 5.\n- Open “What's new?” with the scroll in the top bar or the scroll icon by the title of the Chat.",
+      "big": {"name": "Rate the changes in the game"}
+    },
+    "0.8.53": {
+      "title": "Version 0.8.53",
+      "body": "- The Marketplace anew: four squares (Buy, Sell, My offers, Merchants), and items in a list with the name, the level, the time left and how much your Power would grow.\n- “For you” shows offers better than what you or your companions wear.\n- You can buy herbs, materials and other goods by the piece from several sellers at once, the cheapest first. What you buy goes straight into your bag.\n- When you put something up, you see what similar things sold for in the last 30 days, and “Put up again” puts goods up once more with one tap.",
+      "big": {"name": "The Marketplace anew"}
+    },
+    "0.8.54": {
+      "title": "Version 0.8.54",
+      "body": "- Chests at the Expedition Gate, in the Guild Trials and the Fame Chest now open with an animation. Tap the screen to skip it.\n- Everything a chest held shows in one window.\n- iPhone and Safari: the Dragon runs more reliably, also with several of them in a party."
+    },
+    "0.8.55": {
+      "title": "Version 0.8.55",
+      "body": "- The Marketplace shows Power only in the simplified mode. Without it, each item shows what it would change against what you wear."
+    },
+    "0.8.56": {
+      "title": "Version 0.8.56",
+      "body": "- Marketplace: “Buy” now has “Auctions”, everything you can bid on in one list, the soonest to end first. Beside it, “All items” from every slot at once.\n- You can now choose the rarity and the Tier right above the list of items.\n- On a computer, rows of tabs and filters that a mouse could not scroll now stand in several lines.\n- The Beast Chest and the Conquest chests now open the same way as the chests of the Expedition Gate. We also fixed the second chest opened in a row: with only a few things inside, it opened without its animation."
+    },
+    "0.8.57": {
+      "title": "Version 0.8.57",
+      "body": "- In the Professions you can now set up several orders one after another. When the first one ends, the next one starts by itself, even while you sleep.\n- Your character and each Avatar have a queue of their own for 3 orders, counting the one under way. For System Points you can extend all the queues at once to 5 orders, and then to 8.\n- You can queue the setting of stones too, also in what you or your companions wear.\n- In the Professions tab you see at a glance who is working, how long it will take and what comes next.\n- “Collect all” claims every finished order at once, with one mini-game.\n- The Fame Chest of tier V now has a golden look of its own.",
+      "big": {"name": "A queue of orders in the Professions"}
+    },
+    "0.8.58": {
+      "title": "Version 0.8.58",
+      "body": "- You can now apply to a guild yourself. In the Community, in the Guild part, you will find guilds looking for members. Tap “Apply” and, if you like, add a few words.\n- You can have 3 applications at a time, and each waits 7 days for an answer. You can also open a guild's card from the Ranking and from a character's card.\n- Leaders and deputies: applications wait in the Council Hall, under Members. There you can also set the lowest level your guild takes, or turn applications off.\n- The threat before an exploration now tells your chance of defeat if you run into an elite or a champion. The number may be much higher than before, but explorations are just as hard as yesterday.\n- New steps of the threat: low up to 5%, moderate up to 20%, high up to 50%, and very high above that. Beside it you will see the chance of defeat with “Avoid elites and champions”.\n- Do you hold a wanted poster for the place? The threat counts the wanted one too. “Avoid” does not avoid them.\n- The Professions queue shows again how much of each ingredient you have, how much you will use and how many finished pieces you already have.\n- “Worth enchanting” at the Enchantress now marks the affix that really gives you the least. Before, it could advise changing your best one.\n- “Arrow of Fate” now also works on the wanted one from a poster.",
+      "big": {
+        "name": "Applying to a guild"
+      }
+    },
+    "0.8.59": {
+      "title": "Version 0.8.59",
+      "body": "- The holidays in the System Shop: on 24 December the frame Hoarfrost, the background Generous Feast and the aura Snowstorm cost 50% less. It is their last day on sale.\n- From 24 to 31 December the Reindeer and the winter outfits cost 20% less.\n- The new Reduced tab in the System Shop shows everything that is cheaper right now. You will see it from 24 December, beside Limited."
+    },
+    "0.8.60": {
+      "title": "Version 0.8.60",
+      "body": "- The System Shop has a Slavic collection. It stays for good, so there is no hurry.\n- Five outfits of the old gods, one for each class: Svarog's Armour for the Warrior, Devana's Garb for the Archer, Veles's Robe for the Mage, Dazhbog's Vestments for the Cleric and Marzanna's Cloak for the Shadow. Each comes for a man and a woman, on the portrait, walking and riding, in every skin tone.\n- Two mounts from old tales: the shaggy Turoń with bells and ribbons, and the black, horned Fiend.\n- Three familiars: Domowik walks beside you with a small lantern, Rusalka floats by your shoulder, and Strzyga prowls on her long arms.\n- For the portrait: the Temple Posts frame with ambers and the Grove of Idols background. For the road: the Fern Flower aura and trail.\n- The shine on the Gold Frame and other frames no longer leaves a pale smear.\n- Every Friday five items of the System Shop's standing offer cost 20% less, each from a different section. We choose the ones you buy least often. You will find them in “Reduced”, on that day only, until midnight.\n- You can now set the Professions queue at most 15 hours ahead, 18 with 5 orders and 24 with 8. This is an idea from your comments. Longer queues set before stay as they are.\n- The wanted poster has its strip with the creature's picture on the Exploration screen again.\n- In the Marketplace each kind of gear has a fixed picture for your class, also where you wear nothing.",
+      "big": {
+        "name": "The Slavic collection"
+      }
+    },
+    "0.8.61": {
+      "title": "Version 0.8.61",
+      "body": "- If you bought extra places in the Professions queue by 22 December, you can give them back and recover all the System Points, because after your purchase we changed how many hours ahead you can set the queue. The “Give back the places you bought” button is in the queue, under the orders, until the end of 30 December. The orders already waiting stay in the queue until they are done.\n- On a phone the screen of a place in Exploration needs less scrolling, also when the place has a long name."
+    },
+    "0.8.62": {
+      "title": "Version 0.8.62",
+      "body": "- Once you have collected every creature card at the top level, cards keep coming: extra copies, which you can sell on the Marketplace, trade or keep. They come from packs, explorations, the Labyrinth, Professions, the Guild and matches with the residents of the Settlement. Effect cards work the same way, separately from creature cards.\n- A pack of cards now always has three cards. Szczęsny also sells packs when your collection is complete, and you can always open a pack you find.\n- A card you sell or give away does not drop more often because of it."
+    },
+    "0.8.63": {
+      "title": "Version 0.8.63",
+      "body": "- Mounts now walk far more smoothly: the Pony, the Riding Horse, the Steed, the European Bison, the Reindeer, the Stag and the companions' horses. They look the same as before, and each has a gait of its own.\n- The pictures in the game are now a third smaller and look exactly the same. On a weaker connection they load faster.\n- On iPhone, the screen now stays where you left it when you come back to the game, instead of jumping to the top.\n- The backpack now says how many materials wait in the queue of the Disassembly Table and how many goods lie in the Account Chest. Tap the line to go there.\n- Expedition Gate: when a boss falls, every guild member gets the same chest, even without an attack. This goes for the chests already waiting for you too. Whoever opened half a chest before will find its other half at the Gate: gold and materials.\n- The Expedition Gate's new bosses are stronger. They fall only when most of the guild's active members attack them.\n- A companion's “Dismiss” button is now easier to tell from sending them out, and one dismissed by mistake can be called back in the Quarters for 7 days, free of charge. Those who left this week are waiting there too.\n- An Encyclopedia tab with a chest waiting now glows gold. The field shows new plots at once, also those unlocked while your crops grow.\n- In the Core, every Artifact, in the Core Cache and in a socket, now shows how high its values were drawn.\n- A longer build queue and a longer order queue are now sold in one place, in the System Shop under Expansions, and the Guild page has the usual “Back” button."
+    },
+    "0.8.64": {
+      "title": "Version 0.8.64",
+      "body": "- Your statistics are up to you now. Your class gives two main ones, and every character level gives 14 points to spend as you like. That is why every character spends all its points anew: with sliders, or by class with one tap. The game asks for it when no exploration is under way, and the rest waits until then. Nobody has fewer points than before.\n- Every statistic of your class gives something now. Wisdom strengthens blows, healing and shields, Perception your critical hits, and Endurance and Will also give some HP. Statistics outside your class are only a small extra.\n- From level 50 two thirds of a blow come from the statistic and one third from the weapon.\n- For two weeks the Enchantress changes affixes of statistics outside your class for free, each once.\n- On the Stats screen you can turn on “Spend points automatically”: after every level they go out by class on their own.\n- All classes and forms have new numbers. In the same gear the classes now win 44 to 56% of their duels, before 25 to 71%. Almost every form clearly beats its previous one. The new numbers of the skills are on their cards.\n- The Archer and the Shadow land critical hits more often and harder, but their plain blow is weaker. The Warrior, the Mage and the Cleric seldom land critical hits and, but for the Gladiator's line, seldom dodge. In return they withstand more.\n- The Saint, the Archangel and the Seraph have stronger plain blows and weaker skills that deal damage.",
+      "big": {
+        "name": "Statistics and class balance anew"
+      }
+    },
+    "0.8.65": {
+      "title": "Version 0.8.65",
+      "body": "- Mounts no longer fall to pieces right after the game is updated.\n- Underlined words all over the game have become buttons, and players' names and items in reports now stand on small plates. They work as before.\n- The Sabre-Toothed Tiger now walks smoothly too, and its paws bend as they did before.\n- The “Add to favourites” button on an item's card is easier to see. A favourite item never goes to the Disassembly Table or the scrap dealer."
+    },
+    "0.8.66": {
+      "title": "Version 0.8.66",
+      "body": "- Mounts no longer flicker or lose their heads for a moment on iPhones and slower phones.\n- Arena: the leagues now cover fewer levels, so you compete for your place with characters of a similar level. Teams and Cards have their own leagues too, and every league has its own podium and rewards.\n- In Teams and Cards your rivals are now of a level similar to yours too, as in the duels.\n- A level gained during the week no longer moves you to another league.\n- The steps for adding the game to an iPhone’s home screen now use the same words as the phone."
+    },
+    "0.8.67": {
+      "title": "Version 0.8.67",
+      "body": "- An exploration left open on the screen for a long time no longer slows the game down.\n- Snow and mounts are now drawn together, so your phone and computer have less work to do during an exploration.\n- In “Buy” on the Marketplace, the number of offers on a square now matches what you see after tapping it, and it refreshes when you come back to the game.\n- The Marketplace no longer gets stuck on “Loading the Marketplace…” when you go back before a purchase is confirmed.\n- Expedition Gate: if you are the only one playing in your guild, new bosses have less HP, so you can defeat them with your three attacks a day.\n- The backpack window in the Time Chamber can now also be closed with the X button.\n- The oldest characters now also get the window with a free points reset after an evolution."
+    },
+    "0.8.68": {
+      "title": "Version 0.8.68",
+      "body": "- The threat and the chance of defeat on the exploration screen are now worked out two to three times faster, with the same result as before.\n- New bosses of the Expedition Gate have about a quarter more HP, so more people from your guild get the chance to attack them. A boss already standing keeps its HP. In guilds where at most three people play, it stays about as it was."
+    },
+    "0.8.69": {
+      "title": "Version 0.8.69",
+      "body": "- Every statistic now gives something to every class, and what and how much depends on the class. The main statistic of a class, such as the Warrior's Strength, strengthens both blows and skills the most. To the other classes Strength adds a little to their plain blows, Intellect a little to their skills, and Wisdom to their potions and to the HP that comes back after a fight. Tap a statistic to see what it gives your character.\n- Your character level itself gives every class the same HP, and a point of Vitality gives the Warrior the most. Every evolution gives clearly more HP at once, and its card says exactly how much.\n- All classes and forms have new numbers. Every way of evolution is better at something and worse at something else, from its first form to the last. You will see where it shines and where it struggles on the evolution's card, on the evolution tree and on the Stats screen.\n- Arena duels are shorter and almost always end with one side beaten. The judge decides only a few of them now.\n- Healing is smaller but more frequent. No skill gives back more than about a third of your HP at once any more, but the Cleric's prayers work every few moves instead of once a fight.\n- “Spend by class” splits the points the same way in every class: four of ten into the main statistic, four into Vitality and two into the class's second statistic. If your points followed the old advice, the game has already moved them to the new one. Every character above level 20 also gets a Scroll of Oblivion, so you can spend your points anew for free whenever you like.\n- In the simplified mode Power now counts your form's skills and trait too, so it tells much better who will win. That is why the number has changed, and it clearly rises with every evolution.\n- The cards of skills and traits show exactly what happens in a fight.\n- After a fight won on an exploration a Cleric recovers a share of the missing HP, larger with every point of Wisdom, but no longer all of it.\n- Expedition Gate: from next week the bosses are more varied. Every week brings two spirits or demons, and besides them a beast, a reptile or water creature, a creature of stone, and an insect, a spider or a bird. There are new ones among them too, such as the Wyrm, the Werewolf, Bayun the Cat and the Bastion.\n- The statistics have icons of their own, and one sentence above them says what the green mark means.\n- In the simplified mode “Details” stay open until you fold them.\n- On a computer the resources in the top bar no longer open a window. The full number shows under the mouse.\n- You can now change a confirmed e-mail address in Settings. A link comes to the new address, and until you open it, your account keeps the current one."
+    },
+    "0.8.70": {
+      "title": "Version 0.8.70",
+      "body": "- Generous Feast: if you bought part of the winter set for System Points and then opened all 24 windows, you get back as many System Points as you paid. If you opened the last window before this version, you have been given the points back at once for the pieces that were surely bought before.\n- Labyrinth: next to “Go on automatically” there is the button “What first?”. Choose the rooms you care about, for example elites first, then treasures. The party will take the path with the most of them and avoid dangerous fights as long as there is another way.\n- The descriptions of the statistics now say plainly that the main statistic strengthens blows and skills the most, while Strength and Intellect of the other classes only add a little to them."
+    },
+    "0.8.71": {
+      "title": "Version 0.8.71",
+      "body": "- The game starts several times faster, above all when you come back to it on the same phone.\n- After a tap you wait less for the game to answer. You will feel it most in the Guild, in the Arena and in the Settlement.\n- The chance of defeat and “What the exploration brings” are counted faster, with your allies' echoes too. The numbers are the same as before.\n- Statistics: the Warrior's skills are now stronger by themselves, and Intellect strengthens them less than before. Perception also strengthens the skills of the Poisoner and its later forms, the Lord of Beasts and the God of the Hunt, and Endurance protects the Ravager and the Unstoppable better.\n- Guild Chest: when you put things in or take them out, a slider sets how many.\n- Jewelcrafting: the button of each stone shows the rarity it gives. The start button in Jewelcrafting and in Crafting says which rarity you will get too.\n- Generous Feast: if you opened the last window of the calendar before version 0.8.70, you will be asked which pieces of the winter set you had bought earlier, and you will get your System Points back for the ones you mark.\n- The FAQ now answers the question about the rarity of items from Crafting and Jewelcrafting."
     }
   }
 }

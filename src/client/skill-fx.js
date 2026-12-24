@@ -518,7 +518,7 @@ Object.assign(SKILL_LOOKS['shadow-strike'], { ambush: true, stance: 'unit--vanis
 // over the whole formation, every foe it reaches burning and raked by
 // molten cleaves (Spustoszenie); its heart pounding, the blood of its
 // wounds drawn back and the beast inside it roaring, its card burning
-// crimson while the frenzy lasts (Ostatni szał).
+// crimson while the frenzy lasts (Szał bestii).
 Object.assign(SKILL_LOOKS.devastation, { crescent: false, lavaflood: true });
 Object.assign(SKILL_LOOKS['last-frenzy'], { bloodrage: true, stance: 'unit--frenzy' });
 // The Czempion Bogów: three spins each blessed by a shaft of light, swords
@@ -9605,7 +9605,7 @@ export function skillEffects(kit) {
       rimGlow(entry.card, look.color, 500);
       return;
     }
-    // (The fifth forms: the Ostatni szał burns out in smoke and embers; the
+    // (The fifth forms: the Szał bestii burns out in smoke and embers; the
     // calm of the Oko burzy leaves the Syn Peruna's card.)
     if (look.bloodrage) {
       const art = artOf(entry.card);
@@ -12496,7 +12496,7 @@ export function skillEffects(kit) {
     await wait(end + 160);
   }
 
-  // The Ostatni szał's beast: a horned head roaring, of shadow and embers.
+  // The Szał bestii's beast: a horned head roaring, of shadow and embers.
   const BEAST_SHADE =
     '<svg viewBox="-50 -52 100 100" aria-hidden="true">' +
     '<g fill="#2a0b07" stroke="#ff6a2a" stroke-width="1.8" stroke-linejoin="round">' +
@@ -12507,7 +12507,7 @@ export function skillEffects(kit) {
     '<path d="M-13 7C-9 23 9 23 13 7C7 11 -7 11 -13 7Z" fill="#ff5a1f" stroke="#2a0b07" stroke-width="1.2"/>' +
     '<path d="M-10 8L-8 15L-6 9Z M10 8L8 15L6 9Z M-3 20L0 15L3 20Z" fill="#fff1c9"/></svg>';
 
-  // The Ostatni szał: the Niepowstrzymany's blood boils over: its heart
+  // The Szał bestii: the Niepowstrzymany's blood boils over: its heart
   // pounds three times, each beat harder, the blood of its wounds is drawn
   // back into it, then the shade of the beast inside it rises over its card
   // and roars: waves of the roar roll out, red and black, the arena
@@ -15733,7 +15733,7 @@ export function skillEffects(kit) {
         else if (look.prism && event.kind === 'summon') await Promise.all([summonCreature(event, look), prismForm(event)]);
         else if (look.ancient && event.kind === 'summon') await Promise.all([summonCreature(event, look), ancientOak(event, look.color)]);
         else if (look.arrival && event.kind === 'summon') await (HUNT_CALLS.has(look.arrival) ? huntCall(event, look) : summonCreature(event, look));
-        // The fifth forms' stances: the Ostatni szał, the Triumf.
+        // The fifth forms' stances: the Szał bestii, the Triumf.
         else if (look.bloodrage) await lastFrenzy(event.actor, look.color);
         else if (look.triumph) await triumph(event.actor, look.color);
         // The fifth forms: the Księga losu's pages round the party.

@@ -124,6 +124,12 @@
       "linkMinutes": 30,
       "channel": "losowani",
       "timePointForms": ["Punkt Czasu", "Punkty Czasu", "Punktów Czasu"],
+      "rules": [
+        "Na Discordzie gry jest codzienne losowanie. Udział jest za darmo: raz dziennie kliknij „Biorę udział” pod wiadomością bota.",
+        "O {hour} czasu polskiego System losuje spośród wszystkich, którzy kliknęli, jednego zwycięzcę: za wygraną zgarnia {daily} Punktów Czasu. W niedzielę losuje też {weekly} Punktów Czasu, a każdy dzień udziału w tygodniu to jeden los.",
+        "Nagroda trafia do postaci, którą grasz na koncie połączonym z Discordem.",
+        "Apple nie jest sponsorem tych losowań i nie ma z nimi nic wspólnego."
+      ],
       "texts": {
         "post": "🎲 **Codzienne losowanie**\nZa wygraną zgarniesz **{points}** w Insight. Kliknij „Biorę udział”, a System wylosuje zwycięzcę o {time} ({relative}).\nNagroda trafi do postaci, którą grasz na swoim koncie. Za pierwszym razem połączysz jeszcze konto Discord z kontem w grze.",
         "weekly": "🏆 W niedzielę losujemy też **{points}**: każdy dzień udziału w tygodniu to jeden los.",

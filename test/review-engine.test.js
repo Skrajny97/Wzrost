@@ -331,9 +331,12 @@ describe('findings', () => {
     for (const [evolutionId, skillId] of [['assassin', 'execution'], ['kingslayer', 'beheading']]) {
       const skill = content.skillsById[skillId];
       const level = topLevel(skill, content);
-      const card = skillView(skill, level, content).effect;
-      const shown = Number(/razem (\d+)%/.exec(card)[1]);
       const { character, equipped } = fighter(evolutionId, { [skillId]: level }, 120, 150);
+      // As the server shows it (characters.js): since 22.12.2026 Percepcja
+      // strengthens the critical hits, so the card takes the character's own.
+      const values = engine.combatValues(character, equipped, content);
+      const card = skillView(skill, level, content, values.mana, values.wisdomForce, 1 + values.critPower).effect;
+      const shown = Number(/razem (\d+)%/.exec(card)[1]);
       const multiplier = extraValues(character, equipped, content).crit.multiplier;
       const dealt = Math.round(skillParams(skill, level, content).power * multiplier * 100);
       if (Math.abs(shown - dealt) > 1) wrong.push(`${skill.name}: the card says ${shown}%, the fight deals ${dealt}% (×${multiplier})`);
@@ -435,12 +438,12 @@ describe('findings: the stats screen', () => {
     await (await db()).prepare(`UPDATE characters SET level = 110, class_level = 120, evolution = 'druid', skills = '{"ent-summon":10,"bear-summon":10}'`).run();
     const { combat } = (await call('GET', '/api/character', { cookie })).data.character;
     // What playerCombatant gives for one class level more, the stats left as
-    // they are (perClassLevelOf): 4 HP, and 5 mana before Moc puszczy's
+    // they are (perClassLevelOf): 6 HP, and 5 mana before Moc puszczy's
     // +25% of the whole (so at least 5 on the screen).
     const character = { classId: 'mage', level: 110, classLevel: 120, points: {}, evolution: 'druid', skills: {} };
     const at = (classLevel) => engine.perClassLevelOf({ ...character, classLevel }, content);
     const added = (key) => Math.round(at(121)[key] * 121 - at(120)[key] * 120);
-    assert.deepEqual([added('hp'), added('mana')], [4, 5]);
+    assert.deepEqual([added('hp'), added('mana')], [6, 5]);
     assert.equal(combat.perClassLevel.hp, added('hp'), `the screen says +${combat.perClassLevel.hp} HP and +${combat.perClassLevel.mana} mana with each class level`);
     assert.ok(combat.perClassLevel.mana >= added('mana'), `the screen says +${combat.perClassLevel.mana} mana with each class level`);
   });

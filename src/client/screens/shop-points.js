@@ -21,13 +21,15 @@
 // bought in the app. The app never shows the other way, nor names it.
 
 import { fill, h, icon } from '../dom.js';
-import { dateTimeFormat, formatMoney, formatNumber } from '../format.js';
+import { formatMoney, formatNumber, purchaseLine } from '../format.js';
 import { t } from '../i18n.js';
 import { SYSTEM_POINTS_ICON } from '../icons.js';
 import { buyInPlay, forgetPlayOrder, keepPlayOrder, playBilling, playOrder, playPrices, settlePlayPurchases, webPurchaseHere } from '../play-billing.js';
+import { inIosApp } from '../native-app.js';
 import { systemPoints } from '../quests.js';
 import { call, state } from '../state.js';
 import { confirmAction, pageHeading, toast, withButton } from '../ui.js';
+import { mountShopPointsApp } from './shop-points-app.js';
 
 // The order the player went to pay, kept for the way back from the gateway's
 // page (in this tab only).
@@ -83,6 +85,7 @@ const DAY = 24 * 60 * 60 * 1000;
 const quarterDate = (ms) => new Intl.DateTimeFormat('pl-PL', { timeZone: 'Europe/Warsaw', day: 'numeric', month: '2-digit', year: 'numeric' }).format(new Date(ms));
 
 export function mountShopPoints(container) {
+  if (inIosApp()) return mountShopPointsApp(container);
   let shop = null;
   let off = false;
   let chosen = null;
@@ -201,7 +204,7 @@ export function mountShopPoints(container) {
       'div',
       { class: 'card points-waiting', role: 'status' },
       h('p', { class: 'points-waiting-title', text: t('Czekamy na potwierdzenie płatności') }),
-      h('p', { class: 'muted', text: t('{points} za {price}. Punkty pojawią się tu same, zwykle w kilka sekund po zapłacie.', { points: systemPoints(purchase.points), price: formatMoney(purchase.price, purchase.currency) }) }),
+      h('p', { class: 'muted', text: purchase.price !== null ? t('{points} za {price}. Punkty pojawią się tu same, zwykle w kilka sekund po zapłacie.', { points: systemPoints(purchase.points), price: formatMoney(purchase.price, purchase.currency) }) : t('{points}. Pojawią się tu same, zwykle w kilka sekund po zapłacie.', { points: systemPoints(purchase.points) }) }),
       // An order left unpaid on the gateway's page closed by the player, so
       // it holds no limit (Google Play's are closed as its window closes).
       purchase.provider !== 'google-play' &&
@@ -401,7 +404,8 @@ export function mountShopPoints(container) {
         { class: 'points-history-list' },
         shop.purchases.map((purchase) => {
           const status = STATUS[purchase.status] ?? { text: purchase.status, kind: '' };
-          const returnable = purchase.status === 'paid' && purchase.paidAt && Date.now() - purchase.paidAt <= shop.withdrawalDays * DAY;
+          // One bought in the iPhone app is Apple's to give back.
+          const returnable = purchase.provider !== 'app-store' && purchase.status === 'paid' && purchase.paidAt && Date.now() - purchase.paidAt <= shop.withdrawalDays * DAY;
           return h(
             'li',
             { class: 'card points-history-row' },
@@ -409,7 +413,7 @@ export function mountShopPoints(container) {
               'div',
               { class: 'points-history-text' },
               h('strong', { text: systemPoints(purchase.points) }),
-              h('span', { class: 'muted', text: `${formatMoney(purchase.price, purchase.currency)} · ${dateTimeFormat.format(new Date(purchase.paidAt ?? purchase.createdAt))}` }),
+              h('span', { class: 'muted', text: purchaseLine(purchase) }),
             ),
             h('span', { class: `chip ${status.kind}`.trim(), text: t(status.text) }),
             returnable &&

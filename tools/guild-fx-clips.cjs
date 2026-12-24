@@ -26,11 +26,10 @@
 //   conquest-echo        a duel with an echo of the Kuźnia's defenders won:
 //                        the echo broken, then the last one and the Kuźnia
 //                        taken
-//   conquest-chest       a chest of a hold opened
 // The snow of December, the edge tabs and the chat's bubble are hidden, and
 // the Oblężenie's tutorial counts as seen, so nothing opens over the clips.
 //
-//   NODE_PATH=$(npm root -g) node tools/guild-fx-clips.cjs [base URL] [folder] [--only siege-order,conquest-chest] [--frames folder] [--keep]
+//   NODE_PATH=$(npm root -g) node tools/guild-fx-clips.cjs [base URL] [folder] [--only siege-order,conquest-echo] [--frames folder] [--keep]
 // Against a dev server from the repo folder whose local D1 it uses, as
 // tools/siege-clips.cjs. --keep leaves each clip's browser frames in the
 // frames' folder (a temporary one by default) for a look.
@@ -559,28 +558,6 @@ const CLIPS = {
         await page.waitForTimeout(400);
         await tap(page, '#sheet .conquest-back-sheet');
         await page.waitForTimeout(2300);
-        rec.cut();
-      }
-    },
-  },
-  // "Odbierz" on a chest held 24 hours, a new one laid before each round:
-  // of a Kopalnia (gems and ores, several pieces), a Puszcza (wood and
-  // herbs) and a Skarbiec (gold alone).
-  'conquest-chest': {
-    page: CONQUEST_PAGE,
-    ready: '.conquest-map',
-    conquest: 0.62,
-    async play(page, rec) {
-      for (let round = 0; round < 3; round += 1) {
-        if (round > 0) {
-          sql(chestSql(Date.now(), ['mine', 'forest', 'treasury'][round]));
-          await reload(page, '.conquest-map');
-        }
-        await scrollTo(page, '.conquest-chests', { at: 330 });
-        rec.keep();
-        await page.waitForTimeout(600);
-        await tap(page, '.conquest-chest .button--system');
-        await page.waitForTimeout(2600);
         rec.cut();
       }
     },

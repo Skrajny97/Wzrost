@@ -99,6 +99,13 @@ export function guildLandsCard() {
 const bannerOf = (landId) => state.landBanners?.[landId] ?? null;
 const ownBanner = (banner) => Boolean(banner && state.character?.guildTag && banner.tag === state.character.guildTag);
 
+// The same tag alone, under a land's square of the condensed screens
+// (explore-compact.js), or null.
+export function bannerTag(landId) {
+  const banner = bannerOf(landId);
+  return banner && h('span', { class: `ex-land-tag${ownBanner(banner) ? ' ex-land-tag--own' : ''}`, title: banner.name, text: `[${banner.tag}]` });
+}
+
 // The banner's tag on a land's card, for every player: the guild's in a
 // small flag, lit when it is the character's own guild's.
 export function bannerChip(landId) {

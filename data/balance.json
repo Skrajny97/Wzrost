@@ -5,7 +5,7 @@
     "scalingMax": 2.5,
     "armorPerEndurance": 3,
     "armorAffixWeight": 2,
-    "magicResistPerStat": { "will": 2 },
+   
     "dodgePerDexterity": 3,
     "dodgeCap": 0.3,
     "dexPierce": 0.75,
@@ -13,6 +13,7 @@
     "spellPower": 1.5,
     "critPerPerception": 2,
     "critCap": 0.5,
+    "critCurve": { "cap": 1, "slow": 2 },
     "critMultiplier": 1.5,
     "reflectCap": 0.75,
     "healDanger": 0.25,
@@ -27,11 +28,12 @@
     "targetWeights": { "front": 50, "middle": 30, "back": 20 },
     "unarmed": { "attackName": "Cios pięścią", "damageFactor": 0.5, "variance": 0.3 },
     "statDamage": {
-      "$comment": "Broń daje mniej, statystyka główna więcej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”; autor: „Chodzi o to by broń mniej dawała, czyli obniżyć jej wpływ na obrażenia względem głównych statystyk a nie jakieś poziomy”). Baza ciosu postaci (gracza, gracza Drużyny, obrońcy Areny i wojen gildii, najemnika) to (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy z data/classes.json (obrażenia za punkt statystyki, którą bije broń, także liczonej za inną, jak Zręczność Nekromanty za Intelekt; u formy z własnym statDamage w evolutions.json razy jej część). Potem, jak dotąd, razy mnożnik ze statystyki 1 + 2,5 × P / (P + K), a u form, których broń bije słabiej (weaponDamage w evolutions.json), razy ich część. Najmniejszy i największy cios zachowują swój stosunek. Część rośnie prosto od 0 na fromLevel do share na fullLevel, więc do 25. poziomu postaci cios jest jak dawniej (początek gry bez zmian). Pięści (postać bez broni), towarzysze, podgląd umiejętności w panelu autora i stwory bez zmian.",
-      "share": 0.5,
-      "fromLevel": 25,
+      "$comment": "Broń daje mniej, statystyka główna więcej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”; autor: „Chodzi o to by broń mniej dawała, czyli obniżyć jej wpływ na obrażenia względem głównych statystyk a nie jakieś poziomy”). Baza ciosu postaci (gracza, gracza Drużyny, obrońcy Areny i wojen gildii, najemnika) to (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy z data/classes.json (obrażenia za punkt statystyki, którą bije broń, także liczonej za inną, jak Zręczność Nekromanty za Intelekt; u formy z własnym statDamage w evolutions.json razy jej część). Potem, jak dotąd, razy mnożnik ze statystyki 1 + 2,5 × P / (P + K), a u form, których broń bije słabiej (weaponDamage w evolutions.json), razy ich część. Najmniejszy i największy cios zachowują swój stosunek. Część rośnie prosto od 0 na fromLevel (1. poziom, do 23.12.2026 25.) do share na fullLevel. Pięści (postać bez broni) biją statystyką broni klasy, bez tej części. Podgląd umiejętności w panelu autora i stwory bez zmian.",
+      "share": 0.667,
+      "fromLevel": 1,
       "fullLevel": 50
     },
+    "summonThrough": 1,
     "soloShare": {
       "$comment": "Leczenie razi (1487 B) i Ciosy leczą (1489 B) Kleryka obok innych walczących (DECISIONS.md, „Leczenie razi i Ciosy leczą z towarzyszami i z echami”, 4.12.2026). W pojedynkę działają w pełni, obok samych towarzyszy z Kwater w tej części, a obok echa innego gracza (przymierze, Wieża Przymierzy) w tej. Autor: „Albo niech razi w mniejszym stopniu z towarzyszami a z echami graczy w jeszcze mniejszym po prostu”.",
       "companions": 0.5,
@@ -39,10 +41,17 @@
     }
   },
   "character": {
-    "hpBase": 30,
+    "hpBase": 75,
     "hpPerVitality": 5,
-    "manaBase": 20,
-    "manaPerWisdom": 5
+    "manaBase": 20
+  },
+  "statRule": {
+    "$comment": "Co dają statystyki (DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.69, 23.12.2026)”). Każdy poziom postaci daje pointsPerLevel punktów do rozdania, a poziom klasy dwie główne statystyki klasy (growth w classes.json i evolutions.json). Co i ile daje punkt każdej statystyki, mówi tabela klasy (statGives w classes.json; forma może ją zmienić u siebie, w evolutions.json; nazwy efektów i to, jak się liczą: src/engine/stat-gives.js). Każdy poziom daje każdej klasie tyle samo HP: levelHp. Po każdej ewolucji poziom daje evolutionHp razy tyle, tak samo u wszystkich: pierwsza liczba działa zaraz po ewolucji, więc nową formę od razu widać po HP, a z każdym poziomem klasy rośnie równo do drugiej, którą ma ostatni poziom przed następną ewolucją. Forma mnoży jeszcze HP z poziomu i z punktów przez własne hp (evolutions.json). Własna szybkość klas bez Zręczności (ownSpeed) i mana klas bez Mądrości (levelMana) rosną prosto od zera na 1. poziomie do całości na fullLevel. companionLevelHp: jaką część HP z poziomu ma towarzysz każdej klasy.",
+    "pointsPerLevel": 14,
+    "fullLevel": 50,
+    "levelHp": 31,
+    "evolutionHp": [[1.12, 1.16], [1.27, 1.38], [1.51, 1.66], [1.82, 1.91], [2.1, 2.16]],
+    "companionLevelHp": { "warrior": 0.45, "archer": 0.3, "mage": 0.3, "cleric": 0.3, "shadow": 0.3 }
   },
   "skills": {
     "unlockClassLevel": 10,
@@ -191,6 +200,7 @@
   "crafting": {
     "$comment": "Stół rozbiórki (src/engine/crafting.js). Zlecenie trwa: części × craftMinutes rzadkości (rarities.json) × minutesFactor / tempo stołu (1 + 0,1 za poziom). minutesFactor 0,05 od 24.11.2026: rozbiórka i przeróbka 20 razy szybsze na każdym poziomie stołu, a kolejka mieści 30 zleceń zamiast 10. Gracz: 8 epickich przedmiotów na stole 10. poziomu rozbiera się 30 h. Autor: „zmienię czas trwania i zwiększę kolejkę” (najpierw 4 razy szybciej), a potem: „Stół rozbiórki jeszcze przyspiesz od nowego poziomu który ustaliłeś tak z 5 razy”. Np. 8 epickich przedmiotów na ok. 220. poziomie (po 24 części) na stole 10. poziomu: przedtem ok. 32 h, teraz ok. 1,6 h. Zlecenia złożone wcześniej kończą się o swojej godzinie.",
     "salvageBase": 2,
+    "luckyParts": 8,
     "salvageLevelStep": 10,
     "minutesFactor": 0.05,
     "queueLimit": 30,
@@ -297,7 +307,7 @@
   },
   "cultivation": { "xpFactor": 0.667, "minutes": { "min": 10, "step": 10, "max": 480 }, "firstLevelMinutes": 240, "lastLevelMinutes": 1200, "levelRoundMinutes": 5, "maxLevel": 100, "levelBonus": 0.01, "meditationBonus": 0.5 },
   "parties": { "size": 3, "xpCost": 0, "classSpread": 30, "highClassSpread": { "above": 100, "spread": 50 } },
-  "companions": { "classLevelCurve": [[100, 1.4], [330, 1.4], [390, 1]] },
+  "companions": { "classLevelCurve": [[100, 1.4], [330, 1.4], [390, 1]], "recall": { "days": 7, "most": 4 } },
   "journal": { "reports": 50, "towerReports": 50, "portalReports": 40 },
   "challenge": {
     "fromLevel": 10,
@@ -307,6 +317,6 @@
     "hard": { "damage": 1.5, "hp": 1.5, "xp": 0.5, "gold": 0.5 },
     "hell": { "damage": 3, "hp": 3, "xp": 1.25, "gold": 1.25, "drop": 0.5 }
   },
-  "sideStats": { "strengthHp": 1, "intellectResist": 4, "per": 50, "step": 0.01, "cap": 0.1 },
+  "sideStats": { "per": 50, "step": 0.01, "cap": 0.1 },
   "potionWisdom": { "per": 20, "step": 0.01, "cap": 0.5 }
 }

@@ -100,3 +100,70 @@ export function chestTakes(rows, characterId, count) {
   }
   return { takes, foreign };
 }
+
+// --- Goods at hand ---------------------------------------------------------
+//
+// What a work, an upgrade or a build uses up counts the Skrzynia Konta's
+// goods as at hand (a player's idea, through the author, 22.12.2026:
+// „Sprawić żeby materiały do craftu znajdujące się w skrzyni konta były
+// dostępne do użytku dla wszystkich postaci bez wyciągania ich”; the author:
+// „zrób żeby to było domyślnie dostępne za darmo”): the character's own go
+// first, and only what they lack comes from the chest.
+
+/** @typedef {{ kind: string, ids: string[], count: number }} Want Pieces of a kind of goods to use up: `count` in all, of any of the goods in `ids` (one good, or a rarity's materials). */
+/** @typedef {ChestRow & { kind: string, good: string }} StoredRow A row of the chest with the good it holds. */
+
+// Goods of a kind by id, `{ comfrey: 12 }`, as wants, none for the counts
+// that are no whole number of pieces.
+/**
+ * @param {string} kind
+ * @param {Record<string, number> | null | undefined} counts
+ * @returns {Want[]}
+ */
+export const wantsOf = (kind, counts) =>
+  Object.entries(counts ?? {})
+    .filter(([, count]) => Number.isSafeInteger(count) && count > 0)
+    .map(([id, count]) => ({ kind, ids: [id], count }));
+
+// The wants the character's own goods do not cover, each with the pieces it
+// lacks. `held` gives the character's pieces of a good.
+/**
+ * @param {Want[]} wants
+ * @param {(kind: string, id: string) => number} held
+ * @returns {Want[]}
+ */
+export const lackingWants = (wants, held) =>
+  wants.map((want) => ({ ...want, count: want.count - want.ids.reduce((sum, id) => sum + held(want.kind, id), 0) })).filter((want) => want.count > 0);
+
+// What the chest gives of the pieces `lacking`, from its `rows` of those
+// goods (the oldest first): as many as it has of each, the character's own
+// first (chestTakes). `takes`: the pieces out of each row, and `taken`, the
+// goods they come to, by kind and id.
+/**
+ * @param {Want[]} lacking
+ * @param {StoredRow[]} rows
+ * @param {number} characterId
+ * @returns {{ takes: ChestTake[], taken: Record<string, Record<string, number>> }}
+ */
+export function chestGives(lacking, rows, characterId) {
+  /** @type {ChestTake[]} */
+  const takes = [];
+  /** @type {Record<string, Record<string, number>>} */
+  const taken = {};
+  for (const want of lacking) {
+    let left = want.count;
+    for (const id of want.ids) {
+      const stored = rows.filter((row) => row.kind === want.kind && row.good === id);
+      const count = Math.min(
+        left,
+        stored.reduce((sum, row) => sum + row.count, 0),
+      );
+      const plan = count > 0 ? chestTakes(stored, characterId, count) : null;
+      if (!plan) continue;
+      takes.push(...plan.takes);
+      taken[want.kind] = { ...taken[want.kind], [id]: count };
+      left -= count;
+    }
+  }
+  return { takes, taken };
+}

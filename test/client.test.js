@@ -309,6 +309,10 @@ test('every sprite on the list has its file at its size, and every class has its
       data('professions').workshop.scroll.id,
       data('professions').workshop.steadyScroll.id,
       'oblivion-scroll',
+      // The chests in the niches of the Brama Wypraw and in its gateway
+      // (guild-gate.js).
+      'gate-chest',
+      'gate-nemesis-chest',
       'fir-branch',
       data('orbs').art,
       'rally-horn',
@@ -360,12 +364,16 @@ test('every sprite on the list has its file at its size, and every class has its
       ...data('community').sections.map((section) => `community-${section.id}`),
       ...[...data('professions').professions.map((profession) => profession.id), 'avatar'].map((id) => `professions-${id}`),
       ...['fights', 'teams', 'cards', 'table'].map((id) => `arena-${id}`),
+      // The Targowisko's four (market-screens.js, 3173).
+      ...['buy', 'sell', 'mine', 'merchants'].map((id) => `market-${id}`),
       // The Świat's two squares with the Bractwa module (#366, 1797).
       ...(data('settlement').brotherhoodsModule?.glade ? ['world-settlement', 'world-brotherhoods'] : []),
       // The Pustelnik's two spaces and their four services (hermit.js, #548).
       ...['growth', 'time', 'scroll', 'evolution', 'time-points', 'chamber'].map((id) => `hermit-${id}`),
     ],
     hermit: ['chamber-room'],
+    // The Brama Wypraw's scene, lit and at dusk (guild-gate.js).
+    gate: ['scene', 'dusk'],
   };
   // The riders drawn in the large box (walk.rider.large in
   // data/animations.json: a cloak or a bow reaching out) are of its size.
@@ -382,6 +390,10 @@ test('every sprite on the list has its file at its size, and every class has its
       else assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, `${box.width}x${box.height}`, file);
     }
   }
+  // And the other way: every good of the professions has its picture. One
+  // without it would show a line icon in the game, and nothing else says so
+  // (3046 B, 22.12.2026).
+  for (const kind of ['herbs', 'potions', 'minerals', 'fish', 'crops', 'dishes']) assert.deepEqual(known[kind].filter((id) => !SPRITES[kind].ids.includes(id)), [], `${kind}: in data/, with no picture`);
   assert.deepEqual(data('classes').map((cls) => cls.id).filter((id) => !classArtIds.includes(id)), []);
   // Every class has its portraits with all the skin tones.
   assert.deepEqual(
@@ -458,20 +470,41 @@ test('every block of styles.css is closed', () => {
 });
 
 // The Walka scene's riding (scenes.js ride): each mount's trot is a row of
-// frames with the saddle's place in each, and the rider follows it with the
-// keyframes for that many frames.
-test("every mount's trot has its sheet, a saddle in each frame and the rider's steps", () => {
+// frames with the saddle's place in each, which the rider follows.
+test("every mount's trot has its sheet and a saddle in each frame", () => {
   const walk = JSON.parse(readFileSync(new URL('../data/animations.json', import.meta.url), 'utf8')).walk;
-  const css = readFileSync(join(CLIENT, 'styles.css'), 'utf8');
   for (const [id, trot] of Object.entries(walk.mounts)) {
-    const path = join(CLIENT, trot.file);
-    assert.ok(existsSync(path), `${id}: no ${trot.file}`);
-    const png = readFileSync(path);
-    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [trot.width * trot.frames, trot.height], `${id}: the sheet is not ${trot.frames} frames of ${trot.width} × ${trot.height}`);
+    const sized = (file) => {
+      const path = join(CLIENT, file);
+      assert.ok(existsSync(path), `${id}: no ${file}`);
+      const png = readFileSync(path);
+      return [png.readUInt32BE(16), png.readUInt32BE(20)];
+    };
+    if (trot.file) assert.deepEqual(sized(trot.file), [trot.width * trot.frames, trot.height], `${id}: the sheet is not ${trot.frames} frames of ${trot.width} × ${trot.height}`);
+    // A long flight in layers (flight.js), each with its place in every frame.
+    for (const { file, width, height, columns, frames, order, at } of trot.layers ?? []) {
+      assert.deepEqual(sized(file), [width * columns, height * Math.ceil(frames / columns)], `${id}: ${file} is not ${frames} pictures of ${width} × ${height}`);
+      assert.equal(at.length, trot.frames, `${id}: ${file} has no place in some frame`);
+      if (order) assert.ok(order.length === trot.frames && order.every((which) => which < frames), `${id}: ${file} has no picture in some frame`);
+    }
     assert.equal(trot.seats.length, trot.frames, `${id}: a saddle for each frame`);
-    const steps = css.match(new RegExp(`@keyframes ride-${trot.frames} \\{([^@]*)`))?.[1] ?? '';
-    for (let i = 0; i < trot.frames; i++) assert.match(steps, new RegExp(`var\\(--rx${i}\\), var\\(--ry${i}\\)`), `${id}: ride-${trot.frames} has no step ${i}`);
+    // One in the air has its shadow on the path, under all the rest and unlit.
+    if (trot.flies) assert.ok(trot.layers[0].unlit, `${id}: no shadow under it`);
   }
+});
+
+// A phone shows a picture from its own store for a day before it asks for the
+// new one (_headers), so a sheet drawn anew at the same address was cut by the
+// new numbers: the horses of 0.8.64 stood in pieces at the first look after
+// the release. A sheet's address has its frames and their size, in every
+// place that shows one.
+test("a sheet's address changes with its frames and their size", async () => {
+  const { sheetUrl } = await import('../src/client/scenes.js');
+  const horse = { frames: 24, width: 139, height: 119 };
+  assert.equal(sheetUrl('art/scenes/mounts/horse.png', horse), '/art/scenes/mounts/horse.png?24x139x119');
+  for (const changed of [{ frames: 8 }, { width: 126 }, { height: 108 }]) assert.notEqual(sheetUrl('a.png', { ...horse, ...changed }), sheetUrl('a.png', horse));
+  const source = readFileSync(join(CLIENT, 'scenes.js'), 'utf8');
+  assert.doesNotMatch(source, /`\/\$\{(sheet\.file|trot\.file|layer\.file|one)\}`/, 'a sheet shown at its bare address (sheetUrl)');
 });
 
 // Every rider is drawn at its own scale (walk.rider.scales, scenes.js ride),
@@ -630,6 +663,10 @@ test("the places of the narrator's lines of 6.11.2026 are marked on their screen
     [['screens', 'guild.js'], 'guild-tabs'],
     [['guild-seat.js'], 'guild-seat-building'],
     [['guild-beast.js'], 'guild-beast'],
+    // The Brama's week of bosses (GUILD_GATE, 22.12.2026).
+    [['guild-gate.js'], 'guild-gate-week'],
+    // Orders one after another in the Profesje (3144 A, 22.12.2026).
+    [['screens', 'professions.js'], 'professions-queue'],
     [['guild-trials.js'], 'guild-trials-board'],
     [['guild-requests.js'], 'guild-requests'],
     [['guild-exchange.js'], 'guild-exchange'],
@@ -748,7 +785,7 @@ test('the new account form asks for 16 or over and links the terms and the priva
   const app = readFileSync(join(CLIENT, 'app.js'), 'utf8');
   assert.match(app, /adult: data\.adult === 'on'/);
   assert.match(app, /legalLinks\(\)/);
-  for (const page of ['regulamin', 'terms', 'prywatnosc', 'privacy', 'usun-konto', 'delete-account', 'zakupy', 'purchases']) assert.ok(existsSync(join(CLIENT, `${page}.html`)), page);
+  for (const page of ['regulamin', 'terms', 'prywatnosc', 'privacy', 'usun-konto', 'delete-account', 'zakupy', 'purchases', 'pomoc', 'support']) assert.ok(existsSync(join(CLIENT, `${page}.html`)), page);
 });
 
 // The English of what shows outside the game (0.2.2): the offline page, the
@@ -1037,4 +1074,19 @@ test("a rival's hero used up reads the same at the Arena's Karty and at a live t
   const said = [...duel.matchAll(/t\('(Bohater rywala: \{skill\} \([^)]*\))'/g)].map((found) => found[1]);
   assert.deepEqual(said, [polish]);
   assert.equal(data('en/strings.json')[polish], english);
+});
+
+// No underlined links inside the game (the author, 23.12.2026: „wszędzie z
+// takich hiperlinków trzeba zrezygnować i dać ładne przyciski”): a small
+// button (.quiet-button), a row with a chevron (wayRow in ui.js) or a name on
+// its plate (.name-button, .chat-name). Underlined stay the addresses that
+// the author and the players write, and one phrase he asked to underline.
+test('nothing in the game looks like an underlined link but the written addresses', () => {
+  const styles = readFileSync(join(CLIENT, 'styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...styles.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => [selector.trim().replace(/\s+/g, ' '), body]);
+  const underlined = rules.filter(([, body]) => /text-decoration(-line)?:[^;]*underline|border-bottom:[^;]*(dashed|dotted) currentColor/.test(body)).map(([selector]) => selector);
+  assert.deepEqual(underlined, ['.chat-link, .news-link', '.text-stress']);
+  // A link with no class of its own is a legal page's, in a sentence.
+  const bare = files.filter((file) => /h\('a', \{ href: ['`]/.test(readFileSync(file, 'utf8'))).map((file) => relative(CLIENT, file));
+  assert.deepEqual(bare.sort(), ['screens/shop-points-app.js', 'screens/shop-points.js']);
 });

@@ -317,7 +317,7 @@
     "texts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["intro", "starterOffer", "starterTaken", "rules", "win", "loss", "draw", "drop", "lower", "guild", "trial", "packName", "packDrop", "packGuild", "packTrial", "pack", "redraw", "live", "collection", "goods"],
+      "required": ["intro", "starterOffer", "starterTaken", "rules", "withoutStakes", "win", "loss", "draw", "drop", "lower", "guild", "trial", "packName", "packDrop", "packGuild", "packTrial", "pack", "redraw", "live", "collection", "goods"],
       "properties": {
         "intro": { "type": "string", "minLength": 1 },
         "goods": {
@@ -394,7 +394,7 @@
         "pack": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["offer", "opened", "odds", "relation", "noDiscount", "openedFound", "found"],
+          "required": ["offer", "opened", "odds", "relation", "noDiscount", "openedFound", "found", "complete", "extra"],
           "properties": {
             "offer": { "type": "string", "minLength": 1 },
             "opened": { "type": "string", "minLength": 1 },
@@ -402,14 +402,16 @@
             "relation": { "type": "string", "minLength": 1 },
             "noDiscount": { "type": "string", "minLength": 1 },
             "openedFound": { "type": "string", "minLength": 1 },
-            "found": { "type": "string", "minLength": 1 }
+            "found": { "type": "string", "minLength": 1 },
+            "complete": { "type": "string", "minLength": 1 },
+            "extra": { "type": "string", "minLength": 1 }
           }
         },
         "live": {
           "type": "object",
           "additionalProperties": false,
           "description": "Słowa partii na żywo (901 B, src/client/card-duel.js): {…} wypełnia gra, [a|b] to forma dla kobiety i dla mężczyzny.",
-          "required": ["challengeTitle", "online", "staked", "free", "limits", "lowLevel", "rules", "sent", "incomingTitle", "incoming", "incomingStake", "incomingFree", "incomingGold", "accepted", "declined", "expired", "withdrawn", "waiting", "tableStaked", "tableFree", "dividerStaked", "dividerFree", "lead", "answer", "theirLead", "theirAnswer", "missedMe", "missedFoe", "yourMove", "ends"],
+          "required": ["challengeTitle", "online", "staked", "free", "limits", "lowLevel", "rules", "sent", "incomingTitle", "incoming", "incomingStake", "incomingFree", "noStakes", "incomingGold", "accepted", "declined", "expired", "withdrawn", "waiting", "tableStaked", "tableFree", "dividerStaked", "dividerFree", "lead", "answer", "theirLead", "theirAnswer", "missedMe", "missedFoe", "yourMove", "ends"],
           "patternProperties": { "^(?!ends$)[a-zA-Z]+$": { "type": "string", "minLength": 1 } },
           "properties": {
             "ends": {
@@ -425,6 +427,7 @@
           }
         },
         "rules": { "$ref": "#/definitions/texts" },
+        "withoutStakes": { "description": "Zasady w miejsce tych o partiach o stawkę, w aplikacji na iPhone’a bez gier losowych Salonu (src/server/parlour.js).", "allOf": [{ "$ref": "#/definitions/texts" }] },
         "win": { "$ref": "#/definitions/texts" },
         "loss": { "$ref": "#/definitions/texts" },
         "draw": { "$ref": "#/definitions/texts" },
@@ -440,7 +443,7 @@
           "type": "object",
           "additionalProperties": false,
           "description": "Słowa rubryki „Karty” w Encyklopedii i premii za kolekcję (src/engine/card-collection.js).",
-          "required": ["summary", "note", "unknown", "land", "kinds", "meta", "type", "level", "copies", "copiesTop", "places", "chance", "bonusNow", "bonusNext", "bonusTop", "bonusRule", "report"],
+          "required": ["summary", "note", "unknown", "land", "kinds", "meta", "type", "level", "copies", "copiesTop", "copiesExtra", "places", "chance", "bonusNow", "bonusNext", "bonusTop", "bonusRule", "report"],
           "properties": {
             "kinds": {
               "type": "object",
@@ -461,6 +464,7 @@
             "level": { "$ref": "#/definitions/texts" },
             "copies": { "$ref": "#/definitions/texts" },
             "copiesTop": { "$ref": "#/definitions/texts" },
+            "copiesExtra": { "$ref": "#/definitions/texts" },
             "places": { "$ref": "#/definitions/texts" },
             "chance": { "$ref": "#/definitions/texts" },
             "bonusRule": { "$ref": "#/definitions/texts" },

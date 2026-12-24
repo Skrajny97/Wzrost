@@ -77,8 +77,8 @@ const titleOf = (item) => {
 // „Skrzynia Konta, Skrzynia Gildii wszędzie”): a lot of one fish, crop or
 // dish, kept in a row of its own as an item is, its `data` naming the
 // goods ({ goods: { kind: 'pantry', key, count } }) instead of an item's.
-// A lot goes in and comes out whole, for all or for one member, by the
-// item's rules; it takes no place in the bag, and a place of the chest as
+// A lot goes in for all or for one member, by the item's rules, and comes
+// out whole or as many pieces as asked for (24.12.2026), the rest left; it takes no place in the bag, and a place of the chest as
 // an item does. The page's language names it.
 const GOODS = { pantry: 'pantry' };
 const goodsOf = (data) => data?.goods ?? null;
@@ -332,11 +332,12 @@ export async function getGuildChestPower(context) {
   return json(itemPowers(player, item));
 }
 
-// POST /api/guild/chest/take { id }: an item of the guild's chest into the
+// POST /api/guild/chest/take { id, count }: an item of the guild's chest into the
 // bag, while the bag has a place: one for all, one for this character, or
 // one it put in itself (taken back as it was; to any other it comes as
 // from a trade). The batch holds only while the character is as read and
 // in the guild, and the item still in the chest and still its to take.
+// `count`: how many pieces of a lot of goods, all of them without it.
 export async function takeFromGuildChest(context) {
   const { session, player, guild, db } = await member(context);
   const { row } = player;
@@ -356,7 +357,12 @@ export async function takeFromGuildChest(context) {
   if (stored.for_member === null && stored.put_by !== row.id && noviceIn(guild, now)) throw new ApiError(403, 'novice', filled(errors().novice, { date: noviceDay(guild.probationUntil) }));
   const item = JSON.parse(stored.data);
   const goods = goodsOf(item);
-  if (goods) return takeGoods(db, session, player, guild, stored, goods, now);
+  if (goods) {
+    const count = body.count ?? goods.count;
+    if (!Number.isInteger(count) || count < 1) throw new ApiError(400, 'invalid_count', 'Wybierz co najmniej 1 sztukę.');
+    if (count > goods.count) throw changed();
+    return takeGoods(db, session, player, guild, stored, goods, count, now);
+  }
   if (bagPlaces(player) >= bagCapacityOf(player, now)) throw new ApiError(409, 'bag_full', errors().bagFull);
   await guarded(
     db,
@@ -393,9 +399,12 @@ export async function takeFromGuildChest(context) {
 
 // A lot of the Spiżarnia's goods out of the chest, into the character's
 // Spiżarnia (no bag place needed), by the same rules and assertion as an
-// item's take (takeFromGuildChest checked who may take it).
-async function takeGoods(db, session, player, guild, stored, goods, now) {
+// item's take (takeFromGuildChest checked who may take it): `count` of its
+// pieces, the rest left in its place, only while the lot holds as many as it
+// was read with, so two takes at once never give a piece twice.
+async function takeGoods(db, session, player, guild, stored, goods, count, now) {
   const { row } = player;
+  const taken = { ...goods, count };
   const column = GOODS[goods.kind];
   await guarded(
     db,
@@ -404,17 +413,19 @@ async function takeGoods(db, session, player, guild, stored, goods, now) {
       assertion(
         db,
         `EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?)
-         AND EXISTS (SELECT 1 FROM guild_chest c WHERE c.id = ? AND c.guild_id = ? AND (c.put_by = ? OR ${FOR_MEMBER} = ?
+         AND EXISTS (SELECT 1 FROM guild_chest c WHERE c.id = ? AND c.guild_id = ? AND json_extract(c.data, '$.goods.count') = ? AND (c.put_by = ? OR ${FOR_MEMBER} = ?
            OR (${FOR_MEMBER} IS NULL AND NOT EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND role = 'member' AND probation_until > ?))))`,
-        [row.id, guild.id, stored.id, guild.id, row.id, row.id, row.id, now],
+        [row.id, guild.id, stored.id, guild.id, goods.count, row.id, row.id, row.id, now],
       ),
       db
-        .prepare("INSERT INTO guild_chest_log (guild_id, kind, name, for_name, data, created_at) SELECT guild_id, 'take', ?, NULL, data, ? FROM guild_chest WHERE id = ? AND guild_id = ?")
-        .bind(row.name, now, stored.id, guild.id),
+        .prepare("INSERT INTO guild_chest_log (guild_id, kind, name, for_name, data, created_at) VALUES (?, 'take', ?, NULL, ?, ?)")
+        .bind(guild.id, row.name, JSON.stringify({ goods: taken }), now),
       db
         .prepare(`UPDATE characters SET ${column} = json_set(COALESCE(${column}, '{}'), ?, COALESCE(json_extract(${column}, ?), 0) + ?), version = version + 1 WHERE id = ?`)
-        .bind(jsonPath(goods.key), jsonPath(goods.key), goods.count, row.id),
-      db.prepare('DELETE FROM guild_chest WHERE id = ? AND guild_id = ?').bind(stored.id, guild.id),
+        .bind(jsonPath(goods.key), jsonPath(goods.key), count, row.id),
+      count === goods.count
+        ? db.prepare('DELETE FROM guild_chest WHERE id = ? AND guild_id = ?').bind(stored.id, guild.id)
+        : db.prepare("UPDATE guild_chest SET data = json_set(data, '$.goods.count', ?) WHERE id = ? AND guild_id = ?").bind(goods.count - count, stored.id, guild.id),
       logKept(db, guild.id),
     ],
     async () => {
@@ -423,7 +434,7 @@ async function takeGoods(db, session, player, guild, stored, goods, now) {
     },
   );
   const after = await loadPlayer(db, session.userId);
-  return answer(db, after, guild, now, { character: characterView(after, now), text: filled(words().takeDone, { item: goodsTitle(goods) }) });
+  return answer(db, after, guild, now, { character: characterView(after, now), text: filled(words().takeDone, { item: goodsTitle(taken) }) });
 }
 
 // POST /api/guild/chest/put-goods { kind: 'pantry', key, count, forId }: a

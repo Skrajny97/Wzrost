@@ -8,14 +8,17 @@
 // in the page's language (t(), i18n.js).
 
 import { areaArt } from '../area-art.js';
-import { landArt, materialSprite, monsterSprite, trophySprite } from '../art.js';
+import { landArt, materialSprite, monsterSprite } from '../art.js';
+// [Bractwa]
+import { trophySprite } from '../art.js';
+// [/Bractwa]
 import { bonusList } from '../bonuses.js';
 import { kindsLine, kindsText } from '../damage-kinds.js';
 import { keptSupplies, suppliesSent, supplyPickers } from '../hunt-supplies.js';
-import { newsCard } from '../hunt-news.js';
+import { lastNews, newsCard } from '../hunt-news.js';
 import { leaveView as leaveHistoryView, openView as openHistoryView, openViews as openHistoryViews, swapView } from '../history.js';
-import { fill, h, icon, setTimer } from '../dom.js';
-import { countOf, dateTimeFormat, formatCountdown, formatMinutes, formatNumber, timeFormat } from '../format.js';
+import { fill, growBar, h, icon, setTimer } from '../dom.js';
+import { countOf, dateTimeFormat, formatCompact, formatCountdown, formatMinutes, formatNumber, timeFormat } from '../format.js';
 import { language, t } from '../i18n.js';
 import { preloadReportMusic } from '../music.js';
 import { systemPoints } from '../quests.js';
@@ -50,22 +53,24 @@ import {
   trackQuestsOn,
   trackUnknownOn,
 } from '../state.js';
+import { pointsTripLine } from '../stat-points.js';
 import { playSound } from '../sound.js';
 import { skipControl, timePoints } from '../time.js';
 import { formatWait, stableNote, stableWait } from '../stable.js';
-import { confirmAction, lockLabel, openSheet, systemPanel, toast, withButton } from '../ui.js';
+import { afterSheet, closeSheet, confirmAction, lockLabel, openSheet, pageHeading, systemPanel, toast, withButton } from '../ui.js';
 import { simpleMode } from '../power.js';
 import { openEvent } from '../event.js';
 import { copyShort, partyCopies, partyEchoes, setOutTrip } from './party.js';
 import { doingText } from '../party-doing.js';
 import { huntManyButton, huntOnce, huntsRunning } from '../quick-hunts.js';
-import { combatHeading } from '../combat-modes.js';
+import { COMBAT_HUB, combatHeading, combatHubOn } from '../combat-modes.js';
 import { weekLine } from '../weeks.js';
 import { omenLines } from '../andrzejki.js';
-import { bannerChip, bannerLine } from '../guild-lands.js';
-import { signCard, signChip, signChipText, signedArea } from '../day-signs.js';
+import { bannerChip, bannerLine, bannerTag } from '../guild-lands.js';
+import { signBrief, signCard, signChip, signChipText, signedArea } from '../day-signs.js';
 import { yieldBox } from '../hunt-yield.js';
 import { cultivationBusy } from '../cultivation.js';
+import { compactPages, drawer, finishedPage, landScene, line, placePage, placeScene, runningPage, split, square, squares } from '../explore-compact.js';
 
 // Shown through t(), as the page loads its English after this module.
 const THREAT_NAMES = { low: 'niskie', moderate: 'umiarkowane', high: 'wysokie', 'very-high': 'bardzo wysokie' };
@@ -145,11 +150,15 @@ function askLand(land, ask) {
 }
 
 // The highest of `places` (lowest first) whose threat at `minutes` is low
-// or moderate: { place, rating }, or null.
+// or moderate and where the explorations without the elite and the champion,
+// which are most of them, are seldom lost (THREAT_LIMITS and
+// RECOMMENDED_BELOW in the engine): { place, rating, safe }, or null.
 function highestSafe(places, answers, minutes) {
   for (let index = places.length - 1; index >= 0; index -= 1) {
-    const rating = keptRating(answers[places[index].id], minutes);
-    if (rating === 'low' || rating === 'moderate') return { place: places[index], rating };
+    const answer = answers[places[index].id];
+    const rating = keptRating(answer, minutes);
+    const seldom = (answer?.faintAvoiding?.[minutes] ?? 0) < (state.content.recommendedBelow ?? 0.1);
+    if ((rating === 'low' || rating === 'moderate') && seldom) return { place: places[index], rating, safe: true };
   }
   return null;
 }
@@ -230,6 +239,8 @@ const buildKey = (character) =>
     Object.values(character.equipment),
     character.skills,
     character.companionsKey ?? null,
+    // A wanted poster taken, given back or fulfilled (22.12.2026).
+    character.wanted ?? null,
   ]);
 
 // Names in a sentence: "A", "A i B", "A, B i C".
@@ -302,11 +313,13 @@ function elementLine(label, kind, entries) {
 // Odporność na magię as takes that back from a foe of their level (1689 A),
 // so the share is of what a spell does to a foe without any: as before at
 // the creature's level, more far below it, less far above.
-function dangersSheet(place, land = false) {
+function dangersSheet(place, land = false, lead = null) {
   const met = new Set(state.character.met ?? []);
+  // [Bractwa]
   // The creatures whose trophies the character has (#343): beside each its
   // trophy, a shadow until won.
   const trophies = new Set(state.character.trophies ?? []);
+  // [/Bractwa]
   const elements = new Map((state.content.elements ?? []).map((element) => [element.id, element]));
   const { resistK } = state.content;
   const k = resistK ? resistK.base + resistK.perLevel * (state.character.level ?? 1) : Infinity;
@@ -323,8 +336,10 @@ function dangersSheet(place, land = false) {
   let explained = false;
   let dealing = false;
   openSheet(
-    h('h2', { class: 'sheet-title', text: t('Bestiariusz') }),
-    h('p', { class: 'sheet-text', text: place.name }),
+    h('h2', { class: 'sheet-title', text: lead ? place.name : t('Bestiariusz') }),
+    // On the condensed screens (explore-compact.js) the place's story and
+    // its chest come first.
+    lead ?? h('p', { class: 'sheet-text', text: place.name }),
     h(
       'ul',
       { class: 'danger-list' },
@@ -340,14 +355,19 @@ function dangersSheet(place, land = false) {
         // damage of the element it adds to each blow (#342), the percent left
         // out where it adds none yet.
         const deals = known ? (danger.deals ?? []) : [];
+        // [Bractwa]
         const trophy = danger.trophy && trophies.has(danger.monsterId);
+        const won = trophy ? `, ${t('trofeum zdobyte')}` : '';
+        // [Bractwa: else]
+        // const won = '';
+        // [/Bractwa]
         if (weak.length || magic > 0) explained = true;
         if (deals.length) dealing = true;
         return h(
           'li',
           {
             class: `danger-row${known ? '' : ' danger-row--unknown'}`,
-            'aria-label': `${known ? danger.name : t('Nieznany stwór')}, ${levels}${rank ? `, ${rank}` : ''}${said(t('Słaby punkt'), weak)}${magic > 0 ? `, ${t('Odporność na magię')}: −${magic}%` : ''}${deals.length ? `, ${t('Zadaje')}: ${kindsText(deals, danger.attack)}` : ''}${chance ? `, ${chance}` : ''}${trophy ? `, ${t('trofeum zdobyte')}` : ''}`,
+            'aria-label': `${known ? danger.name : t('Nieznany stwór')}, ${levels}${rank ? `, ${rank}` : ''}${said(t('Słaby punkt'), weak)}${magic > 0 ? `, ${t('Odporność na magię')}: −${magic}%` : ''}${deals.length ? `, ${t('Zadaje')}: ${kindsText(deals, danger.attack)}` : ''}${chance ? `, ${chance}` : ''}${won}`,
           },
           h('span', { class: 'danger-art' }, monsterSprite(danger.monsterId) ?? icon(danger.family, { size: 28 })),
           h(
@@ -365,7 +385,9 @@ function dangersSheet(place, land = false) {
               ),
             known && kindsLine(t('Zadaje'), deals, danger.attack),
           ),
+          // [Bractwa]
           danger.trophy && h('span', { class: `danger-trophy${trophy ? '' : ' danger-trophy--missing'}`, 'aria-hidden': 'true' }, trophySprite(danger.trophy)),
+          // [/Bractwa]
           chance && h('span', { class: 'danger-chance', text: chance }),
         );
       }),
@@ -475,6 +497,7 @@ export function mountCombat(container, { params, navigate }) {
   handedOptions = null;
   const choice = loadChoice(); // { [areaId]: minutes }
   let shownArea = null; // the inner region whose threat is on the screen
+  let shownMinutes = null; // and the length its slider stands at
   let showThreat = null;
   // The potions to take along on the screen (hunt-supplies.js), whose
   // healing ones count in the threat.
@@ -541,6 +564,10 @@ export function mountCombat(container, { params, navigate }) {
     faint: found.faint,
     faintAvoiding: found.faintAvoiding,
     faintSeeking: found.faintSeeking,
+    // Which of the two the chance counts as met, the elite or the champion,
+    // and the poster in hand for the place, with the chances without it.
+    foe: found.foe ?? null,
+    wanted: found.wanted ?? null,
     chances: found.chances,
     chancesSeeking: found.chancesSeeking,
     scout: found.scout,
@@ -553,7 +580,7 @@ export function mountCombat(container, { params, navigate }) {
   async function loadLand() {
     const character = state.character;
     if (!region || !character || character.activity) return;
-    const asked = { build: buildKey(character), hp: hpStep(character, serverNow()), healing: healingQuery(), hard: hardQuery(), party: partyKey() };
+    const asked = { build: buildKey(character), hp: hpStep(character, serverNow()), healing: healingQuery(), hard: hardQuery(), party: partyKey(), upTo: null };
     const key = JSON.stringify([asked.build, asked.healing, asked.hard, asked.party]);
     if (landAsked === key) return;
     landAsked = key;
@@ -584,10 +611,16 @@ export function mountCombat(container, { params, navigate }) {
         const hard = hardQuery();
         const party = partyKey();
         const known = options[areaId];
-        if (known && known.build === build && known.hp === hp && known.healing === healing && known.hard === hard && known.party === party) continue;
-        const { areas } = await call('GET', `/api/hunts/options?area=${encodeURIComponent(areaId)}${healing}${hard}${party ? '&party=1' : ''}`);
+        const same = known && known.build === build && known.hp === hp && known.healing === healing && known.hard === hard && known.party === party;
+        if (same && known.upTo === null) continue;
+        // The threat at the length the slider stands at comes first, and
+        // then all the lengths, for the advice and the slider: the first
+        // takes the fewer fights the shorter the length (24.12.2026).
+        const upTo = !same && shownMinutes < character.huntDurations.at(-1) ? shownMinutes : null;
+        const { areas } = await call('GET', `/api/hunts/options?area=${encodeURIComponent(areaId)}${healing}${hard}${party ? '&party=1' : ''}${upTo === null ? '' : `&minutes=${upTo}`}`);
         const [found] = areas;
-        options[areaId] = optionsEntry(found, { build, hp, healing, hard, party });
+        options[areaId] = optionsEntry(found, { build, hp, healing, hard, party, upTo });
+        if (upTo !== null) loadAgain = true;
         showThreat?.();
       } while (loadAgain);
       failed = false;
@@ -632,9 +665,10 @@ export function mountCombat(container, { params, navigate }) {
   // potions this browser keeps for the character, the Trudna or the
   // Piekielna kept, and the echoes of the Przymierze, whom the server finds
   // itself ("&party=1": the character alone without any), at the HP of now.
+  // At the circles' length alone, a third of the server's work (24.12.2026).
   // { query, key(land) }.
   function landAsk(character) {
-    const query = `${healingQuery(supplyPickers(character).potions)}${hardQuery()}${isUnlocked('party') ? '&party=1' : ''}`;
+    const query = `${healingQuery(supplyPickers(character).potions)}${hardQuery()}${isUnlocked('party') ? '&party=1' : ''}&minutes=${ringMinutes(character)}`;
     const asked = [character.id, buildKey(character), hpStep(character, serverNow()), query];
     return { query, key: (land) => JSON.stringify([...asked, land.id]) };
   }
@@ -670,6 +704,15 @@ export function mountCombat(container, { params, navigate }) {
     // running under it (andrzejki.js, 1082 C); the help in the guild went
     // from here to its bubble over the game (guild-help.js, #364). The fortune evenings' card is at the
     // Zaklinaczka's in the Osada (24.11.2026).
+    const compact = compactPages();
+    if (compact && activity?.kind === 'hunt') {
+      fill(container, compactHeading(activity.areaName, activityFinished(activity) ? t('Eksploracja') : `${t('Eksploracja')} · ${formatMinutes(activity.minutes)}`), testTools(), activityCard(activity));
+      return;
+    }
+    if (compact && !activity && !region) {
+      fill(container, combatHeading('explore'), testTools(), h('div', { class: 'stack ex-lands' }, weekLine(character), omenLines(character), compactRest(character), compactLands(character)));
+      return;
+    }
     if (activity || !region) {
       fill(
         container,
@@ -686,7 +729,7 @@ export function mountCombat(container, { params, navigate }) {
         container,
         backHeading(region.name, t('poz. {min}–{max}', { min: region.minLevel, max: region.maxLevel }), () => leaveView(HOME, 1)),
         testTools(),
-        regionView(character),
+        compact ? h('div', { class: 'stack' }, compactRest(character), compactLand(character)) : regionView(character),
       );
       return;
     }
@@ -699,6 +742,10 @@ export function mountCombat(container, { params, navigate }) {
     );
     if (open) loadOptions();
   }
+
+  // The condensed screens' heading while away: the place, with the way back
+  // to the Walka's board (explore-compact.js).
+  const compactHeading = (title, subtitle) => pageHeading(title, subtitle, combatHubOn() ? { back: COMBAT_HUB } : {});
 
   // A title with a large "Powrót" on the right, as in the report.
   function backHeading(title, subtitle, onBack) {
@@ -818,10 +865,11 @@ export function mountCombat(container, { params, navigate }) {
             else open(answer.report);
           }),
       });
+      if (compactPages()) return h('div', { class: 'stack' }, finishedPage(activity.areaId ?? activity.regionId, `${t('Eksploracja zakończona: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) })}`, claim, pointsTripLine()));
       return h(
         'div',
         { class: 'stack' },
-        systemPanel(t('Eksploracja zakończona: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) }), t('Raport czeka na odbiór.'), claim),
+        systemPanel(t('Eksploracja zakończona: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) }), t('Raport czeka na odbiór.'), claim, ...[pointsTripLine()].filter(Boolean)),
       );
     }
 
@@ -845,11 +893,19 @@ export function mountCombat(container, { params, navigate }) {
     skipper = skipControl('activity', (now) => activity.endsAt - now, activity.party ? t('Wyprawa z przymierzem') : t('Eksploracja'));
     // Once the news tell a faint, the exploration can no longer be called
     // back (1581 A).
+    let page = null;
     news = newsCard(activity, {
       onFaint: () => {
         cancel.hidden = true;
+        page?.fainted();
       },
+      onShow: (answer) => page?.news(lastNews(answer)),
     });
+    if (compactPages()) {
+      page = compactRunning(activity, cancel);
+      tick(serverNow());
+      return h('div', { class: 'stack' }, page.element);
+    }
     const scene = walkScene(activity);
     const card = h(
       'div',
@@ -860,6 +916,7 @@ export function mountCombat(container, { params, navigate }) {
         t('Eksploracja w toku: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) }),
         countdown,
         h('div', { class: 'bar bar--system' }, progress),
+        ...[pointsTripLine()].filter(Boolean),
         ...(activity.avoidRare ? [h('p', { class: 'system-hint', text: t('Postać omija elity i czempionów.') })] : []),
         ...(activity.seekRare ? [h('p', { class: 'system-hint', text: t('Postać tropi elity i czempiony.') })] : []),
         ...(activity.hard ? [h('p', { class: 'system-hint', text: t('Trudna wyprawa: silniejsze stwory, więcej XP i złota.') })] : []),
@@ -887,6 +944,292 @@ export function mountCombat(container, { params, navigate }) {
     tick(serverNow());
     return card;
   }
+
+  // The same condensed (explore-compact.js): the scene, the time, the last
+  // of the Wieści and three squares; the choices the trip set out with and
+  // the week wait under "Szczegóły".
+  function compactRunning(activity, cancel) {
+    const shorter = activity.endsAt - activity.startedAt < activity.minutes * 60000;
+    const said = [
+      activity.avoidRare && t('Postać omija elity i czempionów.'),
+      activity.seekRare && t('Postać tropi elity i czempiony.'),
+      activity.hard && t('Trudna wyprawa: silniejsze stwory, więcej XP i złota.'),
+      activity.hell && t('Piekielna wyprawa: dużo silniejsze stwory, więcej XP, złota i łupów.'),
+      activity.tracksQuests && t('Postać tropi stwory z zadań.'),
+      shorter && t('Z wierzchowcem: {time}.', { time: formatWait(activity.endsAt - activity.startedAt) }),
+      activity.party?.copies &&
+        activity.party.names?.length > 1 &&
+        t('Z przymierzem: {names}. Idą z Tobą ich echa.', { names: activity.party.names.filter((name) => name !== state.character.name).join(', ') }),
+    ].filter(Boolean);
+    const about = h(
+      'div',
+      { class: 'ex-window' },
+      h('p', { text: t('Eksploracja w toku: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) }) }),
+      said.length > 0 && h('ul', { class: 'ex-facts' }, said.map((text) => h('li', { text }))),
+      weekLine(state.character),
+      omenLines(state.character),
+    );
+    const scene = walkScene(activity);
+    const page = runningPage({
+      stale: render,
+      intro: !introOver(state.character),
+      // With the Kulki Systemu over it (orbs.js).
+      scene: scene && orbField(activity, scene.element),
+      countdown,
+      bar: h('div', { class: 'bar bar--system' }, progress),
+      points: pointsTripLine(),
+      ready: t('Raport o {time}', { time: timeFormat.format(new Date(activity.endsAt)) }),
+      news: news.list,
+      poster: state.character.wanted && (state.character.wanted.beaten || state.character.wanted.areaId === activity.areaId) && wantedStrip(state.character, true),
+      about,
+      skip: skipper.element,
+      onCancel: () => cancel.click(),
+    });
+    const inner = skipper;
+    skipper = {
+      element: inner.element,
+      update: (now) => {
+        inner.update(now);
+        const cost = inner.element.querySelector('.time-cost')?.textContent;
+        page.skip(inner.element.hidden ? '' : (cost ?? ''));
+      },
+    };
+    return page;
+  }
+
+  // The rest, condensed: one line with the time left, and "Przewiń" with the
+  // wounded companions in its window.
+  function compactRest(character) {
+    const panel = restSkip(character);
+    const inner = skipper;
+    const box = drawer(t('Odpoczynek'), [panel], { stale: render });
+    const row = line({ onClick: box.open, className: 'ex-line--rest' });
+    const update = (now) => {
+      inner.update(now);
+      row.element.hidden = panel.hidden;
+      const said = panel.querySelector('.rest-skip-text')?.textContent ?? '';
+      if (row.name.textContent !== said) row.set(said, t('Przewiń'));
+    };
+    update();
+    skipper = { element: row.element, update };
+    return [row.element, box.element];
+  }
+
+  // The lands condensed: „Twoja wyprawa” with the place's picture, the lands
+  // nearest the character's level as the Walka's squares, and all of them in
+  // a window.
+  function compactLands(character) {
+    const lands = state.content.regions;
+    const open = lands.filter((candidate) => candidate.areas.some((place) => areaOpen(place, character)));
+    const yours = open.find((candidate) => character.level >= candidate.minLevel && character.level <= candidate.maxLevel) ?? open.at(-1);
+    const near = open.slice(-3);
+    if (yours && !near.includes(yours)) near.splice(0, 1, yours);
+    const landTile = (candidate) => {
+      const hash = `${HOME}/${candidate.id}`;
+      const art = landArt(candidate.id);
+      return h(
+        'a',
+        { class: `combat-door ex-land-door${candidate === yours ? ' ex-land-door--yours' : ''}`, href: hash, 'data-guide': `region-${candidate.id}`, onClick: (event) => openView(event, hash) },
+        h('span', { class: 'combat-door-scene' }, art && h('img', { class: 'combat-door-art', src: art, alt: '', decoding: 'async', draggable: 'false' })),
+        h('span', { class: 'combat-door-name', text: candidate.name }),
+        h('span', { class: 'combat-door-level', text: t('poz. {min}–{max}', { min: candidate.minLevel, max: candidate.maxLevel }) }),
+        // The guild whose banner stands over the land this week (1200 A).
+        bannerTag(candidate.id),
+      );
+    };
+    const landRow = (candidate) => {
+      const hash = `${HOME}/${candidate.id}`;
+      const shut = !open.includes(candidate);
+      const thumb = h('span', { class: 'region-later-art' });
+      const art = landArt(candidate.id);
+      if (art) thumb.style.setProperty('--land-art', `url("${art}")`);
+      return h(
+        'a',
+        { class: `region-later-row${shut ? ' ex-land-row--shut' : ''}`, href: hash, onClick: (event) => openView(event, hash) },
+        thumb,
+        h('span', { class: 'region-later-text' }, h('strong', { text: candidate.name }), h('span', { text: t('poz. {min}–{max}', { min: candidate.minLevel, max: candidate.maxLevel }) })),
+        shut ? lockLabel(t('poz. klasy {level}', { level: candidate.areas[0].unlockClassLevel })) : [bannerChip(candidate.id), icon('chevron', { size: 18 })],
+      );
+    };
+    const all = line({ onClick: () => openSheet(h('h2', { class: 'sheet-title', text: t('Krainy') }), h('div', { class: 'region-later-list ex-land-list' }, lands.map(landRow))) });
+    all.set(t('Wszystkie krainy'), t('otwarte: {open} z {all}', { open: open.length, all: lands.length }));
+    return [
+      introOver(character) && yours && compactTrip(character, open),
+      // The poster in hand with its target's picture, as on the old screen (the
+      // author, 22.12.2026: „List gończy w nowej Eksploracji musi być podpisany
+      // ikonką stwora też, najlepiej starym paskiem tak naprawdę”).
+      wantedStrip(character),
+      h('nav', { class: 'combat-doors ex-land-doors', 'aria-label': t('Krainy') }, h('div', { class: 'combat-doors-row' }, near.map(landTile))),
+      h('div', { class: 'ex-lines' }, all.element),
+    ];
+  }
+
+  // „Twoja wyprawa” (1575) condensed: the same place, start and repeat as
+  // tripCard's.
+  function compactTrip(character, lands) {
+    const ask = landAsk(character);
+    const card = h('section', { class: 'card ex-card ex-trip', 'data-guide': 'trip-card' }, h('div', { class: 'ex-body' }, h('p', { class: 'ex-caption', text: t('Szukam miejsca na Twój poziom…') })));
+    const show = (pick) => {
+      if (!pick) {
+        fill(card, h('div', { class: 'ex-body' }, h('p', { class: 'ex-caption', text: t('Nie udało się sprawdzić zagrożenia. Wybierz miejsce w krainie poniżej.') })));
+        return;
+      }
+      const { place, land, rating, minutes } = pick;
+      const landHash = `${HOME}/${land.id}`;
+      const hash = `${landHash}/${place.id}`;
+      const last = lastTrip(character);
+      const lastPlace = last && state.content.regions.flatMap((candidate) => candidate.areas).find((one) => one.id === last.areaId);
+      const again = lastPlace && areaOpen(lastPlace, character) && character.huntDurations.includes(last.minutes) && !(lastPlace === place && last.minutes === minutes);
+      const repeat = again && line({ mark: 'swap', onClick: (event) => withButton(event.currentTarget, () => setOutNow(lastPlace.id, last.minutes, last.pact)) });
+      if (repeat) repeat.set([t('Powtórz ostatnią'), ': ', h('strong', { text: lastPlace.name })], formatMinutes(last.minutes));
+      const open = (event) => openHistoryViews(event, [landHash, hash], 'walka');
+      const chosen = line({ href: hash, onClick: open, guide: 'trip-place', className: `ex-threat-line threat--${rating}` });
+      chosen.set(h('strong', { class: 'ex-trip-name', text: place.name }), t('zagrożenie {level}', { level: t(THREAT_NAMES[rating]) }));
+      fill(
+        card,
+        split(
+          placeScene(place.id, { href: hash, onClick: open, label: place.name, marks: [t('Polecane'), t('poz. {min}–{max}', { min: place.minLevel, max: place.maxLevel }), signedArea(land.id, place.id) && signChipText()] }),
+          h(
+            'div',
+            { class: 'ex-body' },
+            chosen.element,
+            h('button', {
+              type: 'button',
+              class: 'button button--system',
+              'data-guide': 'trip-start',
+              text: t('Wyrusz · {time}', { time: formatMinutes(minutes) }),
+              onClick: (event) => withButton(event.currentTarget, () => setOutNow(place.id, minutes)),
+            }),
+            repeat && repeat.element,
+          ),
+        ),
+      );
+    };
+    const now = tripPick(character, lands, (land) => landsDone.get(ask.key(land)));
+    if (now !== undefined) show(now);
+    else
+      tripPickAsked(character, lands, ask).then((pick) => {
+        if (card.isConnected) show(pick);
+      });
+    return card;
+  }
+
+  // A land condensed: its picture with the places on the path from the camp
+  // (1584), each with its levels and its threat in words, and the squares:
+  // the Bestiariusz, the day's sign, what the land is and the next one.
+  function compactLand(character) {
+    const minutes = ringMinutes(character);
+    const met = new Set(character.met ?? []);
+    const tiles = region.areas.map((place) => areaTile(place, character));
+    for (const [index, node] of tiles.entries()) {
+      node.classList.add('ex-node', index % 2 === 0 ? 'ex-node--low' : 'ex-node--high');
+      node.style.setProperty('--x', `${17 + (index * 66) / Math.max(1, tiles.length - 1)}%`);
+      // Its words on a plate of their own, over the path (as the captions of
+      // the Komora Czasu's niches).
+      const circle = node.querySelector('.area-circle');
+      node.append(h('span', { class: 'ex-node-plate' }, [...node.children].filter((child) => child !== circle)));
+    }
+    // A gold dot by a place where a creature its quests ask for lives, or the
+    // target of the wanted poster in hand.
+    const wanted = questTargets(character);
+    const sought = character.wanted && !character.wanted.beaten ? character.wanted.areaId : null;
+    for (const [index, place] of introOver(character) ? region.areas.entries() : []) {
+      if (!areaOpen(place, character) || !(place.id === sought || (place.dangers ?? []).some((danger) => wanted.has(danger.monsterId)))) continue;
+      tiles[index].append(h('span', { class: 'ex-node-dot', role: 'img', 'aria-label': place.id === sought ? t('List gończy') : t('zadanie') }));
+    }
+    const path = h('div', { class: 'area-path ex-nodes' }, tiles);
+    let goldTo = -1;
+    for (const [index, place] of region.areas.entries()) if ((place.dangers ?? []).some((danger) => met.has(danger.monsterId))) goldTo = index;
+    const draw = () => drawPath(path, goldTo);
+    if (typeof ResizeObserver === 'function') {
+      const watch = new ResizeObserver(() => (path.isConnected ? draw() : watch.disconnect()));
+      watch.observe(path);
+    }
+    const opened = region.areas.filter((place) => areaOpen(place, character));
+    if (introOver(character) && opened.length > 0) {
+      const ask = landAsk(character);
+      const mark = (answers) => {
+        if (!answers) return;
+        for (const [index, place] of region.areas.entries()) {
+          const rating = areaOpen(place, character) ? keptRating(answers[place.id], minutes) : null;
+          if (THREAT_ORDER.includes(rating)) tiles[index].querySelector('.area-levels')?.after(h('span', { class: `ex-node-threat threat--${rating}`, text: t(THREAT_NAMES[rating]) }));
+        }
+        const best = highestSafe(
+          opened.filter((place) => answers[place.id]),
+          answers,
+          minutes,
+        );
+        if (best) tiles[region.areas.indexOf(best.place)].classList.add('ex-node--best');
+      };
+      const known = landsDone.get(ask.key(region));
+      if (known !== undefined) mark(known);
+      else
+        askLand(region, ask).then((answers) => {
+          if (path.isConnected) mark(answers);
+        });
+    }
+    const dangers = region.dangers ?? [];
+    const known = dangers.filter((danger) => met.has(danger.monsterId)).length;
+    // The land the path leads to (nextLand), as the last square.
+    const following = state.content.regions[state.content.regions.indexOf(region) + 1];
+    const nextOpen = following?.areas.some((place) => areaOpen(place, character));
+    const brief = signBrief(region);
+    const sign = brief && drawer(t('Znak dnia'), [signCard(region)], { stale: render });
+    const about = drawer(
+      region.name,
+      [
+        h('p', { class: 'region-description', text: region.description }),
+        h('p', {}, h('strong', { text: `${region.trait.name}. ` }), region.trait.description),
+        bannerLine(region.id),
+        h('p', { class: 'muted', text: t('Zagrożenie pod nazwą miejsca jest dla wyprawy na {time}.', { time: formatMinutes(minutes) }) }),
+        h('p', { class: 'muted', text: t('Złota kropka: żyje tam stwór z Twojego zadania albo listu gończego.') }),
+      ],
+      { stale: render },
+    );
+    return h(
+      'section',
+      { class: 'card ex-card', 'aria-label': region.name },
+      landScene(region.id, 'ex-land--places', path),
+      h(
+        'div',
+        { class: 'ex-body' },
+        region.areas.some((place) => place.id === sought) && wantedStrip(character),
+        squares([
+          dangers.length > 0 &&
+            square({
+              id: 'creatures',
+              name: t('Bestiariusz'),
+              short: t('Stwory'),
+              value: `${known}/${dangers.length}`,
+              dot: known === dangers.length && !(character.bestiary ?? []).includes(region.id),
+              guide: `bestiary-${region.id}`,
+              onClick: () => dangersSheet(region, true, h('div', { class: 'ex-window' }, chestButton(region, true))),
+            }),
+          sign && square({ id: 'sign', art: brief.art, name: t('Znak dnia'), value: brief.place, onClick: sign.open }),
+          square({ id: 'about', art: thumbOf(region.id), name: t('O krainie'), onClick: about.open }),
+          following &&
+            square({
+              id: 'next',
+              art: thumbOf(following.id),
+              name: t('Dalej'),
+              value: nextOpen ? t('poz. {min}–{max}', { min: following.minLevel, max: following.maxLevel }) : t('poz. klasy {level}', { level: following.areas[0].unlockClassLevel }),
+              label: t('Dalej: {name}', { name: following.name }),
+              className: nextOpen ? '' : 'ex-square--shut',
+              href: `${HOME}/${following.id}`,
+              onClick: (event) => swapView(event, `${HOME}/${following.id}`),
+            }),
+        ]),
+      ),
+      sign?.element,
+      about.element,
+    );
+  }
+
+  // A land's picture in a square.
+  const thumbOf = (landId) => {
+    const art = landArt(landId);
+    return art && h('img', { class: 'ex-square-land', src: art, alt: '', decoding: 'async', draggable: 'false' });
+  };
 
   // Step one: the regions.
   function regionList(character) {
@@ -979,8 +1322,8 @@ export function mountCombat(container, { params, navigate }) {
   // „Twoja wyprawa” on top of Eksploracja (1575): the place to go now, a
   // tap away from its screen, and the start there at one tap. The place is
   // the highest open one whose threat at the circles' length (ringMinutes:
-  // an hour) is low or moderate, as its card counts it before any tap
-  // (landAsk). The lands go from the highest open one down, three at most,
+  // an hour) is low or moderate (highestSafe), as its card counts it before
+  // any tap (landAsk). The lands go from the highest open one down, three at most,
   // each asked once (askLand), till one has such a place; without any, the
   // place of the lowest threat among them, the lower on a tie.
   // `lands`: the open lands, lowest first; `known(land)`: a land's answers,
@@ -1034,7 +1377,7 @@ export function mountCombat(container, { params, navigate }) {
         fill(body, h('p', { class: 'muted trip-note', text: t('Nie udało się sprawdzić zagrożenia. Wybierz miejsce w krainie poniżej.') }));
         return;
       }
-      const { place, land, rating, minutes } = pick;
+      const { place, land, rating, minutes, safe = false } = pick;
       const landHash = `${HOME}/${land.id}`;
       const hash = `${landHash}/${place.id}`;
       const art = landArt(land.id);
@@ -1050,7 +1393,6 @@ export function mountCombat(container, { params, navigate }) {
         areaOpen(lastPlace, character) &&
         character.huntDurations.includes(last.minutes) &&
         !(lastPlace === place && last.minutes === minutes);
-      const safe = rating === 'low' || rating === 'moderate';
       fill(
         body,
         h(
@@ -1096,8 +1438,8 @@ export function mountCombat(container, { params, navigate }) {
         h('p', {
           class: 'muted trip-note',
           text: safe
-            ? t('Polecane to najwyższe miejsce, w którym zagrożenie jest niskie albo umiarkowane. Stuknij w nie, żeby wybrać inne opcje.')
-            : t('Nigdzie zagrożenie nie jest niskie ani umiarkowane, a tu jest najniższe. Stuknij w miejsce, żeby wybrać krótszą wyprawę.'),
+            ? t('Polecane to najwyższe miejsce, w którym rzadko przegrasz. Stuknij w nie, żeby wybrać inne opcje.')
+            : t('Wszędzie łatwo teraz o porażkę, a tu zagrożenie jest najniższe. Stuknij w miejsce, żeby wybrać krótszą wyprawę.'),
         }),
       );
     };
@@ -1396,6 +1738,7 @@ export function mountCombat(container, { params, navigate }) {
     if (index === -1) index = Math.max(0, allowed.indexOf(15));
     let minutes = allowed[index];
     shownArea = area.id;
+    shownMinutes = minutes;
 
     // With "Z drużyną" ticked, the line under it says whom the threat
     // counts: the whole party as it would go (gracz (poz. 95), 24.11.2026),
@@ -1466,11 +1809,17 @@ export function mountCombat(container, { params, navigate }) {
     // as usual, or sought rareSeekFactor times as often, which raises it.
     const rarePicked = () => (avoidRareOn() ? 'avoid' : seekRareOn() ? 'seek' : 'plain');
     const rareNote = h('p', { class: 'hunt-choice-note' });
+    // A poster in hand for this place: its target comes all the same.
+    const wantedHere = () => {
+      const poster = options[area.id]?.wanted;
+      if (!poster) return null;
+      return poster.female ? t('Poszukiwaną z Twojego listu i tak możesz spotkać.') : t('Poszukiwanego z Twojego listu i tak możesz spotkać.');
+    };
     const showRare = () => {
       const picked = rarePicked();
       rareNote.textContent =
         picked === 'avoid'
-          ? t('Nie spotkasz elit ani czempionów, a wyprawa robi się łatwiejsza.')
+          ? [t('Nie spotkasz elit ani czempionów, a wyprawa robi się łatwiejsza.'), wantedHere()].filter(Boolean).join(' ')
           : picked === 'seek'
             ? t('Spotkasz je {times} razy częściej, ale wyprawa robi się trudniejsza.', { times: decimal(String(odds.seekRare)) })
             : t('Elity i czempiony spotkasz tak często jak zwykle.');
@@ -1625,9 +1974,13 @@ export function mountCombat(container, { params, navigate }) {
       Boolean(known) && known.build === buildKey(state.character) && known.healing === healingQuery() && known.hard === hardQuery() && known.party === partyKey();
     const ratingsOf = (known) => (avoiding() ? known.threatAvoiding : seeking() ? (known.threatSeeking ?? known.threat) : known.threat);
     const faintsOf = (known) => (avoiding() ? known.faintAvoiding : seeking() ? (known.faintSeeking ?? known.faint) : known.faint);
-    const limits = state.content.threatLimits ?? [0.01, 0.05, 0.15];
+    const limits = state.content.threatLimits ?? [0.05, 0.2, 0.5];
+    const levelOf = (chance) => THREAT_ORDER[limits.findIndex((limit) => chance < limit)] ?? THREAT_ORDER.at(-1);
     const percentOf = (chance) => Math.min(99, Math.max(1, Math.round((chance ?? 0) * 100)));
-    const faintText = (level, chance) => (level === 'low' ? t('poniżej 1%') : t('ok. {percent}%', { percent: percentOf(chance) }));
+    // The chance itself, not its step ("niskie" goes up to 5%). Kept in one
+    // line, "ok." with its number.
+    const under = (chance) => (chance ?? 0) < 0.01;
+    const faintText = (chance) => (under(chance) ? t('poniżej 1%') : t('ok. {percent}%', { percent: percentOf(chance) })).replaceAll(' ', '\u00a0');
     // The marker within its level's step, by where the chance lies between
     // the step's limits.
     function markerAt(level, chance) {
@@ -1637,7 +1990,7 @@ export function mountCombat(container, { params, navigate }) {
       const share = chance === undefined ? 0.5 : Math.min(1, Math.max(0, (chance - from) / (to - from)));
       return (step + 0.12 + 0.76 * share) * 25;
     }
-    function adviceFor(ratings, faints) {
+    function adviceFor(known, ratings, faints) {
       const level = ratings[minutes];
       if (level === 'low') {
         let longest = index;
@@ -1645,13 +1998,21 @@ export function mountCombat(container, { params, navigate }) {
         return longest > index ? { good: true, text: t('Możesz śmiało iść nawet na {time}: zagrożenie zostaje niskie.', { time: formatMinutes(allowed[longest]) }) } : null;
       }
       if (level !== 'high' && level !== 'very-high') return null;
-      const lead = level === 'high' ? t('Spore ryzyko.') : t('Za trudne na teraz.');
+      // Where only the elite or the champion is too strong, it says so.
+      const calm = calmer(known, level);
+      const lead =
+        level === 'high'
+          ? t('Spore ryzyko.')
+          : calm && ['low', 'moderate'].includes(calm.level)
+            ? known.foe === 'champion'
+              ? t('Czempion jest na razie za silny.')
+              : t('Elita jest na razie za silna.')
+            : t('Za trudne na teraz.');
       for (let shorter = index - 1; shorter >= 0; shorter -= 1) {
         const at = allowed[shorter];
-        if (ratings[at] === 'low') return { good: false, text: `${lead} ${t('Przy {time} szansa porażki spada poniżej 1% (niskie).', { time: formatMinutes(at) })}` };
-        if (ratings[at] === 'moderate') {
-          return { good: false, text: `${lead} ${t('Przy {time} szansa porażki spada do ok. {percent}% (umiarkowane).', { time: formatMinutes(at), percent: percentOf(faints?.[at]) })}` };
-        }
+        if (ratings[at] !== 'low' && ratings[at] !== 'moderate') continue;
+        const values = { time: formatMinutes(at), percent: percentOf(faints?.[at]), level: t(THREAT_NAMES[ratings[at]]) };
+        return { good: false, text: `${lead} ${under(faints?.[at]) ? t('Przy {time} szansa porażki spada poniżej 1% ({level}).', values) : t('Przy {time} szansa porażki spada do ok. {percent}% ({level}).', values)}` };
       }
       const shortest = ratings[allowed[0]] ?? level;
       return { good: false, text: `${lead} ${t('Nawet przy {time} zagrożenie zostaje {level}.', { time: formatMinutes(allowed[0]), level: t(THREAT_NAMES[shortest]) })}` };
@@ -1671,6 +2032,69 @@ export function mountCombat(container, { params, navigate }) {
     const gaugeSteps = THREAT_ORDER.map(() => h('i', {}));
     const gaugeMarker = h('span', { class: 'threat-gauge-marker', hidden: true });
     const chanceLine = h('p', { class: 'threat-gauge-chance', hidden: true });
+    // Of what the chance is, whole sentences (22.12.2026; the author: „Po
+    // prostu powinno liczyć zawsze jakbyś spotkał elitę lub czempiona
+    // (silniejszego)”): of an exploration that meets the elite or the
+    // champion, or with them avoided of one without them; in a place without
+    // either, or a safe one, of any. The simplified mode without what a
+    // defeat takes (#299).
+    const chanceSentence = (known) => {
+      if (avoiding()) return 'Szansa porażki bez elit i czempionów: {chance}.';
+      if (known.foe === 'champion') return 'Szansa porażki, gdy trafisz na czempiona: {chance}.';
+      if (known.foe === 'elite') return 'Szansa porażki, gdy trafisz na elitę: {chance}.';
+      return 'Szansa porażki: {chance}.';
+    };
+    // The same beside the threat's level on the condensed screen.
+    const chanceShort = (known) => (avoiding() || !known.foe ? 'porażka {chance}' : known.foe === 'champion' ? 'z czempionem {chance}' : 'z elitą {chance}');
+    // The poster in hand for this place: that its target is counted, and the
+    // chance without it where that is another step of the gauge or at least
+    // ten points less, as for "Unikaj" (calmer).
+    const wantedLine = h('p', { class: 'threat-gauge-wanted', hidden: true });
+    const showWanted = (known, chance) => {
+      const poster = known?.wanted;
+      wantedLine.hidden = !poster;
+      if (!poster) return;
+      const without = (avoiding() ? poster.faintAvoiding : seeking() ? poster.faintSeeking : poster.faint)?.[minutes] ?? chance;
+      const other = levelOf(without) !== levelOf(chance) || chance - without >= 0.1;
+      const values = { name: poster.name, chance: faintText(without) };
+      wantedLine.textContent = other
+        ? poster.female
+          ? t('Liczymy też poszukiwaną z Twojego listu: {name}. Bez niej {chance}.', values)
+          : t('Liczymy też poszukiwanego z Twojego listu: {name}. Bez niego {chance}.', values)
+        : poster.female
+          ? t('Liczymy też poszukiwaną z Twojego listu: {name}.', values)
+          : t('Liczymy też poszukiwanego z Twojego listu: {name}.', values);
+    };
+    // What "Unikaj" brings the chance down to, where that is another step of
+    // the gauge or at least ten points less (the steps are wide: 47% and 25%
+    // are both "wysokie"), so „bardzo wysokie” because of the elite alone does
+    // not read as „do not go” ({ level, chance }, or null); a tap leads to
+    // the choice.
+    const calmer = (known, threat) => {
+      if (!known?.foe || avoiding() || !threat) return null;
+      const chance = known.faintAvoiding?.[minutes];
+      if (chance === undefined) return null;
+      const lower = THREAT_ORDER.indexOf(levelOf(chance)) < THREAT_ORDER.indexOf(threat);
+      if (!lower && (faintsOf(known)?.[minutes] ?? 0) - chance < 0.1) return null;
+      return { level: levelOf(chance), chance: faintText(chance) };
+    };
+    const toAvoid = () => {
+      const show = () => {
+        if (openOptions) openOptions();
+        else {
+          const fold = rare.closest('.hunt-options')?.querySelector('.hunt-options-toggle');
+          if (fold?.getAttribute('aria-expanded') === 'false') fold.click();
+        }
+        rare.scrollIntoView?.({ block: 'center' });
+      };
+      // From the threat's own window: once it has closed.
+      if (!gauge.closest('dialog')) return show();
+      afterSheet(show);
+      closeSheet();
+    };
+    // Opens the condensed screen's "Opcje wyprawy" (compactPage below).
+    let openOptions = null;
+    const avoidLink = h('button', { type: 'button', class: 'quiet-button threat-avoid', onClick: toAvoid });
     const adviceLine = h('p', { class: 'threat-gauge-advice', hidden: true });
     let safer = null;
     const saferLink = h('a', {
@@ -1697,17 +2121,30 @@ export function mountCombat(container, { params, navigate }) {
         THREAT_ORDER.map((level) => h('span', { text: t(THREAT_NAMES[level]) })),
       ),
       chanceLine,
+      wantedLine,
       adviceLine,
       saferLink,
     );
     // „Co przyniesie wyprawa” (1578, 8.12.2026; ../hunt-yield.js): under
     // the threat, what the length chosen brings on average with the choices
     // that change the rewards (the elite and the champion, the Trudna or the
-    // Piekielna, the meal); not on the narrator's first exploration.
-    const haul = first ? null : yieldBox();
+    // Piekielna, the meal, the potions that carry it to its end); not on the
+    // narrator's first exploration.
+    // What the condensed screen's squares say (compactPlace below), kept
+    // right by every change.
+    let compact = null;
+    let brings = null;
+    const haul = first
+      ? null
+      : yieldBox({
+          told: (found) => {
+            brings = found;
+            compact?.();
+          },
+        });
     const yieldQuery = () => {
       const dish = meal?.chosen();
-      return `${avoiding() ? '&avoid=1' : seeking() ? '&seek=1' : ''}${hardQuery()}${dish ? `&meal=${encodeURIComponent(dish)}&portions=${meal.portions()}` : ''}`;
+      return `${avoiding() ? '&avoid=1' : seeking() ? '&seek=1' : ''}${hardQuery()}${healingQuery()}${dish ? `&meal=${encodeURIComponent(dish)}&portions=${meal.portions()}` : ''}`;
     };
     showThreat = () => {
       const known = options[area.id];
@@ -1724,13 +2161,20 @@ export function mountCombat(container, { params, navigate }) {
       if (threat) gaugeMarker.style.setProperty('left', `${markerAt(threat, faints?.[minutes]).toFixed(1)}%`);
       chanceLine.hidden = !threat;
       if (threat) {
+        const sentence = boldIn(chanceSentence(known), { chance: faintText(faints?.[minutes]) }, 'chance');
+        const calm = calmer(known, threat);
         fill(
           chanceLine,
-          // The simplified mode without what a defeat takes (#299).
-          ...boldIn(simpleMode() ? 'Szansa porażki: {chance}.' : 'Szansa porażki: {chance}. Po porażce wracasz bez łupów z tej wyprawy i tracisz część doświadczenia.', { chance: faintText(threat, faints?.[minutes]) }, 'chance'),
+          calm
+            ? h('button', { type: 'button', class: 'threat-gauge-both', onClick: toAvoid }, h('span', {}, ...sentence, ' ', ...boldIn('Z „Unikaj elit i czempionów”: {chance}.', { chance: calm.chance }, 'chance')), icon('chevron', { size: 18 }))
+            : h('span', {}, ...sentence),
+          simpleMode() ? null : ' ',
+          simpleMode() ? null : h('span', { text: t('Po porażce wracasz bez łupów z tej wyprawy i tracisz część doświadczenia.') }),
         );
       }
-      const advice = threat ? adviceFor(ratings, faints) : null;
+      showWanted(threat ? known : null, faints?.[minutes]);
+      showRare();
+      const advice = threat ? adviceFor(known, ratings, faints) : null;
       adviceLine.hidden = !advice;
       if (advice) {
         adviceLine.className = `threat-gauge-advice${advice.good ? '' : ' threat-gauge-advice--bad'}`;
@@ -1745,7 +2189,7 @@ export function mountCombat(container, { params, navigate }) {
         fill(
           saferLink,
           h('span', { class: 'threat-safer-art' }, areaArt(safer.place.id)),
-          h('span', { text: t('Bezpieczniej: {place}, zagrożenie {level}', { place: safer.place.name, level: t(THREAT_NAMES[safer.level]) }) }),
+          h('span', { text: compactPages() ? t('Bezpieczniej: {place}', { place: safer.place.name }) : t('Bezpieczniej: {place}, zagrożenie {level}', { place: safer.place.name, level: t(THREAT_NAMES[safer.level]) }) }),
         );
       }
       threatAlone.hidden = !partyKey() || !ratings;
@@ -1766,6 +2210,7 @@ export function mountCombat(container, { params, navigate }) {
       showScout(known?.scout);
       showSummary();
       haul?.show({ place: area, minutes, query: yieldQuery(), build: buildKey(state.character) });
+      compact?.();
     };
     // The folded "Opcje wyprawy" tells the length, the potions taken and
     // how many choices differ from the usual: the switches only where they
@@ -1781,6 +2226,7 @@ export function mountCombat(container, { params, navigate }) {
       ]
         .filter(Boolean)
         .join(' · ');
+      compact?.();
     }
 
     // A slider with buttons for one step at a time, and the length's name.
@@ -1835,6 +2281,7 @@ export function mountCombat(container, { params, navigate }) {
     function set(next) {
       index = Math.min(allowed.length - 1, Math.max(0, next));
       minutes = allowed[index];
+      shownMinutes = minutes;
       slider.value = String(index);
       slider.setAttribute('aria-valuetext', `${formatMinutes(minutes)}, ${lengthName(minutes)}`);
       slider.style.setProperty('--fill', `${(index / Math.max(1, allowed.length - 1)) * 100}%`);
@@ -1957,6 +2404,79 @@ export function mountCombat(container, { params, navigate }) {
         : character.level > area.maxLevel + (state.content.easyAbove ?? 3)
           ? h('p', { class: 'region-warning', text: t('To miejsce jest już dla Ciebie za łatwe: dostaniesz mało doświadczenia.') })
           : null;
+
+    if (compactPages()) return compactPlace();
+
+    // The same parts condensed (explore-compact.js): the picture, the threat
+    // in one line, the length and "Wyrusz", the rest in the windows of the
+    // squares, each square with what it holds now.
+    function compactPlace() {
+      const page = placePage({
+        area,
+        first,
+        stale: render,
+        marks: [t('poz. {min}–{max}', { min: area.minLevel, max: area.maxLevel }), signedArea(region.id, area.id) && signChipText()],
+        openCreatures: () =>
+          dangersSheet(area, false, h('div', { class: 'ex-window' }, h('p', { class: 'region-description', text: area.description }), chestButton(area))),
+        poster: character.wanted?.areaId === area.id && wantedStrip(character, true),
+        gauge,
+        threatAlone,
+        watchLine,
+        notes: [levelNote, area.companionsAdvice && h('p', { class: 'region-warning', text: area.companionsAdvice })],
+        less,
+        slider,
+        more,
+        kind,
+        value,
+        riding,
+        longer: longer && h('p', { class: 'duration-lock', text: t('Dłuższe wyprawy, do {time}, od poziomu {level}.', { time: formatMinutes(longer.minutes), level: longer.level }) }),
+        bonuses: bonusList(character),
+        potions: potions?.element,
+        meal: meal?.element,
+        choices,
+        scoutBox,
+        party: party?.element,
+        haul: haul?.element,
+        start,
+        quick,
+      });
+      const dangers = area.dangers ?? [];
+      const known = dangers.filter((danger) => met.has(danger.monsterId)).length;
+      openOptions = page.openOptions;
+      // Under the length: the way to a lower chance, "Unikaj" where that is
+      // low or moderate, else a safer place; or that this one is too easy.
+      const hintOf = (answer, threat) => {
+        const calm = calmer(answer, threat);
+        if (calm && (['low', 'moderate'].includes(calm.level) || !safer)) {
+          avoidLink.textContent = t('Z „Unikaj elit i czempionów”: {chance}', { chance: calm.chance });
+          return avoidLink;
+        }
+        if (safer) return saferLink;
+        return threat === 'low' && character.level > area.maxLevel + (state.content.easyAbove ?? 3) ? t('Za łatwe miejsce: mało doświadczenia') : null;
+      };
+      compact = () => {
+        const answer = options[area.id];
+        const threat = fresh(answer) ? ratingsOf(answer)?.[minutes] : undefined;
+        const chosen =
+          Object.values(potions?.taken() ?? {}).filter((count) => count > 0).length +
+          [Boolean(meal?.chosen()), avoiding(), seeking(), questsTraced(), unknownTraced(), Boolean(scouted), hardOn(), hellOn()].filter(Boolean).length;
+        page.show({
+          threat,
+          threatName: threat ? t(THREAT_NAMES[threat]) : '…',
+          chance: threat ? t(chanceShort(answer), { chance: faintText(faintsOf(answer)?.[minutes]) }) : '',
+          hint: hintOf(answer, threat),
+          time: formatMinutes(minutes),
+          options: chosen > 0 ? t('wybrane: {count}', { count: chosen }) : '',
+          party: partyIn ? (partyGoers ? countOf(partyGoers.length, 'echo', 'echa', 'ech') : t('bez ech')) : '',
+          loot: brings ? `${formatCompact(brings.xp >= 1e4 && brings.xp < 1e6 ? Math.round(brings.xp / 1000) * 1000 : brings.xp)}${partyIn ? '' : ' XP'}` : '',
+          creatures: `${known}/${dangers.length}`,
+          chest: dangers.length > 0 && known === dangers.length && !(character.bestiary ?? []).includes(area.id),
+          quick: character.quickHunts ? t('{known} z {all}', { known: character.quickHunts.left + (character.quickHunts.flash?.left ?? 0), all: character.quickHunts.count + (character.quickHunts.flash?.count ?? 0) }) : '',
+        });
+      };
+      compact();
+      return h('div', { class: 'stack' }, compactRest(character), page.element);
+    }
 
     return h(
       'div',
@@ -2265,7 +2785,7 @@ export function mountCombat(container, { params, navigate }) {
     if (countdown) {
       setTimer(countdown, formatCountdown(activity.endsAt - now));
       const done = (now - activity.startedAt) / (activity.endsAt - activity.startedAt);
-      progress.style.width = `${Math.min(100, Math.max(0, done * 100))}%`;
+      growBar(progress, done);
     }
     news?.tick(now);
   }

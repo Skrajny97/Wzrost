@@ -88,7 +88,18 @@
           "title": { "type": "string", "minLength": 1 },
           "story": { "type": "string", "minLength": 1, "description": "Kilka zdań o mieszkańcu, w brzmieniu autora (pytania 159–163)." },
           "brief": { "type": "string", "minLength": 1, "description": "Tryb uproszczony (#299): co mieszkaniec robi, jednym krótkim zdaniem, zamiast historii na jego karcie." },
-          "greetings": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Powitanie na każdym stopniu relacji, po kolei; ostatnie zostaje na wyższych." }
+          "greetings": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Powitanie na każdym stopniu relacji, po kolei; ostatnie zostaje na wyższych." },
+          "withoutGames": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["story", "brief", "greetings"],
+            "description": "Słowa mieszkańca w aplikacji na iPhone’a, gdy Salon Gier jest tam bez gier losowych (src/server/parlour.js).",
+            "properties": {
+              "story": { "type": "string", "minLength": 1 },
+              "brief": { "type": "string", "minLength": 1 },
+              "greetings": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+            }
+          }
         }
       }
     },
@@ -107,14 +118,14 @@
         "perks": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["packDiscount", "choices", "ascension", "forge", "recipes", "herbs", "materials", "legendary", "discount", "slower", "slowerMaterials", "premium", "hire", "mount", "present"],
+          "required": ["packDiscount", "choices", "ascension", "forge", "potions", "herbs", "materials", "legendary", "discount", "slower", "slowerMaterials", "premium", "hire", "mount", "present"],
           "description": "Korzyść stopnia, w kolejności linijki. {percent} i {count} wypełnia gra z danych usług mieszkańców, {rarity} nazwą rzadkości.",
           "properties": {
             "packDiscount": { "type": "string", "pattern": "\\{percent\\}" },
             "choices": { "type": "string", "pattern": "\\{count[|}]" },
             "ascension": { "type": "string", "minLength": 1 },
             "forge": { "type": "string", "pattern": "\\{rarity\\}" },
-            "recipes": { "type": "string", "pattern": "\\{count[|}]" },
+            "potions": { "type": "string", "pattern": "\\{count[|}]", "description": "Mikstury, które mieszkaniec daje raz na tym stopniu (gifts.standing, 3043 A)." },
             "herbs": { "type": "string", "pattern": "\\{count[|}]" },
             "materials": { "type": "string", "pattern": "\\{rarity\\}" },
             "legendary": { "type": "string", "pattern": "\\{count[|}]", "description": "Legendarne materiały u garbarza (#289): {count} to ile sztuk wszystkich dziennie." },
@@ -152,7 +163,7 @@
         "perks": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["special", "quality", "market", "forge", "herbYield", "brewFaster", "potionFights", "anvilDiscount", "workshopFaster", "workshopLuck", "materialDrops", "rareOdds", "tanneryPremium", "marketFee", "wandererItems", "auctionHours"],
+          "required": ["special", "quality", "market", "forge", "herbYield", "brewFaster", "potionFights", "anvilDiscount", "workshopFaster", "workshopLuck", "materialDrops", "rareOdds", "tanneryPremium", "marketFee", "wandererItems", "auctionHours", "cropYield", "mineralYield", "jewelsFaster", "fishYield", "cookFaster"],
           "properties": {
             "special": { "type": "string", "minLength": 1 },
             "quality": { "type": "string", "minLength": 1 },
@@ -167,6 +178,11 @@
             "materialDrops": { "type": "string", "minLength": 1 },
             "rareOdds": { "type": "string", "minLength": 1 },
             "tanneryPremium": { "type": "string", "minLength": 1 },
+            "cropYield": { "type": "string", "minLength": 1 },
+            "mineralYield": { "type": "string", "minLength": 1 },
+            "jewelsFaster": { "type": "string", "minLength": 1 },
+            "fishYield": { "type": "string", "minLength": 1 },
+            "cookFaster": { "type": "string", "minLength": 1 },
             "marketFee": { "type": "string", "minLength": 1 },
             "wandererItems": { "type": "string", "minLength": 1 },
             "auctionHours": { "type": "string", "minLength": 1 }
@@ -264,6 +280,11 @@
         "materialDrops": { "$ref": "#/definitions/brotherhoodPerk" },
         "rareOdds": { "$ref": "#/definitions/brotherhoodPerk" },
         "tanneryPremium": { "$ref": "#/definitions/brotherhoodPerk" },
+        "cropYield": { "$ref": "#/definitions/brotherhoodPerk" },
+        "mineralYield": { "$ref": "#/definitions/brotherhoodPerk" },
+        "jewelsFaster": { "$ref": "#/definitions/brotherhoodPerk" },
+        "fishYield": { "$ref": "#/definitions/brotherhoodPerk" },
+        "cookFaster": { "$ref": "#/definitions/brotherhoodPerk" },
         "marketFee": { "$ref": "#/definitions/brotherhoodPerk" },
         "wandererItems": { "$ref": "#/definitions/brotherhoodPerk" },
         "auctionHours": { "$ref": "#/definitions/brotherhoodPerk" }
@@ -918,7 +939,7 @@
             "count": { "type": "integer", "minimum": 1, "description": "Ilu rywali do wyboru." },
             "pool": { "type": "integer", "minimum": 1, "description": "Spośród ilu postaci o najbliższej ocenie się ich losuje." },
             "rerollsPerDay": { "type": "integer", "minimum": 1, "description": "Ile razy dziennie (od północy czasu polskiego) gracz może wylosować innych rywali przyciskiem „Losuj innych” (874)." },
-            "levelShare": { "type": "number", "exclusiveMinimum": 0, "description": "Pula rywali tylko spośród postaci, których poziom różni się najwyżej o taką część wyższego z dwóch poziomów (1706 A, 12.12.2026: 10%); gdy takich jest za mało, pulę dopełniają najbliżsi poziomem." },
+            "levelShare": { "type": "number", "exclusiveMinimum": 0, "description": "Pula rywali, na wszystkich trzech Arenach (w drużynach i kartach od 3413 A, 23.12.2026), tylko spośród postaci, których poziom różni się najwyżej o taką część wyższego z dwóch poziomów (1706 A, 12.12.2026: 10%); gdy takich jest za mało, pulę dopełniają najbliżsi poziomem." },
             "levelMin": { "type": "integer", "minimum": 0, "description": "Przy niskich poziomach różnica poziomów w puli rywali może być i tak co najmniej taka (1706 A: 5 poziomów)." },
             "seriesSamples": { "type": "integer", "minimum": 1, "description": "Przy „Walcz N razy” każdą walkę po pierwszej gra toczy z tym z rywali, z którym średnio zgarnie się najwięcej punktów oceny (#322). Szanse z każdym rywalem liczy z tylu próbnych pojedynków." }
           }
@@ -980,11 +1001,16 @@
         "leagues": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["minSize", "systemPointShares"],
-          "description": "Ligi tabeli tygodnia pojedynków (1707 B, 12.12.2026; weekLeagues w src/engine/pvp-arena.js): tabela dzieli się po równo według poziomu postaci na tyle lig, ile udziałów ma systemPointShares, Liga I to najwyższe poziomy; przy małej tabeli lig jest mniej, tak żeby w każdej było co najmniej minSize postaci (zawsze co najmniej jedna). W lidze miejsca idą według oceny, a nagrody z rewards, z Punktami Systemu w udziale ligi (zaokrąglonymi); złoto i przedmioty jak w Lidze I. Nazwy lig: texts.leagues.",
+          "required": ["minSize", "step", "span", "crowd", "lastShare", "shareStep", "shareCurve"],
+          "description": "Ligi tabel tygodnia: pojedynków, drużyn i kart (0.8.65; cutLeagues i leagueShare w src/engine/arena-leagues.js, src/server/arena-leagues.js; wcześniej cztery równe ligi tylko w pojedynkach, 1707 B). Poziomy dzielą się co step na ligi tak wąskie, jak się da, z co najmniej minSize postaciami w każdej; Liga I to najwyższe poziomy. W lidze miejsca idą według oceny, a nagrody z rewards, z Punktami Systemu w udziale ligi (zaokrąglonymi); złoto i przedmioty jak w Lidze I. Nazwa ligi: texts.leagueName.",
           "properties": {
-            "minSize": { "type": "integer", "minimum": 1, "description": "Najmniej postaci w lidze przy małej tabeli (w grze 10)." },
-            "systemPointShares": { "type": "array", "minItems": 1, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }, "description": "Udział Punktów Systemu z rewards w każdej lidze, od Ligi I (1707 B: 1, trzy czwarte, połowa, ćwierć)." }
+            "minSize": { "type": "integer", "minimum": 1, "description": "Najmniej postaci w lidze, gdy się ustala (w grze 12)." },
+            "step": { "type": "integer", "minimum": 1, "description": "Co ile poziomów może być granica ligi (w grze 10)." },
+            "span": { "type": "integer", "minimum": 1, "description": "Ile poziomów obejmuje liga, której nie trzeba już dzielić (w grze 20)." },
+            "crowd": { "type": "integer", "minimum": 1, "description": "Od ilu postaci liga może być węższa niż span (w grze 24, na 10 poziomów)." },
+            "lastShare": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Udział Punktów Systemu z rewards w ostatniej lidze; w Lidze I cały (w grze ćwierć)." },
+            "shareStep": { "type": "number", "minimum": 0, "maximum": 1, "description": "Przy małej liczbie lig: udział ligi nie jest mniejszy niż 1 minus tyle za każdą ligę w dół (w grze ćwierć, jak w dawnych czterech ligach pojedynków)." },
+            "shareCurve": { "type": "number", "minimum": 1, "description": "Jak udział spada od Ligi I do ostatniej: potęga drogi w dół. 1: w każdej lidze o tyle samo, 2 (w grze): u góry powoli, niżej szybciej, żeby prawie nikt nie dostawał za to samo miejsce mniej niż w dawnych czterech ligach pojedynków." }
           }
         },
         "keepDays": { "type": "integer", "minimum": 1 },
@@ -1016,7 +1042,7 @@
             "intro", "rules", "rerollRule", "ratingRules", "tableRules", "rating", "place", "noPlace", "fightsLeft", "used", "rivals", "noRivals", "rival", "stake", "fight",
             "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "limitWin", "limitDraw", "defences", "defencesNew", "noDefences", "defenceNew",
             "defenceTitle", "noReplay", "defenceWin", "defenceLoss", "defenceDraw", "tabFights", "tabTable",
-            "tableEnds", "tableEmpty", "ownPlace", "leagues", "league", "rewards", "rewardsLeague", "tierOne", "tierMany", "tierRest", "due", "dueLeague", "claim", "claimed", "rewardItem", "itemToBag", "bagFull", "season", "locked", "gone", "noReward"
+            "tableEnds", "tableEmpty", "ownPlace", "leagueName", "league", "leagueRules", "rewards", "rewardsLeague", "tierOne", "tierMany", "tierRest", "due", "dueLeague", "claim", "claimed", "rewardItem", "itemToBag", "bagFull", "season", "locked", "gone", "noReward"
           ],
           "additionalProperties": {
             "anyOf": [
@@ -1041,7 +1067,7 @@
               "required": ["count", "pool", "rerollsPerDay"],
               "properties": {
                 "count": { "type": "integer", "minimum": 1, "description": "Ilu rywali do wyboru." },
-                "pool": { "type": "integer", "minimum": 1, "description": "Spośród ilu postaci z ułożoną talią o najbliższej ocenie kart się ich losuje." },
+                "pool": { "type": "integer", "minimum": 1, "description": "Spośród ilu postaci z podobnego poziomu (arena.rivals.levelShare) o najbliższej ocenie kart się ich losuje." },
                 "rerollsPerDay": { "type": "integer", "minimum": 1, "description": "Ile razy dziennie gracz może wylosować innych rywali („Losuj innych”)." }
               }
             },
@@ -1088,7 +1114,7 @@
                 "tab", "boardDuels", "boardCards", "intro", "rating", "place", "noPlace", "matchesLeft", "used", "deck", "strength", "typeCount", "deckNote", "noStarter", "noDeck", "noDeckPlay",
                 "defences", "defencesNew", "noDefences", "defenceNew", "defenceWin", "defenceLoss", "defenceDraw", "rivals", "noRivals", "rival", "stake", "play", "reroll", "rerollsUsed", "noOthers",
                 "gone", "running", "noMatch", "rivalHero", "rivalHeroUsed", "rivalSkillNow", "rivalSkillUsed", "divider", "aim", "surrender", "endWith", "endRating", "endChange",
-                "tableEnds", "tableEmpty", "ownPlace", "column", "rewards", "rewardsNote", "tierOne", "tierMany", "tierRest", "due", "claim", "claimed", "noReward", "season", "rules", "tableRules"
+                "tableEnds", "tableEmpty", "ownPlace", "column", "rewards", "rewardsLeague", "rewardsNote", "tierOne", "tierMany", "tierRest", "due", "dueLeague", "claim", "claimed", "noReward", "season", "rules", "tableRules"
               ],
               "additionalProperties": {
                 "anyOf": [
@@ -1142,7 +1168,7 @@
                 "pool": {
                   "type": "integer",
                   "minimum": 1,
-                  "description": "Spośród ilu postaci z drużyną o najbliższej ocenie drużyny się je losuje."
+                  "description": "Spośród ilu postaci z drużyną, z podobnego poziomu (arena.rivals.levelShare), o najbliższej ocenie drużyny się je losuje."
                 },
                 "rerollsPerDay": {
                   "type": "integer",
@@ -1273,7 +1299,7 @@
             },
             "texts": {
               "type": "object",
-              "required": ["tab", "board", "boardDuels", "intro", "team", "teamNote", "noTeam", "rules", "rerollRule", "ratingRules", "tableRules", "rating", "place", "noPlace", "fightsLeft", "used", "rivals", "noRivals", "rival", "rivalTeam", "rivalTeamFemale", "rivalMate", "rivalMateFemale", "rivalAlone", "stake", "fight", "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "limitWin", "limitDraw", "defences", "defencesNew", "noDefences", "defenceNew", "defenceTitle", "noReplay", "defenceWin", "defenceLoss", "defenceDraw", "tableEnds", "tableEmpty", "ownPlace", "rewards", "rewardsNote", "tierOne", "tierMany", "tierRest", "due", "claim", "claimed", "season", "locked", "gone", "noReward"],
+              "required": ["tab", "board", "boardDuels", "intro", "team", "teamNote", "noTeam", "rules", "rerollRule", "ratingRules", "tableRules", "rating", "place", "noPlace", "fightsLeft", "used", "rivals", "noRivals", "rival", "rivalTeam", "rivalTeamFemale", "rivalMate", "rivalMateFemale", "rivalAlone", "stake", "fight", "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "limitWin", "limitDraw", "defences", "defencesNew", "noDefences", "defenceNew", "defenceTitle", "noReplay", "defenceWin", "defenceLoss", "defenceDraw", "tableEnds", "tableEmpty", "ownPlace", "rewards", "rewardsLeague", "rewardsNote", "tierOne", "tierMany", "tierRest", "due", "dueLeague", "claim", "claimed", "season", "locked", "gone", "noReward"],
               "additionalProperties": {
                 "anyOf": [
                   { "type": "string", "minLength": 1 },
@@ -1289,7 +1315,7 @@
     "market": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["hours", "minHours", "fee", "offers", "brotherhood", "minRaise", "maxPrice", "kinds", "reputation", "merchant", "wanderer", "testSeller", "testMinutes", "resident", "log", "browse", "averageDays"],
+      "required": ["hours", "minHours", "fee", "offers", "brotherhood", "minRaise", "maxPrice", "kinds", "reputation", "merchant", "wanderer", "testSeller", "testMinutes", "resident", "log", "browse", "similar", "averageDays"],
       "description": "Targowisko (część III, pytania 237–242): oferty graczy jak aukcje i oferty mieszkańców (src/engine/market.js). Wystawiający wybiera, ile godzin trwa oferta: od minHours do hours, co godzinę, a bez wyboru hours. Oferta ma cenę wywoławczą i opcjonalną ceną „Kup teraz”. Targowisko bierze fee ceny sprzedaży. Postać ma naraz offers ofert i jedną więcej na każdy stopień reputacji bractwa brotherhood ponad pierwszy. Kolejna oferta w licytacji to co najmniej minRaise więcej, nie mniej niż złoto więcej. Ceny do maxPrice. kinds: co da się wystawić. reputation: punkt reputacji bractwa za każde goldPerPointPerLevel złota razy poziom postaci z handlu, najwyżej daily dziennie. merchant: kupiec codziennie sprzedaje goods sztuk rodzajów (zioła, materiały rzadkości materialRarities, części rzadkości partRarities) po cenie margin razy więcej niż najwyższa cena skupu u NPC, razy wahanie dnia z zakresu swing; postać kupi dziennie do stock sztuk każdego. wanderer: raz w tygodniu, na dobę, wędrowny handlarz ma items przedmiotów na poziom postaci, rzadkości losowanych z wagami rarities, po cenie priceFactor razy tyle, ile płaci złomiarz. testSeller i testMinutes: na wersji testowej „Testuj Osadę” wystawia próbne oferty od tego handlarza, na tyle minut.",
       "properties": {
         "hours": { "type": "integer", "minimum": 1 },
@@ -1312,10 +1338,11 @@
         "browse": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["page", "most"],
-          "description": "Wyszukiwanie w ofertach graczy (uwagi gracza przekazane przez autora 11.11.2026: „za chwilę każdy będzie wystawiał coś i strasznie ciężko będzie coś znaleźć”): serwer filtruje i układa wszystkie otwarte oferty, a strona dostaje page ofert naraz; „Pokaż kolejne” dokłada następne page, najwyżej do most.",
-          "properties": { "page": { "type": "integer", "minimum": 1 }, "most": { "type": "integer", "minimum": 1 } }
+          "required": ["page", "most", "nearShare", "goods", "sellers"],
+          "description": "Wyszukiwanie w ofertach graczy (uwagi gracza przekazane przez autora 11.11.2026: „za chwilę każdy będzie wystawiał coś i strasznie ciężko będzie coś znaleźć”): serwer filtruje i układa wszystkie otwarte oferty, a strona dostaje page ofert naraz; „Pokaż kolejne” dokłada następne page, najwyżej do most. nearShare: „Na mój poziom” (22.12.2026) schodzi do tej części niższego z dwóch poziomów postaci, a w górę sięga blokady poziomu przedmiotów (levelsNear). goods: ile kafelków towarów naraz (goodsOnSale). sellers: od ilu sprzedawców najwyżej kupuje się sztuki jednym przyciskiem (piecesPlan).",
+          "properties": { "page": { "type": "integer", "minimum": 1 }, "most": { "type": "integer", "minimum": 1 }, "nearShare": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }, "goods": { "type": "integer", "minimum": 1 }, "sellers": { "type": "integer", "minimum": 1, "maximum": 20 } }
         },
+        "similar": { "type": "object", "additionalProperties": false, "required": ["levels", "levelShare"], "description": "Za ile sprzedały się przedmioty podobne do wystawianego (similarPrice; autor, 22.12.2026): ten sam rodzaj i rzadkość, poziom o najwyżej levels albo levelShare poziomu wyższy lub niższy, z ostatnich averageDays dni; liczy się cena środkowa.", "properties": { "levels": { "type": "integer", "minimum": 1 }, "levelShare": { "type": "number", "minimum": 0, "maximum": 1 } } },
         "averageDays": { "type": "integer", "minimum": 1, "description": "Średnia cena na Targowisku (pomysł gracza przekazany przez autora 15.12.2026): przy ziołach, miksturach i pozostałych towarach, poza przedmiotami do założenia, gra pokazuje średnią cenę za sztukę z ofert sprzedanych w ostatnich averageDays dniach: złoto zapłacone przez kupujących podzielone przez sprzedane sztuki. Próbne oferty wersji testowej się nie liczą." },
         "kinds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["item", "herb", "potion", "material", "part", "mineral", "scroll", "pantry", "card", "effect-card"] } },
         "reputation": { "type": "object", "additionalProperties": false, "required": ["goldPerPointPerLevel", "daily"], "properties": { "goldPerPointPerLevel": { "type": "number", "exclusiveMinimum": 0 }, "daily": { "type": "integer", "minimum": 0 } } },
@@ -1399,8 +1426,8 @@
         }
       }
     },
-    "herbalist": { "type": "object", "additionalProperties": false, "required": ["resident", "brotherhood", "premium", "reputation", "sell", "teaching", "recipes"], "properties": { "$comment": { "type": "string" }, "resident": { "type": "string", "description": "Zielarka: id mieszkańca, przy którym rośnie relacja za handel." }, "brotherhood": { "type": "string", "description": "Bractwo, u którego rośnie reputacja za handel." }, "premium": { "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0 }, "description": "O ile więcej niż złomiarz płaci zielarka, według stopnia relacji z nią." }, "reputation": { "type": "object", "additionalProperties": false, "required": ["goldPerPointPerLevel", "daily"], "properties": { "goldPerPointPerLevel": { "type": "number", "exclusiveMinimum": 0 }, "daily": { "type": "integer", "minimum": 0 } } }, "sell": { "type": "object", "additionalProperties": false, "required": ["margin", "stock", "levelFrom", "levelGrowth"], "description": "Zioła, które zielarka sprzedaje.", "properties": { "margin": { "type": "number", "exclusiveMinimum": 1, "description": "Ile razy drożej niż najwięcej, ile za zioło płaci ktokolwiek w grze." }, "stock": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1 }, "description": "Ile ziół, od najniższego poziomu Zielarstwa, sprzedaje przy każdym stopniu relacji z nią." }, "levelFrom": { "type": "integer", "minimum": 1, "description": "Od którego poziomu postaci ceny ziół rosną z poziomem (#428, jak u Wszebora): cena bez zniżki razy to, ile razy więcej złota daje godzina wypraw na poziomie postaci niż na tym poziomie. Gdy to więcej niż cena po zniżce relacji, cena rośnie o część levelGrowth różnicy. Tak samo rosną zioła u Gościwita." }, "levelGrowth": { "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0, "maximum": 1 }, "description": "Jaką część wzrostu ceny zioła z poziomem postaci płaci się przy każdym stopniu relacji z zielarką (1: cały, 0,5: połowę). Nie może rosnąć z wyższym stopniem." } } }, "teaching": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["kind", "id"], "properties": { "kind": { "enum": ["relation", "reputation"] }, "id": { "type": "string", "minLength": 1 } } }, "description": "Co liczy się do rzadkich przepisów zielarki (682 A i C): relacja z mieszkańcem (relation, id mieszkańca) albo reputacja bractwa (reputation, id bractwa). Przepis jest znany od swojego stopnia w którejkolwiek z nich." }, "recipes": { "type": "object", "additionalProperties": false, "required": ["title", "counted", "ready", "level", "next", "taught"], "description": "Słowa chaty o rzadkich przepisach Alchemii, których uczy zielarka (taught w professions.json, 121 A).", "properties": { "title": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }, "counted": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "minLength": 1 }, "description": "Przepis po liczbie: 1, 2–4, 5 i więcej." }, "ready": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }, "level": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }, "next": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }, "taught": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } } } } } },
-    "wanted": { "type": "object", "additionalProperties": false, "description": "Poszukiwani (619 B; src/engine/wanted.js): listy gończe sołtysa za nazwanymi odmianami stworów i wyjętymi spod prawa. Zasady w $comment bloku w data/settlement.json.", "required": ["resident", "places", "lower", "creatures", "chance", "strength", "goldPerLevel", "goldStep", "timePoints", "brotherhood", "reputation", "relationGain", "loot", "reroll", "variants", "outlaws", "texts"], "properties": { "$comment": { "type": "string" }, "resident": { "type": "string", "description": "Sołtys: id mieszkańca, który wywiesza listy i płaci nagrody." }, "backdrop": { "type": "string", "description": "Tło karty Poszukiwanych: /art/places/<backdrop>.png." }, "places": { "type": "integer", "minimum": 1, "description": "Z ilu kolejnych miejsc otwartych dla postaci są listy." }, "lower": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["from", "places"], "properties": { "from": { "type": "integer", "minimum": 1, "description": "Od którego pierwszego poziomu najwyższego otwartego miejsca postaci (z miejscem z Sali prób) obowiązuje ten próg." }, "places": { "type": "integer", "minimum": 0, "description": "O ile miejsc pod najwyższym otwartym leży najwyższe z miejsc listów (miejsce ma 5 poziomów, więc 1 to ok. 5 poziomów niżej, a 3 ok. 15)." } } }, "description": "Progi zejścia listów: obowiązuje ten z największym `from`, które nie przekracza pierwszego poziomu najwyższego otwartego miejsca. Nagroda za list jest z miejsca o tyle wyżej, o ile listy zeszły." }, "creatures": { "type": "integer", "minimum": 1, "description": "Ile listów dziennie za odmianami stworów." }, "chance": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Szansa, że walka na wyprawie w miejscu z listu jest walką z poszukiwanym." }, "strength": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 }, "description": "[obrażenia, HP] poszukiwanego względem elity miejsca." }, "goldPerLevel": { "type": "number", "exclusiveMinimum": 0 }, "goldStep": { "type": "integer", "minimum": 1 }, "timePoints": { "type": "integer", "minimum": 0 }, "brotherhood": { "type": "string" }, "reputation": { "type": "integer", "minimum": 0 }, "relationGain": { "type": "integer", "minimum": 0 }, "loot": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }, "description": "Wagi rzadkości łupu wyjętego spod prawa." }, "reroll": { "type": "object", "additionalProperties": false, "required": ["$comment", "perDay"], "description": "Przelosowanie listu gończego kostką (24.11.2026; src/engine/wanted.js: rerollPoster). Zasady w $comment.", "properties": { "$comment": { "type": "string" }, "perDay": { "type": "integer", "minimum": 0, "description": "Ile darmowych przelosowań listów na dobę zadań narratora (do północy czasu polskiego)." } } }, "variants": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["area", "monster", "name"], "properties": { "area": { "type": "string" }, "monster": { "type": "string" }, "name": { "type": "string", "minLength": 1 }, "female": { "type": "boolean" } } } }, "outlaws": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Przeciwnicy z events.json (foes)." }, "texts": { "type": "object", "additionalProperties": false, "required": ["title", "intro", "footer", "wanted", "outlaw", "place", "trophyReward", "lootReward", "take", "drop", "claim", "done", "hunting", "beaten", "earlier", "one", "gone", "notBeaten", "claimFirst", "carried", "claimed", "rerollHeld", "rerollDone", "rerollLimit", "rerollNone", "meet", "won", "trophy", "loot"], "properties": { "title": { "type": "string", "minLength": 1 }, "intro": { "type": "string", "minLength": 1 }, "footer": { "type": "string", "minLength": 1 }, "wanted": { "type": "string", "minLength": 1 }, "outlaw": { "type": "string", "minLength": 1 }, "place": { "type": "string", "minLength": 1 }, "trophyReward": { "type": "string", "minLength": 1 }, "lootReward": { "type": "string", "minLength": 1 }, "take": { "type": "string", "minLength": 1 }, "drop": { "type": "string", "minLength": 1 }, "claim": { "type": "string", "minLength": 1 }, "done": { "type": "string", "minLength": 1 }, "hunting": { "type": "string", "minLength": 1 }, "beaten": { "type": "string", "minLength": 1 }, "earlier": { "type": "string", "minLength": 1 }, "one": { "type": "string", "minLength": 1 }, "gone": { "type": "string", "minLength": 1 }, "notBeaten": { "type": "string", "minLength": 1 }, "claimFirst": { "type": "string", "minLength": 1 }, "carried": { "type": "string", "minLength": 1, "description": "Odmowa porzucenia listu albo wzięcia innego, gdy postać wyruszyła z listem na wyprawę, do odebrania jej raportu." }, "claimed": { "type": "string", "minLength": 1 }, "rerollHeld": { "type": "string", "minLength": 1, "description": "Odmowa przelosowania listu w ręku (także tego, z którym postać jest na wyprawie)." }, "rerollDone": { "type": "string", "minLength": 1, "description": "Odmowa przelosowania wypełnionego listu." }, "rerollLimit": { "type": "string", "minLength": 1, "description": "Odmowa, gdy dzisiejsze przelosowania listów są wykorzystane." }, "rerollNone": { "type": "string", "minLength": 1, "description": "Odmowa, gdy w miejscach dnia nie ma już listu, którego dziś nie było." }, "meet": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }, "won": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }, "trophy": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }, "loot": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } } } } } },
+    "herbalist": { "type": "object", "additionalProperties": false, "required": ["resident", "brotherhood", "premium", "reputation", "sell"], "properties": { "$comment": { "type": "string" }, "resident": { "type": "string", "description": "Zielarka: id mieszkańca, przy którym rośnie relacja za handel." }, "brotherhood": { "type": "string", "description": "Bractwo, u którego rośnie reputacja za handel." }, "premium": { "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0 }, "description": "O ile więcej niż złomiarz płaci zielarka, według stopnia relacji z nią." }, "reputation": { "type": "object", "additionalProperties": false, "required": ["goldPerPointPerLevel", "daily"], "properties": { "goldPerPointPerLevel": { "type": "number", "exclusiveMinimum": 0 }, "daily": { "type": "integer", "minimum": 0 } } }, "sell": { "type": "object", "additionalProperties": false, "required": ["margin", "stock", "levelFrom", "levelGrowth"], "description": "Zioła, które zielarka sprzedaje.", "properties": { "margin": { "type": "number", "exclusiveMinimum": 1, "description": "Ile razy drożej niż najwięcej, ile za zioło płaci ktokolwiek w grze." }, "stock": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1 }, "description": "Ile ziół, od najniższego poziomu Zielarstwa, sprzedaje przy każdym stopniu relacji z nią." }, "levelFrom": { "type": "integer", "minimum": 1, "description": "Od którego poziomu postaci ceny ziół rosną z poziomem (#428, jak u Wszebora): cena bez zniżki razy to, ile razy więcej złota daje godzina wypraw na poziomie postaci niż na tym poziomie. Gdy to więcej niż cena po zniżce relacji, cena rośnie o część levelGrowth różnicy. Tak samo rosną zioła u Gościwita." }, "levelGrowth": { "type": "array", "minItems": 1, "items": { "type": "number", "minimum": 0, "maximum": 1 }, "description": "Jaką część wzrostu ceny zioła z poziomem postaci płaci się przy każdym stopniu relacji z zielarką (1: cały, 0,5: połowę). Nie może rosnąć z wyższym stopniem." } } } } },
+    "wanted": { "type": "object", "additionalProperties": false, "description": "Poszukiwani (619 B; src/engine/wanted.js): listy gończe sołtysa za nazwanymi odmianami stworów i wyjętymi spod prawa. Zasady w $comment bloku w data/settlement.json.", "required": ["resident", "places", "lower", "creatures", "chance", "strength", "goldPerLevel", "goldStep", "timePoints", "brotherhood", "reputation", "relationGain", "loot", "reroll", "variants", "outlaws", "texts"], "properties": { "$comment": { "type": "string" }, "resident": { "type": "string", "description": "Sołtys: id mieszkańca, który wywiesza listy i płaci nagrody." }, "backdrop": { "type": "string", "description": "Tło karty Poszukiwanych: /art/places/<backdrop>.png." }, "places": { "type": "integer", "minimum": 1, "description": "Z ilu kolejnych miejsc otwartych dla postaci są listy." }, "lower": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["from", "places"], "properties": { "from": { "type": "integer", "minimum": 1, "description": "Od którego pierwszego poziomu najwyższego otwartego miejsca postaci (z miejscem z Sali prób) obowiązuje ten próg." }, "places": { "type": "integer", "minimum": 0, "description": "O ile miejsc pod najwyższym otwartym leży najwyższe z miejsc listów (miejsce ma 5 poziomów, więc 1 to ok. 5 poziomów niżej, a 3 ok. 15)." } } }, "description": "Progi zejścia listów: obowiązuje ten z największym `from`, które nie przekracza pierwszego poziomu najwyższego otwartego miejsca. Nagroda za list jest z miejsca o tyle wyżej, o ile listy zeszły." }, "creatures": { "type": "integer", "minimum": 1, "description": "Ile listów dziennie za odmianami stworów." }, "chance": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Szansa, że walka na wyprawie w miejscu z listu jest walką z poszukiwanym." }, "strength": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 }, "description": "[obrażenia, HP] poszukiwanego względem elity miejsca." }, "goldPerLevel": { "type": "number", "exclusiveMinimum": 0 }, "goldStep": { "type": "integer", "minimum": 1 }, "timePoints": { "type": "integer", "minimum": 0 }, "brotherhood": { "type": "string" }, "reputation": { "type": "integer", "minimum": 0 }, "relationGain": { "type": "integer", "minimum": 0 }, "loot": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }, "description": "Wagi rzadkości łupu wyjętego spod prawa." }, "reroll": { "type": "object", "additionalProperties": false, "required": ["$comment", "perDay"], "description": "Przelosowanie listu gończego kostką (24.11.2026; src/engine/wanted.js: rerollPoster). Zasady w $comment.", "properties": { "$comment": { "type": "string" }, "perDay": { "type": "integer", "minimum": 0, "description": "Ile darmowych przelosowań listów na dobę zadań narratora (do północy czasu polskiego)." } } }, "variants": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["area", "monster", "name"], "properties": { "area": { "type": "string" }, "monster": { "type": "string" }, "name": { "type": "string", "minLength": 1 }, "female": { "type": "boolean" } } } }, "outlaws": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Przeciwnicy z events.json (foes)." }, "texts": { "type": "object", "additionalProperties": false, "required": ["title", "intro", "strength", "footer", "wanted", "outlaw", "place", "trophyReward", "lootReward", "take", "drop", "claim", "done", "hunting", "beaten", "earlier", "one", "gone", "notBeaten", "claimFirst", "carried", "claimed", "rerollHeld", "rerollDone", "rerollLimit", "rerollNone", "meet", "won", "trophy", "loot"], "properties": { "title": { "type": "string", "minLength": 1 }, "intro": { "type": "string", "minLength": 1 }, "strength": { "type": "string", "minLength": 1, "description": "Co gracz wie, zanim weźmie list: jak silny jest poszukiwany i że zwykle go spotka." }, "footer": { "type": "string", "minLength": 1 }, "wanted": { "type": "string", "minLength": 1 }, "outlaw": { "type": "string", "minLength": 1 }, "place": { "type": "string", "minLength": 1 }, "trophyReward": { "type": "string", "minLength": 1 }, "lootReward": { "type": "string", "minLength": 1 }, "take": { "type": "string", "minLength": 1 }, "drop": { "type": "string", "minLength": 1 }, "claim": { "type": "string", "minLength": 1 }, "done": { "type": "string", "minLength": 1 }, "hunting": { "type": "string", "minLength": 1 }, "beaten": { "type": "string", "minLength": 1 }, "earlier": { "type": "string", "minLength": 1 }, "one": { "type": "string", "minLength": 1 }, "gone": { "type": "string", "minLength": 1 }, "notBeaten": { "type": "string", "minLength": 1 }, "claimFirst": { "type": "string", "minLength": 1 }, "carried": { "type": "string", "minLength": 1, "description": "Odmowa porzucenia listu albo wzięcia innego, gdy postać wyruszyła z listem na wyprawę, do odebrania jej raportu." }, "claimed": { "type": "string", "minLength": 1 }, "rerollHeld": { "type": "string", "minLength": 1, "description": "Odmowa przelosowania listu w ręku (także tego, z którym postać jest na wyprawie)." }, "rerollDone": { "type": "string", "minLength": 1, "description": "Odmowa przelosowania wypełnionego listu." }, "rerollLimit": { "type": "string", "minLength": 1, "description": "Odmowa, gdy dzisiejsze przelosowania listów są wykorzystane." }, "rerollNone": { "type": "string", "minLength": 1, "description": "Odmowa, gdy w miejscach dnia nie ma już listu, którego dziś nie było." }, "meet": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }, "won": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }, "trophy": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }, "loot": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } } } } } },
     "gifts": {
       "type": "object",
       "additionalProperties": false,
@@ -1422,6 +1449,7 @@
             "properties": {
               "resident": { "$ref": "#/definitions/id" },
               "kind": { "enum": ["herb", "potion", "ore", "gem", "material", "gold"], "description": "Co lubi: zioła, mikstury, rudy, kamienie szlachetne, materiały zwykłych stworów albo złoto." },
+              "kinds": { "type": "array", "minItems": 1, "items": { "enum": ["herb", "potion", "ore", "gem", "material", "pantry"] }, "description": "Wszystko, co lubi, gdy lubi więcej niż kind; pantry to ryby, plony i potrawy ze Spiżarni (3049 A)." },
               "weekly": {
                 "type": "object",
                 "additionalProperties": false,
@@ -1439,6 +1467,11 @@
             }
           }
         },
+        "standing": {
+          "type": "object",
+          "description": "Mikstury, które mieszkaniec daje raz na stopniu relacji z nim: mieszkaniec, stopień, mikstura i ile sztuk (3043 A).",
+          "additionalProperties": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer", "minimum": 1 } } }
+        },
         "texts": {
           "type": "object",
           "additionalProperties": false,
@@ -1451,10 +1484,11 @@
             "kinds": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["herb", "potion", "ore", "gem", "material"],
+              "required": ["herb", "potion", "pantry", "ore", "gem", "material"],
               "properties": {
                 "herb": { "type": "string", "minLength": 1 },
                 "potion": { "type": "string", "minLength": 1 },
+                "pantry": { "type": "string", "minLength": 1 },
                 "ore": { "type": "string", "minLength": 1 },
                 "gem": { "type": "string", "minLength": 1 },
                 "material": { "type": "string", "minLength": 1 }

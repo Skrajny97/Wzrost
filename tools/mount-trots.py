@@ -74,6 +74,9 @@ A "trot" in art/mounts.json:
             or down) in at least "keep" of the frames (three quarters when
             not given). Made before "bob", so the body's sinking keeps them
             in step;
+  "flight": a flying mount put together from its body and its two wings
+            (tools/flight-frames.py) instead of "draft" and "frames"; its
+            saddles come with it;
   "picture": the frame of the loop (counted from 1) that is the mount's
              picture on its card in the Stajnia and the Sklep Systemu, cut
              to the mount, so the card shows the mount as it walks.
@@ -81,7 +84,7 @@ A "trot" in art/mounts.json:
     python3 -I tools/mount-trots.py [DRAFTS_DIR] [--ids stag]
 
 With --ids only those mounts are made anew. A mount's entry keeps what is
-set by hand beside the sheet: its "scale", "afoot" and "reins".
+set by hand beside the sheet: its "scale", "afoot", "flies" and "reins".
 
 DRAFTS_DIR (art/drafts/mounts-pixellab by default) holds the drafts'
 frames, e.g. after `git fetch origin art-drafts` and
@@ -109,6 +112,9 @@ def load_module(name, file):
 
 ride = load_module('ride_sheets', 'ride-sheets.py')
 walk = load_module('walk_tones', 'walk-tones.py')
+flight = load_module('flight_frames', 'flight-frames.py')
+stroll = load_module('walk_rig', 'walk-rig.py')
+gait = load_module('gait_rig', 'gait-rig.py')
 
 
 def clean(frame, rules):
@@ -344,6 +350,63 @@ def bob(frame, rule, index):
     return out
 
 
+def fly(mount_id, rule, out_dir, layers, shadows, breath):
+    """The pictures of a flying mount and what the game knows of them: its
+    layers (src/client/flight.js puts them together), with the shadow under them
+    all, each width of it once, and the fire over them."""
+    folder = 'art/scenes/mounts'
+    (cell, width), (box, box_width) = rule['cell'], rule['box']
+    kinds = {picture.tobytes(): picture for picture in shadows}
+    w, h = shadows[0].size
+    high = layers[0]['room']
+    # On the path, in the middle of the mount's place among the others.
+    under = {'name': 'shadow', 'sheet': in_a_row(list(kinds.values())), 'width': w, 'height': h, 'columns': len(kinds), 'frames': len(kinds), 'unlit': True,
+             'order': [list(kinds).index(picture.tobytes()) for picture in shadows], 'at': [[box - cell + (box_width - w) // 2, high - 3 - h]] * len(shadows)}
+    # Over all, and only on the one in the lead: the fire and the smoke, in the
+    # frames of the loop they belong to.
+    puffs, (w, h) = breath['frames'], breath['frames'][0].size
+    fire = {'name': 'breath', 'sheet': in_a_row(puffs), 'width': w, 'height': h, 'columns': len(puffs), 'frames': len(puffs), 'unlit': True, 'lead': True,
+            'order': [at - breath['from'] if 0 <= at - breath['from'] < len(puffs) else -1 for at in range(len(shadows))], 'at': [[breath['x'], breath['y']]] * len(shadows)}
+    out = {'layers': []}
+    for one in (under, *layers, fire):
+        name = f"{mount_id}-{one['name']}.png"
+        flight.save_plain(one['sheet'], os.path.join(out_dir, name))
+        out['layers'].append({'file': f'{folder}/{name}', **{key: one[key] for key in ('width', 'height', 'columns', 'frames', 'lag', 'order', 'unlit', 'lead', 'at') if key in one}})
+    out['reach'] = [box - cell, cell + width - box - box_width]
+    return out
+
+
+def tread(mount_id, out_dir, parts, frames):
+    """The sheets of a mount that walks along a long loop (tools/walk-rig.py),
+    in layers as a flight's (src/client/flight.js)."""
+    out = {'layers': []}
+    made = []
+    for number, (box, pictures) in enumerate(parts):
+        name = f"{mount_id}-{'walk' if number == 0 else 'part-' + str(number)}.png"
+        one = flight.layer(name, [placed(picture, box, frames[0].size) for picture in pictures], [(0, 0)] * len(frames), 0, len(parts[0][1]) // 2)
+        made.append(one)
+        flight.save_plain(one['sheet'], os.path.join(out_dir, name))
+        out['layers'].append({'file': f'art/scenes/mounts/{name}', **{key: one[key] for key in ('width', 'height', 'columns', 'frames', 'lag', 'at')}})
+    for at, frame in enumerate(frames):
+        if flight.put_together(made, at, frame.size).tobytes() != frame.tobytes():
+            raise ValueError(f'{mount_id}: frame {at} is not what its layers give')
+    return out
+
+
+def placed(picture, box, size):
+    whole = Image.new('RGBA', size, (0, 0, 0, 0))
+    whole.paste(picture, (box[0], box[1]))
+    return whole
+
+
+def in_a_row(pictures):
+    w, h = pictures[0].size
+    sheet = Image.new('RGBA', (w * len(pictures), h), (0, 0, 0, 0))
+    for index, picture in enumerate(pictures):
+        sheet.paste(picture, (index * w, 0))
+    return sheet
+
+
 def main():
     args = sys.argv[1:]
     only = None
@@ -356,13 +419,27 @@ def main():
     data_path = os.path.join(ROOT, 'data', 'animations.json')
     out_dir = os.path.join(ROOT, 'src', 'client', 'art', 'scenes', 'mounts')
     os.makedirs(out_dir, exist_ok=True)
-    mounts = {}
+    mounts, reins = {}, {}
     for mount_id, mount in config['mounts'].items():
         trot = mount.get('trot')
         if not trot or (only and mount_id not in only):
             continue
         folder = os.path.join(os.path.dirname(drafts), trot['dir']) if trot.get('dir') else drafts
-        frames = [clean(Image.open(os.path.join(folder, f"{trot['draft']}-{n}.png")).convert('RGBA'), trot.get('clean', [])) for n in trot['frames']]
+        seats = None
+        if trot.get('flight'):
+            frames, seats, shadows, layers, breath = flight.frames(
+                trot['flight'],
+                lambda path: Image.open(os.path.join(ROOT, path)).convert('RGBA'),
+                lambda draft, n: Image.open(os.path.join(folder, f'{draft}-{n}.png')).convert('RGBA'),
+            )
+        if trot.get('walk'):
+            frames, seats, parts = stroll.frames(trot['walk'], Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA'))
+        if trot.get('rig'):
+            # The drawing it has had from the start, stepping by its plan in
+            # tools/gait-rig.py, in the size it has in the game.
+            start = Image.open(os.path.join(ROOT, trot.get('from', mount['start']))).convert('RGBA')
+            frames, seats, room, bits = gait.frames(trot['rig'], patch(start, trot['patch'], (0, 0)) if trot.get('patch') else start)
+        frames = frames if seats else [clean(Image.open(os.path.join(folder, f"{trot['draft']}-{n}.png")).convert('RGBA'), trot.get('clean', [])) for n in trot['frames']]
         if trot.get('own'):
             start = Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA')
             frames = [own(frame, start, trot['own']) for frame in frames]
@@ -380,7 +457,9 @@ def main():
         if trot.get('bob'):
             frames = [bob(frame, trot['bob'], index) for index, frame in enumerate(frames)]
         width, height = frames[0].size
-        if trot.get('seat_in') == 'start':
+        if seats:
+            pass
+        elif trot.get('seat_in') == 'start':
             # The posed frames (tools/animate-mounts-skeleton.mjs) are all
             # new drawings: the saddle is looked for from the start frame.
             start = Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA')
@@ -390,7 +469,7 @@ def main():
         if trot.get('bob', {}).get('seat'):
             sx, sy = trot['bob']['seat']
             seats = [(sx, sy + sunk) for sunk in trot['bob']['body']]
-        if trot.get('patch'):
+        if trot.get('patch') and not trot.get('rig'):
             sx, sy = trot['seat'] if trot.get('seat_in') == 'start' else seats[0]
             frames = [patch(frame, trot['patch'], (x - sx, y - sy)) for frame, (x, y) in zip(frames, seats)]
             # The Stajnia's picture is the start frame cut to the mount.
@@ -402,12 +481,16 @@ def main():
             # is a frame of its walk ("picture", counted from 1), cut to the
             # mount, so the card shows it as it walks in the game (the
             # author: "zmienić wygląd w karcie na najnowszy, jeśli jest nowy").
-            shown = frames[trot['picture'] - 1]
+            # One that flies is shown as its drawing, without the shadow
+            # of its sheet.
+            shown = Image.open(os.path.join(ROOT, mount['start'])).convert('RGBA') if trot.get('flight') or trot.get('walk') else frames[trot['picture'] - 1]
             shown.crop(shown.getbbox()).save(os.path.join(ROOT, 'src', 'client', 'art', 'mounts', f'{mount_id}.png'), optimize=True)
-        sheet = Image.new('RGBA', (width * len(frames), height), (0, 0, 0, 0))
-        for index, frame in enumerate(frames):
-            sheet.alpha_composite(frame, (index * width, 0))
-        walk.save_indexed(sheet, os.path.join(out_dir, f'{mount_id}.png'))
+        path = os.path.join(out_dir, f'{mount_id}.png')
+        if not (trot.get('flight') or trot.get('walk')):
+            sheet = Image.new('RGBA', (width * len(frames), height), (0, 0, 0, 0))
+            for index, frame in enumerate(frames):
+                sheet.alpha_composite(frame, (index * width, 0))
+            walk.save_indexed(sheet, path)
         mounts[mount_id] = {
             'file': f'art/scenes/mounts/{mount_id}.png',
             'width': width,
@@ -416,6 +499,14 @@ def main():
             'fps': trot['fps'],
             'seats': [list(seat) for seat in seats],
         }
+        if trot.get('rig') and bits:
+            reins[mount_id] = {'bits': bits, 'hands': trot['hands']}
+        if trot.get('rig') and any(room):
+            mounts[mount_id]['reach'] = list(room)
+        if trot.get('flight'):
+            mounts[mount_id] = {**fly(mount_id, trot['flight'], out_dir, layers, shadows, breath), **{key: value for key, value in mounts[mount_id].items() if key != 'file'}}
+        if trot.get('walk'):
+            mounts[mount_id] = {**tread(mount_id, out_dir, parts, frames), **{key: value for key, value in mounts[mount_id].items() if key != 'file'}}
         print(mount_id, len(frames), 'frames', [list(seat) for seat in seats])
     # Only walk.mounts changes, in the file's own style: an entry a line.
     text = open(data_path, encoding='utf8').read()
@@ -423,10 +514,15 @@ def main():
     _, length = json.JSONDecoder().raw_decode(text[start:])
     before, _ = json.JSONDecoder().raw_decode(text[start:])
     for key, value in mounts.items():
-        for extra in ('scale', 'afoot', 'reins'):
-            if extra in before.get(key, {}):
+        for extra in ('scale', 'afoot', 'flies', 'reins'):
+            # A rig draws it in its size in the game.
+            if extra in before.get(key, {}) and not (extra == 'scale' and config['mounts'][key]['trot'].get('rig')):
                 value[extra] = before[key][extra]
-    mounts = {**{key: value for key, value in before.items() if key not in mounts}, **mounts} if only else mounts
+        if key in reins:
+            # The riders' own reins (tools/reindeer-reins.py --mount) meet these.
+            value['reins'] = {**value['reins'], **reins[key]}
+    # Each keeps its place among them.
+    mounts = {**{key: mounts.get(key, value) for key, value in before.items()}, **mounts} if only else mounts
     lines = [f'      {json.dumps(key)}: {{ {json.dumps(value, ensure_ascii=False)[1:-1]} }}' for key, value in mounts.items()]
     block = '{\n' + ',\n'.join(lines) + '\n    }' if lines else '{}'
     open(data_path, 'w', encoding='utf8').write(text[:start] + block + text[start + length:])

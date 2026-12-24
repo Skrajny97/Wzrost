@@ -8,9 +8,11 @@
 // it, in the report's arena.
 
 import { createArena } from '../arena.js';
+import { changeFields, createChangeRatings } from './author-changes.js';
 import { createFaqEditor } from './author-faq.js';
 import { fill, h, icon } from '../dom.js';
 import { dateFormat, dateTimeFormat, formatNumber } from '../format.js';
+import { copyText } from '../native-app.js';
 import { call, state } from '../state.js';
 import { confirmAction, systemPanel, toast, withButton } from '../ui.js';
 
@@ -31,6 +33,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
   const faq = createFaqEditor(() => {
     if (!gone) render();
   });
+  const ratings = createChangeRatings({ read: () => news, write: (answer) => (news = answer), render: () => render() });
   let arena = null;
   // The new players' path (1027): the period shown, in days (0: ever).
   let funnelDays = 7;
@@ -56,11 +59,13 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
   // Answers that come after the panel was left are dropped (the code
   // review: a skill's fight played on with sound on the next screen).
   let gone = false;
+  // Whether the iPhone app has the Salon Gier's games (src/server/parlour.js).
+  let parlour = null;
   const preview = h('div', { class: 'author-skill-preview', 'aria-live': 'polite' });
 
   async function load() {
     try {
-      [panel, { waiting: names }] = await Promise.all([call('GET', '/api/author'), call('GET', '/api/author/names')]);
+      [panel, { waiting: names }, { open: parlour }] = await Promise.all([call('GET', '/api/author'), call('GET', '/api/author/names'), call('GET', '/api/author/ios-parlour')]);
       error = null;
       // The dot on the settings follows the reports still open.
       state.user.bugReports = panel.counts.bugs;
@@ -278,6 +283,39 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
   const NAME_KINDS = { character: 'postać', account: 'konto', guild: 'Gildia', tag: 'skrót Gildii' };
   const REASONS = { terror: 'zbrodnicza ideologia albo organizacja', hate: 'obraża ludzi', vulgar: 'wulgaryzm' };
 
+  // The waiting name whose new one is being written (its id), and what was
+  // written, kept over the panel's redrawing.
+  let giving = null;
+  let given = '';
+
+  // „Nadaj nową teraz”: the new name at once, without waiting for the
+  // player: the author's own, or one the System draws.
+  function giveForm(one) {
+    const id = `author-give-${one.id}`;
+    const field = h('input', { id, type: 'text', maxlength: { tag: '4', guild: '24' }[one.kind] ?? '20', autocomplete: 'off', enterkeyhint: 'done', placeholder: one.kind === 'account' ? 'Puste: konto bez nazwy' : 'Puste: wylosuje System' });
+    field.value = given;
+    field.addEventListener('input', () => {
+      given = field.value;
+    });
+    const give = async () => {
+      const answer = await call('POST', '/api/author/names/give', { id: one.id, name: field.value });
+      names = answer.waiting;
+      giving = null;
+      given = '';
+      toast(answer.name ? `Nowa nazwa: ${answer.name}.` : 'Konto zostaje bez nazwy.');
+      if (found) await find(words);
+      if (guilds) await findGuilds(guildWords);
+      if (!gone) render();
+    };
+    const form = h(
+      'form',
+      { class: 'author-search-form', onSubmit: (event) => { event.preventDefault(); withButton(form.querySelector('button'), give); } },
+      h('div', { class: 'field author-search-field' }, h('label', { class: 'field-label', for: id, text: one.kind === 'tag' ? 'Nowy skrót' : 'Nowa nazwa' }), field),
+      h('button', { type: 'submit', class: 'button button--system', text: 'Nadaj' }),
+    );
+    return form;
+  }
+
   function nameCard(one) {
     const own = one.source === 'author';
     const back = async () => {
@@ -304,7 +342,24 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
       h('p', { class: 'author-account-character', text: own ? 'Twoje polecenie' : `Filtr${REASONS[one.reason] ? `: ${REASONS[one.reason]}` : ''}` }),
       h('p', { class: 'author-account-date', text: [`czeka od ${dateTimeFormat.format(new Date(one.since))}`, one.kind === 'tag' && `Gildia „${one.guild}”`, one.now ? `teraz: ${one.now}` : 'teraz bez nazwy'].filter(Boolean).join(' · ') }),
       h('p', { class: 'author-account-date', text: `${one.login ? `${one.kind === 'guild' || one.kind === 'tag' ? 'Lider' : 'Login'}: ${one.login}` : 'bez konta'} · ostatnio w grze: ${one.seenAt ? dateTimeFormat.format(new Date(one.seenAt)) : 'brak zapisu'}` }),
-      h('div', { class: 'author-account-chat' }, h('button', { type: 'button', class: 'button button--world button--small', text: own ? 'Cofnij' : 'Zostaw nazwę', onClick: (event) => withButton(event.currentTarget, back) })),
+      h(
+        'div',
+        { class: 'author-account-chat' },
+        h('button', { type: 'button', class: 'button button--world button--small', text: own ? 'Cofnij' : 'Zostaw nazwę', onClick: (event) => withButton(event.currentTarget, back) }),
+        h('button', {
+          type: 'button',
+          class: 'button button--system button--small',
+          text: 'Nadaj nową teraz',
+          'aria-expanded': String(giving === one.id),
+          onClick: () => {
+            giving = giving === one.id ? null : one.id;
+            given = '';
+            render();
+            document.getElementById(`author-give-${giving}`)?.focus();
+          },
+        }),
+      ),
+      giving === one.id && giveForm(one),
     );
   }
 
@@ -342,7 +397,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
       'section',
       { class: 'card stack author-search', 'aria-label': 'Nazwy do zmiany' },
       h('h2', { class: 'card-title', text: 'Nazwy do zmiany' }),
-      h('p', { class: 'muted small', text: 'Te nazwy zatrzymał filtr albo Ty. Gracz wybierze nową przy najbliższym wejściu do gry, a po 14 dniach bez niego nazwę nada System. Nazwę postaci albo konta każesz zmienić w „Szukaj gracza” niżej.' }),
+      h('p', { class: 'muted small', text: 'Te nazwy zatrzymał filtr albo Ty. Gracz wybierze nową przy najbliższym wejściu do gry, a po 14 dniach bez niego nazwę nada System. „Nadaj nową teraz” robi to od razu. Nazwę postaci albo konta każesz zmienić w „Szukaj gracza” niżej.' }),
       form,
       guildError && h('p', { class: 'muted', text: guildError }),
       guilds && (guilds.length === 0 ? h('p', { class: 'muted', text: `Nie ma takiej Gildii: „${guildWords}”.` }) : h('ol', { class: 'author-accounts', 'aria-label': 'Znalezione Gildie' }, guilds.map(guildCard))),
@@ -375,6 +430,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
     const title = h('input', { type: 'text', class: 'author-news-title', maxlength: String(limits.title), value: entry.title ?? '', 'aria-label': 'Tytuł' });
     const body = h('textarea', { class: 'author-news-body', rows: '7', maxlength: String(limits.body), 'aria-label': 'Treść' });
     body.value = entry.body ?? '';
+    const change = changeFields(news, entry.big ?? null, entry.offer);
     const act = (handler) => (event) =>
       withButton(event.currentTarget, async () => {
         news = await handler();
@@ -385,10 +441,11 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
       { class: 'author-news-form' },
       title,
       body,
+      change.element,
       h(
         'div',
         { class: 'author-news-actions' },
-        h('button', { type: 'button', class: 'button button--system button--small', text: label, onClick: act(() => send({ title: title.value, body: body.value })) }),
+        h('button', { type: 'button', class: 'button button--system button--small', text: label, onClick: act(() => send({ title: title.value, body: body.value, big: change.read() })) }),
         remove && h('button', { type: 'button', class: 'button button--danger button--small', text: 'Usuń', onClick: act(remove) }),
       ),
     );
@@ -401,7 +458,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
       'section',
       { class: 'card stack author-news', 'aria-label': 'Co nowego?' },
       h('h2', { class: 'card-title', text: 'Co nowego?' }),
-      h('p', { class: 'muted', text: 'Gracze widzą tylko opublikowane wpisy: raz w okienku po wejściu do gry i zawsze pod ikoną zwoju w górnym pasku. Wiersz zaczynający się od „- ” jest punktem listy.' }),
+      h('p', { class: 'muted', text: 'Gracze widzą tylko opublikowane wpisy, pod ikoną zwoju w górnym pasku i pod „Nowości” przy tytule Czatu. Wiersz zaczynający się od „- ” jest punktem listy.' }),
       h('h3', { class: 'author-news-head', text: news.drafts.length > 0 ? `Szkice do zatwierdzenia: ${news.drafts.length}` : 'Szkice do zatwierdzenia' }),
       news.drafts.length === 0
         ? h('p', { class: 'muted', text: 'Wszystkie szkice są opublikowane.' })
@@ -490,13 +547,46 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
         h('div', { class: 'page-heading-text' }, h('h1', { class: 'page-title', tabindex: '-1', text: 'Panel autora' }), h('p', { class: 'page-subtitle', text: 'Zgłoszenia błędów, konta i postacie' })),
         h('a', { class: 'button button--system back-button', href: backHash }, icon('back', { size: 20 }), 'Powrót'),
       ),
-      error ? systemPanel(error) : panel === null ? h('p', { class: 'muted', text: 'Wczytywanie…' }) : [newsToggle(), newsPart(), faq.toggle(), faq.part(), giftsToggle(), giftsPart(), namesToggle(), namesPart(), skillsToggle(), skillsPreview(), counts(panel.counts), search(), funnel(panel.funnel), mails(panel.emails), bugs(panel.bugs), accounts(panel.accounts)],
+      error ? systemPanel(error) : panel === null ? h('p', { class: 'muted', text: 'Wczytywanie…' }) : [newsToggle(), newsPart(), ratings.toggle(), ratings.part(), faq.toggle(), faq.part(), giftsToggle(), giftsPart(), namesToggle(), namesPart(), skillsToggle(), skillsPreview(), parlourCard(), counts(panel.counts), search(), funnel(panel.funnel), mails(panel.emails), bugs(panel.bugs), accounts(panel.accounts)],
       h('button', {
         type: 'button',
         class: 'button button--world',
         text: 'Odśwież',
         onClick: (event) => withButton(event.currentTarget, load),
       }),
+    );
+  }
+
+  // The switch of the Salon Gier on the iPhone, should Apple refuse it. A
+  // browser and Android have the Salon whole either way.
+  function parlourCard() {
+    const turn = async () => {
+      const sure = await confirmAction(
+        parlour
+          ? {
+              title: 'Schować gry Salonu na iPhonie?',
+              text: 'W aplikacji na iPhone’a znikną Loteria, Koło Fortuny, Jednoręki bandyta i partie kart o stawkę. Karty zostaną, z treningiem, pakietami i Areną. W przeglądarce i na Androidzie nic się nie zmieni. Zadziała w pół minuty, a gracze zobaczą to po ponownym otwarciu gry.',
+              confirmLabel: 'Schowaj',
+              danger: true,
+            }
+          : {
+              title: 'Pokazać gry Salonu na iPhonie?',
+              text: 'Zrób to tylko wtedy, gdy Apple zgodziło się na Salon Gier. Włączenie go bez wiedzy Apple może kosztować konto.',
+              confirmLabel: 'Pokaż',
+              danger: true,
+            },
+      );
+      if (!sure) return;
+      ({ open: parlour } = await call('POST', '/api/author/ios-parlour', { open: !parlour }));
+      toast(parlour ? 'Salon Gier na iPhonie jest cały.' : 'Gry Salonu na iPhonie są schowane.');
+      if (!gone) render();
+    };
+    return h(
+      'section',
+      { class: 'card stack author-parlour', 'aria-label': 'Salon Gier na iPhonie' },
+      h('h2', { class: 'card-title', text: 'Salon Gier na iPhonie' }),
+      h('p', { class: 'muted', text: parlour ? 'Jest cały, tak jak w przeglądarce.' : 'Są tylko karty bez stawek. Loteria, Koło Fortuny i Jednoręki bandyta są schowane.' }),
+      h('button', { type: 'button', class: 'button button--system button--small', text: parlour ? 'Schowaj gry na iPhonie' : 'Pokaż gry na iPhonie', onClick: (event) => withButton(event.currentTarget, turn) }),
     );
   }
 
@@ -646,7 +736,7 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
     };
     const copy = () => {
       try {
-        navigator.clipboard.writeText(text).then(() => toast(`Skopiowano adresy: ${formatNumber(list.length)}.`), show);
+        copyText(text).then(() => toast(`Skopiowano adresy: ${formatNumber(list.length)}.`), show);
       } catch {
         show();
       }
@@ -717,7 +807,9 @@ export function mountAuthor(container, { backHash = '#/walka' }) {
         bug.image && shot(bug),
         h('p', { class: 'author-bug-meta', text: [dateTimeFormat.format(new Date(bug.createdAt)), bug.screen && `ekran ${bug.screen}`, bug.version && `wersja ${bug.version}`].filter(Boolean).join(' · ') }),
         bug.device && h('p', { class: 'author-bug-meta', text: bug.device }),
-        bug.details && h('p', { class: 'author-bug-meta', text: bug.details }),
+        // How smoothly the game ran there, then the page's version and the
+        // notifications' state (app.js, openBugReport), a line each.
+        bug.details?.split('\n').map((line) => h('p', { class: 'author-bug-meta', text: line })),
         small(bug.resolvedAt ? 'Przywróć' : 'Załatwione', change('/api/author/bugs/resolve', { id: bug.id, done: !bug.resolvedAt })),
       );
     return h(

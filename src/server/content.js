@@ -7,10 +7,14 @@
 // language has its own content, so what the engine keeps once for a
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
-import { THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, trophyHallWithTrophies, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
+import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, trophyHallWithTrophies, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
+import { withGateWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
-import { conquestBarsOn } from './features.js';
+import { guildGateOn } from './features.js';
+import { conquestBarsOn, exploreCompactOn, newYearOn } from './features.js';
+import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
+import { iosApp, lineHere, noticeForIos, parlourClosed } from './platform.js';
 import affixes from '../../data/affixes.json' with { type: 'json' };
 import balance from '../../data/balance.json' with { type: 'json' };
 import classes from '../../data/classes.json' with { type: 'json' };
@@ -60,6 +64,8 @@ import worldBosses from '../../data/world-bosses.json' with { type: 'json' };
 import daySigns from '../../data/day-signs.json' with { type: 'json' };
 import trophies from '../../data/trophies.json' with { type: 'json' };
 import names from '../../data/names.json' with { type: 'json' };
+import statPoints from '../../data/stat-points.json' with { type: 'json' };
+import formPower from '../../data/form-power.json' with { type: 'json' };
 // The English texts (data/en/), by the data file they translate. A file
 // added there is named here too (tools/i18n-check.mjs checks it).
 import enAffixes from '../../data/en/affixes.json' with { type: 'json' };
@@ -111,6 +117,7 @@ import enWorldBosses from '../../data/en/world-bosses.json' with { type: 'json' 
 import enDaySigns from '../../data/en/day-signs.json' with { type: 'json' };
 import enTrophies from '../../data/en/trophies.json' with { type: 'json' };
 import enNames from '../../data/en/names.json' with { type: 'json' };
+import enStatPoints from '../../data/en/stat-points.json' with { type: 'json' };
 
 // The data files by their names, as data/en/ names its translations.
 const polishData = {
@@ -163,6 +170,8 @@ const polishData = {
   'day-signs': daySigns,
   trophies,
   names,
+  'stat-points': statPoints,
+  'form-power': formPower,
 };
 
 export const OVERLAYS = {
@@ -218,6 +227,7 @@ export const OVERLAYS = {
     'day-signs': enDaySigns,
     trophies: enTrophies,
     names: enNames,
+    'stat-points': enStatPoints,
   },
 };
 
@@ -322,6 +332,32 @@ function prepare(built, lang) {
       }
     }
   }
+
+  // The Gildia's words where the Brama Wypraw brings a week of bosses
+  // (GUILD_GATE; withGateWords): the Sława's, the rally's and the others'
+  // that speak of the Wyprawa's route elsewhere.
+  const guildParts = { on: withGateWords(built.guilds), off: built.guilds };
+  Object.defineProperty(built, 'guilds', { get: () => guildParts[guildGateOn() ? 'on' : 'off'] });
+
+  // What belongs to an event with a switch of its own (`switch` of a cosmetic
+  // and of an achievement: "newyear" for the Niebo życzeń, NEWYEAR) is not
+  // in the Sklep Systemu, on the page nor among the Osiągnięcia while the
+  // switch is off, also on the days of its sale. `cosmeticsById` keeps them
+  // all, for a character that owns one.
+  const without = (all, filter) => {
+    const kept = new WeakMap();
+    return () => {
+      const whole = all();
+      if (newYearOn()) return whole;
+      if (!kept.has(whole)) kept.set(whole, filter(whole));
+      return kept.get(whole);
+    };
+  };
+  const now = (key) => Object.getOwnPropertyDescriptor(built, key)?.get ?? (({ [key]: value }) => () => value)(built);
+  const cosmetics = without(now('cosmetics'), (all) => all.filter((item) => !item.switch));
+  const achievements = without(now('achievements'), (all) => ({ ...all, groups: all.groups.map((group) => (group.list.some((one) => one.switch) ? { ...group, list: group.list.filter((one) => !one.switch) } : group)) }));
+  Object.defineProperty(built, 'cosmetics', { get: cosmetics, configurable: true });
+  Object.defineProperty(built, 'achievements', { get: achievements, configurable: true });
   return built;
 }
 
@@ -406,6 +442,23 @@ function ascensionContent(game) {
   return { max: chances.length, upgrade: game.balance.upgrades.chances.length, bonus: game.balance.upgrades.bonusPerStar, texts: words };
 }
 
+// Niebo życzeń for the page (data/winter.json `newyear`, newyear.js): its
+// words, its four wishes with their premiums, what a firework gives and the
+// sky's picture.
+function newYearContent(game) {
+  const { texts, wishes, rewards, value, hours, scene, sky, background } = game.winter.newyear;
+  const { name, art } = game.cosmeticsById[background];
+  return {
+    texts,
+    rewards,
+    hours,
+    scene,
+    sky,
+    background: { id: background, name, art },
+    wishes: wishes.map(({ id, name: wish, kind, color, burst }) => ({ id, name: wish, color, burst, short: weekEffectText({ kind, value }, game, true) })),
+  };
+}
+
 // Podbój for the page (data/guilds.json `conquest`, 1415–1436): the map's
 // picture, the nine kinds with their places on it, their loot in words and
 // their guardians' names, the Skarbiec's chance of Time Points (#535), the
@@ -458,6 +511,10 @@ function boardPlace({ lineConquest, ...place }) {
   return { ...place, parts, line: parts.includes('conquest') && lineConquest ? lineConquest : place.line };
 }
 
+// The draw's rules (data/community.json, discord.draw.rules) with its own
+// numbers in them.
+const drawRules = ({ rules, daily, weekly, hour }) => rules.map((line) => line.replace('{daily}', daily).replace('{weekly}', weekly).replace('{hour}', `${hour}:00`));
+
 // What the page needs to label things; no balance numbers.
 export function publicContent() {
   const game = content();
@@ -498,6 +555,9 @@ export function publicContent() {
     // the Bestia, the Próby, the Prośby Gildii, the Wymiana, the Skrzynia
     // and, where the guild wars are on (features.js), the Wojna.
     guildTabs: game.guilds.tabs.filter((tab) => tab.id !== 'war' || guildWarsOn()),
+    // Whether the Brama Wypraw has its week of bosses (GUILD_GATE), for the
+    // narrator's line about it.
+    guildGate: guildGateOn(),
     // The Gildia as a board instead of the tabs, where GUILD_BOARD is on
     // (1348 A; screens/guild.js): the court's picture, its places, each with
     // the parts of the page it opens (the Wojna only where the guild wars
@@ -520,6 +580,10 @@ export function publicContent() {
     // game-fx.js), where GAME_FX is on (features.js): a mock-up for the
     // author. False where it is off: no effect of them plays.
     gameFx: gameFxOn(),
+    // The condensed screens of the Eksploracja (src/client/
+    // explore-compact.js), where EXPLORE_COMPACT is on (features.js). False
+    // where it is off: the long screens of before 0.8.46.
+    exploreCompact: exploreCompactOn(),
     // The words of "Poproś gildię", shown where pieces are missing, before
     // the Prośby Gildii answer (src/client/guild-requests.js).
     guildAsk: game.guilds.requests.texts.ask,
@@ -579,9 +643,15 @@ export function publicContent() {
       decorationCategories: game.winter.decorationCategories,
       snow: game.winter.snow ?? null,
       andrzejki: { texts: game.winter.andrzejki.texts, omens: game.winter.andrzejki.omens.map(({ id, name, kind }) => ({ id, name, kind })) },
-      wigilia: { texts: game.winter.wigilia.texts, film: game.winter.wigilia.film, poster: game.winter.wigilia.poster, curtain: game.winter.wigilia.curtain },
+      wigilia: { texts: game.winter.wigilia.texts, film: game.winter.wigilia.film, filmSeconds: game.winter.wigilia.filmSeconds, poster: game.winter.wigilia.poster, curtain: game.winter.wigilia.curtain },
+      // Niebo życzeń (newyear.js), only where it is on (features.js).
+      newyear: newYearOn() ? newYearContent(game) : null,
     },
-    giftTexts: game.giftTexts,
+    // The iPhone app without the Salon Gier's games (parlour.js): the quests
+    // of cards lead to the Arena (src/client/quests.js).
+    ...(parlourClosed() && { parlour: false }),
+    // Without them no field for a code: none in the iPhone app (platform.js).
+    giftTexts: iosApp() ? null : game.giftTexts,
     elements: game.elements.map(({ id, name, from, color }) => ({ id, name, from, color })),
     effects: game.effects.map(({ id, name, color }) => ({ id, name, color })),
     slots: game.slots,
@@ -641,6 +711,7 @@ export function publicContent() {
     // and "wysokie", where the gauge of the Walka screen puts its marker
     // (1579).
     threatLimits: THREAT_LIMITS,
+    recommendedBelow: RECOMMENDED_BELOW,
     lengths: game.texts.lengths,
     // The words of the page beyond its screens: the name of "Na górę"
     // (src/client/back-to-top.js).
@@ -722,7 +793,7 @@ export function publicContent() {
     worldBossArt: Object.fromEntries((game.worldBosses?.bosses ?? []).map((boss) => [boss.id, { art: boss.art, sprite: boss.sprite }])),
     // The narrator's introduction for a new character (narrator.js), with
     // the Time Points the narrator gives.
-    tutorial: { ...data.tutorial, $comment: undefined, startTimePoints: game.balance.timePoints.start },
+    tutorial: { ...data.tutorial, ...(parlourClosed() && { lines: data.tutorial.lines.filter(lineHere) }), $comment: undefined, startTimePoints: game.balance.timePoints.start },
     // The chat of the Społeczność tab (chat.js): its channels on this
     // server, the page's language's first (chatChannels), how long a
     // message may be, how often the open chat asks for new ones, and the
@@ -735,13 +806,17 @@ export function publicContent() {
       // cleanText), and its window "Dodaj link".
       adminMaxLength: game.chat.rules.adminMaxLength,
       linkMaxLength: game.chat.rules.linkMaxLength,
+      // An announcement's on a guild's board (screens/guild.js).
+      noticeMaxLength: game.chat.rules.noticeMaxLength,
       link: game.chat.texts.link,
       itemsMax: game.chat.rules.items,
       stacksMax: game.chat.rules.stacks,
       pollSeconds: game.chat.rules.pollSeconds,
-      rules: game.chat.texts.rules,
+      // In the iPhone app with a word on the machine translation, which gets
+      // the messages (chat.js, translateChat).
+      rules: iosApp() && languageOffered('en') ? [...game.chat.texts.rules, game.chat.texts.translated] : game.chat.texts.rules,
       // The change of a character's name (rename.js).
-      names: game.chat.names,
+      names: iosApp() ? { ...game.chat.names, renamed: noticeForIos(game.chat.names.renamed) } : game.chat.names,
       // The account's name for the chat (832 A, account-name.js).
       accounts: game.chat.accounts,
       // Tagging with "@" (mentions.js): how many names the line suggests,
@@ -772,8 +847,9 @@ export function publicContent() {
       gift: { name: game.community.gift.name, claimsPerDay: game.community.gift.claimsPerDay, timePoints: game.community.gift.timePoints },
       trade: { proposalSeconds: game.community.trade.proposalSeconds, maxItems: game.community.trade.maxItems },
       // The game's Discord server: its invite link and the page's words
-      // (src/client/discord.js).
-      discord: { invite: game.community.discord.invite, texts: game.community.discord.texts },
+      // (src/client/discord.js); in the iPhone app also the rules of the draw
+      // on it, which Apple wants there (platform.js).
+      discord: { invite: game.community.discord.invite, texts: game.community.discord.texts, ...(iosApp() && { rules: drawRules(game.community.discord.draw) }) },
       // The game's Facebook, TikTok and Wattpad, the players' wiki and the
       // soundtrack: their links and the words of their buttons
       // (src/client/social.js). A place that names a language shows only in
@@ -793,7 +869,7 @@ export function publicContent() {
       // The request to rate the game in the Sklep Play (#396,
       // src/client/rating.js): the character's level it comes from, and its
       // words.
-      rating: { level: game.community.rating.level, texts: game.community.rating.texts },
+      rating: iosApp() ? null : { level: game.community.rating.level, texts: game.community.rating.texts },
     },
   };
 }

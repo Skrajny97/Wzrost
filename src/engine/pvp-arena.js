@@ -485,19 +485,18 @@ export const exploringHourGold = (level, content) => explorationGold(level, cont
 // za pierwsze co najmniej legendarny”.
 /** @typedef {{ upTo?: number, systemPoints: number, goldHours: number, item?: string }} Tier A tier of the week's rewards. */
 /** @typedef {{ systemPoints: number, gold: number, itemRarity: string | null }} PlaceReward A place's reward for a character. */
-// A place in a league (`league`, 1 for League I; 1707 B, 12.12.2026) brings
-// that league's share of the Punkty Systemu (leagues.systemPointShares),
-// rounded; the gold and the item as in League I. Without a league (the
-// weeks before the leagues, the Karty, the Arena drużynowa) the whole.
+// A place in a league below League I (1707 B, 12.12.2026) brings the
+// league's share (`share`, leagueShare in arena-leagues.js) of the Punkty
+// Systemu, rounded; the gold and the item as in League I.
 /**
  * @param {Tier} tier
  * @param {number} level
  * @param {Content} content
- * @param {number | null} [league]
+ * @param {number} [share]
  * @returns {PlaceReward}
  */
-const tierReward = (tier, level, content, league = null) => ({
-  systemPoints: league ? Math.round(tier.systemPoints * (arenaRules(content).leagues.systemPointShares[league - 1] ?? 1)) : tier.systemPoints,
+const tierReward = (tier, level, content, share = 1) => ({
+  systemPoints: Math.round(tier.systemPoints * share),
   gold: Math.round(tier.goldHours * exploringHourGold(level, content)),
   itemRarity: tier.item ?? null,
 });
@@ -506,78 +505,31 @@ const tierReward = (tier, level, content, league = null) => ({
  * @param {number} place
  * @param {number} level
  * @param {Content} content
- * @param {number | null} [league]
+ * @param {number} [share]
  * @returns {PlaceReward | null}
  */
-export function arenaReward(place, level, content, league = null) {
+export function arenaReward(place, level, content, share = 1) {
   /** @type {Tier | undefined} */
   const tier = arenaRules(content).rewards.find((/** @type {Tier} */ one) => one.upTo === undefined || place <= one.upTo);
-  return tier ? tierReward(tier, level, content, league) : null;
+  return tier ? tierReward(tier, level, content, share) : null;
 }
 
 // The tiers of the rewards with the places each covers ({ from, to }; `to`
-// null for the rest of the table), for a character of `level`, in
-// `league` (1707 B) or without one.
+// null for the rest of the table), for a character of `level`, at a
+// league's `share`.
 /**
  * @param {number} level
  * @param {Content} content
- * @param {number | null} [league]
+ * @param {number} [share]
  * @returns {({ from: number, to: number | null } & PlaceReward)[]}
  */
-export function arenaRewardTiers(level, content, league = null) {
+export function arenaRewardTiers(level, content, share = 1) {
   let from = 1;
   return arenaRules(content).rewards.map((/** @type {Tier} */ tier) => {
     const places = { from, to: tier.upTo ?? null };
     from = (tier.upTo ?? from) + 1;
-    return { ...places, ...tierReward(tier, level, content, league) };
+    return { ...places, ...tierReward(tier, level, content, share) };
   });
-}
-
-// The leagues of a week's table (1707 B, 12.12.2026; the author's choice of
-// the Arena review): its characters by level, the highest first (at equal
-// level the older character, of the lower id), split into parts as even as
-// can be, the first ones a character larger, League I the highest levels.
-// As many leagues as leagues.systemPointShares names, fewer on a small
-// table, so that each holds leagues.minSize characters at least (one
-// league however small). In a league the places go by rating, at equal
-// rating the older character first, as the one table's did. Gives each
-// character's league (1 for League I) and place in it, by its id.
-/**
- * @param {{ id: number, level: number, rating: number }[]} rows
- * @param {Content} content
- * @returns {Map<number, { league: number, place: number }>}
- */
-export function weekLeagues(rows, content) {
-  const { minSize, systemPointShares } = arenaRules(content).leagues;
-  const count = Math.max(1, Math.min(systemPointShares.length, Math.floor(rows.length / minSize)));
-  const byLevel = [...rows].sort((a, b) => b.level - a.level || a.id - b.id);
-  /** @type {Map<number, { league: number, place: number }>} */
-  const leagues = new Map();
-  let from = 0;
-  for (let league = 1; league <= count; league += 1) {
-    const size = Math.floor(rows.length / count) + (league <= rows.length % count ? 1 : 0);
-    byLevel
-      .slice(from, from + size)
-      .sort((a, b) => b.rating - a.rating || a.id - b.id)
-      .forEach((one, index) => leagues.set(one.id, { league, place: index + 1 }));
-    from += size;
-  }
-  return leagues;
-}
-
-// The league a character of `level` not yet on the week's table (`rows`,
-// its `leagues` by weekLeagues) would play in: that of the first character
-// there, by level from the highest, whose level is not above its own, or
-// the last league when every level there is above it.
-/**
- * @param {{ id: number, level: number }[]} rows
- * @param {Map<number, { league: number, place: number }>} leagues
- * @param {number} level
- * @returns {number}
- */
-export function leagueOfLevel(rows, leagues, level) {
-  const below = [...rows].sort((a, b) => b.level - a.level || a.id - b.id).find((one) => one.level <= level);
-  return below ? (leagues.get(below.id)?.league ?? 1) : Math.max(1, ...[...leagues.values()].map((one) => one.league));
 }
 
 // The item of a podium place's reward: one of the character's class (its

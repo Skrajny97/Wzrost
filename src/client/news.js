@@ -1,27 +1,17 @@
 // "Co nowego?" (the author's answers 594 A + C and 595 A; src/server/news.js):
-// the scroll in the top bar opens the latest entries, and while an entry the
-// account has not seen waits it has a yellow dot. No window opens by itself
-// (the author, 4.11.2026: „wyłączmy to wyświetlanie i dajmy tylko żółtą
-// kropkę jak wjedzie nowy wpis”). Only the entries the author published show.
+// the scroll in the top bar, and "Nowości" by the title of the Czat (3169,
+// 22.12.2026), open the entries on a screen of their own
+// (screens/news.js), and while an entry the account has not seen waits both
+// have a yellow dot. No window opens by itself (the author, 4.11.2026:
+// „wyłączmy to wyświetlanie i dajmy tylko żółtą kropkę jak wjedzie nowy
+// wpis”). Only the entries the author published show. The question about a
+// bigger change comes with the same asking (news-ask.js).
 
-import { h } from './dom.js';
-import { language, t } from './i18n.js';
-import { faqOffer } from './faq.js';
-import { writtenText } from './links.js';
+import { h, icon } from './dom.js';
+import { t } from './i18n.js';
 import { call, state } from './state.js';
-import { closeSheet, openSheet } from './ui.js';
 
-// The entries stay in Polish until English comes to the live game; their
-// dates follow the page's language.
-const dateFormat = { format: (date) => new Intl.DateTimeFormat(language() === 'en' ? 'en-GB' : 'pl-PL', { day: 'numeric', month: 'numeric', year: 'numeric' }).format(date) };
-
-export const newsEntry = (entry) =>
-  h(
-    'article',
-    { class: 'card news-entry' },
-    h('h3', { class: 'news-title' }, entry.title, h('span', { class: 'news-date', text: ` · ${dateFormat.format(new Date(entry.publishedAt))}` })),
-    writtenText(entry.body),
-  );
+export const NEWS_HASH = '#/co-nowego';
 
 // The newest entry the account has seen, as the server last told it, and
 // the newest one it has not seen yet (0 for none): the scroll's dot.
@@ -29,12 +19,23 @@ let seenUpTo = 0;
 let unseenUpTo = 0;
 export const newsWaiting = () => unseenUpTo > seenUpTo;
 
-// The account has seen the entries up to the newest of these.
-function seen(entries) {
+// The account has seen these entries (`before`: the newest one it had seen
+// before, as the server says).
+export function newsSeen(entries, before = 0) {
+  seenUpTo = Math.max(seenUpTo, before);
   const newest = Math.max(0, ...entries.map((entry) => entry.id));
   if (!newest || newest <= seenUpTo) return;
   seenUpTo = newest;
+  showDots();
   call('POST', '/api/news/seen', { id: newest }).catch(() => {});
+}
+
+// The question about a bigger change the server gave for now, { id, question,
+// talk }, or null.
+let question = null;
+export const newsQuestion = () => question;
+export function questionAsked() {
+  question = null;
 }
 
 // Whether an entry waits that the account has not seen: one published after
@@ -46,10 +47,12 @@ let checkedAt = -Infinity;
 export function watchNews(now) {
   if (!state.character || now - checkedAt < EVERY) return;
   checkedAt = now;
-  call('GET', '/api/news')
-    .then(({ entries, seen: before, since }) => {
+  call('GET', '/api/news/latest')
+    .then(({ newest, seen: before, since, ask }) => {
       seenUpTo = Math.max(seenUpTo, before);
-      unseenUpTo = Math.max(0, ...entries.filter((entry) => entry.id > before && entry.publishedAt > since).map((entry) => entry.id));
+      unseenUpTo = newest && newest.id > before && newest.publishedAt > since ? newest.id : 0;
+      question = ask ?? null;
+      showDots();
     })
     .catch(() => {});
 }
@@ -58,18 +61,23 @@ export function watchNews(now) {
 export function forgetNews() {
   seenUpTo = 0;
   unseenUpTo = 0;
+  question = null;
   checkedAt = -Infinity;
 }
 
-// The scroll in the top bar: the latest entries, newest first.
-export async function openNews() {
-  const { entries, seen: before } = await call('GET', '/api/news');
-  seenUpTo = Math.max(seenUpTo, before);
-  openSheet(
-    h('h2', { class: 'sheet-title', text: t('Co nowego?') }),
-    faqOffer(),
-    entries.length === 0 ? h('p', { class: 'sheet-text muted', text: t('Na razie nie ma tu wpisów.') }) : h('div', { class: 'news-entries' }, entries.map(newsEntry)),
-    h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--system', text: t('Zamknij'), onClick: closeSheet })),
+// "Nowości" by the title of the Czat, beside "FAQ" (the author, 22.12.2026:
+// „gdzieś obok tytułu Czatu do kliknięcia”): the scroll with its word where
+// there is room (styles.css), its dot as the top bar's.
+export function newsChatButton() {
+  return h(
+    'a',
+    { class: `button button--world news-chat-button${newsWaiting() ? ' news-chat-button--ready' : ''}`, href: NEWS_HASH, 'aria-label': t('Co nowego?'), title: t('Co nowego?') },
+    icon('scroll', { size: 20 }),
+    h('span', { text: t('Nowości') }),
   );
-  seen(entries);
+}
+// The dots by the Czat's titles, there or in the column on a computer; the
+// top bar draws its own every second (layout.js).
+function showDots() {
+  for (const button of document.querySelectorAll('.news-chat-button')) button.classList.toggle('news-chat-button--ready', newsWaiting());
 }

@@ -27,8 +27,9 @@
 //   (guild-beast.js), once its fight's playback is closed: a gold cut (a
 //   Podcięcie's two blue ones), the picture shaken, the damage rising and
 //   the bar draining, its HP counted down; a fall in gold;
-// - a chest of the Postrach or the Bestia opened: a chest bursting over the
-//   chests' title, what it held popping in one by one.
+// - a chest of the Postrach opened: a chest bursting over the chests' title,
+//   what it held popping in one by one (the Bestia's opens as the Gildia's
+//   others do, guild-chest-open.js).
 // Each plays in a layer its card clips (fx-kit.js), never holds the player
 // up and never takes a tap; only where GAME_FX is on (state.content.gameFx,
 // in the game from 0.6.31) and the game's "Animacje" are (motion.js).
@@ -342,6 +343,7 @@ export function fxWigiliaGift() {
 export const BOSS_PARTS = {
   worldBoss: { art: '.world-boss-art', meter: '.world-boss-hp', who: '.world-boss-who', name: '.world-boss-name', fallen: '.world-boss-fallen' },
   beast: { art: '.guild-beast-art', meter: '.guild-beast-hp', who: '.guild-beast-who', name: '.guild-beast-name', fallen: '.guild-beast-fallen' },
+  gate: { art: ".gate-place[aria-pressed='true']", meter: '.gate-hp', who: '.gate-boss', name: '.gate-name', fallen: '.gate-line' },
 };
 
 // A blow (`blow`, bossBlow) on the card's boss (`parts`, BOSS_PARTS), once
@@ -397,9 +399,9 @@ export function fxBossBlow(card, blow, parts) {
   });
 }
 
-// A chest of the card opened (the Postrach's or the Bestia's): a chest
-// bursting over the chests' title past its words, the words of what it
-// held coming in and its pieces popping in one by one, each in gold.
+// A chest of the Postrach's card opened: a chest bursting over the chests'
+// title past its words, the words of what it held coming in and its pieces
+// popping in one by one, each in gold.
 export function fxBossChest(card) {
   if (!moving() || !card?.isConnected) return;
   const part = card.querySelector('.guild-beast-chests');

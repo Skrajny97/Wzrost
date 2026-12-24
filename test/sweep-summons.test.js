@@ -147,11 +147,12 @@ describe('a sweep at a summoner whose summon stands', () => {
     { fight: arenaDuel({ attacker: nekromanta, defender: arcymag, seed: `meteors-${seed}` }, content).fight, mage: 'e0', necro: 'a0' },
   ]).flat();
 
-  test('the player\'s duel: Deszcz meteorów lands on the Nekromanta\'s skeleton, which loses the blow\'s HP, and the Nekromanta keeps its own', () => {
+  test('the player\'s duel: Deszcz meteorów lands on the Nekromanta\'s skeleton, which loses the blow\'s HP; the Nekromanta keeps its own while the skeleton stands, and takes what is left of a blow that fells it', () => {
     assert.equal(arcymag.character.evolution, 'archmage');
     assert.equal(nekromanta.character.evolution, 'necromancer');
     let meteors = 0;
     let felled = 0;
+    let through = 0;
     for (const { fight, mage, necro } of duels) {
       for (const { moment, befores, hp } of sweepsAtSummons(fight.events, mage, 'meteor-shower')) {
         meteors += 1;
@@ -175,8 +176,18 @@ describe('a sweep at a summoner whose summon stands', () => {
           felled += 1;
           assert.ok(moment.some((event) => event.kind === 'summon' && event.state === 'fell' && event.target === necro));
         }
-        // The Nekromanta is not struck and keeps its HP.
-        assert.equal(moment.filter((event) => MOVES.has(event.kind) && event.target === necro).length, 0);
+        // The Nekromanta is not struck and keeps its HP while the skeleton
+        // stands. Proposed on 22.12.2026 (DECISIONS.md, „Przegląd wszystkich
+        // form”; balance.combat.summonThrough): a skill's blow that fells
+        // the skeleton goes on at the Nekromanta with what it has left, less
+        // than the whole blow.
+        const passed = moment.filter((event) => event.actor === mage && MOVES.has(event.kind) && event.target === necro);
+        assert.ok(passed.length <= (hit.summonHp === 0 ? 1 : 0), JSON.stringify(moment));
+        if (passed.length > 0) {
+          through += 1;
+          assert.ok(moment.indexOf(passed[0]) > moment.indexOf(hit));
+          continue;
+        }
         // (Another unit's move may round to the same moment: only what the
         // Arcymag's move did counts.)
         const kept = hp.get(necro) ?? fight[necro === 'a0' ? 'allies' : 'enemies'][0].hp;
@@ -186,9 +197,10 @@ describe('a sweep at a summoner whose summon stands', () => {
     }
     assert.ok(meteors >= 10, `${meteors} meteors at a standing skeleton`);
     assert.ok(felled >= 1, 'no skeleton fell to the meteors');
+    assert.ok(through >= 1 && through <= felled, `${through} of ${felled} blows went on`);
   });
 
-  test('the playback lands the meteors on the skeleton\'s card, not the Nekromanta\'s, and a fight kept from before plays as it did', () => {
+  test('the playback lands the meteors on the skeleton\'s card, and on the Nekromanta\'s only what is left of a blow that felled it, and a fight kept from before plays as it did', () => {
     let checked = 0;
     for (const { fight, mage, necro } of duels) {
       for (const { at, event } of sweepsAtSummons(fight.events, mage, 'meteor-shower')) {
@@ -196,9 +208,15 @@ describe('a sweep at a summoner whose summon stands', () => {
         const skeleton = `${necro}~summon~raise-dead`;
         const moment = sweepMoment(fight.events, at, cardOf);
         assert.deepEqual(event.targets, [necro]);
-        assert.deepEqual(moment.targets, [skeleton]);
-        assert.deepEqual(moment.struck, [skeleton]);
-        assert.deepEqual(moment.blows, [{ target: skeleton, hit: true }]);
+        // The skeleton first; the Nekromanta after it only where the
+        // skeleton fell and the blow went on (above).
+        const fell = fight.events.some((one) => one.t === event.t && one.kind === 'summon' && one.state === 'fell' && one.target === necro);
+        const cards = moment.targets.length > 1 ? [skeleton, necro] : [skeleton];
+        assert.ok(cards.length === 1 || fell);
+        assert.deepEqual(moment.targets, cards);
+        assert.equal(moment.struck[0], skeleton);
+        assert.deepEqual(moment.blows[0], { target: skeleton, hit: true });
+        assert.ok(moment.blows.length === cards.length && moment.blows.every((blow, index) => blow.target === cards[index]), JSON.stringify(moment.blows));
         assert.equal(moment.turn, 1);
         // A kept fight's summon hits have no mark: its meteors fall on the
         // Nekromanta, as they did.
@@ -241,8 +259,11 @@ describe('a sweep at a summoner whose summon stands', () => {
       const classLevel = [0, 70, 130, 230, 330, 430][stage(evolution.id)];
       for (const skill of evolution.skills.filter((id) => content.skillsById[id].kind === 'summon')) {
         const summoner = formOf(evolution.id, { id: 'e0', side: 'enemy', skills: [skill], classLevel, level: Math.round(classLevel / 1.15) });
-        const mage = formOf('archmage', { id: 'a0', side: 'ally', skills: ['meteor-shower'], classLevel: 120, level: 100 });
-        const fight = simulateFight({ allies: [mage], enemies: [summoner], rng: createRng(`sweep-summons:${skill}`), content, record: true, maxActions: 160, even: true });
+        // (The Arcymag, of a lower level than most of them, with HP and mana
+        // enough to the end.)
+        const plain = formOf('archmage', { id: 'a0', side: 'ally', skills: ['meteor-shower'], classLevel: 120, level: 100 });
+        const mage = { ...plain, hp: plain.maxHp * 1000, maxHp: plain.maxHp * 1000, mana: 1e6, maxMana: 1e6 };
+        const fight = simulateFight({ allies: [mage], enemies: [summoner], rng: createRng(`sweep-summons:${skill}`), content, record: true, maxActions: 800, even: true });
         let landed = 0;
         for (const { moment, befores, hp } of sweepsAtSummons(fight.events, 'a0', 'meteor-shower')) {
           // A blow of one blinded (the Miecz Niebios's sacrum blinds) may

@@ -34,6 +34,7 @@ import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
 import { FOREIGN_KINDS, counted, foreign, takenOff } from './market.js';
 import { SCROLL_COLUMNS, scrollAdds, scrollGoods, scrollHeld } from './scroll-goods.js';
+import { requirePlayable } from './sessions.js';
 import { addedStacks } from './trades.js';
 
 // The chest holds as many items as the bag of the character played, with
@@ -47,7 +48,8 @@ const slots = (player, now) => chestSlots(player, now);
 // takes the bag's places: herbs none since 29.11.2026 (the author: „zioła
 // muszą przestać zajmować miejsce w plecaku”), potions none since
 // 15.12.2026 (#337).
-const COLUMNS = { resource: 'resources', potion: 'potions', herb: 'herbs', material: 'materials', part: 'parts', mineral: 'minerals', pantry: 'pantry' };
+export const GOODS_COLUMNS = { resource: 'resources', potion: 'potions', herb: 'herbs', material: 'materials', part: 'parts', mineral: 'minerals', pantry: 'pantry' };
+const COLUMNS = GOODS_COLUMNS;
 const jsonPath = (key) => `$."${key}"`;
 // A batch of goods that failed on its assertion: the character or the
 // chest's pieces moved meanwhile (atomic.js).
@@ -168,6 +170,28 @@ export async function getChest(context) {
   const { player } = await requirePlayer(context);
   const lock = chestLock(player.row);
   return json({ chest: lock ? { locked: lock } : await chestView(context.env.DB, player, context.now) });
+}
+
+// GET /api/chest/stock?kinds=herb,pantry: the pieces of these kinds of
+// goods the chest holds, all the account's characters' together, by kind and
+// good, for the pages that count them as at hand (at-hand.js; the page's
+// chest-goods.js asks as it opens). One query of the rows of those kinds
+// alone; nothing while the chest is shut to the character (chestLock).
+export async function getChestStock(context) {
+  const session = await requirePlayable(context);
+  const asked = new Set((new URL(context.request.url).searchParams.get('kinds') ?? '').split(','));
+  const kinds = [...Object.keys(COLUMNS), 'scroll'].filter((kind) => asked.has(kind));
+  if (kinds.length === 0) throw new ApiError(400, 'invalid_kind', 'Takich towarów Skrzynia Konta nie przyjmuje.');
+  const { results } = await context.env.DB.prepare(
+    `SELECT kind, good, SUM(count) AS count FROM chest_goods
+     WHERE user_id = ? AND kind IN (${kinds.map(() => '?').join(', ')})
+       AND EXISTS (SELECT 1 FROM characters WHERE user_id = ? AND role = 'player' AND level >= ?) GROUP BY kind, good`,
+  )
+    .bind(session.userId, ...kinds, session.userId, content().balance.account.chestLevel)
+    .all();
+  const stock = Object.fromEntries(kinds.map((kind) => [kind, {}]));
+  for (const one of results) stock[one.kind][one.good] = one.count;
+  return json({ stock });
 }
 
 // POST /api/chest/put { itemId }: an item from the bag into the chest, while

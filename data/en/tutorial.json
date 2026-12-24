@@ -69,6 +69,11 @@
       "skipLabel": "Skip the explanation",
       "skippedText": "Explanation skipped. The winter quests wait in the narrator's quests, and the calendar at the left edge of the screen."
     },
+    "newyear": {
+      "title": "New Year's Eve and New Year",
+      "skipLabel": "Skip the explanation",
+      "skippedText": "Explanation skipped. Open the Sky of Wishes with the button on the left edge of the screen."
+    },
     "skills": {
       "title": "Skills",
       "skipLabel": "Skip the explanation",
@@ -281,7 +286,7 @@
     },
     "lead-stats": {
       "text": [
-        "Gaining levels on explorations – be it class or character levels – also gives you stat points to distribute. Let us take a look at them."
+        "Gaining levels on explorations also gives you stat points to distribute. Let us take a look at them."
       ],
       "voice": "audio/narration/en/lead-stats.mp3"
     },
@@ -538,6 +543,10 @@
       ],
       "voice": "audio/narration/en/guild-expedition.mp3"
     },
+    "guild-gate": {
+      "text": ["Every midnight a new boss appears at the Gate. You can attack 3 times a day. Defeat all six and you will face Nemesis."],
+      "voice": "audio/narration/en/guild-gate.mp3"
+    },
     "guild-siege": {
       "text": [
         "Every week your guild besieges another fort once and defends its own once. A turn lasts four hours, and in each one you can give one order. For every ring you take or hold, you will get Fame and chests."
@@ -744,7 +753,7 @@
     },
     "party-intro": {
       "text": [
-        "A Pact is up to three wanderers. Each of you sets out whenever you like: tick “With the pact” above “Set out”, and the System calls up your allies’ echoes. Their class levels may differ from yours by thirty at most, and by fifty above level one hundred."
+        "A Pact is up to three wanderers. Each of you sets out whenever you like: tick “With the pact”, and the System calls up your allies’ echoes. Their class levels may differ from yours by thirty at most, and by fifty above level one hundred."
       ],
       "voice": "audio/narration/en/party-intro.mp3"
     },
@@ -778,6 +787,12 @@
         "You will take your potions on an exploration – you pack them for the road before you set out. In a fight, your character will reach for them of their own accord."
       ],
       "voice": "audio/narration/en/professions-ending.mp3"
+    },
+    "professions-queue": {
+      "text": [
+        "You can now set your orders in the Professions one after another. When the first one ends, the next one begins, even while you sleep."
+      ],
+      "voice": "audio/narration/en/professions-queue.mp3"
     },
     "community-welcome": {
       "text": [
@@ -1061,6 +1076,12 @@
       ],
       "voice": "audio/narration/en/mining-setting.mp3"
     },
+    "mining-more": {
+      "text": [
+        "That is not all. From today you can also catch fish, tend a field and cook. A good meal helps on every exploration."
+      ],
+      "voice": "audio/narration/en/mining-more.mp3"
+    },
     "mining-ending": {
       "text": [
         "The rarer stones lie deeper. Each new level of Mining will reveal more of them to you."
@@ -1156,6 +1177,14 @@
         "Christmas Eve. The last window of the calendar hides the winter set: the Hoarfrost frame, the Generous Feast background and the Snowstorm aura. Happy Generous Feast!"
       ],
       "voice": "audio/narration/en/winter-eve.mp3"
+    },
+    "newyear-eve": {
+      "text": ["Hear that boom? For ages people have made noise to drive evil spirits off, so none of them follow us into the new year. Choose a wish and light your firework."],
+      "voice": "audio/narration/en/newyear-eve.mp3"
+    },
+    "newyear-midnight": {
+      "text": ["The old year has gone up in smoke. Welcome to the year two thousand and twenty-seven."],
+      "voice": "audio/narration/en/newyear-midnight.mp3"
     }
   }
 }

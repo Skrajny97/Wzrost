@@ -9,10 +9,12 @@
     "name",
     "tag",
     "invites",
+    "applications",
     "tabs",
     "seat",
     "shrine",
     "expedition",
+    "gate",
     "chronicle",
     "classDay",
     "rally",
@@ -143,6 +145,24 @@
     "invites": {
       "type": "integer",
       "minimum": 1
+    },
+    "applications": {
+      "description": "Zgłoszenia do gildii (guild-applications.js).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["atOnce", "days", "againDays", "wordLength", "waitingMost", "quietDays", "pushEveryMinutes", "page", "levelMost"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "atOnce": { "type": "integer", "minimum": 1 },
+        "days": { "type": "integer", "minimum": 1 },
+        "againDays": { "type": "integer", "minimum": 1 },
+        "wordLength": { "type": "integer", "minimum": 1 },
+        "waitingMost": { "type": "integer", "minimum": 1 },
+        "quietDays": { "type": "integer", "minimum": 1 },
+        "pushEveryMinutes": { "type": "integer", "minimum": 1 },
+        "page": { "type": "integer", "minimum": 1 },
+        "levelMost": { "type": "integer", "minimum": 1 }
+      }
     },
     "tabs": {
       "description": "Zakładki strony Gildii (src/client/screens/guild.js), w tej kolejności. Wojna (war) tylko tam, gdzie GUILD_WARS jest włączone; Kram (stall, 1202 A) przed nią.",
@@ -339,7 +359,7 @@
         "$comment": { "type": "string" },
         "texts": {
           "type": "object",
-          "required": ["beastFell", "guardianFell", "guardianLast", "trials", "seat", "warWon", "warLost", "warDraw", "joined", "rally", "heroes", "hero", "banner", "banners", "patron", "patronNone", "warden", "wardenFemale", "laboratory", "conquestTaken", "conquestWon", "conquestLost", "conquestEnded"],
+          "required": ["beastFell", "guardianFell", "guardianLast", "gateFell", "gateLast", "trials", "seat", "warWon", "warLost", "warDraw", "joined", "rally", "heroes", "hero", "banner", "banners", "patron", "patronNone", "warden", "wardenFemale", "laboratory", "conquestTaken", "conquestWon", "conquestLost", "conquestEnded"],
           "additionalProperties": { "type": "string", "minLength": 1 }
         }
       }
@@ -424,6 +444,9 @@
     },
     "expedition": {
       "$ref": "#/definitions/expedition"
+    },
+    "gate": {
+      "$ref": "#/definitions/gate"
     },
     "trials": {
       "$ref": "#/definitions/trials"
@@ -1207,6 +1230,8 @@
                         "profession-xp",
                         "herbs",
                         "minerals",
+                        "fish",
+                        "crops",
                         "camp",
                         "rest",
                         "upgrade",
@@ -1239,6 +1264,11 @@
                     "gatherAny",
                     "brewAny",
                     "makeAny",
+                    "mineAny",
+                    "jewelAny",
+                    "fishAny",
+                    "farmAny",
+                    "cookAny",
                     "process",
                     "salvage",
                     "orders",
@@ -2239,6 +2269,778 @@
         }
       }
     },
+    "gate": {
+      "description": "Brama Wypraw jako tydzień bossów (src/engine/guild-gate.js, src/server/guild-gate.js, src/client/guild-gate.js; flaga GUILD_GATE).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attacksPerDay",
+        "activeDays",
+        "missedWaits",
+        "fullCrew",
+        "days",
+        "week",
+        "pool",
+        "strength",
+        "typical",
+        "items",
+        "fine",
+        "words",
+        "texts"
+      ],
+      "properties": {
+        "$comment": {
+          "type": "string"
+        },
+        "attacksPerDay": {
+          "description": "Ataki postaci na dobę na wszystkich bossów Bramy razem, osobno od ataków na Bestię.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "activeDays": {
+          "description": "HP bossa liczy członków, których postać była w grze w ostatnich tylu dniach.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "missedWaits": {
+          "description": "Boss niepokonany w swoim dniu czeka do końca tygodnia (true) albo zamyka drogę do bossa tygodnia (false).",
+          "type": "boolean"
+        },
+        "fullCrew": {
+          "description": "Od tylu policzonych członków HP bossa rośnie o całe premie klasy dnia i podcięć (gateHpGrowth); przy mniejszej liczbie odpowiednio mniej, a przy jednym wcale.",
+          "type": "integer",
+          "minimum": 2
+        },
+        "days": {
+          "description": "Bossowie dni od poniedziałku: attacks (zwykłe ataki na policzonego członka w HP bossa, razy gateHpGrowth: klasa dnia i podcięcia, od fullCrew policzonych członków w całości) i skrzynia.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "description": "Boss dnia.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "attacks",
+              "gold",
+              "itemChance"
+            ],
+            "properties": {
+              "attacks": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "gold": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "base",
+                  "perLevel"
+                ],
+                "properties": {
+                  "base": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "perLevel": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              },
+              "pieces": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "fine": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "itemChance": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "goods": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "goodsChance": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        },
+        "week": {
+          "description": "Boss tygodnia, w dniu po ostatnim bossie dnia.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "attacks",
+            "gold",
+            "itemChance"
+          ],
+          "properties": {
+            "attacks": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "gold": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "base",
+                "perLevel"
+              ],
+              "properties": {
+                "base": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "perLevel": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            "pieces": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fine": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "itemChance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "goods": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "goodsChance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "pool": {
+          "description": "Rodzaje bossów tygodnia (rodziny stworów): days po jednym na każdy dzień, w dowolnej kolejności, week do losowania rodzaju bossa tygodnia, creatures stwory dodane do elitarnych stworów krain.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["days", "week", "creatures"],
+          "properties": {
+            "days": { "type": "array", "minItems": 2, "items": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } } },
+            "week": { "type": "array", "minItems": 3, "items": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } } },
+            "creatures": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+          }
+        },
+        "strength": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "floor",
+            "above",
+            "kept"
+          ],
+          "properties": {
+            "floor": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "above": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "kept": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "typical": {
+          "description": "Pary [poziom, zwykłe obrażenia ataku], rosnąco (tools/guild-gate-sim.mjs --typical --write).",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "day",
+            "week"
+          ],
+          "properties": {
+            "day": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "fromLevel",
+                  "rarities"
+                ],
+                "properties": {
+                  "fromLevel": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "rarities": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "propertyNames": {
+                      "enum": [
+                        "common",
+                        "rare",
+                        "unique",
+                        "epic",
+                        "legendary",
+                        "mythic",
+                        "divine"
+                      ]
+                    },
+                    "additionalProperties": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                }
+              }
+            },
+            "week": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "fromLevel",
+                  "rarities"
+                ],
+                "properties": {
+                  "fromLevel": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "rarities": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "propertyNames": {
+                      "enum": [
+                        "common",
+                        "rare",
+                        "unique",
+                        "epic",
+                        "legendary",
+                        "mythic",
+                        "divine"
+                      ]
+                    },
+                    "additionalProperties": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fine": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fromLevel",
+              "rarities"
+            ],
+            "properties": {
+              "fromLevel": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "rarities": {
+                "type": "object",
+                "minProperties": 1,
+                "propertyNames": {
+                  "enum": [
+                    "common",
+                    "rare",
+                    "unique",
+                    "epic",
+                    "legendary",
+                    "mythic",
+                    "divine"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              }
+            }
+          }
+        },
+        "words": {
+          "description": "Słowa innych części Gildii, które mówią o Bramie, w miejsce tych o trasie Wyprawy: ścieżka w guilds.json i tekst.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "texts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "nemesis",
+            "how",
+            "howMissed",
+            "howStrikes",
+            "attackForms",
+            "week",
+            "dayShort",
+            "dayNames",
+            "dayOn",
+            "stop",
+            "states",
+            "midnight",
+            "comes",
+            "comesNemesis",
+            "comesLast",
+            "gone",
+            "shut",
+            "winPieces",
+            "pieceForms",
+            "fineForms",
+            "attackDone",
+            "fell",
+            "fellLast",
+            "fightTitle",
+            "bulkTitle",
+            "bulkTotal",
+            "log",
+            "toolRally",
+            "toolAttacks",
+            "toolRules",
+            "toolChests",
+            "chestTitle",
+            "chest",
+            "chestNemesis",
+            "chestHalf",
+            "chestPast",
+            "chestUntil",
+            "claim",
+            "openChest",
+            "opened",
+            "contribution",
+            "contributionDamage",
+            "contributionRow",
+            "noHits",
+            "notInBag",
+            "noGuild",
+            "errors",
+            "late",
+            "fallenLine",
+            "fallenNemesis",
+            "chestLine",
+            "chestHalfLine",
+            "out",
+            "startTitle",
+            "startLine",
+            "fight",
+            "prizeLine",
+            "winGold",
+            "winItem",
+            "winItemChance",
+            "winGoods",
+            "newAttacks",
+            "openedTitle"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "nemesis": {
+              "type": "string",
+              "minLength": 1
+            },
+            "how": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "howMissed": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "waits",
+                "closes"
+              ],
+              "properties": {
+                "waits": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "closes": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "howStrikes": {
+              "type": "string",
+              "minLength": 1
+            },
+            "attackForms": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "week": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dayShort": {
+              "type": "array",
+              "minItems": 7,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "dayNames": {
+              "type": "array",
+              "minItems": 7,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "dayOn": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "stop": {
+              "type": "string",
+              "minLength": 1
+            },
+            "states": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "fallen",
+                "today",
+                "late",
+                "ahead",
+                "lost",
+                "shut",
+                "chest",
+                "out"
+              ],
+              "properties": {
+                "fallen": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "today": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "late": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "ahead": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "lost": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "shut": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "chest": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "out": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "midnight": {
+              "type": "string",
+              "minLength": 1
+            },
+            "comes": {
+              "type": "string",
+              "minLength": 1
+            },
+            "comesNemesis": {
+              "type": "string",
+              "minLength": 1
+            },
+            "comesLast": {
+              "type": "string",
+              "minLength": 1
+            },
+            "gone": {
+              "type": "string",
+              "minLength": 1
+            },
+            "shut": {
+              "type": "string",
+              "minLength": 1
+            },
+            "winPieces": {
+              "type": "string",
+              "minLength": 1
+            },
+            "pieceForms": {
+              "type": "array",
+              "minItems": 3,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "fineForms": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "attackDone": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fell": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fellLast": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fightTitle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bulkTitle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bulkTotal": {
+              "type": "string",
+              "minLength": 1
+            },
+            "log": {
+              "type": "string",
+              "minLength": 1
+            },
+            "toolRally": {
+              "type": "string",
+              "minLength": 1
+            },
+            "toolAttacks": {
+              "type": "string",
+              "minLength": 1
+            },
+            "toolRules": {
+              "type": "string",
+              "minLength": 1
+            },
+            "toolChests": {
+              "type": "string",
+              "minLength": 1
+            },
+            "chestTitle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "chest": {
+              "type": "string",
+              "minLength": 1
+            },
+            "chestNemesis": {
+              "type": "string",
+              "minLength": 1
+            },
+            "chestHalf": {
+              "type": "string",
+              "minLength": 1
+            },
+            "chestPast": {
+              "type": "string",
+              "minLength": 1
+            },
+            "chestUntil": {
+              "type": "string",
+              "minLength": 1
+            },
+            "claim": {
+              "type": "string",
+              "minLength": 1
+            },
+            "openChest": {
+              "type": "string",
+              "minLength": 1
+            },
+            "opened": {
+              "type": "string",
+              "minLength": 1
+            },
+            "contribution": {
+              "type": "string",
+              "minLength": 1
+            },
+            "contributionDamage": { "type": "string", "minLength": 1, "description": "Obrażenia jednej osoby w „Atakach”: {damage}." },
+            "contributionRow": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noHits": {
+              "type": "string",
+              "minLength": 1
+            },
+            "notInBag": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noGuild": {
+              "type": "string",
+              "minLength": 1
+            },
+            "errors": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "noBoss",
+                "noAttacks",
+                "raced"
+              ],
+              "properties": {
+                "noBoss": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "noAttacks": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "raced": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "late": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fallenLine": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fallenNemesis": {
+              "type": "string",
+              "minLength": 1
+            },
+            "chestLine": {
+              "type": "string",
+              "minLength": 1
+            },
+            "chestHalfLine": {
+              "type": "string",
+              "minLength": 1
+            },
+            "out": {
+              "type": "string",
+              "minLength": 1
+            },
+            "startTitle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "startLine": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fight": {
+              "type": "string",
+              "minLength": 1
+            },
+            "prizeLine": {
+              "type": "string",
+              "minLength": 1
+            },
+            "winGold": {
+              "type": "string",
+              "minLength": 1
+            },
+            "winItem": {
+              "type": "string",
+              "minLength": 1
+            },
+            "winItemChance": {
+              "type": "string",
+              "minLength": 1
+            },
+            "winGoods": {
+              "type": "string",
+              "minLength": 1
+            },
+            "newAttacks": {
+              "type": "string",
+              "minLength": 1
+            },
+            "openedTitle": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
     "expedition": {
       "description": "Wyprawa Gildii (src/engine/guild-expedition.js, src/server/guild-expedition.js, src/client/guild-expedition.js; autor: 621 A, makieta 624).",
       "type": "object",
@@ -2737,6 +3539,11 @@
             "gatherAny",
             "brewAny",
             "makeAny",
+            "mineAny",
+            "jewelAny",
+            "fishAny",
+            "farmAny",
+            "cookAny",
             "process",
             "salvage",
             "orders",
@@ -2766,6 +3573,11 @@
             "towers",
             "professions",
             "crafting",
+            "mining",
+            "jewelcrafting",
+            "fishing",
+            "farming",
+            "cooking",
             "table",
             "settlement",
             "anvil"
@@ -2934,6 +3746,11 @@
             "towers",
             "professions",
             "crafting",
+            "mining",
+            "jewelcrafting",
+            "fishing",
+            "farming",
+            "cooking",
             "table",
             "settlement",
             "anvil",
@@ -2952,6 +3769,11 @@
               "type": "string",
               "minLength": 1
             },
+            "mining": { "type": "string", "minLength": 1 },
+            "jewelcrafting": { "type": "string", "minLength": 1 },
+            "fishing": { "type": "string", "minLength": 1 },
+            "farming": { "type": "string", "minLength": 1 },
+            "cooking": { "type": "string", "minLength": 1 },
             "table": {
               "type": "string",
               "minLength": 1
@@ -3544,14 +4366,19 @@
           }
         },
         "expedition": {
-          "description": "Wyprawa Gildii: Sława za każdego strażnika pokonanego na trasie tygodnia, a za ostatniego last zamiast perGuardian (autor: 638 A).",
+          "description": "Wyprawa Gildii: Sława za każdego strażnika pokonanego na trasie tygodnia, a za ostatniego last zamiast perGuardian (autor: 638 A). Brama Wypraw jako tydzień bossów: perGuardian za bossa dnia, bossOfWeek za bossa tygodnia.",
           "type": "object",
           "additionalProperties": false,
           "required": [
             "perGuardian",
-            "last"
+            "last",
+            "bossOfWeek"
           ],
           "properties": {
+            "bossOfWeek": {
+              "type": "integer",
+              "minimum": 0
+            },
             "perGuardian": {
               "type": "integer",
               "minimum": 0

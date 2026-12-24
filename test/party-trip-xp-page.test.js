@@ -76,7 +76,7 @@ describe("the Drużyna's card of the new Drużyny", () => {
   test('a member reads how the copies go, what they cost and the range; the founder is marked; each copy says whether it goes', async () => {
     founding = false;
     const { lines, lead, marks, copies, buttons } = await card();
-    assert.equal(lead, 'Na wyprawę z przymierzem wyruszasz w Walce: wybierz miejsce i naciśnij „Wyrusz”, a pole „Z przymierzem” zostaw zaznaczone.');
+    assert.equal(lead, 'Na wyprawę z przymierzem wyruszasz w Walce: wybierz miejsce i naciśnij „Wyrusz”, a „Z przymierzem” zostaw zaznaczone.');
     assert.ok(lines.includes(XP), lines.join('\n'));
     assert.ok(lines.includes(RANGE), lines.join('\n'));
     assert.ok(!lines.some((line) => /lider/i.test(line)), lines.join('\n'));
@@ -90,7 +90,7 @@ describe("the Drużyna's card of the new Drużyny", () => {
   test('the founder reads the same, and has its buttons by each other member', async () => {
     founding = true;
     const { lines, lead, buttons } = await card();
-    assert.equal(lead, 'Na wyprawę z przymierzem wyruszasz w Walce: wybierz miejsce i naciśnij „Wyrusz”, a pole „Z przymierzem” zostaw zaznaczone.');
+    assert.equal(lead, 'Na wyprawę z przymierzem wyruszasz w Walce: wybierz miejsce i naciśnij „Wyrusz”, a „Z przymierzem” zostaw zaznaczone.');
     assert.ok(lines.includes(XP) && lines.includes(RANGE), lines.join('\n'));
     assert.equal(buttons.filter((one) => one === 'Usuń z przymierza').length, 2);
     assert.equal(buttons.filter((one) => one === 'Przekaż rolę założyciela').length, 2);

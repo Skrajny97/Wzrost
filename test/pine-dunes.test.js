@@ -167,11 +167,11 @@ describe('Zasadzka (464)', () => {
     // Piaskun, and only such a fight, opens with it.
     const { character, equipped, plan } = playerOf('realistic', 'warrior', 130, content);
     const companions = companionsOf(plan, 130, 0, content);
-    const hunt = simulateHunt({ character, equipped, hp: 99999, name: 'Mira', areaId: 'heather-dunes', minutes: 240, seed: 'wydmy', avoidRare: true, companions }, content);
+    const fights = ['wydmy', 'wydmy-2', 'wydmy-3', 'wydmy-4'].flatMap((seed) => simulateHunt({ character, equipped, hp: 99999, name: 'Mira', areaId: 'heather-dunes', minutes: 240, seed, avoidRare: true, companions }, content).fights);
     const lurking = (fight) => fight.enemies.some((enemy) => enemy.monsterId === 'sandman');
-    assert.ok(hunt.fights.filter(lurking).length >= 3, `${hunt.fights.length} fights`);
-    assert.ok(hunt.fights.some((fight) => !lurking(fight)));
-    for (const fight of hunt.fights) {
+    assert.ok(fights.filter(lurking).length >= 3, `${fights.length} fights`);
+    assert.ok(fights.some((fight) => !lurking(fight)));
+    for (const fight of fights) {
       assert.equal(fight.events[0].kind === 'ambush', lurking(fight));
       if (lurking(fight)) assert.ok(creaturesFirst(fight, fight.enemiesView.map((enemy) => enemy.id)));
     }
@@ -188,12 +188,12 @@ describe('Zasadzka (464)', () => {
     assert.equal(entry.fights[0].events[0].kind, 'ambush');
     assert.ok(creaturesFirst(entry.fights[0], entry.fights[0].enemiesView.map((enemy) => enemy.id)));
     // The threat estimate fights the same fights: it counts the ambush too.
-    // The creatures strike first, so fewer fights end without a scratch (the
-    // HP lost on average is too close to call with the gear of Tier V).
+    // For such ones alone, in eight poorer gears: with companions none is
+    // lost there either way.
     const without = { ...content, monstersById: { ...content.monstersById, sandman: { ...content.monstersById.sandman, ambush: false } } };
-    const clean = (samples) => samples.regular[0];
-    const options = { character, equipped, areaId: 'heather-dunes', companions };
-    assert.ok(clean(threatSamples(options, content)) < clean(threatSamples(options, without)));
+    const alone = [0, 1, 2, 3, 4, 5, 6, 7].map((set) => playerOf('low', 'warrior', 130, content, set));
+    const lost = (game) => alone.reduce((all, one) => all + threatSamples({ character: one.character, equipped: one.equipped, areaId: 'heather-dunes', longest: 240 }, game).trips.reduce((sum, went) => sum + went.avoiding.filter((trip) => trip.faint).length, 0), 0);
+    assert.ok(lost(content) > lost(without), `${lost(content)} / ${lost(without)}`);
   });
 });
 

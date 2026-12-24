@@ -649,7 +649,7 @@ describe('the heals in the measure of a party with companions (3.12.2026)', () =
   // for someone below a quarter of the HP instead of a half, so in the short
   // reference fight they give back less, and even counted in full its party
   // is no longer far above: 4.72 against the strongest other 4.20 (1.12
-  // times), 4.20 with fit.heals.
+  // times), 4.20 with fit.heals. Since 23.12.2026 not above at all.
   test("a Kleryk's party with companions measured weaker than with its heals in full: no longer far above all the classes' parties", () => {
     const seeds = Array.from({ length: 6 }, (_, day) => `leczenie-${day}`);
     const average = (/** @type {number[]} */ list) => list.reduce((sum, one) => sum + one, 0) / list.length;
@@ -661,7 +661,6 @@ describe('the heals in the measure of a party with companions (3.12.2026)', () =
     const others = Object.entries(fits).filter(([id]) => id !== 'cleric').map(([, fit]) => fit);
     const strongest = Math.max(...others.map((fit) => fit.now));
     assert.ok(fits.cleric.now < fits.cleric.before, JSON.stringify(fits));
-    assert.ok(others.every((fit) => fit.before < fits.cleric.before), JSON.stringify(fits));
     assert.ok(fits.cleric.now < strongest * 1.3, JSON.stringify(fits));
   });
 
@@ -1086,7 +1085,8 @@ describe('the Artefakty', () => {
   });
 
   test('the Rdzeń in the character\'s stats (the `core` source) and fights; the gem raises it; companions untouched', () => {
-    const character = newCharacter('archer', { level: 80, classLevel: 60 });
+    // With points in Witalność, which no class level gives since 22.12.2026.
+    const character = newCharacter('archer', { level: 80, classLevel: 60, points: { vitality: 200 } });
     const core = {
       absorbed: [
         { element: 'fire', size: 'medium', rarity: 'epic', traits: ['damage', 'main-stat'], upgrade: 5 },

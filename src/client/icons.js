@@ -7,6 +7,7 @@ const circle = (cx, cy, r) => ['circle', { cx, cy, r }];
 const solid = (d) => ['path', { d, fill: 'currentColor' }];
 
 export const ICONS = {
+  search: [circle(10.5, 10.5, 6.5), path('M15.4 15.4L21 21')],
   unknown: [circle(12, 12, 8)],
 
   // Navigation
@@ -25,6 +26,11 @@ export const ICONS = {
   scroll: [path('M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6'), path('M6 3a2 2 0 0 0-2 2v1h4V5a2 2 0 0 0-2-2z'), path('M8 9h8M8 13h8M8 17h5')],
   // The FAQ (faq.js): a question mark in a ring.
   help: [circle(12, 12, 9), path('M9.2 9.3a2.8 2.8 0 0 1 5.6.2c0 2-2.8 2.2-2.8 4.3'), solid('M12 16a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z')],
+  // A bigger change of "Co nowego?" rated (change-votes.js): a thumb up, a
+  // thumb down, and the pin by the author's answer.
+  thumbUp: [path('M7.5 11v9.5H4V11z'), path('M7.5 11l4-7.5c1.5 0 2.5 1.1 2.5 2.6V10h4.6c1.2 0 2 1 1.8 2.2l-1.2 6.6c-.2 1-1 1.7-2 1.7H7.5')],
+  thumbDown: [path('M7.5 13V3.5H4V13z'), path('M7.5 13l4 7.5c1.5 0 2.5-1.1 2.5-2.6V14h4.6c1.2 0 2-1 1.8-2.2l-1.2-6.6c-.2-1-1-1.7-2-1.7H7.5')],
+  pin: [path('M9 4h6l-1 6 3 3H7l3-3z'), path('M12 13v7')],
   // A link in the chat: two links of a chain.
   link: [path('M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2'), path('M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2')],
   back: [path('M15 5l-7 7 7 7')],
@@ -67,6 +73,8 @@ export const ICONS = {
     solid('M10.2 8h3.6L12 10.4z'),
     solid('M9.5 20h5L12 17.2z'),
   ],
+  // „Przecenione” in the Sklep Systemu (screens/shop.js): a price tag.
+  tag: [path('M4 4h7.5L20.5 13 13 20.5 4 11.5z'), solid('M8.2 6.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2z')],
   // The weeks of the year (weeks.js): a calendar's page with its rings.
   calendar: [path('M4 6.5h16V20H4z'), path('M4 10.5h16'), path('M8.5 4v4M15.5 4v4'), solid('M7.5 13.5h3v3h-3z')],
   chevron: [path('M9 5l7 7-7 7')],
@@ -80,6 +88,8 @@ export const ICONS = {
   chat: [path('M4 5h16v11H10l-6 4.5z'), path('M8 9h8M8 12.5h5')],
   // A private message waiting (#397): an envelope.
   mail: [['rect', { x: 3.5, y: 6, width: 17, height: 12, rx: 1.5 }], path('M4.5 7.5l7.5 5.5 7.5-5.5')],
+  // Niebo życzeń (newyear.js): a firework's burst.
+  firework: [path('M12 3.5v4.5M12 16v4.5M3.5 12H8M16 12h4.5M6 6l3.2 3.2M14.8 14.8L18 18M18 6l-3.2 3.2M9.2 14.8L6 18')],
   trophy: [path('M8 3.5h8V9a4 4 0 0 1-8 0z'), path('M8 5.5H4.5c0 3 1.5 4.8 3.7 5M16 5.5h3.5c0 3-1.5 4.8-3.7 5'), path('M12 13v3.5M9 20.5h6M10 16.5h4v4h-4z')],
   banner: [path('M6 21V3'), path('M6 4h12l-3 4 3 4H6')],
   // A champion's floor on the Wieże's board (tower-board.js): a crown of

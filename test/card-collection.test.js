@@ -142,12 +142,17 @@ describe('Talia Systemu: the collection in the engine', () => {
       'Gdzie wypada: Wiatrołomy (Skraj Wiatrołomów).',
       'Pokonany stwór zostawia tę kartę z szansą 2%.',
     ]);
-    // At the top level: no chance on an exploration any more.
+    // At the top level: no chance on an exploration till the collection is
+    // complete; then the chance again, of an extra copy.
     const tusker = cards.find((card) => card.id === 'tusker');
     assert.equal(tusker.level, 5);
     assert.equal(tusker.details.at(-1), 'Gdzie wypada: Wiatrołomy (Dzicza Głusza).');
-    assert.equal(tusker.details[2], 'Zdobyte sztuki: 5. To najwyższy poziom: karta nie wypada już z wypraw.');
+    assert.equal(tusker.details[2], 'Zdobyte sztuki: 5. To najwyższy poziom. Dodatkowe sztuki trafiają się dopiero wtedy, gdy wszystkie karty stworów są na najwyższym poziomie.');
     assert.ok(!tusker.details.some((line) => line.startsWith('Pokonany')));
+    const extra = cardCollectionView(new Map([['tusker', 7]]), content, true).lands[0].cards.find((card) => card.id === 'tusker');
+    assert.deepEqual([extra.level, extra.copies], [5, 7]);
+    assert.equal(extra.details[2], 'Zdobyte sztuki: 7. To najwyższy poziom, więc każda następna to dodatkowa sztuka, na sprzedaż albo wymianę.');
+    assert.ok(extra.details.at(-1).startsWith('Pokonany stwór zostawia tę kartę'));
     // An elite lives in several places.
     const wisp = cardCollectionView(new Map([['wisp', 1]]), content).lands[0].cards.find((card) => card.id === 'wisp');
     assert.equal(wisp.details[3], 'Gdzie wypada: Wiatrołomy (Skraj Wiatrołomów, Lisie Jary, Krucze Wykroty).');

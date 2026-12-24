@@ -47,6 +47,7 @@
 // włóż wszystko i włóż zaznaczone.”) "Włóż wszystko" and "Włóż zaznaczone"
 // over the character's own (see putButtons).
 
+import { amountPick } from '../amount-pick.js';
 import { goldArt, herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite, resourceArt, scrollArt } from '../art.js';
 import { cardAtLevel, cardFace, cardThumb } from '../cards.js';
 import { materialIcon } from '../craft-table.js';
@@ -198,41 +199,20 @@ export function mountChest(container, onBack) {
   }
 
   // How many pieces of a good to put in or take out: a slider with a
-  // button for one more or less and "wszystkie", as the Duch budowniczego's
-  // sale (builder-spirit.js). `put` says which way.
+  // button for one more or less and "wszystkie" (amount-pick.js), as the
+  // Duch budowniczego's sale (builder-spirit.js). `put` says which way.
   function amountSheet(good, put) {
     const most = good.count;
-    let count = most;
-    const value = h('output', { class: 'fire-trade-amount', 'aria-live': 'off' });
     const go = h('button', { type: 'button', class: 'button button--system' });
-    const slider = h('input', {
-      type: 'range',
-      class: 'duration-slider fire-trade-slider',
-      min: 1,
-      max: most,
-      step: 1,
-      value: count,
-      'aria-label': put ? t('Ile sztuk włożyć') : t('Ile sztuk wyjąć'),
-      disabled: most <= 1,
-      onInput: () => set(Number(slider.value)),
+    const amount = amountPick(most, {
+      label: put ? t('Ile sztuk włożyć') : t('Ile sztuk wyjąć'),
+      onChange: (count) => {
+        go.textContent = put ? t('Włóż {count} szt.', { count: formatNumber(count) }) : t('Wyjmij {count} szt.', { count: formatNumber(count) });
+      },
     });
-    const stepButton = (sign, label) =>
-      h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': label, text: sign < 0 ? '−' : '+', onClick: () => set(count + sign) });
-    const less = stepButton(-1, t('O sztukę mniej'));
-    const more = stepButton(1, t('O sztukę więcej'));
-    function set(next) {
-      count = Math.min(most, Math.max(1, next));
-      slider.value = String(count);
-      slider.setAttribute('aria-valuetext', t('{count} szt.', { count: formatNumber(count) }));
-      slider.style.setProperty('--fill', `${((count - 1) / Math.max(1, most - 1)) * 100}%`);
-      value.textContent = t('{count} szt.', { count: formatNumber(count) });
-      go.textContent = put ? t('Włóż {count} szt.', { count: formatNumber(count) }) : t('Wyjmij {count} szt.', { count: formatNumber(count) });
-      less.disabled = count <= 1;
-      more.disabled = count >= most;
-    }
-    set(count);
     go.addEventListener('click', (event) =>
       withButton(event.currentTarget, async () => {
+        const count = amount.count();
         ({ chest } = await call('POST', put ? '/api/chest/goods/put' : '/api/chest/goods/take', { kind: good.kind, id: good.id, count }));
         closeSheet();
         toast(put ? t('{name}: {count} szt. w Skrzyni Konta.', { name: good.name, count: formatNumber(count) }) : t('{name}: {count} szt. u postaci.', { name: good.name, count: formatNumber(count) }));
@@ -245,9 +225,7 @@ export function mountChest(container, onBack) {
         class: 'sheet-text',
         text: put ? t('Masz {count} szt. Włożone czekają w Skrzyni Konta na każdą postać tego konta.', { count: formatNumber(most) }) : t('W Skrzyni Konta: {count} szt.', { count: formatNumber(most) }),
       }),
-      h('p', { class: 'fire-trade-pick' }, value),
-      h('div', { class: 'duration-row' }, less, slider, more),
-      h('p', { class: 'builder-spirit-quick' }, h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => set(most) })),
+      amount.parts,
       h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), go),
     );
   }
@@ -513,6 +491,10 @@ export function mountChest(container, onBack) {
                 takeButtons(kind, { goods: inChest.map(goodKey) }, inChest.length === 0),
                 putButtons(kind, { goods: own.map(goodKey) }, own.length === 0),
               ),
+        // What lies here is at hand for the works, the services and the
+        // builds (at-hand.js on the server), but for the potions, which are
+        // drunk from the bag.
+        !marking && kind !== 'potion' && inChest.length > 0 && h('p', { class: 'bag-note', text: t('Tego, co tu leży, nie musisz wyjmować. Praca, ulepszanie i budowa same po to sięgną, gdy postaci czegoś zabraknie.') }),
         !marking && lines.length > 1 && goodSortRow(),
         groups.map(([title, list]) => [title && h('h3', { class: 'bag-group-title', text: title }), h('ul', { class: 'chest-list chest-goods-list' }, list.map(row))]),
       ),
@@ -968,7 +950,7 @@ export function mountChest(container, onBack) {
       }),
       h('p', { class: 'fire-trade-pick' }, value),
       h('div', { class: 'duration-row' }, less, slider, more),
-      h('p', { class: 'builder-spirit-quick' }, h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => set(most) })),
+      h('p', { class: 'builder-spirit-quick' }, h('button', { type: 'button', class: 'quiet-button', text: t('wszystkie'), onClick: () => set(most) })),
       after,
       warn,
       // Copies of another character: the level, not the Encyklopedia.

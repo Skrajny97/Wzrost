@@ -3,56 +3,56 @@
     "id": "strength",
     "name": "Siła",
     "accusative": "Siłę",
-    "combat": "Obrażenia mieczem, toporem i pięściami, a u niektórych ewolucji także łukiem. Od 50. poziomu postaci połowę obrażeń ciosu daje Siła, a połowę broń. Gdy Twoja broń jej nie używa: 1 HP za punkt i +1% zasobów z wypraw za każde 50 pkt, najwyżej +10%.",
+    "combat": "Główna statystyka Wojownika: decyduje o sile każdego jego ciosu i każdej umiejętności. Biją nią też niektóre ewolucje innych klas. Im wyższy poziom, tym więcej znaczy statystyka, a mniej broń: od 50. poziomu postaci daje około dwóch trzecich siły ciosu. Pozostałym klasom dodaje trochę siły samym zwykłym ciosom, mniej niż ich główna statystyka, i daje +1% zasobów z wypraw za każde 50 pkt, najwyżej +10%.",
     "events": "Odsunięcie głazu, wyważenie wejścia."
   },
   {
     "id": "dexterity",
     "name": "Zręczność",
     "accusative": "Zręczność",
-    "combat": "Obrażenia sztyletem i łukiem. Od 50. poziomu postaci połowę obrażeń ciosu daje Zręczność, a połowę broń. Szybkość: ruszasz się wcześniej i do 3 razy częściej. Unik ciosów fizycznych: najwyżej 30%. Przebicie pancerza: Twoje ciosy omijają część pancerza celu równą ¾ szansy na unik, najwyżej 22,5%, a u Łucznika całej szansie na unik, najwyżej 30%.",
+    "combat": "Główna statystyka Łucznika i Cienia: decyduje o sile każdego ich ciosu i każdej umiejętności, daje im też szybkość i uniki. Szybkość sprawia, że ruszasz się wcześniej i częściej, a unik chroni przed ciosami fizycznymi (najwyżej 30% szans). Od uniku zależy też przebicie pancerza: Twoje ciosy omijają część pancerza celu równą ¾ szansy na unik, a u Łucznika całej tej szansie. Pozostałym klasom daje trochę szybkości i uniku, a Gladiatorowi i jego ewolucjom także trafienia krytyczne.",
     "events": "Wspinaczka, rozbrajanie pułapek."
   },
   {
     "id": "vitality",
     "name": "Witalność",
     "accusative": "Witalność",
-    "combat": "Maks. HP: 5 za każdy punkt. Między wyprawami HP wraca szybciej: każde 100 pkt to +2% maks. HP na minutę.",
+    "combat": "Maks. HP: Wojownikowi punkt daje go najwięcej, a Magowi najmniej. Sam poziom postaci też daje HP, każdej klasie tyle samo, a po każdej ewolucji wyraźnie więcej. Między wyprawami HP wraca szybciej: każde 100 pkt to +2% maks. HP na minutę.",
     "events": "Trucizny, wyczerpanie."
   },
   {
     "id": "endurance",
     "name": "Wytrzymałość",
     "accusative": "Wytrzymałość",
-    "combat": "Pancerz: 3 za każdy punkt. Pancerz zmniejsza obrażenia od ciosów fizycznych, ale nie od magii ani efektów okresowych.",
+    "combat": "Pancerz: zmniejsza obrażenia od ciosów fizycznych, ale nie od magii ani efektów okresowych. Wojownikowi punkt daje go najwięcej, a do tego odporność na magię.",
     "events": "Upadek, zimno, pułapki."
   },
   {
     "id": "intellect",
     "name": "Intelekt",
     "accusative": "Intelekt",
-    "combat": "Obrażenia kosturem i kropidłem, a u niektórych ewolucji także łukiem. Od 50. poziomu postaci połowę obrażeń ciosu daje Intelekt, a połowę broń. Gdy Twoja broń go nie używa: +4 do odporności na magię za każdy punkt i +1% doświadczenia profesji za każde 50 pkt, najwyżej +10%.",
+    "combat": "Główna statystyka Maga i Kleryka: decyduje o sile każdego ich ciosu i każdej umiejętności. Biją nią też niektóre ewolucje innych klas. Im wyższy poziom, tym więcej znaczy statystyka, a mniej broń: od 50. poziomu postaci daje około dwóch trzecich siły ciosu. Pozostałym klasom dodaje trochę siły samym umiejętnościom, mniej niż ich główna statystyka, i daje +1% doświadczenia profesji za każde 50 pkt, najwyżej +10%.",
     "events": "Odczytywanie run, rozpoznawanie nieznanych materiałów."
   },
   {
     "id": "wisdom",
     "name": "Mądrość",
     "accusative": "Mądrość",
-    "combat": "Maks. mana: 5 za każdy punkt. Niektóre czary leczące (te, które mają Mądrość w opisie) przywracają więcej HP. Mikstury leczenia i many: +1% za każde 20 pkt, najwyżej +50%. Kleryk: odzysk HP po wygranej walce na wyprawie +1% za każde 5 pkt. Niektóre przywołańce mają więcej HP.",
+    "combat": "Klerykowi wzmacnia leczenie i osłony, a trochę też ciosy, i po każdej wygranej walce na wyprawie oddaje mu więcej HP. Magowi wzmacnia trochę ciosy. Obu daje szybkość, odporność na magię i dużo many, a od many zależą osłony z many i HP przywołańców. Pozostałym klasom odrobinę wzmacnia ciosy i odzysk HP po wygranej walce, a Wojownikowi także leczenie z jego umiejętności. Każdemu wzmacnia mikstury leczenia i many.",
     "events": "Intencje zwierząt i duchów lasu."
   },
   {
     "id": "perception",
     "name": "Percepcja",
     "accusative": "Percepcję",
-    "combat": "Szansa na trafienie krytyczne: najwyżej 50%. Trafienie krytyczne zadaje o 50% więcej obrażeń.",
+    "combat": "Szansa na trafienie krytyczne, które zadaje o 50% więcej obrażeń: rośnie z każdym punktem. Łucznik i Cień dostają jej za punkt trzy razy więcej, a do tego ich trafienia krytyczne są z każdym punktem mocniejsze i szybciej się ruszają.",
     "events": "Ślady, ukryte łupy, zagrożenia."
   },
   {
     "id": "will",
     "name": "Wola",
     "accusative": "Wolę",
-    "combat": "Odporność na magię: 2 za każdy punkt. Chroni przed czarami, ciosami z żywiołem i efektami okresowymi, jak oparzenie czy zatrucie. Odporność na efekty: szansa, że ominie Cię efekt okresowy (Zatrucie, Oparzenie, Krwawienie) albo efekt kontroli (ogłuszenie, zamrożenie, oślepienie, spowolnienie, wychłodzenie, uciszenie), z ciosów, umiejętności i cech przeciwników. Najwyżej 60%.",
+    "combat": "Odporność na magię: chroni przed czarami, ciosami z żywiołem i efektami okresowymi, jak oparzenie czy zatrucie. Odporność na efekty: szansa, że ominie Cię efekt okresowy (Zatrucie, Oparzenie, Krwawienie) albo efekt kontroli (ogłuszenie, zamrożenie, oślepienie, spowolnienie, wychłodzenie, uciszenie), z ciosów, umiejętności i cech przeciwników. Najwyżej 60%.",
     "events": "Omamy, szepty."
   }
 ]

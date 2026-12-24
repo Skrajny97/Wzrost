@@ -276,7 +276,7 @@ export function towerGroupFactor(members, level, content) {
 // na złożoność to wiadomo, ale nie może być aż takiej przepaści”): each
 // player of its Przymierze and each companion adds perFighter by its share
 // of the character's Moc (gearPower and companionPower, the simplified
-// mode's number, without the week's bonus), its whole at most. A helper as
+// mode's number, without the week's bonus and by the numbers alone), its whole at most. A helper as
 // strong as the character or stronger counts as every fighter did from
 // 1400 B on (×1.5 with two fighters, ×2 with three; before that, as many
 // times as there were fighters), a weaker one less: a companion with a
@@ -295,11 +295,11 @@ export function towerGroupFactor(members, level, content) {
  */
 export function towerHelp({ character, equipped, partners = [], companions = [] }, content) {
   if (partners.length + companions.length === 0) return { shares: [], times: 1 };
-  const own = gearPower(character, equipped, content);
+  const own = gearPower(character, equipped, content, { bare: true });
   const owner = { level: character.level, classLevel: character.classLevel };
   const shares = [
-    ...partners.map((partner) => gearPower(partner.character, partner.equipped, content)),
-    ...companions.map((companion) => companionPower(/** @type {any} */ (companion), owner, content)),
+    ...partners.map((partner) => gearPower(partner.character, partner.equipped, content, { bare: true })),
+    ...companions.map((companion) => companionPower(/** @type {any} */ (companion), owner, content, null, { bare: true })),
   ].map((power) => (own > 0 ? Math.min(1, Math.max(0, power / own)) : 1));
   return { shares, times: 1 + content.towers.perFighter * shares.reduce((sum, share) => sum + share, 0) };
 }

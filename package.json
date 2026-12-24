@@ -1,6 +1,6 @@
 {
   "name": "insight",
-  "version": "0.8.43",
+  "version": "0.8.71",
   "private": true,
   "type": "module",
   "engines": {
@@ -16,6 +16,7 @@
   },
   "devDependencies": {
     "ajv": "8.20.0",
+    "esbuild": "0.28.2",
     "typescript": "5.9.3",
     "wrangler": "4.151.3"
   }

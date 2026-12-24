@@ -254,6 +254,7 @@
             }
           }
         },
+        "about": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa pod „Jak to działa?” (3044)." },
         "mastery": {
           "type": "object",
           "additionalProperties": false,
@@ -338,6 +339,7 @@
           "maximum": 1,
           "description": "Szansa każdej uwarzonej mikstury na jedną dodatkową."
         },
+        "about": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa pod „Jak to działa?” (3044)." },
         "mastery": {
           "type": "object",
           "additionalProperties": false,
@@ -364,7 +366,6 @@
             "stopped",
             "revealed",
             "hidden",
-            "herbalistHidden",
             "busy",
             "claimFirst",
             "pushTitle",
@@ -418,15 +419,6 @@
                 "type": "string",
                 "minLength": 1
               }
-            },
-            "herbalistHidden": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "description": "Cień rzadkiego przepisu zielarki (taught), którego jeszcze nie zdradziła: {standing} to stopień w relacji z nią albo w reputacji Bractwa Zielarzy, {level} poziom Alchemii."
             },
             "busy": {
               "type": "array",
@@ -1016,6 +1008,7 @@
           "maximum": 1,
           "description": "Losowość urobku: ± tyle części."
         },
+        "about": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 }, "description": "Słowa pod „Jak to działa?” (3044)." },
         "mastery": {
           "type": "object",
           "additionalProperties": false,
@@ -1090,6 +1083,7 @@
             "noVeins",
             "revealed",
             "revealedOre",
+            "moved",
             "hidden",
             "busy",
             "claimFirst",
@@ -1155,6 +1149,7 @@
                 "minLength": 1
               }
             },
+            "moved": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
             "revealedOre": {
               "type": "array",
               "minItems": 1,
@@ -1328,11 +1323,12 @@
         "salvage": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Rozbiórka biżuterii na Stole rozbiórki (autor 4.11.2026: „Niech wisiory amulety pierscienie itd. dają też z rozbiórki bardziej rzeczy do Jubilerstwa niż do Rzemieślnictwa”): części jest partsDivisor razy mniej niż z innego przedmiotu (co najmniej 1), kruszcu oprawy tyle sztuk, ile byłoby części, a od drugiej rzadkości dochodzi kamień o gemRarityDown rzadkość niżej. Kamień i kruszec przychodzą od razu, części po rozbiórce.",
-          "required": ["partsDivisor", "gemRarityDown"],
+          "description": "Rozbiórka biżuterii na Stole rozbiórki (autor 4.11.2026: „Niech wisiory amulety pierscienie itd. dają też z rozbiórki bardziej rzeczy do Jubilerstwa niż do Rzemieślnictwa”): części jest partsDivisor razy mniej niż z innego przedmiotu (co najmniej 1), kruszcu oprawy tyle sztuk, ile byłoby części, a z szansą gemChance dochodzi kamień tej samej rzadkości. Kamień i kruszec przychodzą od razu, części po rozbiórce.",
+          "required": ["partsDivisor", "madeParts", "gemChance"],
           "properties": {
             "partsDivisor": { "type": "integer", "minimum": 1 },
-            "gemRarityDown": { "type": "integer", "minimum": 1 }
+            "madeParts": { "type": "integer", "minimum": 1, "description": "Biżuteria zrobiona w Szlifierni: tyle części daje na każdym poziomie (3131 A), bo żadnych na nią nie poszło." },
+            "gemChance": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.6, "description": "Szansa na kamień rzadkości biżuterii." }
           }
         },
         "setting": {
@@ -1354,6 +1350,13 @@
               "description": "Ile razy dłużej trwa oprawianie kamienia każdej rzadkości wyżej."
             }
           }
+        },
+        "mastery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "to", "chance"],
+          "description": "Mistrzostwo (3047 A): od poziomu from do to rośnie do chance szansa, że kamień sztuki się nie zużyje.",
+          "properties": { "from": { "type": "integer", "minimum": 1 }, "to": { "type": "integer", "minimum": 2 }, "chance": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 } }
         },
         "transmute": {
           "type": "object",
@@ -1427,6 +1430,9 @@
             "missingCompanion",
             "revealed",
             "gem",
+            "kept",
+            "mastery",
+            "moved",
             "hidden",
             "patternAt",
             "busy",
@@ -1558,6 +1564,9 @@
                 "minLength": 1
               }
             },
+            "kept": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+            "mastery": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+            "moved": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
             "missingCompanion": {
               "type": "array",
               "minItems": 1,
@@ -1693,7 +1702,7 @@
           "rarity": {
             "type": "string",
             "minLength": 1,
-            "description": "Kamień: rzadkość biżuterii, którą wyznacza (rarities.json)."
+            "description": "Kamień: rzadkość biżuterii, którą wyznacza (rarities.json). Kamień z setOnly biżuterii nie wyznacza."
           },
           "for": {
             "type": "array",
@@ -1709,6 +1718,20 @@
             "type": "integer",
             "minimum": 1,
             "description": "Poziom Górnictwa, od którego się go kopie, i Jubilerstwa, od którego się go szlifuje i oprawia."
+          },
+          "setOnly": {
+            "const": true,
+            "description": "Kamień tylko do oprawiania (3046): biżuterii z niego nie ma, a z wyprawy, Podboju ani rozbiórki się go nie dostaje."
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-f]{6}$",
+            "description": "Kolor nazwy kamienia z setOnly, bo rzadkość ma tę samą co Diament."
+          },
+          "formerLevel": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Kamień: poziom sprzed 0.8.49 (3053 A), dla kopania zaczętego wcześniej i dla napisu graczom między starym a nowym progiem."
           },
           "perHour": {
             "type": "number",
@@ -2239,6 +2262,51 @@
               "minLength": 1
             }
           }
+        }
+      }
+    },
+    "orders": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["places", "hours", "spaces", "game"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "places": { "type": "integer", "minimum": 1, "description": "Miejsca w kolejce każdego pracującego, razem z pracą w toku i z gotowymi do odbioru." },
+        "hours": { "type": "integer", "minimum": 1, "description": "Na ile godzin naprzód można ustawić kolejkę: reszta pracy w toku i czekające zlecenia razem." },
+        "spaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["places", "hours", "price"],
+            "properties": {
+              "places": { "type": "integer", "minimum": 2, "description": "Miejsca po zakupie." },
+              "hours": { "type": "integer", "minimum": 1, "description": "Godziny kolejki po zakupie." },
+              "price": { "type": "integer", "minimum": 1, "description": "Cena w Punktach Systemu." }
+            }
+          },
+          "description": "Kolejne rozszerzenia, kupowane po kolei."
+        },
+        "returns": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bought", "until"],
+          "properties": {
+            "bought": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "Ostatni polski dzień zakupu, po którym miejsc nie da się oddać." },
+            "until": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "Ostatni polski dzień, w którym kupione miejsca można oddać." }
+          },
+          "description": "Zwrot miejsc kupionych, zanim gra ograniczyła godziny kolejki."
+        },
+        "game": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kicker", "text", "bonus"],
+          "properties": {
+            "kicker": { "type": "string", "minLength": 1 },
+            "text": { "type": "string", "minLength": 1 },
+            "bonus": { "type": "string", "minLength": 1 }
+          },
+          "description": "Słowa jednej minigry dla wszystkich odbieranych zleceń."
         }
       }
     },
@@ -3311,11 +3379,6 @@
             "type": "integer",
             "minimum": 1,
             "description": "Poziom profesji, od którego postać zna ten przepis."
-          },
-          "taught": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9-]*$",
-            "description": "Rzadki przepis zielarki (121 A: „zaufanym zdradza rzadkie receptury”): id stopnia (settlement.standings), od którego go zna postać, w relacji z zielarką albo w reputacji Bractwa Zielarzy, co przyjdzie pierwsze (682 A i C, settlement.herbalist.teaching). Do tego czasu przepis jest nieznany, choćby postać miała jego poziom."
           },
           "herbs": {
             "type": "object",

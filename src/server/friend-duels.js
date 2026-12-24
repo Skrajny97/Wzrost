@@ -87,7 +87,7 @@ export async function duelsOf(db, id, now) {
       .bind(id, id, id, since, rules().shown),
   ]);
   const unseen = recent.results.filter((row) => row.challenger_id === id && !row.seen).map((row) => row.id);
-  if (unseen.length > 0) await db.prepare(`UPDATE friend_duels SET seen = 1 WHERE id IN (${unseen.map(() => '?').join(', ')})`).bind(...unseen).run();
+  if (unseen.length > 0) await db.prepare(`UPDATE friend_duels SET seen = 1 WHERE id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(unseen)).run();
   const open = (row) => ({ id: row.id, ...other(row), at: row.created_at, until: row.created_at + rules().hours * HOUR });
   return {
     unlockLevel: unlockLevel(),

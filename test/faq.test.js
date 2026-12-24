@@ -10,12 +10,16 @@ import balance from '../data/balance.json' with { type: 'json' };
 import enFaq from '../data/en/faq.json' with { type: 'json' };
 import faq from '../data/faq.json' with { type: 'json' };
 import guilds from '../data/guilds.json' with { type: 'json' };
+import professions from '../data/professions.json' with { type: 'json' };
 import quests from '../data/quests.json' with { type: 'json' };
 import settlement from '../data/settlement.json' with { type: 'json' };
 import unlocks from '../data/unlocks.json' with { type: 'json' };
 import { useServer } from './helpers/server.js';
 
-const starter = (id) => faq.entries.find((entry) => entry.id === id);
+const starter = (id) => starting.find((entry) => entry.id === id);
+
+// Without those that wait for a part of the game still switched off.
+const starting = faq.entries.filter((entry) => !entry.switch);
 
 describe('FAQ', () => {
   const { call, db, signUp } = useServer({ AUTHOR_LOGINS: 'szef' });
@@ -40,18 +44,18 @@ describe('FAQ', () => {
   test('every player reads the starting questions, by topic, with their screens; without an account nobody does', async () => {
     assert.equal((await call('GET', '/api/faq')).status, 401);
     const { topics, entries } = await read();
-    assert.deepEqual(entries.map((entry) => entry.question).sort(), faq.entries.map((entry) => entry.question).sort());
+    assert.deepEqual(entries.map((entry) => entry.question).sort(), starting.map((entry) => entry.question).sort());
     // In each topic, in the order of the data; a topic with no question is
     // not there.
     for (const topic of topics) {
       assert.deepEqual(
         entries.filter((entry) => entry.topic === topic.id).map((entry) => entry.question),
-        faq.entries.filter((entry) => entry.topic === topic.id).map((entry) => entry.question),
+        starting.filter((entry) => entry.topic === topic.id).map((entry) => entry.question),
       );
     }
     assert.deepEqual(
       topics.map((topic) => topic.id),
-      faq.topics.map((topic) => topic.id).filter((id) => faq.entries.some((entry) => entry.topic === id)),
+      faq.topics.map((topic) => topic.id).filter((id) => starting.some((entry) => entry.topic === id)),
     );
     const evolution = entries.find((entry) => entry.question === starter('evolution').question);
     assert.deepEqual(evolution.screen, { label: 'Przejdź do Ewolucji', hash: faq.screens.find((one) => one.id === 'evolution').hash });
@@ -59,7 +63,7 @@ describe('FAQ', () => {
     assert.equal(entries.find((entry) => entry.question === starter('skin').question).screen.hash, null);
     // Two players at once, and again: each question is there once.
     await Promise.all([read(), read()]);
-    assert.equal((await read()).entries.length, faq.entries.length);
+    assert.equal((await read()).entries.length, starting.length);
   });
 
   test('only the author finds the editor', async () => {
@@ -77,7 +81,7 @@ describe('FAQ', () => {
       assert.equal(answer.status, 404, path);
       assert.equal(answer.data.error.code, 'not_found', path);
     }
-    assert.equal((await read()).entries.length, faq.entries.length);
+    assert.equal((await read()).entries.length, starting.length);
   });
 
   test('a new question goes to the end of its topic; its words stay words, and its limits hold', async () => {
@@ -110,7 +114,7 @@ describe('FAQ', () => {
   test('the FAQ holds only so many questions', async () => {
     await read();
     const base = await db();
-    await base.batch(Array.from({ length: faq.limits.entries - faq.entries.length }, (_, i) => base.prepare("INSERT INTO faq (topic, position, question, answer, created_at) VALUES ('other', ?, 'x', 'y', 1)").bind(i + 1)));
+    await base.batch(Array.from({ length: faq.limits.entries - starting.length }, (_, i) => base.prepare("INSERT INTO faq (topic, position, question, answer, created_at) VALUES ('other', ?, 'x', 'y', 1)").bind(i + 1)));
     const answer = await change('', { topic: 'other', question: 'x', answer: 'y' });
     assert.equal(answer.data.error.code, 'faq_full');
   });
@@ -134,14 +138,14 @@ describe('FAQ', () => {
 
   test('a question moves within its topic only', async () => {
     const ids = async () => (await read()).entries.filter((entry) => entry.topic === 'start').map((entry) => entry.id);
-    const [first, second, third] = await ids();
+    const [first, second, third, ...rest] = await ids();
     await change('/move', { id: third, before: first });
-    assert.deepEqual(await ids(), [third, first, second]);
+    assert.deepEqual(await ids(), [third, first, second, ...rest]);
     await change('/move', { id: third, before: null });
-    assert.deepEqual(await ids(), [first, second, third]);
+    assert.deepEqual(await ids(), [first, second, ...rest, third]);
     const other = (await read()).entries.find((entry) => entry.topic !== 'start').id;
     for (const before of [other, 9999, '1', first]) assert.equal((await change('/move', { id: first, before })).data.error.code, 'invalid_place', String(before));
-    assert.deepEqual(await ids(), [first, second, third]);
+    assert.deepEqual(await ids(), [first, second, ...rest, third]);
   });
 
   test('a hidden question leaves the players and waits for the author; a deleted one never comes back', async () => {
@@ -224,10 +228,14 @@ describe('the numbers in the starting answers', () => {
     evolution: progression.classEvolutionLevels.slice(0, 5),
     bound: [hermit.chamber.hours.common, hermit.chamber.hours.divine],
     market: [level('settlement'), market.offers, market.hours, market.fee * 100],
+    'chest-at-hand': [balance.account.chestLevel],
+    'taken-apart': [balance.crafting.luckyParts, professions.jewelcrafting.salvage.gemChance * 100],
+    'gem-levels': professions.minerals.filter((mineral) => mineral.formerLevel || mineral.setOnly).map((mineral) => mineral.level),
     arena: [level('arena'), arena.fightsPerDay],
     guild: [guilds.found.level, guilds.found.gold],
     party: [level('party'), parties.size, parties.classSpread, parties.highClassSpread.above, parties.highClassSpread.spread],
     'system-points': chests,
+    'work-queue': [professions.orders.places, ...professions.orders.spaces.map((one) => one.places), professions.orders.hours],
   };
   for (const [id, wanted] of Object.entries(numbers)) {
     test(id, () => {

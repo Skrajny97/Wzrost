@@ -6,6 +6,7 @@
 // not offered there. The server credits a purchase only after Google's
 // word on its token and then consumes it (screens/shop-points.js).
 
+import { inIosApp } from './native-app.js';
 import { call } from './state.js';
 
 export const PLAY_METHOD = 'https://play.google.com/billing';
@@ -84,9 +85,11 @@ export function appBuild() {
 }
 
 // Whether the purchase on Stripe's page may be offered here: not in the app
-// from the Sklep Play (inPlayApp), nor where Google Play Billing is.
+// from the Sklep Play (inPlayApp), nor where Google Play Billing is, nor in
+// the iPhone app, which sells only through Apple (and whose server says so
+// too, src/server/platform.js).
 export async function webPurchaseHere() {
-  return !inPlayApp() && (await playBilling()) === null;
+  return !inIosApp() && !inPlayApp() && (await playBilling()) === null;
 }
 
 // The Digital Goods service, or null outside the app (asked once). Asking

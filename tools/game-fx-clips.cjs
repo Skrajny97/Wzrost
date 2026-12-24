@@ -33,7 +33,7 @@
 //   beast-attack   a Cios and a Podcięcie on the Bestia Gildii, then the Cios
 //                  that fells it
 //   boss-chest     the Skrzynie of the Postrach of the period before and of
-//                  this one, then the Bestia's
+//                  this one
 // The bars of the Postrach and the Bestia are a few blows long, so that a
 // blow shows on them (a real one's takes millions). A round whose outcome
 // the server rolled otherwise (the Kowadło) is tried again and left out.
@@ -479,18 +479,16 @@ const CLIPS = {
       await attackRound(page, rec, '.guild-strike-choice .button--system', { wait: 3200 });
     },
   },
-  // This period's Postrach and the Bestia felled by the character's blows
-  // (their bars at a point), and the Postrach of the period before, felled
-  // too, hit by the character.
+  // This period's Postrach felled by the character's blow (its bar at a
+  // point), and the Postrach of the period before, felled too, hit by the
+  // character.
   'boss-chest': {
     page: '/#/postrach',
     ready: '.world-boss-art',
     async prepare(page) {
       periods ??= await bossPeriods(page);
-      await api(page, 'GET', '/api/guild/beast');
-      sql(`${bossHpSql(1000000, 0)}; ${beastHpSql(1000000, 0)}; ${attacksBackSql()}`);
+      sql(`${bossHpSql(1000000, 0)}; ${attacksBackSql()}`);
       await api(page, 'POST', '/api/world-boss/attack');
-      await api(page, 'POST', '/api/guild/beast/attack', { kind: 'strike' });
       const [boss] = query(`SELECT boss, players, level FROM world_bosses WHERE week = '${periods.current}' AND region = '${periods.band}'`);
       const before = `(SELECT id FROM world_bosses WHERE week = '${periods.previous}' AND region = '${periods.band}')`;
       const now = Date.now();
@@ -507,10 +505,6 @@ const CLIPS = {
     async play(page, rec) {
       await chestRound(page, rec, '.world-boss-chests', '.world-boss-chest .button--system');
       await chestRound(page, rec, '.world-boss-chests', '.world-boss-chest .button--system');
-      await page.goto(`${BASE}/#/gildia/beast`);
-      await page.locator('.guild-beast-chests').waitFor({ timeout: 20000 });
-      await page.waitForTimeout(1200);
-      await chestRound(page, rec, '.guild-beast-chests', '.guild-beast-chest .button--system');
     },
   },
 };

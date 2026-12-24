@@ -3,7 +3,7 @@
 // tygodniowe dla każdego gracza w zależności jaki tydzień jest [...]
 // Tygodniowe bonusy ustawione na stało na sztywno.”): the week is the ISO
 // week of the date on the Polish clock, from Monday midnight, an ISO week 53
-// taking week 52's entry; each kind of effect works where it belongs, once;
+// with an entry of its own; each kind of effect works where it belongs, once;
 // an exploration and a profession's work keep the week they set out in.
 
 import assert from 'node:assert/strict';
@@ -88,32 +88,39 @@ describe('the week of the year', () => {
     assert.equal(spring.endsAt - spring.startsAt, 167 * 3600000);
   });
 
-  test('turns with the year as ISO weeks do, and an ISO week 53 takes week 52', () => {
+  test('turns with the year as ISO weeks do, and an ISO week 53 has its own entry', () => {
     assert.deepEqual(isoWeek(2020, 12, 31), { isoYear: 2020, iso: 53 });
     assert.deepEqual(isoWeek(2021, 1, 3), { isoYear: 2020, iso: 53 });
     assert.deepEqual(isoWeek(2021, 1, 4), { isoYear: 2021, iso: 1 });
     // 1 January 2026 is a Thursday: its week, from 29 December, is the first.
     assert.equal(at('2025-12-28T23:59:59.999+01:00').iso, 52);
     assert.deepEqual([at('2025-12-29T00:00:00+01:00').iso, at('2025-12-29T00:00:00+01:00').isoYear], [1, 2026]);
-    // 2026 has 53 weeks: the last takes the entry of week 52.
+    // 2026 has 53 weeks: the last has an entry of its own.
     const last = at('2026-12-28T00:00:00+01:00');
-    assert.deepEqual([last.iso, last.isoYear, last.number], [53, 2026, 52]);
-    assert.deepEqual(last.week, kept(52));
-    assert.equal(content.weeksByNumber[last.number].name, 'Tydzień Godów');
+    assert.deepEqual([last.iso, last.isoYear, last.number], [53, 2026, 53]);
+    assert.deepEqual(last.week, kept(53));
+    assert.equal(content.weeksByNumber[last.number].name, 'Tydzień Nowego Roku');
     assert.equal(at('2027-01-03T23:59:59.999+01:00').iso, 53);
     assert.deepEqual([at('2027-01-04T00:00:00+01:00').iso, at('2027-01-04T00:00:00+01:00').number], [1, 1]);
     // The page's three next weeks run on through week 53.
     const view = weekView(Date.parse('2026-12-23T12:00:00+01:00'), content);
     assert.deepEqual([view.number, ...view.next.map((one) => one.iso)], [52, 53, 1, 2]);
-    assert.deepEqual(view.next.map((one) => one.number), [52, 1, 2]);
+    assert.deepEqual(view.next.map((one) => one.number), [53, 1, 2]);
+    // The year's list ends with the 53rd week only in a year that has one.
+    assert.deepEqual([view.year, weekView(Date.parse('2027-06-01T12:00:00+02:00'), content).year], [53, 52]);
     assert.equal(view.next[0].startsAt, view.endsAt);
     assert.equal(view.next[1].startsAt, view.next[0].endsAt);
   });
 
-  test('52 weeks, each number once, 44 with a bonus and 8 with a bonus and a small malus, in words', () => {
+  test('53 weeks, each number once, 44 with a bonus, one with two and 8 with a bonus and a small malus, in words', () => {
     const { weeks } = content.weeks;
-    assert.deepEqual(weeks.map((one) => one.number), Array.from({ length: 52 }, (_, index) => index + 1));
+    assert.deepEqual(weeks.map((one) => one.number), Array.from({ length: 53 }, (_, index) => index + 1));
     assert.equal(weeks.filter((one) => one.effects.length === 1 && one.effects[0].value > 0).length, 44);
+    // The Dożynki also with the crops, the Szczupak with the fish (3050 A).
+    assert.deepEqual(weeks.filter((one) => one.effects.length === 2 && one.effects.every((effect) => effect.value > 0)).map((one) => [one.id, one.effects.map((effect) => effect.kind)]), [['harvest-feast', ['reputation', 'crops']]]);
+    assert.deepEqual(weeks.find((one) => one.id === 'pike').effects, [{ kind: 'fish', value: 5 }]);
+    assert.equal(weekEffectText({ kind: 'fish', value: 5 }, content), 'o 5% więcej ryb w Rybołówstwie');
+    assert.equal(weekEffectText({ kind: 'crops', value: 5 }, content, true), '+5% plonów w Rolnictwie');
     assert.equal(weeks.filter((one) => one.effects.length === 2 && one.effects[0].value > 0 && one.effects[1].value < 0).length, 8);
     assert.equal(weekEffectText({ kind: 'rest', value: 5 }, content), 'odpoczynek szybszy o 5%');
     assert.equal(weekEffectText({ kind: 'gold', value: 5 }, content, true), '+5% złota z walk');
@@ -453,7 +460,7 @@ describe('the weeks of the year through the API', () => {
     assert.equal(shown.next.length, 3);
     assert.equal(shown.next[0].startsAt, now.endsAt);
     const { weeks } = (await call('GET', '/api/content')).data;
-    assert.equal(weeks.list.length, 52);
+    assert.equal(weeks.list.length, 53);
     assert.equal(weeks.texts.until, 'do niedzieli');
     assert.deepEqual(weeks.list[45], { number: 46, name: 'Tydzień Sarny', effects: [{ text: 'odpoczynek szybszy o 5%', short: '+5% szybkości odpoczynku' }] });
     assert.deepEqual(weeks.list[3].effects[1], { text: 'budynki Obozu dają o 5% mniej', short: '−5% z budynków Obozu', malus: true });

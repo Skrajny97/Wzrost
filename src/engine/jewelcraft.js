@@ -19,7 +19,7 @@
 // the level of Jubilerstwo at which Górnictwo finds it (mining.js).
 
 import { gemView, generateItem, itemName, itemView } from './items.js';
-import { countList, professionLevelLines, professionProgress } from './professions.js';
+import { countList, masteryChance, professionLevelLines, professionProgress } from './professions.js';
 import { createRng } from './rng.js';
 import { say } from './text.js';
 import { madeWhere, metNames, professionLastLevel } from './workshop.js';
@@ -28,7 +28,7 @@ import { madeWhere, metNames, professionLastLevel } from './workshop.js';
 /** @typedef {Record<string, any>} Base An item base (data/item-bases.json). */
 /** @typedef {Record<string, any>} Mineral An ore or a gem (data/professions.json: minerals). */
 /** @typedef {Record<string, any>} Item An item, as items.js makes it. */
-/** @typedef {{ made: boolean, item?: Item }} JewelResult One jewel of an order: whether it came out, and the item if so. */
+/** @typedef {{ made: boolean, item?: Item, kept?: boolean }} JewelResult One jewel of an order: whether it came out, the item if so, and whether its gem was not used up. */
 
 // The bases of the slots Jubilerstwo makes (its `ores`), in the data's order.
 /**
@@ -100,7 +100,7 @@ export function jewelPatternFrom(item, learned, content) {
  * @param {Content} content
  * @returns {Mineral | undefined}
  */
-export const gemOf = (rarityId, content) => content.minerals.find((/** @type {Mineral} */ mineral) => mineral.kind === 'gem' && mineral.rarity === rarityId);
+export const gemOf = (rarityId, content) => content.minerals.find((/** @type {Mineral} */ mineral) => mineral.kind === 'gem' && mineral.rarity === rarityId && !mineral.setOnly);
 /**
  * @param {string} rarityId
  * @param {Content} content
@@ -155,24 +155,27 @@ const wholeMinutes = (minutes) => Math.ceil(Math.round(minutes * 1000) / 1000);
 
 // The minutes of one jewel of a rarity at a level: rarityTime times longer
 // for each rarity up, at the level's pace; and an order of `count` in whole
-// minutes.
+// minutes. The Bractwo Kowali (3045 A, jewelsFaster) takes `faster` of it
+// off, as of the Warsztat's.
 /**
  * @param {string} rarityId
  * @param {number} level
  * @param {Content} content
+ * @param {number} [faster]
  * @returns {number}
  */
-export function jewelMinutes(rarityId, level, content) {
+export function jewelMinutes(rarityId, level, content, faster = 0) {
   const { itemMinutes, rarityTime } = content.jewelcrafting;
-  return itemMinutes * rarityTime ** (rarityStep(rarityId, content) - 1) * pace(level, content);
+  return itemMinutes * rarityTime ** (rarityStep(rarityId, content) - 1) * pace(level, content) * (1 - faster);
 }
 /**
  * @param {number} count
  * @param {string} rarityId
  * @param {number} level
  * @param {Content} content
+ * @param {number} [faster]
  */
-export const jewelOrderMinutes = (count, rarityId, level, content) => wholeMinutes(count * jewelMinutes(rarityId, level, content));
+export const jewelOrderMinutes = (count, rarityId, level, content, faster = 0) => wholeMinutes(count * jewelMinutes(rarityId, level, content, faster));
 
 // The ore one jewel of a slot takes at the jewel's `level`: the slot's
 // `ores` once more every `oreLevelStep` levels (the author,
@@ -214,13 +217,14 @@ export function jewelCost(base, rarityId, count, content, level = 1) {
  * @param {string} rarityId
  * @param {number} level The level of Jubilerstwo.
  * @param {Content} content
+ * @param {number} [faster]
  * @returns {number}
  */
-export function jewelMaxCount(rarityId, level, content) {
+export function jewelMaxCount(rarityId, level, content, faster = 0) {
   const { maxMinutes } = content.jewelcrafting;
   if (!maxMinutes) return Number.MAX_SAFE_INTEGER;
-  let count = Math.max(1, Math.floor(maxMinutes / jewelMinutes(rarityId, level, content)));
-  while (count > 1 && jewelOrderMinutes(count, rarityId, level, content) > maxMinutes) count -= 1;
+  let count = Math.max(1, Math.floor(maxMinutes / jewelMinutes(rarityId, level, content, faster)));
+  while (count > 1 && jewelOrderMinutes(count, rarityId, level, content, faster) > maxMinutes) count -= 1;
   return count;
 }
 
@@ -231,7 +235,9 @@ export function jewelMaxCount(rarityId, level, content) {
 // the jewels it made. A made jewel is bound to the account, as the
 // Warsztat's items (`bound`, #418, #453, craftItems in workshop.js), and
 // marked as the jeweler's (`jewel`, #459), so the Osada's orders for jewels
-// take it and no jewel from an exploration.
+// take it and no jewel from an exploration. Past the mastery (3047 A)
+// each jewel made has its chance not to use its gem up (`kept`), drawn apart, so the jewels
+// come out as without it.
 /**
  * @param {{ baseId: string, rarityId: string, count: number, level: number, professionLevel: number, met?: string[], seed: string, luck?: number }} order
  * @param {Content} content
@@ -239,6 +245,8 @@ export function jewelMaxCount(rarityId, level, content) {
  */
 export function craftJewels({ baseId, rarityId, count, level, professionLevel, met = [], seed, luck = 0 }, content) {
   const rng = createRng(seed);
+  const saved = masteryChance(content.jewelcrafting, professionLevel);
+  const gems = createRng(`${seed}:gems`);
   const chance = jewelChance(rarityId, professionLevel, content);
   const area = metNames(met, content);
   /** @type {JewelResult[]} */
@@ -249,22 +257,24 @@ export function craftJewels({ baseId, rarityId, count, level, professionLevel, m
     // above, drawn only with some, so the jewels without it come as ever.
     const lucky = made && luck > 0 && rng.chance(luck);
     const rarity = lucky ? content.rarities[Math.min(content.rarities.length - 1, content.rarities.findIndex((/** @type {{ id: string }} */ one) => one.id === rarityId) + 1)].id : rarityId;
-    results.push(made ? { made, item: { ...generateItem({ baseId, level, rarityId: rarity, area }, rng, content), bound: true, jewel: true } } : { made });
+    const kept = made && saved > 0 && gems.chance(saved);
+    results.push(made ? { made, item: { ...generateItem({ baseId, level, rarityId: rarity, area }, rng, content), bound: true, jewel: true }, ...(kept && { kept }) } : { made });
   }
   return results;
 }
 
 // The minutes of setting a gem at a level of Jubilerstwo: setting.minutes
 // for the commonest gem, rarityTime times longer for each rarity up, at the
-// level's pace, in whole minutes.
+// level's pace, in whole minutes, `faster` as for a jewel (jewelMinutes).
 /**
  * @param {string} gemId
  * @param {number} level
  * @param {Content} content
+ * @param {number} [faster]
  */
-export function setMinutes(gemId, level, content) {
+export function setMinutes(gemId, level, content, faster = 0) {
   const { minutes, rarityTime } = content.jewelcrafting.setting;
-  return wholeMinutes(minutes * rarityTime ** (rarityStep(content.mineralsById[gemId].rarity, content) - 1) * pace(level, content));
+  return wholeMinutes(minutes * rarityTime ** (rarityStep(content.mineralsById[gemId].rarity, content) - 1) * pace(level, content) * (1 - faster));
 }
 
 // Whether a gem is weaker than the one set now in an item or the Rdzeń
@@ -342,8 +352,9 @@ export const companionSettingItem = (companion, slot, mark) => (companion.gear ?
  */
 export const gemOnCompanion = (companion, item, gemId) => ({ ...companion, gear: companion.gear.map((worn) => (worn === item ? { ...worn, gem: gemId } : worn)) });
 
-// The gem one rarity up from a gem (Kwarc → Agat → … → Diament), or null
-// for the rarest and for a mineral that is no gem.
+// The next stronger gem after a gem (Kwarc → Agat → … → Diament → Kamień
+// Peruna → Kamień Wyraju), or null for the strongest and for a mineral that
+// is no gem.
 /**
  * @param {string} gemId
  * @param {Content} content
@@ -352,9 +363,8 @@ export const gemOnCompanion = (companion, item, gemId) => ({ ...companion, gear:
 export function nextGem(gemId, content) {
   const gem = content.mineralsById[gemId];
   if (gem?.kind !== 'gem') return null;
-  const step = rarityStep(gem.rarity, content);
-  const up = content.minerals.filter((/** @type {Mineral} */ mineral) => mineral.kind === 'gem' && rarityStep(mineral.rarity, content) > step);
-  up.sort((/** @type {Mineral} */ a, /** @type {Mineral} */ b) => rarityStep(a.rarity, content) - rarityStep(b.rarity, content));
+  const up = content.minerals.filter((/** @type {Mineral} */ mineral) => mineral.kind === 'gem' && mineral.setBonus > gem.setBonus);
+  up.sort((/** @type {Mineral} */ a, /** @type {Mineral} */ b) => a.setBonus - b.setBonus);
   return up[0] ?? null;
 }
 
@@ -495,6 +505,8 @@ export function jewelReport({ base, rarityId, results = [], bag = null, set, lea
   const pattern = /** @type {Base} */ (base);
   const made = results.filter((result) => result.made).map((result) => /** @type {Item} */ (result.item));
   const failed = results.length - made.length;
+  const kept = results.filter((result) => result.kept).length;
+  const gem = rarityId ? gemOf(rarityId, content) : null;
   return {
     ...report,
     base: { id: pattern.id, name: pattern.name },
@@ -502,6 +514,8 @@ export function jewelReport({ base, rarityId, results = [], bag = null, set, lea
     items: made.map((item) => itemView(item, content)),
     failed,
     made: made.length > 0 ? say(texts, 'made', 0, { items: countList({ [pattern.id]: made.length }, content.basesById) }) : null,
+    // The gems the mastery saved (3047 A), back in the bag.
+    kept: kept > 0 && gem ? say(texts, 'kept', 0, { gems: countList({ [gem.id]: kept }, content.mineralsById) }) : null,
     // Where the jewels made went: the Przechowalnia, out of the bag (842),
     // or the bag, as the player chose (madeWhere).
     stored: madeWhere(texts, made.length, bag),

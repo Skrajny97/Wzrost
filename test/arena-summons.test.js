@@ -13,8 +13,9 @@
 // with half of their HP, as their words say; the playback showed such a
 // knight's card full (6 332 / 6 332 for a knight of 12 664 HP) and now
 // keeps its full HP (summonMaxHp, src/client/summon-place.js). A foe
-// raised by poison (Żniwo, Nieśmiertelność) rises the moment it falls, so
-// in a duel only as it ends. Since the same day (the author: „Każda forma
+// raised by poison (Żniwo, Nieśmiertelność) rises the moment it falls, and
+// the last foe to fall ends the fight, so in a duel no one rises (up to
+// 23.12.2026 the rival rose as the duel ended). Since the same day (the author: „Każda forma
 // która ma Przywołańców powinna mieć je silniejsze/częstsze a sama bić
 // słabiej, jej siła ma z nich wynikać”) Armia umarłych is ready again 8 of
 // the Licz's moves after it was used and its knight stands 6. Since 1495 A
@@ -77,20 +78,24 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     assert.equal(licz.character.evolution, 'lich');
     assert.ok(licz.character.skills['army-of-dead'] > 0);
     assert.equal(rival.character.evolution, 'horde-slayer');
-    assert.equal(army.cooldown, 8);
-    assert.equal(army.params.turns, 6);
+    // As the Król Nawii's Legion since 22.12.2026 (8 and 6 until then).
+    assert.equal(army.cooldown, 10);
+    assert.equal(army.params.turns, 5);
   });
 
-  test('a longer duel: the Licz calls its knight on its first move and again each time Armia umarłych is ready, 8 of its moves later, while its mana lasts', () => {
+  test('a longer duel: the Licz calls its knight on its first move and again each time Armia umarłych is ready, 10 of its moves later, while its mana lasts', () => {
     const duel = arenaDuel({ attacker: licz, defender: rival, seed: 'licz-1' }, content);
     const { events } = duel.fight;
     const times = ownMoves(events, 'a0');
     const calls = callsOf(events, 'a0', 'army-of-dead');
     const falls = fallsOf(events, 'a0', 'army-of-dead');
-    // Called on the Licz's first move and again on every 8th move after it.
+    // Called on the Licz's first move and again on every 10th move after it.
+    // (How many times depends on how long this duel lasts: twice since the
+    // duels are about half as long, 24.12.2026.)
+    assert.ok(calls.length >= 2, `${calls.length} calls`);
     assert.deepEqual(
       calls.map((call) => times.indexOf(call.t)),
-      [0, 8, 16, 24],
+      calls.map((_, index) => army.cooldown * index),
     );
     // The knight has its whole share of the HP on the Licz's card, as its
     // skill says (1271 B, 1495 A, #491), though the Licz fights with the HP
@@ -112,13 +117,13 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     // falls at the rival's first blow, as in 7 of 12 such duels.
     const blows = events.filter((event) => event.kind === 'summon' && event.state === 'hit' && event.target === 'a0' && event.t <= falls[0].t);
     assert.ok(blows.length >= 1, `${blows.length} blows`);
-    // Each call costs mana, and a duel this long spends most of it.
+    // Each call costs mana, and the duel spends it.
     const start = duel.fight.allies[0].mana;
     assert.ok(start - calls[0].mana.a0 > 0);
-    assert.ok(calls.at(-1).mana.a0 < start / 2, JSON.stringify({ start, left: calls.at(-1).mana.a0 }));
+    assert.ok(calls.at(-1).mana.a0 < 0.8 * start, JSON.stringify({ start, left: calls.at(-1).mana.a0 }));
   });
 
-  test('in every duel, attacking and defending, the Licz calls its knight on its moves 0, 8, 16… while its mana lasts, and never while it stands', () => {
+  test('in every duel, attacking and defending, the Licz calls its knight on its moves 0, 10, 20… while its mana lasts, and never while it stands', () => {
     let again = 0;
     let once = 0;
     for (let seed = 0; seed < 12; seed++) {
@@ -151,7 +156,10 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     assert.ok(again >= 20, `again ${again}, once ${once}`);
   });
 
-  test('a foe raised by poison rises only as it falls, so in a duel only at its end: no blow comes after it', () => {
+  // Up to 23.12.2026 the rival killed by the Licz's poison rose as the duel
+  // ended, a line with nothing after it; the last foe to fall no longer rises
+  // (the audit of the duel's rules; rise, src/engine/combat.js).
+  test('a foe raised by poison rises only as it falls, and the last foe ends the fight, so no one rises in a duel', () => {
     // Since 0.6.95 (the Licz's skills ×0.9) its poison ends fewer of
     // these duels, and since 0.7.26 (1689 A) the poison meets the rival's
     // whole Odporność na magię, striking half as hard again: of 32 duels
@@ -159,22 +167,23 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
     // with its seventh, so these two go here. Since 0.7.27 (the Licz's
     // skills ×0.9 again, the Pogromca Hord's ×1.1) the poison ends none of
     // its duels against the Pogromca Hord, so the rival here is an Awatar
-    // Żywiołów, whom it ends in 10 of 32 duels.
-    const mage = fighter('mage', LEVEL, 1, null, 'Rywal');
-    assert.equal(mage.character.evolution, 'elemental-avatar');
-    let raised = 0;
-    for (const side of [fighter('shadow', LEVEL, 5, 'poisoned-blade', 'Licz'), fighter('shadow', LEVEL, 6, 'poisoned-blade', 'Licz')]) {
+    // Żywiołów, whom it ends in 10 of 32 duels. Since the balance of all the
+    // forms (22.12.2026) it ends none of those, so the rival is a Bogobójca.
+    const rival = fighter('shadow', LEVEL, 1, null, 'Rywal');
+    assert.equal(rival.character.evolution, 'godslayer');
+    let poisoned = 0;
+    for (const side of [fighter('shadow', LEVEL, 2, 'poisoned-blade', 'Licz'), fighter('shadow', LEVEL, 7, 'poisoned-blade', 'Licz')]) {
       for (let seed = 0; seed < 16; seed++) {
-        const { events } = arenaDuel({ attacker: side, defender: mage, seed: `licz-${seed}` }, content).fight;
-        const at = events.findIndex((event) => event.kind === 'summon' && event.skill === 'risen');
-        if (at < 0) continue;
-        raised += 1;
-        assert.equal(events[at - 1].kind, 'kill');
-        assert.equal(events[at - 1].target, 'e0');
-        assert.ok(events.slice(at + 1).every((event) => !MOVES.has(event.kind) && event.kind !== 'summon'), `licz-${seed}`);
+        const { events } = arenaDuel({ attacker: side, defender: rival, seed: `licz-${seed}` }, content).fight;
+        assert.ok(!events.some((event) => event.kind === 'summon' && event.skill === 'risen'), `licz-${seed}`);
+        // The duels the poison ended: the rival's fall is their last line.
+        const fall = events.findIndex((event) => event.kind === 'kill' && event.target === 'e0');
+        if (fall < 1 || events[fall - 1].kind !== 'tick') continue;
+        poisoned += 1;
+        assert.ok(events.slice(fall + 1).every((event) => !MOVES.has(event.kind) && event.kind !== 'summon'), `licz-${seed}`);
       }
     }
-    assert.ok(raised >= 1);
+    assert.ok(poisoned >= 1);
   });
 });
 
@@ -188,7 +197,7 @@ describe('the Cesarz Nawii in the Arena: Wieczny legion', () => {
     assert.equal(foe.character.evolution, 'unstoppable');
     let returns = 0;
     let late = 0;
-    for (let seed = 0; seed < 8; seed++) {
+    for (let seed = 0; seed < 32 || (late === 0 && seed < 400); seed++) {
       const { events } = arenaDuel({ attacker: cesarz, defender: foe, seed: `cesarz-${seed}` }, content).fight;
       const moves = movesOf(events, 'a0');
       const times = moves.map((move) => move.t);

@@ -145,6 +145,8 @@ describe('the card of a staked win at a resident\'s table (904 B)', () => {
     const maxed = deck.filter((id) => id !== deck[2]);
     assert.equal(residentWinCard({ table: jagna, first: true, seed: 'wszystkie', owned: deck, maxed }, content), deck[2]);
     assert.equal(residentWinCard({ table: jagna, first: true, seed: 'wszystkie', owned: deck, maxed: deck }, content), null);
+    // With the whole collection at the top any card of the deck, an extra copy.
+    assert.ok(deck.includes(residentWinCard({ table: jagna, first: true, seed: 'wszystkie', owned: deck, maxed: deck, complete: true }, content)));
   });
 
   test('a later win gives one with a chance of 10%, the same for the same seed, a missing card first', () => {
@@ -162,14 +164,9 @@ describe('the card of a staked win at a resident\'s table (904 B)', () => {
   });
 
   test('what the deck is to the character: the cards it has not got, and those that can still come', () => {
-    const top = rules.stats.maxLevel;
-    assert.deepEqual(residentCardsLeft(jagna, new Map(), content), { missing: 12, left: 12 });
-    const collection = new Map([
-      [deck[0], 1],
-      [deck[1], top],
-      ['wolf', top],
-    ]);
-    assert.deepEqual(residentCardsLeft(jagna, collection, content), { missing: 10, left: 11 });
-    assert.deepEqual(residentCardsLeft(jagna, new Map(deck.map((id) => [id, top])), content), { missing: 0, left: 0 });
+    assert.deepEqual(residentCardsLeft(jagna, {}), { missing: 12, left: 12, complete: false });
+    assert.deepEqual(residentCardsLeft(jagna, { owned: [deck[0], deck[1], 'wolf'], maxed: [deck[1], 'wolf'] }), { missing: 10, left: 11, complete: false });
+    assert.deepEqual(residentCardsLeft(jagna, { owned: deck, maxed: deck }), { missing: 0, left: 0, complete: false });
+    assert.deepEqual(residentCardsLeft(jagna, { owned: deck, maxed: deck, complete: true }), { missing: 0, left: 0, complete: true });
   });
 });

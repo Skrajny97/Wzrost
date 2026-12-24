@@ -4,7 +4,8 @@
 // narrator's day the character may give each resident one piece of what
 // they like (`kind`: herbs to Jagna and Sambor, ores to Żelisław, gems to
 // Wiedana, the ordinary creatures' materials the Garbarnia trades in to
-// Wszebor, potions to Zbylut) or, to the others, gold: goldPerLevel for
+// Wszebor, potions to Zbylut, and since 0.8.49 the Spiżarnia's fish, crops
+// and dishes too, his `kinds`, 3049 A) or, to the others, gold: goldPerLevel for
 // each level of the character. A gift raises the relation by
 // relation[step]: the first for gold and the commonest pieces, more for a
 // rarer piece (giftStep). A resident at the standing `from` (Przyjaciel)
@@ -12,9 +13,14 @@
 // trade the character already knows, drawn from the seed and the week so it
 // is the same all week, or gold, or Punkty Czasu.
 //
+// Some residents also give their own potions once, at a standing
+// (`standing`, 3043 A: Jagna three at Zaufany and three at Przyjaciel,
+// standingPresent), to those who had the standing before too.
+//
 // Kept in the Osada as `gifts`: { given: { [resident]: day }, taken:
-// { [resident]: week } }, the narrator's day of the last gift to each
-// resident and the narrator's week of the last present taken from each.
+// { [resident]: week }, once: { [resident]: [standing] } }, the narrator's
+// day of the last gift to each resident, the narrator's week of the last
+// present taken from each and the standings whose potions were taken.
 
 import { knownPotions, potionPrice } from './brewing.js';
 import { materialPrice, ordinaryCreature, parseStack, stackKey } from './crafting.js';
@@ -25,8 +31,8 @@ import { orderGoods, standingOf } from './settlement.js';
 import { tannerTakes } from './tannery.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ given?: Record<string, string>, taken?: Record<string, string> } | null | undefined} Gifts The gifts as the Osada keeps them. */
-/** @typedef {{ resident: string, kind: string, weekly?: Record<string, any> }} ResidentGift */
+/** @typedef {{ given?: Record<string, string>, taken?: Record<string, string>, once?: Record<string, string[]> } | null | undefined} Gifts The gifts as the Osada keeps them. */
+/** @typedef {{ resident: string, kind: string, kinds?: string[], weekly?: Record<string, any> }} ResidentGift */
 
 /**
  * @param {Content} content
@@ -36,7 +42,7 @@ const rules = (content) => content.settlement.gifts;
 
 // The column of the characters row each kind of gift is taken from.
 /** @type {Record<string, string>} */
-export const GIFT_COLUMNS = { herb: 'herbs', potion: 'potions', ore: 'minerals', gem: 'minerals', material: 'materials' };
+export const GIFT_COLUMNS = { herb: 'herbs', potion: 'potions', ore: 'minerals', gem: 'minerals', material: 'materials', pantry: 'pantry' };
 
 // A resident's entry in the data ({ resident, kind, weekly }), or null.
 /**
@@ -46,7 +52,12 @@ export const GIFT_COLUMNS = { herb: 'herbs', potion: 'potions', ore: 'minerals',
  */
 export const residentGift = (residentId, content) => rules(content)?.residents.find((/** @type {ResidentGift} */ entry) => entry.resident === residentId) ?? null;
 
-// Whether a stack's `key` is a piece of `kind`: a herb, a potion, a mineral
+// All the kinds a resident likes: `kinds`, or `kind` alone.
+/** @param {ResidentGift} entry */
+export const likedKinds = (entry) => entry.kinds ?? [entry.kind];
+
+// Whether a stack's `key` is a piece of `kind`: a good of the Spiżarnia (a
+// fish, a crop or a dish), a herb, a potion, a mineral
 // of that kind (an ore or a gem), or a material the tanner takes (since
 // #295 the universal one at any rarity; before it an ordinary creature's,
 // no elite's or champion's trophy).
@@ -62,6 +73,7 @@ export function giftLiked(kind, key, content) {
   if (kind === 'potion') return Object.hasOwn(content.potionsById, key);
   if (kind === 'ore' || kind === 'gem') return Object.hasOwn(content.mineralsById, key) && content.mineralsById[key].kind === kind;
   if (kind === 'material') return tannerTakes(key, content);
+  if (kind === 'pantry') return Object.hasOwn(content.pantryById, key);
   return false;
 }
 
@@ -76,19 +88,26 @@ function piecePrice(kind, key, content) {
   if (kind === 'herb') return content.herbsById[key].price;
   if (kind === 'potion') return potionPrice(content.potionsById[key], content);
   if (kind === 'ore' || kind === 'gem') return content.mineralsById[key].price;
+  if (kind === 'pantry') return content.pantryById[key].price;
   return materialPrice(parseStack(key).rarityId, content);
 }
 
-// The scrapper's price of the cheapest piece of a kind.
+// The scrapper's price of the cheapest piece of a kind; of the Spiżarnia's,
+// of the same group as `key` (a fish, a crop or a dish).
 /**
  * @param {string} kind
+ * @param {string} key
  * @param {Content} content
  * @returns {number}
  */
-function cheapest(kind, content) {
+function cheapest(kind, key, content) {
   if (kind === 'herb') return Math.min(...content.herbs.map((/** @type {{ price: number }} */ herb) => herb.price));
   if (kind === 'potion') return Math.min(...content.potions.map((/** @type {any} */ potion) => potionPrice(potion, content)));
   if (kind === 'ore' || kind === 'gem') return Math.min(...content.minerals.filter((/** @type {{ kind: string }} */ mineral) => mineral.kind === kind).map((/** @type {{ price: number }} */ mineral) => mineral.price));
+  if (kind === 'pantry') {
+    const { group } = content.pantryById[key];
+    return Math.min(...content.pantry.filter((/** @type {{ group: string }} */ good) => good.group === group).map((/** @type {{ price: number }} */ good) => good.price));
+  }
   return materialPrice(content.rarities[0].id, content);
 }
 
@@ -101,7 +120,7 @@ function cheapest(kind, content) {
  * @param {Content} content
  */
 export function giftStep(kind, key, content) {
-  const base = cheapest(kind, content);
+  const base = cheapest(kind, key, content);
   const price = piecePrice(kind, key, content);
   let step = 0;
   while (price >= base * 2 ** (step + 1)) step += 1;
@@ -174,6 +193,32 @@ export const withGiven = (gifts, residentId, now, content) => ({ ...gifts, given
  * @param {string} week
  */
 export const withTaken = (gifts, residentId, week) => ({ ...gifts, taken: { ...gifts?.taken, [residentId]: week } });
+
+// The gifts as kept after the potions of `standing` taken from the resident.
+/**
+ * @param {Gifts} gifts
+ * @param {string} residentId
+ * @param {string} standing
+ */
+export const withOnce = (gifts, residentId, standing) => ({ ...gifts, once: { ...gifts?.once, [residentId]: [...(gifts?.once?.[residentId] ?? []), standing] } });
+
+// The potions a resident gives once, at the first standing reached (`points`
+// of the relation with them) whose potions were not taken yet, or null:
+// { standing, potions: { [id]: count } }.
+/**
+ * @param {string} residentId
+ * @param {{ points: number, gifts: Gifts }} state
+ * @param {Content} content
+ * @returns {{ standing: string, potions: Record<string, number> } | null}
+ */
+export function standingPresent(residentId, { points, gifts }, content) {
+  const once = rules(content)?.standing?.[residentId];
+  if (!once) return null;
+  const { index } = standingOf(points, content);
+  const reached = content.settlement.standings.slice(0, index + 1).map((/** @type {{ id: string }} */ standing) => standing.id);
+  const standing = reached.find((/** @type {string} */ id) => once[id] && !(gifts?.once?.[residentId] ?? []).includes(id));
+  return standing ? { standing, potions: once[standing] } : null;
+}
 
 // The goods a friend's present of `kind` is drawn from, as keys: as a
 // companion's gift of the week, the herbs the character's Zielarstwo knows

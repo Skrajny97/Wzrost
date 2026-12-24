@@ -824,14 +824,14 @@ export function roomRefusal(state, map, target) {
 // Labirynt started again, a room before the place of the defeat (spentRoom)
 // gives none of its rewards, only its blessings, and says so (`spent`).
 // `seed`: the server's, for the fight and its loot. `party.cards`: Talia
-// Systemu's cards where the game has them on ({ maxed }, as an
+// Systemu's cards where the game has them on (cardHave, as an
 // exploration's): the creatures beaten in a won fight may leave theirs
 // (labyrinthFight). Returns the new state, what the room gave (the
 // completion reward apart too) and, for a fight, the hunt.
 /**
  * @param {LabyrinthState} state
  * @param {{ row: number, room: number }} target
- * @param {{ character: Record<string, any>, equipped: Record<string, any>[], name: string, companions?: Record<string, any>[], trophies?: Record<string, any>, week?: Record<string, any> | null, cards?: { maxed?: string[] } | null, fit?: number }} party
+ * @param {{ character: Record<string, any>, equipped: Record<string, any>[], name: string, companions?: Record<string, any>[], trophies?: Record<string, any>, week?: Record<string, any> | null, cards?: { maxed?: string[], back?: string[], complete?: boolean } | null, fit?: number }} party
  * @param {string} seed
  * @param {Content} content
  */
@@ -969,12 +969,13 @@ export const leaveMerchant = (state) => (state.pending?.kind === 'merchant' && !
 // `party.cards` (Talia Systemu, 903), each creature beaten in a won fight
 // may leave its own card by its kind's chance, as on an exploration (the
 // guardian's by the guardians'), at most one of a creature a fight and none
-// at its top level (`maxed`); drawn from the day's seed and the room, so
+// at its top level before the collection is complete (`cards`, cardHave in
+// cards.js); drawn from the day's seed and the room, so
 // the fight and its loot go as without them, and the hunt has them
 // (`cards`). Before the place of the defeat (spentRoom), no XP, gold nor
 // cards.
 /**
- * @param {{ state: LabyrinthState, type: string, row: number, room: number, party: { character: Record<string, any>, equipped: Record<string, any>[], name: string, companions?: Record<string, any>[], trophies?: Record<string, any>, week?: Record<string, any> | null, cards?: { maxed?: string[] } | null, fit?: number }, seed: string }} options
+ * @param {{ state: LabyrinthState, type: string, row: number, room: number, party: { character: Record<string, any>, equipped: Record<string, any>[], name: string, companions?: Record<string, any>[], trophies?: Record<string, any>, week?: Record<string, any> | null, cards?: { maxed?: string[], back?: string[], complete?: boolean } | null, fit?: number }, seed: string }} options
  * @param {Content} content
  * @returns {Record<string, any>}
  */
@@ -1037,7 +1038,7 @@ export function labyrinthFight({ state, type, row, room, party, seed }, content)
   if (won && cards && content.cards && !spent) {
     const cardRng = createRng(`${state.seed}:${state.level}:${row}:${room}:cards`);
     for (const enemy of enemies) {
-      const card = cardDrop(enemy.monsterId, cardRng, { maxed: [...(cards.maxed ?? []), ...found], guardian: type === 'guardian' }, content);
+      const card = cardDrop(enemy.monsterId, cardRng, { ...cards, found, guardian: type === 'guardian' }, content);
       if (card === PACK) packs += 1;
       else if (card) found.push(card);
     }

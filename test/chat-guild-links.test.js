@@ -68,6 +68,13 @@ describe('links in a guild\'s chat', () => {
     // The leaders' channel and the board take links too.
     assert.equal((await send('zastepca', '[Zasady](https://example.com/zasady)', 'lead')).status, 201);
     assert.equal((await send('mistrz', 'Ogłoszenie: [zapisy](https://example.com/zapisy)', 'notice')).status, 201);
+    // The board keeps the lines and takes far more than the chat (the
+    // author, 22.12.2026); the guild's chat one line, as before.
+    const rules = `Zasady:\n\n1. Gramy razem.\n2. ${'Pomagamy sobie. '.repeat(100)}`.trim();
+    const posted = await send('mistrz', rules, 'notice');
+    assert.equal(posted.status, 201, JSON.stringify(posted.data).slice(0, 200));
+    assert.equal(posted.data.message.text, rules);
+    assert.equal((await send('mistrz', rules, 'guild')).status, 400);
     // A message without an address shows no links.
     const plain = await send('mistrz', 'Bez linku.');
     assert.equal(plain.data.message.links, undefined);

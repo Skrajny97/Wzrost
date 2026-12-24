@@ -49,7 +49,7 @@ describe('the scrolls as goods', () => {
     );
   });
 
-  test('on the Targowisko: put up, bought at once, collected; one taken back comes back', async () => {
+  test('on the Targowisko: put up, bought at once into the bag; one taken back comes back', async () => {
     await setScrolls('Kramarka', 3, 2, 1);
     const view = (await call('GET', '/api/market', { cookie: cookies.Kramarka })).data.market;
     assert.deepEqual(
@@ -76,11 +76,9 @@ describe('the scrolls as goods', () => {
     );
     const bought = await market('Kupiec', 'buy', { offerId: offer.id });
     assert.equal(bought.status, 200, JSON.stringify(bought.data));
-    const collected = await market('Kupiec', 'collect', {});
-    assert.equal(collected.status, 200, JSON.stringify(collected.data));
     assert.deepEqual(await scrolls('Kupiec'), [2, 0, 0]);
     assert.deepEqual(
-      collected.data.character.scrollGoods.map(({ id, count }) => [id, count]),
+      bought.data.character.scrollGoods.map(({ id, count }) => [id, count]),
       [['ward-scroll', 2]],
     );
     // The Zwój Niepamięci, put up and taken back, comes back as it was.

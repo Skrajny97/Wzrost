@@ -33,12 +33,12 @@
 
 import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
-import { armorPierce, cappedChance, reduction } from './formulas.js';
-import { gearKey } from './gear.js';
-import { combatValues, equipVerdict, gearVerdict, powerGear, powerOf, powerVerdict, weaponSpell } from './preview.js';
+import { armorPierce, cappedChance, critChance, reduction } from './formulas.js';
+import { autoPointsOf, gearKey } from './gear.js';
+import { combatValues, equipVerdict, formPower, gearVerdict, healingForce, manaShield, ownRecovery, powerGear, powerOf, powerVerdict, weaponSpell } from './preview.js';
 import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
 import { explorationGold } from './mining.js';
-import { questPeriod, samePeriod } from './quests.js';
+import { questPeriod, samePeriod, zoneMidnight } from './quests.js';
 import { createRng } from './rng.js';
 import { topLevel } from './skills.js';
 import { autoDistribute, computeStats } from './stats.js';
@@ -434,7 +434,11 @@ export function companionCharacter(companion, content) {
   /** @type {[string, number][]} */
   const levels = (form?.skills ?? companion.skills).map((/** @type {string} */ id) => [id, companionSkillLevel(id, classLevel, content)]);
   const skills = Object.fromEntries(levels.filter(([, level]) => level > 0));
-  return { ...base, points: autoDistribute(base, content), skills, position: cls.position };
+  // A companion has no professions and gets a part of the HP of its level
+  // alone (levelHp, formulas.js), by its class, so that none has less than
+  // before the statistics' new tables (24.12.2026: with one part for all, a
+  // Wojownik at the front of the party was a fifth weaker than the day before).
+  return { ...base, points: autoDistribute(base, content, autoPointsOf(gearKey(base.classId, form?.id, content), content)), skills, position: cls.position, levelHpShare: content.balance.statRule.companionLevelHp[companion.classId] };
 }
 
 // The traits' changes, summed: { damage, armor, hp, dodge, crit, speed, will }.
@@ -740,6 +744,40 @@ export function staying(companion, stays) {
   return stays ? { ...rest, stays: true } : rest;
 }
 
+// The companions sent away not long ago (23.12.2026: a player took the
+// button that sends one away for the one that sends it on an exploration),
+// kept in the Osada (`departed`, the oldest first, each { until, companion })
+// so each can be called back in the Kwatery: until the end of the day
+// balance.companions.recall.days days on, by the game's clock, and only the
+// recall.most last.
+/** @typedef {{ until: number, companion: Companion }} Departed */
+
+/**
+ * @param {number} now
+ * @param {Content} content
+ * @returns {number}
+ */
+export const recallUntil = (now, content) => zoneMidnight(now, content.quests.timeZone, content.balance.companions.recall.days + 1);
+
+/**
+ * @param {Departed[]} departed
+ * @param {number} now
+ * @returns {Departed[]}
+ */
+export const recallable = (departed, now) => departed.filter((one) => one.until > now);
+
+// Those kept once `companion` leaves now: whole, but for the items it got
+// from the bag (`given`), which it gives back.
+/**
+ * @param {Departed[]} departed
+ * @param {Companion} companion
+ * @param {number} now
+ * @param {Content} content
+ * @returns {Departed[]}
+ */
+export const departing = (departed, companion, now, content) =>
+  [...recallable(departed, now), { until: recallUntil(now, content), companion: { ...companion, gear: companion.gear.filter((/** @type {Item} */ item) => !item.given) } }].slice(-content.balance.companions.recall.most);
+
 // One of the companions' texts (texts in data/settlement.json) for a
 // companion: in its own form ([a|b]), with its {name} and `vars` filled in.
 /**
@@ -1038,7 +1076,7 @@ export function companionValues(companion, owner, content, gear = null) {
     dodge: cappedChance(unit.dodgeRating, level, tuning.dodgeCap, balance),
     // Zręczność's armour pierce (1588 B), shown under the dodge.
     armorPierce: armorPierce(unit, level, balance),
-    crit: cappedChance(unit.critRating, level, tuning.critCap, balance),
+    crit: critChance(unit, level, balance),
     effectResist: cappedChance(unit.willRating, level, tuning.willCap, balance),
     speed: unit.speed,
     magicRating: Math.round(unit.magicResist),
@@ -1046,6 +1084,10 @@ export function companionValues(companion, owner, content, gear = null) {
     /** @type {Record<string, number>} */
     points: Object.fromEntries(content.statIds.map((/** @type {string} */ stat) => [stat, Math.round(totals[stat] ?? 0)])),
     boost: companionBoost(companionClassLevel(at), content),
+    // The share more its Mądrość gives its skills' heals and shields.
+    wisdomForce: unit.wisdomForce ?? 0,
+    // How many times harder its critical hit is, its Percepcja in it.
+    critical: tuning.critMultiplier + (unit.critPower ?? 0),
   };
 }
 
@@ -1129,15 +1171,17 @@ export function companionPreview(companion, owner, { item = null, slot = item?.s
 // (powerGear: the final numbers, all the attributes, 1698 A):
 // the simplified mode's number on its page and by its items, as the
 // character's own (powerOf; the author, 12.12.2026: „trzeba jeszcze
-// Towarzyszy tak samo uprościć”). `gear`: other items than those it wears.
+// Towarzyszy tak samo uprościć”). `gear`: other items than those it wears;
+// `bare`: by its numbers alone (gearPower).
 /**
  * @param {Companion} companion
  * @param {{ level?: number, classLevel?: number }} owner
  * @param {Content} content
  * @param {Item[] | null} [gear]
+ * @param {{ bare?: boolean }} [options]
  * @returns {number}
  */
-export function companionPower(companion, owner, content, gear = null) {
+export function companionPower(companion, owner, content, gear = null, { bare = false } = {}) {
   const at = companionAt(gear ? { ...companion, gear } : companion, owner, content);
   const unit = companionCombatant({ ...at, gear: powerGear(at.gear ?? [], content) }, { level: at.level, classLevel: at.classLevel }, content);
   const balance = content.balance;
@@ -1146,15 +1190,22 @@ export function companionPower(companion, owner, content, gear = null) {
   return powerOf(
     {
       damage: ((unit.weapon.min + unit.weapon.max) / 2) * unit.damageScale * (1 + (unit.damageBonus ?? 0)),
-      crit: cappedChance(unit.critRating, level, tuning.critCap, balance),
+      crit: critChance(unit, level, balance),
+      critPower: tuning.critMultiplier - 1 + (unit.critPower ?? 0),
       speed: unit.speed,
+      // What a side Siła and Mądrość give it, as the character's Moc counts
+      // them (combatValues); a companion drinks no potions.
+      plain: unit.plainPower ?? 1,
       skillPower: unit.skillPower ?? 1,
+      healing: healingForce(unit),
+      ownRecovery: ownRecovery(unit, level, content),
       reduction: reduction(unit.armor, level, balance),
       magicResist: reduction(unit.magicResist, level, balance),
       dodge: cappedChance(unit.dodgeRating, level, tuning.dodgeCap, balance),
       maxHp: unit.maxHp,
       // A magic weapon's spells as much harder as they strike (1712 A).
       spell: weaponSpell(unit, balance),
+      ...(!bare && { shield: manaShield(unit), form: formPower(companionForm(at, content)?.id, at.classId, content) }),
     },
     content,
   );

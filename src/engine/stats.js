@@ -3,8 +3,8 @@
 // distributing them by class.
 
 import { coreEffects } from './core.js';
-import { classSpans, levelsIn } from './evolutions.js';
-import { autoPointsOf, gearKey, statAsOf } from './gear.js';
+import { classSpans, evolutionOf, levelsIn } from './evolutions.js';
+import { autoPointsOf, gearKey, pointSpreadOf, statAsOf } from './gear.js';
 import { baseResist, elementResistOf, upgradedItem, wornNow } from './items.js';
 import { professionStats } from './professions.js';
 
@@ -19,17 +19,24 @@ import { professionStats } from './professions.js';
  * @typedef {{ to: string, class: number, character: number, professions: number, equipment: number }} Moved
  */
 
-// The Odporność na magię the stats give (1587, the author 9.12.2026: „Niech
-// któraś statystyka (może Wola albo Mądrość bardziej) daje też odporność na
-// magię tak jak daje Wytrzymałość Pancerz”): for each stat in
-// balance.combat.magicResistPerStat its total times the number for a point.
+// The stats a character lives by: those its class's and its form's spread of
+// points takes („Rozdaj według klasy”) and those its class levels give now,
+// each by the stat the form counts it as (`as`, 988). A point of theirs gives the most;
+// one of any other less, and something else (statGives, stat-gives.js; the
+// author, 22.12.2026: „Te dodatkowe statystyki miały dawać lekkie bonusy, ale
+// też pomijalne w pewnym większym obrazku, a nie dominować”).
 /**
- * @param {Record<string, number>} totals
- * @param {Record<string, any>} balance
- * @returns {{ id: string, value: number }[]}
+ * @param {Character} character
+ * @param {Content} content
+ * @returns {string[]}
  */
-export function statMagicResist(totals, balance) {
-  return Object.entries(/** @type {Record<string, number>} */ (balance.combat.magicResistPerStat ?? {})).map(([id, per]) => ({ id, value: Math.round((totals[id] ?? 0) * per) }));
+export function ownStatsOf(character, content) {
+  const key = gearKey(character.classId, character.evolution, content);
+  const as = statAsOf(key, content);
+  const cls = content.classesById[character.classId];
+  const growth = (evolutionOf(character, content) ?? cls).growth ?? {};
+  const own = new Set([...Object.keys(cls.autoPoints ?? {}), ...Object.keys(autoPointsOf(key, content)), ...Object.keys(growth)].map((stat) => as[stat] ?? stat));
+  return content.statIds.filter((/** @type {string} */ stat) => own.has(stat));
 }
 
 // Totals and their sources (the segments of the source bar on the stats
@@ -127,20 +134,25 @@ export function computeStats(character, equipped, content) {
   return { totals, sources, bonuses, moved };
 }
 
-// Each character level gives as many points as there are stats, each class
-// level a quarter of that (author's decision, see DECISIONS.md), and an event
-// may give a few more (`bonusPoints`, the blue mushroom). By where they come
-// from, as the free reset after an evolution shows them.
+// Each character level gives the same number of points to everybody
+// (statRule.pointsPerLevel, 14; the author's 3335 A, 22.12.2026: „I niech to
+// będzie ustandaryzowane”), a class level none to give out: it gives the
+// class's two main stats instead (`growth`). An event may give a few more
+// (`bonusPoints`, the blue mushroom). By where they come from, as the free
+// reset after an evolution shows them. Without the rule in the data, as
+// before it: as many a character level as there are stats, a quarter of
+// that a class level.
 /**
  * @param {Character} character
  * @param {Content} content
  * @returns {{ character: number, class: number, bonus: number, total: number }}
  */
 export function pointSources(character, content) {
-  const perLevel = content.statIds.length;
+  const own = content.balance.statRule?.pointsPerLevel;
+  const perLevel = own ?? content.statIds.length;
   const sources = {
     character: perLevel * (character.level - 1),
-    class: Math.floor(perLevel / 4) * (character.classLevel - 1),
+    class: own === undefined ? Math.floor(perLevel / 4) * (character.classLevel - 1) : 0,
     bonus: character.bonusPoints ?? 0,
   };
   return { ...sources, total: sources.character + sources.class + sources.bonus };
@@ -173,17 +185,16 @@ export function freePoints(character, content) {
 }
 
 // "Rozdaj według klasy": splits the free points in the proportions of the
-// class weights (largest remainder method, ties broken by stat order).
+// spread of its form or class (`weights`, pointSpreadOf; a companion's its
+// own, companions.js): largest remainder method, ties broken by stat order.
 /**
  * @param {Character} character
  * @param {Content} content
+ * @param {Record<string, number>} [weights]
+ * @param {number} [free] how many, when not all it has free
  * @returns {Record<string, number>}
  */
-export function autoDistribute(character, content) {
-  const free = freePoints(character, content);
-  /** @type {Record<string, number>} */
-  // The form's own spread where its line changes it (gear.js, 988).
-  const weights = autoPointsOf(gearKey(character.classId, character.evolution, content), content);
+export function autoDistribute(character, content, weights = pointSpreadOf(/** @type {any} */ (character), content), free = freePoints(character, content)) {
   const totalWeight = Object.values(weights).reduce((sum, value) => sum + value, 0);
   const shares = /** @type {string[]} */ (content.statIds)
     .filter((stat) => weights[stat] > 0)

@@ -55,6 +55,8 @@ import { ApiError, json, readJson } from './http.js';
 import { numberText, runInLanguage } from './i18n.js';
 import { guildTagSql } from './guilds.js';
 import { counted, foreign } from './market.js';
+import { requireParlour } from './parlour.js';
+import { parlourAnswer, parlourClosed } from './platform.js';
 import { requireOpen, settlementOf } from './settlement.js';
 import { sellBonusWith } from './perks.js';
 
@@ -214,6 +216,10 @@ function banditView(row) {
   };
 }
 
+// In the iPhone app, what the account answered to „Masz skończone 18 lat?”,
+// 'ask' until it does (parlour.js): the page asks, and lets it be changed.
+const askedHere = () => (parlourAnswer() ? { adult: parlourAnswer() } : {});
+
 // The Salon for the page: its words, the Loteria and the Wheel with the
 // day's stakes, the chances at each of them, the stake shown and the day's
 // pool, and the Jednoręki bandyta.
@@ -247,6 +253,7 @@ async function casinoView(db, player, stored, wheel, stake, now) {
       free: wheel.free !== true,
     },
     bandit: banditView(player.row),
+    ...askedHere(),
   };
 }
 
@@ -267,6 +274,11 @@ async function respond(context, session, asked, extra = {}, player = null) {
 export async function getCasino(context) {
   const { session, player } = await requirePlayer(context);
   requireOpen(player.row);
+  // The iPhone app without the Salon's games (parlour.js): the cards only.
+  if (parlourClosed()) {
+    const casino = { texts: {}, show: null, cards: cardsOn() && Boolean(content().cards), lottery: null, wheel: null, bandit: null, ...askedHere() };
+    return json({ casino, character: characterView(player, context.now) });
+  }
   return respond(context, session, Number(new URL(context.request.url).searchParams.get('stake')), {}, player);
 }
 
@@ -279,6 +291,7 @@ export async function getCasino(context) {
 // already drawn (a ticket bought as midnight strikes).
 export async function buyTicket(context) {
   const { session, player } = await requirePlayer(context);
+  requireParlour();
   const { row } = player;
   requireOpen(row);
   const body = await readJson(context.request).catch(() => null);
@@ -320,6 +333,7 @@ export async function buyTicket(context) {
 // at the Targowisko.
 export async function spinCasinoWheel(context) {
   const { session, player } = await requirePlayer(context);
+  requireParlour();
   const { row } = player;
   requireOpen(row);
   const body = await readJson(context.request);
@@ -379,6 +393,7 @@ export async function spinCasinoWheel(context) {
 // none had won).
 export async function spinCasinoBandit(context) {
   const { session, player } = await requirePlayer(context);
+  requireParlour();
   const { row } = player;
   requireOpen(row);
   const body = await readJson(context.request).catch(() => null);

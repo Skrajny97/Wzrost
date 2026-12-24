@@ -2,13 +2,16 @@
 // points (chosen here, sent together with "Zatwierdź") and combat values,
 // with the Parametry dodatkowe window behind them.
 
+import { updateChatBubble } from '../chat-bubble.js';
 import { scrollArt } from '../art.js';
 import { cultivationBonusText } from '../cultivation.js';
 import { fill, h, icon } from '../dom.js';
-import { formatDecimal, formatHours, formatNumber, formatPrecise, plural } from '../format.js';
+import { fightStyleSection } from '../fight-style.js';
+import { formatDecimal, formatHours, formatNotZero, formatNumber, formatPrecise, plural } from '../format.js';
 import { t } from '../i18n.js';
 import { detailsFold, simpleMode } from '../power.js';
 import { buildLocked, buildLockedText, call, isUnlocked, state, unlockInfo } from '../state.js';
+import { pointsSheet, statArt, statsGiven } from '../stat-points.js';
 import { closeSheet, confirmAction, openSheet, systemPanel, withButton } from '../ui.js';
 
 // Segments of the source bar; profession and Core segments appear once unlocked.
@@ -23,24 +26,29 @@ const SOURCES = [
 
 // What a stat's whole total gives now, in numbers (the author: „lepiej pisz
 // ile daja aktualne staty a nie jeden punkt”). Chances and reductions are
-// percentage points, shown simply as "%".
+// percentage points, shown simply as "%". A value above zero is never
+// written as zero (formatNotZero): one point at level 25 read „Wzrośnie:
+// unik +0% · przebicie pancerza +0% · szybkość +0” (the audit of 23.12.2026).
 const EFFECTS = [
-  { key: 'damage', label: 'obrażenia', format: (v) => `+${formatDecimal(v * 100)}%` },
-  // The evolution's skills, from its stat (986 B).
-  { key: 'skillPower', label: 'umiejętności ewolucji', format: (v) => `+${formatDecimal(v * 100)}%` },
-  { key: 'maxHp', label: 'maks. HP', format: (v) => `+${formatNumber(v)}` },
-  { key: 'regen', label: 'regeneracja', format: (v) => `+${formatPrecise(v)} HP/min` },
+  { key: 'damage', label: 'obrażenia', format: percentPoints },
+  // What a side Siła and a side Intelekt give (stat-gives.js), and what
+  // Mądrość gives the heals and the shields.
+  { key: 'plain', label: 'zwykłe ciosy', format: percentPoints },
+  { key: 'skillPower', label: 'umiejętności', format: percentPoints },
+  { key: 'wisdomForce', label: 'siła leczenia i osłon', format: percentPoints },
+  { key: 'maxHp', label: 'maks. HP', format: (v) => `+${formatNotZero(v, formatNumber)}` },
+  { key: 'regen', label: 'regeneracja', format: (v) => `+${formatNotZero(v, formatPrecise)} HP/min` },
   { key: 'reduction', label: 'redukcja obrażeń', format: percentPoints },
   { key: 'dodge', label: 'unik', format: percentPoints },
   // Zręczność's armour pierce (1588 B).
   { key: 'armorPierce', label: 'przebicie pancerza', format: percentPoints },
   { key: 'crit', label: 'trafienie krytyczne', format: percentPoints },
+  { key: 'critPower', label: 'siła krytyka', format: percentPoints },
   { key: 'effectResist', label: 'odporność na efekty', format: percentPoints },
-  // Intelekt the weapon does not use (poboczne statystyki, 1218).
-  { key: 'resist', label: 'odporność na magię', format: (v) => `+${formatNumber(v)}` },
-  { key: 'speed', label: 'szybkość', format: (v) => `+${formatPrecise(v)}` },
+  { key: 'resist', label: 'odporność na magię', format: (v) => `+${formatNotZero(v, formatNumber)}` },
+  { key: 'speed', label: 'szybkość', format: (v) => `+${formatNotZero(v, formatPrecise)}` },
   { key: 'recovery', label: 'odzysk HP po walce', format: percentPoints },
-  { key: 'mana', label: 'maks. mana', format: (v) => `+${formatNumber(v)}` },
+  { key: 'mana', label: 'maks. mana', format: (v) => `+${formatNotZero(v, formatNumber)}` },
   // Mądrość's share more of what the healing and mana potions restore.
   { key: 'potions', label: 'mikstury leczenia i many', format: percentPoints },
   // Siła and Intelekt the weapon does not use, outside the fights (1218).
@@ -49,7 +57,7 @@ const EFFECTS = [
 ];
 
 function percentPoints(value) {
-  return `+${formatDecimal(value * 100)}%`;
+  return `+${formatNotZero(value * 100, formatDecimal)}%`;
 }
 
 const percent = (value) => `${formatDecimal(value * 100)}%`;
@@ -88,9 +96,13 @@ function gainsAsker(onGains) {
 
 // "Wzrośnie: maks. HP +620 · regeneracja +0,8 HP/min", the values a stat's
 // points chosen raise, or null when none.
-function gainLine(gains, className) {
+export function gainWords(gains) {
   const values = EFFECTS.filter((effect) => (gains?.[effect.key] ?? 0) > 0).map((effect) => `${t(effect.label)} ${effect.format(gains[effect.key])}`);
-  return values.length > 0 ? h('span', { class: className, text: t('Wzrośnie: {values}', { values: values.join(' · ') }) }) : null;
+  return values.length > 0 ? t('Wzrośnie: {values}', { values: values.join(' · ') }) : null;
+}
+function gainLine(gains, className) {
+  const text = gainWords(gains);
+  return text ? h('span', { class: className, text }) : null;
 }
 
 // Parametry dodatkowe (the author, after a player asked whether the total
@@ -116,9 +128,11 @@ function openExtra(character) {
   // The Rdzeń's share in a number, where its Artefakty give one (preview.js).
   const fromCore = (share) => share > 0 && t('Rdzeń +{share}%', { share: formatDecimal(share * 100) });
   const group = (title, ...rows) => [h('h3', { class: 'extra-title', text: title }), h('dl', { class: 'extra-list' }, rows)];
+  // The stats that give it, each with how much (preview.js).
+  const fromStats = (parts) => (parts ?? []).filter((part) => part.value > 0).map((part) => `${state.content.stats.find((stat) => stat.id === part.id)?.name ?? part.id} ${formatNumber(part.value)}`);
   const armorFrom = [
     t('ekwipunek {armor}', { armor: formatNumber(armor.equipment) }),
-    t('Wytrzymałość {armor}', { armor: formatNumber(armor.endurance) }),
+    ...fromStats(armor.stats),
     armor.trait && t('cecha {name} +{share}%', { name: armor.trait.name, share: formatDecimal(armor.trait.share * 100) }),
     fromCore(armor.core),
   ].filter(Boolean);
@@ -128,37 +142,24 @@ function openExtra(character) {
   const magicFrom = magic
     ? [
         t('ekwipunek {armor}', { armor: formatNumber(magic.equipment) }),
-        magic.intellect > 0 && t('Intelekt {resist}', { resist: formatNumber(magic.intellect) }),
-        // The stat that gives it since 1587, as Wytrzymałość the armour.
-        ...(magic.stats ?? []).map((part) => `${state.content.stats.find((stat) => stat.id === part.id)?.name ?? part.id} ${formatNumber(part.value)}`),
+        ...fromStats(magic.stats),
         magic.trait && t('cecha {name} +{share}%', { name: magic.trait.name, share: formatDecimal(magic.trait.share * 100) }),
         fromCore(magic.core),
       ].filter(Boolean)
     : [];
-  // Poboczne statystyki (1218): Siła and Intelekt the weapon does not use,
-  // only those the character has, with the rule's numbers (preview.js).
+  // Poboczne statystyki (1218 D): Siła and Intelekt the weapon does not use,
+  // only those the character has: what they give outside the fights, with the
+  // rule's numbers (preview.js). What they give in the fights is in their own
+  // rows of the Statystyki.
   const side = extra.side;
   const rule = side?.rule;
   const steps = rule && { step: formatDecimal(rule.step * 100), per: formatNumber(rule.per), cap: formatDecimal(rule.cap * 100) };
   const sideRows = side
     ? [
         side.ids.includes('strength') &&
-          row(
-            t('Siła (poboczna)'),
-            formatNumber(side.strength),
-            t('+{hp} HP · +{share}% zasobów z wypraw', { hp: formatNumber(side.hp), share: formatDecimal(side.resources * 100) }),
-            t('Twoja broń jej nie używa: {hp} HP za punkt i +{step}% zasobów za każde {per} pkt, najwyżej +{cap}%.', { hp: formatDecimal(rule.strengthHp), ...steps }),
-          ),
+          row(t('Zasoby z wypraw'), `+${formatDecimal(side.resources * 100)}%`, t('Siła {points}: +{step}% za każde {per} pkt, najwyżej +{cap}%', { points: formatNumber(side.strength), ...steps })),
         side.ids.includes('intellect') &&
-          row(
-            t('Intelekt (poboczny)'),
-            formatNumber(side.intellect),
-            t('+{resist} do odporności na magię · +{share}% doświadczenia profesji', { resist: formatNumber(side.resist), share: formatDecimal(side.professionXp * 100) }),
-            t('Twoja broń go nie używa: +{resist} do odporności na magię za punkt i +{step}% doświadczenia profesji za każde {per} pkt, najwyżej +{cap}%.', {
-              resist: formatNumber(rule.intellectResist),
-              ...steps,
-            }),
-          ),
+          row(t('Doświadczenie profesji'), `+${formatDecimal(side.professionXp * 100)}%`, t('Intelekt {points}: +{step}% za każde {per} pkt, najwyżej +{cap}%', { points: formatNumber(side.intellect), ...steps })),
       ].filter(Boolean)
     : [];
   openSheet(
@@ -232,19 +233,9 @@ function openExtra(character) {
       row(t('Regeneracja'), `${formatPrecise(extra.regen)} HP/min`, t('między wyprawami, z premią Ogniska')),
       row(t('Odzysk HP po walce'), percent(Math.min(1, extra.recovery)), t('tyle brakującego HP wraca po każdej walce na wyprawie'), extra.recoveryCore > 0 && t('Rdzeń +{share} pkt proc.', { share: formatDecimal(extra.recoveryCore * 100) })),
       // Mądrość strengthens the healing and mana potions (preview.js).
-      potions?.rule &&
-        row(
-          t('Mikstury leczenia i many'),
-          `+${formatDecimal(potions.bonus * 100)}%`,
-          t('Mądrość {wisdom}: +{step}% za każde {per} pkt, najwyżej +{cap}%', {
-            wisdom: formatNumber(potions.wisdom),
-            step: formatDecimal(potions.rule.step * 100),
-            per: formatNumber(potions.rule.per),
-            cap: formatDecimal(potions.rule.cap * 100),
-          }),
-        ),
+      potions && row(t('Mikstury leczenia i many'), `+${formatDecimal(potions.bonus * 100)}%`, t('tyle więcej HP i many przywracają, dzięki Mądrości')),
     ),
-    sideRows.length > 0 && group(t('Poboczne statystyki'), ...sideRows),
+    sideRows.length > 0 && group(t('Poza walką'), ...sideRows),
   );
 }
 
@@ -293,10 +284,11 @@ export function mountStats(container) {
           h('p', { class: 'simple-note', text: t('Rośnie z poziomami, punktami i lepszymi przedmiotami.') }),
         ),
         h('p', { class: 'simple-auto', text: t('Wolne punkty rozdają się same, tak jak „Rozdaj według klasy”.') }),
+        fightStyleSection(character),
         detailsFold(t('Szczegóły: atrybuty i wartości bojowe'), [
-          h('section', { class: 'stat-list', 'aria-label': t('Atrybuty') }, character.stats.map((stat) => statRow(stat, sources, widest, false))),
+          h('section', { class: 'stat-list', 'aria-label': t('Atrybuty') }, statRows(character, sources, widest, false)),
           combatValues(character),
-        ]),
+        ], { keep: 'stats' }),
       );
       return;
     }
@@ -321,11 +313,14 @@ export function mountStats(container) {
       h(
         'section',
         { class: 'stat-list', 'aria-label': t('Atrybuty') },
-        character.stats.map((stat) => statRow(stat, sources, widest, free > 0 && !busy)),
+        statRows(character, sources, widest, free > 0 && !busy),
       ),
       combatValues(character),
+      fightStyleSection(character),
       pendingTotal > 0 && pendingBar(pendingTotal),
     );
+    // The round chat button goes up over the bar with „Zatwierdź”.
+    updateChatBubble();
   }
 
   // Before the first evolution, the class waiting at it for its skills or
@@ -417,6 +412,42 @@ export function mountStats(container) {
     );
   }
 
+  // The stats' rows: where the player gives the points (stat-points.js) the
+  // class's own first, and the others under a word of what they are.
+  function statRows(character, sources, widest, canAdd) {
+    if (!character.giving) return character.stats.map((stat) => statRow(stat, sources, widest, canAdd));
+    const rows = (list) => list.map((one) => statRow(character.stats.find((stat) => stat.id === one.id), sources, widest, canAdd, one));
+    const given = statsGiven(character);
+    const others = given.filter((one) => !one.own);
+    // What the green mark by some of them means: a player took it for a list of
+    // the useful ones (23.12.2026). The simplified mode gives the points itself.
+    const legend = !simpleMode() && given.some((one) => one.share > 0) && h('p', { class: 'points-side points-side--mark' }, h('i', { class: 'points-mark', 'aria-hidden': 'true' }), h('span', { text: t('Tu gra sugeruje dać wolne punkty. Pozostałe statystyki Twojej klasy też są przydatne.') }));
+    // The points moved from the game's former advice to today's (stat-points.js in the server).
+    const moved = character.giving.moved && h('p', { class: 'points-side', text: t('Rada gry dla Twojej klasy się zmieniła, więc Twoje punkty są teraz rozdane według nowej. Jeśli wolisz inaczej, wyzeruj je za darmo i rozdaj po swojemu.') });
+    return [moved, legend, ...rows(given.filter((one) => one.own)), others.length > 0 && h('p', { class: 'points-side', text: t('To nie są statystyki Twojej klasy, więc dają tylko mały dodatek.') }), ...rows(others)];
+  }
+
+  // „Rozdawaj punkty automatycznie” (3331): the points of every new level go
+  // out by the class by themselves.
+  function autoSwitch(character, busy) {
+    const { auto } = character.giving;
+    const button = h('button', {
+      type: 'button',
+      class: 'toggle',
+      role: 'switch',
+      'aria-labelledby': 'points-auto',
+      'aria-checked': auto,
+      disabled: busy && !auto && character.freePoints > 0,
+      text: auto ? t('Włączone') : t('Wyłączone'),
+      onClick: (event) =>
+        withButton(event.currentTarget, async () => {
+          pending = {};
+          await call('POST', '/api/character/points/auto-always', { on: !auto });
+        }),
+    });
+    return h('div', { class: 'points-auto' }, h('div', {}, h('p', { id: 'points-auto', text: t('Rozdawaj punkty automatycznie') }), h('p', { class: 'points-text', text: t('Po każdym poziomie, według klasy.') })), button);
+  }
+
   function actions(character, busy, pendingTotal) {
     const auto = h('button', {
       type: 'button',
@@ -436,8 +467,17 @@ export function mountStats(container) {
       type: 'button',
       class: 'button button--world button--small',
       disabled: busy || character.freePoints === 0,
-      text: t('Rozdaj ręcznie'),
-      onClick: () => manualSheet(character),
+      text: character.giving ? t('Rozdaj suwakami') : t('Rozdaj ręcznie'),
+      onClick: () =>
+        character.giving
+          ? pointsSheet({
+              given: pending,
+              onSent: () => {
+                pending = {};
+                render();
+              },
+            })
+          : manualSheet(character),
     });
     const reset = character.canResetPoints
       ? h('button', {
@@ -464,9 +504,10 @@ export function mountStats(container) {
           },
         })
       : null;
-    if (character.freePoints === 0 && !reset && pendingTotal === 0) return null;
+    if (character.freePoints === 0 && !reset && pendingTotal === 0) return character.giving ? autoSwitch(character, busy) : null;
     return [
       h('div', { class: 'stat-actions' }, auto, manual, reset),
+      character.giving && autoSwitch(character, busy),
       // The Zwój Niepamięci the character holds (989, mock-up 989.2).
       character.resetWithScroll &&
         h(
@@ -579,7 +620,8 @@ export function mountStats(container) {
     );
   }
 
-  function statRow(stat, sources, widest, canAdd) {
+  // `given`: the stat as the points' screens tell it (statsGiven).
+  function statRow(stat, sources, widest, canAdd, given = null) {
     const extra = pending[stat.id] ?? 0;
     const isOpen = open.has(stat.id);
     const segments = sources.map((source) => {
@@ -605,7 +647,7 @@ export function mountStats(container) {
       h(
         'span',
         { class: 'stat-head' },
-        h('span', { class: 'stat-name', text: stat.name }),
+        h('span', { class: 'stat-name' }, given && statArt(stat.id), stat.name, given?.share > 0 && !simpleMode() && h('i', { class: 'points-mark', title: t('sugerowane') })),
         h(
           'span',
           { class: 'stat-total' },
@@ -615,7 +657,7 @@ export function mountStats(container) {
       ),
       // A stat the character's form counts as another (988, `countsAs`)
       // says so instead of what the stat does elsewhere.
-      h('span', { class: 'stat-effect', text: stat.countsAs ? t('Każdy punkt liczy się u Ciebie jako {stat}.', { stat: stat.countsAs.name }) : stat.effect }),
+      h('span', { class: 'stat-effect', text: given ? given.text : stat.countsAs ? t('Każdy punkt liczy się u Ciebie jako {stat}.', { stat: stat.countsAs.name }) : stat.effect }),
       extra > 0 && gains.key === pointsKey(pending) && gainLine(gains.stats[stat.id], 'stat-gain'),
       h('span', { class: 'source-bar', 'aria-hidden': 'true' }, segments),
     );
@@ -640,7 +682,7 @@ export function mountStats(container) {
       'div',
       { class: 'stat-row' },
       h('div', { class: 'stat-line' }, toggle, add),
-      isOpen && statDetail(stat, sources, detailId),
+      isOpen && statDetail(stat, sources, detailId, given),
     );
   }
 
@@ -650,13 +692,15 @@ export function mountStats(container) {
   // how many of its points count as the other, by source, as they all are
   // in the other's (`countsAs`), and the other how many of its points are
   // that stat's (`counted`): „w tym Intelekt: 594”.
-  function statDetail(stat, sources, id) {
+  function statDetail(stat, sources, id, given) {
     const effects = EFFECTS.filter((effect) => stat.gives[effect.key] !== undefined);
     const as = stat.countsAs;
     const sourceLine = (values, shown) => shown.map((source) => `${t(source.label)} ${formatNumber(values[source.id])}`).join(' · ');
     return h(
       'div',
       { class: 'stat-detail', id },
+      // The row says it in one sentence (stat-points.js), here it is whole.
+      given && !as && h('p', { class: 'points-text', text: stat.effect }),
       h(
         'p',
         { class: 'stat-detail-title' },

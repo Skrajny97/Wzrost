@@ -29,13 +29,17 @@ const tuning = () => content().guilds;
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 const percentOf = (power) => Math.round(Math.abs(power - 1) * 100);
 
-// The kind of attack a request asks for: "undercut" for a podcięcie, else a
-// Cios (also for a page from before the choice, which sends no body).
-export async function strikeKind(request) {
-  if (!(request.headers.get('Content-Type') ?? '').toLowerCase().startsWith('application/json')) return 'strike';
+// What an attack's request asks for: the `kind`, "undercut" for a podcięcie,
+// else a Cios (also for a page from before the choice, which sends no
+// body), and at the Brama Wypraw the boss's `stage` (guild-gate.js).
+export async function strikeAsked(request) {
+  if (!(request.headers.get('Content-Type') ?? '').toLowerCase().startsWith('application/json')) return { kind: 'strike', stage: null };
   const body = await readJson(request);
-  return body.kind === 'undercut' ? 'undercut' : 'strike';
+  return { kind: body.kind === 'undercut' ? 'undercut' : 'strike', stage: Number.isInteger(body.stage) ? body.stage : null };
 }
+
+// Only its kind.
+export const strikeKind = async (request) => (await strikeAsked(request)).kind;
 
 // The podcięcia waiting on a target, the oldest first, with their authors'
 // names: those with uses left whose character is still the one that made

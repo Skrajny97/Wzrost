@@ -5,17 +5,21 @@
 // switch in the settings asks the phone for permission and hands the server
 // its push subscription; every minute the cron trigger (wrangler.jsonc)
 // takes the minute that passed and sends what came due in it to the phones
-// of those players. The service worker (src/client/sw.js) shows them. The
+// of those players. The service worker (src/client/sw.js) shows them; to the
+// iPhone app they go through Apple (apns.js). The
 // cron runs outside any request, so each player's are written in the
 // language of its account (users.language, i18n.js); a test notification
 // in the language of the page that asks for it.
 
 import { notificationsDue } from '../engine/index.js';
+import { PHONES, sendToIphones } from './apns.js';
 import { say } from '../engine/text.js';
 import { content, contentIn } from './content.js';
 import { fromBase64Url } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
+import { applicationNotices } from './guild-applications.js';
 import { rallyNotices } from './guild-rally.js';
+import { waitingBehind } from './work-orders.js';
 import { accountLanguage } from './i18n.js';
 import { mentionNotices, privateNotices } from './mentions.js';
 import { requireSession } from './sessions.js';
@@ -143,12 +147,13 @@ export async function sendNotifications(env, now) {
   const from = await claimWindow(db, now);
   if (from === null) return { sent: 0, gone: 0 };
   const subscriptions = (await db.prepare('SELECT endpoint, user_id, p256dh, auth FROM push_subscriptions WHERE gone_at IS NULL').all()).results;
-  if (subscriptions.length === 0) return { sent: 0, gone: 0 };
+  if (subscriptions.length === 0 && !(await db.prepare('SELECT 1 FROM apns_devices LIMIT 1').first())) return { sent: 0, gone: 0 };
 
   const due = await notificationsByUser(db, from, now);
   // The tags in the chat and the private messages made meanwhile
-  // (mentions.js), and the guilds' rallies started meanwhile (guild-rally.js).
-  for (const [userId, notices] of [...(await mentionNotices(db, from, now)), ...(await privateNotices(db, from, now)), ...(await rallyNotices(db, from, now))]) {
+  // (mentions.js), the guilds' rallies started meanwhile (guild-rally.js) and the
+  // applications to the guilds (guild-applications.js).
+  for (const [userId, notices] of [...(await mentionNotices(db, from, now)), ...(await privateNotices(db, from, now)), ...(await rallyNotices(db, from, now)), ...(await applicationNotices(db, from, now))]) {
     due.set(userId, [...(due.get(userId) ?? []), ...notices]);
   }
   const keys = await vapidKeys(db);
@@ -183,7 +188,8 @@ export async function sendNotifications(env, now) {
       db.prepare('DELETE FROM push_subscriptions WHERE gone_at < ?').bind(now - GONE_KEPT_MS),
     ]);
   }
-  return { sent, gone: gone.size };
+  const iphones = await sendToIphones(env, due, now);
+  return { sent: sent + iphones.sent, gone: gone.size + iphones.gone };
 }
 
 // The start of this run's stretch of time, or null when another run has
@@ -202,11 +208,13 @@ async function claimWindow(db, now) {
 // The players with a phone signed up, each with what came due between
 // `from` and `to`: Map of user id → notifications.
 async function notificationsByUser(db, from, to) {
-  const subscribed = "role = 'player' AND user_id IN (SELECT user_id FROM push_subscriptions)";
+  const subscribed = `role = 'player' AND user_id IN (${PHONES})`;
   const producing = content().buildings.filter((building) => building.effect.kind === 'production').map((building) => building.id);
+  // One notice for a whole queue of orders in the Profesje, as its last one
+  // ends (work-orders.js).
   const ending = (table) =>
     db
-      .prepare(`SELECT character_id, kind, region_id, ends_at FROM ${table} WHERE ends_at > ? AND ends_at <= ? AND character_id IN (SELECT id FROM characters WHERE ${subscribed})`)
+      .prepare(`SELECT a.character_id, a.kind, a.region_id, a.ends_at FROM ${table} a WHERE a.ends_at > ? AND a.ends_at <= ? AND a.character_id IN (SELECT id FROM characters WHERE ${subscribed}) AND NOT ${waitingBehind(table)}`)
       .bind(from, to);
   const [characters, activities, avatarActivities, avatar2Activities, buildings] = await db.batch([
     // With the Zbieracz Systemu (collector_at) no store stands full. The

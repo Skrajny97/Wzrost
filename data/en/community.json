@@ -96,6 +96,12 @@
     "draw": {
       "channel": "losowani",
       "timePointForms": ["Time Point", "Time Points", "Time Points"],
+      "rules": [
+        "There is a daily draw on the game's Discord. Entry is free: click “Join” under the bot's message once a day.",
+        "At {hour} Polish time the System draws one winner from everyone who clicked: the winner gets {daily} Time Points. On Sundays it also draws {weekly} Time Points, and each day you joined during the week is one ticket.",
+        "The prize goes to the character you play on the account linked to Discord.",
+        "Apple is not a sponsor of these draws and is not involved in them in any way."
+      ],
       "texts": {
         "post": "🎲 **Daily draw**\nThe winner gets **{points}** in Insight. Click “Join” and the System draws the winner at {time} ({relative}).\nThe prize goes to the character you play on your account. The first time, you'll also link your Discord account to your game account.",
         "weekly": "🏆 On Sundays we also draw **{points}**: each day you join during the week is one ticket.",

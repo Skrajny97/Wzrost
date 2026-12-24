@@ -21,6 +21,7 @@ import {
   parseStack,
   relationDiscount,
   saleGold,
+  stackKey,
   stitchOffer,
   tanneryLegendaryOffer,
   tanneryLevelGrowth,
@@ -29,8 +30,10 @@ import {
   tannerTakes,
   tradePoints,
   tradeView,
+  wantsOf,
 } from '../engine/index.js';
 import { featGains } from './achievements.js';
+import { goodsAtHand } from './at-hand.js';
 import { characterView, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { content } from './content.js';
 import { ApiError, json, readJson } from './http.js';
@@ -78,16 +81,21 @@ export function tanneryPrices(player, stored, now) {
 // stitch gives its pieces, the stack they go to and the gold for a piece
 // (stitchOffer), or `reason` "top" with no rarity above.
 function stitchView(player, goods) {
+  const offered = (good) => {
+    const offer = stitchOffer(good.key, player.row.level, content());
+    return {
+      ...good,
+      rarityName: content().raritiesById[good.rarity].name,
+      ...offer,
+      ...('next' in offer && { nextName: content().raritiesById[offer.next].name }),
+    };
+  };
+  const keys = content().materials.flatMap((material) => content().rarities.map((rarity) => stackKey(material.id, rarity.id)));
   return {
-    goods: goods.map((good) => {
-      const offer = stitchOffer(good.key, player.row.level, content());
-      return {
-        ...good,
-        rarityName: content().raritiesById[good.rarity].name,
-        ...offer,
-        ...('next' in offer && { nextName: content().raritiesById[offer.next].name }),
-      };
-    }),
+    goods: goods.map(offered),
+    // The other rarities, for the page to show those the Skrzynia Konta holds
+    // (chest-goods.js), as they count as at hand (at-hand.js).
+    others: keys.filter((key) => tannerTakes(key, content()) && !goods.some((good) => good.key === key)).map((key) => offered(goodView(key, 0))),
   };
 }
 
@@ -241,7 +249,10 @@ export async function stitchAtTanner(context) {
   requireOpen(row);
   const body = await readJson(context.request);
   if (!tannerTakes(body.key, content())) throw new ApiError(400, 'invalid_goods', 'Wszebor przeszywa tylko materiały.');
-  const held = JSON.parse(row.materials ?? '{}')[body.key] ?? 0;
+  // The Skrzynia Konta's pieces too (at-hand.js).
+  const db = context.env.DB;
+  const hand = await goodsAtHand(db, player, wantsOf('material', { [body.key]: body.count }), context.now);
+  const held = JSON.parse(hand.player.row.materials ?? '{}')[body.key] ?? 0;
   if (!Number.isInteger(body.count) || body.count < 1 || body.count > held) throw new ApiError(409, 'not_enough', 'Nie masz tylu.');
   const offer = stitchOffer(body.key, row.level, content());
   if (!('gold' in offer)) throw new ApiError(409, 'top', 'Wyżej tej rzadkości już nie ma.');
@@ -254,17 +265,18 @@ export async function stitchAtTanner(context) {
   // them, so two taps at once make and pay one stitch.
   const moved = counted('characters.materials', { [body.key]: -body.count, [offer.target]: body.count });
   const others = foreign({ material: { [offer.target]: body.count } });
-  const result = await context.env.DB.prepare(
+  const stitch = db.prepare(
     `UPDATE characters SET gold = gold - ?,
        materials = (SELECT COALESCE(json_group_object(key, value), '{}') FROM json_each(${moved.sql}) WHERE value > 0),
        foreign_stacks = ${others.sql}, settlement = ?, version = version + 1
      WHERE id = ? AND version = ? AND gold >= ? AND COALESCE(json_extract(materials, ?), 0) >= ?`,
   )
-    .bind(gold, ...moved.binds, ...others.binds, JSON.stringify(next.stored), row.id, row.version, gold, jsonPath(body.key), body.count)
-    .run();
+    .bind(gold, ...moved.binds, ...others.binds, JSON.stringify(next.stored), row.id, row.version, gold, jsonPath(body.key), body.count);
+  const [result] = await hand.run([stitch], changed);
   if (result.meta.changes !== 1) throw changed();
   const before = parseStack(body.key).rarityId;
   return answer(context, session, next.stored, {
+    ...hand.told,
     stitched: {
       key: offer.target,
       name: goodView(offer.target, body.count).name,

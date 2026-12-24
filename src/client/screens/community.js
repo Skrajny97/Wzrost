@@ -95,6 +95,8 @@ import { CLASS_ICONS } from '../icons.js';
 import { GOODS_KINDS, goodsArt, goodsHeading, goodsKindName, ownedCount, ownedGoods } from '../goods.js';
 import { appendMention, matchingPeople, taggedParts, typedMention, withMention } from '../mentions.js';
 import { faqMarks, linkedText, namesFaq } from '../links.js';
+import { inIosApp } from '../native-app.js';
+import { askTranslation, translationWords } from '../translation.js';
 import { slideInRow } from '../slide-row.js';
 import { squareDoors } from '../square-doors.js';
 import { openProfile } from '../profile.js';
@@ -115,8 +117,8 @@ const hasLink = (message) => (message.links === true || message.role === 'admin'
 // A message's words with what in them leads somewhere: the addresses where
 // it may hold them (hasLink), and the questions of the FAQ it names, which
 // anyone may send (../links.js, faqMarks).
-const hasWay = (message) => hasLink(message) || namesFaq(message.text ?? '');
-const withWays = (message) => (hasLink(message) ? linkedText(message.text) : [message.text]).flatMap((part) => (typeof part === 'string' ? faqMarks(part) : [part]));
+export const hasWay = (message) => hasLink(message) || namesFaq(message.text ?? '');
+export const withWays = (message) => (hasLink(message) ? linkedText(message.text) : [message.text]).flatMap((part) => (typeof part === 'string' ? faqMarks(part) : [part]));
 
 // The most messages the page keeps; older ones leave from the top.
 const SHOWN = 200;
@@ -158,7 +160,7 @@ const STAFF = {
 
 // A silence "na stałe" (chat.js).
 const FOREVER = 8.64e15;
-const untilText = (until) => (until >= FOREVER ? t('na stałe') : t('do {time}', { time: dateTimeFormat.format(new Date(until)) }));
+export const untilText = (until) => (until >= FOREVER ? t('na stałe') : t('do {time}', { time: dateTimeFormat.format(new Date(until)) }));
 
 // The chat's channels the character has, in the order of their tabs: the
 // player's own on this device (chat-order.js, 1039.3), else the game's, with
@@ -305,7 +307,7 @@ export function chatBell() {
 function openChatSettings({ hidden, show }) {
   openSheet(
     h('h2', { class: 'sheet-title', text: t('Ustawienia czatu') }),
-    h('dl', { class: 'status-list chat-settings' }, mutedRow(), everyoneRow(), chatBubbleRow(), accountNameRow(), hiddenRow(hidden, show)),
+    h('dl', { class: 'status-list chat-settings' }, mutedRow(), everyoneRow(), inIosApp() && translateRow(), chatBubbleRow(), accountNameRow(), hiddenRow(hidden, show)),
   );
 }
 
@@ -334,6 +336,33 @@ function mutedRow() {
       text: t('Nowe wiadomości na Globalnym zapalają kropkę przy czacie. Po wyciszeniu zapalą ją tylko oznaczenia i pozostałe rozmowy. Działa na tym urządzeniu, tak jak dzwonek przy okienku pisania.'),
     }),
   );
+}
+
+// "Tłumaczenie wiadomości", in the iPhone app only: the agreement, given or
+// taken back.
+function translateRow() {
+  let agreed = false;
+  const toggle = h('button', { type: 'button', class: 'toggle', role: 'switch', 'aria-labelledby': 'chat-translate-label', 'aria-describedby': 'chat-translate-hint', 'aria-checked': 'false', disabled: true, text: '…' });
+  const row = h(
+    'div',
+    { class: 'status-row status-row--hinted' },
+    h('dt', { id: 'chat-translate-label', text: t('Tłumaczenie wiadomości') }),
+    h('dd', {}, toggle),
+    h('dd', { class: 'status-hint', id: 'chat-translate-hint', text: translationWords() }),
+  );
+  const show = (settings) => {
+    // No translations on this server.
+    if (settings.translate === undefined) return row.remove();
+    agreed = settings.translate;
+    toggle.disabled = false;
+    toggle.setAttribute('aria-checked', String(agreed));
+    toggle.textContent = agreed ? t('Włączone') : t('Wyłączone');
+  };
+  toggle.addEventListener('click', () => withButton(toggle, async () => show(await call('POST', '/api/chat/settings', { translate: !agreed }))));
+  call('GET', '/api/chat/settings').then(show, () => {
+    toggle.textContent = t('brak połączenia');
+  });
+  return row;
 }
 
 // "Oznaczenie @wszyscy" (#355), asked of the server as the sheet opens.
@@ -1269,7 +1298,8 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
           button.textContent = t('A→ Przetłumacz');
           return;
         }
-        translated ??= (await call('POST', '/api/chat/translate', { id: message.id })).text;
+        translated ??= await askTranslation(message.id);
+        if (translated === null) return;
         fill(shown, h('p', { class: 'chat-translation-text', text: translated }), h('small', { class: 'chat-translation-note', text: t('Tłumaczenie maszynowe') }));
         shown.hidden = false;
         button.textContent = t('A→ Oryginał');
@@ -1624,6 +1654,10 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
                     dateTimeFormat.format(new Date(report.createdAt)),
                     t('zgłoszenia: {count}', { count: report.reports }),
                     report.private && t('prywatna'),
+                    // Under a change of "Co nowego?" (screens/news.js).
+                    report.comment && t('komentarz do zmiany'),
+                    // Written with an application to a guild (guild-apply.js).
+                    report.application && t('zgłoszenie do gildii'),
                     // Taken down by its writer since it was reported: it
                     // stays down, so there is nothing to keep (deleteChat).
                     report.deleted ? t('usunięta przez nadawcę') : report.hidden && t('ukryta do decyzji'),

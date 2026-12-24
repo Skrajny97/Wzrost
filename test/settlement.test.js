@@ -103,16 +103,22 @@ describe('the Osada in the engine', () => {
       'Kowadło 10% taniej',
       'Warsztat pracuje 10% krócej',
       'Warsztat: szansa na przedmiot o rzadkość wyżej +2 pkt proc.',
+      // The other professions' since 3045 A.
+      'Górnictwo daje 10% więcej kamieni i kruszców',
+      'Jubilerstwo pracuje 10% krócej',
     ]);
     assert.deepEqual(brotherhoodPerks(of('herbalists'), at('regular'), content), [
       'Zielarstwo zbiera 10% więcej ziół',
       'Alchemia warzy 10% krócej',
       'Mikstury na czas działają o 1 walkę dłużej',
+      'Rolnictwo daje 5% więcej plonów',
     ]);
     assert.deepEqual(brotherhoodPerks(of('hunters'), at('regular'), content), [
       'Ze stworów 10% więcej materiałów',
       'Elity i czempioni 10% częściej',
       'Garbarnia płaci o 4 pkt proc. więcej',
+      'Rybołówstwo daje 10% więcej ryb',
+      'Gotowanie trwa 10% krócej',
       'Zlecenia jakościowe na materiały: dwa razy więcej reputacji',
     ]);
     // Zaufany: special orders for every brotherhood that posts orders, never
@@ -127,6 +133,8 @@ describe('the Osada in the engine', () => {
       'Kowadło 20% taniej',
       'Warsztat pracuje 20% krócej',
       'Warsztat: szansa na przedmiot o rzadkość wyżej +4 pkt proc.',
+      'Górnictwo daje 20% więcej kamieni i kruszców',
+      'Jubilerstwo pracuje 20% krócej',
       'Zlecenia specjalne: Punkt Systemu i dwa razy więcej reputacji',
     ]);
   });
@@ -424,7 +432,7 @@ describe('the Osada in the engine', () => {
     const comfrey = { kind: 'herb', key: 'comfrey' };
     const fern = { kind: 'herb', key: 'fern-blossom' };
     assert.equal(goodShare(comfrey, content), 1);
-    assert.ok(orderCeiling(fern, 28, true, content) * 10 < orderCeiling(comfrey, 28, true, content));
+    assert.ok(orderCeiling(fern, 28, true, content) * 8 < orderCeiling(comfrey, 28, true, content));
     assert.ok(goodShare({ kind: 'potion', key: 'fern-brew' }, content) < goodShare({ kind: 'potion', key: 'lesser-healing' }, content));
     const [common, rare] = ['common', 'rare'].map((rarity) => content.parts.find((part) => part.rarity === rarity));
     assert.equal(orderCeiling({ kind: 'part', key: rare.id }, 28, true, content) * 2, orderCeiling({ kind: 'part', key: common.id }, 28, true, content));

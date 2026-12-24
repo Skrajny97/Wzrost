@@ -16,7 +16,7 @@ export const DATA_FILES = [
   'item-bases', 'affixes', 'monsters', 'regions', 'balance', 'texts', 'unlocks',
   'resources', 'buildings', 'camp', 'music', 'sounds', 'appearances', 'tutorial', 'materials', 'quests', 'skills', 'professions', 'animations', 'skins', 'chat', 'community',
   'events', 'encyclopedia', 'evolutions', 'gift-codes', 'settlement', 'towers', 'portals', 'guilds', 'cosmetics', 'news', 'fame',
-  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names',
+  'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names', 'stat-points', 'form-power',
 ];
 // Unlocks the code refers to by id.
 const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss'];
@@ -294,6 +294,19 @@ function checkReferences(data) {
   const unlocks = uniqueIds(errors, 'unlocks', data.unlocks);
   const resources = uniqueIds(errors, 'resources', data.resources);
   uniqueIds(errors, 'buildings', data.buildings);
+  // "Co nowego?" (news.js): a draft within the lengths; a bigger change
+  // with its name, a picture there is and a question the game can ask, and
+  // the level groups of the votes going up.
+  uniqueIds(errors, 'news', data.news.drafts);
+  for (const art of data.news.arts) if (!existsSync(`src/client/${art}.png`)) errors.push(`news.json: nie ma obrazka ${art}`);
+  for (const { id, title, body, big } of data.news.drafts) {
+    const { limits, arts } = data.news;
+    if (title.length > limits.title || body.length > limits.body) errors.push(`news.json: szkic ${id} jest za długi`);
+    if (!big) continue;
+    if (!big.name || big.name.length > limits.name || (big.question ?? '').length > limits.question) errors.push(`news.json: większa zmiana ${id} ma złą nazwę albo pytanie`);
+    if (!arts.includes(big.art)) errors.push(`news.json: większa zmiana ${id} ma nieznany obrazek "${big.art}"`);
+  }
+  if (!data.news.votes.groups.every((level, index, all) => Number.isInteger(level) && level > (all[index - 1] ?? 0))) errors.push('news.json: grupy poziomów głosów muszą rosnąć');
   // The FAQ (faq.js): each starting question in a topic there is, with a
   // screen there is, within the limits its author's own keep to.
   const faqTopics = uniqueIds(errors, 'faq', data.faq.topics);
@@ -428,13 +441,28 @@ function checkReferences(data) {
     }
   }
 
+  // The points given by the player (stat-points.js): every class has what
+  // it gave before, and every stat its sentence.
+  for (const cls of data.classes) if (!data['stat-points'].before.growth[cls.id]) errors.push(`stat-points.json: brakuje klasy "${cls.id}"`);
+  statKeys('stat-points', 'texts', data['stat-points'].texts, { all: true });
+
+  // The strength of each form for the Moc (form-power.json), and of each
+  // class before the first evolution: all of them, no other.
+  const powers = data['form-power'].forms;
+  for (const form of data.evolutions.evolutions) if (powers[form.id] === undefined) errors.push(`form-power.json: brakuje formy "${form.id}" (node tools/form-power.mjs --write)`);
+  for (const id of Object.keys(powers)) if (!data.evolutions.evolutions.some((form) => form.id === id)) errors.push(`form-power.json: nieznana forma "${id}"`);
+  const classPowers = data['form-power'].classes;
+  for (const cls of data.classes) if (classPowers[cls.id] === undefined) errors.push(`form-power.json: brakuje klasy "${cls.id}" (node tools/form-power.mjs --write)`);
+  for (const id of Object.keys(classPowers)) if (!data.classes.some((cls) => cls.id === id)) errors.push(`form-power.json: nieznana klasa "${id}"`);
+
   for (const cls of data.classes) {
     statKeys('classes', cls.id, cls.baseStats, { all: true });
     statKeys('classes', cls.id, cls.growth);
     statKeys('classes', cls.id, cls.autoPoints);
     const autoSum = Object.values(cls.autoPoints).reduce((sum, value) => sum + value, 0);
-    if (autoSum !== data.stats.length) {
-      errors.push(`classes.json: ${cls.id} rozdaje ${autoSum} punktów, a poziom daje ${data.stats.length}`);
+    // The spread in tenths, as the stats screen tells it.
+    if (autoSum !== 10) {
+      errors.push(`classes.json: podpowiedź ${cls.id} ma ${autoSum} części zamiast 10`);
     }
     for (const id of cls.weapons) {
       const base = basesById.get(id);
@@ -459,7 +487,7 @@ function checkReferences(data) {
     strike: ['power'],
     sweep: ['power'],
     // A heal waits for someone missing what it gives (#414), with no mark.
-    heal: ['heal', 'wisdomPerHp'],
+    heal: ['heal'],
     guard: ['below', 'heal', 'armor', 'turns'],
     buff: ['armor', 'resist', 'damage'],
     coat: ['dotEffect', 'dotChance', 'dotPower', 'dotTicks'],
@@ -847,6 +875,16 @@ function checkReferences(data) {
   for (const id of Object.keys(animations.walk.lands)) {
     if (!data.regions.some((region) => region.id === id)) errors.push(`animations.json: nieznany region ${id}`);
   }
+  // Every land has its strip behind the walkers: without one they walked in
+  // the dark from level 201 on until 22.12.2026 (tools/land-strips.py makes
+  // it of the land's picture).
+  for (const region of data.regions) {
+    if (region.soon) continue;
+    const file = animations.walk.lands[region.id];
+    const size = file && pngSize(file);
+    if (!size) errors.push(`animations.json: kraina ${region.id} nie ma pasa za idącymi (python3 -I tools/land-strips.py . --write)`);
+    else if (size.width !== 384 || size.height !== 96) errors.push(`animations.json: pas krainy ${region.id} ma ${size.width} × ${size.height}, a nie 384 × 96`);
+  }
   // A rider on the larger canvas (walk.rider.large) is drawn at its size, in
   // every skin tone, and its seat lies within it.
   const large = animations.walk.rider.large;
@@ -1008,6 +1046,7 @@ function checkReferences(data) {
   errors.push(...checkGuildBoard(data, { resources, rarities }));
   errors.push(...checkGuildSiege(data));
   errors.push(...checkGuildExpedition(data));
+  errors.push(...checkGuildGate(data));
   errors.push(...checkGuildStrike(data));
   errors.push(...checkGuildWeek(data));
   errors.push(...checkAchievements(data));
@@ -1136,7 +1175,7 @@ function checkGuildWar(data) {
   return errors;
 }
 
-// The weeks of the year (weeks.json; the author, 10.11.2026): all 52 in
+// The weeks of the year (weeks.json; the author, 10.11.2026): all 53 in
 // their order, each number once, a stat effect of a known stat, no other
 // effect with one, and every stat named in the effects' words.
 function checkWeeks(data, { stats }) {
@@ -1168,6 +1207,49 @@ function checkGuildExpedition(data) {
       region.areas.flatMap((area) => [...area.encounters, ...(area.tough ?? [])].flatMap((encounter) => encounter.monsters).concat(area.elite ?? region.elite ?? [], area.champion ?? [])),
     );
     if (creatures.size < guardians.length) errors.push(`guilds.json: kraina ${region.id} ma ${creatures.size} stworów, a Wyprawa ${guardians.length} strażników`);
+  }
+  return errors;
+}
+
+// The Brama Wypraw's week of bosses (guilds.json, gate): each boss of the
+// day takes its guild a little more than the one before, the usual damage
+// and the steps of the rarities rise with the level, each kind of its
+// bosses (`pool`) has creatures for two weeks in a row without the same one
+// and may stand on a day beside another, each creature added to the elites
+// lives somewhere, and each of `words` stands in for a text there is
+// (withGateWords).
+function checkGuildGate(data) {
+  const errors = [];
+  const { days, typical, items, fine, words, pool } = data.guilds.gate;
+  const rising = (list) => list.every((one, index) => index === 0 || one > list[index - 1]);
+  if (!rising(days.map((day) => day.attacks))) errors.push('guilds.json: gate.days ma rosnąć w attacks');
+  if (!rising(typical.map(([level]) => level)) || !rising(typical.map(([, damage]) => damage))) errors.push('guilds.json: gate.typical ma rosnąć z poziomem');
+  for (const [name, steps] of Object.entries({ 'items.day': items.day, 'items.week': items.week, fine })) {
+    if (steps[0].fromLevel !== 1 || !rising(steps.map((step) => step.fromLevel))) errors.push(`guilds.json: gate.${name} ma iść od poziomu 1 w górę`);
+  }
+  const areas = data.regions.flatMap((region) => region.areas.map((area) => ({ ...area, elite: area.elite ?? region.elite })));
+  const family = new Map(data.monsters.map((monster) => [monster.id, monster.family]));
+  const elites = new Set(areas.map((area) => area.elite).filter(Boolean));
+  const met = new Set(areas.flatMap((area) => [...area.encounters, ...(area.tough ?? [])].flatMap((one) => one.monsters)));
+  if (pool.days.length !== days.length) errors.push(`guilds.json: gate.pool.days ma mieć ${days.length} rodzajów, po jednym na dzień, a ma ${pool.days.length}`);
+  for (const id of pool.creatures) {
+    if (!met.has(id)) errors.push(`guilds.json: gate.pool.creatures: ${id} nie żyje w żadnym miejscu`);
+    if (elites.has(id)) errors.push(`guilds.json: gate.pool.creatures: ${id} jest już stworem elitarnym`);
+  }
+  for (const [name, kinds, ids, share] of [['days', pool.days, [...elites, ...pool.creatures], 1], ['week', pool.week, [...new Set(areas.map((area) => area.champion).filter(Boolean))], 0]]) {
+    for (const kind of kinds) {
+      const times = share * kinds.filter((other) => other.some((one) => kind.includes(one))).length || 1;
+      const own = ids.filter((id) => kind.includes(family.get(id))).length;
+      if (own < 2 * times) errors.push(`guilds.json: gate.pool.${name}: rodzaj ${kind.join(', ')} potrzebuje ${2 * times} stworów, a ma ${own}`);
+      if (times > Math.ceil(kinds.length / 2)) errors.push(`guilds.json: gate.pool.${name}: rodzaj ${kind.join(', ')} musiałby stanąć dwa dni z rzędu`);
+    }
+  }
+  // The boss of the week is of another kind than Saturday's and than the last
+  // week's: whatever those are, a kind is left.
+  if (new Set(pool.week.map((kind) => kind.join())).size < 3) errors.push('guilds.json: gate.pool.week potrzebuje co najmniej trzech rodzajów');
+  for (const path of Object.keys(words)) {
+    const text = path.split('.').reduce((value, key) => (Array.isArray(value) ? value.find((one, index) => String(index) === key || one?.id === key) : value?.[key]), data.guilds);
+    if (typeof text !== 'string') errors.push(`guilds.json: gate.words zastępuje tekst, którego nie ma: ${path}`);
   }
   return errors;
 }
@@ -1818,17 +1900,23 @@ function checkMinerals(data, ids) {
     if (level <= before || gold < goldBefore) errors.push('professions.json: mining.veins.explorationGold musi rosnąć z poziomem');
   });
   const rarities = data.rarities.map((rarity) => rarity.id);
-  const gems = minerals.filter((mineral) => mineral.kind === 'gem');
+  // Those jewellery is made of, one for each rarity, and after them the
+  // stronger ones only to set (`setOnly`, 3046), each in its own colour.
+  const allGems = minerals.filter((mineral) => mineral.kind === 'gem');
+  const gems = allGems.filter((gem) => !gem.setOnly);
   const ores = minerals.filter((mineral) => mineral.kind === 'ore');
   if (gems.map((gem) => gem.rarity).join() !== rarities.join()) errors.push('professions.json: minerals musi mieć jeden kamień na każdą rzadkość, w kolejności z rarities.json');
-  gems.forEach((gem, index) => {
+  if (allGems.slice(0, gems.length).some((gem) => gem.setOnly)) errors.push('professions.json: kamienie z setOnly muszą stać po kamieniach biżuterii');
+  allGems.forEach((gem, index) => {
+    if (Boolean(gem.setOnly) !== Boolean(gem.color)) errors.push(`professions.json: kamień ${gem.id} potrzebuje setOnly i color razem`);
+    if (!rarities.includes(gem.rarity)) errors.push(`professions.json: kamień ${gem.id} ma nieznaną rzadkość`);
     if (gem.for) errors.push(`professions.json: kamień ${gem.id} nie ma for`);
     if (!(gem.setBonus > 0)) errors.push(`professions.json: kamień ${gem.id} potrzebuje setBonus`);
-    const before = gems[index - 1];
+    const before = allGems[index - 1];
     if (before && (gem.level <= before.level || gem.setBonus <= before.setBonus)) errors.push(`professions.json: kamień ${gem.id} musi mieć wyższy poziom i setBonus niż ${before.id}`);
   });
   for (const ore of ores) {
-    if (ore.rarity || ore.setBonus) errors.push(`professions.json: kruszec ${ore.id} nie ma rarity ani setBonus`);
+    if (ore.rarity || ore.setBonus || ore.setOnly) errors.push(`professions.json: kruszec ${ore.id} nie ma rarity, setBonus ani setOnly`);
     if (!ore.for) errors.push(`professions.json: kruszec ${ore.id} potrzebuje for`);
     for (const rarity of ore.for ?? []) if (!rarities.includes(rarity)) errors.push(`professions.json: kruszec ${ore.id} ma nieznaną rzadkość "${rarity}"`);
   }
@@ -1846,6 +1934,11 @@ function checkMinerals(data, ids) {
   for (const slot of Object.keys(jewelcrafting.ores)) {
     if (!slots.has(slot)) errors.push(`professions.json: jewelcrafting.ores ma nieznany slot "${slot}"`);
     if (data.professions.workshop.parts[slot]) errors.push(`professions.json: slot ${slot} robi i Warsztat, i Jubilerstwo`);
+  }
+  // The gems open with the Warsztat's rarities (3053 A), from the epic one on.
+  for (const { id, level } of data.professions.workshop.rarities) {
+    const gem = gems.find((one) => one.rarity === id);
+    if (gem && gem.level !== level) errors.push(`professions.json: kamień ${gem.id} ma poziom ${gem.level}, a Rzemiosło robi jego rzadkość od ${level}`);
   }
   if (Object.keys(jewelcrafting.chances).join() !== rarities.join()) errors.push('professions.json: jewelcrafting.chances musi mieć każdą rzadkość raz, w kolejności z rarities.json');
   if (jeweller && jewelcrafting.laterPatternLevel > jeweller.maxLevel) errors.push('professions.json: jewelcrafting.laterPatternLevel przekracza poziomy profesji');
@@ -1904,8 +1997,9 @@ function checkWorkshop(data, ids) {
 // every tab once, and the sentences the engine says.
 const ENCYCLOPEDIA_TEXTS = [
   'accessories', 'tierItems', 'tierItemsFirst', 'tierLevels', 'itemDrop', 'itemDropAny', 'itemClasses', 'itemClass', 'itemAnyClass',
-  'itemOtherClasses', 'itemWear', 'itemPattern', 'itemJewelPattern', 'itemBest', 'potionRecipe', 'potionHerbs', 'potionTaught', 'herbGather', 'herbEvent',
-  'materialSource', 'materialTannery', 'partTable', 'partExchange', 'partShop', 'mineralMine', 'mineralCraft', 'mineralGem', 'mineralOre', 'unknown',
+  'itemOtherClasses', 'itemWear', 'itemPattern', 'itemJewelPattern', 'itemBest', 'potionRecipe', 'potionHerbs', 'herbGather', 'herbEvent',
+  'pantryFish', 'pantryCrops', 'pantryDishes', 'fishCatch', 'cropGrow', 'dishRecipe', 'dishBonus',
+  'materialSource', 'materialTannery', 'partTable', 'partExchange', 'partShop', 'mineralMine', 'mineralCraft', 'mineralGem', 'mineralOre', 'mineralGemSet', 'unknown',
 ];
 
 function checkEncyclopedia(data) {
@@ -1923,6 +2017,7 @@ function checkEncyclopedia(data) {
   const totals = {
     potions: data.professions.potions.length,
     herbs: data.professions.herbs.length,
+    pantry: data.professions.fish.length + data.professions.crops.length + data.professions.dishes.length,
     // The rarities of the universal material (#295).
     materials: data.rarities.length,
     parts: data.materials.parts.length,
@@ -2126,17 +2221,6 @@ function checkSettlement(data, { rarities }) {
   const gatherer = data.professions.professions.find((profession) => profession.id === data.professions.gathering.profession);
   const traded = data.professions.herbs.filter((herb) => herb.level < (gatherer?.masteryLevel ?? Infinity)).length;
   if (Math.max(...stock) > traded) errors.push(`settlement.json: herbalist.sell.stock podaje więcej ziół, niż jest ich przed poziomem opanowania Zielarstwa (${traded})`);
-  // The rare recipes of Alchemia she teaches (121 A, `taught` in
-  // professions.json): each from a standing that exists, reached in a
-  // relation with a resident or a reputation with a brotherhood that exist
-  // (teaching, 682 A and C).
-  for (const potion of data.professions.potions) {
-    if (potion.taught && !standingIds.has(potion.taught)) errors.push(`professions.json: mikstura ${potion.id} ma nieznany stopień "${potion.taught}" (taught)`);
-  }
-  for (const { kind, id } of data.settlement.herbalist.teaching) {
-    const known = kind === 'relation' ? residentIds : brotherhoodIds;
-    if (!known.has(id)) errors.push(`settlement.json: herbalist.teaching ma ${kind === 'relation' ? 'nieznanego mieszkańca' : 'nieznane bractwo'} ${id}`);
-  }
   reforge.choices.forEach((step, index) => {
     if (!standingIds.has(step.from)) errors.push(`settlement.json: reforge.choices ma nieznany stopień ${step.from}`);
     const before = reforge.choices[index - 1];
@@ -2271,6 +2355,14 @@ function checkResidentGifts(data) {
     if (weekly.kind === 'time-points' && !weekly.count) errors.push(`${where}: podarek w Punktach Czasu potrzebuje count`);
   }
   for (const resident of residents) if (!seen.has(resident.id)) errors.push(`settlement.json: gifts.residents nie mówi, co lubi ${resident.id}`);
+  // The potions a resident gives once at a standing (3043 A).
+  for (const [residentId, standings] of Object.entries(gifts.standing ?? {})) {
+    if (!residentIds.has(residentId)) errors.push(`settlement.json: gifts.standing ma nieznanego mieszkańca ${residentId}`);
+    for (const [standingId, potions] of Object.entries(standings)) {
+      if (!data.settlement.standings.some((standing) => standing.id === standingId)) errors.push(`settlement.json: gifts.standing ${residentId} ma nieznany stopień ${standingId}`);
+      for (const id of Object.keys(potions)) if (!data.professions.potions.some((potion) => potion.id === id)) errors.push(`settlement.json: gifts.standing ${residentId} ma nieznaną miksturę ${id}`);
+    }
+  }
   if (!standings.some((standing) => standing.id === gifts.from)) errors.push(`settlement.json: gifts.from to nieznany stopień ${gifts.from}`);
   if (gifts.relation.some((points, index) => index > 0 && points < gifts.relation[index - 1])) errors.push('settlement.json: gifts.relation nie może maleć z rzadkością');
   return errors;
@@ -2731,6 +2823,21 @@ function checkCosmetics(data) {
   const FRAME = { width: 120, height: 160 };
   const where = (id) => `cosmetics.json: ${id}`;
   uniqueIds(errors, 'cosmetics', data.cosmetics.items);
+  // The discounts (discounts.js): real days in their order, and goods the
+  // shop sells: with a price of their own or in the calendar's sale. Since
+  // the Fridays (friday-sale.js) the standing goods can be lowered too.
+  uniqueIds(errors, 'cosmetics', data.cosmetics.discounts ?? []);
+  const byId = new Map(data.cosmetics.items.map((item) => [item.id, item]));
+  const real = (day) => new Date(`${day}T00:00:00Z`).toJSON()?.slice(0, 10) === day;
+  for (const { id, from, until, goods } of data.cosmetics.discounts ?? []) {
+    if (!real(from) || !real(until)) errors.push(`${where(id)}: nie ma takiego dnia`);
+    else if (from > until) errors.push(`${where(id)}: from po until`);
+    for (const good of goods) {
+      const item = byId.get(good);
+      if (!item) errors.push(`${where(id)}: nie ma przedmiotu ${good}`);
+      else if (!item.price && !Object.hasOwn(data.winter.calendar.sale.prices, good)) errors.push(`${where(id)}: ${good} nie ma ceny, więc nie ma czego obniżyć`);
+    }
+  }
   const inside = ([x, y]) => x < FRAME.width && y < FRAME.height;
   const mounts = new Set((data.settlement.stable?.mounts ?? []).map((mount) => mount.id));
   for (const item of data.cosmetics.items) {
@@ -2739,9 +2846,9 @@ function checkCosmetics(data) {
       errors.push(`${where(item.id)}: brak obrazka src/client/art/cosmetics/${item.art}.png`);
     }
     // Days of its own on sale (limited-goods.js): real days, in their order.
+    if (item.since && !real(item.since)) errors.push(`${where(item.id)}: since: nie ma takiego dnia`);
     if (item.sale) {
       const { from = item.sale.until, until } = item.sale;
-      const real = (day) => new Date(`${day}T00:00:00Z`).toJSON()?.slice(0, 10) === day;
       if (!real(from) || !real(until)) errors.push(`${where(item.id)}: sale: nie ma takiego dnia`);
       else if (from > until) errors.push(`${where(item.id)}: sale: from po until`);
       if (item.event || item.season) errors.push(`${where(item.id)}: sale nie idzie razem z event ani season, które mają swoje dni`);

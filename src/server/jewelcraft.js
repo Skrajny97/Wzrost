@@ -38,13 +38,15 @@ import {
   settingMark,
   transmuteBlock,
   transmuteGems,
+  wantsOf,
   weakerGem,
   workElapsed,
 } from '../engine/index.js';
 import { say } from '../engine/text.js';
 import { featGains } from './achievements.js';
+import { goodsAtHand } from './at-hand.js';
 import { content } from './content.js';
-import { avatarMark, characterView, coreOf, currentHp, engineCharacter, equippedItems, loadPlayer, questsNow, requirePlayer, requireSimple, requireWorker, workOf, workTable } from './characters.js';
+import { avatarMark, characterView, coreOf, currentHp, engineCharacter, equippedItems, loadPlayer, loadSettled, questsNow, requirePlayer, requireSimple, requireWorker, workOf } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { labyrinthOn, settlementOn } from './features.js';
 import { ownerLevels, settlementOf } from './settlement.js';
@@ -53,13 +55,16 @@ import { assertion, atomically, raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { requireOpen } from './mining.js';
-import { addTo, alreadyClaimed, insertWork, requireProfessions, shareOf, workClaim, workClaimFailed, workGains } from './professions.js';
+import { perkOf } from './perks.js';
+import { addTo, alreadyClaimed, insertWork, requireProfessions, shareOf, workClaim, workClaimFailed, workerFree, workGains } from './professions.js';
 import { workHaste } from './guild-lab.js';
+import { takenBefore, trialProgress } from './guild-trials.js';
 import { workFamePoints } from './fame.js';
 import { mineralsOf } from './professions-view.js';
 import { trimReports } from './reports.js';
 import { madeItems } from './storage.js';
 import { withMinigame } from './minigame.js';
+import { allWorks, requirePlace } from './work-orders.js';
 
 // An order of jewels: a pattern the character knows, by the level or from a
 // jewel taken apart, a gem it cuts, how many and what they take at the
@@ -77,7 +82,9 @@ function jewelOrder(player, level, body) {
   // As many as the gems and the ore allow (checked by the caller), and as
   // fit in one order's time (jewelMaxCount: 48 h, the author, 1.12.2026).
   if (!Number.isSafeInteger(body.count) || body.count < 1) throw new ApiError(400, 'invalid_count', 'Wybierz co najmniej 1 sztukę.');
-  const most = jewelMaxCount(gem.rarity, level, content());
+  // The Bractwo Kowali works sooner (3045 A), at a setting too.
+  const faster = perkOf(player.row, 'jewelsFaster');
+  const most = jewelMaxCount(gem.rarity, level, content(), faster);
   if (body.count > most) {
     throw new ApiError(400, 'order_too_long', t('Jedno zlecenie trwa najwyżej {hours} h. Tej biżuterii zrobisz w nim najwyżej {count} szt.', { hours: Math.floor(jewelcrafting.maxMinutes / 60), count: most }));
   }
@@ -89,7 +96,7 @@ function jewelOrder(player, level, body) {
   return {
     // The ore by the jewels' level (jewelOres).
     cost: jewelCost(base, gem.rarity, body.count, content(), jewelLevel),
-    minutes: jewelOrderMinutes(body.count, gem.rarity, level, content()),
+    minutes: jewelOrderMinutes(body.count, gem.rarity, level, content(), faster),
     options: { base: base.id, rarity: gem.rarity, count: body.count, level: jewelLevel },
   };
 }
@@ -127,14 +134,14 @@ function settingOrder(player, level, body) {
   // (finishJewels); at home it is in already (settlePendingGems).
   if (item.pendingGem) throw new ApiError(409, 'gem_waiting', t('Ten przedmiot czeka już na kamień: {gem}.', { gem: content().mineralsById[item.pendingGem]?.name ?? item.pendingGem }));
   const gem = itemGem(level, body, item);
-  return { cost: { [gem.id]: 1 }, minutes: setMinutes(gem.id, level, content()), options: { set: true, item: item.id, itemName: itemName(item, content()), gem: gem.id } };
+  return { cost: { [gem.id]: 1 }, minutes: setMinutes(gem.id, level, content(), perkOf(player.row, 'jewelsFaster')), options: { set: true, item: item.id, itemName: itemName(item, content()), gem: gem.id } };
 }
 
 // Whether a setting of the character's or of its Awatars' is under way in
-// the item its options name (`same`).
+// the item its options name (`same`), or stands in one of their queues.
 const settingUnderWay = (player, same) =>
-  [player.activity, player.avatarActivity, player.avatar2Activity].some((work) => {
-    if (work?.kind !== 'jewels') return false;
+  allWorks(player).some((work) => {
+    if (work.kind !== 'jewels') return false;
     const options = JSON.parse(work.options ?? '{}');
     return options.set === true && same(options);
   });
@@ -172,7 +179,7 @@ function companionSettingOrder(player, level, body) {
   const gem = itemGem(level, body, item);
   return {
     cost: { [gem.id]: 1 },
-    minutes: setMinutes(gem.id, level, content()),
+    minutes: setMinutes(gem.id, level, content(), perkOf(player.row, 'jewelsFaster')),
     options: { set: true, companion: companion.id, companionName: companion.name, slot, mark: settingMark(item), itemName: itemName(item, content()), gem: gem.id },
   };
 }
@@ -182,7 +189,7 @@ function companionSettingOrder(player, level, body) {
 function coreSettingOrder(player, level, body) {
   if (!labyrinthOn() || !coreOf(player.row).open) throw new ApiError(404, 'item_not_found', 'Nie masz tego przedmiotu.');
   requireAtHome(player);
-  const setting = [player.activity, player.avatarActivity, player.avatar2Activity].some((work) => work?.kind === 'jewels' && JSON.parse(work.options ?? '{}').core === true);
+  const setting = allWorks(player).some((work) => work.kind === 'jewels' && JSON.parse(work.options ?? '{}').core === true);
   if (setting) throw new ApiError(409, 'setting_under_way', 'W Rdzeniu trwa już oprawianie kamienia.');
   const waiting = coreOf(player.row).pendingGem;
   if (waiting) throw new ApiError(409, 'gem_waiting', t('Rdzeń czeka już na kamień: {gem}.', { gem: content().mineralsById[waiting]?.name ?? waiting }));
@@ -192,7 +199,7 @@ function coreSettingOrder(player, level, body) {
   if (coreOf(player.row).gem === gem.id) throw new ApiError(409, 'same_gem', `${gem.name} już tkwi w Rdzeniu.`);
   if (weakerGem(gem.id, coreOf(player.row).gem, content())) throw new ApiError(409, 'weaker_gem', t('W Rdzeniu tkwi {gem}. Oprawisz w nim tylko mocniejszy kamień.', { gem: content().mineralsById[coreOf(player.row).gem].name }));
   const name = content().slotsById.core?.name ?? 'Rdzeń';
-  return { cost: { [gem.id]: 1 }, minutes: setMinutes(gem.id, level, content()), options: { set: true, core: true, itemName: name, gem: gem.id } };
+  return { cost: { [gem.id]: 1 }, minutes: setMinutes(gem.id, level, content(), perkOf(player.row, 'jewelsFaster')), options: { set: true, core: true, itemName: name, gem: gem.id } };
 }
 
 // In the simplified mode, what each gem set in an item would make of the
@@ -237,16 +244,21 @@ export async function jewelSettingPower(context) {
 // bag's room does not count: the jewels wait in the Przechowalnia (842).
 export async function startJewelcraft(context) {
   const body = await readJson(context.request);
-  const { session, player, avatar } = await requireWorker(context, body);
-  requireProfessions(player);
+  const { session, player: found, avatar, queued, mark } = await requireWorker(context, body, { queue: true });
+  requireProfessions(found);
   const { jewelcrafting } = content();
-  requireOpen(player, content().professionsById[jewelcrafting.profession]);
-  const { level } = professionState(JSON.parse(player.row.professions ?? '{}'), jewelcrafting.profession);
+  requireOpen(found, content().professionsById[jewelcrafting.profession]);
+  const { level } = professionState(JSON.parse(found.row.professions ?? '{}'), jewelcrafting.profession);
   const now = context.now;
-  const order = body.set === true ? settingOrder(player, level, body) : jewelOrder(player, level, body);
+  const db = context.env.DB;
+  const order = body.set === true ? settingOrder(found, level, body) : jewelOrder(found, level, body);
+  // What the character lacks of the gems and the ore comes from the
+  // Skrzynia Konta, if it is there (at-hand.js).
+  const { player, told, run } = await goodsAtHand(db, found, wantsOf('mineral', order.cost), now);
   const have = mineralsOf(player.row);
   const short = Object.entries(order.cost).find(([id, amount]) => (have[id] ?? 0) < amount);
   if (short) throw new ApiError(409, 'no_minerals', `Brakuje: ${content().mineralsById[short[0]].name} (potrzeba ${short[1]}).`);
+  if (queued) requirePlace(player, avatar, order.minutes, now);
 
   const left = { ...have };
   for (const [id, amount] of Object.entries(order.cost)) {
@@ -256,32 +268,34 @@ export async function startJewelcraft(context) {
   const { hp } = currentHp(player, now);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const { row } = player;
-  const db = context.env.DB;
   // The batch holds only while the character is as read (atomic.js), so the
   // work starts only with what it takes taken by this request.
-  const [, taken] = await atomically(db, [
+  const [, taken] = await run([
     sameVersion(db, row),
     // The HP rested so far is saved, and resting goes on from now; the
     // Awatar's work leaves it be.
     db
       .prepare(
-        `UPDATE characters SET minerals = ?${avatar ? '' : ', hp = ?, hp_at = ?'}, version = version + 1
-         WHERE id = ? AND version = ? AND NOT EXISTS (SELECT 1 FROM ${workTable(avatar)} WHERE character_id = ?)`,
+        `UPDATE characters SET minerals = ?${avatar || queued ? '' : ', hp = ?, hp_at = ?'}, version = version + 1
+         WHERE id = ? AND version = ? AND ${workerFree(avatar, queued)}`,
       )
-      .bind(JSON.stringify(left), ...(avatar ? [] : [hp, now]), row.id, row.version, row.id),
+      .bind(JSON.stringify(left), ...(avatar || queued ? [] : [hp, now]), row.id, row.version, row.id),
     insertWork(db, avatar, row, {
       kind: 'jewels',
       haste: workHaste(player),
+      queued,
+      mark,
       placeId: jewelcrafting.place.id,
       minutes: order.minutes,
       now,
       seed,
       hp,
-      options: { ...order.options, minerals: order.cost },
+      // `begun`: when it really began (takenBefore).
+      options: { ...order.options, minerals: order.cost, begun: now },
     }),
   ]);
   if (taken.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
-  return json({ character: characterView(await loadPlayer(db, session.userId), now) }, 201);
+  return json({ ...told, character: characterView(await loadSettled(db, session.userId, now), now) }, 201);
 }
 
 // POST /api/professions/transmute: the przemiana of gems (913 A and B):
@@ -292,24 +306,27 @@ export async function startJewelcraft(context) {
 // once never use the same gems twice.
 export async function transmuteGemsNow(context) {
   const body = await readJson(context.request);
-  const { session, player } = await requirePlayer(context);
-  requireProfessions(player);
+  const { session, player: found } = await requirePlayer(context);
+  requireProfessions(found);
   const { jewelcrafting } = content();
-  requireOpen(player, content().professionsById[jewelcrafting.profession]);
-  const { level } = professionState(JSON.parse(player.row.professions ?? '{}'), jewelcrafting.profession);
+  requireOpen(found, content().professionsById[jewelcrafting.profession]);
+  const { level } = professionState(JSON.parse(found.row.professions ?? '{}'), jewelcrafting.profession);
   const gemId = typeof body.gem === 'string' ? body.gem : '';
+  const db = context.env.DB;
+  // The Skrzynia Konta's gems too (at-hand.js), of a gem the data has.
+  const wants = content().mineralsById[gemId]?.kind === 'gem' ? wantsOf('mineral', { [gemId]: body.count * jewelcrafting.transmute.cost }) : [];
+  const { player, told, run } = await goodsAtHand(db, found, wants, context.now);
   const have = mineralsOf(player.row);
   const blocked = transmuteBlock({ gemId, count: body.count, have: have[gemId] ?? 0, level }, content());
   if (blocked) throw new ApiError(blocked.code === 'unknown_gem' || blocked.code === 'invalid_count' ? 400 : 409, blocked.code, blocked.message);
   const left = transmuteGems(have, gemId, body.count, content());
   const { row } = player;
-  const db = context.env.DB;
-  const [, saved] = await atomically(db, [
+  const [, saved] = await run([
     sameVersion(db, row),
     db.prepare('UPDATE characters SET minerals = ?, version = version + 1 WHERE id = ? AND version = ?').bind(JSON.stringify(left), row.id, row.version),
   ]);
   if (saved.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
-  return json({ transmuted: { from: gemId, to: nextGem(gemId, content())?.id ?? null, count: body.count }, character: characterView(await loadPlayer(db, session.userId), context.now) });
+  return json({ ...told, transmuted: { from: gemId, to: nextGem(gemId, content())?.id ?? null, count: body.count }, character: characterView(await loadPlayer(db, session.userId), context.now) });
 }
 
 // The report of a work in the Szlifiernia (claimHunt sends a finished one
@@ -320,16 +337,16 @@ export async function transmuteGemsNow(context) {
 // since 10.11.2026 (workGains).
 export async function finishJewels(db, player, now, { stop = false, avatar = false, minigame = null } = {}) {
   const { row } = player;
-  const { table, activity, key } = workOf(player, avatar);
+  const { table, same, activity, key } = workOf(player, avatar);
   const { jewelcrafting } = content();
   const profession = content().professionsById[jewelcrafting.profession];
   const before = professionState(JSON.parse(row.professions ?? '{}'), profession.id);
   const options = JSON.parse(activity.options ?? '{}');
   // Only while the work is as seen (atomic.js), so a "Przerwij" and a claim
   // at once give back or give the jewels, never both.
-  const ongoing = `EXISTS (SELECT 1 FROM ${table} WHERE character_id = ? AND started_at = ?)`;
+  const ongoing = `EXISTS (SELECT 1 FROM ${table} WHERE ${same})`;
   const stillThere = assertion(db, ongoing, [row.id, activity.started_at]);
-  const end = db.prepare(`DELETE FROM ${table} WHERE character_id = ? AND started_at = ?`).bind(row.id, activity.started_at);
+  const end = db.prepare(`DELETE FROM ${table} WHERE ${same}`).bind(row.id, activity.started_at);
   // Gives `back` (minerals by id) and ends the work, with no report.
   const giveBack = async (back) => {
     const minerals = addTo('minerals', back);
@@ -401,7 +418,7 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
   const worked = stop ? Math.floor(elapsed / 60000) : activity.minutes;
   const results =
     done > 0
-      ? craftJewels({ baseId: base.id, rarityId: options.rarity, count: done, level: options.level, professionLevel: before.level, met: JSON.parse(row.met ?? '[]'), seed: activity.seed, luck: minigame?.luck ?? 0 }, content())
+      ? craftJewels({ baseId: base.id, rarityId: options.rarity, count: done, level: options.level, professionLevel: before.level, met: JSON.parse(row.met ?? '[]'), seed: activity.seed, luck: minigame?.luck ?? 0, }, content())
       : [];
   const madeCount = results.filter((result) => result.made).length;
   // The gems of the jewels not done come back, and the ore of those and of
@@ -412,6 +429,9 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
     ...shareOf(Object.fromEntries(Object.entries(taken).filter(([id]) => !isGem(id))), options.count - madeCount, options.count),
   };
   if (done === 0) return giveBack(back);
+  // And the gems the mastery saved (3047 A).
+  const kept = results.filter((result) => result.kept).length;
+  if (kept > 0) back[gem.id] = (back[gem.id] ?? 0) + kept;
   return saveReport(back, { base, rarityId: options.rarity, results }, worked, null);
 
   // Saves the report of the work with what comes back to the character
@@ -472,7 +492,7 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
     try {
       saved = await db.batch([
         // The work still there and the character as read (workClaim).
-        workClaim(db, row, table, activity),
+        workClaim(db, row, { table, same, activity }),
         // The item is still the character's: one gone a moment ago is told
         // at the next claim, and its gem comes back then.
         ...(item ? [assertion(db, 'EXISTS (SELECT 1 FROM items WHERE id = ? AND character_id = ?)', [item.id, row.id])] : []),
@@ -491,6 +511,8 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
         // The jewels made, into the Przechowalnia (842) or into the bag;
         // the bag counted as read (workClaim above).
         ...placed.statements,
+        // The Próby Gildii's trial too, taken before the work began (3049 A).
+        ...trialProgress(db, row.id, { jewels: jewels.length }, now, takenBefore(options.begun)),
         // The Punkty Sławy of the work (fame.js), the Awatar's a quarter.
         ...workFamePoints(db, row.id, minutes, avatar, now),
         // The card the work left, a copy (cards.js).
@@ -504,7 +526,7 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
     } catch (error) {
       if (String(error?.message).includes('UNIQUE')) throw alreadyClaimed();
       if (raced(error)) {
-        const failed = await workClaimFailed(db, row, table, activity);
+        const failed = await workClaimFailed(db, row, { table, same, activity });
         throw item && failed.code !== 'already_claimed' ? new ApiError(409, 'conflict', 'Coś zmieniło się w międzyczasie. Spróbuj ponownie.') : failed;
       }
       throw error;

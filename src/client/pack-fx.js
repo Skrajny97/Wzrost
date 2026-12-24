@@ -28,7 +28,7 @@ const centre = (box) => ({ x: box.left + box.width / 2, y: box.top + box.height 
 
 /**
  * The scene of the pack's opening, over the page.
- * @param {Array<Record<string, any>>} cards the cards as the server gives them (cardView), with `fresh`
+ * @param {Array<Record<string, any>>} cards the cards as the server gives them (cardView), with `fresh` and `extra` (a copy past the top level)
  * @param {{ face: (card: Record<string, any>) => HTMLElement, words: string, summary: string, onClose: () => void }} options
  */
 export function openPack(cards, { face, words, summary, onClose }) {
@@ -46,7 +46,7 @@ export function openPack(cards, { face, words, summary, onClose }) {
     const rays = h('span', { class: 'pfx-rays', 'aria-hidden': 'true' });
     const flash = h('span', { class: 'pfx-flash', 'aria-hidden': 'true' });
     const ring = h('span', { class: 'pfx-ring', 'aria-hidden': 'true' });
-    const tag = h('span', { class: `pfx-tag${card.fresh ? ' pfx-tag--new' : ''}`, text: card.fresh ? t('nowa') : t('+1 poziom') });
+    const tag = h('span', { class: `pfx-tag${card.fresh ? ' pfx-tag--new' : ''}`, text: card.fresh ? t('nowa') : card.extra ? t('dodatkowa') : t('+1 poziom') });
     const rank = Math.max(0, RARITIES.indexOf(card.rarity));
     // A legendary, mythic or divine card keeps a soft glow once turned.
     const slot = h('div', { class: `pfx-slot${rank >= 4 ? ' pfx-slot--shiny' : ''}` }, rays, flash, ring, body, tag);

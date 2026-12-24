@@ -40,13 +40,16 @@ const giveButton = (resident, key, words, apply, { text = words.give, className 
       }),
   });
 
+// What the resident likes, in words: „mikstury, ryby, plony i potrawy”.
+const likesOf = (gift, words) => (gift.kinds ?? [gift.kind]).map((kind) => words.kinds[kind]).join(', ');
+
 // What the resident likes among the character's goods, a row for each
 // stack with its picture, how many there are and the relation one gives.
 function goodsSheet(resident, words, apply) {
   const { gift } = resident;
   openSheet(
     h('h2', { class: 'sheet-title', text: words.title }),
-    h('p', { class: 'sheet-text', text: `${filled(words.likes, { name: resident.name, likes: words.kinds[gift.kind] })} ${filled(words.rule, { relation: gift.relation })}` }),
+    h('p', { class: 'sheet-text', text: `${filled(words.likes, { name: resident.name, likes: likesOf(gift, words) })} ${filled(words.rule, { relation: gift.relation })}` }),
     h(
       'ul',
       { class: 'settlement-goods' },
@@ -87,7 +90,7 @@ export function residentGifts(resident, words, apply) {
   if (!gift || !words) return null;
   const gold = gift.kind === 'gold';
   const short = gold ? state.character.gold < gift.gold : gift.goods.length === 0;
-  const likes = gold ? filled(words.likesGold, { name: resident.name }) : filled(words.likes, { name: resident.name, likes: words.kinds[gift.kind] });
+  const likes = gold ? filled(words.likesGold, { name: resident.name }) : filled(words.likes, { name: resident.name, likes: likesOf(gift, words) });
   const reason = gift.given ? words.given : short ? `${likes} ${gold ? words.noGold : words.nothing}` : likes;
   return h(
     'div',

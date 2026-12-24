@@ -35,8 +35,8 @@
 // fish and crops by the thousand), and in "Zaznacz do sprzedaży" too, with
 // an item marked; then the card of its item of the longest name, with
 // "Wystaw na Targowisku", and the Targowisko's price sheet it opens. On the
-// Targowisko the item offers' cards open, each with the frame of who of the
-// companions can wear it, one of them a necklace the companion waits for
+// Targowisko every page of its four squares opens with its sheets, on them a
+// necklace with the frame of who of the companions can wear it, one waiting
 // with the longest line („od 250. poziomu klasy i od 300. poziomu postaci
 // albo klasy”). On each screen,
 // on the tabs TABS opens and in the sheets SHEETS opens over a screen (the
@@ -56,8 +56,10 @@
 // long-named, and the creation of a new one.
 // Run against a dev server (npm run dev) from the repo folder whose local D1
 // the server uses, as tools/first-steps.cjs:
-//   NODE_PATH=$(npm root -g) node tools/layout-check.cjs http://localhost:8787 [folder for screenshots] [--lang pl|en]
+//   NODE_PATH=$(npm root -g) node tools/layout-check.cjs http://localhost:8787 [folder for screenshots] [--lang pl|en] [--simple] [--sizes 390,1366]
 // Exit code 1 when a screen has a problem; the "…" cuts never fail it.
+// --simple: the same screens in the simplified mode, its "Szczegóły" unfolded;
+// --sizes: only the screens of these widths.
 // --lang (Polish by default): the browser's language, so the accounts and
 // the page take it where the game offers English (src/client/i18n.js); the
 // names of tabs and sheets it looks for are then their English
@@ -82,6 +84,10 @@ const said = (polish) => ENGLISH[polish] || polish;
 // A pocket of the bag on the Postać tab (1878 A): a button with a picture
 // and a count, named by its label ("Zioła: 12").
 const pocket = (polish) => ({ name: said(polish), tap: `.bag-pocket[aria-label^="${said(polish)}:"]` });
+const simpleAt = args.indexOf('--simple');
+const SIMPLE = simpleAt >= 0 && args.splice(simpleAt, 1).length > 0;
+const sizesAt = args.indexOf('--sizes');
+const WIDTHS = sizesAt >= 0 ? args.splice(sizesAt, 2)[1].split(',').map(Number) : null;
 const BASE = args[0] ?? 'http://localhost:8787';
 const OUT = args[1] ?? null;
 // The local D1 of the folder it runs from, as tools/first-steps.cjs.
@@ -97,7 +103,7 @@ const SIZES = [
   { name: 'tablet 768', width: 768, height: 1024, mobile: true },
   { name: 'komputer 1366', width: 1366, height: 768, mobile: false },
   { name: 'komputer 1920', width: 1920, height: 1080, mobile: false },
-];
+].filter((size) => !WIDTHS || WIDTHS.includes(size.width));
 const SCREENS = [
   '#/postac',
   '#/postac/statystyki',
@@ -118,6 +124,13 @@ const SCREENS = [
   // The Awatar's page, opened by its square (#375).
   '#/profesje/awatar',
   '#/profesje/jubilerstwo',
+  // A queue of orders in the Profesje (3197): one that stands, with orders of
+  // the longest names, and the steps of a new order.
+  '#/profesje/kolejka/postac',
+  '#/profesje/kolejka/postac/nowe',
+  '#/profesje/kolejka/postac/alchemia',
+  '#/profesje/kolejka/postac/oprawianie',
+  '#/profesje/kolejka/postac/rzemioslo',
   '#/oboz',
   '#/oboz/craft-table',
   '#/oboz/anvil',
@@ -159,7 +172,19 @@ const SCREENS = [
   '#/osada/hermitage/time/chamber',
   '#/osada/herbalist',
   '#/osada/herbalist/cards',
+  // The Targowisko's start on its four squares and the pages behind them
+  // (market-screens.js, 22.12.2026).
   '#/osada/market',
+  '#/osada/market/buy',
+  '#/osada/market/auctions',
+  '#/osada/market/better',
+  '#/osada/market/items',
+  '#/osada/market/items/amulet',
+  '#/osada/market/goods/herb',
+  '#/osada/market/find',
+  '#/osada/market/sell',
+  '#/osada/market/mine',
+  '#/osada/market/merchants',
   '#/osada/market/cards',
   '#/spolecznosc',
   // The Znajomi by their address, whatever part the Społeczność opens on,
@@ -193,6 +218,11 @@ const SCREENS = [
   '#/encyklopedia',
   '#/encyklopedia/cards',
   '#/faq',
+  // "Co nowego?" (3169): the bigger changes, every entry with a long
+  // address, and one change with its votes, answer and comments.
+  '#/co-nowego',
+  '#/co-nowego/wszystkie',
+  '#/co-nowego/900000',
   '#/dziennik',
 ];
 // The screens already in English (data/en/scope.json, stages 2 to 4 of
@@ -216,6 +246,11 @@ const TRANSLATED = new Set([
   '#/profesje',
   '#/profesje/awatar',
   '#/profesje/jubilerstwo',
+  '#/profesje/kolejka/postac',
+  '#/profesje/kolejka/postac/nowe',
+  '#/profesje/kolejka/postac/alchemia',
+  '#/profesje/kolejka/postac/oprawianie',
+  '#/profesje/kolejka/postac/rzemioslo',
   '#/oboz',
   '#/oboz/craft-table',
   '#/oboz/anvil',
@@ -257,7 +292,19 @@ const TRANSLATED = new Set([
   '#/osada/hermitage/time/chamber',
   '#/osada/herbalist',
   '#/osada/herbalist/cards',
+  // The Targowisko's start on its four squares and the pages behind them
+  // (market-screens.js, 22.12.2026).
   '#/osada/market',
+  '#/osada/market/buy',
+  '#/osada/market/auctions',
+  '#/osada/market/better',
+  '#/osada/market/items',
+  '#/osada/market/items/amulet',
+  '#/osada/market/goods/herb',
+  '#/osada/market/find',
+  '#/osada/market/sell',
+  '#/osada/market/mine',
+  '#/osada/market/merchants',
   '#/osada/market/cards',
   '#/spolecznosc',
   // The Znajomi by their address, whatever part the Społeczność opens on,
@@ -291,6 +338,11 @@ const TRANSLATED = new Set([
   '#/encyklopedia',
   '#/encyklopedia/cards',
   '#/faq',
+  // "Co nowego?" (3169): the bigger changes, every entry with a long
+  // address, and one change with its votes, answer and comments.
+  '#/co-nowego',
+  '#/co-nowego/wszystkie',
+  '#/co-nowego/900000',
   '#/dziennik',
 ]);
 // Tabs opened on a screen after its first look, by the start of their
@@ -321,9 +373,6 @@ const FOLDS = {
   '#/gildia/war': '.war details:not([open]) > summary',
   // Who of the guild gave an order this turn and the siege's rules.
   '#/gildia/siege': '.siege details:not([open]) > summary',
-  // The Targowisko's item offers, each card with the frame of who of the
-  // character's companions can wear it (1.12.2026, market.js wearersFrame).
-  '#/osada/market': '.market-list .market-offer > details.profile-item:not([open]) > summary',
 };
 // The Arena's week's table (#386, its page #/osada/arena/table): on it the
 // switch to the cards' table (card-arena.js, 900 A, where CARDS is on),
@@ -381,17 +430,12 @@ const TABS = {
   // Every other shop as tiles too (#429, shop-tiles.js), its first good
   // opened under them: the Kuźnia's scrolls ("Kup wszystkie" over the
   // slider of how many and "Kup za" the gold they take, #330), Jagna's
-  // herbs, the Targowisko's Mieszkańcy (the merchant's goods and the
-  // wandering trader's items on his day), then its players' offers again
-  // for FOLDS, and the Kram of the Gildia; Wszebor's materials with his
-  // tabs above.
+  // herbs, and the Kram of the Gildia; Wszebor's materials with his tabs
+  // above. The Targowisko's necklaces with those far from the character's
+  // level too, the offer SHEETS opens among them.
   '#/osada/forge': [{ name: 'Zwoje ochronne', tap: '[data-guide="forge-scrolls"] [data-shop-pick]', wait: 900 }],
   '#/osada/herbalist': [{ name: said('Ile sztuk'), tap: '[data-shop="herbalist"] [data-shop-pick]', wait: 900 }],
-  '#/osada/market': [
-    { name: said('Mieszkańcy'), tap: '[data-guide="market-tab-residents"]', wait: 1500 },
-    { name: `${said('Mieszkańcy')} › ${said('Kupiec')}`, tap: '[data-shop="merchant"] [data-shop-pick]', wait: 900 },
-    { name: said('Oferty graczy'), tap: '[data-guide="market-tab-offers"]', wait: 1500 },
-  ],
+  '#/osada/market/items/amulet': [{ name: said('Wszystkie'), tap: '[data-chip="all"]', wait: 900 }],
   '#/gildia/stall': [{ name: 'Kram', tap: '[data-shop="stall"] [data-shop-pick]', wait: 900 }],
   // The bag's Zioła and Spiżarnia pockets (24.11.2026; pockets named by
   // their labels since 1878 A, 0.7.81), then "Zaznacz do sprzedaży", left
@@ -463,7 +507,7 @@ const SHEETS = {
   // Wszebor's sheet of the Przeszywanie materiału (#259, 11.12.2026): the
   // first stack of the Przeszyj tab, which TABS opens last, with its count
   // to pick (the stack left on the Materiały tab above, 987 epic pieces).
-  '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] .settlement-good .button', ready: '.craft-pieces', words: true }],
+  '#/osada/tannery': [{ name: 'Przeszywanie materiału', tap: '[data-guide="tannery-stitch"] .settlement-good:first-of-type .button', ready: '.craft-pieces', words: true }],
   // "Wyjmij złoto" in the Skrzynia Konta (19.11.2026): the chest's gold in
   // billions, all of it with "Wszystko" (the button's longest words), then
   // more than there is typed, with the line that says so.
@@ -478,7 +522,7 @@ const SHEETS = {
   // The Bestiariusz of the whole first land, from its row on the land's
   // screen, every creature met (#342: each one's weak points, Odporność na
   // magię and Atak żywiołem, the longest rows).
-  '#/walka/windfalls': [{ name: 'Bestiariusz', tap: '.danger-link >> nth=0', ready: '.danger-list', words: true }],
+  '#/walka/windfalls': [{ name: 'Bestiariusz', tap: '.danger-link, [data-square="creatures"] >> nth=0', ready: '.danger-list', words: true }],
   // The sheet of the Wieża Solo's next floor on a phone (a step's `phone`;
   // a computer has its panel, opened in TABS): a champion's with its guard,
   // the most on its plate and in its sheet.
@@ -504,27 +548,84 @@ const SHEETS = {
   ],
   // A card of the starter deck in the Encyklopedia's "Karty": its sheet.
   '#/encyklopedia/cards': [{ name: 'karta', tap: '[data-guide="encyclopedia-card"]', ready: '.encyclopedia-card-sheet', words: true }],
-  // "Parametry dodatkowe" (with the side stats, 1218), then, that sheet
-  // closed first (`anew`), "Co nowego?" under the scroll in the top bar,
-  // with its long address.
+  // The Targowisko's sheets (22.12.2026): its rules; the necklace of the
+  // longest name and price with the frame of who of the companions can wear
+  // it (market.js wearersFrame), and the filters; a herb by the piece from
+  // several sellers, and what sells of it only as a whole; the sale of an item
+  // and of a herb; what one's own offer brought, the bids, the history and
+  // the places; the merchant's goods and who he is.
+  '#/osada/market': [{ name: 'Jak to działa?', tap: '[data-guide="market-how"]', ready: '.sheet-title', words: true }],
+  '#/osada/market/auctions': [
+    { name: 'przedmiot', tap: '[data-row^="offer:"]:has-text("350")', script: true, ready: '#market-bid', words: true },
+    { name: 'towar', anew: true, tap: '[data-row^="offer:"]:has-text("×")', script: true, ready: '#market-bid', words: true },
+    { name: 'Rzadkość', anew: true, tap: '[data-chip="rarity"]', ready: '.mk-options', words: true },
+  ],
+  '#/osada/market/items': [
+    { name: 'Tier', tap: '[data-chip="tier"]', ready: '.mk-options', words: true },
+    { name: 'Rzadkość', anew: true, tap: '[data-chip="rarity"]', ready: '.mk-options', words: true },
+  ],
+  '#/osada/market/items/amulet': [
+    { name: 'oferta', tap: '[data-row^="offer:"]:has-text("350")', ready: '.item-title', words: true, script: true },
+    { name: 'wszystkie liczby', tap: '#sheet details > summary', script: true, ready: 'details[open]', words: true },
+    { name: 'Filtry', anew: true, tap: '[data-chip="filters"]', ready: '.mk-filters', words: true },
+  ],
+  '#/osada/market/goods/herb': [
+    { name: 'towar', tap: '[data-good="st-johns-wort"]', ready: '#market-pieces', words: true },
+    { name: 'sztuki', fill: '#market-pieces', value: '98765', ready: '#market-pieces', words: true },
+    { name: 'całe paczki', tap: '#sheet .ex-line', ready: '.mk-rows', words: true },
+  ],
+  '#/osada/market/sell': [
+    { name: 'przedmiot', tap: '[data-sell-pick^="item:"]', script: true, ready: '#market-price', words: true },
+    { name: 'licytacja', tap: '#sheet [data-way="auction"]', ready: '#market-buy-now', words: true },
+    { name: 'zioło', anew: true, tap: '[data-sell-pick^="herb:"]', script: true, ready: '#market-count', words: true },
+    { name: 'na sztuki', tap: '#sheet [data-way="pieces"]', ready: '#market-count', words: true },
+    { name: 'cena', fill: '#market-price', value: '98765', ready: '#market-price', words: true },
+    { name: 'taniej za całość', tap: '[data-sell-fold="whole"]', ready: '#market-whole', words: true },
+  ],
+  '#/osada/market/mine': [
+    { name: 'własna oferta', tap: '[data-row^="mine:"]', script: true, ready: '.item-title', words: true },
+    { name: 'Licytuję', anew: true, tap: '[data-square="bids"]', ready: '.sheet-title', words: true },
+    { name: 'Historia', anew: true, tap: '[data-square="history"]', ready: '.mk-rows', words: true },
+    { name: 'Miejsca', anew: true, tap: '[data-square="places"]', ready: '.sheet-title', words: true },
+  ],
+  '#/osada/market/merchants': [
+    { name: 'towar Gościwita', tap: '[data-stall]', script: true, ready: '.shop-price', words: true },
+    { name: 'O nim', anew: true, tap: '[data-square="about"]', ready: '.sheet-title', words: true },
+  ],
+  // "Parametry dodatkowe" (with the side stats, 1218).
+  // Applying to a Gildia (guild-apply.js): a guild's card from the Ranking, whose
+  // "Gildie" TABS opens last; whom the guild takes, and the words to report.
+  '#/spolecznosc/ranking': [{ name: 'karta gildii', tap: 'button.ranking-guild', script: true, ready: '.apply-crest--big', words: true }],
+  '#/gildia/members': [
+    { name: 'Kto może się zgłosić', tap: '[data-apply="settings"]', ready: '.apply-settings', words: true },
+    { name: 'Zgłoś słowa', anew: true, tap: '.apply-report', ready: '.button--danger', words: true },
+  ],
   '#/postac/statystyki': [
     { name: 'Parametry dodatkowe', tap: '.combat-extra', ready: `h2.sheet-title:text-is("${said('Parametry dodatkowe')}")`, words: true },
-    // "Rozdaj ręcznie" with the points typed in beside each stat (20.11.2026).
-    { name: 'Rozdaj ręcznie', anew: true, tap: `button:text-is("${said('Rozdaj ręcznie')}")`, ready: '.manual-list > .manual-stat:first-child .manual-input', words: true },
-    { name: 'Co nowego?', anew: true, tap: '.topbar .news-button', ready: '.news-entries > .news-entry:first-child .news-text .news-link' },
+    // "Rozdaj ręcznie" with the points typed in beside each stat (20.11.2026),
+    // or "Rozdaj suwakami" where STATS_BY_HAND is on (stat-points.js).
+    // Not in the simplified mode, which gives the points itself.
+    { name: 'Rozdaj ręcznie', byHand: true, anew: true, tap: '.stat-actions > .button:nth-child(2)', ready: '.manual-list > .manual-stat:first-child .manual-input, .sheet--points > .sheet-body > .points-list > .points-stat:first-child .points-input', words: true },
   ],
+  // The entry with the long address, unfolded on the page itself (`within`),
+  // with no window over it.
+  '#/co-nowego/wszystkie': [{ name: 'długi adres', within: '#screen', tap: '.news-small > summary', ready: '.news-small[open] .news-link' }],
   // The card of the bag's first item, the newest, of the longest name, with
-  // "Wystaw na Targowisku" by "Sprzedaj" (27.11.2026), and the Targowisko's
-  // price sheet it opens; the Ustawienia after them, that sheet closed; the
+  // "Wystaw na Targowisku" by "Sprzedaj" (27.11.2026), and the sheet it goes
+  // up from; the Ustawienia after them, that sheet closed; the
   // Osiągnięcia last, with their rewards waiting for "Odbierz" and
   // "Odbierz wszystkie (N)" over the list (3.12.2026).
   '#/postac': [
     { name: 'karta przedmiotu', tap: '.bag .bag-grid > li:first-child .slot--bag', ready: `button:text-is("${said('Wystaw na Targowisku')}")`, words: true },
-    { name: 'Wystaw na Targowisku', tap: `#sheet button:text-is("${said('Wystaw na Targowisku')}")`, ready: '#market-start', words: true },
+    { name: 'Wystaw na Targowisku', tap: `#sheet button:text-is("${said('Wystaw na Targowisku')}")`, ready: '#market-price', words: true },
     { name: 'Ustawienia', anew: true, tap: '.topbar .settings-button', ready: `h2.sheet-title:text-is("${said('Ustawienia')}")`, words: true },
     { name: 'Zgłoś błąd', tap: `#sheet button:text-is("${said('Zgłoś błąd')}")`, ready: `h2.sheet-title:text-is("${said('Zgłoś błąd')}")`, words: true },
     { name: 'zrzut ekranu', pick: '#sheet input[type="file"]', ready: '.bug-shot-preview' },
     { name: 'Osiągnięcia', anew: true, tap: '.character-achievements', ready: '.achievements-claim-all', words: true },
+    // What of the Materiały lies elsewhere, over the pocket's own: on the
+    // Stół rozbiórki and in the Skrzynia Konta, both in big numbers
+    // (23.12.2026). On the page itself, that sheet closed.
+    { name: 'Materiały gdzie indziej', within: '#screen', anew: true, tap: pocket('Materiały').tap, ready: '.bag-elsewhere .way-row:nth-child(2)', words: true },
   ],
 };
 
@@ -727,6 +828,12 @@ async function main() {
   // Made anew on each run, so that it has the highest number (the game
   // shows the entries newest number first).
   sql(`DELETE FROM news WHERE title = 'Sprawdzenie układu'`);
+  // A bigger change (3169) with the longest name, an answer, a vote and a
+  // comment without a space, under a number of its own.
+  sql(`INSERT OR REPLACE INTO news (id, title, body, published_at, big, name, art, question, answer, answered_at) VALUES (900000, 'Wersja 99.99.999', '- ${'Długi opis większej zmiany w grze. '.repeat(12)}', ${Date.now()}, 1, 'Najdłuższa nazwa większej zmiany w grze!', 'art/squares/combat-explore', 'Pytanie?', 'Dzięki! ${longLink}', ${Date.now()})`);
+  sql(`INSERT OR REPLACE INTO news_votes (news_id, user_id, vote, level, voted_at) SELECT 900000, id, 1, 300, 1 FROM users WHERE login = '${login}'`);
+  sql(`DELETE FROM chat_messages WHERE channel = 'news:900000'`);
+  sql(`INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'news:900000', user_id, id, name, 300, class_id, '${'BardzoDługiKomentarzBezSpacji'.repeat(5)}', ${Date.now()} FROM characters WHERE name = '${name}'`);
   sql(`INSERT INTO news (title, body, published_at) VALUES ('Sprawdzenie układu', 'Dołącz przez link: ${longLink}\n- Albo tu: [Zostań testerem](${longLink})', ${Date.now()})`);
   // The Portale high up, and one entry for the Dziennik's row.
   sql(`UPDATE characters SET portals = '${JSON.stringify({ best: { gold: 100, wood: 99, materials: 95, parts: 12 } })}' WHERE name = '${name}'`);
@@ -925,8 +1032,10 @@ async function main() {
   // Three amulets of one name and big numbers in the bag, one of them put on
   // the companion, for its amulet's slot on its page and the comparison. The
   // last at +10 and raised by the Kowal: "przekuty u Żelisława" at the end
-  // of its line and "Bez ulepszeń" over its comparison (#331, #332).
-  for (const [index, affixes] of [[{ stat: 'strength', value: 9876 }, { stat: 'vitality', value: 8765 }], [{ stat: 'dexterity', value: 7654 }, { stat: 'perception', value: 6543 }], [{ stat: 'endurance', value: 5432 }]].entries()) {
+  // of its line and "Bez ulepszeń" over its comparison (#331, #332). Siła
+  // and Intelekt on it, as one of them is no stat of any class: „Za darmo”
+  // beside „Nosi …” in the Zaklinaczka's list whatever the companion's class.
+  for (const [index, affixes] of [[{ stat: 'strength', value: 9876 }, { stat: 'vitality', value: 8765 }], [{ stat: 'dexterity', value: 7654 }, { stat: 'perception', value: 6543 }], [{ stat: 'endurance', value: 5432 }, { stat: 'strength', value: 4321 }, { stat: 'intellect', value: 3210 }]].entries()) {
     const data = JSON.stringify({ base: 'amulet', slot: 'amulet', level: 146, rarity: 'legendary', affixes, implicit: { stat: 'will', value: 4321 }, ...(index === 2 && { upgrade: 10, raised: true }) });
     sql(`INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, '${data}', 1 FROM characters WHERE name = '${name}'`);
   }
@@ -939,7 +1048,7 @@ async function main() {
   // author, 1.12.2026: „Może założyć: x i y”; market.js wearersFrame): a
   // necklace of the last Tier above the lock, so the companion's line is the
   // longest it gets („Jeszcze nie: … (od 250. poziomu klasy i od 300.
-  // poziomu postaci albo klasy)”). FOLDS opens its card. It ends in two
+  // poziomu postaci albo klasy)”). SHEETS opens it. It ends in two
   // hours, so the offers of older runs do not pile up on the list.
   const necklace = JSON.stringify({
     base: 'dzidzilela-necklace',
@@ -957,6 +1066,29 @@ async function main() {
     `INSERT INTO market_offers (seller_id, seller_user_id, seller_name, kind, good, count, item, start_price, buy_now, created_at, ends_at)
       SELECT id, user_id, name, 'item', NULL, 1, '${necklace}', 987654321, 1987654321, ${Date.now()}, ${Date.now() + 2 * 3600000} FROM characters WHERE name = '${marked}'`,
   );
+  // St John's wort for the page of herbs: by the piece twice, cheap enough to
+  // buy, once only as a whole and once by an auction; and the character's own
+  // trade in the biggest numbers (its page "Moje oferty"): an offer by the
+  // piece half sold, its gold and a stack back from another to collect, a bid
+  // overbid, and the lines of its history.
+  const herbOffer = (count, start, buyNow, { piece = null, by = marked, takings = 0 } = {}) =>
+    sql(
+      `INSERT INTO market_offers (seller_id, seller_user_id, seller_name, kind, good, count, start_price, buy_now, created_at, ends_at, piece_price, listed, takings)
+        SELECT id, user_id, name, 'herb', 'st-johns-wort', ${count}, ${start}, ${buyNow}, ${Date.now()}, ${Date.now() + 2 * 3600000}, ${piece}, ${piece === null ? 'NULL' : takings > 0 ? count * 2 : count}, ${takings} FROM characters WHERE name = '${by}'`,
+    );
+  herbOffer(98765, 98765, 98765, { piece: 1 });
+  herbOffer(123456, 987654, 987654, { piece: 8 });
+  herbOffer(98765, 87654321, 87654321);
+  herbOffer(98765, 12345678, 'NULL');
+  herbOffer(123456, 98764800, 98764800, { piece: 800, by: name, takings: 98764800 });
+  const ownOffer = `SELECT MAX(id) FROM market_offers WHERE seller_name = '${name}'`;
+  sql(`INSERT INTO market_parcels (character_id, offer_id, kind, count, reason, price, created_at) SELECT id, (${ownOffer}), 'gold', 97777152, 'sold', 98764800, ${Date.now()} FROM characters WHERE name = '${name}'`);
+  sql(`INSERT INTO market_parcels (character_id, offer_id, kind, good, count, reason, price, created_at) SELECT id, NULL, 'herb', 'st-johns-wort', 98765, 'returned', 0, ${Date.now()} FROM characters WHERE name = '${name}'`);
+  sql(`INSERT INTO market_bids (offer_id, character_id, amount, created_at) SELECT (SELECT MAX(id) FROM market_offers WHERE start_price = 987654321), id, 987654321, ${Date.now()} FROM characters WHERE name = '${name}'`);
+  sql(`UPDATE market_offers SET bid = 1087654321, bids = 12 WHERE start_price = 987654321 AND seller_name = '${marked}'`);
+  for (const [event, price, gold] of [['sold', 98764800, 97777152], ['lost', 1087654321, 987654321]]) {
+    sql(`INSERT INTO market_log (character_id, event, other_name, kind, good, count, price, gold, created_at) SELECT id, '${event}', '${marked}', 'herb', 'st-johns-wort', 98765, ${price}, ${gold}, ${Date.now()} FROM characters WHERE name = '${name}'`);
+  }
   // Its own page (companion-page.js, 1287 B) after the Kwatery, and on it
   // its amulet's slot: the amulet worn with its card, and the bag's two
   // others with the comparison and what each would change in its numbers.
@@ -965,10 +1097,10 @@ async function main() {
   TRANSLATED.add(page_);
   SHEETS[page_] = [
     { name: 'Amulet', tap: '[data-guide="companion-slot-amulet"]', ready: '.item-list:has(.wear-choice)', words: true },
-    { name: 'porównanie', tap: '#sheet .item-list > li:first-child .wear-choice > summary', ready: '.wear-choice[open] .preview-list', words: true },
+    { name: 'porównanie', tap: '#sheet .item-list > li:first-child .wear-choice > summary', ready: SIMPLE ? '.wear-choice[open] .simple-more' : '.wear-choice[open] .preview-list', words: true },
     // Its weapon's slot, with the way to the Zaklinaczka under the Kowadło
     // (1.12.2026), as on the character's own item card.
-    { name: 'Broń', anew: true, tap: '[data-guide="companion-slot-weapon"]', ready: '.compare a.link-button[href="#/osada/enchanter"]', words: true },
+    { name: 'Broń', anew: true, tap: '[data-guide="companion-slot-weapon"]', ready: '.compare a.way-row[href="#/osada/enchanter"]', words: true },
   ];
   // A sword at +10 with three of the Zaklinaczka's stars and big numbers, and
   // her relation at Zaufany, for her "Gwiazdki" (ascension, 1180 B–1184 A),
@@ -999,6 +1131,16 @@ async function main() {
     ],
   });
   sql(`INSERT INTO items (character_id, slot, data, created_at) SELECT id, NULL, '${longest}', 1 FROM characters WHERE name = '${name}'`);
+  // Two orders waiting in the character's queue, which stands (3197): a gem
+  // for an item of the longest name, and many hours of brewing.
+  for (const [kind, place, minutes, options] of [
+    ['jewels', 'system-lapidary', 240, { set: true, gem: 'diamond', item: 0, itemName: 'Gadożerczy Naszyjnik Najdłuższych Imion Świata Ponad Światami' }],
+    ['potions', 'system-workshop', 600, { recipe: 'greater-healing', count: 120, herbs: {}, ingredients: {} }],
+  ]) {
+    sql(
+      `INSERT INTO work_orders (character_id, worker, kind, region_id, minutes, span, seed, options, added_at) SELECT id, 0, '${kind}', '${place}', ${minutes}, ${minutes * 60000}, 'queue-${kind}', '${JSON.stringify(options)}', 1 FROM characters WHERE name = '${name}'`,
+    );
+  }
   const gems = { quartz: 123456, agate: 234567, amethyst: 345678, emerald: 456789, sapphire: 567890, ruby: 678901, diamond: 987654 };
   sql(`UPDATE characters SET minerals = '${JSON.stringify(gems)}', professions = json_set(COALESCE(professions, '{}'), '$.jewelcrafting', json('{"level":200,"xp":0}')) WHERE name = '${name}'`);
   // The bag's six tabs with big numbers (24.11.2026): the herbs in their
@@ -1011,8 +1153,9 @@ async function main() {
   sql(`UPDATE characters SET herbs = '${JSON.stringify(herbs)}', pantry = '${JSON.stringify(pantry)}' WHERE name = '${name}'`);
   // The Skrzynia Konta's Spiżarnia (#328, 13.12.2026): a dish and a fish in
   // the chest with big numbers, the fish one the character has too.
-  for (const [good, count] of [['zurek', 98765], ['roach', 1234567]]) {
-    sql(`INSERT INTO chest_goods (user_id, character_id, kind, good, count) SELECT user_id, id, 'pantry', '${good}', ${count} FROM characters WHERE name = '${name}'`);
+  // And materials there, beside those on the Stół rozbiórki (above).
+  for (const [kind, good, count] of [['pantry', 'zurek', 98765], ['pantry', 'roach', 1234567], ['material', 'material:common', 1234567], ['material', 'material:epic', 98765]]) {
+    sql(`INSERT INTO chest_goods (user_id, character_id, kind, good, count) SELECT user_id, id, '${kind}', '${good}', ${count} FROM characters WHERE name = '${name}'`);
   }
   const relations = { enchantress: 760, gamehost: 180, herbalist: 699, merchant: 1234567, innkeeper: 1399, headman: 30 };
   const setRelations = Object.entries(relations)
@@ -1148,6 +1291,12 @@ async function main() {
     if ((await api('POST', '/api/character', { name: otherName, classId: index === 0 ? 'cleric' : 'shadow', appearance: 'male' })) >= 400) throw new Error('Nie powstała postać do wyboru.');
   }
   sql(`UPDATE characters SET level = 146, class_level = 99 WHERE name = '${otherNames[0]}'`);
+  // The first of them has applied to the character's guild with the longest
+  // words there may be (guild-applications.js): the Sala Narad's list.
+  const guildOf = `(SELECT guild_id FROM guild_members WHERE character_id = (SELECT id FROM characters WHERE name = '${name}'))`;
+  const applied = 'Nieprzewidywalnie najgorliwszy obrońca Oblężenia, gram codziennie wieczorem i chętnie pomogę na Bestii oraz w Podboju.';
+  sql(`INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at) SELECT 'apply:' || ${guildOf}, user_id, id, name, level, class_id, '${applied}', ${Date.now()} FROM characters WHERE name = '${otherNames[0]}'`);
+  sql(`INSERT INTO guild_applications (guild_id, character_id, message_id, created_at) SELECT ${guildOf}, id, (SELECT MAX(id) FROM chat_messages), ${Date.now()} FROM characters WHERE name = '${otherNames[0]}'`);
   await first.close();
   const names = [name, ...otherNames, marked, ...mates, login, other, `Bractwo Żelaznych ${stamp}`, ...(hired?.name ? [hired.name] : [])];
 
@@ -1162,6 +1311,9 @@ async function main() {
       const found = await view.evaluate(audit, frame);
       const bad = found.filter((one) => one.kind !== 'cut');
       const cut = found.filter((one) => one.kind === 'cut');
+      // A number the page could not count (NaN) or a word it did not have.
+      const odd = await view.evaluate((where) => (document.querySelector(where)?.innerText ?? '').match(/.{0,30}(?:\bNaN\b|\bundefined\b|\[object |\bInfinity\b).{0,30}/g) ?? [], frame ?? 'main');
+      for (const text of odd) bad.push({ kind: 'zła wartość', where: frame ?? 'main', text });
       if (bad.length > 0) {
         problems += bad.length;
         console.log(`✖ ${size.name} ${screen}`);
@@ -1218,9 +1370,16 @@ async function main() {
     view.on('pageerror', (error) => errors.push(error.message));
     await view.goto(`${BASE}/${SCREENS[0]}`);
     await view.waitForTimeout(2500);
+    if (SIMPLE) {
+      const status = await view.evaluate(async () => (await fetch('/api/character/simple', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"on":true}' })).status);
+      if (status >= 400) throw new Error(`Tryb uproszczony się nie włączył (${status}).`);
+      await view.reload();
+      await view.waitForTimeout(1500);
+    }
     await settle(view);
-    // A step only for a phone's layout (`phone`) or a computer's (`desktop`).
-    const fits = (step) => typeof step === 'string' || ((!step.phone || size.mobile) && (!step.desktop || !size.mobile));
+    // A step only for a phone's layout (`phone`) or a computer's (`desktop`),
+    // or not for the simplified mode (`byHand`).
+    const fits = (step) => typeof step === 'string' || (!(SIMPLE && step.byHand) && (!step.phone || size.mobile) && (!step.desktop || !size.mobile));
     for (const screen of SCREENS) {
       await view.goto(`${BASE}/${screen}`);
       await view.waitForTimeout(1500);
@@ -1244,6 +1403,14 @@ async function main() {
         } else await button.evaluate((element) => element.click());
         await view.waitForTimeout(typeof tab === 'string' ? 500 : (tab.wait ?? 500));
         await check(`${screen} › ${named}`, null, TRANSLATED.has(screen));
+      }
+      if (SIMPLE) {
+        const more = await view.locator('main .simple-more:not([open]) > summary').count();
+        for (let left = more; left > 0; left -= 1) await view.locator('main .simple-more:not([open]) > summary').first().evaluate((element) => element.click());
+        if (more > 0) {
+          await view.waitForTimeout(400);
+          await check(`${screen} › szczegóły`, null, TRANSLATED.has(screen));
+        }
       }
       if (FOLDS[screen]) {
         // Each one opened leaves the selector, so always the first closed one;
@@ -1282,11 +1449,12 @@ async function main() {
             const button = view.locator(step.tap).first();
             await button.click({ timeout: 3000 }).catch(() => button.evaluate((element) => element.click()));
           } else await view.locator(step.tap).click({ timeout: 5000 });
-          await view.locator(`#sheet[open] ${step.ready}`).waitFor({ timeout: step.timeout ?? 5000 });
+          await view.locator(`${step.within ?? '#sheet[open]'} ${step.ready}`).first().waitFor({ timeout: step.timeout ?? 5000 });
           await view.waitForTimeout(500);
-          await check(trail.join(' › '), '#sheet', step.words);
+          // With no window over it the page is looked at whole.
+          await check(trail.join(' › '), step.within ? null : '#sheet', step.words);
         }
-        if (steps.length > 0) {
+        if (steps.length > 0 && !steps.at(-1).within) {
           trail.push('Zamknij');
           await view.locator('#sheet .sheet-close').click({ timeout: 5000 });
           await view.locator('#sheet').waitFor({ state: 'hidden', timeout: 5000 });
@@ -1299,6 +1467,32 @@ async function main() {
         await view.waitForTimeout(1500);
         await settle(view);
       }
+    }
+    // The points given anew before anything else (stat-points.js), where
+    // STATS_BY_HAND is on: the request over the whole screen and its sliders,
+    // as a character from before the change sees them.
+    const byHand = await view.evaluate(async () => Boolean((await (await fetch('/api/character')).json()).character?.giving));
+    if (byHand && !SIMPLE) {
+      const trail = ['punkty na nowo'];
+      try {
+        sql(`UPDATE characters SET points = '{"strength":100}' WHERE name = '${name}'`);
+        await view.goto(`${BASE}/#/walka`);
+        await view.reload();
+        await view.locator('#sheet[open].sheet--request .points-choice').first().waitFor({ timeout: 10000 });
+        await view.waitForTimeout(500);
+        await check(trail[0], '#sheet', true);
+        trail.push('suwaki');
+        await view.locator('.points-choice').nth(1).click({ timeout: 5000 });
+        await view.locator('.points-others > summary').click({ timeout: 5000 });
+        await view.waitForTimeout(800);
+        await check(trail.join(' › '), '#sheet', true);
+      } catch (error) {
+        problems += 1;
+        console.log(`✖ ${size.name} ${trail.join(' › ')}`);
+        console.log(`    start: ${error.message.split('\n')[0]}`);
+      }
+      // Its points wait again for the next size, as those of new levels do.
+      sql(`UPDATE characters SET points = '{"anew":{"points":{}}}' WHERE name = '${name}'`);
     }
     if (errors.length > 0) {
       problems += errors.length;

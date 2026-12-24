@@ -10,11 +10,16 @@
 // (CARDS) the last tab, "Karty", is the cards collected (card-collection.js
 // in the engine): the count and its bonus, then every land's cards, a card
 // not found yet as its creature's shadow. An item's sheet leads to its
-// pattern in the Warsztat or the Szlifiernia, or says when it opens. The
-// trophies (#343, trophies.js in the engine) hang by land as in the
+// pattern in the Warsztat or the Szlifiernia, or says when it opens.
+// [Bractwa]
+// The trophies (#343, trophies.js in the engine) hang by land as in the
 // Bestiariusz, each in the picture of its creature's old material.
+// [/Bractwa]
 
-import { herbSprite, itemSprite, materialSprite, mineralSprite, potionSprite, trophySprite } from '../art.js';
+import { herbSprite, itemSprite, materialSprite, mineralSprite, pantrySprite, potionSprite } from '../art.js';
+// [Bractwa]
+import { trophySprite } from '../art.js';
+// [/Bractwa]
 import { bestiaryReady, placeReady } from '../bestiary.js';
 import { cardFace } from '../cards.js';
 import { materialIcon } from '../craft-table.js';
@@ -66,10 +71,13 @@ const chestText = (chest) =>
 const COUNTS = {
   potions: (count) => countOf(count, 'miksturę', 'mikstury', 'mikstur'),
   herbs: (count) => countOf(count, 'zioło', 'zioła', 'ziół'),
+  pantry: (count) => countOf(count, 'towar', 'towary', 'towarów'),
   materials: (count) => countOf(count, 'materiał', 'materiały', 'materiałów'),
   parts: (count) => countOf(count, 'część', 'części', 'części'),
   minerals: (count) => countOf(count, 'minerał', 'minerały', 'minerałów'),
+  // [Bractwa]
   trophies: (count) => countOf(count, 'trofeum', 'trofea', 'trofeów'),
+  // [/Bractwa]
 };
 
 // The picture of an entry, by tab.
@@ -77,10 +85,13 @@ const ART = {
   items: (entry) => itemSprite({ base: entry.id }) ?? icon(entry.slotId, { size: 28 }),
   potions: (entry) => potionSprite(entry.id) ?? icon('flask', { size: 28 }),
   herbs: (entry) => herbSprite(entry.id) ?? icon('leaf', { size: 28 }),
+  pantry: (entry) => pantrySprite(entry.id) ?? icon('fish', { size: 28 }),
   materials: (entry) => materialIcon(entry.id, 28),
   parts: (entry) => materialSprite(entry.id) ?? icon('hammer', { size: 28 }),
   minerals: (entry) => mineralSprite(entry.id) ?? icon('ore', { size: 28 }),
+  // [Bractwa]
   trophies: (entry) => trophySprite(entry.id),
+  // [/Bractwa]
 };
 
 export function mountEncyclopedia(container, { params }) {
@@ -94,7 +105,7 @@ export function mountEncyclopedia(container, { params }) {
   // their own accounts did not count (the author, 10.12.2026: „Jak to
   // działa?”).
   const how = howItWorks(null, [
-    t('Encyklopedia zapisuje to, co Twoja postać zdobyła sama: na wyprawach, w walkach i w profesjach. Przedmiot zapisuje się, gdy postać ma go w plecaku, na sobie albo w Przechowalni, i zostaje zapisany na stałe. Tak samo zioła, mikstury, materiały, części i minerały.'),
+    t('Encyklopedia zapisuje to, co Twoja postać zdobyła sama: na wyprawach, w walkach i w profesjach. Przedmiot zapisuje się, gdy postać ma go w plecaku, na sobie albo w Przechowalni, i zostaje zapisany na stałe. Tak samo zioła, mikstury, ryby, plony, potrawy, materiały, części i minerały.'),
     t('Nie liczy się nic, co postać kupiła albo dostała od innych: z Wymiany, z Targowiska, od kupców ani ze Skrzyni Konta. Dotyczy to także rzeczy przekazanych między Twoimi postaciami albo kontami.'),
     t('Gdy rozbierzesz na Stole rozbiórki przedmiot z wymiany, on sam się nie zapisze, ale części z gotowego zlecenia stołu liczą się już jako Twoje.'),
   ]);
@@ -121,7 +132,11 @@ export function mountEncyclopedia(container, { params }) {
     return new Set(
       [
         ready(book.items.tiers.flatMap((tier) => tier.sets)) && 'items',
-        ...['potions', 'herbs', 'materials', 'parts', 'minerals', 'trophies'].filter((kind) => book[kind] && ready(book[kind].chests)),
+        // [Bractwa]
+        ...['potions', 'herbs', 'pantry', 'materials', 'parts', 'minerals', 'trophies'].filter((kind) => book[kind] && ready(book[kind].chests)),
+        // [Bractwa: else]
+        // ...['potions', 'herbs', 'pantry', 'materials', 'parts', 'minerals'].filter((kind) => book[kind] && ready(book[kind].chests)),
+        // [/Bractwa]
         bestiaryReady(state.character, state.content) > 0 && 'bestiary',
       ].filter(Boolean),
     );
@@ -129,10 +144,19 @@ export function mountEncyclopedia(container, { params }) {
 
   function renderTabs() {
     const ready = readyTabs();
-    // Eight tabs: three, three and two; nine, with the cards' and the
-    // trophies' (#343): three rows of three (styles.css).
+    // [Bractwa]
+    // Eight tabs: three, three and two; nine, with the Spiżarnia's (3048 A):
+    // three rows of three; ten, with the trophies' too (#343): two rows of
+    // three and one of four (styles.css).
+    // [Bractwa: else]
+    // // Eight tabs: three, three and two; nine, with the Spiżarnia's (3048 A):
+    // // three rows of three (styles.css).
+    // [/Bractwa]
     tabs.classList.toggle('encyclopedia-tabs--eight', book.tabs.length === 8);
     tabs.classList.toggle('encyclopedia-tabs--nine', book.tabs.length === 9);
+    // [Bractwa]
+    tabs.classList.toggle('encyclopedia-tabs--ten', book.tabs.length === 10);
+    // [/Bractwa]
     fill(
       tabs,
       book.tabs.map((each) =>
@@ -162,10 +186,13 @@ export function mountEncyclopedia(container, { params }) {
       items: itemsTab,
       potions: () => tieredTab('potions'),
       herbs: () => tieredTab('herbs'),
+      pantry: pantryTab,
       materials: () => flatTab('materials'),
       parts: () => flatTab('parts'),
       minerals: () => tieredTab('minerals', true),
+      // [Bractwa]
       trophies: trophiesTab,
+      // [/Bractwa]
       cards: cardsTab,
     };
     fill(body, (views[tab] ?? itemsTab)());
@@ -264,7 +291,11 @@ export function mountEncyclopedia(container, { params }) {
           h(
             'li',
             { class: 'encyclopedia-count' },
+            // [Bractwa]
             chestButton(entry, kind === 'trophies' ? t('Zdobądź {count}', { count: COUNTS[kind](entry.need) }) : t('Odkryj {count}', { count: COUNTS[kind](entry.need) })),
+            // [Bractwa: else]
+            // chestButton(entry, t('Odkryj {count}', { count: COUNTS[kind](entry.need) })),
+            // [/Bractwa]
             h('span', { class: 'muted', text: COUNTS[kind](entry.need) }),
           ),
         ),
@@ -368,6 +399,30 @@ export function mountEncyclopedia(container, { params }) {
     return [summary(part), countChests(kind, part.chests), h('ul', { class: 'bag-grid' }, part.entries.map((entry) => tile(kind, entry, entry.found ? rarityColor(entry.rarity) : null)))];
   }
 
+  // The Spiżarnia (3048 A): the fish, the crops and the dishes, each part
+  // folding under its name with how much of it is discovered, the first one
+  // unfolded at first.
+  function pantryTab() {
+    const part = book.pantry;
+    if (!part) return itemsTab();
+    return [
+      summary(part),
+      countChests('pantry', part.chests),
+      part.groups.map((group, index) =>
+        foldable(
+          `pantry:${group.id}`,
+          index === 0,
+          'encyclopedia-section',
+          [
+            h('h2', { class: 'section-title encyclopedia-tier', text: group.name }),
+            h('span', { class: 'encyclopedia-fold-count', text: `${group.entries.filter((entry) => entry.found).length} ${t('z {max}', { max: group.entries.length })}` }),
+          ],
+          h('ul', { class: 'bag-grid' }, group.entries.map((entry) => tile('pantry', entry, null))),
+        ),
+      ),
+    ];
+  }
+
   // The Bestiariusz of every land and its inner regions, as at the Walka.
   function bestiaryTab() {
     const met = new Set(state.character.met ?? []);
@@ -398,6 +453,7 @@ export function mountEncyclopedia(container, { params }) {
     });
   }
 
+  // [Bractwa]
   // The creatures' trophies (#343, trophies.js in the engine): how many
   // are won and how a trophy comes, the chests of the count, then every
   // land's trophies in the order of its Bestiariusz, each won one in its
@@ -427,6 +483,7 @@ export function mountEncyclopedia(container, { params }) {
     ];
   }
 
+  // [/Bractwa]
   // Talia Systemu's cards (cards.js, card-collection.js in the engine): the
   // count of different cards with the collection's bonus and the way to its
   // next threshold, then every land's cards with its count, each found one

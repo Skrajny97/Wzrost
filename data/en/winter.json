@@ -86,6 +86,23 @@
     "scroll": "Scroll",
     "decorationGot": "{name} will stand in your Camp and stay there for good.",
     "setGot": "The winter set is yours: the Hoarfrost frame, the Generous Feast background and the Snowstorm aura wait in the System Shop, ready to wear.",
+    "refunded": "You had already bought part of the set, so you get {points} back.",
+    "refundWaits": "You have already bought part of the set. Once you have opened all 24 windows, you will get {points} back.",
+    "refundTitle": "What did you buy earlier?",
+    "refundLead": "For all 24 windows of the calendar the winter set is yours for free. Mark what you bought earlier with System Points and we will give you the full price back. The game kept no record of purchases then, so we trust your word.",
+    "refundBack": "Refunded",
+    "refundSum": "Refund: {points}",
+    "refundTake": "Take the refund",
+    "refundNone": "Nothing was bought",
+    "refundNoMore": "Nothing else was bought",
+    "refundSure": "Take the refund?",
+    "refundSureText": "Bought earlier: {names}. You will get {points} back. You cannot change this answer later.",
+    "refundNoneText": "Then you get no refund. You cannot change this answer later.",
+    "refundConfirm": "Confirm",
+    "refundGot": "You get {points} back.",
+    "refundThanks": "Thank you for your answer.",
+    "refundClosed": "The answer is already saved.",
+    "refundUnknown": "There is no refund for this.",
     "closed": "The Generous Feast calendar is open from 1 to 24 December.",
     "alreadyTaken": "Today's window is already open. Come back tomorrow.",
     "changed": "The calendar changed in the meantime. Try again.",
@@ -254,6 +271,50 @@
       "alreadyTaken": "This character already has Santa's gift.",
       "changed": "Something changed in the meantime. Try again.",
       "film": "Film: Santa comes down the chimney with a gift"
+    }
+  },
+  "newyear": {
+    "wishes": {
+      "wealth": {
+        "name": "Wealth"
+      },
+      "strength": {
+        "name": "Strength"
+      },
+      "luck": {
+        "name": "Luck"
+      },
+      "wisdom": {
+        "name": "Wisdom"
+      }
+    },
+    "texts": {
+      "label": "New Year's Eve and New Year",
+      "title": "Sky of Wishes",
+      "toMidnight": "To midnight",
+      "toMidnightPoland": "To midnight in Poland",
+      "year": "New Year",
+      "lead": "Choose your New Year's wish",
+      "lit": "The fire of your wish has lit up the sky",
+      "count": "Fireworks in the sky: {count}",
+      "here": "Tap here",
+      "sky": "The sky over the Settlement. Tap to light a firework.",
+      "wishes": "Wish",
+      "gives": "For a firework",
+      "background": "portrait background",
+      "eveDay": "31 December",
+      "newDay": "1 January",
+      "dayLit": "lit",
+      "both": "Both days: an achievement with a title",
+      "show": "The midnight show",
+      "close": "Close",
+      "tab": "Sky of Wishes: your firework is waiting",
+      "tabLit": "Sky of Wishes",
+      "running": "Wish: {wish}",
+      "report": "The wish {wish}: {effects}.",
+      "closed": "The Sky of Wishes waits on 31 December and 1 January.",
+      "already": "Today's firework is already in the sky.",
+      "changed": "Something changed in the meantime. Try again."
     }
   }
 }

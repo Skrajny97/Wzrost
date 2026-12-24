@@ -77,12 +77,6 @@
           "minimum": 1,
           "description": "Ile razy w walce liczy się pancerz z afiksu „Pancerz” (1572, autor 8.12.2026: „Niech nie liczy się 3 razy mocniej z pozycji przedmiotu tylko zasady walk, żeby to nie było widoczne jako skalowanie w samym przedmiocie”). Karta przedmiotu pokazuje afiks bez tej wagi, a pancerz postaci (computeStats w src/engine/stats.js) liczy go z nią. Bez tego pola 1."
         },
-        "magicResistPerStat": {
-          "type": "object",
-          "description": "Odporność na magię za każdy punkt statystyki (1587, autor 9.12.2026: „Niech któraś statystyka (może Wola albo Mądrość bardziej) daje też odporność na magię tak jak daje Wytrzymałość Pancerz”): klucz to id statystyki z data/stats.json, wartość to odporność za punkt. Liczy się w walce postaci (playerCombatant w src/engine/combatant.js), zanim cecha Opoka i Rdzeń podniosą odporność o swoją część, a Parametry dodatkowe pokazują ją jako osobne źródło. Stwory jej nie mają. Bez tego pola nic.",
-          "propertyNames": { "enum": ["strength", "dexterity", "vitality", "endurance", "intellect", "wisdom", "perception", "will"] },
-          "additionalProperties": { "type": "number", "minimum": 0 }
-        },
         "dodgePerDexterity": {
           "type": "number",
           "minimum": 0,
@@ -115,6 +109,16 @@
         "critCap": {
           "type": "number",
           "minimum": 0
+        },
+        "critCurve": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cap", "slow"],
+          "properties": {
+            "cap": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+            "slow": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "description": "Szansa na krytyk postaci, towarzysza i echa (critChance w src/engine/formulas.js), od poziomów z balance.statRule: cap × R / (R + slow × K), żeby każdy punkt Percepcji coś dawał także ponad critCap. Stwory i początek gry idą po critCap."
         },
         "critMultiplier": {
           "type": "number",
@@ -224,6 +228,7 @@
           },
           "description": "Baza ciosu postaci z broni i ze statystyki głównej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”): (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy (data/classes.json), potem razy mnożnik ze statystyki jak dotąd. Część rośnie prosto od 0 na fromLevel do share na fullLevel. Bez tego klucza cała baza z broni."
         },
+        "summonThrough": { "type": "number", "minimum": 0, "maximum": 1, "description": "Gdy cios umiejętności zabije przywołańca, ta część siły, która mu została, leci dalej: w następnego przywołańca, a potem w przywołującego (1: cała reszta, 0: cios kończy się na przywołańcu). Zwykły cios zawsze kończy się na przywołańcu." },
         "soloShare": {
           "type": "object",
           "additionalProperties": false,
@@ -243,8 +248,7 @@
       "required": [
         "hpBase",
         "hpPerVitality",
-        "manaBase",
-        "manaPerWisdom"
+        "manaBase"
       ],
       "properties": {
         "hpBase": {
@@ -258,13 +262,23 @@
         "manaBase": {
           "type": "number",
           "minimum": 0
-        },
-        "manaPerWisdom": {
-          "type": "number",
-          "minimum": 0
         }
       },
-      "description": "HP i mana postaci: podstawa i przyrost z Witalności i Mądrości. Przyrost za poziom klasy podaje każda klasa (perClassLevel w classes.json)."
+      "description": "HP i mana postaci: podstawa (hpBase, manaBase); hpPerVitality mają stwory. Ile daje postaci punkt Witalności i Mądrości, mówi tabela klasy (statGives w classes.json), a poziom klasy: perClassLevel."
+    },
+    "statRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pointsPerLevel", "fullLevel", "levelHp", "evolutionHp", "companionLevelHp"],
+      "properties": {
+        "$comment": { "type": "string" },
+        "pointsPerLevel": { "type": "integer", "minimum": 1, "description": "Punkty do rozdania za poziom postaci, tyle samo dla każdego." },
+        "fullLevel": { "type": "integer", "minimum": 2, "description": "Poziom, od którego własna szybkość klasy (ownSpeed) i mana za poziom (levelMana) działają w całości; rosną prosto od zera na 1. poziomie." },
+        "levelHp": { "type": "number", "minimum": 0, "description": "HP za każdy poziom postaci, każdej klasie tyle samo, razy evolutionHp stopnia ewolucji i hp formy (evolutions.json)." },
+        "evolutionHp": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 1 } }, "description": "Ile razy więcej HP daje poziom po pierwszej, drugiej, trzeciej, czwartej i piątej ewolucji niż przed nimi, tak samo u każdej klasy: zaraz po ewolucji i przy ostatnim poziomie klasy przed następną, a między nimi rośnie równo z poziomem klasy." },
+        "companionLevelHp": { "type": "object", "description": "Jaką część HP za sam poziom postaci dostaje towarzysz każdej klasy (nie ma profesji ani Rdzenia).", "additionalProperties": false, "required": ["warrior", "archer", "mage", "cleric", "shadow"], "properties": { "warrior": { "type": "number", "minimum": 0, "maximum": 1 }, "archer": { "type": "number", "minimum": 0, "maximum": 1 }, "mage": { "type": "number", "minimum": 0, "maximum": 1 }, "cleric": { "type": "number", "minimum": 0, "maximum": 1 }, "shadow": { "type": "number", "minimum": 0, "maximum": 1 } } }
+      },
+      "description": "Wspólne zasady statystyk (src/engine/formulas.js, src/engine/stat-gives.js; DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.69, 23.12.2026)”). Co i ile daje punkt, mówi tabela każdej klasy (statGives w classes.json)."
     },
     "skills": {
       "type": "object",
@@ -1057,6 +1071,7 @@
       "additionalProperties": false,
       "required": [
         "salvageBase",
+        "luckyParts",
         "salvageLevelStep",
         "minutesFactor",
         "queueLimit",
@@ -1064,6 +1079,11 @@
       ],
       "properties": {
         "$comment": { "type": "string" },
+        "luckyParts": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Przedmiot z Warsztatu, który wyszedł rzadszy, niż go zamówiono, albo podniósł go kowal: 1 część jego rzadkości za tyle części, które na niego poszły, a reszta to szansa na jeszcze jedną."
+        },
         "salvageBase": {
           "type": "integer",
           "minimum": 1,
@@ -1610,10 +1630,20 @@
     },
     "companions": {
       "type": "object",
-      "description": "Towarzysze z Kwater w walce (src/engine/companions.js); ich werbunek, cechy i relacja są w settlement.json.",
+      "description": "Towarzysze z Kwater w walce i po zwolnieniu (src/engine/companions.js); ich werbunek, cechy i relacja są w settlement.json.",
       "additionalProperties": false,
-      "required": ["classLevelCurve"],
+      "required": ["classLevelCurve", "recall"],
       "properties": {
+        "recall": {
+          "type": "object",
+          "description": "Zwolnionego towarzysza można w Kwaterach zawołać z powrotem za darmo, z tą samą relacją, do końca dnia, który przypada days dni po zwolnieniu, a czeka tam najwyżej most ostatnich (23.12.2026: gracz wziął dawne „Odpraw” za wysłanie na wyprawę).",
+          "additionalProperties": false,
+          "required": ["days", "most"],
+          "properties": {
+            "days": { "type": "integer", "minimum": 1 },
+            "most": { "type": "integer", "minimum": 1 }
+          }
+        },
         "classLevelCurve": {
           "type": "array",
           "description": "O ile mocniej biją i ile więcej HP mają towarzysze postaci według jej poziomu klasy (autor 19.11.2026: „trzeba też w obliczu zmian wzmocnić towarzyszy jakoś, bo po zmianach - bez drużyny ciezko bedzie walczyć” i „to wypadaloby też wzmocnić towarzyszy od 100ego”). Punkty [poziom klasy, mnożnik] rosnąco po poziomie klasy, między punktami liniowo, przed pierwszym ×1, za ostatnim jak w ostatnim; pusta lista to ×1. Mnożnik dotyczy ciosów (broni) i maks. HP towarzysza, każdego z osobna. Liczy się poziom klasy postaci, której towarzysz walczy, jak przy stworach (na wyprawie z chwili wyruszenia). Działa wszędzie, gdzie walczą towarzysze: wyprawy i ich zdarzenia, Labirynt, Portale, Wieża Drużyn, Sala prób i szacowanie zagrożenia; karta towarzysza w Kwaterach i w Karczmie pokazuje HP z nim. Liczby z symulacji (tools/difficulty-sim.mjs): postać z dwoma towarzyszami ma radzić sobie mniej więcej jak Drużyna trzech graczy tego samego poziomu, nie łatwiej.",
@@ -1687,12 +1717,10 @@
     },
     "sideStats": {
       "type": "object",
-      "description": "Poboczne statystyki (src/engine/side-stats.js; 1218 B i D, autor zaznaczył na stronie ocen oba warianty naraz, 20.11.2026): Siła albo Intelekt, którymi broń klasy lub formy nie bije. Poboczna Siła daje strengthHp maks. HP za punkt we wszystkich walkach i więcej zasobów z wypraw, poboczny Intelekt intellectResist odporności na magię za punkt (#193, 9.12.2026: tyle, ile średnio dawała odporność na każdy żywioł liczona 8 razy) i więcej doświadczenia profesji. Obie premie poza walką: step za każde pełne per punktów, najwyżej cap.",
+      "description": "Poboczne statystyki poza walką (src/engine/side-stats.js; 1218 D, 20.11.2026): Siła albo Intelekt, którymi broń klasy lub formy nie bije. Za każde pełne per punktów o step więcej: Siła zasobów z wypraw, a Intelekt doświadczenia profesji, najwyżej cap. Co dają w walce, mówi tabela klasy (statGives w classes.json).",
       "additionalProperties": false,
-      "required": ["strengthHp", "intellectResist", "per", "step", "cap"],
+      "required": ["per", "step", "cap"],
       "properties": {
-        "strengthHp": { "type": "number", "minimum": 0 },
-        "intellectResist": { "type": "number", "minimum": 0 },
         "per": { "type": "integer", "minimum": 1 },
         "step": { "type": "number", "minimum": 0 },
         "cap": { "type": "number", "minimum": 0, "maximum": 1 }

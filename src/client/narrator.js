@@ -81,6 +81,8 @@ const skillsHere = (hash, read) => onSkills(hash) && skillsTour(hash, read);
 // where the skills are chosen and the main bar with the Profesje tab is
 // hidden. It leads to the Profesje tab and goes through it.
 const onProfessions = (hash) => hash === '#/profesje';
+// Whether the character has worked in a profession, or works now.
+const workedOnce = () => Boolean(state.character.professions?.queue) && (state.character.professions.list.some((one) => one.level > 1 || one.xp > 0) || Object.hasOwn(state.character.activity ?? {}, 'profession'));
 const onCharacter = (hash) => hash.startsWith('#/postac');
 const professionsDue = (hash, read) =>
   Boolean(state.character.professions) && !onReport(hash) && !onCharacter(hash) && !skillsWaiting(read) && !read.has('professions-ending');
@@ -211,6 +213,8 @@ const settlementHere = (hash, read) => onSettlement(hash) && settlementTour(hash
 const placesDue = (read) => Boolean(state.character.settlementOpen) && read.has('settlement-ending') && noChapterWaits(read);
 // A place's screen, also at one of its tabs (the Karczma's, settlement.js).
 const onPlace = (placeId) => (hash, read) => (hash === `#/osada/${placeId}` || hash.startsWith(`#/osada/${placeId}/`)) && placesDue(read);
+// The Targowisko's lines point at its four squares, so they wait for its start.
+const onMarketStart = (hash, read) => hash === '#/osada/market' && placesDue(read);
 const onQuarters = (hash, read) =>
   hash === '#/oboz/quarters' && placesDue(read) && (state.character.camp.buildings.find((building) => building.id === 'quarters')?.level ?? 0) > 0;
 
@@ -267,8 +271,9 @@ const towersTrip = (hash, read) => (onCombatHome(hash) && towersTour(hash, read)
 // when no other chapter waits. Not on the character's screens either. It
 // leads to the Profesje tab, from where the narrator itself opens the
 // Systemowa Kopalnia and points at the digging, then opens the Systemowa
-// Szlifiernia, points at its jewellery and at its Oprawianie tab, and ends
-// there.
+// Szlifiernia, points at its jewellery and at its Oprawianie tab, names the
+// other three professions of that level (3054 A) and ends there. A character
+// that heard the ending before has the whole chapter behind it.
 const onMine = (hash) => hash === '#/profesje/gornictwo';
 const onLapidary = (hash) => hash === '#/profesje/jubilerstwo';
 const towersWaiting = (read) => isUnlocked('towers') && !read.has('towers-ending');
@@ -353,6 +358,9 @@ const noChapterWaits = (read) => chaptersDone(read) && !quickHuntsWaiting(read);
 const quietDue = (read) => read.has('ending') && noChapterWaits(read);
 // Szczodre Gody's winter quests run (the character has their period).
 const winterRuns = () => Boolean(state.character?.quests?.winter);
+// The Niebo życzeń's day now: New Year's Eve ("eve") or New Year's Day
+// ("day"), as the server gives it with the character.
+const newYearRuns = (day) => Boolean(state.character?.newyear?.on) && state.character.newyear.eve === (day === 'eve');
 const winterQuestDone = () => Boolean(state.character?.quests?.winter?.quests?.some((quest) => quest.done));
 
 // The Gildia (646, and the author's lines of 6.11.2026), for a member: its
@@ -563,6 +571,9 @@ const BEATS = {
   'professions-intro': { place: mark('professions-intro'), unfold: true, when: professionsHere },
   'professions-list': { place: mark('professions-list'), when: professionsHere },
   'professions-ending': { when: professionsHere },
+  // Orders one after another (3144 A, 22.12.2026), on a line of its own once
+  // the character has worked: at who works on the tab (work-queue.js).
+  'professions-queue': { place: mark('professions-queue'), whole: true, when: (hash, read) => onProfessions(hash) && workedOnce() && quietDue(read) },
   // The Społeczność chapter, after the Profesje.
   'community-welcome': { when: communityDue },
   'community-lead': {
@@ -606,10 +617,10 @@ const BEATS = {
   'settlement-herbalist-buy': { place: mark('herbalist-buy'), when: onPlace('herbalist') },
   'settlement-herbalist-sell': { place: mark('herbalist-tab-sell'), when: onPlace('herbalist') },
   'settlement-herbalist-relation': { place: mark('resident-card'), when: onPlace('herbalist') },
-  'settlement-market-offers': { place: mark('market-tab-offers'), when: onPlace('market') },
-  'settlement-market-mine': { place: mark('market-tab-mine'), when: onPlace('market') },
-  'settlement-market-residents': { place: mark('market-tab-residents'), when: onPlace('market') },
-  'settlement-market-company': { place: mark('market-intro'), when: onPlace('market') },
+  'settlement-market-offers': { place: mark('market-door-buy'), when: onMarketStart },
+  'settlement-market-mine': { place: mark('market-door-mine'), when: onMarketStart },
+  'settlement-market-residents': { place: mark('market-door-merchants'), when: onMarketStart },
+  'settlement-market-company': { place: mark('market-how'), when: onMarketStart },
   // The Kuźnia, the Garbarnia and the Stajnia (the author: "Zrób też
   // Samouczki analogiczne do reszty lokacji w Osadzie").
   // Both scrolls, the Zwój ochronny and the Zwój utrwalenia, in one ring.
@@ -654,6 +665,7 @@ const BEATS = {
   'mining-dig': { place: mark('mining-form'), go: mineTrip, when: (hash, read) => onMine(hash) && miningTour(hash, read) },
   'mining-jewels': { place: mark('jewel-patterns'), go: lapidaryTrip, when: atLapidary },
   'mining-setting': { place: mark('jewel-tab-set'), go: lapidaryTrip, when: atLapidary },
+  'mining-more': { go: lapidaryTrip, when: atLapidary },
   'mining-ending': { go: lapidaryTrip, when: atLapidary },
   // The Portale chapter, after all the others (738).
   'portals-welcome': { when: portalsDue },
@@ -707,7 +719,10 @@ const BEATS = {
   // the Wymiana.
   'guild-requests': { place: mark('guild-requests'), whole: true, when: guildTab('requests') },
   'guild-exchange': { place: mark('guild-exchange'), whole: true, when: guildTab('exchange') },
-  'guild-expedition': { place: mark('guild-expedition-route'), when: guildTab('expedition') },
+  'guild-expedition': { place: mark('guild-expedition-route'), when: (hash, read) => !state.content.guildGate && guildTab('expedition')(hash, read) },
+  // The same place in a week of the Brama's bosses (guild-gate.js): the
+  // days' tiles, whose words are the author's (3057, 22.12.2026).
+  'guild-gate': { place: mark('guild-gate-week'), whole: true, when: (hash, read) => Boolean(state.content.guildGate) && guildTab('expedition')(hash, read) },
   // The Warownia (647), on the first visit of the camp once it stands.
   'fortress-welcome': { when: (hash, read) => hash === '#/oboz' && Boolean(state.character.camp?.cornerstone?.fortress?.stands) && quietDue(read) },
   // The places of 6.11.2026, each a part of its own. The Drużyna: the
@@ -730,6 +745,10 @@ const BEATS = {
   'winter-quests': { when: (hash, read) => winterRuns() && !onReport(hash) && quietDue(read) },
   'winter-first-quest': { when: (hash, read) => read.has('winter-quests') && winterQuestDone() && !onReport(hash) && quietDue(read) },
   'winter-eve': { when: (hash, read) => read.has('winter-quests') && winterLastDay() && !onReport(hash) && quietDue(read) },
+  // The Niebo życzeń (newyear.js, 3094): on New Year's Eve before its window
+  // opens, and at the first moment of the new year with nothing else open.
+  'newyear-eve': { when: (hash, read) => newYearRuns('eve') && !onReport(hash) && quietDue(read) },
+  'newyear-midnight': { when: (hash, read) => newYearRuns('day') && !onReport(hash) && quietDue(read) },
 };
 
 let place = '#/walka';
@@ -961,7 +980,7 @@ export function narrate(hash = place) {
 // the line just passed, which must not show again (its parchment would
 // unroll a second time). They go with the character.
 const passedHere = new Set();
-// The pointer passed with "Dalej" just now, for the next line's `go`.
+// The card or the pointer passed with "Dalej" just now, for the next line's `go`.
 let justPassed = null;
 const readNow = () => new Set([...state.character.tutorial, ...passedHere]);
 
@@ -1277,6 +1296,9 @@ async function next() {
     return;
   }
   closeCard();
+  // For the next line's `go`, as after a pointer (quickHuntTrip): from any
+  // screen, the Encyklopedia the introduction ends on among them.
+  justPassed = current.line.id;
   narrate();
 }
 

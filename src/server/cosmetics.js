@@ -19,8 +19,9 @@ import { characterView, loadPlayer, lookOfRow, requirePlayer } from './character
 import { content } from './content.js';
 import { settlementOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
+import { loweredGood } from './friday-sale.js';
 import { limitedGood } from './limited-goods.js';
-import { winterQuestsKey } from './winter.js';
+import { winterBought, winterQuestsKey } from './winter.js';
 
 const STATUS = { invalid_cosmetic: 400, invalid_kind: 400, invalid_form: 400, invalid_space: 400, invalid_pets: 400, not_owned: 403, chest_locked: 403 };
 
@@ -63,22 +64,27 @@ const refuse = (block) => new ApiError(STATUS[block.code] ?? 409, block.code, bl
 // `spent` Punkty Systemu taken, never below none: a second tap, or a
 // change in between, finds the version moved and changes nothing. The
 // points won in the game go first, the bought ones last (payments.js in the
-// engine, spentFrom): the bought ones never outnumber the rest.
-async function save(context, session, row, next, spent = 0) {
+// engine, spentFrom): the bought ones never outnumber the rest. `winter`: the
+// character's calendar of Szczodre Gody with the price of a piece of the
+// winter set just bought (winterBought), or null to leave it as it is.
+async function save(context, session, row, next, spent = 0, winter = null) {
   const db = context.env.DB;
   const result = await db
     .prepare(
-      `UPDATE characters SET system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?)), cosmetics = ?, version = version + 1
+      `UPDATE characters SET system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?)), cosmetics = ?${winter ? ', winter = ?' : ''}, version = version + 1
        WHERE id = ? AND version = ? AND system_points >= ?`,
     )
-    .bind(spent, spent, JSON.stringify(next), row.id, row.version, spent)
+    .bind(spent, spent, JSON.stringify(next), ...(winter ? [winter] : []), row.id, row.version, spent)
     .run();
   if (result.meta.changes !== 1) throw characterChanged();
   return loadPlayer(db, session.userId);
 }
 
-// POST /api/cosmetics/buy { id }: the cosmetic for its Punkty Systemu, once;
-// a mount's look only for a character with a mount from the Stajnia.
+// POST /api/cosmetics/buy { id, price }: the cosmetic for its Punkty Systemu,
+// once; a mount's look only for a character with a mount from the Stajnia.
+// The price is the server's at this moment. `price` is the one the player
+// agreed to on the page: where it has gone up since (a Friday's discount is
+// over at midnight), nothing is bought and the answer tells the new one.
 export async function buyCosmetic(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
@@ -88,13 +94,15 @@ export async function buyCosmetic(context) {
   // A season's cosmetic only in its season: the winter one in December, as the winter camp.
   const season = winterQuestsKey(context.now) ? 'winter' : null;
   // The winter set and an item with days of its own only while on sale, at
-  // that sale's price.
-  const sale = limitedGood(body.id, context.now);
+  // that sale's price; a standing one cheaper today at its lowered price.
+  const sale = limitedGood(body.id, context.now) ?? loweredGood(body.id, context.now);
   const block = cosmeticBlock(body.id, stored, { systemPoints: row.system_points, mount, classId: row.class_id, season, sale }, content());
-  if (block) throw refuse(block);
   const item = content().cosmeticsById[body.id];
-  const price = sale?.price ?? item.price;
-  const after = await save(context, session, row, { ...stored, owned: [...stored.owned, item.id] }, price);
+  const price = sale?.price ?? item?.price;
+  const dearer = Number.isInteger(body.price) && price > body.price;
+  if (block && !(dearer && block.code === 'not_enough_points')) throw refuse(block);
+  if (dearer) throw new ApiError(409, 'dearer', `Obniżka już się skończyła. Teraz ten przedmiot kosztuje ${price} PS.`);
+  const after = await save(context, session, row, { ...stored, owned: [...stored.owned, item.id] }, price, winterBought(row, item.id, price, context.now));
   return json({ bought: { id: item.id, name: item.name, price }, character: characterView(after, context.now) });
 }
 

@@ -31,6 +31,25 @@ describe('health', () => {
     assert.equal(data.registration, true);
     assert.ok(data.time >= before - 1000 && data.time <= Date.now() + 1000);
     assert.equal(headers.get('Cache-Control'), 'no-store');
+    assert.ok(!('wait' in data) && !('address' in data));
+  });
+
+  test('tells the check after a deployment how far the database is and whether it sees the caller\'s address', async () => {
+    const ask = async (headers) => (await server.fetch('/api/health', { headers })).json();
+    const { wait } = await ask({ 'X-Ask': '3' });
+    assert.ok(Number.isInteger(wait) && wait >= 0);
+    for (const none of ['0', '-5', 'x', '']) assert.ok(!('wait' in (await ask({ 'X-Ask': none }))), none);
+    const seen = (said, own) => ask({ 'X-Address': said, 'CF-Connecting-IP': own }).then(({ address }) => address);
+    assert.deepEqual([await seen('203.0.113.7', '203.0.113.7'), await seen('203.0.113.7', '203.0.113.8')], [true, false]);
+  });
+});
+
+describe('the game content', () => {
+  test('a page that names its version and language keeps it until the next version', async () => {
+    const kept = async (query) => (await call('GET', `/api/content${query}`)).headers.get('Cache-Control');
+    assert.equal(await kept('?v=dev&lang=pl'), 'private, max-age=31536000, immutable');
+    // Without them, of another version, or in a language the answer is not in: asked for each time.
+    for (const other of ['', '?v=dev', '?lang=pl', '?v=0.8.1&lang=pl', '?v=dev&lang=en']) assert.equal(await kept(other), 'no-store', other);
   });
 });
 
@@ -491,8 +510,8 @@ describe('static files', () => {
 
   // The documents for players and Google Play (0.2.3), in both languages,
   // with the game's contact address and links to each other.
-  test('serves the privacy policy, the terms and the account deletion page', async () => {
-    const pages = { prywatnosc: 'privacy', regulamin: 'terms', 'usun-konto': 'delete-account', zakupy: 'purchases' };
+  test('serves the privacy policy, the terms, the account deletion page and help', async () => {
+    const pages = { prywatnosc: 'privacy', regulamin: 'terms', 'usun-konto': 'delete-account', zakupy: 'purchases', pomoc: 'support' };
     for (const [polish, english] of Object.entries(pages)) {
       for (const [path, lang, other] of [[polish, 'pl', english], [english, 'en', polish]]) {
         const response = await server.fetch(`/${path}`);

@@ -82,11 +82,26 @@ const startRow = (activity, startedAt) =>
     h('p', {}, t('Wyruszasz z obozu.'), h('small', { text: t('Cel: {area}, {time}.', { area: activity.areaName, time: formatMinutes(activity.minutes) }) })),
   );
 
+// The last of the news in a few words, for the condensed screen: { art,
+// title, note }, or null before the first.
+export function lastNews(news) {
+  const item = news?.items.at(-1);
+  if (!item) return null;
+  if (item.kind !== 'fight') return { art: findArt(item), title: item.text, note: null };
+  const result = item.won === true ? t('Wygrana.') : item.won === false ? t('Przegrana.') : t('Odwrót.');
+  return {
+    art: monsterSprite(item.foes[0]?.monsterId) ?? icon('sword', { size: 26 }),
+    title: t('Walka {number} z {count}: {foes}.', { number: item.number, count: item.of, foes: foesText(item.foes) }),
+    note: item.end ? result : `${result} ${t('Zostało {hp}% HP.', { hp: item.hp })}`,
+  };
+}
+
 // The card of the exploration on its way (`activity`, the character's), and
 // its `tick`, for the screen's every second. `onFaint`: called once the
 // news tell a faint, after which the exploration can no longer be called
-// back (hunts.js: cancelHunt).
-export function newsCard(activity, { onFaint } = {}) {
+// back (hunts.js: cancelHunt). `onShow` hears every answer shown, and `list`
+// is the list alone, for the condensed screen (explore-compact.js).
+export function newsCard(activity, { onFaint, onShow } = {}) {
   const key = keyOf(activity);
   const list = h('ol', { class: 'hunt-news-list' });
   const element = h(
@@ -101,6 +116,7 @@ export function newsCard(activity, { onFaint } = {}) {
     if (!news) return;
     const items = [...news.items].reverse().map((item) => (item.kind === 'fight' ? fightRow(item) : findRow(item)));
     fill(list, ...(news.next ? [nextRow(news.next)] : []), ...items, startRow(activity, news.startedAt));
+    onShow?.(news);
     if (onFaint && news.items.some((item) => item.end === 'fainted')) onFaint();
   }
 
@@ -126,6 +142,7 @@ export function newsCard(activity, { onFaint } = {}) {
 
   return {
     element,
+    list,
     tick(now) {
       const last = mine();
       if (!last || last.asking) return;

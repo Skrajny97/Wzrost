@@ -61,7 +61,8 @@
 
       <!-- How the return from Google went (app.js). -->
       <p class="form-error" id="google-note" role="alert" hidden></p>
-      <!-- Shown when the server has a Google client (/api/health). -->
+      <!-- Shown when the server has a Google client (/api/health). In the
+           iPhone app Apple's button comes above it (native-sign-in.js). -->
       <div class="google-block" id="google-block" hidden>
         <a class="google-button" href="/api/auth/google/start">
           <img class="google-logo" src="/google-g.svg" alt="" width="20" height="20">
@@ -92,7 +93,7 @@
         <p class="form-error" role="alert" hidden></p>
         <button type="submit" class="button button--system" data-busy-label="Łączenie…" data-i18n>Zaloguj się</button>
         <!-- A link to the account's e-mail sets a new password (password.js, 838 A). -->
-        <button type="button" class="link-button forgot-password" id="forgot-password" data-i18n>Nie pamiętam hasła</button>
+        <button type="button" class="quiet-button forgot-password" id="forgot-password" data-i18n>Nie pamiętam hasła</button>
       </form>
 
       <form id="register-form" class="form" novalidate hidden>

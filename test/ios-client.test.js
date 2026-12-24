@@ -1,0 +1,139 @@
+// The page's code as the iPhone app has it (tools/ios-client.mjs): without a
+// module that is off in the game, whole without it, and the browser's as it
+// was. What the names below look for comes from the module's own data too, so
+// a new part of it has to stand between the marks as well.
+
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import settlement from '../data/settlement.json' with { type: 'json' };
+import { clientManifest } from '../tools/client-manifest.mjs';
+import { MODULES, iosClient, namedBy, without } from '../tools/ios-client.mjs';
+import { varsOf } from '../tools/legal-pages.mjs';
+
+const CLIENT = fileURLToPath(new URL('../src/client', import.meta.url));
+const OFF = { BROTHERHOODS: '' };
+const app = iosClient('1.2.3 (abc)', OFF);
+const read = (path) => readFileSync(join(CLIENT, path), 'utf8');
+
+// The Bractwa module's names: its screens, files, addresses, styles and
+// server's words, and from its data the glade, its places, the masters and
+// the contracts. The four Bractwa's reputation at the Osada (Akceptacja
+// Bractw) is in the game for everyone and stays.
+const { glade, masters, contracts } = settlement.brotherhoodsModule;
+const NAMES = [
+  ...[/brotherhoodsGlade|brotherhoodsWaiting|brotherhoodPlaceArt|gladeGround|gladeOn|worldOn|mountGrounds|mountWorld\b/, /screens\/brotherhoods|merchant-contracts|brotherhood-tale/, /brotherhoods-|\bcontracts-|\btale-/, /api\/brotherhoods|#\\?\/(bractwa|swiat)\b|'bractwa'|Świat'/, /trophySprite|\btrophies\b|trophiesTab|danger-trophy|creature's trophy|'trofea'|trofeum zdobyte/, /Teren\w* Bractw|Kr[ąę]g\w* Bractw|Ksi[ęą]g\w* Bractw|[Mm]odu[łl]\w* Bractw|Bractwa module|Kontrakt\w* Kupców|Łowisk|quarry\.name|report\.quarry/],
+  ...[glade.name, ...glade.places.flatMap(({ id, name }) => [name, /-/.test(id) && id]), ...masters.flatMap(({ id, name }) => [id, name]), ...contracts.map(({ name }) => name)].filter(Boolean).map((name) => new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))),
+];
+const named = (text) => text.split('\n').flatMap((line, at) => NAMES.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
+
+describe('without the Bractwa module', () => {
+  test('nothing of it is in the app’s code, nor its pictures and sounds in the app’s list', () => {
+    assert.deepEqual([...app.files].flatMap(([path, text]) => named(text).map((name) => `${path}:${name}`)), []);
+    const paths = [...Object.keys(app.manifest.code), ...Object.keys(app.manifest.media)];
+    assert.deepEqual(paths.filter((path) => /brotherhood|merchant-contracts|\bworld-(settlement|brotherhoods)/.test(path) && !path.endsWith('/settlement-brotherhoods.mp3') || masters.some(({ id }) => path.includes(id))), []);
+    // They are looked for well: the browser's files have them all.
+    const there = ['/app.js', '/layout.js', '/art.js', '/styles.css', '/screens/brotherhoods.js', '/screens/settlement.js', '/screens/report.js', '/screens/combat.js', '/screens/encyclopedia.js'].map(read).join('\n');
+    for (const name of [...NAMES.slice(0, 6), /wiesna/]) assert.match(there, name);
+  });
+
+  test('what is left is whole: every script it names is there, with the names it takes, and none of the module’s stays behind', () => {
+    const exported = new Map();
+    for (const [path, text] of app.files) {
+      if (!path.endsWith('.js')) continue;
+      const names = new Set([...text.matchAll(/^export (?:async )?(?:const|let|function\*?|class) ([\w$]+)/gm)].map(([, name]) => name));
+      for (const [, list] of text.matchAll(/^export \{([^}]*)\}/gm)) for (const one of list.split(',')) if (one.trim()) names.add(one.trim().split(/\s+as\s+/).at(-1));
+      exported.set(path, names);
+    }
+    for (const [path, text] of app.files) {
+      if (!path.endsWith('.js')) continue;
+      for (const name of namedBy(path, text)) assert.ok(app.files.has(name), `${path} asks for ${name}`);
+      for (const [, list, from] of text.matchAll(/^import \{([^}]*)\} from '([^']+)'/gm)) {
+        const [target] = namedBy(path, `import {} from '${from}'`);
+        for (const one of list.split(',').map((each) => each.trim().split(/\s+as\s+/)[0]).filter(Boolean)) assert.ok(exported.get(target)?.has(one), `${path} takes ${one} from ${from}`);
+      }
+      // What came with an import cut away is used nowhere.
+      const gone = [...read(path).matchAll(/^import \{([^}]*)\} from/gm)].flatMap(([, list]) => list.split(',').map((each) => each.trim().split(/\s+as\s+/).at(-1))).filter(Boolean);
+      const kept = new Set([...text.matchAll(/^import \{([^}]*)\} from/gm)].flatMap(([, list]) => list.split(',').map((each) => each.trim().split(/\s+as\s+/).at(-1))));
+      for (const name of gone) if (!kept.has(name)) assert.ok(!new RegExp(`\\b${name}\\b`).test(text), `${path} still uses ${name}`);
+      if (text !== read(path)) execFileSync(process.execPath, ['--check', '--input-type=module', '-'], { input: text, stdio: ['pipe', 'pipe', 'inherit'] });
+    }
+    const css = app.files.get('/styles.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/"[^"]*"/g, '');
+    assert.equal(css.split('{').length, css.split('}').length);
+  });
+
+  test('its list names what it holds: the files changed by their own sums, the others by the browser’s', () => {
+    const browser = clientManifest(CLIENT, '1.2.3 (abc)');
+    const changed = [];
+    for (const [path, sum] of Object.entries(app.manifest.code)) {
+      const text = app.files.get(path);
+      if (text !== undefined) assert.equal(sum, createHash('sha256').update(text).digest('hex'), path);
+      if (sum !== browser.code[path]) changed.push(path);
+    }
+    assert.deepEqual(changed, [...app.files.keys()].filter((path) => /^\s*(\/\/|\/\*) \[Bractwa\]/m.test(read(path))));
+    assert.ok(changed.length >= 8 && changed.includes('/app.js') && changed.includes('/styles.css'));
+    assert.deepEqual([app.manifest.version, app.manifest.minAppBuild], [browser.version, browser.minAppBuild]);
+    // The browser's list knows nothing of the app's folder.
+    assert.ok(Object.keys(browser.code).every((path) => !path.startsWith('/ios/')));
+    assert.ok('/screens/brotherhoods.js' in browser.code);
+  });
+});
+
+test('with the module on, the app has the browser’s code whole, but for the marks', () => {
+  const on = iosClient('1', { BROTHERHOODS: 'on' });
+  assert.equal(on.files.get('/screens/brotherhoods.js'), read('/screens/brotherhoods.js'));
+  assert.equal(on.files.get('/app.js'), read('/app.js'));
+  assert.ok('/art/brotherhoods/circle.png' in on.manifest.media);
+  // Off in the game: when that changes, the app gets it with the players.
+  assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), ['Bractwa']);
+});
+
+test('a page that starts its joined files starts the sources one by one in the app, without those files', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'ios-client-'));
+  try {
+    for (const inside of ['screens', 'joined']) mkdirSync(join(folder, inside));
+    const page = (style, src, version = '', watch = '') => `<html lang="pl"${version}>\n  ${watch}<link rel="stylesheet" href="${style}">\n<script type="module" src="${src}"></script>`;
+    const joined = page('/joined/styles-1a.css', '/joined/app-2b.js', ' data-page-version="1.2.3 (abc)"', '<script async src="/start.js"></script>\n  ');
+    const written = { 'index.html': joined, 'joined/app-2b.js': 'brotherhoodsGlade', 'joined/styles-1a.css': '', 'start.js': '', 'styles.css': '', 'app.js': "import { a } from './screens/a.js';\n// [Bractwa]\nimport { b } from './screens/b.js';\n// [/Bractwa]\n", 'screens/a.js': 'export const a = 1;\n', 'screens/b.js': 'export const b = 1;\n', 'logo.png': 'x' };
+    for (const [name, text] of Object.entries(written)) writeFileSync(join(folder, name), text);
+    const { manifest, files } = iosClient('1', OFF, folder);
+    assert.equal(files.get('/index.html'), page('/styles.css', '/app.js'));
+    assert.deepEqual(Object.keys(manifest.code).sort(), ['/app.js', '/index.html', '/logo.png', '/screens/a.js', '/styles.css']);
+    // One that is asked for and not there stops the deployment.
+    rmSync(join(folder, 'screens/a.js'));
+    assert.throws(() => iosClient('1', OFF, folder), /\/screens\/a\.js/);
+  } finally {
+    rmSync(folder, { recursive: true });
+  }
+});
+
+test('the marks: what is between them goes, „else” comes in its place, and a mark astray stops it all', () => {
+  const text = ['a', '  // [M]', '  b', '  // [M: else]', '  // c // d', '  // [/M]', '/* [M] */', '.e {}', '/* [/M] */', '// [Other]', 'f'].join('\n');
+  assert.equal(without('M', text), ['a', '  c // d', '// [Other]', 'f'].join('\n'));
+  assert.equal(without('N', text), text);
+  for (const wrong of ['// [M]\na', '// [/M]', '// [M]\n// [M]\n// [/M]', '// [M: else]', '// [M]\n// [M: else]\ncode();\n// [/M]']) assert.throws(() => without('M', wrong), /\[\/?M\]/, wrong);
+});
+
+describe('the app’s package', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'ios-bundle-'));
+  after(() => rmSync(folder, { recursive: true }));
+
+  test('tools/ios-bundle.mjs packs that code and no other, with the pictures of the first days', () => {
+    const said = execFileSync(process.execPath, [fileURLToPath(new URL('../tools/ios-bundle.mjs', import.meta.url)), folder], { encoding: 'utf8', env: { ...process.env, APP_VERSION: '1.2.3 (abc)' } });
+    assert.match(said, /Pliki strony w aplikacji: kod \d/);
+    const files = readdirSync(folder, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name).slice(folder.length));
+    const manifest = JSON.parse(readFileSync(join(folder, 'client-manifest.json'), 'utf8'));
+    assert.deepEqual(manifest.code, iosClient('1.2.3 (abc)', varsOf()).manifest.code);
+    const media = files.filter((path) => /^\/(art|audio|video)\//.test(path));
+    assert.deepEqual(files.filter((path) => !media.includes(path)).sort(), [...Object.keys(manifest.code), '/client-manifest.json'].sort());
+    assert.ok(media.length > 500 && media.every((path) => path in manifest.media));
+    for (const [path, sum] of Object.entries(manifest.code)) assert.equal(createHash('sha256').update(readFileSync(join(folder, path))).digest('hex'), sum, path);
+    assert.deepEqual(files.filter((path) => /\.(js|css|html|json)$/.test(path)).flatMap((path) => named(readFileSync(join(folder, path), 'utf8')).map((name) => `${path}:${name}`)), []);
+  });
+});

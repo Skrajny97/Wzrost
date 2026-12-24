@@ -8,8 +8,9 @@
 // effects for every player, the same every year. The week is the ISO week
 // number of the date on the clock of quests.timeZone (Polish time), so a
 // week starts at the midnight between Sunday and Monday, as the narrator's
-// weekly quests count them (quests.js); an ISO week 53 takes week 52's
-// entry. An effect is a share in percent of one kind (negative for a
+// weekly quests count them (quests.js); the ISO week 53, which only longer
+// years have (2026, 2032), has an entry of its own (the author, 22.12.2026:
+// „Powtarzają się dwa tygodnie z rzędu?”). An effect is a share in percent of one kind (negative for a
 // malus), and each kind works in one place:
 //   xp, gold      the XP and gold of fights: simulateHunt (explorations, a
 //                 Drużyna's trips too), resolveEvent (an event's fight),
@@ -29,6 +30,8 @@
 //   profession-xp a profession's XP from work (workProfession);
 //   herbs         the herbs gathered (gatherHerbs);
 //   minerals      what the Kopalnia digs (mineMinerals);
+//   fish, crops   the fish caught (fishCatch) and the crops grown
+//                 (harvest), 3050 A;
 //   camp          what the camp's production buildings give as their stores
 //                 are collected (collect in camp.js);
 //   rest          how fast HP comes back while resting (weekRest);
@@ -55,7 +58,7 @@ import { decimalText } from './text.js';
 const DAY = 86400000;
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
-/** @typedef {{ kind: string, value: number, stat?: string, omen?: string, patron?: string }} WeekEffect An effect of a week (data/weeks.json), or of an Andrzejki omen kept with it (`omen`, andrzejki.js), or of the guild's patron from the Kącina (`patron`, guild-shrine.js, 1201 A). */
+/** @typedef {{ kind: string, value: number, stat?: string, omen?: string, wish?: string, patron?: string }} WeekEffect An effect of a week (data/weeks.json), or of an Andrzejki omen kept with it (`omen`, andrzejki.js), or of a New Year's wish (`wish`, newyear.js), or of the guild's patron from the Kącina (`patron`, guild-shrine.js, 1201 A). */
 /** @typedef {{ number?: number, effects?: WeekEffect[] } & Record<string, any>} Week A week as an activity keeps it ({ number, effects }). */
 /** @typedef {{ timeZone: string, startsAt: number, endsAt: number, isoYear: number, iso: number }} Span */
 
@@ -102,7 +105,7 @@ function weekSpan(ms, timeZone) {
 }
 
 // The week at `now`: its ISO number (`iso`, of `isoYear`), the number of
-// its entry (52 for an ISO week 53), its start and end, and `week`, what an
+// its entry (the same), its start and end, and `week`, what an
 // activity keeps of it: { number, effects }, or null without the data.
 /**
  * @param {number} now
@@ -111,7 +114,7 @@ function weekSpan(ms, timeZone) {
  */
 export function weekAt(now, content) {
   const span = weekSpan(now, content.quests.timeZone);
-  const number = Math.min(span.iso, 52);
+  const number = span.iso;
   const entry = content.weeksByNumber?.[number] ?? null;
   return { iso: span.iso, isoYear: span.isoYear, number, startsAt: span.startsAt, endsAt: span.endsAt, week: entry && { number, effects: entry.effects } };
 }
@@ -276,7 +279,7 @@ const CHANGED = {
  * @returns {string | null}
  */
 export function weekLine(hunt, content) {
-  const changed = effectsOf(hunt.week).filter((effect) => !effect.omen && !effect.patron && CHANGED[effect.kind]?.(hunt));
+  const changed = effectsOf(hunt.week).filter((effect) => !effect.omen && !effect.wish && !effect.patron && CHANGED[effect.kind]?.(hunt));
   const name = content.weeksByNumber?.[hunt.week?.number]?.name;
   if (changed.length === 0 || !name) return null;
   return content.weeks.texts.report.replace('{week}', name).replace('{effects}', weekEffectsText(changed, content, true));
@@ -301,7 +304,25 @@ export function omenLines(hunt, content) {
     const name = rules.omens.find((/** @type {{ id: string }} */ omen) => omen.id === id)?.name ?? id;
     return rules.texts.report.replace('{omen}', name).replace('{effects}', weekEffectsText(changed.filter((effect) => effect.omen === id), content, true));
   });
-  return [...omens, ...patronLines(hunt, content)];
+  return [...omens, ...wishLines(hunt, content), ...patronLines(hunt, content)];
+}
+
+// The System's lines of a report on the New Year's wishes the hunt kept
+// (the effects of `hunt.week` marked with their wish, newyear.js) that
+// changed its result ("Życzenie Siła: +10% XP z walk.").
+/**
+ * @param {Record<string, any>} hunt
+ * @param {Content} content
+ * @returns {string[]}
+ */
+export function wishLines(hunt, content) {
+  const rules = content.winter?.newyear;
+  if (!rules) return [];
+  const changed = effectsOf(hunt.week).filter((effect) => effect.wish && CHANGED[effect.kind]?.(hunt));
+  return [...new Set(changed.map((effect) => effect.wish))].map((id) => {
+    const name = rules.wishes.find((/** @type {{ id: string }} */ wish) => wish.id === id)?.name ?? id;
+    return rules.texts.report.replace('{wish}', name).replace('{effects}', weekEffectsText(changed.filter((effect) => effect.wish === id), content, true));
+  });
 }
 
 // The System's line of a report on the guild's patron the hunt kept (the
@@ -340,7 +361,8 @@ export function weekView(now, content) {
     next.push({ number: week.number, iso: week.iso, startsAt: week.startsAt, endsAt: week.endsAt });
     from = week.endsAt;
   }
-  return { number: at.number, iso: at.iso, startsAt: at.startsAt, endsAt: at.endsAt, next };
+  // How many weeks the year has: 28 December is always in its last one.
+  return { number: at.number, iso: at.iso, startsAt: at.startsAt, endsAt: at.endsAt, next, year: isoWeek(at.isoYear, 12, 28).iso };
 }
 
 // The weeks for the page (src/server/content.js): the words of the line and

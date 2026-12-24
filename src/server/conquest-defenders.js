@@ -52,7 +52,7 @@ export async function keepCardHp(db, defenders) {
   for (let at = 0; at < missing.length; at += READ) {
     const some = missing.slice(at, at + READ);
     const ids = [...new Set(some.map((one) => one.character_id))];
-    const { results: rows } = await db.prepare(`SELECT * FROM characters WHERE id IN (${ids.map(() => '?').join(', ')})`).bind(...ids).all();
+    const { results: rows } = await db.prepare(`SELECT * FROM characters WHERE id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(ids)).all();
     if (rows.length === 0) continue;
     const fighters = await fightersOf(db, rows);
     const statements = [];

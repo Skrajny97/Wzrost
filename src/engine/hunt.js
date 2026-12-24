@@ -52,7 +52,7 @@ import { bannerLine } from './guild-lands.js';
 import { partyTripXpShare } from './parties.js';
 import { gearKey } from './gear.js';
 import { sideStats } from './side-stats.js';
-import { computeStats } from './stats.js';
+import { computeStats, pointSources } from './stats.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Character A character, as the engine takes it. */
@@ -827,7 +827,8 @@ export function encounterCombatants(encounter, content, { growth = 1, strength =
     // A wanted creature of the Osada's posters (wanted.js) has its own name.
     const baseName = member.name ?? content.monstersById[member.monsterId].name;
     const name = counts[member.monsterId] > 1 ? `${baseName} ${seen[member.monsterId]}` : baseName;
-    return monsterCombatant({ ...member, id: `e${index}`, name, groupFactor, growth, strength, classLevel, players }, content);
+    const unit = monsterCombatant({ ...member, id: `e${index}`, name, groupFactor, growth, strength, classLevel, players }, content);
+    return member.wanted ? { ...unit, wanted: true } : unit;
   });
 }
 
@@ -910,10 +911,10 @@ function settingOut(one, week, area, id, content) {
 // creatures leave, and of the players' stats in the fights; on a Drużyna's
 // trip every member's is the same, as they set out at once. `cards`:
 // Talia Systemu's cards (cards.js), where the game has
-// it on (the server's CARDS): { maxed: the creatures whose card the
-// character has at its top level, owned: those whose card it has at all,
-// xp and gold: the collection's shares more of the XP and gold
-// (card-collection.js, cardExplorationBonus; 884 A) }; each creature beaten
+// it on (the server's CARDS): what the character has, as the sources weigh
+// it (cardHave: owned, maxed, back, complete), and xp and gold, the
+// collection's shares more of the XP and gold (card-collection.js,
+// cardExplorationBonus; 884 A); each creature beaten
 // may leave its card (874 A), and each fight won, but the wanted's, may give
 // a card of a creature of a land lower than the place's (902 B), one the
 // character has not got first; all drawn from a seed of their own, so the
@@ -930,13 +931,15 @@ function settingOut(one, week, area, id, content) {
 // with it (quarryEncounter), none with an elite, a champion or a wanted
 // target, and each one is marked `quarry`, so its trophy comes for sure
 // once it is beaten (fightsBeaten in trophies.js); null on any other
-// exploration.
+// exploration. `brief`: only what the exploration brought and how it ended,
+// without its fights' events, texts and cards for the playback, for the many
+// samples of „Co przyniesie wyprawa” (hunt-yield.js); all else the same.
 /**
  * @param {Record<string, any>} options
  * @param {Content} content
  */
 export function simulateHunt(
-  { character, equipped, hp, name, areaId, minutes, seed, lootSeed = null, roster = null, self = null, first = false, quarry = null, avoidRare = false, seekRare = false, rumor = 1, rareMore = 0, materialsMore = 0, goldMore = 0, tracked = [], unknown = [], met = null, potions = {}, healBelow, buffs = {}, speed = null, trophies = {}, companions = [], partners = [], blessing = null, scouted = null, wanted = null, seat = null, banner = 0, sign = 0, hard = false, week = null, cards = null, meal = null },
+  { character, equipped, hp, name, areaId, minutes, seed, lootSeed = null, roster = null, self = null, first = false, quarry = null, avoidRare = false, seekRare = false, rumor = 1, rareMore = 0, materialsMore = 0, goldMore = 0, tracked = [], unknown = [], met = null, potions = {}, healBelow, buffs = {}, speed = null, trophies = {}, companions = [], partners = [], blessing = null, scouted = null, wanted = null, seat = null, banner = 0, sign = 0, hard = false, week = null, cards = null, meal = null, brief = false },
   content,
 ) {
   // A Drużyna's trip (src/server/trips.js) gives `roster`, its players in
@@ -1289,7 +1292,7 @@ export function simulateHunt(
     const ally = players[fighters.indexOf(me)];
     const fighting = mates.filter((mate) => !mate.out);
     const allies = [...players, ...fighting.map((mate) => ({ ...mate.unit, hp: mate.hp }))];
-    const fight = simulateFight({ allies, enemies, rng, content, record: true, trait: area.trait });
+    const fight = simulateFight({ allies, enemies, rng, content, record: !brief, trait: area.trait });
     const hpBefore = me.hp;
     // The character's mana as the fight began (full, or what it brought,
     // never more than its most, as combat.js starts it).
@@ -1338,9 +1341,11 @@ export function simulateHunt(
       // Talia Systemu's cards the creatures left, with `cards` only.
       ...(cardRng && { cards: /** @type {string[]} */ ([]) }),
       recovered: 0,
-      allies: allies.map((unit) => combatantView(unit, enemies[0].level, content)),
-      enemiesView: enemies.map((/** @type {Record<string, any>} */ enemy) => combatantView(enemy, ally.level, content)),
-      events: fight.events,
+      ...(!brief && {
+        allies: allies.map((unit) => combatantView(unit, enemies[0].level, content)),
+        enemiesView: enemies.map((/** @type {Record<string, any>} */ enemy) => combatantView(enemy, ally.level, content)),
+        events: fight.events,
+      }),
     };
     fights.push(summary);
 
@@ -1376,7 +1381,7 @@ export function simulateHunt(
         summary.materials = addCounts(summary.materials, materialDrops(enemy.monsterId, enemy.level, weight, lootRng, content, null, seat?.materials ?? 0));
         // A card of the creature (874 A), not of the wanted's target nor
         // twice of one creature in an exploration.
-        const card = cardRng && !meeting ? cardDrop(enemy.monsterId, cardRng, { maxed: [...cards.maxed ?? [], ...cardsFound], more: fed.cards }, content) : null;
+        const card = cardRng && !meeting ? cardDrop(enemy.monsterId, cardRng, { maxed: cards.maxed, back: cards.back, complete: cards.complete, found: cardsFound, more: fed.cards }, content) : null;
         if (card === PACK) {
           summary.packs = (summary.packs ?? 0) + 1;
           packsFound += 1;
@@ -1387,8 +1392,9 @@ export function simulateHunt(
       }
       // And once for the fight, but the wanted's, a card of a creature of a
       // lower land (902 B): one the character has not got first, none at its
-      // top level, none it found on this exploration.
-      const lower = cardRng && !meeting ? cardFrom(lowerCards, cardRng, { chance: content.cards.drops.lower * (1 + fed.cards), owned: cards.owned ?? [], maxed: cards.maxed ?? [], found: cardsFound }, content) : null;
+      // top level before the collection is complete (pickCard), none it found
+      // on this exploration.
+      const lower = cardRng && !meeting ? cardFrom(lowerCards, cardRng, { chance: content.cards.drops.lower * (1 + fed.cards), owned: cards.owned, maxed: cards.maxed, back: cards.back, complete: cards.complete, found: cardsFound }, content) : null;
       if (lower === PACK) {
         summary.packs = (summary.packs ?? 0) + 1;
         packsFound += 1;
@@ -1689,7 +1695,8 @@ export function levelUpMessages(character, { level, classLevel = character.class
   const classLevels = classLevel - character.classLevel;
   if (levels <= 0 && classLevels <= 0) return [];
   const { texts } = content;
-  const perLevel = content.statIds.length;
+  // The points the levels give (pointSources in stats.js).
+  const earned = { before: pointSources(character, content), now: pointSources({ ...character, level, classLevel }, content) };
   const time = content.balance.timePoints;
   const unlockLevel = content.unlocksById.stats.level;
   // Skill Points come with each class level from the one the skills open at,
@@ -1700,15 +1707,21 @@ export function levelUpMessages(character, { level, classLevel = character.class
   const messages = [];
   if (levels > 0) messages.push(say(texts, 'levelUp', 0, { level }));
   if (classLevels > 0) messages.push(say(texts, 'classLevelUp', 0, { className: classNameOf(character, content), level: classLevel }));
-  messages.push(
-    // In the simplified mode they go out by the class at once (`simple`,
+  // Where the class's levels give no points, they give its main stats by
+  // themselves (computeStats).
+  if (classLevels > 0 && earned.now.class === 0) {
+    const [before, after] = [character.classLevel, classLevel].map((at) => computeStats({ ...character, classLevel: at }, [], content).sources);
+    const grown = content.statIds.filter((/** @type {string} */ stat) => after[stat].class > before[stat].class).map((/** @type {string} */ stat) => `${content.statsById[stat].name} +${after[stat].class - before[stat].class}`);
+    if (grown.length > 0) messages.push(say(texts, 'classStatsGained', 0, { stats: grown.join(', ') }));
+  }
+  const points = earned.now.total - earned.before.total;
+  if (points > 0) {
+    // In the simplified mode they go out by the class at once, and with
+    // „Rozdawaj punkty automatycznie” (`simple` and `autoPoints`,
     // engineCharacter on the server; 1692 B).
-    say(texts, level < unlockLevel ? 'statPointsWaiting' : character.simple ? 'statPointsAuto' : 'statPointsGained', 0, {
-      points: perLevel * levels + Math.floor(perLevel / 4) * classLevels,
-      unlockLevel,
-    }),
-    say(texts, 'timePointsGained', 0, { time: time.perLevel * levels + time.perClassLevel * classLevels }),
-  );
+    messages.push(say(texts, level < unlockLevel ? 'statPointsWaiting' : character.simple || character.autoPoints ? 'statPointsAuto' : 'statPointsGained', 0, { points, unlockLevel }));
+  }
+  messages.push(say(texts, 'timePointsGained', 0, { time: time.perLevel * levels + time.perClassLevel * classLevels }));
   if (skillGain > 0) messages.push(say(texts, 'skillPoints', 0, { points: skillGain }));
   if (heal) messages.push(say(texts, character.appearance === 'female' ? 'levelHealFemale' : 'levelHeal', 0, {}));
   for (let at = character.level + 1; at <= level; at++) messages.push(...unlockMessages(at, content));

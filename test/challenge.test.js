@@ -69,8 +69,10 @@ describe('the challenge in the engine', () => {
 
   test('less HP back after each won fight, and less rest on a long exploration, from the challenge\'s level', () => {
     const warrior = (level) => playerCombatant({ character: newCharacter('warrior', { level, classLevel: level }), equipped: [], name: 'Mira' }, content);
-    close(warrior(from - 1).recovery, content.balance.hunt.recoveryAfterFight);
-    close(warrior(from).recovery, challenge.recoveryAfterFight);
+    // (A Wojownik's few points of Mądrość at the start add a hair to it.)
+    const about = (value, wanted) => assert.ok(value >= wanted && value < wanted + 0.01, `${value} vs ${wanted}`);
+    about(warrior(from - 1).recovery, content.balance.hunt.recoveryAfterFight);
+    about(warrior(from).recovery, challenge.recoveryAfterFight);
     // The cleric's own recovery stays on top of it.
     const cleric = playerCombatant({ character: newCharacter('cleric', { level: from, classLevel: from }), equipped: [], name: 'Lea' }, content);
     assert.ok(cleric.recovery > challenge.recoveryAfterFight);
@@ -109,17 +111,20 @@ describe('the challenge in the engine', () => {
   });
 
   test('the threat estimate counts the Trudna wyprawa\'s stronger creatures', () => {
-    const { character, equipped } = typicalCharacter('mage', 30, content);
-    const input = { character, equipped, hp: 99999, areaId: 'mossy-boulders' };
-    const plain = faintChances(input, content);
-    const hard = faintChances({ ...input, hard: true }, content);
-    // On the shortest exploration: from an hour on a typical Mag faints
-    // there all but surely either way, so the two hours' chances differ
-    // only by the rounding of numbers (1218: a point of HP from a side Siła
-    // turned it).
-    assert.ok(plain[1] < 0.9, String(plain[1]));
-    assert.ok(hard[1] > plain[1] + 0.1, `${hard[1]} vs ${plain[1]}`);
-    assert.ok(hard[60] > plain[60] - 1e-9, `${hard[60]} vs ${plain[60]}`);
+    // With the elites avoided: this Mag falls to the elite, met for sure
+    // since 22.12.2026, on either exploration.
+    // On an hour, at the highest level at which the plain exploration is not
+    // sure to end in a faint and the Trudna is clearly worse (it was the
+    // 30th, on the shortest exploration, until 24.12.2026; it moves with the
+    // strength of the characters and creatures).
+    const chancesAt = (level) => {
+      const { character, equipped } = typicalCharacter('mage', level, content);
+      const input = { character, equipped, hp: 99999, areaId: 'mossy-boulders', avoidRare: true };
+      return { plain: faintChances(input, content)[60], hard: faintChances({ ...input, hard: true }, content)[60] };
+    };
+    const levels = [44, 42, 40, 38, 36, 34, 32, 30, 28, 26, 24, 22, 20].map(chancesAt);
+    assert.ok(levels.some(({ plain, hard }) => plain < 0.9 && hard > plain + 0.1), JSON.stringify(levels));
+    for (const { plain, hard } of levels) assert.ok(hard > plain - 0.03, `${hard} vs ${plain}`);
   });
 });
 
@@ -154,8 +159,10 @@ describe('the Piekielna wyprawa in the engine', () => {
   });
 
   test('the threat estimate counts its creatures, stronger than the Trudna\'s', () => {
-    const { character, equipped } = typicalCharacter('warrior', 40, content);
-    const input = { character, equipped, hp: 99999, areaId: 'mossy-boulders' };
+    // At level 32 (40 until 22.12.2026): with the new statistics neither
+    // fells a character of level 40 there.
+    const { character, equipped } = typicalCharacter('warrior', 32, content);
+    const input = { character, equipped, hp: 99999, areaId: 'mossy-boulders', avoidRare: true };
     const hard = faintChances({ ...input, hard: true }, content);
     const hellish = faintChances({ ...input, hard: 'hell' }, content);
     assert.ok(hellish[60] > hard[60], `${hellish[60]} vs ${hard[60]}`);

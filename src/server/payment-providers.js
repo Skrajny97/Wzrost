@@ -40,6 +40,7 @@
 // gateway. Without that secret it believes no news at all, so PAYMENTS set
 // to "test" by mistake credits nobody.
 
+import { appStoreGateway } from './app-store.js';
 import { toHex } from './encoding.js';
 import { googlePlayGateway } from './google-play.js';
 import { ApiError, json, readBody } from './http.js';
@@ -536,7 +537,8 @@ export const stripeGateway = {
 
 // "google-play": Google Play Billing in the app from the Sklep Play (867 A;
 // google-play.js), the one the game sells through in the app.
-const GATEWAYS = { test: testGateway, autopay: autopayGateway, 'google-play': googlePlayGateway, stripe: stripeGateway };
+// "app-store": Apple, in the iPhone app only (app-store.js).
+const GATEWAYS = { test: testGateway, autopay: autopayGateway, 'google-play': googlePlayGateway, stripe: stripeGateway, 'app-store': appStoreGateway };
 
 // The gateway of `name` where this deployment has what it needs, or null.
 export const providerFor = (name, env = {}) => {

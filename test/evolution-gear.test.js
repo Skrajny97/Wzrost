@@ -16,6 +16,7 @@ import {
   canUse,
   computeStats,
   createRng,
+  firstBase,
   gearKey,
   gearLists,
   gearWearers,
@@ -25,6 +26,7 @@ import {
   randomItem,
   regearItem,
   statBlend,
+  statDamageOf,
   statDamagePerPoint,
   statDamageShare,
   upgradedItem,
@@ -124,15 +126,19 @@ describe('Ewolucje, które zmieniają broń (988)', () => {
     // The speed from Intelekt, as a Cień's from its Zręczność.
     assert.ok(unit.speed > 1.5, String(unit.speed));
     // The kostur hits by weaponDamage of its blow base, its upgrade in it:
-    // half from the kostur's numbers and half from its Intelekt, its
-    // Zręczność in it (balance.combat.statDamage, 28.11.2026).
+    // a part from the kostur's numbers and a part from its Intelekt, its
+    // Zręczność in it (balance.combat.statDamage, 28.11.2026), a point of
+    // which gives this form's part more than a Cień's (`statDamage`).
     // Since 2.12.2026 its own blows are weaker and its summons stronger
     // (the author: „jej siła ma z nich wynikać”): 0.48 of a Mag's, 0.8 before.
     const held = upgradedItem(equipped.find((item) => item.slot === 'weapon'), content);
-    assert.equal(necromancer.weaponDamage, 0.48);
-    const base = statBlend((held.damage.min + held.damage.max) / 2, totals.intellect, statDamagePerPoint(150, content.classesById.shadow.statDamage), statDamageShare(150, content.balance));
-    assert.ok(base > 0.8 && base < 1.25, String(base));
-    assert.deepEqual([unit.weapon.min, unit.weapon.max], [Math.round(held.damage.min * 0.48 * base), Math.round(held.damage.max * 0.48 * base)]);
+    const share = necromancer.weaponDamage;
+    assert.equal(share, 0.48);
+    const base = statBlend((held.damage.min + held.damage.max) / 2, totals.intellect, statDamagePerPoint(150, content.classesById.shadow.statDamage) * statDamageOf(gearKey('shadow', 'necromancer', content), content), statDamageShare(150, content.balance));
+    // Below its kostur's own numbers since 22.12.2026, when its critical
+    // blows got stronger instead (balance.statRule).
+    assert.ok(base > 0.6 && base < 1.25, String(base));
+    assert.deepEqual([unit.weapon.min, unit.weapon.max], [Math.round(held.damage.min * share * base), Math.round(held.damage.max * share * base)]);
   });
 });
 
@@ -287,4 +293,18 @@ describe('Zwój Niepamięci (989)', () => {
     const free = await call('POST', '/api/character/points/reset', { cookie });
     assert.deepEqual([free.status, free.data.character.oblivionScrolls], [200, 1]);
   });
+});
+
+// The author, 22.12.2026, on the Targowisko: „najlepiej Tier I danej klasy”.
+test('each class, and a form that takes another class’s gear, has its Tier I item for every slot', () => {
+  const slots = content.slots.filter((slot) => !slot.locked).map((slot) => slot.id);
+  const of = (key) => Object.fromEntries(slots.map((slot) => [slot, firstBase(slot, key, content)]));
+  const jewels = { hands: 'gloves', feet: 'boots', amulet: 'amulet', ring: 'ring', talisman: 'talisman' };
+  assert.deepEqual(of('warrior'), { head: 'helmet', chest: 'chainmail', weapon: 'sword', offhand: 'shield', ...jewels });
+  assert.deepEqual(of('archer'), { head: 'hood', chest: 'tunic', weapon: 'bow', offhand: 'quiver', ...jewels });
+  assert.deepEqual(of('mage'), { head: 'hood', chest: 'robe', weapon: 'staff', offhand: 'focus', ...jewels });
+  assert.deepEqual(of('cleric'), { head: 'cowl', chest: 'surplice', weapon: 'aspergillum', offhand: 'shield', ...jewels });
+  assert.deepEqual(of('shadow'), { head: 'hood', chest: 'tunic', weapon: 'dagger', offhand: 'misericorde', ...jewels });
+  assert.deepEqual([of('shadow:necromancer').weapon, of('shadow:necromancer').offhand], ['staff', 'focus']);
+  for (const key of ['warrior', 'archer', 'mage', 'cleric', 'shadow']) for (const base of Object.values(of(key))) assert.equal(content.basesById[base].classLevel ?? 1, 1, base);
 });

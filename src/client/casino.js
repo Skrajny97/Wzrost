@@ -33,7 +33,9 @@ import { monsterSprite, resourceArt, salonArt } from './art.js';
 import { h, icon } from './dom.js';
 import { formatDecimal, formatNumber, formatShort } from './format.js';
 import { language, t } from './i18n.js';
+import { adultLine, askAdult } from './adult.js';
 import { motionOn } from './motion.js';
+import { inIosApp } from './native-app.js';
 import { openProfile } from './profile.js';
 import { playSound } from './sound.js';
 import { call, serverNow, state } from './state.js';
@@ -240,11 +242,19 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
   const opened = new Set();
   // Whether today's players are unfolded, kept while the panel redraws.
   let playersOpen = false;
+  let askedAdult = false;
 
   // The Salon as an answer brings it; the stake chosen stays while it is
-  // still one of the day's.
+  // still one of the day's. In the iPhone app it may have the Karty alone
+  // (src/server/parlour.js).
   function take(answer) {
     casino = answer.casino;
+    // The iPhone app asks for 18 once, at the first entry (adult.js).
+    if (casino.adult === 'ask' && !askedAdult) {
+      askedAdult = true;
+      askAdult().then((adult) => adult && !gone && load());
+    }
+    if (!casino.wheel) return;
     if (!casino.wheel.stakes.includes(stake)) stake = casino.wheel.stake;
     if (!casino.lottery.multipliers.some((one) => one.multiplier === multiplier)) multiplier = casino.lottery.multipliers[0].multiplier;
     // The Jednoręki bandyta as the character left it (#441); a stake it may
@@ -303,12 +313,12 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
   function board() {
     const { lottery, wheel, bandit, texts } = casino;
     const doors = [
-      { id: 'lottery', art: 'casino-lottery', name: lottery.name, hash: `${BOARD}/lottery` },
-      { id: 'wheel', art: 'casino-wheel', name: wheel.name, hash: `${BOARD}/wheel`, dot: wheel.left > 0 && wheel.free ? texts.wheelFree : null },
+      lottery && { id: 'lottery', art: 'casino-lottery', name: lottery.name, hash: `${BOARD}/lottery` },
+      wheel && { id: 'wheel', art: 'casino-wheel', name: wheel.name, hash: `${BOARD}/wheel`, dot: wheel.left > 0 && wheel.free ? texts.wheelFree : null },
       casino.cards && { id: 'cards', art: 'casino-cards', name: t('Karty'), hash: CARDS_BOARD },
-      { id: 'bandit', art: 'casino-bandit', name: bandit.name, hash: `${BOARD}/bandit` },
+      bandit && { id: 'bandit', art: 'casino-bandit', name: bandit.name, hash: `${BOARD}/bandit` },
     ].filter(Boolean);
-    return squareDoors(doors, { label: t('Salon Gier'), guide: 'casino-door', open });
+    return [squareDoors(doors, { label: t('Salon Gier'), guide: 'casino-door', open }), adultLine(casino.adult)];
   }
 
   // A page's heading: its name, where it lies, and „Powrót” to the page
@@ -322,9 +332,9 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
       h('button', { type: 'button', class: 'button button--system back-button', onClick: () => back(up) }, icon('back', { size: 20 }), t('Powrót')),
     );
   function pageHeading() {
-    if (tab === 'lottery') return heading(casino?.lottery.name ?? t('Loteria'), t('Salon Gier'), BOARD);
-    if (tab === 'wheel') return heading(casino?.wheel.name ?? t('Koło Fortuny'), t('Salon Gier'), BOARD);
-    if (tab === 'bandit') return heading(casino?.bandit.name ?? t('Jednoręki bandyta'), t('Salon Gier'), BOARD);
+    if (tab === 'lottery') return heading(casino?.lottery?.name ?? t('Loteria'), t('Salon Gier'), BOARD);
+    if (tab === 'wheel') return heading(casino?.wheel?.name ?? t('Koło Fortuny'), t('Salon Gier'), BOARD);
+    if (tab === 'bandit') return heading(casino?.bandit?.name ?? t('Jednoręki bandyta'), t('Salon Gier'), BOARD);
     const page = { play: t('Rozegraj partie'), packs: t('Otwórz pakiety'), deck: t('Ułóż talię') }[sub];
     return page ? heading(page, t('Karty'), CARDS_BOARD) : heading(t('Karty'), t('Salon Gier'), BOARD);
   }
@@ -347,7 +357,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
           playersOpen = fold.open;
         },
       },
-      h('summary', { class: 'how-toggle', text: say(texts.lotteryPlayers, { tickets: lottery.players.length }) }),
+      h('summary', { class: 'quiet-button how-toggle', text: say(texts.lotteryPlayers, { tickets: lottery.players.length }) }),
       h(
         'ul',
         { class: 'casino-player-list' },
@@ -355,7 +365,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
           h(
             'li',
             {},
-            h('button', { type: 'button', class: 'link-button', text: player.name, onClick: () => openProfile(player.name) }),
+            h('button', { type: 'button', class: 'name-button', text: player.name, onClick: () => openProfile(player.name) }),
             player.guildTag && [' ', guildTag(player.guildTag)],
             player.multiplier > 1 && [' ', h('span', { class: 'casino-player-multiplier', text: times(player.multiplier) })],
           ),
@@ -784,11 +794,14 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
         { class: 'bandit-rule-pictures', role: 'img', 'aria-label': count > 1 ? `${count} × ${symbol.name}` : symbol.name },
         Array.from({ length: count }, () => monsterSprite(symbol.monster)),
       );
+    const odds = say(texts.banditOdds, { chance: percent(bandit.hit), back: Math.round(bandit.back * 100) });
     const rules = h(
       'div',
       { class: 'bandit-rules', 'data-guide': 'casino-bandit-rules' },
       h('p', { class: 'bandit-rule' }, pictures(cheapest, 3), h('span', { text: say(texts.banditRuleThree, { pays: cheapest.pays }) })),
       wild && h('p', { class: 'bandit-rule' }, pictures(wild, 1), h('span', { text: texts.banditRuleWild })),
+      // Apple wants the chances in sight, not under „Jak to działa?”.
+      inIosApp() && h('p', { class: 'bandit-rule', text: odds }),
     );
     return h(
       'section',
@@ -808,7 +821,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
             texts.banditLinesAbout,
             texts.banditPaysAbout,
             wild && say(texts.banditWildAbout, { name: wild.name }),
-            say(texts.banditOdds, { chance: percent(bandit.hit), back: Math.round(bandit.back * 100) }),
+            !inIosApp() && odds,
             texts.banditStakeAbout,
             texts.banditAutoAbout,
           ].filter(Boolean)),
@@ -826,8 +839,8 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
     // and take it back to its top, away from the controls under the
     // machine.
     const y = window.scrollY;
-    // The Karty where the game has them not: the board instead.
-    if (tab === 'cards' && casino && !casino.cards) {
+    // A game or the Karty where the Salon has them not: the board instead.
+    if (tab && casino && !casino[tab]) {
       location.replace(BOARD);
       return;
     }
@@ -851,7 +864,7 @@ export function mountCasino(holder, { at = {}, open = () => {}, push = (hash) =>
                 : board();
     holder.replaceChildren(h('div', { class: 'stack' }, top, body));
     if (window.scrollY !== y) window.scrollTo(0, y);
-    if (!casino) return;
+    if (!casino?.wheel) return;
     // At midnight the draw comes and the pools are new: the Salon is asked
     // again then.
     const next = Math.min(casino.lottery.endsAt, casino.wheel.endsAt);

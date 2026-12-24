@@ -6,13 +6,15 @@
 import { ApiError, request } from './api.js';
 import { watchPlayTime } from './play-time.js';
 import { forgetReferral, referralCode, showInvite, takeReferral } from './referral-invite.js';
-import { $, $$, clear, fill, h, icon } from './dom.js';
-import { legalLinks, mustConfirmAge, renderAge } from './age.js';
+import { $, $$, clear, fill, h, icon, inPlace } from './dom.js';
+import { ageAsked, legalLinks, mustConfirmAge, renderAge } from './age.js';
 import { emailRow, hideInvite, inviteToConfirm, mustConfirm, renderConfirm, takeEmailResult } from './email.js';
 import { openForgotPassword, openResetPassword, passwordRow, takeResetToken } from './password.js';
 import { countOf, formatNumber } from './format.js';
 import { preloadPortraits } from './art.js';
 import { inAppBrowser, installBlock, installButton } from './install.js';
+import { inIosApp, newVersionReady, offersNativeSignIn, screenShown } from './native-app.js';
+import { appleButton, signInNatively } from './native-sign-in.js';
 import { buildTopbar, showWallet, updateNav, updateTopbar } from './layout.js';
 import { desktopLayout, layoutChoice, layoutOffered, onLayoutChange, setLayoutChoice } from './layout-mode.js';
 import { updateSide } from './side.js';
@@ -22,16 +24,19 @@ import { forgetCharacter } from './character-order.js';
 import { mountStreakTab, offerStreak } from './daily-streak.js';
 import { mountWinterTab, offerWinter } from './winter-calendar.js';
 import { mountWigiliaTab, offerWigilia } from './wigilia.js';
+import { mountNewYearTab, offerNewYear } from './newyear.js';
 import { mountGuildHelpBubble } from './guild-help.js';
 // The computer's keys 1–6 for the main tabs (477 A, 508 A).
 import './keys.js';
 import { showQuests, systemPoints, watchQuests } from './quests.js';
 import { offerNameNotice, offerRename, openNameChange } from './rename.js';
+import { lootWaits, offerPointsAnew, pointsFirst, setPointsWays } from './stat-points.js';
 import { offerWeekNotice } from './weeks.js';
 import { screenshotPicker } from './screenshot.js';
 import { mountAuthor } from './screens/author.js';
 import { mountEncyclopedia } from './screens/encyclopedia.js';
 import { mountFaq } from './screens/faq.js';
+import { mountNews } from './screens/news.js';
 import { mountEvolution } from './screens/evolution.js';
 import { mountEvolutionTree } from './screens/evolution-tree.js';
 import { mountCamp } from './screens/camp.js';
@@ -55,13 +60,18 @@ import { renderSelect } from './screens/select.js';
 import { mountJournal } from './screens/journal.js';
 import { mountTutorials } from './screens/tutorials.js';
 import { mountSettlement } from './screens/settlement.js';
+// [Bractwa]
 import { mountGrounds, mountWorld, worldOn } from './screens/brotherhoods.js';
+// [/Bractwa]
 import { mountLabyrinthBoard } from './labyrinth.js';
 import { mountCandidatePage, mountCompanionPage } from './companion-page.js';
 import { mountShop } from './screens/shop.js';
 import { takePaymentReturn } from './screens/shop-points.js';
+import { settleApplePurchases } from './apple-billing.js';
 import { settlePlayPurchases } from './play-billing.js';
 import { mountProfessions } from './screens/professions.js';
+import { mountWorkQueue } from './screens/work-queue.js';
+import { watchWorkQueues } from './work-queue.js';
 import { mountReport } from './screens/report.js';
 import { mountSkills } from './screens/skills.js';
 import { mountStats } from './screens/stats.js';
@@ -70,22 +80,27 @@ import { offerDuel } from './card-duel.js';
 import { musicOn, musicVolume, prefetchMusic, setMusicConfig, setMusicOn, setMusicPlace, setMusicVolume, setMusicWinterCheck, startMusic } from './music.js';
 import { resetCamera } from './camera.js';
 import { applyMotion } from './motion.js';
+import { compactOffered, EXPLORE_VIEWS, exploreView, setExploreView } from './explore-compact.js';
 import { setSnow } from './snowfall.js';
 import { ZOOM_MAX, ZOOM_MIN, applyZoom, stepZoom, zoomLevel, zoomOffered } from './zoom.js';
 import { forgetPart, narrate, narrateSoon, passTold } from './narrator.js';
 import { forgetNews, watchNews } from './news.js';
+import { askAboutChange } from './news-ask.js';
 import { checkAchievements, forgetAchievements } from './achievements.js';
 import { LANGUAGES, LANGUAGE_NAMES, englishOffered, followAccount, language, languageSwitch, pickLanguage, prepareLanguage, t } from './i18n.js';
 import { pushDiagnosis, pushRow, stopPush, syncPush } from './push.js';
 import { effectsVolume, playSound, setEffectsVolume, setRecordings, unlockSound } from './sound.js';
-import { call, filledForCollector, handleSessionLost, isUnlocked, loadContent, onAchievementsWaiting, onCharacterChange, reportCache, serverNow, setTestMode, state, testModeOn, unlockInfo } from './state.js';
+import { call, filledForCollector, handleSessionLost, isUnlocked, loadContent, onAchievementsWaiting, onCharacterChange, pageVersion, reportCache, serverNow, setTestMode, state, testModeOn, unlockInfo } from './state.js';
 import { offerPointsReset, openEvolutionTests } from './evolution.js';
 import { accountNameRow } from './account-name.js';
 import { giftCodeRow } from './gift-code.js';
 import { discordLinkRow, discordRow, offerDiscordLink, offerDiscordReward, takeDiscordLink } from './discord.js';
 import { offerRating, ratingRow } from './rating.js';
+import { offerSaving } from './saving-offer.js';
+import { watchSmoothness } from './smoothness.js';
+import { smoothFacts, smoothLine } from './smoothness-words.js';
 import { socialRows } from './social.js';
-import { closeSheet, confirmAction, initSheet, motionSwitch, openSheet, skinSwatches, switchButton, toast, voiceSwitch, withButton } from './ui.js';
+import { afterSheet, closeSheet, confirmAction, initSheet, motionSwitch, openSheet, skinSwatches, switchButton, toast, voiceSwitch, withButton } from './ui.js';
 
 const views = {
   loading: $('#view-loading'),
@@ -120,6 +135,17 @@ const ROUTES = [
   // The Rdzeń (screens/core.js), its locked words until it opens; from the
   // Labirynt's "Odbierz Artefakty" (940), at its Skrytka.
   { pattern: /^#\/postac\/rdzen(?:\/(?<part>skrytka))?$/, nav: 'character', tab: 'core', mount: mountCore },
+  // A worker's queue of orders in the Profesje (screens/work-queue.js,
+  // 3197): the queue, the steps of a new order one by one, and the sum of
+  // what was collected at once.
+  {
+    pattern: /^#\/profesje\/kolejka\/(?<worker>postac|awatar2?|odebrane)(?:\/(?<step>[a-z]+)(?:\/(?<picks>[a-z0-9/-]+))?)?$/,
+    nav: 'main',
+    tab: 'profesje',
+    part: () => null,
+    music: 'professions',
+    mount: mountWorkQueue,
+  },
   // Profesje, or one profession's screen (Zielarstwo); the Warsztat's or
   // the Szlifiernia's with a pattern to choose, from the Encyklopedia.
   {
@@ -137,15 +163,21 @@ const ROUTES = [
     pattern: /^#\/osada(?:\/(?<place>[a-z0-9-]+)(?:\/(?<tab>[a-z]+)(?:\/(?<sub>[a-z]+))?)?)?$/,
     nav: 'main',
     tab: 'osada',
+    // [Bractwa]
     // With the Bractwa module the menu's shortcut is the Osada as a whole.
     part: ({ place }) => (worldOn() ? 'osada' : place),
+    // [Bractwa: else]
+    // part: ({ place }) => place,
+    // [/Bractwa]
     mount: mountSettlement,
   },
+  // [Bractwa]
   // The Świat where the Bractwa module is on (#366, 1797): the Osada and
   // the Teren Bractw as squares; and the Teren Bractw, its glade or one of
   // its places (screens/brotherhoods.js). Elsewhere they lead to the Osada.
   { pattern: /^#\/swiat$/, nav: 'main', tab: 'osada', part: () => null, mount: mountWorld },
   { pattern: /^#\/bractwa(?:\/(?<place>[a-z0-9-]+))?$/, nav: 'main', tab: 'osada', part: () => 'bractwa', mount: mountGrounds },
+  // [/Bractwa]
   // The Labirynt's board over the whole page (labyrinth.js), from its
   // entrance in the Sala prób; a report opened from it comes back to it.
   { pattern: /^#\/labirynt$/, nav: 'main', tab: 'osada', part: () => 'trial-hall', music: 'labyrinth', mount: mountLabyrinthBoard },
@@ -180,10 +212,13 @@ const ROUTES = [
   { pattern: /^#\/kandydat\/(?<id>[^/]+)$/, nav: 'main', tab: 'osada', part: () => 'tavern', mount: mountCandidatePage },
   // The Encyklopedia, from its book in the top bar, at one of its tabs.
   { pattern: /^#\/encyklopedia(?:\/(?<tab>[a-z]+))?$/, nav: 'main', tab: null, lit: 'encyklopedia', mount: mountEncyclopedia },
-  // The Sklep Systemu, from its stall in the top bar, at one of its tabs.
-  { pattern: /^#\/sklep(?:\/(?<tab>[a-z]+))?$/, nav: 'main', tab: null, lit: 'sklep', mount: mountShop },
+  // The Sklep Systemu, from its stall in the top bar, at one of its tabs, or
+  // at one Rozszerzenie from the queue it lengthens (space-offers.js).
+  { pattern: /^#\/sklep(?:\/(?<tab>[a-z]+)(?:\/(?<card>[a-z]+))?)?$/, nav: 'main', tab: null, lit: 'sklep', mount: mountShop },
   // The FAQ (faq.js), or it at one of its questions.
   { pattern: /^#\/faq(?:\/(?<id>\d{1,9}))?$/, nav: 'main', tab: null, lit: 'faq', mount: mountFaq },
+  // "Co nowego?" (screens/news.js): the bigger changes, every entry, or one.
+  { pattern: /^#\/co-nowego(?:\/(?<at>\d{1,9}|wszystkie))?$/, nav: 'main', tab: null, lit: 'news', mount: mountNews },
   // The author's panel, from the settings of the author's account.
   { pattern: /^#\/autor$/, nav: 'main', tab: null, mount: mountAuthor },
 ];
@@ -197,6 +232,7 @@ let ticker = null;
 
 function show(name) {
   for (const [key, view] of Object.entries(views)) view.hidden = key !== name;
+  if (name !== 'loading') screenShown();
   updateSide();
   updateChatBubble();
 }
@@ -204,6 +240,7 @@ function show(name) {
 // Another layout (the settings, or the window grown or shrunk past a
 // computer's width): the menu and the side column as it wants them.
 onLayoutChange(() => {
+  showWallet(false);
   renderNav();
   updateSide();
   updateChatBubble();
@@ -238,7 +275,9 @@ const GOOGLE_NOTES = {
 // opens only with Google once linked, and Punkty Systemu are named.
 function googleNote(result, user) {
   const linked = result === 'linked' || result === 'rewarded';
-  const note = t(GOOGLE_NOTES[linked && user.testMode ? 'linkedOnly' : result]);
+  return withPoints(t(GOOGLE_NOTES[linked && user.testMode ? 'linkedOnly' : result]), result);
+}
+function withPoints(note, result) {
   const points = t('{count} Punktów Systemu', { count: state.content?.emailReward ?? 10 });
   if (result === 'rewarded') return t('{note} Za połączenie: {points}.', { note, points });
   if (result === 'created') return t('{note} Na start: {points}.', { note, points });
@@ -253,31 +292,92 @@ function googleHint() {
     return t('Google nie pozwala logować się w przeglądarce wbudowanej w inną aplikację. Aby zalogować się przez Google, wybierz w jej menu „Otwórz w przeglądarce”.');
   }
   if (navigator.standalone === true) {
-    return t('Na iPhonie logowanie przez Google działa w Safari, ale jeszcze nie w grze z ekranu początkowego. Tutaj zaloguj się loginem i hasłem.');
+    return t('Na iPhonie logowanie przez Google działa w Safari, ale jeszcze nie w grze z ekranu głównego. Tutaj zaloguj się loginem i hasłem.');
   }
   return null;
 }
 
-// Reads the result once and removes it from the address.
-function takeGoogleResult() {
+// Whether the server has a Google client. In the iPhone app Google goes
+// through the phone's browser (native-sign-in.js), in a build that has it,
+// and only where the server offers Apple's sign-in beside it.
+const googleLoginHere = (health) => health.google === true && (!inIosApp() || (health.apple === true && offersNativeSignIn()));
+
+// A Google link of the page goes the app's own way there.
+function googleTap(link) {
+  return (event) => {
+    if (!inIosApp()) return;
+    event.preventDefault();
+    withButton(event.currentTarget, () => signInNatively('google', { link }));
+  };
+}
+
+// How Apple's sheet went (src/server/apple.js), as GOOGLE_NOTES for Google.
+const APPLE_NOTES = {
+  linked: 'Połączono konto Apple. Możesz już logować się przyciskiem Apple.',
+  rewarded: 'Połączono konto Apple. Możesz już logować się przyciskiem Apple.',
+  created: 'Konto założone przez Apple.',
+  signed: null,
+  taken: 'To konto Apple jest już połączone z innym kontem w grze.',
+  other: 'To konto w grze jest już połączone z innym kontem Apple.',
+  googleOnly: 'To konto otwiera się tylko przez Google.',
+  exists: 'Konto w grze z tym adresem e-mail już istnieje. Zaloguj się loginem i hasłem, a potem połącz Apple w Ustawieniach.',
+  expired: 'Logowanie przez Apple trwało za długo albo sesja wygasła. Spróbuj ponownie.',
+  failed: 'Nie udało się zalogować przez Apple. Spróbuj ponownie za chwilę.',
+  closed: 'Zakładanie nowych kont jest wyłączone.',
+};
+
+// Reads the result once and removes it from the address: of Google, and in
+// the iPhone app of Apple too.
+const takeGoogleResult = () => takeResult('google', GOOGLE_NOTES);
+function takeResult(name, notes) {
   const params = new URLSearchParams(location.search);
-  const result = params.get('google');
+  const result = params.get(name);
   if (result === null) return null;
-  params.delete('google');
+  params.delete(name);
   const query = params.toString();
   history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
-  return result in GOOGLE_NOTES ? result : 'failed';
+  return result in notes ? result : 'failed';
+}
+
+// Where the last visit had a character in the game (this device's note of
+// it), its two big answers are asked for at once, beside the rest, instead
+// of one after another (24.12.2026): the content, in the page's language, and
+// the character. One that turns out to be of no use, in another language or
+// without a session, is left.
+const PLAYED_KEY = 'insight-played';
+let asked = null;
+function notePlayed(played) {
+  try {
+    if (played) localStorage.setItem(PLAYED_KEY, '1');
+    else localStorage.removeItem(PLAYED_KEY);
+  } catch {
+    // Without the browser's store the start asks as before.
+  }
+}
+function askAhead() {
+  let played = null;
+  try {
+    played = localStorage.getItem(PLAYED_KEY);
+  } catch {
+    // The same.
+  }
+  asked = played ? { language: language(), character: request('GET', '/api/character') } : null;
+  if (!asked) return;
+  asked.character.catch(() => {});
+  loadContent().catch(() => {});
 }
 
 async function start() {
+  askAhead();
   const googleResult = takeGoogleResult();
+  const appleResult = takeResult('apple', APPLE_NOTES);
   // A player's link (Poleć grę): its code kept for the sign-up.
   takeReferral();
   // The link the game's bot gives on Discord: kept until the account signed
   // in answers it (discord.js).
   takeDiscordLink();
   // An account made with Google from such a link has it.
-  if (googleResult === 'created') forgetReferral();
+  if (googleResult === 'created' || appleResult === 'created') forgetReferral();
   // The version this page runs, to notice a newer one later, and the page's
   // language (i18n.js): whether the server offers English, and the English
   // of the page's texts.
@@ -285,8 +385,9 @@ async function start() {
     .catch(() => null)
     .then((health) => {
       if (health) {
-        loadedVersion ??= health.version;
-        state.googleLogin = health.google === true;
+        loadedVersion ??= pageVersion() ?? health.version;
+        state.googleLogin = googleLoginHere(health);
+        state.nativePush = health.push === true;
       }
       return prepareLanguage(health);
     });
@@ -325,18 +426,20 @@ async function start() {
     // The account's language, or one picked before the sign-in for it.
     await followAccount(user);
     state.user = user;
-    await enterGame({ choose: googleResult === 'signed' });
+    await enterGame({ choose: googleResult === 'signed' || appleResult === 'signed' });
     if (googleResult && GOOGLE_NOTES[googleResult]) toast(googleNote(googleResult, user));
+    if (appleResult && APPLE_NOTES[appleResult]) toast(withPoints(t(APPLE_NOTES[appleResult]), appleResult));
     if (emailResult) toast(emailResult);
     if (resetToken) openReset();
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
-      enterAuth((googleResult && GOOGLE_NOTES[googleResult] && t(GOOGLE_NOTES[googleResult])) || (emailResult && t('{note} Zaloguj się, żeby grać.', { note: emailResult })));
+      enterAuth((googleResult && GOOGLE_NOTES[googleResult] && t(GOOGLE_NOTES[googleResult])) || (appleResult && APPLE_NOTES[appleResult] && t(APPLE_NOTES[appleResult])) || (emailResult && t('{note} Zaloguj się, żeby grać.', { note: emailResult })));
       if (resetToken) openReset();
       return;
     }
     $('#loading-text').textContent = error.message;
     $('#retry-button').hidden = false;
+    screenShown();
   }
 }
 
@@ -344,6 +447,8 @@ async function start() {
 // one chooses the one to play first (screens/select.js). One that plays none
 // of them chooses too, and one without any creates its first.
 async function enterGame({ choose = false } = {}) {
+  const early = !choose && asked?.language === language() ? asked.character : null;
+  asked = null;
   await loadContent();
   // A new account made with Google answers once that its player is 16 or
   // over (age.js).
@@ -366,7 +471,7 @@ async function enterGame({ choose = false } = {}) {
         return;
       }
     }
-    await call('GET', '/api/character');
+    await call('GET', '/api/character', undefined, { early });
   } catch (error) {
     if (error instanceof ApiError && error.code === 'age_unconfirmed') {
       state.user = { ...state.user, ageRequired: true };
@@ -457,7 +562,7 @@ function showAge() {
   show('confirm');
   renderAge($('#confirm-panel'), {
     onConfirmed: () => enterGame({ choose: true }),
-    onDeleted: () => enterAuth(t('Konto zostało usunięte. Insight jest dla osób, które mają co najmniej 16 lat.')),
+    onDeleted: () => enterAuth(ageAsked().gone),
   });
 }
 
@@ -469,6 +574,7 @@ function showConfirm() {
 }
 
 function openGame() {
+  notePlayed(true);
   // The players online first: the way back to a hidden chat button stands
   // under them (chat-bubble.js), which showing the game already asks for.
   mountOnline($('#view-game'));
@@ -478,6 +584,8 @@ function openGame() {
   mountWinterTab($('#view-game'));
   // Mikołaj's gift under it, while it waits on Christmas Eve (wigilia.js).
   mountWigiliaTab($('#view-game'));
+  // The sky of wishes on New Year's Eve and New Year's Day (newyear.js).
+  mountNewYearTab($('#view-game'));
   // The help's bubble under them, while someone in the guild waits for the
   // character's help (guild-help.js, #364).
   mountGuildHelpBubble($('#view-game'));
@@ -485,6 +593,7 @@ function openGame() {
   mountBackToTop();
   show('game');
   buildTopbar(openSettings);
+  setPointsWays({ openSettings, logout, given: route });
   route();
   // An older account without a confirmed e-mail is invited to confirm it,
   // once the narrator is done (email.js).
@@ -494,11 +603,23 @@ function openGame() {
     const now = serverNow();
     updateTopbar(now);
     current?.screen.tick?.(now);
+    // All the points to give anew come before the rest of the game, after a
+    // new name alone (stat-points.js): the server answers nothing else.
+    offerPointsAnew();
+    if (pointsFirst()) {
+      offerRename();
+      return;
+    }
+    // Given from another device, or by the simplified mode switched on in the
+    // Ustawienia over the window: the screen it kept away.
+    if (!current) route();
     // The dots of the Walka's squares, as a meditation ends (combat-modes.js).
     updateCombatModes();
     watchConstruction(now);
     watchCrafting(now);
     watchStores(now);
+    // A queue of orders whose work ended goes on (work-queue.js).
+    watchWorkQueues(now);
     watchQuests(now);
     // A new entry of "Co nowego?" lights the scroll's dot (news.js).
     watchNews(now);
@@ -507,6 +628,8 @@ function openGame() {
     checkAchievements();
     checkChat();
     checkOnline();
+    // The loot comes before the points to give anew, and before the rest.
+    if (lootWaits()) return;
     // A new name in place of one the game does not allow comes before all
     // the rest (rename.js).
     offerRename();
@@ -523,6 +646,8 @@ function openGame() {
     offerWinter();
     // Mikołaj's gift after it, on Christmas Eve (wigilia.js).
     offerWigilia();
+    // The sky of wishes on New Year's Eve and New Year's Day (newyear.js).
+    offerNewYear();
     // The Punkty Systemu for a Discord account linked before they came
     // into the game, given at this visit, said once; then the link from the
     // game's bot on Discord, once (discord.js).
@@ -532,11 +657,15 @@ function openGame() {
     // a character of level 20 or more, after the windows above (#396,
     // rating.js).
     offerRating();
+    // The economical animations, once, where the phone does not keep up
+    // (saving-offer.js).
+    offerSaving();
     // A minute with the game on the screen (993 A, play-time.js).
     watchPlayTime();
   }, 1000);
-  checkChat({ now: true });
+  if (!pointsFirst()) checkChat({ now: true });
   checkPlayPurchases();
+  watchSmoothness();
 }
 
 // The purchases of Punkty Systemu Google Play has that the server did not
@@ -550,10 +679,16 @@ function openGame() {
 // every 15 seconds; says only the points that came, and a purchase not
 // confirmed yet waits for the next time (the server's cron reads it too).
 let playLookedAt = 0;
+// One Apple has just let through, as after a parent's yes.
+window.addEventListener('insight-purchase', () => {
+  playLookedAt = 0;
+  if (state.character) checkPlayPurchases();
+});
 async function checkPlayPurchases() {
   if (location.hash.startsWith('#/sklep/punkty') || Date.now() - playLookedAt < 15000) return;
   playLookedAt = Date.now();
-  const { points } = await settlePlayPurchases();
+  // In the iPhone app Apple's, the same way (apple-billing.js).
+  const { points } = await (inIosApp() ? settleApplePurchases() : settlePlayPurchases());
   if (points > 0) toast(t('Dodano {points}.', { points: systemPoints(points) }));
 }
 
@@ -630,6 +765,16 @@ function route() {
     location.replace(candidate.redirect);
     return;
   }
+  // While all the points wait to be given anew no screen of the game is drawn
+  // under their window (stat-points.js) but a report's.
+  if (pointsFirst() && candidate.mount !== mountReport) {
+    current?.screen.unmount?.();
+    current = null;
+    clear($('#screen'));
+    closeSheet();
+    offerPointsAnew();
+    return;
+  }
   // A screen that keeps itself between two of its own addresses (the Salon
   // Gier's pages, screens/settlement.js) follows the new one without being
   // mounted anew: nothing to load in between, and its games keep what
@@ -684,6 +829,10 @@ function route() {
   // at the address the screen has once drawn: one that opens on a tab of
   // its own puts it in the address (the Gildia's Wyprawa, 664).
   narrate(location.hash || hash);
+  offerPointsAnew();
+  // The question about a bigger change, once, over a quiet screen as it is
+  // put up (news-ask.js).
+  askAboutChange(location.hash || hash);
 }
 
 // The main view's address, for "Powrót" and the menu's tab.
@@ -718,6 +867,9 @@ function navigate(hash) {
 // of data/winter.json (snow).
 onCharacterChange((character) => setSnow(character?.winterLook ? (state.content?.winter?.snow ?? null) : null));
 
+// The open screen drawn anew with what has changed, the page where it was.
+const updateScreen = () => inPlace($('#screen'), () => current.screen.update?.());
+
 onCharacterChange(() => {
   if (views.game.hidden || !current) return;
   updateTopbar();
@@ -726,7 +878,7 @@ onCharacterChange(() => {
   // button on a phone.
   updateSide();
   updateChatBubble();
-  current.screen.update?.();
+  updateScreen();
   // A moment later, at the page's address then: a chapter the claim of a
   // report brings begins after the report, not over it (664).
   narrateSoon();
@@ -740,7 +892,7 @@ onCharacterChange(() => {
 onAchievementsWaiting(() => {
   if (views.game.hidden || !current) return;
   renderNav();
-  if (current.route.tab === 'equipment') current.screen.update?.();
+  if (current.route.tab === 'equipment') updateScreen();
 });
 
 // Coming back to the page after a new version of the game was deployed
@@ -755,11 +907,28 @@ let versionLookedAt = 0;
 function reloadIfNewer() {
   if (!loadedVersion) return;
   versionLookedAt = Date.now();
+  // The iPhone app carries the page's files: it fetches the new ones first.
+  if (inIosApp()) {
+    newVersionReady().then((ready) => ready && location.reload());
+    return;
+  }
   request('GET', '/api/health')
     .then((health) => {
-      if (health.version !== loadedVersion) location.reload();
+      if (health.version !== loadedVersion && firstTimeFor(health.version)) location.reload();
     })
     .catch(() => {});
+}
+// Once for a version: right after a deployment a place may still serve the
+// page of the version before, and the page must not load again every minute.
+const RELOADED_KEY = 'insight-reloaded-for';
+function firstTimeFor(version) {
+  try {
+    if (sessionStorage.getItem(RELOADED_KEY) === version) return false;
+    sessionStorage.setItem(RELOADED_KEY, version);
+  } catch {
+    // Without the browser's store it loads again, as before.
+  }
+  return true;
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') reloadIfNewer();
@@ -782,7 +951,7 @@ setInterval(() => {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && state.character && !views.game.hidden) {
     call('GET', '/api/character').catch((error) => toast(error.message));
-    checkChat({ now: true });
+    if (!pointsFirst()) checkChat({ now: true });
     checkPlayPurchases();
   }
 });
@@ -892,6 +1061,41 @@ function layoutRow() {
     { class: 'status-row status-row--layout' },
     h('dt', { id: 'layout-label', text: t('Układ ekranu') }),
     h('dd', {}, h('div', { class: 'segmented segmented--three', role: 'group', 'aria-labelledby': 'layout-label' }, buttons)),
+  );
+}
+
+// "Widok eksploracji" (explore-compact.js), for the character in play. The
+// Eksploracja and its report under the settings are drawn anew once these
+// close.
+function exploreViewRow() {
+  const names = { basic: t('Podstawowy'), alternative: t('Alternatywny') };
+  const shown = exploreView();
+  let waits = false;
+  const buttons = EXPLORE_VIEWS.map((choice) =>
+    h('button', {
+      type: 'button',
+      class: 'segmented-option',
+      text: names[choice],
+      onClick: () => {
+        setExploreView(choice);
+        show();
+        if (waits || ![mountCombat, mountReport].includes(current?.route.mount)) return;
+        waits = true;
+        const under = current;
+        afterSheet(() => {
+          if (current === under && exploreView() !== shown) route();
+        });
+      },
+    }),
+  );
+  const show = () => buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(EXPLORE_VIEWS[index] === exploreView())));
+  show();
+  return h(
+    'div',
+    { class: 'status-row status-row--hinted status-row--motion' },
+    h('dt', { id: 'explore-view-label', text: t('Widok eksploracji') }),
+    h('dd', {}, h('div', { class: 'segmented', role: 'group', 'aria-labelledby': 'explore-view-label', 'aria-describedby': 'explore-view-hint' }, buttons)),
+    h('dd', { class: 'status-hint', id: 'explore-view-hint', text: t('Podstawowy mieści się na jednym ekranie. Alternatywny pokazuje wszystko od razu, jedno pod drugim.') }),
   );
 }
 
@@ -1028,9 +1232,30 @@ function googleRow() {
         ? h('span', { class: 'status-ok', text: t('Połączone') })
         : h(
             'a',
-            { class: 'google-button google-button--small', href: '/api/auth/google/start?mode=link', onClick: confirmGoogleOnly },
+            { class: 'google-button google-button--small', href: '/api/auth/google/start?mode=link', onClick: inIosApp() && !state.user.testMode ? googleTap(true) : confirmGoogleOnly },
             h('img', { class: 'google-logo', src: '/google-g.svg', alt: '', width: 18, height: 18 }),
             t('Połącz z Google'),
+          ),
+    ),
+  );
+}
+
+// Apple's, in the iPhone app where the server offers it (native-sign-in.js).
+function appleRow() {
+  if (!inIosApp() || (!state.user.apple && !state.googleLogin)) return null;
+  return h(
+    'div',
+    { class: 'status-row status-row--google' },
+    h('dt', { text: 'Apple' }),
+    h(
+      'dd',
+      {},
+      state.user.apple
+        ? h('span', { class: 'status-ok', text: t('Połączone') })
+        : h(
+            'button',
+            { type: 'button', class: 'button button--world button--small', onClick: (event) => withButton(event.currentTarget, () => signInNatively('apple', { link: true })) },
+            t('Połącz'),
           ),
     ),
   );
@@ -1156,7 +1381,8 @@ async function confirmGoogleOnly(event) {
     text: t('To konto ma tryb testowy. Po połączeniu otworzy się już tylko przez Google, bez hasła, a na innych urządzeniach się wyloguje.'),
     confirmLabel: t('Połącz'),
   });
-  if (sure) location.href = href;
+  if (sure && inIosApp()) await signInNatively('google', { link: true });
+  else if (sure) location.href = href;
 }
 
 function openSettings() {
@@ -1209,6 +1435,7 @@ function openSettings() {
       // „Zimowy wygląd”, once earned by all the windows of Szczodre Gody.
       winterLookRow(),
       googleRow(),
+      appleRow(),
       // The game's Discord server, by its invite link, and the Discord
       // account linked for its draws (discord.js).
       discordRow(),
@@ -1222,7 +1449,14 @@ function openSettings() {
       volumeRow('effects-volume', t('Efekty dźwiękowe'), effectsVolume(), setEffectsVolume, () => playSound('system')),
       h('div', { class: 'status-row' }, h('dt', { id: 'voice-label', text: t('Głos narratora') }), h('dd', {}, voiceSwitch('voice-label'))),
       tutorialsRow(),
-      h('div', { class: 'status-row' }, h('dt', { id: 'motion-label', text: t('Animacje') }), h('dd', {}, motionSwitch('motion-label'))),
+      h(
+        'div',
+        { class: 'status-row status-row--hinted status-row--motion' },
+        h('dt', { id: 'motion-label', text: t('Animacje') }),
+        h('dd', {}, motionSwitch('motion-label')),
+        h('dd', { class: 'status-hint', id: 'motion-label-hint', text: t('Oszczędne wyłączają padający śnieg oraz iskry i ślady innych z Twojej drużyny na wyprawie.') }),
+      ),
+      state.character && compactOffered() && exploreViewRow(),
       chatBubbleRow(),
       pushRow(),
       tradeRows(),
@@ -1270,17 +1504,20 @@ function languageRow() {
 // the server adds the game's version and the character, and this the screen
 // the player was on under the settings and the notifications' state
 // (pushDiagnosis: a report that they would not switch on, 12.11.2026, could
-// not say why). A screenshot may go with it (screenshot.js), and then the
+// not say why), and how smoothly the game runs there. A screenshot may go with it (screenshot.js), and then the
 // report goes as a form; not from an account whose e-mail waits for
 // confirmation, as the server takes none from it.
 function openBugReport() {
   const screen = location.hash;
+  const smooth = smoothFacts();
   const text = h('textarea', { class: 'bug-text', id: 'bug-text', rows: '6', maxlength: '2000', placeholder: t('Np. po stuknięciu „Wyrusz” ekran przestał reagować.') });
   const shot = state.user?.emailRequired && !state.user?.emailConfirmed ? null : screenshotPicker();
   const report = async () => {
     // The version this page runs, which a page kept open since before a
     // deploy shows apart from the server's (the report's own version).
-    const details = [`page ${loadedVersion ?? '?'}`, await pushDiagnosis().catch(() => null)].filter(Boolean).join('; ');
+    // Under the line on how smoothly the game runs, which the player reads
+    // in this window (3069 A, smoothness-words.js).
+    const details = `${smoothLine(smooth)}\n${[`page ${loadedVersion ?? '?'}`, await pushDiagnosis().catch(() => null)].filter(Boolean).join('; ')}`;
     const image = shot ? await shot.image() : null;
     if (!image) return { text: text.value, screen, details };
     const form = new FormData();
@@ -1296,6 +1533,7 @@ function openBugReport() {
     h('label', { class: 'field-label', for: 'bug-text', text: t('Opis błędu') }),
     text,
     shot?.element ?? null,
+    h('p', { class: 'muted small bug-smooth', text: `${t('Zgłoszenie powie też, jak płynnie działa tu gra.')} ${smoothLine(smooth, t)}` }),
     h(
       'div',
       { class: 'sheet-actions' },
@@ -1418,6 +1656,7 @@ async function openTutorialTests() {
       row(t('Skrzynia Konta'), t('Przy wejściu do Skrzyni Konta w obozie.'), repeatAccountChestTour, told),
       row(t('Porażka'), t('Przy pierwszym raporcie z wyprawy zakończonej porażką.'), repeatFaintTour, told),
       row(t('Szczodre Gody'), t('W grudniu: powitanie i zimowe zadania, pierwsze zimowe zadanie i ostatnie okienko kalendarza.'), repeatWinterTour, told),
+      state.content.winter?.newyear && row(t('Sylwester i Nowy Rok'), t('31 grudnia przed oknem Nieba życzeń i po północy.'), repeatNewYearTour, told),
     ),
   );
 }
@@ -1883,6 +2122,24 @@ async function repeatWinterTour() {
   }
 }
 
+// Test mode: the narrator's lines of New Year's Eve and New Year's Day from
+// the start (testing.js).
+async function repeatNewYearTour() {
+  const sure = await confirmAction({
+    title: t('Sylwester i Nowy Rok od nowa?'),
+    text: t('Narrator powie o fajerwerkach przy następnym wejściu do gry w dniach Nieba życzeń.'),
+    confirmLabel: t('Od nowa'),
+  });
+  if (!sure) return;
+  closeSheet();
+  try {
+    await call('POST', '/api/test/newyear-tour');
+    forgetPart('newyear');
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
 // Test mode: the narrator's line about a faint from the start (testing.js).
 async function repeatFaintTour() {
   const sure = await confirmAction({
@@ -1980,6 +2237,7 @@ handleSessionLost(() => {
 // `ok`: the note is good news (a new password set, password.js), not a
 // warning.
 function enterAuth(note = null, { ok = false } = {}) {
+  notePlayed(false);
   const googleNote = $('#google-note');
   googleNote.textContent = note ?? '';
   googleNote.hidden = !note;
@@ -1999,7 +2257,8 @@ function enterAuth(note = null, { ok = false } = {}) {
   request('GET', '/api/health')
     .then((health) => {
       for (const element of $$('[data-version]')) element.textContent = health.version;
-      state.googleLogin = health.google === true;
+      state.googleLogin = googleLoginHere(health);
+      state.nativePush = health.push === true;
       // Where no new accounts are made, only the login form stays.
       $('#auth-modes').hidden = health.registration === false;
       drawGoogleHint();
@@ -2012,6 +2271,7 @@ function drawInstall() {
 }
 
 function drawGoogleHint() {
+  if (inIosApp() && !$('#apple-button')) $('#google-block').prepend(appleButton((event) => withButton(event.currentTarget, () => signInNatively('apple'))));
   const hint = state.googleLogin ? googleHint() : null;
   $('#google-block').hidden = !state.googleLogin || hint !== null;
   $('#google-hint').textContent = hint ?? '';
@@ -2128,18 +2388,25 @@ for (const toggle of $$('.password-toggle')) {
   });
 }
 
+$('#google-block .google-button[href]').addEventListener('click', googleTap(false));
 bindForm($('#login-form'), (data) => request('POST', '/api/auth/login', data));
 // "Nie pamiętam hasła" (838 A), with what the login field holds.
 $('#forgot-password').addEventListener('click', () => openForgotPassword($('#login-identifier').value.trim()));
+// The form's words in the iPhone app, before the page is translated.
+if (inIosApp()) $('#register-adult + span').textContent = 'Mam co najmniej 18 lat';
 bindForm($('#register-form'), async (data) => {
-  // "Mam co najmniej 16 lat" (age.js).
-  const answer = await request('POST', '/api/auth/register', { ...data, adult: data.adult === 'on', ...(referralCode() && { ref: referralCode() }) });
+  // "Mam co najmniej 16 lat", in the iPhone app 18 (age.js).
+  const answer = await request('POST', '/api/auth/register', { ...data, adult: data.adult === 'on', ...(data.adult === 'on' && ageAsked().sent), ...(referralCode() && { ref: referralCode() }) });
   emailUnsent = answer.emailSent === false;
   forgetReferral();
   return answer;
 });
 
 $('#retry-button').addEventListener('click', start);
+// The iPhone app found the server again after its "Brak połączenia" screen.
+window.addEventListener('insight-online', () => {
+  if (!views.loading.hidden && !$('#retry-button').hidden) start();
+});
 
 // Sound effects and music start with a touch (browsers allow sound only
 // after one). Then every move to another screen clicks like a tab (the
@@ -2163,11 +2430,13 @@ document.addEventListener(
 );
 
 // The service worker makes the game installable and shows a page when there
-// is no connection (sw.js).
-if ('serviceWorker' in navigator) {
+// is no connection (sw.js). The iPhone app needs neither.
+if ('serviceWorker' in navigator && !inIosApp()) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
+// For start.js: the page's scripts came.
+document.documentElement.dataset.started = '';
 applyZoom();
 applyMotion();
 initSheet();

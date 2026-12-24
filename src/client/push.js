@@ -9,6 +9,8 @@ import { request } from './api.js';
 import { h } from './dom.js';
 import { t } from './i18n.js';
 import { onIphone, runsAsApp } from './install.js';
+import { askForPush, inIosApp, nativePush, openPhoneSettings, pushState, stopNativePush } from './native-app.js';
+import { state as game } from './state.js';
 import { toast } from './ui.js';
 
 // The messages are written in Polish and shown in the page's language (t()).
@@ -204,6 +206,11 @@ async function renew(dead, key) {
 // had to reset them in the iPhone's settings and in the game). The
 // notifications already shown go away: the game is in front now.
 export async function syncPush() {
+  if (inIosApp()) {
+    // The app hands this phone to the account signed in now.
+    if (nativePush() && game.nativePush && (await pushState()) === 'on') askForPush();
+    return;
+  }
   clearNotifications();
   if (!supported()) return;
   const current = await subscription().catch(() => null);
@@ -250,6 +257,10 @@ async function sendTest() {
 // Before signing out or deleting the account: the phone stops getting the
 // account's news.
 export async function stopPush() {
+  if (inIosApp()) {
+    if (nativePush()) await stopNativePush();
+    return;
+  }
   await disable().catch(() => {});
 }
 
@@ -259,6 +270,7 @@ export async function stopPush() {
 // runs, the push service of the subscription, whether the game runs as an
 // installed app, and the last failure of switching them on.
 export async function pushDiagnosis() {
+  if (inIosApp()) return `push: iPhone app, ${nativePush() ? await pushState() : 'none'}`;
   if (!supported()) return 'push: unsupported';
   const registration = await navigator.serviceWorker.getRegistration().catch(() => null);
   const current = await registration?.pushManager.getSubscription().catch(() => null);
@@ -293,19 +305,54 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+// The row in the iPhone app, in a build that has notifications: the phone's
+// own (native-app.js). Refused once, the iPhone asks no more, so the button
+// opens its settings instead.
+function nativePushRow() {
+  // Only where the server sends through Apple (/api/health, `push`).
+  if (!nativePush() || !game.nativePush) return null;
+  const hint = h('small', { class: 'status-hint', text: t('Powiadomienia gry są wyłączone w ustawieniach iPhone’a.'), hidden: true });
+  const button = h('button', { type: 'button', class: 'toggle', role: 'switch', 'aria-labelledby': 'push-label', 'aria-checked': false, disabled: true, text: '…' });
+  let state = 'off';
+  const show = (next) => {
+    state = next ?? state;
+    button.disabled = false;
+    button.setAttribute('aria-checked', String(state === 'on'));
+    button.textContent = state === 'on' ? t('Włączone') : state === 'denied' ? t('Otwórz Ustawienia') : t('Wyłączone');
+    hint.hidden = state !== 'denied';
+  };
+  button.addEventListener('click', async () => {
+    if (state === 'denied') {
+      openPhoneSettings();
+      return;
+    }
+    button.disabled = true;
+    if (state === 'on') {
+      show(await stopNativePush());
+      toast(t('Powiadomienia wyłączone.'));
+      return;
+    }
+    show(await askForPush());
+    if (state === 'on') toast(t('Powiadomienia włączone. Przyjdą, gdy gra będzie w tle albo zamknięta.'));
+  });
+  pushState().then(show);
+  return h('div', { class: 'status-row status-row--push' }, h('dt', {}, h('span', { id: 'push-label', text: t('Powiadomienia') }), hint), h('dd', {}, button));
+}
+
 // The settings row: the switch, with a line under it only when there are no
 // notifications here or the phone blocks them, and while they are on, the
 // test notification.
 export function pushRow() {
+  if (inIosApp()) return nativePushRow();
   const hint = h('small', { class: 'status-hint' });
-  const test = h('button', { type: 'button', class: 'link-button push-test', text: t('Wyślij próbne powiadomienie') });
+  const test = h('button', { type: 'button', class: 'quiet-button push-test', text: t('Wyślij próbne powiadomienie') });
   test.hidden = true;
   const row = (value) =>
     h('div', { class: 'status-row status-row--push' }, h('dt', {}, h('span', { id: 'push-label', text: t('Powiadomienia') }), hint, test), h('dd', {}, value));
   if (!supported()) {
     hint.textContent =
       onIphone() && !runsAsApp()
-        ? t('Na iPhonie przychodzą do gry dodanej do ekranu początkowego. Dodaj ją przyciskiem „Zainstaluj jako aplikację” i otwórz z ikony Insight.')
+        ? t('Na iPhonie przychodzą do gry dodanej do ekranu głównego. Dodaj ją przyciskiem „Zainstaluj jako aplikację” i otwórz z ikony Insight.')
         : t('Ta przeglądarka ich nie obsługuje. Otwórz grę w Chrome albo w Safari.');
     return row(h('span', { class: 'status-muted', text: t('Niedostępne') }));
   }

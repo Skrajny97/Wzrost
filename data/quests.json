@@ -255,6 +255,7 @@
     {
       "id": "cards",
       "text": "Zagraj {count} {noun} kart o stawkę albo na Arenie.",
+      "arenaText": "Zagraj {count} {noun} kart na Arenie.",
       "counted": ["partię", "partie", "partii"],
       "settlement": true,
       "activity": "cards",

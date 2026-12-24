@@ -119,6 +119,27 @@
     // "on": the HP bars of Podbój's defenders (conquest-defenders.js), in the
     // game from version 0.8.44 (the author's 3062).
     "CONQUEST_BARS": "on",
+    "GUILD_GATE": "on",
+    // "on": the condensed screens of the Eksploracja (src/client/
+    // explore-compact.js), in the game from version 0.8.46 (the author's
+    // 3096–3098). Without it the long ones of before.
+    "EXPLORE_COMPACT": "on",
+    // Niebo życzeń, New Year's Eve and New Year's Day (src/server/newyear.js;
+    // DECISIONS.md): opens and closes by its own dates, 31.12.2026 to
+    // 1.01.2027. Stays on after them: the outfit, the frame and the aura
+    // bought there are known only with it.
+    "NEWYEAR": "on",
+    // "on": comments under the bigger changes of "Co nowego?" (src/server/
+    // news.js; 3169–3172). Without it the changes are only rated.
+    "NEWS_COMMENTS": "on",
+    // "on": the class gives its two main statistics and the player the rest
+    // (src/server/stat-points.js; DECISIONS.md, „Rozdawanie punktów od
+    // nowa”): every character gives its points anew
+    // before anything else, and for two weeks from the moment it is first on
+    // the Zaklinaczka changes affixes of other classes' stats free (3338).
+    // On in the same release as the balance of all the forms: neither goes
+    // without the other.
+    "STATS_BY_HAND": "on",
     // "on": the Oblężenie's tutorial with its clips from the game
     // (src/client/siege-tutorial.js; the author's 1444 and 1445), in the
     // game from version 0.6.17.
@@ -191,6 +212,25 @@
     // first purchase through it went through on 9.12.2026 (0.6.86), so from
     // 0.6.88 it is empty: for everyone.
     "PAYMENTS_WEB_FOR": "",
+    // The iPhone app (ios/, stage 3), on from 0.8.62 for the author's own
+    // trial of it in TestFlight; a browser and the app from the Sklep Play
+    // see nothing of them. "on" for signing in with Google and Apple in it
+    // (app-sign-in.js, apple.js), "on" for its notifications (apns.js),
+    // "app-store" for buying Punkty Systemu through Apple (app-store.js), and
+    // "authors" to keep that for the author's accounts: for everyone only
+    // with IPHONE_TEXTS announced (tools/legal-pages.mjs stops the deployment
+    // else). The keys are Worker secrets the deploy workflow sets; without
+    // them the last two stay off, and the deployment's check says so
+    // (tools/smoke-phone.mjs).
+    "APPLE_SIGN_IN": "on",
+    "APNS": "on",
+    "PAYMENTS_APP": "app-store",
+    "PAYMENTS_APP_FOR": "authors",
+    // The legal pages with what the iPhone app changes on them, shown from the
+    // first day and with the Regulamin's new points in force from the second,
+    // at least 14 days later: "2027-01-06/2027-01-20". Empty: nothing shows
+    // (3274 B). Read as the game is deployed (tools/legal-pages.mjs).
+    "IPHONE_TEXTS": "",
     // Autopay's gateway: the real one in the game.
     "AUTOPAY_HOST": "https://pay.autopay.eu",
     // The draw on the game's Discord server (src/server/discord.js): the
@@ -216,6 +256,15 @@
   "observability": {
     "enabled": true
   },
+  // The server runs beside its database, not beside the player: the database
+  // answers from Stockholm (tools/latency-census.mjs, 24.12.2026) and a screen
+  // asks it up to 17 questions one after another, each of them there and back
+  // from Warsaw, 270 ms an answer for 9 ms of work. From Stockholm the phone's
+  // question crosses the sea once. The files of src/client still come from the
+  // place nearest to the player.
+  "placement": {
+    "region": "aws:eu-north-1"
+  },
   "env": {
     // The test version at test.insightrpg.com: its own Worker and its own D1
     // database, deployed from the working branches (not main), so new parts of
@@ -223,6 +272,7 @@
     // database ID is filled in by the deploy workflow, as above.
     "test": {
       "name": "wzrost-test",
+      "placement": { "region": "aws:eu-north-1" },
       "workers_dev": true,
       "routes": [{ "pattern": "test.insightrpg.com", "custom_domain": true }],
       "d1_databases": [
@@ -278,6 +328,12 @@
         "CONQUEST": "on",
         // The defenders' HP bars, as in the game (3062).
         "CONQUEST_BARS": "on",
+        "GUILD_GATE": "on",
+        // The condensed screens of the Eksploracja, as in the game.
+        "EXPLORE_COMPACT": "on",
+        "NEWS_COMMENTS": "on",
+        // The statistics given by the players, as in the game.
+        "STATS_BY_HAND": "on",
         // The Oblężenie's tutorial, as in the game (1444, 1445).
         "SIEGE_TUTORIAL": "on",
         // The effects of the Oblężenia and the Podbój, as in the game
@@ -304,12 +360,21 @@
         // Wigilia (src/server/wigilia.js): Mikołaj's gift all day, every
         // day, once a day, so it can be tried before Christmas Eve.
         "WIGILIA": "test",
+        // Niebo życzeń (src/server/newyear.js): New Year's Eve and New
+        // Year's Day over and over, five minutes each. The game takes "on",
+        // the event on its two days; without it there is nothing of it.
+        "NEWYEAR": "test",
         // The payments for Punkty Systemu: off here. The app from the Sklep
         // Play opens the game's own address, not this one, so Google Play
         // Billing has nothing to buy on the test version; Stripe has no keys
         // here either.
         "PAYMENTS": "",
         "PAYMENTS_WEB": "",
+        // The iPhone app's sign-in, notifications and purchases: off here
+        // too, until there are Apple's keys to try them with.
+        "APPLE_SIGN_IN": "",
+        "APNS": "",
+        "PAYMENTS_APP": "",
         "AUTOPAY_HOST": "https://testpay.autopay.eu"
       },
       "triggers": {

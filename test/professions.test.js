@@ -109,7 +109,7 @@ describe('herbalism in the engine', () => {
     assert.equal(minutes.length, 72);
   });
 
-  test('about 6 Żywokost an hour at level 1, twice as many at 50, the time shared among the herbs', () => {
+  test('about 6 Żywokost an hour at level 1, twice as many at 50, each herb chosen gathered the whole of the time (3044)', () => {
     // #535 (the author, 20.12.2026: „Rybołówstwo i Zielarstwo też musi
     // dawać tylko 1,5 razy więcej wszystkiego”): the Zagajnik brings 1.5
     // times the herbs of before.
@@ -117,9 +117,9 @@ describe('herbalism in the engine', () => {
     assert.equal(more, 1.5);
     assert.ok(Math.abs(expectedHerbs(['comfrey'], 60, 1, content).comfrey.expected - 6 * more) < 1e-9);
     assert.ok(Math.abs(expectedHerbs(['comfrey'], 60, 50, content).comfrey.expected - 11.88 * more) < 1e-9);
-    const shared = expectedHerbs(['comfrey', 'mugwort'], 60, 10, content);
-    assert.ok(Math.abs(shared.comfrey.expected - 3.54 * more) < 1e-9);
-    assert.ok(Math.abs(shared.mugwort.expected - 2.95 * more) < 1e-9);
+    const both = expectedHerbs(['comfrey', 'mugwort'], 60, 10, content);
+    assert.ok(Math.abs(both.comfrey.expected - 7.08 * more) < 1e-9);
+    assert.ok(Math.abs(both.mugwort.expected - 5.9 * more) < 1e-9);
     // The same seed gathers the same; the counts stay within the spread.
     const night = { herbIds: ['comfrey'], minutes: 480, level: 1, seed: 'noc' };
     assert.deepEqual(gatherHerbs(night, content), gatherHerbs(night, content));
@@ -148,7 +148,7 @@ describe('herbalism in the engine', () => {
     // The same lines as after an exploration, one gain to a line.
     assert.deepEqual(work.messages.slice(0, 4), [
       `Osiągnięto poziom: ${work.level}`,
-      `Zdobyto wolne punkty statystyk: +${8 * (work.level - 10)}`,
+      `Zdobyto wolne punkty statystyk: +${content.balance.statRule.pointsPerLevel * (work.level - 10)}`,
       `Zdobyto Punkty Czasu: +${work.timePoints}`,
       'Awansowałeś. Twoje HP i Mana odnowiły się.',
     ]);
@@ -265,7 +265,7 @@ describe('herbalism through the API', () => {
     const { data } = await call('GET', '/api/character', { cookie });
     const { intro, list, gathering } = data.character.professions;
     // The System's words over the squares, which the narrator points at.
-    assert.equal(intro, 'W czasie pracy postać nie wyrusza na wyprawy, a jej rany się goją. Każdy poziom profesji wzmacnia dwie statystyki. Rozwijać możesz wszystkie profesje, ale naraz pracujesz tylko w jednej.');
+    assert.equal(intro, 'W czasie pracy postać nie wyrusza na wyprawy, a jej rany się goją. Każdy poziom profesji wzmacnia dwie statystyki. Rozwijać możesz wszystkie profesje, ale naraz pracujesz tylko w jednej. Następne zlecenia poczekają w kolejce i ruszą same, jedno po drugim.');
     assert.deepEqual(list.map((profession) => [profession.name, profession.level, profession.soon]), [
       ['Zielarstwo', 1, false],
       ['Alchemia', 1, false],

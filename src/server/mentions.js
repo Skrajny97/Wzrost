@@ -37,6 +37,7 @@
 // na czacie”).
 
 import { everyoneMention, gendered, isUnlocked, mentionKey, mentionPlaces, pickMentions } from '../engine/index.js';
+import { PHONES } from './apns.js';
 import { shownText } from './chat.js';
 import { chatChannels, content } from './content.js';
 import { accountLanguage, runInLanguage } from './i18n.js';
@@ -58,9 +59,10 @@ const GUILD_PREFIX = 'guild:';
 // phone notification goes for it: [{ characterId, written, push }].
 export async function findMentions(db, text, { userId, channel, recipientId = null }, now) {
   // None on a guild's board nor in its leaders' channel (998), nor in a
-  // party's channel or the moderation's (staff): they tag no one, so no
+  // party's channel, the moderation's (staff) or under an entry of "Co
+  // nowego?" (news:<id>): they tag no one, so no
   // notification tells their words outside them.
-  if (channel.startsWith('notice:') || channel.startsWith('lead:') || channel.startsWith('party:') || channel === 'staff') return [];
+  if (channel.startsWith('notice:') || channel.startsWith('lead:') || channel.startsWith('party:') || channel.startsWith('news:') || channel === 'staff') return [];
   const places = mentionPlaces(text);
   if (places.length === 0) return [];
   const guild = channel.startsWith(GUILD_PREFIX);
@@ -217,7 +219,9 @@ const channelName = (channel) =>
       : (content().chat.channels.find((entry) => entry.id === channel)?.name ?? channel);
 
 // The phone notifications of the tags made after `from` up to `to`: Map of
-// user id → [{ tag, url, at, title, body }], oldest first. Only to a played
+// user id → [{ tag, url, at, title, body, bare }], oldest first; `bare` says
+// the same without the message, for a phone whose notifications another can
+// read (apns.js). Only to a played
 // character whose player has a phone signed up, while its message is still
 // there, the character has not read its channel that far (chat_seen) and
 // does not hide its writer, and in a guild's channel only while the
@@ -241,7 +245,7 @@ export async function mentionNotices(db, from, to) {
        JOIN characters c ON c.id = x.character_id
        JOIN characters w ON w.id = m.character_id
        WHERE x.push = 1 AND x.created_at > ? AND x.created_at <= ? AND c.role = 'player' AND m.system = 0
-         AND c.user_id IN (SELECT user_id FROM push_subscriptions WHERE gone_at IS NULL)
+         AND c.user_id IN (${PHONES})
          AND m.hidden_at IS NULL
          AND m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = c.user_id)
          AND (m.channel NOT LIKE '${GUILD_PREFIX}%' OR m.channel = (SELECT '${GUILD_PREFIX}' || g.guild_id FROM guild_members g WHERE g.character_id = c.id))
@@ -265,6 +269,7 @@ export async function mentionNotices(db, from, to) {
         at: row.created_at,
         title: filled(texts.pushTitle, words),
         body: filled(gendered(all ? texts.pushEveryone : texts.pushBody, row.appearance), words),
+        bare: filled(gendered(all ? texts.pushEveryoneBare : texts.pushBodyBare, row.appearance), words),
       };
     });
     due.set(row.user_id, [...(due.get(row.user_id) ?? []), notice]);
@@ -292,7 +297,7 @@ export async function privateNotices(db, from, to) {
        JOIN characters c ON c.id = m.recipient_id
        JOIN characters w ON w.id = m.character_id
        WHERE m.channel = '${PRIVATE}' AND m.system = 0 AND m.created_at > ? AND m.created_at <= ? AND c.role = 'player'
-         AND c.user_id IN (SELECT user_id FROM push_subscriptions WHERE gone_at IS NULL)
+         AND c.user_id IN (${PHONES})
          AND m.hidden_at IS NULL
          AND m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = c.user_id)
          AND NOT EXISTS (SELECT 1 FROM chat_messages e WHERE e.channel = '${PRIVATE}' AND e.character_id = m.character_id
@@ -314,6 +319,7 @@ export async function privateNotices(db, from, to) {
         at: row.created_at,
         title: filled(texts.pushTitle, words),
         body: filled(gendered(texts.pushPrivate, row.appearance), words),
+        bare: filled(gendered(texts.pushPrivateBare, row.appearance), words),
       };
     });
     due.set(row.user_id, [...(due.get(row.user_id) ?? []), notice]);

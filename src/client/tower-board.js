@@ -512,7 +512,7 @@ export function mountTowerBoard(container, { navigate, heading }) {
     const going = climb();
     return [
       base,
-      t('Każdy, kto walczy obok Ciebie, dokłada do tego najwyżej {share}%, a gdy ma mniejszą Moc niż Ty, odpowiednio mniej.', { share: formatNumber(Math.round(view.perFighter * 100)) }),
+      t('Każdy, kto walczy obok Ciebie, dokłada do tego najwyżej {share}%, a gdy jest słabszy od Ciebie, odpowiednio mniej.', { share: formatNumber(Math.round(view.perFighter * 100)) }),
       !going.missing && going.help > 1 && t('Z Twoim składem: ×{now}.', { now: formatDecimal(strength * going.help) }),
     ]
       .filter(Boolean)

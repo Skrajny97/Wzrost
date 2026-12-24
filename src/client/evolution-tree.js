@@ -17,11 +17,12 @@ import { classArt } from './class-art.js';
 import { stepTiles } from './craft-tiles.js';
 import { fill, h, icon } from './dom.js';
 import { evolutionCard } from './evolution.js';
+import { styleMarks } from './fight-style.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { call, state } from './state.js';
-import { openSheet, systemPanel } from './ui.js';
+import { openSheet, pageHeading, systemPanel } from './ui.js';
 
 // The trees asked for, by class and look: they do not change while the
 // game is open. A failed ask is asked again next time.
@@ -49,12 +50,12 @@ function levelList(levels) {
 
 /**
  * @param {HTMLElement} container
- * @param {{ classId?: string | null, appearance?: string | null, skin?: string | null, current?: string | null, back?: Node | null }} options
+ * @param {{ classId?: string | null, appearance?: string | null, skin?: string | null, current?: string | null, back?: Node | null, backHash?: string | null }} options
  *   classId: the class shown first; appearance and skin: the figures' look;
  *   current: the character's form, marked; back: the way back, over the
- *   heading.
+ *   heading; backHash: the view „Powrót” beside the heading leads to.
  */
-export function renderEvolutionTree(container, { classId = null, appearance = null, skin = null, current = null, back = null } = {}) {
+export function renderEvolutionTree(container, { classId = null, appearance = null, skin = null, current = null, back = null, backHash = null } = {}) {
   const classes = state.content.classes;
   let shown = classes.some((one) => one.id === classId) ? classId : classes[0].id;
   let look = appearance ?? state.content.appearances[0].id;
@@ -66,8 +67,10 @@ export function renderEvolutionTree(container, { classId = null, appearance = nu
   let drawn = 0;
 
   const art = placeArt(state.content.evolutionPlace);
-  const heading = h('div', { class: `page-heading${art ? ' evolution-heading' : ''}` }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Drzewko ewolucji') }));
-  if (art) heading.style.setProperty('--place-art', `url("${art}")`);
+  const place = art ? { '--place-art': `url("${art}")` } : {};
+  const heading = backHash
+    ? [pageHeading(t('Drzewko ewolucji'), null, { back: backHash }), art && h('div', { class: 'place-picture', 'aria-hidden': 'true', vars: place })]
+    : h('div', { class: `page-heading${art ? ' evolution-heading' : ''}`, vars: place }, h('h1', { class: 'page-title', tabindex: '-1', text: t('Drzewko ewolucji') }));
   const intro = h('div', { class: 'evo-tree-intro' });
   const picker = h('div', { class: 'evo-tree-picker' });
   const board = h('div', { class: 'evo-tree-board' });
@@ -153,7 +156,7 @@ export function renderEvolutionTree(container, { classId = null, appearance = nu
           h(
             'section',
             { class: 'evo-path', 'aria-label': t('Ścieżka: {path}', { path: path.name ?? '' }) },
-            h('p', { class: 'evo-path-name' }, h('span', { class: 'evo-path-label', text: t('Ścieżka') }), h('strong', { text: path.name ?? '' })),
+            h('p', { class: 'evo-path-name' }, h('span', { class: 'evo-path-label', text: t('Ścieżka') }), h('strong', { text: path.name ?? '' }), path.forms[0]?.style && styleMarks(path.forms[0].style)),
             h(
               'ol',
               { class: 'evo-path-forms' },

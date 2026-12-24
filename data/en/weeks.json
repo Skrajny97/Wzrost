@@ -31,6 +31,8 @@
     "profession-xp": { "up": "{value}% more profession XP", "down": "{value}% less profession XP", "short": "{value}% profession XP" },
     "herbs": { "up": "{value}% more herbs in Herbalism", "down": "{value}% fewer herbs in Herbalism", "short": "{value}% herbs in Herbalism" },
     "minerals": { "up": "{value}% more minerals in Mining", "down": "{value}% fewer minerals in Mining", "short": "{value}% minerals in Mining" },
+    "fish": { "up": "{value}% more fish in Fishing", "down": "{value}% fewer fish in Fishing", "short": "{value}% fish in Fishing" },
+    "crops": { "up": "{value}% more crops in Farming", "down": "{value}% fewer crops in Farming", "short": "{value}% crops in Farming" },
     "camp": { "up": "the Camp's buildings give {value}% more", "down": "the Camp's buildings give {value}% less", "short": "{value}% from the Camp's buildings" },
     "rest": { "up": "resting {value}% faster", "down": "resting {value}% slower", "short": "{value}% resting speed" },
     "upgrade": { "up": "{value}% better upgrade chance on the Anvil", "down": "{value}% lower upgrade chance on the Anvil", "short": "{value}% upgrade chance on the Anvil" },
@@ -89,6 +91,7 @@
     "long-night": { "name": "Week of the Long Night" },
     "mistletoe": { "name": "Week of Mistletoe" },
     "solstice": { "name": "Week of the Solstice" },
-    "gody": { "name": "Week of Gody" }
+    "gody": { "name": "Week of Gody" },
+    "new-year": { "name": "Week of the New Year" }
   }
 }

@@ -10,18 +10,19 @@
 // level, the tab says so as the other locked modules do.
 
 import { cropSprite, dishSprite, fishSprite, herbSprite, itemSprite, materialSprite, mineralSprite, placeArt, potionSprite, resourceArt, residentBust, scrollArt, settlementGround, settlementPlaceArt, settlementTorchArt } from '../art.js';
+import { boardFireworks } from '../board-fireworks.js';
 import { andrzejkiCard, fortuneWaits } from '../andrzejki.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
-import { countOf, formatCountdown, formatDecimal, formatHours, formatNumber, saleGold, tradePace } from '../format.js';
-import { leaveView, openView, pushView } from '../history.js';
+import { countOf, dayFormat, formatCountdown, formatDecimal, formatHours, formatNumber, saleGold, tradePace } from '../format.js';
+import { leaveView, openView, pushView, swapView } from '../history.js';
 import { t } from '../i18n.js';
 import { detailsFold, powerChange, simpleMode } from '../power.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { setMusicPlace } from '../music.js';
 import { dayPart } from '../scenes.js';
 import { call, isUnlocked, serverNow, state, unlockInfo } from '../state.js';
-import { closeSheet, confirmAction, howItWorks, openSheet, pageHeading, rerollDie, rerollsText, systemPanel, toast, withButton } from '../ui.js';
+import { closeSheet, confirmAction, howItWorks, openSheet, pageHeading, rerollDie, rerollsText, systemPanel, toast, wayRow, withButton } from '../ui.js';
 import { companionItemId } from '../companions.js';
 import { askGuildButton } from '../guild-requests.js';
 import { mountCasino } from '../casino.js';
@@ -30,15 +31,19 @@ import { mountLabyrinth } from '../labyrinth.js';
 import { trialHallCards } from '../trial-hall.js';
 import { mountPvpArena } from '../pvp-arena.js';
 import { stableCard } from '../stable.js';
+import { chestTold, chestUse, costUse, haveText, inChest, needAtHand, withChest } from '../chest-goods.js';
 import { stackName, stitchChange, tanneryCard } from '../tannery.js';
 import { wantedCard } from '../wanted.js';
 import { chamberWaits, HERMIT_PAGES, HERMIT_TABS, hermitBoard, hermitPage } from '../hermit.js';
 import { residentGifts } from '../resident-gifts.js';
 import { itemSummary, piecesText, starWords } from './character.js';
 import { playSound } from '../sound.js';
-import { goodsFacts, goodsMeta, mountMarket, stackArt } from './market.js';
+import { goodsFacts, goodsMeta, stackArt } from './market.js';
+import { MARKET, marketPage, mountMarket } from '../market-screens.js';
 import { buyPanel, goldPrice, shopTiles } from '../shop-tiles.js';
+// [Bractwa]
 import { WORLD, worldOn } from './brotherhoods.js';
+// [/Bractwa]
 
 // Whether "Akceptacja Bractw" over the board is open, kept on the device.
 const STANDINGS_KEY = 'insight-standings-open';
@@ -144,15 +149,32 @@ export function mountSettlement(container, { params = {} } = {}) {
   // - na zakładkę Labiryntu i samych Prób otwarcia nowego Regiony
   // Wewnętrznego danej Krainy"), named by the address as the Karczma's is.
   let trialHallTab = TRIAL_HALL_TABS.includes(params.tab) ? params.tab : TRIAL_HALL_TABS[0];
-  // The Targowisko's panel, mounted once and kept while the screen redraws
-  // itself, so that a redraw does not ask the server for it again.
+  // The Targowisko (market-screens.js), mounted once and kept while the screen
+  // redraws itself, so that a redraw does not ask the server for it again: its
+  // start under the place's address, or the page the address names, each a view
+  // deeper, which it follows while it is on the screen (follow, app.js).
+  let marketAt = { tab: params.tab ?? null, sub: params.sub ?? null };
   let market = null;
-  const marketPanel = () => {
-    if (!market) {
-      const holder = h('div', { class: 'market' });
-      market = { holder, ...mountMarket(holder) };
-    } else market.refresh();
-    return market.holder;
+  const marketView = (place, resident) => {
+    if (market) {
+      market.go(marketAt);
+      market.refresh({ resident });
+      return;
+    }
+    market = mountMarket(container, {
+      at: marketAt,
+      place,
+      resident,
+      open: (event, hash) => openView(event, hash, HISTORY_KEY),
+      swap: (hash) => swapView({ preventDefault() {} }, hash),
+      back: (hash) => leaveView(hash ?? SETTLEMENT, 1, HISTORY_KEY),
+      gifts: () => residentGifts(data.residents.find((one) => one.id === resident.id), data.gifts, apply),
+      plays: playsCards(place, resident),
+      // The dot of the place on the board follows what waits there.
+      onWaiting: (waiting) => {
+        if (data?.market) data.market.waiting = waiting;
+      },
+    });
   };
   // The Salon Gier (casino.js), kept so too: its board under Szczęsny's
   // card, or the page of a game or of the Karty the address names (#354),
@@ -330,13 +352,11 @@ export function mountSettlement(container, { params = {} } = {}) {
             if (!sure) return;
           }
           const answer = await call('POST', '/api/settlement/deliver', { orderId: order.id, ...(withChest && { fromChest: true }) });
-          // `taught`: the rare recipes Jagna teaches as the Bractwo
-          // Zielarzy's reputation reaches a standing (682 A and C).
-          const { gold, systemPoints, taught } = answer.delivered;
+          const { gold, systemPoints } = answer.delivered;
           const paid = systemPoints
             ? t('Zlecenie oddane: +{gold} złota, +{points} PS.', { gold: formatNumber(gold), points: systemPoints })
             : t('Zlecenie oddane: +{gold} złota.', { gold: formatNumber(gold) });
-          toast(`${paid}${taught ? ` ${taught}` : ''}`);
+          toast(paid);
           apply(answer);
         }),
     });
@@ -564,6 +584,14 @@ export function mountSettlement(container, { params = {} } = {}) {
   // own, and „Nosi Dobrogost” for one a hired companion wears (1.12.2026).
   const wornChip = (item) =>
     item.companion ? h('span', { class: 'chip', text: t('Nosi {name}', { name: item.companion.name }) }) : item.equipped && h('span', { class: 'chip', text: t('Założony') });
+  // In the Zaklinaczka's list, over it „Za darmo” for one with an affix she
+  // changes free (3338): one under the other, as both side by side pushed
+  // the window wider than a small phone (23.12.2026).
+  const affixChips = (item) => {
+    const free = item.hints?.some((hint) => hint.free) && h('span', { class: 'chip chip--free', text: t('Za darmo') });
+    const worn = wornChip(item);
+    return free && worn ? h('span', { class: 'item-row-chips' }, free, worn) : free || worn;
+  };
   // What a service's request names: the character's item by its id, or the
   // companion and the slot of one a companion wears.
   const itemTarget = (item) => (item.companion ? { companionId: item.companion.id, slot: item.slot } : { itemId: item.id });
@@ -574,9 +602,11 @@ export function mountSettlement(container, { params = {} } = {}) {
   // graficznie to przedstawić"). `need` is the materials' count and rarity
   // with the pieces of that rarity held (`have`; since #295 the one material
   // of the rarity) and those the server takes (`takes`, null while too
-  // few), or null; `takes` and `rule` are the
+  // few), or null, the Skrzynia Konta's counted with them (chest-goods.js);
+  // `takes` and `rule` are the
   // sentences on them (t(), with {pieces}, and {count} and {rarity}).
-  function costPart({ gold, need, title, takes, rule }) {
+  function costPart({ gold, need: own, title, takes, rule }) {
+    const need = needAtHand(own);
     const goldShort = Math.max(0, gold - state.character.gold);
     const chip = (art, label, have, wanted) =>
       h('li', { class: `cost${have < wanted ? ' cost--missing' : ''}` }, art, h('span', { text: label }), h('strong', { text: `${formatNumber(have)} / ${formatNumber(wanted)}` }));
@@ -601,6 +631,7 @@ export function mountSettlement(container, { params = {} } = {}) {
             class: 'muted',
             text: need.takes ? t(takes, { pieces: piecesText(need.takes) }) : t(rule, { count: formatNumber(need.count), rarity: need.rarityName }),
           }),
+        costUse({}, need) && h('p', { class: 'muted', text: costUse({}, need) }),
         missing.length > 0 && h('p', { class: 'region-warning', text: t('Brakuje: {what}.', { what: missing.join(', ') }) }),
         materialShort > 0 && h('p', { class: 'system-hint', text: t('Materiały tej rzadkości wypadają ze stworów na wyprawach. Kupisz je też na Targowisku.') }),
         // A material of the rarity, from the guild (346 A): what is missing
@@ -653,22 +684,26 @@ export function mountSettlement(container, { params = {} } = {}) {
       const item = data.imbue.items.find((one) => one.id === itemId);
       if (!item) return pickItem();
       const now = item.element && data.imbue.elements.find((one) => one.element === item.element);
+      // The same parts of the item's rarity, whatever the element (#308), the
+      // Skrzynia Konta's among those at hand (chest-goods.js).
+      const chest = inChest('part', item.part.id);
+      const cost = { ...item.part, have: item.part.have + chest, chest };
+      const head = h('div', { class: 'settlement-reforge-item' }, itemHead(item));
+      chestTold(['part'], () => head.isConnected && pickElement(itemId));
       fill(
         body,
-        h('button', { type: 'button', class: 'link-button settlement-back', onClick: pickItem }, icon('back', { size: 16 }), t('Inny przedmiot')),
-        h('div', { class: 'settlement-reforge-item' }, itemHead(item)),
+        h('button', { type: 'button', class: 'button button--world button--small step-back', onClick: pickItem }, icon('back', { size: 18 }), t('Inny przedmiot')),
+        head,
         // A new element takes the place of the old one, on a weapon and on
         // armour alike (#342; from #193 armour kept its first).
         now && h('p', { class: 'muted', text: t('Ma już żywioł: {element}. Nowy zastąpi stary.', { element: now.name }) }),
         // Where the parts come from, while they are short (#308).
-        item.part.have < item.part.count &&
+        cost.have < cost.count &&
           h('p', { class: 'system-hint', text: t('Części tej rzadkości kupisz na Ladzie złomiarza i na Targowisku, a Stół rozbiórki robi je z rozebranych przedmiotów tej rzadkości.') }),
         data.imbue.elements.map((element) => {
           // What it gives (#342): a weapon extra damage of the element on top
           // of every blow, an armour piece resistance to it.
           const gives = item.gives.share !== undefined ? `${element.damage} +${Math.round(item.gives.share * 100)}%` : `${element.resist} +${formatNumber(item.gives.resist)}`;
-          // The same parts of the item's rarity, whatever the element (#308).
-          const cost = item.part;
           const ready = cost.have >= cost.count && state.character.gold >= item.gold && item.element !== element.element;
           return h(
             'div',
@@ -676,7 +711,7 @@ export function mountSettlement(container, { params = {} } = {}) {
             h('p', {}, h('strong', { text: capital(element.name) }), ` · ${gives}`),
             h('p', {
               class: 'muted',
-              text: t('{gold} zł. i {count} × {material} (masz {have})', { gold: formatNumber(item.gold), count: cost.count, material: cost.name, have: formatNumber(cost.have) }),
+              text: t('{gold} zł. i {count} × {material} (masz {have})', { gold: formatNumber(item.gold), count: cost.count, material: cost.name, have: haveText(cost.have, cost.chest) }),
             }),
             h('button', {
               type: 'button',
@@ -697,6 +732,13 @@ export function mountSettlement(container, { params = {} } = {}) {
     }
   }
 
+  // The free changes of affixes of stats outside the wearer's class, for two
+  // weeks after the players began to give the points by hand (3338; the
+  // server's `freeUntil`): until when, on her card and over her work.
+  const freeNote = () =>
+    data.reforge.freeUntil &&
+    h('p', { class: 'system-hint settlement-free', text: t('Do {date} afiksy statystyk spoza Twojej klasy zmienisz za darmo. Każdy afiks raz.', { date: dayFormat.format(new Date(data.reforge.freeUntil - 1)) }) });
+
   function reforgeSheet() {
     const body = h('div', { class: 'settlement-reforge' });
     openSheet(h('h2', { class: 'sheet-title', text: t('Zaklęcie afiksu') }), body);
@@ -713,6 +755,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           ? h('p', { class: 'muted', text: t('Nie masz przedmiotów z afiksami do zaklęcia.') })
           : [
               h('p', { class: 'sheet-text', text: t('Wybierz przedmiot. Zaklinaczka zaklnie jeden jego afiks: wylosuje go od nowa.') }),
+              freeNote(),
               h(
                 'ul',
                 { class: 'item-list' },
@@ -720,7 +763,7 @@ export function mountSettlement(container, { params = {} } = {}) {
                   h(
                     'li',
                     {},
-                    h('button', { type: 'button', class: 'item-row', onClick: () => pickAffix(item.id) }, itemHead(item), wornChip(item)),
+                    h('button', { type: 'button', class: 'item-row', onClick: () => pickAffix(item.id) }, itemHead(item), affixChips(item)),
                   ),
                 ),
               ),
@@ -741,13 +784,16 @@ export function mountSettlement(container, { params = {} } = {}) {
           takes: 'Zaklęcie weźmie: {pieces}.',
           rule: 'Zaklęcie bierze {count} szt. materiałów o rzadkości „{rarity}”.',
         });
-        const ready = chosen !== null && cost.goldShort === 0 && cost.materialReady;
+        // One of a stat outside the class, in the weeks of the free changes.
+        const free = chosen !== null && item.hints?.[chosen]?.free === true;
+        const ready = chosen !== null && (free || (cost.goldShort === 0 && cost.materialReady));
         fill(
           body,
-          h('button', { type: 'button', class: 'link-button settlement-back', onClick: pickItem }, icon('back', { size: 16 }), t('Inny przedmiot')),
+          h('button', { type: 'button', class: 'button button--world button--small step-back', onClick: pickItem }, icon('back', { size: 18 }), t('Inny przedmiot')),
           h('div', { class: 'settlement-reforge-item' }, itemHead(item)),
           // The cost first, seen at once.
-          cost.element,
+          free ? h('p', { class: 'settlement-free-cost', text: t('Ten afiks zmienisz za darmo, raz.') }) : cost.element,
+          freeNote(),
           h('p', { class: 'field-label', text: t('Afiks do zaklęcia') }),
           h(
             'div',
@@ -762,7 +808,7 @@ export function mountSettlement(container, { params = {} } = {}) {
                   type: 'button',
                   class: 'item-row trade-pick settlement-pick',
                   'aria-pressed': String(index === chosen),
-                  'aria-label': [label, hint.important && t('ważne dla Twojej klasy'), hint.worth && t('warto zakląć')].filter(Boolean).join(', '),
+                  'aria-label': [label, hint.important && t('ważne dla Twojej klasy'), hint.worth && t('warto zakląć'), hint.free && t('za darmo')].filter(Boolean).join(', '),
                   onClick: () => {
                     chosen = index;
                     draw();
@@ -774,6 +820,7 @@ export function mountSettlement(container, { params = {} } = {}) {
                   hint.important && h('span', { class: 'affix-star', 'aria-hidden': 'true', text: '★ ' }),
                   label,
                   hint.worth && h('span', { class: 'affix-worth', text: t('Warto zakląć') }),
+                  hint.free && h('span', { class: 'affix-worth', text: t('Za darmo') }),
                 ),
                 pickMark(),
               );
@@ -783,19 +830,22 @@ export function mountSettlement(container, { params = {} } = {}) {
           h('button', {
             type: 'button',
             class: 'button button--world',
-            text: chosen === null ? t('Wybierz afiks') : cost.goldShort > 0 ? t('Brakuje złota') : !cost.materialReady ? t('Brakuje materiału') : t('Zaklnij'),
+            text: chosen === null ? t('Wybierz afiks') : free ? t('Zaklnij za darmo') : cost.goldShort > 0 ? t('Brakuje złota') : !cost.materialReady ? t('Brakuje materiału') : t('Zaklnij'),
             disabled: !ready,
             onClick: (event) =>
               withButton(event.currentTarget, async () => {
-                const answer = await call('POST', '/api/settlement/reforge', { ...itemTarget(item), affix: chosen });
+                const answer = await call('POST', '/api/settlement/reforge', { ...itemTarget(item), affix: chosen, ...(free && { free: true }) });
                 await load();
                 if (answer.pending) choose(answer.pending, { affix: chosen });
                 else showResult(answer.result, { affix: chosen });
               }),
           }),
         );
+        shown = body.lastElementChild;
       };
+      let shown = null;
       draw();
+      chestTold(['material'], () => shown.isConnected && draw());
     }
 
     // The affixes she drew: the one tapped goes on the item.
@@ -918,12 +968,10 @@ export function mountSettlement(container, { params = {} } = {}) {
     );
     const beds =
       places > 0 &&
-      h(
-        'p',
-        { class: 'muted' },
-        `${t('Posłania: {count} z {all}.', { count: hired.length, all: places })}${full && moreBeds ? ` ${t('Kolejne da rozbudowa Kwater.')}` : ''} `,
-        hired.length > 0 && h('a', { href: '#/oboz/quarters', text: hired.length === 1 ? t('Twój towarzysz czeka w Kwaterach.') : t('Twoi towarzysze czekają w Kwaterach.') }),
-      );
+      [
+        h('p', { class: 'muted', text: `${t('Posłania: {count} z {all}.', { count: hired.length, all: places })}${full && moreBeds ? ` ${t('Kolejne da rozbudowa Kwater.')}` : ''}` }),
+        hired.length > 0 && wayRow('#/oboz/quarters', hired.length === 1 ? t('Twój towarzysz czeka w Kwaterach.') : t('Twoi towarzysze czekają w Kwaterach.')),
+      ];
     // "Nowi kandydaci" (890 B; the players' idea passed on by the author,
     // 12.11.2026): four others for the rest of the week, for gold, a few
     // times a week, each dearer; the companions hired stay.
@@ -1006,10 +1054,9 @@ export function mountSettlement(container, { params = {} } = {}) {
       buy: async (count) => {
         const answer = await call('POST', '/api/settlement/herbalist/buy', { id: good.key, count });
         apply(answer);
-        // `taught`: the rare recipes the trade made her teach (121 A).
-        const { name, count: bought, gold, points, taught } = answer.bought;
+        const { name, count: bought, gold, points } = answer.bought;
         toast(
-          `${t('Kupione: {name} ×{count} za {gold} zł.', { name, count: formatNumber(bought), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z Jagną i reputacja Bractwa Zielarzy +{points}.', { points })}` : ''}${taught ? ` ${taught}` : ''}`,
+          `${t('Kupione: {name} ×{count} za {gold} zł.', { name, count: formatNumber(bought), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z Jagną i reputacja Bractwa Zielarzy +{points}.', { points })}` : ''}`,
         );
       },
     });
@@ -1039,34 +1086,6 @@ export function mountSettlement(container, { params = {} } = {}) {
         panel: herbPanel,
       }),
       shop.next && h('p', { class: 'muted', text: t('Od stopnia relacji {standing} dojdą: {herbs}.', { standing: shop.next.standing, herbs: shop.next.herbs.join(', ') }) }),
-      herbalistRecipes(),
-    );
-  }
-
-  // Jagna's rare recipes of Alchemia under her herbs (121 A: "zaufanym
-  // zdradza rzadkie receptury"): those she has taught, each with its icon
-  // and when the Pracownia brews it, and the standing that teaches the next.
-  function herbalistRecipes() {
-    const { recipes } = data.herbalist;
-    if (!recipes || (recipes.taught.length === 0 && !recipes.next)) return null;
-    return h(
-      'div',
-      { class: 'stack' },
-      h('h2', { class: 'section-title', text: recipes.title }),
-      recipes.taught.length > 0 &&
-        h(
-          'ul',
-          { class: 'settlement-goods' },
-          recipes.taught.map((recipe) =>
-            h(
-              'li',
-              { class: 'settlement-good' },
-              h('p', { class: 'settlement-good-name' }, h('span', { class: 'potion-pick-art' }, stackArt({ kind: 'potion', key: recipe.id })), h('strong', { text: recipe.name })),
-              h('p', { class: 'muted', text: recipe.note }),
-            ),
-          ),
-        ),
-      recipes.next && h('p', { class: 'muted', text: recipes.next }),
     );
   }
 
@@ -1121,9 +1140,9 @@ export function mountSettlement(container, { params = {} } = {}) {
         const answer = await call('POST', '/api/settlement/herbalist', { kind: good.kind, id: good.id, count });
         closeSheet();
         apply(answer);
-        const { gold, points, taught } = answer.sold;
+        const { gold, points } = answer.sold;
         toast(
-          `${t('Jagna płaci {gold} zł.', { gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z nią i reputacja Bractwa Zielarzy +{points}.', { points })}` : ''}${taught ? ` ${taught}` : ''}`,
+          `${t('Jagna płaci {gold} zł.', { gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z nią i reputacja Bractwa Zielarzy +{points}.', { points })}` : ''}`,
         );
       }),
     );
@@ -1278,7 +1297,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         const ready = cost.goldShort === 0 && cost.materialReady;
         fill(
           body,
-          h('button', { type: 'button', class: 'link-button settlement-back', onClick: pickItem }, icon('back', { size: 16 }), t('Inny przedmiot')),
+          h('button', { type: 'button', class: 'button button--world button--small step-back', onClick: pickItem }, icon('back', { size: 18 }), t('Inny przedmiot')),
           h('div', { class: 'settlement-reforge-item' }, itemHead(item)),
           h(
             'p',
@@ -1302,8 +1321,11 @@ export function mountSettlement(container, { params = {} } = {}) {
               }),
           }),
         );
+        shown = cost.element[0];
       };
+      let shown = null;
       draw();
+      chestTold(['material'], () => shown.isConnected && draw());
     }
 
     function showResult(raised) {
@@ -1335,7 +1357,10 @@ export function mountSettlement(container, { params = {} } = {}) {
     function pickCount(stack) {
       // As many pieces as the stack has and the gold pays for, one at least.
       // On a slider beside "−" and "+", as his buying and selling (#330).
-      const most = Math.max(1, Math.min(stack.count, Math.floor(state.character.gold / stack.gold)));
+      // The Skrzynia Konta's pieces count too (chest-goods.js).
+      const chest = inChest('material', stack.key);
+      const have = stack.count + chest;
+      const most = Math.max(1, Math.min(have, Math.floor(state.character.gold / stack.gold)));
       let count = 1;
       const cost = h('div', { class: 'stack' });
       const go = h('button', { type: 'button', class: 'button button--world' });
@@ -1344,7 +1369,8 @@ export function mountSettlement(container, { params = {} } = {}) {
         count = Math.min(most, Math.max(1, next));
         pieces.show(count);
         const part = costPart({ gold: stack.gold * count, need: null, title: t('Koszt przeszycia') });
-        fill(cost, part.element);
+        const fromChest = chestUse([{ name: stack.name, count, have, chest }]);
+        fill(cost, part.element, fromChest && h('p', { class: 'muted', text: fromChest }));
         go.textContent = part.goldShort > 0 ? t('Brakuje złota') : t('Przeszyj');
         go.disabled = part.goldShort > 0;
       }
@@ -1357,7 +1383,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       );
       fill(
         body,
-        stackName(stack),
+        stackName({ ...stack, count: have }),
         stitchChange(stack.rarity, stack.rarityName, stack.next, stack.nextName),
         h('p', { class: 'muted', text: t('Przeszycie jednej sztuki kosztuje {gold} zł.', { gold: formatNumber(stack.gold) }) }),
         pieces.node,
@@ -1457,6 +1483,10 @@ export function mountSettlement(container, { params = {} } = {}) {
       ),
     );
 
+  // The parts of a star at hand, the Skrzynia Konta's among them
+  // (chest-goods.js), and what it would take out of the chest.
+  const partsFor = (next) => next.have + inChest('part', next.part);
+  const starChest = (next) => chestUse([{ name: next.partName, count: next.count, have: partsFor(next), chest: partsFor(next) < next.count ? 0 : inChest('part', next.part) }]);
   // What the next star takes, as had / needed, red while short (as costPart).
   const starCost = (next) => {
     const chip = (art, label, have, wanted) =>
@@ -1465,7 +1495,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       'ul',
       { class: 'cost-list', 'aria-label': starWords('cost') },
       chip(resourceArt('gold', 16), t('Złoto'), state.character.gold, next.gold),
-      chip(materialIcon(next.part, 16), next.partName, next.have, next.count),
+      chip(materialIcon(next.part, 16), next.partName, partsFor(next), next.count),
     );
   };
 
@@ -1476,7 +1506,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       ? starWords('lockedButton', { standing: data.ascension.standing })
       : state.character.gold < next.gold
         ? starWords('noGold')
-        : next.have < next.count
+        : partsFor(next) < next.count
           ? starWords('noParts')
           : null;
 
@@ -1518,7 +1548,8 @@ export function mountSettlement(container, { params = {} } = {}) {
           ? [
               h('p', { class: 'stars-next', text: starWords('next', { star: next.star, max, chance: chanceText(next.chance) }) }),
               starCost(next),
-              view.open && next.have < next.count && h('p', { class: 'system-hint', text: starWords('partsHint') }),
+              starChest(next) && h('p', { class: 'muted', text: starChest(next) }),
+              view.open && partsFor(next) < next.count && h('p', { class: 'system-hint', text: starWords('partsHint') }),
               h('button', {
                 type: 'button',
                 class: 'button button--world',
@@ -1542,7 +1573,7 @@ export function mountSettlement(container, { params = {} } = {}) {
             detailsFold(t('Pełny opis'), [
               h('p', { class: 'muted', text: starWords('intro', { upgrade, max, percent: Math.round(content.bonus * 100) }) }),
               h('p', { class: 'muted', text: starWords('rule') }),
-            ]),
+            ], { keep: 'stars' }),
           ]
         : [
             h('p', { class: 'muted', text: starWords('intro', { upgrade, max, percent: Math.round(content.bonus * 100) }) }),
@@ -1640,9 +1671,10 @@ export function mountSettlement(container, { params = {} } = {}) {
               itemHead(cardItem(data.reforge.items) ?? cardItem(data.imbue.items)),
             ),
           data.reforge.pending ? choiceCard(data.reforge.pending) : h('button', { type: 'button', class: 'button button--world', text: t('Zaklnij afiks'), onClick: reforgeSheet }),
+          freeNote(),
           data.imbue && h('button', { type: 'button', class: 'button button--world', text: t('Zaklnij żywioł'), onClick: imbueSheet }),
         ),
-        starsCard(),
+        withChest(['part'], starsCard),
       ];
     if (resident.service === 'tavern') return tavernTabs();
     if (resident.service === 'herbalist') return herbalistCard();
@@ -1716,7 +1748,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           // In the simplified mode what the resident does, in one line, and
           // the story under "Pełny opis" (#299).
           simpleMode() && resident.brief
-            ? [h('p', { class: 'muted settlement-resident-story', text: resident.brief }), detailsFold(t('Pełny opis'), h('p', { class: 'muted settlement-resident-story', text: resident.story }))]
+            ? [h('p', { class: 'muted settlement-resident-story', text: resident.brief }), detailsFold(t('Pełny opis'), h('p', { class: 'muted settlement-resident-story', text: resident.story }), { keep: 'story' })]
             : h('p', { class: 'muted settlement-resident-story', text: resident.story }),
         ),
       ),
@@ -1935,15 +1967,25 @@ export function mountSettlement(container, { params = {} } = {}) {
       h(
         'div',
         { class: 'settlement-board-view' },
+        // [Bractwa]
         // On a computer the title and the Akceptacja Bractw stand beside the
         // board (styles.css), on a phone above it. With the Bractwa module
         // (#366) the Osada lies under the Świat, and the Akceptacja Bractw
         // moves to the seats of the Teren Bractw (screens/brotherhoods.js).
+        // [Bractwa: else]
+        // // On a computer the title and the Akceptacja Bractw stand beside the
+        // // board (styles.css), on a phone above it.
+        // [/Bractwa]
         h(
           'div',
           { class: 'settlement-board-side' },
+          // [Bractwa]
           pageHeading(t('Osada: {name}', { name: data.name }), data.description, { back: worldOn() ? WORLD : null }),
           !worldOn() && standingsPanel(),
+          // [Bractwa: else]
+          // pageHeading(t('Osada: {name}', { name: data.name }), data.description, { back: null }),
+          // standingsPanel(),
+          // [/Bractwa]
         ),
         h(
           'div',
@@ -1952,6 +1994,8 @@ export function mountSettlement(container, { params = {} } = {}) {
           ground && h('img', { class: 'settlement-map-ground', src: ground, alt: '', decoding: 'async', draggable: 'false' }),
           (data.torches ?? []).map((torch, index) => torchLight(torch, index, part !== 'day')),
           data.places.map(placeLink),
+          // Fireworks on New Year's Eve and New Year's Day (board-fireworks.js).
+          boardFireworks(),
         ),
       ),
     );
@@ -2033,6 +2077,9 @@ export function mountSettlement(container, { params = {} } = {}) {
       return;
     }
     const resident = data.residents.find((one) => one.id === place.resident);
+    // The Targowisko draws all of its screen itself, but at its resident's
+    // card table (RESIDENT_CARDS), which stands under his card as everywhere.
+    if (place.id === 'market' && !place.soon && marketAt.tab !== RESIDENT_CARDS) return marketView(place, resident);
     const plays = playsCards(place, resident);
     // While a card match is on, its table alone under the heading: the
     // resident's at its place.
@@ -2048,7 +2095,8 @@ export function mountSettlement(container, { params = {} } = {}) {
           h('h1', { class: 'page-title', tabindex: '-1', text: place.name }),
           h('p', { class: 'page-subtitle', text: resident ? `${resident.name}, ${resident.title}` : t('Osada: {name}', { name: data.name }) }),
         ),
-        h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(SETTLEMENT, 1, HISTORY_KEY) }, icon('back', { size: 20 }), t('Powrót')),
+        // From Gościwit's card table back to where it was opened.
+        h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(place.id === 'market' ? `${MARKET}/merchants` : SETTLEMENT, 1, HISTORY_KEY) }, icon('back', { size: 20 }), t('Powrót')),
       ),
       place.soon && systemPanel(t('{name} otworzy się w jednej z kolejnych aktualizacji gry.', { name: place.name })),
       // Andrzejki's fortune evening at the Zaklinaczka's, first on her
@@ -2070,7 +2118,6 @@ export function mountSettlement(container, { params = {} } = {}) {
       !place.soon && resident && !compact && services(resident),
       // The sołtys's orders and Poszukiwani (619 B), each in its tab.
       place.id === 'board' && !compact && boardTabs(),
-      place.id === 'market' && !place.soon && !compact && marketPanel(),
       // The Stajnia's mounts (327 A), under Mirosław's card.
       place.id === 'stable' && !place.soon && !compact && data.stable && stableCard(data.stable, apply),
       // The Sala prób: the Labirynt Systemu, and the trial of the day (620 B)
@@ -2112,9 +2159,10 @@ export function mountSettlement(container, { params = {} } = {}) {
     const tabs = place && playsCards(place, data.residents.find((one) => one.id === place.resident)) ? [...placeTabs, RESIDENT_CARDS] : placeTabs;
     // The Salon's page and the Arena's as they follow the address (casinoAt,
     // arenaAt); a page deeper only the Karty have.
-    const { tab, sub } = place?.id === 'casino' ? casinoAt : place?.id === 'arena' ? arenaAt : place?.id === 'hermitage' ? hermitAt : params;
-    if (place && tab && !tabs.includes(tab)) return location.replace(`${SETTLEMENT}/${place.id}`);
-    const deeper = (place?.id === 'casino' && tab === 'cards' && CARDS_PAGES.includes(sub)) || (place?.id === 'hermitage' && HERMIT_PAGES[tab]?.includes(sub));
+    const { tab, sub } = place?.id === 'casino' ? casinoAt : place?.id === 'arena' ? arenaAt : place?.id === 'hermitage' ? hermitAt : place?.id === 'market' ? marketAt : params;
+    const market_ = place?.id === 'market' && marketPage(tab, sub);
+    if (place && tab && !market_ && !tabs.includes(tab)) return location.replace(`${SETTLEMENT}/${place.id}`);
+    const deeper = (place?.id === 'casino' && tab === 'cards' && CARDS_PAGES.includes(sub)) || (place?.id === 'hermitage' && HERMIT_PAGES[tab]?.includes(sub)) || market_;
     if (place && sub && !deeper) return location.replace(`${SETTLEMENT}/${place.id}${tab ? `/${tab}` : ''}`);
     if (place) placeView(place);
     else boardView();
@@ -2140,6 +2188,8 @@ export function mountSettlement(container, { params = {} } = {}) {
     follow(next) {
       if (gone || !data || next.place !== placeId) return false;
       if (placeId === 'casino' && casino) casinoAt = { tab: next.tab ?? null, sub: next.sub ?? null };
+      // The Targowisko's, but not to or from its resident's card table.
+      else if (placeId === 'market' && market && ![marketAt.tab, next.tab].includes(RESIDENT_CARDS)) marketAt = { tab: next.tab ?? null, sub: next.sub ?? null };
       else if (placeId === 'arena' && pvpArena) arenaAt = { tab: next.tab ?? null, sub: next.sub ?? null };
       // Not to his card table's address or from it, which opens or closes
       // the table as the hut is mounted.

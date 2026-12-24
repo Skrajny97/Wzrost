@@ -1,18 +1,18 @@
 {
-  "$comment": "Profesje (src/engine/professions.js). Każda ma maxLevel poziomów, od 0.2.65 po 200 (autor 11.11.2026: „Profesje zyskują sufit na 200 poziomie.”; wcześniej 100): awans z poziomu L wymaga L × levelMinutes minut pracy (od 0.3.87 10 minut zamiast 30, autor 16.11.2026 w 1020.3: poziomy 3 razy szybciej, po wyliczeniu gracza, że opanowanie wszystkich ośmiu profesji po 4 godziny dziennie zajęłoby 55 lat). Każdy awans daje statPerLevel do obu statystyk profesji (stats), więc 1. poziom daje 0, a poziom masteryLevel dodaje jeszcze maxLevelBonus: nagrodę za opanowanie profesji (5 × 99 + 153 = 648 na 100. poziomie; od 0.1.61 statPerLevel 3 zamiast 1 i nagroda 153 zamiast 51, autor 5.11.2026: „Zwiększmy też bonus ze statystyk z Profesji x3”, „Niech to motywuje do działania poza wyprawami”; od 20.11.2026 statPerLevel 5, a nagroda bez zmian, autor: „zwiększamy bonusy statystyk ze wszystkich Profesji do +5 na poziom”; dziś statPerLevel 8, czyli 8 × 99 + 153 = 945 na 100. poziomie, 1345 na 150. i 1745 na 200.). Nagroda została na 100. poziomie, ostatnim przed 0.2.65, więc nikt nie stracił statystyk, a dalsze poziomy dodają dalej po statPerLevel (5 × 149 + 153 = 898 na 150., 5 × 199 + 153 = 1148 na 200.). Praca daje postaci characterXpShare tego XP, co godzina wyprawy na jej poziomie, i nie daje XP klasy (od 0.7.79 0,1 zamiast 0,025, #382, autor 16.12.2026: „trzeba też zwiększyć PD postaci jakie otrzymuje się z Profesji. Nie jakoś giga dużo, ale trochę. O wiele mniej musi dawać niż Kultywacja, ale więcej niż teraz”; godzina pracy daje więc dziesiątą część XP godziny wyprawy, a Kultywacja na poziomie 0 co najmniej 40 razy tyle). soon: profesja widoczna w zakładce, ale jeszcze bez pracy. unlockLevel: poziom postaci, od którego profesja się otwiera, gdy później niż zakładka Profesje. intro: słowa Systemu na górze zakładki Profesje. Zbieractwo (gathering): postać zbiera zioła w jednym stałym miejscu (place), przez minutes.min–max minut co step. Na godzinę zbiera perHour sztuk zioła, a każdy poziom dodaje yieldPerLevel; losowość to ± spread. slots: od którego poziomu ile ziół naraz, a zbiór dzieli się po równo między wybrane zioła. Zioło zna się od swojego poziomu (level). mastery: szansa po opanowaniu profesji (952.3 A, 952.4 A), od 0 na poziomie from rośnie równo do chance na poziomie to; w Zbieractwie i Górnictwie każda zebrana albo wydobyta sztuka ma tyle szans na jedną dodatkową (texts.lucky w raporcie, texts.mastery na stronie, gdy szansa przekroczy 0), a w Warzeniu dodaje się do bonusChance (5% na 100. poziomie, 15% na 200.). Zioła od masteryLevel profesji zbiera się tylko w Zagajniku: Jagna i kupiec ich nie sprzedają. stack: ile sztuk jednej mikstury pokazuje jeden kafelek zakładki Mikstury w plecaku; mikstury nie zajmują miejsca w plecaku od 15.12.2026 (#337, autor: „nie będą liczone do pojemności plecaka”, „niech się stackują do 1000 nawet”). Zioła od 29.11.2026 nie zajmują miejsca w plecaku (autor: „zioła muszą przestać zajmować miejsce w plecaku”). price: tyle płaci złomiarz za sztukę (z premią Skupu złomu). genitive: nazwa w dopełniaczu, zioła do zadań narratora, a profesji do komunikatu o jej poziomie. texts: zdania raportu (report: jedno z wariantów) i komunikaty. Warzenie (brewing): postać warzy mikstury w jednym stałym miejscu (place), jeden przepis naraz. Mikstura trwa potionMinutes minut, każdy poziom profesji skraca ją o speedPerLevel, ale nie bardziej niż do fastest tego czasu; całe warzenie trwa najwyżej maxMinutes. Każda uwarzona mikstura ma bonusChance szans na jedną dodatkową. Złomiarz płaci za miksturę priceFactor razy tyle, co za jej zioła. potions: przepisy, każdy znany od swojego poziomu (level), z ziołami na jedną miksturę (herbs) i działaniem (effect: heal i mana to część maks. HP i many, speed to dodatek do szybkości ruchów). ingredients: składnik na jedną miksturę poza ziołami, id i liczba sztuk: ryba z Rybołówstwa albo plon z Rolnictwa, brane ze Spiżarni, albo część Warsztatu (parts w materials.json). Od 1.12.2026 zastępuje katalizatory, czyli materiały stworów (autor: „Trzeba usunąć katalizatory z mikstur w miarę sprawnie a najlepiej zastąpić je tak, by wymagać użycia części albo ryb albo upraw”). Schodzi na początku warzenia razem z ziołami, a przerwane warzenie oddaje sztuki na mikstury nieuwarzone; cena mikstury u złomiarza go nie liczy. taught: rzadki przepis zielarki (121 A: „zaufanym zdradza rzadkie receptury”), znany dopiero od tego stopnia (id z settlement.standings) w relacji z nią albo w reputacji Bractwa Zielarzy, co przyjdzie pierwsze (682 A i C; co się liczy, podaje settlement.herbalist.teaching), a do tego czasu nieznany nigdzie w grze, choćby postać miała jego poziom (recipeTaught w src/engine/brewing.js); Pracownia pokazuje wtedy cień z herbalistHidden. Uwarzyć i wypić go można dalej dopiero od jego poziomu. cures: efekt (id z effects.json), który mikstura z cure zdejmuje w walce; postać bierze i pije osobną taką miksturę na każdy efekt (Odtrutkę na Zatrucie, Wywar od oparzeń na Oparzenie). counted: nazwa po liczbie (1, 2–4, 5 i więcej) do zadań narratora. Mikstury układają się w zakładce Mikstury po stack sztuk na kafelek. fights: przez tyle walk wypraw działa mikstura wypita z plecaka (szybkość i inne wzmocnienia; autor: „te trwające 0,5h niech dają bonus na 2 walki”), a każda kolejna dodaje tyle samo walk. potionUse: jak postać pije mikstury. Na wyprawę zabiera ich tyle, ile wybierze gracz, każdego rodzaju najwyżej tyle, ile walk ma wyprawa, i w walce pije każdego rodzaju najwyżej jedną (mikstur z cure jedną na każdy efekt): leczenia, gdy HP spadnie poniżej progu (healBelow, gracz wybiera z healBelowChoices), a many, gdy zabraknie jej na umiejętność. fightForms: walka po liczbie w bierniku (1, 2–4, 5 i więcej) do tekstów {fights}. minutesPerFight: tyle minut dawnego czasu działania to jedna walka, do przeliczenia wzmocnień zapisanych jeszcze w minutach. texts: wpisy w walce i raporcie, {potion} w bierniku (counted[0]), {fights} to liczba walk z rzeczownikiem („2 walki”), a {effect} nazwa efektu, który zdjęła mikstura z cure. Wyrób (workshop): postać wykonuje przedmioty w jednym stałym miejscu (place), jeden wzór i jedną rzadkość naraz, tyle sztuk, ile pozwolą części i zasoby, bez limitu sztuk i czasu (autor 12.11.2026: „Zrób warsztat i szlifiernie zalezna od czesci i materialow po prostu”, „bez ograniczeń czasowych”; wcześniej najwyżej 5 sztuk, czyli 2,5 h na 1. poziomie). Gotowe przedmioty czekają w Przechowalni, poza plecakiem i bez limitu miejsc, aż postać włoży je do plecaka, sprzeda złomiarzowi albo rozbierze na Stole rozbiórki (842, autor 12.11.2026: „Niech w warsztacie będzie przechowalnia niech to nie trafia od razu do plecaka”). Od 30.11.2026 gracz wybiera w Przechowalni, dokąd trafiają gotowe przedmioty: do Przechowalni (domyślnie, jak dotąd) albo do plecaka, dopóki jest w nim miejsce, a reszta do Przechowalni (autor: „gracz, jeśli ma miejsce w Plecaku, ma prawo zdecydować czy rzecz wyląduje w Plecaku czy w Przechowalni”). Zdania raportu o tym: stored (wszystko w Przechowalni, bo tak wybrał gracz), toBag (wszystko w plecaku), bagFull (plecak wybrany, ale bez miejsca) i split (część w plecaku, {bag}, a reszta w Przechowalni, {stored}). Wzór to baza przedmiotu ze slotu, który ma parts: pierwszą bazę rodziny zna się od 1. poziomu, a późniejszą (classLevel w item-bases.json) od laterPatternLevel, ale nie wcześniej niż od jej poziomu klasy (baza od 25. poziomu klasy od 25. poziomu profesji). parts: ile części rzadkości przedmiotu bierze jedna sztuka w danym slocie. resources: na każdą część i każdy stopień rzadkości (pospolity 1, rzadki 2 i dalej) stone kamienia oraz extra drewna albo rudy żelaza dla rodzin z families. Przedmiot trwa itemMinutes minut, każda rzadkość wyżej rarityTime razy dłużej, a każdy poziom profesji skraca go o speedPerLevel czasu z 1. poziomu, ale nie bardziej niż do fastest. rarities: od którego poziomu jaka rzadkość i z jaką szansą powodzenia (chance); każdy poziom po 1. dodaje chancePerLevel, najwyżej do maxChance, a szansa 1 zostaje 1. Nieudany przedmiot zabiera swoje części, a zasoby wracają. Od 0.5.98 każda rzadkość ma szansę 1, więc każdy przedmiot Rzemiosła się udaje (autor 2.12.2026, na prośbę moderatora (poz. 258), który bał się stracić części zbierane od początku gry: „Niech rzemiosło ma 100% szansy wytworzenia przedmiotu, bo to zbyt risky jest teraz”; wcześniej rzadki 0,9, unikatowy 0,75, epicki 0,55, legendarny 0,35, mityczny 0,2 i boski 0,1). chancePerLevel i maxChance zostały na wypadek powrotu szans. texts: zdania raportu i komunikaty. exchange: wymiana części od ręki, bez pracy postaci: rate części jednej rzadkości za 1 część następnej (rzadkości z rarities.json, części z materials.json), counts to szybkie przyciski (sztuk jedną wymianą), a „Wybierz ilość” wymienia naraz dowolną liczbę, na ile starczy części (od 0.7.42, pomysł gracza przekazany przez autora 13.12.2026: „zamiast tego można by poprostu określić ilość wymian które chce się dokonać i zamknąć akcję jednym wyborem”). Awatar Systemu (avatar): kupiony raz na zawsze za price złota wykonuje jedną pracę naraz obok postaci, z jej poziomami profesji, ziołami, przepisami i wzorami, tak samo wydajnie jak ona. Od 10.11.2026 jego odebrana praca daje postaci share (ćwierć) XP postaci i XP profesji (minut pracy), które dałaby jej ta sama praca, z tym, co one przynoszą: poziomami postaci z HP i Punktami Czasu oraz poziomami profesji z ich statystykami (autor: „Awatar niech od teraz daje 1/4 tego co zdobyłaby postać - XPa i wpływ na level Profesji w podobnej ilości - tak jakby gracz robił te czynności. Tak, pamiętam pierwotne założenia, ale wszystko ewoluuje.”); wcześniej nie dawał XP, poziomów profesji ani statystyk. Od 0.3.87 postęp profesji z jego pracy jest cały (professionShare 1; autor 16.11.2026 w 1020.1: „Awatar z pełnym doświadczeniem”), a XP postaci dalej ćwierć (share). Od 0.7.94 jego Kultywacja daje postaci tyle samo XP postaci, co jej własna (cultivationShare 1, #437; autor 17.12.2026: „Niech Kultywacja wykonywana przez Awatara daje tyle samo co wykonywana przez Postać”; wcześniej ćwierć, jak praca). Opis (description) podaje te udziały słowami. description: opis na karcie zakupu; texts: komunikaty Awatara. rows: rzędy kwadratów zakładki Profesje, od góry. Od 0.5.95 Rzemiosło stoi w miejscu Rybołówstwa, a Rybołówstwo w miejscu Rzemiosła (autor 2.12.2026: „Ikonkę rzemiosła w Profesjach trzeba zamienić miejscami z ikonką Rybołówstwa”). Górnictwo (mining, src/engine/mining.js): postać kopie w jednym stałym miejscu (place), przez minutes.min–max minut co step, i wydobywa naraz wszystkie minerały (minerals), które już zna: każdy z perHour sztuk na godzinę, a każdy poziom dodaje yieldPerLevel; losowość to ± spread, a kopanie daje co najmniej jedną sztukę. veins: żyły złota, średnio perHour na godzinę, każda warta (złoto z godziny ± spread) / perHour, a złoto z godziny to share złota, które daje godzina wyprawy na poziomie postaci z początku kopania (explorationGold: [poziom postaci, złoto na godzinę] z tools/difficulty-sim.mjs, gracz realistyczny, wyprawy godzinne; między poziomami liniowo, za ostatnim w proporcji do poziomu). about: opis pod „Jak to działa?” ({yield} i {share} w procentach). minerals: kamienie (kind gem), po jednym na rzadkość (rarity), i kruszce (kind ore) na oprawy biżuterii rzadkości z for; level to poziom Górnictwa, od którego się je kopie, i poziom Jubilerstwa, od którego się je szlifuje i oprawia; price płaci złomiarz za sztukę (z premią Skupu złomu); setBonus: o tyle kamień oprawiony w przedmiot podnosi wszystkie jego liczby, każdą co najmniej o 1. Minerały nie zajmują miejsca w plecaku. Jubilerstwo (jewelcrafting, src/engine/jewelcraft.js): wyrób biżuterii jak w Warsztacie, z bazami slotów z ores (tyle kruszcu bierze jedna sztuka), jedną rzadkość i jeden wzór naraz, tyle sztuk, ile pozwolą kamienie i kruszec, bez limitu sztuk i czasu (jak w Warsztacie, od 12.11.2026), a gotowa biżuteria czeka we wspólnej z Warsztatem Przechowalni albo od 30.11.2026 trafia do plecaka, jak wybrał gracz (stored, toBag, bagFull i split, jak w Warsztacie). Rzadkość wyznacza kamień tej rzadkości (jeden na sztukę), a kruszec ten, którego for ją obejmuje. Czas, wzory i szanse (chances) jak w Warsztacie, od 0.5.99 też wszystkie 1, więc każda sztuka się udaje (1401 A; wcześniej jak dawniej w Warsztacie), a rozebrana biżuteria odsłania swój wzór także przed jego poziomem, jak przedmioty Warsztatu. Nieudana sztuka zabiera swój kamień, a kruszec wraca. setting: oprawianie jednego kamienia w przedmiot postaci trwa minutes minut przy Kwarcu, każda rzadkość wyżej rarityTime razy dłużej, w tempie poziomu Jubilerstwa; nowy kamień niszczy poprzedni. about.craft i about.set: opisy pod „Jak to działa?”.",
+  "$comment": "Profesje (src/engine/professions.js). Każda ma maxLevel poziomów, od 0.2.65 po 200 (autor 11.11.2026: „Profesje zyskują sufit na 200 poziomie.”; wcześniej 100): awans z poziomu L wymaga L × levelMinutes minut pracy (od 0.3.87 10 minut zamiast 30, autor 16.11.2026 w 1020.3: poziomy 3 razy szybciej, po wyliczeniu gracza, że opanowanie wszystkich ośmiu profesji po 4 godziny dziennie zajęłoby 55 lat). Każdy awans daje statPerLevel do obu statystyk profesji (stats), więc 1. poziom daje 0, a poziom masteryLevel dodaje jeszcze maxLevelBonus: nagrodę za opanowanie profesji (5 × 99 + 153 = 648 na 100. poziomie; od 0.1.61 statPerLevel 3 zamiast 1 i nagroda 153 zamiast 51, autor 5.11.2026: „Zwiększmy też bonus ze statystyk z Profesji x3”, „Niech to motywuje do działania poza wyprawami”; od 20.11.2026 statPerLevel 5, a nagroda bez zmian, autor: „zwiększamy bonusy statystyk ze wszystkich Profesji do +5 na poziom”; dziś statPerLevel 8, czyli 8 × 99 + 153 = 945 na 100. poziomie, 1345 na 150. i 1745 na 200.). Nagroda została na 100. poziomie, ostatnim przed 0.2.65, więc nikt nie stracił statystyk, a dalsze poziomy dodają dalej po statPerLevel (5 × 149 + 153 = 898 na 150., 5 × 199 + 153 = 1148 na 200.). Praca daje postaci characterXpShare tego XP, co godzina wyprawy na jej poziomie, i nie daje XP klasy (od 0.7.79 0,1 zamiast 0,025, #382, autor 16.12.2026: „trzeba też zwiększyć PD postaci jakie otrzymuje się z Profesji. Nie jakoś giga dużo, ale trochę. O wiele mniej musi dawać niż Kultywacja, ale więcej niż teraz”; godzina pracy daje więc dziesiątą część XP godziny wyprawy, a Kultywacja na poziomie 0 co najmniej 40 razy tyle). soon: profesja widoczna w zakładce, ale jeszcze bez pracy. unlockLevel: poziom postaci, od którego profesja się otwiera, gdy później niż zakładka Profesje. intro: słowa Systemu na górze zakładki Profesje. Zbieractwo (gathering): postać zbiera zioła w jednym stałym miejscu (place), przez minutes.min–max minut co step. Na godzinę zbiera perHour sztuk zioła, a każdy poziom dodaje yieldPerLevel; losowość to ± spread. slots: od którego poziomu ile ziół naraz, a zbiór dzieli się po równo między wybrane zioła. Zioło zna się od swojego poziomu (level). mastery: szansa po opanowaniu profesji (952.3 A, 952.4 A), od 0 na poziomie from rośnie równo do chance na poziomie to; w Zbieractwie i Górnictwie każda zebrana albo wydobyta sztuka ma tyle szans na jedną dodatkową (texts.lucky w raporcie, texts.mastery na stronie, gdy szansa przekroczy 0), a w Warzeniu dodaje się do bonusChance (5% na 100. poziomie, 15% na 200.). Zioła od masteryLevel profesji zbiera się tylko w Zagajniku: Jagna i kupiec ich nie sprzedają. stack: ile sztuk jednej mikstury pokazuje jeden kafelek zakładki Mikstury w plecaku; mikstury nie zajmują miejsca w plecaku od 15.12.2026 (#337, autor: „nie będą liczone do pojemności plecaka”, „niech się stackują do 1000 nawet”). Zioła od 29.11.2026 nie zajmują miejsca w plecaku (autor: „zioła muszą przestać zajmować miejsce w plecaku”). price: tyle płaci złomiarz za sztukę (z premią Skupu złomu). genitive: nazwa w dopełniaczu, zioła do zadań narratora, a profesji do komunikatu o jej poziomie. texts: zdania raportu (report: jedno z wariantów) i komunikaty. Warzenie (brewing): postać warzy mikstury w jednym stałym miejscu (place), jeden przepis naraz. Mikstura trwa potionMinutes minut, każdy poziom profesji skraca ją o speedPerLevel, ale nie bardziej niż do fastest tego czasu; całe warzenie trwa najwyżej maxMinutes. Każda uwarzona mikstura ma bonusChance szans na jedną dodatkową. Złomiarz płaci za miksturę priceFactor razy tyle, co za jej zioła. potions: przepisy, każdy znany od swojego poziomu (level), z ziołami na jedną miksturę (herbs) i działaniem (effect: heal i mana to część maks. HP i many, speed to dodatek do szybkości ruchów). ingredients: składnik na jedną miksturę poza ziołami, id i liczba sztuk: ryba z Rybołówstwa albo plon z Rolnictwa, brane ze Spiżarni, albo część Warsztatu (parts w materials.json). Od 1.12.2026 zastępuje katalizatory, czyli materiały stworów (autor: „Trzeba usunąć katalizatory z mikstur w miarę sprawnie a najlepiej zastąpić je tak, by wymagać użycia części albo ryb albo upraw”). Schodzi na początku warzenia razem z ziołami, a przerwane warzenie oddaje sztuki na mikstury nieuwarzone; cena mikstury u złomiarza liczy rybę i plon tak jak zioła (3051 A, od 0.8.49), a części nie. Od 0.8.49 każdy przepis otwiera sam poziom Alchemii (3043 A; wcześniej sześć przepisów zdradzała Jagna według relacji, 121 A). cures: efekt (id z effects.json), który mikstura z cure zdejmuje w walce; postać bierze i pije osobną taką miksturę na każdy efekt (Odtrutkę na Zatrucie, Wywar od oparzeń na Oparzenie). counted: nazwa po liczbie (1, 2–4, 5 i więcej) do zadań narratora. Mikstury układają się w zakładce Mikstury po stack sztuk na kafelek. fights: przez tyle walk wypraw działa mikstura wypita z plecaka (szybkość i inne wzmocnienia; autor: „te trwające 0,5h niech dają bonus na 2 walki”), a każda kolejna dodaje tyle samo walk. potionUse: jak postać pije mikstury. Na wyprawę zabiera ich tyle, ile wybierze gracz, każdego rodzaju najwyżej tyle, ile walk ma wyprawa, i w walce pije każdego rodzaju najwyżej jedną (mikstur z cure jedną na każdy efekt): leczenia, gdy HP spadnie poniżej progu (healBelow, gracz wybiera z healBelowChoices), a many, gdy zabraknie jej na umiejętność. fightForms: walka po liczbie w bierniku (1, 2–4, 5 i więcej) do tekstów {fights}. minutesPerFight: tyle minut dawnego czasu działania to jedna walka, do przeliczenia wzmocnień zapisanych jeszcze w minutach. texts: wpisy w walce i raporcie, {potion} w bierniku (counted[0]), {fights} to liczba walk z rzeczownikiem („2 walki”), a {effect} nazwa efektu, który zdjęła mikstura z cure. Wyrób (workshop): postać wykonuje przedmioty w jednym stałym miejscu (place), jeden wzór i jedną rzadkość naraz, tyle sztuk, ile pozwolą części i zasoby, bez limitu sztuk i czasu (autor 12.11.2026: „Zrób warsztat i szlifiernie zalezna od czesci i materialow po prostu”, „bez ograniczeń czasowych”; wcześniej najwyżej 5 sztuk, czyli 2,5 h na 1. poziomie). Gotowe przedmioty czekają w Przechowalni, poza plecakiem i bez limitu miejsc, aż postać włoży je do plecaka, sprzeda złomiarzowi albo rozbierze na Stole rozbiórki (842, autor 12.11.2026: „Niech w warsztacie będzie przechowalnia niech to nie trafia od razu do plecaka”). Od 30.11.2026 gracz wybiera w Przechowalni, dokąd trafiają gotowe przedmioty: do Przechowalni (domyślnie, jak dotąd) albo do plecaka, dopóki jest w nim miejsce, a reszta do Przechowalni (autor: „gracz, jeśli ma miejsce w Plecaku, ma prawo zdecydować czy rzecz wyląduje w Plecaku czy w Przechowalni”). Zdania raportu o tym: stored (wszystko w Przechowalni, bo tak wybrał gracz), toBag (wszystko w plecaku), bagFull (plecak wybrany, ale bez miejsca) i split (część w plecaku, {bag}, a reszta w Przechowalni, {stored}). Wzór to baza przedmiotu ze slotu, który ma parts: pierwszą bazę rodziny zna się od 1. poziomu, a późniejszą (classLevel w item-bases.json) od laterPatternLevel, ale nie wcześniej niż od jej poziomu klasy (baza od 25. poziomu klasy od 25. poziomu profesji). parts: ile części rzadkości przedmiotu bierze jedna sztuka w danym slocie. resources: na każdą część i każdy stopień rzadkości (pospolity 1, rzadki 2 i dalej) stone kamienia oraz extra drewna albo rudy żelaza dla rodzin z families. Przedmiot trwa itemMinutes minut, każda rzadkość wyżej rarityTime razy dłużej, a każdy poziom profesji skraca go o speedPerLevel czasu z 1. poziomu, ale nie bardziej niż do fastest. rarities: od którego poziomu jaka rzadkość i z jaką szansą powodzenia (chance); każdy poziom po 1. dodaje chancePerLevel, najwyżej do maxChance, a szansa 1 zostaje 1. Nieudany przedmiot zabiera swoje części, a zasoby wracają. Od 0.5.98 każda rzadkość ma szansę 1, więc każdy przedmiot Rzemiosła się udaje (autor 2.12.2026, na prośbę moderatora (poz. 258), który bał się stracić części zbierane od początku gry: „Niech rzemiosło ma 100% szansy wytworzenia przedmiotu, bo to zbyt risky jest teraz”; wcześniej rzadki 0,9, unikatowy 0,75, epicki 0,55, legendarny 0,35, mityczny 0,2 i boski 0,1). chancePerLevel i maxChance zostały na wypadek powrotu szans. texts: zdania raportu i komunikaty. exchange: wymiana części od ręki, bez pracy postaci: rate części jednej rzadkości za 1 część następnej (rzadkości z rarities.json, części z materials.json), counts to szybkie przyciski (sztuk jedną wymianą), a „Wybierz ilość” wymienia naraz dowolną liczbę, na ile starczy części (od 0.7.42, pomysł gracza przekazany przez autora 13.12.2026: „zamiast tego można by poprostu określić ilość wymian które chce się dokonać i zamknąć akcję jednym wyborem”). Awatar Systemu (avatar): kupiony raz na zawsze za price złota wykonuje jedną pracę naraz obok postaci, z jej poziomami profesji, ziołami, przepisami i wzorami, tak samo wydajnie jak ona. Od 10.11.2026 jego odebrana praca daje postaci share (do 0.8.49 ćwierć, teraz połowę) XP postaci i XP profesji (minut pracy), które dałaby jej ta sama praca, z tym, co one przynoszą: poziomami postaci z HP i Punktami Czasu oraz poziomami profesji z ich statystykami (autor: „Awatar niech od teraz daje 1/4 tego co zdobyłaby postać - XPa i wpływ na level Profesji w podobnej ilości - tak jakby gracz robił te czynności. Tak, pamiętam pierwotne założenia, ale wszystko ewoluuje.”); wcześniej nie dawał XP, poziomów profesji ani statystyk. Od 0.3.87 postęp profesji z jego pracy jest cały (professionShare 1; autor 16.11.2026 w 1020.1: „Awatar z pełnym doświadczeniem”), a XP postaci dalej ćwierć (share), od 0.8.49 połowa (0,5; autor 22.12.2026 w 3139: „postać musi dostawać dwa razy mniej XP z pracy Awatara zamiast cztery”). Od 0.7.94 jego Kultywacja daje postaci tyle samo XP postaci, co jej własna (cultivationShare 1, #437; autor 17.12.2026: „Niech Kultywacja wykonywana przez Awatara daje tyle samo co wykonywana przez Postać”; wcześniej ćwierć, jak praca). Opis (description) podaje te udziały słowami. description: opis na karcie zakupu; texts: komunikaty Awatara. rows: rzędy kwadratów zakładki Profesje, od góry. Od 0.5.95 Rzemiosło stoi w miejscu Rybołówstwa, a Rybołówstwo w miejscu Rzemiosła (autor 2.12.2026: „Ikonkę rzemiosła w Profesjach trzeba zamienić miejscami z ikonką Rybołówstwa”). Górnictwo (mining, src/engine/mining.js): postać kopie w jednym stałym miejscu (place), przez minutes.min–max minut co step, i wydobywa naraz wszystkie minerały (minerals), które już zna: każdy z perHour sztuk na godzinę, a każdy poziom dodaje yieldPerLevel; losowość to ± spread, a kopanie daje co najmniej jedną sztukę. veins: żyły złota, średnio perHour na godzinę, każda warta (złoto z godziny ± spread) / perHour, a złoto z godziny to share złota, które daje godzina wyprawy na poziomie postaci z początku kopania (explorationGold: [poziom postaci, złoto na godzinę] z tools/difficulty-sim.mjs, gracz realistyczny, wyprawy godzinne; między poziomami liniowo, za ostatnim w proporcji do poziomu). about: opis pod „Jak to działa?” ({yield} i {share} w procentach). minerals: kamienie (kind gem), po jednym na rzadkość (rarity), i kruszce (kind ore) na oprawy biżuterii rzadkości z for; level to poziom Górnictwa, od którego się je kopie, i poziom Jubilerstwa, od którego się je szlifuje i oprawia; price płaci złomiarz za sztukę (z premią Skupu złomu); setBonus: o tyle kamień oprawiony w przedmiot podnosi wszystkie jego liczby, każdą co najmniej o 1. Minerały nie zajmują miejsca w plecaku. Jubilerstwo (jewelcrafting, src/engine/jewelcraft.js): wyrób biżuterii jak w Warsztacie, z bazami slotów z ores (tyle kruszcu bierze jedna sztuka), jedną rzadkość i jeden wzór naraz, tyle sztuk, ile pozwolą kamienie i kruszec, bez limitu sztuk i czasu (jak w Warsztacie, od 12.11.2026), a gotowa biżuteria czeka we wspólnej z Warsztatem Przechowalni albo od 30.11.2026 trafia do plecaka, jak wybrał gracz (stored, toBag, bagFull i split, jak w Warsztacie). Rzadkość wyznacza kamień tej rzadkości (jeden na sztukę), a kruszec ten, którego for ją obejmuje. Czas, wzory i szanse (chances) jak w Warsztacie, od 0.5.99 też wszystkie 1, więc każda sztuka się udaje (1401 A; wcześniej jak dawniej w Warsztacie), a rozebrana biżuteria odsłania swój wzór także przed jego poziomem, jak przedmioty Warsztatu. Nieudana sztuka zabiera swój kamień, a kruszec wraca. setting: oprawianie jednego kamienia w przedmiot postaci trwa minutes minut przy Kwarcu, każda rzadkość wyżej rarityTime razy dłużej, w tempie poziomu Jubilerstwa; nowy kamień niszczy poprzedni. about.craft i about.set: opisy pod „Jak to działa?”.",
   "rules": {
     "characterXpShare": 0.1,
     "stack": 1000
   },
-  "intro": "W czasie pracy postać nie wyrusza na wyprawy, a jej rany się goją. Każdy poziom profesji wzmacnia dwie statystyki. Rozwijać możesz wszystkie profesje, ale naraz pracujesz tylko w jednej.",
+  "intro": "W czasie pracy postać nie wyrusza na wyprawy, a jej rany się goją. Każdy poziom profesji wzmacnia dwie statystyki. Rozwijać możesz wszystkie profesje, ale naraz pracujesz tylko w jednej. Następne zlecenia poczekają w kolejce i ruszą same, jedno po drugim.",
   "avatar": {
     "name": "Awatar Systemu",
     "price": 10000,
-    "share": 0.25,
+    "share": 0.5,
     "professionShare": 1,
     "cultivationShare": 1,
-    "description": "Odbicie postaci, które System utka na jej podobieństwo. Pracuje w profesjach obok niej, także gdy postać jest na wyprawie albo sama pracuje. Zna jej zioła, przepisy i wzory i pracuje tak samo wydajnie. Postać dostaje z jego pracy cały postęp profesji i ćwierć doświadczenia postaci, które dałaby jej ta sama praca.",
-    "brief": "Pracuje w profesjach obok postaci, także gdy ta jest na wyprawie. Daje cały postęp profesji, ale tylko ćwierć XP postaci.",
+    "description": "Odbicie postaci, które System utka na jej podobieństwo. Pracuje w profesjach obok niej, także gdy postać jest na wyprawie albo sama pracuje. Zna jej zioła, przepisy i wzory i pracuje tak samo wydajnie. Postać dostaje z jego pracy cały postęp profesji i połowę doświadczenia postaci, które dałaby jej ta sama praca.",
+    "brief": "Pracuje w profesjach obok postaci, także gdy ta jest na wyprawie. Daje cały postęp profesji i połowę XP postaci.",
     "texts": {
       "bought": ["System utkał Awatara. Czeka na pracę w Profesjach."],
       "busy": ["Awatar Systemu już pracuje. Poczekaj na koniec jego pracy."],
@@ -27,7 +27,7 @@
       "$comment": "Drugi Awatar Systemu (1066; autor: „A czy jest szansa by można było mieć dwa Awatary Systemu przy czym drugi bardzo drogi - za 200000 złota?”): kupiony po pierwszym, pracuje obok postaci i pierwszego Awatara, tak samo jak on (share i professionShare wyżej). Karta zakupu i dwie karty w pracy według makiet 1070.1 i 1070.2.",
       "name": "Drugi Awatar Systemu",
       "price": 200000,
-      "description": "Drugie odbicie postaci, które System utka na jej podobieństwo. Pracuje w Profesjach w tym samym czasie co pierwszy Awatar, tak samo wydajnie i za tyle samo: cały postęp profesji i ćwierć doświadczenia postaci.",
+      "description": "Drugie odbicie postaci, które System utka na jej podobieństwo. Pracuje w Profesjach w tym samym czasie co pierwszy Awatar, tak samo wydajnie i za tyle samo: cały postęp profesji i połowę doświadczenia postaci.",
       "brief": "Pracuje w profesjach obok postaci i pierwszego Awatara, tak samo jak on.",
       "texts": {
         "bought": ["System utkał drugiego Awatara. Czeka na pracę w Profesjach."],
@@ -171,7 +171,11 @@
       { "level": 25, "herbs": 3 },
       { "level": 50, "herbs": 4 }
     ],
-    "mastery": { "from": 100, "to": 200, "chance": 0.1 }
+    "mastery": { "from": 100, "to": 200, "chance": 0.1 },
+    "about": [
+      "Wybierasz zioła i czas zbierania, od 10 minut do 12 godzin. Każdy wybrany rodzaj zbierasz przez cały ten czas, więc im więcej rodzajów wybierzesz, tym więcej ziół przyniesiesz.",
+      "Z poziomem Zielarstwa System odsłania nowe zioła i pozwala zbierać kilka rodzajów naraz. Z ziół uwarzysz mikstury w Alchemii, a kupią je zielarka Jagna i złomiarz."
+    ]
   },
   "brewing": {
     "profession": "alchemy",
@@ -198,7 +202,6 @@
       "stopped": ["Warzenie przerwane. Składniki na resztę mikstur wróciły na swoje miejsce."],
       "revealed": ["System odsłania nowy przepis: {potion}"],
       "hidden": ["Ukryte przez System do {level}. poziomu Alchemii."],
-      "herbalistHidden": ["Rzadki przepis Jagny: od stopnia {standing} w relacji z Jagną albo w reputacji Bractwa Zielarzy, i od {level}. poziomu Alchemii."],
       "busy": ["Postać warzy mikstury. Poczekaj na koniec warzenia."],
       "claimFirst": ["Warzenie się skończyło. Najpierw odbierz raport."],
       "pushTitle": ["Koniec warzenia"],
@@ -316,7 +319,8 @@
     "about": [
       "Kopiesz wszystko, co System już Ci odsłonił: kamienie szlachetne, po jednym na każdą rzadkość, i kruszce. Każdy poziom Górnictwa daje {yield}% więcej urobku.",
       "Po drodze kilof trafia na żyły złota. Dają średnio {share}% złota, które przynosi godzina wyprawy na Twoim poziomie postaci.",
-      "Kamienie i kruszce nie zajmują miejsca w plecaku. Kupi je złomiarz, a w Jubilerstwie zrobisz z nich biżuterię."
+      "Kamienie i kruszce nie zajmują miejsca w plecaku. Kupi je złomiarz, a w Jubilerstwie zrobisz z nich biżuterię.",
+      "Od 140. poziomu Górnictwa trafisz na Kamień Peruna, a od 170. na Kamień Wyraju. Są rzadsze i mocniejsze niż Diament."
     ],
     "texts": {
       "report": [
@@ -331,6 +335,7 @@
       "noVeins": ["Tym razem bez żył złota."],
       "revealed": ["System odsłania nowy kamień: {mineral}"],
       "revealedOre": ["System odsłania nowy kruszec: {mineral}"],
+      "moved": ["Szmaragd, Szafir, Rubin i Diament odsłaniają się teraz na tych samych poziomach, na których Rzemiosło robi epickie, legendarne, mityczne i boskie przedmioty: {a}., {b}., {c}. i {d}. Kamienie, które masz, zostają Twoje."],
       "hidden": ["Ukryte przez System do {level}. poziomu Górnictwa."],
       "busy": ["Postać kopie w Kopalni. Poczekaj na koniec kopania."],
       "claimFirst": ["Kopanie się skończyło. Najpierw odbierz raport."],
@@ -357,7 +362,7 @@
     ],
     "mastery": { "from": 100, "to": 200, "chance": 0.1 },
     "about": [
-      "Wybierasz ryby i czas połowu, od 10 minut do 12 godzin. Z poziomem Rybołówstwa System odsłania nowe ryby i pozwala łowić kilka rodzajów naraz.",
+      "Wybierasz ryby i czas połowu, od 10 minut do 12 godzin. Każdy wybrany rodzaj łowisz przez cały ten czas, więc im więcej rodzajów wybierzesz, tym więcej ryb złowisz. Z poziomem Rybołówstwa System odsłania nowe ryby i pozwala łowić kilka rodzajów naraz.",
       "Ryby nie zajmują miejsca w plecaku: trzymasz je w Spiżarni. Kupi je karczmarz Zbylut, a przydadzą się też w Gotowaniu i Alchemii."
     ],
     "texts": {
@@ -392,9 +397,10 @@
     "chances": { "common": 1, "rare": 1, "unique": 1, "epic": 1, "legendary": 1, "mythic": 1, "divine": 1 },
     "chancePerLevel": 0.005,
     "maxChance": 0.95,
-    "salvage": { "partsDivisor": 3, "gemRarityDown": 1 },
+    "salvage": { "partsDivisor": 3, "madeParts": 1, "gemChance": 0.5 },
     "setting": { "minutes": 15, "rarityTime": 2 },
     "transmute": { "cost": 10 },
+    "mastery": { "from": 100, "to": 200, "chance": 0.1 },
     "about": {
       "craft": [
         "Pierścień, amulet albo talizman ma rzadkość kamienia, z którego go zrobisz. Na oprawę potrzeba też kruszcu: srebrnego, złotego albo gwiezdnego. Im wyższy poziom biżuterii, tym więcej kruszcu na sztukę.",
@@ -402,7 +408,8 @@
       ],
       "set": [
         "W każdym przedmiocie może tkwić jeden kamień. Podnosi wszystkie wartości przedmiotu o tyle procent, ile podaje kamień: im rzadszy, tym więcej.",
-        "Nowy kamień niszczy poprzedni, a w miejsce kamienia oprawisz tylko mocniejszy. Kamień oprawisz od tego poziomu Jubilerstwa, od którego Górnictwo go znajduje."
+        "Nowy kamień niszczy poprzedni, a w miejsce kamienia oprawisz tylko mocniejszy. Kamień oprawisz od tego poziomu Jubilerstwa, od którego Górnictwo go znajduje.",
+        "Kamień Peruna i Kamień Wyraju tylko oprawisz w przedmiot. Biżuterii z nich nie zrobisz."
       ],
       "transmute": [
         "Z dziesięciu kamieni powstaje jeden kamień o stopień rzadszy. Przemiana dzieje się od razu i nie zajmuje postaci.",
@@ -432,6 +439,9 @@
       "missingCompanion": ["{name} nie nosi już tego przedmiotu. Kamień wrócił do plecaka: {gem}."],
       "revealed": ["System odsłania nowe wzory: {patterns}"],
       "gem": ["System pozwala już szlifować i oprawiać kamień: {gem}"],
+      "kept": ["Udało się zachować: {gems}."],
+      "mastery": ["Każda sztuka biżuterii ma {chance}% szans, że kamień się nie zużyje."],
+      "moved": ["Epicką, legendarną, mityczną i boską biżuterię robisz teraz od tych samych poziomów co takie przedmioty w Rzemiośle: {a}., {b}., {c}. i {d}. Twoja biżuteria i kamienie zostają, a zaczęte zlecenia dokończą się po staremu."],
       "hidden": ["Ukryte przez System do {level}. poziomu Jubilerstwa."],
       "patternAt": ["w Szlifierni"],
       "busy": ["Postać pracuje w Szlifierni. Poczekaj na koniec pracy."],
@@ -444,10 +454,12 @@
     { "id": "quartz", "kind": "gem", "name": "Kwarc", "genitive": "Kwarcu", "rarity": "common", "level": 1, "perHour": 2, "price": 2, "setBonus": 0.05, "description": "Mlecznobiały kryształ, najczęstszy w ścianach Kopalni." },
     { "id": "agate", "kind": "gem", "name": "Agat", "genitive": "Agatu", "rarity": "rare", "level": 5, "perHour": 1, "price": 4, "setBonus": 0.1, "description": "Kamień w barwne pasy, jak słoje starego drzewa." },
     { "id": "amethyst", "kind": "gem", "name": "Ametyst", "genitive": "Ametystu", "rarity": "unique", "level": 15, "perHour": 0.5, "price": 8, "setBonus": 0.15, "description": "Fioletowy kryształ, chłodny nawet w ciepłej dłoni." },
-    { "id": "emerald", "kind": "gem", "name": "Szmaragd", "genitive": "Szmaragdu", "rarity": "epic", "level": 25, "perHour": 0.25, "price": 16, "setBonus": 0.2, "description": "Zielony jak młode liście, rzadki i kruchy." },
-    { "id": "sapphire", "kind": "gem", "name": "Szafir", "genitive": "Szafiru", "rarity": "legendary", "level": 40, "perHour": 0.12, "price": 32, "setBonus": 0.25, "description": "Głęboko niebieski i twardy jak stal." },
-    { "id": "ruby", "kind": "gem", "name": "Rubin", "genitive": "Rubinu", "rarity": "mythic", "level": 60, "perHour": 0.06, "price": 64, "setBonus": 0.3, "description": "Czerwony jak żar w palenisku, a twardy jak szafir." },
-    { "id": "diamond", "kind": "gem", "name": "Diament", "genitive": "Diamentu", "rarity": "divine", "level": 80, "perHour": 0.03, "price": 128, "setBonus": 0.35, "description": "Najtwardszy kamień Kopalni. W świetle mieni się wszystkimi kolorami tęczy." },
+    { "id": "emerald", "kind": "gem", "name": "Szmaragd", "genitive": "Szmaragdu", "rarity": "epic", "level": 30, "formerLevel": 25, "perHour": 0.25, "price": 16, "setBonus": 0.2, "description": "Zielony jak młode liście, rzadki i kruchy." },
+    { "id": "sapphire", "kind": "gem", "name": "Szafir", "genitive": "Szafiru", "rarity": "legendary", "level": 50, "formerLevel": 40, "perHour": 0.12, "price": 32, "setBonus": 0.25, "description": "Głęboko niebieski i twardy jak stal." },
+    { "id": "ruby", "kind": "gem", "name": "Rubin", "genitive": "Rubinu", "rarity": "mythic", "level": 80, "formerLevel": 60, "perHour": 0.06, "price": 64, "setBonus": 0.3, "description": "Czerwony jak żar w palenisku, a twardy jak szafir." },
+    { "id": "diamond", "kind": "gem", "name": "Diament", "genitive": "Diamentu", "rarity": "divine", "level": 120, "formerLevel": 80, "perHour": 0.03, "price": 128, "setBonus": 0.35, "description": "Najtwardszy kamień Kopalni. W świetle mieni się wszystkimi kolorami tęczy." },
+    { "id": "perun-ore", "kind": "gem", "name": "Kamień Peruna", "genitive": "Kamienia Peruna", "rarity": "divine", "setOnly": true, "color": "#b9c8ff", "level": 140, "perHour": 0.015, "price": 256, "setBonus": 0.4, "description": "Kamień z miejsca, w które uderzył piorun. W środku wciąż iskrzy." },
+    { "id": "vyraj-ore", "kind": "gem", "name": "Kamień Wyraju", "genitive": "Kamienia Wyraju", "rarity": "divine", "setOnly": true, "color": "#b8f5b0", "level": 170, "perHour": 0.0075, "price": 512, "setBonus": 0.45, "description": "Jasny kamień z kraju wiecznej wiosny. Nawet zimą jest ciepły." },
     { "id": "silver-ore", "kind": "ore", "name": "Srebrny kruszec", "genitive": "Srebrnego kruszcu", "for": ["common", "rare", "unique"], "level": 1, "perHour": 5, "price": 2, "description": "Ruda srebra na oprawy biżuterii pospolitej, rzadkiej i unikalnej." },
     { "id": "gold-ore", "kind": "ore", "name": "Złoty kruszec", "genitive": "Złotego kruszcu", "for": ["epic", "legendary"], "level": 25, "perHour": 2.5, "price": 4, "description": "Ruda złota na oprawy biżuterii epickiej i legendarnej." },
     { "id": "star-ore", "kind": "ore", "name": "Gwiezdny kruszec", "genitive": "Gwiezdnego kruszcu", "for": ["mythic", "divine"], "level": 60, "perHour": 1.25, "price": 8, "description": "Ruda z odłamków gwiazd na oprawy biżuterii mitycznej i boskiej." }
@@ -598,6 +610,21 @@
       "noDish": ["Nie masz tej potrawy w Spiżarni."]
     }
   },
+  "orders": {
+    "$comment": "Kolejka zleceń (decyzje autora 3139–3143 A i wygląd 3197, 22.12.2026; src/engine/work-orders.js, src/server/work-orders.js, src/server/work-queue.js): places: miejsca w kolejce każdego pracującego, razem z pracą w toku i zleceniami gotowymi do odbioru; hours: na ile godzin naprzód można ustawić kolejkę, czyli reszta pracy w toku i czekające zlecenia razem (autor 22.12.2026: 15 h przy 3 zleceniach, 18 h przy 5 i 24 h przy 8; dłuższych kolejek ustawionych wcześniej gra nie skraca); spaces: kolejne rozszerzenia (miejsca i godziny po zakupie i cena w Punktach Systemu), kupowane po kolei, raz i na stałe. returns: kto kupił miejsca najpóźniej w dniu bought, zanim gra ograniczyła godziny kolejki, do końca dnia until może je oddać za to, co zapłacił (autor 22.12.2026: „Osoby, które kupiły miejsca w kolejce mają zwrot na życzenie przez tydzień”). game: słowa jednej minigry dla wszystkich odbieranych zleceń ({button}: przycisk minigry pierwszego z nich, {value}: procent).",
+    "places": 3,
+    "hours": 15,
+    "spaces": [
+      { "places": 5, "hours": 18, "price": 500 },
+      { "places": 8, "hours": 24, "price": 500 }
+    ],
+    "returns": { "bought": "2026-12-22", "until": "2026-12-30" },
+    "game": {
+      "kicker": "Kolejka zleceń · jedna minigra dla wszystkich",
+      "text": "Stuknij „{button}”, gdy znacznik jest w zielonym polu. Każde trafienie: +5% zdobyczy, trzy trafienia: +20%. Przedmioty i biżuteria dostają większą szansę na wyższą rzadkość.",
+      "bonus": "+{value}% zdobyczy"
+    }
+  },
   "minigame": {
     "tries": 3,
     "zones": [0.26, 0.19, 0.13],
@@ -642,8 +669,8 @@
     { "id": "zander", "name": "Sandacz", "genitive": "Sandacza", "level": 34, "perHour": 2, "price": 12, "description": "Szklistooki łowca z głębin. Poluje o zmierzchu." },
     { "id": "trout", "name": "Pstrąg", "genitive": "Pstrąga", "level": 40, "perHour": 2, "price": 14, "description": "Kropkowany, z zimnych potoków. Ucieka przed każdym cieniem." },
     { "id": "catfish", "name": "Sum", "genitive": "Suma", "level": 50, "perHour": 2, "price": 18, "description": "Wąsaty olbrzym z dna. Podobno połyka kaczki." },
-    { "id": "sturgeon", "name": "Jesiotr", "genitive": "Jesiotra", "level": 65, "perHour": 1, "price": 24, "description": "Zamiast łusek ma na bokach rzędy kostnych tarcz. Żyje nawet sto lat." },
-    { "id": "salmon", "name": "Łosoś", "genitive": "Łososia", "level": 90, "perHour": 0.5, "price": 60, "description": "Płynie pod prąd do rzeki, w której się urodził." },
+    { "id": "sturgeon", "name": "Jesiotr", "genitive": "Jesiotra", "level": 65, "perHour": 1.6, "price": 24, "description": "Zamiast łusek ma na bokach rzędy kostnych tarcz. Żyje nawet sto lat." },
+    { "id": "salmon", "name": "Łosoś", "genitive": "Łososia", "level": 90, "perHour": 0.65, "price": 60, "description": "Płynie pod prąd do rzeki, w której się urodził." },
     { "id": "golden-carp", "name": "Złotołuski karp", "genitive": "Złotołuskiego karpia", "level": 100, "perHour": 0.5, "price": 80, "description": "Kto nosi w sakiewce jego łuskę, temu nie brakuje grosza." },
     { "id": "water-catfish", "name": "Sum wodnika", "genitive": "Suma wodnika", "level": 120, "perHour": 0.4, "price": 100, "description": "Wodnik trzyma go w swoim stawie jak psa. Po zmroku lepiej nie chodzić nad wodę." },
     { "id": "silverfish", "name": "Srebrnica ze Świtezi", "genitive": "Srebrnicy ze Świtezi", "level": 140, "perHour": 0.35, "price": 130, "description": "Pływa nad zatopionym grodem na dnie jeziora. W pełni księżyca świeci jak srebro." },
@@ -662,8 +689,8 @@
     {"id": "broad-bean", "name": "Bób", "genitive": "Bobu", "level": 34, "perHour": 2, "price": 12, "description": "Grube strąki i tłuste ziarna. Najlepszy z masłem i koperkiem."},
     {"id": "beet", "name": "Burak", "genitive": "Buraka", "level": 40, "perHour": 2, "price": 14, "description": "Ciemnoczerwony korzeń. Barwi zupę i ręce."},
     {"id": "wheat", "name": "Pszenica", "genitive": "Pszenicy", "level": 50, "perHour": 2, "price": 18, "description": "Złote kłosy na najlepszą mąkę. Pole pszenicy to bogactwo."},
-    {"id": "buckwheat", "name": "Gryka", "genitive": "Gryki", "level": 65, "perHour": 1, "price": 24, "description": "Kwitnie na biało i pachnie miodem. Daje kaszę gryczaną."},
-    {"id": "pumpkin", "name": "Dynia", "genitive": "Dyni", "level": 90, "perHour": 0.5, "price": 60, "description": "Wielka i pomarańczowa. Jedna starczy na zupę dla całej drużyny."},
+    {"id": "buckwheat", "name": "Gryka", "genitive": "Gryki", "level": 65, "perHour": 1.6, "price": 24, "description": "Kwitnie na biało i pachnie miodem. Daje kaszę gryczaną."},
+    {"id": "pumpkin", "name": "Dynia", "genitive": "Dyni", "level": 90, "perHour": 0.65, "price": 60, "description": "Wielka i pomarańczowa. Jedna starczy na zupę dla całej drużyny."},
     {"id": "poppy", "name": "Mak", "genitive": "Maku", "level": 100, "perHour": 0.5, "price": 80, "description": "Czerwone kwiaty i makówki pełne ziaren. Sypano go przeciw upiorom."},
     {"id": "garlic", "name": "Czosnek", "genitive": "Czosnku", "level": 120, "perHour": 0.4, "price": 100, "description": "Biała główka o mocnym zapachu. Odstrasza upiory i wampiry."},
     {"id": "giant-turnip", "name": "Rzepka olbrzymka", "genitive": "Rzepki olbrzymki", "level": 140, "perHour": 0.35, "price": 130, "description": "Tak wielka, że cała wieś ciągnęła ją z ziemi."},
@@ -838,7 +865,7 @@
       "name": "Jemioła",
       "genitive": "Jemioły",
       "level": 65,
-      "perHour": 1,
+      "perHour": 1.6,
       "price": 24,
       "description": "Rośnie wysoko na drzewach i chroni przed czarami."
     },
@@ -847,7 +874,7 @@
       "name": "Kwiat paproci",
       "genitive": "Kwiatu paproci",
       "level": 90,
-      "perHour": 0.5,
+      "perHour": 0.65,
       "price": 60,
       "description": "Kwitnie raz w roku, w najkrótszą noc. Mało kto go widział."
     },
@@ -1004,7 +1031,6 @@
       "name": "Sowi napar",
       "counted": ["Sowi napar", "Sowie napary", "Sowich naparów"],
       "level": 40,
-      "taught": "trusted",
       "herbs": { "valerian": 3, "st-johns-wort": 1 },
       "ingredients": { "trout": 1 },
       "effect": { "focus": 0.2 },
@@ -1016,7 +1042,6 @@
       "name": "Wywar niedźwiedziej skóry",
       "counted": ["Wywar niedźwiedziej skóry", "Wywary niedźwiedziej skóry", "Wywarów niedźwiedziej skóry"],
       "level": 44,
-      "taught": "trusted",
       "herbs": { "arnica": 3, "cranberry": 1 },
       "ingredients": { "straps": 1 },
       "effect": { "armor": 0.3 },
@@ -1046,7 +1071,6 @@
       "name": "Wywar wilczej siły",
       "counted": ["Wywar wilczej siły", "Wywary wilczej siły", "Wywarów wilczej siły"],
       "level": 50,
-      "taught": "trusted",
       "herbs": { "wormwood": 3, "cranberry": 1 },
       "ingredients": { "wheat": 1 },
       "effect": { "damage": 0.2 },
@@ -1081,7 +1105,6 @@
       "name": "Wywar od oparzeń",
       "counted": ["Wywar od oparzeń", "Wywary od oparzeń", "Wywarów od oparzeń"],
       "level": 60,
-      "taught": "friend",
       "herbs": { "cranberry": 2, "plantain": 2 },
       "ingredients": { "cabbage": 1 },
       "effect": { "cure": 1 },
@@ -1104,7 +1127,6 @@
       "name": "Napar od uroków",
       "counted": ["Napar od uroków", "Napary od uroków", "Naparów od uroków"],
       "level": 70,
-      "taught": "friend",
       "herbs": { "mistletoe": 3, "st-johns-wort": 1 },
       "ingredients": { "shards": 1 },
       "effect": { "ward": 0.35 },
@@ -1116,7 +1138,6 @@
       "name": "Balsam Jagny",
       "counted": ["Balsam Jagny", "Balsamy Jagny", "Balsamów Jagny"],
       "level": 75,
-      "taught": "friend",
       "herbs": { "comfrey": 3, "cranberry": 2, "fern-blossom": 1 },
       "effect": { "heal": 0.7 },
       "description": "Gęsty, czerwony balsam z Żywokostu, Żurawiny i Kwiatu paproci według przepisu Jagny. Zrasta nawet najgłębsze rany: leczy 70% maks. HP."

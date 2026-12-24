@@ -30,7 +30,7 @@
     "kinds": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["xp", "gold", "items", "rarity", "materials", "resources", "profession-xp", "herbs", "minerals", "camp", "rest", "upgrade", "reputation", "stat"],
+      "required": ["xp", "gold", "items", "rarity", "materials", "resources", "profession-xp", "herbs", "minerals", "fish", "crops", "camp", "rest", "upgrade", "reputation", "stat"],
       "properties": {
         "xp": { "$ref": "#/definitions/words" },
         "gold": { "$ref": "#/definitions/words" },
@@ -41,6 +41,8 @@
         "profession-xp": { "$ref": "#/definitions/words" },
         "herbs": { "$ref": "#/definitions/words" },
         "minerals": { "$ref": "#/definitions/words" },
+        "fish": { "$ref": "#/definitions/words" },
+        "crops": { "$ref": "#/definitions/words" },
         "camp": { "$ref": "#/definitions/words" },
         "rest": { "$ref": "#/definitions/words" },
         "upgrade": { "$ref": "#/definitions/words" },
@@ -50,15 +52,15 @@
     },
     "weeks": {
       "type": "array",
-      "minItems": 52,
-      "maxItems": 52,
+      "minItems": 53,
+      "maxItems": 53,
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": ["id", "number", "name", "effects"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
-          "number": { "type": "integer", "minimum": 1, "maximum": 52, "description": "Numer tygodnia ISO (53. bierze wpis 52.)." },
+          "number": { "type": "integer", "minimum": 1, "maximum": 53, "description": "Numer tygodnia ISO (53. mają tylko dłuższe lata, np. 2026)." },
           "name": { "type": "string", "minLength": 1 },
           "effects": {
             "type": "array",
@@ -68,7 +70,7 @@
               "additionalProperties": false,
               "required": ["kind", "value"],
               "properties": {
-                "kind": { "enum": ["xp", "gold", "items", "rarity", "materials", "resources", "profession-xp", "herbs", "minerals", "camp", "rest", "upgrade", "reputation", "stat"] },
+                "kind": { "enum": ["xp", "gold", "items", "rarity", "materials", "resources", "profession-xp", "herbs", "minerals", "fish", "crops", "camp", "rest", "upgrade", "reputation", "stat"] },
                 "value": { "type": "number", "minimum": -50, "maximum": 100, "not": { "const": 0 }, "description": "Procent więcej (ujemny: mniej)." },
                 "stat": { "type": "string", "pattern": "^[a-z]+$", "description": "Statystyka przy rodzaju stat." }
               }

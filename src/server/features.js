@@ -47,16 +47,24 @@ let payments = '';
 let paymentsForAuthors = false;
 let paymentsWeb = '';
 let paymentsWebForAuthors = false;
+let paymentsApp = '';
+let paymentsAppForAuthors = false;
 let labyrinth = false;
 let cards = false;
 let winterTest = false;
 let andrzejkiTest = false;
 let wigiliaTest = false;
+let newYear = false;
+let newYearTest = false;
 let conquest = false;
 let conquestBars = false;
 let friendDuels = false;
 let teamArena = false;
 let brotherhoods = false;
+let guildGate = false;
+let exploreCompact = false;
+let newsComments = false;
+let statsByHand = false;
 
 export function readFeatures(env) {
   professions = env.PROFESSIONS === 'on';
@@ -82,16 +90,24 @@ export function readFeatures(env) {
   paymentsForAuthors = env.PAYMENTS_FOR === 'authors';
   paymentsWeb = typeof env.PAYMENTS_WEB === 'string' ? env.PAYMENTS_WEB.trim() : '';
   paymentsWebForAuthors = env.PAYMENTS_WEB_FOR === 'authors';
+  paymentsApp = typeof env.PAYMENTS_APP === 'string' ? env.PAYMENTS_APP.trim() : '';
+  paymentsAppForAuthors = env.PAYMENTS_APP_FOR === 'authors';
   labyrinth = env.LABYRINTH === 'on';
   cards = env.CARDS === 'on';
   winterTest = env.WINTER === 'test';
   andrzejkiTest = env.ANDRZEJKI === 'test';
   wigiliaTest = env.WIGILIA === 'test';
+  newYear = env.NEWYEAR === 'on' || env.NEWYEAR === 'test';
+  newYearTest = env.NEWYEAR === 'test';
   conquest = env.CONQUEST === 'on';
   conquestBars = env.CONQUEST_BARS === 'on';
   friendDuels = env.FRIEND_DUELS === 'on';
   teamArena = env.TEAM_ARENA === 'on';
   brotherhoods = env.BROTHERHOODS === 'on';
+  guildGate = env.GUILD_GATE === 'on';
+  exploreCompact = env.EXPLORE_COMPACT === 'on';
+  newsComments = env.NEWS_COMMENTS === 'on';
+  statsByHand = env.STATS_BY_HAND === 'on';
 }
 
 export const professionsOn = () => professions;
@@ -183,6 +199,10 @@ export const paymentsWebProvider = () => paymentsWeb;
 // "authors" in PAYMENTS_WEB_FOR: that way only for the author's accounts, as
 // the first real purchase through it is tried.
 export const paymentsWebOnlyForAuthors = () => paymentsWebForAuthors;
+// And in the iPhone app (PAYMENTS_APP "app-store", app-store.js), the only
+// way there, for the author's accounts only with PAYMENTS_APP_FOR "authors".
+export const paymentsAppProvider = () => paymentsApp;
+export const paymentsAppOnlyForAuthors = () => paymentsAppForAuthors;
 // The Labirynt Systemu and the Rdzeń with its Artefakty (labyrinth.js,
 // core.js; 850–866), only where LABYRINTH is "on": locally and on the test
 // version first. Off, nothing of them shows: not the Labirynt's part of the
@@ -207,6 +227,12 @@ export const andrzejkiTestOn = () => andrzejkiTest;
 // December 3:00 everywhere; where WIGILIA is "test" (the test version) all
 // day, every day, once a day, so it can be tried before Christmas Eve.
 export const wigiliaTestOn = () => wigiliaTest;
+// Niebo życzeń (newyear.js), the fireworks of 31 December and 1 January:
+// accepted by the author (3087, 22.12.2026). "on": on its two days; "test"
+// (the test version): over and over, five minutes of the eve and five of New
+// Year's Day; without the setting nothing of it is in the game.
+export const newYearOn = () => newYear;
+export const newYearTestOn = () => newYearTest;
 // Podbój, the Ziemie Niczyje of the new Gildia (1415–1442; conquest.js),
 // where CONQUEST is "on": the game and the test version from 0.6.16 (the
 // author's 1442) and local work (npm run dev). Off (the tests, unless one
@@ -241,7 +267,38 @@ export const teamArenaOn = () => arena && teamArena;
 // mock-ups, as the trophies (#343) that come with it: there the Osada is
 // as before it. The dev server takes it on with --var BROTHERHOODS:on.
 export const brotherhoodsOn = () => settlement && brotherhoods;
+// The Brama Wypraw as a week of bosses (guild-gate.js; DECISIONS.md, "Brama
+// Wypraw: tydzień bossów"), where GUILD_GATE is "on": from the moment of
+// the release that turns it on, whatever day it is (the author, 22.12.2026:
+// „ma wejść od razu - zostać zresetowana i ustawiona normalnie na
+// dzisiaj”), the server finds the day it started on by itself
+// (guild-gate.js, startsOn). Off until the author has accepted its look:
+// there the Brama leads the Wyprawa Gildii's route of minutes
+// (guild-expedition.js). The dev server takes it on with --var
+// GUILD_GATE:on.
+export const guildGateOn = () => guildGate;
+// The condensed screens of the Eksploracja (src/client/explore-compact.js;
+// DECISIONS.md, "Eksploracja na jednym ekranie"; the author, 22.12.2026:
+// „strasznie dużo scrolluje się w wyprawach”): one picture, one thing to do
+// and the rest a tap away, where EXPLORE_COMPACT is "on": in the game from
+// version 0.8.46, once the author accepted the mock-ups (3096–3098). Off
+// (the tests, unless one asks for it), the long screens as before; no rule,
+// number or answer of the server hangs on it.
+export const exploreCompactOn = () => exploreCompact;
+// The comments under the bigger changes of "Co nowego?" (news.js, the
+// channel "news:<id>" in chat.js), where NEWS_COMMENTS is "on". Without it
+// the changes are only rated, and the comments already written wait.
+export const newsCommentsOn = () => newsComments;
 // A camp building of the Osada's (Kwatery, `settlement` in buildings.json)
 // stands only where the Osada is on, and one of the Warownia's (`fortress`)
 // only where the Warownia is; the others everywhere.
 export const buildingOn = (building) => (!building.settlement || settlement) && (building.fortress !== true || fortress);
+// The points of the statistics given by the player („klasa daje tylko swoje
+// główne statystyki, a resztę rozdaje gracz”, the author, 22.12.2026), where
+// STATS_BY_HAND is "on": the class gives its two main stats by itself, the
+// character's levels give points, every character gives them anew once before
+// anything else (stat-points.js), and an affix of a stat outside its class is
+// changed free once for two weeks (3338). It goes out in one release with
+// the balance („nowe statystyki mają być razem z pełnym balansem
+// wdrażane”).
+export const statsByHandOn = () => statsByHand;

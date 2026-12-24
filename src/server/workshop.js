@@ -28,13 +28,15 @@ import {
   scrollCost,
   scrollOrderMinutes,
   settleCrafting,
+  wantsOf,
   workshopReport,
   workElapsed,
 } from '../engine/index.js';
 import { featGains } from './achievements.js';
 import { content } from './content.js';
-import { avatarMark, characterView, craftingState, currentHp, loadPlayer, questsNow, requirePlayer, requireWorker, walletOf, workOf, workTable } from './characters.js';
+import { avatarMark, characterView, craftingState, currentHp, loadPlayer, loadSettled, questsNow, requirePlayer, requireWorker, walletOf, workOf } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
+import { goodsAtHand } from './at-hand.js';
 import { toHex } from './encoding.js';
 import { assertion, atomically, raced, sameVersion } from './atomic.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
@@ -43,12 +45,13 @@ import { craftingOn } from './features.js';
 import { requireOpen } from './mining.js';
 import { perkOf } from './perks.js';
 import { madeItems } from './storage.js';
-import { addTo, alreadyClaimed, insertWork, requireProfessions, shareOf, workClaim, workClaimFailed, workGains } from './professions.js';
+import { addTo, alreadyClaimed, insertWork, requireProfessions, shareOf, workClaim, workClaimFailed, workerFree, workGains } from './professions.js';
 import { workHaste } from './guild-lab.js';
 import { workFamePoints } from './fame.js';
 import { trimReports } from './reports.js';
 import { say } from '../engine/text.js';
 import { withMinigame } from './minigame.js';
+import { requirePlace } from './work-orders.js';
 
 // An order of `count` items of a known pattern and rarity, or with `scroll`
 // of `count` Zwoje ochronne, from now on, by the character or by its Awatar
@@ -58,18 +61,22 @@ import { withMinigame } from './minigame.js';
 // waits in the Przechowalnia (842, madeItems in storage.js).
 export async function startCrafting(context) {
   const body = await readJson(context.request);
-  const { session, player, avatar } = await requireWorker(context, body);
-  requireProfessions(player);
+  const { session, player: found, avatar, queued, mark } = await requireWorker(context, body, { queue: true });
+  requireProfessions(found);
   if (!craftingOn()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
   const { workshop } = content();
-  requireOpen(player, content().professionsById[workshop.profession]);
-  const { level } = professionState(JSON.parse(player.row.professions ?? '{}'), workshop.profession);
+  requireOpen(found, content().professionsById[workshop.profession]);
+  const { level } = professionState(JSON.parse(found.row.professions ?? '{}'), workshop.profession);
   // As many as the parts and the resources allow (checked below).
   if (!Number.isSafeInteger(body.count) || body.count < 1) throw new ApiError(400, 'invalid_count', 'Wybierz co najmniej 1 sztukę.');
-  const order = body.scroll === true || body.scroll === 'steady' ? scrollOrder(player.row, level, body.count, body.scroll === 'steady') : itemOrder(player.row, level, body);
+  const order = body.scroll === true || body.scroll === 'steady' ? scrollOrder(found.row, level, body.count, body.scroll === 'steady') : itemOrder(found.row, level, body);
   const { cost } = order;
 
   const now = context.now;
+  const db = context.env.DB;
+  // What the character lacks of them comes from the Skrzynia Konta, if it
+  // is there (at-hand.js).
+  const { player, told, run } = await goodsAtHand(db, found, [...wantsOf('part', cost.parts), ...wantsOf('resource', cost.resources)], now);
   // The parts include those of the table's orders done by now.
   const table = settleCrafting(craftingState(player.row), now);
   const { parts } = table;
@@ -80,28 +87,30 @@ export async function startCrafting(context) {
   if (short) throw new ApiError(409, 'no_resources', `Brakuje zasobów: ${content().resourcesById[short[0]].name} (potrzeba ${short[1]}).`);
 
   const { minutes } = order;
+  if (queued) requirePlace(player, avatar, minutes, now);
   const partsLeft = { ...parts, [partId]: parts[partId] - needed };
   const resources = JSON.parse(player.row.resources ?? '{}');
   for (const [id, amount] of Object.entries(cost.resources)) resources[id] = (resources[id] ?? 0) - amount;
   const { hp } = currentHp(player, now);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const { row } = player;
-  const db = context.env.DB;
   // The batch holds only while the character is as read (atomic.js), so
   // the work starts only with what it takes taken by this request.
-  const [, taken] = await atomically(db, [
+  const [, taken] = await run([
     sameVersion(db, row),
     // The HP rested so far is saved, and resting goes on from now; the
     // Awatar's work leaves it be.
     db
       .prepare(
-        `UPDATE characters SET parts = ?, crafting = ?, resources = ?${avatar ? '' : ', hp = ?, hp_at = ?'}, version = version + 1
-         WHERE id = ? AND version = ? AND NOT EXISTS (SELECT 1 FROM ${workTable(avatar)} WHERE character_id = ?)`,
+        `UPDATE characters SET parts = ?, crafting = ?, resources = ?${avatar || queued ? '' : ', hp = ?, hp_at = ?'}, version = version + 1
+         WHERE id = ? AND version = ? AND ${workerFree(avatar, queued)}`,
       )
-      .bind(JSON.stringify(partsLeft), JSON.stringify(table.queue), JSON.stringify(resources), ...(avatar ? [] : [hp, now]), row.id, row.version, row.id),
+      .bind(JSON.stringify(partsLeft), JSON.stringify(table.queue), JSON.stringify(resources), ...(avatar || queued ? [] : [hp, now]), row.id, row.version, row.id),
     insertWork(db, avatar, row, {
       kind: 'items',
       haste: workHaste(player),
+      queued,
+      mark,
       placeId: workshop.place.id,
       minutes,
       now,
@@ -113,7 +122,7 @@ export async function startCrafting(context) {
     }),
   ]);
   if (taken.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
-  return json({ character: characterView(await loadPlayer(db, session.userId), now) }, 201);
+  return json({ ...told, character: characterView(await loadSettled(db, session.userId, now), now) }, 201);
 }
 
 // The parts' exchange: `count` parts of a kind for `rate` times as many of
@@ -122,26 +131,28 @@ export async function startCrafting(context) {
 // now; saved only if the character is as seen, so two taps make one.
 export async function exchangeParts(context) {
   const body = await readJson(context.request);
-  const { session, player } = await requirePlayer(context);
-  requireProfessions(player);
+  const { session, player: found } = await requirePlayer(context);
+  requireProfessions(found);
   if (!craftingOn()) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
-  requireOpen(player, content().professionsById[content().workshop.profession]);
+  requireOpen(found, content().professionsById[content().workshop.profession]);
   const now = context.now;
-  const table = settleCrafting(craftingState(player.row), now);
+  const db = context.env.DB;
   const { partId, count } = body;
+  const source = partSource(partId, content());
+  // The Skrzynia Konta's parts too (at-hand.js).
+  const { player, told, run } = await goodsAtHand(db, found, source ? wantsOf('part', { [source.partId]: count * source.rate }) : [], now);
+  const table = settleCrafting(craftingState(player.row), now);
   const block = partExchangeBlock({ parts: table.parts, partId, count }, content());
   if (block) throw new ApiError(block.code.startsWith('invalid') ? 400 : 409, block.code, block.message);
-  const source = partSource(partId, content());
   const given = count * source.rate;
   const parts = { ...table.parts, [source.partId]: table.parts[source.partId] - given, [partId]: (table.parts[partId] ?? 0) + count };
   const { row } = player;
-  const db = context.env.DB;
-  const result = await db
-    .prepare('UPDATE characters SET parts = ?, crafting = ?, version = version + 1 WHERE id = ? AND version = ?')
-    .bind(JSON.stringify(parts), JSON.stringify(table.queue), row.id, row.version)
-    .run();
+  const [result] = await run([
+    db.prepare('UPDATE characters SET parts = ?, crafting = ?, version = version + 1 WHERE id = ? AND version = ?').bind(JSON.stringify(parts), JSON.stringify(table.queue), row.id, row.version),
+  ]);
   if (result.meta.changes !== 1) throw new ApiError(409, 'conflict', 'Postać zmieniła się w międzyczasie. Spróbuj ponownie.');
   return json({
+    ...told,
     exchanged: { from: source.partId, partId, given, count },
     character: characterView(await loadPlayer(db, session.userId), now),
   });
@@ -189,7 +200,7 @@ function scrollOrder(row, level, count, steady = false) {
 // the items and its share of the XP and of the levels (workGains).
 export async function finishCrafting(db, player, now, { stop = false, avatar = false, minigame = null } = {}) {
   const { row } = player;
-  const { table, activity, key } = workOf(player, avatar);
+  const { table, same, activity, key } = workOf(player, avatar);
   const { workshop } = content();
   const profession = content().professionsById[workshop.profession];
   const before = professionState(JSON.parse(row.professions ?? '{}'), profession.id);
@@ -218,8 +229,8 @@ export async function finishCrafting(db, player, now, { stop = false, avatar = f
   const resourcesBack = shareOf(options.resources, options.count - madeCount, options.count);
   const back = [addTo('parts', partsBack), addTo('resources', resourcesBack)];
   // Only while the activity is as seen, so two calls at once give back once.
-  const ongoing = `EXISTS (SELECT 1 FROM ${table} WHERE character_id = ? AND started_at = ?)`;
-  const end = db.prepare(`DELETE FROM ${table} WHERE character_id = ? AND started_at = ?`).bind(row.id, activity.started_at);
+  const ongoing = `EXISTS (SELECT 1 FROM ${table} WHERE ${same})`;
+  const end = db.prepare(`DELETE FROM ${table} WHERE ${same}`).bind(row.id, activity.started_at);
   // Each batch holds only while the work is still there (atomic.js), so a
   // "Wróć wcześniej" and a claim at once give back or give the items, never
   // both (the code review).
@@ -285,7 +296,7 @@ export async function finishCrafting(db, player, now, { stop = false, avatar = f
   try {
     saved = await db.batch([
       // The work still there and the character as read (workClaim).
-      workClaim(db, row, table, activity),
+      workClaim(db, row, { table, same, activity }),
       db
         .prepare('INSERT INTO reports (character_id, activity_key, kind, created_at, summary, data) VALUES (?, ?, ?, ?, ?, ?)')
         .bind(row.id, key, 'items', now, JSON.stringify(summary), JSON.stringify(report)),
@@ -315,7 +326,7 @@ export async function finishCrafting(db, player, now, { stop = false, avatar = f
     ]);
   } catch (error) {
     if (String(error?.message).includes('UNIQUE')) throw alreadyClaimed();
-    if (raced(error)) throw await workClaimFailed(db, row, table, activity);
+    if (raced(error)) throw await workClaimFailed(db, row, { table, same, activity });
     throw error;
   }
   return { id: saved[1].meta.last_row_id, report };

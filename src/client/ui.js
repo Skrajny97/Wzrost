@@ -1,8 +1,8 @@
 // Shared pieces of the interface: System messages, bottom sheets, a toast and
 // confirmation questions.
 
-import { $, append, clear, h, icon } from './dom.js';
-import { motionOn, setMotion } from './motion.js';
+import { $, append, clear, h, icon, say } from './dom.js';
+import { MOTIONS, motionChoice, setMotion } from './motion.js';
 import { narratorVoiceOn, playSound, setNarratorVoice } from './sound.js';
 import { state } from './state.js';
 import { t } from './i18n.js';
@@ -27,7 +27,7 @@ export function howItWorks(lead, rest, { system = false } = {}) {
     'div',
     { class: 'how' },
     lead && line(lead),
-    h('details', { class: `how-more${system ? ' how-more--system' : ''}` }, h('summary', { class: 'how-toggle', text: t('Jak to działa?') }), [rest].flat().map(line)),
+    h('details', { class: `how-more${system ? ' how-more--system' : ''}` }, h('summary', { class: 'quiet-button how-toggle' }, icon('help', { size: 16 }), t('Jak to działa?')), [rest].flat().map(line)),
   );
 }
 
@@ -87,6 +87,15 @@ export function splitLead(text) {
 // A System message's way to where it points (the author: 314 A), as a
 // button under its words.
 export const systemLink = (href, text) => h('a', { class: 'button button--system button--small system-action', href, text });
+
+// The way to another place of the game that its words name („W Skrzyni
+// Konta: 1245 szt.”), the whole row to tap: one of the three forms that took
+// the place of underlined links (the author, 23.12.2026: „wszędzie z takich
+// hiperlinków trzeba zrezygnować i dać ładne przyciski”). The others are
+// classes alone: `quiet-button`, a small button for a small thing („wszystkie”,
+// „Zgłoś słowa”), and `name-button`, a name on a plate of its own colour that
+// shows what it names (styles.css).
+export const wayRow = (href, text, onClick = null) => h('a', { class: 'way-row', href, onClick }, h('span', { text }), icon('chevron', { size: 18 }));
 
 // The tag of a character's guild in square brackets beside its name, or
 // nothing (the author: "koło nicka na czacie ogólnym i wszędzie powinien
@@ -380,9 +389,12 @@ export function meter({ label, value, max, kind }) {
   const set = (current, total, { percent = meterTooLong(current, total) } = {}) => {
     const share = total > 0 ? Math.max(0, Math.min(1, current / total)) : 0;
     const exact = `${current} / ${total}`;
-    text.textContent = percent ? `${Math.floor(share * 100)}%` : exact;
-    element.title = exact;
-    fill.style.width = `${share * 100}%`;
+    say(text, percent ? `${Math.floor(share * 100)}%` : exact);
+    if (element.title !== exact) element.title = exact;
+    // By tenths of a percent, under a pixel: HP coming back second by second
+    // would keep the bar's slide, and the page's layout with it, going on.
+    const width = `${Math.round(share * 1000) / 10}%`;
+    if (fill.style.width !== width) fill.style.width = width;
   };
   set(value, max);
   return { element, set };
@@ -391,8 +403,24 @@ export function meter({ label, value, max, kind }) {
 // "Głos narratora": the switch on the creation screen and in the settings.
 export const voiceSwitch = (labelId) => switchButton(labelId, narratorVoiceOn, setNarratorVoice, [t('Włączony'), t('Wyłączony')]);
 
-// "Animacje" in the settings (motion.js).
-export const motionSwitch = (labelId) => switchButton(labelId, motionOn, setMotion, [t('Włączone'), t('Wyłączone')]);
+// "Animacje" in the settings (motion.js): full, economical or off.
+export function motionSwitch(labelId) {
+  const names = { on: t('Pełne'), saving: t('Oszczędne'), off: t('Wyłączone') };
+  const buttons = MOTIONS.map((choice) =>
+    h('button', {
+      type: 'button',
+      class: 'segmented-option',
+      text: names[choice],
+      onClick: () => {
+        setMotion(choice);
+        show();
+      },
+    }),
+  );
+  const show = () => buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(MOTIONS[index] === motionChoice())));
+  show();
+  return h('div', { class: 'segmented segmented--three', role: 'group', 'aria-labelledby': labelId, 'aria-describedby': `${labelId}-hint` }, buttons);
+}
 
 // An on/off switch of the settings, as these two and "Muzyka" (app.js):
 // `read` and `write` keep the choice, the words say it.

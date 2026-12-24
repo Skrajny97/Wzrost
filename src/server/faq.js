@@ -14,9 +14,10 @@ import faq from '../../data/faq.json' with { type: 'json' };
 import { overlayTexts } from '../engine/overlay.js';
 import { isAuthor } from './author.js';
 import { OVERLAYS } from './content.js';
-import { englishOn } from './features.js';
+import { englishOn, statsByHandOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language } from './i18n.js';
+import { forIos, iosApp } from './platform.js';
 import { requireSession } from './sessions.js';
 import { translateLines, translateText } from './translate.js';
 
@@ -32,6 +33,10 @@ const topicIds = faq.topics.map((topic) => topic.id);
 // A question whose topic is no more in the data goes among the last ones.
 const topicOf = (row) => (topicIds.includes(row.topic) ? row.topic : topicIds.at(-1));
 
+// A starting question about a part of the game with a switch of its own
+// (`switch`: "stats", STATS_BY_HAND) waits until the switch is on.
+const waits = (entry) => entry?.switch === 'stats' && !statsByHandOn();
+
 // The questions that are not deleted, in their order, as the table keeps
 // them. A starting question the table does not know yet goes in first, at
 // the end of its topic; two readers at once put it in once (`origin`).
@@ -39,7 +44,7 @@ async function readRows(db, now) {
   const read = async () => (await db.prepare('SELECT * FROM faq ORDER BY position, id').all()).results;
   let rows = await read();
   const known = new Set(rows.map((row) => row.origin));
-  const missing = faq.entries.filter((entry) => !known.has(entry.id));
+  const missing = faq.entries.filter((entry) => !known.has(entry.id) && !waits(entry));
   if (missing.length > 0) {
     await db.batch(
       missing.map((entry) =>
@@ -50,7 +55,7 @@ async function readRows(db, now) {
     );
     rows = await read();
   }
-  return rows.filter((row) => row.deleted_at === null && (row.question !== null || starters.pl[row.origin]));
+  return rows.filter((row) => row.deleted_at === null && !waits(starters.pl[row.origin]) && (row.question !== null || starters.pl[row.origin]));
 }
 
 // The question and the answer in a language: the data's while the author has
@@ -101,10 +106,18 @@ export async function listFaq(context) {
   const lang = language() === 'en' ? 'en' : 'pl';
   const rows = (await readRows(context.env.DB, context.now)).filter((row) => row.hidden === 0);
   if (lang === 'en') await fillEnglish(context.env, rows, context.now);
-  const entries = rows.map((row) => {
-    const screen = screens[lang][row.screen];
-    return { id: row.id, topic: topicOf(row), ...wordsOf(row, lang), ...(screen && { screen: { label: screen.label, hash: screen.hash ?? null } }) };
-  });
+  // In the iPhone app an answer comes without its sentences on other shops
+  // and phones, and a question of nothing else not at all (platform.js).
+  const said = (row) => {
+    const words = wordsOf(row, lang);
+    return iosApp() ? { question: forIos(words.question), answer: forIos(words.answer) } : words;
+  };
+  const entries = rows
+    .map((row) => {
+      const screen = screens[lang][row.screen];
+      return { id: row.id, topic: topicOf(row), ...said(row), ...(screen && { screen: { label: screen.label, hash: screen.hash ?? null } }) };
+    })
+    .filter((entry) => entry.question && entry.answer);
   return json({ topics: dataIn[lang].topics.filter((topic) => entries.some((entry) => entry.topic === topic.id)), entries });
 }
 

@@ -6,9 +6,12 @@
 // only in the playback of a fight with it, as it fought.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
 
 import { useServer } from './helpers/server.js';
+
+const classes = JSON.parse(readFileSync(new URL('../data/classes.json', import.meta.url), 'utf8'));
 
 describe("a rival's numbers only in a fight (#473, #479)", () => {
   let cookie;
@@ -71,9 +74,11 @@ describe("a rival's numbers only in a fight (#473, #479)", () => {
     const { stats } = fight.enemies[0];
     const endurance = stats.attributes.find((stat) => stat.id === 'endurance');
     assert.equal(endurance.sources.professions, 2 * 19 * 8);
-    // The armour: its items' and its Wytrzymałość's, 3 for each point.
-    assert.equal(stats.armor.endurance, endurance.total * 3);
-    assert.equal(stats.armor.total, stats.armor.equipment + stats.armor.endurance);
+    // The armour: its items' and what each statistic gives it by the class's
+    // own table (data/classes.json): for the Wojownik its Wytrzymałość alone.
+    const { armor: each } = classes.find((one) => one.id === 'warrior').statGives.endurance;
+    assert.deepEqual(stats.armor.stats, [{ id: 'endurance', value: Math.round(endurance.total * each) }]);
+    assert.equal(stats.armor.total, stats.armor.equipment + stats.armor.stats[0].value);
 
     // Górnik watches his defence: from his side, Rywal's numbers among the
     // foes and his own among the allies.

@@ -110,14 +110,14 @@ export function skillDemo(skillId, content) {
   const equipped = bases.map((/** @type {string} */ baseId) => generateItem(/** @type {any} */ ({ baseId, level: level - 4 }), gear, content));
   // A wound skill wakes below its mark, so the character starts just above
   // it; a heal starts below it (a song with no mark, Chór, wounded too, and a
-  // stance that waits for its user's HP below a mark, Ostatni szał), a
+  // stance that waits for its user's HP below a mark, Szał bestii), a
   // miracle near fainting.
   const below = WOUND_KINDS.has(skill.kind)
-    ? skill.params.below + 0.1
+    ? skill.params.below + 0.02
     : skill.kind === 'heal' || skill.params.regen || (skill.kind === 'stance' && skill.params.below !== undefined)
       ? (skill.params.below ?? 0.8) - 0.1
       : skill.kind === 'miracle'
-        ? 0.2
+        ? 0.01
         : 1;
   // Its blow all from its weapon (statBase false), as the preview was built
   // for: its plain items carry none of its class's stat, and it is no

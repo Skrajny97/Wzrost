@@ -156,8 +156,9 @@ async function fightersOf(db, rows) {
   if (rows.length === 0) return new Map();
   const ids = rows.map((row) => row.id);
   const { results } = await db
-    .prepare(`SELECT id, character_id, slot, data FROM items WHERE slot IS NOT NULL AND character_id IN (${ids.map(() => '?').join(', ')}) ORDER BY id`)
-    .bind(...ids)
+    .prepare(`SELECT id, character_id, slot, data FROM items WHERE slot IS NOT NULL AND character_id IN (SELECT value FROM json_each(?)) ORDER BY id`)
+    // One list however many: D1 takes a hundred bound values a query.
+    .bind(JSON.stringify(ids))
     .all();
   const worn = new Map(ids.map((id) => [id, []]));
   for (const item of results) worn.get(item.character_id).push({ id: item.id, equippedSlot: item.slot, ...JSON.parse(item.data) });
@@ -609,9 +610,9 @@ async function leagueView(db, guild, ours, league, week, viewer, now) {
   const matches = await matchesOf(db, week.key);
   const { results: current } = await db
     .prepare(
-      `SELECT g.id, g.name, g.tag, (SELECT COUNT(*) FROM guild_members m WHERE m.guild_id = g.id) AS members FROM guilds g WHERE g.id IN (${league.guilds.map(() => '?').join(', ')})`,
+      `SELECT g.id, g.name, g.tag, (SELECT COUNT(*) FROM guild_members m WHERE m.guild_id = g.id) AS members FROM guilds g WHERE g.id IN (SELECT value FROM json_each(?))`,
     )
-    .bind(...league.guilds.map((one) => one.id))
+    .bind(JSON.stringify(league.guilds.map((one) => one.id)))
     .all();
   const now_ = new Map(current.map((row) => [row.id, row]));
   const stored = new Map(league.guilds.map((one) => [one.id, one]));
@@ -626,7 +627,7 @@ async function leagueView(db, guild, ours, league, week, viewer, now) {
   };
   const ids = mine.map((match) => match.id);
   const { results: counts } = ids.length
-    ? await db.prepare(`SELECT war_id, format, result, COUNT(*) AS n FROM guild_war_battles WHERE war_id IN (${ids.map(() => '?').join(', ')}) GROUP BY war_id, format, result`).bind(...ids).all()
+    ? await db.prepare(`SELECT war_id, format, result, COUNT(*) AS n FROM guild_war_battles WHERE war_id IN (SELECT value FROM json_each(?)) GROUP BY war_id, format, result`).bind(JSON.stringify(ids)).all()
     : { results: [] };
   // A match from the guild's side: its fights won and lost, walkovers too,
   // and by format, with the walkovers won and lost.

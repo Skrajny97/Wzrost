@@ -37,9 +37,12 @@ import { chronicleShown } from './guild-chronicle.js';
 import { guildChannel, guildNews, guildOf, guildTagSql } from './guilds.js';
 import { findMentions, mentionPeople, mentionsSaved, mentionsSql, mentionsView, newestMentions } from './mentions.js';
 import { chatAccountName } from './names.js';
+import { withoutDraws } from './parlour.js';
 import { partyNews } from './parties.js';
+import { iosApp } from './platform.js';
 import { tradeNews } from './trades.js';
 import { duelNews } from './card-duel.js';
+import { newsCommentsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language, t } from './i18n.js';
 import { OWN_CHARACTERS } from './roles.js';
@@ -109,19 +112,23 @@ const GUILD = 'guild';
 // zastępców”), kept as "<kind>:<id>" too: its board of announcements on
 // the Gildia's page ("notice"), which its members read and its leader and
 // deputies write, and the channel of its leader and deputies alone
-// ("lead", the chat's tab Dowództwo).
+// ("lead", the chat's tab Dowództwo). The words of those who apply to the
+// guild ("apply", guild-applications.js) are such messages too, of no tab, which
+// its leader and deputies read beside the application.
 const NOTICE = 'notice';
 const LEAD = 'lead';
+const APPLY = 'apply';
 const GUILD_KINDS = [GUILD, NOTICE, LEAD];
 const leadsGuild = (guild) => guild?.role === 'leader' || guild?.role === 'deputy';
 // Whether a guild's channel is a guild channel at all.
-const ofGuild = (channel) => GUILD_KINDS.some((kind) => channel.startsWith(`${kind}:`));
+const ofGuild = (channel) => [...GUILD_KINDS, APPLY].some((kind) => channel.startsWith(`${kind}:`));
 // Whether the character in `guild` (guildOf) reads `channel`, a guild's:
-// its own guild's, and the leaders' only as its leader or a deputy.
+// its own guild's, and the leaders' and the applicants' only as its leader or a
+// deputy.
 function readsGuildChannel(guild, channel) {
   if (!guild) return false;
   const [kind, id] = channel.split(':');
-  return GUILD_KINDS.includes(kind) && Number(id) === guild.id && (kind !== LEAD || leadsGuild(guild));
+  return [...GUILD_KINDS, APPLY].includes(kind) && Number(id) === guild.id && (![LEAD, APPLY].includes(kind) || leadsGuild(guild));
 }
 
 // The guild channel a request names, `kind` of GUILD_KINDS: the one of the
@@ -162,10 +169,28 @@ function staffChannelFor(role) {
   if (!role) throw new ApiError(403, 'no_staff', 'Ten kanał jest tylko dla administracji.');
   return STAFF;
 }
+// The comments under a bigger change of "Co nowego?" (news.js; the author,
+// 22.12.2026: „dodać opcje "Zostaw komentarz"”), a channel for each entry,
+// kept as "news:<entry's id>": every player with the Społeczność reads and
+// writes it, with the chat's rules, silences, reports and hidden players.
+// Its tags are only words (findMentions), as it lights nothing. The entry's
+// deletion takes the channel along (news.js, deleteNews).
+const NEWS = 'news';
+export const newsChannel = (id) => `${NEWS}:${id}`;
+const ofNews = (channel) => typeof channel === 'string' && channel.startsWith(`${NEWS}:`);
+// SQL true while the entry (its id bound) takes comments.
+const TAKES_COMMENTS = 'EXISTS (SELECT 1 FROM news WHERE id = ? AND big = 1)';
+async function newsChannelFor(db, asked) {
+  const id = whole(asked.slice(NEWS.length + 1));
+  const there = newsCommentsOn() && id > 0 && (await db.prepare(`SELECT ${TAKES_COMMENTS} AS there`).bind(id).first()).there === 1;
+  if (!there) throw new ApiError(404, 'no_entry', 'Tu nie można już pisać komentarzy.');
+  return newsChannel(id);
+}
 // The channel of the character's own group a request names: its guild's
-// (GUILD_KINDS), its party's or the moderation's (`role`, chatRole), or
-// null for another channel.
+// (GUILD_KINDS), its party's or the moderation's (`role`, chatRole), or the
+// comments' of an entry; null for another channel.
 function groupChannelFor(db, character, asked, writing = false, role = null) {
+  if (ofNews(asked)) return newsChannelFor(db, asked);
   if (GUILD_KINDS.includes(asked)) return guildChannelFor(db, character, asked, writing);
   if (asked === PARTY) return partyChannelFor(db, character);
   if (asked === STAFF) return staffChannelFor(role);
@@ -265,26 +290,42 @@ export function mutedText(until) {
 export const chatRole = (env, row) =>
   isAuthor(env, { login: row.login, google: row.google_sub !== null }) ? 'admin' : row.chat_moderator === 1 ? 'moderator' : null;
 
-// The message as it is kept: one line of visible signs, within the length,
-// without links, with the words of data/chat.json turned into stars, of
+// The text of an announcement on a guild's board with its lines and spaces
+// as written (a guild's leader, 22.12.2026: „żeby ogłoszenie gildii po
+// zatwierdzeniu […] utrzymywało format z odstępami i linijkami”): no spaces
+// at a line's end, at most eight together and two empty lines in a row.
+// The page's counter counts the same way (src/client/chat-length.js).
+const linesKept = (text) =>
+  text
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((line) => line.replace(CONTROL, ' ').replace(/\s/g, ' ').replace(/ {9,}/g, ' '.repeat(8)).trimEnd())
+    .join('\n')
+    .replace(/\n{4,}/g, '\n\n\n')
+    .trim();
+
+// The message as it is kept: one line of visible signs (an announcement on
+// a guild's board keeps its lines, `notice`), within the length, without
+// links, with the words of data/chat.json turned into stars, of
 // both lists (words, wordsEn) in every channel and language. The
 // admin's (`admin`), and a guild leader's or deputy's in the guild's
 // channels (`links`, #360), may hold links (ADMIN_LINK): a labelled one
 // counts as its label towards the length, the whole message stays within
 // linkMaxLength signs, and the addresses keep their letters, stars only in
 // the words around them and in the labels. Only the admin's may be longer
-// (adminMaxLength). Another member's link in a guild's channel (`guild`)
+// (adminMaxLength), and an announcement (noticeMaxLength). Another member's link in a guild's channel (`guild`)
 // hears who adds links there.
-export function cleanText(raw, { admin = false, links = admin, guild = false } = {}) {
+export function cleanText(raw, { admin = false, links = admin, guild = false, notice = false } = {}) {
   if (typeof raw !== 'string') throw new ApiError(400, 'empty', 'Napisz wiadomość.');
-  const text = unseen(raw.normalize('NFC')).replace(CONTROL, ' ').replace(/\s+/g, ' ').trim().replace(FAQ_ADDRESS, 'FAQ #$1');
+  const seen = unseen(raw.normalize('NFC'));
+  const text = (notice ? linesKept(seen) : seen.replace(CONTROL, ' ').replace(/\s+/g, ' ').trim()).replace(FAQ_ADDRESS, 'FAQ #$1');
   if (!text) throw new ApiError(400, 'empty', 'Napisz wiadomość.');
   // The admin writes much longer (the author, 1.12.2026: „admin powinien
   // mieć nieograniczoną albo bardzo dużą liczbę znaków”; 500 for everyone
   // else since 14.11.2026). The page's counter by the line to write in
   // counts the same way (src/client/chat-length.js).
-  const { maxLength, adminMaxLength, linkMaxLength } = content().chat.rules;
-  const limit = admin ? adminMaxLength : maxLength;
+  const { maxLength, adminMaxLength, noticeMaxLength, linkMaxLength } = content().chat.rules;
+  const limit = admin ? adminMaxLength : notice ? noticeMaxLength : maxLength;
   const shown = links ? text.replace(ADMIN_LINK, (whole, label) => label ?? whole) : text;
   if ([...shown].length > limit || [...text].length > linkMaxLength) throw new ApiError(400, 'too_long', `Wiadomość może mieć najwyżej ${limit} znaków.`);
   const words = [...content().chat.words, ...(content().chat.wordsEn ?? [])];
@@ -531,16 +572,19 @@ export async function readChat(context) {
   // channels the reader's role there, for the pin and the links (#360).
   const pinned = !other && asked === GUILD ? group : null;
   const inGuild = Boolean(group) && ofGuild(group);
+  // Without the Loteria's draws where the iPhone app has no Salon (parlour.js).
+  const draws = withoutDraws('m.');
   const [messages, hidden, blocked, reports, conversations, member, pin] = await db.batch([
     db
       .prepare(
         `SELECT m.id, m.channel, m.user_id, m.character_id, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.system, m.chronicle, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language, u.account_name,
                 c.cosmetics, ${guildTagSql('m.character_id')} AS guild_tag, ${mentionsSql('m.id')} AS mentions
          FROM chat_messages m JOIN users u ON u.id = m.user_id LEFT JOIN characters c ON c.id = m.character_id
-         WHERE ${where} AND m.id > ? AND m.hidden_at IS NULL AND (m.system = 1 OR m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?))
+         WHERE ${where} AND m.id > ? AND m.hidden_at IS NULL AND (m.system = 1 OR m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?))${draws.sql}
          ORDER BY m.id DESC LIMIT ?`,
       )
-      .bind(...binds, after, userId, content().chat.rules.page),
+      // The comments of an entry all at once: nothing asks for them again.
+      .bind(...binds, after, userId, ...draws.binds, group && ofNews(group) ? content().chat.rules.keep : content().chat.rules.page),
     db.prepare(`SELECT m.id FROM chat_messages m WHERE ${where} AND m.id >= ? AND m.id <= ? AND m.hidden_at IS NOT NULL`).bind(...binds, from || after, after),
     blockedList(db, userId),
     db.prepare(role ? 'SELECT COUNT(DISTINCT message_id) AS count FROM chat_reports WHERE closed_at IS NULL' : 'SELECT NULL AS count'),
@@ -610,11 +654,12 @@ export async function latestChat(context) {
   // party's channel.
   const [guild, party] = await Promise.all([guildOf(db, character.id), partyChannelOf(db, character.id)]);
   // The System's messages light it for everyone, the winner too.
+  const draws = withoutDraws();
   const newest = `SELECT MAX(id) AS id FROM chat_messages
          WHERE channel = ? AND hidden_at IS NULL AND (system = 1 OR (user_id != ? AND user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?)))`;
   const leading = leadsGuild(guild);
   const [row, conversations, friends, trade, read, partyInvites, guildRow, guildInvites, activity, mentions, duel, noticeRow, leadRow, partyRow, staffRow] = await Promise.all([
-    db.prepare(newest).bind(chatChannels({ own: true })[0].id, session.userId, session.userId).first(),
+    db.prepare(newest + draws.sql).bind(chatChannels({ own: true })[0].id, session.userId, session.userId, ...draws.binds).first(),
     conversationsOf(db, session.userId, character.id).all(),
     friendNews(db, character.id, context.now),
     tradeNews(db, character.id, context.now),
@@ -704,9 +749,11 @@ export async function acceptChatRules(context) {
 // (#355): whether "@wszyscy" in its guild's channel tags it (`everyone`),
 // on unless its player turned it off (mentions.js).
 export async function chatSettings(context) {
-  const { character, db } = await requireChatter(context);
+  const { session, character, db } = await requireChatter(context);
   const row = await db.prepare("SELECT CASE WHEN json_valid(prefs) THEN json_extract(prefs, '$.everyone') END AS everyone FROM characters WHERE id = ?").bind(character.id).first();
-  return json({ everyone: row?.everyone !== 0 });
+  // In the iPhone app also whether the player agreed to the translations.
+  const translate = iosApp() && translationOn(context.env) ? { translate: await agreedToTranslate(db, session.userId) } : {};
+  return json({ everyone: row?.everyone !== 0, ...translate });
 }
 
 // POST /api/chat/settings {everyone}: "@wszyscy" tags the character again,
@@ -715,8 +762,14 @@ export async function chatSettings(context) {
 // ustawień czatu”). Kept with the character, as its guild is its own, on
 // every device; its other preferences stay as they are.
 export async function setChatSettings(context) {
-  const { character, db } = await requireChatter(context);
+  const { session, character, db } = await requireChatter(context);
   const body = await readJson(context.request);
+  // {translate}: the iPhone app's agreement to the translations, given or
+  // taken back.
+  if (typeof body?.translate === 'boolean' && iosApp()) {
+    await db.prepare('UPDATE users SET translate_consent_at = ? WHERE id = ?').bind(body.translate ? context.now : null, session.userId).run();
+    return chatSettings(context);
+  }
   if (typeof body?.everyone !== 'boolean') throw new ApiError(400, 'invalid_settings', 'Nieprawidłowe ustawienie.');
   await db
     .prepare("UPDATE characters SET prefs = json_set(CASE WHEN json_valid(prefs) THEN prefs ELSE '{}' END, '$.everyone', json(?)) WHERE id = ?")
@@ -771,7 +824,7 @@ export async function sendChat(context) {
   // gildii”), as the admin does everywhere.
   const guildHere = Boolean(group) && ofGuild(group);
   const leads = guildHere && leadsGuild(await guildOf(db, character.id));
-  const text = cleanText(body.text, { admin, links: admin || leads, guild: guildHere });
+  const text = cleanText(body.text, { admin, links: admin || leads, guild: guildHere, notice: guildHere && group.startsWith(`${NOTICE}:`) });
   if (other) await privateAllowed(db, userId, other);
   const offered = await offeredItems(db, channel, character.id, body.items);
   const items = offered && JSON.stringify(offered);
@@ -781,13 +834,15 @@ export async function sendChat(context) {
   const { everySeconds, keep, privateKeep } = content().chat.rules;
   const where = other ? `m.channel = '${PRIVATE}' AND ${PAIR}` : 'm.channel = ?';
   const binds = other ? pairOf(character.id, other.id) : [group ?? channel.id];
+  // The entry a comment is written under: still there at the write, too.
+  const entry = group && ofNews(group) ? whole(group.slice(NEWS.length + 1)) : 0;
   const [sent] = await db.batch([
     db
       .prepare(
         `INSERT INTO chat_messages (channel, user_id, character_id, recipient_id, name, level, class_id, text, items, stacks, created_at)
-         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM chat_messages WHERE user_id = ? AND created_at > ? AND system = 0)`,
+         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM chat_messages WHERE user_id = ? AND created_at > ? AND system = 0)${entry ? ` AND ${TAKES_COMMENTS}` : ''}`,
       )
-      .bind(other ? PRIVATE : (group ?? channel.id), userId, character.id, other?.id ?? null, character.name, character.level, character.class_id, text, items, stacks, now, userId, now - everySeconds * 1000),
+      .bind(other ? PRIVATE : (group ?? channel.id), userId, character.id, other?.id ?? null, character.name, character.level, character.class_id, text, items, stacks, now, userId, now - everySeconds * 1000, ...(entry ? [entry] : [])),
     db
       .prepare(
         `DELETE FROM chat_messages WHERE id IN (SELECT m.id FROM chat_messages m WHERE ${where}
@@ -796,6 +851,7 @@ export async function sendChat(context) {
       )
       .bind(...binds, ...binds, other ? privateKeep : keep),
   ]);
+  if (sent.meta.changes !== 1 && entry) await newsChannelFor(db, group);
   if (sent.meta.changes !== 1) throw new ApiError(429, 'too_fast', `Za szybko. Kolejną wiadomość wyślesz po ${everySeconds} sekundach.`);
   const id = sent.meta.last_row_id;
   // The message is written: tags that fail to keep do not undo it.
@@ -847,9 +903,15 @@ async function readable(db, character, userId, row, role = null) {
     if (row.channel !== (await partyChannelOf(db, character.id))) return false;
   } else if (row.channel === STAFF) {
     if (!role) return false;
+  } else if (ofNews(row.channel)) {
+    if (!newsCommentsOn()) return false;
   } else if (!chatChannels().some((channel) => channel.id === row.channel)) return false;
   return !(await db.prepare('SELECT 1 FROM chat_blocks WHERE user_id = ? AND blocked_id = ?').bind(userId, row.user_id).first());
 }
+
+// Whether the player agreed to the machine translation, which the iPhone app
+// asks for (0230).
+const agreedToTranslate = async (db, userId) => Boolean(await db.prepare('SELECT translate_consent_at AS at FROM users WHERE id = ?').bind(userId).first('at'));
 
 // POST /api/chat/translate {id}: the message in the language the player
 // plays in, by the machine (714 A, translate.js). A translation made once
@@ -861,6 +923,12 @@ export async function translateChat(context) {
   const { env, now } = context;
   if (!translationOn(env)) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
   const body = await readJson(context.request);
+  // In the iPhone app only once the player agreed (0230): asked by the page
+  // at the first tap, which then asks again with `consent`.
+  if (iosApp()) {
+    if (body.consent === true) await db.prepare('UPDATE users SET translate_consent_at = COALESCE(translate_consent_at, ?) WHERE id = ?').bind(now, session.userId).run();
+    else if (!(await agreedToTranslate(db, session.userId))) throw new ApiError(403, 'translate_consent', 'Najpierw zgódź się na tłumaczenie wiadomości.');
+  }
   const id = Number.isInteger(body.id) && body.id > 0 ? body.id : 0;
   const row = id
     ? await db
@@ -1106,6 +1174,9 @@ export async function chatReports(context) {
       text: row.text,
       private: row.channel === PRIVATE,
       guild: ofGuild(row.channel),
+      comment: ofNews(row.channel),
+      // Written with an application to a guild (guild-applications.js).
+      application: row.channel.startsWith(`${APPLY}:`),
       createdAt: row.created_at,
       hidden: row.hidden_at !== null,
       deleted: row.deleted_at !== null,

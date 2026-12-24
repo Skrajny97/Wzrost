@@ -1,12 +1,15 @@
 // The weapon gives less and the main stat more (the author, 28.11.2026:
 // „Chodzi o to by broń mniej dawała, czyli obniżyć jej wpływ na obrażenia
 // względem głównych statystyk a nie jakieś poziomy”; DECISIONS.md, „Broń
-// daje mniej, statystyka główna więcej (28.11.2026)”): half of a
-// character's blow base from its weapon and half from the stat its weapon
-// hits with (balance.combat.statDamage, statDamage of each class), the
-// usual character of each class hitting as before, a better weapon giving
-// about half its extra, the main stat mattering more, and with no share
-// the numbers of before.
+// daje mniej, statystyka główna więcej (28.11.2026)”), and since the
+// statistics of 22.12.2026 (3353 C) two thirds of a character's blow base
+// from the stat its weapon hits with and a third from the weapon
+// (about: more for a Wojownik, less for a Kleryk)
+// (balance.combat.statDamage, statDamage of each class): a better weapon
+// gives about a third of its extra, the main stat matters more, and with no
+// share the numbers of before. How hard a usual character hits is the
+// statistics' (test/stat-rule.test.js). Since 23.12.2026 the stat's part
+// grows from the first level on, not from the 25th.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -26,7 +29,7 @@ import {
   weaponShareOf,
 } from '../src/engine/index.js';
 import { loadData } from '../tools/validate-data.mjs';
-import { GEAR_SETS, companionsOf, playerOf } from '../tools/difficulty-sim.mjs';
+import { companionsOf, playerOf } from '../tools/difficulty-sim.mjs';
 import { content } from './helpers/content.js';
 
 // The same game with the whole blow base from the weapon, as before.
@@ -51,10 +54,10 @@ const strongerWeapon = (equipped, by) =>
   equipped.map((item) => (item.slot === 'weapon' ? { ...item, damage: { min: Math.round(item.damage.min * by), max: Math.round(item.damage.max * by) } } : item));
 
 describe('the blow base from the weapon and the main stat', () => {
-  test('the rule: half from the stat from the 50th level, none up to the 25th, straight between', () => {
+  test('the rule: two thirds from the stat from the 50th level, none at the first, straight between', () => {
     const rule = content.balance.combat.statDamage;
-    assert.equal(rule.share, 0.5);
-    assert.deepEqual([1, 10, 25, 30, 50, 120, 500].map((level) => statDamageShare(level, content.balance)), [0, 0, 0, 0.1, 0.5, 0.5, 0.5]);
+    assert.equal(rule.share, 0.667);
+    assert.deepEqual([1, 10, 25, 30, 50, 120, 500].map((level) => Math.round(statDamageShare(level, content.balance) * 1000) / 1000), [0, 0.123, 0.327, 0.395, 0.667, 0.667, 0.667]);
     assert.equal(statDamageShare(100, before.balance), 0);
     // The curve: as the first point before it, straight between, as the last past it.
     const curve = [
@@ -68,14 +71,16 @@ describe('the blow base from the weapon and the main stat', () => {
     assert.equal(statBlend(100, 1000, 0.2, 0.5), 1.5);
     assert.equal(statBlend(100, 1000, 0.2, 0), 1);
     for (const cls of content.classes) assert.ok(cls.statDamage.length > 0, cls.id);
-    // A form that counts two stats as one has its own part of each point,
-    // its next forms too; the other forms their class's.
+    // A form that counts two stats as one, or whose strength is in what it
+    // calls, has its own part of each point (`statDamage`), its next forms no
+    // smaller one; the other forms their class's.
     const part = (classId, form) => statDamageOf(gearKey(classId, form, content), content);
-    assert.deepEqual(
-      [part('archer', 'storm-archer'), part('archer', 'thunder-lord'), part('archer', 'hunter'), part('cleric', 'grand-inquisitor'), part('cleric', 'demon-slayer')],
-      [0.86, 0.86, 0.87, 1.07, 1.07],
-    );
-    assert.deepEqual([part('archer', 'sniper'), part('shadow', 'necromancer'), part('warrior', null)], [1, 1, 1]);
+    for (const form of content.evolutions) {
+      const own = part(form.classId, form.id);
+      assert.ok(own > 0.8 && own < 2, `${form.id}: ${own}`);
+      if (form.from) assert.ok(own >= part(form.classId, form.from), `${form.id}: ${own} after ${part(form.classId, form.from)}`);
+    }
+    for (const [classId, form] of [['archer', 'sniper'], ['shadow', 'assassin'], ['warrior', 'barbarian'], ['mage', 'ice-lord'], ['cleric', 'priest'], ['warrior', null]]) assert.equal(part(classId, form), 1, form ?? classId);
   });
 
   test('with no share every number as before: the weapon as its item, the form’s share on it', () => {
@@ -96,70 +101,31 @@ describe('the blow base from the weapon and the main stat', () => {
     }
   });
 
-  test('the start of the game as before: up to the 25th level every blow the same', () => {
+  test('at the start of the game the weapon gives most of the blow, and the main stat more with every level', () => {
     for (const cls of content.classes) {
-      for (const level of [2, 5, 10, 18, 25]) {
-        for (let set = 0; set < 3; set++) {
+      let last = 0;
+      for (const level of [5, 12, 20, 30, 40]) {
+        const rises = [0, 1, 2].map((set) => {
           const player = playerOf('realistic', cls.id, level, content, set);
-          assert.equal(blow(player, content), blow(player, before), `${cls.id} ${level}`);
-        }
+          const share = blow({ ...player, equipped: strongerWeapon(player.equipped, 1.5) }, content) / blow(player, content) - 1;
+          return share / 0.5;
+        });
+        const weapon = rises.reduce((sum, value) => sum + value, 0) / rises.length;
+        if (level <= 12) assert.ok(weapon > 0.6, `${cls.id} ${level}: the weapon gives ${weapon.toFixed(2)}`);
+        else assert.ok(1 - weapon > last, `${cls.id} ${level}: the stat gives ${(1 - weapon).toFixed(2)}, ${last.toFixed(2)} before`);
+        last = 1 - weapon;
       }
     }
   });
 
-  test('the usual character of each class hits as before, within 4%, from the 50th level to the 400th', () => {
-    // The Archer above it on purpose: since 0.6.91 its stat counts ×1.06 up
-    // to the 200th level (the author, 1617 C: „Wzmocnij Łucznika i jego
-    // formy”), the extra fading out by the 250th, some 3% of its blow; since
-    // 0.6.95 ×1.075 more at the 200th level and ×1.15 from the 250th (the
-    // author, 10.12.2026: „Dlaczego Łucznika nie wzmacniasz”), where it
-    // lost most of its real duels: some 8% of its blow from the 200th level.
-    const meant = (/** @type {string} */ classId, /** @type {number} */ level) => (classId !== 'archer' ? 0 : level <= 150 ? 0.03 : 0.08);
-    for (const level of [50, 100, 150, 200, 300, 400]) {
-      for (const cls of content.classes) {
-        let now = 0;
-        let was = 0;
-        for (let set = 0; set < GEAR_SETS; set++) {
-          const player = playerOf('realistic', cls.id, level, content, set);
-          now += blow(player, content);
-          was += blow(player, before);
-        }
-        const change = now / was - 1 - meant(cls.id, level);
-        assert.ok(Math.abs(change) < 0.04, `${cls.id} at ${level}: ${(change * 100).toFixed(1)}%`);
-      }
-    }
-  });
-
-  test('every evolution path within 7% of its blow before', () => {
-    for (const level of [100, 200, 300]) {
-      for (const cls of content.classes) {
-        const paths = content.skills.filter((skill) => skill.classId === cls.id).map((skill) => skill.id);
-        for (const path of paths) {
-          let now = 0;
-          let was = 0;
-          let form = '';
-          for (let set = 0; set < GEAR_SETS; set += 2) {
-            const player = playerOf('realistic', cls.id, level, content, set, path);
-            form = player.character.evolution;
-            now += blow(player, content);
-            was += blow(player, before);
-          }
-          // The Archer's forms as the Archer (above) from the 200th level.
-          const change = now / was - 1 - (cls.id === 'archer' && level >= 200 ? 0.08 : 0);
-          assert.ok(Math.abs(change) < 0.07, `${form} at ${level}: ${(change * 100).toFixed(1)}%`);
-        }
-      }
-    }
-  });
-
-  test('a better weapon gives about half its extra, the main stat more than before', () => {
+  test('a better weapon gives a part of its extra, the main stat more than before', () => {
     for (const cls of content.classes) {
       for (const level of [100, 200]) {
         const player = playerOf('realistic', cls.id, level, content, 0);
         const better = { ...player, equipped: strongerWeapon(player.equipped, 1.3) };
         const rise = (game) => blow(better, game) / blow(player, game) - 1;
         const ratio = rise(content) / rise(before);
-        assert.ok(ratio > 0.4 && ratio < 0.6, `${cls.id} at ${level}: a weapon 30% stronger gives ${(rise(content) * 100).toFixed(1)}% instead of ${(rise(before) * 100).toFixed(1)}%`);
+        assert.ok(ratio > 0.15 && ratio < 0.6, `${cls.id} at ${level}: a weapon 30% stronger gives ${(rise(content) * 100).toFixed(1)}% instead of ${(rise(before) * 100).toFixed(1)}%`);
         // 10% more of the stat the weapon hits with: about 3% before, more now.
         const stat = playerCombatant({ ...player, name: 'x' }, content).weapon.scaling;
         const up = (game) => blow(player, game, { [stat]: 0.1 }) / blow(player, game) - 1;
@@ -169,10 +135,14 @@ describe('the blow base from the weapon and the main stat', () => {
     }
   });
 
-  test('fists as before; the companions as a character since 1287 B', () => {
+  test('fists as before, by the stat of the class; the companions as a character since 1287 B', () => {
     const player = playerOf('realistic', 'warrior', 120, content, 0);
     const bare = { ...player, equipped: player.equipped.filter((item) => item.slot !== 'weapon') };
     assert.equal(blow(bare, content), blow(bare, before));
+    for (const [classId, stat] of [['warrior', 'strength'], ['archer', 'dexterity'], ['mage', 'intellect'], ['cleric', 'intellect'], ['shadow', 'dexterity']]) {
+      const one = playerOf('realistic', classId, 5, content, 0);
+      assert.equal(playerCombatant({ character: one.character, equipped: one.equipped.filter((item) => item.slot !== 'weapon'), name: 'x' }, content).weapon.scaling, stat, classId);
+    }
     // A companion wears all a character wears at the character's levels
     // (1287 B), so its blow takes the main stat's share as a character's
     // (statBase), no longer all from its weapon.

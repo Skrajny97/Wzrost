@@ -20,6 +20,7 @@
 // mountGuildChest(container) adds the card to the container and gives
 // { unmount() }, which takes it away.
 
+import { amountPick } from './amount-pick.js';
 import { materialSprite, pantrySprite } from './art.js';
 import { checkGuildTodo } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
@@ -120,12 +121,40 @@ export function mountGuildChest(container) {
       text: item.own ? texts.takeBack : texts.take,
       onClick: (event) => {
         if (view.locked && !item.own) return toast(texts.level);
+        // Of a lot of several pieces, how many first.
+        if (item.goods?.count > 1) return openTakeSheet(item);
         return withButton(event.currentTarget, async () => {
           await act('/api/guild/chest/take', { id: item.id });
           if (closing) closeSheet();
         });
       },
     });
+  }
+
+  // How many pieces of a lot of the Spiżarnia's goods to take, the rest
+  // left where it lies (a player's words, 24.12.2026: „Przy zabieraniu
+  // rzeczy powinna być możliwość zaznaczenia ilości jaką się chce zabrać”).
+  function openTakeSheet(item) {
+    const { goods, own } = item;
+    const go = h('button', { type: 'button', class: 'button button--system' });
+    const amount = amountPick(goods.count, {
+      label: t('Ile sztuk wziąć'),
+      onChange: (count) => {
+        go.textContent = own ? t('Zabierz {count} szt.', { count: formatNumber(count) }) : t('Weź {count} szt.', { count: formatNumber(count) });
+      },
+    });
+    go.addEventListener('click', (event) =>
+      withButton(event.currentTarget, async () => {
+        await act('/api/guild/chest/take', { id: item.id, count: amount.count() });
+        closeSheet();
+      }),
+    );
+    openSheet(
+      h('h2', { class: 'sheet-title chest-sheet-title' }, h('span', { class: 'potion-pick-art' }, pantrySprite(goods.key) ?? icon('fish', { size: 24 })), h('span', { text: goods.name })),
+      h('p', { class: 'sheet-text guild-stash-sheet-note', text: note(item) }),
+      amount.parts,
+      h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), go),
+    );
   }
 
   // An item's card from the chest: its properties and gem, who left it for
@@ -285,7 +314,6 @@ export function mountGuildChest(container) {
   function openPutSheet(item, good = null) {
     const { texts, members } = view;
     let picked = null;
-    let count = good ? good.count : 1;
     const picker = h('div', { class: 'guild-ask-picker guild-stash-picker', role: 'group', 'aria-label': texts.putLead });
     const choice = (id, ...parts) =>
       h(
@@ -320,32 +348,19 @@ export function mountGuildChest(container) {
       text: texts.put,
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
-          await act(good ? '/api/guild/chest/put-goods' : '/api/guild/chest/put', good ? { kind: 'pantry', key: good.id, count, forId: picked } : { itemId: item.id, forId: picked });
+          await act(good ? '/api/guild/chest/put-goods' : '/api/guild/chest/put', good ? { kind: 'pantry', key: good.id, count: amount.count(), forId: picked } : { itemId: item.id, forId: picked });
           closeSheet();
         }),
     });
-    // How many of the good: − and + by one, "wszystkie" for the lot.
-    const amount = good && (() => {
-      const value = h('output', { class: 'herb-count-value' });
-      const less = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Mniej'), text: '−', onClick: () => set(count - 1) });
-      const more = h('button', { type: 'button', class: 'button button--world duration-step', 'aria-label': t('Więcej'), text: '+', onClick: () => set(count + 1) });
-      const all = h('button', { type: 'button', class: 'link-button', text: t('wszystkie'), onClick: () => set(good.count) });
-      function set(next) {
-        count = Math.min(good.count, Math.max(1, next));
-        value.textContent = t('{count} szt.', { count: formatNumber(count) });
-        less.disabled = count === 1;
-        more.disabled = count === good.count;
-      }
-      set(count);
-      return h('div', { class: 'herb-count' }, less, value, more, all);
-    })();
+    // How many of the good.
+    const amount = good && amountPick(good.count, { label: t('Ile sztuk włożyć') });
     openSheet(
       h('h2', { class: 'sheet-title', text: texts.putTitle }),
       h(
         'div',
         { class: 'guild-ask-sheet guild-stash-put' },
         good ? goodsSummary({ key: good.id, name: good.name, count: good.count }) : itemSummary(item),
-        amount,
+        amount && amount.parts,
         h('p', { class: 'field-label', text: texts.putLead }),
         picker,
         h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), send),

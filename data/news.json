@@ -1,10 +1,47 @@
 {
-  "$comment": "Szkice wpisów „Co nowego?” (594 A + C, 595 A): po każdej wersji szkic czeka w Panelu autora, a gracze widzą wpis dopiero po „Opublikuj”. Autor może szkic poprawić przed publikacją albo napisać własny wpis. W treści wiersz zaczynający się od „- ” jest punktem listy. limits: najdłuższy tytuł i treść w znakach, shown: ile ostatnich wpisów pokazuje lista pod ikoną zwoju.",
+  "$comment": "Szkice wpisów „Co nowego?” (594 A + C, 595 A): po każdej wersji szkic czeka w Panelu autora, a gracze widzą wpis dopiero po „Opublikuj”. Autor może szkic poprawić przed publikacją albo napisać własny wpis. W treści wiersz zaczynający się od „- ” jest punktem listy. limits: najdłuższy tytuł i treść w znakach, shown: ile ostatnich wpisów pokazuje lista pod ikoną zwoju. Większa zmiana (big; 3169–3172) ma nazwę, obrazek (jeden z arts, plików .png w src/client/) i, gdy gra ma o nią raz zapytać, pytanie; big w limits: ile większych zmian pokazuje ich zakładka. votes: groups to poziomy, na których kończą się grupy „Nowi” i „Średni” w Panelu Autora, askDays: ile dni po zmianie gra jeszcze o nią pyta, everySeconds: co ile sekund można zmienić głos.",
   "limits": {
     "title": 80,
     "body": 3000,
-    "shown": 30
+    "shown": 30,
+    "big": 20,
+    "name": 40,
+    "question": 90,
+    "answer": 1000
   },
+  "votes": {
+    "groups": [50, 200],
+    "askDays": 7,
+    "everySeconds": 1
+  },
+  "arts": [
+    "art/squares/combat-explore",
+    "art/squares/combat-portals",
+    "art/squares/combat-towers",
+    "art/squares/combat-world-boss",
+    "art/squares/combat-cultivation",
+    "art/gate/scene",
+    "art/squares/world-settlement",
+    "art/squares/hermit-chamber",
+    "art/squares/hermit-evolution",
+    "art/squares/hermit-time",
+    "art/squares/community-guilds",
+    "art/squares/community-party",
+    "art/squares/community-friends",
+    "art/squares/market-buy",
+    "art/squares/community-ranking",
+    "art/squares/arena-fights",
+    "art/squares/arena-teams",
+    "art/squares/cards-deck",
+    "art/squares/casino-cards",
+    "art/squares/professions-crafting",
+    "art/squares/professions-jewelcrafting",
+    "art/squares/professions-alchemy",
+    "art/squares/professions-herbalism",
+    "art/residents/merchant",
+    "art/events/treasure-hunter",
+    "art/cosmetics/collection-slavic"
+  ],
   "drafts": [
     {
       "id": "0.1.39",
@@ -3244,7 +3281,11 @@
     {
       "id": "0.8.30",
       "title": "Wersja 0.8.30",
-      "body": "- Twoi Towarzysze z Kwater wyglądają teraz jak ich forma: po każdej ewolucji dostają nowe popiersie, nowy portret do walki, własny chód na wyprawie i własnego jeźdźca na koniu. Grafiki ma każda forma każdej klasy, osobno dla Towarzyszy i Towarzyszek."
+      "body": "- Twoi Towarzysze z Kwater wyglądają teraz jak ich forma: po każdej ewolucji dostają nowe popiersie, nowy portret do walki, własny chód na wyprawie i własnego jeźdźca na koniu. Grafiki ma każda forma każdej klasy, osobno dla Towarzyszy i Towarzyszek.",
+      "big": {
+        "name": "Nowe wizerunki Towarzyszy",
+        "art": "art/squares/community-party"
+      }
     },
     {
       "id": "0.8.31",
@@ -3294,7 +3335,11 @@
     {
       "id": "0.8.40",
       "title": "Wersja 0.8.40",
-      "body": "- Drzewko ewolucji: nowy przycisk w zakładce Ewolucja i na górze ekranu tworzenia postaci. Wybierasz klasę i wygląd i widzisz trzy ścieżki klasy ze wszystkimi formami i poziomami klasy, na których przychodzą. Stuknij formę, żeby zobaczyć jej wizerunek, cechę i umiejętności.\n- Pierwsze formy mają żeńskie nazwy, np. Inkwizytorka, Strażniczka i Łowczyni.\n- Bestia Gildii ma trzy razy więcej HP. Bestie, które już stoją, zostają takie, jakie były, a silniejsze przyjdą od poniedziałku.\n- Ustawienia: bez przycisku wiki graczy.\n- Podbój: jedna kopia terytoriów na każde rozpoczęte 7 gildii z co najmniej 3 aktywnymi członkami (dotąd 6)."
+      "body": "- Drzewko ewolucji: nowy przycisk w zakładce Ewolucja i na górze ekranu tworzenia postaci. Wybierasz klasę i wygląd i widzisz trzy ścieżki klasy ze wszystkimi formami i poziomami klasy, na których przychodzą. Stuknij formę, żeby zobaczyć jej wizerunek, cechę i umiejętności.\n- Pierwsze formy mają żeńskie nazwy, np. Inkwizytorka, Strażniczka i Łowczyni.\n- Bestia Gildii ma trzy razy więcej HP. Bestie, które już stoją, zostają takie, jakie były, a silniejsze przyjdą od poniedziałku.\n- Ustawienia: bez przycisku wiki graczy.\n- Podbój: jedna kopia terytoriów na każde rozpoczęte 7 gildii z co najmniej 3 aktywnymi członkami (dotąd 6).",
+      "big": {
+        "name": "Drzewko ewolucji",
+        "art": "art/squares/hermit-evolution"
+      }
     },
     {
       "id": "0.8.41",
@@ -3309,7 +3354,180 @@
     {
       "id": "0.8.43",
       "title": "Wersja 0.8.43",
-      "body": "- W Sklepie Systemu na samej górze jest zakładka „Limitowane”. Zbiera wszystko, co kupisz tylko do jakiegoś dnia, z datą przy każdym przedmiocie. Zimowy zestaw Szczodrych Godów (ramka Szron, tło Szczodre Gody i aura Śnieżyca) kupisz tam do 24 grudnia, a Renifera i zimowe skórki do 31 grudnia.\n- Na wyprawę zabierzesz do trzech chowańców naraz. Osobno wybierasz, który stoi na portrecie, albo żaden. Wybór jest w Sklepie Systemu, w zakładce Chowańce.\n- Portrety wszystkich klas, ewolucji i skórek mają poprawione odcienie skóry. Cienie są w kolorze skóry, a oczy, brwi i brody zostają takie jak na rysunku.\n- Chata Pustelnika ma teraz kafelki. W Przestrzeni Rozwoju kupisz Zwój Niepamięci i zmienisz ewolucję, a w Przestrzeni Czasu czekają Punkty Czasu i nowa Komora Czasu.\n- Komora Czasu zdejmuje z przedmiotu przypisanie do konta. Włóż go do jednego z trzech miejsc, a gdy jego czas minie, znów możesz go sprzedać na Targowisku, dać w Wymianie albo włożyć do Skrzyni Gildii.\n- Im rzadszy przedmiot, tym dłużej leży w Komorze: pospolity 6 godzin, rzadki 12, unikalny 18, epicki 24, legendarny 48, mityczny 96, a boski 168. Każdy Punkt Czasu skraca to o minutę. Przedmiot wyjęty wcześniej zostaje przypisany.\n- Cena Punktów Czasu u Pustelnika zależy teraz od poziomu postaci: na 10. poziomie to ok. 170 złota za sztukę, na 150. ok. 3000 (tyle co dotąd), a na 300. ok. 8000. Dalej kupisz ich 30 dziennie.\n- Przy tytule Czatu jest przycisk FAQ z odpowiedziami na częste pytania. Link do pytania możesz wysłać na czacie.\n- W Sklepie Systemu jest nowy wierzchowiec: Jeleń z wysokim porożem, za 1000 Punktów Systemu.\n- Kropka przy Podboju nie świeci już, gdy Twoja gildia ma zajęte wszystkie możliwe tereny. Zapali się, gdy czeka skrzynia albo gdy znów jest co zdobyć.\n- Nowa prośba w gildii zapala teraz żółtą kropkę u pozostałych członków. Gaśnie, gdy otworzysz Prośby.\n- Nazwy postaci, kont i Gildii, które łamią zasady gry, trzeba teraz zmienić. Gra sama poprosi o nową przy wejściu, za darmo.\n- Opisy w Profesjach, Szklarni i Próbach Gildii zgadzają się teraz z tym, jak działa gra."
+      "body": "- W Sklepie Systemu na samej górze jest zakładka „Limitowane”. Zbiera wszystko, co kupisz tylko do jakiegoś dnia, z datą przy każdym przedmiocie. Zimowy zestaw Szczodrych Godów (ramka Szron, tło Szczodre Gody i aura Śnieżyca) kupisz tam do 24 grudnia, a Renifera i zimowe skórki do 31 grudnia.\n- Na wyprawę zabierzesz do trzech chowańców naraz. Osobno wybierasz, który stoi na portrecie, albo żaden. Wybór jest w Sklepie Systemu, w zakładce Chowańce.\n- Portrety wszystkich klas, ewolucji i skórek mają poprawione odcienie skóry. Cienie są w kolorze skóry, a oczy, brwi i brody zostają takie jak na rysunku.\n- Chata Pustelnika ma teraz kafelki. W Przestrzeni Rozwoju kupisz Zwój Niepamięci i zmienisz ewolucję, a w Przestrzeni Czasu czekają Punkty Czasu i nowa Komora Czasu.\n- Komora Czasu zdejmuje z przedmiotu przypisanie do konta. Włóż go do jednego z trzech miejsc, a gdy jego czas minie, znów możesz go sprzedać na Targowisku, dać w Wymianie albo włożyć do Skrzyni Gildii.\n- Im rzadszy przedmiot, tym dłużej leży w Komorze: pospolity 6 godzin, rzadki 12, unikalny 18, epicki 24, legendarny 48, mityczny 96, a boski 168. Każdy Punkt Czasu skraca to o minutę. Przedmiot wyjęty wcześniej zostaje przypisany.\n- Cena Punktów Czasu u Pustelnika zależy teraz od poziomu postaci: na 10. poziomie to ok. 170 złota za sztukę, na 150. ok. 3000 (tyle co dotąd), a na 300. ok. 8000. Dalej kupisz ich 30 dziennie.\n- Przy tytule Czatu jest przycisk FAQ z odpowiedziami na częste pytania. Link do pytania możesz wysłać na czacie.\n- W Sklepie Systemu jest nowy wierzchowiec: Jeleń z wysokim porożem, za 1000 Punktów Systemu.\n- Kropka przy Podboju nie świeci już, gdy Twoja gildia ma zajęte wszystkie możliwe tereny. Zapali się, gdy czeka skrzynia albo gdy znów jest co zdobyć.\n- Nowa prośba w gildii zapala teraz żółtą kropkę u pozostałych członków. Gaśnie, gdy otworzysz Prośby.\n- Nazwy postaci, kont i Gildii, które łamią zasady gry, trzeba teraz zmienić. Gra sama poprosi o nową przy wejściu, za darmo.\n- Opisy w Profesjach, Szklarni i Próbach Gildii zgadzają się teraz z tym, jak działa gra.",
+      "big": {
+        "name": "Komora Czasu u Pustelnika",
+        "art": "art/squares/hermit-chamber"
+      }
+    },
+    {
+      "id": "0.8.44",
+      "title": "Wersja 0.8.44",
+      "body": "- Podbój: obrońcy cudzego terytorium mają teraz paski HP. Każdy atak to walka jak na Arenie, a to, co zbijesz, zostaje dla następnych osób z Twojej gildii. Terytorium przechodzi, gdy padną wszyscy trzej.\n- Podbój: gdy jakiegoś terytorium jest na mapie więcej kopii, niż wynika z liczby gildii, nadmiarowa kopia znika, gdy wróci do Systemu. Przejęcie jej od innej gildii nie przedłuża już jej czasu, a karta terytorium mówi o tym przed atakiem.\n- Gra zacina się mniej: na większości ekranów telefon ma kilka razy mniej pracy, a wygląd się nie zmienił.\n- Od 8 stycznia 2027 r. zmienia się punkt Regulaminu o nazwach: nie można nadawać postaciom, kontom i Gildiom nazw wulgarnych, obraźliwych albo nawiązujących do zbrodniczych ideologii.\n- Od 28 grudnia do 3 stycznia działa Tydzień Nowego Roku: o 5% większa szansa na przedmiot w łupach. Tydzień Godów już się nie powtórzy."
+    },
+    {
+      "id": "0.8.45",
+      "title": "Wersja 0.8.45",
+      "body": "- Nowa Brama Wypraw! Od poniedziałku do soboty każdego dnia stoi inny boss, a gdy Twoja Gildia pokona wszystkich sześciu, w niedzielę przychodzi Nemezis. Niepokonany boss czeka na Was obok następnego. Zdobyte już skrzynie zostają.\n- 42 nowe ikony umiejętności. Przywołanie niedźwiedzia pokazuje wreszcie niedźwiedzia, a nie lustro.\n- Nowe „Oszczędne animacje” w Ustawieniach: bez padającego śniegu oraz iskier i śladów innych osób z drużyny. Gdy gra zwalnia na Twoim urządzeniu, sama je zaproponuje.\n- „Zgłoś błąd” mówi też, jak płynnie działała gra. Zobaczysz to przed wysłaniem.",
+      "big": {
+        "name": "Nowa Brama Wypraw",
+        "art": "art/gate/scene",
+        "question": "Jak Ci się podoba nowa Brama Wypraw?"
+      }
+    },
+    {
+      "id": "0.8.46",
+      "title": "Wersja 0.8.46",
+      "body": "- Wyprawy mieszczą się teraz na jednym ekranie: miejsce, wyprawa w toku, kraina i raport. Resztę otworzysz kwadratami pod obrazem, np. Opcje, Łupy albo Bestiariusz.\n- Od 201. poziomu za idącymi postaciami przesuwa się kraina. Dotąd było tam czarne tło.\n- Gdy narrator przedstawi Szybkie Polowanie, od razu zaprowadzi Cię do miejsca, w którym je znajdziesz.\n- Brama Wypraw: pasek bossa pokazuje HP w liczbach, a po ataku widać cios i spadający pasek. „Ataki” mówią, ile obrażeń zadała każda osoba.\n- Zanim założysz przedmiot, który nie jest przypisany do konta, gra zapyta, czy na pewno.",
+      "big": {
+        "name": "Nowe ekrany eksploracji",
+        "art": "art/squares/combat-explore",
+        "question": "Jak Ci się podobają nowe ekrany eksploracji?"
+      }
+    },
+    {
+      "id": "0.8.47",
+      "title": "Wersja 0.8.47",
+      "body": "- Przedmiot zrobiony w Warsztacie oddaje przy rozbieraniu najwyżej 60% części, z których powstał, także po ulepszeniach."
+    },
+    {
+      "id": "0.8.48",
+      "title": "Wersja 0.8.48",
+      "body": "- Naprawione „Łupy” przed eksploracją: okienko bywało puste, gdy brało się mikstury. Teraz prognoza liczy je tak samo jak zagrożenie.\n- Ogłoszenie Gildii może mieć do 5000 znaków i zachowuje linijki oraz odstępy. Długie rozwiniesz przyciskiem „Pokaż całość”.\n- Na wąskich telefonach nazwy kwadratów przed eksploracją mieszczą się w ramkach.\n- 23 umiejętności drugich form mają własne dźwięki, a cztery inne lepiej słychać na telefonie."
+    },
+    {
+      "id": "0.8.49",
+      "title": "Wersja 0.8.49",
+      "body": "- Zielarstwo i Rybołówstwo: każdy wybrany rodzaj zbierasz i łowisz przez cały czas pracy. Im więcej rodzajów wybierzesz, tym więcej przyniesiesz.\n- Alchemia: przepisy Jagny otwiera już sam poziom Alchemii. Jagna daje za to w prezencie swoje mikstury, po 3 na stopniu Zaufany i Przyjaciel. Jeśli masz już ten stopień, czekają na Ciebie w jej chacie.\n- Bractwa pomagają teraz we wszystkich Profesjach. Zielarze dokładają plonów, Kowale minerałów i przyspieszają Jubilerstwo, a Łowcy dokładają ryb i przyspieszają Gotowanie.\n- Jubilerstwo od 100. poziomu: rośnie szansa, że kamień szlachetny się nie zużyje, aż do 10% na 200. poziomie.\n- Szmaragd, Szafir, Rubin i Diament oraz biżuteria z nich mają teraz progi jak w Rzemiośle: 30., 50., 80. i 120. poziom. Kamienie i biżuteria, które masz, zostają Twoje, a zaczęte prace dokończą się po staremu.\n- Encyklopedia ma nową zakładkę Spiżarnia: ryby, plony i potrawy, z sześcioma skrzyniami. To, co masz w Spiżarni, liczy się od razu.\n- Próby Gildii mają pięć nowych prób: minerały, biżuteria, ryby, plony i potrawy. Karczmarz Zbylut przyjmie w podarunku także ryby, plony i potrawy.\n- Tydzień Szczupaka daje więcej ryb, a Tydzień Dożynek i opieka Mokoszy także więcej plonów.\n- Mikstury z rybą albo plonem są droższe, a zioła, ryby i plony z 65. i 90. poziomu zbiera się szybciej.\n- Z pracy Awatara Systemu postać dostaje teraz połowę XP postaci, a nie ćwierć. Postęp profesji jest cały, jak dotąd.\n- Materiałów ze Skrzyni Konta nie musisz już wyjmować. Profesje, Kowadło, Kuźnia, Zaklinaczka, Garbarnia i budowy w Obozie same po nie sięgną, gdy postaci czegoś zabraknie. Za darmo i dla każdej postaci od 20. poziomu.\n- Gra pokazuje, ile masz razem i ile z tego leży w Skrzyni Konta. Najpierw idą zapasy postaci, a gdy przerwiesz pracę, składniki wracają do niej.\n- Na Targowisku wystawisz towar także tylko za „Kup teraz”, bez licytacji, a zioła, mikstury, materiały i inne stosy możesz sprzedawać też na sztuki.\n- Przedmioty na Targowisku filtrujesz po poziomie: „Na mój poziom” jednym stuknięciem albo własny zakres. Możesz je też układać od najwyższego i od najniższego poziomu.",
+      "big": {
+        "name": "Nowości na Targowisku",
+        "art": "art/residents/merchant"
+      }
+    },
+    {
+      "id": "0.8.50",
+      "title": "Wersja 0.8.50",
+      "body": "- Dwa nowe kamienie, mocniejsze niż Diament: Kamień Peruna (+40%) od 140. poziomu Górnictwa i Kamień Wyraju (+45%) od 170. Oprawisz je w przedmioty, w Rdzeń i w ekwipunek towarzyszy.\n- Rozebrany przedmiot daje teraz zawsze części swojej rzadkości: legendarny da legendarne. Gdy jego rzadkość podniósł łut szczęścia, dostaniesz 1 część za każde 8, które na niego poszły, a mały przedmiot ma na nią szansę.\n- Z rozebranej biżuterii masz 50% szans na kamień jej rzadkości. Zrobiona w Szlifierni oddaje kruszec i 1 część.\n- Na 25. poziomie narrator opowiada też o łowieniu ryb, uprawie pola i gotowaniu. Jeśli masz to już za sobą, tę kwestię znajdziesz w Samouczkach.\n- Siedem kolejnych umiejętności ma własne dźwięki, między innymi Przywołanie niedźwiedzia, Przywołanie enta, Wilk i Kula piorunów.\n- Naprawione „Odbierz wszystko” na Targowisku i sprzedaż wielu przedmiotów naraz. Przy bardzo dużej liczbie rzeczy kończyły się błędem."
+    },
+    {
+      "id": "0.8.51",
+      "title": "Wersja 0.8.51",
+      "body": "- W Ustawieniach jest „Widok eksploracji”. Podstawowy mieści się na jednym ekranie, a Alternatywny to poprzedni widok, w którym wszystko widać od razu, jedno pod drugim."
+    },
+    {
+      "id": "0.8.52",
+      "title": "Wersja 0.8.52",
+      "body": "- W Sklepie Systemu jest nowy wierzchowiec: Smok, za 1500 Punktów Systemu. Lata, macha skrzydłami, a czasem zionie ogniem.\n- „Co nowego?” ma nowy wygląd: większe zmiany są teraz osobno i ocenisz je łapką w górę albo w dół. Wynik zobaczysz po oddaniu głosu.\n- Pod każdą większą zmianą możesz zostawić komentarz i przeczytać, co sądzą inni. Obowiązują zasady czatu, od 5. poziomu.\n- „Co nowego?” otworzysz zwojem w górnym pasku albo ikoną zwoju przy tytule Czatu.",
+      "big": {"name": "Oceny zmian w grze", "art": "art/squares/community-friends"}
+    },
+    {
+      "id": "0.8.53",
+      "title": "Wersja 0.8.53",
+      "body": "- Targowisko od nowa: cztery kwadraty (Kupuję, Sprzedaję, Moje oferty, Kupcy), a przedmioty na liście z nazwą, poziomem, czasem do końca i tym, o ile wzrośnie Twoja Moc.\n- „Dla Ciebie” pokazuje oferty lepsze od tego, co nosisz Ty albo Twoi towarzysze.\n- Zioła, materiały i inne towary kupisz na sztuki od kilku sprzedawców naraz, od najtańszego. Zakup trafia od razu do plecaka.\n- Przy wystawianiu widzisz, za ile sprzedały się podobne rzeczy w ostatnich 30 dniach, a „Wystaw znów” wystawia towar ponownie jednym stuknięciem.",
+      "big": {"name": "Targowisko od nowa", "art": "art/squares/market-buy"}
+    },
+    {
+      "id": "0.8.54",
+      "title": "Wersja 0.8.54",
+      "body": "- Skrzynie w Bramie Wypraw, w Próbach Gildii i Skrzynia Sławy otwierają się teraz z animacją. Dotknij ekranu, żeby ją pominąć.\n- Wszystko, co było w skrzyni, zobaczysz w jednym okienku.\n- iPhone i Safari: Smok działa pewniej, także gdy w drużynie jest ich kilka."
+    },
+    {
+      "id": "0.8.55",
+      "title": "Wersja 0.8.55",
+      "body": "- Targowisko pokazuje Moc tylko w trybie uproszczonym. Bez niego przy każdym przedmiocie widzisz, co zmieni wobec tego, co nosisz."
+    },
+    {
+      "id": "0.8.56",
+      "title": "Wersja 0.8.56",
+      "body": "- Targowisko: w „Kupuję” są „Licytacje”, czyli wszystko, co można licytować, w jednej liście, od tych, które zaraz się kończą. Obok „Wszystkie przedmioty” ze wszystkich miejsc naraz.\n- Rzadkość i Tier wybierzesz teraz od razu nad listą przedmiotów.\n- Na komputerze rzędy zakładek i filtrów, których nie dało się przewinąć myszą, stoją w kilku wierszach.\n- Skrzynia Bestii i Skrzynie Podboju otwierają się teraz tak samo jak skrzynie w Bramie Wypraw. Poprawiliśmy też drugą skrzynię otwieraną pod rząd: gdy było w niej mało rzeczy, otwierała się bez animacji."
+    },
+    {
+      "id": "0.8.57",
+      "title": "Wersja 0.8.57",
+      "body": "- W Profesjach ustawisz teraz kilka zleceń jedno za drugim. Gdy pierwsze się skończy, następne ruszy samo, także gdy śpisz.\n- Postać i każdy Awatar mają osobną kolejkę na 3 zlecenia, razem z tym, które trwa. Za Punkty Systemu powiększysz wszystkie kolejki naraz do 5 zleceń, a potem do 8.\n- Do kolejki dodasz też oprawianie kamieni, także w tym, co nosisz Ty albo Twoi towarzysze.\n- W zakładce Profesje od razu widzisz, kto pracuje, ile to jeszcze potrwa i co będzie robić potem.\n- „Odbierz wszystko” zbiera wszystkie gotowe zlecenia naraz, z jedną minigrą.\n- Skrzynia Sławy z V progu ma teraz własny, złoty wygląd.",
+      "big": {"name": "Kolejka zleceń w Profesjach", "art": "art/squares/professions-alchemy"}
+    },
+    {
+      "id": "0.8.58",
+      "title": "Wersja 0.8.58",
+      "body": "- Możesz teraz sam zgłosić się do gildii. W Społeczności, w części Gildia, znajdziesz gildie, które szukają ludzi. Stuknij „Zgłoś się” i, jeśli chcesz, dopisz kilka słów od siebie.\n- Naraz możesz mieć 3 zgłoszenia, a każde czeka na odpowiedź 7 dni. Kartę gildii otworzysz też z Rankingu i z karty postaci.\n- Liderzy i zastępcy: zgłoszenia czekają w Sali Narad, w Członkach. Tam też ustawisz, od którego poziomu gildia przyjmuje, albo wyłączysz zgłoszenia.\n- Zagrożenie przed wyprawą mówi teraz, jaka jest szansa porażki, gdy trafisz na elitę albo czempiona. Liczba może być dużo wyższa niż dotąd, ale wyprawy są tak samo trudne jak wczoraj.\n- Nowe progi zagrożenia: niskie do 5%, umiarkowane do 20%, wysokie do 50%, a powyżej bardzo wysokie. Obok zobaczysz szansę porażki z „Unikaj elit i czempionów”.\n- Masz list gończy na to miejsce? Zagrożenie liczy też poszukiwanego. „Unikaj” go nie omija.\n- W kolejce Profesji znowu widzisz, ile masz każdego składnika, ile zużyjesz i ile gotowych sztuk już masz.\n- „Warto zakląć” u Zaklinaczki wskazuje teraz afiks, który naprawdę daje Ci najmniej. Wcześniej potrafiło doradzić zmianę najlepszego.\n- „Strzała przeznaczenia” działa teraz także na poszukiwanego z listu gończego.",
+      "big": {
+        "name": "Zgłoszenia do gildii",
+        "art": "art/squares/community-guilds"
+      }
+    },
+    {
+      "id": "0.8.59",
+      "title": "Wersja 0.8.59",
+      "body": "- Święta w Sklepie Systemu: 24 grudnia ramka Szron, tło Szczodre Gody i aura Śnieżyca są o 50% tańsze. To ich ostatni dzień w sprzedaży.\n- Od 24 do 31 grudnia Renifer i zimowe stroje są o 20% tańsze.\n- Nowa zakładka „Przecenione” w Sklepie Systemu pokazuje wszystko, co jest akurat tańsze. Zobaczysz ją od 24 grudnia, obok „Limitowanych”."
+    },
+    {
+      "id": "0.8.60",
+      "title": "Wersja 0.8.60",
+      "body": "- W Sklepie Systemu jest kolekcja słowiańska. Zostaje na stałe, nie trzeba się spieszyć.\n- Pięć strojów dawnych bogów, po jednym dla każdej klasy: Zbroja Swaroga dla Wojownika, Strój Dziewanny dla Łucznika, Szata Welesa dla Maga, Szaty Dadźboga dla Kleryka i Płaszcz Marzanny dla Cienia. Każdy jest dla mężczyzny i dla kobiety, na portrecie, w marszu i na wierzchowcu, we wszystkich odcieniach skóry.\n- Dwa wierzchowce z dawnych opowieści: kudłaty Turoń z dzwonkami i wstążkami oraz czarny Bies z rogami.\n- Trzy chowańce: Domowik idzie obok Ciebie z latarenką, Rusałka unosi się przy Twoim ramieniu, a Strzyga skrada się na długich rękach.\n- Do portretu: ramka Słupy chramu z bursztynami i tło Gaj posągów. Na wyprawę: aura i ślady Kwiatu Paproci.\n- Połysk na Złotej ramce i na innych ramkach nie zostawia już jasnej smugi.\n- W każdy piątek pięć przedmiotów ze stałej oferty Sklepu Systemu jest o 20% tańszych, każdy z innego działu. Wybieramy te, które kupujecie najrzadziej. Znajdziesz je w „Przecenionych”, tylko tego dnia, do północy.\n- Kolejkę w Profesjach ustawisz teraz najwyżej na 15 godzin naprzód, z 5 zleceniami na 18, a z 8 na 24. To pomysł z Waszych komentarzy. Dłuższe kolejki ustawione wcześniej zostają bez zmian.\n- List gończy ma na ekranie Eksploracji znowu swój pasek z obrazkiem stwora.\n- Na Targowisku każdy rodzaj ekwipunku ma stały obrazek dla Twojej klasy, także gdy nic w tym miejscu nie nosisz.",
+      "big": {
+        "name": "Kolekcja słowiańska",
+        "art": "art/cosmetics/collection-slavic"
+      }
+    },
+    {
+      "id": "0.8.61",
+      "title": "Wersja 0.8.61",
+      "body": "- Kto kupił dodatkowe miejsca w kolejce Profesji do 22 grudnia, może je oddać i odzyskać wszystkie Punkty Systemu, bo po zakupie zmieniliśmy, na ile godzin naprzód ustawisz kolejkę. Przycisk „Oddaj kupione miejsca” jest w kolejce, pod zleceniami, do końca 30 grudnia. Zlecenia, które już czekają, zostaną w niej do końca.\n- Na telefonie ekran miejsca w Eksploracji rzadziej trzeba przewijać, także gdy miejsce ma długą nazwę."
+    },
+    {
+      "id": "0.8.62",
+      "title": "Wersja 0.8.62",
+      "body": "- Gdy zbierzesz wszystkie karty stworów na najwyższym poziomie, dalej trafiają Ci się karty: dodatkowe sztuki, które możesz sprzedać na Targowisku, wymienić albo zatrzymać. Dają je pakiety, wyprawy, Labirynt, Profesje, Gildia i partie z mieszkańcami Osady. Z kartami efektów jest tak samo, osobno od kart stworów.\n- Pakiet kart ma teraz zawsze trzy karty. Szczęsny sprzedaje pakiety także przy pełnej kolekcji, a znaleziony pakiet otworzysz zawsze.\n- Karta, którą sprzedasz albo oddasz, nie wypada przez to częściej."
+    },
+    {
+      "id": "0.8.63",
+      "title": "Wersja 0.8.63",
+      "body": "- Wierzchowce chodzą teraz o wiele płynniej: Kuc, Koń wierzchowy, Rumak, Żubr, Renifer, Jeleń i konie towarzyszy. Wyglądają tak samo jak dotąd, a każdy ma swój własny krok.\n- Rysunki w grze ważą teraz o jedną trzecią mniej, a wyglądają dokładnie tak samo. Przy słabszym internecie wczytają się szybciej.\n- Na iPhonie po powrocie do gry ekran zostaje tam, gdzie był, zamiast przeskakiwać na samą górę.\n- Plecak mówi teraz, ile materiałów czeka w kolejce Stołu rozbiórki, a ile towarów leży w Skrzyni Konta. Stuknij napis, żeby tam przejść.\n- Brama Wypraw: gdy boss padnie, każdy członek Gildii dostaje taką samą skrzynię, także bez ataku. Dotyczy to też skrzyń, które już na Ciebie czekają. Kto wcześniej otworzył połowę skrzyni, znajdzie w Bramie jej drugą połowę: złoto i materiały.\n- Nowi bossowie Bramy Wypraw są mocniejsi. Padną dopiero wtedy, gdy zaatakuje ich większość grających członków Gildii.\n- Przycisk „Odpraw” przy towarzyszu nazywa się teraz „Zwolnij”, a zwolnionego przez pomyłkę zawołasz przez 7 dni z powrotem w Kwaterach, za darmo. Czekają tam też ci, którzy odeszli w tym tygodniu.\n- Zakładka Encyklopedii, w której czeka skrzynia, świeci teraz na złoto. Pole od razu pokazuje nowe grządki, także te odblokowane w trakcie uprawy.\n- W Rdzeniu widać teraz przy każdym Artefakcie, w Skrytce i w gnieździe, jak wysoko wylosowały się jego wartości.\n- Dłuższą kolejkę budowy i dłuższą kolejkę zleceń kupisz teraz w jednym miejscu, w Sklepie Systemu w zakładce Rozszerzenia, a strona Gildii ma zwykły przycisk „Powrót”."
+    },
+    {
+      "id": "0.8.64",
+      "title": "Wersja 0.8.64",
+      "body": "- O swoich statystykach decydujesz teraz Ty. Klasa daje dwie główne, a każdy poziom postaci 14 punktów, które rozdajesz według uznania. Dlatego każda postać rozda wszystkie swoje punkty na nowo: suwakami albo jednym stuknięciem według klasy. Gra poprosi o to, gdy nie trwa żadna wyprawa, a do tego czasu reszta poczeka. Nikt nie ma mniej punktów niż przedtem.\n- Każda statystyka klasy coś teraz daje. Mądrość wzmacnia ciosy, leczenie i osłony, Percepcja trafienia krytyczne, a Wytrzymałość i Wola dają też trochę HP. Statystyki spoza klasy to tylko mały dodatek.\n- Od 50. poziomu dwie trzecie ciosu zależy od statystyki, a jedna trzecia od broni.\n- Zaklinaczka przez dwa tygodnie zmieni za darmo afiksy statystyk spoza Twojej klasy, każdy raz.\n- W Statystykach włączysz „Rozdawaj punkty automatycznie”: po każdym poziomie rozejdą się same według klasy.\n- Wszystkie klasy i formy są policzone na nowo. W tym samym ekwipunku klasy wygrywają teraz od 44 do 56% pojedynków, a przedtem od 25 do 71%. Prawie każda forma wyraźnie wygrywa ze swoją poprzednią. Nowe liczby umiejętności są na kartach.\n- Łucznik i Cień częściej i mocniej trafiają krytycznie, ale zwykły cios mają słabszy. Wojownik, Mag i Kleryk rzadko trafiają krytycznie i, poza linią Gladiatora, rzadko unikają. Za to więcej znoszą.\n- Święty, Archanioł i Serafin mają mocniejsze zwykłe ciosy, a słabsze umiejętności, które zadają obrażenia.",
+      "big": {
+        "name": "Statystyki i siła klas od nowa",
+        "art": "art/squares/hermit-evolution"
+      }
+    },
+    {
+      "id": "0.8.65",
+      "title": "Wersja 0.8.65",
+      "body": "- Wierzchowce nie rozpadają się już na kawałki zaraz po aktualizacji gry.\n- Podkreślone napisy w całej grze zmieniły się w przyciski, a imiona graczy i nazwy przedmiotów w raportach stoją na plakietkach. Działają tak jak dotąd.\n- Tygrys szablozębny też chodzi teraz płynnie, a jego łapy zginają się tak jak dotąd.\n- Przycisk „Dodaj do ulubionych” na karcie przedmiotu jest lepiej widoczny. Ulubiony przedmiot nie trafi na Stół rozbiórki ani do złomiarza."
+    },
+    {
+      "id": "0.8.66",
+      "title": "Wersja 0.8.66",
+      "body": "- Wierzchowce nie migają już i nie tracą na chwilę głowy na iPhone’ach i słabszych telefonach.\n- Arena: ligi obejmują teraz mniej poziomów, więc o miejsce walczysz z postaciami o podobnym poziomie. Swoje ligi mają też Drużyny i Karty, a w każdej lidze jest osobne podium i osobne nagrody.\n- W Drużynach i Kartach rywale też mają teraz poziom podobny do Twojego, tak jak w pojedynkach.\n- Awans w trakcie tygodnia nie przenosi Cię już do innej ligi.\n- Instrukcja dodania gry do ekranu głównego iPhone’a używa teraz tych samych słów co telefon."
+    },
+    {
+      "id": "0.8.67",
+      "title": "Wersja 0.8.67",
+      "body": "- Eksploracja nie spowalnia już gry, gdy masz ją długo otwartą na ekranie.\n- Śnieg i wierzchowce rysują się teraz razem, więc podczas eksploracji Twój telefon i komputer mają mniej pracy.\n- Na Targowisku w „Kupuję” liczba ofert na kwadracie zgadza się z tym, co zobaczysz po stuknięciu, i odświeża się, gdy wracasz do gry.\n- Targowisko nie zatrzymuje się już na napisie „Wczytywanie Targowiska…”, gdy cofniesz się, zanim zakup się potwierdzi.\n- Brama Wypraw: jeśli w Twojej Gildii grasz tylko Ty, nowi bossowie mają mniej HP, więc możesz ich pokonać swoimi trzema atakami dziennie.\n- Okno z plecakiem w Komorze Czasu zamkniesz teraz także przyciskiem X.\n- Najstarsze postacie też dostaną po ewolucji okno z darmowym wyzerowaniem punktów."
+    },
+    {
+      "id": "0.8.68",
+      "title": "Wersja 0.8.68",
+      "body": "- Zagrożenie i szansa porażki na ekranie eksploracji liczą się teraz dwa, trzy razy szybciej, a wynik jest taki sam jak dotąd.\n- Nowi bossowie Bramy Wypraw mają o około jedną czwartą więcej HP, żeby zdążyło ich zaatakować więcej osób z Twojej Gildii. Boss, który już stoi, zostaje przy swoim HP. W Gildiach, w których grają najwyżej trzy osoby, zostaje mniej więcej tak, jak było."
+    },
+    {
+      "id": "0.8.69",
+      "title": "Wersja 0.8.69",
+      "body": "- Każda statystyka daje teraz coś każdej klasie, a co i ile, zależy od klasy. Główna statystyka klasy, na przykład Siła Wojownika, najmocniej wzmacnia i ciosy, i umiejętności. Innym klasom Siła dodaje trochę do zwykłych ciosów, Intelekt trochę do umiejętności, a Mądrość do mikstur i odzysku HP po walce. Dotknij statystyki, a zobaczysz, co daje Twojej postaci.\n- Sam poziom postaci daje każdej klasie tyle samo HP, a punkt Witalności najwięcej Wojownikowi. Każda ewolucja daje od razu wyraźnie więcej HP, a jej karta mówi, ile dokładnie.\n- Wszystkie klasy i formy mają nowe liczby. Każda droga ewolucji jest w czymś lepsza, a w czymś innym gorsza, od pierwszej do ostatniej formy. Gdzie błyszczy, a gdzie ma pod górkę, zobaczysz na karcie ewolucji, na Drzewku ewolucji i w Statystykach.\n- Pojedynki na Arenie trwają krócej i prawie zawsze kończą się pokonaniem rywala. Sędzia rozstrzyga już tylko nieliczne.\n- Leczenie jest mniejsze, ale częstsze. Żadna umiejętność nie przywraca już naraz więcej niż około jednej trzeciej HP, za to modlitwy Kleryka działają co kilka ruchów, a nie raz na walkę.\n- „Rozdaj według klasy” dzieli punkty tak samo w każdej klasie: cztery na dziesięć w główną statystykę, cztery w Witalność i dwa w drugą statystykę klasy. Jeśli Twoje punkty leżały według dawnej podpowiedzi, gra przełożyła je już na nową. Każda postać powyżej 20. poziomu dostaje też Zwój Niepamięci, więc rozdasz punkty od nowa za darmo, kiedy zechcesz.\n- W trybie uproszczonym Moc liczy teraz także umiejętności i cechę formy, więc dużo lepiej mówi, kto wygra. Dlatego jej liczba się zmieniła, a po każdej ewolucji wyraźnie rośnie.\n- Karty umiejętności i cech pokazują dokładnie to, co dzieje się w walce.\n- Kleryk po wygranej walce na wyprawie odzyskuje część brakującego HP, z każdym punktem Mądrości większą, ale już nie całość.\n- Brama Wypraw: od następnego tygodnia bossowie są bardziej różnorodni. Co tydzień przychodzą dwa duchy albo demony, a poza nimi zwierzę, gad albo stwór wodny, stwór z kamienia oraz owad, pająk albo ptak. Wśród bossów są też nowi, na przykład Żmij, Wilkołak, Kot Bajun i Baszta.\n- Statystyki mają własne ikony, a jedno zdanie nad nimi mówi, co znaczy zielony znak.\n- W trybie uproszczonym „Szczegóły” zostają otwarte, dopóki ich nie zwiniesz.\n- Na komputerze surowce na górnym pasku nie otwierają już okienka. Pełną liczbę zobaczysz pod myszką.\n- W Ustawieniach możesz teraz zmienić potwierdzony adres e-mail. Link przyjdzie na nowy adres, a dopóki go nie otworzysz, konto zostaje przy obecnym."
+    },
+    {
+      "id": "0.8.70",
+      "title": "Wersja 0.8.70",
+      "body": "- Szczodre Gody: kto kupił część zimowego zestawu za Punkty Systemu, a potem odebrał wszystkie 24 okienka, dostaje z powrotem tyle Punktów Systemu, ile zapłacił. Kto odebrał ostatnie okienko przed tą wersją, dostał zwrot od razu za to, co na pewno było kupione wcześniej.\n- Labirynt: obok „Idź dalej sam” jest przycisk „Co najpierw?”. Wybierz komnaty, na których Ci zależy, np. najpierw elity, a potem skarby. Drużyna pójdzie drogą, na której jest ich najwięcej, a groźnych walk będzie unikać, dopóki ma inną drogę.\n- Opisy statystyk mówią teraz wprost, że ciosy i umiejętności najmocniej wzmacnia główna statystyka, a Siła i Intelekt innych klas dodają do nich tylko trochę."
+    },
+    {
+      "id": "0.8.71",
+      "title": "Wersja 0.8.71",
+      "body": "- Gra uruchamia się kilka razy szybciej, zwłaszcza gdy wracasz do niej na tym samym telefonie.\n- Po stuknięciu czekasz krócej na odpowiedź gry. Najbardziej poczujesz to w Gildii, na Arenie i w Osadzie.\n- Szansa porażki i „Co przyniesie wyprawa” liczą się szybciej, także z echami sprzymierzeńców. Liczby są te same co dotąd.\n- Statystyki: umiejętności Wojownika są teraz same z siebie mocniejsze, a Intelekt wzmacnia je słabiej niż dotąd. Percepcja wzmacnia też umiejętności Truciciela i jego dalszych form, Pana Zwierząt i Boga Łowów, a Wytrzymałość lepiej chroni Burzyciela i Niepowstrzymanego.\n- Skrzynia Gildii: przy odkładaniu i zabieraniu wybierasz suwakiem, ile sztuk.\n- Jubilerstwo: na przycisku kamienia widać rzadkość, którą daje. Przycisk startu w Jubilerstwie i w Rzemiośle też mówi, jaka rzadkość wyjdzie.\n- Szczodre Gody: kto odebrał ostatnie okienko kalendarza przed wersją 0.8.70, zobaczy pytanie, co z zimowego zestawu było kupione wcześniej, i dostanie zwrot Punktów Systemu za to, co zaznaczy.\n- FAQ ma odpowiedź na pytanie o rzadkość przedmiotów z Rzemiosła i Jubilerstwa."
     }
   ]
 }

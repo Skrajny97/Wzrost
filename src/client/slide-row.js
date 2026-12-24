@@ -11,9 +11,12 @@
 // lift is the row's own scroll, a short tap chooses as before, and the
 // release after a slide chooses nothing. Lifted near the row's start or end,
 // it scrolls the row that way while the row can, so a place out of sight is
-// reached too. `sideways`: a row of one line, where only the finger's x
-// counts and the element slides along the row. While it slides, the row is
+// reached too. `sideways`: a row that is of one line on a phone, where then
+// only the finger's x counts and the element slides along the row; wrapped into
+// more on a wide screen (styles.css), it follows the finger both ways. While it slides, the row is
 // not to be drawn anew (its `sliding` class says so).
+
+import { haptic } from './native-app.js';
 
 const HOLD = 350;
 // How far a finger may stray before the lift: further, it scrolls.
@@ -39,6 +42,7 @@ export function slideInRow(element, row, { items, lifted: liftedClass, sliding, 
   let point = null;
   let frame = 0;
   let dropped = false;
+  let along = sideways;
   const others = () => [...row.querySelectorAll(items)].filter((one) => one !== element);
   const reset = () => {
     clearTimeout(timer);
@@ -61,7 +65,7 @@ export function slideInRow(element, row, { items, lifted: liftedClass, sliding, 
     const rest = others();
     const under = rest.find((one) => {
       const box = one.getBoundingClientRect();
-      return point.x >= box.left && point.x <= box.right && (sideways || (point.y >= box.top && point.y <= box.bottom));
+      return point.x >= box.left && point.x <= box.right && (along || (point.y >= box.top && point.y <= box.bottom));
     });
     if (under) {
       const box = under.getBoundingClientRect();
@@ -74,7 +78,7 @@ export function slideInRow(element, row, { items, lifted: liftedClass, sliding, 
     }
     const here = element.getBoundingClientRect();
     const x = point.x - grip.x - here.left;
-    element.style.transform = sideways ? `translateX(${x}px)` : `translate(${x}px, ${point.y - grip.y - here.top}px)`;
+    element.style.transform = along ? `translateX(${x}px)` : `translate(${x}px, ${point.y - grip.y - here.top}px)`;
   };
   // Each frame while lifted: near the row's start or end, the row scrolls.
   const roll = () => {
@@ -113,12 +117,13 @@ export function slideInRow(element, row, { items, lifted: liftedClass, sliding, 
         return;
       }
       lifted = true;
+      along = sideways && new Set([...row.querySelectorAll(items)].map((one) => Math.round(one.getBoundingClientRect().top))).size === 1;
       const box = element.getBoundingClientRect();
       grip = { x: start.x - box.left, y: start.y - box.top };
       point = { x: start.x, y: start.y };
       element.classList.add(liftedClass);
       row.classList.add(sliding);
-      navigator.vibrate?.(15);
+      haptic('light', 15);
       if (row.scrollWidth > row.clientWidth + 1) frame = requestAnimationFrame(roll);
     }, HOLD);
   });

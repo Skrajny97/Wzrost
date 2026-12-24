@@ -1,18 +1,19 @@
 // A card at its top level held only with copies from others (1193 B; the
 // author, 19.11.2026: „taka karta wypada dalej, aż postać znajdzie własną
 // kopię”; DECISIONS.md, „Karty Talii: Skrzynia Konta, Targowisko i
-// Wymiana”): the sources of cards weigh the collection so (dropCollection in
+// Wymiana”): the sources of cards weigh the collection so (dropsOf in
 // src/server/cards.js) that such a card is not done yet. An exploration's
 // creatures, the day's pack and a tier's first win still give it, while a
 // card with a copy of the character's own at its top level stays done. The
 // copy that comes is the character's own: from then on the Encyklopedia
-// counts the card, and no source gives it again.
+// counts the card, and no source gives it again before the whole collection
+// is at the top (23.12.2026).
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
 import { cardHomes, cardRarity, hostTier } from '../src/engine/index.js';
-import { cardCollection, dropCollection, maxedCards } from '../src/server/cards.js';
+import { cardCollection, dropsOf } from '../src/server/cards.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -76,41 +77,44 @@ describe('a card at its top level held only with copies from others keeps coming
     await put('wildcat', TOP + 2, TOP + 2);
     await put('black-stork', TOP, TOP - 1);
     await put('planetnik', 2, 2);
-    const drops = await dropCollection(database, id);
+    const { collection: drops, have } = await dropsOf(database, id);
     const all = await cardCollection(database, id);
     assert.deepEqual([...drops.keys()].sort(), [...all.keys()].sort(), 'the same cards: none held only so is a card not got');
     assert.deepEqual(
       ['boar', 'stag', 'wildcat', 'black-stork', 'planetnik'].map((card) => drops.get(card)),
       [TOP, TOP - 1, TOP - 1, TOP, 2],
     );
-    const maxed = maxedCards(drops);
+    const { maxed } = have;
     assert.ok(maxed.includes('boar') && maxed.includes('black-stork'));
     assert.ok(!maxed.includes('stag') && !maxed.includes('wildcat') && !maxed.includes('planetnik'));
   });
 
-  test("the day's pack still sells and gives it; its copy is the character's own, so the Encyklopedia counts it and nothing is left to buy", async () => {
+  test("the day's pack gives it first; its copy is the character's own, so the Encyklopedia counts it and the collection is complete", async () => {
     const card = 'stag';
     await allTop([card]);
     assert.equal(await found(card), false, 'copies from others fill no Encyklopedia');
-    assert.equal((await tab()).pack.empty, false);
+    assert.equal((await tab()).pack.complete, false);
     const bought = await call('POST', '/api/cards/pack', { cookie });
     assert.equal(bought.status, 200, JSON.stringify(bought.data));
+    // Three cards as always: the others are copies past the top level.
+    assert.equal(bought.data.pack.length, rules.pack.cards);
     assert.deepEqual(
-      bought.data.pack.map(({ id: one, level, fresh }) => ({ id: one, level, fresh })),
+      bought.data.pack.filter((one) => !one.extra).map(({ id: one, level, fresh }) => ({ id: one, level, fresh })),
       [{ id: card, level: TOP, fresh: false }],
     );
     assert.deepEqual(await held(card), { copies: TOP + 1, traded: TOP });
     assert.equal(await found(card), true);
-    // Done now, with a copy of its own: the next pack has nothing to give.
-    assert.equal(bought.data.cards.pack.empty, true);
-    assert.equal((await call('POST', '/api/cards/pack', { cookie })).data.error.code, 'pack_empty');
+    // Done now, with a copy of its own: every card of the next pack is one
+    // past the top level.
+    assert.equal(bought.data.cards.pack.complete, true);
+    const next = await call('POST', '/api/cards/pack', { cookie });
+    assert.deepEqual(next.data.pack.map((one) => one.extra), [true, true, true]);
   });
 
-  test('the same with a copy of its own among them: the card is done, the pack has nothing to give', async () => {
+  test('the same with a copy of its own among them: the card is done, and the collection complete', async () => {
     await allTop();
     await (await db()).prepare("UPDATE cards SET traded = ? WHERE character_id = ? AND monster_id = 'stag'").bind(TOP - 1, id).run();
-    assert.equal((await tab()).pack.empty, true);
-    assert.equal((await call('POST', '/api/cards/pack', { cookie })).data.error.code, 'pack_empty');
+    assert.equal((await tab()).pack.complete, true);
   });
 
   // A tier's first staked win, every card of its rarity at the top level,
@@ -172,7 +176,7 @@ describe('a card at its top level held only with copies from others keeps coming
       assert.equal(await found(card.id), true);
     }
     // Done now: no source counts it below its top level any more.
-    const maxed = maxedCards(await dropCollection(await db(), id));
+    const { maxed } = (await dropsOf(await db(), id)).have;
     for (const card of cards) assert.ok(maxed.includes(card.id), card.id);
     for (const card of THICKET.filter((one) => !cards.some((got) => got.id === one))) assert.ok(!maxed.includes(card), card);
   });

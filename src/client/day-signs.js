@@ -24,14 +24,28 @@ function signOf(landId) {
 // Whether the place `areaId` of the land `landId` is under the day's sign.
 export const signedArea = (landId, areaId) => signOf(landId)?.areaId === areaId;
 
+// The place under the land's sign and its omen, or null.
+function signedPlace(region) {
+  const sign = signOf(region.id);
+  const place = sign && region.areas.find((area) => area.id === sign.areaId);
+  const omen = sign && state.content.daySigns.omens.find((one) => one.id === sign.omen);
+  return place && omen ? { place, omen } : null;
+}
+
+// The same for a square of the condensed screens (explore-compact.js): the
+// omen's picture and the place's name, or null.
+export function signBrief(region) {
+  const found = signedPlace(region);
+  return found && { art: omenSprite(found.omen.icon), place: found.place.name };
+}
+
 // The card over a land's places: the omen's picture, "Znak dnia: <place>",
 // the omen's sentence and the bonus till midnight. Null without a sign.
 export function signCard(region) {
-  const sign = signOf(region.id);
   const words = state.content?.daySigns;
-  const place = sign && region.areas.find((area) => area.id === sign.areaId);
-  const omen = sign && words.omens.find((one) => one.id === sign.omen);
-  if (!place || !omen) return null;
+  const found = signedPlace(region);
+  if (!found) return null;
+  const { place, omen } = found;
   return h(
     'div',
     { class: 'day-sign' },

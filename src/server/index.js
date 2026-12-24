@@ -3,7 +3,7 @@
 
 import { accountNameHintSeen, confirmAge, deleteAccount, login, logout, me, ratingAsked, register, setAccountName, setLanguage } from './accounts.js';
 import { authorPanel, authorSearch, authorSkillDemo, authorSkills, bugReportImage, resolveBugReport } from './author.js';
-import { authorNews, deleteNews, dismissDraft, editNews, listNews, publishNews, seeNews } from './news.js';
+import { answerNews, askedNews, authorNews, deleteNews, dismissDraft, editNews, latestNews, listNews, markNews, newsComments, newsEntry, publishNews, seeNews, voteNews } from './news.js';
 import { addFaq, authorFaq, deleteFaq, editFaq, hideFaq, listFaq, moveFaq } from './faq.js';
 import { BUG_IMAGE, reportBug } from './bugs.js';
 import { getOnline, getOnlinePlayers } from './online.js';
@@ -13,9 +13,10 @@ import { openEncyclopediaChest, readEncyclopedia } from './encyclopedia.js';
 import { decidePointsReset, evolutionTree, takeEvolution, testClassLevel, testEvolutions, undoEvolution } from './evolutions.js';
 import { authorGiftCodes, createGiftCode, endGiftCode, moveGiftRewards, redeemGiftCode, returnGiftItems } from './gift-codes.js';
 import { getStreak, takeStreak } from './streak.js';
-import { buyCampDecoration, buyWinterSet, getWinter, switchCampDecoration, switchWinterLook, takeWinter } from './winter.js';
+import { answerWinterRefund, buyCampDecoration, buyWinterSet, getWinter, switchCampDecoration, switchWinterLook, takeWinter } from './winter.js';
 import { tellFortune } from './andrzejki.js';
 import { getWigilia, takeWigilia } from './wigilia.js';
+import { getNewYear, getNewYearSky, lightFirework } from './newyear.js';
 import { claimAchievement, claimAllAchievements, getAchievements, getAchievementsWaiting, wearTitle } from './achievements.js';
 import { discardPotions, drinkPotion, sellPotions, startBrewing } from './brewing.js';
 import { buyCollector, buyParts, cancelBuilding, collectProduction, exchangeResources, sellToSpirit, startBuilding, tradeAtFire } from './camp.js';
@@ -31,6 +32,8 @@ import {
 } from './fortress.js';
 import { acceptChatRules, blockInChat, chatPeople, chatReports, chatSettings, closeChat, deleteChat, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setChatSettings, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
 import { acceptFriend, claimGifts, friendSuggestions, friendsView, inviteFriend, ranking, removeFriend, sendAllGifts, sendGift } from './community.js';
+import { fridaysReady, pickFridayGoods } from './friday-sale.js';
+import { statsByHandSince } from './stat-points.js';
 import { acceptDuel, challengeFriend, declineDuel, getDuel } from './friend-duels.js';
 import { claimReferral, inviterView, referralView } from './referrals.js';
 import { acceptPartyInvite, cancelPartyInvite, declinePartyInvite, getParty, handPartyLead, inviteToParty, kickFromParty, leaveParty, partyHunt } from './parties.js';
@@ -38,7 +41,7 @@ import { settlePartyEvents } from './party-events.js';
 import { sweepLegacyMaterials } from './legacy-materials.js';
 import { enterTower, getTowerChance, getTowerFloors, getTowers } from './towers.js';
 import { enterPortal, getPortals, sweepAllPortals, sweepPortal } from './portals.js';
-import { chooseLabyrinthBlessing, enterLabyrinth, getLabyrinth, labyrinthMerchant, resetLabyrinthDay } from './labyrinth.js';
+import { chooseLabyrinthBlessing, enterLabyrinth, getLabyrinth, labyrinthMerchant, resetLabyrinthDay, setLabyrinthOrder } from './labyrinth.js';
 import { absorbArtifact, absorbBest, bestAbsorbPlan, bestUpgradePlan, breakArtifact, dissolveArtifact, getCore, synthesizeArtifacts, upgradeArtifact, upgradeBest } from './core.js';
 import { acceptGuildInvite, cancelGuildInvite, declineGuildInvite, dissolveAbandonedGuilds, foundGuild, getGuild, handGuildLead, inviteToGuild, kickFromGuild, leaveGuild, promoteGuildNovice, setGuildRole } from './guilds.js';
 import { attackGuildBeast, claimGuildBeastChest, getGuildBeast } from './guild-beast.js';
@@ -46,6 +49,7 @@ import { attackWorldBoss, claimWorldBossChest, getWorldBoss } from './world-boss
 import { attackGuildGuardian, claimGuildExpeditionChest, getGuildExpedition } from './guild-expedition.js';
 import { claimGuildTrialChest, dropGuildTrial, getGuildTrials, openGuildTrials, takeGuildTrial } from './guild-trials.js';
 import { askGuild, cancelGuildRequest, getGuildRequests, giveToGuildRequest, thankForGuildGift } from './guild-requests.js';
+import { acceptApplication, applyToGuild, getGuildCard, getRecruiting, refuseApplication, setApplications, sweepApplications, withdrawApplication } from './guild-applications.js';
 import { getGuildTodo } from './guild-todo.js';
 import { announceRallies, cancelGuildRally, setGuildRally } from './guild-rally.js';
 import { getGuildExchange, postGuildOffer, takeGuildOffer, withdrawGuildOffer } from './guild-exchange.js';
@@ -61,7 +65,7 @@ import { changePassword, forgotPassword, resetPassword } from './password.js';
 import { championOf, guildRanking } from './guild-fame.js';
 import { renameGuild } from './guild-name.js';
 import { settleRefusedNames } from './refused-names.js';
-import { authorGuilds, authorNames, orderNames, withdrawName } from './author-names.js';
+import { authorGuilds, authorNames, giveName, orderNames, withdrawName } from './author-names.js';
 import { getGuildHeroes } from './guild-heroes.js';
 import { getGuildLands } from './guild-lands.js';
 import { buyFromGuildStall, getGuildStall } from './guild-stall.js';
@@ -71,10 +75,14 @@ import { claimFame, getFame } from './fame.js';
 import { cancelOrders, craftMaterials, moveOrder, salvageItem, salvageItems, sellMaterials, skipCrafting } from './crafting.js';
 import { buyCosmetic, buySpace, choosePets, setNameColor, wearCosmetic } from './cosmetics.js';
 import { checkDiscordLink, discordInteraction, linkDiscord, runDiscordDraws, unlinkDiscord } from './discord.js';
-import { authorPaymentAction, authorPayments, cancelOrder, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, webMaintenance, withdrawPurchase } from './payments.js';
-import { confirmEmail, requestLink } from './email.js';
+import { answerAdult, parlourOpen, readParlour, turnParlour } from './parlour.js';
+import { fromIosApp, iosApp, runOnPlatform } from './platform.js';
+import { appStoreMaintenance, authorPaymentAction, authorPayments, cancelOrder, confirmApplePurchase, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, webMaintenance, withdrawPurchase } from './payments.js';
+import { changeEmail, confirmEmail, requestLink } from './email.js';
 import {
   autoPoints,
+  givePointsAnew,
+  setAutoPoints,
   previewPoints,
   characterProfile,
   chooseCharacter,
@@ -93,10 +101,14 @@ import {
 } from './characters.js';
 import { publicContent } from './content.js';
 import { googleCallback, googleConfigured, startGoogle } from './google.js';
+import { appGoogle, appSignInOn, forgetSignIns } from './app-sign-in.js';
+import { endAppleLinks, signInApple } from './apple.js';
+import { apnsOn, subscribeApns, unsubscribeApns } from './apns.js';
 import { ApiError, errorResponse, json } from './http.js';
 import { conquestOn, englishOn, guildBoardOn, guildWarsOn, readFeatures, registrationOpen, settlementOn } from './features.js';
 import { language, pageDictionary, requestLanguage, runInLanguage, t } from './i18n.js';
-import { bidOnOffer, buyFromResident, buyOffer, cancelOffer, collectParcels, getMarket, getMarketAverages, getMarketLog, getOfferPower, listOffer, relistParcel, settleMarket } from './market.js';
+import { getMarketScreen } from './market-pages.js';
+import { bidOnOffer, buyFromResident, buyGoods, buyOffer, cancelOffer, collectParcels, getMarket, getMarketAverages, getMarketLog, getOfferPower, listOffer, relistParcel, settleMarket } from './market.js';
 import { cancelHunt, claimHunt, eatDish, huntNewsView, huntOptions, huntYieldView, quickHunt, startHunt } from './hunts.js';
 import { startCultivation } from './cultivation.js';
 import { claimOrb } from './orbs.js';
@@ -109,12 +121,14 @@ import { discardPantry, sellPantry, startFishing } from './fishing.js';
 import { startFarming } from './farming.js';
 import { startCooking } from './cooking.js';
 import { startMinigame } from './minigame.js';
+import { advanceWorks } from './work-orders.js';
+import { buyPlaces, collectWorks, removeOrders, resumeQueue, returnPlaces } from './work-queue.js';
 import { jewelSettingPower, startJewelcraft, transmuteGemsNow } from './jewelcraft.js';
 import { pushKey, sendNotifications, subscribePush, testPush, unsubscribePush } from './push.js';
 import { claimAllQuests, claimQuest, openChest, rerollQuests } from './quests.js';
 import { getReport, listReports } from './reports.js';
 import { learnSkill, raiseSkill } from './skills.js';
-import { getChest, putGoldInChest, putGoodsInChest, putInChest, putManyInChest, takeFromChest, takeGoldFromChest, takeGoodsFromChest, takeManyFromChest } from './chest.js';
+import { getChest, getChestStock, putGoldInChest, putGoodsInChest, putInChest, putManyInChest, takeFromChest, takeGoldFromChest, takeGoodsFromChest, takeManyFromChest } from './chest.js';
 import {
   backFromTest,
   chooseTestEvent,
@@ -127,6 +141,7 @@ import {
   repeatEvolutionTour,
   repeatFaintTour,
   repeatWinterTour,
+  repeatNewYearTour,
   repeatFortressTour,
   repeatGuildTour,
   repeatHardHuntTour,
@@ -155,7 +170,7 @@ import { claimTeamArenaReward, getTeamArena, getTeamArenaDefence, rerollTeamAren
 import { ascendAtEnchantress } from './ascension.js';
 import { claimBrotherhoodChapter, getBrotherhoods, getHuntingGround, huntOnHuntingGround } from './brotherhoods.js';
 import { exchangeByContract, getContracts, orderByContract, sellByContract } from './contracts.js';
-import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, unequipCompanion, upgradeCompanionItem } from './settlement.js';
+import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, recallCompanion, unequipCompanion, upgradeCompanionItem } from './settlement.js';
 import { claimWanted, dropWanted, rerollWanted, takeWanted } from './wanted.js';
 import { buyFromTanner, sellToTanner, stitchAtTanner } from './tannery.js';
 import { claimResidentPresent, giveToResident } from './resident-gifts.js';
@@ -174,8 +189,11 @@ const routes = [
   ['POST', '/api/auth/logout', logout],
   ['GET', '/api/auth/google/start', startGoogle],
   ['GET', '/api/auth/google/callback', googleCallback],
+  ['POST', '/api/auth/app/google', appGoogle],
+  ['POST', '/api/auth/apple', signInApple],
   ['GET', '/api/auth/confirm', confirmEmail],
   ['POST', '/api/auth/email', requestLink],
+  ['POST', '/api/auth/email/change', changeEmail],
   // Zmień hasło, Nie pamiętam hasła and the link's new password (838 A).
   ['POST', '/api/auth/password', changePassword],
   ['POST', '/api/auth/forgot', forgotPassword],
@@ -183,6 +201,7 @@ const routes = [
   ['GET', '/api/me', me],
   ['DELETE', '/api/me', deleteAccount],
   ['POST', '/api/me/age', confirmAge],
+  ['POST', '/api/me/adult', answerAdult],
   // The account's language, PL or EN, where English is on (i18n.js).
   ['POST', '/api/me/language', setLanguage],
   ['POST', '/api/account/name', setAccountName],
@@ -201,7 +220,10 @@ const routes = [
   ['POST', '/api/author/gift-codes', createGiftCode],
   ['POST', '/api/author/gift-codes/end', endGiftCode],
   ['POST', '/api/author/bugs/resolve', resolveBugReport],
+  ['GET', '/api/author/ios-parlour', readParlour],
+  ['POST', '/api/author/ios-parlour', turnParlour],
   ['POST', '/api/author/names', orderNames],
+  ['POST', '/api/author/names/give', giveName],
   ['POST', '/api/author/names/withdraw', withdrawName],
   // A report's screenshot, for the author's panel (?id= the report).
   ['GET', '/api/author/bugs/image', bugReportImage],
@@ -218,7 +240,14 @@ const routes = [
   ['POST', '/api/author/news/edit', editNews],
   ['POST', '/api/author/news/delete', deleteNews],
   ['POST', '/api/author/news/dismiss', dismissDraft],
+  ['POST', '/api/author/news/big', markNews],
+  ['POST', '/api/author/news/answer', answerNews],
+  ['GET', '/api/author/news/comments', newsComments],
   ['GET', '/api/news', listNews],
+  ['GET', '/api/news/latest', latestNews],
+  ['GET', '/api/news/entry', newsEntry],
+  ['POST', '/api/news/vote', voteNews],
+  ['POST', '/api/news/asked', askedNews],
   // The FAQ, and the author's hand on it (faq.js).
   ['GET', '/api/faq', listFaq],
   ['GET', '/api/author/faq', authorFaq],
@@ -233,7 +262,7 @@ const routes = [
   ['GET', '/api/author/skills/:id', authorSkillDemo],
   ['POST', '/api/author/chat/unmute', unmuteInChat],
   ['POST', '/api/author/chat/moderator', setModerator],
-  ['GET', '/api/content', () => json(publicContent())],
+  ['GET', '/api/content', ({ request, env }) => json(publicContent(), 200, contentKept(request, env))],
   ['GET', '/api/character', getCharacter],
   ['GET', '/api/profile/:name', characterProfile],
   ['POST', '/api/character', createCharacter],
@@ -244,6 +273,7 @@ const routes = [
   ['GET', '/api/characters', listCharacters],
   ['POST', '/api/characters/choose', chooseCharacter],
   ['GET', '/api/chest', getChest],
+  ['GET', '/api/chest/stock', getChestStock],
   ['POST', '/api/chest/put', putInChest],
   ['POST', '/api/chest/take', takeFromChest],
   // Its goods, any number of them (843): potions, herbs, materials,
@@ -260,6 +290,10 @@ const routes = [
   ['POST', '/api/character/points', spendPoints],
   ['POST', '/api/character/points/auto', autoPoints],
   ['POST', '/api/character/points/preview', previewPoints],
+  // Every point given anew, once, and „Rozdawaj punkty automatycznie”
+  // (stat-points.js), where STATS_BY_HAND is on.
+  ['POST', '/api/character/points/anew', givePointsAnew],
+  ['POST', '/api/character/points/auto-always', setAutoPoints],
   ['POST', '/api/character/points/reset', resetPoints],
   ['POST', '/api/character/simple', setSimpleMode],
   ['POST', '/api/character/appearance', setAppearance],
@@ -280,6 +314,8 @@ const routes = [
   ['GET', '/api/winter', getWinter],
   ['POST', '/api/winter', takeWinter],
   ['POST', '/api/winter/buy', buyWinterSet],
+  // What of the winter set was bought before its last window gave it (3441 A).
+  ['POST', '/api/winter/refund', answerWinterRefund],
   // „Zimowy wygląd” in the Ustawienia, earned by all the calendar's windows.
   ['POST', '/api/winter/look', switchWinterLook],
   ['POST', '/api/andrzejki', tellFortune],
@@ -287,6 +323,10 @@ const routes = [
   // (wigilia.js).
   ['GET', '/api/wigilia', getWigilia],
   ['POST', '/api/wigilia', takeWigilia],
+  // Niebo życzeń, the fireworks of 31 December and 1 January (newyear.js).
+  ['GET', '/api/newyear', getNewYear],
+  ['GET', '/api/newyear/sky', getNewYearSky],
+  ['POST', '/api/newyear', lightFirework],
   // The achievements and their titles (achievements.js, 1036); their
   // rewards claimed by hand and how many wait, for the dot (3.12.2026).
   ['GET', '/api/achievements', getAchievements],
@@ -308,6 +348,7 @@ const routes = [
   // A purchase the app made in Google Play, and an order left there unpaid
   // (867 A; payments.js).
   ['POST', '/api/payments/play', confirmPlayPurchase],
+  ['POST', '/api/payments/app-store', confirmApplePurchase],
   ['POST', '/api/payments/cancel', cancelOrder],
   ['POST', '/api/payments/notify/:provider', paymentNotice],
   ['GET', '/api/payments/notify/:provider', paymentNoticeAddress],
@@ -378,6 +419,12 @@ const routes = [
   ['POST', '/api/professions/farm', startFarming],
   ['POST', '/api/professions/cook', startCooking],
   ['POST', '/api/minigame', startMinigame],
+  // The queues of orders (work-queue.js, 3197).
+  ['POST', '/api/professions/queue/remove', removeOrders],
+  ['POST', '/api/professions/queue/resume', resumeQueue],
+  ['POST', '/api/professions/queue/collect', collectWorks],
+  ['POST', '/api/professions/queue/places', buyPlaces],
+  ['POST', '/api/professions/queue/places/return', returnPlaces],
   ['POST', '/api/professions/jewel', startJewelcraft],
   ['GET', '/api/professions/jewel/power', jewelSettingPower],
   ['POST', '/api/professions/transmute', transmuteGemsNow],
@@ -439,6 +486,8 @@ const routes = [
   ['POST', '/api/settlement/redraw', redrawCandidates],
   ['POST', '/api/settlement/stable', buyMount],
   ['GET', '/api/market', getMarket],
+  // The Targowisko's screens, each for itself (market-pages.js).
+  ['GET', '/api/market/screen', getMarketScreen],
   // The Targowisko's Rejestr (market.js).
   ['GET', '/api/market/log', getMarketLog],
   // The average price of a piece of each good over the last days (market.js).
@@ -447,11 +496,14 @@ const routes = [
   ['POST', '/api/market/list', listOffer],
   ['POST', '/api/market/bid', bidOnOffer],
   ['POST', '/api/market/buy', buyOffer],
+  // Pieces of a good from several sellers at once (market.js).
+  ['POST', '/api/market/buy-goods', buyGoods],
   ['POST', '/api/market/cancel', cancelOffer],
   ['POST', '/api/market/collect', collectParcels],
   ['POST', '/api/market/relist', relistParcel],
   ['POST', '/api/market/resident', buyFromResident],
   ['POST', '/api/settlement/dismiss', dismissCompanion],
+  ['POST', '/api/settlement/recall', recallCompanion],
   ['POST', '/api/settlement/gift', takeCompanionGift],
   ['POST', '/api/settlement/equip', equipCompanion],
   ['POST', '/api/settlement/unequip', unequipCompanion],
@@ -589,6 +641,14 @@ const routes = [
   ['POST', '/api/guild/decline', declineGuildInvite],
   ['POST', '/api/guild/cancel', cancelGuildInvite],
   ['POST', '/api/guild/leave', leaveGuild],
+  // Applying to a guild (guild-applications.js).
+  ['GET', '/api/guild/recruiting', getRecruiting],
+  ['GET', '/api/guild/card', getGuildCard],
+  ['POST', '/api/guild/apply', applyToGuild],
+  ['POST', '/api/guild/withdraw', withdrawApplication],
+  ['POST', '/api/guild/applications/accept', acceptApplication],
+  ['POST', '/api/guild/applications/refuse', refuseApplication],
+  ['POST', '/api/guild/applications/settings', setApplications],
   ['POST', '/api/guild/kick', kickFromGuild],
   ['POST', '/api/guild/role', setGuildRole],
   ['POST', '/api/guild/promote', promoteGuildNovice],
@@ -693,6 +753,7 @@ const routes = [
   ['POST', '/api/labyrinth/blessing', chooseLabyrinthBlessing],
   ['POST', '/api/labyrinth/merchant', labyrinthMerchant],
   ['POST', '/api/labyrinth/reset', resetLabyrinthDay],
+  ['POST', '/api/labyrinth/order', setLabyrinthOrder],
   ['GET', '/api/core', getCore],
   ['POST', '/api/core/absorb', absorbArtifact],
   ['POST', '/api/core/upgrade', upgradeArtifact],
@@ -730,6 +791,8 @@ const routes = [
   ['POST', '/api/tutorial/replay', replayTutorial],
   ['GET', '/api/push/key', pushKey],
   ['POST', '/api/push/subscribe', subscribePush],
+  ['POST', '/api/push/apns', subscribeApns],
+  ['POST', '/api/push/apns/remove', unsubscribeApns],
   ['POST', '/api/push/unsubscribe', unsubscribePush],
   ['POST', '/api/push/test', testPush],
   ['POST', '/api/test/skip-time', skipTime],
@@ -755,6 +818,7 @@ const routes = [
   ['POST', '/api/test/account-chest-tour', repeatAccountChestTour],
   ['POST', '/api/test/faint-tour', repeatFaintTour],
   ['POST', '/api/test/winter-tour', repeatWinterTour],
+  ['POST', '/api/test/newyear-tour', repeatNewYearTour],
   ['GET', '/api/test/tutorials', tutorialTests],
   ['GET', '/api/test/events', eventTests],
   ['POST', '/api/test/events', chooseTestEvent],
@@ -785,16 +849,21 @@ export default {
   async fetch(request, env) {
     readFeatures(env);
     const url = new URL(request.url);
-    // Everything the request does, in its language (i18n.js).
-    return runInLanguage(requestLanguage(request), () => {
-      if (!url.pathname.startsWith('/api/')) {
-        return new Response(t('Nie znaleziono strony.'), {
-          status: 404,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' },
-        });
-      }
-      return answer(request, env, url);
-    });
+    // Everything the request does, in its language (i18n.js) and for the
+    // iPhone app where it comes from it (platform.js), with the Salon
+    // Gier's games as the author left them there (parlour.js).
+    const ios = fromIosApp(request);
+    return runOnPlatform({ ios, parlour: !ios || (await parlourOpen(env.DB)) }, () =>
+      runInLanguage(requestLanguage(request), () => {
+        if (!url.pathname.startsWith('/api/')) {
+          return new Response(t('Nie znaleziono strony.'), {
+            status: 404,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' },
+          });
+        }
+        return answer(request, env, url);
+      }),
+    );
   },
 
   // The cron trigger (wrangler.jsonc), every minute: the phone notifications
@@ -812,6 +881,12 @@ export default {
       // The Targowisko's offers that ended (market.js), where the Osada is.
       () => settlementOn() && settleMarket(env.DB, controller.scheduledTime),
       () => settlementOn() && drawLotteries(env.DB, controller.scheduledTime),
+      // The five goods of the Sklep Systemu cheaper on the Friday that comes,
+      // picked late on the Thursday (friday-sale.js).
+      () => pickFridayGoods(env.DB, controller.scheduledTime),
+      // The queues of orders in the Profesje whose work ended with nobody in
+      // the game (work-orders.js), before the notices of what ended.
+      () => advanceWorks(env.DB, controller.scheduledTime),
       () => sendNotifications(env, controller.scheduledTime),
       // A code's rewards moved by the author's word (gift-codes.js).
       () => moveGiftRewards(env, controller.scheduledTime),
@@ -824,6 +899,8 @@ export default {
       // guild's chat (guild-rally.js, 1199 A; the phones hear it from
       // sendNotifications).
       () => announceRallies(env.DB, controller.scheduledTime),
+      // The applications to the guilds past their time (guild-applications.js).
+      () => sweepApplications(env.DB, controller.scheduledTime),
       // The guild wars' rivals drawn as the week starts and their battles
       // fought every evening at 20:00 (guild-wars.js), where they are on;
       // once the Oblężenia Grodów have taken the league's place (1382 A), no
@@ -851,6 +928,15 @@ export default {
       // The orders of the game's page whose gateway's news has not come,
       // asked about at the gateway (payments.js), where the game sells there.
       () => webMaintenance(env, controller.scheduledTime),
+      // The iPhone app's purchases given back at Apple (payments.js), where
+      // the game sells there.
+      () => appStoreMaintenance(env, controller.scheduledTime),
+      // The iPhone app's sign-ins not finished in their minute, forgotten
+      // (app-sign-in.js).
+      () => forgetSignIns(env.DB, controller.scheduledTime),
+      // The links to Apple of accounts deleted, ended there (apple.js),
+      // where the game has Apple's service key.
+      () => endAppleLinks(env, controller.scheduledTime),
       // The draw on the game's Discord server: drawn at its hour, its
       // winners and the next draw posted by the bot (discord.js), where the
       // bot is set up.
@@ -898,6 +984,8 @@ async function answer(request, env, url) {
     // league's tests in guild-wars.test.js): a request may give its moment
     // in X-Test-Now, so a test of a week runs the same on any day.
     const now = env.TEST_CLOCK === 'on' && request.headers.has('X-Test-Now') ? Number(request.headers.get('X-Test-Now')) : Date.now();
+    await fridaysReady(env.DB, now);
+    await statsByHandSince(env.DB, now);
     return await found.route.handler({ request, env, now, params: found.params });
   } catch (error) {
     if (error instanceof ApiError) return errorResponse(error);
@@ -935,12 +1023,35 @@ async function bodyCome(request) {
   }
 }
 
-async function health({ env, now }) {
-  await env.DB.prepare('SELECT 1').first();
+// The most questions one check may ask of the database in a row.
+const MOST_ASKS = 20;
+
+async function health({ request, env, now }) {
+  // For the check after a deployment (tools/smoke-test.mjs), as the server
+  // runs beside its database and not beside the player (placement in
+  // wrangler.jsonc): how long the answers to `X-Ask` questions take, one
+  // after another (`wait`, in ms), and whether the address the caller says
+  // it has is the one the server sees (`address`): the limits by network
+  // (throttle.js) go by it.
+  const asks = Math.min(MOST_ASKS, Math.max(0, Math.floor(Number(request.headers.get('X-Ask')) || 0)));
+  const said = request.headers.get('X-Address');
+  const from = Date.now();
+  for (let asked = 0; asked < Math.max(1, asks); asked += 1) await env.DB.prepare('SELECT 1').first();
+  const checks = { ...(asks > 0 && { wait: Date.now() - from }), ...(said && { address: said === request.headers.get('CF-Connecting-IP') }) };
   // `google`: whether the Google sign-in buttons can show; `registration`:
   // whether new accounts can be made (not on the test version); `english`:
   // whether the page offers English beside Polish (only the test version).
-  return json({ ok: true, time: now, version: env.APP_VERSION, google: googleConfigured(env), registration: registrationOpen(), english: englishOn() });
+  return json({ ok: true, time: now, version: env.APP_VERSION, google: googleConfigured(env) && (!iosApp() || appSignInOn(env)), ...(iosApp() && { apple: appSignInOn(env), push: apnsOn(env) }), registration: registrationOpen(), english: englishOn(), ...checks });
+}
+
+// The content is one for a version of the game in a language, so a page that
+// names both in the address (src/client/state.js) keeps it until the next
+// version. The iPhone app's follows the Salon Gier's switch too (parlour.js)
+// and is asked for each time.
+function contentKept(request, env) {
+  const asked = new URL(request.url).searchParams;
+  const same = asked.get('v') === env.APP_VERSION && asked.get('lang') === language() && !iosApp();
+  return same ? { 'Cache-Control': 'private, max-age=31536000, immutable' } : {};
 }
 
 // The English of the page's own texts (data/en/strings.json), in a request

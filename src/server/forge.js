@@ -26,6 +26,7 @@ import { characterView, loadPlayer, requirePlayer, requireUnworn, settlementBoar
 import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
+import { goodsAtHand, wantOfRarity } from './at-hand.js';
 import { takenOff } from './market.js';
 import {
   companionChanged,
@@ -147,15 +148,18 @@ export async function buyScrolls(context) {
 
 // What raising `item` takes (raiseOffer, at the relation with the smith and
 // the Bractwo's reputation in the Osada `stored`), with the pieces of
-// materials it would take, the most plentiful first; or why it cannot be
+// materials it would take, the most plentiful first, those the character
+// lacks from the Skrzynia Konta (`hand`, goodsAtHand); or why it cannot be
 // raised now, in his words, as for any item.
-function raiseTerms(stored, row, item) {
+async function raiseTerms(db, stored, found, item, now) {
   const relation = stored.relations?.[forge().resident] ?? 0;
   const reputation = stored.reputation?.[forge().brotherhood] ?? 0;
   const offer = raiseOffer(item, relation, reputation, content());
   if (offer.reason === 'raised') throw new ApiError(409, 'raised', 'Ten przedmiot kowal już raz przekuł.');
   if (offer.reason === 'top') throw new ApiError(409, 'top', 'Wyżej tej rzadkości już nie ma.');
   if (offer.reason === 'relation') throw new ApiError(409, 'relation', `Na razie kowal przekuwa przedmioty najwyżej do rzadkości „${content().raritiesById[offer.top].name}”. Lepsza relacja z nim pozwoli iść wyżej.`);
+  const hand = await goodsAtHand(db, found, wantOfRarity({ rarity: offer.material, count: offer.materials }), now);
+  const { row } = hand.player;
   const materials = JSON.parse(row.materials ?? '{}');
   const taken = piecesOfRarity(materials, { rarity: offer.material, count: offer.materials }, content());
   if (!taken) {
@@ -163,7 +167,7 @@ function raiseTerms(stored, row, item) {
     throw new ApiError(409, 'no_material', `Brakuje ${short} szt. materiałów tej samej rzadkości co przedmiot (${content().raritiesById[offer.material].name}).`);
   }
   if (row.gold < offer.gold) throw new ApiError(409, 'no_gold', 'Brakuje złota.');
-  return { offer, taken };
+  return { offer, taken, hand };
 }
 
 // Not while the Zaklinaczka's affixes wait for a choice on the item (its id
@@ -205,15 +209,15 @@ export async function raiseAtForge(context) {
   requireUnworn(player, item, context.now);
   const stored = settlementOf(row);
   requireNoChoice(stored, player, item.id);
-  const { offer, taken } = raiseTerms(stored, row, item);
+  const db = context.env.DB;
+  const { offer, taken, hand } = await raiseTerms(db, stored, player, item, context.now);
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const raised = raiseRarity(item, createRng(roll), content());
   const { points, next } = grown(stored, offer.gold, row.level, context.now, row);
   const pay = takenOff('materials', taken);
-  const db = context.env.DB;
   // As at the Zaklinaczka: the item changes only if it and the character are
   // as seen here, and the payment only if this raise was saved.
-  await db.batch([
+  await hand.run([
     db
       .prepare(
         `UPDATE items SET data = json_set(data, '$.rarity', ?, '$.affixes', json(?), '$.raised', json('true'), '$.lastRoll', ?)
@@ -227,11 +231,11 @@ export async function raiseAtForge(context) {
            AND EXISTS (SELECT 1 FROM items WHERE id = ? AND json_extract(data, '$.lastRoll') = ?)`,
       )
       .bind(offer.gold, JSON.stringify(next), ...pay.binds, row.id, row.version, offer.gold, ...pay.enoughBinds, item.id, roll),
-  ]);
+  ], changed);
   const after = await loadPlayer(db, session.userId);
   const saved = after.items.find((candidate) => candidate.id === item.id);
   if (saved?.lastRoll !== roll || saved.rarity !== raised.rarity) throw changed();
-  return json({ raised: raisedView(saved.id, item, saved, offer.gold, points), settlement: osada(after, context.now), character: characterView(after, context.now) });
+  return json({ ...hand.told, raised: raisedView(saved.id, item, saved, offer.gold, points), settlement: osada(after, context.now), character: characterView(after, context.now) });
 }
 
 // The raise of the item a hired companion wears (gracz (poz. 213),
@@ -251,20 +255,20 @@ async function raiseOnCompanion(context, session, player, body) {
   const { companion, slot, item, id } = companionItemOf(stored, body);
   requireCompanionHome(player, companion, context.now);
   requireNoChoice(stored, player, id);
-  const { offer, taken } = raiseTerms(stored, row, item);
+  const db = context.env.DB;
+  const { offer, taken, hand } = await raiseTerms(db, stored, player, item, context.now);
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const raised = { ...raiseRarity(item, createRng(roll), content()), lastRoll: roll };
   const { points, next } = grown(stored, offer.gold, row.level, context.now, row);
   const pay = takenOff('materials', taken);
   const saved = JSON.stringify(companionChanged(next, companion, slot, raised));
-  const db = context.env.DB;
-  const [result] = await db.batch([
+  const [result] = await hand.run([
     db
       .prepare(`UPDATE characters SET gold = gold - ?, settlement = ?, materials = ${pay.sql}, version = version + 1 WHERE id = ? AND version = ? AND gold >= ? AND ${pay.enough}`)
       .bind(offer.gold, saved, ...pay.binds, row.id, row.version, offer.gold, ...pay.enoughBinds),
     ...settingFollows(db, row, companion.id, slot, item, raised, saved),
-  ]);
+  ], changed);
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(db, session.userId);
-  return json({ raised: raisedView(id, item, raised, offer.gold, points), settlement: osada(after, context.now), character: characterView(after, context.now) });
+  return json({ ...hand.told, raised: raisedView(id, item, raised, offer.gold, points), settlement: osada(after, context.now), character: characterView(after, context.now) });
 }

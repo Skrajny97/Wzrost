@@ -304,6 +304,8 @@ export function buildContent(raw) {
     cropsById: byId(raw.professions?.crops ?? []),
     // Gotowanie with its dishes (cooking.js; 999.3-999.5 v2).
     cooking: raw.professions?.cooking,
+    // The queue of orders (work-orders.js; 3197).
+    orders: raw.professions?.orders,
     // The mini-game at a work's report (minigame.js; 1006).
     minigame: raw.professions?.minigame,
     dishes: raw.professions?.dishes ?? [],
@@ -348,6 +350,10 @@ export function buildContent(raw) {
     // Its Rozszerzenia (1633 A, 1634 A): the Większy Plecak and the Większa
     // Skrzynia Konta, their prices, places and words (spaceBlock).
     cosmeticSpace: raw.cosmetics?.space ?? null,
+    // The shop's discounts by their days (discounts.js).
+    cosmeticDiscounts: raw.cosmetics?.discounts ?? [],
+    // Its Fridays, five standing goods cheaper for the day (friday-sale.js).
+    cosmeticFridays: raw.cosmetics?.fridays ?? null,
     // How many pets go along on an exploration (petsBlock).
     petsOnTrip: raw.cosmetics?.petsOnTrip ?? 1,
     residentsById: byId(raw.settlement?.residents ?? []),
@@ -369,5 +375,14 @@ export function buildContent(raw) {
     // The Znak dnia (day-signs.js; 1583): its bonus, its omens and the
     // report's line.
     daySigns: raw['day-signs'] ?? null,
+    // The points of the statistics given by the player (stat-points.js):
+    // what the rule before gave, and what each stat does in one sentence.
+    statPoints: raw['stat-points'] ?? null,
+    // How much each form's skills and trait add to the Moc, and each class's
+    // own skills before the first evolution (formPower in preview.js).
+    formPower: raw['form-power']?.forms ?? {},
+    classPower: raw['form-power']?.classes ?? {},
+    // The part of a character's blows struck without a skill, for the Moc.
+    plainShare: raw['form-power']?.plain ?? 0.5,
   };
 }

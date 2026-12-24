@@ -163,7 +163,7 @@ function herbsKnown(character, content) {
 }
 
 // The best healing potion a character of `level` may get: of a level up to
-// its own, the recipes a resident of the Osada teaches left out (Balsam
+// its own, but those a resident of the Osada gives (gifts.standing: Balsam
 // Jagny stays hers to give).
 /**
  * @param {number} level
@@ -171,13 +171,15 @@ function herbsKnown(character, content) {
  * @returns {Record<string, any> | null}
  */
 function healingFor(level, content) {
+  const given = new Set(Object.values(content.settlement?.gifts?.standing ?? {}).flatMap((/** @type {Record<string, any>} */ standings) => Object.values(standings).flatMap((/** @type {Record<string, number>} */ potions) => Object.keys(potions))));
   return content.potions
-    .filter((/** @type {Record<string, any>} */ potion) => potion.effect?.heal && !potion.taught && potion.level <= level)
+    .filter((/** @type {Record<string, any>} */ potion) => potion.effect?.heal && !given.has(potion.id) && potion.level <= level)
     .reduce((/** @type {Record<string, any> | null} */ best, /** @type {Record<string, any>} */ potion) => (!best || potion.level > best.level ? potion : best), null);
 }
 
 // The gem `step` gems below the best a character of `level` may get (the
-// gems of Górnictwo by their level), the first one at the least.
+// gems of Górnictwo by their level), the first one at the least. Kamień
+// Peruna and Kamień Wyraju (`setOnly`) are found in Górnictwo alone.
 /**
  * @param {number} level
  * @param {number} step
@@ -185,7 +187,7 @@ function healingFor(level, content) {
  * @returns {Record<string, any> | null}
  */
 function gemFor(level, step, content) {
-  const gems = content.minerals.filter((/** @type {Record<string, any>} */ mineral) => mineral.kind === 'gem').sort((/** @type {any} */ a, /** @type {any} */ b) => a.level - b.level);
+  const gems = content.minerals.filter((/** @type {Record<string, any>} */ mineral) => mineral.kind === 'gem' && !mineral.setOnly).sort((/** @type {any} */ a, /** @type {any} */ b) => a.level - b.level);
   const best = gems.findLastIndex((/** @type {Record<string, any>} */ gem) => gem.level <= level);
   return gems[Math.max(0, best - step)] ?? null;
 }

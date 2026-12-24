@@ -400,7 +400,8 @@ describe('Time Points and the narrator', () => {
     const ids = (chapter) => tutorial.lines.filter((line) => kept(line) && line.chapter === chapter).map((line) => line.id);
     const intro = tutorial.lines.filter((line) => kept(line) && !line.chapter).map((line) => line.id);
     const chapter = ids('professions');
-    assert.deepEqual(chapter, ['professions-welcome', 'professions-intro', 'professions-list', 'professions-ending']);
+    // The queue of orders (3144 A) after the chapter, on its own first look.
+    assert.deepEqual(chapter, ['professions-welcome', 'professions-intro', 'professions-list', 'professions-ending', 'professions-queue']);
     // Its lines stand after those of the Umiejętności, which come first.
     const at = (id) => tutorial.lines.findIndex((line) => line.id === id);
     assert.ok(at('professions-welcome') > at('skills-ending'));
@@ -503,12 +504,15 @@ describe('Time Points and the narrator', () => {
         ['mining-dig', 'point'],
         ['mining-jewels', 'point'],
         ['mining-setting', 'point'],
+        ['mining-more', 'card'],
         ['mining-ending', 'card'],
       ],
     );
     // The author's words, as approved (557, with 557.3 as the author wrote it).
     assert.equal(lines[0].text[0], 'Dwudziesty piąty poziom postaci… System otworzył przed Tobą Górnictwo i Jubilerstwo.');
     assert.equal(lines[2].text[0], 'W Kopalni wydobędziesz kamienie szlachetne i kruszce. Po drodze Twój kilof trafi też na żyły złota.');
+    // Fishing, the field and the kitchen open at the same level (3054 A).
+    assert.equal(lines.at(-2).text[0], 'To nie wszystko. Od dziś możesz też łowić ryby, uprawiać pole i gotować. Dobry posiłek przyda się na każdej wyprawie.');
     assert.equal(lines.at(-1).text[0], 'Rzadsze kamienie leżą głębiej. Każdy nowy poziom Górnictwa odsłoni Ci kolejne.');
     assert.ok(lines.every((line) => line.voice === `audio/narration/${line.id}.mp3`));
     const at = (id) => tutorial.lines.findIndex((line) => line.id === id);
@@ -651,7 +655,7 @@ describe('Time Points and the narrator', () => {
     await see({ skip: true });
     const before = (await see({ skip: true, chapter: 'skills' })).data.character.tutorial;
     for (const [chapter, lines] of [
-      ['guild', ['guild-tabs', 'guild-court', 'guild-fame', 'guild-seat', 'guild-lab', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'guild-expedition', 'guild-siege']],
+      ['guild', ['guild-tabs', 'guild-court', 'guild-fame', 'guild-seat', 'guild-lab', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'guild-expedition', 'guild-gate', 'guild-siege']],
       ['fortress', ['fortress-welcome']],
       ['party', ['party-intro']],
       ['cornerstone', ['fortress-stone']],
@@ -675,8 +679,7 @@ describe('Time Points and the narrator', () => {
     const line = (id) => tutorial.lines.find((one) => one.id === id);
     const at = (id) => tutorial.lines.findIndex((one) => one.id === id);
     const fresh = ['shop-system', 'guild-tabs', 'guild-seat', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'party-intro', 'fortress-stone', 'hard-hunt', 'account-chest', 'faint-first'];
-    // The Przymierze's line (1296) with the recording the author accepted
-    // on 1.12.2026 (1298).
+    // The Przymierze's line (1296), recorded anew on 22.12.2026 (3104, 3112).
     for (const id of fresh) {
       assert.equal(line(id).kind, 'point', id);
       assert.equal(line(id).voice, `audio/narration/${id}.mp3`, id);
@@ -690,7 +693,7 @@ describe('Time Points and the narrator', () => {
     // where the Gildia is a board, the author's 1443), the Siedziba (the
     // Laboratorium after it), the Wyprawa, and the Oblężenie last.
     const guild = tutorial.lines.filter((one) => one.chapter === 'guild').map((one) => one.id);
-    assert.deepEqual(guild, ['guild-tabs', 'guild-court', 'guild-fame', 'guild-seat', 'guild-lab', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'guild-expedition', 'guild-siege']);
+    assert.deepEqual(guild, ['guild-tabs', 'guild-court', 'guild-fame', 'guild-seat', 'guild-lab', 'guild-beast', 'guild-trials', 'guild-requests', 'guild-exchange', 'guild-expedition', 'guild-gate', 'guild-siege']);
     assert.deepEqual(skipWords(tutorial.chapters.guild), { skipLabel: 'Pomiń objaśnienie', skippedText: 'Objaśnienie pominięte. Gildia czeka w Społeczności, w zakładce Gildia.' });
     assert.deepEqual(line('guild-tabs').text, ['Każda zakładka to inna wspólna sprawa gildii. Kropka przy zakładce powie Ci, że coś tam na Ciebie czeka.']);
     assert.deepEqual(line('guild-exchange').text, ['Tu wymienisz zasoby z innymi członkami gildii, także na złoto.']);
@@ -707,7 +710,7 @@ describe('Time Points and the narrator', () => {
     // The Zbieracz Systemu has no line since 0.2.26: the player finds him alone.
     assert.equal(line('system-collector'), undefined);
     assert.equal(tutorial.chapters['system-collector'], undefined);
-    assert.deepEqual(line('party-intro').text, ['Przymierze to do trzech wędrowców. Każdy z was wyrusza, kiedy chce: zaznacz nad „Wyrusz” „Z przymierzem”, a System przywoła echa sprzymierzeńców. Ich poziomy klasy mogą się różnić od Twojego najwyżej o trzydzieści, a powyżej setnego poziomu o pięćdziesiąt.']);
+    assert.deepEqual(line('party-intro').text, ['Przymierze to do trzech wędrowców. Każdy z was wyrusza, kiedy chce: zaznacz „Z przymierzem”, a System przywoła echa sprzymierzeńców. Ich poziomy klasy mogą się różnić od Twojego najwyżej o trzydzieści, a powyżej setnego poziomu o pięćdziesiąt.']);
     assert.deepEqual(line('faint-first').text, ['Po porażce nic z wyprawy nie zostaje, a System odbiera jeszcze część doświadczenia. Zanim znów wyruszysz, sprawdź zagrożenie i odpocznij.']);
     // The two cards changed (their recordings come anew).
     assert.match(line('professions-list').text[0], / Na pozostałe profesje przyjdzie jeszcze czas\.$/);

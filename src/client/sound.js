@@ -6,6 +6,8 @@
 // volume is set in the settings and kept in this browser. The same audio
 // context plays the background music (music.js).
 
+import { haptic } from './native-app.js';
+
 const VOLUME_KEY = 'insight.effectsVolume';
 const OLD_SWITCH_KEY = 'wzrost.sound'; // the earlier on/off switch
 // 40% at first: with the music at 100% the author found the two best balanced.
@@ -183,6 +185,12 @@ function knock({ from = 240, gain = 0.1, delay = 0 } = {}) {
   noise({ duration: 0.025, gain: gain * 0.25, filter: 'bandpass', from: 900, q: 1.2, delay });
 }
 
+// The crackle of a firework's sparks going out: `count` tiny snaps within
+// about a second from `delay` on.
+function crackle(count, gain, delay) {
+  for (let at = 0; at < count; at += 1) noise({ duration: 0.018 + Math.random() * 0.02, gain: gain * (0.4 + Math.random() * 0.6), filter: 'highpass', from: 2200 + Math.random() * 1800, delay: delay + Math.random() * 0.8 });
+}
+
 // Low, soft sounds: taps are knocks on wood, the System speaks with a bell,
 // blows land with a thud.
 const SOUNDS = {
@@ -248,11 +256,44 @@ const SOUNDS = {
     tone({ type: 'triangle', from: 440, duration: 0.18, gain: 0.05, delay: 0.13, lowpass: 1400 });
   },
   done: () => bell(330, { gain: 0.07, length: 0.9 }),
+  // Fireworks (newyear.js), made here, without recordings: a rocket's hiss
+  // going up, a burst (a deep boom, its echo off the hills and a crackle),
+  // the same far off and soft for the others', the ticks of the last ten
+  // seconds, and midnight, a big bell over a volley.
+  'firework-up': () => {
+    noise({ duration: 0.6, gain: 0.05, filter: 'bandpass', from: 700, to: 2600, q: 5 });
+    tone({ from: 420, to: 980, duration: 0.55, gain: 0.018, attack: 0.05 });
+  },
+  'firework-burst': () => {
+    noise({ duration: 0.34, gain: 0.34, from: 1500, to: 110 });
+    tone({ type: 'triangle', from: 105, to: 38, duration: 0.5, gain: 0.3, lowpass: 600 });
+    noise({ duration: 0.5, gain: 0.07, from: 420, to: 80, delay: 0.24 });
+    crackle(9, 0.06, 0.3);
+  },
+  'firework-far': () => {
+    noise({ duration: 0.4, gain: 0.05, from: 520, to: 80 });
+    tone({ type: 'triangle', from: 84, to: 40, duration: 0.42, gain: 0.05, lowpass: 380 });
+  },
+  'firework-tick': () => {
+    knock({ from: 320, gain: 0.12 });
+    tone({ type: 'triangle', from: 640, duration: 0.09, gain: 0.04, lowpass: 1600 });
+  },
+  'firework-midnight': () => {
+    bell(131, { gain: 0.16, length: 2.6 });
+    bell(196, { gain: 0.08, length: 2.2, delay: 0.02 });
+    [0.35, 0.62, 0.8].forEach((delay) => noise({ duration: 0.34, gain: 0.2, from: 1200, to: 100, delay }));
+    crackle(14, 0.05, 0.9);
+  },
   // A quest chest, when its recording of coins cannot play: a few bright bells.
   chest: () => [0, 0.07, 0.15, 0.24].forEach((delay, index) => bell(660 + index * 110, { gain: 0.04, delay, length: 0.5 })),
 };
 
+// The sounds the iPhone app answers with a tap of the phone (native-app.js):
+// a reward taken, something finished.
+const TAPS = { chest: 'success', done: 'success', 'evolution-transform': 'success' };
+
 export function playSound(name) {
+  if (volume > 0 && TAPS[name]) haptic(TAPS[name]);
   if (volume === 0 || !context || context.state !== 'running') return;
   try {
     const recorded = recordings?.effects?.[name];
@@ -265,9 +306,9 @@ export function playSound(name) {
 // A skill's own recording (effects "skill-<id>" in data/sounds.json), or the
 // sound named `instead` while it has none. `skillIds` may list the skills a
 // second form's skill stands in with (art.js artChain), best first.
+const skillEffect = (skillIds) => [skillIds].flat().map((id) => `${SKILL}${id}`).find((each) => recordings?.effects?.[each]);
 export function playSkill(skillIds, instead) {
-  const name = [skillIds].flat().map((id) => `skill-${id}`).find((each) => recordings?.effects?.[each]);
-  const sound = name ?? instead;
+  const sound = skillEffect(skillIds) ?? instead;
   if (sound) playSound(sound);
 }
 
@@ -278,16 +319,54 @@ export function setRecordings(sounds) {
   loadRecordings();
 }
 
-// After the first touch, decodes the blows and the named effects, which any
-// screen may play. The creatures' voices wait for a fight with them
-// (preloadVoices): there are hundreds, and decoded all at once at every
-// start they slowed the game down on phones.
+// What is decoded after the first touch. At once only the few named effects
+// any screen may play (AHEAD); then, one file after another so that nothing
+// waits for them, the blows and the rest of the named effects: some forty
+// short files. The skills' recordings (134 by 0.8.42, most of all the
+// decoded sound) and the creatures' voices wait for a fight with them
+// (preloadSkills, preloadVoices): decoded all at once at every start they
+// slowed the game down on phones.
+const SKILL = 'skill-';
+const AHEAD = ['tab', 'chest', 'swing', 'magic'];
 function loadRecordings() {
   if (!recordings || !context) return;
-  const all = [...Object.values(recordings.sounds), ...Object.values(recordings.effects ?? {})];
-  for (const file of new Set(all.flatMap((sound) => sound.files))) decode(file);
-  preloadVoices([...wantedVoices]);
+  const effects = recordings.effects ?? {};
+  for (const name of AHEAD) for (const file of effects[name]?.files ?? []) decode(file);
+  const named = Object.keys(effects).filter((name) => !name.startsWith(SKILL));
+  decodeInTurn([...Object.values(recordings.sounds), ...named.map((name) => effects[name])].flatMap((sound) => sound.files));
+  preload(wantedSkills, [...wantedSkills], KEPT_SKILLS, skillFiles);
+  preload(wantedVoices, [...wantedVoices], KEPT_VOICES, voiceFiles);
 }
+
+async function decodeInTurn(files) {
+  for (const file of new Set(files)) await decode(file);
+}
+
+// Decodes ahead what `keys` name, and keeps decoded only what the newest
+// `most` of all the keys asked for (`wanted`, the newest last) use.
+function preload(wanted, keys, most, filesOf) {
+  for (const key of keys) {
+    wanted.delete(key);
+    wanted.add(key);
+  }
+  while (wanted.size > most) {
+    const oldest = wanted.values().next().value;
+    wanted.delete(oldest);
+    for (const file of filesOf(oldest)) buffers.delete(file);
+  }
+  if (!context) return;
+  for (const key of keys) if (wanted.has(key)) for (const file of filesOf(key)) decode(file);
+}
+
+// The recordings of the skills of a fight, decoded ahead of its playback:
+// each skill as playSkill takes it, its id or the list it stands in with.
+const KEPT_SKILLS = 32;
+const wantedSkills = new Set(); // the effects' names, the newest last
+export function preloadSkills(skills) {
+  preload(wantedSkills, new Set(skills.map(skillEffect).filter(Boolean)), KEPT_SKILLS, skillFiles);
+}
+
+const skillFiles = (name) => recordings.effects[name].files;
 
 // The voices of the creatures and characters of a fight (by creature id or
 // look), decoded ahead of its playback. Only the voices of the last few
@@ -296,18 +375,7 @@ const KEPT_VOICES = 24;
 const wantedVoices = new Set(); // in the order asked for, the newest last
 export function preloadVoices(whos) {
   if (!recordings) return;
-  for (const who of whos) {
-    if (!who || !recordings.voices[who]) continue;
-    wantedVoices.delete(who);
-    wantedVoices.add(who);
-  }
-  while (wantedVoices.size > KEPT_VOICES) {
-    const oldest = wantedVoices.values().next().value;
-    wantedVoices.delete(oldest);
-    for (const file of voiceFiles(oldest)) buffers.delete(file);
-  }
-  if (!context) return;
-  for (const who of whos) if (wantedVoices.has(who)) for (const file of voiceFiles(who)) decode(file);
+  preload(wantedVoices, new Set(whos.filter((who) => who && recordings.voices[who])), KEPT_VOICES, voiceFiles);
 }
 
 const voiceFiles = (who) => Object.values(recordings.voices[who] ?? {}).flatMap((voice) => voice.files);

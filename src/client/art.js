@@ -17,7 +17,8 @@ const WISP_SPOTS = {
   'high-priest-female': [0, 15], 'hunter-female': [0, 16], 'hunter-male': [2, 14], 'ice-lord-female': [-1, 13], 'ice-lord-male': [-1, 9],
   'inquisitor-female': [-2, 11], 'marksman-female': [-3, 40], 'marksman-male': [-3, -4], 'master-hunter-male': [0, 9],
   'miracle-worker-female': [-1, 15], 'miracle-worker-male': [-3, 14], 'necromancer-female': [-3, 18], 'night-dancer-female': [1, 17],
-  'phantom-male': [2, 8], 'sniper-male': [-3, 52],
+  'phantom-male': [2, 8], 'skin-gods-archer-female': [-3, -3], 'skin-gods-archer-male': [-3, -3], 'skin-gods-cleric-female': [66, -3],
+  'skin-gods-cleric-male': [66, -2], 'sniper-male': [-3, 52],
 };
 
 // The raven's own place on every portrait (SPRITES.portraits.petSpots): the
@@ -72,6 +73,10 @@ const RAVEN_SPOTS = {
   'skin-steppe-male': [18, 18], 'skin-winter-archer-female': [17, 20], 'skin-winter-archer-male': [17, 20],
   'skin-winter-cleric-female': [16, 21], 'skin-winter-cleric-male': [17, 20], 'skin-winter-mage-female': [18, 17],
   'skin-winter-mage-male': [18, 19], 'skin-winter-shadow-female': [15, 7], 'skin-winter-shadow-male': [18, 3],
+  'skin-newyear-female': [16, 24], 'skin-newyear-male': [16, 17],
+  'skin-gods-warrior-female': [18, 11], 'skin-gods-warrior-male': [60, 5], 'skin-gods-archer-female': [16, 14], 'skin-gods-archer-male': [16, 15],
+  'skin-gods-mage-female': [57, 11], 'skin-gods-mage-male': [50, 14], 'skin-gods-cleric-female': [14, 21],
+  'skin-gods-cleric-male': [15, 20], 'skin-gods-shadow-female': [54, 9], 'skin-gods-shadow-male': [13, 14],
   'skin-winter-warrior-female': [20, 5], 'skin-winter-warrior-male': [19, 5], 'sniper-female': [12, 11],
   'sniper-male': [13, 8], 'soul-lord-female': [14, 7], 'soul-lord-male': [14, 8], 'soul-reaper-female': [15, 14],
   'soul-reaper-male': [16, 9], 'star-lord-female': [18, 9], 'star-lord-male': [15, 8], 'storm-archer-female': [11, 12],
@@ -256,6 +261,12 @@ export const SPRITES = {
       'skin-winter-warrior-female', 'skin-winter-warrior-male', 'skin-winter-archer-female', 'skin-winter-archer-male',
       'skin-winter-mage-female', 'skin-winter-mage-male', 'skin-winter-cleric-female', 'skin-winter-cleric-male',
       'skin-winter-shadow-female', 'skin-winter-shadow-male',
+      // The outfit of New Year's Eve, one for every class (newyear.js).
+      'skin-newyear-female', 'skin-newyear-male',
+      // The old gods of the Slavs, an outfit for each class.
+      'skin-gods-warrior-female', 'skin-gods-warrior-male', 'skin-gods-archer-female', 'skin-gods-archer-male',
+      'skin-gods-mage-female', 'skin-gods-mage-male', 'skin-gods-cleric-female', 'skin-gods-cleric-male',
+      'skin-gods-shadow-female', 'skin-gods-shadow-male',
       // Five more outfits of the Sklep Systemu, one for each class.
       'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
       'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
@@ -281,7 +292,9 @@ export const SPRITES = {
       'skin-perun-female': 49, 'skin-perun-male': 49,
       'skin-dawn-female': 48, 'skin-dawn-male': 52, 'skin-eclipse-female': 50, 'skin-eclipse-male': 50,
       'skin-winter-warrior-male': 49, 'skin-winter-warrior-female': 50, 'skin-winter-archer-male': 49, 'skin-winter-archer-female': 49, 'skin-winter-mage-male': 51,
-      'skin-winter-mage-female': 51, 'skin-winter-cleric-male': 49, 'skin-winter-cleric-female': 48, 'skin-winter-shadow-male': 49, 'skin-winter-shadow-female': 48,
+      'skin-winter-mage-female': 51, 'skin-winter-cleric-male': 49, 'skin-winter-cleric-female': 48, 'skin-winter-shadow-male': 49, 'skin-winter-shadow-female': 48, 'skin-newyear-male': 48, 'skin-newyear-female': 48,
+      'skin-gods-warrior-female': 51, 'skin-gods-warrior-male': 54, 'skin-gods-archer-female': 50, 'skin-gods-archer-male': 50, 'skin-gods-mage-female': 49,
+      'skin-gods-mage-male': 43, 'skin-gods-cleric-female': 46, 'skin-gods-cleric-male': 48, 'skin-gods-shadow-female': 50, 'skin-gods-shadow-male': 50,
       'skin-paladin-male': 52, 'skin-paladin-female': 52, 'skin-dragon-scale-male': 50, 'skin-dragon-scale-female': 49, 'skin-steppe-male': 51,
       'skin-steppe-female': 49, 'skin-deep-male': 50, 'skin-deep-female': 50, 'skin-fox-male': 48, 'skin-fox-female': 61,
       // The fourth forms (the face's middle, measured on the skin of the head).
@@ -349,7 +362,10 @@ export const SPRITES = {
       'skin-eclipse-female': [52, 27], 'skin-eclipse-male': [52, 23], 'skin-winter-warrior-female': [50, 28], 'skin-winter-warrior-male': [50, 26],
       'skin-winter-archer-female': [50, 22], 'skin-winter-archer-male': [50, 22], 'skin-winter-mage-female': [52, 27],
       'skin-winter-mage-male': [52, 27], 'skin-winter-cleric-female': [50, 29], 'skin-winter-cleric-male': [50, 26],
-      'skin-winter-shadow-female': [50, 20], 'skin-winter-shadow-male': [50, 21],
+      'skin-winter-shadow-female': [50, 20], 'skin-winter-shadow-male': [50, 21], 'skin-newyear-female': [47, 32], 'skin-newyear-male': [48, 26],
+      'skin-gods-warrior-female': [51, 29], 'skin-gods-warrior-male': [54, 26], 'skin-gods-archer-female': [50, 24], 'skin-gods-archer-male': [50, 24],
+      'skin-gods-mage-female': [49, 26], 'skin-gods-mage-male': [43, 25], 'skin-gods-cleric-female': [46, 31],
+      'skin-gods-cleric-male': [48, 29], 'skin-gods-shadow-female': [50, 28], 'skin-gods-shadow-male': [50, 28],
       'skin-paladin-female': [51, 22], 'skin-paladin-male': [52, 22], 'skin-dragon-scale-female': [49, 30], 'skin-dragon-scale-male': [50, 30],
       'skin-steppe-female': [49, 28], 'skin-steppe-male': [52, 29], 'skin-deep-female': [50, 29], 'skin-deep-male': [51, 26],
       'skin-fox-female': [61, 45], 'skin-fox-male': [49, 26],
@@ -382,7 +398,10 @@ export const SPRITES = {
       'skin-dawn-female': [36, 40], 'skin-dawn-male': [36, 38], 'skin-eclipse-female': [38, 36], 'skin-eclipse-male': [38, 34],
       'skin-winter-warrior-male': [34, 31], 'skin-winter-warrior-female': [35, 31], 'skin-winter-archer-male': [35, 34], 'skin-winter-archer-female': [35, 34],
       'skin-winter-mage-male': [37, 39], 'skin-winter-mage-female': [37, 40], 'skin-winter-cleric-male': [37, 37], 'skin-winter-cleric-female': [36, 38],
-      'skin-winter-shadow-male': [35, 29], 'skin-winter-shadow-female': [34, 29],
+      'skin-winter-shadow-male': [35, 29], 'skin-winter-shadow-female': [34, 29], 'skin-newyear-male': [36, 34], 'skin-newyear-female': [36, 41],
+      'skin-gods-warrior-female': [37, 36], 'skin-gods-warrior-male': [36, 34], 'skin-gods-archer-female': [37, 34], 'skin-gods-archer-male': [38, 36],
+      'skin-gods-mage-female': [36, 38], 'skin-gods-mage-male': [28, 36], 'skin-gods-cleric-female': [33, 43],
+      'skin-gods-cleric-male': [36, 42], 'skin-gods-shadow-female': [38, 38], 'skin-gods-shadow-male': [34, 38],
       'skin-paladin-male': [36, 34], 'skin-paladin-female': [36, 35], 'skin-dragon-scale-male': [34, 42], 'skin-dragon-scale-female': [34, 42],
       'skin-steppe-male': [35, 40], 'skin-steppe-female': [36, 41], 'skin-deep-male': [37, 38], 'skin-deep-female': [36, 40],
       'skin-fox-male': [34, 36], 'skin-fox-female': [44, 54],
@@ -414,6 +433,7 @@ export const SPRITES = {
       raven: RAVEN_SPOTS,
       wisp: WISP_SPOTS,
       'ember-wisp': WISP_SPOTS,
+      rusalka: WISP_SPOTS,
     },
     toned: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male'],
     tonedEvolutions: [
@@ -450,6 +470,12 @@ export const SPRITES = {
       'skin-winter-warrior-female', 'skin-winter-warrior-male', 'skin-winter-archer-female', 'skin-winter-archer-male',
       'skin-winter-mage-female', 'skin-winter-mage-male', 'skin-winter-cleric-female', 'skin-winter-cleric-male',
       'skin-winter-shadow-female', 'skin-winter-shadow-male',
+      // The outfit of New Year's Eve, one for every class (newyear.js).
+      'skin-newyear-female', 'skin-newyear-male',
+      // The old gods of the Slavs, an outfit for each class.
+      'skin-gods-warrior-female', 'skin-gods-warrior-male', 'skin-gods-archer-female', 'skin-gods-archer-male',
+      'skin-gods-mage-female', 'skin-gods-mage-male', 'skin-gods-cleric-female', 'skin-gods-cleric-male',
+      'skin-gods-shadow-female', 'skin-gods-shadow-male',
       // Five more outfits of the Sklep Systemu, one for each class.
       'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
       'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
@@ -500,10 +526,16 @@ export const SPRITES = {
   },
   // The universal materials, one picture for each rarity (#295), the parts
   // the Stół rozbiórki makes and the treasure chest, 32×32. The pictures of
+  // [Bractwa]
   // the creatures' own materials of before 13.12.2026 stay in
   // art/materials/ off this list: since #343 they are the creatures'
   // trophies (trophySprite, data/trophies.json), and art/prompts.json draws
   // new material icons in the style of one of them (rat-tail.png).
+  // [Bractwa: else]
+  // // the creatures' own materials of before 13.12.2026 stay in
+  // // art/materials/ off this list, and art/prompts.json draws new material
+  // // icons in the style of one of them (rat-tail.png).
+  // [/Bractwa]
   materials: {
     size: 32,
     ids: [
@@ -516,21 +548,38 @@ export const SPRITES = {
     size: 48,
     ids: [
       'power-strike', 'wide-sweep', 'unyielding', 'aimed-shot', 'arrow-rain', 'pinning-shot', 'fireball', 'frost-gust', 'mana-shield', 'prayer-of-health', 'exorcism', 'blessing', 'backstab', 'poisoned-blade', 'shadow-dance',
-      // The class evolutions' skills, as the author approved them, or the
-      // drafts in their place till the author picks (DECISIONS.md).
+      // The class evolutions' skills. Eleven icons of this list were drawn
+      // anew on 22.12.2026 (DECISIONS.md, „Ikony umiejętności”).
       'crushing-blow', 'blood-frenzy', 'millstone', 'riposte', 'indomitable', 'challenge', 'piercing-shot', 'ambush-shot', 'arrow-storm', 'storm-cloud',
       'barbed-arrow', 'falcon', 'fire-burst', 'elemental-ray', 'blizzard', 'ice-lance', 'mana-mirror', 'elemental-summon', 'renewal', 'miracle',
       'judgement', 'verdict', 'great-blessing', 'psalm', 'execution', 'death-mark', 'black-venom', 'toxic-slime', 'blade-dance', 'shadow-whirl',
+      // The second forms' skills at class level 100 (22.12.2026), a form a
+      // line. One taken off this list, its file with it, shows the skill it
+      // grew from again (artChain).
+      'shattering-blow', 'berserker-roar',
+      'steel-whirl', 'duel',
+      'unbending', 'shield-wall',
+      'heart-shot', 'target-lock',
+      'sky-thunder', 'thunder-orb',
+      'harpoon', 'wolf-call',
+      'meteor-shower', 'elemental-harmony',
+      'ice-star', 'ice-armor',
+      'ent-summon', 'bear-summon',
+      'great-renewal', 'life-aura',
+      'final-verdict', 'pyre',
+      'choir', 'divine-shield',
+      'beheading', 'vanish',
+      'raise-dead', 'curse-of-decay',
+      'blade-storm', 'shadow-double',
       // The third forms' skills at class level 200, as the author accepted
-      // them (823). The second forms' skills have none of their own yet and
-      // stand in with the skills they grew from (artChain).
+      // them (823).
       'smashing-blow', 'slaughter', 'steel-hurricane', 'cheers', 'unbroken', 'earthquake', 'master-shot', 'steady-hand', 'perun-wrath', 'thunder-sign',
       'pack-leader', 'eagle-talon', 'cataclysm', 'elemental-shield', 'ice-storm', 'ice-tomb', 'oak-awakening', 'bison-call', 'miraculous-healing', 'holy-light',
       'last-judgment', 'holy-seal', 'hymn', 'vision', 'final-blow', 'blood-mark', 'army-of-dead', 'death-touch', 'shadow-storm', 'eclipse',
       // The fourth forms' skills at class level 300, as the author chose them
-      // (1100).
+      // (1100), the Pradawne stado's own since 22.12.2026.
       'carnage', 'breach', 'glory-hurricane', 'champion-challenge', 'mountain-wrath', 'titan-shield', 'heaven-arrow', 'star-rain', 'perun-storm', 'ball-lightning',
-      'pack-chief', 'bear-call', 'primal-chaos', 'elemental', 'ice-eternity', 'ice-heart', 'oak-of-ages', 'divine-healing', 'wings-of-light',
+      'pack-chief', 'bear-call', 'primal-chaos', 'elemental', 'ice-eternity', 'ice-heart', 'oak-of-ages', 'ancient-herd', 'divine-healing', 'wings-of-light',
       'day-of-wrath', 'pillar-of-light', 'clairvoyance', 'fate-reversal', 'soul-harvest', 'scythe-dance', 'navia-legion', 'navia-mist', 'eternal-night', 'shadow-strike',
       // The fifth forms' skills at class level 400, as the author accepted
       // them (1265).
@@ -587,6 +636,12 @@ export const SPRITES = {
       'skin-winter-warrior-female', 'skin-winter-warrior-male', 'skin-winter-archer-female', 'skin-winter-archer-male',
       'skin-winter-mage-female', 'skin-winter-mage-male', 'skin-winter-cleric-female', 'skin-winter-cleric-male',
       'skin-winter-shadow-female', 'skin-winter-shadow-male',
+      // The outfit of New Year's Eve, one for every class (newyear.js).
+      'skin-newyear-female', 'skin-newyear-male',
+      // The old gods of the Slavs, an outfit for each class.
+      'skin-gods-warrior-female', 'skin-gods-warrior-male', 'skin-gods-archer-female', 'skin-gods-archer-male',
+      'skin-gods-mage-female', 'skin-gods-mage-male', 'skin-gods-cleric-female', 'skin-gods-cleric-male',
+      'skin-gods-shadow-female', 'skin-gods-shadow-male',
       // Five more outfits of the Sklep Systemu, one for each class, walking
       // as the author accepted them (1618–1627, 1643, 1645).
       'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
@@ -781,8 +836,9 @@ export const SPRITES = {
     // The Róg zbiórki and the Bestia's "Cios" and "Podcięcie" (1199 A,
     // 1203), drawn in PixelLab, the author's choice. The help of Pomoc przy
     // budowach i pracy (1196 A and B). The Rdzeń's slot in the equipment
-    // (1646, version 2, the author's pick).
-    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot'],
+    // (1646, version 2, the author's pick). The chest in a niche of the
+    // Brama Wypraw (guild-gate.js).
+    ids: ['gold', 'time-points', 'encyclopedia', 'ward-scroll', 'steady-scroll', 'oblivion-scroll', 'fir-branch', 'system-orb', 'rally-horn', 'beast-strike', 'beast-undercut', 'guild-mark', 'hero-pillar', 'hero-slayer', 'hero-benefactor', 'land-banner', 'guild-help', 'core-slot', 'gate-chest', 'gate-nemesis-chest'],
   },
   // The menu's tabs: the bottom bar, the Postać's own tabs and the
   // computer's menu (1648 D, "Złoto", drawn in PixelLab, the author's pick;
@@ -809,7 +865,7 @@ export const SPRITES = {
   // drawn in PixelLab (545).
   minerals: {
     size: 32,
-    ids: ['quartz', 'agate', 'amethyst', 'emerald', 'sapphire', 'ruby', 'diamond', 'silver-ore', 'gold-ore', 'star-ore'],
+    ids: ['quartz', 'agate', 'amethyst', 'emerald', 'sapphire', 'ruby', 'diamond', 'perun-ore', 'vyraj-ore', 'silver-ore', 'gold-ore', 'star-ore'],
   },
   // The fish of Rybołówstwo (data/professions.json, fish), 32×32, drawn in
   // PixelLab (1001, 1057).
@@ -852,6 +908,25 @@ export const SPRITES = {
       [117.5, 60],
     ],
   },
+  // The Brama Wypraw's week of bosses (guild-gate.js, 22.12.2026): the gate
+  // in the light of its torches (`scene`) and at dusk, the torches out
+  // (`dusk`, made of it), 168×112. Where the bosses stand: each niche's middle, its floor, how
+  // wide and how tall it is inside, and the gateway's, in the scene's
+  // pixels.
+  gate: {
+    width: 168,
+    height: 112,
+    ids: ['scene', 'dusk'],
+    niches: [
+      [18.5, 37, 20, 27],
+      [44, 37, 20, 27],
+      [70.5, 37, 21, 27],
+      [97.5, 37, 21, 27],
+      [124, 37, 20, 27],
+      [148.5, 37, 19, 27],
+    ],
+    gateway: [84, 100, 48, 45],
+  },
   // The square scenes of a screen's doors (the Walka's five parts,
   // combat-modes.js; the author: „Kwadraty przenoszące do danego modułu,
   // do tych kwadratów tła odpowiednie z PixelLab i pod nimi podpisy”,
@@ -893,10 +968,12 @@ export const SPRITES = {
       'arena-teams',
       'arena-cards',
       'arena-table',
+      // [Bractwa]
       // The Świat's two squares (#366, 1797; PixelLab, 2466 A and 2467 B):
       // the Osada and the Teren Bractw.
       'world-settlement',
       'world-brotherhoods',
+      // [/Bractwa]
       // The Pustelnik's hut (#548, hermit.js): its two spaces and the four
       // squares behind them.
       'hermit-growth',
@@ -905,6 +982,12 @@ export const SPRITES = {
       'hermit-evolution',
       'hermit-time-points',
       'hermit-chamber',
+      // The Targowisko's four (market-pages.js; PixelLab, `targ-*`; the author
+      // chose them on 22.12.2026).
+      'market-buy',
+      'market-sell',
+      'market-mine',
+      'market-merchants',
     ],
   },
   // The fights' boards under the formation of a fight's playback (arena.js;
@@ -1025,10 +1108,14 @@ export const SPRITES = {
   residents: {
     width: 96,
     height: 128,
+    // [Bractwa]
     // With the masters of the Bractwa (#366, 1790 B): Wiesna (1805, version
     // 2), Twardosz (1844, version 1), Jarogniew (1807, version 1) and
     // Sobiesława (1808, version 1), as the author accepted them.
     ids: ['headman', 'enchantress', 'hermit', 'innkeeper', 'herbalist', 'merchant', 'smith', 'tanner', 'groom', 'gamehost', 'builder-spirit', 'wiesna', 'twardosz', 'jarogniew', 'sobieslawa'],
+    // [Bractwa: else]
+    // ids: ['headman', 'enchantress', 'hermit', 'innkeeper', 'herbalist', 'merchant', 'smith', 'tanner', 'groom', 'gamehost', 'builder-spirit'],
+    // [/Bractwa]
   },
   // The companions hired in the Karczma: a bust for each class and look,
   // other faces than the players' portraits (question 107 B), cut off the
@@ -1150,6 +1237,7 @@ export const SPRITES = {
     height: 104,
     ids: ['warrior-female', 'warrior-male', 'archer-female', 'archer-male', 'mage-female', 'mage-male', 'cleric-female', 'cleric-male', 'shadow-female', 'shadow-male', ...COMPANION_FORMS],
   },
+  // [Bractwa]
   // The Teren Bractw (#366; 1797, 2243): the seats of the four Bractwa in
   // their looks, <brotherhood>-<look> (1798 A: 1 Obcy and Znajomy, 2 Stały
   // klient, 3 Zaufany, 4 Przyjaciel and Brat, 5 Mistrz), the Krąg Bractw and
@@ -1168,6 +1256,7 @@ export const SPRITES = {
     height: 352,
     ids: ['glade'],
   },
+  // [/Bractwa]
   'settlement-board': {
     width: 384,
     height: 768,
@@ -1187,14 +1276,15 @@ export const SPRITES = {
   // and seen from the side, cut to their outline, on their cards in the
   // Stajnia, and the look a mount can wear from the Sklep Systemu
   // ("sabertooth", the Tygrys szablozębny, a frame of its walk with its long
-  // tail; "reindeer", the Renifer; "bison", the Żubr; "stag", the Jeleń).
+  // tail; "reindeer", the Renifer; "bison", the Żubr; "stag", the Jeleń; "dragon", the Smok; "turon" and "bies", the
+  // Turoń and the Bies).
   // Their trot for the Walka scene is a sheet of its own
   // (data/animations.json, walk.mounts).
   mounts: {
     width: 176,
     height: 160,
     fit: true,
-    ids: ['pony', 'horse', 'steed', 'sabertooth', 'reindeer', 'bison', 'stag'],
+    ids: ['pony', 'horse', 'steed', 'sabertooth', 'reindeer', 'bison', 'stag', 'dragon', 'turon', 'bies'],
   },
   // The Sklep Systemu's frames of the portrait, 120×160 with a window in the
   // middle, and its backgrounds behind the figure, 96×128
@@ -1250,7 +1340,7 @@ export const SPRITES = {
     width: 120,
     height: 160,
     fit: true,
-    ids: ['frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne'],
+    ids: ['frame-chram', 'bg-grove', 'frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne', 'bg-newyear', 'frame-newyear'],
   },
   // The character riding, <class>-<look> or an evolution's
   // <evolution>-<look>: one picture sitting in a saddle that is not drawn
@@ -1298,6 +1388,12 @@ export const SPRITES = {
       'skin-winter-warrior-female', 'skin-winter-warrior-male', 'skin-winter-archer-female', 'skin-winter-archer-male',
       'skin-winter-mage-female', 'skin-winter-mage-male', 'skin-winter-cleric-female', 'skin-winter-cleric-male',
       'skin-winter-shadow-female', 'skin-winter-shadow-male',
+      // The outfit of New Year's Eve, one for every class (newyear.js).
+      'skin-newyear-female', 'skin-newyear-male',
+      // The old gods of the Slavs, an outfit for each class.
+      'skin-gods-warrior-female', 'skin-gods-warrior-male', 'skin-gods-archer-female', 'skin-gods-archer-male',
+      'skin-gods-mage-female', 'skin-gods-mage-male', 'skin-gods-cleric-female', 'skin-gods-cleric-male',
+      'skin-gods-shadow-female', 'skin-gods-shadow-male',
       // Five more outfits of the Sklep Systemu, one for each class.
       'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
       'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
@@ -1326,8 +1422,10 @@ function sprite(kind, id, className) {
 // own art (the server's evolutionArt): the skill itself first, then the
 // skill it grew from, or the earlier form's skill in its place, and so on
 // back to the first evolution's (a third form's through its second form's).
-// Any other skill: itself.
-export const artChain = (skillId) => [skillId, ...(state.content?.evolutionArt?.skills?.[skillId] ?? [])];
+// Any other skill: itself. The one a trait raises (Żniwo, Władca Nawii:
+// combat.js RISEN) sounds like the Wskrzeszenie.
+const RAISED = { risen: ['raise-dead'] };
+export const artChain = (skillId) => [skillId, ...(state.content?.evolutionArt?.skills?.[skillId] ?? RAISED[skillId] ?? [])];
 
 // The first of `ids` with a sprite of `kind`.
 const firstSprite = (kind, ids, className) => {
@@ -1366,12 +1464,14 @@ export function materialSprite(id, rarity = null) {
   const [materialId, rarityId] = at > 0 ? [id.slice(0, at), id.slice(at + 1)] : [id, rarity];
   return sprite('materials', materialId === 'material' && rarityId ? `material-${rarityId}` : materialId, 'sprite--item');
 }
+// [Bractwa]
 // A creature's trophy (#343): the picture its own material had before the
 // universal materials (#295), in art/materials/ by the trophy's id;
 // tools/validate-data.mjs checks each trophy of data/trophies.json has it,
 // 32×32.
 export const trophySprite = (id) =>
   h('img', { src: `/art/materials/${id}.png`, alt: '', width: 32, height: 32, class: 'sprite sprite--item', decoding: 'async', draggable: 'false' });
+// [/Bractwa]
 // An Andrzejki omen's wax figurine, or the candle (andrzejki.js).
 export const omenSprite = (id) => sprite('omens', id, 'sprite--item');
 // A skill's icon, a second or third form's skill's stand-in until it has
@@ -1509,6 +1609,19 @@ export const placeArt = (placeId) => (available.places.has(placeId) ? `/art/plac
 export const squareArt = (id) => (available.squares.has(id) ? `/art/squares/${id}.png` : null);
 // The Pustelnik's pictures (hermit above), or null while it has none.
 export const hermitArt = (id) => (available.hermit.has(id) ? `/art/hermit/${id}.png` : null);
+// The Brama Wypraw's scene, in the light of its torches or at dusk, and the
+// chest that waits in a niche (guild-gate.js).
+export const gateArt = (id) => `/art/gate/${id}.png`;
+// The chests of the Gildia large (gate-chest-fx.js): the ordinary one, the
+// Nemezis's and the golden one of the Skrzynia Sławy's top tier, each shut (<id>-closed), breaking with light (<id>-crack) and open
+// (<id>-open), on one canvas so that they lie on each other: its size,
+// the row its lid opens over and the middle row of the gold inside.
+export const GATE_CHESTS = {
+  day: { id: 'chest', width: 104, height: 116, seam: 67, mouth: 60 },
+  week: { id: 'nemesis', width: 128, height: 150, seam: 92, mouth: 84 },
+  fame: { id: 'fame', width: 104, height: 116, seam: 61, mouth: 54 },
+};
+export const gateChestSprite = (weekly = false) => iconArt(weekly ? 'gate-nemesis-chest' : 'gate-chest', 32, 'gift');
 // The pictures of the Labirynt Systemu and the Rdzeń (art/labyrinth/, 850–866,
 // accepted in 868 and 869): its rooms (room-<type>), its Artefakty
 // (artifact-<element>), the Odłamki (shards) and the Rdzeń itself (core). A
@@ -1592,6 +1705,7 @@ export const settlementPlaceArt = (placeId, winter = false) => {
   const src = winter && available['settlement-winter'].has(placeId) ? `/art/settlement-winter/${placeId}.png` : available.settlement.has(placeId) ? `/art/settlement/${placeId}.png` : null;
   return src ? h('img', { src, alt: '', class: 'sprite settlement-place-art', decoding: 'async', draggable: 'false' }) : null;
 };
+// [Bractwa]
 // A place of the Teren Bractw (#366): a seat in the look of the
 // character's standing in its brotherhood (`look`, 1–5), or the last look
 // drawn before it, and the Krąg Bractw and the Łowisko; null while it has
@@ -1602,6 +1716,7 @@ export function brotherhoodPlaceArt(placeId, look = 1) {
 }
 // The glade under the Teren Bractw's places, or null while it has none.
 export const gladeGround = () => (available['brotherhoods-board'].has('glade') ? '/art/brotherhoods-board/glade.png' : null);
+// [/Bractwa]
 // A torch of the Osada's board, burning or, by day, put out.
 export const settlementTorchArt = (lit = true) => {
   const id = lit ? 'torch' : 'torch-off';

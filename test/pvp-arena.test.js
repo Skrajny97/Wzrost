@@ -41,7 +41,7 @@ import {
   exploringHourGold,
   fightOdds,
   judgeShare,
-  leagueOfLevel,
+  leagueShare,
   monsterCombatant,
   playerCombatant,
   ratingChanges,
@@ -51,7 +51,6 @@ import {
   seriesRival,
   simulateFight,
   unlockMessages,
-  weekLeagues,
 } from '../src/engine/index.js';
 import { measure, measureEdge } from '../tools/pvp-arena-sim.mjs';
 import { playerOf } from '../tools/difficulty-sim.mjs';
@@ -90,10 +89,12 @@ describe("the Arena's rules", () => {
   });
 
   test('both sides fight with exactly what is on their cards, their HP too, every blow weaker by the tempo of their average level, without potions or companions (1495 A, #469)', () => {
-    const attacker = fighter('cleric', 40, 'Ala');
-    const defender = fighter('shadow', 60, 'Bolek');
+    // (Up to the 75th level every blow strikes whole, 24.12.2026.)
+    const attacker = fighter('cleric', 140, 'Ala');
+    const defender = fighter('shadow', 160, 'Bolek');
     const duel = arenaDuel({ attacker, defender, seed: 'hp' }, content);
-    const tempo = duelTempo(40, 60, content);
+    const tempo = duelTempo(140, 160, content);
+    assert.ok(tempo > 1);
     assert.equal(duel.tempo, tempo);
     for (const [view, one] of [
       [duel.fight.allies[0], attacker],
@@ -223,6 +224,29 @@ describe("the Arena's rules", () => {
     assert.ok(faded.length >= 30);
   });
 
+  test('a mana shield is not cast once the duel has faded it to nothing, and holds back damage in every other fight (#414)', () => {
+    // Osłona many and the three that grow out of it, each with the most it
+    // may hold (`most`), at the first level its owner has it from.
+    const gone = { ...duelRules(content), healFade: { from: 0, perMove: 1 } };
+    const shields = [[45, null, 'mana-shield'], [66, 'arcanist', 'mana-mirror'], [120, 'winter-lord', 'ice-armor'], [215, 'elemental-avatar', 'elemental-shield']];
+    for (const [level, form, id] of shields) {
+      const path = form ? (() => { let root = content.evolutionsById[form]; while (root.from) root = content.evolutionsById[root.from]; return root.path; })() : null;
+      const one = fighter('mage', level, 'Ala', 0, path);
+      const character = form ? { ...one.character, evolution: form } : { ...one.character, skills: { [id]: 20 } };
+      const card = playerCombatant({ ...one, character }, content);
+      const shield = card.skills.find((skill) => skill.id === id);
+      assert.ok(shield?.params.most > 0, id);
+      const unit = { ...card, skills: [shield], maxHp: 1e6, hp: 1e5 };
+      const cast = (duel) => {
+        const boar = { ...monsterCombatant({ monsterId: 'boar', level, id: 'e0' }, content), hp: 1e9, maxHp: 1e9 };
+        const { events } = simulateFight({ allies: [{ ...unit }], enemies: [boar], rng: createRng(`mana-shield:${id}`), content, record: true, maxActions: 30, duel });
+        return events.filter((event) => event.skill === id).length;
+      };
+      assert.ok(cast(null) > 0, id);
+      assert.equal(cast(gone), 0, id);
+    }
+  });
+
   test('a reflection gives back at most three quarters of the blow, in a duel and in every other fight (1498 A, 1710 A, #414)', () => {
     const card = playerCombatant(fighter('warrior', 100, 'Ala'), content);
     const backs = (unit, duel) => {
@@ -308,11 +332,15 @@ describe("the Arena's rules", () => {
     // Over every form of every class (`paths`): the tempo was set for all
     // of them together, and some pairs go faster (the main paths' duels at
     // level 300 and up take 17 moves).
+    // Since 24.12.2026 the tempo is set by the players' own characters
+    // (tools/equal-gear.mjs), whose middle duel takes 30 to 40 moves at every
+    // stage, and the judge ends 2 to 9 of 100 (31 to 59 before); these
+    // players, with less HP to their blows, take 21 to 34.
     for (const level of [25, 100, 200, 300, 500]) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
-      assert.ok(result.median >= 22 && result.median <= 40, `level ${level}: median ${result.median} moves`);
-      assert.ok(result.limits <= 0.2, `level ${level}: the judge ended ${result.limits}`);
-      assert.ok(result.short <= 0.05, `level ${level}: ${result.short} ended in a few moves`);
+      assert.ok(result.median >= 20 && result.median <= 40, `level ${level}: median ${result.median} moves`);
+      assert.ok(result.limits <= 0.15, `level ${level}: the judge ended ${result.limits}`);
+      assert.ok(result.short <= 0.08, `level ${level}: ${result.short} ended in a few moves`);
     }
   });
 
@@ -371,7 +399,9 @@ describe("the Arena's rules", () => {
     const summoners = new Set(['arcanist', 'poisoner', 'master-hunter', 'druid', 'necromancer', 'wild-lord', 'archdruid', 'lich']);
     for (const level of [50, 100, 200, 300, 400, 500]) {
       const { paths } = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
-      for (const [form, share] of Object.entries(paths)) assert.ok(share >= (summoners.has(form) ? 0.01 : 0.05) && share <= 0.95, `level ${level}: ${form} wins ${share}`);
+      // The Prorok alone below, at 200: 2.7% since 22.12.2026, as these players
+      // have no professions; 52% on the players' own (tools/equal-gear.mjs).
+      for (const [form, share] of Object.entries(paths)) assert.ok(share >= (summoners.has(form) ? 0.01 : form === 'prophet' ? 0.025 : 0.05) && share <= 0.95, `level ${level}: ${form} wins ${share}`);
     }
   });
 
@@ -387,10 +417,13 @@ describe("the Arena's rules", () => {
     // the Mag's main path among them: the better gear wins 83.0% at 200,
     // 70.5% at 300 and 69.75% at 400. The test catches gear that stops
     // mattering, not the forms' balance (above), so the least is 80% at 200
-    // and 65% from 300.
+    // and 65% from 300. Since 22.12.2026 a part of the HP comes from the
+    // level itself, so a rarity of the whole gear tells less at 50 and 100
+    // (82% and 84% since 24.12.2026; 90% and 85% before) and more from 300
+    // (76–80%).
     for (const [level, least] of [
-      [50, 0.9],
-      [100, 0.85],
+      [50, 0.8],
+      [100, 0.82],
       [200, 0.8],
       [300, 0.65],
       [400, 0.65],
@@ -482,59 +515,6 @@ describe("the Arena's rules", () => {
     assert.equal(duels(Date.UTC(2026, 11, 12, 12)).endsAt, Date.UTC(2027, 0, 3, 23));
     assert.equal(duels(Date.UTC(2026, 11, 12, 12)).endsAt, arenaWeek(Date.UTC(2027, 0, 1, 12), content).endsAt);
     assert.equal(duels(Date.UTC(2026, 10, 10, 12)).endsAt, Date.UTC(2026, 11, 6, 23));
-  });
-
-  test("the week's table in leagues by level, each by rating (1707 B)", () => {
-    const { leagues } = rules;
-    assert.deepEqual(leagues.systemPointShares, [1, 0.75, 0.5, 0.25]);
-    assert.equal(leagues.minSize, 10);
-    // Each league named, in both languages.
-    assert.ok(rules.texts.leagues.length >= leagues.systemPointShares.length);
-    // 71 characters (as many as the weeks' tables had on average): four
-    // leagues of 18, 18, 18 and 17, League I the highest levels.
-    const rows = Array.from({ length: 71 }, (_, index) => ({ id: index + 1, level: 30 + ((index * 37) % 300), rating: 900 + ((index * 53) % 400) }));
-    const split = weekLeagues(rows, content);
-    const of = (league) => rows.filter((one) => split.get(one.id).league === league);
-    assert.deepEqual([1, 2, 3, 4].map((league) => of(league).length), [18, 18, 18, 17]);
-    for (let league = 1; league < 4; league++) {
-      assert.ok(Math.min(...of(league).map((one) => one.level)) >= Math.max(...of(league + 1).map((one) => one.level)));
-    }
-    // In a league the places go by rating, at equal rating the older one
-    // (the lower id) first.
-    for (let league = 1; league <= 4; league++) {
-      const byPlace = of(league).sort((a, b) => split.get(a.id).place - split.get(b.id).place);
-      assert.deepEqual(byPlace.map((one) => split.get(one.id).place), byPlace.map((_, index) => index + 1));
-      for (let i = 1; i < byPlace.length; i++) {
-        assert.ok(byPlace[i].rating < byPlace[i - 1].rating || (byPlace[i].rating === byPlace[i - 1].rating && byPlace[i].id > byPlace[i - 1].id));
-      }
-    }
-    const tied = weekLeagues([{ id: 5, level: 40, rating: 1000 }, { id: 2, level: 40, rating: 1000 }], content);
-    assert.deepEqual([tied.get(2), tied.get(5)], [{ league: 1, place: 1 }, { league: 1, place: 2 }]);
-    // A small table has fewer leagues, of 10 characters at least: one
-    // league up to 19, two from 20, three from 30.
-    const leaguesOf = (count) => new Set([...weekLeagues(rows.slice(0, count), content).values()].map((one) => one.league)).size;
-    assert.deepEqual([0, 1, 9, 19, 20, 29, 30, 39, 40, 71].map(leaguesOf), [0, 1, 1, 1, 2, 2, 3, 3, 4, 4]);
-    // Before its first fight a character sees the league its level would
-    // fall in.
-    const top = Math.max(...rows.map((one) => one.level));
-    assert.equal(leagueOfLevel(rows, split, top + 10), 1);
-    assert.equal(leagueOfLevel(rows, split, 1), 4);
-    const third = of(3).map((one) => one.level);
-    assert.equal(leagueOfLevel(rows, split, Math.max(...third)), 3);
-    assert.equal(leagueOfLevel([], new Map(), 50), 1);
-    // A place in League II brings three quarters of the Punkty Systemu, in
-    // League III half, in League IV a quarter, rounded; the gold and the
-    // item as in League I, and without a league (the Karty, the Arena
-    // drużynowa, the weeks before the leagues) the whole.
-    for (const place of [1, 2, 3, 10, 40]) {
-      const whole = arenaReward(place, 60, content);
-      assert.deepEqual(arenaReward(place, 60, content, 1), whole);
-      leagues.systemPointShares.forEach((share, index) => {
-        const reward = arenaReward(place, 60, content, index + 1);
-        assert.deepEqual(reward, { ...whole, systemPoints: Math.round(whole.systemPoints * share) });
-      });
-    }
-    assert.deepEqual(arenaRewardTiers(60, content, 3).map((tier) => tier.systemPoints), arenaRewardTiers(60, content).map((tier) => Math.round(tier.systemPoints * 0.5)));
   });
 
   test('three rivals are drawn from the nearest ones, the one just fought only when no other is there', () => {
@@ -702,11 +682,17 @@ describe('the Arena through the API', () => {
     assert.ok(settlement.places.some((place) => place.id === 'arena'));
     // The rules name the duel's tempo for two characters of the character's
     // level (1495 A), the moves the heals fade over and the reflection's
-    // cap (1498 A), and the move limit.
+    // cap (1498 A), and the move limit. How many times weaker the blows are
+    // is a sentence of its own ({weaker}), only where they are weaker
+    // (weakerThere in pvp-arena.js; at the 25th level they are not).
     const { numbers } = open.data.arena;
     assert.equal(numbers.tempo, Math.round(duelTempo(25, 25, content) * 10) / 10);
     assert.deepEqual([numbers.fadeFrom, numbers.fadeEnd, numbers.reflect, numbers.moves], [20, 70, 75, content.settlement.arena.duel.maxMoves]);
-    assert.match(open.data.arena.texts.rules, /\{tempo\}.*\{fadeFrom\}.*\{fadeEnd\}.*\{reflect\}.*\{moves\}/s);
+    // How much weaker the summons of the forms up to the third stage strike
+    // in a duel (1711 A), told in the rules since the audit of 23.12.2026.
+    assert.equal(numbers.summonLess, Math.round((1 - content.settlement.arena.duel.summonPower) * 100));
+    assert.match(open.data.arena.texts.weaker, /\{tempo\}/);
+    assert.match(open.data.arena.texts.rules, /\{weaker\}.*\{summonLess\}.*\{fadeFrom\}.*\{fadeEnd\}.*\{reflect\}.*\{moves\}/s);
     await run('UPDATE characters SET level = 100 WHERE id = ?', ala.id);
     assert.equal((await arena(ala)).data.arena.numbers.tempo, Math.round(duelTempo(100, 100, content) * 10) / 10);
   });
@@ -1037,7 +1023,7 @@ describe('the Arena through the API', () => {
     await run('UPDATE arena_ratings SET week = ?, rating = 1050 WHERE character_id = ?', week, bolek.id);
     const view = (await arena(ala)).data.arena;
     const frozen = (await (await db()).prepare('SELECT character_id, league, place, rating FROM arena_weeks WHERE week = ? ORDER BY place').bind(week).all()).results;
-    // Two characters: one league (1707 B, ten at least to a league).
+    // Two characters: one league (arena-leagues.test.js).
     assert.deepEqual(frozen, [
       { character_id: ala.id, league: 1, place: 1, rating: 1100 },
       { character_id: bolek.id, league: 1, place: 2, rating: 1050 },
@@ -1089,10 +1075,11 @@ describe('the Arena through the API', () => {
     assert.equal(full.data.error.message, rules.texts.bagFull);
     assert.equal((await arena(bolek)).data.arena.rewards.due[0].place, 2);
     await run('DELETE FROM items WHERE id = (SELECT MAX(id) FROM items WHERE character_id = ?)', bolek.id);
-    // A place in League III brings half the Punkty Systemu and the whole
-    // gold (1707 B).
+    // A place in League III of a week of the four old leagues (1707 B)
+    // brings half the Punkty Systemu and the whole gold.
+    await run('DELETE FROM arena_leagues WHERE week = ?', week);
     await run('UPDATE arena_weeks SET league = 3 WHERE week = ? AND character_id = ?', week, bolek.id);
-    const third = arenaReward(2, 30, content, 3);
+    const third = arenaReward(2, 30, content, leagueShare(3, null, content));
     assert.equal(third.systemPoints, Math.round(arenaReward(2, 30, content).systemPoints * 0.5));
     const due = (await arena(bolek)).data.arena.rewards.due[0];
     assert.deepEqual([due.league, due.systemPoints, due.gold], [3, third.systemPoints, third.gold]);

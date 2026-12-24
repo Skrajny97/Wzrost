@@ -8,9 +8,9 @@
 // raise the Moc most, into the free sockets) and „Ulepsz najlepiej” (the
 // Odłamki spent level by level where each brings the most Moc). The Moc is
 // gearPower's (preview.js), the character's in its gear with the Artefakty
-// counted in: what decides a fight. Wysysanie, Mana, Leczenie po walce,
-// Wola and the abilities of the large Artefakty do not change it, so the
-// plans never pick an Artefakt for them alone. Pure: the server gives the
+// counted in: what decides a fight. Wysysanie, Mana, Wola and the abilities
+// of the large Artefakty do not change it, so the plans never pick an
+// Artefakt for them alone; Leczenie po walce changes it a little. Pure: the server gives the
 // character, its gear, its Rdzeń and its Skrytka.
 
 import { artifactRoll, artifactSize, artifactUpgradeCost, freeSockets, upgradedArtifact } from './core.js';

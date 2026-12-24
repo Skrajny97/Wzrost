@@ -248,6 +248,38 @@ describe('the Targowisko through the API', () => {
     await player('Druga');
   });
 
+  test('any number of parcels is collected at once (D1 takes a hundred bound values a query)', async () => {
+    const { id } = await row('Kramarka');
+    const now = Date.now();
+    for (let n = 0; n < 60; n += 1) await (await db()).prepare("INSERT INTO market_parcels (character_id, kind, count, reason, price, created_at) VALUES (?, 'gold', 10, 'sold', 10, ?)").bind(id, now).run();
+    const collected = await act('Kramarka', 'collect', {});
+    assert.equal(collected.status, 200, JSON.stringify(collected.data));
+    assert.deepEqual([collected.data.collected.count, await gold('Kramarka')], [60, 100600]);
+  });
+
+  test('a parcel of every good there is, all collected at once', async () => {
+    const { id } = await row('Kramarka');
+    const now = Date.now();
+    // Its own herbs stay, and what it has already grows.
+    const [first] = content.herbs;
+    await (await db()).prepare('UPDATE characters SET herbs = ? WHERE id = ?').bind(JSON.stringify({ [first.id]: 5 }), id).run();
+    const goods = [
+      ...content.herbs.map((good) => ['herb', good.id]),
+      ...content.potions.map((good) => ['potion', good.id]),
+      ...content.minerals.map((good) => ['mineral', good.id]),
+      ...content.parts.map((good) => ['part', good.id]),
+      ...['common', 'rare', 'unique'].map((rarity) => ['material', `material:${rarity}`]),
+    ];
+    assert.ok(goods.length >= 60, `${goods.length}`);
+    for (const [kind, good] of goods) await (await db()).prepare("INSERT INTO market_parcels (character_id, kind, good, count, reason, price, created_at) VALUES (?, ?, ?, 3, 'bought', 10, ?)").bind(id, kind, good, now).run();
+    const collected = await act('Kramarka', 'collect', {});
+    assert.equal(collected.status, 200, JSON.stringify(collected.data));
+    const after = await row('Kramarka');
+    assert.deepEqual(JSON.parse(after.herbs), Object.fromEntries(content.herbs.map((good) => [good.id, good.id === first.id ? 8 : 3])));
+    assert.deepEqual([Object.keys(JSON.parse(after.potions)).length, Object.keys(JSON.parse(after.parts)).length, JSON.parse(after.materials)['material:rare']], [content.potions.length, content.parts.length, 3]);
+    assert.deepEqual(Object.values(JSON.parse(after.foreign_stacks)), goods.map(() => 3));
+  });
+
   test('the seller chooses how many hours the auction lasts, from 1 to 24', async () => {
     const herb = content.herbs[0].id;
     await (await db()).prepare('UPDATE characters SET herbs = ? WHERE name = ?').bind(JSON.stringify({ [herb]: 10 }), 'Kramarka').run();
@@ -369,7 +401,7 @@ describe('the Targowisko through the API', () => {
     await (await db()).prepare(`UPDATE characters SET minerals = '{"emerald":4,"gold-ore":9}' WHERE name = 'Kramarka'`).run();
     const view = await market('Kramarka');
     const emerald = view.sellable.stacks.find((goods) => goods.kind === 'mineral' && goods.key === 'emerald');
-    assert.deepEqual([emerald.name, emerald.count, emerald.rarity, emerald.scrap, emerald.mineLevel], ['Szmaragd', 4, 'epic', 16, 25]);
+    assert.deepEqual([emerald.name, emerald.count, emerald.rarity, emerald.scrap, emerald.mineLevel], ['Szmaragd', 4, 'epic', 16, 30]);
     assert.equal(view.sellable.stacks.find((goods) => goods.key === 'gold-ore').rarity, 'epic');
     assert.equal((await act('Kramarka', 'list', { kind: 'mineral', key: 'emerald', count: 5, startPrice: 100, buyNow: null })).data.error.code, 'not_enough');
     assert.equal((await act('Kramarka', 'list', { kind: 'mineral', key: 'nothing', count: 1, startPrice: 100, buyNow: null })).data.error.code, 'not_enough');
@@ -378,9 +410,8 @@ describe('the Targowisko through the API', () => {
     assert.deepEqual(JSON.parse((await row('Kramarka')).minerals), { emerald: 1, 'gold-ore': 9 });
     const offer = (await market('Kupiec')).offers[0];
     assert.deepEqual([offer.goods.kind, offer.goods.name, offer.goods.count], ['mineral', 'Szmaragd', 3]);
+    // What is bought goes straight to the buyer (22.12.2026).
     assert.equal((await act('Kupiec', 'buy', { offerId: offer.id })).status, 200);
-    const collected = await act('Kupiec', 'collect', {});
-    assert.equal(collected.status, 200, JSON.stringify(collected.data));
     const buyer = await row('Kupiec');
     assert.deepEqual(JSON.parse(buyer.minerals), { emerald: 3 });
     assert.equal(JSON.parse(buyer.foreign_stacks)['mineral:emerald'], 3);
@@ -540,10 +571,11 @@ describe('the Targowisko through the API', () => {
     const itemId = await inBag('Kramarka', amulet(20));
     await act('Kramarka', 'list', { kind: 'item', itemId, startPrice: 10, buyNow: 20 });
     const [offer] = (await market('Kupiec')).offers;
-    await act('Kupiec', 'buy', { offerId: offer.id });
-    // The buyer's bag full to the last place.
+    // The buyer's bag full to the last place: the purchase holds, its item waits.
     const { bagCapacity, bagUsed } = (await call('GET', '/api/character', { cookie: cookies.Kupiec })).data.character;
     for (let index = bagUsed; index < bagCapacity; index += 1) await inBag('Kupiec', amulet(5));
+    const bought = await act('Kupiec', 'buy', { offerId: offer.id });
+    assert.deepEqual([bought.status, bought.data.bought, await gold('Kupiec')], [200, { price: 20, waits: true }, 99980]);
     const full = await act('Kupiec', 'collect', {});
     assert.equal(full.data.error.code, 'bag_full');
     // The seller's gold does not need a place.
@@ -625,7 +657,7 @@ describe('the Targowisko through the API', () => {
     assert.equal(bought.data.character.gold, 100000 - good.price);
     assert.equal(bought.data.character.bag[0].traded, true);
     assert.equal((await act('Kupiec', 'resident', { from: 'wanderer', id: good.id })).data.error.code, 'sold_out');
-    // A trial offer bought: the goods wait, and no gold goes anywhere.
+    // A trial offer bought: straight into the bag, and no gold goes anywhere.
     const item = view.offers[0];
     assert.equal((await act('Kupiec', 'buy', { offerId: item.id })).status, 200);
     assert.equal((await (await db()).prepare("SELECT COUNT(*) AS n FROM market_parcels WHERE kind = 'gold'").first()).n, 0);
@@ -637,7 +669,7 @@ describe('the Targowisko through the API', () => {
     assert.equal(ended.status, 200, JSON.stringify(ended.data));
     const after = await market('Kupiec');
     assert.deepEqual([after.offers.length, after.mine.length], [0, 0]);
-    assert.deepEqual(after.parcels.map((parcel) => parcel.reason).sort(), ['bought', 'returned']);
+    assert.deepEqual(after.parcels.map((parcel) => parcel.reason), ['returned']);
   });
 
   test('a removed account takes its offers and bids along, and the bidders on its offers get their gold back', async () => {

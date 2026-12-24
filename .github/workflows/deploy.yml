@@ -13,13 +13,16 @@ on:
     # Notes alone (DECISIONS.md, README.md) change nothing in the game, and
     # neither do the prompts and references for drafts (art/, audio/): the
     # game's own pictures and sounds live in src/client.
-    # The app for the Sklep Play (android/) has its own workflow.
+    # The apps for the Sklep Play (android/) and the App Store (ios/) have
+    # their own workflows.
     paths-ignore:
       - '**.md'
       - 'art/**'
       - 'audio/**'
       - 'android/**'
       - '.github/workflows/android.yml'
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
   workflow_dispatch:
 
 permissions:
@@ -44,7 +47,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
-      fail-fast: true
+      # Every part runs to its end, so one run shows all that fails (22.12.2026:
+      # three tests failed in three parts, and the first stopped the others).
+      fail-fast: false
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
@@ -88,6 +93,8 @@ jobs:
     name: Pierwsze kroki nowej postaci
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    outputs:
+      joined: ${{ steps.joined.outputs.sha }}
     steps:
       - uses: actions/checkout@v6
       - name: Czy main ma te same pliki
@@ -103,6 +110,16 @@ jobs:
           cache: npm
       - run: npm ci
         if: steps.main.outputs.same != 'true'
+      # The page as it goes out, its scripts and styles joined (3068 A,
+      # tools/build-client.mjs): the introduction is walked on it, so one that
+      # does not work stops here, and both deploys below take only the very
+      # same files, each named with its content's hash.
+      - name: Pliki strony w jednym
+        id: joined
+        if: steps.main.outputs.same != 'true'
+        run: |
+          APP_VERSION="$(node -p "require('./package.json').version") (${GITHUB_SHA::7})" node tools/build-client.mjs
+          echo "sha=$(sha256sum build/joined.txt | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - name: Pierwsze kroki nowej postaci
         if: steps.main.outputs.same != 'true'
         run: |
@@ -116,6 +133,7 @@ jobs:
           npx wrangler d1 migrations apply DB --local
           npx wrangler dev --port 8787 > first-steps.log 2>&1 &
           for i in $(seq 1 90); do curl -sf http://localhost:8787/api/health > /dev/null && break; sleep 2; done
+          curl -sf http://localhost:8787/ | grep -q 'src="/joined/app-' || { echo "::error::Strona nie używa połączonych plików."; exit 1; }
           node tools/first-steps.cjs http://localhost:8787 || { tail -n 60 first-steps.log; exit 1; }
           # The game is in English too from 0.1.97: the beginning in English.
           node tools/first-steps.cjs http://localhost:8787 --lang en || { tail -n 60 first-steps.log; exit 1; }
@@ -148,7 +166,7 @@ jobs:
 
   deploy:
     name: Wdrożenie na Cloudflare
-    needs: configuration
+    needs: [configuration, first-steps]
     if: needs.configuration.outputs.ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -221,18 +239,46 @@ jobs:
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
         run: node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" DISCORD_BOT_TOKEN
+      # The iPhone app's keys (stage 3), GitHub secrets the author adds: the
+      # service key for Apple's sign-in and notifications (src/server/apple.js,
+      # apns.js) and the In-App Purchase key (app-store.js). All three stay off
+      # until APPLE_SIGN_IN, APNS and PAYMENTS_APP in wrangler.jsonc say so.
+      - name: Klucze Apple
+        shell: bash
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_SERVICE_KEY_ID: ${{ secrets.APPLE_SERVICE_KEY_ID }}
+          APPLE_SERVICE_KEY_P8: ${{ secrets.APPLE_SERVICE_KEY_P8 }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_IAP_KEY_ID: ${{ secrets.APPLE_IAP_KEY_ID }}
+          APPLE_IAP_KEY_P8: ${{ secrets.APPLE_IAP_KEY_P8 }}
+        run: |
+          node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" APPLE_TEAM_ID APPLE_SERVICE_KEY_ID APPLE_SERVICE_KEY_P8
+          node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" ASC_ISSUER_ID APPLE_IAP_KEY_ID APPLE_IAP_KEY_P8
       - name: Wdrożenie Workera
         shell: bash
+        env:
+          WALKED: ${{ needs.first-steps.outputs.joined }}
         run: |
           # The game's number from package.json (the author: "numeruj wersje gry
           # deployowanych też 0.0.1 -> 0.0.2 itd."), then the commit.
           APP_VERSION="$(node -p "require('./package.json').version") (${GITHUB_SHA::7})"
           echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
-          # The stylesheet's address carries the commit, so a phone never keeps an
-          # older styles.css under the new scripts (the Sklep Systemu broken on an
+          # The page's scripts and styles joined (3068 A), the very files the
+          # introduction was walked through on just now. Each has the hash of
+          # what is in it in its name, so a phone never keeps an older
+          # stylesheet under newer scripts (the Sklep Systemu broken on an
           # iPhone, 2.11.2026). Only this checkout's index.html changes.
-          sed -i "s|href=\"/styles.css\"|href=\"/styles.css?v=${GITHUB_SHA::7}\"|" src/client/index.html
-          grep -q "href=\"/styles.css?v=${GITHUB_SHA::7}\"" src/client/index.html
+          APP_VERSION="$APP_VERSION" node tools/build-client.mjs
+          [ "$(sha256sum build/joined.txt | cut -d ' ' -f 1)" = "$WALKED" ] || { echo "::error::Połączone pliki strony są inne niż sprawdzone w pierwszych krokach."; exit 1; }
+          # What the iPhone app changes on the legal pages, once announced
+          # (IPHONE_TEXTS in wrangler.jsonc; tools/legal-pages.mjs).
+          node tools/legal-pages.mjs
+          # The list of the page's files, by which the iPhone app updates its
+          # own copy of them (tools/client-manifest.mjs), and that copy without
+          # the modules that are off (tools/ios-client.mjs).
+          APP_VERSION="$APP_VERSION" node tools/client-manifest.mjs
+          APP_VERSION="$APP_VERSION" node tools/ios-client.mjs
           secrets=()
           if [ -f "$RUNNER_TEMP/worker-secrets.json" ]; then secrets=(--secrets-file "$RUNNER_TEMP/worker-secrets.json"); fi
           npx wrangler deploy --var "APP_VERSION:$APP_VERSION" "${secrets[@]}" | tee deploy.log
@@ -274,20 +320,46 @@ jobs:
           AUTOPAY_SERVICE_ID: ${{ secrets.AUTOPAY_TEST_SERVICE_ID }}
           AUTOPAY_SHARED_KEY: ${{ secrets.AUTOPAY_TEST_SHARED_KEY }}
         run: node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" AUTOPAY_SERVICE_ID AUTOPAY_SHARED_KEY
+      # The iPhone app's keys (stage 3), GitHub secrets the author adds: the
+      # service key for Apple's sign-in and notifications (src/server/apple.js,
+      # apns.js) and the In-App Purchase key (app-store.js). All three stay off
+      # until APPLE_SIGN_IN, APNS and PAYMENTS_APP in wrangler.jsonc say so.
+      - name: Klucze Apple
+        shell: bash
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_SERVICE_KEY_ID: ${{ secrets.APPLE_SERVICE_KEY_ID }}
+          APPLE_SERVICE_KEY_P8: ${{ secrets.APPLE_SERVICE_KEY_P8 }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_IAP_KEY_ID: ${{ secrets.APPLE_IAP_KEY_ID }}
+          APPLE_IAP_KEY_P8: ${{ secrets.APPLE_IAP_KEY_P8 }}
+        run: |
+          node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" APPLE_TEAM_ID APPLE_SERVICE_KEY_ID APPLE_SERVICE_KEY_P8
+          node tools/worker-secrets.mjs "$RUNNER_TEMP/worker-secrets.json" ASC_ISSUER_ID APPLE_IAP_KEY_ID APPLE_IAP_KEY_P8
       - name: Wdrożenie wersji testowej
         shell: bash
+        env:
+          WALKED: ${{ needs.first-steps.outputs.joined }}
         run: |
           # The number of the game this test version comes from, then its commit.
           APP_VERSION="$(node -p "require('./package.json').version") (${GITHUB_SHA::7})"
           echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
-          # The stylesheet's address carries the commit, so a phone never keeps an
-          # older styles.css under the new scripts (the Sklep Systemu broken on an
-          # iPhone, 2.11.2026). Only this checkout's index.html changes.
-          sed -i "s|href=\"/styles.css\"|href=\"/styles.css?v=${GITHUB_SHA::7}\"|" src/client/index.html
-          grep -q "href=\"/styles.css?v=${GITHUB_SHA::7}\"" src/client/index.html
+          # The page's scripts and styles joined (3068 A), the very files the
+          # introduction was walked through on just now, unless main had these
+          # very files.
+          APP_VERSION="$APP_VERSION" node tools/build-client.mjs
+          [ -z "$WALKED" ] || [ "$(sha256sum build/joined.txt | cut -d ' ' -f 1)" = "$WALKED" ] || { echo "::error::Połączone pliki strony są inne niż sprawdzone w pierwszych krokach."; exit 1; }
+          # What the iPhone app changes on the legal pages (the same tool, with
+          # the test version's switches).
+          node tools/legal-pages.mjs --env test
+          # The list of the page's files, by which the iPhone app updates its
+          # own copy of them (tools/client-manifest.mjs), and that copy without
+          # the modules that are off (tools/ios-client.mjs).
+          APP_VERSION="$APP_VERSION" node tools/client-manifest.mjs
+          APP_VERSION="$APP_VERSION" node tools/ios-client.mjs --env test
           secrets=()
           if [ -f "$RUNNER_TEMP/worker-secrets.json" ]; then secrets=(--secrets-file "$RUNNER_TEMP/worker-secrets.json"); fi
           npx wrangler deploy --env test --var "APP_VERSION:$APP_VERSION" "${secrets[@]}" | tee deploy.log
           rm -f "$RUNNER_TEMP/worker-secrets.json"
       - name: Sprawdzenie działania wersji testowej
-        run: node tools/smoke-test.mjs deploy.log "$APP_VERSION"
+        run: node tools/smoke-test.mjs deploy.log "$APP_VERSION" test

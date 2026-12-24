@@ -15,6 +15,7 @@ import {
   professionState,
   questPeriod,
   cosmeticsOf,
+  winterBoughtState,
   winterCalendar,
   winterCampPeriod,
   winterDecorationsOwned,
@@ -25,6 +26,9 @@ import {
   winterQuestList,
   winterQuestsGain,
   winterQuestsTaken,
+  winterRefund,
+  winterRefundAnswer,
+  winterRefundQuestion,
   winterReward,
   winterSale,
   winterSaleBlock,
@@ -37,6 +41,7 @@ import { characterView, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { winterTestOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
+import { limitedGood } from './limited-goods.js';
 import { foreign } from './market.js';
 import { addTo } from './professions.js';
 import { scrollAdds, scrollById } from './scroll-goods.js';
@@ -69,26 +74,81 @@ function dayView(day) {
 // The cosmetics the character owns (characters.cosmetics).
 const ownedOf = (row) => cosmeticsOf(JSON.parse(row.cosmetics ?? '{}'), content()).owned;
 
+// A piece of the winter set with its name and kind, for its card.
+const named = (piece) => ({ ...piece, name: content().cosmeticsById[piece.id]?.name ?? piece.id, kind: content().cosmeticsById[piece.id]?.kind ?? null });
+
+// The day's discount on a piece of the set, as the Sklep Systemu sells it
+// (limited-goods.js, discounts.js), or nothing: one price in both places.
+function loweredNow(id, now) {
+  const { was, price, percent, lowest } = limitedGood(id, now) ?? {};
+  return was ? { price, was, percent, lowest } : {};
+}
+
 // The calendar of the character's row at `now`, or null outside it, with
 // the winter set's sale (its pieces, prices and those owned, names too).
 function viewOf(row, now) {
   const today = winterNow(now);
   if (!today) return null;
   const calendar = winterCalendar(storedOf(row), today, row.level, content());
-  const sale = winterSale(today, ownedOf(row), content());
+  const owned = ownedOf(row);
+  const sale = winterSale(today, owned, content());
+  // What comes back with the set for its pieces bought before, while the
+  // character still has all the windows and has not taken the last one.
+  const set = calendar.days.find((day) => day.cosmetics.length > 0 && !day.setLost && day.state !== 'taken')?.cosmetics ?? [];
   return {
     ...calendar,
+    refund: winterRefund(storedOf(row), today, set, owned, content()).points,
     days: calendar.days.map(dayView),
-    sale: { ...sale, items: sale.items.map((item) => ({ ...item, name: content().cosmeticsById[item.id]?.name ?? item.id, kind: content().cosmeticsById[item.id]?.kind ?? null })) },
+    sale: { ...sale, items: sale.items.map((item) => named({ ...item, ...loweredNow(item.id, now) })) },
     systemPoints: row.system_points,
   };
 }
 
+// The character's calendar once the piece `id` of the winter set is bought
+// for `price`, as JSON for its row (winterBoughtState; also for the Sklep
+// Systemu, cosmetics.js); null for any other cosmetic, and outside the
+// calendar's days.
+export function winterBought(row, id, price, now) {
+  const today = winterNow(now);
+  return today && Object.hasOwn(winter().calendar.sale.prices, id) ? JSON.stringify(winterBoughtState(storedOf(row), today.period, id, price)) : null;
+}
+
+// What the character is asked about the winter set bought before its last
+// window gave it for nothing (3441 A; winterRefundQuestion in the engine),
+// after the calendar's days too, or null.
+function refundQuestionOf(row) {
+  const question = winterRefundQuestion(storedOf(row), content());
+  return question && { items: question.items.map(named), back: question.back.map(named) };
+}
+
 // GET /api/winter: the calendar for its window (winter-calendar.js), null
-// outside its days.
+// outside its days, and the question of the winter set bought before, null
+// for almost everyone.
 export async function getWinter(context) {
   const { player } = await requirePlayer(context);
-  return json({ winter: viewOf(player.row, context.now) });
+  return json({ winter: viewOf(player.row, context.now), refundQuestion: refundQuestionOf(player.row) });
+}
+
+// POST /api/winter/refund { ids }: the answer to that question, once and for
+// good: the pieces ticked as bought before, none of them too, whose whole
+// price comes back in Punkty Systemu. What was ticked stays with the
+// character. In one statement that holds only while the character is as read,
+// so two taps at once give the points once.
+export async function answerWinterRefund(context) {
+  const { session, player } = await requirePlayer(context);
+  const db = context.env.DB;
+  const row = player.row;
+  const { ids } = await readJson(context.request);
+  const stored = storedOf(row);
+  if (!winterRefundQuestion(stored, content())) throw new ApiError(409, 'refund_closed', words().refundClosed);
+  const answer = winterRefundAnswer(stored, ids, content());
+  if (!answer) throw new ApiError(400, 'refund_unknown', words().refundUnknown);
+  const { meta } = await db
+    .prepare('UPDATE characters SET system_points = system_points + ?, winter = ?, version = version + 1 WHERE id = ? AND version = ?')
+    .bind(answer.points, JSON.stringify(answer.state), row.id, row.version)
+    .run();
+  if (meta.changes !== 1) throw characterChanged();
+  return json({ refund: answer.points, character: characterView(await loadPlayer(db, session.userId), context.now) });
 }
 
 // POST /api/winter: today's reward of the character played, once. The
@@ -109,6 +169,10 @@ export async function takeWinter(context) {
   const reward = winterReward(days[today.day - first], row.level, content());
   // The winter set only for all the windows taken (the author, 18.11.2026).
   if (!winterFull(stored, today, content())) reward.cosmetics = [];
+  // Its pieces bought before come back in Punkty Systemu (the author,
+  // 24.12.2026); kept in the calendar, none too, as `refunded`.
+  const refund = winterRefund(stored, today, reward.cosmetics, ownedOf(row), content());
+  const next = { ...winterTakenState(stored, today, content()), ...(reward.cosmetics.length > 0 && { refunded: { period: today.period, points: refund.points } }) };
 
   const potions = addTo('potions', reward.potion ? { [reward.potion.id]: reward.potion.count } : {});
   const others = reward.potion ? foreign({ potion: { [reward.potion.id]: reward.potion.count } }) : null;
@@ -126,13 +190,13 @@ export async function takeWinter(context) {
     .bind(
       reward.gold,
       reward.timePoints,
-      reward.systemPoints,
+      reward.systemPoints + refund.points,
       reward.packs,
       ...potions.binds,
       ...scrolls.binds,
       ...(others ? others.binds : []),
       ...(set ? [set] : []),
-      JSON.stringify(winterTakenState(stored, today, content())),
+      JSON.stringify(next),
       row.id,
       row.version,
     )
@@ -140,35 +204,37 @@ export async function takeWinter(context) {
   if (meta.changes !== 1) throw new ApiError(409, 'winter_changed', words().changed);
   const fresh = await loadPlayer(db, session.userId);
   const day = viewOf(fresh.row, context.now)?.days.find((one) => one.day === today.day) ?? null;
-  return json({ winter: viewOf(fresh.row, context.now), reward: day, character: characterView(fresh, context.now) });
+  return json({ winter: viewOf(fresh.row, context.now), reward: day && { ...day, refund: refund.points }, character: characterView(fresh, context.now) });
 }
 
 // POST /api/winter/buy { id }: a piece of the winter set bought for Punkty
 // Systemu in the calendar's window, from its sale's day to its last (the
 // author, 18.11.2026): among the cosmetics owned, the points paid, in one
 // statement that holds only while the character is as read and has the
-// points (the paid ones spent last, as the Sklep Systemu spends them).
+// points (the paid ones spent last, as the Sklep Systemu spends them). The
+// price paid stays in the calendar (winterBought), as in the Sklep Systemu.
 export async function buyWinterSet(context) {
   const { session, player } = await requirePlayer(context);
   const db = context.env.DB;
   const row = player.row;
   const body = await readJson(context.request);
   const owned = ownedOf(row);
-  const block = winterSaleBlock(winterNow(context.now), body.id, owned, row.system_points, content());
+  const good = typeof body.id === 'string' ? limitedGood(body.id, context.now) : null;
+  const block = winterSaleBlock(winterNow(context.now), body.id, owned, row.system_points, content(), good?.price);
   if (block) {
     const texts = words();
     const say = { sale_closed: texts.saleClosed, sale_unknown: texts.saleUnknown, sale_owned: texts.saleOwned, sale_points: texts.salePoints.replace('{price}', String(block.price)) };
     throw new ApiError(block.code === 'sale_unknown' ? 400 : 409, block.code, say[block.code]);
   }
-  const price = winter().calendar.sale.prices[body.id];
+  const price = good?.price ?? winter().calendar.sale.prices[body.id];
   const stored = JSON.parse(row.cosmetics ?? '{}');
   const next = JSON.stringify({ ...stored, owned: [...new Set([...(Array.isArray(stored.owned) ? stored.owned : []), body.id])] });
   const { meta } = await db
     .prepare(
-      `UPDATE characters SET system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?)), cosmetics = ?, version = version + 1
+      `UPDATE characters SET system_points = system_points - ?, system_points_paid = MAX(0, MIN(system_points_paid, system_points - ?)), cosmetics = ?, winter = ?, version = version + 1
        WHERE id = ? AND version = ? AND system_points >= ?`,
     )
-    .bind(price, price, next, row.id, row.version, price)
+    .bind(price, price, next, winterBought(row, body.id, price, context.now), row.id, row.version, price)
     .run();
   if (meta.changes !== 1) throw characterChanged();
   const fresh = await loadPlayer(db, session.userId);

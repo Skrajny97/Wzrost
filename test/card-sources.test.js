@@ -105,8 +105,10 @@ describe('Talia Systemu: the pickers of the cards from more sources (902 B, 903)
     assert.deepEqual([...owned].sort(), ['badger', 'grass-snake', 'squirrel']);
     // One just given comes no more, even one not got: then one got.
     assert.equal(pickCard(pool, fakeRng(0.99), { owned: ['wolf', 'badger'], found: ['squirrel', 'grass-snake', 'wisp'] }), 'badger');
-    // Nothing left: none.
+    // Nothing left: none, till the collection is complete; then any, all alike.
     assert.equal(pickCard(pool, fakeRng(0.5), { owned: pool, maxed: pool }), null);
+    const extra = new Set(Array.from({ length: 300 }, (_, index) => pickCard(pool, createRng(`wybór:${index}`), { owned: pool, maxed: pool, complete: true })));
+    assert.deepEqual([...extra].sort(), [...pool].sort());
     assert.equal(pickCard([], fakeRng(0.5)), null);
     // One draw, whatever it picks.
     const rng = fakeRng(0.3);
@@ -195,13 +197,19 @@ describe('Talia Systemu: the pack of the day at Szczęsny\'s, like a booster (90
     assert.ok(counts.any.common > counts.any.epic && counts.any.epic > counts.any.divine);
   });
 
-  test('never a card at its top level; a rarity with none left gives way to the others; nothing when all are at the top', () => {
+  test('no card at its top level while one below it is left; a rarity with none left gives way to the others; always three cards', () => {
     const all = [...homes.keys()];
     const left = all.filter((id) => rarityOf(id) === 'common').slice(0, 2);
-    // All but two common cards at the top: only those two, then nothing more.
+    // All but two common cards at the top: those two first, then one past the
+    // top level, as nothing is left below it for this pack.
     const maxed = all.filter((id) => !left.includes(id));
-    assert.deepEqual(packCards({ maxed, seed: 'pack-3', count: 3 }, content).sort(), [...left].sort());
-    assert.deepEqual(packCards({ maxed: all, seed: 'pack-4', count: 3 }, content), []);
+    const near = packCards({ maxed, seed: 'pack-3', count: 3 }, content);
+    assert.deepEqual(near.slice(0, 2).sort(), [...left].sort());
+    assert.ok(near.length === 3 && maxed.includes(near[2]));
+    const full = packCards({ maxed: all, complete: true, seed: 'pack-4', count: 3 }, content);
+    assert.equal(new Set(full).size, 3);
+    // A complete collection draws as one with nothing: the plain odds.
+    assert.deepEqual(full, packCards({ seed: 'pack-4', count: 3 }, content));
     // Every card of the floor and above at the top: the last card takes any rarity.
     const upper = all.filter((id) => order.indexOf(rarityOf(id)) >= floor);
     const pack = packCards({ maxed: upper, seed: 'pack-5', count: 3 }, content);
@@ -292,8 +300,9 @@ describe('Talia Systemu: the creatures beaten in the Labirynt leave their cards 
     assert.deepEqual(plain.fights[0].events, won.fights[0].events);
     assert.equal(plain.xp, won.xp);
     assert.equal(plain.gold, won.gold);
-    // None at its top level.
+    // None at its top level, till the collection is complete.
     assert.deepEqual(fight({ cards: { maxed: [beaten[0]] } }).cards, beaten.slice(1));
+    assert.deepEqual(fight({ cards: { maxed: beaten, complete: true } }).cards, beaten);
     // The same day's seed and room, the same draws.
     const odds = (seed) => fight({ data: content, seed, row: 0, room: 1 }).cards;
     assert.deepEqual(odds('jeden'), odds('jeden'));

@@ -53,6 +53,7 @@ import {
   eventMate,
   eventView,
   huntReport,
+  lengthsTo,
   longestHunt,
   nextHuntUnlock,
   optionCost,
@@ -73,9 +74,11 @@ import {
   materialView,
   simulateHunt,
   spendFights,
-  taughtWords,
   threatLevel,
-  threatSamples,
+  partySamples,
+  threatKey,
+  threatParty,
+  tripLengths,
   unknownCreatures,
   withBoon,
   yardClassXp,
@@ -110,8 +113,9 @@ import { toHex } from './encoding.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
+import { sha256Hex } from './encoding.js';
 import { cardsOn, eventDraftsOn, eventsOn, fortressOn, settlementOn } from './features.js';
-import { cardsDropFor, cardUpserts, dropCollection, droppedCards, droppedEffect, effectChance, effectFoundLine, effectUpserts, maxedCards, ownCardCollection, packGains, packViews } from './cards.js';
+import { cardsDropFor, cardUpserts, droppedCards, droppedEffect, dropsOf, effectChance, effectFoundLine, effectUpserts, ownCardCollection, packGains, packViews } from './cards.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { expeditionMinutes } from './guild-expedition.js';
 import { bannerBonus, landMinutes } from './guild-lands.js';
@@ -141,10 +145,42 @@ import { winterGainSql } from './winter.js';
 // A JSON path for a resource id with a hyphen ("iron-ore").
 const resourcePath = (id) => `$."${id}"`;
 
-// Sample fights for the threat level depend only on the build, so the Worker
-// keeps them in memory while the build stays the same.
+// The threat's sample explorations hang only on those who go, as they stand
+// in a fight, and on the place (threatKey), so the server keeps them: this
+// copy of it in its memory, and all of them in the store of the place where
+// the server runs (the Cache API), for a day, by the game's version. A player
+// who comes back to a place, or whose ally only gained some XP, waits for
+// nothing (24.12.2026: one place for a party of five takes thousands of
+// fights). Not in `npm run dev` and the tests, whose version is always the
+// same while the engine changes.
 const samplesCache = new Map();
-const SAMPLES_CACHE_SIZE = 200;
+const SAMPLES_CACHE_SIZE = 400;
+const storeAddress = async (env, key) => `https://insightrpg.com/kept/threat/${encodeURIComponent(env.APP_VERSION)}/${await sha256Hex(key)}`;
+async function storedSamples(env, key) {
+  if (env.APP_VERSION === 'dev') return null;
+  try {
+    const store = await caches.open('threat');
+    return (await (await store.match(await storeAddress(env, key)))?.json()) ?? null;
+  } catch {
+    // Without the store the fights are fought.
+    return null;
+  }
+}
+async function storeSamples(env, key, samples) {
+  if (env.APP_VERSION === 'dev') return;
+  try {
+    const store = await caches.open('threat');
+    await store.put(await storeAddress(env, key), new Response(JSON.stringify(samples), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=86400' } }));
+  } catch {
+    // The next one fights them again.
+  }
+}
+// Two halves of the same samples, each with some of the lengths.
+const joinedSamples = (one, other) => {
+  if (!one || !other) return one ?? other;
+  const more = other.trips.filter(({ minutes }) => !one.trips.some((went) => went.minutes === minutes));
+  return more.length === 0 ? one : { ...one, trips: [...one.trips, ...more].sort((a, b) => a.minutes - b.minutes) };
+};
 
 // Whether the character has rested to full HP now, at home: the wounds of
 // its companions heal with its own (companions.js).
@@ -202,31 +238,38 @@ export function companionsKey(player, now, rested) {
 // `hard`: against the creatures of a Trudna wyprawa (true, 629 A) or of a
 // Piekielna ('hell'). `healing`: the healing potions taken along
 // (healingFor), which the explorations drink as on the way (threatSamples'
-// trips, alone too since 1429 B), so they are part of the key. `crew`: the
-// others of a Drużyna's trip as it would go (parties.js: threatCrew), who
-// fight beside the character in place of its companions, each whole in the
-// key.
-function cachedSamples(player, character, equipped, areaId, now, hard = false, healing = null, crew = null) {
-  // Each item worn whole: an upgrade, a reforged affix or an element keeps
-  // the item's id; and the evolution and the professions, whose levels give
-  // stats (the code review: the threat stayed as before them).
-  const gearOf = (items) => [...items].sort((a, b) => a.id - b.id).map((item) => JSON.stringify(item));
-  const gear = gearOf(equipped);
+// trips, alone too since 1429 B). `crew`: the others of a Drużyna's trip as
+// it would go (parties.js: threatCrew), who fight beside the character in
+// place of its companions. `hpShare`: the HP it sets out with, in tenths of its most (hpTenths).
+// `wanted`: the poster in hand for this place (wantedGoing), or null.
+// `week`: the week of the year it would set out in. `upTo`: only the lengths
+// up to it are asked for, or null for all of the character's: the kept
+// samples get the explorations of the lengths they still lack.
+async function keptSamples(env, player, character, equipped, areaId, now, { hard = false, healing = null, crew = null, hpShare = 1, wanted = null, week = null, upTo = null } = {}) {
   // The companions who would go along fight beside the character
   // (companions.js); a Drużyna's trip goes without them.
   const companions = settlementOn() && !crew ? companionsGoing(player, now) : [];
-  const party = companionsInFights(companions);
-  const partners = (crew ?? []).map((one) => ({ character: one.character, equipped: one.equipped, name: one.name, hpShare: one.hpShare, potions: one.potions, healBelow: one.healBelow }));
-  const others = (crew ?? []).map((one) => [one.id, one.character, gearOf(one.equipped), one.hpShare, one.potions, one.healBelow ?? null]);
-  // The potions the explorations drink, alone too (1429 B).
-  const potions = healing ? [healing.potions, healing.below] : null;
-  // The Rdzeń's Artefakty and gem too (core.js), which change the fights.
-  const key = JSON.stringify([player.row.id, areaId, character.level, character.classLevel, character.points, character.skills, character.evolution, character.professions, gear, party, hard, character.core ?? null, potions, others]);
-  let samples = samplesCache.get(key);
-  if (!samples) {
-    // Its explorations only up to the character's longest (#335): a longer
-    // one is never shown.
-    samples = threatSamples({ character, equipped, areaId, companions, partners, hard, healing, longest: longestHunt(character.level, content()) }, content());
+  // The Sala trofeów's bonuses for the place's creatures, the copies' too,
+  // as the exploration takes them (beginHunt, parties.js).
+  const ids = areaDangers(content().areasById[areaId], content()).map((danger) => danger.monsterId);
+  const trophies = trophiesFor(player, now, ids);
+  const partners = (crew ?? []).map((one) => ({ character: one.character, equipped: one.equipped, hpShare: one.hpShare, potions: one.potions, healBelow: one.healBelow, trophies: trophiesFor(one.member, now, ids) }));
+  const party = threatParty({ character, equipped, areaId, hpShare, companions, partners, hard, healing, wanted, week, trophies }, content());
+  const key = threatKey(party);
+  // Its explorations only up to the character's longest (#335): a longer
+  // one is never shown.
+  const longest = longestHunt(character.level, content());
+  const lengths = upTo === null ? tripLengths(longest, content()) : lengthsTo(upTo, longest, content());
+  const lacked = () => lengths.filter((minutes) => !samples?.trips.some((one) => one.minutes === minutes));
+  let samples = samplesCache.get(key) ?? null;
+  if (lacked().length > 0) {
+    samples = joinedSamples(samples, await storedSamples(env, key));
+    const missing = lacked();
+    if (missing.length > 0) {
+      samples = joinedSamples(samples, partySamples(party, { lengths: missing }, content()));
+      await storeSamples(env, key, samples);
+    }
+    samplesCache.delete(key);
     if (samplesCache.size >= SAMPLES_CACHE_SIZE) samplesCache.delete(samplesCache.keys().next().value);
     samplesCache.set(key, samples);
   }
@@ -362,18 +405,28 @@ export async function huntOptions(context) {
       ? land.areas.filter(opened)
       : content().regions.map((region) => areaFor(region.id, character.level, content())).filter(opened);
   // threatAvoiding and threatSeeking: the same exploration with the elite and
-  // the champion avoided or sought, from the same sample fights; the first is
-  // never above the threat without them, the second never below it. In a
-  // place too easy for the character, the elite and the champion it has not
-  // met come far more often (rareCatchUp). Healing potions taken along
-  // count too (healingFor).
+  // the champion avoided or sought, from the same sample explorations; the
+  // first is never above the threat, the second never below it. Healing
+  // potions taken along count too (healingFor).
   const met = JSON.parse(player.row.met ?? '[]');
   const healing = healingFor(player, params);
   const crew = params.get('party') === '1' ? await threatCrew(context.env.DB, player) : null;
+  // What the exploration would set out with now, as beginHunt takes it: the
+  // HP in tenths, as the page asks again (its hpStep), the week of the year,
+  // a rumor and the reputation's rareOdds, which bring the elite and the
+  // champion more often, and the poster in hand for the place.
+  const hpShare = Math.min(1, Math.max(0.05, Math.floor((hp / maxHp) * 10) / 10));
+  const week = weekFor(player.row, context.now);
+  const stored = JSON.parse(player.row.settlement ?? '{}');
+  const rareMore = perkOf(player.row, 'rareOdds');
   // Each length the character may go on, no longer one (#335): the slider
   // offers no other, and the lengths up to 8 hours would double the work
   // and the answer for those who may not go on them yet.
   const longest = longestHunt(character.level, content());
+  // ?minutes=…: only the lengths up to it, as the circles of a land show the
+  // threat at one length and need no other (24.12.2026).
+  const last = Number(params.get('minutes'));
+  const upTo = durationsUpTo(longest, content()).includes(last) ? last : null;
   // ?hard=1: the threats of a Trudna wyprawa, ?hell=1 of a Piekielna (which
   // wins when both come), from the challenge's level (629 A; the author,
   // 19.11.2026).
@@ -398,17 +451,34 @@ export async function huntOptions(context) {
   return json({
     hp,
     maxHp,
-    areas: areas.map((place) => {
+    areas: await Promise.all(areas.map(async (place) => {
       const { id } = place;
-      const samples = cachedSamples(player, character, equipped, id, context.now, hard, healing, crew);
-      const catchUp = rareCatchUp(character.level, place, met, content());
-      // The chance of a faint for each length: plain, with the elite and
-      // the champion avoided (never above the plain one) and sought (never
-      // below it), each with its level. The Walka screen shows the chance
-      // under the level since 1579 (8.12.2026).
-      const plain = faintChances({ character, equipped, hp, areaId: id, catchUp, healing, longest }, content(), samples);
-      const avoiding = eachLength(plain, faintChances({ character, equipped, hp, areaId: id, avoidRare: true, healing, longest }, content(), samples), Math.min);
-      const seeking = eachLength(plain, faintChances({ character, equipped, hp, areaId: id, seekRare: true, catchUp, healing, longest }, content(), samples), Math.max);
+      const rumor = rumorFactor(stored.rumor, id, context.now, content());
+      // The chance of a defeat for each length: on an exploration that
+      // meets the place's elite or champion, whichever is stronger for the
+      // character (the author, 22.12.2026), with them sought (never below
+      // it), and avoided, on one without them (never above it), each with
+      // its level. The Walka screen shows the chance under the level since
+      // 1579 (8.12.2026).
+      const chancesWith = async (wanted) => {
+        const samples = await keptSamples(context.env, player, character, equipped, id, context.now, { hard, healing, crew, hpShare, wanted, week, upTo });
+        const input = { character, equipped, areaId: id, longest, upTo };
+        const plain = faintChances({ ...input, rumor, rareMore }, content(), samples);
+        return {
+          foe: samples.foe,
+          plain,
+          avoiding: eachLength(plain, faintChances({ ...input, avoidRare: true }, content(), samples), Math.min),
+          seeking: eachLength(plain, faintChances({ ...input, seekRare: true, rumor, rareMore }, content(), samples), Math.max),
+        };
+      };
+      // With a poster in hand for the place its target is met too, avoided
+      // or not, and the page tells what the chance is without it (`wanted`).
+      // Not in a safe place, where one only flees from it.
+      const poster = settlementOn() && !place.safe ? wantedGoing(player.row, stored, place) : null;
+      const without = poster && (await chancesWith(null));
+      // Never lower with it: the samples of the two are not the same.
+      const { foe, ...found } = await chancesWith(poster);
+      const { plain, avoiding, seeking } = without ? Object.fromEntries(Object.entries(found).map(([choice, chances]) => [choice, eachLength(chances, without[choice], Math.max)])) : found;
       const threat = levelsOf(plain);
       return {
         id,
@@ -420,9 +490,11 @@ export async function huntOptions(context) {
         faint: chancesOf(plain),
         faintAvoiding: chancesOf(avoiding),
         faintSeeking: chancesOf(seeking),
-        ...(watch && scoutView(place, threat, catchUp)),
+        ...(foe && { foe }),
+        ...(without && { wanted: { name: poster.name, female: poster.female === true, faint: chancesOf(without.plain), faintAvoiding: chancesOf(without.avoiding), faintSeeking: chancesOf(without.seeking) } }),
+        ...(watch && scoutView(place, threat, rareCatchUp(character.level, place, met, content()))),
       };
-    }),
+    })),
   });
 }
 
@@ -455,12 +527,12 @@ function yieldMeal(player, dishId, portions, minutes) {
 // out (runAtStart): its fights and finds that have come by now, each at its
 // moment, and the moment and kind of the next (huntNews in the engine),
 // never more, so nothing tells a fight before its time. { news: null } for
-// none on its way, or one that set out before the news (simulated at its
-// claim).
+// none on its way, one that set out before the news (simulated at its
+// claim), or a Szybkie or a Błyskawiczne polowanie, over as it starts.
 export async function huntNewsView(context) {
   const { player } = await requirePlayer(context);
   const activity = player.activity;
-  if (activity?.kind !== 'hunt') return json({ news: null });
+  if (activity?.kind !== 'hunt' || JSON.parse(activity.options ?? '{}').quick === true) return json({ news: null });
   const hunt = await keptRun(context.env.DB, player.row.id, activity.seed);
   if (!hunt) return json({ news: null });
   const when = { startedAt: activity.started_at, endsAt: activity.ends_at, minutes: activity.minutes, now: context.now };
@@ -476,9 +548,12 @@ export async function huntNewsView(context) {
 // trofeów's bonuses and the cards, the rumor and the Bractwo's perks) and
 // the choices asked: ?avoid=1 or ?seek=1 (the elite and the champion),
 // ?hard=1 or ?hell=1, ?meal=… with ?portions=… (a dish eaten as it sets
-// out, else the meal at work). Each sample sets out with full HP and no
-// potions: the threat (huntOptions) tells the risk, this the reward of an
-// exploration that goes as planned. The seeds come from the place and the
+// out, else the meal at work), and the healing and mana potions taken
+// along, asked as for the threat (healingFor): without them an exploration
+// that goes well only with potions had no sample that ended as planned, and
+// nothing to show under a low threat (the author, 22.12.2026). Each sample
+// sets out with full HP: the threat (huntOptions) tells the risk, this the
+// reward of an exploration that goes as planned. The seeds come from the place and the
 // length, so the same character gets the same answer. Alone with its
 // companions: not a Drużyna's trip, nor the Przymierze's echoes, who take
 // no XP (0.5.72). `yield` is null where no sample ended as planned.
@@ -496,6 +571,7 @@ export async function huntYieldView(context) {
   const avoidRare = params.get('avoid') === '1';
   const seekRare = !avoidRare && params.get('seek') === '1';
   const hard = !challengeAt(character.level, content()) ? false : params.get('hell') === '1' ? 'hell' : params.get('hard') === '1';
+  const healing = healingFor(player, params);
   const stored = JSON.parse(row.settlement ?? '{}');
   const seat = player.guildHunt ?? null;
   // The Talia Systemu's bonus of the cards won (884 A), as huntClaim counts
@@ -526,6 +602,7 @@ export async function huntYieldView(context) {
       hard,
       week: weekFor(row, now),
       meal: yieldMeal(player, params.get('meal'), Number(params.get('portions') ?? 1), minutes),
+      ...(healing && { potions: healing.potions, healBelow: healing.below }),
       cards: ownCards !== null && { maxed: [], owned: [], ...cardExplorationBonus(ownCards, content()) },
     },
     {
@@ -878,9 +955,12 @@ export async function beginHunt(
   // Wieści z wyprawy (1581 A): the exploration is simulated as it sets out
   // and kept (hunt_runs), so its news on the way and its report tell the
   // same; a Drużyna's trip once its crew is made (parties.js: setOut). A
-  // Szybkie or a Błyskawiczne polowanie, over as it starts, has no news: its
-  // claim simulates it as before.
-  const run = !quick && !crew ? await runAtStart(db, player, draft) : null;
+  // Szybkie or a Błyskawiczne polowanie too, though it is over as it starts
+  // and claimed in the same request: one whose claim fails is claimed later,
+  // and by then the character or the rules may have changed (the author,
+  // 22.12.2026, of the change of the statistics: „niech wyprawa ma zapisany
+  // stary tryb jakby”).
+  const run = crew ? null : await runAtStart(db, player, draft);
   const statements = [
     // The HP, potions, buffs and the Osada below are computed from the row
     // read: the whole start holds only while it is as read (atomic.js).
@@ -1318,10 +1398,10 @@ function huntBasics(row, activity) {
 const firstExploration = async (db, characterId) => !(await db.prepare('SELECT 1 AS found FROM reports WHERE character_id = ? LIMIT 1').bind(characterId).first());
 
 // simulateHunt's input for an exploration, from huntBasics: `windows`, the
-// strengthening potions' windows its fights count; `collection` and
-// `ownCards`, Talia Systemu's collection as its sources weigh it and the
-// count of the character's own cards, or null and 0 without the cards.
-function huntInput(player, activity, { options, fighter, area, trip }, { first, windows, collection, ownCards }) {
+// strengthening potions' windows its fights count; `cardsHave` and
+// `ownCards`, Talia Systemu's collection as its sources weigh it (dropsOf)
+// and the count of the character's own cards, or null and 0 without the cards.
+function huntInput(player, activity, { options, fighter, area, trip }, { first, windows, cardsHave, ownCards }) {
   const row = player.row;
   return {
     character: fighter,
@@ -1377,7 +1457,7 @@ function huntInput(player, activity, { options, fighter, area, trip }, { first, 
     week: keptWeek(options),
     // The meal eaten as it set out (cooking.js): its own, so on a trip too.
     meal: options.meal ?? null,
-    cards: collection && { maxed: maxedCards(collection), owned: [...collection.keys()], ...cardExplorationBonus(ownCards, content()) },
+    cards: cardsHave && { ...cardsHave, ...cardExplorationBonus(ownCards, content()) },
   };
 }
 
@@ -1392,12 +1472,12 @@ function huntInput(player, activity, { options, fighter, area, trip }, { first, 
 // tell the same, whatever a deploy changes meanwhile.
 export async function runAtStart(db, player, activity) {
   const basics = huntBasics(player.row, activity);
-  const collection = cardsOn() && content().cards ? await dropCollection(db, player.row.id) : null;
+  const drops = cardsOn() && content().cards ? await dropsOf(db, player.row.id) : null;
   const input = huntInput(player, activity, basics, {
     first: await firstExploration(db, player.row.id),
     windows: optionWindows(basics.options),
-    collection,
-    ownCards: collection ? (await ownCardCollection(db, player.row.id)).size : 0,
+    cardsHave: drops && drops.have,
+    ownCards: drops ? (await ownCardCollection(db, player.row.id)).size : 0,
   });
   return simulateHunt(input, content());
 }
@@ -1434,8 +1514,8 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // The very first exploration, before any report, goes one way (simulateHunt).
   const first = await firstExploration(db, row.id);
   // The exploration as it was simulated when it set out (1581 A: runAtStart),
-  // or null for one that set out before, or a Szybkie polowanie: simulated
-  // now, as before.
+  // or null for one that set out before that was kept: simulated now, as
+  // before.
   const stored = await keptRun(db, row.id, activity.seed);
   // The strengthening potions cover the exploration's first fights and use
   // up those they worked in as the report is claimed (potions.js): those at
@@ -1446,21 +1526,22 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // Talia Systemu (cards.js), where the game has it on: the creatures beaten
   // may leave their cards (874 A), each fight won a card of a lower land's
   // creature, one the character has not got first (902 B), none of a card
-  // at its top level, and the collection's bonus gives more XP and gold
+  // at its top level before the collection is complete, and the collection's bonus gives more XP and gold
   // (884 A, card-collection.js), from the cards won before this report (one
   // simulated as it set out: before it set out). The collection as read; the
   // claim holds only while the character is, and every change of the
-  // collection changes it too. As the sources weigh it (dropCollection): a
+  // collection changes it too. As the sources weigh it (dropsOf): a
   // card at its top level held only with copies from others still comes,
   // till a copy of the character's own does (1193 B).
-  const collection = cardsOn() && content().cards ? await dropCollection(db, row.id) : null;
+  const drops = cardsOn() && content().cards ? await dropsOf(db, row.id) : null;
+  const collection = drops && drops.collection;
   let hunt =
     stored ??
     simulateHunt(
       huntInput(player, activity, { options, fighter, area, trip }, {
         first,
         windows: claimed.windows,
-        collection,
+        cardsHave: drops && drops.have,
         // The bonus counts its own cards only, as the Encyklopedia does:
         // those from others (the Wymiana, the Targowisko, the Skrzynia Konta)
         // add nothing to it (ownCardCollection in cards.js).
@@ -1579,9 +1660,6 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // A faint brings the companions no relation either (faintForfeit).
   const credited = hunt.forfeit ? 0 : activity.minutes;
   const settlementAfter = settlementAfterHunt(row, trip && trip.roster[0].id !== row.id ? { ...hunt, companions: [] } : hunt, kept, credited, event);
-  // An event's reputation of the Bractwo Zielarzy may make Jagna teach rare
-  // recipes (682 A and C): the report tells them among its System's lines.
-  const taught = settlementAfter ? taughtWords(JSON.parse(row.settlement ?? '{}'), JSON.parse(settlementAfter), content()) : null;
   // The potions taken along were set aside at the start (`reserved`): what
   // was not drunk comes back to the bag. An exploration started before that
   // takes the potions drunk from the bag, where they stayed.
@@ -1639,7 +1717,6 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
       },
     }),
   };
-  if (taught) report.system = [...report.system, taught];
   // The cards the creatures left (cards.js), each at its level now; none
   // after a faint (faintForfeit).
   const cardsWon = collection ? (hunt.cards ?? []) : [];
@@ -1834,7 +1911,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     ...featGains(db, row.id, huntFeats(hunt, progress.kills, progress.minutes)),
     // Bag items the scrapper bought: paid for above, while they were still there.
     ...(soldStored.length > 0
-      ? [db.prepare(`DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (${soldStored.map(() => '?').join(', ')})`).bind(row.id, ...soldStored)]
+      ? [db.prepare('DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (SELECT value FROM json_each(?))').bind(row.id, JSON.stringify(soldStored))]
       : []),
     // The exploration's items after it: the database may give a new item
     // the id of an item gone from the bag meanwhile, which the scrapper's

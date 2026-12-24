@@ -13,6 +13,9 @@
     "herbs": {
       "name": "Herbs"
     },
+    "pantry": {
+      "name": "Pantry"
+    },
     "materials": {
       "name": "Materials"
     },
@@ -134,14 +137,32 @@
     "potionHerbs": [
       "Ingredients: {herbs}."
     ],
-    "potionTaught": [
-      "Rare recipe: the herbalist Jagna shares it at standing {standing} with her or with the Brotherhood of Herbalists."
-    ],
     "herbGather": [
       "Herbalism: from level {level}, in the Grove."
     ],
     "herbEvent": [
       "An event on an exploration sometimes gives it too."
+    ],
+    "pantryFish": [
+      "Fish"
+    ],
+    "pantryCrops": [
+      "Crops"
+    ],
+    "pantryDishes": [
+      "Dishes"
+    ],
+    "fishCatch": [
+      "Fishing: from level {level}, in the Pond."
+    ],
+    "cropGrow": [
+      "Farming: from level {level}, in the Field."
+    ],
+    "dishRecipe": [
+      "Cooking: recipe from level {level}."
+    ],
+    "dishBonus": [
+      "A meal for an exploration: {bonus}."
     ],
     "materialSource": [
       "Beaten creatures leave it: the rarer the creature and the higher its level, the rarer the material."
@@ -169,6 +190,9 @@
     ],
     "mineralOre": [
       "For setting jewellery of rarity: {rarities}."
+    ],
+    "mineralGemSet": [
+      "Set in an item, it raises all its values by {percent}%. You cannot make jewellery from it."
     ]
   }
 }

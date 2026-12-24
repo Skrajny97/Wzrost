@@ -53,6 +53,11 @@
       "hash": "#/postac"
     },
     {
+      "id": "stats",
+      "label": "Przejdź do Statystyk",
+      "hash": "#/postac/statystyki"
+    },
+    {
       "id": "skills",
       "label": "Przejdź do Umiejętności",
       "hash": "#/postac/umiejetnosci"
@@ -111,6 +116,11 @@
       "id": "tutorials",
       "label": "Przejdź do Samouczków",
       "hash": "#/samouczki"
+    },
+    {
+      "id": "news",
+      "label": "Przejdź do „Co nowego?”",
+      "hash": "#/co-nowego"
     }
   ],
   "entries": [
@@ -119,7 +129,7 @@
       "topic": "start",
       "screen": "combat",
       "question": "Czy wyprawa trwa dalej, gdy zamknę grę?",
-      "answer": "Tak. Wyprawa, odpoczynek, praca w profesji i budowa w Obozie idą dalej, nawet gdy telefon jest wyłączony. Raport z wyprawy poczeka, aż wrócisz do gry."
+      "answer": "Tak. Wyprawa, odpoczynek, praca w profesji i budowa w Obozie idą dalej, nawet gdy telefon jest wyłączony. W Profesjach rusza też następne zlecenie z kolejki. Raport z wyprawy poczeka, aż wrócisz do gry."
     },
     {
       "id": "time-points",
@@ -128,10 +138,31 @@
       "answer": "Jeden Punkt Czasu skraca o minutę wyprawę, odpoczynek, pracę w profesji albo budowę w Obozie. Użyjesz ich przyciskiem „Przewiń”.\nPunkty Czasu dostajesz:\n- co 30 minut jeden, także gdy nie grasz,\n- za każdą minutę w grze jeden, do 60 dziennie,\n- za nowe poziomy postaci i klasy,\n- za skrzynie zadań od narratora.\nPustelnik w Osadzie sprzeda Ci do 30 dziennie za złoto. Swój stan zobaczysz, gdy stukniesz złoto w górnym pasku."
     },
     {
+      "id": "threat",
+      "topic": "start",
+      "screen": "combat",
+      "question": "Co oznacza procent przy zagrożeniu?",
+      "answer": "To szansa porażki na wyprawie, na której trafisz na elitę albo czempiona tego miejsca. Liczy się ten z nich, który jest dla Ciebie groźniejszy.\nNiskie zagrożenie to mniej niż 5%, umiarkowane do 20%, wysokie do 50%, a bardzo wysokie jeszcze więcej.\nNa większości wypraw nie spotkasz żadnego z nich, więc przegrywasz rzadziej, niż mówi ta liczba. Gdy w Opcjach wybierzesz „Unikaj”, procent mówi o wyprawie bez elit i czempionów i jest dużo niższy.\nGdy masz list gończy na to miejsce, liczymy też poszukiwanego. „Unikaj” go nie omija."
+    },
+    {
+      "id": "place-levels",
+      "topic": "start",
+      "screen": "combat",
+      "question": "Dlaczego ta sama wyprawa nie robi się łatwiejsza, gdy awansuję?",
+      "answer": "Dopóki Twój poziom mieści się w poziomach miejsca, stwory rosną razem z Tobą. Gdy je przekroczysz, przestają rosnąć i wyprawa robi się dużo łatwiejsza.\nPoziomy miejsca stoją przy jego nazwie, np. „poz. 21–25”."
+    },
+    {
       "id": "defeat",
       "topic": "start",
       "question": "Co tracę po porażce na wyprawie?",
       "answer": "Przepada wszystko z tej wyprawy: łupy, złoto i XP. Postać traci też część XP ze swojego obecnego poziomu: najwyżej połowę tego, ile trzeba na następny poziom, a od 250. poziomu najwyżej ćwierć.\nPoziom nigdy nie spada, a Twój ekwipunek, złoto i rzeczy z plecaka zostają. Przed kolejną wyprawą odpocznij, bo postać wraca z małą ilością HP."
+    },
+    {
+      "id": "work-queue",
+      "topic": "start",
+      "screen": "professions",
+      "question": "Jak ustawić kilka prac w Profesjach jedna po drugiej?",
+      "answer": "W zakładce Profesje stuknij postać albo Awatara, a potem „Dodaj zlecenie”. Gdy praca się skończy, następna ruszy sama, także gdy nie grasz.\n- Postać i każdy Awatar mają osobną kolejkę. Mieszczą się w niej 3 zlecenia, licząc to, które trwa, i gotowe, które czekają na odbiór. Za Punkty Systemu powiększysz ją do 5, a potem do 8.\n- Kolejkę ustawisz najwyżej na 15 godzin naprzód, z pracą, która trwa. Przy 5 zleceniach na 18 godzin, a przy 8 na 24.\n- Składniki schodzą od razu. Gdy usuniesz czekające zlecenie z kolejki, wszystko wróci do postaci.\n- Gdy przerwiesz pracę postaci, jej kolejka stanie i poczeka, aż ją wznowisz. Możesz wtedy iść na wyprawę.\n- To, co gotowe, odbierzesz naraz, z jedną minigrą."
     },
     {
       "id": "evolution",
@@ -146,6 +177,37 @@
       "screen": "hermit",
       "question": "Czy mogę zmienić wybraną ewolucję?",
       "answer": "Tak, u Pustelnika w Osadzie. Pierwsza zmiana jest za darmo, a każda następna kosztuje złoto. Umiejętności nowej ewolucji zaczynasz od zera, a punkty ze starych wracają do rozdania."
+    },
+    {
+      "id": "stat-points",
+      "topic": "character",
+      "screen": "stats",
+      "switch": "stats",
+      "question": "Skąd mam punkty statystyk i jak je rozdać?",
+      "answer": "Poziom klasy daje Ci dwie główne statystyki Twojej klasy. Poziom postaci daje Ci 14 punktów, które rozdajesz według uznania. Zrobisz to w Postaci, w zakładce Statystyki:\n- „Rozdaj według klasy” rozda je od razu tak, jak podpowiada gra.\n- „Rozdaj suwakami” pozwoli Ci wybrać, w co i ile. Zielony znak przy suwaku to podpowiedź.\n- „Rozdawaj punkty automatycznie” zrobi to samo po każdym poziomie.\nKażda statystyka daje coś każdej klasie, ale najwięcej dają główna statystyka Twojej klasy i Witalność. Dotknij statystyki, a zobaczysz, co i ile Ci daje."
+    },
+    {
+      "id": "blow-from",
+      "topic": "character",
+      "screen": "stats",
+      "switch": "stats",
+      "question": "Co daje mocniejszy cios: broń czy statystyka?",
+      "answer": "Jedno i drugie. Na początku gry więcej daje broń, a z każdym poziomem coraz więcej statystyka, którą ta broń bije. Od 50. poziomu postaci zależy od niej około dwie trzecie ciosu, więc nowa broń podniesie obrażenia, ale punkty w głównej statystyce dadzą więcej.\n- Mieczem i toporem bijesz Siłą, sztyletem i łukiem Zręcznością, a kosturem i kropidłem Intelektem.\n- Niektóre ewolucje biją swoją bronią inną statystyką. Powie Ci o tym jej opis w Statystykach.\n- Ta sama główna statystyka najmocniej wzmacnia też umiejętności. Siła dodaje trochę do zwykłych ciosów także tym klasom, które nią nie biją, a Intelekt trochę do ich umiejętności.\n- Magowi i Klerykowi mocniejsze ciosy daje też Mądrość, a każdej klasie Percepcja: szansę na trafienie krytyczne."
+    },
+    {
+      "id": "stat-reset",
+      "topic": "character",
+      "screen": "stats",
+      "switch": "stats",
+      "question": "Czy mogę zmienić rozdane punkty?",
+      "answer": "Tak, przyciskiem „Wyzeruj punkty” w Statystykach. Do 20. poziomu postaci jest za darmo, a potem zużywa Zwój Niepamięci. Zwój dostajesz od Systemu za każdą ewolucję, a kolejny sprzeda Ci Pustelnik w Osadzie."
+    },
+    {
+      "id": "stat-anew",
+      "topic": "character",
+      "switch": "stats",
+      "question": "Dlaczego gra prosi mnie o rozdanie punktów na nowo?",
+      "answer": "Statystyki działają teraz inaczej: klasa daje tylko dwie główne, a o reszcie decydujesz Ty. Dlatego każda postać rozdaje wszystkie swoje punkty jeszcze raz. Nic nie przepada: kto miałby teraz mniej punktów niż przedtem, dostał różnicę.\n- Reszta gry poczeka, aż rozdasz wszystkie punkty.\n- Wyprawa, która trwa, skończy się po staremu. Gra zapyta o punkty dopiero po niej.\n- Nie wiesz, co wybrać? „Rozdaj według klasy” zrobi to za Ciebie, a punkty możesz potem zmienić.\nPrzez dwa tygodnie od zmiany Zaklinaczka za darmo zmieni afiksy statystyk spoza Twojej klasy, każdy raz."
     },
     {
       "id": "skin",
@@ -166,21 +228,49 @@
       "topic": "items",
       "screen": "market",
       "question": "Jak sprzedać coś innym graczom?",
-      "answer": "Na Targowisku w Osadzie, od 20. poziomu postaci. Wystawisz tam przedmioty, zioła, mikstury, materiały i karty. Oferta czeka do 24 godzin, a naraz możesz mieć 5 ofert. Gdy coś się sprzeda, Targowisko bierze 1% ceny. Czego nikt nie kupi, wraca do Ciebie."
+      "answer": "Na Targowisku w Osadzie, od 20. poziomu postaci. Stuknij „Sprzedaję” i wybierz z plecaka przedmiot, zioła, mikstury, materiały albo kartę. Zobaczysz, za ile zwykle sprzedają to inni gracze.\nUstawiasz stałą cenę albo licytację. Więcej sztuk naraz, np. 500 ziół, sprzedasz też na sztuki: każdy kupi wtedy tyle, ile potrzebuje.\nOferta czeka do 24 godzin, a naraz możesz mieć 5 ofert. Gdy coś się sprzeda, Targowisko bierze 1% ceny, a złoto odbierzesz w „Moje oferty”. Tam wraca też to, czego nikt nie kupi."
+    },
+    {
+      "id": "chest-at-hand",
+      "topic": "items",
+      "screen": "professions",
+      "question": "Czy muszę wyjmować materiały ze Skrzyni Konta, żeby ich użyć?",
+      "answer": "Nie. Od 20. poziomu postać sama sięga po to, co leży w Skrzyni Konta, gdy zabraknie jej własnych zapasów. Działa to tak samo dla każdej postaci na Twoim koncie:\n- w Alchemii, Gotowaniu, Rzemiośle i Jubilerstwie, także przy przemianie kamieni i wymianie części,\n- na Kowadle, u kowala, u Zaklinaczki i przy przeszywaniu u Wszebora,\n- przy budowach w Obozie i wymianie zasobów na Stole rozbiórki.\nNajpierw idą zapasy postaci, a dopiero potem te ze skrzyni. Gdy przerwiesz pracę albo usuniesz ją z kolejki, składniki wracają do postaci, która ją zaczęła.\nSprzedaż, handel z graczami, datki dla Gildii i prezenty biorą tylko to, co postać ma przy sobie. Przy zleceniach w Osadzie i Prośbach Gildii gra najpierw zapyta, czy sięgnąć do skrzyni."
+    },
+    {
+      "id": "gem-levels",
+      "topic": "items",
+      "screen": "professions",
+      "question": "Od jakiego poziomu oprawię Szmaragd, Szafir, Rubin i Diament?",
+      "answer": "Od tych samych poziomów, na których Rzemiosło robi przedmioty takiej rzadkości:\n- Szmaragd od 30. poziomu,\n- Szafir od 50. poziomu,\n- Rubin od 80. poziomu,\n- Diament od 120. poziomu.\nPoziom Górnictwa decyduje, czy znajdziesz kamień, a poziom Jubilerstwa, czy go oprawisz i zrobisz z niego biżuterię. Kamień, który już masz, zostaje Twój. Możesz go zachować, sprzedać albo podarować.\nJeszcze mocniejsze są Kamień Peruna, od 140. poziomu, i Kamień Wyraju, od 170. poziomu. Oprawisz je w przedmioty, ale biżuterii z nich nie zrobisz."
+    },
+    {
+      "id": "ordered-rarity",
+      "topic": "items",
+      "screen": "professions",
+      "question": "Czy z Rzemiosła albo Jubilerstwa może wyjść niższa rzadkość, niż zamówię?",
+      "answer": "Nie. Dostajesz rzadkość, którą wybierzesz, a czasem lepszą.\nW Jubilerstwie o rzadkości decyduje kamień:\n- Kwarc: pospolita,\n- Agat: rzadka,\n- Ametyst: unikalna,\n- Szmaragd: epicka,\n- Szafir: legendarna,\n- Rubin: mityczna,\n- Diament: boska."
+    },
+    {
+      "id": "taken-apart",
+      "topic": "items",
+      "screen": "camp",
+      "question": "Co dostanę, gdy rozbiorę przedmiot?",
+      "answer": "Rozebrany przedmiot daje części swojej rzadkości: legendarny daje legendarne.\n- Znaleziony przedmiot daje tym więcej części, im wyższy ma poziom i ulepszenie.\n- Przedmiot z Warsztatu oddaje połowę części, które na niego poszły.\n- Gdy łut szczęścia albo kowal podniósł jego rzadkość, dostaniesz 1 część za każde 8, które na niego poszły. Mały przedmiot może wtedy oddać zwykłe części.\n- Biżuteria daje też kruszec, a na kamień jej rzadkości masz 50% szans. Zrobiona w Szlifierni daje tylko 1 część."
     },
     {
       "id": "arena",
       "topic": "players",
       "screen": "arena",
       "question": "Jak działa Arena?",
-      "answer": "Arena jest w Osadzie, od 25. poziomu postaci. Masz 5 walk dziennie. Wybierasz jednego z trzech rywali i walka toczy się od razu, bo postać rywala broni się sama. Twoja też się broni, gdy ktoś ją wyzwie.\nWalczysz swoim ekwipunkiem i umiejętnościami, bez towarzyszy i mikstur. Z towarzyszami staniesz do walki na Arenie drużynowej.\nW poniedziałek o północy zamyka się tabela tygodnia i możesz odebrać nagrodę za swoje miejsce."
+      "answer": "Arena jest w Osadzie, od 25. poziomu postaci. Masz 5 walk dziennie. Wybierasz jednego z trzech rywali i walka toczy się od razu, bo postać rywala broni się sama. Twoja też się broni, gdy ktoś ją wyzwie.\nWalczysz swoim ekwipunkiem i umiejętnościami, bez towarzyszy i mikstur. Z towarzyszami staniesz do walki na Arenie drużynowej.\nPojedynki, drużyny i karty mają swoje tabele tygodnia, a każda dzieli się na ligi według poziomu postaci. W poniedziałek o północy tabele się zamykają i możesz odebrać nagrodę za miejsce w swojej lidze."
     },
     {
       "id": "guild",
       "topic": "players",
       "screen": "guild",
       "question": "Jak dołączyć do gildii albo założyć własną?",
-      "answer": "Do gildii zaprasza jej lider albo zastępca. Napisz na czacie, że szukasz gildii, a zaproszenie znajdziesz w Społeczności, w części Gildia.\nWłasną gildię założysz od 30. poziomu postaci, za 1000 złota."
+      "answer": "Zajrzyj do Społeczności, do części Gildia: stoją tam gildie, które szukają ludzi. Stuknij „Zgłoś się”, a jeśli chcesz, dopisz kilka słów od siebie. Odpowie lider albo zastępca. Naraz możesz mieć 3 zgłoszenia, a każde czeka 7 dni. Zgłosisz się też z karty gildii w Rankingu.\nLider albo zastępca może Cię też zaprosić. Zaproszenie znajdziesz w tym samym miejscu.\nWłasną gildię założysz od 30. poziomu postaci, za 1000 złota."
     },
     {
       "id": "party",
@@ -200,7 +290,14 @@
       "topic": "account",
       "screen": "shop",
       "question": "Skąd się biorą Punkty Systemu i na co je wydać?",
-      "answer": "Dostajesz je za skrzynie zadań od narratora: 5 za dzienną, 30 za tygodniową i 100 za miesięczną. Dają je też osiągnięcia, nagrody Areny i siódmy dzień gry z rzędu. W aplikacji ze Sklepu Play możesz je również kupić.\nWydasz je w Sklepie Systemu: na ozdoby, które zmieniają tylko wygląd, i na dodatkowe miejsce w plecaku, w Skrzyni Konta i w kolejce budowy."
+      "answer": "Dostajesz je za skrzynie zadań od narratora: 5 za dzienną, 30 za tygodniową i 100 za miesięczną. Dają je też osiągnięcia, nagrody Areny i siódmy dzień gry z rzędu. W aplikacji ze Sklepu Play możesz je również kupić.\nWydasz je w Sklepie Systemu: na ozdoby, które zmieniają tylko wygląd, i na dodatkowe miejsce w plecaku, w Skrzyni Konta i w kolejce budowy. W Profesjach powiększysz za nie kolejkę zleceń."
+    },
+    {
+      "id": "rate-changes",
+      "topic": "other",
+      "screen": "news",
+      "question": "Gdzie napisać, co myślę o zmianach w grze?",
+      "answer": "W „Co nowego?”: stuknij zwój w górnym pasku albo ikonę zwoju przy tytule Czatu. Większe zmiany ocenisz tam łapką w górę albo w dół, a gdy otworzysz zmianę, zostawisz też komentarz. Potrzebujesz 5. poziomu postaci.\nWynik zobaczysz po oddaniu głosu, a głos możesz zmienić. Gdy coś nie działa, użyj „Zgłoś błąd” w Ustawieniach."
     }
   ]
 }

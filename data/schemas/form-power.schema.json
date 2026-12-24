@@ -1,0 +1,47 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Siła klas i form dla Mocy",
+  "description": "Ile razy silniejszą czynią postać umiejętności jej klasy przed ewolucją albo umiejętności i cecha jej formy, niż mówią same liczby postaci. Zapisuje je node tools/form-power.mjs --write.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "measured",
+    "plain",
+    "classes",
+    "forms"
+  ],
+  "properties": {
+    "$comment": {
+      "type": "string"
+    },
+    "measured": {
+      "type": "string",
+      "description": "Znak liczb gry, na których to zmierzono (balanceMark w tools/form-power.mjs): gdy balans się zmieni, test każe zmierzyć od nowa.",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "plain": {
+      "type": "number",
+      "description": "Część ciosów postaci zadanych bez umiejętności, średnia z form (pojedynki): tyle waży w Mocy siła zwykłych ciosów, resztę siła umiejętności.",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 1
+    },
+    "classes": {
+      "type": "object",
+      "description": "Klasa (classes.json) i jej liczba przed pierwszą ewolucją: 1,2 to postać o jedną piątą silniejsza od takiej samej bez umiejętności.",
+      "additionalProperties": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 50
+      }
+    },
+    "forms": {
+      "type": "object",
+      "description": "Forma (evolutions.json) i jej liczba, tą samą miarą co liczba klasy: 1,5 to postać o połowę silniejsza od takiej samej bez umiejętności i bez cechy.",
+      "additionalProperties": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 50
+      }
+    }
+  }
+}

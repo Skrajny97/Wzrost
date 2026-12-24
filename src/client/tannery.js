@@ -12,6 +12,7 @@
 // by rarity of #262. The Osada's place screen keeps the open tab as it
 // redraws.
 
+import { haveText, inChest, withChest } from './chest-goods.js';
 import { h, icon } from './dom.js';
 import { formatDecimal, formatNumber, saleGold, tradePace } from './format.js';
 import { t } from './i18n.js';
@@ -213,12 +214,17 @@ export function stackName(good) {
 // for a piece, and the day's trade it counts for. `open` opens a stack's sheet (stitchSheet on the Osada's
 // screen).
 function stitching(view, open) {
-  const { goods } = view.stitch;
+  // With the rarities the Skrzynia Konta alone holds, which he re-stitches
+  // too (chest-goods.js), in the order of their rarities.
+  const order = view.stitch.others ? [...view.stitch.goods, ...view.stitch.others.filter((good) => inChest('material', good.key) > 0)] : view.stitch.goods;
+  const rank = (good) => state.content.rarities.findIndex((one) => one.id === good.rarity);
+  const goods = [...order].sort((a, b) => rank(a) - rank(b));
   const row = (good) =>
     h(
       'li',
       { class: 'settlement-good' },
-      stackName(good),
+      stackName({ ...good, count: good.count + inChest('material', good.key) }),
+      inChest('material', good.key) > 0 && h('p', { class: 'muted', text: t('Masz: {have}', { have: haveText(good.count + inChest('material', good.key), inChest('material', good.key)) }) }),
       good.gold === undefined
         ? h('p', { class: 'muted', text: t('Wyżej tej rzadkości już nie ma.') })
         : [
@@ -262,6 +268,6 @@ export function tanneryCard(view, { tab, pick, apply, stitch }) {
       ),
     ),
   );
-  const open = { buy: () => shop(view, apply), sell: () => sale(view, apply), stitch: () => stitching(view, stitch) };
+  const open = { buy: () => shop(view, apply), sell: () => sale(view, apply), stitch: () => withChest(['material'], () => stitching(view, stitch)) };
   return h('div', { class: 'stack' }, tabs, (open[tab] ?? open.buy)());
 }
