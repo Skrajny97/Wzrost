@@ -54,7 +54,7 @@ import {
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { cardGains, guildCard } from './cards.js';
 import { guildDenOn, guildGateOn } from './features.js';
-import { denChests, denView, openBeastChest } from './guild-beast.js';
+import { denView, openBeastChest, readDen } from './guild-beast.js';
 import { chronicle } from './guild-chronicle.js';
 import { attackGate, gateChests, gateContribution, gateTargets, gateView, makeGateWeek } from './guild-gate.js';
 import { boostsText, strikeAsked, strikePlan, strikeView, undercutsOn } from './guild-strike.js';
@@ -337,14 +337,15 @@ const chestView = (chest) => ({
 // Brama's bosses, that instead (`gate`; gateView, guild-gate.js).
 export async function expeditionView(db, row, guild, now) {
   const week = guild ? await weekOf(db, guild, now) : null;
-  const chests = (await chestsOf(db, row, now)).map(chestView);
-  if (week ? week.gate : guildGateOn()) {
+  const bosses = Boolean(week ? week.gate : guildGateOn());
+  // In the Leże the Skrzynie Bestii beside the bosses' (GUILD_DEN; denView).
+  const [found, den] = await Promise.all([chestsOf(db, row, now), bosses && guildDenOn() ? readDen(db, { row, guild, now }) : null]);
+  const chests = found.map(chestView);
+  if (bosses) {
     const view = await gateView(db, { row, guild, route: week?.gate, chests, now });
-    if (!guildDenOn()) return view;
-    // The Skrzynie Bestii beside the bosses' (GUILD_DEN; denView).
-    const own = await denChests(db, row, now);
+    if (!den) return view;
     const beaten = view.gate.bosses.filter((boss) => !boss.weekly && boss.state === 'fallen').length;
-    return { ...view, chests: [...view.chests, ...own], den: guild ? await denView(db, { row, beaten, chests: own, now }) : null };
+    return { ...view, chests: [...view.chests, ...den.chests], den: guild ? denView({ ...den, beaten, now }) : null };
   }
   if (!guild) return { expedition: null, chests, texts: tabTexts() };
   return routeView(db, row, guild, chests, now, week.found);
