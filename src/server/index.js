@@ -69,6 +69,7 @@ import { authorGuilds, authorNames, giveName, orderNames, withdrawName } from '.
 import { getGuildHeroes } from './guild-heroes.js';
 import { getGuildLands } from './guild-lands.js';
 import { buyFromGuildStall, getGuildStall } from './guild-stall.js';
+import { buyRiftGood, claimInvasion, getInvasionFight, getInvasions, invade, setRift, settleInvasions } from './invasions.js';
 import { attackConquest, challengeConquest, claimConquestChest, getConquest, settleConquest } from './conquest.js';
 import { changeVote, claimMapChest, getFiveTrip, getGuildMap, leaveSeat, settleMaps, sitDown } from './guild-map.js';
 import { getGuildRanking } from './guild-members.js';
@@ -396,6 +397,13 @@ const routes = [
   ['POST', '/api/hunts/cancel', cancelHunt],
   ['POST', '/api/hunts/claim', claimHunt],
   ['POST', '/api/hunts/quick', quickHunt],
+  // Najazdy (invasions.js), only where INVASIONS is on.
+  ['GET', '/api/invasions', getInvasions],
+  ['POST', '/api/invasions/gate', setRift],
+  ['POST', '/api/invasions/attack', invade],
+  ['POST', '/api/invasions/claim', claimInvasion],
+  ['POST', '/api/invasions/buy', buyRiftGood],
+  ['GET', '/api/invasions/fights/:id', getInvasionFight],
   // A Kultywacja (cultivation.js, 1230 A): claimed and called back as an
   // exploration, through /api/hunts/claim and /api/hunts/cancel.
   ['POST', '/api/cultivation', startCultivation],
@@ -916,6 +924,9 @@ export default {
       // The queues of orders in the Profesje whose work ended with nobody in
       // the game (work-orders.js), before the notices of what ended.
       () => advanceWorks(env.DB, controller.scheduledTime),
+      // The last fights of the invaded explorations that ended (invasions.js),
+      // before the notices of them, where INVASIONS is on.
+      () => settleInvasions(env.DB, controller.scheduledTime),
       () => sendNotifications(env, controller.scheduledTime),
       // A code's rewards moved by the author's word (gift-codes.js).
       () => moveGiftRewards(env, controller.scheduledTime),

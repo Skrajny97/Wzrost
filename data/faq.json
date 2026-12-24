@@ -98,6 +98,12 @@
       "hash": "#/osada/arena"
     },
     {
+      "id": "invasions",
+      "switch": "invasions",
+      "label": "Przejdź do Najazdów",
+      "hash": "#/najazdy"
+    },
+    {
       "id": "guild",
       "label": "Przejdź do Gildii",
       "hash": "#/spolecznosc/guilds"
@@ -308,6 +314,22 @@
       "screen": "party",
       "question": "Jak grać razem ze znajomymi?",
       "answer": "Załóż Przymierze w Społeczności, od 10. poziomu postaci. Zmieszczą się w nim 3 osoby.\nNie musicie grać o tej samej porze. Wyrusz na wyprawę „Z przymierzem”, a System przywoła echa sprzymierzeńców, które walczą obok Ciebie. Każdy ma własne łupy. Poziomy klas mogą się różnić najwyżej o 30, a powyżej 100. poziomu klasy o 50."
+    },
+    {
+      "id": "invasions",
+      "topic": "players",
+      "screen": "invasions",
+      "switch": "invasions",
+      "question": "Jak działają Najazdy?",
+      "answer": "Najazdy są w Walce, od 25. poziomu postaci. Gdy otworzysz Szczelinę, możesz zakłócać wyprawy innych graczy, a oni mogą zakłócać Twoje. Pierwszy wybór jest za darmo, a późniejsza zmiana kosztuje 100 Punktów Systemu.\nNajeźdźca to ostatnia walka zakłóconej wyprawy. Toczy się sama, więc nikt nie musi na nią czekać. Zwycięzca dostaje Odłamki Szczeliny i Honor.\n- Dziennie masz 3 Najazdy, a Twoje wyprawy można zakłócić najwyżej 3 razy.\n- Za Odłamki Szczeliny weźmiesz rzeczy, których nie ma nigdzie indziej: tytuły, ramkę portretu, aurę i wierzchowca."
+    },
+    {
+      "id": "invaded",
+      "topic": "players",
+      "screen": "invasions",
+      "switch": "invasions",
+      "question": "Co tracę, gdy ktoś zakłóci moją wyprawę?",
+      "answer": "Jeśli pokonasz Najeźdźcę, nic nie tracisz, a do tego dostajesz Skrzynię Szczeliny. Jeśli przegrasz, Najeźdźca zabiera 10% złota i materiałów z tej jednej wyprawy. Doświadczenie, przedmioty i reszta łupów zostają.\n- Obok Ciebie walczą ci, z którymi idziesz: towarzysze albo echa Przymierza.\n- Silniejszy Najeźdźca traci w tej walce część HP i siły ciosów. To Kara Najeźdźcy.\n- Po przegranej masz 48 godzin na rewanż.\nJeśli nie chcesz takich walk, zostaw Szczelinę zamkniętą."
     },
     {
       "id": "device",

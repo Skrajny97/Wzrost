@@ -11,7 +11,7 @@ import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiar
 import { withDenWords, withGateWords, withMapWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { guildDenOn, guildGateOn, guildMapOn } from './features.js';
-import { conquestBarsOn, exploreCompactOn, newYearOn } from './features.js';
+import { conquestBarsOn, exploreCompactOn, invasionsOn, newYearOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import { iosApp, lineHere, noticeForIos, parlourClosed } from './platform.js';
@@ -64,6 +64,7 @@ import fame from '../../data/fame.json' with { type: 'json' };
 import orbs from '../../data/orbs.json' with { type: 'json' };
 import worldBosses from '../../data/world-bosses.json' with { type: 'json' };
 import daySigns from '../../data/day-signs.json' with { type: 'json' };
+import invasions from '../../data/invasions.json' with { type: 'json' };
 import trophies from '../../data/trophies.json' with { type: 'json' };
 import names from '../../data/names.json' with { type: 'json' };
 import statPoints from '../../data/stat-points.json' with { type: 'json' };
@@ -119,6 +120,7 @@ import enBrotherhoodWords from '../../data/en/brotherhood-words.json' with { typ
 import enOrbs from '../../data/en/orbs.json' with { type: 'json' };
 import enWorldBosses from '../../data/en/world-bosses.json' with { type: 'json' };
 import enDaySigns from '../../data/en/day-signs.json' with { type: 'json' };
+import enInvasions from '../../data/en/invasions.json' with { type: 'json' };
 import enTrophies from '../../data/en/trophies.json' with { type: 'json' };
 import enNames from '../../data/en/names.json' with { type: 'json' };
 import enStatPoints from '../../data/en/stat-points.json' with { type: 'json' };
@@ -174,6 +176,7 @@ const polishData = {
   orbs,
   'world-bosses': worldBosses,
   'day-signs': daySigns,
+  invasions,
   trophies,
   names,
   'stat-points': statPoints,
@@ -233,6 +236,7 @@ export const OVERLAYS = {
     orbs: enOrbs,
     'world-bosses': enWorldBosses,
     'day-signs': enDaySigns,
+    invasions: enInvasions,
     trophies: enTrophies,
     names: enNames,
     'stat-points': enStatPoints,
@@ -358,11 +362,12 @@ function prepare(built, lang) {
 
   // What has a switch of its own (`switch` of a cosmetic and of an
   // achievement: "newyear" for the Niebo życzeń, NEWYEAR, and "guildMap" for
-  // the gifts of the Mapa za Bramą, GUILD_MAP) is not in the Sklep Systemu,
+  // the gifts of the Mapa za Bramą, GUILD_MAP, and "invasions" for the
+  // rewards of the Najazdy, INVASIONS) is not in the Sklep Systemu,
   // on the page nor among the Osiągnięcia while its switch is off, also on
   // the days of its sale. `cosmeticsById` keeps them all, for a character
   // that owns one.
-  const switches = { newyear: newYearOn, guildMap: guildMapOn };
+  const switches = { newyear: newYearOn, guildMap: guildMapOn, invasions: invasionsOn };
   const shownNow = (one) => !one.switch || switches[one.switch]();
   const without = (all, filter) => {
     const kept = new WeakMap();
@@ -599,6 +604,9 @@ export function publicContent() {
     // explore-compact.js), where EXPLORE_COMPACT is on (features.js). False
     // where it is off: the long screens of before 0.8.46.
     exploreCompact: exploreCompactOn(),
+    // Whether the Walka has its Najazdy (src/client/invasions.js), where
+    // INVASIONS is on (features.js); their words come with the module.
+    invasions: invasionsOn() && Boolean(game.invasions),
     // The words of "Poproś gildię", shown where pieces are missing, before
     // the Prośby Gildii answer (src/client/guild-requests.js).
     guildAsk: game.guilds.requests.texts.ask,

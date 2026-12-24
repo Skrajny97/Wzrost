@@ -39,9 +39,10 @@ test('the Smok flies in the very pictures the author accepted (3145)', async () 
 const WALKS = {
   turon: 'cff27dd6ecda3ea97764984b729494404fbaabd030985dc7ccf2d6bbcb8f34f5',
   bies: '740d49900dcadfb7e89b488c003cfef072f42158296571c0e1dee56c30c4d6c5',
+  rift: 'fcaded2669e1b4ad2559ae110d41adf0596b67125357ad5e66748b9778ba6378',
 };
 
-test('the Turoń and the Bies walk without a stop: no picture twice in a row, none cut off, the feet on the road', async () => {
+test('the Turoń, the Bies and the Rumak ze Szczeliny walk without a stop: no picture twice in a row, none cut off, the feet on the road', async () => {
   for (const id of Object.keys(WALKS)) {
     const mount = mounts[id];
     const sheets = await Promise.all(mount.layers.map(({ file }) => sheet(file)));

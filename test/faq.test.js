@@ -10,6 +10,7 @@ import balance from '../data/balance.json' with { type: 'json' };
 import enFaq from '../data/en/faq.json' with { type: 'json' };
 import faq from '../data/faq.json' with { type: 'json' };
 import guilds from '../data/guilds.json' with { type: 'json' };
+import invasions from '../data/invasions.json' with { type: 'json' };
 import professions from '../data/professions.json' with { type: 'json' };
 import quests from '../data/quests.json' with { type: 'json' };
 import settlement from '../data/settlement.json' with { type: 'json' };
@@ -265,7 +266,11 @@ describe('the numbers in the starting answers', () => {
     party: [level('party'), parties.size, parties.classSpread, parties.highClassSpread.above, parties.highClassSpread.spread],
     'system-points': chests,
     'work-queue': [professions.orders.places, ...professions.orders.spaces.map((one) => one.places), professions.orders.hours],
+    // Those of the parts still switched off too (`switch`).
+    invasions: [level('arena'), invasions.price, invasions.limits.made, invasions.limits.received],
+    invaded: [invasions.toll * 100, invasions.limits.revengeHours],
   };
+  const starter = (id) => faq.entries.find((entry) => entry.id === id);
   for (const [id, wanted] of Object.entries(numbers)) {
     test(id, () => {
       for (const answer of [starter(id).answer, enFaq.entries[id].answer]) {

@@ -592,12 +592,19 @@ def frames(rule, image):
     plan, draw = PLANS[rule['rig']]
     beast, stride, loop = Beast(image, plan), rule['stride'], rule['loop']
     drawn = [draw(beast, frame, stride, loop) for frame in range(loop)]
-    seen = np.any([picture != 0 for picture, _ in drawn], axis=0)
+    return sheets([picture for picture, _ in drawn], [(MARGIN[0] + x, MARGIN[1] + y) for _, (x, y) in drawn], stride)
+
+
+def sheets(drawn, seats, stride):
+    """A loop of pictures (packed) with the saddle's place in each, cut to the
+    mount: its frames, the saddle in each, and its layers."""
+    loop = len(drawn)
+    seen = np.any([picture != 0 for picture in drawn], axis=0)
     ys, xs = np.nonzero(seen)
     # As the horses, it stands three pixels over the lower edge.
     left, top, right, bottom = xs.min(), ys.min(), xs.max() + 1, ys.max() + 4
-    pictures = [picture[top:bottom, left:right] for picture, _ in drawn]
-    seats = [[int(MARGIN[0] + x - left), int(MARGIN[1] + y - top)] for _, (x, y) in drawn]
+    pictures = [picture[top:bottom, left:right] for picture in drawn]
+    seats = [[int(x - left), int(y - top)] for x, y in seats]
     # What a pixel shows at the same moment of every stride goes to the sheet of
     # one stride; what differs, to the sheets of the whole loop.
     again = [np.all([pictures[at] == pictures[frame] for at in range(frame, loop, stride)], axis=0) for frame in range(stride)]

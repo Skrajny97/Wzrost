@@ -332,6 +332,9 @@ test('every sprite on the list has its file at its size, and every class has its
       // (guild-gate.js).
       'gate-chest',
       'gate-nemesis-chest',
+      // The Odłamki Szczeliny and the Honor of Najazdy (invasions.js).
+      'rift-shard',
+      'rift-honor',
       'fir-branch',
       data('orbs').art,
       'rally-horn',
@@ -355,8 +358,11 @@ test('every sprite on the list has its file at its size, and every class has its
         ...data('cosmetics').items.filter((item) => item.kind === 'mountSkin').map((item) => item.art),
       ]),
     ],
-    // The Sklep Systemu's frames and backgrounds.
-    cosmetics: data('cosmetics').items.filter((item) => item.kind !== 'mountSkin').map((item) => item.art),
+    // The Sklep Systemu's frames and backgrounds, and what shines in the
+    // Ramka Szczeliny (cosmetics.js frameLayer).
+    cosmetics: data('cosmetics').items.filter((item) => item.kind !== 'mountSkin').flatMap((item) => (item.effect?.kind === 'rift' ? [item.art, `${item.art}-light`] : item.art)),
+    // The shards of the Aura Szczeliny (cosmetics.js riftRing).
+    auras: ['rift-shards'],
     // The winter camp's decorations from the calendar of Szczodre Gody (1044).
     winter: Object.values(data('winter').decorations).map((decoration) => decoration.art),
     // The camp's decorations sold for Punkty Systemu (#292).
@@ -378,6 +384,7 @@ test('every sprite on the list has its file at its size, and every class has its
     // (pvp-arena.js, #386).
     squares: [
       ...['explore', 'portals', 'towers', 'world-boss', 'cultivation'].filter((id) => id === 'explore' || data('unlocks').some((unlock) => unlock.id === id)).map((id) => `combat-${id}`),
+      ...(data('invasions').shop ? ['combat-invasions'] : []),
       ...['lottery', 'wheel', 'cards', 'bandit'].map((id) => `casino-${id}`),
       ...['play', 'packs', 'deck'].map((id) => `cards-${id}`),
       ...data('community').sections.map((section) => `community-${section.id}`),
@@ -391,6 +398,8 @@ test('every sprite on the list has its file at its size, and every class has its
       ...['growth', 'time', 'scroll', 'evolution', 'time-points', 'chamber'].map((id) => `hermit-${id}`),
     ],
     hermit: ['chamber-room'],
+    // The Szczelina of Najazdy (invasions.js).
+    invasions: ['rift'],
     // The Brama Wypraw's scene, lit and at dusk (guild-gate.js).
     gate: ['scene', 'dusk'],
     // The same of the Leże Bestii (GUILD_DEN).

@@ -37,6 +37,10 @@ export const state = {
   // the World Boss's answers, src/server/world-boss.js), for the dot of the
   // Postrach Krainy's tab in the Walka (combat-modes.js).
   worldBossChests: 0,
+  // How many results of the character's invasions it has not seen or claimed
+  // (invasions.js), or 'choice' before it has chosen whether its Szczelina is
+  // open, for the dot of their square in the Walka.
+  invasionNews: 0,
   // How many achievements reached wait for their rewards (GET
   // /api/character, the Osiągnięcia's answers and their check,
   // achievements.js), for the dot on Postać and on its "Osiągnięcia"
@@ -171,6 +175,7 @@ export async function call(method, path, body, { hold = false, early = null } = 
   if (data && Object.hasOwn(data, 'landBanners')) state.landBanners = data.landBanners ?? {};
   if (data && Object.hasOwn(data, 'daySigns')) state.daySigns = data.daySigns ?? null;
   if (data && Object.hasOwn(data, 'worldBossChests')) state.worldBossChests = data.worldBossChests ?? 0;
+  if (data && Object.hasOwn(data, 'invasionNews')) state.invasionNews = data.invasionNews ?? 0;
   // The achievements waiting, as the character: a read sent before an
   // action shown since (a claim) tells them as they were, so it is left,
   // and the dot never lights again for a reward just claimed.

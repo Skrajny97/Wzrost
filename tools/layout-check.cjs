@@ -56,7 +56,7 @@
 // long-named, and the creation of a new one.
 // Run against a dev server (npm run dev) from the repo folder whose local D1
 // the server uses, as tools/first-steps.cjs:
-//   NODE_PATH=$(npm root -g) node tools/layout-check.cjs http://localhost:8787 [folder for screenshots] [--lang pl|en] [--only <words>] [--simple] [--sizes 390,1366]
+//   NODE_PATH=$(npm root -g) node tools/layout-check.cjs http://localhost:8787 [folder for screenshots] [--lang pl|en] [--only <words>] [--simple] [--sizes 390,1366] [--screens '#/walka,#/najazdy'] [--view alternative]
 // Where BROTHERHOODS is on (npm run dev -- --var BROTHERHOODS:on) also the
 // Świat, the Teren Bractw grown to its full (tools/glade-scene.mjs) with its
 // windows, and its Łowisko.
@@ -64,7 +64,9 @@
 // (bractwa,swiat), and none of those before the game.
 // Exit code 1 when a screen has a problem; the "…" cuts never fail it.
 // --simple: the same screens in the simplified mode, its "Szczegóły" unfolded;
-// --sizes: only the screens of these widths.
+// --sizes: only the screens of these widths;
+// --screens: only these screens and those under them;
+// --view alternative: the Eksploracja in its long view (explore-compact.js).
 // --lang (Polish by default): the browser's language, so the accounts and
 // the page take it where the game offers English (src/client/i18n.js); the
 // names of tabs and sheets it looks for are then their English
@@ -84,7 +86,7 @@ const LANG = langAt >= 0 ? args.splice(langAt, 2)[1] : 'pl';
 if (!['pl', 'en'].includes(LANG)) throw new Error(`Nieznany język: ${LANG}. Wybierz pl albo en.`);
 const LOCALE = { pl: 'pl-PL', en: 'en-US' }[LANG];
 const onlyAt = args.indexOf('--only');
-const ONLY = onlyAt >= 0 ? args.splice(onlyAt, 2)[1] : null;
+const WORDS = onlyAt >= 0 ? args.splice(onlyAt, 2)[1].split(',') : null;
 const ENGLISH = LANG === 'en' ? JSON.parse(fs.readFileSync(path.join(__dirname, '../data/en/strings.json'), 'utf8')) : {};
 // A text of the page as it shows in the language checked.
 const said = (polish) => ENGLISH[polish] || polish;
@@ -95,6 +97,10 @@ const simpleAt = args.indexOf('--simple');
 const SIMPLE = simpleAt >= 0 && args.splice(simpleAt, 1).length > 0;
 const sizesAt = args.indexOf('--sizes');
 const WIDTHS = sizesAt >= 0 ? args.splice(sizesAt, 2)[1].split(',').map(Number) : null;
+const screensAt = args.indexOf('--screens');
+const ONLY = screensAt >= 0 ? args.splice(screensAt, 2)[1].split(',') : null;
+const viewAt = args.indexOf('--view');
+const VIEW = viewAt >= 0 ? args.splice(viewAt, 2)[1] : 'basic';
 const BASE = args[0] ?? 'http://localhost:8787';
 const OUT = args[1] ?? null;
 // The local D1 of the folder it runs from, as tools/first-steps.cjs.
@@ -1237,7 +1243,49 @@ async function main() {
   // defence at the Sala Narad (?siege=defend, 1388 C), with its "Jak to
   // działa?" open and the sheet of the guild's champions from "Ustaw
   // czempionów".
-  if ((await page.evaluate(() => fetch('/api/content').then((response) => response.json()))).guildBoard) {
+  const here = await page.evaluate(() => fetch('/api/content').then((response) => response.json()));
+  // Najazdy (where INVASIONS is on): the character with its Szczelina open and
+  // big numbers of Odłamki and Honor; within its reach the exploration of the
+  // Drużyna's member of the longest name, with two who went along; one
+  // invasion of its own won and waiting to be claimed and one defence lost,
+  // both with all that they bring or take. On the rewards' page the windows of
+  // the frame and of the steed, which walks in its own.
+  if (here.invasions) {
+    const looks = { classId: 'archer', appearance: 'female', skin: 'fair', evolution: null, outfit: null, form: null };
+    const party = [{ kind: 'companion', name: 'Dobrogniewa', classId: 'archer', appearance: 'female', form: null }, { kind: 'companion', name: 'Wszechsława', classId: 'mage', appearance: 'female', form: null }];
+    const toll = { gold: 987654, materials: { 'material:common': 123, 'material:rare': 45, 'material:unique': 6 } };
+    const of = (who) => `(SELECT id FROM characters WHERE name = '${who}')`;
+    const kept = ({ target, invader, winner, seed }) => `INSERT INTO invasions (target_id, seed, invader_id, day, created_at, ratio, invader, winner, settled_at, prize)
+      VALUES (${of(target)}, '${seed}', ${of(invader)}, '2026-01-01', 1, 1.2, '${JSON.stringify({ fighter: {}, look: looks, level: 147 })}', '${winner}', ${Date.now() - 3600000}, '${JSON.stringify({ honor: 24, shards: 24, toll })}')`;
+    sql(
+      [
+        ...[name, mates[0]].map((who) => `INSERT OR REPLACE INTO rifts (character_id, open, chosen_at, honor, shards) VALUES (${of(who)}, 1, 1, 98765, 98765)`),
+        `INSERT OR REPLACE INTO rift_trips (character_id, seed, level, power, party) VALUES (${of(mates[0])}, 'layout', 146, 1, '${JSON.stringify(party)}')`,
+        kept({ target: mates[1], invader: name, winner: 'invader', seed: 'layout-won' }),
+        kept({ target: name, invader: mates[1], winner: 'invader', seed: 'layout-lost' }),
+      ].join('; '),
+    );
+    // As strong as the character itself, found by trying: one too strong for
+    // it, or too weak, is not on its list.
+    const reached = () => page.evaluate((mate) => fetch('/api/invasions').then((response) => response.json()).then((data) => data.invasions.targets.some((one) => one.name === mate)), mates[0]);
+    for (let power = 500; power < 1e6 && !(await reached()); power *= 1.8) sql(`UPDATE rift_trips SET power = ${Math.round(power)} WHERE seed = 'layout'`);
+    SCREENS.splice(SCREENS.indexOf('#/postrach'), 0, '#/najazdy', '#/najazdy/nagrody');
+    TRANSLATED.add('#/najazdy').add('#/najazdy/nagrody');
+    const square = (id) => `[data-square="${id}"]`;
+    SHEETS['#/najazdy'] = [
+      { name: 'do odebrania', tap: '.rift-row--claim', ready: '.rift-spoils', words: true },
+      { name: 'wyprawa', anew: true, tap: '.rift-list button.rift-row:not(.rift-row--claim) >> nth=0', ready: '.rift-who', words: true },
+      { name: 'Walki', anew: true, tap: square('rift-fights'), ready: '.rift-row', words: true },
+      { name: 'wynik', tap: '#sheet button.rift-row >> nth=0', ready: '.rift-who', words: true },
+      { name: 'Zasady', anew: true, tap: square('rift-rules'), ready: '.sheet-title', words: true },
+      { name: 'Szczelina', anew: true, tap: square('rift-gate'), ready: '.sheet-title', words: true },
+    ];
+    SHEETS['#/najazdy/nagrody'] = [
+      { name: 'ramka', tap: '.rift-good >> nth=2', ready: '.portrait-frame', words: true },
+      { name: 'rumak', anew: true, tap: '.rift-good >> nth=4', ready: '.rift-good-ride', words: true },
+    ];
+  }
+  if (here.guildBoard) {
     SHEETS['#/gildia'] = [{ name: 'Skrzynia Sławy', tap: '.fame-strip', ready: '.fame-tiers', words: true }];
     sql(rivalsSql(stamp).join('; '));
     sql(siegeSql({ leader: name, members: [...Array.from({ length: 15 }, (_, index) => `Rezerwowy${stamp}${index}`), marked], stamp, now: Date.now(), defendAt: 'hall' }).join('; '));
@@ -1330,8 +1378,8 @@ async function main() {
     ];
     SHEETS['#/bractwa/hunting-ground'] = [{ name: 'stwór', tap: '.brotherhoods-hunt-pick', script: true, ready: '.brotherhoods-hunt-sheet', words: true }];
   }
-  if (ONLY) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => ONLY.split(',').some((word) => screen.includes(word))));
-  if (SCREENS.length === 0) throw new Error(`Żaden adres nie ma w sobie „${ONLY}”.`);
+  if (WORDS) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => WORDS.some((word) => screen.includes(word))));
+  if (SCREENS.length === 0) throw new Error(`Żaden adres nie ma w sobie „${WORDS}”.`);
   const storage = await first.storageState();
   // SETUP=<file>: only the character and its account made, for
   // tools/smoothness.cjs, which measures the game with them.
@@ -1361,6 +1409,8 @@ async function main() {
   sql(`INSERT INTO guild_applications (guild_id, character_id, message_id, created_at) SELECT ${guildOf}, id, (SELECT MAX(id) FROM chat_messages), ${Date.now()} FROM characters WHERE name = '${otherNames[0]}'`);
   await first.close();
   const names = [name, ...otherNames, marked, ...mates, login, other, `Bractwo Żelaznych ${stamp}`, ...(hired?.name ? [hired.name] : [])];
+
+  if (ONLY) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => ONLY.some((one) => screen === one || screen.startsWith(`${one}/`))));
 
   let problems = 0;
   for (const size of SIZES) {
@@ -1393,7 +1443,7 @@ async function main() {
     const startErrors = [];
     view.on('pageerror', (error) => startErrors.push(error.message));
     const trail = [];
-    if (!ONLY) try {
+    if (!ONLY && !WORDS) try {
       await view.goto(BASE);
       await view.locator('#view-auth:not([hidden]) #login-form').waitFor({ timeout: 10000 });
       await view.waitForTimeout(1000);
@@ -1427,6 +1477,7 @@ async function main() {
     await start.close();
 
     const context = await browser.newContext({ ...options, storageState: storage });
+    await context.addInitScript((way) => localStorage.setItem('insight.explore-view', way), VIEW);
     view = await context.newPage();
     const errors = [];
     view.on('pageerror', (error) => errors.push(error.message));
@@ -1534,7 +1585,7 @@ async function main() {
     // The points given anew before anything else (stat-points.js), where
     // STATS_BY_HAND is on: the request over the whole screen and its sliders,
     // as a character from before the change sees them.
-    const byHand = !ONLY && await view.evaluate(async () => Boolean((await (await fetch('/api/character')).json()).character?.giving));
+    const byHand = !ONLY && !WORDS && await view.evaluate(async () => Boolean((await (await fetch('/api/character')).json()).character?.giving));
     if (byHand && !SIMPLE) {
       const trail = ['punkty na nowo'];
       try {
@@ -1564,7 +1615,7 @@ async function main() {
     await context.close();
   }
   await browser.close();
-  console.log(problems === 0 ? `✔ ${SIZES.length} rozmiarów ekranu × ${SCREENS.length + (ONLY ? 0 : 4)} ekranów bez problemów${LANG === 'pl' ? '' : ` (${LANG.toUpperCase()})`}.` : `✖ Problemów: ${problems}.`);
+  console.log(problems === 0 ? `✔ ${SIZES.length} rozmiarów ekranu × ${SCREENS.length + (ONLY || WORDS ? 0 : 4)} ekranów bez problemów${LANG === 'pl' ? '' : ` (${LANG.toUpperCase()})`}.` : `✖ Problemów: ${problems}.`);
   process.exit(problems === 0 ? 0 : 1);
 }
 

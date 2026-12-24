@@ -45,6 +45,7 @@ import { mountCombat } from './screens/combat.js';
 import { mountTowers } from './screens/towers.js';
 import { mountPortals } from './screens/portals.js';
 import { mountCultivation } from './cultivation.js';
+import { mountInvasions } from './invasions.js';
 import { mountWorldBoss } from './world-boss.js';
 import { mountCombatHub, updateCombatModes } from './combat-modes.js';
 import { mountCore } from './screens/core.js';
@@ -126,6 +127,8 @@ const ROUTES = [
   // 1222–1226 A), and the Kultywacja's screen with its scene and music
   // (cultivation.js, 1230 A).
   { pattern: /^#\/postrach$/, nav: 'main', tab: 'walka', part: () => 'world-boss', mount: mountWorldBoss },
+  // Najazdy (invasions.js), with their rewards a view deeper.
+  { pattern: /^#\/najazdy(?:\/(?<part>nagrody))?$/, nav: 'main', tab: 'walka', part: () => 'invasions', mount: mountInvasions },
   { pattern: /^#\/kultywacja$/, nav: 'main', tab: 'walka', part: () => 'cultivation', music: 'cultivation', mount: mountCultivation },
   { pattern: /^#\/postac$/, nav: 'character', tab: 'equipment', mount: mountCharacter },
   { pattern: /^#\/postac\/statystyki$/, nav: 'character', tab: 'stats', mount: mountStats },

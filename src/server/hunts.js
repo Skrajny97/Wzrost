@@ -121,6 +121,7 @@ import { assertion, atomically, characterChanged, raced, sameVersion } from './a
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { brotherhoodsOn, cardsOn, eventDraftsOn, eventsOn, fortressOn, settlementOn } from './features.js';
+import { breakRefused, invadedSql, invasionClaim, invasionRead, invasionsHere, riftTrip, riftTripGone } from './invasions.js';
 import { cardsDropFor, cardUpserts, droppedCards, droppedEffect, dropsOf, effectChance, effectFoundLine, effectUpserts, ownCardCollection, packGains, packViews } from './cards.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { expeditionMinutes } from './guild-expedition.js';
@@ -1014,7 +1015,7 @@ export async function beginHunt(
         draft.tracked,
         draft.options,
       ),
-    ...(run ? [runStatement(db, player.row.id, seed, run)] : []),
+    ...(run ? [runStatement(db, player.row.id, seed, run), ...riftTrip(db, player, draft, run)] : []),
     // The HP rested so far is saved now, so it is not counted again later.
     db
       .prepare(
@@ -1187,8 +1188,14 @@ export async function cancelHunt(context) {
   // can no longer be called back: the call back would undo the faint and
   // its cost (faintForfeit, applyHunt), told already. Before, it goes back
   // as ever, with nothing of its fights.
+  // Nor can one with a Najeźdźca at its end (invasions.js).
+  const invading = activity.kind === 'hunt' && invasionsHere();
   if (activity.kind === 'hunt') {
-    const run = await db.prepare('SELECT faint_at FROM hunt_runs WHERE character_id = ? AND seed = ?').bind(player.row.id, activity.seed).first();
+    const run = await db
+      .prepare(`SELECT faint_at${invading ? `, ${invadedSql('character_id', 'seed')} AS invaded` : ''} FROM hunt_runs WHERE character_id = ? AND seed = ?`)
+      .bind(player.row.id, activity.seed)
+      .first();
+    if (run?.invaded === 1) throw breakRefused();
     const faint = run?.faint_at ?? null;
     if (faint !== null && newsMoment(faint, { startedAt: activity.started_at, endsAt: activity.ends_at, minutes: activity.minutes }) <= context.now) {
       throw new ApiError(409, 'fainted_on_way', 'Postać omdlała w walce i wraca już do obozu, więc tej wyprawy nie da się przerwać. Odbierz raport, gdy wróci.');
@@ -1209,14 +1216,16 @@ export async function cancelHunt(context) {
   // only while the row is as read and the exploration still goes on, so a
   // claim or a sale meanwhile is not undone (atomic.js).
   await atomically(db, [
-    assertion(db, '(SELECT version FROM characters WHERE id = ?) = ? AND EXISTS (SELECT 1 FROM activities WHERE character_id = ? AND started_at = ?)', [
+    assertion(db, `(SELECT version FROM characters WHERE id = ?) = ? AND EXISTS (SELECT 1 FROM activities WHERE character_id = ? AND started_at = ?)${invading ? ` AND NOT ${invadedSql('?', '?')}` : ''}`, [
       player.row.id,
       player.row.version,
       player.row.id,
       activity.started_at,
+      ...(invading ? [player.row.id, activity.seed] : []),
     ]),
     db.prepare('DELETE FROM activities WHERE character_id = ? AND started_at = ?').bind(player.row.id, activity.started_at),
     db.prepare('DELETE FROM hunt_runs WHERE character_id = ?').bind(player.row.id),
+    ...riftTripGone(db, player.row.id),
     ...(returning
       ? [db.prepare('UPDATE characters SET potions = ?, version = version + 1 WHERE id = ?').bind(JSON.stringify(potionsBack(player.row, back, {})), player.row.id)]
       : []),
@@ -1569,7 +1578,10 @@ export const runStatement = (db, characterId, seed, hunt) =>
 // here into the universal material of each rarity (canonicalCounts), in all
 // and fight by fight, so that its report writes what the game has now.
 export async function keptRun(db, characterId, seed) {
-  const kept = await db.prepare('SELECT hunt FROM hunt_runs WHERE character_id = ? AND seed = ?').bind(characterId, seed).first();
+  return runOf(await runRead(db, characterId, seed).first());
+}
+const runRead = (db, characterId, seed) => db.prepare('SELECT hunt FROM hunt_runs WHERE character_id = ? AND seed = ?').bind(characterId, seed);
+function runOf(kept) {
   if (!kept) return null;
   const hunt = JSON.parse(kept.hunt);
   if (hunt.materials) hunt.materials = canonicalCounts(hunt.materials, content());
@@ -1592,7 +1604,11 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // The exploration as it was simulated when it set out (1581 A: runAtStart),
   // or null for one that set out before that was kept: simulated now, as
   // before.
-  const stored = await keptRun(db, row.id, activity.seed);
+  // And the Najeźdźca who came for it, if any (invasions.js): its last
+  // fight, settled by the cron or here.
+  const [ran, came] = await db.batch([runRead(db, row.id, activity.seed), ...(invasionsHere() ? [invasionRead(db, row.id, activity.seed)] : [])]);
+  const stored = runOf(ran.results[0]);
+  const invasion = await invasionClaim(db, came?.results[0] ?? null, player, stored, now);
   // The strengthening potions cover the exploration's first fights and use
   // up those they worked in as the report is claimed (potions.js): those at
   // work as it set out, kept with it (one simulated as it set out, and a
@@ -1724,6 +1740,9 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // and costs XP, less with the Warownia's Kapliczka (427 A).
   // The oak's Ocalone łupy leave a share of it (oak.js).
   hunt = faintForfeit(hunt, { keep: leafOf(row, 'saved-loot'), seed: activity.seed });
+  // The Najeźdźca beaten leaves the Skrzynia Szczeliny; the one who won
+  // takes its toll.
+  if (invasion) hunt = invasion.apply(hunt);
   // The Kultywacja's share more character XP (cultivation.js), and the
   // Warownia's Plac treningowy's more class XP (1493): every exploration's,
   // alone, quick, lightning or a Drużyna's trip, with the yard's level at
@@ -1794,6 +1813,8 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
       },
     }),
   };
+  // The last fight with the Najeźdźca, its words and what it brought.
+  invasion?.show(report);
   // The cards the creatures left (cards.js), each at its level now; none
   // after a faint (faintForfeit).
   const cardsWon = collection ? (hunt.cards ?? []) : [];
@@ -2011,6 +2032,10 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
     db.prepare('DELETE FROM activities WHERE character_id = ? AND started_at = ?').bind(row.id, activity.started_at),
     // And the exploration as it set out (1581 A), its report made.
     db.prepare('DELETE FROM hunt_runs WHERE character_id = ?').bind(row.id),
+    ...riftTripGone(db, row.id),
+    // The Najeźdźca's fight settled, with the Honor and the Odłamki of a won
+    // defence (invasions.js).
+    ...(invasion?.statements() ?? []),
   ];
   return { row, activity, report, summary, partyEvent, statements };
 }

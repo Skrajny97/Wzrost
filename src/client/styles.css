@@ -14186,6 +14186,14 @@ button.farm-plot {
   width: var(--ride-width);
   height: var(--ride-height);
 }
+/* The layer of the Aura Szczeliny behind the figure, and of several riding
+   under all their mounts. */
+.aura-motes.scene-aura-motes--behind {
+  z-index: 1;
+}
+.scene-member--ground > .aura-motes.scene-aura-motes--behind {
+  z-index: 3;
+}
 /* The trail on the way (scenes.js footprints): a glowing footprint where a
    foot fell, drifting away with the path and fading; the far foot's a little
    higher. With the animations off a few stand behind the figure. */
@@ -27874,6 +27882,17 @@ p.gmap-sheet-line {
   }
 }
 
+/* Shards (the Aura Szczeliny): crystals that go round the figure, on a
+   canvas before it and, dimmer, on one behind it (cosmetics.js riftRing). */
+.aura-ring {
+  position: absolute;
+  image-rendering: pixelated;
+}
+
+.aura-ring--behind {
+  opacity: 0.62;
+}
+
 /* Twinkle (the Aura Jasności): four-pointed stars flashing out in their
    places and fading. */
 .aura-motes--twinkle span {
@@ -28139,6 +28158,34 @@ p.gmap-sheet-line {
     opacity: 0;
     scale: 0.2;
     rotate: 90deg;
+  }
+}
+
+/* The Ramka Szczeliny: every five seconds the light of the Szczelina at its
+   top runs down through the cracks, and the crystals flash as it comes. */
+.portrait-frame--rift .portrait-frame-light::before {
+  width: 100%;
+  height: 50%;
+  background: linear-gradient(180deg, transparent, rgba(214, 255, 250, 0.42) 36%, rgba(255, 255, 255, 0.72) 50%, rgba(214, 255, 250, 0.42) 64%, transparent);
+  transform: translateY(-100%);
+  animation: portrait-frame-rift 5s ease-in infinite;
+}
+
+.portrait-frame--rift .portrait-frame-glint {
+  background:
+    linear-gradient(90deg, transparent 40%, #f6e6ff 50%, transparent 60%) center / 100% 16% no-repeat,
+    linear-gradient(0deg, transparent 40%, #f6e6ff 50%, transparent 60%) center / 16% 100% no-repeat,
+    radial-gradient(circle, rgba(214, 160, 255, 0.95) 0 10%, transparent 42%);
+}
+
+@keyframes portrait-frame-rift {
+  from {
+    transform: translateY(-100%);
+  }
+
+  42%,
+  to {
+    transform: translateY(200%);
   }
 }
 
@@ -49728,6 +49775,681 @@ button.siege-tag {
 
 .ex-finished .ex-scene {
   height: 240px;
+}
+
+/* Najazdy (invasions.js, #/najazdy; INVASIONS): one card in the style of the
+   condensed Eksploracja (.ex-*), the Szczelina's picture on top, and under it
+   one thing to do; the rest waits behind the squares. */
+.rift-scene {
+  height: 164px;
+  background-position: 50% -72px;
+  background-size: calc(168px * var(--px)) auto;
+}
+
+.rift-scene--shut {
+  filter: grayscale(0.85) brightness(0.6);
+}
+
+/* Lower at the first choice, so that both answers fit on a phone. */
+.rift-scene--ask {
+  height: 116px;
+  background-position: 50% -96px;
+}
+
+.rift-body {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.rift-title {
+  margin: 0;
+  font-size: 23px;
+  line-height: 1.2;
+}
+
+.rift-lead {
+  margin: -4px 0 0;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.rift-facts .rift-spoil strong {
+  font-size: 16px;
+}
+
+.rift-how {
+  justify-self: center;
+}
+
+.rift-note {
+  margin: 0;
+  font-size: 14px;
+  text-align: center;
+}
+
+.rift-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  white-space: nowrap;
+}
+
+/* On a computer the picture stands beside the words, larger: the middle of
+   the Szczelina and the travellers under it. */
+@container (min-width: 620px) {
+  .rift-split > .rift-scene {
+    --px: 5;
+
+    align-self: start;
+    height: 100%;
+    max-height: 480px;
+    background-position: 50% 50%;
+  }
+
+  .rift-split > .rift-body {
+    align-content: start;
+    padding: 14px 16px;
+  }
+}
+
+/* The list of explorations: the same rows for the fights under way and gone. */
+.rift-list-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.rift-heading {
+  margin: 0;
+  color: var(--text);
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.rift-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rift-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 54px;
+  padding: 5px 8px 5px 5px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.5);
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 16px;
+  text-align: left;
+}
+
+button.rift-row:active {
+  border-color: var(--accent);
+}
+
+.rift-row > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.rift-portrait {
+  width: 44px;
+  height: 44px;
+}
+
+.rift-portrait--large {
+  width: 72px;
+  height: 72px;
+}
+
+.rift-row-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.rift-row-name {
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rift-row-line {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rift-revenge {
+  color: var(--gold);
+}
+
+.rift-faces {
+  display: flex;
+  flex: none;
+  gap: 3px;
+}
+
+.rift-mate {
+  width: 32px;
+  height: 32px;
+}
+
+/* Who goes along and the threat, side by side; on the narrowest phones one
+   under the other, so that the name and the time the exploration ends are
+   whole. */
+.rift-row-side {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+}
+
+@media (max-width: 379px) {
+  .rift-row-side {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .rift-row-side .rift-mate {
+    zoom: 0.75;
+  }
+}
+
+@media (max-width: 340px) {
+  .rift-list .rift-row {
+    gap: 7px;
+  }
+
+  .rift-list .rift-row > svg {
+    display: none;
+  }
+
+  .rift-row-side .rift-threat {
+    font-size: 13px;
+  }
+}
+
+.rift-threat {
+  flex: none;
+  max-width: 84px;
+  font-size: 14px;
+  line-height: 1.15;
+  text-align: right;
+}
+
+.rift-threat.threat--low,
+.rift-odds dd.threat--low {
+  color: var(--leaf);
+}
+
+.rift-threat.threat--moderate,
+.rift-odds dd.threat--moderate {
+  color: var(--gold);
+}
+
+.rift-threat.threat--high,
+.rift-odds dd.threat--high {
+  color: #e69a5c;
+}
+
+.rift-threat.threat--very-high,
+.rift-odds dd.threat--very-high {
+  color: var(--danger);
+}
+
+.rift-row--claim {
+  border-color: var(--gold);
+}
+
+/* What there is to claim, and how a report's last fight went, is said whole,
+   in two lines if need be. */
+.rift-row--claim .rift-row-name,
+.rift-row--report .rift-row-name {
+  white-space: normal;
+}
+
+.rift-claim {
+  flex: none;
+  padding: 4px 12px;
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rift-result {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.rift-result--won {
+  color: var(--leaf);
+}
+
+.rift-result--lost {
+  color: var(--danger);
+}
+
+.rift-empty {
+  margin: 0;
+  padding: 18px 14px;
+  border: 1px dashed var(--bark-line);
+  border-radius: 6px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* The window of one exploration to invade. */
+.rift-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rift-who-text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  min-width: 0;
+}
+
+.rift-who-text > * {
+  margin: 0;
+}
+
+/* The title keeps clear of the button that closes the window; the longest
+   name goes on in a second line. */
+.rift-who-text > .sheet-title {
+  padding-right: 40px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.rift-with {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.rift-odds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.rift-odds > div {
+  padding: 8px 6px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.5);
+  text-align: center;
+}
+
+.rift-odds dt {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.rift-odds dd {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.rift-spoils {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rift-spoil {
+  display: grid;
+  flex: 1 1 86px;
+  justify-items: center;
+  align-content: start;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 6px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.5);
+  text-align: center;
+}
+
+/* By their number, so that none is left alone on a row of its own: four in
+   twos, seven as three, two and two; on a computer six in threes and seven
+   as four and three. */
+@media (max-width: 619px) {
+  .rift-spoil:first-child:nth-last-child(4),
+  .rift-spoil:first-child:nth-last-child(4) ~ .rift-spoil,
+  .rift-spoil:first-child:nth-last-child(7) ~ .rift-spoil:nth-child(n + 4) {
+    flex-basis: 40%;
+  }
+}
+
+@media (min-width: 620px) {
+  .rift-spoil:first-child:nth-last-child(6),
+  .rift-spoil:first-child:nth-last-child(6) ~ .rift-spoil {
+    flex-basis: 30%;
+  }
+
+  .rift-spoil:first-child:nth-last-child(7),
+  .rift-spoil:first-child:nth-last-child(7) ~ .rift-spoil {
+    flex-basis: 20%;
+  }
+}
+
+.rift-spoil-art {
+  display: grid;
+  place-items: center;
+  height: 34px;
+}
+
+.rift-spoil-art > img {
+  image-rendering: pixelated;
+}
+
+.rift-spoil strong {
+  font-size: 17px;
+}
+
+.rift-spoil-name {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.rift-spoil-item {
+  color: var(--rarity, var(--text));
+}
+
+.rift-spoils--loss strong {
+  color: var(--danger);
+}
+
+.rift-terms {
+  margin: 0;
+  font-size: 15px;
+}
+
+.rift-actions {
+  display: grid;
+  gap: 8px;
+}
+
+/* The rules: a picture, a name and a sentence each. */
+.rift-rules {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rift-rules li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.rift-rules strong {
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.rift-rules p {
+  margin: 1px 0 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.rift-rule-art {
+  display: grid;
+  min-height: 36px;
+  place-items: center;
+}
+
+/* The rewards: the Honor with its rank, the Odłamki and what they buy. */
+.rift-honor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rift-honor > img {
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.rift-honor-text {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rift-honor-text > p {
+  margin: 0;
+}
+
+.rift-honor-rank {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rift-honor-rank strong {
+  font-size: 20px;
+}
+
+.rift-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--xp-track);
+}
+
+.rift-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+
+.rift-honor-note {
+  margin: 0;
+  font-size: 15px;
+}
+
+.rift-purse {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--bark-line);
+}
+
+.rift-purse strong {
+  font-size: 22px;
+}
+
+.rift-purse > img {
+  image-rendering: pixelated;
+}
+
+.rift-goods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rift-good {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  padding: 6px 4px 7px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.5);
+  color: var(--text);
+  font-family: var(--font-world);
+  text-align: center;
+}
+
+.rift-good--owned {
+  border-color: var(--gold);
+}
+
+.rift-good-art {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+}
+
+.rift-good-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.rift-good-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+}
+
+.rift-good-price--short {
+  color: var(--text-muted);
+}
+
+.rift-good-state {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 11px;
+}
+
+.rift-good-title {
+  color: var(--accent);
+}
+
+.rift-good-portrait {
+  width: 57px;
+}
+
+.rift-good-portrait--large {
+  width: min(210px, 60vw);
+}
+
+.rift-good-art > .mount-art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* The steed under the character itself, on its way (scenes.js). */
+.rift-good-ride {
+  align-self: stretch;
+  justify-self: stretch;
+  border: 1px solid var(--bark-line);
+  border-radius: 5px;
+}
+
+.rift-good-title > img {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+}
+
+.rift-good-large {
+  display: grid;
+  place-items: center;
+}
+
+.rift-watch,
+.rift-buy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.rift-row--report {
+  border-color: var(--accent);
+}
+
+.rift-gain {
+  display: grid;
+  flex: none;
+  justify-items: end;
+  gap: 1px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.rift-gain > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rift-gain img {
+  image-rendering: pixelated;
+}
+
+.rift-gain--loss {
+  color: var(--danger);
+}
+
+.fight-tab-kind--invasion {
+  width: 8px;
+  height: 8px;
+  background: #b98cff;
+  transform: rotate(45deg);
+}
+
+.chip--invasion {
+  border-color: rgba(185, 140, 255, 0.6);
+  color: #cfb0ff;
+  font-size: 11px;
 }
 
 /* "Co nowego?" on a screen of its own (screens/news.js; 3169–3172): the

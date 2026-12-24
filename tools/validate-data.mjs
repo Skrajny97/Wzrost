@@ -17,7 +17,7 @@ export const DATA_FILES = [
   'resources', 'buildings', 'camp', 'music', 'sounds', 'appearances', 'tutorial', 'materials', 'quests', 'skills', 'professions', 'animations', 'skins', 'chat', 'community',
   'events', 'encyclopedia', 'evolutions', 'gift-codes', 'settlement', 'towers', 'portals', 'guilds', 'cosmetics', 'news', 'fame',
   'weeks', 'payments', 'party-events', 'labyrinth', 'cards', 'achievements', 'winter', 'orbs', 'world-bosses', 'day-signs', 'trophies', 'faq', 'names', 'brotherhood-place', 'brotherhood-words', 'stat-points',
-  'form-power',
+  'form-power', 'invasions',
 ];
 // Unlocks the code refers to by id.
 const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss'];
@@ -1152,6 +1152,29 @@ function checkReferences(data) {
   errors.push(...checkWinter(data));
   errors.push(...checkOrbs(data));
   errors.push(...checkWorldBosses(data, { monsters }));
+  errors.push(...checkInvasions(data, { rarities }));
+  return errors;
+}
+
+// Najazdy (invasions.json): the ranks from no Honor up, each with more, the
+// threat's words from the likeliest win down, a penalty that leaves the
+// Najeźdźca at least the strength of an even fight, one within its reach
+// below it, the chest's rarities there are and none of the two highest
+// (the author: no mythic, no divine), and the rewards of ids of their own.
+function checkInvasions(data, { rarities }) {
+  const errors = [];
+  const { ranks, threat, strength, penalty, chest, shop } = data.invasions;
+  uniqueIds(errors, 'invasions (ranks)', ranks);
+  uniqueIds(errors, 'invasions (shop)', shop);
+  if (ranks[0].honor !== 0) errors.push('invasions.json: pierwsza ranga nie zaczyna się od 0 Honoru');
+  if (ranks.some((rank, index) => index > 0 && rank.honor <= ranks[index - 1].honor)) errors.push('invasions.json: rangi nie rosną z Honorem');
+  if (!(threat.low > threat.moderate && threat.moderate > threat.high)) errors.push('invasions.json: progi zagrożenia nie maleją');
+  if (penalty.edge < strength.even || strength.least >= strength.even) errors.push('invasions.json: penalty.edge poniżej strength.even albo strength.least nie poniżej niego');
+  const top = data.rarities.length - 2;
+  for (const key of ['rarest', 'item']) {
+    if (!rarities.has(chest[key])) errors.push(`invasions.json: nie ma rzadkości ${chest[key]} (chest.${key})`);
+    else if (data.rarities.findIndex((rarity) => rarity.id === chest[key]) >= top) errors.push(`invasions.json: chest.${key} jest mityczna albo boska`);
+  }
   return errors;
 }
 
