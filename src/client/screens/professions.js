@@ -749,8 +749,8 @@ export function mountProfessions(container, { params, navigate }) {
     return {
       element: numbers.length > 1 || queued() || notes.length > 0 ? h('div', { class: 'stack worker-picker' }, numbers.length > 1 && [h('p', { class: 'duration-title', text: t('Kto pracuje') }), row], note, ...notes.map((text) => h('p', { class: 'muted', text }))) : null,
       locked: false,
-      start(button, words) {
-        const say = () => (button.textContent = queued() ? t('Dodaj do kolejki') : words);
+      start(button, words, waiting = t('Dodaj do kolejki')) {
+        const say = () => (button.textContent = queued() ? waiting : words);
         starts.push(say);
         say();
       },
@@ -1514,7 +1514,7 @@ export function mountProfessions(container, { params, navigate }) {
             await who.send('/api/professions/craft', { baseId: pattern.id, rarity: rarity.id, count, level: itemLevel });
           }),
       });
-      who.start(start, t('Zacznij wyrób: {rarity}', { rarity: rarity.name }));
+      who.start(start, t('Zacznij wyrób: {rarity}', { rarity: rarity.name }), t('Dodaj do kolejki: {rarity}', { rarity: rarity.name }));
       return [
         h(
           'div',
@@ -2814,7 +2814,7 @@ export function mountProfessions(container, { params, navigate }) {
             await who.send('/api/professions/jewel', { baseId: pattern.id, rarity: rarity.id, count, level: itemLevel });
           }),
       });
-      who.start(start, t('Zacznij wyrób: {rarity}', { rarity: rarity.name }));
+      who.start(start, t('Zacznij wyrób: {rarity}', { rarity: rarity.name }), t('Dodaj do kolejki: {rarity}', { rarity: rarity.name }));
       return [
         h(
           'div',

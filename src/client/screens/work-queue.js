@@ -951,16 +951,15 @@ export function mountWorkQueue(container, { params, navigate }) {
         rarities.map((one) =>
           h('button', {
             type: 'button',
-            class: 'rarity-option',
+            class: `rarity-option${one.gem ? ' rarity-option--gem' : ''}`,
             'aria-pressed': one.id === rarity.id,
             vars: { '--rarity': one.color },
-            text: one.gem?.name ?? one.name,
             onClick: () => {
               rarity = one;
               save({});
               draw();
             },
-          }),
+          }, one.gem?.name ?? one.name, one.gem && h('small', { text: one.name })),
         ),
       );
       // What the piece is and its chances, under the button.
@@ -975,6 +974,8 @@ export function mountWorkQueue(container, { params, navigate }) {
       });
       picker.start();
       const button = addButton();
+      // With the rarity it orders, as in the Warsztat and Jubilerstwo.
+      button.textContent = workerState(number).queued ? t('Dodaj do kolejki: {rarity}', { rarity: rarity.name }) : t('Zacznij wyrób: {rarity}', { rarity: rarity.name });
       button.addEventListener('click', () =>
         withButton(button, () => {
           save({ count: amount });

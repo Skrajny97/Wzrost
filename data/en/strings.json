@@ -4912,6 +4912,7 @@
   "od {level}. poz.": "from level {level}",
   "Potrwa {time}": "Takes {time}",
   "Dodaj do kolejki": "Add to the queue",
+  "Dodaj do kolejki: {rarity}": "Add to the queue: {rarity}",
   "Zacznij pracę": "Start working",
   "Cała kolejka może trwać najwyżej {hours} h. Ta praca już się nie zmieści.": "The whole queue can take {hours} h at most. This work no longer fits.",
   "koniec o {at}": "done at {at}",
