@@ -97,7 +97,7 @@ export function mountGrounds(container, { params = {}, navigate = null } = {}) {
   // A place's levels, as at the Walka's Bestiariusz.
   const levelsOf = (area) =>
     area.minLevel === area.maxLevel ? t('poz. {level}', { level: area.minLevel }) : t('poz. {min}–{max}', { min: area.minLevel, max: area.maxLevel });
-  const awayText = () => t('Twoja postać jest teraz w drodze. Na łowy ruszysz, gdy wróci.');
+  const awayText = () => t('Twoja postać jest teraz w drodze. Na łowy pójdzie, gdy wróci.');
 
   // The Łowisko (2249 B with the author's change; hunting-ground.js in the
   // engine): the creatures met whose trophies the character lacks, by the
@@ -162,7 +162,7 @@ export function mountGrounds(container, { params = {}, navigate = null } = {}) {
 
   // A creature's hunt: its place, its trophy with its words, the hunt's
   // length, the potions to take as in "Opcje wyprawy" (hunt-supplies.js,
-  // the choice kept for the Walka's explorations too) and „Ruszaj na
+  // the choice kept for the Walka's explorations too) and „Wyrusz na
   // łowy”, after which the Walka shows the hunt under way.
   function huntSheet(creature) {
     const away = Boolean(state.character?.activity);
@@ -193,7 +193,7 @@ export function mountGrounds(container, { params = {}, navigate = null } = {}) {
         type: 'button',
         class: 'button button--world',
         disabled: away,
-        text: t('Ruszaj na łowy'),
+        text: t('Wyrusz na łowy'),
         onClick: (event) =>
           withButton(event.currentTarget, async () => {
             const answer = await call('POST', '/api/brotherhoods/hunting-ground', {

@@ -951,7 +951,7 @@
       "ways": [
         {
           "do": "Hang something shiny on the oak for it",
-          "after": "The raven sits on the oak and guards its treasure. It leaves the nails alone."
+          "after": "The raven sits on the oak and guards its treasure. It no longer steals nails."
         },
         {
           "do": "Close the windows",
