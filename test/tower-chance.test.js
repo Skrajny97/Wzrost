@@ -21,12 +21,19 @@ describe('towerChance', () => {
   const weak = newCharacter('warrior', { level: 60, classLevel: 50 });
   const chanceOn = (floor, extra = {}) => towerChance({ character: climber, equipped: gear, name: 'Wspinacz', floor, ...extra }, content);
   const mates = [companion('c1', 'Bratomir'), companion('c2', 'Dobrosław')];
-  // A floor between a sure win and a sure loss with those two beside the
-  // climber: without gear they have a seventh of its Moc and count by it
+  // The first floor between a sure win and a sure loss with those two beside
+  // the climber: without gear they have a seventh of its Moc and count by it
   // since #435 (towerHelp), and the Wieża Przymierzy keeps the late game's
-  // whole growth, so they win about two fights in three there, while the
-  // climber alone, in the Wieża Solo, wins every one.
-  const middle = 127;
+  // whole growth, so they lose some fights there, while the climber alone, in
+  // the Wieża Solo, wins every one. (The 127th until 24.12.2026; looked for
+  // since, as it moves with the strength of the characters and creatures.)
+  const middle = (() => {
+    for (let floor = 100; floor < 400; floor += 1) {
+      const { won, fights } = chanceOn(floor, { companions: mates });
+      if (fights === TOWER_CHANCE_SAMPLES && won > fights / 4 && won < (3 * fights) / 4) return floor;
+    }
+    throw new Error('no floor between a sure win and a sure loss');
+  })();
 
   test('the same climbers always get the same chance', () => {
     assert.deepEqual(chanceOn(middle, { companions: mates }), chanceOn(middle, { companions: mates }));

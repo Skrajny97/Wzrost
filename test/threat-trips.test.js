@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { THREAT_LEVELS, THREAT_TRIPS, explorationPace, faintChances, longestHunt, playerCombatant, simulateHunt, threatLevel, threatSamples, tripLengths } from '../src/engine/index.js';
+import { QUICK_TRIPS, THREAT_LEVELS, THREAT_TRIPS, explorationPace, faintChances, longestHunt, playerCombatant, simulateHunt, threatLevel, threatSamples, tripLengths } from '../src/engine/index.js';
 import { companionsOf, newestArea, playerOf, roadKit, withArea } from '../tools/difficulty-sim.mjs';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content } from './helpers/content.js';
@@ -48,13 +48,43 @@ function posterFor(area) {
 const lostOf = (trips) => trips.filter((trip) => trip.faint).length / trips.length;
 
 describe('the estimate\'s explorations', () => {
+  // Players, 24.12.2026: „przelicznik skuteczność wyprawy tak długo szacuje
+  // procenty”. An easy place took the most fights of all.
+  test('where the first of them leave no doubt the rest are not gone on, and the chances stay the same', () => {
+    let quick = 0;
+    for (const [classId, level] of [['warrior', 60], ['mage', 209], ['cleric', 130]]) {
+      const one = realistic(classId, level, 0);
+      const easy = content.regions.flatMap((region) => region.areas).filter((area) => area.maxLevel < level - 10).at(-1);
+      for (const area of [easy, one.area]) {
+        const ask = inputOf(one, { areaId: area.id });
+        const [fast, whole] = [threatSamples(ask, one.local), threatSamples({ ...ask, whole: true }, one.local)];
+        for (const [at, went] of fast.trips.entries()) {
+          for (const kind of ['avoiding', 'meeting']) {
+            const all = whole.trips[at][kind];
+            assert.equal(all.length, THREAT_TRIPS);
+            assert.ok([QUICK_TRIPS, THREAT_TRIPS].includes(went[kind].length), `${area.id}: ${went[kind].length}`);
+            assert.deepEqual(went[kind], all.slice(0, went[kind].length), `${area.id}, ${went.minutes} min: the same explorations, only fewer`);
+            // Fewer only of those that all come home.
+            if (went[kind].length === QUICK_TRIPS) assert.ok(went[kind].every((trip) => !trip.faint && trip.path.length === went.fights));
+            quick += went[kind].length === QUICK_TRIPS ? 1 : 0;
+          }
+        }
+        for (const choice of [{}, { avoidRare: true }, { seekRare: true }]) {
+          const [shown, exact] = [fast, whole].map((samples) => faintChances({ ...ask, ...choice }, one.local, samples));
+          for (const minutes of Object.keys(exact)) near(shown[minutes], exact[minutes], 0.01, `${classId} ${level}, ${area.id}, ${minutes} min`);
+        }
+      }
+    }
+    assert.ok(quick >= 12, `fewer explorations in ${quick} of the lengths`);
+  });
+
   // A Cień of level 300 with companions, who loses some of them; with gear a
   // rarity lower since the statistics of 22.12.2026, as the realistic one
   // loses none; the first of its builds that does lose some.
   const builds = Array.from({ length: 8 }, (_, build) => realistic('shadow', 300, build, { model: 'low' }));
   const loses = (build) => faintChances(inputOf(build, { avoidRare: true }), build.local)[content.balance.hunt.maxMinutes];
   const one = builds.find((build) => loses(build) > 0.02 && loses(build) < 0.6) ?? builds[0];
-  const samples = threatSamples(inputOf(one), one.local);
+  const samples = threatSamples(inputOf(one, { whole: true }), one.local);
   const chances = (extra = {}, from = samples) => faintChances(inputOf(one, extra), one.local, from);
 
   test('of every length up to the longest THREAT_TRIPS without elites and champions, and as many that meet the stronger of them once for sure', () => {
@@ -72,7 +102,7 @@ describe('the estimate\'s explorations', () => {
       }
     }
     // The same build, the same explorations.
-    assert.deepEqual(threatSamples(inputOf(one), one.local), samples);
+    assert.deepEqual(threatSamples(inputOf(one, { whole: true }), one.local), samples);
   });
 
   test('a character\'s own longest is the last of them, and no length is without its fights', () => {
@@ -122,7 +152,7 @@ describe('the estimate\'s explorations', () => {
 
   test('a wanted poster in hand for the place counts too, with the elites avoided as well; one for another place does not', () => {
     const wanted = posterFor(one.area);
-    const listed = threatSamples(inputOf(one, { wanted }), one.local);
+    const listed = threatSamples(inputOf(one, { wanted, whole: true }), one.local);
     assert.equal(listed.wanted, true);
     for (const went of listed.trips) {
       for (const trip of [...went.avoiding, ...went.meeting]) {
@@ -137,7 +167,7 @@ describe('the estimate\'s explorations', () => {
     const lost = (extra) => faintChances(inputOf(lone, { avoidRare: true, ...extra }), lone.local)[longest];
     assert.ok(lost({ wanted: posterFor(lone.area) }) > lost({}));
     assert.ok(chances({ wanted }, listed)[longest] >= chances()[longest]);
-    assert.deepEqual(threatSamples(inputOf(one, { wanted: { ...wanted, areaId: 'spider-gully' } }), one.local), samples);
+    assert.deepEqual(threatSamples(inputOf(one, { wanted: { ...wanted, areaId: 'spider-gully' }, whole: true }), one.local), samples);
   });
 
   test('a place without an elite and a champion, or a safe one, is as it is: no sure meeting, the same avoided or not', () => {

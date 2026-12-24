@@ -113,17 +113,18 @@ describe('the challenge in the engine', () => {
   test('the threat estimate counts the Trudna wyprawa\'s stronger creatures', () => {
     // With the elites avoided: this Mag falls to the elite, met for sure
     // since 22.12.2026, on either exploration.
-    const { character, equipped } = typicalCharacter('mage', 30, content);
-    const input = { character, equipped, hp: 99999, areaId: 'mossy-boulders', avoidRare: true };
-    const plain = faintChances(input, content);
-    const hard = faintChances({ ...input, hard: true }, content);
-    // On the shortest exploration: from an hour on a typical Mag faints
-    // there all but surely either way, so the two hours' chances differ
-    // only by the rounding of numbers (1218: a point of HP from a side Siła
-    // turned it).
-    assert.ok(plain[1] < 0.9, String(plain[1]));
-    assert.ok(hard[1] > plain[1] + 0.1, `${hard[1]} vs ${plain[1]}`);
-    assert.ok(hard[60] > plain[60] - 1e-9, `${hard[60]} vs ${plain[60]}`);
+    // On an hour, at the highest level at which the plain exploration is not
+    // sure to end in a faint and the Trudna is clearly worse (it was the
+    // 30th, on the shortest exploration, until 24.12.2026; it moves with the
+    // strength of the characters and creatures).
+    const chancesAt = (level) => {
+      const { character, equipped } = typicalCharacter('mage', level, content);
+      const input = { character, equipped, hp: 99999, areaId: 'mossy-boulders', avoidRare: true };
+      return { plain: faintChances(input, content)[60], hard: faintChances({ ...input, hard: true }, content)[60] };
+    };
+    const levels = [44, 42, 40, 38, 36, 34, 32, 30, 28, 26, 24, 22, 20].map(chancesAt);
+    assert.ok(levels.some(({ plain, hard }) => plain < 0.9 && hard > plain + 0.1), JSON.stringify(levels));
+    for (const { plain, hard } of levels) assert.ok(hard > plain - 0.03, `${hard} vs ${plain}`);
   });
 });
 

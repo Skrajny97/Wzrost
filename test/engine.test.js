@@ -930,7 +930,8 @@ describe('combat', () => {
 
   test('a viper bite can poison, and poison ticks every turn', () => {
     const target = { ...playerCombatant({ character: newCharacter('mage'), equipped: [], name: 'Cel' }, content), maxHp: 5000, hp: 5000, willRating: 0 };
-    const viper = monsterCombatant({ monsterId: 'viper', level: 3, id: 'e0' }, content);
+    // Sturdy enough to live till its bite poisons.
+    const viper = { ...monsterCombatant({ monsterId: 'viper', level: 3, id: 'e0' }, content), hp: 5000, maxHp: 5000 };
     const events = fight('jad', [target], [viper]).events;
     assert.ok(events.some((event) => event.kind === 'effect' && event.effect === 'Zatrucie'));
     assert.ok(events.some((event) => event.kind === 'tick' && event.target === target.id && event.damage > 0));
@@ -1882,7 +1883,8 @@ describe('Parametry dodatkowe', () => {
     const plain = extraValues(newCharacter('warrior'), worn, content);
     const extra = extraValues(guardian, worn, content);
     assert.deepEqual(extra.armor.trait, { name: 'Opoka', share: 0.1 });
-    assert.equal(extra.armor.total, Math.round((plain.armor.equipment + plain.armor.stats[0].value) * 1.1));
+    // (Within a point: the statistics' part is shown rounded.)
+    assert.ok(Math.abs(extra.armor.total - (plain.armor.equipment + plain.armor.stats[0].value) * 1.1) <= 1);
     const sniper = extraValues({ ...newCharacter('archer'), evolution: 'sniper' }, kit('archer'), content);
     const archer = extraValues(newCharacter('archer'), kit('archer'), content);
     assert.ok(Math.abs(sniper.crit.multiplier / archer.crit.multiplier - 1.25) < 1e-9);
@@ -1904,7 +1906,7 @@ describe('Parametry dodatkowe', () => {
       [core.armor, core.dodge, core.crit, core.will, core.speed, core.recovery, core.resist],
     );
     assert.ok(core.armor > 0);
-    assert.equal(extra.armor.total, Math.round((extra.armor.equipment + extra.armor.stats[0].value) * (1 + core.armor)));
+    assert.ok(Math.abs(extra.armor.total - (extra.armor.equipment + extra.armor.stats[0].value) * (1 + core.armor)) <= 1);
     assert.equal([plain.armor.core, plain.crit.core].join(), '0,0');
   });
 });
@@ -2897,7 +2899,7 @@ describe('champions', () => {
     assert.deepEqual(faintChances({ ...input, avoidRare: true }, content), faintChances(input, content));
     // A mage below the place's levels: since the weaker creatures
     // (24.11.2026) one of its own levels hardly ever faints there.
-    const glade = { ...geared('mage', 40), hp: 99999, areaId: 'glade-heart' };
+    const glade = { ...geared('mage', 32), hp: 99999, areaId: 'glade-heart' };
     assert.ok(faintChances(glade, content)[60] > faintChances({ ...glade, avoidRare: true }, content)[60]);
     // Met in every fight, more of them than the one for sure.
     assert.ok(faintChances(glade, always())[60] >= faintChances(glade, content)[60]);
@@ -2916,7 +2918,7 @@ describe('champions', () => {
     }
     // Avoided, the threat is the same however often they come, as neither is
     // met; else it is higher (a mage below the place's levels, as above).
-    const glade = { ...geared('mage', 40), hp: 99999, areaId: 'glade-heart' };
+    const glade = { ...geared('mage', 32), hp: 99999, areaId: 'glade-heart' };
     const avoided = faintChances({ ...glade, avoidRare: true }, game);
     assert.deepEqual(avoided, faintChances({ ...glade, avoidRare: true }, content));
     assert.ok(avoided[60] < faintChances(glade, game)[60]);

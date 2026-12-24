@@ -30,6 +30,9 @@ import { statsByHandOn } from './features.js';
 import { ApiError } from './http.js';
 
 const DAY = 24 * 3600000;
+// Which of the game's suggestions the points were given under: the second,
+// of 0.8.69 (none is written with those given before it).
+const ADVICE = 2;
 
 // The points as stored, only those of known stats in whole numbers, so
 // whatever else a request might once have stored counts for nothing (the
@@ -50,28 +53,30 @@ const spentBefore = (row) => Object.values(statPoints(storedOf(row))).some((valu
 export const givenAnew = (row) => !statsByHandOn() || Boolean(storedOf(row).anew);
 
 // The points a character counts with (engineCharacter): { points, more,
-// byClass }, `more` null and `byClass` for one that has not given them anew
-// yet, whose points the class spreads.
+// byClass, advised }, `more` null and `byClass` for one that has not given
+// them anew yet, whose points the class spreads; `advised`: given since the
+// game's suggestion of today is known (`anew.advice`), so whatever they are,
+// they are the player's own choice (spreadBefore).
 export function pointsOf(row) {
   const stored = storedOf(row);
-  if (!statsByHandOn()) return { points: statPoints(stored), more: 0, byClass: false };
-  if (!stored.anew) return { points: {}, more: null, byClass: true };
-  return { points: statPoints(stored.anew.points), more: stored.anew.more ?? 0, byClass: false };
+  if (!statsByHandOn()) return { points: statPoints(stored), more: 0, byClass: false, advised: true };
+  if (!stored.anew) return { points: {}, more: null, byClass: true, advised: true };
+  return { points: statPoints(stored.anew.points), more: stored.anew.more ?? 0, byClass: false, advised: stored.anew.advice === ADVICE };
 }
 
 // `characters.points` with `points` given, the other rule's kept.
 export function pointsJson(row, points) {
   const stored = storedOf(row);
   if (!statsByHandOn()) return JSON.stringify({ ...points, ...(stored.anew && { anew: stored.anew }) });
-  return JSON.stringify({ ...stored, anew: { ...stored.anew, points } });
+  return JSON.stringify({ ...stored, anew: { ...stored.anew, points, advice: ADVICE } });
 }
 
 // The same as the points are given anew, for the character `character` (with
 // what the change left missing, kept from now on).
-export const anewJson = (row, character, points, now) => JSON.stringify({ ...storedOf(row), anew: { points, more: pointsMissing(character, content()), at: now } });
+export const anewJson = (row, character, points, now) => JSON.stringify({ ...storedOf(row), anew: { points, more: pointsMissing(character, content()), at: now, advice: ADVICE } });
 
 // A new character has nothing to give anew.
-export const newPoints = () => (statsByHandOn() ? JSON.stringify({ anew: { points: {} } }) : '{}');
+export const newPoints = () => (statsByHandOn() ? JSON.stringify({ anew: { points: {}, advice: ADVICE } }) : '{}');
 
 // What a character has to give anew before anything else, or null: `quiet`,
 // nothing (settleStatPoints does it); 'trip', once the exploration under way

@@ -10,7 +10,7 @@
     "id": "dexterity",
     "name": "Zręczność",
     "accusative": "Zręczność",
-    "combat": "Główna statystyka Łucznika i Cienia: decyduje o sile każdego ich ciosu i każdej umiejętności, daje im też szybkość i uniki. Szybkość sprawia, że ruszasz się wcześniej i częściej, a unik chroni przed ciosami fizycznymi (najwyżej 30% szans). Od uniku zależy też przebicie pancerza: Twoje ciosy omijają część pancerza celu równą ¾ szansy na unik, a u Łucznika całej tej szansie. Pozostałym klasom daje trochę szybkości i uniku.",
+    "combat": "Główna statystyka Łucznika i Cienia: decyduje o sile każdego ich ciosu i każdej umiejętności, daje im też szybkość i uniki. Szybkość sprawia, że ruszasz się wcześniej i częściej, a unik chroni przed ciosami fizycznymi (najwyżej 30% szans). Od uniku zależy też przebicie pancerza: Twoje ciosy omijają część pancerza celu równą ¾ szansy na unik, a u Łucznika całej tej szansie. Pozostałym klasom daje trochę szybkości i uniku, a Gladiatorowi i jego ewolucjom także trafienia krytyczne.",
     "events": "Wspinaczka, rozbrajanie pułapek."
   },
   {
@@ -38,14 +38,14 @@
     "id": "wisdom",
     "name": "Mądrość",
     "accusative": "Mądrość",
-    "combat": "Klerykowi wzmacnia leczenie i osłony, trochę mniej ciosy, a po każdej wygranej walce na wyprawie wraca mu dzięki niej więcej HP. Magowi wzmacnia ciosy i osłony. Obu daje dużo many, a od many zależą osłony z many i HP przywołańców. Pozostałym klasom wzmacnia mikstury leczenia i many, trochę leczenie i osłony z ich umiejętności i odrobinę zwiększa odzysk HP po wygranej walce.",
+    "combat": "Klerykowi wzmacnia leczenie i osłony, a trochę też ciosy, i po każdej wygranej walce na wyprawie oddaje mu więcej HP. Magowi wzmacnia trochę ciosy. Obu daje szybkość, odporność na magię i dużo many, a od many zależą osłony z many i HP przywołańców. Pozostałym klasom odrobinę wzmacnia ciosy i odzysk HP po wygranej walce, a Wojownikowi także leczenie z jego umiejętności. Każdemu wzmacnia mikstury leczenia i many.",
     "events": "Intencje zwierząt i duchów lasu."
   },
   {
     "id": "perception",
     "name": "Percepcja",
     "accusative": "Percepcję",
-    "combat": "Szansa na trafienie krytyczne, które zadaje o 50% więcej obrażeń: rośnie z każdym punktem. Łucznik i Cień dostają jej za punkt dwa razy więcej, a ich trafienia krytyczne są z każdym punktem także mocniejsze.",
+    "combat": "Szansa na trafienie krytyczne, które zadaje o 50% więcej obrażeń: rośnie z każdym punktem. Łucznik i Cień dostają jej za punkt trzy razy więcej, a do tego ich trafienia krytyczne są z każdym punktem mocniejsze i szybciej się ruszają.",
     "events": "Ślady, ukryte łupy, zagrożenia."
   },
   {

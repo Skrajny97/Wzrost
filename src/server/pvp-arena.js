@@ -307,6 +307,9 @@ async function arenaView(db, player, record, rivals, now, defences = null) {
       fadeEnd: Math.ceil(arena.duel.healFade.from + 1 / arena.duel.healFade.perMove),
       reflect: Math.round((arena.duel.reflectCap ?? content().balance.combat.reflectCap) * 100),
       moves: arena.duel.maxMoves,
+      // How much weaker a summon strikes in a duel up to the stage the rules
+      // name (1711 A); the rules' text tells it since the audit of 23.12.2026.
+      summonLess: Math.round((1 - (arena.duel.summonPower ?? 1)) * 100),
       start: arena.rating.start,
       share: Math.round(arena.season.share * 100),
     },

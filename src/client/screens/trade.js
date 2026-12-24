@@ -68,11 +68,12 @@ const button = (label, kind, run, { disabled = false } = {}) =>
 const asked = new Set();
 
 // A proposal to this character, in a sheet over whatever the player does,
-// once the narrator and other sheets are done. The app asks every second.
+// once the narrator (where the character has one) and other sheets are done.
+// The app asks every second.
 export function offerTrade() {
   const trade = liveTrade();
   if (!trade || trade.state !== 'proposed' || trade.proposer || asked.has(trade.id) || onScreen === trade.id) return;
-  if (!narratorIdle() || document.querySelector('dialog[open]')) return;
+  if ((state.character?.tutorial !== null && !narratorIdle()) || document.querySelector('dialog[open]')) return;
   asked.add(trade.id);
   const reply = (accept) => async () => {
     try {

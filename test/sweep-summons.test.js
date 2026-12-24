@@ -259,8 +259,11 @@ describe('a sweep at a summoner whose summon stands', () => {
       const classLevel = [0, 70, 130, 230, 330, 430][stage(evolution.id)];
       for (const skill of evolution.skills.filter((id) => content.skillsById[id].kind === 'summon')) {
         const summoner = formOf(evolution.id, { id: 'e0', side: 'enemy', skills: [skill], classLevel, level: Math.round(classLevel / 1.15) });
-        const mage = formOf('archmage', { id: 'a0', side: 'ally', skills: ['meteor-shower'], classLevel: 120, level: 100 });
-        const fight = simulateFight({ allies: [mage], enemies: [summoner], rng: createRng(`sweep-summons:${skill}`), content, record: true, maxActions: 160, even: true });
+        // (The Arcymag, of a lower level than most of them, with HP and mana
+        // enough to the end.)
+        const plain = formOf('archmage', { id: 'a0', side: 'ally', skills: ['meteor-shower'], classLevel: 120, level: 100 });
+        const mage = { ...plain, hp: plain.maxHp * 1000, maxHp: plain.maxHp * 1000, mana: 1e6, maxMana: 1e6 };
+        const fight = simulateFight({ allies: [mage], enemies: [summoner], rng: createRng(`sweep-summons:${skill}`), content, record: true, maxActions: 800, even: true });
         let landed = 0;
         for (const { moment, befores, hp } of sweepsAtSummons(fight.events, 'a0', 'meteor-shower')) {
           // A blow of one blinded (the Miecz Niebios's sacrum blinds) may

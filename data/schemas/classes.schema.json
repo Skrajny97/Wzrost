@@ -31,7 +31,7 @@
         "additionalProperties": false,
         "required": ["strength", "dexterity", "vitality", "endurance", "intellect", "wisdom", "perception", "will"],
         "properties": { "strength": { "$ref": "#/definitions/effects" }, "dexterity": { "$ref": "#/definitions/effects" }, "vitality": { "$ref": "#/definitions/effects" }, "endurance": { "$ref": "#/definitions/effects" }, "intellect": { "$ref": "#/definitions/effects" }, "wisdom": { "$ref": "#/definitions/effects" }, "perception": { "$ref": "#/definitions/effects" }, "will": { "$ref": "#/definitions/effects" } },
-        "description": "Co i ile daje tej klasie punkt każdej statystyki (src/engine/stat-gives.js; DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.67, 23.12.2026)”). Każda statystyka daje coś każdej klasie, a siła ciosu statystyki, którą bije broń, jest osobno (statDamage). hp, armor, magicResist i mana: tyle za punkt. dodge, crit i effectResist: tyle wskaźnika za punkt, a szansę daje wskaźnik wobec K poziomu przeciwnika. speed: ile punktów liczy się do szybkości. blows (każdy cios i umiejętność), plain (ciosy bez umiejętności), skills (umiejętności), heals (leczenie i osłony), potions (mikstury) i critPower (siła krytyka): o tyle razy punkty / K poziomu postaci więcej. recovery: najwyżej taka część reszty brakującego HP więcej po wygranej walce na wyprawie, według punktów wobec K."
+        "description": "Co i ile daje tej klasie punkt każdej statystyki (src/engine/stat-gives.js; DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.69, 23.12.2026)”). Każda statystyka daje coś każdej klasie, a siła ciosu statystyki, którą bije broń, jest osobno (statDamage). hp, armor, magicResist i mana: tyle za punkt. dodge, crit i effectResist: tyle wskaźnika za punkt, a szansę daje wskaźnik wobec K poziomu przeciwnika. speed: ile punktów liczy się do szybkości. blows (każdy cios i umiejętność), plain (ciosy bez umiejętności), skills (umiejętności), heals (leczenie i osłony), potions (mikstury) i critPower (siła krytyka): o tyle razy punkty / K poziomu postaci więcej. recovery: najwyżej taka część reszty brakującego HP więcej po wygranej walce na wyprawie, według punktów wobec K."
       },
       "levelMana": {
         "type": "number",
@@ -105,7 +105,6 @@
         "plain": { "type": "number", "minimum": 0 },
         "skills": { "type": "number", "minimum": 0 },
         "heals": { "type": "number", "minimum": 0 },
-        "potions": { "type": "number", "minimum": 0 },
         "critPower": { "type": "number", "minimum": 0 },
         "recovery": { "type": "number", "minimum": 0 }
       }

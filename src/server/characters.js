@@ -75,6 +75,7 @@ import {
   pointsMissing,
   pointSpreadOf,
   pointValues,
+  bySuggestion,
   spreadBefore,
   statSentence,
   gainedTimePoints,
@@ -1494,7 +1495,7 @@ export function coreOf(row) {
 export const lookOfRow = (row) => wornLook(JSON.parse(row.cosmetics ?? '{}'), { classId: row.class_id, evolution: row.evolution ?? null }, content());
 
 export function engineCharacter(row) {
-  const { points, more, byClass } = pointsOf(row);
+  const { points, more, byClass, advised } = pointsOf(row);
   const { outfit, form } = row.cosmetics ? lookOfRow(row) : { outfit: null, form: null };
   // The Rdzeń's Artefakty and its gem work in the character's fights and
   // stats (core.js in the engine), where the Labirynt is on.
@@ -1536,9 +1537,17 @@ export function engineCharacter(row) {
   // A character that has not given its points anew yet counts with all of
   // them spread by its class (stat-points.js).
   if (byClass) character.bonusPoints += pointsMissing(character, content());
-  // Where the game gives the points out by itself and what it suggests has
-  // changed since, all of them go out anew by the suggestion of today.
-  if ((simple || character.autoPoints) && spreadBefore(character, content())) character.points = {};
+  // Points that lie as the game suggested before it changed its mind go out
+  // anew by the suggestion of today: all of them where the game gives them
+  // out by itself, and as many as were given where the player does, once
+  // (`advised`: given since then), and the Statystyki say so (`movedPoints`).
+  if (spreadBefore(character, content())) {
+    if (simple || character.autoPoints) character.points = {};
+    else if (!advised) {
+      character.points = bySuggestion(character, content());
+      character.movedPoints = true;
+    }
+  }
   if ((simple || character.autoPoints || byClass) && freePoints(character, content()) > 0) character.points = autoDistribute(character, content());
   return character;
 }
@@ -2257,6 +2266,8 @@ function givingView(player, character, sources, now) {
   return {
     each: pointSources({ level: 2, classLevel: 1 }, game).character,
     auto: autoPointsOn(row),
+    // Given out by the new suggestion of the game in place of the old one.
+    moved: character.movedPoints === true,
     stats: order.map((id) => ({
       id,
       accusative: game.statsById[id].accusative,
@@ -2785,7 +2796,7 @@ const profileStats = (/** @type {any} */ view) => {
     maxMana: combat.maxMana,
     damage: combat.damage,
     damageKind: combat.damageKind,
-    armor: { total: armor.total, equipment: armor.equipment, endurance: armor.endurance, will: armor.will, trait: armor.trait, core: armor.core },
+    armor: { total: armor.total, equipment: armor.equipment, stats: armor.stats, trait: armor.trait, core: armor.core },
     magicResist: magicResist.total,
     dodge: dodge.chance,
     crit: crit.chance,
@@ -3583,21 +3594,26 @@ export function itemPowers(player, item) {
 // POST /api/character/simple { on }: the simplified mode (1690 A, 1692 B,
 // 1693 A) on or off, kept with the character so that it holds on every
 // device. While it is on, the free points go out by the class's path at once
-// (engineCharacter); switched either way, they stay where they went, as
-// "Rozdaj według klasy" would have put them, so the character is just as
-// strong after it. Switched on with free points, which then go out, not
-// while it is out exploring, as "Rozdaj według klasy" itself.
+// and, where what the class suggests has changed since, all of them go out
+// anew (engineCharacter); switched either way, they are kept as the mode
+// counted them, so the character is just as strong after it. Switched on
+// where that moves its points, not while it is out exploring, as "Rozdaj
+// według klasy" itself.
 export async function setSimpleMode(context) {
   const { player } = await requirePlayer(context);
   const body = await readJson(context.request);
   if (typeof body?.on !== 'boolean') throw new ApiError(400, 'invalid_settings', 'Nieprawidłowe ustawienie.');
   const { row } = player;
-  // Its points as they are kept, without the mode's.
-  const raw = engineCharacter({ ...row, prefs: JSON.stringify({ ...prefsOf(row), simple: false }) });
-  const free = freePoints(raw, content()) > 0;
-  if (body.on && free) requireNotExploring(player, context.now);
-  const points = free && (body.on || simpleOn(row)) ? pointsJson(row, autoDistribute(raw, content())) : null;
   const prefs = JSON.stringify({ ...prefsOf(row), simple: body.on });
+  // Its points as it counts now, and as the mode counts them, switched on
+  // or still on. Until 23.12.2026 the points kept were those without the
+  // mode's, so leaving the mode put a character back on the suggestion of
+  // before, weaker and without a word (the audit of the statistics).
+  const now = engineCharacter(row).points;
+  const counted = body.on ? engineCharacter({ ...row, prefs }).points : now;
+  const differ = (one, other) => Object.keys({ ...one, ...other }).some((stat) => (one[stat] ?? 0) !== (other[stat] ?? 0));
+  if (body.on && differ(counted, now)) requireNotExploring(player, context.now);
+  const points = (body.on || simpleOn(row)) && givenAnew(row) && differ(counted, pointsOf(row).points) ? pointsJson(row, counted) : null;
   const result = await context.env.DB.prepare(`UPDATE characters SET prefs = ?, ${points ? 'points = ?, ' : ''}version = version + 1 WHERE id = ? AND version = ?`)
     .bind(prefs, ...(points ? [points] : []), row.id, row.version)
     .run();

@@ -167,11 +167,11 @@ describe('Zasadzka (464)', () => {
     // Piaskun, and only such a fight, opens with it.
     const { character, equipped, plan } = playerOf('realistic', 'warrior', 130, content);
     const companions = companionsOf(plan, 130, 0, content);
-    const hunt = simulateHunt({ character, equipped, hp: 99999, name: 'Mira', areaId: 'heather-dunes', minutes: 240, seed: 'wydmy', avoidRare: true, companions }, content);
+    const fights = ['wydmy', 'wydmy-2', 'wydmy-3', 'wydmy-4'].flatMap((seed) => simulateHunt({ character, equipped, hp: 99999, name: 'Mira', areaId: 'heather-dunes', minutes: 240, seed, avoidRare: true, companions }, content).fights);
     const lurking = (fight) => fight.enemies.some((enemy) => enemy.monsterId === 'sandman');
-    assert.ok(hunt.fights.filter(lurking).length >= 3, `${hunt.fights.length} fights`);
-    assert.ok(hunt.fights.some((fight) => !lurking(fight)));
-    for (const fight of hunt.fights) {
+    assert.ok(fights.filter(lurking).length >= 3, `${fights.length} fights`);
+    assert.ok(fights.some((fight) => !lurking(fight)));
+    for (const fight of fights) {
       assert.equal(fight.events[0].kind === 'ambush', lurking(fight));
       if (lurking(fight)) assert.ok(creaturesFirst(fight, fight.enemiesView.map((enemy) => enemy.id)));
     }

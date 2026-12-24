@@ -1,27 +1,44 @@
-// How much a form's skills and trait make a character stronger than its
-// numbers alone say, for the Moc (src/engine/preview.js, exactPower; the
+// How much a character's skills and its form's trait make it stronger than
+// its numbers alone say, for the Moc (src/engine/preview.js, exactPower; the
 // author, 23.12.2026: „żeby w nim wszystko działało i Moc też się dobrze
 // liczyła”). The Moc counts the damage, the HP and what guards them; what a
 // form does with them it cannot see: an Arkanista's weapon hits weaker than
 // its class's, as its summons do the work, so its Moc fell at the evolution.
 //
-// Each form's realistic player (tools/difficulty-sim.mjs) stands against
-// its own plain copy, the same character without the skills and the trait:
-//   - in duels, the copy's damage and HP raised until it wins half of them;
-//   - alone on explorations, the creatures raised until it falls half of the
-//     time, itself and the copy.
-// The middle of both, over what the skills of the class before the evolution
-// add, is the form's number in data/form-power.json: 1.5 is a character half
-// again as strong. Beside it, how much the Moc of one and the same character
-// grows at the evolution from the form before.
+// Everything is measured in duels, by the Arena's own rules (lone
+// explorations are not counted: nobody goes on them alone). The fifteen
+// lines of a stage, up to the third evolution each as the live game's usual
+// character of its class and level (tools/usual-characters.mjs), and later,
+// where there are few or none, as its realistic player (difficulty-sim.mjs):
+//   - against the fourteen other lines: how many times stronger, in damage
+//     and in HP, the other has to be to win half of the duels. This says how
+//     the fifteen stand beside each other. Never against its own twin: a
+//     duel of two alike hangs on a hair of speed;
+//   - against its own plain copy, the same character without the skills and
+//     the trait. This says how high the whole stage stands over the one
+//     before, by the middle of the fifteen.
+// So a form's number in data/form-power.json (`forms`) is the stage's middle
+// times the form's place among the fifteen, over what its numbers alone say:
+// 2 is a character twice as strong as its damage, HP and armour tell. The
+// classes before the first evolution are the stage 0, each the middle of its
+// three lines (`classes`). Measured against its own copy alone, a form with
+// weak plain blows had a big number and was no stronger for it: from the
+// 240th level on the higher Moc told the winner of 52 to 56 pairs in 100.
 //
-//   node tools/form-power.mjs             every form
-//   STAGE=3 node tools/form-power.mjs     the forms of one stage
+// `plain`: the part of a character's own blows struck without a skill, the
+// mean of all lines and stages. `measured`: the mark of the numbers of the
+// game it was all measured on (balanceMark), so that test/form-power.test.js
+// tells when they have changed since.
+//
+//   node tools/form-power.mjs             every class and form
+//   STAGE=3 node tools/form-power.mjs     those of one stage
 //   node tools/form-power.mjs --write     all of them, into the data
+//   SALT=b node tools/form-power.mjs      with other draws, for the noise
 //
-// Run it with --write after every change of the forms' balance;
-// test/form-power.test.js tells when the numbers are out of date.
+// Run it with --write after every change of the balance of the classes, the
+// forms or the duel (about two minutes).
 
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -30,43 +47,66 @@ import { Worker, isMainThread, parentPort, workerData } from 'node:worker_thread
 import * as engine from '../src/engine/index.js';
 import { playerOf } from './difficulty-sim.mjs';
 import { evolvedSkills } from './evolution-sim.mjs';
-import { areaForLevel } from './simulate.mjs';
+import { USUAL, usualCharacter } from './usual-characters.mjs';
 import { loadData } from './validate-data.mjs';
 
 const FILE = new URL('../data/form-power.json', import.meta.url);
-// The character levels each stage is measured at.
-const LEVELS = [[30, 45], [62, 85], [118, 155], [222, 262], [295, 330], [390, 430]];
+// The character levels each stage is measured at, each in SETS sets of gear:
+// up to the third evolution the usual one, a little poorer and a little
+// richer (RICH), then two draws of the realistic player's.
+const LEVELS = [[30, 40], [62], [128], [235], [295, 330], [390, 430]];
+const SETS = 2;
+const RICH = [0.85, 1.2];
+// Duels of one question, each side first in half of them.
+const DUELS = 6;
 const PLAIN = { kind: 'none', params: {} };
 const mean = (values) => values.reduce((sum, one) => sum + one, 0) / values.length;
+const middle = (values) => Math.exp(mean(values.map(Math.log)));
+// The mean without the two lowest and the two highest: one line that a seal
+// or a stun decides against says little of a form's place among all.
+const trimmed = (values) => mean(values.length < 8 ? values : [...values].sort((a, b) => a - b).slice(2, -2));
 
-function games() {
-  const plain = (data) => {
-    for (const form of data.evolutions.evolutions) form.trait = { ...form.trait, ...PLAIN };
-    return data;
+// The numbers of the game a duel reads: what is measured here goes with them.
+export function balanceMark(data) {
+  const pick = (one, keys) => Object.fromEntries(keys.filter((key) => one[key] !== undefined).map((key) => [key, one[key]]));
+  const skills = Array.isArray(data.skills) ? data.skills : data.skills.skills;
+  const read = {
+    classes: data.classes.map((cls) => pick(cls, ['id', 'autoPoints', 'baseStats', 'growth', 'levelMana', 'ownSpeed', 'perClassLevel', 'recovery', 'statDamage', 'statGives'])),
+    forms: data.evolutions.evolutions.map((form) => ({
+      ...pick(form, ['id', 'from', 'as', 'autoPoints', 'gear', 'growth', 'hp', 'perClassLevel', 'scaling', 'skills', 'statDamage', 'statGives', 'weaponDamage']),
+      trait: pick(form.trait, ['kind', 'params']),
+    })),
+    skills: [...skills, ...data.evolutions.skills].map((skill) => pick(skill, ['id', 'from', 'kind', 'mana', 'manaShare', 'cooldown', 'once', 'classLevel', 'params'])),
+    balance: pick(data.balance, ['combat', 'character', 'statRule', 'skills', 'progression', 'sideStats']),
+    duel: data.settlement.arena.duel,
   };
-  // The creatures `step` tenths stronger, in both what they strike and stand.
-  const stronger = (step, bare) => {
-    const data = bare ? plain(loadData()) : loadData();
-    const times = 0.3 * 1.1 ** step;
-    data.balance.challenge.strength = { ...data.balance.challenge.strength, fromLevel: 1, damage: times, hp: times };
-    return engine.buildContent(data);
-  };
-  const kept = new Map();
-  return {
-    content: engine.buildContent(loadData()),
-    bare: engine.buildContent(plain(loadData())),
-    stronger: (step, bare) => {
-      const key = `${step}:${bare}`;
-      if (!kept.has(key)) kept.set(key, stronger(step, bare));
-      return kept.get(key);
-    },
-  };
+  // (The words some parameters carry choose a sentence and nothing else.)
+  return createHash('sha256').update(JSON.stringify(read, (key, value) => (key === 'words' || key === '$comment' ? undefined : value))).digest('hex').slice(0, 16);
 }
 
 const stageOf = (form) => form?.stage ?? 0;
 const firstOf = (form, content) => (form.from ? firstOf(content.evolutionsById[form.from], content) : form);
-// The player of a path at a level, as the form it is there; null when it is another.
-export function playerAs({ classId, path, formId }, level, set, content) {
+
+// The lines of every stage: each class by the skill that leads it (stage 0),
+// and every form.
+export function linesOf(content) {
+  return [
+    ...content.skills.filter((skill) => !skill.evolution).map((skill) => ({ stage: 0, classId: skill.classId, path: skill.id, formId: null, name: skill.path, id: skill.id })),
+    ...content.evolutions.map((form) => ({ stage: stageOf(form), classId: form.classId, path: firstOf(form, content).path, formId: form.id, name: form.name, id: form.id })),
+  ];
+}
+// The player of a line at a level, as the form it is there; null when it is another.
+export function playerAs({ stage, classId, path, formId }, level, set, content) {
+  const usual = USUAL.filter((one) => one.classId === classId && one.stage === stage).sort((a, b) => Math.abs(a.level - level) - Math.abs(b.level - level))[0];
+  if (usual) {
+    // Before the evolution the skill that leads the line, and its second one
+    // from the 30th class level on.
+    const own = content.skills.filter((skill) => skill.classId === classId && !skill.evolution).map((skill) => skill.id);
+    const top = content.balance.skills.maxLevel;
+    const second = usual.classLevel - 9 - top;
+    const skills = { [path]: Math.max(1, Math.min(top, usual.classLevel - 9)), ...(second > 0 && { [own.find((id) => id !== path)]: Math.min(top, second) }) };
+    return usualCharacter(usual, formId ? content.evolutionsById[formId] : null, content, { level, times: RICH[set], skills });
+  }
   const { character, equipped } = playerOf('realistic', classId, level, content, set, path);
   return (character.evolution ?? null) === formId ? { character, equipped, name: 'x' } : null;
 }
@@ -74,86 +114,110 @@ export function playerAs({ classId, path, formId }, level, set, content) {
 export const numbers = (player, content) =>
   engine.exactPower({ ...engine.combatValues(player.character, engine.powerGear(player.equipped, content), content), form: 1 }, content);
 
-// How many times stronger its plain copy has to be to win half of the duels.
-function inDuels(player, copy, seed, { content, bare }) {
+const bareOf = (data) => {
+  for (const form of data.evolutions.evolutions) form.trait = { ...form.trait, ...PLAIN };
+  return engine.buildContent(data);
+};
+export const games = () => ({ content: engine.buildContent(loadData()), bare: bareOf(loadData()) });
+
+// How many times stronger, in damage and in HP, `rival` has to be to win half
+// of the duels with `player`; `other`: the rules the rival's own fighter is
+// made by (a plain copy's know no trait).
+function evenAt(player, rival, seed, content, other = content, [from, to] = [0.25, 4]) {
   const { level } = player.character;
   const tempo = engine.duelTempo(level, level, content);
   const { maxMoves, drawMargin } = engine.arenaRules(content).duel;
   const full = (id, side) => engine.duelist(player, id, side, tempo, content);
-  const plain = (id, side, times) => {
-    const unit = engine.duelist(copy, id, side, tempo, bare);
+  const against = (id, side, times) => {
+    const unit = engine.duelist(rival, id, side, tempo, other);
     return { ...unit, damageScale: unit.damageScale * times, maxHp: Math.round(unit.maxHp * times), hp: Math.round(unit.maxHp * times) };
   };
   const wins = (times) => {
     let sum = 0;
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < DUELS; i++) {
       for (const first of [true, false]) {
-        const ally = first ? full('a0', 'ally') : plain('a0', 'ally', times);
-        const enemy = first ? plain('e0', 'enemy', times) : full('e0', 'enemy');
+        const ally = first ? full('a0', 'ally') : against('a0', 'ally', times);
+        const enemy = first ? against('e0', 'enemy', times) : full('e0', 'enemy');
         const fight = engine.simulateFight({ allies: [ally], enemies: [enemy], rng: engine.createRng(`${seed}:${i}`), content, record: false, maxActions: maxMoves, duel: engine.duelRules(content) });
         const ahead = fight.won === null ? engine.judgeShare(fight, [ally]) - engine.judgeShare(fight, [enemy]) : fight.won ? 1 : -1;
         const won = Math.abs(ahead) <= drawMargin ? 0.5 : ahead > 0 ? 1 : 0;
         sum += first ? won : 1 - won;
       }
     }
-    return sum / 16;
+    return sum / (2 * DUELS);
   };
-  let [low, high] = [0.5, 16];
-  for (let i = 0; i < 9; i++) {
-    const middle = Math.sqrt(low * high);
-    if (wins(middle) >= 0.5) low = middle;
-    else high = middle;
+  let [low, high] = [from, to];
+  while (high / low > 1.03) {
+    const half = Math.sqrt(low * high);
+    if (wins(half) >= 0.5) low = half;
+    else high = half;
   }
   return Math.sqrt(low * high);
 }
 
-// How many tenths stronger the creatures of its place may be before it falls
-// half of the time, alone on two-hour explorations.
-function onExplorations(player, seed, bare, { stronger }) {
-  const stands = (step) => {
-    const game = stronger(step, bare);
-    const area = areaForLevel(player.character.level, game);
-    const place = game.areasById[area.id] ? game : { ...game, areasById: { ...game.areasById, [area.id]: area } };
-    const hp = engine.playerCombatant(player, game).maxHp;
-    let stood = 0;
-    for (let i = 0; i < 6; i++) if (engine.simulateHunt({ ...player, hp, areaId: area.id, minutes: 120, seed: `${seed}:${i}` }, place).result !== 'fainted') stood += 1;
-    return stood >= 3;
-  };
-  let [low, high] = [0, 60];
-  while (high - low > 1) {
-    const middle = (low + high) >> 1;
-    if (stands(middle)) low = middle;
-    else high = middle;
-  }
-  return low;
-}
-
-export function measure(job, game = games(), sets = 2) {
-  const found = [];
-  for (const level of LEVELS[job.stage]) {
-    for (let set = 0; set < sets; set++) {
-      const player = playerAs(job, level, set, game.content);
-      if (!player) continue;
-      const copy = { ...player, character: { ...player.character, skills: {} } };
-      const by = numbers(copy, game.bare) / numbers(player, game.content);
-      // A draw of its own for each form: the same few for all would decide
-      // for all alike.
-      const seed = `${job.formId ?? job.path}:${level}:${set}`;
-      const duels = by * inDuels(player, copy, seed, game);
-      const alone = by * 1.1 ** (onExplorations(player, seed, false, game) - onExplorations(copy, seed, true, game));
-      found.push([duels, alone]);
+// The part of its own blows a player strikes without a skill, against one rival.
+function plainShare(player, rival, seed, content) {
+  let [plain, all] = [0, 0];
+  for (const first of [true, false]) {
+    const { fight } = engine.arenaDuel({ attacker: first ? player : rival, defender: first ? rival : player, seed: `${seed}:${first}` }, content, { record: true });
+    const own = first ? 'a0' : 'e0';
+    for (const event of fight.events) {
+      if ((event.kind !== 'hit' && event.kind !== 'crit') || event.actor !== own || event.summon || !(event.damage > 0)) continue;
+      all += event.damage;
+      if (!event.skill) plain += event.damage;
     }
   }
-  if (found.length === 0) throw new Error(`${job.formId ?? job.path}: no player of it at the levels of its stage`);
-  const [duels, alone] = [0, 1].map((at) => mean(found.map((one) => one[at])));
-  return { duels, alone, both: Math.sqrt(duels * alone) };
+  return all > 0 ? plain / all : null;
 }
 
-export function jobsOf(content) {
-  return [
-    ...content.skills.filter((skill) => !skill.evolution).map((skill) => ({ stage: 0, classId: skill.classId, path: skill.id, formId: null, name: skill.path })),
-    ...content.evolutions.map((form) => ({ stage: stageOf(form), classId: form.classId, path: firstOf(form, content).path, formId: form.id, name: form.name })),
-  ];
+// One question of the measure, answered by a worker.
+export function answer({ kind, line, rival, level, set, salt = '' }, { content, bare }) {
+  const player = playerAs(line, level, set, content);
+  if (!player) return null;
+  if (kind === 'copy') {
+    // Its plain copy, by the same numbers of the Moc.
+    const copy = { ...player, character: { ...player.character, skills: {} } };
+    return (numbers(copy, bare) / numbers(player, content)) * evenAt(player, copy, `${salt}${line.id}:${level}:${set}`, content, bare, [0.5, 16]);
+  }
+  const other = playerAs(rival, level, set, content);
+  if (!other) return null;
+  const seed = `${salt}${line.id}:${rival.id}:${level}:${set}`;
+  return kind === 'plain' ? plainShare(player, other, seed, content) : evenAt(player, other, seed, content);
+}
+
+// Everything to ask of a stage. The share of the plain blows against every
+// fourth line only: it is one mean of them all.
+export function questionsOf(stage, content, salt = '') {
+  const lines = linesOf(content).filter((line) => line.stage === stage);
+  return LEVELS[stage].flatMap((level) =>
+    Array.from({ length: SETS }, (_, set) => set).flatMap((set) => [
+      ...lines.map((line) => ({ kind: 'copy', stage, line, level, set, salt })),
+      ...lines.flatMap((line, index) => lines.slice(index + 1).map((rival) => ({ kind: 'field', stage, line, rival, level, set, salt }))),
+      ...(set === 0 ? lines.flatMap((line, index) => [4, 8, 12].map((step) => ({ kind: 'plain', stage, line, rival: lines[(index + step) % lines.length], level, set, salt }))) : []),
+    ]),
+  );
+}
+
+// The numbers of a stage from the answers: { id of a line: number }.
+export function numbersOfStage(stage, all, content) {
+  const lines = linesOf(content).filter((line) => line.stage === stage);
+  const answers = all.filter((one) => one.stage === stage);
+  const height = middle(answers.filter(({ kind, value }) => kind === 'copy' && value).map(({ value }) => value));
+  const places = new Map(lines.map((line) => [line.id, []]));
+  for (const level of LEVELS[stage]) {
+    for (let set = 0; set < SETS; set++) {
+      const here = answers.filter((one) => one.kind === 'field' && one.level === level && one.set === set && one.value);
+      const found = lines.flatMap((line) => {
+        const beside = here.flatMap(({ line: own, rival, value }) => (own.id === line.id ? [Math.log(value)] : rival.id === line.id ? [-Math.log(value)] : []));
+        return beside.length > 0 ? [[line.id, Math.exp(trimmed(beside)) / numbers(playerAs(line, level, set, content), content)]] : [];
+      });
+      if (found.length === 0) continue;
+      const half = middle(found.map(([, value]) => value));
+      for (const [id, value] of found) places.get(id).push(value / half);
+    }
+  }
+  for (const line of lines) if (places.get(line.id).length === 0) throw new Error(`${line.id}: no player of it at the levels of its stage`);
+  return Object.fromEntries(lines.map((line) => [line.id, height * middle(places.get(line.id))]));
 }
 
 // How many times the numbers alone of one and the same character are, as the
@@ -177,40 +241,51 @@ export function atEvolution(form, content) {
 
 if (!isMainThread && workerData?.formPower) {
   const game = games();
-  parentPort.on('message', (job) => {
-    if (!job) return process.exit(0);
-    parentPort.postMessage({ job, ...measure(job, game, workerData.sets) });
+  parentPort.on('message', (questions) => {
+    if (!questions) return process.exit(0);
+    parentPort.postMessage(questions.map((one) => ({ ...one, value: answer(one, game) })));
   });
 } else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const write = process.argv.includes('--write');
-  const content = engine.buildContent(loadData());
+  const data = loadData();
+  const content = engine.buildContent(data);
   const stage = process.env.STAGE === undefined || write ? null : Number(process.env.STAGE);
-  const jobs = jobsOf(content).filter((job) => stage === null || job.stage === stage || job.stage === 0);
-  const found = new Map();
+  const stages = LEVELS.map((_, index) => index).filter((index) => stage === null || index === stage);
+  const questions = stages.flatMap((index) => questionsOf(index, content, process.env.SALT ?? ''));
+  const answers = [];
   let next = 0;
-  await Promise.all(Array.from({ length: Math.min(Number(process.env.THREADS ?? availableParallelism()), jobs.length) }, () => new Promise((done, broken) => {
-    const worker = new Worker(fileURLToPath(import.meta.url), { workerData: { formPower: true, sets: Number(process.env.SETS ?? 2) } });
-    const give = () => worker.postMessage(next < jobs.length ? jobs[next++] : null);
-    worker.on('message', ({ job, ...result }) => {
-      found.set(job.formId ?? job.path, result);
+  await Promise.all(Array.from({ length: Number(process.env.THREADS ?? availableParallelism()) }, () => new Promise((done, broken) => {
+    const worker = new Worker(fileURLToPath(import.meta.url), { workerData: { formPower: true } });
+    const give = () => {
+      const some = questions.slice(next, next + 12);
+      next += some.length;
+      worker.postMessage(some.length > 0 ? some : null);
+    };
+    worker.on('message', (some) => {
+      answers.push(...some);
       give();
     });
     worker.on('error', broken);
     worker.on('exit', done);
     give();
   })));
-  const ofClass = Object.fromEntries(content.classes.map((cls) => [cls.id, mean(jobs.filter((job) => job.stage === 0 && job.classId === cls.id).map((job) => found.get(job.path).both))]));
-  const forms = Object.fromEntries(jobs.filter((job) => job.formId).map((job) => [job.formId, Math.round((100 * found.get(job.formId).both) / ofClass[job.classId]) / 100]));
-  console.log(`Klasy przed ewolucją: ${content.classes.map((cls) => `${cls.name} ${ofClass[cls.id].toFixed(2)}`).join(', ')}`);
-  for (const job of jobs.filter((one) => one.formId)) {
-    const form = content.evolutionsById[job.formId];
-    const before = form.from ? (forms[form.from] ?? content.formPower[form.from] ?? 1) : 1;
-    const { duels, alone } = found.get(job.formId);
-    console.log(`  ${job.stage} ${job.name.padEnd(20)} ${forms[job.formId].toFixed(2)}  (pojedynki ${duels.toFixed(2)}, samotnie ${alone.toFixed(2)})  Moc przy ewolucji ×${((atEvolution(form, content) * forms[job.formId]) / before).toFixed(2)}`);
+  const hundredth = (value) => Math.round(100 * value) / 100;
+  const plain = hundredth(mean(answers.filter(({ kind, value }) => kind === 'plain' && value !== null).map(({ value }) => value)));
+  // The numbers alone hold the plain blows by the share just measured.
+  const counted = { ...content, plainShare: stage === null ? plain : content.plainShare };
+  const found = Object.assign({}, ...stages.map((index) => numbersOfStage(index, answers, counted)));
+  const ofClass = (id) => hundredth(middle(content.skills.filter((skill) => skill.classId === id && !skill.evolution).map((skill) => found[skill.id])));
+  const classes = stages.includes(0) ? Object.fromEntries(content.classes.map((cls) => [cls.id, ofClass(cls.id)])) : content.classPower;
+  const forms = Object.fromEntries(content.evolutions.map((form) => [form.id, found[form.id] ? hundredth(found[form.id]) : content.formPower[form.id]]));
+  console.log(`Ciosy bez umiejętności: ${plain.toFixed(2)} ciosów postaci (dziś w danych ${content.plainShare})`);
+  console.log(`Klasy przed ewolucją: ${content.classes.map((cls) => `${cls.name} ${classes[cls.id].toFixed(2)}`).join(', ')}`);
+  for (const form of content.evolutions.filter((one) => found[one.id])) {
+    const rise = (atEvolution(form, counted) * forms[form.id]) / (form.from ? forms[form.from] : classes[form.classId]);
+    console.log(`  ${stageOf(form)} ${form.name.padEnd(20)} ${forms[form.id].toFixed(2)}  Moc przy ewolucji ×${rise.toFixed(2)}${rise < 1.16 ? '  MNIEJ NIŻ O JEDNĄ SZÓSTĄ' : ''}`);
   }
   if (write) {
-    const was = JSON.parse(readFileSync(FILE, 'utf8'));
-    writeFileSync(FILE, `${JSON.stringify({ $comment: was.$comment, forms }, null, 2)}\n`);
+    const { $comment } = JSON.parse(readFileSync(FILE, 'utf8'));
+    writeFileSync(FILE, `${JSON.stringify({ $comment, measured: balanceMark(data), plain, classes, forms }, null, 2)}\n`);
     console.log('Zapisane w data/form-power.json.');
   }
 }

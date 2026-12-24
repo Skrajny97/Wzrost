@@ -26,10 +26,10 @@ import { leagueName } from './arena-league.js';
 import { companionFace, formShown, portraitFace } from './art.js';
 import { bulkSheet, repeated } from './bulk.js';
 import { h, icon } from './dom.js';
-import { dateTimeFormat, formatDecimal, formatNumber } from './format.js';
+import { dateTimeFormat, formatNumber } from './format.js';
 import { chestContents } from './guild-trials.js';
 import { t } from './i18n.js';
-import { nameButton, rewardsCard, say, signed, statusCard, tableCard, timeLeft, weekLabel } from './pvp-arena.js';
+import { nameButton, rewardsCard, say, signed, statusCard, tableCard, timeLeft, weekLabel, weakerThere } from './pvp-arena.js';
 import { call, serverNow } from './state.js';
 import { afterSheet, howItWorks, openSheet, systemPanel, toast, withButton } from './ui.js';
 import { bust } from './screens/select.js';
@@ -431,7 +431,7 @@ export function mountTeamArena(holder, { place = null, onDue = () => {} } = {}) 
       defencesCard(),
       rivalsPart(),
       howItWorks(null, [
-        say(texts.rules, { perDay: numbers.perDay, most: numbers.most, tempo: formatDecimal(numbers.tempo), moves: numbers.moves }),
+        say(texts.rules, { perDay: numbers.perDay, most: numbers.most, weaker: weakerThere(view), summonLess: numbers.summonLess, moves: numbers.moves }),
         say(texts.rerollRule, { rerolls: numbers.rerolls }),
         say(texts.ratingRules, { start: numbers.start, share: numbers.share }),
       ]),

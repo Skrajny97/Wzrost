@@ -18,17 +18,17 @@
   "mainQuick": "Decyduje o sile Twoich ciosów i umiejętności. Szybciej się też ruszasz i częściej unikasz ciosów.",
   "texts": {
     "strength": { "side": "Mocniej bijesz zwykłymi ciosami i przynosisz trochę więcej zasobów z wypraw." },
-    "dexterity": { "own": "Szybciej się ruszasz i częściej unikasz ciosów.", "side": "Trochę szybciej się ruszasz i czasem unikniesz ciosu." },
+    "dexterity": { "own": "Szybciej się ruszasz, częściej unikasz ciosów i częściej trafiasz krytycznie.", "side": "Trochę szybciej się ruszasz i czasem unikniesz ciosu." },
     "vitality": { "own": "Masz więcej HP." },
     "endurance": { "own": "Lepiej znosisz i ciosy, i czary.", "side": "Masz więcej pancerza, więc ciosy mniej Cię ranią." },
     "intellect": { "side": "Twoje umiejętności są mocniejsze, a profesje dają trochę więcej doświadczenia." },
     "wisdom": {
-      "mage": "Twoje czary są mocniejsze i masz więcej many.",
-      "cleric": "Mocniej leczysz i osłaniasz, a po wygranej walce na wyprawie wraca Ci więcej HP. Masz też więcej many.",
-      "summons": "Masz więcej many, a od niej zależy HP Twoich przywołańców. Twoje czary też są mocniejsze.",
-      "side": "Mikstury działają mocniej, a po wygranej walce na wyprawie wraca Ci trochę więcej HP."
+      "mage": "Szybciej się ruszasz, masz więcej many i lepiej znosisz czary. Twoje czary są też trochę mocniejsze.",
+      "cleric": "Mocniej leczysz i osłaniasz, szybciej się ruszasz i masz więcej many. Po wygranej walce na wyprawie wraca Ci więcej HP, a czary mniej Cię ranią.",
+      "summons": "Masz więcej many, a od niej zależy HP Twoich przywołańców. Szybciej się też ruszasz i lepiej znosisz czary.",
+      "side": "Bijesz odrobinę mocniej, mikstury lepiej działają, a po wygranej walce na wyprawie wraca Ci trochę więcej HP."
     },
-    "perception": { "own": "Częściej i mocniej trafiasz krytycznie.", "side": "Częściej trafiasz krytycznie." },
+    "perception": { "own": "Częściej i mocniej trafiasz krytycznie. Szybciej się też ruszasz.", "side": "Częściej trafiasz krytycznie." },
     "will": { "side": "Lepiej znosisz czary, ogłuszenia i trucizny." }
   }
 }

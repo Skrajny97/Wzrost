@@ -248,8 +248,8 @@ describe('the points given anew', () => {
   });
 
   test('not for a new character, a low one that never gave any, nor in the introduction', async () => {
-    // New: its points wait as after any level.
-    assert.deepEqual(await stored(), { anew: { points: {} } });
+    // New: its points wait as after any level, and it knows today's advice.
+    assert.deepEqual(await stored(), { anew: { points: {}, advice: 2 } });
     await run("UPDATE characters SET level = 4 WHERE name = 'Jagna'");
     const fresh = await character();
     assert.equal(fresh.giving.anew, null);
@@ -311,7 +311,7 @@ assert.equal(reset.data.character.freePoints, up.freePoints + up.stats.reduce((a
   });
 
   // 23.12.2026: what „Rozdaj według klasy” suggests changed for some lines.
-  test('where the game gives the points itself, those spread by the suggestion before go out by today\'s; a spread by hand stays', async () => {
+  test('where the game gives the points itself, those spread by the suggestion before go out by today\'s; a spread of one\'s own stays', async () => {
     const points = { intellect: 330, vitality: 330, wisdom: 220, endurance: 110, will: 110 };
     const now = { ...counted('cleric', 80, 45), points: {}, bonusPoints: 0 };
     const all = earnedPoints(now, content);
@@ -327,8 +327,95 @@ assert.equal(reset.data.character.freePoints, up.freePoints + up.stats.reduce((a
       await put(own, prefs);
       assert.deepEqual(await given(), own);
     }
+    // Given by hand as the game said before: as many as were given, as it
+    // says today.
     await put(old, {});
-    assert.deepEqual(await given(), old);
+    assert.deepEqual(await given(), autoDistribute({ ...now, bonusPoints: sum(old) - all }, content));
+  });
+
+  // The author's rule of 12.12.2026, „obniżasz jedno a podwyższasz drugie”: a
+  // Wojownik who gave the points by hand just as the game advised must not
+  // log in to weaker blows because the advice was wrong.
+  test("points given by hand as the game suggested before go over to today's suggestion, once, and the page says so", async () => {
+    await run("UPDATE characters SET class_id = 'warrior' WHERE name = 'Jagna'");
+    const { spread } = content.statPoints.before;
+    const base = { ...counted('warrior', 80, 45), points: {}, bonusPoints: 0 };
+    const all = earnedPoints(base, content);
+    const some = all - 40;
+    const parts = Object.values(spread.warrior).reduce((total, value) => total + value, 0);
+    const old = Object.fromEntries(Object.entries(spread.warrior).map(([stat, value]) => [stat, Math.round((value * some) / parts)]));
+    const put = (kept, extra = {}) => run(`UPDATE characters SET level = 80, class_level = 45, prefs = '{}', points = '${JSON.stringify({ anew: { points: kept, ...extra } })}' WHERE name = 'Jagna'`);
+    const given = (one) => Object.fromEntries(one.stats.map((stat) => [stat.id, stat.sources.character]).filter(([, value]) => value > 0));
+
+    await put(old);
+    const moved = await character();
+    const free = all - sum(old);
+    assert.equal(moved.giving.moved, true);
+    assert.equal(sum(given(moved)), sum(old), 'as many as were given');
+    assert.equal(moved.freePoints, free, 'the free ones stay free');
+    assert.equal(given(moved).will ?? 0, 0, 'today nothing in Wola');
+    assert.deepEqual(given(moved), autoDistribute({ ...base, bonusPoints: -free }, content));
+    assert.deepEqual((await stored()).anew.points, old, 'nothing is written by looking');
+
+    // The next points the player gives keep it all as it stands.
+    const gave = await call('POST', '/api/character/points', { cookie, body: { points: { will: 3 } } });
+    assert.equal(gave.status, 200, JSON.stringify(gave.data).slice(0, 200));
+    assert.deepEqual(given(gave.data.character), { ...given(moved), will: 3 });
+    assert.equal(gave.data.character.giving.moved, false);
+    assert.equal((await stored()).anew.advice, 2);
+
+    // Given since then, the same old spread is the player's own choice.
+    await put(old, { advice: 2 });
+    const chosen = await character();
+    assert.deepEqual(given(chosen), old);
+    assert.equal(chosen.giving.moved, false);
+    // And a spread of one's own is never touched.
+    const own = { strength: some - 100, dexterity: 100 };
+    await put(own);
+    assert.deepEqual(given(await character()), own);
+    assert.equal((await character()).giving.moved, false);
+  });
+
+  // The audit of 23.12.2026: the mode counted today's suggestion and kept
+  // the one before, so leaving it put the points back, without a word.
+  test('the simplified mode keeps the points as it counted them: leaving it does not put them back on the suggestion before', async () => {
+    const points = { intellect: 330, vitality: 330, wisdom: 220, endurance: 110, will: 110 };
+    const now = { ...counted('cleric', 80, 45), points: {}, bonusPoints: 0 };
+    const all = earnedPoints(now, content);
+    const old = Object.fromEntries(Object.entries(points).map(([stat, value]) => [stat, Math.floor((value * all) / 1100)]));
+    const put = (kept, prefs) => run(`UPDATE characters SET level = 80, class_level = 45, points = '${JSON.stringify({ anew: { points: kept } })}', prefs = '${JSON.stringify(prefs)}' WHERE name = 'Jagna'`);
+    const given = (character) => Object.fromEntries(character.stats.map((stat) => [stat.id, stat.sources.character]).filter(([, value]) => value > 0));
+    const today = autoDistribute(now, content);
+    assert.notDeepEqual(today, old);
+    // Left: as the mode counted, and kept so.
+    await put(old, { simple: true });
+    const inside = await character();
+    assert.deepEqual(given(inside), today);
+    const off = await call('POST', '/api/character/simple', { cookie, body: { on: false } });
+    assert.equal(off.status, 200);
+    assert.deepEqual(given(off.data.character), today);
+    assert.deepEqual(off.data.character.stats, inside.stats);
+    assert.deepEqual((await stored()).anew.points, today);
+    assert.deepEqual(given(await character()), today);
+    // Entered: the points move, so they are kept at once, and not while exploring.
+    await put(old, {});
+    const start = await call('POST', '/api/hunts', { cookie, body: { areaId: content.areas[0].id, minutes: 15 } });
+    assert.equal(start.status, 201, JSON.stringify(start.data).slice(0, 200));
+    assert.equal((await call('POST', '/api/character/simple', { cookie, body: { on: true } })).data.error.code, 'busy');
+    assert.deepEqual((await stored()).anew.points, old);
+    await run('DELETE FROM hunt_runs');
+    await run('DELETE FROM activities');
+    const on = await call('POST', '/api/character/simple', { cookie, body: { on: true } });
+    assert.equal(on.status, 200, JSON.stringify(on.data).slice(0, 200));
+    assert.deepEqual(given(on.data.character), today);
+    assert.deepEqual((await stored()).anew.points, today);
+    // A spread of the player's own is never touched, either way.
+    const own = { vitality: all - 100, wisdom: 100 };
+    await put(own, { simple: true });
+    await call('POST', '/api/character/simple', { cookie, body: { on: false } });
+    assert.deepEqual((await stored()).anew.points, own);
+    await call('POST', '/api/character/simple', { cookie, body: { on: true } });
+    assert.deepEqual((await stored()).anew.points, own);
   });
 
   test('the Zaklinaczka changes an affix of a stat outside the class free, once, for two weeks (3338)', async () => {

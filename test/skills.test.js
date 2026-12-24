@@ -240,9 +240,11 @@ describe('skills', () => {
       assert.equal(after.maxHp - before.maxHp, cls.perClassLevel.hp + vitality.hp * (cls.growth.vitality ?? 0));
       assert.equal(after.maxMana - before.maxMana, cls.perClassLevel.mana + wisdom.mana * (cls.growth.wisdom ?? 0));
     }
-    // The warrior gains the most HP, the mage the most mana.
+    // The mage gains the most mana. The HP of a class level is about the same
+    // for every class since 24.12.2026: a Wojownik has the most HP by its
+    // Witalność (stat-sense.test.js).
     const growth = (id) => content.classesById[id].perClassLevel;
-    assert.ok(content.classes.every((cls) => growth('warrior').hp >= cls.perClassLevel.hp && growth('mage').mana >= cls.perClassLevel.mana));
+    assert.ok(content.classes.every((cls) => growth('mage').mana >= cls.perClassLevel.mana && cls.perClassLevel.hp >= 4 && cls.perClassLevel.hp <= 5));
   });
 
   test("a class's levels grow no stat of a weapon it cannot wear: the Cień's grow no Strength (772)", () => {
@@ -288,7 +290,8 @@ describe('skills', () => {
   // „wystarczy tak naprawdę zrobić częstsze a mniejsze leczenie” (the author,
   // 23.12.2026): once a fight and up to 40% of the HP until then.
   test('a prayer heals the wounded cleric a little on its move, again and again, with its rest between', () => {
-    const cleric = withSkill('cleric', 'prayer-of-health', { hpShare: 0.3 });
+    // Its mana allows one or two at a low level; here it never runs out.
+    const cleric = { ...withSkill('cleric', 'prayer-of-health', { hpShare: 0.3 }), mana: 9000, maxMana: 9000 };
     const result = fight('modlitwa', [cleric], [sturdy('boar', 12, 'e0')]);
     const own = moves(result);
     const prayed = own.map((event, index) => (event.kind === 'heal' && event.skill === 'prayer-of-health' ? index : -1)).filter((index) => index >= 0);
@@ -299,7 +302,7 @@ describe('skills', () => {
     const first = own[prayed[0]];
     assert.ok(first.amount >= Math.round(heal * cleric.maxHp) && first.amount < 0.2 * cleric.maxHp, `${first.amount} of ${cleric.maxHp}`);
     assert.match(first.text, /Modlitwa o zdrowie/);
-    assert.equal(skillView(content.skillsById['prayer-of-health'], 1, content).cost, 'Koszt: 14 many, najwyżej co 6. ruch.');
+    assert.equal(skillView(content.skillsById['prayer-of-health'], 1, content).cost, 'Koszt: 140 many, najwyżej co 6. ruch.');
   });
 
   test('a guard wakes once below its mark: a little HP back and much more armour for a few of its moves', () => {

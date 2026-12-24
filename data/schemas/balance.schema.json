@@ -26,7 +26,8 @@
     "companions",
     "journal",
     "challenge",
-    "sideStats"
+    "sideStats",
+    "potionWisdom"
   ],
   "properties": {
     "combat": {
@@ -228,7 +229,6 @@
           "description": "Baza ciosu postaci z broni i ze statystyki głównej (DECISIONS.md, „Broń daje mniej, statystyka główna więcej (28.11.2026)”): (1 − część) × obrażenia broni + część × statystyka główna × statDamage klasy (data/classes.json), potem razy mnożnik ze statystyki jak dotąd. Część rośnie prosto od 0 na fromLevel do share na fullLevel. Bez tego klucza cała baza z broni."
         },
         "summonThrough": { "type": "number", "minimum": 0, "maximum": 1, "description": "Gdy cios umiejętności zabije przywołańca, ta część siły, która mu została, leci dalej: w następnego przywołańca, a potem w przywołującego (1: cała reszta, 0: cios kończy się na przywołańcu). Zwykły cios zawsze kończy się na przywołańcu." },
-        "manaPerMove": { "type": "number", "minimum": 0, "maximum": 0.05, "description": "Część maksymalnej many, która wraca każdemu po każdym jego ruchu w walce (23.12.2026: w długiej walce umiejętności kończyły się wszystkim po około 35 ruchach ze 195). Cecha formy z własnym powrotem many (regen, linia Arkanisty) działa zamiast niej. Bez tego klucza mana w walce nie wraca." },
         "soloShare": {
           "type": "object",
           "additionalProperties": false,
@@ -276,9 +276,9 @@
         "fullLevel": { "type": "integer", "minimum": 2, "description": "Poziom, od którego własna szybkość klasy (ownSpeed) i mana za poziom (levelMana) działają w całości; rosną prosto od zera na 1. poziomie." },
         "levelHp": { "type": "number", "minimum": 0, "description": "HP za każdy poziom postaci, każdej klasie tyle samo, razy evolutionHp stopnia ewolucji i hp formy (evolutions.json)." },
         "evolutionHp": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "number", "minimum": 1 }, "description": "Ile razy więcej HP daje poziom po pierwszej, drugiej, trzeciej, czwartej i piątej ewolucji niż przed nimi, tak samo u każdej klasy." },
-        "companionLevelHp": { "type": "number", "minimum": 0, "maximum": 1, "description": "Jaką część HP za sam poziom postaci dostaje towarzysz, który nie ma profesji." }
+        "companionLevelHp": { "type": "object", "description": "Jaką część HP za sam poziom postaci dostaje towarzysz każdej klasy (nie ma profesji ani Rdzenia).", "additionalProperties": false, "required": ["warrior", "archer", "mage", "cleric", "shadow"], "properties": { "warrior": { "type": "number", "minimum": 0, "maximum": 1 }, "archer": { "type": "number", "minimum": 0, "maximum": 1 }, "mage": { "type": "number", "minimum": 0, "maximum": 1 }, "cleric": { "type": "number", "minimum": 0, "maximum": 1 }, "shadow": { "type": "number", "minimum": 0, "maximum": 1 } } }
       },
-      "description": "Wspólne zasady statystyk (src/engine/formulas.js, src/engine/stat-gives.js; DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.67, 23.12.2026)”). Co i ile daje punkt, mówi tabela każdej klasy (statGives w classes.json)."
+      "description": "Wspólne zasady statystyk (src/engine/formulas.js, src/engine/stat-gives.js; DECISIONS.md, „Statystyki i balans raz a porządnie (0.8.69, 23.12.2026)”). Co i ile daje punkt, mówi tabela każdej klasy (statGives w classes.json)."
     },
     "skills": {
       "type": "object",
@@ -1724,6 +1724,17 @@
         "per": { "type": "integer", "minimum": 1 },
         "step": { "type": "number", "minimum": 0 },
         "cap": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "potionWisdom": {
+      "type": "object",
+      "description": "Mądrość wzmacnia mikstury leczenia i many (20.11.2026, autor: „Daj też boost jakiś dla statystyki Mądrość”): step więcej tego, co przywracają (udziału maks. HP albo maks. many), za każde pełne per punktów Mądrości, najwyżej cap. Działa wszędzie, gdzie postać pije takie mikstury: w walkach wypraw, wypraw Drużyny, Wież i innych, i przy piciu mikstury leczenia z plecaka (src/engine/formulas.js: potionBonus).",
+      "additionalProperties": false,
+      "required": ["per", "step", "cap"],
+      "properties": {
+        "per": { "type": "integer", "minimum": 1 },
+        "step": { "type": "number", "minimum": 0 },
+        "cap": { "type": "number", "minimum": 0, "maximum": 2 }
       }
     }
   }

@@ -35,7 +35,7 @@ import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
 import { armorPierce, cappedChance, critChance, reduction } from './formulas.js';
 import { autoPointsOf, gearKey } from './gear.js';
-import { combatValues, equipVerdict, formPower, gearVerdict, manaShield, powerGear, powerOf, powerVerdict, weaponSpell } from './preview.js';
+import { combatValues, equipVerdict, formPower, gearVerdict, healingForce, manaShield, ownRecovery, powerGear, powerOf, powerVerdict, weaponSpell } from './preview.js';
 import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
 import { explorationGold } from './mining.js';
 import { questPeriod, samePeriod, zoneMidnight } from './quests.js';
@@ -435,8 +435,10 @@ export function companionCharacter(companion, content) {
   const levels = (form?.skills ?? companion.skills).map((/** @type {string} */ id) => [id, companionSkillLevel(id, classLevel, content)]);
   const skills = Object.fromEntries(levels.filter(([, level]) => level > 0));
   // A companion has no professions and gets a part of the HP of its level
-  // alone (levelHp, formulas.js), so it stays as strong as it was.
-  return { ...base, points: autoDistribute(base, content, autoPointsOf(gearKey(base.classId, form?.id, content), content)), skills, position: cls.position, levelHpShare: content.balance.statRule.companionLevelHp };
+  // alone (levelHp, formulas.js), by its class, so that none has less than
+  // before the statistics' new tables (24.12.2026: with one part for all, a
+  // Wojownik at the front of the party was a fifth weaker than the day before).
+  return { ...base, points: autoDistribute(base, content, autoPointsOf(gearKey(base.classId, form?.id, content), content)), skills, position: cls.position, levelHpShare: content.balance.statRule.companionLevelHp[companion.classId] };
 }
 
 // The traits' changes, summed: { damage, armor, hp, dodge, crit, speed, will }.
@@ -1191,14 +1193,19 @@ export function companionPower(companion, owner, content, gear = null, { bare = 
       crit: critChance(unit, level, balance),
       critPower: tuning.critMultiplier - 1 + (unit.critPower ?? 0),
       speed: unit.speed,
+      // What a side Siła and Mądrość give it, as the character's Moc counts
+      // them (combatValues); a companion drinks no potions.
+      plain: unit.plainPower ?? 1,
       skillPower: unit.skillPower ?? 1,
+      healing: healingForce(unit),
+      ownRecovery: ownRecovery(unit, level, content),
       reduction: reduction(unit.armor, level, balance),
       magicResist: reduction(unit.magicResist, level, balance),
       dodge: cappedChance(unit.dodgeRating, level, tuning.dodgeCap, balance),
       maxHp: unit.maxHp,
       // A magic weapon's spells as much harder as they strike (1712 A).
       spell: weaponSpell(unit, balance),
-      ...(!bare && { shield: manaShield(unit), form: formPower(companionForm(at, content)?.id, content) }),
+      ...(!bare && { shield: manaShield(unit), form: formPower(companionForm(at, content)?.id, at.classId, content) }),
     },
     content,
   );

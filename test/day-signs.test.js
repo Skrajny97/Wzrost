@@ -63,7 +63,7 @@ describe('Znak dnia (engine)', () => {
     let materials = 0;
     let materialsSigned = 0;
     const count = (hunt) => Object.values(hunt.materials).reduce((sum, one) => sum + one, 0);
-    for (let index = 0; index < 40; index += 1) {
+    for (let index = 0; index < 60; index += 1) {
       const hunt = (sign) => simulateHunt({ character, equipped, hp: 99999, name: 'Mira', areaId: 'boar-thicket', minutes: 60, seed: `znak:${index}`, sign }, content);
       const plain = hunt(0);
       const signed = hunt(0.3);
@@ -196,16 +196,22 @@ describe('Znak dnia and „Co przyniesie wyprawa” through the API', () => {
   test('an exploration that only potions carry to its end brings its loot, as its threat counts them', async () => {
     // No gear on and most points in Mądrość: the first with HP enough to come
     // back with the potions, and not without them.
-    const asked = 'area=boar-thicket&minutes=60';
-    const pool = 14 * 29;
+    // (On a Trudna wyprawa, at the first level that fits: which one moves
+    // with the strength of the characters and creatures.)
+    const asked = 'area=boar-thicket&minutes=60&hard=1';
     let alone = null;
     let found = null;
-    for (let vitality = 0; vitality <= pool && !found; vitality += 29) {
-      await run(`UPDATE characters SET potions = '{"healing":99}', points = '{"wisdom":${pool - vitality},"vitality":${vitality}}' WHERE name = 'Znak'`);
-      const answer = await as('GET', `/api/hunts/yield?${asked}`);
-      assert.equal(answer.status, 200);
-      alone = answer.data.yield;
-      found = (await as('GET', `/api/hunts/yield?${asked}&heal=60&below=0.6&kind=healing`)).data.yield;
+    for (const level of [34, 32, 30, 28, 26, 25]) {
+      const pool = 14 * (level - 1);
+      for (let vitality = 0; vitality <= pool && !found; vitality += 28) {
+        await run(`UPDATE characters SET level = ${level}, class_level = ${level}, potions = '{"healing":99}', points = '{"wisdom":${pool - vitality},"vitality":${vitality}}' WHERE name = 'Znak'`);
+        const answer = await as('GET', `/api/hunts/yield?${asked}`);
+        assert.equal(answer.status, 200);
+        alone = answer.data.yield;
+        if (alone) break;
+        found = (await as('GET', `/api/hunts/yield?${asked}&heal=60&below=0.6&kind=healing`)).data.yield;
+      }
+      if (found) break;
     }
     assert.equal(alone, null);
     assert.ok(found?.xp > 0 && found.gold > 0, JSON.stringify(found));

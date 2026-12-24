@@ -198,14 +198,14 @@ export function renderConfirm(panel, { onConfirmed, onLogout, unsent = false }) 
 }
 
 // The invitation: once a page load, while the account is not confirmed,
-// when the narrator is done and no other dialog is open. "Później" keeps it
-// away until the browser is closed.
+// when the narrator (where the character has one) is done and no other dialog
+// is open. "Później" keeps it away until the browser is closed.
 const LATER_KEY = 'wzrost.email-later';
 let invitedNow = false;
 let open = null; // { dialog, sheet }
 
 export function inviteToConfirm() {
-  if (invitedNow || open || !invited(state.user) || !state.character || !narratorIdle() || document.querySelector('dialog[open]')) return;
+  if (invitedNow || open || !invited(state.user) || !state.character || (state.character.tutorial !== null && !narratorIdle()) || document.querySelector('dialog[open]')) return;
   try {
     if (sessionStorage.getItem(LATER_KEY)) return;
   } catch {

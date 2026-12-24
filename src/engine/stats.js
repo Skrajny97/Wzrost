@@ -191,10 +191,10 @@ export function freePoints(character, content) {
  * @param {Character} character
  * @param {Content} content
  * @param {Record<string, number>} [weights]
+ * @param {number} [free] how many, when not all it has free
  * @returns {Record<string, number>}
  */
-export function autoDistribute(character, content, weights = pointSpreadOf(/** @type {any} */ (character), content)) {
-  const free = freePoints(character, content);
+export function autoDistribute(character, content, weights = pointSpreadOf(/** @type {any} */ (character), content), free = freePoints(character, content)) {
   const totalWeight = Object.values(weights).reduce((sum, value) => sum + value, 0);
   const shares = /** @type {string[]} */ (content.statIds)
     .filter((stat) => weights[stat] > 0)
