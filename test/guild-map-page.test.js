@@ -33,14 +33,14 @@ const place = (id, over = {}) => ({
   state: 'open',
   opened: false,
   kind: 'bridge',
-  art: 'viburnum-bridge',
+  kind: 'bridge',
   name: `Miejsce ${id}`,
   band: 0,
   levels: 'poz. 40–45',
   own: true,
   danger: 'zagrożenie niskie',
   monsterId: 'wolf',
-  deeds: { guild: { name: 'Naprawimy most', text: 'Otworzy się dalsza droga.', done: 0, need: 2 }, chest: { name: 'Przeszukamy okolicę', text: 'Każdy z Was dostanie drugą skrzynię.', done: 0, need: 1 } },
+  deeds: { guild: { name: 'Naprawić most', text: 'Otworzy się dalsza droga.', done: 0, need: 2 }, chest: { name: 'Przeszukać brzeg', text: 'Każdy z drużyny dostanie drugą skrzynię.', done: 0, need: 1 } },
   seat: { can: true, why: null },
   ...over,
 });
@@ -138,7 +138,7 @@ test('on a phone the roads go up and on a wide screen to the right, all on the p
 test('first comes the place where one helps most, and the others say what holds them', async () => {
   const { container, map, title, lines, buttons } = await mounted(view());
   assert.equal(title(), 'Miejsce 1');
-  assert.deepEqual(lines(), ['poz. 40–45 · 4 h · zagrożenie niskie', 'Naprawimy most · piątki: 0 z 2']);
+  assert.deepEqual(lines(), ['poz. 40–45 · 4 h · zagrożenie niskie', 'Do zrobienia: naprawić most (0 z 2)']);
   assert.deepEqual(buttons(), [texts.seat]);
   // A place in the fog has no name, a near one says which opens it.
   const places = named(container, 'gmap-layer--tall')[0].find((node) => node.classList.contains('gmap-place'));
@@ -225,11 +225,11 @@ test('a trip that brought nothing is told until another place is looked at', asy
 });
 
 test('the Kronika tells whose choice it was, and when nothing else was left', async () => {
-  const home = (id, over) => five({ id, state: 'home', won: true, deed: 'guild', did: 'Naprawimy most', swapped: false, backAt: NOW - id * 3600000, ...over });
+  const home = (id, over) => five({ id, state: 'home', won: true, deed: 'guild', did: 'Naprawić most', swapped: false, backAt: NOW - id * 3600000, ...over });
   const { container, map } = await mounted(view({ fives: [home(1, { own: true }), home(2), home(3, { own: true, swapped: true }), home(4, { won: false, deed: null, did: null })] }));
   named(container, 'gate-link').find((node) => node.textContent === texts.chronicle).click();
   const lines = words(sheet, 'gmap-chronicle-line');
-  assert.deepEqual(lines.map((line) => line.split(' · ').slice(1, -1).join()), ['Wasz wybór: Naprawimy most', 'Wybór piątki: Naprawimy most', 'Zostało już tylko to: Naprawimy most', '']);
+  assert.deepEqual(lines.map((line) => line.split(' · ').slice(1, -1).join()), ['Wasz wybór: naprawić most', 'Wybór drużyny: naprawić most', 'Zostało już tylko jedno: naprawić most', '']);
   map.unmount();
 });
 

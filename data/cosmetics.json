@@ -366,7 +366,7 @@
       "switch": "guildMap",
       "kind": "aura",
       "name": "Aura Wypraw",
-      "description": "Wokół postaci krąży pięć świateł, jak latarnie piątki w drodze. Tylko z piątej wielkiej skrzyni z mapy za Bramą.",
+      "description": "Wokół postaci krąży pięć świateł, jak latarnie drużyny w drodze. Tylko z piątej wielkiej skrzyni z mapy za Bramą.",
       "event": "guildMap",
       "aura": { "glow": "#e8a63c", "glow2": "#2f9c94", "spark": "#ffd98a", "sparks": "five" }
     },

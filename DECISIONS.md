@@ -22392,7 +22392,7 @@ Autor przyjął Leże 23.12.2026 bez uwag. Zasady są wyżej („Leże Bestii i 
 2. **Skrzynia Bestii** stoi obok łuku z licznikiem („3 z 6”). Po stuknięciu mówi, co jest w niej teraz, a co będzie za wszystkich sześciu. Otwiera się po szóstym bossie, a w poniedziałek z tym, co jest. Dostaje ją każdy, kto był w gildii, gdy padł ostatni z pokonanych bossów (jak przy Bestii), a kto odszedł, za bossów, których sam bił. Jedna na postać i tydzień.
 3. **Zawartość** bez zmian (`beast.chests`, nowe pole `bosses`), a materiały są z krainy Nemezis tego tygodnia.
 4. **Sława** gildii: 40 za bossa dnia i 100 za Nemezis (`den.fame`), w pełnym tygodniu 340, tyle co dotąd z obu miejsc. W Rankingu członków stoi w części „Leże” (dawna „Bestia”). Atak na bossa daje postaci 5 Punktów Sławy, jak dotąd atak na Bestię.
-5. **Start w dowolnej chwili.** Migracja 0294 dodaje `guild_expeditions.den_at`: chwilę pierwszego spojrzenia gildii na swój tydzień w Leżu. Nic innego się nie przenosi, bo to te same wiersze. Tydzień bez tego znaku liczy się po staremu, więc wydanie tuż po północy w poniedziałek nie zmienia Sławy ani skrzyń poprzedniego tygodnia. Testy sprawdzają każdy z siedmiu dni, o różnych porach, z Bestią nietkniętą, zbitą częściowo i pokonaną.
+5. **Start w dowolnej chwili.** Migracja 0300 dodaje `guild_expeditions.den_at`: chwilę pierwszego spojrzenia gildii na swój tydzień w Leżu. Nic innego się nie przenosi, bo to te same wiersze. Tydzień bez tego znaku liczy się po staremu, więc wydanie tuż po północy w poniedziałek nie zmienia Sławy ani skrzyń poprzedniego tygodnia. Testy sprawdzają każdy z siedmiu dni, o różnych porach, z Bestią nietkniętą, zbitą częściowo i pokonaną.
 6. **Słowa** innych części (Sława, zbiórka, klasa dnia, podcięcia, Bohaterowie, Kronika) są w `den.words` i nakładają się po `gate.words`, po polsku i po angielsku.
 7. **Grafika.** Leże jest z PixelLab (`src/client/art/den/scene.png`, 168 × 112, wpis `guild-den-scene` w `art/prompts.json`, druga z czterech wersji, układ z makiety w `art/references/den/`): szary kamień, czerwone sztandary, ślady pazurów i kości. `dusk.png` to ten sam obrazek ze zgaszonymi pochodniami. Gdzie kto stoi, mówi `SPRITES.den`.
 8. **Zostaje na koniec:** kwestia narratora (nagrana mówi „przy Bramie”), FAQ oraz opisy cech ewolucji i kart, które wymieniają „Bestię Gildii i bossów Bramy Wypraw”.
@@ -22430,7 +22430,7 @@ Gdy na rzecz dla gildii głosuje tylko co trzecia osoba, zwykła gildia dwóch o
 
 ## Mapa za Bramą: serwer (3386, 23.12.2026, w kodzie za flagą GUILD_MAP)
 
-Kod: `src/server/guild-map.js`, migracja 0295, testy `test/guild-map-api.test.js`. Flaga działa tylko razem z `GUILD_DEN`, bo inaczej bossowie nie mieliby gdzie stać.
+Kod: `src/server/guild-map.js`, migracja 0301, testy `test/guild-map-api.test.js`. Flaga działa tylko razem z `GUILD_DEN`, bo inaczej bossowie nie mieliby gdzie stać.
 
 1. **Miejsce i głos** to jedno stuknięcie. Baza sama pilnuje, żeby postać miała jedno miejsce na dzień (w niedzielę drugie przy Sercu), a z jednego konta była w piątce najwyżej jedna postać. Dopóki piątka czeka, miejsce można zwolnić.
 2. **Czekają najwyżej dwie piątki** jednego zakresu naraz, nie licząc tych przy Sercu. Nowa piątka w miejscu powstaje dopiero, gdy poprzednia jest pełna.

@@ -2350,8 +2350,8 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["id", "art", "name", "guild", "chest"],
-            "properties": { "id": { "type": "string", "pattern": "^[a-z-]+$" }, "art": { "type": "string", "pattern": "^[a-z-]+$" }, "effect": { "enum": ["sight", "heart"] }, "name": { "type": "string", "minLength": 1 }, "guild": { "type": "string", "minLength": 1 }, "chest": { "type": "string", "minLength": 1 } }
+            "required": ["id", "name", "guild", "chest"],
+            "properties": { "id": { "type": "string", "pattern": "^[a-z-]+$" }, "effect": { "enum": ["sight", "heart"] }, "name": { "type": "string", "minLength": 1 }, "guild": { "type": "string", "minLength": 1 }, "chest": { "type": "string", "minLength": 1 } }
           }
         },
         "deeds": {

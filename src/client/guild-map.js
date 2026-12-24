@@ -8,13 +8,13 @@
 // the others are dim. Whatever waits for the character comes first by
 // itself: its chests, its five on the way, the place where it helps most.
 //
-// "Zajmij miejsce" opens the sheet of the five: who sits, what the chest
+// "Dołącz do drużyny" opens the sheet of the five: who is in, what the chest
 // holds, the two things to do there, and the button. The words come with
 // the answer (data/guilds.json, map.texts). mountGuildMap(container) asks
 // for the map and gives { unmount() }.
 
 import { createArena } from './arena.js';
-import { areaArtUrl, companionFace, formShown, guildBoardArt, mapArt, portraitFace } from './art.js';
+import { areaArtUrl, companionFace, formShown, guildBoardArt, mapArt, mapPlaceArt, portraitFace } from './art.js';
 import { checkGuildTodo } from './chat-news.js';
 import { fill, h, icon } from './dom.js';
 import { formatMinutes, timeFormat } from './format.js';
@@ -27,6 +27,8 @@ import { call, serverNow } from './state.js';
 import { closeSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
+// A deed's name in the middle of a sentence.
+const lower = (text) => text.replace(/^./, (first) => first.toLowerCase());
 const SEATS = 5;
 const DOOR = 100;
 const HEART = 'heart';
@@ -157,7 +159,7 @@ export function mountGuildMap(container) {
     return spotPart({
       id: place.id,
       at,
-      art: areaArtUrl(place.art),
+      art: mapPlaceArt(place.kind),
       state: place.state === 'done' ? 'done' : place.opened ? 'opened' : place.state,
       ring: shut ? null : guild.done / guild.need,
       own: place.own,
@@ -166,7 +168,7 @@ export function mountGuildMap(container) {
       name: place.own && !shut && (!place.opened || mine) ? place.name : null,
       line: small,
       mark: shut ? icon('lock', { size: 18 }) : place.opened ? h('span', { class: 'gmap-check' }, icon('check', { size: 14 })) : null,
-      label: `${place.name}, ${place.levels}, ${stateText}${chest.done < chest.need || shut ? '' : `, ${texts.leftNone}`}`,
+      label: `${place.name}, ${place.levels}, ${stateText}${chest.done < chest.need || shut ? '' : `, ${lower(texts.leftNone)}`}`,
     });
   }
 
@@ -317,7 +319,7 @@ export function mountGuildMap(container) {
     }
     if (place.state === 'near') return infoPart({ title: place.name, lines: [meta, filled(texts.shutAfter, { place: placeOf(place.after)?.name ?? texts.states.fog })] });
     const five = waitingAt(place.id);
-    const work = place.opened ? null : filled(texts.workLine, { deed: place.deeds.guild.name, done: place.deeds.guild.done, need: place.deeds.guild.need });
+    const work = place.opened ? null : filled(texts.workLine, { deed: lower(place.deeds.guild.name), done: place.deeds.guild.done, need: place.deeds.guild.need });
     // Late on Sunday the words over it say already that nobody goes today.
     const told = sunday() && map.doorBy === null && !map.heart.doors.every((door) => door.fallen);
     const why = place.own && !place.seat.can && !told ? place.seat.why : null;
@@ -426,7 +428,7 @@ export function mountGuildMap(container) {
         !own && h('button', { type: 'button', class: 'button button--system', text: texts.seat, onClick: sit }),
         own?.state === 'road'
           ? h('p', { class: 'gmap-sheet-line', text: awayText(own) })
-          : h('p', { class: 'gmap-sheet-line', text: [filled(own ? texts.mineWaits : texts.leaves, { until: hour(by) }), place && filled(texts.tie, { deed: place.deeds.guild.name.replace(/^./, (first) => first.toLowerCase()) })].filter(Boolean).join(' ') }),
+          : h('p', { class: 'gmap-sheet-line', text: [filled(own ? texts.mineWaits : texts.leaves, { until: hour(by) }), place && filled(texts.tie, { deed: lower(place.deeds.guild.name) })].filter(Boolean).join(' ') }),
         own?.state === 'waiting' && h('div', { class: 'gate-links' }, h('button', { type: 'button', class: 'quiet-button gate-link', text: texts.leave, onClick: (event) => leave(own, event) })),
       );
     }
@@ -473,7 +475,7 @@ export function mountGuildMap(container) {
 
   // What a five did at its place: what it chose, or the other thing when
   // nothing was left of that.
-  const didText = (five) => (five.did ? filled(five.swapped ? view.texts.swapped : five.own ? view.texts.did : view.texts.choice, { deed: five.did }) : null);
+  const didText = (five) => (five.did ? filled(five.swapped ? view.texts.swapped : five.own ? view.texts.did : view.texts.choice, { deed: lower(five.did) }) : null);
 
   async function tripSheet(id) {
     const trip = await call('GET', `/api/guild/map/trip?five=${id}`).catch((error) => void toast(error.message));

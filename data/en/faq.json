@@ -160,11 +160,11 @@
     },
     "guild-map": {
       "question": "How does the map beyond the Expedition Gate work?",
-      "answer": "Every week a new map for the whole guild awaits beyond the Gate. Once a day you take a seat in a five and choose what you will do if you win. Your echo goes on the trip, so your character is free to do other things meanwhile. The five comes back after 4 hours. If it wins, you get a chest; if it loses, the place waits for the next five.\nThe guild's tasks open the road to the Heart of the Map. On Sunday you have two seats: on the map and at the Heart. The more doors of the Heart you break down, the more there will be in the great chest, and everyone in the guild gets it."
+      "answer": "Every week a new map awaits beyond the Gate, one for the whole guild. Once a day you can join a team that sets out for one of the places. Your echo goes with it, so your character is free to do other things meanwhile. The team comes back after 4 hours. If it wins, you get a chest; if it loses, another team can set out for the same place.\nWhen you join a team, you vote on what it does if it wins: the guild's task, which opens the road ahead, or a second chest for each of you.\nOn Sunday you have two trips: on the map and to the Heart. The more doors of the Heart you break down, the more there will be in the great chest, and everyone in the guild gets it."
     },
     "guild-map-small": {
       "question": "Can a small guild manage the map beyond the Gate?",
-      "answer": "Yes, 2 people are enough. The larger the guild, the larger the map, and the guards are as strong as your guild allows.\nEchoes of other guild members take the free seats in a five, and when there are not enough of them, the companions of its players do. A five sets out by itself at midnight at the latest, and earlier at the weekend, so you do not have to play at the same time."
+      "answer": "Yes, 2 people are enough. The larger the guild, the larger the map, and how strong the guards are depends on how strong your guild is.\nEchoes of other guild members take the free places in a team, and when there are not enough of them, companions do. A team sets out by itself, at midnight at the latest and earlier at the weekend, so you do not have to play at the same time."
     },
     "party": {
       "question": "How do I play together with friends?",

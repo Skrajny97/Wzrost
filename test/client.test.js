@@ -378,6 +378,8 @@ test('every sprite on the list has its file at its size, and every class has its
     den: ['scene', 'dusk'],
     // The lands of the Mapa za Bramą seen from above (GUILD_MAP).
     maps: data('regions').map((region) => region.id),
+    // Its places, and each has its picture (below).
+    'map-places': data('guilds').map.kinds.map((kind) => kind.id),
   };
   // The riders drawn in the large box (walk.rider.large in
   // data/animations.json: a cloak or a bow reaching out) are of its size.
@@ -398,6 +400,7 @@ test('every sprite on the list has its file at its size, and every class has its
   // without it would show a line icon in the game, and nothing else says so
   // (3046 B, 22.12.2026).
   for (const kind of ['herbs', 'potions', 'minerals', 'fish', 'crops', 'dishes']) assert.deepEqual(known[kind].filter((id) => !SPRITES[kind].ids.includes(id)), [], `${kind}: in data/, with no picture`);
+  assert.deepEqual(known['map-places'], SPRITES['map-places'].ids);
   assert.deepEqual(data('classes').map((cls) => cls.id).filter((id) => !classArtIds.includes(id)), []);
   // Every class has its portraits with all the skin tones.
   assert.deepEqual(

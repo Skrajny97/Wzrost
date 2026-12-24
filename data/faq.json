@@ -271,7 +271,7 @@
       "switch": "guildDen",
       "screen": "guild",
       "question": "Gdzie są teraz bossowie z Bramy Wypraw i Bestia Gildii?",
-      "answer": "W Gildii, w Leżu Bestii. Bossowie tygodnia przeszli tam z Bramy, a Bestia Gildii już nie przychodzi.\nOd poniedziałku do soboty codziennie o północy pojawia się nowy boss. Masz 3 ataki dziennie. Gdy gildia pokona wszystkich sześciu, w niedzielę przyjdzie Nemezis.\nObok łuku stoi Skrzynia Bestii. Im więcej bossów pokonacie w tygodniu, tym więcej w niej znajdziesz."
+      "answer": "W Gildii, w Leżu Bestii. Bossowie tygodnia przenieśli się tam z Bramy, a Bestia Gildii już nie przychodzi.\nOd poniedziałku do soboty codziennie o północy pojawia się nowy boss. Masz 3 ataki dziennie. Gdy gildia pokona wszystkich sześciu, w niedzielę przyjdzie Nemezis.\nObok łuku stoi Skrzynia Bestii. Im więcej bossów pokonacie w tygodniu, tym więcej w niej znajdziesz."
     },
     {
       "id": "guild-map",
@@ -279,7 +279,7 @@
       "switch": "guildMap",
       "screen": "guild",
       "question": "Jak działa mapa za Bramą Wypraw?",
-      "answer": "Co tydzień za Bramą czeka nowa mapa dla całej gildii. Raz dziennie zajmujesz miejsce w piątce i wybierasz, co zrobicie po wygranej. Na wyprawę idzie Twoje echo, więc Twoja postać może w tym czasie robić co innego. Piątka wraca po 4 godzinach. Za wygraną dostajesz skrzynię, a po przegranej miejsce czeka na następną piątkę.\nZadania dla gildii otwierają drogę do Serca mapy. W niedzielę masz dwa miejsca: na mapie i przy Sercu. Im więcej drzwi Serca wyważycie, tym więcej będzie w wielkiej skrzyni, a dostaje ją każdy w gildii."
+      "answer": "Co tydzień za Bramą czeka nowa mapa, wspólna dla całej gildii. Raz dziennie możesz dołączyć do drużyny, która wyrusza w jedno z miejsc. Idzie z nią Twoje echo, więc Twoja postać może w tym czasie robić co innego. Drużyna wraca po 4 godzinach. Za wygraną dostaniesz skrzynię, a po przegranej w to samo miejsce może wyruszyć kolejna drużyna.\nDołączając do drużyny, głosujesz, co wybierzecie po wygranej: zadanie dla gildii, które otwiera dalszą drogę, czy drugą skrzynię dla każdego z Was.\nW niedzielę masz dwie wyprawy: na mapę i do Serca. Im więcej drzwi Serca wyważycie, tym więcej będzie w wielkiej skrzyni, a dostanie ją każdy w gildii."
     },
     {
       "id": "guild-map-small",
@@ -287,7 +287,7 @@
       "switch": "guildMap",
       "screen": "guild",
       "question": "Czy mała gildia poradzi sobie z mapą za Bramą?",
-      "answer": "Tak, wystarczą 2 osoby. Mapa jest tym większa, im większa jest gildia, a siła strażników zależy od siły Twojej gildii.\nWolne miejsca w piątce zajmują echa innych członków gildii, a gdy ich zabraknie, towarzysze graczy z tej piątki. Piątka rusza sama najpóźniej o północy, a w weekend wcześniej, więc nie musicie grać o tej samej porze."
+      "answer": "Tak, wystarczą 2 osoby. Im większa gildia, tym większa mapa, a siła strażników zależy od siły Twojej gildii.\nWolne miejsca w drużynie zajmują echa innych członków gildii, a gdy ich zabraknie, towarzysze. Drużyna wyrusza sama, najpóźniej o północy, a w weekend wcześniej, więc nie musicie grać o tej samej porze."
     },
     {
       "id": "party",

@@ -879,7 +879,6 @@ async function mapPage(db, player, guild, now) {
           opened: placeOpened(place, progress),
           ...(!hidden && {
             kind: place.kind,
-            art: kind.art,
             name: kind.name,
             band: place.band,
             levels: levelsText(map.bands[place.band]),

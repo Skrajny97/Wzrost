@@ -107,7 +107,7 @@ describe('the Mapa through the API', () => {
     assert.equal(seen.map.places[2].name, undefined);
     assert.equal(seen.map.advice, 1);
     assert.equal(seen.map.places[0].levels, 'poz. 40–45');
-    assert.match(seen.holds, /^W skrzyni dla każdego: \d+ złota, 6 materiałów i 12% szans na przedmiot od epickiego do mitycznego\.$/);
+    assert.match(seen.holds, /^Za wygraną każdy z Was zgarnie skrzynię: \d+ złota, 6 materiałów i 12% szans na przedmiot, od epickiego do mitycznego\.$/);
     assert.equal((await as('ada', 'GET', '/api/guild/todo')).data.todo.expedition, true);
     await strength(EASY);
 

@@ -951,6 +951,11 @@ export const SPRITES = {
     height: 176,
     ids: ['windfalls', 'stone-glade', 'backwaters', 'peat-bogs', 'black-bog', 'pine-dunes', 'silent-wilds', 'new-moon-depths', 'scree-slopes', 'fir-forest', 'bald-mountain', 'navia-marshes', 'veles-meadows', 'sunless-land', 'isle-of-buyan', 'great-trunk', 'sky-boughs', 'vyraj', 'belobog-heaven', 'world-summit'],
   },
+  // Its twelve places, each in a circle on that land.
+  'map-places': {
+    size: 128,
+    ids: ['bridge', 'watchtower', 'chapel', 'smithy', 'mill', 'camp', 'ford', 'circle', 'cave', 'manor', 'lodge', 'graves'],
+  },
   // The square scenes of a screen's doors (the Walka's five parts,
   // combat-modes.js; the author: „Kwadraty przenoszące do danego modułu,
   // do tych kwadratów tła odpowiednie z PixelLab i pod nimi podpisy”,
@@ -1508,6 +1513,8 @@ export const areaArtUrl = (areaId) => (available.areas.has(areaId) ? `url("/art/
 // The land of a week's Mapa za Bramą (guild-map.js), Czarne Bagno's while
 // a land has none of its own.
 export const mapArt = (landId) => `/art/maps/${available.maps.has(landId) ? landId : 'black-bog'}.png`;
+// A place of that map by its kind (`map.kinds`, data/guilds.json), as a CSS url.
+export const mapPlaceArt = (kind) => `url("/art/map-places/${kind}.png")`;
 // The address of a land's background, or null while it has none.
 export const landArt = (regionId) => (available.lands.has(regionId) ? `/art/lands/${regionId}.png` : null);
 // The address of the camp board's ground and of a camp building's picture at

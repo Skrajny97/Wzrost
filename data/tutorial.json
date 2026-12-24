@@ -1491,8 +1491,7 @@
       "id": "guild-map",
       "kind": "point",
       "chapter": "guild",
-      "text": ["Za Bramą co tydzień czeka nowa mapa. Raz dziennie zajmij miejsce w piątce, a na wyprawę ruszy Twoje echo. Otwórzcie drogę, a w niedzielę uderzycie na Serce mapy."],
-      "voice": "audio/narration/guild-map.mp3"
+      "text": ["Za Bramą co tydzień czeka nowa mapa. Raz dziennie dołącz do drużyny, a na wyprawę wyruszy Twoje echo. Otwórzcie drogę, a w niedzielę zaatakujecie Serce mapy."]
     },
     {
       "id": "guild-siege",
