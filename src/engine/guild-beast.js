@@ -103,15 +103,18 @@ export const beastJoinHp = (level, share, content) => Math.max(0, Math.round(sha
 // champion's at its level, not that share of the whole guild's bar (the
 // author's screenshot, 30.11.2026: Serce Pnia healed 3% of the bar each
 // move, more than a whole attack takes, so every hit counted 0 HP; Kościej
-// rose with half the bar from the last blow, so it never fell). It rises with
-// no more than the bar had as the attack began (`hp`): with more, the last
-// blow of a weak character took nothing off, and a guild of them never saw
-// it fall (24.12.2026).
+// rose with half the bar from the last blow, so it never fell). It neither
+// rises with more than the bar had as the attack began (`hp`) nor heals
+// higher (`healTo`): what it had above that took a part of the blows, and all
+// of a weak character's, whose guild then never saw it fall (24.12.2026). So
+// an attack on a bar half gone takes as much as one on a full bar, by which
+// the bars are measured (gateMeasure).
 /**
  * @param {{ maxHp: number, regen?: number, rises?: number }} unit
  * @param {{ hp: number, maxHp: number }} bar
  */
 const ownShares = (unit, { hp, maxHp }) => ({
+  healTo: hp,
   ...(unit.regen && { regen: (unit.regen * unit.maxHp) / maxHp }),
   ...(unit.rises && { rises: Math.min(unit.rises * unit.maxHp, hp) / maxHp }),
 });

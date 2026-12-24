@@ -22897,6 +22897,7 @@ Autor przyjął Leże 23.12.2026 bez uwag. Zasady są wyżej („Leże Bestii i 
 7. **Grafika.** Leże jest z PixelLab (`src/client/art/den/scene.png`, 168 × 112, wpis `guild-den-scene` w `art/prompts.json`, druga z czterech wersji, układ z makiety w `art/references/den/`): szary kamień, czerwone sztandary, ślady pazurów i kości. `dusk.png` to ten sam obrazek ze zgaszonymi pochodniami. Gdzie kto stoi, mówi `SPRITES.den`.
 8. **Opisy cech, stylów walki i kart**, które wymieniały „Bestię Gildii i bossów Bramy Wypraw”, mówią o bossach Leża Bestii od wydania z włączonymi flagami.
 9. **Testy:** `test/guild-den.test.js` i `test/gate-chest-page.test.js`.
+10. **Ostatni cios zawsze się liczy** (24.12.2026, od 0.8.74). Boss z paskiem gildii (Leże Bestii i terytoria Podboju) nie leczy się w walce ani nie wstaje powyżej tego, co pasek miał na początku ataku (`healTo` w `combat.js`, `ownShares` w `guild-beast.js`). Wcześniej przy sześciu z 65 bossów (Kościej, Pycha, Złotogrzywy, Serce Pnia, Tęcza, Twardowski) bardzo słaba postać nie zawsze mogła zabrać ostatnie HP, a przy trzech pierwszych nigdy, bo boss miał w walce więcej niż pasek. Ciosy postaci takich, jakimi grają gracze, zmieniły się o najwyżej 0,2%, więc paski zostają. Postrach Krainy bez zmian. Znalazł to test, który przegrywał raz na kilka uruchomień.
 
 ## Mapa za Bramą: silnik piątek i mapy (3386, 23.12.2026, flaga GUILD_MAP, włączona razem z GUILD_DEN)
 
