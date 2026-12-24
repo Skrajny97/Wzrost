@@ -1,0 +1,15 @@
+{
+  "id": "simargl-pup-sit-portrait",
+  "payload": {
+    "first_frame": "art/references/pets/portrait/simargl-pup-sit.png",
+    "action": "sitting still in place, seen from the side and facing right, breathing slowly, the chest rising a little, the tail tip moving gently, the folded wing lifting very slightly, the small lantern swinging a little and its warm light flickering, the amber eye, the nose, the ears, the turquoise mark and the paws the same in every frame, the body solid in every frame, a calm seamless idle loop",
+    "frame_count": 8,
+    "seed": 690480432,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.013788156396812863
+  },
+  "frames": 9
+}
