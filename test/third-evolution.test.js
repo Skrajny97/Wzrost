@@ -216,7 +216,7 @@ describe('the third evolution in the engine', () => {
     const archdruid = { classId: 'mage', level: 150, classLevel: 220, points: {}, skills: {}, evolution: 'archdruid' };
     const perLevel = perClassLevelOf(archdruid, content);
     assert.equal(Math.round(perLevel.mana * 220), 3 * 50 + 4 * 50 + 5 * 100 + 6 * 20);
-    assert.equal(Math.round(perLevel.hp * 220), 3 * 50 + 3 * 50 + 4 * 100 + 5 * 20);
+    assert.equal(Math.round(perLevel.hp * 220), 5 * 50 + 5 * 50 + 6 * 100 + 7 * 20);
     assert.equal(Math.round(perClassLevelOf({ ...archdruid, classLevel: 200 }, content).mana * 200), 3 * 50 + 4 * 50 + 5 * 100);
     // A form without its own HP and mana takes those before it.
     assert.deepEqual(perClassLevelOf({ ...archdruid, evolution: 'frost-monarch' }, content), content.classesById.mage.perClassLevel);
@@ -662,8 +662,9 @@ describe('the third forms in fights', () => {
         skill.id === 'bison-call' ? { ...skill, cooldown: 1, params: { ...skill.params, pack: skill.params.pack.map((one, index) => (index === 0 ? { ...one, hp: 1e-9 } : one)) } } : skill,
       ),
     };
-    const strong = foe('boar', 'e0');
-    const lone = fight('zew-sam', [quick], [{ ...strong, damageScale: strong.damageScale * 4 }, foe('crow', 'e1')]);
+    // (Foes that last, the first striking hard enough to fell it.)
+    const strong = sturdy('boar', 'e0');
+    const lone = fight('zew-sam', [quick], [{ ...strong, damageScale: strong.damageScale * 40 }, sturdy('crow', 'e1')]);
     let fell = false;
     standingAfter(lone, (event, standing) => {
       if (event.skill === 'bison-call' && event.order === 1) assert.equal(standing.size, 0, 'a new pack while one of the last stood');

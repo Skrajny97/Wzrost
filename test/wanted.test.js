@@ -128,6 +128,8 @@ describe('the wanted posters', () => {
   // stood twice as long as the elite it matches. The mark is its own, not
   // the elite's, so nothing that counts elites counts it; and it turns no
   // other form's fight.
+  // Since 24.12.2026 the Niebiański Łucznik and the Pan Gwiazd, who grow from
+  // the Mistrz Łuku, keep its mark on elites (`bigGame` of their traits).
   test('„Strzała przeznaczenia” strikes the target as hard as an elite, and its mark changes nothing for any other form', () => {
     const area = content.areasById['stone-altars'];
     const target = { ...rules.variants.find((one) => one.area === area.id), level: area.maxLevel + 1 };
@@ -145,7 +147,7 @@ describe('the wanted posters', () => {
     };
     for (const evolution of content.evolutions) {
       const [without, withMark] = [dealt(evolution, plain), dealt(evolution, marked)];
-      if (evolution.id === 'bow-master') {
+      if (evolution.id === 'bow-master' || evolution.trait.params.bigGame) {
         assert.equal(withMark, dealt(evolution, { ...plain, elite: true }));
         assert.ok(withMark > without * 1.5, `${withMark} / ${without}`);
       } else assert.equal(withMark, without, evolution.id);

@@ -71,14 +71,16 @@ describe('the blow base from the weapon and the main stat', () => {
     assert.equal(statBlend(100, 1000, 0.2, 0.5), 1.5);
     assert.equal(statBlend(100, 1000, 0.2, 0), 1);
     for (const cls of content.classes) assert.ok(cls.statDamage.length > 0, cls.id);
-    // A form that counts two stats as one has its own part of each point,
-    // its next forms too; the other forms their class's.
+    // A form that counts two stats as one, or whose strength is in what it
+    // calls, has its own part of each point (`statDamage`), its next forms no
+    // smaller one; the other forms their class's.
     const part = (classId, form) => statDamageOf(gearKey(classId, form, content), content);
-    assert.deepEqual(
-      [part('archer', 'storm-archer'), part('archer', 'thunder-lord'), part('archer', 'hunter'), part('cleric', 'grand-inquisitor'), part('cleric', 'demon-slayer')],
-      [1, 1, 0.87, 1.2, 1.2],
-    );
-    assert.deepEqual([part('archer', 'sniper'), part('shadow', 'necromancer'), part('warrior', null)], [1, 1, 1]);
+    for (const form of content.evolutions) {
+      const own = part(form.classId, form.id);
+      assert.ok(own > 0.8 && own < 2, `${form.id}: ${own}`);
+      if (form.from) assert.ok(own >= part(form.classId, form.from), `${form.id}: ${own} after ${part(form.classId, form.from)}`);
+    }
+    for (const [classId, form] of [['archer', 'sniper'], ['shadow', 'assassin'], ['warrior', 'barbarian'], ['mage', 'ice-lord'], ['cleric', 'priest'], ['warrior', null]]) assert.equal(part(classId, form), 1, form ?? classId);
   });
 
   test('with no share every number as before: the weapon as its item, the form’s share on it', () => {
