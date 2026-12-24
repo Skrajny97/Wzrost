@@ -79,6 +79,15 @@ const base1 = await asked('baza', `d1AnalyticsAdaptiveGroups(limit: 10, filter: 
 for (const one of base1?.d1AnalyticsAdaptiveGroups ?? []) console.log(`baza ${one.dimensions.date}: odczytów ${one.sum.readQueries}, zapisów ${one.sum.writeQueries}, wierszy czytanych ${one.sum.rowsRead}; czas paczki zapytań P50 ${one.quantiles.queryBatchTimeMsP50?.toFixed(1)} ms, P90 ${one.quantiles.queryBatchTimeMsP90?.toFixed(1)}, P99 ${one.quantiles.queryBatchTimeMsP99?.toFixed(1)}`);
 const work = await asked('serwer', `workersInvocationsAdaptive(limit: 10, filter: { date_geq: "${day(2)}" }, orderBy: [sum_requests_DESC]) { dimensions { scriptName date } sum { requests subrequests errors } quantiles { cpuTimeP50 cpuTimeP90 cpuTimeP99 wallTimeP50 wallTimeP90 wallTimeP99 } }`);
 for (const one of work?.workersInvocationsAdaptive ?? []) console.log(`serwer ${one.dimensions.date} (${one.dimensions.scriptName === 'wzrost' ? 'gra' : 'inny'}): żądań ${one.sum.requests}, błędów ${one.sum.errors}, zapytań na żądanie ${(one.sum.subrequests / Math.max(1, one.sum.requests)).toFixed(1)}; procesor P50 ${(one.quantiles.cpuTimeP50 / 1000).toFixed(0)} ms, P90 ${(one.quantiles.cpuTimeP90 / 1000).toFixed(0)}, P99 ${(one.quantiles.cpuTimeP99 / 1000).toFixed(0)}; zegar P50 ${(one.quantiles.wallTimeP50 / 1000).toFixed(0)} ms, P90 ${(one.quantiles.wallTimeP90 / 1000).toFixed(0)}, P99 ${(one.quantiles.wallTimeP99 / 1000).toFixed(0)}`);
+// The questions that read the most rows of the live game's base in the last
+// day: rows read are paid for past the plan's 25 billion a month. Only the
+// SQL as the game's source has it, with question marks for the values.
+const heavy = await asked('pytania', `d1QueriesAdaptiveGroups(limit: 24, filter: { datetimeHour_geq: "${new Date(Date.now() - 24 * 3600000).toISOString().slice(0, 13)}:00:00Z", databaseId: "${base.uuid}" }, orderBy: [sum_rowsRead_DESC]) { dimensions { query } count sum { rowsRead rowsWritten queryDurationMs } }`);
+const everyRow = (heavy?.d1QueriesAdaptiveGroups ?? []).reduce((sum, one) => sum + one.sum.rowsRead, 0);
+for (const one of heavy?.d1QueriesAdaptiveGroups ?? []) {
+  const sql = String(one.dimensions.query).replace(/\s+/g, ' ').replace(/'[^']{24,}'/g, "'…'");
+  console.log(`czyta ${(one.sum.rowsRead / 1e6).toFixed(0)} mln wierszy (${((one.sum.rowsRead * 100) / Math.max(1, everyRow)).toFixed(0)}% z tych), razy ${one.count}, na raz ${Math.round(one.sum.rowsRead / Math.max(1, one.count))}, ${(one.sum.queryDurationMs / Math.max(1, one.count)).toFixed(1)} ms | ${sql.slice(0, 230)}`);
+}
 // The game's server hour by hour, the last HOURS of them: the look before and
 // after a deployment.
 const HOURS = 8;
