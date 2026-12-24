@@ -1,0 +1,23 @@
+{
+  "id": "epic-cleric-man-lantern",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Lantern-bearer of Souls, a human priest half way into the form of a living lantern, stands calm and proud for his portrait, chest to the viewer, both feet firmly on the ground: a tall man with light natural skin, a black iron half mask shaped like the barred window of a lantern covers his forehead, eyes and nose and golden firelight blazes out through its slits, below it his human mouth, strong jaw and chin are bare and warmly lit; a deep dusk blue hood with pale embroidered folk patterns; behind his head stands a round wrought-iron wheel like a halo with burning white candles on its rim and four small glass grave lanterns hanging from it, ruby red, amber, emerald green and violet; his breastplate is a cage of polished steel ribs with a bright golden fire burning inside his chest armour, steel shoulder guards with a burning candle on each, a long dusk blue robe with a silver embroidered stole, a wide royal blue cloak that opens on both sides and melts at the hem into violet mist with tiny candle lights, dark boots; human hands, one holds a tall iron crook with a large glowing golden lantern upright at his side, the other hand is open and calm with a small golden flame above the palm; a palette of dusk blue, steel grey, radiant gold with ruby, emerald and violet lights; standing in the middle of the image, the whole figure with everything he wears and carries inside the image, tall heroic human proportions with a small head, the figure about four fifths of the image height, empty space on every side, nothing cut off, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, majestic and epic, facing the viewer, three-quarter view, isolated figure on a plain background, Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/portraits/kleryk-B-gra.png",
+      "usage": "the iron wheel with candles and coloured lanterns behind the head, the golden fire behind steel ribs in the chest, the crook with the lantern, the blue cloak melting into mist and the colours; but he is a human man: a human face with a half mask, human hands with skin, legs in boots"
+    },
+    {
+      "path": "src/client/art/portraits/skin-gods-cleric-male.png",
+      "usage": "only the calm stance, the human body proportions, the height, the size of the head and the light human skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08056219047970242
+  },
+  "images": 4
+}
