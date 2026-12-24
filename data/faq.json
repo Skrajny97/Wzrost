@@ -245,6 +245,13 @@
       "answer": "Od tych samych poziomów, na których Rzemiosło robi przedmioty takiej rzadkości:\n- Szmaragd od 30. poziomu,\n- Szafir od 50. poziomu,\n- Rubin od 80. poziomu,\n- Diament od 120. poziomu.\nPoziom Górnictwa decyduje, czy znajdziesz kamień, a poziom Jubilerstwa, czy go oprawisz i zrobisz z niego biżuterię. Kamień, który już masz, zostaje Twój. Możesz go zachować, sprzedać albo podarować.\nJeszcze mocniejsze są Kamień Peruna, od 140. poziomu, i Kamień Wyraju, od 170. poziomu. Oprawisz je w przedmioty, ale biżuterii z nich nie zrobisz."
     },
     {
+      "id": "ordered-rarity",
+      "topic": "items",
+      "screen": "professions",
+      "question": "Czy z Rzemiosła albo Jubilerstwa może wyjść niższa rzadkość, niż zamówię?",
+      "answer": "Nie. Dostajesz rzadkość, którą wybierzesz, a czasem lepszą.\nW Jubilerstwie o rzadkości decyduje kamień:\n- Kwarc: pospolita,\n- Agat: rzadka,\n- Ametyst: unikalna,\n- Szmaragd: epicka,\n- Szafir: legendarna,\n- Rubin: mityczna,\n- Diament: boska."
+    },
+    {
       "id": "taken-apart",
       "topic": "items",
       "screen": "camp",

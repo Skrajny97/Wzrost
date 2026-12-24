@@ -14,7 +14,7 @@
       "dexterity": { "speed": 0.09, "dodge": 0.6 },
       "vitality": { "hp": 3.5 },
       "endurance": { "armor": 2.85, "magicResist": 1.4 },
-      "intellect": { "skills": 0.45 },
+      "intellect": { "skills": 0.25 },
       "wisdom": { "recovery": 0.25, "heals": 0.5, "mana": 1, "blows": 0.05 },
       "perception": { "crit": 1 },
       "will": { "magicResist": 2, "effectResist": 2 }

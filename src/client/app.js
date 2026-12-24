@@ -90,7 +90,7 @@ import { checkAchievements, forgetAchievements } from './achievements.js';
 import { LANGUAGES, LANGUAGE_NAMES, englishOffered, followAccount, language, languageSwitch, pickLanguage, prepareLanguage, t } from './i18n.js';
 import { pushDiagnosis, pushRow, stopPush, syncPush } from './push.js';
 import { effectsVolume, playSound, setEffectsVolume, setRecordings, unlockSound } from './sound.js';
-import { call, filledForCollector, handleSessionLost, isUnlocked, loadContent, onAchievementsWaiting, onCharacterChange, reportCache, serverNow, setTestMode, state, testModeOn, unlockInfo } from './state.js';
+import { call, filledForCollector, handleSessionLost, isUnlocked, loadContent, onAchievementsWaiting, onCharacterChange, pageVersion, reportCache, serverNow, setTestMode, state, testModeOn, unlockInfo } from './state.js';
 import { offerPointsReset, openEvolutionTests } from './evolution.js';
 import { accountNameRow } from './account-name.js';
 import { giftCodeRow } from './gift-code.js';
@@ -339,7 +339,36 @@ function takeResult(name, notes) {
   return result in notes ? result : 'failed';
 }
 
+// Where the last visit had a character in the game (this device's note of
+// it), its two big answers are asked for at once, beside the rest, instead
+// of one after another (24.12.2026): the content, in the page's language, and
+// the character. One that turns out to be of no use, in another language or
+// without a session, is left.
+const PLAYED_KEY = 'insight-played';
+let asked = null;
+function notePlayed(played) {
+  try {
+    if (played) localStorage.setItem(PLAYED_KEY, '1');
+    else localStorage.removeItem(PLAYED_KEY);
+  } catch {
+    // Without the browser's store the start asks as before.
+  }
+}
+function askAhead() {
+  let played = null;
+  try {
+    played = localStorage.getItem(PLAYED_KEY);
+  } catch {
+    // The same.
+  }
+  asked = played ? { language: language(), character: request('GET', '/api/character') } : null;
+  if (!asked) return;
+  asked.character.catch(() => {});
+  loadContent().catch(() => {});
+}
+
 async function start() {
+  askAhead();
   const googleResult = takeGoogleResult();
   const appleResult = takeResult('apple', APPLE_NOTES);
   // A player's link (Poleć grę): its code kept for the sign-up.
@@ -356,7 +385,7 @@ async function start() {
     .catch(() => null)
     .then((health) => {
       if (health) {
-        loadedVersion ??= health.version;
+        loadedVersion ??= pageVersion() ?? health.version;
         state.googleLogin = googleLoginHere(health);
         state.nativePush = health.push === true;
       }
@@ -418,6 +447,8 @@ async function start() {
 // one chooses the one to play first (screens/select.js). One that plays none
 // of them chooses too, and one without any creates its first.
 async function enterGame({ choose = false } = {}) {
+  const early = !choose && asked?.language === language() ? asked.character : null;
+  asked = null;
   await loadContent();
   // A new account made with Google answers once that its player is 16 or
   // over (age.js).
@@ -440,7 +471,7 @@ async function enterGame({ choose = false } = {}) {
         return;
       }
     }
-    await call('GET', '/api/character');
+    await call('GET', '/api/character', undefined, { early });
   } catch (error) {
     if (error instanceof ApiError && error.code === 'age_unconfirmed') {
       state.user = { ...state.user, ageRequired: true };
@@ -543,6 +574,7 @@ function showConfirm() {
 }
 
 function openGame() {
+  notePlayed(true);
   // The players online first: the way back to a hidden chat button stands
   // under them (chat-bubble.js), which showing the game already asks for.
   mountOnline($('#view-game'));
@@ -882,9 +914,21 @@ function reloadIfNewer() {
   }
   request('GET', '/api/health')
     .then((health) => {
-      if (health.version !== loadedVersion) location.reload();
+      if (health.version !== loadedVersion && firstTimeFor(health.version)) location.reload();
     })
     .catch(() => {});
+}
+// Once for a version: right after a deployment a place may still serve the
+// page of the version before, and the page must not load again every minute.
+const RELOADED_KEY = 'insight-reloaded-for';
+function firstTimeFor(version) {
+  try {
+    if (sessionStorage.getItem(RELOADED_KEY) === version) return false;
+    sessionStorage.setItem(RELOADED_KEY, version);
+  } catch {
+    // Without the browser's store it loads again, as before.
+  }
+  return true;
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') reloadIfNewer();
@@ -2193,6 +2237,7 @@ handleSessionLost(() => {
 // `ok`: the note is good news (a new password set, password.js), not a
 // warning.
 function enterAuth(note = null, { ok = false } = {}) {
+  notePlayed(false);
   const googleNote = $('#google-note');
   googleNote.textContent = note ?? '';
   googleNote.hidden = !note;
@@ -2390,6 +2435,8 @@ if ('serviceWorker' in navigator && !inIosApp()) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
+// For start.js: the page's scripts came.
+document.documentElement.dataset.started = '';
 applyZoom();
 applyMotion();
 initSheet();

@@ -17,3 +17,7 @@ __pycache__/
 src/client/client-manifest.json
 src/client/ios/
 ios/build/
+# The page's joined files, made only in GitHub's checkouts
+# (tools/build-client.mjs).
+src/client/joined/
+build/

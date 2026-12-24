@@ -22,6 +22,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { FOLDER as JOINED, startsSources } from './build-client.mjs';
 import { MANIFEST, clientManifest } from './client-manifest.mjs';
 import { varsOf } from './legal-pages.mjs';
 
@@ -66,9 +67,9 @@ export function without(mark, text) {
   return kept.join('\n');
 }
 
-// The page may go out with its scripts joined in one file (3068 A), which has
-// all the modules in it. The app reads them from the phone, one by one.
-const JOINED = /(<script type="module" src="\/)bundle\.js[^"]*(")/;
+// The page goes out with its scripts and styles joined (build-client.mjs,
+// 3068 A), all the modules in them. The app reads them from the phone, one by
+// one, as they stand in the repository.
 const SCRIPT = /\.js$/;
 const TEXT = /\.(js|css|html)$/;
 // The scripts one names: its imports, and a worker's file.
@@ -86,9 +87,9 @@ export function iosClient(version, vars, client = CLIENT) {
   const off = MODULES.filter((module) => !module.on(vars));
   const manifest = clientManifest(client, version);
   const files = new Map();
-  for (const path of Object.keys(manifest.code)) if (TEXT.test(path)) files.set(path, off.reduce((text, { mark }) => without(mark, text), readFileSync(join(client, path), 'utf8')));
+  for (const path of Object.keys(manifest.code)) if (TEXT.test(path) && !path.startsWith(`/${JOINED}/`)) files.set(path, off.reduce((text, { mark }) => without(mark, text), readFileSync(join(client, path), 'utf8')));
 
-  files.set('/index.html', files.get('/index.html').replace(JOINED, '$1app.js$2'));
+  files.set('/index.html', startsSources(files.get('/index.html')));
 
   const led = new Set();
   const next = [...files.get('/index.html').matchAll(/<script[^>]* src="([^"?]+\.js)/g)].map(([, src]) => src);

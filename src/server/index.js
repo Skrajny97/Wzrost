@@ -13,7 +13,7 @@ import { openEncyclopediaChest, readEncyclopedia } from './encyclopedia.js';
 import { decidePointsReset, evolutionTree, takeEvolution, testClassLevel, testEvolutions, undoEvolution } from './evolutions.js';
 import { authorGiftCodes, createGiftCode, endGiftCode, moveGiftRewards, redeemGiftCode, returnGiftItems } from './gift-codes.js';
 import { getStreak, takeStreak } from './streak.js';
-import { buyCampDecoration, buyWinterSet, getWinter, switchCampDecoration, switchWinterLook, takeWinter } from './winter.js';
+import { answerWinterRefund, buyCampDecoration, buyWinterSet, getWinter, switchCampDecoration, switchWinterLook, takeWinter } from './winter.js';
 import { tellFortune } from './andrzejki.js';
 import { getWigilia, takeWigilia } from './wigilia.js';
 import { getNewYear, getNewYearSky, lightFirework } from './newyear.js';
@@ -263,7 +263,7 @@ const routes = [
   ['GET', '/api/author/skills/:id', authorSkillDemo],
   ['POST', '/api/author/chat/unmute', unmuteInChat],
   ['POST', '/api/author/chat/moderator', setModerator],
-  ['GET', '/api/content', () => json(publicContent())],
+  ['GET', '/api/content', ({ request, env }) => json(publicContent(), 200, contentKept(request, env))],
   ['GET', '/api/character', getCharacter],
   ['GET', '/api/profile/:name', characterProfile],
   ['POST', '/api/character', createCharacter],
@@ -315,6 +315,8 @@ const routes = [
   ['GET', '/api/winter', getWinter],
   ['POST', '/api/winter', takeWinter],
   ['POST', '/api/winter/buy', buyWinterSet],
+  // What of the winter set was bought before its last window gave it (3441 A).
+  ['POST', '/api/winter/refund', answerWinterRefund],
   // „Zimowy wygląd” in the Ustawienia, earned by all the calendar's windows.
   ['POST', '/api/winter/look', switchWinterLook],
   ['POST', '/api/andrzejki', tellFortune],
@@ -1034,12 +1036,35 @@ async function bodyCome(request) {
   }
 }
 
-async function health({ env, now }) {
-  await env.DB.prepare('SELECT 1').first();
+// The most questions one check may ask of the database in a row.
+const MOST_ASKS = 20;
+
+async function health({ request, env, now }) {
+  // For the check after a deployment (tools/smoke-test.mjs), as the server
+  // runs beside its database and not beside the player (placement in
+  // wrangler.jsonc): how long the answers to `X-Ask` questions take, one
+  // after another (`wait`, in ms), and whether the address the caller says
+  // it has is the one the server sees (`address`): the limits by network
+  // (throttle.js) go by it.
+  const asks = Math.min(MOST_ASKS, Math.max(0, Math.floor(Number(request.headers.get('X-Ask')) || 0)));
+  const said = request.headers.get('X-Address');
+  const from = Date.now();
+  for (let asked = 0; asked < Math.max(1, asks); asked += 1) await env.DB.prepare('SELECT 1').first();
+  const checks = { ...(asks > 0 && { wait: Date.now() - from }), ...(said && { address: said === request.headers.get('CF-Connecting-IP') }) };
   // `google`: whether the Google sign-in buttons can show; `registration`:
   // whether new accounts can be made (not on the test version); `english`:
   // whether the page offers English beside Polish (only the test version).
-  return json({ ok: true, time: now, version: env.APP_VERSION, google: googleConfigured(env) && (!iosApp() || appSignInOn(env)), ...(iosApp() && { apple: appSignInOn(env), push: apnsOn(env) }), registration: registrationOpen(), english: englishOn() });
+  return json({ ok: true, time: now, version: env.APP_VERSION, google: googleConfigured(env) && (!iosApp() || appSignInOn(env)), ...(iosApp() && { apple: appSignInOn(env), push: apnsOn(env) }), registration: registrationOpen(), english: englishOn(), ...checks });
+}
+
+// The content is one for a version of the game in a language, so a page that
+// names both in the address (src/client/state.js) keeps it until the next
+// version. The iPhone app's follows the Salon Gier's switch too (parlour.js)
+// and is asked for each time.
+function contentKept(request, env) {
+  const asked = new URL(request.url).searchParams;
+  const same = asked.get('v') === env.APP_VERSION && asked.get('lang') === language() && !iosApp();
+  return same ? { 'Cache-Control': 'private, max-age=31536000, immutable' } : {};
 }
 
 // The English of the page's own texts (data/en/strings.json), in a request

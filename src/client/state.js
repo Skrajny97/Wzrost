@@ -1,7 +1,7 @@
 // What the page knows about the game: the signed-in user, the content labels,
 // the character as the server last described it, and the server clock.
 
-import { ApiError, request } from './api.js';
+import { answerTimes, ApiError, request } from './api.js';
 import { formatNumber } from './format.js';
 import { language, t } from './i18n.js';
 
@@ -74,13 +74,18 @@ export function setCharacter(character) {
 // another language, as after the account's own was taken, they are asked
 // for again, and an answer in the language left behind, coming late, no
 // longer replaces them.
+// The page that goes out says which version it is (tools/build-client.mjs);
+// the repository's own does not. With the version and the language in its
+// address the browser keeps the content until the next version.
+export const pageVersion = () => document.documentElement.dataset.pageVersion ?? null;
+const contentPath = () => (pageVersion() === null ? '/api/content' : `/api/content?v=${encodeURIComponent(pageVersion())}&lang=${language()}`);
 let contentRequest = null;
 let contentLanguage = null;
 export function loadContent() {
   if (contentLanguage !== language()) contentRequest = null;
   const asked = language();
   contentLanguage = asked;
-  contentRequest ??= request('GET', '/api/content').then(
+  contentRequest ??= request('GET', contentPath()).then(
     (content) => {
       if (asked === language()) state.content = content;
       return content;
@@ -128,14 +133,20 @@ let actionsShown = 0;
 // With `hold` it waits until the page shows it itself (`showCharacter()` on
 // the answer), as when the Jednoręki bandyta's reels stop (casino.js), so the
 // gold on the bar never tells how a spin ends before the reels do; a
-// character shown meanwhile, as new as it or newer, stays.
-export async function call(method, path, body, { hold = false } = {}) {
-  const sentAt = Date.now();
+// character shown meanwhile, as new as it or newer, stays. `early`: the same
+// request made ahead of time (app.js, start), whose answer is taken; one lost
+// on the way is asked for again.
+export async function call(method, path, body, { hold = false, early = null } = {}) {
   const action = method !== 'GET';
   const shownBefore = actionsShown;
   let data;
   try {
-    data = await request(method, path, body);
+    data = await (early
+      ? early.catch((error) => {
+          if (error instanceof ApiError && error.status !== 0) throw error;
+          return request(method, path, body);
+        })
+      : request(method, path, body));
   } catch (error) {
     if (action && error instanceof ApiError && error.status === 409) state.chest.at = {};
     if (error instanceof ApiError && error.code === 'adult_question' && askAge && (await askAge())) return call(method, path, body, { hold });
@@ -170,7 +181,8 @@ export async function call(method, path, body, { hold = false } = {}) {
   }
   if (data?.character && (action || actionsShown === shownBefore)) {
     if (action) actionsShown += 1;
-    state.offset = data.character.serverTime - (sentAt + Date.now()) / 2;
+    const { sentAt, cameAt } = answerTimes(data);
+    state.offset = data.character.serverTime - (sentAt + cameAt) / 2;
     if (hold) {
       const before = state.character;
       const { character } = data;

@@ -239,7 +239,9 @@ describe("an exploration's choices after the account plays another character", (
     // Its threat is asked without the Piekielna and without potions.
     const threats = sent.slice(asked).filter((one) => one.path.startsWith('/api/hunts/options'));
     assert.ok(threats.length > 0);
-    for (const one of threats) assert.equal(one.path, `/api/hunts/options?area=${area.id}`);
+    // At the slider's own length first, then at them all (24.12.2026).
+    for (const one of threats) assert.match(one.path, new RegExp(`^/api/hunts/options\\?area=${area.id}(&minutes=\\d+)?$`));
+    assert.equal(threats.at(-1).path, `/api/hunts/options?area=${area.id}`);
     const none = await second.setOut();
     second.unmount();
     assert.deepEqual(

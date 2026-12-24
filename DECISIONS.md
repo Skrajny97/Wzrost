@@ -22370,6 +22370,62 @@ Autor (24.12.2026): „jeśli ktoś kupił wcześniej Zimowy zestaw za Punkty Sy
 6. **Opisy statystyk.** Główna statystyka: „najmocniej wzmacnia i ciosy, i umiejętności”. Siła i Intelekt innych klas mówią, że dodają trochę, a główna statystyka, wymieniona z nazwy, wzmacnia to samo bardziej.
 7. **Czy opłaca się ładować wszystko w Intelekt?** Nie: ta sama postać ze wszystkimi punktami w Intelekcie wygrywa z rozdaną według klasy średnio 10% pojedynków u Wojownika, 8% u Cienia i 1% u Łucznika. Opłaca się natomiast wymienić na Intelekt drugą statystykę u Truciciela i w wyższych formach linii Gladiatora oraz u Tarczy Świata. To do poprawy w następnej wersji.
 
+## Skrzynia Gildii: ile sztuk zabrać (24.12.2026, od 0.8.71)
+
+Pomysł gracza, przekazany przez autora 24.12.2026: „Przy zabieraniu rzeczy powinna być możliwość zaznaczenia ilości jaką się chce zabrać bo np 140 żurków od razu zabiera a nie ma możliwości wyboru ile się chce”.
+
+1. **„Weź” i „Zabierz” przy stosie** (ryby, plony, potrawy) otwierają okno z suwakiem, przyciskami − i +, „wszystkie” oraz przyciskiem z liczbą sztuk, takie samo jak w Skrzyni Konta (`src/client/amount-pick.js`). Pojedyncza sztuka idzie od razu. Wkładanie do Skrzyni Gildii ma teraz ten sam suwak.
+2. **Reszta zostaje na swoim miejscu**, od tej samej osoby i dla tej samej osoby. „Ostatnie ruchy” mówią, ile sztuk ktoś zabrał.
+3. **Dwie osoby naraz:** zabranie przechodzi tylko wtedy, gdy stos ma tyle sztuk, ile gracz widział, więc nic się nie podwoi (`takeGoods` w `src/server/guild-chest.js`).
+
+## Jubilerstwo: rzadkość na przyciskach kamieni (24.12.2026, od 0.8.71)
+
+Gracz: „Mam przedziwne wrażenie, że klikałam legendarny talizman, a wyszedł epicki”. Gra nie obniża rzadkości: 14 742 sztuki ze wszystkich wzorów, kamieni i poziomów nie dały ani jednej niższej. W Jubilerstwie wybiera się jednak kamień, a na przycisku stała tylko jego nazwa (Szmaragd to epicki, Szafir legendarny). Teraz pod nazwą kamienia stoi rzadkość, a przycisk startu w Jubilerstwie i w Rzemiośle mówi, jaka rzadkość wyjdzie („Zacznij wyrób: legendarny”).
+
+## Pytanie, co z zimowego zestawu było kupione wcześniej (3441-A, 24.12.2026)
+
+Autor przyjął 24.12.2026 wariant 3441-A: „Te postacie zobaczą po wejściu do gry pytanie, co z zestawu kupiły wcześniej, i dostaną zwrot za to, co zaznaczą. To na zaufanie, ale chodzi o najwytrwalszych graczy.”
+
+1. **Kto.** Tylko postacie ze znacznikiem `early` z migracji `0298_winter_refund.sql` (punkt 2 poprzedniego wpisu). Nikt inny nie zobaczy pytania.
+2. **Kiedy.** Okno otwiera się samo raz przy wejściu do gry: po nagrodzie za kolejne dni i po kalendarzu, przed prezentem od Mikołaja, także po 24 grudnia. Zamknięcie to nie odpowiedź, więc okno wraca przy następnym wejściu. Po odpowiedzi znika na zawsze.
+3. **Co pokazuje.** Trzy karty jak w kalendarzu, ale każda z samą swoją częścią na portrecie, bo te postacie mają już cały zestaw i mogą go nosić. Stuknięcie zaznacza kartę, a pod spodem stoi suma zwrotu. Część, za którą punkty już wróciły, stoi obok z napisem „Już oddane”.
+4. **Dwie odpowiedzi, zawsze jedna czynna.** „Odbierz zwrot” działa, gdy coś jest zaznaczone, a „Nic nie było kupione” (albo „Nic więcej nie było kupione”), gdy nic nie jest zaznaczone. Dzięki temu nikt nie straci zwrotu przez pomyłkę. Przed zapisem gra pyta jeszcze raz, bo odpowiedzi nie da się zmienić.
+5. **Zwrot** to pełna cena zaznaczonych części (300, 150 i 500), także kupionych z obniżką ostatniego dnia, tak samo jak w migracji.
+6. **Zapis.** Które części już oddano, wynika z `refunded.points`, bo każde połączenie części daje inną sumę. Odpowiedź dopisuje punkty postaci i do `refunded.points`, a w miejsce `early` wstawia `answered`: listę zaznaczonych części, pustą, gdy nic nie było kupione. Zapis ma warunek na `version`, więc dwie odpowiedzi naraz oddają punkty raz. Gdyby ceny w `data/winter.json` kiedyś się zmieniły, pytanie bez odpowiedzi zniknie, bo z sumy nie da się już odczytać części.
+7. **Kod:** `winterRefundQuestion` i `winterRefundAnswer` w `src/engine/winter.js`, `POST /api/winter/refund` w `src/server/winter.js`, okno w `src/client/winter-calendar.js`. **Testy:** `test/winter.test.js` i `test/winter-refund-page.test.js`.
+
+## Pełna optymalizacja, część pierwsza: serwer przy bazie i pliki w jednym (24.12.2026, od 0.8.71)
+
+Autor, 24.12.2026: „Najpierw pełna optymalizacja, bo serio się gra zacina”. Najpierw pomiar: na czystych maszynach GitHuba (`tools/smoothness.cjs`, workflow „Płynność w liczbach”) i w sumach z żywej gry (`tools/latency-census.mjs`).
+
+1. **Co mierzone telefonem było w porządku.** Ekran wielkości Galaxy S23 Ultra, procesor spowolniony cztery razy: po stuknięciu nowy ekran stoi po 25–60 ms, przewijanie trzyma 60 klatek na sekundę, arkusz stylów i `:has()` kosztują ułamki milisekund. Zacinało czekanie.
+2. **Serwer obok bazy.** Baza odpowiada ze Sztokholmu, a serwer pracował w Warszawie, przy graczu. Połowa odpowiedzi trwała ponad 270 ms, z tego 9 ms liczenia: reszta to pytania do bazy zadawane jedno po drugim, przez Bałtyk i z powrotem (ekran Gildii zadaje 17 po kolei, Arena 16). `placement` w `wrangler.jsonc` stawia serwer w Sztokholmie: morze przechodzi jedno pytanie telefonu, a nie każde pytanie serwera. Pliki strony dalej przychodzą z miejsca najbliższego graczowi. Gdy baza kiedyś zmieni miejsce, pokaże to `tools/latency-census.mjs`.
+3. **Pliki strony w jednym (3068 A).** Telefon prosił przy każdym starcie o 252 skrypty, falami. Przy wdrożeniu `tools/build-client.mjs` składa je w jeden plik, a arkusz stylów oczyszcza z opisów. Nazwy plików mają skrót treści, więc telefon trzyma je na stałe i przy kolejnym wejściu nie prosi o nic; nowa wersja ma nowe nazwy. `start.js` pilnuje, że pliki przyszły, a gdy ich jeszcze nie ma (chwila wdrożenia), wczytuje stronę ponownie. Źródła, testy i aplikacja na iPhone’a zostają przy osobnych plikach.
+4. **Pytania o start naraz.** Telefon, na którym ostatnio grała postać, pyta o treść gry i o postać od razu, obok reszty, a nie po kolei. Treść gry (482 KB) przeglądarka trzyma do następnej wersji.
+
+5. **Szansa wyprawy.** Prawie cały czas procesora serwera szedł na jedno ze stu żądań: próbne walki pod szansą porażki, dla drużyny pięciu graczy kilka tysięcy na jedno miejsce. Mapa krainy i „Twoja wyprawa” pokazują szansę tylko dla godziny, a serwer liczył wszystkie długości: teraz liczy te, o które pyta ekran (`minutes`, `lengthsTo`), z tych samych walk, więc liczby są te same. Ekran miejsca dostaje najpierw szansę dla długości na suwaku, potem resztę.
+6. **Ta sama szansa liczona raz.** Serwer pamięta próbne walki po tym, jak walczący staną do walki (`threatKey`), a nie po całej postaci: dotąd punkt doświadczenia albo praca w Profesji kogokolwiek z Przymierza kazały liczyć wszystko od nowa. Pamięta je też wspólnie dla wszystkich kopii serwera, przez dobę i dla danej wersji gry (Cache API).
+7. **Szybsza walka.** Silnik szuka cech działających na całą drużynę raz na walkę, a nie przy każdym ciosie, i nie układa słów walk, których nikt nie przeczyta (także w „Co przyniesie wyprawa”). Sprawdzone walka po walce ze starym silnikiem: pojedynki, bitwy pięciu na pięciu, wyprawy, piętra Wieży i szanse dla wszystkich 75 form są co do słowa te same.
+
+Na spowolnionym telefonie i łączu 4G (czysta maszyna GitHuba) gra wstaje teraz po 1,0 s zamiast 3,7 s, a na nowym telefonie po 1,7 s zamiast 4,1 s.
+
+## Ile dają poboczne statystyki w pojedynku (24.12.2026, po 0.8.70)
+
+Autor (24.12.2026): „Ale to nie będzie teraz tak, że wszystkim się bedzie oplacalo ładować w intelekt skoro wzmacnia umiejętności...?”. Zasada: żadna poboczna statystyka nie jest w pojedynku warta więcej niż druga statystyka klasy, a tym bardziej więcej niż główna.
+
+1. **Jak to mierzyć** (`node tools/stat-duels.mjs`). Postać z radą gry walczy z czternastoma innymi liniami swojego stopnia, najpierw wyrównanymi do niej siłą, a potem to samo z punktami przełożonymi gdzie indziej. Każdy pojedynek daje obu stronom własną szybkość, do 10% w jedną albo w drugą stronę, tak jak robi to ekwipunek. Jeden procent siły to około czterech albo pięciu wygranych więcej na sto równych walk.
+2. **Dlaczego nie pojedynek postaci z samą sobą.** Między dwiema postaciami o dokładnie tej samej szybkości decyduje włos. Truciciel, który drugiej statystyki nie ma wcale, wygrywa z takim samym Trucicielem z radą gry 82 walki na 100, a gdy ich szybkości choć trochę się różnią, po równo. Stąd wynik „Truciciel z Intelektem wygrywa 84%”. Przeciw innym formom Intelekt daje mu najmniej: piąta część punktów to 0,4% siły, a w Percepcji 3,1%. Zmiana rady na Intelekt osłabiłaby więc Truciciela.
+3. **Co było nie tak.** U późnych form Wojownika Intelekt dawał więcej niż ich druga statystyka: Nieśmiertelny, Niepowstrzymany, Pogromca Hord, Burzyciel, Tarcza Świata i Tytan (o 0,2–1,3% siły). Umiejętności to tam większość obrażeń, a Intelekt wzmacniał Wojownikowi umiejętności półtora raza mocniej niż Łucznikowi i Cieniowi (0,45 zamiast 0,3 za punkt).
+4. **Co się zmieniło.**
+   - Punkt Intelektu daje Wojownikowi 0,25 zamiast 0,45, a wszystkie jego umiejętności są same z siebie o 4% mocniejsze. Prawdziwi Wojownicy mają z ekwipunku tyle Intelektu, że wychodzi na to samo, więc nikt nie bije słabiej.
+   - Wytrzymałość daje Burzycielowi i Niepowstrzymanemu więcej pancerza i odporności na magię.
+   - Percepcja wzmacnia też umiejętności linii Truciciela oraz Pana Zwierząt i Boga Łowów, bo trucizna i przywołańcy nie korzystają z jej trafień krytycznych. Opis statystyki to mówi (`ownSkills` w `data/stat-points.json`).
+   - Rada gry i wzrost z poziomów klasy zostają, więc nikomu nie trzeba przekładać punktów.
+5. **Co wyszło.** Połowa punktów głównej statystyki przełożona w poboczną daje najwyżej 54 wygrane na 100, a wszystkie w pobocznej nie dają więcej nigdzie. Zamiana drugiej statystyki na inną niż Wola nie opłaca się w żadnej z 75 form (różnice do 0,1% to szum pomiaru).
+6. **Wola** daje Trucicielowi, Panu Zwierząt i Bogu Łowów o około 1% siły więcej niż Percepcja, a Nekromancie i Cesarzowi Nawii o pół procent (53–55 wygranych na 100). Autor wybrał, że daje każdej klasie 2 Odporności na magię (1640 D), więc zostaje. Percepcja mocna na tyle, żeby ją wyprzedzić, zrobiłaby te formy za silnymi, bo mają jej dużo z ekwipunku. Rada z Wolą zamiast Percepcji osłabiłaby Licza o 3%.
+7. **Moc** zmierzona od nowa. Liczba formy spada odtąd dopiero, gdy pomiar różni się o więcej niż jedną setną (`settled` w `tools/form-power.mjs`): tyle wynosi jego szum, a Moc gracza nie ma spadać tylko od niego.
+8. **Test** `test/stat-duels.test.js` pilnuje tego w pojedynkach: dla każdej klasy, dla jej późnych form i dla każdej linii.
+
 ## Leże Bestii i Mapa za Bramą: przyjęte zasady (3384–3389, 23.12.2026, przed budową, flagi GUILD_DEN i GUILD_MAP)
 
 Autor (23.12.2026): „Do tego trzeba będzie to co jest w Bramie Wypraw cały ten moduł przerobić odrobinę i wrzucić w Leże Bestii (bo one się stały tym samym tak naprawdę) a Bramę Wypraw jako moduł zbudować od nowa (…) ja myslalem o wyprawach po 5 członków poziomowo rozdzielanych takich jak normalna eksploracja albo coś porównywalnego”.

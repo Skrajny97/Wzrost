@@ -82,7 +82,7 @@ import { weekFighter } from './weeks.js';
 /** @typedef {{ foe: 'elite' | 'champion' | null, wanted: boolean, trips: ThreatTrips[] }} ThreatSamples What the chances are counted from (threatSamples). */
 /**
  * @typedef {{ character: Record<string, any>, equipped: Record<string, any>[], areaId: string, hp?: number | null, hpShare?: number | null, companions?: Record<string, any>[], partners?: Partner[],
- *   hard?: boolean | 'hell', healing?: Healing | null, longest?: number, wanted?: Record<string, any> | null, week?: Record<string, any> | null, trophies?: Record<string, number>, whole?: boolean }} ThreatBuild
+ *   hard?: boolean | 'hell', healing?: Healing | null, longest?: number, wanted?: Record<string, any> | null, week?: Record<string, any> | null, trophies?: Record<string, number>, whole?: boolean, lengths?: number[] }} ThreatBuild
  *   `hp`: what the character has now, or `hpShare`, the share of its most
  *   (full without either). `longest`: the
  *   longest exploration to estimate, in minutes, by default the game's
@@ -93,9 +93,10 @@ import { weekFighter } from './weeks.js';
  *   poster's target for this place, or null. `week`: the week of the year
  *   (weeks.js), whose share of the players' stats works in the fights.
  *   `trophies`: the Sala trofeów's bonuses, as the exploration takes them. `whole`: every sample exploration, also where the
- *   first of them leave no doubt (QUICK_TRIPS).
+ *   first of them leave no doubt (QUICK_TRIPS). `lengths`: only the
+ *   explorations of these lengths, some of tripLengths' (lengthsTo).
  */
-/** @typedef {ThreatBuild & { avoidRare?: boolean, seekRare?: boolean, rumor?: number, rareMore?: number }} ThreatInput `rumor`, `rareMore`: how much more often elites and champions come (withRareOdds). */
+/** @typedef {ThreatBuild & { avoidRare?: boolean, seekRare?: boolean, rumor?: number, rareMore?: number, upTo?: number | null }} ThreatInput `upTo`: only the lengths up to it (faintChances). `rumor`, `rareMore`: how much more often elites and champions come (withRareOdds). */
 
 export const THREAT_LEVELS = ['low', 'moderate', 'high', 'very-high'];
 // Highest chance of a defeat for "low", "moderate" and "high"; the Walka
@@ -175,16 +176,33 @@ export function tripLengths(longest, content) {
   return lengths;
 }
 
-// The expensive part: the sample explorations of the character's current
-// build, with its companions (companions.js) at full HP beside it, or with
-// the other players of a Drużyna's trip. The server keeps it until the build,
-// the HP (in tenths), the potions, the poster or the week change.
+/**
+ * Those of tripLengths the chance at `upTo` minutes stands on, and at every
+ * length below it (faintChances): the circles of a land show an hour's alone,
+ * a third of the fights of all the lengths (24.12.2026, players: the counting
+ * takes long).
+ * @param {number} upTo
+ * @param {number} longest
+ * @param {Content} content
+ * @returns {number[]}
+ */
+export function lengthsTo(upTo, longest, content) {
+  const lengths = tripLengths(longest, content);
+  const { fights } = explorationPace(upTo, content);
+  const last = lengths.findIndex((minutes) => explorationPace(minutes, content).fights >= fights);
+  return last === -1 ? lengths : lengths.slice(0, last + 1);
+}
+
+// Those who go and against what: the character's current build with its
+// companions (companions.js) at full HP beside it, or with the other players
+// of a Drużyna's trip. All the sample explorations hang on it alone
+// (threatKey).
 /**
  * @param {ThreatBuild} build
  * @param {Content} content
- * @returns {ThreatSamples}
+ * @returns {Party}
  */
-export function threatSamples({ character: own, equipped, areaId, hp = null, hpShare = null, companions = [], partners = [], hard = false, healing = null, longest = undefined, wanted = null, week = null, trophies = {}, whole = false }, content) {
+export function threatParty({ character: own, equipped, areaId, hp = null, hpShare = null, companions = [], partners = [], hard = false, healing = null, wanted = null, week = null, trophies = {} }, content) {
   const area = content.areasById[areaId];
   const character = weekFighter(own, week);
   /** @param {Record<string, number> | undefined} bonuses */
@@ -209,14 +227,43 @@ export function threatSamples({ character: own, equipped, areaId, hp = null, hpS
   // a retreat would only make the exploration shorter and the number lower.
   const target = !area.safe && wantedOf(content) && wanted && wanted.areaId === area.id ? wanted : null;
   const targetStrength = target ? wantedStrength(area, /** @type {any} */ (target), strength, content) : strength;
-  const party = { level: character.level, area, player, mates, partners: others, strength, targetStrength, target, classLevel, players, potions: healing?.potions ?? {}, healBelow: healing?.below ?? content.potionUse?.healBelow ?? 0, share: Math.min(1, Math.max(0.01, hpShare ?? (hp === null ? 1 : hp / player.maxHp))) };
-  const foe = area.safe ? null : strongerFoe(party, content);
+  return { level: character.level, area, player, mates, partners: others, strength, targetStrength, target, classLevel, players, potions: healing?.potions ?? {}, healBelow: healing?.below ?? content.potionUse?.healBelow ?? 0, share: Math.min(1, Math.max(0.01, hpShare ?? (hp === null ? 1 : hp / player.maxHp))) };
+}
+
+/**
+ * What the sample explorations of a party hang on, whole: one key, the same
+ * samples. The fighters as they stand in a fight, so what never reaches one
+ * (the XP, a profession's work) does not count them anew: until 24.12.2026
+ * every exploration of any ally of the Przymierze did.
+ * @param {Party} party
+ * @returns {string}
+ */
+export const threatKey = (party) => JSON.stringify({ ...party, area: party.area.id });
+
+// The expensive part: the sample explorations of a party. The server keeps
+// them by the party's key.
+/**
+ * @param {Party} party
+ * @param {{ longest?: number, lengths?: number[], whole?: boolean }} of
+ * @param {Content} content
+ * @returns {ThreatSamples}
+ */
+export function partySamples(party, { longest = undefined, lengths = undefined, whole = false }, content) {
+  const foe = party.area.safe ? null : strongerFoe(party, content);
   return {
     foe,
-    wanted: Boolean(target),
-    trips: tripLengths(longest ?? content.balance.hunt.maxMinutes, content).map((minutes) => tripsOf(minutes, party, foe, content, whole)),
+    wanted: Boolean(party.target),
+    trips: (lengths ?? tripLengths(longest ?? content.balance.hunt.maxMinutes, content)).map((minutes) => tripsOf(minutes, party, foe, content, whole)),
   };
 }
+
+/**
+ * The same from a build.
+ * @param {ThreatBuild} build
+ * @param {Content} content
+ * @returns {ThreatSamples}
+ */
+export const threatSamples = (build, content) => partySamples(threatParty(build, content), build, content);
 
 /**
  * @typedef {{ level: number, area: Record<string, any>, player: Record<string, any>, mates: Record<string, any>[], partners: { unit: Record<string, any>, hpShare: number, potions: Record<string, number>, healBelow: number }[], strength: [number, number], targetStrength: [number, number], target: Record<string, any> | null, classLevel: number, players: number, potions: Record<string, number>, healBelow: number, share: number }} Party
@@ -536,7 +583,7 @@ function lostShare(trips, fights, asked, had) {
  * @returns {Record<string, number>}
  */
 export function faintChances(input, content, samples) {
-  const { character, areaId, avoidRare = false, seekRare = false, rumor = 1, rareMore = 0, longest = undefined } = input;
+  const { character, areaId, avoidRare = false, seekRare = false, rumor = 1, rareMore = 0, longest = undefined, upTo = null } = input;
   const area = content.areasById[areaId];
   const { trips } = samples ?? threatSamples(input, content);
   /** @param {Record<string, any>} pace */
@@ -545,6 +592,7 @@ export function faintChances(input, content, samples) {
   const result = {};
   let shorter = 0;
   for (const minutes of durationsUpTo(longest ?? content.balance.hunt.maxMinutes, content)) {
+    if (upTo !== null && minutes > upTo) break;
     const pace = explorationPace(minutes, content, character.level);
     const went = /** @type {ThreatTrips} */ (trips.find((one) => one.fights >= pace.fights) ?? trips.at(-1));
     const wentPace = explorationPace(went.minutes, content, character.level);

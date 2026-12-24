@@ -15,7 +15,7 @@
     "kind": "strike",
     "mana": 10,
     "cooldown": 3,
-    "params": { "power": [1.4, 2.0], "armorIgnore": [0.2, 0.4] }
+    "params": { "power": [1.46, 2.08], "armorIgnore": [0.2, 0.4] }
   },
   {
     "id": "wide-sweep",
@@ -33,7 +33,7 @@
     "kind": "sweep",
     "mana": 12,
     "cooldown": 3,
-    "params": { "power": [0.7, 1.0], "single": [1.15, 1.6] }
+    "params": { "power": [0.728, 1.04], "single": [1.2, 1.66] }
   },
   {
     "id": "unyielding",

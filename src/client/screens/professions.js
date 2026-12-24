@@ -749,8 +749,8 @@ export function mountProfessions(container, { params, navigate }) {
     return {
       element: numbers.length > 1 || queued() || notes.length > 0 ? h('div', { class: 'stack worker-picker' }, numbers.length > 1 && [h('p', { class: 'duration-title', text: t('Kto pracuje') }), row], note, ...notes.map((text) => h('p', { class: 'muted', text }))) : null,
       locked: false,
-      start(button, words) {
-        const say = () => (button.textContent = queued() ? t('Dodaj do kolejki') : words);
+      start(button, words, waiting = t('Dodaj do kolejki')) {
+        const say = () => (button.textContent = queued() ? waiting : words);
         starts.push(say);
         say();
       },
@@ -1514,7 +1514,7 @@ export function mountProfessions(container, { params, navigate }) {
             await who.send('/api/professions/craft', { baseId: pattern.id, rarity: rarity.id, count, level: itemLevel });
           }),
       });
-      who.start(start, t('Zacznij wyrób'));
+      who.start(start, t('Zacznij wyrób: {rarity}', { rarity: rarity.name }), t('Dodaj do kolejki: {rarity}', { rarity: rarity.name }));
       return [
         h(
           'div',
@@ -2613,6 +2613,9 @@ export function mountProfessions(container, { params, navigate }) {
     // jewellery is for every class, so no class to pick.
     const steps = h('div', { class: 'craft-steps' });
     const rest = h('div', { class: 'stack' });
+    // Each gem with the rarity it gives, and the start with the one chosen: by
+    // the gem's name alone a player took a Szmaragd for a legendary one
+    // (24.12.2026).
     const rarityRow = h('div', { class: 'workshop-rarities', role: 'group', 'aria-label': t('Kamień') });
     const levelBox = h('div', { class: 'stack' });
     const needs = h('p', { class: 'herb-estimate' });
@@ -2686,13 +2689,12 @@ export function mountProfessions(container, { params, navigate }) {
         rarities.map((each) =>
           h('button', {
             type: 'button',
-            class: 'rarity-option',
+            class: 'rarity-option rarity-option--gem',
             'aria-pressed': each.id === rarity.id,
             'aria-label': t('{gem}: rzadkość {rarity}', { gem: each.gem.name, rarity: each.name }),
             vars: { '--rarity': each.color },
-            text: each.gem.name,
             onClick: () => choose(() => (rarity = each)),
-          }),
+          }, each.gem.name, h('small', { text: each.name })),
         ),
       );
       const { least, most } = pattern.levels;
@@ -2812,7 +2814,7 @@ export function mountProfessions(container, { params, navigate }) {
             await who.send('/api/professions/jewel', { baseId: pattern.id, rarity: rarity.id, count, level: itemLevel });
           }),
       });
-      who.start(start, t('Zacznij wyrób'));
+      who.start(start, t('Zacznij wyrób: {rarity}', { rarity: rarity.name }), t('Dodaj do kolejki: {rarity}', { rarity: rarity.name }));
       return [
         h(
           'div',

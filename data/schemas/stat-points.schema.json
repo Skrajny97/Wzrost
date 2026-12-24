@@ -67,10 +67,11 @@
         "type": "object",
         "additionalProperties": false,
         "minProperties": 1,
-        "description": "Co daje statystyka, którą broń postaci nie bije: own u postaci, która nią żyje (albo pod id klasy, a summons u formy z przywołańcami z many), side u każdej innej.",
+        "description": "Co daje statystyka, którą broń postaci nie bije: own u postaci, która nią żyje (albo pod id klasy, summons u formy z przywołańcami z many, a ownSkills u formy, której wzmacnia też umiejętności), side u każdej innej.",
         "properties": {
           "own": { "type": "string", "minLength": 1 },
           "side": { "type": "string", "minLength": 1 },
+          "ownSkills": { "type": "string", "minLength": 1 },
           "mage": { "type": "string", "minLength": 1 },
           "cleric": { "type": "string", "minLength": 1 },
           "summons": { "type": "string", "minLength": 1 }

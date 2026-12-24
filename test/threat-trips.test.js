@@ -13,7 +13,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { QUICK_TRIPS, THREAT_LEVELS, THREAT_TRIPS, explorationPace, faintChances, longestHunt, playerCombatant, simulateHunt, threatLevel, threatSamples, tripLengths } from '../src/engine/index.js';
+import { QUICK_TRIPS, THREAT_LEVELS, THREAT_TRIPS, explorationPace, faintChances, lengthsTo, longestHunt, partySamples, playerCombatant, simulateHunt, threatKey, threatLevel, threatParty, threatSamples, tripLengths } from '../src/engine/index.js';
 import { companionsOf, newestArea, playerOf, roadKit, withArea } from '../tools/difficulty-sim.mjs';
 import { typicalCharacter } from '../tools/simulate.mjs';
 import { content } from './helpers/content.js';
@@ -105,6 +105,35 @@ describe('the estimate\'s explorations', () => {
     }
     // The same build, the same explorations.
     assert.deepEqual(threatSamples(inputOf(one, { whole: true }), one.local), samples);
+  });
+
+  // The circles of a land show an hour's threat alone (24.12.2026).
+  test('asked up to a length only, the fights of the lengths beyond it are not fought, and the chances up to it are the very same', () => {
+    const longest = content.balance.hunt.maxMinutes;
+    const all = tripLengths(longest, content);
+    const whole = chances();
+    for (const upTo of [5, 30, 45, 60, 180, 240, longest]) {
+      const lengths = lengthsTo(upTo, longest, content);
+      assert.deepEqual(lengths, all.slice(0, lengths.length));
+      if (upTo === 60) assert.deepEqual(lengths, [30, 60]);
+      const part = threatSamples(inputOf(one, { whole: true, lengths }), one.local);
+      assert.deepEqual(part.trips, samples.trips.slice(0, lengths.length));
+      assert.deepEqual(chances({ upTo }, part), Object.fromEntries(Object.entries(whole).filter(([minutes]) => Number(minutes) <= upTo)));
+    }
+  });
+
+  // An ally of the Przymierze who only gained some XP made the server fight
+  // all of them anew (24.12.2026).
+  test('they hang on those who go as they fight: the XP does not count them anew, a point, an item or the HP does', () => {
+    const keyOf = (extra = {}) => threatKey(threatParty(inputOf(one, extra), one.local));
+    const partners = [{ character: one.character, equipped: one.equipped }];
+    const richer = { ...one.character, xp: 12345, classXp: 6789, professions: Object.fromEntries(Object.entries(one.character.professions ?? {}).map(([id, held]) => [id, { ...held, xp: 99 }])) };
+    assert.equal(keyOf({ character: richer }), keyOf());
+    assert.equal(keyOf({ partners: [{ ...partners[0], character: richer }] }), keyOf({ partners }));
+    const stronger = { ...one.character, points: { ...one.character.points, vitality: (one.character.points.vitality ?? 0) + 5 } };
+    for (const other of [{ character: stronger }, { equipped: one.equipped.slice(1) }, { hpShare: 0.5 }, { partners }, { areaId: 'spider-gully' }]) assert.notEqual(keyOf(other), keyOf(), Object.keys(other)[0]);
+    assert.notEqual(keyOf({ partners: [{ ...partners[0], character: stronger }] }), keyOf({ partners }));
+    assert.deepEqual(partySamples(threatParty(inputOf(one), one.local), { whole: true }, one.local), samples);
   });
 
   test('a character\'s own longest is the last of them, and no length is without its fights', () => {

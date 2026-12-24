@@ -1,9 +1,10 @@
 // Run by the deploy workflow after `wrangler deploy`:
 //   node tools/smoke-test.mjs <wrangler output file> <expected version> [environment of wrangler.jsonc]
 // Finds the game URL in the wrangler output, waits until /api/health answers
-// with the new version, checks that the game content is served and that the
-// iPhone app gets what its switches say (smoke-phone.mjs), and puts the URL in
-// the run summary. Cloudflare may take minutes to serve a new version
+// with the new version, checks that the game content is served, that the
+// page's scripts are there whole (tools/build-client.mjs) and that the iPhone
+// app gets what its switches say (smoke-phone.mjs), and puts the URL in the
+// run summary. Cloudflare may take minutes to serve a new version
 // (0.0.89 came up about half an hour after its upload, 2.11.2026), so the
 // check waits up to ten minutes; a game that still answers well, only with
 // the version before, gets a warning instead of a failure. The game's own domains, listed in the output as
@@ -71,6 +72,26 @@ async function checkContent() {
   console.log(`Treść gry: ${content.classes.length} klas, ${content.regions.length} regiony.`);
 }
 
+// The page and its joined script and stylesheet: without them nobody gets
+// past "Nawiązywanie połączenia…".
+async function checkPage() {
+  const page = await (await fetch(`${url}/`, { headers: { 'Cache-Control': 'no-cache' } })).text();
+  const asked = [
+    [/<script type="module" src="([^"]+)"/, /javascript/, 1e6],
+    [/<link rel="stylesheet" href="([^"]+)"/, /css/, 2e5],
+  ];
+  for (const [tag, type, least] of asked) {
+    const path = page.match(tag)?.[1];
+    const file = path && (await fetch(new URL(path, url)));
+    const size = file?.ok ? (await file.arrayBuffer()).byteLength : 0;
+    if (!type.test(file?.headers.get('content-type') ?? '') || (path.startsWith('/joined/') && size < least)) {
+      console.log(`::error::Strona nie dostaje swoich plików (${path ?? 'brak adresu'}, HTTP ${file?.status ?? '-'}, ${size} B). Poprzednia wersja wraca w panelu Cloudflare: Workers & Pages, Deployments, Rollback.`);
+      process.exit(1);
+    }
+    console.log(`Plik strony: ${path} (${(size / 1048576).toFixed(1)} MB, ${file.headers.get('cache-control')}).`);
+  }
+}
+
 // The iPhone app's switches, as they came up; the version before may still
 // answer now and then.
 async function checkPhone() {
@@ -83,6 +104,21 @@ async function checkPhone() {
   for (const problem of problems) console.log(`::error::Aplikacja na iPhone’a: ${problem}. Sprawdź przełączniki w wrangler.jsonc i sekrety Apple.`);
   if (problems.length > 0) process.exit(1);
   console.log('Aplikacja na iPhone’a: serwer mówi to, co przełączniki.');
+}
+
+// The server beside its database (placement in wrangler.jsonc): ten questions
+// one after another come back in a moment, and the players' own network is
+// still known, by which the limits go. Told, not a reason to stop: the game
+// works without either, only slower, or with its limits shared.
+async function checkPlace() {
+  const trace = await fetch(`${url}/cdn-cgi/trace`).then((response) => response.text(), () => '');
+  const mine = trace.match(/^ip=(.+)$/m)?.[1]?.trim();
+  const response = await fetch(`${url}/api/health`, { headers: { 'X-Ask': '10', ...(mine && { 'X-Address': mine }) } });
+  const { wait, address } = await response.json();
+  const place = response.headers.get('cf-placement') ?? 'bez wskazania';
+  console.log(`Serwer: ${place}, dziesięć pytań do bazy po kolei: ${wait} ms, sieć pytającego ${address === true ? 'znana' : address === false ? 'NIE ta' : 'nie sprawdzona'}.`);
+  if (wait > 150) console.log(`::warning::Baza odpowiada wolno (${wait} ms na dziesięć pytań). Czy „placement” w wrangler.jsonc wskazuje miejsce bazy? Pokaże je tools/latency-census.mjs.`);
+  if (address === false) console.log('::error::Serwer nie widzi sieci graczy, tylko cudzą: limity kont i haseł z jednej sieci liczą wszystkich razem (src/server/throttle.js).');
 }
 
 let gotResponse = false;
@@ -100,6 +136,8 @@ for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
         console.log('::warning::Klucze Google były w sekretach, ale gra ich nie widzi.');
       }
       await checkContent();
+      await checkPage();
+      await checkPlace();
       await checkPhone();
       await checkDomains();
       process.exit(0);
