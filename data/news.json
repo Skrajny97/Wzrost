@@ -3563,7 +3563,7 @@
     {
       "id": "0.8.76",
       "title": "Wersja 0.8.76",
-      "body": "- Herby Gildii: lider i zastępcy wybierają dla gildii jeden z 12 znaków i jeden z 10 kolorów. Stuknij herb z ołówkiem w grodzie gildii albo „Zmień herb” w Sali Narad.\n- Herb nic nie kosztuje i możesz go zmienić, kiedy chcesz. Dopóki nikt go nie wybierze, gildia ma niebieski sztandar z jeleniem.\n- Mały herb widać przy skrócie gildii na czacie, w Rankingu i na listach graczy, a duży na karcie gildii.\n- Podbój: na mapie od razu widać, która gildia włada którym terytorium.\n- Ramka Sztandaru z Kramu Gildii pokazuje herb Twojej gildii.",
+      "body": "- Herby Gildii: lider i zastępcy wybierają dla gildii jeden z 12 znaków i jeden z 10 kolorów. Stuknij herb z ołówkiem w grodzie gildii albo „Zmień herb” w Sali Narad.\n- Herb nic nie kosztuje i możesz go zmienić, kiedy chcesz. Dopóki nikt go nie wybierze, gildia ma niebieski sztandar z jeleniem.\n- Mały herb widać przy skrócie gildii na czacie, w Rankingu i na listach graczy, a duży na karcie gildii.\n- Podbój: na mapie od razu widać, która gildia włada którym terytorium.\n- Ramka Sztandaru z Kramu Gildii pokazuje herb Twojej gildii.\n- Sprzedaż przedmiotu i otwarcie Szczeliny mają teraz dźwięk.",
       "big": {
         "name": "Herby Gildii",
         "art": "art/squares/community-guilds"

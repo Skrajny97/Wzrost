@@ -2814,7 +2814,7 @@
     },
     "0.8.76": {
       "title": "Version 0.8.76",
-      "body": "- Guild Crests: the leader and the deputies choose one of 12 signs and one of 10 colours for the guild. Tap the crest with a pencil in the guild's fort, or “Change crest” in the Council Hall.\n- The crest costs nothing, and you can change it whenever you like. Until someone picks one, the guild has a blue banner with a stag.\n- The small crest shows next to the guild's tag in the chat, in the Ranking and on player lists, and the large one on the guild's card.\n- Conquest: the map shows at a glance which guild holds which territory.\n- The Banner Frame from the Guild Stall shows your guild's crest.",
+      "body": "- Guild Crests: the leader and the deputies choose one of 12 signs and one of 10 colours for the guild. Tap the crest with a pencil in the guild's fort, or “Change crest” in the Council Hall.\n- The crest costs nothing, and you can change it whenever you like. Until someone picks one, the guild has a blue banner with a stag.\n- The small crest shows next to the guild's tag in the chat, in the Ranking and on player lists, and the large one on the guild's card.\n- Conquest: the map shows at a glance which guild holds which territory.\n- The Banner Frame from the Guild Stall shows your guild's crest.\n- Selling an item and opening the Rift now make a sound.",
       "big": {
         "name": "Guild Crests"
       }
