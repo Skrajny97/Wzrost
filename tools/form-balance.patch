@@ -369,7 +369,7 @@ index 232cd1ab9..ac491a154 100644
    "settlement:arena.texts.tabTable": "941366888044",
    "settlement:arena.texts.tableEmpty": "1fafcca4b910",
 diff --git a/data/evolutions.json b/data/evolutions.json
-index d0a122e17..38e6a6e92 100644
+index d0a122e17..636a12313 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -16,13 +16,13 @@
@@ -473,7 +473,7 @@ index d0a122e17..38e6a6e92 100644
        "autoPoints": { "strength": 4, "vitality": 4, "perception": 2 },
 -      "statDamage": 0.87,
 -      "trait": { "name": "Tropiciel", "text": "+10% obrażeń przeciw zwierzętom i ptakom i 10% więcej materiałów ze stworów.", "brief": "Mocniej rani zwierzęta i ptaki, a ze stworów zdobywa więcej materiałów.", "kind": "tracker", "params": { "damage": 0.2, "families": ["beast", "bird"], "materials": 0.1 } },
-+      "statDamage": 0.95,
++      "statDamage": 0.99,
 +      "trait": { "name": "Tropiciel", "text": "+10% obrażeń przeciw zwierzętom i ptakom i 10% więcej materiałów ze stworów.", "brief": "Mocniej rani zwierzęta i ptaki, a ze stworów zdobywa więcej materiałów.", "kind": "tracker", "params": { "damage": 0.1, "families": ["beast", "bird"], "materials": 0.1 } },
        "skills": ["barbed-arrow", "falcon"]
      },
