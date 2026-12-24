@@ -256,6 +256,7 @@
   "skillCostActive": ["Koszt: {mana} many{extra}, najwyżej co {cooldown}. ruch."],
   "skillCostStart": ["Koszt: {mana} many{extra}, na początku walki."],
   "skillCostOnce": ["Koszt: {mana} many{extra}, raz na walkę."],
+  "skillCostFree": ["Nie kosztuje many. Działa raz na walkę."],
   "skillCostExtra": [" ({base} + {share} maks. many)"],
   "skillCostPool": ["Koszt: {pool} maks. many, raz na walkę."],
   "skillCostShare": ["Koszt: {share} maks. many, najwyżej co {cooldown}. ruch."],

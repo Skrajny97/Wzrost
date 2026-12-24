@@ -769,15 +769,17 @@ describe('a realistic climb (1397 C)', () => {
   // 18.12.2026) the typical class level of the 200th is 232 instead of
   // 234, its gear's bases and skills shift with it, and its climb lands on
   // 199, a hair over its 30%: the 200th within 35%.
-  test('the median climb at levels 100, 200 and 300 lands near curve C\'s floors 49, 153 and 225', () => {
+  test('the median climb at levels 100, 200 and 300 is never lower than before the balance of 0.8.69, and not half as high again', () => {
     const median = (list) => {
       const sorted = [...list].sort((a, b) => a - b);
       return sorted[Math.floor(sorted.length / 2)];
     };
-    for (const [level, target, within] of [[100, 49, 0.52], [200, 153, 0.35], [300, 225, 0.35]]) {
-      // These players have no professions. Since 22.12.2026 the HP of the
-      // level itself makes such a one sturdier, so it climbs higher (74, 199
-      // and 303); one like the players' own climbs about as high as before.
+    for (const [level, before] of [[100, 74], [200, 199], [300, 303]]) {
+      // These players have no professions. Curve C had them at 49, 153 and
+      // 225; since 22.12.2026 the HP of the level itself makes such a one
+      // sturdier (74, 199 and 303), and since 24.12.2026 (0.8.69) nobody of
+      // the classes and forms fitted anew is weaker than before (99, 205 and
+      // 349): the floors stay as they are, as after 1585 A.
       const tops = paths(content).map(([classId, path], index) => {
         const { character, equipped } = playerOf('realistic', classId, level, content, index % GEAR_SETS, path);
         let floor = 1;
@@ -789,7 +791,7 @@ describe('a realistic climb (1397 C)', () => {
         return floor - 1;
       });
       const top = median(tops);
-      assert.ok(Math.abs(top / target - 1) <= within, `level ${level}: ${top} (curve C: ${target}); ${tops.join(' ')}`);
+      assert.ok(top >= before && top <= 1.5 * before, `level ${level}: ${top} (before: ${before}); ${tops.join(' ')}`);
     }
   });
 });

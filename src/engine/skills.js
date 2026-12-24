@@ -437,6 +437,9 @@ export function skillCost(skill, content, params = skill.params, maxMana = null)
     const share = skill.manaShare * (manaCostRule(content)?.manaShareFactor ?? 1);
     return content.texts.skillCostShare[0].replace('{share}', `${Math.round(share * 100)}%`).replace('{cooldown}', String(skill.cooldown ?? 1));
   }
+  // A rescue that must come whatever is left of the mana (Cud,
+  // Przeznaczenie, Odwrócenie losu).
+  if (skill.once && skill.mana === 0) return content.texts.skillCostFree[0];
   const key = skill.once ? 'skillCostOnce' : ACTIVE_KINDS.has(skill.kind) || STANCE_KINDS.has(skill.kind) ? 'skillCostActive' : START_KINDS.has(skill.kind) ? 'skillCostStart' : 'skillCostOnce';
   // A skill with a cost pays a share of it and a share of the maximum mana
   // (balance.skills.manaCost, 1045 B; skillMana), never less than its own.

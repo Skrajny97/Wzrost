@@ -257,6 +257,7 @@
   "skillCostActive": ["Cost: {mana} mana{extra}, at most once every {cooldown} turns."],
   "skillCostStart": ["Cost: {mana} mana{extra}, at the start of the fight."],
   "skillCostOnce": ["Cost: {mana} mana{extra}, once per fight."],
+  "skillCostFree": ["Costs no mana. Works once per fight."],
   "skillCostExtra": [" ({base} + {share} of max mana)"],
   "skillCostPool": ["Cost: {pool} of max mana, once per fight."],
   "skillCostShare": ["Cost: {share} of max mana, at most once every {cooldown} turns."],
