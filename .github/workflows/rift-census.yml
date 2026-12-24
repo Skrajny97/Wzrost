@@ -1,0 +1,31 @@
+# How many explorations a character could invade now, by today's rules of the
+# Najazdy and by wider ones, in sums (tools/rift-census.mjs). Run on a push of
+# the tool to the work branch, and again with "Re-run" later. Only reads;
+# prints counts and shares from five on, no names (the repository is public).
+name: Najazdy w liczbach
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/rift-census.mjs, .github/workflows/rift-census.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Kogo można najechać
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/rift-census.mjs
