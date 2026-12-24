@@ -1,0 +1,14 @@
+{
+  "id": "epic-shadow-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Death's-head Moth, a humanoid lord of night moths, not a human: lean, elegant and dangerous, a body of black velvety chitin plates like light armour, a thick high collar of pale cream fur around the neck and shoulders, an insect face like a smooth black mask with two large glowing amber eyes, two long feathery antennae, four great velvety moth wings opened behind him like a royal cloak, black and rust brown with ochre bands and a large pale skull pattern that glows faintly, slender clawed hands holding two curved daggers of bone-white chitin low at his sides, clawed feet, a palette of velvet black, rust brown, ochre gold and bone white; standing in the middle of the image, the whole figure from the top of the head to the ground, with everything around it, inside the image, the figure about four fifths of the image height, empty space on every side, nothing touching the edges of the image, highly detailed pixel art with fine details, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, facing the viewer, three-quarter view, isolated figure on a plain background, dark Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08031065064006382
+  },
+  "images": 4
+}
