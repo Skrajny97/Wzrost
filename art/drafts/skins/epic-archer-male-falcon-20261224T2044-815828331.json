@@ -1,0 +1,19 @@
+{
+  "id": "epic-archer-male-falcon",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Bird of Paradise from the Slavic heaven Vyraj, a divine humanoid bird warrior, not a human: a tall heroic archer with broad shoulders, a strong chest and an athletic build, the whole body covered with dense shimmering emerald and sapphire feathers, the head of a fierce noble falcon with a sharp hooked golden beak and blazing golden eyes, a tall crown of long feathers on the head tipped with glowing drops of light, a light breastplate, shoulder guards and bracers of chased gold with Slavic folk ornament, powerful legs covered with thick feathers and golden greaves down to the golden talons, feathered arms with golden taloned hands, behind him a magnificent round fan of long tail feathers spread like a great wheel of light, every feather edged with thin gold and ending in a large glowing eye of turquoise, violet and white-hot gold that shines like a lamp, a few long trailing feathers sweeping to the ground, holding a tall elegant golden bow whose two arms are shaped like bird necks, with a bowstring of pure light, a palette of emerald, sapphire, turquoise and radiant gold; standing in the middle of the image, the whole figure from the top of the head to the ground, with everything around it, inside the image, the figure about four fifths of the image height, empty space on every side, nothing touching the edges of the image, highly detailed pixel art with fine details, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, facing the viewer, three-quarter view, isolated figure on a plain background, dark Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/epic-archer-fan.png",
+      "usage": "only the colours, the feathers and the round fan of eyed tail feathers, drawn a little smaller so nothing touches the edges; not this head, not this body and not these thin legs"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08098717594146729
+  },
+  "images": 4
+}
