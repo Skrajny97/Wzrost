@@ -39,6 +39,9 @@ export const COMBAT_MODES = [
   { id: 'explore', label: 'Eksploracja', hash: '#/walka', icon: 'beast' },
   { id: 'portals', label: 'Portale', hash: '#/portale', icon: 'coin', unlock: 'portals' },
   { id: 'towers', label: 'Wieże', hash: '#/wieze', icon: 'evolution', unlock: 'towers' },
+  // Najazdy (invasions.js), from the Arena's level, only where the server has
+  // them (INVASIONS).
+  { id: 'invasions', label: 'Najazdy', hash: '#/najazdy', icon: 'rift', unlock: 'arena', here: () => state.content?.invasions === true },
   { id: 'world-boss', label: 'Postrach Krainy', hash: '#/postrach', icon: 'swords', unlock: 'world-boss' },
   { id: 'cultivation', label: 'Kultywacja', hash: '#/kultywacja', icon: 'spirit', unlock: 'cultivation' },
 ];
@@ -53,12 +56,13 @@ const MODE_NEWS = {
   explore: () => state.character.activity?.kind === 'hunt' && activityFinished(state.character.activity) && t('raport czeka'),
   'world-boss': () => (state.worldBossChests ?? 0) > 0 && t('czeka do odebrania'),
   cultivation: () => activityFinished(meditationOf(state.character)?.activity) && t('raport czeka'),
+  invasions: () => (state.invasionNews === 'choice' ? t('czeka na Twój wybór') : (state.invasionNews ?? 0) > 0 && t('czeka do odebrania')),
 };
 
 // The parts this deployment has (one whose unlock the content lacks is
 // left out), each with its lock: the level it waits for while shut.
 export function combatModeList() {
-  return COMBAT_MODES.filter((mode) => !mode.unlock || unlockInfo(mode.unlock)).map((mode) => ({
+  return COMBAT_MODES.filter((mode) => (!mode.unlock || unlockInfo(mode.unlock)) && (mode.here?.() ?? true)).map((mode) => ({
     ...mode,
     lock: mode.unlock && !isUnlocked(mode.unlock) ? t('poz. {level}', { level: unlockInfo(mode.unlock).level }) : null,
   }));
@@ -67,7 +71,7 @@ export function combatModeList() {
 // The words of a part's dot, or null: never on a part still locked.
 export function combatModeNews(id) {
   const mode = COMBAT_MODES.find((one) => one.id === id);
-  if (!state.character || !MODE_NEWS[id] || (mode?.unlock && !isUnlocked(mode.unlock))) return null;
+  if (!state.character || !MODE_NEWS[id] || (mode?.unlock && !isUnlocked(mode.unlock)) || mode?.here?.() === false) return null;
   return MODE_NEWS[id]() || null;
 }
 

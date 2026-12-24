@@ -10,7 +10,7 @@
 
 import { companionRiderId, companionWalkerSheet, dishSprite, herbSprite, itemSprite, monsterSprite, placeArt, potionSprite, riderFile, riderLook, walkerSheet } from './art.js';
 import { bakedLight, reachOf } from './baked.js';
-import { BRAID, FIVE, characterLook, cosmeticOf } from './cosmetics.js';
+import { BRAID, FIVE, characterLook, cosmeticOf, riftRing } from './cosmetics.js';
 import { h } from './dom.js';
 import { farView } from './far-view.js';
 import { flyOn } from './flight-stage.js';
@@ -305,7 +305,7 @@ function member(clock, walk, character, index, count) {
   else if (count > 1) holder.style.zIndex = String(2 + count - index);
   const worn = character?.cosmetics;
   const aura = cosmeticOf(worn?.aura)?.aura;
-  if (aura) lightWalker(holder, figure, aura);
+  if (aura) lightWalker(clock, holder, figure, aura);
   const trail = cosmeticOf(worn?.trail)?.trail;
   // Nothing in the air leaves a print on the path: only a trail that itself
   // floats is left there, under the claws.
@@ -313,9 +313,13 @@ function member(clock, walk, character, index, count) {
   return holder;
 }
 
+// The box about a walker's body for its aura's motes (.scene-aura-motes in
+// styles.css).
+const BODY = [80, 110];
+
 // The aura on the way: its light around the walking figure (or the rider and
 // the mount), and its motes about it, or sparks rising, as on the portrait.
-function lightWalker(holder, figure, { glow, glow2 = glow, spark, spark2 = spark, sparks }) {
+function lightWalker(clock, holder, figure, { glow, glow2 = glow, spark, spark2 = spark, sparks }) {
   holder.style.setProperty('--aura-glow', glow);
   holder.style.setProperty('--aura-glow-2', glow2);
   holder.style.setProperty('--aura-spark', spark);
@@ -323,6 +327,18 @@ function lightWalker(holder, figure, { glow, glow2 = glow, spark, spark2 = spark
   // One in the air has its light on its own canvases (fly).
   if (!figure.querySelector('canvas')) figure.classList.add('scene-aura');
   const riding = figure.classList.contains('scene-ride');
+  // The Aura Szczeliny goes round behind the figure too: a layer on each side
+  // of it, in the ride's box or about the walker's body (.scene-aura-motes).
+  if (sparks === 'shards') {
+    const size = riding ? ['--ride-width', '--ride-height'].map((name) => parseFloat(figure.style.getPropertyValue(name))) : BODY;
+    const rings = riftRing(clock, { box: [0, 0, ...size], within: size });
+    const layers = [rings.behind, rings.before].map((ring, index) => h('div', { class: `scene-aura-motes${riding ? ' scene-aura-motes--ride' : ''}${index === 0 ? ' scene-aura-motes--behind' : ''} aura-motes` }, ring));
+    if (riding) for (const layer of layers) for (const name of ['--ride-width', '--ride-height']) layer.style.setProperty(name, figure.style.getPropertyValue(name));
+    figure.before(layers[0]);
+    figure.after(layers[1]);
+    bakeAura(figure, glow2 === glow ? glow : [glow, glow2]);
+    return;
+  }
   const motes = h('div', { class: `scene-aura-motes${riding ? ' scene-aura-motes--ride' : ''} aura-motes aura-motes--${sparks}` });
   // Riding, the motes go about the rider and the mount, the ride's own box.
   if (riding) for (const name of ['--ride-width', '--ride-height']) motes.style.setProperty(name, figure.style.getPropertyValue(name));

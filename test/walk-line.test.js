@@ -89,7 +89,8 @@ test('on a computer no mount is over another, and on a phone seen from afar hard
   for (const [width, ratio] of [[350, 2.8125], [350, 3.75], [356, 3], [326, 3], [378, 2.625], [359, 2.75], [377, 3.5]]) {
     const seen = width / farView(ratio, scene).scale;
     for (const party of pairs) assert.ok(least(seen, party) >= 12, `${party.join(', ')} on ${width} px, ${ratio}`);
-    // Three of the longest at once (the Tygrys, the Smok) come closest.
-    for (const party of threes) assert.ok(least(seen, party) >= (party.some((id) => ['sabertooth', 'dragon'].includes(id)) ? -16 : 2), `${party.join(', ')} on ${width} px, ${ratio}: ${least(seen, party)}`);
+    // Three of the longest at once (the Tygrys, the Smok, the Rumak ze
+    // Szczeliny with its burning tail) come closest.
+    for (const party of threes) assert.ok(least(seen, party) >= (party.some((id) => ['sabertooth', 'dragon', 'rift'].includes(id)) ? -16 : 2), `${party.join(', ')} on ${width} px, ${ratio}: ${least(seen, party)}`);
   }
 });
