@@ -140,6 +140,8 @@ test('first comes the place where one helps most, and the others say what holds 
   assert.equal(title(), 'Miejsce 1');
   assert.deepEqual(lines(), ['poz. 40–45 · 4 h · zagrożenie niskie', 'Do zrobienia: naprawić most (0 z 2)']);
   assert.deepEqual(buttons(), [texts.seat]);
+  // Which day of the week's map it is, for who listens to the page.
+  assert.equal(named(container, 'gmap-spots')[0].getAttribute('aria-label'), texts.sub.replace('{day}', '3'));
   // A place in the fog has no name, a near one says which opens it.
   const places = named(container, 'gmap-layer--tall')[0].find((node) => node.classList.contains('gmap-place'));
   assert.deepEqual(places.map((node) => node.getAttribute('aria-label').split(',')[0]), ['Miejsce 1', 'Miejsce 2', 'Miejsce 3', texts.states.fog, texts.heart]);

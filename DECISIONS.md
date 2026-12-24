@@ -22396,7 +22396,7 @@ Oceny z 23.12.2026:
    - **Mapa.** Pierwsza zaczyna się w dniu wydania i trwa do niedzieli. Ma mniej miejsc na każdej drodze, a wielka skrzynia jest mniejsza o brakujące dni: w środę to 4/6, w sobotę 1/6. W niedzielę otwarte są same miejsca, bez Serca, do 20:00. Gildia założona w środku tygodnia ma tak samo.
 10. **Na później:** ozdoby do Chaty, gdy powstanie jej moduł.
 
-## Leże Bestii: tydzień bossów (3384, 23.12.2026, w kodzie za flagą GUILD_DEN)
+## Leże Bestii: tydzień bossów (3384, 23.12.2026, flaga GUILD_DEN, włączona z wydaniem mapy)
 
 Autor przyjął Leże 23.12.2026 bez uwag. Zasady są wyżej („Leże Bestii i Mapa za Bramą”), tu jest to, co powstało.
 
@@ -22410,7 +22410,7 @@ Autor przyjął Leże 23.12.2026 bez uwag. Zasady są wyżej („Leże Bestii i 
 8. **Opisy cech, stylów walki i kart**, które wymieniały „Bestię Gildii i bossów Bramy Wypraw”, mówią o bossach Leża Bestii od wydania z włączonymi flagami.
 9. **Testy:** `test/guild-den.test.js` i `test/gate-chest-page.test.js`.
 
-## Mapa za Bramą: silnik piątek i mapy (3386, 23.12.2026, w kodzie, flaga GUILD_MAP)
+## Mapa za Bramą: silnik piątek i mapy (3386, 23.12.2026, flaga GUILD_MAP, włączona razem z GUILD_DEN)
 
 Zasady są wyżej („Leże Bestii i Mapa za Bramą”). Tu jest to, jak liczy je `src/engine/guild-map.js` i `data/guilds.json` `map`. Serwer jest opisany niżej, ekrany też.
 
@@ -22440,7 +22440,7 @@ Zasady są wyżej („Leże Bestii i Mapa za Bramą”). Tu jest to, jak liczy j
 
 Gdy na rzecz dla gildii głosuje tylko co trzecia osoba, zwykła gildia dwóch osób dostaje średnio 58% wielkiej skrzyni zamiast 72%, a zwykła gildia dwunastu 49% zamiast 78%. Wybór więc coś znaczy. Mapa zaczęta w środku tygodnia ma mniej miejsc i mniej roboty, więc szanse są podobne w każdym dniu startu do piątku. Od soboty zwykłej gildii dwóch osób udaje się w około 70% tygodni, a w niedzielę Serca nie ma.
 
-## Mapa za Bramą: serwer (3386, 23.12.2026, w kodzie za flagą GUILD_MAP)
+## Mapa za Bramą: serwer (3386, 23.12.2026)
 
 Kod: `src/server/guild-map.js`, migracja 0301, testy `test/guild-map-api.test.js`. Flaga działa tylko razem z `GUILD_DEN`, bo inaczej bossowie nie mieliby gdzie stać.
 
@@ -22453,7 +22453,7 @@ Kod: `src/server/guild-map.js`, migracja 0301, testy `test/guild-map-api.test.js
 7. **Start** sprawdzają testy dla każdego dnia tygodnia, o różnych porach. Mapa z niepełnego tygodnia liczy dni od wydania, a gildia założona w środku tygodnia od swojego założenia.
 8. **Odczyty.** Mapa, jej drużyny, miejsca postaci i skrzynie przychodzą z bazy jednym zapytaniem zbiorczym (`weekOf`), a drugi raz tylko wtedy, gdy jakaś drużyna właśnie wyruszała albo wracała. W Leżu tak samo czyta się Skrzynię Bestii i dawną Bestię (`readDen`), równolegle ze skrzyniami bossów. Zadanie co minutę czyta wszystkie mapy tygodnia naraz.
 
-## Mapa za Bramą: ekrany (3386, 23.12.2026, w kodzie za flagą GUILD_MAP)
+## Mapa za Bramą: ekrany (3386, 23.12.2026)
 
 Kod: `src/client/guild-map.js` (zakładka Bramy) i `src/client/guild-map-plan.js` (gdzie stoją miejsca), testy `test/guild-map-page.test.js`. Wygląd jest taki jak na przyjętych makietach, z przyciskami 3404–3406.
 
@@ -22467,12 +22467,17 @@ Kod: `src/client/guild-map.js` (zakładka Bramy) i `src/client/guild-map-plan.js
 8. **Bez gildii** strona Gildii wygląda jak dotąd. Skrzynia z dawnej gildii czeka przy Bramie nowej, tak jak przy bossach.
 9. **Kwestie narratora** (3409 i 3410, nagrania 3417 i 3418): przy Leżu wersje A po polsku i po angielsku. Kwestia przy Bramie dostała potem nowy tekst (niżej).
 
-## Mapa za Bramą i Leże Bestii: słowa, obrazki miejsc i liczby po 0.8.69 (24.12.2026, w kodzie za flagami GUILD_DEN i GUILD_MAP)
+## Mapa za Bramą i Leże Bestii: słowa, obrazki miejsc i liczby po 0.8.69 (24.12.2026)
 
-Autor przyjął ekrany (3424) i krainy (3425), z uwagą do słów: „Ale weź te opisy i w ogóle w grze posprawdzaj. Co to jest za określenie zjebane "dwie piątki czekają" albo, że coś "rusza" albo że "Twoja piątka" kalki zjebane z angielskiego i w ogóle kombinacje językowe na około”.
+Autor przyjął ekrany (3424) i krainy (3425), z uwagą do słów: „Ale weź te opisy i w ogóle w grze posprawdzaj. Co to jest za określenie (…) "dwie piątki czekają" albo, że coś "rusza" albo że "Twoja piątka" kalki (…) z angielskiego i w ogóle kombinacje językowe na około”.
 
 1. **Słowa.** Wszystkie teksty obu miejsc są napisane od nowa, po polsku i po angielsku („team” zamiast „five”). Gracz nie zajmuje miejsca w piątce, tylko dołącza do drużyny, a drużyna się zbiera, wyrusza, jest w drodze i wraca. Do wyboru po wygranej są dwie rzeczy nazwane po prostu: „Naprawić most” i „Przeszukać brzeg”. W tym pliku i w kodzie zostaje „piątka”, bo mówi, ile osób ma drużyna.
 2. **Obrazki miejsc** (3444-1 do 3444-12, przyjęte 24.12.2026). Każde z dwunastu miejsc ma własny, z PixelLab: `src/client/art/map-places/<rodzaj>.png`, 128 × 128, wpisy `map-<rodzaj>` w `areas` w `art/prompts.json`. Wcześniej stały tam obrazki miejsc z Walki.
 3. **Narrator przy Bramie** ma nowy tekst (3442, przyjęty 24.12.2026 słowo w słowo): „Za Bramą co tydzień czeka nowa mapa. Raz dziennie dołącz do drużyny, a na wyprawę wyruszy Twoje echo. Otwórzcie drogę, a w niedzielę zaatakujecie Serce mapy.” Nowe nagrania (3445, przyjęte 24.12.2026 bez uwag): wersja B po polsku i wersja B po angielsku. Zastąpiły nagrania 3418, które mówiły dawnymi słowami.
 4. **Siła strażników na mapie** bierze się z członków gildii, więc sama poszła za nowymi liczbami postaci. Zmierzone po 0.8.69: drużyny wygrywają 84–86% wypraw przy celu 84%, w gildiach od dwóch do trzydziestu osób. Pierwsza próba siły zaczyna się od 20 zamiast 8 (`map.measure.first`), bo tyle trzeba na mocniejsze postacie. Tabela symulacji wyżej jest z nowych liczb.
-5. **Bossowie w Leżu** mają HP z 0.8.68 i 0.8.69 (`gate.days`, `gate.week`, `fullCrew`, `typical`) i nic tu nie trzeba zmieniać, bo liczą się z ataków samych członków, zmierzonych, gdy boss przychodzi. Zmierzone na prawdziwych gildiach 24.12.2026: gdy atakuje tylu członków, ilu atakowało bossów przy Bramie, boss pada w swoim dniu w 45% gildii od dziesięciu osób. Gdy atakuje tylu, ilu biło Bestię (94–96% tych, którzy są tego dnia w grze), pada w ponad 80%, zwykle między 11:00 a 12:00. W Leżu jest teraz jeden cel ataków zamiast dwóch, więc to drugie jest bliżej prawdy.
+   - Na jedenastu prawdziwych gildiach (`tools/map-census.mjs` na gałęzi roboczej, po dwa tygodnie, siły i obecność z gry): 89% wygranych wypraw i 91% wygranych przy drzwiach Serca. W gildiach od dziesięciu osób droga do Serca otwiera się w co drugim tygodniu w piątek, a w prawie każdym najpóźniej w niedzielę. Średnia część wielkiej skrzyni to 85%, w małych gildiach 83%.
+5. **Bossowie w Leżu** mają HP z 0.8.68 i 0.8.69 (`gate.days`, `gate.week`, `fullCrew`, `typical`) i nic tu nie trzeba zmieniać, bo liczą się z ataków samych członków, zmierzonych, gdy boss przychodzi. Na prawdziwych gildiach (`tools/gate-census.mjs`, 24.12.2026) boss pada w swoim dniu:
+   - w co trzeciej gildii, gdy atakuje tylu członków, ilu atakowało bossów przy Bramie,
+   - w ponad połowie, gdy atakuje 85% tych, którzy są danego dnia w grze,
+   - w trzech czwartych i więcej, gdy atakuje 95%, czyli tylu, ilu biło Bestię.
+   Zwykle dzieje się to około 11:30, a nie rano. W Leżu jest jeden cel ataków zamiast dwóch, więc bliżej prawdy są dwa ostatnie przypadki. Boss niepokonany w swoim dniu czeka do końca tygodnia, więc gildia pokonuje średnio 5,6–6 z sześciu.

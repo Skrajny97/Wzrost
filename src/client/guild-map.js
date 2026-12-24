@@ -232,7 +232,7 @@ export function mountGuildMap(container) {
         { class: `gmap-layer gmap-layer--${wide ? 'wide' : 'tall'}` },
         roadsPart(plan),
         h('img', { class: 'gmap-gate', src: guildBoardArt('guild-gate'), alt: '', width: 64, height: 48, style: { left: `${plan.gate.x}%`, top: `${plan.gate.y}%` }, draggable: 'false' }),
-        h('ol', { class: 'gmap-spots', 'aria-label': texts.sub }, map.places.map((place) => placeSpot(place, plan.spot(place.road, place.row))), map.heart.doors.length > 0 && heartSpot(plan.heart)),
+        h('ol', { class: 'gmap-spots', 'aria-label': filled(texts.sub, { day: map.day + 1 }) }, map.places.map((place) => placeSpot(place, plan.spot(place.road, place.row))), map.heart.doors.length > 0 && heartSpot(plan.heart)),
       );
     });
     return h('div', { class: `gmap-land${rows > 3 ? ' gmap-land--long' : ''}`, vars: { '--land': `url("${mapArt(map.land.id)}")` }, 'data-guide': 'guild-map-week' }, layers);

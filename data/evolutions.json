@@ -31,7 +31,7 @@
       "nameFemale": "Gladiatorka",
       "strong": "Najlepiej radzi sobie, gdy wrogów jest wielu.",
       "weak": "Słabiej radzi sobie z wielkimi bossami.",
-      "style": { "shines": ["teams"], "uphill": ["bosses"], "text": "Z każdym pokonanym wrogiem bijesz mocniej, więc im liczniejsi wrogowie, tym lepiej dla Ciebie. W Bramie Wypraw czeka tylko jeden boss, więc tam Ci to nie pomoże." },
+      "style": { "shines": ["teams"], "uphill": ["bosses"], "text": "Z każdym pokonanym wrogiem bijesz mocniej, więc im liczniejsi wrogowie, tym lepiej dla Ciebie. W Leżu Bestii walczysz z jednym bossem naraz, więc tam Ci to nie pomoże." },
       "growth": { "strength": 3, "dexterity": 2 },
       "hp": 1,
       "weaponDamage": 1.12,
@@ -49,7 +49,7 @@
       "nameFemale": "Strażniczka",
       "strong": "Chroni drużynę: ściąga na siebie ciosy i dużo wytrzymuje.",
       "weak": "Zadaje mniej obrażeń.",
-      "style": { "shines": ["company"], "uphill": ["bosses", "tower"], "text": "Ściągasz na siebie ciosy i osłaniasz tych, którzy walczą obok Ciebie. Zadajesz za to mniej obrażeń, a przy bossie Bramy liczą się właśnie one." },
+      "style": { "shines": ["company"], "uphill": ["bosses", "tower"], "text": "Ściągasz na siebie ciosy i osłaniasz tych, którzy walczą obok Ciebie. Zadajesz za to mniej obrażeń, a przy bossach w Leżu Bestii liczą się właśnie one." },
       "statGives": { "intellect": { "heals": 0.3 } },
       "growth": { "strength": 3, "endurance": 2 },
       "hp": 1.1,
@@ -65,7 +65,7 @@
       "nameFemale": "Snajperka",
       "strong": "Mocno zaczyna walkę i najlepiej radzi sobie z jednym wrogiem.",
       "weak": "Słabiej radzi sobie z wieloma wrogami naraz.",
-      "style": { "shines": ["bosses"], "uphill": ["alliance"], "text": "Twoje strzały zadają jednemu wrogowi ogromne obrażenia, więc najlepiej radzisz sobie z bossami Bramy. Sojuszników nie leczysz ani nie osłaniasz, dlatego w Wieży Przymierzy pomagasz im mniej niż inni." },
+      "style": { "shines": ["bosses"], "uphill": ["alliance"], "text": "Twoje strzały zadają jednemu wrogowi ogromne obrażenia, więc najlepiej radzisz sobie z bossami w Leżu Bestii. Sojuszników nie leczysz ani nie osłaniasz, dlatego w Wieży Przymierzy pomagasz im mniej niż inni." },
       "growth": { "dexterity": 3, "perception": 2 },
       "statGives": { "perception": { "critPower": 1 } },
       "hp": 1.03,
@@ -101,7 +101,7 @@
       "nameFemale": "Łowczyni",
       "strong": "Zatrzymuje groźnego wroga i świetnie poluje na zwierzynę.",
       "weak": "Zadaje mniej obrażeń.",
-      "style": { "shines": ["company"], "uphill": ["bosses", "teams"], "text": "Z pokonanych stworów zbierasz więcej materiałów niż ktokolwiek inny, a zwierzęta i ptaki ranisz dużo mocniej niż resztę. Na Arenie ich nie ma, a wśród bossów Bramy jest ich niewiele." },
+      "style": { "shines": ["company"], "uphill": ["bosses", "teams"], "text": "Z pokonanych stworów zbierasz więcej materiałów niż ktokolwiek inny, a zwierzęta i ptaki ranisz dużo mocniej niż resztę. Na Arenie ich nie ma, a wśród bossów w Leżu Bestii jest ich niewiele." },
       "growth": { "strength": 3, "perception": 2 },
       "statGives": { "perception": { "critPower": 1 } },
       "hp": 1,
@@ -135,7 +135,7 @@
       "name": "Władca Lodu",
       "strong": "Spowalnia i osłabia wielu wrogów naraz.",
       "weak": "Zadaje mniej obrażeń.",
-      "style": { "shines": ["alliance", "teams"], "uphill": ["bosses"], "text": "Spowalniasz wrogów i osłabiasz ich ciosy, a korzysta na tym cała Twoja drużyna. Zadajesz za to mniej obrażeń niż inni Magowie, więc bossowi Bramy zabierasz mniej HP." },
+      "style": { "shines": ["alliance", "teams"], "uphill": ["bosses"], "text": "Spowalniasz wrogów i osłabiasz ich ciosy, a korzysta na tym cała Twoja drużyna. Zadajesz za to mniej obrażeń niż inni Magowie, więc bossom w Leżu Bestii zabierasz mniej HP." },
       "growth": { "intellect": 3, "wisdom": 2 },
       "hp": 1,
       "weaponDamage": 1.06,
@@ -167,7 +167,7 @@
       "nameFemale": "Uzdrowicielka",
       "strong": "Leczy całą drużynę, a raz na walkę podnosi poległego.",
       "weak": "Zadaje mało obrażeń.",
-      "style": { "shines": ["company"], "uphill": ["duels", "bosses"], "text": "Leczysz całą drużynę, więc z towarzyszami wytrzymujesz nawet najdłuższe wyprawy. Rywalom na Arenie i bossom Bramy zadajesz jednak mniej obrażeń niż inni." },
+      "style": { "shines": ["company"], "uphill": ["duels", "bosses"], "text": "Leczysz całą drużynę, więc z towarzyszami wytrzymujesz nawet najdłuższe wyprawy. Rywalom na Arenie i bossom w Leżu Bestii zadajesz jednak mniej obrażeń niż inni." },
       "growth": { "wisdom": 3, "intellect": 2 },
       "hp": 1.01,
       "weaponDamage": 1.29,
@@ -182,7 +182,7 @@
       "nameFemale": "Inkwizytorka",
       "strong": "Pali każdego wroga, a najmocniej duchy i demony.",
       "weak": "Nie leczy ani nie wzmacnia drużyny.",
-      "style": { "shines": ["bosses"], "uphill": ["teams"], "text": "Duchy i demony ranisz mocniej niż ktokolwiek inny, a co tydzień przynajmniej dwa z nich są bossami Bramy. Na Arenie walczysz z innymi graczami, więc ta przewaga znika." },
+      "style": { "shines": ["bosses"], "uphill": ["teams"], "text": "Duchy i demony ranisz mocniej niż ktokolwiek inny, a co tydzień przynajmniej dwa z nich czekają w Leżu Bestii. Na Arenie walczysz z innymi graczami, więc ta przewaga znika." },
       "growth": { "wisdom": 3, "intellect": 2 },
       "hp": 1.02,
       "weaponDamage": 1.1,
@@ -197,7 +197,7 @@
       "nameFemale": "Kapłanka",
       "strong": "Wzmacnia całą drużynę od początku walki i leczy ją pieśnią.",
       "weak": "Zadaje mniej obrażeń.",
-      "style": { "shines": ["alliance", "teams"], "uphill": ["bosses"], "text": "Leczysz i wzmacniasz wszystkich, którzy walczą obok Ciebie. Przeciw bossom Bramy stajesz bez drużyny, więc nie masz komu pomóc." },
+      "style": { "shines": ["alliance", "teams"], "uphill": ["bosses"], "text": "Leczysz i wzmacniasz wszystkich, którzy walczą obok Ciebie. Przeciw bossom w Leżu Bestii stajesz bez drużyny, więc nie masz komu pomóc." },
       "growth": { "wisdom": 3, "intellect": 2 },
       "hp": 1.1,
       "weaponDamage": 1.07,
@@ -400,7 +400,7 @@
       "growth": { "wisdom": 4, "intellect": 2 },
       "hp": 1.01,
       "weaponDamage": 1.58,
-      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "alone": 0.25, "aloneSmite": 1 } },
+      "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum tyle HP, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "alone": 0.25, "aloneSmite": 1 } },
       "skills": ["great-renewal", "life-aura"]
     },
     {
@@ -434,7 +434,7 @@
       "growth": { "wisdom": 4, "intellect": 2 },
       "hp": 1.12,
       "weaponDamage": 1.82,
-      "trait": { "name": "Wielkie namaszczenie", "text": "Premie z błogosławieństw są o 40% większe i nie dzielą się w drużynie. Tak samo większe są premia z Chóru i osłona z Boskiej ochrony, a ich karty już to liczą. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Błogosławieństwa dają więcej i w drużynie wcale się nie dzielą.", "kind": "anointing", "params": { "bonus": 0.4, "crowd": 1, "alone": 0.25 } },
+      "trait": { "name": "Wielkie namaszczenie", "text": "Premie z błogosławieństw są o 40% większe i nie dzielą się w drużynie. Tak samo większe są premia z Chóru i osłona z Boskiej ochrony, a ich karty już to liczą. Bez nikogo u boku zadaje stworom o 25% więcej obrażeń, poza Postrachem Krainy i bossami Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Błogosławieństwa dają więcej i w drużynie wcale się nie dzielą.", "kind": "anointing", "params": { "bonus": 0.4, "crowd": 1, "alone": 0.25 } },
       "skills": ["choir", "divine-shield"]
     },
     {
@@ -540,7 +540,7 @@
       "growth": { "dexterity": 4, "perception": 3 },
       "hp": 1.27,
       "weaponDamage": 1.335,
-      "trait": { "name": "Strzała przeznaczenia", "text": "Krytyki zadają o 60% więcej, a trzy pierwsze strzały w walce są zawsze krytyczne. Krytyki pomijają 30% pancerza. Celuje najpierw w najgroźniejszego wroga, a za każdego zabitego odzyskuje 15% maks. HP. Elitom, czempionom i poszukiwanym z listów gończych zadaje dwa razy więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw.", "brief": "Za każdego pokonanego wroga leczy rany, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.6, "sure": 3, "critArmorIgnore": 0.3, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
+      "trait": { "name": "Strzała przeznaczenia", "text": "Krytyki zadają o 60% więcej, a trzy pierwsze strzały w walce są zawsze krytyczne. Krytyki pomijają 30% pancerza. Celuje najpierw w najgroźniejszego wroga, a za każdego zabitego odzyskuje 15% maks. HP. Elitom, czempionom i poszukiwanym z listów gończych zadaje dwa razy więcej obrażeń, poza Postrachem Krainy i bossami Leża Bestii.", "brief": "Za każdego pokonanego wroga leczy rany, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.6, "sure": 3, "critArmorIgnore": 0.3, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
       "skills": ["master-shot", "steady-hand"]
     },
     {
@@ -631,7 +631,7 @@
       "growth": { "wisdom": 4, "intellect": 3 },
       "hp": 1.01,
       "weaponDamage": 1.66,
-      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 36% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum dwa razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "alone": 1.25, "aloneSmite": 2 } },
+      "trait": { "name": "Cudowne ocalenie", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 36% maks. HP. Leczenie zdejmuje wszystkie złe efekty. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum dwa razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.36, "alone": 1.25, "aloneSmite": 2 } },
       "skills": ["miraculous-healing", "holy-light"]
     },
     {
@@ -646,7 +646,7 @@
       "growth": { "strength": 4, "wisdom": 3 },
       "hp": 1.05,
       "weaponDamage": 1.29,
-      "trait": { "name": "Wielki egzorcyzm", "text": "Sakrum o 40% silniejsze, a przeciw duchom i demonom o 80%. Trafione duchy płoną: przez 3 ruchy tracą po 20% obrażeń ciosu. Bez nikogo u boku leczy się o 20% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Zadaje więcej obrażeń sakrum, najwięcej duchom i demonom, i leczy się z ciosów.", "kind": "zeal", "params": { "damage": 0.4, "spirits": 0.8, "element": "sacred", "burn": 0.2, "burnTicks": 3, "aloneSteal": 0.2 } },
+      "trait": { "name": "Wielki egzorcyzm", "text": "Sakrum o 40% silniejsze, a przeciw duchom i demonom o 80%. Trafione duchy płoną: przez 3 ruchy tracą po 20% obrażeń ciosu. Bez nikogo u boku leczy się o 20% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy i bossami Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Zadaje więcej obrażeń sakrum, najwięcej duchom i demonom, i leczy się z ciosów.", "kind": "zeal", "params": { "damage": 0.4, "spirits": 0.8, "element": "sacred", "burn": 0.2, "burnTicks": 3, "aloneSteal": 0.2 } },
       "skills": ["last-judgment", "holy-seal"]
     },
     {
@@ -661,7 +661,7 @@
       "growth": { "wisdom": 4, "intellect": 3 },
       "hp": 1.12,
       "weaponDamage": 1.92,
-      "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +24%, obrażenia +13%. Tak samo większa jest premia do obrażeń z Hymnu, a jego karta już to liczy. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń i leczy się o 15% zadanych obrażeń. Z towarzyszami nie zadaje więcej obrażeń i leczy się o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a w pojedynkę mocniej bije.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.15, "resist": 0.15, "damage": 0.08 }, "alone": 1.25, "aloneSteal": 0.15 } },
+      "trait": { "name": "Proroctwo", "text": "Błogosławieństwa o 60% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +24%, obrażenia +13%. Tak samo większa jest premia do obrażeń z Hymnu, a jego karta już to liczy. Bez nikogo u boku zadaje stworom o 125% więcej obrażeń i leczy się o 15% zadanych obrażeń. Z towarzyszami nie zadaje więcej obrażeń i leczy się o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a w pojedynkę mocniej bije.", "kind": "anointing", "params": { "bonus": 0.6, "crowd": 1, "start": { "armor": 0.15, "resist": 0.15, "damage": 0.08 }, "alone": 1.25, "aloneSteal": 0.15 } },
       "skills": ["hymn", "vision"]
     },
     {
@@ -766,7 +766,7 @@
       "growth": { "dexterity": 5, "perception": 3 },
       "hp": 1.42,
       "weaponDamage": 1.49,
-      "trait": { "name": "Gwiezdny grot", "text": "Krytyki zadają o 80% więcej, a pięć pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają, a krytyki pomijają 40% pancerza. Za każdego zabitego wroga odzyskuje 15% maks. HP. Celuje najpierw w najgroźniejszego wroga. Elitom, czempionom i poszukiwanym z listów gończych zadaje dwa razy więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw.", "brief": "Strzały nigdy nie chybiają, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.8, "sure": 5, "sureShots": true, "critArmorIgnore": 0.4, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
+      "trait": { "name": "Gwiezdny grot", "text": "Krytyki zadają o 80% więcej, a pięć pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają, a krytyki pomijają 40% pancerza. Za każdego zabitego wroga odzyskuje 15% maks. HP. Celuje najpierw w najgroźniejszego wroga. Elitom, czempionom i poszukiwanym z listów gończych zadaje dwa razy więcej obrażeń, poza Postrachem Krainy i bossami Leża Bestii.", "brief": "Strzały nigdy nie chybiają, a krytyki przebijają pancerz.", "kind": "coldBlood", "params": { "critDamage": 0.8, "sure": 5, "sureShots": true, "critArmorIgnore": 0.4, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
       "skills": ["heaven-arrow", "star-rain"]
     },
     {
@@ -859,7 +859,7 @@
       "growth": { "wisdom": 5, "intellect": 3 },
       "hp": 1.26,
       "weaponDamage": 1.745,
-      "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 200% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum trzy razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.4, "overheal": 0.3, "alone": 2, "aloneSmite": 3 } },
+      "trait": { "name": "Anielska opieka", "text": "Raz na walkę podnosi poległego z drużyny: wstaje on z 40% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 30% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 200% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum trzy razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi poległego, a nadmiar leczenia daje tarczę.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.4, "overheal": 0.3, "alone": 2, "aloneSmite": 3 } },
       "skills": ["divine-healing", "wings-of-light"]
     },
     {
@@ -874,7 +874,7 @@
       "weak": "Nie leczy ani nie osłania drużyny.",
       "growth": { "strength": 5, "wisdom": 3 },
       "hp": 1.05,
-      "trait": { "name": "Ogień niebios", "text": "Sakrum o 55% silniejsze, a przeciw duchom i demonom o 110%. Trafione duchy płoną: przez 3 ruchy tracą po 30% obrażeń ciosu. Każde trafienie sakrum ma 20% szans oślepić wroga: przez 2 ruchy chybia 30% ciosów. Bez nikogo u boku leczy się o 10% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Zadaje więcej obrażeń sakrum, najwięcej duchom i demonom, i może oślepić wroga.", "kind": "zeal", "params": { "damage": 0.55, "spirits": 1.1, "element": "sacred", "burn": 0.3, "burnTicks": 3, "blindChance": 0.2, "blind": 0.3, "blindTurns": 2, "aloneSteal": 0.1 } },
+      "trait": { "name": "Ogień niebios", "text": "Sakrum o 55% silniejsze, a przeciw duchom i demonom o 110%. Trafione duchy płoną: przez 3 ruchy tracą po 30% obrażeń ciosu. Każde trafienie sakrum ma 20% szans oślepić wroga: przez 2 ruchy chybia 30% ciosów. Bez nikogo u boku leczy się o 10% obrażeń zadanych stworom, z towarzyszami o połowę mniej, a z echami sprzymierzeńców czterokrotnie mniej, poza Postrachem Krainy i bossami Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Zadaje więcej obrażeń sakrum, najwięcej duchom i demonom, i może oślepić wroga.", "kind": "zeal", "params": { "damage": 0.55, "spirits": 1.1, "element": "sacred", "burn": 0.3, "burnTicks": 3, "blindChance": 0.2, "blind": 0.3, "blindTurns": 2, "aloneSteal": 0.1 } },
       "skills": ["day-of-wrath", "pillar-of-light"]
     },
     {
@@ -889,7 +889,7 @@
       "growth": { "wisdom": 5, "intellect": 3 },
       "hp": 1.12,
       "weaponDamage": 2.02,
-      "trait": { "name": "Dar widzenia", "text": "Błogosławieństwa o 80% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +45%, obrażenia +22%. Pierwszy cios wroga w każdego z drużyny zawsze chybia. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a pierwszy cios w każdego chybia.", "kind": "anointing", "params": { "bonus": 0.8, "crowd": 1, "start": { "armor": 0.25, "resist": 0.25, "damage": 0.12 }, "firstMiss": true, "alone": 1.5 } },
+      "trait": { "name": "Dar widzenia", "text": "Błogosławieństwa o 80% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +45%, obrażenia +22%. Pierwszy cios wroga w każdego z drużyny zawsze chybia. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy i bossami Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a pierwszy cios w każdego chybia.", "kind": "anointing", "params": { "bonus": 0.8, "crowd": 1, "start": { "armor": 0.25, "resist": 0.25, "damage": 0.12 }, "firstMiss": true, "alone": 1.5 } },
       "skills": ["clairvoyance", "fate-reversal"]
     },
     {
@@ -994,7 +994,7 @@
       "growth": { "dexterity": 6, "perception": 3 },
       "hp": 1.56,
       "weaponDamage": 2.19,
-      "trait": { "name": "Siedem gwiazd", "text": "Krytyki zadają o 100% więcej, a siedem pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają i pomijają 25% pancerza, a krytyki 55%. Za każdego zabitego wroga odzyskuje 15% maks. HP. Celuje najpierw w najgroźniejszego wroga. Elitom, czempionom i poszukiwanym z listów gończych zadaje dwa razy więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw.", "brief": "Strzały nigdy nie chybiają i przebijają pancerz, a krytyki jeszcze mocniej.", "kind": "coldBlood", "params": { "critDamage": 1, "sure": 7, "sureShots": true, "armorIgnore": 0.25, "critArmorIgnore": 0.4, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
+      "trait": { "name": "Siedem gwiazd", "text": "Krytyki zadają o 100% więcej, a siedem pierwszych strzał w walce jest zawsze krytycznych. Strzały nigdy nie chybiają i pomijają 25% pancerza, a krytyki 55%. Za każdego zabitego wroga odzyskuje 15% maks. HP. Celuje najpierw w najgroźniejszego wroga. Elitom, czempionom i poszukiwanym z listów gończych zadaje dwa razy więcej obrażeń, poza Postrachem Krainy i bossami Leża Bestii.", "brief": "Strzały nigdy nie chybiają i przebijają pancerz, a krytyki jeszcze mocniej.", "kind": "coldBlood", "params": { "critDamage": 1, "sure": 7, "sureShots": true, "armorIgnore": 0.25, "critArmorIgnore": 0.4, "focus": true, "killHeal": 0.15, "bigGame": 1 } },
       "skills": ["comet", "constellation"]
     },
     {
@@ -1086,7 +1086,7 @@
       "growth": { "wisdom": 6, "intellect": 3 },
       "hp": 1.55,
       "weaponDamage": 1.94,
-      "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 45% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 400% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum cztery razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy, Bestii Gildii i bossach Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.45, "reviveAll": true, "overheal": 0.4, "alone": 4, "aloneSmite": 4 } },
+      "trait": { "name": "Chór serafinów", "text": "Raz na walkę podnosi każdego poległego z drużyny: wstaje on z 45% maks. HP. Leczenie zdejmuje wszystkie złe efekty, a leczenie ponad pełne HP zamienia się w tarczę, najwyżej za 40% maks. HP leczonego. Bez nikogo u boku zadaje stworom o 400% więcej obrażeń, a leczenie rani też stwora z najmniejszą liczbą HP: traci on od sakrum cztery razy tyle, ile przywróciło. Z towarzyszami leczenie rani o połowę słabiej, a z echami sprzymierzeńców czterokrotnie słabiej. Nie działa to na Postrachu Krainy ani na bossach Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Raz na walkę podnosi każdego poległego, a leczenie razi stwory.", "kind": "caretaker", "params": { "cleanseAll": true, "revive": 0.45, "reviveAll": true, "overheal": 0.4, "alone": 4, "aloneSmite": 4 } },
       "skills": ["six-wings", "breath-of-life"]
     },
     {
@@ -1116,7 +1116,7 @@
       "growth": { "wisdom": 6, "intellect": 3 },
       "hp": 1.12,
       "weaponDamage": 2.17,
-      "trait": { "name": "Wszechwiedza", "text": "Błogosławieństwa o 100% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +60%, obrażenia +30%. Tak samo większa jest premia do obrażeń z Księgi losu, a jej karta już to liczy. Pierwszy cios wroga w każdego z drużyny zawsze chybia, a każdy kolejny cios wroga, który już uderzył w drużynę, chybia z szansą 25%. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy, Bestią Gildii i bossami Bramy Wypraw. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a ciosy wrogów częściej chybiają.", "kind": "anointing", "params": { "bonus": 1.0, "crowd": 1, "start": { "armor": 0.3, "resist": 0.3, "damage": 0.15 }, "firstMiss": true, "foresee": 0.25, "alone": 1.5 } },
+      "trait": { "name": "Wszechwiedza", "text": "Błogosławieństwa o 100% mocniejsze i nie dzielą się w drużynie, a drużyna zaczyna walkę pobłogosławiona: pancerz i odporność na magię +60%, obrażenia +30%. Tak samo większa jest premia do obrażeń z Księgi losu, a jej karta już to liczy. Pierwszy cios wroga w każdego z drużyny zawsze chybia, a każdy kolejny cios wroga, który już uderzył w drużynę, chybia z szansą 25%. Bez nikogo u boku zadaje stworom o 150% więcej obrażeń, poza Postrachem Krainy i bossami Leża Bestii. Przeciw graczom działa to czterokrotnie słabiej.", "brief": "Od początku walki błogosławi drużynę, a ciosy wrogów częściej chybiają.", "kind": "anointing", "params": { "bonus": 1.0, "crowd": 1, "start": { "armor": 0.3, "resist": 0.3, "damage": 0.15 }, "firstMiss": true, "foresee": 0.25, "alone": 1.5 } },
       "skills": ["destiny", "book-of-fate"]
     },
     {
@@ -3205,7 +3205,7 @@
     "style": "Styl walki",
     "shines": "Tu błyszczysz",
     "uphill": "Tu masz pod górkę",
-    "places": {"company": "Wyprawy z towarzyszami", "duels": "Pojedynki na Arenie", "teams": "Drużyny na Arenie", "tower": "Wieża Solo", "alliance": "Wieża Przymierzy", "bosses": "Brama Wypraw"},
+    "places": {"company": "Wyprawy z towarzyszami", "duels": "Pojedynki na Arenie", "teams": "Drużyny na Arenie", "tower": "Wieża Solo", "alliance": "Wieża Przymierzy", "bosses": "Leże Bestii"},
     "trait": "Cecha",
     "skills": "Umiejętności",
     "wise": "Mądrość jeszcze to wzmacnia.",
