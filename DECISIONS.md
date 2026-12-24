@@ -22894,7 +22894,8 @@ Gracz: boskie przedmioty „za łatwo jest pomylić z legendarnymi”. Autor: �
 
 1. **Porównanie przedmiotów** („Po założeniu”) miało wiersz „plain” zamiast „Zwykłe ciosy”. Teraz test pilnuje, żeby każda porównywana wartość miała nazwę (`test/item-change-names.test.js`).
 2. **Serwer wersji testowej** stoi w Mediolanie, przy swojej bazie. Baza gry jest w Sztokholmie i tam stoi serwer gry.
-3. **Film Wigilii na iPhonie.** Serwer plików oddaje film tylko w całości, a Safari najpierw prosi o kawałek. Sprawdzone na symulatorach (iOS 18.6 i 26.5): film z gry i tak się odtwarza, więc nic nie trzeba zmieniać.
+3. **Tło „Izba z kominkiem”** z prezentu od Mikołaja nie rysowało się na portrecie: jego obrazek był w grze, ale nie na liście obrazków w `src/client/art.js` (autor, 24.12.2026: „Tło izba z kominkiem nie działa, nie wyświetla się”). Test sprawdza teraz listę dla każdej ramki, tła i aury z danych (`test/cosmetic-art.test.js`).
+4. **Film Wigilii na iPhonie.** Serwer plików oddaje film tylko w całości, a Safari najpierw prosi o kawałek. Sprawdzone na symulatorach (iOS 18.6 i 26.5): film z gry i tak się odtwarza, więc nic nie trzeba zmieniać.
 
 ## Pełna optymalizacja, część druga: pytania do bazy razem (24.12.2026, od 0.8.72)
 
