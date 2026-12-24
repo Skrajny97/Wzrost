@@ -57,6 +57,7 @@ const hunt = (shares, more = {}) => ({
   maxHp: 1000,
   gold: 5000,
   materials: { 'material:legendary': 1, 'material:common': 5, 'material:rare': 6 },
+  items: [],
   potionsUsed: {},
   fights: [],
   companions: shares.slice(1).map((share, index) => ({ id: `c${index}`, hpEnd: Math.round(1000 * share), maxHp: 1000, fainted: share === 0 })),

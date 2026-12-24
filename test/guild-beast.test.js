@@ -138,6 +138,13 @@ describe('the Bestia Gildii', () => {
       assert.equal(heals(b).length, 1, champion);
       assert.deepEqual([b.damage, b.hp, b.fallen], [5, 0, true], champion);
     }
+    // They rise with no more than the bar had, so the last blow of a
+    // character with nothing on takes them down too (24.12.2026).
+    const bare = { ...playerOf('realistic', 'warrior', 50, content).character, points: {}, skills: {}, evolution: null };
+    for (const champion of ['koschei', 'pride', 'goldmane']) {
+      const beast = { monsterId: champion, areaId: lair(champion).id, level: 50, hp: 5, maxHp: 1e6 };
+      for (let seed = 0; seed < 12; seed += 1) assert.equal(guildBeastFight({ character: bare, equipped: [], name: 'Nowa', beast, seed: `${champion}:${seed}` }, content).fallen, true, `${champion} ${seed}`);
+    }
   });
 
   test('the chest by how the week ended: the item only for a fallen beast, materials by the bar knocked off', () => {
