@@ -345,6 +345,10 @@
         "GUILD_MAP": "on",
         // Najazdy, as in the game (3448).
         "INVASIONS": "on",
+        // The Teren Bractw (brotherhood-place.js; #366), on the test version
+        // alone since the author's word (25.12.2026: „włącz Bractwa na wersji
+        // testowej”). The game waits for another one.
+        "BROTHERHOODS": "on",
         // The condensed screens of the Eksploracja, as in the game.
         "EXPLORE_COMPACT": "on",
         "NEWS_COMMENTS": "on",

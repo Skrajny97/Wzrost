@@ -3833,7 +3833,7 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 
 ### W dniu, w którym autor powie „włącz”
 
-1. **Najpierw wersja testowa:** `"BROTHERHOODS": "on"` w `env.test.vars` w `wrangler.jsonc`, a dopiero po następnym słowie autora w `vars` gry. Każde z tych słów to osobna zgoda.
+1. **Najpierw wersja testowa:** `"BROTHERHOODS": "on"` w `env.test.vars` w `wrangler.jsonc`, a dopiero po następnym słowie autora w `vars` gry. Każde z tych słów to osobna zgoda. **Wersja testowa: włączona 25.12.2026** (autor: „włącz Bractwa na wersji testowej”). W grze moduł dalej jest wyłączony.
 2. **Ślady starego modułu.** Według tych zapisów flaga nie była włączona ani w grze, ani na wersji testowej, ale danych graczy nikt nie sprawdzał. Przed włączeniem jedno zapytanie na bazie gry:
 
    ```sql
