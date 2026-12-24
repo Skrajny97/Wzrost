@@ -1,0 +1,14 @@
+{
+  "id": "stone-warden-walk",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small living stone guardian, a tiny walking idol like the ancient four-faced Slavic stone pillar from the river Zbruch, a loyal companion: a short stout square block of pale warm grey limestone under one wide round stone hat, four calm carved bearded faces under the hat looking to the four sides of the world, one face turned to the viewer and another in profile looking to the right, simple carved arms folded on the chest, two short thick stone legs with big blunt feet, soft green moss on the hat and on the shoulders, a few plain carved lines and dots on the body glowing turquoise, eyes with a faint turquoise light, gentle and solemn, seen from the side facing right, walking mid-stride, the creature alone, no ground, no background, the whole creature inside the image, isolated on a plain background, forest fantasy",
+  "style": "art/references/pets/mossling-hop-48.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023676556422339547
+  },
+  "images": 1
+}
