@@ -1,0 +1,17 @@
+{
+  "id": "invasions-rift",
+  "payload": {
+    "text": "Szczelina prowadzi na wyprawy innych graczy. Jeśli ją otworzysz, możesz je zakłócać… ale inni mogą zakłócać Twoje. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses]",
+  "files": [
+    "audio/drafts/narration/invasions-rift-20261224T2012-0.mp3",
+    "audio/drafts/narration/invasions-rift-20261224T2012-1.mp3"
+  ],
+  "credits": 246
+}

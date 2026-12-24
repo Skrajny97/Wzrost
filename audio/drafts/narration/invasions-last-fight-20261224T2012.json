@@ -1,0 +1,17 @@
+{
+  "id": "invasions-last-fight",
+  "payload": {
+    "text": "Na końcu wyprawy Najeźdźca toczy z Obrońcą ostatnią jego walkę. Za wygraną zgarniesz Odłamki Szczeliny, a za nie to, czego nie ma nigdzie indziej. [pauses]",
+    "model_id": "eleven_v3",
+    "voice_settings": {
+      "stability": 0.5
+    },
+    "language_code": "pl"
+  },
+  "ending": " [pauses]",
+  "files": [
+    "audio/drafts/narration/invasions-last-fight-20261224T2012-0.mp3",
+    "audio/drafts/narration/invasions-last-fight-20261224T2012-1.mp3"
+  ],
+  "credits": 310
+}
