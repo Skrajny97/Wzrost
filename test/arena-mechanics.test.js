@@ -115,7 +115,7 @@ describe('the forms evened out by their mechanics (1271 B)', () => {
       ['mountain-wrath', 'armorIgnore', [0.6, 0.8]],
       ['earth-wrath', 'single', [10.1, 11.9]],
       ['earth-wrath', 'armorIgnore', 1],
-      ['glory-hurricane', 'dotPower', [0.38, 0.46]],
+      ['glory-hurricane', 'dotPower', [0.385, 0.42]],
       ['gods-hurricane', 'dotPower', [0.42, 0.51]],
       ['last-harvest', 'power', [15.5, 24.2]],
       ['oak-of-ages', 'root', [0.2061, 0.3187]],

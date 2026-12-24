@@ -7,11 +7,11 @@ import { ApiError, request } from './api.js';
 import { clear, h } from './dom.js';
 import { t } from './i18n.js';
 import { narratorIdle } from './narrator.js';
-import { passwordField } from './password.js';
+import { passwordField, sheetForm } from './password.js';
 import { rod, roll, stopRoll } from './parchment.js';
 import { playSound } from './sound.js';
 import { state } from './state.js';
-import { closeSheet, toast, withButton } from './ui.js';
+import { closeSheet, openSheet, toast, withButton } from './ui.js';
 
 // A new account plays once its e-mail is confirmed.
 export const mustConfirm = (user) => Boolean(user?.emailRequired && !user.emailConfirmed);
@@ -27,6 +27,8 @@ const EMAIL_NOTES = {
   confirmed: () => t('Adres e-mail potwierdzony. Za potwierdzenie: {points}.', { points: pointsText() }),
   already: () => t('Ten adres e-mail był już potwierdzony.'),
   expired: () => t('Ten link wygasł albo został już użyty. Wyślij nowy z gry.'),
+  changed: () => t('Adres e-mail konta zmieniony.'),
+  taken: () => t('Ten e-mail jest już przypisany do innego konta.'),
 };
 
 // Reads the result once and removes it from the address.
@@ -311,8 +313,37 @@ async function closeInvite(later) {
   open = null;
 }
 
+// "Zmień" beside a confirmed address: the new one and the account's
+// password. The address changes only once the link sent to the new one is
+// opened (the server's changeEmail).
+function openChangeEmail() {
+  const input = h('input', { id: 'change-email', type: 'email', autocomplete: 'email', autocapitalize: 'none', spellcheck: 'false', maxlength: '254', required: true });
+  const password = passwordField('change-email-password', t('Obecne hasło'), 'current-password');
+  const title = () => h('h2', { class: 'sheet-title', text: t('Zmień adres e-mail') });
+  openSheet(
+    title(),
+    h('p', { class: 'sheet-text', text: t('Wyślemy link na nowy adres. Dopóki go nie otworzysz, konto zostaje przy obecnym.') }),
+    sheetForm([h('div', { class: 'field' }, h('label', { for: 'change-email', text: t('Nowy adres e-mail') }), input), password.element], {
+      label: t('Wyślij link'),
+      busy: t('Wysyłam…'),
+      submit: async () => {
+        const { email } = await request('POST', '/api/auth/email/change', { email: input.value, password: password.input.value });
+        playSound('system');
+        openSheet(
+          title(),
+          h('p', { class: 'sheet-text', text: t('Link został wysłany na adres {email}. Działa przez dobę.', { email }) }),
+          h('p', { class: 'sheet-text', text: t('Nie widzisz maila? Zajrzyj do folderów Spam, Oferty i Powiadomienia.') }),
+          h('button', { type: 'button', class: 'button button--system', text: t('Rozumiem'), onClick: closeSheet }),
+        );
+      },
+    }),
+  );
+  input.focus();
+}
+
 // The settings: the account's e-mail, and the invitation while it is not
-// confirmed.
+// confirmed; a confirmed one can be changed by the account's password (one
+// made with Google or Apple signs in without either).
 export function emailRow() {
   const { user } = state;
   return h(
@@ -324,7 +355,10 @@ export function emailRow() {
       {},
       user.email && h('span', { class: 'email-row-address', text: user.email }),
       user.emailConfirmed
-        ? h('span', { class: 'status-ok', text: t('Potwierdzony') })
+        ? [
+            h('span', { class: 'status-ok', text: t('Potwierdzony') }),
+            user.email && user.password && h('button', { type: 'button', class: 'button button--world button--small', 'aria-label': t('Zmień adres e-mail'), text: t('Zmień'), onClick: openChangeEmail }),
+          ]
         : h('button', {
             type: 'button',
             class: 'button button--world button--small',

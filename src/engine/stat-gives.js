@@ -124,7 +124,10 @@ export function formHpOf(character, content) {
 
 // How many times more HP a level gives after so many evolutions, the same
 // for every class (balance.statRule.evolutionHp, by the form's stage; 1
-// before the first): so a new form is felt in the HP at once.
+// before the first): a new form is felt in the HP at once, and the class
+// levels up to the next evolution bring the rest, evenly from the first
+// number to the second (24.12.2026: the HP of the items and of the points
+// had grown faster and faster inside a stage, and nobody may see less).
 /**
  * @param {Record<string, any>} character
  * @param {Content} content
@@ -132,6 +135,13 @@ export function formHpOf(character, content) {
  */
 export function evolvedLevelHp(character, content) {
   const form = evolutionOf(character, content);
+  if (!form) return 1;
   const { evolutionHp } = content.balance.statRule;
-  return form ? evolutionHp[Math.min(form.stage ?? 1, evolutionHp.length) - 1] : 1;
+  const { classEvolutionLevels, maxLevel } = content.balance.progression;
+  const stage = Math.min(form.stage ?? 1, evolutionHp.length);
+  const [first, last] = evolutionHp[stage - 1];
+  const from = classEvolutionLevels[stage - 1];
+  const to = classEvolutionLevels[stage] ?? maxLevel;
+  const way = Math.min(1, Math.max(0, (character.classLevel - from) / (to - from)));
+  return first + (last - first) * way;
 }

@@ -10,7 +10,7 @@
 // address it confirms and when it stops working. The page learns how the
 // link went from /?email=… (app.js).
 
-import { confirmationEmail } from '../engine/index.js';
+import { confirmationEmail, emailChangeEmail, emailChangeNotice } from '../engine/index.js';
 import { validateEmail } from './accounts.js';
 import { content, contentIn } from './content.js';
 import { sha256Hex, toBase64Url } from './encoding.js';
@@ -72,10 +72,12 @@ async function checkMailLimits(db, userId, mailbox, now) {
 }
 
 // Sends a new link to `email`, the account's address, in the account's
-// `language` (users.language, i18n.js), whatever the page's. Throws an
-// ApiError when it cannot: too soon after the last one, too many today
-// (for the account or for the mailbox), or the mail failed.
-export async function sendLink(env, { userId, login, email, language }, origin, now) {
+// `language` (users.language, i18n.js), whatever the page's; or to a new one
+// that is to take the place of `replaces`, the confirmed address the account
+// has (changeEmail). Throws an ApiError when it cannot: too soon after the
+// last one, too many today (for the account or for the mailbox), or the mail
+// failed.
+export async function sendLink(env, { userId, login, email, language, replaces = null }, origin, now) {
   const db = env.DB;
   const mailbox = await mailboxKey(email);
   await checkMailLimits(db, userId, mailbox, now);
@@ -97,11 +99,12 @@ export async function sendLink(env, { userId, login, email, language }, origin, 
       )
       .bind(mailbox, now, RESEND_MS, LINKS_PER_DAY, userId, LINK_TTL_MS),
     db
-      .prepare('INSERT INTO email_links (id, user_id, email, created_at, expires_at) SELECT ?, ?, ?, ?, ? WHERE changes() = 1')
-      .bind(id, userId, email, now, now + LINK_TTL_MS),
+      .prepare('INSERT INTO email_links (id, user_id, email, created_at, expires_at, replaces) SELECT ?, ?, ?, ?, ?, ? WHERE changes() = 1')
+      .bind(id, userId, email, now, now + LINK_TTL_MS, replaces),
   ]);
   if (counted.meta.changes !== 1) throw tooSoon(Math.ceil(RESEND_MS / 1000));
-  const message = confirmationEmail({ login, link: `${origin}${CONFIRM_PATH}?token=${token}` }, contentIn(accountLanguage(language)));
+  const letter = replaces === null ? confirmationEmail : emailChangeEmail;
+  const message = letter({ login, link: `${origin}${CONFIRM_PATH}?token=${token}` }, contentIn(accountLanguage(language)));
   try {
     if (!env.EMAIL) throw Object.assign(new Error('No EMAIL binding'), { code: 'E_NO_BINDING' });
     await env.EMAIL.send({ to: email, from: SENDER, ...message });
@@ -156,6 +159,34 @@ export async function requestLink(context) {
   return json({ sent: true, email });
 }
 
+// POST /api/auth/email/change { email, password }: "Zmień" beside a
+// confirmed address in the Ustawienia (a player's question, 23.12.2026). The
+// link goes to the new address, which takes the place of the old one only
+// once the link is opened (replaceEmail), so a mistyped one takes the account
+// from nobody. The account's password first, as for any new address, and the
+// old one is told at once: its owner can still change the password, which
+// ends the link (password.js).
+export async function changeEmail(context) {
+  const { user, userId } = await requireSession(context);
+  if (!user.emailConfirmed || !user.email) throw new ApiError(409, 'email_unconfirmed', 'Najpierw potwierdź obecny adres e-mail.');
+  const { env, now } = context;
+  const body = await readJson(context.request);
+  const email = validateEmail(body.email);
+  if (email === user.email) throw new ApiError(400, 'email_same', 'To jest już adres Twojego konta. Podaj inny.');
+  await checkCurrentPassword(env.DB, userId, body.password ?? '', now);
+  if (await env.DB.prepare('SELECT 1 FROM users WHERE email = ? AND id != ?').bind(email, userId).first()) {
+    throw new ApiError(409, 'email_taken', 'Ten e-mail jest już przypisany do innego konta.');
+  }
+  await sendLink(env, { userId, login: user.login, email, language: user.language, replaces: user.email }, new URL(context.request.url).origin, now);
+  try {
+    await env.EMAIL.send({ to: user.email, from: SENDER, ...emailChangeNotice({ login: user.login, email }, contentIn(accountLanguage(user.language))) });
+  } catch (error) {
+    // The old mailbox may be gone, which is often why the address changes.
+    console.error('Notice of the e-mail change not sent:', error?.code, error?.message);
+  }
+  return json({ sent: true, email });
+}
+
 // Punkty Systemu for a confirmed account, once an account
 // (`email_rewarded_at`): to its character, or to the first character made
 // when there is none yet. Statements for one batch with the rest of the
@@ -184,6 +215,25 @@ export function rewardStatements(db, userId, now, email = null) {
   ];
 }
 
+// The link of a new address (changeEmail): it takes the place of the one it
+// was asked for with, while the account still has that one. The links to a
+// new password sent to the old address end with it.
+async function replaceEmail(db, link, now) {
+  if (!(await db.prepare('SELECT 1 FROM users WHERE id = ? AND email = ?').bind(link.user_id, link.replaces).first())) return redirect('/?email=expired');
+  try {
+    await db.batch([
+      db.prepare('UPDATE users SET email = ?, email_confirmed_at = COALESCE(email_confirmed_at, ?) WHERE id = ? AND email = ?').bind(link.email, now, link.user_id, link.replaces),
+      db.prepare('DELETE FROM email_links WHERE user_id = ?').bind(link.user_id),
+      db.prepare('DELETE FROM password_resets WHERE user_id = ?').bind(link.user_id),
+    ]);
+  } catch (error) {
+    // Another account took the address in the meantime.
+    if (String(error?.message).includes('users.email')) return redirect('/?email=taken');
+    throw error;
+  }
+  return redirect('/?email=changed');
+}
+
 // The link from the mail. It confirms the address while the account still
 // has it, and the first time gives Punkty Systemu (rewardStatements). All
 // in one batch, so a link opened twice at once pays once.
@@ -191,8 +241,9 @@ export async function confirmEmail({ request, env, now }) {
   const token = new URL(request.url).searchParams.get('token') ?? '';
   if (!TOKEN_PATTERN.test(token)) return redirect('/?email=expired');
   const db = env.DB;
-  const link = await db.prepare('SELECT user_id, email, expires_at FROM email_links WHERE id = ?').bind(await sha256Hex(token)).first();
+  const link = await db.prepare('SELECT user_id, email, expires_at, replaces FROM email_links WHERE id = ?').bind(await sha256Hex(token)).first();
   if (!link || link.expires_at <= now) return redirect('/?email=expired');
+  if (link.replaces !== null) return replaceEmail(db, link, now);
   const before = await db.prepare('SELECT email_confirmed_at FROM users WHERE id = ? AND email = ?').bind(link.user_id, link.email).first();
   if (!before) return redirect('/?email=expired');
 

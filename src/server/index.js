@@ -78,7 +78,7 @@ import { checkDiscordLink, discordInteraction, linkDiscord, runDiscordDraws, unl
 import { answerAdult, parlourOpen, readParlour, turnParlour } from './parlour.js';
 import { fromIosApp, iosApp, runOnPlatform } from './platform.js';
 import { appStoreMaintenance, authorPaymentAction, authorPayments, cancelOrder, confirmApplePurchase, confirmPlayPurchase, getPayments, orderPoints, paymentNotice, paymentNoticeAddress, paymentReturn, playMaintenance, webMaintenance, withdrawPurchase } from './payments.js';
-import { confirmEmail, requestLink } from './email.js';
+import { changeEmail, confirmEmail, requestLink } from './email.js';
 import {
   autoPoints,
   givePointsAnew,
@@ -193,6 +193,7 @@ const routes = [
   ['POST', '/api/auth/apple', signInApple],
   ['GET', '/api/auth/confirm', confirmEmail],
   ['POST', '/api/auth/email', requestLink],
+  ['POST', '/api/auth/email/change', changeEmail],
   // Zmień hasło, Nie pamiętam hasła and the link's new password (838 A).
   ['POST', '/api/auth/password', changePassword],
   ['POST', '/api/auth/forgot', forgotPassword],
