@@ -128,33 +128,7 @@
    "set": {}
   },
   {
-   "name": "drop0",
-   "drop": 0,
-   "set": {}
-  },
-  {
-   "name": "drop1",
-   "drop": 1,
-   "set": {}
-  },
-  {
    "name": "m045",
-   "set": {
-    "balance.skills.manaCost.share": 0.045
-   }
-  },
-  {
-   "name": "m045d0",
-   "drop": 0,
-   "on": "m045",
-   "set": {
-    "balance.skills.manaCost.share": 0.045
-   }
-  },
-  {
-   "name": "m045d1",
-   "drop": 1,
-   "on": "m045",
    "set": {
     "balance.skills.manaCost.share": 0.045
    }
@@ -164,26 +138,9 @@
    "set": {
     "balance.skills.manaCost.share": 0.03
    }
-  },
-  {
-   "name": "m03d0",
-   "drop": 0,
-   "on": "m03",
-   "set": {
-    "balance.skills.manaCost.share": 0.03
-   }
-  },
-  {
-   "name": "m03d1",
-   "drop": 1,
-   "on": "m03",
-   "set": {
-    "balance.skills.manaCost.share": 0.03
-   }
   }
  ],
  "places": [
-  "duels",
-  "boss"
+  "duels"
  ]
 }
