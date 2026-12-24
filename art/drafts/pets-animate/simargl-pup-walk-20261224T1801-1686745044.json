@@ -1,0 +1,15 @@
+{
+  "id": "simargl-pup-walk",
+  "payload": {
+    "first_frame": "art/references/pets/start/simargl-pup-walk.png",
+    "action": "trotting happily in place, seen from the side and facing right, one whole stride: the legs step in diagonal pairs one after the other in a smooth seamless loop, in the last frame every leg back where it was in the first, the head level and steady, moving up and down by one pixel with the trot, the amber eye, the dark nose, the closed mouth and the ears the same in every frame, the wings staying folded on the back, the tiny lantern swinging gently under the chin, the turquoise marks the same shape and colour in every frame, the curled tail wagging a little, the body solid in every frame",
+    "frame_count": 8,
+    "seed": 1686745044,
+    "no_background": true
+  },
+  "usage": {
+    "type": "usd",
+    "usd": 0.013830733120441436
+  },
+  "frames": 9
+}
