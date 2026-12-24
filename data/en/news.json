@@ -2811,6 +2811,13 @@
     "0.8.75": {
       "title": "Version 0.8.75",
       "body": "- Invasions: the list now shows many more explorations, as the players' levels may differ twice as much as before. The greater the Invader's advantage, the greater the Invader's Penalty, up to 90%, so a defence always has a chance.\n- Invasions: before you disrupt an exploration, you can look at the player's card, their items and statistics. Choose “View character” in the exploration's window.\n- Invasions: if you open the Rift during an exploration, that exploration joins the list too.\n- Invasions now have the narrator's voice.\n- Expedition Gate: extra rewards now await you for opening one great chest after another from the map beyond the Gate. The third holds a legendary item, the tenth a mythic one, and the fiftieth a divine one and the title of Gate Warden. Along the way you will earn two pets, a frame, a background and the Guide Bear. You will find them all under Loot in the Expedition Gate.\n- Guild: you can now edit an announcement instead of deleting it and writing it again."
+    },
+    "0.8.76": {
+      "title": "Version 0.8.76",
+      "body": "- Guild Crests: the leader and the deputies choose one of 12 signs and one of 10 colours for the guild. Tap the crest with a pencil in the guild's fort, or “Change crest” in the Council Hall.\n- The crest costs nothing, and you can change it whenever you like. Until someone picks one, the guild has a blue banner with a stag.\n- The small crest shows next to the guild's tag in the chat, in the Ranking and on player lists, and the large one on the guild's card.\n- Conquest: the map shows at a glance which guild holds which territory.\n- The Banner Frame from the Guild Stall shows your guild's crest.",
+      "big": {
+        "name": "Guild Crests"
+      }
     }
   }
 }
