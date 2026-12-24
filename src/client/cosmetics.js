@@ -156,7 +156,7 @@ export const FIVE = [58, 66, 50, 62, 54];
 // and five lanterns going round the figure one after another (five, the
 // Aura Wypraw of the Mapa za Bramą).
 // The Aura Szczeliny (shards) has pictures of its own: crystals that go
-// round the figure, behind it and before it (riftRing).
+// round the figure, behind it and before it, drawn by a clock (riftRing).
 // The halo is the figure again, under it, all in the light; the game's
 // switch of animations stills it all (.calm in styles.css).
 export function light(art, figure, { glow, glow2 = glow, spark, spark2 = spark, sparks }) {
@@ -170,8 +170,14 @@ export function light(art, figure, { glow, glow2 = glow, spark, spark2 = spark, 
   halo.classList.replace('aura-figure', 'aura-halo');
   figure.before(halo);
   if (sparks === 'shards') {
-    halo.before(riftRing({ behind: true }));
-    art.append(riftRing());
+    // About the figure (96 × 128), a little wider and higher than it.
+    const { width, height } = SPRITES.portraits;
+    const [behind, before] = [0, 1].map(() => h('div', { class: 'portrait-pet-figure' }));
+    const rings = riftRing(sceneClock(before, before, 0), { box: [-2, -5, 100, 133], within: [width, height], unit: 2 });
+    behind.append(rings.behind);
+    before.append(rings.before);
+    halo.before(h('div', { class: 'portrait-pet-space' }, behind));
+    art.append(h('div', { class: 'portrait-pet-space' }, before));
     return;
   }
   const motes = h('div', { class: `aura-motes aura-motes--${sparks}` });
@@ -191,27 +197,80 @@ export function light(art, figure, { glow, glow2 = glow, spark, spark2 = spark, 
 }
 
 // The shards of the Aura Szczeliny: how high each goes round the figure, how
-// wide and how tilted its round is, all in hundredths of the box about the
-// figure (none before the face). Those behind the figure and those before it
-// are two layers, each shown for its half of the round, so a shard passes
-// behind the figure and comes out again.
-const SHARDS = [[39, 38, 8], [70, 34, -6], [50, 41, 8], [83, 36, -6], [12, 30, -7], [61, 39, 6]];
-export function riftRing({ behind = false, className = '' } = {}) {
-  const shards = SHARDS.map(([y, dx, dy], index) => {
-    const shard = h('span', { class: 'aura-shard' });
-    const styles = {
-      top: `${y}%`,
-      '--sheet': `url("${auraArt('rift-shards')}")`,
-      '--row': index % 4,
-      '--dx': `${dx}cqw`,
-      '--dy': `${dy}cqh`,
-      '--lag': `${(-index * (7.2 / SHARDS.length)).toFixed(2)}s`,
-      '--turn': `${(1.5 + (index % 3) * 0.3).toFixed(1)}s`,
-    };
-    for (const [name, value] of Object.entries(styles)) shard.style.setProperty(name, value);
-    return shard;
+// wide and how tilted its round is, all in shares of the box about the figure
+// (none before the face).
+const SHARDS = [[0.39, 0.38, 0.08], [0.7, 0.34, -0.06], [0.5, 0.41, 0.08], [0.83, 0.36, -0.06], [0.12, 0.3, -0.07], [0.61, 0.39, 0.06]];
+// Their sheet (art.js, auras): six pictures of a turn, 12 × 16, a row each
+// shard's; until what share of the turn each of them stands, the first once
+// more at its end.
+const SHARD = { width: 12, height: 16, rows: 4, turn: [0.28, 0.4, 0.5, 0.6, 0.72, 0.84] };
+// One round in seven seconds, and in how many pictures of it a shard turns
+// about itself, the same number of times in every round.
+const ROUND = evenly(168, 24);
+const TURNS = [28, 42, 56];
+let shardSheet = null;
+
+/**
+ * The shards on their way round, those behind the figure and those before it
+ * on a canvas each, so a shard passes behind the figure and comes out again.
+ * The scene's clock draws them with the rest that moves there: as CSS
+ * animations, a dozen of them on each side, they cost the page more than all
+ * that walks in the scene.
+ * @param {ReturnType<typeof sceneClock>} clock
+ * @param {{ box: number[], within: number[], unit?: number }} place the box
+ *   they go round (x, y, width, height) in the element the canvases lie in,
+ *   of the size `within`, both in the pixels of the figure; `unit`: so many
+ *   of the canvas's to one of these
+ */
+export function riftRing(clock, { box: [left, top, wide, high], within: [width, height], unit = 1 }) {
+  // Room for a shard at the edge of the box.
+  const room = 10;
+  const [across, down] = [wide + 2 * room, high + 2 * room];
+  const [behind, before] = ['aura-ring aura-ring--behind', 'aura-ring'].map((className) => {
+    const canvas = h('canvas', { class: className, width: across * unit, height: down * unit });
+    Object.assign(canvas.style, {
+      left: `${((left - room) / width) * 100}%`,
+      top: `${((top - room) / height) * 100}%`,
+      width: `${(across / width) * 100}%`,
+      height: `${(down / height) * 100}%`,
+    });
+    return canvas;
   });
-  return h('div', { class: `aura-motes aura-motes--shards${behind ? ' aura-motes--behind' : ''} ${className}`.trim() }, shards);
+  const [far, near] = [behind, before].map((canvas) => canvas.getContext?.('2d') ?? null);
+  const draw = (index) => {
+    for (const brush of [far, near]) brush.clearRect(0, 0, across * unit, down * unit);
+    SHARDS.forEach(([y, dx, dy], shard) => {
+      const part = (index / ROUND.at.length + shard / SHARDS.length) % 1;
+      const angle = part * 2 * Math.PI;
+      const turned = (index % TURNS[shard % TURNS.length]) / TURNS[shard % TURNS.length];
+      const picture = SHARD.turn.findIndex((until) => turned < until);
+      (part < 0.5 ? near : far).drawImage(
+        shardSheet,
+        Math.max(0, picture) * SHARD.width,
+        (shard % SHARD.rows) * SHARD.height,
+        SHARD.width,
+        SHARD.height,
+        Math.round((room + wide * (0.5 - dx * Math.cos(angle)) - SHARD.width / 2) * unit),
+        Math.round((room + high * (y + dy * Math.sin(angle)) - SHARD.height / 2) * unit),
+        SHARD.width * unit,
+        SHARD.height * unit,
+      );
+    });
+  };
+  if (far && near) {
+    for (const brush of [far, near]) brush.imageSmoothingEnabled = false;
+    shardsHere().then(() => clock.add({ ...ROUND, draw })).catch(() => {});
+  }
+  return { behind, before };
+}
+
+// Their sheet, loaded once for all.
+async function shardsHere() {
+  if (shardSheet) return;
+  const image = new Image();
+  image.src = auraArt('rift-shards');
+  await image.decode();
+  shardSheet = image;
 }
 
 // Where a mote of the portrait starts and where it goes (in hundredths of

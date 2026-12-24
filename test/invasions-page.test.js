@@ -192,10 +192,37 @@ describe('the pages of Najazdy', () => {
       assert.equal(buy().disabled ?? buy().getAttribute('disabled') !== null, true, shop[index].id);
     }
     // The frame and the aura on the character's own portrait.
-    for (const [index, name] of [[2, 'portrait-frame--rift'], [3, 'aura-motes--shards']]) {
+    for (const [index, name] of [[2, 'portrait-frame--rift'], [3, 'aura-ring']]) {
       goods[index].click();
       assert.ok(byClass(sheet, name).length > 0, name);
     }
+  });
+
+  test('the shards of the Aura Szczeliny: six in every picture, as many times before the figure as behind it, and never before its face', async () => {
+    const { riftRing } = await import('../src/client/cosmetics.js');
+    const drawn = { behind: [], before: [] };
+    const sides = ['behind', 'before'];
+    globalThis.Image = class {
+      async decode() {}
+    };
+    globalThis.Node.prototype.getContext = () => {
+      const side = sides.shift();
+      return { clearRect() {}, drawImage: (...what) => drawn[side].push([what[5] + 6 - 10, what[6] + 8 - 10]) };
+    };
+    const parts = [];
+    const [width, height] = [100, 130];
+    riftRing({ add: (part) => parts.push(part) }, { box: [0, 0, width, height], within: [width, height] });
+    delete globalThis.Node.prototype.getContext;
+    await settled();
+    const [{ at, draw }] = parts;
+    at.forEach((_, index) => {
+      const before = drawn.behind.length + drawn.before.length;
+      draw(index);
+      assert.equal(drawn.behind.length + drawn.before.length - before, 6, `picture ${index}`);
+    });
+    assert.equal(drawn.behind.length, drawn.before.length);
+    // The face: the middle of the figure, from under its hair to its chin.
+    assert.deepEqual(drawn.before.filter(([x, y]) => Math.abs(x - width / 2) < 14 && y > 0.14 * height && y < 0.34 * height), []);
   });
 
   test("an invaded exploration's report: the row with how it went, its window with the last fight", () => {
