@@ -1,0 +1,43 @@
+# How smoothly the game runs (tools/smoothness.cjs): the start, every change
+# of screen, screens at rest, scrolling, the busiest functions and the
+# dearest selectors, on a clean machine, each part on one of its own. Run on
+# a push of the tool to the work branch, and again with "Re-run". Prints
+# numbers only; needs no secrets and touches nothing of the live game.
+name: Płynność w liczbach
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/smoothness.cjs, .github/workflows/smoothness.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [start, screens, rest, scroll, profile, css]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Gra i postać
+        run: |
+          npm install --no-save playwright@1.56.1 > /dev/null
+          npx playwright install --with-deps chromium > /dev/null 2>&1 || npx playwright install chromium > /dev/null
+          npx wrangler d1 migrations apply DB --local > /dev/null 2>&1
+          npx wrangler dev --port 8787 > game.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://localhost:8787/api/health > /dev/null && break; sleep 2; done
+          SETUP=/tmp/smoothness-storage.json node tools/layout-check.cjs http://localhost:8787 > setup.log 2>&1 || true
+          test -s /tmp/smoothness-storage.json || { echo "postać nie powstała"; exit 1; }
+      - name: Pomiar
+        run: node tools/smoothness.cjs ${{ matrix.part }} http://localhost:8787

@@ -1333,6 +1333,13 @@ async function main() {
   if (ONLY) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => ONLY.split(',').some((word) => screen.includes(word))));
   if (SCREENS.length === 0) throw new Error(`Żaden adres nie ma w sobie „${ONLY}”.`);
   const storage = await first.storageState();
+  // SETUP=<file>: only the character and its account made, for
+  // tools/smoothness.cjs, which measures the game with them.
+  if (process.env.SETUP) {
+    fs.writeFileSync(process.env.SETUP, JSON.stringify(storage));
+    await browser.close();
+    return;
+  }
   // For the screens before the game: an account with two characters, both
   // with long names, and the longest login, signed in with the form. The
   // first account's session stays for the game's screens: the cookie goes,
