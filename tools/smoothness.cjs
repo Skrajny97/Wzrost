@@ -114,41 +114,50 @@ async function change(page, cdp, hash) {
 }
 
 const PARTS = {
+  // The first visit of a phone and the next one, which has the files kept.
   async start(browser) {
+    const visit = async (context, network, rate) => {
+      const page = await context.newPage();
+      const cdp = await context.newCDPSession(page);
+      await cdp.send('Network.enable');
+      if (network) await cdp.send('Network.emulateNetworkConditions', network);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate });
+      let bytes = 0;
+      const kinds = {};
+      const of = new Map();
+      cdp.on('Network.responseReceived', ({ requestId, type, response }) => of.set(requestId, response.fromDiskCache ? null : type));
+      cdp.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => {
+        const type = of.get(requestId);
+        if (!type) return;
+        bytes += encodedDataLength;
+        kinds[type] = [(kinds[type]?.[0] ?? 0) + 1, (kinds[type]?.[1] ?? 0) + encodedDataLength];
+      });
+      const { events, result: seen } = await traced(cdp, async () => {
+        const from = Date.now();
+        await page.goto(`${BASE}/#/osada`);
+        await page.waitForFunction(() => (document.querySelector('main.screen--game')?.innerText ?? '').length > 60, null, { timeout: 90000, polling: 50 });
+        const at = Date.now() - from;
+        await wait(2500);
+        return at;
+      });
+      const api = await page.evaluate(() => performance.getEntriesByType('resource').filter((one) => one.name.includes('/api/')).slice(0, 8).map((one) => `${one.name.split('/api/')[1].split('?')[0]} ${Math.round(one.startTime)}–${Math.round(one.responseEnd)}`));
+      await page.close();
+      return { seen, bytes, kinds, api, work: ownTimes(events) };
+    };
     for (const [name, network, rate] of [['bez spowolnienia', null, 1], ['4G i procesor ×4', { offline: false, latency: 60, downloadThroughput: 2_000_000, uploadThroughput: 1_000_000 }, 4]]) {
-      const runs = [];
+      const runs = { 'pierwszy raz': [], 'kolejny raz': [] };
       for (let run = 0; run < 3; run += 1) {
         const context = await browser.newContext({ ...PHONE, storageState: STORAGE });
-        const page = await context.newPage();
-        const cdp = await context.newCDPSession(page);
-        await cdp.send('Network.enable');
-        if (network) await cdp.send('Network.emulateNetworkConditions', network);
-        await cdp.send('Emulation.setCPUThrottlingRate', { rate });
-        let bytes = 0;
-        let requests = 0;
-        const kinds = {};
-        const of = new Map();
-        cdp.on('Network.responseReceived', ({ requestId, type }) => of.set(requestId, type));
-        cdp.on('Network.loadingFinished', ({ requestId, encodedDataLength }) => {
-          bytes += encodedDataLength;
-          requests += 1;
-          const type = of.get(requestId) ?? 'inne';
-          kinds[type] = [(kinds[type]?.[0] ?? 0) + 1, (kinds[type]?.[1] ?? 0) + encodedDataLength];
-        });
-        const { events, result } = await traced(cdp, async () => {
-          const from = Date.now();
-          await page.goto(`${BASE}/#/osada`);
-          await page.waitForFunction(() => (document.querySelector('main.screen--game')?.innerText ?? '').length > 60, null, { timeout: 90000, polling: 50 });
-          const seen = Date.now() - from;
-          await wait(3000);
-          return seen;
-        });
-        runs.push({ seen: result, bytes, requests, kinds: { ...kinds }, work: ownTimes(events) });
+        for (const list of Object.values(runs)) list.push(await visit(context, network, rate));
         await context.close();
       }
-      const one = runs.find((run) => run.seen === median(runs.map((each) => each.seen)));
-      console.log(`start, ${name}: gra na ekranie po ${(one.seen / 1000).toFixed(1)} s; plików ${one.requests}, ${Math.round(one.bytes / 1024)} KB; ${said(one.work)}`);
-      console.log(`  rodzaje: ${Object.entries(one.kinds).map(([kind, [count, size]]) => `${kind} ${count} (${Math.round(size / 1024)} KB)`).join(', ')}`);
+      for (const [which, list] of Object.entries(runs)) {
+        const one = list.find((run) => run.seen === median(list.map((each) => each.seen)));
+        const count = Object.values(one.kinds).reduce((sum, [each]) => sum + each, 0);
+        console.log(`start, ${name}, ${which}: gra na ekranie po ${(one.seen / 1000).toFixed(1)} s; pobranych plików ${count}, ${Math.round(one.bytes / 1024)} KB; ${said(one.work)}`);
+        console.log(`  rodzaje: ${Object.entries(one.kinds).map(([kind, [many, size]]) => `${kind} ${many} (${Math.round(size / 1024)} KB)`).join(', ')}`);
+        console.log(`  pytania do serwera (ms od startu): ${one.api.join(', ')}`);
+      }
     }
   },
   async screens(browser) {

@@ -124,3 +124,25 @@ for (const [place, row] of [...byPlace].filter(([, row]) => (row.razy ?? 0) >= 2
   const ms = (key) => (row[key] ?? 0).toFixed(0);
   console.log(`${(((row.suma ?? 0) * 100) / Math.max(1, spentAll)).toFixed(1)}% procesora | ${Math.round(row.razy)} razy | procesor ${ms('p50')}/${ms('p90')}/${ms('p99')} ms | zegar ${ms('zegar50')}/${ms('zegar90')} ms | ${place}`);
 }
+
+// The same by address as Cloudflare's edge sees it, where the key may ask:
+// how long an answer takes there (the wait for the server with it).
+const zones = await fetch('https://api.cloudflare.com/client/v4/zones?name=insightrpg.com', { headers: { Authorization: `Bearer ${token}` } });
+const zone = (await zones.json().catch(() => null))?.result?.[0]?.id;
+console.log(`strefa: ${zones.status}${zone ? '' : ', brak'}`);
+if (zone) {
+  const hours = (back) => new Date(Date.now() - back * 3600000).toISOString();
+  const response = await fetch('https://api.cloudflare.com/client/v4/graphql', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: `{ viewer { zones(filter: { zoneTag: "${zone}" }) { httpRequestsAdaptiveGroups(limit: 400, filter: { datetime_geq: "${hours(SPAN)}", datetime_lt: "${hours(0)}", clientRequestPath_like: "/api/%" }, orderBy: [count_DESC]) { count dimensions { clientRequestPath clientRequestHTTPMethodName } quantiles { edgeTimeToFirstByteMsP50 edgeTimeToFirstByteMsP95 edgeTimeToFirstByteMsP99 } } } } }` }),
+  });
+  const answer = await response.json().catch(() => null);
+  const groups = answer?.data?.viewer?.zones?.[0]?.httpRequestsAdaptiveGroups ?? [];
+  console.log(`brzeg: ${response.status}, adresów ${groups.length}${answer?.errors?.length ? `, ${answer.errors.map((each) => String(each.message).replace(/[0-9a-f]{16,}/g, '…').slice(0, 160)).join('; ')}` : ''}`);
+  for (const group of groups) {
+    if (group.count < 50) continue;
+    const { edgeTimeToFirstByteMsP50: p50, edgeTimeToFirstByteMsP95: p95, edgeTimeToFirstByteMsP99: p99 } = group.quantiles;
+    console.log(`${group.count} razy | ${Math.round(p50)}/${Math.round(p95)}/${Math.round(p99)} ms | ${placeOf(`${group.dimensions.clientRequestHTTPMethodName} ${group.dimensions.clientRequestPath}`)}`);
+  }
+}

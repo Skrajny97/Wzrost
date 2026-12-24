@@ -22832,3 +22832,14 @@ Autor przyjął 24.12.2026 wariant 3441-A: „Te postacie zobaczą po wejściu d
 5. **Zwrot** to pełna cena zaznaczonych części (300, 150 i 500), także kupionych z obniżką ostatniego dnia, tak samo jak w migracji.
 6. **Zapis.** Które części już oddano, wynika z `refunded.points`, bo każde połączenie części daje inną sumę. Odpowiedź dopisuje punkty postaci i do `refunded.points`, a w miejsce `early` wstawia `answered`: listę zaznaczonych części, pustą, gdy nic nie było kupione. Zapis ma warunek na `version`, więc dwie odpowiedzi naraz oddają punkty raz. Gdyby ceny w `data/winter.json` kiedyś się zmieniły, pytanie bez odpowiedzi zniknie, bo z sumy nie da się już odczytać części.
 7. **Kod:** `winterRefundQuestion` i `winterRefundAnswer` w `src/engine/winter.js`, `POST /api/winter/refund` w `src/server/winter.js`, okno w `src/client/winter-calendar.js`. **Testy:** `test/winter.test.js` i `test/winter-refund-page.test.js`.
+
+## Pełna optymalizacja, część pierwsza: serwer przy bazie i pliki w jednym (24.12.2026, od 0.8.71)
+
+Autor, 24.12.2026: „Najpierw pełna optymalizacja, bo serio się gra zacina”. Najpierw pomiar: na czystych maszynach GitHuba (`tools/smoothness.cjs`, workflow „Płynność w liczbach”) i w sumach z żywej gry (`tools/latency-census.mjs`).
+
+1. **Co mierzone telefonem było w porządku.** Ekran wielkości Galaxy S23 Ultra, procesor spowolniony cztery razy: po stuknięciu nowy ekran stoi po 25–60 ms, przewijanie trzyma 60 klatek na sekundę, arkusz stylów i `:has()` kosztują ułamki milisekund. Zacinało czekanie.
+2. **Serwer obok bazy.** Baza odpowiada ze Sztokholmu, a serwer pracował w Warszawie, przy graczu. Połowa odpowiedzi trwała ponad 270 ms, z tego 9 ms liczenia: reszta to pytania do bazy zadawane jedno po drugim, przez Bałtyk i z powrotem (ekran Gildii zadaje 17 po kolei, Arena 16). `placement` w `wrangler.jsonc` stawia serwer w Sztokholmie: morze przechodzi jedno pytanie telefonu, a nie każde pytanie serwera. Pliki strony dalej przychodzą z miejsca najbliższego graczowi. Gdy baza kiedyś zmieni miejsce, pokaże to `tools/latency-census.mjs`.
+3. **Pliki strony w jednym (3068 A).** Telefon prosił przy każdym starcie o 252 skrypty, falami. Przy wdrożeniu `tools/build-client.mjs` składa je w jeden plik, a arkusz stylów oczyszcza z opisów. Nazwy plików mają skrót treści, więc telefon trzyma je na stałe i przy kolejnym wejściu nie prosi o nic; nowa wersja ma nowe nazwy. `start.js` pilnuje, że pliki przyszły, a gdy ich jeszcze nie ma (chwila wdrożenia), wczytuje stronę ponownie. Źródła, testy i aplikacja na iPhone’a zostają przy osobnych plikach.
+4. **Pytania o start naraz.** Telefon, na którym ostatnio grała postać, pyta o treść gry i o postać od razu, obok reszty, a nie po kolei. Treść gry (482 KB) przeglądarka trzyma do następnej wersji.
+
+Na spowolnionym telefonie i łączu 4G gra wstaje teraz po 1,5 s zamiast 4,8 s, a na nowym telefonie po 2,4 s zamiast 5,3 s.

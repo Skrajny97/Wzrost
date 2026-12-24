@@ -34,6 +34,15 @@ describe('health', () => {
   });
 });
 
+describe('the game content', () => {
+  test('a page that names its version and language keeps it until the next version', async () => {
+    const kept = async (query) => (await call('GET', `/api/content${query}`)).headers.get('Cache-Control');
+    assert.equal(await kept('?v=dev&lang=pl'), 'private, max-age=31536000, immutable');
+    // Without them, of another version, or in a language the answer is not in: asked for each time.
+    for (const other of ['', '?v=dev', '?lang=pl', '?v=0.8.1&lang=pl', '?v=dev&lang=en']) assert.equal(await kept(other), 'no-store', other);
+  });
+});
+
 describe('registration', () => {
   test('creates the account and signs in', async () => {
     const { status, data, cookie } = await register({

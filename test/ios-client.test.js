@@ -93,15 +93,16 @@ test('with the module on, the app has the browser’s code whole, but for the ma
   assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), ['Bractwa']);
 });
 
-test('a page that starts its scripts joined in one file starts them one by one in the app, without that file', () => {
+test('a page that starts its joined files starts the sources one by one in the app, without those files', () => {
   const folder = mkdtempSync(join(tmpdir(), 'ios-client-'));
   try {
-    mkdirSync(join(folder, 'screens'));
-    const page = (src) => `<script type="module" src="${src}"></script>\n<link rel="stylesheet" href="/styles.css?v=1">`;
-    const written = { 'index.html': page('/bundle.js?v=abc1234'), 'bundle.js': 'brotherhoodsGlade', 'styles.css': '', 'app.js': "import { a } from './screens/a.js';\n// [Bractwa]\nimport { b } from './screens/b.js';\n// [/Bractwa]\n", 'screens/a.js': 'export const a = 1;\n', 'screens/b.js': 'export const b = 1;\n', 'logo.png': 'x' };
+    for (const inside of ['screens', 'joined']) mkdirSync(join(folder, inside));
+    const page = (style, src, version = '', watch = '') => `<html lang="pl"${version}>\n  ${watch}<link rel="stylesheet" href="${style}">\n<script type="module" src="${src}"></script>`;
+    const joined = page('/joined/styles-1a.css', '/joined/app-2b.js', ' data-page-version="1.2.3 (abc)"', '<script async src="/start.js"></script>\n  ');
+    const written = { 'index.html': joined, 'joined/app-2b.js': 'brotherhoodsGlade', 'joined/styles-1a.css': '', 'start.js': '', 'styles.css': '', 'app.js': "import { a } from './screens/a.js';\n// [Bractwa]\nimport { b } from './screens/b.js';\n// [/Bractwa]\n", 'screens/a.js': 'export const a = 1;\n', 'screens/b.js': 'export const b = 1;\n', 'logo.png': 'x' };
     for (const [name, text] of Object.entries(written)) writeFileSync(join(folder, name), text);
     const { manifest, files } = iosClient('1', OFF, folder);
-    assert.equal(files.get('/index.html'), page('/app.js'));
+    assert.equal(files.get('/index.html'), page('/styles.css', '/app.js'));
     assert.deepEqual(Object.keys(manifest.code).sort(), ['/app.js', '/index.html', '/logo.png', '/screens/a.js', '/styles.css']);
     // One that is asked for and not there stops the deployment.
     rmSync(join(folder, 'screens/a.js'));

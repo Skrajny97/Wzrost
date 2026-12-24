@@ -72,19 +72,24 @@ async function checkContent() {
   console.log(`Treść gry: ${content.classes.length} klas, ${content.regions.length} regiony.`);
 }
 
-// The page and the one file of its scripts: without them nobody gets past
-// "Nawiązywanie połączenia…".
+// The page and its joined script and stylesheet: without them nobody gets
+// past "Nawiązywanie połączenia…".
 async function checkPage() {
   const page = await (await fetch(`${url}/`, { headers: { 'Cache-Control': 'no-cache' } })).text();
-  const path = page.match(/<script type="module" src="([^"]+)"/)?.[1];
-  const script = path && (await fetch(new URL(path, url)));
-  const size = script?.ok ? (await script.arrayBuffer()).byteLength : 0;
-  const whole = /javascript/.test(script?.headers.get('content-type') ?? '') && (!path.startsWith('/bundle.js') || size > 1e6);
-  if (!whole) {
-    console.log(`::error::Strona nie dostaje swoich skryptów (${path ?? 'brak adresu'}, HTTP ${script?.status ?? '-'}, ${size} B). Poprzednia wersja wraca w panelu Cloudflare: Workers & Pages, Deployments, Rollback.`);
-    process.exit(1);
+  const asked = [
+    [/<script type="module" src="([^"]+)"/, /javascript/, 1e6],
+    [/<link rel="stylesheet" href="([^"]+)"/, /css/, 2e5],
+  ];
+  for (const [tag, type, least] of asked) {
+    const path = page.match(tag)?.[1];
+    const file = path && (await fetch(new URL(path, url)));
+    const size = file?.ok ? (await file.arrayBuffer()).byteLength : 0;
+    if (!type.test(file?.headers.get('content-type') ?? '') || (path.startsWith('/joined/') && size < least)) {
+      console.log(`::error::Strona nie dostaje swoich plików (${path ?? 'brak adresu'}, HTTP ${file?.status ?? '-'}, ${size} B). Poprzednia wersja wraca w panelu Cloudflare: Workers & Pages, Deployments, Rollback.`);
+      process.exit(1);
+    }
+    console.log(`Plik strony: ${path} (${(size / 1048576).toFixed(1)} MB, ${file.headers.get('cache-control')}).`);
   }
-  console.log(`Skrypty strony: ${path} (${(size / 1048576).toFixed(1)} MB).`);
 }
 
 // The iPhone app's switches, as they came up; the version before may still
