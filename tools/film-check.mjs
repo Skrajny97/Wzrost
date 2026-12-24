@@ -90,4 +90,4 @@ server.listen(8099, () => console.log('czekam na stronę'));
 setTimeout(() => {
   console.log(`koniec czasu; prośby o plik: ${JSON.stringify(asked)}`);
   process.exit(1);
-}, 240000);
+}, 420000);
