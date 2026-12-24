@@ -428,7 +428,7 @@ export function mountGuildMap(container) {
         !own && h('button', { type: 'button', class: 'button button--system', text: texts.seat, onClick: sit }),
         own?.state === 'road'
           ? h('p', { class: 'gmap-sheet-line', text: awayText(own) })
-          : h('p', { class: 'gmap-sheet-line', text: [filled(own ? texts.mineWaits : texts.leaves, { until: hour(by) }), place && filled(texts.tie, { deed: lower(place.deeds.guild.name) })].filter(Boolean).join(' ') }),
+          : h('p', { class: 'gmap-sheet-line', text: [filled(own ? texts.mineWaits : texts.leaves, { until: hour(by) }), place && texts.tie].filter(Boolean).join(' ') }),
         own?.state === 'waiting' && h('div', { class: 'gate-links' }, h('button', { type: 'button', class: 'quiet-button gate-link', text: texts.leave, onClick: (event) => leave(own, event) })),
       );
     }

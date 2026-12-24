@@ -637,7 +637,7 @@
         "divine": "boskiego"
       },
       "leaves": "Drużyna wyruszy, gdy będzie w komplecie, a najpóźniej o {until}. Wolne miejsca zajmą echa członków gildii.",
-      "tie": "Przy remisie: {deed}.",
+      "tie": "Przy remisie wygrywa pierwsza opcja.",
       "midnight": "północy",
       "won": "Wygrana: {place}",
       "lost": "Przegrana: {place}",

@@ -308,18 +308,18 @@
   },
   "map": {
     "kinds": {
-      "bridge": { "name": "The Broken Bridge", "guild": "Mend the bridge", "chest": "Search the bank" },
-      "watchtower": { "name": "The Watchtower", "guild": "Light the fire", "chest": "Search the cellars" },
-      "chapel": { "name": "The Wayside Shrine", "guild": "Light the candles", "chest": "Look under the floor" },
-      "smithy": { "name": "The Forest Forge", "guild": "Sharpen the weapons", "chest": "Search the storeroom" },
-      "mill": { "name": "The Old Mill", "guild": "Open the sluice", "chest": "Climb to the loft" },
-      "camp": { "name": "The Empty Camp", "guild": "Pitch camp", "chest": "Go through the wagons" },
-      "ford": { "name": "The Ford", "guild": "Lay stepping stones", "chest": "Fish out the trunk" },
-      "circle": { "name": "The Stone Circle", "guild": "Raise the stones", "chest": "Dig up the barrow" },
-      "cave": { "name": "The Cave", "guild": "Break through", "chest": "Go deeper" },
-      "manor": { "name": "The Ruined Manor", "guild": "Clear the passage", "chest": "Search the chambers" },
-      "lodge": { "name": "The Forester's Lodge", "guild": "Mark a path", "chest": "Look into the larder" },
-      "graves": { "name": "The Old Graveyard", "guild": "Calm the spirits", "chest": "Open the crypt" }
+      "bridge": { "name": "Broken Bridge", "guild": "Mend the bridge", "chest": "Search the bank" },
+      "watchtower": { "name": "Watchtower", "guild": "Light the fire", "chest": "Search the cellars" },
+      "chapel": { "name": "Chapel", "guild": "Light the candles", "chest": "Look under the floor" },
+      "smithy": { "name": "Forest Forge", "guild": "Sharpen the weapons", "chest": "Search the storeroom" },
+      "mill": { "name": "Old Mill", "guild": "Open the sluice", "chest": "Climb to the loft" },
+      "camp": { "name": "Empty Camp", "guild": "Pitch camp", "chest": "Go through the wagons" },
+      "ford": { "name": "Ford", "guild": "Lay stepping stones", "chest": "Fish out the trunk" },
+      "circle": { "name": "Stone Circle", "guild": "Raise the stones", "chest": "Dig up the barrow" },
+      "cave": { "name": "Cave", "guild": "Break through", "chest": "Go deeper" },
+      "manor": { "name": "Ruined Manor", "guild": "Clear the passage", "chest": "Search the chambers" },
+      "lodge": { "name": "Forester's Lodge", "guild": "Mark a path", "chest": "Look into the larder" },
+      "graves": { "name": "Old Graveyard", "guild": "Calm the spirits", "chest": "Open the crypt" }
     },
     "deeds": {
       "road": "The road ahead will open.",
@@ -384,7 +384,7 @@
         "divine": "divine"
       },
       "leaves": "The team sets out once it is complete, by {until} at the latest. Echoes of guild members take the free places.",
-      "tie": "In a tie: {deed}.",
+      "tie": "In a tie the first option wins.",
       "midnight": "midnight",
       "won": "Won: {place}",
       "lost": "Lost: {place}",
@@ -408,7 +408,7 @@
       "loot": "Loot",
       "chronicle": "Map chronicle",
       "none": "Nothing has happened here yet.",
-      "sundayLine": "You have two trips today: on the map and to the Heart.",
+      "sundayLine": "Two trips today: on the map and to the Heart.",
       "sundayPlace": "On the map",
       "sundayDoor": "To the Heart",
       "seatFree": "available",

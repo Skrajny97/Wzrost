@@ -38,8 +38,8 @@ import { createRng, shuffled } from './rng.js';
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {{ from: number, to: number, size: number }} MapBand Class levels from the lowest to the highest member's, and how many members. */
 /** @typedef {{ areaId: string, monsterId: string }} Guard */
-/** @typedef {Guard & { id: number, kind: string, band: number, row: number, road: number, after: number | null, work: number, chests: number }} Place `after`: the place whose guild's deed opens it, null for the first of a road; `work`: how many fives that deed takes; `chests`: how many can have a second chest there. */
-/** @typedef {{ landId: string, days: number, roads: number, places: Place[], doors: (Guard & { band: number })[] }} GuildMap `doors`: the Serce's, none on a map of a Sunday alone. */
+/** @typedef {Guard & { id: number, kind: string, band: number, row: number, road: number, after: number | null, work: number, chests: number }} MapPlace `after`: the place whose guild's deed opens it, null for the first of a road; `work`: how many fives that deed takes; `chests`: how many can have a second chest there. */
+/** @typedef {{ landId: string, days: number, roads: number, places: MapPlace[], doors: (Guard & { band: number })[] }} GuildMap `doors`: the Serce's, none on a map of a Sunday alone. */
 /** @typedef {{ gold: { base: number, perLevel: number }, pieces: number, fine: number, itemChance: number, items: import('./guild-gate.js').RarityStep[] }} ChestTuning */
 /** @typedef {'guild' | 'chest'} Deed */
 /** @typedef {Record<string, { guild?: number, chest?: number }>} MapProgress How many fives did each of the two, by the place's id. */
@@ -197,7 +197,7 @@ export function guildMap({ seed, bands, days, level, avoid = null }, content) {
   const names = helping < count ? drawn : [drawn[helping], ...drawn.filter((_, index) => index !== helping)];
   const bandAt = (/** @type {number} */ road, /** @type {number} */ row) => (road + row) % bands.length;
   const needs = mapNeeds({ bandAt: (road, row) => bands[bandAt(road, row)], days, roads, rows }, content);
-  /** @type {Place[]} */
+  /** @type {MapPlace[]} */
   const places = [];
   for (let row = 0; row < rows; row++) {
     for (let road = 0; road < roads; road++) {
@@ -228,7 +228,7 @@ function landGuards(landId, content) {
 
 // Whether the guild's deed is done at a place, by as many fives as it takes.
 /**
- * @param {Place | undefined} place
+ * @param {MapPlace | undefined} place
  * @param {MapProgress} progress
  * @returns {boolean}
  */
@@ -273,7 +273,7 @@ export const heartReached = (map, progress) => map.places.some((place) => !map.p
 /**
  * @param {{ map: GuildMap, progress: MapProgress, band: number }} guild
  * @param {Content} content
- * @returns {Place | undefined}
+ * @returns {MapPlace | undefined}
  */
 export function placeAdvice({ map, progress, band }, content) {
   const states = placeStates(map, progress, content);
