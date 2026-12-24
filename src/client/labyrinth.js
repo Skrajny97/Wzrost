@@ -404,6 +404,7 @@ function mountView(container, { navigate, board }) {
               level: view.walk.from,
               share: Math.round(view.walk.healBelow * 100),
             }),
+            t('Przycisk „Co najpierw?” obok pozwala wybrać komnaty, na których Ci zależy, np. najpierw elity, a potem skarby. Drużyna idzie wtedy drogą, na której jest ich najwięcej.'),
           ]
         : []),
     ]);
@@ -667,7 +668,7 @@ function mountView(container, { navigate, board }) {
     }
     const hint = h('p', { class: 'lab-hint', text: view.row < 0 ? t('Stuknij świecącą komnatę, żeby do niej wejść.') : t('Wybierz następną komnatę.') });
     const walk = walkButton();
-    if (walk) return h('div', { class: `lab-prompt lab-prompt--walk${view.behind ? ' lab-prompt--behind' : ''}` }, hint, view.behind && behindLine(), walk);
+    if (walk) return h('div', { class: `lab-prompt lab-prompt--walk${view.behind ? ' lab-prompt--behind' : ''}` }, hint, view.behind && behindLine(), walk, orderButton());
     // After the Labirynt started again, before the place of the defeat.
     return view.behind ? h('div', { class: 'lab-prompt lab-prompt--behind' }, hint, behindLine()) : hint;
   }
@@ -678,7 +679,7 @@ function mountView(container, { navigate, board }) {
   // the hint (prompt) and this row is hidden (styles.css).
   function walkBar() {
     const walk = walkButton();
-    return walk && h('div', { class: 'lab-walk-row' }, walk);
+    return walk && h('div', { class: 'lab-walk-row' }, walk, orderButton());
   }
 
   // Whether „Idź dalej sam” works: from the character's level
@@ -718,6 +719,61 @@ function mountView(container, { navigate, board }) {
       icon('play', { size: 16 }),
       h('span', { text: walkingOn ? t('Drużyna idzie…') : t('Idź dalej sam') }),
     );
+  }
+
+  // „Co najpierw?” beside „Idź dalej sam” (the author, 24.12.2026, at a
+  // player's proposal: „możliwość ustawiania priorytetu pod idź dalej sam w
+  // labiryncie do zrobienia”): the rooms the party goes out of its way for.
+  const orderButton = () =>
+    walkOpen() && !walkingOn && h('button', { type: 'button', class: 'button button--world button--small lab-order', onClick: orderSheet }, icon('ladder', { size: 16 }), h('span', { text: t('Co najpierw?') }));
+
+  // Its window: a tap puts a kind of room next in the order, another takes
+  // it out. Kept with the character (setLabyrinthOrder on the server).
+  function orderSheet() {
+    let order = [...(view.walk.order ?? [])];
+    const nameOf = (id) => roomRule(id)?.name ?? id;
+    const tiles = view.rooms
+      .filter((room) => room.id !== 'guardian')
+      .map(({ id, name }) => {
+        const place = h('span', { class: 'lab-order-place', 'aria-hidden': 'true' });
+        const toggle = () => {
+          order = order.includes(id) ? order.filter((one) => one !== id) : [...order, id];
+          tell();
+        };
+        return { id, place, element: h('button', { type: 'button', class: 'lab-order-tile', onClick: toggle }, roomArt(id), h('span', { text: name }), place) };
+      });
+    const said = h('p', { class: 'sheet-text lab-order-said', 'aria-live': 'polite' });
+    const none = h('button', {
+      type: 'button',
+      class: 'button button--world',
+      text: t('Wyczyść'),
+      onClick: () => {
+        order = [];
+        tell();
+      },
+    });
+    function tell() {
+      for (const { id, place, element } of tiles) {
+        const at = order.indexOf(id);
+        element.setAttribute('aria-pressed', String(at !== -1));
+        place.textContent = at === -1 ? '' : String(at + 1);
+      }
+      none.disabled = order.length === 0;
+      said.textContent = order.length > 0 ? t('Kolejność: {rooms}.', { rooms: order.map(nameOf).join(', ') }) : t('Teraz drużyna idzie najbezpieczniejszą drogą.');
+    }
+    const save = async () => {
+      const kept = await call('POST', '/api/labyrinth/order', { order });
+      view.walk = { ...view.walk, order: kept.order };
+      closeSheet();
+    };
+    openSheet(
+      h('h2', { class: 'sheet-title', text: t('Co najpierw?') }),
+      h('p', { class: 'sheet-text', text: t('Stuknij komnaty, na których Ci zależy, od najważniejszej. Drużyna pójdzie drogą, na której jest ich najwięcej. Groźnych walk unika, dopóki ma inną drogę.') }),
+      h('div', { class: 'lab-order-tiles' }, tiles.map((tile) => tile.element)),
+      said,
+      h('div', { class: 'lab-order-buttons' }, none, h('button', { type: 'button', class: 'button button--system', text: t('Zapisz'), onClick: (event) => withButton(event.currentTarget, save) })),
+    );
+    tell();
   }
 
   // The phone's bottom bar: the fighters with their HP, the blessings, the
