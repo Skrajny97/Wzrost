@@ -1532,6 +1532,19 @@
       "voice": "audio/narration/guild-gate.mp3"
     },
     {
+      "id": "guild-den",
+      "kind": "point",
+      "chapter": "guild",
+      "text": ["Codziennie o północy w Leżu Bestii pojawia się nowy boss. Możesz atakować 3 razy dziennie. Pokonajcie wszystkich sześciu, a staniecie w szranki z Nemezis."],
+      "voice": "audio/narration/guild-den.mp3"
+    },
+    {
+      "id": "guild-map",
+      "kind": "point",
+      "chapter": "guild",
+      "text": ["Za Bramą co tydzień czeka nowa mapa. Raz dziennie dołącz do drużyny, a na wyprawę wyruszy Twoje echo. Otwórzcie drogę, a w niedzielę zaatakujecie Serce mapy."]
+    },
+    {
       "id": "guild-siege",
       "kind": "point",
       "chapter": "guild",

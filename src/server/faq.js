@@ -14,7 +14,7 @@ import faq from '../../data/faq.json' with { type: 'json' };
 import { overlayTexts } from '../engine/overlay.js';
 import { isAuthor } from './author.js';
 import { OVERLAYS } from './content.js';
-import { brotherhoodsOn, englishOn, statsByHandOn } from './features.js';
+import { brotherhoodsOn, englishOn, guildDenOn, guildMapOn, statsByHandOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { language } from './i18n.js';
 import { forIos, iosApp } from './platform.js';
@@ -34,9 +34,11 @@ const topicIds = faq.topics.map((topic) => topic.id);
 const topicOf = (row) => (topicIds.includes(row.topic) ? row.topic : topicIds.at(-1));
 
 // A starting question about a part of the game with a switch of its own
-// (`switch`: "stats", STATS_BY_HAND; "brotherhoods", BROTHERHOODS) waits until
-// the switch is on, and so does the screen it leads to.
-const waits = (entry) => (entry?.switch === 'stats' && !statsByHandOn()) || (entry?.switch === 'brotherhoods' && !brotherhoodsOn());
+// (`switch`: "stats", STATS_BY_HAND; "brotherhoods", BROTHERHOODS;
+// "guildDen", GUILD_DEN; "guildMap", GUILD_MAP) waits until the switch is
+// on, and so does the screen it leads to.
+const SWITCHES = { stats: statsByHandOn, brotherhoods: brotherhoodsOn, guildDen: guildDenOn, guildMap: guildMapOn };
+const waits = (entry) => Boolean(entry?.switch) && !SWITCHES[entry.switch]();
 
 // The questions that are not deleted, in their order, as the table keeps
 // them. A starting question the table does not know yet goes in first, at

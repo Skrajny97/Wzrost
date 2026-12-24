@@ -162,6 +162,7 @@ export * from './guild-help.js';
 export * from './guild-shrine.js';
 export * from './guild-expedition.js';
 export * from './guild-gate.js';
+export * from './guild-map.js';
 export * from './guild-wars.js';
 export * from './guild-siege.js';
 export * from './conquest.js';

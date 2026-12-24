@@ -927,6 +927,35 @@ export const SPRITES = {
     ],
     gateway: [84, 100, 48, 45],
   },
+  // The same week in the Leże Bestii (GUILD_DEN): its own scene of grey
+  // stone, with the Skrzynia Bestii beside the arch (`chest`).
+  den: {
+    width: 168,
+    height: 112,
+    ids: ['scene', 'dusk'],
+    niches: [
+      [16.5, 37, 20, 27],
+      [43, 37, 20, 27],
+      [71, 37, 21, 27],
+      [100, 37, 21, 27],
+      [128, 37, 20, 27],
+      [154.5, 37, 20, 27],
+    ],
+    gateway: [85, 101, 48, 45],
+    chest: [150.5, 100, 20, 18],
+  },
+  // The land of a week's Mapa za Bramą seen from above (guild-map.js), under
+  // its roads and places.
+  maps: {
+    width: 256,
+    height: 176,
+    ids: ['windfalls', 'stone-glade', 'backwaters', 'peat-bogs', 'black-bog', 'pine-dunes', 'silent-wilds', 'new-moon-depths', 'scree-slopes', 'fir-forest', 'bald-mountain', 'navia-marshes', 'veles-meadows', 'sunless-land', 'isle-of-buyan', 'great-trunk', 'sky-boughs', 'vyraj', 'belobog-heaven', 'world-summit'],
+  },
+  // Its twelve places, each in a circle on that land.
+  'map-places': {
+    size: 128,
+    ids: ['bridge', 'watchtower', 'chapel', 'smithy', 'mill', 'camp', 'ford', 'circle', 'cave', 'manor', 'lodge', 'graves'],
+  },
   // The square scenes of a screen's doors (the Walka's five parts,
   // combat-modes.js; the author: „Kwadraty przenoszące do danego modułu,
   // do tych kwadratów tła odpowiednie z PixelLab i pod nimi podpisy”,
@@ -1404,7 +1433,7 @@ export const SPRITES = {
     width: 120,
     height: 160,
     fit: true,
-    ids: ['frame-chram', 'bg-grove', 'frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne', 'bg-newyear', 'frame-newyear'],
+    ids: ['frame-chram', 'bg-grove', 'frame-gold', 'frame-system', 'frame-forest', 'bg-spring', 'bg-tower', 'bg-camp', 'frame-szron', 'bg-szczodre', 'bg-andrzejki', 'frame-guild-banner', 'frame-dragon', 'frame-stars', 'bg-aurora', 'bg-throne', 'bg-newyear', 'bg-expedition', 'frame-newyear'],
   },
   // The character riding, <class>-<look> or an evolution's
   // <evolution>-<look>: one picture sitting in a saddle that is not drawn
@@ -1545,6 +1574,11 @@ export const areaSprite = (areaId) => sprite('areas', areaId, 'area-art');
 // The picture of a place as a CSS url, for a card's background; null when
 // the place has none.
 export const areaArtUrl = (areaId) => (available.areas.has(areaId) ? `url("/art/areas/${areaId}.png")` : null);
+// The land of a week's Mapa za Bramą (guild-map.js), Czarne Bagno's while
+// a land has none of its own.
+export const mapArt = (landId) => `/art/maps/${available.maps.has(landId) ? landId : 'black-bog'}.png`;
+// A place of that map by its kind (`map.kinds`, data/guilds.json), as a CSS url.
+export const mapPlaceArt = (kind) => `url("/art/map-places/${kind}.png")`;
 // The address of a land's background, or null while it has none.
 export const landArt = (regionId) => (available.lands.has(regionId) ? `/art/lands/${regionId}.png` : null);
 // The address of the camp board's ground and of a camp building's picture at
@@ -1674,8 +1708,9 @@ export const squareArt = (id) => (available.squares.has(id) ? `/art/squares/${id
 // The Pustelnik's pictures (hermit above), or null while it has none.
 export const hermitArt = (id) => (available.hermit.has(id) ? `/art/hermit/${id}.png` : null);
 // The Brama Wypraw's scene, in the light of its torches or at dusk, and the
-// chest that waits in a niche (guild-gate.js).
-export const gateArt = (id) => `/art/gate/${id}.png`;
+// chest that waits in a niche (guild-gate.js); the Leże Bestii's (`den`,
+// GUILD_DEN), of the same places, has its own.
+export const gateArt = (id, den = false) => `/art/${den ? 'den' : 'gate'}/${id}.png`;
 // The chests of the Gildia large (gate-chest-fx.js): the ordinary one, the
 // Nemezis's and the golden one of the Skrzynia Sławy's top tier, each shut (<id>-closed), breaking with light (<id>-crack) and open
 // (<id>-open), on one canvas so that they lie on each other: its size,

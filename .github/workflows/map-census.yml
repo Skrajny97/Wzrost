@@ -1,0 +1,33 @@
+# The Mapa za Bramą played out by the live game's guilds, in sums
+# (tools/map-census.mjs): how many trips are won, when the way to the Serce
+# opens, what part of the great chest a guild gets. Run on a push of the
+# tool to the work branch, and again with "Re-run" later. Only reads; prints
+# means and shares over at least 3 guilds, no names (the repository is
+# public).
+name: Mapa w liczbach
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/map-census.mjs, .github/workflows/map-census.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tygodnie mapy prawdziwych gildii
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/map-census.mjs --weeks 2

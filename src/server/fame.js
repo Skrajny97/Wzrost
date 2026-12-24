@@ -33,6 +33,7 @@ import { characterView, loadPlayer } from './characters.js';
 import { chatRole, requireChatter } from './chat.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
+import { guildDenOn } from './features.js';
 import { guildTagSql } from './guilds.js';
 import { ApiError, json } from './http.js';
 import { OWN_CHARACTERS } from './roles.js';
@@ -202,7 +203,7 @@ const pointsText = (count, forms) => `${count} ${countedForm(count, forms)}`;
 // own numbers ({to}: the level before upgrade-high's).
 function sourcesView() {
   const to = fameSource('upgrade-high', content()).from - 1;
-  return rules().sources.map((source) => ({ id: source.id, label: filled(source.label, { minutes: source.minutes, from: source.from, to, weekly: source.weekly }), points: source.points }));
+  return rules().sources.map((source) => ({ id: source.id, label: filled((guildDenOn() && source.labelDen) || source.label, { minutes: source.minutes, from: source.from, to, weekly: source.weekly }), points: source.points }));
 }
 
 // The words of the Sława tab, with the pool filled in.

@@ -49,12 +49,26 @@ const sql = async (place, text, params = []) => {
 
 const content = engine.buildContent(loadData());
 const rules = content.guilds.gate;
+// 0.8.69 (24.12.2026, 12:32 UTC) changed how hard everybody hits and, by the
+// same measure, what is a usual attack (`typical`). A boss that came before
+// it keeps the bar and the strengths of the old usual, and the attacks on it
+// after the release are of another measure, so they are left out.
+const RELEASE = Date.parse('2026-12-24T12:32:00Z');
+const BEFORE = { ...content, guilds: { ...content.guilds, gate: { ...rules, typical: [[5, 581], [10, 866], [20, 2660], [30, 5940], [40, 7920], [50, 19500], [60, 23500], [75, 24300], [90, 49700], [100, 60400], [125, 92200], [150, 152000], [175, 230000], [200, 299000], [225, 404000], [250, 553000], [300, 1260000], [350, 1450000], [400, 1990000], [450, 2280000], [500, 2520000]] } } };
+const typicalOf = (boss) => engine.gateTypical(boss.level, boss.came < RELEASE ? BEFORE : content);
+// A blow of the class's day takes as much more as its bonus says, and two
+// attacks of one character differ by about 4.5% (both measured, 24.12.2026).
+const POWER = 1;
+const NOISE = 0.045;
 const HOUR = 3600000;
 const DAY = 24 * HOUR;
 const MIN_GUILDS = 3;
 const now = Date.now();
 const midnight = (day) => Date.parse(`2026-12-${day}T00:00:00+01:00`);
 const dayOf = (at) => Math.floor((at + HOUR) / DAY);
+const today = dayOf(now) * DAY - HOUR;
+// The days of December so far with bosses of the week of bosses.
+const DATES = Array.from({ length: 31 - 21 }, (_, index) => String(22 + index)).filter((date) => midnight(date) <= now);
 
 const quantile = (values, share) => {
   const sorted = [...values].sort((a, b) => a - b);
@@ -139,16 +153,16 @@ for (const [id, list] of strengthOf) strengthOf.set(id, mean(list));
 
 console.log(`== Brama Wypraw (stan na ${new Date(now + HOUR).toISOString().slice(0, 16)}, czas polski)`);
 console.log(`  gildii z członkami: ${few(guilds.size)}, członków: ${members.length}, bossów, którzy przyszli: ${bosses.length}, ataków: ${hits.length}`);
-console.log(`  członków w grze dziś (ostatnia wizyta): ${members.filter((one) => one.seen >= midnight(24)).length}, dziś z jakimś śladem w bazie: ${members.filter((one) => came(one.id, now)).length}`);
+console.log(`  członków w grze dziś (ostatnia wizyta): ${members.filter((one) => one.seen >= today).length}, dziś z jakimś śladem w bazie: ${members.filter((one) => came(one.id, now)).length}`);
 console.log(`  podcięć na bossach: ${cuts?.guilds >= MIN_GUILDS ? cuts.n : '<3 gildie'}, zbiórek od 22.12: ${few(new Set(rallies.filter((one) => one.starts >= midnight(22)).map((one) => one.guild)).size)} gildii`);
 
 // The bands of guilds, by the members measured: each at least three guilds.
 const BANDS = [['wszystkie', 1, 99], ['1–4', 1, 4], ['5–9', 5, 9], ['10–14', 10, 14], ['15 i więcej', 15, 99], ['1–7', 1, 7], ['8 i więcej', 8, 99]];
-for (const date of ['22', '23', '24']) {
+for (const date of DATES) {
   const start = midnight(date);
   const end = Math.min(now, start + DAY);
-  const stage = Number(date) - 20;
-  const all = bosses.filter((boss) => boss.stage === stage);
+  const stage = ((Number(date) - 21) % 7) + 1;
+  const all = bosses.filter((boss) => boss.stage === stage && boss.came >= start - DAY && boss.came < start + DAY);
   if (all.length === 0) continue;
   console.log(`\n== Bossowie z ${date}.12 (${date === '22' ? 'stanęli w dniu startu, około 13:40' : 'od północy'}); kwartyle: 25% / 50% / 75%`);
   for (const [name, least, most] of BANDS) {
@@ -189,10 +203,10 @@ for (const date of ['22', '23', '24']) {
 // left out (they take only what the bar had left).
 const blows = bosses.flatMap((boss) =>
   boss.hits
-    .filter((one, index) => !(boss.hp <= 0 && index === boss.hits.length - 1) && boss.measured.get(one.id) > 0)
+    .filter((one, index) => !(boss.hp <= 0 && index === boss.hits.length - 1) && boss.measured.get(one.id) > 0 && (boss.came >= RELEASE || one.at < RELEASE))
     .map((one) => {
       const member = memberById.get(one.id);
-      const ratio = one.damage / (engine.gateTypical(boss.level, content) * boss.measured.get(one.id));
+      const ratio = one.damage / (typicalOf(boss) * boss.measured.get(one.id));
       return { guild: boss.guild, id: one.id, ratio, day: Boolean(member) && engine.classOfDay(member.class, one.at, content), rally: inRally(boss.guild, one.at) };
     }),
 );
@@ -214,7 +228,7 @@ const top = (boss, part) => {
   return sorted.slice(0, count).reduce((sum, one) => sum + one, 0) / sorted.reduce((sum, one) => sum + one, 0);
 };
 console.log(`  w gildiach z co najmniej 5 policzonymi (${few(latest.length)}): część siły, którą ma najsilniejsza trzecia członków: ${quartiles(latest.map((boss) => [boss.guild, top(boss, 1 / 3)]), pct)}`);
-const barOf = bosses.map((boss) => [boss.guild, boss.max / (engine.gateTypical(boss.level, content) * [...boss.measured.values()].reduce((sum, one) => sum + one, 0))]);
+const barOf = bosses.map((boss) => [boss.guild, boss.max / (typicalOf(boss) * [...boss.measured.values()].reduce((sum, one) => sum + one, 0))]);
 console.log(`  pasek w zwykłych atakach wszystkich policzonych: ${quartiles(barOf)}`);
 
 // When the members come and on how many days: the whole week of 14–20.12.
@@ -335,7 +349,7 @@ for (const [guild, list] of guilds) {
 // The attacks a member who attacks a boss makes on it (some stop as it falls).
 const triesMean = hits.length / new Set(hits.map((one) => `${one.id}:${one.boss}`)).size;
 const residual = new Map();
-for (const one of blows) residual.set(one.guild, [...(residual.get(one.guild) ?? []), one.ratio / (one.day ? content.guilds.classDay.power ** 1.1 : 1)]);
+for (const one of blows) residual.set(one.guild, [...(residual.get(one.guild) ?? []), one.ratio / (one.day ? content.guilds.classDay.power ** POWER : 1)]);
 const pooled = mean([...residual.values()].flat());
 const tactic = (guild) => ((residual.get(guild)?.length ?? 0) * mean(residual.get(guild) ?? [0]) + 6 * pooled) / ((residual.get(guild)?.length ?? 0) + 6);
 console.log(`  dalej przyjęte: ataków na bijącego ${plain(triesMean)}, premie poza klasą dnia (podcięcia, zbiórki, rozwój od pomiaru): średnio ×${plain(pooled)}, po gildiach ${quartiles([...residual].filter(([, list]) => list.length >= 5).map(([guild, list]) => [guild, mean(list)]))}`);
@@ -352,7 +366,7 @@ function needed(crew, stage, attacks, perHead, bonus, rng) {
   let left = attacks * engine.strikeHpGrowth(content) * crew.list.reduce((sum, one) => sum + engine.gateStrength(one.strength, [], content), 0);
   const order = crew.list.map((one) => [rng.next(), one]).sort((a, b) => a[0] - b[0]).map(([, one]) => one);
   for (const [index, one] of order.entries()) {
-    left -= perHead * one.strength * (engine.classOfDay(one.class, noon(stage), content) ? content.guilds.classDay.power ** 1.1 : 1) * bonus;
+    left -= perHead * one.strength * (engine.classOfDay(one.class, noon(stage), content) ? content.guilds.classDay.power ** POWER : 1) * bonus;
     if (left <= 0) return (index + 1 + left / (perHead * one.strength * bonus)) / order.length;
   }
   return NaN;
@@ -388,7 +402,7 @@ for (const [name, some] of [['wszystkie gildie', crews.filter((crew) => crew.lis
 function playGuild(guild, own, { bars = rules.days.map((one) => one.attacks), nemesis = rules.week.attacks, most = 1, growth = null }, seed) {
   const rng = engine.createRng(seed);
   const stages = engine.gateStages(content);
-  const noise = () => Math.exp(0.06 * Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next()));
+  const noise = () => Math.exp(NOISE * Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next()));
   const usual = quantile(own.map((one) => strengthOf.get(one.id)).filter(Boolean).concat(0.5), 0.5);
   const power = (one) => strengthOf.get(one.id) ?? usual;
   const left = new Map();
@@ -415,7 +429,7 @@ function playGuild(guild, own, { bars = rules.days.map((one) => one.attacks), ne
         const stage = open[0];
         if (!stage) break;
         if (!left.has(stage)) come(stage, day);
-        const strike = (engine.classOfDay(one.class, first, content) ? content.guilds.classDay.power ** 1.1 : 1) * tactic(guild);
+        const strike = (engine.classOfDay(one.class, first, content) ? content.guilds.classDay.power ** POWER : 1) * tactic(guild);
         left.set(stage, left.get(stage) - power(one) * noise() * strike);
         struckBy.set(stage, (struckBy.get(stage) ?? new Set()).add(one.id));
         if (left.get(stage) <= 0) fell.set(stage, { day, at: first });
@@ -448,9 +462,8 @@ for (const [name, some] of groups) {
   // The podcięcia's and the classes' part grows with the members counted:
   // none for one, whole from five (24.12.2026).
   const small = (count) => 1 + (engine.strikeHpGrowth(content) - 1) * Math.min(1, (count - 1) / 4);
-  const from = (first) => Array.from({ length: 6 }, (_, index) => Math.round((first + 0.05 * index) * 100) / 100);
   for (const [title, bars, nemesis, most, growth] of [
-    ...[1, -0.75, -0.85, -0.93].flatMap((most) => [['dziś', NOW, rules.week.attacks, most, null], ['P', from(2.3), 2.7, most, small], ['Q', from(2.4), 2.8, most, small], ['R', from(2.5), 2.9, most, small], ['S', from(2.6), 3, most, small]]),
+    ...[1, -0.75, -0.85, -0.95].map((most) => ['dziś', NOW, rules.week.attacks, most, small]),
   ]) {
     const all = some.flatMap(([guild, own]) => Array.from({ length: 60 }, (_, index) => playGuild(guild, own, { bars, nemesis, most, growth }, `census:${guild}:${index}`)));
     const rows = all.flatMap((one) => one.rows);

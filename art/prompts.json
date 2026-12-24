@@ -5449,7 +5449,8 @@
         "stat-intellect": "src/client/art/materials/rat-tail.png",
         "stat-wisdom": "src/client/art/materials/rat-tail.png",
         "stat-perception": "src/client/art/materials/rat-tail.png",
-        "stat-will": "src/client/art/materials/rat-tail.png"
+        "stat-will": "src/client/art/materials/rat-tail.png",
+        "bg-expedition": "src/client/art/cosmetics/bg-camp.png"
       }
     },
     "prompts": {

@@ -547,6 +547,13 @@
       "text": ["Every midnight a new boss appears at the Gate. You can attack 3 times a day. Defeat all six and you will face Nemesis."],
       "voice": "audio/narration/en/guild-gate.mp3"
     },
+    "guild-den": {
+      "text": ["Every midnight a new boss appears in the Beast's Lair. You can attack 3 times a day. Defeat all six and you will face Nemesis."],
+      "voice": "audio/narration/en/guild-den.mp3"
+    },
+    "guild-map": {
+      "text": ["Beyond the Gate a new map awaits every week. Once a day, join a team, and your echo will set out. Open the road, and on Sunday you will attack the Heart of the Map."]
+    },
     "guild-siege": {
       "text": [
         "Every week your guild besieges another fort once and defends its own once. A turn lasts four hours, and in each one you can give one order. For every ring you take or hold, you will get Fame and chests."

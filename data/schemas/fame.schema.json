@@ -17,6 +17,7 @@
         "properties": {
           "id": { "enum": ["explore", "elite", "champion", "wanted", "sweep", "work", "avatar", "daily", "weekly", "monthly", "order", "beast", "trial", "upgrade", "upgrade-high", "sale"] },
           "label": { "type": "string", "minLength": 1 },
+          "labelDen": { "description": "Te same słowa tam, gdzie bossowie stoją w Leżu Bestii (GUILD_DEN).", "type": "string", "minLength": 1 },
           "points": { "type": "integer", "minimum": 0 },
           "minutes": { "description": "Co ile pełnych minut wyprawy albo pracy przychodzą punkty.", "type": "integer", "minimum": 1 },
           "from": { "description": "Od którego poziomu ulepszenia (cel udanej próby) liczy się upgrade-high.", "type": "integer", "minimum": 1 },

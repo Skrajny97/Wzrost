@@ -77,6 +77,10 @@
       "name": "Night of Fireworks",
       "description": "A snowy village at midnight under golden, red and silver fireworks. Only for a firework lit on New Year's Eve or New Year's Day."
     },
+    "bg-expedition": {
+      "name": "Beyond the Gate",
+      "description": "The view from the Expedition Gate at night: a road in the mist and the lights of lanterns on it. Only from the first great chest of the map beyond the Gate."
+    },
     "sabertooth": {
       "name": "Sabre-Toothed Tiger",
       "description": "The character rides a sabre-toothed tiger instead of the mount from the Stable."
@@ -136,6 +140,10 @@
     "aura-newyear": {
       "name": "Golden Sparks",
       "description": "The character gleams in warm gold and sparks fly around it as from a sparkler. On sale only on 31 December and 1 January."
+    },
+    "aura-expedition": {
+      "name": "Expedition Aura",
+      "description": "Five lights circle the character, like the lanterns of a team on the road. Only from the fifth great chest of the map beyond the Gate."
     },
     "aura-sniezyca": {
       "name": "Snowstorm",

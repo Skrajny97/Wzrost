@@ -43,6 +43,8 @@ import { engineCharacter, equippedItems, trophiesFor } from './characters.js';
 import { fightersOf } from './conquest.js';
 import { content } from './content.js';
 import { toHex } from './encoding.js';
+import { sourceFamePoints } from './fame.js';
+import { guildDenOn } from './features.js';
 import { chronicle } from './guild-chronicle.js';
 import { boostsText, strikePlan } from './guild-strike.js';
 import { ApiError } from './http.js';
@@ -93,11 +95,11 @@ export async function makeGateWeek(db, guildId, weeks, now, { found, old }) {
     ...old,
     found
       ? db
-          .prepare('UPDATE guild_expeditions SET land_id = ?, level = ?, guardians = ?, active = ?, gate_at = ?, starts = ? WHERE id = ? AND gate_at IS NULL')
-          .bind(land, level, JSON.stringify(bosses), Math.max(1, active.length), now, starts, found.id)
+          .prepare('UPDATE guild_expeditions SET land_id = ?, level = ?, guardians = ?, active = ?, gate_at = ?, starts = ?, den_at = ? WHERE id = ? AND gate_at IS NULL')
+          .bind(land, level, JSON.stringify(bosses), Math.max(1, active.length), now, starts, guildDenOn() ? now : null, found.id)
       : db
-          .prepare('INSERT OR IGNORE INTO guild_expeditions (guild_id, week, land_id, level, guardians, active, counted, gate_at, starts, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-          .bind(guildId, current.key, land, level, JSON.stringify(bosses), Math.max(1, active.length), '[]', now, starts, now),
+          .prepare('INSERT OR IGNORE INTO guild_expeditions (guild_id, week, land_id, level, guardians, active, counted, gate_at, starts, den_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+          .bind(guildId, current.key, land, level, JSON.stringify(bosses), Math.max(1, active.length), '[]', now, starts, guildDenOn() ? now : null, now),
   ]);
 }
 
@@ -249,13 +251,21 @@ function prize(stage, row) {
     .join(', ');
 }
 
+// The Sława of a boss of the day and of the Nemezis, in the Leże
+// (data/guilds.json, den.fame) and in the Brama (fame.expedition).
+export function gateFame() {
+  const { fame, den } = content().guilds;
+  return guildDenOn() ? den.fame : { perBoss: fame.expedition.perGuardian, nemesis: fame.expedition.bossOfWeek };
+}
+
 // The tab's words with the rules' numbers in "Jak to działa?".
 function gateTexts() {
   const { errors: _, how, howMissed, ...texts } = words();
-  const fame = content().guilds.fame.expedition;
+  const { perBoss, nemesis } = gateFame();
   const { attacksPerDay, activeDays, missedWaits } = rules();
-  const numbers = { attacks: `${attacksPerDay} ${countedForm(attacksPerDay, texts.attackForms)}`, days: activeDays, fame: fame.perGuardian, fameLast: fame.bossOfWeek };
-  return { ...texts, how: [how[0], howMissed[missedWaits ? 'waits' : 'closes'], ...how.slice(1)].map((line) => filled(line, numbers)) };
+  const numbers = { attacks: `${attacksPerDay} ${countedForm(attacksPerDay, texts.attackForms)}`, days: activeDays, fame: perBoss, fameLast: nemesis };
+  const lines = [how[0], howMissed[missedWaits ? 'waits' : 'closes'], ...how.slice(1), ...(guildDenOn() ? [content().guilds.den.texts.how] : [])];
+  return { ...texts, how: lines.map((line) => filled(line, numbers)) };
 }
 
 // The week for the tab: every boss with its picture, day and state, its bar
@@ -371,6 +381,9 @@ export async function attackGate(db, { player, guild, route, kind, stage: asked,
         .bind(fight.damage, fight.damage, now, fight.damage, row.id, boss.id),
       db.prepare('SELECT hp FROM guild_expedition_guardians WHERE id = ?').bind(boss.id),
       ...plan.statements,
+      // In the Leże an attack brings the character the Punkty Sławy the one
+      // on the Bestia did (fame.js).
+      ...(guildDenOn() ? sourceFamePoints(db, row.id, 'beast', 1, now) : []),
       chronicle(db, guild.id, weekly ? 'gateLast' : 'gateFell', { monster: boss.monster_id, name: row.name, stage }, now, {
         characterId: row.id,
         once: `guardian:${boss.id}`,

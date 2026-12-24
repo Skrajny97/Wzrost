@@ -22712,3 +22712,99 @@ Autor (24.12.2026): „jeśli ktoś kupił wcześniej Zimowy zestaw za Punkty Sy
 5. **Jak drużyna wybiera drogę** (`safestStep` w `src/client/labyrinth-walk.js`): najpierw jak najmniej groźnych walk, potem jak najwięcej komnat z pierwszego miejsca, potem z drugiego i tak dalej, a na końcu najłatwiejsze walki. Silnych komnat nadal nie bierze nigdy. Skarb i zwykła walka przed miejscem porażki nic już nie dają, więc drużyna po nie nie zbacza.
 6. **Opisy statystyk.** Główna statystyka: „najmocniej wzmacnia i ciosy, i umiejętności”. Siła i Intelekt innych klas mówią, że dodają trochę, a główna statystyka, wymieniona z nazwy, wzmacnia to samo bardziej.
 7. **Czy opłaca się ładować wszystko w Intelekt?** Nie: ta sama postać ze wszystkimi punktami w Intelekcie wygrywa z rozdaną według klasy średnio 10% pojedynków u Wojownika, 8% u Cienia i 1% u Łucznika. Opłaca się natomiast wymienić na Intelekt drugą statystykę u Truciciela i w wyższych formach linii Gladiatora oraz u Tarczy Świata. To do poprawy w następnej wersji.
+
+## Leże Bestii i Mapa za Bramą: przyjęte zasady (3384–3389, 23.12.2026, przed budową, flagi GUILD_DEN i GUILD_MAP)
+
+Autor (23.12.2026): „Do tego trzeba będzie to co jest w Bramie Wypraw cały ten moduł przerobić odrobinę i wrzucić w Leże Bestii (bo one się stały tym samym tak naprawdę) a Bramę Wypraw jako moduł zbudować od nowa (…) ja myslalem o wyprawach po 5 członków poziomowo rozdzielanych takich jak normalna eksploracja albo coś porównywalnego”.
+
+Oceny z 23.12.2026:
+- Leże Bestii (3384) i Mapa za Bramą (3386) przyjęte. Piątki na szlaku (3385) i Obóz za Bramą (3387) odrzucone.
+- Do mapy: „Tylko trzeba jakoś rozwiązać głosowanie żeby nie zatrzymywalo na wieczność rozgrywki (może po prostu wystarczy większość głosów, a jak przez jakiś czas dluzszy i tego nie ma to automat?)”.
+- Na wyprawę idzie echo, a postać robi dalej swoje (3388 A).
+- Co jest tylko z Bramy (3389 A): „raczej nic do Obozu ani grodu gildii, tylko do Chaty którą będziemy później budować jako dodatkowy moduł, ale możemy wymyślić jakieś tło wypraw, aurę wypraw, moze nawet skórki i przede wszystkim przedmioty, łupy, rzadsze niż zwykle”.
+- Wydanie: „Nowa Brama i Leże Bestii nie powinny wchodzić w poniedziałek o północy tylko kiedy będą już gotowe po prostu”.
+
+**Spis gildii** (`tools/fives-census.mjs` na gałęzi roboczej, same sumy): siedem gildii ma około 30 aktywnych postaci, a pięć mniej niż dziesięć, najczęściej dwie. W dużej gildii poziomy klas idą mniej więcej od 15 do 250. Gdyby piątka czekała najwyżej 4 godziny, co druga szłaby z jedną osobą, a przy czekaniu do północy idzie w niej średnio troje, czworo. Trzy zgodne głosy w 4 godziny od wyruszenia zebrałaby tylko co piąta piątka.
+
+1. **Głos oddaje się razem z zajęciem miejsca,** więc żadna wyprawa na głosy nie czeka. Można go zmienić, dopóki piątka nie dojdzie na miejsce. Wygrywa większość, a przy remisie to, co jest dla gildii. Okno mówi o tym z góry.
+2. **Piątka rusza,** gdy siądzie pięć osób albo gdy nikt więcej z jej zakresu poziomów nie może już tego dnia siąść, najpóźniej o północy, a w niedzielę o 20:00. Każda postać ma jedno miejsce na dzień, a z jednego konta w piątce jest najwyżej jedna.
+3. **Wolne miejsca** zajmują echa członków gildii z tego zakresu, a gdy ich brak, towarzysze tych, którzy siedli. Gdy i tych brak, stworów jest mniej. Echa z wolnych miejsc nie głosują i nie biorą łupu.
+4. **Zakres poziomów:** do 50 poziomów klasy różnicy, a powyżej 100. poziomu do 75. W dużej gildii to zwykle cztery zakresy.
+5. **W każdym miejscu są dwie rzeczy do zrobienia:** jedna dla gildii (np. naprawa mostu), druga dla piątki (druga skrzynia). Pierwsza piątka wybiera, następna robi to, co zostało.
+6. **Wielkość mapy** zależy od liczby grających członków: od 3 do 12 miejsc.
+7. **Serce mapy** w niedzielę ma po jednym wejściu na każdy zakres poziomów. Wielka skrzynia jest taka sama dla każdego członka gildii.
+8. **Skrzynia Bestii w Leżu** liczy pokonanych bossów: 2, 3, 5 i 6 z sześciu to dawne 25, 50, 75 i 100% paska. Sława za tydzień zostaje ta sama co z obu miejsc: 40 za bossa dnia i 100 za Nemezis.
+9. **Start w dowolnym dniu.** Oba miejsca wchodzą razem, gdy będą gotowe, i serwer sam znajduje dzień startu, jak przy `GUILD_GATE`.
+   - **Leże.** Bossowie, ich HP, ataki z tego dnia i czekające skrzynie zostają, jakie były. Bestii z tego tygodnia nie da się już bić. Każdy otwiera w tym tygodniu jedną Skrzynię Bestii: liczy się lepsze z dwojga, pasek zbity Bestii albo bossowie pokonani w całym tygodniu, także przed wydaniem. Kto otworzył już skrzynię pokonanej Bestii, miał ją pełną. Sława Bestii zostaje.
+   - **Mapa.** Pierwsza zaczyna się w dniu wydania i trwa do niedzieli. Ma mniej miejsc na każdej drodze, a wielka skrzynia jest mniejsza o brakujące dni: w środę to 4/6, w sobotę 1/6. W niedzielę otwarte są same miejsca, bez Serca, do 20:00. Gildia założona w środku tygodnia ma tak samo.
+10. **Na później:** ozdoby do Chaty, gdy powstanie jej moduł.
+
+## Leże Bestii: tydzień bossów (3384, 23.12.2026, w kodzie za flagą GUILD_DEN)
+
+Autor przyjął Leże 23.12.2026 bez uwag. Zasady są wyżej („Leże Bestii i Mapa za Bramą”), tu jest to, co powstało.
+
+1. **Co się zmienia.** Zakładka „Bestia” i miejsce na planszy Gildii pokazują tydzień bossów zamiast Bestii tygodnia. Bossowie, HP, 3 ataki, klasa dnia, podcięcia, Róg zbiórki i skrzynie bossów są te same. Adresy serwera też: stara strona otwarta u gracza działa do odświeżenia, a jej atak na Bestię dostaje odpowiedź słowami.
+2. **Skrzynia Bestii** stoi obok łuku z licznikiem („3 z 6”). Po stuknięciu mówi, co jest w niej teraz, a co będzie za wszystkich sześciu. Otwiera się po szóstym bossie, a w poniedziałek z tym, co jest. Dostaje ją każdy, kto był w gildii, gdy padł ostatni z pokonanych bossów (jak przy Bestii), a kto odszedł, za bossów, których sam bił. Jedna na postać i tydzień.
+3. **Zawartość** bez zmian (`beast.chests`, nowe pole `bosses`), a materiały są z krainy Nemezis tego tygodnia.
+4. **Sława** gildii: 40 za bossa dnia i 100 za Nemezis (`den.fame`), w pełnym tygodniu 340, tyle co dotąd z obu miejsc. W Rankingu członków stoi w części „Leże” (dawna „Bestia”). Atak na bossa daje postaci 5 Punktów Sławy, jak dotąd atak na Bestię.
+5. **Start w dowolnej chwili.** Migracja 0300 dodaje `guild_expeditions.den_at`: chwilę pierwszego spojrzenia gildii na swój tydzień w Leżu. Nic innego się nie przenosi, bo to te same wiersze. Tydzień bez tego znaku liczy się po staremu, więc wydanie tuż po północy w poniedziałek nie zmienia Sławy ani skrzyń poprzedniego tygodnia. Testy sprawdzają każdy z siedmiu dni, o różnych porach, z Bestią nietkniętą, zbitą częściowo i pokonaną.
+6. **Słowa** innych części (Sława, zbiórka, klasa dnia, podcięcia, Bohaterowie, Kronika) są w `den.words` i nakładają się po `gate.words`, po polsku i po angielsku.
+7. **Grafika.** Leże jest z PixelLab (`src/client/art/den/scene.png`, 168 × 112, wpis `guild-den-scene` w `art/prompts.json`, druga z czterech wersji, układ z makiety w `art/references/den/`): szary kamień, czerwone sztandary, ślady pazurów i kości. `dusk.png` to ten sam obrazek ze zgaszonymi pochodniami. Gdzie kto stoi, mówi `SPRITES.den`.
+8. **Zostaje na koniec:** kwestia narratora (nagrana mówi „przy Bramie”), FAQ oraz opisy cech ewolucji i kart, które wymieniają „Bestię Gildii i bossów Bramy Wypraw”.
+9. **Testy:** `test/guild-den.test.js` i `test/gate-chest-page.test.js`.
+
+## Mapa za Bramą: silnik piątek i mapy (3386, 23.12.2026, w kodzie, flaga GUILD_MAP)
+
+Zasady są wyżej („Leże Bestii i Mapa za Bramą”). Tu jest to, jak liczy je `src/engine/guild-map.js` i `data/guilds.json` `map`. Serwer jest opisany niżej, ekrany też.
+
+1. **Mapa.** Każdy zakres poziomów ma swoją drogę i miejsce otwarte od pierwszego dnia, a dalej zakresy na drodze się zmieniają. Miejsc jest od 3 do 12, bo tyle mieści się na telefonie. Gdy zakresów jest mało, a grających dużo, dróg jest więcej, bo jedna ma najwyżej cztery miejsca. Kraina jest losowana z tych, które gildia zna, i nigdy ta sama dwa tygodnie z rzędu.
+2. **Miejsca.** Dwanaście rodzajów (`kinds`), każdy z rzeczą dla gildii i rzeczą dla piątki. Rzecz dla gildii zawsze otwiera dalszą drogę. Strażnica odsłania też całą mapę, a pięć rodzajów osłabia strażników Serca: razem o 15%, po równo z każdego takiego miejsca. Na każdej mapie jest choć jedno.
+3. **Ile piątek potrzebuje miejsce** (`pace`): w małej gildii jednej, a w dużej kilku, na dalszych miejscach więcej. Miejsce ma też kilka drugich skrzyń. Liczby biorą się z tego, ile piątek dziennie wysyła dany zakres, więc droga do Serca otwiera się w dużej gildii zwykle w piątek albo w sobotę, a nie w środę. Powód: pierwsza skarga autora na dawną Bramę („trwa to wszystko za krótko”). Pilnuje tego `test/guild-map.test.js`.
+4. **Wyprawa** to trzy walki: dwie ze stworami z okolicy (najwyżej trzy naraz, a przy mniejszej liczbie walczących mniej) i jedna ze strażnikiem miejsca. Między walkami wraca połowa straconego HP, a kto padł, wstaje. Stwory mają średni poziom postaci piątki, więc piątka z dołu zakresu nie trafia na za silne.
+5. **Siła stworów pochodzi od członków,** jak pasek bossów. Gdy miejsce się otwiera, serwer wysyła na próbę 200 wypraw piątek z tego zakresu i ustawia siłę, przy której wygrywa 90, 85 i 80% z nich (kolejne rzędy), a przy drzwiach Serca 78%, zanim cokolwiek osłabi strażników. Trwa to do pół sekundy na miejsce. Siła nie schodzi poniżej połowy tej z poprzednich tygodni, więc zdejmowanie sprzętu na czas próby niewiele da.
+6. **Sobota i niedziela.** W sobotę czekające piątki ruszają najpóźniej o 20:00, żeby przed niedzielą było wiadomo, czy droga do Serca jest otwarta. W niedzielę ruszają najpóźniej w południe, a te, które usiadły później, o 20:00. Do drzwi Serca każdy ma w niedzielę osobne miejsce obok zwykłego. Inaczej ten, kto usiadł rano, zanim droga się otworzyła, nie mógłby już pójść na Serce.
+7. **Skrzynia miejsca** (i druga na miejscu): złoto i materiały z godziny eksploracji oraz 12% szans na przedmiot od epickiego wzwyż. **Wielka skrzynia** ma przedmiot na pewno, gdy padły wszystkie drzwi, od epickiego do boskiego, z szansami rosnącymi z poziomem. Gdy padła część drzwi albo mapa miała mniej dni, wszystko w niej, także szansa na przedmiot, jest o tyle mniejsze.
+8. **Przedmioty** (`tools/loot-flow.mjs --map`, bardzo aktywny gracz, tydzień): legendarnych o 13–16% więcej, mitycznych o 23–27% więcej, na każdym poziomie od 60 do 400. Pilnuje tego `test/loot-flow.test.js`. To samo narzędzie liczyło dotąd dawną trasę Wyprawy zamiast bossów tygodnia. Teraz liczy bossów, więc dzisiejszy dzień ma na 60. poziomie 0,34 przedmiotu legendarnego lub rzadszego (przed bossami 0,19), a na 150. 0,57 (przed bossami 0,43).
+
+**Symulacje** (`tools/guild-map-sim.mjs`, każda wyprawa to prawdziwa walka, gracze od słabo ubranych po realistycznych, obecność jak w spisie gry). „Aktywna” i „zwykła” to dwie połowy dzisiejszych gildii:
+
+| Gildia | Wygrane wyprawy | Droga do Serca otwarta: do czw. / pt. / sob. / niedz. | Wygrane przy drzwiach | Średnia część wielkiej skrzyni | Drugie skrzynie wzięte do czwartku, z tylu do końca |
+|---|---|---|---|---|---|
+| 2 os., aktywna | 89% | 56 / 25 / 17 / 0% | 94% | 92% | 35 z 93% |
+| 2 os., zwykła | 87% | 28 / 22 / 25 / 14% | 93% | 72% | 30 z 81% |
+| 5 os., aktywna | 89% | 25 / 33 / 22 / 19% | 91% | 89% | 36 z 96% |
+| 5 os., zwykła | 86% | 14 / 19 / 19 / 42% | 97% | 86% | 32 z 91% |
+| 12 os., aktywna | 90% | 17 / 36 / 36 / 11% | 90% | 88% | 38 z 71% |
+| 12 os., zwykła | 84% | 8 / 14 / 44 / 28% | 88% | 78% | 32 z 63% |
+| 30 os., aktywna | 87% | 19 / 38 / 25 / 19% | 89% | 97% | 44 z 73% |
+| 30 os., zwykła | 84% | 0 / 13 / 50 / 38% | 91% | 92% | 36 z 73% |
+
+„Aktywna” i „zwykła” to dwie połowy dzisiejszych gildii. Tabela to prawdziwe walki, 16–36 tygodni na wiersz, więc pojedyncze liczby mogą się różnić o kilka punktów. Przed zmianą tempa duże gildie miały drogę otwartą w środę albo w czwartek, a ich średnia część wielkiej skrzyni wynosiła: 12 osób 91 i 84%, 30 osób 94 i 88%.
+
+Gdy na rzecz dla gildii głosuje tylko co trzecia osoba, zwykła gildia dwóch osób dostaje średnio 58% wielkiej skrzyni zamiast 72%, a zwykła gildia dwunastu 49% zamiast 78%. Wybór więc coś znaczy. Mapa zaczęta w środku tygodnia ma mniej miejsc i mniej roboty, więc szanse są podobne w każdym dniu startu do piątku. Od soboty zwykłej gildii dwóch osób udaje się w około 70% tygodni, a w niedzielę Serca nie ma.
+
+## Mapa za Bramą: serwer (3386, 23.12.2026, w kodzie za flagą GUILD_MAP)
+
+Kod: `src/server/guild-map.js`, migracja 0301, testy `test/guild-map-api.test.js`. Flaga działa tylko razem z `GUILD_DEN`, bo inaczej bossowie nie mieliby gdzie stać.
+
+1. **Miejsce i głos** to jedno stuknięcie. Baza sama pilnuje, żeby postać miała jedno miejsce na dzień (w niedzielę drugie przy Sercu), a z jednego konta była w piątce najwyżej jedna postać. Dopóki piątka czeka, miejsce można zwolnić.
+2. **Czekają najwyżej dwie piątki** jednego zakresu naraz, nie licząc tych przy Sercu. Nowa piątka w miejscu powstaje dopiero, gdy poprzednia jest pełna.
+3. **Wyjście i powrót** robi co minutę zadanie serwera, a gdyby się spóźniło, pierwsze spojrzenie kogokolwiek z gildii, w kolejności zdarzeń. Wynik ustala się przy wyjściu, a gra podaje go dopiero po powrocie. Echa innych członków idą do piątki takie, jakie są w chwili wyjścia. Premie Sali Trofeów się liczą, tak jak w innych walkach gildii, każdemu jego własne.
+4. **Skrzynia** czeka do końca następnego tygodnia, także na tego, kto odszedł z gildii. Wielka skrzynia otwiera się od razu, gdy padną wszystkie drzwi, a w przeciwnym razie w poniedziałek. Dostaje ją każdy, kto był w gildii, gdy padły ostatnie z pokonanych drzwi, albo siedział w tym tygodniu w jej piątce. Jedna na postać i tydzień.
+5. **Sława gildii:** 10 punktów za miejsce, w którym otworzyła się dalsza droga, i 60 za wszystkie drzwi razem. W Rankingu członków punkty dzielą się po równo między tych, którzy byli w piątkach przy tej robocie.
+6. **Kronika** pisze o otwartej drodze, o drodze do Serca i o drzwiach. Kropka przy Bramie świeci, gdy czeka skrzynia albo wolne miejsce.
+7. **Start** sprawdzają testy dla każdego dnia tygodnia, o różnych porach. Mapa z niepełnego tygodnia liczy dni od wydania, a gildia założona w środku tygodnia od swojego założenia.
+
+## Mapa za Bramą: ekrany (3386, 23.12.2026, w kodzie za flagą GUILD_MAP)
+
+Kod: `src/client/guild-map.js` (zakładka Bramy) i `src/client/guild-map-plan.js` (gdzie stoją miejsca), testy `test/guild-map-page.test.js`. Wygląd jest taki jak na przyjętych makietach, z przyciskami 3404–3406.
+
+1. **Jedna mapa i jedno miejsce pod nią.** Na telefonie drogi idą z dołu do góry, na komputerze z lewej do prawej. Kółko miejsca wypełnia się złotem w miarę roboty gildii. Imiona mają tylko miejsca, które Twój zakres może teraz otworzyć, a resztę poznasz po stuknięciu. Dzięki temu napisy na siebie nie wchodzą.
+2. **To, co czeka, pokazuje się samo:** najpierw skrzynia, potem piątka, która wróciła z niczym, potem Twoja piątka, a na końcu miejsce, w którym pomożesz najbardziej.
+3. **Niedziela.** Nad miejscem stoi „Dziś masz dwa miejsca: na mapie i przy Sercu.”, a pod tym oba miejsca z dopiskiem, czy są wolne. Gdy droga jest jeszcze zamknięta, stoi tam, do której trzeba ją otworzyć.
+4. **Przegrana** jest opisana raz, dopóki nie stukniesz innego miejsca, z przyciskiem do obejrzenia walk.
+5. **Walki** z wyprawy ogląda się na planszy krainy tygodnia. Grupa tych samych stworów stoi po trzy obok siebie, żeby okno nie było za długie. Kronika mapy ma wszystkie piątki gildii z tego tygodnia.
+6. **Ozdoby z wielkich skrzyń** (3415 i 3416): tło „Za Bramą” z pierwszej otwartej wielkiej skrzyni, a „Aura Wypraw” z piątej. Licznik jest w oknie „Łupy”, a nowa ozdoba w oknie otwartej skrzyni. Liczą się skrzynie z każdej gildii, w której postać była.
+7. **Krainy.** Każda mapa ma obraz swojej krainy z góry, z PixelLab, w stylu przyjętego Czarnego Bagna (3414). Wzorem stylu jest tło tej krainy z Walki, a nie mapa Czarnego Bagna, bo z nią jako wzorem każda kraina miała tę samą rzekę i te same drzewa.
+8. **Bez gildii** strona Gildii wygląda jak dotąd. Skrzynia z dawnej gildii czeka przy Bramie nowej, tak jak przy bossach.
+9. **Kwestie narratora** (3409 i 3410, nagrania 3417 i 3418): przy Leżu wersje A po polsku i po angielsku, przy Bramie A po polsku i B po angielsku.
