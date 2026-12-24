@@ -47,7 +47,7 @@ index 42e0f3051..96cb1942c 100644
 +  "potionWisdom": { "per": 20, "step": 0.01, "cap": 0.5 }
  }
 diff --git a/data/classes.json b/data/classes.json
-index 477afc74d..ca52c8df0 100644
+index 477afc74d..680d01d7e 100644
 --- a/data/classes.json
 +++ b/data/classes.json
 @@ -6,26 +6,26 @@
@@ -57,7 +57,7 @@ index 477afc74d..ca52c8df0 100644
      "baseStats": { "strength": 8, "dexterity": 4, "vitality": 8, "endurance": 8, "intellect": 2, "wisdom": 2, "perception": 3, "will": 4 },
      "growth": { "strength": 2, "endurance": 2 },
 -    "perClassLevel": { "hp": 11, "mana": 1 },
-+    "perClassLevel": { "hp": 3.5, "mana": 1 },
++    "perClassLevel": { "hp": 4, "mana": 1 },
      "statGives": {
        "strength": {},
 -      "dexterity": { "speed": 0.07, "dodge": 0.6 },
@@ -78,7 +78,7 @@ index 477afc74d..ca52c8df0 100644
      "autoPoints": { "strength": 4, "vitality": 4, "endurance": 2 },
      "recovery": { "base": 0 },
 -    "statDamage": [[1, 0.11], [12, 0.12], [16, 0.135], [20, 0.15], [25, 0.1503], [30, 0.1317], [35, 0.1232], [40, 0.1187], [44, 0.1196], [48, 0.1151], [50, 0.1161], [70, 0.1258], [100, 0.1428], [150, 0.1662], [200, 0.1921], [250, 0.2142], [300, 0.2363], [350, 0.2414], [400, 0.2439], [500, 0.2474]],
-+    "statDamage": [[1, 0.312], [2, 0.312], [3, 0.312], [4, 0.312], [5, 0.312], [6, 0.312], [7, 0.312], [8, 0.305], [9, 0.299], [10, 0.292], [12, 0.279], [14, 0.265], [16, 0.252], [19, 0.235], [24, 0.232], [29, 0.222], [35, 0.205], [40, 0.194], [46, 0.182], [50, 0.18], [56, 0.175], [62, 0.17], [72, 0.162], [85, 0.151], [100, 0.177], [125, 0.193], [150, 0.181], [185, 0.166], [225, 0.151], [260, 0.153], [290, 0.165], [310, 0.156], [350, 0.141], [395, 0.127], [440, 0.116], [500, 0.101]],
++    "statDamage": [[1, 0.312], [2, 0.312], [3, 0.312], [4, 0.312], [5, 0.312], [6, 0.312], [7, 0.312], [8, 0.305], [9, 0.299], [10, 0.292], [12, 0.279], [14, 0.265], [16, 0.252], [19, 0.234], [24, 0.23], [29, 0.219], [35, 0.202], [40, 0.191], [46, 0.182], [50, 0.179], [56, 0.175], [62, 0.17], [72, 0.162], [85, 0.151], [100, 0.177], [125, 0.193], [150, 0.181], [185, 0.166], [225, 0.151], [260, 0.153], [290, 0.165], [310, 0.156], [350, 0.141], [395, 0.127], [440, 0.116], [500, 0.101]],
      "weapons": ["sword", "axe"],
      "offhands": ["shield"],
      "armor": ["helmet", "chainmail"]
@@ -103,11 +103,10 @@ index 477afc74d..ca52c8df0 100644
 -      "intellect": { "skills": 0.45 },
 -      "wisdom": { "potions": 0.5, "recovery": 0.25, "heals": 0.5, "mana": 1 },
 -      "perception": { "crit": 2, "critPower": 1 },
--      "will": { "magicResist": 2, "effectResist": 2 }
 +      "intellect": { "skills": 0.3 },
 +      "wisdom": { "recovery": 0.2, "mana": 1, "blows": 0.05 },
 +      "perception": { "crit": 3, "critPower": 1, "speed": 0.6 },
-+      "will": { "magicResist": 1.5, "effectResist": 2 }
+       "will": { "magicResist": 2, "effectResist": 2 }
      },
      "levelMana": 10,
      "autoPoints": { "dexterity": 4, "vitality": 4, "perception": 2 },
@@ -373,7 +372,7 @@ index 232cd1ab9..ac491a154 100644
    "settlement:arena.texts.tabTable": "941366888044",
    "settlement:arena.texts.tableEmpty": "1fafcca4b910",
 diff --git a/data/evolutions.json b/data/evolutions.json
-index d0a122e17..360a57506 100644
+index d0a122e17..be78e2962 100644
 --- a/data/evolutions.json
 +++ b/data/evolutions.json
 @@ -16,13 +16,13 @@
@@ -523,10 +522,11 @@ index d0a122e17..360a57506 100644
 +      "statGives": { "wisdom": { "heals": 0.8 } },
        "growth": { "intellect": 3, "wisdom": 2 },
 -      "hp": 1.26,
-+      "hp": 1.05,
-       "perClassLevel": { "hp": 3, "mana": 4 },
+-      "perClassLevel": { "hp": 3, "mana": 4 },
 -      "weaponDamage": 1,
 -      "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "mana": 0.15, "regen": 0.03, "lure": true } },
++      "hp": 1.05,
++      "perClassLevel": { "hp": 5, "mana": 4 },
 +      "weaponDamage": 0.6,
 +      "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "mana": 0.15, "regen": 0.03 } },
        "skills": ["mana-mirror", "elemental-summon"]
@@ -768,10 +768,11 @@ index d0a122e17..360a57506 100644
        "weak": "Bez przywołańców bije słabiej.",
        "growth": { "intellect": 4, "wisdom": 2 },
 -      "hp": 1.34,
-+      "hp": 1.14,
-       "perClassLevel": { "hp": 4, "mana": 5 },
+-      "perClassLevel": { "hp": 4, "mana": 5 },
 -      "weaponDamage": 1,
 -      "trait": { "name": "Moc puszczy", "text": "Maks. mana +25%, co ruch wraca 5% many, a przywołańce mają o 30% więcej HP i zadają o 30% więcej obrażeń. Dwa przywołańce naraz: Ent i Niedźwiedź. Każdy ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów.", "brief": "Ma więcej many, a dwa silniejsze przywołańce walczą razem.", "kind": "arcana", "params": { "mana": 0.25, "regen": 0.03, "summonHp": 0.3, "summonPower": 0.3, "summons": 2, "summonLife": 0.75, "lure": true } },
++      "hp": 1.14,
++      "perClassLevel": { "hp": 6, "mana": 5 },
 +      "weaponDamage": 0.75,
 +      "trait": { "name": "Moc puszczy", "text": "Maks. mana +25%, co ruch wraca 5% many, a przywołańce mają o 30% więcej HP i zadają o 30% więcej obrażeń. Dwa przywołańce naraz: Ent i Niedźwiedź. Każdy ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów.", "brief": "Ma więcej many, a dwa silniejsze przywołańce walczą razem.", "kind": "arcana", "params": { "mana": 0.25, "regen": 0.05, "summonHp": 0.3, "summonPower": 0.3, "summons": 2, "summonLife": 0.75, "lure": true } },
        "skills": ["ent-summon", "bear-summon"]
@@ -1018,10 +1019,11 @@ index d0a122e17..360a57506 100644
        "weak": "Bez przywołańców bije słabiej.",
        "growth": { "intellect": 4, "wisdom": 3 },
 -      "hp": 1.67,
-+      "hp": 1.16,
-       "perClassLevel": { "hp": 5, "mana": 6 },
+-      "perClassLevel": { "hp": 5, "mana": 6 },
 -      "weaponDamage": 1,
 -      "trait": { "name": "Serce puszczy", "text": "+40% many i do trzech przywołańców naraz: Prastary dąb, Żubr i Niedźwiedź. Co ruch wraca 5% many, a przywołańce mają o 30% więcej HP i zadają o 30% więcej obrażeń. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów.", "brief": "Ma więcej many, a trzy silniejsze przywołańce walczą razem.", "kind": "arcana", "params": { "mana": 0.4, "regen": 0.04, "summonHp": 0.3, "summonPower": 0.3, "summons": 3, "summonLife": 0.75, "lure": true } },
++      "hp": 1.16,
++      "perClassLevel": { "hp": 7, "mana": 6 },
 +      "weaponDamage": 0.5,
 +      "trait": { "name": "Serce puszczy", "text": "+40% many i do trzech przywołańców naraz: Prastary dąb, Żubr i Niedźwiedź. Co ruch wraca 5% many, a przywołańce mają o 30% więcej HP i zadają o 30% więcej obrażeń. Każdy przywołaniec ma dodatkowo 75% maks. HP postaci i ściąga na siebie ciosy wrogów.", "brief": "Ma więcej many, a trzy silniejsze przywołańce walczą razem.", "kind": "arcana", "params": { "mana": 0.4, "regen": 0.05, "summonHp": 0.3, "summonPower": 0.3, "summons": 3, "summonLife": 0.75, "lure": true } },
        "skills": ["oak-awakening", "bison-call"]
@@ -1240,7 +1242,7 @@ index d0a122e17..360a57506 100644
      {
        "id": "frost-god",
        "classId": "mage",
-@@ -810,13 +817,13 @@
+@@ -810,29 +817,29 @@
        "nameFemale": "Lodowa Bogini",
        "description": "Wieczna zima idzie za nim krok w krok. Gdzie stanie, tam zamarza oddech wrogów.",
        "strong": "Osłabia wszystkich wrogów i zamraża najsilniejszych.",
@@ -1257,9 +1259,13 @@ index d0a122e17..360a57506 100644
      {
        "id": "elder-druid",
        "towerSummonRoot": 2,
-@@ -827,12 +834,12 @@
+       "classId": "mage",
+       "from": "archdruid",
+       "name": "Pradruid",
+       "nameFemale": "Pradruidka",
        "description": "Najstarszy z druidów. Na jego wezwanie z ziemi wstają dęby, a zwierzęta puszczy stają przy nim do walki.",
-       "perClassLevel": { "hp": 6, "mana": 7 },
+-      "perClassLevel": { "hp": 6, "mana": 7 },
++      "perClassLevel": { "hp": 8, "mana": 7 },
        "strong": "Chroni i leczy drużynę: dęby i stado ściągają na siebie ciosy.",
        "weak": "Bez przywołańców bije słabiej.",
        "growth": { "intellect": 5, "wisdom": 3 },
@@ -1490,7 +1496,7 @@ index d0a122e17..360a57506 100644
      },
      {
        "id": "winter-incarnate",
-@@ -1033,14 +1042,15 @@
+@@ -1033,31 +1042,32 @@
        "from": "frost-god",
        "name": "Wcielenie Zimy",
        "description": "Sama zima w ludzkiej postaci. Gdzie przejdzie, tam zamarza wszystko, co żyje.",
@@ -1509,9 +1515,13 @@ index d0a122e17..360a57506 100644
      {
        "id": "wilds-father",
        "towerSummonRoot": 0.37,
-@@ -1051,13 +1061,13 @@
+       "classId": "mage",
+       "from": "elder-druid",
+       "name": "Ojciec Puszczy",
+       "nameFemale": "Matka Puszczy",
        "description": "Puszcza słucha tego głosu od zawsze. Na jedno słowo z ziemi wstają dęby, a stado rusza do walki.",
-       "perClassLevel": { "hp": 7, "mana": 8 },
+-      "perClassLevel": { "hp": 7, "mana": 8 },
++      "perClassLevel": { "hp": 9, "mana": 8 },
        "strong": "Chroni i leczy drużynę, a żubr i łoś ogłuszają wrogów.",
        "weak": "Bez przywołańców bije słabiej.",
        "growth": { "intellect": 6, "wisdom": 3 },
@@ -2052,7 +2062,7 @@ index d0a122e17..360a57506 100644
        "manaShare": 0.125,
        "cooldown": 10,
 -      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.737, 0.875], "power": [1.15, 1.95], "physical": true, "tank": true, "summon": "ent", "summonName": "Ent" }
-+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.737, 0.875], "power": [3.45, 4.45], "physical": true, "tank": true, "summon": "ent", "summonName": "Ent" }
++      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.737, 0.875], "power": [2.45, 4.15], "physical": true, "tank": true, "summon": "ent", "summonName": "Ent" }
      },
      {
        "id": "bear-summon",
@@ -2065,7 +2075,7 @@ index d0a122e17..360a57506 100644
        "manaShare": 0.125,
        "cooldown": 10,
 -      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.2133, 0.3026], "power": [2.15, 3.4], "physical": true, "summon": "bear", "summonName": "Niedźwiedź" }
-+      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.2133, 0.3026], "power": [3.05, 4.8], "physical": true, "summon": "bear", "summonName": "Niedźwiedź" }
++      "params": { "hpFrom": "mana", "turns": 5, "hp": [0.2133, 0.3026], "power": [3.4, 5.4], "physical": true, "summon": "bear", "summonName": "Niedźwiedź" }
      },
      {
        "id": "great-renewal",
