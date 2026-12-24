@@ -32,7 +32,6 @@ import {
 } from './fortress.js';
 import { acceptChatRules, blockInChat, chatPeople, chatReports, chatSettings, closeChat, deleteChat, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setChatSettings, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
 import { acceptFriend, claimGifts, friendSuggestions, friendsView, inviteFriend, ranking, removeFriend, sendAllGifts, sendGift } from './community.js';
-import { giveFilm } from './films.js';
 import { fridaysReady, pickFridayGoods } from './friday-sale.js';
 import { statsByHandSince } from './stat-points.js';
 import { acceptDuel, challengeFriend, declineDuel, getDuel } from './friend-duels.js';
@@ -850,7 +849,6 @@ export default {
   async fetch(request, env) {
     readFeatures(env);
     const url = new URL(request.url);
-    if (url.pathname.startsWith('/video/')) return giveFilm(request, env);
     // Everything the request does, in its language (i18n.js) and for the
     // iPhone app where it comes from it (platform.js), with the Salon
     // Gier's games as the author left them there (parlour.js).

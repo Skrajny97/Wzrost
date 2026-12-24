@@ -50567,34 +50567,79 @@ button.ranking-guild {
 }
 
 /* The rarity that shines (data/rarities.json, `shine`; dom.js marks whatever
-   takes its colour): a thicker frame with a glow round it, and a name that
-   glows, so a divine thing is never taken for a legendary one (a player,
-   24.12.2026: „za łatwo jest je pomylić z legendarnymi”). Still, drawn once:
-   nothing here moves. */
+   takes its colour), so a divine thing is never taken for a legendary one (a
+   player, 24.12.2026: „za łatwo jest je pomylić z legendarnymi”): white, its
+   frame and its name in the colours of an opal (the author's 3446 B), with a
+   soft light round it. Drawn once: nothing here moves. The pictures of the
+   divine things are painted the same way by tools/opal.py. */
 :root {
-  --shine: rgba(255, 238, 190, 0.7);
-  --shine-inner: rgba(255, 255, 255, 0.28);
+  --shine-frame: conic-gradient(from 200deg, #7fefff, #ffffff 18%, #ff9ff0 38%, #ffffff 52%, #ffdf7a 70%, #ffffff 84%, #7fefff);
+  --shine-words: linear-gradient(100deg, #ffffff, #9ff1ff 34%, #ffb5f4 66%, #ffe69a);
+  --shine-light: rgba(190, 225, 255, 0.55);
 }
 
-[data-shine]:is(.slot, .item-art, .salvage-last-art, .core-socket, .ex-find, .wq-find, .chat-good, .chamber-hour) {
-  border-width: 2px;
-  box-shadow:
-    0 0 9px 1px var(--shine),
-    inset 0 0 9px var(--shine-inner);
+[data-shine]:is(.slot:not(.slot--fits), .item-art, .salvage-last-art, .ex-find, .wq-find),
+.bag--pack .bag-grid .slot[data-shine]:not(.slot--empty, .slot--core) {
+  border: 2px solid transparent;
+  background:
+    radial-gradient(circle at 50% 55%, rgba(220, 235, 255, 0.26), transparent 70%) padding-box,
+    linear-gradient(#10140e, #0d110b) padding-box,
+    var(--shine-frame) border-box;
+  box-shadow: 0 0 9px 1px var(--shine-light);
 }
 
-[data-shine]:is(
-  .item-title,
-  .item-name,
-  .rarity-option,
-  .hunt-yield-material,
-  .settlement-change-rarity,
-  .cards-rarity,
-  .guild-chest-item,
-  .gate-item,
-  .guild-stash-move-item,
-  .core-synthesis-rarity
-),
-[data-shine] :is(.chat-good-name, .trade-stack-name, .chamber-hour-name, .chamber-name, .ex-line-name, .mk-row-words strong, .mk-worn strong) {
-  text-shadow: 0 0 9px var(--shine);
+[data-shine]:is(.chat-good, .chamber-hour) {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--bg-deep), var(--bg-deep)) padding-box,
+    var(--shine-frame) border-box;
+  box-shadow: 0 0 6px var(--shine-light);
+}
+
+/* The letters in the opal's colours, where the browser can fill them so; else
+   they are plainly white. */
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  [data-shine]:is(
+    .item-title,
+    .item-name,
+    .item-gem-value,
+    .settlement-change-rarity,
+    .cards-rarity,
+    .chamber-name,
+    .gate-item,
+    .guild-stash-move-item,
+    .trade-stack-name
+  ),
+  [data-shine] :is(.chat-good-name, .chamber-hour-name, .ex-line-name, .core-synthesis-rarity-name, .mk-row-words strong, .mk-worn strong),
+  .hunt-yield-material[data-shine] > span {
+    background: var(--shine-words);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* The buttons of a rarity keep their own ground under the letters. */
+  .rarity-option[data-shine] {
+    background-color: transparent;
+    background-image: var(--shine-words), linear-gradient(var(--bg-deep), var(--bg-deep));
+    -webkit-background-clip: text, border-box;
+    background-clip: text, border-box;
+    color: transparent;
+  }
+
+  .rarity-option[data-shine][aria-pressed='true'] {
+    border-color: transparent;
+    background-image: var(--shine-words), linear-gradient(#262927, #262927), var(--shine-frame);
+    background-origin: padding-box, padding-box, border-box;
+    -webkit-background-clip: text, padding-box, border-box;
+    background-clip: text, padding-box, border-box;
+  }
+}
+
+/* Where the phone's own colours take over, the letters keep them. */
+@media (forced-colors: active) {
+  [data-shine],
+  [data-shine] * {
+    color: CanvasText;
+  }
 }

@@ -89,7 +89,7 @@ export function loadContent() {
   contentRequest ??= request('GET', contentPath()).then(
     (content) => {
       if (asked === language()) state.content = content;
-      shineOn(content.rarities.find((rarity) => rarity.shine)?.color);
+      shineOn(content.rarities?.find((rarity) => rarity.shine)?.color);
       return content;
     },
     (error) => {

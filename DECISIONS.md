@@ -22440,3 +22440,19 @@ Gracz zauważył, że w wyprawie z Przymierzem zad wierzchowca z przodu zakrywa 
 6. **Brakujący szczegół.** Pieszy obok jeźdźca ma dalej 0,7 jego skali (659 B), więc jego piksele nie są równe, tak jak dotąd.
 7. **Sprawdzone** w Chromium, w WebKicie (silnik Safari) i w Firefoksie: u jeźdźców, wierzchowców, pieszych, chowańców i na drodze nie ma ani jednego nierównego piksela. Warstw jest tyle co przedtem, a pikseli w nich o 10–40% mniej (trzech jeźdźców: 3,9 → 2,3 mln); czas procesora się nie zmienił. Prawdziwego iPhone’a nikt jeszcze nie sprawdził.
 8. **Testy:** `test/far-view.test.js`, `test/walk-line.test.js` (każda dwójka i trójka wierzchowców na telefonach i na komputerze), `test/far-scene-page.test.js`.
+
+## Boska rzadkość w kolorze opalu (3446-B, 24.12.2026, od 0.8.72)
+
+Gracz: boskie przedmioty „za łatwo jest pomylić z legendarnymi”. Autor: „Trzeba zmienić kolor boskiej rzadkości na jakiś inny bardzo wyróżniający się”. Z czterech wariantów (biały z poświatą, biały mieniący się jak opal, turkusowy, różowy) przyjął opal, a potem dodał: „trzeba będzie wtedy też materiały i wszystko co boskie przerobić w kolor opalu”.
+
+1. **Kolor** jest w `data/rarities.json` (`color`, `#fffdfa`), a pole `shine` mówi, która rzadkość się mieni; najwyżej jedna. Wszędzie, gdzie gra bierze kolor z danych, zmienia się on sam.
+2. **Ramka i nazwa.** Co dostaje kolor tej rzadkości, `src/client/dom.js` oznacza `data-shine`, a `styles.css` („The rarity that shines”) daje temu grubszą ramkę w kolorach opalu, delikatną poświatę i mieniącą się nazwę. Nic się tam nie rusza, więc telefon rysuje to raz.
+3. **Obrazki** boskiego materiału, Gwiezdnego odprysku, Diamentu i ramki boskiej karty zostają rysunkami z PixelLab, zmieniają się tylko ich kolory (`tools/opal.py`; złote wersje leżą w `art/references/divine-gold`).
+4. **Bez zmian** zostają sakrum i umiejętności świetliste: ich jasne złoto oznacza światło, a nie rzadkość. Kamień Peruna i Kamień Wyraju mają własne kolory.
+5. **Test:** `test/shine.test.js`.
+
+## Drobne rzeczy w 0.8.72 (24.12.2026)
+
+1. **Porównanie przedmiotów** („Po założeniu”) miało wiersz „plain” zamiast „Zwykłe ciosy”. Teraz test pilnuje, żeby każda porównywana wartość miała nazwę (`test/item-change-names.test.js`).
+2. **Serwer wersji testowej** stoi w Mediolanie, przy swojej bazie. Baza gry jest w Sztokholmie i tam stoi serwer gry.
+3. **Film Wigilii na iPhonie.** Serwer plików oddaje film tylko w całości, a Safari najpierw prosi o kawałek. Sprawdzone na symulatorach (iOS 18.6 i 26.5): film z gry i tak się odtwarza, więc nic nie trzeba zmieniać.

@@ -5,5 +5,5 @@
   { "id": "epic", "name": "epicki", "forms": { "m": "epicki", "f": "epicka", "n": "epickie", "pl": "epickie" }, "affixes": 3, "color": "#a87fd6", "dropWeight": 20, "budget": 2.1, "sell": 8, "materialChance": 0.1, "craftMinutes": 20 },
   { "id": "legendary", "name": "legendarny", "forms": { "m": "legendarny", "f": "legendarna", "n": "legendarne", "pl": "legendarne" }, "affixes": 4, "color": "#e0a03c", "dropWeight": 4.5, "budget": 2.6, "sell": 16, "materialChance": 0.07, "craftMinutes": 30 },
   { "id": "mythic", "name": "mityczny", "forms": { "m": "mityczny", "f": "mityczna", "n": "mityczne", "pl": "mityczne" }, "affixes": 5, "color": "#d64561", "dropWeight": 0.75, "budget": 3.2, "sell": 32, "materialChance": 0.05, "craftMinutes": 45 },
-  { "id": "divine", "name": "boski", "forms": { "m": "boski", "f": "boska", "n": "boskie", "pl": "boskie" }, "affixes": 6, "color": "#ffffff", "shine": true, "dropWeight": 0.15, "budget": 4.0, "sell": 64, "materialChance": 0.03, "craftMinutes": 60 }
+  { "id": "divine", "name": "boski", "forms": { "m": "boski", "f": "boska", "n": "boskie", "pl": "boskie" }, "affixes": 6, "color": "#fffdfa", "shine": true, "dropWeight": 0.15, "budget": 4.0, "sell": 64, "materialChance": 0.03, "craftMinutes": 60 }
 ]

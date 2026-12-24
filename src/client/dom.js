@@ -22,6 +22,10 @@ export function h(tag, props, ...children) {
 let shining = null;
 export const shineOn = (color) => (shining = color ?? null);
 
+// The colours of the sparks that fly from a thing of a rarity: an opal's from
+// the one that shines (--shine-frame in styles.css).
+export const sparkColors = (color) => (shining && color === shining ? ['#ffffff', '#7fefff', '#ff9ff0', '#ffdf7a'] : [color]);
+
 function setProps(element, props) {
   for (const [key, value] of Object.entries(props ?? {})) {
     if (value === undefined || value === null) continue;

@@ -16,9 +16,7 @@
   ],
   "assets": {
     "directory": "./src/client",
-    "binding": "ASSETS",
-    // The films too: an iPhone plays them only in parts (src/server/films.js).
-    "run_worker_first": ["/api/*", "/video/*"]
+    "run_worker_first": ["/api/*"]
   },
   "d1_databases": [
     {
