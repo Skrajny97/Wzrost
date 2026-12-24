@@ -1,0 +1,14 @@
+{
+  "id": "simargl-pup-walk",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "a small winged puppy, a young Simargl, the winged guardian dog of the sacred tree in old Slavic myths, a tiny loyal companion: a sturdy playful puppy with soft cream white fur, a slate blue back, slate blue floppy ears and a short curled slate blue tail, big gentle paws, a round snout with a dark nose, one calm bright amber eye, a friendly closed mouth, two small downy wings folded on its back with turquoise tipped feathers, a brown leather collar with a tiny brass lantern hanging under the chin and glowing warm yellow, three small plain turquoise glowing marks on its flank made of dots and short curved lines, seen from the side in profile facing right, walking mid-stride on all four legs, friendly and watchful, not menacing, the creature alone, no ground, no background, the whole creature inside the image, isolated on a plain background, forest fantasy",
+  "style": "art/references/pets/mossling-hop-48.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.02388385764694214
+  },
+  "images": 1
+}
