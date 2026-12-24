@@ -30,7 +30,7 @@ import {
   startTraining,
   wearGearSet,
 } from './fortress.js';
-import { acceptChatRules, blockInChat, chatPeople, chatReports, chatSettings, closeChat, deleteChat, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setChatSettings, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
+import { acceptChatRules, blockInChat, chatPeople, chatReports, chatSettings, closeChat, deleteChat, editNotice, latestChat, markChatSeen, moderateChat, pinChat, readChat, reportChat, sendChat, setChatSettings, setModerator, translateChat, unblockInChat, unmuteInChat, unpinChat } from './chat.js';
 import { acceptFriend, claimGifts, friendSuggestions, friendsView, inviteFriend, ranking, removeFriend, sendAllGifts, sendGift } from './community.js';
 import { fridaysReady, pickFridayGoods } from './friday-sale.js';
 import { statsByHandSince } from './stat-points.js';
@@ -791,8 +791,10 @@ const routes = [
   ['POST', '/api/chat/report', reportChat],
   ['POST', '/api/chat/block', blockInChat],
   ['POST', '/api/chat/unblock', unblockInChat],
-  // One's own message taken down (1.12.2026).
+  // One's own message taken down (1.12.2026), and one's own announcement on
+  // the guild's board changed (24.12.2026).
   ['POST', '/api/chat/delete', deleteChat],
+  ['POST', '/api/chat/edit', editNotice],
   // The pinned message over the Gildia tab (1.12.2026).
   ['POST', '/api/chat/pin', pinChat],
   ['POST', '/api/chat/unpin', unpinChat],

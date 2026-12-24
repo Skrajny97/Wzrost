@@ -80,6 +80,39 @@ describe('links in a guild\'s chat', () => {
     assert.equal(plain.data.message.links, undefined);
   });
 
+  test('an announcement is changed by the one who wrote it, while it leads the guild and nobody reported it (24.12.2026)', async () => {
+    const posted = (await send('zastepca', 'Zbiurka o ósmej.', 'notice')).data.message;
+    const newer = (await send('mistrz', 'Bestia czeka.', 'notice')).data.message;
+    const change = (login, text, messageId = posted.id) => as(login, 'POST', '/api/chat/edit', { messageId, text });
+    const board = async () => (await read('druh', 'notice')).messages;
+    const before = await board();
+    assert.equal(before[0].editedAt, undefined);
+    const text = 'Zbiórka o ósmej:\n\n[mapa](https://example.com/mapa)';
+    const changed = await change('zastepca', `${text}  `);
+    assert.equal(changed.status, 200, JSON.stringify(changed.data));
+    // In its place on the board, with its own time and links.
+    const after = await board();
+    assert.deepEqual(after.map((one) => one.id), [posted.id, newer.id]);
+    assert.deepEqual([after[0].text, after[0].createdAt, after[0].links, after[0].editedAt], [text, before[0].createdAt, true, changed.data.editedAt]);
+    assert.deepEqual(after[1], before[1]);
+    // Only its writer, only while it leads, only an announcement, by a new one's rules.
+    assert.equal((await change('mistrz', 'Moje')).data.error.code, 'not_own');
+    assert.equal((await change('druh', 'Moje')).data.error.code, 'no_lead');
+    assert.equal((await change('zastepca', ' \n ')).data.error.code, 'empty');
+    assert.equal((await change('zastepca', 'a'.repeat(5001))).data.error.code, 'too_long');
+    const said = (await send('zastepca', 'Hej')).data.message;
+    assert.equal((await change('zastepca', 'Hej!', said.id)).data.error.code, 'no_message');
+    assert.equal((await change('zastepca', 'Hej!', 999999)).data.error.code, 'no_message');
+    // One reported stays as it was until the moderation decides.
+    await as('druh', 'POST', '/api/chat/report', { messageId: posted.id });
+    assert.equal((await change('zastepca', 'Nic takiego')).data.error.code, 'reported');
+    assert.equal((await board())[0].text, text);
+    await (await db()).prepare('UPDATE chat_reports SET closed_at = 1').run();
+    assert.equal((await change('zastepca', 'Zbiórka o dziewiątej.')).status, 200);
+    await as('mistrz', 'POST', '/api/guild/role', { characterId: await idOf('Zastępca'), role: 'member' });
+    assert.equal((await change('zastepca', 'Już nie')).data.error.code, 'no_lead');
+  });
+
   test('a member hears who adds links, and the leader writes none in the Globalny', async () => {
     const member = await send('druh', 'Patrzcie: https://example.com');
     assert.equal(member.status, 400);

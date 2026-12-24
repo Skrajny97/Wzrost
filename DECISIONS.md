@@ -22623,6 +22623,15 @@ Autor: „Trzeba dodać więcej nagród po uzbieraniu jakiejś ilości wielkich 
    - **Niedźwiedź Przewodnik** (`bear`): idzie jak Turoń i Bies, z jednego rysunku (`tools/walk-rig.py`, plan `BEAR`). Krok trwa 1,2 s, a raz w pętli niedźwiedź pochyla nos do drogi. Nic nie lata wokół niego, bo to miejsce aury (autor, 24.12.2026: „te kryształki co za nim latają będą kolidować z aurą, więc trzeba je wywalić”). Światło mają tylko latarnie przy siodle i znak na łopatce, który nigdy się nie wygina. Do pobrania 132 kB. Wszyscy jeźdźcy pasują bez zmian.
 9. **Testy:** `test/guild-map-api.test.js` (3., 5., 10., 15., 25., 50., 55. i 100. skrzynia, kilka stuknięć naraz, dwie skrzynie naraz, brak miejsca w plecaku, ozdoba dodana później), `test/guild-map-page.test.js` i `test/gate-chest.test.js`.
 
+## Gildia: poprawianie ogłoszenia (24.12.2026, od 0.8.75)
+
+Pomysł gracza przysłany przez autora 24.12.2026: „Żeby można było edytować notkę gildii. Bo można tylko usunąć i dać nową”.
+
+1. **Kto.** Ogłoszenie zmienia ten, kto je napisał, dopóki jest liderem albo zastępcą. Cudzego nie zmieni nikt, bo stoi pod nim cudze imię. Zasady treści są te same co przy nowym (długość, linki, słowa zakryte gwiazdkami, wyciszenie).
+2. **Co się dzieje.** Ogłoszenie zostaje na swoim miejscu i ze swoją godziną, a obok widać „zmienione 21:11” (`chat_messages.edited_at`, migracja 0331). Kropka przy zakładce nie zapala się drugi raz: żeby wszyscy zajrzeli, pisze się nowe.
+3. **Moderacja.** Zgłoszonego ogłoszenia nie da się zmienić, dopóki moderacja nie zdecyduje, więc czyta ona dokładnie to, co zgłoszono. Usunąć je nadal można.
+4. **Ekran.** „Edytuj” stoi obok „Usuń”, a pole do pisania otwiera się w miejscu treści, także przy wcześniejszych ogłoszeniach. Test w `test/chat-guild-links.test.js`.
+
 ## Najazdy (22–24.12.2026, od 0.8.74, flaga INVASIONS)
 
 Autor (22.12.2026): „ktoś komuś zaburza wyprawę i musi z nim stoczyć walkę, ale to daje super nagrody, jeśli się wygra z Najeźdźcą”. Autor przyjął ekrany (3448–3451) i rysunki nagród (3452–3454) 24.12.2026. Flaga jest włączona od 0.8.74, w grze i na wersji testowej. Liczby i teksty są w `data/invasions.json`, zasady w `src/engine/invasions.js`, serwer w `src/server/invasions.js`, ekrany w `src/client/invasions.js`.

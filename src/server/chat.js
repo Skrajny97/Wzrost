@@ -403,6 +403,8 @@ const playerMessageView = (row, userId, env, readerId) => ({
   classId: row.class_id,
   text: row.text,
   createdAt: row.created_at,
+  // An announcement changed since (editNotice).
+  ...(row.edited_at && { editedAt: row.edited_at }),
   own: row.user_id === userId,
   role: chatRole(env, row),
   // Its addresses shown as links (#360).
@@ -603,7 +605,7 @@ export async function readChat(context) {
   const [messages, hidden, blocked, reports, conversations, pin] = await db.batch([
     db
       .prepare(
-        `SELECT m.id, m.channel, m.user_id, m.character_id, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.system, m.chronicle, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language, u.account_name,
+        `SELECT m.id, m.channel, m.user_id, m.character_id, m.name, COALESCE(c.level, m.level) AS level, m.class_id, m.text, m.items, m.stacks, m.created_at, m.edited_at, m.system, m.chronicle, u.login, u.google_sub, u.chat_moderator, u.language AS writer_language, u.account_name,
                 c.cosmetics, ${guildTagSql('m.character_id')} AS guild_tag, ${mentionsSql('m.id')} AS mentions
          FROM chat_messages m JOIN users u ON u.id = m.user_id LEFT JOIN characters c ON c.id = m.character_id
          WHERE ${where} AND m.id > ? AND m.hidden_at IS NULL AND (m.system = 1 OR m.user_id NOT IN (SELECT blocked_id FROM chat_blocks WHERE user_id = ?))${draws.sql}
@@ -1136,6 +1138,43 @@ export async function deleteChat(context) {
     db.prepare('DELETE FROM chat_pins WHERE message_id = ?').bind(message.id),
   ]);
   return json({ deleted: message.id });
+}
+
+// POST /api/chat/edit {messageId, text}: an announcement on the guild's
+// board changed by the one who wrote it (a player, 24.12.2026: „Żeby można
+// było edytować notkę gildii. Bo można tylko usunąć i dać nową”), while it
+// leads the guild, by the same rules as a new one. It keeps its place on the
+// board and its time, says when it was changed (`editedAt`) and lights no
+// dot anew; a translation of the old words goes. Not one somebody reported
+// and the moderation has not decided on: it reads the words reported.
+export async function editNotice(context) {
+  const { session, account, db, read } = await requireChatter(context, (id) => groupsAsked(context.env.DB, id));
+  const groups = await groupsFrom(db, read);
+  // As a new one (sendChat).
+  const body = await readJson(context.request, content().chat.rules.linkMaxLength * 6 + 1024);
+  const board = guildChannelFor(groups, NOTICE, true);
+  const { now } = context;
+  if (!account.chat_rules_at) throw new ApiError(403, 'rules', 'Najpierw zaakceptuj zasady czatu.');
+  if (account.chat_muted_until > now) throw new ApiError(403, 'muted', mutedText(account.chat_muted_until));
+  const text = cleanText(body.text, { admin: isAuthor(context.env, session.user), links: true, guild: true, notice: true });
+  const id = Number.isInteger(body.messageId) ? body.messageId : 0;
+  const [changed, , found] = await db.batch([
+    db
+      .prepare(
+        `UPDATE chat_messages SET text = ?, edited_at = ? WHERE id = ? AND channel = ? AND user_id = ? AND system = 0 AND hidden_at IS NULL
+           AND NOT EXISTS (SELECT 1 FROM chat_reports WHERE message_id = ? AND closed_at IS NULL)`,
+      )
+      .bind(text, now, id, board, session.userId, id),
+    db.prepare('DELETE FROM chat_translations WHERE message_id = ? AND EXISTS (SELECT 1 FROM chat_messages WHERE id = ? AND edited_at = ?)').bind(id, id, now),
+    db.prepare('SELECT user_id FROM chat_messages WHERE id = ? AND channel = ? AND system = 0 AND hidden_at IS NULL').bind(id, board),
+  ]);
+  if (changed.meta.changes !== 1) {
+    const notice = found.results[0];
+    if (!notice) throw new ApiError(404, 'no_message', 'Tego ogłoszenia już nie ma.');
+    if (notice.user_id !== session.userId) throw new ApiError(403, 'not_own', 'Zmienić możesz tylko własne ogłoszenie.');
+    throw new ApiError(409, 'reported', 'Tego ogłoszenia nie można teraz zmienić, bo sprawdza je moderacja.');
+  }
+  return json({ edited: id, text, editedAt: now });
 }
 
 const pinRefused = () => new ApiError(403, 'no_lead', 'Przypinać i odpinać wiadomości mogą lider i zastępcy.');
