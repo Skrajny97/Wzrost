@@ -1,0 +1,14 @@
+{
+  "id": "aura-rift-shards",
+  "tool": "pixellab generate-image-v2",
+  "description": "a sprite sheet of nine small separate floating crystal shards from another world, arranged in a grid of three rows and three columns with wide empty gaps between them, every shard a different sharp shape: some long and thin like needles, some short and wide like broken glass, some tilted to the left, some tilted to the right, each about sixteen pixels tall, glowing bright turquoise in the middle with deep violet edges and one white highlight, dark violet outline, each shard alone and complete, nothing else, no text, no background",
+  "style": "art/references/items/rift-shard.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08035692744784885
+  },
+  "images": 4
+}
