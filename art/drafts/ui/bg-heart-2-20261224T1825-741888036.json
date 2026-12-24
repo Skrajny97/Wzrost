@@ -1,0 +1,19 @@
+{
+  "id": "bg-heart-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "a background for a hero who will stand in the middle: the gigantic closed doors of the Heart of the forest at night seen from close by, so big that they fill the whole picture from the left edge to the right edge and reach above its top, two door leaves of old black oak planks bound with dark iron, parted by a narrow crack exactly in the middle from the top edge down to the ground, brilliant golden light bursts through the crack along its whole height and brightest at the top, and fans out in wide soft golden beams to the left and to the right over the planks, the mist and the forest floor, big short curved carved marks and dots glowing turquoise on the outer part of each door leaf near the left and the right edge, thick mossy roots of ancient trees climbing over the outer edges, low golden mist over calm dark ground at the bottom with nothing on it, mysterious and majestic, no people, no animals, no letters, no wheels, no crosses, tall vertical scene, pixel art scene background",
+  "style": "src/client/art/cosmetics/bg-expedition.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/ui/heart-look.png",
+      "usage": "only the look of the doors, the roots and the golden light; here the doors are seen from much closer, three times bigger, and the light spreads to both sides"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08
+  },
+  "images": 4
+}
