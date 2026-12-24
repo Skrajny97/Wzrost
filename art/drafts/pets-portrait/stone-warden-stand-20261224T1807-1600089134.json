@@ -1,0 +1,14 @@
+{
+  "id": "stone-warden-stand",
+  "tool": "pixellab create-image-pro-flash",
+  "description": "the same small living stone idol as in the reference style, standing still on guard: a short stout figure of pale warm grey limestone under one wide round stone hat covered with green moss, a carved bearded face turned to the viewer and another face in profile looking to the right, glowing turquoise eyes, moss on the shoulders, thick stone arms folded on the chest, small carved turquoise dots on the belt, two short thick stone legs with blunt feet standing side by side, clean dark outline, seen from the side facing right, no ground, no background, the whole creature inside the image, forest fantasy",
+  "style": "art/references/pets/portrait/stone-warden-rough.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.023538300844192506
+  },
+  "images": 1
+}
