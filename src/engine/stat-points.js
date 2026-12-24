@@ -11,7 +11,7 @@ import { classSpans, evolutionOf, levelsIn } from './evolutions.js';
 import { gearKey, pointSpreadOf, statAsOf, summonsFromMana } from './gear.js';
 import { weaponStatsOf } from './side-stats.js';
 import { statGivesOf } from './stat-gives.js';
-import { ownStatsOf, pointSources, spentPoints } from './stats.js';
+import { autoDistribute, ownStatsOf, pointSources, spentPoints } from './stats.js';
 
 /** @typedef {Record<string, any>} Content The game's data, as content.js builds it. */
 /** @typedef {Record<string, any>} Character A character as the engine gets it (classId, level, classLevel, points…). */
@@ -51,9 +51,10 @@ export function pointsMissing(character, content) {
 // Whether the points of a character lie as „Rozdaj według klasy” put them
 // before 23.12.2026, where what it suggests changed (`before.spread`): in the
 // parts of its class's old suggestion or of a form's of its line, but for
-// what rounding level after level may move. Where the game gives the points
-// out by itself, they go out anew by the suggestion of today
-// (engineCharacter in the server); a player's own spread is never touched.
+// what rounding level after level may move. Such points go out anew by the
+// suggestion of today (engineCharacter in the server), also those a player
+// gave by hand before the change: who took the game's word for it takes the
+// new one too. A player's own spread is never touched.
 /**
  * @param {Character} character
  * @param {Content} content
@@ -73,6 +74,15 @@ export function spreadBefore(character, content) {
   for (let form = evolutionOf(character, content); form; form = form.from ? content.evolutionsById[form.from] : null) if (lies(known[form.id])) return true;
   return lies(known[character.classId]);
 }
+
+// As many points as the character has given, by the suggestion of today; the
+// free ones stay free.
+/**
+ * @param {Character} character
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export const bySuggestion = (character, content) => autoDistribute({ ...character, points: {} }, content, undefined, spentPoints(character));
 
 // What a stat gives this character, in one sentence for the sliders and the
 // stats screen: the stat its weapon hits with (`main`, and `mainQuick` where

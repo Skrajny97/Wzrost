@@ -422,7 +422,9 @@ export function mountStats(container) {
     // What the green mark by some of them means: a player took it for a list of
     // the useful ones (23.12.2026). The simplified mode gives the points itself.
     const legend = !simpleMode() && given.some((one) => one.share > 0) && h('p', { class: 'points-side points-side--mark' }, h('i', { class: 'points-mark', 'aria-hidden': 'true' }), h('span', { text: t('Tu gra sugeruje dać wolne punkty. Pozostałe statystyki Twojej klasy też są przydatne.') }));
-    return [legend, ...rows(given.filter((one) => one.own)), others.length > 0 && h('p', { class: 'points-side', text: t('To nie są statystyki Twojej klasy, więc dają tylko mały dodatek.') }), ...rows(others)];
+    // The points moved from the game's former advice to today's (stat-points.js in the server).
+    const moved = character.giving.moved && h('p', { class: 'points-side', text: t('Rada gry dla Twojej klasy się zmieniła, więc Twoje punkty są teraz rozdane według nowej. Jeśli wolisz inaczej, wyzeruj je za darmo i rozdaj po swojemu.') });
+    return [moved, legend, ...rows(given.filter((one) => one.own)), others.length > 0 && h('p', { class: 'points-side', text: t('To nie są statystyki Twojej klasy, więc dają tylko mały dodatek.') }), ...rows(others)];
   }
 
   // „Rozdawaj punkty automatycznie” (3331): the points of every new level go

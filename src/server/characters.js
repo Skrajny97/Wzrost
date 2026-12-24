@@ -75,6 +75,7 @@ import {
   pointsMissing,
   pointSpreadOf,
   pointValues,
+  bySuggestion,
   spreadBefore,
   statSentence,
   gainedTimePoints,
@@ -1449,7 +1450,7 @@ export function coreOf(row) {
 export const lookOfRow = (row) => wornLook(JSON.parse(row.cosmetics ?? '{}'), { classId: row.class_id, evolution: row.evolution ?? null }, content());
 
 export function engineCharacter(row) {
-  const { points, more, byClass } = pointsOf(row);
+  const { points, more, byClass, advised } = pointsOf(row);
   const { outfit, form } = row.cosmetics ? lookOfRow(row) : { outfit: null, form: null };
   // The Rdzeń's Artefakty and its gem work in the character's fights and
   // stats (core.js in the engine), where the Labirynt is on.
@@ -1495,9 +1496,17 @@ export function engineCharacter(row) {
   // A character that has not given its points anew yet counts with all of
   // them spread by its class (stat-points.js).
   if (byClass) character.bonusPoints += pointsMissing(character, content());
-  // Where the game gives the points out by itself and what it suggests has
-  // changed since, all of them go out anew by the suggestion of today.
-  if ((simple || character.autoPoints) && spreadBefore(character, content())) character.points = {};
+  // Points that lie as the game suggested before it changed its mind go out
+  // anew by the suggestion of today: all of them where the game gives them
+  // out by itself, and as many as were given where the player does, once
+  // (`advised`: given since then), and the Statystyki say so (`movedPoints`).
+  if (spreadBefore(character, content())) {
+    if (simple || character.autoPoints) character.points = {};
+    else if (!advised) {
+      character.points = bySuggestion(character, content());
+      character.movedPoints = true;
+    }
+  }
   if ((simple || character.autoPoints || byClass) && freePoints(character, content()) > 0) character.points = autoDistribute(character, content());
   return character;
 }
@@ -2201,6 +2210,8 @@ function givingView(player, character, sources, now) {
   return {
     each: pointSources({ level: 2, classLevel: 1 }, game).character,
     auto: autoPointsOn(row),
+    // Given out by the new suggestion of the game in place of the old one.
+    moved: character.movedPoints === true,
     stats: order.map((id) => ({
       id,
       accusative: game.statsById[id].accusative,
