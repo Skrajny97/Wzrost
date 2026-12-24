@@ -203,9 +203,23 @@ export function gateStrength(measured, before, content) {
   return Math.min(1, strength) + above * Math.max(0, strength - 1);
 }
 
+// How many times as long a bar is for `counted` members, as their attacks
+// hit harder than plain ones: by the classes of the day and, where two or
+// more are counted, by the podcięcia (strikeHpGrowth). A podcięcie
+// strengthens only the Cios of another player's member (strikePower), so a
+// member counted alone never has one: with the podcięcia's part its bar took
+// 2.8 to 3.7 of its own plain attacks, of the three it has in a day, and the
+// boss stood after all of them (the review of 0.8.66).
+/**
+ * @param {number} counted
+ * @param {Content} content
+ * @returns {number}
+ */
+export const gateHpGrowth = (counted, content) => strikeHpGrowth(content, { alone: counted < 2 });
+
 // The bar of the boss of `stage` for the members counted (`strengths`,
 // gateStrength) at the guild's `level`: the stage's attacks of each, times
-// strikeHpGrowth, as the classes of the day and the podcięcia hit harder.
+// gateHpGrowth, as the classes of the day and the podcięcia hit harder.
 /**
  * @param {{ stage: number, level: number, strengths: number[] }} boss
  * @param {Content} content
@@ -213,7 +227,7 @@ export function gateStrength(measured, before, content) {
  */
 export function gateMaxHp({ stage, level, strengths }, content) {
   const sum = strengths.reduce((total, one) => total + one, 0);
-  return Math.max(1, Math.round(gateTuning(stage, content).attacks * sum * gateTypical(level, content) * strikeHpGrowth(content)));
+  return Math.max(1, Math.round(gateTuning(stage, content).attacks * sum * gateTypical(level, content) * gateHpGrowth(strengths.length, content)));
 }
 
 // Where each boss of the week stands on the day `day` (0 Monday to 6

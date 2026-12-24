@@ -13,7 +13,8 @@
 // 0.92, 1.40 and 2.31 of the usual of their level, the strongest third with
 // 55% of a guild's strength), the classes in turn. The bar is taken from the
 // measures of those in the game in the last activeDays days, as the game
-// takes it (gateStrength); two fights differ by about 6%, a blow p times as
+// takes it (gateStrength, and gateHpGrowth: without the podcięcia's part
+// where one is counted); two fights differ by about 6%, a blow p times as
 // strong takes p^1.1 of the HP. The members come at the hours they come at
 // in the live game (HOURS) and attack at once, three times in nine of ten
 // cases (2.9 attacks on average). The kinds of guild (KINDS): on how many
@@ -100,7 +101,7 @@ function guildOf(size, rng) {
   return Array.from({ length: size }, (_, index) => ({ classId: CLASSES[(index + first) % CLASSES.length], strength: STRENGTH.middle * Math.exp(STRENGTH.spread * normal(rng)) }));
 }
 const noisy = (rng) => Math.exp(NOISE * normal(rng));
-const barOf = (stage, measured, content) => engine.gateTuning(stage, content).attacks * engine.strikeHpGrowth(content) * measured.reduce((sum, [strength, before]) => sum + engine.gateStrength(strength, before, content), 0);
+const barOf = (stage, measured, content) => engine.gateTuning(stage, content).attacks * engine.gateHpGrowth(measured.length, content) * measured.reduce((sum, [strength, before]) => sum + engine.gateStrength(strength, before, content), 0);
 const attacksOf = (rng) => (rng.chance(THREE) ? 3 : rng.int(1, 2));
 const blowOf = (member, at, tactics, rng, content) => member.strength * noisy(rng) * (engine.classOfDay(member.classId, at, content) ? content.guilds.classDay.power ** POWER : 1) * tactics;
 

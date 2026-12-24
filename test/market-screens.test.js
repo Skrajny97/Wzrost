@@ -166,20 +166,25 @@ describe("the Targowisko's screens through the API", () => {
     assert.deepEqual(Object.keys(home).sort(), ['at', 'better', 'bids', 'merchants', 'numbers', 'offers', 'trade', 'waiting']);
   });
 
-  test('buy: how many offers each slot and kind has, and how many are better than what is worn', async () => {
+  // A square counts what its page lists (market-counts.test.js): a place of the
+  // gear what "Dla mnie" opens with (`near`) beside all of the place (`offers`),
+  // a kind of goods its goods on sale (`goods`) beside the offers of them.
+  test('buy: how many offers each slot and kind has, how many of them its page opens with, and how many are better than what is worn', async () => {
     await inBag('Kupiec', piece('ring', 50), 'ring');
     for (const level of [60, 55, 20]) await stands('Zielarka', { kind: 'item', item: piece('ring', level) });
     await stands('Zielarka', { kind: 'item', item: piece('helmet', 10) });
     await stands('Zielarka', { count: 5 });
     const view = await screen('Kupiec', 'buy');
     const slot = (id) => view.slots.find((one) => one.id === id);
-    assert.deepEqual([slot('ring'), slot('head'), slot('weapon')], [{ id: 'ring', base: 'ring', offers: 3, better: 2 }, { id: 'head', base: 'helmet', offers: 1, better: 1 }, { id: 'weapon', base: 'sword', offers: 0, better: 0 }]);
-    assert.deepEqual([view.kinds.find((one) => one.id === 'herb').offers, view.kinds.some((one) => one.id === 'effect-card'), view.better, view.best.length], [1, false, 3, 3]);
-    // All the items and all the auctions; what has one price alone is none.
+    assert.deepEqual([slot('ring'), slot('head'), slot('weapon')], [{ id: 'ring', base: 'ring', offers: 3, near: 2, better: 2 }, { id: 'head', base: 'helmet', offers: 1, near: 1, better: 1 }, { id: 'weapon', base: 'sword', offers: 0, near: 0, better: 0 }]);
+    assert.deepEqual([view.kinds.find((one) => one.id === 'herb'), view.kinds.some((one) => one.id === 'effect-card'), view.better, view.best.length], [{ id: 'herb', offers: 1, goods: 1 }, false, 3, 3]);
+    // All the items and all the auctions; what has one price alone is none. A
+    // second offer of the same herb is no second good.
     await byPiece('Zielarka', 20, 11);
     await stands('Zielarka', { kind: 'item', item: piece('ring', 30), start: 50, buy: 50 });
     const more = await screen('Kupiec', 'buy');
     assert.deepEqual([view.items, view.auctions, more.items, more.auctions], [4, 5, 5, 5]);
+    assert.deepEqual(more.kinds.find((one) => one.id === 'herb'), { id: 'herb', offers: 2, goods: 1 });
   });
 
   test('auctions: items and goods together, the soonest to end first; by kind with its filters; none that has one price, is the character\'s own or its account\'s', async () => {

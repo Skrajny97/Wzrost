@@ -15,6 +15,12 @@
 // while the scene is off the screen or the page hidden, and with the game's
 // animations off everything stands on its first picture. A portrait's pet
 // (cosmetics.js) has a clock of its own, with no animation to keep to.
+//
+// Each time the clock wakes, the phone draws the whole page once more: the
+// styles of all that moves, the paint, the hand-over to the graphics. That
+// costs far more than the pictures themselves, so what else is drawn by a
+// timer (the snow, snowfall.js) goes along with the clock's beats instead of
+// waking the page between them (alongBeats).
 
 import { motionOn } from './motion.js';
 
@@ -69,6 +75,19 @@ export const evenly = (frames, fps) => ({ at: Array.from({ length: frames }, (_,
 
 /** @typedef {{ fill: () => void, copy?: () => boolean, empty: () => void }} Held */
 
+/** @type {Set<(wait: number) => void>} */
+const along = new Set();
+
+/**
+ * What draws itself by a timer of its own is told each time a clock has
+ * changed its pictures, and in how many ms that clock wakes next: drawn then,
+ * it shares the page's frame with them.
+ * @param {(wait: number) => void} follow
+ */
+export function alongBeats(follow) {
+  along.add(follow);
+}
+
 /**
  * @param {HTMLElement} stage the scene
  * @param {HTMLElement} anchor an element of it with a CSS animation at the scene's phase
@@ -110,6 +129,8 @@ export function sceneClock(stage, anchor, phase) {
 
   function empty() {
     for (const one of held) one.empty();
+    // Off the screen with nothing held, the page's hiding is nothing to it.
+    if (!running) unlisten();
   }
 
   /** @param {Part} part @param {number} index */
@@ -130,13 +151,18 @@ export function sceneClock(stage, anchor, phase) {
       let wake = Infinity;
       for (const part of parts) {
         const beat = BEAT * (part.beats ?? 1);
-        const moment = Math.floor((time + EARLY) / beat) * beat + 0.01;
+        const here = Math.floor((time + EARLY) / beat);
+        const moment = here * beat + 0.01;
         const { index, next, over } = pictureAt(part, moment);
         show(part, index);
         if (over) parts.delete(part);
-        else wake = Math.min(wake, Math.ceil((moment + next) / beat - 0.001) * beat);
+        // A picture due a hair after this beat (a trail's band comes at any
+        // moment) waits for the next one: set for this beat again, the timer
+        // woke without a pause until the next beat came.
+        else wake = Math.min(wake, Math.max(here + 1, Math.ceil((moment + next) / beat - 0.001)) * beat);
       }
       wait = wake - time;
+      if (wait < Infinity) for (const follow of along) follow(wait);
     }
     if (wait < Infinity) timer = setTimeout(tick, wait);
   }
@@ -148,21 +174,29 @@ export function sceneClock(stage, anchor, phase) {
   function tell() {
     for (const watcher of watchers) watcher(running && !document.hidden);
   }
+  // The page's hiding matters to a scene only while it is on the screen or
+  // still holds its canvases. One that listened until the page was next
+  // hidden stayed in memory till then, with every scene drawn after it.
   let listening = false;
   function listen() {
     if (listening) return;
     listening = true;
     document.addEventListener('visibilitychange', turned);
   }
+  function unlisten() {
+    if (!listening) return;
+    listening = false;
+    document.removeEventListener('visibilitychange', turned);
+  }
   function turned() {
     if (held.size > 0) settle();
     tell();
-    if (!stage.isConnected) document.removeEventListener('visibilitychange', turned);
   }
 
   if (typeof IntersectionObserver === 'function') {
     new IntersectionObserver((entries) => {
       running = entries[entries.length - 1].isIntersecting;
+      if (running && held.size + watchers.size > 0) listen();
       settle();
       tick();
       tell();
@@ -185,17 +219,19 @@ export function sceneClock(stage, anchor, phase) {
      */
     hold(one) {
       held.add(one);
-      listen();
-      if (running) settle();
-      else if (!document.hidden && one.copy?.()) {
+      if (running) {
+        listen();
+        settle();
+      } else if (!document.hidden && one.copy?.()) {
+        listen();
         clearTimeout(leaving);
         leaving = setTimeout(empty, KEPT);
       }
     },
     /** @param {(running: boolean) => void} watcher */
     watch(watcher) {
-      listen();
       watchers.add(watcher);
+      if (running) listen();
       watcher(running && !document.hidden);
     },
     /** A part gone from the scene. @param {Part} part */

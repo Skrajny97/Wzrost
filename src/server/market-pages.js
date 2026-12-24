@@ -4,8 +4,9 @@
 // only with what it shows, a page at a time:
 //
 // - home: the four squares, and what waits to be collected;
-// - buy: "Czego szukasz?": how many offers stand for each slot and how many of
-//   them are better than what the character wears, and for each kind of goods;
+// - buy: "Czego szukasz?": for each slot how many offers its list opens with and
+//   how many of them are better than what the character wears, and for each
+//   kind of goods how many goods are on sale (shelves);
 // - items: the offers of items, of one slot or all, the best for the one they
 //   are looked at for first, with the search of browseOffers;
 // - auctions: all that is sold by an auction, items and goods in one list, the
@@ -171,22 +172,37 @@ async function home(db, player, now) {
   };
 }
 
-// How many offers stand for each slot and each kind of goods, and how many of
-// the items are better than what the character wears; each slot with the
+// What the squares of "Kupuję" count, each what its page lists (a player's
+// report, 23.12.2026: „Karty ofert 3, a po kliknięciu w Karty są tylko 2
+// oferty”). A place of the gear opens on "Dla mnie", so its square counts what
+// that shows (`near`: what the character can put on now, better than its own or
+// of about its level, found by the list's own search), all the offers of the
+// place (`offers`) for one who asked for "Wszystkie", and how many of them are
+// better than what the character wears (`better`). A kind of goods has a tile a
+// good on its page (goodsOnSale), so its square counts the goods on sale
+// (`goods`), however many offers of them stand (`offers`). Each slot with the
 // Tier I item of the character's class for its picture (`base`).
 async function shelves(db, player, now) {
   const { row } = player;
   const light = await lightOf(db, row, now);
-  const team = teamOf(row);
-  const wearable = browseOffers(light, { show: 'for-me', limit: 1 }, { ...team, companions: [] }, content()).fits;
-  const changes = await changesOf(db, player, 'me', wearable);
+  const team = { ...teamOf(row), companions: [] };
+  const wearable = new Set(browseOffers(light, { show: 'for-me', limit: 1 }, team, content()).fits);
+  const changes = await changesOf(db, player, 'me', [...wearable]);
   const better = light.filter((offer) => (changes.get(offer.id)?.change ?? 0) > 0);
+  // The search a place's list opens with (items), over every place at once.
+  const mine = light.filter((offer) => wearable.has(offer.id)).map((offer) => ({ ...offer, change: changes.get(offer.id)?.change }));
+  const near = browseOffers(mine, { show: 'for-me', fit: 'near', limit: 1 }, team, content()).counts.categories;
   const of = (list, slot) => list.filter((offer) => offer.item?.slot === slot).length;
   const key = gearKey(row.class_id, row.evolution, content());
   const slots = content()
     .slots.filter((slot) => !slot.locked)
-    .map((slot) => ({ id: slot.id, base: firstBase(slot.id, key, content()), offers: of(light, slot.id), better: of(better, slot.id) }));
-  const kinds = [...new Set(tuning().kinds.filter((kind) => kind !== 'item').map(kindTab))].map((kind) => ({ id: kind, offers: light.filter((offer) => kindTab(offer.kind) === kind).length }));
+    .map((slot) => ({ id: slot.id, base: firstBase(slot.id, key, content()), offers: of(light, slot.id), near: near[slot.id] ?? 0, better: of(better, slot.id) }));
+  const onSale = goodsOnSale(light, content());
+  const kinds = [...new Set(tuning().kinds.filter((kind) => kind !== 'item').map(kindTab))].map((kind) => ({
+    id: kind,
+    offers: light.filter((offer) => kindTab(offer.kind) === kind).length,
+    goods: onSale.filter((good) => kindTab(good.kind) === kind).length,
+  }));
   // All the items of every place, and all the auctions.
   const ways = { items: light.filter((offer) => offer.kind === 'item').length, auctions: light.filter((offer) => !fixedPrice(offer)).length };
   return { offers: light.length, better: better.length, ...ways, slots, kinds, best: [...better].sort((a, b) => changes.get(b.id).change - changes.get(a.id).change).slice(0, 3).map((offer) => offer.id) };

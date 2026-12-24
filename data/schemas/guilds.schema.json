@@ -2306,7 +2306,7 @@
           "type": "boolean"
         },
         "days": {
-          "description": "Bossowie dni od poniedziałku: attacks (zwykłe ataki na policzonego członka w HP bossa, razy strikeHpGrowth) i skrzynia.",
+          "description": "Bossowie dni od poniedziałku: attacks (zwykłe ataki na policzonego członka w HP bossa, razy gateHpGrowth: klasa dnia i podcięcia, a przy jednym policzonym członku sama klasa dnia) i skrzynia.",
           "type": "array",
           "minItems": 1,
           "maxItems": 6,

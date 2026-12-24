@@ -22160,7 +22160,57 @@ Autor, 23.12.2026, wybrał 3413 A: w drużynach i kartach gra losuje rywali z po
 6. **Bez zmian:** zmiany ocen, „Losuj innych”, wybór rywala przy „Walcz {count} razy” i „Rozegraj pozostałe partie”, talia, którą broni się postać bez własnej, i postacie z tabeli drużyn, które zostały bez towarzyszy. Z taliami gry (Szczęsny, mieszkańcy Osady) gra się w Salonie Gier, a nie na Arenie.
 7. **Teksty.** „Jak to działa?” w drużynach i kartach mówi teraz, jak w pojedynkach, o rywalach „z podobnego poziomu i o podobnej ocenie”. **Testy:** `test/arena-rivals.test.js`.
 
-## Statystyki i balans raz a porządnie (0.8.67, 23.12.2026)
+## Zacinanie: stare sceny w pamięci, śnieg i zegar sceny (0.8.67, 24.12.2026)
+
+Autor (23.12.2026): „dodatkowe błędy, zacina się też gra”. Trzy przyczyny w przeglądarce, wszystkie na ekranie eksploracji.
+
+1. **Stare sceny zostawały w pamięci (od 0.8.63).** Gra rysuje scenę eksploracji od nowa po każdym odczytaniu postaci. Zegar sceny z wierzchowcem słuchał, czy strona znika z ekranu, i przestawał dopiero wtedy, gdy naprawdę zniknęła. Dopóki karta stała na ekranie, zostawała więc każda narysowana scena, ze wszystkimi postaciami, chowańcami i licznikami. Teraz zegar słucha tylko wtedy, gdy jego scena jest na ekranie. Drugi, starszy powód był w Kulkach Systemu: licznik do następnej trzymał swoją scenę nawet 10 minut, a teraz co 15 s sprawdza, czy jego scena jeszcze jest. Pomiar (30 narysowań, 40 s odpoczynku): scen w pamięci 2 → 32, teraz 2 → 3; elementów strony 939 → 9733, teraz 935 → 1671; pamięć 6,4 → 12,0 MB, teraz 6,4 → 7,4 MB.
+2. **Śnieg i wierzchowce budziły stronę osobno (od 0.8.63).** Wierzchowiec zmienia obrazek 24 razy na sekundę, a grudniowy śnieg padał 23 razy na sekundę według własnego licznika. Telefon rysował przez to całą stronę około 45 razy na sekundę, w połowie dla samego śniegu. Śnieg pada teraz razem z obrazkami sceny (`alongBeats` w `src/client/scene-clock.js`). Bez sceny na ekranie pada jak dotąd.
+3. **Zegar sceny kręcił się w miejscu (od 22.12.2026).** Gdy obrazek śladu za wierzchowcem wypadał ułamek milisekundy po takcie, zegar nastawiał się na chwilę, która już minęła, i budził się bez przerwy do następnego taktu: około 30 razy w ósmej części sekundy. Teraz czeka na następny takt.
+4. **Pomiar całości** (Chromium, eksploracja z wierzchowcem, chowańcami, towarzyszami i śniegiem): liczniki budzą stronę 33 razy na sekundę zamiast 56, a przeglądarka ma o około jedną ósmą mniej pracy (145 → 125 ms na sekundę, tyle co przed 0.8.63; w drugim pomiarze, na innym koncie i dniu, 90 → 80). Gracz widzi to samo co dotąd: te same 24 obrazki wierzchowca i ten sam śnieg.
+5. **Czego nie sprawdzono:** iPhone’a i Safari (pomiar tylko w Chromium). Na telefonie z czterokrotnie zwolnionym procesorem gra szła płynnie i przed poprawką, i po niej, więc najwięcej zyskuje ten, kto trzyma eksplorację długo na ekranie, zwłaszcza na komputerze.
+6. **Testy:** `test/scene-clock.test.js`, `test/scene-clock-wake.test.js`, `test/snowfall.test.js`, `test/orb-timer.test.js`.
+
+## Targowisko: kwadraty „Kupuję” liczą to, co pokaże lista (0.8.67, 24.12.2026)
+
+Zgłoszenie gracza (0.8.66): „Nie aktualizuje się widok ilości ofert w Kupuję w Targowisku. W głównym widoku Kupuję jest np. Karty ofert 3, a po kliknięciu w Karty są tylko 2 oferty”. Wszystkie cztery usterki są w grze od nowego Targowiska (0.8.52); żadna nie pochodzi z wydań 0.8.63–0.8.66.
+
+1. **Kwadrat rodzaju towaru** (np. Karty) liczy kafelki, które pokaże strona po stuknięciu: jeden kafelek na towar, bez względu na to, ile ofert go sprzedaje (`kinds[].goods` w `shelves()`, `src/server/market-pages.js`). Dotąd liczył oferty, więc trzy oferty dwóch kart dawały „ofert: 3” i dwa kafelki. Napis „ofert: N” zostaje.
+2. **Kwadrat miejsca na ekwipunek** („Do założenia”) liczy to, co pokaże lista „Dla mnie”, bo z nią lista się otwiera (`slots[].near`). Gdy gracz w tej wizycie wybrał „Wszystkie”, kwadrat liczy wszystkie oferty miejsca. Miejsce, w którym są tylko oferty dla innych klas albo poziomów, pokazuje „ofert: 0” i jest przygaszone. Nadal się otwiera, a jego lista ma „Pokaż wszystkie”. „lepsze: N” bez zmian.
+3. **Odświeżanie.** Gdy karta przeglądarki albo aplikacja wraca na ekran z otwartym Targowiskiem, strona pyta serwer od nowa (jedno żądanie na powrót). Strona otwarta bez przerwy nie odświeża się sama: wymagałoby to żądania co minutę od każdego, kto na niej stoi.
+4. **„Wczytywanie Targowiska…” bez końca.** Gdy odpowiedź na zakup albo wycofanie oferty przyszła po zmianie strony, gra wczytuje stronę, która jest na ekranie (`send()` w `src/client/market-screens.js`).
+5. **Bez zmian.** „Kupuję: ofert N” na początku Targowiska liczy wszystkie otwarte oferty, więc kwadraty „Kupuję” nie sumują się do tej liczby. Filtry ustawione przez gracza (rzadkość, Tier, sposób sprzedaży, zakres poziomów zapisany na urządzeniu) nadal mogą skrócić listę poniżej liczby z kwadratu; mówią o tym wciśnięte „Filtry: N” i „Wyczyść filtry”.
+6. **Testy:** `test/market-counts.test.js`, `test/market-screens-page.test.js`, `test/market-screens.test.js`.
+
+## Brama Wypraw: boss Gildii, w której liczy się jeden członek (0.8.67, 24.12.2026)
+
+Szkoda po wydłużeniu pasków w 0.8.63 („Brama Wypraw: mocniejsi bossowie”), znaleziona w przeglądzie po zgłoszeniu autora z 23.12.2026. Wydłużenie było mierzone tylko na Gildiach od 8–10 członków.
+
+1. **Błąd.** Pasek bossa rośnie o premie klasy dnia (×1,2) i podcięć (×1,3), bo dzięki nim ataki biją mocniej. Podcięcie wzmacnia jednak tylko ciosy innych graczy, więc gdy boss policzył jednego członka, tej premii nie ma kto mu dać. Po 0.8.63 taki boss mieścił 2,8–3,4 zwykłego ataku tego członka, a Nemezis 3,7, przy trzech atakach dziennie. Po trzech atakach bossowi zostawała resztka HP, Gildia była dzień do tyłu, a Nemezis nie dało się pokonać bez Rogu zbiórki.
+2. **Zasada.** Gdy boss liczy mniej niż dwóch członków, jego pasek rośnie tylko o klasę dnia, bez części podcięć. Paski dla dwóch i więcej policzonych członków nie zmieniają się ani o 1 HP (126 000 porównanych pasków). Bestia, Podbój i dawna trasa zostają bez zmian (8428 porównanych pasków).
+3. **Liczby dla jednego policzonego członka** (zwykła siła; poniedziałek–sobota i Nemezis). Pasek w jego zwykłych atakach: było 2,81–3,43 i 3,74, jest 2,16–2,64 i 2,88. Boss pada w swoim dniu bez zbiórki (symulacja, 400 prób): było 89 / 80 / 74 / 59 / 57 / 45% i 47%, jest 95 / 94 / 93 / 95 / 95 / 94% i 88% (przed 0.8.63: 95–96% i 71%). Ze zbiórką: było 94–95% i 88%, jest 96–98% i 97%. Cały tydzień Gildii jednoosobowej, która gra prawie codziennie, bez zbiórki: boss w swoim dniu 46% → 76%, Nemezis przychodzi 66% → 90%, pada 2% → 55%.
+4. **Boss, który już stoi,** zostaje przy swoim HP, bo pasek zapisuje się, gdy boss przychodzi. Krótszy pasek mają bossowie, którzy przyjdą po wydaniu. Skracanie stojących bossów wymagałoby migracji po żywych wierszach (HP, udziały w „Atakach”, punkty członków), więc go nie ma.
+5. **Bez zmian, do wiedzy.** Postać dużo słabsza, niż zwykle bywa na jej poziomie (poniżej progu siły 0,25), nadal nie pokona bossa sama. Gildie z dwoma i trzema policzonymi członkami bez podcięć i zbiórki pokonują bossa w jego dniu coraz rzadziej w ciągu tygodnia (dwóch: 94% w poniedziałek, 58% w sobotę, Nemezis 42%); tak wyszło z decyzji autora o mocniejszych bossach („Boss padnie dopiero wtedy, gdy zaatakuje go większość z nich, najlepiej wszystkimi atakami”), więc zostaje.
+6. **Kod:** `gateHpGrowth` i `gateMaxHp` w `src/engine/guild-gate.js`, opcja `alone` w `strikeHpGrowth` (`src/engine/guild-strike.js`), ta sama zasada w symulacji (`tools/guild-gate-sim.mjs`). W punkcie 6 sekcji „Brama Wypraw: tydzień bossów” pasek liczy odtąd `gateHpGrowth`. **Testy:** `test/guild-gate.test.js`.
+
+## Dwie starsze drobnostki z przeglądu (0.8.67, 24.12.2026)
+
+Przegląd całej przeglądarkowej części wydań 0.8.63–0.8.66 (62 zmiany, 102 ekrany, ponad 1400 stuknięć na trzech rozmiarach) nie znalazł w nich innych błędów. Przy okazji wyszły dwa starsze:
+
+1. **Komora Czasu, okno z plecakiem (od 0.8.43).** Ramka plecaka leżała na przycisku X i zabierała jego stuknięcia; okno zamykało się tylko przyciskiem „Zamknij”. Plecak zaczyna się teraz pod przyciskiem (`.sheet-body > .chamber-bag` w `src/client/styles.css`). Inne okna bez zmian.
+2. **Postacie sprzed wprowadzenia** (bez listy narratora, `tutorial` puste) nigdy nie dostawały trzech okien, które czekają na koniec narratora: darmowego wyzerowania punktów po ewolucji, propozycji wymiany i zaproszenia do potwierdzenia adresu e-mail. Mają teraz ten sam wyjątek co sześć innych okien (`src/client/evolution.js`, `src/client/screens/trade.js`, `src/client/email.js`). Ile takich postaci jeszcze gra, nie wiadomo.
+
+## Serwer liczy zasadę statystyk raz na postać (0.8.67, 24.12.2026)
+
+Autor (23.12.2026): „zacina się też gra”. Przegląd serwera po wydaniach 0.8.63–0.8.66 znalazł jedną rzecz: od 0.8.64 każda liczba postaci (HP, pancerz, odporność na magię) budowała od nowa całą zasadę statystyk, około 8 razy na walczącego, a jedno żądanie liczy kilkuset walczących (każdy przedmiot z plecaka przymierzany na postaci i towarzyszach).
+
+1. **Poprawka.** Każda liczba bierze tylko swoją część zasady (`ruleShare` i `statWorth` w `src/engine/formulas.js`). Wyniki są te same co do bajtu: 162 232 porównania postaci wszystkich 75 form na 23 poziomach i 54 odpowiedzi serwera przy tych samych losowaniach.
+2. **Liczby** (czas procesora na żądanie, mediana, przed dzisiejszymi wydaniami / 0.8.66 / po poprawce): karta postaci 31,6 / 38,9 / 35,7 ms; Osada 37,3 / 49,5 / 41,7 ms; walka na Arenie 40,3 / 49,8 / 43,7 ms. To kilka milisekund na odpowiedź: gracz tego nie odczuje, więc „Co nowego?” o tym nie mówi.
+3. **Czego nie znaleziono.** Żadne żądanie nie trwa na serwerze sekund i żadne nie czeka dziś na więcej zapytań do bazy niż przed 0.8.63. Zacinanie, które zgłaszają gracze, nie ma przyczyny po stronie serwera.
+4. **Zostaje na później:** Arena drużyn i kart czyta przy każdym wejściu całą tabelę tygodnia (ok. 1 ms przy dzisiejszej liczbie graczy), „Walcz N razy” rozgrywa przed każdą walką 24 próbne pojedynki z każdym z 3 rywali, a strona „Przedmioty” Targowiska sprawdza każdą ofertę na całej drużynie (`wearersOf` w `src/engine/market.js`, 17 z 43 ms przy 450 ofertach).
+5. **Przy scalaniu balansu (0.8.68):** balans usuwa `statRule`, więc w `combatant.js`, `formulas.js`, `preview.js` i `stats.js` wchodzi strona balansu, a `test/stat-rule-parts.test.js` znika.
+
+## Statystyki i balans raz a porządnie (0.8.68, 23.12.2026)
 
 Autor: „te statystyki i balans zrób raz a porządnie” i „full focus oraz zasoby na wyrównanie, zbalansowanie i ogarnięcie tego logicznie, nie łatanie, całościowo” (23.12.2026). Do gry wchodzi dopiero, gdy przeczyta jeden opis całości i się zgodzi. Zastępuje zasady z 22.12.2026 („Statystyki: co robią i kto je daje”, punkty 2–8).
 
@@ -22204,7 +22254,7 @@ Pierwsza wersja (jedna zasada dla wszystkich, obca statystyka liczona jak jedna 
 13. Autor (23.12.2026): „nie musimy wyrównywać form idealnie, ale musisz jasno dać pewne przewagi, że jeśli któraś klasa radzi sobie lepiej w czymś, to gorzej w czymś innym i analogicznie reszta” oraz „Koniecznie też wtedy trzeba poinformować jakkolwiek graczy o tym, że klasa radzi sobie lepiej tu lub tu w jakimś sensownym miejscu i w odpowiedni sposób (nie łopatologicznie, tylko ładnie)”. Każda z piętnastu linii ma jeden lub dwa rodzaje walk, w których jest wyraźnie mocniejsza od innych form swojej ewolucji, i jeden lub dwa, w których jest wyraźnie słabsza, te same od pierwszej do piątej formy. Średnio wszystkie formy jednej ewolucji są tak samo mocne. Strony wzięły się z pomiaru walk, a nie z głowy. Samotnych wypraw nie ma ani wśród tych rodzajów walk, ani w pomiarze form od 50. poziomu. Autor (3431, 23.12.2026): „nikt prawie później już nie chodzi na Samotne wyprawy - tylko z towarzyszami lub echami przymierza” i „układasz rzeczy pod coś co funkcjonuje tylko na poczatku rozgrywki”, a potem: „samotnie to prawie nigdy poza Wieżą Solo oraz Areną”. Wyprawy liczą się więc z towarzyszami i z echami sprzymierzeńców, po połowie.
 14. **Gdzie gracz to widzi** (`style` pierwszej formy linii: dwa zdania i miejsca; `src/client/fight-style.js`): na karcie ewolucji i na Drzewku ewolucji, a po pierwszej ewolucji także w Statystykach (3428 i 3429 przyjęte). Bez liczb. Przy wyborze klasy nic o tym nie ma (3427 odrzucone, autor: „nowy gracz nie ma pojęcia zielonego o grze i nic mu to nie powie”). Zdania są proste i mówią, skąd bierze się mocna i słabsza strona, zgodnie z tym, co robią wszystkie formy linii. Pierwsza wersja, pełna przenośni, przepadła (3430: „zdania często irracjonalne”). Druga przyjęta (3431) poza zdaniem o Trucicielu, a pięć zdań zmieniło się razem z usunięciem samotnych wypraw (3432, przyjęte).
 
-## Brama Wypraw: rodzaje bossów (0.8.67, szkic, 23.12.2026)
+## Brama Wypraw: rodzaje bossów (0.8.68, szkic, 23.12.2026)
 
 Pomiar po zmianie z 0.8.64: 68% bossów dnia i 60% bossów niedzielnych było duchami albo demonami, więc linia Inkwizytora, która bije je dużo mocniej, zabierała z paska 1,6–3,9 raza tyle co średnia. Propozycja 3419 (słabszy dar tej linii przy bossach) odrzucona. Autor (23.12.2026): „Zrób zatem tak żeby połowa bossów nie była duchami i demonami, od dupy strony się za to zabierasz.”, a o balansie: „to trzeba robić szeroko i patrzeć z różnych perspektyw a nie jakieś takie twarde ruchy robić”. Zmieniają się więc bossowie, a nie formy. Do gry wchodzi dopiero, gdy autor zobaczy cały obraz.
 

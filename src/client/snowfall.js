@@ -8,6 +8,7 @@
 // hidden (another app, a locked screen).
 
 import { fullMotion } from './motion.js';
+import { alongBeats } from './scene-clock.js';
 
 // Flakes on a phone's screen of 390 × 844 (more on a bigger one, as many to
 // the same area), their sizes in the flakes' own pixels, their speed in
@@ -23,6 +24,8 @@ const PIXEL = 2;
 // no different, as every flake stands on whole pixels, and it would keep
 // the phone drawing the whole game sixty times a second on every screen.
 const picturesASecond = ({ speed }) => speed[1] / PIXEL;
+// The time between two pictures of the snow (ms).
+const periodOf = (config) => 1000 / picturesASecond(config);
 // With the animations off or economical, how often it looks whether they are
 // full again (ms).
 const REST = 500;
@@ -37,6 +40,9 @@ let flakes = [];
 let width = 0;
 let height = 0;
 let timer = 0;
+// The beat of a scene's clock that is to bring the next picture (ms of the
+// page), if one is awaited (below).
+let awaited = 0;
 let last = 0;
 
 const between = ([low, high]) => low + Math.random() * (high - low);
@@ -69,6 +75,7 @@ function fit() {
 
 function draw() {
   timer = 0;
+  awaited = 0;
   if (!canvas || !density || document.hidden) return;
   const now = performance.now();
   const step = Math.min(LONGEST_STEP, (now - last) / 1000);
@@ -94,8 +101,38 @@ function draw() {
       context.fillRect(x + 3, y + 1, 1, 1);
     }
   }
-  timer = setTimeout(draw, 1000 / picturesASecond(config));
+  timer = setTimeout(draw, periodOf(config));
 }
+
+// A timer may wake this long before the beat it was set for (ms).
+const EARLY = 5;
+
+// A scene's clock has just changed its pictures and wakes again in `wait` ms
+// (scene-clock.js). By its own timer the snow woke the page between the
+// scene's pictures: with the mounts' twenty-four a second the phone drew the
+// whole page some forty-five times a second during an exploration, half of
+// them for the snow alone. So the snow falls with the scene's pictures, in
+// the same frame of the page: now, when its next picture would be due before
+// that clock's next beat (and not right after one), or at that next beat,
+// when it comes about when the picture is wanted. The snow then awaits that
+// beat, whatever else ticks before it, and its own timer wakes half a period
+// past it, only if the beat has not come: after a stall the snow is back with
+// the scene's pictures at the next beat.
+alongBeats((wait) => {
+  if (!timer || !canvas || !density || document.hidden || !fullMotion()) return;
+  const period = periodOf(DENSITIES[density]);
+  const now = performance.now();
+  if (now < awaited - EARLY) return;
+  if (now - last >= period / 2 && last + period <= now + wait) {
+    clearTimeout(timer);
+    draw();
+  }
+  const next = now + wait;
+  if (next < last + period / 2 || next > last + period * 1.5) return;
+  clearTimeout(timer);
+  awaited = next;
+  timer = setTimeout(draw, wait + period / 2);
+});
 
 function resume() {
   if (canvas && density && !timer && !document.hidden) {
