@@ -1,0 +1,23 @@
+{
+  "id": "epic-shadow-male-whole",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Death's-head Moth, a regal humanoid lord of night moths, not a human: a lean, elegant and dangerous body of black chitin plates with fine violet blue highlights along every edge, a thick high collar of pale cream fur around the neck and shoulders, an insect face like a smooth black mask with two large glowing amber eyes, two long feathery antennae curving back, four great velvety moth wings raised and spread behind him like a royal cloak, the upper wings black and rust red with ochre bands and on each of them a large bone white skull that glows with pale golden light, the lower wings ochre gold with a round glowing ember eye spot, fine luminous golden dust drifting down from the wing edges, slender clawed hands holding two short curved daggers of bone white chitin low at his sides, clawed feet, a palette of velvet black, rust red, ochre gold and glowing bone white; standing in the middle of the image, drawn small enough that the whole being is inside the image: both antennae, all four wings with their tips, both daggers and both clawed feet, the being about three quarters of the image height, at least eight pixels of empty space above the antennae, under the feet, on the left and on the right, nothing cut off, nothing touching the edges of the image, detailed pixel art with clean readable shapes, rich textures, crisp dark outlines, mythic, overwhelming and epic, facing the viewer, three-quarter view, isolated figure on a plain background, dark Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/epic-shadow-spread.png",
+      "usage": "this design: the black chitin body, the fur collar, the mask with amber eyes, the antennae and the four spread wings with a skull on each upper wing and eye spots on the lower ones; drawn smaller, whole and with empty space around it"
+    },
+    {
+      "path": "art/references/skins/epic-shadow-leap.png",
+      "usage": "only the energy of the pose and the glowing antennae; the daggers stay short"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08031520263353983
+  },
+  "images": 4
+}
