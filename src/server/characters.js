@@ -3057,7 +3057,11 @@ export async function listCharacters(context) {
   // classes; 1031, the load test: the Postać tab asked it at each visit).
   const withClasses = new URL(context.request.url).searchParams.get('with') === 'classes';
   const [rows, works, avatarWorks, avatar2Works, parked, perClass] = await db.batch([
-    db.prepare(`SELECT * FROM characters WHERE user_id = ? AND ${OWN_CHARACTERS} ORDER BY id`).bind(session.userId),
+    // What the busts show and nothing else of the rows: whole they are tens of
+    // kilobytes each, read at every visit of the Postać tab (24.12.2026).
+    db
+      .prepare(`SELECT id, name, class_id, appearance, skin, evolution, cosmetics, level, class_level, role FROM characters WHERE user_id = ? AND ${OWN_CHARACTERS} ORDER BY id`)
+      .bind(session.userId),
     db.prepare(`SELECT * FROM activities WHERE character_id IN (${own})`).bind(session.userId),
     // The Awatar Systemu's profession work, for the time over each bust on
     // the Postać tab (screens/character.js, 0.2.27).
@@ -3079,7 +3083,7 @@ export async function listCharacters(context) {
       id: row.id,
       name: row.name,
       classId: row.class_id,
-      className: classNameOf(engineCharacter(row), content()),
+      className: classNameOf({ classId: row.class_id, evolution: row.evolution, appearance: row.appearance }, content()),
       appearance: row.appearance,
       skin: row.skin ?? content().defaultSkin,
       evolution: content().evolutionsById[row.evolution] ? row.evolution : null,

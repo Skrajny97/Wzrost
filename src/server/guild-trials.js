@@ -47,7 +47,7 @@ import {
 } from '../engine/index.js';
 import { atOnce } from './at-once.js';
 import { atomically, sameVersion } from './atomic.js';
-import { cardGameOf, cardsHere, cardUpserts, keyedSeed, packGains, sourceCards } from './cards.js';
+import { cardGameOf, cardsHere, cardUpserts, keyedSeeds, packGains, seedKeyAsked, sourceCards } from './cards.js';
 import { characterView, engineCharacter, loadPlayer, questContext, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { craftingOn, professionsOn, settlementOn } from './features.js';
@@ -590,16 +590,17 @@ export async function trialCards(db, player, now) {
   if (!cardsHere()) return [];
   const { row } = player;
   const { current, previous } = weeksAround(now);
-  const { results } = await db
-    .prepare("SELECT id FROM guild_trials WHERE character_id = ? AND week IN (?, ?) AND state = 'done'")
-    .bind(row.id, current.key, previous.key)
-    .all();
+  const [{ results }, key] = await db.batch([
+    db.prepare("SELECT id FROM guild_trials WHERE character_id = ? AND week IN (?, ?) AND state = 'done'").bind(row.id, current.key, previous.key),
+    seedKeyAsked(db),
+  ]);
   const game = cardGameOf(row, casinoDay(now, content()).key);
   const done = results.map((trial) => trial.id);
   const due = done.filter((id) => !game.trials.includes(id));
-  // Each trial's seed with the server's key (keyedSeed, 920 B): the same on
+  // Each trial's seed with the server's key (keyedSeeds, 920 B): the same on
   // every look, and not to be worked out from the code.
-  const seeds = new Map(await Promise.all(due.map(async (id) => [id, await keyedSeed(db, `${row.id}:trial:${id}:cards`)])));
+  const drawn = await keyedSeeds(db, due.map((id) => `${row.id}:trial:${id}:cards`), key.results[0]?.value);
+  const seeds = new Map(due.map((id, at) => [id, drawn[at]]));
   const found = due.length > 0 ? await sourceCards(db, row, due.map((id) => seeds.get(id)), content().cards.drops.guild) : null;
   if (!found) return [];
   const given = due.filter((id) => found.seeds.includes(seeds.get(id)));
