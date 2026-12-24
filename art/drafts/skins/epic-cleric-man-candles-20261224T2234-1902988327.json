@@ -1,0 +1,23 @@
+{
+  "id": "epic-cleric-man-candles",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Lantern-bearer of Souls, a human priest half way into the form of candlelight, stands calm and proud for his portrait, chest to the viewer, both feet firmly on the ground: a tall handsome man with light natural skin and long dark hair, on his head a crown of tall burning white candles whose melted wax has run down over his brow and one side of his face like a smooth white half mask, his eyes are two bright golden flames, his human nose, mouth and jaw are visible and warmly lit; a steel breastplate with a round window like a lantern behind which a golden fire burns, a long dusk blue robe with silver Slavic embroidery, a high collar, a huge deep blue cloak that opens wide on both sides to the ground and is hung with rows of small glowing glass grave lanterns, ruby red, amber, emerald green and violet, dark boots; human hands, one holds a tall black iron staff with three small coloured lanterns hanging from its crossbar upright at his side, the other hand is lowered and carries a large golden lantern full of light; a palette of dusk blue, black iron, white wax, radiant gold with ruby, emerald and violet lights; standing in the middle of the image, the whole figure with everything he wears and carries inside the image, tall heroic human proportions with a small head, the figure about four fifths of the image height, empty space on every side, nothing cut off, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, majestic and epic, facing the viewer, three-quarter view, isolated figure on a plain background, Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/portraits/kleryk-A-gra.png",
+      "usage": "only the candles, the glowing golden fire in the chest, the coloured glass lanterns, the royal blue cloak with the silver border and the colours; but he is a human man with a human face, hair, hands and legs"
+    },
+    {
+      "path": "src/client/art/portraits/skin-gods-cleric-male.png",
+      "usage": "only the calm stance, the human body proportions, the height, the size of the head and the light human skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08021905268563165
+  },
+  "images": 4
+}
