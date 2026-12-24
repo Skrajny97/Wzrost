@@ -151,11 +151,15 @@ export function sceneClock(stage, anchor, phase) {
       let wake = Infinity;
       for (const part of parts) {
         const beat = BEAT * (part.beats ?? 1);
-        const moment = Math.floor((time + EARLY) / beat) * beat + 0.01;
+        const here = Math.floor((time + EARLY) / beat);
+        const moment = here * beat + 0.01;
         const { index, next, over } = pictureAt(part, moment);
         show(part, index);
         if (over) parts.delete(part);
-        else wake = Math.min(wake, Math.ceil((moment + next) / beat - 0.001) * beat);
+        // A picture due a hair after this beat (a trail's band comes at any
+        // moment) waits for the next one: set for this beat again, the timer
+        // woke without a pause until the next beat came.
+        else wake = Math.min(wake, Math.max(here + 1, Math.ceil((moment + next) / beat - 0.001)) * beat);
       }
       wait = wake - time;
       if (wait < Infinity) for (const follow of along) follow(wait);
