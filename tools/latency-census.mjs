@@ -51,6 +51,21 @@ const sql = async (place, text, params = []) => {
 const info = await cf(`/d1/database/${base.uuid}`);
 const about = info.answer?.result ?? {};
 console.log(`baza: region ${about.running_in_region ?? '?'}, kopie do odczytu ${about.read_replication?.mode ?? '?'}, rozmiar ${about.file_size ? Math.round(about.file_size / 1048576) : '?'} MB, tabel ${about.num_tables ?? '?'}`);
+// Where the live game's base and the test version's answer from (the airport's
+// code of the place): the server is asked to stand beside them (placement in
+// wrangler.jsonc).
+for (const [title, name] of [['gra', 'wzrost'], ['wersja testowa', 'wzrost-test']]) {
+  const uuid = name === base.name ? base.uuid : ((await cf(`/d1/database?name=${name}`)).answer?.result ?? []).find((one) => one.name === name)?.uuid;
+  if (!uuid) continue;
+  const places = new Set();
+  const times = [];
+  for (let asked = 0; asked < 3; asked += 1) {
+    const meta = (await cf(`/d1/database/${uuid}/query`, { method: 'POST', body: JSON.stringify({ sql: 'SELECT 1' }) })).answer?.result?.[0]?.meta ?? {};
+    places.add(`${/^[A-Z]{4}$/.test(meta.served_by_region ?? '') ? meta.served_by_region : '?'} ${/^[A-Z]{3}$/.test(meta.served_by_colo ?? '') ? meta.served_by_colo : '?'}`);
+    times.push(Number(meta.duration ?? 0).toFixed(1));
+  }
+  console.log(`baza (${title}): odpowiada z ${[...places].join(', ')}; samo pytanie ${times.join(', ')} ms`);
+}
 const day = (back) => new Date(Date.now() - back * 86400000).toISOString().slice(0, 10);
 const asked = async (place, query) => {
   const { status, answer } = await graph(query);
