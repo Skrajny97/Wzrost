@@ -59,8 +59,10 @@ const NEAR_X = { foot: -14, ride: -6 };
 // Over the heads, and how far ahead of its owner.
 const SKY = 134;
 const SKY_X = 24;
-// How much higher than the first the second one by the head flies.
+// How much higher than the first the second one by the head flies, never over
+// the scene's top (`TOP`: over the flying dragon's rider it did, by a pixel).
 const SECOND = 8;
+const TOP = 192;
 // The bottoms of the boxes over the scene's, as in styles.css (.scene-walk:
 // --walker-bottom, --ride-bottom).
 const BOTTOM = { foot: 28, ride: 18 };
@@ -162,7 +164,10 @@ export function petSpots(pets, { width, figure, line = null, sky = 0 }) {
       z: place.behind ? 1 : 3,
     };
   };
-  const heads = pets.filter((each, order) => kinds[order] === 'head').map(({ pet }, index) => aloft(pet, line ? SKY : BOTTOM[way] + own(pet).rise + SECOND * index));
+  // How high those by the head fly, the first where one alone does.
+  /** @param {Pet} pet @param {number} index */
+  const headRise = (pet, index) => (index === 0 ? own(pet).rise : Math.min(own(pet).rise + SECOND * index, TOP + sky - BOTTOM[way] - feet(pet) - (pet.walk.tall ?? AIR.tall)));
+  const heads = pets.filter((each, order) => kinds[order] === 'head').map(({ pet }, index) => aloft(pet, line ? SKY : BOTTOM[way] + headRise(pet, index)));
   const flights = flightHeights(count.fly, { heads, ground: count.ground > 0, sky });
   return pets.map(({ pet, member }, order) => {
     const kind = kinds[order];
@@ -185,7 +190,7 @@ export function petSpots(pets, { width, figure, line = null, sky = 0 }) {
       const before = pets.slice(0, order).filter((each, index) => kinds[index] === 'head' && each.member === member).length;
       if (line) return { x: Math.round((line.at[member] ?? 0) + (before % 2 ? -SKY_X : SKY_X) - size / 2), rise: SKY, from: 'ground', z: 9, motion: 'walk', lag };
       const spot = own(pet);
-      return index === 0 ? { ...spot, motion: 'walk', lag } : { ...spot, x: -figure.width / 2 - size + REAR_REACH[way], rise: spot.rise + SECOND * index, motion: 'walk', lag };
+      return index === 0 ? { ...spot, motion: 'walk', lag } : { ...spot, x: -figure.width / 2 - size + REAR_REACH[way], rise: headRise(pet, index), motion: 'walk', lag };
     }
     const beside = pet.walk.roam ? 'hop' : 'pace';
     if (line) {

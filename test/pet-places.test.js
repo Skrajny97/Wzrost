@@ -22,9 +22,21 @@ const WIDTHS = [288, 358, 712];
 const bottom = (name) => Number(new RegExp(`--${name}-bottom: (\\d+)px`).exec(styles)[1]);
 const FOOT = { width: walk.walker.size * walk.walker.scale, height: walk.walker.size * walk.walker.scale, riding: false, bottom: bottom('walker') };
 const ride = (width, height) => ({ width: Math.round(width), height: Math.round(height), riding: true, bottom: bottom('ride') });
-const MOUNTS = Object.fromEntries(Object.entries(walk.mounts).map(([id, { width, height, scale = 1 }]) => [id, ride(width * scale, height * scale + 30)]));
-// Two mounts still being drawn: a flying dragon and a stag.
-Object.assign(MOUNTS, { dragon: ride(168, 172), stag: ride(150, 166) });
+// A ride's box as the scene makes it (scenes.js, rideFigure): the mount without
+// what its wings or its tail reach over the others (`reach`), and as much
+// over it as the rider sits higher, the lowest and the highest of all.
+const { rider } = walk;
+const MOUNTS = Object.fromEntries(
+  Object.entries(walk.mounts).flatMap(([id, { width, height, seats, reach = [0, 0], scale = 1 }]) => {
+    const saddle = Math.min(...seats.map((seat) => Math.round(seat[1] * scale)));
+    const above = Object.entries(rider.scales).map(([look, factor]) => {
+      const box = look.startsWith('companion-') || rider.large.ids.includes(look) ? rider.large : rider;
+      return Math.max(0, Math.ceil(((box.seat[1] * Math.round(box.height * factor)) / box.height) - (rider.nudge?.[look]?.[id]?.[1] ?? 0) * factor - saddle));
+    });
+    const boxes = [...new Set([Math.min(...above), Math.max(...above)])].map((most) => ride(Math.round(width * scale) - reach[0] - reach[1], Math.round(height * scale) + most));
+    return boxes.map((box, index) => [index === 0 ? id : `${id}, a higher rider`, box]);
+  }),
+);
 
 // What is drawn of each pet in its walking frames, all of them together:
 // the columns and rows of its 64 px frame, and the lowest row of the first.
