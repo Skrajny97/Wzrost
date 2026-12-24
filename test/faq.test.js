@@ -263,6 +263,7 @@ describe('the numbers in the starting answers', () => {
     guild: [guilds.found.level, guilds.found.gold],
     'guild-den': [guilds.gate.attacksPerDay],
     'guild-map': [guilds.map.hours],
+    'guild-crest': [guilds.crest.signs.length, guilds.crest.colours.length],
     party: [level('party'), parties.size, parties.classSpread, parties.highClassSpread.above, parties.highClassSpread.spread],
     'system-points': chests,
     'work-queue': [professions.orders.places, ...professions.orders.spaces.map((one) => one.places), professions.orders.hours],

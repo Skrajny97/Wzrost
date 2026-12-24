@@ -66,6 +66,8 @@ describe('asked at once', () => {
       said[key] = (await as('ada', 'POST', '/api/chat', body, now + Number(at) * 60000)).message.id;
     }
     await as('celina', 'POST', '/api/friends/invite', { name: 'Borys' });
+    // The guild has a crest (guild-crest.js), read with its tag.
+    await as('ada', 'POST', '/api/guild/crest', { sign: 'oak', colour: 'green' });
 
     const later = now + HOUR;
     const looks = [
@@ -107,5 +109,9 @@ describe('asked at once', () => {
     assert.deepEqual([answers['/api/chat?channel=guild'].canPin, answers['/api/chat?channel=guild'].canLink], [false, undefined]);
     assert.equal((await as('ada', 'GET', '/api/chat?channel=guild', undefined, later)).canPin, true);
     assert.deepEqual(answers[`/api/chat?with=${await id('Ada')}`].messages.map((one) => one.text), ['Tylko do Ciebie']);
+    // The crest came in the same questions.
+    for (const path of ['/api/chat?channel=global', '/api/chat?channel=party']) assert.deepEqual([answers[path].messages.at(-1).guildTag, answers[path].messages.at(-1).guildCrest], ['TO', 'oak-green'], path);
+    assert.equal(answers['/api/guild/fame-chest'].guild.crest, 'oak-green');
+    assert.equal(answers['/api/guild/conquest'].conquest.guild.crest, 'oak-green');
   });
 });

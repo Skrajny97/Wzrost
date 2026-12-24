@@ -18,6 +18,7 @@
 import { coreSlotArt, formShown } from './art.js';
 import { friendsSeen, wantConversation, wantMention } from './chat-news.js';
 import { portraitBox } from './cosmetics.js';
+import { crestMark } from './crest.js';
 import { h, icon } from './dom.js';
 import { dateTimeFormat, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
@@ -42,7 +43,7 @@ export async function openProfile(name, { onChange, mention } = {}) {
       'div',
       { class: 'profile-head' },
       // In the outfit or the look of evolution it wears (art.js formShown).
-      portraitBox({ ...profile, evolution: formShown(profile) }, { frame: profile.frame, background: profile.background, aura: profile.aura, pet: profile.pet }, 'profile-portrait'),
+      portraitBox({ ...profile, evolution: formShown(profile), crest: profile.guild?.crest }, { frame: profile.frame, background: profile.background, aura: profile.aura, pet: profile.pet }, 'profile-portrait'),
       h(
         'div',
         { class: 'profile-title' },
@@ -60,8 +61,18 @@ export async function openProfile(name, { onChange, mention } = {}) {
         // The title of a fallen World Boss it wears for a week (1224 A).
         profile.worldBossTitle && h('p', { class: 'profile-boss-title' }, icon('trophy', { size: 16 }), h('span', { text: profile.worldBossTitle })),
         h('p', { class: 'profile-levels', text: t('{className} · poziom {level} · klasa {classLevel}', { className: profile.className, level: profile.level, classLevel: profile.classLevel }) }),
-        // Its guild, whose card a tap opens (guild-apply.js).
-        profile.guild && h('p', { class: 'profile-levels' }, h('button', { type: 'button', class: 'name-button', text: t('Gildia: {name} [{tag}]', { name: profile.guild.name, tag: profile.guild.tag }), onClick: (event) => withButton(event.currentTarget, () => openGuildCard(profile.guild.id)) })),
+        // Its guild by its crest and name, whose card a tap opens
+        // (guild-apply.js).
+        profile.guild &&
+          h(
+            'p',
+            { class: 'profile-levels' },
+            h(
+              'button',
+              { type: 'button', class: 'name-button', onClick: (event) => withButton(event.currentTarget, () => openGuildCard(profile.guild.id)) },
+              h('span', { class: 'crest-line' }, crestMark(profile.guild.crest, { guild: profile.guild.tag }), h('span', { text: t('Gildia: {name} [{tag}]', { name: profile.guild.name, tag: profile.guild.tag }) })),
+            ),
+          ),
       ),
     ),
     profile.relation?.state !== 'self' && friendship(profile, onChange, mention),

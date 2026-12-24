@@ -47,6 +47,7 @@ import { joinGuildTrials } from './guild-trials.js';
 import { beastJoin } from './guild-beast.js';
 import { chronicle } from './guild-chronicle.js';
 import { badgeView, heroesOf } from './guild-heroes.js';
+import { crestOf } from './tag-and-crest.js';
 import { weekFameJoins } from './guild-members.js';
 import { OWN_CHARACTERS } from './roles.js';
 
@@ -55,13 +56,6 @@ const ROLES = { leader: 'lider', deputy: 'zastępca', member: 'członek' };
 
 // The chat channel of a guild (chat.js).
 export const guildChannel = (guildId) => `guild:${guildId}`;
-
-// SQL for the tag of the guild of the character whose id `column` holds, or
-// NULL: shown in square brackets beside its name in the chat, the Ranking,
-// the Znajomi, the Drużyna and on its card (the author: "koło nicka na
-// czacie ogólnym i wszędzie powinien wyśiwetlać sie tez skrót nazwy Gildii
-// [....] w kwadratowym nawiasie").
-export const guildTagSql = (column) => `(SELECT g.tag FROM guild_members gm JOIN guilds g ON g.id = gm.guild_id WHERE gm.character_id = ${column})`;
 
 // How many members each guild of `guildIds` may have, by id: the guilds'
 // size (30) and, where the Laboratorium is on (GUILD_BOARD), one more for
@@ -99,7 +93,7 @@ async function requireGuildPlayer(context) {
   return found;
 }
 
-// The guild a character is in: its id, name, tag, the character's role,
+// The guild a character is in: its id, name, tag, crest (or null), the character's role,
 // when it joined (`joinedAt`, ms) and till when it is the guild's Nowicjusz
 // (`probationUntil`, ms, or null; noviceIn), or null. A membership whose
 // guild is gone goes too.
@@ -110,7 +104,7 @@ export const guildOf = async (db, characterId) => guildFrom(db, await guildAsked
 export const guildAsked = (db, value, who = '?1') =>
   db
     .prepare(
-      `SELECT m.character_id, m.guild_id, m.role, m.joined_at, m.probation_until, g.name, g.tag
+      `SELECT m.character_id, m.guild_id, m.role, m.joined_at, m.probation_until, g.name, g.tag, g.crest
        FROM guild_members m LEFT JOIN guilds g ON g.id = m.guild_id WHERE m.character_id = ${who}`,
     )
     .bind(value);
@@ -120,7 +114,7 @@ export async function guildFrom(db, row) {
     await db.prepare('DELETE FROM guild_members WHERE character_id = ? AND guild_id = ?').bind(row.character_id, row.guild_id).run();
     return null;
   }
-  return { id: row.guild_id, name: row.name, tag: row.tag, role: row.role, joinedAt: row.joined_at, probationUntil: row.probation_until ?? null };
+  return { id: row.guild_id, name: row.name, tag: row.tag, crest: row.crest, role: row.role, joinedAt: row.joined_at, probationUntil: row.probation_until ?? null };
 }
 
 // The ranks of a guild's members (1062; data/guilds.json `ranks`): R4 the
@@ -179,7 +173,7 @@ export async function guildView(db, characterId, now, known = {}) {
     db.prepare('SELECT c.id, c.name FROM guild_invites i JOIN characters c ON c.id = i.character_id WHERE i.guild_id = ? ORDER BY i.created_at').bind(guild?.id ?? 0),
     db
       .prepare(
-        `SELECT i.guild_id, i.created_at, g.name, g.tag, b.name AS invited_by,
+        `SELECT i.guild_id, i.created_at, g.name, g.tag, g.crest, b.name AS invited_by,
                 (SELECT COUNT(*) FROM guild_members m WHERE m.guild_id = i.guild_id) AS members
          FROM guild_invites i JOIN guilds g ON g.id = i.guild_id JOIN characters b ON b.id = i.invited_by
          WHERE i.character_id = ? ORDER BY i.created_at DESC`,
@@ -227,6 +221,7 @@ export async function guildView(db, characterId, now, known = {}) {
       id: guild.id,
       name: guild.name,
       tag: guild.tag,
+      ...crestOf(guild),
       size: caps.get(guild.id) ?? size,
       role: guild.role,
       // The character's own rank, and the ranks' rule under the members.
@@ -265,7 +260,7 @@ export async function guildView(db, characterId, now, known = {}) {
       ...(applications && { applications }),
       friends: friends.results.map((row) => ({ id: row.id, name: row.name, nameColor: nameColorOf(row.cosmetics), classId: row.class_id, level: row.level, online: online(row) })),
     },
-    invites: invites.results.map((row) => ({ guildId: row.guild_id, name: row.name, tag: row.tag, invitedBy: row.invited_by, members: row.members, size: caps.get(row.guild_id) ?? size, at: row.created_at })),
+    invites: invites.results.map((row) => ({ guildId: row.guild_id, name: row.name, tag: row.tag, ...crestOf(row), invitedBy: row.invited_by, members: row.members, size: caps.get(row.guild_id) ?? size, at: row.created_at })),
     ...(!guild && { applications }),
     rules: { foundLevel: found.level, foundGold: found.gold, size, name, tag },
   };

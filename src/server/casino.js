@@ -53,7 +53,7 @@ import { toHex } from './encoding.js';
 import { cardsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText, runInLanguage } from './i18n.js';
-import { guildTagSql } from './guilds.js';
+import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { counted, foreign } from './market.js';
 import { requireParlour } from './parlour.js';
 import { parlourAnswer, parlourClosed } from './platform.js';
@@ -161,7 +161,7 @@ async function lotteryView(db, row, now) {
   const [holders, last] = await db.batch([
     db
       .prepare(
-        `SELECT t.character_id, t.multiplier, c.name, ${guildTagSql('t.character_id')} AS guild_tag FROM lottery_tickets t JOIN characters c ON c.id = t.character_id
+        `SELECT t.character_id, t.multiplier, c.name, ${tagAndCrestSql('t.character_id')} AS tag_and_crest FROM lottery_tickets t JOIN characters c ON c.id = t.character_id
          WHERE t.day = ? ORDER BY t.created_at, t.character_id`,
       )
       .bind(day.key),
@@ -179,7 +179,7 @@ async function lotteryView(db, row, now) {
     tickets,
     pot,
     multipliers: lottery.multipliers.map((multiplier) => ({ multiplier, price: lotteryPrice(multiplier, content()), win: lotteryPrize(pot, multiplier) })),
-    players: holders.results.map((holder) => ({ name: holder.name, guildTag: holder.guild_tag ?? null, multiplier: holder.multiplier })),
+    players: holders.results.map((holder) => ({ name: holder.name, ...tagAndCrest(holder.tag_and_crest), multiplier: holder.multiplier })),
     mine: Boolean(own),
     myTicket: own ? { multiplier: own.multiplier, win: lotteryPrize(pot, own.multiplier) } : null,
     endsAt: day.endsAt,

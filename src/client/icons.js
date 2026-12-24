@@ -92,6 +92,8 @@ export const ICONS = {
   firework: [path('M12 3.5v4.5M12 16v4.5M3.5 12H8M16 12h4.5M6 6l3.2 3.2M14.8 14.8L18 18M18 6l-3.2 3.2M9.2 14.8L6 18')],
   trophy: [path('M8 3.5h8V9a4 4 0 0 1-8 0z'), path('M8 5.5H4.5c0 3 1.5 4.8 3.7 5M16 5.5h3.5c0 3-1.5 4.8-3.7 5'), path('M12 13v3.5M9 20.5h6M10 16.5h4v4h-4z')],
   banner: [path('M6 21V3'), path('M6 4h12l-3 4 3 4H6')],
+  // What the player may change here: the guild's crest (crest-window.js).
+  pencil: [path('M4 20l1-4.2L16.2 4.6a1.6 1.6 0 0 1 2.3 0l.9.9a1.6 1.6 0 0 1 0 2.3L8.2 19z'), path('M14 7l3 3')],
   // A champion's floor on the Wieże's board (tower-board.js): a crown of
   // three points over its band.
   crown: [path('M4.5 16.5L3 7.5l5 4.2 4-6.7 4 6.7 5-4.2-1.5 9z'), path('M4.5 19.5h15')],

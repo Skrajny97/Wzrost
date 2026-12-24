@@ -6,7 +6,7 @@
 // time, but for the pets: up to three go along on an exploration and one, or
 // none, stands on the portrait (choosePets). With a frame worn, the character's name may show in
 // the frame's colour wherever names show, as its guild's tag does
-// (nameColorOf beside guildTagSql). In the Skórki, besides the outfits,
+// (nameColorOf beside tagAndCrestSql). In the Skórki, besides the outfits,
 // the looks of evolution: after its first evolution the character may wear
 // for free its class's look from before it or an earlier form's, one look
 // at a time with an outfit (formLooks in the engine). And its Rozszerzenia

@@ -23,6 +23,7 @@
 // the one shown last on the device opens first.
 
 import { professionSprite } from '../art.js';
+import { crestMark } from '../crest.js';
 import { fill, h, icon } from '../dom.js';
 import { formatNumber } from '../format.js';
 import { t } from '../i18n.js';
@@ -32,7 +33,7 @@ import { openProfile } from '../profile.js';
 import { rankingPage } from '../ranking-pages.js';
 import { call, state } from '../state.js';
 import { openGuildCard } from '../guild-apply.js';
-import { framedName, guildTag, howItWorks, withButton } from '../ui.js';
+import { framedName, guildTag, howItWorks, tagAndCrest, withButton } from '../ui.js';
 
 // The orders and their columns, their words shown in the page's language
 // (t()).
@@ -327,7 +328,7 @@ function mountCharacterRanking(container, towers = false) {
                         }),
                         row.nameColor,
                       ),
-                      guildTag(row.guildTag),
+                      tagAndCrest(row.guildTag, row.guildCrest),
                       row.role && h('span', { class: `chat-role chat-role--${row.role}`, text: `(${row.role})` }),
                       // The title of an achievement it wears (1036.3 B).
                       row.title && h('span', { class: 'ranking-title', text: row.title }),
@@ -404,7 +405,9 @@ function mountGuildRanking(container) {
                   {},
                   h('th', { scope: 'col', 'aria-label': t('Miejsce'), text: columns.place }),
                   h('th', { scope: 'col', text: columns.guild }),
-                  h('th', { scope: 'col', text: columns.members }),
+                  // On a phone an icon, so that a guild's name with its crest
+                  // stays on one line.
+                  h('th', { scope: 'col', class: 'ranking-members', 'aria-label': columns.members }, h('span', { text: columns.members }), icon('people', { size: 18 })),
                   h('th', { scope: 'col', class: 'ranking-sorted', 'aria-sort': 'descending', text: columns.fame }),
                 ),
               ),
@@ -416,7 +419,18 @@ function mountGuildRanking(container) {
                     'tr',
                     { class: row.own ? 'ranking-own' : undefined },
                     h('td', { class: 'ranking-number', text: formatNumber(row.place) }),
-                    h('td', { class: 'ranking-name' }, h('span', { class: 'ranking-who' }, guildTag(row.tag), h('button', { type: 'button', class: 'chat-name ranking-guild', text: row.name, 'aria-label': t('{name}: zobacz gildię', { name: row.name }), onClick: (event) => withButton(event.currentTarget, () => openGuildCard(row.id)) }))),
+                    // The crest, the name and the tag, which goes under a long name.
+                    h(
+                      'td',
+                      { class: 'ranking-name' },
+                      h(
+                        'span',
+                        { class: 'ranking-who ranking-who--guild' },
+                        crestMark(row.crest, { guild: row.tag }),
+                        h('button', { type: 'button', class: 'chat-name ranking-guild', text: row.name, 'aria-label': t('{name}: zobacz gildię', { name: row.name }), onClick: (event) => withButton(event.currentTarget, () => openGuildCard(row.id)) }),
+                        guildTag(row.tag),
+                      ),
+                    ),
                     h('td', { text: formatNumber(row.members) }),
                     h('td', { class: 'ranking-sorted', text: formatNumber(row.fame) }),
                   ),

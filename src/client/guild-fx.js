@@ -591,7 +591,7 @@ export function fxPlace(root, kindId, tone) {
     ring(run, layer, at, glowTone, size, { grow: 1.8, delay: 260 });
     glow(run, plate, glowTone, 1000);
     sparks.burst({ x: at.x, y: at.y, count: 18, colors, spread: Math.PI, speed: [50, 140], life: [360, 640], sizes: [2, 3], gravity: tone === 'gold' ? 0 : 160, drag: 2.5 });
-    for (const pip of plate.querySelectorAll('.conquest-pip--ours')) stamp(run, pip, { delay: 300, from: 2.2, duration: 380 });
+    for (const mark of plate.querySelectorAll('.conquest-crest--ours')) stamp(run, mark, { delay: 300, from: 2.2, duration: 380 });
     await run.wait(1000);
   });
 }

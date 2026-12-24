@@ -19,7 +19,7 @@ import { CLASS_ICONS } from '../icons.js';
 import { doingText, presenceText } from '../party-doing.js';
 import { openProfile } from '../profile.js';
 import { call, isUnlocked, serverNow, state, unlockInfo } from '../state.js';
-import { confirmAction, framedName, guildTag, howItWorks, toast, withButton } from '../ui.js';
+import { confirmAction, framedName, howItWorks, tagAndCrest, toast, withButton } from '../ui.js';
 
 // A member's dot (the Znajomi's colours, styles.css): green while its copy
 // would go with the character, red while their class levels are too far
@@ -301,7 +301,7 @@ export function mountParty(container) {
         }),
         person.nameColor,
       ),
-      guildTag(person.guildTag),
+      tagAndCrest(person.guildTag, person.guildCrest),
       // The class level too, as the profile says it: the party's range is
       // of class levels.
       person.level &&

@@ -43,7 +43,7 @@
 // Ustawienia and "Zgłoś błąd", with a screenshot picked too; on the Wieże's
 // board the Wieża Przymierzy's switch and the next floor's sheet on a
 // phone, its panel on a computer; where the Gildia is a board, GUILD_BOARD,
-// the Skrzynia Sławy over it, the Oblężenie's order sheet and a clash's
+// the Skrzynia Sławy and the window of its crest over it, the Oblężenie's order sheet and a clash's
 // playback, a machine's donation sheet, and the defence at the Sala Narad,
 // ?siege=defend, with the champions' sheet; the guild's sieges real ones,
 // tools/siege-scene.cjs), it looks for a
@@ -608,7 +608,7 @@ const SHEETS = {
   // "Parametry dodatkowe" (with the side stats, 1218).
   // Applying to a Gildia (guild-apply.js): a guild's card from the Ranking, whose
   // "Gildie" TABS opens last; whom the guild takes, and the words to report.
-  '#/spolecznosc/ranking': [{ name: 'karta gildii', tap: 'button.ranking-guild', script: true, ready: '.apply-crest--big', words: true }],
+  '#/spolecznosc/ranking': [{ name: 'karta gildii', tap: 'button.ranking-guild', script: true, ready: '.apply-head .crest--big', words: true }],
   '#/gildia/members': [
     { name: 'Kto może się zgłosić', tap: '[data-apply="settings"]', ready: '.apply-settings', words: true },
     { name: 'Zgłoś słowa', anew: true, tap: '.apply-report', ready: '.button--danger', words: true },
@@ -903,6 +903,9 @@ async function main() {
   sql(`UPDATE fame_points SET points = 123456 WHERE character_id = (SELECT id FROM characters WHERE name = '${name}')`);
   // A guild of its own, with a long name, for the Gildia's tabs.
   if ((await api('POST', '/api/guild/found', { name: `Bractwo Żelaznych ${stamp}`, tag: `W${stamp.slice(-3).toUpperCase()}` })) >= 400) throw new Error('Nie powstała gildia.');
+  // With a crest (guild-crest.js) beside its tag on the lists, in the Czat and
+  // on the map of the Podbój.
+  if ((await api('POST', '/api/guild/crest', { sign: 'axes', colour: 'silver' })) >= 400) throw new Error('Gildia nie dostała herbu.');
   // Fifteen more members, all in the Wojna's reserve: the author's guild had
   // as many, and one row of their busts made the page three screens wide on
   // a Galaxy S23 Ultra (11.11.2026). They are characters of an account of
@@ -1286,7 +1289,11 @@ async function main() {
     ];
   }
   if (here.guildBoard) {
-    SHEETS['#/gildia'] = [{ name: 'Skrzynia Sławy', tap: '.fame-strip', ready: '.fame-tiers', words: true }];
+    SHEETS['#/gildia'] = [
+      { name: 'Skrzynia Sławy', tap: '.fame-strip', ready: '.fame-tiers', words: true },
+      // The window of the guild's crest (crest-window.js, 3460), for its leader.
+      { name: 'Herb Gildii', anew: true, tap: '.crest-change', ready: '.crest-window', words: true },
+    ];
     sql(rivalsSql(stamp).join('; '));
     sql(siegeSql({ leader: name, members: [...Array.from({ length: 15 }, (_, index) => `Rezerwowy${stamp}${index}`), marked], stamp, now: Date.now(), defendAt: 'hall' }).join('; '));
     SHEETS['#/gildia/siege'] = [

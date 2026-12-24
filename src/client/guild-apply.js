@@ -7,6 +7,7 @@
 // or why not. For the leader and the deputies, in the Sala Narad: who waits, and
 // whom the guild takes. The rows and the numbers are the Targowisko's (.mk-…).
 
+import { crestMark } from './crest.js';
 import { fill, h, icon } from './dom.js';
 import { countOf, formatNumber } from './format.js';
 import { t } from './i18n.js';
@@ -16,7 +17,7 @@ import { simpleMode } from './power.js';
 import { openProfile } from './profile.js';
 import { bust } from './screens/select.js';
 import { call, serverNow } from './state.js';
-import { closeSheet, openSheet, toast, withButton } from './ui.js';
+import { closeSheet, guildTag, openSheet, toast, withButton } from './ui.js';
 
 const DAY = 86400000;
 const HOUR = 3600000;
@@ -36,12 +37,13 @@ function ago(at) {
 
 const label = (text, more = null) => h('p', { class: 'mk-label' }, h('span', { text }), more !== null && h('span', { text: more }));
 const card = (name, ...parts) => h('section', { class: 'card ex-card mk-card', 'aria-label': name }, h('div', { class: 'ex-body' }, parts));
-const crest = (guild, big = false) => h('span', { class: `slot apply-crest${big ? ' apply-crest--big' : ''}`, 'aria-hidden': 'true' }, h('span', { text: guild.tag }));
 const small = (text, kind, onClick, more = {}) => h('button', { type: 'button', class: `button button--${kind} button--small`, text, onClick, ...more });
-// A line of a list: the crest and two lines of words, all of it a button with
-// `onClick`, and what stands at its end.
+// A guild's name with its tag after it.
+const titled = (guild) => [`${guild.name} `, guildTag(guild.tag)];
+// A line of a list: the guild's crest (crest.js) and two lines of words, all of
+// it a button with `onClick`, and what stands at its end.
 const row = (guild, words, end, onClick) =>
-  h('li', {}, h('div', { class: 'mk-parcel' }, h('button', { type: 'button', class: 'mk-row', onClick }, crest(guild), h('span', { class: 'mk-row-words' }, h('strong', { text: guild.name }), h('span', {}, words))), end));
+  h('li', {}, h('div', { class: 'mk-parcel' }, h('button', { type: 'button', class: 'mk-row', onClick }, crestMark(guild.crest, { guild: guild.tag }), h('span', { class: 'mk-row-words' }, h('strong', {}, titled(guild)), h('span', {}, words))), end));
 
 // --- Outside a guild ---------------------------------------------------------
 
@@ -190,8 +192,8 @@ export async function openGuildCard(id, { after = null } = {}) {
     h(
       'div',
       { class: 'item-head apply-head' },
-      crest(guild, true),
-      h('div', {}, h('h2', { class: 'item-title', text: guild.name }), h('p', { class: 'item-meta', text: [guild.fame > 0 && guild.place && t('{place}. miejsce w Sławie tygodnia', { place: formatNumber(guild.place) }), guild.leader && t('lider: {name}', { name: guild.leader })].filter(Boolean).join(' · ') })),
+      crestMark(guild.crest, { look: 'big', guild: guild.tag }),
+      h('div', {}, h('h2', { class: 'item-title' }, titled(guild)), h('p', { class: 'item-meta', text: [guild.fame > 0 && guild.place && t('{place}. miejsce w Sławie tygodnia', { place: formatNumber(guild.place) }), guild.leader && t('lider: {name}', { name: guild.leader })].filter(Boolean).join(' · ') })),
     ),
     h(
       'div',

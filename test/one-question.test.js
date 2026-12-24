@@ -9,9 +9,19 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { aimPlace, buildPlace, feedPlace, gatherPlace, getOak, getPlace, loadWagon, sendPerson } from '../src/server/brotherhood-place.js';
 import { getHuntingGround } from '../src/server/brotherhoods.js';
-import { getCharacter, loadCharacter, loadPlayer, requirePlayer } from '../src/server/characters.js';
+import { characterProfile, getCharacter, loadCharacter, loadPlayer, requirePlayer } from '../src/server/characters.js';
+import { readChat } from '../src/server/chat.js';
+import { friendsView, ranking } from '../src/server/community.js';
+import { getConquest } from '../src/server/conquest.js';
 import { readFeatures } from '../src/server/features.js';
+import { getGuildCard } from '../src/server/guild-applications.js';
+import { getGuildFameChest } from '../src/server/guild-fame-chest.js';
+import { guildRanking } from '../src/server/guild-fame.js';
+import { getGuildSiege } from '../src/server/guild-siege.js';
+import { getGuild } from '../src/server/guilds.js';
 import { claimHunt } from '../src/server/hunts.js';
+import { getOnlinePlayers } from '../src/server/online.js';
+import { getParty } from '../src/server/parties.js';
 import { content } from './helpers/content.js';
 import { rounds } from './helpers/rounds.js';
 import { useServer } from './helpers/server.js';
@@ -179,6 +189,96 @@ describe('with the Najazdy on', () => {
     };
     const plain = await claimed(FLAGS, false, now);
     assert.equal(await claimed({ ...FLAGS, INVASIONS: 'on' }, true, now + 3 * 3_600_000), plain);
+    readFeatures({});
+  });
+});
+
+// A guild's crest (3460, src/server/guild-crest.js) is one more word of the
+// question for its tag (tag-and-crest.js) or of the row it is read with: no
+// look asks the database for anything more once a guild has chosen one.
+describe("with a guild's crest", () => {
+  const FLAGS = { GUILD_BOARD: 'on', CONQUEST: 'on', CONQUEST_BARS: 'on' };
+  const { call, db, signUp } = useServer({ ...FLAGS, TEST_CLOCK: 'on' });
+
+  // A database that counts its questions, those asked together one by one.
+  function counting(base) {
+    let count = 0;
+    const asked = (run) => {
+      count += 1;
+      return run();
+    };
+    const statement = (raw) => ({ raw, bind: (...values) => statement(raw.bind(...values)), first: (column) => asked(() => (column === undefined ? raw.first() : raw.first(column))), all: () => asked(() => raw.all()), run: () => asked(() => raw.run()) });
+    return {
+      DB: {
+        prepare: (sql) => statement(base.prepare(sql)),
+        batch: (list) => {
+          count += list.length;
+          return base.batch(list.map((one) => one.raw));
+        },
+      },
+      count: () => count,
+    };
+  }
+
+  test('every look with the tag of a guild asks for as much as without one', async () => {
+    readFeatures(FLAGS);
+    // Monday 30 November 2026, 00:10 in Poland, and an hour later.
+    const now = Date.UTC(2026, 10, 29, 23, 10);
+    const base = await db();
+    const run = (sql, ...binds) => base.prepare(sql).bind(...binds).run();
+    const cookies = {};
+    const as = async (name, method, path, body, at = now) => {
+      const { status, data } = await call(method, path, { cookie: cookies[name], body, now: at });
+      assert.ok(status < 300, `${path}: ${JSON.stringify(data).slice(0, 300)}`);
+      return data;
+    };
+    for (const [name, guild, tag] of [['Ada', 'Gontyna', 'GT'], ['Dana', 'Kruki', 'KR']]) {
+      ({ cookie: cookies[name] } = await signUp(name.toLowerCase()));
+      await as(name, 'POST', '/api/character', { name, classId: 'warrior', appearance: 'female' });
+      await run('UPDATE characters SET level = 120, class_level = 99, gold = 5000, seen_at = ? WHERE name = ?', now, name);
+      await run('UPDATE users SET chat_rules_at = 1, seen_at = ? WHERE login = ?', now, name.toLowerCase());
+      await as(name, 'POST', '/api/guild/found', { name: guild, tag }, now - 86_400_000);
+      await run("INSERT INTO guild_fame (guild_id, week, points) SELECT id, '2026-W40', 100 FROM guilds WHERE tag = ?", tag);
+    }
+    const { id } = await base.prepare("SELECT id FROM guilds WHERE tag = 'GT'").first();
+    await as('Ada', 'POST', '/api/chat', { channel: 'global', text: 'Dzień dobry' });
+    await as('Ada', 'POST', '/api/friends/invite', { name: 'Dana' });
+    await as('Ada', 'POST', '/api/party/invite', { name: 'Dana' });
+    // One territory of the Podbój in the guild's hands.
+    await as('Dana', 'GET', '/api/guild/conquest');
+    await run("UPDATE conquest_territories SET guild_id = ?, tenure = tenure + 1, since = ?, ends_at = ? WHERE kind = 'mine' AND copy = 1", id, now, now + 86_400_000);
+
+    const later = now + 3_600_000;
+    await run('UPDATE users SET seen_at = ?', later);
+    const looks = [
+      ['Ada', '/api/character', getCharacter],
+      ['Ada', '/api/guild', getGuild],
+      ['Ada', '/api/guild/fame-chest', getGuildFameChest],
+      ['Ada', '/api/party', getParty],
+      ['Dana', '/api/chat?channel=global', readChat],
+      ['Dana', '/api/friends', friendsView],
+      ['Dana', '/api/online/players', getOnlinePlayers],
+      ['Dana', '/api/ranking', ranking],
+      ['Dana', '/api/ranking/guilds?period=all', guildRanking],
+      ['Dana', '/api/profile/Ada', characterProfile, { name: 'Ada' }],
+      ['Dana', `/api/guild/card?id=${id}`, getGuildCard],
+      ['Dana', '/api/guild/conquest', getConquest],
+      ['Dana', '/api/guild/siege', getGuildSiege],
+    ];
+    const asked = async () => {
+      const counts = {};
+      for (const [name, path, look, params] of looks) {
+        // The first look makes what the hour or the week brings.
+        await as(name, 'GET', path, undefined, later);
+        const { DB, count } = counting(base);
+        const answer = await look({ env: { DB }, request: new Request(`https://insightrpg.com${path}`, { headers: { Cookie: cookies[name] } }), now: later, params });
+        counts[path] = [count(), (await answer.text()).includes('oak-green')];
+      }
+      return counts;
+    };
+    const without = await asked();
+    await as('Ada', 'POST', '/api/guild/crest', { sign: 'oak', colour: 'green' });
+    assert.deepEqual(await asked(), Object.fromEntries(Object.entries(without).map(([path, [count]]) => [path, [count, true]])));
     readFeatures({});
   });
 });

@@ -26,6 +26,7 @@ import { content } from './content.js';
 import { guildBoardOn, guildLeagueOn, guildWarsOn } from './features.js';
 import { nameHeroes } from './guild-heroes.js';
 import { raiseBanners } from './guild-lands.js';
+import { crestOf } from './tag-and-crest.js';
 import { fameNumbers, memberFameFreeze } from './guild-members.js';
 import { settleSieges } from './guild-siege.js';
 import { settleWars } from './guild-wars.js';
@@ -272,7 +273,7 @@ export async function guildRanking(context) {
   const [rows, own] = await db.batch([
     db
       .prepare(
-        `SELECT g.id, g.name, g.tag, (SELECT COUNT(*) FROM guild_members m WHERE m.guild_id = g.id) AS members, ${total} AS fame
+        `SELECT g.id, g.name, g.tag, g.crest, (SELECT COUNT(*) FROM guild_members m WHERE m.guild_id = g.id) AS members, ${total} AS fame
          FROM (${fame.sql}) live JOIN guilds g ON g.id = live.guild_id ORDER BY fame DESC, g.id`,
       )
       .bind(...fame.binds),
@@ -293,6 +294,7 @@ export async function guildRanking(context) {
       id: row.id,
       name: row.name,
       tag: row.tag,
+      ...crestOf(row),
       members: row.members,
       fame: row.fame,
       own: row.id === ownId,

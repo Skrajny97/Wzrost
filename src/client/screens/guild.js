@@ -37,6 +37,8 @@
 import { placeArt, technologySprite } from '../art.js';
 import { chatLength } from '../chat-length.js';
 import { channelRead, checkGuildTodo, guildSeen, guildTodoNews, noticeNews, onChatNews } from '../chat-news.js';
+import { crestMark } from '../crest.js';
+import { openCrestWindow } from '../crest-window.js';
 import { $, fill, h, icon } from '../dom.js';
 import { dateTimeFormat, formatNumber, timeFormat } from '../format.js';
 import { t } from '../i18n.js';
@@ -595,7 +597,12 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
           h(
             'li',
             { class: 'friend' },
-            h('p', { class: 'party-invite', text: t('{name} [{tag}]: zaprasza {inviter}. Członków: {members} z {size}.', { name: invite.name, tag: invite.tag, inviter: invite.invitedBy, members: invite.members, size: invite.size ?? view.rules.size }) }),
+            h(
+              'p',
+              { class: 'party-invite crest-line' },
+              crestMark(invite.crest, { guild: invite.tag }),
+              h('span', { text: t('{name} [{tag}]: zaprasza {inviter}. Członków: {members} z {size}.', { name: invite.name, tag: invite.tag, inviter: invite.invitedBy, members: invite.members, size: invite.size ?? view.rules.size }) }),
+            ),
             h(
               'div',
               { class: 'friend-actions' },
@@ -747,9 +754,18 @@ function mountGuild(container, { part: shown = 'whole' } = {}) {
     return h(
       'section',
       { class: 'card', 'aria-labelledby': 'guild-title' },
-      // The tag as beside the names, in gold for the best guild of last
-      // week, which its page names so (380 C).
-      h('h2', { class: 'card-title', id: 'guild-title' }, icon('banner', { size: 22 }), `${guild.name} `, guildTag(guild.tag)),
+      // Its crest, and for its leader and deputies "Zmień herb" (3460). The
+      // tag as beside the names, in gold for the best guild of last week,
+      // which its page names so (380 C).
+      h(
+        'div',
+        { class: 'crest-title' },
+        crestMark(guild.crest, { guild: guild.tag }) ?? icon('banner', { size: 22 }),
+        h('h2', { class: 'card-title', id: 'guild-title' }, `${guild.name} `, guildTag(guild.tag)),
+        guild.role !== 'member' &&
+          state.content.guildCrest &&
+          h('button', { type: 'button', class: 'button button--world button--small', text: state.content.guildCrest.texts.change, onClick: () => openCrestWindow(guild, (crest) => (guild.crest = crest)) }),
+      ),
       // Its name or tag its leader has to change (rename.js).
       guild.renaming && h('p', { class: 'muted', text: guild.renaming }),
       guild.champion && h('p', { class: 'guild-champion' }, icon('trophy', { size: 18 }), state.content.guildFame.champion),

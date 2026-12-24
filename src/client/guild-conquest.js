@@ -24,6 +24,7 @@
 import { createArena } from './arena.js';
 import { conquestArt, cropSprite, fishSprite, goldArt, herbSprite, materialSprite, mineralSprite, monsterSprite, portraitFace, resourceArt, scrollArt } from './art.js';
 import { checkGuildTodo } from './chat-news.js';
+import { crestMark, screenPixels } from './crest.js';
 import { fill, h, icon } from './dom.js';
 import { formatDecimal, formatMinutes, formatNumber, plural } from './format.js';
 import { preloadGateChest } from './gate-chest-fx.js';
@@ -35,7 +36,7 @@ import { t } from './i18n.js';
 import { desktopLayout, onLayoutChange } from './layout-mode.js';
 import { dayPart } from './scenes.js';
 import { call, serverNow, state } from './state.js';
-import { afterSheet, guildTag, howItWorks, openSheet, toast, withButton } from './ui.js';
+import { afterSheet, howItWorks, openSheet, tagAndCrest, toast, withButton } from './ui.js';
 
 const BOARD_WIDTH = 320;
 const BOARD_HEIGHT = 512;
@@ -324,8 +325,18 @@ export function mountConquest(container) {
 
   // --- The board --------------------------------------------------------
 
+  // A copy's mark on the plate: the crest of the guild that holds it, or a
+  // free one's square (3461). The guild's own is stamped on the map as it
+  // takes the territory (guild-fx.js fxPlace).
+  function copyMark({ holder }) {
+    if (!holder) return h('span', { class: 'conquest-pip conquest-pip--free' });
+    const mark = crestMark(holder.crest, { guild: holder.tag });
+    if (holder.own) mark?.classList.add('conquest-crest--ours');
+    return mark;
+  }
+
   // A territory's place on the map: its area tapped, its plate under it
-  // with its name and a square for every copy (1436 A).
+  // with its name and the mark of every copy (1436 A).
   function place(kind) {
     const copies = copiesOf(kind.id);
     const count = (which) => copies.filter((territory) => stateOf(territory) === which).length;
@@ -342,13 +353,9 @@ export function mountConquest(container) {
       },
       h(
         'span',
-        { class: 'conquest-plate', 'aria-hidden': 'true' },
+        { class: `conquest-plate${copies.some((territory) => territory.holder) ? ' conquest-plate--crest' : ''}`, 'aria-hidden': 'true' },
         h('span', { class: 'conquest-plate-name', text: kind.name }),
-        h(
-          'span',
-          { class: 'conquest-pips' },
-          copies.map((territory) => h('span', { class: `conquest-pip conquest-pip--${stateOf(territory)}` })),
-        ),
+        h('span', { class: 'conquest-pips' }, copies.map(copyMark)),
         foePips(copies),
       ),
     );
@@ -381,13 +388,20 @@ export function mountConquest(container) {
 
   const board = () => h('div', { class: `conquest-map conquest-map--${dayPart()}`, role: 'group', 'aria-label': texts.board }, ground, kinds.map(place));
 
-  const legend = () =>
-    h(
+  // The marks in words: a free territory's square, the guild's own crest, and
+  // another guild's, one of those on the map.
+  const legend = () => {
+    const other = view.territories.find((territory) => territory.holder && !territory.holder.own)?.holder;
+    const item = (mark, which) => h('span', { class: 'conquest-legend-item' }, mark, texts.legend[which]);
+    return h(
       'p',
       { class: 'conquest-legend' },
-      ['free', 'ours', 'theirs'].map((which) => h('span', { class: 'conquest-legend-item' }, h('span', { class: `conquest-pip conquest-pip--${which}` }), texts.legend[which])),
+      item(h('span', { class: 'conquest-pip conquest-pip--free' }), 'free'),
+      view.guild && item(crestMark(view.guild.crest, { guild: view.guild.tag }), 'ours'),
+      other && item(crestMark(other.crest, { guild: other.tag }), 'theirs'),
       rules.defenderBars && view.territories.some((territory) => territory.assault?.started || (territory.holder?.own && territory.assault?.leader)) && h('span', { class: 'conquest-legend-item' }, foeBars([1, 0.6, 0.2]), texts.legendBars),
     );
+  };
 
   // The guild's territories and the character's attacks, over the board,
   // and why the guild cannot take territories, while it cannot.
@@ -506,7 +520,7 @@ export function mountConquest(container) {
   // How far the furthest of the guilds that strike the guild's own
   // territory has got, and how many more strike it (CONQUEST_BARS).
   const assaultLine = ({ leader, others }) => [
-    guildTag(leader.tag),
+    tagAndCrest(leader.tag, leader.crest),
     ' ',
     h('span', { text: [`${leader.name} ${filled(texts.ownAssault, { percent: Math.max(1, Math.floor(leader.share * 100)) })}`, others > 0 && filled(texts.ownAssaultMore, { count: others })].filter(Boolean).join(' ') }),
   ];
@@ -653,8 +667,8 @@ export function mountConquest(container) {
       which === 'free'
         ? h('span', { class: 'conquest-holder', text: texts.system })
         : which === 'ours'
-          ? h('span', { class: 'conquest-holder' }, texts.yours, ' ', guildTag(territory.holder.tag))
-          : h('span', { class: 'conquest-holder' }, guildTag(territory.holder.tag), ' ', territory.holder.name);
+          ? h('span', { class: 'conquest-holder' }, texts.yours, tagAndCrest(territory.holder.tag, territory.holder.crest))
+          : h('span', { class: 'conquest-holder' }, tagAndCrest(territory.holder.tag, territory.holder.crest), h('span', { text: territory.holder.name }));
     const shielded = which !== 'free' && territory.shieldUntil > now;
     return h(
       'li',
@@ -859,14 +873,16 @@ export function mountConquest(container) {
 
   // A plate by the map's edge moves inwards, so its name shows whole, as the
   // Osada's names do, and two plates side by side move apart, so neither
-  // covers the other on a narrow map (--plate-shift, styles.css).
+  // covers the other on a narrow map (--plate-shift, styles.css). Each ends on
+  // a whole pixel of the screen (--plate-lift), so that every pixel of the
+  // crests on it is an equal square (crest.js).
   function keepPlates() {
     const map = root.querySelector('.conquest-map');
     if (!map) return;
     const box = map.getBoundingClientRect();
     const margin = Math.max(4, box.width * PLATE_MARGIN);
     const plates = [...map.querySelectorAll('.conquest-plate')];
-    for (const plate of plates) plate.style.setProperty('--plate-shift', '0px');
+    for (const plate of plates) for (const name of ['--plate-shift', '--plate-lift']) plate.style.setProperty(name, '0px');
     const items = plates.map((plate) => ({ plate, rect: plate.getBoundingClientRect(), shift: 0 }));
     const left = (item) => item.rect.left + item.shift;
     const right = (item) => item.rect.right + item.shift;
@@ -891,7 +907,12 @@ export function mountConquest(container) {
       items.forEach(inside);
       if (!moved) break;
     }
-    for (const item of items) item.plate.style.setProperty('--plate-shift', `${Math.round(item.shift)}px`);
+    const pixels = screenPixels();
+    const whole = (value) => Math.round(value * pixels) / pixels - value;
+    for (const item of items) {
+      item.plate.style.setProperty('--plate-shift', `${item.shift + whole(left(item))}px`);
+      item.plate.style.setProperty('--plate-lift', `${whole(item.rect.top)}px`);
+    }
   }
 
   // On a computer the board fits the screen's height under the Namiot

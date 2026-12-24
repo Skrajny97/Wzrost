@@ -200,7 +200,8 @@ import { worldBossChestCount, worldBossTitleOf } from './world-boss.js';
 import { bannersNow } from './guild-lands.js';
 import { fameNotice } from './fame.js';
 import { applicationsOf } from './guild-applications.js';
-import { guildOf, guildRemoval, guildTagSql } from './guilds.js';
+import { crestOf, tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
+import { guildOf, guildRemoval } from './guilds.js';
 import { campShare, guildPerks } from './guild-lab.js';
 import { guildSeatSql } from './guild-seat.js';
 import { guildPatronSql } from './guild-shrine.js';
@@ -410,7 +411,7 @@ function playerStatements(db, whose, value) {
     // limits (activitiesLeft). The names its player has to change
     // (refused-names.js). And what lights the dot of the Najazdy, where they
     // are (invasions.js).
-    `SELECT (SELECT COUNT(*) FROM market_parcels WHERE character_id = one.id) AS waiting, ${guildTagSql('one.id')} AS guild_tag,
+    `SELECT (SELECT COUNT(*) FROM market_parcels WHERE character_id = one.id) AS waiting, ${tagAndCrestSql('one.id')} AS tag_and_crest,
        (SELECT json_object('members', COUNT(*), 'players', COUNT(DISTINCT c.user_id),
             'whole', EXISTS (SELECT 1 FROM parties WHERE id = mine.party_id) AND (COUNT(*) > 1 OR EXISTS (SELECT 1 FROM party_invites WHERE party_id = mine.party_id)))
           FROM party_members mine JOIN party_members m ON m.party_id = mine.party_id JOIN characters c ON c.id = m.character_id
@@ -490,7 +491,7 @@ async function playerOf(db, [found, items, activities, avatarActivities, avatar2
     // each of its offers open there ends.
     marketWaiting: parcels.results[0]?.waiting ?? 0,
     marketEnds: JSON.parse(parcels.results[0]?.market_ends ?? '[]'),
-    guildTag: parcels.results[0]?.guild_tag ?? null,
+    ...tagAndCrest(parcels.results[0]?.tag_and_crest),
     // The names its player has to change first: [{ kind, name }].
     renames: JSON.parse(parcels.results[0]?.renames ?? '[]'),
     // What lights the dot of the Najazdy on the Walka (invasions.js).
@@ -2466,8 +2467,10 @@ export function characterView(player, now) {
     // chat's marks of what it read, chat-news.js) goes with it.
     id: row.id,
     name: row.name,
-    // Its guild's tag, in square brackets beside its name (guilds.js).
+    // Its guild's tag, in square brackets beside its name (guilds.js), and its
+    // crest, on the Ramka Sztandaru it wears.
     guildTag: player.guildTag ?? null,
+    ...(player.guildCrest && { guildCrest: player.guildCrest }),
     // Its name in its frame's colour, or null (cosmetics.js).
     nameColor: nameColor(cosmetics, content()),
     classId: row.class_id,
@@ -2953,8 +2956,8 @@ export async function characterProfile(context) {
       level: view.level,
       classLevel: view.classLevel,
       role: chatRole(context.env, found),
-      // Its guild, by name and tag (guilds.js), or null.
-      guild: guild && { id: guild.id, name: guild.name, tag: guild.tag },
+      // Its guild, by name, tag and crest (guilds.js), or null.
+      guild: guild && { id: guild.id, name: guild.name, tag: guild.tag, ...crestOf(guild) },
       // Its badges of the Bohaterowie tygodnia of the week before (1198 A,
       // guild-heroes.js), worn the whole week, whatever its guild now.
       heroes: (await badgesOf(db, found.id, context.now)).map((kind) => badgeView(kind, found.appearance)),
