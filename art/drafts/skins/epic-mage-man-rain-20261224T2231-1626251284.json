@@ -1,0 +1,19 @@
+{
+  "id": "epic-mage-man-rain",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Cloudherder, a human sorcerer half way into the form of the storm, stands calm and proud for his portrait, chest to the viewer, both feet firmly on the ground: a handsome young man with light natural skin, a smooth silver half mask covers his forehead, eyes and nose, ice blue eyes glow through it, below it his human mouth, jaw and chin are bare and well lit; long silver-white hair streams away like wisps of cloud, a small golden crown of lightning; a mantle of billowing slate blue and violet thunderclouds lies on his shoulders and from it falls a huge cloak of silver rain, a shining curtain of bright streaks of water that opens on both sides behind him down to the ground, where the drops splash into white spray; a long robe of dark storm-grey cloth with silver embroidery and silver edges, golden lightning branching over the chest, dark blue trousers and dark boots; one hand holds a tall crooked staff of dark oak with a blazing ball of lightning upright at his side, small lightning plays over the open palm of the other hand; a palette of slate blue, violet grey, bright silver, ice blue and a little electric yellow; standing in the middle of the image, the whole figure with everything he wears and carries inside the image, tall heroic human proportions with a small head, the figure about four fifths of the image height, empty space on every side, nothing cut off, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, majestic and epic, facing the viewer, three-quarter view, isolated figure on a plain background, Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins/epic-man-mage-rain.png",
+      "usage": "this design, stance, size and layout: the man, his silver mask with glowing eyes, the hair, the staff, the mantle of cloud and the great cloak of silver rain behind him with splashes on the ground; drawn as one clean finished picture, whole inside the image with empty space on the left and right"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0803244277106391
+  },
+  "images": 4
+}
