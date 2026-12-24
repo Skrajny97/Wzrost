@@ -385,7 +385,7 @@ for (const [name, some] of [['wszystkie gildie', crews.filter((crew) => crew.lis
 // and the first hours their members were really in the game, their measured
 // strengths, their habit of striking, and the bosses as the game would send
 // them; the bars of the days `bar` times as long, the Nemezis's `nemesis`.
-function playGuild(guild, own, { bars = rules.days.map((one) => one.attacks), nemesis = rules.week.attacks, most = 1 }, seed) {
+function playGuild(guild, own, { bars = rules.days.map((one) => one.attacks), nemesis = rules.week.attacks, most = 1, growth = null }, seed) {
   const rng = engine.createRng(seed);
   const stages = engine.gateStages(content);
   const noise = () => Math.exp(0.06 * Math.sqrt(-2 * Math.log(1 - rng.next())) * Math.cos(2 * Math.PI * rng.next()));
@@ -399,7 +399,7 @@ function playGuild(guild, own, { bars = rules.days.map((one) => one.attacks), ne
     const counted = own.filter((one) => [1, 2].some((back) => days.get(one.id).has(week[day] - back)));
     counts.set(stage, Math.max(1, counted.length));
     const attacks = stage === stages ? nemesis : bars[stage - 1];
-    left.set(stage, attacks * (counted.length > 0 ? counted : own.slice(0, 1)).reduce((sum, one) => sum + engine.gateStrength(power(one) * noise(), [], content), 0) * engine.strikeHpGrowth(content));
+    left.set(stage, attacks * (counted.length > 0 ? counted : own.slice(0, 1)).reduce((sum, one) => sum + engine.gateStrength(power(one) * noise(), [], content), 0) * (growth ? growth(Math.max(1, counted.length)) : engine.strikeHpGrowth(content)));
   };
   for (let day = 0; day < 7; day++) {
     if (day < stages - 1) come(day + 1, day);
@@ -431,7 +431,7 @@ function playGuild(guild, own, { bars = rules.days.map((one) => one.attacks), ne
   return { rows, guild, came: beaten === stages - 1 ? 1 : 0, fell: fell.has(stages) ? 1 : 0, beaten };
 }
 const played = [...guilds].map(([guild, list]) => [guild, list.filter((one) => settled.includes(one))]).filter(([, own]) => own.length >= 2);
-const groups = [['wszystkie', played], ['2–9 grających członków', played.filter(([, own]) => own.length < 10)], ['10 i więcej', played.filter(([, own]) => own.length >= 10)]];
+const groups = [['wszystkie', played], ['2–9 grających członków', played.filter(([, own]) => own.length < 10)], ['2–14 grających członków', played.filter(([, own]) => own.length < 15)], ['10 i więcej', played.filter(([, own]) => own.length >= 10)]];
 console.log('\n== Tydzień 14–20.12 rozegrany na nowo z prawdziwymi dniami, godzinami, siłą i zwyczajem członków (60 razy na gildię)');
 for (const [name, some] of groups) {
   if (some.length < MIN_GUILDS) {
@@ -445,11 +445,14 @@ for (const [name, some] of groups) {
   // those who came in time 74% struck, the Bestia, which stands all day,
   // 93%).
   const NOW = rules.days.map((one) => one.attacks);
-  const longer = (times) => NOW.map((one) => one * times);
-  for (const [title, bars, nemesis, most] of [
-    ...[1, 0.65, -0.75, -0.85, -0.93].flatMap((most) => [['dziś', NOW, rules.week.attacks, most], ['×1,2', longer(1.2), 2.7, most], ['×1,3', longer(1.3), 2.9, most], ['×1,4', longer(1.4), 3, most], ['×1,5', longer(1.5), 3.2, most], ['×1,6', longer(1.6), 3.4, most]]),
+  // The podcięcia's and the classes' part grows with the members counted:
+  // none for one, whole from five (24.12.2026).
+  const small = (count) => 1 + (engine.strikeHpGrowth(content) - 1) * Math.min(1, (count - 1) / 4);
+  const from = (first) => Array.from({ length: 6 }, (_, index) => Math.round((first + 0.05 * index) * 100) / 100);
+  for (const [title, bars, nemesis, most, growth] of [
+    ...[1, -0.75, -0.85, -0.93].flatMap((most) => [['dziś', NOW, rules.week.attacks, most, null], ['P', from(2.3), 2.7, most, small], ['Q', from(2.4), 2.8, most, small], ['R', from(2.5), 2.9, most, small], ['S', from(2.6), 3, most, small]]),
   ]) {
-    const all = some.flatMap(([guild, own]) => Array.from({ length: 60 }, (_, index) => playGuild(guild, own, { bars, nemesis, most }, `census:${guild}:${index}`)));
+    const all = some.flatMap(([guild, own]) => Array.from({ length: 60 }, (_, index) => playGuild(guild, own, { bars, nemesis, most, growth }, `census:${guild}:${index}`)));
     const rows = all.flatMap((one) => one.rows);
     const fallen = rows.filter((one) => one.hour !== null).map((one) => [one.guild, one.hour]);
     const met = all.filter((one) => one.came);
