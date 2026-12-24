@@ -1,0 +1,14 @@
+{
+  "id": "epic-warrior-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Spirit of the Mountains, a living mountain in the shape of a giant warrior, not a human: a colossal humanoid body of weathered grey granite cliffs, each shoulder is a steep snow-capped mountain peak with tiny dark green pine trees growing on its slopes, a white and ice blue waterfall pours from under one shoulder peak down along the arm, moss and tiny alpine flowers in the cracks of the stone, a small rugged stone head like a carved cliff with a mossy beard and a crown of snowy crags, eyes glowing warm gold like a sunrise, one tiny wooden hut with a lit golden window standing on the shoulder, fists and legs of stacked boulders, holding a colossal war hammer made of a huge boulder on a whole pine trunk, a palette of cool grey granite, white snow, dark pine green, ice blue water and a little warm gold; standing in the middle of the image, the whole figure from the top of the head to the ground, with everything around it, inside the image, the figure about four fifths of the image height, empty space on every side, nothing touching the edges of the image, highly detailed pixel art with fine details, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, facing the viewer, three-quarter view, isolated figure on a plain background, dark Slavic folklore fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08048519770304362
+  },
+  "images": 4
+}
