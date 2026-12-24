@@ -25,6 +25,7 @@ import { dateTimeFormat, formatNumber, timeFormat } from './format.js';
 import { t } from './i18n.js';
 import { SYSTEM_POINTS_ICON } from './icons.js';
 import { narrate } from './narrator.js';
+import { openProfile } from './profile.js';
 import { say } from './pvp-arena.js';
 import { walkScene } from './scenes.js';
 import { playSound } from './sound.js';
@@ -258,6 +259,10 @@ export function mountInvasions(container, { params = {} } = {}) {
     );
   }
 
+  // The other character's card, as in the Ranking: its gear and statistics (a
+  // player, 24.12.2026: „żeby podejrzeć z kim mamy doczynienia”).
+  const cardButton = (name) => h('button', { type: 'button', class: 'quiet-button rift-profile', text: t('Zobacz postać'), onClick: (event) => withButton(event.currentTarget, () => openProfile(name)) });
+
   // One exploration to invade: whose it is and who goes along, the chance and
   // the penalty, what a win brings, and the attack.
   function targetSheet(one) {
@@ -266,6 +271,7 @@ export function mountInvasions(container, { params = {} } = {}) {
     openSheet(
       who(one, one.name, { more: `${one.area.name} · ${say(texts.ends, { time: clock(one.endsAt) })}` }),
       one.party.length > 0 && h('p', { class: 'rift-with' }, faces(one.party), h('span', { text: names })),
+      cardButton(one.name),
       h(
         'dl',
         { class: 'rift-odds' },
@@ -342,6 +348,7 @@ export function mountInvasions(container, { params = {} } = {}) {
       h(
         'div',
         { class: 'rift-actions' },
+        one.other.card && cardButton(one.other.name),
         one.waiting && one.result === 'won' && h('button', { type: 'button', class: 'button button--system', text: texts.claim, onClick: (event) => claim(event.currentTarget) }),
         one.replay && h('button', { type: 'button', class: 'button button--world rift-watch', onClick: (event) => withButton(event.currentTarget, () => watch(one, words)) }, icon('eye', { size: 18 }), h('span', { text: texts.watch })),
       ),

@@ -114,7 +114,7 @@
       },
       "penalty": {
         "title": "The Invader's Penalty",
-        "text": "A stronger Invader loses a part of their HP and of the strength of their blows, so a defence always has a chance."
+        "text": "The stronger the Invader, the more of their HP and of the strength of their blows they lose, up to {most}%, so a defence always has a chance."
       },
       "toll": {
         "title": "A lost defence",

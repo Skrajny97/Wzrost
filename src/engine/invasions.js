@@ -42,9 +42,12 @@ import { say } from './text.js';
 export const invasionRules = (content) => content.invasions ?? null;
 
 // The levels a character of `level` may invade: at most target.levelShare of
-// the higher of the two levels apart (±30%, the author, 22.12.2026:
-// „różnicę do ±30% poziomu - wstępnie akceptuję”), and at low levels
-// target.levelMin levels.
+// the higher of the two levels apart, and at low levels target.levelMin
+// levels. ±30% at first (the author, 22.12.2026), ±60% since 0.8.75, with a
+// penalty that may be greater (penalty.most): on the first evening 85 of 100
+// lists were empty (the author, 24.12.2026: „Możemy zrobić większy zakres
+// dostępnych lvli a za to zwiekszyc zakres mozliwych oslabien
+// proporcjonalnie też”).
 /**
  * @param {number} level
  * @param {number} other
