@@ -1,0 +1,31 @@
+# What the players do in the Mapa za Bramą, the Leże Bestii and the Najazdy,
+# in sums (tools/evening-census.mjs). Run on a push of the tool to the work
+# branch, and again with "Re-run" later. Only reads; prints counts and shares
+# from three on, no names (the repository is public).
+name: Wieczór w liczbach
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/evening-census.mjs, .github/workflows/evening-census.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Mapa, Leże i Najazdy w liczbach
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/evening-census.mjs

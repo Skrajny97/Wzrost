@@ -1,0 +1,120 @@
+// How the players of the live game play what came with 0.8.73 and 0.8.74, in
+// sums: the Mapa za Bramą (guilds on it, trips, seats, wins), the Leże Bestii
+// (attacks, bosses down) and the Najazdy (who opened the Szczelina, invasions
+// and who won them), today and this week. Nothing is played out here: it
+// counts what the database holds, and takes nothing but SELECT.
+// The repository and its logs are public, so it prints no name, no id and
+// nothing of one guild or one player: counts from LEAST on, shares over at
+// least LEAST. An error is told by its place in the code alone.
+// Run by .github/workflows/evening-census.yml; `--file <sqlite>` on a local
+// database (a test of the tool itself).
+//
+//   node tools/evening-census.mjs
+
+const HOUR = 3600000;
+const DAY = 24 * HOUR;
+const LEAST = 3;
+const option = (name, fallback) => (process.argv.includes(`--${name}`) ? process.argv[process.argv.indexOf(`--${name}`) + 1] : fallback);
+
+function stop(error) {
+  const places = String(error?.stack ?? '').match(/(?:tools|src)\/[\w./-]+\.m?js:\d+/g) ?? [];
+  console.log(`stopped: ${error?.name ?? 'error'} at ${places.slice(0, 5).join(', ') || 'an unknown place'}`);
+  process.exit(1);
+}
+process.on('uncaughtException', stop);
+process.on('unhandledRejection', stop);
+
+
+async function openDatabase() {
+  const file = option('file', null);
+  if (file) {
+    const { DatabaseSync } = await import('node:sqlite');
+    const local = new DatabaseSync(file, { readOnly: true });
+    return async (sql, params) => local.prepare(sql).all(...params);
+  }
+  const token = String(process.env.CLOUDFLARE_API_TOKEN ?? '').trim();
+  const account = String(process.env.CLOUDFLARE_ACCOUNT_ID ?? '').trim();
+  if (!token || !account) throw new Error('no access');
+  const ask = async (address, init = {}) => {
+    for (let attempt = 1; ; attempt++) {
+      const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}${address}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+      const answer = await response.json().catch(() => null);
+      await new Promise((done) => setTimeout(done, response.status === 429 && attempt < 8 ? 15000 : 400));
+      if (response.status === 200) return answer;
+      if (response.status !== 429 || attempt >= 8) throw new Error('no answer');
+    }
+  };
+  const base = ((await ask('/d1/database?name=wzrost'))?.result ?? []).find((one) => one.name === 'wzrost')?.uuid;
+  if (!base) throw new Error('no database');
+  return async (sql, params) => (await ask(`/d1/database/${base}/query`, { method: 'POST', body: JSON.stringify({ sql, params }) }))?.result?.[0]?.results ?? [];
+}
+
+const query = await openDatabase();
+const select = async (sql, params = []) => {
+  if (!/^\s*SELECT\b/i.test(sql) || sql.includes(';')) throw new Error('only SELECT');
+  return query(sql, params);
+};
+
+const now = Number(option('now', Date.now()));
+// The Polish winter's day (UTC+1) and the week's Monday, as the server keys them.
+const dayOf = (at) => new Date(at + HOUR).toISOString().slice(0, 10);
+const today = dayOf(now);
+const midnight = Math.floor((now + HOUR) / DAY) * DAY - HOUR;
+const weekday = (new Date(now + HOUR).getUTCDay() + 6) % 7;
+const week = dayOf(now - weekday * DAY);
+const one = async (sql, params = []) => (await select(sql, params))[0] ?? {};
+const few = (n) => (n > 0 && n < LEAST ? `<${LEAST}` : String(n ?? 0));
+const share = (part, whole) => (whole >= LEAST ? `${Math.round((100 * part) / whole)}%` : '-');
+
+console.log(`== Wieczór w liczbach (${today}, ${new Date(now + HOUR).toISOString().slice(11, 16)})`);
+
+const guilds = await one("SELECT COUNT(DISTINCT m.guild_id) AS guilds, COUNT(*) AS members FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE c.role IN ('player', 'aside') AND c.seen_at > ?", [now - DAY]);
+console.log(`  gildii z kimś w grze przez ostatnią dobę: ${few(guilds.guilds)}, ich członków w grze: ${few(guilds.members)}`);
+
+const map = await one('SELECT COUNT(*) AS maps FROM guild_maps WHERE week = ?', [week]);
+const fives = await one(
+  `SELECT COUNT(*) AS fives, COUNT(DISTINCT f.guild_id) AS guilds, COALESCE(SUM(f.state = 'waiting'), 0) AS waiting, COALESCE(SUM(f.state = 'road'), 0) AS road, COALESCE(SUM(f.state = 'home'), 0) AS home, COALESCE(SUM(f.state = 'home' AND f.won = 1), 0) AS won
+   FROM guild_fives f JOIN guild_maps m ON m.id = f.map_id WHERE m.week = ?`,
+  [week],
+);
+const seats = await one(
+  `SELECT COUNT(*) AS seats, COUNT(DISTINCT p.character_id) AS people, COALESCE(SUM(p.day = ?), 0) AS today, COALESCE(SUM(p.vote = 'guild'), 0) AS forGuild
+   FROM guild_five_members p JOIN guild_fives f ON f.id = p.five_id JOIN guild_maps m ON m.id = f.map_id WHERE m.week = ?`,
+  [today, week],
+);
+const crews = await select(
+  `SELECT n, COUNT(*) AS fives FROM (SELECT COUNT(*) AS n FROM guild_five_members p JOIN guild_fives f ON f.id = p.five_id JOIN guild_maps m ON m.id = f.map_id WHERE m.week = ? AND f.state <> 'waiting' GROUP BY f.id) GROUP BY n ORDER BY n`,
+  [week],
+);
+const places = await one('SELECT COUNT(*) AS done FROM guild_map_places p JOIN guild_maps m ON m.id = p.map_id WHERE m.week = ? AND p.done_at IS NOT NULL', [week]);
+console.log('== Mapa za Bramą, ten tydzień');
+console.log(`  gildii z mapą ${few(map.maps)}, z co najmniej jedną wyprawą ${few(fives.guilds)}`);
+console.log(`  wypraw ${few(fives.fives)}: czeka na ludzi ${few(fives.waiting)}, w drodze ${few(fives.road)}, wróciło ${few(fives.home)}, z tego wygrało ${share(fives.won, fives.home)}`);
+console.log(`  zajętych miejsc ${few(seats.seats)} przez ${few(seats.people)} postaci, dziś ${few(seats.today)}; głos na gildię ${share(seats.forGuild, seats.seats)}`);
+console.log(`  ile osób w wyprawach, które wyszły: ${crews.map((row) => `${row.n}: ${few(row.fives)}`).join(', ') || 'jeszcze żadna'}; zdobytych miejsc ${few(places.done)}`);
+
+const hits = await one(
+  `SELECT COUNT(*) AS hits, COUNT(DISTINCT h.character_id) AS people, COUNT(DISTINCT g.expedition_id) AS guilds, COALESCE(SUM(h.damage = 0), 0) AS zero
+   FROM guild_expedition_hits h JOIN guild_expedition_guardians g ON g.id = h.guardian_id JOIN guild_expeditions e ON e.id = g.expedition_id WHERE e.den_at IS NOT NULL AND h.created_at >= ?`,
+  [midnight],
+);
+const bosses = await one(
+  `SELECT COUNT(*) AS bosses, COALESCE(SUM(g.fallen_at IS NOT NULL), 0) AS fallen FROM guild_expedition_guardians g JOIN guild_expeditions e ON e.id = g.expedition_id WHERE e.den_at IS NOT NULL AND g.stage > 10 AND EXISTS (SELECT 1 FROM guild_expedition_hits h WHERE h.guardian_id = g.id AND h.created_at >= ?)`,
+  [midnight],
+);
+console.log('== Leże Bestii, dziś');
+console.log(`  ataków ${few(hits.hits)} przez ${few(hits.people)} postaci z ${few(hits.guilds)} gildii, bez obrażeń ${few(hits.zero)}; bossów atakowanych ${few(bosses.bosses)}, z tego padło ${share(bosses.fallen, bosses.bosses)}`);
+
+const grown = await one("SELECT COUNT(*) AS people FROM characters WHERE role IN ('player', 'aside') AND level >= 25 AND seen_at > ?", [now - DAY]);
+const rifts = await one('SELECT COUNT(*) AS chosen, COALESCE(SUM(open), 0) AS open, COALESCE(SUM(changed_at IS NOT NULL), 0) AS changed FROM rifts');
+const trips = await one("SELECT COUNT(*) AS trips FROM rift_trips t JOIN activities a ON a.character_id = t.character_id AND a.seed = t.seed WHERE a.ends_at > ?", [now]);
+const invasions = await one(
+  `SELECT COUNT(*) AS invasions, COUNT(DISTINCT invader_id) AS invaders, COUNT(DISTINCT target_id) AS targets, COALESCE(SUM(revenge), 0) AS revenge, COALESCE(SUM(winner IS NULL), 0) AS waiting,
+     COALESCE(SUM(winner = 'target'), 0) AS kept, COALESCE(SUM(winner = 'invader'), 0) AS taken, COALESCE(SUM(winner = 'none'), 0) AS void, COALESCE(SUM(winner IN ('target', 'invader') AND ratio > 1), 0) AS stronger, COALESCE(SUM(winner = 'target' AND ratio > 1), 0) AS keptStronger
+   FROM invasions`,
+);
+const fought = invasions.kept + invasions.taken;
+console.log('== Najazdy, od początku');
+console.log(`  postaci od 25. poziomu w grze przez ostatnią dobę ${few(grown.people)}, wybór zrobiło ${few(rifts.chosen)} (Szczelina otwarta u ${share(rifts.open, rifts.chosen)}), zmieniło zdanie ${few(rifts.changed)}; wypraw do najechania teraz ${few(trips.trips)}`);
+console.log(`  najazdów ${few(invasions.invasions)} (rewanże ${few(invasions.revenge)}), Najeźdźców ${few(invasions.invaders)}, najechanych ${few(invasions.targets)}; czeka na koniec wyprawy ${few(invasions.waiting)}, bez walki ${few(invasions.void)}`);
+console.log(`  rozstrzygniętych ${few(fought)}: obrona wygrała ${share(invasions.kept, fought)}, przy silniejszym Najeźdźcy ${share(invasions.keptStronger, invasions.stronger)}`);
