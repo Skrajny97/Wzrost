@@ -116,6 +116,12 @@
       "skipLabel": "Pomiń objaśnienie",
       "skippedText": "Objaśnienie pominięte. Skrzynia Konta czeka w zakładce Obóz."
     },
+    "invasions": {
+      "title": "Najazdy",
+      "replay": true,
+      "skipLabel": "Pomiń objaśnienie",
+      "skippedText": "Objaśnienie pominięte. Najazdy czekają w zakładce Walka."
+    },
     "faint": {
       "title": "Porażka",
       "skipLabel": "Pomiń objaśnienie",
@@ -1547,6 +1553,22 @@
         "Ta skrzynia jest wspólna dla wszystkich postaci na Twoim koncie. Przedmiot włożony przez jedną postać wyjmie inna."
       ],
       "voice": "audio/narration/account-chest.mp3"
+    },
+    {
+      "id": "invasions-rift",
+      "kind": "point",
+      "chapter": "invasions",
+      "text": [
+        "Szczelina prowadzi na wyprawy innych graczy. Jeśli ją otworzysz, możesz je zakłócać… ale inni mogą zakłócać Twoje."
+      ]
+    },
+    {
+      "id": "invasions-last-fight",
+      "kind": "point",
+      "chapter": "invasions",
+      "text": [
+        "Na końcu wyprawy Najeźdźca toczy z Obrońcą ostatnią jego walkę. Za wygraną zgarniesz Odłamki Szczeliny, a za nie to, czego nie ma nigdzie indziej."
+      ]
     },
     {
       "id": "faint-first",
