@@ -262,7 +262,7 @@ const routes = [
   ['GET', '/api/author/skills/:id', authorSkillDemo],
   ['POST', '/api/author/chat/unmute', unmuteInChat],
   ['POST', '/api/author/chat/moderator', setModerator],
-  ['GET', '/api/content', () => json(publicContent())],
+  ['GET', '/api/content', ({ request, env }) => json(publicContent(), 200, contentKept(request, env))],
   ['GET', '/api/character', getCharacter],
   ['GET', '/api/profile/:name', characterProfile],
   ['POST', '/api/character', createCharacter],
@@ -1029,6 +1029,16 @@ async function health({ env, now }) {
   // whether new accounts can be made (not on the test version); `english`:
   // whether the page offers English beside Polish (only the test version).
   return json({ ok: true, time: now, version: env.APP_VERSION, google: googleConfigured(env) && (!iosApp() || appSignInOn(env)), ...(iosApp() && { apple: appSignInOn(env), push: apnsOn(env) }), registration: registrationOpen(), english: englishOn() });
+}
+
+// The content is one for a version of the game in a language, so a page that
+// names both in the address (src/client/state.js) keeps it until the next
+// version. The iPhone app's follows the Salon Gier's switch too (parlour.js)
+// and is asked for each time.
+function contentKept(request, env) {
+  const asked = new URL(request.url).searchParams;
+  const same = asked.get('v') === env.APP_VERSION && asked.get('lang') === language() && !iosApp();
+  return same ? { 'Cache-Control': 'private, max-age=31536000, immutable' } : {};
 }
 
 // The English of the page's own texts (data/en/strings.json), in a request
