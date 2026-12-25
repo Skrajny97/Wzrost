@@ -1,0 +1,19 @@
+{
+  "id": "epic6-glass-f",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Living Stained Glass, a mighty hero whose cloak is a window of day and night: a tall broad-shouldered powerful man about forty years old with a noble handsome human face, bright, clear and well drawn, light natural skin, two clearly visible eyes of the same size and height with white, brown irises and a dark pupil and a tiny highlight, both looking the same way toward the viewer, straight dark eyebrows, short black hair combed back, a short trimmed dark beard; he spreads his arms and holds the edges of his huge open cloak in both strong bare, well drawn human hands, and the whole cloak is made of translucent stained glass in thick black lead lines, only a few very large glowing panes: on the left half it is day, one big plain golden sun in an orange sky above dark red hills, on the right half it is night, one plain pale silver moon in a deep blue sky above a winding light blue river; the light burns behind the cloak and shines through every pane, bright in the middle, deep at the edges; under the cloak he wears fitted armour of large smooth panes of white and golden glass in black iron frames, a broad black iron belt, dark iron boots; coloured light falls through the cloak and lies in soft patches of orange, gold and blue on the ground round his feet; rich deep jewel colours, black iron and warm light; no cross, no halo, no wheel, no rays round the sun, no letters, no tiny panes, no feathers; standing in the middle of the image, the whole figure from the top of the head to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art with fine details, crisp clean dark outlines, legendary and majestic, epic heroic stance, chest to the viewer in three-quarter view, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/bow-master-male.png",
+      "usage": "only how the human face is drawn: two clear eyes with white and dark pupils, dark eyebrows, a nose and a mouth, light skin lit from one side; not the clothes, not the hair, not the weapon"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0803787947760688
+  },
+  "images": 4
+}
