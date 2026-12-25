@@ -114,6 +114,11 @@
       "skipLabel": "Skip the explanation",
       "skippedText": "Explanation skipped. The Settlement waits in the Settlement tab."
     },
+    "brotherhoods": {
+      "title": "Brotherhood Grounds",
+      "skipLabel": "Skip the explanation",
+      "skippedText": "Explanation skipped. The Brotherhood Grounds wait in the World tab, with their rules under “help”."
+    },
     "mining": {
       "title": "Mining and Jewelcrafting",
       "skipLabel": "Skip the explanation",

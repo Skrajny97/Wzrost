@@ -1358,27 +1358,30 @@ async function main() {
   if ((await page.evaluate(() => fetch('/api/content').then((response) => response.json()))).brotherhoodsGlade) {
     const { gladeSql } = await import('./glade-scene.mjs');
     sql(gladeSql({ name, level: 146 }).join('; '));
-    const room = (id) => ({ name: id, anew: true, tap: `[data-room="${id}"]`, keyed: true, ready: '.huts-room-level', words: true });
+    const room = (id) => ({ name: id, anew: true, tap: `[data-room="${id}"]`, keyed: true, ready: '.huts-level', words: true });
     const glade = ['#/swiat', '#/bractwa', '#/bractwa/hunting-ground'];
     SCREENS.splice(SCREENS.indexOf('#/osada'), 0, ...glade);
     for (const screen of glade) TRANSLATED.add(screen);
     SHEETS['#/bractwa'] = [
       { ...room('kitchen'), anew: false },
-      { name: 'mistrz', tap: '#sheet .huts-person', script: true, ready: '.huts-tale', words: true },
+      { name: 'mistrz', tap: '#sheet .huts-worker', script: true, ready: '.huts-tale', words: true },
+      { name: 'Księga', tap: '#sheet .huts-fold:has(.huts-book-pages) > summary', script: true, ready: '.huts-book-meeting' },
       { name: 'zdarzenie w Księdze', tap: '#sheet .huts-book-meeting > summary', script: true, ready: '.huts-book-meeting[open] .huts-book-text', words: true },
       { name: 'rozdział', within: '.tale-show', tap: '#sheet .tale-seal-face', script: true, ready: '.tale-show-close', words: true },
       { name: 'po rozdziale', tap: '.tale-show-close', script: true, ready: '.huts-person-head' },
       { name: 'podarunek', tap: '#sheet .huts-gift .button', script: true, ready: '.huts-pot-goods', words: true },
       room('herb-room'),
       room('forge'),
-      { name: 'scena', tap: '#sheet .huts-person >> nth=1', script: true, ready: '.huts-choices', words: true },
+      { name: 'scena', tap: '#sheet .huts-worker >> nth=1', script: true, ready: '.huts-choices', words: true },
       room('brewery'),
-      { name: 'zmęczona osoba', tap: '#sheet .huts-person', script: true, ready: '.huts-places', words: true },
+      { name: 'zmęczona osoba', tap: '#sheet .huts-worker', script: true, ready: '.huts-person-head', words: true },
+      { name: 'dokąd ją przenieść', tap: '#sheet .huts-fold:has(.huts-places) > summary', script: true, ready: '.huts-places', words: true },
       room('smiths-beds'),
+      { name: 'kto ma iść spać', tap: '#sheet [data-bring]', script: true, ready: '.huts-workers', words: true },
       { name: 'dąb', anew: true, tap: '[data-oak]', script: true, ready: '[data-bough]', words: true },
       { name: 'konar', tap: '#sheet [data-bough="hunters"]', script: true, ready: '[data-leaf]', words: true },
       { name: 'przywilej', tap: '#sheet [data-leaf]', script: true, ready: '.button', words: true },
-      { name: 'wóz', anew: true, tap: '[data-wagon]', script: true, ready: '.sheet-title', words: true },
+      { name: 'wóz', anew: true, tap: '[data-wagon]', script: true, ready: '.huts-switches', words: true },
       { name: 'drogowskaz', anew: true, tap: '[data-signpost]', script: true, ready: '.sheet-title', words: true },
       { name: 'karta Bractwa', anew: true, tap: '[data-hut-roof="hunters"]', script: true, ready: '.huts-guild-head', words: true },
       { name: 'kłopot', anew: true, tap: '[data-room="gallery"]', keyed: true, ready: '.huts-ways', words: true },

@@ -53,6 +53,12 @@
       "skipLabel": "Pomiń objaśnienie",
       "skippedText": "Objaśnienie pominięte. Osada czeka w zakładce Osada."
     },
+    "brotherhoods": {
+      "title": "Teren Bractw",
+      "replay": true,
+      "skipLabel": "Pomiń objaśnienie",
+      "skippedText": "Objaśnienie pominięte. Teren Bractw czeka w zakładce Świat, a jego zasady znajdziesz tam pod „pomoc”."
+    },
     "evolution": {
       "title": "Ewolucja",
       "skipLabel": "Pomiń objaśnienie",
@@ -945,7 +951,7 @@
     {
       "id": "brotherhoods-glade",
       "kind": "card",
-      "chapter": "settlement",
+      "chapter": "brotherhoods",
       "text": [
         "Za Rozstajami leży polana czterech Bractw: Zielarzy, Kowali, Łowców i Kupców. Mieszka tu czworo mistrzów i kilka osób, a z czasem przyjdą następne. Od dziś to Ty masz wpływ na to, kto gdzie pracuje."
       ],
@@ -954,7 +960,7 @@
     {
       "id": "brotherhoods-rooms",
       "kind": "point",
-      "chapter": "settlement",
+      "chapter": "brotherhoods",
       "text": [
         "Każda izba pracuje dla domu, dla Ciebie albo na wóz Kupców. Stuknij izbę i wybierz. Dom też musi jeść, więc na początek zostaw mu Kuchnię."
       ],
@@ -969,7 +975,7 @@
     {
       "id": "brotherhoods-people",
       "kind": "point",
-      "chapter": "settlement",
+      "chapter": "brotherhoods",
       "text": [
         "Przytrzymaj kogoś i przenieś go do innej izby. Każdy najlepiej pracuje w swoim fachu, a kto się zmęczy, musi się wyspać."
       ],
@@ -978,7 +984,7 @@
     {
       "id": "brotherhoods-oak",
       "kind": "point",
-      "chapter": "settlement",
+      "chapter": "brotherhoods",
       "text": [
         "Gdy nad kimś zobaczysz dymek, ta osoba ma do Ciebie sprawę. Im bardziej ludzie Cię lubią, tym szybciej rośnie dąb. Za jego żołędzie wybierzesz przywileje, które działają w całej grze."
       ],
@@ -987,7 +993,7 @@
     {
       "id": "brotherhoods-hunting-ground",
       "kind": "card",
-      "chapter": "settlement",
+      "chapter": "brotherhoods",
       "text": [
         "Na Łowisku zapolujesz na stwora, którego trofeum jeszcze nie masz. Łowy trwają godzinę, a za wygraną trofeum jest Twoje."
       ],

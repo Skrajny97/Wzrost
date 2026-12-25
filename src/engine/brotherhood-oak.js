@@ -92,9 +92,12 @@ export function leavesReady(place, content) {
  * more (`share`, from 0 to 1, null once it has borne them all). The oak's very
  * first acorn comes with a heart, ahead of the first any bough bears
  * (oakOf): till a bough has borne that one, only a second is one more.
+ * `needs`: how many points there are from one acorn to the next, which says
+ * how much of the way a talk or a request done is; `none`: no acorn has come
+ * yet, and the first one will with the first heart.
  * @param {Place} place
  * @param {Content} content
- * @returns {{ left: number, of: Record<string, number>, share: Record<string, number | null> }}
+ * @returns {{ left: number, of: Record<string, number>, share: Record<string, number | null>, needs: Record<string, number | null>, none: boolean }}
  */
 export function acornsOf(place, content) {
   const { oak, huts, people } = rules(content);
@@ -107,6 +110,8 @@ export function acornsOf(place, content) {
   const of = {};
   /** @type {Record<string, number | null>} */
   const share = {};
+  /** @type {Record<string, number | null>} */
+  const needs = {};
   for (const { id, brotherhood } of huts) {
     let most = 0;
     while (most < Math.min(left, acorns[brotherhood]) && enough(taken, { ...acorns, [brotherhood]: acorns[brotherhood] - most - 1 }, content)) most += 1;
@@ -115,10 +120,11 @@ export function acornsOf(place, content) {
     const [from = 0] = oak.acorns[brotherhood].filter((/** @type {number} */ at) => at <= grown).slice(-1);
     const to = all > 0 && !borne ? oak.acorns[brotherhood][1] : oak.acorns[brotherhood].find((/** @type {number} */ at) => at > grown);
     share[brotherhood] = to === undefined ? null : (grown - from) / (to - from);
+    needs[brotherhood] = to === undefined ? null : all === 0 ? pointsAt(oak.first, content) : to - from;
     // With no acorn yet, the first heart is as good a way to it.
     if (all === 0) for (const person of people) if (person.hut === id && place.people[person.id]) share[brotherhood] = Math.min(0.99, Math.max(share[brotherhood] ?? 0, place.people[person.id].points / pointsAt(oak.first, content)));
   }
-  return { left, of, share };
+  return { left, of, share, needs, none: all === 0 };
 }
 
 /**

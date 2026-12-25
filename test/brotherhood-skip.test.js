@@ -176,16 +176,18 @@ test('the acorns to spend: how many, from whose bough, and how far the next one 
   const { acorns } = rules.oak;
   const place = start(WEDNESDAY);
   const of = (one) => e.acornsOf(one, content);
-  assert.deepEqual([of(place).left, of(place).of], [0, { hunters: 0, merchants: 0, herbalists: 0, smiths: 0 }]);
+  assert.deepEqual([of(place).left, of(place).of, of(place).none], [0, { hunters: 0, merchants: 0, herbalists: 0, smiths: 0 }, true]);
   // The very first comes with a heart, so half a heart is half the way.
   assert.equal(of({ ...place, people: { ...place.people, gniewko: { ...place.people.gniewko, points: e.pointsAt(1, content) / 2 } } }).share.smiths, 0.5);
   const liked = { ...place, people: { ...place.people, gniewko: { ...place.people.gniewko, points: e.pointsAt(1, content) } }, boughs: { ...place.boughs, smiths: 6 } };
-  assert.deepEqual([of(liked).left, of(liked).of.smiths], [1, 1]);
+  assert.deepEqual([of(liked).left, of(liked).of.smiths, of(liked).none], [1, 1, false]);
   // It came ahead of the first any bough bears, so only a second is one more.
   assert.equal(of(liked).share.smiths, 6 / acorns.smiths[1]);
   const ready = { ...place, boughs: { hunters: acorns.hunters[1], smiths: acorns.smiths[0], herbalists: 0, merchants: 0 } };
   assert.deepEqual([of(ready).left, of(ready).of], [3, { hunters: 2, merchants: 0, herbalists: 0, smiths: 1 }]);
   assert.equal(of(ready).share.merchants, 0);
+  // How many points one more takes, so a talk can say how near it brings it.
+  assert.deepEqual([of(ready).needs.smiths, of(ready).needs.merchants, of(place).needs.hunters], [acorns.smiths[1] - acorns.smiths[0], acorns.merchants[0], e.pointsAt(1, content)]);
   assert.equal(of({ ...ready, boughs: { ...ready.boughs, smiths: (acorns.smiths[0] + acorns.smiths[1]) / 2 } }).share.smiths, 0.5);
   // Every one that can be spent is one of them, whichever way they are spent.
   const rng = e.createRng('acorns');

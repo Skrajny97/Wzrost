@@ -262,6 +262,13 @@ export const repeatPartyTour = (context) => repeatChapter(context, 'party');
 export const repeatHardHuntTour = (context) => repeatChapter(context, 'hard-hunt');
 export const repeatAccountChestTour = (context) => repeatChapter(context, 'account-chest');
 export const repeatInvasionsTour = (context) => repeatChapter(context, 'invasions');
+// With its first visit's window („Twoje Bractwa przeniosły się tutaj”).
+export async function repeatBrotherhoodsTour(context) {
+  const answer = await repeatChapter(context, 'brotherhoods');
+  const { player } = await requirePlayer(context);
+  await context.env.DB.prepare("UPDATE brotherhood_places SET state = json_remove(state, '$.arrived'), version = version + 1 WHERE character_id = ?").bind(player.row.id).run();
+  return answer;
+}
 export const repeatFaintTour = (context) => repeatChapter(context, 'faint');
 export const repeatWinterTour = (context) => repeatChapter(context, 'winter');
 export const repeatNewYearTour = (context) => repeatChapter(context, 'newyear');

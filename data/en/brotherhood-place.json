@@ -19,18 +19,20 @@
       "name": "Kitchen",
       "in": "in the Kitchen",
       "of": "the Kitchen",
+      "does": ["cooks", "cook"],
       "opens": {
         "2": "The store of food can be twice as big.",
-        "3": "Once a week you hold a supper for everybody, and the next day nobody is tired."
+        "3": "Once a week you can hold a supper for everybody. The next day nobody is tired."
       }
     },
     "hunters-store": {
       "name": "Hunters' Store",
       "in": "in the Hunters' Store",
       "of": "the Hunters' Store",
+      "does": ["dresses the game", "dress the game"],
       "opens": {
         "2": "Two people can set out together.",
-        "3": "Two journeys at once."
+        "3": "You can send people out on two roads at once."
       }
     },
     "hunters-beds": {
@@ -46,6 +48,7 @@
       "name": "Smokehouse",
       "in": "in the Smokehouse",
       "of": "the Smokehouse",
+      "does": ["smokes fish", "smoke fish"],
       "opens": {
         "2": "The wolf no longer comes for the meat.",
         "3": "Whoever sets out takes smoked meat and no food of the house."
@@ -55,9 +58,10 @@
       "name": "Counting Room",
       "in": "in the Counting Room",
       "of": "the Counting Room",
+      "does": ["trades", "trade"],
       "opens": {
         "2": "A week ahead you know what the Merchants will pay more for.",
-        "3": "The wagon holds twice as many goods."
+        "3": "The wagon holds twice as much."
       }
     },
     "merchants-beds": {
@@ -74,14 +78,15 @@
       "in": "in the Granary",
       "of": "the Granary",
       "opens": {
-        "2": "The rooms hold two days' goods.",
-        "3": "The rooms hold three days' goods."
+        "2": "The rooms hold two days' work.",
+        "3": "The rooms hold three days' work."
       }
     },
     "brewery": {
       "name": "Brewery",
       "in": "in the Brewery",
       "of": "the Brewery",
+      "does": ["brews beer", "brew beer"],
       "opens": {
         "2": "People get tired after six days instead of five.",
         "3": "People get tired only after seven days."
@@ -91,6 +96,7 @@
       "name": "Herb Room",
       "in": "in the Herb Room",
       "of": "the Herb Room",
+      "does": ["dries herbs", "dry herbs"],
       "opens": {
         "2": "A sick person given medicine is up again the same day.",
         "3": "Wiesna gives the medicine herself when somebody falls ill."
@@ -109,6 +115,7 @@
       "name": "Drying Loft",
       "in": "in the Drying Loft",
       "of": "the Drying Loft",
+      "does": ["dries the crops", "dry the crops"],
       "opens": {
         "2": "When it works for the house, it gives food and medicine at once.",
         "3": "You choose any crop you know, not one of three."
@@ -118,6 +125,7 @@
       "name": "Still Room",
       "in": "in the Still Room",
       "of": "the Still Room",
+      "does": ["brews potions", "brew potions"],
       "opens": {
         "2": "Once a week a brew puts one tired person back on their feet.",
         "3": "You choose any potion you know."
@@ -127,6 +135,7 @@
       "name": "Forge",
       "in": "in the Forge",
       "of": "the Forge",
+      "does": ["works at the anvil", "work at the anvil"],
       "opens": {
         "2": "Tools last twice as long.",
         "3": "You can also choose epic parts."
@@ -145,15 +154,17 @@
       "name": "Workshop",
       "in": "in the Workshop",
       "of": "the Workshop",
+      "does": ["tinkers", "tinker"],
       "opens": {
         "2": "Building takes a quarter less time.",
-        "3": "Two buildings at once."
+        "3": "You can build two things at once."
       }
     },
     "gallery": {
       "name": "Mine Gallery",
       "in": "in the Mine Gallery",
       "of": "the Mine Gallery",
+      "does": ["digs", "dig"],
       "opens": {
         "2": "Besides ores there are gems for settings.",
         "3": "Dobrochna digs her way into an old tunnel. It's a new place you can send somebody to."

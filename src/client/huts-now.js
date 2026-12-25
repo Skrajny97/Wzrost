@@ -100,7 +100,7 @@ export function mattersOf(place, resources = []) {
   if (back) list.push({ id: 'roads', tone: 'take', pic: { folk: back.who[0].id }, text: whoIsBack(back.who), act: t('Odbierz'), go: ['gather', 'roads'] });
   for (const room of rooms) if (room.aim && !room.told) list.push({ id: `told:${room.id}`, tone: 'see', pic: { sign: 'new' }, text: t('Nowa izba: {name}. Dla kogo ma pracować?', { name: room.name }), act: t('Wybierz'), go: ['room', room.id] });
   for (const hut of place.huts) if (hut.ways.length > 0) list.push({ id: `way:${hut.id}`, tone: 'see', pic: { seal: hut.brotherhood }, text: t('Wybierz, czym stanie się {hut}.', { hut: hut.name }), act: t('Wybierz'), go: ['guild', hut.brotherhood] });
-  if (feast?.ready) list.push({ id: 'feast', tone: 'see', pic: { huts: `feast-${feast.id}` }, text: t('Święto: {name}. Możesz nakryć stół pod dębem.', { name: feast.name }), act: t('Do stołu'), go: ['oak'] });
+  if (feast?.ready) list.push({ id: 'feast', tone: 'see', pic: { huts: `feast-${feast.id}` }, text: t('Święto: {name}. Możesz nakryć stół pod dębem.', { name: feast.name }), act: t('Do stołu'), go: ['feast'] });
   return list;
 }
 
@@ -133,4 +133,15 @@ export function hintOf(place, resources = []) {
   const [filling] = rooms.filter((room) => room.aim === 'you' && room.fullAt).sort((a, b) => a.fullAt - b.fullAt);
   if (filling) return { id: 'filling', tone: 'hint', pic: { good: filling.makes ?? { kind: 'gold', key: 'gold' } }, text: t('Wszyscy pracują. {place} zbierzesz towar {when}.', { place: whereIs(filling), when: whenIs(filling.fullAt, place.now) }), act: t('Zobacz'), go: ['room', filling.id] };
   return { id: 'calm', tone: 'hint', pic: { huts: 'store-food' }, text: t('Wszyscy pracują i nikt teraz niczego nie potrzebuje.'), act: t('Zapasy'), go: ['house'] };
+}
+
+/** What the player's standing with a Bractwo has given on the glade, in one sentence (huts-arrival.js). */
+export function broughtBy(guild, { people, huts, oak }) {
+  const hut = huts.find((one) => one.brotherhood === guild.id);
+  const master = people.find((one) => one.master && one.hut === hut.id);
+  const hearts = Math.floor(master.hearts);
+  const acorn = oak.of[guild.id] > 0;
+  if (hearts < 1) return acorn ? t('Na konarze czeka już na Ciebie żołądź.') : t('{name} dopiero Cię pozna.', { name: master.name });
+  const likes = counted(hearts, 'lubi Cię już na {count} serce', 'lubi Cię już na {count} serca', 'lubi Cię już na {count} serc');
+  return acorn ? t('{name} {likes}, a na konarze czeka żołądź.', { name: master.name, likes }) : t('{name} {likes}.', { name: master.name, likes });
 }

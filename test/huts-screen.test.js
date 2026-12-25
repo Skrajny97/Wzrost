@@ -1,12 +1,14 @@
 // The Teren Bractw's screen without a browser (src/client/huts-plan.js,
-// huts-now.js, huts-time.js): that the whole glade fits a phone however much
-// of it is built, what „Co teraz” says and in what order, and what the time
-// skipped is said to have brought.
+// huts-now.js, huts-time.js, huts-oak.js): that the whole glade fits a phone
+// however much of it is built, what „Co teraz” says and in what order, what
+// the time skipped is said to have brought, how many acorns there are and
+// what brings the next, and what a standing has given at the start.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { amountOf, hintOf, mattersOf, whereIs } from '../src/client/huts-now.js';
+import { amountOf, broughtBy, hintOf, mattersOf, whereIs } from '../src/client/huts-now.js';
+import { acornsSay, nearerAcorns } from '../src/client/huts-oak.js';
 import { ACROSS, ROOM, ROW_LEAST, WIDE_LEAST, hutsPlan } from '../src/client/huts-plan.js';
 import { happened } from '../src/client/huts-time.js';
 
@@ -139,4 +141,32 @@ test('time skipped says what it brought, at most three things', () => {
   assert.deepEqual(happened(before, after), ['Nowa izba już stoi: Skład łowców.', 'Na dębie dojrzał nowy żołądź.', 'Wóz wrócił z targu.']);
   assert.deepEqual(happened(place(), place({ house: { food: { have: 26 } } })), ['Wszyscy pracowali. W domu przybyło 6 jedzenia.']);
   assert.deepEqual(happened(place(), place({ house: { food: { have: 17 } } })), ['Wszyscy pracowali. W domu ubyło 3 jedzenia.']);
+});
+
+test('the oak says how many acorns there are and from which boughs, or what the next one needs', () => {
+  const none = { hunters: 0, herbalists: 0, smiths: 0, merchants: 0 };
+  const share = { hunters: 0.4, herbalists: 0.1, smiths: 0.827, merchants: null };
+  assert.equal(acornsSay({ left: 1, of: { ...none, hunters: 1 }, share }), 'Masz żołądź z konaru Łowców.');
+  assert.equal(acornsSay({ left: 3, of: { ...none, hunters: 1, smiths: 2 }, share }), 'Masz 3 żołędzie: 1 z konaru Łowców i 2 z konaru Kowali.');
+  // One of them was spent on what two guilds share: each of the three can
+  // still go to either.
+  assert.equal(acornsSay({ left: 3, of: { ...none, hunters: 2, smiths: 2 }, share }), 'Masz 3 żołędzie. Każdy możesz wydać na konarze Łowców albo Kowali.');
+  assert.equal(acornsSay({ left: 0, of: none, share }), 'Nie masz teraz żołędzi. Najbliższy dojrzewa na konarze Kowali (82%).');
+  assert.match(acornsSay({ left: 0, of: none, share, none: true }), /^Nie masz jeszcze żołędzi\. Pierwszy/);
+  assert.match(acornsSay({ left: 0, of: none, share: { hunters: null, herbalists: null, smiths: null, merchants: null } }), /^Wszystkie/);
+});
+
+test('what brings the next acorns nearest: each thing once, the most first, and nothing for a bough that has borne them all', () => {
+  const gives = { talk: 6, ask: 25, scene: 30, work: 30, feast: 40, gift: { wished: 16, loved: 12, liked: 6, other: 3, disliked: 0 } };
+  const oak = { left: 0, ready: [], gives, needs: { hunters: 100, herbalists: 700, smiths: null, merchants: 60 }, share: { hunters: 0.2, herbalists: 0, smiths: null, merchants: 0 } };
+  const inHut = (id, hut, more) => person(id, { hut, tastes: [], ...more });
+  const list = nearerAcorns(place({ oak, bag: [{ kind: 'dish', key: 'pea-soup' }], people: [inHut('stronislawa', 'hunters', { dots: true }), inHut('wiesna', 'herbalists', { ask: { tap: true, enough: true } }), inHut('gniewko', 'smiths', { dots: true }), inHut('sobieslawa', 'merchants', { wish: { kind: 'dish', key: 'pea-soup' } }), inHut('goworek', 'hunters', { dots: true, asleep: 1 })] }));
+  assert.deepEqual(list.map((one) => [one.bough, Math.round(one.share * 100), one.go]), [['merchants', 27, ['person', 'sobieslawa']], ['hunters', 6, ['person', 'stronislawa']], ['herbalists', 4, ['person', 'wiesna']]]);
+});
+
+test('what a standing brought to the glade is said by the hearts and the acorns there really are', () => {
+  const master = (hearts) => ({ huts: hutsOf(1), people: [{ ...person('jarogniew'), master: true, hut: 'hunters', hearts }], oak: { of: { hunters: hearts > 2 ? 1 : 0 } } });
+  assert.equal(broughtBy({ id: 'hunters' }, master(4.3)), 'Jarogniew lubi Cię już na 4 serca, a na konarze czeka żołądź.');
+  assert.equal(broughtBy({ id: 'hunters' }, master(1)), 'Jarogniew lubi Cię już na 1 serce.');
+  assert.equal(broughtBy({ id: 'hunters' }, master(0)), 'Jarogniew dopiero Cię pozna.');
 });

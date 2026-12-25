@@ -145,6 +145,15 @@
             "type": "string",
             "description": "Czego: „budowa Kuchni”."
           },
+          "does": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Co się tu robi, o jednej osobie i o kilku: „gotuje”, „gotują”."
+          },
           "trades": {
             "type": "array",
             "items": {

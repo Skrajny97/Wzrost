@@ -145,5 +145,5 @@ function inRow({ byId, up, place, across, tall }) {
   const far = (/** @type {number} */ off) => middle + Math.round(off * (1 + (width - ROW_LEAST) / 900));
   // The oak's foot is hidden behind the roofs in a low yard.
   const oak = { x: middle - 80, y: Math.max(-4, yard - 126) };
-  return { kind: 'row', width, height, wide: true, huts: placed, rooms: placed.flatMap((hut) => hut.rooms), oak, wagon: { x: far(148), y: yard - 3 }, mare: { x: far(82), y: yard - 2 }, well: { x: far(-192), y: yard - 3 }, signpost: { x: far(-130), y: yard - 4 }, path: { x: middle, y: yard - 1 }, waits: [middle - 40, middle + 40], stand: yard - 1, table: yard - 3, terraces: [{ y: base + 4, h: height - base - 4, stairs: false }], middle };
+  return { kind: 'row', width, height, wide: true, huts: placed, rooms: placed.flatMap((hut) => hut.rooms), oak, wagon: { x: far(148), y: yard - 3 }, mare: { x: far(82), y: yard - 2 }, well: { x: far(-192), y: yard - 3 }, signpost: { x: far(-130), y: yard - 4 }, path: { x: middle, y: yard - 1 }, waits: [middle - 57, middle + 55], stand: yard - 1, table: yard - 3, terraces: [{ y: base + 4, h: height - base - 4, stairs: false }], middle };
 }

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { itemName, waitsFrom } from '../src/engine/index.js';
+import { explorationGold, itemName, waitsFrom } from '../src/engine/index.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -45,7 +45,7 @@ for (const on of [true, false]) {
 
     if (!on) {
       test('its addresses are not there', async () => {
-        for (const [method, path] of [['GET', ''], ['GET', '/oak'], ['POST', '/leaf'], ['POST', '/feast'], ['POST', '/gather'], ['POST', '/feed'], ['POST', '/send'], ['POST', '/build'], ['POST', '/aim'], ['POST', '/wagon'], ['POST', '/supper'], ['POST', '/brew'], ['POST', '/trouble'], ['POST', '/ask'], ['POST', '/talk'], ['POST', '/gift'], ['POST', '/medicine'], ['POST', '/scene'], ['POST', '/welcome'], ['POST', '/road'], ['POST', '/way'], ['POST', '/teach'], ['POST', '/care'], ['POST', '/tale'], ['POST', '/skip']]) assert.equal((await call(method, `/api/brotherhoods/place${path}`, { cookie, ...(method === 'POST' && { body: {} }) })).status, 404);
+        for (const [method, path] of [['GET', ''], ['GET', '/oak'], ['POST', '/leaf'], ['POST', '/feast'], ['POST', '/gather'], ['POST', '/feed'], ['POST', '/send'], ['POST', '/build'], ['POST', '/aim'], ['POST', '/wagon'], ['POST', '/supper'], ['POST', '/brew'], ['POST', '/trouble'], ['POST', '/ask'], ['POST', '/talk'], ['POST', '/gift'], ['POST', '/medicine'], ['POST', '/scene'], ['POST', '/welcome'], ['POST', '/road'], ['POST', '/way'], ['POST', '/teach'], ['POST', '/care'], ['POST', '/tale'], ['POST', '/skip'], ['POST', '/arrive']]) assert.equal((await call(method, `/api/brotherhoods/place${path}`, { cookie, ...(method === 'POST' && { body: {} }) })).status, 404);
         assert.equal((await call('POST', '/api/test/skip-glade', { cookie, body: { hours: 24 } })).status, 404);
         assert.equal((await (await db()).prepare('SELECT COUNT(*) AS n FROM brotherhood_places').first()).n, 0);
       });
@@ -552,6 +552,33 @@ for (const on of [true, false]) {
       assert.equal(driven.data.place.wagon.driver, 'gniewko', JSON.stringify(driven.data).slice(0, 200));
       assert.equal((await post('wagon', { driver: 'twardosz' })).status, 400);
       assert.ok((await changed((kept) => (kept.rooms['counting-room'].level = 2))).wagon.next);
+    });
+
+    test('the wagon says what is on it in gold, now and by Monday, and what each room would add', async () => {
+      const gold = explorationGold(60, content);
+      const empty = await changed((kept) => {
+        for (const room of Object.values(kept.rooms)) if (room.aim === 'wagon') room.aim = 'house';
+        kept.wagon = { ...kept.wagon, load: 0, until: null, comes: null };
+      });
+      assert.deepEqual([empty.wagon.gold, empty.wagon.goldMonday, empty.wagon.brings.gold], [0, 0, []]);
+      assert.equal(empty.wagon.gemLacks, Math.round(content.brotherhoodPlace.wagon.gemHours * gold));
+      const { place } = (await post('aim', { room: 'kitchen', aim: 'wagon' })).data;
+      const kitchen = roomIn(place, 'kitchen');
+      const days = (place.wagon.leaves - place.at) / (24 * 3600000);
+      assert.ok(kitchen.aDay.wagon > 0);
+      // Whole days till Monday are worth what the room says a day is.
+      assert.ok(Math.abs(place.wagon.goldMonday - kitchen.aDay.wagon * days) <= days + 1, `${place.wagon.goldMonday} ${kitchen.aDay.wagon} ${days}`);
+      const { wagon } = await changed((kept) => (kept.wagon.load = 4));
+      assert.equal(wagon.gold, Math.round(4 * gold));
+      assert.equal(wagon.gemLacks, 0);
+      assert.equal(wagon.brings.gem[0].kind, 'mineral');
+      assert.ok(wagon.goldMonday <= Math.round(content.brotherhoodPlace.wagon.holds * gold));
+    });
+
+    test('the first visit’s window is there till it has been closed', async () => {
+      assert.equal((await look()).arrives, true);
+      const closed = await post('arrive');
+      assert.deepEqual([closed.status, closed.data.place.arrives, (await look()).arrives], [200, false, false]);
     });
 
     test('a hut chooses its way for good, somebody learns beside a master, and a room is given into care', async () => {

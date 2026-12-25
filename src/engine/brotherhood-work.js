@@ -64,6 +64,7 @@ import { createRng } from './rng.js';
  * @property {string[]} [leaves] The oak's privileges taken.
  * @property {number} [ahead] By how many hours of a day the glade's own clock is ahead for the hours skipped, so its nights come when they should.
  * @property {number} [tried] How many days the test mode has made come early (tryAhead).
+ * @property {boolean} [arrived] The player has read, on the first visit, that the brotherhoods of the Osada live here now.
  * @property {number} [meetings] How many of the events met on explorations their masters have heard of.
  * @property {number | null} [waits] The moment something waits for the player from, as kept (waitsFrom).
  * @property {boolean} [feastFood] Whether the house had the food for a feast's table, as kept.
