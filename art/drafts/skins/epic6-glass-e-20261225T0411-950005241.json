@@ -1,0 +1,19 @@
+{
+  "id": "epic6-glass-e",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Living Stained Glass, a mighty hero whose armour and cloak are made of glowing cathedral glass instead of steel and cloth: a tall broad-shouldered powerful man about thirty-five years old with a noble handsome human face, bright, clear and well drawn, light natural skin, two clearly visible eyes of the same size and height with white, brown irises and a dark pupil and a tiny highlight, both looking the same way toward the viewer, straight dark eyebrows, short dark brown hair, clean-shaven; every plate of his heavy armour is one single large smooth pane of translucent coloured glass in a thick black iron frame: a breastplate of blazing golden amber glass that shines like a lamp because the light burns inside his chest, two huge shoulder plates of ruby red glass shaped like tall pointed window arches, arm guards of cobalt blue glass, a long skirt of a few long violet and ruby panes, dark iron boots; behind him falls a wide heavy cloak that is one tall stained glass window of only six very large panes, deep cobalt blue, emerald green and violet, glowing from inside, bright in the middle of every pane and deep at its edges; his strong bare human hands are well drawn, one rests closed at his belt, the other holds a tall black iron staff whose head is one big pointed pane of amber glass burning with light; coloured light falls through the glass and lies in soft patches of red, gold and blue on the ground round his feet; rich deep jewel colours, black iron and golden light; no cross, no halo, no wheel, no letters, no banner, no tiny panes; standing in the middle of the image, the whole figure from the top of the head to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art with fine details, crisp clean dark outlines, legendary and majestic, epic heroic stance, chest to the viewer in three-quarter view, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/storm-archer-male.png",
+      "usage": "only how the human face is drawn: two clear eyes with white and dark pupils, dark eyebrows, a nose and a mouth, light skin lit from one side; not the clothes, not the hair, not the weapon"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08021128627989027
+  },
+  "images": 4
+}
