@@ -1,0 +1,14 @@
+{
+  "id": "epic11-glass-cuirass",
+  "tool": "pixellab inpaint-v3",
+  "description": "the armour on the chest of a walking woman: a closed breastplate seen exactly from the side, facing right: hard armour made of flat panes of stained glass, pale gold, amber and honey yellow with a few deep orange and ruby red panes toward the back, every pane a flat straight-edged facet set in thick dark brown lead lines like a church window, a warm light behind the glass, only a few tiny sharp white glints; one single smooth closed shape like a cuirass, gently curved at the front from the collar down to the belt; a standing bronze collar round the neck, a bronze edge along the arm hole and a bronze edge at the waist; no breasts, no round shapes, no belly, no navel, no muscles, no bare skin, no soft shading; the same pixel size and dark outline as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic11-glass-cuirass.png",
+  "mask": "art/inputs/skins/epic11-glass-cuirass-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08050158556302389
+  },
+  "images": 1
+}
