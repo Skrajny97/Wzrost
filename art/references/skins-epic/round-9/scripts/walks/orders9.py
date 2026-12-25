@@ -1,0 +1,26 @@
+# orders9.py: the two accepted men (Ptak z Wyraju lucznik-A, Żywy Witraż kleryk-A): the start frames of their walks after accepted walking figures, and their riders on the rider mannequin
+import json,sys
+from orders import RIDE,START
+P='art/references/skins-epic/round-8/portraits/'
+SIDE="nothing in the hands, the near arm hanging relaxed beside the body with an empty hand; the same strict side view as in the first picture, facing right, only one eye showing, the chest and hips turned fully to the right and not towards the viewer; the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background"
+BIRD="a tall athletic man, the Bird of Vyraj; his forehead, eye and nose are covered by a polished golden falcon half-mask with one sharp curved beak pointing right and one slanted eye glowing bright turquoise white; below it his human mouth and strong clean-shaven jaw are bare, light natural skin; instead of hair long emerald and teal feathers with golden tips grow from the golden brow and sweep back in one calm crest that hangs behind the neck down to the shoulder blades; a mantle of small overlapping emerald feathers with thin golden edges on the shoulders; {cloak}; close-fitting emerald and black armour with thin golden edges, a golden belt, emerald bracers with golden edges, golden rims round the knee plates, dark greaves and dark boots"
+PLUME="a cloak of long folded peacock plumes hanging close behind him from the shoulders{to}, dark teal at the top and bright green at the bottom, calm, in one simple shape, its lower end carrying one big violet blue peacock eye with a golden rim"
+GLASS="a tall man, the Living Stained Glass; his forehead, eye and nose are covered by a half-mask of leaded ruby and amber glass with one glowing white eye; below it his human mouth and strong clean-shaven jaw are bare, light natural skin; on his brow stands a tall crown of long pointed shards of glowing glass, amber in the middle and ruby at the sides, no hair; a round ruby red glass shoulder plate with a white glint, a breastplate of amber glass panes in thin black lead with a white golden light burning behind them, sleeves of ruby, amber and violet panes, a bare hand; {robe}; {cloak}; ruby red boots"
+ROBE="a robe of stained glass panes to the knees, ruby, amber, orange and violet in thin black lead, split in the front for the step"
+SHARD="a cloak of long narrow blue glass shards hanging close behind him from the shoulders{to}, dark blue at the top and bright light blue at the pointed tips, calm, in one simple shape"
+FIRST="the walking figure from the first picture, the same pose, the same size and the same place, the same {same}, but a different man in different clothes: "
+BSEEN="the golden falcon half-mask with the turquoise eye, the bare mouth and jaw, the crest of emerald feathers, the feather mantle, the emerald and black armour with golden edges, the peacock plumes with violet blue eyes and the colours"
+GSEEN="the leaded ruby and amber half-mask with the white eye, the bare mouth and jaw, the crown of glass shards, the ruby shoulder plates, the glowing amber breastplate, the stained glass sleeves and robe, the cloak of blue shards, the red boots and the colours"
+MANN=json.load(open('/tmp/claude-0/s/948221237035/scratchpad/skins/walk/first.json'))['rider6-skin-epic-warrior-male']['references'][1]['usage']
+def walk(base,same,text,who,seen,no):
+    return {'entry':FIRST.format(same=same)+text+f"; {no}, "+SIDE,'references':[{'path':START+base,'usage':f"the pattern: copy this figure's pose, size, place, strict side view, {same} exactly; not its clothes, head and colours"},{'path':P+who,'usage':"the new look: "+seen+"; not his standing pose, nothing in the hands"}],'style':START+base}
+def ride(text,who,seen,no):
+    return {'entry':{'prompt':text+RIDE.format(no=no).replace('the cape ends','the cloak ends'),'width':72,'height':108},'references':[{'path':P+who,'usage':"the character's look: this same person, "+seen+", drawn the same way; not the standing pose and nothing that is held in the hands"},{'path':'art/references/riders/mannequin-rider.png','usage':MANN}],'style':None}
+O={'skin-epic-bird-male':walk('skin-epic-shadow-male.png','shoulders, arm, legs and folded cloak',BIRD.format(cloak=PLUME.format(to=' to the calves')),'lucznik-A-gra.png',BSEEN,'no hood, no bow'),
+   'skin-epic-glass-male':walk('skin-epic-mage-male.png','shoulders, arm, legs and cloak',GLASS.format(robe=ROBE,cloak=SHARD.format(to=' to the calves')),'kleryk-A-gra.png',GSEEN,'no staff'),
+   'rider6-skin-epic-bird-male':ride(BIRD.format(cloak=PLUME.format(to='')),'lucznik-A-gra.png',BSEEN,'no bow'),
+   'rider6-skin-epic-glass-male':ride(GLASS.format(robe=ROBE.replace(', split in the front for the step',' lying over the thigh'),cloak=SHARD.format(to='')),'kleryk-A-gra.png',GSEEN,'no staff')}
+if __name__=='__main__':
+    for k,o in O.items(): n=len(o['entry'] if isinstance(o['entry'],str) else o['entry']['prompt']); print(k,n); assert n<=1990
+    json.dump(O,open('men9.json','w'),ensure_ascii=False)
+    open('men9.txt','w').write("Art order: the epic skins, the walk start frames and riders of the two new men [skip ci]\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01EFZUMqpHps3KDRogHBzjf3\n")

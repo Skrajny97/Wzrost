@@ -1,0 +1,38 @@
+[
+ {
+  "plik": "lucznik-kobieta-A",
+  "klasa": "Łucznik",
+  "plec": "kobieta",
+  "nazwa": "Ptak z Wyraju",
+  "nazwaEn": "Bird of Vyraj",
+  "opis": "Ta sama złota maska sokoła co u mężczyzny. Zamiast włosów ma szmaragdowe pióra, które spływają jej aż do pasa.",
+  "opisEn": "The same golden falcon mask as the man's. Instead of hair she has emerald feathers that fall to her waist."
+ },
+ {
+  "plik": "lucznik-kobieta-B",
+  "klasa": "Łucznik",
+  "plec": "kobieta",
+  "nazwa": "Ptak z Wyraju",
+  "nazwaEn": "Bird of Vyraj",
+  "opis": "Ta sama maska i czub z piór, a spod nich spływają długie, miedziane włosy.",
+  "opisEn": "The same mask and crest of feathers, with long copper hair falling from under them."
+ },
+ {
+  "plik": "kleryk-kobieta-A",
+  "klasa": "Kleryk",
+  "plec": "kobieta",
+  "nazwa": "Żywy Witraż",
+  "nazwaEn": "Living Stained Glass",
+  "opis": "Ta sama maska i korona co u mężczyzny, długa suknia z kolorowych szybek i włosy z nitek świecącego szkła.",
+  "opisEn": "The same mask and crown as the man's, a long gown of coloured panes and hair of glowing threads of glass."
+ },
+ {
+  "plik": "kleryk-kobieta-B",
+  "klasa": "Kleryk",
+  "plec": "kobieta",
+  "nazwa": "Żywy Witraż",
+  "nazwaEn": "Living Stained Glass",
+  "opis": "Ta sama maska, korona i suknia, ale włosy ma czarne jak krucze pióra.",
+  "opisEn": "The same mask, crown and gown, but her hair is black as a raven's feathers."
+ }
+]
