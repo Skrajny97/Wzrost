@@ -10,6 +10,9 @@
 // every phone (Safari puts a canvas on whole pixels of the page, a picture
 // not). It keeps to the scene's clock, as all that is drawn there, and under a
 // rider to the pictures of his mount, so the page is never woken for it alone.
+// On a mount drawn off the page's thread (flight-stage.js) the page rests: there
+// the flight's own painter draws the rider (flight.js, epic-figure.js), and the
+// worker the marks too.
 //
 // The marks on the road are two canvases that go back with it by one CSS
 // animation each, as the road does itself, so they never slide on it: while

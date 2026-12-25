@@ -244,7 +244,8 @@ describe('on the page', () => {
     const [figure] = element.find((node) => node.classList.contains('epic-figure'));
     assert.ok(figure && !figure.hidden && figure.shows?.some(Boolean));
     assert.equal(figure.parentNode.style.backgroundImage, 'none');
-    assert.ok(element.find((node) => node.classList.contains('epic-marks')).every((marks) => marks.shows));
+    // (While the marks of one half are gone, there are some on the other.)
+    assert.ok(element.find((node) => node.classList.contains('epic-marks')).some((marks) => marks.shows));
   });
 
   test('the others on the way live too, but not with the economical animations; without any everybody stands as drawn', async () => {
@@ -266,6 +267,44 @@ describe('on the page', () => {
     const seconds = (STEPS * 4) / TICKS;
     assert.deepEqual(away(element).map(Math.round), [1, 1].map(() => Math.round((-pathSpeed * seconds) / 0.7)));
     assert.deepEqual(away((await scene(someone())).element), [1, 1].map(() => -pathSpeed * seconds));
+  });
+
+  // The bear, the dragon and their kind are drawn in a worker (flight-stage.js),
+  // the rider and the marks of the paws with them.
+  test('a rider in a flight is painted by the flight’s own painter, by which picture it is since the start', async () => {
+    const { figureFor, livingPicture } = await import('../src/client/epic-figure.js');
+    const { sizesOf } = await import('../src/client/flight.js');
+    const size = { width: 96, height: 104 };
+    const lives = { living: 'storm', map: '/art/epic/riders/skin-wrath-of-heavens-male.png', seed: 1, every: 3 };
+    const rider = { src: '/art/riders/skin-wrath-of-heavens-male.png', ...size, rises: [0, 3, 7], lives };
+    const figure = await figureFor(rider.src, lives, 'ride', { ...size, frames: 1 });
+    const { canvas, paint } = livingPicture(rider);
+    const shown = () => new Uint32Array(canvas.shows.buffer);
+    // A new picture every third one of the mount's, and never for nothing.
+    assert.deepEqual([0, 1, 2, 3, 4, 6, 5].map(paint), [true, false, false, true, false, true, true]);
+    paint(3 * 100);
+    assert.deepEqual(shown(), at(figure, 100 + STEPS * 4, lives));
+    // With the animations off it stands as it is drawn.
+    assert.deepEqual([paint(-1), paint(-1)], [true, false]);
+    assert.deepEqual(shown(), figure.base[0]);
+    // Its canvas has room for the cloud that flies behind it, any other's not.
+    const over = (one) => sizesOf({ flight: { width: 155, height: 123, layers: [] }, rider: one, light: null }).over;
+    assert.deepEqual([over(rider), over({ ...rider, lives: undefined })], [{ width: 126, height: 120 }, { width: 96, height: 114 }]);
+  });
+
+  test('the marks are painted only at the pictures at which one looks another way, and cleared when the last is over', async () => {
+    const { groundPainter } = await import('../src/client/epic-figure.js');
+    const canvas = Object.assign(globalThis.document.createElement('canvas'), { width: 60, height: 24 });
+    const mark = { tick: 5, x: 30, y: 19, long: 0, drop: null };
+    const { draw } = groundPainter({ living: 'storm', place: 'ride', loop: 48, every: 3, halves: [{ width: 60, height: 24, marks: [{ mark, at: 5, number: 2 }] }] }, [canvas]);
+    const drawn = (picture) => {
+      canvas.shows = null;
+      draw(picture);
+      return canvas.shows && new Uint32Array(canvas.shows.buffer).some(Boolean);
+    };
+    assert.deepEqual([0, 4].map(drawn), [null, null]);
+    assert.deepEqual([5, 6, 7, 8].map(drawn), [true, null, null, true]);
+    assert.deepEqual([5 + LIFE.storm.ride * 3, 40].map(drawn), [false, null]);
   });
 
   test('a portrait has it over its picture, any other outfit’s has nothing', async () => {

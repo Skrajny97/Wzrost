@@ -178,21 +178,21 @@ function powder(board, x, y, number, age) {
 // ---- The storm ----
 
 // Where a bolt strikes: white in its middle, by the steps of the gold.
-const HIT = shaped(['....5....', '...576...', '..67776..', '567777765', '.5677765.']);
+const HIT = shaped(['.....5.....', '....576....', '...57765...', '..5777776..', '56777777765', '.567777765.']);
 
 /** @param {Board} board @param {number} x @param {number} y @param {number} number @param {number} age */
 function scorch(board, x, y, number, age) {
   const life = LIFE.storm.walk;
   for (let row = -1; row < 2; row += 1) {
-    const half = row === 0 ? 7 : 5;
+    const half = row === 0 ? 10 : 7;
     for (let k = -half; k <= half; k += 1) {
       const rim = Math.abs(k) / (half + 1);
       if (chance(number, k, row + 51) < (age / life) * (0.3 + rim * 0.8)) continue;
-      const hot = Math.floor(7.4 - rim * 3 - (row ? 1.6 : 0) - age * 0.38 + (chance(number, k, (age >> 1) + 60) - 0.5) * 1.6);
+      const hot = Math.floor(7.6 - rim * 3 - (row ? 1.5 : 0) - age * 0.36 + (chance(number, k, (age >> 1) + 60) - 0.5) * 1.6);
       if (hot >= 0) put(board, x + k, y + row, GOLD[Math.min(7, hot)]);
     }
   }
-  if (age === 0) lay(board, HIT, x - 4, y - 4, GOLD);
+  if (age === 0) lay(board, HIT, x - 5, y - 5, GOLD);
   crawl(board, x, y, number, age, 19);
   crumbs(board, x, y, number, age, 10, 0);
 }
