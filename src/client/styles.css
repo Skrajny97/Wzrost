@@ -18284,6 +18284,12 @@ button.huts-ware {
     max-height: none;
   }
 
+  .huts-grand--start {
+    display: grid;
+    align-content: end;
+    max-height: 88px;
+  }
+
   .huts-wares:not(.huts-wares--came) {
     row-gap: 13px;
   }
@@ -19578,6 +19584,117 @@ button.huts-ware {
 .huts-worker-hearts > span {
   color: var(--text);
   font-family: var(--font-system);
+}
+
+/* „Nowy początek”: a row for each Bractwo in its colour, with its standing of
+   before and its gifts. */
+.huts-grand--start canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sheet-body:has(> .huts-grand--start) .huts-lead {
+  margin: 0;
+}
+
+.huts-gifts {
+  display: grid;
+  gap: 8px;
+}
+
+.huts-gift-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 1px 11px;
+  align-items: center;
+  padding: 6px 11px 7px 9px;
+  border: 1px solid color-mix(in srgb, var(--bough) 55%, #000);
+  border-radius: 10px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bough) 22%, #12150f), #0f120d 62%);
+}
+
+.huts-gift-row > img {
+  grid-row: 1 / 3;
+  width: 40px;
+  height: 40px;
+}
+
+.huts-gift-who {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.huts-gift-who strong {
+  color: var(--bough);
+  font-size: 17px;
+}
+
+.huts-gift-who small {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.huts-gift-goods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.huts-gift-goods li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.huts-gift-goods span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+}
+
+.huts-gift-goods img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.huts-gift-goods svg {
+  color: var(--system);
+}
+
+.huts-gift-goods b {
+  color: #ffe7b3;
+  font-family: var(--font-system);
+  font-size: 15px;
+}
+
+.sheet-body .huts-gift-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 0;
+  color: #ffdf8c;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.sheet-body:has(> .huts-grand--start) .huts-ware-more {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.huts-build .huts-standing-before {
+  color: #ffd978;
 }
 
 .huts-arrival .huts-worker {

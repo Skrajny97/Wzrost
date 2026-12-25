@@ -27,6 +27,7 @@
 import { browseOffers, firstBase, fixedPrice, gearKey, goodsOnSale, goodsRarity, itemName, kindTab, minimumBid, similarPrice } from '../engine/index.js';
 import { powerCounter } from './characters.js';
 import { content } from './content.js';
+import { perksBy } from './fresh-start.js';
 import { json } from './http.js';
 import {
   goodsView,
@@ -69,7 +70,7 @@ const SCREENS = { home, buy, items, auctions, goods, good, find, sell, worth, mi
 // price, its places and how many are taken.
 async function numbersOf(db, row) {
   const open = await db.prepare("SELECT COUNT(*) AS open FROM market_offers WHERE seller_id = ? AND state = 'open'").bind(row.id).first('open');
-  return { ...listingNumbers(settlementOf(row).reputation), ...keepsUp(row), open };
+  return { ...listingNumbers(perksBy(settlementOf(row))), ...keepsUp(row), open };
 }
 
 // --- The open offers of others, in a light form -----------------------------

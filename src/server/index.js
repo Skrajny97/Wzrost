@@ -103,6 +103,7 @@ import {
   spendPoints,
 } from './characters.js';
 import { publicContent } from './content.js';
+import { gladeSince } from './fresh-start.js';
 import { googleCallback, googleConfigured, startGoogle } from './google.js';
 import { appGoogle, appSignInOn, forgetSignIns } from './app-sign-in.js';
 import { endAppleLinks, signInApple } from './apple.js';
@@ -173,7 +174,7 @@ import { arenaFight, claimArenaReward, getArena, getArenaDefence, rerollArenaRiv
 import { claimCardArenaReward, getCardArena, playCardArenaTurn, quickCardArena, redrawCardArena, rerollCardArena, startCardArenaMatch, surrenderCardArena } from './card-arena.js';
 import { claimTeamArenaReward, getTeamArena, getTeamArenaDefence, rerollTeamArena, teamArenaFight } from './team-arena.js';
 import { ascendAtEnchantress } from './ascension.js';
-import { aimPlace, answerAsk, arriveAtPlace, brewAtPlace, buildPlace, careAtPlace, chooseAtPlace, chooseHutWay, cureAtPlace, feedPlace, gatherPlace, getOak, getPlace, giveAtPlace, hearAtPlace, keepAtOak, loadWagon, sendOnRoad, sendPerson, settleTrouble, skipAtPlace, supperAtPlace, takeAtOak, talkAtPlace, teachAtPlace, tryAtPlace, welcomeAtPlace } from './brotherhood-place.js';
+import { aimPlace, answerAsk, arriveAtPlace, brewAtPlace, buildPlace, careAtPlace, chooseAtPlace, chooseHutWay, cureAtPlace, feedPlace, gatherPlace, getOak, getPlace, giveAtPlace, hearAtPlace, keepAtOak, loadWagon, sendOnRoad, sendPerson, settleTrouble, skipAtPlace, supperAtPlace, takeAtOak, takeStart, talkAtPlace, teachAtPlace, tryAtPlace, welcomeAtPlace } from './brotherhood-place.js';
 import { getHuntingGround, huntOnHuntingGround } from './brotherhoods.js';
 import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, chooseOrderKinds, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, recallCompanion, unequipCompanion, upgradeCompanionItem } from './settlement.js';
 import { claimWanted, dropWanted, chooseWantedLand, rerollWanted, takeWanted } from './wanted.js';
@@ -484,6 +485,7 @@ const routes = [
   ['POST', '/api/brotherhoods/place/build', buildPlace],
   ['POST', '/api/brotherhoods/place/skip', skipAtPlace],
   ['POST', '/api/brotherhoods/place/arrive', arriveAtPlace],
+  ['POST', '/api/brotherhoods/place/start', takeStart],
   ['POST', '/api/brotherhoods/place/aim', aimPlace],
   ['POST', '/api/brotherhoods/place/wagon', loadWagon],
   ['POST', '/api/brotherhoods/place/supper', supperAtPlace],
@@ -924,6 +926,7 @@ export default {
   // midnight (casino.js).
   async scheduled(controller, env) {
     readFeatures(env);
+    await gladeSince(env.DB, controller.scheduledTime);
     const jobs = [
       () => settleRefusedNames(env, controller.scheduledTime),
       // The Targowisko's offers that ended (market.js), where the Osada is.
@@ -1042,6 +1045,7 @@ async function answer(request, env, url) {
     const now = env.TEST_CLOCK === 'on' && request.headers.has('X-Test-Now') ? Number(request.headers.get('X-Test-Now')) : Date.now();
     await fridaysReady(env.DB, now);
     await statsByHandSince(env.DB, now);
+    await gladeSince(env.DB, now);
     return await found.route.handler({ request, env, now, params: found.params });
   } catch (error) {
     if (error instanceof ApiError) return errorResponse(error);

@@ -424,6 +424,7 @@ export function mountHuts(container, { title, back }) {
     guests: () => guestSheet(),
     room: (id) => roomSheet(id),
     time: () => timeSheet(),
+    start: () => startSheet(),
     house: () => houseSheet(),
     camp: () => {
       closeSheet();
@@ -548,7 +549,7 @@ export function mountHuts(container, { title, back }) {
   }
   const { oakSheet, feastSheet } = oakSheets({ now: () => place, change, nameOf, face: (id) => face(id), facesRow: (...of) => facesRow(...of), storeArt, stage: (...of) => stage(...of), says: (text) => says(text), goodsRow: (goods) => goodsRow(goods), ripeCard: () => ripeCard(), go: ([does, ...of]) => DOES[does](...of) });
   const { timeSheet } = timeSheets({ now: () => place, change });
-  const { arrive, stop: stopArrival } = arrivalSheets({ now: () => place, seen: () => change('arrive', {}, null) });
+  const { arrive, startSheet, stop: stopArrival } = arrivalSheets({ now: () => place, change, goodArt });
   const { roomSheet } = roomSheets({
     now: () => place,
     roomNow: (id) => roomNow(id),

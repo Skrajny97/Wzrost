@@ -24,6 +24,7 @@ import {
 } from '../engine/index.js';
 import { characterView, loadPlayer, requirePlayer, requireUnworn, settlementBoard } from './characters.js';
 import { content } from './content.js';
+import { perksBy } from './fresh-start.js';
 import { toHex } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
 import { goodsAtHand, wantOfRarity } from './at-hand.js';
@@ -68,7 +69,7 @@ function osada(after, now) {
 export function forgeView(player, stored, now) {
   const { row } = player;
   const relation = stored.relations?.[forge().resident] ?? 0;
-  const reputation = stored.reputation?.[forge().brotherhood] ?? 0;
+  const reputation = perksBy(stored)[forge().brotherhood] ?? 0;
   const materials = JSON.parse(row.materials ?? '{}');
   const day = questPeriod('daily', now, content()).key;
   return {
@@ -128,7 +129,7 @@ export async function buyScrolls(context) {
   const left = forge()[kind].daily - boughtToday(stored, context.now, steady);
   if (!Number.isInteger(body.count) || body.count < 1) throw new ApiError(400, 'invalid_count', 'Podaj, ile zwojów kupić.');
   if (body.count > left) throw new ApiError(409, 'sold_out', left > 0 ? `Dziś kowal sprzeda jeszcze ${left}.` : 'Na dziś kowal nie ma już zwojów. Wróć jutro.');
-  const reputation = stored.reputation?.[forge().brotherhood] ?? 0;
+  const reputation = perksBy(stored)[forge().brotherhood] ?? 0;
   const gold = scrollPrice(reputation, content(), kind) * body.count;
   if (row.gold < gold) throw new ApiError(409, 'no_gold', 'Brakuje złota.');
   const { points, next } = grown(stored, gold, row.level, context.now, row);
@@ -153,7 +154,7 @@ export async function buyScrolls(context) {
 // raised now, in his words, as for any item.
 async function raiseTerms(db, stored, found, item, now) {
   const relation = stored.relations?.[forge().resident] ?? 0;
-  const reputation = stored.reputation?.[forge().brotherhood] ?? 0;
+  const reputation = perksBy(stored)[forge().brotherhood] ?? 0;
   const offer = raiseOffer(item, relation, reputation, content());
   if (offer.reason === 'raised') throw new ApiError(409, 'raised', 'Ten przedmiot kowal już raz przekuł.');
   if (offer.reason === 'top') throw new ApiError(409, 'top', 'Wyżej tej rzadkości już nie ma.');

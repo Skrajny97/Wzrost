@@ -36,6 +36,7 @@ import { featGains } from './achievements.js';
 import { goodsAtHand } from './at-hand.js';
 import { characterView, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { content } from './content.js';
+import { perksBy } from './fresh-start.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
 import { requireOpen, settlementOf, settlementView } from './settlement.js';
@@ -70,7 +71,7 @@ function goodView(key, count, bonus = 0) {
 // the camp's Skup bonus, and his premium on top.
 export function tanneryPrices(player, stored, now) {
   // The relation with Wszebor's premium, and the Bractwo Łowców's (591 C).
-  const premium = tanneryPremium(stored.relations[tuning().resident] ?? 0, content()) + brotherhoodPerk('tanneryPremium', stored.reputation, content());
+  const premium = tanneryPremium(stored.relations[tuning().resident] ?? 0, content()) + brotherhoodPerk('tanneryPremium', perksBy(stored), content());
   const bonus = sellBonusAt(campLevels(player.buildings, now, content()));
   return { premium, bonus, price: (key) => materialPrice(parseStack(key).rarityId, content()) * (1 + bonus) * (1 + premium) };
 }

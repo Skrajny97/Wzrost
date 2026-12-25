@@ -30,6 +30,7 @@ import {
 import { raced, sameVersion } from './atomic.js';
 import { currentHp, engineCharacter, equippedItems, loadCharacter } from './characters.js';
 import { content, contentIn } from './content.js';
+import { osadaOf } from './fresh-start.js';
 import { englishOn, eventDraftsOn } from './features.js';
 import { ApiError } from './http.js';
 import { accountLanguage, language, runInLanguage } from './i18n.js';
@@ -318,7 +319,7 @@ async function giveMember(db, eventRow, result, member, now) {
   // settlementAfterHunt).
   let settlement = null;
   if (share.reputation) {
-    const before = JSON.parse(row.settlement ?? '{}');
+    const before = osadaOf(row);
     const reputation = { ...before.reputation };
     for (const [id, points] of Object.entries(share.reputation)) reputation[id] = (reputation[id] ?? 0) + points;
     settlement = JSON.stringify({ ...before, reputation });

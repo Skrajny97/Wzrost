@@ -326,7 +326,8 @@ for (const on of [true, false]) {
     });
 
     test('a gem, an item and anything legendary: for one character of an account a week', async () => {
-      const standing = (points) => JSON.stringify({ reputation: { hunters: points, smiths: points, merchants: points } });
+      // Earned on the glade: the standings of before (`before`) are another matter (fresh-start.test.js).
+      const standing = (points) => JSON.stringify({ reputation: { hunters: points, smiths: points, merchants: points }, before: { reputation: {} } });
       const base = await db();
       await look();
       assert.equal((await post('wagon', { back: 'gem' })).status, 200);
@@ -389,7 +390,7 @@ for (const on of [true, false]) {
     });
 
     test('the standings with the four brotherhoods come with the glade, and their reward lights its dot, not the Osada’s', async () => {
-      await (await db()).prepare('UPDATE characters SET settlement = ?').bind(JSON.stringify({ reputation: { hunters: 750 }, rewarded: { hunters: 2 } })).run();
+      await (await db()).prepare('UPDATE characters SET settlement = ?').bind(JSON.stringify({ reputation: { hunters: 750 }, rewarded: { hunters: 2 }, before: { reputation: {} } })).run();
       const { guilds, panel, people, oak } = await look();
       const hunters = guilds.find((one) => one.id === 'hunters');
       assert.deepEqual([hunters.points, hunters.standing.id, hunters.standing.next.id, hunters.reward.standings], [750, 'trusted', 'friend', ['Zaufany']]);

@@ -100,6 +100,7 @@ export function mattersOf(place, resources = []) {
     const whose = place.people.find((one) => one.id === trouble.person);
     list.push({ id: 'trouble', tone: 'wrong', pic: whose ? { folk: whose.id } : { sign: 'alarm' }, text: whose ? t('{name} potrzebuje pomocy.', { name: whose.name }) : room ? t('{place} jest kłopot i nikt tam teraz nie pracuje.', { place: whereIs(room) }) : t('Na polanie jest kłopot. Zobacz, co się stało.'), act: whose || room ? t('Pomóż') : t('Zobacz'), go: ['trouble'] });
   }
+  if (place.start) list.push({ id: 'start', tone: 'take', pic: { huts: 'oak-acorn' }, text: t('Bractwa mają dla Ciebie podarunki.'), act: t('Odbierz'), go: ['start'] });
   const ready = rooms.filter((room) => room.ready);
   if (ready.length > 0) list.push({ id: 'goods', tone: 'take', pic: { good: ready[0].ready }, text: ready.length > 1 ? t('W {count} izbach czeka towar dla Ciebie.', { count: ready.length }) : t('{place} czeka towar dla Ciebie.', { place: whereIs(ready[0]) }), act: t('Zbierz'), go: ['gather', null] });
   if (wagon.ready) list.push({ id: 'wagon', tone: 'take', pic: { huts: 'sign-wagon' }, text: t('Wóz wrócił z targu i przywiózł: {goods}.', { goods: listed(wagon.ready.map((good) => amountOf(good, good.count, resources))) }), act: t('Odbierz'), go: ['gather', 'wagon'] });

@@ -10,6 +10,7 @@
 // give once.
 
 import {
+  achievementOf,
   acornsOf,
   aimRoom,
   answerTrouble,
@@ -125,6 +126,7 @@ import {
   workersOf,
   isOnceAWeek,
   itemName,
+  titleOf,
   itemRests,
   standingOf,
 } from '../engine/index.js';
@@ -132,11 +134,12 @@ import { assertion, atomically, sameVersion } from './atomic.js';
 import { bagCapacityOf, bagPlaces, characterView, equippedItems, keptAndLoaded, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { brotherhoodsOn } from './features.js';
+import { giftsWaiting, oldPerksUntil } from './fresh-start.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { addTo } from './professions.js';
 import { OF_SESSION } from './sessions.js';
-import { brotherhoodRows, brotherhoodsPanelWords, requireOpen, settlementOf } from './settlement.js';
+import { brotherhoodRows, brotherhoodsPanelWords, requireOpen, rewardGoods, rewardPaid, settlementOf } from './settlement.js';
 import { testMode, testModeFor } from './test-mode.js';
 
 const HOUR = 3600000;
@@ -173,7 +176,7 @@ function standingsOf(row) {
 // things come to one of them a week: a rare find, and on the wagon a gem, an
 // item or anything legendary (brotherhood-wagon.js).
 const KEPT = (whose) => `SELECT state, version FROM brotherhood_places WHERE character_id = ${whose.id}`;
-const ACCOUNT = (whose) => `SELECT c.id, c.name, c.level, c.professions, json_object('reputation', json(COALESCE(json_extract(c.settlement, '$.reputation'), '{}'))) AS settlement, p.version, json_extract(p.state, '$.foundIn') AS foundIn, json_extract(p.state, '$.wagon') AS wagon
+const ACCOUNT = (whose) => `SELECT c.id, c.name, c.level, c.professions, json_object('reputation', json(COALESCE(json_extract(c.settlement, '$.reputation'), '{}')), 'before', json(COALESCE(json_extract(c.settlement, '$.before'), 'null'))) AS settlement, p.version, json_extract(p.state, '$.foundIn') AS foundIn, json_extract(p.state, '$.wagon') AS wagon
   FROM brotherhood_places p JOIN characters c ON c.id = p.character_id WHERE c.user_id = ${whose.account}`;
 
 async function atPlace(context) {
@@ -739,8 +742,10 @@ export function placeView(player, place, now, others = []) {
     brew: roomPower(place, 'brew', game) ? { ready: place.weekly.brew !== week } : null,
     portions: house.food.portions,
     skip: rules().skip,
-    // The first visit's window is still to come (huts-arrival.js).
+    // The first visit's window is still to come (huts-arrival.js), and what
+    // the brotherhoods give once for the standings of before (fresh-start.js).
     arrives: !place.arrived,
+    start: startView(row),
     now,
   };
 }
@@ -765,6 +770,34 @@ export async function getPlace(context) {
 // POST /api/brotherhoods/place/arrive: the first visit's window, that the
 // brotherhoods of the Osada live here now, has been closed.
 export const arriveAtPlace = (context) => changePlace(context, (place) => ({ place: { ...place, arrived: true }, extra: {} }));
+
+// What waits for the standings of before: each Bractwo's gifts with the
+// standing they are for, the title, and till when the perks of before go on;
+// null for whoever had none, or has taken it.
+function startView(row) {
+  const gifts = giftsWaiting(row);
+  if (!gifts) return null;
+  const { settlement } = content();
+  return {
+    rows: gifts.rows.map(({ brotherhood, index, ...gift }) => ({ id: brotherhood, name: settlement.brotherhoods.find((one) => one.id === brotherhood).short, standing: settlement.standings[index].name, goods: rewardGoods(gift) })),
+    title: gifts.title && titleOf(achievementOf(gifts.title, content()), row.appearance),
+    until: oldPerksUntil(),
+  };
+}
+
+// POST /api/brotherhoods/place/start: „Odbierz” in „Nowy początek”: what the
+// four of them give for the standings of before, once.
+export async function takeStart(context) {
+  const { row, others, read } = await atPlace(context);
+  const db = context.env.DB;
+  const gifts = giftsWaiting(row);
+  if (!gifts) throw new ApiError(409, 'no_start', 'Te podarunki są już odebrane.');
+  const stored = settlementOf(row);
+  const next = { ...stored, before: { ...stored.before, paid: context.now } };
+  const place = { ...read.place, arrived: true };
+  const title = gifts.title && titleOf(achievementOf(gifts.title, content()), row.appearance);
+  return changed(context, { row, others }, [sameVersion(db, row), rewardPaid(db, row, gifts.all, next, { title: gifts.title, now: context.now }), ...placeWrites(db, row, place, read.version)], place, { started: { goods: rewardGoods(gifts.all), title } });
+}
 
 // Keeps a change and answers with the place and the character as they are
 // now, read in the same go as the writes.

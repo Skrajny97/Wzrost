@@ -1,7 +1,7 @@
 // The narrator on the Teren Bractw (src/client/narrator.js; the author,
 // 25.12.2026, after his first walk there: „nie wyświetlił mi się też
 // samouczek”): his lines come on the first visit whatever other part waits,
-// the page's own window („Twoje Bractwa przeniosły się tutaj”) after the
+// the page's own window (huts-arrival.js) after the
 // first of them, and the characters made before the narrator hear them too
 // (migration 0332). On the page of test/helpers/narrator-page.js.
 

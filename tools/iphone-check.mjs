@@ -164,8 +164,9 @@ const shown = () =>
     // The parchment by the lit place is still on its way, or rolling out.
     if (document.querySelector('.guide-note--waiting')) return null;
     if (next && box(next)) return { kind: 'dalej', words, at: box(next) };
-    // A question the tap on his place opened ("Przewinąć czas?"): yes to it.
-    const yes = [...document.querySelectorAll('#sheet[open] .sheet-actions .button--system, #sheet[open] .button--system')].at(-1);
+    // A question the tap on his place opened ("Przewinąć czas?"): yes to it;
+    // and the gifts of the glade's first visit (huts-arrival.js).
+    const yes = [...document.querySelectorAll('#sheet[open] .sheet-actions .button--system, #sheet[open] .button--system, #sheet[open] [data-start]')].at(-1);
     if (yes && !document.querySelector('.guide-ring')) return { kind: 'okienko', words: text(document.querySelector('#sheet .sheet-title')), at: box(yes) };
     const ring = box(document.querySelector('.guide-ring'));
     return ring ? { kind: 'miejsce', words, at: ring } : null;

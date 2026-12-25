@@ -753,6 +753,14 @@
             "Unbreakable",
             "Unbreakable"
           ]
+        },
+        "old-guard": {
+          "name": "The Old Guard",
+          "goal": "Be a Friend of one of the Brotherhoods before the Brotherhood Grounds open.",
+          "title": [
+            "The Old Guard",
+            "The Old Guard"
+          ]
         }
       }
     },
