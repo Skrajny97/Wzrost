@@ -1,0 +1,23 @@
+{
+  "id": "rider6-skin-epic-glass-female-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "a tall slender woman, the Living Stained Glass, exactly as big as the grey mannequin and in its place, the tips of her crown well below the top edge of the picture; only her forehead, eye and nose are covered by a half-mask of leaded ruby and amber glass with one glowing white eye; below it her human mouth with soft red lips and a small delicate chin are bare, light natural skin; a crown of pointed glowing glass shards, amber in the middle and ruby at the sides; long straight raven black hair with a cold blue shine falls behind the neck down her back to the waist, calm; a small round ruby red glass shoulder plate, a fitted breastplate of glowing amber glass panes, slim sleeves of ruby, amber and violet panes, bare hands; a short skirt of stained glass panes, ruby, orange, amber and violet, lying over the thigh and ending at the knee, nothing of it below the knee; a cloak of long narrow blue glass shards hanging close behind her from the shoulders, dark blue at the top and bright light blue at the tips, calm; from the knee down one slim ruby red boot; this same person riding, no staff, no gown, no train, no weapon anywhere, nothing in the hands but the reins; the cloak ends behind the saddle above the foot; seated on horseback, not standing, not crouching: sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile, facing right; both forearms reaching forward, the two hands together in front of the body holding short reins; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole foot at the bottom with the toes pointing right; the far leg not drawn at all; the whole figure inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-11/glass-woman-top.png",
+      "usage": "the character's look: this same person, her red lips and small chin under the leaded ruby and amber half-mask, the crown of glass shards, the raven black hair, the ruby shoulder plates, the glowing amber breastplate, the stained glass sleeves and the colours, the cloak of blue glass shards, drawn the same way; not the standing pose and nothing that is held in the hands"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08063757750723097
+  },
+  "images": 4
+}
