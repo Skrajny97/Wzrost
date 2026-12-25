@@ -1,0 +1,1446 @@
+{
+ "Zmierzchnica (accepted)": {
+  "planted foot, heel": {
+   "frames": [
+    73,
+    65,
+    56,
+    45,
+    74,
+    66,
+    57,
+    45
+   ],
+   "uneven": 4
+  },
+  "planted foot, toe": {
+   "frames": [
+    86,
+    81,
+    72,
+    59,
+    88,
+    83,
+    73,
+    58
+   ],
+   "uneven": 10
+  },
+  "slip on the game road": {
+   "frames": [
+    0.0,
+    3.8,
+    6.5,
+    7.2,
+    0.0,
+    3.8,
+    6.5,
+    6.2
+   ],
+   "uneven": 7.2
+  },
+  "near foot, middle": {
+   "frames": [
+    80.0,
+    73.5,
+    64.5,
+    52.5,
+    33.1,
+    43.7,
+    null,
+    68.5
+   ],
+   "uneven": null
+  },
+  "far foot, middle": {
+   "frames": [
+    33.3,
+    43.9,
+    null,
+    71.1,
+    81.5,
+    75.0,
+    65.5,
+    52.0
+   ],
+   "uneven": 2.6
+  },
+  "head, sideways": {
+   "frames": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "uneven": 0
+  },
+  "head, up and down": {
+   "frames": [
+    0,
+    -2,
+    -3,
+    -3,
+    1,
+    -2,
+    -2,
+    -3
+   ],
+   "uneven": 1
+  },
+  "head, largest drop": {
+   "frames": [
+    -2,
+    -1,
+    0,
+    4,
+    -3,
+    0,
+    -1,
+    3
+   ],
+   "uneven": 4
+  },
+  "chest, front edge": {
+   "frames": [
+    0,
+    -1,
+    -1,
+    -1,
+    -2,
+    -1,
+    -1,
+    -1
+   ],
+   "uneven": 2
+  },
+  "near hand": {
+   "frames": [
+    47.5,
+    55.6,
+    61,
+    74,
+    86.9,
+    81.3,
+    71.7,
+    60.1
+   ],
+   "uneven": 3.62
+  },
+  "far hand": {
+   "frames": [
+    88.3,
+    82,
+    null,
+    null,
+    null,
+    null,
+    null,
+    76.6
+   ],
+   "uneven": 5.4
+  },
+  "shoulder piece": {
+   "frames": [
+    56.5,
+    56.1,
+    56.5,
+    57.1,
+    58.1,
+    57.2,
+    57.4,
+    56.5
+   ],
+   "uneven": 0.47
+  },
+  "cloak": {
+   "frames": [
+    22.4,
+    30.5,
+    39.5,
+    36.5,
+    22.4,
+    31.5,
+    37.5,
+    36.5
+   ],
+   "uneven": 2.65
+  },
+  "cloak, height": {
+   "frames": [
+    88.8,
+    92.5,
+    98.2,
+    96.5,
+    88.8,
+    93.5,
+    98.2,
+    96.5
+   ],
+   "uneven": 1.12
+  },
+  "drawn anew, per cent": {
+   "frames": [
+    77,
+    67,
+    53,
+    79,
+    77,
+    57,
+    55,
+    79
+   ],
+   "uneven": 26
+  }
+ },
+ "Ptak, old": {
+  "planted foot, heel": {
+   "frames": [
+    73,
+    65,
+    58,
+    45,
+    73,
+    66,
+    57,
+    44
+   ],
+   "uneven": 6
+  },
+  "planted foot, toe": {
+   "frames": [
+    88,
+    82,
+    74,
+    58,
+    89,
+    81,
+    74,
+    57
+   ],
+   "uneven": 11
+  },
+  "slip on the game road": {
+   "frames": [
+    0.0,
+    3.8,
+    8.5,
+    7.2,
+    0.0,
+    4.8,
+    7.5,
+    6.2
+   ],
+   "uneven": 8.5
+  },
+  "near foot, middle": {
+   "frames": [
+    81.0,
+    74.0,
+    66.5,
+    52.0,
+    34.2,
+    45.5,
+    null,
+    68.6
+   ],
+   "uneven": null
+  },
+  "far foot, middle": {
+   "frames": [
+    34.7,
+    45.9,
+    null,
+    70.6,
+    81.5,
+    74.0,
+    66.0,
+    51.0
+   ],
+   "uneven": 2.0
+  },
+  "head, sideways": {
+   "frames": [
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "uneven": 1
+  },
+  "head, up and down": {
+   "frames": [
+    0,
+    -2,
+    -2,
+    -3,
+    0,
+    -2,
+    -3,
+    -3
+   ],
+   "uneven": 1
+  },
+  "head, largest drop": {
+   "frames": [
+    -2,
+    0,
+    -1,
+    3,
+    -2,
+    -1,
+    0,
+    3
+   ],
+   "uneven": 3
+  },
+  "chest, front edge": {
+   "frames": [
+    0,
+    -1,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2
+   ],
+   "uneven": 2
+  },
+  "near hand": {
+   "frames": [
+    47.0,
+    54.0,
+    60.0,
+    73.5,
+    86.5,
+    80.5,
+    71.5,
+    58.0
+   ],
+   "uneven": 3.27
+  },
+  "far hand": {
+   "frames": [
+    87.5,
+    81.5,
+    null,
+    null,
+    null,
+    null,
+    null,
+    76.5
+   ],
+   "uneven": 5.0
+  },
+  "shoulder piece": {
+   "frames": [
+    55.0,
+    55.7,
+    55.9,
+    57.4,
+    56.4,
+    57.1,
+    57.1,
+    56.3
+   ],
+   "uneven": 0.75
+  },
+  "cloak": {
+   "frames": [
+    18.3,
+    22.9,
+    30.1,
+    25.5,
+    18.1,
+    22.3,
+    30.1,
+    25.5
+   ],
+   "uneven": 0.35
+  },
+  "cloak, height": {
+   "frames": [
+    92.4,
+    95.9,
+    100.6,
+    98.3,
+    92.4,
+    95.7,
+    100.6,
+    98.3
+   ],
+   "uneven": 0.38
+  },
+  "drawn anew, per cent": {
+   "frames": [
+    79,
+    76,
+    75,
+    80,
+    72,
+    72,
+    60,
+    84
+   ],
+   "uneven": 24
+  }
+ },
+ "Ptak, new": {
+  "planted foot, heel": {
+   "frames": [
+    76,
+    64,
+    53,
+    40,
+    76,
+    64,
+    53,
+    40
+   ],
+   "uneven": 2
+  },
+  "planted foot, toe": {
+   "frames": [
+    90,
+    78,
+    68,
+    55,
+    86,
+    78,
+    68,
+    54
+   ],
+   "uneven": 6
+  },
+  "slip on the game road": {
+   "frames": [
+    0.0,
+    -0.2,
+    0.5,
+    -0.8,
+    0.0,
+    -0.2,
+    0.5,
+    -0.8
+   ],
+   "uneven": 1.3
+  },
+  "near foot, middle": {
+   "frames": [
+    83.5,
+    71.5,
+    61.0,
+    48.0,
+    42.0,
+    44.0,
+    null,
+    72.4
+   ],
+   "uneven": null
+  },
+  "far foot, middle": {
+   "frames": [
+    44.2,
+    44.4,
+    null,
+    74.8,
+    81.5,
+    71.5,
+    61.0,
+    47.5
+   ],
+   "uneven": 2.4
+  },
+  "head, sideways": {
+   "frames": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "uneven": 0
+  },
+  "head, up and down": {
+   "frames": [
+    0,
+    -1,
+    -2,
+    -1,
+    0,
+    -1,
+    -2,
+    -1
+   ],
+   "uneven": 0
+  },
+  "head, largest drop": {
+   "frames": [
+    -1,
+    -1,
+    1,
+    1,
+    -1,
+    -1,
+    1,
+    1
+   ],
+   "uneven": 1
+  },
+  "chest, front edge": {
+   "frames": [
+    0,
+    -1,
+    -1,
+    -1,
+    -2,
+    -1,
+    -1,
+    -1
+   ],
+   "uneven": 2
+  },
+  "near hand": {
+   "frames": [
+    46.0,
+    52.0,
+    66.0,
+    80.5,
+    87.5,
+    80.5,
+    66.0,
+    52.0
+   ],
+   "uneven": 0.74
+  },
+  "far hand": {
+   "frames": [
+    89.5,
+    82.5,
+    null,
+    null,
+    null,
+    null,
+    null,
+    82.5
+   ],
+   "uneven": 0.0
+  },
+  "shoulder piece": {
+   "frames": [
+    53.8,
+    54.5,
+    56.5,
+    58.2,
+    58.4,
+    58.2,
+    56.5,
+    54.5
+   ],
+   "uneven": 0.38
+  },
+  "cloak": {
+   "frames": [
+    26.6,
+    32.6,
+    39.4,
+    32.6,
+    26.6,
+    32.6,
+    39.4,
+    32.6
+   ],
+   "uneven": 0.2
+  },
+  "cloak, height": {
+   "frames": [
+    101.3,
+    103.1,
+    103.6,
+    103.1,
+    101.3,
+    103.1,
+    103.6,
+    103.1
+   ],
+   "uneven": 0.33
+  },
+  "drawn anew, per cent": {
+   "frames": [
+    74,
+    79,
+    78,
+    75,
+    76,
+    75,
+    79,
+    73
+   ],
+   "uneven": 6
+  }
+ },
+ "Witraż, old": {
+  "planted foot, heel": {
+   "frames": [
+    74,
+    67,
+    63,
+    49,
+    73,
+    66,
+    63,
+    44
+   ],
+   "uneven": 16
+  },
+  "planted foot, toe": {
+   "frames": [
+    89,
+    84,
+    79,
+    65,
+    90,
+    82,
+    77,
+    59
+   ],
+   "uneven": 13
+  },
+  "slip on the game road": {
+   "frames": [
+    0.0,
+    4.8,
+    12.5,
+    10.2,
+    0.0,
+    4.8,
+    13.5,
+    6.2
+   ],
+   "uneven": 13.5
+  },
+  "near foot, middle": {
+   "frames": [
+    82.0,
+    76.0,
+    71.5,
+    57.5,
+    35.4,
+    45.9,
+    null,
+    68.9
+   ],
+   "uneven": null
+  },
+  "far foot, middle": {
+   "frames": [
+    39.6,
+    46.6,
+    null,
+    71.2,
+    82.0,
+    74.5,
+    70.5,
+    52.0
+   ],
+   "uneven": 5.5
+  },
+  "head, sideways": {
+   "frames": [
+    0,
+    0,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0
+   ],
+   "uneven": 1
+  },
+  "head, up and down": {
+   "frames": [
+    0,
+    -2,
+    -2,
+    -3,
+    0,
+    -2,
+    -3,
+    -3
+   ],
+   "uneven": 1
+  },
+  "head, largest drop": {
+   "frames": [
+    -2,
+    0,
+    -1,
+    3,
+    -2,
+    -1,
+    0,
+    3
+   ],
+   "uneven": 3
+  },
+  "chest, front edge": {
+   "frames": [
+    0,
+    0,
+    1,
+    1,
+    -1,
+    0,
+    1,
+    1
+   ],
+   "uneven": 2
+  },
+  "near hand": {
+   "frames": [
+    47.0,
+    53.0,
+    63.0,
+    70.5,
+    87.5,
+    80.5,
+    71.5,
+    60.0
+   ],
+   "uneven": 4.41
+  },
+  "far hand": {
+   "frames": [
+    87.5,
+    82.5,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "uneven": 99
+  },
+  "shoulder piece": {
+   "frames": [
+    58.5,
+    58.3,
+    59.2,
+    58.8,
+    61.9,
+    61.0,
+    59.3,
+    58.7
+   ],
+   "uneven": 1.27
+  },
+  "cloak": {
+   "frames": [
+    26.8,
+    32.6,
+    37.5,
+    37.4,
+    27.2,
+    33.7,
+    37.0,
+    37.6
+   ],
+   "uneven": 2.15
+  },
+  "cloak, height": {
+   "frames": [
+    94.1,
+    97.1,
+    99.4,
+    97.9,
+    93.7,
+    96.5,
+    98.9,
+    98.0
+   ],
+   "uneven": 0.72
+  },
+  "skirt": {
+   "frames": [
+    50.7,
+    55.5,
+    55.5,
+    55.6,
+    49.0,
+    54.5,
+    56.2,
+    55.4
+   ],
+   "uneven": 2.05
+  },
+  "drawn anew, per cent": {
+   "frames": [
+    77,
+    67,
+    69,
+    88,
+    82,
+    70,
+    56,
+    87
+   ],
+   "uneven": 32
+  }
+ },
+ "Ptak, woman": {
+  "planted foot, heel": {
+   "frames": [
+    75,
+    63,
+    52,
+    40,
+    75,
+    63,
+    52,
+    40
+   ],
+   "uneven": 1
+  },
+  "planted foot, toe": {
+   "frames": [
+    90,
+    80,
+    68,
+    53,
+    92,
+    78,
+    67,
+    54
+   ],
+   "uneven": 5
+  },
+  "slip on the game road": {
+   "frames": [
+    0.0,
+    -0.2,
+    0.5,
+    0.2,
+    0.0,
+    -0.2,
+    0.5,
+    0.2
+   ],
+   "uneven": 0.7
+  },
+  "near foot, middle": {
+   "frames": [
+    83.0,
+    72.0,
+    60.5,
+    47.0,
+    39.8,
+    43.5,
+    null,
+    72.3
+   ],
+   "uneven": null
+  },
+  "far foot, middle": {
+   "frames": [
+    40.7,
+    43.7,
+    null,
+    73.5,
+    84.0,
+    71.0,
+    60.0,
+    47.5
+   ],
+   "uneven": 1.2
+  },
+  "head, sideways": {
+   "frames": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "uneven": 0
+  },
+  "head, up and down": {
+   "frames": [
+    0,
+    -1,
+    -2,
+    -1,
+    0,
+    -1,
+    -2,
+    -1
+   ],
+   "uneven": 0
+  },
+  "head, largest drop": {
+   "frames": [
+    -1,
+    -1,
+    1,
+    1,
+    -1,
+    -1,
+    1,
+    1
+   ],
+   "uneven": 1
+  },
+  "chest, front edge": {
+   "frames": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "uneven": 0
+  },
+  "near hand": {
+   "frames": [
+    45.5,
+    51.5,
+    65.5,
+    80.0,
+    87.0,
+    80.0,
+    65.5,
+    51.5
+   ],
+   "uneven": 0.74
+  },
+  "far hand": {
+   "frames": [
+    89.0,
+    82.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    82.0
+   ],
+   "uneven": 0.0
+  },
+  "shoulder piece": {
+   "frames": [
+    55.1,
+    55.4,
+    57.3,
+    58.1,
+    58.9,
+    58.1,
+    57.3,
+    55.4
+   ],
+   "uneven": 0.35
+  },
+  "cloak": {
+   "frames": [
+    26.6,
+    32.6,
+    39.4,
+    32.6,
+    26.6,
+    32.6,
+    39.4,
+    32.6
+   ],
+   "uneven": 0.2
+  },
+  "cloak, height": {
+   "frames": [
+    101.3,
+    103.1,
+    103.6,
+    103.1,
+    101.3,
+    103.1,
+    103.6,
+    103.1
+   ],
+   "uneven": 0.33
+  },
+  "hair, outer edge": {
+   "frames": [
+    36,
+    38,
+    39,
+    38,
+    36,
+    38,
+    39,
+    38
+   ],
+   "uneven": 0.25
+  },
+  "drawn anew, per cent": {
+   "frames": [
+    74,
+    77,
+    76,
+    76,
+    76,
+    75,
+    76,
+    74
+   ],
+   "uneven": 3
+  }
+ },
+ "Witraż, woman": {
+  "planted foot, heel": {
+   "frames": [
+    76,
+    64,
+    52,
+    41,
+    76,
+    64,
+    52,
+    41
+   ],
+   "uneven": 1
+  },
+  "planted foot, toe": {
+   "frames": [
+    92,
+    80,
+    68,
+    56,
+    89,
+    77,
+    68,
+    56
+   ],
+   "uneven": 3
+  },
+  "slip on the game road": {
+   "frames": [
+    0.0,
+    -0.2,
+    -0.5,
+    0.2,
+    0.0,
+    -0.2,
+    -0.5,
+    0.2
+   ],
+   "uneven": 0.7
+  },
+  "near foot, middle": {
+   "frames": [
+    84.5,
+    72.5,
+    60.5,
+    49.0,
+    54.1,
+    49.0,
+    null,
+    72.7
+   ],
+   "uneven": null
+  },
+  "far foot, middle": {
+   "frames": [
+    54.1,
+    49.2,
+    null,
+    72.0,
+    83.0,
+    71.0,
+    60.5,
+    49.0
+   ],
+   "uneven": 1.5
+  },
+  "head, sideways": {
+   "frames": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "uneven": 0
+  },
+  "head, up and down": {
+   "frames": [
+    0,
+    -1,
+    -2,
+    -1,
+    0,
+    -1,
+    -2,
+    -1
+   ],
+   "uneven": 0
+  },
+  "head, largest drop": {
+   "frames": [
+    -1,
+    -1,
+    1,
+    1,
+    -1,
+    -1,
+    1,
+    1
+   ],
+   "uneven": 1
+  },
+  "chest, front edge": {
+   "frames": [
+    0,
+    0,
+    0,
+    -1,
+    0,
+    -1,
+    0,
+    0
+   ],
+   "uneven": 1
+  },
+  "near hand": {
+   "frames": [
+    45.5,
+    51.5,
+    66.5,
+    81.5,
+    88.0,
+    82.0,
+    66.5,
+    51.5
+   ],
+   "uneven": 0.24
+  },
+  "far hand": {
+   "frames": [
+    89.0,
+    83.0,
+    null,
+    null,
+    null,
+    null,
+    null,
+    83.0
+   ],
+   "uneven": 0.0
+  },
+  "shoulder piece": {
+   "frames": [
+    59.0,
+    59.9,
+    62.0,
+    64.1,
+    65.4,
+    64.1,
+    62.0,
+    59.9
+   ],
+   "uneven": 0.27
+  },
+  "cloak": {
+   "frames": [
+    29.4,
+    32.9,
+    36.6,
+    32.9,
+    29.4,
+    32.9,
+    36.6,
+    32.9
+   ],
+   "uneven": 0.05
+  },
+  "cloak, height": {
+   "frames": [
+    96.2,
+    97.8,
+    98.3,
+    97.7,
+    96.2,
+    97.8,
+    98.3,
+    97.7
+   ],
+   "uneven": 0.25
+  },
+  "hair, outer edge": {
+   "frames": [
+    45,
+    46,
+    47,
+    46,
+    45,
+    46,
+    47,
+    46
+   ],
+   "uneven": 0.0
+  },
+  "skirt": {
+   "frames": [
+    60.9,
+    60.3,
+    60.8,
+    62.8,
+    60.9,
+    60.3,
+    60.8,
+    62.8
+   ],
+   "uneven": 0.35
+  },
+  "drawn anew, per cent": {
+   "frames": [
+    73,
+    69,
+    71,
+    68,
+    70,
+    68,
+    71,
+    71
+   ],
+   "uneven": 5
+  }
+ },
+ "Witraż, new": {
+  "planted foot, heel": {
+   "frames": [
+    76,
+    64,
+    52,
+    41,
+    75,
+    64,
+    52,
+    41
+   ],
+   "uneven": 1
+  },
+  "planted foot, toe": {
+   "frames": [
+    89,
+    80,
+    68,
+    58,
+    90,
+    78,
+    68,
+    55
+   ],
+   "uneven": 4
+  },
+  "slip on the game road": {
+   "frames": [
+    0.0,
+    -0.2,
+    -0.5,
+    0.2,
+    0.0,
+    0.8,
+    0.5,
+    1.2
+   ],
+   "uneven": 1.2
+  },
+  "near foot, middle": {
+   "frames": [
+    83.0,
+    72.5,
+    60.5,
+    50.0,
+    40.3,
+    44.9,
+    null,
+    71.7
+   ],
+   "uneven": null
+  },
+  "far foot, middle": {
+   "frames": [
+    42.0,
+    44.2,
+    null,
+    72.8,
+    83.0,
+    71.5,
+    60.5,
+    48.5
+   ],
+   "uneven": 1.7
+  },
+  "head, sideways": {
+   "frames": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "uneven": 0
+  },
+  "head, up and down": {
+   "frames": [
+    0,
+    -1,
+    -2,
+    -1,
+    0,
+    -1,
+    -2,
+    -1
+   ],
+   "uneven": 0
+  },
+  "head, largest drop": {
+   "frames": [
+    -1,
+    -1,
+    1,
+    1,
+    -1,
+    -1,
+    1,
+    1
+   ],
+   "uneven": 1
+  },
+  "chest, front edge": {
+   "frames": [
+    0,
+    0,
+    0,
+    -1,
+    -1,
+    -1,
+    0,
+    0
+   ],
+   "uneven": 1
+  },
+  "near hand": {
+   "frames": [
+    45.0,
+    51.0,
+    67.0,
+    82.5,
+    89.5,
+    82.5,
+    67.0,
+    51.0
+   ],
+   "uneven": 0.32
+  },
+  "far hand": {
+   "frames": [
+    90.5,
+    84.5,
+    null,
+    null,
+    null,
+    null,
+    null,
+    84.5
+   ],
+   "uneven": 0.0
+  },
+  "shoulder piece": {
+   "frames": [
+    58.0,
+    58.2,
+    60.6,
+    62.2,
+    63.1,
+    62.2,
+    60.6,
+    58.2
+   ],
+   "uneven": 0.3
+  },
+  "cloak": {
+   "frames": [
+    29.2,
+    33.0,
+    37.4,
+    33.0,
+    28.9,
+    33.0,
+    37.4,
+    33.0
+   ],
+   "uneven": 0.26
+  },
+  "cloak, height": {
+   "frames": [
+    96.6,
+    98.1,
+    98.7,
+    98.1,
+    96.2,
+    98.1,
+    98.7,
+    98.1
+   ],
+   "uneven": 0.48
+  },
+  "skirt": {
+   "frames": [
+    49.1,
+    51.8,
+    54.8,
+    51.2,
+    49.4,
+    51.8,
+    55.0,
+    51.2
+   ],
+   "uneven": 0.44
+  },
+  "drawn anew, per cent": {
+   "frames": [
+    79,
+    77,
+    79,
+    77,
+    78,
+    77,
+    78,
+    80
+   ],
+   "uneven": 3
+  }
+ }
+}
