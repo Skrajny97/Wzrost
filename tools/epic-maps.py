@@ -41,6 +41,9 @@ the drawing, clear where nothing moves, else
   amethyst,
   sapphire      glass, by its own colour: the tick at which the light comes to
                 the pane; the pane's number
+  violet        a fold of a gown, which the light goes down: the same two
+  hair          long hair before a bird's feathers: the tick at which the gleam
+                slides over it; 0
   eyes          of these two: the tick at which the light comes to them; 0 for
                 the white in their middle, else 1
 
@@ -81,15 +84,17 @@ MASKS = os.path.join(ROOT, 'art/epic')
 
 PARTS = {
     'water': 1, 'foam': 2, 'snow': 3, 'eyes': 4, 'crown': 5, 'lightning': 6, 'vein': 7, 'staff': 8, 'bolt': 9, 'cloud': 10,
-    'velvet': 11, 'amber': 12, 'skull': 13, 'feeler': 14, 'blade': 15, 'feather': 16, 'spot': 17, 'ring': 18, 'string': 19, 'bow': 20, 'topaz': 21, 'ruby': 22, 'amethyst': 23, 'sapphire': 24,
+    'velvet': 11, 'amber': 12, 'skull': 13, 'feeler': 14, 'blade': 15, 'feather': 16, 'spot': 17, 'ring': 18, 'string': 19, 'bow': 20, 'topaz': 21, 'ruby': 22, 'amethyst': 23, 'sapphire': 24, 'violet': 25, 'hair': 26,
 }
 # Of the mask alone, with the part it is in the map: a rib of a moth's wing; and
 # where a bird's feathers grow, with the quills of its cloak. The panes of a
 # window have a few colours, so that no two that touch have the same; which glass
-# each pixel of them is, its own colour tells (GLASS).
+# each pixel of them is, its own colour tells (GLASS); but the folds of a gown
+# are all of one, the violet.
 PANES = ('heart', 'pane', 'pane2', 'pane3', 'pane4')
 SLATS = ('slat', 'slat2', 'slat3')
-ALONE = {'rib': 'velvet', 'crest': 'feather', 'mantle': 'feather', 'train': 'feather', 'quill': 'feather', **dict.fromkeys(PANES + SLATS, 'topaz')}
+FOLDS = ('fold', 'fold2')
+ALONE = {'rib': 'velvet', 'crest': 'feather', 'mantle': 'feather', 'train': 'feather', 'quill': 'feather', **dict.fromkeys(PANES + SLATS, 'topaz'), **dict.fromkeys(FOLDS, 'violet')}
 # Up to which hue, round the circle from violet on, each glass goes.
 GLASS = [(170, 'topaz'), (255, 'sapphire'), (330, 'amethyst'), (372, 'ruby'), (400, 'topaz')]
 LEGEND = {
@@ -97,7 +102,8 @@ LEGEND = {
     0xFF7800: 'lightning', 0xFF3C3C: 'vein', 0xA0FF00: 'staff', 0x00C850: 'bolt', 0x8C5AE6: 'cloud',
     0x5028A0: 'velvet', 0xD29628: 'amber', 0xFFFAAA: 'skull', 0xE6C8A0: 'feeler', 0xFFAA00: 'blade', 0xB478FF: 'rib',
     0x00C896: 'crest', 0x009664: 'mantle', 0x006EB4: 'train', 0x64FFC8: 'quill', 0xFF6464: 'spot', 0xC8FFFF: 'string', 0xD2A050: 'bow',
-    0xFFF0C8: 'heart', 0xE6463C: 'pane', 0xF0A03C: 'pane2', 0xAA3CC8: 'pane3', 0x6E1E28: 'pane4', 0x3C78F0: 'slat', 0x5AC8FA: 'slat2', 0x1E3CA0: 'slat3',
+    0xFFF0C8: 'heart', 0xE6463C: 'pane', 0xF0A03C: 'pane2', 0xAA3CC8: 'pane3', 0x6E1E28: 'pane4', 0x3C78F0: 'slat', 0x5AC8FA: 'slat2', 0x1E3CA0: 'slat3', 0x9646DC: 'fold', 0xC896FF: 'fold2',
+    0x966E46: 'hair',
 }
 # Where a skin's pictures lie, with the end of the mask's name and the width of
 # one picture where there are several in a row.
@@ -117,11 +123,12 @@ LATE = 6
 WITHIN = 8
 DARK = 6
 
-# The light of a bird goes so many pixels at once along its feathers. How near the
-# eyes its crest begins, how much later than there the light comes to the
-# shoulders and to the cloak, how far it is behind at the ends of the barbs, and
-# how dark the heart of a spot is.
+# The light of a bird goes so many pixels at once along its feathers, and as a
+# gleam so many down its hair. How near the eyes its crest begins, how much later
+# than there the light comes to the shoulders and to the cloak, how far it is
+# behind at the ends of the barbs, and how dark the heart of a spot is.
 FLIES = 2
+SLIDES = 4
 BROW = 10
 SHOULDERS = 6
 CLOAK = 14
@@ -471,6 +478,18 @@ def plumage(picture, parts, alone, out, steady):
             blue = picture[y, x, 2] > picture[y, x, 0]
             out[y, x, :3] = (PARTS['spot' if blue else 'ring'], round((CLOAK + long * drawn) / FLIES), int(blue and light[y, x] < DEEP))
     gaze(light, parts, 0 * away, out)
+    hair = parts == PARTS['hair']
+    if hair.any():
+        # Down each strand from where it is nearest to the eyes.
+        roots = np.full(parts.shape, np.inf)
+        for strand in pieces(hair):
+            near = min(away[cell] for cell in strand) + 2
+            for cell in strand:
+                if away[cell] < near:
+                    roots[cell] = away[cell]
+        slides = spread(hair, roots)
+        ways['hair'] = slides[hair].max()
+        out[hair, 1] = np.minimum(255, np.round(slides[hair] * steady.get('hair', ways['hair']) / ways['hair'] / SLIDES))
     string = np.argwhere(parts == PARTS['string'])
     if len(string):
         foot = string[:, 0].max()
@@ -491,7 +510,7 @@ def window(picture, parts, alone, out, steady):
     from_eyes = np.argwhere(alone['heart']).mean(0) - face
     middle = face + steady.get('heart', from_eyes)
     count = 0
-    for name in PANES + SLATS:
+    for name in PANES + SLATS + FOLDS:
         for pane in edged(alone[name]):
             count += 1
             late = 0 if steady or name == 'heart' else (count * 7) % 3
