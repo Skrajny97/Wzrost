@@ -33,11 +33,18 @@
 // The Chowańce begin with the pets the character has: which of them go along
 // on an exploration, up to three, and which one stands on the portrait
 // (pet-picker.js); under them, „Do kupienia”, the cards of the others.
+// [Epickie skórki]
+// Before the outfits comes the epic skin of the class, the character on its way
+// in it under its words (epic-card.js).
+// [/Epickie skórki]
 
 import { formShown, mountArt, walkerSheet } from '../art.js';
 import { campStyleCard, campStylesList } from '../camp-decorations.js';
 import { characterLook, portraitBox } from '../cosmetics.js';
 import { fill, h, icon } from '../dom.js';
+// [Epickie skórki]
+import { epicFirst, epicStrips, epicTag } from '../epic-card.js';
+// [/Epickie skórki]
 import { formatNumber } from '../format.js';
 import { screenRoom } from '../fx-kit.js';
 import { leaveView } from '../history.js';
@@ -150,6 +157,9 @@ export function mountShop(container, { params }) {
   // starts with the two buttons alone.
   let side = null;
   let picker = null;
+  // [Epickie skórki]
+  const epicStrip = epicStrips();
+  // [/Epickie skórki]
   // The Rozszerzenie the address names, marked while its card is new to the
   // eye.
   let pointed = params.card ?? null;
@@ -206,6 +216,9 @@ export function mountShop(container, { params }) {
     // In the Skórki, „Darmowe” (the looks of evolution) and „Płatne” (the
     // outfits), each while it has something.
     const skins = tab.kind === 'outfit';
+    // [Epickie skórki]
+    if (skins) sold.sort(epicFirst);
+    // [/Epickie skórki]
     const open = { free: looks.length > 0, paid: sold.length > 0 };
     if (side && !open[side]) side = null;
     fill(
@@ -398,18 +411,37 @@ export function mountShop(container, { params }) {
     const worn = cosmetics[item.kind] === item.id;
     return h(
       'li',
-      { class: ['card', 'shop-item', item.kind === 'mountSkin' && 'shop-item--mount', worn && 'shop-item--worn'].filter(Boolean).join(' ') },
+      {
+        class: [
+          'card',
+          'shop-item',
+          item.kind === 'mountSkin' && 'shop-item--mount',
+          worn && 'shop-item--worn',
+          // [Epickie skórki]
+          item.living && 'shop-item--epic',
+          // [/Epickie skórki]
+        ]
+          .filter(Boolean)
+          .join(' '),
+      },
       preview(item, character),
       h(
         'div',
         { class: 'shop-item-text' },
         h('h2', { class: 'shop-item-name' }, item.name, worn && [' ', h('span', { class: 'chip chip--success', text: t('W użyciu') })]),
+        // [Epickie skórki]
+        item.living && epicTag(),
+        // [/Epickie skórki]
         limitedLabel(item, owned),
         h('p', { class: 'muted', text: item.description }),
-        !owned && h('p', { class: 'shop-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), priceWas(saleOf(item.id)), priceNow(saleOf(item.id)) ?? systemPoints(priceOf(item)), priceCut(saleOf(item.id))),
+        !owned && h('p', { class: 'shop-price' }, icon(SYSTEM_POINTS_ICON, { size: 16 }), priceWas(saleOf(item.id)), priceNow(saleOf(item.id)) ?? h('span', { class: 'shop-price-full', text: systemPoints(priceOf(item)) }), priceCut(saleOf(item.id))),
         !owned && priceLowest(saleOf(item.id)),
         action(item, character, { owned, worn }),
       ),
+      // [Epickie skórki]
+      item.living && epicStrip(item, character),
+      item.living && cosmetics.trail && h('p', { class: 'muted small shop-way-note', text: t('Ślady skórki zobaczysz, gdy zdejmiesz swoje.') }),
+      // [/Epickie skórki]
     );
   }
 

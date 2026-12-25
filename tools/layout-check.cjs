@@ -226,6 +226,9 @@ const SCREENS = [
   // in npm run dev).
   '#/gildia/conquest',
   '#/sklep',
+  // The Sklep Systemu's outfits, with the epic skin of the class before the
+  // others where EPIC_SKINS is on (npm run dev -- --var EPIC_SKINS:on).
+  '#/sklep/skorki',
   // The Sklep Systemu's last tab, its Rozszerzenia (1635, 10.12.2026).
   '#/sklep/rozszerzenia',
   '#/encyklopedia',
@@ -346,6 +349,7 @@ const TRANSLATED = new Set([
   // in npm run dev).
   '#/gildia/conquest',
   '#/sklep',
+  '#/sklep/skorki',
   // The Sklep Systemu's last tab, its Rozszerzenia (1635, 10.12.2026).
   '#/sklep/rozszerzenia',
   '#/encyklopedia',
@@ -398,6 +402,7 @@ const ARENA = JSON.parse(fs.readFileSync(path.join(__dirname, `../data/${LANG ==
 const TEAM_TABS = [{ name: `${ARENA.texts.tabTable} › ${ARENA.teams.texts.board}`, tap: '[data-guide="arena-board-teams"]', wait: 1500 }];
 const TABS = {
   '#/oboz/craft-table': [said('Kolejka ({count}/{limit})').replace(/\s*\(.*$/, '')],
+  '#/sklep/skorki': [{ name: `${said('Skórki')} › ${said('Płatne')}`, tap: '[data-side="paid"]', wait: 1500 }],
   '#/osada/board': [said('Poszukiwani')],
   // The Skrzynia Konta in its new look (#328, 13.12.2026): its items beside
   // the bag, with "Włóż zaznaczone" on the bag's items and the bar at the

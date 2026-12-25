@@ -28456,6 +28456,12 @@ p.gmap-sheet-line {
   font-weight: 600;
 }
 
+/* A long price breaks beside its sign on the narrowest phones, not under it. */
+.shop-price-full {
+  flex: 1;
+  min-width: 0;
+}
+
 .shop-preview {
   width: 120px;
 }
@@ -29389,6 +29395,50 @@ p.gmap-sheet-line {
 
 .epic-portrait--soft {
   image-rendering: auto;
+}
+
+/* An epic skin's card in the Sklep Systemu (epic-card.js). Its tag is a plate of
+   gold among the outlined ones (.shop-until). */
+.shop-epic {
+  gap: 5px;
+  border-color: var(--champion-gold);
+  background: linear-gradient(180deg, #ffe6a6, var(--gold));
+  color: var(--bg-deep);
+  font-weight: 700;
+}
+
+/* Under all of the card the character on its way, in a scene no higher than it
+   needs (--high, in the scene's own pixels): the land behind keeps to the path
+   and not to the sky, and is a little darker, so that the skin stands out. */
+.shop-item--epic {
+  flex-wrap: wrap;
+}
+
+.shop-way,
+.shop-way-note {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.shop-way {
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+}
+
+.shop-way-note {
+  margin: 0;
+}
+
+.shop-way .scene-walk {
+  height: calc(var(--high) * var(--far, 1));
+  border-radius: 3px;
+}
+
+.shop-way .scene-land {
+  top: auto;
+  bottom: 0;
+  height: 192px;
+  opacity: 0.72;
 }
 /* [/Epickie skórki] */
 

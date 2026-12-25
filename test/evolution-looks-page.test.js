@@ -60,7 +60,8 @@ before(async () => {
     cosmetics: { items: cosmetics.items, texts: cosmetics.texts },
     skins: { default: 'light', tones: [{ id: 'light', drawn: false }, { id: 'tan', drawn: false }] },
     evolutionArt: { forms: { berserker: 'barbarian', 'horde-slayer': 'berserker', ravager: 'horde-slayer' }, skills: {} },
-    animations: { walk: { path: 'art/scenes/path.png' } },
+    // (The whole of it: an epic skin among the outfits walks on its card.)
+    animations: data('animations'),
   };
   ({ mountShop } = await import('../src/client/screens/shop.js'));
   ({ formShown } = await import('../src/client/art.js'));

@@ -23178,4 +23178,10 @@ Autor, 24.12.2026: „Trzeba też dodać skórki które są bardziej efektowne i
     - **w grze**, gdy autor powie: wpisać dzień premiery (`since`), od którego liczy się 30 dni bez piątkowych obniżek, i dopiero wtedy `EPIC_SKINS` na `on` w `vars`. Bez tego dnia sprawdzanie danych nie przepuści przełącznika;
     - gdyby czegoś w skórce brakowało (`unfinished` w `data/cosmetics.json`), przełącznik nie da się włączyć w grze ani na wersji testowej.
 11. **Kolejna epicka skórka** z tych samych żywiołów to wpis w danych, obrazki i maski. Nowy żywioł to nowe `living`: jego części w `tools/epic-maps.py` i jego ruch w `epic-paint.js` i `epic-ground.js`.
-12. **Testy:** `test/epic-fx.test.js` (pętla bez skoku, kolory, twarz, to samo życie w każdym odcieniu, ślad pod stopą, nic uciętego, co dostaje strona), `test/epic-skins.test.js` (przełącznik, braki i dzień premiery), `test/ios-client.test.js`.
+12. **Karta w Sklepie Systemu** (`src/client/epic-card.js`). Skórka kosztuje prawie dwa razy tyle co inne, a na liście wyglądała jak każda z nich. Dlatego:
+    - w „Skórkach” pod „Płatne” stoi pierwsza i ma złotą plakietkę „Epicka”, jedyną pełną wśród obrysowanych;
+    - pod opisem jest niski pasek, w którym postać gracza idzie w tej skórce: w swojej płci i odcieniu, a jeśli ma wierzchowca, to na nim, tak jak na wyprawie. Pasek pokazuje samą skórkę, bez aury, śladów i chowańców. Tło jest trochę ciemniejsze, żeby skórka się od niego odcinała;
+    - kto nosi ślady ze sklepu, czyta pod paskiem: „Ślady skórki zobaczysz, gdy zdejmiesz swoje.”, bo kupiony ślad ma pierwszeństwo;
+    - portret na karcie żyje tym samym kodem co w profilu;
+    - pasek jest wysoki na tyle, ile potrzebuje ten, kto w nim idzie, i rusza się tylko na ekranie. Idzie w takcie portretu, więc telefon budzi się raz dla obu. Wierzchowce rysowane poza wątkiem strony muszą zostać na stronie: wyjęte z niej i włożone z powrotem stałyby w miejscu.
+13. **Testy:** `test/epic-fx.test.js` (pętla bez skoku, kolory, twarz, to samo życie w każdym odcieniu, ślad pod stopą, nic uciętego, co dostaje strona), `test/epic-card-page.test.js` (karta w sklepie), `test/epic-skins.test.js` (przełącznik, braki i dzień premiery), `test/ios-client.test.js`. `tools/layout-check.cjs` otwiera też listę płatnych skórek, z epicką, gdy EPIC_SKINS jest włączone.
