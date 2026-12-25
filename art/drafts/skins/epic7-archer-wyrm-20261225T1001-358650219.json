@@ -1,0 +1,23 @@
+{
+  "id": "epic7-archer-wyrm",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Archer of the Wyrm, a hero whose bow is alive: a tall broad-shouldered powerful man about thirty-five years old with a noble handsome human face, bright, clear and well drawn, light natural skin, two clearly visible eyes of the same size and height with white, bright emerald green irises and a dark pupil and a tiny highlight, both looking the same way toward the viewer, straight dark eyebrows, long dark copper hair tied back, a short trimmed beard; his great bow is a living slender dragon with emerald scales, its long body bends in one wide smooth curve taller than the man, its horned golden head with a glowing eye is the upper tip, its thin tail is the lower tip, golden spines run along its back, green and gold light glows between its scales, and the bowstring runs from its jaws to its tail; he wears fitted black leather armour with a few large emerald scales on the shoulders and golden clasps, and a long heavy dark green cloak lined with gold; he stands relaxed and sure like a real archer at rest, weight on both legs, shoulders level: the bow stands upright beside him with its lower tip on the ground, one bare, well drawn hand is closed firmly round its grip in the middle at the height of his belt, the bowstring runs straight from tip to tip, his other hand rests easily on his belt; no arrow in his hands; no wings on the man, no second dragon, no skull, no helmet; standing in the middle of the image, the whole figure from the top of the head to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art, crisp clean dark outlines, legendary and majestic, tall heroic human proportions with a small head, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/demon-slayer-male.png",
+      "usage": "only how the human face is drawn: two clear eyes with white and dark pupils, dark eyebrows, a nose and a mouth, light skin lit from one side; not the clothes, not the hair, not the weapon"
+    },
+    {
+      "path": "src/client/art/portraits/sniper-male.png",
+      "usage": "only the stance: how a real archer stands at rest, the tall bow upright at his side with its lower tip on the ground, one hand closed round its grip, the other arm relaxed; not the clothes, not the hood, not the colours, not the face"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08074656634860569
+  },
+  "images": 4
+}

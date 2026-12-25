@@ -1,0 +1,19 @@
+{
+  "id": "epic7-cleric-loom",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Weaver of Fate, a holy hero whose cloak is still being woven: a tall broad-shouldered powerful man about thirty-five years old with a noble handsome human face, bright, clear and well drawn, light natural skin, two clearly visible eyes of the same size and height with white, bright golden irises and a dark pupil and a tiny highlight, both looking the same way toward the viewer, straight dark eyebrows, long black hair, clean-shaven; across his shoulders lies the carved wooden beam of a loom, and from it a wide heavy tapestry hangs behind him to the ground as his cloak, deep crimson with one simple big woven picture, a golden tree with a golden sun above it; its lower third is unfinished and turns into hundreds of long straight loose threads that glow red, gold and white; a fitted white linen robe with a broad red and gold sash; a tall staff that is a great wooden spindle wound with shining golden thread; he stands calm and proud, weight on both legs, shoulders level, one bare, well drawn hand closed round the staff, the other hand resting easily on his belt; no wings, no halo, no cross, no wheel; standing in the middle of the image, the whole figure from the top of the head to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art, crisp clean dark outlines, legendary and majestic, tall heroic human proportions with a small head, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/bow-master-male.png",
+      "usage": "only how the human face is drawn: two clear eyes with white and dark pupils, dark eyebrows, a nose and a mouth, light skin lit from one side; not the clothes, not the hair, not the weapon"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08024786112043593
+  },
+  "images": 4
+}

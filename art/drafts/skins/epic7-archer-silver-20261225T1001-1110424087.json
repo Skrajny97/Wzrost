@@ -1,0 +1,23 @@
+{
+  "id": "epic7-archer-silver",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Living Silver, a hero dressed in living quicksilver instead of cloth and steel: a tall broad-shouldered powerful man about thirty years old with a noble handsome human face, bright, clear and well drawn, light natural skin, two clearly visible eyes of the same size and height with white, bright sky blue irises and a dark pupil and a tiny highlight, both looking the same way toward the viewer, straight dark eyebrows, short black hair swept back, clean-shaven; liquid mirror metal flows over his body like a smooth close-fitting armour with big rounded shoulders, and shows clear mirror reflections: broad bands of white light, sky blue, one dark horizon line and a warm orange sunset; from his shoulders a heavy cloak of quicksilver pours down behind him in thick smooth streams, its edges gather into round hanging drops, and at his feet it spreads into a small flat mirror pool with a few round beads; a tall elegant bow of the same liquid silver, one smooth shining curve that rises out of the pool, with a thin string of light; he stands relaxed and sure like a real archer at rest, weight on both legs, shoulders level: the bow stands upright beside him with its lower tip on the ground, one bare, well drawn hand is closed firmly round its grip in the middle at the height of his belt, the bowstring runs straight from tip to tip, his other hand rests easily on his belt; no arrow in his hands; no helmet, no wings, no rivets, no grey stone; standing in the middle of the image, the whole figure from the top of the head to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art, crisp clean dark outlines, legendary and majestic, tall heroic human proportions with a small head, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/bow-master-male.png",
+      "usage": "only how the human face is drawn: two clear eyes with white and dark pupils, dark eyebrows, a nose and a mouth, light skin lit from one side; not the clothes, not the hair, not the weapon"
+    },
+    {
+      "path": "src/client/art/portraits/sniper-male.png",
+      "usage": "only the stance: how a real archer stands at rest, the tall bow upright at his side with its lower tip on the ground, one hand closed round its grip, the other arm relaxed; not the clothes, not the hood, not the colours, not the face"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08028024787373013
+  },
+  "images": 4
+}

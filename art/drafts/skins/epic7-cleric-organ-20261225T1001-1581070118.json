@@ -1,0 +1,19 @@
+{
+  "id": "epic7-cleric-organ",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Great Organ, a holy hero who wears a cathedral organ: a tall broad-shouldered powerful man about forty years old with a noble handsome human face, bright, clear and well drawn, light natural skin, two clearly visible eyes of the same size and height with white, bright violet blue irises and a dark pupil and a tiny highlight, both looking the same way toward the viewer, straight dark eyebrows, black hair tied back, a short trimmed beard; behind his shoulders rises a majestic fan of tall polished silver organ pipes, the tallest behind his head, the shorter ones toward his shoulders, every pipe a smooth round metal tube with a small golden mouth that glows with warm light, set in a frame of dark carved walnut wood with gold; a heavy long burgundy velvet robe with gold and a breastplate of carved dark wood and gold; a tall staff that is one slender silver organ pipe with light in its mouth; he stands calm and proud, weight on both legs, shoulders level, one bare, well drawn hand closed round the staff, the other hand resting easily on his belt; no wings, no cross, no halo, no candles, no keys on the clothes; standing in the middle of the image, the whole figure from the top of the head to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art, crisp clean dark outlines, legendary and majestic, tall heroic human proportions with a small head, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/bow-master-male.png",
+      "usage": "only how the human face is drawn: two clear eyes with white and dark pupils, dark eyebrows, a nose and a mouth, light skin lit from one side; not the clothes, not the hair, not the weapon"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08067886646588644
+  },
+  "images": 4
+}

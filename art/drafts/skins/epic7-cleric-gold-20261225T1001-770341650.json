@@ -1,0 +1,19 @@
+{
+  "id": "epic7-cleric-gold",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Mended One, a holy hero of broken porcelain joined with gold: a tall broad-shouldered powerful man about thirty years old with a noble handsome human face, bright, clear and well drawn, light natural skin, two clearly visible eyes of the same size and height with white, bright cobalt blue irises and a dark pupil and a tiny highlight, both looking the same way toward the viewer, straight dark eyebrows, short white blond hair, clean-shaven, one thin shining golden seam runs like a scar from his temple over the cheek; his armour and his long cloak are of glossy white porcelain painted with cobalt blue flowers, once broken into a few big pieces and joined again with thick seams of molten gold that shine with light; the cloak hangs like a cape of large curved white and blue shards with golden seams between them and glowing golden edges; a tall staff of white porcelain with a big broken ring on its top mended with gold; he stands calm and proud, weight on both legs, shoulders level, one bare, well drawn hand closed round the staff, the other hand resting easily on his belt; no small pieces, no wings, no halo, no cross, no flowers in the hair; standing in the middle of the image, the whole figure from the top of the head to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art, crisp clean dark outlines, legendary and majestic, tall heroic human proportions with a small head, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/perun-chosen-male.png",
+      "usage": "only how the human face is drawn: two clear eyes with white and dark pupils, dark eyebrows, a nose and a mouth, light skin lit from one side; not the clothes, not the hair, not the weapon"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08019194936752319
+  },
+  "images": 4
+}

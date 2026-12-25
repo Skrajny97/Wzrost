@@ -1,0 +1,19 @@
+{
+  "id": "epic7-cleric-bell",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Heart of the Bell, a holy hero who carries a giant bell: a tall broad-shouldered powerful man about forty-five years old with a noble handsome human face, bright, clear and well drawn, light natural skin, two clearly visible eyes of the same size and height with white, bright amber irises and a dark pupil and a tiny highlight, both looking the same way toward the viewer, straight dark eyebrows, short grey hair, a short trimmed grey beard; on his back hangs a huge ancient bell of golden bronze, held by two thick iron chains over his shoulders, so big that its rounded crown rises above his head and its wide thick rim ends at his knees on both sides of him, polished and shining, with raised bands of simple ornament, green patina in the grooves and warm golden light pouring out from inside; bronze plate armour with shoulder plates like two small bells, a deep dark blue tunic; both bare, well drawn hands rest one over the other on the end of a great mace that stands on the ground before him, the iron clapper of the bell, a thick rod with a heavy round ball at the bottom; no cross, no letters, no halo; standing in the middle of the image, the whole figure from the top of the head to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art, crisp clean dark outlines, legendary and majestic, tall heroic human proportions with a small head, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/demon-slayer-male.png",
+      "usage": "only how the human face is drawn: two clear eyes with white and dark pupils, dark eyebrows, a nose and a mouth, light skin lit from one side; not the clothes, not the hair, not the weapon"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0803687342537774
+  },
+  "images": 4
+}
