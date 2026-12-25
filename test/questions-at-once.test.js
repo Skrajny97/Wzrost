@@ -2,25 +2,31 @@
 // database at once for all that does not wait for one another
 // (src/server/at-once.js, requireChatter in chat.js, requirePlayer in
 // characters.js): the chat's news every 15 seconds, what waits in the guild
-// every minute, the Próby, the Sława's chest, the Podbój, the Postrach Krainy
-// and the Targowisko's first screen. Each answer is the one the game gives.
+// every minute, the Próby, the Sława's chest, the Podbój, the Oblężenie, the
+// Postrach Krainy, the Targowisko's first screen, the Skrzynia Konta and
+// another player's card; and an exploration, as it sets out and as its report
+// is claimed. Each answer is the one the game gives.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { questPeriod } from '../src/engine/index.js';
+import { characterProfile } from '../src/server/characters.js';
 import { latestChat, readChat } from '../src/server/chat.js';
+import { getChest } from '../src/server/chest.js';
 import { getConquest } from '../src/server/conquest.js';
 import { content } from '../src/server/content.js';
 import { readFeatures } from '../src/server/features.js';
 import { getGuildFameChest } from '../src/server/guild-fame-chest.js';
+import { getGuildSiege } from '../src/server/guild-siege.js';
 import { getGuildTodo } from '../src/server/guild-todo.js';
 import { getGuildTrials } from '../src/server/guild-trials.js';
+import { claimHunt, startHunt } from '../src/server/hunts.js';
 import { getMarketScreen } from '../src/server/market-pages.js';
 import { getWorldBoss } from '../src/server/world-boss.js';
 import { rounds } from './helpers/rounds.js';
 import { useServer } from './helpers/server.js';
 
-const ON = ['GUILD_BOARD', 'GUILD_GATE', 'GUILD_DEN', 'GUILD_MAP', 'CONQUEST', 'CONQUEST_BARS', 'SETTLEMENT', 'CARDS', 'FRIEND_DUELS', 'PROFESSIONS', 'CRAFTING', 'EVOLUTIONS', 'THIRD_EVOLUTION'];
+const ON = ['GUILD_BOARD', 'GUILD_GATE', 'GUILD_DEN', 'GUILD_MAP', 'CONQUEST', 'CONQUEST_BARS', 'SETTLEMENT', 'CARDS', 'FRIEND_DUELS', 'PROFESSIONS', 'CRAFTING', 'EVOLUTIONS', 'THIRD_EVOLUTION', 'SIEGE_TUTORIAL'];
 const FLAGS = Object.fromEntries(ON.map((flag) => [flag, 'on']));
 const HOUR = 3600000;
 
@@ -82,14 +88,17 @@ describe('asked at once', () => {
       ['/api/guild/conquest', getConquest, 4],
       ['/api/world-boss', getWorldBoss, 3],
       ['/api/market/screen', getMarketScreen, 4],
+      ['/api/guild/siege', getGuildSiege, 4],
+      ['/api/chest', getChest, 4],
+      ['/api/profile/Ada', characterProfile, 2, { name: 'Ada' }],
     ];
     const answers = {};
-    for (const [path, look, most] of looks) {
+    for (const [path, look, most, params] of looks) {
       // The first look of the week, of the day or since the last hour makes
       // what is not there yet; the next ones only read.
       answers[path] = await as('borys', 'GET', path, undefined, later);
       const { DB, count } = rounds(base);
-      const answer = await look({ env: { DB }, request: new Request(`https://insightrpg.com${path}`, { headers: { Cookie: cookies.borys } }), now: later });
+      const answer = await look({ env: { DB }, request: new Request(`https://insightrpg.com${path}`, { headers: { Cookie: cookies.borys } }), now: later, params });
       assert.ok(count() <= most, `${path}: ${count()} in a row`);
       assert.deepEqual(JSON.parse(await answer.text()), answers[path], path);
     }
@@ -113,5 +122,23 @@ describe('asked at once', () => {
     for (const path of ['/api/chat?channel=global', '/api/chat?channel=party']) assert.deepEqual([answers[path].messages.at(-1).guildTag, answers[path].messages.at(-1).guildCrest], ['TO', 'oak-green'], path);
     assert.equal(answers['/api/guild/fame-chest'].guild.crest, 'oak-green');
     assert.equal(answers['/api/guild/conquest'].conquest.guild.crest, 'oak-green');
+    // Ada's card: her guild, whose mate he is, and no friend of his.
+    const { profile } = answers['/api/profile/Ada'];
+    assert.deepEqual([profile.name, profile.guild.tag, profile.guild.crest, profile.guildInvite, profile.relation, profile.tradeBlocked], ['Ada', 'TO', 'oak-green', null, null, false]);
+
+    // An exploration sets out after the character and what its fights count,
+    // and is saved and shown; its report is claimed after the same.
+    const act = async (path, way, body, at, most) => {
+      const { DB, count } = rounds(base);
+      const headers = { Cookie: cookies.borys, 'Content-Type': 'application/json' };
+      const answer = await way({ env: { DB }, request: new Request(`https://insightrpg.com${path}`, { method: 'POST', headers, body: JSON.stringify(body) }), now: at });
+      assert.ok(count() <= most, `${path}: ${count()} in a row`);
+      return JSON.parse(await answer.text());
+    };
+    const set = await act('/api/hunts', startHunt, { areaId: content().areas[0].id, minutes: 60 }, later, 4);
+    assert.equal(set.character.activity.kind, 'hunt');
+    const claimed = await act('/api/hunts/claim', claimHunt, {}, later + 2 * HOUR, 5);
+    assert.ok(claimed.report.entries.length > 0);
+    assert.equal(claimed.character.activity, null);
   });
 });

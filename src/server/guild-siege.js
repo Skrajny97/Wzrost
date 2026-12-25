@@ -714,12 +714,24 @@ function firstSide(sides) {
 async function siegeAnswer(db, guild, viewer, now) {
   const game = content();
   const week = siegeWeek(now, game);
-  const all = await membersOf(db, guild.id);
+  // What waits for nothing else, asked at once; `banners`: the enemies' the
+  // guild took, while they hang (bannerDays).
+  const [all, sieges, drawn, { results: banners }] = await Promise.all([
+    membersOf(db, guild.id),
+    siegesOf(db, week.key, guild.id),
+    db.prepare('SELECT guilds FROM guild_siege_weeks WHERE week = ?').bind(week.key).first(),
+    db
+      .prepare(
+        `SELECT s.defender_name, s.defender_tag, (SELECT crest FROM guilds WHERE id = s.defender_id) AS crest, s.ended_at
+         FROM guild_sieges s WHERE s.attacker_id = ? AND s.result = 'taken' AND s.ended_at > ? ORDER BY s.ended_at DESC`,
+      )
+      .bind(guild.id, now - rules().rewards.bannerDays * DAY)
+      .all(),
+  ]);
   // The character first, then as they joined.
   const members = [...all.filter((row) => row.id === viewer.id), ...all.filter((row) => row.id !== viewer.id)];
-  const sieges = await siegesOf(db, week.key, guild.id);
-  const sides = { attack: await sideView(db, sieges.attack, 'attack', guild, members, viewer, now), defend: await sideView(db, sieges.defend, 'defend', guild, members, viewer, now) };
-  const drawn = await db.prepare('SELECT guilds FROM guild_siege_weeks WHERE week = ?').bind(week.key).first();
+  const [attack, defend] = await Promise.all(SIDES.map((side) => sideView(db, sieges[side], side, guild, members, viewer, now)));
+  const sides = { attack, defend };
   const none = sides.attack || sides.defend ? null : drawn && JSON.parse(drawn.guilds).length < 2 ? 'alone' : 'late';
   const base = siegeRulesView();
   const { texts } = base;
@@ -736,14 +748,6 @@ async function siegeAnswer(db, guild, viewer, now) {
         : SIDES.filter((side) => !sieges[side])
             .map((side) => texts.noSide[side])
             .join(' ');
-  // The enemies' banners the guild took, while they hang (bannerDays).
-  const { results: banners } = await db
-    .prepare(
-      `SELECT s.defender_name, s.defender_tag, (SELECT crest FROM guilds WHERE id = s.defender_id) AS crest, s.ended_at
-       FROM guild_sieges s WHERE s.attacker_id = ? AND s.result = 'taken' AND s.ended_at > ? ORDER BY s.ended_at DESC`,
-    )
-    .bind(guild.id, now - rules().rewards.bannerDays * DAY)
-    .all();
   const wallet = walletOf(viewer);
   return {
     guild: { name: guild.name, tag: guild.tag },
