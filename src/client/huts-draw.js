@@ -53,6 +53,9 @@ const HOURS = {
   dusk: { ground: [0.55, 0.68], room: 1.14, window: [112, 122, 150] },
   night: { ground: [0.42, 0.5], room: 1.06, window: [44, 58, 92] },
 };
+// The colour of the air at each of them, where a window shows the glade at
+// another hour than it is (`stage`): red, green, blue and how thick.
+const AIR = { dawn: [214, 120, 80, 0.2], day: [200, 170, 120, 0], dusk: [120, 44, 60, 0.3], night: [8, 14, 52, 0.52] };
 const GRASS = ['#2c4a26', '#36592b', '#23401f', '#3f6531', '#152613'];
 const SNOW = ['#a9c3dc', '#c3d8ea', '#93b1cf', '#d6e6f4', '#5b7796'];
 // Who works bent over something, and whether sparks fly.
@@ -356,6 +359,7 @@ export class HutsPicture {
   // With `winter` the ground and the roofs lie under snow (3383).
   async show(plan, place, hour, winter = false) {
     const tone = HOURS[hour] ?? HOURS.dusk;
+    Object.assign(this, { hour, winter });
     const key = JSON.stringify([plan.kind, plan.width, plan.height, hour, winter, plan.rooms.map((room) => [room.id, room.view.level, room.y])]);
     const rooms = plan.rooms.map((room) => `room-${room.id}-${room.view.level}`);
     const goods = plan.rooms.filter((room) => room.view.ready).map((room) => this.goodSrc(room.view.ready));
@@ -369,6 +373,7 @@ export class HutsPicture {
     if (key !== this.key) {
       this.still = this.paint(plan, loaded, tone, winter);
       this.key = key;
+      this.others = {};
     }
     this.people = this.placed(plan, place);
     // What has been built since the last picture shines for a moment.
@@ -429,7 +434,7 @@ export class HutsPicture {
     if (this.still.getContext('2d').getImageData(x, y, 1, 1).data[3] > 0) return false;
     for (const kept of [signs, lying, lights]) kept.clear();
     forgetMinis();
-    Object.assign(this, { key: null, lines: {}, high: null, part: null });
+    Object.assign(this, { key: null, lines: {}, high: null, part: null, others: {} });
     return true;
   }
 
@@ -535,22 +540,48 @@ export class HutsPicture {
     this.out.drawImage(this.small, Math.round(this.left), 0, wide, high, 0, 0, wide * times, high * times);
   }
 
+  // The still picture at another part of the day, painted when first asked for.
+  stillAt(hour) {
+    if (hour === this.hour || !HOURS[hour]) return this.still;
+    const { oak } = this;
+    this.others[hour] ??= this.paint(this.plan, this.pictures, HOURS[hour], this.winter);
+    this.oak = oak;
+    return this.others[hour];
+  }
+
   // A part of the picture as it is now (`box`, in the plan's pixels) on a
   // canvas of a sheet, four times its size; `cast` for a moment with
   // somebody, who then stand there alone, `dark` how dark it is, `cold` with
   // the fire gone out; `walls`: from where to where the room in it reaches,
-  // with nothing of what lies beside its hut.
-  stage(canvas, { x, y, wide, tall, cast = null, dark = 0, cold = false, table = false, walls = null }, time) {
+  // with nothing of what lies beside its hut; `light`: `mix` of the way from
+  // one part of the day to the next.
+  stage(canvas, { x, y, wide, tall, cast = null, dark = 0, cold = false, table = false, walls = null, light = null }, time) {
     if (!this.plan || !this.still) return;
     if (this.part?.canvas.width !== this.plan.width || this.part.canvas.height !== tall) [, this.part] = board(this.plan.width, tall);
-    const { held, people } = this;
+    const { held, people, still } = this;
     this.held = null;
+    if (light) {
+      this.still = this.stillAt(light.from);
+      this.later = light.mix > 0 ? [this.stillAt(light.to), light.mix] : null;
+    }
     if (cast) this.people = cast;
     this.quiet = Boolean(cast) || table;
     this.alone = Boolean(cast);
     this.cold = cold;
     this.compose(this.part, y, tall, time);
-    Object.assign(this, { held, people, quiet: false, alone: false, cold: false });
+    Object.assign(this, { held, people, still, later: null, quiet: false, alone: false, cold: false });
+    if (light) {
+      // In the rooms their own fires and lamps burn.
+      const [r, g, b, a] = AIR[light.from].map((from, at) => from + (AIR[light.to][at] - from) * light.mix);
+      this.part.save();
+      this.part.beginPath();
+      this.part.rect(0, 0, this.plan.width, tall);
+      for (const room of this.plan.rooms) this.part.rect(room.x + sideOf(room), room.y - y, ROOM.width - sideOf(room) * 2, ROOM.height);
+      this.part.clip('evenodd');
+      this.part.fillStyle = `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${a.toFixed(3)})`;
+      this.part.fillRect(0, 0, this.plan.width, tall);
+      this.part.restore();
+    }
     if (dark > 0) {
       this.part.fillStyle = `rgba(6,8,22,${dark})`;
       this.part.fillRect(0, 0, this.plan.width, tall);
@@ -578,6 +609,11 @@ export class HutsPicture {
     c.fillStyle = '#0c120b';
     c.fillRect(0, 0, width, high);
     c.drawImage(this.still, 0, -cam);
+    if (this.later) {
+      [, c.globalAlpha] = this.later;
+      c.drawImage(this.later[0], 0, -cam);
+      c.globalAlpha = 1;
+    }
     // On the evening of a feast it is dark but for the fire and the lamps.
     const table = this.place.evening && !this.alone ? tableOf(plan) : null;
     if (table) {

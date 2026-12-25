@@ -51,13 +51,16 @@ const config = () => state.content.animations;
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 // dawn, day, dusk or night at this hour in Poland, for the scenes and the
-// camp board.
-export function dayPart() {
-  const hour = Number(hourFormat.format(new Date()));
+// camp board, or at the hour of another moment.
+export function dayPart(at = new Date()) {
+  const hour = Number(hourFormat.format(at));
   let part = 'day';
   for (const { id, from } of config().dayParts) if (hour >= from) part = id;
   return part;
 }
+
+// The hour of a moment in Poland, with its minutes as a part of it.
+export const hourOf = (at) => Number(hourFormat.format(at)) + at.getMinutes() / 60;
 
 // The address of a sheet, with the number of its frames and their size. A phone
 // shows a picture from its own store for a day before the new one

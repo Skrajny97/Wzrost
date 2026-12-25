@@ -17851,8 +17851,11 @@ button.farm-plot {
 }
 
 .huts-golden:disabled {
-  filter: grayscale(0.75) brightness(0.62);
   cursor: default;
+}
+
+.huts-golden.is-short {
+  filter: grayscale(0.75) brightness(0.62);
 }
 
 .huts-golden img {
@@ -18260,6 +18263,372 @@ button.farm-plot {
   background: none;
   color: var(--text-muted);
   cursor: pointer;
+}
+
+/* „Przewiń czas”: the name of the window with the Punkty Czasu there are. */
+.huts-time-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-right: 44px;
+}
+
+.huts-time-head .sheet-title {
+  padding-right: 0;
+}
+
+.huts-time-purse {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #f0c67f;
+}
+
+.huts-time-purse b {
+  font-family: var(--font-system);
+  font-size: 17px;
+}
+
+/* How many hours, on the picture, with a step less or more beside them. */
+.huts-count {
+  color: #ffe7b3;
+  font-family: var(--font-world);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  text-shadow: 0 0 8px #06080a, 0 1px 3px #000, 0 0 16px #06080a;
+}
+
+.huts-count-row {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26px 10px 9px;
+  background: linear-gradient(transparent, rgba(6, 8, 10, 0.82) 62%);
+}
+
+.huts-step {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0 0 3px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 34%, #3b4238, #12160f 74%);
+  box-shadow: 0 0 0 1.5px #0a0907, inset 0 1px 1px rgba(255, 255, 255, 0.14), 0 2px 5px rgba(0, 0, 0, 0.7);
+  color: #ffe7b3;
+  font-family: var(--font-system);
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.huts-step:active {
+  filter: brightness(1.25);
+}
+
+/* The whiles to choose from: an hour, a night, a day, and till something is
+   done. */
+.huts-whiles {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.huts-while {
+  display: grid;
+  flex: 0 1 76px;
+  gap: 5px;
+  justify-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.huts-while small {
+  font-family: var(--font-system);
+  font-size: 14px;
+}
+
+.huts-while .huts-medal {
+  width: 52px;
+  overflow: visible;
+  filter: brightness(0.82);
+}
+
+.huts-while.is-done .huts-medal {
+  border-color: #d9b45a;
+  filter: none;
+}
+
+.huts-while.is-on .huts-medal {
+  border-color: #ffe7b3;
+  box-shadow: 0 0 0 1.5px #0a0907, 0 0 12px 2px rgba(255, 210, 110, 0.75);
+}
+
+.huts-while.is-on small,
+.huts-while.is-done small {
+  color: #ffd978;
+}
+
+.huts-medal > canvas,
+.huts-medal-day,
+.huts-medal-face {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.huts-medal-day {
+  position: relative;
+  overflow: hidden;
+}
+
+.huts-medal-day canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.huts-medal-day canvas + canvas {
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.huts-medal-face {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  padding-top: 7%;
+  overflow: hidden;
+}
+
+.huts-medal-face img {
+  max-width: none;
+}
+
+.huts-medal-badge {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 1px solid #ffe7b3;
+  border-radius: 50%;
+  background: #a87427;
+  color: #fff3d8;
+}
+
+.huts-by {
+  min-height: 1.3em;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.huts-golden b {
+  font-family: var(--font-system);
+  font-size: 18px;
+}
+
+/* The clock of the day round the living glade. */
+.huts-dial-row {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+
+.huts-dial-row .huts-step {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+}
+
+.huts-dial-row .huts-step--more {
+  right: 0;
+  left: auto;
+}
+
+/* Never so large that the gold button is out of sight. */
+.huts-dial {
+  position: relative;
+  width: min(100%, 316px, max(230px, calc(85dvh - 280px)));
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.huts-dial-sky {
+  position: absolute;
+  inset: 3%;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: conic-gradient(#8fb6c6, #9dbcbe 18%, #d9a066 25%, #8d4a5c 31%, #2b2c5c 38%, #141a3a 50%, #1d2450 66%, #a8605c 72%, #e2b071 79%, #a3c0c4 87%, #8fb6c6);
+  box-shadow: 0 0 0 4px rgba(13, 17, 11, 0.7), 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.huts-dial .huts-stage {
+  position: absolute;
+  inset: 11.5%;
+  width: 77%;
+  height: 77%;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 6px 2px rgba(0, 0, 0, 0.7);
+}
+
+/* The dark foot of the glade under the number. */
+.huts-dial-foot {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: linear-gradient(transparent 62%, rgba(6, 8, 14, 0.84) 82%);
+  pointer-events: none;
+}
+
+.huts-dial-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.huts-dial-lines line {
+  stroke: rgba(255, 243, 214, 0.42);
+  stroke-width: 1;
+}
+
+.huts-dial-lines line.is-long {
+  stroke: rgba(255, 243, 214, 0.9);
+  stroke-width: 1.6;
+}
+
+.huts-dial-way {
+  fill: none;
+  stroke: #ffd978;
+  stroke-width: 6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px rgba(255, 200, 90, 0.9));
+}
+
+.huts-dial-way.is-again {
+  stroke: #fff6dc;
+  stroke-width: 3;
+}
+
+.huts-dial-now {
+  fill: #fff6dc;
+  stroke: #2a1c0a;
+  stroke-width: 1.5;
+}
+
+.huts-dial-sun {
+  position: absolute;
+  width: 8%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  translate: -50% -50%;
+  border-radius: 50%;
+}
+
+.huts-dial-sun canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* The ring under a finger; the glade in the middle lets the window scroll. */
+.huts-dial-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(closest-side, transparent 72%, #000 72.5%);
+  mask: radial-gradient(closest-side, transparent 72%, #000 72.5%);
+  clip-path: circle(50%);
+  cursor: grab;
+  touch-action: none;
+}
+
+.huts-dial-pin {
+  position: absolute;
+  z-index: 1;
+  width: 11.5%;
+  aspect-ratio: 1;
+  padding: 0;
+  translate: -50% -50%;
+  border: 0;
+  background: none;
+  pointer-events: none;
+}
+
+.huts-dial-pin .huts-medal {
+  width: 100%;
+  border-width: 1.5px;
+}
+
+.huts-dial-pin .huts-medal-badge {
+  display: none;
+}
+
+.huts-dial-pin.is-done .huts-medal {
+  border-color: #ffe7b3;
+  box-shadow: 0 0 0 1.5px #0a0907, 0 0 8px 1px rgba(255, 210, 110, 0.8);
+}
+
+.huts-dial-hand {
+  position: absolute;
+  z-index: 2;
+  width: 14.5%;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.huts-dial .huts-count {
+  position: absolute;
+  right: 16%;
+  bottom: 15%;
+  left: 16%;
+  pointer-events: none;
+}
+
+/* What the time brought. */
+.huts-brought {
+  display: grid;
+  gap: 12px;
+}
+
+.huts-brought p {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.huts-brought .huts-medal {
+  width: 52px;
+  border-color: #d9b45a;
 }
 
 /* A Bractwo's name on its roof (a look to choose from, 3500-1). */
@@ -19405,6 +19774,17 @@ button.farm-plot {
 .sheet-body:has(.huts-stage) .sheet-close {
   border-radius: 50%;
   background: rgba(12, 9, 8, 0.72);
+}
+
+.sheet-body:has(> .huts-time-head) .sheet-close {
+  background: none;
+}
+
+.huts-grand > .huts-stage {
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
 }
 
 .sheet-body .huts-happened {

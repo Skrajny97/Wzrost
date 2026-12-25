@@ -574,7 +574,7 @@ export function mountHuts(container, { title, back }) {
     return room.view.ready ? gather(room.id) : roomSheet(room.id);
   }
   const { oakSheet, feastSheet } = oakSheets({ now: () => place, change, nameOf, face: (id) => face(id), facesRow: (...of) => facesRow(...of), storeArt, stage: (...of) => stage(...of), says: (text) => says(text), goodsRow: (goods) => goodsRow(goods), ripeCard: () => ripeCard(), go: ([does, ...of]) => DOES[does](...of) });
-  const { timeSheet } = timeSheets({ now: () => place, change });
+  const { timeSheet } = timeSheets({ now: () => place, change, around: (...of) => around(...of) });
   const { arrive, stop: stopArrival } = arrivalSheets({ now: () => place, seen: () => change('arrive', {}, null) });
   const { roomSheet } = roomSheets({
     now: () => place,
@@ -699,6 +699,17 @@ export function mountHuts(container, { title, back }) {
     picture.stage(part, box, moment());
     staged = { part, box };
     return part;
+  }
+  // The living glade round its oak in another light than now (huts-draw.js,
+  // `stage`), for a look of „Przewiń czas” (3500-5), and `low` as a strip;
+  // `turn` takes the next light.
+  function around(light, low = false) {
+    const [wide, tall] = low ? [264, 156] : [264, 264];
+    const box = { x: Math.round(plan.oak.x + 80 - wide / 2), y: Math.max(0, Math.round(plan.oak.y - (low ? 12 : 34))), wide, tall, light };
+    const part = h('canvas', { class: 'huts-stage', width: wide * 4, height: tall * 4, 'aria-hidden': 'true' });
+    picture.stage(part, box, moment());
+    staged = { part, box };
+    return { part, turn: (next) => (box.light = next) };
   }
 
   const says = (text) => h('blockquote', { class: 'huts-says', text });
