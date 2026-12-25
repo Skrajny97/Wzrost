@@ -1,0 +1,23 @@
+{
+  "id": "skin-epic-mage-female-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking figure from the first picture, the same pose, the same size and the same place: the same tall crown of golden lightning bolts, the same thick mantle of slate blue and violet storm cloud on the shoulders and the same heavy cloak of storm cloud hanging close behind with the same branching golden bolt inside it, calm, not blown by the wind; but a young woman: a soft beautiful young woman's face in a strict side profile with a small nose and red lips, light natural skin, a glowing white-gold eye and one thin golden vein of lightning on the cheek, long smooth silver-white hair falling calm behind the neck over the cloud mantle down to the shoulder blades, slimmer shoulders and a narrow waist; a long fitted dark storm-grey robe down to the ankles with a silver hem instead of the short robe and the trousers, thin golden lightning over the chest, a dark blue sash, dark boots; the near arm hanging relaxed beside the body with an empty hand, no staff and nothing in the hands; the same strict side view as in the first picture, facing right, only one eye showing, the chest and hips turned fully to the right and not towards the viewer; the whole figure inside the image, isolated figure on a plain background",
+  "style": "art/references/walks/start/skin-epic-mage-male.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/walks/start/skin-epic-mage-male.png",
+      "usage": "the pattern: copy this figure's pose, size, place, strict side view, crown, cloud mantle and cloud cloak with the golden bolt exactly"
+    },
+    {
+      "path": "art/references/skins-epic/round-3/portraits/magini-A-gra.png",
+      "usage": "only her face, her silver hair and her long dark robe with silver edges; not her standing pose, not the staff and nothing that she holds"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08115937603844536
+  },
+  "images": 4
+}

@@ -1,0 +1,23 @@
+{
+  "id": "skin-epic-warrior-female-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking figure from the first picture, the same pose, the same height and the same place: the same snow-capped mountain shoulder guard with a snowy rim, the same snowy mountain peak behind the neck with small dark pine trees, the same blue-grey granite armour with silver edges and green moss and the same long waterfall cape with white foam hanging close behind, calm, not blown by the wind; but a slender athletic young woman: clearly narrower than the man, a slim curved breastplate, a narrow waist with a brown belt, slim arms, a small slim stone gauntlet, long slender legs in moss green trousers with slim granite knee plates and greaves, cream fur round the tops of slim brown boots; a beautiful stern young woman's face in a strict side profile with a small nose and red lips, no beard, light natural skin, a bright ice blue eye, snow-white hair swept back and one thick snow-white braid lying on the front of the chest; the near arm hanging relaxed beside the body with an empty hand, no hammer and nothing in the hands; the same strict side view as in the first picture, facing right, only one eye showing, the chest and hips turned fully to the right and not towards the viewer; the whole figure inside the image, isolated figure on a plain background",
+  "style": "art/references/walks/start/skin-gods-warrior-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/walks/start/skin-epic-warrior-male.png",
+      "usage": "the pattern: copy this figure's pose, height, place, strict side view, mountain shoulder guard, mountain peak and waterfall cape; but the body is a slim woman's, not this broad man's"
+    },
+    {
+      "path": "art/references/skins-epic/round-3/portraits/wojowniczka-A-gra.png",
+      "usage": "the woman's face, her white hair with the braid, her slimmer build with a narrow waist and her armour; not her standing pose, not the hammer"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08061860150761074
+  },
+  "images": 4
+}
