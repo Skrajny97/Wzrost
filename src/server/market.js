@@ -77,7 +77,7 @@ import { assertion, atomically as atomicBatch, raced } from './atomic.js';
 import { featGains } from './achievements.js';
 import { favoriteIds, withoutFavorites } from './favorites.js';
 import { ApiError, json, readJson } from './http.js';
-import { leafOf, tradeAcorns } from './oak.js';
+import { leafOf, tradeAcorns, withReputation } from './oak.js';
 import { t } from './i18n.js';
 import { herbsOf, mineralsOf, pantryOf, potionsOf } from './professions-view.js';
 import { requireOpen, settlementOf } from './settlement.js';
@@ -760,7 +760,7 @@ export async function parcelViews(db, row) {
 }
 
 // The reputation for trade today, and how much of it a day gives.
-export const tradeNow = (row, now) => tradeAcorns(tradeView(settlementOf(row).marketTrade, row.level, now, content(), tuning().reputation));
+export const tradeNow = (row, now) => tradeAcorns(row, tradeView(settlementOf(row).marketTrade, row.level, now, content(), tuning().reputation));
 
 async function marketView(db, player, now, asked = {}) {
   const { row } = player;
@@ -796,7 +796,7 @@ async function marketView(db, player, now, asked = {}) {
     parcels: parcels.results.map((parcel) => parcelView(parcel, perksBy(stored))),
     sellable: sellable(player, now, cards.own),
     ...(cards.view && { cards: cards.view }),
-    trade: tradeAcorns(tradeView(stored.marketTrade, row.level, now, content(), reputation)),
+    trade: tradeAcorns(row, tradeView(stored.marketTrade, row.level, now, content(), reputation)),
     ...residentsView(player, stored, now),
   };
 }
@@ -1420,8 +1420,7 @@ function marketReputation(row, stored, value, now, { relation = false } = {}) {
   const { points, reputation: gained, trade } = tradePoints(value, row.level, stored.marketTrade, now, content(), tuning().reputation, weekFor(row, now));
   const { brotherhood, resident } = tuning();
   return {
-    ...stored,
-    reputation: { ...stored.reputation, [brotherhood]: (stored.reputation[brotherhood] ?? 0) + gained },
+    ...withReputation(row, stored, { [brotherhood]: gained }),
     ...(relation && { relations: { ...stored.relations, [resident]: (stored.relations[resident] ?? 0) + points } }),
     marketTrade: trade,
   };

@@ -10,6 +10,11 @@
 // the four Bractwa with the player's standing, its reward and, unfolded, what
 // it gives.
 //
+// It wakes at level 100 (the author, the same evening: „powinien być
+// odblokowywany od 100 poziomu”). Below it the tree sleeps, and the page
+// speaks of acorns nowhere: the server says nothing of them (`oak.opensAt`
+// alone, settlement-oak.js there).
+//
 // An acorn ripens by the reputation with all four together, so whatever gives
 // reputation says how much of one it is (acornChip): the author, the same
 // day: „niech te zlecenia mają napisane ile procent żołędzia dają”.
@@ -73,8 +78,9 @@ function acornsSay({ left, share }) {
   return left > 0 ? `${t('Do wydania: {acorns}.', { acorns: countOf(left, 'żołądź', 'żołędzie', 'żołędzi') })} ${next}` : next;
 }
 
-/** The oak in one line, with a bar of the next acorn: beside the board on a computer. `open` opens the window. */
+/** The oak in one line, with a bar of the next acorn: beside the board on a computer. `open` opens the window. Null while the oak sleeps. */
 export function oakLine({ oak, brotherhoods }, open) {
+  if (oak.opensAt) return null;
   const { left, share } = oak;
   const waits = brotherhoods.some((one) => one.reward);
   const said = left > 0 ? countOf(left, 'żołądź do wydania', 'żołędzie do wydania', 'żołędzi do wydania') : waits ? t('Czeka nagroda') : share === null ? t('Masz wszystkie przywileje') : t('Dojrzewa żołądź');
@@ -122,6 +128,12 @@ export function openOak({ data, apply, reload, orderArt, go }) {
   // The one just taken opens like a flower.
   let fresh = null;
 
+  // The one shown at first: FIRST, or another not taken that does something already.
+  const first = () => {
+    const open = all.filter((one) => statusOf(one) !== 'taken');
+    return open.find(({ leaf }) => leaf.id === FIRST) ?? open.find(({ leaf }) => !data().oak.lacks[leaf.id]) ?? open[0] ?? all[0];
+  };
+
   const statusOf = ({ leaf }) => (data().oak.leaves.includes(leaf.id) ? 'taken' : data().oak.left > 0 ? 'ready' : 'far');
 
   function drawTree() {
@@ -154,6 +166,19 @@ export function openOak({ data, apply, reload, orderArt, go }) {
     });
     fill(tree, oakSprite('oak-dusk', null, 'oak-tree-art'), flies(12), heart, medals);
     fresh = null;
+  }
+
+  // Asleep, till the character is at `level`: the same picture in the dark, its
+  // medals only shapes with nothing to tap, a padlock with the level, and in a
+  // line what will come then.
+  function drawAsleep(level) {
+    fill(
+      tree,
+      oakSprite('oak-dusk', null, 'oak-tree-art'),
+      all.map((one) => h('span', { class: 'oak-medal', 'aria-hidden': 'true', style: at(one.spot) }, oakSprite(`perk-${one.leaf.id}`))),
+      h('span', { class: 'oak-heart', style: at(HEART) }, icon('lock', { size: 32 }), h('b', { text: t('Od {level}. poziomu', { level }) })),
+    );
+    fill(card, h('p', { class: 'oak-asleep', text: t('Dąb obudzi się na {level}. poziomie. Od tej pory będą na nim dojrzewać żołędzie, a za każdy wybierzesz przywilej.', { level }) }));
   }
 
   // The privilege tapped: what it does, and the one thing to do about it.
@@ -280,14 +305,18 @@ export function openOak({ data, apply, reload, orderArt, go }) {
   }
 
   function draw() {
-    drawTree();
-    drawCard();
-    drawSoon();
+    const { opensAt } = data().oak;
+    tree.classList.toggle('is-asleep', Boolean(opensAt));
+    if (opensAt) drawAsleep(opensAt);
+    else {
+      shown ??= first();
+      drawTree();
+      drawCard();
+      drawSoon();
+    }
     drawStandings();
   }
 
-  const open = all.filter((one) => statusOf(one) !== 'taken');
-  shown = open.find(({ leaf }) => leaf.id === FIRST) ?? open.find(({ leaf }) => !data().oak.lacks[leaf.id]) ?? open[0] ?? all[0];
   draw();
   openSheet(h('h2', { class: 'sheet-title', text: t('Dąb Bractw') }), h('div', { class: 'oak-window' }, tree, h('div', { class: 'oak-words' }, card, soon, standings)));
 }

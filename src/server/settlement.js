@@ -7,7 +7,6 @@
 // level, puts everyone at one standing and brings new orders at once.
 
 import {
-  acornShare,
   addCounts,
   addQuestProgress,
   affixesMark,
@@ -196,7 +195,7 @@ import { departedBefore } from './departed-before.js';
 import { say } from '../engine/text.js';
 import { weekFactorFor, weekFor } from './weeks.js';
 import { residentHere } from './parlour.js';
-import { leafOf, oakNotes, osadaOakOn, tradeAcorns, withOakNotes } from './oak.js';
+import { acornOf, leafOf, oakNotes, osadaOakOn, tradeAcorns, withOakNotes, withReputation } from './oak.js';
 import { sellBonusAt } from './perks.js';
 
 // A JSON path for a key with a hyphen or a colon ("iron-ore", "wolf-pelt:rare").
@@ -426,10 +425,11 @@ function askerOf(order) {
 }
 
 // An order for the page: its goods one by one (`goods`, goodsOf), what it
-// pays now, who asks and how much of an acorn of the oak its reputation is
-// (acornShare). The first good stands on the order itself besides, as before
-// 26.12.2026, for the pages opened before.
-function orderView(order, stocks, sellBonus) {
+// pays now, who asks and, once the oak is awake for the character (its
+// `row`), how much of an acorn the order's reputation is (acornOf). The first
+// good stands on the order itself besides, as before 26.12.2026, for the
+// pages opened before.
+function orderView(order, stocks, sellBonus, row) {
   const goods = goodsOf(order).map((good) => goodView(good, stocks));
   const { more: _, ...own } = order;
   return {
@@ -440,7 +440,7 @@ function orderView(order, stocks, sellBonus) {
     story: storyOf(order),
     who: askerOf(order),
     brotherhoodName: content().settlement.brotherhoods.find((one) => one.id === order.brotherhood).name,
-    acorn: acornShare(order.reputation, content()),
+    acorn: acornOf(row, order.reputation),
     // The Punkty Systemu it pays, for its "Zapłata" line: the week's order
     // its own too (the code review, 13.11.2026: its line left them out).
     systemPoints: orderSystemPoints(order, isWeekly(order.id), content()),
@@ -550,20 +550,20 @@ export function settlementView(player, stored, board, now) {
     // The same gifts here, for whoever had not taken them there (giftsLeft).
     ...giftsLeftView(player.row),
     board: {
-      slots: board.slots.map((slot) => (slot.order ? { order: orderView(slot.order, stocks, sellBonus) } : { readyAt: slot.readyAt })),
-      weekly: board.weekly?.order && !board.weekly.done ? orderView({ ...board.weekly.order, id: 'weekly' }, stocks, sellBonus) : null,
+      slots: board.slots.map((slot) => (slot.order ? { order: orderView(slot.order, stocks, sellBonus, player.row) } : { readyAt: slot.readyAt })),
+      weekly: board.weekly?.order && !board.weekly.done ? orderView({ ...board.weekly.order, id: 'weekly' }, stocks, sellBonus, player.row) : null,
       weeklyDone: board.weekly?.done ?? false,
       // When the week's order goes and the next one comes.
       weeklyEndsAt: questPeriod('weekly', now, content()).endsAt,
       // The day's order (drawDaily), and when the next one comes.
-      daily: board.daily?.order && !board.daily.done ? orderView({ ...board.daily.order, id: DAILY }, stocks, sellBonus) : null,
+      daily: board.daily?.order && !board.daily.done ? orderView({ ...board.daily.order, id: DAILY }, stocks, sellBonus, player.row) : null,
       dailyDone: board.daily?.done ?? false,
       dailyEndsAt: questPeriod('daily', now, content()).endsAt,
       // The second of the week, with the oak's Drugie zlecenie tygodnia, and
       // the kinds of goods the orders may ask for, with Zlecenia po Twojemu
       // (oak.js): those chosen, none for any.
       ...(board.weeklyMore && {
-        weeklyMore: board.weeklyMore.order && !board.weeklyMore.done ? orderView({ ...board.weeklyMore.order, id: 'weekly-more' }, stocks, sellBonus) : null,
+        weeklyMore: board.weeklyMore.order && !board.weeklyMore.done ? orderView({ ...board.weeklyMore.order, id: 'weekly-more' }, stocks, sellBonus, player.row) : null,
       }),
       ...(leafOf(player.row, 'chosen-order') > 0 && { wishes: { kinds: orderKinds(player.row), chosen: oakNotes(player.row).orders ?? [] } }),
       // The wait for a new order in a slot emptied (data/settlement.json).
@@ -772,7 +772,7 @@ function herbalistView(player, stored, now) {
     // At her best price already: no "more with a better relation".
     best: premium >= Math.max(...content().settlement.herbalist.premium),
     goods: [...goods('herb', content().herbs), ...goods('potion', content().potions)],
-    trade: tradeAcorns(tradeView(stored.trade, player.row.level, now, content())),
+    trade: tradeAcorns(player.row, tradeView(stored.trade, player.row.level, now, content())),
     shop: {
       goods: herbs.map(({ id, price: cost }) => {
         const herb = content().herbsById[id];
@@ -810,7 +810,7 @@ export async function sellToHerbalist(context) {
   // The brotherhood's reputation with the week's share (weeks.js).
   const { points, reputation: gained, trade } = tradePoints(gold, row.level, stored.trade, context.now, content(), herbalist.reputation, weekFor(row, context.now));
   const add = (counts, id, gain = points) => ({ ...counts, [id]: (counts[id] ?? 0) + gain });
-  const next = { ...stored, relations: add(stored.relations, herbalist.resident), reputation: add(stored.reputation, herbalist.brotherhood, gained), trade };
+  const next = { ...withReputation(row, stored, { [herbalist.brotherhood]: gained }), relations: add(stored.relations, herbalist.resident), trade };
   const key = jsonPath(body.id);
   const db = context.env.DB;
   // The gold of the sale, counted among the character's feats,
@@ -856,7 +856,7 @@ export async function buyFromHerbalist(context) {
   // The brotherhood's reputation with the week's share (weeks.js).
   const { points, reputation: gained, trade } = tradePoints(gold, row.level, stored.trade, context.now, content(), herbalist.reputation, weekFor(row, context.now));
   const add = (counts, id, gain = points) => ({ ...counts, [id]: (counts[id] ?? 0) + gain });
-  const next = { ...stored, relations: add(stored.relations, herbalist.resident), reputation: add(stored.reputation, herbalist.brotherhood, gained), trade };
+  const next = { ...withReputation(row, stored, { [herbalist.brotherhood]: gained }), relations: add(stored.relations, herbalist.resident), trade };
   const herbs = counted('herbs', { [good.id]: body.count });
   const others = foreign({ herb: { [good.id]: body.count } });
   const result = await context.env.DB.prepare(
@@ -1646,7 +1646,7 @@ export async function deliverSettlementOrder(context) {
   if (extra.generous) done.gold *= 2;
   const delivered = { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation, ...extra.view };
   const add = (counts, more) => ({ ...counts, ...Object.fromEntries(Object.entries(more).map(([id, gain]) => [id, (counts[id] ?? 0) + gain])) });
-  const next = { ...stored, reputation: add(stored.reputation, done.reputation), relations: add(stored.relations, done.relation), board: done.board };
+  const next = { ...withReputation(row, stored, done.reputation), relations: add(stored.relations, done.relation), board: done.board };
   // The narrator's quests "Wykonaj N zleceń w Osadzie" (question 95).
   const quests = JSON.stringify(addQuestProgress(questsNow(player, context.now), { orders: 1 }));
   const db = context.env.DB;
@@ -2801,7 +2801,7 @@ export async function testSettlement(context) {
     const standing = content().settlement.standings.find((one) => one.id === body.standing);
     if (!standing) throw new ApiError(400, 'invalid_standing', 'Nie ma takiego stopnia.');
     const everyone = (list) => Object.fromEntries(list.map(({ id }) => [id, standing.points]));
-    next = { ...stored, reputation: everyone(content().settlement.brotherhoods), relations: everyone(content().settlement.residents) };
+    next = { ...withReputation(row, { ...stored, reputation: {} }, everyone(content().settlement.brotherhoods)), relations: everyone(content().settlement.residents) };
   } else if (body.action === 'orders') {
     next = { ...stored, board: stored.board && { ...stored.board, slots: stored.board.slots.map(() => ({ readyAt: context.now })), weekly: null } };
   } else if (body.action === 'market' || body.action === 'marketEnd') {

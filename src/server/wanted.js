@@ -15,7 +15,7 @@ import { characterView, loadPlayer, requirePlayer, settlementBoard } from './cha
 import { content } from './content.js';
 import { sourceFamePoints } from './fame.js';
 import { ApiError, json, readJson } from './http.js';
-import { acornOf, leafOf, oakNotes, withOakNotes } from './oak.js';
+import { acornOf, leafOf, oakNotes, withOakNotes, withReputation } from './oak.js';
 import { requireOpen, settlementOf, settlementView } from './settlement.js';
 import { hallRecord } from './trial-hall.js';
 import { weekFactorFor } from './weeks.js';
@@ -135,7 +135,7 @@ export function wantedView(row, stored, now) {
   return {
     texts,
     // What a bounty's reputation is of the oak's acorn, in percent.
-    acorn: acornOf(rules.reputation),
+    acorn: acornOf(row, rules.reputation),
     backdrop: rules.backdrop ?? null,
     posters: ofDay ? [apart, ...posters] : posters,
     earlier: ofDay ? null : apart,
@@ -307,8 +307,7 @@ export async function claimWanted(context) {
   // The brotherhood's reputation with the week's share (weeks.js).
   const reputation = weekCount(rules.reputation, weekFactorFor(row, context.now, 'reputation'), `wanted:${taken.id}`);
   const next = {
-    ...stored,
-    reputation: add(stored.reputation, rules.brotherhood, reputation),
+    ...withReputation(row, stored, { [rules.brotherhood]: reputation }),
     relations: add(stored.relations, rules.resident, rules.relationGain),
     wanted: { ...record, done: taken.id.startsWith(`${day}:`) ? [...done, taken.id] : done, taken: null },
   };

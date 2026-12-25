@@ -29,7 +29,7 @@ import { toHex } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
 import { goodsAtHand, wantOfRarity } from './at-hand.js';
 import { takenOff } from './market.js';
-import { tradeAcorns } from './oak.js';
+import { tradeAcorns, withReputation } from './oak.js';
 import {
   companionChanged,
   companionItemOf,
@@ -86,7 +86,7 @@ export function forgeView(player, stored, now) {
     best: forgeTopRarity(relation, content()) === forge().topRarity.at(-1),
     discount: forgeDiscount(reputation, content()),
     // The relation and the reputation the trade gave today, of the day's limit.
-    trade: tradeAcorns(tradeView(stored.forgeTrade, row.level, now, content(), forge().reputation)),
+    trade: tradeAcorns(row, tradeView(stored.forgeTrade, row.level, now, content(), forge().reputation)),
     items: serviceItems(player, stored).map((entry) => {
       const { item } = entry;
       const offer = raiseOffer(item, relation, reputation, content());
@@ -114,7 +114,7 @@ export function forgeView(player, stored, now) {
 function grown(stored, gold, level, now, row) {
   const { points, reputation: gained, trade } = tradePoints(gold, level, stored.forgeTrade, now, content(), forge().reputation, weekFor(row, now));
   const add = (counts, id, gain = points) => ({ ...counts, [id]: (counts?.[id] ?? 0) + gain });
-  return { points, next: { ...stored, relations: add(stored.relations, forge().resident), reputation: add(stored.reputation, forge().brotherhood, gained), forgeTrade: trade } };
+  return { points, next: { ...withReputation(row, stored, { [forge().brotherhood]: gained }), relations: add(stored.relations, forge().resident), forgeTrade: trade } };
 }
 
 // POST /api/settlement/forge/scrolls { count, kind }: Zwoje ochronne, or

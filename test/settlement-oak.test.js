@@ -71,7 +71,7 @@ describe('the oak over the API', () => {
   beforeEach(async () => {
     ({ cookie } = await signUp('dab'));
     await call('POST', '/api/character', { cookie, body: { name: 'Dobrawa', classId: 'warrior', appearance: 'female' } });
-    await (await db()).prepare("UPDATE characters SET level = 40, class_level = 40, tutorial = NULL, gold = 5000, herbs = '{}'").run();
+    await (await db()).prepare("UPDATE characters SET level = 120, class_level = 120, tutorial = NULL, gold = 5000, herbs = '{}'").run();
   });
 
   test('it stands on the board, with the acorns the reputation of before has ripened', async () => {
@@ -186,6 +186,44 @@ describe('the oak over the API', () => {
     assert.ok(english.every(({ name, text }) => !/[ąćęłńóśźż]/i.test(name + text)));
   });
 
+  test('below level 100 it sleeps, and nothing speaks of acorns; at 100 it wakes', async () => {
+    const level = async (now) => (await db()).prepare('UPDATE characters SET level = ?').bind(now).run();
+    await level(99);
+    await set({ reputation: { smiths: 5 * POINTS }, board: board(), rewarded: { smiths: 3 } });
+    const asleep = await view();
+    assert.deepEqual(asleep.oak, { opensAt: 100 });
+    assert.ok(asleep.places.some(({ id }) => id === 'oak'));
+    // Not a word on the orders, the posters and the trades, and no dot for an acorn.
+    assert.ok(!JSON.stringify({ ...asleep, oak: null }).includes('acorn'));
+    assert.equal(await waits(), false);
+    const early = await take('relist');
+    assert.deepEqual([early.status, early.data.error.code, early.data.error.message], [403, 'locked', 'Dąb Bractw odblokujesz na poziomie postaci 100.']);
+    assert.equal((await call('GET', '/api/character', { cookie })).data.character.features.includes('oak'), false);
+    await level(100);
+    assert.deepEqual([(await view()).oak.leaves, (await take('relist')).status], [[], 200]);
+    assert.equal((await call('GET', '/api/character', { cookie })).data.character.features.includes('oak'), true);
+    // The System says so in the report of that level.
+    const told = content.unlocksById.oak.message;
+    assert.deepEqual([e.unlockMessages(100, content), e.unlockMessages(100, { ...content, features: ['oak'] })], [[], [told]]);
+  });
+
+  test('what is gained below level 100 is kept apart, and ripens nothing after it', async () => {
+    const level = async (now) => (await db()).prepare('UPDATE characters SET level = ?').bind(now).run();
+    await level(99);
+    await set({ reputation: { hunters: 700 }, board: board() });
+    await (await db()).prepare('UPDATE characters SET resources = ?').bind(JSON.stringify({ wood: 300 })).run();
+    assert.equal((await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: 'daily' } })).status, 200);
+    assert.deepEqual([(await osada()).reputation, (await osada()).oak], [{ hunters: 700, smiths: 10 }, { from: 710 }]);
+    await level(100);
+    assert.deepEqual(await view().then(({ oak }) => [oak.left, oak.share]), [0, 0]);
+    // The next order gives as much as it says.
+    await set({ ...(await osada()), board: board() });
+    await (await db()).prepare('UPDATE characters SET resources = ?').bind(JSON.stringify({ wood: 300 })).run();
+    assert.equal((await view()).board.daily.acorn, 5);
+    assert.equal((await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: 'daily' } })).status, 200);
+    assert.deepEqual([(await osada()).oak, (await view()).oak.share], [{ from: 710 }, 5]);
+  });
+
   test('below its level the Osada answers nothing of it', async () => {
     await (await db()).prepare('UPDATE characters SET level = 12').run();
     assert.equal((await take('relist')).status, 403);
@@ -199,7 +237,7 @@ describe('where the glade has the oak', () => {
     await call('POST', '/api/character', { cookie, body: { name: 'Dobrawa', classId: 'warrior', appearance: 'female' } });
     await (await db()).prepare('UPDATE characters SET level = 40, class_level = 40, tutorial = NULL, settlement = ?').bind(JSON.stringify({ before: { reputation: {} }, reputation: { smiths: 900 }, oak: { leaves: ['sixth-hunt'] } })).run();
     const { settlement } = (await call('GET', '/api/settlement', { cookie })).data;
-    assert.deepEqual([settlement.oak, settlement.places.some(({ id }) => id === 'oak'), settlement.wanted.acorn, settlement.forge.trade.acorn], [undefined, false, null, undefined]);
+    assert.deepEqual([settlement.oak, settlement.places.some(({ id }) => id === 'oak'), settlement.wanted.acorn, settlement.forge.trade.acorn], [undefined, false, undefined, undefined]);
     assert.equal((await call('GET', '/api/content', { cookie })).data.oak, null);
     assert.equal((await call('POST', '/api/settlement/oak', { cookie, body: { leaf: 'relist' } })).status, 404);
     assert.equal((await call('GET', '/api/character', { cookie })).data.character.quickHunts.count, 5);

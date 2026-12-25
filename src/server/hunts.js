@@ -132,7 +132,7 @@ import { featGains } from './achievements.js';
 import { favoriteIds } from './favorites.js';
 import { fallenGems, gemNamed, gemsBackSql, soldGold } from './inventory.js';
 import { scrapFinds } from './crafting.js';
-import { acornLines, leafOf, oakDay, oakNotes, withOakNotes } from './oak.js';
+import { acornLines, leafOf, oakDay, oakNotes, withOakNotes, withReputation } from './oak.js';
 import { perkOf, rareOddsOf, sellTermsWith } from './perks.js';
 import { addTo, finishGathering } from './professions.js';
 import { pantryOf, potionUsableBy, potionsOf, usablePotionsOf } from './professions-view.js';
@@ -1333,10 +1333,7 @@ function settlementAfterHunt(row, hunt, kept, minutes, event = null) {
       return one ? companionAfterHunt(companion, { fainted: one.fainted, minutes, week: hunt.week }, content()) : companion;
     });
   }
-  if (reward?.reputation) {
-    next.reputation = { ...stored.reputation };
-    for (const [id, points] of Object.entries(reward.reputation)) next.reputation[id] = (next.reputation[id] ?? 0) + points;
-  }
+  if (reward?.reputation) Object.assign(next, withReputation(row, next, reward.reputation));
   // The relation with residents an event brings (818.3: help raises it, a
   // refusal never lowers it), and a companion's errand (817.7, 818.4).
   if (reward?.relation) {
@@ -1864,7 +1861,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   const eliteParts = elites * leafOf(row, 'elite-parts');
   const partsFound = eliteParts > 0 ? oakParts(eliteParts, `${activity.seed}:${row.id}`, content()) : {};
   if (eliteParts > 0) report.system = [...report.system, say(content().texts, 'oakElites', 0, { parts: countList(partsFound, content().partsById) })];
-  report.system = [...report.system, ...acornLines(hunt.event?.reward?.reputation)];
+  report.system = [...report.system, ...acornLines(row, hunt.event?.reward?.reputation)];
   const setParts = addTo('parts', partsFound);
   const summary = {
     areaName: report.areaName,

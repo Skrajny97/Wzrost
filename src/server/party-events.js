@@ -34,7 +34,7 @@ import { osadaOf } from './fresh-start.js';
 import { englishOn, eventDraftsOn } from './features.js';
 import { ApiError } from './http.js';
 import { accountLanguage, language, runInLanguage } from './i18n.js';
-import { acornLines } from './oak.js';
+import { acornLines, withReputation } from './oak.js';
 import { addTo } from './professions.js';
 import { herbsOf, potionsOf } from './professions-view.js';
 import { trimReports } from './reports.js';
@@ -297,7 +297,7 @@ async function giveMember(db, eventRow, result, member, now) {
     partyEvent: { id: event.id, title: told.title },
     party: names,
   };
-  report.system = [...report.system, ...acornLines(share.reputation)];
+  report.system = [...report.system, ...acornLines(row, share.reputation)];
   const summary = {
     partyEvent: { title: told.title },
     areaName: report.areaName,
@@ -319,13 +319,7 @@ async function giveMember(db, eventRow, result, member, now) {
   };
   // The reputation with the Osada's brotherhoods, as an event's (hunts.js:
   // settlementAfterHunt).
-  let settlement = null;
-  if (share.reputation) {
-    const before = osadaOf(row);
-    const reputation = { ...before.reputation };
-    for (const [id, points] of Object.entries(share.reputation)) reputation[id] = (reputation[id] ?? 0) + points;
-    settlement = JSON.stringify({ ...before, reputation });
-  }
+  const settlement = share.reputation ? JSON.stringify(withReputation(row, osadaOf(row), share.reputation)) : null;
   const materials = addTo('materials', share.materials ?? {});
   const minerals = addTo('minerals', share.minerals ?? {});
   await db.batch([

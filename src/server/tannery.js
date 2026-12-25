@@ -39,7 +39,7 @@ import { content } from './content.js';
 import { perksBy } from './fresh-start.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
-import { tradeAcorns } from './oak.js';
+import { tradeAcorns, withReputation } from './oak.js';
 import { requireOpen, settlementOf, settlementView } from './settlement.js';
 import { weekFor } from './weeks.js';
 import { sellBonusAt } from './perks.js';
@@ -125,7 +125,7 @@ export function tanneryView(player, stored, now) {
     // At his best price already: no "more with a better relation".
     best: premium >= Math.max(...tuning().premium),
     goods: goods.map((good) => ({ ...good, price: price(good.key) })),
-    trade: tradeAcorns(tradeView(stored.tanneryTrade, player.row.level, now, content(), reputation)),
+    trade: tradeAcorns(player.row, tradeView(stored.tanneryTrade, player.row.level, now, content(), reputation)),
     shop: {
       goods: offered.map(({ key, price: cost }) => ({ ...goodView(key, 1), price: cost })),
       next: next && { standing: next.standing, rarity: next.rarity },
@@ -151,7 +151,7 @@ function traded(row, stored, gold, now) {
   // The brotherhood's reputation with the week's share (weeks.js).
   const { points, reputation: gained, trade } = tradePoints(gold, row.level, stored.tanneryTrade, now, content(), reputation, weekFor(row, now));
   const add = (counts, id, gain = points) => ({ ...counts, [id]: (counts[id] ?? 0) + gain });
-  return { points, stored: { ...stored, relations: add(stored.relations, resident), reputation: add(stored.reputation, brotherhood, gained), tanneryTrade: trade } };
+  return { points, stored: { ...withReputation(row, stored, { [brotherhood]: gained }), relations: add(stored.relations, resident), tanneryTrade: trade } };
 }
 
 // What every trade answers with: the Osada and the character after it.

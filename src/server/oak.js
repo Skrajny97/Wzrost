@@ -9,7 +9,7 @@
 // chose for it) is kept in the Osada's state, under `oak`. Without the
 // privilege everything here is 0 or null.
 
-import { acornShare, mealBonusText, oakAcorns, oakPrivileges, privilegesTaken, questPeriod, sideDish, sideMealOf } from '../engine/index.js';
+import { acornShare, isUnlocked, mealBonusText, oakAcorns, oakPrivileges, privilegesTaken, questPeriod, reputationSum, sideDish, sideMealOf } from '../engine/index.js';
 import { decimalText, say } from '../engine/text.js';
 import { content } from './content.js';
 import { brotherhoodsOn } from './features.js';
@@ -32,20 +32,41 @@ export const osadaOakOn = () => Boolean(content().settlement?.oak) && !brotherho
 // The privileges a character's row says it has taken in the Osada.
 export const osadaLeaves = (row) => privilegesTaken(oakNotes(row).leaves, content());
 
+// Whether it is awake for this character: from its level on (data/unlocks.json).
+// Below it nothing in the game speaks of acorns.
+export const oakAwake = (row) => osadaOakOn() && isUnlocked('oak', row.level, content());
+
 // How much of an acorn so much reputation is, in percent (acornShare), or
-// null on the glade's oak, whose acorns ripen another way.
-export const acornOf = (points) => (osadaOakOn() ? acornShare(points, content()) : null);
+// nothing (undefined, so the page is told nothing) while the oak sleeps, and
+// on the glade's, whose acorns ripen another way.
+export const acornOf = (row, points) => (oakAwake(row) ? acornShare(points, content()) : undefined);
 
 // A day's trade with a resident (tradeView in the engine) with what its
 // reputation is of an acorn, so far today and at most.
-export const tradeAcorns = (trade) => (osadaOakOn() ? { ...trade, acorn: { today: acornOf(trade.today), daily: acornOf(trade.daily) } } : trade);
+export const tradeAcorns = (row, trade) => (oakAwake(row) ? { ...trade, acorn: { today: acornOf(row, trade.today), daily: acornOf(row, trade.daily) } } : trade);
 
 // The report's line for the reputation an event gave (`reputation`, by the
 // Bractwo), as part of an acorn; none without it.
-export function acornLines(reputation) {
-  const percent = acornOf(Object.values(reputation ?? {}).reduce((sum, points) => sum + points, 0));
+export function acornLines(row, reputation) {
+  const percent = acornOf(row, Object.values(reputation ?? {}).reduce((sum, points) => sum + points, 0));
   return percent > 0 ? [say(content().texts, 'oakAcorn', 0, { percent: decimalText(percent, content()) })] : [];
 }
+
+// The Osada's state with some reputation gained (`gained`, by the Bractwo).
+// Every place that gives reputation writes it through here, as what is gained
+// below the oak's level ripens no acorns: the sum so far is kept with it
+// (`oak.from`), and from that level on it stays as it was. The level is the
+// one the character has before whatever gives the reputation.
+export function withReputation(row, stored, gained) {
+  const reputation = { ...stored.reputation };
+  for (const [id, points] of Object.entries(gained)) reputation[id] = (reputation[id] ?? 0) + points;
+  const next = { ...stored, reputation };
+  const sum = reputationSum(reputation, content());
+  return sum > 0 && osadaOakOn() && !oakAwake(row) ? withOakNotes(next, { from: sum }) : next;
+}
+
+// The acorns of an Osada's state: those to spend and how ripe the next one is.
+export const acornsOf = (row, { reputation, oak }) => oakAcorns(reputation, osadaLeaves(row), content(), oak?.from);
 
 // What the character's privileges remember.
 export const oakNotes = (row) => JSON.parse(row.settlement ?? '{}').oak ?? {};
@@ -98,4 +119,4 @@ export function oakView(row, now) {
 }
 
 // Whether an acorn waits to be spent on the Osada's oak.
-export const acornWaits = (row, reputation) => osadaOakOn() && oakAcorns(reputation, osadaLeaves(row), content()).left > 0;
+export const acornWaits = (row, stored) => oakAwake(row) && acornsOf(row, stored).left > 0;

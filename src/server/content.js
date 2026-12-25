@@ -250,6 +250,10 @@ export function dataIn(lang) {
   return dataByLanguage[lang];
 }
 
+// Whether the oak of the Bractwa stands in the Osada: where the glade, which
+// has it otherwise, is off (settlement-oak.js).
+const oakThere = () => settlementOn() && !brotherhoodsOn();
+
 // The content of one language, with the deployment's switches.
 function prepare(built, lang) {
   // Its language, and the English of the texts the engine writes itself
@@ -262,7 +266,7 @@ function prepare(built, lang) {
   // about them (unlocks.json `feature`): read when asked, as the switches are
   // read for each request (features.js).
   Object.defineProperty(built, 'features', {
-    get: () => [...(craftingOn() ? ['crafting'] : []), ...(settlementOn() ? ['settlement'] : []), ...(arenaOn() ? ['arena'] : []), ...(labyrinthOn() ? ['labyrinth'] : [])],
+    get: () => [...(craftingOn() ? ['crafting'] : []), ...(settlementOn() ? ['settlement'] : []), ...(arenaOn() ? ['arena'] : []), ...(labyrinthOn() ? ['labyrinth'] : []), ...(oakThere() ? ['oak'] : [])],
   });
 
   // The class evolutions, where the deployment has them on (features.js).
@@ -294,12 +298,13 @@ function prepare(built, lang) {
     off: { evolutions: [], evolutionsById: {}, evolutionSkills: [], unlocks: built.unlocks.filter((unlock) => unlock.id !== 'evolution') },
   };
   // The Arena's unlock only where the Arena is on, and the Labirynt's only
-  // where the Labirynt is (features.js), so their levels show nowhere else.
+  // where the Labirynt is (features.js), so their levels show nowhere else;
+  // the oak's only where it stands in the Osada.
   const unlocksOf = (parts, without) => parts.unlocks.filter((unlock) => !without.includes(unlock.id));
   const unlocksWithout = {};
   const state = () => (!evolutionsOn() ? 'off' : fifthEvolutionOn() ? 'on' : fourthEvolutionOn() ? 'fourth' : thirdEvolutionOn() ? 'third' : 'second');
   const unlocksNow = () => {
-    const without = [...(arenaOn() ? [] : ['arena']), ...(labyrinthOn() ? [] : ['labyrinth'])];
+    const without = [...(arenaOn() ? [] : ['arena']), ...(labyrinthOn() ? [] : ['labyrinth']), ...(oakThere() ? [] : ['oak'])];
     const key = `${state()}:${without.join(',')}`;
     unlocksWithout[key] ??= unlocksOf(evolutionParts[state()], without);
     return unlocksWithout[key];
