@@ -127,7 +127,7 @@ async function drawBough(canvas, bough, taken) {
 
 // `now()` is the place as it is, `change` asks the server for something
 // done here (huts-view.js), the rest are the screen's own small pieces.
-export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage, says, goodsRow, go }) {
+export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage, says, goodsRow, ripeCard, go }) {
   let words = null;
 
   const art = (id, size = 32) => hutsSprite(id, size);
@@ -372,6 +372,7 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
       h('div', { class: 'huts-feast-beside' }, face(beside), h('div', {}, h('strong', { text: nameOf(beside) }), kept.says ? says(kept.says) : h('p', { text: t('Siedzicie razem przy stole.') }))),
       h('p', { class: 'huts-asks', text: kept.pair ? t('{one} i {other} są od dziś przyjaciółmi.', { one: nameOf(kept.pair[0]), other: nameOf(kept.pair[1]) }) : feast.gives }),
       kept.goods.length > 0 && goodsRow(kept.goods),
+      ripeCard(),
     );
   }
 

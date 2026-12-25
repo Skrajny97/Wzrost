@@ -285,7 +285,7 @@ export function mountHuts(container, { title, back }) {
     const bubble = document.querySelector('.chat-bubble')?.getBoundingClientRect();
     const row = guilds.getBoundingClientRect();
     const [top, bottom] = [row.top + window.scrollY, row.bottom + window.scrollY];
-    guilds.classList.toggle('huts-guilds--beside', Boolean(bubble?.width) && bubble.right > window.innerWidth - 60 && bubble.top < bottom - 12 && bubble.bottom > top);
+    guilds.classList.toggle('huts-guilds--beside', Boolean(bubble?.width) && bubble.right > window.innerWidth - 60 && row.right > bubble.left && bubble.top < bottom - 12 && bubble.bottom > top);
   }
 
   // What stands under the eye of the clock now, as the picture draws it.
@@ -430,6 +430,16 @@ export function mountHuts(container, { title, back }) {
     return h('button', { type: 'button', class: `huts-guild${wrong ? ' is-wrong' : waits ? ' is-waiting' : ''}`, 'data-guild': guild.id, 'aria-label': `${guild.name}: ${guild.standing.name}${wrong || waits ? `, ${t('coś czeka')}` : ''}`, onClick: () => guildSheet(guild.id) }, h('span', { class: 'huts-guild-seal' }, seal(hut.id)), h('span', { class: 'huts-guild-words' }, h('strong', { text: guild.short }), h('small', { text: guild.standing.name })));
   }
 
+  // The acorns ripened just now and not told yet.
+  let ripe = 0;
+  const ripeSays = (count) => counted(count, 'Na dębie dojrzał nowy żołądź.', 'Na dębie dojrzały {count} nowe żołędzie.', 'Na dębie dojrzało {count} nowych żołędzi.');
+  function ripeCard() {
+    if (ripe === 0) return null;
+    const text = ripeSays(ripe);
+    ripe = 0;
+    return h('section', { class: 'huts-build huts-ask huts-ripe' }, hutsSprite('oak-acorn', 32), h('p', { text }), h('button', { type: 'button', class: 'quiet-button', text: t('Do dębu'), onClick: () => oakSheet() }));
+  }
+
   // The place after something has been asked of the server; the sheet open
   // is drawn anew by `then`, or closed. Null where it was refused. `what`:
   // something done on the glade, or a whole address.
@@ -444,8 +454,16 @@ export function mountHuts(container, { title, back }) {
       ({ place } = answer);
       await lay();
       then?.();
-      // Whatever it was, an acorn it has brought is said at once.
-      if (acorns > 0 && !what.includes('skip')) toast(counted(acorns, 'Na dębie dojrzał nowy żołądź.', 'Na dębie dojrzały {count} nowe żołędzie.', 'Na dębie dojrzało {count} nowych żołędzi.'));
+      // Whatever it was, an acorn it has brought is said at once: in the window
+      // that opens now (ripeCard), or in the game's message where none does.
+      if (acorns > 0 && !what.includes('skip')) {
+        ripe += acorns;
+        setTimeout(() => {
+          if (ripe === 0 || document.querySelector('.tale-show')) return;
+          toast(ripeSays(ripe));
+          ripe = 0;
+        }, 900);
+      }
       return answer;
     } catch (error) {
       if (!gone) {
@@ -470,7 +488,7 @@ export function mountHuts(container, { title, back }) {
     if (who) return personTapped(who);
     return room.view.ready ? gather(room.id) : roomSheet(room.id);
   }
-  const { oakSheet, feastSheet } = oakSheets({ now: () => place, change, nameOf, face: (id) => face(id), facesRow: (...of) => facesRow(...of), storeArt, stage: (...of) => stage(...of), says: (text) => says(text), goodsRow: (goods) => goodsRow(goods), go: ([does, ...of]) => DOES[does](...of) });
+  const { oakSheet, feastSheet } = oakSheets({ now: () => place, change, nameOf, face: (id) => face(id), facesRow: (...of) => facesRow(...of), storeArt, stage: (...of) => stage(...of), says: (text) => says(text), goodsRow: (goods) => goodsRow(goods), ripeCard: () => ripeCard(), go: ([does, ...of]) => DOES[does](...of) });
   const { timeSheet } = timeSheets({ now: () => place, change });
   const { arrive, stop: stopArrival } = arrivalSheets({ now: () => place, seen: () => change('arrive', {}, null) });
   const { roomSheet } = roomSheets({
@@ -821,6 +839,7 @@ export function mountHuts(container, { title, back }) {
       h('div', { class: 'huts-person-head' }, face(id), h('div', {}, h('h2', { class: 'sheet-title', text: one.name }), hearts(id), h('p', { class: 'huts-doing', text: doingNow(one) }), beside && line(beside), one.standsIn && line(t('Zastępuje tu kogoś, kto śpi albo buduje.')))),
       (words ?? (one.ask && !one.ask.now ? one.ask.says : null)) && says(words ?? one.ask.says),
       more,
+      ripeCard(),
       !words && one.ask && askCard(id, one.ask),
       one.unwell && h('section', { class: 'huts-build huts-ask' }, h('p', { text: t('Źle się dziś czuje. Bez leku albo łóżka jutro dostanie gorączki.') }), h('button', { type: 'button', class: 'button button--world', disabled: place.house.medicine.have < 1, text: t('Podaj lek'), onClick: () => change('medicine', { person: id }, () => personSheet(id, null, h('p', { class: 'huts-asks', text: t('Lek pomógł i wszystko już dobrze.') }))) }), beds && h('button', { type: 'button', class: 'button button--world', text: t('Połóż do łóżka'), onClick: () => send(id, beds.id, true) })),
       one.tired && up && h('section', { class: 'huts-build' }, h('p', { text: one.she ? t('Jest zmęczona i pracuje o połowę wolniej. W nocy sama pójdzie spać.') : t('Jest zmęczony i pracuje o połowę wolniej. W nocy sam pójdzie spać.') }), beds && !one.unwell && h('button', { type: 'button', class: 'button button--world', text: t('Połóż spać już teraz'), onClick: () => send(id, beds.id, true) }), !one.builds && place.brew?.ready && h('button', { type: 'button', class: 'button button--world', text: t('Podaj napar z Warzelni'), onClick: () => change('brew', { person: id }, () => personSheet(id)) })),
@@ -877,7 +896,7 @@ export function mountHuts(container, { title, back }) {
     const answer = await change('scene', { person: id, choice }, null);
     if (!answer) return;
     const { speaker, then, after } = answer.chose;
-    openSheet(h('div', { class: 'huts-person-head' }, face(speaker), h('div', {}, h('h2', { class: 'sheet-title', text: nameOf(speaker) }), speaker === id && hearts(id))), says(then), h('p', { class: 'huts-happened', text: after }), h('button', { type: 'button', class: 'button button--world', text: t('Dobrze'), onClick: closeSheet }));
+    openSheet(h('div', { class: 'huts-person-head' }, face(speaker), h('div', {}, h('h2', { class: 'sheet-title', text: nameOf(speaker) }), speaker === id && hearts(id))), says(then), h('p', { class: 'huts-happened', text: after }), ripeCard(), h('button', { type: 'button', class: 'button button--world', text: t('Dobrze'), onClick: closeSheet }));
   }
 
   // What has gone wrong, and its two ways out: what each takes, who goes and

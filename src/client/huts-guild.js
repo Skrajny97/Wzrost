@@ -127,7 +127,7 @@ export function guildSheets({ now, standings, hearts, personTapped, roomSheet, b
           h('h2', { class: 'sheet-title huts-guild-name' }, hutsSprite(`seal-${hut.id}`, 40, 'huts-seal'), h('span', { text: guild.name })),
           h('p', { class: 'huts-guild-master', text: master.she ? t('Mistrzyni: {name}', { name: master.name }) : t('Mistrz: {name}', { name: master.name }) }),
           hearts(master.id),
-          h('button', { type: 'button', class: 'quiet-button', text: t('Porozmawiaj'), onClick: () => personTapped(master.id) }),
+          h('button', { type: 'button', class: 'quiet-button', text: master.dots || master.ask || master.scene || master.taught ? t('Porozmawiaj') : t('Zobacz'), onClick: () => personTapped(master.id) }),
         ),
       ),
       standingCard(guild),

@@ -17511,13 +17511,6 @@ button.farm-plot {
   .huts-store strong {
     font-size: 15px;
   }
-
-  /* „Stały klient” on two lines. */
-  .huts-guild small {
-    font-size: 10px;
-    line-height: 1;
-    white-space: normal;
-  }
 }
 
 @media (max-width: 339px) {
@@ -17760,6 +17753,10 @@ button.farm-plot {
   font-size: 13px;
 }
 
+:root:not([data-layout='desktop']):lang(en) .huts-guilds--beside .huts-guild strong {
+  font-size: 11.5px;
+}
+
 .huts-guilds--beside .huts-guild small {
   font-size: 10px;
   line-height: 1;
@@ -17851,6 +17848,9 @@ button.farm-plot {
   background: #e0503a;
 }
 
+/* On a small phone, and on any narrower than the author's where the chat's
+   button stands beside them, the squares go without their seals: a dot stands
+   in the corner. */
 @media (max-width: 359px) {
   .huts-guild {
     gap: 2px;
@@ -17869,6 +17869,64 @@ button.farm-plot {
     font-size: 10px;
   }
 }
+
+@media (min-width: 360px) and (max-width: 379px) {
+  .huts-guild strong {
+    font-size: 13.5px;
+  }
+
+  /* „Stały klient” on two lines. */
+  .huts-guild small {
+    font-size: 10px;
+    line-height: 1;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 379px) {
+  .huts-guilds--beside .huts-guild {
+    text-align: center;
+  }
+
+  .huts-guilds--beside .huts-guild-seal {
+    display: none;
+  }
+
+  .huts-guilds--beside .huts-guild.is-waiting::after,
+  .huts-guilds--beside .huts-guild.is-wrong::after {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    content: '';
+  }
+
+  .huts-guilds--beside .huts-guild.is-wrong::after {
+    background: #e0503a;
+  }
+}
+
+@media (max-width: 359px) {
+  .huts-guild.is-waiting::after,
+  .huts-guild.is-wrong::after {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    content: '';
+  }
+
+  .huts-guild.is-wrong::after {
+    background: #e0503a;
+  }
+}
+
 
 .huts-board--carrying,
 .huts-board--carrying .huts-room {
@@ -18653,6 +18711,16 @@ button.farm-plot {
 .huts-nearer {
   display: grid;
   gap: 6px;
+}
+
+/* An acorn that has just ripened, in the window of what brought it. */
+.huts-ripe {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.huts-ripe > p {
+  color: var(--gold);
 }
 
 .huts-nearer .section-title {
