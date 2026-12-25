@@ -335,8 +335,8 @@ describe('the queue of orders on the page', () => {
     const { root } = queueOf('postac', 'alchemia');
     const rows = root.find((node) => node.getAttribute('data-recipe') !== null);
     assert.deepEqual(rows.map((row) => row.getAttribute('data-recipe')), ['speed', 'healing']);
-    assert.match(rows[1].textContent, /^Mikstura leczeniapoz\. 1W plecaku: 12 · starczy na 242 z 841 z 24$/);
-    assert.match(rows[0].textContent, /W plecaku: 0 · brak składników3 z 12 z 0$/);
+    assert.match(rows[1].textContent, /^Mikstura leczeniapoz\. 1Masz 12 · starczy na 242 z 841 z 24$/);
+    assert.match(rows[0].textContent, /Masz 0 · brak składników3 z 12 z 0$/);
     assert.deepEqual(byClass(rows[1], 'wq-chip--short').length, 0);
     assert.deepEqual(byClass(rows[0], 'wq-chip--short').map((chip) => chip.getAttribute('aria-label')), ['Pokrzywa: masz 1, potrzeba 3', 'Ścinki: masz 0, potrzeba 2']);
     // The level of the profession under them, and the hidden ones' levels
@@ -352,7 +352,7 @@ describe('the queue of orders on the page', () => {
     const { root } = queueOf('postac', 'alchemia', 'healing');
     const used = () => texts(root, 'wq-good-cell');
     assert.deepEqual(used(), ['Krwawnik12 z 84po 2 na sztukę', 'Karp6 z 24po 1 na sztukę']);
-    assert.match(root.textContent, /W plecaku: 12 · poz\. 1/);
+    assert.match(root.textContent, /Masz 12 · poz\. 1/);
     const [, more] = byClass(root, 'duration-step');
     more.click();
     assert.deepEqual(used(), ['Krwawnik14 z 84po 2 na sztukę', 'Karp7 z 24po 1 na sztukę']);
@@ -368,13 +368,36 @@ describe('the queue of orders on the page', () => {
     const { content, user } = state;
     state.content = { ...content, chestLevel: 20 };
     state.user = { ...user, id: 5 };
-    answer = (path) => (path.startsWith('/api/chest/stock') ? { data: { stock: { part: { crystals: 6 } } } } : null);
+    answer = (path) => (path.startsWith('/api/chest/stock') ? { data: { stock: { part: { crystals: 6 }, scroll: { 'ward-scroll': 2 } } } } : null);
     const { root } = queueOf('postac', 'rzemioslo', 'zwoj');
     assert.deepEqual(texts(root, 'wq-good-cell'), ['Okruchy kryształu2 z 4po 2 na sztukę']);
     await settled();
-    assert.deepEqual(sent.map((one) => one.path), ['/api/chest/stock?kinds=part']);
+    assert.deepEqual(sent.map((one) => one.path), ['/api/chest/stock?kinds=part,scroll']);
     assert.deepEqual(texts(root, 'wq-good-cell'), ['Okruchy kryształu2 z 10po 2 na sztukęw Skrzyni Konta: 6']);
-    assert.match(root.textContent, /Masz 3/);
+    assert.match(root.textContent, /Masz 5, w tym 2 ze Skrzyni Konta/);
+    state.content = content;
+    state.user = user;
+  });
+
+  // A player, 25.12.2026: „jak np zioła się zbiera to pokazuje tylko stan na
+  // postaci a od zmiany większość trzyma się w skrzyni konta”.
+  test('the herbs to gather tell how many of each there are, the Skrzynia Konta’s among them, and so does the step after', async () => {
+    character();
+    const { professions } = state.character;
+    professions.list.push({ id: 'herbalism', name: 'Zielarstwo', level: 6, maxLevel: 200, xp: 10, xpToNext: 100, stats: [{ name: 'Mądrość', bonus: 40 }] });
+    const herb = (id, name, count) => ({ id, name, level: 1, count, perHour: 20 });
+    professions.gathering = { professionId: 'herbalism', place: { id: 'grove', name: 'Zagajnik', description: 'Las.' }, herbs: [herb('mint', 'Mięta', 4), herb('nettle', 'Pokrzywa', 7)], slots: 2, slotLevels: [], minutes: [30, 60], spread: 0.2 };
+    const { content, user } = state;
+    state.content = { ...content, chestLevel: 20 };
+    state.user = { ...user, id: 6 };
+    answer = (path) => (path.startsWith('/api/chest/stock') ? { data: { stock: { herb: { mint: 250 } } } } : null);
+    const { root } = queueOf('postac', 'zielarstwo');
+    assert.deepEqual(texts(root, 'wq-pick'), ['Pokrzywamasz 7', 'Miętamasz 4']);
+    await settled();
+    assert.deepEqual(sent.map((one) => one.path), ['/api/chest/stock?kinds=herb']);
+    assert.deepEqual(texts(root, 'wq-pick'), ['Pokrzywamasz 7', 'Miętamasz 254w Skrzyni Konta: 250']);
+    const next = queueOf('postac', 'zielarstwo', 'czas').root;
+    assert.deepEqual(texts(next, 'wq-good-cell'), ['Mięta16–24masz 254w Skrzyni Konta: 250']);
     state.content = content;
     state.user = user;
   });
@@ -399,7 +422,7 @@ describe('the queue of orders on the page', () => {
     const { root } = mount(tab.mountProfessions, { profession: 'gornictwo' });
     assert.match(texts(root, 'worker-picker')[0], /pracuje\. To zlecenie ruszy o \d+:\d\d, po Górnictwie\./);
     await press(root, 'Dodaj do kolejki');
-    assert.match(sent[0].body.queue, /^[0-9a-f]{24}$/);
+    assert.match(sent.find((one) => one.body).body.queue, /^[0-9a-f]{24}$/);
     const waiting = [setting(3, work.endsAt), setting(4, work.endsAt + HOUR)];
     character({ own: { work, waiting }, avatar: { work: dig(0.2), waiting } });
     const locked = mount(tab.mountProfessions, { profession: 'gornictwo' }).root;

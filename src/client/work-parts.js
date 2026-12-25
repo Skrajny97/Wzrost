@@ -98,7 +98,12 @@ export const goodCells = (title, cells) => [
     ),
   ),
 ];
-const inChestText = (one) => one.chest > 0 && t('w Skrzyni Konta: {count}', { count: formatNumber(one.chest) });
+export const inChestText = (one) => one.chest > 0 && t('w Skrzyni Konta: {count}', { count: formatNumber(one.chest) });
+// Of a good a work brings, how many there are already, the Skrzynia Konta's
+// among them (withKept in chest-goods.js): „masz 254, w tym 250 ze Skrzyni
+// Konta”; and in a small tile the same in two lines.
+export const keptText = (one) => t('masz {count}', { count: haveText(one.count ?? 0, one.chest) });
+export const keptLines = (one) => [t('masz {count}', { count: formatNumber(one.count ?? 0) }), inChestText(one)].filter(Boolean);
 // What an order of `count` pieces uses up of what the character has:
 // „48 z 84”, one piece's share under it.
 export const usedCells = (goods, count) =>

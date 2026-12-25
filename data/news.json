@@ -3582,7 +3582,7 @@
     {
       "id": "0.8.79",
       "title": "Wersja 0.8.79",
-      "body": "- Mniej czekania: karta innego gracza, start eksploracji, odbiór raportu, oblężenie i Skrzynia Konta otwierają się szybciej."
+      "body": "- Profesje: przy ziołach, kamieniach, rybach, plonach, miksturach i potrawach widać też to, co leży w Skrzyni Konta.\n- Rzemiosło: przy wyrobie przedmiotu widać, ile masz każdego składnika.\n- Mniej czekania: karta innego gracza, start eksploracji, odbiór raportu, oblężenie i Skrzynia Konta otwierają się szybciej."
     }
   ]
 }
