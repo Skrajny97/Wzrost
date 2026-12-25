@@ -1,0 +1,23 @@
+{
+  "id": "epic3-cleric-time",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Lord of Time, a mighty ruler of all hours, simple and overwhelming: a tall powerful man about forty years old, his noble human face fully visible, bright and well drawn, light natural skin, clean-shaven, pale blue glowing eyes, very long straight silver hair, behind his head and shoulders stands one great round golden clock dial like a halo, as wide as his shoulders and more, with a thick golden rim, dark navy face, twelve large golden roman numerals and two long glowing clock hands, heavy deep navy blue plate armour with brass edges, one large brass gear wheel set into each shoulder guard, a glowing blue hourglass shining in the middle of the breastplate, a long dark navy cloak spreads wide behind him and its hem crumbles into streams of glowing golden sand that run out over the ground, navy and brass greaves, one hand holds upright at his side a tall brass staff whose head is a glowing blue hourglass in a golden frame, the other hand is open and calm, a palette of deep navy, old gold, brass and glowing pale blue; no cogs scattered about, no trinkets, no glasses, no hat; stands calm and proud for the portrait, chest to the viewer in three-quarter view, both feet firmly on the ground, whole inside the image with empty space on every side, nothing cut off, tall heroic human proportions with a small head, the figure about four fifths of the image height, nothing floating around the figure, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/all-seeing-male.png",
+      "usage": "only the calm proud stance, the human body proportions, the height, the size of the head, the light human skin and the level of detail; not the eye, not the pages, not the black robe"
+    },
+    {
+      "path": "src/client/art/portraits/cleric-male.png",
+      "usage": "the drawing of the human face and the light skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08045485628975763
+  },
+  "images": 4
+}
