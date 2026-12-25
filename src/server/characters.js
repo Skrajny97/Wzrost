@@ -181,6 +181,7 @@ import { chatRole } from './chat.js';
 import { isAuthor } from './author.js';
 import { relationTo } from './community.js';
 import { content, contentIn } from './content.js';
+import { giftsWaiting, osadaOf, perksBy } from './fresh-start.js';
 import { achievementsWaiting, featGains, titleText } from './achievements.js';
 import { favoriteIds } from './favorites.js';
 import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, statsByHandOn, weeksOn } from './features.js';
@@ -1166,14 +1167,14 @@ export const knowingCharacter = (row) => ({ ...engineCharacter(row), met: JSON.p
 // rewrite every sentence at each change of the language. The page gets it
 // in its own language (orderView in settlement.js).
 export function settlementBoard(row, stored, now) {
-  return settleBoard(stored.board, { character: knowingCharacter(row), reputation: stored.reputation, seed: `${row.id}:settlement`, oak: boardOak(row) }, now, contentIn('pl'));
+  return settleBoard(stored.board, { character: knowingCharacter(row), reputation: perksBy(stored), seed: `${row.id}:settlement`, oak: boardOak(row) }, now, contentIn('pl'));
 }
 
 // The board with one order drawn anew by its die (rerollOrder in the
 // engine), drawn as the board's orders are: for the character as it is,
 // from its seed, in Polish. Null when that order cannot be drawn anew.
 export function settlementReroll(row, stored, board, orderId, now) {
-  return rerollOrder(board, orderId, { character: knowingCharacter(row), reputation: stored.reputation, seed: `${row.id}:settlement`, oak: boardOak(row) }, now, contentIn('pl'));
+  return rerollOrder(board, orderId, { character: knowingCharacter(row), reputation: perksBy(stored), seed: `${row.id}:settlement`, oak: boardOak(row) }, now, contentIn('pl'));
 }
 
 // Whether an order on the board, the week's included, can be delivered
@@ -1186,13 +1187,13 @@ export function settlementReroll(row, stored, board, orderId, now) {
 function settlementWaiting(row, items, now, parcels = 0) {
   if (!settlementOpen(row)) return false;
   if (parcels > 0) return true;
-  const stored = JSON.parse(row.settlement ?? '{}');
+  const stored = osadaOf(row);
   // A wanted poster's bounty waits at the sołtys's (wanted.js).
   if (stored.wanted?.taken?.beaten) return true;
   // An item of the Pustelnik's Komora Czasu with its time up (#548).
   if (chamberReady(stored.chamber, now)) return true;
   if (!brotherhoodsOn() && standingWaiting(row)) return true;
-  const board = settlementBoard(row, { board: stored.board ?? null, reputation: stored.reputation ?? {} }, now);
+  const board = settlementBoard(row, { board: stored.board ?? null, reputation: stored.reputation ?? {}, before: stored.before }, now);
   const goods = settlementGoods(row, items, now);
   const weekly = [board.weekly, board.weeklyMore].map((week) => (week && !week.done ? week.order : null));
   return [...board.slots.map((slot) => slot.order), ...weekly].some((order) => order && goodStock(order, goods, content()) >= order.count);
@@ -1223,7 +1224,7 @@ function eliteMark(row, now) {
 // the „Akceptacja Bractw”: part of the Osada tab's dot, or of the Teren
 // Bractw's with the Bractwa module.
 function standingWaiting(row) {
-  const stored = JSON.parse(row.settlement ?? '{}');
+  const stored = osadaOf(row);
   const rewarded = stored.rewarded ?? {};
   return content().settlement.brotherhoods.some((one) => standingRewardsDue(one.id, stored.reputation?.[one.id] ?? 0, rewarded[one.id] ?? 0, content()));
 }
@@ -1235,7 +1236,7 @@ function standingWaiting(row) {
 // feast not kept yet, once the house has the food for its table (`feastFood`).
 function gladeWaiting({ row, glade }, now) {
   if (!settlementOpen(row) || !content().brotherhoodPlace) return false;
-  if (!glade || standingWaiting(row)) return true;
+  if (!glade || standingWaiting(row) || giftsWaiting(row)) return true;
   if (glade.waits !== null && glade.waits <= now) return true;
   const day = questPeriod('daily', now, content()).key;
   return Boolean(glade.feastFood) && feastNear({ feasts: JSON.parse(glade.feasts ?? '{}') }, day, content())?.in === 0;

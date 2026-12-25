@@ -138,6 +138,7 @@ import {
 import { featGains } from './achievements.js';
 import { trialHallView } from './trial-hall.js';
 import { content, contentIn } from './content.js';
+import { oldPerksUntil, osadaOf, perksBy } from './fresh-start.js';
 import {
   bagCapacityOf,
   bagItems,
@@ -231,9 +232,12 @@ const serviceOf = (residentId) =>
 // at the character's class level (keptCompanion), each with a story of its
 // own (#318, ownStories), so the next save of the Osada keeps them so.
 export function settlementOf(row) {
-  const stored = JSON.parse(row.settlement ?? '{}');
+  const stored = osadaOf(row);
   return {
     reputation: stored.reputation ?? {},
+    // With the glade: the standings of before, and whether their gifts were
+    // taken (fresh-start.js).
+    ...(stored.before && { before: stored.before }),
     relations: stored.relations ?? {},
     board: stored.board ?? null,
     ...(stored.pending && { pending: stored.pending }),
@@ -451,7 +455,10 @@ export function brotherhoodRows(stored) {
     const now = brotherhoodPerks(brotherhood, standing.index, content());
     const next = standing.next ? brotherhoodPerks(brotherhood, standing.index + 1, content()).filter((perk) => !now.includes(perk)) : [];
     const reward = rewardView(standingRewardsDue(brotherhood.id, points, stored.rewarded?.[brotherhood.id] ?? 0, content()));
-    return { ...brotherhood, points, standing, perks: { now, next }, reward };
+    // The standing of before the glade while its perks still count and give
+    // more (fresh-start.js), and till when.
+    const old = standingOf(perksBy(stored)[brotherhood.id] ?? 0, content());
+    return { ...brotherhood, points, standing, perks: { now, next }, reward, ...(old.index > standing.index && { before: { standing: old.name, until: oldPerksUntil() } }) };
   });
 }
 
@@ -487,7 +494,7 @@ export function settlementView(player, stored, board, now) {
       // `cards`: the resident plays Talia Systemu at its place (904 B), where
       // the game has the cards.
       const cards = cardsOn() && Boolean(content().cards) && Boolean(residentTable(resident.id, content()));
-      const relation = residentRelation(resident.id, points, content(), { cards: cardsOn(), reputation: stored.reputation });
+      const relation = residentRelation(resident.id, points, content(), { cards: cardsOn(), reputation: perksBy(stored) });
       return { ...resident, service: serviceOf(resident.id), standing, relation, greeting: resident.greetings[Math.min(standing.index, resident.greetings.length - 1)], cards, ...gifts(resident.id) };
     }),
     // The words of the relation's points on the residents' cards.
@@ -1008,7 +1015,7 @@ function companionsView(player, stored, now) {
         ...companionView(companion, row, {
           upgradeCap,
           materials,
-          anvilDiscount: anvilDiscountWith(player, brotherhoodPerk('anvilDiscount', stored.reputation, content())),
+          anvilDiscount: anvilDiscountWith(player, brotherhoodPerk('anvilDiscount', perksBy(stored), content())),
           anvilWeek: weekFactorFor(player.row, now, 'upgrade'),
         }),
         // Wounded until the character rests to full HP, and when that is.
@@ -1354,18 +1361,39 @@ function optionPowers(pending, player) {
 // gold first; null when nothing waits.
 function rewardView(due) {
   if (!due) return null;
+  return { standings: due.standings.map((index) => content().settlement.standings[index].name), goods: rewardGoods(due) };
+}
+
+// The goods of such a reward ({ systemPoints, gold, herbs, parts, materials })
+// with their names and counts.
+export function rewardGoods(due) {
   const words = content().settlement.brotherhoodsPanel;
   const material = (key) => materialView(key, 1, content());
-  return {
-    standings: due.standings.map((index) => content().settlement.standings[index].name),
-    goods: [
-      ...(due.systemPoints > 0 ? [{ kind: 'systemPoints', name: words.systemPoints, count: due.systemPoints }] : []),
-      ...(due.gold > 0 ? [{ kind: 'gold', name: words.gold, count: due.gold }] : []),
-      ...Object.entries(due.herbs).map(([id, count]) => ({ kind: 'herb', key: id, name: content().herbsById[id].name, count })),
-      ...Object.entries(due.parts).map(([id, count]) => ({ kind: 'part', key: id, name: content().partsById[id].name, count })),
-      ...Object.entries(due.materials).map(([key, count]) => ({ kind: 'material', key, name: material(key).name, color: material(key).color, count })),
-    ],
-  };
+  return [
+    ...(due.systemPoints > 0 ? [{ kind: 'systemPoints', name: words.systemPoints, count: due.systemPoints }] : []),
+    ...(due.gold > 0 ? [{ kind: 'gold', name: words.gold, count: due.gold }] : []),
+    ...Object.entries(due.herbs).map(([id, count]) => ({ kind: 'herb', key: id, name: content().herbsById[id].name, count })),
+    ...Object.entries(due.parts).map(([id, count]) => ({ kind: 'part', key: id, name: content().partsById[id].name, count })),
+    ...Object.entries(due.materials).map(([key, count]) => ({ kind: 'material', key, name: material(key).name, color: material(key).color, count })),
+  ];
+}
+
+// The write that gives such a reward to a character with the Osada's state
+// `next`, and the achievement `title` (an id) as claimed, its title to be
+// worn; only while the character is as read.
+export function rewardPaid(db, row, due, next, { title = null, now = 0 } = {}) {
+  const herbs = counted('herbs', due.herbs);
+  const parts = counted('parts', due.parts);
+  const materials = counted('materials', due.materials);
+  const others = foreign({ herb: due.herbs, material: due.materials, part: due.parts });
+  const claimed = title ? [JSON.stringify({ ...JSON.parse(row.achievements ?? '{}'), [title]: now })] : [];
+  return db
+    .prepare(
+      `UPDATE characters SET system_points = system_points + ?, gold = gold + ?, herbs = ${herbs.sql}, parts = ${parts.sql}, materials = ${materials.sql},
+       foreign_stacks = ${others.sql}, settlement = ?${title ? ', achievements = ?' : ''}, version = version + 1
+     WHERE id = ? AND version = ?`,
+    )
+    .bind(due.systemPoints, due.gold, ...herbs.binds, ...parts.binds, ...materials.binds, ...others.binds, JSON.stringify(next), ...claimed, row.id, row.version);
 }
 
 // { brotherhood }: "Odbierz" in the "Akceptacja Bractw" panel (593 A and
@@ -1384,17 +1412,7 @@ export async function claimStandingReward(context) {
   const due = standingRewardsDue(brotherhood.id, stored.reputation[brotherhood.id] ?? 0, stored.rewarded?.[brotherhood.id] ?? 0, content());
   if (!due) throw new ApiError(409, 'no_reward', 'Nagroda za ten stopień jest już odebrana.');
   const next = { ...stored, rewarded: { ...stored.rewarded, [brotherhood.id]: due.standings.at(-1) } };
-  const herbs = counted('herbs', due.herbs);
-  const parts = counted('parts', due.parts);
-  const materials = counted('materials', due.materials);
-  const others = foreign({ herb: due.herbs, material: due.materials, part: due.parts });
-  const result = await context.env.DB.prepare(
-    `UPDATE characters SET system_points = system_points + ?, gold = gold + ?, herbs = ${herbs.sql}, parts = ${parts.sql}, materials = ${materials.sql},
-       foreign_stacks = ${others.sql}, settlement = ?, version = version + 1
-     WHERE id = ? AND version = ?`,
-  )
-    .bind(due.systemPoints, due.gold, ...herbs.binds, ...parts.binds, ...materials.binds, ...others.binds, JSON.stringify(next), row.id, row.version)
-    .run();
+  const result = await rewardPaid(context.env.DB, row, due, next).run();
   if (result.meta.changes !== 1) throw changed();
   const after = await loadPlayer(context.env.DB, session.userId);
   return json({

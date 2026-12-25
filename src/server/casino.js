@@ -49,6 +49,7 @@ import {
 import { assertion, atomically, raced } from './atomic.js';
 import { bagCapacityOf, bagPlaces, characterView, engineCharacter, loadPlayer, requirePlayer } from './characters.js';
 import { content } from './content.js';
+import { perksBy } from './fresh-start.js';
 import { toHex } from './encoding.js';
 import { cardsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
@@ -84,7 +85,7 @@ function bonusesOf(player, stored, now) {
   const { tannery } = content().settlement;
   return {
     sellBonus: sellBonusAt(campLevels(player.buildings, now, content())),
-    tanneryPremium: tannery ? tanneryPremium(stored.relations[tannery.resident] ?? 0, content()) + brotherhoodPerk('tanneryPremium', stored.reputation, content()) : 0,
+    tanneryPremium: tannery ? tanneryPremium(stored.relations[tannery.resident] ?? 0, content()) + brotherhoodPerk('tanneryPremium', perksBy(stored), content()) : 0,
   };
 }
 

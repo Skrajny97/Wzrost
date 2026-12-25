@@ -93,6 +93,7 @@ import { say } from '../engine/text.js';
 import { huntWait, mountStage, relationShorter } from '../engine/stable.js';
 import { finishBrewing } from './brewing.js';
 import { content } from './content.js';
+import { osadaOf } from './fresh-start.js';
 import {
   bagCapacityOf,
   bagItems,
@@ -1311,7 +1312,7 @@ function settlementAfterHunt(row, hunt, kept, minutes, event = null) {
   const reward = hunt.event?.reward;
   const went = hunt.companions?.length > 0;
   const heard = reward?.rumor && !kept ? reward.rumor : null;
-  const stored = JSON.parse(row.settlement ?? '{}');
+  const stored = osadaOf(row);
   // The wanted poster in hand whose target fell (wanted.js).
   const wanted = wantedAfterHunt(stored, hunt);
   // An event met first in one case is remembered (events.js: eventCase),

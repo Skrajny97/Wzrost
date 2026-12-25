@@ -72,6 +72,7 @@ import {
 import { marketScreen } from './market-pages.js';
 import { bagCapacityOf, bagItems, bagPlaces, characterView, itemPowers, loadPlayer, requireNotInSetting, requireOffRack, requirePlayer, requireUnbound, UNBOUND } from './characters.js';
 import { content } from './content.js';
+import { perksBy } from './fresh-start.js';
 import { assertion, atomically as atomicBatch, raced } from './atomic.js';
 import { featGains } from './achievements.js';
 import { favoriteIds, withoutFavorites } from './favorites.js';
@@ -567,7 +568,7 @@ export async function marketCards(db, row) {
 function wandererFor(row, stored, now) {
   const today = questPeriod('daily', now, content());
   const called = stored.market?.wandererCalled === today.key ? today : undefined;
-  return wandererGoods({ level: row.level, classId: gearKey(row.class_id, row.evolution, content()), classLevel: row.class_level, seed: row.id }, now, content(), called, brotherhoodPerk('wandererItems', stored.reputation, content()), leafOf(row, 'legendary-goods') > 0);
+  return wandererGoods({ level: row.level, classId: gearKey(row.class_id, row.evolution, content()), classLevel: row.class_level, seed: row.id }, now, content(), called, brotherhoodPerk('wandererItems', perksBy(stored), content()), leafOf(row, 'legendary-goods') > 0);
 }
 
 // The residents' offers (242 A): the merchant's goods of the day with what
@@ -690,7 +691,7 @@ export const keepsUp = (row) => (leafOf(row, 'relist') > 0 ? { keep: true } : {}
 // them; one past its end is settled at the next request to the Targowisko
 // and holds no place any more.
 export function bagMarket(row, ends, now) {
-  return { ...listingNumbers(settlementOf(row).reputation), ...keepsUp(row), open: ends.filter((at) => at > now).length };
+  return { ...listingNumbers(perksBy(settlementOf(row))), ...keepsUp(row), open: ends.filter((at) => at > now).length };
 }
 
 // Goods back without a buyer, or taken back, that can go up again straight
@@ -743,7 +744,7 @@ const parcelView = (parcel, reputation) => ({
 // piece ("rest"), or taken back by their seller ("withdrawn").
 const BACK = { sold: 'rest', cancelled: 'withdrawn' };
 export async function parcelViews(db, row) {
-  const { reputation } = settlementOf(row);
+  const reputation = perksBy(settlementOf(row));
   const { results } = await waitingParcels(db, row).all();
   return results.map((parcel) => {
     const part = parcel.offer_listed !== null && parcel.offer_state === 'open';
@@ -775,7 +776,7 @@ async function marketView(db, player, now, asked = {}) {
   const day = questPeriod('daily', now, content()).key;
   const { reputation, browse } = tuning();
   return {
-    ...listingNumbers(stored.reputation),
+    ...listingNumbers(perksBy(stored)),
     ...keepsUp(row),
     // The page of the search (browseOffers): the offers in its order, how
     // many it found in all, how many each choice holds, the search as made,
@@ -793,7 +794,7 @@ async function marketView(db, player, now, asked = {}) {
     // number), from the class level each asks for.
     tiers: content().encyclopedia.tiers.map((/** @type {{ name: string, classLevel: number }} */ tier, index) => ({ id: String(index + 1), name: tier.name, classLevel: tier.classLevel })),
     mine: mine.results.map((offer) => offerView(offer, row, team)),
-    parcels: parcels.results.map((parcel) => parcelView(parcel, stored.reputation)),
+    parcels: parcels.results.map((parcel) => parcelView(parcel, perksBy(stored))),
     sellable: sellable(player, now, cards.own),
     ...(cards.view && { cards: cards.view }),
     trade: tradeView(stored.marketTrade, row.level, now, content(), reputation),
@@ -965,7 +966,7 @@ const opened = (db, row, { kind, good, count, item = null, prices, hours, foreig
       prices.buyNow,
       now,
       now + hours * 3600000,
-      brotherhoodPerk('marketFee', settlementOf(row).reputation, content()),
+      brotherhoodPerk('marketFee', perksBy(settlementOf(row)), content()),
       foreignCount,
       prices.piecePrice,
       prices.piecePrice === null ? null : count,
@@ -994,7 +995,7 @@ export async function listOffer(context) {
   const scroll = kind === 'scroll' && knownGood(kind, key) ? SCROLL_COLUMNS[key] : null;
   const held = kind === 'item' ? (item ? 1 : 0) : scroll ? scrollHeld(row, key) : column && key && knownGood(kind, key) ? (JSON.parse(row[column] ?? '{}')[key] ?? 0) : 0;
   const open = (await db.prepare("SELECT COUNT(*) AS open FROM market_offers WHERE seller_id = ? AND state = 'open'").bind(row.id).first()).open;
-  const { reputation } = settlementOf(row);
+  const reputation = perksBy(settlementOf(row));
   const limit = offerLimit(reputation, content());
   const count = kind === 'item' ? 1 : body.count;
   const prices = askedPrices(body, count);
@@ -1060,7 +1061,7 @@ async function listCard(context, session, player, body) {
     known ? cardBusy(db, kind, row.id, key) : false,
     db.prepare("SELECT COUNT(*) AS open FROM market_offers WHERE seller_id = ? AND state = 'open'").bind(row.id).first('open'),
   ]);
-  const { reputation } = settlementOf(row);
+  const reputation = perksBy(settlementOf(row));
   const limit = offerLimit(reputation, content());
   const prices = askedPrices(body, body.count);
   const hours = askedHours(body);
@@ -1108,7 +1109,7 @@ export async function relistParcel(context) {
   if (!parcel) throw new ApiError(409, 'nothing', 'Tej paczki już nie ma.');
   if (!relistable(parcel)) throw new ApiError(400, 'invalid_kind', 'Tego nie wystawisz na Targowisku.');
   const open = await db.prepare("SELECT COUNT(*) AS open FROM market_offers WHERE seller_id = ? AND state = 'open'").bind(row.id).first('open');
-  const { reputation } = settlementOf(row);
+  const reputation = perksBy(settlementOf(row));
   const limit = offerLimit(reputation, content());
   const prices = askedPrices(body, parcel.count);
   const hours = askedHours(body);

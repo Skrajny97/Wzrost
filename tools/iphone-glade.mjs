@@ -188,6 +188,8 @@ async function walk({ page, browser, name, level, out, step, adds, photo, anew, 
   async function put(kind, height, hash = '#/bractwa') {
     const lines = kind === 'new' ? [`DELETE FROM brotherhood_places WHERE character_id = (SELECT id FROM characters WHERE name = '${name}')`] : kind === 'month' ? await monthSql({ name, level }) : gladeSql({ name, level });
     const told = kind === 'new' ? `'${JSON.stringify((await api('/api/content')).tutorial.lines.map(({ id }) => id).filter((id) => !id.startsWith('brotherhoods-')))}'` : 'NULL';
+    // The first visit is of somebody who knew the Bractwa before (fresh-start.js).
+    if (kind === 'new') lines.push(`UPDATE characters SET settlement = json_remove(json_set(COALESCE(settlement, '{}'), '$.reputation', json('{"hunters":1500,"herbalists":300,"smiths":60}')), '$.before') WHERE name = '${name}'`);
     await sql([...lines, `UPDATE characters SET tutorial = ${told}, time_points = 3000, pantry = '{"turnip":40,"carp":6,"pea-soup":3}', herbs = '{"comfrey":12}' WHERE name = '${name}'`].join('; '));
     await page.setViewportSize({ width: 390, height });
     await anew(hash);
@@ -303,6 +305,8 @@ async function walk({ page, browser, name, level, out, step, adds, photo, anew, 
     await page.waitForTimeout(1500);
   });
   let windowCame = false;
+  const goldNow = async () => (await api('/api/character')).character.gold;
+  const goldBefore = await goldNow();
   for (let count = 1; count <= MOST; count += 1) {
     let seen = null;
     const went = await step(`Teren Bractw: pierwsza wizyta ${count}`, async () => {
@@ -316,21 +320,22 @@ async function walk({ page, browser, name, level, out, step, adds, photo, anew, 
       }
       if (!seen?.at) throw new Error('narrator czeka, a nie ma czego dotknąć');
       if (seen.kind === 'okienko') {
-        await stands('.huts-arrival');
+        await stands('.huts-gifts');
         windowCame = true;
       }
     });
     if (seen) adds(`: ${seen.kind}, „${seen.words}”`);
     if (!went) break;
     // Its picture is taken before the tap that takes it away.
-    if (seen.kind === 'okienko') await page.locator(`${SHEET} .button--system`).last().tap();
+    if (seen.kind === 'okienko') await page.locator(`${SHEET} [data-start]`).tap();
     else await page.touchscreen.tap(seen.at.x, seen.at.y);
     await page.waitForTimeout(700);
     if ((await said()) === 4) break;
   }
   await step('Teren Bractw: po pierwszej wizycie', async () => {
     await page.waitForTimeout(2500);
-    if (!windowCame) throw new Error('nie było okienka „Twoje Bractwa przeniosły się tutaj”');
+    if (!windowCame) throw new Error('nie było okienka „Nowy początek”');
+    if ((await goldNow()) <= goldBefore || (await placeNow()).start) throw new Error('podarunki za dawne stopnie nie przyszły');
     if ((await said()) < 4) throw new Error('narrator nie powiedział wszystkiego');
     if ((await placeNow()).arrives) throw new Error('polana dalej czeka na pierwszą wizytę');
     if ((await page.locator('dialog[open], .guide-note:not(.guide-note--hidden)').count()) > 0) throw new Error('coś jeszcze stoi nad polaną');

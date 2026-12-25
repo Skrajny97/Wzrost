@@ -1,14 +1,16 @@
 // The Bractwa's perks of a character: the number a perk of brotherhoodPerks
 // (data/settlement.json, the author's answers 589–593) gives at the
 // character's standing with its Bractwo, from the reputation kept in the
-// Osada's state.
+// Osada's state; with the glade, for some days also by the standing of before
+// (fresh-start.js).
 
 import { brotherhoodPerk, campBonus } from '../engine/index.js';
 import { content } from './content.js';
+import { osadaOf, perksBy } from './fresh-start.js';
 import { anvilDiscountWith } from './guild-lab.js';
 import { leafOf } from './oak.js';
 
-export const perkOf = (row, perkId) => brotherhoodPerk(perkId, JSON.parse(row.settlement ?? '{}').reputation ?? {}, content());
+export const perkOf = (row, perkId) => brotherhoodPerk(perkId, perksBy(osadaOf(row)), content());
 
 // The share of gold the Kowadło takes off for a character (as loaded by
 // loadPlayer): its Bractwo Kowali's (590), then its guild's Kuźnia Gildii's

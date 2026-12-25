@@ -6,7 +6,7 @@
     { "id": "stores", "title": "Zapasy domu", "text": "Ludzie jedzą, a w pracy zużywają narzędzia. Gdy czegoś zabraknie, wszyscy pracują wolniej." },
     { "id": "wagon", "title": "Wóz", "text": "W poniedziałek rano jedzie z towarem na targ. Wraca z tym, co wybierzesz: ze złotem, częściami, materiałami, klejnotem, a co cztery tygodnie z przedmiotem." },
     { "id": "oak", "title": "Dąb i żołędzie", "text": "Za każdy żołądź wybierasz przywilej, który działa w całej grze. Wybranego nie zamienisz na inny. Żołędzie dojrzewają, gdy ludzie coraz bardziej Cię lubią." },
-    { "id": "standing", "title": "Akceptacja Bractw", "text": "To te same stopnie, które znasz z Osady. Zdobywasz je zleceniami z Tablicy, a za każdy nowy dostajesz nagrodę." }
+    { "id": "standing", "title": "Akceptacja Bractw", "text": "U każdego Bractwa zaczynasz od Obcego. Kolejne stopnie zdobywasz zleceniami z Tablicy w Osadzie, a za każdy nowy dostajesz nagrodę." }
   ],
   "cargo": {
     "straps": "{count} Rzemień|{count} Rzemienie|{count} Rzemieni",

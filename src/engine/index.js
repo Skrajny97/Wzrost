@@ -79,6 +79,7 @@ export * from './gift-codes.js';
 export * from './settlement.js';
 export * from './brotherhood-rewards.js';
 export * from './brotherhood-place.js';
+export { bestOf, startGifts } from './brotherhood-start.js';
 export { CARGOES, cargoOf, cargoesFor, isOnceAWeek, itemRests, wagonBrings, wagonGathered, wagonItem } from './brotherhood-wagon.js';
 export * from './brotherhood-book.js';
 export { areFriends, atHand, atTable, haveQuarrelled } from './brotherhood-work.js';

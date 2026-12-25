@@ -9,6 +9,7 @@
 import { hutsSprite, residentBust } from './art.js';
 import { h, icon } from './dom.js';
 import { formatNumber } from './format.js';
+import { lastDay } from './huts-arrival.js';
 import { counted, listed } from './huts-now.js';
 import { t } from './i18n.js';
 import { playSound } from './sound.js';
@@ -42,6 +43,8 @@ export function guildSheets({ now, standings, hearts, personTapped, roomSheet, b
       h('h3', { class: 'section-title', text: t('Twoja akceptacja: {standing}', { standing: standing.name }) }),
       h('div', { class: 'meter settlement-standing-meter' }, h('div', { class: 'meter-track', role: 'progressbar', 'aria-label': t('{name}: reputacja', { name }), 'aria-valuemin': floor, 'aria-valuemax': ceiling, 'aria-valuenow': points }, bar)),
       h('p', { class: 'muted', text: standing.next ? t('Masz {points} pkt. Do stopnia {next} brakuje {left}.', { points: formatNumber(points), next: standing.next.name, left: formatNumber(standing.toNext) }) : t('Masz {points} pkt i najwyższy stopień.', { points: formatNumber(points) }) }),
+      // The perks of the standing before the glade, while they still count.
+      guild.before && h('p', { class: 'huts-standing-before', text: t('Do {date} działają jeszcze zniżki i ułatwienia dawnego stopnia: {standing}.', { date: lastDay(guild.before.until), standing: guild.before.standing }) }),
       reward &&
         h(
           'div',

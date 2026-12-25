@@ -1694,6 +1694,23 @@
             "icon",
             "calendar"
           ]
+        },
+        {
+          "id": "old-guard",
+          "retired": true,
+          "name": "Stara Gwardia",
+          "goal": "Miej stopień Przyjaciel w którymś z Bractw przed otwarciem Terenu Bractw.",
+          "count": "oldGuard",
+          "target": 1,
+          "title": [
+            "Stara Gwardia",
+            "Stara Gwardia"
+          ],
+          "reward": {},
+          "art": [
+            "icon",
+            "shield"
+          ]
         }
       ]
     },

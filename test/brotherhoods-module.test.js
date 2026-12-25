@@ -27,7 +27,8 @@ describe('the Bractwa module through the API', () => {
     describe(on ? 'with BROTHERHOODS on' : 'with BROTHERHOODS off', () => {
       const { call, db, signUp } = useServer({ PROFESSIONS: 'on', CRAFTING: 'on', SETTLEMENT: 'on', ...(on && { BROTHERHOODS: 'on' }) });
       let cookie;
-      const repute = async (reputation, rewarded) => (await db()).prepare('UPDATE characters SET settlement = ?').bind(JSON.stringify({ reputation, ...(rewarded && { rewarded }) })).run();
+      // With the module, earned on the glade: what was before it is another matter (fresh-start.test.js).
+      const repute = async (reputation, rewarded) => (await db()).prepare('UPDATE characters SET settlement = ?').bind(JSON.stringify({ reputation, ...(rewarded && { rewarded }), ...(on && { before: { reputation: {} } }) })).run();
       const row = async () => (await db()).prepare('SELECT * FROM characters').first();
 
       beforeEach(async () => {
