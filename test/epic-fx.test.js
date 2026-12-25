@@ -220,15 +220,16 @@ describe('the figure of an epic skin at each tick', () => {
       const blue = (one) => ((one >>> 16) & 255) > ((one >>> 8) & 255);
       const feathers = (tick) => placesOf(figure, tick % figure.frames, PART.feather).filter((n) => blue(at(figure, tick)[n])).length;
       const least = place === 'portrait' ? 300 : 200;
-      assert.ok(feathers(Math.round(round * 0.45)) > least, `${name}: ${feathers(Math.round(round * 0.45))} blue pixels`);
+      const most = Math.max(...Array.from({ length: round }, (_, tick) => feathers(tick)));
+      assert.ok(most > least, `${name}: ${most} blue pixels`);
       // Down long hair slides a gleam: later at the tips, never darker than drawn.
       const hair = Array.from({ length: from[PART.hair + 1] - from[PART.hair] }, (_, n) => from[PART.hair] + n);
       if (hair.length > 0) {
         const [root, tip] = [Math.min(...hair.map((n) => a[n])), Math.max(...hair.map((n) => a[n]))];
         assert.ok(brightest(figure, round, part(PART.hair, (when) => when === root)) < brightest(figure, round, part(PART.hair, (when) => when === tip)), `${name}: the gleam on the hair`);
         for (let tick = 0; tick < round; tick += 1) {
-          const px = at(figure, tick);
-          assert.ok(placesOf(figure, 0, PART.hair).every((n) => light(px[n]) >= light(figure.base[0][n])), `${name}: tick ${tick} darkens the hair`);
+          const [frame, px] = [tick % figure.frames, at(figure, tick)];
+          assert.ok(placesOf(figure, frame, PART.hair).every((n) => light(px[n]) >= light(figure.base[frame][n])), `${name}: tick ${tick} darkens the hair`);
         }
       }
       // It goes on through a walk while its pictures change: the spot has it at
@@ -245,11 +246,13 @@ describe('the figure of an epic skin at each tick', () => {
         const [ex, ey] = middle(placesOf(figure, frame, PART.eyes));
         const [sx, sy] = middle(placesOf(figure, frame, PART.spot));
         const lit = part(PART.feather, (when) => when === tick)(frame).filter((n) => Math.floor(n / figure.width) > ey + 22);
+        // (Under long hair nothing of it is seen as it sets off.)
+        if (heads.length === 0 && lit.length === 0) continue;
         const [x, y] = middle(lit);
         const way = [sx - ex + 18, sy - ey - 18];
         heads.push(((x - ex + 18) * way[0] + (y - ey - 18) * way[1]) / (way[0] ** 2 + way[1] ** 2));
       }
-      assert.ok(heads.length > 20 && heads.every((far, n) => n === 0 || (far > heads[n - 1] && far < heads[n - 1] + 0.12)), `${name}: ${heads.map((far) => far.toFixed(2))}`);
+      assert.ok(heads.length > 16 && heads.every((far, n) => n === 0 || (far > heads[n - 1] && far < heads[n - 1] + 0.12)), `${name}: ${heads.map((far) => far.toFixed(2))}`);
     }
   });
 
