@@ -23199,3 +23199,15 @@ Autor, 24.12.2026: „Trzeba też dodać skórki które są bardziej efektowne i
 ## Ramka wokół krzyżyka na iPhonie (25.12.2026)
 
 Sprawdzenie w silniku Safari pokazało, że na iPhonie każde okno gry otwiera się z turkusową ramką wokół „X”, a karta narratora z ramką wokół „Dalej”: Safari rysuje ją wokół wszystkiego, co strona zaznacza sama. Po stuknięciu albo kliknięciu ramkę mają teraz tylko pola do pisania (`data-by-pointer` w `src/client/keys.js` i `styles.css`), a przy przyciskach wraca z pierwszym klawiszem klawiatury. Android i komputer wyglądają jak dotąd. Pilnuje tego `test/focus-ring.test.js`.
+
+## Sortowanie po Tierze i dwie inne uwagi graczy (25.12.2026, od 0.8.78)
+
+Gracz na czacie: „Fajnie jakby była opcja sortowania po tierze przedmiotu w plecaku”. Autor: „Dodaj te opcje w rozne miejsca nie tylko plecak”. Inny gracz prosił, żeby na liście „Sprzedaję” było widać ulepszenie i kamień przedmiotu, a trzeci pytał, dlaczego Intelekt u Wielkiego Inkwizytora ma gwiazdkę u Zaklinaczki.
+
+1. **„Tier” w „Sortuj:”.** Najwyższy Tier jest na początku, w Tierze najrzadsze, potem najwyższy poziom. Nad przedmiotami każdego Tieru stoi jego nazwa, bo ani kwadrat, ani wiersz jej nie pokazuje. Kolejność liczy się z wymaganego poziomu klasy, który każdy Tier ma swój (`itemOrder` w `src/client/screens/character.js`).
+2. **Jeden wybór dla list z plecaka.** Plecak, „Zaznacz do sprzedaży”, „Rozbierz kilka”, Stół rozbiórki, Przechowalnia, wymiana z graczem, Komora Czasu, obie strony Skrzyni Konta, plecak pod Skrzynią Gildii, przedmioty na czat i „Sprzedaję” mają wspólną, zapamiętaną na urządzeniu kolejność. „Najnowsze” w Skrzyni Konta pokazuje teraz najpierw to, co włożono ostatnio, tak jak w plecaku.
+3. **Dwie listy z własną kolejnością na start.** Oprawianie „Z plecaka” zaczyna od najwyższego poziomu, a listy Zaklinaczki i Kuźni od założonych, jak dotąd. Kowadło i Skrzynia Gildii mają swoje zestawy przycisków i też dostały „Tier”.
+4. **Targowisko.** „Najpierw” w filtrach ofert ma „Od najwyższego Tieru”. Na liście „Sprzedaję” kwadrat przedmiotu pokazuje `+N`, gwiazdki i kamień, tak jak na postaci. Przy sortowaniu po Tierze reszta towarów stoi pod napisem „Inne towary”.
+5. **Bez sortowania zostają** „Z plecaka na to miejsce” na karcie postaci i w Kwaterach, bo tam najlepsze i tak są na początku, oraz Gwiazdki u Zaklinaczki.
+6. **Gwiazdka przy Intelekcie.** Jest prawidłowa: u Wielkiego Inkwizytora i jego dalszych form Intelekt liczy się jak Siła. Karta przedmiotu mówiła to od 26.11.2026, a okno Zaklinaczki dopiero teraz: „Intelekt: +91, u Ciebie jako Siła”, także przy wylosowanych afiksach. To samo widzi każda forma, która liczy jedną statystykę jako inną.
+7. **Testy:** `test/market-search.test.js`, `test/chest-page.test.js`, `test/market-screens-page.test.js`, `test/settlement.test.js`.

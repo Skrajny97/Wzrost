@@ -637,32 +637,92 @@ a.combat-door:active .combat-door-scene {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-/* The deck builder's six orders of the collection (cards.js): two rows of
-   three on a phone, one row where the screen is wider. */
+/* The five orders of the bag's items in one row: each as wide as its word
+   and an equal part of what is left, so that "Najnowsze" fits beside "Tier"
+   on the narrowest phone. */
+.bag-sort-options--5 {
+  grid-template-columns: repeat(5, auto);
+}
+
+/* The name of a Tier over its items in a list sorted by it, across the whole
+   width of a grid. */
+.bag-tier {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+  padding: 2px 0;
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: left;
+}
+
+/* Six orders (the lists of the Zaklinaczka and the Kowal in their sheets)
+   in two rows of three, a line between them; the deck builder's (cards.js)
+   in one row where the screen is wider than a phone. */
 .bag-sort-options--6 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.bag-sort-options--6 .segmented-option:nth-child(n + 4) {
+  border-top: 1px solid var(--system-line);
+}
+
+.bag-sort-options--6 .segmented-option:nth-child(4) {
+  border-left: 0;
+}
+
 @media (min-width: 640px) {
-  .bag-sort-options--6 {
+  .cards-sort .bag-sort-options--6 {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .cards-sort .bag-sort-options--6 .segmented-option:nth-child(n + 4) {
+    border-top: 0;
+  }
+
+  .cards-sort .bag-sort-options--6 .segmented-option:nth-child(4) {
+    border-left: 1px solid var(--system-line);
   }
 }
 
-/* The Kowadło's six orders (camp.js) by its card's width, not the screen's:
-   on a tablet the card is as narrow as on a phone, so two rows of three,
-   and one row where the card is wide enough, as on a computer. */
+/* The Kowadło's seven orders (camp.js) by its card's width, not the screen's:
+   on a tablet the card is as narrow as on a phone, so four over three, both
+   rows full, and one row where the card is wide enough, as on a computer. */
 .anvil-items {
   container: anvil / inline-size;
 }
 
-.anvil-items .bag-sort-options--6 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.bag-sort-options--7 {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
 }
 
-@container anvil (min-width: 560px) {
-  .anvil-items .bag-sort-options--6 {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+.bag-sort-options--7 .segmented-option {
+  grid-column: span 3;
+}
+
+.bag-sort-options--7 .segmented-option:nth-child(n + 5) {
+  grid-column: span 4;
+  border-top: 1px solid var(--system-line);
+}
+
+.bag-sort-options--7 .segmented-option:nth-child(5) {
+  border-left: 0;
+}
+
+@container anvil (min-width: 620px) {
+  .anvil-items .bag-sort-options--7 {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .anvil-items .bag-sort-options--7 .segmented-option:nth-child(n) {
+    grid-column: auto;
+    border-top: 0;
+  }
+
+  .anvil-items .bag-sort-options--7 .segmented-option:nth-child(5) {
+    border-left: 1px solid var(--system-line);
   }
 }
 

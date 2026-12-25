@@ -347,15 +347,26 @@ const POCKET_GOODS = { materials: 'material', parts: 'part', herbs: 'herb', poti
 // How the bag's items and materials are sorted (the author: "dodaj tez
 // jakas opcje sortowania w plecaku"), each tab its own choice, kept on the
 // device: in the order the game gives them (items the newest first,
-// materials by rarity and name), the rarest first, the highest level first,
-// by the gear's slot, or the most pieces first.
+// materials by rarity and name), the rarest first, the highest Tier first (a
+// gracz, 25.12.2026, and the author: „Dodaj te opcje w rozne miejsca nie
+// tylko plecak”), the highest level first, by the gear's slot, or the most
+// pieces first. The items' choice is one for every list of the bag's items:
+// the bag, the sale, the rozbiórka, the Wymiana, both sides of the Skrzynia
+// Konta, the Komora Czasu, the Przechowalnia and „Sprzedaję”. Two lists have
+// an order of their own to begin with, so a choice of their own: the bag in
+// Oprawianie (`setting`, the highest level first) and the lists of the
+// Zaklinaczka and the Kowal (`service`, what is worn first).
+const ITEM_SORTS = [
+  { id: 'order', label: 'Najnowsze' },
+  { id: 'rarity', label: 'Rzadkość' },
+  { id: 'tier', label: 'Tier' },
+  { id: 'level', label: 'Poziom' },
+  { id: 'slot', label: 'Rodzaj' },
+];
 const BAG_SORTS = {
-  items: [
-    { id: 'order', label: 'Najnowsze' },
-    { id: 'rarity', label: 'Rzadkość' },
-    { id: 'level', label: 'Poziom' },
-    { id: 'slot', label: 'Rodzaj' },
-  ],
+  items: ITEM_SORTS,
+  setting: ITEM_SORTS,
+  service: [{ id: 'order', label: 'Założone' }, { id: 'new', label: 'Najnowsze' }, ...ITEM_SORTS.slice(1)],
   materials: [
     { id: 'order', label: 'Kolejność' },
     { id: 'rarity', label: 'Rzadkość' },
@@ -363,7 +374,7 @@ const BAG_SORTS = {
   ],
 };
 const BAG_SORT_KEY = 'insight-bag-sort';
-let bagSorts = { items: 'order', materials: 'order' };
+let bagSorts = { items: 'order', setting: 'level', service: 'order', materials: 'order' };
 try {
   bagSorts = { ...bagSorts, ...JSON.parse(localStorage.getItem(BAG_SORT_KEY) ?? '{}') };
 } catch {
@@ -371,14 +382,16 @@ try {
 }
 // How two of the character's items or materials compare in an order of a
 // "Sortuj:" (the bag's, the Kowadło's in camp.js): the rarest first, the
-// highest level first, by the gear's slot, the most pieces first, the
-// highest upgrade first, or the newest first (ids grow with each item
-// found); null for the game's own order.
+// highest Tier first (by the class level it is worn from, which every Tier
+// has its own of), the highest level first, by the gear's slot, the most
+// pieces first, the highest upgrade first, or the newest first (ids grow
+// with each item found); null for the game's own order.
 export function itemOrder(sort) {
   const rarity = (entry) => state.content.rarities.findIndex((one) => one.id === entry.rarity);
   const slot = (item) => state.content.slots.findIndex((one) => one.id === item.slot);
   const by = {
     rarity: (a, b) => rarity(b) - rarity(a) || (b.level ?? 0) - (a.level ?? 0),
+    tier: (a, b) => (b.classLevel ?? 1) - (a.classLevel ?? 1) || rarity(b) - rarity(a) || b.level - a.level,
     level: (a, b) => b.level - a.level || rarity(b) - rarity(a),
     slot: (a, b) => slot(a) - slot(b) || rarity(b) - rarity(a) || b.level - a.level,
     count: (a, b) => b.count - a.count || rarity(b) - rarity(a),
@@ -392,6 +405,40 @@ export function sortBag(kind, list) {
   const sort = bagSorts[kind];
   if (!BAG_SORTS[kind].some((one) => one.id === sort) || sort === 'order') return list;
   return [...list].sort(itemOrder(sort));
+}
+
+// The items of a list sorted by Tier, each made by `tile`, every Tier's
+// under its name, as neither a tile nor a row tells it. `tag`, what the
+// name stands in: an `li` where the list is one.
+export const byTiers = (sorted, tile, tag = 'li') =>
+  sorted.flatMap((item, index) => [item.tier && item.tier !== sorted[index - 1]?.tier ? h(tag, { class: 'bag-tier', text: item.tier }) : null, tile(item)]).filter(Boolean);
+
+// The tiles or the rows of a list of items in the order chosen (sortBag),
+// the first `most` of them.
+export const sortsByTier = (kind) => bagSorts[kind] === 'tier';
+export function sortedTiles(kind, list, tile, { most = Infinity } = {}) {
+  const sorted = sortBag(kind, list).slice(0, most);
+  return sortsByTier(kind) ? byTiers(sorted, tile) : sorted.map(tile);
+}
+
+// "Sortuj:" over a list that is drawn anew in its place, where the page
+// itself is not (a sheet, the Stół rozbiórki's picker): `draw` fills the
+// list, once now and after each choice. None over a list of one.
+export function sortPlace(kind, count, draw) {
+  const place = h('div', { class: 'bag-sort-place' });
+  const again = () => {
+    fill(
+      place,
+      count > 1 &&
+        bagSortRow(kind, () => {
+          again();
+          place.querySelector('.segmented-option[aria-pressed="true"]')?.focus({ preventScroll: true });
+        }),
+    );
+    draw();
+  };
+  again();
+  return place;
 }
 
 // "Sortuj:" with the game's own buttons over a list, one for each of
@@ -412,8 +459,8 @@ export function sortButtons({ orders, chosen, label, onPick }) {
 }
 
 // "Sortuj:" over a list of the bag's items or materials, the choice kept on
-// the device and shared by every list of that kind (the bag's tabs, the
-// Skrzynia Konta's bag); `onChange` draws the list again.
+// the device and shared by every list of that kind (BAG_SORTS); `onChange`
+// draws the list again.
 export function bagSortRow(kind, onChange) {
   return sortButtons({
     orders: BAG_SORTS[kind].map((one) => ({ id: one.id, label: t(one.label) })),
@@ -760,7 +807,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     const pantryCount = pantry.reduce((sum, good) => sum + good.count, 0);
     const showPantry = pantryCount > 0 || Boolean(state.character.professions?.fishing) || Boolean(state.character.professions?.farming) || Boolean(state.character.professions?.cooking);
     const grids = {
-      items: () => [scrollsLine(), bag.length > 1 && sortRow('items'), itemsGrid(sortBag('items', bag), herbs.length > 0 || potions.length > 0)],
+      items: () => [scrollsLine(), bag.length > 1 && sortRow('items'), itemsGrid(bag, herbs.length > 0 || potions.length > 0)],
       materials: () => [materials.length > 1 && sortRow('materials'), materialsGrid(sortBag('materials', materials))],
       parts: () => partsGrid(parts),
       herbs: () => herbsGrid(herbs),
@@ -969,7 +1016,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
       h('div', { class: 'bag-head' }, h('h2', { class: 'section-title', id: 'bag-title' }, `${t('Plecak')} `, count)),
       h('p', { class: 'bag-note', text: pick.hint }),
       bag.length > 1 && sortRow('items'),
-      bag.length === 0 ? h('p', { class: 'muted', text: t('Plecak jest pusty. Łupy z wypraw trafiają tutaj.') }) : h('ul', { class: 'bag-grid salvage-grid' }, sortBag('items', bag).map(tile)),
+      bag.length === 0 ? h('p', { class: 'muted', text: t('Plecak jest pusty. Łupy z wypraw trafiają tutaj.') }) : h('ul', { class: 'bag-grid salvage-grid' }, sortedTiles('items', bag, tile)),
       bag.some((item) => item.favorite) && h('p', { class: 'muted', text: pick.favorites }),
       h(
         'div',
@@ -1447,7 +1494,7 @@ export function mountCharacter(container, { switchCharacter } = {}) {
     return h(
       'ul',
       { class: 'bag-grid' },
-      bag.map((item) => h('li', {}, bagItemTile(item, { onClick: () => itemSheet(item, { equipped: false }) }))),
+      sortedTiles('items', bag, (item) => h('li', {}, bagItemTile(item, { onClick: () => itemSheet(item, { equipped: false }) }))),
     );
   }
 
@@ -2539,10 +2586,12 @@ export function salvagePicker(marked, { inline = false, back = null } = {}) {
     });
   };
   const dim = bag.some((item) => !takes(item));
-  const grid = h('ul', { class: 'bag-grid salvage-grid' }, bag.map(tile));
+  const grid = h('ul', { class: 'bag-grid salvage-grid' });
+  const sorter = sortPlace('items', bag.length, () => fill(grid, sortedTiles('items', bag, tile)));
   return {
     nodes: [
       tools,
+      sorter,
       grid,
       dim && h('p', { class: 'muted', text: t('Przyciemnionych stół jeszcze nie bierze: ich rzadkość wymaga wyższego poziomu Stołu rozbiórki.') }),
       bag.some((item) => item.favorite) && h('p', { class: 'muted', text: t('Przedmiotów z gwiazdką stół nie rozbierze: to Twoje ulubione. Gwiazdkę zdejmiesz w karcie przedmiotu.') }),

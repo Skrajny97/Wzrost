@@ -1167,6 +1167,27 @@ describe('the Osada through the API', () => {
     assert.ok(reforgeCost({ ...item, reforged: 1 }, 1, content).gold > cost.gold);
   });
 
+  test("the Zaklinaczka's hints say what a stat counts as for the form, so its star is no riddle (a gracz, 25.12.2026)", async () => {
+    const database = await db();
+    const row = await database.prepare('SELECT id, class_id, class_level, evolution FROM characters').first();
+    const made = generateItem({ baseId: 'sword', level: 60, rarityId: 'epic', area: content.areas[0] }, createRng('gwiazdka'), content);
+    const affixes = [{ id: 'crystal', stat: 'intellect', value: 91 }, { id: 'bear', stat: 'strength', value: 40 }].map((affix, index) => ({ ...made.affixes[index], ...affix }));
+    const item = { ...made, affixes };
+    const { meta } = await database.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 0)').bind(row.id, JSON.stringify(item)).run();
+    const hints = async () => (await view()).reforge.items.find((one) => one.id === meta.last_row_id).hints;
+    await set("class_id = 'cleric', class_level = 120, evolution = 'grand-inquisitor'");
+    assert.deepEqual((await hints()).map(({ important, as }) => [important, as]), [[true, 'Siła'], [true, undefined]]);
+    // So do the affixes she drew, waiting for the choice.
+    const waits = { itemId: meta.last_row_id, affix: 0, reforged: 0, options: [{ ...affixes[0], value: 70 }, { ...affixes[1], value: 60 }] };
+    await set("settlement = json_set(COALESCE(settlement, '{}'), '$.pending', json(?))", JSON.stringify(waits));
+    assert.deepEqual((await view()).reforge.pending.as, ['Siła', null]);
+    await set("settlement = json_remove(settlement, '$.pending')");
+    await set("class_id = 'warrior', class_level = 120, evolution = NULL");
+    assert.deepEqual((await hints()).map(({ as }) => as), [undefined, undefined]);
+    await set('class_id = ?, class_level = ?, evolution = ?', row.class_id, row.class_level, row.evolution);
+    await database.prepare('DELETE FROM items WHERE id = ?').bind(meta.last_row_id).run();
+  });
+
   test("at the Zaklinaczka the universal material of the rarity pays (#295; 481 B added up the creatures' own), and a row from before #295 is read summed", async () => {
     const database = await db();
     const { id } = await database.prepare('SELECT id FROM characters').first();

@@ -84,6 +84,7 @@
         "worn": { "name": "Equipped" },
         "new": { "name": "Newest" },
         "rarity": { "name": "Rarity" },
+        "tier": { "name": "Tier" },
         "level": { "name": "Level" },
         "upgrade": { "name": "Upgrade" },
         "slot": { "name": "Type" }

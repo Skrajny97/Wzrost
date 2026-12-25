@@ -158,6 +158,7 @@
         { "id": "worn", "name": "Założone" },
         { "id": "new", "name": "Najnowsze" },
         { "id": "rarity", "name": "Rzadkość" },
+        { "id": "tier", "name": "Tier" },
         { "id": "level", "name": "Poziom" },
         { "id": "upgrade", "name": "Ulepszenie" },
         { "id": "slot", "name": "Rodzaj" }

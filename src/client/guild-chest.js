@@ -30,15 +30,16 @@ import { CLASS_ICONS } from './icons.js';
 import { powerBox, simpleMode } from './power.js';
 import { call, onCharacterChange, state } from './state.js';
 import { closeSheet, foldPart, framedName, howItWorks, openSheet, toast, withButton } from './ui.js';
-import { bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemOrder, itemSheet, itemSummary, levelLocked, sortButtons } from './screens/character.js';
+import { bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemOrder, itemSheet, itemSummary, levelLocked, sortButtons, sortedTiles, sortPlace } from './screens/character.js';
 import { companionCompare, wearersFrame } from './screens/market.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
 const when = (at) => dateTimeFormat.format(new Date(at));
 
 // The order of the chest's items, "Sortuj:" as in the Plecak: the chest's
-// own (those for the character first, then the newest), by the gear's slot
-// or the rarest first, those for the character first in each; and whether
+// own (those for the character first, then the newest), by the gear's slot,
+// the rarest or the highest Tier first (25.12.2026; each row then names its
+// Tier), those for the character first in each; and whether
 // only the items the character's class can wear show ("Dla Twojej
 // klasy"). Both kept on the device (#421; DECISIONS.md, "Skrzynia Gildii:
 // sortowanie i filtr klasy").
@@ -46,6 +47,7 @@ const SORTS = [
   { id: 'order', label: 'Kolejność' },
   { id: 'slot', label: 'Rodzaj' },
   { id: 'rarity', label: 'Rzadkość' },
+  { id: 'tier', label: 'Tier' },
 ];
 const TOOLS_KEY = 'insight-guild-chest-sort';
 function keptTools() {
@@ -287,7 +289,7 @@ export function mountGuildChest(container) {
                 { class: `chest-row guild-stash-row${item.forYou ? ' guild-stash-row--yours' : ''}` },
                 item.goods
                   ? h('div', { class: 'chest-item chest-item--bag' }, goodsSummary(item.goods), h('span', { class: 'chest-note', text: note(item) }))
-                  : h('button', { type: 'button', class: 'chest-item chest-item--bag', onClick: () => openItem(item) }, itemSummary(item), h('span', { class: 'chest-note', text: note(item) })),
+                  : h('button', { type: 'button', class: 'chest-item chest-item--bag', onClick: () => openItem(item) }, itemSummary(item, { tier: tools.sort === 'tier' }), h('span', { class: 'chest-note', text: note(item) })),
                 takePart(item),
               ),
             ),
@@ -376,6 +378,27 @@ export function mountGuildChest(container) {
     const { bag } = state.character;
     const room = capacity - count;
     const busy = new Set(setting);
+    const list = h('ul', { class: 'chest-list' });
+    const row = (item) =>
+      h(
+        'li',
+        { class: 'chest-row' },
+        h(
+          'button',
+          { type: 'button', class: 'chest-item chest-item--bag', onClick: () => itemSheet(item, { equipped: false, chest: false }) },
+          itemSummary(item),
+          busy.has(item.id) && h('span', { class: 'chest-note', text: texts.setting }),
+          item.bound && h('span', { class: 'chest-note', text: t('Przypisany do konta') }),
+        ),
+        h('button', {
+          type: 'button',
+          class: 'button button--world button--small',
+          text: texts.put,
+          disabled: room <= 0 || busy.has(item.id) || item.bound,
+          onClick: () => (view.locked ? toast(texts.level) : openPutSheet(item)),
+        }),
+      );
+    const sorter = sortPlace('items', bag.length, () => fill(list, sortedTiles('items', bag, row)));
     return h(
       'div',
       { class: 'guild-part guild-stash-bag' },
@@ -384,30 +407,7 @@ export function mountGuildChest(container) {
         room <= 0 && h('p', { class: 'muted', text: texts.full }),
         bag.length === 0
           ? h('p', { class: 'muted', text: texts.bagEmpty })
-          : h(
-              'ul',
-              { class: 'chest-list' },
-              bag.map((item) =>
-                h(
-                  'li',
-                  { class: 'chest-row' },
-                  h(
-                    'button',
-                    { type: 'button', class: 'chest-item chest-item--bag', onClick: () => itemSheet(item, { equipped: false, chest: false }) },
-                    itemSummary(item),
-                    busy.has(item.id) && h('span', { class: 'chest-note', text: texts.setting }),
-                    item.bound && h('span', { class: 'chest-note', text: t('Przypisany do konta') }),
-                  ),
-                  h('button', {
-                    type: 'button',
-                    class: 'button button--world button--small',
-                    text: texts.put,
-                    disabled: room <= 0 || busy.has(item.id) || item.bound,
-                    onClick: () => (view.locked ? toast(texts.level) : openPutSheet(item)),
-                  }),
-                ),
-              ),
-            ),
+          : [sorter, list],
       ),
     );
   }

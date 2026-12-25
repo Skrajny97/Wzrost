@@ -12,13 +12,13 @@
 // draws the pages as the address names them (#/osada/hermitage/time/chamber).
 
 import { hermitArt, itemSprite, scrollArt, SPRITES, timePointsArt } from './art.js';
-import { h, icon } from './dom.js';
+import { fill, h, icon } from './dom.js';
 import { formatHours, formatMinutes, formatNumber } from './format.js';
 import { timePointsForm } from './hermit-time.js';
 import { t } from './i18n.js';
 import { itemIcon } from './icons.js';
 import { itemTip } from './item-tip.js';
-import { bagItemTile, itemTitle, sortBag, upgradeBadge } from './screens/character.js';
+import { bagItemTile, itemTitle, sortedTiles, sortPlace, upgradeBadge } from './screens/character.js';
 import { playSound } from './sound.js';
 import { squareDoors } from './square-doors.js';
 import { call, serverNow, state } from './state.js';
@@ -365,9 +365,8 @@ function bagSheet(hermit, index, load) {
   const { chamber } = hermit;
   const bag = state.character.bag ?? [];
   const fits = (item) => Boolean(item.bound && chamber.hours[item.rarity]);
-  const sorted = sortBag('items', bag);
-  const fitting = sorted.filter(fits);
-  const others = sorted.filter((item) => !fits(item));
+  const fitting = bag.filter(fits);
+  const others = bag.filter((item) => !fits(item));
   const capacity = state.character.bagCapacity;
   const used = state.character.bagUsed ?? bag.length;
   const tile = (item) => h('li', {}, bagItemTile(item, { onClick: (event) => put(event.currentTarget, item) }));
@@ -392,6 +391,8 @@ function bagSheet(hermit, index, load) {
       load();
     });
   }
+  const grid = h('ul', { class: 'bag-grid salvage-grid' });
+  const sorter = sortPlace('items', bag.length, () => fill(grid, [...sortedTiles('items', fitting, tile), ...sortedTiles('items', others, dimmed)]));
   openSheet(
     h(
       'section',
@@ -411,7 +412,8 @@ function bagSheet(hermit, index, load) {
         ? h('p', { class: 'muted', text: t('Plecak jest pusty. Łupy z wypraw trafiają tutaj.') })
         : [
             fitting.length === 0 && h('p', { class: 'muted', text: t('W plecaku nie masz przedmiotów przypisanych do konta.') }),
-            h('ul', { class: 'bag-grid salvage-grid' }, [...fitting.map(tile), ...others.map(dimmed)]),
+            sorter,
+            grid,
           ],
     ),
     h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Zamknij'), onClick: closeSheet })),

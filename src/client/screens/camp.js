@@ -37,7 +37,7 @@ import { closeSheet, confirmAction, guided, meter, openSheet, systemPanel, toast
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { scrapperSheet } from '../scrapper.js';
 import { blessingSection, fortressPart, gearSetsSection, greenhouseSection, trainingSection } from '../fortress.js';
-import { itemOrder, itemSheet, itemSummary, salvagePicker, sortButtons } from './character.js';
+import { byTiers, itemOrder, itemSheet, itemSummary, salvagePicker, sortButtons } from './character.js';
 import { mountChest } from './chest.js';
 import { mountQuarters } from '../companions.js';
 import { dayPart } from '../scenes.js';
@@ -826,6 +826,8 @@ function mountBuilding(container, id) {
     const order = itemOrder(chosen);
     const items = [...worn, ...character.bag].map((item) => ({ item, equipped: wornIds.has(item.id) }));
     if (order) items.sort((a, b) => order(a.item, b.item));
+    // By Tier every Tier's under its name.
+    const placed = (row) => (chosen === 'tier' ? byTiers(items.map(({ item, equipped }) => ({ tier: item.tier, item, equipped })), row) : items.map(row));
     return h(
       'section',
       { class: 'card anvil-items', 'aria-labelledby': 'anvil-items' },
@@ -858,7 +860,7 @@ function mountBuilding(container, id) {
         : h(
             'ul',
             { class: 'item-list' },
-            items.map(({ item, equipped }) =>
+            placed(({ item, equipped }) =>
               h(
                 'li',
                 {},

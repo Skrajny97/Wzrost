@@ -143,23 +143,45 @@ test('„Przedmioty”: the chest and the bag in the bag\'s tiles; an item of th
   assert.equal(withClass('section-title', inChest)[0].textContent, 'W skrzyni · 2 / 30');
   assert.equal(withClass('section-title', inBag)[0].textContent, 'Plecak (2/30)');
   const names = (pane) => withClass('slot', pane).map((tile) => tile.getAttribute('aria-label').split(',')[0]);
-  assert.deepEqual(names(inChest), ['Amulet sowy', 'Amulet kruka']);
+  // The last put in first, as "Najnowsze" says.
+  assert.deepEqual(names(inChest), ['Amulet kruka', 'Amulet sowy']);
   assert.deepEqual(names(inBag).sort(), ['Amulet dzika', 'Amulet łosia']);
   // An item of another class dimmed, its card says why.
   assert.deepEqual(
     withClass('slot', inChest).map((tile) => tile.classList.contains('chest-tile--other')),
-    [false, true],
+    [true, false],
   );
 
-  await tap(withClass('slot', inChest)[1]);
-  assert.match(withClass('chest-sheet-note', sheet())[0].textContent, /^Od postaci Ola · nie dla tej klasy$/);
   await tap(withClass('slot', inChest)[0]);
+  assert.match(withClass('chest-sheet-note', sheet())[0].textContent, /^Od postaci Ola · nie dla tej klasy$/);
+  await tap(withClass('slot', inChest)[1]);
   assert.equal(withClass('chest-sheet-note', sheet())[0].textContent, 'Twój przedmiot');
   assert.equal(withClass('muted', sheet())[0].textContent, 'W miejscu „Amulet” postać nic teraz nie nosi.');
   await tap(sheet().find((node) => node.getAttribute('data-chest-item-take') === '11')[0]);
   assert.deepEqual(sent.at(-1), { method: 'POST', path: '/api/chest/take', body: { id: 11 } });
   assert.equal(page.toastBox.textContent, 'Amulet sowy: w plecaku.');
   assert.equal(withClass('section-title', withClass('chest-pane')[0])[0].textContent, 'W skrzyni · 1 / 30');
+});
+
+test('„Sortuj:” over both panes is one choice; by Tier, each Tier under its name, the rarest first within it', async () => {
+  const kept = { chest: [...CHEST_ITEMS], bag: page.state.character.bag };
+  CHEST_ITEMS.push(item(13, 'Amulet lisa', { own: true, from: 'Ala', usable: true, wornFrom: null, tier: 'Tier II', classLevel: 10 }), item(14, 'Amulet wilka', { own: true, from: 'Ala', usable: true, wornFrom: null, tier: 'Tier III', classLevel: 25, rarity: 'common' }));
+  page.state.character.bag = [item(21, 'Amulet dzika', { tier: 'Tier I', classLevel: null }), item(22, 'Amulet łosia', { tier: 'Tier X', classLevel: 200, rarity: 'common' }), item(23, 'Amulet żubra', { tier: 'Tier X', classLevel: 200 })];
+  mountChest(holder, () => {});
+  await settled();
+  await tap(chip('items'));
+  const row = () => withClass('bag-sort-options');
+  assert.deepEqual(row().map((one) => one.children.map((option) => option.textContent).join(' ')), Array(2).fill('Najnowsze Rzadkość Tier Poziom Rodzaj'));
+  await tap(row()[0].children[2]);
+  assert.deepEqual(row().map((one) => one.children[2].getAttribute('aria-pressed')), ['true', 'true']);
+  const shown = (pane) => withClass('bag-grid', pane)[0].children.map((place) => (place.classList.contains('bag-tier') ? place.textContent : place.children[0].getAttribute('aria-label').split(',')[0]));
+  const [inChest, inBag] = withClass('chest-pane');
+  assert.deepEqual(shown(inChest), ['Tier III', 'Amulet wilka', 'Tier II', 'Amulet lisa', 'Amulet kruka', 'Amulet sowy']);
+  assert.deepEqual(shown(inBag), ['Tier X', 'Amulet żubra', 'Amulet łosia', 'Tier I', 'Amulet dzika']);
+  // Back as they were, for the tests after this one.
+  await tap(row()[0].children[0]);
+  CHEST_ITEMS.splice(0, CHEST_ITEMS.length, ...kept.chest);
+  page.state.character.bag = kept.bag;
 });
 
 test('a kind of goods: one line for each, with the chest\'s and the character\'s counts and the pieces from others; „Wyjmij” asks how many', async () => {

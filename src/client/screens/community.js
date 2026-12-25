@@ -103,7 +103,7 @@ import { squareDoors } from '../square-doors.js';
 import { openProfile } from '../profile.js';
 import { call, isUnlocked, serverNow, state } from '../state.js';
 import { closeSheet, confirmAction, framedName, openSheet, pageHeading, tagAndCrest, toast, withButton } from '../ui.js';
-import { itemDetails, itemSummary } from './character.js';
+import { bagSortRow, itemDetails, itemSummary, sortedTiles } from './character.js';
 import { mountFame } from './fame.js';
 import { mountFriends } from './friends.js';
 import { mountParty } from './party.js';
@@ -915,7 +915,7 @@ export function mountChat(container, { bar, person = null, mention = null, id = 
           body,
           bag.length === 0
             ? h('p', { class: 'muted', text: t('W plecaku nie ma przedmiotów. Założonych nie pokażesz.') })
-            : [h('p', { class: 'muted', text: t('Wybrane: {count} z {max}.', { count: picked.size, max: chat.itemsMax }) }), h('ul', { class: 'item-list' }, bag.map(itemRow))],
+            : [h('p', { class: 'muted', text: t('Wybrane: {count} z {max}.', { count: picked.size, max: chat.itemsMax }) }), bag.length > 1 && bagSortRow('items', draw), h('ul', { class: 'item-list' }, sortedTiles('items', bag, itemRow))],
         );
         return;
       }

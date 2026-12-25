@@ -176,6 +176,11 @@ describe('the search over the offers, in the engine', () => {
     assert.deepEqual([none.ids, none.found, none.view.from, none.view.rarity], [[], 0, 500, null]);
     assert.deepEqual(find({ sort: 'high' }).ids, [4, 3, 5, 2, 1, 6]);
     assert.deepEqual(find({ sort: 'low' }).ids, [6, 1, 2, 5, 3, 4]);
+    // By Tier (a gracz, 25.12.2026): the class level the base asks for, whatever the item's own level; within a Tier the highest level.
+    const bases = ['staff', ...[25, 50].map((classLevel) => content.bases.find((base) => base.classLevel === classLevel && base.slot === 'weapon').id)];
+    const tiers = [at(1, bases[0], 200), at(2, bases[2], 60), at(3, bases[1], 90), at(4, bases[2], 80), offer(5, 'herb', { key: 'comfrey', count: 5 })];
+    assert.deepEqual(browseOffers(tiers, { show: 'all', kind: 'item', sort: 'tier' }, mage, content).ids, [4, 2, 3, 1]);
+    assert.equal(browseOffers(tiers, { show: 'all', kind: 'herb', sort: 'tier' }, mage, content).view.sort, 'ends');
     // Herbs have no level: neither the filter nor the orders.
     const herbs = browseOffers(offers, { show: 'all', kind: 'herb', level: 'mine', from: 50, sort: 'high' }, mage, content);
     assert.deepEqual([herbs.ids, herbs.view.sort, herbs.view.level, herbs.view.from, herbs.counts.near], [[7], 'ends', null, null, undefined]);

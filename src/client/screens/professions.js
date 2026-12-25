@@ -36,7 +36,7 @@ import { transmuteForm } from '../transmute.js';
 import { playMinigame } from '../minigame.js';
 import { characterLook } from '../cosmetics.js';
 import { CLASS_ICONS, SLOT_ICONS } from '../icons.js';
-import { bareCompare, bareOf, bareTitle, chancesWords, classFits, compareTable, findMark, itemDetails, itemSummary, itemTitle, salvagedText } from './character.js';
+import { bareCompare, bareOf, bareTitle, chancesWords, classFits, compareTable, findMark, itemDetails, itemSummary, itemTitle, salvagedText, sortedTiles, sortPlace } from './character.js';
 import { detailsFold, powerBox, simpleMode } from '../power.js';
 import { lockedScreen } from './locked.js';
 import { squareDoors } from '../square-doors.js';
@@ -1781,12 +1781,14 @@ export function mountProfessions(container, { params, navigate }) {
       );
       return h('li', {}, pick);
     };
-    const grid = h('ul', { class: 'bag-grid salvage-grid' }, items.map(tile));
+    const grid = h('ul', { class: 'bag-grid salvage-grid' });
+    const sorter = sortPlace('items', items.length, () => fill(grid, sortedTiles('items', items, tile)));
     const body =
       items.length === 0
         ? [h('p', { class: 'muted', text: t('Pusto.') })]
         : [
             h('div', { class: 'storage-head' }, h('p', { class: 'muted', text: t('Przedmiotów: {count}. Nie zajmują miejsca w plecaku.', { count: formatNumber(items.length) }) }), all),
+            sorter,
             grid,
             h('div', { class: 'salvage-bar salvage-bar--inline' }, described, compared, summary, roomNote, h('div', { class: 'storage-actions' }, toBag, sell, salvage)),
           ];

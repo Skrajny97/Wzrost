@@ -181,7 +181,8 @@ test('„Wyjmij zaznaczone” marks the chest\'s things in the bag\'s tiles, the
 
   answer = () => ({ chest: chestWith(ITEMS.slice(0, 2)), taken: { count: 1, of: 1 } });
   await tap(bar().go);
-  assert.deepEqual(takes(), [{ items: [13] }]);
+  // The oldest, as the last put in stands first.
+  assert.deepEqual(takes(), [{ items: [11] }]);
   assert.equal(page.toastBox.textContent, 'Wyjęto 1 przedmiot.');
   // Out of the marking: both panes as before, with their buttons.
   assert.equal(tiles().length, 0);
