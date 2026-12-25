@@ -108,6 +108,29 @@ describe("the chest's goods on the pages", () => {
     assert.equal(goods.needAtHand({ rarity: 'rare', count: 9, have: 1, takes: null }).takes, null);
   });
 
+  // A player, 25.12.2026: „nie wiadomo co zbierać a co jest jeszcze. Tak samo
+  // z potkami itd”.
+  test('what a work brings counts both too: herbs, gems, fish, crops, potions, dishes and scrolls', async () => {
+    stock = { herb: { mint: 8, far: 3 }, mineral: { quartz: 30 }, pantry: { carp: 40, turnip: 5, soup: 2 }, potion: { salve: 9 }, scroll: { ward: 4 } };
+    const kept = (id, count) => ({ id, name: id, count });
+    state.character.professions = {
+      gathering: { herbs: [kept('mint', 1), kept('nettle', 6), { id: 'far', hidden: true }] },
+      mining: { minerals: [kept('quartz', 3)] },
+      fishing: { fish: [kept('carp', 0)] },
+      farming: { crops: [kept('turnip', 2)] },
+      brewing: { cap: 5, recipes: [recipe({ count: 1 })] },
+      cooking: { cap: 5, dishes: [{ id: 'soup', count: 0, ingredients: [] }] },
+      workshop: { scroll: { id: 'ward', owned: 3 }, steadyScroll: null },
+    };
+    await goods.chestTold(['herb', 'mineral', 'pantry', 'potion', 'scroll'], () => {});
+    const { gathering, mining, fishing, farming, brewing, cooking, workshop } = goods.atHand(state.character).professions;
+    const told = (one) => [one.count, one.chest];
+    assert.deepEqual(gathering.herbs, [{ ...kept('mint', 9), chest: 8 }, kept('nettle', 6), { id: 'far', hidden: true }]);
+    assert.deepEqual([mining.minerals[0], fishing.fish[0], farming.crops[0], brewing.recipes[0], cooking.dishes[0]].map(told), [[33, 30], [40, 40], [7, 5], [10, 9], [2, 2]]);
+    assert.deepEqual([workshop.scroll.owned, workshop.scroll.chest, workshop.steadyScroll], [7, 4, null]);
+    assert.equal(state.character.professions.gathering.herbs[0].count, 1);
+  });
+
   test('what an answer took out of the chest leaves the counts at once, and a change in the chest asks for them again', async () => {
     await goods.chestTold(['mineral'], () => {});
     assert.equal(goods.inChest('mineral', 'quartz'), 30);

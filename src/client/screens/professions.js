@@ -18,7 +18,7 @@
 // works beside the character in its own card. Locked, or hidden in this
 // deployment, the tab says so as before.
 
-import { classSprite, farmArt, goldArt, itemSprite, placeArt, portraitSprite, scrollArt, squareArt } from '../art.js';
+import { classSprite, farmArt, goldArt, itemSprite, placeArt, portraitSprite, resourceArt, scrollArt, squareArt } from '../art.js';
 import { droppedCardsSection } from '../cards.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
 import { jewelOresAt, patternCost } from '../craft-cost.js';
@@ -42,8 +42,8 @@ import { lockedScreen } from './locked.js';
 import { squareDoors } from '../square-doors.js';
 import { atHand, chestUse, haveText, inChest, withChest } from '../chest-goods.js';
 import { classArt } from '../class-art.js';
-import { itemPanel, itemTiles, patternTierLevel, stepTiles, stockStrip, tierLine } from '../craft-tiles.js';
-import { BREW_CHOICE, COOK_CHOICE, CRAFT_CHOICE, FARM_CHOICE, FISH_CHOICE, HASHES, HERB_CHOICE, JEWEL_CHOICE, MINE_CHOICE, WORKER_CHOICE, PROFESSIONS_HOME, chestOf, cropIcon, dishIcon, fishIcon, heldBoth, herbIcon, inLine, jewelIcon, loadChoice, mineralIcon, minutesPicker, patternIcon, percentText, potionIcon, saveChoice, supplyIcon, suppliesOf, workMinutes } from '../work-parts.js';
+import { bagTitle, itemPanel, itemTiles, pantryTitle, patternTierLevel, stepTiles, stockStrip, tierLine } from '../craft-tiles.js';
+import { BREW_CHOICE, COOK_CHOICE, CRAFT_CHOICE, FARM_CHOICE, FISH_CHOICE, HASHES, HERB_CHOICE, JEWEL_CHOICE, MINE_CHOICE, WORKER_CHOICE, PROFESSIONS_HOME, chestOf, cropIcon, dishIcon, fishIcon, heldBoth, herbIcon, inLine, jewelIcon, keptText, loadChoice, mineralIcon, minutesPicker, patternIcon, percentText, potionIcon, saveChoice, supplyIcon, suppliesOf, workMinutes } from '../work-parts.js';
 import { anyoneTakes, collectAll, collectBox, doingText, endedCount, jobOf, nextRow, queueFull, sendWork, stopButton, workerName, workerState, workersOf, workersRow } from '../work-queue.js';
 import { farmBoard, farmField, farmPlot, farmYield, fieldTitle } from '../farm-field.js';
 import { settingForm } from '../setting-form.js';
@@ -113,7 +113,7 @@ const formBust = (character) => {
 // of these kinds among its own, and again once their counts come.
 const atChest = (character, kinds, form) => withChest(kinds, () => form(atHand(character)));
 // What the character has of each, for the row high on a form (stockStrip).
-const stockOf = (list, art, count = (each) => each.count) => list.map((each) => ({ id: each.id, art: art(each), name: each.name, count: count(each) }));
+const stockOf = (list, art, count = (each) => each.count) => list.map((each) => ({ id: each.id, art: art(each), name: each.name, count: count(each) ?? 0, chest: each.chest }));
 // The chances that a made item comes out upgraded already, or the level of
 // Rzemiosło it may from.
 export const upgradesText = (workshop) =>
@@ -558,7 +558,7 @@ export function mountProfessions(container, { params, navigate }) {
       testTools(character, 'herbs', t('Tryb testowy: zbieranie skończy się od razu, z tym samym wynikiem.')),
       placeCard(gathering.place, gathering.about),
       levelCard(profession, t('zbierania')),
-      gatherForm(character, gathering),
+      atChest(character, ['herb'], (mine) => gatherForm(mine, mine.professions.gathering)),
     );
   }
 
@@ -572,7 +572,7 @@ export function mountProfessions(container, { params, navigate }) {
       testTools(character, 'potions', t('Tryb testowy: warzenie skończy się od razu, z tym samym wynikiem.')),
       placeCard(brewing.place),
       levelCard(profession, t('warzenia')),
-      atChest(character, ['herb', 'pantry', 'part'], (mine) => brewForm(mine, mine.professions.brewing)),
+      atChest(character, ['herb', 'pantry', 'part', 'potion'], (mine) => brewForm(mine, mine.professions.brewing)),
     );
   }
 
@@ -615,8 +615,8 @@ export function mountProfessions(container, { params, navigate }) {
             placeCard(workshop.place),
             levelCard(profession, t('wyrobu')),
             atChest(character, ['part', 'resource'], (mine) => craftForm(mine, workshop)),
-            atChest(character, ['part'], (mine) => scrollForm(mine, workshop)),
-            workshop.steadyScroll && atChest(character, ['part'], (mine) => scrollForm(mine, workshop, 'steadyScroll')),
+            atChest(character, ['part', 'scroll'], (mine) => scrollForm(mine, mine.professions.workshop)),
+            workshop.steadyScroll && atChest(character, ['part', 'scroll'], (mine) => scrollForm(mine, mine.professions.workshop, 'steadyScroll')),
           ],
     );
   }
@@ -978,9 +978,9 @@ export function mountProfessions(container, { params, navigate }) {
         {
           art: picked.map((herb) => herbIcon(herb.id)),
           name: picked.map((herb) => herb.name).join(', '),
-          meta: slots > 1 ? t('wybrano {count} z {max}', { count: picked.length, max: slots }) : t('w plecaku: {count}', { count: formatNumber(picked[0].count) }),
+          meta: slots > 1 ? t('wybrano {count} z {max}', { count: picked.length, max: slots }) : keptText(picked[0]),
         },
-        known.map((herb) => ({ id: herb.id, art: herbIcon(herb.id), name: herb.name, meta: t('w plecaku: {count}', { count: formatNumber(herb.count) }), on: chosen.includes(herb.id) })),
+        known.map((herb) => ({ id: herb.id, art: herbIcon(herb.id), name: herb.name, meta: keptText(herb), on: chosen.includes(herb.id) })),
         gathering.herbs.filter((herb) => herb.hidden).map((herb) => ({ art: herbIcon(herb.id), level: herb.level, hint: herb.hint })),
         toggle,
       );
@@ -1049,7 +1049,7 @@ export function mountProfessions(container, { params, navigate }) {
       'section',
       { class: 'card gather-card', 'aria-labelledby': 'herbs-title' },
       h('h2', { class: 'section-title', id: 'herbs-title', text: t('Zioła') }),
-      stockStrip(t('W plecaku'), stockOf(known, (herb) => herbIcon(herb.id))),
+      stockStrip(bagTitle(known), stockOf(known, (herb) => herbIcon(herb.id))),
       who.element,
       list.element,
       slotsHint,
@@ -1099,9 +1099,10 @@ export function mountProfessions(container, { params, navigate }) {
     // whether its herbs are there for one potion.
     const ingredientsOf = (each) => each.ingredients ?? [];
     const herbsShort = (each) => each.herbs.some((herb) => herb.have < herb.need);
-    // In the bag, and what one potion lacks: its herbs, or its ingredient.
+    // How many there are, and what one potion lacks: its herbs, or its
+    // ingredient.
     const recipeMeta = (each) =>
-      `${t('w plecaku: {count}', { count: formatNumber(each.count) })}${each.most === 0 ? ` · ${herbsShort(each) ? t('brak ziół') : t('brak składnika')}` : ''}`;
+      `${keptText(each)}${each.most === 0 ? ` · ${herbsShort(each) ? t('brak ziół') : t('brak składnika')}` : ''}`;
     // What one potion takes and how many the character has, where it keeps
     // them, as in the Kuchnia: the fish and the crops in the Spiżarnia, the
     // herbs and the parts in the bag.
@@ -1150,7 +1151,7 @@ export function mountProfessions(container, { params, navigate }) {
               art: potionIcon(recipe.id),
               name: recipe.name,
               lines: [
-                t('W plecaku: {count}.', { count: formatNumber(recipe.count) }),
+                t('Masz: {count}.', { count: haveText(recipe.count, recipe.chest) }),
                 recipe.description,
                 t('Na jedną miksturę: {herbs}.', { herbs: [...recipe.herbs, ...ingredientsOf(recipe)].map(held).join(', ') }),
               ],
@@ -1295,6 +1296,7 @@ export function mountProfessions(container, { params, navigate }) {
     const rest = h('div', { class: 'stack' });
     const rarityRow = h('div', { class: 'workshop-rarities', role: 'group', 'aria-label': t('Rzadkość') });
     const levelBox = h('div', { class: 'stack' });
+    const needs = h('p', { class: 'herb-estimate' });
     const picker = h('div', { class: 'stack' });
 
     const remember = () => {
@@ -1405,6 +1407,18 @@ export function mountProfessions(container, { params, navigate }) {
       const { least, most } = pattern.levels;
       itemLevel = topLevel() ? most : Math.min(most, Math.max(least, itemLevel));
       fill(levelBox, least < most ? levelChoice(least, most) : []);
+      // What one item takes and how much of it there is, as in Jubilerstwo (a
+      // player, 25.12.2026: „w rzemiośle nie widać stanów magazynowych
+      // składników”).
+      const cost = costOf();
+      needs.textContent = t('Na sztukę: {goods}.', {
+        goods: [
+          { need: formatNumber(cost.parts), name: rarity.part.name, have: partCount(rarity.part.id), chest: ownPart(rarity.part.id)?.chest },
+          ...cost.resources.map((resource) => ({ need: formatNumber(need(resource)), name: resource.name, have: character.resources[resource.id] ?? 0, chest: inChest('resource', resource.id) })),
+        ]
+          .map(heldBoth)
+          .join(', '),
+      });
       const plan = affordable();
       if (plan.most === 0) {
         fill(picker, shortage(plan));
@@ -1551,9 +1565,13 @@ export function mountProfessions(container, { params, navigate }) {
       'section',
       { class: 'card gather-card', 'aria-labelledby': 'patterns-title', 'data-guide': 'workshop-patterns' },
       h('h2', { class: 'section-title', id: 'patterns-title', text: t('Wzory') }),
+      stockStrip(t('Twoje części i zasoby'), [
+        ...stockOf(rarities.map((each) => ownPart(each.part.id) ?? { ...each.part, count: 0 }), (part) => materialIcon(part.id, 24)),
+        ...(state.content.resources ?? []).map(({ id, name }) => ({ id, art: resourceArt(id, 24), name, count: character.resources[id] ?? 0, chest: inChest('resource', id) })),
+      ]),
       who.element,
       steps,
-      fill(rest, h('h3', { class: 'workshop-subtitle', text: t('Rzadkość') }), rarityRow, hiddenRarities(workshop.rarities, 'crafting'), levelBox, picker),
+      fill(rest, h('h3', { class: 'workshop-subtitle', text: t('Rzadkość') }), rarityRow, hiddenRarities(workshop.rarities, 'crafting'), needs, levelBox, picker),
     );
   }
 
@@ -1915,7 +1933,7 @@ export function mountProfessions(container, { params, navigate }) {
     const head = [
       h('h2', { class: 'section-title forge-scroll-title', id: titleId }, scrollArt(scroll.id, 32), scroll.name),
       h('p', { class: 'muted', text: scroll.description }),
-      h('p', { class: 'herb-estimate', text: t('Masz: {count}.', { count: countOf(scroll.owned, 'zwój', 'zwoje', 'zwojów') }) }),
+      h('p', { class: 'herb-estimate', text: t('Masz: {count}.', { count: scroll.chest ? haveText(scroll.owned, scroll.chest) : countOf(scroll.owned, 'zwój', 'zwoje', 'zwojów') }) }),
     ];
     const card = (...children) => h('section', { class: 'card gather-card', 'aria-labelledby': titleId }, head, children);
     if (scroll.hidden) return card(h('p', { class: 'system-hint', text: scroll.hint }));
@@ -1924,7 +1942,7 @@ export function mountProfessions(container, { params, navigate }) {
     const needs = t('Jeden zwój to {count} × {part} i {time}.', { count: formatNumber(scroll.parts), part: scroll.part.name, time: formatMinutes(workMinutes(1, scroll.minutes)) });
     if (most === 0) {
       return card(
-        h('p', { class: 'herb-room herb-room--full', text: t('{needs} Masz: {count} × {part}.', { needs, count: formatNumber(have), part: scroll.part.name }) }),
+        h('p', { class: 'herb-room herb-room--full', text: inLine(needs, t('Masz: {count}.', { count: haveText(have, chest) })) }),
         h('a', { class: 'button button--world', href: TABLE, text: t('Do Stołu rozbiórki') }),
       );
     }
@@ -1958,7 +1976,7 @@ export function mountProfessions(container, { params, navigate }) {
       const each = formatMinutes(workMinutes(1, scroll.minutes));
       const time = count === 1 ? t('Czas jednego zwoju: {time}', { time: each }) : t('Czas: {time}, po {each} na zwój', { time: formatMinutes(workMinutes(count, scroll.minutes)), each });
       estimate.textContent = inLine(
-        t('{time}. Zużyjesz: {used}.', { time, used: `${formatNumber(scroll.parts * count)} × ${scroll.part.name}` }),
+        t('{time}. Zużyjesz: {used}.', { time, used: heldBoth({ need: formatNumber(scroll.parts * count), name: scroll.part.name, have, chest }) }),
         chestUse([{ name: scroll.part.name, count: scroll.parts * count, have, chest }]),
       );
     }
@@ -1999,7 +2017,7 @@ export function mountProfessions(container, { params, navigate }) {
       testTools(character, 'minerals', t('Tryb testowy: kopanie skończy się od razu, z tym samym wynikiem.')),
       placeCard(mining.place, mining.about),
       levelCard(profession, t('kopania')),
-      mineForm(character, mining),
+      atChest(character, ['mineral'], (mine) => mineForm(mine, mine.professions.mining)),
     );
   }
 
@@ -2063,7 +2081,7 @@ export function mountProfessions(container, { params, navigate }) {
       'section',
       { class: 'card gather-card', 'aria-labelledby': 'mine-title', 'data-guide': 'mining-form' },
       h('h2', { class: 'section-title', id: 'mine-title', text: t('Kopanie') }),
-      stockStrip(t('W plecaku'), stockOf(known, (mineral) => mineralIcon(mineral.id))),
+      stockStrip(bagTitle(known), stockOf(known, (mineral) => mineralIcon(mineral.id))),
       who.element,
       picker.element,
       h('p', { class: 'duration-title', text: t('Spodziewany urobek') }),
@@ -2104,7 +2122,7 @@ export function mountProfessions(container, { params, navigate }) {
       testTools(character, 'fish', t('Tryb testowy: połów skończy się od razu, z tym samym wynikiem.')),
       placeCard(fishing.place, fishing.about),
       levelCard(profession, t('łowienia')),
-      fishForm(character, fishing),
+      atChest(character, ['pantry'], (mine) => fishForm(mine, mine.professions.fishing)),
     );
   }
 
@@ -2158,9 +2176,9 @@ export function mountProfessions(container, { params, navigate }) {
         {
           art: picked.map((fish) => fishIcon(fish.id)),
           name: picked.map((fish) => fish.name).join(', '),
-          meta: slots > 1 ? t('wybrano {count} z {max}', { count: picked.length, max: slots }) : t('w Spiżarni: {count}', { count: formatNumber(picked[0].count) }),
+          meta: slots > 1 ? t('wybrano {count} z {max}', { count: picked.length, max: slots }) : keptText(picked[0]),
         },
-        known.map((fish) => ({ id: fish.id, art: fishIcon(fish.id), name: fish.name, meta: t('w Spiżarni: {count}', { count: formatNumber(fish.count) }), on: chosen.includes(fish.id) })),
+        known.map((fish) => ({ id: fish.id, art: fishIcon(fish.id), name: fish.name, meta: keptText(fish), on: chosen.includes(fish.id) })),
         fishing.fish.filter((fish) => fish.hidden).map((fish) => ({ art: fishIcon(fish.id), level: fish.level, hint: fish.hint })),
         toggle,
       );
@@ -2198,7 +2216,7 @@ export function mountProfessions(container, { params, navigate }) {
       'section',
       { class: 'card gather-card', 'aria-labelledby': 'fish-title' },
       h('h2', { class: 'section-title', id: 'fish-title', text: t('Ryby') }),
-      stockStrip(t('W Spiżarni'), stockOf(known, (fish) => fishIcon(fish.id))),
+      stockStrip(pantryTitle(known), stockOf(known, (fish) => fishIcon(fish.id))),
       who.element,
       list.element,
       slotsHint,
@@ -2232,7 +2250,7 @@ export function mountProfessions(container, { params, navigate }) {
       testTools(character, 'crops', t('Tryb testowy: uprawa skończy się od razu, z tym samym wynikiem.')),
       placeCard(farming.place, farming.about),
       levelCard(profession, t('uprawy')),
-      farmForm(character, farming),
+      atChest(character, ['pantry'], (mine) => farmForm(mine, mine.professions.farming)),
     );
   }
 
@@ -2283,7 +2301,7 @@ export function mountProfessions(container, { params, navigate }) {
       'section',
       { class: 'card farm-card', 'aria-labelledby': 'farm-title' },
       h('h2', { class: 'section-title', id: 'farm-title', text: field.title }),
-      stockStrip(t('W Spiżarni'), stockOf(farming.crops.filter((crop) => !crop.hidden), (crop) => cropIcon(crop.id))),
+      stockStrip(pantryTitle(farming.crops), stockOf(farming.crops.filter((crop) => !crop.hidden), (crop) => cropIcon(crop.id))),
       who.element,
       field.elements,
       picker.element,
@@ -2389,7 +2407,7 @@ export function mountProfessions(container, { params, navigate }) {
         : ingredient.group === 'herb'
           ? t('{count} × {name} (w plecaku {have})', { count: ingredient.need, name: ingredient.name, have: formatNumber(ingredient.have) })
           : t('{count} × {name} (w Spiżarni {have})', { count: ingredient.need, name: ingredient.name, have: formatNumber(ingredient.have) });
-    const recipeMeta = (each) => `${t('w Spiżarni: {count}', { count: formatNumber(each.count) })}${each.most === 0 ? ` · ${t('brak składników')}` : ''}`;
+    const recipeMeta = (each) => `${keptText(each)}${each.most === 0 ? ` · ${t('brak składników')}` : ''}`;
     // The professions that bring what is missing.
     const SOURCES = { fish: ['fishing', 'Do Rybołówstwa'], crop: ['farming', 'Do Rolnictwa'], herb: ['herbalism', 'Do Zielarstwa'] };
 
@@ -2412,7 +2430,7 @@ export function mountProfessions(container, { params, navigate }) {
               art: dishIcon(recipe.id),
               name: recipe.name,
               lines: [
-                t('W Spiżarni: {count}.', { count: formatNumber(recipe.count) }),
+                t('Masz: {count}.', { count: haveText(recipe.count, recipe.chest) }),
                 recipe.description,
                 t('Posiłek: {bonus} przez {time} wypraw.', { bonus: recipe.bonus, time: formatMinutes(cooking.mealMinutes) }),
                 t('Na jedną potrawę: {ingredients}.', { ingredients: recipe.ingredients.map(held).join(', ') }),
@@ -2853,6 +2871,7 @@ export function mountProfessions(container, { params, navigate }) {
       'section',
       { class: 'card gather-card', 'aria-labelledby': 'jewels-title', 'data-guide': 'jewel-patterns' },
       h('h2', { class: 'section-title', id: 'jewels-title', text: t('Wzory') }),
+      stockStrip(t('Twoje kamienie i kruszce'), stockOf(suppliesOf([rarities.map((each) => each.gem), rarities.map((each) => each.ore)]), (mineral) => mineralIcon(mineral.id), (mineral) => mineral.have)),
       who.element,
       steps,
       fill(rest, h('h3', { class: 'workshop-subtitle', text: t('Kamień') }), rarityRow, hiddenRarities(jewelcrafting.rarities, 'jewelcrafting'), jewelcrafting.moved && h('p', { class: 'muted', text: jewelcrafting.moved }), levelBox, needs, picker),

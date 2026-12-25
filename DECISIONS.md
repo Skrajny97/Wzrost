@@ -22785,3 +22785,12 @@ Dokończenie przyspieszenia z 24.12 („serio się gra zacina”). Policzyłem, 
 3. **Oblężenie** czekało 7 razy, teraz 4, a przy trwającym oblężeniu obie strony czytają się naraz. **Skrzynia Konta** czekała 5 razy, teraz 4.
 4. **Pozostałe odczyty** czekają najwyżej 5 razy, a większość 1–3 razy.
 5. **Testy:** `test/questions-at-once.test.js` pilnuje tych liczb i tego, że odpowiedzi są takie same.
+
+## Profesje pokazują też to, co leży w Skrzyni Konta (25.12.2026, od 0.8.79)
+
+Moderator na czacie: „jak np zioła się zbiera to pokazuje tylko stan na postaci a od zmiany większość trzyma się w skrzyni konta raczej i nie wiadomo co zbierać a co jest jeszcze. Tak samo z potkami itd” i „w rzemiośle nie widać stanów magazynowych składników (tak jak to jest w jubilerstwie) przy tworzeniu przedmiotów”.
+
+1. **Zioła, kamienie, ryby, plony, mikstury, potrawy i zwoje** liczą się przy pracy razem z tym, co leży w Skrzyni Konta: „masz 254, w tym 250 ze Skrzyni Konta”, a na kafelku w kolejce w dwóch wierszach. Tak jest w oknach Profesji i w „Nowym zleceniu” kolejki (`atHand` w `src/client/chest-goods.js`). To tylko licznik: nic się samo nie przenosi.
+2. **Pasek zapasów** nad formularzem ma wtedy tytuł „W plecaku i Skrzyni Konta” albo „W Spiżarni i Skrzyni Konta”.
+3. **Rzemiosło** dostało taki pasek („Twoje części i zasoby”) i zdanie „Na sztukę: 29 × Ścinki (masz 160…)”, jak w Jubilerstwie, które ma teraz pasek „Twoje kamienie i kruszce”. Przy zwojach widać, ile masz części.
+4. **Testy:** `test/chest-at-hand-page.test.js`, `test/work-queue-page.test.js`.

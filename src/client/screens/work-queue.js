@@ -9,9 +9,9 @@
 
 import { classSprite, goldArt, itemSprite, navArt, scrollArt, squareArt, timePointsArt } from '../art.js';
 import { droppedCardsSection } from '../cards.js';
-import { atHand, inChest, withChest } from '../chest-goods.js';
+import { atHand, chestTold, inChest, withChest } from '../chest-goods.js';
 import { jewelOresAt, patternCost } from '../craft-cost.js';
-import { stockStrip, tierLine } from '../craft-tiles.js';
+import { pantryTitle, stockStrip, tierLine } from '../craft-tiles.js';
 import { fill, growBar, h, icon, setTimer } from '../dom.js';
 import { farmExpected, farmField } from '../farm-field.js';
 import { countOf, formatCountdown, formatDecimal, formatMinutes, formatNumber, timeFormat } from '../format.js';
@@ -46,6 +46,8 @@ import {
   goodChips,
   herbIcon,
   jewelIcon,
+  keptLines,
+  keptText,
   lackCells,
   loadChoice,
   mineralIcon,
@@ -132,7 +134,7 @@ export function mountWorkQueue(container, { params, navigate }) {
   // A tile to pick, a link to the next step: its picture, name and a few
   // words under it.
   const pick = ({ art, name: label, small, off = false, href, good = false }) =>
-    h(href ? 'a' : 'span', { class: `wq-pick${off ? ' wq-pick--off' : ''}`, href }, art, h('strong', { text: label }), small && h('small', { class: good ? 'wq-good' : null, text: small }));
+    h(href ? 'a' : 'span', { class: `wq-pick${off ? ' wq-pick--off' : ''}`, href }, art, h('strong', { text: label }), [small].flat().filter(Boolean).map((text) => h('small', { class: good ? 'wq-good' : null, text })));
   // What the System still hides, as one tile: how many, and from which level
   // the next one shows; a tap tells each one's level, with its shadow.
   const hiddenPick = (hidden, art, wide = false) => {
@@ -513,7 +515,7 @@ export function mountWorkQueue(container, { params, navigate }) {
 
   const RECIPES = {
     alchemy: {
-      kinds: ['herb', 'pantry', 'part'],
+      kinds: ['herb', 'pantry', 'part', 'potion'],
       path: '/api/professions/brew',
       question: 'Jaka mikstura?',
       choice: BREW_CHOICE,
@@ -524,7 +526,6 @@ export function mountWorkQueue(container, { params, navigate }) {
       about: (recipe) => [recipe.description],
       title: 'Liczba mikstur',
       count: (n) => countOf(n, 'mikstura', 'mikstury', 'mikstur'),
-      stock: (n) => t('w plecaku: {count}', { count: n }),
       notes: () => [t('Każda uwarzona mikstura ma {chance}% szans na jedną dodatkową.', { chance: formatDecimal(Math.round(character().professions.brewing.bonusChance * 1000) / 10) })],
     },
     cooking: {
@@ -539,7 +540,6 @@ export function mountWorkQueue(container, { params, navigate }) {
       about: (recipe) => [recipe.description, t('Posiłek: {bonus} przez {time} wypraw.', { bonus: recipe.bonus, time: formatMinutes(character().professions.cooking.mealMinutes) })],
       title: 'Liczba potraw',
       count: (n) => countOf(n, 'potrawa', 'potrawy', 'potraw'),
-      stock: (n) => t('w Spiżarni: {count}', { count: n }),
       notes: () => [character().professions.cooking.mastery, t('Potrawy trafią do Spiżarni.')],
     },
   };
@@ -575,7 +575,7 @@ export function mountWorkQueue(container, { params, navigate }) {
         'span',
         { class: 'wq-recipe-text' },
         h('span', { class: 'wq-recipe-head' }, h('strong', { text: recipe.name }), h('small', { text: t('poz. {level}', { level: count(recipe.level) }) })),
-        h('small', { text: `${capital(kind.stock(count(recipe.count ?? 0)))} · ${recipe.most > 0 ? t('starczy na {count}', { count: count(recipe.most) }) : t('brak składników')}` }),
+        h('small', { text: `${capital(keptText(recipe))} · ${recipe.most > 0 ? t('starczy na {count}', { count: count(recipe.most) }) : t('brak składników')}` }),
         goodChips(kind.takes(recipe)),
       ),
     );
@@ -593,7 +593,7 @@ export function mountWorkQueue(container, { params, navigate }) {
         const each = kind.each();
         const about = [
           h('p', { class: 'wq-about', text: kind.about(recipe).filter(Boolean).join(' ') }),
-          h('p', { class: 'wq-owned', text: `${capital(kind.stock(count(recipe.count ?? 0)))} · ${t('poz. {level}', { level: count(recipe.level) })}` }),
+          h('p', { class: 'wq-owned', text: `${capital(keptText(recipe))} · ${t('poz. {level}', { level: count(recipe.level) })}` }),
         ];
         if (recipe.most === 0) return longCard(kind.icon(id), about, lacking(takes));
         const most = mostInQueue(recipe.most, each);
@@ -627,12 +627,12 @@ export function mountWorkQueue(container, { params, navigate }) {
       key: 'herbs',
       slot: 'herbs',
       icon: herbIcon,
-      view: () => character().professions.gathering,
+      view: (mine) => mine.professions.gathering,
       list: (view) => view.herbs,
       many: (n) => countOf(n, 'zioło', 'zioła', 'ziół'),
       time: 'Czas zbierania',
       brings: 'Spodziewany zbiór',
-      stock: (n) => t('masz {count}', { count: n }),
+      kept: 'herb',
     },
     fishing: {
       path: '/api/professions/fish',
@@ -641,12 +641,12 @@ export function mountWorkQueue(container, { params, navigate }) {
       key: 'fish',
       slot: 'fish',
       icon: fishIcon,
-      view: () => character().professions.fishing,
+      view: (mine) => mine.professions.fishing,
       list: (view) => view.fish,
       many: (n) => countOf(n, 'rodzaj ryb', 'rodzaje ryb', 'rodzajów ryb'),
       time: 'Czas połowu',
       brings: 'Spodziewany połów',
-      stock: (n) => t('w Spiżarni: {count}', { count: n }),
+      kept: 'pantry',
     },
   };
   const range = (middle, spread) => {
@@ -655,7 +655,7 @@ export function mountWorkQueue(container, { params, navigate }) {
     return low === high ? count(low) : `${count(low)}–${count(high)}`;
   };
   function chosenOf(kind) {
-    const view = kind.view();
+    const view = kind.view(atHand(character()));
     const known = kind.list(view).filter((one) => !one.hidden);
     const choice = loadChoice(kind.choice);
     const chosen = (choice[kind.key] ?? []).filter((id) => known.some((one) => one.id === id)).slice(0, view.slots);
@@ -664,6 +664,7 @@ export function mountWorkQueue(container, { params, navigate }) {
 
   function showGathered(kind) {
     const { view, known, choice, chosen: before } = chosenOf(kind);
+    let all = known;
     let chosen = before;
     // The level that lets one more kind be gathered at once.
     const more = view.slotLevels?.find((slot) => slot[kind.slot] > view.slots);
@@ -674,7 +675,7 @@ export function mountWorkQueue(container, { params, navigate }) {
     const show = () => {
       fill(
         grid,
-        [...known].reverse().map((one) => {
+        [...all].reverse().map((one) => {
           const on = chosen.includes(one.id);
           return h(
             'button',
@@ -701,7 +702,7 @@ export function mountWorkQueue(container, { params, navigate }) {
             },
             kind.icon(one.id),
             h('strong', { text: one.name }),
-            h('small', { text: kind.stock(count(one.count)) }),
+            keptLines(one).map((text) => h('small', { text })),
           );
         }),
         hiddenPick(kind.list(view).filter((one) => one.hidden), kind.icon),
@@ -710,11 +711,16 @@ export function mountWorkQueue(container, { params, navigate }) {
     };
     show();
     step(t(kind.question), queueHash(number, NEW), grid, view.slots > 1 ? nextBar(note, next) : note, levelFoot());
+    chestTold([kind.kept], () => {
+      all = chosenOf(kind).known;
+      show();
+    });
   }
 
   // The last step of a work by time: a slider of the times the queue still
-  // has room for, what it should bring, and the button.
-  function timeStep({ back, art, allowed: every, choice, key, title, facts, notes = [], foot = null, send }) {
+  // has room for, what it should bring (again once the Skrzynia Konta's goods
+  // of the kind `kept` are told), and the button.
+  function timeStep({ back, art, allowed: every, choice, key, title, facts, kept = null, notes = [], foot = null, send }) {
     const allowed = allowedMinutes(every);
     const usual = allowed.indexOf(choice.minutes) === -1 ? Math.max(0, allowed.indexOf(60)) : allowed.indexOf(choice.minutes);
     if (allowed.length === 0) return step(t('Jak długo?'), back, orderCard(art, tooLong()), foot);
@@ -731,6 +737,7 @@ export function mountWorkQueue(container, { params, navigate }) {
       () => {},
     );
     picker.start();
+    if (kept) chestTold([kept], () => fill(below, facts(minutes), timeRow(minutes)));
     const button = addButton();
     button.addEventListener('click', () =>
       withButton(button, () => {
@@ -741,16 +748,20 @@ export function mountWorkQueue(container, { params, navigate }) {
     return step(t('Jak długo?'), back, orderCard(art, picker.element, shortQueue(allowed.length, every.length), below, goBar(button), notes.filter(Boolean).map(small)), foot);
   }
   function showGatheredTime(kind) {
-    const { view, known, choice, chosen } = chosenOf(kind);
-    const picked = chosen.map((id) => known.find((one) => one.id === id));
+    const { view, choice, chosen } = chosenOf(kind);
+    const picked = () => {
+      const { known } = chosenOf(kind);
+      return chosen.map((id) => known.find((one) => one.id === id));
+    };
     return timeStep({
       back: jobHash(),
-      art: kind.icon(picked[0].id),
+      art: kind.icon(chosen[0]),
       allowed: view.minutes,
       choice,
       key: kind.choice,
       title: kind.time,
-      facts: (minutes) => goodCells(t(kind.brings), picked.map((one) => ({ art: kind.icon(one.id), name: one.name, value: h('b', { text: range((one.perHour * minutes) / 60, view.spread) }), notes: [kind.stock(count(one.count))] }))),
+      facts: (minutes) => goodCells(t(kind.brings), picked().map((one) => ({ art: kind.icon(one.id), name: one.name, value: h('b', { text: range((one.perHour * minutes) / 60, view.spread) }), notes: keptLines(one) }))),
+      kept: kind.kept,
       notes: [view.mastery],
       send: (minutes) => add(kind.path, { [kind.key]: chosen, minutes }),
     });
@@ -760,7 +771,7 @@ export function mountWorkQueue(container, { params, navigate }) {
 
   function showMining() {
     const { mining } = character().professions;
-    const known = mining.minerals.filter((mineral) => !mineral.hidden);
+    const known = () => atHand(character()).professions.mining.minerals.filter((mineral) => !mineral.hidden);
     return timeStep({
       back: queueHash(number, NEW),
       art: null,
@@ -771,13 +782,14 @@ export function mountWorkQueue(container, { params, navigate }) {
       facts: (minutes) => [
         goodCells(
           t('Spodziewany urobek'),
-          known.map((mineral) => {
+          known().map((mineral) => {
             const expected = (mineral.perHour * minutes) / 60;
-            return { art: mineralIcon(mineral.id), name: mineral.name, value: h('b', { text: expected < 1 ? t('szansa ok. {chance}', { chance: percentText(expected) }) : range(expected, mining.spread) }), notes: [t('masz {count}', { count: count(mineral.count) })] };
+            return { art: mineralIcon(mineral.id), name: mineral.name, value: h('b', { text: expected < 1 ? t('szansa ok. {chance}', { chance: percentText(expected) }) : range(expected, mining.spread) }), notes: keptLines(mineral) };
           }),
         ),
         h('p', { class: 'wq-about' }, goldArt(20), ` ${t('Żyły złota: średnio {gold} złota.', { gold: count(Math.round((mining.goldPerHour * minutes) / 60)) })}`),
       ],
+      kept: 'mineral',
       notes: [mining.mastery, mining.moved],
       foot: [hiddenPick(mining.minerals.filter((mineral) => mineral.hidden), mineralIcon, true), levelFoot()],
       send: (minutes) => add('/api/professions/mine', { minutes }),
@@ -794,10 +806,14 @@ export function mountWorkQueue(container, { params, navigate }) {
       next.hidden = field.sown() === 0;
     };
     const field = farmField(farming, choice, { onSow: show });
+    const cropsKept = () => {
+      const crops = atHand(character()).professions.farming.crops.filter((crop) => !crop.hidden);
+      return stockStrip(pantryTitle(crops), crops.map((crop) => ({ art: cropIcon(crop.id), name: crop.name, count: crop.count ?? 0, chest: crop.chest })));
+    };
     // The field as shown is what the next step sows, touched or not.
     saveChoice(FARM_CHOICE, { ...choice, plots: field.plots() });
     show();
-    step(t('Co posiać?'), queueHash(number, NEW), h('section', { class: 'card farm-card' }, h('h2', { class: 'section-title', text: field.title }), stockStrip(t('W Spiżarni'), farming.crops.filter((crop) => !crop.hidden).map((crop) => ({ art: cropIcon(crop.id), name: crop.name, count: crop.count ?? 0 }))), field.elements), nextBar(next), levelFoot());
+    step(t('Co posiać?'), queueHash(number, NEW), h('section', { class: 'card farm-card' }, h('h2', { class: 'section-title', text: field.title }), withChest(['pantry'], cropsKept), field.elements), nextBar(next), levelFoot());
   }
   function showFieldTime() {
     const { farming } = character().professions;
@@ -856,7 +872,12 @@ export function mountWorkQueue(container, { params, navigate }) {
       .map(([slug, id]) => [slug, workshop[id]])
       .filter(([, scroll]) => scroll);
     showSlots(workshop.slots, patterns, patternIcon, [
-      ...scrolls.map(([slug, scroll]) => pick({ art: scrollArt(scroll.id, 48), name: scroll.name, small: scroll.hidden ? t('od {level}. poz.', { level: scroll.level }) : t('masz {count}', { count: count(scroll.owned) }), off: scroll.hidden, href: scroll.hidden ? null : jobHash(slug) })),
+      ...scrolls.map(([slug, { id }]) =>
+        withChest(['scroll'], () => {
+          const scroll = scrollKept(id);
+          return pick({ art: scrollArt(id, 48), name: scroll.name, small: scroll.hidden ? t('od {level}. poz.', { level: scroll.level }) : keptLines({ count: scroll.owned, chest: scroll.chest }), off: scroll.hidden, href: scroll.hidden ? null : jobHash(slug) });
+        }),
+      ),
       classes.length > 1 && pick({ art: classSprite(classId) ?? icon(CLASS_ICONS[classId] ?? 'unknown', { size: 30 }), name: className(classId, classes), small: t('zmień klasę'), href: jobHash('klasa') }),
     ]);
   }
@@ -1035,16 +1056,18 @@ export function mountWorkQueue(container, { params, navigate }) {
   const planOf = (goods) => ({ goods, most: Math.min(...goods.map((one) => Math.floor(one.have / one.need))) });
   const storedNote = (toBag, toStorage) => (character().professions.storage?.toBag ? toBag : toStorage);
 
+  // A scroll of the Warsztat with those in the Skrzynia Konta.
+  const scrollKept = (id) => Object.values(SCROLLS).map((which) => atHand(character()).professions.workshop[which]).find((scroll) => scroll?.id === id);
   function showScroll(which) {
     const scroll = character().professions.workshop[which];
     if (!scroll || scroll.hidden) return location.replace(jobHash());
-    return step(scroll.name, jobHash(), withChest(['part'], () => scrollCard(which, scroll)));
+    return step(scroll.name, jobHash(), withChest(['part', 'scroll'], () => scrollCard(which, scrollKept(scroll.id))));
   }
   function scrollCard(which, scroll) {
     const { count: have = 0, chest = 0 } = atHand(character()).crafting.parts.find((part) => part.id === scroll.part.id) ?? {};
     const { most, goods } = planOf([{ id: scroll.part.id, group: 'part', name: scroll.part.name, need: scroll.parts, have, chest }]);
     const fits = most > 0 ? mostInQueue(most, scroll.minutes) : 0;
-    const about = [h('p', { class: 'wq-about', text: scroll.description }), h('p', { class: 'wq-owned', text: capital(t('masz {count}', { count: count(scroll.owned) })) })];
+    const about = [h('p', { class: 'wq-about', text: scroll.description }), h('p', { class: 'wq-owned', text: capital(keptText({ count: scroll.owned, chest: scroll.chest })) })];
     if (fits < 1) return longCard(scrollArt(scroll.id, 48), about, most === 0 ? lacking(goods) : tooLong());
     let amount = 1;
     const facts = h('div', { class: 'wq-facts' });

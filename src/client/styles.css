@@ -51566,6 +51566,7 @@ a.wq-order:active {
   font-family: var(--font-system);
   font-size: 12px;
   line-height: 1.2;
+  text-wrap: balance;
 }
 .wq-pick small.wq-good {
   color: var(--leaf);

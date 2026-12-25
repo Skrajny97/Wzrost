@@ -11,6 +11,7 @@
 // colour and told of under the icons; those the System still hides are
 // shadows with a lock, and a tap on one says at which level it shows.
 
+import { haveText } from './chest-goods.js';
 import { fill, h, icon } from './dom.js';
 import { formatNumber } from './format.js';
 import { glideIntoSight } from './fx-kit.js';
@@ -129,7 +130,8 @@ export function itemTiles(title, note, entries, hidden, panel, onPick) {
   return box;
 }
 
-// What the character has of each (`entries` [{ id, art, name, count }]),
+// What the character has of each (`entries` [{ id, art, name, count, chest }],
+// `chest`: how many of them lie in the Skrzynia Konta),
 // high on the form (the author, 18.12.2026: „niech w tych zbierackich i
 // gotowaniu rolnictwie itp. pokazuje ile czego jest w spiżarni czy
 // gdziekolwiek dość wysoko”): their pictures in a row, each with its count
@@ -146,7 +148,7 @@ export function stockStrip(title, entries) {
       entries.map((each) =>
         h(
           'li',
-          { class: each.count > 0 ? 'stock-item' : 'stock-item stock-item--none', title: each.name, 'aria-label': `${each.name}: ${formatNumber(each.count)}` },
+          { class: each.count > 0 ? 'stock-item' : 'stock-item stock-item--none', title: `${each.name}: ${haveText(each.count, each.chest)}`, 'aria-label': `${each.name}: ${haveText(each.count, each.chest)}` },
           h('span', { class: 'stock-art', 'aria-hidden': 'true' }, each.art),
           h('span', { class: 'stock-count', 'aria-hidden': 'true', text: formatNumber(each.count) }),
         ),
@@ -154,6 +156,12 @@ export function stockStrip(title, entries) {
     ),
   );
 }
+
+// Its title: where the goods are kept, with the Skrzynia Konta while some of
+// them lie there.
+const anyInChest = (entries) => entries.some((one) => one.chest > 0);
+export const bagTitle = (entries) => (anyInChest(entries) ? t('W plecaku i Skrzyni Konta') : t('W plecaku'));
+export const pantryTitle = (entries) => (anyInChest(entries) ? t('W Spiżarni i Skrzyni Konta') : t('W Spiżarni'));
 
 // The panel of the one picked: its picture in a frame, its name and under
 // it `lines`, each a line of what it is, and `short` in red, what it still
