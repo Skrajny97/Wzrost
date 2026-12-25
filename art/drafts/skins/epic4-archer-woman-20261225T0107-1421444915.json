@@ -1,0 +1,23 @@
+{
+  "id": "epic4-archer-woman",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Dragon Slayer, a human woman archer who has killed the greatest of dragons and wears it: a tall slender athletic woman about twenty-eight years old, light natural skin, her beautiful fierce human face turned to the viewer, large, bright and well drawn, eyes burning like embers under dark brows, red lips, an old thin scar across one cheek, very long black hair in one thick braid over the shoulder with a dark red shine, close-fitting armour of overlapping blood-red dragon scales with black iron edges shaped for a woman, a curved breastplate and a narrow waist, bright ember light glowing in the gaps between the scales, a belt of dragon teeth, the huge bone-white horned skull of a dragon with one burning eye is her shoulder guard, a great cloak made of the dragon's own crimson leathery wings stretched on long finger bones rises behind her with a pale bone claw high above each shoulder and hangs on both sides down to her shins, black gauntlets, slim scaled greaves and dark red boots, one lowered hand holds upright at her side a giant bow carved of two black ridged dragon horns with a thin straight string of glowing ember light, the other lowered hand holds a long arrow whose burning head of orange and yellow fire points to the ground, a palette of blood red, black horn, pale bone and glowing ember orange, strong highlights; stands calm and proud for the portrait, chest to the viewer in three-quarter view, both feet firmly on the ground, whole inside the image with empty space on every side, nothing cut off, tall heroic human proportions with a small head, the figure about four fifths of the image height, nothing floating around the figure, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-4/smoczy-B2-gra.png",
+      "usage": "the same dragon wing cloak with bone claws, the same dragon skull with a burning eye, scale armour with embers, horn bow, burning arrow, the same stance, size, layout, colours and pixel art style; but the person is a woman with a woman's face, a braid and a slender woman's body"
+    },
+    {
+      "path": "src/client/art/portraits/skin-gods-archer-female.png",
+      "usage": "only the woman's face, body proportions and light human skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08033536275227865
+  },
+  "images": 4
+}
