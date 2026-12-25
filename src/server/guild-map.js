@@ -14,8 +14,8 @@
 // its latest hour (fiveLeavesBy): then the copies of its people, of other
 // members and of companions are made, and how the trip ends is settled at
 // once and kept with them (setOut). Four hours later it is home and does
-// what its people chose (comeHome); until then nobody is told how it went,
-// only those who sit in it who went, and how they look (wayOf).
+// what its people chose (comeHome); until then nobody is told how it went, only
+// those who sit in it who went (wayOf).
 // Both are done by the scheduled job each minute (settleMaps) and before any
 // look or tap in the guild, in the order they happened, so a map is never
 // behind what its people see. Each step holds only while what it was worked
@@ -910,23 +910,29 @@ function deedText(map, place, deed) {
 // level, the look, and the vote.
 const peopleView = (five, row) => five.people.map((one) => ({ id: one.character_id, name: one.name, level: one.class_level, ...lookOf(one), vote: one.vote, own: one.character_id === row.id }));
 
-// Who goes in the character's own five on its way, for the scene of it
-// (scenes.js walkScene, as an exploration's activity in characters.js): the
-// others and the companions as they looked when they set out, and the place,
-// for the shadows of its creatures. The character itself leads, as the page has
-// it now. Looks alone, nothing that would tell how the trip ends. The copies of
-// a five that set out before there was this scene hold no mounts, auras, trails
-// or pets: the others walk, the companions go as on the character's exploration.
+// A companion of a five's copies as the page shows it: by its name, in its
+// form's look at the levels of the one it goes for.
+const mateView = ({ role, name, character, companion }) => ({ role, name, classId: companion.classId, appearance: companion.appearance, form: companionFormId(companion, character, content()) });
+
+// Everybody who went in the character's own five on its way, for the scene of
+// it (scenes.js walkScene, as an exploration's activity in characters.js), the
+// faces and the window of the five: those who sat down, the echoes and the
+// companions, each as it looked when it set out, but the character itself
+// (`own`) as it looks now, as it leads the scene. And the place, for the
+// shadows of its creatures. Names, levels and looks alone, nothing that would
+// tell how the trip ends. The copies of a five that set out before there was
+// this scene hold no mounts, auras, trails or pets: in it the others walk, the
+// companions go as on the character's exploration.
 function wayOf(state, five, row) {
-  const crew = JSON.parse(five.crew);
   const { areaId } = five.place >= DOOR ? doorOf(state.map, five.place) : placeOf(state.map, five.place);
-  return {
-    areaId,
-    walkers: crew
-      .filter((one) => one.role !== 'companion' && one.id !== row.id)
-      .map(({ classId, appearance, skin, evolution, outfit, form, mount = null, mountSkin = null, aura = null, trail = null, pets = [] }) => ({ classId, appearance, skin, evolution, outfit, form, mount, mountSkin, aura, trail, pets })),
-    companions: crew.filter((one) => one.role === 'companion').map(({ character, companion, rides }) => ({ classId: companion.classId, appearance: companion.appearance, form: companionFormId(companion, character, content()), rides })),
-  };
+  const crew = JSON.parse(five.crew).map((one) => {
+    if (one.role === 'companion') return { ...mateView(one), rides: one.rides };
+    const { role, id, name, classLevel: level } = one;
+    if (id === row.id) return { role, name, level, own: true, ...lookOf(row) };
+    const { classId, appearance, skin, evolution, outfit, form, mount = null, mountSkin = null, aura = null, trail = null, pets = [] } = one;
+    return { role, name, level, classId, appearance, skin, evolution, outfit, form, mount, mountSkin, aura, trail, pets };
+  });
+  return { areaId, crew };
 }
 
 function fiveView(state, five, row) {
@@ -1079,7 +1085,7 @@ export async function getFiveTrip(context) {
     level: trip.level,
     crew: crew.map(({ role, name, level, classLevel, character, companion, classId, appearance, skin, evolution, outfit, form }) =>
       role === 'companion'
-        ? { role, name, level: character.classLevel, classId: companion.classId, appearance: companion.appearance }
+        ? { ...mateView({ role, name, character, companion }), level: character.classLevel }
         : { role, name, level: classLevel ?? level, classId, appearance, skin, evolution, outfit, form },
     ),
     fights: trip.fights,

@@ -431,10 +431,11 @@ test('every sprite on the list has its file at its size, and every class has its
     assert.ok(SPRITES.portraits.ids.includes(id), `faces: no portrait ${id}`);
     assert.ok(face > 24 && face < SPRITES.portraits.width - 24, `faces: ${id} at ${face}`);
   }
-  // A round icon (the Labirynt's fighters) centres on the face's middle,
-  // which every portrait and every companion's bust has, in the upper half
-  // of the picture, away from its sides.
-  for (const kind of ['portraits', 'companions']) {
+  // A round icon (the Labirynt's fighters, a five on the guild's map)
+  // centres on the face's middle, which every portrait and every companion's
+  // bust and whole figure has, in the upper half of the picture, away from
+  // its sides.
+  for (const kind of ['portraits', 'companions', 'companion-portraits']) {
     const { width, height, ids, faceCentres } = SPRITES[kind];
     assert.deepEqual(Object.keys(faceCentres).sort(), [...ids].sort(), `${kind}: faceCentres`);
     for (const [id, [x, y]] of Object.entries(faceCentres)) assert.ok(x > 24 && x < width - 24 && y > 8 && y < height / 2, `faceCentres: ${kind} ${id} at ${x}, ${y}`);
