@@ -1,0 +1,23 @@
+{
+  "id": "epic7-cleric-bell2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Heart of the Bell, this design drawn as one clean finished picture, the whole bell and the whole man inside the image with empty space on every side: a tall broad-shouldered powerful man about forty-five years old with a noble handsome human face, bright, clear and well drawn, light natural skin, two clearly visible eyes of the same size and height with white, bright amber irises and a dark pupil and a tiny highlight, both looking the same way toward the viewer, straight dark eyebrows, short grey hair, a short trimmed grey beard; on his back hangs a huge ancient bell of shining golden bronze, two thick iron chains run straight down from its top over his shoulders, its rounded crown with one strong loop rises just above his head, its wide thick rim ends at his knees on both sides of him, bands of simple raised waves and leaves, a little green patina in the grooves, bright golden light pours out from inside the bell and shines on his legs; bronze plate armour with shoulder plates like two small bells, a deep dark blue tunic; both bare, well drawn hands rest one over the other on the end of a great mace that stands on the ground before him: the iron clapper of the bell, a thick rod with a heavy round ball at the bottom; he stands firm, weight on both legs, shoulders level; no crossed chains, no cross, no letters, no writing, no halo; standing in the middle of the image, the whole figure from the top of the head to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art, crisp clean dark outlines, legendary and majestic, tall heroic human proportions with a small head, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-7/bell-1.png",
+      "usage": "this design, stance, size, place, silhouette and colours, drawn as one clean finished picture"
+    },
+    {
+      "path": "src/client/art/portraits/demon-slayer-male.png",
+      "usage": "only how the human face is drawn: two clear eyes with white and dark pupils, dark eyebrows, a nose and a mouth, light skin lit from one side; not the clothes, not the hair, not the weapon"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0801952559153239
+  },
+  "images": 4
+}

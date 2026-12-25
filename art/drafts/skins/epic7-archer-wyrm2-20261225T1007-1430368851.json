@@ -1,0 +1,27 @@
+{
+  "id": "epic7-archer-wyrm2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Archer of the Wyrm, a hero whose bow is alive: a tall broad-shouldered powerful man about thirty-five years old with a noble handsome human face, bright, clear and well drawn, light natural skin, two clearly visible eyes of the same size and height with white, bright emerald green irises and a dark pupil and a tiny highlight, both looking the same way toward the viewer, straight dark eyebrows, long dark copper hair tied back, a short trimmed beard; his great bow is a living slender dragon with bright emerald scales: its long body stands upright beside him in one wide smooth curve taller than the man, its horned golden head with a glowing golden eye looks out from the top, its thin tail reaches the ground and curls round his boot, golden spines run along its back, bright green light glows between its scales, a taut straight golden bowstring runs from its neck to its tail; one bare hand is closed firmly round the dragon's body in the middle at the height of his belt, four fingers clearly drawn, his other hand rests easily on his belt; armour of large overlapping emerald scales with golden edges on the chest and the shoulders over black leather, a long heavy black cloak lined with shining golden scales; weight on both legs, shoulders level, relaxed and sure like a real archer at rest; no arrow, no wings on the man, no second dragon, no skull, no helmet; standing in the middle of the image, the whole figure from the top of the head to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art, crisp clean dark outlines, legendary and majestic, tall heroic human proportions with a small head, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-7/wyrm-1.png",
+      "usage": "this man, his dragon bow, his clothes and colours"
+    },
+    {
+      "path": "art/references/skins-epic/round-7/stance-1.png",
+      "usage": "only the stance: the tall bow upright at his side with its lower tip on the ground, the arm stretched to it, the hand closed round its grip; not the clothes, not the leaves"
+    },
+    {
+      "path": "src/client/art/portraits/demon-slayer-male.png",
+      "usage": "only how the human face is drawn: two clear eyes with white and dark pupils, dark eyebrows, a nose and a mouth, light skin lit from one side; not the clothes, not the hair, not the weapon"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08052653437190586
+  },
+  "images": 4
+}

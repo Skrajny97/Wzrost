@@ -1,0 +1,23 @@
+{
+  "id": "epic7-archer-autumn2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Lord of Autumn, this same man, stance, size, place, hands and bow, drawn richer and more majestic: a tall broad-shouldered powerful man about thirty years old with a noble handsome human face, bright, clear and well drawn, light natural skin, two clearly visible eyes of the same size and height with white, bright green irises and a dark pupil and a tiny highlight, both looking the same way toward the viewer, straight dark eyebrows, wavy copper red hair to the collar, clean-shaven; his huge cloak is made of living autumn leaves that lie over one another, every leaf a real maple or oak leaf with pointed lobes and a light vein, not a feather: blazing gold at the shoulders, orange in the middle, deep crimson at the hem, sunlight glows through them; a high collar of great golden maple leaves with clear pointed lobes stands round his neck like a crown; his close-fitting armour is dark oak bark with thin glowing golden lines of sap running through it, a big round clasp of glowing amber on the chest, red rowan berries at the belt; his bow is a thick living branch, golden light glows in its grain, great red maple leaves and berries grow at both tips; he stands relaxed and sure like a real archer at rest, weight on both legs, shoulders level: the bow stands upright beside him with its lower tip on the ground, one bare, well drawn hand is closed firmly round its grip in the middle at the height of his belt, the bowstring runs straight from tip to tip, his other hand rests easily on his belt; no arrow in his hands; no feathers, no fur, no antlers, no hood, no wings, no fire; standing in the middle of the image, the whole figure from the top of the head to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art, crisp clean dark outlines, legendary and majestic, tall heroic human proportions with a small head, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-7/autumn-1.png",
+      "usage": "this design, stance, size, place, silhouette and colours, drawn as one clean finished picture"
+    },
+    {
+      "path": "src/client/art/portraits/storm-archer-male.png",
+      "usage": "only how the human face is drawn: two clear eyes with white and dark pupils, dark eyebrows, a nose and a mouth, light skin lit from one side; not the clothes, not the hair, not the weapon"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08043410574065314
+  },
+  "images": 4
+}
