@@ -1,0 +1,92 @@
+[
+ {
+  "plik": "wojowniczka-A",
+  "klasa": "Wojownik",
+  "plec": "kobieta",
+  "nazwa": "Duch Gór",
+  "nazwaEn": "Mountain Spirit",
+  "opis": "Stoi spokojnie, wsparta na kamiennym młocie, na barkach ma ośnieżone szczyty, a z ramion spływa jej wodospad.",
+  "opisEn": "She stands calm, leaning on a stone hammer, with snowy peaks on her shoulders and a waterfall pouring down her back."
+ },
+ {
+  "plik": "wojowniczka-B",
+  "klasa": "Wojownik",
+  "plec": "kobieta",
+  "nazwa": "Duch Gór",
+  "nazwaEn": "Mountain Spirit",
+  "opis": "Ten sam strój, ale młot trzyma na ramieniu, a wodospad rozlewa się szeroko u jej stóp.",
+  "opisEn": "The same outfit, but the hammer rests on her shoulder and the waterfall spreads wide at her feet."
+ },
+ {
+  "plik": "magini-A",
+  "klasa": "Mag",
+  "plec": "kobieta",
+  "nazwa": "Gniew Niebios",
+  "nazwaEn": "Wrath of the Heavens",
+  "opis": "Korona z piorunów, rozwiane srebrne włosy i płaszcz z burzowej chmury, która kłębi się u jej stóp.",
+  "opisEn": "A crown of lightning, silver hair in the wind and a cloak of storm cloud that billows at her feet."
+ },
+ {
+  "plik": "magini-B",
+  "klasa": "Mag",
+  "plec": "kobieta",
+  "nazwa": "Gniew Niebios",
+  "nazwaEn": "Wrath of the Heavens",
+  "opis": "Wyższa korona z piorunów i prostsza szata, najbliżej przyjętego Maga.",
+  "opisEn": "A taller crown of lightning and a simpler robe, closest to the accepted Mage."
+ },
+ {
+  "plik": "smoczy-A",
+  "klasa": "Łucznik",
+  "plec": "mężczyzna",
+  "nazwa": "Łowca Smoków",
+  "nazwaEn": "Dragon Slayer",
+  "opis": "Spod smoczych łusek bije żar, na barku ma czaszkę smoka, zamiast płaszcza jego skrzydła, a łuk z rogów jest wysoki jak on sam.",
+  "opisEn": "Embers burn under the dragon scales, a dragon's skull sits on his shoulder, its wings are his cloak and the horn bow is as tall as he is."
+ },
+ {
+  "plik": "smoczy-B",
+  "klasa": "Łucznik",
+  "plec": "mężczyzna",
+  "nazwa": "Łowca Smoków",
+  "nazwaEn": "Dragon Slayer",
+  "opis": "Ten sam łowca, ale patrzy w drugą stronę: łuk trzyma w prawej dłoni, a czaszkę smoka ma na lewym barku.",
+  "opisEn": "The same hunter facing the other way: the bow is in his right hand and the dragon's skull on his left shoulder."
+ },
+ {
+  "plik": "aniol-A",
+  "klasa": "Kleryk",
+  "plec": "mężczyzna",
+  "nazwa": "Upadły Anioł",
+  "nazwaEn": "Fallen Angel",
+  "opis": "Czarne skrzydła dopalają się przy ziemi, za głową świeci pęknięta aureola, a przez szczelinę w zbroi bije światło.",
+  "opisEn": "Black wings burn away toward the ground, a broken halo shines behind his head and light pours through a crack in his armour."
+ },
+ {
+  "plik": "czas-A",
+  "klasa": "Kleryk",
+  "plec": "mężczyzna",
+  "nazwa": "Władca Czasu",
+  "nazwaEn": "Lord of Time",
+  "opis": "Za głową ma wielką tarczę zegara, na piersi świecącą klepsydrę, a brzeg jego płaszcza rozsypuje się w złoty piasek.",
+  "opisEn": "A great clock dial stands behind his head, an hourglass glows on his chest and the hem of his cloak crumbles into golden sand."
+ },
+ {
+  "plik": "ksiezyc-A",
+  "klasa": "Cień",
+  "plec": "mężczyzna",
+  "nazwa": "Krwawy Księżyc",
+  "nazwaEn": "Blood Moon",
+  "opis": "Krwawy półksiężyc za plecami, naramienniki jak ostrza i peleryna, której strzępy się żarzą.",
+  "opisEn": "A blood-red crescent behind his back, shoulder guards like blades and a cloak whose torn ends glow."
+ },
+ {
+  "plik": "ksiezyc-B",
+  "klasa": "Cień",
+  "plec": "mężczyzna",
+  "nazwa": "Krwawy Księżyc",
+  "nazwaEn": "Blood Moon",
+  "opis": "Smuklejszy: długi płaszcz zabójcy, rozwiane białe włosy i krwawy półksiężyc za plecami.",
+  "opisEn": "Slimmer: a long assassin's coat, white hair in the wind and a blood-red crescent behind his back."
+ }
+]
