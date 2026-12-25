@@ -22400,6 +22400,17 @@ button.tale-seal-face {
   white-space: nowrap;
 }
 
+@media (max-width: 377px) {
+  .oak-line--short {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .oak-line--short > b {
+    font-size: 15px;
+  }
+}
+
 :root:not([data-layout='desktop']) .settlement-board-side > .oak-line {
   display: none;
 }
