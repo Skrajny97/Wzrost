@@ -1,0 +1,14 @@
+{
+  "id": "skin-epic-wrath-male-a-end2",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side: only the lower end of the long violet cloak hanging behind him: its long folds run straight down, deep violet, nearly black in the depths, a calm light on the ridges, and at the hem the cloth passes into a small storm cloud, the same as the cloud of his collar: a few big soft billows, lilac silver light on their tops, slate violet below, almost black beneath, crisp clean pixels and a dark outline all round. Solid, not transparent; no smoke, no curls, no brown, no loose specks, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic-wrath-a-end.png",
+  "mask": "art/inputs/walks/epic-wrath-a-end-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08020208785268995
+  },
+  "images": 1
+}

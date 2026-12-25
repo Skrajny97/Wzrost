@@ -1,0 +1,14 @@
+{
+  "id": "skin-epic-wrath-male-b-top2",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side: His hair: a full streaming mass of long silver-white hair coming from under the crown and blown straight back, thick and solid, parting into three or four tapering strands only in its last third; white light on the locks, slate blue shade between them, a dark outline; no thin threads, no wires. His collar: a storm cloud lying broad and mighty over the shoulder and the upper arm: a few big soft billows, lilac silver light on their tops, slate violet below, almost black beneath, crisp clean pixels, a dark outline; the neck and the jaw stay free; it is cloud, not fur. On the breast a branching bolt of lightning embroidered in fine gold, spreading from both sides of a small round violet clasp over the indigo violet silk. The near arm: the upper arm in a close sleeve of indigo violet silk with one thin silver band, the elbow clearly seen; only from the elbow down the sleeve opens into a wide bell that falls to a long point, a few curved folds, nearly black in the depths, a cool light on the ridges, a silver hem, a dark inside, the bare relaxed hand coming out of it; not a cape. The face, the crown, the belt and the legs stay as they are. No sparks, no halo, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic-wrath-b-top.png",
+  "mask": "art/inputs/walks/epic-wrath-b-top-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0800755902396308
+  },
+  "images": 1
+}

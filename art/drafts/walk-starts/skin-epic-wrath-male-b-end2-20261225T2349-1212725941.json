@@ -1,0 +1,14 @@
+{
+  "id": "skin-epic-wrath-male-b-end2",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side: only the end of the short train of his indigo violet robe, low over the ground: the cloth with its curved folds and silver hem passes into a small low storm cloud, the same as the cloud of his collar: a few big soft billows growing smaller to the left, lilac silver light on their tops, slate violet below, almost black beneath, crisp clean pixels and a dark outline all round. Solid, not transparent; no smoke, no curls, no brown, no loose specks, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic-wrath-b-end.png",
+  "mask": "art/inputs/walks/epic-wrath-b-end-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08007677780257332
+  },
+  "images": 1
+}
