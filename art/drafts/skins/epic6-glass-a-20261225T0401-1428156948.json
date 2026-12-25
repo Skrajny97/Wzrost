@@ -1,0 +1,19 @@
+{
+  "id": "epic6-glass-a",
+  "tool": "pixellab generate-image-v2",
+  "description": "a tall church window come alive as a man: a tall powerful man about thirty-five years old, a noble handsome human face, bright and clear and well drawn, light natural skin, two clearly visible eyes of the same size and height with white, brown irises and a dark pupil and a tiny highlight, both looking the same way toward the viewer, straight dark eyebrows, a straight nose, closed lips, clean-shaven, short wavy golden brown hair; his long robe and his long heavy cloak are together one tall stained glass window made of only about a dozen very large smooth panes, each pane one pure clean colour, ruby red, cobalt blue, golden amber and emerald green, all of them glowing from inside as if the sun shone through them, divided by thick black lead lines that run in long simple curves from the shoulders down to the ground; the high stiff collar of the cloak rises behind his head like the pointed arch of a gothic window, made of three large amber panes; no plate armour, no small pieces, no patterns on the panes; bare human hands, well drawn: the left hand held out at his side, open, with the palm up and a clear beam of warm light on it, the right hand holding a tall plain black staff with one large pointed amber pane on its top that shines like a lantern; the light falls through the glass and lies in a few flat patches of red, blue, gold and green light on the ground close round his feet; one simple strong silhouette like a pointed window; no cross, no halo, no wheel, no letters, no wings; stands calm and proud for the portrait, chest to the viewer in three-quarter view, both feet on the ground, the whole figure from the top of the head to the feet inside the image with empty space on every side, nothing cut off, tall heroic human proportions, the figure about four fifths of the image height, nothing floating around the figure, highly detailed pixel art, crisp clean dark outlines, legendary and majestic, isolated figure on a plain background",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/bow-master-male.png",
+      "usage": "only how the human face is drawn: two clear eyes with white and dark pupils, dark eyebrows, a nose and a mouth, light skin lit from one side; not the clothes, not the hair, not the weapon"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08020625080002679
+  },
+  "images": 4
+}
