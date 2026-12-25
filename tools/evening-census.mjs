@@ -167,5 +167,23 @@ line(
     `SELECT CASE WHEN c.level < 100 THEN 0 WHEN c.level < 200 THEN 1 ELSE 2 END AS band, COUNT(*) AS n, SUM(i.winner = 'target') AS kept FROM invasions i JOIN characters c ON c.id = i.target_id WHERE i.${SETTLED} GROUP BY band ORDER BY band`,
   )).map((row) => ({ ...row, name: ['25–99', '100–199', 'od 200'][row.band] })),
 );
+// How many stood on the defence's side, from the kept fights, against
+// anyone and against a stronger one; and the classes of both.
+const unpacked = async (text) => JSON.parse(await new Response(new Blob([Buffer.from(text, 'base64')]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+const sides = [];
+for (let from = 0; ; from += 60) {
+  const rows = await select(`SELECT i.id, i.ratio, i.winner = 'target' AS kept, i.fight, c.level FROM invasions i JOIN characters c ON c.id = i.target_id WHERE i.${SETTLED} AND i.fight IS NOT NULL ORDER BY i.id LIMIT 60 OFFSET ?`, [from]);
+  for (const row of rows) sides.push({ ratio: row.ratio, kept: row.kept, high: row.level >= 100, size: (await unpacked(row.fight)).allies?.length ?? 0 });
+  if (rows.length < 60) break;
+}
+const bySize = (name, rows) => line(name, [1, 2, 3, 4].map((size) => {
+  const some = rows.filter((row) => (size === 4 ? row.size >= 4 : row.size === size));
+  return { name: size === 4 ? 'od 4' : String(size), n: some.length, kept: some.reduce((sum, row) => sum + row.kept, 0) };
+}).filter((row) => row.n > 0));
+bySize('ilu broni się naraz', sides);
+bySize('ilu broni się naraz, silniejszy Najeźdźca', sides.filter((row) => row.ratio > 1.2));
+bySize('ilu broni się naraz, obrońca od 100. poziomu', sides.filter((row) => row.high));
+for (const [name, who] of [['klasa obrońcy', 'target_id'], ['klasa Najeźdźcy', 'invader_id']])
+  line(`${name}, silniejszy Najeźdźca`, await select(`SELECT c.class_id AS name, COUNT(*) AS n, SUM(i.winner = 'target') AS kept FROM invasions i JOIN characters c ON c.id = i.${who} WHERE i.${SETTLED} AND i.ratio > 1.2 GROUP BY c.class_id ORDER BY c.class_id`));
 const tries = await select(`SELECT n, COUNT(*) AS people, SUM(won = 0) AS none FROM (SELECT invader_id, COUNT(*) AS n, SUM(winner = 'invader') AS won FROM invasions WHERE ${SETTLED} AND invader_id IS NOT NULL GROUP BY invader_id) GROUP BY n ORDER BY n`);
 console.log(`  Najeźdźcy według liczby najazdów: ${tries.map((row) => `${row.n}: ${row.people < LEAST ? `<${LEAST}` : `${row.people}, bez wygranej ${share(row.none, row.people)}`}`).join('; ')}`);
