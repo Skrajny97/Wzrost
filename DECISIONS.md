@@ -23241,3 +23241,13 @@ Gracz na Discordzie prosił o złoto za każdą wygraną walkę. Autor na pytani
 4. **Gdzie widać.** Nad rywalami stoi „Za każdą wygraną zgarniesz też … złota”, a wynik walki pokazuje złoto obok oceny. Zasady mówią, ile to minut eksploracji.
 5. **Miejsca 4–10 w tabeli tygodnia** zostają bez zmian: dostają już do 15 Punktów Systemu i złoto z 10 godzin eksploracji.
 6. **Testy:** `test/pvp-arena.test.js`, `test/team-arena.test.js`, `test/card-arena.test.js`.
+
+## Mniej czekania na bazę: profil, eksploracja, oblężenie i skrzynia (25.12.2026, od 0.8.79)
+
+Dokończenie przyspieszenia z 24.12 („serio się gra zacina”). Policzyłem, ile razy z rzędu każdy odczyt gry czeka na bazę. Jedno czekanie to w grze około 7 ms.
+
+1. **Karta innego gracza** czekała 11 razy, teraz 2: sesja razem z postacią (`BY_NAME` w `src/server/characters.js`), a potem naraz gildia, zaproszenie, inne postacie gracza, odznaki, tytuł, znajomość i blokada wymiany.
+2. **Start eksploracji** czekał 7 razy, teraz 4, a **odbiór raportu** 7 razy, teraz 5: sztandar, pierwsza eksploracja i karty są czytane jednym pytaniem (`runReads` w `src/server/hunts.js`).
+3. **Oblężenie** czekało 7 razy, teraz 4, a przy trwającym oblężeniu obie strony czytają się naraz. **Skrzynia Konta** czekała 5 razy, teraz 4.
+4. **Pozostałe odczyty** czekają najwyżej 5 razy, a większość 1–3 razy.
+5. **Testy:** `test/questions-at-once.test.js` pilnuje tych liczb i tego, że odpowiedzi są takie same.

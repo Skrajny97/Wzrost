@@ -263,6 +263,11 @@ export async function loadCharacter(db, id) {
 // the database.
 const OF_ACCOUNT = { id: "(SELECT id FROM characters WHERE user_id = ?1 AND role = 'player')", account: '?1' };
 const BY_ID = { id: '?1', account: '(SELECT user_id FROM characters WHERE id = ?1)' };
+// And by its name, as name_key holds it (characterProfile).
+const BY_NAME = {
+  id: `(SELECT id FROM characters WHERE name_key = ?1 AND ${OWN_CHARACTERS})`,
+  account: `(SELECT user_id FROM characters WHERE name_key = ?1 AND ${OWN_CHARACTERS})`,
+};
 
 // The worn weapon and off-hand of a family the character's gear does not
 // use, made once into the gear's own (regearItem in the engine) and kept
@@ -2862,41 +2867,55 @@ export const fightStats = (/** @type {any} */ player, /** @type {number} */ now)
 // and the skills it has learned, with its account's role in the chat and
 // the account's other characters (#388).
 export async function characterProfile(context) {
-  const session = await requirePlayable(context);
   const db = context.env.DB;
-  const name = String(context.params.name ?? '');
-  const character = await db.prepare(`SELECT * FROM characters WHERE name_key = ? AND ${OWN_CHARACTERS}`).bind(nameKey(name)).first();
-  if (!character) throw new ApiError(404, 'no_character', 'Nie ma takiej postaci.');
-  // The account's columns in a query of their own: with "c.*" they would
-  // pass D1's 100 columns of one result (migration 0203). Its seen_at
-  // stands for the character's, as it did in the joined query.
-  const account = await db.prepare('SELECT login, google_sub, chat_moderator, seen_at FROM users WHERE id = ?').bind(character.user_id).first();
-  const found = { ...character, ...account };
-  const view = characterView(await playerOf(db, await db.batch(playerStatements(db, BY_ID, character.id)), account), context.now);
-  // Whether the one who looks is a friend of this character (community.js);
-  // another character of the same account is the player's own.
-  const own = await db.prepare("SELECT id FROM characters WHERE user_id = ? AND role = 'player'").bind(session.userId).first();
+  const key = nameKey(String(context.params.name ?? ''));
+  // The session, who looks, and the character with its account's columns, in
+  // one go with the database. Those columns in a question of their own: with
+  // the character's they would pass D1's 100 columns of one result
+  // (migration 0203). Its seen_at stands for the character's.
+  const { session, read } = await requirePlayableWith(context, (id) => [
+    db.prepare(`SELECT ${OF_SESSION.id} AS id`).bind(id),
+    db.prepare(`SELECT login, google_sub, chat_moderator, seen_at FROM users WHERE id = ${BY_NAME.account}`).bind(key),
+    ...playerStatements(db, BY_NAME, key),
+  ]);
+  const [looks, accounts, ...rows] = read;
+  const own = looks.results[0]?.id ? looks.results[0] : null;
+  const account = accounts.results[0];
+  const player = await playerOf(db, rows, account);
+  if (!player) throw new ApiError(404, 'no_character', 'Nie ma takiej postaci.');
+  const found = { ...rows[0].results[0], ...account };
+  const view = characterView(player, context.now);
+  // Another character of the same account is the player's own.
   const mine = found.user_id === session.userId;
-  const guild = await guildOf(db, found.id);
+  // The rest does not wait for one another: its guild and the guild of the
+  // one who looks, with its invitation there; the player's other characters
+  // (#388; the author, 16.12.2026: „Wchodząc na profil gracza (postaci)
+  // powinna być opcja podejrzenia innych jego postaci”), the oldest first,
+  // each as a row of the Znajomi shows one: its class, its name in its colour
+  // and its level; a tap opens its card; its badges and title; whether the
+  // one who looks is its friend (community.js) or has blocked its trades.
+  const asOther = own && !mine;
+  const [guild, viewerGuild, invited, others, heroes, worldBossTitle, relation, tradeBlocked] = await Promise.all([
+    guildOf(db, found.id),
+    asOther ? guildOf(db, own.id) : null,
+    asOther
+      ? db
+          .prepare('SELECT 1 FROM guild_invites WHERE guild_id = (SELECT guild_id FROM guild_members WHERE character_id = ?) AND character_id = ?')
+          .bind(own.id, found.id)
+          .first()
+      : null,
+    db.prepare(`SELECT name, class_id, level, cosmetics FROM characters WHERE user_id = ? AND id != ? AND ${OWN_CHARACTERS} ORDER BY id`).bind(found.user_id, found.id).all(),
+    badgesOf(db, found.id, context.now),
+    worldBossTitleOf(db, found, context.now),
+    asOther ? relationTo(db, own.id, found.id, context.now) : null,
+    tradeBlockOf(db, session.userId, found.user_id),
+  ]);
   // "Zaproś do gildii" (the author: "w karcie postaci powinno być Zaproś do
   // gildii, jeśli jeszcze nie ma"): for the leader or a deputy of a guild,
   // to a character of another player in no guild that has the Społeczność;
   // 'sent' once its invitation waits (guilds.js, inviteToGuild).
-  const viewerGuild = own && !mine && !guild ? await guildOf(db, own.id) : null;
   const guildInvite =
-    viewerGuild && ['leader', 'deputy'].includes(viewerGuild.role) && isUnlocked('community', found.level, content())
-      ? (await db.prepare('SELECT 1 FROM guild_invites WHERE guild_id = ? AND character_id = ?').bind(viewerGuild.id, found.id).first())
-        ? 'sent'
-        : 'can'
-      : null;
-  // The player's other characters (#388; the author, 16.12.2026: „Wchodząc
-  // na profil gracza (postaci) powinna być opcja podejrzenia innych jego
-  // postaci”), the oldest first, each as a row of the Znajomi shows one:
-  // its class, its name in its colour and its level; a tap opens its card.
-  const others = await db
-    .prepare(`SELECT name, class_id, level, cosmetics FROM characters WHERE user_id = ? AND id != ? AND ${OWN_CHARACTERS} ORDER BY id`)
-    .bind(found.user_id, found.id)
-    .all();
+    viewerGuild && !guild && ['leader', 'deputy'].includes(viewerGuild.role) && isUnlocked('community', found.level, content()) ? (invited ? 'sent' : 'can') : null;
   const worn = (item) =>
     item && {
       name: item.name,
@@ -2961,10 +2980,10 @@ export async function characterProfile(context) {
       guild: guild && { id: guild.id, name: guild.name, tag: guild.tag, ...crestOf(guild) },
       // Its badges of the Bohaterowie tygodnia of the week before (1198 A,
       // guild-heroes.js), worn the whole week, whatever its guild now.
-      heroes: (await badgesOf(db, found.id, context.now)).map((kind) => badgeView(kind, found.appearance)),
+      heroes: heroes.map((kind) => badgeView(kind, found.appearance)),
       // The title of a fallen World Boss it wears for a week (1224 A,
       // world-boss.js), or null.
-      worldBossTitle: (await worldBossTitleOf(db, found, context.now))?.text ?? null,
+      worldBossTitle: worldBossTitle?.text ?? null,
       guildInvite,
       others: others.results.map((row) => ({
         name: row.name,
@@ -2972,8 +2991,8 @@ export async function characterProfile(context) {
         level: row.level,
         nameColor: nameColor(JSON.parse(row.cosmetics ?? '{}'), content()),
       })),
-      relation: mine ? { state: 'self' } : own ? await relationTo(db, own.id, found.id, context.now) : null,
-      tradeBlocked: await tradeBlockOf(db, session.userId, found.user_id),
+      relation: mine ? { state: 'self' } : relation,
+      tradeBlocked,
       // „Zagraj w karty” (908.1): a live card match, while its player is in
       // the game now (card-duel.js); never with one's own characters.
       cardDuel: !mine && duelOpen(found, context.now),

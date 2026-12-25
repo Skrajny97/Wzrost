@@ -115,15 +115,17 @@ function goodsOf(rows, have = new Map()) {
 // chest.gold); and where the game has Talia Systemu, the cards of the
 // character's collection for "Włóż kartę" (`cards`, chest-cards.js).
 async function chestView(db, player, now) {
-  const cards = await chestCards(db, player.row);
-  const [items, goods, gold] = await db.batch([
-    db
-      .prepare('SELECT c.id, c.character_id, c.data, o.name FROM chest_items c LEFT JOIN characters o ON o.id = c.character_id WHERE c.user_id = ? ORDER BY c.id')
-      .bind(player.row.user_id),
-    db
-      .prepare('SELECT kind, good, SUM(count) AS count, SUM(CASE WHEN character_id = ? THEN count ELSE 0 END) AS own FROM chest_goods WHERE user_id = ? GROUP BY kind, good')
-      .bind(player.row.id, player.row.user_id),
-    db.prepare('SELECT chest_gold FROM users WHERE id = ?').bind(player.row.user_id),
+  const [cards, [items, goods, gold]] = await Promise.all([
+    chestCards(db, player.row),
+    db.batch([
+      db
+        .prepare('SELECT c.id, c.character_id, c.data, o.name FROM chest_items c LEFT JOIN characters o ON o.id = c.character_id WHERE c.user_id = ? ORDER BY c.id')
+        .bind(player.row.user_id),
+      db
+        .prepare('SELECT kind, good, SUM(count) AS count, SUM(CASE WHEN character_id = ? THEN count ELSE 0 END) AS own FROM chest_goods WHERE user_id = ? GROUP BY kind, good')
+        .bind(player.row.id, player.row.user_id),
+      db.prepare('SELECT chest_gold FROM users WHERE id = ?').bind(player.row.user_id),
+    ]),
   ]);
   const { quick, texts } = content().camp.chest.gold;
   return {
