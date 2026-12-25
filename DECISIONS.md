@@ -23329,7 +23329,7 @@ Autor, godzinę po wejściu modułu do gry (19:12 czasu polskiego), ze zrzutem k
 
 ## Podarunki od Bractw dla wszystkich pozostałych (0.8.82, 25.12.2026)
 
-Podarunki z „Nowego początku” zdążyło odebrać na polanie 110 graczy, zanim moduł zniknął z gry. Autor, zapytany o resztę: „daj te podarunki wszystkim pozostałym”.
+Podarunki z „Nowego początku” zdążyło odebrać na polanie 139 graczy, zanim moduł zniknął z gry (438 postaci miało stopień i ich nie wzięło). Autor, zapytany o resztę: „daj te podarunki wszystkim pozostałym”.
 
 1. **Kto:** każda postać, która miała u któregoś Bractwa co najmniej stopień Znajomy (50 punktów) i nie odebrała podarunków na polanie. Kto je wziął, nie dostaje ich drugi raz.
 2. **Ile:** dokładnie tyle, ile na polanie (`startGifts`): złoto według poziomu i stopnia, nagrody za wszystkie osiągnięte stopnie jeszcze raz, a dla Przyjaciela któregokolwiek z Bractw tytuł „Stara Gwardia”.
