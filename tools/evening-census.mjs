@@ -130,3 +130,42 @@ console.log('== Najazdy, od początku');
 console.log(`  postaci od 25. poziomu w grze przez ostatnią dobę ${few(grown.people)}, wybór zrobiło ${few(rifts.chosen)} (Szczelina otwarta u ${share(rifts.open, rifts.chosen)}), zmieniło zdanie ${few(rifts.changed)}; wypraw do najechania teraz ${few(trips.trips)}`);
 console.log(`  najazdów ${few(invasions.invasions)} (rewanże ${few(invasions.revenge)}), Najeźdźców ${few(invasions.invaders)}, najechanych ${few(invasions.targets)}; czeka na koniec wyprawy ${few(invasions.waiting)}, bez walki ${few(invasions.void)}`);
 console.log(`  rozstrzygniętych ${few(fought)}: obrona wygrała ${share(invasions.kept, fought)}, przy silniejszym Najeźdźcy ${share(invasions.keptStronger, invasions.stronger)}; nierozstrzygnięte ponad 5 minut po wyprawie ${few(stuck.n)}`);
+
+// How often the defence wins, by how many times stronger the Najeźdźca is
+// than the side it meets, before its penalty (the author, 25.12.2026:
+// „sprawdź jeszcze dzisiaj i jutro jak często obrońca wygrywa żeby nie było
+// wajchy w jedną lub drugą strone za bardzo przesuniętej”), against the
+// chance the game itself reckons with (invasionChance); then by the day, by
+// the levels' difference, and how many wins each Najeźdźca has had.
+const BANDS = [0.5, 0.8, 1, 1.25, 2, 4, 10];
+const bandName = (index) => (index === 0 ? `poniżej ${BANDS[0]}` : index === BANDS.length ? `od ${BANDS.at(-1)}` : `${BANDS[index - 1]}–${BANDS[index]}`);
+const SETTLED = "winner IN ('target', 'invader')";
+const line = (name, rows) => console.log(`  ${name}: ${rows.map((row) => `${row.name}: ${row.n < LEAST ? `<${LEAST}` : `${row.n}, obrona ${share(row.kept, row.n)}${row.reckoned === undefined ? '' : ` (gra liczy ${share(row.reckoned, row.n)})`}`}`).join('; ')}`);
+const engine = await import('../src/engine/index.js');
+const rules = engine.buildContent((await import('./validate-data.mjs')).loadData());
+const every = await select(`SELECT ratio, winner = 'target' AS kept FROM invasions WHERE ${SETTLED}`);
+line(
+  'ile razy silniejszy Najeźdźca',
+  [...BANDS, Infinity]
+    .map((to, index) => {
+      const rows = every.filter(({ ratio }) => ratio < to && ratio >= (BANDS[index - 1] ?? 0));
+      return { name: bandName(index), n: rows.length, kept: rows.reduce((sum, row) => sum + row.kept, 0), reckoned: rows.reduce((sum, row) => sum + 1 - engine.invasionChance(row.ratio, rules), 0) };
+    })
+    .filter((row) => row.n > 0),
+);
+line('dzień', (await select(`SELECT day AS name, COUNT(*) AS n, SUM(winner = 'target') AS kept FROM invasions WHERE ${SETTLED} GROUP BY day ORDER BY day`)));
+line('rewanż', (await select(`SELECT CASE revenge WHEN 1 THEN 'tak' ELSE 'nie' END AS name, COUNT(*) AS n, SUM(winner = 'target') AS kept FROM invasions WHERE ${SETTLED} GROUP BY revenge`)));
+line(
+  'poziom Najeźdźcy minus poziom obrońcy',
+  (await select(
+    `SELECT CASE WHEN d < -50 THEN 0 WHEN d < -10 THEN 1 WHEN d <= 10 THEN 2 WHEN d <= 50 THEN 3 ELSE 4 END AS band, COUNT(*) AS n, SUM(won) AS kept FROM (SELECT v.level - c.level AS d, i.winner = 'target' AS won FROM invasions i JOIN characters v ON v.id = i.invader_id JOIN characters c ON c.id = i.target_id WHERE i.${SETTLED}) GROUP BY band ORDER BY band`,
+  )).map((row) => ({ ...row, name: ['niżej o ponad 50', 'niżej o 11–50', 'do 10 w obie strony', 'wyżej o 11–50', 'wyżej o ponad 50'][row.band] })),
+);
+line(
+  'poziom obrońcy',
+  (await select(
+    `SELECT CASE WHEN c.level < 100 THEN 0 WHEN c.level < 200 THEN 1 ELSE 2 END AS band, COUNT(*) AS n, SUM(i.winner = 'target') AS kept FROM invasions i JOIN characters c ON c.id = i.target_id WHERE i.${SETTLED} GROUP BY band ORDER BY band`,
+  )).map((row) => ({ ...row, name: ['25–99', '100–199', 'od 200'][row.band] })),
+);
+const tries = await select(`SELECT n, COUNT(*) AS people, SUM(won = 0) AS none FROM (SELECT invader_id, COUNT(*) AS n, SUM(winner = 'invader') AS won FROM invasions WHERE ${SETTLED} AND invader_id IS NOT NULL GROUP BY invader_id) GROUP BY n ORDER BY n`);
+console.log(`  Najeźdźcy według liczby najazdów: ${tries.map((row) => `${row.n}: ${row.people < LEAST ? `<${LEAST}` : `${row.people}, bez wygranej ${share(row.none, row.people)}`}`).join('; ')}`);
