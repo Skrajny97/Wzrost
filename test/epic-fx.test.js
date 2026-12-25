@@ -221,6 +221,16 @@ describe('the figure of an epic skin at each tick', () => {
       const feathers = (tick) => placesOf(figure, tick % figure.frames, PART.feather).filter((n) => blue(at(figure, tick)[n])).length;
       const least = place === 'portrait' ? 300 : 200;
       assert.ok(feathers(Math.round(round * 0.45)) > least, `${name}: ${feathers(Math.round(round * 0.45))} blue pixels`);
+      // Down long hair slides a gleam: later at the tips, never darker than drawn.
+      const hair = Array.from({ length: from[PART.hair + 1] - from[PART.hair] }, (_, n) => from[PART.hair] + n);
+      if (hair.length > 0) {
+        const [root, tip] = [Math.min(...hair.map((n) => a[n])), Math.max(...hair.map((n) => a[n]))];
+        assert.ok(brightest(figure, round, part(PART.hair, (when) => when === root)) < brightest(figure, round, part(PART.hair, (when) => when === tip)), `${name}: the gleam on the hair`);
+        for (let tick = 0; tick < round; tick += 1) {
+          const px = at(figure, tick);
+          assert.ok(placesOf(figure, 0, PART.hair).every((n) => light(px[n]) >= light(figure.base[0][n])), `${name}: tick ${tick} darkens the hair`);
+        }
+      }
       // It goes on through a walk while its pictures change: the spot has it at
       // the same tick in every one.
       const spots = Array.from({ length: figure.frames }, (_, frame) => Math.max(...a.subarray(from[frame * PARTS + PART.spot], from[frame * PARTS + PART.spot + 1])));
@@ -248,7 +258,7 @@ describe('the figure of an epic skin at each tick', () => {
       const beat = BEAT[place];
       assert.equal(LOOP % beat, 0, name);
       const { from, at: places, a, b } = figure.cells;
-      const glass = [PART.topaz, PART.ruby, PART.amethyst, PART.sapphire];
+      const glass = [PART.topaz, PART.ruby, PART.amethyst, PART.sapphire, PART.violet];
       const cells = glass.flatMap((part) => Array.from({ length: from[part + 1] - from[part] }, (_, n) => from[part] + n));
       const glow = (list, tick) => {
         const px = at(figure, tick);
@@ -259,7 +269,8 @@ describe('the figure of an epic skin at each tick', () => {
         const when = n * 8;
         assert.ok(glow(list, when + 3) > 0 && glow(list, mod(when - 2, beat)) < 0, `${name}: the panes ${when} ticks away`);
       }
-      // Every pixel of a pane has the light at the same tick, but for the long ones of the cloak.
+      // Every pixel of a pane has the light at the same tick, but for the long
+      // ones of the cloak and the folds of a gown: it goes down those.
       const panes = Map.groupBy(cells.filter((n) => n < from[PART.sapphire]), (n) => b[n]);
       // (In a walk only the chest has a number.)
       if (place === 'walk') continue;

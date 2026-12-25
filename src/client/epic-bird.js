@@ -5,7 +5,8 @@
 // down the cloak as its barbs lie; behind it they turn turquoise and blue, as a
 // peacock's do, and are green again. The spots at their ends open to it like the
 // eyes of the mask. Then the string, a ray of light itself, is plucked: a flash
-// runs up it, the gold of the bow catches it, and the eyes flare up anew.
+// runs up it, the gold of the bow catches it, and the eyes flare up anew. Down
+// long hair, which hangs before the feathers, a gleam of it slides to the tips.
 //
 // All of it is on the figure: nothing flies off it or round it. When the light
 // comes to a place its map says (tools/epic-maps.py plumage).
@@ -41,6 +42,9 @@ const BLUE = colours('7f90e6 7fc4e8 57edcd 57edcd 57edcd 57edcd 57edcd 6fb8e0 7f
 const HEART = colours('2f2a6a 4a55b4 c4fbee ffffff ffffff ffffff ffffff c4fbee c4fbee 7fc4e8 4a8ac0 4a55b4');
 // And so do the eyes of the mask, round their white.
 const GLOW = colours('57edcd c4fbee ffffff ffffff c4fbee c4fbee 57edcd');
+
+// So many steps lighter is the hair, tick after tick, as the gleam slides over it.
+const GLEAM = [1, 2, 3, 3, 2, 1];
 
 // The flash on the string: how many pixels it runs in a tick, and how many are
 // white and how many pale behind its head; on the bow, how many steps lighter
@@ -93,6 +97,11 @@ export function paintBird({ place, cells, ramps }, frame, tick, px) {
   for (let [n, end] = of(PART.bow); n < end; n += 1) {
     const by = past(n);
     if (by >= 0 && by < 2 * RUNS) px[at[n]] = gold[upTo(tone[n] + (by < RUNS ? 6 : 3), bright)];
+  }
+
+  for (let [n, end] = of(PART.hair); n < end; n += 1) {
+    const more = GLEAM[mod(tick - a[n], trip)];
+    if (more) px[at[n]] = ramps.hair[upTo(tone[n] + more, ramps.hair.length - 1)];
   }
 
   const glow = GLOW[mod(tick + FEELS, trip)];
