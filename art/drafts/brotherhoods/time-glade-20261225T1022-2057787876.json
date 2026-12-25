@@ -1,0 +1,19 @@
+{
+  "id": "time-glade",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art landscape, one wide scene filling the whole canvas edge to edge, clear shapes readable at a small size: a tall old wooden hourglass with glowing golden sand stands in the very middle on a low round mossy stone table, golden sparkles drift up around it, it is the clear focal point and almost as high as the picture; behind it one forest glade with two old slavic log houses, one on each side, and the same glade is shown at two times of one day: the whole left half in the warm light of a sunny day under a pale golden sky with a low sun, the whole right half in deep blue night under a dark starry sky with a thin crescent moon and warm light in the window of the log house; the two halves melt softly into each other behind the hourglass; muted rich palette of moss green, bark brown, night blue and candle gold, no text, no letters, no numbers, no border, no white bars, no people, no animals",
+  "style": "src/client/art/squares/hermit-time.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/squares/hermit-time.png",
+      "usage": "the same wooden hourglass with glowing golden sand and golden sparkles; not the room and not the candles"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 4
+}

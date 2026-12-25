@@ -1,0 +1,19 @@
+{
+  "id": "oak-dusk",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art game scene filling the whole picture, crisp dark outlines, large clear readable shapes: one single majestic ancient oak tree in the middle of a forest glade at late dusk, the whole tree visible from its roots to its top, seen straight from the front; its huge round crown fills the upper two thirds of the picture and is made of exactly four big separate clouds of leaves of four colours: amber gold at the upper left, silver blue at the upper right, moss green at the lower left, copper red at the lower right, each cloud wide, calm and full, with a dark gap between them; a thick gnarled trunk in the middle that divides into four boughs, one into each cloud; at its wide roots a small round stone table with an open book and a few lit candles; behind it a dark blue evening forest, thin mist and a few fireflies, the sky almost night with a little warm light low behind the trees; deep muted palette with a warm golden light on the leaves, no text, no letters, no border, no people, no animals",
+  "style": "src/client/art/brotherhoods-huts/oak-bare.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/brotherhoods-huts/oak.png",
+      "usage": "the same oak: its trunk, its roots, the stone table with the open book, and its crown of four colours, each colour where it is here"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 4
+}
