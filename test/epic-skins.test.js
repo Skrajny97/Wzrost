@@ -24,6 +24,7 @@ function world(vars) {
   return {
     as,
     db,
+    page: async () => JSON.stringify((await as('GET', '/api/content')).data),
     async warrior({ points = 3000 } = {}) {
       ({ cookie } = await signUp('gorski'));
       await as('POST', '/api/character', { name: 'Górski', classId: 'warrior', appearance: 'male' });
@@ -42,11 +43,12 @@ test('one for the Warrior and one for the Mage so far, 1500 Punktów Systemu eac
 });
 
 describe('while EPIC_SKINS is off', () => {
-  const { as, db, goods, row, warrior } = world();
+  const { as, db, page, row, warrior } = world();
 
   test('nothing of them is on the page, for sale or worn', async () => {
     await warrior();
-    assert.deepEqual((await goods()).filter((item) => item.living || item.switch === 'epicSkins'), []);
+    const told = await page();
+    for (const word of ['epicSkins', '"living"', 'hooves', ...skins.flatMap(({ id, look, name }) => [id, look, name])]) assert.ok(!told.includes(word), `the page is told of ${word}`);
     for (const { id } of skins) {
       const bought = await as('POST', '/api/cosmetics/buy', { id });
       assert.deepEqual([bought.status, bought.data.error.code], [400, 'invalid_cosmetic'], id);
@@ -63,11 +65,13 @@ describe('while EPIC_SKINS is off', () => {
 });
 
 describe('with EPIC_SKINS on', () => {
-  const { as, goods, row, warrior } = world({ EPIC_SKINS: 'on' });
+  const { as, goods, page, row, warrior } = world({ EPIC_SKINS: 'on' });
 
   test('the page has them, a character buys the one of its class and wears it', async () => {
     await warrior();
     assert.deepEqual((await goods()).filter((item) => item.living).map((item) => item.id), skins.map((item) => item.id));
+    const told = await page();
+    for (const word of ['hooves', ...skins.map(({ look }) => `"${look}-female":1`)]) assert.ok(told.includes(word), `the page is not told of ${word}`);
     assert.equal((await as('POST', '/api/cosmetics/wear', { kind: 'outfit', id: 'mountain-spirit' })).data.error.code, 'not_owned');
     assert.equal((await as('POST', '/api/cosmetics/buy', { id: 'wrath-of-heavens' })).data.error.code, 'other_class');
     assert.equal((await as('POST', '/api/cosmetics/buy', { id: 'mountain-spirit' })).status, 200);

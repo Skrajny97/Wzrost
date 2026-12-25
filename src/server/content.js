@@ -396,6 +396,24 @@ export function chatChannels({ own = false } = {}) {
   return first ? [first, ...channels.filter((channel) => channel !== first)] : channels;
 }
 
+// What the page is told of those on the way: while the epic skins are off
+// (EPIC_SKINS) nothing of theirs, neither their riders' boxes nor where a
+// mount's hooves come down.
+function wayPictures(all, game) {
+  if (epicSkinsOn()) return all;
+  const looks = Object.values(game.cosmeticsById).flatMap((item) => (item.living ? [`${item.look}-`] : []));
+  const known = (id) => !looks.some((look) => id.startsWith(look));
+  const { rider, mounts } = all.walk;
+  return {
+    ...all,
+    walk: {
+      ...all.walk,
+      rider: { ...rider, large: { ...rider.large, ids: rider.large.ids.filter(known) }, scales: Object.fromEntries(Object.entries(rider.scales).filter(([id]) => known(id))) },
+      mounts: Object.fromEntries(Object.entries(mounts).map(([id, mount]) => [id, { ...mount, hooves: undefined }])),
+    },
+  };
+}
+
 // The narrator's lines that are read once, in their order: cards and
 // pointers, and a lead marked `once`, whose tap changes no screen. Another
 // lead or a tap is done when the game moves on, so it is not kept.
@@ -803,7 +821,7 @@ export function publicContent() {
     // Recorded combat sounds and voices (sound.js).
     sounds: data.sounds,
     // The looping scenes while the character works or explores (scenes.js).
-    animations: { ...data.animations, $comment: undefined },
+    animations: { ...wayPictures(data.animations, game), $comment: undefined },
     // The Kulki Systemu over the Walka scene of an exploration (orbs.js):
     // the orb's picture, the sound of a catch, how long one flies and the
     // words of its button; when they come is in the character's view. The

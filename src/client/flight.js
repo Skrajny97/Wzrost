@@ -26,6 +26,9 @@
 // white, coloured as it is laid.
 
 import { inSixes } from './far-view.js';
+// [Epickie skórki]
+import { figureFor, figureHere, livingPicture, roomFor } from './epic-figure.js';
+// [/Epickie skórki]
 
 /**
  * A layer of the flight: rows of `columns` pictures, each `width` × `height`;
@@ -39,12 +42,17 @@ import { inSixes } from './far-view.js';
  * @typedef {{ color: string, blurs: number[], pad: number }} Light it reaches `pad` pixels
  * @typedef {{ flight: Flight, rider: Rider | null, light: Light | null }} Flown
  * @typedef {HTMLCanvasElement | OffscreenCanvas} Canvas
- * @typedef {{ lit: boolean, draw: (index: number) => void }} Painter
+ * @typedef {{ lit: boolean, draw: (index: number, since?: number) => void }} Painter `since`: which picture it is since the start, not in the loop alone; less than none for one that stands still
  */
 
 /** Whether a browser of this name draws as Safari: it itself, and each one of an iPhone. @param {string} agent */
 export const drawsAsSafari = (agent) => /AppleWebKit\//.test(agent) && !/Chrom(e|ium)\//.test(agent);
 export const SAFARI = typeof Image === 'function' && drawsAsSafari(navigator.userAgent);
+
+// [Epickie skórki]
+/** What a rider lives by who is an epic skin (epic-figure.js). @param {Rider | null} rider @returns {import('./epic-figure.js').Lives | undefined} */
+export const livesOf = (rider) => /** @type {any} */ (rider)?.lives;
+// [/Epickie skórki]
 
 /** @type {Map<string, Promise<Sheet | null>>} */
 const asked = new Map();
@@ -282,15 +290,25 @@ const partsOf = (color) => /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(color
 export function sizesOf({ flight, rider, light }) {
   const pad = light?.pad ?? 0;
   const size = (/** @type {number} */ width, /** @type {number} */ height) => ({ width: inSixes(width + 2 * pad), height: inSixes(height + 2 * pad) });
-  return {
-    pad,
-    under: size(flight.width + (flight.room ?? 0), flight.height),
-    over: rider && size(rider.width, rider.height + Math.max(...rider.rises)),
-  };
+  let over = rider && size(rider.width, rider.height + Math.max(...rider.rises));
+  // [Epickie skórki]
+  const lives = livesOf(rider);
+  if (rider && lives) {
+    const { left, top, right, bottom } = roomFor(rider, lives);
+    over = size(left + rider.width + right, top + rider.height + bottom + Math.max(...rider.rises));
+  }
+  // [/Epickie skórki]
+  return { pad, under: size(flight.width + (flight.room ?? 0), flight.height), over };
 }
 
 /** Whether all a flight is drawn from is here, so it can be drawn at once. @param {Flown} flown */
-export const isHere = ({ flight, rider }) => flight.layers.every(({ file }) => here.has(file)) && (!rider || riders.has(rider.src));
+export function isHere({ flight, rider }) {
+  // [Epickie skórki]
+  const lives = livesOf(rider);
+  if (rider && lives && !figureHere(rider.src, lives)) return false;
+  // [/Epickie skórki]
+  return flight.layers.every(({ file }) => here.has(file)) && (!rider || riders.has(rider.src));
+}
 
 /** Fetches what a flight is drawn from; false when something did not come. @param {Flown} flown */
 export async function fetchFlight({ flight, rider }) {
@@ -303,6 +321,10 @@ export async function fetchFlight({ flight, rider }) {
       return false;
     }
   }
+  // [Epickie skórki]
+  const lives = livesOf(rider);
+  if (rider && lives) await figureFor(rider.src, lives, 'ride', { width: rider.width, height: rider.height, frames: 1 });
+  // [/Epickie skórki]
   return sheets.every(Boolean);
 }
 
@@ -343,7 +365,7 @@ export function painterOf(flown, under, over) {
     const shining = light && lightSheet(flight, light, (on, index) => lit.forEach((which) => put(on, which, index, 0)));
     return {
       lit: true,
-      draw(index) {
+      draw(index, since = index) {
         context.clearRect(0, 0, width, height);
         if (light && shining) {
           // The light in its colour, what lies under it (the shadow), and the
@@ -357,7 +379,7 @@ export function painterOf(flown, under, over) {
         for (let which = first - 1; which >= 0; which -= 1) put(context, which, index, inset);
         context.globalCompositeOperation = 'source-over';
         for (let which = first; which < flight.layers.length; which += 1) put(context, which, index, inset);
-        person?.(index);
+        person?.(index, since);
       },
     };
   }
@@ -368,7 +390,7 @@ export function painterOf(flown, under, over) {
   const shape = kept ? new Uint32Array(flight.width * flight.height) : null;
   return {
     lit: !light || rgb !== null,
-    draw(index) {
+    draw(index, since = index) {
       out.fill(0);
       // What lies under the mount (its shadow), then the light, then the rest.
       for (let which = 0; which < first; which += 1) putLayer(flight.layers[which], sheets[which], index, out, width, inset);
@@ -383,7 +405,7 @@ export function painterOf(flown, under, over) {
       }
       for (let which = first; which < flight.layers.length; which += 1) putLayer(flight.layers[which], sheets[which], index, out, width, inset);
       context.putImageData(image, 0, 0);
-      person?.(index);
+      person?.(index, since);
     },
   };
 }
@@ -480,9 +502,10 @@ function shine(pixels, wide, light, width, rgb) {
  * @param {{ width: number, height: number }} size
  * @param {number} inset
  * @param {Light | null} light
- * @returns {((index: number) => void) | null}
+ * @returns {((index: number, since: number) => void) | null}
  */
-function riderOn({ src, width, height, rises }, canvas, size, inset, light) {
+function riderOn(rider, canvas, size, inset, light) {
+  const { src, width, height, rises } = rider;
   const image = riders.get(src);
   const context = contextOf(canvas, size.width, size.height);
   const rgb = light && partsOf(light.color);
@@ -504,12 +527,27 @@ function riderOn({ src, width, height, rises }, canvas, size, inset, light) {
     }
   }
   let shown = -1;
-  return (index) => {
-    if (shown === rises[index]) return;
+  // Where its own picture stands in the canvas.
+  let [left, top] = [0, 0];
+  // [Epickie skórki]
+  // An epic skin is painted anew over its picture, as large as it and its room.
+  const lives = livesOf(rider);
+  const living = lives && livingPicture({ src, width, height, lives });
+  if (lives) ({ left, top } = roomFor(rider, lives));
+  // [/Epickie skórki]
+  return (index, since) => {
+    let changed = shown !== rises[index];
+    // [Epickie skórki]
+    if (living?.paint(since)) changed = true;
+    // [/Epickie skórki]
+    if (!changed) return;
     shown = rises[index];
     context.clearRect(0, 0, size.width, size.height);
-    if (drawn) context.drawImage(drawn, 0, shown);
-    else if (around) context.putImageData(around, 0, shown);
-    context.drawImage(image, inset, inset + shown, width, height);
+    if (drawn) context.drawImage(drawn, left, top + shown);
+    else if (around) context.putImageData(around, left, top + shown);
+    context.drawImage(image, inset + left, inset + top + shown, width, height);
+    // [Epickie skórki]
+    if (living) context.drawImage(living.canvas, inset, inset + shown);
+    // [/Epickie skórki]
   };
 }

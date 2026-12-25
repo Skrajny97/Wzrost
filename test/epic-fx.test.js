@@ -211,6 +211,7 @@ describe('on the page', () => {
         putImageData: (image) => (node.shows = image.data),
         clearRect() {},
       };
+      for (const side of ['width', 'height']) Object.defineProperty(node, side, { get: () => Number(node.getAttribute(side)), set: (value) => node.setAttribute(side, value) });
       return Object.assign(node, { getContext: () => context });
     };
     ({ walkScene } = await import('../src/client/scenes.js'));

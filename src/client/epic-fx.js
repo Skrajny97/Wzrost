@@ -20,46 +20,23 @@
 // first frame. With the economical ones the others on the way are too.
 
 import { h } from './dom.js';
-import { LIFE, REACH, paintMark } from './epic-ground.js';
-import { LOOP, STEPS, TICKS, figureOf, marksOf, paintFigure } from './epic-paint.js';
+import { APART, boardOn, everyOf, figureFor, figureHere, groundPainter, ownTick, roomFor } from './epic-figure.js';
+import { LIFE, REACH } from './epic-ground.js';
+import { LOOP, TICKS, marksOf, paintFigure } from './epic-paint.js';
 import { inSixes } from './far-view.js';
+import { drawOffPage } from './flight-stage.js';
 import { motionOn } from './motion.js';
 import { evenly, pictureAt, sceneClock } from './scene-clock.js';
 
+/** @typedef {import('./epic-figure.js').Ground} Ground */
+/** @typedef {import('./epic-figure.js').Life} Life */
+/** @typedef {import('./epic-figure.js').Size} Size */
 /** @typedef {import('./epic-paint.js').Figure} Figure */
 /** @typedef {import('./epic-paint.js').Living} Living */
 /** @typedef {import('./epic-paint.js').Mark} Mark */
 /** @typedef {import('./epic-paint.js').Place} Place */
 /** @typedef {import('./scene-clock.js').Part} Part */
 /** @typedef {ReturnType<typeof sceneClock>} Clock */
-/** @typedef {{ living: Living, map: string }} Life what an outfit lives by, and the map of its picture (art.js livingMap) */
-/** @typedef {{ width: number, height: number, frames: number }} Size of one picture, and how many stand in the row */
-
-// ---- The figures, read once ----
-
-/** @type {Map<string, Figure>} those that are here, the last used last */
-const here = new Map();
-/** @type {Map<string, Promise<Figure | null>>} those on their way */
-const asked = new Map();
-// A figure takes about a megabyte: so many are kept, the player's and those of
-// a whole party.
-const KEPT = 8;
-
-/** @param {string} src @returns {Promise<Uint32Array>} the pixels of a picture */
-async function read(src) {
-  const image = new Image();
-  image.src = src;
-  await image.decode();
-  const canvas = document.createElement('canvas');
-  canvas.width = image.naturalWidth;
-  canvas.height = image.naturalHeight;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-  if (!context) throw new Error('no canvas');
-  context.drawImage(image, 0, 0);
-  const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
-  canvas.width = 0;
-  return new Uint32Array(data.buffer);
-}
 
 /**
  * `then` gets the figure of a picture and its map: at once when it is here, so
@@ -70,44 +47,10 @@ async function read(src) {
  * @param {Size} size
  * @param {(figure: Figure) => void} then
  */
-function withFigure(src, { living, map }, place, size, then) {
-  const known = here.get(map);
-  if (known) {
-    here.delete(map);
-    here.set(map, known);
-    then(known);
-    return;
-  }
-  let coming = asked.get(map);
-  if (!coming) {
-    coming = Promise.all([read(src), read(map)])
-      .then(([picture, parts]) => {
-        const figure = figureOf(living, place, picture, parts, size);
-        here.set(map, figure);
-        for (const oldest of here.keys()) if (here.size > KEPT) here.delete(oldest);
-        return figure;
-      })
-      // Not here (no connection): the next scene asks again.
-      .catch(() => null)
-      .finally(() => asked.delete(map));
-    asked.set(map, coming);
-  }
-  coming.then((figure) => figure && then(figure));
-}
-
-/**
- * A canvas with its pixels as numbers (epic-paint.js Board); `show` puts them
- * on it.
- * @param {number} width
- * @param {number} height
- * @param {string} className
- */
-function boardOf(width, height, className) {
-  const canvas = h('canvas', { class: className, width, height, 'aria-hidden': 'true' });
-  const context = canvas.getContext?.('2d', { willReadFrequently: true });
-  if (!context) return null;
-  const image = context.createImageData(width, height);
-  return { canvas, width, height, px: new Uint32Array(image.data.buffer), show: () => context.putImageData(image, 0, 0) };
+function withFigure(src, life, place, size, then) {
+  const known = figureHere(src, life);
+  if (known) then(known);
+  else figureFor(src, life, place, size).then((figure) => figure && then(figure));
 }
 
 /** Sets a part going where it is in its loop now, for the frames until the clock's next beat: one drawn anew goes on from there. @param {Clock} clock @param {Part} part */
@@ -118,10 +61,6 @@ function begin(clock, part) {
 }
 
 // ---- On the way ----
-
-// Two of one skin side by side do not flash as one: the next one is so many
-// ticks ahead, as many as after which the steps and their marks come back.
-const APART = STEPS * (TICKS / 2);
 
 /**
  * The figure of an epic skin on the way, alive over its picture.
@@ -134,16 +73,16 @@ const APART = STEPS * (TICKS / 2);
  */
 function enliven(clock, box, { src, life, size, place, seed, fps = TICKS, lag = 0, marks = false, back, hide }) {
   withFigure(src, life, place, size, (figure) => {
-    const board = boardOf(figure.width, figure.height, 'epic-figure');
+    const { width, height } = figure;
+    const canvas = h('canvas', { class: 'epic-figure', width, height, 'aria-hidden': 'true' });
+    const board = boardOn(canvas);
     if (!board) return;
-    const { canvas } = board;
-    Object.assign(canvas.style, { left: `${-figure.room.left}px`, top: `${-figure.room.top}px`, width: `${figure.width}px`, height: `${figure.height}px` });
+    Object.assign(canvas.style, { left: `${-figure.room.left}px`, top: `${-figure.room.top}px`, width: `${width}px`, height: `${height}px` });
     canvas.hidden = true;
     box.append(canvas);
     const how = { seed, marks, back };
     let alive = false;
-    // As many whole pictures of what carries it as come nearest to a tick.
-    const every = Math.round(fps / TICKS);
+    const every = everyOf(fps);
     begin(clock, {
       ...evenly(LOOP, fps / every),
       beats: (24 / fps) * every,
@@ -151,7 +90,7 @@ function enliven(clock, box, { src, life, size, place, seed, fps = TICKS, lag = 
       draw: (tick) => {
         const moves = motionOn();
         if (moves) {
-          paintFigure(figure, (tick + seed * APART) % LOOP, board, how);
+          paintFigure(figure, ownTick(tick, seed), board, how);
           board.show();
         }
         if (moves === alive) return;
@@ -195,18 +134,34 @@ export function epicRide(clock, person, how) {
   return box;
 }
 
+/** The same in a flight, whose painter draws its riders itself (flight.js): what it is told of one. @param {Life} life @param {number} seed @param {number} fps */
+export const epicFlown = (life, seed, fps) => ({ ...life, seed, every: everyOf(fps) });
+
+/**
+ * Where that one's canvas stands: as any rider's (scenes.js fly), with the room
+ * the figure needs round it.
+ * @param {{ width: number, height: number, lives: import('./epic-figure.js').Lives }} rider
+ * @param {number} pad of the light of its aura
+ * @param {number} lower how far under its highest place it sits in the first picture
+ */
+export function epicSeat(rider, pad, lower) {
+  const { left, top } = roomFor(rider, rider.lives);
+  return { left: `calc(var(--rider-x) - ${pad + left}px)`, top: `calc(var(--rider-y) - ${lower + pad + top}px)` };
+}
+
 /**
  * Under a mount: what its hooves throw up, each where it comes down.
  * @param {Clock} clock
  * @param {HTMLElement} holder
- * @param {{ living: Living, hooves: { stride: number, falls: number[][] }, fps: number, lag: number, speed: number, left: number, bottom: string, ground: number }} how
- *   `hooves`: walk.mounts.<id>.hooves (data/animations.json): the picture, the column and the row of each fall in a stride
+ * @param {{ living: Living, hooves: { stride: number, falls: number[][] }, fps: number, lag: number, speed: number, left: number, bottom: string, ground: number, off: boolean }} how
+ *   `hooves`: walk.mounts.<id>.hooves (data/animations.json): the picture, the column and the row of each fall in a stride;
+ *   `off`: whether its pictures are drawn off the page's thread (flight-stage.js), and so are these then
  */
-export function epicHooves(clock, holder, { living, hooves: { stride, falls }, fps, lag, speed, left, bottom, ground }) {
+export function epicHooves(clock, holder, { living, hooves: { stride, falls }, fps, lag, speed, left, bottom, ground, off }) {
   // As many strides on each half of the road as its marks last.
-  const strides = Math.ceil((LIFE[living].ride * Math.round(fps / TICKS)) / stride);
+  const strides = Math.ceil((LIFE[living].ride * everyOf(fps)) / stride);
   const marks = Array.from({ length: 2 * strides }, (_, turn) => falls.map(([picture, x, y]) => ({ tick: turn * stride + picture, x, y, long: 0, drop: null }))).flat();
-  road(clock, holder, living, 'ride', { loop: 2 * strides * stride, fps, lag, speed })({ marks, left, bottom, ground });
+  road(clock, holder, living, 'ride', { loop: 2 * strides * stride, fps, lag, speed, off })({ marks, left, bottom, ground });
 }
 
 // ---- The road ----
@@ -218,12 +173,12 @@ export function epicHooves(clock, holder, { living, hooves: { stride, falls }, f
  * @param {HTMLElement} holder
  * @param {Living} living
  * @param {'walk' | 'ride'} place
- * @param {{ loop: number, fps: number, lag: number, speed: number }} time the marks come back after `loop` pictures, `fps` a second
+ * @param {{ loop: number, fps: number, lag: number, speed: number, off?: boolean }} time the marks come back after `loop` pictures, `fps` a second
  * @returns {(way: { marks: Mark[], left: number, bottom: string, ground: number }) => void}
  *   lays the marks once they are known, each at the picture (`tick`) it comes at. `left`: how far right of the
  *   holder's middle their x counts from; `ground`: the row that lies at `bottom`
  */
-function road(clock, holder, living, place, { loop, fps, lag, speed }) {
+function road(clock, holder, living, place, { loop, fps, lag, speed, off = false }) {
   const seconds = loop / fps;
   // Both are there from the first, so that they set off with the road; the
   // second half a loop later.
@@ -236,11 +191,11 @@ function road(clock, holder, living, place, { loop, fps, lag, speed }) {
   });
   holder.append(...layers);
   return ({ marks, left, bottom, ground }) => {
-    const every = Math.round(fps / TICKS);
-    const life = LIFE[living][place];
     const back = speed / fps;
-    /** @type {{ board: import('./epic-paint.js').Board, show: () => void, marks: { mark: Mark, at: number, number: number }[], clean: boolean }[]} */
-    const halves = [];
+    /** @type {HTMLCanvasElement[]} */
+    const canvases = [];
+    /** @type {Ground} */
+    const marked = { living, place, loop, every: everyOf(fps), halves: [] };
     layers.forEach((layer, half) => {
       const from = (half * loop) / 2;
       const own = marks.flatMap((mark, number) => (mark.tick >= from && mark.tick < from + loop / 2 ? [{ mark, number, x: Math.round(mark.x + (mark.tick - from) * back) }] : []));
@@ -250,18 +205,16 @@ function road(clock, holder, living, place, { loop, fps, lag, speed }) {
       const high = Math.min(...own.map(({ mark }) => mark.y)) - REACH.up;
       const low = Math.max(...own.map(({ mark }) => mark.y)) + REACH.down;
       const [width, height] = [inSixes(last - first), inSixes(low - high)];
-      const board = boardOf(width, height, 'epic-marks');
-      if (!board) return;
-      Object.assign(board.canvas.style, { left: `calc(50% + ${left + first}px)`, bottom: `calc(${bottom} + ${ground - high - height + 1}px)`, width: `${width}px`, height: `${height}px` });
-      layer.append(board.canvas);
-      halves.push({ board, show: board.show, clean: true, marks: own.map(({ mark, number, x }) => ({ mark: { ...mark, x: x - first, y: mark.y - high }, at: mark.tick, number })) });
+      const canvas = h('canvas', { class: 'epic-marks', width, height, 'aria-hidden': 'true' });
+      Object.assign(canvas.style, { left: `calc(50% + ${left + first}px)`, bottom: `calc(${bottom} + ${ground - high - height + 1}px)`, width: `${width}px`, height: `${height}px` });
+      layer.append(canvas);
+      canvases.push(canvas);
+      marked.halves.push({ width, height, marks: own.map(({ mark, number, x }) => ({ mark: { ...mark, x: x - first, y: mark.y - high }, at: mark.tick, number })) });
     });
-    // The pictures at which some mark looks another way.
-    const busy = new Uint8Array(loop);
-    for (const { tick } of marks) for (let age = 0; age <= life; age += 1) busy[(tick + age * every) % loop] = 1;
-    let shown = false;
+    const painter = groundPainter(marked, canvases);
     let moves = true;
-    begin(clock, {
+    /** @type {Part} */
+    const part = {
       ...evenly(loop, fps),
       beats: 24 / fps,
       lag,
@@ -270,24 +223,11 @@ function road(clock, holder, living, place, { loop, fps, lag, speed }) {
           moves = !moves;
           for (const layer of layers) layer.hidden = !moves;
         }
-        if (!moves || (shown && !busy[picture])) return;
-        shown = true;
-        for (let half = 0; half < halves.length; half += 1) {
-          const one = halves[half];
-          let some = false;
-          if (!one.clean) one.board.px.fill(0);
-          for (let n = 0; n < one.marks.length; n += 1) {
-            const { mark, at, number } = one.marks[n];
-            const age = Math.floor(((picture - at + loop) % loop) / every);
-            if (age >= life) continue;
-            some = true;
-            paintMark(one.board, living, place, mark, number, age);
-          }
-          if (some || !one.clean) one.show();
-          one.clean = !some;
-        }
+        if (moves) painter.draw(picture);
       },
-    });
+    };
+    begin(clock, part);
+    if (off) drawOffPage(clock, part, canvases, { ground: marked, fps, lag });
   };
 }
 
@@ -306,7 +246,8 @@ export function epicPortrait(image, life) {
   if (!context) return canvas;
   const [width, height] = ['width', 'height'].map((side) => Number(image.getAttribute(side)));
   withFigure(image.getAttribute('src') ?? '', life, 'portrait', { width, height, frames: 1 }, (figure) => {
-    const board = boardOf(width, height, '');
+    const small = h('canvas', { width, height });
+    const board = boardOn(small);
     if (!board) return;
     let times = 0;
     // (By the picture: the canvas itself is on the screen only once it is drawn.)
@@ -328,7 +269,7 @@ export function epicPortrait(image, life) {
         paintFigure(figure, tick, board);
         board.show();
         context.clearRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(board.canvas, 0, 0, canvas.width, canvas.height);
+        context.drawImage(small, 0, 0, canvas.width, canvas.height);
       },
     });
   });

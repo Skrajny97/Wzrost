@@ -19,7 +19,8 @@
 // face is left alone, and nothing goes round the figure: that place belongs to
 // the auras of the Sklep Systemu.
 
-/** How many ticks a second has, and after how many all of it comes back: whatever here comes again and again does so a whole number of times in them. */
+// How many ticks a second has, and after how many all of it comes back:
+// whatever here comes again and again does so a whole number of times in them.
 export const TICKS = 8;
 export const LOOP = 240;
 // How far the road goes back in a tick (pathSpeed of data/animations.json),
@@ -44,11 +45,12 @@ const PARTS = 11;
  */
 /**
  * Where something starts from, x and y in turns. hem: the lowest rim of the
- * water; lip: the tip of it, which drips; peak: the snow under the sky; tips: of the crown's spikes, from the
- * left; edge: the cloud's rim on the left, from the top; skirt: its lowest
- * rim, from the left; rim: of the bolt on the palm, x as -x - 1 on its left
- * side; sole: of the foot in front, its first and last column and its row;
- * face: about the eyes, its first and last column, first and last row.
+ * water; lip: the tip of it, which drips; peak: the snow under the sky; tips:
+ * of the crown's spikes, from the left; edge: the cloud's rim on the left, from
+ * the top; skirt: its lowest rim, from the left; rim: of the bolt on the palm,
+ * x as -x - 1 on its left side; sole: of the foot in front, its first and last
+ * column and its row; face: about the eyes, its first and last column, first
+ * and last row.
  * @typedef {Record<'hem' | 'lip' | 'peak' | 'tips' | 'edge' | 'skirt' | 'rim' | 'sole' | 'face', Int16Array>} Spots
  */
 /** @typedef {{ living: Living, place: Place, width: number, height: number, room: Room, frames: number, base: Uint32Array[], cells: Cells, ramps: Record<string, Uint32Array>, spots: Spots[], top: number }} Figure */
