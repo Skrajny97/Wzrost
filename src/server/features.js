@@ -332,7 +332,7 @@ export const buildingOn = (building) => (!building.settlement || settlement) && 
 // wdrażane”).
 export const statsByHandOn = () => statsByHand;
 // The epic skins (DECISIONS.md, „Epickie skórki”): the dearest outfits of the
-// Sklep Systemu, whose water and storm live by themselves (`living` in
+// Sklep Systemu, whose water, storm and light live by themselves (`living` in
 // data/cosmetics.json; src/client/epic-fx.js), where EPIC_SKINS is "on". Off
 // in the game until the author says so: nothing of them is then in the shop, on
 // the page or for sale, and nobody can put one on. The test version can have it

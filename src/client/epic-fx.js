@@ -1,6 +1,6 @@
 // @ts-check
 // The epic skins on the page (DECISIONS.md, „Epickie skórki”): the outfits
-// whose water and storm live by themselves (`living` in data/cosmetics.json).
+// whose water, storm and light live by themselves (`living` in data/cosmetics.json).
 // What they look like at each moment is epic-paint.js's and, of the marks on
 // the road, epic-ground.js's; here it comes on the screen: over a portrait
 // (cosmetics.js) and on the way (scenes.js), walking and riding.

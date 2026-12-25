@@ -3,6 +3,7 @@
 // data/cosmetics.json), as numbers; epic-fx.js shows them. „Duch Gór” is a
 // mountain with a waterfall for a cloak, „Gniew Niebios” a storm in a man's
 // shape: what of them moves, and how it looks at a tick of the scene's time.
+// („Zmierzchnica” has a file of its own, epic-moth.js.)
 // There are eight ticks a second, as many as the walk has pictures, so the
 // effects change with the step and never between.
 //
@@ -19,6 +20,9 @@
 // face is left alone, and nothing goes round the figure: that place belongs to
 // the auras of the Sklep Systemu.
 
+import { EMBER, paintMoth } from './epic-moth.js';
+import { PART, PARTS, ROUND, SWELL, chance, colour, colours, light, mod, put, shaped, under, upTo } from './epic-pixels.js';
+
 // How many ticks a second has, and after how many all of it comes back:
 // whatever here comes again and again does so a whole number of times in them.
 export const TICKS = 8;
@@ -27,14 +31,10 @@ export const LOOP = 240;
 // for one drawn in its own size.
 const ROAD = 94 / TICKS;
 
-const PART = { water: 1, foam: 2, snow: 3, eyes: 4, crown: 5, lightning: 6, vein: 7, staff: 8, bolt: 9, cloud: 10 };
-const PARTS = 11;
-
-/** @typedef {'mountain' | 'storm'} Living */
+/** @typedef {'mountain' | 'storm' | 'moth'} Living */
 /** @typedef {'portrait' | 'walk' | 'ride'} Place */
 /** @typedef {{ left: number, top: number, right: number, bottom: number }} Room pixels round a picture for what leaves the figure */
-/** @typedef {{ px: Uint32Array, width: number, height: number }} Board pixels as a canvas keeps them */
-/** @typedef {{ wide: number, high: number, shades: Uint8Array }} Shape a small picture: of each pixel its shade, 0 for none */
+/** @typedef {import('./epic-pixels.js').Board} Board */
 /**
  * What lives in the pictures, pixel by pixel, picture after picture and in
  * each part after part: part p of picture f stands from `from[f * PARTS + p]`
@@ -55,60 +55,33 @@ const PARTS = 11;
  */
 /** @typedef {{ living: Living, place: Place, width: number, height: number, room: Room, frames: number, base: Uint32Array[], cells: Cells, ramps: Record<string, Uint32Array>, spots: Spots[], top: number }} Figure */
 
-// ---- Numbers ----
-
-/**
- * A number from 0 to 1 that hangs on these three alone.
- * @param {number} a
- * @param {number} [b]
- * @param {number} [c]
- */
-export function chance(a, b = 0, c = 0) {
-  let h = Math.imul(a + 0x1e3779b1, 0x85ebca6b) ^ Math.imul(b + 0x7f4a7c15, 0xc2b2ae35) ^ Math.imul(c + 0x165667b1, 0x27d4eb2f);
-  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
-  h = Math.imul(h ^ (h >>> 12), 0x297a2d39);
-  return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
-}
-/** @param {number} value @param {number} size */
-const mod = (value, size) => ((value % size) + size) % size;
-/** @param {number} value @param {number} top */
-const upTo = (value, top) => (value < 0 ? 0 : value > top ? top : value);
-
-// A circle in sixty-fourths, so that a swell costs a look into a table.
-const ROUND = 64 / (2 * Math.PI);
-const SWELL = Float32Array.from({ length: 64 }, (_, step) => Math.sin(step / ROUND));
-
-/** "rrggbb" as a canvas keeps it. @param {string} hex */
-const colour = (hex) => (0xff000000 | (Number.parseInt(hex.slice(4), 16) << 16) | (Number.parseInt(hex.slice(2, 4), 16) << 8) | Number.parseInt(hex.slice(0, 2), 16)) >>> 0;
-/** "rrggbb rrggbb …". @param {string} text */
-export const colours = (text) => Uint32Array.from(text.split(' '), colour);
-/** How light a colour is. @param {number} one */
-const light = (one) => (one & 255) * 0.3 + ((one >>> 8) & 255) * 0.59 + ((one >>> 16) & 255) * 0.11;
-
 // The families of colours the parts are painted in: how much lighter each step
 // of a family's ramp is than the one before, how large a share of its pixels a
 // colour needs to count (the cloud's dark outline does not), and its light (of
 // the ice, of the lightning), which a picture may have only in a few.
-/** @typedef {'water' | 'snow' | 'gold' | 'cloud'} Family */
+/** @typedef {'water' | 'snow' | 'gold' | 'cloud' | 'velvet' | 'amber'} Family */
 /** @type {Record<Family, { step: number, share: number, light: number }>} */
 const FAMILIES = {
   water: { step: 18, share: 0.01, light: colour('f2fbfc') },
   snow: { step: 14, share: 0.01, light: colour('f2fbfc') },
   gold: { step: 16, share: 0.01, light: colour('ffffff') },
   cloud: { step: 14, share: 0.03, light: colour('a4a2bb') },
+  velvet: { step: 12, share: 0.01, light: colour('9a86cf') },
+  amber: { step: 18, share: 0.01, light: colour('fffbe6') },
 };
 /** The family of each part. @type {('' | Family)[]} */
-const FAMILY = ['', 'water', 'water', 'snow', '', 'gold', 'gold', 'gold', 'gold', 'gold', 'cloud'];
+const FAMILY = ['', 'water', 'water', 'snow', '', 'gold', 'gold', 'gold', 'gold', 'gold', 'cloud', 'velvet', 'amber', 'amber', 'amber', 'amber'];
 // A cloud lit from within is lighter than any of its own colours.
 const LIT = colours('c4bdac dddac6');
 
 // ---- A figure out of its picture and its map ----
 
+const NONE = { left: 0, top: 0, right: 0, bottom: 0 };
 /** @type {Record<Place, Record<Living, Room>>} */
 const ROOMS = {
-  portrait: { mountain: { left: 0, top: 0, right: 0, bottom: 0 }, storm: { left: 0, top: 0, right: 0, bottom: 0 } },
-  walk: { mountain: { left: 0, top: 0, right: 0, bottom: 0 }, storm: { left: 22, top: 4, right: 6, bottom: 0 } },
-  ride: { mountain: { left: 0, top: 0, right: 0, bottom: 0 }, storm: { left: 30, top: 0, right: 0, bottom: 4 } },
+  portrait: { mountain: NONE, storm: NONE, moth: NONE },
+  walk: { mountain: NONE, storm: { left: 22, top: 4, right: 6, bottom: 0 }, moth: NONE },
+  ride: { mountain: NONE, storm: { left: 30, top: 0, right: 0, bottom: 4 }, moth: NONE },
 };
 
 /**
@@ -146,7 +119,7 @@ export function figureOf(living, place, picture, map, { width: wide, height: hig
   // (Colours without their last byte, which is the same in all: smaller keys.)
   const from = new Int32Array(frames * PARTS + 1);
   /** @type {Record<string, Map<number, number>>} */
-  const seen = { water: new Map(), snow: new Map(), gold: new Map(), cloud: new Map() };
+  const seen = Object.fromEntries(Object.keys(FAMILIES).map((family) => [family, new Map()]));
   for (let y = 0, n = 0; y < high; y += 1) {
     for (let frame = 0; frame < frames; frame += 1) {
       for (let x = 0; x < wide; x += 1, n += 1) {
@@ -161,7 +134,7 @@ export function figureOf(living, place, picture, map, { width: wide, height: hig
   }
   for (let n = 1; n < from.length; n += 1) from[n] += from[n - 1];
   /** @type {Record<string, Uint32Array>} */
-  const ramps = { lit: LIT };
+  const ramps = { lit: LIT, ember: EMBER };
   /** @type {Record<string, Map<number, number>>} the step of each colour */
   const steps = {};
   for (const [family, counts] of Object.entries(seen)) {
@@ -306,18 +279,6 @@ function spotsOf({ base, cells, width, height, place }, frame) {
 
 // ---- Drawing ----
 
-/** A shape out of its rows, a digit for each pixel, "." for none. @param {string[]} rows @returns {Shape} */
-export const shaped = (rows) => ({ wide: rows[0].length, high: rows.length, shades: Uint8Array.from(rows.join('').replaceAll('.', '0'), Number) });
-
-/** @param {Board} board @param {number} x @param {number} y @param {number} one */
-export function put({ px, width, height }, x, y, one) {
-  if (x >= 0 && y >= 0 && x < width && y < height) px[y * width + x] = one;
-}
-/** The same where nothing is yet: behind the figure. @param {Board} board @param {number} x @param {number} y @param {number} one */
-export function under({ px, width, height }, x, y, one) {
-  if (x >= 0 && y >= 0 && x < width && y < height && px[y * width + x] === 0) px[y * width + x] = one;
-}
-
 /**
  * A figure at a tick, with all that lives in it and leaves it, on a board of
  * the figure's size.
@@ -339,7 +300,8 @@ export function paintFigure(figure, moment, board, { seed = 0, marks = true, bac
     eyes(figure, frame, tick, px);
     if (figure.place === 'portrait') flakes(figure, tick, seed, board);
     if (marks && figure.place === 'walk') for (let step = 0; step < STEPS; step += 1) drip(figure, tick, step, board);
-  } else {
+  } else if (figure.living === 'moth') paintMoth(figure, frame, tick, px);
+  else {
     cloud(figure, frame, tick, px);
     veins(figure, frame, tick, px);
     crown(figure, frame, tick, seed, px);
@@ -563,7 +525,10 @@ export function marksOf(figure, back = ROAD) {
     const { lip } = spots[lipFrame(step, frames)];
     // Set down on the heel, the foot lies flat a tick or two later.
     const flat = [0, 1, 2].map((later) => spots[mod(tick + later, frames)].sole);
-    return { tick, x: sole[0], y: sole[2] + 1, long: Math.max(...flat.map(([from, to]) => to - from + 1)), drop: lands < 0 || lip.length === 0 ? null : { x: Math.round(lip[lipOf(figure, step)] + back * lands) - sole[0], lands } };
+    const long = Math.max(...flat.map(([from, to]) => to - from + 1));
+    // An eye opens under the middle of it.
+    if (living === 'moth') return { tick, x: sole[0] + (long >> 1), y: sole[2] + 1, long: 0, drop: null };
+    return { tick, x: sole[0], y: sole[2] + 1, long, drop: lands < 0 || lip.length === 0 ? null : { x: Math.round(lip[lipOf(figure, step)] + back * lands) - sole[0], lands } };
   });
 }
 

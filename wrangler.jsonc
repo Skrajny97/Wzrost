@@ -149,8 +149,8 @@
     // On in the same release as the balance of all the forms: neither goes
     // without the other.
     "STATS_BY_HAND": "on",
-    // "on": the epic skins, the outfits of the Sklep Systemu whose water and
-    // storm live by themselves (src/client/epic-fx.js; DECISIONS.md, „Epickie
+    // "on": the epic skins, the outfits of the Sklep Systemu whose water,
+    // storm and light live by themselves (src/client/epic-fx.js; DECISIONS.md, „Epickie
     // skórki”). Off until the author says so and names their day (`since` in
     // data/cosmetics.json): tools/validate-data.mjs refuses it without one.
     "EPIC_SKINS": "off",

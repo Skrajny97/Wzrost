@@ -1,7 +1,7 @@
 // The epic skins alive (DECISIONS.md, „Epickie skórki”; src/client/epic-paint.js,
-// epic-ground.js and epic-fx.js): what their water and storm look like at each
-// tick, out of the pictures and the maps the game has, and what the scene of a
-// trip and the page get of them. The rules are the author's: only the art's own
+// epic-moth.js, epic-ground.js and epic-fx.js): what their water, storm and
+// light look like at each tick, out of the pictures and the maps the game has,
+// and what the scene of a trip and the page get of them. The rules are the author's: only the art's own
 // pixels, nothing see-through, the face left alone, in step with the walk.
 
 import assert from 'node:assert/strict';
@@ -9,7 +9,9 @@ import { readFileSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 
 import { LIFE, REACH, paintMark } from '../src/client/epic-ground.js';
+import { JOURNEY } from '../src/client/epic-moth.js';
 import { LOOP, STEPS, TICKS, figureOf, marksOf, paintFigure } from '../src/client/epic-paint.js';
+import { PART, PARTS, light } from '../src/client/epic-pixels.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 import { alphaOf, coloursOf } from './helpers/png.js';
 
@@ -41,6 +43,8 @@ function at(figure, tick, how) {
   paintFigure(figure, tick, board, how);
   return board.px;
 }
+/** Where the pixels of a part are on the board. */
+const placesOf = ({ cells: { at: places, from } }, frame, part) => [...places.subarray(from[frame * PARTS + part], from[frame * PARTS + part + 1])];
 const differing = (one, other) => one.reduce((count, colour, n) => count + (colour === other[n] ? 0 : 1), 0);
 
 describe('the figure of an epic skin at each tick', () => {
@@ -51,7 +55,7 @@ describe('the figure of an epic skin at each tick', () => {
         assert.deepEqual(at(figure, tick, { seed: 1 }), px, `${name}: tick ${tick} twice`);
         assert.deepEqual(at(figure, tick + LOOP, { seed: 1 }), px, `${name}: tick ${tick} a loop later`);
         const next = at(figure, tick + figure.frames, { seed: 1 });
-        assert.ok(differing(px, next) > 60, `${name}: tick ${tick} moves only ${differing(px, next)} pixels`);
+        assert.ok(differing(px, next) > 40, `${name}: tick ${tick} moves only ${differing(px, next)} pixels`);
       }
       // The seam of the loop is no jump: as much changes over it as at the same
       // step of the walk anywhere else.
@@ -83,9 +87,8 @@ describe('the figure of an epic skin at each tick', () => {
       for (let tick = 0; tick < LOOP; tick += 1) {
         const frame = tick % figure.frames;
         const px = at(figure, tick);
-        // The eyes, their brows and the nose under them (the map's part 4).
-        const { cells } = figure;
-        const eyes = [...cells.at.subarray(cells.from[frame * 11 + 4], cells.from[frame * 11 + 5])];
+        // The eyes, their brows and the nose under them.
+        const eyes = placesOf(figure, frame, PART.eyes);
         assert.ok(eyes.length > 0, `${name}: no eyes in picture ${frame}`);
         const [xs, ys] = [eyes.map((n) => n % figure.width), eyes.map((n) => Math.floor(n / figure.width))];
         for (let y = Math.min(...ys) - 2; y <= Math.max(...ys) + 5; y += 1) {
@@ -141,6 +144,51 @@ describe('the figure of an epic skin at each tick', () => {
     }
   });
 
+  // The light of the Zmierzchnica is all on the figure: whatever flew off the
+  // first two or round them the author took away.
+  test('nothing at all leaves the moth, not a pixel', () => {
+    for (const { name, figure } of figures.filter(({ skin }) => skin.living === 'moth')) {
+      for (let tick = 0; tick < LOOP; tick += 1) {
+        const base = figure.base[tick % figure.frames];
+        assert.ok(at(figure, tick).every((colour, n) => Boolean(colour) === Boolean(base[n])), `${name}: tick ${tick}`);
+      }
+    }
+  });
+
+  test('its light goes from the skull on the wing to the eyes and the next time back, in a portrait from one skull through the eyes to the other', () => {
+    for (const { name, place, figure } of figures.filter(({ skin }) => skin.living === 'moth')) {
+      const journey = JOURNEY[place];
+      assert.equal(LOOP % (2 * journey), 0, name);
+      /** The tick of a journey at which these pixels of every picture are the lightest. */
+      const brightest = (turn, pixels) => {
+        const glow = Array.from({ length: journey }, (_, age) => {
+          const tick = turn * journey + age;
+          const px = at(figure, tick);
+          const places = pixels(tick % figure.frames);
+          return places.reduce((sum, n) => sum + light(px[n]), 0) / places.length;
+        });
+        return glow.indexOf(Math.max(...glow));
+      };
+      const eyes = (frame) => placesOf(figure, frame, PART.eyes);
+      const skull = (side) => (frame) => {
+        const { from, a } = figure.cells;
+        return placesOf(figure, frame, PART.skull).filter((_, n) => a[from[frame * PARTS + PART.skull] + n] >> 5 === side);
+      };
+      const [there, back] = [0, 1].map((turn) => [brightest(turn, skull(0)), brightest(turn, eyes), ...(place === 'portrait' ? [brightest(turn, skull(1))] : [])]);
+      const rising = (ticks) => ticks.every((tick, n) => n === 0 || tick - ticks[n - 1] > 3);
+      assert.ok(rising(there), `${name}: ${there}`);
+      assert.ok(rising(back.toReversed()), `${name}, on its way back: ${back}`);
+      // Between two journeys the wing is as it is drawn: of its ribs, which are
+      // in no picture, nothing is seen.
+      const { from, at: places, a } = figure.cells;
+      for (const tick of [journey - 1, 2 * journey - 1]) {
+        const frame = tick % figure.frames;
+        const px = at(figure, tick);
+        for (let n = from[frame * PARTS + PART.velvet]; n < from[frame * PARTS + PART.velvet + 1]; n += 1) if (a[n] % 32 === 0) assert.equal(px[places[n]], figure.base[frame][places[n]], `${name}: tick ${tick}`);
+      }
+    }
+  });
+
   test('nothing is cut off at the edge of its canvas, whose sides are whole sixes (far-view.js)', () => {
     for (const { name, place, figure } of figures) {
       if (place === 'portrait') continue;
@@ -157,7 +205,7 @@ describe('the figure of an epic skin at each tick', () => {
 describe('what the steps leave on the road', () => {
   const walks = figures.filter(({ place }) => place === 'walk');
 
-  test('a print comes under the foot in front the very tick it is set down, a bolt from the cloak ends where it scorches the road', () => {
+  test('a print or an eye comes under the foot in front the very tick it is set down, a bolt from the cloak ends where it scorches the road', () => {
     for (const { name, skin, figure } of walks) {
       const marks = marksOf(figure);
       assert.deepEqual(marks.map((mark) => mark.tick), Array.from({ length: skin.living === 'storm' ? STEPS / 2 : STEPS }, (_, step) => step * (skin.living === 'storm' ? 8 : 4)), name);
@@ -169,6 +217,11 @@ describe('what the steps leave on the road', () => {
           assert.ok(row(2).slice(1, 11).every(Boolean), `${name}: no heel over the print at tick ${tick}`);
           assert.ok(long > 13 && long < 22, `${name}: a sole ${long} long`);
           assert.ok(row(0).every((colour) => colour === 0), `${name}: the print at tick ${tick} is not under the foot`);
+        } else if (skin.living === 'moth') {
+          // In the middle of the sole, right under it.
+          const across = (up) => [...base.subarray((y - up) * figure.width + x - 6, (y - up) * figure.width + x + 7)];
+          assert.ok(across(2).filter(Boolean).length > 8, `${name}: no foot over the eye at tick ${tick}`);
+          assert.ok(across(0).every((colour) => colour === 0), `${name}: the eye at tick ${tick} is not under the foot`);
         } else {
           const px = at(figure, tick);
           assert.ok([-1, 0, 1].some((side) => px[y * figure.width + x + side]), `${name}: no bolt over the scorch at tick ${tick}`);
@@ -183,7 +236,7 @@ describe('what the steps leave on the road', () => {
   });
 
   test('a mark is over in its time and stays within its reach', () => {
-    for (const living of ['mountain', 'storm']) {
+    for (const living of Object.keys(LIFE)) {
       for (const place of ['walk', 'ride']) {
         const long = place === 'walk' && living === 'mountain' ? 18 : 0;
         const spare = 12;

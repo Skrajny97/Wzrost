@@ -7,7 +7,7 @@
 import { LIFE, paintMark } from './epic-ground.js';
 import { LOOP, STEPS, TICKS, figureOf, paintFigure, roomOf } from './epic-paint.js';
 
-/** @typedef {import('./epic-paint.js').Board} Board */
+/** @typedef {import('./epic-pixels.js').Board} Board */
 /** @typedef {import('./epic-paint.js').Figure} Figure */
 /** @typedef {import('./epic-paint.js').Living} Living */
 /** @typedef {import('./epic-paint.js').Mark} Mark */

@@ -22,10 +22,21 @@ the drawing, clear where nothing moves, else
                 vein that place is, so that a light in the vein lights it
   staff         the spark, 0 for the ball; how far from the ball's middle
   bolt          1 on its edge; how high over the palm
-  eyes          0; 0
+  eyes          of a moth's mask how far from the iris in the hollow round it,
+                else 0; 0
+  velvet        the cloth of a moth's wing: 0 on a rib, then the steps the light
+                fades by round one, or, within the ring, WITHIN and those round
+                the skull; 16 more on the wing's edge, 32 more on the second
+                wing; how far the skull on it is, which is the way the light goes
+  amber         what is gold and brown on the wing: 1 for the ring round the
+                skull, else 0, and the same two marks; how far the skull is
+  skull         0 for bone, 1 for its hollows, 32 more for the second; 0
+  feeler        how far from its tip; 0
+  blade         as velvet, but for the first five bits; how far the skull is
 
 The mask (art/epic/<picture>.png) has one flat colour for each part (LEGEND)
-and is drawn with the picture. The current follows the folds as they are drawn:
+and is drawn with the picture. Only the ribs of a moth's wing are in the mask
+alone: they show while the light goes through them. The current follows the folds as they are drawn:
 their direction comes from the light and the dark of the water itself.
 
 One map serves every skin tone of its picture, so no skin may be in a mask:
@@ -53,10 +64,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, 'src/client/art')
 MASKS = os.path.join(ROOT, 'art/epic')
 
-PARTS = {'water': 1, 'foam': 2, 'snow': 3, 'eyes': 4, 'crown': 5, 'lightning': 6, 'vein': 7, 'staff': 8, 'bolt': 9, 'cloud': 10}
+PARTS = {'water': 1, 'foam': 2, 'snow': 3, 'eyes': 4, 'crown': 5, 'lightning': 6, 'vein': 7, 'staff': 8, 'bolt': 9, 'cloud': 10, 'velvet': 11, 'amber': 12, 'skull': 13, 'feeler': 14, 'blade': 15}
+# Of the mask alone: a rib of a moth's wing, which is velvet in the picture.
+RIB = 99
 LEGEND = {
     0x0060FF: 'water', 0x00E8FF: 'foam', 0xFFFFFF: 'snow', 0xFF00C8: 'eyes', 0xFFD800: 'crown',
     0xFF7800: 'lightning', 0xFF3C3C: 'vein', 0xA0FF00: 'staff', 0x00C850: 'bolt', 0x8C5AE6: 'cloud',
+    0x5028A0: 'velvet', 0xD29628: 'amber', 0xFFFAAA: 'skull', 0xE6C8A0: 'feeler', 0xFFAA00: 'blade', 0xB478FF: 'rib',
 }
 # Where a skin's pictures lie, with the end of the mask's name and the width of
 # one picture where there are several in a row.
@@ -68,6 +82,13 @@ FAST = 6
 # fades by (epic-paint.js cloud); farther off it takes none.
 NEAR = [1, 1, 2, 3, 4, 5, 6, 7, 9, 9]
 FAR = 15
+# How far the ring round a moth's skull reaches, and how far behind the light is
+# at the edges of the wing; the first step of the light within the ring
+# (WITHIN of epic-moth.js), and the one so far from a rib that it gets none.
+RING = 10.5
+LATE = 6
+WITHIN = 8
+DARK = 6
 
 sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location('thin_art', os.path.join(ROOT, 'tools/thin-art.py'))
@@ -79,7 +100,7 @@ def parts_of(mask):
     rgb = mask[:, :, 0].astype(int) << 16 | mask[:, :, 1].astype(int) << 8 | mask[:, :, 2]
     out = np.zeros(rgb.shape, int)
     for colour, name in LEGEND.items():
-        out[(rgb == colour) & (mask[:, :, 3] > 0)] = PARTS[name]
+        out[(rgb == colour) & (mask[:, :, 3] > 0)] = PARTS.get(name, RIB)
     unknown = (mask[:, :, 3] > 0) & (out == 0)
     if unknown.any():
         raise SystemExit(f'kolor spoza legendy: {sorted({hex(c) for c in rgb[unknown]})}')
@@ -116,7 +137,7 @@ def blurred(field, radius):
 def current(picture, water, down=0.25):
     """Which way the water runs at each of its pixels: along the folds, whose
     light and dark change the least that way, and a little (`down`) downwards."""
-    light = picture[:, :, 0] * 0.3 + picture[:, :, 1] * 0.59 + picture[:, :, 2] * 0.11
+    light = lightness(picture)
     # Beyond the water's edge it is as light as at it, or the outline would
     # count as a fold.
     at = lambda dy, dx: np.where(np.roll(np.roll(water, -dy, 0), -dx, 1), np.roll(np.roll(light, -dy, 0), -dx, 1), light)
@@ -237,8 +258,77 @@ def rest(parts, out):
             out[y, x, 1:3] = (int(not all(bolt[y + dy, x + dx] for dx, dy in AROUND[:2] + AROUND[4:6])), palm - y)
 
 
+def lightness(picture):
+    return picture[:, :, 0] * 0.3 + picture[:, :, 1] * 0.59 + picture[:, :, 2] * 0.11
+
+
+def off(cells, shape):
+    """How far each pixel is from the nearest of some cells."""
+    yy, xx = np.mgrid[:shape[0], :shape[1]]
+    away = np.full(shape, 999.0)
+    for y, x in cells:
+        away = np.minimum(away, np.hypot(yy - y, xx - x))
+    return away
+
+
+def beside(cells):
+    """What touches a set of cells and is none of it."""
+    near = np.zeros_like(cells)
+    for dx, dy in AROUND:
+        near |= np.roll(np.roll(cells, dy, 0), dx, 1)
+    return near & ~cells
+
+
+def wings(picture, parts, ribs, out):
+    """The wings of a moth, each round the skull on it."""
+    skulls = [piece for piece in pieces(parts == PARTS['skull']) if len(piece) > 12]
+    if not skulls:
+        return
+    light = lightness(picture)
+    velvet, amber, blade = (parts == PARTS[name] for name in ('velvet', 'amber', 'blade'))
+    yy, xx = np.mgrid[:parts.shape[0], :parts.shape[1]]
+    middles = [np.mean(piece, 0) for piece in skulls]
+    second = np.array([np.abs(xx - x) for _, x in middles]).argmin(0)
+    far = np.choose(second, [np.hypot(yy - y, xx - x) for y, x in middles])
+    ring = amber & (far < RING) & (light > 120)
+    # The light is behind at the edges of the wing.
+    late = np.maximum(0, LATE - off(np.argwhere(beside(velvet | amber | blade | (parts == PARTS['skull']))), parts.shape))
+    away = np.round(off(np.argwhere(ribs | (amber & (light > 120))), parts.shape))
+    near = np.where(away < 1, 0, np.minimum(DARK, 1 + away // 2))
+    # Within the ring the skull is the light.
+    near = np.where(far < RING - 2, WITHIN + far // 4, near)
+    # The edge that is seen against the sky: behind the wing, and under its tip.
+    sky = picture[:, :, 3] == 0
+    behind = [np.roll(sky, side, 1) | np.roll(sky, 2 * side, 1) for side in (1, -1)]
+    under = (np.roll(sky, -1, 0) | np.roll(sky, -2, 0)) & (far < RING + 6)
+    edge = np.choose(second, behind if len(middles) > 1 else behind[:1]) | under
+    for y, x in np.argwhere(velvet | amber | blade):
+        first = near[y, x] if velvet[y, x] else int(ring[y, x])
+        out[y, x, 1:3] = (first + 16 * edge[y, x] + 32 * second[y, x], down(round(far[y, x] + late[y, x])))
+    for number, piece in enumerate(skulls):
+        for y, x in piece:
+            out[y, x, 1] = 32 * number + int(light[y, x] < 110)
+
+
+def head(picture, parts, out):
+    """The hollows round a moth's eyes, and its feelers."""
+    if not (parts == PARTS['feeler']).any():
+        return
+    eyes = parts == PARTS['eyes']
+    round_iris = off(np.argwhere(eyes & (lightness(picture) > 70)), parts.shape)
+    for y, x in np.argwhere(eyes):
+        out[y, x, 1] = min(15, round(round_iris[y, x]))
+    for piece in pieces(parts == PARTS['feeler']):
+        foot = max(piece)
+        tip = max(piece, key=lambda cell: math.hypot(cell[0] - foot[0], cell[1] - foot[1]))
+        for y, x in piece:
+            out[y, x, 1] = round(math.hypot(y - tip[0], x - tip[1]))
+
+
 def map_of(picture, mask):
     parts = parts_of(mask)
+    ribs = parts == RIB
+    parts[ribs] = PARTS['velvet']
     out = np.zeros((*parts.shape, 4), np.uint8)
     out[parts > 0, 0] = parts[parts > 0] * 16
     out[parts > 0, 3] = 255
@@ -248,6 +338,8 @@ def map_of(picture, mask):
     clouds(parts, out)
     crown(parts, out)
     rest(parts, out)
+    wings(picture.astype(float), parts, ribs, out)
+    head(picture.astype(float), parts, out)
     return out
 
 
@@ -268,6 +360,12 @@ def striped(picture, made):
     out[part == 5] = np.stack([a * 40 % 256, 200 - b * 5, 60 + b * 5], -1)[part == 5]
     out[(part == 6) | (part == 7)] = np.stack([(a // FAST % 2) * 155 + 100, a * 0 + 80, a * 0], -1)[(part == 6) | (part == 7)]
     out[part == 10] = np.stack([(b // FAST % 2) * (FAR - a) * 8 + 40, 40 + a * 0, 200 - a * 8], -1)[part == 10]
+    wing = (part == 11) | (part == 12)
+    out[wing] = np.stack([(b // FAST % 2) * 60 + 60, 40 + (a & 16) * 6, 90 + (a >> 5) * 90], -1)[wing]
+    out[(part == 11) & (a % 16 == 0)] = (240, 200, 120)
+    out[(part == 12) & (a % 16 == 1)] = (250, 120, 40)
+    out[(part == 13) | (part == 15)] = np.stack([a % 32 * 8 + 90, 255 - a % 32 * 8, a * 0 + 60], -1)[(part == 13) | (part == 15)]
+    out[part == 14] = np.stack([255 - a * 9, a * 9, a * 0 + 160], -1)[part == 14]
     return out
 
 
