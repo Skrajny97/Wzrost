@@ -17278,7 +17278,6 @@ button.farm-plot {
 .orders-part {
   display: grid;
   gap: 8px;
-  container: orders / inline-size;
 }
 
 .orders-board {
@@ -17394,8 +17393,10 @@ button.farm-plot {
   background: none;
 }
 
-.order-note:has(.order-open:hover)::before {
-  filter: brightness(1.05);
+@media (hover: hover) {
+  .order-note:has(.order-open:hover)::before {
+    filter: brightness(1.05);
+  }
 }
 
 .order-do {
@@ -17815,7 +17816,7 @@ button.farm-plot {
 /* Narrow phones: less wood between the notes, so that who asks and the good
    stand side by side at twice their size on the narrowest too, where the
    board takes the screen's whole width. */
-@container orders (max-width: 345px) {
+@media (max-width: 377px) {
   .orders-board {
     gap: 18px 10px;
     padding: 18px 9px;
@@ -17827,7 +17828,7 @@ button.farm-plot {
   }
 }
 
-@container orders (max-width: 310px) {
+@media (max-width: 342px) {
   .orders-board {
     margin: 0 calc(-1 * var(--gutter));
     border-right: 0;
@@ -17846,48 +17847,46 @@ button.farm-plot {
 }
 
 /* On a computer the notes stand four in a row. */
-@container orders (min-width: 560px) {
-  .orders-board {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 22px 16px;
-    padding: 22px 18px;
-  }
+:root[data-layout='desktop'] .orders-board {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px 16px;
+  padding: 22px 18px;
+}
 
-  .order-note--wide {
-    grid-column: span 2;
-  }
+:root[data-layout='desktop'] .order-note--wide {
+  grid-column: span 2;
+}
 
-  .order-note--row {
-    grid-column: 1 / -1;
-  }
+:root[data-layout='desktop'] .order-note--row {
+  grid-column: 1 / -1;
+}
 
-  .order-note--day .order-pics,
-  .order-note--day .order-pic {
-    --pixel: 3;
-  }
+:root[data-layout='desktop'] .order-note--day .order-pics,
+:root[data-layout='desktop'] .order-note--day .order-pic {
+  --pixel: 3;
+}
 
-  .order-note--day .order-name {
-    font-size: 22px;
-  }
+:root[data-layout='desktop'] .order-note--day .order-name {
+  font-size: 22px;
+}
 
-  /* Beside two pictures so large the words have a third of the note, so a
-     longer name is smaller there. */
-  .order-note--day:not(.order-note--row) {
-    padding-right: 9px;
-    padding-left: 9px;
-  }
+/* Beside two pictures so large the words have a third of the note, so a
+   longer name is smaller there. */
+:root[data-layout='desktop'] .order-note--day:not(.order-note--row) {
+  padding-right: 9px;
+  padding-left: 9px;
+}
 
-  .order-note--day:not(.order-note--row) .order-face {
-    gap: 10px;
-  }
+:root[data-layout='desktop'] .order-note--day:not(.order-note--row) .order-face {
+  gap: 10px;
+}
 
-  .order-note--day:not(.order-note--row) .order-label {
-    letter-spacing: 0.09em;
-  }
+:root[data-layout='desktop'] .order-note--day:not(.order-note--row) .order-label {
+  letter-spacing: 0.09em;
+}
 
-  .order-note--day:not(.order-note--row) .order-name--long {
-    font-size: 18px;
-  }
+:root[data-layout='desktop'] .order-note--day:not(.order-note--row) .order-name--long {
+  font-size: 18px;
 }
 
 /* An order's window: the note itself, larger. */

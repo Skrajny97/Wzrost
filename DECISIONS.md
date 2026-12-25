@@ -23366,7 +23366,7 @@ Autor: „Niech te zlecenia się też lepiej wyświetlają w sensie będą ładn
 5. **Sołtys jest pod tablicą**, nie nad nią, a karta „Bractwa” pod zleceniami zniknęła, bo stopnie są w okienku dębu. Adres jego stołu do kart (`#/osada/board/cards`) nadal pokazuje sołtysa i karty na górze.
 6. **Rozstrzygnięte szczegóły:**
    - każdy obrazek stoi w całkowitej wielokrotności swojej wielkości, a pochyla się tylko papier, żeby piksele i litery zostały proste;
-   - na ekranach do 340 px tablica zajmuje całą szerokość telefonu, więc postać i rzecz mieszczą się obok siebie także tam;
+   - na ekranach do 342 px tablica zajmuje całą szerokość telefonu, więc postać i rzecz mieszczą się obok siebie także tam;
    - pojedyncza szeroka kartka na komputerze zajmuje cały rząd;
    - „Poproś gildię” prosi tylko o to, czego brakuje także ze Skrzynią Konta;
    - kropka na zakładce liczy własne zapasy postaci, jak serwer, ale już wszystkie rzeczy ze zlecenia i zlecenie dnia.
