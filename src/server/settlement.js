@@ -59,6 +59,7 @@ import {
   evolvedSkills,
   gearKey,
   gearPower,
+  statAsOf,
   statWeightsOf,
   affixOutside,
   anyMaterialStacks,
@@ -1218,13 +1219,19 @@ function reforgeView(entry, materials, { key, form, gains, who }, free = false) 
   const shown = upgradedItem(item, content());
   const cost = reforgeCost(item, item.reforged ?? 0, content());
   const need = cost.materials;
+  // What the player's own form counts as another stat (`as`): a gracz asked
+  // on 25.12.2026 why the Intelekt of a Wielki Inkwizytor has the star.
+  const counted = entry.companion ? {} : statAsOf(key, content());
   return {
     id: item.id,
     name: itemName(item, content()),
     rarity: item.rarity,
     ...wearView(entry),
     affixes: shown.affixes.map((affix) => `${propertyName(affix.stat, content())}: +${affix.value}`),
-    hints: affixHints(shown.affixes, key, form, gains).map((hint, index) => (free && affixOutside(item, index, who, content()) ? { ...hint, free: true } : hint)),
+    hints: affixHints(shown.affixes, key, form, gains).map((hint, index) => {
+      const as = counted[shown.affixes[index].stat];
+      return { ...hint, ...(as && { as: content().statsById[as].name }), ...(free && affixOutside(item, index, who, content()) && { free: true }) };
+    }),
     gold: cost.gold,
     materials: need && { ...rarityNeedView(materials, need, content()), rarityName: content().raritiesById[need.rarity].name },
   };
@@ -1275,12 +1282,16 @@ function pendingView(pending, player = null) {
   if (!pending) return null;
   const { item, affix, options } = pending;
   const powers = optionPowers(pending, player);
+  // What each counts as for the player's own form (`as`), as in reforgeView.
+  const counted = pending.companion || !player ? {} : statAsOf(gearKey(player.row.class_id, player.row.evolution, content()), content());
+  const as = options.map((option) => (counted[option.stat] ? content().statsById[counted[option.stat]].name : null));
   return {
     itemId: item.id,
     name: itemName(item, content()),
     ...(pending.companion && wearView(pending)),
     old: affixLabel(beforeReforge(pending), affix),
     options: options.map((option) => affixLabel(withAffix(item, affix, option), affix)),
+    ...(as.some(Boolean) && { as }),
     ...(powers && { powers }),
   };
 }

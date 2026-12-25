@@ -14,7 +14,7 @@ import { SLOT_ICONS } from './icons.js';
 import { itemTip } from './item-tip.js';
 import { settingLines } from './jewel-setting.js';
 import { powerChange, simpleMode } from './power.js';
-import { itemSummary, itemTitle } from './screens/character.js';
+import { itemSummary, itemTitle, sortedTiles, sortPlace } from './screens/character.js';
 import { DOING, buildLocked, call, state } from './state.js';
 import { closeSheet, confirmAction, openSheet, withButton } from './ui.js';
 import { HASHES, SET_CHOICE, inLine, loadChoice, mineralIcon, percentText, saveChoice } from './work-parts.js';
@@ -84,9 +84,8 @@ export function settingForm(character, jewelcrafting, { who, idle = false, tiles
   const core = character.core?.open ? { id: 'core', core: true, name: coreSlot?.name ?? t('Rdzeń'), slotName: t('Artefakty Rdzenia'), gem: coreGem, pendingGem: character.core.pendingGem ?? null } : null;
   const worn = [...state.content.slots.map((slot) => character.equipment[slot.id]).filter(Boolean), ...(core ? [core] : [])];
   // Every item of the bag takes a gem as a worn one does (settingOrder on
-  // the server), the highest level first, then the rarest.
-  const rarityRank = (item) => state.content.rarities.findIndex((one) => one.id === item.rarity);
-  const bag = [...character.bag].sort((a, b) => b.level - a.level || rarityRank(b) - rarityRank(a));
+  // the server), the highest level first until another order is chosen.
+  const { bag } = character;
   // On an exploration what the character wears and the Rdzeń wait for its
   // end, as the exploration's report is made with them (requireAtHome on
   // the server).
@@ -218,19 +217,21 @@ export function settingForm(character, jewelcrafting, { who, idle = false, tiles
       h('span', { class: 'set-bag-gem' }, gemMark(item.gem), h('span', { class: 'visually-hidden', text: gemNow(item) })),
     );
   const bagList = h('ul', { class: 'item-list' });
-  const more = h('button', { type: 'button', class: 'button button--world', text: t('Pokaż kolejne'), onClick: () => showBag(bagList.childElementCount + SET_BAG_STEP) });
-  const showBag = (count) => {
-    fill(bagList, bag.slice(0, count).map((item) => h('li', {}, bagRow(item))));
+  const more = h('button', { type: 'button', class: 'button button--world', text: t('Pokaż kolejne'), onClick: () => showBag(shownOfBag + SET_BAG_STEP) });
+  let shownOfBag = SET_BAG_STEP;
+  const showBag = (count = shownOfBag) => {
+    shownOfBag = count;
+    fill(bagList, sortedTiles('setting', bag, (item) => h('li', {}, bagRow(item)), { most: count }));
     more.hidden = count >= bag.length;
   };
-  showBag(SET_BAG_STEP);
+  const bagSorter = sortPlace('setting', bag.length, showBag);
   const bagSection = h(
     'section',
     { class: 'set-bag', 'aria-labelledby': 'set-bag-title' },
     h('h3', { class: 'workshop-subtitle', id: 'set-bag-title', text: t('Z plecaka') }),
     // What the section is for (21.11.2026).
     !tiles && lines.bag && h('p', { class: 'muted small set-bag-note', text: lines.bag }),
-    bag.length === 0 ? h('p', { class: 'muted', text: t('W plecaku nie ma przedmiotów do oprawienia.') }) : [bagList, more],
+    bag.length === 0 ? h('p', { class: 'muted', text: t('W plecaku nie ma przedmiotów do oprawienia.') }) : [bagSorter, bagList, more],
   );
 
   // The sheet of one item: the item and its gem now, the gem to set and

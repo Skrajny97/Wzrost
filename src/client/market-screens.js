@@ -35,7 +35,7 @@ import { t } from './i18n.js';
 import { itemIcon } from './icons.js';
 import { detailsFold, powerBox, signedPower, simpleMode } from './power.js';
 import { cardWord, goodsColor, goodsFacts, goodsMeta, goodsSheet, itemEntry, left, numberField, setCards, stackArt } from './screens/market.js';
-import { itemTitle, rackedText } from './screens/character.js';
+import { bagSortRow, byTiers, itemTitle, rackedText, slotGem, sortBag, sortsByTier, upgradeBadge } from './screens/character.js';
 import { buyPanel } from './shop-tiles.js';
 import { squareDoors } from './square-doors.js';
 import { call, serverNow, state } from './state.js';
@@ -75,7 +75,7 @@ const parentOf = ({ tab }) => (['items', 'better', 'auctions', 'goods', 'find'].
 
 // The offers' orders: the best for the one shopping first; by the price; the
 // soonest to end or the newest first (players' remarks, 11 and 17.11.2026); by
-// the item's level (22.12.2026).
+// the item's level (22.12.2026) or its Tier (25.12.2026).
 const SORTS = [
   ['best', 'Najlepsze'],
   ['cheap', 'Najtańsze'],
@@ -83,6 +83,7 @@ const SORTS = [
   ['ends', 'Kończące się'],
   ['new', 'Najnowsze'],
   ['high', 'Od najwyższego poziomu'],
+  ['tier', 'Od najwyższego Tieru'],
   ['low', 'Od najniższego poziomu'],
 ];
 // Those that order goods too, over a list that mixes them with items.
@@ -1018,7 +1019,9 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
   }
 
   // "Sprzedaję": the bag, each thing with what it usually sells for, or what
-  // the scrapper pays.
+  // the scrapper pays; an item with its upgrade, its stars and the gem set in
+  // it, and its items in the bag's own order ("Sortuj:"; two graczy,
+  // 25.12.2026).
   const sellKind = (goods) => (goods.kind === 'effect-card' ? 'card' : goods.kind === 'pantry' ? (goods.group === 'dish' ? 'dish' : 'ingredient') : goods.kind);
   const sellKinds = () => [{ id: 'item', name: t('Przedmioty') }, ...KINDS.filter(([kind]) => kind !== 'pantry' && kind !== 'card').map(([id, name]) => ({ id, name: t(name) })), { id: 'dish', name: t('Potrawy') }, { id: 'ingredient', name: t('Składniki') }, { id: 'card', name: kindName('card') }];
   const BAG_PAGE = 40;
@@ -1027,7 +1030,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     const title = t('Sprzedaję');
     if (!screen) return [heading(title, t('Co wystawiasz?')), waitWords()];
     const { numbers } = screen;
-    const goods = [...screen.items.map((item) => ({ kind: 'item', item, scrap: item.price, usual: item.usual })), ...screen.stacks];
+    const goods = [...sortBag('items', screen.items).map((item) => ({ kind: 'item', tier: item.tier, item, scrap: item.price, usual: item.usual })), ...screen.stacks];
     if (goods.length === 0) return [heading(title, t('Co wystawiasz?')), card(h('p', { class: 'mk-empty', text: t('W plecaku nie ma nic do wystawienia. Założonych i przypisanych przedmiotów się nie wystawia.') }))];
     const full = numbers.open >= numbers.limit;
     const categories = categoriesOf(goods, sellKind, sellKinds());
@@ -1043,23 +1046,31 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
           type: 'button',
           class: `mk-bag-tile${one.busy || full ? ' mk-bag-tile--off' : ''}`,
           'data-sell-pick': one.kind === 'item' ? `item:${one.item.id}` : `${one.kind}:${one.key}`,
-          'aria-label': `${nameOf(one)}${one.count > 1 ? `, ${formatNumber(one.count)}` : ''}${usual !== null ? `, ${t('zwykle {gold} zł', { gold: tenth(usual) })}` : ''}`,
+          'aria-label': `${nameOf(one)}${one.item?.gem ? `, ${one.item.gem.name}` : ''}${one.count > 1 ? `, ${formatNumber(one.count)}` : ''}${usual !== null ? `, ${t('zwykle {gold} zł', { gold: tenth(usual) })}` : ''}`,
           onClick: (event) => {
             if (one.busy) return toast(cardWord('inMatch'));
             if (full) return toast(t('Masz już {count} ofert na Targowisku. Wystawisz więcej, gdy któraś się skończy.', { count: formatNumber(numbers.limit) }));
             withButton(event.currentTarget, () => sellSheet(one, numbers, { send: listed }));
           },
         },
-        slotArt(one, one.count > 1 && h('span', { class: 'slot-level', text: formatNumber(one.count) })),
+        slotArt(one, one.count > 1 && h('span', { class: 'slot-level', text: formatNumber(one.count) }), one.kind === 'item' && [upgradeBadge(one.item), slotGem(one.item.gem)]),
         price === null ? h('span', { class: 'mk-note', text: '—' }) : coin(price >= 1e5 ? shortGold(Math.round(price)) : one.kind === 'item' ? formatNumber(Math.round(price)) : tenth(price), usual === null ? 'mk-gold--scrap' : ''),
       );
+    };
+    // By Tier each Tier's items under its name, and the rest after them.
+    const tiles = (list) => {
+      if (!sortsByTier('items')) return list.map(tile);
+      const items = list.filter((one) => one.kind === 'item');
+      const rest = list.filter((one) => one.kind !== 'item');
+      return [...byTiers(items, tile, 'div'), items.length > 0 && rest.length > 0 && h('div', { class: 'bag-tier', text: t('Inne towary') }), ...rest.map(tile)];
     };
     return [
       heading(title, full ? t('Wszystkie miejsca zajęte') : t('Co wystawiasz?')),
       card(
         full && h('p', { class: 'region-warning', text: t('Masz już {count} ofert na Targowisku. Wystawisz więcej, gdy któraś się skończy.', { count: formatNumber(numbers.limit) }) }),
         categories.length > 1 && h('div', { class: 'mk-scroll', role: 'group', 'aria-label': t('Rodzaj towaru') }, [{ id: ALL, name: t('Wszystko'), count: goods.length }, ...categories].map((one) => chip(`${one.name} ${formatNumber(one.count)}`, one.id === chosen, () => { bagCategory = one.id; bagShown = null; render(); }, `bag-${one.id}`))),
-        h('div', { class: 'mk-bag' }, shown.slice(0, size).map(tile)),
+        shown.filter((one) => one.kind === 'item').length > 1 && bagSortRow('items', render),
+        h('div', { class: 'mk-bag' }, tiles(shown.slice(0, size))),
         h('p', { class: 'mk-legend', text: t('Złota cena: za tyle zwykle sprzedają gracze. Szara: tyle da złomiarz.') }),
         shown.length > size && h('button', { type: 'button', class: 'button button--world', text: t('Pokaż kolejne ({count})', { count: formatNumber(shown.length - size) }), onClick: () => { bagShown = size + BAG_PAGE; render(); } }),
       ),

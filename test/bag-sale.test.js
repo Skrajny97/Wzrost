@@ -171,7 +171,7 @@ describe('the bag\'s marked items sold to the scrapper, through the API', () => 
     assert.equal(data.scrapperPick.errors, undefined);
     assert.deepEqual(
       data.anvilSort.orders.map((order) => order.id),
-      ['worn', 'new', 'rarity', 'level', 'upgrade', 'slot'],
+      ['worn', 'new', 'rarity', 'tier', 'level', 'upgrade', 'slot'],
     );
   });
 });

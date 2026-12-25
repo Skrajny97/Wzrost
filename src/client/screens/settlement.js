@@ -36,7 +36,7 @@ import { stackName, stitchChange, tanneryCard } from '../tannery.js';
 import { wantedCard } from '../wanted.js';
 import { chamberWaits, HERMIT_PAGES, HERMIT_TABS, hermitBoard, hermitPage } from '../hermit.js';
 import { residentGifts } from '../resident-gifts.js';
-import { itemSummary, piecesText, starWords } from './character.js';
+import { bagSortRow, itemSummary, piecesText, sortedTiles, starWords } from './character.js';
 import { playSound } from '../sound.js';
 import { goodsFacts, goodsMeta, stackArt } from './market.js';
 import { MARKET, marketPage, mountMarket } from '../market-screens.js';
@@ -579,6 +579,14 @@ export function mountSettlement(container, { params = {} } = {}) {
     const view = itemView(item.id);
     return view ? itemSummary(view) : h('span', { class: 'item-name', text: item.name });
   };
+  // The items a service takes, with "Sortuj:" over them: the worn first, as
+  // the server gives them, until another order is chosen (`draw` then draws
+  // the list again). Each is sorted by its card (itemView); one a companion
+  // wears has no number of its own for "Najnowsze", so it comes last there.
+  const servicePicks = (items, draw, row) => {
+    const entries = items.map((item) => ({ level: 0, ...itemView(item.id), id: typeof item.id === 'number' ? item.id : 0, pick: item }));
+    return [items.length > 1 && bagSortRow('service', draw), h('ul', { class: 'item-list' }, sortedTiles('service', entries, ({ pick }) => h('li', {}, row(pick))))];
+  };
   const pickMark = () => h('span', { class: 'trade-pick-mark', 'aria-hidden': 'true' }, icon('check', { size: 18 }));
   // Who wears an item of a service's list: „Założony” for the character's
   // own, and „Nosi Dobrogost” for one a hired companion wears (1.12.2026).
@@ -665,17 +673,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           ? h('p', { class: 'muted', text: t('Nie masz broni ani pancerza do zaklęcia.') })
           : [
               h('p', { class: 'sheet-text', text: t('Wybierz broń albo część pancerza. Broń doda do każdego ciosu obrażenia od żywiołu, a pancerz da odporność na ten żywioł.') }),
-              h(
-                'ul',
-                { class: 'item-list' },
-                items.map((item) =>
-                  h(
-                    'li',
-                    {},
-                    h('button', { type: 'button', class: 'item-row', onClick: () => pickElement(item.id) }, itemHead(item), wornChip(item)),
-                  ),
-                ),
-              ),
+              servicePicks(items, pickItem, (item) => h('button', { type: 'button', class: 'item-row', onClick: () => pickElement(item.id) }, itemHead(item), wornChip(item))),
             ],
       );
     }
@@ -739,6 +737,10 @@ export function mountSettlement(container, { params = {} } = {}) {
     data.reforge.freeUntil &&
     h('p', { class: 'system-hint settlement-free', text: t('Do {date} afiksy statystyk spoza Twojej klasy zmienisz za darmo. Każdy afiks raz.', { date: dayFormat.format(new Date(data.reforge.freeUntil - 1)) }) });
 
+  // The words after an affix of a stat the player's form counts as another,
+  // as after a line of an item's card (countedNote in character.js).
+  const countedAs = (stat) => stat && h('span', { class: 'item-counted', text: `, ${t('u Ciebie jako {stat}', { stat })}` });
+
   function reforgeSheet() {
     const body = h('div', { class: 'settlement-reforge' });
     openSheet(h('h2', { class: 'sheet-title', text: t('Zaklęcie afiksu') }), body);
@@ -756,17 +758,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           : [
               h('p', { class: 'sheet-text', text: t('Wybierz przedmiot. Zaklinaczka zaklnie jeden jego afiks: wylosuje go od nowa.') }),
               freeNote(),
-              h(
-                'ul',
-                { class: 'item-list' },
-                items.map((item) =>
-                  h(
-                    'li',
-                    {},
-                    h('button', { type: 'button', class: 'item-row', onClick: () => pickAffix(item.id) }, itemHead(item), affixChips(item)),
-                  ),
-                ),
-              ),
+              servicePicks(items, pickItem, (item) => h('button', { type: 'button', class: 'item-row', onClick: () => pickAffix(item.id) }, itemHead(item), affixChips(item))),
             ],
       );
     }
@@ -808,7 +800,7 @@ export function mountSettlement(container, { params = {} } = {}) {
                   type: 'button',
                   class: 'item-row trade-pick settlement-pick',
                   'aria-pressed': String(index === chosen),
-                  'aria-label': [label, hint.important && t('ważne dla Twojej klasy'), hint.worth && t('warto zakląć'), hint.free && t('za darmo')].filter(Boolean).join(', '),
+                  'aria-label': [label, hint.as && t('u Ciebie jako {stat}', { stat: hint.as }), hint.important && t('ważne dla Twojej klasy'), hint.worth && t('warto zakląć'), hint.free && t('za darmo')].filter(Boolean).join(', '),
                   onClick: () => {
                     chosen = index;
                     draw();
@@ -819,6 +811,7 @@ export function mountSettlement(container, { params = {} } = {}) {
                   { class: 'settlement-pick-text' },
                   hint.important && h('span', { class: 'affix-star', 'aria-hidden': 'true', text: '★ ' }),
                   label,
+                  countedAs(hint.as),
                   hint.worth && h('span', { class: 'affix-worth', text: t('Warto zakląć') }),
                   hint.free && h('span', { class: 'affix-worth', text: t('Za darmo') }),
                 ),
@@ -874,7 +867,7 @@ export function mountSettlement(container, { params = {} } = {}) {
                     showResult(answer.result, again);
                   }),
               },
-              h('span', { class: 'settlement-pick-text', text: label }),
+              h('span', { class: 'settlement-pick-text' }, label, countedAs(pending.as?.[option])),
               powers && powerChange(powers[option]),
               icon('chevron', { size: 18 }),
             ),
@@ -1268,17 +1261,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         h('p', { class: 'sheet-text', text: t('Kowal przekuje przedmiot o stopień rzadkości wyżej, raz na przedmiot, teraz najwyżej do rzadkości „{rarity}”.', { rarity: data.forge.topName }) }),
         items.length === 0
           ? h('p', { class: 'muted', text: t('Nie masz przedmiotu, który kowal może teraz przekuć.') })
-          : h(
-              'ul',
-              { class: 'item-list' },
-              items.map((item) =>
-                h(
-                  'li',
-                  {},
-                  h('button', { type: 'button', class: 'item-row', onClick: () => raiseItem(item.id) }, itemHead(item), wornChip(item)),
-                ),
-              ),
-            ),
+          : servicePicks(items, pickItem, (item) => h('button', { type: 'button', class: 'item-row', onClick: () => raiseItem(item.id) }, itemHead(item), wornChip(item))),
       );
     }
 

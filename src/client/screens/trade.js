@@ -22,7 +22,7 @@ import { narratorIdle } from '../narrator.js';
 import { playSound } from '../sound.js';
 import { call, serverNow, state, walletEntries } from '../state.js';
 import { closeSheet, confirmAction, openSheet, pageHeading, toast, withButton } from '../ui.js';
-import { bagItemTile, classFits, itemDetails, itemTitle, levelLocked, levelLockText, materialTitle, waitBadge } from './character.js';
+import { bagItemTile, bagSortRow, classFits, itemDetails, itemTitle, levelLocked, levelLockText, materialTitle, sortedTiles, waitBadge } from './character.js';
 
 const HASH = '#/wymiana';
 const EVERY_MS = 2000;
@@ -590,7 +590,8 @@ export function mountTrade(container, { backHash }) {
     return [
       h('p', { class: 'bag-note', text: t('Wybrane: {count} z {max}.', { count: editing.items.size, max: maxItems }) }),
       pocket.bound > 0 && h('p', { class: 'bag-note', text: t('Przedmiotów przypisanych do konta nie wymienisz.') }),
-      h('ul', { class: 'bag-grid salvage-grid trade-picks' }, pocket.items.map((item) => h('li', {}, bagItemTile(item, { pick: editing.items.has(item.id), onClick: () => toggle(item) })))),
+      pocket.items.length > 1 && bagSortRow('items', render),
+      h('ul', { class: 'bag-grid salvage-grid trade-picks' }, sortedTiles('items', pocket.items, (item) => h('li', {}, bagItemTile(item, { pick: editing.items.has(item.id), onClick: () => toggle(item) })))),
     ];
   }
 

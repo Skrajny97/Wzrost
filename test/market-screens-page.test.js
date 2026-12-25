@@ -763,6 +763,23 @@ describe('one\'s own trade', () => {
     assert.ok(says(container, 'W plecaku nie ma nic do wystawienia.'));
   });
 
+  test('"Sprzedaję": an item with its upgrade, its stars and its gem; its items by Tier too, the rest after them (two graczy, 25.12.2026)', async () => {
+    const gem = { id: 'ruby', name: 'Rubin', color: '#d1435b' };
+    const items = [ringItem(41, 'Lisi Pierścień', 30, { tier: 'Tier II', classLevel: 10, upgrade: 10, stars: 2, gem }), ringItem(42, 'Pierścień Wilka', 30, { tier: 'Tier X', classLevel: 200 })];
+    screenOf = () => ({ ...BAG, items });
+    await mount('sell');
+    const marks = (id) => ['slot-level', 'slot-gem'].map((name) => all(by(container, 'data-sell-pick', `item:${id}`), (one) => one.classList.contains(name)).map((one) => one.textContent));
+    assert.deepEqual([marks(41), marks(42)], [[['+10★2'], ['']], [[], []]]);
+    assert.match(by(container, 'data-sell-pick', 'item:41').getAttribute('aria-label'), /Rubin/);
+    const shown = () => all(container, (one) => one.classList.contains('mk-bag'))[0].children.map((one) => one.getAttribute('data-sell-pick') ?? one.textContent);
+    const before = shown();
+    assert.deepEqual(before.slice(0, 2), ['item:41', 'item:42']);
+    button(container, 'Tier').click();
+    assert.deepEqual(shown(), ['Tier X', 'item:42', 'Tier II', 'item:41', 'Inne towary', ...before.slice(2)]);
+    button(container, 'Najnowsze').click();
+    assert.deepEqual(shown(), before);
+  });
+
   test('"Moje oferty": what the gold is for, what came back, what stands and how it goes, the free places', async () => {
     screenOf = () => MINE;
     await mount('mine');

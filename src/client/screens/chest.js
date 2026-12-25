@@ -58,7 +58,7 @@ import { itemIcon } from '../icons.js';
 import { itemTip } from '../item-tip.js';
 import { call, state, walletEntries } from '../state.js';
 import { closeSheet, confirmAction, openSheet, systemPanel, toast, withButton } from '../ui.js';
-import { bagItemTile, bagSortRow, bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemSheet, itemTitle, levelLocked, materialTitle, sortBag, upgradeBadge, waitBadge } from './character.js';
+import { bagItemTile, bagSortRow, bareCompare, bareOf, bareTitle, compareTable, itemDetails, itemSheet, itemTitle, levelLocked, materialTitle, sortedTiles, upgradeBadge, waitBadge } from './character.js';
 
 // The chip open last, kept while the game is open: "items", a kind of goods
 // (KINDS) or "card" for Talia Systemu's cards.
@@ -251,8 +251,11 @@ export function mountChest(container, onBack) {
     const picking = marking?.tab === 'items' && !marking.put;
     const putting = marking?.tab === 'items' && marking.put;
     const busy = busyItems(chest);
-    const bag = sortBag('items', character.bag);
+    const { bag } = character;
     const ready = bag.filter((item) => !busy.has(item.id));
+    // The chest's in the order chosen for the bag too, the last put in first
+    // in "Najnowsze" as in the bag (the server gives them as they came).
+    const kept = [...chest.items].reverse();
     const used = character.bagUsed ?? character.bag.length;
     const capacity = character.bagCapacity;
     const inChest = h(
@@ -264,10 +267,11 @@ export function mountChest(container, onBack) {
         ? h('p', { class: 'muted', text: t('Skrzynia jest pusta. Włóż do niej przedmiot z plecaka.') })
         : [
             picking ? h('p', { class: 'bag-note', text: t('Wybierz przedmioty do wyjęcia. Ponowny wybór odznacza przedmiot.') }) : takeButtons('items', { all: 'items' }),
+            kept.length > 1 && !picking && bagSortRow('items', render),
             h(
               'ul',
               { class: 'bag-grid chest-grid' },
-              chest.items.map((item) => h('li', {}, chestTile(item, character, picking ? markOf(item.id) : { onClick: () => chestItemSheet(item, character) }))),
+              sortedTiles('items', kept, (item) => h('li', {}, chestTile(item, character, picking ? markOf(item.id) : { onClick: () => chestItemSheet(item, character) }))),
             ),
           ],
     );
@@ -293,7 +297,7 @@ export function mountChest(container, onBack) {
             h(
               'ul',
               { class: 'bag-grid chest-grid' },
-              (putting ? ready : bag).map((item) =>
+              sortedTiles('items', putting ? ready : bag, (item) =>
                 h(
                   'li',
                   {},

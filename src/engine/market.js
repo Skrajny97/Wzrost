@@ -553,15 +553,16 @@ export const itemBuyCeiling = (item, content) => sellPrice(item, content, topSel
 // first, as before, or by the price of a piece, the cheapest or the
 // dearest first, or the newest offers first (a player's remark the author
 // passed on, 17.11.2026: „I w targowisku sortowanie od najnowszych
-// dodanych?”). The server reads the open offers in a light form and asks
+// dodanych?”), or, over items, by their level or their Tier (25.12.2026).
+// The server reads the open offers in a light form and asks
 // for the views of the page only, so the filters see every offer, not
 // just the first hundred.
 export const OFFER_SHOWS = ['all', 'for-me', 'bidding'];
-export const OFFER_SORTS = ['ends', 'cheap', 'dear', 'new', 'high', 'low', 'best'];
-// The orders of a list of items only: by their level, and by how much
-// stronger each makes the one it is looked at for (`change`, the difference in
-// Moc the server counts).
-const ITEM_SORTS = ['high', 'low', 'best'];
+export const OFFER_SORTS = ['ends', 'cheap', 'dear', 'new', 'high', 'low', 'tier', 'best'];
+// The orders of a list of items only: by their level, by their Tier, the
+// highest first, and by how much stronger each makes the one it is looked at
+// for (`change`, the difference in Moc the server counts).
+const ITEM_SORTS = ['high', 'low', 'tier', 'best'];
 
 // The item levels "Na mój poziom" shows a character (a player's wish passed
 // on by the author, 22.12.2026: „dodać więcej filtrowania przedmiotów np
@@ -770,6 +771,18 @@ const ORDERS = {
   best: (a, b) => (b.change ?? -Infinity) - (a.change ?? -Infinity) || a.endsAt - b.endsAt || a.id - b.id || 0,
 };
 
+// The highest Tier first, by the class level an item's base asks for, which
+// every Tier has its own of; within one the highest level first.
+/**
+ * @param {Content} content
+ * @returns {(a: Offer, b: Offer) => number}
+ */
+const byTier = (content) => {
+  /** @param {Offer} offer */
+  const classLevel = ({ item }) => (item?.base && content.basesById[item.base] ? baseClassLevel(item.base, content) : 0);
+  return (a, b) => classLevel(b) - classLevel(a) || ORDERS.high(a, b);
+};
+
 // The offers (`offers`: { id, kind, key, count, item: { base, slot, rarity,
 // level } of an item, startPrice, buyNow, bid, endsAt, myBid, and piecePrice
 // and listed of one sold by the piece }, the character's own
@@ -912,7 +925,7 @@ export function browseOffers(offers, asked, team, content) {
   }
   const limit = Number.isInteger(asked?.limit) && asked.limit > 0 ? Math.min(asked.limit, most) : page;
   view.limit = limit;
-  const ids = [...shown].sort(ORDERS[view.sort]).slice(0, limit).map((offer) => offer.id);
+  const ids = [...shown].sort(view.sort === 'tier' ? byTier(content) : ORDERS[view.sort]).slice(0, limit).map((offer) => offer.id);
   // All the items the one shopping can put on now, whatever the search
   // shows (`fits`): what the server counts the changes of Moc for.
   const shopping = Object.hasOwn(people, asked?.who ?? '') ? asked.who : 'me';

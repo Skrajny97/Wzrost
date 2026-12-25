@@ -3573,6 +3573,11 @@
       "id": "0.8.77",
       "title": "Wersja 0.8.77",
       "body": "- Brama Wypraw: gdy Twoja drużyna jest w drodze, pod mapą idzie cała piątka obok siebie, w swoich strojach i na swoich wierzchowcach.\n- Brama Wypraw: okno „Twoja drużyna” pokazuje teraz wszystkich, którzy poszli, także echa i towarzyszy na wolnych miejscach.\n- iPhone: okna nie otwierają się już z niebieską ramką wokół krzyżyka.\n- Sklep Systemu: w zakładce Chowańce wierzchowiec nie zastyga już po przejściu do innej zakładki i z powrotem."
+    },
+    {
+      "id": "0.8.78",
+      "title": "Wersja 0.8.78",
+      "body": "- Sortowanie po Tierze: „Sortuj:” ma nowy przycisk „Tier”. Najwyższy jest na początku, a nad przedmiotami każdego Tieru stoi jego nazwa.\n- Sortować możesz teraz także przy oprawianiu kamieni, u Zaklinaczki i w Kuźni, na Stole rozbiórki, w Przechowalni, przy wymianie z graczem, w Komorze Czasu i przy pokazywaniu przedmiotów na czacie.\n- Skrzynia Konta i Skrzynia Gildii: posortujesz i to, co w skrzyni, i to, co w plecaku.\n- Targowisko: na liście „Sprzedaję” od razu widać ulepszenie, gwiazdki i kamień przedmiotu. Oferty ułożysz też od najwyższego Tieru.\n- Zaklinaczka: gdy statystyka liczy się u Twojej ewolucji jako inna, jest to napisane przy afiksie, np. „Intelekt, u Ciebie jako Siła” u Wielkiego Inkwizytora."
     }
   ]
 }
