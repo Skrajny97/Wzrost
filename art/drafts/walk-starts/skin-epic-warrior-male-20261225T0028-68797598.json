@@ -1,0 +1,23 @@
+{
+  "id": "skin-epic-warrior-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "an old mighty mountain king, a broad-shouldered human man with a stern face, light natural skin, an ice blue eye, long snow-white hair swept back and a long full snow-white beard lying on the chest, heavy armour carved of blue-grey granite with silver edges and patches of green moss, the near shoulder guard is a snow-capped mountain peak with a few small dark pine trees, one larger snowy mountain peak stands fixed to the back of the armour right behind the neck, not higher than the top of the head, a long heavy cape that is a calm waterfall of ice blue water with a hem of white foam hanging close behind him from the shoulders to the calves in one simple shape with a single pointed lower corner, not blown by the wind and not spread wide, a broad brown belt with a round silver clasp, stone gauntlets, moss green trousers, granite knee plates and greaves, white fur round the tops of the brown boots, no hammer and nothing in the hands, seen exactly from the side in a strict profile, facing and walking to the right, the nose pointing right and only one eye showing, the chest, belly and hips turned fully to the right and not towards the viewer, only the near arm showing, hanging relaxed beside the body with an empty hand, the far arm hidden behind the body, the back and shoulders straight and upright, upright mid-step in the pose of the grey mannequin, the same size and place as the mannequin, the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background",
+  "style": "art/references/walks/start/skin-gods-warrior-male.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-2/portraits/wojownik-A-gra.png",
+      "usage": "the character's look in detail: the face, the long white hair and beard, the granite armour with silver edges and moss, the snowy mountain shoulder guards with pines, the waterfall cape with foam, the belt, the green trousers, the fur-topped boots and the colours; the hands empty"
+    },
+    {
+      "path": "art/references/walks/mannequin-2.png",
+      "usage": "the pose, size and place of the figure: seen exactly from the side in profile, facing right, upright mid-step, not turned towards the viewer; copy it exactly"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.080682878891627
+  },
+  "images": 4
+}

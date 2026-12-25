@@ -1,0 +1,23 @@
+{
+  "id": "rider6-skin-epic-mage-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "a tall majestic man, the lord of storms, with a stern clean-shaven human face, light natural skin, a glowing white-gold eye and thin golden veins of lightning on the cheek, silver-white hair swept back behind the head in one simple lock, a tall crown of forked golden lightning bolts standing on his brow, a thick mantle of slate blue and violet storm cloud on the shoulders that hangs close behind him from the shoulders as one heavy cloak of storm cloud, calm, in one simple rounded shape, not blown by the wind and not spread wide, two bright golden bolts of lightning branching inside the cloak, a dark storm-grey robe to the knees with silver edges and thin golden lightning over the chest, a dark blue sash, navy trousers, tall dark brown boots; this same man riding, no staff, no lightning in the hand, no weapon anywhere, nothing in the hands but the reins; the cape ends behind the saddle above the foot; seated on horseback, not standing, not crouching: sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile, facing right; both forearms reaching forward, the two hands together in front of the body holding short reins; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole foot at the bottom with the toes pointing right; the far leg not drawn at all; the whole figure inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-2/portraits/mag-A-gra.png",
+      "usage": "the character's look: this same man, the face with the glowing eye and golden veins, the tall crown of lightning, the silver hair, the storm cloud mantle and cloak with golden lightning, the storm-grey robe with silver edges, the navy trousers, the boots and the colours, drawn the same way; not the standing pose and nothing that is held in the hands"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08104659938812256
+  },
+  "images": 4
+}

@@ -1,0 +1,23 @@
+{
+  "id": "rider6-skin-epic-warrior-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "an old mighty mountain king, a broad-shouldered human man with a stern face, light natural skin, an ice blue eye, long snow-white hair swept back and a long full snow-white beard lying on the chest, heavy armour carved of blue-grey granite with silver edges and patches of green moss, the near shoulder guard is a snow-capped mountain peak with a few small dark pine trees, one larger snowy mountain peak stands fixed to the back of the armour right behind the neck, not higher than the top of the head, a long heavy cape that is a calm waterfall of ice blue water with a hem of white foam hanging close behind him from the shoulders in one simple shape with a single pointed lower corner, not blown by the wind and not spread wide, a broad brown belt with a round silver clasp, stone gauntlets, moss green trousers, granite knee plates and greaves, white fur round the tops of the brown boots; this same man riding, no hammer, no weapon anywhere, nothing in the hands but the reins; the cape ends behind the saddle above the foot; seated on horseback, not standing, not crouching: sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile, facing right; both forearms reaching forward, the two hands together in front of the body holding short reins; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole foot at the bottom with the toes pointing right; the far leg not drawn at all; the whole figure inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-2/portraits/wojownik-A-gra.png",
+      "usage": "the character's look: this same man, the face, the long white hair and beard, the granite armour with silver edges and moss, the snowy mountain shoulder guards with pines, the waterfall cape with foam, the belt, the green trousers, the fur-topped boots and the colours, drawn the same way; not the standing pose and nothing that is held in the hands"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08101296175850763
+  },
+  "images": 4
+}

@@ -1,0 +1,23 @@
+{
+  "id": "skin-epic-mage-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "a tall majestic man, the lord of storms, with a stern clean-shaven human face, light natural skin, a glowing white-gold eye and thin golden veins of lightning on the cheek, silver-white hair swept back behind the head in one simple lock, a tall crown of forked golden lightning bolts standing on his brow, a thick mantle of slate blue and violet storm cloud on the shoulders that hangs close behind him from the shoulders to the calves as one heavy cloak of storm cloud, calm, in one simple rounded shape, not blown by the wind and not spread wide, two bright golden bolts of lightning branching inside the cloak, a dark storm-grey robe to the knees with silver edges and thin golden lightning over the chest, a dark blue sash, navy trousers, tall dark brown boots, no staff, no lightning in the hand and nothing in the hands, seen exactly from the side in a strict profile, facing and walking to the right, the nose pointing right and only one eye showing, the chest, belly and hips turned fully to the right and not towards the viewer, only the near arm showing, hanging relaxed beside the body with an empty hand, the far arm hidden behind the body, the back and shoulders straight and upright, upright mid-step in the pose of the grey mannequin, the same size and place as the mannequin, the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background",
+  "style": "art/references/walks/start/skin-gods-cleric-male.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-2/portraits/mag-A-gra.png",
+      "usage": "the character's look in detail: the face with the glowing eye and golden veins, the tall crown of lightning, the silver hair, the storm cloud mantle and cloak with golden lightning, the storm-grey robe with silver edges, the navy trousers, the boots and the colours; the hands empty"
+    },
+    {
+      "path": "art/references/walks/mannequin-2.png",
+      "usage": "the pose, size and place of the figure: seen exactly from the side in profile, facing right, upright mid-step, not turned towards the viewer; copy it exactly"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08177667554219564
+  },
+  "images": 4
+}
