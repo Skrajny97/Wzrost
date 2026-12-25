@@ -22,7 +22,8 @@
 // of one thing at a time (the author, 15.11.2026). A prompt
 // {tool: 'inpaint', input, mask, prompt} redraws only the white of its mask
 // in its input picture instead (inpaint-v3), e.g. the Warownia's board (kind
-// fortress-board). Run by the
+// fortress-board); {tool: 'resize', input, width, height, prompt} brings a
+// finished picture to another size as pixel art (/resize). Run by the
 // "Grafiki (szkice)" workflow (kinds evolutions-pixellab and
 // walk-starts-pixellab), which keeps the drafts on the art-drafts branch:
 //   node tools/generate-portraits-pixellab.mjs --kind evolutions --ids a,b [--calls 1] [--max-cost 1] [--dry-run]
@@ -167,6 +168,26 @@ async function draw(id, seed) {
       no_background: entry?.transparent ?? kind.removeBackground !== false,
     };
     return poll(await submit('/generate-with-style-v2', body), entry.styles ?? [], '/generate-with-style-v2');
+  }
+  // A finished picture made smaller (or larger) as pixel art by PixelLab
+  // itself ({tool: 'resize', input, width, height, prompt}), e.g. a rider
+  // composed at its walk's size brought to the rider's: no rows or columns are
+  // dropped. `palette`: a picture whose colours alone are used; `init`, with
+  // `strength`: a picture of the new size to start from. It answers at once.
+  if (tool === 'resize') {
+    const result = await submit('/resize', {
+      description: entry.prompt,
+      reference_image: png(entry.input),
+      reference_image_size: sizeOf(entry.input),
+      target_size: size,
+      view: 'side',
+      direction: 'east',
+      no_background: true,
+      ...(entry.palette && { color_image: png(entry.palette) }),
+      ...(entry.init && { init_image: png(entry.init), init_image_strength: entry.strength ?? 150 }),
+      seed,
+    });
+    return { state: { last_response: { image: result.image }, usage: result.usage ?? null }, refs, path: '/resize' };
   }
   const path = inpaint ? '/inpaint-v3' : '/generate-image-v2';
   const body = inpaint ? inpainting(entry, seed) : {
