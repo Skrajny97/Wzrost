@@ -3593,6 +3593,11 @@
         "name": "Teren Bractw",
         "art": "art/squares/world-brotherhoods"
       }
+    },
+    {
+      "id": "0.8.81",
+      "title": "Wersja 0.8.81",
+      "body": "- Osada: „Akceptacja Bractw” od razu mówi, że na Terenie Bractw czekają na Ciebie podarunki za dawne stopnie, a potem do kiedy działają dawne zniżki."
     }
   ]
 }

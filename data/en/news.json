@@ -2837,6 +2837,10 @@
       "big": {
         "name": "Brotherhood Grounds"
       }
+    },
+    "0.8.81": {
+      "title": "Version 0.8.81",
+      "body": "- Settlement: “Brotherhood Standing” now says at once that gifts for your old standings wait on the Brotherhood Grounds, and then until when your old discounts go on."
     }
   }
 }
