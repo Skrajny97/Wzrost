@@ -61,7 +61,7 @@ import {
 import { assertion, atomically } from './atomic.js';
 import { featGains } from './achievements.js';
 import { closingStatements, dueStatement, frozenShare, hourly, leagueReads, leagueTable, weekLevelBinds, WEEK_LEVEL_SET } from './arena-leagues.js';
-import { claimedItem, claimedReward, itemInserts, rewardView } from './arena-rewards.js';
+import { claimedItem, claimedReward, goldOfFight, goldStatements, itemInserts, purseAfter, rewardView, winNumbers } from './arena-rewards.js';
 import { rivalCandidates } from './arena-rivals.js';
 import { cardArenaBrief } from './card-arena.js';
 import { characterView, engineCharacter, equippedItems, fightStats, loadCharacter, loadPlayer, questStatements, requirePlayer } from './characters.js';
@@ -338,6 +338,7 @@ async function arenaView(db, player, record, rivals, now, defences = null, tabs 
       summonLess: Math.round((1 - (arena.duel.summonPower ?? 1)) * 100),
       start: arena.rating.start,
       share: Math.round(arena.season.share * 100),
+      ...winNumbers(row),
     },
     texts: arena.texts,
     cards,
@@ -431,6 +432,7 @@ export async function arenaFight(context) {
   const next = drawRivals(await candidatesFor(db, row, after.attacker, seed), seed, content(), [rivalId]).map((one) => one.id);
   const today = arenaDay(now, content()).key;
   const { floor } = rules().rating;
+  const gold = goldOfFight(row, duel.result === 'win');
   const last = {
     at: now,
     rival: { id: rivalId, name: rival.row.name, classId: rival.row.class_id, className: classNameOf(engineCharacter(rival.row), content()), level: rival.row.level },
@@ -439,6 +441,7 @@ export async function arenaFight(context) {
     before: before.attacker,
     after: after.attacker,
     change: changes.attacker,
+    gold,
     fight,
   };
   const week = arenaWeek(now, content()).key;
@@ -471,11 +474,12 @@ export async function arenaFight(context) {
       // And every duel fought for the narrator's quests (arena), whatever
       // its result.
       ...questStatements(db, player, now, { duels: 1 }),
+      ...goldStatements(db, row, gold),
     ],
     changed,
   );
-  const saved = await recordOf(db, row, now);
-  return json({ fight: JSON.parse(saved.last_fight), arena: await arenaView(db, player, saved, await rivalsOf(db, row, saved), now) });
+  const [saved, purse] = await Promise.all([recordOf(db, row, now), purseAfter(db, row, gold, now)]);
+  return json({ fight: JSON.parse(saved.last_fight), arena: await arenaView(db, player, saved, await rivalsOf(db, row, saved), now), ...purse });
 }
 
 // POST /api/settlement/arena/reroll: other rivals instead of those offered

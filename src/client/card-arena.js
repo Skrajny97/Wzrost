@@ -48,6 +48,7 @@ import { language, t } from './i18n.js';
 import { desktopLayout } from './layout-mode.js';
 import { CLASS_ICONS } from './icons.js';
 import { openProfile } from './profile.js';
+import { goldOf, winGoldLine, withGold } from './pvp-arena.js';
 import { playSound } from './sound.js';
 import { call, serverNow } from './state.js';
 import { confirmAction, howItWorks, systemPanel, toast, withButton } from './ui.js';
@@ -250,15 +251,15 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
     }
     playSound(done.some((end) => end.result === 'won') ? 'chest' : 'tick');
     const badges = { won: { text: t('Wygrana'), kind: 'win' }, lost: { text: t('Przegrana'), kind: 'loss' }, drawn: { text: t('Remis'), kind: 'draw' } };
-    const rating = (before, after, change) => `${texts.endRating}: ${say(texts.endChange, { before, after, change: signed(change) })}`;
+    const rating = (before, after, change, gold) => withGold(`${texts.endRating}: ${say(texts.endChange, { before, after, change: signed(change) })}`, { gold }, texts);
     bulkSheet({
       title: t('Partie kart na Arenie'),
       rows: done.map((end) => ({
         badge: badges[end.result],
         title: end.rival?.name ?? '',
-        sub: rating(end.before, end.after, end.change),
+        sub: rating(end.before, end.after, end.change, end.gold),
       })),
-      total: rating(done[0].before, done.at(-1).after, done.reduce((sum, end) => sum + end.change, 0)),
+      total: rating(done[0].before, done.at(-1).after, done.reduce((sum, end) => sum + end.change, 0), goldOf(done)),
       notes: [current.matches.left === 0 && texts.used],
       error,
     });
@@ -496,6 +497,7 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
         h('span', { text: texts.rivals }),
         icon('swords', { size: 18, className: 'pvp-arena-ornament' }),
       ),
+      view.rivals.length > 0 && winGoldLine(view),
       view.rivals.length === 0 ? h('p', { class: 'muted', text: texts.noRivals }) : [h('ul', { class: 'pvp-arena-list stack' }, view.rivals.map(rivalCard)), seriesNote(), rerollPart()],
     );
   }
@@ -504,18 +506,21 @@ export function mountCardArena(holder, { place = null, onDue = () => {} } = {}) 
     const { texts, numbers } = view;
     return howItWorks(
       null,
-      texts.rules.map((line) => say(line, { perDay: numbers.perDay, rerolls: numbers.rerolls, start: numbers.start, share: numbers.share, defence: numbers.defence })),
+      [...texts.rules, texts.goldRule].map((line) =>
+        say(line, { perDay: numbers.perDay, rerolls: numbers.rerolls, start: numbers.start, share: numbers.share, defence: numbers.defence, minutes: numbers.winMinutes }),
+      ),
     );
   };
 
-  // The end of the match just played (until "Dalej"): the result, the rival
-  // and the card rating's move.
+  // The end of the match just played (until "Dalej"): the result, the rival,
+  // the card rating's move and the gold of a win.
   function endCard() {
     if (!ended) return null;
     const { texts } = view;
     const title = { won: t('Wygrana!'), lost: t('Przegrana'), drawn: t('Remis') }[ended.result];
     const rows = [
       [texts.endRating, say(texts.endChange, { before: ended.before, after: ended.after, change: signed(ended.change) })],
+      ...(ended.gold > 0 ? [[t('Złoto'), `+${formatNumber(ended.gold)}`]] : []),
       [t('Rundy'), formatNumber(ended.rounds)],
     ];
     return h(

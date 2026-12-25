@@ -277,7 +277,7 @@
       "topic": "players",
       "screen": "arena",
       "question": "Jak działa Arena?",
-      "answer": "Arena jest w Osadzie, od 25. poziomu postaci. Masz 5 walk dziennie. Wybierasz jednego z trzech rywali i walka toczy się od razu, bo postać rywala broni się sama. Twoja też się broni, gdy ktoś ją wyzwie.\nWalczysz swoim ekwipunkiem i umiejętnościami, bez towarzyszy i mikstur. Z towarzyszami staniesz do walki na Arenie drużynowej.\nPojedynki, drużyny i karty mają swoje tabele tygodnia, a każda dzieli się na ligi według poziomu postaci. W poniedziałek o północy tabele się zamykają i możesz odebrać nagrodę za miejsce w swojej lidze."
+      "answer": "Arena jest w Osadzie, od 25. poziomu postaci. Masz 5 walk dziennie, a za każdą wygraną zgarniesz złoto. Wybierasz jednego z trzech rywali i walka toczy się od razu, bo postać rywala broni się sama. Twoja też się broni, gdy ktoś ją wyzwie.\nWalczysz swoim ekwipunkiem i umiejętnościami, bez towarzyszy i mikstur. Z towarzyszami staniesz do walki na Arenie drużynowej.\nPojedynki, drużyny i karty mają swoje tabele tygodnia, a każda dzieli się na ligi według poziomu postaci. W poniedziałek o północy tabele się zamykają i możesz odebrać nagrodę za miejsce w swojej lidze."
     },
     {
       "id": "guild",

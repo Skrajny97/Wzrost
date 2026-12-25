@@ -22764,3 +22764,14 @@ Gracz na czacie: „Fajnie jakby była opcja sortowania po tierze przedmiotu w p
 5. **Bez sortowania zostają** „Z plecaka na to miejsce” na karcie postaci i w Kwaterach, bo tam najlepsze i tak są na początku, oraz Gwiazdki u Zaklinaczki.
 6. **Gwiazdka przy Intelekcie.** Jest prawidłowa: u Wielkiego Inkwizytora i jego dalszych form Intelekt liczy się jak Siła. Karta przedmiotu mówiła to od 26.11.2026, a okno Zaklinaczki dopiero teraz: „Intelekt: +91, u Ciebie jako Siła”, także przy wylosowanych afiksach. To samo widzi każda forma, która liczy jedną statystykę jako inną.
 7. **Testy:** `test/market-search.test.js`, `test/chest-page.test.js`, `test/market-screens-page.test.js`, `test/settlement.test.js`.
+
+## Złoto za każdą wygraną na Arenie (25.12.2026, od 0.8.78)
+
+Gracz na Discordzie prosił o złoto za każdą wygraną walkę. Autor na pytanie, czy dać tyle, co z 10 minut eksploracji: „dodaj na arenie to złoto za każdą wygraną walke”.
+
+1. **Ile.** `arena.winMinutes` minut eksploracji na poziomie postaci (`arenaWinGold` w `src/engine/pvp-arena.js`), około 230 złota na 100. poziomie i 600 na 200. Tyle samo w pojedynkach, Drużynach i Kartach.
+2. **Za co.** Za wygraną walkę albo partię, którą gracz sam zaczął. Remis, przegrana, poddana partia i wygrana obrona złota nie dają, więc dziennie jest go najwyżej za 15 wygranych.
+3. **Kiedy.** Od razu po walce, w tym samym zapisie co ocena, także przy „Walcz N razy”, „Szybkiej partii” i „Rozegraj pozostałe partie”.
+4. **Gdzie widać.** Nad rywalami stoi „Za każdą wygraną zgarniesz też … złota”, a wynik walki pokazuje złoto obok oceny. Zasady mówią, ile to minut eksploracji.
+5. **Miejsca 4–10 w tabeli tygodnia** zostają bez zmian: dostają już do 15 Punktów Systemu i złoto z 10 godzin eksploracji.
+6. **Testy:** `test/pvp-arena.test.js`, `test/team-arena.test.js`, `test/card-arena.test.js`.

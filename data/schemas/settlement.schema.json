@@ -927,10 +927,11 @@
       "type": "object",
       "additionalProperties": false,
       "description": "Arena (762 A; src/engine/pvp-arena.js, src/server/pvp-arena.js): walki z postaciami innych graczy, pięć dziennie, ocena jak w szachach, tabela tygodnia z nagrodami i sezon miesięczny. Opis zasad w $comment bloku w data/settlement.json.",
-      "required": ["fightsPerDay", "rivals", "duel", "rating", "season", "table", "leagues", "keepDays", "defences", "rewards", "texts"],
+      "required": ["fightsPerDay", "winMinutes", "rivals", "duel", "rating", "season", "table", "leagues", "keepDays", "defences", "rewards", "texts"],
       "properties": {
         "$comment": { "type": "string" },
         "fightsPerDay": { "type": "integer", "minimum": 1 },
+        "winMinutes": { "type": "integer", "minimum": 1, "description": "Złoto za każdą wygraną walkę lub partię na Arenie, w minutach eksploracji na poziomie postaci (arenaWinGold); wspólne dla pojedynków, Drużyn i Kart." },
         "rivals": {
           "type": "object",
           "additionalProperties": false,
@@ -1040,7 +1041,7 @@
           "type": "object",
           "required": [
             "intro", "rules", "rerollRule", "ratingRules", "tableRules", "rating", "place", "noPlace", "fightsLeft", "used", "rivals", "noRivals", "rival", "stake", "fight",
-            "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "limitWin", "limitDraw", "defences", "defencesNew", "noDefences", "defenceNew",
+            "reroll", "rerollsUsed", "noOthers", "last", "win", "loss", "draw", "change", "winGold", "gained", "goldRule", "limitWin", "limitDraw", "defences", "defencesNew", "noDefences", "defenceNew",
             "defenceTitle", "noReplay", "defenceWin", "defenceLoss", "defenceDraw", "tabFights", "tabTable",
             "tableEnds", "tableEmpty", "ownPlace", "leagueName", "league", "leagueRules", "rewards", "rewardsLeague", "tierOne", "tierMany", "tierRest", "due", "dueLeague", "claim", "claimed", "rewardItem", "itemToBag", "bagFull", "season", "locked", "gone", "noReward"
           ],

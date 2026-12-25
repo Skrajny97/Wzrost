@@ -8,9 +8,12 @@
 // the bag is full. It is drawn from the seed of the character's place on
 // the week's table, so the same place gives the same item however late it
 // is claimed.
+//
+// Since 0.8.78 a fight won brings gold at once on each of the three
+// (arenaWinGold; the author, 25.12.2026).
 
-import { arenaRewardItem, arenaRules, gearKey, itemName } from '../engine/index.js';
-import { bagCapacityOf, bagPlaces, equippedItems } from './characters.js';
+import { arenaRewardItem, arenaRules, arenaWinGold, gearKey, itemName } from '../engine/index.js';
+import { bagCapacityOf, bagPlaces, characterView, equippedItems, loadPlayer } from './characters.js';
 import { content } from './content.js';
 import { ApiError } from './http.js';
 
@@ -61,3 +64,18 @@ export function claimedReward(after, reward, item, claimedText) {
     text: `${claimedText} ${filled(texts().itemToBag, { item: name })}`,
   };
 }
+
+// The gold a fight brought the character that fought it: of a win, else none.
+export const goldOfFight = (row, won) => (won ? arenaWinGold(row.level, content()) : 0);
+
+// The statement that puts it in the character's purse, for the fight's batch.
+export const goldStatements = (db, row, gold) =>
+  gold > 0 ? [db.prepare('UPDATE characters SET gold = gold + ?, version = version + 1 WHERE id = ?').bind(gold, row.id)] : [];
+
+// The character after a fight that brought gold, for its answer, so the page
+// shows the purse as it is now; nothing after any other.
+export const purseAfter = async (db, row, gold, now) => (gold > 0 ? { character: characterView(await loadPlayer(db, row.user_id), now) } : {});
+
+// What the page tells of that gold: a win's, and the minutes of exploring it
+// is worth.
+export const winNumbers = (row) => ({ winGold: arenaWinGold(row.level, content()), winMinutes: arenaRules(content()).winMinutes });

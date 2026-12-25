@@ -473,6 +473,18 @@ export function seasonRating(rating, months, content) {
  */
 export const exploringHourGold = (level, content) => explorationGold(level, content) * classLevelFactor(level, content.balance.rewards.huntGold);
 
+// The gold of a fight won on the Arena for a character of `level`: a duel,
+// a team's fight or a match of cards it fought itself, not one its
+// character, team or deck defended; as much as winMinutes of exploring at
+// that level bring (the author, 25.12.2026: „dodaj na arenie to złoto za
+// każdą wygraną walke”).
+/**
+ * @param {number} level
+ * @param {Content} content
+ * @returns {number}
+ */
+export const arenaWinGold = (level, content) => Math.round((arenaRules(content).winMinutes / 60) * exploringHourGold(level, content));
+
 // The reward of a place on a week's table for a character of `level`: the
 // first tier the place is within (upTo; the last, without it, for the rest
 // of the table), its Punkty Systemu, the gold of its goldHours hours of

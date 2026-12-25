@@ -44,7 +44,7 @@
 
 import { createArena } from './arena.js';
 import { leagueLine, leagueName } from './arena-league.js';
-import { placeArt } from './art.js';
+import { goldArt, placeArt } from './art.js';
 import { bulkSheet, repeated } from './bulk.js';
 import { mountCardArena } from './card-arena.js';
 import { kindsLine } from './damage-kinds.js';
@@ -76,6 +76,16 @@ export const say = (text, values = {}) =>
 // character's level (the duel's tempo), as the rules tell it; nothing where
 // they are as strong.
 export const weakerThere = ({ texts, numbers }) => (numbers.tempo > 1 ? say(texts.weaker, { tempo: formatDecimal(numbers.tempo) }) : '');
+
+// Over the rivals of each of the three Arenas: the gold a win brings the
+// character (since 0.8.78), the same against any of them.
+export const winGoldLine = ({ texts, numbers }) =>
+  numbers.winGold > 0 && h('p', { class: 'pvp-arena-win-gold' }, goldArt(18), h('span', { text: say(texts.winGold, { gold: numbers.winGold }) }));
+
+// A fight's line with the gold it brought: "Ocena: 1000 → 1016 (+16) · +230
+// złota"; only the first part without gold.
+export const withGold = (line, { gold }, texts) => (gold > 0 ? `${line} · ${say(texts.gained, { gold })}` : line);
+export const goldOf = (fights) => fights.reduce((sum, { gold = 0 }) => sum + gold, 0);
 
 // A rating's move with its sign: "+16", "−9", "0".
 export const signed = (change) => (change > 0 ? `+${formatNumber(change)}` : change < 0 ? `−${formatNumber(-change)}` : '0');
@@ -502,7 +512,7 @@ export function mountPvpArena(holder, place = null, { at = null, open = () => {}
           'div',
           { class: 'pvp-arena-last-text' },
           h('p', { class: 'pvp-arena-last-rival' }, t('z postacią'), ' ', nameButton(last.rival.name)),
-          h('p', { class: 'muted', text: say(texts.change, { before: last.before, after: last.after, change: signed(last.change) }) }),
+          h('p', { class: 'muted', text: withGold(say(texts.change, { before: last.before, after: last.after, change: signed(last.change) }), last, texts) }),
         ),
       ),
       h('button', { type: 'button', class: 'button button--world button--small pvp-arena-watch', onClick: watch }, icon('eye', { size: 16 }), h('span', { text: t('Obejrzyj walkę') })),
@@ -665,6 +675,7 @@ export function mountPvpArena(holder, place = null, { at = null, open = () => {}
       'section',
       { class: 'stack pvp-arena-rivals', 'aria-labelledby': 'pvp-arena-rivals-title', 'data-guide': 'arena-rivals' },
       h('h2', { class: 'pvp-arena-heading', id: 'pvp-arena-rivals-title' }, icon('swords', { size: 18, className: 'pvp-arena-ornament' }), h('span', { text: texts.rivals }), icon('swords', { size: 18, className: 'pvp-arena-ornament' })),
+      view.rivals.length > 0 && winGoldLine(view),
       view.rivals.length === 0 ? h('p', { class: 'muted', text: texts.noRivals }) : [h('ul', { class: 'pvp-arena-list stack' }, view.rivals.map(rivalCard)), kindsNote(), seriesNote(), rerollPart()],
     );
   }
@@ -715,14 +726,14 @@ export function mountPvpArena(holder, place = null, { at = null, open = () => {}
       rows: done.map((fight, index) => ({
         badge: { text: badges[fight.result], kind: fight.result },
         title: fight.rival.name,
-        sub: say(texts.change, { before: fight.before, after: fight.after, change: signed(fight.change) }),
+        sub: withGold(say(texts.change, { before: fight.before, after: fight.after, change: signed(fight.change) }), fight, texts),
         fight: fight.fight,
         board: place?.fightBoard ?? null,
         fightTitle: t('Walka {number} z {count}', { number: index + 1, count: done.length }),
         fightText: say(texts[fight.result], { name: fight.rival.name }),
         more: () => rivalStats(fight.fight),
       })),
-      total: say(texts.change, { before: done[0].before, after: done.at(-1).after, change: signed(change) }),
+      total: withGold(say(texts.change, { before: done[0].before, after: done.at(-1).after, change: signed(change) }), { gold: goldOf(done) }, texts),
       notes: [current.fights.left === 0 && texts.used],
       error,
     });
@@ -750,6 +761,7 @@ export function mountPvpArena(holder, place = null, { at = null, open = () => {}
       howItWorks(null, [
         say(texts.rules, { perDay: numbers.perDay, weaker: weakerThere(view), fadeFrom: numbers.fadeFrom, fadeEnd: numbers.fadeEnd, reflect: numbers.reflect, moves: numbers.moves, summonLess: numbers.summonLess }),
         say(texts.rerollRule, { rerolls: numbers.rerolls }),
+        say(texts.goldRule, { minutes: numbers.winMinutes }),
         say(texts.ratingRules, { start: numbers.start, share: numbers.share }),
       ]),
     ];
