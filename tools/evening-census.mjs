@@ -142,7 +142,7 @@ const bandName = (index) => (index === 0 ? `poniżej ${BANDS[0]}` : index === BA
 // Only the fights attacked since the new numbers of 0.8.80 (SINCE, their
 // first minute in the game), as the ratio of the ones before was reckoned by
 // another rule.
-const SINCE = Date.parse(process.env.SINCE ?? '2026-12-25T17:45:00Z');
+const SINCE = Date.parse(process.env.SINCE ?? '2026-12-25T17:37:30Z');
 const settled = (of = '') => `${of}winner IN ('target', 'invader') AND ${of}created_at >= ${SINCE}`;
 console.log(`== Najazdy od nowych liczb (0.8.80, od ${new Date(SINCE + HOUR).toISOString().slice(0, 16).replace('T', ' ')})`);
 const line = (name, rows) => console.log(`  ${name}: ${rows.map((row) => `${row.name}: ${row.n < LEAST ? `<${LEAST}` : `${row.n}, obrona ${share(row.kept, row.n)}${row.reckoned === undefined ? '' : ` (gra liczy ${share(row.reckoned, row.n)})`}`}`).join('; ')}`);
