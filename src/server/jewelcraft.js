@@ -18,7 +18,6 @@ import {
   addQuestProgress,
   companionPower,
   companionSettingItem,
-  companionSlots,
   companionText,
   craftJewels,
   craftLevels,
@@ -35,7 +34,6 @@ import {
   professionState,
   nextGem,
   setMinutes,
-  settingMark,
   transmuteBlock,
   transmuteGems,
   wantsOf,
@@ -49,7 +47,7 @@ import { content } from './content.js';
 import { avatarMark, characterView, coreOf, currentHp, engineCharacter, equippedItems, loadPlayer, loadSettled, questsNow, requirePlayer, requireSimple, requireWorker, workOf } from './characters.js';
 import { cardSummary, cardUpserts, packGains, workCard } from './cards.js';
 import { labyrinthOn, settlementOn } from './features.js';
-import { ownerLevels, settlementOf } from './settlement.js';
+import { companionChanged, companionItemOf, ownerLevels, settlementOf } from './settlement.js';
 import { toHex } from './encoding.js';
 import { assertion, atomically, raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
@@ -164,23 +162,23 @@ function itemGem(level, body, item) {
 // przez towarzyszy też mogły być oprawiane”), by the rules of an item the
 // character wears: none starts while the character explores, its companions
 // along or not (requireAtHome), the Awatar's work too, and one setting of
-// the item at a time. The item, kept in the Osada's record with no id, is
-// named by its companion and slot, and found at the end by its mark
-// (settingMark), so another put on in its place meanwhile takes no gem.
+// the item at a time. The item, kept in the Osada's record with no id, gets
+// a number of its own there with its first gem (`tag`, saved with the start:
+// `settlement`), and the setting finds it by that at its end
+// (companionSettingItem), so another put on in its place meanwhile takes no
+// gem.
 function companionSettingOrder(player, level, body) {
-  const hired = settlementOn() ? settlementOf(player.row).companions : null;
-  const companion = Array.isArray(hired) ? hired.find((one) => one.id === body.companionId) : undefined;
-  if (!companion) throw new ApiError(404, 'no_companion', 'Nie masz takiego towarzysza.');
-  const slot = companionSlots(content()).includes(body.slot) ? body.slot : null;
-  const item = slot ? companion.gear.find((one) => one.slot === slot) : null;
-  if (!item) throw new ApiError(404, 'item_not_found', companionText('noItem', companion, content()));
+  const stored = settlementOn() ? settlementOf(player.row) : {};
+  const { companion, slot, item } = companionItemOf(stored, body);
   requireAtHome(player);
   if (settingUnderWay(player, (options) => options.companion === companion.id && options.slot === slot)) throw new ApiError(409, 'setting_under_way', 'W tym przedmiocie trwa już oprawianie kamienia.');
   const gem = itemGem(level, body, item);
+  const tag = item.tag ?? toHex(crypto.getRandomValues(new Uint8Array(8)));
   return {
     cost: { [gem.id]: 1 },
     minutes: setMinutes(gem.id, level, content(), perkOf(player.row, 'jewelsFaster')),
-    options: { set: true, companion: companion.id, companionName: companion.name, slot, mark: settingMark(item), itemName: itemName(item, content()), gem: gem.id },
+    options: { set: true, companion: companion.id, companionName: companion.name, slot, tag, itemName: itemName(item, content()), gem: gem.id },
+    ...(!item.tag && { settlement: JSON.stringify(companionChanged(stored, companion, slot, { ...item, tag })) }),
   };
 }
 
@@ -276,10 +274,10 @@ export async function startJewelcraft(context) {
     // Awatar's work leaves it be.
     db
       .prepare(
-        `UPDATE characters SET minerals = ?${avatar || queued ? '' : ', hp = ?, hp_at = ?'}, version = version + 1
+        `UPDATE characters SET minerals = ?${avatar || queued ? '' : ', hp = ?, hp_at = ?'}${order.settlement ? ', settlement = ?' : ''}, version = version + 1
          WHERE id = ? AND version = ? AND ${workerFree(avatar, queued)}`,
       )
-      .bind(JSON.stringify(left), ...(avatar || queued ? [] : [hp, now]), row.id, row.version, row.id),
+      .bind(JSON.stringify(left), ...(avatar || queued ? [] : [hp, now]), ...(order.settlement ? [order.settlement] : []), row.id, row.version, row.id),
     insertWork(db, avatar, row, {
       kind: 'jewels',
       haste: workHaste(player),
@@ -379,16 +377,15 @@ export async function finishJewels(db, player, now, { stop = false, avatar = fal
   // the Osada's record, also on an exploration, which keeps its companions
   // as they set out (hunts.js), so its fights stay as they were and the gem
   // needs not wait. One dismissed meanwhile, or no longer wearing the item
-  // as it was chosen (taken off, swapped for another, broken on the
-  // Kowadło), takes no gem: it comes back, and the report says so, as for
-  // the character's item gone.
+  // (taken off, swapped for another, broken on the Kowadło), takes no gem:
+  // it comes back, and the report says so, as for the character's item gone.
   if (options.set && options.companion !== undefined) {
     const gem = content().mineralsById[options.gem];
     if (stop || !gem) return giveBack(taken);
     const stored = settlementOf(row);
     const hired = Array.isArray(stored.companions) ? stored.companions : [];
     const companion = hired.find((one) => one.id === options.companion);
-    const worn = companion ? companionSettingItem(companion, options.slot, options.mark) : null;
+    const worn = companion ? companionSettingItem(companion, options, content()) : null;
     const name = companion?.name ?? options.companionName ?? '';
     if (!worn) return saveReport(taken, { set: { gem: gem.id, item: null, companion: name } }, activity.minutes, null);
     const next = JSON.stringify({ ...stored, companions: hired.map((one) => (one === companion ? gemOnCompanion(one, worn, gem.id) : one)) });

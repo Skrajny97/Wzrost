@@ -12,6 +12,7 @@ import { content } from './content.js';
 import { toHex } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
 import { takenOff } from './market.js';
+import { withRelation } from './relations.js';
 import { companionChanged, companionItemOf, requireCompanionHome, requireOpen, serviceItems, settingFollows, settlementOf, settlementView, wearView } from './settlement.js';
 
 const tuning = () => content().settlement.ascension;
@@ -82,7 +83,7 @@ export async function ascendAtEnchantress(context) {
   const cost = starCost(item, stars + 1, content());
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const outcome = rollStar(item, createRng(roll), content());
-  const next = { ...stored, relations: { ...stored.relations, [resident]: (stored.relations[resident] ?? 0) + relationGain } };
+  const next = { ...stored, relations: withRelation(row, stored, { [resident]: relationGain }, context.now).relations };
   const pay = takenOff('parts', { [cost.part]: cost.count });
   const db = context.env.DB;
   const [saved] = await hand.run([
@@ -133,7 +134,7 @@ async function ascendOnCompanion(context, session, player, body) {
   const roll = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const outcome = rollStar(item, createRng(roll), content());
   const starred = { ...item, stars: outcome.stars, lastRoll: roll };
-  const next = { ...companionChanged(stored, companion, slot, starred), relations: { ...stored.relations, [resident]: (stored.relations[resident] ?? 0) + relationGain } };
+  const next = { ...companionChanged(stored, companion, slot, starred), relations: withRelation(row, stored, { [resident]: relationGain }, context.now).relations };
   const pay = takenOff('parts', { [cost.part]: cost.count });
   const saved = JSON.stringify(next);
   const db = context.env.DB;

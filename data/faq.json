@@ -129,6 +129,12 @@
       "hash": "#/co-nowego"
     },
     {
+      "id": "oak",
+      "label": "Przejdź do Dębu Bractw",
+      "hash": "#/osada/oak",
+      "switch": "oak"
+    },
+    {
       "id": "brotherhoods",
       "label": "Przejdź na Teren Bractw",
       "hash": "#/bractwa",
@@ -242,6 +248,13 @@
       "screen": "hermit",
       "question": "Dlaczego nie mogę sprzedać przedmiotu innemu graczowi?",
       "answer": "Ten przedmiot jest przypisany do Twojego konta. Przypisuje się każdy, który Twoja postać albo towarzysz choć raz założyli, i każdy zrobiony w Warsztacie albo w Szlifierni. Takiego przedmiotu nie wystawisz na Targowisku, nie oddasz w Wymianie i nie włożysz do Skrzyni Gildii. Innej swojej postaci przekażesz go przez Skrzynię Konta.\nPrzypisanie zdejmie Komora Czasu u Pustelnika w Osadzie. Trwa to od 6 godzin dla pospolitego do 168 godzin dla boskiego przedmiotu, a czas możesz przewinąć Punktami Czasu."
+    },
+    {
+      "id": "gold",
+      "topic": "items",
+      "screen": "settlement",
+      "question": "Jak zarobić więcej złota?",
+      "answer": "Najwięcej dają Portale Złota, eksploracje i listy gończe. Do tego codziennie zajrzyj na Tablicę zleceń w Osadzie:\n- Zlecenie dnia kupuje coś, czego masz dużo, za tyle złota, ile daje 8 godzin eksploracji.\n- Zwykłe zlecenie to cena rzeczy i złoto z godziny eksploracji. Gdy prosi o dwie rzeczy, dostajesz złoto z trzech godzin.\n- Zlecenie tygodnia prosi o trzy różne rzeczy i daje złoto z 40 godzin.\nZłoto zgarniesz też za każdą wygraną na Arenie i na nowych piętrach Wież, a w Obozie odbierzesz je ze Stawu Midasa."
     },
     {
       "id": "market",
@@ -365,6 +378,14 @@
       "screen": "news",
       "question": "Gdzie napisać, co myślę o zmianach w grze?",
       "answer": "W „Co nowego?”: stuknij zwój w górnym pasku albo ikonę zwoju przy tytule Czatu. Większe zmiany ocenisz tam łapką w górę albo w dół, a gdy otworzysz zmianę, zostawisz też komentarz. Potrzebujesz 5. poziomu postaci.\nWynik zobaczysz po oddaniu głosu, a głos możesz zmienić. Gdy coś nie działa, użyj „Zgłoś błąd” w Ustawieniach."
+    },
+    {
+      "id": "oak",
+      "topic": "character",
+      "switch": "oak",
+      "screen": "oak",
+      "question": "Co daje Dąb Bractw?",
+      "answer": "Dąb stoi w Osadzie i budzi się na 100. poziomie postaci. Od tej pory dojrzewają na nim żołędzie, a za każdy wybierasz jeden z 30 przywilejów. Działają w całej grze. Wybranego przywileju nie zamienisz na inny.\n- Żołędzie dojrzewają, gdy oddajesz zlecenia z Tablicy, wypełniasz listy gończe, dajesz podarunki mieszkańcom Osady i z nimi handlujesz. Przy każdej z tych rzeczy widzisz, ile procent żołędzia da.\n- Liczy się tylko to, co zrobisz od 100. poziomu.\n- Jeśli Twoja postać miała u Bractw co najmniej stopień Znajomy przed wersją 0.8.85, dostanie na start od 1 do 4 żołędzi, tym więcej, im wyższy był ten stopień."
     },
     {
       "id": "brotherhoods",

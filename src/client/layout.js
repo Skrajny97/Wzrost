@@ -696,7 +696,7 @@ function navButton(tab, active, onBack) {
 // cannot be pressed either. `ready` lights it with the gold dot its main
 // tab has for it (a report, news), as Statystyki under Postać.
 const PROFESSION_ICONS = { herbalism: 'leaf', alchemy: 'flask', crafting: 'hammer', mining: 'ore', jewelcrafting: 'ring', fishing: 'fish', farming: 'sprout', cooking: 'pot' };
-const PLACE_ICONS = { board: 'check', enchanter: 'skills', hermitage: 'hood', stable: 'beast', tavern: 'chat', market: 'coin', tannery: 'pouch', herbalist: 'leaf', forge: 'hammer', casino: 'dice', arena: 'swords' };
+const PLACE_ICONS = { board: 'check', oak: 'tree', enchanter: 'skills', hermitage: 'hood', stable: 'beast', tavern: 'chat', market: 'coin', tannery: 'pouch', herbalist: 'leaf', forge: 'hammer', casino: 'dice', arena: 'swords' };
 const PARTS = {
   // Eksploracja, Portale, Wieże, Postrach Krainy and Kultywacja, as on the
   // Walka's board (combat-modes.js), with the dots of its squares.

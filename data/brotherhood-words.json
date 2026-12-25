@@ -1308,7 +1308,7 @@
     },
     "shortcut": {
       "name": "Krótsza droga",
-      "text": "Raz dziennie eksploracja trwa o pół godziny krócej.",
+      "text": "Raz dziennie eksploracja na 4 godziny albo dłużej trwa o pół godziny krócej.",
       "today": "8 godzin",
       "with": "7 i pół godziny, a łupy jak za 8",
       "where": "Walka, eksploracje od 4 godzin"

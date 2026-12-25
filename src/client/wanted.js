@@ -8,6 +8,7 @@ import { monsterSprite, placeArt } from './art.js';
 import { h } from './dom.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
+import { acornChip } from './oak.js';
 import { playSound } from './sound.js';
 import { call } from './state.js';
 import { howItWorks, rerollDie, rerollsText, toast, withButton } from './ui.js';
@@ -56,6 +57,7 @@ function posterCard(poster, view, apply, label = null) {
     h('h3', { class: 'wanted-poster-name', text: poster.name }),
     h('p', { class: 'wanted-poster-place', text: filled(texts.place, { area: poster.areaName, levels: poster.levels }) }),
     h('p', { class: 'wanted-poster-reward', text: filled(outlaw ? texts.lootReward : texts.trophyReward, { gold: formatNumber(poster.gold) }) }),
+    poster.state !== 'done' && acornChip(view.acorn),
     action?.(),
   );
 }

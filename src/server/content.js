@@ -7,7 +7,7 @@
 // language has its own content, so what the engine keeps once for a
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
-import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
+import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
 import { withDenWords, withGateWords, withMapWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { guildDenOn, guildGateOn, guildMapOn } from './features.js';
@@ -250,6 +250,10 @@ export function dataIn(lang) {
   return dataByLanguage[lang];
 }
 
+// Whether the oak of the Bractwa stands in the Osada: where the glade, which
+// has it otherwise, is off (settlement-oak.js).
+const oakThere = () => settlementOn() && !brotherhoodsOn();
+
 // The content of one language, with the deployment's switches.
 function prepare(built, lang) {
   // Its language, and the English of the texts the engine writes itself
@@ -262,7 +266,7 @@ function prepare(built, lang) {
   // about them (unlocks.json `feature`): read when asked, as the switches are
   // read for each request (features.js).
   Object.defineProperty(built, 'features', {
-    get: () => [...(craftingOn() ? ['crafting'] : []), ...(settlementOn() ? ['settlement'] : []), ...(arenaOn() ? ['arena'] : []), ...(labyrinthOn() ? ['labyrinth'] : [])],
+    get: () => [...(craftingOn() ? ['crafting'] : []), ...(settlementOn() ? ['settlement'] : []), ...(arenaOn() ? ['arena'] : []), ...(labyrinthOn() ? ['labyrinth'] : []), ...(oakThere() ? ['oak'] : [])],
   });
 
   // The class evolutions, where the deployment has them on (features.js).
@@ -294,12 +298,13 @@ function prepare(built, lang) {
     off: { evolutions: [], evolutionsById: {}, evolutionSkills: [], unlocks: built.unlocks.filter((unlock) => unlock.id !== 'evolution') },
   };
   // The Arena's unlock only where the Arena is on, and the Labirynt's only
-  // where the Labirynt is (features.js), so their levels show nowhere else.
+  // where the Labirynt is (features.js), so their levels show nowhere else;
+  // the oak's only where it stands in the Osada.
   const unlocksOf = (parts, without) => parts.unlocks.filter((unlock) => !without.includes(unlock.id));
   const unlocksWithout = {};
   const state = () => (!evolutionsOn() ? 'off' : fifthEvolutionOn() ? 'on' : fourthEvolutionOn() ? 'fourth' : thirdEvolutionOn() ? 'third' : 'second');
   const unlocksNow = () => {
-    const without = [...(arenaOn() ? [] : ['arena']), ...(labyrinthOn() ? [] : ['labyrinth'])];
+    const without = [...(arenaOn() ? [] : ['arena']), ...(labyrinthOn() ? [] : ['labyrinth']), ...(oakThere() ? [] : ['oak'])];
     const key = `${state()}:${without.join(',')}`;
     unlocksWithout[key] ??= unlocksOf(evolutionParts[state()], without);
     return unlocksWithout[key];
@@ -550,6 +555,13 @@ function conquestContent(rules) {
 // its name, the Łowisko's words and „Jak to działa?” (brotherhood-words.json).
 const gladeContent = ({ glade, huntingGround: { name, description } }, { rules }) => ({ name: glade.name, huntingGround: { name, description }, rules });
 
+// The privileges of the Osada's oak in words, by the boughs they hang on
+// (oakPrivileges in the engine): what they do is the server's own.
+const oakContent = (game) => {
+  const all = oakPrivileges(game);
+  return { boughs: [...new Set(all.map((one) => one.brotherhood))].map((id) => ({ id, leaves: all.filter((one) => one.brotherhood === id).map((one) => ({ id: one.id, name: one.name, text: one.text })) })) };
+};
+
 // A place of the Gildia's board as the page has it: its parts without the
 // Wojna where the guild wars are off and without Podbój where CONQUEST is
 // off (1434 A: the Namiot Wojenny's third part), its line naming what it
@@ -786,6 +798,10 @@ export function publicContent() {
     // The places of the Osada's board, for their shortcuts under the Osada
     // in the computer's menu (src/client/layout.js).
     settlementPlaces: (game.settlement?.places ?? []).filter(placeOn).map(({ id, name, soon }) => ({ id, name, ...(soon && { soon: true }) })),
+    // The oak of the Bractwa in the Osada (settlement-oak.js,
+    // src/client/oak.js): its privileges in words, by their boughs, in the
+    // order they hang; null where it is the glade's.
+    oak: game.settlement?.oak && !brotherhoodsOn() ? oakContent(game) : null,
     // The Teren Bractw's glade (#366; 1797, 2243) where BROTHERHOODS is on:
     // the Osada's tab becomes the Świat, a board of the Osada and of the
     // Teren Bractw (src/client/screens/brotherhoods.js). Null elsewhere,

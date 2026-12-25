@@ -20,7 +20,8 @@ import { useServer } from './helpers/server.js';
 const starter = (id) => faq.entries.find((entry) => entry.id === id);
 
 // Without those that wait for a part of the game still switched off.
-const starting = faq.entries.filter((entry) => !entry.switch);
+// The oak of the Bractwa is in the game wherever the glade is not.
+const starting = faq.entries.filter((entry) => !entry.switch || entry.switch === 'oak');
 
 describe('FAQ', () => {
   const { call, db, signUp } = useServer({ AUTHOR_LOGINS: 'szef' });
@@ -227,6 +228,8 @@ describe('FAQ with BROTHERHOODS on', () => {
     const mine = entries.find((entry) => entry.question === asked.question);
     assert.deepEqual([mine.answer, mine.screen], [asked.answer, { label: 'Przejdź na Teren Bractw', hash: '#/bractwa' }]);
     for (const answer of [asked.answer, enFaq.entries[asked.id].answer]) assert.ok(answer.includes(String(unlocks.find((unlock) => unlock.id === 'settlement').level)));
+    // The one about the oak in the Osada goes meanwhile.
+    assert.ok(!entries.some((entry) => entry.question === faq.entries.find((one) => one.id === 'oak').question));
   });
 });
 
@@ -272,6 +275,7 @@ describe('the numbers in the starting answers', () => {
     // Those of the parts still switched off too (`switch`).
     invasions: [level('arena'), invasions.price, invasions.limits.made, invasions.limits.received],
     invaded: [invasions.toll * 100, invasions.limits.revengeHours],
+    oak: [level('oak'), 30, settlement.oak.bonus[1], settlement.oak.bonus.at(-1)],
   };
   const starter = (id) => faq.entries.find((entry) => entry.id === id);
   for (const [id, wanted] of Object.entries(numbers)) {

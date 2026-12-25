@@ -26,7 +26,6 @@ import {
   raiseOffer,
   reforgeCost,
   rollStar,
-  settingMark,
   starCost,
 } from '../src/engine/index.js';
 import { ascendAtEnchantress } from '../src/server/ascension.js';
@@ -354,7 +353,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     assert.equal((await row()).gold, character.gold);
   });
 
-  test("the Kuźnia raises a companion's rare sword to unikalny once, for the character's gold and materials, with the relation and the reputation", async () => {
+  test("the Kuźnia raises a companion's rare sword to unikalny once, for the character's gold and materials, with the relation", async () => {
     await stock({ materials: { 'material:rare': 7 } });
     const before = await hired();
     const offer = raiseOffer(sword(), 0, 0, content);
@@ -370,7 +369,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     assert.equal(character.gold, GOLD - offer.gold);
     assert.deepEqual(JSON.parse(character.materials), { 'material:rare': 2 });
     const osada = JSON.parse(character.settlement);
-    assert.deepEqual([osada.relations.smith, osada.reputation.smiths], [raised.data.raised.points, raised.data.raised.points]);
+    assert.deepEqual([osada.relations.smith, osada.reputation], [raised.data.raised.points, {}]);
     const now = await hired();
     assert.notDeepEqual(now.stats, before.stats);
     assert.deepEqual(now.stats, await counted());
@@ -447,9 +446,11 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     // At a profession's work the companion is at home: the Zaklinaczka serves it.
     const done = await post('reforge', on('weapon', { affix: 0 }));
     assert.equal(done.status, 200, JSON.stringify(done.data));
+    // The item keeps its own number, by which the setting finds it.
     const reforged = await worn('weapon');
     const options = JSON.parse((await database.prepare('SELECT options FROM activities').first()).options);
-    assert.equal(options.mark, settingMark(reforged));
+    assert.equal(options.tag, reforged.tag);
+    assert.match(reforged.tag, /^[0-9a-f]{16}$/);
     const minutes = started.data.character.activity.minutes;
     await database.prepare('UPDATE activities SET started_at = started_at - ?, ends_at = ends_at - ?').bind(minutes * 60000, minutes * 60000).run();
     const claimed = await call('POST', '/api/hunts/claim', { cookie });

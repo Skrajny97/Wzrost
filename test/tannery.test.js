@@ -295,7 +295,7 @@ describe('the Garbarnia through the API', () => {
     assert.deepEqual([tanner.name, tanner.title, tanner.service, tanner.greeting], ['Wszebor', 'garbarz', 'tannery', content.residentsById[tuning.resident].greetings[0]]);
   });
 
-  test('materials sell to Wszebor for more than to the scrapper and raise the relation and the reputation', async () => {
+  test('materials sell to Wszebor for more than to the scrapper and raise the relation with him', async () => {
     const view = (await call('GET', '/api/settlement', { cookie })).data.settlement.tannery;
     // The universal material in each rarity the character holds, the
     // commonest first, the legendary one too (#295: no trophies apart).
@@ -319,7 +319,7 @@ describe('the Garbarnia through the API', () => {
     assert.equal((await materials())[hide], 300);
     const after = await stored();
     assert.equal(after.relations[tuning.resident] ?? 0, sold.data.sold.points);
-    assert.equal(after.reputation[tuning.brotherhood] ?? 0, sold.data.sold.points);
+    assert.deepEqual(after.reputation, {});
     // A rarer piece for more; the last of a stack leaves no empty stack.
     const rare = await call('POST', '/api/settlement/tannery', { cookie, body: { key: rareHide, count: 3 } });
     assert.equal(rare.status, 200);
@@ -360,7 +360,7 @@ describe('the Garbarnia through the API', () => {
     assert.equal(hide in (await materials()), false);
   });
 
-  test("the day's reputation from his trade stops at the limit, apart from Jagna's; the gold does not", async () => {
+  test("the day's relation from his trade stops at the limit, apart from Jagna's; the gold does not", async () => {
     await (await db()).prepare('UPDATE characters SET materials = ?').bind(JSON.stringify({ [hide]: 100000 })).run();
     let points = 0;
     for (let i = 0; i < 3; i++) {
@@ -407,7 +407,7 @@ describe('the Garbarnia through the API', () => {
     assert.equal(JSON.parse(row.foreign_stacks)[`material:${good.key}`], 20);
     const after = await stored();
     assert.equal(after.relations[tuning.resident] ?? 0, bought.data.bought.points);
-    assert.equal(after.reputation[tuning.brotherhood] ?? 0, bought.data.bought.points);
+    assert.deepEqual(after.reputation, {});
     assert.equal(after.tanneryTrade.points, bought.data.bought.points);
     // What he sold he buys back for far less.
     const back = bought.data.settlement.tannery.goods.find((one) => one.key === good.key);
@@ -537,10 +537,10 @@ describe('the Garbarnia through the API', () => {
     // They come as bought goods, which the Encyklopedia leaves out.
     const row = await database.prepare('SELECT foreign_stacks FROM characters').first();
     assert.equal(JSON.parse(row.foreign_stacks)[`material:${rareHide}`], 3);
-    // The gold counts for the relation and the reputation, as his trade.
+    // The gold counts for the relation with him, as his trade.
     assert.ok(stitched.points > 0);
     const after = await stored();
-    assert.deepEqual([after.relations[tuning.resident], after.reputation[tuning.brotherhood], after.tanneryTrade.points], [stitched.points, stitched.points, stitched.points]);
+    assert.deepEqual([after.relations[tuning.resident], after.tanneryTrade.points], [stitched.points, stitched.points]);
     // The next step of the same pieces is dearer, and a whole stack goes.
     const second = stitchOffer(rareHide, 25, content);
     assert.ok(second.gold > first.gold * 2 * tuning.stitch.growth * 0.99);

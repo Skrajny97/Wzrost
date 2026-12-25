@@ -1,9 +1,10 @@
 {
-  "$comment": "Osada (src/engine/settlement.js), część I: plansza z miejscami (places, jak plansza obozu: x i y w procentach) i pochodniami (torches: miejsce podstawy pochodni, x i y w procentach), stali mieszkańcy (residents, każdy w swoim miejscu) i bractwa (brotherhoods), u których rośnie reputacja. standings: stopnie reputacji bractwa i relacji z mieszkańcem, od points punktów. Zlecenia (orders): na tablicy wisi open zleceń naraz; w miejsce oddanego albo odrzuconego nowe przychodzi po refillMinutes minut, a co tydzień (zegar zadań narratora) wisi jedno duże (weekly: count razy więcej sztuk, reward razy większa nagroda, a za materiały count razy, reputation punktów). Zlecenie prosi o to, co postać już umie zdobyć (goods: herb zioła, które zna Zielarstwo, potion mikstury znane w Alchemii, material materiał uniwersalny w rzadkości gatunku zwykłych stworów, które postać spotkała (#295; do #295 dowolne materiały zwykłych stworów tej rzadkości, bez trofeów stworów elitarnych i czempionów), co rzadkość ponad pospolitą materialStep razy mniej sztuk, nazwane według anyMaterial (jedna, dwie, pięć sztuk; autor: „Powinno być prędzej oddaj 32 materiały pospolite/ileś rzadkich/unikalnych”), resource zasoby obozu, part części do rzemiosła do rzadkości z partRarity), w ilości z counts (od, do, na 10 poziomów postaci więcej o perTenLevels), razy udział rzeczy (goodShare w src/engine/settlement.js: zioło według perHour względem najszybszego zioła, mikstura według godzin zbioru jej ziół i warzenia względem najszybszej mikstury, materiały i części materialStep razy mniej na każdą rzadkość wyżej; autor: „przez noc popraw zlecenia i dopasuj je sensownie”); zlecenie ponad dzisiejszy limit (orderCeiling) losuje się od nowa. Płaci pay razy cenę rynkową (za materiały cenę złomiarza; zasobów zlecenie prosi o trzy razy więcej niż do 0.1.32 za to samo złoto, bo obóz daje ich dużo, 584 C), a za materiały tyle samo za sztukę w każdym zleceniu, tygodniowym i jakościowym też (autor 4.11.2026: materiały są o wiele rzadsze niż zasoby, więc zlecenie prosi o kilka sztuk, „a jednocześnie istnieje Garbarnia więc trzeba z tym uważać”: Garbarnia i Gościwit sprzedają drożej, niż płaci ktokolwiek, więc sztuka droższa w jednym zleceniu podniosłaby ich ceny), a za zioła, mikstury i materiały co najmniej overScrap razy tyle, ile za nie daje złomiarz tej postaci, z premią Skupu złomu (pytanie 236 A) (herb: cena zioła, potion: potionPrice, material: materialPrice, resource: resourceGold, part: partGold razy mnożnik sprzedaży rzadkości), czyli powyżej ceny, którą daje złomiarz, ale poniżej ceny, za którą da się to kupić: zasób u ducha ognia, a część na Ladzie złomiarza, na ich najwyższym poziomie, także w zleceniu tygodnia (sprawdza to test/settlement.test.js); daje reputation punktów bractwu i relationGain punktów relacji z mieszkańcem, który je wiesza (resident). Od stopnia quality.from zlecenie z szansą quality.chance prosi o materiał rzadkości o jedną wyżej (o połowę mniej sztuk, każda za cenę swojej rzadkości) i daje quality.reputation razy więcej reputacji. Co systemPoints.every oddane zlecenie daje systemPoints.points Punktów Systemu, a tygodniowe systemPoints.weekly. stories: zdanie zamawiającego, po kilka na rodzaj. Zaklinaczka (reforge; resident to jej id wśród mieszkańców): zaklęcie jednego afiksu przedmiotu (wylosowanie go od nowa) kosztuje goldPerLevel złota za poziom przedmiotu razy mnożnik sprzedaży rzadkości, razy growth za każde wcześniejsze zaklęcie tego przedmiotu, ale najwyżej maxGrowth razy cena pierwszego zaklęcia (1.12.2026, pomysł gracza, autor: „tańsze zaklinanie kilkukrotne warto byłoby zrobić”), i materials: tyle sztuk materiału uniwersalnego danej rzadkości (rarity materiału według rzadkości przedmiotu; do #295 różne materiały stworów tej rzadkości się sumowały, 481 B). Pustelnik (hermit; resident to jego id wśród mieszkańców): zerowanie ścieżki za pathGoldPerLevel złota za poziom postaci; zmiana ewolucji pierwszy raz darmo, potem evolutionGold, każda kolejna evolutionGrowth razy drożej; zerowanie statystyk od statsFromLevel (po darmowym do 20. poziomu) za statsGoldPerLevel złota za poziom. Pustelnik sprzedaje też Punkty Czasu (timePoints; autor 10.11.2026: „do 30 dziennie, 3000 złota za sztukę”; od #548 cena sztuki to złoto z hours godzin wyprawy na poziomie postaci, nie mniej niż minGold), najwyżej daily na dobę zadań narratora (do północy czasu polskiego), także w czasie wyprawy; każdy zakup daje relationGain relacji, jak inne jego usługi. Komora Czasu (chamber, #548): places miejsc na przedmioty przypisane do konta, które po hours godzin (według rzadkości) wracają do plecaka bez przypisania. Kafelki chaty (spaces): nazwy i opisy przestrzeni i ich stron. Karczma (tavern, część II; resident to id karczmarza): kufel kosztuje mugGoldPerLevel złota za poziom postaci i daje relationGain punktów relacji, a z nim plotka dnia (pytanie 116): jeden z newest najnowszych regionów wewnętrznych otwartych dla klasy postaci, z elitą albo czempionem, nie za łatwy dla postaci; najbliższa wyprawa tam do północy spotyka elitę i czempiona factor razy częściej. lines: słowa karczmarza ({area}: nazwa miejsca, {creature}: stwór w bierniku, jak w liczeniu „1 odyńca”). Towarzysze (companions, część II): werbunek przy każdym stopniu relacji z karczmarzem, za cenę razy priceByStanding tego stopnia (im wyższy stopień, tym taniej), a miejsca dają posłania w Kwaterach obozu; candidates kandydatów co tydzień (a za złoto nowa czwórka do redraws.perWeek razy w tygodniu, n-ta za złoto z redraws.hours[n] godzin eksploracji na poziomie postaci; 890 B, pomysł graczy), każdy z klasą, dwiema cechami (traits, z szansą thirdTraitChance trzema), dwiema umiejętnościami klasy, profesją, historią (stories) i sprzętem, z którym przychodzi, na poziomie postaci; werbunek kosztuje goldPerLevel złota za poziom postaci. Od 1287 B (1.12.2026) towarzysz walczy na poziomie postaci i poziomie klasy postaci: punkty tych poziomów rozdane według klasy, HP i mana, forma ścieżki według poziomu klasy postaci i umiejętności o poziom wyżej co skillStep poziomów klasy; nosi przedmiot w każdym miejscu postaci poza Rdzeniem, według tych samych zasad co postać, więc nie ma własnego XP, nadrabiania ani treningu. Każdy towarzysz na wyprawie zabiera postaci xpCost jej XP (pytanie 235 B: gra solo zostaje jak dotąd, z premią solo), poza Labiryntem, który i tak dobiera stwory do siły całej drużyny (1289). Cechy: names (kobieta, mężczyzna), text i zmiany w walce (damage, armor, hp, dodge, crit, speed, will). Zaklęcie żywiołu (imbue, część III, pytanie 101 A; resident to Zaklinaczka): broń (slots) zamienia weaponShare obrażeń każdego ciosu na wybrany żywioł, a pancerz dostaje Odporność na magię, równą rzadkiemu afiksowi (resistRarity) odporności na jego poziomie: od #193 (9.12.2026) tę samą przy każdym żywiole, więc zaklęty pancerz nie bierze drugiego żywiołu (same_effect). Zaklęcie kosztuje partCount części do rzemiosła w rzadkości zaklinanego przedmiotu, przy każdym żywiole tyle samo (#308, autor 13.12.2026: „A co z Wiedaną i zaklinaniem żywiołu? Musisz edytować jej wymagania na części może tylko danej rzadkości”), a złoto to goldPerLevel za poziom przedmiotu razy mnożnik sprzedaży jego rzadkości; relacja z Zaklinaczką rośnie o relationGain. Do 0.7.36 płaciło się materiałem żywiołu (od #295 materiałem uniwersalnym, wcześniej materiałem stwora, który nim atakuje) albo, od 17.11.2026, 20 Okruchami kryształu lub 2 Bursztynami. Chata zielarki (herbalist, część III, pytania 120 A i 121 A; resident to id zielarki): zielarka kupuje zioła i mikstury za cenę złomiarza (z premią Skupu złomu w obozie) i o premium więcej, według stopnia relacji z nią (Obcy, Znajomy…); za handel rośnie relacja z nią i reputacja bractwa brotherhood: punkt za każde goldPerPointPerLevel złota razy poziom postaci, najwyżej daily punktów dziennie. Zielarka też sprzedaje zioła (sell; autor: „Kup oczywiście zawsze drożej”): przy każdym stopniu relacji z nią tyle ziół, ile podaje stock (najpierw te z najniższym poziomem Zielarstwa), każde margin razy drożej niż najwięcej, ile za nie płaci ktokolwiek w grze (buyCeiling w src/engine/market.js), mniej upust relacji, a i tak mikstura z kupionych ziół nie daje zysku (sprawdza to test/herbalist.test.js); zakup trafia do plecaka i daje relację oraz reputację jak sprzedaż, w tym samym dziennym limicie. Relacja z towarzyszem (relation, pytanie 296 A): rośnie o perHour punktów za każdą godzinę wspólnej wyprawy, co do ułamka (341 A) i o talk punktów za rozmowę, a stopnie są jak u mieszkańców; każdy stopień ponad pierwszy daje mu w walce bonus więcej obrażeń i HP. Rozmowa (talks, pytanie 295 A): raz dziennie z każdym towarzyszem; opowiada kolejny kawałek swojej historii (stories: po kawałku na stopień, dla każdej historii z listy stories), gdy relacja doszła do jego stopnia, a inaczej mówi zdanie dnia ze swojego stopnia relacji (chatter: zdania według id stopnia), z szansą lowerChance ze stopnia o jeden niżej; [a|b] to forma dla kobiety i dla mężczyzny. Upust relacji (relationDiscount, pytanie 287 A): mieszkańcy, którzy sprzedają (Gościwit na Targowisku i Jagna), biorą o tyle mniej przy każdym stopniu relacji z nimi (Obcy, Znajomy…), a cena dalej jest wyższa niż to, co płacą NPC. Profesja towarzysza (professions) daje raz w tygodniu prezent (pytanie 112 A): goods jednego rodzaju, które postać już zna (zioła z jej Zielarstwa, mikstury z jej Alchemii, a przed otwarciem profesji te z jej pierwszego poziomu; części do rzadkości partRarity), w liczbie z gifts (od, do, na 10 poziomów postaci więcej o perTenLevels, w dół do pełnej sztuki). Pobyt w kwaterze (2.11.2026; autor: „jeśli ktoś ma zwerbowanego towarzysza to nie może być w drużynie, dopóki nie kliknie na nim [Zostań w kwaterze]”): towarzysz, który zostaje, nie chodzi na wyprawy i nie dostaje z nich XP ani relacji, a w drużynie zostają wszyscy towarzysze. Od odpowiedzi autora 828 B (11.11.2026) towarzysze nie blokują już Drużyny: przed założeniem drużyny (pierwszym zaproszeniem) i przed dołączeniem do niej gra raz pyta, wymieniając tych, którzy chodzą na wyprawy (partyStayOne i partyStayMany; partyMakeTitle, partyMake, partyJoinTitle i partyJoin to tytuły i przyciski tego pytania), a póki postać jest w drużynie, zostają oni w Kwaterach sami. Ustawienie gracza („Zostań w kwaterze” albo „Idź na wyprawy”) zostaje przy tym nietknięte, więc po wyjściu z drużyny każdy wraca do swojego (inPartyGoing: karta w czasie drużyny towarzysza, który wróci na wyprawy). Przedmiot, który towarzysz nosi, ulepsza się jak na Kowadle, za złoto, rudę i materiały postaci (src/server/settlement.js). texts: słowa Kwater, karty przedmiotu towarzysza i Drużyny; [a|b] to forma dla towarzyszki i towarzysza, {name} to imię towarzysza, a {names} imiona tych, którzy chodzą na wyprawy.",
+  "$comment": "Osada (src/engine/settlement.js), część I: plansza z miejscami (places, jak plansza obozu: x i y w procentach) i pochodniami (torches: miejsce podstawy pochodni, x i y w procentach), stali mieszkańcy (residents, każdy w swoim miejscu) i bractwa (brotherhoods). Od 0.8.85 za każde bractwo mówi jeden mieszkaniec (resident) i wszystko, co daje bractwo, liczy się z relacji z nim; osobną reputację bractwa mają tylko z włączonym BROTHERHOODS (src/server/relations.js). standings: stopnie relacji z mieszkańcem (a z włączonym BROTHERHOODS także reputacji bractwa), od points punktów. Zlecenia (orders): na tablicy wisi open zleceń naraz; w miejsce oddanego albo odrzuconego nowe przychodzi po refillMinutes minut, a co tydzień (zegar zadań narratora) wisi jedno duże (weekly: count razy więcej sztuk, reward razy większa nagroda, a za materiały count razy, reputation punktów). Zlecenie prosi o to, co postać już umie zdobyć (goods: herb zioła, które zna Zielarstwo, potion mikstury znane w Alchemii, material materiał uniwersalny w rzadkości gatunku zwykłych stworów, które postać spotkała (#295; do #295 dowolne materiały zwykłych stworów tej rzadkości, bez trofeów stworów elitarnych i czempionów), co rzadkość ponad pospolitą materialStep razy mniej sztuk, nazwane według anyMaterial (jedna, dwie, pięć sztuk; autor: „Powinno być prędzej oddaj 32 materiały pospolite/ileś rzadkich/unikalnych”), resource zasoby obozu, part części do rzemiosła do rzadkości z partRarity), w ilości z counts (od, do, na 10 poziomów postaci więcej o perTenLevels), razy udział rzeczy (goodShare w src/engine/settlement.js: zioło według perHour względem najszybszego zioła, mikstura według godzin zbioru jej ziół i warzenia względem najszybszej mikstury, materiały i części materialStep razy mniej na każdą rzadkość wyżej; autor: „przez noc popraw zlecenia i dopasuj je sensownie”); zlecenie ponad dzisiejszy limit (orderCeiling) losuje się od nowa. Płaci pay razy cenę rynkową (za materiały cenę złomiarza; zasobów zlecenie prosi o trzy razy więcej niż do 0.1.32 za to samo złoto, bo obóz daje ich dużo, 584 C), a za materiały tyle samo za sztukę w każdym zleceniu, tygodniowym i jakościowym też (autor 4.11.2026: materiały są o wiele rzadsze niż zasoby, więc zlecenie prosi o kilka sztuk, „a jednocześnie istnieje Garbarnia więc trzeba z tym uważać”: Garbarnia i Gościwit sprzedają drożej, niż płaci ktokolwiek, więc sztuka droższa w jednym zleceniu podniosłaby ich ceny), a za zioła, mikstury i materiały co najmniej overScrap razy tyle, ile za nie daje złomiarz tej postaci, z premią Skupu złomu (pytanie 236 A) (herb: cena zioła, potion: potionPrice, material: materialPrice, resource: resourceGold, part: partGold razy mnożnik sprzedaży rzadkości), czyli powyżej ceny, którą daje złomiarz, ale poniżej ceny, za którą da się to kupić: zasób u ducha ognia, a część na Ladzie złomiarza, na ich najwyższym poziomie, także w zleceniu tygodnia (sprawdza to test/settlement.test.js); daje reputation punktów bractwu i relationGain punktów relacji z mieszkańcem, który je wiesza (resident). Od stopnia quality.from zlecenie z szansą quality.chance prosi o materiał rzadkości o jedną wyżej (o połowę mniej sztuk, każda za cenę swojej rzadkości) i daje jeszcze raz złoto za poziom (fineGold; z włączonym BROTHERHOODS quality.reputation razy więcej reputacji zamiast tego). Co systemPoints.every oddane zlecenie daje systemPoints.points Punktów Systemu, a tygodniowe systemPoints.weekly. stories: zdanie zamawiającego, po kilka na rodzaj. Zaklinaczka (reforge; resident to jej id wśród mieszkańców): zaklęcie jednego afiksu przedmiotu (wylosowanie go od nowa) kosztuje goldPerLevel złota za poziom przedmiotu razy mnożnik sprzedaży rzadkości, razy growth za każde wcześniejsze zaklęcie tego przedmiotu, ale najwyżej maxGrowth razy cena pierwszego zaklęcia (1.12.2026, pomysł gracza, autor: „tańsze zaklinanie kilkukrotne warto byłoby zrobić”), i materials: tyle sztuk materiału uniwersalnego danej rzadkości (rarity materiału według rzadkości przedmiotu; do #295 różne materiały stworów tej rzadkości się sumowały, 481 B). Pustelnik (hermit; resident to jego id wśród mieszkańców): zerowanie ścieżki za pathGoldPerLevel złota za poziom postaci; zmiana ewolucji pierwszy raz darmo, potem evolutionGold, każda kolejna evolutionGrowth razy drożej; zerowanie statystyk od statsFromLevel (po darmowym do 20. poziomu) za statsGoldPerLevel złota za poziom. Pustelnik sprzedaje też Punkty Czasu (timePoints; autor 10.11.2026: „do 30 dziennie, 3000 złota za sztukę”; od #548 cena sztuki to złoto z hours godzin wyprawy na poziomie postaci, nie mniej niż minGold), najwyżej daily na dobę zadań narratora (do północy czasu polskiego), także w czasie wyprawy; każdy zakup daje relationGain relacji, jak inne jego usługi. Komora Czasu (chamber, #548): places miejsc na przedmioty przypisane do konta, które po hours godzin (według rzadkości) wracają do plecaka bez przypisania. Kafelki chaty (spaces): nazwy i opisy przestrzeni i ich stron. Karczma (tavern, część II; resident to id karczmarza): kufel kosztuje mugGoldPerLevel złota za poziom postaci i daje relationGain punktów relacji, a z nim plotka dnia (pytanie 116): jeden z newest najnowszych regionów wewnętrznych otwartych dla klasy postaci, z elitą albo czempionem, nie za łatwy dla postaci; najbliższa wyprawa tam do północy spotyka elitę i czempiona factor razy częściej. lines: słowa karczmarza ({area}: nazwa miejsca, {creature}: stwór w bierniku, jak w liczeniu „1 odyńca”). Towarzysze (companions, część II): werbunek przy każdym stopniu relacji z karczmarzem, za cenę razy priceByStanding tego stopnia (im wyższy stopień, tym taniej), a miejsca dają posłania w Kwaterach obozu; candidates kandydatów co tydzień (a za złoto nowa czwórka do redraws.perWeek razy w tygodniu, n-ta za złoto z redraws.hours[n] godzin eksploracji na poziomie postaci; 890 B, pomysł graczy), każdy z klasą, dwiema cechami (traits, z szansą thirdTraitChance trzema), dwiema umiejętnościami klasy, profesją, historią (stories) i sprzętem, z którym przychodzi, na poziomie postaci; werbunek kosztuje goldPerLevel złota za poziom postaci. Od 1287 B (1.12.2026) towarzysz walczy na poziomie postaci i poziomie klasy postaci: punkty tych poziomów rozdane według klasy, HP i mana, forma ścieżki według poziomu klasy postaci i umiejętności o poziom wyżej co skillStep poziomów klasy; nosi przedmiot w każdym miejscu postaci poza Rdzeniem, według tych samych zasad co postać, więc nie ma własnego XP, nadrabiania ani treningu. Każdy towarzysz na wyprawie zabiera postaci xpCost jej XP (pytanie 235 B: gra solo zostaje jak dotąd, z premią solo), poza Labiryntem, który i tak dobiera stwory do siły całej drużyny (1289). Cechy: names (kobieta, mężczyzna), text i zmiany w walce (damage, armor, hp, dodge, crit, speed, will). Zaklęcie żywiołu (imbue, część III, pytanie 101 A; resident to Zaklinaczka): broń (slots) zamienia weaponShare obrażeń każdego ciosu na wybrany żywioł, a pancerz dostaje Odporność na magię, równą rzadkiemu afiksowi (resistRarity) odporności na jego poziomie: od #193 (9.12.2026) tę samą przy każdym żywiole, więc zaklęty pancerz nie bierze drugiego żywiołu (same_effect). Zaklęcie kosztuje partCount części do rzemiosła w rzadkości zaklinanego przedmiotu, przy każdym żywiole tyle samo (#308, autor 13.12.2026: „A co z Wiedaną i zaklinaniem żywiołu? Musisz edytować jej wymagania na części może tylko danej rzadkości”), a złoto to goldPerLevel za poziom przedmiotu razy mnożnik sprzedaży jego rzadkości; relacja z Zaklinaczką rośnie o relationGain. Do 0.7.36 płaciło się materiałem żywiołu (od #295 materiałem uniwersalnym, wcześniej materiałem stwora, który nim atakuje) albo, od 17.11.2026, 20 Okruchami kryształu lub 2 Bursztynami. Chata zielarki (herbalist, część III, pytania 120 A i 121 A; resident to id zielarki): zielarka kupuje zioła i mikstury za cenę złomiarza (z premią Skupu złomu w obozie) i o premium więcej, według stopnia relacji z nią (Obcy, Znajomy…); za handel rośnie relacja z nią (reputation: punkt za każde goldPerPointPerLevel złota razy poziom postaci, najwyżej daily punktów dziennie; z włączonym BROTHERHOODS także reputacja bractwa brotherhood). Zielarka też sprzedaje zioła (sell; autor: „Kup oczywiście zawsze drożej”): przy każdym stopniu relacji z nią tyle ziół, ile podaje stock (najpierw te z najniższym poziomem Zielarstwa), każde margin razy drożej niż najwięcej, ile za nie płaci ktokolwiek w grze (buyCeiling w src/engine/market.js), mniej upust relacji, a i tak mikstura z kupionych ziół nie daje zysku (sprawdza to test/herbalist.test.js); zakup trafia do plecaka i daje relację jak sprzedaż, w tym samym dziennym limicie. Relacja z towarzyszem (relation, pytanie 296 A): rośnie o perHour punktów za każdą godzinę wspólnej wyprawy, co do ułamka (341 A) i o talk punktów za rozmowę, a stopnie są jak u mieszkańców; każdy stopień ponad pierwszy daje mu w walce bonus więcej obrażeń i HP. Rozmowa (talks, pytanie 295 A): raz dziennie z każdym towarzyszem; opowiada kolejny kawałek swojej historii (stories: po kawałku na stopień, dla każdej historii z listy stories), gdy relacja doszła do jego stopnia, a inaczej mówi zdanie dnia ze swojego stopnia relacji (chatter: zdania według id stopnia), z szansą lowerChance ze stopnia o jeden niżej; [a|b] to forma dla kobiety i dla mężczyzny. Upust relacji (relationDiscount, pytanie 287 A): mieszkańcy, którzy sprzedają (Gościwit na Targowisku i Jagna), biorą o tyle mniej przy każdym stopniu relacji z nimi (Obcy, Znajomy…), a cena dalej jest wyższa niż to, co płacą NPC. Profesja towarzysza (professions) daje raz w tygodniu prezent (pytanie 112 A): goods jednego rodzaju, które postać już zna (zioła z jej Zielarstwa, mikstury z jej Alchemii, a przed otwarciem profesji te z jej pierwszego poziomu; części do rzadkości partRarity), w liczbie z gifts (od, do, na 10 poziomów postaci więcej o perTenLevels, w dół do pełnej sztuki). Pobyt w kwaterze (2.11.2026; autor: „jeśli ktoś ma zwerbowanego towarzysza to nie może być w drużynie, dopóki nie kliknie na nim [Zostań w kwaterze]”): towarzysz, który zostaje, nie chodzi na wyprawy i nie dostaje z nich XP ani relacji, a w drużynie zostają wszyscy towarzysze. Od odpowiedzi autora 828 B (11.11.2026) towarzysze nie blokują już Drużyny: przed założeniem drużyny (pierwszym zaproszeniem) i przed dołączeniem do niej gra raz pyta, wymieniając tych, którzy chodzą na wyprawy (partyStayOne i partyStayMany; partyMakeTitle, partyMake, partyJoinTitle i partyJoin to tytuły i przyciski tego pytania), a póki postać jest w drużynie, zostają oni w Kwaterach sami. Ustawienie gracza („Zostań w kwaterze” albo „Idź na wyprawy”) zostaje przy tym nietknięte, więc po wyjściu z drużyny każdy wraca do swojego (inPartyGoing: karta w czasie drużyny towarzysza, który wróci na wyprawy). Przedmiot, który towarzysz nosi, ulepsza się jak na Kowadle, za złoto, rudę i materiały postaci (src/server/settlement.js). texts: słowa Kwater, karty przedmiotu towarzysza i Drużyny; [a|b] to forma dla towarzyszki i towarzysza, {name} to imię towarzysza, a {names} imiona tych, którzy chodzą na wyprawy.",
   "name": "Rozstaje",
   "description": "Osada na skrzyżowaniu leśnych dróg, za puszczą. Ludzie stąd handlują ze wszystkimi, którzy wychodzą z lasu żywi.",
   "places": [
     { "id": "board", "name": "Tablica zleceń", "x": 78, "y": 19, "resident": "headman" },
+    { "id": "oak", "name": "Dąb Bractw", "x": 50, "y": 17, "feature": "oak" },
     { "id": "enchanter", "name": "Pracownia Zaklinaczki", "x": 21, "y": 23, "resident": "enchantress" },
     { "id": "hermitage", "name": "Chata Pustelnika", "x": 78, "y": 81, "resident": "hermit", "flip": true },
     { "id": "stable", "name": "Stajnia", "x": 80, "y": 64, "resident": "groom" },
@@ -86,15 +87,15 @@
     { "id": "herbalist", "name": "Jagna", "title": "zielarka", "story": "Zbiera zioła od świtu i suszy je pod strzechą. Za dobre zioła potrafi solidnie zapłacić, a dobrym znajomym daje swoje mikstury.", "brief": "Kupuje zioła i mikstury, a swoje mikstury daje dobrym znajomym.", "greetings": ["Zioła przynosisz? Pokaż, co masz w koszyku. Za dobre płacę więcej niż złomiarz.", "O, znowu ty. Rumianek mi się kończy, a mikstur nigdy dość.", "Siadaj przy piecu. Najpierw zioła, potem herbata.", "Tobie płacę jak swoim. Kiedyś pokażę ci, co warzę w tym kotle.", "Dla przyjaciół drzwi mojej chaty zawsze otwarte, a kocioł zawsze ciepły."] },
     { "id": "tanner", "name": "Wszebor", "title": "garbarz", "story": "Pół życia tropił zwierzynę w puszczy, a teraz wyprawia skóry dla łowców z Rozstajów. Skupuje wszystko, co zostaje ze stworów: skóry, łuski, pióra i kły, a komu brakuje materiałów do zlecenia, sprzedaje je ze swoich zapasów.", "brief": "Skupuje i sprzedaje materiały.", "greetings": ["Nie zatykaj nosa, do zapachu się przywyka. Masz coś ze stworów? Za porządny towar płacę więcej niż złomiarz.", "O, znowu ty. Wilcze skóry schodzą mi na pniu, więc przynoś, ile się da.", "Siadaj, byle nie przy kadzi. Odłożyłem dla ciebie kilka lepszych skór.", "Tobie pokażę skóry, których nie wystawiam dla byle kogo.", "Dla ciebie wyciągnę z zapasów nawet skórę niedźwiedzia. Bierz, co trzeba."] },
     { "id": "merchant", "name": "Gościwit", "title": "kupiec", "story": "Przyjechał z karawaną zza wielkiej rzeki i został, bo na Rozstajach spotykają się wszystkie drogi. Na jego straganie jest trochę wszystkiego, a o każdej rzeczy opowiada tak, jakby była skarbem.", "brief": "Sprzedaje różne towary ze swojego straganu.", "greetings": ["Patrz, wybieraj, ale nie dotykaj. I pamiętaj, by się spieszyć z decyzją. Dzisiejszego towaru może jutro już nie być.", "A, znajoma twarz! Mam coś, co ci się spodoba. Albo i nie, ale zobaczyć warto.", "Stały klient to skarb. Kto u mnie kupuje, ten wie, że nie oszukuję. Za bardzo.", "Tobie powiem, skąd mam towar. Innym nie mówię, bo zaraz pojechaliby tam beze mnie.", "Przyjacielu! Siadaj, napijemy się kwasu. O interesach pogadamy potem."] },
-    { "id": "smith", "name": "Żelisław", "title": "kowal", "story": "Kuje od świtu do zmroku i rzadko odkłada młot. Sprzedaje Zwoje ochronne i Zwoje utrwalenia do Kowadła i przekuwa przedmioty o stopień rzadkości wyżej: im lepiej kogoś zna, tym rzadsze przedmioty mu wykuwa. Należy do Bractwa Kowali, więc kto ma dobrą reputację Bractwa, płaci u niego mniej.", "brief": "Sprzedaje zwoje do Kowadła i przekuwa przedmioty na wyższą rzadkość.", "greetings": ["Czego szukasz? Mów szybko, żelazo stygnie.", "A, znajoma twarz. Zwoje mam świeże, a palenisko gorące.", "Przynieś dobry materiał, a podniosę twój przedmiot o stopień.", "Zaufanym kuję staranniej. Pokaż, co dziś przynosisz.", "Dla przyjaciół wykuję nawet boski przedmiot. Co podnosimy?"] },
+    { "id": "smith", "name": "Żelisław", "title": "kowal", "story": "Kuje od świtu do zmroku i rzadko odkłada młot. Sprzedaje Zwoje ochronne i Zwoje utrwalenia do Kowadła i przekuwa przedmioty o stopień rzadkości wyżej: im lepiej kogoś zna, tym rzadsze przedmioty mu wykuwa i tym mniej za to bierze. Należy do Bractwa Kowali.", "brief": "Sprzedaje zwoje do Kowadła i przekuwa przedmioty na wyższą rzadkość.", "greetings": ["Czego szukasz? Mów szybko, żelazo stygnie.", "A, znajoma twarz. Zwoje mam świeże, a palenisko gorące.", "Przynieś dobry materiał, a podniosę twój przedmiot o stopień.", "Zaufanym kuję staranniej. Pokaż, co dziś przynosisz.", "Dla przyjaciół wykuję nawet boski przedmiot. Co podnosimy?"] },
     { "id": "gamehost", "name": "Szczęsny", "title": "gospodarz Salonu Gier", "story": "Mówią, że za młodu wygrał w kości całą karczmę, a tydzień później przegrał ją w karty. Dziś prowadzi Salon Gier na Rozstajach: sprzedaje losy na Loterię i kręci Kołem Fortuny dla każdego, kto się odważy.", "brief": "Prowadzi Loterię i Koło Fortuny i sprzedaje pakiety kart.", "greetings": ["Wchodź śmiało, szczęście nie gryzie. Los na Loterię czy obrót Kołem?", "O, znowu ty. Koło kręci się dziś lekko, czuję to w kościach.", "Stałym gościom nalewam kwasu na koszt domu. To jak, gramy?", "Tobie zdradzę sekret: Koło lubi tych, którzy wracają.", "Dla przyjaciół Rozstajów zawsze trzymam najlepsze miejsce przy stole."],
       "withoutGames": { "story": "Mówią, że za młodu wygrał w karty całą karczmę, a tydzień później ją przegrał. Dziś prowadzi Salon Gier na Rozstajach i każdego, kto usiądzie do stołu, uczy grać Talią Systemu.", "brief": "Gra z Tobą w karty i sprzedaje pakiety kart.", "greetings": ["Wchodź śmiało, karty nie gryzą. Siadasz do partii?", "O, znowu ty. Talia już potasowana.", "Stałym gościom nalewam kwasu na koszt domu. To jak, gramy?", "Tobie zdradzę sekret: dobra talia lubi tych, którzy ją często układają.", "Dla przyjaciół Rozstajów zawsze trzymam najlepsze miejsce przy stole."] } }
   ],
   "brotherhoods": [
-    { "id": "herbalists", "name": "Bractwo Zielarzy", "short": "Zielarze", "goods": ["herb", "potion", "crop"] },
-    { "id": "smiths", "name": "Bractwo Kowali", "short": "Kowale", "goods": ["part", "resource", "craft", "mineral", "jewel"] },
-    { "id": "hunters", "name": "Bractwo Łowców", "short": "Łowcy", "goods": ["material", "fish", "dish"] },
-    { "id": "merchants", "name": "Kompania Kupców", "short": "Kupcy", "goods": [] }
+    { "id": "herbalists", "name": "Bractwo Zielarzy", "short": "Zielarze", "resident": "herbalist", "goods": ["herb", "potion", "crop"] },
+    { "id": "smiths", "name": "Bractwo Kowali", "short": "Kowale", "resident": "smith", "goods": ["part", "resource", "craft", "mineral", "jewel"] },
+    { "id": "hunters", "name": "Bractwo Łowców", "short": "Łowcy", "resident": "tanner", "goods": ["material", "fish", "dish"] },
+    { "id": "merchants", "name": "Kompania Kupców", "short": "Kupcy", "resident": "merchant", "goods": [] }
   ],
   "relationDiscount": [0, 0.025, 0.05, 0.075, 0.1],
   "standings": [
@@ -105,7 +106,7 @@
     { "id": "friend", "name": "Przyjaciel", "points": 1400 }
   ],
   "residentRelation": {
-    "$comment": "Relacja z mieszkańcem na jego karcie (gracz pytał, gdzie widać, kiedy pakiety kart u Szczęsnego tanieją; autor 19.11.2026: „Stopień relacji jest widoczny, a konkretna punktacja nie... w sumie racja może dodam i ją albo jakiś pasek progressu”, 20.11.2026: „Chodzi o relacje z NPC w Osadzie”). Pod imieniem: stopień i punkty wobec progu następnego stopnia (points; na najwyższym stopniu pointsTop), cienki pasek (punkty przez próg następnego stopnia, na najwyższym pełny) i jedna linijka: co daje najbliższy wyższy stopień, który u tego mieszkańca cokolwiek zmienia (next: {standing} to ten stopień, {perks} to jego korzyści, połączone przecinkami i słowem and przed ostatnią), a na najwyższym stopniu top. Gdy żaden wyższy stopień nic nie zmienia, linijki nie ma. Liczby w perks gra bierze z danych usług mieszkańców przez te same funkcje, które je stosują (src/engine/resident-relation.js): packDiscount z cards.json pack.relationDiscount (Szczęsny), choices z reforge.choices i ascension z ascension.from (Zaklinaczka), forge z forge.topRarity (kowal), potions z mikstur, które Jagna daje raz na stopniu (gifts.standing), herbs i materials z herbalist.sell i tannery.sell, legendary z tannery.sell.legendary.pieces (Wszebor: ile sztuk legendarnych materiałów dziennie, #289), discount z relationDiscount (Gościwit, Jagna, Wszebor), slower z tannery.sell.levelGrowth (Wszebor) i slowerMaterials z market.merchant.levelGrowth (Gościwit): o ile wolniej niż u Obcego ceny rosną z poziomem postaci, premium z herbalist.premium i tannery.premium (u Wszebora z punktami Bractwa Łowców), hire z companions.priceByStanding (Zbylut; o ile taniej niż u Obcego), present z gifts.from (podarek przyjaciela raz w tygodniu). Kolejność perks to kolejność w linijce. {count|a|b|c} odmienia rzeczownik po liczbie.",
+    "$comment": "Relacja z mieszkańcem na jego karcie i w jej okienku (gracz pytał, gdzie widać, kiedy pakiety kart u Szczęsnego tanieją; autor 19.11.2026: „Stopień relacji jest widoczny, a konkretna punktacja nie... w sumie racja może dodam i ją albo jakiś pasek progressu”, 20.11.2026: „Chodzi o relacje z NPC w Osadzie”). Pod imieniem: stopień i punkty wobec progu następnego stopnia (points; na najwyższym stopniu pointsTop), cienki pasek (punkty przez próg następnego stopnia, na najwyższym pełny) i jedna linijka: dwie najlepsze rzeczy najbliższego wyższego stopnia, który u tego mieszkańca cokolwiek zmienia (next: {standing} to ten stopień, {perks} to te dwie rzeczy, połączone słowem and), a na najwyższym stopniu top. Gdy żaden wyższy stopień nic nie zmienia, linijki nie ma. Stuknięcie otwiera okienko z tym wszystkim, co stopień daje teraz, i wszystkim, co dołoży tamten (src/client/resident-relation.js). perks: słowa korzyści od najlepszej, bo linijka bierze dwie pierwsze, które się zmieniają. Liczby gra bierze z danych usług mieszkańców przez te same funkcje, które je stosują (src/engine/resident-relation.js): packDiscount z cards.json pack.relationDiscount (Szczęsny), choices z reforge.choices i ascension z ascension.from (Zaklinaczka), forge z forge.topRarity (kowal), potions z mikstur, które Jagna daje raz na stopniu (gifts.standing), herbs i materials z herbalist.sell i tannery.sell, legendary z tannery.sell.legendary.pieces (Wszebor: ile sztuk legendarnych materiałów dziennie, #289), discount z relationDiscount (Gościwit, Jagna, Wszebor), slower z tannery.sell.levelGrowth (Wszebor) i slowerMaterials z market.merchant.levelGrowth (Gościwit): o ile wolniej niż u Obcego ceny rosną z poziomem postaci, premium z herbalist.premium i tannery.premium (u Wszebora z korzyścią tanneryPremium jego Bractwa), hire z companions.priceByStanding (Zbylut; o ile taniej niż u Obcego), present z gifts.from (podarek przyjaciela raz w tygodniu). Czworo mieszkańców mówi za Bractwa (resident w brotherhoods) i od 0.8.85 korzyści Bractwa liczą się z relacji z nimi (autor 25.12.2026: „wszystkie relacje będą opierały się na relacjach z mieszkańcami”): forgeDiscount z forge.discount, offers z market.offers, quality i special z orders, a reszta z brotherhoodPerks. {count|a|b|c} odmienia rzeczownik po liczbie. grows: na dole okienka, od czego relacja z danym mieszkańcem rośnie. Na Terenie Bractw korzyści Bractwa mówią słowa brotherhoodsPanel.perks.",
     "points": "{points} / {next}",
     "pointsTop": "{points} pkt",
     "next": "{standing}: {perks}",
@@ -116,32 +117,59 @@
       "choices": "do wyboru {count|nowy afiks|nowe afiksy|nowych afiksów}",
       "ascension": "Gwiazdki",
       "forge": "przekucie do rzadkości „{rarity}”",
-      "potions": "{count|jej mikstura|jej mikstury|jej mikstur} w prezencie",
-      "herbs": "{count|zioło|zioła|ziół} na sprzedaż",
-      "materials": "materiały na sprzedaż do rzadkości „{rarity}”",
       "legendary": "legendarne materiały na sprzedaż (do {count|sztuki|sztuk|sztuk} dziennie)",
+      "materials": "materiały na sprzedaż do rzadkości „{rarity}”",
+      "potions": "{count|jej mikstura|jej mikstury|jej mikstur} w prezencie",
+      "potionFights": "mikstury na czas działają o {count|walkę|walki|walk} dłużej",
+      "offers": "na Targowisku naraz {count|oferta|oferty|ofert}",
+      "wandererItems": "wędrowny handlarz wykłada {count|przedmiot|przedmioty|przedmiotów}",
+      "anvilDiscount": "Kowadło {percent}% taniej",
+      "herbYield": "Zielarstwo zbiera {percent}% więcej ziół",
+      "materialDrops": "ze stworów {percent}% więcej materiałów",
+      "rareOdds": "elity i czempioni {percent}% częściej",
+      "brewFaster": "Alchemia warzy {percent}% krócej",
+      "forgeDiscount": "Kuźnia {percent}% taniej",
       "discount": "towar o {percent}% tańszy",
+      "marketFee": "opłata Targowiska {percent}%",
+      "premium": "płaci o {percent}% więcej niż złomiarz",
+      "herbs": "{count|zioło|zioła|ziół} na sprzedaż",
+      "workshopLuck": "Warsztat: szansa na przedmiot o rzadkość wyżej +{percent} pkt proc.",
+      "workshopFaster": "Warsztat pracuje {percent}% krócej",
+      "mineralYield": "Górnictwo daje {percent}% więcej kamieni i kruszców",
+      "jewelsFaster": "Jubilerstwo pracuje {percent}% krócej",
+      "cropYield": "Rolnictwo daje {percent}% więcej plonów",
+      "fishYield": "Rybołówstwo daje {percent}% więcej ryb",
+      "cookFaster": "Gotowanie trwa {percent}% krócej",
       "slower": "ceny rosną z poziomem o {percent}% wolniej",
       "slowerMaterials": "ceny materiałów i ziół rosną z poziomem o {percent}% wolniej",
-      "premium": "płaci o {percent}% więcej niż złomiarz",
+      "auctionHours": "aukcje do {count|godziny|godzin|godzin}",
+      "quality": "zlecenia jakościowe na materiały: więcej złota",
+      "special": "zlecenia specjalne: Punkt Systemu i więcej złota",
       "hire": "werbunek {percent}% taniej",
       "mount": "wierzchowiec skraca wyprawy o dodatkowe {percent}%",
       "present": "podarek raz w tygodniu"
+    },
+    "grows": {
+      "headman": "Relację z nim poprawiają oddane zlecenia, listy gończe i podarunki.",
+      "enchantress": "Relację z nią poprawiają zaklęcia, gwiazdki i podarunki.",
+      "hermit": "Relację z nim poprawiają jego usługi i podarunki.",
+      "groom": "Relację z nim poprawiają kupione u niego wierzchowce i podarunki.",
+      "innkeeper": "Relację z nim poprawiają kufle w Karczmie i podarunki.",
+      "herbalist": "Relację z nią poprawiają handel i podarunki.",
+      "tanner": "Relację z nim poprawiają handel i podarunki.",
+      "merchant": "Relację z nim poprawiają handel na Targowisku i podarunki.",
+      "smith": "Relację z nim poprawiają zakupy, przekucia i podarunki.",
+      "gamehost": "Relację z nim poprawiają pakiety kart i podarunki."
     }
   },
   "brotherhoodsPanel": {
-    "$comment": "Zwijany pasek „Akceptacja Bractw” na planszy Osady (autor 4.11.2026: „Niech przy wejściu do Osady wyświetla się gdzieś łatwo dostepny (zwijalny) poziom akceptacji przez Bractwa”): stopień każdego Bractwa, pasek do następnego, co stopień daje teraz i co doda następny (perks; {…} wypełnia gra z liczb Kuźni, Targowiska i zleceń).",
+    "$comment": "Słowa o Bractwach. reward, rewards i claim: nagroda za nowy stopień, która czeka na karcie mieszkańca mówiącego za Bractwo (resident w brotherhoods; src/client/resident-relation.js), a claimed mówi, co przyszło; systemPoints i gold: nazwy tych dwóch rzeczy w nagrodzie. title, now, next i perks pokazuje tylko Teren Bractw (moduł Bractw; src/client/huts-guild.js), gdzie Bractwa mają własne stopnie: co stopień daje teraz i co doda następny ({…} wypełnia gra z liczb Kuźni, Targowiska i zleceń). Bez modułu to samo mówi okienko relacji z mieszkańcem (residentRelation), a zwijana lista „Akceptacja Bractw” zniknęła z Osady w 0.8.85 (autor 25.12.2026: „wtedy zniknie ta rozwijania lista akceptacji bractw”).",
     "title": "Akceptacja Bractw",
-    "points": "{points} pkt",
-    "toNext": "{toNext} pkt do stopnia {next}",
-    "top": "Najwyższy stopień",
     "now": "Teraz:",
     "next": "Na stopniu {next}:",
-    "none": "Zlecenia z Tablicy i handel podnoszą reputację.",
-    "how": "Reputację Bractwa dają zlecenia z Tablicy zleceń i handel z jego mieszkańcami. Wyższy stopień daje więcej.",
     "perks": {
-      "special": "Zlecenia specjalne: Punkt Systemu i dwa razy więcej reputacji",
-      "quality": "Zlecenia jakościowe na materiały: dwa razy więcej reputacji",
+      "special": "Zlecenia specjalne: Punkt Systemu i więcej złota",
+      "quality": "Zlecenia jakościowe na materiały: więcej złota",
       "market": "Na Targowisku naraz {offers} ofert",
       "forge": "Kuźnia {discount}% taniej",
       "herbYield": "Zielarstwo zbiera {value}% więcej ziół",
@@ -165,13 +193,12 @@
     "reward": "Nagroda za stopień {standings}:",
     "rewards": "Nagroda za stopnie {standings}:",
     "claim": "Odbierz",
-    "claimed": "Odebrano od Bractwa: {list}.",
-    "waiting": "Nagroda czeka",
+    "claimed": "Odebrano: {list}.",
     "systemPoints": "Punkty Systemu",
     "gold": "Złoto"
   },
   "brotherhoodPerks": {
-    "$comment": "Korzyści stopni Bractw (odpowiedzi autora 589–593, 4.11.2026: „wszystkie opcje … jeśli nie zaburzą balansu”): każda liczba według stopnia reputacji Bractwa brotherhood (Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel; byStanding), liczona w src/engine/settlement.js (brotherhoodPerk). anvilDiscount: o tyle mniej złota za ulepszenie na Kowadle; workshopFaster: o tyle krócej pracuje Warsztat; workshopLuck: o tyle więcej szansy, że Warsztat zrobi przedmiot o rzadkość wyżej, zapisane w zamówieniu przy złożeniu; marketFee: opłata Targowiska od sprzedaży, zapisana w ofercie przy wystawieniu; wandererItems: ile przedmiotów wykłada wędrowny handlarz; auctionHours: najdłuższa aukcja w godzinach. herbYield: o tyle więcej ziół z Zielarstwa, zapisane w zbieraniu przy rozpoczęciu; brewFaster: o tyle krócej warzy Alchemia; potionFights: o tyle walk dłużej działa mikstura na czas wypita z plecaka; od 0.8.49 każda Profesja ma swoje Bractwo (3045 A, autor 22.12.2026), to, które zamawia jej towary: cropYield: o tyle więcej plonów, mineralYield: o tyle więcej kamieni i kruszców (bez złota z żył), fishYield: o tyle więcej ryb, zapisane w pracy przy rozpoczęciu; jewelsFaster: o tyle krócej trwa wyrób biżuterii i oprawianie; cookFaster: o tyle krócej trwa gotowanie; materialDrops: o tyle więcej materiałów ze stworów na wyprawach; rareOdds: o tyle częściej elity i czempioni (591 B o połowę, zob. DECISIONS.md); tanneryPremium: o tyle punktów procentowych więcej płaci Garbarnia, a najwyższa z tych liczb podnosi też najwyższą cenę materiałów (buyCeiling), więc i to, za ile Wszebor sprzedaje. Na stopniu Obcy liczby są takie jak bez Bractw.",
+    "$comment": "Korzyści stopni Bractw (odpowiedzi autora 589–593, 4.11.2026: „wszystkie opcje … jeśli nie zaburzą balansu”): każda liczba według stopnia relacji z mieszkańcem, który mówi za Bractwo brotherhood (z włączonym BROTHERHOODS według reputacji Bractwa; Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel; byStanding), liczona w src/engine/settlement.js (brotherhoodPerk). anvilDiscount: o tyle mniej złota za ulepszenie na Kowadle; workshopFaster: o tyle krócej pracuje Warsztat; workshopLuck: o tyle więcej szansy, że Warsztat zrobi przedmiot o rzadkość wyżej, zapisane w zamówieniu przy złożeniu; marketFee: opłata Targowiska od sprzedaży, zapisana w ofercie przy wystawieniu; wandererItems: ile przedmiotów wykłada wędrowny handlarz; auctionHours: najdłuższa aukcja w godzinach. herbYield: o tyle więcej ziół z Zielarstwa, zapisane w zbieraniu przy rozpoczęciu; brewFaster: o tyle krócej warzy Alchemia; potionFights: o tyle walk dłużej działa mikstura na czas wypita z plecaka; od 0.8.49 każda Profesja ma swoje Bractwo (3045 A, autor 22.12.2026), to, które zamawia jej towary: cropYield: o tyle więcej plonów, mineralYield: o tyle więcej kamieni i kruszców (bez złota z żył), fishYield: o tyle więcej ryb, zapisane w pracy przy rozpoczęciu; jewelsFaster: o tyle krócej trwa wyrób biżuterii i oprawianie; cookFaster: o tyle krócej trwa gotowanie; materialDrops: o tyle więcej materiałów ze stworów na wyprawach; rareOdds: o tyle częściej elity i czempioni (591 B o połowę, zob. DECISIONS.md); tanneryPremium: o tyle punktów procentowych więcej płaci Garbarnia, a najwyższa z tych liczb podnosi też najwyższą cenę materiałów (buyCeiling), więc i to, za ile Wszebor sprzedaje. Na stopniu Obcy liczby są takie jak bez Bractw.",
     "anvilDiscount": { "brotherhood": "smiths", "byStanding": [0, 0.05, 0.1, 0.15, 0.2] },
     "workshopFaster": { "brotherhood": "smiths", "byStanding": [0, 0.05, 0.1, 0.15, 0.2] },
     "workshopLuck": { "brotherhood": "smiths", "byStanding": [0, 0.01, 0.02, 0.03, 0.04] },
@@ -191,7 +218,18 @@
     "cookFaster": { "brotherhood": "hunters", "byStanding": [0, 0.05, 0.1, 0.15, 0.2] }
   },
   "brotherhoodsModule": {
-    "$comment": "Moduł Bractw (#366), w grze tylko tam, gdzie BROTHERHOODS jest „on” (src/server/features.js); gdzie indziej Osada jak przed nim. Polana, chaty i ludzie Bractw są w brotherhood-place.json i brotherhood-words.json. masters: opowieści czterech mistrzów, po 7 rozdziałów (story: scena), które mistrz opowiada na polanie, gdy zbierzesz u niego dość serc (tales w brotherhood-place.json, 3379).",
+    "$comment": "Moduł Bractw (#366), w grze tylko tam, gdzie BROTHERHOODS jest „on” (src/server/features.js); gdzie indziej Osada jak przed nim. Polana, chaty i ludzie Bractw są w brotherhood-place.json i brotherhood-words.json. masters: opowieści czterech mistrzów, po 7 rozdziałów (story: scena), które mistrz opowiada na polanie, gdy zbierzesz u niego dość serc (tales w brotherhood-place.json, 3379). words: słowa Osady prawdziwe tylko z modułem, na tych samych miejscach co w reszcie tego pliku; gra nakłada je, gdy moduł jest włączony (withBrotherhoodsModule). Z nim Bractwa mają własną reputację, więc od niej zależą ceny kowala, zapłata za list gończy i to, co dają zlecenia specjalne i jakościowe.",
+    "words": {
+      "residents": {
+        "smith": { "story": "Kuje od świtu do zmroku i rzadko odkłada młot. Sprzedaje Zwoje ochronne i Zwoje utrwalenia do Kowadła i przekuwa przedmioty o stopień rzadkości wyżej: im lepiej kogoś zna, tym rzadsze przedmioty mu wykuwa. Należy do Bractwa Kowali, więc kto ma dobrą reputację Bractwa, płaci u niego mniej." }
+      },
+      "brotherhoodsPanel": {
+        "perks": { "special": "Zlecenia specjalne: Punkt Systemu i dwa razy więcej reputacji", "quality": "Zlecenia jakościowe na materiały: dwa razy więcej reputacji" }
+      },
+      "wanted": {
+        "texts": { "claimed": "Sołtys płaci {gold} złota i {time} Punktów Czasu. Reputacja Bractwa Łowców +{reputation}." }
+      }
+    },
     "masters": [
       {
         "id": "wiesna", "brotherhood": "herbalists", "name": "Wiesna", "title": "mistrzyni Zielarzy", 
@@ -265,7 +303,7 @@
     }
   },
   "standingRewards": {
-    "$comment": "Nagroda za wejście na nowy stopień Bractwa (odpowiedź autora 593 A i B, 4.11.2026): raz za każdy stopień, w każdym Bractwie osobno, odbierana przyciskiem „Odbierz” w panelu „Akceptacja Bractw”. Liczby według stopni Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel. systemPoints: Punkty Systemu (593 A). gifts: upominek Bractwa (593 B), wart ok. 400 / 1000 / 2000 / 5000 złota: herbs to tyle sztuk każdego zioła, które stopień dokłada na półkę Jagny; materials to tyle sztuk materiału najrzadszej rzadkości, jaką Wszebor sprzedaje na tym stopniu (tannery.sell.topRarity, od #262: src/engine/tannery.js, tanneryRarest; do #295 po 2, 2, 4 i 5 sztuk każdego z 3 rodzajów materiałów stworów, od #295 tyle samo sztuk razem: 6, 6, 12 i 15, a od 0.7.79, gdy Wszebor sprzedaje epickie materiały już od stopnia Zaufany (#378), 6, 6, 6 i 15, żeby upominek na Zaufanym był wart tyle co w innych Bractwach); parts to części Warsztatu; gold to złoto.",
+    "$comment": "Nagroda za wejście na nowy stopień Bractwa (odpowiedź autora 593 A i B, 4.11.2026): raz za każdy stopień, w każdym Bractwie osobno, odbierana przyciskiem „Odbierz” na karcie mieszkańca, który mówi za Bractwo (resident w brotherhoods), a z modułem Bractw na Terenie Bractw. Liczby według stopni Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel. systemPoints: Punkty Systemu (593 A). gifts: upominek Bractwa (593 B), wart ok. 400 / 1000 / 2000 / 5000 złota: herbs to tyle sztuk każdego zioła, które stopień dokłada na półkę Jagny; materials to tyle sztuk materiału najrzadszej rzadkości, jaką Wszebor sprzedaje na tym stopniu (tannery.sell.topRarity, od #262: src/engine/tannery.js, tanneryRarest; do #295 po 2, 2, 4 i 5 sztuk każdego z 3 rodzajów materiałów stworów, od #295 tyle samo sztuk razem: 6, 6, 12 i 15, a od 0.7.79, gdy Wszebor sprzedaje epickie materiały już od stopnia Zaufany (#378), 6, 6, 6 i 15, żeby upominek na Zaufanym był wart tyle co w innych Bractwach); parts to części Warsztatu; gold to złoto.",
     "systemPoints": [0, 1, 2, 3, 5],
     "gifts": {
       "herbalists": { "herbs": [0, 15, 25, 20, 20] },
@@ -273,6 +311,17 @@
       "hunters": { "materials": [0, 6, 6, 6, 15] },
       "merchants": { "gold": [0, 400, 1000, 2000, 5000] }
     }
+  },
+  "oak": {
+    "$comment": "Dąb Bractw w Osadzie (autor, 25.12.2026: „Drzewo ten dąb z Terenu Bractw można by jakoś w ładny sposób zaabsorbować do Osady może?”; DECISIONS.md, „Dąb Bractw w Osadzie”; src/engine/settlement-oak.js). Budzi się na poziomie postaci z unlocks.json (oak). acorn: tyle kropel soku to jeden żołądź, a za żołądź wybiera się jeden przywilej (brotherhood-place.json, oak.leaves; słowa w brotherhood-words.json). Krople zbiera się dopiero od tego poziomu: worth to krople za każdy punkt reputation zlecenia z Tablicy i listu gończego (10 punktów zwykłego zlecenia to 5% żołędzia), a relation za każdy punkt relacji z podarunku, z handlu i ze zdarzenia (0,1% żołędzia; płatne usługi mieszkańców kropli nie dają). bonus: tyle żołędzi za akceptację u Bractw sprzed wersji 0.8.85, według najwyższego stopnia u któregokolwiek (Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel). instead: przywilej, który bez Terenu Bractw nic by nie dawał, i ten, który wisi w Osadzie na jego miejscu. Bez trofeów stworów nie ma „Pewnego trofeum”, więc Łowcy dają „Grubą zwierzynę” (o power częstsze elity i czempioni, tak jak rareOdds w brotherhoodPerks) z tym samym obrazkiem. needs: budynek Obozu, bez którego przywilej jeszcze nic nie da; okno mówi o tym, zanim gracz wyda na niego żołądź.",
+    "acorn": 1000,
+    "worth": 5,
+    "relation": 1,
+    "bonus": [0, 1, 2, 3, 4],
+    "instead": {
+      "sure-trophy": { "id": "big-game", "power": 0.25, "name": "Gruba zwierzyna", "text": "Elity i czempionów spotykasz o jedną czwartą częściej." }
+    },
+    "needs": { "second-trail": "watchtower", "second-herb": "greenhouse", "two-blessings": "system-altar", "double-scrap": "craft-table", "quick-scrap": "craft-table" }
   },
   "orders": {
     "resident": "headman",
@@ -285,12 +334,76 @@
     },
     "reputation": 10,
     "relationGain": 2,
-    "weekly": { "count": 4, "reward": 5, "reputation": 50 },
+    "weekly": {
+      "$comment": "Zlecenie tygodnia (src/engine/settlement.js: drawOrder, orderHours): od poniedziałku 28.12.2026 prosi o goods różne rzeczy, które gracz już zna, każdej each razy tyle co zwykłe zlecenie (wyrobów z Warsztatu i od jubilera made razy, a materiałów materials razy, bo zwykłe prosi o kilka), a oprócz ceny rzeczy daje złoto za hours godzin eksploracji (autor o Tablicy, 25.12.2026: „niech będą bardziej zróżnicowane jeszcze i na przykład naprawde drogie wymagajace dwoch czy trzech z odkrytych przez gracza rzeczy”). Wiesza je mistrz jednego z czterech Bractw, także Kompanii Kupców, i mówi jedno ze zdań stories. count i reward to miara jednej rzeczy: najwięcej sztuk, o ile poprosi Tablica (orderCeiling), i cena sztuki w zleceniu tygodnia (reward / count).",
+      "goods": 3,
+      "each": 3,
+      "made": 2,
+      "materials": 6,
+      "hours": 40,
+      "count": 4,
+      "reward": 5,
+      "reputation": 50,
+      "stories": {
+        "hunters": [
+          "Idziemy w puszczę na dwa tygodnie. Wszystko z tej listy musi trafić do juków.",
+          "Wyprawiam ucztę dla łowców po udanym sezonie. Niczego nie może zabraknąć.",
+          "Wilki podchodzą pod palisadę. Zanim po nie pójdziemy, muszę wyposażyć ludzi."
+        ],
+        "herbalists": [
+          "Zimą leczymy całą okolicę, a półki świecą pustkami. Bez tego nie damy rady.",
+          "W trzech wsiach naraz panuje gorączka. Przynieś wszystko, co do jednej sztuki.",
+          "Zakładam nowy ogród i zaczynam od zera. Lista jest długa, ale i zapłata niemała."
+        ],
+        "smiths": [
+          "Miasto zamówiło u nas więcej, niż zdążymy zrobić. Kto pomoże, nie pożałuje.",
+          "Stawiamy nowy piec. Potrzebuję wszystkiego naraz, nie po kawałku.",
+          "Straż chce nowego sprzętu przed zimą, a ja z pustymi rękami nic nie wykuję."
+        ],
+        "merchants": [
+          "Karawana wraca do miasta, a wozy stoją puste. Przynieś mi to wszystko, a złota nie pożałuję.",
+          "Kupiec z południa bierze cały wóz albo nic. Pomóż mi go zapełnić.",
+          "Na zimowym jarmarku sprzedam wszystko, co przywiozę. Byle było co wieźć."
+        ]
+      }
+    },
+    "pair": {
+      "$comment": "Co trzecie zwykłe zlecenie (chance) prosi o dwie rzeczy tego samego Bractwa: hours godzin eksploracji w złocie zamiast levelReward i reputation razy większa waga zlecenia (plainWorth), czyli tyle razy więcej żołędzia na Dębie Bractw.",
+      "chance": 0.3333,
+      "hours": 3,
+      "reputation": 2
+    },
+    "daily": {
+      "$comment": "Zlecenie dnia (src/engine/settlement.js: drawDaily; przyjęte przez autora 25.12.2026, 3546): raz na dobę Tablica kupuje coś, czego każdy ma za dużo, za złoto z hours godzin eksploracji na poziomie postaci. Z listy goods wybiera to, czego postać ma już dość (base + perLevel × poziom), więc zwykle można oddać je od razu. Liczby to mniej więcej połowa tego, co aktywny gracz zbiera w dobę, a surowców jedna czwarta. Nie daje Punktów Systemu.",
+      "hours": 8,
+      "goods": [
+        { "kind": "material", "rarity": "common", "base": 8, "perLevel": 0.015 },
+        { "kind": "material", "rarity": "rare", "base": 11, "perLevel": 0.02 },
+        { "kind": "material", "rarity": "unique", "base": 9, "perLevel": 0.028 },
+        { "kind": "part", "key": "scraps", "base": 50, "perLevel": 0.26 },
+        { "kind": "part", "key": "straps", "base": 5, "perLevel": 0.5 },
+        { "kind": "resource", "key": "wood", "base": 100, "perLevel": 28 },
+        { "kind": "resource", "key": "stone", "base": 100, "perLevel": 26 },
+        { "kind": "resource", "key": "iron-ore", "base": 100, "perLevel": 26 }
+      ],
+      "stories": {
+        "material": ["Kuśnierz jutro wraca do miasta i bierze wszystko, co mu przyniosą.", "Garbarnia ma wolne kadzie. Przynieś to, co tylko zawala Ci plecak."],
+        "part": ["Garbarnia i kuźnia biorą każdą ilość.", "Pewnie leży tego u Ciebie cała skrzynia. U nas się przyda."],
+        "resource": ["Palisada, most, stodoła. Zawsze jest co naprawiać.", "Budulca nigdy za wiele. Złóż go pod chatą sołtysa."]
+      }
+    },
+    "people": {
+      "$comment": "Kto prosi: ludzie z Bractw narysowani na Teren Bractw (autor 24.12.2026: „Wszystkie sprite'y postaci z Terenu Bractw mi odpowiadają”). Zwykłe zlecenie i zlecenie dnia wiesza jedno z others, zlecenie tygodnia mistrz (src/server/settlement.js: askerOf).",
+      "hunters": { "master": { "id": "jarogniew", "name": "Jarogniew" }, "others": [{ "id": "stronislawa", "name": "Stronisława" }, { "id": "goworek", "name": "Goworek" }, { "id": "zegota", "name": "Żegota" }] },
+      "herbalists": { "master": { "id": "wiesna", "name": "Wiesna" }, "others": [{ "id": "nawojka", "name": "Nawojka" }, { "id": "pakoslawa", "name": "Pakosława" }, { "id": "mikora", "name": "Mikora" }] },
+      "smiths": { "master": { "id": "twardosz", "name": "Twardosz" }, "others": [{ "id": "gniewko", "name": "Gniewko" }, { "id": "mszczuj", "name": "Mszczuj" }, { "id": "dobrochna", "name": "Dobrochna" }] },
+      "merchants": { "master": { "id": "sobieslawa", "name": "Sobiesława" }, "others": [{ "id": "dzierzka", "name": "Dzierżka" }, { "id": "przeclaw", "name": "Przecław" }, { "id": "wojslaw", "name": "Wojsław" }] }
+    },
     "pay": { "herb": 1.6, "potion": 1.4, "material": 4, "resource": 0.2667, "part": 0.45, "craft": 0.75, "fish": 1.6, "crop": 1.6, "dish": 1.4, "mineral": 3, "jewel": 4 },
     "resourceGold": 4,
     "partGold": 40,
     "overScrap": 1.2,
-    "levelReward": 0.1,
+    "levelReward": 1,
     "partRarity": "rare",
     "mineralTop": "epic",
     "materialStep": 0.5,
@@ -301,16 +414,16 @@
       "epic": ["materiał epicki", "materiały epickie", "materiałów epickich"]
     },
     "counts": {
-      "herb": { "min": 4, "max": 10, "perTenLevels": 2 },
-      "potion": { "min": 1, "max": 3, "perTenLevels": 1 },
-      "material": { "min": 1, "max": 3, "perTenLevels": 0 },
-      "resource": { "min": 30, "max": 90, "perTenLevels": 15 },
-      "part": { "min": 2, "max": 5, "perTenLevels": 1 },
+      "herb": { "min": 5, "max": 12, "perTenLevels": 2.5 },
+      "potion": { "min": 1, "max": 4, "perTenLevels": 1.25 },
+      "material": { "min": 2, "max": 5, "perTenLevels": 0 },
+      "resource": { "min": 40, "max": 110, "perTenLevels": 19 },
+      "part": { "min": 2, "max": 6, "perTenLevels": 1.25 },
       "craft": { "min": 1, "max": 2, "perTenLevels": 0 },
-      "fish": { "min": 4, "max": 10, "perTenLevels": 2 },
-      "crop": { "min": 4, "max": 10, "perTenLevels": 2 },
-      "dish": { "min": 1, "max": 3, "perTenLevels": 1 },
-      "mineral": { "min": 4, "max": 10, "perTenLevels": 2 },
+      "fish": { "min": 5, "max": 12, "perTenLevels": 2.5 },
+      "crop": { "min": 5, "max": 12, "perTenLevels": 2.5 },
+      "dish": { "min": 1, "max": 4, "perTenLevels": 1.25 },
+      "mineral": { "min": 5, "max": 12, "perTenLevels": 2.5 },
       "jewel": { "min": 1, "max": 2, "perTenLevels": 0 }
     },
     "quality": { "from": "regular", "chance": 0.3, "reputation": 2 },
@@ -320,51 +433,82 @@
       "herb": [
         "Syn idzie jutro na Wiatrołomy, a ja nie mam czym opatrzyć mu ran.",
         "Stara Dobrawa znowu kaszle. Zioła z lasu pomagają jej lepiej niż modlitwy.",
-        "Suszę na zimę, póki jeszcze można."
+        "Suszę na zimę, póki jeszcze można.",
+        "Dzieciaki wróciły z rzeki przemoczone. Do rana będą kichać wszystkie.",
+        "Krowa nie chce jeść od trzech dni. Babka mówi, że pomoże tylko wywar.",
+        "Kończy się zapas, a do miasta jest pięć dni drogi."
       ],
       "potion": [
         "Karawana rusza o świcie, a nikt nie chce iść bez mikstur.",
-        "Mój brat wrócił z lasu blady jak płótno. Potrzebuję czegoś mocniejszego niż napar."
+        "Mój brat wrócił z lasu blady jak płótno. Potrzebuję czegoś mocniejszego niż napar.",
+        "Drwale znowu pokłócili się z niedźwiedziem. Niedźwiedź wygrał.",
+        "Młodzi idą pierwszy raz za bramę. Nie puszczę ich z pustymi rękami.",
+        "Ostatnia butelka poszła dla pielgrzyma, a półka świeci pustkami."
       ],
       "material": [
         "Kuśnierz z miasta płaci za materiały więcej niż ktokolwiek tutaj.",
         "Chcę pokazać młodym, z czym przyjdzie im się mierzyć za palisadą.",
-        "Na amulety. Nie pytaj, dla kogo."
+        "Na amulety. Nie pytaj, dla kogo.",
+        "Zima idzie sroga, a kożuchy same się nie uszyją.",
+        "Chłopcy robią nowe tarcze. Potrzebują czegoś twardszego niż sosna.",
+        "W Garbarni kadzie stoją puste. Wszebor chodzi zły jak osa."
       ],
       "resource": [
         "Most nad rzeką znowu się sypie.",
-        "Kuźnia stoi, bo zabrakło budulca."
+        "Kuźnia stoi, bo zabrakło budulca.",
+        "Wichura zerwała dach ze stodoły. Trzeba go położyć przed śniegiem.",
+        "Stara studnia się zapadła. Budujemy nową, tym razem porządną.",
+        "Palisada od wschodu ledwo stoi. Kolejnej nocy może nie wytrzymać."
       ],
       "part": [
         "Kowal ma więcej zamówień niż rąk. Przydadzą się gotowe części.",
-        "Wóz kupca rozpadł się na trakcie. Trzeba go jakoś poskładać."
+        "Wóz kupca rozpadł się na trakcie. Trzeba go jakoś poskładać.",
+        "Żuraw przy studni rozleciał się na kawałki, a wodę trzeba czymś wyciągać.",
+        "Uprząż się przetarła, a konie stoją bezczynnie.",
+        "Zamki w spichlerzu zardzewiały. Myszy śmieją nam się w nos."
       ],
       "craft": [
         "Młody Radek idzie pierwszy raz za palisadę. Niech ma porządny sprzęt.",
-        "Kupiec z miasta bierze wszystko, co wyjdzie spod dobrej ręki."
+        "Kupiec z miasta bierze wszystko, co wyjdzie spod dobrej ręki.",
+        "Syn młynarza wstępuje do straży. Nie pójdzie na mur z widłami.",
+        "W mieście mówią, że u nas nikt nie umie zrobić porządnego sprzętu. Pokażmy im."
       ],
       "fish": [
         "W piątek post, a w spiżarni pusto.",
         "Wędzarnia stoi zimna od tygodnia. Rybacy nie wrócili z jeziora.",
-        "Kupiec z miasta weźmie każdą rybę, byle świeżą."
+        "Kupiec z miasta weźmie każdą rybę, byle świeżą.",
+        "Kot znowu dobrał się do wędzarni. Została jedna ość.",
+        "Teściowa przyjeżdża, a jada wyłącznie ryby.",
+        "Jezioro zamarzło, zanim zdążyliśmy zarzucić sieci."
       ],
       "crop": [
         "Grad zbił nam pół pola. Bez tego nie przetrwamy zimy.",
         "Młyn czeka, a ziarna jak na lekarstwo.",
-        "Na dożynki chcemy mieć pełne kosze."
+        "Na dożynki chcemy mieć pełne kosze.",
+        "Dziki przeszły przez ogród i nie zostawiły ani listka.",
+        "Karczma zamawia więcej, niż urosło u nas na polu.",
+        "Konie też muszą coś jeść, a stajnia pełna."
       ],
       "dish": [
         "Łowcy ruszają na kilka dni w puszczę. Bez prowiantu nigdzie nie pójdą.",
         "Wesele w sobotę, a kucharka leży chora.",
-        "Strażnicy na palisadzie od dwóch dni jedzą suchy chleb."
+        "Strażnicy na palisadzie od dwóch dni jedzą suchy chleb.",
+        "Drwale wracają wieczorem, a w garnku widać dno.",
+        "Do Osady przyszli pielgrzymi. Od dwóch dni nie mieli nic ciepłego w ustach.",
+        "Zbylut pokłócił się z kucharką i Karczma dziś nie gotuje."
       ],
       "mineral": [
         "Sztolnię znowu zalało, a kuźnia czeka na kruszec.",
-        "Złotnik z miasta skupuje wszystko, co wyjdzie z kopalni."
+        "Złotnik z miasta skupuje wszystko, co wyjdzie z kopalni.",
+        "Żelisław szuka czegoś twardego na nowe kowadło.",
+        "Płatnerz z miasta przyjmie każdą ilość, byle czystą.",
+        "Zielarka mieli je na proszek. Nie pytaj, po co."
       ],
       "jewel": [
         "Córka sołtysa wychodzi za mąż. Potrzebny jest prezent, którego nie powstydzi się cała Osada.",
-        "Kupiec z miasta mówi, że takiej roboty nie widział od lat. Chce więcej."
+        "Kupiec z miasta mówi, że takiej roboty nie widział od lat. Chce więcej.",
+        "Strażnik chce się oświadczyć, ale wstydzi się iść do jubilera.",
+        "Siostra zgubiła w lesie pamiątkę po matce. Niech ma chociaż podobną."
       ]
     },
     "craftStories": [
@@ -916,7 +1060,7 @@
     }
   },
   "forge": {
-    "$comment": "Kuźnia (pytanie 326 A): kowal Żelisław z Bractwa Kowali. Zwój ochronny za scroll.gold złota, najwyżej scroll.daily dziennie, i Zwój utrwalenia za steadyScroll.gold złota, najwyżej steadyScroll.daily dziennie (autor 4.11.2026: ochronne „pewnie z 2000”, a przed spadkiem „1000 i mniej wraz z Rozwojem Bractwa”); oba tańsze o discount. Podniesienie rzadkości o stopień, raz na przedmiot: raise.goldPerLevel złota za poziom przedmiotu razy sell nowej rzadkości, i raise.materials sztuk materiału uniwersalnego obecnej rzadkości przedmiotu (339 A; #295, do #295 różne materiały stworów tej rzadkości się sumowały, 481 B). topRarity: najwyższa rzadkość według stopnia relacji z kowalem. discount: o ile taniej (złoto) według stopnia reputacji Bractwa Kowali. reputation: jak u zielarki.",
+    "$comment": "Kuźnia (pytanie 326 A): kowal Żelisław z Bractwa Kowali. Zwój ochronny za scroll.gold złota, najwyżej scroll.daily dziennie, i Zwój utrwalenia za steadyScroll.gold złota, najwyżej steadyScroll.daily dziennie (autor 4.11.2026: ochronne „pewnie z 2000”, a przed spadkiem „1000 i mniej wraz z Rozwojem Bractwa”); oba tańsze o discount. Podniesienie rzadkości o stopień, raz na przedmiot: raise.goldPerLevel złota za poziom przedmiotu razy sell nowej rzadkości, i raise.materials sztuk materiału uniwersalnego obecnej rzadkości przedmiotu (339 A; #295, do #295 różne materiały stworów tej rzadkości się sumowały, 481 B). topRarity: najwyższa rzadkość według stopnia relacji z kowalem. discount: o ile taniej (złoto) według stopnia relacji z kowalem, który mówi za Bractwo Kowali. reputation: jak u zielarki.",
     "resident": "smith",
     "brotherhood": "smiths",
     "scroll": { "gold": 2000, "daily": 3 },
@@ -946,13 +1090,13 @@
       "minutesPerSell": 60,
       "levelGrowth": [1, 0.85, 0.7, 0.6, 0.5],
       "legendary": {
-        "$comment": "Legendarny materiał (#289, od 0.7.30; autor 12.12.2026: „Niech zaufany Wszebor sprzedaje legendarne materiały, ale z ograniczeniem 5 sztuk dziennie”; src/engine/tannery.js, tanneryLegendary i tanneryLegendaryOffer): od stopnia relacji, przy którym pieces jest większe od 0 (od #295 tylko najwyższy, Przyjaciel; autor przy makiecie 1759, 13.12.2026: „Nie no Wszebor musi sprzedawać legendarne materiały dopiero na najwyższym stopniu relacji dalej z tą zasadą co była”; od 0.7.30 do 0.7.35 Zaufany i Przyjaciel), Wszebor sprzedaje też materiał w rzadkości rarity, najwyżej pieces sztuk dziennie według stopnia relacji. Cena jak reszty jego towaru (tanneryPrice) w tej rzadkości. Do #295 były to 3 wylosowane na dzień rodzaje materiałów stworów. Kupno daje relację i reputację jak reszta handlu z Wszeborem.",
+        "$comment": "Legendarny materiał (#289, od 0.7.30; autor 12.12.2026: „Niech zaufany Wszebor sprzedaje legendarne materiały, ale z ograniczeniem 5 sztuk dziennie”; src/engine/tannery.js, tanneryLegendary i tanneryLegendaryOffer): od stopnia relacji, przy którym pieces jest większe od 0 (od #295 tylko najwyższy, Przyjaciel; autor przy makiecie 1759, 13.12.2026: „Nie no Wszebor musi sprzedawać legendarne materiały dopiero na najwyższym stopniu relacji dalej z tą zasadą co była”; od 0.7.30 do 0.7.35 Zaufany i Przyjaciel), Wszebor sprzedaje też materiał w rzadkości rarity, najwyżej pieces sztuk dziennie według stopnia relacji. Cena jak reszty jego towaru (tanneryPrice) w tej rzadkości. Do #295 były to 3 wylosowane na dzień rodzaje materiałów stworów. Kupno daje relację jak reszta handlu z Wszeborem.",
         "rarity": "legendary",
         "pieces": [0, 0, 0, 0, 5]
       }
     },
     "stitch": {
-      "$comment": "Przeszywanie materiału (#258, od 0.7.15 materiałów, nie przedmiotów: #259; autor 11.12.2026: „Niech Wszebor w Garbarni dostanie opcję Przeszywania materiału - coś jak Żelisław przekuwania na wyższą rzadkość, z tym, że Wszebor bez ograniczeń, nie jednorazowo, ale za to drogo pod względem złota, szczególnie kolejne przeszycia”, a potem: „Wszebor miał przeszywac tylko materiały”; src/engine/tannery.js, stitchOffer): sztuki materiału (od #295 uniwersalnego, w każdej rzadkości, jak Wszebor skupuje) o stopień rzadkości wyżej, ile razy się chce, aż do boskiej, bez limitu relacji, za samo złoto. Sztuka kosztuje minutesPerSell minut wypraw na poziomie postaci (exploringHourGold, jak nagrody Tabeli tygodnia) razy sell nowej rzadkości, razy growth za każdy stopień, o który materiał już jest rzadszy od swojej najniższej rzadkości (gradeSteps; do #295 od rzadkości swojego stwora). Od 0.7.20 growth to 1, czyli bez dopłaty za stopnie (1659 A, autor przyjął 11.12.2026 po skardze gracza na cenę przeszycia; było 2, a mityczna skóra wilka na boską kosztowała na 300. poziomie 6 574 080 zł, teraz 205 440 zł), więc każde kolejne przeszycie tej samej sztuki kosztuje 2 razy tyle co poprzednie, bo każda wyższa rzadkość podwaja sell (było 4 razy). Nigdy mniej, niż ktokolwiek w grze płaci za sztukę nowej rzadkości (buyCeiling), więc przeszycie nigdy się nie zwraca w złocie. Przeszyte sztuki liczą się jak kupione: Encyklopedia ich nie liczy. Złoto liczy się do handlu z Wszeborem: relacja z nim i reputacja Bractwa Łowców rosną jak za kupno i sprzedaż, w tym samym dziennym limicie (reputation). Od #262 minutesPerSell to 30 (było 10), połowa minutesPerSell sklepu (sell.minutesPerSell): przeszycie sztuki o stopień kosztuje tyle, co różnica cen sztuk tych dwóch rzadkości u Wszebora dla Obcego, więc kupno tańszej sztuki i przeszycie jej nie wychodzi taniej niż kupno od razu rzadszej.",
+      "$comment": "Przeszywanie materiału (#258, od 0.7.15 materiałów, nie przedmiotów: #259; autor 11.12.2026: „Niech Wszebor w Garbarni dostanie opcję Przeszywania materiału - coś jak Żelisław przekuwania na wyższą rzadkość, z tym, że Wszebor bez ograniczeń, nie jednorazowo, ale za to drogo pod względem złota, szczególnie kolejne przeszycia”, a potem: „Wszebor miał przeszywac tylko materiały”; src/engine/tannery.js, stitchOffer): sztuki materiału (od #295 uniwersalnego, w każdej rzadkości, jak Wszebor skupuje) o stopień rzadkości wyżej, ile razy się chce, aż do boskiej, bez limitu relacji, za samo złoto. Sztuka kosztuje minutesPerSell minut wypraw na poziomie postaci (exploringHourGold, jak nagrody Tabeli tygodnia) razy sell nowej rzadkości, razy growth za każdy stopień, o który materiał już jest rzadszy od swojej najniższej rzadkości (gradeSteps; do #295 od rzadkości swojego stwora). Od 0.7.20 growth to 1, czyli bez dopłaty za stopnie (1659 A, autor przyjął 11.12.2026 po skardze gracza na cenę przeszycia; było 2, a mityczna skóra wilka na boską kosztowała na 300. poziomie 6 574 080 zł, teraz 205 440 zł), więc każde kolejne przeszycie tej samej sztuki kosztuje 2 razy tyle co poprzednie, bo każda wyższa rzadkość podwaja sell (było 4 razy). Nigdy mniej, niż ktokolwiek w grze płaci za sztukę nowej rzadkości (buyCeiling), więc przeszycie nigdy się nie zwraca w złocie. Przeszyte sztuki liczą się jak kupione: Encyklopedia ich nie liczy. Złoto liczy się do handlu z Wszeborem: relacja z nim rośnie jak za kupno i sprzedaż, w tym samym dziennym limicie (reputation). Od #262 minutesPerSell to 30 (było 10), połowa minutesPerSell sklepu (sell.minutesPerSell): przeszycie sztuki o stopień kosztuje tyle, co różnica cen sztuk tych dwóch rzadkości u Wszebora dla Obcego, więc kupno tańszej sztuki i przeszycie jej nie wychodzi taniej niż kupno od razu rzadszej.",
       "minutesPerSell": 30,
       "growth": 1
     }
@@ -1470,7 +1614,7 @@
       "title": "Poszukiwani",
       "intro": "Sołtys Bogumił wywiesza co dzień trzy listy gończe za stworami z miejsc kilka poziomów niżej niż najwyższe, które masz otwarte: o jedno miejsce niżej, a gdy najwyższe sięga ponad 50. poziom, o dwa, a ponad 100. poziom, o trzy. Wywiesza też jeden list za wyjętym spod prawa. Za list zgarniesz jednak tyle złota, ile w Twoich najwyższych miejscach. Weź list, a na zwykłej wyprawie w tym miejscu możesz spotkać poszukiwanego. Poszukiwanych nie spotkasz na Szybkim Polowaniu ani na Błyskawicznym polowaniu. Na wyprawie z przymierzem liczą się tylko Twoje listy: echa sprzymierzeńców nie przynoszą swoich.",
       "strength": "Poszukiwani są tak silni jak elity ze swoich miejsc. Na dłuższej wyprawie zwykle spotkasz poszukiwanego z listu, także wtedy, gdy unikasz elit.",
-      "footer": "Za pokonanie poszukiwanego nagroda u sołtysa: złoto, Punkty Czasu i reputacja Bractwa Łowców. Stwór zostawia trofeum: materiał tej samej rzadkości co on. Wyjęty spod prawa zostawia rzadki łup. Jeden list naraz, nowe listy co dzień.",
+      "footer": "Za pokonanie poszukiwanego nagroda u sołtysa: złoto i Punkty Czasu. Stwór zostawia trofeum: materiał tej samej rzadkości co on. Wyjęty spod prawa zostawia rzadki łup. Jeden list naraz, nowe listy co dzień.",
       "wanted": "[Poszukiwana|Poszukiwany]",
       "outlaw": "[Wyjęta|Wyjęty] spod prawa",
       "place": "{area}, {levels}",
@@ -1488,7 +1632,7 @@
       "notBeaten": "Nagroda czeka na pokonanie poszukiwanego.",
       "claimFirst": "Najpierw odbierz nagrodę u sołtysa.",
       "carried": "Postać wyruszyła na wyprawę z tym listem. Porzucisz go albo weźmiesz inny po odebraniu raportu.",
-      "claimed": "Sołtys płaci {gold} złota i {time} Punktów Czasu. Reputacja Bractwa Łowców +{reputation}.",
+      "claimed": "Sołtys płaci {gold} złota i {time} Punktów Czasu.",
       "rerollHeld": "Listu, który masz w ręku, nie przelosujesz.",
       "rerollDone": "Wypełnionego listu nie przelosujesz.",
       "rerollLimit": "Dziś nie masz już przelosowań listów. Nowe o północy.",

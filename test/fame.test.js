@@ -314,9 +314,11 @@ describe('the Punkty Sławy through the API', () => {
       await run("UPDATE guild_trials SET count = 1 WHERE state = 'active'");
       const STORE = { herb: 'herbs', potion: 'potions', material: 'materials', resource: 'resources', part: 'parts', fish: 'pantry', crop: 'pantry', dish: 'pantry', mineral: 'minerals' };
       const { settlement } = (await as('soltys', 'GET', '/api/settlement')).data;
-      const order = settlement.board.slots.map((slot) => slot.order).find((one) => one && one.kind !== 'craft' && one.kind !== 'jewel');
-      const key = order.kind === 'material' && order.key.startsWith('any:') ? `${content.materialsByMonster.wolf.id}:${order.key.slice(4)}` : order.key;
-      await run(`UPDATE characters SET ${STORE[order.kind]} = json_set(${STORE[order.kind]}, ?, ?)`, `$."${key}"`, order.count);
+      const order = settlement.board.slots.map((slot) => slot.order).find((one) => one && one.goods.every((good) => good.kind !== 'craft' && good.kind !== 'jewel'));
+      for (const good of order.goods) {
+        const key = good.kind === 'material' && good.key.startsWith('any:') ? `${content.materialsByMonster.wolf.id}:${good.key.slice(4)}` : good.key;
+        await run(`UPDATE characters SET ${STORE[good.kind]} = json_set(${STORE[good.kind]}, ?, ?)`, `$."${key}"`, good.count);
+      }
       const taps = await Promise.all([1, 2].map(() => as('soltys', 'POST', '/api/settlement/deliver', { orderId: order.id })));
       assert.equal(taps.filter((tap) => tap.status === 200).length, 1, JSON.stringify(taps.map((tap) => tap.data)).slice(0, 300));
       assert.equal((await first("SELECT COUNT(*) AS count FROM guild_trials WHERE state = 'done'")).count, 1);

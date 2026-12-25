@@ -522,6 +522,10 @@ const SHEETS = {
   // The Kuźnia's list of the raise of rarity, with the companion's items
   // (1.12.2026); its scrolls in TABS.
   '#/osada/forge': [{ name: 'Przekucie na wyższą rzadkość', tap: '[data-guide="forge-raise"] .button', ready: '.item-list:has(.chip)', words: true }],
+  // The window of the relation with a resident (resident-relation.js,
+  // 25.12.2026): with Jagna, everything the standing gives and the next one
+  // adds with its reward.
+  '#/osada/herbalist': [{ name: 'relacja', tap: '.resident-relation', ready: '.relation-parts', words: true }],
   // Wszebor's sheet of the Przeszywanie materiału (#259, 11.12.2026): the
   // first stack of the Przeszyj tab, which TABS opens last, with its count
   // to pick (the stack left on the Materiały tab above, 987 epic pieces).
@@ -1360,7 +1364,8 @@ async function main() {
   // everything that waits, the time to skip and the rules. A finger in
   // the middle of a room may touch somebody there instead, so a room is
   // opened as from the keyboard (`keyed`).
-  if ((await page.evaluate(() => fetch('/api/content').then((response) => response.json()))).brotherhoodsGlade) {
+  const content = await page.evaluate(() => fetch('/api/content').then((response) => response.json()));
+  if (content.brotherhoodsGlade) {
     const { gladeSql } = await import('./glade-scene.mjs');
     sql(gladeSql({ name, level: 146 }).join('; '));
     const room = (id) => ({ name: id, anew: true, tap: `[data-room="${id}"]`, keyed: true, ready: '.huts-level', words: true });
@@ -1399,6 +1404,24 @@ async function main() {
       { name: 'zasady', anew: true, tap: '[data-tool="help"]', script: true, ready: '.huts-rules', words: true },
     ];
     SHEETS['#/bractwa/hunting-ground'] = [{ name: 'stwór', tap: '.brotherhoods-hunt-pick', script: true, ready: '.brotherhoods-hunt-sheet', words: true }];
+  }
+  // The oak of the Bractwa on the Osada's board (oak.js), where the glade is
+  // not: its window with acorns to spend, the longest words of a privilege,
+  // the longest name and one that waits for a building. And a gift, with how
+  // much of an acorn it is.
+  if (content.oak) {
+    sql(`UPDATE characters SET settlement = json_set(COALESCE(settlement, '{}'), '$.reputation', json('{"hunters":1390,"herbalists":699,"smiths":123456,"merchants":260}'), '$.rewarded', json('{"smiths":4}'), '$.oak', json('{"leaves":["fourth-order"],"drops":9450}')) WHERE name = '${name}'`);
+    SHEETS['#/osada'] = [
+      { name: 'dąb', tap: '[data-guide="osada-oak"]', script: true, ready: '.oak-tree', words: true },
+      { name: 'przywilej', tap: '#sheet [data-leaf="smaller-orders"]', script: true, ready: '.oak-card', words: true },
+      { name: 'najdłuższa nazwa', tap: '#sheet [data-leaf="second-weekly"]', script: true, ready: '.oak-card', words: true },
+      { name: 'czeka na budynek', tap: '#sheet [data-leaf="two-blessings"]', script: true, ready: '.oak-card', words: true },
+    ];
+    // Of goods to Zbylut, and of gold to Szczęsny.
+    for (const place of ['#/osada/tavern', '#/osada/casino']) {
+      const before = SHEETS[place] ?? [];
+      SHEETS[place] = [...before, { name: 'Podaruj', anew: before.length > 0, tap: '.settlement-gift > button:last-of-type', script: true, ready: '.settlement-gift-worth', words: true }];
+    }
   }
   if (WORDS) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => WORDS.some((word) => screen.includes(word))));
   if (SCREENS.length === 0) throw new Error(`Żaden adres nie ma w sobie „${WORDS}”.`);

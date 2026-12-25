@@ -208,21 +208,23 @@ test('every sprite on the list has its file at its size, and every class has its
     // The Łowisko of the Teren Bractw (#366).
     brotherhoods: data('settlement').brotherhoodsModule ? ['hunting-ground'] : [],
     // The Teren Bractw's open huts (brotherhood-place.json): each room at each
-    // level, each hut's roof at its three stages and its seal, everybody who lives
-    // there, the oak, its roots, the earth and the ground's bands.
+    // level, each hut's roof at its three stages, everybody who lives there, the
+    // oak, its roots, the earth and the ground's bands.
     'brotherhoods-huts': [
       ...data('brotherhood-place').rooms.flatMap((room) => [1, 2, 3].map((level) => `room-${room.id}-${level}`)),
       ...data('brotherhood-place').huts.flatMap((hut) => [1, 2, 3].map((stage) => `roof-${hut.id}-${stage}`)),
       ...data('brotherhood-place').people.map((person) => `folk-${person.id}`),
-      ...data('brotherhood-place').huts.map((hut) => `seal-${hut.id}`),
       ...data('brotherhood-place').people.filter((person) => !person.master).map((person) => `head-${person.id}`),
       ...['house', 'you', 'wagon'].map((aim) => `sign-${aim}`), ...['food', 'tools', 'medicine'].map((store) => `store-${store}`), 'wagon', 'mare', 'well', 'signpost', 'folk-boy', 'folk-pedlar', 'guest-goat', 'guest-mouse',
-      // Under the oak: its window with the privileges, and the table of a feast; and the hourglass.
-      'oak-acorn', 'oak-dusk', 'feast-table', 'time-glade', ...data('brotherhood-place').feasts.map((feast) => `feast-${feast.id}`), ...data('brotherhood-place').huts.flatMap((hut) => hut.ways.map((way) => `way-${way.id}`)), ...data('brotherhood-place').oak.leaves.map((leaf) => `perk-${leaf.id}`),
+      // Under the oak the table of a feast; and the hourglass.
+      'feast-table', 'time-glade', ...data('brotherhood-place').feasts.map((feast) => `feast-${feast.id}`), ...data('brotherhood-place').huts.flatMap((hut) => hut.ways.map((way) => `way-${way.id}`)),
       'oak', 'oak-roots', 'earth', 'ground-wide-top', 'ground-wide-plain',
       // The same under snow (3383).
       ...['wide-top', 'wide-plain'].map((band) => `ground-${band}-snow`), ...data('brotherhood-place').huts.flatMap((hut) => [1, 2, 3].map((stage) => `roof-${hut.id}-${stage}-snow`)),
     ],
+    // The brotherhoods' oak, in the Osada or on the glade: its tree at dusk, its
+    // acorn, their seals and every privilege of either.
+    oak: ['oak-acorn', 'oak-dusk', ...data('settlement').brotherhoods.map((one) => `seal-${one.id}`), ...[...data('brotherhood-place').oak.leaves, ...Object.values(data('settlement').oak.instead)].map((leaf) => `perk-${leaf.id}`)],
     // The masters' tales drawn (#504): each brotherhood's seal and each
     // chapter's illustration.
     'brotherhoods-tale': (data('settlement').brotherhoodsModule?.masters ?? [])
@@ -244,6 +246,10 @@ test('every sprite on the list has its file at its size, and every class has its
     'settlement-board': ['settlement', 'settlement-winter'],
     // The Osada's places with snow on their roofs (1063 v2).
     'settlement-winter': data('settlement').places.map((place) => place.id),
+    // The notes on the Tablica zleceń (order-notes.js): everybody who asks for
+    // an order (data/settlement.json, orders.people), the masters' busts and
+    // the wax seals by their Bractwo, and the acorn.
+    orders: ['acorn', ...data('settlement').brotherhoods.flatMap(({ id }) => [`master-${id}`, `seal-${id}`, ...data('settlement').orders.people[id].others.map((person) => `folk-${person.id}`)])],
     // The inner regions' circles and the lands' cards on the Walka screen.
     areas: data('regions').flatMap((region) => region.areas.map((area) => area.id)),
     lands: data('regions').map((region) => region.id),
@@ -434,6 +440,13 @@ test('every sprite on the list has its file at its size, and every class has its
   // (3046 B, 22.12.2026).
   for (const kind of ['herbs', 'potions', 'minerals', 'fish', 'crops', 'dishes']) assert.deepEqual(known[kind].filter((id) => !SPRITES[kind].ids.includes(id)), [], `${kind}: in data/, with no picture`);
   assert.deepEqual(known['map-places'], SPRITES['map-places'].ids);
+  // So has everybody who asks for an order, and a note keeps them a place of
+  // their own size.
+  assert.deepEqual([...known.orders].sort(), [...SPRITES.orders.ids].sort());
+  for (const [id, size] of Object.entries(SPRITES.orders.folk)) {
+    const png = readFileSync(join(CLIENT, 'art/orders', `folk-${id}.png`));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], size, `orders: ${id}`);
+  }
   assert.deepEqual(data('classes').map((cls) => cls.id).filter((id) => !classArtIds.includes(id)), []);
   // Every class has its portraits with all the skin tones.
   assert.deepEqual(

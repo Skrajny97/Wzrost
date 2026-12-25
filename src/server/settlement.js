@@ -60,8 +60,11 @@ import {
   statWeightsOf,
   affixOutside,
   anyMaterialStacks,
+  DAILY,
   findOrder,
+  fineGold,
   goodStock,
+  goodsOf,
   herbalistLevelGrowth,
   herbalistPremium,
   herbalistStock,
@@ -80,8 +83,9 @@ import {
   materialsTaken,
   mugCost,
   orderGold,
-  orderStories,
+  storiesFor,
   orderSystemPoints,
+  plainWorth,
   orderRerolls,
   parseStack,
   pathResetCost,
@@ -101,6 +105,7 @@ import {
   rumorToday,
   spentPoints,
   standingOf,
+  standingReward,
   standingRewardsDue,
   statResetCost,
   timePointsOffer,
@@ -126,6 +131,7 @@ import {
   settingMark,
   skillView,
   candidateRedraw,
+  periodOrder,
   questPeriod,
   residentRelation,
   residentTable,
@@ -140,7 +146,7 @@ import {
 import { featGains } from './achievements.js';
 import { trialHallView } from './trial-hall.js';
 import { content, contentIn } from './content.js';
-import { giftsLeft, giftsWaiting, oldPerksUntil, osadaOf, perksBy } from './fresh-start.js';
+import { giftsLeft, giftsWaiting, oldPerksUntil, osadaOf, perksBy, pointsWith } from './fresh-start.js';
 import {
   bagCapacityOf,
   bagItems,
@@ -167,11 +173,12 @@ import {
 } from './characters.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { toHex } from './encoding.js';
-import { cardsOn, evolutionsOn, placeOn, settlementOn } from './features.js';
+import { brotherhoodsOn, cardsOn, evolutionsOn, placeOn, settlementOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { freeReforgeUntil } from './stat-points.js';
 import { wantedToKeep, wantedView } from './wanted.js';
+import { osadaOakView } from './settlement-oak.js';
 import { forgeView } from './forge.js';
 import { ascensionView } from './ascension.js';
 import { trialProgress } from './guild-trials.js';
@@ -191,7 +198,8 @@ import { departedBefore } from './departed-before.js';
 import { say } from '../engine/text.js';
 import { weekFactorFor, weekFor } from './weeks.js';
 import { residentHere } from './parlour.js';
-import { leafOf, oakNotes, withOakNotes } from './oak.js';
+import { leafOf, oakNotes, osadaOakOn, tradeAcorns, withOakNotes, worthAcorn } from './oak.js';
+import { afterOrder, afterTrade, tradeGain, withRelation } from './relations.js';
 import { sellBonusAt } from './perks.js';
 
 // A JSON path for a key with a hyphen or a colon ("iron-ore", "wolf-pelt:rare").
@@ -202,8 +210,9 @@ const changed = () => new ApiError(409, 'character_changed', 'Postać zmieniła 
 // The column a kind of goods is kept in; the Warsztat's items are rows.
 const COLUMNS = { herb: 'herbs', potion: 'potions', material: 'materials', resource: 'resources', part: 'parts', craft: 'crafted', fish: 'pantry', crop: 'pantry', dish: 'pantry', mineral: 'minerals' };
 
-// The relations after a service: its resident's grows by its relationGain.
-const grow = (relations, { resident, relationGain }) => ({ ...relations, [resident]: (relations[resident] ?? 0) + relationGain });
+// The relations after a service: its resident's grows by its relationGain
+// (withRelation in relations.js).
+const grow = (row, stored, { resident, relationGain }, now) => withRelation(row, stored, { [resident]: relationGain }, now).relations;
 
 // The levels a character's companions count at (1287 B, companionAt in the
 // engine): its own level and class level.
@@ -360,7 +369,7 @@ export function requireOpen(row) {
 }
 
 // A good's name on the board.
-function goodLabel({ kind, key, level }) {
+export function goodLabel({ kind, key, level }) {
   if (kind === 'herb') return content().herbsById[key].name;
   if (kind === 'potion') return content().potionsById[key].name;
   if (isAnyMaterial({ kind, key })) {
@@ -385,32 +394,65 @@ function goodLabel({ kind, key, level }) {
 // camp's Skup bonus (orderGold, question 236 A).
 const sellBonusOf = (player, now) => sellBonusAt(campLevels(player.buildings, now, content()));
 
-// An order for any materials of a rarity has the three forms of their
+// One of the goods an order asks for, with how many the character holds
+// (`have`). Any materials of a rarity have the three forms of their
 // name (`forms`: "materiał pospolity", "materiały pospolite", "materiałów
 // pospolitych") and, once the character holds enough, the stacks
 // delivering it would take (`takes`).
-function orderView(order, stocks, sellBonus) {
-  const have = goodStock(order, stocks, content());
-  const any = isAnyMaterial(order);
+function goodView(good, stocks) {
+  const have = goodStock(good, stocks, content());
+  const any = isAnyMaterial(good);
   const takes =
-    any && have >= order.count
-      ? Object.entries(materialsTaken(order, stocks.materials, content())).map(([key, count]) => {
+    any && have >= good.count
+      ? Object.entries(materialsTaken(good, stocks.materials, content())).map(([key, count]) => {
           const { label } = materialView(key, count, content());
           return { name: label[0].toUpperCase() + label.slice(1), count };
         })
       : null;
   return {
-    ...order,
-    gold: orderGold(order, sellBonus, content()),
-    label: goodLabel(order),
-    ...(any && { forms: content().settlement.orders.anyMaterial[parseStack(order.key).rarityId] }),
+    kind: good.kind,
+    key: good.key,
+    count: good.count,
+    have,
+    label: goodLabel(good),
+    ...(any && { forms: content().settlement.orders.anyMaterial[parseStack(good.key).rarityId] }),
     ...(takes && { takes }),
+  };
+}
+
+// What a special order or one of quality pays besides (fineGold): its level's
+// gold once more. With the glade it brings twice the reputation instead.
+const fineGoldOf = (order) => (brotherhoodsOn() ? 0 : fineGold(order, content()));
+
+// Who asks: for the week's order the master of its brotherhood, for any other
+// one of its people (data/settlement.json, orders.people), the same as long
+// as the order hangs.
+function askerOf(order) {
+  const { master, others } = content().settlement.orders.people[order.brotherhood];
+  if (order.weekly) return { ...master, master: true };
+  return others[createRng(`${order.id}:${order.kind}:${order.key}:asker`).int(0, others.length - 1)];
+}
+
+// An order for the page: its goods one by one (`goods`, goodsOf), what it
+// pays now, who asks and, once the oak is awake for the character (its
+// `row`), how much of an acorn the order brings (worthAcorn). The first good
+// stands on the order itself besides, as before 26.12.2026, for the
+// pages opened before.
+function orderView(order, stocks, sellBonus, row) {
+  const goods = goodsOf(order).map((good) => goodView(good, stocks));
+  const { more: _, ...own } = order;
+  return {
+    ...own,
+    ...goods[0],
+    goods,
+    gold: orderGold(order, sellBonus, content()) + fineGoldOf(order),
     story: storyOf(order),
+    who: askerOf(order),
     brotherhoodName: content().settlement.brotherhoods.find((one) => one.id === order.brotherhood).name,
+    acorn: worthAcorn(row, plainWorth(order, content())),
     // The Punkty Systemu it pays, for its "Zapłata" line: the week's order
     // its own too (the code review, 13.11.2026: its line left them out).
     systemPoints: orderSystemPoints(order, isWeekly(order.id), content()),
-    have,
   };
 }
 
@@ -445,28 +487,33 @@ export async function chooseOrderKinds(context) {
 // drawn, in Polish (settlementBoard in characters.js), in the request's
 // language: the one at its place among the sentences its goods may carry.
 function storyOf(order) {
-  const shown = orderStories(order.kind, order.key, content());
-  return shown[orderStories(order.kind, order.key, contentIn('pl')).indexOf(order.story)] ?? order.story;
+  return storiesFor(order, content())[storiesFor(order, contentIn('pl')).indexOf(order.story)] ?? order.story;
 }
 
-// Each brotherhood's standing, its points, and what the standing gives now
-// and what the next one adds (the Akceptacja Bractw on the Osada's board);
-// `reward` the standing's reward waiting, if one does.
+// Each brotherhood with the resident who speaks for it (`resident`): the
+// character's points and standing with it, which are those of the relation
+// with that resident (pointsWith in fresh-start.js; with the glade its own),
+// what the standing gives now and what the next one adds; `reward`: the reward
+// waiting for a standing reached, if one does, and `nextReward`: the goods the
+// next standing will bring, unless they were given before.
 export function brotherhoodRows(stored) {
+  const all = pointsWith(stored);
   return content().settlement.brotherhoods.map((brotherhood) => {
-    const points = stored.reputation?.[brotherhood.id] ?? 0;
+    const points = all[brotherhood.id] ?? 0;
     const standing = standingOf(points, content());
     const now = brotherhoodPerks(brotherhood, standing.index, content());
     const next = standing.next ? brotherhoodPerks(brotherhood, standing.index + 1, content()).filter((perk) => !now.includes(perk)) : [];
-    const reward = rewardView(standingRewardsDue(brotherhood.id, points, stored.rewarded?.[brotherhood.id] ?? 0, content()));
+    const rewarded = stored.rewarded?.[brotherhood.id] ?? 0;
+    const reward = rewardView(standingRewardsDue(brotherhood.id, points, rewarded, content()));
+    const nextReward = standing.next && rewarded <= standing.index ? rewardGoods(standingReward(brotherhood.id, standing.index + 1, content())) : null;
     // The standing of before the glade while its perks still count and give
     // more (fresh-start.js), and till when.
     const old = standingOf(perksBy(stored)[brotherhood.id] ?? 0, content());
-    return { ...brotherhood, points, standing, perks: { now, next }, reward, ...(old.index > standing.index && { before: { standing: old.name, until: oldPerksUntil() } }) };
+    return { ...brotherhood, points, standing, perks: { now, next }, reward, nextReward, ...(old.index > standing.index && { before: { standing: old.name, until: oldPerksUntil() } }) };
   });
 }
 
-// The words of the Akceptacja Bractw.
+// The words of the Bractwa's rewards and, on the glade, of their standings.
 export const brotherhoodsPanelWords = () => ({ ...content().settlement.brotherhoodsPanel, $comment: undefined });
 
 // The Osada for the page: the board's places, the residents with the
@@ -484,6 +531,17 @@ export function settlementView(player, stored, board, now) {
   // (resident-gifts.js, 818.1 and 818.2).
   const gifts = residentGiftsView(player, stored, now);
   const hintsOf = hintsFor(player);
+  const wanted = wantedView(player.row, stored, now);
+  const folk = residents.map(residentHere).map((resident) => {
+    const points = stored.relations[resident.id] ?? 0;
+    const standing = standingOf(points, content());
+    // `cards`: the resident plays Talia Systemu at its place (904 B), where
+    // the game has the cards.
+    const cards = cardsOn() && Boolean(content().cards) && Boolean(residentTable(resident.id, content()));
+    // With the Bractwa module on, the Bractwa have standings of their own.
+    const relation = residentRelation(resident.id, points, content(), { cards: cardsOn(), ...(brotherhoodsOn() && { reputation: perksBy(stored) }) });
+    return { ...resident, service: serviceOf(resident.id), standing, relation, greeting: resident.greetings[Math.min(standing.index, resident.greetings.length - 1)], cards, ...gifts(resident.id) };
+  });
   return {
     name,
     description,
@@ -492,15 +550,7 @@ export function settlementView(player, stored, board, now) {
     torches,
     // The Sala prób's trial of the day (trial-hall.js; 620 B).
     trialHall: trialHallView(player.row, now),
-    residents: residents.map(residentHere).map((resident) => {
-      const points = stored.relations[resident.id] ?? 0;
-      const standing = standingOf(points, content());
-      // `cards`: the resident plays Talia Systemu at its place (904 B), where
-      // the game has the cards.
-      const cards = cardsOn() && Boolean(content().cards) && Boolean(residentTable(resident.id, content()));
-      const relation = residentRelation(resident.id, points, content(), { cards: cardsOn(), reputation: perksBy(stored) });
-      return { ...resident, service: serviceOf(resident.id), standing, relation, greeting: resident.greetings[Math.min(standing.index, resident.greetings.length - 1)], cards, ...gifts(resident.id) };
-    }),
+    residents: folk,
     // The words of the relation's points on the residents' cards.
     residentRelation: { points: content().settlement.residentRelation.points, pointsTop: content().settlement.residentRelation.pointsTop },
     // The words of "Podaruj" and "Odbierz" on the residents' places.
@@ -509,20 +559,28 @@ export function settlementView(player, stored, board, now) {
     // now and what the next one adds (the panel on the board).
     brotherhoods: brotherhoodRows(stored),
     brotherhoodsPanel: brotherhoodsPanelWords(),
+    // The oak of the Bractwa, where it stands in the Osada (settlement-oak.js).
+    ...(osadaOakOn() && { oak: osadaOakView(player, { stored, board, stocks, posters: wanted?.posters ?? [], folk, now }) }),
     // The gifts for the standings of before the glade, while they wait there
     // (fresh-start.js): the card of the standings speaks of them first.
     ...(giftsWaiting(player.row) && { brotherhoodsGifts: true }),
     // The same gifts here, for whoever had not taken them there (giftsLeft).
     ...giftsLeftView(player.row),
     board: {
-      slots: board.slots.map((slot) => (slot.order ? { order: orderView(slot.order, stocks, sellBonus) } : { readyAt: slot.readyAt })),
-      weekly: board.weekly?.order && !board.weekly.done ? orderView({ ...board.weekly.order, id: 'weekly' }, stocks, sellBonus) : null,
+      slots: board.slots.map((slot) => (slot.order ? { order: orderView(slot.order, stocks, sellBonus, player.row) } : { readyAt: slot.readyAt })),
+      weekly: board.weekly?.order && !board.weekly.done ? orderView({ ...board.weekly.order, id: 'weekly' }, stocks, sellBonus, player.row) : null,
       weeklyDone: board.weekly?.done ?? false,
+      // When the week's order goes and the next one comes.
+      weeklyEndsAt: questPeriod('weekly', now, content()).endsAt,
+      // The day's order (drawDaily), and when the next one comes.
+      daily: board.daily?.order && !board.daily.done ? orderView({ ...board.daily.order, id: DAILY }, stocks, sellBonus, player.row) : null,
+      dailyDone: board.daily?.done ?? false,
+      dailyEndsAt: questPeriod('daily', now, content()).endsAt,
       // The second of the week, with the oak's Drugie zlecenie tygodnia, and
       // the kinds of goods the orders may ask for, with Zlecenia po Twojemu
       // (oak.js): those chosen, none for any.
       ...(board.weeklyMore && {
-        weeklyMore: board.weeklyMore.order && !board.weeklyMore.done ? orderView({ ...board.weeklyMore.order, id: 'weekly-more' }, stocks, sellBonus) : null,
+        weeklyMore: board.weeklyMore.order && !board.weeklyMore.done ? orderView({ ...board.weeklyMore.order, id: 'weekly-more' }, stocks, sellBonus, player.row) : null,
       }),
       ...(leafOf(player.row, 'chosen-order') > 0 && { wishes: { kinds: orderKinds(player.row), chosen: oakNotes(player.row).orders ?? [] } }),
       // The wait for a new order in a slot emptied (data/settlement.json).
@@ -544,7 +602,7 @@ export function settlementView(player, stored, board, now) {
     },
     tavern: tavernView(player.row, stored, now),
     // Poszukiwani: the sołtys's wanted posters of the day (wanted.js).
-    wanted: wantedView(player.row, stored, now),
+    wanted,
     // The Stajnia's mounts and the character's (stable.js).
     stable: stableView(stored),
     // The parcels waiting at the Targowisko (market.js), for its dot.
@@ -629,7 +687,7 @@ export async function imbueAtEnchantress(context) {
   if (block) throw new ApiError(['wrong_slot', 'invalid_element'].includes(block.code) ? 400 : 409, block.code, block.message);
   const effect = imbueEffect(item, body.element, content());
   const stored = settlementOf(row);
-  const next = { ...stored, relations: grow(stored.relations, content().settlement.imbue) };
+  const next = { ...stored, relations: grow(row, stored, content().settlement.imbue, context.now) };
   // The parts that pay, and their key in the column.
   const column = 'parts';
   const stack = jsonPath(cost.part);
@@ -683,7 +741,7 @@ async function imbueOnCompanion(context, session, player, body) {
   const block = imbueBlock(item, body.element, { gold: row.gold, parts: JSON.parse(hand.player.row.parts ?? '{}') }, content());
   if (block) throw new ApiError(['wrong_slot', 'invalid_element'].includes(block.code) ? 400 : 409, block.code, block.message);
   const imbued = { ...item, imbue: imbueEffect(item, body.element, content()) };
-  const next = { ...companionChanged(stored, companion, slot, imbued), relations: grow(stored.relations, content().settlement.imbue) };
+  const next = { ...companionChanged(stored, companion, slot, imbued), relations: grow(row, stored, content().settlement.imbue, context.now) };
   // The parts of the item's rarity that pay (#308).
   const column = 'parts';
   const taken = takenOff(column, { [cost.part]: cost.count });
@@ -731,7 +789,7 @@ function herbalistView(player, stored, now) {
     // At her best price already: no "more with a better relation".
     best: premium >= Math.max(...content().settlement.herbalist.premium),
     goods: [...goods('herb', content().herbs), ...goods('potion', content().potions)],
-    trade: tradeView(stored.trade, player.row.level, now, content()),
+    trade: tradeAcorns(player.row, tradeView(stored.trade, player.row.level, now, content())),
     shop: {
       goods: herbs.map(({ id, price: cost }) => {
         const herb = content().herbsById[id];
@@ -766,10 +824,9 @@ export async function sellToHerbalist(context) {
   const stored = settlementOf(row);
   const gold = saleGold(herbalistPrices(player, stored, context.now).price(body.kind, body.id), body.count);
   const { herbalist } = content().settlement;
-  // The brotherhood's reputation with the week's share (weeks.js).
-  const { points, reputation: gained, trade } = tradePoints(gold, row.level, stored.trade, context.now, content(), herbalist.reputation, weekFor(row, context.now));
-  const add = (counts, id, gain = points) => ({ ...counts, [id]: (counts[id] ?? 0) + gain });
-  const next = { ...stored, relations: add(stored.relations, herbalist.resident), reputation: add(stored.reputation, herbalist.brotherhood, gained), trade };
+  const day = tradePoints(gold, row.level, stored.trade, context.now, content(), herbalist.reputation, weekFor(row, context.now));
+  const points = tradeGain(day);
+  const next = { ...afterTrade(row, stored, herbalist, day), trade: day.trade };
   const key = jsonPath(body.id);
   const db = context.env.DB;
   // The gold of the sale, counted among the character's feats,
@@ -812,10 +869,9 @@ export async function buyFromHerbalist(context) {
   if (!Number.isInteger(body.count) || body.count < 1) throw new ApiError(400, 'invalid_count', 'Podaj, ile sztuk kupić.');
   const gold = good.price * body.count;
   if (row.gold < gold) throw new ApiError(409, 'not_enough_gold', 'Brakuje złota.');
-  // The brotherhood's reputation with the week's share (weeks.js).
-  const { points, reputation: gained, trade } = tradePoints(gold, row.level, stored.trade, context.now, content(), herbalist.reputation, weekFor(row, context.now));
-  const add = (counts, id, gain = points) => ({ ...counts, [id]: (counts[id] ?? 0) + gain });
-  const next = { ...stored, relations: add(stored.relations, herbalist.resident), reputation: add(stored.reputation, herbalist.brotherhood, gained), trade };
+  const day = tradePoints(gold, row.level, stored.trade, context.now, content(), herbalist.reputation, weekFor(row, context.now));
+  const points = tradeGain(day);
+  const next = { ...afterTrade(row, stored, herbalist, day), trade: day.trade };
   const herbs = counted('herbs', { [good.id]: body.count });
   const others = foreign({ herb: { [good.id]: body.count } });
   const result = await context.env.DB.prepare(
@@ -1150,21 +1206,22 @@ export function companionItemOf(stored, body) {
 // hired) wears in `slot`.
 export const companionChanged = (stored, companion, slot, item) => ({ ...stored, companions: hiredOf(stored).map((one) => (one === companion ? changedOnCompanion(one, slot, item) : one)) });
 
-// A setting of a gem under way in the item a companion wears in `slot`
-// (Jubilerstwo, by the character or an Awatar; companionSettingOrder in
-// jewelcraft.js) finds the item at its end by its mark (settingMark), which
-// a service of the Osada changes with its affixes, element, stars or
-// rarity: the statements that move the setting's mark from the item as it
-// was (`before`) to the item as the service leaves it (`after`), so the gem
-// still goes into it, as into an item of the character's a service changed
-// meanwhile (found by its id). They change a setting only once the
-// service's own save went through (the Osada `saved`), and none when the
-// mark stays.
+// A setting of a gem ordered before 26.12.2026 in the item a companion wears
+// in `slot` (Jubilerstwo, by the character or an Awatar) finds the item at
+// its end by its mark (settingMark), which a service of the Osada changes
+// with its affixes, element, stars or rarity: the statements that move the
+// setting's mark from the item as it was (`before`) to the item as the
+// service leaves it (`after`), so the gem still goes into it, as into an item
+// of the character's a service changed meanwhile (found by its id). They
+// change a setting only once the service's own save went through (the Osada
+// `saved`), and none when the mark stays. A setting ordered since then knows
+// the item by a number the item keeps (companionSettingItem), so once none of
+// the older ones is left, this and the mark can go.
 export function settingFollows(db, row, companionId, slot, before, after, saved) {
   const from = settingMark(before);
   const to = settingMark(after);
   if (from === to) return [];
-  return ['activities', 'avatar_activities', 'avatar2_activities'].map((table) =>
+  return ['activities', 'avatar_activities', 'avatar2_activities', 'work_orders'].map((table) =>
     db
       .prepare(
         `UPDATE ${table} SET options = json_set(options, '$.mark', ?)
@@ -1366,7 +1423,7 @@ function optionPowers(pending, player) {
 }
 
 // The reward waiting for a brotherhood's new standings (593 A and B), as
-// the panel lists it: the standings' names and the goods with their names and counts, Punkty Systemu and
+// its card lists it: the standings' names and the goods with their names and counts, Punkty Systemu and
 // gold first; null when nothing waits.
 function rewardView(due) {
   if (!due) return null;
@@ -1438,9 +1495,9 @@ export async function claimStandingGifts(context) {
   });
 }
 
-// { brotherhood }: "Odbierz" in the "Akceptacja Bractw" panel (593 A and
-// B): the Punkty Systemu and the gift of every standing of the brotherhood
-// reached and not rewarded yet, at once. Its herbs go into the bag whatever
+// { brotherhood }: "Odbierz" for a Bractwo's standings, on the card of the
+// resident who speaks for it (593 A and B): the Punkty Systemu and the gift of
+// every standing reached and not rewarded yet, at once. Its herbs go into the bag whatever
 // it holds, as they take none of its places (29.11.2026). What comes is
 // kept out of the Encyklopedia, as bought goods are.
 export async function claimStandingReward(context) {
@@ -1451,7 +1508,7 @@ export async function claimStandingReward(context) {
   const brotherhood = content().settlement.brotherhoods.find((one) => one.id === body.brotherhood);
   if (!brotherhood) throw new ApiError(404, 'no_brotherhood', 'Nie ma takiego Bractwa.');
   const stored = settlementOf(row);
-  const due = standingRewardsDue(brotherhood.id, stored.reputation[brotherhood.id] ?? 0, stored.rewarded?.[brotherhood.id] ?? 0, content());
+  const due = standingRewardsDue(brotherhood.id, pointsWith(stored)[brotherhood.id] ?? 0, stored.rewarded?.[brotherhood.id] ?? 0, content());
   if (!due) throw new ApiError(409, 'no_reward', 'Nagroda za ten stopień jest już odebrana.');
   const next = { ...stored, rewarded: { ...stored.rewarded, [brotherhood.id]: due.standings.at(-1) } };
   const result = await rewardPaid(context.env.DB, row, due, next).run();
@@ -1485,48 +1542,58 @@ async function saveBoard(db, row, stored, board) {
 // rarity; none for the Warsztat's and the jeweler's items, which go from
 // the bag, nor while the chest is shut (`chest` null, chestStocks).
 const CHEST_KINDS = { herb: 'herb', potion: 'potion', material: 'material', resource: 'resource', part: 'part', fish: 'pantry', crop: 'pantry', dish: 'pantry', mineral: 'mineral' };
-function chestShares(order, chest) {
-  const kind = CHEST_KINDS[order.kind];
+function chestShares(good, chest) {
+  const kind = CHEST_KINDS[good.kind];
   if (!kind || !chest) return [];
-  if (isAnyMaterial(order)) return anyMaterialStacks(order.key, chest.material ?? {}, content()).map(([good, count]) => ['material', good, count]);
-  const count = chest[kind]?.[order.key] ?? 0;
-  return count > 0 ? [[kind, order.key, count]] : [];
+  if (isAnyMaterial(good)) return anyMaterialStacks(good.key, chest.material ?? {}, content()).map(([key, count]) => ['material', key, count]);
+  const count = chest[kind]?.[good.key] ?? 0;
+  return count > 0 ? [[kind, good.key, count]] : [];
 }
+const heldInChest = (good, chest) => chestShares(good, chest).reduce((sum, [, , count]) => sum + count, 0);
 
-// How many pieces each order on the board could take from the chest, by
-// its id ('weekly' for the week's), for its "Masz 3 z 10 (w Skrzyni Konta:
-// 8)" (screens/settlement.js).
-async function orderChest(db, userId, player, board) {
+// How many pieces of each of its goods an order on the board could take from
+// the chest, by the order's id ('daily' for the day's, 'weekly' for the
+// week's), for its "Masz 3 z 10 (w Skrzyni Konta: 8)" (screens/settlement.js).
+export async function orderChest(db, userId, player, board) {
   const chest = await chestStocks(db, userId, player.row);
-  const orders = [...board.slots.map((slot) => slot.order).filter(Boolean), ...Object.entries(WEEKLY).flatMap(([id, field]) => (board[field]?.order && !board[field].done ? [{ ...board[field].order, id }] : []))];
-  return Object.fromEntries(orders.map((order) => [order.id, chestShares(order, chest).reduce((sum, [, , count]) => sum + count, 0)]));
+  const apart = [[DAILY, board.daily], ...Object.entries(WEEKLY).map(([id, field]) => [id, board[field]])];
+  const orders = [...board.slots.map((slot) => slot.order).filter(Boolean), ...apart.flatMap(([id, period]) => (period?.order && !period.done ? [{ ...period.order, id }] : []))];
+  return Object.fromEntries(orders.map((order) => [order.id, goodsOf(order).map((good) => heldInChest(good, chest))]));
 }
 
 // "Oddaj" with the chest's pieces (`fromChest`, after the page asked): what
-// the order lacks moves from the chest to the character first, its own
+// the character lacks of each good moves from the chest to it first, its own
 // pieces first (goodsOutOfChest), stack by stack, each move its own batch
 // while the character is as read. A delivery that fails after it leaves
 // the pieces with the character. Nothing moves while the character holds
-// enough, and "not enough" when the chest holds too few as well.
+// enough of everything, and "not enough" when the chest holds too few of any
+// good as well.
 async function takeOrderShortfall(db, userId, player, orderId, now) {
   const { row } = player;
   const board = settlementBoard(row, settlementOf(row), now);
   const order = findOrder(board, orderId);
   if (!order) return;
-  const missing = order.count - goodStock(order, settlementGoods(row, player.items, now), content());
-  if (missing <= 0) return;
-  const shares = chestShares(order, await chestStocks(db, userId, row));
-  if (shares.reduce((sum, [, , count]) => sum + count, 0) < missing) {
+  const stocks = settlementGoods(row, player.items, now);
+  const lacking = goodsOf(order)
+    .map((good) => ({ good, missing: good.count - goodStock(good, stocks, content()) }))
+    .filter(({ missing }) => missing > 0);
+  if (lacking.length === 0) return;
+  const chest = await chestStocks(db, userId, row);
+  if (lacking.some(({ good, missing }) => heldInChest(good, chest) < missing)) {
     throw new ApiError(409, 'not_enough', 'Brakuje Ci jeszcze tego, o co proszą, także w Skrzyni Konta.');
   }
-  let left = missing;
+  const moves = lacking.flatMap(({ good, missing }) => {
+    let left = missing;
+    return chestShares(good, chest).flatMap(([kind, id, count]) => {
+      const take = Math.min(count, left);
+      left -= take;
+      return take > 0 ? [{ kind, id, count: take }] : [];
+    });
+  });
   let current = row;
-  for (const [kind, good, count] of shares) {
-    const take = Math.min(count, left);
-    await goodsOutOfChest(db, userId, current, { kind, id: good, count: take });
-    left -= take;
-    if (left === 0) break;
-    current = (await loadPlayer(db, userId)).row;
+  for (const [index, move] of moves.entries()) {
+    if (index > 0) current = (await loadPlayer(db, userId)).row;
+    await goodsOutOfChest(db, userId, current, move);
   }
 }
 
@@ -1550,20 +1617,20 @@ export async function getSettlement(context) {
 // What the privileges of the brotherhoods' oak (oak.js) add to an order
 // delivered: now and then twice its gold (Hojny klient), parts (Części za
 // zlecenie), and for the week's a gem (Kamień tygodnia). Drawn from the order
-// itself, so the same whenever it is delivered. `saved(db, where)`: the
-// statements of the parts and the gem, for the delivery's batch, under its
-// condition; `view`: what the answer tells of them.
+// itself, so the same whenever it is delivered. `gains`: the parts and the
+// gem by their column, for the delivery's write (handOver); `view`: what the
+// answer tells of them.
 function oakPayment(row, board, orderId) {
   const order = findOrder(board, orderId);
-  const seed = `${row.id}:order:${isWeekly(orderId) ? `${orderId}:${board[WEEKLY[orderId]].period}` : order.id}`;
+  const field = periodOrder(orderId);
+  const seed = `${row.id}:order:${field ? `${orderId}:${board[field].period}` : order.id}`;
   const generous = createRng(`${seed}:client`).chance(leafOf(row, 'generous-client'));
   const count = leafOf(row, 'order-parts');
   const parts = count > 0 ? oakParts(count, seed, content()) : {};
   const gem = isWeekly(orderId) && leafOf(row, 'weekly-gem') > 0 ? oakGem(seed, content()) : null;
-  const gains = [addTo('parts', parts), addTo('minerals', gem ? { [gem]: 1 } : {})].filter((one) => one.sql);
   return {
     generous,
-    saved: (db, where) => gains.map((gain) => db.prepare(`UPDATE characters SET ${gain.sql.slice(2)} WHERE id = ? AND ${where.sql}`).bind(...gain.binds, row.id, ...where.binds)),
+    gains: { parts, minerals: gem ? { [gem]: 1 } : {} },
     view: {
       ...(generous && { generous: true }),
       ...(count > 0 && { parts: Object.entries(parts).map(([id, many]) => ({ name: content().partsById[id].name, count: many })) }),
@@ -1589,13 +1656,13 @@ export async function deliverSettlementOrder(context) {
   const goods = settlementGoods(row, player.items, context.now);
   const block = deliverBlock(board, body.orderId, goods, content());
   if (block) throw new ApiError(block.code === 'no_order' ? 404 : 409, block.code, block.message);
-  // The brotherhood's reputation with the week's share (weeks.js).
+  // With the glade the brotherhood's reputation, with the week's share (weeks.js).
   const done = deliverOrder(board, body.orderId, context.now, content(), sellBonusOf(player, context.now), weekFor(row, context.now));
+  done.gold += fineGoldOf(findOrder(board, body.orderId));
   const extra = oakPayment(row, board, body.orderId);
   if (extra.generous) done.gold *= 2;
-  const delivered = { gold: done.gold, systemPoints: done.systemPoints, reputation: done.reputation, ...extra.view };
-  const add = (counts, more) => ({ ...counts, ...Object.fromEntries(Object.entries(more).map(([id, gain]) => [id, (counts[id] ?? 0) + gain])) });
-  const next = { ...stored, reputation: add(stored.reputation, done.reputation), relations: add(stored.relations, done.relation), board: done.board };
+  const delivered = { gold: done.gold, systemPoints: done.systemPoints, ...(brotherhoodsOn() && { reputation: done.reputation }), ...extra.view };
+  const next = { ...withRelation(row, afterOrder(row, stored, plainWorth(findOrder(board, body.orderId), content()), done.reputation), done.relation, context.now), board: done.board };
   // The narrator's quests "Wykonaj N zleceń w Osadzie" (question 95).
   const quests = JSON.stringify(addQuestProgress(questsNow(player, context.now), { orders: 1 }));
   const db = context.env.DB;
@@ -1609,59 +1676,8 @@ export async function deliverSettlementOrder(context) {
     ...trialProgress(db, row.id, { orders: 1 }, context.now, where),
     ...sourceFamePoints(db, row.id, 'order', 1, context.now, where),
     ...featGains(db, row.id, { orders: 1 }, where),
-    ...extra.saved(db, where),
   ];
-  if (done.take.kind === 'craft' || done.take.kind === 'jewel') {
-    await deliverCrafted(db, player, done, { settlement: JSON.stringify(next), quests, trial });
-    const after = await loadPlayer(db, session.userId);
-    if (after.row.settlement !== JSON.stringify(next)) throw changed();
-    return json({
-      delivered,
-      settlement: settlementView(after, next, done.board, context.now),
-      character: characterView(after, context.now),
-      orderChest: await orderChest(db, session.userId, after, done.board),
-    });
-  }
-  if (done.take.kind === 'material') {
-    // Materials, any of a rarity from several stacks (materialsTaken), are
-    // saved whole, only if the character is as read.
-    const taken = materialsTaken(done.take, goods.materials, content());
-    const left = addCounts(goods.materials, Object.fromEntries(Object.entries(taken).map(([key, count]) => [key, -count])));
-    const saved = await db.batch([
-      ...trial({ sql: '(SELECT version FROM characters WHERE id = ?) = ? AND (SELECT materials FROM characters WHERE id = ?) IS ?', binds: [row.id, row.version, row.id, row.materials] }),
-      db
-        .prepare(
-          `UPDATE characters SET gold = gold + ?, system_points = system_points + ?, settlement = ?, quests = ?, materials = ?, version = version + 1
-           WHERE id = ? AND version = ? AND materials IS ?`,
-        )
-        .bind(done.gold, done.systemPoints, JSON.stringify(next), quests, JSON.stringify(left), row.id, row.version, row.materials),
-    ]);
-    if (saved.at(-1).meta.changes !== 1) throw changed();
-    const after = await loadPlayer(db, session.userId);
-    return json({
-      delivered,
-      settlement: settlementView(after, next, done.board, context.now),
-      character: characterView(after, context.now),
-      orderChest: await orderChest(db, session.userId, after, done.board),
-    });
-  }
-  const column = COLUMNS[done.take.kind];
-  const key = jsonPath(done.take.key);
-  const saved = await db.batch([
-    ...trial({
-      sql: `(SELECT version FROM characters WHERE id = ?) = ? AND COALESCE((SELECT json_extract(${column}, ?) FROM characters WHERE id = ?), 0) >= ?`,
-      binds: [row.id, row.version, key, row.id, done.take.count],
-    }),
-    db
-      .prepare(
-        `UPDATE characters SET gold = gold + ?, system_points = system_points + ?, settlement = ?, quests = ?,
-           ${column} = CASE WHEN json_extract(${column}, ?) > ? THEN json_set(${column}, ?, json_extract(${column}, ?) - ?) ELSE json_remove(${column}, ?) END,
-           version = version + 1
-         WHERE id = ? AND version = ? AND COALESCE(json_extract(${column}, ?), 0) >= ?`,
-      )
-      .bind(done.gold, done.systemPoints, JSON.stringify(next), quests, key, done.take.count, key, key, done.take.count, key, row.id, row.version, key, done.take.count),
-  ]);
-  if (saved.at(-1).meta.changes !== 1) throw changed();
+  await handOver(db, player, done, { settlement: JSON.stringify(next), quests, trial, gains: extra.gains });
   const after = await loadPlayer(db, session.userId);
   return json({
     delivered,
@@ -1671,37 +1687,68 @@ export async function deliverSettlementOrder(context) {
   });
 }
 
-// Delivering the Warsztat's items, or the jeweler's jewels (#459): they
-// leave the bag, the weakest first,
-// and the order pays, all of it or nothing. A favourite is never taken
+// The goods of a delivered order, one or several (deliverOrder's `take`),
+// leave the character, and the order pays, all of it or nothing. Counted
+// goods go from their columns, materials of any rarity from the stacks of it
+// (materialsTaken). The Warsztat's items and the jeweler's jewels (#459)
+// leave the bag, the weakest first: a favourite is never taken
 // (favorites.js), and a gem set in a delivered item falls out and goes back
-// to the minerals (757 B), in the payment's statement. The payment goes only
-// if the character is as read (a star set meanwhile changes it) and every
+// to the minerals (757 B). Each column is written whole, so the payment goes
+// only if the character is as read (its version and those columns) and every
 // item is still in the bag, and the Próby Gildii's `trial` (a function of
-// that condition) only with it; the items go only if that payment was saved
-// (its new Osada is unique to it).
-async function deliverCrafted(db, player, done, { settlement, quests, trial = () => [] }) {
+// that condition) just before it, under the same; the items leave only with
+// the payment.
+async function handOver(db, player, done, { settlement, quests, trial = () => [], gains = {} }) {
   const { row } = player;
+  const short = () => new ApiError(409, 'not_enough', 'Brakuje Ci jeszcze tego, o co proszą.');
   const favorites = favoriteIds(row);
-  const items = craftedFor(bagItems(player).filter((item) => !favorites.has(item.id)), done.take.key, done.take.count, content(), done.take.level, done.take.kind === 'jewel' ? 'jewel' : 'crafted');
-  const ids = items.map((item) => item.id);
-  if (ids.length < done.take.count) throw new ApiError(409, 'not_enough', 'Brakuje Ci jeszcze tego, o co proszą.');
-  const gems = addTo('minerals', fallenGems(items));
+  const columns = {};
+  const held = (column) => (columns[column] ??= JSON.parse(row[column] ?? '{}'));
+  const items = [];
+  for (const good of done.take) {
+    if (good.kind === 'craft' || good.kind === 'jewel') {
+      const free = bagItems(player).filter((item) => !favorites.has(item.id) && !items.includes(item));
+      const taken = craftedFor(free, good.key, good.count, content(), good.level, good.kind === 'jewel' ? 'jewel' : 'crafted');
+      if (taken.length < good.count) throw short();
+      items.push(...taken);
+      continue;
+    }
+    const column = COLUMNS[good.kind];
+    const taken = good.kind === 'material' ? materialsTaken(good, held(column), content()) : { [good.key]: good.count };
+    if (Object.values(taken).reduce((sum, count) => sum + count, 0) < good.count) throw short();
+    // What the page counted and the column has not yet: changed meanwhile.
+    if (Object.entries(taken).some(([key, count]) => (held(column)[key] ?? 0) < count)) throw changed();
+    columns[column] = addCounts(held(column), Object.fromEntries(Object.entries(taken).map(([key, count]) => [key, -count])));
+  }
+  // What comes back: the gems fallen out, and what the oak's privileges add.
+  for (const [column, more] of [['minerals', fallenGems(items)], ...Object.entries(gains)]) {
+    if (Object.keys(more).length > 0) columns[column] = addCounts(held(column), more);
+  }
+  const touched = Object.keys(columns);
   // One list however many: D1 takes a hundred bound values a query.
-  const list = JSON.stringify(ids);
-  const inBag = `(SELECT COUNT(*) FROM items WHERE character_id = ? AND slot IS NULL AND id IN (SELECT value FROM json_each(?))) = ?`;
-  await db.batch([
-    ...trial({ sql: `(SELECT version FROM characters WHERE id = ?) = ? AND ${inBag}`, binds: [row.id, row.version, row.id, list, ids.length] }),
+  const list = JSON.stringify(items.map((item) => item.id));
+  const inBag = items.length > 0 ? ` AND (SELECT COUNT(*) FROM items WHERE character_id = ? AND slot IS NULL AND id IN (SELECT value FROM json_each(?))) = ?` : '';
+  const bagBinds = items.length > 0 ? [row.id, list, items.length] : [];
+  const saved = await db.batch([
+    ...trial({
+      sql: `(SELECT version FROM characters WHERE id = ?) = ?${touched.map((column) => ` AND (SELECT ${column} FROM characters WHERE id = ?) IS ?`).join('')}${inBag}`,
+      binds: [row.id, row.version, ...touched.flatMap((column) => [row.id, row[column] ?? null]), ...bagBinds],
+    }),
     db
       .prepare(
-        `UPDATE characters SET gold = gold + ?, system_points = system_points + ?, settlement = ?, quests = ?${gems.sql}, version = version + 1
-         WHERE id = ? AND version = ? AND ${inBag}`,
+        `UPDATE characters SET gold = gold + ?, system_points = system_points + ?, settlement = ?, quests = ?${touched.map((column) => `, ${column} = ?`).join('')}, version = version + 1
+         WHERE id = ? AND version = ?${touched.map((column) => ` AND ${column} IS ?`).join('')}${inBag}`,
       )
-      .bind(done.gold, done.systemPoints, settlement, quests, ...gems.binds, row.id, row.version, row.id, list, ids.length),
-    db
-      .prepare(`DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (SELECT value FROM json_each(?)) AND (SELECT settlement FROM characters WHERE id = ?) = ?`)
-      .bind(row.id, list, row.id, settlement),
+      .bind(done.gold, done.systemPoints, settlement, quests, ...touched.map((column) => JSON.stringify(columns[column])), row.id, row.version, ...touched.map((column) => row[column] ?? null), ...bagBinds),
+    ...(items.length > 0
+      ? [
+          db
+            .prepare(`DELETE FROM items WHERE character_id = ? AND slot IS NULL AND id IN (SELECT value FROM json_each(?)) AND (SELECT settlement FROM characters WHERE id = ?) = ?`)
+            .bind(row.id, list, row.id, settlement),
+        ]
+      : []),
   ]);
+  if (saved.at(items.length > 0 ? -2 : -1).meta.changes !== 1) throw changed();
 }
 
 // A mug at the Karczma (question 116): for gold, the innkeeper tells
@@ -1720,7 +1767,7 @@ export async function buyMug(context) {
   if (!rumor.areaId) throw new ApiError(409, 'no_rumor', 'Zbylut nie słyszał o niczym groźnym w miejscach, do których chodzisz.');
   const gold = mugCost(row.level, content());
   if (row.gold < gold) throw new ApiError(409, 'not_enough_gold', 'Brakuje złota na kufel.');
-  const next = { ...stored, rumor, relations: grow(stored.relations, content().settlement.tavern) };
+  const next = { ...stored, rumor, relations: grow(row, stored, content().settlement.tavern, context.now) };
   const result = await context.env.DB.prepare('UPDATE characters SET gold = gold - ?, settlement = ?, version = version + 1 WHERE id = ? AND version = ? AND gold >= ?')
     .bind(gold, JSON.stringify(next), row.id, row.version, gold)
     .run();
@@ -2383,7 +2430,7 @@ export async function reforgeAtEnchantress(context) {
   const { pending: _, ...rest } = stored;
   const next = {
     ...rest,
-    ...(!free && { relations: grow(stored.relations, content().settlement.reforge) }),
+    ...(!free && { relations: grow(row, stored, content().settlement.reforge, context.now) }),
     ...(options.length > 1 && { pending: { itemId: item.id, affix: body.affix, options, roll, reforged: times + (free ? 0 : 1), old: item.affixes[body.affix] } }),
   };
   const pay = takenOff('materials', cost.materials ? piecesOfRarity(materials, cost.materials, content()) : {});
@@ -2451,7 +2498,7 @@ async function reforgeOnCompanion(context, session, player, stored, body) {
   const { pending: _, ...rest } = companionChanged(stored, companion, slot, reforged);
   const next = {
     ...rest,
-    ...(!free && { relations: grow(stored.relations, content().settlement.reforge) }),
+    ...(!free && { relations: grow(row, stored, content().settlement.reforge, context.now) }),
     ...(options.length > 1 && {
       pending: { companionId: companion.id, slot, mark: affixesMark(reforged), affix: body.affix, options, roll, reforged: times + (free ? 0 : 1), old: item.affixes[body.affix] },
     }),
@@ -2602,7 +2649,7 @@ export async function hermitService(context) {
   }
   if (row.gold < gold) throw new ApiError(409, 'not_enough_gold', 'Brakuje złota.');
   const stored = settlementOf(row);
-  const relations = grow(stored.relations, content().settlement.hermit);
+  const relations = grow(row, stored, content().settlement.hermit, context.now);
   const db = context.env.DB;
   const result = await db
     .prepare(`UPDATE characters SET gold = gold - ?, ${change}, settlement = ?, version = version + 1 WHERE id = ? AND version = ? AND gold >= ?`)
@@ -2681,7 +2728,7 @@ async function takeFromChamber(context, body) {
   if (body.ready === true && !unbound) throw new ApiError(409, 'not_ready', 'Znamię jeszcze nie zeszło z tego przedmiotu. Spróbuj za chwilę.');
   // The relation grows with an item collected once ready, never with one put
   // in, or putting and taking out would raise it for nothing.
-  const relations = unbound ? grow(stored.relations, content().settlement.hermit) : stored.relations;
+  const relations = unbound ? grow(row, stored, content().settlement.hermit, context.now) : stored.relations;
   const next = { ...stored, chamber: entries.filter((one) => one !== entry), relations };
   const db = context.env.DB;
   await atomically(db, [
@@ -2708,7 +2755,7 @@ async function buyTimePoints(context, body) {
   if (count > offer.left) throw new ApiError(409, 'daily_limit', 'Tyle Punktów Czasu Pustelnik dziś już nie sprzeda.');
   const gold = count * offer.gold;
   if (row.gold < gold) throw new ApiError(409, 'not_enough_gold', 'Brakuje złota.');
-  const next = { ...stored, timePoints: offer.after(count), relations: grow(stored.relations, content().settlement.hermit) };
+  const next = { ...stored, timePoints: offer.after(count), relations: grow(row, stored, content().settlement.hermit, context.now) };
   const db = context.env.DB;
   const result = await db
     .prepare('UPDATE characters SET gold = gold - ?, time_points = time_points + ?, settlement = ?, version = version + 1 WHERE id = ? AND version = ? AND gold >= ?')
@@ -2726,7 +2773,7 @@ async function changeEvolution(context, session, player, body) {
   if (!offer) throw new ApiError(409, 'not_evolved', 'Najpierw wybierz ewolucję w zakładce Ewolucja.');
   if (!offer.choices.some((choice) => choice.id === body.evolutionId)) throw new ApiError(400, 'unknown_evolution', 'Ta ewolucja nie jest dla tej postaci.');
   if (row.gold < offer.price) throw new ApiError(409, 'not_enough_gold', 'Brakuje złota.');
-  const next = { ...stored, evolutionChanges: (stored.evolutionChanges ?? 0) + 1, relations: grow(stored.relations, content().settlement.hermit) };
+  const next = { ...stored, evolutionChanges: (stored.evolutionChanges ?? 0) + 1, relations: grow(row, stored, content().settlement.hermit, context.now) };
   const db = context.env.DB;
   const result = await db
     .prepare(

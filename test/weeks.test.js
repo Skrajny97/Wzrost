@@ -412,7 +412,7 @@ describe('the week outside fights', () => {
     close(upgradeView(item, 10, content, null, 0, 1.05).next.chance, 0.7875);
   });
 
-  test("reputation: the brotherhoods' from trades and orders, not an event's reward its text names, and the companions' relation", () => {
+  test("reputation: the relation from trades (and the glade's from orders), not an event's reward its text names, and the companions' relation", () => {
     const tuning = content.settlement.herbalist.reputation;
     const gold = tuning.goldPerPointPerLevel * 10 * 4;
     const plain = tradePoints(gold, 10, null, NOW, content);
@@ -425,13 +425,13 @@ describe('the week outside fights', () => {
     const order = board.slots[0].order;
     assert.deepEqual(deliverOrder(board, order.id, NOW, content).reputation, { [order.brotherhood]: order.reputation });
     assert.deepEqual(deliverOrder(board, order.id, NOW, content, 0, week('reputation', 100)).reputation, { [order.brotherhood]: 2 * order.reputation });
-    // An event's reward names its reputation in its text: it stays.
+    // An event's reward names the relation in its text: it stays.
     const merchant = content.eventsById['stuck-merchant'];
     const hunt = simulateHunt({ character, equipped: [], hp: 9999, name: 'Mira', areaId: 'windfalls-edge', minutes: 60, seed: 'kupiec' }, content);
     const reward = (more) =>
-      resolveEvent({ hunt: { ...hunt, ...more }, event: merchant, optionId: 'help', caseId: 'honest', character, equipped: [], name: 'Mira', seed: 'kupiec', purse: 999999 }, content).event.reward.reputation;
-    assert.deepEqual(reward({}), { merchants: 15 });
-    assert.deepEqual(reward({ week: week('reputation', 100) }), { merchants: 15 });
+      resolveEvent({ hunt: { ...hunt, ...more }, event: merchant, optionId: 'help', caseId: 'honest', character, equipped: [], name: 'Mira', seed: 'kupiec', purse: 999999 }, content).event.reward.relation;
+    assert.deepEqual(reward({}), { merchant: 15 });
+    assert.deepEqual(reward({ week: week('reputation', 100) }), { merchant: 15 });
     // The companions' relation: the time together and the talks.
     const [candidate] = drawCandidates({ character, seed: 'bond' }, NOW, content);
     const together = companionAfterHunt(candidate, { fainted: false, minutes: 120, week: week('reputation', 100) }, content);

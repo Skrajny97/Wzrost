@@ -405,6 +405,8 @@ const HERE = {
   'invasions-rift': (content) => Boolean(content.invasions),
   'invasions-last-fight': (content) => Boolean(content.invasions),
   // [Bractwa]
+  // Orders raise the standing with the Bractwa, as it says, only with the glade.
+  'settlement-brotherhoods': (content) => Boolean(content.brotherhoodsGlade),
   'brotherhoods-glade': (content) => Boolean(content.brotherhoodsGlade),
   'brotherhoods-rooms': (content) => Boolean(content.brotherhoodsGlade),
   'brotherhoods-people': (content) => Boolean(content.brotherhoodsGlade),
@@ -654,8 +656,10 @@ const BEATS = {
   // Its tab, whatever it opens.
   'settlement-lead': { place: '#nav-main > .nav-item[data-tab="osada"]', when: (hash, read) => settlementTour(hash, read) && !hash.startsWith('#/osada') && !onWorld(hash) },
   'settlement-board': { place: mark('osada-board'), go: settlementTrip, when: settlementHere },
-  // At the Akceptacja Bractw over the board, where the standings are.
-  'settlement-brotherhoods': { place: mark('osada-standings'), when: settlementHere },
+  // [Bractwa]
+  // With the glade, at the line that leads there.
+  'settlement-brotherhoods': { place: mark('osada-standings'), when: (hash, read) => lineHere('settlement-brotherhoods') && settlementHere(hash, read) },
+  // [/Bractwa]
   'settlement-ending': {
     place: ['tavern', 'enchanter', 'hermitage', 'herbalist', 'market', 'forge', 'tannery', 'stable', 'casino', 'trial-hall'].map((id) => mark(`osada-${id}`)).join(', '),
     whole: true,

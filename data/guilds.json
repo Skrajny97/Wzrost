@@ -1787,7 +1787,7 @@
         "Pierwszy poziom kosztuje {firstGold} złota i {firstResource} sztuk zasobu. Od {boost}. poziomu każdy kolejny jest o {growth}% droższy od poprzedniego, aż do {lastGold} złota i {lastResource} sztuk na {max}. poziomie.",
         "Do 10. poziomu każdy poziom technologii dodaje tyle samo premii, a od {boost}. poziomu po połowie tego.",
         "Tropienie od {boost}. poziomu daje dwie premie: rzadsze przedmioty z wypraw, jak dotąd, i do tego większą szansę na rzadsze materiały ze stworów.",
-        "Kowalstwo razem z Bractwem Kowali obniża cenę Kowadła najwyżej o połowę.",
+        "Kowalstwo razem z relacją z Żelisławem obniża cenę Kowadła najwyżej o połowę.",
         "Werbunek na każdym poziomie daje gildii miejsce dla jeszcze jednego członka, aż do {recruitSize} członków. Jego poziomy kosztują tyle, co poziomy od {recruitFrom}. do {recruitTo}. pozostałych technologii.",
         "Lider i zastępcy mogą oznaczyć technologie jako preferowane, żeby gildia wiedziała, na co teraz zbierać. To tylko podpowiedź: wpłacasz, na co chcesz.",
         "Premie działają u każdego członka gildii. Wyprawa bierze je z chwili wyruszenia, Kowadło z chwili ulepszania, praca w profesji z chwili jej początku, a budynki Obozu z chwili zbierania. Po wyjściu z gildii premie znikają."

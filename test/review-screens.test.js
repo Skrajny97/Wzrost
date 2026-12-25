@@ -150,10 +150,10 @@ describe('the report of a room of the Labirynt', () => {
   });
 });
 
-// The Tablica zleceń in the Osada (screens/settlement.js): an empty slot's
-// countdown moves with the screen's tick instead of standing still, and
-// the week's order's "Zapłata" tells its Punkty Systemu as a special
-// order's does.
+// The Tablica zleceń in the Osada (screens/settlement.js, order-notes.js): an
+// empty slot's countdown moves with the screen's tick instead of standing
+// still, and the week's order tells its Punkty Systemu as a special order's
+// does.
 describe("the Osada's Tablica zleceń", () => {
   const order = (id, extra = {}) => ({
     id,
@@ -168,6 +168,9 @@ describe("the Osada's Tablica zleceń", () => {
     story: 'Most na brodzie znowu się sypie.',
     label: 'Drewno',
     systemPoints: 0,
+    goods: [{ kind: 'resource', key: 'wood', count: 10, have: 0, label: 'Drewno' }],
+    who: { id: 'goworek', name: 'Goworek' },
+    acorn: 1,
     ...extra,
   });
   const readyAt = Date.now() + 3 * HOUR;
@@ -183,13 +186,17 @@ describe("the Osada's Tablica zleceń", () => {
     kept = { fetch: globalThis.fetch, remove: globalThis.window.removeEventListener };
     globalThis.fetch = async () => new Response(JSON.stringify({ settlement: osada }), { status: 200 });
     globalThis.window.removeEventListener = () => {};
+    // A digit of a countdown is written over in its box (setTimer in dom.js).
+    Object.defineProperty(globalThis.Node.prototype, 'firstChild', { configurable: true, get() { return Object.defineProperty({}, 'nodeValue', { set: (text) => (this.textContent = text) }); } });
   });
   after(() => {
     globalThis.fetch = kept.fetch;
     globalThis.window.removeEventListener = kept.remove;
+    delete globalThis.Node.prototype.firstChild;
   });
 
-  // The board's place on the screen, and its lines that begin with `start`.
+  // The board's place on the screen, its lines that begin with `start`, and
+  // the texts under a class of each note.
   async function board() {
     const { mountSettlement } = await import('../src/client/screens/settlement.js');
     state.character = character(null);
@@ -197,25 +204,24 @@ describe("the Osada's Tablica zleceń", () => {
     const mounted = mountSettlement(screen, { params: { place: 'board' } });
     await settled();
     const lines = (start) => screen.find((node) => node.tagName === 'P' && node.textContent.startsWith(start)).map((node) => node.textContent);
-    return { mounted, lines };
+    const onNotes = (name) => screen.find((node) => node.classList.contains('order-note')).map((note) => note.find((node) => node.classList.contains(name)).map((node) => node.textContent).join());
+    return { mounted, lines, onNotes };
   }
 
   test('an empty slot counts down every second', async () => {
     const { mounted, lines } = await board();
     mounted.tick(readyAt - 2 * HOUR);
-    assert.deepEqual(lines('Nowe zlecenie'), ['Nowe zlecenie za 2:00:00.']);
+    assert.deepEqual(lines('Nowe zlecenie'), ['Nowe zlecenie za 2:00:00']);
     mounted.tick(readyAt - 61000);
-    assert.deepEqual(lines('Nowe zlecenie'), ['Nowe zlecenie za 01:01.']);
+    assert.deepEqual(lines('Nowe zlecenie'), ['Nowe zlecenie za 01:01']);
     mounted.unmount();
   });
 
   test('each order says the Punkty Systemu it pays, the week\'s order too', async () => {
-    const { mounted, lines } = await board();
-    assert.deepEqual(lines('Zapłata'), [
-      'Zapłata: 120 złota, +2 reputacji: Bractwo Łowców, +1 PS',
-      'Zapłata: 120 złota, +2 reputacji: Bractwo Łowców',
-      'Zapłata: 120 złota, +2 reputacji: Bractwo Łowców, +5 PS',
-    ]);
+    const { mounted, onNotes } = await board();
+    // The week's first, then the special one and an ordinary one.
+    assert.deepEqual(onNotes('order-points'), ['+5 PS', '+1 PS', '']);
+    assert.deepEqual(onNotes('order-share'), ['+1%', '+1%', '+1%']);
     mounted.unmount();
   });
 });

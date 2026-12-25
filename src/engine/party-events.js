@@ -34,7 +34,7 @@ import { say, word } from './text.js';
 /** @typedef {Record<string, any>} PartyResult A resolved party event (resolvePartyEvent). */
 /** @typedef {Record<string, any>} FightView The party's fight as its reports show it (partyFight). */
 /** @typedef {{ id: number, name: string, hpEnd: number, manaEnd?: number, character: Record<string, any>, equipped: Record<string, any>[] }} PartyMember One who went, as the event is resolved: its character and gear now, its HP and mana at the trip's end (no manaEnd: full). */
-/** @typedef {{ gold: number, xp: number, part?: string, herbs?: Record<string, number>, herbsGold?: boolean, potions?: Record<string, number>, materials?: Record<string, number>, minerals?: Record<string, number>, reputation?: Record<string, number>, hpLoss?: number, faint?: boolean }} Share What one member gets of a result. */
+/** @typedef {{ gold: number, xp: number, part?: string, herbs?: Record<string, number>, herbsGold?: boolean, potions?: Record<string, number>, materials?: Record<string, number>, minerals?: Record<string, number>, reputation?: Record<string, number>, relation?: Record<string, number>, hpLoss?: number, faint?: boolean }} Share What one member gets of a result. */
 /** @typedef {import('./rng.js').Rng} Rng */
 
 // Where a person would stand on the land's background: the party events
@@ -261,6 +261,7 @@ function rewardOf(gives, member, area, rng, content) {
   const gem = gives.minerals ? gemFor(level, gives.minerals.step ?? 0, content) : null;
   if (gem) share.minerals = { [gem.id]: gives.minerals.count };
   if (gives.reputation) share.reputation = { ...gives.reputation };
+  if (gives.relation) share.relation = { ...gives.relation };
   return share;
 }
 

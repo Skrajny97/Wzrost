@@ -23,6 +23,7 @@ import { easyPlace } from './hunt.js';
 import { jewelCost, knownJewelPatterns } from './jewelcraft.js';
 import { knownMinerals } from './mining.js';
 import { knownHerbs, professionOpen, professionState } from './professions.js';
+import { overlayTexts } from './overlay.js';
 import { laterPeriod, questPeriod, samePeriod } from './quests.js';
 import { createRng } from './rng.js';
 import { exploringHourGold } from './pvp-arena.js';
@@ -59,16 +60,52 @@ export function standingOf(points, content) {
   return { ...standings[index], index, next, toNext: next ? next.points - points : 0 };
 }
 
+// A character's points with each Bractwo, by its id: those of the relation
+// with the resident who speaks for it (`resident` of the brotherhoods; the
+// author, 25.12.2026: „wszystkie relacje będą opierały się na relacjach z
+// mieszkańcami”). The Bractwa's perks and rewards go by them.
+/**
+ * @param {Record<string, number> | null | undefined} relations
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export const guildPoints = (relations, content) =>
+  Object.fromEntries(content.settlement.brotherhoods.map((/** @type {{ id: string, resident: string }} */ { id, resident }) => [id, relations?.[resident] ?? 0]));
+
+// The relations with the residents, where the four who speak for a Bractwo are
+// at least as high as what the character had with it before 0.8.85
+// (`reputation`, by the Bractwo), when each had a reputation of its own.
+// Nothing adds to that any more, so read so every time it changes nothing
+// twice, and nobody loses a standing.
+/**
+ * @param {Record<string, number> | null | undefined} relations
+ * @param {Record<string, number> | null | undefined} reputation
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export function relationsWith(relations, reputation, content) {
+  /** @type {Record<string, number>} */
+  const all = { ...relations };
+  for (const { id, resident } of content.settlement.brotherhoods) {
+    const points = reputation?.[id] ?? 0;
+    if (points > (all[resident] ?? 0)) all[resident] = points;
+  }
+  return all;
+}
+
 // The Osada's data with the Bractwa module laid in (#366, BROTHERHOODS): the
-// wanted posters' words of the creatures' trophies (#343,
-// trophies.wantedTexts). Without a module, the data as it is.
+// words that are true only with it (`words`, at the places they stand in the
+// Osada's data, as a translation; overlay.js) and the wanted posters' words of
+// the creatures' trophies (#343, trophies.wantedTexts). Without a module, the
+// data as it is.
 /**
  * @param {Record<string, any>} settlement
  * @returns {Record<string, any>}
  */
 export function withBrotherhoodsModule(settlement) {
-  const wantedTexts = settlement.brotherhoodsModule?.trophies?.wantedTexts;
-  return settlement.wanted && wantedTexts ? { ...settlement, wanted: { ...settlement.wanted, texts: { ...settlement.wanted.texts, ...wantedTexts } } } : settlement;
+  const { words, trophies } = settlement.brotherhoodsModule ?? {};
+  const own = words ? overlayTexts(settlement, words) : settlement;
+  return own.wanted && trophies?.wantedTexts ? { ...own, wanted: { ...own.wanted, texts: { ...own.wanted.texts, ...trophies.wantedTexts } } } : own;
 }
 
 // What a brotherhood's standing at `index` gives, in the words of the
@@ -340,6 +377,31 @@ function finer(key, content) {
   return next && content.settlement.orders.anyMaterial[next.id] ? stackKey(materialId, next.id) : key;
 }
 
+// The goods an order asks for: its own and, from 26.12.2026 on, those besides
+// (`more`; the author on the Tablica: „niech będą bardziej zróżnicowane
+// jeszcze i na przykład naprawde drogie wymagajace dwoch czy trzech z
+// odkrytych przez gracza rzeczy”), each with its count, and `gold` of its own.
+/**
+ * @param {Record<string, any>} order
+ * @returns {Record<string, any>[]}
+ */
+export const goodsOf = (order) => [order, ...(order.more ?? [])];
+
+// The sentences an order may carry, as it stands: the week's of several goods
+// those of the master who posts it, the day's those of its kind, any other
+// those of its first good (orderStories).
+/**
+ * @param {Record<string, any>} order
+ * @param {Content} content
+ * @returns {string[]}
+ */
+export function storiesFor(order, content) {
+  const { orders } = content.settlement;
+  if (order.daily) return orders.daily.stories[order.kind];
+  if (order.weekly && order.more) return orders.weekly.stories[order.brotherhood];
+  return orderStories(order.kind, order.key, content);
+}
+
 // The sentences an order may carry: its kind's, and for a Warsztat's item
 // also those of its slot (craftStories), so a sword is not wanted for
 // guards in rags (the author: "Strażnicy palisady chodzą bez uzbrojenia"
@@ -413,7 +475,7 @@ const dishHours = (dish, content) =>
 export function orderCeiling({ kind, key }, level, weekly, content) {
   const { orders } = content.settlement;
   const tuning = orders.counts[kind];
-  const most = (tuning.max + tuning.perTenLevels * Math.floor(level / 10)) * (weekly ? orders.weekly.count : 1);
+  const most = (tuning.max + tuning.perTenLevels * Math.floor(level / 10)) * (weekly ? (kind === 'material' ? orders.weekly.materials : orders.weekly.count) : 1);
   return Math.max(1, Math.round(most * goodShare({ kind, key }, content)));
 }
 
@@ -427,18 +489,48 @@ const REDRAWN = ['material', 'resource'];
 
 // The gold an order adds for the character's level (#404, the author,
 // 17.12.2026: „Nagrody ze zleceń z tablicy zleceń niech też trochę rosną
-// wraz z poziomem postaci”): levelReward of the gold of an hour of
-// exploring at that level (exploringHourGold), the week's order its
-// weekly.reward times. It is paid for the order, not for its pieces, so the
-// residents' prices, kept above the most anyone pays for a piece
-// (buyCeiling, market.js), stay as they were.
+// wraz z poziomem postaci”): the gold of as many hours of exploring at that
+// level (exploringHourGold) as the order pays for (`hours`, orderHours). It
+// is paid for the order, not for its pieces, so the residents' prices, kept
+// above the most anyone pays for a piece (buyCeiling, market.js), stay as
+// they were. From 26.12.2026 (3546, the author: „trzeba wymyślić dodatkowe
+// źródło zarobkowania dla ludzi”) an hour for an order of one good where it
+// had been six minutes, three for one of two goods, and forty for the week's
+// of three.
 /**
  * @param {number} level
+ * @param {number} hours
+ * @param {Content} content
+ */
+export const orderLevelGold = (level, hours, content) => Math.round(hours * exploringHourGold(level, content));
+
+// The hours of exploring an order pays for: the week's by how many of its
+// goods the character knew enough for, those of one good as before by
+// weekly.reward.
+/**
+ * @param {number} goods
  * @param {boolean} weekly
  * @param {Content} content
  */
-export const orderLevelGold = (level, weekly, content) =>
-  Math.round(content.settlement.orders.levelReward * exploringHourGold(level, content) * (weekly ? content.settlement.orders.weekly.reward : 1));
+export function orderHours(goods, weekly, content) {
+  const { orders } = content.settlement;
+  if (weekly) return goods > 1 ? (orders.weekly.hours * goods) / orders.weekly.goods : orders.levelReward * orders.weekly.reward;
+  return goods > 1 ? orders.pair.hours : orders.levelReward;
+}
+
+// An order hung before the pay rose (no `hours` on it, for six minutes of
+// exploring) pays as much more as an order of one good does now.
+const HOURS_BEFORE = 0.1;
+/**
+ * @param {Record<string, any>} order
+ * @param {Content} content
+ */
+function raised(order, content) {
+  if (order.hours || !order.levelGold) return order;
+  const share = content.settlement.orders.levelReward / HOURS_BEFORE;
+  const levelGold = Math.round(order.levelGold * share);
+  return { ...order, gold: order.gold - order.levelGold + levelGold, levelGold, hours: HOURS_BEFORE * share };
+}
 
 // An order drawn from `seed`: a brotherhood, each as likely as another, so
 // each one's reputation grows at the same pace; one of its kinds of goods;
@@ -447,79 +539,140 @@ export const orderLevelGold = (level, weekly, content) =>
 // level's reward besides, orderLevelGold) and the
 // reputation, a quality one from the brotherhood's quality standing on
 // (question 90 A), and one sentence of the one who orders (question 94 A).
-// `weekly` makes the week's big order. `avoid`, the order a die draws anew
-// (rerollOrder): never its good again, nor its finer materials of quality,
+// From 26.12.2026 on every third order (pair.chance) asks for two goods of the
+// brotherhood, of two kinds where it has them, for more gold and twice the
+// reputation, and the week's big one (`weekly`) for three of any kinds the
+// character knows, posted by any of the four brotherhoods, the merchants
+// too, who order nothing by themselves. `avoid`, the order a die draws anew
+// (rerollOrder): never its goods again, nor its finer materials of quality,
 // while the character can be asked for anything else.
 /**
- * @param {{ character: Character, reputation?: Record<string, number>, seed: string, weekly?: boolean, avoid?: { kind: string, key: string } | null, kinds?: string[] | null, extra?: boolean }} options
+ * @param {{ character: Character, reputation?: Record<string, number>, seed: string, weekly?: boolean, avoid?: Record<string, any> | null, kinds?: string[] | null, extra?: boolean }} options
  * @param {Content} content
  */
 export function drawOrder({ character, reputation = {}, seed, weekly = false, avoid = null, kinds = null, extra = false }, content) {
   const { orders } = content.settlement;
   const rng = createRng(seed);
   const all = orderGoods(character, content);
-  /** @param {{ kind: string, key: string }} good */
-  const avoided = (good) => avoid !== null && good.kind === avoid.kind && good.key === avoid.key;
-  const others = all.filter((good) => !avoided(good));
+  const old = avoid ? goodsOf(avoid) : [];
+  /** @typedef {{ kind: string, key: string }} Good */
+  const among = (/** @type {Good} */ good, /** @type {Record<string, any>[]} */ list) => list.some((one) => one.kind === good.kind && one.key === good.key);
+  const others = all.filter((good) => !among(good, old));
   const open = others.length > 0 ? others : all;
   // The kinds the player chose (`kinds`, the oak's Zlecenia po Twojemu),
   // while the character knows a good of one of them.
   const wished = kinds ? open.filter((good) => kinds.includes(good.kind)) : [];
   const goods = wished.length > 0 ? wished : open;
   if (goods.length === 0) return null;
-  const brotherhoods = content.settlement.brotherhoods.filter((/** @type {Record<string, any>} */ one) => goods.some((good) => one.goods.includes(good.kind)));
-  const brotherhood = rng.pick(brotherhoods);
-  const kind = rng.pick([...new Set(goods.filter((good) => brotherhood.goods.includes(good.kind)).map((good) => good.kind))]);
-  const good = rng.pick(goods.filter((one) => one.kind === kind));
-  const tuning = orders.counts[kind];
-  let count = rng.int(tuning.min, tuning.max) + tuning.perTenLevels * Math.floor(character.level / 10);
-  let key = good.key;
-  let quality = false;
-  if (kind === 'material' && reached(reputation[brotherhood.id] ?? 0, orders.quality.from, content) && rng.chance(orders.quality.chance)) {
-    const better = finer(key, content);
-    if (better !== key && !avoided({ kind, key: better })) {
-      key = better;
-      quality = true;
-    }
+  const big = weekly && new Set(goods.map((good) => good.kind)).size > 1;
+  const ofBrotherhood = (/** @type {Record<string, any>} */ one) => (one.goods.length === 0 && big ? goods : goods.filter((good) => one.goods.includes(good.kind)));
+  const brotherhood = rng.pick(content.settlement.brotherhoods.filter((/** @type {Record<string, any>} */ one) => ofBrotherhood(one).length > 0));
+  const own = ofBrotherhood(brotherhood);
+  const pick = (/** @type {Good[]} */ list) => {
+    const kind = rng.pick([...new Set(list.map((good) => good.kind))]);
+    return rng.pick(list.filter((good) => good.kind === kind));
+  };
+  const chosen = [pick(own)];
+  const many = weekly ? orders.weekly.goods : rng.chance(orders.pair.chance) ? 2 : 1;
+  while (chosen.length < many) {
+    const left = (weekly ? goods : own).filter((good) => !among(good, chosen));
+    const fresh = left.filter((good) => !chosen.some((one) => one.kind === good.kind));
+    if (left.length === 0) break;
+    chosen.push(pick(fresh.length > 0 ? fresh : left));
   }
-  if (weekly) count *= orders.weekly.count;
-  count = Math.max(1, Math.round(count * goodShare({ kind, key }, content)));
-  // A material pays the same for a piece in every order, the week's and a
-  // quality one too (the author, 4.11.2026: "Bez sensu ze zlecenia w osadzie
-  // czasem chca tylko 30 kamienia, a jednoczesnie 8 czy 17 różnych
-  // materialow z niskim wynagrodzeniem" and "a jednocześnie istnieje
-  // Garbarnia więc trzeba z tym uważać"): the Garbarnia and Gościwit sell
-  // above the most anyone pays (buyCeiling), so a piece paid more in one
-  // order would raise their prices. A quality order gives more reputation.
-  const rate = weekly && kind !== 'material' ? orders.weekly.reward / orders.weekly.count : 1;
-  const levelGold = orderLevelGold(character.level, weekly, content);
-  const gold = Math.max(1, Math.round(count * goodPrice({ kind, key }, content, character.level) * orders.pay[kind] * rate)) + levelGold;
+  const several = chosen.length > 1;
+  const standing = reputation[brotherhood.id] ?? 0;
+  let quality = false;
+  const asked = chosen.map(({ kind, key: first }, index) => {
+    const tuning = orders.counts[kind];
+    let count = rng.int(tuning.min, tuning.max) + tuning.perTenLevels * Math.floor(character.level / 10);
+    let key = first;
+    if (index === 0 && kind === 'material' && reached(standing, orders.quality.from, content) && rng.chance(orders.quality.chance)) {
+      const better = finer(key, content);
+      if (better !== key && !among({ kind, key: better }, [...old, ...chosen])) {
+        key = better;
+        quality = true;
+      }
+    }
+    // Three times an ordinary order of each of the week's goods, twice of what
+    // is made in the Warsztat or by the jeweler, and more of materials, of
+    // which an ordinary one asks for a few (the author, 25.12.2026, of the
+    // week's order: „powinny być jednak większe trochę”).
+    if (weekly) count *= kind === 'material' ? orders.weekly.materials : !several ? orders.weekly.count : kind === 'craft' || kind === 'jewel' ? orders.weekly.made : orders.weekly.each;
+    count = Math.max(1, Math.round(count * goodShare({ kind, key }, content)));
+    // A material pays the same for a piece in every order, the week's and a
+    // quality one too (the author, 4.11.2026: "Bez sensu ze zlecenia w osadzie
+    // czasem chca tylko 30 kamienia, a jednoczesnie 8 czy 17 różnych
+    // materialow z niskim wynagrodzeniem" and "a jednocześnie istnieje
+    // Garbarnia więc trzeba z tym uważać"): the Garbarnia and Gościwit sell
+    // above the most anyone pays (buyCeiling), so a piece paid more in one
+    // order would raise their prices. A quality order gives more reputation.
+    const rate = weekly && kind !== 'material' ? orders.weekly.reward / orders.weekly.count : 1;
+    return {
+      kind,
+      key,
+      count,
+      gold: Math.max(1, Math.round(count * goodPrice({ kind, key }, content, character.level) * orders.pay[kind] * rate)),
+      // The rules an order of materials or resources was drawn by, so one
+      // drawn before is drawn anew (ORDER_RULES).
+      ...(REDRAWN.includes(kind) && { rules: ORDER_RULES }),
+      // The level a Warsztat's order pays for its items at, the character's,
+      // so only items from it up count (3.12.2026: an item may be made at a
+      // lower level, for less; craftLevels in workshop.js).
+      ...((kind === 'craft' || kind === 'jewel') && { level: character.level }),
+    };
+  });
+  const [own1, ...more] = asked;
+  const hours = orderHours(chosen.length, weekly, content);
+  const levelGold = orderLevelGold(character.level, hours, content);
   // From the special standing a brotherhood's order may be special
   // (question 82): more reputation and Punkty Systemu for the same goods
   // and gold, so it never pays for buying them.
-  const special = !weekly && !extra && reached(reputation[brotherhood.id] ?? 0, orders.special.from, content) && rng.chance(orders.special.chance);
-  return {
-    kind,
-    key,
+  const special = !weekly && !extra && reached(standing, orders.special.from, content) && rng.chance(orders.special.chance);
+  const order = {
+    ...own1,
+    ...(more.length > 0 && { more }),
     brotherhood: brotherhood.id,
-    count,
-    gold,
+    gold: asked.reduce((sum, good) => sum + good.gold, 0) + levelGold,
     // The level's reward within the gold (#404), kept apart so the
     // scrapper's floor (orderGold) never swallows it.
     levelGold,
-    reputation: (weekly ? orders.weekly.reputation : orders.reputation * (special ? orders.special.reputation : 1)) * (quality ? orders.quality.reputation : 1),
-    story: rng.pick(orderStories(kind, good.key, content)),
-    // The rules an order of materials or resources was drawn by, so one
-    // drawn before is drawn anew (ORDER_RULES).
-    ...(REDRAWN.includes(kind) && { rules: ORDER_RULES }),
-    // The level a Warsztat's order pays for its items at, the character's,
-    // so only items from it up count (3.12.2026: an item may be made at a
-    // lower level, for less; craftLevels in workshop.js).
-    ...((kind === 'craft' || kind === 'jewel') && { level: character.level }),
+    hours,
+    reputation: (weekly ? orders.weekly.reputation : orders.reputation * (special ? orders.special.reputation : 1) * (several ? orders.pair.reputation : 1)) * (quality ? orders.quality.reputation : 1),
     ...(weekly && { weekly: true }),
     ...(special && { special: true }),
     ...(extra && { extra: true }),
   };
+  return { ...order, story: rng.pick(storiesFor(order, content)) };
+}
+
+// The order of the day (3546, the author, 25.12.2026: „trzeba wymyślić
+// dodatkowe źródło zarobkowania dla ludzi, ale nieskomplikowane”): once a
+// day the sołtys buys a pile of what everybody has too much of, common
+// materials, offcuts, straps or what the camp is built of, for the gold of
+// daily.hours of exploring at the character's level. It asks for something
+// the character holds enough of already (`stocks`, settlementGoods on the
+// server), whichever the day's draw falls on, and with nothing enough for
+// what it is nearest to having. It pays for no Punkty Systemu.
+/**
+ * @param {{ character: Character, stocks?: Record<string, any> | null, seed: string }} options
+ * @param {Content} content
+ */
+export function drawDaily({ character, stocks = null, seed }, content) {
+  const { daily, reputation } = content.settlement.orders;
+  const rng = createRng(seed);
+  /** @type {{ kind: string, key: string, count: number }[]} */
+  const asked = daily.goods.map((/** @type {Record<string, any>} */ good) => ({
+    kind: good.kind,
+    key: good.rarity ? anyMaterialKey(good.rarity) : good.key,
+    count: Math.max(1, Math.round(good.base + good.perLevel * character.level)),
+  }));
+  const share = (/** @type {{ kind: string, key: string, count: number }} */ good) => (stocks ? goodStock(good, stocks, content) / good.count : 1);
+  const enough = asked.filter((good) => share(good) >= 1);
+  const good = enough.length > 0 ? rng.pick(enough) : asked.reduce((best, one) => (share(one) > share(best) ? one : best));
+  const gold = orderLevelGold(character.level, daily.hours, content);
+  const order = { ...good, brotherhood: /** @type {Record<string, any>} */ (brotherhoodOf(good.kind, content)).id, gold, levelGold: gold, hours: daily.hours, reputation, daily: true };
+  return { ...order, story: rng.pick(storiesFor(order, content)) };
 }
 
 // What the privileges of the brotherhoods' oak (Teren Bractw, 3369) change
@@ -536,14 +689,19 @@ const SMALLER = ['herb', 'crop', 'potion'];
  * @param {Record<string, any>} order
  * @param {BoardOak} oak
  */
-const lighter = (order, { smaller = 0 }) => (smaller > 0 && !order.full && SMALLER.includes(order.kind) ? { ...order, count: Math.ceil(order.count * smaller), full: order.count } : order);
+function lighter(order, { smaller = 0 }) {
+  if (smaller === 0) return order;
+  const light = (/** @type {Record<string, any>} */ good) => (!good.full && SMALLER.includes(good.kind) ? { ...good, count: Math.ceil(good.count * smaller), full: good.count } : good);
+  return { ...light(order), ...(order.more && { more: order.more.map(light) }) };
+}
 
 // An empty board: every slot waiting for its first order now.
-export const emptyBoard = () => ({ slots: [], weekly: null, delivered: 0, turn: 0 });
+export const emptyBoard = () => ({ slots: [], weekly: null, daily: null, delivered: 0, turn: 0 });
 
 // How many orders the board can still give before `end`, each handed in the
 // moment it comes: a slot's order now, or the one it waits for, then one
-// every refillMinutes; and the week's big order while not delivered (an
+// every refillMinutes; the week's big order while not delivered, and the
+// day's, today's while not delivered and one for each day begun after (an
 // order's term only puts a new one in its place). The narrator's quests ask
 // for no more orders than that (questOptions in quests.js).
 /**
@@ -570,14 +728,17 @@ export function ordersBefore(stored, end, now, content, oak = {}) {
     const week = board[field]?.period === key ? board[field] : null;
     if (!week || (!week.done && week.order)) count += 1;
   }
+  const today = questPeriod('daily', now, content);
+  if (!(board.daily?.period === today.key && board.daily.done)) count += 1;
+  if (end > today.endsAt) count += Math.ceil((end - today.endsAt) / 86400000);
   return count;
 }
 
 // How many orders wait on the board at `now`: a slot's order, or the one
 // whose moment has come (settleBoard puts it there at the next look). A
-// day's quest asks only for orders waiting already, not for those that
-// come later in the day or the week's big order (questOptions in
-// quests.js).
+// day's quest asks only for orders waiting already, the day's own among
+// them, not for those that come later in the day or the week's big order
+// (questOptions in quests.js).
 /**
  * @param {Record<string, any> | null | undefined} stored
  * @param {number} now
@@ -593,6 +754,7 @@ export function ordersReady(stored, now, content, oak = {}) {
     const slot = board.slots[index] ?? { readyAt: now };
     if (slot.order || (slot.readyAt ?? now) <= now) count += 1;
   }
+  if (!(board.daily?.period === questPeriod('daily', now, content).key && board.daily.done)) count += 1;
   return count;
 }
 
@@ -600,15 +762,16 @@ export function ordersReady(stored, now, content, oak = {}) {
 // has come, and an order left for expireDays after it came goes, with a
 // new one in its place at once (question 93: "B, ale terminy tygodniowe").
 // The week's big order is this week's (drawn when the week comes, kept
-// until delivered, then none until the next week). `seed` is the
-// character's.
+// until delivered, then none until the next week), and the day's the
+// narrator's day's in the same way (drawDaily; `stocks`, what the character
+// holds, as goodStock reads it). `seed` is the character's.
 /**
  * @param {Record<string, any> | null | undefined} stored
- * @param {{ character: Character, reputation: Record<string, number>, seed: string, oak?: BoardOak }} options1
+ * @param {{ character: Character, reputation: Record<string, number>, seed: string, oak?: BoardOak, stocks?: Record<string, any> | null }} options1
  * @param {number} now
  * @param {Content} content
  */
-export function settleBoard(stored, { character, reputation, seed, oak = {} }, now, content) {
+export function settleBoard(stored, { character, reputation, seed, oak = {}, stocks = null }, now, content) {
   const { orders } = content.settlement;
   /** @type {Record<string, any>} */
   const board = { ...emptyBoard(), ...stored };
@@ -652,14 +815,22 @@ export function settleBoard(stored, { character, reputation, seed, oak = {} }, n
       laterPeriod(week?.period, key) || (week?.period === key && (week.done || !week.order || !outdated(week.order, character, content)))
         ? /** @type {Record<string, any>} */ (week)
         : { period: key, order: drawOrder({ character, reputation, weekly: true, kinds, ...draw, seed: draw.seed }, content), done: false };
-    return kept.order ? { ...kept, order: lighter(freshStory(kept.order, content), oak) } : kept;
+    return kept.order ? { ...kept, order: lighter(raised(freshStory(kept.order, content), content), oak) } : kept;
   };
+  const today = questPeriod('daily', now, content).key;
+  const daily =
+    laterPeriod(board.daily?.period, today) || board.daily?.period === today
+      ? board.daily.order
+        ? { ...board.daily, order: freshStory(board.daily.order, content) }
+        : board.daily
+      : { period: today, order: drawDaily({ character, stocks, seed: `${seed}:daily:${today}` }, content), done: false };
   const weekly = weekOf(board.weekly, { seed: `${seed}:weekly:${key}` });
   const { weeklyMore: _, ...rest } = board;
   return {
     ...rest,
-    slots: settled.map((slot) => (slot.order ? { ...slot, order: lighter(freshStory(slot.order, content), oak) } : slot)),
+    slots: settled.map((slot) => (slot.order ? { ...slot, order: lighter(raised(freshStory(slot.order, content), content), oak) } : slot)),
     weekly,
+    daily,
     // A second of the week, for another good than the first (the oak's
     // Drugie zlecenie tygodnia).
     ...((oak.weeklyMore ?? 0) > 0 && { weeklyMore: weekOf(board.weeklyMore ?? null, { seed: `${seed}:weekly-more:${key}`, extra: true, avoid: weekly.order }) }),
@@ -677,7 +848,12 @@ export function settleBoard(stored, { character, reputation, seed, oak = {} }, n
  * @param {Content} content
  */
 const outdated = (order, character, content) =>
-  (order.kind === 'material' && !isAnyMaterial(order)) || (REDRAWN.includes(order.kind) && (order.rules ?? 0) < ORDER_RULES) || order.count > orderCeiling(order, character.level, order.weekly === true, content);
+  goodsOf(order).some(
+    (good) =>
+      (good.kind === 'material' && !isAnyMaterial(good)) ||
+      (REDRAWN.includes(good.kind) && (good.rules ?? 0) < ORDER_RULES) ||
+      good.count > orderCeiling(good, character.level, order.weekly === true, content),
+  );
 
 // An order hung before its sentence was rewritten takes the new sentence
 // closest to the old one (the most words alike from the start), so the
@@ -687,7 +863,7 @@ const outdated = (order, character, content) =>
  * @param {Content} content
  */
 function freshStory(order, content) {
-  const stories = orderStories(order.kind, order.key, content);
+  const stories = storiesFor(order, content);
   if (!order.story || stories.includes(order.story)) return order;
   const words = order.story.split(' ');
   const alike = (/** @type {string} */ story) => {
@@ -789,16 +965,37 @@ export function craftedFor(items, baseId, count, content, least = 0, mark = 'cra
 export const WEEKLY = { weekly: 'weekly', 'weekly-more': 'weeklyMore' };
 /** @param {unknown} orderId */
 export const isWeekly = (orderId) => typeof orderId === 'string' && Object.hasOwn(WEEKLY, orderId);
+// The id of the day's order.
+export const DAILY = 'daily';
+// The board's field of an order that hangs apart from the slots, by its id:
+// the day's or the week's; null for a slot's.
+/**
+ * @param {unknown} orderId
+ * @returns {string | null}
+ */
+export const periodOrder = (orderId) => (orderId === DAILY ? 'daily' : isWeekly(orderId) ? WEEKLY[/** @type {string} */ (orderId)] : null);
 /** @param {BoardOak} oak */
 const weeklies = (oak) => ((oak.weeklyMore ?? 0) > 0 ? ['weekly', 'weeklyMore'] : ['weekly']);
 
-// The order of a slot, or the week's, by its id (WEEKLY for the week's).
+// The order of a slot, the day's or the week's, by its id (periodOrder).
 /**
  * @param {Record<string, any>} board
  * @param {string} orderId
+ * @returns {Record<string, any> | null}
  */
-export const findOrder = (board, orderId) =>
-  isWeekly(orderId) ? (board[WEEKLY[orderId]] && !board[WEEKLY[orderId]].done ? board[WEEKLY[orderId]].order : null) : board.slots.find((/** @type {Record<string, any>} */ slot) => slot.order?.id === orderId)?.order ?? null;
+export function findOrder(board, orderId) {
+  const field = periodOrder(orderId);
+  if (field) return board[field] && !board[field].done ? board[field].order : null;
+  return board.slots.find((/** @type {Record<string, any>} */ slot) => slot.order?.id === orderId)?.order ?? null;
+}
+
+// Whether the character holds all an order asks for.
+/**
+ * @param {Record<string, any>} order
+ * @param {Record<string, any>} stocks
+ * @param {Content} content
+ */
+export const orderStocked = (order, stocks, content) => goodsOf(order).every((good) => goodStock(good, stocks, content) >= good.count);
 
 // Why an order cannot be delivered now, or null.
 /**
@@ -810,25 +1007,57 @@ export const findOrder = (board, orderId) =>
 export function deliverBlock(board, orderId, stocks, content) {
   const order = findOrder(board, orderId);
   if (!order) return { code: 'no_order', message: 'Tego zlecenia nie ma już na tablicy.' };
-  if (goodStock(order, stocks, content) < order.count) return { code: 'not_enough', message: 'Brakuje Ci jeszcze tego, o co proszą.' };
+  if (!orderStocked(order, stocks, content)) return { code: 'not_enough', message: 'Brakuje Ci jeszcze tego, o co proszą.' };
   return null;
 }
 
+// What an order is worth to the one who asks, by its size alone: an ordinary
+// one, one of two goods, the week's. A special order and one of quality say
+// more on the order itself (`reputation`).
+/**
+ * @param {Record<string, any>} order
+ * @param {Content} content
+ * @returns {number}
+ */
+export function plainWorth(order, content) {
+  const { orders } = content.settlement;
+  return order.weekly ? orders.weekly.reputation : orders.reputation * ((order.more ?? []).length > 0 ? orders.pair.reputation : 1);
+}
+
+// The gold a special order or one of quality pays besides (question 82 and
+// 90 A): since 0.8.85 its level's gold once more, where it had been twice the
+// reputation. Known by what the order says it is worth, so one hung before
+// pays it too. The week's order, which already pays for forty hours of
+// exploring, and the day's pay nothing more.
+/**
+ * @param {Record<string, any>} order
+ * @param {Content} content
+ * @returns {number}
+ */
+export const fineGold = (order, content) => (!order.weekly && !order.daily && order.reputation > plainWorth(order, content) ? (order.levelGold ?? 0) : 0);
+
+// The kinds of goods the scrapper buys.
+const SCRAPPED = ['herb', 'potion', 'material', 'fish', 'crop', 'dish', 'mineral'];
+
 // What an order pays now: its own gold, and for herbs, potions and
 // materials at least overScrap times what the scrapper pays the character
-// for them, with the camp's Skup bonus (`sellBonus`, question 236 A).
+// for them, with the camp's Skup bonus (`sellBonus`, question 236 A), good
+// by good. The day's order pays its own gold, whatever it asks for.
 /**
  * @param {Record<string, any>} order
  * @param {number} sellBonus
  * @param {Content} content
  */
 export function orderGold(order, sellBonus, content) {
-  if (!['herb', 'potion', 'material', 'fish', 'crop', 'dish', 'mineral'].includes(order.kind)) return order.gold;
-  const scrap = goodPrice(order, content) * (1 + sellBonus) * (order.full ?? order.count);
+  if (order.daily) return order.gold;
   // The level's reward (#404) on top of whichever is more; an order drawn
   // before it has none.
   const levelGold = order.levelGold ?? 0;
-  return Math.max(order.gold - levelGold, Math.ceil(scrap * content.settlement.orders.overScrap)) + levelGold;
+  const more = order.more ?? [];
+  const paid = (/** @type {Record<string, any>} */ good, /** @type {number} */ gold) =>
+    SCRAPPED.includes(good.kind) ? Math.max(gold, Math.ceil(goodPrice(/** @type {any} */ (good), content) * (1 + sellBonus) * (good.full ?? good.count) * content.settlement.orders.overScrap)) : gold;
+  const own = order.gold - levelGold - more.reduce((/** @type {number} */ sum, /** @type {Record<string, any>} */ good) => sum + good.gold, 0);
+  return paid(order, own) + more.reduce((/** @type {number} */ sum, /** @type {Record<string, any>} */ good) => sum + paid(good, good.gold), 0) + levelGold;
 }
 
 // The Punkty Systemu an order pays whenever it is delivered, for its
@@ -843,8 +1072,8 @@ export function orderGold(order, sellBonus, content) {
  */
 export function orderSystemPoints(order, weekly, content) {
   const { orders } = content.settlement;
-  // None of the oak's extra ones.
-  if (order.extra) return 0;
+  // None of the oak's extra ones, nor the day's.
+  if (order.extra || order.daily) return 0;
   return weekly ? orders.systemPoints.weekly : order.special ? orders.special.systemPoints : 0;
 }
 
@@ -865,20 +1094,21 @@ export function orderSystemPoints(order, weekly, content) {
  */
 export function deliverOrder(board, orderId, now, content, sellBonus = 0, week = null) {
   const { orders } = content.settlement;
-  const order = findOrder(board, orderId);
+  const order = /** @type {Record<string, any>} */ (findOrder(board, orderId));
   const weekly = isWeekly(orderId);
-  // The oak's extra orders count for no Punkty Systemu either.
-  const counts = !weekly && !order.extra;
+  const field = periodOrder(orderId);
+  // The oak's extra orders and the day's count for no Punkty Systemu either.
+  const counts = !field && !order.extra;
   const delivered = board.delivered + (counts ? 1 : 0);
   const systemPoints = orderSystemPoints(order, weekly, content) + (counts && delivered % orders.systemPoints.every === 0 ? orders.systemPoints.points : 0);
   return {
     board: {
       ...board,
       delivered,
-      slots: weekly ? board.slots : board.slots.map((/** @type {Record<string, any>} */ slot) => (slot.order?.id === orderId ? { readyAt: now + orders.refillMinutes * 60000 } : slot)),
-      ...(weekly && { [WEEKLY[orderId]]: { ...board[WEEKLY[orderId]], done: true } }),
+      slots: field ? board.slots : board.slots.map((/** @type {Record<string, any>} */ slot) => (slot.order?.id === orderId ? { readyAt: now + orders.refillMinutes * 60000 } : slot)),
+      ...(field && { [field]: { ...board[field], done: true } }),
     },
-    take: { kind: order.kind, key: order.key, count: order.count, ...(order.level && { level: order.level }) },
+    take: goodsOf(order).map(({ kind, key, count, level }) => ({ kind, key, count, ...(level && { level }) })),
     gold: orderGold(order, sellBonus, content),
     reputation: weekGains({ [order.brotherhood]: order.reputation }, week, 'reputation', `order:${order.id}:${now}`),
     relation: { [orders.resident]: orders.relationGain },
@@ -926,7 +1156,7 @@ export function orderRerolls(board, now, content) {
 export function rerollOrder(board, orderId, { character, reputation, seed, oak = {} }, now, content) {
   const { orders } = content.settlement;
   const rerolls = orderRerolls(board, now, content);
-  const old = isWeekly(orderId) ? null : board.slots.find((/** @type {Record<string, any>} */ slot) => slot.order && slot.order.id === orderId)?.order;
+  const old = periodOrder(orderId) ? null : board.slots.find((/** @type {Record<string, any>} */ slot) => slot.order && slot.order.id === orderId)?.order;
   if (!old || rerolls.left === 0) return null;
   const turn = (board.turn ?? 0) + 1;
   const order = drawOrder({ character, reputation, seed: `${seed}:order:${turn}`, avoid: old, kinds: oak.kinds, extra: old.extra === true }, content);
@@ -948,7 +1178,7 @@ export function rerollOrder(board, orderId, { character, reputation, seed, oak =
  * @param {Content} content
  */
 export function rejectOrder(board, orderId, now, content) {
-  if (isWeekly(orderId) || !findOrder(board, orderId)) return null;
+  if (periodOrder(orderId) || !findOrder(board, orderId)) return null;
   const readyAt = now + content.settlement.orders.refillMinutes * 60000;
   return { ...board, slots: board.slots.map((/** @type {Record<string, any>} */ slot) => (slot.order?.id === orderId ? { readyAt } : slot)) };
 }

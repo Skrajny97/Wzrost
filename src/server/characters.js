@@ -79,7 +79,7 @@ import {
   spreadBefore,
   statSentence,
   gainedTimePoints,
-  goodStock,
+  orderStocked,
   standingRewardsDue,
   ownDiscoveries,
   canonicalCounts,
@@ -181,7 +181,7 @@ import { chatRole } from './chat.js';
 import { isAuthor } from './author.js';
 import { relationTo } from './community.js';
 import { content, contentIn } from './content.js';
-import { giftsLeft, giftsWaiting, osadaOf, perksBy } from './fresh-start.js';
+import { giftsLeft, giftsWaiting, osadaOf, perksBy, pointsWith } from './fresh-start.js';
 import { achievementsWaiting, featGains, titleText } from './achievements.js';
 import { favoriteIds } from './favorites.js';
 import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, statsByHandOn, weeksOn } from './features.js';
@@ -210,7 +210,7 @@ import { companionsKey, woundedWaiting } from './hunts.js';
 import { cultivationBusy, cultivationPlace, cultivationView } from './cultivation.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
 import { partyOf, partyRemoval } from './parties.js';
-import { boardOak, leafOf, oakNotes, oakView } from './oak.js';
+import { acornWaits, boardOak, leafOf, oakNotes, oakView, osadaLeaves, osadaOakOn } from './oak.js';
 import { anvilDiscountOf, sellBonusAt, sellTermsWith } from './perks.js';
 import { bagHerbs, bagMinerals, bagPantry, bagPotions, mealView, professionsView } from './professions-view.js';
 import { scrollById, scrollsOf } from './scroll-goods.js';
@@ -464,7 +464,8 @@ async function playerOf(db, [found, items, activities, avatarActivities, avatar2
   // So do the standings its gifts from the Bractwa are for (fresh-start.js).
   if (parcels.results[0]?.standing_gifts) row.standing_gifts = parcels.results[0].standing_gifts;
   // The privileges taken under the brotherhoods' oak go with the row too (oak.js).
-  if (glade?.results[0]?.leaves) row.leaves = JSON.parse(glade.results[0].leaves);
+  if (osadaOakOn()) row.leaves = osadaLeaves(row);
+  else if (glade?.results[0]?.leaves) row.leaves = JSON.parse(glade.results[0].leaves);
   // Its guild's Siedziba, or where the Gildia is a board its Laboratorium
   // (guild-lab.js), from the same donations.
   const guild = guildPerks(JSON.parse(parcels.results[0]?.guild_seat ?? '{}'));
@@ -1163,6 +1164,10 @@ export function settlementGoods(row, items, now) {
 // it knows, with the creatures it met and the patterns it learned.
 export const knowingCharacter = (row) => ({ ...engineCharacter(row), met: JSON.parse(row.met ?? '[]'), patterns: JSON.parse(row.patterns ?? '[]') });
 
+// What the day's order may ask for, as much as the character holds of it
+// (drawDaily: it asks for what there is plenty of).
+const plentyOf = (row) => Object.fromEntries(['materials', 'parts', 'resources'].map((column) => [column, JSON.parse(row[column] ?? '{}')]));
+
 // The Osada's board at `now` for the character as it is: the stored one
 // (settlement.js) with the orders whose time has come. Settled in Polish
 // whatever the request's language: an order keeps the sentence of the one
@@ -1171,7 +1176,7 @@ export const knowingCharacter = (row) => ({ ...engineCharacter(row), met: JSON.p
 // rewrite every sentence at each change of the language. The page gets it
 // in its own language (orderView in settlement.js).
 export function settlementBoard(row, stored, now) {
-  return settleBoard(stored.board, { character: knowingCharacter(row), reputation: perksBy(stored), seed: `${row.id}:settlement`, oak: boardOak(row) }, now, contentIn('pl'));
+  return settleBoard(stored.board, { character: knowingCharacter(row), reputation: perksBy(stored), seed: `${row.id}:settlement`, oak: boardOak(row), stocks: plentyOf(row) }, now, contentIn('pl'));
 }
 
 // The board with one order drawn anew by its die (rerollOrder in the
@@ -1183,7 +1188,7 @@ export function settlementReroll(row, stored, board, orderId, now) {
 
 // Whether an order on the board, the week's included, can be delivered
 // now, something waits at the Targowisko, a brotherhood's reward for a
-// new standing (593 A and B), a master's chapter (#366) or a wanted
+// new standing (593 A and B), an acorn of the oak to spend, or a wanted
 // poster's bounty waits: the dot on the Osada tab. The bag stays
 // at hand while the character is away, so every order counts then too.
 // With the Bractwa module the brotherhoods' rewards wait on the Teren Bractw,
@@ -1196,11 +1201,11 @@ function settlementWaiting(row, items, now, parcels = 0) {
   if (stored.wanted?.taken?.beaten) return true;
   // An item of the Pustelnik's Komora Czasu with its time up (#548).
   if (chamberReady(stored.chamber, now)) return true;
-  if (!brotherhoodsOn() && (standingWaiting(row) || giftsLeft(row))) return true;
-  const board = settlementBoard(row, { board: stored.board ?? null, reputation: stored.reputation ?? {}, before: stored.before }, now);
+  if (!brotherhoodsOn() && (standingWaiting(row) || giftsLeft(row) || acornWaits(row, stored))) return true;
+  const board = settlementBoard(row, stored, now);
   const goods = settlementGoods(row, items, now);
-  const weekly = [board.weekly, board.weeklyMore].map((week) => (week && !week.done ? week.order : null));
-  return [...board.slots.map((slot) => slot.order), ...weekly].some((order) => order && goodStock(order, goods, content()) >= order.count);
+  const apart = [board.daily, board.weekly, board.weeklyMore].map((period) => (period && !period.done ? period.order : null));
+  return [...board.slots.map((slot) => slot.order), ...apart].some((order) => order && orderStocked(order, goods, content()));
 }
 
 // Today's rumor of an elite or a champion: the one the Karczma or the
@@ -1224,13 +1229,14 @@ function eliteMark(row, now) {
   return rumor && !rumor.used ? rumor.areaId : null;
 }
 
-// Whether a brotherhood's reward for a new standing (593 A and B) waits in
-// the „Akceptacja Bractw”: part of the Osada tab's dot, or of the Teren
+// Whether a brotherhood's reward for a new standing (593 A and B) waits with
+// the resident who speaks for it: part of the Osada tab's dot, or of the Teren
 // Bractw's with the Bractwa module.
 function standingWaiting(row) {
   const stored = osadaOf(row);
   const rewarded = stored.rewarded ?? {};
-  return content().settlement.brotherhoods.some((one) => standingRewardsDue(one.id, stored.reputation?.[one.id] ?? 0, rewarded[one.id] ?? 0, content()));
+  const points = pointsWith(stored);
+  return content().settlement.brotherhoods.some((one) => standingRewardsDue(one.id, points[one.id] ?? 0, rewarded[one.id] ?? 0, content()));
 }
 
 // Whether something waits on the brotherhoods' glade (the Bractwa module,

@@ -6,6 +6,9 @@
     "board": {
       "name": "Order Board"
     },
+    "oak": {
+      "name": "Brotherhood Oak"
+    },
     "enchanter": {
       "name": "Enchantress's Workshop"
     },
@@ -148,7 +151,7 @@
     "smith": {
       "name": "Żelisław",
       "title": "smith",
-      "story": "He forges from dawn to dusk and rarely puts down his hammer. He sells Ward Scrolls and Steady Scrolls for the Anvil and reforges items one rarity higher: the better he knows someone, the rarer the items he forges for them. He belongs to the Brotherhood of Smiths, so anyone in good standing with the Brotherhood pays him less.",
+      "story": "He forges from dawn to dusk and rarely puts down his hammer. He sells Ward Scrolls and Steady Scrolls for the Anvil and reforges items one rarity higher: the better he knows someone, the rarer the items he forges for them and the less he charges. He belongs to the Brotherhood of Smiths.",
       "brief": "Sells scrolls for the Anvil and reforges items to a higher rarity.",
       "greetings": [
         "What are you after? Speak quickly, the iron's cooling.",
@@ -218,6 +221,14 @@
       "name": "Friend"
     }
   },
+  "oak": {
+    "instead": {
+      "sure-trophy": {
+        "name": "Big game",
+        "text": "You meet elites and champions a quarter more often."
+      }
+    }
+  },
   "residentRelation": {
     "points": "{points} / {next}",
     "pointsTop": "{points} pts",
@@ -229,31 +240,58 @@
       "choices": "{count|new affix|new affixes|new affixes} to choose from",
       "ascension": "Stars",
       "forge": "reforging up to the “{rarity}” rarity",
-      "potions": "{count|potion|potions|potions} of hers as a gift",
-      "herbs": "{count|herb|herbs|herbs} for sale",
-      "materials": "materials for sale up to the “{rarity}” rarity",
       "legendary": "legendary materials for sale (up to {count|piece|pieces|pieces} a day)",
+      "materials": "materials for sale up to the “{rarity}” rarity",
+      "potions": "{count|potion|potions|potions} of hers as a gift",
+      "potionFights": "timed potions last {count|fight|fights|fights} longer",
+      "offers": "{count|offer|offers|offers} at once on the Marketplace",
+      "wandererItems": "the travelling merchant lays out {count|item|items|items}",
+      "anvilDiscount": "Anvil {percent}% cheaper",
+      "herbYield": "Herbalism gathers {percent}% more herbs",
+      "materialDrops": "{percent}% more materials from creatures",
+      "rareOdds": "elites and champions {percent}% more often",
+      "brewFaster": "Alchemy brews in {percent}% less time",
+      "forgeDiscount": "Forge {percent}% cheaper",
       "discount": "goods {percent}% cheaper",
+      "marketFee": "Marketplace fee {percent}%",
+      "premium": "pays {percent}% more than the scrap dealer",
+      "herbs": "{count|herb|herbs|herbs} for sale",
+      "workshopLuck": "Workshop: +{percent} pp chance of an item one rarity higher",
+      "workshopFaster": "Workshop takes {percent}% less time",
+      "mineralYield": "Mining gives {percent}% more stones and ores",
+      "jewelsFaster": "Jewelcrafting takes {percent}% less time",
+      "cropYield": "Farming gives {percent}% more crops",
+      "fishYield": "Fishing gives {percent}% more fish",
+      "cookFaster": "Cooking takes {percent}% less time",
       "slower": "prices rise with level {percent}% more slowly",
       "slowerMaterials": "material and herb prices rise with level {percent}% more slowly",
-      "premium": "pays {percent}% more than the scrap dealer",
+      "auctionHours": "auctions up to {count|hour|hours|hours}",
+      "quality": "quality orders for materials: more gold",
+      "special": "special orders: a System Point and more gold",
       "hire": "hiring {percent}% cheaper",
       "mount": "your mount shortens explorations by an extra {percent}%",
       "present": "a gift every week"
+    },
+    "grows": {
+      "headman": "Your relationship with him grows with delivered orders, wanted posters and gifts.",
+      "enchantress": "Your relationship with her grows with enchantments, stars and gifts.",
+      "hermit": "Your relationship with him grows with his services and your gifts.",
+      "groom": "Your relationship with him grows with the mounts you buy from him and gifts.",
+      "innkeeper": "Your relationship with him grows with mugs at the Tavern and gifts.",
+      "herbalist": "Your relationship with her grows with trade and gifts.",
+      "tanner": "Your relationship with him grows with trade and gifts.",
+      "merchant": "Your relationship with him grows with trade on the Marketplace and gifts.",
+      "smith": "Your relationship with him grows with purchases, reforging and gifts.",
+      "gamehost": "Your relationship with him grows with card packs and gifts."
     }
   },
   "brotherhoodsPanel": {
     "title": "Brotherhood standings",
-    "points": "{points} pts",
-    "toNext": "{toNext} pts to {next}",
-    "top": "Highest standing",
     "now": "Now:",
     "next": "At {next}:",
-    "none": "Orders from the Board and trade raise your reputation.",
-    "how": "Reputation with a Brotherhood comes from orders on the Order Board and from trade with its residents. A higher standing gives more.",
     "perks": {
-      "special": "Special orders: a System Point and twice the reputation",
-      "quality": "Quality orders for materials: twice the reputation",
+      "special": "Special orders: a System Point and more gold",
+      "quality": "Quality orders for materials: more gold",
       "market": "{offers} offers at once on the Marketplace",
       "forge": "Forge {discount}% cheaper",
       "herbYield": "Herbalism gathers {value}% more herbs",
@@ -277,12 +315,22 @@
     "reward": "Reward for reaching {standings}:",
     "rewards": "Reward for reaching {standings}:",
     "claim": "Claim",
-    "claimed": "Claimed from the Brotherhood: {list}.",
-    "waiting": "Reward waiting",
+    "claimed": "Claimed: {list}.",
     "systemPoints": "System Points",
     "gold": "Gold"
   },
   "brotherhoodsModule": {
+    "words": {
+      "residents": {
+        "smith": { "story": "He forges from dawn to dusk and rarely puts down his hammer. He sells Ward Scrolls and Steady Scrolls for the Anvil and reforges items one rarity higher: the better he knows someone, the rarer the items he forges for them. He belongs to the Brotherhood of Smiths, so anyone in good standing with the Brotherhood pays him less." }
+      },
+      "brotherhoodsPanel": {
+        "perks": { "special": "Special orders: a System Point and twice the reputation", "quality": "Quality orders for materials: twice the reputation" }
+      },
+      "wanted": {
+        "texts": { "claimed": "The headman pays {gold} gold and {time} Time Points. Brotherhood of Hunters: +{reputation} reputation." }
+      }
+    },
     "huntingGround": {"name": "Hunting Ground", "description": "The forest behind the Hunters' Watchtower. Here you hunt a creature whose trophy you don't have yet."},
     "glade": {
       "name": "Brotherhood Grounds"
@@ -380,51 +428,82 @@
       "herb": [
         "My son goes to the Windfalls tomorrow, and I have nothing to dress his wounds with.",
         "Old Dobrawa is coughing again. Herbs from the forest help her more than prayers.",
-        "I'm drying some for the winter, while I still can."
+        "I'm drying some for the winter, while I still can.",
+        "The kids came back from the river soaked. By morning they'll all be sneezing.",
+        "The cow hasn't eaten for three days. Granny says only a brew will help.",
+        "The stock is running out, and the town is five days away."
       ],
       "potion": [
         "The caravan sets off at dawn, and no one wants to go without potions.",
-        "My brother came back from the forest white as a sheet. I need something stronger than a draught."
+        "My brother came back from the forest white as a sheet. I need something stronger than a draught.",
+        "The woodcutters quarrelled with a bear again. The bear won.",
+        "The young ones are going beyond the gate for the first time. I won't let them go empty-handed.",
+        "The last bottle went to a pilgrim, and the shelf stands empty."
       ],
       "material": [
         "The furrier from the town pays more for materials than anyone here.",
         "I want to show the young ones what they'll be up against beyond the palisade.",
-        "For amulets. Don't ask who for."
+        "For amulets. Don't ask who for.",
+        "A harsh winter is coming, and sheepskin coats don't sew themselves.",
+        "The boys are making new shields. They need something harder than pine.",
+        "The vats in the Tannery stand empty. Wszebor is as cross as two sticks."
       ],
       "resource": [
         "The bridge over the river is falling apart again.",
-        "The forge stands idle: we've run out of building material."
+        "The forge stands idle: we've run out of building material.",
+        "A gale tore the roof off the barn. It has to go back up before the snow.",
+        "The old well has caved in. We're building a new one, a proper one this time.",
+        "The palisade on the east side barely stands. It may not last another night."
       ],
       "part": [
         "The smith has more orders than hands. Ready-made parts will come in handy.",
-        "A merchant's cart fell apart on the road. It has to be pieced back together somehow."
+        "A merchant's cart fell apart on the road. It has to be pieced back together somehow.",
+        "The well sweep fell to pieces, and the water won't draw itself.",
+        "The harness has worn through, and the horses stand idle.",
+        "The locks in the granary have rusted. The mice are laughing at us."
       ],
       "craft": [
         "Young Radek is going beyond the palisade for the first time. Let him have proper gear.",
-        "The merchant from the town takes anything made by a skilled hand."
+        "The merchant from the town takes anything made by a skilled hand.",
+        "The miller's son is joining the guard. He won't stand on the wall with a pitchfork.",
+        "In the town they say nobody here can make proper gear. Let's show them."
       ],
       "fish": [
         "It's a fast day on Friday, and the pantry is empty.",
         "The smokehouse has stood cold for a week. The fishermen haven't come back from the lake.",
-        "The merchant from the town will take any fish, as long as it's fresh."
+        "The merchant from the town will take any fish, as long as it's fresh.",
+        "The cat got into the smokehouse again. One bone is all that's left.",
+        "My mother-in-law is coming, and she eats nothing but fish.",
+        "The lake froze over before we could cast our nets."
       ],
       "crop": [
         "Hail flattened half our field. Without this we won't last the winter.",
         "The mill is waiting, and grain is scarce.",
-        "We want full baskets for the harvest festival."
+        "We want full baskets for the harvest festival.",
+        "Boars went through the garden and didn't leave a single leaf.",
+        "The Tavern orders more than our field has grown.",
+        "Horses have to eat too, and the stable is full."
       ],
       "dish": [
         "The hunters set off into the forest for a few days. They won't go anywhere without provisions.",
         "The wedding is on Saturday, and the cook is down sick.",
-        "The guards on the palisade have eaten nothing but dry bread for two days."
+        "The guards on the palisade have eaten nothing but dry bread for two days.",
+        "The woodcutters are back tonight, and I can see the bottom of the pot.",
+        "Pilgrims have come to the Settlement. They haven't had a warm meal for two days.",
+        "Zbylut has quarrelled with the cook, and the Tavern isn't cooking today."
       ],
       "mineral": [
         "The adit has flooded again, and the forge is waiting for ore.",
-        "The goldsmith from the town buys up everything that comes out of the mine."
+        "The goldsmith from the town buys up everything that comes out of the mine.",
+        "Żelisław is looking for something hard for a new anvil.",
+        "The armourer from the town will take any amount, as long as it's clean.",
+        "The herbalist grinds them to powder. Don't ask what for."
       ],
       "jewel": [
         "The headman's daughter is getting married. She needs a gift the whole Settlement won't be ashamed of.",
-        "The merchant from the town says he hasn't seen work like this in years. He wants more."
+        "The merchant from the town says he hasn't seen work like this in years. He wants more.",
+        "A guard wants to propose, but he's too shy to go to the jeweller.",
+        "My sister lost her mother's keepsake in the forest. Let her have one like it at least."
       ]
     },
     "craftStories": [
@@ -434,7 +513,113 @@
       {
         "text": "The palisade guards go about in rags. A disgrace in front of the merchants."
       }
-    ]
+    ],
+    "weekly": {
+      "stories": {
+        "hunters": [
+          "We're off into the wilds for two weeks. Everything on this list has to go into the saddlebags.",
+          "I'm holding a feast for the hunters after a good season. Nothing may run short.",
+          "Wolves are coming up to the palisade. Before we go after them, I have to equip my people."
+        ],
+        "herbalists": [
+          "In winter we treat the whole area, and the shelves stand empty. We won't manage without this.",
+          "There is fever in three villages at once. Bring everything, down to the last piece.",
+          "I'm starting a new garden from scratch. The list is long, but so is the pay."
+        ],
+        "smiths": [
+          "The town has ordered more from us than we can make in time. Whoever helps won't regret it.",
+          "We're building a new furnace. I need everything at once, not bit by bit.",
+          "The guard wants new gear before winter, and I can't forge anything empty-handed."
+        ],
+        "merchants": [
+          "The caravan is going back to the town, and the carts stand empty. Bring me all of this, and I won't be stingy with gold.",
+          "A merchant from the south takes a whole cart or nothing. Help me fill it.",
+          "At the winter fair I'll sell whatever I bring. As long as there's something to bring."
+        ]
+      }
+    },
+    "daily": {
+      "stories": {
+        "material": [
+          "The furrier goes back to the town tomorrow and takes whatever people bring him.",
+          "The Tannery has free vats. Bring what's only cluttering up your bag."
+        ],
+        "part": [
+          "The Tannery and the forge take any amount.",
+          "You probably have a whole chest of these. We'll put them to use."
+        ],
+        "resource": [
+          "The palisade, the bridge, the barn. There's always something to repair.",
+          "You can never have too much timber and stone. Leave it by the headman's cottage."
+        ]
+      }
+    },
+    "people": {
+      "hunters": {
+        "master": {
+          "name": "Jarogniew"
+        },
+        "others": {
+          "stronislawa": {
+            "name": "Stronisława"
+          },
+          "goworek": {
+            "name": "Goworek"
+          },
+          "zegota": {
+            "name": "Żegota"
+          }
+        }
+      },
+      "herbalists": {
+        "master": {
+          "name": "Wiesna"
+        },
+        "others": {
+          "nawojka": {
+            "name": "Nawojka"
+          },
+          "pakoslawa": {
+            "name": "Pakosława"
+          },
+          "mikora": {
+            "name": "Mikora"
+          }
+        }
+      },
+      "smiths": {
+        "master": {
+          "name": "Twardosz"
+        },
+        "others": {
+          "gniewko": {
+            "name": "Gniewko"
+          },
+          "mszczuj": {
+            "name": "Mszczuj"
+          },
+          "dobrochna": {
+            "name": "Dobrochna"
+          }
+        }
+      },
+      "merchants": {
+        "master": {
+          "name": "Sobiesława"
+        },
+        "others": {
+          "dzierzka": {
+            "name": "Dzierżka"
+          },
+          "przeclaw": {
+            "name": "Przecław"
+          },
+          "wojslaw": {
+            "name": "Wojsław"
+          }
+        }
+      }
+    }
   },
   "hermit": {
     "scroll": { "name": "Scroll of Oblivion", "description": "A System scroll. In the Stats it resets the stat points spent, to spend them anew." },
@@ -1582,7 +1767,7 @@
       "title": "Wanted",
       "intro": "Every day Headman Bogumił posts three wanted posters for creatures from places a few levels below the highest one open to you: one place lower, two once that place goes beyond level 50, and three beyond level 100. He also posts one for an outlaw. Still, a poster earns you as much gold as in your highest places. Take a poster, and you may meet the wanted one on a regular exploration of that place. The wanted never turn up on a Quick Hunt or a Lightning Hunt. On an exploration with the pact only your own posters count: your allies' echoes bring none of theirs.",
       "strength": "The wanted are as strong as the elites of their places. On a longer exploration you will usually meet the one from your poster, even when you avoid elites.",
-      "footer": "For defeating the wanted one, the headman pays a reward: gold, Time Points and reputation with the Brotherhood of Hunters. A creature leaves a trophy: a material of the same rarity as itself. An outlaw leaves rare loot. One poster at a time, new posters every day.",
+      "footer": "For defeating the wanted one, the headman pays a reward: gold and Time Points. A creature leaves a trophy: a material of the same rarity as itself. An outlaw leaves rare loot. One poster at a time, new posters every day.",
       "wanted": "Wanted",
       "outlaw": "Outlaw",
       "place": "{area}, {levels}",
@@ -1600,7 +1785,7 @@
       "notBeaten": "The reward waits until the wanted one is defeated.",
       "claimFirst": "Claim your reward from the headman first.",
       "carried": "The character set out on an exploration with this poster. You can drop it or take another after claiming the report.",
-      "claimed": "The headman pays {gold} gold and {time} Time Points. Brotherhood of Hunters: +{reputation} reputation.",
+      "claimed": "The headman pays {gold} gold and {time} Time Points.",
       "rerollHeld": "You cannot reroll the poster you are holding.",
       "rerollDone": "You cannot reroll a fulfilled poster.",
       "rerollLimit": "You have no poster rerolls left today. New ones at midnight.",

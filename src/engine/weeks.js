@@ -37,10 +37,11 @@
 //   rest          how fast HP comes back while resting (weekRest);
 //   upgrade       the chance of an upgrade on the Kowadło, at most certain
 //                 (upgradeChance in items.js);
-//   reputation    the brotherhoods' reputation (tradePoints, deliverOrder,
-//                 a wanted poster's bounty; not an event's reward, whose text
-//                 names it) and the companions' relation (companionAfterHunt,
-//                 talkWith);
+//   reputation    the relation with the Osada's residents (tradePoints and
+//                 relationNow in src/server/relations.js: trade, gifts,
+//                 services, orders; not an event's reward, whose text names
+//                 it) and with the companions (companionAfterHunt, talkWith),
+//                 and with the glade the brotherhoods' reputation;
 //   stat          one stat of the players in fights (weekFighter, which
 //                 playerCombatant reads).
 // An exploration and a profession's work take the week they set out in,

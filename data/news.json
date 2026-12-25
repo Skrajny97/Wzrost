@@ -3608,6 +3608,16 @@
       "id": "0.8.83",
       "title": "Wersja 0.8.83",
       "body": "- Skrzynia Gildii ma teraz te same kieszenie co Plecak: przedmioty, materiały, części i zwoje, zioła, mikstury, minerały i Spiżarnię.\n- 50 miejsc liczy się tylko dla przedmiotów. Cała reszta nie zajmuje miejsca.\n- Wszystko zostawisz dla całej gildii albo dla jednej osoby, tak jak dotąd przedmioty.\n- Portale: przycisk „Wyczyść wszystkie” pokazuje, ile czyszczeń zostało Ci z dzisiejszych, np. „30 z 60”."
+    },
+    {
+      "id": "0.8.84",
+      "title": "Wersja 0.8.84",
+      "body": "- Oprawianie: kamień z kolejki trafia już do przedmiotu, który nosi towarzysz. Wcześniej wracał do plecaka. Zlecenia, które jeszcze czekają, też wejdą, gdy je odbierzesz.\n- Arena na tablecie: przyciski przy rywalu nie zasłaniają już jego opisu."
+    },
+    {
+      "id": "0.8.85",
+      "title": "Wersja 0.8.85",
+      "body": "Wersja pośrednia: porządki w Osadzie i kilka ułatwień na co dzień.\n- Tablica zleceń wygląda teraz jak prawdziwa tablica. Od razu widać, kto prosi, o co, ile już masz i co dostaniesz.\n- Zlecenie dnia: raz dziennie oddajesz coś, czego masz dużo, i dostajesz tyle złota, ile daje 8 godzin eksploracji.\n- Zlecenie tygodnia od poniedziałku prosi o trzy różne rzeczy i daje złoto z 40 godzin eksploracji.\n- Zwykłe zlecenia dają dużo więcej złota niż dotąd. Co trzecie prosi o dwie rzeczy i daje trzy razy więcej.\n- Rozwijana lista „Akceptacja Bractw” zniknęła. W Osadzie liczą się teraz tylko relacje z mieszkańcami, a wszystko, co dawały Bractwa, daje relacja z Jagną, Żelisławem, Wszeborem i Gościwitem. Nic nie tracisz: Twoja akceptacja u Bractw przeszła na relacje z nimi. Jeśli ktoś z nich zna Cię lepiej niż jego Bractwo, nagrody za wyższe stopnie czekają u niego od razu.\n- W Osadzie stanął Dąb Bractw. Od 100. poziomu dojrzewają na nim żołędzie za zlecenia, listy gończe, podarunki i handel z mieszkańcami, a za każdy wybierzesz jeden z 30 przywilejów. Za dawną akceptację u Bractw dostaniesz na start od 1 do 4 żołędzi."
     }
   ]
 }

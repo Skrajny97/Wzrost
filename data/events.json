@@ -474,9 +474,9 @@
           "outcomes": {
             "help": {
               "kind": "reward",
-              "text": "Zapierasz się ramieniem o wóz. Koła w końcu wyskakują z błota, a kupiec ściska ci dłoń i odlicza zapłatę (+{gold} złota): „Powiem o tobie w Kompanii Kupców!” (+15 reputacji u Kompanii Kupców).",
+              "text": "Zapierasz się ramieniem o wóz. Koła w końcu wyskakują z błota, a kupiec ściska ci dłoń i odlicza zapłatę (+{gold} złota): „Powiem o tobie Gościwitowi!” (+15 relacji z Gościwitem).",
               "gold": 2.5,
-              "reputation": { "merchants": 15 }
+              "relation": { "merchant": 15 }
             },
             "demand": {
               "kind": "reward",
