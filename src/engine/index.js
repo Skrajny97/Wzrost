@@ -87,6 +87,7 @@ export { beyondKnown, handsOf, roadBrings, roadFood, roadOf, roadsGathered, road
 export { answerTrouble, askCost, askHours, askOf, bedsFree, giveMedicine, handsFor, isAsAsked, likedOnTheWay, lineOf, meetAsk, nextAsk, takeIn, troubleOf, troublePlace, wayCost, wayGains, withAsk, withGuests, withTrouble } from './brotherhood-life.js';
 export {
   CARGOES,
+  aheadOf,
   aimRoom,
   dearNow,
   dearer,
@@ -116,6 +117,7 @@ export {
   wagonBrings,
   wagonEmptied,
   wagonLeaves,
+  wagonSetsOff,
   wagonWeek,
   wantsHome,
   wayOf,

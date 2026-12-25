@@ -1,5 +1,6 @@
-// „Przewiń czas” on the brotherhoods' glade (skipAhead in src/engine/brotherhood-place.js): everything lives through the hours skipped, and
-// nothing that belongs to the calendar comes sooner for them, however often and whenever they are skipped. And the acorns as the page counts them.
+// „Przewiń czas” on the brotherhoods' glade (skipAhead in src/engine/brotherhood-place.js): everything lives through the minutes skipped, each
+// counts for a minute and no more, however they are divided, and nothing that belongs to the calendar comes sooner for them, however often and
+// whenever they are skipped. And the acorns as the page counts them.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as e from '../src/engine/index.js';
@@ -17,7 +18,10 @@ const SUNDAY = Date.UTC(2027, 2, 7, 20);
 const dayOf = (now) => new Date(now).toISOString().slice(0, 10);
 const at = (place, now, day = dayOf(now)) => e.placeAt(place, { now, day, levels: LEVELS, seed: 's' }, content);
 const start = (now, standings) => e.startPlace({ now, day: dayOf(now), levels: LEVELS, seed: 's', standings }, content);
-const skip = (place, hours) => e.skipAhead(place, hours, content);
+const MINUTE = 60000;
+// So many whole hours skipped as an hour of the glade begins, or so many minutes at any moment.
+const skip = (place, hours) => e.skipAhead(place, hours * 60, place.at, content);
+const skipMinutes = (place, minutes, now) => at(e.skipAhead(at(place, now, place.day.id), minutes, now, content), now, place.day.id);
 const rich = (place, works = 20) => ({ ...place, works, stores: { food: 140, tools: 100, medicine: 10 } });
 // A glade played for some days, at the hour of the last look.
 const played = (days) => play({ visits: [19], income: 0, most: 12 }, 120, days).marks.at(-1);
@@ -62,6 +66,84 @@ test('one skip of a day and twenty-four of an hour come to the same', () => {
   for (const store of ['food', 'tools', 'medicine']) assert.ok(Math.abs(bit.stores[store] - whole.stores[store]) < 1e-6, store);
   for (const id of Object.keys(place.rooms)) for (const [good, minutes] of Object.entries(whole.rooms[id].piles)) assert.ok(Math.abs(bit.rooms[id].piles[good] - minutes) < 1e-6, `${id} ${good}`);
   assert.deepEqual(calendar(bit), calendar(whole));
+});
+
+// Two places the same but for the last bits of their sums.
+const same = (one, other, what) => {
+  const plain = (value) => (typeof value === 'number' && !Number.isInteger(value) ? Math.round(value * 1e6) / 1e6 : value !== null && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([key, inside]) => [key, plain(inside)])) : value);
+  assert.deepEqual(plain(one), plain(other), what);
+};
+
+// The author, 25.12.2026: „by każda minuta mogła się liczyć”.
+test('sixty times a minute are an hour, and any time skipped comes to the same however it is divided', () => {
+  const grown = played(40);
+  const rng = e.createRng('minuty');
+  for (let round = 0; round < 24; round += 1) {
+    // At any minute of any hour, with somebody building, on the road and with the wagon.
+    const now = grown.at + rng.int(0, 47) * HOUR + rng.int(0, 59) * MINUTE + rng.int(0, 59999);
+    let place = at(grown, now, grown.day.id);
+    place = { ...place, sites: [{ room: 'forge', level: 3, until: place.at + rng.int(1, 30) * HOUR, by: 'gniewko' }], roads: [{ way: 'lake', who: ['stronislawa'], until: place.at + rng.int(1, 24) * HOUR }], wagon: { ...place.wagon, until: place.at + rng.int(1, 40) * HOUR, by: null, comes: { back: 'gold', hours: 2 } }, guests: [] };
+    let sixty = place;
+    for (let one = 0; one < 60; one += 1) sixty = skipMinutes(sixty, 1, now);
+    same(sixty, skipMinutes(place, 60, now), `60 × 1 min, ${new Date(now).toISOString()}`);
+    // And any time at all in any parts.
+    const minutes = rng.int(61, 48 * 60);
+    let [parts, left] = [place, minutes];
+    while (left > 0) {
+      const part = Math.min(left, rng.int(1, 500));
+      parts = skipMinutes(parts, part, now);
+      left -= part;
+    }
+    same(parts, skipMinutes(place, minutes, now), `${minutes} min w częściach, ${new Date(now).toISOString()}`);
+  }
+});
+
+test('a minute is a minute: nothing more is made for it, an hour is over when it is, and a building ends to the minute', () => {
+  const now = WEDNESDAY + 17 * MINUTE;
+  let place = at(e.beginWork(rich(start(now)), 'smiths-beds', 'gniewko', content), now);
+  // At seventeen past the hour forty-two minutes bring nothing yet, and the forty-third the hour that is over then.
+  const made = (one) => [one.stores, Object.values(one.rooms).map((room) => room.piles), one.wagon.load, Object.values(one.people).map(({ tired }) => tired)];
+  for (const minutes of [1, 20, 42]) {
+    const after = skipMinutes(place, minutes, now);
+    assert.deepEqual(made(after), made(place), String(minutes));
+    assert.equal(after.at, place.at - minutes * MINUTE);
+    assert.equal(after.sites[0].until, place.sites[0].until - minutes * MINUTE);
+  }
+  const hour = e.placeAt(place, { now: now + HOUR, day: place.day.id, levels: LEVELS, seed: 's' }, content);
+  assert.deepEqual(made(skipMinutes(place, 43, now)), made(hour));
+  // It is not given twice: the next hour ends an hour later, by the clock or skipped.
+  const after = skipMinutes(place, 43, now);
+  assert.deepEqual(made(at(after, now + 59 * MINUTE, place.day.id)), made(hour));
+  assert.notDeepEqual(made(at(after, now + 60 * MINUTE, place.day.id)), made(hour));
+  // The building: to the minute.
+  const till = (place.sites[0].until - now) / MINUTE;
+  assert.equal(skipMinutes(place, till - 1, now).works, place.works);
+  assert.equal(skipMinutes(place, till, now).works, place.works + 1);
+  // However many single minutes are paid for, no more hours are lived through than they make up.
+  const hours = (one) => Math.round((one.at - place.at + (e.aheadOf(one) - e.aheadOf(place)) * MINUTE) / HOUR);
+  for (let paid = 1; paid <= 600; paid += 1) {
+    place = skipMinutes(place, 1, now);
+    assert.equal(hours(place), 0);
+  }
+  assert.equal(e.aheadOf(place), 600);
+});
+
+test('the wagon sets off with the first hour of the glade that is Monday’s, and the page says when that is', () => {
+  const sunday = at({ ...rich(start(SUNDAY)), wagon: { ...start(SUNDAY).wagon, load: 2, back: 'gold' } }, SUNDAY);
+  // Whole hours until some minutes are skipped; then the glade's own begin at another minute.
+  assert.equal(e.wagonSetsOff(sunday, content), e.wagonLeaves(SUNDAY, content));
+  const place = skipMinutes(sunday, 17, SUNDAY);
+  const leaves = e.wagonSetsOff(place, content);
+  assert.equal(leaves, e.wagonLeaves(SUNDAY, content) + 43 * MINUTE);
+  assert.equal(at(place, leaves - 1).wagon.until, null);
+  assert.ok(at(place, leaves).wagon.until > leaves);
+});
+
+test('those who would live here come as a day of the glade begins, not for a minute', () => {
+  const place = { ...rich(start(WEDNESDAY)), works: 2, rooms: { ...start(WEDNESDAY).rooms, 'smiths-beds': { ...start(WEDNESDAY).rooms.kitchen, level: 1, aim: 'house', make: null } } };
+  // From nine till midnight there are fifteen hours.
+  assert.deepEqual([skipMinutes(place, 1, WEDNESDAY).guests.length, skipMinutes(place, 14 * 60 + 59, WEDNESDAY).guests.length], [0, 0]);
+  assert.ok(skipMinutes(place, 15 * 60, WEDNESDAY).guests.length > 0);
 });
 
 test('nothing of a day comes sooner: the talk, the gift, the scene, the chapter, the wish, a request, a trouble, an illness', () => {
@@ -153,7 +235,7 @@ test('those who would live here come within the time skipped, once there is a be
 test('in the test mode the days and the Mondays go by too, and the real ones go on from where they are', () => {
   const from = at({ ...rich(start(WEDNESDAY)), wagon: { ...start(WEDNESDAY).wagon, load: 2 } }, WEDNESDAY);
   const used = { ...from, day: { ...from.day, talks: ['gniewko'], gifts: 1, scenes: 1 } };
-  const tried = (place, hours) => e.tryAhead(place, hours, { levels: LEVELS, seed: 's' }, content);
+  const tried = (place, hours) => e.tryAhead(place, hours * 60, place.at, { levels: LEVELS, seed: 's' }, content);
   const next = tried(used, 24);
   assert.deepEqual([next.at, next.day, next.tried], [used.at, { id: used.day.id, talks: [], gifts: 0, scenes: 0 }, 1]);
   assert.ok(next.looked <= next.at);

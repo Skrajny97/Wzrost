@@ -17337,8 +17337,16 @@ button.farm-plot {
   overflow: auto;
 }
 
-.huts-board--moves.huts-board--look {
-  overflow-y: hidden;
+/* On a phone the page itself goes down along the glade: nothing here may keep
+   a finger's move from it. */
+.huts-board--tall {
+  overflow: visible;
+  overflow: clip;
+  overscroll-behavior: auto;
+}
+
+.huts-board--tall .huts-frame {
+  position: relative;
 }
 
 .huts-board::-webkit-scrollbar {
@@ -17402,9 +17410,8 @@ button.farm-plot {
   white-space: nowrap;
 }
 
-/* The looks of the oak's window and the time's to choose from (3500-3 and
-   3500-5): one grand picture in the game's gold frame, pictures to tap, a
-   line of words and one gold button. */
+/* The oak's window and the time's (3516-A, 3519-A): one grand picture in the
+   game's gold frame, pictures to tap, a line of words and one gold button. */
 .huts-grand {
   position: relative;
   overflow: hidden;
@@ -17433,12 +17440,12 @@ button.farm-plot {
   align-items: start;
 }
 
-:root[data-layout='desktop'] .huts-oaken > :is(.huts-grand, .huts-deck) {
+:root[data-layout='desktop'] .huts-oaken > .huts-grand {
   grid-row: 1 / -1;
   grid-column: 1;
 }
 
-:root[data-layout='desktop'] .huts-oaken > :not(.huts-grand, .huts-deck) {
+:root[data-layout='desktop'] .huts-oaken > :not(.huts-grand) {
   grid-column: 2;
 }
 
@@ -17678,8 +17685,7 @@ button.farm-plot {
 }
 
 /* It calls: its light comes and goes. */
-.huts-medal.is-ready::after,
-.huts-deck-cards > .huts-card.is-ready::after {
+.huts-medal.is-ready::after {
   position: absolute;
   inset: -4px;
   border-radius: inherit;
@@ -17703,8 +17709,7 @@ button.farm-plot {
 }
 
 /* Just chosen: it opens like a flower. */
-.huts-medal.is-fresh,
-.huts-card.is-fresh {
+.huts-medal.is-fresh {
   animation: huts-opens 0.9s cubic-bezier(0.2, 1.6, 0.4, 1);
 }
 
@@ -17720,9 +17725,7 @@ button.farm-plot {
 }
 
 .calm .huts-medal,
-.calm .huts-medal::after,
-.calm .huts-card,
-.calm .huts-card::after {
+.calm .huts-medal::after {
   animation: none;
 }
 
@@ -17989,282 +17992,6 @@ button.farm-plot {
   padding-inline: 14px;
 }
 
-/* The boughs at night with the seals hanging from them, and the cards. */
-.huts-pendants {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  margin-top: -70px;
-}
-
-.huts-pendant {
-  position: relative;
-  display: grid;
-  grid-template-rows: 54px 46px;
-  justify-items: center;
-  align-items: center;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* The thread it hangs on. */
-.huts-pendant::before {
-  position: absolute;
-  top: -20px;
-  width: 2px;
-  height: 28px;
-  background: linear-gradient(#5b4426, #c79a52);
-  content: '';
-}
-
-.huts-pendant-seal {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-}
-
-.huts-pendant-seal > img {
-  width: 42px;
-  height: 42px;
-}
-
-.huts-pendant-seal > img:not(:first-child:nth-last-child(2)) {
-  width: 21px;
-  height: 21px;
-}
-
-.huts-pendant-seal:has(> img:nth-child(4)) {
-  grid-template-columns: repeat(2, 21px);
-  place-content: center;
-}
-
-.huts-pendant .huts-ripening {
-  position: absolute;
-  right: -10px;
-  bottom: -2px;
-  width: 24px;
-  height: 24px;
-}
-
-.huts-pendant small {
-  align-self: end;
-  font-family: var(--font-world);
-  font-size: clamp(12px, 3.9vw, 15px);
-}
-
-.huts-pendant.is-on small {
-  color: var(--bough);
-  font-weight: 700;
-}
-
-.huts-pendant.is-on .huts-pendant-seal > img {
-  filter: drop-shadow(0 0 7px var(--bough));
-}
-
-.huts-deck {
-  display: grid;
-  min-height: 282px;
-}
-
-.huts-deck-cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px 6px;
-  justify-items: center;
-  align-content: start;
-  animation: huts-dealt 0.35s ease-out;
-}
-
-@keyframes huts-dealt {
-  from {
-    transform: translateY(10px);
-    opacity: 0;
-  }
-}
-
-.calm .huts-deck-cards,
-.calm .huts-perk--card {
-  animation: none;
-}
-
-.huts-card {
-  position: relative;
-  width: 100%;
-  max-width: 100px;
-  aspect-ratio: 92 / 124;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--bough) 42%, #1a1d17), #0b0d0a 78%) center / 82% 84% no-repeat;
-  color: var(--text);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.huts-card-frame {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.huts-card-art {
-  position: absolute;
-  inset: 14% 17% 36%;
-  display: grid;
-  place-items: center;
-}
-
-.huts-card-art img {
-  width: 82%;
-  height: auto;
-}
-
-/* Its name on a plate across the whole card, as some are one long word. */
-.huts-card-name {
-  position: absolute;
-  right: 1%;
-  bottom: 10%;
-  left: 1%;
-  display: grid;
-  min-height: 2.4em;
-  align-items: center;
-  border-block: 1px solid color-mix(in srgb, var(--bough) 62%, #1a140a);
-  background: linear-gradient(90deg, rgba(12, 11, 8, 0.72), rgba(12, 11, 8, 0.94) 14%, rgba(12, 11, 8, 0.94) 86%, rgba(12, 11, 8, 0.72));
-  font-family: var(--font-world);
-  font-size: clamp(11.5px, 3.3vw, 12.5px);
-  font-weight: 600;
-  line-height: 1.1;
-  text-align: center;
-  text-wrap: balance;
-}
-
-.huts-card.is-far .huts-card-art,
-.huts-card.is-after .huts-card-art {
-  filter: grayscale(0.75) brightness(0.62);
-}
-
-.huts-card.is-far .huts-card-frame,
-.huts-card.is-after .huts-card-frame {
-  filter: saturate(0.6) brightness(0.78);
-}
-
-.huts-card.is-far .huts-card-name,
-.huts-card.is-after .huts-card-name {
-  color: var(--text-muted);
-}
-
-.huts-card-acorn {
-  position: absolute;
-  right: -4px;
-  bottom: -4px;
-  line-height: 0;
-}
-
-.huts-card-acorn img {
-  width: 28px;
-  height: 28px;
-}
-
-.huts-card-mark {
-  position: absolute;
-  top: 14%;
-  right: 16%;
-  display: grid;
-  color: #ffe08a;
-  filter: drop-shadow(0 0 2px #000);
-}
-
-.huts-card-mark.is-lock {
-  color: rgba(230, 220, 195, 0.65);
-}
-
-/* A card grown, with its words beside it. */
-.huts-perk--card {
-  position: relative;
-  align-content: start;
-  animation: huts-grows 0.3s ease-out;
-}
-
-@keyframes huts-grows {
-  from {
-    transform: scale(0.86);
-    opacity: 0;
-  }
-}
-
-.huts-card--big {
-  width: clamp(118px, 39vw, 150px);
-  max-width: none;
-}
-
-:root[data-layout='desktop'] .huts-card--big {
-  width: 184px;
-}
-
-.huts-card--big .huts-card-name {
-  font-size: 17px;
-}
-
-.huts-perk--card .huts-perk-words {
-  display: grid;
-  gap: 12px;
-  align-content: center;
-}
-
-.huts-perk--card .huts-perk-words p {
-  margin: 0;
-  padding-right: 20px;
-  font-size: 17px;
-}
-
-.huts-perk--card .huts-perk-change {
-  justify-content: start;
-  gap: 8px;
-  padding: 8px 0;
-}
-
-.huts-perk--card .huts-perk-change .huts-leaf-shown .sprite {
-  width: clamp(30px, 9.6vw, 44px);
-  height: clamp(30px, 9.6vw, 44px);
-}
-
-.huts-perk--card .huts-perk-change.is-long {
-  flex-direction: column;
-  align-items: start;
-  gap: 2px;
-}
-
-.huts-perk--card .huts-perk-change.is-long .huts-perk-arrow {
-  width: 20px;
-  height: 20px;
-  margin-left: 20px;
-  rotate: 90deg;
-}
-
-.huts-back {
-  position: absolute;
-  top: -4px;
-  right: -8px;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
 /* „Przewiń czas”: the name of the window with the Punkty Czasu there are. */
 .huts-time-head {
   display: flex;
@@ -18290,7 +18017,7 @@ button.farm-plot {
   font-size: 17px;
 }
 
-/* How many hours, on the picture, with a step less or more beside them. */
+/* How long, on the picture, with a minute less or more beside it. */
 .huts-count {
   color: #ffe7b3;
   font-family: var(--font-world);
@@ -18317,8 +18044,8 @@ button.farm-plot {
   display: grid;
   flex: none;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   padding: 0 0 3px;
   border: 2px solid var(--accent);
   border-radius: 50%;
@@ -18458,168 +18185,6 @@ button.farm-plot {
   text-wrap: balance;
 }
 
-/* The clock of the day round the living glade. */
-.huts-dial-row {
-  position: relative;
-  display: grid;
-  justify-items: center;
-}
-
-.huts-dial-row .huts-step {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  z-index: 3;
-}
-
-.huts-dial-row .huts-step--more {
-  right: 0;
-  left: auto;
-}
-
-/* Never so large that the gold button is out of sight. */
-.huts-dial {
-  position: relative;
-  width: min(100%, 316px, max(230px, calc(85dvh - 312px)));
-  aspect-ratio: 1;
-  border-radius: 50%;
-}
-
-.huts-dial-sky {
-  position: absolute;
-  inset: 3%;
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-  background: conic-gradient(#8fb6c6, #9dbcbe 18%, #d9a066 25%, #8d4a5c 31%, #2b2c5c 38%, #141a3a 50%, #1d2450 66%, #a8605c 72%, #e2b071 79%, #a3c0c4 87%, #8fb6c6);
-  box-shadow: 0 0 0 4px rgba(13, 17, 11, 0.7), 0 6px 18px rgba(0, 0, 0, 0.45);
-}
-
-.huts-dial .huts-stage {
-  position: absolute;
-  inset: 11.5%;
-  width: 77%;
-  height: 77%;
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-  box-shadow: 0 0 6px 2px rgba(0, 0, 0, 0.7);
-}
-
-/* The dark foot of the glade under the number. */
-.huts-dial-foot {
-  position: absolute;
-  inset: 12%;
-  border-radius: 50%;
-  background: linear-gradient(transparent 62%, rgba(6, 8, 14, 0.84) 82%);
-  pointer-events: none;
-}
-
-.huts-dial-lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.huts-dial-lines line {
-  stroke: rgba(255, 243, 214, 0.42);
-  stroke-width: 1;
-}
-
-.huts-dial-lines line.is-long {
-  stroke: rgba(255, 243, 214, 0.9);
-  stroke-width: 1.6;
-}
-
-.huts-dial-way {
-  fill: none;
-  stroke: #ffd978;
-  stroke-width: 6;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 4px rgba(255, 200, 90, 0.9));
-}
-
-.huts-dial-way.is-again {
-  stroke: #fff6dc;
-  stroke-width: 3;
-}
-
-.huts-dial-now {
-  fill: #fff6dc;
-  stroke: #2a1c0a;
-  stroke-width: 1.5;
-}
-
-.huts-dial-sun {
-  position: absolute;
-  width: 8%;
-  aspect-ratio: 1;
-  overflow: hidden;
-  translate: -50% -50%;
-  border-radius: 50%;
-}
-
-.huts-dial-sun canvas {
-  width: 100%;
-  height: 100%;
-}
-
-/* The ring under a finger; the glade in the middle lets the window scroll. */
-.huts-dial-track {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  -webkit-mask: radial-gradient(closest-side, transparent 72%, #000 72.5%);
-  mask: radial-gradient(closest-side, transparent 72%, #000 72.5%);
-  clip-path: circle(50%);
-  cursor: grab;
-  touch-action: none;
-}
-
-.huts-dial-pin {
-  position: absolute;
-  z-index: 1;
-  width: 11.5%;
-  aspect-ratio: 1;
-  padding: 0;
-  translate: -50% -50%;
-  border: 0;
-  background: none;
-  pointer-events: none;
-}
-
-.huts-dial-pin .huts-medal {
-  width: 100%;
-  border-width: 1.5px;
-}
-
-.huts-dial-pin .huts-medal-badge {
-  display: none;
-}
-
-.huts-dial-pin.is-done .huts-medal {
-  border-color: #ffe7b3;
-  box-shadow: 0 0 0 1.5px #0a0907, 0 0 8px 1px rgba(255, 210, 110, 0.8);
-}
-
-.huts-dial-hand {
-  position: absolute;
-  z-index: 2;
-  width: 14.5%;
-  translate: -50% -50%;
-  pointer-events: none;
-}
-
-.huts-dial .huts-count {
-  position: absolute;
-  font-size: clamp(21px, 6.6vw, 27px);
-  right: 16%;
-  bottom: 15%;
-  left: 16%;
-  pointer-events: none;
-}
-
 /* What the time brought. */
 .huts-brought {
   display: grid;
@@ -18641,8 +18206,7 @@ button.farm-plot {
   border-color: #d9b45a;
 }
 
-/* A Bractwo's name on its roof (a look to choose from, 3500-1). */
-/* It stays in sight while any of its hut is. */
+/* A Bractwo's name on its roof, on a phone (3513-B). */
 .huts-room:has(> .huts-roof-name) {
   display: grid;
   align-items: end;
@@ -18650,10 +18214,10 @@ button.farm-plot {
 }
 
 .huts-board .huts-roof-name {
-  position: sticky;
-  right: 4px;
+  position: relative;
+  right: auto;
   bottom: auto;
-  left: 4px;
+  left: auto;
   transform: translateY(6px);
 }
 
@@ -19386,14 +18950,12 @@ button.farm-plot {
   animation: none;
 }
 
-.huts-work,
 .huts-house {
   display: grid;
   gap: 10px;
   margin: 10px 0;
 }
 
-.huts-work .section-title,
 .huts-house .section-title,
 .huts-house p {
   margin: 0;
@@ -19959,114 +19521,6 @@ button.farm-plot {
   image-rendering: pixelated;
 }
 
-.huts-bough,
-.huts-leaf {
-  position: absolute;
-  z-index: 1;
-  transform: translate(-50%, -50%);
-  display: grid;
-  justify-items: center;
-  cursor: pointer;
-}
-
-.huts-bough {
-  gap: 2px;
-  min-width: 76px;
-  padding: 3px 7px 4px;
-  border: 1px solid var(--bark-line);
-  border-radius: 9px;
-  background: rgba(13, 17, 11, 0.88);
-  color: var(--text);
-  white-space: nowrap;
-}
-
-.huts-bough::before {
-  position: absolute;
-  inset: -8px;
-  content: '';
-}
-
-.huts-bough-name,
-.huts-bough-under {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.huts-bough .huts-seal,
-.huts-bough-name > img {
-  width: 24px;
-  height: 26px;
-  object-fit: none;
-}
-
-.huts-bough small {
-  font-family: var(--font-system);
-  font-size: 13px;
-  line-height: 1.1;
-}
-
-.huts-bough.is-ready small {
-  color: var(--gold);
-}
-
-.huts-bough strong {
-  font-family: var(--font-world);
-  font-size: 15px;
-  line-height: 1.1;
-  color: var(--bough);
-}
-
-:lang(en) .huts-bough strong {
-  font-size: 13px;
-}
-
-/* How far a bough is on its way to its next acorn. */
-.huts-bough-bar {
-  position: relative;
-  width: 46px;
-  height: 6px;
-  border: 1px solid var(--bark-line);
-  border-radius: 3px;
-  background: rgba(0, 0, 0, 0.5);
-  overflow: hidden;
-}
-
-.huts-bough-bar > span {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--share);
-  background: var(--gold);
-}
-
-.huts-bough small.huts-bough-far {
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-/* The oak's first line: the acorns there are. */
-.sheet-body .huts-acorns-say {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 4px;
-  font-size: 17px;
-  line-height: 1.3;
-}
-
-.huts-acorns-say.is-gold {
-  color: var(--gold);
-}
-
-.huts-acorns-say > img {
-  flex: none;
-}
-
-.huts-nearer {
-  display: grid;
-  gap: 6px;
-}
-
 /* An acorn that has just ripened, in the window of what brought it. */
 .huts-ripe {
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -20075,177 +19529,6 @@ button.farm-plot {
 
 .huts-ripe > p {
   color: var(--gold);
-}
-
-.huts-nearer .section-title {
-  margin: 0;
-}
-
-.huts-nearer .huts-line {
-  min-height: 44px;
-}
-
-.huts-nearer .huts-line-act {
-  border-color: transparent;
-  background: none;
-  color: var(--gold);
-  font-family: var(--font-system);
-}
-
-.huts-bough.is-ready,
-.huts-leaf.is-ready .huts-leaf-art {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 1px var(--gold), 0 0 16px rgba(255, 214, 110, 0.55);
-}
-
-.huts-leaf {
-  gap: 3px;
-  width: 47%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-}
-
-.huts-leaf-art {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: calc(36px * var(--zoom, 2));
-  height: calc(36px * var(--zoom, 2));
-  border: 2px solid var(--bough);
-  border-radius: 7px;
-  background: rgba(13, 17, 11, 0.86);
-}
-
-.huts-leaf-art > .sprite {
-  width: calc(32px * var(--zoom, 2));
-  height: calc(32px * var(--zoom, 2));
-}
-
-.huts-leaf.is-far .huts-leaf-art {
-  border-color: #4a4a3e;
-}
-
-.huts-leaf.is-far .huts-leaf-art > .sprite {
-  filter: grayscale(0.7) brightness(0.65);
-}
-
-.huts-leaf-art > i {
-  position: absolute;
-  top: -8px;
-  left: -8px;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--bough);
-  color: #14180f;
-  font: 700 14px/1 var(--font-system);
-}
-
-.huts-leaf-pair {
-  position: absolute;
-  right: -14px;
-  bottom: -8px;
-  display: flex;
-}
-
-.huts-leaf-pair > img {
-  width: 24px;
-  height: 27px;
-  object-fit: none;
-}
-
-.huts-leaf-pair > img + img {
-  margin-left: -5px;
-}
-
-.huts-leaf-name {
-  display: grid;
-  max-width: 100%;
-  padding: 1px 7px 2px;
-  border-radius: 7px;
-  background: rgba(13, 17, 11, 0.86);
-  font-family: var(--font-world);
-  font-size: 14px;
-  line-height: 1.2;
-}
-
-.huts-leaf-name small {
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 1.1;
-}
-
-.huts-leaf.is-ready .huts-leaf-name small {
-  color: var(--gold);
-}
-
-.huts-leaf.is-taken .huts-leaf-name {
-  color: var(--bough);
-}
-
-.huts-leaf.is-ready .huts-leaf-name {
-  color: var(--gold);
-}
-
-.huts-leaf.is-far .huts-leaf-name {
-  color: #b9b6a4;
-}
-
-.huts-leaf-sheet {
-  display: grid;
-  gap: 12px;
-}
-
-.huts-leaf-head {
-  --zoom: 1.75;
-
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-right: 40px;
-}
-
-.huts-leaf-change {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.huts-leaf-change figure {
-  display: grid;
-  grid-template-rows: auto 60px auto;
-  gap: 6px;
-  justify-items: center;
-  align-items: center;
-  margin: 0;
-  padding: 10px 6px;
-  border: 1px solid var(--bark-line);
-  border-radius: 9px;
-  background: rgba(0, 0, 0, 0.25);
-  text-align: center;
-}
-
-.huts-leaf-change figure.is-then {
-  border-color: var(--bough);
-}
-
-.huts-leaf-change small {
-  color: var(--text-muted);
-  font-size: 13px;
-}
-
-.huts-leaf-change .is-then small {
-  color: var(--bough);
-}
-
-.huts-leaf-change figcaption {
-  align-self: start;
-  font-size: 14px;
-  line-height: 1.3;
 }
 
 .huts-leaf-shown {
@@ -20283,14 +19566,12 @@ button.farm-plot {
   font-size: 22px;
 }
 
-.huts-feast-head,
 .huts-feast-beside {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.huts-feast-head > div,
 .huts-feast-beside > div {
   display: grid;
   gap: 4px;
@@ -20688,54 +19969,6 @@ button.farm-plot {
 /* „Przewiń czas”: how many hours, and till what. */
 .huts-lead {
   margin: 0 0 10px;
-}
-
-.huts-hours {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.huts-hour {
-  min-height: 44px;
-  padding: 6px 8px;
-  border: 1px solid var(--bark-line);
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.3);
-  color: var(--text);
-  font-family: var(--font-world);
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.huts-hour--till {
-  display: flex;
-  grid-column: 1 / -1;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  text-align: left;
-}
-
-.huts-hour--till small {
-  flex: none;
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-.huts-hour.is-on {
-  border-color: var(--time);
-  background: color-mix(in srgb, var(--time) 14%, transparent);
-  box-shadow: inset 0 0 0 1px var(--time);
-}
-
-.huts-purse {
-  margin: 6px 0 10px;
-}
-
-.huts-purse.is-short {
-  color: #ff9a84;
 }
 
 .huts-rules .rift-rule-art {

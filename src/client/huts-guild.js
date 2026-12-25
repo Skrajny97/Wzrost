@@ -104,7 +104,7 @@ export function guildSheets({ now, standings, hearts, personTapped, roomSheet, b
     return h(
       'section',
       { class: 'huts-build huts-bough-card' },
-      h('div', { class: 'huts-bough-head' }, h('h3', { class: 'section-title', text: t('Konar dębu') }), h('button', { type: 'button', class: 'quiet-button', text: t('Do dębu'), onClick: oakSheet })),
+      h('div', { class: 'huts-bough-head' }, h('h3', { class: 'section-title', text: t('Konar dębu') }), h('button', { type: 'button', class: 'quiet-button', text: t('Do dębu'), onClick: () => oakSheet(guild.id) })),
       count > 0 && h('p', { class: 'huts-asks huts-wish' }, hutsSprite('oak-acorn', 32), h('span', { text: counted(count, 'Czeka na Ciebie żołądź z tego konaru.', 'Czekają na Ciebie {count} żołędzie z tego konaru.', 'Czeka na Ciebie {count} żołędzi z tego konaru.') })),
       share !== null && h('div', { class: 'huts-bough-way' }, h('span', { text: count > 0 ? t('Następny żołądź') : t('Najbliższy żołądź') }), h('span', { class: 'huts-bough-percent', text: `${percent}%` }), h('div', { class: 'meter settlement-standing-meter' }, h('div', { class: 'meter-track' }, bar))),
       h('p', { class: 'muted', text: t('Żołędzie dojrzewają, gdy ludzie z tej chaty coraz bardziej Cię lubią i gdy ją rozbudowujesz.') }),

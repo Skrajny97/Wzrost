@@ -870,7 +870,7 @@
     "src/client/screens/brotherhoods.js",
     "src/client/brotherhood-tale.js",
     "src/client/merchant-contracts.js",
-    "src/client/huts-view.js", "src/client/huts-oak.js", "src/client/huts-oak-looks.js", "src/client/huts-now.js", "src/client/huts-time.js", "src/client/huts-time-looks.js", "src/client/huts-guild.js", "src/client/huts-room.js", "src/client/huts-wagon.js", "src/client/huts-arrival.js",
+    "src/client/huts-view.js", "src/client/huts-oak.js", "src/client/huts-now.js", "src/client/huts-time.js", "src/client/huts-guild.js", "src/client/huts-room.js", "src/client/huts-wagon.js", "src/client/huts-arrival.js",
     "src/server/brotherhood-place.js", "src/engine/brotherhood-life.js", "src/engine/brotherhood-roads.js", "src/engine/brotherhood-ways.js",
     "src/client/screens/market.js",
     "src/client/market-screens.js",

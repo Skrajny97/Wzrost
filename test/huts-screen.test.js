@@ -56,25 +56,36 @@ test('the wide board spreads over the width there is, its huts in two pairs roun
     const [, second, third] = plan.huts;
     assert.ok(second.x + ROOM.width <= plan.oak.x + 40 && third.x >= plan.oak.x + 120, String(across));
   }
-  // The narrow board of old, for a window with no other way.
-  assert.equal(hutsPlan(hutsOf(2)).kind, 'narrow');
 });
 
 test('two and two: the oak in the street between the huts, the yard under it, and the wood behind them all', () => {
-  for (const across of [360, 432, 484]) {
-    for (const [floors, dug] of [[1, false], [2, false], [3, true]]) {
+  for (const across of [360, 405, 432, 484]) {
+    for (const [floors, dug] of [[1, false], [2, false], [1, true], [2, true], [3, false], [3, true]]) {
       const plan = hutsPlan(hutsOf(floors, dug), { kind: 'square', across });
+      const what = `${across} ${floors}${dug ? ' z piwnicą' : ''}`;
       assert.equal(plan.width, across);
-      for (const one of plan.rooms) assert.ok(inside(plan, { x: one.x + one.side, y: one.y }, ROOM.width - one.side * 2, ROOM.height), `${across} ${one.id}`);
+      for (const one of plan.rooms) assert.ok(inside(plan, { x: one.x + one.side, y: one.y }, ROOM.width - one.side * 2, ROOM.height), `${what} ${one.id}`);
       // The lower two stand under the yard, and it is under the upper ones.
       const [upper, lower] = [plan.huts.slice(0, 2), plan.huts.slice(2)];
-      for (const spot of [plan.wagon, plan.mare, plan.well, plan.signpost]) {
-        assert.ok(spot.x >= 0 && spot.x + 27 <= across && spot.y > Math.max(...upper.map((hut) => hut.base)) && spot.y <= Math.min(...lower.map((hut) => hut.roof.y)), `${across} ${JSON.stringify(spot)}`);
-      }
-      assert.ok(plan.oak.y >= 0 && plan.oak.x + 80 === plan.middle);
-      for (const [from, to] of plan.woods) assert.ok(from >= 0 && from < to && to < plan.height);
+      const base = Math.max(...upper.map((hut) => hut.base));
+      const yard = (spot) => spot.y > base && spot.y <= Math.min(...lower.map((hut) => hut.roof.y));
+      for (const spot of [plan.well, plan.signpost]) assert.ok(spot.x >= 0 && spot.x + 27 <= across && yard(spot), `${what} ${JSON.stringify(spot)}`);
+      // Once the yard lies too deep for the first look at a phone, the wagon
+      // and the mare stand at the doors of the upper huts, under the oak.
+      const { wagon, mare, oak } = plan;
+      if (floors > 2 || (dug && floors > 1)) {
+        const street = [upper[0].x + ROOM.width - 8, upper[1].x];
+        assert.ok(wagon.x > street[0] && wagon.x + 73 < street[1] && mare.x > street[0] && mare.x < wagon.x && mare.x + 56 < street[1], what);
+        assert.ok(wagon.y <= base && mare.y <= base && oak.y + 152 <= wagon.y - 50, what);
+      } else assert.ok(yard(wagon) && yard(mare) && wagon.x + 73 <= across, what);
+      assert.ok(oak.y >= 0 && oak.x + 80 === plan.middle, what);
+      for (const [from, to] of plan.woods) assert.ok(from >= 0 && from < to && to < plan.height, what);
     }
   }
+  // On the author's phone (384 px across, 432 of the drawings') the oak and
+  // the wagon of the fullest glade stand in the first 300 px of it.
+  const full = hutsPlan(hutsOf(3, true), { kind: 'square', across: 432 });
+  assert.ok((full.wagon.y + 4) * 0.8889 <= 300, String(full.wagon.y));
 });
 
 const person = (id, more = {}) => ({ id, name: id[0].toUpperCase() + id.slice(1), of: `${id} (kogo)`, she: false, room: 'hunters-0', busy: null, asleep: null, sick: null, ask: null, ...more });
