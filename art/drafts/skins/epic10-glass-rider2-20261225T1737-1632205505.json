@@ -1,0 +1,14 @@
+{
+  "id": "epic10-glass-rider2",
+  "tool": "pixellab inpaint-v3",
+  "description": "the lower part of a rider's long gown, seen exactly from the side: deep violet folds of cloth hang straight down from under her level thigh, behind her lower leg, to the middle of the calf, one wide piece of cloth like the back of a long skirt, bright and dark purple folds with thin dark lines, a narrow row of ruby and amber glass panes along its top edge under the thigh, one calm slightly wavy hem at the bottom with a thin dark outline; no second leg, no boot, no trousers, no horse, no saddle, nothing below the hem; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic10-glass-rider2.png",
+  "mask": "art/inputs/skins/epic10-glass-rider2-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08015641707844205
+  },
+  "images": 1
+}
