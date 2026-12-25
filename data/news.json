@@ -3583,6 +3583,11 @@
       "id": "0.8.79",
       "title": "Wersja 0.8.79",
       "body": "- Profesje: przy ziołach, kamieniach, rybach, plonach, miksturach i potrawach widać też to, co leży w Skrzyni Konta.\n- Rzemiosło: przy wyrobie przedmiotu widać, ile masz każdego składnika.\n- Mniej czekania: karta innego gracza, start eksploracji, odbiór raportu, oblężenie i Skrzynia Konta otwierają się szybciej."
+    },
+    {
+      "id": "0.8.80",
+      "title": "Wersja 0.8.80",
+      "body": "- Portale: w każdym możesz teraz czyścić 10 razy dziennie zamiast 5.\n- Każde czyszczenie i każdy nowy stopień daje dwa razy więcej łupu, w każdym Portalu.\n- Rzadsze materiały i części trafiają się w Portalach o połowę częściej.\n- Przyciskiem ×10 obok „Wyczyść stopień” wyczyścisz cały Portal jednym stuknięciem.\n- Czyszczenie Portalu daje teraz 2 Punkty Sławy zamiast 3, ale czyszczeń jest dwa razy więcej."
     }
   ]
 }

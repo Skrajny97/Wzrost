@@ -26,7 +26,7 @@
 import { classLevelFactor, combatantView, playerCombatant } from './combatant.js';
 import { simulateFight } from './combat.js';
 import { companionCombatant } from './companions.js';
-import { materialsText, raisedOdds, raisedRarity, rarityUpChances } from './crafting.js';
+import { materialsText, raisedOdds, raisedRarity, rarerChances } from './crafting.js';
 import { encounterCombatants, encountersFor, expectedExploration, placeMaterial, placeMaterialOdds } from './hunt.js';
 import { countEvents, createRng } from './rng.js';
 import { nameInText, say, word } from './text.js';
@@ -97,7 +97,9 @@ export const portalExpected = (stage, content, classLevel = 0) =>
 // 3.12.2026) at least one more for every piecesEvery stages: 45 minutes of
 // an exploration leave fewer than one and a half pieces of materials on
 // every stage, so it paid one on each of them, from 1 to 500, and with 100
-// it pays two from stage 100, three from 200, up to six on stage 500.
+// it pays two from stage 100, three from 200, up to six on stage 500; all
+// of that lootMultiplier times (2 since 25.12.2026; the author: „większe
+// nagrody z nich”), so every portal pays exactly twice what it did.
 // With lootCurve (the Portal Złota since 10.12.2026; the author: „Trzeba
 // też zwiększyć mocno wzrosty z Portali, bo jak gwiazdka u Zaklinaczki
 // kosztuje na próbę kilka milionów złota to musi być szansa zdobycia tego
@@ -116,7 +118,8 @@ export function portalAmount(portal, stage, first, content, classLevel = 0) {
   const expected = portalExpected(stage, content, classLevel);
   const value = { gold: expected.gold, resource: expected.resources, material: expected.materials, part: expected.parts }[portal.loot];
   const least = 1 + (portal.piecesEvery ? Math.floor(stage / portal.piecesEvery) : 0);
-  return Math.max(least, Math.round(value * classLevelFactor(stage, portal.lootCurve) * (first ? content.portals.firstWinMultiplier : 1)));
+  const once = Math.max(least, Math.round(value * classLevelFactor(stage, portal.lootCurve) * (first ? content.portals.firstWinMultiplier : 1)));
+  return Math.round(once * (content.portals.lootMultiplier ?? 1));
 }
 
 // The part a Portal Części pays on `stage`, as the rarity its pieces start
@@ -161,6 +164,11 @@ export function portalPlaces(portal, stage, content) {
   return portal.from === 'land' ? content.regionsById[area.regionId].areas : [area];
 }
 
+// The share more of the chances of a rarer material or part than an
+// exploration has at the stage's level (portals.json, `rarer`; the author,
+// 25.12.2026: „rzadsze częściej”): 0.5 makes them half as often again.
+const rarerOf = (/** @type {Content} */ content) => content.portals.rarer ?? 0;
+
 // The odds of the rarities one piece a Portal Materiałów or a Portal
 // Części pays on `stage` comes out at, as portalLoot draws it, by rarity
 // id (tools/loot-flow.mjs counts with them): a part from the stage's part
@@ -176,10 +184,10 @@ export function portalPieceOdds(portal, stage, content) {
     const places = portalPlaces(portal, stage, content);
     /** @type {Record<string, number>} */
     const odds = {};
-    for (const place of places) for (const [id, share] of Object.entries(placeMaterialOdds(place, stage, content))) odds[id] = (odds[id] ?? 0) + share / places.length;
+    for (const place of places) for (const [id, share] of Object.entries(placeMaterialOdds(place, stage, content, rarerOf(content)))) odds[id] = (odds[id] ?? 0) + share / places.length;
     return odds;
   }
-  if (portal.loot === 'part') return raisedOdds(/** @type {Record<string, any>} */ (portalPart(portal, stage, content)).rarity, rarityUpChances(stage, content), content);
+  if (portal.loot === 'part') return raisedOdds(/** @type {Record<string, any>} */ (portalPart(portal, stage, content)).rarity, rarerChances(stage, rarerOf(content), content), content);
   return {};
 }
 
@@ -193,8 +201,8 @@ export function portalPieceOdds(portal, stage, content) {
 // place's rarer creatures came as often as its common ones; until
 // 2.12.2026 of the stage's place alone), the Portal Części pieces of the
 // stage's part (portalPart); a material or a part, piece by piece, is now
-// and then rarer, as the explorations' finds at the stage's level
-// (rarityUpChances). A fight's loot takes the week of its entry (`week`,
+// and then rarer, oftener than the explorations' finds at the stage's
+// level (rarerChances with rarerOf). A fight's loot takes the week of its entry (`week`,
 // weeks.js): its share more (or less) of a Portal Złota's gold and a Portal
 // Materiałów's pieces, made whole with the loot's draws; a sweep, no fight,
 // keeps the stage's loot as it is. `classLevel` as in portalExpected.
@@ -219,7 +227,7 @@ export function portalLoot(portal, stage, first, rng, content, week = null, clas
   if (portal.loot === 'gold') return { ...loot, gold: pieces };
   if (portal.loot === 'resource') return { ...loot, resources: { [String(portal.resource)]: pieces } };
   /** @type {number[]} */
-  const chances = rarityUpChances(stage, content);
+  const chances = rarerChances(stage, rarerOf(content), content);
   /** @param {string} rarityId */
   const raise = (rarityId) => {
     const roll = rng.next();
@@ -228,7 +236,7 @@ export function portalLoot(portal, stage, first, rng, content, week = null, clas
   if (portal.loot === 'material') {
     const places = portalPlaces(portal, stage, content);
     for (let i = 0; i < pieces; i++) {
-      const key = placeMaterial(rng.pick(places), stage, rng, content);
+      const key = placeMaterial(rng.pick(places), stage, rng, content, rarerOf(content));
       if (!key) continue;
       loot.materials[key] = (loot.materials[key] ?? 0) + 1;
     }
@@ -305,11 +313,9 @@ export function portalSweepAll(left, seed, content, classLevel = 0) {
   /** @type {Loot} */
   const total = { gold: 0, resources: {}, materials: {}, parts: {} };
   const swept = left.map(({ portalId, stage, count }) => {
-    /** @type {Loot} */
-    const sum = { gold: 0, resources: {}, materials: {}, parts: {} };
-    for (let i = 0; i < count; i++) addLoot(sum, portalSweep(portalId, stage, `${seed}:${portalId}:${i}`, content, classLevel));
+    const sum = portalSweepMany(portalId, stage, count, seed, content, classLevel);
     addLoot(total, sum);
-    return { portal: portalId, stage, count, loot: portalLootText(sum, content) };
+    return { portal: portalId, stage, count, loot: sum.loot };
   });
   const list = swept.map((one) => `${portalById(one.portal, content)?.name} ×${one.count}: ${one.loot}`).join('; ');
   return { ...total, swept, text: say(content.portals.texts, 'sweptAll', swept.length, { list }) };
@@ -488,9 +494,28 @@ export function portalSeries(hunts, { best, level }, content) {
   };
 }
 
+// `count` sweeps of one portal at once, each drawn on its own as a single
+// one: their loot together and its line. `classLevel` as in portalExpected.
+/**
+ * @param {string} portalId
+ * @param {number} stage
+ * @param {number} count
+ * @param {string | number} seed
+ * @param {Content} content
+ * @param {number} [classLevel]
+ */
+export function portalSweepMany(portalId, stage, count, seed, content, classLevel = 0) {
+  /** @type {Loot} */
+  const sum = { gold: 0, resources: {}, materials: {}, parts: {} };
+  for (let i = 0; i < count; i++) addLoot(sum, portalSweep(portalId, stage, `${seed}:${portalId}:${i}`, content, classLevel));
+  const text = portalLootText(sum, content);
+  return { ...sum, loot: text, text: say(content.portals.texts, 'sweptMany', stage, { stage, count, loot: text }) };
+}
+
 // A sweep of a won stage (the author: "Na czyszczenia (swipe'y) będzie
-// ograniczona ilość - do 5 dziennie"): its plain loot at once, with no
-// fight, and its line. `classLevel` as in portalExpected.
+// ograniczona ilość - do 5 dziennie"; since 25.12.2026 ten, sweeps.perDay):
+// its plain loot at once, with no fight, and its line. `classLevel` as in
+// portalExpected.
 /**
  * @param {string} portalId
  * @param {number} stage

@@ -273,16 +273,31 @@ export function mountPortalBoard(container, { navigate, heading }) {
     const sweep =
       portal.best > 0 && [
         h('p', {
-          class: 'muted',
+          class: 'muted portal-sweeps-left',
           text: t('Czyszczenie stopnia {stage}: {loot}. Na dziś zostało: {left} z {perDay}.', { stage: portal.best, loot: lootText(portal, portal.sweepLoot, portal.sweepPart), left: portal.sweepsLeft, perDay: view.sweepsPerDay }),
         }),
-        h('button', {
-          type: 'button',
-          class: 'button button--world',
-          disabled: portal.sweepsLeft === 0,
-          text: t('Wyczyść stopień {stage}', { stage: portal.best }),
-          onClick: (event) => withButton(event.currentTarget, () => swept(call('POST', '/api/portals/sweep', { portal: portal.id }))),
-        }),
+        h(
+          'div',
+          { class: 'portal-sweeps' },
+          h('button', {
+            type: 'button',
+            class: 'button button--world portal-sweeps-one',
+            disabled: portal.sweepsLeft === 0,
+            text: t('Wyczyść stopień {stage}', { stage: portal.best }),
+            onClick: (event) => withButton(event.currentTarget, () => swept(call('POST', '/api/portals/sweep', { portal: portal.id }))),
+          }),
+          // All that are left here today at one tap, as ×5 and ×10 of the
+          // fights (since 25.12.2026 there are ten a day).
+          portal.sweepsLeft > 1 &&
+            h('button', {
+              type: 'button',
+              class: 'button button--world portal-sweeps-all',
+              title: t('Wyczyść stopień {stage} {count} razy naraz.', { stage: portal.best, count: portal.sweepsLeft }),
+              'aria-label': t('Wyczyść stopień {stage} {count} razy naraz.', { stage: portal.best, count: portal.sweepsLeft }),
+              text: `×${portal.sweepsLeft}`,
+              onClick: (event) => withButton(event.currentTarget, () => swept(call('POST', '/api/portals/sweep', { portal: portal.id, all: true }))),
+            }),
+        ),
       ];
     return [
       h('h2', { class: sheet ? 'sheet-title' : 'card-title', text: portal.name }),
