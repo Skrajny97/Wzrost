@@ -17,15 +17,18 @@
 // On a computer the stores stand beside the title and three things that wait
 // over the picture.
 //
-// In the picture a tap on a room gathers what waits over it, or says whom the
-// room works for, what it makes and what its next level takes; a tap on the
-// wagon does the same for the wagon, one on a roof opens its Bractwo's card.
+// In the picture a tap on a room gathers what waits over it, or opens its
+// window (huts-room.js): what goes on there, whom it works for and who works
+// there. A tap on the wagon does the same for the wagon (huts-wagon.js), one
+// on a roof opens its Bractwo's card, one on the oak its boughs (huts-oak.js).
 // A person held for a moment comes up in the hand and can be carried to
 // another room or to bed, the rooms marked by how they would do there. What
 // people want of the player stands over their heads, and a tap on them opens
 // it: what they say, ask for or would like, a gift, a moment with a choice.
 // What has gone wrong is marked in red where it is, with its two ways out,
-// and those who would like to live here wait under the oak.
+// and those who would like to live here wait under the oak. The first visit
+// has a window of its own (huts-arrival.js), and every window begins with
+// what goes on now.
 //
 // Over the canvas lies a button for each room, unseen, so the place can be
 // used with a keyboard and read by a screen reader too.

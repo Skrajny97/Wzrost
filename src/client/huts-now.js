@@ -110,6 +110,7 @@ export function mattersOf(place, resources = []) {
  * room is full.
  */
 export function hintOf(place, resources = []) {
+  if (place.evening) return { id: 'evening', tone: 'hint', pic: { huts: `feast-${place.evening.id}` }, text: t('{name}: wszyscy świętują pod dębem. Do pracy wrócą rano.', { name: place.evening.name }), act: t('Zobacz'), go: ['oak'] };
   const rooms = roomsOf(place);
   const build = place.builds.find((one) => one.level === 1) ?? place.builds[0];
   if (build?.enough && place.builders.length > 0) {

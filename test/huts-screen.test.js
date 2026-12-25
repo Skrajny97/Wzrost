@@ -128,6 +128,7 @@ test('when nothing waits, „Co teraz” says what comes next: what can be built
   Object.assign(huts[1].floors[0], { aim: 'you', fullAt: NOW + 5 * 3600000 });
   assert.match(plain(hintOf(place({ huts }))), /^Wszyscy pracują\. W Izbie herbalists-0 zbierzesz towar/);
   assert.equal(hintOf(place()).id, 'calm');
+  assert.equal(plain(hintOf(place({ evening: { id: 'szczodre-gody', name: 'Szczodre Gody' } }))), 'Szczodre Gody: wszyscy świętują pod dębem. Do pracy wrócą rano.');
   assert.equal(amountOf({ kind: 'store', key: 'food' }, 6).replace(/\u00a0/g, ' '), '6 jedzenia');
   assert.equal(whereIs({ in: 'w Kuźni' }), 'W\u00a0Kuźni');
 });
