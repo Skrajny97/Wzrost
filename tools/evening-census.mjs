@@ -141,15 +141,15 @@ const BANDS = [0.5, 0.8, 1, 1.25, 2, 4, 10];
 const bandName = (index) => (index === 0 ? `poniżej ${BANDS[0]}` : index === BANDS.length ? `od ${BANDS.at(-1)}` : `${BANDS[index - 1]}–${BANDS[index]}`);
 const SETTLED = "winner IN ('target', 'invader')";
 const line = (name, rows) => console.log(`  ${name}: ${rows.map((row) => `${row.name}: ${row.n < LEAST ? `<${LEAST}` : `${row.n}, obrona ${share(row.kept, row.n)}${row.reckoned === undefined ? '' : ` (gra liczy ${share(row.reckoned, row.n)})`}`}`).join('; ')}`);
-const engine = await import('../src/engine/index.js');
-const rules = engine.buildContent((await import('./validate-data.mjs')).loadData());
+const { invasionChance } = await import('../src/engine/invasions.js');
+const rules = (await import('../src/engine/index.js')).buildContent((await import('./validate-data.mjs')).loadData());
 const every = await select(`SELECT ratio, winner = 'target' AS kept FROM invasions WHERE ${SETTLED}`);
 line(
   'ile razy silniejszy Najeźdźca',
   [...BANDS, Infinity]
     .map((to, index) => {
       const rows = every.filter(({ ratio }) => ratio < to && ratio >= (BANDS[index - 1] ?? 0));
-      return { name: bandName(index), n: rows.length, kept: rows.reduce((sum, row) => sum + row.kept, 0), reckoned: rows.reduce((sum, row) => sum + 1 - engine.invasionChance(row.ratio, rules), 0) };
+      return { name: bandName(index), n: rows.length, kept: rows.reduce((sum, row) => sum + row.kept, 0), reckoned: rows.reduce((sum, row) => sum + 1 - invasionChance(row.ratio, rules), 0) };
     })
     .filter((row) => row.n > 0),
 );
