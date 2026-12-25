@@ -1,0 +1,56 @@
+[
+ {
+  "plik": "cma-kobieta-E",
+  "klasa": "Cień",
+  "plec": "kobieta",
+  "nazwa": "Zmierzchnica",
+  "nazwaEn": "Death's-head Hawkmoth",
+  "opis": "Ta sama maska co u mężczyzny, pod złotym diademem, z długimi czarnymi włosami na wietrze.",
+  "opisEn": "The same mask as the man's, under a golden diadem, with long black hair in the wind."
+ },
+ {
+  "plik": "cma-kobieta-F",
+  "klasa": "Cień",
+  "plec": "kobieta",
+  "nazwa": "Zmierzchnica",
+  "nazwaEn": "Death's-head Hawkmoth",
+  "opis": "Ta sama maska i kaptur co u mężczyzny, spod kaptura spływa kosmyk czarnych włosów.",
+  "opisEn": "The same mask and hood as the man's, with a lock of black hair falling from under the hood."
+ },
+ {
+  "plik": "jesien-A",
+  "klasa": "Łucznik",
+  "plec": "mężczyzna",
+  "nazwa": "Złota Jesień",
+  "nazwaEn": "Golden Autumn",
+  "opis": "Płaszcz z żywych liści klonu: na ramionach złotych, przy ziemi czerwonych. W zbroi z dębowej kory i w łuku płynie złoty sok.",
+  "opisEn": "A cloak of living maple leaves, gold at the shoulders and crimson at the hem. Golden sap runs through his armour of oak bark and through his bow."
+ },
+ {
+  "plik": "zmij-A",
+  "klasa": "Łucznik",
+  "plec": "mężczyzna",
+  "nazwa": "Żmijowy Łuk",
+  "nazwaEn": "Wyrm Bow",
+  "opis": "Jego łuk żyje: to zielony żmij o złotych rogach, z cięciwą od szyi po ogon. Zbroja z zielonych łusek, czarny płaszcz podbity złotem.",
+  "opisEn": "His bow is alive: a green wyrm with golden horns, its string running from neck to tail. Armour of green scales and a black cloak lined with gold."
+ },
+ {
+  "plik": "dzwon-A",
+  "klasa": "Kleryk",
+  "plec": "mężczyzna",
+  "nazwa": "Spiżowe Serce",
+  "nazwaEn": "Heart of Bronze",
+  "opis": "Na plecach niesie wielki dzwon, z którego bije złote światło. Jego buława to serce tego dzwonu.",
+  "opisEn": "On his back he carries a great bell with golden light pouring out of it. His mace is the clapper of that bell."
+ },
+ {
+  "plik": "organy-A",
+  "klasa": "Kleryk",
+  "plec": "mężczyzna",
+  "nazwa": "Srebrny Hymn",
+  "nazwaEn": "Silver Hymn",
+  "opis": "Na plecach niesie całe organy: trzy wieże srebrnych piszczałek w rzeźbionym drewnie, a w każdej piszczałce świeci złote światło.",
+  "opisEn": "On his back he carries a whole organ: three towers of silver pipes in carved wood, with golden light glowing in every pipe."
+ }
+]

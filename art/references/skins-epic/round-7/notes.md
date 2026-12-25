@@ -1,0 +1,221 @@
+# Epickie skórki (1500 Punktów Systemu): rozeznanie, etap 1 (24.12.2026)
+
+## Co jest dziś
+- 21 skórek (`kind: "outfit"` w `data/cosmetics.json`), wszystkie po 800 Punktów Systemu: po cztery na klasę i jedna wspólna (Noc Sylwestrowa). Każda to człowiek w stroju, z ludzką twarzą i dłońmi.
+- Pliki jednej skórki (wygląd `skin-…`), osobno dla mężczyzny i kobiety: portret 96 × 128, arkusz chodu i jeździec, każdy w podstawowym i ośmiu odcieniach skóry (razem 54 pliki). Popiersie gra wycina z portretu.
+- Żadna nie ma własnych efektów: rusza się sama postać. Efekty dają tylko aury, ślady, ramki i wierzchowce.
+
+## Czego nie powtarzać (obejrzane na obrazkach)
+- Wojownik: futra, zbroje, rogi, złoto ze skrzydłami, żar w pęknięciach (Burzyciel, Niepowstrzymany, Zbroja Swaroga), kamienna zbroja z niebieskimi runami i wieżami (Tytan).
+- Łucznik: las, poroże, wilki, skrzydła, księżyc, złote słońce, błyskawice.
+- Mag: ogień, lód, zorza, druid, woda, kosmos z planetami (Demiurg).
+- Kleryk: szaty w kremie i złocie, zbroje, skrzydła, płonące miecze, wielkie oko.
+- Cień: kaptury, fiolet, kości, zielony i błękitny ogień dusz, czarne skrzydła, kruk, lis, słoma.
+- Stwory blisko pomysłów: Płanetnik (brodaty czarownik na chmurze), Burzowy Olbrzym, Stolem i Kamiennik (szare głazy), Raróg (złoty feniks), Gromnica (biała świeca z niebieskim ogniem), Woskowa Lalka, Smolna Ćma i Duszoskrzydły motyl, Żywiczny golem, Witraż, Zwierciadło, Pochwist i Strzybóg (wiatr).
+
+## Pomysły: po jednym na klasę, każdy z innego materiału i w innych kolorach
+| Klasa | Skórka | Z czego jest | Sylwetka | Kolory |
+|---|---|---|---|---|
+| Wojownik | Duch Gór | skała, śnieg, sosny, wodospad | góra na dwóch nogach: ośnieżone szczyty zamiast barków | granit, biel, zieleń, błękit wody |
+| Łucznik | Rajski Ptak | pióra z Wyraju | ptasia głowa z czubem i wielki ogon z oczami za plecami | szmaragd, szafir, złoto |
+| Mag | Chmurnik | burzowa chmura | kłęby zamiast barków, deszcz zamiast nóg | stal, fiolet, błysk pioruna |
+| Kleryk | Latarnik Dusz | nocna tkanina i znicze z Dziadów | latarnia zamiast głowy, na barkach rzędy lampionów | granat, żelazo, ciepłe światła: czerwień, bursztyn, zieleń, fiolet |
+| Cień | Zmierzchnica | aksamitna ćma | czułki, futrzany kołnierz, cztery wzorzyste skrzydła jak płaszcz | czerń, rdza, ochra, kość |
+
+Żadna nie ma ludzkiej skóry, więc każdej wystarczy jedna wersja zamiast dziewięciu.
+
+## Wybrane portrety (mężczyźni)
+Zamówienia są w grupie `skins` w `art/prompts.json` na gałęzi roboczej, szkice na `art-drafts`. Poprawki ręczne: `skins/art/retouch.py`.
+- Wojownik: A i B z `epic-warrior-male` (szkice 2 i 1).
+- Łucznik: A i B z `epic-archer-male-falcon` (szkice 2 i 3). Poprawione ręcznie: rant naramiennika przy dziobie, cięciwa między nogami.
+- Mag: A i B z `epic-mage-male-both` (szkice 3 i 2).
+- Kleryk: A i B z `epic-cleric-male-bright` (szkice 0 i 1). Poprawione ręcznie: laska bez przerw, jaśniejsze żelazo.
+- Cień: A z `epic-shadow-male-regal` (szkic 2), B z `epic-shadow-male-whole` (szkic 2), ciało w kolorach A.
+
+## Film
+`skins/art/film.py` (portret), `march.py` (marsz), `ride.py` (jazda); postać w `storm.py`, chmury w `clouds.py`. Wszystko na siatce pikseli rysunku i w jego kolorach, bez losowości poza ziarnem, więc da się to przepisać na małe płótna gry jeden do jednego.
+
+## Na etap 2
+- Chmurnik i Latarnik nie mają nóg: chód to unoszenie się i ruch samej chmury albo mgły, bez rysowania kroków w PixelLab. Duch Gór, Ptak i Zmierzchnica potrzebują zwykłych chodów.
+- Każda skórka to jedna wersja na płeć (bez odcieni skóry): 6 plików zamiast 54.
+- Aura zostaje wolna: nic nie krąży wokół postaci. Własne ślady skórki (kałuże, znicze, oczka) ustępują śladom kupionym w Sklepie, gdy gracz je założy.
+- Telefon: portret jako gotowy pasek klatek, smuga na jednym małym płótnie, wszystko z jednego zegara sceny. Przy wyłączonych animacjach stoi nieruchoma pierwsza klatka.
+
+# Runda 2 (24.12.2026, po ocenie autora)
+
+Kierunek po ocenach: człowiek wyraźnie przemieniony (półmaska albo świecące oczy, broń ze światła, płaszcz z żywiołu), usta i broda odsłonięte, poza spokojna jak na portretach ewolucji, cała sylwetka w płótnie z choćby jednym pustym pikselem z każdej strony.
+
+## Z czego powstał każdy portret (`skins/ocena2/`)
+Zamówienia: grupa `skins`, gałąź robocza. Składanie i poprawki ręczne: `skins/art2/finish.py` (jedna funkcja na portret), wzory: `pose.py`, `pose2.py`, `mage_patterns.py`.
+- lucznik-A: `epic-archer-man-fan` (szkic 3); lucznik-B: `epic-archer-man-draw` (szkic 0), przyjęty z uwagą o pozie.
+- lucznik2-A: `epic-archer-man-stand` (szkic 2), maska domalowana na wzór lucznik-B; lucznik2-B: `epic-archer-man-a` (szkic 3) z domalowaną maską i strzałą, odłożony (dotyka brzegów).
+- wojownik-A: `epic-warrior-man-a` (szkic 1), w ruchu; wojownik-B: `epic-warrior-man-stone` (szkic 2).
+- mag-A: `epic-mage-man-bolt` (szkic 0); mag-B: `epic-mage-man-rain` (szkic 0, piana ze szkicu 3, maska malowana ręcznie).
+- kleryk-A: `epic-cleric-man-lantern` (szkic 2, mgła ze szkicu 0); kleryk-B: `epic-cleric-man-candles` (szkic 0, kostur bez zwieńczenia, żeby nie był krzyżem).
+- cien-A: `epic-shadow-man-moth` (szkic 2, głowa ze szkicu 1, maska malowana ręcznie); cien-B: `epic-shadow-man-skull` (szkic 3, głowa i buty ze szkicu 0).
+Skóra jest w kolorach z portretów gry (`SKIN` w `finish.py`), więc nada się do odcieni.
+
+## Film (`lucznik2-film.mp4`)
+`skins/art2/film2.py`: portret (`icon.py`), marsz i jazda (`flight.py`), strój, pióra, puch i ślady (`bird.py`); koń i krainy z rundy 1 (`skins/art/ride.py`, `scene.py`).
+Chód i jeździec są robocze: to Syn Peruna z gry, przebrany kodem w maskę i pióra. Właściwe chody i jeźdźców rysuje się w etapie 2 według przyjętego portretu.
+Płaszcz to osobne pióra rysowane z zegara sceny (8 w marszu, 7 w jeździe, 3 w trenie), więc w grze może to być małe płótno zamiast nowych klatek.
+
+# Runda 3 (25.12)
+
+## Dlaczego ruch z 3479-2 wyglądał dziwnie i jaki ma być
+
+- Ciało szło krokiem innej formy (Syn Peruna, 8 klatek na sekundę), a płaszcz z osobnych piór rysował kod 24 razy na sekundę. Płaszcz i postać nie były w tym samym rytmie, a pióra wyglądały jak wachlarz patyków, nie jak materiał.
+- Płaszcz z ogonem był za duży dla postaci wysokiej na około 110 pikseli i miał naraz za dużo świecących oczu. Zbroja i łuk nie zgadzały się z portretem.
+- Teraz odwrotnie: skórka dostaje własny chód i własnego jeźdźca narysowanych w PixelLab na manekinie (`mannequin-2.png` i szkielet z `tools/walk-skeleton.py`, jeździec na `mannequin-rider.png`). Płaszcz, włosy i broń są częścią rysunku każdej klatki i ruszają się z krokiem.
+- Efekty dochodzą dopiero po przyjęciu samego chodu i jazdy. Tylko małe i tylko z materiału skórki: iskra przeskakująca między zębami korony, błysk na ostrzu, światło płynące w płaszczu, piana na brzegu wodospadu. Zmieniają się co klatkę chodu (8 na sekundę), nie częściej, i nie wychodzą dalej niż kilka pikseli poza postać.
+- Żadnych śladów na ziemi, ogonów ani rzeczy lecących za postacią.
+
+## Nazwy
+
+- Mag A i Czarodziejka: „Gniew Niebios” (po angielsku „Wrath of the Heavens”), ta sama nazwa dla obu płci. Wybór autora (3481-C, 25.12).
+
+## Portrety rundy 3: z którego zamówienia jest który
+
+Zamówienia są w grupie `skins` w `art/prompts.json` na gałęzi roboczej, wzory w `art/references/skins-epic/round-3/`. Dziesięć zamówień po 4 wersje.
+
+- `wojowniczka-A`, `wojowniczka-B`: `epic3-warrior-woman`, wersje 1 i 3. Wzór: przyjęty Wojownik A. Ręcznie: skóra w kolorach gry, świecące błękitne oczy, usta.
+- `magini-A`: `epic3-mage-woman`, wersja 4. Ręcznie: pioruny w chmurze i na dłoni takie jak u Maga A, twarz, złoto.
+- `magini-B`: `epic3-mage-woman`, wersja 1 z koroną z wersji 3. Ręcznie: korona, młodsza twarz, złoto.
+- `smoczy-A`: `epic3-archer-dragon3`, wersja 2 (skrzydła, łuk, strzała) z korpusem, głową i prawą nogą wersji 4. Dwa wcześniejsze zamówienia (`epic3-archer-dragon`, `epic3-archer-dragon2`) ucinały stopy albo łuk, więc wzór złożyłem ręcznie z ich najlepszych części.
+- `smoczy-B`: `epic3-archer-dragon3`, wersja 3. Ręcznie: prosta cięciwa od końca do końca, żar między łuskami, płonąca strzała w drugiej dłoni, oko czaszki.
+- `aniol-A`: `epic3-cleric-angel2`, wersja 4, na wzorze z `epic3-cleric-angel` (wersja 3) ze skrzydłami do ziemi i żarem na piórach. Ręcznie: głowica buławy, aureola, twarz, pióra pod przedramieniem.
+- `czas-A`: `epic3-cleric-time`, wersja 3 z twarzą wersji 1. Ręcznie: wszystkie cyfry rzymskie od nowa, druga wskazówka (dziesięć po dziesiątej), piasek za butami.
+- `ksiezyc-A`, `ksiezyc-B`: `epic3-shadow-moon2`, wersje 1 i 2. Pierwsze zamówienie (`epic3-shadow-moon`) dało zbroję i głowę prawie jak u „Władcy Cieni”, więc drugie poszło na własnym wzorze: długi płaszcz, szarfa, większy półksiężyc. Ręcznie: twarze, świecące linie zbroi, klamra w kształcie półksiężyca (A).
+
+Czego ta runda nauczyła: autorowi podoba się człowiek z odsłoniętą twarzą i jeden wielki znak widoczny z daleka (korona, góry, zegar, półksiężyc, skrzydła). Świeci tylko to, co należy do postaci: oczy, szczeliny zbroi, brzegi płaszcza, broń.
+
+# Etap 2: chody i jazda (25.12), bez efektów
+
+Pliki w `ruch/`: `<kto>-chod.mp4` (siedem pętli w tempie gry, potem jedna trzy razy wolniej), `<kto>-jazda-1.mp4` i `-2.mp4` (kłus na Koniu z gry), arkusze gry `<kto>-chod-gra.png` (1024 × 128, 8 klatek) i jeźdźcy `<kto>-jazda-N-gra.png` (96 × 104, siodło w 42, 67) z powiększeniami `-x6.png`.
+
+- Klatki startowe: `skin-epic-warrior-male` (wersja 4) i `skin-epic-mage-male` (wersja 3) w grupie `walk-starts`, wzory: przyjęty portret i szary manekin w pozie 2. Poprawione ręcznie przed animacją (pięść Wojownika, żyłka na twarzy Maga, woda między nogami) i zapisane jako `art/references/walks/start/skin-epic-<klasa>-male.png`.
+- Animacja: `art/walks.json`, po dwie na postać. Wojownik z ziarna 466850613 (płaszcz trzyma jeden kształt), Mag z 1426537117.
+- Czyszczenie: `walk-palette.py`, `walk-outline.py`, `walk-dark-outline.py --dark-edges`. Koronę z piorunów kładzie się dopiero po obrysie, bo narzędzie bierze jej blask za jasny brzeg i przycina ostrza.
+- Twarz (u Maga z koroną) to w każdej klatce ta sama twarz klatki startowej, co do piksela. Góra na barku Wojownika przesuwa się z ręką o 6 pikseli, chmura na barkach Maga o 3.
+- Jeźdźcy: `rider6-skin-epic-<klasa>-male`, po 4 wersje, do wyboru dwie: Wojownik 2 i 3, Mag 1 i 3, na dużym płótnie i w skali 1 (`rider-place.py`, `rider-bake.py`), w kolorach klatki startowej chodu. Głowa Maga to głowa z chodu, pomniejszona o całe wiersze i kolumny. Chmurny płaszcz Maga 1 skrócony, żeby kończył się nad stopą.
+- Dłonie puste jak u wszystkich ostatnich form i skórek: młot i kostur zostają na portretach.
+- Skrypty: `walk/` (zamówienia, poprawki klatek, filmy).
+
+# Runda 4 (25.12, w nocy)
+
+## Co wynikło z ocen rundy 3
+
+- Przyjęte: Wojowniczka A, Magini A, Łowca Smoków B (z uwagą: „okey, ale trzeba twarz przerobić, niewyraźna, szczególnie oczy”), chody obu mężczyzn i ich pierwsi jeźdźcy. Cień zostaje „Zmierzchnicą” (3478-B) na stałe.
+- Odrzucone: Upadły Anioł („zbyt podobny do Łowcy Smoków”), Władca Czasu („Zbyt nudny i generyczny”), Krwawy Księżyc („to juz lepiej cos unikalnego jak ta opcja przyjęta wcześniej”).
+- Wniosek: najpierw pomysł, jakiego jeszcze nie było, dopiero potem efektowność. Anioł, zegarmistrz i czerwony zabójca to dla autora nuda.
+
+## Portrety (`ocena4/`): z czego powstał który
+
+- `smoczy-B2`: bez zamówienia. Przyjęty smoczy-B z twarzą malowaną ręcznie (`art4/hunter.py`, wariant d); poza twarzą nie zmienił się żaden piksel.
+- `witraz-A` „Żywy Witraż”: `epic4-cleric-glass2`, wersja 1 z częściami wersji 4, na własnym wzorze (`glass-pattern.png`, `glass_pattern.py`) złożonym po pierwszym zamówieniu `epic4-cleric-glass`. Ręcznie: szyby szaty, rozeta, tęcza z pryzmatu, twarz.
+- `glebiny-A` „Władca Głębin”: `epic4-cleric-deep`, wersja 3. Ręcznie: żywy koralowiec w koronie, twarz, perła, światła na meduzie.
+- `glebiny-B`: bez zamówienia. Ten sam król młodszy i bez brody, namalowany na glebiny-A; reszta co do piksela.
+- `cma-kobieta-A`, `cma-kobieta-B`: `epic4-shadow-woman`, wersje 1 i 2. Ręcznie: półmaska, napierśnik (rysunek miał męski tors), okrągła klamra, bo prostokątna wyglądała jak krzyż.
+- `lowczyni-A`, `lowczyni-B` „Łowczyni Smoków”: namalowane na smoczy-B2 (`art4/huntress.py`). Zamówienie `epic4-archer-woman` powtórzyło strój mężczyzny i dało pomysły: rozpuszczone włosy, warkocz, płonący łuk. Ręcznie: twarz, włosy, łuska na piersi, węższa talia. W A włosy żarzą się na końcach, w B płonie łuk, a w warkoczu tli się żar. Kościanej łapy na ramieniu z rysunku nie ma, bo wyglądała dziwnie.
+
+## Chody i jazda kobiet i Cienia (`ruch/`, gotowe pliki i maski w `ruch/final/`)
+
+- Klatki startowe: `skin-epic-warrior-female-2` (wersja 3), `skin-epic-mage-female-2` (wersja 1), `skin-epic-shadow-male` (wersja 2), poprawione ręcznie (`walk/start_fix4.py`). Pierwsze zamówienia kobiet były za wysokie albo za szerokie. Pomogło podanie przyjętego obrazka mężczyzny jako głównego wzoru: ta sama poza, wielkość i miejsce, tylko kobieta.
+- Animacje, ziarna: Wojowniczka 929928041, Magini 1293471852, Cień 618633751.
+- Czyszczenie: `walk/clean4.py` (narzędzia gry i jedna głowa we wszystkich klatkach), potem `walk/fix4.py` (poprawki klatka po klatce). Magini ma rozcięcie szaty w każdym kroku, tak jak Mag; rysunek gubił je w klatkach 2, 7 i 8. Czaszka na skrzydle Cienia to wszędzie ten sam rysunek, pochylony razem z materiałem (`walk/emblem4.py`).
+- Zmierzone: głowa co do piksela ta sama w 8 klatkach każdego chodu, żadnych dziur ani zgubionych pikseli, linia stóp i kadr jak u przyjętych mężczyzn.
+- Jeźdźcy (`walk/riders_fix4.py`): Wojowniczka i Cień z zamówień `rider6-skin-epic-…` (wybór w `walk/picks4.json`), Magini na przyjętym jeźdźcu Maga z własną głową, włosami i długą szatą. Wojowniczka i Magini mają po jednym, Cień dwóch do wyboru.
+- Maski dla efektów: jeden kolor na część (`ruch/final/masks.json`, `walk/masks4.py`). Dla Cienia doszły: czaszka, pierścień i sztylety ze światła (tylko na portrecie).
+
+## Czego jeszcze nie ma
+
+- Oceny autora: cała runda 4.
+- Chodów i jeźdźców: Łowca i Łowczyni Smoków, kobieta Cienia, Kleryk.
+- Kobiety Kleryka: narysuje się ją po wyborze autora między „Żywym Witrażem” a „Władcą Głębin”.
+- Odcieni skóry. Skóra jest wszędzie w kolorach gry, więc narzędzia do odcieni zadziałają.
+- Broni w chodzie: dłonie są puste, jak u ostatnich form i skórek.
+
+# Runda 5 (25.12, w nocy)
+
+## Łowca Smoków: chód i jazda (`ruch/`, gotowe pliki i maski w `ruch/final/lowca-smokow-male…`)
+
+- Klatka startowa: `skin-epic-archer-male`, wersja 2. Główny wzór to przyjęty chód Wojownika (ta sama poza, wielkość i miejsce), drugi to portret smoczy-B2. Wszystkie cztery wersje miały od razu dobrą pozę, więc tak zamawiać kolejne.
+- Ręcznie (`walk/start5.py`): czaszka na barku wzięta wprost z przyjętego portretu, bo na rysunku patrzyła do tyłu; oko, broda i włosy w kolorach portretu; jasne pazury skrzydeł.
+- Animacja: ziarno 836121069. Rysunek trzymał skrzydła sztywno i gubił pięść w klatkach 1 i 8, a czaszka przeskakiwała o 5–6 pikseli.
+- Po poprawkach (`walk/fix5.py`): bliższe skrzydło to jeden rysunek, jego koniec kołysze się o 4 piksele i jest najbliżej ciała, gdy nogi się mijają. Czaszka to jeden rysunek na gładkim torze razem z ręką. Żar na piersi i na spódnicy biegnie w każdej klatce po tych samych brzegach płyt.
+- Zmierzone: głowa i czaszka co do piksela te same w 8 klatkach, linia stóp jak u przyjętego Wojownika.
+- Jeźdźcy (`walk/riders5.py`): ciało z `rider6-skin-epic-archer-male`, wersja 2, skrzydła z wersji 2 (przy plecach) i 4 (odchylone do tyłu). Głowa z chodu pomniejszona o całe wiersze i kolumny, czaszka narysowana osobno dla tej wielkości.
+- Różnica wobec portretu: tam żar tli się plamami między łuskami, a w chodzie i jeździe biegnie liniami po brzegach płyt, bo tak czyta się z daleka.
+- Nowe kolory masek: żar, oko czaszki, płomień strzały (tylko portret).
+
+## Odcienie skóry (`odcienie/`)
+
+- Nazwy jak w grze: `skin-mountain-spirit-…` (Duch Gór) i `skin-wrath-of-heavens-…` (Gniew Niebios). Mężczyźni: portret, chód i jeździec, kobiety: na razie sam portret, bo ich chody i jeźdźcy czekają na ocenę.
+- Zrobione narzędziami gry (`portrait-tones.py`, `walk-tones.py`, `rider-tones.py`) bez zmian w ich kodzie. Do gry trzeba dołożyć cztery maski z `odcienie/tools/portrait-masks/` i wpisy z `walk-tones.json` i `rider-tones.json` z tego samego katalogu, wtedy narzędzia odtworzą te same pliki.
+- W chodzie i jeździe skóra ma `span` od -0,35 do 0,6. Bez tego narzędzie brało najczęstszy kolor twarzy za światło: skóra wychodziła jaśniejsza niż na portrecie, a cień był za płytki.
+- Bez zmian zostają oczy, rzęsy, żyłka na twarzy, korona i pioruny. Usta kobiet trzymają swój kolor i tylko ciemnieją z odcieniem, wargi mężczyzn są w kolorze skóry (u Maga lekko czerwieńsze).
+- Sprawdzone: w żadnym z ośmiu odcieni nie zmienił się piksel spoza skóry. Obejrzane wszystkie arkusze `arkusz-…png`, twarze i dłonie w powiększeniu.
+
+# Runda 6 (25.12, nad ranem)
+
+## Jak teraz powstają twarze
+
+- Twarz malowana ręcznie odpadła dwa razy, więc głowę rysuje PixelLab w masce (`"tool": "inpaint"`, przezroczyste tło): biel maski rysuje od nowa, a reszta zostaje co do piksela. Jedno wywołanie to jeden obrazek, więc 4 wersje to 4 wywołania.
+- Oczy muszą mieć jasną tęczówkę: niebieską, zieloną, bursztynową albo fioletową. Brązowa zlewa się w tej wielkości z rzęsami w ciemną plamę.
+- Maskę robić o 2–3 piksele szerszą niż głowa. Gdy głowa jest odwrócona, dalsze oko ginie przy krawędzi, więc w poleceniu pisać „seen from the front and turned only a little”.
+
+## Portrety (`ocena5/`): z czego powstał który
+
+- `smoczy-C`, `smoczy-D` (na smoczy-B): `epic6-hunter-head-a` 2116165944, `epic6-hunter-head-b` 1718892852.
+- `cma-kobieta-C`, `cma-kobieta-D` (na cma-kobieta-A i B): `epic6-moth-woman-head-a` 1876617074, `epic6-moth-woman-head-b` 347942227. Czułki narysowane osobno (`antennae6.py`): cienkie, długie, w ciemniejszym beżu, bo krótkie i jasne wyglądały jak uszy królika.
+- `lowczyni-C`, `lowczyni-D` (na lowczyni-A i B): `epic6-huntress-head-a` 391289610, `epic6-huntress-head-b` 363594757.
+- `witraz-B` „Żywy Witraż”, okno za plecami: postać `epic6-glass-e` 950005241, wersja 1. W maskach: okno `epic6-window-a` 1853215798, głowa `epic6-glass-face-a` 1762410249, spódnica `epic6-glass-skirt-a` 900047124. Ręcznie (`finish_a.py`): żelazny połysk ramy, gładka klamra, jedna szyba na piersi.
+- `witraz-C` „Żywy Witraż”, płaszcz dnia i nocy: postać `epic6-glass-f` 1210147089, wersja 2. W maskach: niebo `epic6-glass-sky` (ołów z 451296145, światło z 720678417), zbroja `epic6-glass-armour-b` 1741007494, dół płaszcza `epic6-glass-low-b` 2008827549, głowa `epic6-glass-face-c` 1629457477. Ręcznie (`finish_b.py`): prawa pięść to odbicie lewej, światło na ziemi wzięte z rysunku witraz-B, jedna szyba na brzuchu.
+- Szwy zbroi nie mogą krzyżować się na piersi, bo na szkle od razu wychodzi z nich krzyż. Linie nieba nie mogą rozchodzić się od słońca, bo wychodzi koło ze szprychami.
+- Nie udało się: wzór złożony ręcznie jako główny obrazek (`epic6-glass-c`). PixelLab przerysował go na płasko. Lepszy był sam opis słowami, a potem części w maskach.
+
+## Odcienie skóry (`odcienie/`)
+
+- Doszły chody i jeźdźcy obu kobiet (Duch Gór, Gniew Niebios) oraz portret, chód i jeździec mężczyzny Zmierzchnicy. Razem pięć wyglądów po dziewięć odcieni.
+- Zmierzchnica nie miała jeszcze nazwy w grze (gałąź `ccr-w78`), więc jej pliki nazywają się `skin-moth-male`.
+- Sprawdzone: obrazki wyjściowe czterech pierwszych wyglądów są co do piksela te same co w `ccr-w78`. W żadnym odcieniu nie zmieniły się oczy, usta, żyłka na twarzy, korona ani kość. Trochę pikseli w kolorze skóry zostało w chodzie Gniewu Niebios (15 u kobiety, 4 u mężczyzny). To złoto błyskawicy na piersi, nie skóra.
+
+## Co dalej
+
+- Po wyborze twarzy Łowcy Smoków: ta sama głowa w chodzie i u jeźdźca (`walk/start5.py`, potem `fix5.py`, `riders5.py`, `films5.py`, `masks5.py`).
+- Po wyborze Żywego Witraża: kobieta na wzór wybranego mężczyzny, potem chód i jazda. Z boku okno z `witraz-B` widać jako szklany płaszcz opadający za plecami, więc klatkę startową trzeba tak opisać od razu.
+- Chody i jeźdźcy: Łowczyni Smoków, kobieta Zmierzchnicy, Kleryk.
+
+# Runda 7 (25.12, przed południem)
+
+## Co wynikło z ocen rundy 6
+
+- Odrzucone: Łowca Smoków w całości („nie no jednak widze ze brzydki portret, dziwnie wszystko jest trzymane i nienaturalnie”), razem z chodem i jeźdźcami, obie Łowczynie i oba Żywe Witraże. Kobieta Zmierzchnicy bez maski też („maska musi być”).
+- Przyjęte: wszystkie odcienie skóry.
+- Wniosek: autor patrzy, czy człowiek trzyma rzeczy tak, jak trzymałby je naprawdę. Łuk stoi więc pionowo przy boku, dolnym końcem na ziemi, dłoń jest zaciśnięta na majdanie, druga leży na pasie, a strzały nie ma wcale.
+
+## Portrety (`ocena6/`): z czego powstał który
+
+- `cma-kobieta-E`: twarz 3502-A i maska przyjętego mężczyzny (3478-B) co do piksela, założona pod diadem. Ręcznie: pełniejsze usta. Maski narysowane przez PixelLab (`epic7-moth-woman-a`) miały namalowane brwi i wyglądały jak makijaż.
+- `cma-kobieta-F`: kaptur i maska mężczyzny na jej ciele, usta, broda, szyja i kosmyk włosów z 3502-A (`moth7.py`).
+- `jesien-A` „Złota Jesień”: postać `epic7-archer-autumn2`, wersja 2, na wzorze z `epic7-archer-autumn`. W maskach: liście `epic7-autumn-leaves` 908334944, głowa `epic7-autumn-head` 53072204. Ręcznie: usunięta gałąź za barkiem, złoty sok w łuku i świetlista cięciwa.
+- `zmij-A` „Żmijowy Łuk”: postać `epic7-archer-wyrm3`, wersja 4, w odbiciu lustrzanym, żeby dwaj łucznicy nie stali tak samo. W maskach: głowa smoka `epic7-wyrm-dragon` 1979106894, głowa mężczyzny `epic7-wyrm-head` 677013931. Ręcznie: rozplątany ogon, pięść i klamra z wersji 2, jaśniejsze tęczówki.
+- `dzwon-A` „Spiżowe Serce”: mężczyzna wycięty z `epic7-cleric-bell`, wersja 4, z pancerzem przebarwionym na ciemną stal. W maskach: dzwon `epic7-bell` 843138194, głowa `epic7-bell-head` 359917190. Ręcznie: światło we wnętrzu dzwonu, równy obrys.
+- `organy-A` „Srebrny Hymn”: postać `epic7-cleric-organ3`, wersja 4. W maskach: dolne końce wież `epic7-organ-low` 223807581, głowa `epic7-organ-head` 1143855693. Ręcznie: lewa wieża jako odbicie prawej i laska z bursztynową gałką, bo srebrny kostur ginął na tle piszczałek.
+- Składanie: `art7/make7.py` (zależy od `autumn7.py`, `wyrm7.py`, `bell7.py`, `organ7.py`).
+
+## Pomysły sprawdzone i odłożone (`epic7-…`, szkice na `art-drafts`)
+
+- Łucznik: Żywe Srebro (wyszedł obcisły kombinezon), Łowca Mamutów (za blisko łowców w futrach), Kameleon (zwykły elf w kolorowym płaszczu).
+- Kleryk: Żywa Księga (zwykły mag), porcelana sklejona złotem (biały rycerz), Tkacz Losu (ładny gobelin ze złotym drzewem, ale postać mało epicka).
+
+## Jak zamawiać, żeby wyszło
+
+- Najpierw jedno wywołanie na pomysł (4 wersje za około 8 centów) dla kilku naprawdę różnych pomysłów, potem wybór z rysunków.
+- Do pozy dawać portret Snajpera jako wzór samej postawy, z dopiskiem, czego z niego nie brać.
+- Wielkiego rekwizytu za plecami nie zmniejszać razem z postacią, bo robi się z niego kasza. Lepiej wyciąć postać i kazać PixelLab narysować rekwizyt za nią w masce.
+
+## Co dalej
+
+- Kobiety Łucznika i Kleryka dopiero po wyborze mężczyzn, a chody i jazda po przyjęciu portretów.
+- W chodzie dzwon i organy są na plecach, więc z boku widać je za postacią. Dłonie są puste, jak u wszystkich.
