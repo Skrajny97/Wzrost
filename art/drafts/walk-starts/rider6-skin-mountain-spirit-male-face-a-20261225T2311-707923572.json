@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-mountain-spirit-male-face-a",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, only the head of a rider, seen exactly from the side in strict profile, facing right, in the same style, the same pixel size, the same colours and the same light as the body below it: an old mountain warrior, light natural skin, one clear open eye with a bright blue iris and a white glint under a bushy white brow, a straight nose, a small dark mouth between a thick white moustache and a long broad white beard that falls down to the chest in soft pointed locks; thick white hair combed back, a small ear. Nothing on the head: no hood, no crown. A clean clear face with few large shapes, crisp dark outline round the head, the hair and the nose. Nothing else: no halo, no sparks, no glow, no background, no second face",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-face-dm-a.png",
+  "mask": "art/inputs/riders/epic-face-dm-a-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08046469993061489
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-wrath-of-heavens-male-face-a",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, only the head of a rider, seen exactly from the side in strict profile, facing right, in the same style, the same pixel size, the same colours and the same light as the body below it: a stern clean-shaven man, light natural skin, one clear open eye with a bright golden iris and a white glint under a strong grey brow, a straight nose, a closed mouth, a firm rounded chin, an ear, the skin of the face clean, one thin golden line of lightning on the cheek beside the ear; silver-grey hair combed back into one thick calm lock that streams level behind him over the collar. On the head a golden crown: a golden band with exactly four tall straight narrow rays of golden lightning standing upright side by side, pointing straight up, the front one the tallest, each two pixels thick, clear gaps between them; no ray bent, leaning, crossing or branching. A clean clear face with few large shapes, crisp dark outline round the head, the hair and the nose. Nothing else: no halo, no sparks, no glow, no background, no second face",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-face-gm-a.png",
+  "mask": "art/inputs/riders/epic-face-gm-a-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0802103414270613
+  },
+  "images": 1
+}
