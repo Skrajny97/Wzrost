@@ -537,12 +537,13 @@ export function mountSettlement(container, { params = {} } = {}) {
     // The reward for the standings reached and not rewarded yet (593 A and
     // B): what comes, and "Odbierz".
     const goodsText = (goods) => goods.map((good) => `${good.name} ×${formatNumber(good.count)}`).join(', ');
+    const listOf = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')}${t(' i ')}${names.at(-1)}` : names[0]);
     const rewardBlock = (brotherhood) =>
       brotherhood.reward &&
       h(
         'div',
         { class: 'settlement-standing-reward' },
-        h('p', { class: 'settlement-standing-label', text: say(words.reward, { standings: brotherhood.reward.standings.join(', ') }) }),
+        h('p', { class: 'settlement-standing-label', text: say(brotherhood.reward.standings.length > 1 ? words.rewards : words.reward, { standings: listOf(brotherhood.reward.standings) }) }),
         h('ul', {}, brotherhood.reward.goods.map((good) => h('li', { text: `${good.name} ×${formatNumber(good.count)}` }))),
         h('button', {
           type: 'button',

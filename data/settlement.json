@@ -163,6 +163,7 @@
       "auctionHours": "Aukcje do {value} godzin"
     },
     "reward": "Nagroda za stopień {standings}:",
+    "rewards": "Nagroda za stopnie {standings}:",
     "claim": "Odbierz",
     "claimed": "Odebrano od Bractwa: {list}.",
     "waiting": "Nagroda czeka",

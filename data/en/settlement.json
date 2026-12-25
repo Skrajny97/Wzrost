@@ -275,6 +275,7 @@
       "auctionHours": "Auctions up to {value} hours"
     },
     "reward": "Reward for reaching {standings}:",
+    "rewards": "Reward for reaching {standings}:",
     "claim": "Claim",
     "claimed": "Claimed from the Brotherhood: {list}.",
     "waiting": "Reward waiting",

@@ -71,7 +71,7 @@ export function wagonSheets({ now, change, personNow, facesRow, goodArt }) {
         ? t('Nikt tu teraz nie pracuje.')
         : on
           ? t('Daje na wóz około {gold} złota na dobę.', { gold: formatNumber(gold) })
-          : t('Dałaby około {gold} złota na dobę.', { gold: formatNumber(gold) });
+          : t('Może dać około {gold} złota na dobę.', { gold: formatNumber(gold) });
     const back = () => {
       const was = before.get(room.id);
       return was ? { aim: was.aim, ...(was.make && { make: was.make }) } : { aim: 'house' };
@@ -84,7 +84,7 @@ export function wagonSheets({ now, change, personNow, facesRow, goodArt }) {
       'button',
       { type: 'button', class: `huts-switch${on ? ' is-on' : ''}`, role: 'switch', 'aria-checked': String(on), 'data-wagon-room': room.id, onClick: turn },
       h('span', { class: 'huts-switch-art', 'aria-hidden': 'true' }, room.offers[0] ? goodArt(room.offers[0]) : goldArt(32)),
-      h('span', { class: 'huts-switch-text' }, h('strong', { text: room.name }), h('span', { text: [text, room.dear && t('W tym tygodniu jej towar jest droższy.')].filter(Boolean).join(' ') })),
+      h('span', { class: 'huts-switch-text' }, h('strong', { text: room.name }), h('span', { text: [text, room.dear && t('W tym tygodniu ten towar jest droższy.')].filter(Boolean).join(' ') })),
       h('span', { class: 'huts-switch-knob', 'aria-hidden': 'true' }),
     );
   }

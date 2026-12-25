@@ -9,7 +9,7 @@
 import { hutsSprite, residentBust } from './art.js';
 import { h, icon } from './dom.js';
 import { formatNumber } from './format.js';
-import { counted } from './huts-now.js';
+import { counted, listed } from './huts-now.js';
 import { t } from './i18n.js';
 import { playSound } from './sound.js';
 import { call } from './state.js';
@@ -46,7 +46,7 @@ export function guildSheets({ now, standings, hearts, personTapped, roomSheet, b
         h(
           'div',
           { class: 'settlement-standing-reward' },
-          h('p', { class: 'settlement-standing-label', text: say(panel.reward, { standings: reward.standings.join(', ') }) }),
+          h('p', { class: 'settlement-standing-label', text: say(reward.standings.length > 1 ? panel.rewards : panel.reward, { standings: listed(reward.standings) }) }),
           h('ul', {}, reward.goods.map((good) => h('li', { text: `${good.name} ×${formatNumber(good.count)}` }))),
           h('button', { type: 'button', class: 'button button--system', text: panel.claim, onClick: (event) => withButton(event.currentTarget, () => claim(guild)) }),
         ),
