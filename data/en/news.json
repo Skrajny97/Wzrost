@@ -2818,6 +2818,10 @@
       "big": {
         "name": "Guild Crests"
       }
+    },
+    "0.8.77": {
+      "title": "Version 0.8.77",
+      "body": "- Expedition Gate: while your team is on its way, all five walk side by side under the map, in their own outfits and on their own mounts.\n- Expedition Gate: the “Your team” window now shows everyone who went, including the echoes and companions in the free places."
     }
   }
 }
