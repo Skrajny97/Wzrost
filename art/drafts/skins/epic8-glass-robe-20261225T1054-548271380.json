@@ -1,0 +1,14 @@
+{
+  "id": "epic8-glass-robe",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the sleeves and the long split skirt of a hero, all made of stained glass: many smooth panes of ruby red, amber, orange and violet glass of different sizes and slanted shapes, held in thin black lead lines and lit from behind by a strong light, so that the panes near the belt and the shoulders glow bright amber and gold and turn into deep ruby and violet towards the hem; a long pointed panel of glass hangs down in the middle, a curved glass plate lies on the thigh on the right; a few small bright glints; no cloth, no folds, no brown leather, no white marks, no letters, no cross, no flowers, no wheel; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-glass8b.png",
+  "mask": "art/inputs/skins/epic-glass8b-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08032170470555623
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "epic8-wyraj-mask2",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the face of a hero seen straight from the front, symmetrical, the left half like the right half: his forehead, eyes and nose are covered by a smooth polished golden falcon half-mask; strong golden brow ridges run down like a V towards the middle, under them two slanted narrow eye openings of the same size and height in dark sockets, both glowing bright turquoise white; in the middle between the eyes one strong hooked falcon beak of darker gold stands out over his nose, with a bright ridge and a sharp dark tip that ends just above his mouth; below the mask his human mouth with natural closed lips and his strong clean-shaven chin are bare, light natural skin with soft shading, lit from the left; a dark collar under the chin; no open beak, no bird mouth, no teeth, no beard; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-wyraj8b.png",
+  "mask": "art/inputs/skins/epic-wyraj8b-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08025237115224203
+  },
+  "images": 1
+}

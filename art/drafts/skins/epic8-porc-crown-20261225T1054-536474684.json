@@ -1,0 +1,14 @@
+{
+  "id": "epic8-porc-crown",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the head of a hero like a broken white porcelain vase mended with gold, seen from the front and turned a little to the left: a smooth glossy white porcelain half-mask covers his forehead, eyes and nose, with two glowing golden eyes of the same size and height and a few thin golden cracks; above the brow the porcelain is broken off in a sharp jagged edge with a golden rim, and out of the hollow head soft white golden light streams straight up; in the light stand five tall pointed shards of white porcelain with cobalt blue folk flowers and golden broken edges, the middle one the tallest, like a crown; below the mask his human mouth with natural closed lips and his strong clean-shaven chin are bare, light natural skin with soft shading, lit from the left; a white porcelain collar under the chin; no hair, no yellow spikes, no flames, no lightning, no horns; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-porc8b.png",
+  "mask": "art/inputs/skins/epic-porc8b-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08014406673113506
+  },
+  "images": 1
+}
