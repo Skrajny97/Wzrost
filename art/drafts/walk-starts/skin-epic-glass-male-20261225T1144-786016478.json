@@ -1,0 +1,23 @@
+{
+  "id": "skin-epic-glass-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking figure from the first picture, the same pose, the same size and the same place, the same shoulders, arm, legs and cloak, but a different man in different clothes: a tall man, the Living Stained Glass; his forehead, eye and nose are covered by a half-mask of leaded ruby and amber glass with one glowing white eye; below it his human mouth and strong clean-shaven jaw are bare, light natural skin; on his brow stands a tall crown of long pointed shards of glowing glass, amber in the middle and ruby at the sides, no hair; a round ruby red glass shoulder plate with a white glint, a breastplate of amber glass panes in thin black lead with a white golden light burning behind them, sleeves of ruby, amber and violet panes, a bare hand; a robe of stained glass panes to the knees, ruby, amber, orange and violet in thin black lead, split in the front for the step; a cloak of long narrow blue glass shards hanging close behind him from the shoulders to the calves, dark blue at the top and bright light blue at the pointed tips, calm, in one simple shape; ruby red boots; no staff, nothing in the hands, the near arm hanging relaxed beside the body with an empty hand; the same strict side view as in the first picture, facing right, only one eye showing, the chest and hips turned fully to the right and not towards the viewer; the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background",
+  "style": "art/references/walks/start/skin-epic-mage-male.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/walks/start/skin-epic-mage-male.png",
+      "usage": "the pattern: copy this figure's pose, size, place, strict side view, shoulders, arm, legs and cloak exactly; not its clothes, head and colours"
+    },
+    {
+      "path": "art/references/skins-epic/round-8/portraits/kleryk-A-gra.png",
+      "usage": "the new look: the leaded ruby and amber half-mask with the white eye, the bare mouth and jaw, the crown of glass shards, the ruby shoulder plates, the glowing amber breastplate, the stained glass sleeves and robe, the cloak of blue shards, the red boots and the colours; not his standing pose, nothing in the hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0806116225719452
+  },
+  "images": 4
+}

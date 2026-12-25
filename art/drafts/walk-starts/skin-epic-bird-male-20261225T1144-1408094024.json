@@ -1,0 +1,23 @@
+{
+  "id": "skin-epic-bird-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking figure from the first picture, the same pose, the same size and the same place, the same shoulders, arm, legs and folded cloak, but a different man in different clothes: a tall athletic man, the Bird of Vyraj; his forehead, eye and nose are covered by a polished golden falcon half-mask with one sharp curved beak pointing right and one slanted eye glowing bright turquoise white; below it his human mouth and strong clean-shaven jaw are bare, light natural skin; instead of hair long emerald and teal feathers with golden tips grow from the golden brow and sweep back in one calm crest that hangs behind the neck down to the shoulder blades; a mantle of small overlapping emerald feathers with thin golden edges on the shoulders; a cloak of long folded peacock plumes hanging close behind him from the shoulders to the calves, dark teal at the top and bright green at the bottom, calm, in one simple shape, its lower end carrying one big violet blue peacock eye with a golden rim; close-fitting emerald and black armour with thin golden edges, a golden belt, emerald bracers with golden edges, golden rims round the knee plates, dark greaves and dark boots; no hood, no bow, nothing in the hands, the near arm hanging relaxed beside the body with an empty hand; the same strict side view as in the first picture, facing right, only one eye showing, the chest and hips turned fully to the right and not towards the viewer; the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background",
+  "style": "art/references/walks/start/skin-epic-shadow-male.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/walks/start/skin-epic-shadow-male.png",
+      "usage": "the pattern: copy this figure's pose, size, place, strict side view, shoulders, arm, legs and folded cloak exactly; not its clothes, head and colours"
+    },
+    {
+      "path": "art/references/skins-epic/round-8/portraits/lucznik-A-gra.png",
+      "usage": "the new look: the golden falcon half-mask with the turquoise eye, the bare mouth and jaw, the crest of emerald feathers, the feather mantle, the emerald and black armour with golden edges, the peacock plumes with violet blue eyes and the colours; not his standing pose, nothing in the hands"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08052913660473295
+  },
+  "images": 4
+}
