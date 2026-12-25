@@ -62,6 +62,8 @@ import { createRng } from './rng.js';
  * @property {{ id: string, beside: string, until: number, week: number }} [feast] The last feast kept: who sat beside the player, till when its evening goes on and till when it helps.
  * @property {[string, string][]} [friends] Those who became friends on a feast.
  * @property {string[]} [leaves] The oak's privileges taken.
+ * @property {number} [ahead] By how many hours of a day the glade's own clock is ahead for the hours skipped, so its nights come when they should.
+ * @property {number} [tried] How many days the test mode has made come early (tryAhead).
  * @property {number} [meetings] How many of the events met on explorations their masters have heard of.
  * @property {number | null} [waits] The moment something waits for the player from, as kept (waitsFrom).
  * @property {boolean} [feastFood] Whether the house had the food for a feast's table, as kept.
@@ -597,9 +599,10 @@ export const inBed = (place, id, content, bed = null) => ({ ...place, unwell: pl
  * to bed at night, and the wagon leaves or comes back.
  * @param {Place} place
  * @param {Content} content
+ * @param {number | null} [held] The wagon's week that lasts all the time counted (skipAhead in brotherhood-place.js); null: as the hours go.
  * @returns {Place}
  */
-function hourBegins(place, content) {
+function hourBegins(place, content, held = null) {
   const { rest, wagon } = rules(content);
   let next = place;
   for (const [id, one] of Object.entries(place.people)) {
@@ -611,7 +614,7 @@ function hourBegins(place, content) {
       next = backToWork({ ...next, people: { ...next.people, [id]: home } }, id, content);
     }
   }
-  if (new Date(place.at).getUTCHours() === rest.nightHour) for (const id of Object.keys(next.people)) if (atHand(next, id) && next.people[id].room && isTired(next, id, content)) next = inBed(next, id, content);
+  if (new Date(place.at + (place.ahead ?? 0) * HOUR).getUTCHours() === rest.nightHour) for (const id of Object.keys(next.people)) if (atHand(next, id) && next.people[id].room && isTired(next, id, content)) next = inBed(next, id, content);
   // In a room somebody looks after, the tired go to bed at any hour, one at a
   // time, while there is a bunk.
   for (const [room, { care }] of Object.entries(next.rooms)) {
@@ -620,7 +623,7 @@ function hourBegins(place, content) {
     if (id && bedFor(next, id, content)) next = inBed(next, id, content);
   }
   if (next.wagon.until && next.wagon.until <= place.at) next = { ...next, wagon: { ...next.wagon, until: null, by: null } };
-  const week = wagonWeek(place.at, content);
+  const week = held ?? wagonWeek(place.at, content);
   if (week === next.wagon.week) return next;
   // It leaves with something on it and somebody to drive, and only once what
   // it brought is taken. A new week brings another better price.
@@ -640,16 +643,45 @@ function hourBegins(place, content) {
  * @param {number} now
  * @param {Content} content
  * @param {(place: Place, passed: boolean) => Place} [each] What else an hour begins with (the works finished: brotherhood-place.js); `passed`: whether an hour has gone by since the last call, or the player only looks in again.
+ * @param {number | null} [held] The wagon's week that lasts all that time (hourBegins).
  * @returns {Place}
  */
-export function countedTo(place, now, content, each = (one) => one) {
+export function countedTo(place, now, content, each = (one) => one, held = null) {
   const until = hourOf(now);
   let next = place;
   const longest = rules(content).work.countDays * DAY;
   if (until - next.at > longest) next = { ...next, at: until - longest };
-  next = hourBegins(each(next, false), content);
-  while (next.at < until) next = hourBegins(each(hourLater(next, content), true), content);
+  next = hourBegins(each(next, false), content, held);
+  while (next.at < until) next = hourBegins(each(hourLater(next, content), true), content, held);
   return next;
+}
+
+/**
+ * The place with everything that goes by its hours so many hours earlier:
+ * who sleeps, builds or is away till when, the works, the roads, the wagon,
+ * a trouble, a feast's evening and its week; the glade's own clock is so much
+ * ahead (`ahead`). The day, the wagon's week and all that is kept by them stay
+ * (skipAhead in brotherhood-place.js).
+ * @param {Place} place
+ * @param {number} hours
+ * @returns {Place}
+ */
+export function hoursBack(place, hours) {
+  const by = hours * HOUR;
+  const back = (/** @type {any} */ one, /** @type {string[]} */ keys) => ({ ...one, ...Object.fromEntries(keys.filter((key) => typeof one[key] === 'number').map((key) => [key, one[key] - by])) });
+  const each = (/** @type {Record<string, any>} */ all, /** @type {string[]} */ keys) => Object.fromEntries(Object.entries(all).map(([id, one]) => [id, back(one, keys)]));
+  return {
+    ...back(place, ['at', 'slowTill']),
+    ahead: ((place.ahead ?? 0) + hours) % 24,
+    rooms: each(place.rooms, ['gathered', 'shut']),
+    people: each(place.people, ['asleep', 'sick', 'busy', 'away']),
+    sites: place.sites.map((site) => back(site, ['until'])),
+    roads: place.roads.map((road) => back(road, ['until'])),
+    wagon: back(place.wagon, ['until']),
+    trouble: place.trouble && back(place.trouble, ['since']),
+    later: back(place.later, Object.keys(place.later)),
+    ...(place.feast && { feast: back(place.feast, ['until', 'week']) }),
+  };
 }
 
 // The rooms' goods.

@@ -11,7 +11,7 @@
 // place.
 
 import { liked, likedMore } from './brotherhood-life.js';
-import { boughGrown, oakOf } from './brotherhood-place.js';
+import { boughGrown, oakOf, pointsAt } from './brotherhood-place.js';
 import { HOUR, areFriends, atHand, atTable, goodOf, haveQuarrelled, houseNeeds, knownKeys, minutesAnHour, pileOf, placeRules, roomHolds, roomOf, tradesOf } from './brotherhood-work.js';
 
 import { createRng } from './rng.js';
@@ -82,6 +82,43 @@ export function leavesReady(place, content) {
     if (!leaf || taken.includes(id) || (leaf.after && !taken.includes(leaf.after))) return false;
     return enough(leaf.of.length > 1 ? [...list, id] : [id, ...list], acorns, content);
   });
+}
+
+/**
+ * The acorns the player can still spend, for the page: how many in all
+ * (`left`), how many at most each guild's bough gives of them (`of`; an acorn
+ * spent on a joint came from either of its two guilds, so the numbers may add
+ * up to more than there are), and how far each bough is on its way to one
+ * more (`share`, from 0 to 1, null once it has borne them all). The oak's very
+ * first acorn comes with a heart, ahead of the first any bough bears
+ * (oakOf): till a bough has borne that one, only a second is one more.
+ * @param {Place} place
+ * @param {Content} content
+ * @returns {{ left: number, of: Record<string, number>, share: Record<string, number | null> }}
+ */
+export function acornsOf(place, content) {
+  const { oak, huts, people } = rules(content);
+  const { acorns } = oakOf(place, content);
+  const taken = leavesOf(place, content);
+  const all = Object.values(acorns).reduce((sum, count) => sum + count, 0);
+  const left = Math.max(0, all - taken.length);
+  const borne = huts.some((/** @type {any} */ { brotherhood }) => (place.boughs[brotherhood] ?? 0) >= oak.acorns[brotherhood][0]);
+  /** @type {Record<string, number>} */
+  const of = {};
+  /** @type {Record<string, number | null>} */
+  const share = {};
+  for (const { id, brotherhood } of huts) {
+    let most = 0;
+    while (most < Math.min(left, acorns[brotherhood]) && enough(taken, { ...acorns, [brotherhood]: acorns[brotherhood] - most - 1 }, content)) most += 1;
+    of[brotherhood] = most;
+    const grown = place.boughs[brotherhood] ?? 0;
+    const [from = 0] = oak.acorns[brotherhood].filter((/** @type {number} */ at) => at <= grown).slice(-1);
+    const to = all > 0 && !borne ? oak.acorns[brotherhood][1] : oak.acorns[brotherhood].find((/** @type {number} */ at) => at > grown);
+    share[brotherhood] = to === undefined ? null : (grown - from) / (to - from);
+    // With no acorn yet, the first heart is as good a way to it.
+    if (all === 0) for (const person of people) if (person.hut === id && place.people[person.id]) share[brotherhood] = Math.min(0.99, Math.max(share[brotherhood] ?? 0, place.people[person.id].points / pointsAt(oak.first, content)));
+  }
+  return { left, of, share };
 }
 
 /**

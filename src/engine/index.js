@@ -81,7 +81,7 @@ export * from './brotherhood-rewards.js';
 export * from './brotherhood-place.js';
 export * from './brotherhood-book.js';
 export { areFriends, atHand, atTable, haveQuarrelled } from './brotherhood-work.js';
-export { feastNear, feastOn, keepFeast, leavesOf, leavesReady, matesFor, oakGem, oakParts, tableFood, takeLeaf, waitsFrom } from './brotherhood-oak.js';
+export { acornsOf, feastNear, feastOn, keepFeast, leavesOf, leavesReady, matesFor, oakGem, oakParts, tableFood, takeLeaf, waitsFrom } from './brotherhood-oak.js';
 export { carersFor, chooseWay, giveCare, hearTaught, learnFrom, pupilsFor, waysOpen } from './brotherhood-ways.js';
 export { beyondKnown, handsOf, roadBrings, roadFood, roadOf, roadsGathered, roadsMost, roadsOpen, sayingOf, takeRoad, travellersFor } from './brotherhood-roads.js';
 export { answerTrouble, askCost, askHours, askOf, bedsFree, giveMedicine, handsFor, isAsAsked, likedOnTheWay, lineOf, meetAsk, nextAsk, takeIn, troubleOf, troublePlace, wayCost, wayGains, withAsk, withGuests, withTrouble } from './brotherhood-life.js';

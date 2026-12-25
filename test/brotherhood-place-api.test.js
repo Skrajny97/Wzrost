@@ -45,7 +45,8 @@ for (const on of [true, false]) {
 
     if (!on) {
       test('its addresses are not there', async () => {
-        for (const [method, path] of [['GET', ''], ['GET', '/oak'], ['POST', '/leaf'], ['POST', '/feast'], ['POST', '/gather'], ['POST', '/feed'], ['POST', '/send'], ['POST', '/build'], ['POST', '/aim'], ['POST', '/wagon'], ['POST', '/supper'], ['POST', '/brew'], ['POST', '/trouble'], ['POST', '/ask'], ['POST', '/talk'], ['POST', '/gift'], ['POST', '/medicine'], ['POST', '/scene'], ['POST', '/welcome'], ['POST', '/road'], ['POST', '/way'], ['POST', '/teach'], ['POST', '/care'], ['POST', '/tale']]) assert.equal((await call(method, `/api/brotherhoods/place${path}`, { cookie, ...(method === 'POST' && { body: {} }) })).status, 404);
+        for (const [method, path] of [['GET', ''], ['GET', '/oak'], ['POST', '/leaf'], ['POST', '/feast'], ['POST', '/gather'], ['POST', '/feed'], ['POST', '/send'], ['POST', '/build'], ['POST', '/aim'], ['POST', '/wagon'], ['POST', '/supper'], ['POST', '/brew'], ['POST', '/trouble'], ['POST', '/ask'], ['POST', '/talk'], ['POST', '/gift'], ['POST', '/medicine'], ['POST', '/scene'], ['POST', '/welcome'], ['POST', '/road'], ['POST', '/way'], ['POST', '/teach'], ['POST', '/care'], ['POST', '/tale'], ['POST', '/skip']]) assert.equal((await call(method, `/api/brotherhoods/place${path}`, { cookie, ...(method === 'POST' && { body: {} }) })).status, 404);
+        assert.equal((await call('POST', '/api/test/skip-glade', { cookie, body: { hours: 24 } })).status, 404);
         assert.equal((await (await db()).prepare('SELECT COUNT(*) AS n FROM brotherhood_places').first()).n, 0);
       });
       return;
@@ -292,6 +293,53 @@ for (const on of [true, false]) {
       const second = await post('wagon', { back: 'gem' });
       assert.deepEqual([second.status, second.data.error.code], [409, 'gem_elsewhere'], JSON.stringify(second.data).slice(0, 300));
       assert.equal((await post('wagon', { back: 'gold' })).status, 200);
+    });
+
+    test('„Przewiń czas”: a Punkt Czasu a minute for the whole glade, once for two taps, and for nothing in test mode', async () => {
+      await (await db()).prepare('UPDATE characters SET time_points = 600, time_points_at = ?, resources = ?').bind(NOON, JSON.stringify({ wood: 900, stone: 900 })).run();
+      const looked = await look();
+      assert.deepEqual([looked.skip, looked.at], [content.brotherhoodPlace.skip, NOON]);
+      const { place: begun } = (await post('build', { room: 'smiths-beds', by: 'gniewko' })).data;
+      const hours = (begun.sites[0].until - begun.at) / HOUR;
+      const day = (await state()).day;
+      // The first floor to its end, by two taps at once.
+      const taps = await Promise.all([1, 2].map(() => post('skip', { hours })));
+      assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409]);
+      const { place, skipped, character } = taps.find((one) => one.status === 200).data;
+      assert.deepEqual(skipped, { hours, points: hours * 60 });
+      assert.deepEqual([character.timePoints, (await row()).time_points], [600 - hours * 60, 600 - hours * 60]);
+      assert.deepEqual([place.sites, place.huts[3].floors.map((room) => room.id)], [[], ['forge', 'smiths-beds']]);
+      assert.ok(roomIn(place, 'herb-room').ready, 'eight hours in the Zielnik');
+      assert.deepEqual([(await state()).day, (await state()).at], [day, NOON]);
+      // Too few points take nothing, and so does what is no time.
+      for (const [body, status] of [[{ hours: 24 }, 409], [{ hours: 0 }, 400], [{ hours: 1.5 }, 400], [{ hours: 49 }, 400], [{}, 400], [{ hours: '8' }, 400]]) assert.equal((await post('skip', body)).status, status, JSON.stringify(body));
+      assert.equal((await row()).time_points, 600 - hours * 60);
+      // The test mode's: a day more, with the talk of a new one.
+      await changed((kept) => { kept.day.talks = ['gniewko']; kept.day.gifts = 1; });
+      const tried = await call('POST', '/api/test/skip-glade', { cookie, body: { hours: 24 } });
+      assert.equal(tried.status, 200, JSON.stringify(tried.data).slice(0, 300));
+      assert.deepEqual([tried.data.skipped, (await row()).time_points, (await state()).day], [{ hours: 24, points: 0 }, 600 - hours * 60, { ...day, talks: [], gifts: 0, scenes: 0 }]);
+      assert.equal((await call('POST', '/api/test/skip-glade', { cookie, body: { hours: 200 } })).status, 400);
+    });
+
+    test('the standings with the four brotherhoods come with the glade, and their reward lights its dot, not the Osada’s', async () => {
+      await (await db()).prepare('UPDATE characters SET settlement = ?').bind(JSON.stringify({ reputation: { hunters: 750 }, rewarded: { hunters: 2 } })).run();
+      const { guilds, panel, people, oak } = await look();
+      const hunters = guilds.find((one) => one.id === 'hunters');
+      assert.deepEqual([hunters.points, hunters.standing.id, hunters.standing.next.id, hunters.reward.standings], [750, 'trusted', 'friend', ['Zaufany']]);
+      assert.equal(panel.claim, 'Odbierz');
+      // What the standing gave on the glade: four hearts of the master and an acorn on the bough.
+      assert.equal(Math.floor(people.find((one) => one.id === 'jarogniew').hearts), 4);
+      assert.deepEqual([oak.left, oak.of.hunters], [1, 1]);
+      await changed((kept) => { kept.leaves = [content.brotherhoodPlace.oak.leaves[0].id]; });
+      const dots = async () => { const { character } = (await call('GET', '/api/character', { cookie })).data; return [character.brotherhoodsWaiting, character.osadaWaiting]; };
+      assert.deepEqual(await dots(), [true, false]);
+      const claimed = await call('POST', '/api/settlement/brotherhoods/reward', { cookie, body: { brotherhood: 'hunters' } });
+      assert.equal(claimed.status, 200);
+      assert.equal(claimed.data.settlement.brotherhoods.find((one) => one.id === 'hunters').reward, null);
+      assert.equal((await look()).guilds.find((one) => one.id === 'hunters').reward, null);
+      assert.equal((await call('POST', '/api/settlement/brotherhoods/reward', { cookie, body: { brotherhood: 'hunters' } })).status, 409);
+      assert.equal((await dots())[1], false);
     });
 
     test('the house takes food from the Spiżarnia, no more than it holds, and refuses the rest', async () => {
@@ -553,7 +601,9 @@ for (const on of [true, false]) {
       const [first] = view.oak.ready;
       const taps = await Promise.all([1, 2].map(() => post('leaf', { leaf: first })));
       assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409]);
-      assert.deepEqual((await look()).oak, { leaves: [first], ready: [] });
+      const { oak: spent } = await look();
+      assert.deepEqual([spent.leaves, spent.ready, spent.left], [[first], [], 0]);
+      assert.equal(view.oak.left, 1);
       assert.equal((await post('leaf', { leaf: 'nothing' })).status, 409);
     });
 

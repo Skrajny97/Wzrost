@@ -69,11 +69,14 @@ describe('the Bractwa module through the API', () => {
         // The glade not seen yet: the Teren Bractw's dot, not the Osada's own, and the tab's.
         const ready = await character();
         assert.deepEqual([ready.brotherhoodsWaiting, ready.osadaWaiting, ready.settlementWaiting], [true, false, true]);
-        // A standing's reward waits in the Osada, where „Akceptacja Bractw” stays.
+        // A standing's reward waits on the Teren Bractw, where the standings are with the module.
+        await call('GET', '/api/brotherhoods/place', { cookie });
+        await (await db()).prepare("UPDATE brotherhood_places SET state = json_set(state, '$.waits', NULL, '$.feastFood', json('false'))").run();
+        assert.deepEqual([(await character()).brotherhoodsWaiting, (await character()).osadaWaiting], [false, false]);
         await repute({ herbalists: 60 });
-        assert.equal((await character()).osadaWaiting, true);
+        assert.deepEqual([(await character()).brotherhoodsWaiting, (await character()).osadaWaiting], [true, false]);
         assert.equal((await call('POST', '/api/settlement/brotherhoods/reward', { cookie, body: { brotherhood: 'herbalists' } })).status, 200);
-        assert.equal((await character()).osadaWaiting, false);
+        assert.deepEqual([(await character()).brotherhoodsWaiting, (await character()).osadaWaiting], [false, false]);
       });
 
       test('the character’s feats count the gold of sales to Jagna and an exploration’s minutes and creatures', async () => {

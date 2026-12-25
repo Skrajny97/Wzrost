@@ -443,7 +443,7 @@ function storyOf(order) {
 // Each brotherhood's standing, its points, and what the standing gives now
 // and what the next one adds (the Akceptacja Bractw on the Osada's board);
 // `reward` the standing's reward waiting, if one does.
-function brotherhoodRows(stored) {
+export function brotherhoodRows(stored) {
   return content().settlement.brotherhoods.map((brotherhood) => {
     const points = stored.reputation?.[brotherhood.id] ?? 0;
     const standing = standingOf(points, content());
@@ -455,7 +455,7 @@ function brotherhoodRows(stored) {
 }
 
 // The words of the Akceptacja Bractw.
-const brotherhoodsPanelWords = () => ({ ...content().settlement.brotherhoodsPanel, $comment: undefined });
+export const brotherhoodsPanelWords = () => ({ ...content().settlement.brotherhoodsPanel, $comment: undefined });
 
 // The Osada for the page: the board's places, the residents with the
 // greeting of their relation's standing and the relation for the card's

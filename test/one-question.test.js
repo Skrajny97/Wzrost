@@ -7,7 +7,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { aimPlace, buildPlace, feedPlace, gatherPlace, getOak, getPlace, loadWagon, sendPerson } from '../src/server/brotherhood-place.js';
+import { aimPlace, buildPlace, feedPlace, gatherPlace, getOak, getPlace, loadWagon, sendPerson, skipAtPlace } from '../src/server/brotherhood-place.js';
 import { getHuntingGround } from '../src/server/brotherhoods.js';
 import { characterProfile, getCharacter, loadCharacter, loadPlayer, requirePlayer } from '../src/server/characters.js';
 import { readChat } from '../src/server/chat.js';
@@ -84,7 +84,7 @@ describe('the glade of the Teren Bractw', () => {
       return data;
     };
     await call('POST', '/api/character', { cookie, body: { name: 'Radosta', classId: 'warrior', appearance: 'female' } });
-    await base.prepare(`UPDATE characters SET level = 60, class_level = 60, tutorial = NULL, pantry = '{"turnip": 40}', resources = '{"wood": 9000, "stone": 9000, "iron-ore": 900}'`).run();
+    await base.prepare(`UPDATE characters SET level = 60, class_level = 60, tutorial = NULL, time_points = 500, pantry = '{"turnip": 40}', resources = '{"wood": 9000, "stone": 9000, "iron-ore": 900}'`).run();
     const PLACE = '/api/brotherhoods/place';
     const asked = async (handler, path, body) => {
       const { DB, count } = rounds(base);
@@ -110,6 +110,7 @@ describe('the glade of the Teren Bractw', () => {
       ['wagon', loadWagon, { back: 'gem' }],
       ['feed', feedPlace, { id: 'turnip', count: 3 }, (place) => { place.stores.food = 1; }],
       ['build', buildPlace, { room: 'kitchen' }, (place) => { place.stores = { food: 400, tools: 300, medicine: 20 }; }],
+      ['skip', skipAtPlace, { hours: 1 }],
       ['gather', gatherPlace, { all: true }, (place) => { place.roads = [{ way: 'forest', who: ['gniewko'], own: [], until: place.at, back: true, nth: 1, haul: 1, more: 1 }]; }],
     ]) {
       if (change) {

@@ -11,6 +11,7 @@
 
 import {
   CARGOES,
+  acornsOf,
   aimRoom,
   answerTrouble,
   areFriends,
@@ -86,6 +87,7 @@ import {
   roomPower,
   sceneWaits,
   sitesMost,
+  skipAhead,
   startPlace,
   storeHolds,
   tableFood,
@@ -99,6 +101,7 @@ import {
   tradesOf,
   travellersFor,
   troubleOf,
+  tryAhead,
   wagonBrings,
   wagonEmptied,
   wagonLeaves,
@@ -124,7 +127,8 @@ import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { addTo } from './professions.js';
 import { OF_SESSION } from './sessions.js';
-import { requireOpen, settlementOf } from './settlement.js';
+import { brotherhoodRows, brotherhoodsPanelWords, requireOpen, settlementOf } from './settlement.js';
+import { testMode, testModeFor } from './test-mode.js';
 
 const HOUR = 3600000;
 const rules = () => content().brotherhoodPlace;
@@ -157,10 +161,10 @@ const ACCOUNT = (whose) => `SELECT c.id, c.name, json_extract(p.state, '$.foundI
 
 async function atPlace(context, more = []) {
   const db = context.env.DB;
-  const { player, read } = await requirePlayer(context, (id) => [KEPT, ...more].map((sql) => db.prepare(sql(OF_SESSION)).bind(id)));
+  const { session, player, read } = await requirePlayer(context, (id) => [KEPT, ...more].map((sql) => db.prepare(sql(OF_SESSION)).bind(id)));
   requireHuts(player.row);
   const [[kept], account = []] = read.map((one) => one.results);
-  return { player, row: player.row, account, read: readPlace(kept, player.row, context.now) };
+  return { session, player, row: player.row, account, read: readPlace(kept, player.row, context.now) };
 }
 
 // The place as it stands now: the one kept, with the hours counted since
@@ -388,7 +392,7 @@ function buildsOf(row, place) {
     const room = roomOf(roomId, content());
     // Once everybody lives here a bed more is only for sleeping.
     const opens = room.powers?.beds && Object.keys(place.people).length === rules().people.length ? t('Więcej osób będzie mogło spać w tym samym czasie.') : opensAt(room, level);
-    return { room: roomId, hut: room.hut, name: room.name, at: room.at, gives: givesOf(room), level, opens, hours, costs, enough: enough(costs) };
+    return { room: roomId, hut: room.hut, name: room.name, of: room.of, at: room.at, gives: givesOf(room), level, opens, hours, costs, enough: enough(costs) };
   });
 }
 
@@ -499,6 +503,8 @@ export function placeView(player, place, now) {
     return {
       id: room.id,
       name: room.name,
+      in: room.in,
+      of: room.of,
       level: record.level,
       gives: givesOf(room),
       people: workersOf(place, room.id),
@@ -537,6 +543,8 @@ export function placeView(player, place, now) {
       return {
         id,
         name: person.name,
+        of: person.of,
+        she: Boolean(person.she),
         hut: person.hut,
         trades: tradesOf(place, id, game),
         learns: one.learns ? { master: one.learns.master, left: Math.ceil((learning.hours - one.learns.hours) / (24 * (learning.quick.includes(id) ? learning.quickTimes : 1))) } : null,
@@ -569,7 +577,13 @@ export function placeView(player, place, now) {
     }),
     house: Object.fromEntries(HOUSE.map((store) => [store, { have: Math.floor(place.stores[store]), most: storeHolds(place, store, game), aDay: Math.round(need[store] * 10) / 10, helps: place.lack[store] === -1 }])),
     pantry: foodOf(row),
-    oak: { leaves: leavesOf(place, game), ready: leavesReady(place, game) },
+    // The privileges taken and those that can be, and the acorns not spent yet
+    // with how far each bough is on its way to the next.
+    oak: { leaves: leavesOf(place, game), ready: leavesReady(place, game), ...acornsOf(place, game) },
+    // The four brotherhoods as the Osada has them: the standing with each,
+    // its reward waiting, and what it gives.
+    guilds: brotherhoodRows(settlementOf(row)),
+    panel: brotherhoodsPanelWords(),
     feast: feastView(place, day),
     evening: atTable(place) ? { ...place.feast, name: game.brotherhoodWords.feasts[place.feast.id].name } : null,
     trouble: troubleView(row, place),
@@ -594,12 +608,15 @@ export function placeView(player, place, now) {
       brings: Object.fromEntries(CARGOES.map((back) => [back, place.wagon.load > 0 ? wagonBrings({ back, hours: place.wagon.load }, levelsOf(row), game).map(goodView) : []])),
       gemFrom: wagon.gemHours / holds,
     },
-    sites: place.sites.map((site) => ({ ...site, hut: roomOf(site.room, game).hut, at: roomOf(site.room, game).at, name: roomOf(site.room, game).name })),
+    sites: place.sites.map((site) => ({ ...site, hut: roomOf(site.room, game).hut, at: roomOf(site.room, game).at, name: roomOf(site.room, game).name, of: roomOf(site.room, game).of })),
     builds: buildsOf(row, place),
     builders: buildersFor(place, game),
     supper: roomPower(place, 'supper', game) ? { ready: place.weekly.supper !== week, food: Object.keys(place.people).length * weekly.supperFood } : null,
     brew: roomPower(place, 'brew', game) ? { ready: place.weekly.brew !== week } : null,
     portions: house.food.portions,
+    skip: rules().skip,
+    // The whole hour the place is counted up to: time is skipped by hours.
+    at: place.at,
     now,
   };
 }
@@ -736,6 +753,39 @@ export const sendPerson = (context) =>
     if (!next) throw new ApiError(409, 'no_place', 'W tej izbie nie ma teraz dla niej miejsca.');
     return { place: next, extra: { sent: { person: body.person, room: body.room } } };
   });
+
+// POST /api/brotherhoods/place/skip { hours }: „Przewiń czas”: the whole
+// glade lives through so many hours at once (skipAhead in the engine), a
+// Punkt Czasu a minute, as everywhere (time.js). Half a skip is a skip of
+// fewer hours, so points for all of them are needed.
+export async function skipAtPlace(context) {
+  const { row, read } = await atPlace(context);
+  const hours = skipHours(await readJson(context.request), rules().skip.most);
+  const points = hours * 60;
+  if (row.time_points < points) throw new ApiError(409, 'no_time_points', 'Nie masz tylu Punktów Czasu.');
+  const db = context.env.DB;
+  const place = skipAhead(read.place, hours, content());
+  const paid = db.prepare('UPDATE characters SET time_points = time_points - ?, version = version + 1 WHERE id = ? AND time_points >= ?').bind(points, row.id, points);
+  return changed(context, row, [sameVersion(db, row), assertion(db, '(SELECT time_points FROM characters WHERE id = ?) >= ?', [row.id, points]), paid, ...placeWrites(db, row, place, read.version)], place, { skipped: { hours, points } });
+}
+
+function skipHours({ hours }, most) {
+  if (!Number.isInteger(hours) || hours < 1 || hours > most) throw new ApiError(400, 'invalid_minutes', 'Nie wiadomo, o ile przewinąć.');
+  return hours;
+}
+
+// POST /api/test/skip-glade { hours }: the same in test mode (test-mode.js),
+// for nothing and with the days and the Mondays going by too (tryAhead), up
+// to a week at once.
+export async function tryAtPlace(context) {
+  if (!testMode(context.env)) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  const { session, row, read } = await atPlace(context);
+  if (!testModeFor(context.env, session.user.login)) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  const hours = skipHours(await readJson(context.request), 7 * 24);
+  const db = context.env.DB;
+  const place = tryAhead(read.place, hours, { levels: levelsOf(row), seed: String(row.id) }, content());
+  return changed(context, row, placeWrites(db, row, place, read.version), place, { skipped: { hours, points: 0 } });
+}
 
 // POST /api/brotherhoods/place/aim { room, aim, make? }: whom a room works
 // for from now on, and what it makes for the player.
