@@ -22794,3 +22794,16 @@ Moderator na czacie: „jak np zioła się zbiera to pokazuje tylko stan na post
 2. **Pasek zapasów** nad formularzem ma wtedy tytuł „W plecaku i Skrzyni Konta” albo „W Spiżarni i Skrzyni Konta”.
 3. **Rzemiosło** dostało taki pasek („Twoje części i zasoby”) i zdanie „Na sztukę: 29 × Ścinki (masz 160…)”, jak w Jubilerstwie, które ma teraz pasek „Twoje kamienie i kruszce”. Przy zwojach widać, ile masz części.
 4. **Testy:** `test/chest-at-hand-page.test.js`, `test/work-queue-page.test.js`.
+
+## Portale: 10 czyszczeń, dwa razy większy łup, rzadsze sztuki częściej (25.12.2026, od 0.8.80)
+
+Gracz na Discordzie prosił o powtarzanie pięter Wieży, „aby nie było zastoju w farmieniu Golda i surowców”. Autor odpisał mu, że tę rolę mają Portale, i zlecił: „Portale x10 każda sztuka czyszczenia i większe nagrody z nich oraz rzadsze częściej”. Autor nie podał wielkości, więc liczby poniżej są dobrane i każdą zmienia się w `data/portals.json`.
+
+1. **10 czyszczeń dziennie w każdym Portalu** zamiast 5 (`sweeps.perDay`), razem do 60.
+2. **Dwa razy większy łup** wygranej i czyszczenia, w każdym Portalu i na każdym stopniu dokładnie dwa razy tyle, co przedtem (`lootMultiplier` 2). Dziennie z czyszczenia wychodzi więc cztery razy więcej: Portal Złota na stopniu 100 daje 33 tys. zamiast 8 tys., na 150 73 tys. zamiast 18 tys., na 250 193 tys. zamiast 48 tys. Jedna wygrana w Wieży dalej daje więcej złota niż jedno czyszczenie (na 150: 16,8 tys. i 7,3 tys., na 400: 65,5 tys. i 41,3 tys.).
+3. **Rzadsze materiały i części o połowę częściej** niż w wyprawie na poziomie stopnia (`rarer` 0,5). Legendarny lub rzadszy jest średnio co 15. materiał zamiast co 22., a od stopnia 300 co 27. część zamiast co 40.
+4. **Dlaczego nie dwa razy częściej:** 1–2.12.2026 autor prosił o mniej legendarnych, mitycznych i boskich łupów, także z Portali. Przy połowie więcej bardzo aktywny gracz dostaje dziennie ze wszystkiego 7,4 takich materiałów zamiast 5,0 na 150. poziomie i 11,2 zamiast 7,8 na 250. (z samych Portali 2,9 i 4,1 zamiast 0,5 i 0,7). Przy dwa razy częstszych z Portali byłaby prawie połowa wszystkich.
+5. **Przycisk ×N** obok „Wyczyść stopień” czyści naraz wszystko, co zostało na dziś w tym Portalu (`all` w `/api/portals/sweep`). „Wyczyść wszystkie” działa jak dotąd.
+6. **Punkty Sławy:** 2 za czyszczenie zamiast 3, bo czyszczeń jest dwa razy więcej. Cały dzień czyszczenia daje 120 punktów zamiast 90.
+7. **Narrator** mówi „dziesięć razy dziennie” (`portals-sweep`), po polsku i po angielsku. Nagrania od nowa, do oceny.
+8. **Testy:** `test/portals.test.js`, `test/portal-board-page.test.js`, `test/fame.test.js` i granice dziennego łupu w `test/loot-flow.test.js` (Portale mniej niż połowa legendarnych i rzadszych materiałów dnia, wcześniej najwyżej jedna siódma).

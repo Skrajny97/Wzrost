@@ -15,6 +15,8 @@
     "maxStage": { "type": "integer", "minimum": 1, "description": "Najwyższy stopień portali: najwyższy poziom postaci z balance.json (progression.maxLevel). Na start 100, od 17.11.2026 500 (autor: „Portale trzeba zwiększyć tak daleko jak to możliwe”)." },
     "strength": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 1 }, "description": "[obrażenia, HP] stworów razy tyle co w Eksploracji." },
     "lootMinutes": { "type": "number", "exclusiveMinimum": 0, "description": "Łup wygranej i czyszczenia: tyle, ile średnio daje tyle minut wyprawy na poziomie stopnia." },
+    "lootMultiplier": { "type": "number", "exclusiveMinimum": 0, "description": "Ile razy tyle, co z lootMinutes minut wyprawy, daje wygrana i czyszczenie w każdym portalu. Bez tego pola 1. Od 25.12.2026 2 (autor: „większe nagrody z nich”)." },
+    "rarer": { "type": "number", "minimum": 0, "description": "O ile większa niż w wyprawie na poziomie stopnia jest szansa, że sztuka materiału albo część będzie rzadsza: 0.5 to o połowę częściej, 1 dwa razy częściej, 0 albo bez pola tak samo. Od 25.12.2026 0.5 (autor: „rzadsze częściej”)." },
     "firstWinMultiplier": { "type": "number", "minimum": 1 },
     "lateRewards": { "type": "boolean", "description": "Czy od 250. poziomu klasy portale płacą część łupu, jak inne zajęcia (balance.json, rewards.lateRewards). false: cały łup na każdym poziomie klasy (1450 A, 3.12.2026); bez tego pola albo true: część. Od 0.8.7 (#456) bez znaczenia, bo balance.json nie ma już rewards.lateRewards." },
     "portals": {
@@ -45,7 +47,7 @@
             }
           },
           "from": { "enum": ["place", "land"], "description": "Portal materiałów: skąd sztuki, land – z miejsc całej krainy stopnia (każde tak samo często), place – z samego miejsca stopnia (bez from)." },
-          "piecesEvery": { "type": "integer", "minimum": 1, "description": "Portal materiałów: co najmniej 1 sztuka i jedna więcej na każde pełne piecesEvery stopni (1452 A, 3.12.2026: 100). Bez tego pola co najmniej 1 sztuka." },
+          "piecesEvery": { "type": "integer", "minimum": 1, "description": "Portal materiałów: co najmniej 1 sztuka i jedna więcej na każde pełne piecesEvery stopni (1452 A, 3.12.2026: 100). Bez tego pola co najmniej 1 sztuka. Potem jeszcze razy lootMultiplier." },
           "lootCurve": {
             "type": "array",
             "description": "Ile razy więcej łupu niż lootMinutes minut wyprawy płaci stopień, według stopnia (Portal Złota; autor 10.12.2026: „Trzeba też zwiększyć mocno wzrosty z Portali, bo jak gwiazdka u Zaklinaczki kosztuje na próbę kilka milionów złota to musi być szansa zdobycia tego złota gdziekolwiek”). Punkty [stopień, mnożnik] rosnąco po stopniu, między punktami liniowo, przed pierwszym ×1, za ostatnim jak w ostatnim; bez pola ×1. Tak samo za wygraną i za czyszczenie.",
@@ -58,7 +60,7 @@
     "texts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["fightStart", "won", "lost", "defeat", "loot", "swept", "sweptAll"],
+      "required": ["fightStart", "won", "lost", "defeat", "loot", "swept", "sweptMany", "sweptAll"],
       "properties": {
         "fightStart": { "$ref": "#/definitions/variants", "description": "Początek walki na stopniu; {enemies}: przeciwnicy z poziomami." },
         "won": { "$ref": "#/definitions/variants", "description": "{stage}: numer stopnia." },
@@ -66,6 +68,7 @@
         "defeat": { "$ref": "#/definitions/variants", "description": "{target}: imię postaci." },
         "loot": { "$ref": "#/definitions/variants", "description": "{loot}: łup słowami." },
         "swept": { "$ref": "#/definitions/variants", "description": "Czyszczenie: {stage} i {loot}." },
+        "sweptMany": { "$ref": "#/definitions/variants", "description": "Kilka czyszczeń jednego portalu naraz: {stage}, {count} (co najmniej 2) i cały {loot}." },
         "sweptAll": { "$ref": "#/definitions/variants", "description": "„Wyczyść wszystkie”: {list}, każdy wyczyszczony portal z liczbą czyszczeń i łupem." }
       }
     },

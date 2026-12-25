@@ -282,6 +282,20 @@ export function rarityUpChances(level, content) {
   return Array.from({ length: steps }, (_, step) => first * materialRarityStepRatio ** step);
 }
 
+// Those chances with `rarer` more of each (0.5: half as often again), each
+// at most certain: the Laboratorium Gildii's Tropienie (1354) and the portals'
+// pieces (portals.json, `rarer`).
+/**
+ * @param {number} level
+ * @param {number} rarer
+ * @param {Content} content
+ * @returns {number[]}
+ */
+export function rarerChances(level, rarer, content) {
+  const chances = rarityUpChances(level, content);
+  return rarer > 0 ? chances.map((chance) => Math.min(1, chance * (1 + rarer))) : chances;
+}
+
 /**
  * @param {string} rarityId
  * @param {Content} content
@@ -329,7 +343,7 @@ export function materialDrops(monsterId, level, weight, rng, content, trophy = n
   const count = content.monstersById[monsterId]?.champion
     ? Number(trophy ?? rng.chance(content.balance.rewards.championMaterialChance))
     : countEvents(content.raritiesById[material.rarity].materialChance * weight, rng);
-  const chances = rarer > 0 ? rarityUpChances(level, content).map((chance) => Math.min(1, chance * (1 + rarer))) : rarityUpChances(level, content);
+  const chances = rarerChances(level, rarer, content);
   for (let i = 0; i < count; i++) {
     const key = materialPiece(material, chances, rng, content);
     found[key] = (found[key] ?? 0) + 1;

@@ -2830,6 +2830,10 @@
     "0.8.79": {
       "title": "Version 0.8.79",
       "body": "- Professions: herbs, gems, fish, crops, potions and dishes now also count what lies in your Account Chest.\n- Crafting: when you make an item, you can see how much of each ingredient you have.\n- Less waiting: another player's card, the start of an exploration, its report, the siege and the Account Chest open faster."
+    },
+    "0.8.80": {
+      "title": "Version 0.8.80",
+      "body": "- Portals: you can now sweep each of them 10 times a day instead of 5.\n- Every sweep and every new stage gives twice as much loot, in every Portal.\n- Rarer materials and parts turn up in Portals half as often again.\n- The ×10 button next to “Sweep stage” clears a whole Portal with one tap.\n- Sweeping a Portal now gives 2 Fame Points instead of 3, but there are twice as many sweeps."
     }
   }
 }

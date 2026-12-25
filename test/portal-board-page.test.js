@@ -200,7 +200,7 @@ describe('the Portale as a map', () => {
       'Czyszczenie stopnia 142: drewno +675. Na dziś zostało: 3 z 5.',
     ]);
     assert.ok(sheet().textContent.includes('Zabierz towarzyszy: Bogna'));
-    assert.deepEqual(texts(sheet(), 'BUTTON'), ['Walcz o stopień 143', '×5', '×10', 'Do oporu', 'Wyczyść stopień 142']);
+    assert.deepEqual(texts(sheet(), 'BUTTON'), ['Walcz o stopień 143', '×5', '×10', 'Do oporu', 'Wyczyść stopień 142', '×3']);
     // The hint under the map goes after the first tap, on this device.
     assert.equal(hint.hidden, true);
     assert.equal(stored['insight.portalBoardTapped'], '1');
@@ -217,6 +217,18 @@ describe('the Portale as a map', () => {
     assert.ok(sheet().textContent.includes('Na dziś zostało: 2 z 5.'));
     assert.deepEqual(texts(byClass(container, 'portal-board-bar')[0], 'BUTTON'), ['Wyczyść wszystkie (13)']);
     assert.equal(page.toastBox.textContent, 'Stopień 142 wyczyszczony. Łup: drewno +675.');
+
+    // All that are left there at one tap (the author, 25.12.2026: ten a day),
+    // and with one left only the single one.
+    const many = () => byClass(sheet(), 'portal-sweeps-all');
+    assert.deepEqual(many().map((node) => [node.textContent, node.getAttribute('aria-label')]), [['×2', 'Wyczyść stopień 142 2 razy naraz.']]);
+    answer = (path, body) =>
+      path === '/api/portals/sweep' && body.all ? { portals: portalsView({ ...LEFT, wood: 1 }), character: { ...state.character }, sweep: { text: 'Stopień 142 wyczyszczony 2 razy. Łup: drewno +1350.' } } : {};
+    many()[0].click();
+    await settled();
+    assert.deepEqual(sent.at(-1), { method: 'POST', path: '/api/portals/sweep', body: { portal: 'wood', all: true } });
+    assert.equal(page.toastBox.textContent, 'Stopień 142 wyczyszczony 2 razy. Łup: drewno +1350.');
+    assert.deepEqual(many(), []);
   });
 
   test('a portal with no stage open above the one won says when the next opens; one never entered has no sweep', async () => {

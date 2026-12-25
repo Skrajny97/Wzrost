@@ -3117,6 +3117,7 @@
   "Walcz o stopień {stage}": "Fight for stage {stage}",
   "Czyszczenie stopnia {stage}: {loot}. Na dziś zostało: {left} z {perDay}.": "Sweeping stage {stage}: {loot}. Left today: {left} of {perDay}.",
   "Wyczyść stopień {stage}": "Sweep stage {stage}",
+  "Wyczyść stopień {stage} {count} razy naraz.": "Sweep stage {stage} {count} times at once.",
   "Najwyżej pokonany: {best}.": "Highest cleared: {best}.",
   "Najpierw pokonaj pierwszy stopień tego portalu.": "First clear the first stage of this portal.",
   "Czyszczenia tego portalu na dziś się skończyły. Nowe od północy.": "This portal's sweeps for today are used up. New ones from midnight.",
