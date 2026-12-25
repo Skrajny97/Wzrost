@@ -275,7 +275,7 @@ describe('the numbers in the starting answers', () => {
     // Those of the parts still switched off too (`switch`).
     invasions: [level('arena'), invasions.price, invasions.limits.made, invasions.limits.received],
     invaded: [invasions.toll * 100, invasions.limits.revengeHours],
-    oak: [level('oak'), 30, settlement.oak.acorn],
+    oak: [level('oak'), 30, settlement.oak.bonus[1], settlement.oak.bonus.at(-1)],
   };
   const starter = (id) => faq.entries.find((entry) => entry.id === id);
   for (const [id, wanted] of Object.entries(numbers)) {

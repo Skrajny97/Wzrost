@@ -1563,8 +1563,7 @@ export function mountSettlement(container, { params = {} } = {}) {
   // something waits to be handed in there. Without the posters, the orders
   // alone.
   function boardTabs() {
-    // Asleep below its level, the oak has no line.
-    const orders = () => [data.oak && !data.oak.opensAt && oakLine(data, oakWindow), boardCard()];
+    const orders = () => [data.oak && oakLine(data, oakWindow, { short: true }), boardCard()];
     const wanted = wantedCard(data.wanted, apply);
     if (!wanted) return orders();
     const tab = (id, label, waiting) =>

@@ -1859,7 +1859,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   const eliteParts = elites * leafOf(row, 'elite-parts');
   const partsFound = eliteParts > 0 ? oakParts(eliteParts, `${activity.seed}:${row.id}`, content()) : {};
   if (eliteParts > 0) report.system = [...report.system, say(content().texts, 'oakElites', 0, { parts: countList(partsFound, content().partsById) })];
-  report.system = [...report.system, ...acornLines(row, hunt.event?.reward?.reputation)];
+  report.system = [...report.system, ...acornLines(row, hunt.event?.reward)];
   const setParts = addTo('parts', partsFound);
   const summary = {
     areaName: report.areaName,

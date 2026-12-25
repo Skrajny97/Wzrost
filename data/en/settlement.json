@@ -289,7 +289,6 @@
     "title": "Brotherhood standings",
     "now": "Now:",
     "next": "At {next}:",
-    "how": "Reputation with a Brotherhood comes from orders on the Order Board and from trade with its residents. A higher standing gives more.",
     "perks": {
       "special": "Special orders: a System Point and more gold",
       "quality": "Quality orders for materials: more gold",

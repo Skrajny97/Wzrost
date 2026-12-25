@@ -1402,17 +1402,18 @@ async function main() {
     SHEETS['#/bractwa/hunting-ground'] = [{ name: 'stwór', tap: '.brotherhoods-hunt-pick', script: true, ready: '.brotherhoods-hunt-sheet', words: true }];
   }
   // The oak of the Bractwa on the Osada's board (oak.js), where the glade is
-  // not: its window with rewards waiting, the longest words of a privilege,
-  // the longest name, one that waits for a building, and a standing unfolded.
+  // not: its window with acorns to spend, the longest words of a privilege,
+  // the longest name and one that waits for a building. And a gift, with how
+  // much of an acorn it is.
   if (content.oak) {
-    sql(`UPDATE characters SET settlement = json_set(COALESCE(settlement, '{}'), '$.reputation', json('{"hunters":1390,"herbalists":699,"smiths":123456,"merchants":260}'), '$.rewarded', json('{"smiths":4}'), '$.oak', json('{"leaves":["fourth-order"]}')) WHERE name = '${name}'`);
+    sql(`UPDATE characters SET settlement = json_set(COALESCE(settlement, '{}'), '$.reputation', json('{"hunters":1390,"herbalists":699,"smiths":123456,"merchants":260}'), '$.rewarded', json('{"smiths":4}'), '$.oak', json('{"leaves":["fourth-order"],"drops":9450}')) WHERE name = '${name}'`);
     SHEETS['#/osada'] = [
       { name: 'dąb', tap: '[data-guide="osada-oak"]', script: true, ready: '.oak-tree', words: true },
       { name: 'przywilej', tap: '#sheet [data-leaf="smaller-orders"]', script: true, ready: '.oak-card', words: true },
       { name: 'najdłuższa nazwa', tap: '#sheet [data-leaf="second-weekly"]', script: true, ready: '.oak-card', words: true },
       { name: 'czeka na budynek', tap: '#sheet [data-leaf="two-blessings"]', script: true, ready: '.oak-card', words: true },
-      { name: 'stopień', tap: '#sheet [data-standing="herbalists"] .oak-standing-head', script: true, ready: '.oak-standing-gives:not([hidden])', words: true },
     ];
+    for (const place of ['forge', 'tavern']) SHEETS[`#/osada/${place}`] = [...(SHEETS[`#/osada/${place}`] ?? []), { name: 'Podaruj', anew: true, tap: '.settlement-gift > button:last-of-type', script: true, ready: '.settlement-gift-worth', words: true }];
   }
   if (WORDS) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => WORDS.some((word) => screen.includes(word))));
   if (SCREENS.length === 0) throw new Error(`Żaden adres nie ma w sobie „${WORDS}”.`);

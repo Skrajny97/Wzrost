@@ -22211,6 +22211,14 @@ button.tale-seal-face {
   white-space: nowrap;
 }
 
+/* What a gift brings: the relation, and the acorn beside it. */
+.settlement-gift-worth {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
 /* On the parchment of a poster, in its ink. */
 .wanted-poster {
   --acorn-ink: #7a5215;
@@ -22329,6 +22337,25 @@ button.tale-seal-face {
 
 .oak-line > .oak-bar {
   grid-column: 1 / -1;
+}
+
+/* In one row over the notes of the Tablica. */
+.oak-line--short {
+  grid-template-columns: auto auto minmax(24px, 1fr) auto;
+}
+
+.oak-line--short > b {
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.oak-line--short > .oak-bar {
+  grid-column: auto;
+}
+
+.oak-line--short > .oak-line-share {
+  font-weight: 400;
+  white-space: nowrap;
 }
 
 :root:not([data-layout='desktop']) .settlement-board-side > .oak-line {
@@ -22559,6 +22586,29 @@ button.tale-seal-face {
   text-wrap: pretty;
 }
 
+/* The acorns that wait there already, and at the oak awake how many of those
+   to spend it started with. */
+.oak-asleep-bonus {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--bark-line);
+  color: #ffd978;
+}
+
+.oak-asleep-bonus > img {
+  flex: none;
+}
+
+.oak-bonus {
+  margin: 0 0 14px;
+  color: var(--text-muted);
+  font-size: 15px;
+  text-align: center;
+}
+
 /* Just taken: it opens like a flower. */
 .oak-medal.is-fresh {
   animation: oak-opens 0.9s cubic-bezier(0.2, 1.6, 0.4, 1);
@@ -22717,6 +22767,17 @@ button.tale-seal-face {
   object-fit: contain;
 }
 
+/* Whoever a gift is for, by the face: the middle of the bust (residentBust). */
+.oak-soon-tile--gift img {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 96px;
+  max-width: none;
+  height: 128px;
+  translate: -50% 0;
+}
+
 .oak-soon-tile b {
   position: absolute;
   right: 0;
@@ -22727,138 +22788,6 @@ button.tale-seal-face {
   font-family: var(--font-system);
   font-size: 13px;
   line-height: 17px;
-}
-
-/* The four Bractwa: the standing with its bar, its reward in gold while it
-   waits, unfolded what the standing gives. */
-.oak-standings {
-  display: grid;
-  gap: 8px;
-}
-
-.oak-standing {
-  border: 1px solid color-mix(in srgb, var(--bough) 45%, #000);
-  border-radius: 10px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--bough) 18%, #12150f), #0f120d 62%);
-}
-
-.oak-standing.is-rewarded {
-  border-color: var(--gold);
-}
-
-.oak-standing-head {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto 14px;
-  gap: 3px 10px;
-  align-items: center;
-  width: 100%;
-  padding: 8px 9px 8px 11px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.oak-standing-head > img {
-  grid-row: 1 / 3;
-}
-
-.oak-standing-head > strong {
-  color: var(--bough);
-  font-size: 16px;
-  line-height: 1.2;
-}
-
-.oak-standing-head > small {
-  color: var(--text-muted);
-  font-size: 14px;
-  text-align: right;
-}
-
-.oak-standing-head > .oak-bar {
-  grid-column: 2 / 5;
-}
-
-.oak-standing-chevron {
-  margin-left: -4px;
-  color: var(--text-muted);
-  transform: rotate(90deg);
-}
-
-.oak-standing-head[aria-expanded='true'] > .oak-standing-chevron {
-  transform: rotate(-90deg);
-}
-
-.oak-standing-gives {
-  display: grid;
-  gap: 8px;
-  padding: 2px 12px 12px 53px;
-}
-
-.oak-standing-gives[hidden] {
-  display: none;
-}
-
-.oak-standing-gives p {
-  margin: 0;
-}
-
-.oak-standing-gives > .muted {
-  font-size: 14px;
-}
-
-.oak-reward {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 10px;
-  align-items: center;
-  padding: 0 11px 11px 53px;
-}
-
-.oak-reward p {
-  grid-column: 1 / -1;
-  margin: 0;
-  color: var(--gold);
-  font-size: 15px;
-}
-
-.oak-reward ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.oak-reward li {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.oak-reward li > span {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-}
-
-.oak-reward li img {
-  max-width: 100%;
-  max-height: 100%;
-}
-
-.oak-reward li svg {
-  color: var(--system);
-}
-
-.oak-reward li b {
-  font-family: var(--font-system);
-  font-size: 15px;
 }
 
 /* The board's page: its title, the oak's line and the board, 16 apart

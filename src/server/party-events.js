@@ -298,7 +298,7 @@ async function giveMember(db, eventRow, result, member, now) {
     partyEvent: { id: event.id, title: told.title },
     party: names,
   };
-  report.system = [...report.system, ...acornLines(row, share.reputation)];
+  report.system = [...report.system, ...acornLines(row, share)];
   const summary = {
     partyEvent: { title: told.title },
     areaName: report.areaName,

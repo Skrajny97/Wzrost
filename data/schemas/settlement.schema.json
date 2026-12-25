@@ -175,13 +175,12 @@
     "brotherhoodsPanel": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["title", "now", "next", "how", "perks", "reward", "rewards", "claim", "claimed", "systemPoints", "gold"],
+      "required": ["title", "now", "next", "perks", "reward", "rewards", "claim", "claimed", "systemPoints", "gold"],
       "properties": {
         "$comment": { "type": "string" },
         "title": { "type": "string", "minLength": 1 },
         "now": { "type": "string", "minLength": 1 },
         "next": { "type": "string", "minLength": 1 },
-        "how": { "type": "string", "minLength": 1 },
         "reward": { "type": "string", "minLength": 1 },
         "rewards": { "type": "string", "minLength": 1 },
         "claim": { "type": "string", "minLength": 1 },
@@ -264,10 +263,13 @@
     "oak": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["acorn"],
+      "required": ["acorn", "worth", "relation", "bonus"],
       "properties": {
         "$comment": { "type": "string" },
-        "acorn": { "type": "integer", "minimum": 1, "description": "Tyle punktów reputacji u wszystkich Bractw razem to jeden żołądź." },
+        "acorn": { "type": "integer", "minimum": 1, "description": "Tyle kropel soku to jeden żołądź." },
+        "worth": { "type": "integer", "minimum": 1, "description": "Krople za każdy punkt reputation zlecenia z Tablicy i listu gończego." },
+        "relation": { "type": "integer", "minimum": 1, "description": "Krople za każdy punkt relacji z podarunku, handlu i zdarzenia." },
+        "bonus": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 0 }, "description": "Żołędzie za akceptację u Bractw sprzed wersji 0.8.84, według najwyższego stopnia (od Obcego)." },
         "instead": {
           "type": "object",
           "description": "Przywilej Terenu Bractw (brotherhood-place.json, oak.leaves), który w Osadzie nic by nie dawał, i ten, który wisi tam na jego miejscu.",

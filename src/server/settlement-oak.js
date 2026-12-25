@@ -1,30 +1,42 @@
 // The oak of the Bractwa on the Osada's board (DECISIONS.md, „Dąb Bractw w
 // Osadzie”; settlement-oak.js in the engine, src/client/oak.js): what the
 // page tells of it, and a privilege taken for an acorn. What the privileges
-// give elsewhere, and how reputation ripens the acorns, is oak.js.
+// give elsewhere, and how the acorns ripen, is oak.js.
 
-import { acornShare, campLevels, goodsOf, oakPrivileges, orderStocked } from '../engine/index.js';
+import { acornShare, campLevels, goodsOf, oakPrivileges, orderStocked, plainWorth, relationDrops, worthDrops } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
 import { characterView, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { content } from './content.js';
 import { ApiError, json, readJson } from './http.js';
-import { acornsOf, oakAwake, osadaLeaves, osadaOakOn, withOakNotes } from './oak.js';
+import { acornsOf, bonusOf, oakAwake, osadaLeaves, osadaOakOn, withOakNotes } from './oak.js';
 import { goodLabel, orderChest, requireOpen, settlementOf, settlementView } from './settlement.js';
 
-// The orders and the poster that bring the next acorn nearest now, one of
-// each: of the Tablica's usual orders and the day's the best, of the week's the one still
-// to do, and a wanted poster; first those that can be handed over at once,
-// then the richest in reputation. Each with what it is of an acorn and what
-// its picture is of: the good asked for or the creature.
-function nearest(board, stocks, posters) {
-  const byWorth = (one, other) => Number(other.ready) - Number(one.ready) || other.points - one.points;
+// The gift the character can give now that raises a relation most: of the
+// residents (`folk`, as the page has them) not given one today, the one it
+// has the dearest piece for, or the gold. Null without any.
+function dearestGift(folk, gold) {
+  const each = folk.flatMap(({ id, name, gift }) => {
+    if (!gift || gift.given) return [];
+    const points = gift.kind === 'gold' ? (gift.gold <= gold ? gift.relation : 0) : Math.max(0, ...gift.goods.map((good) => good.relation));
+    return points > 0 ? [{ id, name, points }] : [];
+  });
+  return each.reduce((best, one) => (one.points > (best?.points ?? 0) ? one : best), null);
+}
+
+// What brings the next acorn nearest now, at most three of these, one of
+// each: of the Tablica's usual orders and the day's the best, of the week's
+// the one still to do, a wanted poster and a gift; first what can be done at
+// once, then what brings most. Each with how much of an acorn it is and what
+// its picture is of: the good asked for, the creature or the resident.
+function nearest({ board, stocks, posters, folk, gold }) {
+  const byDrops = (one, other) => Number(other.ready) - Number(one.ready) || other.drops - one.drops;
   const ordered = (kind, orders) =>
     orders.filter(Boolean).map((order) => {
       const goods = goodsOf(order);
       return {
         kind,
         ready: orderStocked(order, stocks, content()),
-        points: order.reputation,
+        drops: worthDrops(plainWorth(order, content()), content()),
         name: goods.map((good) => `${good.count} × ${goodLabel(good)}`).join(', '),
         good: { kind: goods[0].kind, key: goods[0].key },
       };
@@ -32,14 +44,17 @@ function nearest(board, stocks, posters) {
   const week = [board.weekly, board.weeklyMore].map((one) => (one && !one.done ? one.order : null));
   const states = ['beaten', 'taken', 'open'];
   const poster = posters.filter((one) => states.includes(one.state)).sort((one, other) => states.indexOf(one.state) - states.indexOf(other.state))[0];
+  const gift = dearestGift(folk, gold);
   return [
-    ordered('order', [board.daily?.done ? null : board.daily?.order, ...board.slots.map((slot) => slot.order)]).sort(byWorth)[0],
-    ordered('weekly', week).sort(byWorth)[0],
-    poster && { kind: 'wanted', ready: poster.state === 'beaten', points: content().settlement.wanted.reputation, name: poster.name, monsterId: poster.monsterId },
+    ordered('order', [board.daily?.done ? null : board.daily?.order, ...board.slots.map((slot) => slot.order)]).sort(byDrops)[0],
+    ordered('weekly', week).sort(byDrops)[0],
+    poster && { kind: 'wanted', ready: poster.state === 'beaten', drops: worthDrops(content().settlement.wanted.reputation, content()), name: poster.name, monsterId: poster.monsterId },
+    gift && { kind: 'gift', ready: true, drops: relationDrops(gift.points, content()), name: gift.name, resident: gift.id },
   ]
     .filter(Boolean)
-    .sort(byWorth)
-    .map(({ points, ...one }) => ({ ...one, acorn: acornShare(points, content()) }));
+    .sort(byDrops)
+    .slice(0, 3)
+    .map(({ drops, ...one }) => ({ ...one, acorn: acornShare(drops, content()) }));
 }
 
 // The privileges that would do nothing yet, each with the camp's building it
@@ -56,13 +71,22 @@ const wakesAt = () => content().unlocksById.oak.level;
 // The oak in the Osada for the page: the privileges taken, the acorns to
 // spend, how ripe the next one is and what brings it nearest (`soon`), which
 // says nothing once every privilege is taken; `lacks`: what a privilege
-// still needs to do anything. Below its level only when it wakes (`opensAt`):
-// its window is there for the standings.
-export function osadaOakView(player, { stored, board, stocks, posters, now }) {
-  if (!oakAwake(player.row)) return { opensAt: wakesAt() };
-  const leaves = osadaLeaves(player.row);
-  const acorns = acornsOf(player.row, stored);
-  return { leaves, ...acorns, lacks: lacking(player, leaves, now), soon: acorns.share === null ? [] : nearest(board, stocks, posters) };
+// still needs to do anything; `bonus`: how many of the acorns are those for
+// the standings of before, till the first one is spent. Below its level only
+// when it wakes (`opensAt`) and that bonus.
+export function osadaOakView(player, { stored, board, stocks, posters, folk, now }) {
+  const { row } = player;
+  const bonus = bonusOf(stored);
+  if (!oakAwake(row)) return { opensAt: wakesAt(), bonus };
+  const leaves = osadaLeaves(row);
+  const acorns = acornsOf(row, stored);
+  return {
+    leaves,
+    ...acorns,
+    bonus: leaves.length === 0 ? bonus : 0,
+    lacks: lacking(player, leaves, now),
+    soon: acorns.share === null ? [] : nearest({ board, stocks, posters, folk, gold: row.gold }),
+  };
 }
 
 // POST /api/settlement/oak { leaf }: a privilege taken for an acorn, for good.
