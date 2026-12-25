@@ -1,0 +1,14 @@
+{
+  "id": "epic7-autumn-leaves",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the collar and the cloak of a hero made of big autumn leaves of the maple tree: every leaf is large and clearly a maple leaf with five pointed lobes, a stem and light veins, the leaves lie loosely over one another like tiles, their points stick out at the edge of the cloak; on the shoulders they are bright golden yellow, lower down orange, at the hem deep red and crimson; sunlight shines through them, each leaf has a bright edge and a dark outline; no feathers, no fur, no long thin blades, no straight stripes; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-autumn7-leaves.png",
+  "mask": "art/inputs/skins/epic-autumn7-leaves-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08007763648033142
+  },
+  "images": 1
+}
