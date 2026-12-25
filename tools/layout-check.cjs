@@ -522,6 +522,10 @@ const SHEETS = {
   // The Kuźnia's list of the raise of rarity, with the companion's items
   // (1.12.2026); its scrolls in TABS.
   '#/osada/forge': [{ name: 'Przekucie na wyższą rzadkość', tap: '[data-guide="forge-raise"] .button', ready: '.item-list:has(.chip)', words: true }],
+  // The window of the relation with a resident (resident-relation.js,
+  // 25.12.2026): with Jagna, everything the standing gives and the next one
+  // adds with its reward.
+  '#/osada/herbalist': [{ name: 'relacja', tap: '.resident-relation', ready: '.relation-parts', words: true }],
   // Wszebor's sheet of the Przeszywanie materiału (#259, 11.12.2026): the
   // first stack of the Przeszyj tab, which TABS opens last, with its count
   // to pick (the stack left on the Materiały tab above, 987 epic pieces).
