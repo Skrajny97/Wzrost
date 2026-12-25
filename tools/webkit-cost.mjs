@@ -31,12 +31,12 @@
 //   BROWSER=chromium BASE=http://localhost:8787 node tools/webkit-cost.mjs
 // Another browser or database: local-game.mjs.
 
-import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { ENGINE, IPHONE, openBrowser, sql } from './local-game.mjs';
+import { cpu } from './browser-threads.mjs';
+import { ENGINE, IPHONE, hide, openBrowser, sql } from './local-game.mjs';
 import { virtualScreen } from './virtual-screen.mjs';
 
 const BASE = process.env.BASE ?? 'https://127.0.0.1:8787';
@@ -47,64 +47,6 @@ const SECONDS = Number(process.env.SECONDS || 5);
 const MINUTES = Number(process.env.MINUTES || 30);
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',').map((part) => part.trim()) : null;
 mkdirSync(OUT, { recursive: true });
-
-// ---- The processor time of the browser's threads ----
-
-const TICKS = Number(execFileSync('getconf', ['CLK_TCK']));
-const stat = (path) => {
-  const text = readFileSync(path, 'utf8');
-  const rest = text.slice(text.lastIndexOf(')') + 2).split(' ');
-  return { parent: Number(rest[1]), name: text.slice(text.indexOf('(') + 1, text.lastIndexOf(')')), ms: ((Number(rest[11]) + Number(rest[12])) * 1000) / TICKS };
-};
-const numbers = (path) => readdirSync(path).filter((name) => /^\d+$/.test(name));
-// The time (ms) every thread of the browser's processes has used, by its
-// number, with its name; the first thread of a web process, where the page's
-// scripts, styles, layout and the lists of what to draw are worked out, is
-// "page".
-function threads() {
-  const all = new Map();
-  // A Mac has no /proc: everything but these times is measured there.
-  if (!existsSync('/proc/self/stat')) return all;
-  for (const pid of numbers('/proc')) {
-    try {
-      all.set(Number(pid), stat(`/proc/${pid}/stat`));
-    } catch {
-      // Gone meanwhile.
-    }
-  }
-  const under = (pid) => {
-    for (let at = all.get(pid); at; at = all.get(at.parent)) if (at.parent === process.pid) return true;
-    return false;
-  };
-  const found = new Map();
-  for (const [pid, { name: own }] of all) {
-    if (!under(pid) && !/webkit|minibrowser|wpe/i.test(own)) continue;
-    try {
-      for (const thread of numbers(`/proc/${pid}/task`)) {
-        const { name, ms } = stat(`/proc/${pid}/task/${thread}/stat`);
-        const first = Number(thread) === pid;
-        found.set(Number(thread), { ms, name: first && /WebProc|WebKitWeb|WPEWebProcess|renderer/i.test(own) ? 'page' : first ? `(${own})` : name.replace(/[-:]?\d+$/, '') });
-      }
-    } catch {
-      // Gone meanwhile.
-    }
-  }
-  return found;
-}
-// The time a second of the game takes: { page, other, by: each thread's name }.
-async function cpu(page, seconds) {
-  const before = threads();
-  const started = performance.now();
-  await page.waitForTimeout(seconds * 1000);
-  const took = (performance.now() - started) / 1000;
-  const by = {};
-  for (const [thread, now] of threads()) {
-    const used = (now.ms - (before.get(thread)?.ms ?? 0)) / took;
-    if (used >= 1) by[now.name] = (by[now.name] ?? 0) + used;
-  }
-  const all = Object.values(by).reduce((sum, ms) => sum + ms, 0);
-  return { page: by.page ?? 0, other: all - (by.page ?? 0), by };
-}
 
 // ---- The character ----
 
@@ -439,13 +381,6 @@ const BLACK = 0.2;
 const LOOKS = 12;
 // A variant's name as a file's.
 const plain = (name) => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
-// The page as hidden, or in view again, for its own scripts.
-const hide = (hidden) => {
-  Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
-  Object.defineProperty(document, 'visibilityState', { value: hidden ? 'hidden' : 'visible', configurable: true });
-  document.dispatchEvent(new Event('visibilitychange'));
-};
-
 // The `wanted` flights or walks of a page: their pictures, and the scene on
 // the screen before the page is hidden and after it comes back.
 async function lookAt(browser, page, variant, wanted, { walk, fault, faultAfter }) {

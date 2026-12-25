@@ -16,14 +16,20 @@
 // game uses (local-game.mjs):
 //
 //   BROWSER=chromium PLAYWRIGHT=/path/to/playwright/index.mjs BASE=https://127.0.0.1:8787 node tools/iphone-check.mjs
+//
+// Where the server has the Bractwa module on (--var BROTHERHOODS:on) the
+// Teren Bractw comes after the rest (iphone-glade.mjs), some four minutes
+// more; ONLY=teren leaves the rest out.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { gladeWalk } from './iphone-glade.mjs';
 import { ENGINE, IPHONE, openBrowser, sql } from './local-game.mjs';
 
 const BASE = process.env.BASE ?? 'https://127.0.0.1:8787';
 const OUT = process.env.OUT ?? 'checks/iphone';
+const ONLY_GLADE = /teren/i.test(process.env.ONLY ?? '');
 // The narrator's cards and pointers of the introduction, with room.
 const MOST = 90;
 mkdirSync(OUT, { recursive: true });
@@ -68,13 +74,24 @@ page.on('response', (response) => {
   if (response.status() >= 400 && !/\/api\/(me|character|payments|streak|winter)$/.test(new URL(response.url()).pathname)) complain(`odpowiedź ${response.status()}: ${new URL(response.url()).pathname}`);
 });
 
+// A picture of the page, or of a part of it.
+async function photo(options) {
+  shooting = true;
+  try {
+    return await page.screenshot({ caret: 'initial', ...options });
+  } finally {
+    await page.waitForTimeout(60).catch(() => {});
+    shooting = false;
+  }
+}
 // How far the page can be moved sideways and down.
 const reach = () => page.evaluate(() => ({ across: document.documentElement.scrollWidth - document.documentElement.clientWidth, down: document.documentElement.scrollHeight - window.innerHeight }));
 // A step: its action, a look at the page (`whole`: it must not scroll down
 // either), then a screenshot of the screen it leaves.
+let passing = false;
 async function step(name, action, { whole = false } = {}) {
   // Nothing answers on a page that fell: the walk ends there.
-  if (fell) return false;
+  if (fell || passing) return false;
   current = name;
   const started = Date.now();
   const file = `${String(steps.length + 1).padStart(2, '0')}.jpg`;
@@ -87,10 +104,7 @@ async function step(name, action, { whole = false } = {}) {
   } catch (failure) {
     error = failure.message.split('\n')[0];
   }
-  shooting = true;
-  await page.screenshot({ path: join(OUT, file), type: 'jpeg', quality: 70, scale: 'css', caret: 'initial' }).catch(() => {});
-  await page.waitForTimeout(60);
-  shooting = false;
+  await photo({ path: join(OUT, file), type: 'jpeg', quality: 70, scale: 'css' }).catch(() => {});
   steps.push({ name, ok: !error, seconds: (Date.now() - started) / 1000, file, error });
   console.log(`${error ? '✖' : '✔'} ${name}${error ? ` — ${error}` : ''}`);
   return !error;
@@ -167,6 +181,7 @@ if (await step('Pierwsza karta narratora', async () => {
   await page.tap('#create-screen button[type="submit"]');
   await page.waitForSelector('.narrator[open]');
   await page.waitForTimeout(1200);
+  passing = ONLY_GLADE;
 })) {
   for (let count = 1; count <= MOST && !over; count += 1) {
     let seen = null;
@@ -200,8 +215,10 @@ await step('Wprowadzenie do końca', async () => {
 // narrator quiet, as his later lines would stand over them, and the day's
 // rewards taken, as their windows would. Whatever went wrong before, the
 // screens are still worth seeing.
+const LEVEL = 60;
+passing = false;
 await step('Ta sama postać na 60. poziomie', async () => {
-  await sql(`UPDATE characters SET level = 60, class_level = 60, gold = 25000, hp_at = 0, tutorial = NULL WHERE name = '${name}'`);
+  await sql(`UPDATE characters SET level = ${LEVEL}, class_level = ${LEVEL}, gold = 25000, hp_at = 0, tutorial = NULL WHERE name = '${name}'`);
   await page.evaluate(async () => {
     for (const reward of ['streak', 'winter']) await fetch(`/api/${reward}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
   });
@@ -213,6 +230,7 @@ await step('Ta sama postać na 60. poziomie', async () => {
   await page.waitForSelector('#screen .page-title');
   leaving = false;
 });
+passing = ONLY_GLADE;
 
 // ---- The screens ----
 
@@ -325,6 +343,32 @@ await step('Instalacja na iPhonie', async () => {
   await page.waitForTimeout(300);
 });
 
+// ---- The Teren Bractw ----
+
+passing = false;
+const glade = !fell && (await page.evaluate(async () => Boolean((await (await fetch('/api/content')).json()).brotherhoodsGlade)))
+  ? await gladeWalk({
+      page,
+      browser,
+      name,
+      level: LEVEL,
+      out: OUT,
+      step,
+      adds: (more) => (steps.at(-1).name += more),
+      photo,
+      shown,
+      // Another address in between, so that it is loaded and not only turned.
+      anew: async (hash) => {
+        leaving = true;
+        await page.goto(`${BASE}/api/health`);
+        await page.goto(`${BASE}/${hash}`);
+        await page.waitForSelector('#screen .page-title');
+        leaving = false;
+      },
+    })
+  : [];
+if (ONLY_GLADE && glade.length === 0) steps.push({ name: 'Teren Bractw', ok: false, seconds: 0, file: '–', error: 'na tym serwerze nie ma modułu Bractw' });
+
 await browser.close();
 const ok = steps.filter((entry) => entry.ok).length;
 const fatal = [...complaints].filter((line) => /^(błąd strony|strona padła)/.test(line));
@@ -337,6 +381,7 @@ const report = [
   '| --- | --- | --- | --- |',
   ...steps.map((entry) => `| ${entry.name.replaceAll('|', '/')} | ${entry.ok ? 'ok' : `błąd: ${entry.error}`} | ${entry.seconds.toFixed(1)} s | ${entry.file} |`),
   '',
+  ...glade,
   '## Uwagi strony',
   '',
   ...(complaints.size ? [...complaints].map((line) => `- ${line}`) : ['Brak.']),
