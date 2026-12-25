@@ -255,7 +255,7 @@ console.log(`  znanych w Bractwach co najmniej jako Znajomy ${few(gifts.n)}, pod
 const left = await one("SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'standing_gifts') AS there", []);
 if (left.there > 0) {
   const waiting = await one('SELECT COUNT(*) AS n, COALESCE(SUM(c.seen_at > ?), 0) AS seen FROM standing_gifts g JOIN characters c ON c.id = g.character_id', [now - 7 * DAY]);
-  const taken = await one("SELECT COUNT(*) AS n FROM characters c WHERE json_valid(c.settlement) AND json_extract(c.settlement, '$.gifted') IS NOT NULL", []);
+  const taken = await one("SELECT COUNT(*) AS n FROM characters c WHERE json_valid(c.settlement) AND COALESCE(json_extract(c.settlement, '$.before.paid'), json_extract(c.settlement, '$.gifted')) IS NOT NULL", []);
   console.log(`  podarunki w Osadzie: czekają na ${few(waiting.n)} postaci (z grających w ostatnim tygodniu ${few(waiting.seen)}), odebrane razem z polaną przez ${few(taken.n)}`);
 }
 
