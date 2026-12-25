@@ -5481,6 +5481,7 @@
   "Brakuje": "Missing",
   "Brakuje: {points}": "Missing: {points}",
   "Masz {have}.": "You have {have}.",
+  "Rozmów, próśb i odjazdu wozu nie przyspieszysz.": "Talks, requests and the wagon's departure cannot be sped up.",
   "Zapasy domu": "The house's stores",
   "Wóz. Do zebrania: {goods}": "The wagon. To gather: {goods}",
   "Wóz": "The wagon",

@@ -18449,6 +18449,15 @@ button.farm-plot {
   font-size: 18px;
 }
 
+.huts-time-not {
+  margin: -2px 0 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
 /* The clock of the day round the living glade. */
 .huts-dial-row {
   position: relative;
@@ -18471,7 +18480,7 @@ button.farm-plot {
 /* Never so large that the gold button is out of sight. */
 .huts-dial {
   position: relative;
-  width: min(100%, 316px, max(230px, calc(85dvh - 280px)));
+  width: min(100%, 316px, max(230px, calc(85dvh - 312px)));
   aspect-ratio: 1;
   border-radius: 50%;
 }
@@ -18604,6 +18613,7 @@ button.farm-plot {
 
 .huts-dial .huts-count {
   position: absolute;
+  font-size: clamp(21px, 6.6vw, 27px);
   right: 16%;
   bottom: 15%;
   left: 16%;

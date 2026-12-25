@@ -234,6 +234,8 @@ export function timeLooks({ now, ends, pass, test, around }) {
       h('div', { class: 'huts-whiles', role: 'group', 'aria-label': t('Ile przewinąć') }, medals),
       says,
       button,
+      // What the points do not buy, said where they are spent.
+      h('p', { class: 'huts-time-not', text: t('Rozmów, próśb i odjazdu wozu nie przyspieszysz.') }),
       tools?.box,
     );
     show();
