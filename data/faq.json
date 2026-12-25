@@ -244,6 +244,13 @@
       "answer": "Ten przedmiot jest przypisany do Twojego konta. Przypisuje się każdy, który Twoja postać albo towarzysz choć raz założyli, i każdy zrobiony w Warsztacie albo w Szlifierni. Takiego przedmiotu nie wystawisz na Targowisku, nie oddasz w Wymianie i nie włożysz do Skrzyni Gildii. Innej swojej postaci przekażesz go przez Skrzynię Konta.\nPrzypisanie zdejmie Komora Czasu u Pustelnika w Osadzie. Trwa to od 6 godzin dla pospolitego do 168 godzin dla boskiego przedmiotu, a czas możesz przewinąć Punktami Czasu."
     },
     {
+      "id": "gold",
+      "topic": "items",
+      "screen": "settlement",
+      "question": "Jak zarobić więcej złota?",
+      "answer": "Najwięcej dają Portale Złota, eksploracje i listy gończe. Do tego codziennie zajrzyj na Tablicę zleceń w Osadzie:\n- Zlecenie dnia kupuje coś, czego masz dużo, za tyle złota, ile daje 8 godzin eksploracji.\n- Zwykłe zlecenie to cena rzeczy i złoto z godziny eksploracji. Gdy prosi o dwie rzeczy, dostajesz złoto z trzech godzin.\n- Zlecenie tygodnia prosi o trzy różne rzeczy i daje złoto z 40 godzin.\nZłoto zgarniesz też za każdą wygraną na Arenie i na nowych piętrach Wież, a w Obozie odbierzesz je ze Stawu Midasa."
+    },
+    {
       "id": "market",
       "topic": "items",
       "screen": "market",

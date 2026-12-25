@@ -23354,3 +23354,17 @@ Autor: „Dodaj podziały w Skrzyni Gildii, tak by limit 50 miejsc obejmował ty
 ## „Wyczyść wszystkie (30 z 60)” (25.12.2026)
 
 Autor zobaczył na przycisku „Wyczyść wszystkie (30)” i pomyślał, że Portale wróciły do 5 czyszczeń: „cofnales chyba portale x10 a miales tego nie robić”. Liczba mówiła, ile czyszczeń zostało na dziś (rano zużył 30, gdy było jeszcze po 5), a czytało się ją jak limit. Przycisk pokazuje teraz obie: ile zostało i ile jest na dzień w portalach z pokonanym stopniem.
+
+## Zlecenie dnia, zlecenia na dwie i trzy rzeczy, lepsza zapłata (25.12.2026)
+
+Autor: „Do tego trzeba wymyślić dodatkowe źródło zarobkowania dla ludzi, ale nieskomplikowane i w ramach istniejacych/zbliżonych mechanik.” Z dwóch pomysłów przyjął Zlecenie dnia (3546), z uwagą: „Niech te zlecenia się też lepiej wyświetlają w sensie będą ładniej zwizualizowane i niech będą bardziej zróżnicowane jeszcze i na przykład naprawde drogie wymagajace dwoch czy trzech z odkrytych przez gracza rzeczy”. Opowieść w Karczmie (3547) odrzucił.
+
+1. **Zlecenie dnia** (`drawDaily` w `src/engine/settlement.js`): raz na dobę zadań narratora Tablica kupuje coś, czego każdy ma za dużo: materiały zwykłe, rzadkie i unikalne, ścinki, rzemienie, drewno, kamień albo rudę. Wybiera z tego, czego postać ma już dość, więc zwykle oddaje się je od razu. Zapłata to złoto z 8 godzin eksploracji na poziomie postaci (`exploringHourGold`), bez względu na to, o co prosi. Nie daje Punktów Systemu i nie liczy się do „co trzecie zlecenie”, ale liczy się w zadaniach narratora i Próbach Gildii.
+2. **Zwykłe zlecenie na jedną rzecz** daje oprócz ceny rzeczy złoto z godziny eksploracji (dotąd z sześciu minut). Zlecenia, które już wisiały, podnosi od razu (`raised`).
+3. **Co trzecie zwykłe zlecenie prosi o dwie rzeczy** tego samego Bractwa: złoto z 3 godzin i dwa razy więcej reputacji.
+4. **Zlecenie tygodnia prosi o trzy różne rzeczy**, które gracz zna ze swoich Profesji i wypraw, i daje złoto z 40 godzin. Wiesza je mistrz jednego z czterech Bractw, także Kompanii Kupców, która dotąd niczego nie zamawiała. Zlecenie, które wisiało w dniu wdrożenia, zostaje do poniedziałku, ze złotem z 5 godzin.
+5. **Skąd liczby:** aktywny gracz zarabia w dobę tyle, ile dają 82–94 godziny eksploracji (policzone funkcjami gry, 25.12.2026). Zlecenie dnia to około 9% dnia, zlecenie tygodnia około 6%, a zwykłe zlecenia około 7%, razem mniej więcej jedna piąta więcej.
+6. **Dopłata jest za całe zlecenie, nie za sztukę** (jak od #404), więc ceny mieszkańców i Garbarni (`buyCeiling`) zostają, jakie były.
+7. **Oddaje się wszystko naraz albo nic** (`handOver` w `src/server/settlement.js`): zapasy z kolumn i wyroby z plecaka jednym zapisem. Czego brakuje, dołoży Skrzynia Konta, każda rzecz osobno, dalej dopiero po pytaniu.
+8. **Kto prosi:** ludzie Bractw narysowani na polanę, po trzech na Bractwo, a przy zleceniu tygodnia mistrz (`orders.people`). Zdań jest dwa razy więcej niż dotąd.
+9. **Testy:** `test/settlement.test.js`, `test/order-level-gold.test.js`, `test/oak-privileges.test.js`.

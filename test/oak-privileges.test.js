@@ -150,21 +150,21 @@ describe('the oak’s privileges in the engine', () => {
     assert.equal(e.deliverOrder(more, 'weekly', 2000, content).board.weeklyMore.done, false);
     assert.equal(e.findOrder(week.board, 'weekly-more'), null);
     assert.equal(e.rejectOrder(more, 'weekly-more', 2000, content), null);
-    // The quests count them too.
-    assert.equal(e.ordersReady(more, 2000, content, { more: 1, weeklyMore: 1 }), 4);
-    assert.equal(e.ordersReady(more, 2000, content), 3);
+    // The quests count them too, and the day's order besides.
+    assert.equal(e.ordersReady(more, 2000, content, { more: 1, weeklyMore: 1 }), 5);
+    assert.equal(e.ordersReady(more, 2000, content), 4);
     assert.equal(e.ordersBefore(more, 3000, 2000, content, { more: 1, weeklyMore: 1 }), e.ordersBefore(more, 3000, 2000, content) + 2);
   });
 
   test('Zlecenia po Twojemu: only the goods chosen, while there are any', () => {
     for (let seed = 0; seed < 40; seed += 1) {
       const order = e.drawOrder({ character: herbalist, seed: `z${seed}`, kinds: ['fish'] }, content);
-      assert.equal(order.kind, 'fish');
+      assert.ok(e.goodsOf(order).every((good) => good.kind === 'fish'));
       // With nothing of the chosen kind known, any goods.
       assert.ok(e.drawOrder({ character: { ...herbalist, level: 5, professions: {} }, seed: `z${seed}`, kinds: ['fish'] }, content));
     }
     const chosen = board({ kinds: ['herb', 'potion'], more: 1, weeklyMore: 1 });
-    for (const { order } of [...chosen.slots, chosen.weekly, chosen.weeklyMore]) assert.ok(['herb', 'potion'].includes(order.kind));
+    for (const { order } of [...chosen.slots, chosen.weekly, chosen.weeklyMore]) assert.ok(e.goodsOf(order).every((good) => ['herb', 'potion'].includes(good.kind)));
   });
 
   test('Mniejsze zlecenia: half the herbs, crops and potions for the same gold, also of an order hung before', () => {
@@ -174,9 +174,11 @@ describe('the oak’s privileges in the engine', () => {
     let seen = 0;
     for (const [index, { order }] of [...plain.slots, plain.weekly].entries()) {
       const light = [...less.slots, less.weekly][index].order;
-      const halved = order.kind !== 'fish';
-      seen += halved ? 1 : 0;
-      assert.equal(light.count, halved ? Math.ceil(order.count / 2) : order.count);
+      for (const [place, good] of e.goodsOf(order).entries()) {
+        const halved = good.kind !== 'fish';
+        seen += halved ? 1 : 0;
+        assert.equal(e.goodsOf(light)[place].count, halved ? Math.ceil(good.count / 2) : good.count);
+      }
       for (const bonus of [0, 0.5]) assert.equal(e.orderGold(light, bonus, content), e.orderGold(order, bonus, content));
     }
     assert.ok(seen > 0);

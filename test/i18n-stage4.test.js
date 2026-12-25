@@ -25,7 +25,7 @@ import {
   listBlock,
   mountBlock,
   mountOf,
-  orderStories,
+  storiesFor,
   createRng,
   reforgeBlock,
   seatEffect,
@@ -172,14 +172,14 @@ describe('English where ENGLISH is on (the test version)', () => {
     const stored = async () => (await (await db()).prepare('SELECT settlement FROM characters').first()).settlement;
     const kept = await stored();
     const { board } = JSON.parse(kept);
-    const orders = [...board.slots.map((slot) => slot.order), board.weekly.order].filter(Boolean);
+    const orders = [...board.slots.map((slot) => slot.order), board.weekly.order, board.daily.order].filter(Boolean);
     assert.ok(orders.length > 0);
-    const pages = [...shown.board.slots.map((slot) => slot.order), shown.board.weekly].filter(Boolean);
+    const pages = [...shown.board.slots.map((slot) => slot.order), shown.board.weekly, shown.board.daily].filter(Boolean);
     assert.equal(pages.length, orders.length);
     for (const [index, order] of orders.entries()) {
-      const polish = orderStories(order.kind, order.key, pl);
+      const polish = storiesFor(order, pl);
       assert.ok(polish.includes(order.story), order.story);
-      assert.equal(pages[index].story, orderStories(order.kind, order.key, en)[polish.indexOf(order.story)]);
+      assert.equal(pages[index].story, storiesFor(order, en)[polish.indexOf(order.story)]);
     }
     // A look in Polish rewrites nothing, and shows the sentences as kept.
     const polishLook = (await ask('GET', '/api/settlement', { cookie, lang: 'pl' })).data.settlement;

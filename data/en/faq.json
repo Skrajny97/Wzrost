@@ -140,6 +140,10 @@
       "question": "Why can't I sell an item to another player?",
       "answer": "The item is bound to your account. Every item your character or a companion has worn even once becomes bound, and so does every item made in the Workshop or the Gem Workshop. You cannot put such an item up on the Marketplace, give it away in a Trade or put it in the Guild Chest. You can pass it to another character of yours through the Account Chest.\nThe Time Chamber at the Hermit's in the Settlement takes the binding off. It takes from 6 hours for a common item to 168 hours for a divine one, and you can skip that time with Time Points."
     },
+    "gold": {
+      "question": "How can I earn more gold?",
+      "answer": "Gold Portals, explorations and wanted posters give the most. Besides, look at the Order Board in the Settlement every day:\n- The order of the day buys something you have plenty of, for as much gold as 8 hours of exploring give.\n- An ordinary order gives the price of the goods and the gold of an hour of exploring. When it asks for two goods, you get the gold of three hours.\n- The order of the week asks for three different goods and gives the gold of 40 hours.\nYou also win gold with every victory in the Arena and on new floors of the Towers, and in the Camp you collect it from the Midas Pond."
+    },
     "market": {
       "question": "How do I sell things to other players?",
       "answer": "At the Marketplace in the Settlement, from character level 20. Tap “Sell” and choose an item, herbs, potions, materials or a card from your bag. You will see what other players usually sell it for.\nYou set a fixed price or an auction. More pieces at once, 500 herbs for example, you can also sell by the piece: everyone then buys as many as they need.\nAn offer waits up to 24 hours, and you can have 5 offers at a time. When something sells, the Marketplace takes 1% of the price, and you collect the gold in “My offers”. What nobody buys comes back there too."
