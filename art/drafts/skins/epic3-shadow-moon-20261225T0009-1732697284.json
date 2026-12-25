@@ -1,0 +1,23 @@
+{
+  "id": "epic3-shadow-moon",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Blood Moon, a human assassin prince: a tall lean athletic man about thirty years old, his sharp handsome human face fully visible, bright and well drawn, light natural skin, clean-shaven, eyes glowing crimson, long snow-white hair flowing in the wind, close-fitting armour of black steel plates with crimson edges and a deep red glow in its engraved lines, behind his shoulders rises a huge blood-red crescent moon of glowing crystal, fixed to the back of his armour, lying on its back with its two sharp horns pointing up on both sides of his head, a long tattered crimson cloak with ragged ends spreads wide behind him down to the ground, a black belt with a small crimson crescent clasp, black gauntlets and boots with crimson lines, both hands lowered at his sides hold two long curved blades of blazing red light pointing down, a palette of black steel, blood red, crimson light and snow white; no hood, no mask, no purple, no bones; stands calm and proud for the portrait, chest to the viewer in three-quarter view, both feet firmly on the ground, whole inside the image with empty space on every side, nothing cut off, tall heroic human proportions with a small head, the figure about four fifths of the image height, nothing floating around the figure, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/shadow-lord-male.png",
+      "usage": "only the calm proud stance, the human body proportions, the height, the size of the head and the level of detail; not the purple colours"
+    },
+    {
+      "path": "src/client/art/portraits/shadow-male.png",
+      "usage": "the drawing of the human face and the light skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08025127906269497
+  },
+  "images": 4
+}
