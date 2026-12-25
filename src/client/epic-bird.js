@@ -17,7 +17,7 @@ import { PART, PARTS, colours, like, mod, upTo } from './epic-pixels.js';
 
 // How many ticks the light goes round in, and at which the string is plucked.
 /** @type {Each} */
-export const TRIP = { portrait: 40, walk: 30, ride: 24 };
+export const TRIP = { portrait: 40, walk: 40, ride: 24 };
 /** @type {Each} */
 const PLUCKED = { portrait: 33, walk: 24, ride: 19 };
 

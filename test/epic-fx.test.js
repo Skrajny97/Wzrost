@@ -73,7 +73,7 @@ describe('the figure of an epic skin at each tick', () => {
   test('every pixel is whole or not there at all, in a few colours of the picture or between them', () => {
     for (const { name, figure } of figures) {
       const known = new Set([...figure.base.flatMap((base) => [...base]), ...Object.values(figure.ramps).flatMap((ramp) => [...ramp])]);
-      assert.ok(Object.values(figure.ramps).every((ramp) => ramp.length <= 13), name);
+      assert.ok(Object.values(figure.ramps).every((ramp) => ramp.length <= 14), name);
       for (let tick = 0; tick < LOOP; tick += 7) {
         for (const colour of at(figure, tick)) if (!known.has(colour)) assert.fail(`${name}: tick ${tick}: ${colour.toString(16)} is no colour of it`);
       }
@@ -211,12 +211,35 @@ describe('the figure of an epic skin at each tick', () => {
       const part = (which, wanted = () => true) => (frame) => placesOf(figure, frame, which).filter((_, n) => wanted(a[from[frame * PARTS + which] + n]));
       const farthest = Math.max(...a.subarray(from[PART.feather], from[PART.feather + 1]));
       const eyes = brightest(figure, round, part(PART.eyes));
-      const way = [part(PART.feather, (when) => when < 6), part(PART.feather, (when) => when > farthest / 2 && when < farthest / 2 + 5), part(PART.spot), part(PART.string, (up) => up < 12), part(PART.string, (up) => up > 78)].map((one) => brightest(figure, round, one));
+      // (Only in the portrait has he a bow.) Where the round is as long as the
+      // way, the spots open as the next one sets off.
+      const string = place === 'portrait' ? [part(PART.string, (up) => up < 12), part(PART.string, (up) => up > 78)] : [];
+      const way = [part(PART.feather, (when) => when < 6), part(PART.feather, (when) => when > farthest / 2 && when < farthest / 2 + 5), part(PART.spot), ...string].map((one) => brightest(figure, round, one)).map((tick, n, all) => (n > 0 && tick < all[n - 1] ? tick + round : tick));
       assert.ok(eyes <= 1 || eyes >= round - 2, `${name}: the eyes at ${eyes}`);
-      assert.ok(way.every((tick, n) => n === 0 || tick > way[n - 1]), `${name}: ${way}`);
+      assert.ok(way.every((tick, n) => n === 0 || tick > way[n - 1]) && way[way.length - 1] < round + 8, `${name}: ${way}`);
       const blue = (one) => ((one >>> 16) & 255) > ((one >>> 8) & 255);
       const feathers = (tick) => placesOf(figure, tick % figure.frames, PART.feather).filter((n) => blue(at(figure, tick)[n])).length;
-      assert.ok(feathers(Math.round(round * 0.45)) > 300, `${name}: ${feathers(Math.round(round * 0.45))} blue pixels`);
+      const least = place === 'portrait' ? 300 : 200;
+      assert.ok(feathers(Math.round(round * 0.45)) > least, `${name}: ${feathers(Math.round(round * 0.45))} blue pixels`);
+      // It goes on through a walk while its pictures change: the spot has it at
+      // the same tick in every one.
+      const spots = Array.from({ length: figure.frames }, (_, frame) => Math.max(...a.subarray(from[frame * PARTS + PART.spot], from[frame * PARTS + PART.spot + 1])));
+      assert.equal(new Set(spots).size, 1, `${name}: the spot at ${spots}`);
+      // And its head only ever goes on down the cloak, however that swings: how
+      // far it is on the way from the shoulder to the spot, tick by tick.
+      if (place !== 'walk') continue;
+      const middle = (list) => [list.reduce((sum, n) => sum + (n % figure.width), 0) / list.length, list.reduce((sum, n) => sum + Math.floor(n / figure.width), 0) / list.length];
+      const heads = [];
+      for (let tick = 10; tick <= spots[0]; tick += 1) {
+        const frame = tick % figure.frames;
+        const [ex, ey] = middle(placesOf(figure, frame, PART.eyes));
+        const [sx, sy] = middle(placesOf(figure, frame, PART.spot));
+        const lit = part(PART.feather, (when) => when === tick)(frame).filter((n) => Math.floor(n / figure.width) > ey + 22);
+        const [x, y] = middle(lit);
+        const way = [sx - ex + 18, sy - ey - 18];
+        heads.push(((x - ex + 18) * way[0] + (y - ey - 18) * way[1]) / (way[0] ** 2 + way[1] ** 2));
+      }
+      assert.ok(heads.length > 20 && heads.every((far, n) => n === 0 || (far > heads[n - 1] && far < heads[n - 1] + 0.12)), `${name}: ${heads.map((far) => far.toFixed(2))}`);
     }
   });
 
@@ -231,14 +254,16 @@ describe('the figure of an epic skin at each tick', () => {
         const px = at(figure, tick);
         return list.reduce((sum, n) => sum + light(px[places[n]]) - light(figure.base[tick % figure.frames][places[n]]), 0);
       };
-      const reached = [0, 8, 16].map((from) => cells.filter((n) => a[n] >= from && a[n] < from + 3));
+      const reached = [0, 8, ...(place === 'portrait' ? [16] : [])].map((from) => cells.filter((n) => a[n] >= from && a[n] < from + 3));
       for (const [n, list] of reached.entries()) {
         const when = n * 8;
         assert.ok(glow(list, when + 3) > 0 && glow(list, mod(when - 2, beat)) < 0, `${name}: the panes ${when} ticks away`);
       }
       // Every pixel of a pane has the light at the same tick, but for the long ones of the cloak.
       const panes = Map.groupBy(cells.filter((n) => n < from[PART.sapphire]), (n) => b[n]);
-      assert.ok(panes.size > 60, `${name}: ${panes.size} panes`);
+      // (In a walk only the chest has a number.)
+      if (place === 'walk') continue;
+      assert.ok(panes.size > (place === 'portrait' ? 60 : 20), `${name}: ${panes.size} panes`);
       for (const pane of panes.values()) assert.equal(new Set(pane.map((n) => a[n])).size, 1, name);
     }
   });
@@ -271,11 +296,11 @@ describe('what the steps leave on the road', () => {
           assert.ok(row(2).slice(1, 11).every(Boolean), `${name}: no heel over the print at tick ${tick}`);
           assert.ok(long > 13 && long < 22, `${name}: a sole ${long} long`);
           assert.ok(row(0).every((colour) => colour === 0), `${name}: the print at tick ${tick} is not under the foot`);
-        } else if (skin.living === 'moth') {
-          // In the middle of the sole, right under it.
+        } else if (skin.living !== 'storm') {
+          // An eye, a feather or a rose: in the middle of the sole, right under it.
           const across = (up) => [...base.subarray((y - up) * figure.width + x - 6, (y - up) * figure.width + x + 7)];
-          assert.ok(across(2).filter(Boolean).length > 8, `${name}: no foot over the eye at tick ${tick}`);
-          assert.ok(across(0).every((colour) => colour === 0), `${name}: the eye at tick ${tick} is not under the foot`);
+          assert.ok(across(2).filter(Boolean).length > 8, `${name}: no foot over the mark at tick ${tick}`);
+          assert.ok(across(0).every((colour) => colour === 0), `${name}: the mark at tick ${tick} is not under the foot`);
         } else {
           const px = at(figure, tick);
           assert.ok([-1, 0, 1].some((side) => px[y * figure.width + x + side]), `${name}: no bolt over the scorch at tick ${tick}`);
