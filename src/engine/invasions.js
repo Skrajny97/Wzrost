@@ -94,19 +94,18 @@ export function invasionTime({ minutes, endsAt }, now, content) {
  */
 export const invasionPower = ({ character, equipped }, content) => Math.max(1, gearPower(/** @type {any} */ (character), /** @type {any} */ (equipped), content));
 
-// The strength of a side of several against one, of the Moc of each: they
-// fall one after another, so two of the same Moc are worth 1.73 of one and
-// three 2.45, not two and three (tools/invasions-sim.mjs: with it a fight is
-// even at the same ratio alone, with companions and with echoes, which the
-// plain sum misses by a fifth).
+// The strength of a side of several against one: the Moc of each, together.
+// Up to 25.12.2026 two of the same Moc were worth 1.73 of one and three 2.45,
+// as they fall one after another (tools/invasions-sim.mjs); in the first 373
+// real fights a side of three then won 63% and one alone 27%, so they are
+// worth as many as they are (DECISIONS.md, „Najazdy: tyle samo szans w
+// pojedynkę i w trójkę”).
 /**
  * @param {number[]} powers
  * @returns {number}
  */
 export function sidePower(powers) {
-  const sum = powers.reduce((total, one) => total + one, 0);
-  const squares = powers.reduce((total, one) => total + one * one, 0);
-  return Math.sqrt((sum * sum + squares) / 2);
+  return powers.reduce((total, one) => total + one, 0);
 }
 
 // The explorer's side at the end of its exploration (`hunt`, as it was
