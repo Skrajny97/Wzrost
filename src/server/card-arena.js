@@ -64,7 +64,7 @@ import {
 } from '../engine/index.js';
 import { featGains } from './achievements.js';
 import { closingStatements, dueStatement, frozenShare, hourly, leagueReads, leagueTable, leagueWords, weekLevelBinds, WEEK_LEVEL_SET } from './arena-leagues.js';
-import { claimedItem, claimedReward, itemInserts, rewardView } from './arena-rewards.js';
+import { claimedItem, claimedReward, goldOfFight, goldStatements, itemInserts, purseAfter, rewardView, winNumbers } from './arena-rewards.js';
 import { rivalCandidates } from './arena-rivals.js';
 import { assertion, atomically } from './atomic.js';
 import { cardCollection, cardGameOf, deckSlots, effectDecksOf, heroOf, heroView } from './cards.js';
@@ -355,6 +355,7 @@ async function cardArenaView(db, player, record, rivals, now, defences = null) {
       share: Math.round(data.season.share * 100),
       defence: Math.round(data.defenceBonus * 100),
       deckSize: cards.deckSize,
+      ...winNumbers(row),
     },
     // With "Przelosuj rezerwę" and its line, as at the Salon's table.
     texts: { ...data.texts, ...leagueWords(), redraw: cards.texts.redraw },
@@ -501,7 +502,8 @@ async function finish(db, player, match, state, now, extra = {}) {
   const next = drawCardRivals(await candidatesFor(db, row, Math.max(floor, record.rating + change.attacker), seed), seed, content(), recent).map((one) => one.id);
   const week = arenaWeek(now, content()).key;
   const rival = JSON.parse(match.rival);
-  const last = { at: now, result: state.result, rounds: state.round, rival: { id: rival.id, name: rival.name, classId: rival.classId, className: rival.className, level: rival.level } };
+  const gold = goldOfFight(row, state.result === 'won');
+  const last = { at: now, result: state.result, rounds: state.round, gold, rival: { id: rival.id, name: rival.name, classId: rival.classId, className: rival.className, level: rival.level } };
   // The rival's character as it is now (none, once removed): read in the batch.
   const rivalNow = '(SELECT rival_id FROM card_arena_matches WHERE character_id = ?)';
   await atomically(
@@ -529,15 +531,17 @@ async function finish(db, player, match, state, now, extra = {}) {
       // And every match played for the narrator's quests (cards), whatever
       // its result.
       ...questStatements(db, player, now, { cardGames: 1 }),
+      ...goldStatements(db, row, gold),
     ],
     changed,
   );
-  const saved = await recordOf(db, row, now);
+  const [saved, purse] = await Promise.all([recordOf(db, row, now), purseAfter(db, row, gold, now)]);
   const end = JSON.parse(saved.last_match);
   return json({
     end: { ...end, ...extra },
     played: matchView(state, content()),
     arena: await cardArenaView(db, player, saved, await rivalsOf(db, row, saved), now),
+    ...purse,
   });
 }
 

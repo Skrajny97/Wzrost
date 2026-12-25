@@ -159,7 +159,7 @@
     },
     "arena": {
       "question": "How does the Arena work?",
-      "answer": "The Arena is in the Settlement, from character level 25. You have 5 fights a day. You pick one of three rivals and the fight takes place at once, as the rival's character defends itself. Yours does too when someone challenges it.\nYou fight with your own gear and skills, without companions and potions. With your companions you fight in the Team Arena.\nThe duels, the teams and the cards each have their own weekly table, split into leagues by character level. On Monday at midnight the tables close and you can claim the reward for your place in your league."
+      "answer": "The Arena is in the Settlement, from character level 25. You have 5 fights a day, and each win brings you gold. You pick one of three rivals and the fight takes place at once, as the rival's character defends itself. Yours does too when someone challenges it.\nYou fight with your own gear and skills, without companions and potions. With your companions you fight in the Team Arena.\nThe duels, the teams and the cards each have their own weekly table, split into leagues by character level. On Monday at midnight the tables close and you can claim the reward for your place in your league."
     },
     "guild": {
       "question": "How do I join a guild or found my own?",

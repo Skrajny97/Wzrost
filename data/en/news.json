@@ -2825,7 +2825,11 @@
     },
     "0.8.78": {
       "title": "Version 0.8.78",
-      "body": "- Sorting by Tier: “Sort:” has a new “Tier” button. The highest comes first, and each Tier's name stands over its items.\n- You can now also sort when setting gems, at the Enchantress and in the Forge, at the Disassembly Table, in the Storeroom, when trading with a player, in the Time Chamber and when showing items in the chat.\n- Account Chest and Guild Chest: you can sort both what is in the chest and what is in your bag.\n- Marketplace: the “Sell” list shows an item's upgrade, stars and gem at a glance. You can also put the offers in order from the highest Tier.\n- Enchantress: when a stat counts as another one for your evolution, it says so next to the affix, for example “Intellect, counts as Strength” for a Grand Inquisitor."
+      "body": "- Arena: each win now also brings you gold, as much as 10 minutes of exploring at your level. It works the same in Teams and Cards.\n- Sorting by Tier: “Sort:” has a new “Tier” button. The highest comes first, and each Tier's name stands over its items.\n- You can now also sort when setting gems, at the Enchantress and in the Forge, at the Disassembly Table, in the Storeroom, when trading with a player, in the Time Chamber and when showing items in the chat.\n- Account Chest and Guild Chest: you can sort both what is in the chest and what is in your bag.\n- Marketplace: the “Sell” list shows an item's upgrade, stars and gem at a glance. You can also put the offers in order from the highest Tier.\n- Enchantress: when a stat counts as another one for your evolution, it says so next to the affix, for example “Intellect, counts as Strength” for a Grand Inquisitor."
+    },
+    "0.8.79": {
+      "title": "Version 0.8.79",
+      "body": "- Less waiting: another player's card, the start of an exploration, its report, the siege and the Account Chest open faster."
     }
   }
 }

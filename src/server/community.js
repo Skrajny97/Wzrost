@@ -268,14 +268,14 @@ export const friendsWaiting = (row, friendDuels) => ({
 export async function relationTo(db, id, otherId, now) {
   if (id === otherId) return { state: 'self' };
   const row = await db
-    .prepare('SELECT id, character_id, accepted_at FROM friends WHERE (character_id = ? AND friend_id = ?) OR (character_id = ? AND friend_id = ?)')
-    .bind(id, otherId, otherId, id)
+    .prepare(
+      `SELECT id, character_id, accepted_at, EXISTS (SELECT 1 FROM gifts WHERE sender_id = ?1 AND receiver_id = ?2 AND day = ?3) AS sent
+       FROM friends WHERE (character_id = ?1 AND friend_id = ?2) OR (character_id = ?2 AND friend_id = ?1)`,
+    )
+    .bind(id, otherId, today(now))
     .first();
   if (!row) return null;
-  if (row.accepted_at !== null) {
-    const sent = await db.prepare('SELECT 1 FROM gifts WHERE sender_id = ? AND receiver_id = ? AND day = ?').bind(id, otherId, today(now)).first();
-    return { state: 'friends', id: row.id, sentToday: Boolean(sent) };
-  }
+  if (row.accepted_at !== null) return { state: 'friends', id: row.id, sentToday: row.sent === 1 };
   return { state: row.character_id === id ? 'sent' : 'received', id: row.id };
 }
 

@@ -818,8 +818,9 @@ export async function beginHunt(
   const seat = player.guildHunt;
   // The banner of the character's guild over the place's land this week
   // (1200 A, guild-lands.js), as at the start: more gold and materials from
-  // its creatures, on a Drużyna's trip each member its own guild's.
-  const banner = await bannerBonus(db, player.row.id, area.id, now);
+  // its creatures, on a Drużyna's trip each member its own guild's. Asked
+  // together with what the fights below read (runReads).
+  const [banner, reads] = await Promise.all([bannerBonus(db, player.row.id, area.id, now), crew ? null : runReads(db, player.row.id)]);
   // The Znak dnia over the place as it sets out (1583, day-signs.js): more
   // gold and materials from its creatures, however late its report is
   // claimed; every member of a Drużyna's trip sets out now, to one place.
@@ -961,7 +962,7 @@ export async function beginHunt(
   // and by then the character or the rules may have changed (the author,
   // 22.12.2026, of the change of the statistics: „niech wyprawa ma zapisany
   // stary tryb jakby”).
-  const run = crew ? null : await runAtStart(db, player, draft);
+  const run = crew ? null : await runAtStart(db, player, draft, reads);
   const statements = [
     // The HP, potions, buffs and the Osada below are computed from the row
     // read: the whole start holds only while it is as read (atomic.js).
@@ -1479,16 +1480,24 @@ function huntInput(player, activity, { options, fighter, area, trip }, { first, 
 // whose items and points wait for the report anyway. Its report, claimed
 // later, comes from it (huntClaim), so the news on the way and the report
 // tell the same, whatever a deploy changes meanwhile.
-export async function runAtStart(db, player, activity) {
+export async function runAtStart(db, player, activity, reads = null) {
   const basics = huntBasics(player.row, activity);
-  const drops = cardsOn() && content().cards ? await dropsOf(db, player.row.id) : null;
-  const input = huntInput(player, activity, basics, {
-    first: await firstExploration(db, player.row.id),
-    windows: optionWindows(basics.options),
-    cardsHave: drops && drops.have,
-    ownCards: drops ? (await ownCardCollection(db, player.row.id)).size : 0,
-  });
+  const { first, drops, ownCards } = reads ?? (await runReads(db, player.row.id));
+  const input = huntInput(player, activity, basics, { first, windows: optionWindows(basics.options), cardsHave: drops && drops.have, ownCards });
   return simulateHunt(input, content());
+}
+
+// What it reads of the character, all at once: whether the exploration is
+// the very first one and, where the game has the cards, what their sources
+// weigh (dropsOf) and how many it has of its own.
+async function runReads(db, characterId) {
+  const cards = Boolean(cardsOn() && content().cards);
+  const [first, drops, own] = await Promise.all([
+    firstExploration(db, characterId),
+    cards ? dropsOf(db, characterId) : null,
+    cards ? ownCardCollection(db, characterId) : null,
+  ]);
+  return { first, drops, ownCards: own?.size ?? 0 };
 }
 
 // The statement that keeps an exploration simulated as it set out, the one
@@ -1523,22 +1532,13 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   const activity = player.activity;
   const row = player.row;
   const { options, character, fighter, area, trip } = huntBasics(row, activity);
-  // The very first exploration, before any report, goes one way (simulateHunt).
-  const first = await firstExploration(db, row.id);
+  // All it reads of the character, at once. The very first exploration,
+  // before any report, goes one way (simulateHunt).
   // The exploration as it was simulated when it set out (1581 A: runAtStart),
   // or null for one that set out before that was kept: simulated now, as
   // before.
   // And the Najeźdźca who came for it, if any (invasions.js): its last
   // fight, settled by the cron or here.
-  const [ran, came] = await db.batch([runRead(db, row.id, activity.seed), ...(invasionsHere() ? [invasionRead(db, row.id, activity.seed)] : [])]);
-  const stored = runOf(ran.results[0]);
-  const invasion = await invasionClaim(db, came?.results[0] ?? null, player, stored, now);
-  // The strengthening potions cover the exploration's first fights and use
-  // up those they worked in as the report is claimed (potions.js): those at
-  // work as it set out, kept with it (one simulated as it set out, and a
-  // trip), or for one that set out before the news those at work now,
-  // whenever they were drunk.
-  const claimed = claimWindows(options, buffsOf(row, now), Boolean(trip) || stored !== null);
   // Talia Systemu (cards.js), where the game has it on: the creatures beaten
   // may leave their cards (874 A), each fight won a card of a lower land's
   // creature, one the character has not got first (902 B), none of a card
@@ -1549,7 +1549,19 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   // collection changes it too. As the sources weigh it (dropsOf): a
   // card at its top level held only with copies from others still comes,
   // till a copy of the character's own does (1193 B).
-  const drops = cardsOn() && content().cards ? await dropsOf(db, row.id) : null;
+  const [first, [ran, came], drops] = await Promise.all([
+    firstExploration(db, row.id),
+    db.batch([runRead(db, row.id, activity.seed), ...(invasionsHere() ? [invasionRead(db, row.id, activity.seed)] : [])]),
+    cardsOn() && content().cards ? dropsOf(db, row.id) : null,
+  ]);
+  const stored = runOf(ran.results[0]);
+  const invasion = await invasionClaim(db, came?.results[0] ?? null, player, stored, now);
+  // The strengthening potions cover the exploration's first fights and use
+  // up those they worked in as the report is claimed (potions.js): those at
+  // work as it set out, kept with it (one simulated as it set out, and a
+  // trip), or for one that set out before the news those at work now,
+  // whenever they were drunk.
+  const claimed = claimWindows(options, buffsOf(row, now), Boolean(trip) || stored !== null);
   const collection = drops && drops.collection;
   let hunt =
     stored ??

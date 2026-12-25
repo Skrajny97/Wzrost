@@ -3577,7 +3577,12 @@
     {
       "id": "0.8.78",
       "title": "Wersja 0.8.78",
-      "body": "- Sortowanie po Tierze: „Sortuj:” ma nowy przycisk „Tier”. Najwyższy jest na początku, a nad przedmiotami każdego Tieru stoi jego nazwa.\n- Sortować możesz teraz także przy oprawianiu kamieni, u Zaklinaczki i w Kuźni, na Stole rozbiórki, w Przechowalni, przy wymianie z graczem, w Komorze Czasu i przy pokazywaniu przedmiotów na czacie.\n- Skrzynia Konta i Skrzynia Gildii: posortujesz i to, co w skrzyni, i to, co w plecaku.\n- Targowisko: na liście „Sprzedaję” od razu widać ulepszenie, gwiazdki i kamień przedmiotu. Oferty ułożysz też od najwyższego Tieru.\n- Zaklinaczka: gdy statystyka liczy się u Twojej ewolucji jako inna, jest to napisane przy afiksie, np. „Intelekt, u Ciebie jako Siła” u Wielkiego Inkwizytora."
+      "body": "- Arena: za każdą wygraną walkę zgarniesz też złoto, tyle, co z 10 minut eksploracji na Twoim poziomie. Tak samo w Drużynach i Kartach.\n- Sortowanie po Tierze: „Sortuj:” ma nowy przycisk „Tier”. Najwyższy jest na początku, a nad przedmiotami każdego Tieru stoi jego nazwa.\n- Sortować możesz teraz także przy oprawianiu kamieni, u Zaklinaczki i w Kuźni, na Stole rozbiórki, w Przechowalni, przy wymianie z graczem, w Komorze Czasu i przy pokazywaniu przedmiotów na czacie.\n- Skrzynia Konta i Skrzynia Gildii: posortujesz i to, co w skrzyni, i to, co w plecaku.\n- Targowisko: na liście „Sprzedaję” od razu widać ulepszenie, gwiazdki i kamień przedmiotu. Oferty ułożysz też od najwyższego Tieru.\n- Zaklinaczka: gdy statystyka liczy się u Twojej ewolucji jako inna, jest to napisane przy afiksie, np. „Intelekt, u Ciebie jako Siła” u Wielkiego Inkwizytora."
+    },
+    {
+      "id": "0.8.79",
+      "title": "Wersja 0.8.79",
+      "body": "- Mniej czekania: karta innego gracza, start eksploracji, odbiór raportu, oblężenie i Skrzynia Konta otwierają się szybciej."
     }
   ]
 }

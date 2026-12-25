@@ -73,23 +73,38 @@ async function checkContent() {
 }
 
 // The page and its joined script and stylesheet: without them nobody gets
-// past "Nawiązywanie połączenia…".
-async function checkPage() {
+// past "Nawiązywanie połączenia…". What is wrong with them, or null.
+async function pageProblem() {
   const page = await (await fetch(`${url}/`, { headers: { 'Cache-Control': 'no-cache' } })).text();
   const asked = [
     [/<script type="module" src="([^"]+)"/, /javascript/, 1e6],
     [/<link rel="stylesheet" href="([^"]+)"/, /css/, 2e5],
   ];
+  const right = [];
   for (const [tag, type, least] of asked) {
     const path = page.match(tag)?.[1];
     const file = path && (await fetch(new URL(path, url)));
     const size = file?.ok ? (await file.arrayBuffer()).byteLength : 0;
-    if (!type.test(file?.headers.get('content-type') ?? '') || (path.startsWith('/joined/') && size < least)) {
-      console.log(`::error::Strona nie dostaje swoich plików (${path ?? 'brak adresu'}, HTTP ${file?.status ?? '-'}, ${size} B). Poprzednia wersja wraca w panelu Cloudflare: Workers & Pages, Deployments, Rollback.`);
-      process.exit(1);
-    }
-    console.log(`Plik strony: ${path} (${(size / 1048576).toFixed(1)} MB, ${file.headers.get('cache-control')}).`);
+    if (!type.test(file?.headers.get('content-type') ?? '') || (path.startsWith('/joined/') && size < least)) return `${path ?? 'brak adresu'}, HTTP ${file?.status ?? '-'}, ${size} B`;
+    right.push(`Plik strony: ${path} (${(size / 1048576).toFixed(1)} MB, ${file.headers.get('cache-control')}).`);
   }
+  console.log(right.join('\n'));
+  return null;
+}
+
+// Right as a version is put up, a place that serves the page may not have
+// its files yet (the test version, 25.12.2026: a 404 for some seconds), which
+// start.js on the page waits out; so does this check, for a minute.
+async function checkPage() {
+  let problem = null;
+  for (let attempt = 1; attempt <= DOMAIN_ATTEMPTS; attempt++) {
+    problem = await pageProblem().catch((error) => error.cause?.code ?? error.message);
+    if (!problem) return;
+    console.log(`Pliki strony, próba ${attempt}/${DOMAIN_ATTEMPTS}: ${problem}`);
+    if (attempt < DOMAIN_ATTEMPTS) await new Promise((resolve) => setTimeout(resolve, DOMAIN_DELAY_MS));
+  }
+  console.log(`::error::Strona nie dostaje swoich plików (${problem}). Poprzednia wersja wraca w panelu Cloudflare: Workers & Pages, Deployments, Rollback.`);
+  process.exit(1);
 }
 
 // The iPhone app's switches, as they came up; the version before may still

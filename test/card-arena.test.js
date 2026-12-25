@@ -20,6 +20,7 @@ import {
   arenaDay,
   arenaReward,
   arenaRewardTiers,
+  arenaWinGold,
   arenaSeason,
   arenaWeek,
   cardArenaOutcome,
@@ -585,6 +586,7 @@ describe('the Karty of the Arena through the API', () => {
     const given = await surrender(ala);
     assert.equal(given.status, 200, JSON.stringify(given.data).slice(0, 300));
     assert.equal(given.data.end.result, 'lost');
+    assert.deepEqual([given.data.end.gold, Object.hasOwn(given.data, 'character')], [0, false]);
     assert.deepEqual([given.data.end.before, given.data.end.after, given.data.end.change], [1000, 1000 - attackK / 2, -attackK / 2]);
     assert.equal(given.data.end.rival.name, 'Bolek');
     assert.equal(await ratingOf(ala), 1000 - attackK / 2);
@@ -604,10 +606,16 @@ describe('the Karty of the Arena through the API', () => {
     assert.equal((await play(ala, rivals[0].id)).status, 200);
     const stakes = cardRatingStakes(1000 - attackK / 2, 1000 + defenceK / 2, content);
     const match = await lastCards(ala, 99, 1);
+    const { gold: purse } = await first('SELECT gold FROM characters WHERE id = ?', ala.id);
     const won = await turn(ala, { round: match.round, lines: match.me.lines });
     assert.equal(won.status, 200, JSON.stringify(won.data).slice(0, 300));
     assert.equal(won.data.end.result, 'won');
     assert.equal(won.data.end.change, stakes.attacker.win);
+    // The gold of a duel won (0.8.78), in the purse and in the answer.
+    const { gold, level } = await first('SELECT gold, level FROM characters WHERE id = ?', ala.id);
+    assert.equal(won.data.end.gold, arenaWinGold(level, content));
+    assert.equal(gold, purse + won.data.end.gold);
+    assert.equal(won.data.character.gold, gold);
     assert.equal(await ratingOf(bolek), 1000 + defenceK / 2 + stakes.defender.win);
     const kept = await first('SELECT * FROM card_arena_results ORDER BY id DESC LIMIT 1');
     assert.deepEqual([kept.result, kept.attacker_rating, kept.defender_rating], ['win', await ratingOf(ala), await ratingOf(bolek)]);
