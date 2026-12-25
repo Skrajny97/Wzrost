@@ -13,6 +13,7 @@ import { h } from './dom.js';
 // [Epickie skórki]
 import { livingMap } from './art.js';
 import { epicPortrait } from './epic-fx.js';
+import { evenFigure } from './epic-size.js';
 // [/Epickie skórki]
 import { portrait } from './portraits.js';
 import { evenly, sceneClock } from './scene-clock.js';
@@ -72,7 +73,11 @@ export function portraitLayers(look, { frame = null, background = null, aura = n
   if (figure && lit) light(art, figure, lit);
   // [Epickie skórki]
   const life = figure && livingMap('portraits', look.appearance, look.outfit);
-  if (life) figure.after(epicPortrait(figure, life));
+  const even = [art];
+  if (life) {
+    figure.after(epicPortrait(figure, life));
+    evenFigure(figure, even);
+  }
   // [/Epickie skórki]
   const kept = cosmeticOf(pet)?.pet;
   const petted = kept && petLayer(kept.portrait, look, pet);
@@ -91,6 +96,9 @@ export function portraitLayers(look, { frame = null, background = null, aura = n
   // frame never hides it (the author: „niech chowańce będą ponad ramką”; a
   // player's fox at the figure's feet was under the frame's border).
   const over = h('div', { class: 'portrait-art portrait-art--pet' }, petted);
+  // [Epickie skórki]
+  even.push(over);
+  // [/Epickie skórki]
   Object.assign(over.style, place);
   return [art, layer, over];
 }
@@ -351,5 +359,7 @@ function petLayer({ file, size, frames, fps, x, y, anchor }, look, petId) {
       },
     });
   }
-  return h('div', { class: 'portrait-pet-space' }, h('div', { class: 'portrait-pet-figure' }, pet));
+  // One on the ground keeps to the portrait's bottom, wherever the figure's feet are.
+  const ground = top + size > height;
+  return h('div', { class: 'portrait-pet-space' }, h('div', { class: `portrait-pet-figure${ground ? ' portrait-pet-figure--ground' : ''}` }, pet));
 }

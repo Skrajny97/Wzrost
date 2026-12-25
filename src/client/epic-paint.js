@@ -62,7 +62,7 @@ const ROAD = 94 / TICKS;
 // of a family's ramp is than the one before, how large a share of its pixels a
 // colour needs to count (the cloud's dark outline does not), and its light (of
 // the ice, of the lightning), which a picture may have only in a few.
-/** @typedef {'water' | 'snow' | 'gold' | 'cloud' | 'velvet' | 'amber' | 'feather' | 'glass'} Family */
+/** @typedef {'water' | 'snow' | 'gold' | 'cloud' | 'velvet' | 'amber' | 'feather' | 'glass' | 'hair'} Family */
 /** @type {Record<Family, { step: number, share: number, light: number }>} */
 const FAMILIES = {
   water: { step: 18, share: 0.01, light: colour('f2fbfc') },
@@ -73,9 +73,10 @@ const FAMILIES = {
   amber: { step: 18, share: 0.01, light: colour('fffbe6') },
   feather: { step: 16, share: 0.01, light: colour('edf6b0') },
   glass: { step: 18, share: 0, light: colour('fffbe0') },
+  hair: { step: 14, share: 0.02, light: colour('f0b27a') },
 };
 /** The family of each part. @type {('' | Family)[]} */
-const FAMILY = ['', 'water', 'water', 'snow', '', 'gold', 'gold', 'gold', 'gold', 'gold', 'cloud', 'velvet', 'amber', 'amber', 'amber', 'amber', 'feather', '', 'gold', '', 'gold', 'glass', 'glass', 'glass', 'glass'];
+const FAMILY = ['', 'water', 'water', 'snow', '', 'gold', 'gold', 'gold', 'gold', 'gold', 'cloud', 'velvet', 'amber', 'amber', 'amber', 'amber', 'feather', '', 'gold', '', 'gold', 'glass', 'glass', 'glass', 'glass', 'glass', 'hair'];
 // A cloud lit from within is lighter than any of its own colours.
 const LIT = colours('c4bdac dddac6');
 

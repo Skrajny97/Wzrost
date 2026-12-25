@@ -34,8 +34,8 @@
 // on an exploration, up to three, and which one stands on the portrait
 // (pet-picker.js); under them, „Do kupienia”, the cards of the others.
 // [Epickie skórki]
-// Before the outfits comes the epic skin of the class, the character on its way
-// in it under its words (epic-card.js).
+// Before the outfits comes the epic skin of the class, on a portrait twice as
+// large (epic-card.js).
 // [/Epickie skórki]
 
 import { formShown, mountArt, walkerSheet } from '../art.js';
@@ -43,7 +43,9 @@ import { campStyleCard, campStylesList } from '../camp-decorations.js';
 import { characterLook, portraitBox } from '../cosmetics.js';
 import { fill, h, icon } from '../dom.js';
 // [Epickie skórki]
-import { epicFirst, epicStrips, epicTag } from '../epic-card.js';
+import { livingMap } from '../art.js';
+import { epicFirst, epicShows, epicTag } from '../epic-card.js';
+import { evenFrame } from '../epic-size.js';
 // [/Epickie skórki]
 import { formatNumber } from '../format.js';
 import { screenRoom } from '../fx-kit.js';
@@ -158,7 +160,7 @@ export function mountShop(container, { params }) {
   let side = null;
   let picker = null;
   // [Epickie skórki]
-  const epicStrip = epicStrips();
+  const epicShow = epicShows();
   // [/Epickie skórki]
   // The Rozszerzenie the address names, marked while its card is new to the
   // eye.
@@ -438,10 +440,6 @@ export function mountShop(container, { params }) {
         !owned && priceLowest(saleOf(item.id)),
         action(item, character, { owned, worn }),
       ),
-      // [Epickie skórki]
-      item.living && epicStrip(item, character),
-      item.living && cosmetics.trail && h('p', { class: 'muted small shop-way-note', text: t('Ślady skórki zobaczysz, gdy zdejmiesz swoje.') }),
-      // [/Epickie skórki]
     );
   }
 
@@ -486,6 +484,9 @@ export function mountShop(container, { params }) {
   // character on the path; the mount's look as its picture, or none while it
   // has none.
   function preview(item, character) {
+    // [Epickie skórki]
+    if (item.living) return epicShow(item, character);
+    // [/Epickie skórki]
     if (item.kind === 'mountSkin') return mountArt(item.art);
     if (item.kind === 'trail') return trailPreview(item, character);
     const { frame, background, aura, pet } = character.cosmetics;
@@ -519,7 +520,11 @@ export function mountShop(container, { params }) {
       print.style.opacity = String(1 - index * 0.22);
       box.append(print);
     }
-    if (sheet) box.append(h('span', { class: 'shop-trail-walker', style: { backgroundImage: `url("/${sheet}")` } }));
+    const walker = sheet && h('span', { class: 'shop-trail-walker', style: { backgroundImage: `url("/${sheet}")` } });
+    // [Epickie skórki]
+    if (walker && livingMap('walkers', look.appearance, look.outfit)) evenFrame(walker, state.content.animations.walk.walker, 96);
+    // [/Epickie skórki]
+    if (walker) box.append(walker);
     return box;
   }
 

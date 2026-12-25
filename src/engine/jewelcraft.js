@@ -15,8 +15,8 @@
 // met. Jubilerstwo also sets a gem in an item (538 A): one gem in an item,
 // raising all its numbers by the gem's bonus (items.js), a new gem
 // destroying the one before; since 1.12.2026 also in an item a hired
-// companion wears (settingMark, gemOnCompanion). A gem is cut and set from
-// the level of Jubilerstwo at which Górnictwo finds it (mining.js).
+// companion wears (companionSettingItem, gemOnCompanion). A gem is cut and
+// set from the level of Jubilerstwo at which Górnictwo finds it (mining.js).
 
 import { gemView, generateItem, itemName, itemView } from './items.js';
 import { countList, masteryChance, professionLevelLines, professionProgress } from './professions.js';
@@ -296,18 +296,15 @@ export function weakerGem(gemId, current, content) {
 }
 
 // What the Kowadło, a setting and the wearing change in an item: its
-// upgrade and its last try, its gem (and one waiting to go in), and whether
-// it came to a companion from the bag.
-const SETTING_CHANGES = new Set(['upgrade', 'lastRoll', 'gem', 'pendingGem', 'given']);
+// upgrade and its last try, its gem (and one waiting to go in) and its own
+// number, and whether it came to a companion from the bag.
+const SETTING_CHANGES = new Set(['upgrade', 'lastRoll', 'gem', 'pendingGem', 'tag', 'given']);
 
-// The mark of an item a companion wears, kept by a setting of a gem in it
-// (the author, 1.12.2026: „Trzeba też jakoś zrobić tak, by przedmioty
-// założone przez towarzyszy też mogły być oprawiane”): such an item has no
-// id of its own, as it lives in the Osada's record, so the setting finds it
-// at its end by this mark, made of all of it but what SETTING_CHANGES names.
-// An item upgraded on the Kowadło meanwhile keeps its mark; one taken off,
-// swapped for another or broken is no longer there under it. A short mark,
-// as the companions' in the threat's key (companionsKey in hunts.js).
+// The mark of a companion's item in a setting ordered before 26.12.2026
+// (companionSettingItem): made of all of the item but what SETTING_CHANGES
+// names, so each service that changes more of it moves the mark too
+// (settingFollows on the server). A short mark, as the companions' in the
+// threat's key (companionsKey in hunts.js).
 /**
  * @param {Item} item
  * @returns {string}
@@ -331,15 +328,29 @@ export function settingMark(item) {
   return createRng(JSON.stringify(sorted(kept))).int(0, 2 ** 30).toString(36);
 }
 
-// The item a companion wears in `slot`, if it is the one a setting was
-// started for (its `mark`, settingMark), or null.
+// The item a companion wears that a gem was ordered for (`order`, the
+// setting's options; the author, 1.12.2026: „Trzeba też jakoś zrobić tak, by
+// przedmioty założone przez towarzyszy też mogły być oprawiane”), or null
+// when it no longer wears it: taken off, given to another, broken. Such an
+// item lives in the Osada's record and has no id, so with its first gem it
+// gets a number of its own (`tag`, companionSettingOrder on the server),
+// which it keeps whatever it is made into: upgraded, its affixes, element,
+// stars or rarity changed, made into its companion's new form's gear, taken
+// off and put on again. An order from before 26.12.2026 has no number: it
+// names the item by its mark (settingMark), or, as the queue of the Profesje
+// wrote its own word over the mark, by its name alone.
 /**
  * @param {{ gear?: Item[] }} companion
- * @param {string} slot
- * @param {string} mark
+ * @param {{ slot: string, tag?: string, mark?: string, itemName?: string }} order
+ * @param {Content} content
  * @returns {Item | null}
  */
-export const companionSettingItem = (companion, slot, mark) => (companion.gear ?? []).find((item) => item.slot === slot && settingMark(item) === mark) ?? null;
+export function companionSettingItem(companion, order, content) {
+  const worn = (companion.gear ?? []).find((item) => item.slot === order.slot);
+  if (!worn) return null;
+  const same = order.tag === undefined ? settingMark(worn) === order.mark || itemName(worn, content) === order.itemName : worn.tag === order.tag;
+  return same ? worn : null;
+}
 
 // The companion with `gemId` set in `item`, one it wears (the gem before it
 // gone, as in a character's item).

@@ -8,7 +8,7 @@
 // relation with them (pointsWith and perksBy in fresh-start.js), and no
 // reputation is earned any more. Only where the Teren Bractw is on
 // (BROTHERHOODS) the Bractwa have a reputation of their own besides, as before
-// 0.8.84.
+// 0.8.85.
 //
 // From its level on the oak in the Osada ripens its acorns by the same things,
 // all but the residents' paid services (withDrops in oak.js).

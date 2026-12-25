@@ -41,6 +41,9 @@ the drawing, clear where nothing moves, else
   amethyst,
   sapphire      glass, by its own colour: the tick at which the light comes to
                 the pane; the pane's number
+  violet        a fold of a gown, which the light goes down: the same two
+  hair          long hair before a bird's feathers: the tick at which the gleam
+                slides over it; 0
   eyes          of these two: the tick at which the light comes to them; 0 for
                 the white in their middle, else 1
 
@@ -81,15 +84,17 @@ MASKS = os.path.join(ROOT, 'art/epic')
 
 PARTS = {
     'water': 1, 'foam': 2, 'snow': 3, 'eyes': 4, 'crown': 5, 'lightning': 6, 'vein': 7, 'staff': 8, 'bolt': 9, 'cloud': 10,
-    'velvet': 11, 'amber': 12, 'skull': 13, 'feeler': 14, 'blade': 15, 'feather': 16, 'spot': 17, 'ring': 18, 'string': 19, 'bow': 20, 'topaz': 21, 'ruby': 22, 'amethyst': 23, 'sapphire': 24,
+    'velvet': 11, 'amber': 12, 'skull': 13, 'feeler': 14, 'blade': 15, 'feather': 16, 'spot': 17, 'ring': 18, 'string': 19, 'bow': 20, 'topaz': 21, 'ruby': 22, 'amethyst': 23, 'sapphire': 24, 'violet': 25, 'hair': 26,
 }
 # Of the mask alone, with the part it is in the map: a rib of a moth's wing; and
 # where a bird's feathers grow, with the quills of its cloak. The panes of a
 # window have a few colours, so that no two that touch have the same; which glass
-# each pixel of them is, its own colour tells (GLASS).
+# each pixel of them is, its own colour tells (GLASS); but the folds of a gown
+# are all of one, the violet.
 PANES = ('heart', 'pane', 'pane2', 'pane3', 'pane4')
 SLATS = ('slat', 'slat2', 'slat3')
-ALONE = {'rib': 'velvet', 'crest': 'feather', 'mantle': 'feather', 'train': 'feather', 'quill': 'feather', **dict.fromkeys(PANES + SLATS, 'topaz')}
+FOLDS = ('fold', 'fold2')
+ALONE = {'rib': 'velvet', 'crest': 'feather', 'mantle': 'feather', 'train': 'feather', 'quill': 'feather', **dict.fromkeys(PANES + SLATS, 'topaz'), **dict.fromkeys(FOLDS, 'violet')}
 # Up to which hue, round the circle from violet on, each glass goes.
 GLASS = [(170, 'topaz'), (255, 'sapphire'), (330, 'amethyst'), (372, 'ruby'), (400, 'topaz')]
 LEGEND = {
@@ -97,7 +102,8 @@ LEGEND = {
     0xFF7800: 'lightning', 0xFF3C3C: 'vein', 0xA0FF00: 'staff', 0x00C850: 'bolt', 0x8C5AE6: 'cloud',
     0x5028A0: 'velvet', 0xD29628: 'amber', 0xFFFAAA: 'skull', 0xE6C8A0: 'feeler', 0xFFAA00: 'blade', 0xB478FF: 'rib',
     0x00C896: 'crest', 0x009664: 'mantle', 0x006EB4: 'train', 0x64FFC8: 'quill', 0xFF6464: 'spot', 0xC8FFFF: 'string', 0xD2A050: 'bow',
-    0xFFF0C8: 'heart', 0xE6463C: 'pane', 0xF0A03C: 'pane2', 0xAA3CC8: 'pane3', 0x6E1E28: 'pane4', 0x3C78F0: 'slat', 0x5AC8FA: 'slat2', 0x1E3CA0: 'slat3',
+    0xFFF0C8: 'heart', 0xE6463C: 'pane', 0xF0A03C: 'pane2', 0xAA3CC8: 'pane3', 0x6E1E28: 'pane4', 0x3C78F0: 'slat', 0x5AC8FA: 'slat2', 0x1E3CA0: 'slat3', 0x9646DC: 'fold', 0xC896FF: 'fold2',
+    0x966E46: 'hair',
 }
 # Where a skin's pictures lie, with the end of the mask's name and the width of
 # one picture where there are several in a row.
@@ -117,18 +123,29 @@ LATE = 6
 WITHIN = 8
 DARK = 6
 
-# The light of a bird goes so many pixels at once along its feathers. How near the
-# eyes its crest begins, how much later than there the light comes to the
-# shoulders and to the cloak, how far it is behind at the ends of the barbs, and
-# how dark the heart of a spot is.
+# The light of a bird goes so many pixels at once along its feathers, and as a
+# gleam so many down its hair. How near the eyes its crest begins, how much later
+# than there the light comes to the shoulders and to the cloak, how far it is
+# behind at the ends of the barbs, and how dark the heart of a spot is.
 FLIES = 2
+SLIDES = 4
 BROW = 10
 SHOULDERS = 6
 CLOAK = 14
 BARBS = 0.8
 DEEP = 70
-# And the light of a window so many from pane to pane.
+# Where the cloak is held, down and to the side from the eyes: there it begins if
+# long hair hides its top.
+HELD = (23, -18)
+# And the light of a window so many from pane to pane, and how near the heart the
+# panes of its chest are.
 SHINES = 4
+CHEST = 14
+# A gown's folds: where they meet, down and to the side from the heart, how many
+# degrees wide each is, and how many ticks the light is behind in one after another.
+WAIST = (20, -4)
+SPREAD = 7
+BEHIND = (0, 1, 2, 0, 1, 0, 2, 1)
 
 sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location('thin_art', os.path.join(ROOT, 'tools/thin-art.py'))
@@ -400,39 +417,59 @@ def gaze(light, parts, comes, out):
         out[y, x, 1:3] = (round(comes[y, x]), int(light[y, x] < 240))
 
 
-def plumage(picture, parts, alone, out):
+def plumage(picture, parts, alone, out, steady):
     """When the light that sets off from the eyes of the mask comes to each
     place of a bird's feathers: along the crest to the tips of its plumes, out
-    over the shoulders, and down the cloak, as its barbs lie, to the spots."""
+    over the shoulders, and down the cloak, as its barbs lie, to the spots.
+    Returns how long each of these ways is and where it begins from the eyes, or
+    takes them as `steady` says (maps_of)."""
     if not alone['crest'].any():
-        return
+        return {}
+    long_haired = (parts == PARTS['hair']).any()
     yy, xx = np.mgrid[:parts.shape[0], :parts.shape[1]]
     face = np.argwhere(parts == PARTS['eyes']).mean(0)
     away = np.hypot(yy - face[0], xx - face[1])
     far = spread(alone['crest'], np.where(away < BROW, away, np.inf))
     far = np.where(np.isfinite(far), far, away)
+    ways = {'crest': far[alone['crest']].max()}
+    far = far * steady.get('crest', ways['crest']) / ways['crest']
     mantle = alone['mantle']
     if mantle.any():
-        neck = (np.argwhere(mantle)[:, 0].min(), face[1])
-        far = np.where(mantle, SHOULDERS + np.hypot(yy - neck[0], xx - neck[1]), far)
+        ways['neck'] = np.argwhere(mantle)[:, 0].min() - face[0]
+        neck = (face[0] + steady.get('neck', ways['neck']), face[1])
+        over = np.hypot(yy - neck[0], xx - neck[1])
+        # (Long hair and the arm hide now more of it, now less: that makes it no longer.)
+        ways['mantle'] = 1 if long_haired else over[mantle].max()
+        far = np.where(mantle, SHOULDERS + over * steady.get('mantle', ways['mantle']) / ways['mantle'], far)
     train = alone['train'] | alone['quill']
+    top = np.argwhere(train)[:, 0].min()
     spots = [np.mean(piece, 0) for piece in pieces(parts == PARTS['spot'])]
-    best, along = np.full(parts.shape, np.inf), np.full(parts.shape, np.inf)
     # Each quill belongs to the spot it points at. (The bowstring may cut one in
-    # two: its root is the highest of its pieces.)
+    # two: its root is the highest of its pieces.) Where the mask has none they
+    # run straight from the cloak's top to each spot.
     roots = {}
     for quill in pieces(alone['quill']):
-        top, foot = np.array(quill[0], float), np.array(quill[-1], float)
-        turn = lambda spot: abs(math.remainder(math.atan2(*(spots[spot] - top)) - math.atan2(*(foot - top)), 2 * math.pi))
-        if foot[0] - top[0] > 1:
+        first, foot = np.array(quill[0], float), np.array(quill[-1], float)
+        turn = lambda spot: abs(math.remainder(math.atan2(*(spots[spot] - first)) - math.atan2(*(foot - first)), 2 * math.pi))
+        if foot[0] - first[0] > 1:
             spot = min(range(len(spots)), key=turn)
-            roots[spot] = min(roots.get(spot, (999, 999)), tuple(top))
+            roots[spot] = min(roots.get(spot, (999, 999)), tuple(first))
+    if not alone['quill'].any():
+        # (In a walk an arm may hang before the cloak's top: it begins where it
+        # does in most of the pictures.)
+        ways['root'] = np.array([top, np.argwhere(train[:top + 3])[:, 1].mean()]) - face
+        if long_haired and ways['root'][0] > HELD[0] + 9:
+            ways['root'] = np.array(HELD, float)
+        root = face + steady.get('root', ways['root'])
+        top = root[0]
+        roots = dict.fromkeys(range(len(spots)), tuple(root))
+    best, along = np.full(parts.shape, np.inf), np.full(parts.shape, np.inf)
     ends = []
     for spot, root in roots.items():
         end = spots[spot]
         long = math.hypot(*(end - root))
         # A quill that is seen only from lower down begins later.
-        late = root[0] - np.argwhere(train)[:, 0].min()
+        late = root[0] - top
         way = (end - root) / long
         on = (yy - root[0]) * way[0] + (xx - root[1]) * way[1]
         side = np.abs((yy - root[0]) * way[1] - (xx - root[1]) * way[0])
@@ -440,7 +477,9 @@ def plumage(picture, parts, alone, out):
         along = np.where(off_it < best, late + on - BARBS * np.minimum(side, 9), along)
         best = np.minimum(best, off_it)
         ends.append((end, late + long))
-    far = np.where(train, CLOAK + along, far)
+    ways['cloak'] = max(long for _, long in ends)
+    drawn = steady.get('cloak', ways['cloak']) / ways['cloak']
+    far = np.where(train, CLOAK + along * drawn, far)
     for y, x in np.argwhere(parts == PARTS['feather']):
         out[y, x, 1] = max(0, min(255, round(far[y, x] / FLIES)))
     light = lightness(picture)
@@ -449,39 +488,68 @@ def plumage(picture, parts, alone, out):
         long = min(ends, key=lambda one: math.hypot(*(one[0] - middle)))[1]
         for y, x in piece:
             blue = picture[y, x, 2] > picture[y, x, 0]
-            out[y, x, :3] = (PARTS['spot' if blue else 'ring'], round((CLOAK + long) / FLIES), int(blue and light[y, x] < DEEP))
+            out[y, x, :3] = (PARTS['spot' if blue else 'ring'], round((CLOAK + long * drawn) / FLIES), int(blue and light[y, x] < DEEP))
     gaze(light, parts, 0 * away, out)
+    if long_haired:
+        hair = parts == PARTS['hair']
+        # Down each strand from where it is nearest to the eyes.
+        roots = np.full(parts.shape, np.inf)
+        for strand in pieces(hair):
+            near = min(away[cell] for cell in strand) + 2
+            for cell in strand:
+                if away[cell] < near:
+                    roots[cell] = away[cell]
+        slides = spread(hair, roots)
+        ways['hair'] = slides[hair].max()
+        out[hair, 1] = np.minimum(255, np.round(slides[hair] * steady.get('hair', ways['hair']) / ways['hair'] / SLIDES))
     string = np.argwhere(parts == PARTS['string'])
     if len(string):
         foot = string[:, 0].max()
         for y, x in np.argwhere((parts == PARTS['string']) | (parts == PARTS['bow'])):
             out[y, x, 1] = max(0, min(255, foot - y))
+    return ways
 
 
-def window(picture, parts, alone, out):
+def window(picture, parts, alone, out, steady):
     """When the light that breaks out of the heart of a window comes to each of
-    its panes, to a whole pane at once, and down the long ones of its cloak."""
+    its panes, to a whole pane at once, and down the long ones of its cloak.
+    Returns where the heart is from the eyes, or takes it from `steady` (main);
+    then every pane is lit by how far it is alone, and only the chest has a
+    number: the panes of a walk are not told from each other in every picture."""
     if not alone['heart'].any():
-        return
-    middle = np.argwhere(alone['heart']).mean(0)
+        return {}
+    face = np.argwhere(parts == PARTS['eyes']).mean(0)
+    from_eyes = np.argwhere(alone['heart']).mean(0) - face
+    middle = face + steady.get('heart', from_eyes)
     count = 0
-    for name in PANES + SLATS:
+    for name in PANES + SLATS + FOLDS:
         for pane in edged(alone[name]):
             count += 1
-            late = (count * 7) % 3
-            whole = min(math.hypot(y - middle[0], x - middle[1]) for y, x in pane) + 2
+            late = 0 if steady or name == 'heart' else (count * 7) % 3
+            away = [math.hypot(y - middle[0], x - middle[1]) for y, x in pane]
+            # (A pane that is cut otherwise in the next picture has its middle
+            # where it was sooner than its nearest edge.)
+            whole = 0 if name == 'heart' else sum(away) / len(away) - 2 if steady else min(away) + 2
             for y, x in pane:
-                far = 0 if name == 'heart' else whole if name in PANES else math.hypot(y - middle[0], x - middle[1])
-                out[y, x, 1:3] = (min(255, round(far / SHINES) + (late if name != 'heart' else 0)), count % 256)
+                far = whole if name in PANES else math.hypot(y - middle[0], x - middle[1])
+                out[y, x, 1:3] = (min(255, round(far / SHINES) + late), int(whole < CHEST) if steady else count % 256)
+    if steady:
+        # The folds of a gown that sways: they spread from the waist, and in some the
+        # light is a little behind, as it is in those of a portrait.
+        for y, x in np.argwhere(parts == PARTS['violet']):
+            fold = math.degrees(math.atan2(x - middle[1] - WAIST[1], y - middle[0] - WAIST[0])) // SPREAD
+            out[y, x, 1] += BEHIND[int(fold) % len(BEHIND)]
     gaze(lightness(picture), parts, np.hypot(*(np.mgrid[:parts.shape[0], :parts.shape[1]] - middle[:, None, None])) / SHINES, out)
     for y, x in np.argwhere(parts == PARTS['topaz']):
         red, green, blue = picture[y, x, :3] / 255
         hue, full, _ = colorsys.rgb_to_hsv(red, green, blue)
         turn = hue * 360 if hue * 360 >= 40 else hue * 360 + 360
         out[y, x, 0] = PARTS[next(glass for up_to, glass in GLASS if turn <= up_to)]
+    return {'heart': from_eyes}
 
 
-def map_of(picture, mask):
+def map_of(picture, mask, steady={}):
+    """The map of one picture, and how long the ways of the light are in it."""
     parts, alone = parts_of(mask)
     out = np.zeros((*parts.shape, 4), np.uint8)
     out[parts > 0, 0] = parts[parts > 0]
@@ -494,9 +562,20 @@ def map_of(picture, mask):
     rest(parts, out)
     wings(picture.astype(float), parts, alone['rib'], out)
     head(picture.astype(float), parts, out)
-    plumage(picture.astype(float), parts, alone, out)
-    window(picture.astype(float), parts, alone, out)
-    return out
+    ways = plumage(picture.astype(float), parts, alone, out, steady) | window(picture.astype(float), parts, alone, out, steady)
+    return out, ways
+
+
+def maps_of(picture, mask, step):
+    """The maps of all the pictures in a row. The light goes on through a walk
+    while its pictures change: its ways are as long in each as in most of them,
+    or it would jump to and fro at every step."""
+    shots = [(picture[:, at:at + step], mask[:, at:at + step]) for at in range(0, picture.shape[1], step)]
+    made = [map_of(*shot) for shot in shots]
+    if len(shots) > 1 and made[0][1]:
+        steady = {way: np.median([ways[way] for _, ways in made if way in ways], 0) for way in made[0][1]}
+        made = [map_of(*shot, steady) for shot in shots]
+    return np.concatenate([one for one, _ in made], 1)
 
 
 def opened(path):
@@ -540,7 +619,7 @@ def main():
                 picture, parts = opened(drawing), opened(mask)
                 assert picture.shape == parts.shape, name
                 step = wide or picture.shape[1]
-                made = np.concatenate([map_of(picture[:, at:at + step], parts[:, at:at + step]) for at in range(0, picture.shape[1], step)], 1)
+                made = maps_of(picture, parts, step)
                 folder = os.path.join(ART, 'epic', kind)
                 os.makedirs(folder, exist_ok=True)
                 png = io.BytesIO()

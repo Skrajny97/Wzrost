@@ -46,7 +46,7 @@ test('the drops ripen the acorns, those for the standings of before come besides
   assert.deepEqual(e.privilegesTaken(['relist', 'sure-trophy', 'no-such'], content), ['relist']);
 });
 
-test('the acorns to start with go by the highest standing with any Bractwo before 0.8.84', () => {
+test('the acorns to start with go by the highest standing with any Bractwo before 0.8.85', () => {
   const bonus = (reputation) => e.bonusAcorns(reputation, content);
   assert.deepEqual(POINTS.map((points) => bonus({ smiths: points })), BONUS);
   assert.deepEqual([bonus(null), bonus({}), bonus({ smiths: POINTS[1] - 1 }), bonus({ hunters: 1390, herbalists: 60, merchants: 700 }), bonus({ hunters: 99999 })], [0, 0, 0, 3, 4]);

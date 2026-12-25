@@ -1206,21 +1206,22 @@ export function companionItemOf(stored, body) {
 // hired) wears in `slot`.
 export const companionChanged = (stored, companion, slot, item) => ({ ...stored, companions: hiredOf(stored).map((one) => (one === companion ? changedOnCompanion(one, slot, item) : one)) });
 
-// A setting of a gem under way in the item a companion wears in `slot`
-// (Jubilerstwo, by the character or an Awatar; companionSettingOrder in
-// jewelcraft.js) finds the item at its end by its mark (settingMark), which
-// a service of the Osada changes with its affixes, element, stars or
-// rarity: the statements that move the setting's mark from the item as it
-// was (`before`) to the item as the service leaves it (`after`), so the gem
-// still goes into it, as into an item of the character's a service changed
-// meanwhile (found by its id). They change a setting only once the
-// service's own save went through (the Osada `saved`), and none when the
-// mark stays.
+// A setting of a gem ordered before 26.12.2026 in the item a companion wears
+// in `slot` (Jubilerstwo, by the character or an Awatar) finds the item at
+// its end by its mark (settingMark), which a service of the Osada changes
+// with its affixes, element, stars or rarity: the statements that move the
+// setting's mark from the item as it was (`before`) to the item as the
+// service leaves it (`after`), so the gem still goes into it, as into an item
+// of the character's a service changed meanwhile (found by its id). They
+// change a setting only once the service's own save went through (the Osada
+// `saved`), and none when the mark stays. A setting ordered since then knows
+// the item by a number the item keeps (companionSettingItem), so once none of
+// the older ones is left, this and the mark can go.
 export function settingFollows(db, row, companionId, slot, before, after, saved) {
   const from = settingMark(before);
   const to = settingMark(after);
   if (from === to) return [];
-  return ['activities', 'avatar_activities', 'avatar2_activities'].map((table) =>
+  return ['activities', 'avatar_activities', 'avatar2_activities', 'work_orders'].map((table) =>
     db
       .prepare(
         `UPDATE ${table} SET options = json_set(options, '$.mark', ?)

@@ -6,7 +6,7 @@
 // pixels on a board.
 
 // (PARTS of tools/epic-maps.py.)
-export const PART = { water: 1, foam: 2, snow: 3, eyes: 4, crown: 5, lightning: 6, vein: 7, staff: 8, bolt: 9, cloud: 10, velvet: 11, amber: 12, skull: 13, feeler: 14, blade: 15, feather: 16, spot: 17, ring: 18, string: 19, bow: 20, topaz: 21, ruby: 22, amethyst: 23, sapphire: 24 };
+export const PART = { water: 1, foam: 2, snow: 3, eyes: 4, crown: 5, lightning: 6, vein: 7, staff: 8, bolt: 9, cloud: 10, velvet: 11, amber: 12, skull: 13, feeler: 14, blade: 15, feather: 16, spot: 17, ring: 18, string: 19, bow: 20, topaz: 21, ruby: 22, amethyst: 23, sapphire: 24, violet: 25, hair: 26 };
 export const PARTS = 1 + Math.max(...Object.values(PART));
 
 /** @typedef {{ px: Uint32Array, width: number, height: number }} Board pixels as a canvas keeps them */

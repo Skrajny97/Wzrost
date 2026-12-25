@@ -157,8 +157,10 @@ export const startLevels = (row) => ({ levels: { level: row.level, classLevel: r
 // `queued`: the work is an order of the queue (work-orders.js) and begins
 // when its turn comes, with the week and the levels of that moment. `mark`:
 // the page's own word for it, by which one sent twice is known
-// (requireWorker). `alone`: nothing is written with it, so nothing of the
-// character is asked.
+// (requireWorker). It is kept among the work's options, so none of theirs may
+// go by that name: till 26.12.2026 a gem ordered for a companion's item knew
+// the item by a `mark`, lost it here, and came back. `alone`: nothing is
+// written with it, so nothing of the character is asked.
 export function insertWork(db, avatar, row, { kind, placeId, minutes, now, seed, hp, options: chosen, haste = 0, queued = false, mark = null, alone = false }) {
   const options = { ...chosen, ...(mark && { mark }) };
   if (queued) return insertOrder(db, avatar, row, { kind, placeId, minutes, span: workSpan(minutes, haste), now, seed, options });
