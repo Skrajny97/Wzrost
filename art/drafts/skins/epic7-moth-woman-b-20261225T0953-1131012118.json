@@ -1,0 +1,14 @@
+{
+  "id": "epic7-moth-woman-b",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, what is seen below an ivory skull mask under a dark violet hood: the lower face of a beautiful young woman, fair smooth skin lit from the left, full soft closed rose lips, a slender graceful chin and jaw, a slim neck; from under the hood on both sides fall two long smooth wavy locks of black hair with deep violet shine, over the cream fur collar down to her chest; no beard, no teeth, no grin, no jewellery; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-moth7-b.png",
+  "mask": "art/inputs/skins/epic-moth7-b-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08007495503955417
+  },
+  "images": 1
+}

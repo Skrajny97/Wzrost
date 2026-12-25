@@ -1,0 +1,14 @@
+{
+  "id": "epic7-moth-woman-a",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, an elegant ivory mask on the face of a beautiful young woman: the slender bone skull of a death's-head hawkmoth that fits her face closely, from the golden diadem down over the forehead, the brows, the eyes, the cheekbones and the nose, and ends in a finely notched edge just above her rose lips; two narrow almond-shaped dark openings that slant up at the outer corners, in each of them a clear bright golden eye with a small white highlight and a dark pupil, both eyes of the same size and height; fine cheekbones with soft shadows, a small dark nose opening, smooth ivory shading lit from the left, a thin dark outline; no round owl eyes, no beak, no egg shape, no cracks; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-moth7-a.png",
+  "mask": "art/inputs/skins/epic-moth7-a-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08006200324164496
+  },
+  "images": 1
+}
