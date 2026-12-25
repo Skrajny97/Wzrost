@@ -34469,14 +34469,15 @@ a.social-button {
   grid-column: 1 / -1;
 }
 
-@media (min-width: 600px) {
-  .pvp-arena-rival {
-    grid-template-columns: 64px minmax(0, 1fr) auto;
-  }
+/* The buttons beside the rival only in a computer's wide column: a tablet's
+   is as narrow as a phone's, and they left the words no room there (a
+   player's report of 25.12.2026, of the Karty on an 11" tablet). */
+:root[data-layout='desktop'] .pvp-arena-rival {
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+}
 
-  .pvp-arena-fight {
-    grid-column: auto;
-  }
+:root[data-layout='desktop'] .pvp-arena-fight {
+  grid-column: auto;
 }
 
 /* The Arena drużynowa (team-arena.js, #233): the team, the character and
@@ -34566,8 +34567,8 @@ a.social-button {
 }
 
 /* "Graj" and „Szybka partia” of the Arena's Karty (1490 A): side by side
-   under the rival on a phone, one over the other beside it on a wider
-   screen. */
+   under the rival on a phone and a tablet, one over the other beside it on
+   a computer. */
 .pvp-arena-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -34579,11 +34580,9 @@ a.social-button {
   grid-column: auto;
 }
 
-@media (min-width: 600px) {
-  .pvp-arena-actions {
-    grid-template-columns: minmax(0, 1fr);
-    grid-column: auto;
-  }
+:root[data-layout='desktop'] .pvp-arena-actions {
+  grid-template-columns: minmax(0, 1fr);
+  grid-column: auto;
 }
 
 /* „Rozegraj pozostałe partie ({count})” of the Karty (#338) under "Graj"
