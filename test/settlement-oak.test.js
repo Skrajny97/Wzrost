@@ -52,6 +52,21 @@ describe('the oak over the API', () => {
   const view = async () => (await call('GET', '/api/settlement', { cookie })).data.settlement;
   const waits = async () => (await call('GET', '/api/character', { cookie })).data.character.settlementWaiting;
   const take = (leaf) => call('POST', '/api/settlement/oak', { cookie, body: { leaf } });
+  // A Tablica by hand, so nothing hangs on what the day draws: the week's order of three goods, the day's of one, and one of the board of
+  // two, with the other places empty (settleBoard leaves orders of today's rules as they are).
+  const order = (brotherhood, reputation, [first, ...more], own = {}) => ({ ...first, ...(more.length > 0 && { more }), brotherhood, reputation, gold: 500, levelGold: 100, hours: 1, story: '', ...own });
+  const good = (kind, key, count) => ({ kind, key, count, gold: 100, ...(kind === 'resource' && { rules: 2 }) });
+  const board = (now = Date.now()) => {
+    const hung = (period, one) => ({ period: e.questPeriod(period, now, content).key, done: false, order: one });
+    const later = now + 5 * 86400000;
+    return {
+      slots: [{ order: { id: 1, ...order('herbalists', 20, [good('herb', 'mugwort', 8), good('fish', 'carp', 5)]), expiresAt: later } }, { readyAt: later }, { readyAt: later }],
+      daily: hung('daily', order('smiths', 10, [good('resource', 'wood', 300)], { daily: true })),
+      weekly: hung('weekly', order('merchants', 50, [good('dish', 'fried-carp', 12), good('herb', 'plantain', 30), good('fish', 'zander', 10)], { weekly: true })),
+      delivered: 0,
+      turn: 3,
+    };
+  };
 
   beforeEach(async () => {
     ({ cookie } = await signUp('dab'));
@@ -111,22 +126,49 @@ describe('the oak over the API', () => {
   });
 
   test('every place that gives reputation says how much of an acorn it is', async () => {
-    const { herbalist, forge, tannery, wanted, oak } = await view();
+    await set({ board: board() });
+    const { herbalist, forge, tannery, wanted, board: tablica } = await view();
     for (const { trade } of [herbalist, forge, tannery]) assert.deepEqual(trade.acorn, { today: 0, daily: 5 });
-    assert.equal(wanted.acorn, 10);
-    // What brings the next one nearest: the week's order, one of the board and a poster, the richest first.
-    assert.deepEqual(oak.soon.map(({ kind, acorn }) => [kind, acorn]), [['weekly', 25], ['wanted', 10], ['order', 5]]);
-    // One whose goods are at hand comes first.
-    const { board } = await osada();
-    const order = board.slots.map((slot) => slot.order).find(Boolean);
-    const column = { herb: 'herbs', potion: 'potions', material: 'materials', resource: 'resources', part: 'parts', fish: 'pantry', crop: 'pantry', dish: 'pantry', mineral: 'minerals' }[order.kind];
-    if (column && !order.key.startsWith('any:')) {
-      await (await db()).prepare(`UPDATE characters SET ${column} = ?`).bind(JSON.stringify({ [order.key]: order.count })).run();
-      assert.deepEqual((await view()).oak.soon.slice(0, 1).map(({ kind, ready }) => [kind, ready]), [['order', true]]);
-      const before = (await view()).oak.share;
-      assert.equal((await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: order.id } })).status, 200);
-      assert.equal((await view()).oak.share - before, e.acornShare(order.reputation, content));
-    }
+    assert.deepEqual([wanted.acorn, tablica.slots[0].order.acorn, tablica.daily.acorn, tablica.weekly.acorn], [10, 10, 5, 25]);
+  });
+
+  test('what brings the next acorn nearest: an order of the board or the day’s, the week’s and a poster', async () => {
+    const hold = async (stock = {}) => (await db()).prepare('UPDATE characters SET herbs = ?, pantry = ?, resources = ?').bind(...['herbs', 'pantry', 'resources'].map((column) => JSON.stringify(stock[column] ?? {}))).run();
+    const soon = async () => (await view()).oak.soon.map(({ kind, ready, acorn }) => [kind, ready, acorn]);
+    await set({ board: board() });
+    const { oak, wanted } = await view();
+    // Nothing at hand: the richest first. An order names all its goods, and its picture is the first one's.
+    assert.deepEqual(
+      oak.soon.map(({ kind, ready, acorn, name }) => [kind, ready, acorn, name]),
+      [
+        ['weekly', false, 25, '12 × Smażony karp z cebulą, 30 × Babka lancetowata, 10 × Sandacz'],
+        ['order', false, 10, '8 × Bylica, 5 × Karp'],
+        ['wanted', false, 10, wanted.posters[0].name],
+      ],
+    );
+    assert.deepEqual([oak.soon[0].good, oak.soon[1].good], [{ kind: 'dish', key: 'fried-carp' }, { kind: 'herb', key: 'mugwort' }]);
+    // The day's order at hand comes before those that give more.
+    await hold({ resources: { wood: 300 } });
+    assert.deepEqual(await soon(), [['order', true, 5], ['weekly', false, 25], ['wanted', false, 10]]);
+    // Two of the week's three goods are not enough; all three are.
+    await hold({ herbs: { plantain: 30 }, pantry: { 'fried-carp': 12 } });
+    assert.deepEqual((await soon())[0], ['weekly', false, 25]);
+    assert.equal(await waits(), false);
+    await hold({ herbs: { plantain: 30 }, pantry: { 'fried-carp': 12, zander: 10 }, resources: { wood: 300 } });
+    assert.deepEqual(await soon(), [['weekly', true, 25], ['order', true, 5], ['wanted', false, 10]]);
+    assert.equal(await waits(), true);
+    // Handed over, each ripens the acorn by as much as it said, and the next one takes its tile.
+    const deliver = async (orderId) => {
+      const { status, data } = await call('POST', '/api/settlement/deliver', { cookie, body: { orderId } });
+      assert.equal(status, 200, JSON.stringify(data).slice(0, 200));
+      return [data.settlement.oak.share, data.settlement.oak.soon.map(({ kind, ready, acorn }) => [kind, ready, acorn])];
+    };
+    assert.deepEqual(await deliver('daily'), [5, [['weekly', true, 25], ['order', false, 10], ['wanted', false, 10]]]);
+    assert.deepEqual(await deliver('weekly'), [30, [['order', false, 10], ['wanted', false, 10]]]);
+    // In English the goods are named in English.
+    const english = (await (await server.fetch('/api/settlement', { headers: { Cookie: cookie, 'X-Lang': 'en' } })).json()).settlement.oak.soon[0].name;
+    assert.match(english, /^8 × [A-Z][a-z]+, 5 × [A-Z][a-z]+$/);
+    assert.ok(!english.includes('Bylica'));
   });
 
   test('what a privilege waits for is said before it is taken, and with all of them nothing ripens', async () => {

@@ -173,6 +173,9 @@ const ROUTES = [
     // [Bractwa: else]
     // part: ({ place }) => (place === 'oak' ? null : place),
     // [/Bractwa]
+    // The oak's address is the board with a window over it: „Powrót” from
+    // elsewhere leads to the board.
+    kept: (hash) => hash.replace(/\/oak$/, ''),
     mount: mountSettlement,
   },
   // [Bractwa]
@@ -842,10 +845,10 @@ function route() {
 // The main view's address, for "Powrót" and the menu's tab.
 function keepMainHash(candidate, hash) {
   if (candidate.nav !== 'main') return;
-  lastMainHash = hash;
+  lastMainHash = candidate.kept?.(hash) ?? hash;
   if (candidate.tab) {
     lastMainTab = candidate.tab;
-    lastTabHash = hash;
+    lastTabHash = lastMainHash;
   }
 }
 

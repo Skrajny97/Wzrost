@@ -2205,10 +2205,12 @@ export function mountSettlement(container, { params = {} } = {}) {
     // address mounts it anew.
     follow(next) {
       if (gone || !data) return false;
-      // The oak's address on the board opens its window there.
+      // The oak's address, come to while the board is on the screen, opens
+      // its window there, once the page has closed the sheet that was open
+      // (route, app.js).
       if (placeId === null && next.place === OAK) {
-        oakAsked = true;
-        render();
+        history.replaceState(history.state, '', SETTLEMENT);
+        queueMicrotask(() => !gone && data.oak && oakWindow());
         return true;
       }
       if (next.place !== placeId) return false;

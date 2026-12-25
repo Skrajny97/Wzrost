@@ -6,6 +6,7 @@
 // acorn reputation is wherever it is given.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 
 import * as e from '../src/engine/index.js';
@@ -124,10 +125,12 @@ describe('the oak on the page', () => {
   });
 
   test('what brings the next acorn nearest leads there', async () => {
-    open(osada({ soon: [{ kind: 'weekly', ready: false, name: '40 × Bylica', good: { kind: 'herb', key: 'mugwort' }, acorn: 25 }, { kind: 'order', ready: true, name: '21 × Kwarc', good: { kind: 'mineral', key: 'quartz' }, acorn: 5 }, { kind: 'wanted', ready: false, name: 'Siwy Sęp', monsterId: 'vulture', acorn: 10 }] }));
+    const three = '35 × Smażony karp z cebulą, 74 × Babka lancetowata, 30 × Sandacz';
+    open(osada({ soon: [{ kind: 'weekly', ready: false, name: three, good: { kind: 'dish', key: 'fried-carp' }, acorn: 25 }, { kind: 'order', ready: true, name: '21 × Kwarc', good: { kind: 'mineral', key: 'quartz' }, acorn: 5 }, { kind: 'wanted', ready: false, name: 'Siwy Sęp', monsterId: 'vulture', acorn: 10 }] }));
     const tiles = all('.oak-soon-tile');
+    // On the tile only the picture and the percent; all the goods are in its words for a reader.
     assert.deepEqual(tiles.map((tile) => tile.textContent), ['+25%', '+5%', '+10%']);
-    assert.deepEqual(tiles.map((tile) => tile.getAttribute('aria-label')), ['Zlecenie tygodnia: 40 × Bylica. 25% żołędzia', 'Zlecenie: 21 × Kwarc. 5% żołędzia', 'List gończy: Siwy Sęp. 10% żołędzia']);
+    assert.deepEqual(tiles.map((tile) => tile.getAttribute('aria-label')), [`Zlecenie tygodnia: ${three}. 25% żołędzia`, 'Zlecenie: 21 × Kwarc. 5% żołędzia', 'List gończy: Siwy Sęp. 10% żołędzia']);
     for (const tile of tiles) await tap(tile);
     assert.deepEqual(went, ['board', 'board', 'board/wanted']);
   });
@@ -151,6 +154,39 @@ describe('the oak on the page', () => {
     assert.equal(one('.oak-reward'), null);
     // What was unfolded stays so.
     assert.equal(one('.oak-standing-gives', all('.oak-standing')[1]).hidden, false);
+  });
+
+  test('its address opens the window over the board: from elsewhere, and on the open board once the page has closed its sheets', async () => {
+    const { mountSettlement } = await import('../src/client/screens/settlement.js');
+    const before = { history: globalThis.history, remove: globalThis.window.removeEventListener, character: page.state.character };
+    const address = [];
+    globalThis.history = { state: null, replaceState: (_, __, hash) => address.push(hash) };
+    globalThis.window.removeEventListener = () => {};
+    page.state.character = { ...page.state.character, id: 1, level: 60, classLevel: 60, gold: 100 };
+    page.state.content.animations = JSON.parse(readFileSync(new URL('../data/animations.json', import.meta.url), 'utf8'));
+    answer = () => ({ data: { settlement: { ...osada(), name: 'Rozstaje', description: 'Osada za puszczą.', places: [{ id: 'oak', name: 'Dąb Bractw', x: 50, y: 17, feature: 'oak' }], residents: [], board: { slots: [], weekly: null } } } });
+    const shown = () => [dialog.open, all('.oak-tree').length];
+    const board = async (params) => {
+      dialog.close();
+      dialog.replaceChildren();
+      const mounted = mountSettlement(globalThis.document.createElement('main'), { params });
+      await settled();
+      return mounted;
+    };
+    const fromElsewhere = await board({ place: 'oak' });
+    assert.deepEqual([shown(), address], [[true, 1], ['#/osada']]);
+    fromElsewhere.unmount();
+    const open = await board({});
+    assert.deepEqual(shown(), [false, 0]);
+    // As route() in app.js: the screen follows the address, then whatever sheet was open closes.
+    assert.equal(open.follow({ place: 'oak' }), true);
+    dialog.close();
+    await settled();
+    assert.deepEqual([shown(), address], [[true, 1], ['#/osada', '#/osada']]);
+    open.unmount();
+    globalThis.history = before.history;
+    globalThis.window.removeEventListener = before.remove;
+    page.state.character = before.character;
   });
 
   test('the line beside the board, the dot, and the share of an acorn where reputation is given', () => {
