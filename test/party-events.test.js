@@ -141,8 +141,8 @@ describe('what each member gets, at its own level', () => {
     assert.ok(result.members[15].gold > 0);
   });
 
-  test('reputation with the brotherhoods, and a loss of the most HP, for each', () => {
-    assert.deepEqual(resolve('wounded-hunter', 'escort', 'rep').members[12].reputation, { hunters: 15 });
+  test('a relation with a resident, and a loss of the most HP, for each', () => {
+    assert.deepEqual(resolve('wounded-hunter', 'escort', 'rep').members[12].relation, { tanner: 15 });
     const breaks = resolve('rope-bridge', 'run', seedOf('rope-bridge', 'run', 'breaks'));
     for (const one of party) assert.deepEqual(breaks.members[one.id], { gold: 0, xp: 0, hpLoss: 0.15 });
     assert.equal(breaks.boon, null);

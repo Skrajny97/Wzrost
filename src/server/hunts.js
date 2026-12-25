@@ -132,7 +132,8 @@ import { featGains } from './achievements.js';
 import { favoriteIds } from './favorites.js';
 import { fallenGems, gemNamed, gemsBackSql, soldGold } from './inventory.js';
 import { scrapFinds } from './crafting.js';
-import { acornLines, leafOf, oakDay, oakNotes, withOakNotes, withReputation } from './oak.js';
+import { acornLines, leafOf, oakDay, oakNotes, withOakNotes } from './oak.js';
+import { afterEvent } from './relations.js';
 import { perkOf, rareOddsOf, sellTermsWith } from './perks.js';
 import { addTo, finishGathering } from './professions.js';
 import { pantryOf, potionUsableBy, potionsOf, usablePotionsOf } from './professions-view.js';
@@ -1304,7 +1305,8 @@ export function finishActivity(db, player, now, { choice, minigame = null } = {}
 // as it fights at the character's levels), and one who fell is wounded
 // until the character rests to full HP
 // (companions.js), while a companion dismissed meanwhile is not brought
-// back; an event's reputation joins the brotherhoods' (question 225); and
+// back; an event's relation joins the residents' (question 225,
+// afterEvent in relations.js); and
 // the beggar's song tells today's rumor where the Karczma has not told it
 // yet (`kept`), marked as the song's, so the mug still pays the innkeeper's
 // relation and tells the same. Null when nothing changed.
@@ -1333,13 +1335,9 @@ function settlementAfterHunt(row, hunt, kept, minutes, event = null) {
       return one ? companionAfterHunt(companion, { fainted: one.fainted, minutes, week: hunt.week }, content()) : companion;
     });
   }
-  if (reward?.reputation) Object.assign(next, withReputation(row, next, reward.reputation));
   // The relation with residents an event brings (818.3: help raises it, a
   // refusal never lowers it), and a companion's errand (817.7, 818.4).
-  if (reward?.relation) {
-    next.relations = { ...stored.relations };
-    for (const [id, points] of Object.entries(reward.relation)) next.relations[id] = (next.relations[id] ?? 0) + points;
-  }
+  if (reward?.reputation || reward?.relation) Object.assign(next, afterEvent(row, next, reward));
   if (reward?.companion) {
     next.companions = (next.companions ?? stored.companions ?? []).map((companion) =>
       companion.id === reward.companion.id ? companionAfterErrand(companion, reward.companion, content()) : companion,

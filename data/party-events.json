@@ -169,8 +169,8 @@
           "outcome": {
             "kind": "reward",
             "gold": 2,
-            "reputation": {
-              "hunters": 15
+            "relation": {
+              "tanner": 15
             },
             "text": "Odprowadzacie łowcę do osady. Bractwo Łowców nie zapomni tej przysługi, a łowca dzieli się tym, co miał w sakwie (+{gold} złota, +15 reputacji u Bractwa Łowców)."
           }
@@ -181,8 +181,8 @@
           "leaderPotion": "healing",
           "outcome": {
             "kind": "reward",
-            "reputation": {
-              "hunters": 30
+            "relation": {
+              "tanner": 30
             },
             "text": "Oddajesz łowcy swoją miksturę leczenia. Łowca staje na nogi o własnych siłach i obiecuje opowiedzieć o was w Bractwie (+30 reputacji u Bractwa Łowców)."
           }

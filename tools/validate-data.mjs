@@ -1917,7 +1917,8 @@ function checkPartyEvents(data, { monsters }) {
   }
   // What a reward gives and the value its text names.
   const named = { gold: 'gold', xpFoes: 'xp', herbsKnown: 'herbs', potions: 'potions', materials: 'materials', minerals: 'minerals' };
-  const GIVES = ['gold', 'xpFoes', 'herbsKnown', 'potions', 'materials', 'minerals', 'reputation', 'boon'];
+  const GIVES = ['gold', 'xpFoes', 'herbsKnown', 'potions', 'materials', 'minerals', 'reputation', 'relation', 'boon'];
+  const residents = new Set(data.settlement.residents.map((resident) => resident.id));
   const checkGives = (at, gives, text) => {
     for (const [key, value] of Object.entries(named)) if (gives[key] !== undefined && !text?.includes(`{${value}}`)) errors.push(where(`${at} potrzebuje {${value}} w tekście`));
     if (gives.herbsKnown) {
@@ -1929,6 +1930,7 @@ function checkPartyEvents(data, { monsters }) {
     }
     for (const id of gives.xpFoes ?? []) if (!foeKnown(id)) errors.push(where(`${at} ma nieznanego przeciwnika "${id}" w xpFoes`));
     for (const id of Object.keys(gives.reputation ?? {})) if (!brotherhoods.has(id)) errors.push(where(`${at} ma nieznane bractwo "${id}"`));
+    for (const id of Object.keys(gives.relation ?? {})) if (!residents.has(id)) errors.push(where(`${at} ma nieznanego mieszkańca "${id}"`));
   };
   const checkOutcome = (at, outcome) => {
     const giving = GIVES.some((key) => outcome[key] !== undefined) || outcome.leader || outcome.others;

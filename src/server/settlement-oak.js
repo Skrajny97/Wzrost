@@ -9,7 +9,7 @@ import { characterView, loadPlayer, requirePlayer, settlementBoard } from './cha
 import { content } from './content.js';
 import { ApiError, json, readJson } from './http.js';
 import { acornsOf, oakAwake, osadaLeaves, osadaOakOn, withOakNotes } from './oak.js';
-import { goodLabel, requireOpen, settlementOf, settlementView } from './settlement.js';
+import { goodLabel, orderChest, requireOpen, settlementOf, settlementView } from './settlement.js';
 
 // The orders and the poster that bring the next acorn nearest now, one of
 // each: of the Tablica's usual orders and the day's the best, of the week's the one still
@@ -83,5 +83,11 @@ export async function takeAtOsadaOak(context) {
   await atomically(db, [sameVersion(db, row), db.prepare('UPDATE characters SET settlement = ?, version = version + 1 WHERE id = ?').bind(JSON.stringify(next), row.id)]);
   const after = await loadPlayer(db, session.userId);
   const board = settlementBoard(after.row, settlementOf(after.row), context.now);
-  return json({ settlement: settlementView(after, settlementOf(after.row), board, context.now), character: characterView(after, context.now), leaf });
+  return json({
+    settlement: settlementView(after, settlementOf(after.row), board, context.now),
+    character: characterView(after, context.now),
+    // An order may have come with the privilege (Czwarte zlecenie).
+    orderChest: await orderChest(db, session.userId, after, board),
+    leaf,
+  });
 }

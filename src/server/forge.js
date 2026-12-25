@@ -29,7 +29,8 @@ import { toHex } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
 import { goodsAtHand, wantOfRarity } from './at-hand.js';
 import { takenOff } from './market.js';
-import { tradeAcorns, withReputation } from './oak.js';
+import { tradeAcorns } from './oak.js';
+import { afterTrade } from './relations.js';
 import {
   companionChanged,
   companionItemOf,
@@ -109,12 +110,11 @@ export function forgeView(player, stored, now) {
   };
 }
 
-// The relation and the reputation a trade of `gold` grows, as at Jagna's;
-// the reputation with the week's share (weeks.js).
+// The Osada after a trade of `gold`, as at Jagna's: the relation with the
+// smith grows (afterTrade in relations.js).
 function grown(stored, gold, level, now, row) {
-  const { points, reputation: gained, trade } = tradePoints(gold, level, stored.forgeTrade, now, content(), forge().reputation, weekFor(row, now));
-  const add = (counts, id, gain = points) => ({ ...counts, [id]: (counts?.[id] ?? 0) + gain });
-  return { points, next: { ...withReputation(row, stored, { [forge().brotherhood]: gained }), relations: add(stored.relations, forge().resident), forgeTrade: trade } };
+  const day = tradePoints(gold, level, stored.forgeTrade, now, content(), forge().reputation, weekFor(row, now));
+  return { points: day.points, next: { ...afterTrade(row, stored, forge(), day), forgeTrade: day.trade } };
 }
 
 // POST /api/settlement/forge/scrolls { count, kind }: Zwoje ochronne, or

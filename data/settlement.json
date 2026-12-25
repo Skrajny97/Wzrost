@@ -92,10 +92,10 @@
       "withoutGames": { "story": "Mówią, że za młodu wygrał w karty całą karczmę, a tydzień później ją przegrał. Dziś prowadzi Salon Gier na Rozstajach i każdego, kto usiądzie do stołu, uczy grać Talią Systemu.", "brief": "Gra z Tobą w karty i sprzedaje pakiety kart.", "greetings": ["Wchodź śmiało, karty nie gryzą. Siadasz do partii?", "O, znowu ty. Talia już potasowana.", "Stałym gościom nalewam kwasu na koszt domu. To jak, gramy?", "Tobie zdradzę sekret: dobra talia lubi tych, którzy ją często układają.", "Dla przyjaciół Rozstajów zawsze trzymam najlepsze miejsce przy stole."] } }
   ],
   "brotherhoods": [
-    { "id": "herbalists", "name": "Bractwo Zielarzy", "short": "Zielarze", "goods": ["herb", "potion", "crop"] },
-    { "id": "smiths", "name": "Bractwo Kowali", "short": "Kowale", "goods": ["part", "resource", "craft", "mineral", "jewel"] },
-    { "id": "hunters", "name": "Bractwo Łowców", "short": "Łowcy", "goods": ["material", "fish", "dish"] },
-    { "id": "merchants", "name": "Kompania Kupców", "short": "Kupcy", "goods": [] }
+    { "id": "herbalists", "name": "Bractwo Zielarzy", "short": "Zielarze", "resident": "herbalist", "goods": ["herb", "potion", "crop"] },
+    { "id": "smiths", "name": "Bractwo Kowali", "short": "Kowale", "resident": "smith", "goods": ["part", "resource", "craft", "mineral", "jewel"] },
+    { "id": "hunters", "name": "Bractwo Łowców", "short": "Łowcy", "resident": "tanner", "goods": ["material", "fish", "dish"] },
+    { "id": "merchants", "name": "Kompania Kupców", "short": "Kupcy", "resident": "merchant", "goods": [] }
   ],
   "relationDiscount": [0, 0.025, 0.05, 0.075, 0.1],
   "standings": [

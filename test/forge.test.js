@@ -85,7 +85,7 @@ describe('the Kuźnia through the API', () => {
     await (await db()).prepare('UPDATE characters SET level = 25, class_level = 25, gold = 100000').run();
   });
 
-  test('the smith sells a few Zwoje ochronne a day, and the trade raises the relation and the reputation', async () => {
+  test('the smith sells a few Zwoje ochronne a day, and the trade raises the relation with him', async () => {
     const buy = (count) => call('POST', '/api/settlement/forge/scrolls', { cookie, body: { count } });
     const view = (await call('GET', '/api/settlement', { cookie })).data.settlement;
     assert.equal(view.residents.find((one) => one.id === tuning.resident).service, 'forge');
@@ -102,19 +102,19 @@ describe('the Kuźnia through the API', () => {
     const row = await (await db()).prepare('SELECT scrolls, settlement FROM characters').first();
     const stored = JSON.parse(row.settlement);
     assert.equal(stored.forge.scrolls, 2);
-    assert.equal(stored.relations[tuning.resident], two.data.bought.points);
-    assert.equal(stored.reputation[tuning.brotherhood], two.data.bought.points);
+    assert.deepEqual([stored.relations, stored.reputation], [{ [tuning.resident]: two.data.bought.points }, {}]);
     assert.ok(two.data.bought.points > 0);
     await (await db()).prepare('UPDATE characters SET gold = 10').run();
     assert.equal((await buy(1)).data.error.code, 'no_gold');
   });
 
-  test('the Bractwo Kowali reputation lowers the price of a scroll', async () => {
-    const settlement = JSON.stringify({ reputation: { [tuning.brotherhood]: standings[1].points } });
-    await (await db()).prepare('UPDATE characters SET settlement = ?').bind(settlement).run();
-    const bought = await call('POST', '/api/settlement/forge/scrolls', { cookie, body: { count: 1 } });
-    assert.equal(bought.status, 200);
-    assert.equal(bought.data.bought.gold, Math.round(tuning.scroll.gold * (1 - tuning.discount[1])));
+  test('the relation with the smith lowers the price of a scroll, and so does the reputation of before', async () => {
+    for (const settlement of [{ relations: { [tuning.resident]: standings[1].points } }, { reputation: { [tuning.brotherhood]: standings[1].points } }]) {
+      await (await db()).prepare('UPDATE characters SET settlement = ?').bind(JSON.stringify(settlement)).run();
+      const bought = await call('POST', '/api/settlement/forge/scrolls', { cookie, body: { count: 1 } });
+      assert.equal(bought.status, 200);
+      assert.equal(bought.data.bought.gold, Math.round(tuning.scroll.gold * (1 - tuning.discount[1])));
+    }
   });
 
   test('the smith raises a rare sword to unikalny for gold and five pieces of a rare material, once', async () => {

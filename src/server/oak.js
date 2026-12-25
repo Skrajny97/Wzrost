@@ -9,7 +9,7 @@
 // chose for it) is kept in the Osada's state, under `oak`. Without the
 // privilege everything here is 0 or null.
 
-import { acornShare, isUnlocked, mealBonusText, oakAcorns, oakPrivileges, privilegesTaken, questPeriod, reputationSum, sideDish, sideMealOf } from '../engine/index.js';
+import { acornShare, isUnlocked, mealBonusText, oakAcorns, oakPrivileges, privilegesTaken, questPeriod, sideDish, sideMealOf } from '../engine/index.js';
 import { decimalText, say } from '../engine/text.js';
 import { content } from './content.js';
 import { brotherhoodsOn } from './features.js';
@@ -50,19 +50,6 @@ export const tradeAcorns = (row, trade) => (oakAwake(row) ? { ...trade, acorn: {
 export function acornLines(row, reputation) {
   const percent = acornOf(row, Object.values(reputation ?? {}).reduce((sum, points) => sum + points, 0));
   return percent > 0 ? [say(content().texts, 'oakAcorn', 0, { percent: decimalText(percent, content()) })] : [];
-}
-
-// The Osada's state with some reputation gained (`gained`, by the Bractwo).
-// Every place that gives reputation writes it through here, as what is gained
-// below the oak's level ripens no acorns: the sum so far is kept with it
-// (`oak.from`), and from that level on it stays as it was. The level is the
-// one the character has before whatever gives the reputation.
-export function withReputation(row, stored, gained) {
-  const reputation = { ...stored.reputation };
-  for (const [id, points] of Object.entries(gained)) reputation[id] = (reputation[id] ?? 0) + points;
-  const next = { ...stored, reputation };
-  const sum = reputationSum(reputation, content());
-  return sum > 0 && osadaOakOn() && !oakAwake(row) ? withOakNotes(next, { from: sum }) : next;
 }
 
 // The acorns of an Osada's state: those to spend and how ripe the next one is.

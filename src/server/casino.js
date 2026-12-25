@@ -58,6 +58,7 @@ import { tagAndCrest, tagAndCrestSql } from './tag-and-crest.js';
 import { counted, foreign } from './market.js';
 import { requireParlour } from './parlour.js';
 import { parlourAnswer, parlourClosed } from './platform.js';
+import { withRelation } from './relations.js';
 import { requireOpen, settlementOf } from './settlement.js';
 import { sellBonusAt } from './perks.js';
 
@@ -306,7 +307,7 @@ export async function buyTicket(context) {
   const price = lotteryPrice(multiplier, content());
   const { resident, relationGain } = tuning();
   const stored = settlementOf(row);
-  const next = { ...stored, relations: { ...stored.relations, [resident]: (stored.relations[resident] ?? 0) + relationGain } };
+  const next = withRelation(row, stored, { [resident]: relationGain }, context.now);
   await atomically(
     db,
     [

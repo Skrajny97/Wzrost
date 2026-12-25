@@ -39,7 +39,8 @@ import { content } from './content.js';
 import { perksBy } from './fresh-start.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
-import { tradeAcorns, withReputation } from './oak.js';
+import { tradeAcorns } from './oak.js';
+import { afterTrade } from './relations.js';
 import { requireOpen, settlementOf, settlementView } from './settlement.js';
 import { weekFor } from './weeks.js';
 import { sellBonusAt } from './perks.js';
@@ -143,15 +144,12 @@ export function tanneryView(player, stored, now) {
   };
 }
 
-// The trade's points (as Jagna's, 120 A): the relation with Wszebor and the
-// reputation with his brotherhood grow alike, a point for so much gold a
-// level, up to the day's limit, kept apart from Jagna's.
+// The trade's points (as Jagna's, 120 A): the relation with Wszebor grows, a
+// point for so much gold a level, up to the day's limit, kept apart from
+// Jagna's (afterTrade in relations.js).
 function traded(row, stored, gold, now) {
-  const { resident, brotherhood, reputation } = tuning();
-  // The brotherhood's reputation with the week's share (weeks.js).
-  const { points, reputation: gained, trade } = tradePoints(gold, row.level, stored.tanneryTrade, now, content(), reputation, weekFor(row, now));
-  const add = (counts, id, gain = points) => ({ ...counts, [id]: (counts[id] ?? 0) + gain });
-  return { points, stored: { ...withReputation(row, stored, { [brotherhood]: gained }), relations: add(stored.relations, resident), tanneryTrade: trade } };
+  const day = tradePoints(gold, row.level, stored.tanneryTrade, now, content(), tuning().reputation, weekFor(row, now));
+  return { points: day.points, stored: { ...afterTrade(row, stored, tuning(), day), tanneryTrade: day.trade } };
 }
 
 // What every trade answers with: the Osada and the character after it.

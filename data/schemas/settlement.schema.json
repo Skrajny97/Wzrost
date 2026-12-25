@@ -326,11 +326,12 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name", "short", "goods"],
+        "required": ["id", "name", "short", "resident", "goods"],
         "properties": {
           "id": { "$ref": "#/definitions/id" },
           "name": { "type": "string", "minLength": 1 },
-          "short": { "type": "string", "minLength": 1, "description": "Krótka nazwa w zwiniętym pasku „Akceptacja Bractw”." },
+          "short": { "type": "string", "minLength": 1, "description": "Krótka nazwa Bractwa." },
+          "resident": { "$ref": "#/definitions/id", "description": "Mieszkaniec, który mówi za to Bractwo: korzyści i nagrody Bractwa liczą się z relacji z nim (src/engine/settlement.js: guildPoints)." },
           "goods": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/goodKind" } }
         }
       }

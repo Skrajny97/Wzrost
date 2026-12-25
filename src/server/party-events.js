@@ -34,7 +34,8 @@ import { osadaOf } from './fresh-start.js';
 import { englishOn, eventDraftsOn } from './features.js';
 import { ApiError } from './http.js';
 import { accountLanguage, language, runInLanguage } from './i18n.js';
-import { acornLines, withReputation } from './oak.js';
+import { acornLines } from './oak.js';
+import { afterEvent } from './relations.js';
 import { addTo } from './professions.js';
 import { herbsOf, potionsOf } from './professions-view.js';
 import { trimReports } from './reports.js';
@@ -317,9 +318,9 @@ async function giveMember(db, eventRow, result, member, now) {
     levelAfter: applied.level,
     system: report.system,
   };
-  // The reputation with the Osada's brotherhoods, as an event's (hunts.js:
+  // The relation with the Osada's residents, as an event's (hunts.js:
   // settlementAfterHunt).
-  const settlement = share.reputation ? JSON.stringify(withReputation(row, osadaOf(row), share.reputation)) : null;
+  const settlement = share.relation || share.reputation ? JSON.stringify(afterEvent(row, osadaOf(row), share)) : null;
   const materials = addTo('materials', share.materials ?? {});
   const minerals = addTo('minerals', share.minerals ?? {});
   await db.batch([

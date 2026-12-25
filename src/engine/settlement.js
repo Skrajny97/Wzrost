@@ -23,6 +23,7 @@ import { easyPlace } from './hunt.js';
 import { jewelCost, knownJewelPatterns } from './jewelcraft.js';
 import { knownMinerals } from './mining.js';
 import { knownHerbs, professionOpen, professionState } from './professions.js';
+import { overlayTexts } from './overlay.js';
 import { laterPeriod, questPeriod, samePeriod } from './quests.js';
 import { createRng } from './rng.js';
 import { exploringHourGold } from './pvp-arena.js';
@@ -59,16 +60,52 @@ export function standingOf(points, content) {
   return { ...standings[index], index, next, toNext: next ? next.points - points : 0 };
 }
 
+// A character's points with each Bractwo, by its id: those of the relation
+// with the resident who speaks for it (`resident` of the brotherhoods; the
+// author, 25.12.2026: „wszystkie relacje będą opierały się na relacjach z
+// mieszkańcami”). The Bractwa's perks and rewards go by them.
+/**
+ * @param {Record<string, number> | null | undefined} relations
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export const guildPoints = (relations, content) =>
+  Object.fromEntries(content.settlement.brotherhoods.map((/** @type {{ id: string, resident: string }} */ { id, resident }) => [id, relations?.[resident] ?? 0]));
+
+// The relations with the residents, where the four who speak for a Bractwo are
+// at least as high as what the character had with it before 0.8.84
+// (`reputation`, by the Bractwo), when each had a reputation of its own.
+// Nothing adds to that any more, so read so every time it changes nothing
+// twice, and nobody loses a standing.
+/**
+ * @param {Record<string, number> | null | undefined} relations
+ * @param {Record<string, number> | null | undefined} reputation
+ * @param {Content} content
+ * @returns {Record<string, number>}
+ */
+export function relationsWith(relations, reputation, content) {
+  /** @type {Record<string, number>} */
+  const all = { ...relations };
+  for (const { id, resident } of content.settlement.brotherhoods) {
+    const points = reputation?.[id] ?? 0;
+    if (points > (all[resident] ?? 0)) all[resident] = points;
+  }
+  return all;
+}
+
 // The Osada's data with the Bractwa module laid in (#366, BROTHERHOODS): the
-// wanted posters' words of the creatures' trophies (#343,
-// trophies.wantedTexts). Without a module, the data as it is.
+// words that are true only with it (`words`, at the places they stand in the
+// Osada's data, as a translation; overlay.js) and the wanted posters' words of
+// the creatures' trophies (#343, trophies.wantedTexts). Without a module, the
+// data as it is.
 /**
  * @param {Record<string, any>} settlement
  * @returns {Record<string, any>}
  */
 export function withBrotherhoodsModule(settlement) {
-  const wantedTexts = settlement.brotherhoodsModule?.trophies?.wantedTexts;
-  return settlement.wanted && wantedTexts ? { ...settlement, wanted: { ...settlement.wanted, texts: { ...settlement.wanted.texts, ...wantedTexts } } } : settlement;
+  const { words, trophies } = settlement.brotherhoodsModule ?? {};
+  const own = words ? overlayTexts(settlement, words) : settlement;
+  return own.wanted && trophies?.wantedTexts ? { ...own, wanted: { ...own.wanted, texts: { ...own.wanted.texts, ...trophies.wantedTexts } } } : own;
 }
 
 // What a brotherhood's standing at `index` gives, in the words of the
@@ -973,6 +1010,31 @@ export function deliverBlock(board, orderId, stocks, content) {
   if (!orderStocked(order, stocks, content)) return { code: 'not_enough', message: 'Brakuje Ci jeszcze tego, o co proszą.' };
   return null;
 }
+
+// What an order is worth to the one who asks, by its size alone: an ordinary
+// one, one of two goods, the week's. A special order and one of quality say
+// more on the order itself (`reputation`).
+/**
+ * @param {Record<string, any>} order
+ * @param {Content} content
+ * @returns {number}
+ */
+export function plainWorth(order, content) {
+  const { orders } = content.settlement;
+  return order.weekly ? orders.weekly.reputation : orders.reputation * ((order.more ?? []).length > 0 ? orders.pair.reputation : 1);
+}
+
+// The gold a special order or one of quality pays besides (question 82 and
+// 90 A): since 0.8.84 its level's gold once more, where it had been twice the
+// reputation. Known by what the order says it is worth, so one hung before
+// pays it too. The week's order, which already pays for forty hours of
+// exploring, and the day's pay nothing more.
+/**
+ * @param {Record<string, any>} order
+ * @param {Content} content
+ * @returns {number}
+ */
+export const fineGold = (order, content) => (!order.weekly && !order.daily && order.reputation > plainWorth(order, content) ? (order.levelGold ?? 0) : 0);
 
 // The kinds of goods the scrapper buys.
 const SCRAPPED = ['herb', 'potion', 'material', 'fish', 'crop', 'dish', 'mineral'];

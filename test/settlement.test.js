@@ -20,9 +20,11 @@ import {
   deliverOrder,
   drawDaily,
   drawOrder,
+  fineGold,
   exploringHourGold,
   goodsOf,
   orderGold,
+  plainWorth,
   orderHours,
   orderLevelGold,
   storiesFor,
@@ -729,7 +731,7 @@ describe('the Osada in the engine', () => {
     assert.equal(reforgeBlock(rare, 5, { gold: first.gold, materials: { [one]: need.count }, times: 0 }, content).code, 'invalid_affix');
   });
 
-  test('from Zaufany a brotherhood\'s order may be special: more reputation and a Punkt Systemu for the same pay', () => {
+  test('from Zaufany a brotherhood\'s order may be special: a Punkt Systemu, and its level\'s gold once more', () => {
     const trusted = content.settlement.standings.find((standing) => standing.id === content.settlement.orders.special.from).points;
     const reputation = Object.fromEntries(content.settlement.brotherhoods.map(({ id }) => [id, trusted]));
     const drawn = Array.from({ length: 200 }, (_, i) => drawOrder({ character, reputation, seed: `sp:${i}` }, content));
@@ -746,7 +748,12 @@ describe('the Osada in the engine', () => {
       assert.equal(order.reputation, plain.reputation * orders.special.reputation);
       const own = orders.reputation * (goodsOf(plain).length > 1 ? orders.pair.reputation : 1);
       assert.ok([own, own * orders.quality.reputation].includes(plain.reputation), `${plain.reputation}`);
+      // What it says of itself is worth its level's gold again, once whatever it is; the same order without it pays nothing besides, unless it
+      // is one of quality.
+      assert.deepEqual([plainWorth(order, content), fineGold(order, content), fineGold(plain, content)], [own, order.levelGold, plain.reputation > own ? plain.levelGold : 0]);
     }
+    // The week's, which already pays for forty hours, and the day's never do.
+    for (const field of ['weekly', 'daily']) assert.equal(fineGold({ ...special[0], [field]: true, reputation: 999 }, content), 0);
     // Never below the standing, never the week's.
     assert.ok(Array.from({ length: 100 }, (_, i) => drawOrder({ character, seed: `sp:${i}` }, content)).every((order) => !order.special));
     assert.ok(Array.from({ length: 50 }, (_, i) => drawOrder({ character, reputation, seed: `sw:${i}`, weekly: true }, content)).every((order) => !order.special));
@@ -814,7 +821,7 @@ describe('the Osada through the API', () => {
     throw new Error('no order of one good came');
   };
 
-  test('delivering an order takes what it asks for and gives gold, reputation and a new order later', async () => {
+  test('delivering an order takes what it asks for and gives gold, the relation with the sołtys and a new order later', async () => {
     const { order, index } = await columnOrder();
     const short = await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: order.id } });
     assert.equal(short.status, 409);
@@ -826,12 +833,14 @@ describe('the Osada through the API', () => {
     assert.equal(done.data.delivered.gold, order.gold);
     assert.equal(done.data.character.gold, 100000 + order.gold);
     assert.equal(done.data.settlement.board.slots[index].readyAt > 0, true);
+    const { orders } = content.settlement;
+    assert.equal(done.data.settlement.residents.find((one) => one.id === orders.resident).relation.points, orders.relationGain);
+    // The Bractwo it was for: its points are those of the relation with the
+    // resident who speaks for it, so an order adds none; what the standing
+    // gives now and what the next adds, in its words, and the next's reward.
     const brotherhood = done.data.settlement.brotherhoods.find((one) => one.id === order.brotherhood);
-    assert.equal(brotherhood.standing.toNext, content.settlement.standings[1].points - order.reputation);
-    // The panel over the board: the points, what the standing gives now and
-    // what the next adds, in its words.
-    assert.equal(brotherhood.points, order.reputation);
-    assert.deepEqual(Object.keys(brotherhood.perks), ['now', 'next']);
+    assert.deepEqual([brotherhood.points, brotherhood.standing.toNext], [0, content.settlement.standings[1].points]);
+    assert.deepEqual([Object.keys(brotherhood.perks), brotherhood.nextReward.length > 0], [['now', 'next'], true]);
     assert.equal(done.data.settlement.brotherhoodsPanel.title, 'Akceptacja Bractw');
     assert.equal(done.data.settlement.brotherhoodsPanel.$comment, undefined);
     const row = await (await db()).prepare(`SELECT ${column} AS stock FROM characters`).first();
@@ -910,7 +919,8 @@ describe('the Osada through the API', () => {
     const shown = (await view()).board.slots[0].order;
     assert.deepEqual(shown.goods.map((good) => [good.kind, good.count, good.have]), [['herb', 3, 5], ['fish', 2, 1], ['craft', 1, 1]]);
     assert.equal(shown.goods[2].label, 'Miecz z Warsztatu, od poz. 20');
-    assert.equal(shown.acorn, 10);
+    // Below the oak's level nothing is said of its acorns.
+    assert.equal(shown.acorn, undefined);
     assert.ok(content.settlement.orders.people.herbalists.others.some((one) => one.id === shown.who.id));
     // One fish short: nothing leaves.
     const before = await row();
@@ -925,7 +935,8 @@ describe('the Osada through the API', () => {
     const after = await row();
     assert.deepEqual([after.gold - before.gold, JSON.parse(after.herbs), JSON.parse(after.pantry)], [shown.gold, { nettle: 2 }, { carrot: 7 }]);
     assert.ok(!(await items()).includes(sword));
-    assert.equal(JSON.parse(after.settlement).reputation.herbalists, 20);
+    // Two goods and more are worth twice an ordinary order, so it pays nothing besides.
+    assert.deepEqual([JSON.parse(after.settlement).reputation, shown.gold], [{}, orderGold(order, 0, content)]);
   });
 
   test('what an order of several goods lacks comes from the Skrzynia Konta, each good its own', async () => {

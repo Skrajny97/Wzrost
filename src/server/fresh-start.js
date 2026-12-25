@@ -14,7 +14,7 @@
 // first request that finds the switch on (server_settings, as statsByHandSince
 // in stat-points.js) and never moves again.
 
-import { bestOf, questPeriod, standingOf, startGifts } from '../engine/index.js';
+import { bestOf, guildPoints, questPeriod, relationsWith, standingOf, startGifts } from '../engine/index.js';
 import { content } from './content.js';
 import { brotherhoodsOn } from './features.js';
 
@@ -65,18 +65,27 @@ function asBefore({ before, reputation = {}, rewarded = {}, ...rest }) {
   return { ...rest, reputation: points, rewarded: bestOf(rewarded, taken), ...(before.paid && { gifted: before.paid }) };
 }
 
-/** The Osada's state of a character (its row), with the fresh start in it. */
+// The Osada's state where the relations with the residents are all there is
+// (relations.js): the reputation of before counts as the relation with
+// whoever speaks for the Bractwo (relationsWith). It stays written as it was,
+// and nothing adds to it.
+const withResidents = (stored) => (stored.reputation ? { ...stored, relations: relationsWith(stored.relations, stored.reputation, content()) } : stored);
+
+/** The Osada's state of a character (its row), with the fresh start in it. Whoever reads the relations or the standings reads them here. */
 export function osadaOf(row) {
   const stored = JSON.parse(row.settlement ?? '{}');
-  if (!brotherhoodsOn()) return stored.before ? asBefore(stored) : stored;
+  if (!brotherhoodsOn()) return withResidents(stored.before ? asBefore(stored) : stored);
   if (stored.before) return stored;
   // The rewards for the standings wait anew too (`rewarded`).
   const { reputation = {}, rewarded, gifted, ...rest } = stored;
   return { ...rest, reputation: {}, before: { reputation, ...(gifted && { paid: gifted }) } };
 }
 
+/** A character's points with each Bractwo, of an Osada's state (osadaOf): with the resident who speaks for it, or with the glade its own reputation. */
+export const pointsWith = ({ reputation = {}, relations }) => (brotherhoodsOn() ? reputation : guildPoints(relations, content()));
+
 /** The points the brotherhoods' perks go by, of an Osada's state (osadaOf). */
-export const perksBy = ({ reputation = {}, before }) => (before && oldPerksUntil() !== null ? bestOf(reputation, before.reputation) : reputation);
+export const perksBy = (stored) => (stored.before && oldPerksUntil() !== null ? bestOf(stored.reputation ?? {}, stored.before.reputation) : pointsWith(stored));
 
 /** What waits for a character (its row) for its standings of before, or null: none, or taken already. */
 export function giftsWaiting(row) {
