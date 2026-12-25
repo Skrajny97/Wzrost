@@ -1,0 +1,27 @@
+{
+  "id": "rider6-skin-mountain-spirit-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "An old mighty mountain king, a broad-shouldered man, riding. Face first: large, clean and clear, seen exactly from the side, the same face as in the third picture: an old stern man, light natural skin, one clear open eye with a bright ice blue iris and a white glint under a thick white brow, a strong straight nose, a mouth under a white moustache, a long full snow-white beard lying on the chest, long snow-white hair swept back over the ear to the neck; the head is bare, no hood, no helmet, no crown, nothing over the face. He wears heavy armour carved of blue-grey granite with silver edges and patches of green moss; the near shoulder guard is a snow-capped mountain with a few tiny dark pines, one snowy mountain peak stands fixed to the armour behind the neck, not higher than the head; a long cape that is a calm waterfall of ice blue water with a hem of white foam hangs close behind in one simple shape; a brown belt with a round silver clasp, stone gauntlets, moss green trousers, a granite knee plate and greave, white fur round the top of the brown boot. This same man rides: exactly as big as the grey mannequin and in its place, astride a saddle that is not drawn, upright, straight back, seen exactly from the side in strict profile, facing right; both forearms forward, the two empty hands together on short reins, no hammer, no weapon; only the near leg and one foot in the whole picture: the upper leg level from the hip to the knee, the lower leg of ordinary thickness hanging straight down to one whole boot, toes pointing right; the far leg not drawn; the cape ends behind the saddle above the foot. Nothing under the rider, nothing cut off, isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/skin-mountain-spirit-male.png",
+      "usage": "the character's look: this same man, the clothes, the armour, the cloak, the hair and all the colours, drawn the same way; not the standing pose, not the hammer and nothing that is held in the hands"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    },
+    {
+      "path": "art/inputs/riders/epic-head-mountain-spirit-male.png",
+      "usage": "the head of this same man, seen exactly from the side, in its place and size on the rider: copy this face exactly, its eye, brow, nose, mouth and chin, the skin, the hair and the head without any hood"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08066186849276225
+  },
+  "images": 4
+}
