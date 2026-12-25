@@ -699,8 +699,8 @@ function audit(frame) {
   // of the Tablica, whose words their button says (order-notes.js).
   const drawn = (el) => {
     if (el.closest('[hidden], [aria-hidden="true"]:not(.order-face, .order-pay), .sr-only, .visually-hidden')) return false;
-    const style = getComputedStyle(el);
-    return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) !== 0;
+    // Nor what a fold still closed holds: the browser gives it a place all the same.
+    return el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   };
   const shown = (el) => {
     const box = el.getBoundingClientRect();
@@ -764,8 +764,23 @@ function audit(frame) {
     .filter(({ lines }) => lines.length > 0);
   // Words squeezed by what stands beside them (a player's report, 25.12.2026: on
   // a tablet the buttons of the Arena's Karty left the words about the rival a
-  // column of no width, and nothing ran out of a frame): in no column at all, or
-  // on four lines or more in one under 60 px.
+  // column of no width, and nothing ran out of a frame): in no column at all, on
+  // four lines or more in one under 60 px or ten in one under 130, or a word of
+  // the game broken in the middle for want of room (a character's name, longer
+  // than any, may break).
+  function broken(el) {
+    if (getComputedStyle(el).hyphens === 'auto') return null;
+    for (const node of el.childNodes) {
+      if (node.nodeType !== 3) continue;
+      for (const word of node.textContent.matchAll(/\p{L}{4,14}/gu)) {
+        const range = document.createRange();
+        range.setStart(node, word.index);
+        range.setEnd(node, word.index + word[0].length);
+        if (new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size > 1) return word[0];
+      }
+    }
+    return null;
+  }
   function squeezed() {
     return worded.flatMap(({ el, lines }) => {
       let block = el;
@@ -775,16 +790,22 @@ function audit(frame) {
       const width = block.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       const count = new Set(lines.map((line) => Math.round(line.top))).size;
       if (width <= 2 && style.overflowX === 'visible') return [{ kind: 'squeeze', where: label(el), text: `„${wordsOf(el)}” w kolumnie bez szerokości` }];
-      return width < 60 && count >= 4 ? [{ kind: 'squeeze', where: label(el), text: `„${wordsOf(el)}” w ${count} linijkach po ${Math.round(width)} px` }] : [];
+      if ((width < 60 && count >= 4) || (width < 130 && count >= 10)) return [{ kind: 'squeeze', where: label(el), text: `„${wordsOf(el)}” w ${count} linijkach po ${Math.round(width)} px` }];
+      const word = count > 1 ? broken(el) : null;
+      return word ? [{ kind: 'squeeze', where: label(el), text: `słowo „${word}” łamie się w środku (${Math.round(width)} px)` }] : [];
     });
   }
   // Words that lie on the neighbour's words or on a button: both in the flow of
   // the page, so not a label laid on a picture, a badge or a bar that stays in
-  // sight, which are taken out of it, nor two put into one cell on purpose.
+  // sight, which are taken out of it, nor a fighter on its way to a strike,
+  // nor two put into one cell on purpose.
   function covered() {
     const LAID = ['absolute', 'fixed', 'sticky'];
     const laid = (el, common) => {
-      for (let up = el; up !== common; up = up.parentElement) if (LAID.includes(getComputedStyle(up).position)) return true;
+      for (let up = el; up !== common; up = up.parentElement) {
+        const { position, transform, translate } = getComputedStyle(up);
+        if (LAID.includes(position) || transform !== 'none' || translate !== 'none') return true;
+      }
       return false;
     };
     const branch = (el, common) => {
