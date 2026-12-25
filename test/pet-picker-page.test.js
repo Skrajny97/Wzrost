@@ -163,3 +163,29 @@ test('a refusal is said and puts back what the server has', async () => {
   assert.equal(page.toastBox.textContent, 'Wybierz chowańce jeszcze raz.');
   assert.deepEqual([pressed(screen, 'pet'), countOf(screen)], [['fox'], '1 z 3']);
 });
+
+// A mount that a worker draws (flight-stage.js) is let go as its scene leaves
+// the page: with the same scene put back, the bear stood still while the road
+// went on (25.12.2026).
+test('the scene stays over a redraw, and is made anew after another tab', async () => {
+  const { content } = page.state;
+  page.state.content = { ...content, animations: JSON.parse(readFileSync(new URL('../data/animations.json', import.meta.url), 'utf8')) };
+  const node = Object.getPrototypeOf(globalThis.document.body);
+  Object.defineProperty(node, 'firstElementChild', { configurable: true, get() { return this.children[0] ?? null; } });
+  try {
+    const screen = await shop(hero({ owned: ['fox'], pets: ['fox'], pet: 'fox' }));
+    const scene = () => screen.find((one) => one.classList.contains('scene-walk'))[0];
+    const first = scene();
+    tile(screen, 'portrait', 'none').click();
+    await answered();
+    assert.equal(scene(), first);
+    const tab = (name) => screen.find((one) => one.classList.contains('segmented-option') && one.textContent === name)[0].click();
+    tab('Aury');
+    assert.equal(scene(), undefined);
+    tab('Chowańce');
+    assert.ok(scene() && scene() !== first);
+  } finally {
+    page.state.content = content;
+    delete node.firstElementChild;
+  }
+});

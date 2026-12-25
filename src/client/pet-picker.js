@@ -41,7 +41,9 @@ export function petPicker() {
   // What was tapped and the server has not confirmed yet: { pets, portrait }.
   let wanted = null;
   let sending = false;
-  // The pets whose scene is on the screen: it is built anew only for others.
+  // The pets whose scene is on the page: it is built anew only for others, and
+  // after another tab, which has let go of a mount drawn by a worker
+  // (flight-stage.js): kept, it would stand still.
   let scene = null;
 
   const chosen = () => {
@@ -108,7 +110,7 @@ export function petPicker() {
   // The scene with the pets chosen, alone on the way.
   function preview(character, pets) {
     const key = JSON.stringify([pets, character.cosmetics.mountSkin, character.mount?.id, character.cosmetics.aura, character.cosmetics.trail, characterLook(character)]);
-    if (scene?.key !== key) scene = { key, element: walkScene({ regionId: LAND }, { ...character, cosmetics: { ...character.cosmetics, pets } })?.element ?? null };
+    if (scene?.key !== key || !scene.element?.isConnected) scene = { key, element: walkScene({ regionId: LAND }, { ...character, cosmetics: { ...character.cosmetics, pets } })?.element ?? null };
     // Put on the page again, its loops start again: at the phase of the
     // page's clock, so it goes on where it was (scenes.js).
     else scene.element?.firstElementChild.style.setProperty('--scene-phase', `${(-performance.now() / 1000).toFixed(3)}s`);
