@@ -1,0 +1,23 @@
+{
+  "id": "epic3-archer-dragon3",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Dragon Slayer, a human archer who has killed the greatest of dragons and wears it, this design, stance, size and layout drawn as one clean finished picture: a tall powerful man about thirty years old, hard handsome human face fully visible, bright and well drawn, light natural skin, an old scar across one cheek, short dark stubble, long black hair tied back, eyes glowing like embers, armour of large overlapping blood-red dragon scales with black iron edges and bright ember light glowing in the gaps between the scales, his shoulder guard is the huge bone-white skull of a dragon with two long black horns, a great cloak made of the dragon's own wings, crimson leathery membrane with fine veins stretched between long finger bones, each wing ends at the top in a pale bone claw high above his shoulders and hangs down to his shins on both sides, a belt of dragon teeth, black gauntlets, scaled greaves and red boots, one lowered hand holds upright at his side a giant bow as tall as he is, carved of two black ridged dragon horns, with one thin straight string of glowing ember light from tip to tip, the other lowered hand holds a long arrow whose burning head of orange and yellow fire points to the ground, a palette of blood red, black horn, pale bone and glowing ember orange, strong highlights; stands calm and proud for the portrait, chest to the viewer in three-quarter view, both feet firmly on the ground, whole inside the image with empty space on every side, nothing cut off, tall heroic human proportions with a small head, the figure about four fifths of the image height, nothing floating around the figure, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-3/dragon-pattern2.png",
+      "usage": "this design, stance, size, layout, silhouette, clawed wings, skull, upright bow and burning arrow, drawn as one clean finished picture"
+    },
+    {
+      "path": "src/client/art/portraits/archer-male.png",
+      "usage": "only the drawing of the human face and the light skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08021023567517599
+  },
+  "images": 4
+}
