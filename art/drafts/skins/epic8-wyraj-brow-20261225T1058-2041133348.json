@@ -1,0 +1,14 @@
+{
+  "id": "epic8-wyraj-brow",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the top of a hero's head seen straight from the front: thick short emerald, teal and sapphire feathers with thin golden tips grow from the edge of his golden falcon mask and sweep up and back like hair, they cover his whole forehead and the top of his head and run into the long crest above; below them only a narrow polished golden brow ridge that dips like a V in the middle between the eyes; dark gaps between the feathers; no bald golden skull, no helmet, no crown, no horns, no third eye; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-wyraj8c.png",
+  "mask": "art/inputs/skins/epic-wyraj8c-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08024990108278063
+  },
+  "images": 1
+}

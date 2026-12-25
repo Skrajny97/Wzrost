@@ -1,0 +1,14 @@
+{
+  "id": "epic8-glass-chest",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the breastplate of a hero made of stained glass: about nine big smooth panes of amber, golden yellow and orange glass with slanted irregular shapes, held in thin black lead lines; a strong white golden light burns behind the panes in the middle so that they are almost white, the panes at the edges are deeper orange and ruby red; short white glints on two or three panes; the lead lines run crooked and slanting; no cross, no star, no wheel, no rosette, no sun, no letters, no drips, no symmetry; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-glass8c.png",
+  "mask": "art/inputs/skins/epic-glass8c-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08030212267239889
+  },
+  "images": 1
+}
