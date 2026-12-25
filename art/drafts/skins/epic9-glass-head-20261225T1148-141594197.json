@@ -1,0 +1,14 @@
+{
+  "id": "epic9-glass-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the head of a man seen exactly from the side in a strict profile, facing right: the whole upper half of his head, from the brow round to the back of the neck, is covered by a close-fitting mask of leaded glass, smooth panes of ruby red, amber and orange in thin black lead lines, lit from behind, with one narrow slanted eye glowing bright white; below its edge his straight human nose tip, natural closed lips and strong clean-shaven chin are bare, light natural skin; a dark lead collar round the neck; on top of the mask stands a tall crown of long pointed shards of glowing glass, amber and golden in front, ruby red at the back, the front ones the tallest, leaning a little back; only one eye, no ear, no bald skin, no hair, no beard, no long nose, no beak; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-glass9-head.png",
+  "mask": "art/inputs/skins/epic-glass9-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0801776418685913
+  },
+  "images": 1
+}
