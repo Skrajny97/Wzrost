@@ -3608,6 +3608,11 @@
       "id": "0.8.83",
       "title": "Wersja 0.8.83",
       "body": "- Skrzynia Gildii ma teraz te same kieszenie co Plecak: przedmioty, materiały, części i zwoje, zioła, mikstury, minerały i Spiżarnię.\n- 50 miejsc liczy się tylko dla przedmiotów. Cała reszta nie zajmuje miejsca.\n- Wszystko zostawisz dla całej gildii albo dla jednej osoby, tak jak dotąd przedmioty.\n- Portale: przycisk „Wyczyść wszystkie” pokazuje, ile czyszczeń zostało Ci z dzisiejszych, np. „30 z 60”."
+    },
+    {
+      "id": "0.8.84",
+      "title": "Wersja 0.8.84",
+      "body": "- Oprawianie: kamień z kolejki trafia już do przedmiotu, który nosi towarzysz. Wcześniej wracał do plecaka. Zlecenia, które jeszcze czekają, też wejdą, gdy je odbierzesz.\n- Arena na tablecie: przyciski przy rywalu nie zasłaniają już jego opisu."
     }
   ]
 }

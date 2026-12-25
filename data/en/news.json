@@ -2849,6 +2849,10 @@
     "0.8.83": {
       "title": "Version 0.8.83",
       "body": "- The Guild Chest now has the same pockets as your bag: items, materials, parts and scrolls, herbs, potions, minerals and the Pantry.\n- The 50 places count only for items. Everything else takes no room.\n- You can leave anything for the whole guild or for one person, as you could with items.\n- Portals: “Sweep all” shows how many of today’s sweeps you have left, for example “30 of 60”."
+    },
+    "0.8.84": {
+      "title": "Version 0.8.84",
+      "body": "- Setting stones: a stone from the queue now goes into the item a companion wears. Before, it went back to the bag. Orders still waiting will go in too when you collect them.\n- The Arena on a tablet: the buttons beside a rival no longer cover the words about them."
     }
   }
 }
