@@ -25471,6 +25471,28 @@ button.tcard-slot {
   padding-left: 4px;
 }
 
+/* A sweep of the highest stage won and, beside it, all of the portal's that
+   are left today (×10). */
+.portal-sweeps-left {
+  text-wrap: pretty;
+}
+
+.portal-sweeps {
+  display: flex;
+  gap: 8px;
+}
+
+.portal-sweeps-one {
+  flex: 1 1 auto;
+  width: auto;
+}
+
+.portal-sweeps-all {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 76px;
+}
+
 /* A series' report: where and why it stopped, under its loot. */
 .report-series-stop {
   margin: 4px 0 0;

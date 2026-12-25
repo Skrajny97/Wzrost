@@ -18,7 +18,7 @@
 // Everything is saved in one batch only while the character is as read
 // (atomic.js).
 
-import { applyHunt, areaDangers, companionReady, companionsGoingMost, companionStays, fightsBeaten, huntReport, isUnlocked, laterPeriod, portalAmount, portalArea, portalById, portalFight, portalNext, portalPart, portalSeries, portalSweep, portalSweepAll, questPeriod } from '../engine/index.js';
+import { applyHunt, areaDangers, companionReady, companionsGoingMost, companionStays, fightsBeaten, huntReport, isUnlocked, laterPeriod, portalAmount, portalArea, portalById, portalFight, portalNext, portalPart, portalSeries, portalSweep, portalSweepAll, portalSweepMany, questPeriod } from '../engine/index.js';
 import { atomically, sameVersion } from './atomic.js';
 import { characterView, engineCharacter, equippedItems, loadPlayer, requirePlayer, trophiesFor, trophiesWon } from './characters.js';
 import { content } from './content.js';
@@ -85,7 +85,8 @@ function portalsView(player, now) {
   return {
     sweepsPerDay: sweeps.perDay,
     maxStage: rules().maxStage,
-    lootMinutes: rules().lootMinutes,
+    // How long an exploration brings as much, for the page's words.
+    lootMinutes: Math.round(rules().lootMinutes * (rules().lootMultiplier ?? 1)),
     companions: companionsOf(player).map((companion) => companion.name),
     portals: portals.map((portal) => {
       const best = record.best[portal.id] ?? 0;
@@ -268,8 +269,6 @@ export async function enterPortal(context) {
   });
 }
 
-// { portal }: a sweep of the portal's highest stage won, its plain loot at
-// once with no fight, while the day's sweeps last.
 // "Wyczyść wszystkie" (the author, 7.11.2026): every sweep left today in
 // every portal with a stage won, at once, each as a single sweep.
 export async function sweepAllPortals(context) {
@@ -305,32 +304,39 @@ export async function sweepAllPortals(context) {
   });
 }
 
+// { portal, all }: a sweep of the portal's highest stage won, its plain
+// loot at once with no fight, while the day's sweeps last; with `all` every
+// one left there today at one tap (since 25.12.2026 there are ten).
 export async function sweepPortal(context) {
   const { session, player } = await requirePlayer(context);
   const { row } = player;
   requireUnlocked(row);
   const db = context.env.DB;
   const now = context.now;
-  const portal = portalOf(await readJson(context.request));
+  const body = await readJson(context.request);
+  const portal = portalOf(body);
   const record = recordOf(row);
   const best = record.best[portal.id] ?? 0;
   if (best === 0) throw new ApiError(409, 'no_stage', 'Najpierw pokonaj pierwszy stopień tego portalu.');
   const swept = sweptToday(record, portal.id, now);
-  if (swept >= rules().sweeps.perDay) throw new ApiError(409, 'no_sweeps', 'Czyszczenia tego portalu na dziś się skończyły. Nowe od północy.');
+  const left = rules().sweeps.perDay - swept;
+  if (left <= 0) throw new ApiError(409, 'no_sweeps', 'Czyszczenia tego portalu na dziś się skończyły. Nowe od północy.');
 
-  const loot = portalSweep(portal.id, best, toHex(crypto.getRandomValues(new Uint8Array(16))), content(), row.class_level);
+  const count = body.all === true ? left : 1;
+  const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
+  const loot = count > 1 ? portalSweepMany(portal.id, best, count, seed, content(), row.class_level) : portalSweep(portal.id, best, seed, content(), row.class_level);
   const day = today(now);
-  const next = { ...record, day, swept: { ...(record.day === day ? record.swept : {}), [portal.id]: swept + 1 } };
+  const next = { ...record, day, swept: { ...(record.day === day ? record.swept : {}), [portal.id]: swept + count } };
   const stores = storesSql(loot);
   await atomically(db, [
     sameVersion(db, row),
     db.prepare(`UPDATE characters SET gold = gold + ?${stores.sql}, portals = ?, version = version + 1 WHERE id = ?`).bind(loot.gold, ...stores.binds, JSON.stringify(next), row.id),
     // The sweep's Punkty Sławy (fame.js); a new stage brings none.
-    ...sourceFamePoints(db, row.id, 'sweep', 1, now),
+    ...sourceFamePoints(db, row.id, 'sweep', count, now),
   ]);
   const after = await loadPlayer(db, session.userId);
   return json({
-    sweep: { portal: portal.id, stage: best, loot: loot.loot, text: loot.text },
+    sweep: { portal: portal.id, stage: best, count, loot: loot.loot, text: loot.text },
     portals: portalsView(after, now),
     character: characterView(after, now),
   });

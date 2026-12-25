@@ -27,7 +27,7 @@ import { challengeAt, challengeMode, classLevelFactor, combatantView, exploreStr
 import { simulateFight } from './combat.js';
 import { areaLand, cardBonusLine, cardDrop, cardDropText, cardFrom, cardsDrop, lowerLandCards, PACK, packDropText } from './cards.js';
 import { mealEffects, mealLine } from './cooking.js';
-import { addCounts, materialDrops, materialPiece, materialView, materialsText, raisedOdds, rarityUpChances } from './crafting.js';
+import { addCounts, materialDrops, materialPiece, materialView, materialsText, raisedOdds, rarerChances, rarityUpChances } from './crafting.js';
 import { canUse, itemName, itemRank, itemView, levelFits, randomItem, wearerLevel } from './items.js';
 import { TIMED_KINDS, bladeOil, fightPotions } from './potions.js';
 import {
@@ -256,19 +256,21 @@ export function placeMaterialWeights(area, level, content) {
 // One piece of a place's creatures' materials as its fights leave them: a
 // creature drawn by placeMaterialWeights, its material at a rarity drawn as
 // a beaten creature of `level` leaves it (materialPiece). Its stack key, or
-// null for a place without any.
+// null for a place without any. `rarer`: the share more of the chances of a
+// rarer piece (rarerChances), as a portal has it.
 /**
  * @param {Area} area
  * @param {number} level
  * @param {Rng} rng
  * @param {Content} content
+ * @param {number} [rarer]
  * @returns {string | null}
  */
-export function placeMaterial(area, level, rng, content) {
+export function placeMaterial(area, level, rng, content, rarer = 0) {
   const weights = placeMaterialWeights(area, level, content);
   if (weights.length === 0) return null;
   const { monsterId } = rng.weighted(weights);
-  return materialPiece(content.materialsByMonster[monsterId], rarityUpChances(level, content), rng, content);
+  return materialPiece(content.materialsByMonster[monsterId], rarerChances(level, rarer, content), rng, content);
 }
 
 // The odds of the rarities of such a piece (placeMaterial), by rarity id.
@@ -276,12 +278,13 @@ export function placeMaterial(area, level, rng, content) {
  * @param {Area} area
  * @param {number} level
  * @param {Content} content
+ * @param {number} [rarer]
  * @returns {Record<string, number>}
  */
-export function placeMaterialOdds(area, level, content) {
+export function placeMaterialOdds(area, level, content, rarer = 0) {
   const weights = placeMaterialWeights(area, level, content);
   const total = weights.reduce((sum, one) => sum + one.weight, 0);
-  const chances = rarityUpChances(level, content);
+  const chances = rarerChances(level, rarer, content);
   /** @type {Record<string, number>} */
   const odds = {};
   for (const { monsterId, weight } of weights) {

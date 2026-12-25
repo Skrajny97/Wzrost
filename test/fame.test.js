@@ -30,7 +30,8 @@ describe('the Punkty Sławy: the rules', () => {
       elite: [5, null, null],
       champion: [15, null, null],
       wanted: [20, null, null],
-      sweep: [3, null, null],
+      // 3 up to 25.12.2026, when the sweeps went from 5 to 10 a day.
+      sweep: [2, null, null],
       work: [1, 15, null],
       // A quarter of the work's: a point an hour instead of each 15 minutes.
       avatar: [1, 60, null],
@@ -240,18 +241,20 @@ describe('the Punkty Sławy through the API', () => {
       assert.equal(await fameOf('Zielarka'), 4 + 2);
     });
 
-    test('a Portal\'s sweep: 3 each, "Wyczyść wszystkie" 3 for every sweep; a new stage nothing', async () => {
+    test('a Portal\'s sweep: 2 each, "Wyczyść wszystkie" and ×N 2 for every sweep; a new stage nothing', async () => {
       await player('wedrowiec', 'Wędrowiec', 30);
       await run("UPDATE characters SET portals = ? WHERE name = 'Wędrowiec'", JSON.stringify({ best: { gold: 4, wood: 3 } }));
       assert.equal((await as('wedrowiec', 'POST', '/api/portals/sweep', { portal: 'gold' })).status, 200);
-      assert.equal(await fameOf('Wędrowiec'), 3);
-      // Four sweeps of gold left and five of wood.
+      assert.equal(await fameOf('Wędrowiec'), 2);
+      // Nine sweeps of gold left, at once; then the ten of wood with all.
+      assert.equal((await as('wedrowiec', 'POST', '/api/portals/sweep', { portal: 'gold', all: true })).status, 200);
+      assert.equal(await fameOf('Wędrowiec'), 10 * 2);
       const swept = await as('wedrowiec', 'POST', '/api/portals/sweep-all');
       assert.equal(swept.status, 200, JSON.stringify(swept.data).slice(0, 300));
-      assert.equal(await fameOf('Wędrowiec'), 3 + 9 * 3);
+      assert.equal(await fameOf('Wędrowiec'), 20 * 2);
       // Fights for new stages bring none, won or lost.
       for (let fight = 0; fight < 3; fight++) assert.equal((await as('wedrowiec', 'POST', '/api/portals/enter', { portal: 'stone' })).status, 200);
-      assert.equal(await fameOf('Wędrowiec'), 30);
+      assert.equal(await fameOf('Wędrowiec'), 40);
     });
 
     test('the narrator\'s quests: 3, 15 and 40 as their rewards are taken, once', async () => {

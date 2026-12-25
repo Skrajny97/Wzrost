@@ -5,7 +5,7 @@
     { "id": "elite", "label": "Elita pokonana na wyprawie", "points": 5 },
     { "id": "champion", "label": "Czempion pokonany na wyprawie", "points": 15 },
     { "id": "wanted", "label": "Nagroda za list gończy u sołtysa", "points": 20 },
-    { "id": "sweep", "label": "Czyszczenie Portalu", "points": 3 },
+    { "id": "sweep", "label": "Czyszczenie Portalu", "points": 2 },
     { "id": "work", "label": "Praca w Profesjach, za każde {minutes} minut", "points": 1, "minutes": 15 },
     { "id": "avatar", "label": "Praca Awatara Systemu, za każde {minutes} minut", "points": 1, "minutes": 60 },
     { "id": "daily", "label": "Zadanie dzienne", "points": 3 },

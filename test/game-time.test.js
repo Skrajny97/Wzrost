@@ -547,7 +547,7 @@ describe('Time Points and the narrator', () => {
     // portals open at the third level since 1630 A (10.12.2026).
     assert.equal(lines[0].text[0], 'Trzeci poziom postaci… System otworzył przed Tobą Portale.');
     assert.equal(lines[2].text[0], 'W każdym Portalu przeniesiesz się do innej krainy, która da Ci odpowiednie surowce.');
-    assert.equal(lines.at(-1).text[0], 'Możesz czyścić również pokonany wcześniej stopień bez walki – pięć razy dziennie, zgarniając niezbędne zasoby.');
+    assert.equal(lines.at(-1).text[0], 'Możesz czyścić również pokonany wcześniej stopień bez walki – dziesięć razy dziennie, zgarniając niezbędne zasoby.');
     // The takes the author accepted on the listening page (740), and the
     // card's new words (1630 A) with the take accepted for them (1638).
     assert.ok(lines.every((line) => line.voice === `audio/narration/${line.id}.mp3`));
