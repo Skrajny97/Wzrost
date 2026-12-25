@@ -1,0 +1,23 @@
+{
+  "id": "epic4-cleric-deep",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Lord of the Deep, a priest-king of the deep sea, majestic and mighty: a tall powerful man about forty years old, his noble stern human face fully visible, bright and well drawn, light natural skin, glowing cyan eyes, long silver-blue hair and a silver-blue beard drifting as if under water, a tall crown of living branching coral, pink and ivory, heavy armour of overlapping mother-of-pearl shells shimmering in pearl white, pale pink and cyan, a big spiral sea shell as each shoulder guard, his cloak is one giant luminous jellyfish: a translucent glowing teal bell lies over his shoulders and back like a mantle and from its frilled edge many long glowing ribbons and tentacles of cyan light hang behind him down to the ground, a long teal robe with pearl edges, a belt of pearls, one hand holds upright at his side a tall staff of dark twisted driftwood with one great glowing white pearl held in a silver shell at its top, the other hand is open and calm, a palette of deep teal, glowing cyan, pearl white, silver and a little coral pink; no fish tail, no trident, no wings, not cute; stands calm and proud for the portrait, chest to the viewer in three-quarter view, both feet firmly on the ground, whole inside the image with empty space on every side, nothing cut off, tall heroic human proportions with a small head, the figure about four fifths of the image height, nothing floating around the figure, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/archangel-male.png",
+      "usage": "only the calm proud stance, the human body proportions, the height, the size of the head, the light human skin and the level of detail; not the wings, not the white and gold clothes"
+    },
+    {
+      "path": "src/client/art/portraits/cleric-male.png",
+      "usage": "only the drawing of the human face and the light skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08032248685095046
+  },
+  "images": 4
+}
