@@ -274,6 +274,10 @@
       "merchants": { "gold": [0, 400, 1000, 2000, 5000] }
     }
   },
+  "oak": {
+    "$comment": "Dąb Bractw w Osadzie (autor, 25.12.2026: „Drzewo ten dąb z Terenu Bractw można by jakoś w ładny sposób zaabsorbować do Osady może?”; DECISIONS.md, „Dąb Bractw w Osadzie”; src/engine/settlement-oak.js). acorn: przy tylu punktach reputacji u czterech Bractw razem dojrzewa jeden żołądź, a za żołądź wybiera się jeden przywilej (brotherhood-place.json, oak.leaves).",
+    "acorn": 200
+  },
   "orders": {
     "resident": "headman",
     "open": 3,
