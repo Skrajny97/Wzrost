@@ -15,7 +15,7 @@ import { characterView, loadPlayer, requirePlayer, settlementBoard } from './cha
 import { content } from './content.js';
 import { sourceFamePoints } from './fame.js';
 import { ApiError, json, readJson } from './http.js';
-import { leafOf, oakNotes, withOakNotes } from './oak.js';
+import { acornOf, leafOf, oakNotes, withOakNotes } from './oak.js';
 import { requireOpen, settlementOf, settlementView } from './settlement.js';
 import { hallRecord } from './trial-hall.js';
 import { weekFactorFor } from './weeks.js';
@@ -134,6 +134,8 @@ export function wantedView(row, stored, now) {
   const { meet: _a, won: _b, trophy: _c, loot: _d, ...texts } = rules.texts;
   return {
     texts,
+    // What a bounty's reputation is of the oak's acorn, in percent.
+    acorn: acornOf(rules.reputation),
     backdrop: rules.backdrop ?? null,
     posters: ofDay ? [apart, ...posters] : posters,
     earlier: ofDay ? null : apart,

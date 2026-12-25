@@ -32,6 +32,7 @@ import { fill, h, icon } from './dom.js';
 import { line, square } from './explore-compact.js';
 import { countOf, dateTimeFormat, formatDecimal, formatNumber, tradePace } from './format.js';
 import { t } from './i18n.js';
+import { tradeAcorn } from './oak.js';
 import { itemIcon } from './icons.js';
 import { detailsFold, powerBox, signedPower, simpleMode } from './power.js';
 import { cardWord, goodsColor, goodsFacts, goodsMeta, goodsSheet, itemEntry, left, numberField, setCards, stackArt } from './screens/market.js';
@@ -677,6 +678,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
           t('Postacie z jednego konta nie kupują od siebie.'),
         ].map((text) => h('li', { text })),
       ),
+      tradeAcorn(trade),
     );
   }
 
@@ -1241,6 +1243,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
       h('p', { class: 'sheet-text', text: t('Naraz wystawisz {count}.', { count: countOf(numbers.limit, 'ofertę', 'oferty', 'ofert') }) }),
       h('p', { class: 'sheet-text', text: t('Każdy kolejny stopień reputacji Kompanii Kupców daje miejsce na jeszcze jedną ofertę.') }),
       h('p', { class: 'sheet-text', text: `${t('Handel daje reputację Kompanii Kupców, dziś {today} z {daily} pkt.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}` }),
+      tradeAcorn(trade),
     );
   }
 

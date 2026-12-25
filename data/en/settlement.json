@@ -6,6 +6,9 @@
     "board": {
       "name": "Order Board"
     },
+    "oak": {
+      "name": "Brotherhood Oak"
+    },
     "enchanter": {
       "name": "Enchantress's Workshop"
     },
@@ -216,6 +219,14 @@
     },
     "friend": {
       "name": "Friend"
+    }
+  },
+  "oak": {
+    "instead": {
+      "sure-trophy": {
+        "name": "Big game",
+        "text": "You meet elites and champions a quarter more often."
+      }
     }
   },
   "residentRelation": {

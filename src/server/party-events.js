@@ -34,6 +34,7 @@ import { osadaOf } from './fresh-start.js';
 import { englishOn, eventDraftsOn } from './features.js';
 import { ApiError } from './http.js';
 import { accountLanguage, language, runInLanguage } from './i18n.js';
+import { acornLines } from './oak.js';
 import { addTo } from './professions.js';
 import { herbsOf, potionsOf } from './professions-view.js';
 import { trimReports } from './reports.js';
@@ -296,6 +297,7 @@ async function giveMember(db, eventRow, result, member, now) {
     partyEvent: { id: event.id, title: told.title },
     party: names,
   };
+  report.system = [...report.system, ...acornLines(share.reputation)];
   const summary = {
     partyEvent: { title: told.title },
     areaName: report.areaName,

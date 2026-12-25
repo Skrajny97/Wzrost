@@ -1,5 +1,6 @@
 // What the thirty privileges of the brotherhoods' oak (data/brotherhood-place.json, `oak.leaves`) are worth to a player, and what they come to
-// together with the glade's goods as the months go by. Run anew whenever the balance or a privilege changes:
+// together with the glade's goods as the months go by; and all thirty of the oak in the Osada (settlement-oak.js in the engine). Run anew
+// whenever the balance or a privilege changes:
 //   node tools/brotherhood-oak-worth.mjs [levels] [explorations of a class]      e.g. 50,120,300 20
 //
 // The gold and the goods of explorations come from the game's engine (tools/difficulty-sim.mjs, its realistic players), the orders and the
@@ -82,12 +83,13 @@ function orders(level) {
 const part = (rarity) => e.partPrice(content.partsByRarity[rarity].id, e.shopBuilding(content).maxLevel ?? 10, content);
 // The mean of what `weights` draw, by the gold each is worth.
 const drawn = (weights, worth) => sum(Object.entries(weights).map(([id, weight]) => weight * worth(id))) / sum(Object.values(weights));
-const { parts: PARTS, gems: GEMS } = content.brotherhoodPlace.oak;
-const power = Object.fromEntries(content.brotherhoodPlace.oak.leaves.map((leaf) => [leaf.id, leaf.power]));
+const { parts: PARTS, gems: GEMS } = content.oak;
+const OSADA = e.oakPrivileges(content);
+const power = Object.fromEntries([...content.oak.leaves, ...OSADA].map((leaf) => [leaf.id, leaf.power]));
 const somePart = drawn(PARTS, (id) => e.partPrice(id, e.shopBuilding(content).maxLevel ?? 10, content));
 
 // The gold a day of each privilege by its id; those left out bring no goods.
-function sizes({ level, long, short, marked, work, order }, p) {
+function sizes({ level, long, short, marked, hunted, work, order }, p) {
   const weapon = Object.values(content.basesById).find((base) => base.slot === 'weapon');
   const craft = e.craftParts(weapon, level, content) * 0.7 * part('rare');
   const upgrade = sum([1, 2, 3, 4, 5].map((step) => e.itemUpgradeCost({ level, rarity: 'epic' }, step, content).gold));
@@ -96,6 +98,7 @@ function sizes({ level, long, short, marked, work, order }, p) {
     'saved-loot': 0.05 * power['saved-loot'] * p.explore * long.hour,
     // Eight hours a day where the elite and the champion come twice as often, but no more than the mug that tells the same place costs.
     'elite-mark': Math.min(e.mugCost(level, content), 8 * Math.max(0, marked.hour - long.hour)),
+    'big-game': p.explore * Math.max(0, hunted.hour - long.hour),
     // All the gold of +1 to +5 instead of half of it (balance.upgrades.sellRefund).
     'gold-back': ((1 - content.balance.upgrades.sellRefund) * upgrade) / 4,
     'double-scrap': long.best,
@@ -141,13 +144,14 @@ function together(place, size) {
   return { best: taken((ready) => [...ready].sort((a, b) => chain(b) - chain(a))[0]), random: sum(Array.from({ length: 60 }, () => taken((ready) => rng.pick(ready)).all)) / 60 };
 }
 
-const measured = LEVELS.map((level) => ({ level, long: exploring(level, 480), short: exploring(level, 120), marked: exploring(level, 480, { rumor: content.settlement.tavern.rumor.factor }), work: professions(level), order: orders(level), poster: e.wantedGold(newestArea(level, content), content, level) }));
+const measured = LEVELS.map((level) => ({ level, long: exploring(level, 480), short: exploring(level, 120), marked: exploring(level, 480, { rumor: content.settlement.tavern.rumor.factor }), hunted: exploring(level, 480, { rareMore: power['big-game'] }), work: professions(level), order: orders(level), poster: e.wantedGold(newestArea(level, content), content, level) }));
 const { marks, log } = play(GLADE['dwie minuty dziennie'], 120, 740);
 for (const [name, p] of Object.entries(PLAYERS)) {
   const rows = measured.map((one) => ({ ...one, income: p.explore * one.long.hour + p.work * one.work.mix + p.posters * one.poster + p.orders * one.order.usual * 0.4, size: sizes(one, p) }));
   console.log(`\nGracz ${name}: ${rows.map((one) => `poziom ${one.level}: ${Math.round(one.income)} złota dziennie`).join(', ')}`);
-  for (const { id } of content.brotherhoodPlace.oak.leaves) if (rows[0].size[id] !== undefined) console.log(content.brotherhoodWords.leaves[id].name.padEnd(26), rows.map((one) => `${((100 * one.size[id]) / one.income).toFixed(1)}%`.padStart(8)).join(''));
-  for (const [month, day] of [[3, 90], [6, 180], [12, 365], [24, 730]]) console.log(`Po ${String(month).padStart(2)} mies.`, rows.map((one) => { const { best, random } = together(marks[day - 1], one.size); const goods = one.level === 120 ? ` i towar polany ${((100 * worthOf(log.slice(day - 30, day))) / one.income).toFixed(1)}%` : ''; return `poz. ${one.level}: ${best.count} przywilejów, najlepiej ${((100 * best.all) / one.income).toFixed(0)}%, losowo ${((100 * random) / one.income).toFixed(0)}%${goods}`; }).join(' | '));
+  for (const { id, name: privilege } of OSADA) if (rows[0].size[id] !== undefined) console.log(privilege.padEnd(26), rows.map((one) => `${((100 * one.size[id]) / one.income).toFixed(1)}%`.padStart(8)).join(''));
+  console.log(`${'Razem w Osadzie'.padEnd(26)} ${rows.map((one) => `${((100 * sum(OSADA.map(({ id }) => one.size[id] ?? 0))) / one.income).toFixed(0)}%`.padStart(8)).join('')}`);
+  for (const [month, day] of [[3, 90], [6, 180], [12, 365], [24, 730]]) console.log(`Na polanie po ${String(month).padStart(2)} mies.`, rows.map((one) => { const { best, random } = together(marks[day - 1], one.size); const goods = one.level === 120 ? ` i towar polany ${((100 * worthOf(log.slice(day - 30, day))) / one.income).toFixed(1)}%` : ''; return `poz. ${one.level}: ${best.count} przywilejów, najlepiej ${((100 * best.all) / one.income).toFixed(0)}%, losowo ${((100 * random) / one.income).toFixed(0)}%${goods}`; }).join(' | '));
 }
 
 // The goods by rarity the privileges add in a day to a typical active player's, against all that flows to them (tools/loot-flow.mjs): every

@@ -7,7 +7,7 @@
 // language has its own content, so what the engine keeps once for a
 // content (skill-demo.js, encyclopedia.js) is kept for each language apart.
 
-import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
+import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
 import { withDenWords, withGateWords, withMapWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { guildDenOn, guildGateOn, guildMapOn } from './features.js';
@@ -550,6 +550,13 @@ function conquestContent(rules) {
 // its name, the Łowisko's words and „Jak to działa?” (brotherhood-words.json).
 const gladeContent = ({ glade, huntingGround: { name, description } }, { rules }) => ({ name: glade.name, huntingGround: { name, description }, rules });
 
+// The privileges of the Osada's oak in words, by the boughs they hang on
+// (oakPrivileges in the engine): what they do is the server's own.
+const oakContent = (game) => {
+  const all = oakPrivileges(game);
+  return { boughs: [...new Set(all.map((one) => one.brotherhood))].map((id) => ({ id, leaves: all.filter((one) => one.brotherhood === id).map((one) => ({ id: one.id, name: one.name, text: one.text })) })) };
+};
+
 // A place of the Gildia's board as the page has it: its parts without the
 // Wojna where the guild wars are off and without Podbój where CONQUEST is
 // off (1434 A: the Namiot Wojenny's third part), its line naming what it
@@ -786,6 +793,10 @@ export function publicContent() {
     // The places of the Osada's board, for their shortcuts under the Osada
     // in the computer's menu (src/client/layout.js).
     settlementPlaces: (game.settlement?.places ?? []).filter(placeOn).map(({ id, name, soon }) => ({ id, name, ...(soon && { soon: true }) })),
+    // The oak of the Bractwa in the Osada (settlement-oak.js,
+    // src/client/oak.js): its privileges in words, by their boughs, in the
+    // order they hang; null where it is the glade's.
+    oak: game.settlement?.oak && !brotherhoodsOn() ? oakContent(game) : null,
     // The Teren Bractw's glade (#366; 1797, 2243) where BROTHERHOODS is on:
     // the Osada's tab becomes the Świat, a board of the Osada and of the
     // Teren Bractw (src/client/screens/brotherhoods.js). Null elsewhere,

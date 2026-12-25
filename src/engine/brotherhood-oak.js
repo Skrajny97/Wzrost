@@ -289,7 +289,7 @@ export function oakParts(count, seed, content) {
   /** @type {Record<string, number>} */
   const parts = {};
   for (let i = 0; i < count; i += 1) {
-    const [id] = rng.weighted(/** @type {[string, number][]} */ (Object.entries(rules(content).oak.parts)), ([, weight]) => weight);
+    const [id] = rng.weighted(/** @type {[string, number][]} */ (Object.entries(content.oak.parts)), ([, weight]) => weight);
     parts[id] = (parts[id] ?? 0) + 1;
   }
   return parts;
@@ -301,4 +301,4 @@ export function oakParts(count, seed, content) {
  * @param {Content} content
  * @returns {string}
  */
-export const oakGem = (seed, content) => createRng(`${seed}:oak-gem`).weighted(/** @type {[string, number][]} */ (Object.entries(rules(content).oak.gems)), ([, weight]) => weight)[0];
+export const oakGem = (seed, content) => createRng(`${seed}:oak-gem`).weighted(/** @type {[string, number][]} */ (Object.entries(content.oak.gems)), ([, weight]) => weight)[0];

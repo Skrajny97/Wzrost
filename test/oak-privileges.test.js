@@ -1,5 +1,5 @@
-// What the privileges of the brotherhoods' oak (3369) do in the rest of the game (src/server/oak.js), each only for whoever has taken it and only
-// with the Bractwa module. The names are synthetic.
+// What the privileges of the brotherhoods' oak (3369) do in the rest of the game (src/server/oak.js), each only for whoever has taken it: under
+// the oak in the Osada (settlement-oak.test.js), as the game has it, or on the glade. The names are synthetic.
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
@@ -9,11 +9,11 @@ import { useServer } from './helpers/server.js';
 
 const HOUR = 3600000;
 const sword = (level, rarityId) => e.generateItem({ baseId: 'broadsword', level, rarityId }, e.createRng('sword'), content);
-const power = Object.fromEntries(content.brotherhoodPlace.oak.leaves.map((leaf) => [leaf.id, leaf.power]));
+const power = Object.fromEntries([...content.oak.leaves, ...e.oakPrivileges(content)].map((leaf) => [leaf.id, leaf.power]));
 
 describe('the oak’s privileges in the engine', () => {
   test('every privilege has a number, and the random parts and gems are of the game', () => {
-    for (const { id, power: one } of content.brotherhoodPlace.oak.leaves) assert.ok(one > 0, id);
+    for (const [id, one] of Object.entries(power)) assert.ok(one > 0, id);
     const parts = e.oakParts(2000, 's', content);
     assert.equal(Object.values(parts).reduce((sum, count) => sum + count, 0), 2000);
     assert.ok(Object.keys(parts).every((id) => content.partsById[id]));
@@ -242,16 +242,19 @@ describe('the oak’s privileges in the engine', () => {
 });
 
 for (const on of [true, false]) {
-  describe(`the oak's privileges over the API, ${on ? 'with' : 'without'} the Bractwa module`, () => {
-    const { call, db, signUp } = useServer({ SETTLEMENT: 'on', FORTRESS: 'on', ...(on && { BROTHERHOODS: 'on' }) });
+  describe(`the oak's privileges over the API, ${on ? 'taken in the Osada' : 'and the same without them'}`, () => {
+    const { call, db, signUp } = useServer({ SETTLEMENT: 'on', FORTRESS: 'on', TEST_CLOCK: 'on' });
     let cookie;
     const row = async () => (await db()).prepare('SELECT * FROM characters').first();
     const set = async (sql, ...binds) => (await db()).prepare(`UPDATE characters SET ${sql}`).bind(...binds).run();
     const character = async () => (await call('GET', '/api/character', { cookie })).data.character;
     // What waits for the day's first time, or null.
     const daily = ({ oak }) => oak && { shortcut: oak.shortcut, bags: oak.bags, twice: oak.twice };
-    // The privileges taken, whatever the oak's acorns.
-    const take = async (...leaves) => (await db()).prepare('INSERT OR REPLACE INTO brotherhood_places (character_id, state) VALUES (?, ?)').bind((await row()).id, JSON.stringify({ leaves, feasts: {} })).run();
+    // The privileges taken, whatever the oak's acorns; none in the world without them.
+    const take = async (...leaves) => {
+      const stored = JSON.parse((await row()).settlement ?? '{}');
+      if (on) await set('settlement = ?', JSON.stringify({ ...stored, oak: { ...stored.oak, leaves } }));
+    };
     const skip = (minutes = 600) => (async () => (await db()).prepare('UPDATE activities SET started_at = started_at - ?, ends_at = ends_at - ?').bind(minutes * 60000, minutes * 60000).run())();
 
     beforeEach(async () => {
@@ -623,13 +626,14 @@ for (const on of [true, false]) {
       else assert.equal(mine.numbers.keep, undefined);
     });
 
-    test('Części z elit and Pewne trofeum reach the character with the report', async () => {
-      await take('elite-parts', 'sure-trophy');
+    test('Części z elit reach the character with the report, and Gruba zwierzyna brings the elites more often', async () => {
+      await take('elite-parts', 'big-game');
       let elites = 0;
       for (let i = 0; i < 12 && elites === 0; i += 1) {
         await set('hp = 99999, hp_at = 0');
         const before = JSON.parse((await row()).parts ?? '{}');
         assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 240, seekRare: true } })).status, 201);
+        assert.equal(JSON.parse((await (await db()).prepare('SELECT options FROM activities').first()).options).rareMore, on ? power['big-game'] : undefined);
         await skip();
         const { report } = (await call('POST', '/api/hunts/claim', { cookie })).data;
         if (report.result !== 'success') continue;
@@ -640,8 +644,80 @@ for (const on of [true, false]) {
         assert.equal(report.system.some((line) => line.startsWith('Części z elit: ')), on && elites > 0);
       }
       assert.ok(elites > 0, 'no elite met');
-      const wins = Object.keys(JSON.parse((await row()).discovered ?? '{}')).filter((key) => key.startsWith('wins:'));
-      assert.equal(wins.length > 0, on);
+      // With the standing of the Bractwo Łowców it adds up, and an exploration that avoids them has neither.
+      const stored = JSON.parse((await row()).settlement ?? '{}');
+      await set('hp = 99999, hp_at = 0, settlement = ?', JSON.stringify({ ...stored, reputation: { hunters: 1400 }, rewarded: { hunters: 4 } }));
+      const setOut = async (more) => {
+        assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 60, ...more } })).status, 201);
+        const { rareMore } = JSON.parse((await (await db()).prepare('SELECT options FROM activities').first()).options);
+        await call('POST', '/api/hunts/cancel', { cookie });
+        return rareMore;
+      };
+      const standing = content.settlement.brotherhoodPerks.rareOdds.byStanding.at(-1);
+      assert.ok(Math.abs((await setOut({})) - (standing + (on ? power['big-game'] : 0))) < 1e-9);
+      assert.equal(await setOut({ avoidRare: true }), undefined);
+    });
+
+    test('Ocalone łupy: a quarter of what a lost exploration brought stays', async () => {
+      await take('saved-loot');
+      const { classLevel, id: areaId } = content.areas.map((area) => ({ id: area.id, classLevel: e.areaUnlockLevel(area, content) })).filter((area) => area.classLevel <= 60).sort((a, b) => b.classLevel - a.classLevel)[0];
+      assert.ok(classLevel > 40);
+      // One lost with something brought: a faint in the first fight leaves nothing to keep.
+      let lost = null;
+      for (let i = 0; i < 20 && !lost; i += 1) {
+        await set(`hp = 60, hp_at = ${Date.now()}, points = '{}'`);
+        const out = await call('POST', '/api/hunts', { cookie, body: { areaId, minutes: 240 } });
+        assert.equal(out.status, 201, JSON.stringify(out.data).slice(0, 200));
+        await skip();
+        const before = await row();
+        const { report } = (await call('POST', '/api/hunts/claim', { cookie })).data;
+        const gold = (await row()).gold - before.gold;
+        if (report.result !== 'success' && (!on || gold > 0)) lost = { gold, kept: Boolean(report.summary.kept) };
+      }
+      assert.deepEqual([Boolean(lost), lost?.kept, lost?.gold > 0], [true, on, on]);
+    });
+
+    test('Drugi egzemplarz: an item of the Warsztat in two pieces', async () => {
+      await set("professions = ?, parts = ?, resources = ?, patterns = ?", JSON.stringify({ crafting: { level: 60, xp: 0 } }), JSON.stringify({ scraps: 200 }), JSON.stringify({ wood: 9999, stone: 9999, 'iron-ore': 9999 }), '["broadsword"]');
+      await take('second-copy');
+      assert.equal((await call('POST', '/api/professions/craft', { cookie, body: { baseId: 'broadsword', rarity: 'common', count: 1 } })).status, 201);
+      const lucky = Array.from({ length: 200 }, (_, index) => `t${index}`).find((seed) => e.withTwins([{ made: true, item: {} }], power['second-copy'], seed).twins.length === 1);
+      await (await db()).prepare('UPDATE activities SET seed = ?').bind(lucky).run();
+      await skip(6000);
+      const claimed = await call('POST', '/api/hunts/claim', { cookie });
+      assert.equal(claimed.status, 200, JSON.stringify(claimed.data).slice(0, 200));
+      const made = (await (await db()).prepare('SELECT (SELECT COUNT(*) FROM items WHERE slot IS NULL) + (SELECT COUNT(*) FROM storage_items) AS made').first()).made;
+      assert.equal(made % 2, 0, `made ${made}`);
+      assert.equal(made > 0 || !on, true);
+      if (!on) assert.ok(made <= 1);
+    });
+
+    test('Rzadki towar: the wandering trader has one more item', async () => {
+      await take('legendary-goods');
+      const day = e.wandererDay(Date.now(), content);
+      const goods = (await call('GET', '/api/market', { cookie, now: day.startsAt + 3600000 })).data.market.wanderer.goods;
+      assert.equal(goods.length, content.settlement.market.wanderer.items + (on ? 1 : 0));
+      if (on) assert.ok(['legendary', 'mythic'].includes(goods.at(-1).item?.rarity ?? goods.at(-1).rarity));
     });
   });
 }
+
+// On the glade (BROTHERHOODS) the privileges are those taken there, kept with it, and the creatures leave their trophies.
+describe("the privileges of the glade's own oak", () => {
+  const { call, db, signUp } = useServer({ SETTLEMENT: 'on', FORTRESS: 'on', BROTHERHOODS: 'on' });
+  test('Szóste polowanie and Pewne trofeum, taken there', async () => {
+    const { cookie } = await signUp('dab');
+    await call('POST', '/api/character', { cookie, body: { name: 'Dobrawa', classId: 'warrior', appearance: 'female' } });
+    const run = async (sql, ...binds) => (await db()).prepare(sql).bind(...binds).run();
+    const row = async () => (await db()).prepare('SELECT * FROM characters').first();
+    await run(`UPDATE characters SET level = 60, class_level = 60, tutorial = NULL, gold = 100000, hp = 99999, points = '{"strength":200,"vitality":200}'`);
+    const count = async () => (await call('GET', '/api/character', { cookie })).data.character.quickHunts.count;
+    assert.equal(await count(), 5);
+    await run('INSERT INTO brotherhood_places (character_id, state) VALUES (?, ?)', (await row()).id, JSON.stringify({ leaves: ['sixth-hunt', 'sure-trophy'], feasts: {} }));
+    assert.equal(await count(), 6);
+    assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 240 } })).status, 201);
+    await run('UPDATE activities SET started_at = started_at - 36000000, ends_at = ends_at - 36000000');
+    assert.equal((await call('POST', '/api/hunts/claim', { cookie })).data.report.result, 'success');
+    assert.ok(Object.keys(JSON.parse((await row()).discovered ?? '{}')).some((key) => key.startsWith('wins:')));
+  });
+});

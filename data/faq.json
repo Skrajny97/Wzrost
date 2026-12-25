@@ -129,6 +129,12 @@
       "hash": "#/co-nowego"
     },
     {
+      "id": "oak",
+      "label": "Przejdź do Dębu Bractw",
+      "hash": "#/osada/oak",
+      "switch": "oak"
+    },
+    {
       "id": "brotherhoods",
       "label": "Przejdź na Teren Bractw",
       "hash": "#/bractwa",
@@ -365,6 +371,14 @@
       "screen": "news",
       "question": "Gdzie napisać, co myślę o zmianach w grze?",
       "answer": "W „Co nowego?”: stuknij zwój w górnym pasku albo ikonę zwoju przy tytule Czatu. Większe zmiany ocenisz tam łapką w górę albo w dół, a gdy otworzysz zmianę, zostawisz też komentarz. Potrzebujesz 5. poziomu postaci.\nWynik zobaczysz po oddaniu głosu, a głos możesz zmienić. Gdy coś nie działa, użyj „Zgłoś błąd” w Ustawieniach."
+    },
+    {
+      "id": "oak",
+      "topic": "character",
+      "switch": "oak",
+      "screen": "oak",
+      "question": "Co daje Dąb Bractw?",
+      "answer": "Dąb stoi w Osadzie, która otwiera się od 20. poziomu postaci. Dojrzewają na nim żołędzie, a za każdy wybierasz jeden z 30 przywilejów. Działają w całej grze. Wybranego przywileju nie zamienisz na inny.\n- 200 punktów reputacji u czterech Bractw razem to jeden żołądź. Liczy się też reputacja, którą masz już teraz.\n- Reputację dają zlecenia z Tablicy, listy gończe i handel z mieszkańcami. Obok widzisz, ile procent żołędzia przyniosą.\n- W oknie dębu są też Twoje stopnie u Bractw. Stuknij Bractwo, żeby zobaczyć, co Ci daje, i odbierz nagrodę za nowy stopień."
     },
     {
       "id": "brotherhoods",

@@ -9,8 +9,9 @@
 // Where the deployment has no Osada yet, or the character is below its
 // level, the tab says so as the other locked modules do.
 
-import { cropSprite, dishSprite, fishSprite, goldArt, herbSprite, itemSprite, materialSprite, mineralSprite, placeArt, potionSprite, resourceArt, residentBust, scrollArt, settlementGround, settlementPlaceArt, settlementTorchArt } from '../art.js';
+import { cropSprite, dishSprite, fishSprite, herbSprite, itemSprite, materialSprite, mineralSprite, placeArt, potionSprite, resourceArt, residentBust, scrollArt, settlementGround, settlementPlaceArt, settlementTorchArt } from '../art.js';
 import { boardFireworks } from '../board-fireworks.js';
+import { oakLine, oakWaits, openOak, rewardPicture, tradeAcorn } from '../oak.js';
 import { andrzejkiCard, fortuneWaits } from '../andrzejki.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
@@ -38,24 +39,12 @@ import { chamberWaits, HERMIT_PAGES, HERMIT_TABS, hermitBoard, hermitPage } from
 import { residentGifts } from '../resident-gifts.js';
 import { bagSortRow, itemSummary, piecesText, sortedTiles, starWords } from './character.js';
 import { playSound } from '../sound.js';
-import { rewardGoodArt } from '../goods.js';
-import { SYSTEM_POINTS_ICON } from '../icons.js';
-import { sharp } from '../sharp.js';
 import { goodsFacts, goodsMeta, stackArt } from './market.js';
 import { MARKET, marketPage, mountMarket } from '../market-screens.js';
 import { buyPanel, goldPrice, shopTiles } from '../shop-tiles.js';
 // [Bractwa]
 import { GROUNDS, WORLD, worldOn } from './brotherhoods.js';
 // [/Bractwa]
-
-// Whether "Akceptacja Bractw" over the board is open, kept on the device.
-const STANDINGS_KEY = 'insight-standings-open';
-let standingsOpen = false;
-try {
-  standingsOpen = localStorage.getItem(STANDINGS_KEY) === '1';
-} catch {
-  // Folded at first without storage.
-}
 
 // A rarity's colour in the game (data/rarities.json), as items show it.
 const rarityColor = (id) => state.content.rarities.find((rarity) => rarity.id === id)?.color;
@@ -76,6 +65,7 @@ const buyAllText = (most, left, price) =>
 
 const SETTLEMENT = '#/osada';
 const HISTORY_KEY = 'osada'; // a place's screen lies one view below the board
+const OAK = 'oak'; // the one place that opens a window, not a screen (oak.js)
 // The Karczma's tabs, the first one opened by default; the address may
 // name another (#/osada/tavern/companions). Its third, the mercenaries,
 // went on 1.12.2026 (the new Drużyny).
@@ -109,15 +99,18 @@ const labyrinthHere = () => Boolean(unlockInfo('labyrinth')) && isUnlocked('laby
 const BOARD_WIDTH = 384;
 // Its shape, as styles.css draws it (.settlement-map, aspect-ratio 384 / 768).
 const MAP_SIZE = { width: BOARD_WIDTH, height: 768 };
-// On a computer: the room left beside the board for its title and the
-// Akceptacja Bractw, and the gap between (styles.css, .settlement-board-view).
+// On a computer: the room left beside the board for its title and the oak's
+// line, and the gap between (styles.css, .settlement-board-view).
 const SIDE_MIN = 220;
 const SIDE_GAP = 20;
 // How close to the board's edge a place's name may come (keepNamesOnBoard).
 const NAME_EDGE = 4;
 
 export function mountSettlement(container, { params = {} } = {}) {
-  const placeId = params.place ?? null;
+  // The oak's address, from the computer's menu or an answer of the FAQ, is
+  // the board with its window open.
+  let oakAsked = params.place === OAK;
+  const placeId = oakAsked ? null : (params.place ?? null);
   // The item brought from its card stays brought only at the Zaklinaczka's.
   if (placeId !== 'enchanter') delete state.enchantItem;
   let data = null;
@@ -512,12 +505,6 @@ export function mountSettlement(container, { params = {} } = {}) {
   function giftsCard() {
     const gifts = data.standingGifts;
     if (!gifts) return null;
-    const pictureOf = (good) => {
-      if (good.kind === 'systemPoints') return icon(SYSTEM_POINTS_ICON, { size: 24 });
-      const art = good.kind === 'gold' ? goldArt(28) : good.kind === 'material' ? materialIcon(good.key, 24) : rewardGoodArt({ ...good, id: good.key }, 24);
-      const image = art?.matches?.('img') ? art : art?.querySelector?.('img');
-      return image ? sharp(image) : art;
-    };
     const take = async () => {
       const answer = await call('POST', '/api/settlement/brotherhoods/gifts', {});
       const { title } = answer.gifts;
@@ -533,22 +520,17 @@ export function mountSettlement(container, { params = {} } = {}) {
       h(
         'ul',
         { class: 'standing-gifts-goods' },
-        gifts.goods.map((good) => h('li', { title: good.name, 'aria-label': `${good.name}: ${formatNumber(good.count)}` }, h('span', { 'aria-hidden': 'true' }, pictureOf(good)), h('b', { text: formatNumber(good.count) }))),
+        gifts.goods.map((good) => h('li', { title: good.name, 'aria-label': `${good.name}: ${formatNumber(good.count)}` }, h('span', { 'aria-hidden': 'true' }, rewardPicture(good)), h('b', { text: formatNumber(good.count) }))),
       ),
       gifts.title && h('p', { class: 'standing-gifts-honour' }, icon('crown', { size: 20 }), h('span', { text: t('Tytuł „{title}”', { title: gifts.title }) })),
       h('button', { type: 'button', class: 'button button--world', text: t('Odbierz'), onClick: (event) => withButton(event.currentTarget, take) }),
     );
   }
 
-  // "Akceptacja Bractw" over the board (the author: "Niech przy wejściu do
-  // Osady wyświetla się gdzieś łatwo dostepny (zwijalny) poziom akceptacji
-  // przez Bractwa"): folded, each brotherhood's standing in one line;
-  // unfolded, its bar to the next standing with the points, what the
-  // standing gives now and what the next adds. Open or folded as the player
-  // left it, on this device.
+  // Where the four Bractwa stand with the player: at the oak on the board,
+  // with the privileges its acorns buy (oak.js); on a computer a line beside
+  // the board says how the acorns are.
   function standingsPanel() {
-    const words = data.brotherhoodsPanel;
-    if (!words) return null;
     // [Bractwa]
     // With the Bractwa module the standings live on the Teren Bractw, each on
     // its Bractwo's card with its rewards (huts-guild.js), and one line leads
@@ -564,7 +546,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         h(
           'span',
           {},
-          h('span', { class: 'settlement-standings-title', text: words.title }),
+          h('span', { class: 'settlement-standings-title', text: data.brotherhoodsPanel.title }),
           h('span', { class: 'settlement-standings-line', text: data.brotherhoodsGifts ? t('Bractwa mają dla Ciebie podarunki.') : data.brotherhoods.map((one) => `${one.short ?? one.name}: ${one.standing.name}`).join(' · ') }),
           h('span', { class: 'settlement-standings-line', text: data.brotherhoods.some((one) => one.reward) ? t('Nagroda czeka na Terenie Bractw.') : said }),
         ),
@@ -572,82 +554,20 @@ export function mountSettlement(container, { params = {} } = {}) {
       );
     }
     // [/Bractwa]
-    const say = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
-    const perkList = (label, perks, muted) =>
-      perks.length > 0 &&
-      h('div', { class: `settlement-standing-perks${muted ? ' settlement-standing-perks--next' : ''}` }, h('p', { class: 'settlement-standing-label', text: label }), h('ul', {}, perks.map((perk) => h('li', { text: perk }))));
-    // The reward for the standings reached and not rewarded yet (593 A and
-    // B): what comes, and "Odbierz".
-    const goodsText = (goods) => goods.map((good) => `${good.name} ×${formatNumber(good.count)}`).join(', ');
-    const listOf = (names) => (names.length > 1 ? `${names.slice(0, -1).join(', ')}${t(' i ')}${names.at(-1)}` : names[0]);
-    const rewardBlock = (brotherhood) =>
-      brotherhood.reward &&
-      h(
-        'div',
-        { class: 'settlement-standing-reward' },
-        h('p', { class: 'settlement-standing-label', text: say(brotherhood.reward.standings.length > 1 ? words.rewards : words.reward, { standings: listOf(brotherhood.reward.standings) }) }),
-        h('ul', {}, brotherhood.reward.goods.map((good) => h('li', { text: `${good.name} ×${formatNumber(good.count)}` }))),
-        h('button', {
-          type: 'button',
-          class: 'button button--world',
-          text: words.claim,
-          onClick: (event) =>
-            withButton(event.currentTarget, async () => {
-              const answer = await call('POST', '/api/settlement/brotherhoods/reward', { brotherhood: brotherhood.id });
-              toast(say(words.claimed, { list: goodsText(answer.reward.goods) }));
-              apply(answer);
-            }),
-        }),
-      );
-    const row = (brotherhood) => {
-      const { name, points, standing, perks } = brotherhood;
-      const floor = standing.points;
-      const ceiling = standing.next?.points ?? floor;
-      const share = standing.next ? Math.max(0, Math.min(1, (points - floor) / (ceiling - floor))) : 1;
-      const bar = h('div', { class: 'meter-fill' });
-      bar.style.width = `${share * 100}%`;
-      const where = standing.next ? say(words.toNext, { toNext: formatNumber(standing.toNext), next: standing.next.name }) : words.top;
-      return h(
-        'li',
-        { class: 'settlement-standing' },
-        h('p', { class: 'settlement-standing-head' }, h('strong', { text: name }), h('span', { class: 'chip settlement-standing-chip', text: standing.name })),
-        h('div', { class: 'meter settlement-standing-meter' }, h('div', { class: 'meter-track', role: 'progressbar', 'aria-label': t('{name}: reputacja', { name }), 'aria-valuemin': floor, 'aria-valuemax': ceiling, 'aria-valuenow': points }, bar)),
-        h('p', { class: 'muted settlement-standing-points', text: `${say(words.points, { points: formatNumber(points) })} · ${where}` }),
-        rewardBlock(brotherhood),
-        perkList(words.now, perks.now, false),
-        standing.next && perkList(say(words.next, { next: standing.next.name }), perks.next, true),
-      );
-    };
-    const fold = h(
-      'details',
-      {
-        class: 'card settlement-standings',
-        // The narrator's line about the brotherhoods points here.
-        'data-guide': 'osada-standings',
-        open: standingsOpen,
-        onToggle: () => {
-          standingsOpen = fold.open;
-          try {
-            localStorage.setItem(STANDINGS_KEY, standingsOpen ? '1' : '0');
-          } catch {
-            // Kept while the page is open.
-          }
-          fitMap();
-        },
-      },
-      h(
-        'summary',
-        { class: 'settlement-standings-summary' },
-        h('span', { class: 'settlement-standings-title', text: words.title }),
-        h('span', { class: 'settlement-standings-line', text: data.brotherhoods.map((one) => `${one.short ?? one.name}: ${one.standing.name}`).join(' · ') }),
-        data.brotherhoods.some((one) => one.reward) &&
-          h('span', { class: 'settlement-standings-waiting' }, h('span', { class: 'settlement-fold-dot', 'aria-hidden': 'true' }), words.waiting),
-      ),
-      h('ul', { class: 'settlement-standings-list' }, data.brotherhoods.map(row)),
-      h('p', { class: 'muted settlement-standings-how', text: words.how }),
-    );
-    return fold;
+    return data.oak && oakLine(data, oakWindow);
   }
+
+  const oakWindow = () =>
+    openOak({
+      data: () => data,
+      apply,
+      reload: load,
+      orderArt,
+      go: (place) => {
+        closeSheet();
+        if (location.hash !== `${SETTLEMENT}/${place}`) pushView(`${SETTLEMENT}/${place}`, HISTORY_KEY);
+      },
+    });
 
   const brotherhoodsCard = () =>
     h(
@@ -1167,6 +1087,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         class: 'muted',
         text: `${t('Jagna sprzedaje zioła drożej, niż je skupuje, a na wyższych poziomach postaci jej ceny rosną.')} ${shop.discount > 0 ? t('Dzięki relacji z nią ceny są niższe o {discount}% i rosną z poziomem o {slower}% wolniej.', { discount: formatDecimal(shop.discount * 100), slower: formatDecimal(shop.slower * 100) }) : t('Z lepszą relacją ceny będą niższe i będą wolniej rosnąć z poziomem.')} ${t('Handel daje relację z nią i reputację Bractwa Zielarzy: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`,
       }),
+      tradeAcorn(trade),
       shopTiles('herbalist', shop.goods, {
         key: (good) => good.key,
         art: (good) => stackArt(good, 32),
@@ -1261,6 +1182,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         class: 'muted',
         text: `${best ? t('Jagna płaci o {percent}% więcej niż złomiarz.', { percent: Math.round(premium * 100) }) : t('Jagna płaci o {percent}% więcej niż złomiarz, a z lepszą relacją jeszcze więcej.', { percent: Math.round(premium * 100) })} ${t('Handel daje relację z nią i reputację Bractwa Zielarzy: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`,
       }),
+      tradeAcorn(trade),
       goods.length === 0
         ? h('p', { class: 'muted', text: t('W plecaku nie ma ziół ani mikstur.') })
         : h(
@@ -1546,6 +1468,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         // The simplified mode keeps only the prices' line (#299).
         text: `${discount > 0 ? t('Reputacja Bractwa Kowali obniża ceny kowala w złocie o {discount}%.', { discount: formatDecimal(discount * 100) }) : t('Z lepszą reputacją Bractwa Kowali ceny kowala w złocie będą niższe.')}${simpleMode() ? '' : ` ${t('Handel daje relację z kowalem i reputację Bractwa Kowali: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`}`,
       }),
+      !simpleMode() && tradeAcorn(trade),
     );
   }
 
@@ -2000,8 +1923,8 @@ export function mountSettlement(container, { params = {} } = {}) {
 
   // A place on the board: its picture at its own size on the ground, its
   // name, and a dot on the Tablica when an order waits, on the Targowisko
-  // when a parcel does, and on the Zaklinaczka's workshop when tonight's
-  // Andrzejki fortune does
+  // when a parcel does, on the oak when an acorn or a reward does, and on the
+  // Zaklinaczka's workshop when tonight's Andrzejki fortune does
   // (andrzejki.js, 24.11.2026).
   function placeLink(place) {
     const hash = `${SETTLEMENT}/${place.id}`;
@@ -2012,17 +1935,22 @@ export function mountSettlement(container, { params = {} } = {}) {
       'a',
       {
         // `flip`: the building's picture mirrored, its front to the main road.
-        class: `settlement-place${place.soon ? ' settlement-place--soon' : ''}${place.flip ? ' settlement-place--flip' : ''}`,
+        class: `settlement-place${place.soon ? ' settlement-place--soon' : ''}${place.flip ? ' settlement-place--flip' : ''}${place.id === OAK ? ' settlement-place--oak' : ''}`,
         href: hash,
         style: { left: `${place.x}%`, top: `${place.y}%` },
         'aria-label': place.soon ? t('{name}, wkrótce', { name: place.name }) : place.name,
         // Where the narrator's Osada chapter points (narrator.js).
         'data-guide': `osada-${place.id}`,
-        onClick: (event) => openView(event, hash, HISTORY_KEY),
+        onClick: (event) => {
+          if (place.id !== OAK) return openView(event, hash, HISTORY_KEY);
+          event.preventDefault();
+          return oakWindow();
+        },
       },
       art ? h('span', { class: 'settlement-place-art-box' }, art) : h('span', { class: 'settlement-place-empty' }),
       h('span', { class: 'settlement-place-label', text: place.name }),
       ((place.id === 'board' && deliverable()) ||
+        (place.id === OAK && oakWaits(data)) ||
         (place.id === 'market' && data.market?.waiting > 0) ||
         (place.id === 'enchanter' && !place.soon && fortuneWaits()) ||
         (place.id === 'hermitage' && !place.soon && chamberWaits(data.hermit))) &&
@@ -2048,12 +1976,12 @@ export function mountSettlement(container, { params = {} } = {}) {
         'div',
         { class: 'settlement-board-view' },
         // [Bractwa]
-        // On a computer the title and the Akceptacja Bractw stand beside the
-        // board (styles.css), on a phone above it. With the Bractwa module
+        // On a computer the title and the oak's line stand beside the board
+        // (styles.css), on a phone the title above it. With the Bractwa module
         // (#366) the Osada lies under the Świat.
         // [Bractwa: else]
-        // // On a computer the title and the Akceptacja Bractw stand beside the
-        // // board (styles.css), on a phone above it.
+        // // On a computer the title and the oak's line stand beside the board
+        // // (styles.css), on a phone the title above it.
         // [/Bractwa]
         h(
           'div',
@@ -2084,7 +2012,7 @@ export function mountSettlement(container, { params = {} } = {}) {
   // On a computer the board fits the screen's height, shrunk evenly, as the
   // camp's does (screens/camp.js; a player: "wyświetlanie osady jakbyś mógł
   // zrobić bez scrollowania na pc, obóz już pokazuje ładnie"): with the title
-  // and the Akceptacja Bractw beside it, as wide as its shape allows in the
+  // and the oak's line beside it, as wide as its shape allows in the
   // room from its top down to the screen's bottom, past its own margin and
   // the page's, and leaving them SIDE_MIN beside it. styles.css keeps it
   // between the narrowest phone's board and its usual width.
@@ -2106,17 +2034,23 @@ export function mountSettlement(container, { params = {} } = {}) {
   // A place's name stays on the board: a long one near its edge (an English
   // name, the narrowest phones) moves inwards instead of sticking out past
   // it, as "Enchantress's Workshop" did at 360 px, and its place comes above
-  // the buildings next to it, so none covers the moved name.
+  // the buildings next to it, so none covers the moved name. The oak's name,
+  // between two others at the top, gives way to them on a narrow board.
   function keepNamesOnBoard(map) {
     const board = map.getBoundingClientRect();
     if (!board.width) return;
-    for (const name of map.querySelectorAll('.settlement-place-label')) {
+    const names = [...map.querySelectorAll('.settlement-place-label')];
+    for (const name of names) {
       name.style.removeProperty('--name-shift');
       const box = name.getBoundingClientRect();
       const shift = Math.max(0, board.left + NAME_EDGE - box.left) - Math.max(0, box.right - (board.right - NAME_EDGE));
       if (shift) name.style.setProperty('--name-shift', `${Math.round(shift)}px`);
       name.parentElement?.classList.toggle('settlement-place--name-moved', Boolean(shift));
     }
+    const oak = map.querySelector('.settlement-place--oak > .settlement-place-label');
+    const own = oak?.getBoundingClientRect();
+    const beside = own && names.filter((name) => name !== oak).map((name) => name.getBoundingClientRect()).find((box) => box.top < own.bottom && box.bottom > own.top && box.left < own.right + NAME_EDGE && box.right > own.left - NAME_EDGE);
+    if (beside) oak.style.setProperty('--name-shift', `${Math.round(beside.left > own.left ? beside.left - NAME_EDGE - own.right : beside.right + NAME_EDGE - own.left)}px`);
   }
   window.addEventListener('resize', fitMap);
   const stopLayout = onLayoutChange(fitMap);
@@ -2245,6 +2179,11 @@ export function mountSettlement(container, { params = {} } = {}) {
     if (place && sub && !deeper) return location.replace(`${SETTLEMENT}/${place.id}${tab ? `/${tab}` : ''}`);
     if (place) placeView(place);
     else boardView();
+    if (oakAsked) {
+      oakAsked = false;
+      history.replaceState(history.state, '', SETTLEMENT);
+      if (data.oak) oakWindow();
+    }
     // An empty slot fills when its time comes, and a wounded companion is
     // ready again when the character has rested to full HP (their dots).
     const wounds = (data.companions?.hired ?? []).map((companion) => companion.healsAt).filter((at) => at > serverNow());
@@ -2265,7 +2204,14 @@ export function mountSettlement(container, { params = {} } = {}) {
     // asks the server again and a card match being laid stays. Any other
     // address mounts it anew.
     follow(next) {
-      if (gone || !data || next.place !== placeId) return false;
+      if (gone || !data) return false;
+      // The oak's address on the board opens its window there.
+      if (placeId === null && next.place === OAK) {
+        oakAsked = true;
+        render();
+        return true;
+      }
+      if (next.place !== placeId) return false;
       if (placeId === 'casino' && casino) casinoAt = { tab: next.tab ?? null, sub: next.sub ?? null };
       // The Targowisko's, but not to or from its resident's card table.
       else if (placeId === 'market' && market && ![marketAt.tab, next.tab].includes(RESIDENT_CARDS)) marketAt = { tab: next.tab ?? null, sub: next.sub ?? null };

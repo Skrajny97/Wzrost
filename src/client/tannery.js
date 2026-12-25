@@ -16,6 +16,7 @@ import { haveText, inChest, withChest } from './chest-goods.js';
 import { h, icon } from './dom.js';
 import { formatDecimal, formatNumber, saleGold, tradePace } from './format.js';
 import { t } from './i18n.js';
+import { tradeAcorn } from './oak.js';
 import { call, state } from './state.js';
 import { closeSheet, openSheet, toast, withButton } from './ui.js';
 import { piecesPicker } from './craft-table.js';
@@ -84,6 +85,7 @@ function shop(view, apply) {
       class: 'muted',
       text: `${t('Im lepsza relacja ze Wszeborem, tym rzadsze materiały Ci sprzeda. Sprzedaje drożej, niż skupuje, a na wyższych poziomach postaci jego ceny rosną.')} ${offer.discount > 0 ? t('Dzięki relacji z nim ceny są niższe o {discount}% i rosną z poziomem o {slower}% wolniej.', { discount: formatDecimal(offer.discount * 100), slower: formatDecimal(offer.slower * 100) }) : t('Z lepszą relacją ceny będą niższe i będą wolniej rosnąć z poziomem.')} ${tradeLine(trade)}`,
     }),
+    tradeAcorn(trade),
     h('p', { class: 'muted', text: t('Kupione materiały pasują do zleceń z Tablicy zleceń.') }),
     legendary.goods.length > 0 &&
       h('p', {
@@ -177,6 +179,7 @@ function sale(view, apply) {
       class: 'muted',
       text: `${best ? t('Wszebor płaci o {percent}% więcej niż złomiarz.', { percent: Math.round(premium * 100) }) : t('Wszebor płaci o {percent}% więcej niż złomiarz, a z lepszą relacją jeszcze więcej.', { percent: Math.round(premium * 100) })} ${tradeLine(trade)}`,
     }),
+    tradeAcorn(trade),
     goods.length === 0 ? h('p', { class: 'muted', text: t('Nie masz materiałów na sprzedaż.') }) : h('ul', { class: 'settlement-goods' }, goods.map(row)),
   );
 }
@@ -241,6 +244,7 @@ function stitching(view, open) {
       class: 'muted',
       text: `${t('Wszebor przeszywa materiały na wyższą rzadkość, o stopień naraz, ile razy chcesz, aż do boskiej. Płacisz samym złotem, a każdy kolejny stopień kosztuje dwa razy tyle co poprzedni.')} ${tradeLine(view.trade)}`,
     }),
+    tradeAcorn(view.trade),
     goods.length === 0 ? h('p', { class: 'muted', text: t('Nie masz materiałów do przeszycia.') }) : h('ul', { class: 'settlement-goods' }, goods.map(row)),
   );
 }
