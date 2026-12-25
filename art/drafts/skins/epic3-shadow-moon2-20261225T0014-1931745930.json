@@ -1,0 +1,23 @@
+{
+  "id": "epic3-shadow-moon2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Blood Moon, a human assassin prince, this design, stance, size and layout drawn as one clean finished picture: a tall lean athletic man about thirty years old, his sharp handsome human face fully visible, bright and well drawn, light natural skin, clean-shaven, eyes glowing crimson, long snow-white hair falling over his shoulders, behind his back stands one great blood-red crescent moon of glowing crystal, fixed to his armour, with its two sharp horns pointing up on both sides of him, a long close-fitting assassin's coat of black leather split at the front with a glowing crimson lining, its long skirts reach to his boots, black steel breastplate with glowing red engraved lines, slender black shoulder blades curved like crescents with glowing red edges, a wide crimson sash with a hanging end round the waist, a huge torn crimson cloak spreads behind him down to the ground and its ragged ends glow like embers, black gauntlets and tall black boots, both hands lowered at his sides hold two long curved blades of blazing red light pointing down, a palette of black leather, black steel, blood red, crimson light and snow white; no hood, no mask, no headband, no purple, no bones; stands calm and proud for the portrait, chest to the viewer in three-quarter view, both feet firmly on the ground, whole inside the image with empty space on every side, nothing cut off, tall heroic human proportions with a small head, the figure about four fifths of the image height, nothing floating around the figure, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-3/moon-pattern.png",
+      "usage": "this design, stance, size, layout, silhouette, crescent, long coat, torn cloak and blades, drawn as one clean finished picture"
+    },
+    {
+      "path": "src/client/art/portraits/shadow-male.png",
+      "usage": "only the drawing of the human face and the light skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08023102762964036
+  },
+  "images": 4
+}
