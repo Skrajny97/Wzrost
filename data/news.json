@@ -3608,6 +3608,11 @@
       "id": "0.8.83",
       "title": "Wersja 0.8.83",
       "body": "- Skrzynia Gildii ma teraz te same kieszenie co Plecak: przedmioty, materiały, części i zwoje, zioła, mikstury, minerały i Spiżarnię.\n- 50 miejsc liczy się tylko dla przedmiotów. Cała reszta nie zajmuje miejsca.\n- Wszystko zostawisz dla całej gildii albo dla jednej osoby, tak jak dotąd przedmioty.\n- Portale: przycisk „Wyczyść wszystkie” pokazuje, ile czyszczeń zostało Ci z dzisiejszych, np. „30 z 60”."
+    },
+    {
+      "id": "0.8.84",
+      "title": "Wersja 0.8.84",
+      "body": "- Tablica zleceń wygląda teraz jak prawdziwa tablica. Od razu widać, kto prosi, o co, ile już masz i co dostaniesz.\n- Zlecenie dnia: raz dziennie oddajesz coś, czego masz dużo, i dostajesz tyle złota, ile daje 8 godzin eksploracji.\n- Zlecenie tygodnia od poniedziałku prosi o trzy różne rzeczy i daje złoto z 40 godzin eksploracji.\n- Zwykłe zlecenia dają dużo więcej złota niż dotąd. Co trzecie prosi o dwie rzeczy i daje trzy razy więcej.\n- W Osadzie rośnie Dąb Bractw. Reputacja u Bractw sprawia, że dojrzewają na nim żołędzie, a każdy zamienisz na jeden z 30 przywilejów. Reputacja, którą już masz, też się liczy.\n- „Akceptacja Bractw” jest teraz w oknie Dębu, razem z nagrodami za stopnie."
     }
   ]
 }
