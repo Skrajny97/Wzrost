@@ -1,0 +1,14 @@
+{
+  "id": "epic8-porc-armour",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, armour of smooth glossy white porcelain on the chest, the shoulders, the arms and the hips of a hero: a few big smooth rounded plates, pure white with soft cool grey shading and sharp white glints, broken once and mended with gold: from his heart three wide jagged branching cracks full of bright shining golden light run over the chest to both shoulders, and one long jagged golden crack runs down each arm; a golden edge on every plate; no lattice, no squares, no small pattern, no many thin lines, no cross, no steel, no blue; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-porc8-armour.png",
+  "mask": "art/inputs/skins/epic-porc8-armour-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08025629144244724
+  },
+  "images": 1
+}

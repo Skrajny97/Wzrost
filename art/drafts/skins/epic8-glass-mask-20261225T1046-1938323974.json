@@ -1,0 +1,14 @@
+{
+  "id": "epic8-glass-mask",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the face of a man turned a little to the left: his forehead, eyes and nose are covered by a half-mask of leaded glass, a few smooth panes of glowing ruby red and amber glass with sharp white glints in thin black lead lines, lit from behind, two slanted eyes of the same size and height that glow bright white golden; below the mask his human mouth with natural closed lips and his strong clean-shaven chin are bare, light natural skin with soft shading, lit from the left; a dark lead collar under the chin; no cross, no dark skin, no beard; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-glass8.png",
+  "mask": "art/inputs/skins/epic-glass8-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08022821826404995
+  },
+  "images": 1
+}

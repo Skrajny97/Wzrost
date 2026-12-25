@@ -1,0 +1,14 @@
+{
+  "id": "epic8-wyraj-mask",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the face of a man turned a little to the left: his forehead, eyes and nose are covered by a smooth polished golden falcon half-mask, clean and symmetrical, with strong golden brow ridges, two slanted narrow eye openings of the same size and height, both clearly seen and glowing bright turquoise white, and one sharp curved falcon beak that points down over his nose; below the mask his human mouth with natural closed lips and his strong clean-shaven chin are bare, light natural skin with soft shading, lit from the left; no open beak, no bird mouth, no teeth, no second beak; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-wyraj8.png",
+  "mask": "art/inputs/skins/epic-wyraj8-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08022957049475776
+  },
+  "images": 1
+}

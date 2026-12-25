@@ -1,0 +1,14 @@
+{
+  "id": "epic8-porc-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the face of a man turned a little to the left: his forehead, eyes and nose are covered by a smooth glossy white porcelain half-mask, clean and symmetrical, with two slanted eyes of the same size and height that glow bright gold and two thin jagged bright golden cracks; below the mask his human mouth with natural closed lips and his strong clean-shaven chin are bare, light natural skin with soft shading, lit from the left; a white porcelain collar under the chin; bright golden light above his forehead; no dark skin, no beard, no full mask; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-porc8-head.png",
+  "mask": "art/inputs/skins/epic-porc8-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08029380080435011
+  },
+  "images": 1
+}
