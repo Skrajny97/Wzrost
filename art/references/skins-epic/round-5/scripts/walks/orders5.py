@@ -1,0 +1,18 @@
+# orders5.py: Łowca Smoków (smoczy-B2): the start frame of his walk after the accepted Wojownik's, and his rider on the rider mannequin
+import json
+from orders import WALK,RIDE,START
+P='art/references/skins-epic/round-4/smoczy-B2-gra.png'
+MAN="about forty years old, a stern human face with light natural skin, short black hair combed back, a short trimmed dark beard and one clear burning orange eye under a dark brow"
+SKULL="the pale bone skull of a small dragon worn as a shoulder guard, seen from the side, the snout pointing right and down, two short dark horns pointing back, one glowing orange eye"
+WINGS="the two great wings of a slain dragon, folded shut and hanging straight down behind his back like a long heavy cloak{to}, dark blood-red leather with a few straight dark bones running down and small pale claws at the lower ends, not spread, not raised, close behind the body in one simple shape"
+ARMOUR="heavy close-fitting armour of dark red dragon scales over black leather, thin lines of orange ember glowing between the scales on the chest and on the thigh, a belt hung with pale dragon teeth, black gloves, dark red scaled boots"
+NO='no bow, no arrow, no quiver'
+walk=f"the walking figure from the first picture, the same pose, the same size and the same place, the same shoulders and legs, but a different man: the dragon hunter from the second picture, {MAN}; on the near shoulder instead of the mountain {SKULL}; instead of the water cape {WINGS.format(to=' from the shoulders to the calves')}; {ARMOUR}"+WALK.format(no=NO).replace(' in the pose of the grey mannequin, the same size and place as the mannequin','')
+ride=f"a dragon hunter, a strong broad-shouldered man {MAN}; on the near shoulder {SKULL}; {WINGS.format(to=' from the shoulders')}; {ARMOUR}"+RIDE.format(no=NO).replace('the cape ends','the folded wings end')
+O={'skin-epic-archer-male':{'entry':walk,'references':[{'path':START+'skin-epic-warrior-male.png','usage':"the pose, the size, the place and the proportions of the figure, seen exactly from the side in profile, facing right, upright mid-step: copy them exactly; not his face, clothes and colours"},
+     {'path':P,'usage':"the man's look in detail: the face with the burning eyes, the black hair and the trimmed beard, the dragon skull on the shoulder, the dark red dragon wings with pale claws, the red scale armour with embers, the belt of teeth, the boots and the colours; the hands empty, the wings folded"}],'style':START+'skin-epic-warrior-male.png'},
+   'rider6-skin-epic-archer-male':{'entry':{'prompt':ride,'width':72,'height':108},'references':[{'path':P,'usage':"the character's look: this same person, the face with the burning eyes, the black hair and the trimmed beard, the dragon skull on the shoulder, the dark red dragon wings, the red scale armour with embers, the belt of teeth, the boots and the colours, drawn the same way; not the standing pose and nothing that is held in the hands; the wings folded"},
+     {'path':'art/references/riders/mannequin-rider.png','usage':json.load(open('/tmp/claude-0/s/948221237035/scratchpad/skins/walk/first.json'))['rider6-skin-epic-warrior-male']['references'][1]['usage']}],'style':None}}
+for k,o in O.items(): n=len(o['entry'] if isinstance(o['entry'],str) else o['entry']['prompt']); print(k,n); assert n<=1990
+json.dump(O,open('hunter.json','w'),ensure_ascii=False)
+open('hunter.txt','w').write("Art order: the epic skins, the hunter's walk start frame and rider [skip ci]\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01EFZUMqpHps3KDRogHBzjf3\n")

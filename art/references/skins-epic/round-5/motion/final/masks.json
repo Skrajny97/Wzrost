@@ -1,0 +1,1198 @@
+{
+ "legend": {
+  "water": {
+   "mask": "#0060ff",
+   "what": "the waterfall cape, flows down"
+  },
+  "foam": {
+   "mask": "#00e8ff",
+   "what": "its white edge and hem"
+  },
+  "snow": {
+   "mask": "#ffffff",
+   "what": "snow on the mountain peaks and shoulder guards"
+  },
+  "eyes": {
+   "mask": "#ff00c8",
+   "what": "the irises and their light"
+  },
+  "crown": {
+   "mask": "#ffd800",
+   "what": "the crown of lightning"
+  },
+  "lightning": {
+   "mask": "#ff7800",
+   "what": "lightning in the cloud cloak and on the chest"
+  },
+  "vein": {
+   "mask": "#ff3c3c",
+   "what": "the golden vein on the face and neck"
+  },
+  "staff": {
+   "mask": "#a0ff00",
+   "what": "the ball of light on the staff and its sparks"
+  },
+  "bolt": {
+   "mask": "#00c850",
+   "what": "the bolt on the open palm"
+  },
+  "cloud": {
+   "mask": "#8c5ae6",
+   "what": "the storm cloud of the mantle and the cloak"
+  },
+  "skull": {
+   "mask": "#fffaaa",
+   "what": "the golden skull on the moth wing"
+  },
+  "ring": {
+   "mask": "#d29628",
+   "what": "the golden ring round it"
+  },
+  "blades": {
+   "mask": "#ffaa00",
+   "what": "the daggers of light"
+  },
+  "embers": {
+   "mask": "#c80000",
+   "what": "the ember on the edges and in the seams of the scales"
+  },
+  "skullEye": {
+   "mask": "#78ffdc",
+   "what": "the glowing eye of the dragon's skull on the shoulder"
+  },
+  "flame": {
+   "mask": "#ffdc64",
+   "what": "the burning arrow, point and feathers (portrait only)"
+  }
+ },
+ "pictures": {
+  "duch-gor-male-walk.png": {
+   "mask": "duch-gor-male-walk-mask.png",
+   "size": [
+    1024,
+    128
+   ],
+   "parts": {
+    "eyes": {
+     "pixels": 16,
+     "colours": [
+      "#6fd0f8",
+      "#1c4a7a"
+     ]
+    },
+    "snow": {
+     "pixels": 1000,
+     "colours": [
+      "#f2fbfc",
+      "#9eb3bc",
+      "#d4ddde",
+      "#afd1dc",
+      "#b5e1ee",
+      "#e0f1f5",
+      "#bfcacd",
+      "#adc6d0",
+      "#9d9f9a",
+      "#cef7fd",
+      "#b4b8b5"
+     ]
+    },
+    "water": {
+     "pixels": 4972,
+     "colours": [
+      "#265274",
+      "#8acee6",
+      "#7db8cd",
+      "#5aa0bf",
+      "#34698c",
+      "#b5e1ee",
+      "#5597b6",
+      "#5b90a9",
+      "#407c9d",
+      "#cef7fd"
+     ]
+    },
+    "foam": {
+     "pixels": 427,
+     "colours": [
+      "#e0f1f5",
+      "#afd1dc",
+      "#adc6d0",
+      "#f2fbfc",
+      "#9eb3bc",
+      "#bfcacd"
+     ]
+    }
+   }
+  },
+  "duch-gor-male-rider.png": {
+   "mask": "duch-gor-male-rider-mask.png",
+   "size": [
+    96,
+    104
+   ],
+   "parts": {
+    "eyes": {
+     "pixels": 1,
+     "colours": [
+      "#4fbdf0"
+     ]
+    },
+    "snow": {
+     "pixels": 108,
+     "colours": [
+      "#f2fbfc",
+      "#d4ddde",
+      "#afd1dc",
+      "#9d9f9a",
+      "#b4b8b5"
+     ]
+    },
+    "water": {
+     "pixels": 291,
+     "colours": [
+      "#8acee6",
+      "#b5e1ee",
+      "#407c9d",
+      "#5aa0bf",
+      "#34698c",
+      "#7db8cd",
+      "#5597b6"
+     ]
+    },
+    "foam": {
+     "pixels": 46,
+     "colours": [
+      "#f2fbfc"
+     ]
+    }
+   }
+  },
+  "duch-gor-male.png": {
+   "mask": "duch-gor-male-mask.png",
+   "size": [
+    96,
+    128
+   ],
+   "parts": {
+    "eyes": {
+     "pixels": 4,
+     "colours": [
+      "#a8f0ff",
+      "#2f7fd0"
+     ]
+    },
+    "snow": {
+     "pixels": 129,
+     "colours": [
+      "#f2fbfc",
+      "#9dbfcb",
+      "#e3fafd",
+      "#d4ddde",
+      "#bfcacd",
+      "#cef7fd",
+      "#a8b3b6",
+      "#b6edfb",
+      "#a9e5f7"
+     ]
+    },
+    "water": {
+     "pixels": 1276,
+     "colours": [
+      "#4c94bb",
+      "#20507c",
+      "#7cc8e4",
+      "#296997",
+      "#2a608d",
+      "#114369",
+      "#62afd3",
+      "#b6edfb",
+      "#4483aa",
+      "#6cb9d9",
+      "#cef7fd",
+      "#a9e5f7",
+      "#9dbfcb"
+     ]
+    },
+    "foam": {
+     "pixels": 38,
+     "colours": [
+      "#e3fafd",
+      "#f2fbfc",
+      "#d4ddde"
+     ]
+    }
+   }
+  },
+  "duch-gor-female.png": {
+   "mask": "duch-gor-female-mask.png",
+   "size": [
+    96,
+    128
+   ],
+   "parts": {
+    "eyes": {
+     "pixels": 5,
+     "colours": [
+      "#8fe4ff",
+      "#2f7fd0",
+      "#d8f6ff"
+     ]
+    },
+    "snow": {
+     "pixels": 168,
+     "colours": [
+      "#f2fbfc",
+      "#9dbfcb",
+      "#ddeaee",
+      "#c8dadf",
+      "#b3c6ca",
+      "#a8b3b6",
+      "#cef7fd",
+      "#e3fafd"
+     ]
+    },
+    "water": {
+     "pixels": 1331,
+     "colours": [
+      "#114369",
+      "#4e8daf",
+      "#75bfd8",
+      "#92d3e6",
+      "#32658b",
+      "#4483aa",
+      "#29567b",
+      "#5da3c3",
+      "#a9e5f7",
+      "#cef7fd",
+      "#9dbfcb"
+     ]
+    },
+    "foam": {
+     "pixels": 151,
+     "colours": [
+      "#e3fafd",
+      "#f2fbfc",
+      "#c8dadf",
+      "#a8b3b6"
+     ]
+    }
+   }
+  },
+  "gniew-niebios-male-walk.png": {
+   "mask": "gniew-niebios-male-walk-mask.png",
+   "size": [
+    1024,
+    128
+   ],
+   "parts": {
+    "crown": {
+     "pixels": 1576,
+     "colours": [
+      "#f9dc62",
+      "#fdfce6",
+      "#fefcd1",
+      "#fff3b0",
+      "#ffe98e",
+      "#8a6a34",
+      "#dddac6",
+      "#f0c040",
+      "#dca936",
+      "#a87a2a",
+      "#ffffff",
+      "#ffe48e",
+      "#c89a34"
+     ]
+    },
+    "eyes": {
+     "pixels": 48,
+     "colours": [
+      "#ffdc62",
+      "#ffffff",
+      "#fff3b0",
+      "#ffd23c",
+      "#e8a850"
+     ]
+    },
+    "vein": {
+     "pixels": 74,
+     "colours": [
+      "#f0b030",
+      "#ffe48e",
+      "#ffdc62",
+      "#dca936",
+      "#e8a850",
+      "#a87a2a"
+     ]
+    },
+    "lightning": {
+     "pixels": 1096,
+     "colours": [
+      "#f9dc62",
+      "#f0c040",
+      "#ffe48e",
+      "#ffe98e",
+      "#e8a850",
+      "#c89a34",
+      "#f0b838",
+      "#fff3b0",
+      "#dca936",
+      "#8a6a34",
+      "#fefcd1",
+      "#a87a2a",
+      "#ffd23c",
+      "#c08a34",
+      "#ffdc62",
+      "#fdfce6"
+     ]
+    },
+    "cloud": {
+     "pixels": 13093,
+     "colours": [
+      "#302f4c",
+      "#4a4763",
+      "#3a3855",
+      "#696581",
+      "#595672",
+      "#8c89a7",
+      "#2b293d",
+      "#706e8c",
+      "#0e1930",
+      "#585766",
+      "#61606f",
+      "#7f7f9d",
+      "#2b2946",
+      "#9397a1",
+      "#21304a"
+     ]
+    }
+   }
+  },
+  "gniew-niebios-male-rider.png": {
+   "mask": "gniew-niebios-male-rider-mask.png",
+   "size": [
+    96,
+    104
+   ],
+   "parts": {
+    "crown": {
+     "pixels": 129,
+     "colours": [
+      "#f9dc62",
+      "#fdfce6",
+      "#fefcd1",
+      "#fff3b0",
+      "#ffe98e",
+      "#8a6a34",
+      "#f0c040",
+      "#dddac6",
+      "#ffffff",
+      "#dca936",
+      "#a87a2a",
+      "#ffe48e",
+      "#c89a34"
+     ]
+    },
+    "eyes": {
+     "pixels": 2,
+     "colours": [
+      "#ffffff",
+      "#fff3b0"
+     ]
+    },
+    "vein": {
+     "pixels": 10,
+     "colours": [
+      "#ffdc62",
+      "#ffe48e",
+      "#dca936",
+      "#e8a850",
+      "#f0b030"
+     ]
+    },
+    "lightning": {
+     "pixels": 90,
+     "colours": [
+      "#f9dc62",
+      "#fdfce6",
+      "#fff3b0",
+      "#f0c040",
+      "#ffe48e"
+     ]
+    },
+    "cloud": {
+     "pixels": 697,
+     "colours": [
+      "#5e5e7a",
+      "#7f7f9d",
+      "#3e3c59",
+      "#3a3855",
+      "#706e8c",
+      "#4f4d6d",
+      "#302f4c",
+      "#9397a1",
+      "#585766",
+      "#2b293d",
+      "#0e1930",
+      "#61606f"
+     ]
+    }
+   }
+  },
+  "gniew-niebios-male.png": {
+   "mask": "gniew-niebios-male-mask.png",
+   "size": [
+    96,
+    128
+   ],
+   "parts": {
+    "crown": {
+     "pixels": 309,
+     "colours": [
+      "#f9dc62",
+      "#fffff3",
+      "#f9f6d4",
+      "#fdfce6",
+      "#ffffff",
+      "#ffe48e",
+      "#9c7426",
+      "#c4bdac",
+      "#dca936",
+      "#ffeaa2",
+      "#97653f",
+      "#e8c060"
+     ]
+    },
+    "staff": {
+     "pixels": 76,
+     "colours": [
+      "#e8c060",
+      "#9c7426",
+      "#f9dc62",
+      "#f9f6d4",
+      "#fffff3",
+      "#ffffff",
+      "#ffe48e",
+      "#ffeaa2",
+      "#fdfce6",
+      "#dca936"
+     ]
+    },
+    "bolt": {
+     "pixels": 193,
+     "colours": [
+      "#fffff3",
+      "#f9dc62",
+      "#e8c060",
+      "#fdfce6",
+      "#ffffff",
+      "#ffe48e",
+      "#dca936",
+      "#ffeaa2",
+      "#f9f6d4",
+      "#9c7426",
+      "#cb8e71",
+      "#b27460",
+      "#97653f",
+      "#eab087"
+     ]
+    },
+    "eyes": {
+     "pixels": 7,
+     "colours": [
+      "#ffffff",
+      "#fff3b0",
+      "#ffdc62",
+      "#ffe9a0"
+     ]
+    },
+    "vein": {
+     "pixels": 12,
+     "colours": [
+      "#ffdc62",
+      "#ffe9a0",
+      "#ffeaa2",
+      "#e8c060",
+      "#f0b030",
+      "#ffe48e"
+     ]
+    },
+    "lightning": {
+     "pixels": 275,
+     "colours": [
+      "#dca936",
+      "#fdfce6",
+      "#e8c060",
+      "#ffeaa2",
+      "#f9f6d4",
+      "#ffe48e",
+      "#f9dc62",
+      "#c4bdac",
+      "#9c7426",
+      "#ffffff",
+      "#fffff3"
+     ]
+    },
+    "cloud": {
+     "pixels": 1617,
+     "colours": [
+      "#696581",
+      "#554e66",
+      "#3e3c59",
+      "#22213f",
+      "#797795",
+      "#4a4763",
+      "#666880",
+      "#2b293d",
+      "#595672",
+      "#8c89a7",
+      "#3a3855",
+      "#2b2946",
+      "#9397a1",
+      "#343546",
+      "#7b8091",
+      "#302f4c",
+      "#4c4d5d",
+      "#a4a2bb",
+      "#585c70",
+      "#1f1f32",
+      "#0e1930"
+     ]
+    }
+   }
+  },
+  "gniew-niebios-female.png": {
+   "mask": "gniew-niebios-female-mask.png",
+   "size": [
+    96,
+    128
+   ],
+   "parts": {
+    "crown": {
+     "pixels": 156,
+     "colours": [
+      "#f9dc62",
+      "#fcf4c2",
+      "#fdfce6",
+      "#dca936",
+      "#e4d3ac",
+      "#c89a34",
+      "#ffffff",
+      "#917349"
+     ]
+    },
+    "staff": {
+     "pixels": 72,
+     "colours": [
+      "#dca936",
+      "#c08a34",
+      "#fdfce6",
+      "#f9dc62",
+      "#917349",
+      "#fcf4c2",
+      "#c89a34",
+      "#e4d3ac"
+     ]
+    },
+    "bolt": {
+     "pixels": 94,
+     "colours": [
+      "#f0b838",
+      "#ffffff",
+      "#ffdc62",
+      "#fdfce6",
+      "#97653f",
+      "#eab087"
+     ]
+    },
+    "eyes": {
+     "pixels": 6,
+     "colours": [
+      "#ffdc62",
+      "#ffffff",
+      "#f0b030",
+      "#ffe48e"
+     ]
+    },
+    "vein": {
+     "pixels": 18,
+     "colours": [
+      "#ffffff",
+      "#ffdc62",
+      "#ffe48e",
+      "#f0b030",
+      "#ffe9a0",
+      "#b86a58"
+     ]
+    },
+    "lightning": {
+     "pixels": 314,
+     "colours": [
+      "#f0b838",
+      "#fdfce6",
+      "#c89a34",
+      "#dca936",
+      "#917349"
+     ]
+    },
+    "cloud": {
+     "pixels": 1694,
+     "colours": [
+      "#8e92ae",
+      "#2b293d",
+      "#1f1f32",
+      "#736f90",
+      "#635e80",
+      "#4a4763",
+      "#3e3c59",
+      "#797795",
+      "#595672",
+      "#3a3855",
+      "#3f4052",
+      "#676979",
+      "#343546",
+      "#4c4d5d",
+      "#7b8091",
+      "#86929e",
+      "#555664"
+     ]
+    }
+   }
+  },
+  "duch-gor-female-walk.png": {
+   "mask": "duch-gor-female-walk-mask.png",
+   "size": [
+    1024,
+    128
+   ],
+   "parts": {
+    "eyes": {
+     "pixels": 16,
+     "colours": [
+      "#2f9fe8",
+      "#0e3a66"
+     ]
+    },
+    "snow": {
+     "pixels": 897,
+     "colours": [
+      "#f2fbfc",
+      "#e0f1f5",
+      "#adc6d0",
+      "#9eb3bc",
+      "#d4ddde",
+      "#b5e1ee",
+      "#bdd1d6",
+      "#d8f6ff"
+     ]
+    },
+    "water": {
+     "pixels": 4650,
+     "colours": [
+      "#2c5773",
+      "#5b90a9",
+      "#93cbdb",
+      "#34698c",
+      "#68a5bd",
+      "#4d869e",
+      "#b5e1ee"
+     ]
+    },
+    "foam": {
+     "pixels": 319,
+     "colours": [
+      "#d8f6ff",
+      "#adc6d0",
+      "#9eb3bc",
+      "#bdd1d6"
+     ]
+    }
+   }
+  },
+  "duch-gor-female-rider.png": {
+   "mask": "duch-gor-female-rider-mask.png",
+   "size": [
+    96,
+    104
+   ],
+   "parts": {
+    "eyes": {
+     "pixels": 1,
+     "colours": [
+      "#2f9fe8"
+     ]
+    },
+    "snow": {
+     "pixels": 52,
+     "colours": [
+      "#f2fbfc",
+      "#d8f6ff",
+      "#b4d8e8",
+      "#adc6d0",
+      "#9eb3bc",
+      "#e0f1f5",
+      "#d4ddde"
+     ]
+    },
+    "water": {
+     "pixels": 257,
+     "colours": [
+      "#93cbdb",
+      "#4d869e",
+      "#2c5773",
+      "#68a5bd",
+      "#34698c",
+      "#b4d8e8"
+     ]
+    },
+    "foam": {
+     "pixels": 98,
+     "colours": [
+      "#d8f6ff",
+      "#f2fbfc"
+     ]
+    }
+   }
+  },
+  "gniew-niebios-female-walk.png": {
+   "mask": "gniew-niebios-female-walk-mask.png",
+   "size": [
+    1024,
+    128
+   ],
+   "parts": {
+    "crown": {
+     "pixels": 1520,
+     "colours": [
+      "#f9dc62",
+      "#fefcd1",
+      "#fdfce6",
+      "#fff3b0",
+      "#ffe98e",
+      "#f0b838",
+      "#8a6a34",
+      "#dca936",
+      "#a87a2a"
+     ]
+    },
+    "eyes": {
+     "pixels": 24,
+     "colours": [
+      "#ffffff",
+      "#fff3b0",
+      "#ffd23c"
+     ]
+    },
+    "vein": {
+     "pixels": 72,
+     "colours": [
+      "#ffe48e",
+      "#ffdc62",
+      "#f0b838",
+      "#dca936",
+      "#e8a850"
+     ]
+    },
+    "lightning": {
+     "pixels": 1322,
+     "colours": [
+      "#f9dc62",
+      "#f0b838",
+      "#dca936",
+      "#ffe98e",
+      "#c89a34",
+      "#fff3b0",
+      "#e8a850",
+      "#ffe48e",
+      "#fefcd1",
+      "#c08a34",
+      "#a87a2a",
+      "#8a6a34",
+      "#fdfce6",
+      "#ffdc62",
+      "#e4d3ac"
+     ]
+    },
+    "cloud": {
+     "pixels": 10858,
+     "colours": [
+      "#302f4c",
+      "#3a3855",
+      "#595672",
+      "#4a4763",
+      "#706e8c",
+      "#696581",
+      "#8c89a7",
+      "#5e5e7a",
+      "#4f4d6d",
+      "#2b2946",
+      "#797795",
+      "#24233f"
+     ]
+    }
+   }
+  },
+  "gniew-niebios-female-rider.png": {
+   "mask": "gniew-niebios-female-rider-mask.png",
+   "size": [
+    96,
+    104
+   ],
+   "parts": {
+    "crown": {
+     "pixels": 125,
+     "colours": [
+      "#f9dc62",
+      "#fefcd1",
+      "#fdfce6",
+      "#ffe98e",
+      "#fff3b0",
+      "#8a6a34",
+      "#f0b838",
+      "#dca936",
+      "#e4d3ac",
+      "#a87a2a"
+     ]
+    },
+    "eyes": {
+     "pixels": 2,
+     "colours": [
+      "#ffffff",
+      "#fff3b0"
+     ]
+    },
+    "vein": {
+     "pixels": 7,
+     "colours": [
+      "#ffe48e",
+      "#f0b838",
+      "#dca936",
+      "#ffdc62"
+     ]
+    },
+    "lightning": {
+     "pixels": 90,
+     "colours": [
+      "#f9dc62",
+      "#fdfce6",
+      "#fff3b0",
+      "#f0c040",
+      "#ffe48e"
+     ]
+    },
+    "cloud": {
+     "pixels": 576,
+     "colours": [
+      "#5e5e7a",
+      "#7f7f9d",
+      "#3e3c59",
+      "#3a3855",
+      "#706e8c",
+      "#4f4d6d",
+      "#302f4c"
+     ]
+    }
+   }
+  },
+  "zmierzchnica-male-walk.png": {
+   "mask": "zmierzchnica-male-walk-mask.png",
+   "size": [
+    1024,
+    128
+   ],
+   "parts": {
+    "eyes": {
+     "pixels": 40,
+     "colours": [
+      "#ffae1e",
+      "#9a540c",
+      "#fff6cc",
+      "#e08414"
+     ]
+    },
+    "ring": {
+     "pixels": 252,
+     "colours": [
+      "#b08a48",
+      "#d3af6b",
+      "#efc975"
+     ]
+    },
+    "skull": {
+     "pixels": 313,
+     "colours": [
+      "#fde987",
+      "#e9c35b",
+      "#fff3b0",
+      "#efc975",
+      "#d3af6b"
+     ]
+    }
+   }
+  },
+  "zmierzchnica-male-rider-1.png": {
+   "mask": "zmierzchnica-male-rider-1-mask.png",
+   "size": [
+    96,
+    104
+   ],
+   "parts": {
+    "eyes": {
+     "pixels": 5,
+     "colours": [
+      "#ffae1e",
+      "#9a540c",
+      "#fff6cc",
+      "#e08414"
+     ]
+    },
+    "skull": {
+     "pixels": 19,
+     "colours": [
+      "#fde987",
+      "#e9c35b",
+      "#fff3b0"
+     ]
+    },
+    "ring": {
+     "pixels": 41,
+     "colours": [
+      "#b08a48",
+      "#efc975",
+      "#d3af6b"
+     ]
+    }
+   }
+  },
+  "zmierzchnica-male-rider-2.png": {
+   "mask": "zmierzchnica-male-rider-2-mask.png",
+   "size": [
+    96,
+    104
+   ],
+   "parts": {
+    "eyes": {
+     "pixels": 5,
+     "colours": [
+      "#ffae1e",
+      "#9a540c",
+      "#fff6cc",
+      "#e08414"
+     ]
+    },
+    "skull": {
+     "pixels": 19,
+     "colours": [
+      "#fde987",
+      "#e9c35b",
+      "#fff3b0"
+     ]
+    },
+    "ring": {
+     "pixels": 43,
+     "colours": [
+      "#b08a48",
+      "#efc975",
+      "#d3af6b"
+     ]
+    }
+   }
+  },
+  "zmierzchnica-male.png": {
+   "mask": "zmierzchnica-male-mask.png",
+   "size": [
+    96,
+    128
+   ],
+   "parts": {
+    "eyes": {
+     "pixels": 5,
+     "colours": [
+      "#ffc83c",
+      "#ffb02e"
+     ]
+    },
+    "blades": {
+     "pixels": 121,
+     "colours": [
+      "#e08a22",
+      "#fffbe6",
+      "#baa276",
+      "#c08a34",
+      "#ffe48e",
+      "#d8a748"
+     ]
+    },
+    "skull": {
+     "pixels": 48,
+     "colours": [
+      "#fff2bc",
+      "#ffd878",
+      "#ffe49a"
+     ]
+    },
+    "ring": {
+     "pixels": 141,
+     "colours": [
+      "#d8a748",
+      "#c08a34",
+      "#c9a462",
+      "#baa276"
+     ]
+    }
+   }
+  },
+  "lowca-smokow-male-walk.png": {
+   "mask": "lowca-smokow-male-walk-mask.png",
+   "size": [
+    1024,
+    128
+   ],
+   "parts": {
+    "eyes": {
+     "pixels": 16,
+     "colours": [
+      "#fff6cc",
+      "#ff6a08"
+     ]
+    },
+    "skullEye": {
+     "pixels": 56,
+     "colours": [
+      "#a8341a",
+      "#ff8a1e",
+      "#ffd266"
+     ]
+    },
+    "embers": {
+     "pixels": 891,
+     "colours": [
+      "#c85028",
+      "#d35a30",
+      "#973a30",
+      "#b14229",
+      "#c9391c",
+      "#e2692d"
+     ]
+    }
+   }
+  },
+  "lowca-smokow-male-rider-1.png": {
+   "mask": "lowca-smokow-male-rider-1-mask.png",
+   "size": [
+    96,
+    104
+   ],
+   "parts": {
+    "eyes": {
+     "pixels": 2,
+     "colours": [
+      "#fff6cc",
+      "#ff6a08"
+     ]
+    },
+    "skullEye": {
+     "pixels": 5,
+     "colours": [
+      "#a8341a",
+      "#ff8a1e",
+      "#ffd266"
+     ]
+    },
+    "embers": {
+     "pixels": 58,
+     "colours": [
+      "#d35a30",
+      "#e2692d",
+      "#c85028",
+      "#b14229"
+     ]
+    }
+   }
+  },
+  "lowca-smokow-male-rider-2.png": {
+   "mask": "lowca-smokow-male-rider-2-mask.png",
+   "size": [
+    96,
+    104
+   ],
+   "parts": {
+    "eyes": {
+     "pixels": 2,
+     "colours": [
+      "#fff6cc",
+      "#ff6a08"
+     ]
+    },
+    "skullEye": {
+     "pixels": 5,
+     "colours": [
+      "#a8341a",
+      "#ff8a1e",
+      "#ffd266"
+     ]
+    },
+    "embers": {
+     "pixels": 58,
+     "colours": [
+      "#d35a30",
+      "#e2692d",
+      "#c85028",
+      "#b14229"
+     ]
+    }
+   }
+  },
+  "lowca-smokow-male.png": {
+   "mask": "lowca-smokow-male-mask.png",
+   "size": [
+    96,
+    128
+   ],
+   "parts": {
+    "eyes": {
+     "pixels": 4,
+     "colours": [
+      "#fff6cc",
+      "#ff6a08"
+     ]
+    },
+    "skullEye": {
+     "pixels": 7,
+     "colours": [
+      "#a8341a",
+      "#ff8a1e",
+      "#ffd266"
+     ]
+    },
+    "flame": {
+     "pixels": 163,
+     "colours": [
+      "#ff8a1e",
+      "#ffd23c",
+      "#fff3b0",
+      "#d8401a",
+      "#a93a17",
+      "#ff9a34"
+     ]
+    },
+    "embers": {
+     "pixels": 49,
+     "colours": [
+      "#e0561c",
+      "#ff9a34",
+      "#ffd266",
+      "#9c341d",
+      "#bf4722",
+      "#a93a17",
+      "#a24128",
+      "#a03d19",
+      "#b83e1a",
+      "#c85028",
+      "#c8441d",
+      "#c84a17"
+     ]
+    }
+   }
+  }
+ }
+}
