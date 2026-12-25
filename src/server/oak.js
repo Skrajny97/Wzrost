@@ -4,12 +4,11 @@
 // kept in the Osada's state, `oak.leaves`; where the Teren Bractw is on
 // (BROTHERHOODS) it is that oak (brotherhood-oak.js), and they are kept with
 // the glade in brotherhood_places. Either way loadPlayer puts them on the
-// character's row (`row.leaves`), so whatever reads the row can ask. The drops
-// that ripen its acorns are kept there too (`oak.drops`), added as each of them
-// comes (relations.js). What a
+// character's row (`row.leaves`), so whatever reads the row can ask. What a
 // privilege needs to remember (the day it was last used, what the player
-// chose for it) is kept in the Osada's state, under `oak`. Without the
-// privilege everything here is 0 or null.
+// chose for it) is kept in the Osada's state, under `oak`, and so are the
+// drops that ripen the acorns there (`oak.drops`; relations.js adds them).
+// Without the privilege everything here is 0 or null.
 
 import { acornShare, bonusAcorns, isUnlocked, mealBonusText, oakAcorns, oakPrivileges, privilegesTaken, questPeriod, relationDrops, sideDish, sideMealOf, worthDrops } from '../engine/index.js';
 import { decimalText, say } from '../engine/text.js';

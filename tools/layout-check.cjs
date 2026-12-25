@@ -1413,7 +1413,11 @@ async function main() {
       { name: 'najdłuższa nazwa', tap: '#sheet [data-leaf="second-weekly"]', script: true, ready: '.oak-card', words: true },
       { name: 'czeka na budynek', tap: '#sheet [data-leaf="two-blessings"]', script: true, ready: '.oak-card', words: true },
     ];
-    for (const place of ['forge', 'tavern']) SHEETS[`#/osada/${place}`] = [...(SHEETS[`#/osada/${place}`] ?? []), { name: 'Podaruj', anew: true, tap: '.settlement-gift > button:last-of-type', script: true, ready: '.settlement-gift-worth', words: true }];
+    // Of goods to Zbylut, and of gold to Szczęsny.
+    for (const place of ['#/osada/tavern', '#/osada/casino']) {
+      const before = SHEETS[place] ?? [];
+      SHEETS[place] = [...before, { name: 'Podaruj', anew: before.length > 0, tap: '.settlement-gift > button:last-of-type', script: true, ready: '.settlement-gift-worth', words: true }];
+    }
   }
   if (WORDS) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => WORDS.some((word) => screen.includes(word))));
   if (SCREENS.length === 0) throw new Error(`Żaden adres nie ma w sobie „${WORDS}”.`);
