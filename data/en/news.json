@@ -2833,7 +2833,10 @@
     },
     "0.8.80": {
       "title": "Version 0.8.80",
-      "body": "- Portals: you can now sweep each of them 10 times a day instead of 5.\n- Every sweep and every new stage gives twice as much loot, in every Portal.\n- Rarer materials and parts turn up in Portals half as often again.\n- The ×10 button next to “Sweep stage” clears a whole Portal with one tap.\n- Sweeping a Portal now gives 2 Fame Points instead of 3, but there are twice as many sweeps."
+      "body": "- The Hunters, Herbalists, Smiths and Merchants you know from the Settlement now live on the glade beyond the Crossroads. You can go there from level 20, from the World tab.\n- The Brotherhoods get to know you anew here. For the old days you get gold, gifts and System Points once, and your old discounts go on for 30 more days.\n- You decide who works where and for whom: for the house, for you or for the Merchants' wagon.\n- Every week the wagon comes back from the market with what you choose: gold, parts, materials, a gem, and every four weeks an item for your class.\n- Everybody has their own requests, troubles and favourite gifts. The more they like you, the faster the oak grows.\n- For the oak's acorns you choose privileges that work in the whole game. There are thirty of them.\n- Creatures now leave trophies. On the Hunting Ground you hunt one creature for an hour, and if you win, its trophy is yours.\n- On your explorations you will meet the people of the Brotherhoods in 24 new events. Their master will remember it.\n- Eight times a year there is a feast on the glade. The oak tells you of the next one.\n- You can skip time on the glade with Time Points, as everywhere: one point is one minute.\n- Portals: you can now sweep each of them 10 times a day instead of 5, and the ×10 button clears a whole Portal with one tap.\n- Portals: every sweep and every new stage gives twice as much loot, and rarer materials and parts turn up half as often again.\n- Sweeping a Portal now gives 2 Fame Points instead of 3, but there are twice as many sweeps.",
+      "big": {
+        "name": "Brotherhood Grounds"
+      }
     }
   }
 }

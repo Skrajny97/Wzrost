@@ -3833,7 +3833,7 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 
 ### W dniu, w którym autor powie „włącz”
 
-1. **Najpierw wersja testowa:** `"BROTHERHOODS": "on"` w `env.test.vars` w `wrangler.jsonc`, a dopiero po następnym słowie autora w `vars` gry. Każde z tych słów to osobna zgoda. **Wersja testowa: włączona 25.12.2026** (autor: „włącz Bractwa na wersji testowej”). W grze moduł dalej jest wyłączony.
+1. **Najpierw wersja testowa:** `"BROTHERHOODS": "on"` w `env.test.vars` w `wrangler.jsonc`, a dopiero po następnym słowie autora w `vars` gry. Każde z tych słów to osobna zgoda. **Wersja testowa: włączona 25.12.2026** (autor: „włącz Bractwa na wersji testowej”). **Gra: włączona 25.12.2026 wieczorem, w 0.8.80** (autor: „wdrażaj 0.8.80 i Teren Bractw w takim razie”).
 2. **Ślady starego modułu.** Według tych zapisów flaga nie była włączona ani w grze, ani na wersji testowej, ale danych graczy nikt nie sprawdzał. Przed włączeniem jedno zapytanie na bazie gry:
 
    ```sql
@@ -23293,3 +23293,13 @@ Gracz na Discordzie prosił o powtarzanie pięter Wieży, „aby nie było zasto
 6. **Punkty Sławy:** 2 za czyszczenie zamiast 3, bo czyszczeń jest dwa razy więcej. Cały dzień czyszczenia daje 120 punktów zamiast 90.
 7. **Narrator** mówi „dziesięć razy dziennie” (`portals-sweep`), po polsku i po angielsku. Nagrania od nowa (3532, przyjęte 25.12.2026): polskie drugie, angielskie pierwsze.
 8. **Testy:** `test/portals.test.js`, `test/portal-board-page.test.js`, `test/fame.test.js` i granice dziennego łupu w `test/loot-flow.test.js` (Portale mniej niż połowa legendarnych i rzadszych materiałów dnia, wcześniej najwyżej jedna siódma).
+
+## Teren Bractw w grze (0.8.80, 25.12.2026)
+
+Autor: „wdrażaj 0.8.80 i Teren Bractw w takim razie” (25.12.2026, 18:03 czasu polskiego). To osobna, jasna komenda, na którą moduł czekał od 19.12.2026.
+
+1. **`BROTHERHOODS` jest „on” w grze** (`vars` w `wrangler.jsonc`), tak samo jak na wersji testowej. Wszystko, co jest za tą flagą, opisują rozdziały „Bractwa: …” wyżej, a stan i kolejność rzeczy „Teren Bractw po przejściu autora”.
+2. **Razem z modułem idą trzy migracje:** 0280 (miejsca postaci), 0310 (`keep_hours` na Targowisku) i 0332 (narrator).
+3. **„Co nowego?”** 0.8.80 to większa zmiana z obrazkiem Terenu Bractw i ocenami graczy. W tym samym wpisie są Portale i Najazdy.
+4. **Epickie skórki zostają wyłączone** (`EPIC_SKINS` „off”): ich kod i rysunki są w tym samym wydaniu, ale gracze ich nie zobaczą, dopóki autor nie poda dnia.
+5. **Wyłączenie z powrotem** to ta sama flaga: miejsca postaci zostają w tabeli.
