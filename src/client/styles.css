@@ -17816,6 +17816,11 @@ button.farm-plot {
   font-size: clamp(11px, 3.3vw, 15px);
 }
 
+/* „Acquaintance”. */
+:root:not([data-layout='desktop']):lang(en) .huts-guild small {
+  font-size: clamp(8.5px, 2.6vw, 11px);
+}
+
 .huts-guild small {
   color: var(--text-muted);
   font-family: var(--font-system);

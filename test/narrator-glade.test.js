@@ -77,6 +77,10 @@ test('on the glade its lines come first, whatever part waits, and nothing betwee
     await next();
   }
   assert.deepEqual(read(), ['brotherhoods-glade', 'brotherhoods-rooms', 'brotherhoods-people', 'brotherhoods-oak']);
+  // The other parts leave the player to look round, and go on elsewhere.
+  assert.deepEqual([cards().length, lights().length], [0, 0]);
+  narrator.narrate('#/walka');
+  assert.equal(cards().length + lights().length, 1);
 });
 
 test('„Pomiń objaśnienie” there passes the glade alone, and the Osada’s tour is still to come', async () => {

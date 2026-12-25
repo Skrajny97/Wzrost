@@ -25,7 +25,7 @@ const COLOURS = { hunters: '#e0a04c', merchants: '#8fb2da', herbalists: '#a5bd6c
 // Where a bough's label hangs on the oak, and where on a bough's own picture
 // its privileges stand, in shares of the picture.
 const TAGS = { hunters: [0.345, 0.298], merchants: [0.655, 0.298], herbalists: [0.268, 0.524], smiths: [0.726, 0.524], joints: [0.5, 0.929] };
-const SPOTS = [[0.25, 0.77], [0.25, 0.47], [0.25, 0.17], [0.75, 0.77], [0.75, 0.47], [0.75, 0.17]];
+const SPOTS = [[0.25, 0.834], [0.25, 0.5], [0.25, 0.166], [0.75, 0.834], [0.75, 0.5], [0.75, 0.166]];
 const CANDLES = [[57, 150], [110, 150], [62, 143], [105, 143], [70, 134], [97, 134]];
 // The leaves round a privilege taken, from its middle.
 const RING = [[-25, -10], [25, -12], [-26, 7], [26, 6], [-13, -21], [14, -21], [-27, -2], [27, -3]];
@@ -148,7 +148,7 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
       box.style.width = `${side}px`;
       box.style.height = `${side}px`;
       // On a small picture the privileges' own are smaller, so none lies on another.
-      styled(box, { '--zoom': side < 300 ? '1.3' : '2' });
+      styled(box, { '--zoom': side < 300 ? '1.3' : side < 334 ? '1.7' : '2' });
     };
     requestAnimationFrame(fit);
     return box;
@@ -347,7 +347,8 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
       const can = pair.length === 1 ? [pair[0], ...feast.mates[pair[0]]] : (mates ?? []);
       fill(
         body,
-        h('p', { class: 'huts-happened', text: feast.what }),
+        h('p', { class: 'huts-happened', text: `${feast.what} ${feast.gives}` }),
+        h('p', { class: 'huts-feast-food' }, storeArt('food', 24), h('span', { text: t('Na stół pójdzie {count} jedzenia, a w domu jest {have}.', { count: feast.food, have: now().house.food.have }) })),
         mates && [h('h3', { class: 'section-title', text: pair.length === 2 ? t('{one} i {other}: od dziś przyjaciele', { one: nameOf(pair[0]), other: nameOf(pair[1]) }) : t('Kto ma się zaprzyjaźnić? Wskaż dwie osoby') }), facesRow(pair.length === 2 ? mates : can, () => pair, pick)],
         h('h3', { class: 'section-title', text: beside ? t('Obok kogo siadasz? {name}', { name: nameOf(beside) }) : t('Obok kogo siadasz?') }),
         facesRow(feast.beside, () => [beside], (id) => { beside = id; show(); }),

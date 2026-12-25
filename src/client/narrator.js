@@ -1089,10 +1089,11 @@ function nextLine() {
   const { lines } = state.content.tutorial;
   // [Bractwa]
   // On the glade and the Łowisko their own lines come before any other part's,
-  // and none in the middle of them: also not while the page's own window waits.
+  // and none in the middle of them: also not while the page's own window
+  // waits, nor right after them, while the player looks round the glade.
   if (over && (onGlade(place) || onHuntingGround(place))) {
     const own = lines.find((line) => line.chapter === 'brotherhoods' && due(line));
-    if (own || (onGlade(place) && gladeArrives())) return own;
+    if (own || (onGlade(place) && (gladeArrives() || passedHere.has('brotherhoods-oak')))) return own;
   }
   // [/Bractwa]
   return lines.find(due);
