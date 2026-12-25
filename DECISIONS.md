@@ -23400,3 +23400,21 @@ Autor, po wycofaniu Terenu Bractw: „Drzewo ten dąb z Terenu Bractw można by 
 15. **Obrazki:** okno i przywileje mają własny katalog `src/client/art/oak/` (przeniesione z `brotherhoods-huts`), bo aplikacja na iPhone’a pomija wszystko, co zaczyna się od `brotherhoods`. Medale wiszą trochę szerzej niż na makiecie, żeby żaden nie zasłaniał drugiego.
 16. **Pytanie w FAQ:** „Co daje Dąb Bractw?”. Kwestia narratora o respekcie wśród Bractw, z tym samym nagraniem, wskazuje teraz dąb.
 17. **Testy:** `test/settlement-oak.test.js`, `test/oak-page.test.js`, `test/oak-privileges.test.js`, `test/ios-client.test.js`.
+
+## Tablica zleceń na deskach (25.12.2026, od 0.8.84)
+
+Autor: „Niech te zlecenia się też lepiej wyświetlają w sensie będą ładniej zwizualizowane”, a o żołędziach: „Tylko niech te zlecenia mają napisane ile procent żołędzia dają albo coś”. Makiety 3549 przyjęte. Kod: `src/client/order-notes.js`, style „The orders on the Tablica zleceń as notes” w `styles.css`.
+
+1. **Kartki zamiast rozwijanej listy.** Zlecenia wiszą na deskach jak kartki na gwoździach: złote zlecenie dnia i zlecenie tygodnia z popiersiem mistrza Bractwa na całą szerokość, zwykłe po dwa w rzędzie, a na komputerze po cztery. Kartka mówi, kto prosi, o co i ile tego jest, ile złota i ile procent żołędzia da zlecenie.
+2. **Skrzynia Konta liczy się od razu:** „9 + 12 / 21”, jaśniejszy kawałek paska i mała skrzynia przy obrazku. „Oddaj” dalej najpierw pyta, a przy kilku rzeczach mówi, ile czego weźmie.
+3. **Reszta w okienku.** Stuknięcie kartki poza przyciskami pokazuje to, co mówiła rozwinięta karta: zdanie, termin, stan w Skrzyni Konta, reputację, uwagi o wyrobach i „Poproś gildię” przy każdej brakującej rzeczy.
+4. **Puste miejsca** odliczają czas do następnego zlecenia, a czwarte przypomina o przywileju z Dębu Bractw. Po północy tablica sama prosi o zlecenie nowego dnia. Dąb otwiera się od 100. poziomu (autor: „Ten dąb to powinien być odblokowywany od 100 poziomu”): niżej kartki nie mówią o żołędziu, w jego rogu stoi imię tego, kto prosi, a czwarte miejsce mówi, od którego poziomu.
+5. **Sołtys jest pod tablicą**, nie nad nią, a karta „Bractwa” pod zleceniami zniknęła, bo stopnie są w okienku dębu. Adres jego stołu do kart (`#/osada/board/cards`) nadal pokazuje sołtysa i karty na górze.
+6. **Rozstrzygnięte szczegóły:**
+   - każdy obrazek stoi w całkowitej wielokrotności swojej wielkości, a pochyla się tylko papier, żeby piksele i litery zostały proste;
+   - na ekranach do 342 px tablica zajmuje całą szerokość telefonu, więc postać i rzecz mieszczą się obok siebie także tam;
+   - pojedyncza szeroka kartka na komputerze zajmuje cały rząd;
+   - „Poproś gildię” prosi tylko o to, czego brakuje także ze Skrzynią Konta;
+   - kropka na zakładce liczy własne zapasy postaci, jak serwer, ale już wszystkie rzeczy ze zlecenia i zlecenie dnia.
+7. **Grafiki** ludzi, pieczęci, żołędzia i mistrzów są skopiowane do `src/client/art/orders/`, bo aplikacja na iPhone'a nie ma folderów modułu Bractw. Popiersia nazywają się od Bractwa (`master-hunters`), nie od imion.
+8. **Testy:** `test/order-notes-page.test.js`, `test/review-screens.test.js`, `test/client.test.js`.

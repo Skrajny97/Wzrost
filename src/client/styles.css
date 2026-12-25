@@ -10120,17 +10120,9 @@ a.camp-level-button {
   color: #4a3520;
 }
 
-/* The dice of the Osada's boards (24.11.2026): the quests' die by an order
-   of the Tablica zleceń and on a Poszukiwani's poster, and the day's
-   rerolls left by the board's title. */
-.board-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 2px 12px;
-}
-
+/* The dice of the Osada's boards (24.11.2026): the quests' die on an order's
+   note (order-notes.js) and on a Poszukiwani's poster, and the day's rerolls
+   left. */
 .board-rerolls {
   margin: 0;
   color: var(--text-muted);
@@ -10139,16 +10131,6 @@ a.camp-level-button {
 
 .board-reroll:disabled {
   cursor: not-allowed;
-}
-
-/* On the board's dark card, the die in the card's colours, as tall as the
-   buttons beside it. */
-.settlement-reroll {
-  width: 44px;
-  height: auto;
-  min-height: 44px;
-  border-color: #5a4a33;
-  color: var(--text);
 }
 
 /* "Weź list" and the die in a row across the poster, the die under it where
@@ -17284,17 +17266,777 @@ button.farm-plot {
   line-height: 1.35;
 }
 
-/* The Tablica's orders and the brotherhoods, on its screen. */
-.settlement-board {
-  display: grid;
-  gap: 10px;
-  margin-bottom: 16px;
+.settlement-resident p {
+  margin: 0 0 6px;
 }
 
-.settlement-order p,
-.settlement-resident p,
-.settlement-brotherhoods p {
-  margin: 0 0 6px;
+/* The orders on the Tablica zleceń as notes of parchment on its planks
+   (order-notes.js, 3549): two by two on a phone, the day's and the week's
+   over the whole width; on a computer four in a row, those two side by side.
+   `--pixel`: how many pixels of the page one of a picture's takes, always a
+   whole number, over its own size (`--w`, `--h`; 32 × 32 for goods). */
+.orders-part {
+  display: grid;
+  gap: 8px;
+}
+
+.orders-board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 12px;
+  padding: 18px 11px;
+  border: 1px solid #1c120a;
+  border-radius: 10px;
+  background: #3a2617 url('/art/settlement/board-planks.png') 50% 0 / 672px;
+  box-shadow:
+    inset 0 0 0 5px #5a3b22,
+    inset 0 0 0 6px #22150b,
+    inset 0 0 40px 12px rgba(0, 0, 0, 0.55);
+  image-rendering: pixelated;
+}
+
+.orders-part .orders-rerolls {
+  text-align: right;
+}
+
+.order-note {
+  --paper: linear-gradient(170deg, #efe0b5, #e6d3a1);
+  --paper-edge: #b89c62;
+  --whole: #2d6a1f;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 8px 9px;
+  color: #2c2216;
+  text-align: center;
+}
+
+/* The paper alone hangs askew: the pictures and the words on it stay on the
+   screen's own pixels. */
+.order-note::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid var(--paper-edge);
+  background: var(--paper);
+  box-shadow:
+    inset 0 0 22px rgba(120, 82, 28, 0.2),
+    0 4px 0 rgba(0, 0, 0, 0.42);
+  transform: rotate(var(--tilt, 0deg));
+}
+
+.order-note:not(.order-note--wide) {
+  --tilt: -0.5deg;
+}
+
+.order-note:not(.order-note--wide):nth-child(3n) {
+  --tilt: 0.5deg;
+}
+
+.order-note:not(.order-note--wide):nth-child(5n) {
+  --tilt: 0.8deg;
+}
+
+.order-note--wide {
+  grid-column: 1 / -1;
+  padding: 14px 11px 11px;
+  text-align: left;
+}
+
+.order-note--day {
+  --paper: linear-gradient(160deg, #fbe9b4, #e9c76a 60%, #d9ab4b);
+  --paper-edge: #f7d982;
+  --whole: #24570f;
+}
+
+.order-note--day::before {
+  box-shadow:
+    0 0 0 1px #8a5c17,
+    0 4px 0 1px rgba(0, 0, 0, 0.45),
+    0 0 26px rgba(240, 190, 80, 0.28);
+}
+
+.order-note--week {
+  --paper-edge: #a9502f;
+}
+
+.order-note--week::before {
+  box-shadow:
+    inset 0 0 22px rgba(120, 82, 28, 0.2),
+    0 0 0 1px #5e2414,
+    0 4px 0 1px rgba(0, 0, 0, 0.45);
+}
+
+.order-nail {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f4f0e4, #8d8577 45%, #3a342a 80%);
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* All of a note but its buttons opens its window. */
+.order-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+@media (hover: hover) {
+  .order-note:has(.order-open:hover)::before {
+    filter: brightness(1.05);
+  }
+}
+
+.order-do {
+  position: relative;
+  z-index: 2;
+}
+
+:where(.order-note, .order-window, .order-place) p {
+  margin: 0;
+}
+
+.order-face {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.order-note .sprite,
+.order-window .sprite,
+.order-place .sprite {
+  flex: none;
+  width: calc(var(--w, 32) * var(--pixel, 1) * 1px);
+  height: calc(var(--h, 32) * var(--pixel, 1) * 1px);
+  max-width: none;
+}
+
+/* The acorn's share and the wax seal in the corners; both pictures have an
+   empty edge, which these margins take back. */
+.order-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 28px;
+  margin-top: 2px;
+}
+
+.order-top > .sprite {
+  margin: -6px -6px -6px auto;
+}
+
+.order-share,
+.order-pay > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #5a3a08;
+  font-family: var(--font-system);
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.order-share .sprite {
+  margin: -2px -5px -2px -4px;
+}
+
+.order-asker {
+  min-width: 0;
+  color: #5d4c33;
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.order-label {
+  color: #8c2f1f;
+  font-family: var(--font-system);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.order-note--day .order-label {
+  color: #7a3f05;
+}
+
+.order-pics {
+  --pixel: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+}
+
+.order-note:not(.order-note--wide) .order-pics {
+  min-height: 86px;
+}
+
+.order-pic {
+  --pixel: 2;
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  border: 1px solid #c0a56a;
+  background: #dccb98;
+}
+
+.order-note--day .order-pic {
+  border-color: #b98a35;
+  background: #f0d68c;
+}
+
+.order-mark {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #2d6a1f;
+  color: #fff;
+}
+
+.order-mark svg {
+  stroke-width: 3;
+}
+
+.order-mark--chest {
+  background: #8a5a14;
+}
+
+.order-mark--chest svg {
+  stroke-width: 2;
+}
+
+/* A special or an extra order, over what it gives. */
+.order-face > .order-label {
+  margin-top: auto;
+}
+
+.order-line {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.order-name {
+  max-width: 100%;
+  font-family: var(--font-world);
+  font-size: 17px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.order-fill {
+  display: flex;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border: 1px solid #a58a55;
+  border-radius: 4px;
+  background: #cbb67f;
+}
+
+.order-fill-own {
+  background: #b9782a;
+}
+
+.order-fill-chest {
+  background: #dfa95c;
+}
+
+.order-fill.is-whole .order-fill-own {
+  background: #4c8a35;
+}
+
+.order-count {
+  color: #7a4a18;
+  font-family: var(--font-system);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.order-count.is-whole {
+  color: var(--whole);
+}
+
+.order-count-chest {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  vertical-align: bottom;
+}
+
+.order-foot {
+  display: grid;
+  gap: 8px;
+}
+
+.order-pay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 7px;
+}
+
+.order-pay .sprite--resource {
+  margin: -2px 0 -2px -2px;
+}
+
+.order-do {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.order-do:has(.order-die) {
+  grid-template-columns: minmax(0, 1fr) 44px;
+}
+
+.order-button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 1px solid #2a1a0c;
+  border-radius: 5px;
+  background: linear-gradient(#5a3b1f, #3c2613);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 150, 0.25);
+  color: #f6e6bf;
+  font-family: var(--font-world);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.order-button:active:not(:disabled) {
+  background: linear-gradient(#3c2613, #4a2f18);
+}
+
+/* Goods are missing; one only waiting for its answer keeps its look. */
+.order-button--short {
+  border: 1px dashed #a58a55;
+  background: none;
+  box-shadow: none;
+  color: #86703f;
+  cursor: default;
+}
+
+.order-note--day .order-button:not(.order-button--short),
+.order-window--day .order-button {
+  border-color: #7a4f12;
+  background: linear-gradient(#ffe49a, #d29a35);
+  color: #3a2408;
+}
+
+.order-note .order-die {
+  width: 44px;
+  height: auto;
+  min-height: 44px;
+  border-color: #a58a55;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.28);
+  color: #3a2c18;
+}
+
+/* The day's note: the two pictures, then the words beside them. */
+.order-note--day .order-face {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.order-text {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.order-story {
+  color: #4a3b26;
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.3;
+}
+
+.order-note--wide .order-foot {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.order-note--wide .order-pay {
+  justify-content: flex-start;
+  gap: 2px 10px;
+}
+
+.order-note--wide .order-pay > span {
+  font-size: 17px;
+}
+
+.order-note--wide .order-button {
+  min-width: 118px;
+}
+
+/* The week's: how long it still hangs, in the corner, the master with their
+   words, then the goods side by side. */
+.order-term {
+  align-self: flex-end;
+  margin: -6px 0 -8px;
+  color: #6b5430;
+  font-family: var(--font-system);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.order-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.order-head > .sprite {
+  box-sizing: content-box;
+  border: 2px solid #7a5a2c;
+  background: #cdb981;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.order-who {
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+/* The pictures, the names, the bars and the counts of the goods each in a row
+   of their own, however many lines a name takes. */
+.order-goods {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-template-rows: repeat(4, auto);
+  gap: 4px 10px;
+  justify-items: center;
+  text-align: center;
+}
+
+.order-good,
+.order-goods .order-line {
+  display: contents;
+}
+
+.order-goods .order-name {
+  align-self: center;
+}
+
+.order-goods--3 .order-name {
+  font-size: 15px;
+}
+
+.order-goods--1 {
+  display: block;
+  justify-items: normal;
+  text-align: left;
+}
+
+.order-goods--1 .order-good {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.order-goods--1 .order-line {
+  display: grid;
+  justify-items: start;
+}
+
+/* A place without a note: what comes there and when. */
+.order-place {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  min-height: 190px;
+  padding: 12px 10px;
+  border: 2px dashed rgba(233, 196, 106, 0.38);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  color: #dccba0;
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.order-place .sprite {
+  --pixel: 2;
+  opacity: 0.45;
+}
+
+.order-place .timer-run {
+  color: #e9c46a;
+  font-family: var(--font-system);
+  font-weight: 600;
+}
+
+.order-place--thin {
+  grid-column: 1 / -1;
+  min-height: 0;
+  padding: 9px 12px;
+}
+
+/* Narrow phones: less wood between the notes, so that who asks and the good
+   stand side by side at twice their size on the narrowest too, where the
+   board takes the screen's whole width. */
+@media (max-width: 377px) {
+  .orders-board {
+    gap: 18px 10px;
+    padding: 18px 9px;
+  }
+
+  .order-note:not(.order-note--wide) {
+    padding-right: 5px;
+    padding-left: 5px;
+  }
+}
+
+@media (max-width: 342px) {
+  .orders-board {
+    margin: 0 calc(-1 * var(--gutter));
+    border-right: 0;
+    border-left: 0;
+    border-radius: 0;
+  }
+
+  .order-label {
+    letter-spacing: 0.05em;
+  }
+
+  .order-head > .sprite {
+    width: 76px;
+    object-fit: cover;
+  }
+}
+
+/* On a computer the notes stand four in a row. */
+:root[data-layout='desktop'] .orders-board {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px 16px;
+  padding: 22px 18px;
+}
+
+:root[data-layout='desktop'] .order-note--wide {
+  grid-column: span 2;
+}
+
+:root[data-layout='desktop'] .order-note--row {
+  grid-column: 1 / -1;
+}
+
+:root[data-layout='desktop'] .order-note--day .order-pics,
+:root[data-layout='desktop'] .order-note--day .order-pic {
+  --pixel: 3;
+}
+
+:root[data-layout='desktop'] .order-note--day .order-name {
+  font-size: 22px;
+}
+
+/* Beside two pictures so large the words have a third of the note, so a
+   longer name is smaller there. */
+:root[data-layout='desktop'] .order-note--day:not(.order-note--row) {
+  padding-right: 9px;
+  padding-left: 9px;
+}
+
+:root[data-layout='desktop'] .order-note--day:not(.order-note--row) .order-face {
+  gap: 10px;
+}
+
+:root[data-layout='desktop'] .order-note--day:not(.order-note--row) .order-label {
+  letter-spacing: 0.09em;
+}
+
+:root[data-layout='desktop'] .order-note--day:not(.order-note--row) .order-name--long {
+  font-size: 18px;
+}
+
+/* An order's window: the note itself, larger. */
+.sheet:has(.order-window) {
+  --surface: #ead9ab;
+  --text: #2c2216;
+  --text-muted: #5d4c33;
+  border-color: #b89c62;
+}
+
+.sheet:has(.order-window--day) {
+  --surface: #f0d489;
+  border-color: #f7d982;
+}
+
+.sheet:has(.order-window--week) {
+  border-color: #a9502f;
+}
+
+.sheet-body:has(> .order-window) .sheet-close {
+  z-index: 1;
+  color: #f3e6c4;
+}
+
+.order-window {
+  --whole: #2d6a1f;
+  display: grid;
+  gap: 10px;
+}
+
+/* Who asks before the board's planks, in its light, and the seal of their
+   Bractwo; of a master's bust, twice as large as it is drawn, the head and
+   the shoulders. */
+.order-window .order-stage {
+  --pixel: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 148px;
+  margin: -20px calc(-1 * var(--gutter)) 0;
+  padding: 0 52px 6px 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 22% 62%, rgba(255, 204, 120, 0.34), transparent 46%),
+    #3a2617 url('/art/settlement/board-planks.png') 50% 0 / 672px;
+  box-shadow: inset 0 0 40px 12px rgba(0, 0, 0, 0.5);
+  image-rendering: pixelated;
+}
+
+.order-window--week .order-stage {
+  --pixel: 2;
+  align-items: flex-start;
+  padding: 0 52px 0 12px;
+}
+
+.order-window--week .order-stage > :last-child {
+  align-self: center;
+}
+
+.order-window-head {
+  display: grid;
+  gap: 2px;
+}
+
+.order-window .order-title {
+  padding-right: 0;
+  line-height: 1.25;
+}
+
+.order-window .order-goods,
+.order-gives,
+.order-taken {
+  display: grid;
+  grid-auto-flow: row;
+  grid-template-rows: none;
+  gap: 10px;
+  justify-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.order-window .order-good {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.order-window .order-goods--1 .order-pic {
+  --pixel: 3;
+}
+
+.order-window .order-line {
+  display: grid;
+  justify-items: start;
+}
+
+.order-window .order-name {
+  font-size: 18px;
+}
+
+.order-window .order-count {
+  font-size: 14px;
+}
+
+.order-count--inside {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.order-gives {
+  gap: 2px;
+}
+
+.order-gives li,
+.order-taken li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.order-gives-art {
+  display: grid;
+  flex: none;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 32px;
+  height: 30px;
+}
+
+.order-window .guild-ask {
+  color: #f3e6c4;
+}
+
+.order-gives-title {
+  font-weight: 700;
+}
+
+.order-fact {
+  color: #5d4c33;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.order-taken .sprite {
+  width: 32px;
+  height: 32px;
 }
 
 /* The gifts for the standings with the Bractwa over them, till they are
@@ -22040,7 +22782,6 @@ button.tale-seal-face {
   padding-left: 18px;
 }
 
-.settlement-story,
 .settlement-greeting {
   font-style: italic;
 }
@@ -22055,15 +22796,6 @@ button.tale-seal-face {
 
 .settlement-resident .settlement-gift p {
   margin: 0;
-}
-
-.settlement-ask {
-  font-weight: 600;
-}
-
-.settlement-weekly {
-  color: var(--gold, #e0b84c);
-  font-weight: 600;
 }
 
 .settlement-actions {
@@ -22082,76 +22814,6 @@ button.tale-seal-face {
 
 .settlement-actions--stack {
   grid-template-columns: 1fr;
-}
-
-/* An order's die (24.11.2026) after "Oddaj" and "Odrzuć". */
-.settlement-actions--reroll {
-  grid-template-columns: 2fr 1fr auto;
-}
-
-/* The picture of what an order asks for (#459), framed as in the Plecak. */
-.settlement-order-art {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1.5px solid var(--bark-line);
-  border-radius: 6px;
-  background: rgba(13, 17, 11, 0.85);
-}
-
-.settlement-order-art .sprite,
-.settlement-order-art img {
-  width: 32px;
-  height: 32px;
-}
-
-/* An order folded to its name; a tap unfolds the rest. */
-.settlement-fold-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  cursor: pointer;
-  list-style: none;
-}
-
-.settlement-fold-head::-webkit-details-marker {
-  display: none;
-}
-
-.settlement-fold-name {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-}
-
-.settlement-fold-name .settlement-weekly {
-  font-size: 13px;
-}
-
-.settlement-fold-dot {
-  flex: none;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--gold, #e0b84c);
-}
-
-.settlement-fold-chevron {
-  flex: none;
-  color: var(--text-muted);
-  transform: rotate(90deg);
-  transition: transform 0.2s ease;
-}
-
-.settlement-fold[open] > .settlement-fold-head .settlement-fold-chevron {
-  transform: rotate(-90deg);
-}
-
-.settlement-fold-body {
-  margin-top: 8px;
 }
 
 /* The affixes a reforging drew: one under another, the one tapped stays. */
@@ -26948,10 +27610,6 @@ button.tcard-slot {
   gap: 8px;
   align-self: flex-start;
   justify-self: start;
-}
-
-.settlement-fold-body > .guild-ask {
-  margin-top: 8px;
 }
 
 .guild-ask svg {
