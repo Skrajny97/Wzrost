@@ -57,6 +57,16 @@ import { evolutionLine, evolutionName } from './evolutions.js';
 export const COSMETIC_KINDS = ['frame', 'background', 'mountSkin', 'aura', 'trail', 'pet', 'outfit', 'campStyle'];
 
 /**
+ * Whether an epic skin (`living`) is in the game with their switch, EPIC_SKINS,
+ * at `state`: "test" has every one that is whole, for the author to wear on the
+ * test version; "on", which is the game's, those alone whose day he has named
+ * (`since`), so that one goes out while another waits; anything else has none.
+ * @param {{ since?: string, unfinished?: string[] }} item
+ * @param {string | undefined} state
+ */
+export const epicSkinShown = ({ since, unfinished }, state) => !unfinished && (state === 'test' || (state === 'on' && Boolean(since)));
+
+/**
  * @param {unknown} id
  * @param {Content} content
  * @returns {Cosmetic | null}

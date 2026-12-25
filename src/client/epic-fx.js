@@ -200,7 +200,7 @@ function road(clock, holder, living, place, { loop, fps, lag, speed, off = false
     /** @type {HTMLCanvasElement[]} */
     const canvases = [];
     /** @type {Ground} */
-    const marked = { living, place, loop, every: everyOf(fps), halves: [] };
+    const marked = { living, place, loop, every: everyOf(fps), back, halves: [] };
     layers.forEach((layer, half) => {
       const from = (half * loop) / 2;
       const own = marks.flatMap((mark, number) => (mark.tick >= from && mark.tick < from + loop / 2 ? [{ mark, number, x: Math.round(mark.x + (mark.tick - from) * back) }] : []));
@@ -214,10 +214,11 @@ function road(clock, holder, living, place, { loop, fps, lag, speed, off = false
       Object.assign(canvas.style, { left: `calc(50% + ${left + first}px)`, bottom: `calc(${bottom} + ${ground - high - height + 1}px)`, width: `${width}px`, height: `${height}px` });
       layer.append(canvas);
       canvases.push(canvas);
-      marked.halves.push({ width, height, marks: own.map(({ mark, number, x }) => ({ mark: { ...mark, x: x - first, y: mark.y - high }, at: mark.tick, number })) });
+      marked.halves.push({ width, height, marks: own.map(({ mark, number, x }) => ({ mark: { ...mark, x: x - first, y: mark.y - high }, at: mark.tick, number, from: left + mark.x })) });
     });
     const painter = groundPainter(marked, canvases);
     let moves = true;
+    let away = off;
     /** @type {Part} */
     const part = {
       ...evenly(loop, fps),
@@ -228,11 +229,15 @@ function road(clock, holder, living, place, { loop, fps, lag, speed, off = false
           moves = !moves;
           for (const layer of layers) layer.hidden = !moves;
         }
+        // (Known once the line stands: scenes.js standClear.)
+        if (apart) marked.room = Number.parseFloat(holder.style.getPropertyValue('--trail-room')) || undefined;
         if (moves) painter.draw(picture);
+        if (!away || (apart && !marked.room)) return;
+        away = false;
+        drawOffPage(clock, part, canvases, { ground: marked, fps, lag });
       },
     };
     begin(clock, part);
-    if (off) drawOffPage(clock, part, canvases, { ground: marked, fps, lag });
   };
 }
 

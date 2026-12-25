@@ -24,6 +24,8 @@
 // read once per request
 // (index.js) and kept here for the rest of the code.
 
+import { epicSkinShown } from '../engine/cosmetics.js';
+
 let professions = false;
 let crafting = false;
 let registration = true;
@@ -68,7 +70,8 @@ let guildMap = false;
 let exploreCompact = false;
 let newsComments = false;
 let statsByHand = false;
-let epicSkins = false;
+/** @type {string | undefined} */
+let epicSkins;
 
 export function readFeatures(env) {
   professions = env.PROFESSIONS === 'on';
@@ -115,7 +118,7 @@ export function readFeatures(env) {
   exploreCompact = env.EXPLORE_COMPACT === 'on';
   newsComments = env.NEWS_COMMENTS === 'on';
   statsByHand = env.STATS_BY_HAND === 'on';
-  epicSkins = env.EPIC_SKINS === 'on';
+  epicSkins = env.EPIC_SKINS;
 }
 
 export const professionsOn = () => professions;
@@ -333,10 +336,12 @@ export const buildingOn = (building) => (!building.settlement || settlement) && 
 export const statsByHandOn = () => statsByHand;
 // The epic skins (DECISIONS.md, „Epickie skórki”): the dearest outfits of the
 // Sklep Systemu, whose water, storm and light live by themselves (`living` in
-// data/cosmetics.json; src/client/epic-fx.js), where EPIC_SKINS is "on". Off
-// in the game until the author says so: nothing of them is then in the shop, on
-// the page or for sale, and nobody can put one on. The test version can have it
-// on alone; the game waits for their day (`since`) as well, and both for the
-// last piece of one still `unfinished` (tools/validate-data.mjs checkLiving).
-// The dev server takes it on with --var EPIC_SKINS:on.
-export const epicSkinsOn = () => epicSkins;
+// data/cosmetics.json; src/client/epic-fx.js). EPIC_SKINS says which are there
+// (epicSkinShown): "test", on the test version, all that are whole; "on", in the
+// game, those whose day the author has named (`since`); "off" none. Of one that
+// is not there nothing is in the shop, on the page or for sale, and nobody can
+// put it on. tools/validate-data.mjs (checkLiving) looks after both versions.
+// The dev server has them with --var EPIC_SKINS:test.
+/** @param {{ since?: string, unfinished?: string[] }} item */
+export const epicSkinOn = (item) => epicSkinShown(item, epicSkins);
+export const epicSkinsState = () => epicSkins;

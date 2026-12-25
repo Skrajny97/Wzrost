@@ -2,14 +2,18 @@
 // „Trzeba też dodać skórki które są bardziej efektowne i epickie niż te
 // wynikające z ewolucji”): outfits of the Sklep Systemu with `living` in
 // data/cosmetics.json, behind EPIC_SKINS. While it is off nothing of them is
-// on the page or for sale, and nobody can put one on; with it on they are
-// goods as any outfit. And the check of the data keeps it off while a piece of
-// one is still to come, and in the game until the author names their day. How
-// they look: epic-fx.test.js.
+// on the page or for sale, and nobody can put one on. "test" (the test version)
+// has all that are whole, goods as any outfit; "on" (the game) those alone whose
+// day the author has named, so that one goes out while another waits. The check
+// of the data looks after both. How they look: epic-fx.test.js.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
+import { epicSkinShown } from '../src/engine/cosmetics.js';
+import { contentIn, publicContent } from '../src/server/content.js';
+import { readFeatures } from '../src/server/features.js';
+import { varsOf } from '../tools/legal-pages.mjs';
 import { checkLiving, loadData, validateData } from '../tools/validate-data.mjs';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -31,31 +35,36 @@ function world(vars) {
       await (await db()).prepare('UPDATE characters SET level = 30, class_level = 30, system_points = ?').bind(points).run();
     },
     goods: async () => (await as('GET', '/api/content')).data.cosmetics.items,
+    // Of one that is not there: its id is a word like any other.
+    async refused(id) {
+      for (const [path, body] of [['buy', { id }], ['wear', { kind: 'outfit', id }]]) {
+        const answer = await as('POST', `/api/cosmetics/${path}`, body);
+        assert.deepEqual([answer.status, answer.data.error.code], [400, 'invalid_cosmetic'], `${path} ${id}`);
+      }
+    },
     row: async () => (await db()).prepare('SELECT system_points, cosmetics FROM characters').first(),
   };
 }
 
-test('one for the Warrior, one for the Mage and one for the Cień so far, 1500 Punktów Systemu each, behind their switch', () => {
+test('one for every class, 1500 Punktów Systemu each, behind their switch', () => {
   assert.deepEqual(skins.map(({ id, kind, classId, price, living, switch: by }) => [id, kind, classId, price, living, by]), [
     ['mountain-spirit', 'outfit', 'warrior', 1500, 'mountain', 'epicSkins'],
     ['wrath-of-heavens', 'outfit', 'mage', 1500, 'storm', 'epicSkins'],
     ['duskbringer', 'outfit', 'shadow', 1500, 'moth', 'epicSkins'],
+    ['plumes-of-vyraj', 'outfit', 'archer', 1500, 'bird', 'epicSkins'],
+    ['glassheart', 'outfit', 'cleric', 1500, 'glass', 'epicSkins'],
   ]);
+  assert.equal(new Set(skins.map(({ classId }) => classId)).size, content.classes.length);
 });
 
 describe('while EPIC_SKINS is off', () => {
-  const { as, db, page, row, warrior } = world();
+  const { as, db, page, refused, row, warrior } = world();
 
   test('nothing of them is on the page, for sale or worn', async () => {
     await warrior();
     const told = await page();
     for (const word of ['epicSkins', '"living"', 'hooves', ...skins.flatMap(({ id, look, name }) => [id, look, name])]) assert.ok(!told.includes(word), `the page is told of ${word}`);
-    for (const { id } of skins) {
-      const bought = await as('POST', '/api/cosmetics/buy', { id });
-      assert.deepEqual([bought.status, bought.data.error.code], [400, 'invalid_cosmetic'], id);
-      const worn = await as('POST', '/api/cosmetics/wear', { kind: 'outfit', id });
-      assert.deepEqual([worn.status, worn.data.error.code], [400, 'invalid_cosmetic'], id);
-    }
+    for (const { id } of skins) await refused(id);
     assert.equal((await row()).system_points, 3000);
     // One from when it was on cannot be put on either, and taking one off goes.
     await (await db()).prepare('UPDATE characters SET cosmetics = ?').bind(JSON.stringify({ owned: ['mountain-spirit'], outfit: 'mountain-spirit' })).run();
@@ -65,14 +74,16 @@ describe('while EPIC_SKINS is off', () => {
   });
 });
 
-describe('with EPIC_SKINS on', () => {
-  const { as, goods, page, row, warrior } = world({ EPIC_SKINS: 'on' });
+describe('with EPIC_SKINS on "test", as on the test version', () => {
+  const { as, goods, page, refused, row, warrior } = world({ EPIC_SKINS: 'test' });
 
-  test('the page has them, a character buys the one of its class and wears it', async () => {
+  test('the page has every one that is whole, a character buys the one of its class and wears it', async () => {
     await warrior();
-    assert.deepEqual((await goods()).filter((item) => item.living).map((item) => item.id), skins.map((item) => item.id));
+    const whole = skins.filter((item) => !item.unfinished);
+    for (const { id } of skins.filter((item) => item.unfinished)) await refused(id);
+    assert.deepEqual((await goods()).filter((item) => item.living).map((item) => item.id), whole.map((item) => item.id));
     const told = await page();
-    for (const word of ['hooves', ...skins.map(({ look }) => `"${look}-female":1`)]) assert.ok(told.includes(word), `the page is not told of ${word}`);
+    for (const word of ['hooves', ...whole.map(({ look }) => `"${look}-female":1`)]) assert.ok(told.includes(word), `the page is not told of ${word}`);
     assert.equal((await as('POST', '/api/cosmetics/wear', { kind: 'outfit', id: 'mountain-spirit' })).data.error.code, 'not_owned');
     assert.equal((await as('POST', '/api/cosmetics/buy', { id: 'wrath-of-heavens' })).data.error.code, 'other_class');
     assert.equal((await as('POST', '/api/cosmetics/buy', { id: 'mountain-spirit' })).status, 200);
@@ -82,19 +93,49 @@ describe('with EPIC_SKINS on', () => {
   });
 });
 
+describe('with EPIC_SKINS "on", as in the game', () => {
+  const { goods, refused, row, warrior } = world({ EPIC_SKINS: 'on' });
+
+  test('one whose day is not named is neither on the page nor for sale', async () => {
+    await warrior();
+    assert.deepEqual((await goods()).filter((item) => item.living).map((item) => item.id), skins.filter((item) => item.since).map((item) => item.id));
+    for (const { id } of skins.filter((item) => !item.since)) await refused(id);
+    assert.equal((await row()).system_points, 3000);
+  });
+
+  test('one goes out by its day alone, and of the others the page hears nothing', (t) => {
+    const own = Object.values(contentIn('pl').cosmeticsById).filter((item) => item.living && !item.unfinished);
+    const days = own.map((item) => item.since);
+    readFeatures({ EPIC_SKINS: 'on' });
+    t.after(() => {
+      own.forEach((item, at) => (item.since = days[at]));
+      readFeatures({});
+    });
+    own.forEach((item, at) => (item.since = at === 1 ? '2027-01-10' : undefined));
+    const told = JSON.stringify(publicContent());
+    for (const [at, { id, look }] of own.entries()) for (const word of [`"id":"${id}"`, `"${look}-female":1`]) assert.equal(told.includes(word), at === 1, word);
+    // Where a mount's hooves come down is known for the first of them already.
+    assert.ok(told.includes('"hooves"'));
+  });
+});
+
 describe('before one of them is in the shop', () => {
-  const [on, off] = [{ EPIC_SKINS: 'on' }, {}];
   const changed = (more) => {
     const data = loadData();
     Object.assign(data.cosmetics.items.find((item) => item.id === 'mountain-spirit'), more);
     return data;
   };
-  const said = (data, game = off, trial = off) => checkLiving(data, game, trial).filter((error) => error.includes('mountain-spirit'));
+  const said = (data) => checkLiving(data, {}).filter((error) => error.includes('mountain-spirit'));
 
-  test('the data tells it as it is, and nothing of these is missing: the test version may have them', () => {
+  test('the data tells it as it is, and only the test version has those without a day', () => {
     assert.deepEqual(validateData(), []);
-    assert.ok(skins.every((item) => !item.unfinished));
-    assert.deepEqual(checkLiving(loadData(), off, on), []);
+    assert.equal(varsOf('test').EPIC_SKINS, 'test');
+    assert.deepEqual(['test', 'on', 'off', undefined].map((state) => [{}, { since: '2027-01-10' }, { unfinished: ['tones'] }].map((item) => epicSkinShown(item, state))), [
+      [true, true, false],
+      [false, true, false],
+      [false, false, false],
+      [false, false, false],
+    ]);
   });
 
   test('a piece said to be there and missing, or the other way round, stops the check', () => {
@@ -104,9 +145,15 @@ describe('before one of them is in the shop', () => {
     assert.match(said(changed({ switch: undefined })).join(), /przełącznikiem epicSkins/);
   });
 
-  test('so does the switch on too early: on the test version while a piece is missing, in the game while its day is not named either', () => {
-    for (const [game, trial] of [[on, off], [off, on]]) assert.match(said(changed({ unfinished: ['tones'], since: '2027-01-10' }), game, trial).join(), /brakuje jeszcze: tones/);
-    assert.match(said(changed({ since: undefined }), on).join(), /dzień premiery \(since\)/);
-    assert.deepEqual(said(changed({ since: '2027-01-10' }), on, on), []);
+  test('so does a day named for one still without a piece, and the game with those of the test version or with none', () => {
+    assert.match(said(changed({ unfinished: ['walk-male'], since: '2027-01-10' })).join(), /ma dzień premiery \(since\), a brakuje jeszcze: walk-male/);
+    assert.deepEqual(said(changed({ since: '2027-01-10' })), []);
+    const game = (data, state) => checkLiving(data, { EPIC_SKINS: state }).filter((error) => error.startsWith('wrangler.jsonc')).join();
+    assert.match(game(loadData(), 'test'), /w grze tylko „on” albo „off”/);
+    const dayless = loadData();
+    for (const item of dayless.cosmetics.items) if (item.living) delete item.since;
+    assert.match(game(dayless, 'on'), /żadna epicka skórka nie ma jeszcze dnia premiery/);
+    assert.equal(game(changed({ since: '2027-01-10' }), 'on'), '');
+    assert.equal(game(dayless, 'off'), '');
   });
 });

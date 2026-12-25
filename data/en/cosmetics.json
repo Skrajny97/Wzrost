@@ -325,6 +325,14 @@
       "name": "Duskbringer",
       "description": "Violet armour, a bone mask with antennae and the folded wings of a moth. A light wanders over them, from the golden skull to the eyes of the mask and back. The Shadow wears them on the portrait, on the march and in the saddle, at every evolution."
     },
+    "plumes-of-vyraj": {
+      "name": "Plumes of Vyraj",
+      "description": "A golden falcon half-mask, emerald feathers and a cloak of peacock plumes, and in the bow a ray of light for a string. A light runs over the feathers from the eyes of the mask, and they shimmer blue behind it. The Archer wears it on the portrait, on the march and in the saddle, at every evolution."
+    },
+    "glassheart": {
+      "name": "Glassheart",
+      "description": "Armour and robes of coloured panes set in lead, a crown of glass shards and a cloak of blue panes. A light beats in the chest, and with every beat it kindles pane after pane. The Cleric wears it on the portrait, on the march and in the saddle, at every evolution."
+    },
     "winter-warrior": {
       "name": "Generous Feast Armour",
       "description": "Silver armour with white fur, a red cape and a helmet with a sprig of holly. The Warrior wears it on the portrait, on the march and in the saddle, in every evolution. On sale only in December."

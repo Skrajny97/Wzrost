@@ -11,7 +11,7 @@ import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiar
 import { withDenWords, withGateWords, withMapWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { guildDenOn, guildGateOn, guildMapOn } from './features.js';
-import { conquestBarsOn, epicSkinsOn, exploreCompactOn, invasionsOn, newYearOn } from './features.js';
+import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, invasionsOn, newYearOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import { iosApp, lineHere, noticeForIos, parlourClosed } from './platform.js';
@@ -368,14 +368,13 @@ function prepare(built, lang) {
   // on the page nor among the Osiągnięcia while its switch is off, also on
   // the days of its sale. `cosmeticsById` keeps them all, for a character
   // that owns one.
-  const switches = { newyear: newYearOn, guildMap: guildMapOn, invasions: invasionsOn, epicSkins: epicSkinsOn };
-  const shownNow = (one) => !one.switch || switches[one.switch]();
+  const switches = { newyear: newYearOn, guildMap: guildMapOn, invasions: invasionsOn, epicSkins: epicSkinOn };
+  const shownNow = (one) => !one.switch || switches[one.switch](one);
   const without = (all, filter) => {
     const kept = new WeakMap();
     return () => {
       const whole = all();
-      const on = Object.values(switches).map((isOn) => Number(isOn())).join('');
-      if (!on.includes('0')) return whole;
+      const on = [newYearOn(), guildMapOn(), invasionsOn(), epicSkinsState()].join();
       if (!kept.has(whole)) kept.set(whole, new Map());
       if (!kept.get(whole).has(on)) kept.get(whole).set(on, filter(whole));
       return kept.get(whole).get(on);
@@ -411,12 +410,13 @@ export function chatChannels({ own = false } = {}) {
   return first ? [first, ...channels.filter((channel) => channel !== first)] : channels;
 }
 
-// What the page is told of those on the way: while the epic skins are off
-// (EPIC_SKINS) nothing of theirs, neither how wide their walkers are, nor
-// their riders' boxes, nor where a mount's hooves come down.
+// What the page is told of those on the way: of an epic skin that is not there
+// (EPIC_SKINS) nothing, neither how wide its walkers are nor its riders' boxes,
+// and while none is, nor where a mount's hooves come down.
 function wayPictures(all, game) {
-  if (epicSkinsOn()) return all;
-  const looks = Object.values(game.cosmeticsById).flatMap((item) => (item.living ? [`${item.look}-`] : []));
+  const living = Object.values(game.cosmeticsById).filter((item) => item.living);
+  const looks = living.filter((item) => !epicSkinOn(item)).map((item) => `${item.look}-`);
+  if (looks.length === 0) return all;
   const known = (id) => !looks.some((look) => id.startsWith(look));
   const others = (list) => Object.fromEntries(Object.entries(list).filter(([id]) => known(id)));
   const { walker, rider, mounts } = all.walk;
@@ -426,7 +426,7 @@ function wayPictures(all, game) {
       ...all.walk,
       walker: { ...walker, drawn: others(walker.drawn) },
       rider: { ...rider, large: { ...rider.large, ids: rider.large.ids.filter(known) }, scales: others(rider.scales) },
-      mounts: Object.fromEntries(Object.entries(mounts).map(([id, mount]) => [id, { ...mount, hooves: undefined }])),
+      ...(looks.length === living.length && { mounts: Object.fromEntries(Object.entries(mounts).map(([id, mount]) => [id, { ...mount, hooves: undefined }])) }),
     },
   };
 }

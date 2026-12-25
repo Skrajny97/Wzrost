@@ -7,7 +7,7 @@ that the page has to know more of a picture than its colours, and it is worked
 out here once, so that a phone counts nothing: a picture of the same size as
 the drawing, clear where nothing moves, else
 
-  red    the part, 16 times its number in PARTS,
+  red    the part, by its number in PARTS,
   green  and
   blue   two numbers of that part:
 
@@ -33,11 +33,24 @@ the drawing, clear where nothing moves, else
   skull         0 for bone, 1 for its hollows, 32 more for the second; 0
   feeler        how far from its tip; 0
   blade         as velvet, but for the first five bits; how far the skull is
+  feather       of a bird: the tick at which the light comes to it; 0
+  spot, ring    the blue of the spot at a feather's end and the gold round it:
+                the same tick for all of one; 1 for its dark heart, else 0
+  string, bow   how high over the string's foot; 0
+  topaz, ruby,
+  amethyst,
+  sapphire      glass, by its own colour: the tick at which the light comes to
+                the pane; the pane's number
+  eyes          of these two: the tick at which the light comes to them; 0 for
+                the white in their middle, else 1
 
 The mask (art/epic/<picture>.png) has one flat colour for each part (LEGEND)
-and is drawn with the picture. Only the ribs of a moth's wing are in the mask
-alone: they show while the light goes through them. The current follows the folds as they are drawn:
-their direction comes from the light and the dark of the water itself.
+and is drawn with the picture. What is in the mask alone (ALONE) helps to work
+the map out: the ribs of a moth's wing, which show only while the light goes
+through them, where a bird's feathers grow and the quills of its cloak, and
+which panes are one, for two that touch have not the same colour. The current
+follows the folds as they are drawn: their direction comes from the light and
+the dark of the water itself.
 
 One map serves every skin tone of its picture, so no skin may be in a mask:
 fingers would flash with the bolt they hold (test/epic-fx.test.js looks).
@@ -49,6 +62,8 @@ are stored thin (tools/thin-art.py): a storm's are half as large for it.
 makes them all anew; --view also writes them enlarged beside the drawings, the
 strands striped, to look at.
 """
+import colorsys
+import heapq
 import importlib.util
 import io
 import json
@@ -64,13 +79,25 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, 'src/client/art')
 MASKS = os.path.join(ROOT, 'art/epic')
 
-PARTS = {'water': 1, 'foam': 2, 'snow': 3, 'eyes': 4, 'crown': 5, 'lightning': 6, 'vein': 7, 'staff': 8, 'bolt': 9, 'cloud': 10, 'velvet': 11, 'amber': 12, 'skull': 13, 'feeler': 14, 'blade': 15}
-# Of the mask alone: a rib of a moth's wing, which is velvet in the picture.
-RIB = 99
+PARTS = {
+    'water': 1, 'foam': 2, 'snow': 3, 'eyes': 4, 'crown': 5, 'lightning': 6, 'vein': 7, 'staff': 8, 'bolt': 9, 'cloud': 10,
+    'velvet': 11, 'amber': 12, 'skull': 13, 'feeler': 14, 'blade': 15, 'feather': 16, 'spot': 17, 'ring': 18, 'string': 19, 'bow': 20, 'topaz': 21, 'ruby': 22, 'amethyst': 23, 'sapphire': 24,
+}
+# Of the mask alone, with the part it is in the map: a rib of a moth's wing; and
+# where a bird's feathers grow, with the quills of its cloak. The panes of a
+# window have a few colours, so that no two that touch have the same; which glass
+# each pixel of them is, its own colour tells (GLASS).
+PANES = ('heart', 'pane', 'pane2', 'pane3', 'pane4')
+SLATS = ('slat', 'slat2', 'slat3')
+ALONE = {'rib': 'velvet', 'crest': 'feather', 'mantle': 'feather', 'train': 'feather', 'quill': 'feather', **dict.fromkeys(PANES + SLATS, 'topaz')}
+# Up to which hue, round the circle from violet on, each glass goes.
+GLASS = [(170, 'topaz'), (255, 'sapphire'), (330, 'amethyst'), (372, 'ruby'), (400, 'topaz')]
 LEGEND = {
     0x0060FF: 'water', 0x00E8FF: 'foam', 0xFFFFFF: 'snow', 0xFF00C8: 'eyes', 0xFFD800: 'crown',
     0xFF7800: 'lightning', 0xFF3C3C: 'vein', 0xA0FF00: 'staff', 0x00C850: 'bolt', 0x8C5AE6: 'cloud',
     0x5028A0: 'velvet', 0xD29628: 'amber', 0xFFFAAA: 'skull', 0xE6C8A0: 'feeler', 0xFFAA00: 'blade', 0xB478FF: 'rib',
+    0x00C896: 'crest', 0x009664: 'mantle', 0x006EB4: 'train', 0x64FFC8: 'quill', 0xFF6464: 'spot', 0xC8FFFF: 'string', 0xD2A050: 'bow',
+    0xFFF0C8: 'heart', 0xE6463C: 'pane', 0xF0A03C: 'pane2', 0xAA3CC8: 'pane3', 0x6E1E28: 'pane4', 0x3C78F0: 'slat', 0x5AC8FA: 'slat2', 0x1E3CA0: 'slat3',
 }
 # Where a skin's pictures lie, with the end of the mask's name and the width of
 # one picture where there are several in a row.
@@ -90,6 +117,19 @@ LATE = 6
 WITHIN = 8
 DARK = 6
 
+# The light of a bird goes so many pixels at once along its feathers. How near the
+# eyes its crest begins, how much later than there the light comes to the
+# shoulders and to the cloak, how far it is behind at the ends of the barbs, and
+# how dark the heart of a spot is.
+FLIES = 2
+BROW = 10
+SHOULDERS = 6
+CLOAK = 14
+BARBS = 0.8
+DEEP = 70
+# And the light of a window so many from pane to pane.
+SHINES = 4
+
 sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location('thin_art', os.path.join(ROOT, 'tools/thin-art.py'))
 thin_art = importlib.util.module_from_spec(spec)
@@ -97,17 +137,26 @@ spec.loader.exec_module(thin_art)
 
 
 def parts_of(mask):
+    """The number of each pixel's part, and the cells of what is of the mask alone."""
     rgb = mask[:, :, 0].astype(int) << 16 | mask[:, :, 1].astype(int) << 8 | mask[:, :, 2]
-    out = np.zeros(rgb.shape, int)
+    out, alone = np.zeros(rgb.shape, int), {}
     for colour, name in LEGEND.items():
-        out[(rgb == colour) & (mask[:, :, 3] > 0)] = PARTS.get(name, RIB)
+        cells = (rgb == colour) & (mask[:, :, 3] > 0)
+        out[cells] = PARTS[ALONE.get(name, name)]
+        if name in ALONE:
+            alone[name] = cells
     unknown = (mask[:, :, 3] > 0) & (out == 0)
     if unknown.any():
         raise SystemExit(f'kolor spoza legendy: {sorted({hex(c) for c in rgb[unknown]})}')
-    return out
+    return out, alone
 
 
-def pieces(cells):
+def edged(cells):
+    """The pieces whose cells touch by their edges, not only at a corner."""
+    return pieces(cells, AROUND[:2] + AROUND[4:6])
+
+
+def pieces(cells, around=AROUND):
     """The connected pieces of a set of cells, the one that starts the
     farthest left first, each from its top."""
     left, found = set(map(tuple, np.argwhere(cells))), []
@@ -116,7 +165,7 @@ def pieces(cells):
         piece = set(todo)
         while todo:
             y, x = todo.pop()
-            for dx, dy in AROUND:
+            for dx, dy in around:
                 near = (y + dy, x + dx)
                 if near in left:
                     left.discard(near)
@@ -326,12 +375,116 @@ def head(picture, parts, out):
             out[y, x, 1] = round(math.hypot(y - tip[0], x - tip[1]))
 
 
+def spread(cells, start):
+    """How far each of some cells is, going from one to the next, from those
+    that have a `start`; elsewhere it is infinite."""
+    far = np.where(cells, start, np.inf)
+    todo = [(far[y, x], y, x) for y, x in np.argwhere(np.isfinite(far))]
+    heapq.heapify(todo)
+    while todo:
+        here, y, x = heapq.heappop(todo)
+        if here > far[y, x]:
+            continue
+        for dx, dy in AROUND:
+            near = (y + dy, x + dx)
+            if 0 <= near[0] < cells.shape[0] and 0 <= near[1] < cells.shape[1] and cells[near] and here + math.hypot(dx, dy) < far[near]:
+                far[near] = here + math.hypot(dx, dy)
+                heapq.heappush(todo, (far[near], *near))
+    return far
+
+
+def gaze(light, parts, comes, out):
+    """The eyes of a mask that glow: when the light comes to them, and what of
+    them is not the white in their middle."""
+    for y, x in np.argwhere(parts == PARTS['eyes']):
+        out[y, x, 1:3] = (round(comes[y, x]), int(light[y, x] < 240))
+
+
+def plumage(picture, parts, alone, out):
+    """When the light that sets off from the eyes of the mask comes to each
+    place of a bird's feathers: along the crest to the tips of its plumes, out
+    over the shoulders, and down the cloak, as its barbs lie, to the spots."""
+    if not alone['crest'].any():
+        return
+    yy, xx = np.mgrid[:parts.shape[0], :parts.shape[1]]
+    face = np.argwhere(parts == PARTS['eyes']).mean(0)
+    away = np.hypot(yy - face[0], xx - face[1])
+    far = spread(alone['crest'], np.where(away < BROW, away, np.inf))
+    far = np.where(np.isfinite(far), far, away)
+    mantle = alone['mantle']
+    if mantle.any():
+        neck = (np.argwhere(mantle)[:, 0].min(), face[1])
+        far = np.where(mantle, SHOULDERS + np.hypot(yy - neck[0], xx - neck[1]), far)
+    train = alone['train'] | alone['quill']
+    spots = [np.mean(piece, 0) for piece in pieces(parts == PARTS['spot'])]
+    best, along = np.full(parts.shape, np.inf), np.full(parts.shape, np.inf)
+    # Each quill belongs to the spot it points at. (The bowstring may cut one in
+    # two: its root is the highest of its pieces.)
+    roots = {}
+    for quill in pieces(alone['quill']):
+        top, foot = np.array(quill[0], float), np.array(quill[-1], float)
+        turn = lambda spot: abs(math.remainder(math.atan2(*(spots[spot] - top)) - math.atan2(*(foot - top)), 2 * math.pi))
+        if foot[0] - top[0] > 1:
+            spot = min(range(len(spots)), key=turn)
+            roots[spot] = min(roots.get(spot, (999, 999)), tuple(top))
+    ends = []
+    for spot, root in roots.items():
+        end = spots[spot]
+        long = math.hypot(*(end - root))
+        # A quill that is seen only from lower down begins later.
+        late = root[0] - np.argwhere(train)[:, 0].min()
+        way = (end - root) / long
+        on = (yy - root[0]) * way[0] + (xx - root[1]) * way[1]
+        side = np.abs((yy - root[0]) * way[1] - (xx - root[1]) * way[0])
+        off_it = side + np.maximum(0, -on) + np.maximum(0, on - long - 14)
+        along = np.where(off_it < best, late + on - BARBS * np.minimum(side, 9), along)
+        best = np.minimum(best, off_it)
+        ends.append((end, late + long))
+    far = np.where(train, CLOAK + along, far)
+    for y, x in np.argwhere(parts == PARTS['feather']):
+        out[y, x, 1] = max(0, min(255, round(far[y, x] / FLIES)))
+    light = lightness(picture)
+    for piece in pieces(parts == PARTS['spot']):
+        middle = np.mean(piece, 0)
+        long = min(ends, key=lambda one: math.hypot(*(one[0] - middle)))[1]
+        for y, x in piece:
+            blue = picture[y, x, 2] > picture[y, x, 0]
+            out[y, x, :3] = (PARTS['spot' if blue else 'ring'], round((CLOAK + long) / FLIES), int(blue and light[y, x] < DEEP))
+    gaze(light, parts, 0 * away, out)
+    string = np.argwhere(parts == PARTS['string'])
+    if len(string):
+        foot = string[:, 0].max()
+        for y, x in np.argwhere((parts == PARTS['string']) | (parts == PARTS['bow'])):
+            out[y, x, 1] = max(0, min(255, foot - y))
+
+
+def window(picture, parts, alone, out):
+    """When the light that breaks out of the heart of a window comes to each of
+    its panes, to a whole pane at once, and down the long ones of its cloak."""
+    if not alone['heart'].any():
+        return
+    middle = np.argwhere(alone['heart']).mean(0)
+    count = 0
+    for name in PANES + SLATS:
+        for pane in edged(alone[name]):
+            count += 1
+            late = (count * 7) % 3
+            whole = min(math.hypot(y - middle[0], x - middle[1]) for y, x in pane) + 2
+            for y, x in pane:
+                far = 0 if name == 'heart' else whole if name in PANES else math.hypot(y - middle[0], x - middle[1])
+                out[y, x, 1:3] = (min(255, round(far / SHINES) + (late if name != 'heart' else 0)), count % 256)
+    gaze(lightness(picture), parts, np.hypot(*(np.mgrid[:parts.shape[0], :parts.shape[1]] - middle[:, None, None])) / SHINES, out)
+    for y, x in np.argwhere(parts == PARTS['topaz']):
+        red, green, blue = picture[y, x, :3] / 255
+        hue, full, _ = colorsys.rgb_to_hsv(red, green, blue)
+        turn = hue * 360 if hue * 360 >= 40 else hue * 360 + 360
+        out[y, x, 0] = PARTS[next(glass for up_to, glass in GLASS if turn <= up_to)]
+
+
 def map_of(picture, mask):
-    parts = parts_of(mask)
-    ribs = parts == RIB
-    parts[ribs] = PARTS['velvet']
+    parts, alone = parts_of(mask)
     out = np.zeros((*parts.shape, 4), np.uint8)
-    out[parts > 0, 0] = parts[parts > 0] * 16
+    out[parts > 0, 0] = parts[parts > 0]
     out[parts > 0, 3] = 255
     strands(picture.astype(float), parts, out)
     for name in ('lightning', 'vein'):
@@ -339,8 +492,10 @@ def map_of(picture, mask):
     clouds(parts, out)
     crown(parts, out)
     rest(parts, out)
-    wings(picture.astype(float), parts, ribs, out)
+    wings(picture.astype(float), parts, alone['rib'], out)
     head(picture.astype(float), parts, out)
+    plumage(picture.astype(float), parts, alone, out)
+    window(picture.astype(float), parts, alone, out)
     return out
 
 
@@ -353,7 +508,7 @@ def striped(picture, made):
     out = np.zeros((*made.shape[:2], 3), np.uint8)
     out[:] = 40
     out[picture[:, :, 3] > 0] = 80
-    part, a, b = made[:, :, 0] // 16, made[:, :, 1].astype(int), made[:, :, 2].astype(int)
+    part, a, b = made[:, :, 0], made[:, :, 1].astype(int), made[:, :, 2].astype(int)
     current = (part == 1) | (part == 2)
     out[current] = np.stack([(b % 10 < 5) * 90 + 60, (a % 2) * 120 + 60, (a >> 6) * 60 + 60], -1)[current]
     for value, colour in {3: (240, 240, 240), 4: (255, 0, 200), 8: (160, 255, 0), 9: (0, 200, 80)}.items():
@@ -367,6 +522,8 @@ def striped(picture, made):
     out[(part == 12) & (a % 16 == 1)] = (250, 120, 40)
     out[(part == 13) | (part == 15)] = np.stack([a % 32 * 8 + 90, 255 - a % 32 * 8, a * 0 + 60], -1)[(part == 13) | (part == 15)]
     out[part == 14] = np.stack([255 - a * 9, a * 9, a * 0 + 160], -1)[part == 14]
+    # Of a bird and a window, in bands: when the light comes.
+    out[part > 15] = np.stack([(a * 40) % 200 + 55, (a % 2) * 70 + 90, 255 - (a * 40) % 200], -1)[part > 15]
     return out
 
 

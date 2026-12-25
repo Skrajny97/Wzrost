@@ -562,10 +562,12 @@ test('every rider look has its scale to one size for all riders', () => {
   const data = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
   const appearances = data('appearances').map((look) => look.id);
   const outfits = data('cosmetics').items.filter((item) => item.kind === 'outfit').map((item) => ({ id: item.look }));
+  // (Of an epic skin whose riders are still to come: `unfinished`.)
+  const missing = new Set(data('cosmetics').items.flatMap((item) => (item.unfinished ?? []).flatMap((piece) => appearances.filter((look) => piece === `ride-${look}`).map((look) => `${item.look}-${look}`))));
   const companions = readdirSync(join(CLIENT, 'art/companion-riders'))
     .filter((file) => file.endsWith('.png'))
     .map((file) => `companion-${file.slice(0, -4)}`);
-  const riders = [...[...data('classes'), ...data('evolutions').evolutions, ...outfits].flatMap((owner) => appearances.map((look) => `${owner.id}-${look}`)), ...companions];
+  const riders = [...[...data('classes'), ...data('evolutions').evolutions, ...outfits].flatMap((owner) => appearances.map((look) => `${owner.id}-${look}`)).filter((look) => !missing.has(look)), ...companions];
   const rider = data('animations').walk.rider;
   const sizes = JSON.parse(readFileSync(new URL('../tools/rider-size.json', import.meta.url), 'utf8'));
   const baked = sizes.baked ?? [];

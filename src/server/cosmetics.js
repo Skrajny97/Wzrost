@@ -17,7 +17,7 @@ import { afterWearing, cosmeticBlock, cosmeticsOf, mountView, nameColor, petsBlo
 import { assertion, atomically, characterChanged } from './atomic.js';
 import { characterView, loadPlayer, lookOfRow, requirePlayer } from './characters.js';
 import { content } from './content.js';
-import { epicSkinsOn, settlementOn } from './features.js';
+import { epicSkinOn, settlementOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { loweredGood } from './friday-sale.js';
 import { limitedGood } from './limited-goods.js';
@@ -61,9 +61,12 @@ export function wayLook(row) {
 const refuse = (block) => new ApiError(STATUS[block.code] ?? 409, block.code, block.message);
 
 // The epic skins (`living`) are standing goods with a price of their own, so
-// while their switch is off (EPIC_SKINS) the page's not knowing them is not
-// enough: a request with their id hears that there is no such thing.
-const unheardOf = (id) => Boolean(content().cosmeticsById[id]?.living) && !epicSkinsOn();
+// the page's not knowing one that is not there yet (EPIC_SKINS) is not enough: a
+// request with its id hears that there is no such thing.
+const unheardOf = (id) => {
+  const item = content().cosmeticsById[id];
+  return Boolean(item?.living) && !epicSkinOn(item);
+};
 const noSuchThing = () => refuse({ code: 'invalid_cosmetic', message: 'Nie ma takiego przedmiotu.' });
 
 // Saves the cosmetics only on the row as it was read (its version), with
