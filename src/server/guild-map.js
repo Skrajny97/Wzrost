@@ -14,7 +14,8 @@
 // its latest hour (fiveLeavesBy): then the copies of its people, of other
 // members and of companions are made, and how the trip ends is settled at
 // once and kept with them (setOut). Four hours later it is home and does
-// what its people chose (comeHome); until then nobody is told how it went.
+// what its people chose (comeHome); until then nobody is told how it went, only
+// those who sit in it who went (wayOf).
 // Both are done by the scheduled job each minute (settleMaps) and before any
 // look or tap in the guild, in the order they happened, so a map is never
 // behind what its people see. Each step holds only while what it was worked
@@ -26,6 +27,7 @@ import {
   achievementOf,
   bandOf,
   canUse,
+  companionFormId,
   countedForm,
   deedOf,
   fillFive,
@@ -64,6 +66,7 @@ import { assertion, atomically, raced, sameVersion } from './atomic.js';
 import { bagCapacityOf, bagPlaces, characterView, engineCharacter, equippedItems, loadPlayer, lookOfRow, requirePlayer, trophiesFor } from './characters.js';
 import { fightersOf } from './conquest.js';
 import { content } from './content.js';
+import { wayLook } from './cosmetics.js';
 import { toHex } from './encoding.js';
 import { guildMapOn } from './features.js';
 import { chronicle } from './guild-chronicle.js';
@@ -284,8 +287,12 @@ async function setOut(db, map, five, at) {
   const fighters = engineFive(filledFive);
   const seed = toHex(crypto.getRandomValues(new Uint8Array(16)));
   const trip = fiveTrip({ fighters, guard: place, strength, seed }, content());
-  const looks = [...filledFive.seated, ...filledFive.echoes].map((copy, index) => ({ role: index < filledFive.seated.length ? 'seat' : 'echo', id: copy.id, level: copy.row.level, classLevel: copy.row.class_level, ...lookOf(copy.row) }));
-  const crew = fighters.map((fighter, index) => ({ ...(looks[index] ?? { role: 'companion' }), ...fighter }));
+  // Each with how it looks on the way (wayLook), for the scene of the five going
+  // (wayOf). A companion has a horse of its own once the one it goes for has a
+  // mount, as on an exploration: `rides`.
+  const looks = [...filledFive.seated, ...filledFive.echoes].map((copy, index) => ({ role: index < filledFive.seated.length ? 'seat' : 'echo', id: copy.id, level: copy.row.level, classLevel: copy.row.class_level, ...wayLook(copy.row) }));
+  const mates = filledFive.companions.map(({ owner }) => ({ role: 'companion', rides: looks.some((one) => one.id === owner.id && one.mount !== null) }));
+  const crew = fighters.map((fighter, index) => ({ ...[...looks, ...mates][index], ...fighter }));
   try {
     await db.batch([
       assertion(db, "(SELECT state FROM guild_fives WHERE id = ?1) = 'waiting' AND (SELECT group_concat(character_id) FROM (SELECT character_id FROM guild_five_members WHERE five_id = ?1 ORDER BY character_id)) = ?2", [
@@ -442,10 +449,11 @@ const dayNow = (now) => ({ day: trialDay(now, content()), ...questPeriod('daily'
 // is read in one go, and once more only when a five had to set out or come
 // home first, those of last week's Sunday evening too. `seats`: only the
 // people of the fives that wait, enough to know where a seat is free (the
-// dots ask once a minute).
-async function weekOf(db, row, guild, now, { chests = false, seats: waiting = false } = {}) {
+// dots ask once a minute). `way`: with who went in the character's own fives
+// on their way, as they look (wayOf).
+async function weekOf(db, row, guild, now, { chests = false, seats: waiting = false, way = false } = {}) {
   const weeks = weeksAround(now);
-  const read = () => db.batch([...(guild ? stateReads(db, row, guild, now, waiting) : []), ...(chests ? chestReads(db, row, weeks) : [])]);
+  const read = () => db.batch([...(guild ? stateReads(db, row, guild, now, { waiting, way }) : []), ...(chests ? chestReads(db, row, weeks) : [])]);
   let found = await read();
   if (guild && found[0].results.length > 0) {
     await settleDue(db, now, { guildId: guild.id });
@@ -460,14 +468,23 @@ async function weekOf(db, row, guild, now, { chests = false, seats: waiting = fa
   };
 }
 
-const stateReads = (db, row, guild, now, waiting) => {
+// Who went in a five on its way in which the character sits (bound here, with
+// when it was made); null for any other five, whose copies are never opened.
+// Read with the fives themselves, so nobody waits for it, and without the gear
+// and the numbers, most of what a copy holds.
+const CREW = `CASE WHEN f.state = 'road' AND EXISTS (SELECT 1 FROM guild_five_members o WHERE o.five_id = f.id AND o.character_id = ? AND o.sat_at >= ?) THEN
+    (SELECT json_group_array(CASE one.value ->> 'role' WHEN 'companion' THEN json_remove(one.value, '$.companion.gear') ELSE json_remove(one.value, '$.character', '$.equipped', '$.trophies') END) FROM json_each(f.crew) one) END`;
+
+const stateReads = (db, row, guild, now, { waiting, way }) => {
   const week = weeksAround(now).current.key;
   const onMap = 'f.map_id = (SELECT id FROM guild_maps WHERE guild_id = ? AND week = ?)';
   const today = dayNow(now);
   return [
     firstDue(db, now, guild.id),
     db.prepare('SELECT * FROM guild_maps WHERE guild_id = ? AND week = ?').bind(guild.id, week),
-    db.prepare(`SELECT f.id, f.place, f.band, f.day, f.state, f.created_at, f.leaves_by, f.left_at, f.back_at, f.won, f.deed FROM guild_fives f WHERE ${onMap} ORDER BY f.id`).bind(guild.id, week),
+    db
+      .prepare(`SELECT f.id, f.place, f.band, f.day, f.state, f.created_at, f.leaves_by, f.left_at, f.back_at, f.won, f.deed${way ? `, ${CREW} AS crew` : ''} FROM guild_fives f WHERE ${onMap} ORDER BY f.id`)
+      .bind(...(way ? [row.id, row.created_at] : []), guild.id, week),
     db
       .prepare(
         `SELECT s.five_id, s.character_id, s.user_id, s.vote, s.claimed_at, c.name, c.level, c.class_level, c.class_id, c.appearance, c.skin, c.evolution, c.cosmetics FROM guild_five_members s JOIN guild_fives f ON f.id = s.five_id
@@ -897,6 +914,31 @@ function deedText(map, place, deed) {
 // level, the look, and the vote.
 const peopleView = (five, row) => five.people.map((one) => ({ id: one.character_id, name: one.name, level: one.class_level, ...lookOf(one), vote: one.vote, own: one.character_id === row.id }));
 
+// A companion of a five's copies as the page shows it: by its name, in its
+// form's look at the levels of the one it goes for.
+const mateView = ({ role, name, character, companion }) => ({ role, name, classId: companion.classId, appearance: companion.appearance, form: companionFormId(companion, character, content()) });
+
+// Everybody who went in the character's own five on its way, for the scene of
+// it (scenes.js walkScene, as an exploration's activity in characters.js), the
+// faces and the window of the five: those who sat down, the echoes and the
+// companions, each as it looked when it set out, but the character itself
+// (`own`) as it looks now, as it leads the scene. And the place, for the
+// shadows of its creatures. Names, levels and looks alone, nothing that would
+// tell how the trip ends. The copies of a five that set out before there was
+// this scene hold no mounts, auras, trails or pets: in it the others walk, the
+// companions go as on the character's exploration.
+function wayOf(state, five, row) {
+  const { areaId } = five.place >= DOOR ? doorOf(state.map, five.place) : placeOf(state.map, five.place);
+  const crew = JSON.parse(five.crew).map((one) => {
+    if (one.role === 'companion') return { ...mateView(one), rides: one.rides };
+    const { role, id, name, classLevel: level } = one;
+    if (id === row.id) return { role, name, level, own: true, ...lookOf(row) };
+    const { classId, appearance, skin, evolution, outfit, form, mount = null, mountSkin = null, aura = null, trail = null, pets = [] } = one;
+    return { role, name, level, classId, appearance, skin, evolution, outfit, form, mount, mountSkin, aura, trail, pets };
+  });
+  return { areaId, crew };
+}
+
 function fiveView(state, five, row) {
   const place = five.place >= DOOR ? null : placeOf(state.map, five.place);
   const own = five.people.find((one) => one.character_id === row.id);
@@ -911,6 +953,7 @@ function fiveView(state, five, row) {
     ...(own && { vote: own.vote, canVote: five.state !== 'home' && !(five.place >= DOOR) }),
     leavesBy: five.leaves_by,
     backAt: five.back_at,
+    ...(five.crew && { way: wayOf(state, five, row) }),
     // Told only once it is home.
     ...(five.state === 'home' && { won: Boolean(five.won), deed: five.deed, ...(five.deed && place && { did: five.deed === 'chest' ? kindOf(place).chest : kindOf(place).guild, swapped: five.deed !== mapVote(five.people.map((one) => one.vote)) }), ...(own && { opened: Boolean(own.claimed_at) }) }),
   };
@@ -933,7 +976,7 @@ async function mapPage(db, player, guild, now) {
   const { row } = player;
   const weeks = weeksAround(now);
   const texts = mapTexts();
-  const { state, won, great, road } = await weekOf(db, row, guild, now, { chests: true });
+  const { state, won, great, road } = await weekOf(db, row, guild, now, { chests: true, way: true });
   const chests = [
     ...won.map((five) => {
       const map = JSON.parse(five.map);
@@ -1046,7 +1089,7 @@ export async function getFiveTrip(context) {
     level: trip.level,
     crew: crew.map(({ role, name, level, classLevel, character, companion, classId, appearance, skin, evolution, outfit, form }) =>
       role === 'companion'
-        ? { role, name, level: character.classLevel, classId: companion.classId, appearance: companion.appearance }
+        ? { ...mateView({ role, name, character, companion }), level: character.classLevel }
         : { role, name, level: classLevel ?? level, classId, appearance, skin, evolution, outfit, form },
     ),
     fights: trip.fights,

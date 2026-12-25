@@ -76,11 +76,11 @@ test('the Turoń, the Bies, the Rumak ze Szczeliny and the bear walk without a s
   }
 });
 
-test("a flight's canvases hold it with its light, to whole threes (far-view.js)", () => {
+test("a flight's canvases hold it with its light, to whole sixes (far-view.js)", () => {
   const rider = { src: '/rider.png', width: 96, height: 104, rises: [0, 3, 7] };
-  assert.deepEqual(sizesOf({ flight: { width: 155, height: 123, layers: [] }, rider, light: null }), { pad: 0, under: { width: 156, height: 123 }, over: { width: 96, height: 111 } });
+  assert.deepEqual(sizesOf({ flight: { width: 155, height: 123, layers: [] }, rider, light: null }), { pad: 0, under: { width: 156, height: 126 }, over: { width: 96, height: 114 } });
   const light = { color: '#ff0000', blurs: [2, 5], pad: 21 };
-  assert.deepEqual(sizesOf({ flight: { width: 188, height: 173, room: 54, layers: [] }, rider: null, light }), { pad: 21, under: { width: 285, height: 216 }, over: null });
+  assert.deepEqual(sizesOf({ flight: { width: 188, height: 173, room: 54, layers: [] }, rider: null, light }), { pad: 21, under: { width: 288, height: 216 }, over: null });
 });
 
 test('a picture that is not of palette numbers is left to the browser', async () => {

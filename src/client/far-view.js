@@ -38,10 +38,45 @@ export function farView(ratio, { height, path, land }) {
 }
 
 /**
- * A canvas's side of `size` pixels with room up to the next three. Safari
+ * The same for a line in which nobody may be over anybody (walk-line.js
+ * clearLine; a guild's five beyond the Brama Wypraw, guild-map.js; the author,
+ * 25.12.2026: „Na wszystkich telefonach trzeba oddalić widok żeby się nie
+ * zasłaniali”). It is seen from as far as it takes: with the most of the
+ * screen's pixels to one of a picture's, a whole number of them and no more
+ * than an exploration has there, at which a line `need` of the pictures' pixels
+ * long has room. Where one to one is still too many (a simple phone's or a
+ * computer's screen, and five of the widest mounts), as few as it takes: then a
+ * pixel of a picture is less than one of the screen's, so they are drawn softly
+ * (`soft`) and not with every sixth or so of their columns left out.
+ *
+ * And the smaller they are, the lower the scene is, so that they are not lost
+ * under the sky: as high as the whole of the land's picture over the path, the
+ * land and the path as much smaller as those on it.
+ * @param {number} ratio
+ * @param {{ height: number, path: number, land: { height: number, scale: number } }} scene
+ * @param {{ width: number, need: number }} line the width of the scene, in the page's pixels, and of the line
+ * @returns {{ scale: number, land: number, height: number, soft: boolean }}
+ */
+export function clearView(ratio, scene, { width, need }) {
+  const { height, path, land } = scene;
+  const most = (farView(ratio, scene)?.scale ?? 1) * ratio;
+  let pixels = Math.floor(most + HAIR) || most;
+  while (pixels > 1 && width * ratio < need * pixels) pixels -= 1;
+  if (width * ratio < need * pixels) pixels = (width * ratio) / need;
+  const scale = pixels / ratio;
+  // (In whole pixels of the page, no more than the land's picture fills.)
+  const high = Math.min(height, Math.floor((land.height * land.scale + path) * scale + HAIR));
+  const rows = Math.ceil((high * ratio - path * pixels) / land.height - HAIR);
+  return { scale, land: Math.min(land.scale, rows / ratio), height: high, soft: pixels < 1 - HAIR };
+}
+
+/**
+ * A canvas's side of `size` pixels with room up to the next six. Safari
  * paints a canvas on whole pixels of the page only, and two of an iPhone's
  * page are three of the farther scene's: a canvas 155 wide took 103 of them
- * and not 103⅓, and a few columns of the mount came out narrower.
+ * and not 103⅓, and a few columns of the mount came out narrower. On an older
+ * iPhone, where a guild's five has one of the screen's pixels to one of a
+ * picture's, one of the page's is two.
  * @param {number} size
  */
-export const inThrees = (size) => Math.ceil(size / 3) * 3;
+export const inSixes = (size) => Math.ceil(size / 6) * 6;

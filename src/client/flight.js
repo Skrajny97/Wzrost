@@ -25,7 +25,7 @@
 // So does a browser that cannot unpack them. The light is then a sheet too,
 // white, coloured as it is laid.
 
-import { inThrees } from './far-view.js';
+import { inSixes } from './far-view.js';
 
 /**
  * A layer of the flight: rows of `columns` pictures, each `width` × `height`;
@@ -276,12 +276,12 @@ const partsOf = (color) => /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(color
 
 /**
  * The size of the two canvases of a flight, with room for its light, and on
- * the right and under it to whole threes (far-view.js inThrees).
+ * the right and under it to whole sixes (far-view.js inSixes).
  * @param {Flown} flown
  */
 export function sizesOf({ flight, rider, light }) {
   const pad = light?.pad ?? 0;
-  const size = (/** @type {number} */ width, /** @type {number} */ height) => ({ width: inThrees(width + 2 * pad), height: inThrees(height + 2 * pad) });
+  const size = (/** @type {number} */ width, /** @type {number} */ height) => ({ width: inSixes(width + 2 * pad), height: inSixes(height + 2 * pad) });
   return {
     pad,
     under: size(flight.width + (flight.room ?? 0), flight.height),

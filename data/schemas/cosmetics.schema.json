@@ -255,6 +255,13 @@
                     "type": "integer",
                     "minimum": 1
                   },
+                  "drawn": {
+                    "description": "Od której do której kolumny klatki sięga to, co narysowane, we wszystkich klatkach razem (wpisuje tools/walk-columns.mjs --write). Z tego gra liczy, czy chowaniec mieści się przy swoim właścicielu w drużynie z gildii (src/client/walk-line.js clearLine).",
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": { "type": "integer", "minimum": 0 }
+                  },
                   "fly": {
                     "description": "Lata po całej scenie Walki (ogniki): od krawędzi do krawędzi i od drogi pod niebo, raz przed postacią, raz za nią, według scene-pet-fly-x w styles.css, a nie stoi w swoim miejscu (foot, ride). Dwa naraz lecą każdy na swojej wysokości. Arkusz to ruch w miejscu, ogonem w lewo.",
                     "type": "boolean"

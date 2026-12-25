@@ -280,7 +280,7 @@ describe('the Sklep Systemu in the engine', () => {
     }
     // The mossling hops about the figure (styles.css, scene-pet-roam): a hop
     // a sheet, nine frames at ten a second, eight hops to the keyframes' loop.
-    assert.deepEqual(item('mossling').pet.walk, { file: 'art/pets/mossling-hop.png', size: 64, frames: 9, fps: 10, roam: true, feet: 2 });
+    assert.deepEqual(item('mossling').pet.walk, { file: 'art/pets/mossling-hop.png', size: 64, frames: 9, fps: 10, roam: true, feet: 2, drawn: [14, 48] });
     // The wisp behind the character, the fox and the raven ahead of it.
     assert.deepEqual(['fox', 'raven', 'wisp'].map((id) => [item(id).pet.foot.behind ?? false, item(id).pet.ride.behind ?? false]), [[false, false], [false, false], [true, true]]);
     // Both wisps fly about the whole scene (styles.css, scene-pet-fly-x; the

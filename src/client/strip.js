@@ -19,7 +19,7 @@
 // so a strip takes over the sheet of one like it at once: else the mount would
 // be gone for a few frames each time, until its pictures were here again.
 
-import { inThrees } from './far-view.js';
+import { inSixes } from './far-view.js';
 
 /**
  * A row (or, by `columns`, rows) of `frames` pictures, each shown
@@ -101,9 +101,9 @@ export function stripOf({ src, frames, width, height, columns = frames, coarse =
   canvas.width = 0;
   canvas.height = 0;
   Object.assign(canvas.style, { width: `${width}px`, height: `${height}px` });
-  // With room to whole threes (far-view.js), which the mount's window cuts
+  // With room to whole sixes (far-view.js), which the mount's window cuts
   // off; of what is coarse, and soft, nobody sees the pixels.
-  const whole = coarse === 1 ? inThrees : (/** @type {number} */ size) => size;
+  const whole = coarse === 1 ? inSixes : (/** @type {number} */ size) => size;
   const what = [src, frames, width, height, columns, coarse].join('|');
   let wanted = false;
   let at = 0;

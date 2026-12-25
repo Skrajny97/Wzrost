@@ -14112,6 +14112,16 @@ button.farm-plot {
     var(--land, none) 0 0 / var(--land-width) var(--land-height) repeat-x,
     var(--land, none) 0 calc(9px * var(--far)) / var(--land-width) var(--land-height) repeat-x;
 }
+/* Where a pixel of their pictures takes less than one of the screen's, a
+   guild's five (scenes.js standClear) are drawn softly: pixel for pixel, some
+   of their columns would be left out. So are those on foot alone, who walk
+   smaller beside riders, where the riders are drawn one to one. */
+.scene-walk--soft .scene-ride-mount,
+.scene-walk--soft .scene-ride-rider,
+.scene-walk--soft .scene-frames,
+.scene-walk--soft-afoot .scene-member--afoot .scene-frames {
+  image-rendering: auto;
+}
 /* A pet on the way (scenes.js stand, pet-places.js): its frames at its place
    in the scene, --x from the scene's middle and --y over its bottom, in
    front of the figures or behind them (its z-index from there). Pets start
@@ -26523,6 +26533,17 @@ button.tcard-slot {
   height: clamp(244px, calc(100dvh - 608px), 372px);
 }
 
+/* So does the scene of the own five on its way, but never more than leaves the
+   names clear of the places under them; and whatever place is picked, so the
+   picture keeps its height under the finger. */
+.gmap-card--away .gmap-land {
+  height: clamp(272px, calc(100dvh - 720px), 372px);
+}
+
+.gmap-card--away .gmap-land--long {
+  height: clamp(330px, calc(100dvh - 720px), 380px);
+}
+
 .gmap-layer {
   position: absolute;
   inset: 0;
@@ -26844,6 +26865,16 @@ button.tcard-slot {
 
 .gmap-seat-state {
   color: var(--text-muted);
+}
+
+/* The own five on its way, between the picture and its words (scenes.js), from
+   edge to edge as an exploration's. */
+.gmap-way {
+  border-bottom: 1px solid var(--bark-line);
+}
+
+.gmap-way .scene-walk {
+  border-radius: 0;
 }
 
 .gmap-info {
@@ -27523,6 +27554,10 @@ p.gmap-sheet-line {
 
 :root[data-layout='desktop'] .gmap-land:has(+ .gmap-sunday) {
   height: clamp(316px, calc(100dvh - 448px), 384px);
+}
+
+:root[data-layout='desktop'] .gmap-card--away .gmap-land {
+  height: clamp(320px, calc(100dvh - 596px), 384px);
 }
 
 :root[data-layout='desktop'] .gmap-gate {
@@ -28553,6 +28588,16 @@ p.gmap-sheet-line {
   z-index: 1;
   inset: 0 calc(50% + 4px) 0 -300px;
   overflow: hidden;
+}
+
+/* Of those who go clear of each other (scenes.js standClear): no farther than
+   to the next one; and of a trail of prints, from the farthest of them. */
+.scene-ribbon--short {
+  left: calc(50% - var(--trail-room, 0px));
+}
+
+.scene-ribbon--prints {
+  right: calc(50% - 16px);
 }
 
 .scene-ribbon .scene-step--band {
