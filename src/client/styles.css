@@ -17454,6 +17454,16 @@ button.farm-plot {
   margin: -2px -5px -2px -4px;
 }
 
+.order-asker {
+  min-width: 0;
+  color: #5d4c33;
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
 .order-label {
   color: #8c2f1f;
   font-family: var(--font-system);

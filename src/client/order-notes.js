@@ -118,9 +118,12 @@ const labelsOf = (order, look) =>
  * the day's rerolls left. `board` and `brotherhoods` are the Osada's as the
  * server tells them, `apply` takes the server's answer to an action and draws
  * the screen again, and `clocks` gets what keeps the countdowns right every
- * second.
+ * second. `oakFrom`: the level the oak's privileges open from, for a character
+ * still below it (the author, 25.12.2026: „Ten dąb to powinien być
+ * odblokowywany od 100 poziomu”), or null; till then the orders come without
+ * their share of an acorn.
  */
-export function ordersBoard({ board, brotherhoods, chest, apply, clocks }) {
+export function ordersBoard({ board, brotherhoods, chest, apply, clocks, oakFrom = null }) {
   // Till when an order hangs: a slot's its own week, the day's and the week's
   // till the next one comes.
   const endOf = (order, look) => ({ day: board.dailyEndsAt, week: board.weeklyEndsAt })[look] ?? order.expiresAt;
@@ -340,7 +343,8 @@ export function ordersBoard({ board, brotherhoods, chest, apply, clocks }) {
   }
 
   // Any other order: an acorn's share and the wax seal of the Bractwo in the
-  // corners, who asks with the good, or two goods alone.
+  // corners, who asks with the good, or two goods alone. Without the oak, the
+  // name of who asks stands in the acorn's corner.
   function slotNote(order) {
     const stock = stockOf(order, chest);
     const label = order.special ? t('Specjalne') : order.extra ? t('Dodatkowe') : null;
@@ -349,7 +353,7 @@ export function ordersBoard({ board, brotherhoods, chest, apply, clocks }) {
       'slot',
       stock,
       '',
-      h('div', { class: 'order-top' }, acornPay(order), orderSprite(`seal-${order.brotherhood}`)),
+      h('div', { class: 'order-top' }, acornPay(order) || h('span', { class: 'order-asker', text: order.who?.name }), orderSprite(`seal-${order.brotherhood}`)),
       h('div', { class: 'order-pics' }, stock.length === 1 && order.who && orderSprite(`folk-${order.who.id}`), stock.map(goodPicture)),
       stock.map(goodLine),
       label && h('p', { class: 'order-label', text: label }),
@@ -377,7 +381,9 @@ export function ordersBoard({ board, brotherhoods, chest, apply, clocks }) {
   if (notes.length % 2 === 1) notes[0].classList.add('order-note--row');
   const slots = board.slots.map((slot) => (slot.order ? slotNote(slot.order) : emptyPlace((time) => t('Nowe zlecenie za {time}', { time }), { at: slot.readyAt })));
   // The fourth place, till the oak's privilege opens it.
-  const fourth = slots.length === 3 && emptyPlace(t('Czwarte zlecenie odblokujesz na Dębie Bractw'), { art: orderSprite('acorn') });
+  const fourth =
+    slots.length === 3 &&
+    emptyPlace(oakFrom ? t('Czwarte zlecenie odblokujesz na Dębie Bractw, od {level}. poziomu', { level: oakFrom }) : t('Czwarte zlecenie odblokujesz na Dębie Bractw'), { art: orderSprite('acorn') });
   return h(
     'section',
     { class: 'orders-part', 'aria-label': t('Zlecenia') },

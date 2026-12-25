@@ -23362,7 +23362,7 @@ Autor: „Niech te zlecenia się też lepiej wyświetlają w sensie będą ładn
 1. **Kartki zamiast rozwijanej listy.** Zlecenia wiszą na deskach jak kartki na gwoździach: złote zlecenie dnia i zlecenie tygodnia z popiersiem mistrza Bractwa na całą szerokość, zwykłe po dwa w rzędzie, a na komputerze po cztery. Kartka mówi, kto prosi, o co i ile tego jest, ile złota i ile procent żołędzia da zlecenie.
 2. **Skrzynia Konta liczy się od razu:** „9 + 12 / 21”, jaśniejszy kawałek paska i mała skrzynia przy obrazku. „Oddaj” dalej najpierw pyta, a przy kilku rzeczach mówi, ile czego weźmie.
 3. **Reszta w okienku.** Stuknięcie kartki poza przyciskami pokazuje to, co mówiła rozwinięta karta: zdanie, termin, stan w Skrzyni Konta, reputację, uwagi o wyrobach i „Poproś gildię” przy każdej brakującej rzeczy.
-4. **Puste miejsca** odliczają czas do następnego zlecenia, a czwarte przypomina o przywileju z Dębu Bractw. Po północy tablica sama prosi o zlecenie nowego dnia.
+4. **Puste miejsca** odliczają czas do następnego zlecenia, a czwarte przypomina o przywileju z Dębu Bractw. Po północy tablica sama prosi o zlecenie nowego dnia. Dąb otwiera się od 100. poziomu (autor: „Ten dąb to powinien być odblokowywany od 100 poziomu”): niżej kartki nie mówią o żołędziu, w jego rogu stoi imię tego, kto prosi, a czwarte miejsce mówi, od którego poziomu.
 5. **Sołtys jest pod tablicą**, nie nad nią, a karta „Bractwa” pod zleceniami zniknęła, bo stopnie są w okienku dębu. Adres jego stołu do kart (`#/osada/board/cards`) nadal pokazuje sołtysa i karty na górze.
 6. **Rozstrzygnięte szczegóły:**
    - każdy obrazek stoi w całkowitej wielokrotności swojej wielkości, a pochyla się tylko papier, żeby piksele i litery zostały proste;

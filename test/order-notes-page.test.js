@@ -148,6 +148,19 @@ describe('the notes on the board', () => {
     assert.deepEqual(under(screen, 'oak-choice-kind').map((kind) => [kind.textContent, kind.getAttribute('aria-pressed')]), [['zioła', 'false'], ['ryby', 'true']]);
   });
 
+  test('below the oak\'s level no order speaks of an acorn: who asks stands in its corner, and the fourth place says from which level', async () => {
+    const bare = (one) => ({ ...one, acorn: null });
+    board = { ...board, daily: bare(board.daily), weekly: bare(board.weekly), slots: board.slots.map((slot) => ({ order: bare(slot.order) })) };
+    await open();
+    assert.equal(under(screen, 'order-share').length, 0);
+    assert.deepEqual(said(screen, 'order-asker'), ['Dobrochna', 'Nawojka', 'Żegota']);
+    under(notes()[2], 'order-open')[0].click();
+    assert.ok(!dialog.textContent.includes('żołędzia') && !under(notes()[2], 'order-open')[0].getAttribute('aria-label').includes('żołędzia'));
+    const { ordersBoard } = await import('../src/client/order-notes.js');
+    const fourth = (oakFrom) => said(ordersBoard({ board, brotherhoods: [], chest, apply() {}, clocks: [], oakFrom }), 'order-place');
+    assert.deepEqual([fourth(100), fourth(null)], [['Czwarte zlecenie odblokujesz na Dębie Bractw, od 100. poziomu'], ['Czwarte zlecenie odblokujesz na Dębie Bractw']]);
+  });
+
   test('the sołtys stands under his board, over it only where the address leads to his cards; the Bractwa have no card there', async () => {
     const inOrder = (...names) => {
       const found = screen.find((node) => names.some((name) => node.classList.contains(name)));
