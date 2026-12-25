@@ -1,0 +1,23 @@
+{
+  "id": "epic3-archer-dragon",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Dragon Slayer, a human archer who has killed the greatest of dragons and wears it: a tall powerful man about thirty years old, his hard handsome human face fully visible, bright and well drawn, light natural skin, an old scar across one cheek, short dark stubble, long black hair tied back, eyes glowing like embers, armour of large overlapping dark blood-red dragon scales with black iron edges and embers glowing in the gaps between the scales, his left shoulder guard is the huge horned skull of a dragon with long black horns, a great cloak made of a real dragon's wing, dark red leathery membrane stretched between long bone fingers that end in claws, spreads wide behind him down to the ground, a belt of dragon teeth, black gauntlets, scaled greaves and boots, one hand holds upright at his side a giant bow carved of two black curved dragon horns with a string of ember light, the other lowered hand holds an arrow of blazing orange fire pointing to the ground, a palette of blood red, black horn, bone and glowing ember orange; stands calm and proud for the portrait, chest to the viewer in three-quarter view, both feet firmly on the ground, whole inside the image with empty space on every side, nothing cut off, tall heroic human proportions with a small head, the figure about four fifths of the image height, nothing floating around the figure, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/perun-son-male.png",
+      "usage": "only the calm proud stance, the human body proportions, the height, the size of the head, the light human skin and the level of detail; not the golden sun ring and not the golden armour"
+    },
+    {
+      "path": "src/client/art/portraits/archer-male.png",
+      "usage": "the drawing of the human face and the light skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08036993283695645
+  },
+  "images": 4
+}
