@@ -180,6 +180,9 @@ describe('the oak over the API', () => {
   test('what brings the next acorn nearest: an order of the board or the day’s, the week’s, a poster and a gift, three at most', async () => {
     const hold = async (stock = {}) => (await db()).prepare('UPDATE characters SET herbs = ?, pantry = ?, resources = ?').bind(...['herbs', 'pantry', 'resources'].map((column) => JSON.stringify(stock[column] ?? {}))).run();
     const soon = async () => (await view()).oak.soon.map(({ kind, ready, acorn }) => [kind, ready, acorn]);
+    // A gift, for which there is gold, never takes the place of one of these.
+    await set({ board: board() });
+    assert.deepEqual((await soon()).map(([kind]) => kind), ['weekly', 'order', 'wanted']);
     // Every gift of the day given, till the end of this test.
     const day = e.questPeriod('daily', Date.now(), content).key;
     await set({ board: board(), gifts: { given: Object.fromEntries(content.settlement.residents.map(({ id }) => [id, day])) } });
@@ -212,7 +215,8 @@ describe('the oak over the API', () => {
     };
     assert.deepEqual(await deliver('daily'), [5, [['weekly', true, 25], ['order', false, 10], ['wanted', false, 10]]]);
     assert.deepEqual(await deliver('weekly'), [30, [['order', false, 10], ['wanted', false, 10]]]);
-    // A gift can be given at once, so it comes first: gold, and then a rare gem for the Zaklinaczka, worth more. With it no more than three.
+    // With the week's order done there is a place for a gift, and as it can be given at once it comes first: gold, and then a rare gem for the
+    // Zaklinaczka, worth more.
     await set({ ...(await osada()), gifts: {} });
     await hold();
     assert.deepEqual((await view()).oak.soon.map(({ kind, ready, acorn, name, resident }) => [kind, ready, acorn, name, resident])[0], ['gift', true, 1, 'Bogumił', 'headman']);
