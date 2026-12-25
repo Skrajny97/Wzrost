@@ -1,0 +1,14 @@
+{
+  "id": "skin-epic-wrath-male-a-cloak",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture: only the long heavy cloak that hangs close behind the walking man: smooth heavy cloth of deep violet in long straight folds from the shoulders down, light violet on the ridges, rich violet between, almost black in the depths; along one fold runs one thin crisp bolt of golden lightning with a white core, broken in sharp small angles, with two short side branches, fading out before the hem; the lowest quarter of the cloth dissolves into soft curling billows and wisps of dark storm cloud, slate violet with a little silver light on their tops, all of one piece with the cloak. One calm simple shape with a crisp dark outline, no loose specks, no rope, no straight cord, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic-wrath-a-cloak.png",
+  "mask": "art/inputs/walks/epic-wrath-a-cloak-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08041313809818691
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "skin-epic-wrath-male-b-train",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture: only the end of the train of his long midnight violet robe, trailing low over the ground: the smooth folds of the cloth dissolve into soft curling wisps and a few flat billows of dark storm cloud, slate violet, dark beneath, a little silver light on their tops, growing thinner to the left and ending in one curled wisp, all of one piece with the robe. Not a row of balls, no loose specks, crisp dark outline, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic-wrath-b-train.png",
+  "mask": "art/inputs/walks/epic-wrath-b-train-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0802226759062873
+  },
+  "images": 1
+}
