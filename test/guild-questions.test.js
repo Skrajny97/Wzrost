@@ -60,6 +60,6 @@ describe('the questions of a look', () => {
     // Who goes in the own five on its way comes with the fives, unasked for.
     await as('borys', 'POST', '/api/guild/map/seat', { place: 1, vote: 'chest' });
     const [five] = (await looked('/api/guild/map', getGuildMap, 3)).map.fives;
-    assert.deepEqual([five.state, five.way.walkers.length], ['road', 1]);
+    assert.deepEqual([five.state, five.way.crew.map((one) => one.name)], ['road', ['Ada', 'Borys']]);
   });
 });

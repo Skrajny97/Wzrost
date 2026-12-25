@@ -111,15 +111,16 @@ function enliven(clock, box, { src, life, size, place, seed, fps = TICKS, lag = 
  * @param {Clock} clock
  * @param {HTMLElement} holder
  * @param {HTMLElement} element
- * @param {{ src: string, life: Life, size: Size, seed: number, marks: boolean, speed: number, bottom: string }} how
- *   `speed`: how many of its own pixels a second the road goes back; `bottom`: where its box stands over the holder's
+ * @param {{ src: string, life: Life, size: Size, seed: number, marks: boolean, speed: number, bottom: string, apart?: boolean }} how
+ *   `speed`: how many of its own pixels a second the road goes back; `bottom`: where its box stands over the holder's;
+ *   `apart`: in a line where they go clear of each other (road)
  */
-export function epicWalk(clock, holder, element, { marks, speed, bottom, ...how }) {
+export function epicWalk(clock, holder, element, { marks, speed, bottom, apart, ...how }) {
   const { src, life, size } = how;
   const back = speed / TICKS;
   enliven(clock, element, { ...how, place: 'walk', marks, back, hide: (drawn) => (element.style.backgroundImage = drawn ? 'none' : '') });
   if (!marks) return;
-  const lay = road(clock, holder, life.living, 'walk', { loop: APART, fps: TICKS, lag: 0, speed });
+  const lay = road(clock, holder, life.living, 'walk', { loop: APART, fps: TICKS, lag: 0, speed, apart });
   withFigure(src, life, 'walk', size, (figure) => lay({ marks: marksOf(figure, back), left: -size.width / 2 - figure.room.left, bottom, ground: figure.room.top + size.height - 1 }));
 }
 
@@ -156,32 +157,33 @@ export function epicSeat(rider, pad, lower) {
  * Under a mount: what its hooves throw up, each where it comes down.
  * @param {Clock} clock
  * @param {HTMLElement} holder
- * @param {{ living: Living, hooves: { stride: number, falls: number[][] }, fps: number, lag: number, speed: number, left: number, bottom: string, ground: number, off: boolean }} how
+ * @param {{ living: Living, hooves: { stride: number, falls: number[][] }, fps: number, lag: number, speed: number, left: number, bottom: string, ground: number, off: boolean, apart?: boolean }} how
  *   `hooves`: walk.mounts.<id>.hooves (data/animations.json): the picture, the column and the row of each fall in a stride;
  *   `off`: whether its pictures are drawn off the page's thread (flight-stage.js), and so are these then
  */
-export function epicHooves(clock, holder, { living, hooves: { stride, falls }, fps, lag, speed, left, bottom, ground, off }) {
+export function epicHooves(clock, holder, { living, hooves: { stride, falls }, fps, lag, speed, left, bottom, ground, off, apart }) {
   // As many strides on each half of the road as its marks last.
   const strides = Math.ceil((LIFE[living].ride * everyOf(fps)) / stride);
   const marks = Array.from({ length: 2 * strides }, (_, turn) => falls.map(([picture, x, y]) => ({ tick: turn * stride + picture, x, y, long: 0, drop: null }))).flat();
-  road(clock, holder, living, 'ride', { loop: 2 * strides * stride, fps, lag, speed, off })({ marks, left, bottom, ground });
+  road(clock, holder, living, 'ride', { loop: 2 * strides * stride, fps, lag, speed, off, apart })({ marks, left, bottom, ground });
 }
 
 // ---- The road ----
 
 /**
  * The marks an epic skin leaves on the road, in the holder of the one on the
- * way.
+ * way; in a line where they go clear of each other (`apart`, scenes.js
+ * standClear) as far as to the next one.
  * @param {Clock} clock
  * @param {HTMLElement} holder
  * @param {Living} living
  * @param {'walk' | 'ride'} place
- * @param {{ loop: number, fps: number, lag: number, speed: number, off?: boolean }} time the marks come back after `loop` pictures, `fps` a second
+ * @param {{ loop: number, fps: number, lag: number, speed: number, off?: boolean, apart?: boolean }} time the marks come back after `loop` pictures, `fps` a second
  * @returns {(way: { marks: Mark[], left: number, bottom: string, ground: number }) => void}
  *   lays the marks once they are known, each at the picture (`tick`) it comes at. `left`: how far right of the
  *   holder's middle their x counts from; `ground`: the row that lies at `bottom`
  */
-function road(clock, holder, living, place, { loop, fps, lag, speed, off = false }) {
+function road(clock, holder, living, place, { loop, fps, lag, speed, off = false, apart = false }) {
   const seconds = loop / fps;
   // Both are there from the first, so that they set off with the road; the
   // second half a loop later.
@@ -192,7 +194,7 @@ function road(clock, holder, living, place, { loop, fps, lag, speed, off = false
     layer.style.animationDelay = `calc(var(--scene-phase, 0s) - ${(lag / 1000 + seconds - (half * seconds) / 2).toFixed(4)}s)`;
     return layer;
   });
-  holder.append(...layers);
+  holder.append(...(apart ? [h('div', { class: 'epic-ground' }, layers)] : layers));
   return ({ marks, left, bottom, ground }) => {
     const back = speed / fps;
     /** @type {HTMLCanvasElement[]} */

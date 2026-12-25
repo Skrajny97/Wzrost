@@ -206,7 +206,7 @@ describe('what the steps leave on the road', () => {
 
 describe('on the page', () => {
   const page = narratorPage();
-  const saved = { Image: globalThis.Image };
+  const saved = { Image: globalThis.Image, CSS: globalThis.CSS };
   let walkScene;
   let portraitLayers;
   let setMotion;
@@ -260,6 +260,18 @@ describe('on the page', () => {
     assert.deepEqual((await scene(someone({ trail: 'trail-fire' }, 'horse'))).alive(), [1, 0, 0]);
     // Any other outfit is as it always was.
     for (const outfit of ['eclipse', null]) assert.deepEqual((await scene(someone({ outfit }))).alive(), [0, 0, 0]);
+  });
+
+  test('in a line where they go clear of each other (a guild’s five) its marks end before the next one', async () => {
+    globalThis.CSS = { supports: (name) => name === 'zoom' };
+    const others = [{ classId: 'warrior', appearance: 'female', skin: null, outfit: 'mountain-spirit', mount: 'horse' }, { classId: 'warrior', appearance: 'male', skin: null, outfit: 'eclipse', mount: null }];
+    const drawn = (how) => walkScene({ regionId: 'windfalls', party: { walkers: others } }, someone(), how).element;
+    const [apart, beside] = [drawn({ clear: true, width: 366 }), drawn()];
+    globalThis.CSS = saved.CSS;
+    await settled();
+    const of = (element, name) => element.find((node) => node.classList.contains(name));
+    assert.deepEqual(of(apart, 'epic-ground').map((ground) => of(ground, 'epic-road').length), [2, 2]);
+    assert.deepEqual([of(beside, 'epic-ground').length, of(beside, 'epic-road').length], [0, 4]);
   });
 
   test('one drawn anew is alive at once, the picture itself put away', async () => {

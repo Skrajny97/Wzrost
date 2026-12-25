@@ -397,18 +397,20 @@ export function chatChannels({ own = false } = {}) {
 }
 
 // What the page is told of those on the way: while the epic skins are off
-// (EPIC_SKINS) nothing of theirs, neither their riders' boxes nor where a
-// mount's hooves come down.
+// (EPIC_SKINS) nothing of theirs, neither how wide their walkers are, nor
+// their riders' boxes, nor where a mount's hooves come down.
 function wayPictures(all, game) {
   if (epicSkinsOn()) return all;
   const looks = Object.values(game.cosmeticsById).flatMap((item) => (item.living ? [`${item.look}-`] : []));
   const known = (id) => !looks.some((look) => id.startsWith(look));
-  const { rider, mounts } = all.walk;
+  const others = (list) => Object.fromEntries(Object.entries(list).filter(([id]) => known(id)));
+  const { walker, rider, mounts } = all.walk;
   return {
     ...all,
     walk: {
       ...all.walk,
-      rider: { ...rider, large: { ...rider.large, ids: rider.large.ids.filter(known) }, scales: Object.fromEntries(Object.entries(rider.scales).filter(([id]) => known(id))) },
+      walker: { ...walker, drawn: others(walker.drawn) },
+      rider: { ...rider, large: { ...rider.large, ids: rider.large.ids.filter(known) }, scales: others(rider.scales) },
       mounts: Object.fromEntries(Object.entries(mounts).map(([id, mount]) => [id, { ...mount, hooves: undefined }])),
     },
   };
