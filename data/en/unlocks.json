@@ -58,7 +58,7 @@
   },
   "settlement": {
     "name": "Settlement",
-    "message": "Settlement unlocked. The residents wait in the World tab."
+    "message": "Settlement unlocked. The residents wait in the Settlement tab."
   },
   "cultivation": {
     "name": "Cultivation",
@@ -66,7 +66,7 @@
   },
   "arena": {
     "name": "Arena",
-    "message": "Arena unlocked. In the Settlement you can face other players' characters there."
+    "message": "Arena unlocked. In the Settlement tab you can face other players' characters there."
   },
   "party": {
     "name": "Pact",
