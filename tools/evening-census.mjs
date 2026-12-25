@@ -229,6 +229,17 @@ for (const [name, who] of [['klasa obrońcy', 'target_id'], ['klasa Najeźdźcy'
 const tries = await select(`SELECT n, COUNT(*) AS people, SUM(won = 0) AS none FROM (SELECT invader_id, COUNT(*) AS n, SUM(winner = 'invader') AS won FROM invasions WHERE ${settled()} AND invader_id IS NOT NULL GROUP BY invader_id) GROUP BY n ORDER BY n`);
 console.log(`  Najeźdźcy według liczby najazdów: ${tries.map((row) => `${row.n}: ${row.people < LEAST ? `<${LEAST}` : `${row.people}, bez wygranej ${share(row.none, row.people)}`}`).join('; ')}`);
 
+// The Teren Bractw (brotherhood-place.js), in the game since 0.8.80: how many
+// of the characters in the game in the last day from level 20 have come to
+// the glade, and how many have done something there since.
+const glade = await one(
+  `SELECT COUNT(*) AS grown, COALESCE(SUM(p.character_id IS NOT NULL), 0) AS came, COALESCE(SUM(p.version > 3), 0) AS played
+   FROM characters c LEFT JOIN brotherhood_places p ON p.character_id = c.id WHERE c.role IN ('player', 'aside') AND c.level >= 20 AND c.seen_at > ?`,
+  [now - DAY],
+);
+console.log('== Teren Bractw');
+console.log(`  postaci od 20. poziomu w grze przez ostatnią dobę ${few(glade.grown)}, na polanie było ${few(glade.came)} (${share(glade.came, glade.grown)}), coś tam zrobiło ${few(glade.played)}`);
+
 // The Sklep Systemu's Fridays (friday-sale.js): the goods cheaper on the last
 // two, by their names in the shop.
 const names = Object.fromEntries((rules.cosmetics ?? []).map((good) => [good.id, good.name]));
