@@ -1,26 +1,51 @@
-// What the privileges of the brotherhoods' oak (Teren Bractw, 3369) give a
-// character in the rest of the game. A privilege is one of the leaves taken
-// under the oak (brotherhood-oak.js in the engine), kept with the glade in
-// brotherhood_places; loadPlayer puts them on the character's row
-// (`row.leaves`), so whatever reads the row can ask. What a privilege needs
-// to remember (the day it was last used, what the player chose for it) is
-// kept in the Osada's state, under `oak`. Only where BROTHERHOODS is on;
-// without it, and without the privilege, everything here is 0 or null.
+// What the privileges of the brotherhoods' oak (3369) give a character in the
+// rest of the game. The oak stands in the Osada (DECISIONS.md, „Dąb Bractw w
+// Osadzie”; settlement-oak.js in the engine), and its privileges taken are
+// kept in the Osada's state, `oak.leaves`; where the Teren Bractw is on
+// (BROTHERHOODS) it is that oak (brotherhood-oak.js), and they are kept with
+// the glade in brotherhood_places. Either way loadPlayer puts them on the
+// character's row (`row.leaves`), so whatever reads the row can ask. What a
+// privilege needs to remember (the day it was last used, what the player
+// chose for it) is kept in the Osada's state, under `oak`. Without the
+// privilege everything here is 0 or null.
 
-import { mealBonusText, questPeriod, sideDish, sideMealOf } from '../engine/index.js';
+import { acornShare, mealBonusText, oakAcorns, oakPrivileges, privilegesTaken, questPeriod, sideDish, sideMealOf } from '../engine/index.js';
+import { decimalText, say } from '../engine/text.js';
 import { content } from './content.js';
 import { brotherhoodsOn } from './features.js';
 
 const powers = new WeakMap();
-// The number of every privilege, by its id (data/brotherhood-place.json).
+// The number of every privilege of either oak, by its id
+// (data/brotherhood-place.json, and data/settlement.json's `oak.instead`).
 function numbers() {
-  const { oak } = content().brotherhoodPlace;
-  if (!powers.has(oak)) powers.set(oak, Object.fromEntries(oak.leaves.map((leaf) => [leaf.id, leaf.power])));
+  const { oak } = content();
+  if (!powers.has(oak)) powers.set(oak, Object.fromEntries([...oak.leaves, ...oakPrivileges(content())].map(({ id, power }) => [id, power])));
   return powers.get(oak);
 }
 
 // The number of a privilege the character has taken, 0 without it.
-export const leafOf = (row, id) => (row?.leaves?.includes(id) && brotherhoodsOn() ? (numbers()[id] ?? 0) : 0);
+export const leafOf = (row, id) => (row?.leaves?.includes(id) ? (numbers()[id] ?? 0) : 0);
+
+// Whether the oak stands in the Osada: where the glade has none of its own.
+export const osadaOakOn = () => Boolean(content().settlement?.oak) && !brotherhoodsOn();
+
+// The privileges a character's row says it has taken in the Osada.
+export const osadaLeaves = (row) => privilegesTaken(oakNotes(row).leaves, content());
+
+// How much of an acorn so much reputation is, in percent (acornShare), or
+// null on the glade's oak, whose acorns ripen another way.
+export const acornOf = (points) => (osadaOakOn() ? acornShare(points, content()) : null);
+
+// A day's trade with a resident (tradeView in the engine) with what its
+// reputation is of an acorn, so far today and at most.
+export const tradeAcorns = (trade) => (osadaOakOn() ? { ...trade, acorn: { today: acornOf(trade.today), daily: acornOf(trade.daily) } } : trade);
+
+// The report's line for the reputation an event gave (`reputation`, by the
+// Bractwo), as part of an acorn; none without it.
+export function acornLines(reputation) {
+  const percent = acornOf(Object.values(reputation ?? {}).reduce((sum, points) => sum + points, 0));
+  return percent > 0 ? [say(content().texts, 'oakAcorn', 0, { percent: decimalText(percent, content()) })] : [];
+}
 
 // What the character's privileges remember.
 export const oakNotes = (row) => JSON.parse(row.settlement ?? '{}').oak ?? {};
@@ -54,16 +79,16 @@ export function boardOak(row) {
   return { more: leafOf(row, 'fourth-order'), weeklyMore: leafOf(row, 'second-weekly'), smaller: leafOf(row, 'smaller-orders'), kinds };
 }
 
-// What the page tells of the privileges outside the glade, or null without
+// What the page tells of the privileges outside the oak, or null without
 // any: Krótsza droga and Pełne juki while they wait for the day's
 // exploration.
 export function oakView(row, now) {
-  if (!brotherhoodsOn() || !row.leaves?.length) return null;
+  if (!row.leaves?.length) return null;
   const notes = oakNotes(row);
   const today = oakDay(now);
   const shortcut = notes.shortcut !== today && leafOf(row, 'shortcut');
   return {
-    shortcut: shortcut ? { minutes: shortcut, from: content().brotherhoodPlace.oak.shortcutFrom } : null,
+    shortcut: shortcut ? { minutes: shortcut, from: content().oak.shortcutFrom } : null,
     bags: notes.bags !== today && leafOf(row, 'full-bags') > 0,
     // Podwójna rozbiórka, while it waits for the day's item.
     twice: notes.twice !== today && leafOf(row, 'double-scrap') > 0,
@@ -71,3 +96,6 @@ export function oakView(row, now) {
     side: sideView(row),
   };
 }
+
+// Whether an acorn waits to be spent on the Osada's oak.
+export const acornWaits = (row, reputation) => osadaOakOn() && oakAcorns(reputation, osadaLeaves(row), content()).left > 0;

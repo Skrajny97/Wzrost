@@ -77,7 +77,7 @@ export * from './encyclopedia.js';
 export * from './evolutions.js';
 export * from './gift-codes.js';
 export * from './settlement.js';
-export { acornShare } from './settlement-oak.js';
+export { acornShare, oakAcorns, oakPrivileges, privilegesTaken } from './settlement-oak.js';
 export * from './brotherhood-rewards.js';
 export * from './brotherhood-place.js';
 export { bestOf, startGifts } from './brotherhood-start.js';

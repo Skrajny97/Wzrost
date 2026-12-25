@@ -39,6 +39,7 @@ import { content } from './content.js';
 import { perksBy } from './fresh-start.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
+import { tradeAcorns } from './oak.js';
 import { requireOpen, settlementOf, settlementView } from './settlement.js';
 import { weekFor } from './weeks.js';
 import { sellBonusAt } from './perks.js';
@@ -124,7 +125,7 @@ export function tanneryView(player, stored, now) {
     // At his best price already: no "more with a better relation".
     best: premium >= Math.max(...tuning().premium),
     goods: goods.map((good) => ({ ...good, price: price(good.key) })),
-    trade: tradeView(stored.tanneryTrade, player.row.level, now, content(), reputation),
+    trade: tradeAcorns(tradeView(stored.tanneryTrade, player.row.level, now, content(), reputation)),
     shop: {
       goods: offered.map(({ key, price: cost }) => ({ ...goodView(key, 1), price: cost })),
       next: next && { standing: next.standing, rarity: next.rarity },

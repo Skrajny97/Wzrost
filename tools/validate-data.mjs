@@ -2333,6 +2333,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 function checkSettlement(data, { rarities }) {
   const errors = [];
   const { places, residents, brotherhoods, standings, orders, reforge } = data.settlement;
+  // The oak on the board: what hangs there in the place of one of the glade's
+  // privileges, and the camp's buildings some do nothing without.
+  const { oak } = data.settlement;
+  const leaves = data['brotherhood-place']?.oak.leaves.map((leaf) => leaf.id) ?? [];
+  for (const [id, other] of Object.entries(oak?.instead ?? {})) if (!leaves.includes(id) || leaves.includes(other.id)) errors.push(`settlement.json: oak.instead: "${id}" ma być przywilejem z brotherhood-place.json, a "${other.id}" nowym`);
+  for (const [id, building] of Object.entries(oak?.needs ?? {})) {
+    if (!leaves.some((leaf) => (oak.instead?.[leaf]?.id ?? leaf) === id)) errors.push(`settlement.json: oak.needs: nieznany przywilej "${id}"`);
+    if (!data.buildings.some((one) => one.id === building)) errors.push(`settlement.json: oak.needs: nieznany budynek "${building}"`);
+  }
   uniqueIds(errors, 'settlement (miejsca)', places);
   const residentIds = uniqueIds(errors, 'settlement (mieszkańcy)', residents);
   const brotherhoodIds = uniqueIds(errors, 'settlement (bractwa)', brotherhoods);

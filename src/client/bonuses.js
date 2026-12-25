@@ -7,10 +7,7 @@
 // obecne"; "2 mikstury -> 4 walki i tak będziemy to wyświetlać i opisywać,
 // wszędzie").
 
-import { dishSprite, potionSprite } from './art.js';
-// [Bractwa]
-import { hutsArt } from './art.js';
-// [/Bractwa]
+import { dishSprite, oakSprite, potionSprite } from './art.js';
 import { h, icon } from './dom.js';
 import { countOf, formatMinutes } from './format.js';
 import { t } from './i18n.js';
@@ -61,12 +58,11 @@ export function bonusList(character) {
           ),
         );
       }),
-      // [Bractwa]
       bags &&
         h(
           'li',
           { class: 'bonus-row' },
-          h('span', { class: 'bonus-art', 'aria-hidden': 'true' }, h('img', { src: hutsArt('perk-full-bags'), alt: '', width: 32, height: 32, class: 'sprite', draggable: 'false' })),
+          h('span', { class: 'bonus-art', 'aria-hidden': 'true' }, oakSprite('perk-full-bags', 32)),
           h(
             'span',
             { class: 'bonus-text' },
@@ -86,7 +82,6 @@ export function bonusList(character) {
             h('span', { class: 'bonus-left', text: t('jeszcze {time} wypraw', { time: formatMinutes(side.left) }) }),
           ),
         ),
-      // [/Bractwa]
       meal &&
         h(
           'li',

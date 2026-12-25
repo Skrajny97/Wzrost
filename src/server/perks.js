@@ -12,6 +12,10 @@ import { leafOf } from './oak.js';
 
 export const perkOf = (row, perkId) => brotherhoodPerk(perkId, perksBy(osadaOf(row)), content());
 
+// How much more often the elite and the champion come: by the standing with
+// the Bractwo Łowców (591 B), and with the oak's Gruba zwierzyna (oak.js).
+export const rareOddsOf = (row) => perkOf(row, 'rareOdds') + leafOf(row, 'big-game');
+
 // The share of gold the Kowadło takes off for a character (as loaded by
 // loadPlayer): its Bractwo Kowali's (590), then its guild's Kuźnia Gildii's
 // (616 A, from the levels of its Siedziba) or, where the Gildia is a board,

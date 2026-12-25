@@ -23355,6 +23355,52 @@ Autor: „Dodaj podziały w Skrzyni Gildii, tak by limit 50 miejsc obejmował ty
 
 Autor zobaczył na przycisku „Wyczyść wszystkie (30)” i pomyślał, że Portale wróciły do 5 czyszczeń: „cofnales chyba portale x10 a miales tego nie robić”. Liczba mówiła, ile czyszczeń zostało na dziś (rano zużył 30, gdy było jeszcze po 5), a czytało się ją jak limit. Przycisk pokazuje teraz obie: ile zostało i ile jest na dzień w portalach z pokonanym stopniem.
 
+## Zlecenie dnia, zlecenia na dwie i trzy rzeczy, lepsza zapłata (25.12.2026)
+
+Autor: „Do tego trzeba wymyślić dodatkowe źródło zarobkowania dla ludzi, ale nieskomplikowane i w ramach istniejacych/zbliżonych mechanik.” Z dwóch pomysłów przyjął Zlecenie dnia (3546), z uwagą: „Niech te zlecenia się też lepiej wyświetlają w sensie będą ładniej zwizualizowane i niech będą bardziej zróżnicowane jeszcze i na przykład naprawde drogie wymagajace dwoch czy trzech z odkrytych przez gracza rzeczy”. Opowieść w Karczmie (3547) odrzucił.
+
+1. **Zlecenie dnia** (`drawDaily` w `src/engine/settlement.js`): raz na dobę zadań narratora Tablica kupuje coś, czego każdy ma za dużo: materiały zwykłe, rzadkie i unikalne, ścinki, rzemienie, drewno, kamień albo rudę. Wybiera z tego, czego postać ma już dość, więc zwykle oddaje się je od razu. Zapłata to złoto z 8 godzin eksploracji na poziomie postaci (`exploringHourGold`), bez względu na to, o co prosi. Nie daje Punktów Systemu i nie liczy się do „co trzecie zlecenie”, ale liczy się w zadaniach narratora i Próbach Gildii.
+2. **Zwykłe zlecenie na jedną rzecz** daje oprócz ceny rzeczy złoto z godziny eksploracji (dotąd z sześciu minut). Zlecenia, które już wisiały, podnosi od razu (`raised`).
+3. **Co trzecie zwykłe zlecenie prosi o dwie rzeczy** tego samego Bractwa: złoto z 3 godzin i dwa razy więcej reputacji.
+4. **Zlecenie tygodnia prosi o trzy różne rzeczy**, które gracz zna ze swoich Profesji i wypraw, i daje złoto z 40 godzin. Autor przy makiecie (3549): „Akceptuję ale widzę wartości wymagane na przykład na zlecenie tygodnia za niskie jeśli chodzi o ilość rzeczy potrzebnych do oddania, powinny być jednak większe trochę”. Każdej rzeczy jest więc trzy razy tyle co w zwykłym zleceniu (wyrobów z Warsztatu i biżuterii dwa razy), a zwykłe zlecenia proszą o jedną czwartą więcej niż dotąd i o 2–5 materiałów zamiast 1–3. Wiesza je mistrz jednego z czterech Bractw, także Kompanii Kupców, która dotąd niczego nie zamawiała. Zlecenie, które wisiało w dniu wdrożenia, zostaje do poniedziałku, ze złotem z 5 godzin.
+5. **Skąd liczby:** aktywny gracz zarabia w dobę tyle, ile dają 82–94 godziny eksploracji (policzone funkcjami gry, 25.12.2026). Zlecenie dnia to około 9% dnia, zlecenie tygodnia około 6%, a zwykłe zlecenia około 7%, razem mniej więcej jedna piąta więcej.
+6. **Dopłata jest za całe zlecenie, nie za sztukę** (jak od #404), więc ceny mieszkańców i Garbarni (`buyCeiling`) zostają, jakie były.
+7. **Oddaje się wszystko naraz albo nic** (`handOver` w `src/server/settlement.js`): zapasy z kolumn i wyroby z plecaka jednym zapisem. Czego brakuje, dołoży Skrzynia Konta, każda rzecz osobno, dalej dopiero po pytaniu.
+8. **Kto prosi:** ludzie Bractw narysowani na polanę, po trzech na Bractwo, a przy zleceniu tygodnia mistrz (`orders.people`). Zdań jest dwa razy więcej niż dotąd.
+9. **Testy:** `test/settlement.test.js`, `test/order-level-gold.test.js`, `test/oak-privileges.test.js`.
+
+## Na później: podział na serwery i wolniejsze odsłanianie gry (25.12.2026)
+
+Gracz napisał, że w pierwszej dobie odkrywa się za dużo naraz: człowiek nie wie, w co ręce włożyć, i nie zdąży nauczyć się jednego, zanim otworzy się następne. Autor: „Tak jednym z moich pomysłów jest pozniej podział na serwery. Wypadałoby podwaliny powoli pod to robić, właśnie z założeniem wolniejszego odsłaniania kart i progressu. Nawet same poszczególne miejsca w Osadzie mogłyby być jakoś capowane levelami”, „Albo wolniejsze wbijanie lvli” i „A najlepiej i to i to na raz”.
+
+1. **Obecny serwer to serwer 0.** Zostaje bez kasowania postaci i bez zmiany tempa. Nowe tempo dostanie dopiero serwer 1.
+2. **Oba sposoby naraz:** wolniejsze poziomy i osobny poziom otwarcia dla każdego modułu i każdego miejsca w Osadzie. Dziś cała Osada otwiera się na 20. poziomie, pięć Profesji i Arena na 25., a Gildia i Labirynt na 30. Poziom 25. przychodzi po mniej więcej dobie gry.
+3. **Kolejność:** najpierw kalendarz odsłaniania z tempem poziomów do oceny autora, potem jedno miejsce w danych na tempo serwera (z dzisiejszymi liczbami dla serwera 0), a na końcu sam podział: osobna baza i wybór serwera.
+
+## Dąb Bractw w Osadzie (3548, przyjęte bez uwag 25.12.2026, od 0.8.84)
+
+Autor, po wycofaniu Terenu Bractw: „Drzewo ten dąb z Terenu Bractw można by jakoś w ładny sposób zaabsorbować do Osady może? Znaleźć gdzieś na nie miejsce, wtedy zniknie ta rozwijania lista akceptacji bractw a do tego czesc tych pomyslow zostanie”, a potem: „Tylko jakoś te zbieranie żołędzi bedzie musialo zostac usprawnione w ramach tego nowego starego dębu” i „Tylko niech te zlecenia mają napisane ile procent żołędzia dają albo coś”.
+
+**Od 100. poziomu** (autor po przyjęciu makiety, 25.12.2026): „Ten dąb to powinien być odblokowywany od 100 poziomu, trzeba to jakoś tak zorganizować” i „I wtedy zlecenia i wszystko będą dodawać do niego dopiero gdy postać wbije ten 100 poziom”. Okno Dębu otwiera się każdemu, bo są w nim stopnie u Bractw i nagrody za nie. Przywileje, żołędzie i procenty przy zleceniach pojawiają się dopiero od 100. poziomu, a reputacja zebrana wcześniej na nie nie pracuje. Kto w dniu wdrożenia ma już 100. poziom, temu liczy się cała dotychczasowa reputacja.
+
+1. **Jeden rodzaj żołędzia.** Dojrzewa od reputacji u czterech Bractw razem: 200 punktów to jeden żołądź (`oak.acorn` w `data/settlement.json`). Nie ma osobnego licznika: żołędzie zdobyte to pełne dwusetki reputacji, a wolne to te po odjęciu wziętych przywilejów. Liczy się też reputacja, którą gracz już ma.
+2. **Za żołądź można wziąć każdy z trzydziestu przywilejów**, w dowolnej kolejności i na stałe. Bez otwierania konarów, chat, ludzi, wozu, jedzenia i świąt. Konary zostają tylko jako układ obrazka.
+3. **Zapis:** wzięte przywileje leżą w stanie Osady (`settlement.oak.leaves`), bez migracji. `loadPlayer` kładzie je na `row.leaves`, więc reszta gry pyta o nie tak jak dotąd (`leafOf` w `src/server/oak.js`). Bierze je `POST /api/settlement/oak` (`src/server/settlement-oak.js`), pod wersją postaci, więc dwa stuknięcia naraz nie wydadzą jednego żołędzia dwa razy.
+4. **Z włączonym `BROTHERHOODS`** wszystko zostaje po staremu: dąb stoi na polanie, a Osada nie ma swojego. To, co ktoś wziął w Osadzie, czeka w jej stanie.
+5. **Miejsce i okno.** Dąb stoi na planszy Osady między Pracownią Zaklinaczki a Tablicą zleceń. Stuknięcie otwiera okno (`src/client/oak.js`): drzewo nocą z przywilejami, w środku żołędzie do wydania i dojrzałość następnego, pod spodem opis stukniętego przywileju i jeden złoty przycisk „Wybierz”. Na komputerze obok planszy stoi jeszcze jedna linijka z żołędziami. W menu po lewej dąb jest wśród miejsc Osady (`#/osada/oak`).
+6. **„Akceptacja Bractw” nad planszą zniknęła.** Cztery stopnie z paskami, nagrody z przyciskiem „Odbierz” i to, co stopień daje teraz i co doda następny, są w oknie dębu. Karta „Podarunki od Bractw” zostaje, dopóki ktoś ich nie odbierze.
+7. **„Co przyspieszy następny żołądź”:** najwyżej trzy kafelki, po jednym: najlepsze zwykłe zlecenie z Tablicy, zlecenie tygodnia i list gończy. Pierwsze jest to, co można oddać od razu, potem to, co daje najwięcej. Stuknięcie prowadzi na miejsce.
+8. **Procent żołędzia stoi wszędzie, gdzie gra daje reputację** (`acornShare` w `src/engine/settlement-oak.js`: 10 punktów to 5%): na zleceniach, na listach gończych, przy handlu z Jagną, Żelisławem, Wszeborem i na Targowisku, a w raporcie po zdarzeniu z reputacją.
+9. **Złota kropka** na dębie i przy zakładce Osada świeci, gdy czeka wolny żołądź albo nagroda za nowy stopień.
+10. **Trzydzieści przywilejów bez Terenu Bractw.** Sprawdzone po kolei testami. „Automatyczna rozbiórka” i „Do skutku” pytały jeszcze o flagę modułu, a przyciski „Drugiej potrawy”, znak „Śladu elity” na mapie i „Pełne juki” wśród bonusów wycinało narzędzie aplikacji na iPhone’a. Teraz wszystkie działają, także tam.
+11. **„Gruba zwierzyna” zamiast „Pewnego trofeum”.** Bez Terenu Bractw stwory nie zostawiają trofeów, więc Łowcy dają w tym miejscu o jedną czwartą częstsze elity i czempiony. To ta sama zasada, którą daje stopień u Łowców (`rareOdds`), a obrazek z głową dzika pasuje bez zmian. Warta jest 0,7–2% dochodu, tyle co przeciętny przywilej (`tools/brotherhood-oak-worth.mjs`).
+12. **Przywilej, który jeszcze nic nie da (brakujący szczegół).** Drugi trop potrzebuje Strażnicy, Drugie zioło Szklarni, Trzy błogosławieństwa Ołtarza, a obie rozbiórki Stołu rozbiórki (`oak.needs`). Okno mówi to przed wydaniem żołędzia: „Zadziała, gdy w Obozie stanie Strażnica.” Wybrać i tak można.
+13. **„Krótsza droga” mówi, od kiedy działa:** „Raz dziennie eksploracja na 4 godziny albo dłużej trwa o pół godziny krócej.”
+14. **Tempo i siła.** Wszystkie trzydzieści przywilejów to 20–28% więcej dochodu, zależnie od poziomu i stylu gry (`tools/brotherhood-oak-worth.mjs`). Przyjaciel u jednego Bractwa to 7 żołędzi, a Przyjaciel u wszystkich czterech 28, od razu w dniu wejścia. Na Terenie Bractw tyle dojrzewało dwa lata.
+15. **Obrazki:** okno i przywileje mają własny katalog `src/client/art/oak/` (przeniesione z `brotherhoods-huts`), bo aplikacja na iPhone’a pomija wszystko, co zaczyna się od `brotherhoods`. Medale wiszą trochę szerzej niż na makiecie, żeby żaden nie zasłaniał drugiego.
+16. **Pytanie w FAQ:** „Co daje Dąb Bractw?”. Kwestia narratora o respekcie wśród Bractw, z tym samym nagraniem, wskazuje teraz dąb.
+17. **Testy:** `test/settlement-oak.test.js`, `test/oak-page.test.js`, `test/oak-privileges.test.js`, `test/ios-client.test.js`.
+
 ## Tablica zleceń na deskach (25.12.2026, od 0.8.84)
 
 Autor: „Niech te zlecenia się też lepiej wyświetlają w sensie będą ładniej zwizualizowane”, a o żołędziach: „Tylko niech te zlecenia mają napisane ile procent żołędzia dają albo coś”. Makiety 3549 przyjęte. Kod: `src/client/order-notes.js`, style „The orders on the Tablica zleceń as notes” w `styles.css`.

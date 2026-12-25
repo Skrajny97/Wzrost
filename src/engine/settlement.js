@@ -438,7 +438,7 @@ const dishHours = (dish, content) =>
 export function orderCeiling({ kind, key }, level, weekly, content) {
   const { orders } = content.settlement;
   const tuning = orders.counts[kind];
-  const most = (tuning.max + tuning.perTenLevels * Math.floor(level / 10)) * (weekly ? orders.weekly.count : 1);
+  const most = (tuning.max + tuning.perTenLevels * Math.floor(level / 10)) * (weekly ? (kind === 'material' ? orders.weekly.materials : orders.weekly.count) : 1);
   return Math.max(1, Math.round(most * goodShare({ kind, key }, content)));
 }
 
@@ -557,7 +557,11 @@ export function drawOrder({ character, reputation = {}, seed, weekly = false, av
         quality = true;
       }
     }
-    if (weekly) count *= several ? orders.weekly.each : orders.weekly.count;
+    // Three times an ordinary order of each of the week's goods, twice of what
+    // is made in the Warsztat or by the jeweler, and more of materials, of
+    // which an ordinary one asks for a few (the author, 25.12.2026, of the
+    // week's order: „powinny być jednak większe trochę”).
+    if (weekly) count *= kind === 'material' ? orders.weekly.materials : !several ? orders.weekly.count : kind === 'craft' || kind === 'jewel' ? orders.weekly.made : orders.weekly.each;
     count = Math.max(1, Math.round(count * goodShare({ kind, key }, content)));
     // A material pays the same for a piece in every order, the week's and a
     // quality one too (the author, 4.11.2026: "Bez sensu ze zlecenia w osadzie

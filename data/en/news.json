@@ -2849,6 +2849,10 @@
     "0.8.83": {
       "title": "Version 0.8.83",
       "body": "- The Guild Chest now has the same pockets as your bag: items, materials, parts and scrolls, herbs, potions, minerals and the Pantry.\n- The 50 places count only for items. Everything else takes no room.\n- You can leave anything for the whole guild or for one person, as you could with items.\n- Portals: “Sweep all” shows how many of today’s sweeps you have left, for example “30 of 60”."
+    },
+    "0.8.84": {
+      "title": "Version 0.8.84",
+      "body": "- The Order Board now looks like a real notice board. You see at once who is asking, for what, how much you already have and what you will get.\n- The order of the day: once a day you hand in something you have plenty of and get as much gold as 8 hours of exploring give.\n- From Monday the order of the week asks for three different goods and gives the gold of 40 hours of exploring.\n- Ordinary orders give much more gold than before. Every third one asks for two goods and gives three times as much.\n- The Brotherhood Oak grows in the Settlement. From level 100, reputation with the Brotherhoods ripens acorns on it, and each one buys one of 30 privileges. If you are already there, the reputation you have so far counts too.\n- Brotherhood standings are now in the Oak's window, together with their rewards. You can open that window at any level."
     }
   }
 }

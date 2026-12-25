@@ -533,7 +533,7 @@ export function wandererGoods(character, now, content, day = wandererDay(now, co
     return { id: `${day.key}:${id}`, item, price: Math.round(sellPrice(item, content) * wanderer.priceFactor) };
   };
   const goods = Array.from({ length: count }, (_, index) => good(String(index), rng, wanderer.rarities));
-  if (rare) goods.push(good('oak', createRng(`market:wanderer:${day.key}:${character.seed}:oak`), content.brotherhoodPlace.oak.goods));
+  if (rare) goods.push(good('oak', createRng(`market:wanderer:${day.key}:${character.seed}:oak`), content.oak.goods));
   return { comes: day, goods };
 }
 

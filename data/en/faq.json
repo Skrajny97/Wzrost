@@ -75,6 +75,9 @@
     "news": {
       "label": "Go to “What's new?”"
     },
+    "oak": {
+      "label": "Go to the Brotherhood Oak"
+    },
     "brotherhoods": {
       "label": "Go to the Brotherhood Grounds"
     }
@@ -139,6 +142,10 @@
     "bound": {
       "question": "Why can't I sell an item to another player?",
       "answer": "The item is bound to your account. Every item your character or a companion has worn even once becomes bound, and so does every item made in the Workshop or the Gem Workshop. You cannot put such an item up on the Marketplace, give it away in a Trade or put it in the Guild Chest. You can pass it to another character of yours through the Account Chest.\nThe Time Chamber at the Hermit's in the Settlement takes the binding off. It takes from 6 hours for a common item to 168 hours for a divine one, and you can skip that time with Time Points."
+    },
+    "gold": {
+      "question": "How can I earn more gold?",
+      "answer": "Gold Portals, explorations and wanted posters give the most. Besides, look at the Order Board in the Settlement every day:\n- The order of the day buys something you have plenty of, for as much gold as 8 hours of exploring give.\n- An ordinary order gives the price of the goods and the gold of an hour of exploring. When it asks for two goods, you get the gold of three hours.\n- The order of the week asks for three different goods and gives the gold of 40 hours.\nYou also win gold with every victory in the Arena and on new floors of the Towers, and in the Camp you collect it from the Midas Pond."
     },
     "market": {
       "question": "How do I sell things to other players?",
@@ -207,6 +214,10 @@
     "rate-changes": {
       "question": "Where can I say what I think of the changes in the game?",
       "answer": "In “What's new?”: tap the scroll in the top bar, or the scroll icon by the title of the Chat. There you rate the bigger changes with a thumb up or down, and when you open one you can also leave a comment. You need character level 5.\nYou will see the result once you vote, and you can change your vote. When something does not work, use “Report a bug” in the Settings."
+    },
+    "oak": {
+      "question": "What does the Brotherhood Oak give?",
+      "answer": "The oak stands in the Settlement, which opens at character level 20. Acorns ripen on it, and for each one you choose one of 30 privileges. They work in the whole game. A privilege you have chosen cannot be swapped for another.\n- 200 points of reputation with the four Brotherhoods together are one acorn. The reputation you already have counts too.\n- Reputation comes from the orders on the Board, the wanted posters and trade with the residents. Beside them you see what part of an acorn they bring.\n- The oak's window also shows your standing with the Brotherhoods. Tap a Brotherhood to see what it gives you, and claim the reward for a new standing."
     },
     "brotherhoods": {
       "question": "What do I do on the Brotherhood Grounds?",

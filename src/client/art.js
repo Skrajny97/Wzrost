@@ -1168,7 +1168,7 @@ export const SPRITES = {
     width: 192,
     height: 144,
     fit: true,
-    ids: ['board', 'enchanter', 'hermitage', 'tavern', 'market', 'herbalist', 'forge', 'tannery', 'stable', 'casino', 'trial-hall', 'arena', 'torch', 'torch-off'],
+    ids: ['board', 'enchanter', 'hermitage', 'tavern', 'market', 'herbalist', 'forge', 'tannery', 'stable', 'casino', 'trial-hall', 'arena', 'oak', 'torch', 'torch-off'],
   },
   // The notes on the Tablica zleceń (order-notes.js): who asks, the four
   // masters' busts by their Bractwo (96×128), its wax seal (40×40) and the
@@ -1411,7 +1411,7 @@ export const SPRITES = {
   // rooms by their levels (room-<room>-<level>, 136×80), the roofs by the
   // hut's growth (roof-<hut>-<stage>, 144×72), the people as they stand
   // there (folk-<person>) and their heads on the pillows (head-<person>), the
-  // brotherhoods' seals (seal-<hut>, 40×40), whom a room works for
+  // brotherhoods' seals (oak below), whom a room works for
   // (sign-<aim>) and the house's stores (store-<store>, both 32×32), the
   // wagon and Dzierżka's mare, the oak with its roots in the cut earth, the
   // earth, and the ground's bands, which huts-ground.js joins.
@@ -1425,11 +1425,7 @@ export const SPRITES = {
       'folk-mszczuj', 'folk-nawojka', 'folk-pakoslawa', 'folk-pedlar', 'folk-przeclaw', 'folk-sobieslawa', 'folk-stronislawa', 'folk-twardosz', 'folk-wiesna',
       'folk-wojslaw', 'folk-zegota', 'ground-wide-plain', 'ground-wide-plain-snow', 'ground-wide-top', 'ground-wide-top-snow', 'guest-goat', 'guest-mouse',
       'head-dobrochna', 'head-dzierzka', 'head-gniewko', 'head-goworek', 'head-mikora', 'head-mszczuj', 'head-nawojka', 'head-pakoslawa', 'head-przeclaw',
-      'head-stronislawa', 'head-wojslaw', 'head-zegota', 'mare', 'oak', 'oak-acorn', 'oak-dusk', 'oak-roots', 'perk-chosen-order', 'perk-elite-mark',
-      'perk-elite-parts', 'perk-favourite-herb', 'perk-fourth-order', 'perk-fourth-try', 'perk-full-bags', 'perk-generous-client', 'perk-hearty-meal',
-      'perk-legendary-goods', 'perk-more-beds', 'perk-order-parts', 'perk-double-scrap', 'perk-own-posters', 'perk-quick-scrap', 'perk-relist',
-      'perk-saved-loot', 'perk-second-copy', 'perk-second-herb', 'perk-second-trail', 'perk-second-weekly', 'perk-shortcut', 'perk-sixth-hunt',
-      'perk-smaller-orders', 'perk-sure-trophy', 'perk-thrifty-smith', 'perk-gold-back', 'perk-two-blessings', 'perk-two-meals', 'perk-weekly-gem',
+      'head-stronislawa', 'head-wojslaw', 'head-zegota', 'mare', 'oak', 'oak-roots',
       'roof-herbalists-1', 'roof-herbalists-1-snow', 'roof-herbalists-2', 'roof-herbalists-2-snow', 'roof-herbalists-3', 'roof-herbalists-3-snow',
       'roof-hunters-1', 'roof-hunters-1-snow', 'roof-hunters-2', 'roof-hunters-2-snow', 'roof-hunters-3', 'roof-hunters-3-snow', 'roof-merchants-1',
       'roof-merchants-1-snow', 'roof-merchants-2', 'roof-merchants-2-snow', 'roof-merchants-3', 'roof-merchants-3-snow', 'roof-smiths-1', 'roof-smiths-1-snow',
@@ -1440,7 +1436,7 @@ export const SPRITES = {
       'room-hunters-beds-1', 'room-hunters-beds-2', 'room-hunters-beds-3', 'room-hunters-store-1', 'room-hunters-store-2', 'room-hunters-store-3',
       'room-kitchen-1', 'room-kitchen-2', 'room-kitchen-3', 'room-merchants-beds-1', 'room-merchants-beds-2', 'room-merchants-beds-3', 'room-smiths-beds-1',
       'room-smiths-beds-2', 'room-smiths-beds-3', 'room-smokehouse-1', 'room-smokehouse-2', 'room-smokehouse-3', 'room-still-room-1', 'room-still-room-2',
-      'room-still-room-3', 'room-workshop-1', 'room-workshop-2', 'room-workshop-3', 'seal-herbalists', 'seal-hunters', 'seal-merchants', 'seal-smiths',
+      'room-still-room-3', 'room-workshop-1', 'room-workshop-2', 'room-workshop-3',
       'sign-house', 'sign-wagon', 'sign-you', 'signpost', 'store-food', 'store-medicine', 'store-tools', 'time-glade', 'wagon', 'way-big-kitchen',
       'way-deep-mine', 'way-far-trails', 'way-good-steel', 'way-great-garden', 'way-great-market', 'way-infirmary', 'way-tavern', 'well',
     ],
@@ -1459,7 +1455,24 @@ export const SPRITES = {
     width: 192,
     height: 144,
     fit: true,
-    ids: ['arena', 'board', 'casino', 'enchanter', 'forge', 'herbalist', 'hermitage', 'market', 'stable', 'tannery', 'tavern', 'trial-hall'],
+    ids: ['arena', 'board', 'casino', 'enchanter', 'forge', 'herbalist', 'hermitage', 'market', 'oak', 'stable', 'tannery', 'tavern', 'trial-hall'],
+  },
+  // The oak of the Bractwa, in the Osada or on the glade (oak.js, huts-oak.js):
+  // the tree at dusk its window shows (168×168), its acorn and the
+  // privileges as they hang on it (perk-<id>, both 32×32; Gruba zwierzyna has
+  // Pewne trofeum's picture), and the brotherhoods' seals (seal-<brotherhood>,
+  // 40×40). As it stands on the Osada's board it is among the places.
+  oak: {
+    width: 168,
+    height: 168,
+    fit: true,
+    ids: [
+      'oak-acorn', 'oak-dusk', 'perk-big-game', 'perk-chosen-order', 'perk-double-scrap', 'perk-elite-mark', 'perk-elite-parts', 'perk-favourite-herb',
+      'perk-fourth-order', 'perk-fourth-try', 'perk-full-bags', 'perk-generous-client', 'perk-gold-back', 'perk-hearty-meal', 'perk-legendary-goods',
+      'perk-more-beds', 'perk-order-parts', 'perk-own-posters', 'perk-quick-scrap', 'perk-relist', 'perk-saved-loot', 'perk-second-copy', 'perk-second-herb',
+      'perk-second-trail', 'perk-second-weekly', 'perk-shortcut', 'perk-sixth-hunt', 'perk-smaller-orders', 'perk-sure-trophy', 'perk-thrifty-smith',
+      'perk-two-blessings', 'perk-two-meals', 'perk-weekly-gem', 'seal-herbalists', 'seal-hunters', 'seal-merchants', 'seal-smiths',
+    ],
   },
   // The Stajnia's mounts (data/settlement.json, stable.mounts, by id), saddled
   // and seen from the side, cut to their outline, on their cards in the
@@ -1929,6 +1942,11 @@ export const settlementPlaceArt = (placeId, winter = false) => {
   const src = winter && available['settlement-winter'].has(placeId) ? `/art/settlement-winter/${placeId}.png` : available.settlement.has(placeId) ? `/art/settlement/${placeId}.png` : null;
   return src ? h('img', { src, alt: '', class: 'sprite settlement-place-art', decoding: 'async', draggable: 'false' }) : null;
 };
+// A picture of the brotherhoods' oak: its file, or null while it is not there,
+// and the picture on the page, its pixels even at whatever size it stands
+// (sharp.js).
+export const oakArt = (id) => (available.oak.has(id) ? `/art/oak/${id}.png` : null);
+export const oakSprite = (id, size = null, className = '') => (oakArt(id) ? sharp(h('img', { src: oakArt(id), alt: '', ...(size && { width: size, height: size }), class: `sprite ${className}`.trim(), draggable: 'false' })) : null);
 // [Bractwa]
 // The picture of a place of the Teren Bractw outside its huts (the Łowisko),
 // or null while it has none.
@@ -1947,7 +1965,7 @@ export function taleArt(id) {
 export const monsterFile = (id) => (available.monsters.has(id) ? `/art/monsters/${id}.png` : null);
 // The file of a drawing of the Teren Bractw's open huts, for their canvas
 // (huts-draw.js), or null while it is not there.
-export const hutsArt = (id) => (available['brotherhoods-huts'].has(id) ? `/art/brotherhoods-huts/${id}.png` : null);
+export const hutsArt = (id) => (available['brotherhoods-huts'].has(id) ? `/art/brotherhoods-huts/${id}.png` : oakArt(id));
 // The same on the page, its pixels even at whatever size it stands (sharp.js).
 export const hutsSprite = (id, size = null, className = '') => (hutsArt(id) ? sharp(h('img', { src: hutsArt(id), alt: '', ...(size && { width: size, height: size }), class: `sprite ${className}`.trim(), draggable: 'false' })) : null);
 // [/Bractwa]

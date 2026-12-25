@@ -151,6 +151,8 @@ export const ICONS = {
   // Gotowanie's pot (1059): a pot with its lid and steam over it.
   pot: [path('M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z'), path('M3 11h18'), path('M10 8h4'), path('M9 4c0 1 1 1 1 2M13 3c0 1 1 1 1 2')],
   // Rolnictwo's sprout (1058): a stem with two leaves over the ground.
+  // The oak of the Osada's board: its crown over the trunk.
+  tree: [path('M8 15a4 4 0 0 1-1.6-7.6A5.6 5.6 0 0 1 17.2 6.6 4.3 4.3 0 0 1 16.4 15z'), path('M12 21v-9'), path('M12 16.5l2.8-2.7'), path('M8.5 21h7')],
   sprout: [path('M12 21v-9'), path('M12 12c0-4 2.8-7 7-7 0 4.2-3 7-7 7z'), path('M12 14.5c0-3.2-2.4-5.5-6-5.5 0 3.2 2.4 5.5 6 5.5z'), path('M6 21h12')],
   talisman: [path('M12 21c-5-4-7-9-4-15 1 3 4 4 4 4s3-1 4-4c3 6 1 11-4 15z'), path('M12 10v9')],
 

@@ -64,7 +64,7 @@ const wayOf = (stock) => (stock.every(whole) ? 'own' : stock.every(({ missing })
 // The picture of a good (#459; the author, 18.12.2026: „niech też przy każdym
 // zleceniu będzie ikona danego przedmiotu który jest oczekiwany”): for any
 // materials of a rarity the material of that rarity, for a Warsztat's or a
-// jeweler's item its pattern.
+// jeweler's item its pattern. The oak's window shows it too (oak.js).
 const GOOD_ART = {
   herb: herbSprite,
   potion: potionSprite,
@@ -78,13 +78,13 @@ const GOOD_ART = {
   craft: (key) => itemSprite({ base: key }),
   jewel: (key) => itemSprite({ base: key }),
 };
-const goodArt = ({ kind, key }) => sharp(GOOD_ART[kind]?.(key) ?? null);
+export const orderArt = ({ kind, key }) => sharp(GOOD_ART[kind]?.(key) ?? null);
 
 // A good in its frame, with a tick once there is enough of it, or a small
 // chest where the Skrzynia Konta makes up the rest.
 function goodPicture(stock) {
   const state = whole(stock) ? 'whole' : stock.missing === 0 ? 'chest' : null;
-  return h('span', { class: 'order-pic' }, goodArt(stock.good), state && h('span', { class: `order-mark order-mark--${state}` }, icon(state === 'whole' ? 'check' : 'coffer', { size: 14 })));
+  return h('span', { class: 'order-pic' }, orderArt(stock.good), state && h('span', { class: `order-mark order-mark--${state}` }, icon(state === 'whole' ? 'check' : 'coffer', { size: 14 })));
 }
 
 // The bar of a good: the character's own pieces, then the chest's, lighter.
@@ -142,7 +142,7 @@ export function ordersBoard({ board, brotherhoods, chest, apply, clocks, oakFrom
             : t('Brakujące sztuki weźmiesz ze Skrzyni Konta i od razu oddasz zlecenie.'),
         details:
           stock.length > 1 &&
-          h('ul', { class: 'order-taken' }, taken.map(({ good, fromChest }) => h('li', {}, goodArt(good), h('span', { text: `${formatNumber(fromChest)} × ${good.label}` })))),
+          h('ul', { class: 'order-taken' }, taken.map(({ good, fromChest }) => h('li', {}, orderArt(good), h('span', { text: `${formatNumber(fromChest)} × ${good.label}` })))),
         confirmLabel: t('Weź i oddaj'),
       });
       if (!sure) return;

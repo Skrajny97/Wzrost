@@ -18,9 +18,14 @@ import {
   rumorText,
   withRareOdds,
   deliverOrder,
+  drawDaily,
   drawOrder,
+  exploringHourGold,
+  goodsOf,
   orderGold,
+  orderHours,
   orderLevelGold,
+  storiesFor,
   drawQuests,
   currentQuests,
   emptyBoard,
@@ -241,23 +246,30 @@ describe('the Osada in the engine', () => {
     for (let i = 0; i < 200; i++) {
       for (const weekly of [false, true]) {
         const order = drawOrder({ character, seed: `pay:${i}`, weekly }, content);
-        // The goods' gold, without the level's reward (#404): that one is
-        // for the whole order, so buying the goods for it never earns more.
-        const goods = order.gold - order.levelGold;
-        assert.equal(order.levelGold, orderLevelGold(character.level, weekly, content));
-        if (order.kind === 'resource' || order.kind === 'part') {
-          const buy = cheapest(order) * order.count;
-          assert.ok(goods <= buy, `${order.kind} ${goods} > ${buy}`);
-        } else if (order.kind === 'craft') {
-          // A Warsztat's item: more than the scrapper's, less than making it from bought parts.
-          assert.ok(goods < craftBuyCost(order.key, character.level, content) * order.count, `craft ${goods}`);
-          assert.ok(goods > craftSellPrice(character.level, content) * order.count, `craft ${goods}`);
-        } else {
-          const market = goodPrice(order, content) * order.count;
-          assert.ok(order.gold > market, `${order.kind} ${order.gold} ≤ ${market}`);
+        const several = goodsOf(order);
+        assert.equal(order.levelGold, orderLevelGold(character.level, orderHours(several.length, weekly, content), content));
+        // The goods' gold, one by one, without the level's reward (#404):
+        // that one is for the whole order, not for its pieces.
+        const own = order.gold - order.levelGold - several.slice(1).reduce((sum, good) => sum + good.gold, 0);
+        for (const good of several) {
+          const goods = good === order ? own : good.gold;
+          if (good.kind === 'resource' || good.kind === 'part') {
+            const buy = cheapest(good) * good.count;
+            assert.ok(goods <= buy, `${good.kind} ${goods} > ${buy}`);
+          } else if (good.kind === 'craft') {
+            // A Warsztat's item: more than the scrapper's, less than making it from bought parts.
+            assert.ok(goods < craftBuyCost(good.key, character.level, content) * good.count, `craft ${goods}`);
+            assert.ok(goods > craftSellPrice(character.level, content) * good.count, `craft ${goods}`);
+          } else {
+            const market = goodPrice(good, content) * good.count;
+            assert.ok(goods > market, `${good.kind} ${goods} ≤ ${market}`);
+          }
         }
-        assert.ok(orderStories(order.kind, order.key, content).includes(order.story));
-        assert.equal(order.brotherhood, content.settlement.brotherhoods.find((one) => one.goods.includes(order.kind)).id);
+        assert.ok(storiesFor(order, content).includes(order.story));
+        // Posted by the brotherhood its first good is for; the week's by the merchants too, for any.
+        const { goods: kinds } = content.settlement.brotherhoods.find((one) => one.id === order.brotherhood);
+        if (weekly && order.brotherhood === 'merchants') assert.deepEqual(kinds, []);
+        else assert.ok(kinds.includes(order.kind), `${order.brotherhood} ${order.kind}`);
       }
     }
   });
@@ -269,7 +281,9 @@ describe('the Osada in the engine', () => {
       for (const bonus of [0, 0.5, 1]) {
         const gold = orderGold(order, bonus, content);
         assert.ok(gold >= order.gold);
-        if (['herb', 'potion', 'material'].includes(order.kind)) assert.ok(gold >= goodPrice(order, content) * (1 + bonus) * order.count * overScrap - 1e-9, `${order.kind} ${gold}`);
+        const scrapped = goodsOf(order).filter((good) => ['herb', 'potion', 'material'].includes(good.kind));
+        const floor = scrapped.reduce((sum, good) => sum + goodPrice(good, content) * (1 + bonus) * good.count * overScrap, 0);
+        if (scrapped.length > 0) assert.ok(gold - order.levelGold >= floor - 1e-9, `${order.kind} ${gold}`);
         else assert.equal(gold, order.gold);
       }
     }
@@ -292,7 +306,7 @@ describe('the Osada in the engine', () => {
     let order = null;
     for (let i = 0; !order && i < 3000; i++) {
       const drawn = drawOrder({ character, seed: `craft:${i}` }, content);
-      if (drawn?.kind === 'craft') order = { ...drawn, id: 1 };
+      if (drawn?.kind === 'craft' && !drawn.more) order = { ...drawn, id: 1 };
     }
     assert.ok(order);
     assert.equal(order.level, character.level);
@@ -309,19 +323,21 @@ describe('the Osada in the engine', () => {
     assert.deepEqual(craftedFor([item(5, 1), item(25, 2)], order.key, 2, content).map((one) => one.level), [5, 25]);
     // Delivered, it takes them from that level.
     const board = { ...emptyBoard(), slots: [{ order }] };
-    assert.equal(deliverOrder(board, 1, 0, content).take.level, character.level);
-    assert.equal(deliverOrder({ ...emptyBoard(), slots: [{ order: before }] }, 1, 0, content).take.level, undefined);
+    assert.equal(deliverOrder(board, 1, 0, content).take[0].level, character.level);
+    assert.equal(deliverOrder({ ...emptyBoard(), slots: [{ order: before }] }, 1, 0, content).take[0].level, undefined);
   });
 
   test('an order hung before its sentence was rewritten reads the new one', () => {
     const now = Date.UTC(2026, 9, 30, 12);
     const board = settleBoard(null, { character, reputation: {}, seed: 's' }, now, content);
+    // The week's as it was before 26.12.2026, of one good.
+    const { more: _, ...single } = board.weekly.order;
     const old = {
       ...board,
       slots: board.slots.map((slot, index) =>
         index === 0 ? { ...slot, order: { ...slot.order, kind: 'craft', key: 'sword', count: 1, story: 'Strażnicy palisady chodzą w łachmanach. Wstyd przed kupcami.' } } : slot,
       ),
-      weekly: { ...board.weekly, order: { ...board.weekly.order, kind: 'resource', story: 'Most na brodzie znowu się sypie.' } },
+      weekly: { ...board.weekly, order: { ...single, kind: 'resource', key: 'wood', count: 60, rules: 2, story: 'Most na brodzie znowu się sypie.' } },
     };
     const fresh = settleBoard(old, { character, reputation: {}, seed: 's' }, now, content);
     assert.equal(fresh.slots[0].order.story, 'Strażnicy palisady chodzą bez uzbrojenia. Wstyd przed kupcami.');
@@ -356,23 +372,26 @@ describe('the Osada in the engine', () => {
     const seen = {};
     for (let i = 0; i < 400; i++) {
       const order = drawOrder({ character: older, seed: `any:${i}`, weekly: true }, content);
-      if (order.kind !== 'material') continue;
-      const rarityId = order.key.slice(4);
-      assert.ok(order.key.startsWith('any:') && anyMaterial[rarityId], order.key);
-      const step = materialStep ** content.rarities.findIndex((rarity) => rarity.id === rarityId);
-      const most = (counts.material.max + counts.material.perTenLevels * 2) * weekly.count;
-      assert.ok(order.count >= 1 && order.count <= Math.max(1, Math.round(most * step)), `${order.key} ${order.count}`);
-      seen[rarityId] = true;
+      for (const { kind, key, count } of goodsOf(order)) {
+        if (kind !== 'material') continue;
+        const rarityId = key.slice(4);
+        assert.ok(key.startsWith('any:') && anyMaterial[rarityId], key);
+        const step = materialStep ** content.rarities.findIndex((rarity) => rarity.id === rarityId);
+        const most = (counts.material.max + counts.material.perTenLevels * 2) * weekly.materials;
+        assert.ok(count >= 1 && count <= Math.max(1, Math.round(most * step)), `${key} ${count}`);
+        seen[rarityId] = true;
+      }
     }
-    // Up to 12 common ones a week at level 28, 3 in an order of a day: the
-    // author found 8 or 17 too many, as materials are much rarer than the
-    // camp's resources (4.11.2026).
-    assert.equal((counts.material.max + counts.material.perTenLevels * 2) * weekly.count, 12);
+    // Up to 30 common ones a week, 5 in an ordinary order. On 4.11.2026 the
+    // author found 8 or 17 too many for the gold they gave then; on
+    // 25.12.2026, with forty hours of exploring for the week's order, he
+    // asked for more of everything („powinny być jednak większe trochę”).
+    assert.deepEqual([counts.material.max, counts.material.max * weekly.materials], [5, 30]);
     assert.deepEqual(Object.keys(seen).sort(), Object.keys(anyMaterial).sort());
   });
 
   test('a material order asks for a few pieces at any level, each paid alike in every order, above the tanner and below the Garbarnia and Gościwit (4.11.2026)', () => {
-    const { pay, quality, reputation, weekly } = content.settlement.orders;
+    const { counts, pair, pay, quality, reputation, weekly } = content.settlement.orders;
     const { tannery, market, relationDiscount, standings } = content.settlement;
     const all = Object.values(content.monstersById).filter((monster) => !monster.elite && !monster.champion).map((monster) => monster.id);
     // The author: "a jednocześnie istnieje Garbarnia więc trzeba z tym
@@ -398,20 +417,27 @@ describe('the Osada in the engine', () => {
       for (let i = 0; i < 300; i++) {
         for (const week of [false, true]) {
           const order = drawOrder({ character: at, reputation: { hunters }, seed: `pay:${level}:${i}`, weekly: week }, content);
-          if (order.kind !== 'material') continue;
-          seen.material += 1;
-          assert.ok(order.count >= 1 && order.count <= 3 * (week ? weekly.count : 1), `${level} ${order.key} ${order.count}`);
-          const rarityId = order.key.slice(4);
-          const base = goodPrice(order, content);
-          assert.equal(order.gold, order.count * base * pay.material + orderLevelGold(level, week, content), `${level} ${order.key}`);
-          // A piece without the level's reward, which is for the whole order (#404).
-          const piece = (orderGold(order, topBonus, content) - order.levelGold) / order.count;
-          assert.ok(piece < sold[rarityId], `${level} ${order.key}: ${piece} ≥ ${sold[rarityId]}`);
-          assert.ok(piece > base * (1 + topBonus) * (1 + Math.max(...tannery.premium)), `${level} ${order.key}: ${piece}`);
+          const several = goodsOf(order);
+          for (const good of several) {
+            if (good.kind !== 'material') continue;
+            seen.material += 1;
+            assert.ok(good.count >= 1 && good.count <= counts.material.max * (week ? weekly.materials : 1), `${level} ${good.key} ${good.count}`);
+            const rarityId = good.key.slice(4);
+            const base = goodPrice(good, content);
+            // A piece without the level's reward, which is for the whole order (#404).
+            const own = good === order ? order.gold - order.levelGold - several.slice(1).reduce((sum, one) => sum + one.gold, 0) : good.gold;
+            assert.equal(own, good.count * base * pay.material, `${level} ${good.key}`);
+            const piece = orderGold({ kind: good.kind, key: good.key, count: good.count, gold: own }, topBonus, content) / good.count;
+            assert.ok(piece < sold[rarityId], `${level} ${good.key}: ${piece} ≥ ${sold[rarityId]}`);
+            assert.ok(piece > base * (1 + topBonus) * (1 + Math.max(...tannery.premium)), `${level} ${good.key}: ${piece}`);
+          }
           // A quality order: more reputation, never more gold for a piece.
-          const plain = week ? weekly.reputation : reputation;
+          const plain = week ? weekly.reputation : reputation * (several.length > 1 ? pair.reputation : 1);
           assert.ok([plain, plain * quality.reputation].includes(order.reputation), `${order.reputation}`);
-          if (order.reputation > plain) seen.quality += 1;
+          if (order.reputation > plain) {
+            seen.quality += 1;
+            assert.equal(order.kind, 'material');
+          }
         }
       }
       assert.ok(seen.material > 40 && seen.quality > 0, `${level}: ${JSON.stringify(seen)}`);
@@ -423,8 +449,9 @@ describe('the Osada in the engine', () => {
     const unit = resourceGold * pay.resource;
     const common = goodPrice({ kind: 'material', key: 'any:common' }, content) * pay.material;
     assert.ok(common >= 30 * unit, `${common} against ${unit}`);
-    // Three times as many pieces as up to 0.1.32, for the same gold.
-    assert.deepEqual([counts.resource.min, counts.resource.max, counts.resource.perTenLevels], [30, 90, 15]);
+    // Three times as many pieces as up to 0.1.32, for the same gold; a quarter
+    // more, for as much more gold, from 0.8.84.
+    assert.deepEqual([counts.resource.min, counts.resource.max, counts.resource.perTenLevels], [40, 110, 19]);
     assert.ok(Math.abs(unit * 3 - 3.2) < 0.01, `${unit}`);
   });
 
@@ -499,11 +526,14 @@ describe('the Osada in the engine', () => {
     const first = board.slots[0].order;
     const stocks = { herbs: {}, potions: {}, materials: {}, resources: {}, parts: {} };
     assert.equal(deliverBlock(board, first.id, stocks, content).code, 'not_enough');
-    const store = { herb: 'herbs', potion: 'potions', material: 'materials', resource: 'resources', part: 'parts' }[first.kind];
-    stocks[store][heldKey(first)] = first.count;
+    const store = { herb: 'herbs', potion: 'potions', material: 'materials', resource: 'resources', part: 'parts' };
+    for (const good of goodsOf(first)) {
+      assert.equal(deliverBlock(board, first.id, stocks, content).code, 'not_enough');
+      stocks[store[good.kind]][heldKey(good)] = good.count;
+    }
     assert.equal(deliverBlock(board, first.id, stocks, content), null);
     const done = deliverOrder(board, first.id, NOW, content);
-    assert.deepEqual(done.take, { kind: first.kind, key: first.key, count: first.count });
+    assert.deepEqual(done.take, goodsOf(first).map(({ kind, key, count }) => ({ kind, key, count })));
     assert.equal(done.gold, first.gold);
     assert.deepEqual(done.reputation, { [first.brotherhood]: first.reputation });
     assert.equal(done.board.slots[0].order, undefined);
@@ -515,6 +545,70 @@ describe('the Osada in the engine', () => {
     const rejected = rejectOrder(board, second.id, NOW, content);
     assert.equal(rejected.slots[1].readyAt, NOW + refill);
     assert.equal(rejectOrder(board, 'weekly', NOW, content), null);
+  });
+
+  // The author, 25.12.2026: „niech będą bardziej zróżnicowane jeszcze i na
+  // przykład naprawde drogie wymagajace dwoch czy trzech z odkrytych przez
+  // gracza rzeczy”.
+  const wide = { ...character, level: 60, professions: { herbalism: { level: 60, xp: 0 }, alchemy: { level: 60, xp: 0 }, fishing: { level: 60, xp: 0 }, farming: { level: 60, xp: 0 }, cooking: { level: 60, xp: 0 }, mining: { level: 60, xp: 0 } } };
+  test('every third order asks for two goods of one brotherhood, of two kinds, for three hours and twice the reputation', () => {
+    const { orders, brotherhoods } = content.settlement;
+    const drawn = Array.from({ length: 600 }, (_, i) => drawOrder({ character: wide, seed: `dwa:${i}` }, content));
+    const pairs = drawn.filter((order) => order.more);
+    assert.ok(pairs.length > 150 && pairs.length < 250, `${pairs.length} of 600`);
+    for (const order of pairs) {
+      const goods = goodsOf(order);
+      const { goods: kinds } = brotherhoods.find((one) => one.id === order.brotherhood);
+      assert.equal(goods.length, 2);
+      assert.ok(goods.every((good) => kinds.includes(good.kind)), JSON.stringify(goods));
+      assert.notEqual(goods[0].kind, goods[1].kind);
+      assert.equal(order.levelGold, Math.round(orders.pair.hours * exploringHourGold(60, content)));
+      assert.equal(order.reputation, orders.reputation * orders.pair.reputation);
+    }
+    assert.ok(drawn.filter((order) => !order.more).every((order) => order.reputation === orders.reputation && order.hours === orders.levelReward));
+  });
+
+  test('the week\'s order asks for three goods of three kinds, posted by any of the four brotherhoods, for forty hours', () => {
+    const { orders, brotherhoods } = content.settlement;
+    const drawn = Array.from({ length: 200 }, (_, i) => drawOrder({ character: wide, seed: `tydzień:${i}`, weekly: true }, content));
+    for (const order of drawn) {
+      const goods = goodsOf(order);
+      assert.equal(new Set(goods.map((good) => good.kind)).size, 3);
+      assert.equal(order.levelGold, Math.round(orders.weekly.hours * exploringHourGold(60, content)));
+      assert.equal(order.reputation, orders.weekly.reputation);
+      assert.ok(orders.weekly.stories[order.brotherhood].includes(order.story));
+      for (const good of goods) assert.ok(good.count <= orderCeiling(good, 60, true, content));
+    }
+    assert.deepEqual([...new Set(drawn.map((order) => order.brotherhood))].sort(), brotherhoods.map((one) => one.id).sort());
+    // Drawn, it is not drawn anew at the next look.
+    const board = settleBoard(emptyBoard(), { character: wide, seed: 'trzy' }, NOW, content);
+    assert.deepEqual(settleBoard(board, { character: wide, seed: 'trzy' }, NOW + HOUR, content), board);
+  });
+
+  test('the day\'s order asks for what there is plenty of, for the gold of eight hours whatever it is, once a day', () => {
+    const { daily, reputation } = content.settlement.orders;
+    const gold = Math.round(daily.hours * exploringHourGold(60, content));
+    const asked = (stocks, i = 0) => drawDaily({ character: wide, stocks, seed: `dzień:${i}` }, content);
+    // Only straps enough: straps, whatever the draw; nothing enough: what is nearest to it.
+    for (let i = 0; i < 40; i += 1) assert.deepEqual([asked({ parts: { straps: 500, scraps: 3 }, materials: {}, resources: { wood: 5 } }, i).key, asked({ parts: { straps: 500 } }, i).gold], ['straps', gold]);
+    assert.equal(asked({ parts: { scraps: 30 }, materials: {}, resources: { wood: 5 } }).key, 'scraps');
+    // With plenty of everything, now one thing and now another.
+    const rich = { materials: Object.fromEntries(['common', 'rare', 'unique'].map((rarity) => [stackKey(content.materials[0].id, rarity), 1000])), parts: { straps: 1000, scraps: 1000 }, resources: { wood: 1e5, stone: 1e5, 'iron-ore': 1e5 } };
+    assert.ok(new Set(Array.from({ length: 80 }, (_, i) => asked(rich, i).key)).size >= 7);
+    // On the board: kept through the day, no Punkty Systemu, not one of those counted for them, and a new one the next day.
+    const owner = { character: wide, seed: 'd', stocks: rich };
+    const board = settleBoard(emptyBoard(), owner, NOW, content);
+    assert.deepEqual([board.daily.done, board.daily.order.gold, board.daily.order.reputation], [false, gold, reputation]);
+    assert.deepEqual(settleBoard(board, { ...owner, stocks: null }, NOW + HOUR, content).daily, board.daily);
+    const done = deliverOrder({ ...board, delivered: 2 }, 'daily', NOW, content, 1);
+    assert.deepEqual([done.gold, done.systemPoints, done.board.delivered, done.board.daily.done], [gold, 0, 2, true]);
+    assert.deepEqual(done.board.slots, board.slots);
+    assert.equal(deliverBlock(done.board, 'daily', rich, content).code, 'no_order');
+    assert.equal(rejectOrder(board, 'daily', NOW, content), null);
+    assert.equal(settleBoard(done.board, owner, NOW + HOUR, content).daily.done, true);
+    const tomorrow = settleBoard(done.board, owner, questPeriod('daily', NOW, content).endsAt, content).daily;
+    assert.equal(tomorrow.done, false);
+    assert.notEqual(tomorrow.period, board.daily.period);
   });
 
   test('an order left on the board for a week goes, and a new one comes in its place', () => {
@@ -542,7 +636,8 @@ describe('the Osada in the engine', () => {
     }
     assert.deepEqual(points, [0, 0, systemPoints.points, 0, 0, systemPoints.points]);
     const weekly = board.weekly.order;
-    assert.ok(weekly.weekly && weekly.count >= content.settlement.orders.counts[weekly.kind].min * content.settlement.orders.weekly.count);
+    assert.ok(weekly.weekly && goodsOf(weekly).length === content.settlement.orders.weekly.goods);
+    for (const good of goodsOf(weekly)) assert.ok(good.count <= orderCeiling(good, character.level, true, content), JSON.stringify(good));
     const done = deliverOrder(board, 'weekly', NOW, content);
     assert.equal(done.systemPoints, systemPoints.weekly);
     assert.equal(done.board.weekly.done, true);
@@ -649,7 +744,8 @@ describe('the Osada in the engine', () => {
       assert.equal(order.gold, plain.gold);
       // Twice the reputation of the same order, a quality one's too.
       assert.equal(order.reputation, plain.reputation * orders.special.reputation);
-      assert.ok([orders.reputation, orders.reputation * orders.quality.reputation].includes(plain.reputation), `${plain.reputation}`);
+      const own = orders.reputation * (goodsOf(plain).length > 1 ? orders.pair.reputation : 1);
+      assert.ok([own, own * orders.quality.reputation].includes(plain.reputation), `${plain.reputation}`);
     }
     // Never below the standing, never the week's.
     assert.ok(Array.from({ length: 100 }, (_, i) => drawOrder({ character, seed: `sp:${i}` }, content)).every((order) => !order.special));
@@ -707,15 +803,19 @@ describe('the Osada through the API', () => {
     assert.deepEqual((await view()).board, settlement.board);
   });
 
-  // The first order of a good kept in a column (not the Warsztat's items) and its slot.
-  const columnOrder = (settlement) => {
-    const index = settlement.board.slots.findIndex((slot) => slot.order.kind !== 'craft' && slot.order.kind !== 'jewel');
-    return { order: settlement.board.slots[index].order, index };
+  // An order of one good kept in a column (not the Warsztat's items) and its slot.
+  const columnOrder = async () => {
+    for (let i = 0; i < 40; i++) {
+      const { slots } = (await view()).board;
+      const index = slots.findIndex(({ order }) => order.goods.length === 1 && order.kind !== 'craft' && order.kind !== 'jewel');
+      if (index >= 0) return { order: slots[index].order, index };
+      await call('POST', '/api/test/settlement', { cookie, body: { action: 'orders' } });
+    }
+    throw new Error('no order of one good came');
   };
 
   test('delivering an order takes what it asks for and gives gold, reputation and a new order later', async () => {
-    const settlement = await view();
-    const { order, index } = columnOrder(settlement);
+    const { order, index } = await columnOrder();
     const short = await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: order.id } });
     assert.equal(short.status, 409);
     assert.equal(short.data.error.code, 'not_enough');
@@ -741,7 +841,7 @@ describe('the Osada through the API', () => {
   });
 
   test('#534: an order counts the goods of the Skrzynia Konta and takes what it lacks from them only when asked', async () => {
-    const { order } = columnOrder(await view());
+    const { order } = await columnOrder();
     const key = heldKey(order);
     const chestKind = { fish: 'pantry', crop: 'pantry', dish: 'pantry' }[order.kind] ?? order.kind;
     const { id: characterId, user_id: userId } = await (await db()).prepare('SELECT id, user_id FROM characters').first();
@@ -756,7 +856,7 @@ describe('the Osada through the API', () => {
     // Three in the chest: the board counts them for the order.
     await (await db()).prepare('INSERT INTO chest_goods (user_id, character_id, kind, good, count, traded) VALUES (?, ?, ?, ?, 3, 0)').bind(userId, characterId, chestKind, key).run();
     const answer = (await call('GET', '/api/settlement', { cookie })).data;
-    assert.equal(answer.orderChest[order.id], 3);
+    assert.deepEqual(answer.orderChest[order.id], [3]);
     // Not asked to: nothing leaves the chest.
     const short = await deliver(false);
     assert.equal(short.status, 409);
@@ -773,11 +873,104 @@ describe('the Osada through the API', () => {
     assert.equal(done.data.orderChest[order.id], undefined, 'the delivered order is off the board');
   });
 
+  // An order of a herb, a fish and a Warsztat's sword in the board's first place.
+  async function threeWanted() {
+    const { board } = await view();
+    const order = {
+      id: 9001,
+      kind: 'herb',
+      key: 'nettle',
+      count: 3,
+      gold: 5000,
+      levelGold: 4000,
+      hours: 3,
+      brotherhood: 'herbalists',
+      reputation: 20,
+      story: content.settlement.orders.stories.herb[0],
+      expiresAt: Date.now() + 5 * 24 * HOUR,
+      more: [
+        { kind: 'fish', key: 'roach', count: 2, gold: 300 },
+        { kind: 'craft', key: 'sword', count: 1, gold: 500, level: 20 },
+      ],
+    };
+    assert.ok(board.slots[0].order);
+    await set("settlement = json_set(settlement, '$.board.slots[0]', json(?)), herbs = '{\"nettle\":5}', pantry = '{\"roach\":1}'", JSON.stringify({ order }));
+    const { id } = await (await db()).prepare('SELECT id FROM characters').first();
+    const made = await (await db())
+      .prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, 0)')
+      .bind(id, JSON.stringify({ ...generateItem({ baseId: 'sword', level: 20, rarityId: 'common' }, createRng('miecz'), content), crafted: { parts: 1, upgrade: 0 } }))
+      .run();
+    return { order, sword: made.meta.last_row_id };
+  }
+
+  test('an order of three goods takes them all at once, from the bag and the columns, or nothing', async () => {
+    const { order, sword } = await threeWanted();
+    const row = async () => (await db()).prepare('SELECT gold, herbs, pantry, settlement FROM characters').first();
+    const items = async () => (await (await db()).prepare('SELECT id FROM items').all()).results.map((item) => item.id);
+    const shown = (await view()).board.slots[0].order;
+    assert.deepEqual(shown.goods.map((good) => [good.kind, good.count, good.have]), [['herb', 3, 5], ['fish', 2, 1], ['craft', 1, 1]]);
+    assert.equal(shown.goods[2].label, 'Miecz z Warsztatu, od poz. 20');
+    assert.equal(shown.acorn, 10);
+    assert.ok(content.settlement.orders.people.herbalists.others.some((one) => one.id === shown.who.id));
+    // One fish short: nothing leaves.
+    const before = await row();
+    const short = await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: order.id } });
+    assert.deepEqual([short.status, short.data.error.code], [409, 'not_enough']);
+    assert.deepEqual(await row(), before);
+    assert.ok((await items()).includes(sword));
+    // With both, twice at once: paid once, everything taken once.
+    await set("pantry = '{\"roach\":2,\"carrot\":7}'");
+    const taps = await Promise.all([1, 2].map(() => call('POST', '/api/settlement/deliver', { cookie, body: { orderId: order.id } })));
+    assert.equal(taps.filter((tap) => tap.status === 200).length, 1, JSON.stringify(taps.map((tap) => tap.data)).slice(0, 300));
+    const after = await row();
+    assert.deepEqual([after.gold - before.gold, JSON.parse(after.herbs), JSON.parse(after.pantry)], [shown.gold, { nettle: 2 }, { carrot: 7 }]);
+    assert.ok(!(await items()).includes(sword));
+    assert.equal(JSON.parse(after.settlement).reputation.herbalists, 20);
+  });
+
+  test('what an order of several goods lacks comes from the Skrzynia Konta, each good its own', async () => {
+    const { order } = await threeWanted();
+    await set("herbs = '{\"nettle\":1}', pantry = '{}'");
+    const { id, user_id: userId } = await (await db()).prepare('SELECT id, user_id FROM characters').first();
+    const chest = async () => Object.fromEntries((await (await db()).prepare('SELECT good, count FROM chest_goods').all()).results.map((one) => [one.good, one.count]));
+    const put = async (kind, good, count) => (await db()).prepare('INSERT INTO chest_goods (user_id, character_id, kind, good, count, traded) VALUES (?, ?, ?, ?, ?, 0)').bind(userId, id, kind, good, count).run();
+    await put('herb', 'nettle', 4);
+    await put('pantry', 'roach', 1);
+    assert.deepEqual((await call('GET', '/api/settlement', { cookie })).data.orderChest[order.id], [4, 1, 0]);
+    // A fish short in both: nothing leaves the chest.
+    const short = await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: order.id, fromChest: true } });
+    assert.equal(short.status, 409);
+    assert.deepEqual(await chest(), { nettle: 4, roach: 1 });
+    await (await db()).prepare("UPDATE chest_goods SET count = 5 WHERE good = 'roach'").run();
+    const done = await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: order.id, fromChest: true } });
+    assert.equal(done.status, 200, JSON.stringify(done.data).slice(0, 300));
+    assert.deepEqual(await chest(), { nettle: 2, roach: 3 });
+    const row = await (await db()).prepare('SELECT herbs, pantry FROM characters').first();
+    assert.deepEqual([JSON.parse(row.herbs), JSON.parse(row.pantry)], [{}, {}]);
+  });
+
+  test('the day\'s order is handed in once a day, for the gold of eight hours and no Punkty Systemu', async () => {
+    await set("parts = '{\"straps\":500}', materials = '{}', resources = '{}'");
+    const { board } = await view();
+    assert.deepEqual([board.daily.key, board.daily.have, board.daily.daily, board.dailyDone], ['straps', 500, true, false]);
+    assert.equal(board.daily.gold, Math.round(8 * exploringHourGold(20, content)));
+    assert.equal(board.daily.systemPoints, 0);
+    assert.ok(board.dailyEndsAt > Date.now() && board.dailyEndsAt - Date.now() <= 25 * HOUR);
+    assert.equal((await call('GET', '/api/character', { cookie })).data.character.settlementWaiting, true);
+    const before = await (await db()).prepare('SELECT gold, system_points FROM characters').first();
+    const done = await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: 'daily' } });
+    assert.equal(done.status, 200, JSON.stringify(done.data).slice(0, 300));
+    assert.deepEqual([done.data.settlement.board.daily, done.data.settlement.board.dailyDone], [null, true]);
+    const after = await (await db()).prepare('SELECT gold, system_points, parts FROM characters').first();
+    assert.deepEqual([after.gold - before.gold, after.system_points, JSON.parse(after.parts)], [board.daily.gold, before.system_points, { straps: 500 - board.daily.count }]);
+    assert.equal((await call('POST', '/api/settlement/deliver', { cookie, body: { orderId: 'daily' } })).status, 404);
+  });
+
   test('parts done on the Stół rozbiórki count for a parts order at once (the code review)', async () => {
     let order = null;
     for (let i = 0; i < 40 && !order; i++) {
       await call('POST', '/api/test/settlement', { cookie, body: { action: 'orders' } });
-      order = (await view()).board.slots.map((slot) => slot.order).find((one) => one.kind === 'part') ?? null;
+      order = (await view()).board.slots.map((slot) => slot.order).find((one) => one.kind === 'part' && one.goods.length === 1) ?? null;
     }
     assert.ok(order, 'a parts order comes');
     // Some in the bag, the rest from a table order that ended a minute ago.
@@ -806,7 +999,7 @@ describe('the Osada through the API', () => {
 
   test('the Osada tab lights up when an order on the board can be delivered', async () => {
     await set(`herbs = '{}', potions = '{}', materials = '{}', resources = '{}', parts = '{}'`);
-    const { order } = columnOrder(await view());
+    const { order } = await columnOrder();
     const lit = async () => (await call('GET', '/api/character', { cookie })).data.character.settlementWaiting;
     assert.equal(await lit(), false);
     await hold(order);
@@ -816,7 +1009,7 @@ describe('the Osada through the API', () => {
   test('herb and potion orders are delivered during an exploration too, as the others are', async () => {
     assert.equal((await call('POST', '/api/hunts', { cookie, body: { areaId: 'windfalls-edge', minutes: 5 } })).status, 201);
     let orders = [];
-    const herbal = (order) => ['herb', 'potion'].includes(order.kind);
+    const herbal = (order) => order.goods.length === 1 && ['herb', 'potion'].includes(order.kind);
     for (let i = 0; i < 20 && !orders.some(herbal); i++) {
       await call('POST', '/api/test/settlement', { cookie, body: { action: 'orders' } });
       orders = (await view()).board.slots.map((slot) => slot.order);
@@ -1341,12 +1534,16 @@ describe('the Osada in the narrator\'s quests', () => {
     const delivered = { period: week.key, done: true, order: null };
     // Every slot with an order at 10:00: one now and one each refill after
     // it before midnight; the week's order delivered.
-    const full = { ...emptyBoard(), slots: Array.from({ length: open }, (_, i) => ({ order: { id: i + 1 } })), weekly: delivered };
+    const daily = { period: day.key, done: true, order: null };
+    const full = { ...emptyBoard(), slots: Array.from({ length: open }, (_, i) => ({ order: { id: i + 1 } })), weekly: delivered, daily };
     assert.equal(ordersBefore(full, day.endsAt, NOW, content), open * Math.ceil((day.endsAt - NOW) / refill));
     // Every order handed in since noon: the next ones come after midnight;
     // one handed in at 9:00 comes again at 21:00, before it.
-    const emptied = { ...emptyBoard(), slots: Array.from({ length: open }, () => ({ readyAt: day.endsAt + HOUR })), weekly: delivered };
+    const emptied = { ...emptyBoard(), slots: Array.from({ length: open }, () => ({ readyAt: day.endsAt + HOUR })), weekly: delivered, daily };
     assert.equal(ordersBefore(emptied, day.endsAt, NOW, content), 0);
+    // The day's order not delivered yet is one more, and so is each next day's.
+    assert.equal(ordersBefore({ ...emptied, daily: { ...daily, done: false } }, day.endsAt, NOW, content), 1);
+    assert.equal(ordersBefore({ ...emptied, slots: emptied.slots.map(() => ({ readyAt: day.endsAt + 40 * 24 * HOUR })) }, day.endsAt + 3 * 24 * HOUR, NOW, content), 3);
     const morning = { ...emptied, slots: [{ readyAt: NOW - HOUR + refill }, ...emptied.slots.slice(1)] };
     assert.equal(ordersBefore(morning, day.endsAt, NOW, content), 1);
     // The week's big order not delivered yet is one more.
@@ -1387,10 +1584,12 @@ describe('the Osada in the narrator\'s quests', () => {
     const notDelivered = { period: week.key, done: false, order: { id: 'weekly' } };
     // Waiting now: a slot's order and a slot whose moment has come; not one
     // that comes in an hour, nor the week's order.
-    const board = { ...emptyBoard(), slots: [{ order: { id: 1 } }, { readyAt: NOW - HOUR }, { readyAt: NOW + HOUR }], weekly: notDelivered };
+    const board = { ...emptyBoard(), slots: [{ order: { id: 1 } }, { readyAt: NOW - HOUR }, { readyAt: NOW + HOUR }], weekly: notDelivered, daily: { period: day.key, done: true, order: null } };
     assert.equal(ordersReady(board, NOW, content), 2);
-    assert.equal(ordersReady(null, NOW, content), open);
-    const evening = { ...emptyBoard(), slots: Array.from({ length: open }, () => ({ readyAt: NOW + 8 * HOUR })), weekly: notDelivered };
+    // With the day's order still there, one more.
+    assert.equal(ordersReady({ ...board, daily: null }, NOW, content), 3);
+    assert.equal(ordersReady(null, NOW, content), open + 1);
+    const evening = { ...board, slots: Array.from({ length: open }, () => ({ readyAt: NOW + 8 * HOUR })) };
     assert.equal(ordersReady(evening, NOW, content), 0);
     assert.ok(ordersBefore(evening, day.endsAt, NOW, content) >= 2);
 

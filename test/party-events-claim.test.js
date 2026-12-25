@@ -113,6 +113,8 @@ describe("a Drużyna's party event on a trip with copies", () => {
     assert.equal(report.resultText, 'Wybrana droga: Odprowadzamy go do osady.');
     assert.equal(report.summary.gold, result.members[before.Druh.id].gold);
     assert.deepEqual(JSON.parse((await row('Druh')).settlement).reputation, { hunters: 15 });
+    // How much of an acorn of the Osada's oak that is.
+    assert.ok(report.system.includes('Dąb Bractw: +7,5% żołędzia.'), JSON.stringify(report.system));
     assert.equal((await row('Druh')).gold, before.Druh.gold + chosen.data.report.summary.gold + result.members[before.Druh.id].gold);
     // The copy's member gets nothing: no report, its gold and reputation as before.
     assert.equal((await reports('Lider')).filter((one) => one.kind !== 'hunt').length, 0);

@@ -29,6 +29,7 @@ import { toHex } from './encoding.js';
 import { ApiError, json, readJson } from './http.js';
 import { goodsAtHand, wantOfRarity } from './at-hand.js';
 import { takenOff } from './market.js';
+import { tradeAcorns } from './oak.js';
 import {
   companionChanged,
   companionItemOf,
@@ -85,7 +86,7 @@ export function forgeView(player, stored, now) {
     best: forgeTopRarity(relation, content()) === forge().topRarity.at(-1),
     discount: forgeDiscount(reputation, content()),
     // The relation and the reputation the trade gave today, of the day's limit.
-    trade: tradeView(stored.forgeTrade, row.level, now, content(), forge().reputation),
+    trade: tradeAcorns(tradeView(stored.forgeTrade, row.level, now, content(), forge().reputation)),
     items: serviceItems(player, stored).map((entry) => {
       const { item } = entry;
       const offer = raiseOffer(item, relation, reputation, content());

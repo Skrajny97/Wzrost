@@ -4,6 +4,7 @@
   "description": "Osada na skrzyżowaniu leśnych dróg, za puszczą. Ludzie stąd handlują ze wszystkimi, którzy wychodzą z lasu żywi.",
   "places": [
     { "id": "board", "name": "Tablica zleceń", "x": 78, "y": 19, "resident": "headman" },
+    { "id": "oak", "name": "Dąb Bractw", "x": 50, "y": 17, "feature": "oak" },
     { "id": "enchanter", "name": "Pracownia Zaklinaczki", "x": 21, "y": 23, "resident": "enchantress" },
     { "id": "hermitage", "name": "Chata Pustelnika", "x": 78, "y": 81, "resident": "hermit", "flip": true },
     { "id": "stable", "name": "Stajnia", "x": 80, "y": 64, "resident": "groom" },
@@ -275,8 +276,12 @@
     }
   },
   "oak": {
-    "$comment": "Dąb Bractw w Osadzie (autor, 25.12.2026: „Drzewo ten dąb z Terenu Bractw można by jakoś w ładny sposób zaabsorbować do Osady może?”; DECISIONS.md, „Dąb Bractw w Osadzie”; src/engine/settlement-oak.js). acorn: przy tylu punktach reputacji u czterech Bractw razem dojrzewa jeden żołądź, a za żołądź wybiera się jeden przywilej (brotherhood-place.json, oak.leaves).",
-    "acorn": 200
+    "$comment": "Dąb Bractw w Osadzie (autor, 25.12.2026: „Drzewo ten dąb z Terenu Bractw można by jakoś w ładny sposób zaabsorbować do Osady może?”; DECISIONS.md, „Dąb Bractw w Osadzie”; src/engine/settlement-oak.js). acorn: przy tylu punktach reputacji u czterech Bractw razem dojrzewa jeden żołądź, a za żołądź wybiera się jeden przywilej (brotherhood-place.json, oak.leaves; słowa w brotherhood-words.json). instead: przywilej, który bez Terenu Bractw nic by nie dawał, i ten, który wisi w Osadzie na jego miejscu. Bez trofeów stworów nie ma „Pewnego trofeum”, więc Łowcy dają „Grubą zwierzynę” (o power częstsze elity i czempioni, tak jak rareOdds w brotherhoodPerks) z tym samym obrazkiem. needs: budynek Obozu, bez którego przywilej jeszcze nic nie da; okno mówi o tym, zanim gracz wyda na niego żołądź.",
+    "acorn": 200,
+    "instead": {
+      "sure-trophy": { "id": "big-game", "power": 0.25, "name": "Gruba zwierzyna", "text": "Elity i czempionów spotykasz o jedną czwartą częściej." }
+    },
+    "needs": { "second-trail": "watchtower", "second-herb": "greenhouse", "two-blessings": "system-altar", "double-scrap": "craft-table", "quick-scrap": "craft-table" }
   },
   "orders": {
     "resident": "headman",
@@ -290,9 +295,11 @@
     "reputation": 10,
     "relationGain": 2,
     "weekly": {
-      "$comment": "Zlecenie tygodnia (src/engine/settlement.js: drawOrder, orderHours): od poniedziałku 28.12.2026 prosi o goods różne rzeczy, które gracz już zna, każdej each razy tyle co zwykłe zlecenie, a oprócz ceny rzeczy daje złoto za hours godzin eksploracji (autor o Tablicy, 25.12.2026: „niech będą bardziej zróżnicowane jeszcze i na przykład naprawde drogie wymagajace dwoch czy trzech z odkrytych przez gracza rzeczy”). Wiesza je mistrz jednego z czterech Bractw, także Kompanii Kupców, i mówi jedno ze zdań stories. count i reward to miara jednej rzeczy: najwięcej sztuk, o ile poprosi Tablica (orderCeiling), i cena sztuki w zleceniu tygodnia (reward / count).",
+      "$comment": "Zlecenie tygodnia (src/engine/settlement.js: drawOrder, orderHours): od poniedziałku 28.12.2026 prosi o goods różne rzeczy, które gracz już zna, każdej each razy tyle co zwykłe zlecenie (wyrobów z Warsztatu i od jubilera made razy, a materiałów materials razy, bo zwykłe prosi o kilka), a oprócz ceny rzeczy daje złoto za hours godzin eksploracji (autor o Tablicy, 25.12.2026: „niech będą bardziej zróżnicowane jeszcze i na przykład naprawde drogie wymagajace dwoch czy trzech z odkrytych przez gracza rzeczy”). Wiesza je mistrz jednego z czterech Bractw, także Kompanii Kupców, i mówi jedno ze zdań stories. count i reward to miara jednej rzeczy: najwięcej sztuk, o ile poprosi Tablica (orderCeiling), i cena sztuki w zleceniu tygodnia (reward / count).",
       "goods": 3,
-      "each": 2,
+      "each": 3,
+      "made": 2,
+      "materials": 6,
       "hours": 40,
       "count": 4,
       "reward": 5,
@@ -367,16 +374,16 @@
       "epic": ["materiał epicki", "materiały epickie", "materiałów epickich"]
     },
     "counts": {
-      "herb": { "min": 4, "max": 10, "perTenLevels": 2 },
-      "potion": { "min": 1, "max": 3, "perTenLevels": 1 },
-      "material": { "min": 1, "max": 3, "perTenLevels": 0 },
-      "resource": { "min": 30, "max": 90, "perTenLevels": 15 },
-      "part": { "min": 2, "max": 5, "perTenLevels": 1 },
+      "herb": { "min": 5, "max": 12, "perTenLevels": 2.5 },
+      "potion": { "min": 1, "max": 4, "perTenLevels": 1.25 },
+      "material": { "min": 2, "max": 5, "perTenLevels": 0 },
+      "resource": { "min": 40, "max": 110, "perTenLevels": 19 },
+      "part": { "min": 2, "max": 6, "perTenLevels": 1.25 },
       "craft": { "min": 1, "max": 2, "perTenLevels": 0 },
-      "fish": { "min": 4, "max": 10, "perTenLevels": 2 },
-      "crop": { "min": 4, "max": 10, "perTenLevels": 2 },
-      "dish": { "min": 1, "max": 3, "perTenLevels": 1 },
-      "mineral": { "min": 4, "max": 10, "perTenLevels": 2 },
+      "fish": { "min": 5, "max": 12, "perTenLevels": 2.5 },
+      "crop": { "min": 5, "max": 12, "perTenLevels": 2.5 },
+      "dish": { "min": 1, "max": 4, "perTenLevels": 1.25 },
+      "mineral": { "min": 5, "max": 12, "perTenLevels": 2.5 },
       "jewel": { "min": 1, "max": 2, "perTenLevels": 0 }
     },
     "quality": { "from": "regular", "chance": 0.3, "reputation": 2 },
