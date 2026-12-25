@@ -1,0 +1,14 @@
+{
+  "id": "epic8-drag-armour",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, armour of black dragon scales on the chest, the shoulders and the arm of a hero, glowing from inside like cooling lava: one bright white yellow glow over his heart on the left side of the chest, and from it a few wide jagged branching cracks full of yellow and orange light spread like roots over the chest, up to both shoulders and down the arm; between the cracks big overlapping dark charcoal scales with soft red reflections; sharp black spikes on the shoulder plates; the cracks run crooked and slanting; no straight vertical line in the middle, no cross, no star, no letters, no symmetry; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-drag8-armour.png",
+  "mask": "art/inputs/skins/epic-drag8-armour-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08024833660655552
+  },
+  "images": 1
+}

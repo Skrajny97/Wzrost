@@ -1,0 +1,14 @@
+{
+  "id": "epic8-drag-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the head of a man who wears the skull of a dragon as a half-mask, seen almost from the front and turned only a little to the left: clean pale bone, symmetrical, a strong brow, two deep dark eye sockets of the same size and height, both clearly seen, with bright burning orange eyes and a yellow spark in each, a short broad snout over his nose with two nostrils and a row of sharp white teeth over his upper lip; two very long thick ridged horns with glowing ember tips curve up and back from the skull and two shorter spikes stand beside them like a crown; below the teeth his human mouth with natural closed lips and his strong jaw with short dark stubble are bare, light natural skin lit from the left; no long crocodile snout, no feathers, no hood; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-drag8-head.png",
+  "mask": "art/inputs/skins/epic-drag8-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08037135508325365
+  },
+  "images": 1
+}
