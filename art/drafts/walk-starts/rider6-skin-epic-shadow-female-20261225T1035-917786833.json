@@ -1,0 +1,23 @@
+{
+  "id": "rider6-skin-epic-shadow-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "a slender athletic young woman, the lady of the death's-head hawkmoth, no hood, long smooth black hair with deep violet shine combed back from the brow and falling calm behind the neck over the fur collar down to the shoulder blades, a thin golden diadem on the brow with two long thin curved beige antennae, a half mask of pale carved bone shaped like the upper half of a skull with one burning golden eye in a dark eye hole, below its notched edge her bare rose red lips and a slender chin, light natural skin, a broad collar of soft pale cream moth fur on the shoulders, a long heavy cloak of folded dark indigo moth wings hanging close behind her from the shoulders, calm, in one simple shape, one golden ring with a small glowing golden skull on its lower part, close-fitting dark indigo armour with violet shine shaped for a woman, a narrow waist with a thin golden belt, dark gloves, tall dark boots; this same person riding, no daggers, no weapon anywhere, nothing in the hands but the reins; the cloak ends behind the saddle above the foot; seated on horseback, not standing, not crouching: sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile, facing right; both forearms reaching forward, the two hands together in front of the body holding short reins; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole foot at the bottom with the toes pointing right; the far leg not drawn at all; the whole figure inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-7/portraits/cma-kobieta-E-gra.png",
+      "usage": "the character's look: this same person, the bone skull mask with the burning eye, the bare red lips and chin, the golden diadem with the thin antennae, the long black violet hair, the cream moth fur, the slim indigo armour with the golden belt, the moth wing cloak with the golden ring and the glowing skull and the colours, drawn the same way; not the standing pose, not the daggers, not the hair blown by the wind"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08120908098750644
+  },
+  "images": 4
+}

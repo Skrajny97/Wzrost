@@ -1,0 +1,23 @@
+{
+  "id": "skin-epic-shadow-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking figure from the first picture, the same pose, the same size and the same place: the same broad collar of pale cream moth fur on the shoulders, the same long heavy cloak of folded dark indigo moth wings hanging close behind with the same big golden ring and small glowing golden skull on its lower part, calm, not blown by the wind, and the same half mask of pale carved bone shaped like a skull with one burning golden eye in a dark eye hole; but a beautiful young woman without a hood: long smooth black hair with deep violet shine combed back from the brow and falling calm behind the neck over the fur collar and the cloak down to the shoulder blades, a thin golden diadem on the brow over the mask with two long thin curved beige antennae rising from it, below the notched edge of the mask her bare rose red lips and a slender chin with light natural skin; slimmer shoulders, a woman's chest and a narrow waist; close-fitting dark indigo armour with violet shine, a thin golden belt, dark gloves, tall dark boots; the near arm hanging relaxed beside the body with an empty hand, no daggers and nothing in the hands; the same strict side view as in the first picture, facing right, only one eye showing, the chest and hips turned fully to the right and not towards the viewer; the whole figure inside the image, isolated figure on a plain background",
+  "style": "art/references/walks/start/skin-epic-shadow-male.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/walks/start/skin-epic-shadow-male.png",
+      "usage": "the pattern: copy this figure's pose, size, place, strict side view, fur collar, cloak with the golden ring and skull, bone mask, arm and legs exactly; not the hood and not the man's body"
+    },
+    {
+      "path": "art/references/skins-epic/round-7/portraits/cma-kobieta-E-gra.png",
+      "usage": "only her look: the golden diadem with the two thin antennae, the bone mask over her face, the red lips and the chin, the long black violet hair, her slim body with the golden belt; not her standing pose, not the daggers, not the hair blown by the wind"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08096921788321601
+  },
+  "images": 4
+}
