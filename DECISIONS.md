@@ -22794,3 +22794,15 @@ Moderator na czacie: „jak np zioła się zbiera to pokazuje tylko stan na post
 2. **Pasek zapasów** nad formularzem ma wtedy tytuł „W plecaku i Skrzyni Konta” albo „W Spiżarni i Skrzyni Konta”.
 3. **Rzemiosło** dostało taki pasek („Twoje części i zasoby”) i zdanie „Na sztukę: 29 × Ścinki (masz 160…)”, jak w Jubilerstwie, które ma teraz pasek „Twoje kamienie i kruszce”. Przy zwojach widać, ile masz części.
 4. **Testy:** `test/chest-at-hand-page.test.js`, `test/work-queue-page.test.js`.
+
+## Najazdy: tyle samo szans w pojedynkę i w trójkę (25.12.2026, od 0.8.80)
+
+Autor: „sprawdź jeszcze dzisiaj i jutro jak często obrońca wygrywa żeby nie było wajchy w jedną lub drugą strone za bardzo przesuniętej” (25.12.2026). Policzone na 373 rozstrzygniętych Najazdach, od otwarcia do 18:05 czasu polskiego (`tools/evening-census.mjs`).
+
+1. **Razem było równo, w środku nie.** Obrona wygrała 50% walk (pierwszego wieczoru 67%, w dniu 25.12 47%). Samotny obrońca wygrał jednak tylko 27% (70 walk), dwoje 37% (87), a troje 63% (216). Do tego Najeźdźca dużo wyższego poziomu miał za dużą karę: przy różnicy ponad 50 poziomów obrona wygrywała 62%, a przy podobnych 32%.
+2. **Siła drużyny to teraz suma Mocy** (`sidePower`). Dotąd dwóch równych liczyło się za 1,73 jednego, a trzech za 2,45, więc przy trójce Najeźdźca dostawał za małą siłę.
+3. **Kara Najeźdźcy zostawia mu 0,94 siły broniących się** (`penalty.edge`, przedtem 1,2 według dawnego wzoru), a walka jest wyrównana przy 0,93 (`strength.even`). Równy Najeźdźca traci więc 6%, a przy samotnym obrońcy kara jest większa niż dotąd.
+4. **Poziom liczy się słabiej** (`strength.levels` 0,6 zamiast 0,8), a najsłabszy Najeźdźca, który może zaatakować, ma 0,58 siły obrony (`strength.least`, przedtem 0,7 według dawnego wzoru).
+5. **Czego się spodziewać:** z dopasowania do prawdziwych walk obrona sama wygra około 49%, we dwoje 40%, we troje 53%, razem mniej więcej co drugą. Błąd tych przewidywań to około 8 punktów procentowych w każdą stronę, więc 26.12.2026 o 19:00 liczę nowe walki jeszcze raz.
+6. **Testy:** `test/invasions.test.js`.
+
