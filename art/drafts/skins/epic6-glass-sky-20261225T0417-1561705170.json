@@ -1,0 +1,14 @@
+{
+  "id": "epic6-glass-sky",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the two skies on the inside of a hero's cloak made of stained glass: on the left half a glowing orange and golden morning sky made of only three very large smooth panes of translucent glass with one big plain round golden sun disc, on the right half a glowing deep blue night sky made of only three very large smooth panes of translucent glass with one plain round pale silver moon disc; every pane bright where the light shines through it from behind and deep at its edges; the thick dark lead lines between the panes are long and gently curved and run across the sky like wind; no lines around the sun or the moon, no rays, no spokes, no wheel, no small panes, no patterns; the same pixel size, dark outline and shading as the rest of the cloak",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-glass-b.png",
+  "mask": "art/inputs/skins/epic-glass-b-sky-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08026065214474996
+  },
+  "images": 1
+}
