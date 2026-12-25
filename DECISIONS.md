@@ -23188,3 +23188,7 @@ Autor, 24.12.2026: „Trzeba też dodać skórki które są bardziej efektowne i
     - gdyby czegoś w skórce brakowało (`unfinished` w `data/cosmetics.json`), przełącznik nie da się włączyć w grze ani na wersji testowej.
 11. **Kolejna epicka skórka** z tych samych żywiołów to wpis w danych, obrazki i maski. Nowy żywioł to nowe `living`: jego części w `tools/epic-maps.py` i jego ruch w `epic-paint.js` i `epic-ground.js`.
 12. **Testy:** `test/epic-fx.test.js` (pętla bez skoku, kolory, twarz, to samo życie w każdym odcieniu, ślad pod stopą, nic uciętego, co dostaje strona), `test/epic-skins.test.js` (przełącznik, braki i dzień premiery), `test/ios-client.test.js`.
+
+## Ramka wokół krzyżyka na iPhonie (25.12.2026)
+
+Sprawdzenie w silniku Safari pokazało, że na iPhonie każde okno gry otwiera się z turkusową ramką wokół „X”, a karta narratora z ramką wokół „Dalej”: Safari rysuje ją wokół wszystkiego, co strona zaznacza sama. Po stuknięciu albo kliknięciu ramkę mają teraz tylko pola do pisania (`data-by-pointer` w `src/client/keys.js` i `styles.css`), a przy przyciskach wraca z pierwszym klawiszem klawiatury. Android i komputer wyglądają jak dotąd. Pilnuje tego `test/focus-ring.test.js`.

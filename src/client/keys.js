@@ -9,6 +9,26 @@ import { desktopLayout } from './layout-mode.js';
 const TABS = ['postac', 'walka', 'oboz', 'profesje', 'osada', 'spolecznosc'];
 const WRITING = ['INPUT', 'TEXTAREA', 'SELECT'];
 
+// The ring round what has the focus is for the keyboard. Safari draws one also
+// round whatever the page focuses by itself, so on an iPhone every window
+// opened with a ring round its ×. After a tap or a click nothing but a field
+// has it (`data-by-pointer`, styles.css), till a key other than of writing.
+const root = document.documentElement;
+document.addEventListener(
+  'pointerdown',
+  () => {
+    if (!('byPointer' in root.dataset)) root.dataset.byPointer = '';
+  },
+  { capture: true },
+);
+document.addEventListener(
+  'keydown',
+  ({ key, target }) => {
+    if (key === 'Tab' || !WRITING.includes(target?.tagName)) delete root.dataset.byPointer;
+  },
+  { capture: true },
+);
+
 document.addEventListener('keydown', (event) => {
   if (!desktopLayout() || event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   const index = ['1', '2', '3', '4', '5', '6'].indexOf(event.key);
