@@ -419,6 +419,8 @@ async function walk({ page, browser, name, level, out, step, adds, photo, anew, 
   });
   await step('Teren Bractw: czas przewinięty', async () => {
     const points = async () => (await api('/api/character')).character.timePoints?.points;
+    // To the end of the building; whoever is on the road is not back yet.
+    await page.locator(`${SHEET} .huts-while:has(.huts-medal-badge)`).first().tap();
     const [before, minutes] = [await points(), await chosen()];
     await page.locator(`${SHEET} .huts-golden`).tap();
     await stands('.huts-brought');

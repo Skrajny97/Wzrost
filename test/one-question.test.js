@@ -110,7 +110,7 @@ describe('the glade of the Teren Bractw', () => {
       ['wagon', loadWagon, { back: 'gem' }],
       ['feed', feedPlace, { id: 'turnip', count: 3 }, (place) => { place.stores.food = 1; }],
       ['build', buildPlace, { room: 'kitchen' }, (place) => { place.stores = { food: 400, tools: 300, medicine: 20 }; }],
-      ['skip', skipAtPlace, { hours: 1 }],
+      ['skip', skipAtPlace, { minutes: 61 }],
       ['gather', gatherPlace, { all: true }, (place) => { place.roads = [{ way: 'forest', who: ['gniewko'], own: [], until: place.at, back: true, nth: 1, haul: 1, more: 1 }]; }],
     ]) {
       if (change) {
