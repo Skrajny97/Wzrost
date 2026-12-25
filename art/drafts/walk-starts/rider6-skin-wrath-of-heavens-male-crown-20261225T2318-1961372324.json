@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-wrath-of-heavens-male-crown",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, only the golden crown on the rider's head, seen exactly from the side, in the same style, the same pixel size and the same light as the head below it: a golden band round the silver-grey hair and on it exactly four tall rays of golden lightning, white-hot inside, golden at the edges, each two or three pixels thick: the two at the back lean back a little, the third stands upright, the front one is the tallest and bows a little forward; clear dark gaps between them, no ray crossing or branching; a little of the silver hair is seen behind them. The head, the face and the hair under the band stay as they are. Crisp clean pixels. Nothing else: no halo, no sparks, no glow, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-crown-gm.png",
+  "mask": "art/inputs/riders/epic-crown-gm-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08037548102272882
+  },
+  "images": 1
+}
