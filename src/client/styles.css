@@ -182,6 +182,11 @@ body {
   outline-offset: 2px;
 }
 
+/* After a tap or a click only a field keeps the ring (keys.js). */
+:root[data-by-pointer] :focus-visible:not(input, select, textarea, [contenteditable]) {
+  outline: none;
+}
+
 button {
   font: inherit;
   cursor: pointer;

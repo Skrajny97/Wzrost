@@ -22748,3 +22748,7 @@ Pomysł gracza: „tworzenie własnego herbu (np element główny do wyboru typu
 10. **Bez herbu zostają** Krainy pod sztandarem i dawna Wojna: mają sam skrót, bo nie było ich na makietach.
 11. **FAQ** ma pytanie „Jak zmienić herb gildii?”, a opis Ramki Sztandaru w Kramie i w Sklepie Systemu mówi, że pokazuje herb Twojej gildii.
 12. **Testy:** `test/guild-crest.test.js` (kto może, tylko z list, herb w każdej odpowiedzi, arkusze zgodne z listami i rysunkami), `test/guild-crest-page.test.js` (okno, ramka, mapa Podboju, wielkość piksela). `tools/layout-check.cjs` otwiera okno herbu i kartę gildii z herbem.
+
+## Ramka wokół krzyżyka na iPhonie (25.12.2026)
+
+Sprawdzenie w silniku Safari pokazało, że na iPhonie każde okno gry otwiera się z turkusową ramką wokół „X”, a karta narratora z ramką wokół „Dalej”: Safari rysuje ją wokół wszystkiego, co strona zaznacza sama. Po stuknięciu albo kliknięciu ramkę mają teraz tylko pola do pisania (`data-by-pointer` w `src/client/keys.js` i `styles.css`), a przy przyciskach wraca z pierwszym klawiszem klawiatury. Android i komputer wyglądają jak dotąd. Pilnuje tego `test/focus-ring.test.js`.
