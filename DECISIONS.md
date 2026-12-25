@@ -23394,9 +23394,9 @@ Gracz napisał, że w pierwszej dobie odkrywa się za dużo naraz: człowiek nie
 5. **Profesje szybko:** Zielarstwo i Alchemia od 10. poziomu, Rzemiosło, Górnictwo i Jubilerstwo od 15., Rybołówstwo, Rolnictwo i Gotowanie od 20.
 6. **Długie wyprawy** od 5., 10., 15. i 20. poziomu (godzina, dwie, cztery, osiem), żeby ktoś z małą ilością czasu nie zostawał w tyle. W próbach nikt przy nich nie mdlał.
 7. **Reszta jak na obecnym serwerze**, poza dwiema rzeczami: gildię zakłada się od 15. poziomu, bo na nowym serwerze nie ma żadnej, a Trudne wyprawy są od 35. i Piekielne od 65.
-8. **Do budowy po 0.8.84:** jedno miejsce w danych na tempo serwera, z dzisiejszymi liczbami dla obecnego.
+8. **Do budowy po 0.8.85:** jedno miejsce w danych na tempo serwera, z dzisiejszymi liczbami dla obecnego.
 
-## Dąb Bractw w Osadzie (3548, przyjęte bez uwag 25.12.2026, od 0.8.84)
+## Dąb Bractw w Osadzie (3548, przyjęte bez uwag 25.12.2026, od 0.8.85)
 
 Autor, po wycofaniu Terenu Bractw: „Drzewo ten dąb z Terenu Bractw można by jakoś w ładny sposób zaabsorbować do Osady może? Znaleźć gdzieś na nie miejsce, wtedy zniknie ta rozwijania lista akceptacji bractw a do tego czesc tych pomyslow zostanie”, a potem: „Tylko jakoś te zbieranie żołędzi bedzie musialo zostac usprawnione w ramach tego nowego starego dębu” i „Tylko niech te zlecenia mają napisane ile procent żołędzia dają albo coś”.
 
@@ -23422,7 +23422,7 @@ Po przyjęciu makiety, tego samego wieczoru: „Ten dąb to powinien być odblok
 18. **Pytanie w FAQ:** „Co daje Dąb Bractw?”.
 19. **Testy:** `test/settlement-oak.test.js`, `test/oak-page.test.js`, `test/oak-privileges.test.js`, `test/relations.test.js`, `test/ios-client.test.js`.
 
-## Jedne relacje: z mieszkańcami (25.12.2026, od 0.8.84)
+## Jedne relacje: z mieszkańcami (25.12.2026, od 0.8.85)
 
 Autor: „Normalnie zlecenia beda tylko dawały zwykłe nagrody i wszystkie relacje będą opierały się na relacjach z mieszkańcami”. Dotąd postać miała osobno relację z każdym mieszkańcem i osobno reputację u czterech Bractw, a handel z tymi samymi ludźmi podnosił jedno i drugie.
 
@@ -23436,7 +23436,7 @@ Autor: „Normalnie zlecenia beda tylko dawały zwykłe nagrody i wszystkie rela
 8. **Z włączonym `BROTHERHOODS`** Bractwa mają swoją reputację jak dotąd, obok relacji. Słowa prawdziwe tylko na polanie idą do `brotherhoodsModule.words` i leżą na danych Osady tylko z włączoną flagą.
 9. **Testy:** `test/relations.test.js`.
 
-## Tablica zleceń na deskach (25.12.2026, od 0.8.84)
+## Tablica zleceń na deskach (25.12.2026, od 0.8.85)
 
 Autor: „Niech te zlecenia się też lepiej wyświetlają w sensie będą ładniej zwizualizowane”, a o żołędziach: „Tylko niech te zlecenia mają napisane ile procent żołędzia dają albo coś”. Makiety 3549 przyjęte. Kod: `src/client/order-notes.js`, style „The orders on the Tablica zleceń as notes” w `styles.css`.
 
@@ -23454,7 +23454,7 @@ Autor: „Niech te zlecenia się też lepiej wyświetlają w sensie będą ładn
 7. **Grafiki** ludzi, pieczęci, żołędzia i mistrzów są skopiowane do `src/client/art/orders/`, bo aplikacja na iPhone'a nie ma folderów modułu Bractw. Popiersia nazywają się od Bractwa (`master-hunters`), nie od imion.
 8. **Testy:** `test/order-notes-page.test.js`, `test/review-screens.test.js`, `test/client.test.js`.
 
-## Relacja z mieszkańcem w okienku (25.12.2026, od 0.8.84)
+## Relacja z mieszkańcem w okienku (25.12.2026, od 0.8.85)
 
 Autor: „wszystkie relacje będą opierały się na relacjach z mieszkańcami”, a o wersji: „wprowadzone po to, by rozwijania lista zniknela”. Skąd biorą się punkty: „Jedne relacje: z mieszkańcami”. Kod: `src/client/resident-relation.js` i `src/engine/resident-relation.js`, słowa w `residentRelation` (`data/settlement.json`).
 
