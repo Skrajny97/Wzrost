@@ -181,7 +181,7 @@ import { chatRole } from './chat.js';
 import { isAuthor } from './author.js';
 import { relationTo } from './community.js';
 import { content, contentIn } from './content.js';
-import { giftsWaiting, osadaOf, perksBy } from './fresh-start.js';
+import { giftsLeft, giftsWaiting, osadaOf, perksBy } from './fresh-start.js';
 import { achievementsWaiting, featGains, titleText } from './achievements.js';
 import { favoriteIds } from './favorites.js';
 import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, statsByHandOn, weeksOn } from './features.js';
@@ -415,8 +415,9 @@ function playerStatements(db, whose, value) {
     // Profesje (work-orders.js). The day of its last duel on the Arena and of its last
     // match of cards there, with how many fell on it, for the quests'
     // limits (activitiesLeft). The names its player has to change
-    // (refused-names.js). And what lights the dot of the Najazdy, where they
-    // are (invasions.js).
+    // (refused-names.js). The standings its gifts from the Bractwa are for,
+    // till it takes them (giftsLeft in fresh-start.js). And what lights the
+    // dot of the Najazdy, where they are (invasions.js).
     `SELECT (SELECT COUNT(*) FROM market_parcels WHERE character_id = one.id) AS waiting, ${tagAndCrestSql('one.id')} AS tag_and_crest,
        (SELECT json_object('members', COUNT(*), 'players', COUNT(DISTINCT c.user_id),
             'whole', EXISTS (SELECT 1 FROM parties WHERE id = mine.party_id) AND (COUNT(*) > 1 OR EXISTS (SELECT 1 FROM party_invites WHERE party_id = mine.party_id)))
@@ -432,6 +433,7 @@ function playerStatements(db, whose, value) {
        (SELECT MIN(bought_at) FROM work_places WHERE character_id = one.id) AS work_places_since,
        (SELECT json_object('day', day, 'fights', fights) FROM arena_ratings WHERE character_id = one.id) AS arena_day,
        (SELECT json_object('day', day, 'matches', matches) FROM card_arena_ratings WHERE character_id = one.id) AS card_arena_day,
+       (SELECT json_object('level', level, 'reputation', json(reputation)) FROM standing_gifts WHERE character_id = one.id) AS standing_gifts,
        ${waitingNamesSql('one.account')} AS renames${invasionNewsSql('one.id')}
      FROM (SELECT ${whose.id} AS id, ${whose.account} AS account) one`,
     // What the Warsztat and the Szlifiernia made, waiting in the
@@ -459,6 +461,8 @@ async function playerOf(db, [found, items, activities, avatarActivities, avatar2
   const party = JSON.parse(parcels.results[0]?.party ?? '{}');
   // Its guild's patron goes with the row, as weekFor reads the row alone.
   if (parcels.results[0]?.guild_patron) row.guild_patron = parcels.results[0].guild_patron;
+  // So do the standings its gifts from the Bractwa are for (fresh-start.js).
+  if (parcels.results[0]?.standing_gifts) row.standing_gifts = parcels.results[0].standing_gifts;
   // The privileges taken under the brotherhoods' oak go with the row too (oak.js).
   if (glade?.results[0]?.leaves) row.leaves = JSON.parse(glade.results[0].leaves);
   // Its guild's Siedziba, or where the Gildia is a board its Laboratorium
@@ -1192,7 +1196,7 @@ function settlementWaiting(row, items, now, parcels = 0) {
   if (stored.wanted?.taken?.beaten) return true;
   // An item of the Pustelnik's Komora Czasu with its time up (#548).
   if (chamberReady(stored.chamber, now)) return true;
-  if (!brotherhoodsOn() && standingWaiting(row)) return true;
+  if (!brotherhoodsOn() && (standingWaiting(row) || giftsLeft(row))) return true;
   const board = settlementBoard(row, { board: stored.board ?? null, reputation: stored.reputation ?? {}, before: stored.before }, now);
   const goods = settlementGoods(row, items, now);
   const weekly = [board.weekly, board.weeklyMore].map((week) => (week && !week.done ? week.order : null));
@@ -3426,6 +3430,8 @@ export function characterRemoval(db, id, now) {
     db.prepare('DELETE FROM queue_space WHERE character_id = ?').bind(id),
     // Its place of the brotherhoods (brotherhood-place.js).
     db.prepare('DELETE FROM brotherhood_places WHERE character_id = ?').bind(id),
+    // The gifts from the Bractwa it has not taken (fresh-start.js).
+    db.prepare('DELETE FROM standing_gifts WHERE character_id = ?').bind(id),
     // Its fireworks in the sky of New Year's Eve (newyear.js).
     db.prepare('DELETE FROM newyear_fireworks WHERE character_id = ?').bind(id),
     // Its tickets of the Loteria not drawn yet (casino.js).

@@ -23326,3 +23326,13 @@ Autor, godzinę po wejściu modułu do gry (19:12 czasu polskiego), ze zrzutem k
 4. **Zostaje u graczy:** podarunki z „Nowego początku”, tytuł „Stara Gwardia” i to, co zebrali na polanie. Łowy zaczęte na Łowisku kończą się zwykłym raportem. Miejsca postaci zostają w tabeli `brotherhood_places`, niewidoczne.
 5. **Zostaje też w grze** reszta 0.8.80: Portale i Najazdy.
 6. **Test:** „off again…” w `test/fresh-start.test.js`; przejście na lokalnym serwerze: ta sama postać z polaną, podarunkami i łowami, a potem z wyłączoną flagą.
+
+## Podarunki od Bractw dla wszystkich pozostałych (0.8.82, 25.12.2026)
+
+Podarunki z „Nowego początku” zdążyło odebrać na polanie 110 graczy, zanim moduł zniknął z gry. Autor, zapytany o resztę: „daj te podarunki wszystkim pozostałym”.
+
+1. **Kto:** każda postać, która miała u któregoś Bractwa co najmniej stopień Znajomy (50 punktów) i nie odebrała podarunków na polanie. Kto je wziął, nie dostaje ich drugi raz.
+2. **Ile:** dokładnie tyle, ile na polanie (`startGifts`): złoto według poziomu i stopnia, nagrody za wszystkie osiągnięte stopnie jeszcze raz, a dla Przyjaciela któregokolwiek z Bractw tytuł „Stara Gwardia”.
+3. **Z jakiego dnia:** stopnie i poziom spisuje migracja `0333_standing_gifts.sql` w tabeli `standing_gifts` w chwili wdrożenia, więc dobijanie stopni później nic nie zmienia. Osobna tabela, a nie kolumna, bo `characters` ma już 97 ze 100 kolumn, na które pozwala D1.
+4. **Gdzie:** karta „Podarunki od Bractw” nad „Akceptacją Bractw” w Osadzie, z przyciskiem „Odbierz” i kropką przy zakładce, bez terminu. Po odebraniu wiersz znika z tabeli, a Osada pamięta to w `gifted`, więc gdyby polana kiedyś wróciła, nikt nie dostanie ich ponownie.
+5. **Cel osiągnięcia „Stara Gwardia”** nie wspomina już o Terenie Bractw: „Miej stopień Przyjaciel w którymś z Bractw 25 grudnia 2026.”

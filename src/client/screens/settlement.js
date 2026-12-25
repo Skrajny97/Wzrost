@@ -9,7 +9,7 @@
 // Where the deployment has no Osada yet, or the character is below its
 // level, the tab says so as the other locked modules do.
 
-import { cropSprite, dishSprite, fishSprite, herbSprite, itemSprite, materialSprite, mineralSprite, placeArt, potionSprite, resourceArt, residentBust, scrollArt, settlementGround, settlementPlaceArt, settlementTorchArt } from '../art.js';
+import { cropSprite, dishSprite, fishSprite, goldArt, herbSprite, itemSprite, materialSprite, mineralSprite, placeArt, potionSprite, resourceArt, residentBust, scrollArt, settlementGround, settlementPlaceArt, settlementTorchArt } from '../art.js';
 import { boardFireworks } from '../board-fireworks.js';
 import { andrzejkiCard, fortuneWaits } from '../andrzejki.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
@@ -38,6 +38,9 @@ import { chamberWaits, HERMIT_PAGES, HERMIT_TABS, hermitBoard, hermitPage } from
 import { residentGifts } from '../resident-gifts.js';
 import { bagSortRow, itemSummary, piecesText, sortedTiles, starWords } from './character.js';
 import { playSound } from '../sound.js';
+import { rewardGoodArt } from '../goods.js';
+import { SYSTEM_POINTS_ICON } from '../icons.js';
+import { sharp } from '../sharp.js';
 import { goodsFacts, goodsMeta, stackArt } from './market.js';
 import { MARKET, marketPage, mountMarket } from '../market-screens.js';
 import { buyPanel, goldPrice, shopTiles } from '../shop-tiles.js';
@@ -500,6 +503,41 @@ export function mountSettlement(container, { params = {} } = {}) {
     // the oak's privileges.
     const { weeklyMore, wishes } = data.board;
     return h('section', { class: 'settlement-board' }, h('div', { class: 'board-head' }, h('h2', { class: 'section-title', text: t('Tablica zleceń') }), rerolls), slots, weekly, weeklyMore && orderCard({ ...weeklyMore, weekly: true }), wishes && wishesCard(wishes));
+  }
+
+  // The gifts from the Bractwa for the standings of 25.12.2026, for whoever
+  // had not taken them that evening (giftsLeft on the server; the author:
+  // „daj te podarunki wszystkim pozostałym”): the goods with their counts, a
+  // Przyjaciel's title and "Odbierz", once.
+  function giftsCard() {
+    const gifts = data.standingGifts;
+    if (!gifts) return null;
+    const pictureOf = (good) => {
+      if (good.kind === 'systemPoints') return icon(SYSTEM_POINTS_ICON, { size: 24 });
+      const art = good.kind === 'gold' ? goldArt(28) : good.kind === 'material' ? materialIcon(good.key, 24) : rewardGoodArt({ ...good, id: good.key }, 24);
+      const image = art?.matches?.('img') ? art : art?.querySelector?.('img');
+      return image ? sharp(image) : art;
+    };
+    const take = async () => {
+      const answer = await call('POST', '/api/settlement/brotherhoods/gifts', {});
+      const { title } = answer.gifts;
+      playSound('collect');
+      toast(title ? t('Podarunki są już Twoje, a tytuł „{title}” założysz w Osiągnięciach.', { title }) : t('Podarunki są już Twoje.'));
+      apply(answer);
+    };
+    return h(
+      'section',
+      { class: 'card standing-gifts' },
+      h('h2', { class: 'standing-gifts-title', text: t('Podarunki od Bractw') }),
+      h('p', { class: 'standing-gifts-for', text: t('Za Twoje stopnie u Bractw z 25 grudnia. Odbierasz je raz.') }),
+      h(
+        'ul',
+        { class: 'standing-gifts-goods' },
+        gifts.goods.map((good) => h('li', { title: good.name, 'aria-label': `${good.name}: ${formatNumber(good.count)}` }, h('span', { 'aria-hidden': 'true' }, pictureOf(good)), h('b', { text: formatNumber(good.count) }))),
+      ),
+      gifts.title && h('p', { class: 'standing-gifts-honour' }, icon('crown', { size: 20 }), h('span', { text: t('Tytuł „{title}”', { title: gifts.title }) })),
+      h('button', { type: 'button', class: 'button button--world', text: t('Odbierz'), onClick: (event) => withButton(event.currentTarget, take) }),
+    );
   }
 
   // "Akceptacja Bractw" over the board (the author: "Niech przy wejściu do
@@ -2025,6 +2063,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           // [Bractwa: else]
           // pageHeading(t('Osada: {name}', { name: data.name }), data.description, { back: null }),
           // [/Bractwa]
+          giftsCard(),
           standingsPanel(),
         ),
         h(

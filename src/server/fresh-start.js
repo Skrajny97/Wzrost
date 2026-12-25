@@ -83,3 +83,16 @@ export function giftsWaiting(row) {
   const { before } = osadaOf(row);
   return brotherhoodsOn() && before && !before.paid ? startGifts(before.reputation, row.level, content()) : null;
 }
+
+/**
+ * The same gifts for whoever had not taken them on the glade when it left the
+ * game (the author, 25.12.2026: „daj te podarunki wszystkim pozostałym”), or
+ * null: by the standings and the level of that evening (the table
+ * standing_gifts, migration 0333), so nothing done since makes them bigger,
+ * and only while the glade is not there to give them itself.
+ */
+export function giftsLeft(row) {
+  if (brotherhoodsOn() || !row.standing_gifts || osadaOf(row).gifted) return null;
+  const { level, reputation } = JSON.parse(row.standing_gifts);
+  return startGifts(reputation, level, content(), content().brotherhoodStart);
+}

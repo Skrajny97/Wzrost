@@ -134,11 +134,13 @@ import {
   oakGem,
   oakParts,
   orderGoods,
+  achievementOf,
+  titleOf,
 } from '../engine/index.js';
 import { featGains } from './achievements.js';
 import { trialHallView } from './trial-hall.js';
 import { content, contentIn } from './content.js';
-import { giftsWaiting, oldPerksUntil, osadaOf, perksBy } from './fresh-start.js';
+import { giftsLeft, giftsWaiting, oldPerksUntil, osadaOf, perksBy } from './fresh-start.js';
 import {
   bagCapacityOf,
   bagItems,
@@ -148,6 +150,7 @@ import {
   requireOffRack,
   requireSimple,
   characterView,
+  keptAndLoaded,
   currentHp,
   engineCharacter,
   knowingCharacter,
@@ -509,6 +512,8 @@ export function settlementView(player, stored, board, now) {
     // The gifts for the standings of before the glade, while they wait there
     // (fresh-start.js): the card of the standings speaks of them first.
     ...(giftsWaiting(player.row) && { brotherhoodsGifts: true }),
+    // The same gifts here, for whoever had not taken them there (giftsLeft).
+    ...giftsLeftView(player.row),
     board: {
       slots: board.slots.map((slot) => (slot.order ? { order: orderView(slot.order, stocks, sellBonus) } : { readyAt: slot.readyAt })),
       weekly: board.weekly?.order && !board.weekly.done ? orderView({ ...board.weekly.order, id: 'weekly' }, stocks, sellBonus) : null,
@@ -1398,6 +1403,39 @@ export function rewardPaid(db, row, due, next, { title = null, now = 0 } = {}) {
      WHERE id = ? AND version = ?`,
     )
     .bind(due.systemPoints, due.gold, ...herbs.binds, ...parts.binds, ...materials.binds, ...others.binds, JSON.stringify(next), ...claimed, row.id, row.version);
+}
+
+// The gifts for the standings with the Bractwa that wait here for whoever had
+// not taken them on the Teren Bractw (giftsLeft in fresh-start.js), as the
+// card over the standings shows them: the goods and the title; nothing for
+// the others.
+function giftsLeftView(row) {
+  const gifts = giftsLeft(row);
+  if (!gifts) return {};
+  return { standingGifts: { goods: rewardGoods(gifts.all), title: gifts.title && titleOf(achievementOf(gifts.title, content()), row.appearance) } };
+}
+
+// POST /api/settlement/brotherhoods/gifts: „Odbierz” on that card: all of
+// them, once. The Osada remembers it (`gifted`), so another opening of the
+// glade gives them to nobody twice.
+export async function claimStandingGifts(context) {
+  const { row } = (await requirePlayer(context)).player;
+  requireOpen(row);
+  const gifts = giftsLeft(row);
+  if (!gifts) throw new ApiError(409, 'no_gifts', 'Te podarunki są już odebrane.');
+  const db = context.env.DB;
+  const next = { ...settlementOf(row), gifted: context.now };
+  const { standingGifts } = giftsLeftView(row);
+  const after = await keptAndLoaded(db, row.id, [
+    sameVersion(db, row),
+    rewardPaid(db, row, gifts.all, next, { title: gifts.title, now: context.now }),
+    db.prepare('DELETE FROM standing_gifts WHERE character_id = ?').bind(row.id),
+  ]);
+  return json({
+    gifts: standingGifts,
+    settlement: settlementView(after, next, settlementBoard(after.row, next, context.now), context.now),
+    character: characterView(after, context.now),
+  });
 }
 
 // { brotherhood }: "Odbierz" in the "Akceptacja Bractw" panel (593 A and

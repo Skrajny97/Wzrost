@@ -17297,6 +17297,75 @@ button.farm-plot {
   margin: 0 0 6px;
 }
 
+/* The gifts for the standings with the Bractwa over them, till they are
+   taken: the goods as pictures with their counts, "Odbierz". */
+.standing-gifts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border-color: var(--gold);
+}
+
+.standing-gifts > * {
+  margin: 0;
+}
+
+.standing-gifts-title {
+  color: var(--gold);
+  font-family: var(--font-display, inherit);
+  font-size: 18px;
+}
+
+.standing-gifts-for {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.standing-gifts-goods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.standing-gifts-goods li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.standing-gifts-goods li > span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+
+.standing-gifts-goods img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.standing-gifts-goods svg {
+  color: var(--system);
+}
+
+.standing-gifts-goods b {
+  font-family: var(--font-system);
+  font-size: 15px;
+}
+
+.standing-gifts-honour {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gold);
+  font-weight: 600;
+}
+
 /* "Akceptacja Bractw" over the Osada's board: folded, the standings in one
    line under the title; unfolded, a row for each brotherhood with its bar
    to the next standing and what the standings give. */
