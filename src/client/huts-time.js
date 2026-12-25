@@ -188,7 +188,7 @@ export function byThen(place, now, minutes) {
       return names.length > 1 ? t('wrócą {names}', { names: listed(names) }) : t('wróci {name}', { name: names[0] });
     });
   if (parts.length === 0) return t('Ludzie popracują, a zmęczeni odpoczną.');
-  const said = listed(parts);
+  const said = parts.length > 1 ? `${parts.slice(0, -1).join(', ')}${t(', a potem ')}${parts.at(-1)}` : parts[0];
   return `${said[0].toLocaleUpperCase()}${said.slice(1)}.`;
 }
 
@@ -226,8 +226,9 @@ export function timeSheets({ now, change }) {
     // The pictures: the three whiles and the first three things waited for.
     const near = ends(place, serverNow()).slice(0, 3);
     const picks = [...hours.map((count) => ({ minutes: count * 60 })), ...near].sort((a, b) => a.minutes - b.minutes);
-    let minutes = Math.min(near[0]?.minutes ?? hours[1] * 60, free ? most * 60 : can);
-    let picked = near[0]?.minutes === minutes ? near[0] : null;
+    // At first to what comes the soonest, if the points are enough for it.
+    let picked = [near[0], ...[...picks].reverse()].find((one) => one && one.minutes <= can) ?? null;
+    let minutes = picked?.minutes ?? can;
     const sand = new Hourglass();
     const full = (count) => (count / (most * 60)) ** 0.7;
     const count = h('strong', { class: 'huts-count', 'aria-live': 'off' });

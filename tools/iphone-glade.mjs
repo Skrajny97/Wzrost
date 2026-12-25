@@ -148,7 +148,7 @@ const windowWrong = (count) => {
   const cut = (one) => one !== sheet && (getComputedStyle(one).overflowX !== 'visible' || cut(one.parentElement));
   const past = [...sheet.querySelectorAll('*')].find((one) => one.getClientRects().length > 0 && one.getBoundingClientRect().right > box.right + 1 && !cut(one.parentElement));
   if (past) return `z okienka wystaje: ${past.textContent.trim().slice(0, 40) || past.className || past.tagName}`;
-  const scene = sheet.querySelector('.huts-stage');
+  const scene = sheet.querySelector('.huts-stage, .huts-grand canvas');
   return scene && count(scene, scene.width, scene.height, [{ id: 'scena', x: 0, y: 0, wide: 1, tall: 1 }])[0].shades < 30 ? 'obraz w okienku jest pusty' : null;
 };
 // A sum of what the picture shows now, to tell two moments apart.
@@ -381,13 +381,12 @@ async function walk({ page, browser, name, level, out, step, adds, photo, anew, 
     await opens('podarunek dany', `${SHEET} .huts-pot-good`, '.huts-person-head', { further: true });
   }
   await opens('wóz', '[data-wagon]', '.huts-switches');
-  await opens('Dąb Bractw', '[data-oak]', '[data-bough]');
-  await opens('konar z żołędziem', `${SHEET} .huts-bough.is-ready`, '[data-leaf]', { further: true });
-  await opens('przywilej', `${SHEET} .huts-leaf.is-ready`, '.huts-leaf-sheet', { further: true });
+  await opens('Dąb Bractw', '[data-oak]', '.huts-grand--tree');
+  await opens('przywilej do wyboru', `${SHEET} .huts-medal.is-ready`, '.huts-perk .huts-golden', { further: true });
   await step('Teren Bractw: przywilej wybrany', async () => {
     const { left } = (await placeNow()).oak;
-    await page.locator(`${SHEET} .huts-leaf-sheet .button--world`).first().tap();
-    await stands('.huts-leaf.is-taken');
+    await page.locator(`${SHEET} .huts-perk .huts-golden`).tap();
+    await stands('.huts-perk-has');
     const now = (await placeNow()).oak.left;
     if (now !== left - 1) throw new Error(`żołędzi było ${left}, a jest ${now}`);
   });
@@ -396,14 +395,35 @@ async function walk({ page, browser, name, level, out, step, adds, photo, anew, 
   await opens('drogi', '[data-signpost]', '.sheet-title');
   await opens('wszystko, co czeka', '.huts-more', '.huts-lines');
   await opens('jak to działa', '[data-tool="help"]', '.huts-rules');
-  await opens('przewijanie czasu', '[data-tool="time"]', '.huts-hours');
+  await opens('przewijanie czasu', '[data-tool="time"]', '.huts-grand--glass');
+  const slider = page.locator(`${SHEET} .huts-time-slider`);
+  const chosen = async () => Number(await slider.inputValue());
+  // A picture moves the slider, a finger too, and + goes by a minute, held
+  // down by more and more of them.
+  await step('Teren Bractw: suwak czasu co do minuty', async () => {
+    await page.locator(`${SHEET} .huts-while`).first().tap();
+    if ((await chosen()) !== 60) throw new Error(`po stuknięciu godziny suwak stoi na ${await chosen()} min`);
+    const box = await slider.boundingBox();
+    await page.touchscreen.tap(box.x + box.width * 0.6, box.y + box.height / 2);
+    const [top, moved] = [Number(await slider.getAttribute('max')), await chosen()];
+    if (Math.abs(moved / top - 0.6) > 0.08) throw new Error(`suwak dotknięty za połową stoi na ${moved} z ${top} min`);
+    const more = page.locator(`${SHEET} .huts-step`).last();
+    await more.tap();
+    if ((await chosen()) !== moved + 1) throw new Error(`plus zmienił ${moved} min na ${await chosen()}`);
+    const at = await more.boundingBox();
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(1500);
+    await page.mouse.up();
+    if ((await chosen()) < moved + 5) throw new Error(`plus przytrzymany stoi na ${await chosen()} min`);
+  });
   await step('Teren Bractw: czas przewinięty', async () => {
     const points = async () => (await api('/api/character')).character.timePoints?.points;
-    const before = await points();
-    await page.locator(`${SHEET} .button--time`).tap();
-    await stands('.huts-happened');
+    const [before, minutes] = [await points(), await chosen()];
+    await page.locator(`${SHEET} .huts-golden`).tap();
+    await stands('.huts-brought');
     const now = await points();
-    if (before !== undefined && !(now < before)) throw new Error(`Punktów Czasu było ${before}, a jest ${now}`);
+    if (before !== undefined && now !== before - minutes) throw new Error(`Punktów Czasu było ${before}, przewinięto ${minutes} min, a jest ich ${now}`);
   });
   await step('Teren Bractw: polana po przewinięciu', async () => {
     await shut();

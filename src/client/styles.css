@@ -18017,6 +18017,18 @@ button.farm-plot {
   font-size: 17px;
 }
 
+/* The hourglass, less of its sky where the window would not fit the screen
+   with it. */
+.huts-grand--glass {
+  display: grid;
+  align-content: end;
+  max-height: max(170px, 85dvh - 380px);
+}
+
+:root[data-layout='desktop'] .huts-grand--glass {
+  max-height: max(170px, 88dvh - 400px);
+}
+
 /* How long, on the picture, with a minute less or more beside it. */
 .huts-count {
   color: #ffe7b3;
@@ -18074,6 +18086,7 @@ button.farm-plot {
 .huts-while {
   display: grid;
   flex: 0 1 76px;
+  align-content: start;
   gap: 5px;
   justify-items: center;
   min-width: 0;

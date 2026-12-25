@@ -13,7 +13,7 @@ import { HutsPicture } from '../src/client/huts-draw.js';
 import { amountOf, broughtBy, hintOf, mattersOf, whereIs } from '../src/client/huts-now.js';
 import { acornsSay, nearerAcorns } from '../src/client/huts-oak.js';
 import { ACROSS, ROOM, ROW_LEAST, WIDE_LEAST, hutsPlan } from '../src/client/huts-plan.js';
-import { happened } from '../src/client/huts-time.js';
+import { byThen, ends, happened } from '../src/client/huts-time.js';
 
 const room = (id, more = {}) => ({ id, name: `Izba ${id}`, in: `w Izbie ${id}`, of: `Izby ${id}`, level: 1, people: [], asleep: [], ready: null, aim: 'house', told: true, ...more });
 // Four huts with so many rooms each, their cellars dug or not.
@@ -176,6 +176,23 @@ test('time skipped says what it brought, at most three things', () => {
   assert.deepEqual(happened(before, after), ['Nowa izba już stoi: Skład łowców.', 'Na dębie dojrzał nowy żołądź.', 'Wóz wrócił z targu.']);
   assert.deepEqual(happened(place(), place({ house: { food: { have: 26 } } })), ['Wszyscy pracowali. W domu przybyło 6 jedzenia.']);
   assert.deepEqual(happened(place(), place({ house: { food: { have: 17 } } })), ['Wszyscy pracowali. W domu ubyło 3 jedzenia.']);
+});
+
+test('what can be skipped to stands by its minutes, and the slider says what will be done by then', () => {
+  const MINUTE = 60000;
+  const glade = place({
+    skip: { hours: [1, 8, 24], most: 48 },
+    people: [person('gniewko', { name: 'Gniewko' }), person('wiesna', { name: 'Wiesna' })],
+    sites: [{ room: 'store', level: 1, name: 'Skład łowców', of: 'Składu łowców', until: NOW + 90 * MINUTE + 1 }],
+    wagon: { ready: null, away: NOW + 48 * 60 * MINUTE },
+    roads: { going: [{ who: ['gniewko', 'wiesna'], until: NOW + 30 * MINUTE }, { who: ['gniewko'], until: NOW + 48 * 60 * MINUTE + 1 }] },
+  });
+  // The soonest first, a minute begun counted whole, and nothing further off than one skip goes.
+  assert.deepEqual(ends(glade, NOW).map(({ minutes, text }) => [minutes, text]), [[30, 'Do powrotu z drogi: Gniewko i Wiesna'], [91, 'Do końca budowy: Skład łowców'], [2880, 'Do powrotu wozu']]);
+  const by = (minutes) => byThen(glade, NOW, minutes);
+  assert.deepEqual([29, 30, 90, 91].map(by), ['Ludzie popracują, a zmęczeni odpoczną.', 'Wrócą Gniewko i Wiesna.', 'Wrócą Gniewko i Wiesna.', 'Wrócą Gniewko i Wiesna, a potem skończy się budowa Składu łowców.']);
+  // What is over in the meantime takes one minute at least.
+  assert.equal(ends(glade, NOW + 31 * MINUTE)[0].minutes, 1);
 });
 
 test('the oak says how many acorns there are and from which boughs, or what the next one needs', () => {
