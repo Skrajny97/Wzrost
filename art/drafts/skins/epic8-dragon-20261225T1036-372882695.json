@@ -1,0 +1,23 @@
+{
+  "id": "epic8-dragon",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Dragon Hunter, a mythical hero: a tall powerful broad-shouldered man whose upper face is covered by a half-mask made of the skull of a dragon, pale carved bone, clean and symmetrical: a strong brow, two deep dark eye sockets of equal size with burning orange eyes, a short snout ridge over the nose and one row of sharp teeth over his upper lip; two long dark ridged horns sweep up and back from the skull like a crown; below the skull his human mouth and strong jaw with short dark stubble are bare, light natural skin; close-fitting armour of black dragon scales with bright orange ember light burning in the cracks between them, brightest on the chest; his cloak is the leathery wings of the dragon, folded shut and hanging straight down close to his body from the shoulders to the calves, deep blood red with a few straight dark bones running down and a hem that glows like embers; black gloves and boots; he stands like a real archer at rest, weight on both legs, shoulders level: a tall black bow of dragon horn with a string of orange fire stands upright beside him with its lower tip on the ground, one hand is closed firmly round its grip in the middle at the height of his belt, a straight taut string runs from tip to tip, his other hand rests easily on his belt; no arrow in his hands; no spread wings, no raised wings, no skull on the shoulder, no second dragon, no hood; calm and majestic, chest to the viewer in a slight three-quarter view, standing in the middle of the image, the whole figure from the top of the crown to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art, crisp clean dark outlines, tall heroic human proportions with a small head, isolated figure on a plain background, epic dark fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-7/portraits/jesien-A-gra.png",
+      "usage": "only the stance: the tall bow upright at his side with its lower tip on the ground, the arm stretched to it, the hand closed round its grip, the other hand on the belt; not the clothes, not the leaves, not the face, not the colours"
+    },
+    {
+      "path": "art/references/skins-epic/round-2/portraits/cien-B-gra.png",
+      "usage": "only how a half-mask covers the upper face and leaves the mouth and jaw bare, and how two folded wings hang close to the body as a cloak; not its colours, not the hood, not the skulls, not the daggers"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0802725825044844
+  },
+  "images": 4
+}

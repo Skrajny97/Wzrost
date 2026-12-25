@@ -1,0 +1,19 @@
+{
+  "id": "epic8-porcelain",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Mended One, a mythical hero of white porcelain and golden light: a tall majestic broad-shouldered man whose upper face is covered by a smooth white porcelain half-mask, clean and symmetrical, broken and mended with gold: a few thin bright golden cracks run over it, and two golden eyes of equal size glow in it; below it his human mouth and strong clean-shaven jaw are bare, light natural skin; the crown of his head is open like a broken vessel and bright golden light streams up out of it as a tall jagged crown of light instead of hair; armour of glossy white porcelain in a few big plates, broken and mended: wide jagged golden cracks with bright light shining out of them run from his heart over the chest, the shoulders and the arms; a long white robe with large cobalt blue painted folk flowers and a broad cobalt hem; a heavy deep cobalt blue cloak with a few large white flowers and a golden edge hangs straight down close to his body; weight on both legs, shoulders level, one hand closed round a tall white staff mended with golden rings, a golden light on its top that stands upright on the ground, the other hand resting easily on his belt; only white, cobalt blue and gold; no wings, no halo, no ring behind him, no cross, no steel, no helmet, no small pattern on the armour; calm and majestic, chest to the viewer in a slight three-quarter view, standing in the middle of the image, the whole figure from the top of the crown to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art, crisp clean dark outlines, tall heroic human proportions with a small head, isolated figure on a plain background, epic dark fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-2/portraits/mag-A-gra.png",
+      "usage": "only the level of finish and the idea: a tall glowing crown standing on the brow, glowing eyes, light burning inside the cloak and on the chest, the calm stance with the staff; not its colours, not the clouds, not the lightning"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08032259085443284
+  },
+  "images": 4
+}
