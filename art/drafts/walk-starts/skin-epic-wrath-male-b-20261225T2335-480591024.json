@@ -1,0 +1,23 @@
+{
+  "id": "skin-epic-wrath-male-b",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking man from the first picture, a rough sketch, drawn anew in fine detail in the same pose, size, place and outline: a tall majestic man, the lord of storms, upright, broad shoulders, a narrow waist, a bare neck; a stern strong clean-shaven face in profile, a strong jaw, light natural skin, one clear golden eye with a white glint under a dark brow, one thin golden vein down the cheek; very long silver-white hair, three or four clear long strands streaming straight back behind him in the wind; on his brow a narrow golden band with five slim sharp upright bolts of lightning, each straight with two small sharp breaks, white core and golden edge, clear gaps between, the middle one the tallest, no antlers, no thick prongs; on the shoulders a small collar of storm cloud, three big soft billows, silver light only along the tops, slate violet below, dark beneath. NO cloak and no cape: his back is bare of it. A long royal robe of midnight blue silk turning violet, almost black in the shade, close at the waist with a dark sash, thin bright silver edges, fine golden lightning embroidered on the breast; the near sleeve is a wide bell sleeve hanging from the arm to a long point at the knee, with a silver hem and a dark violet lining, the bare relaxed hand coming out of it; the long skirt is open in front over dark trousers and tall dark boots and flares behind him low over the ground into a short train in long smooth folds, whose last end dissolves into small soft wisps of dark storm cloud. Very dark, middle and silver light clearly apart, rich colours, nothing dusty or grey; gold only in the crown, the eye, the vein and the embroidery; no staff, nothing in the hands; seen exactly from the side, facing right, only one eye showing; the whole figure from the crown to the feet inside the image, isolated figure on a plain background",
+  "style": "art/references/walks/start/skin-epic-shadow-male.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/walks/epic-wrath-b-guide.png",
+      "usage": "the pattern, a rough sketch: copy its pose, size, place, strict side view, outline, the streaming hair, the crown of five thin upright bolts, the pointed bell sleeve and the skirt with the low train exactly, but draw everything anew in fine clean detail"
+    },
+    {
+      "path": "art/references/skins-epic/round-2/portraits/mag-A-gra.png",
+      "usage": "the new look: the same man, his strong face, golden eye and vein, the crown of thin lightning bolts, the long silver hair, the storm cloud on the shoulders, the dark robe with silver edges, wide bell sleeves and golden lightning on the breast, the dark trousers and tall boots; not his standing pose, no cloak, no staff, no lightning in the hand"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08073675195376079
+  },
+  "images": 4
+}
