@@ -1,0 +1,14 @@
+{
+  "id": "epic8-moth-torso",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the torso of a slender athletic woman seen exactly from the side in a strict profile, facing right: one single breast plate of dark indigo armour with violet shine whose rounded front edge points to the right, a flat belly in close-fitting dark indigo armour, a narrow waist, a thin golden belt round the waist with a small round violet clasp at its front edge on the right, one thin golden edge on the breast plate; only one breast in the whole picture, the chest not turned to the viewer, no second breast, no cleavage, no buttons in the middle; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-moth8-torso.png",
+  "mask": "art/inputs/skins/epic-moth8-torso-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08026687100198535
+  },
+  "images": 1
+}
