@@ -265,3 +265,18 @@ const names = Object.fromEntries((rules.cosmetics ?? []).map((good) => [good.id,
 for (const friday of await select('SELECT day, goods, percent FROM friday_sales ORDER BY day DESC LIMIT 2')) {
   console.log(`== Sklep Systemu, piątek ${friday.day}: taniej o ${friday.percent}%: ${JSON.parse(friday.goods).map((id) => names[id] ?? id).join(', ')}`);
 }
+
+// What the professions bring, for the author's question of a new source of
+// gold (25.12.2026): how far those who play got in Zielarstwo, and what the
+// Awatary work at now. Groups of fewer than LEAST not said.
+console.log('== Zielarstwo i Awatary (grający w ostatnim tygodniu, od 20. poziomu)');
+const herbal = await one(
+  `SELECT COUNT(*) AS n, COALESCE(SUM(level >= 50), 0) AS fifty, COALESCE(SUM(level >= 100), 0) AS hundred, COALESCE(SUM(level >= 150), 0) AS more FROM (
+     SELECT COALESCE(json_extract(c.professions, '$.herbalism.level'), 0) AS level FROM characters c WHERE c.role IN ('player', 'aside') AND c.level >= 20 AND c.seen_at > ? AND json_valid(c.professions))`,
+  [now - 7 * DAY],
+);
+console.log(`  postaci ${few(herbal.n)}; Zielarstwo od 50. poziomu ${few(herbal.fifty)}, od 100. ${few(herbal.hundred)}, od 150. ${few(herbal.more)}`);
+for (const [name, table] of [['pierwszy Awatar', 'avatar_activities'], ['drugi Awatar', 'avatar2_activities']]) {
+  const kinds = await select(`SELECT a.kind AS kind, COUNT(*) AS n FROM ${table} a JOIN characters c ON c.id = a.character_id WHERE c.seen_at > ? AND a.ends_at > ? GROUP BY a.kind ORDER BY n DESC`, [now - 7 * DAY, now]);
+  console.log(`  ${name} teraz: ${kinds.map(({ kind, n }) => `${kind} ${few(n)}`).join(', ') || 'nic'}`);
+}
