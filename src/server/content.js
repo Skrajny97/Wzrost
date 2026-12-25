@@ -11,7 +11,7 @@ import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiar
 import { withDenWords, withGateWords, withMapWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { guildDenOn, guildGateOn, guildMapOn } from './features.js';
-import { conquestBarsOn, exploreCompactOn, invasionsOn, newYearOn } from './features.js';
+import { conquestBarsOn, epicSkinsOn, exploreCompactOn, invasionsOn, newYearOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import { iosApp, lineHere, noticeForIos, parlourClosed } from './platform.js';
@@ -362,12 +362,13 @@ function prepare(built, lang) {
 
   // What has a switch of its own (`switch` of a cosmetic and of an
   // achievement: "newyear" for the Niebo życzeń, NEWYEAR, and "guildMap" for
-  // the gifts of the Mapa za Bramą, GUILD_MAP, and "invasions" for the
-  // rewards of the Najazdy, INVASIONS) is not in the Sklep Systemu,
+  // the gifts of the Mapa za Bramą, GUILD_MAP, "invasions" for the rewards
+  // of the Najazdy, INVASIONS, and "epicSkins" for the outfits that live by
+  // themselves, EPIC_SKINS) is not in the Sklep Systemu,
   // on the page nor among the Osiągnięcia while its switch is off, also on
   // the days of its sale. `cosmeticsById` keeps them all, for a character
   // that owns one.
-  const switches = { newyear: newYearOn, guildMap: guildMapOn, invasions: invasionsOn };
+  const switches = { newyear: newYearOn, guildMap: guildMapOn, invasions: invasionsOn, epicSkins: epicSkinsOn };
   const shownNow = (one) => !one.switch || switches[one.switch]();
   const without = (all, filter) => {
     const kept = new WeakMap();
@@ -408,6 +409,26 @@ export function chatChannels({ own = false } = {}) {
   const channels = content().chat.channels.filter((channel) => !channel.language || languageOffered(channel.language));
   const first = own ? channels.find((channel) => channel.language === language()) : null;
   return first ? [first, ...channels.filter((channel) => channel !== first)] : channels;
+}
+
+// What the page is told of those on the way: while the epic skins are off
+// (EPIC_SKINS) nothing of theirs, neither how wide their walkers are, nor
+// their riders' boxes, nor where a mount's hooves come down.
+function wayPictures(all, game) {
+  if (epicSkinsOn()) return all;
+  const looks = Object.values(game.cosmeticsById).flatMap((item) => (item.living ? [`${item.look}-`] : []));
+  const known = (id) => !looks.some((look) => id.startsWith(look));
+  const others = (list) => Object.fromEntries(Object.entries(list).filter(([id]) => known(id)));
+  const { walker, rider, mounts } = all.walk;
+  return {
+    ...all,
+    walk: {
+      ...all.walk,
+      walker: { ...walker, drawn: others(walker.drawn) },
+      rider: { ...rider, large: { ...rider.large, ids: rider.large.ids.filter(known) }, scales: others(rider.scales) },
+      mounts: Object.fromEntries(Object.entries(mounts).map(([id, mount]) => [id, { ...mount, hooves: undefined }])),
+    },
+  };
 }
 
 // The narrator's lines that are read once, in their order: cards and
@@ -806,7 +827,7 @@ export function publicContent() {
     // Recorded combat sounds and voices (sound.js).
     sounds: data.sounds,
     // The looping scenes while the character works or explores (scenes.js).
-    animations: { ...data.animations, $comment: undefined },
+    animations: { ...wayPictures(data.animations, game), $comment: undefined },
     // The Kulki Systemu over the Walka scene of an exploration (orbs.js):
     // the orb's picture, the sound of a catch, how long one flies and the
     // words of its button; when they come is in the character's view. The

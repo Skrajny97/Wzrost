@@ -29,27 +29,23 @@ export function coloursOf(file) {
   const raw = inflateSync(Buffer.concat(parts));
   const stride = Math.ceil((width * channels * depth) / 8);
   const bpp = Math.max(1, (channels * depth) / 8);
+  // The colours of a palette once, shared by all their pixels.
+  const colours = color === 3 && Array.from({ length: palette.length / 3 }, (_, one) => [...palette.subarray(one * 3, one * 3 + 3), clear?.[one] ?? 255]);
   const rows = [];
   let before = new Uint8Array(stride);
   for (let y = 0; y < height; y += 1) {
     const filter = raw[y * (stride + 1)];
     const row = Uint8Array.from(raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1)));
-    for (let x = 0; x < stride; x += 1) {
+    for (let x = 0; filter > 0 && x < stride; x += 1) {
       const a = x >= bpp ? row[x - bpp] : 0;
       const b = before[x];
       const c = x >= bpp ? before[x - bpp] : 0;
       const p = a + b - c;
       const paeth = Math.abs(p - a) <= Math.abs(p - b) && Math.abs(p - a) <= Math.abs(p - c) ? a : Math.abs(p - b) <= Math.abs(p - c) ? b : c;
-      row[x] = (row[x] + [0, a, b, (a + b) >> 1, paeth][filter]) & 255;
+      row[x] += filter === 1 ? a : filter === 2 ? b : filter === 3 ? (a + b) >> 1 : paeth;
     }
     before = row;
-    rows.push(
-      Array.from({ length: width }, (_, x) => {
-        if (color === 6) return [...row.subarray(x * 4, x * 4 + 4)];
-        const index = (row[Math.floor((x * depth) / 8)] >> (8 - depth - ((x * depth) % 8))) & ((1 << depth) - 1);
-        return [...palette.subarray(index * 3, index * 3 + 3), clear?.[index] ?? 255];
-      }),
-    );
+    rows.push(Array.from({ length: width }, (_, x) => (colours ? colours[(row[Math.floor((x * depth) / 8)] >> (8 - depth - ((x * depth) % 8))) & ((1 << depth) - 1)] : [...row.subarray(x * 4, x * 4 + 4)])));
   }
   return rows;
 }

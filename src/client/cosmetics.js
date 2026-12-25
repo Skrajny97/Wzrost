@@ -10,6 +10,10 @@
 import { auraArt, cosmeticArt, formShown, portraitPerch, portraitPetSpot, portraitSprite, SPRITES } from './art.js';
 import { crestFrame, crestGlint } from './crest.js';
 import { h } from './dom.js';
+// [Epickie skórki]
+import { livingMap } from './art.js';
+import { epicPortrait } from './epic-fx.js';
+// [/Epickie skórki]
 import { portrait } from './portraits.js';
 import { evenly, sceneClock } from './scene-clock.js';
 import { state } from './state.js';
@@ -66,6 +70,10 @@ export function portraitLayers(look, { frame = null, background = null, aura = n
   const art = h('div', { class: 'portrait-art' }, scenery, figure);
   const lit = cosmeticOf(aura)?.aura;
   if (figure && lit) light(art, figure, lit);
+  // [Epickie skórki]
+  const life = figure && livingMap('portraits', look.appearance, look.outfit);
+  if (life) figure.after(epicPortrait(figure, life));
+  // [/Epickie skórki]
   const kept = cosmeticOf(pet)?.pet;
   const petted = kept && petLayer(kept.portrait, look, pet);
   const framed = cosmeticOf(frame);

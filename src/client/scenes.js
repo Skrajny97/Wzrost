@@ -12,6 +12,10 @@ import { companionRiderId, companionWalkerId, companionWalkerSheet, dishSprite, 
 import { bakedLight, reachOf } from './baked.js';
 import { BRAID, FIVE, characterLook, cosmeticOf, riftRing } from './cosmetics.js';
 import { h } from './dom.js';
+// [Epickie skórki]
+import { livingMap } from './art.js';
+import { epicFlown, epicHooves, epicRide, epicSeat, epicWalk } from './epic-fx.js';
+// [/Epickie skórki]
 import { clearView, farView } from './far-view.js';
 import { flyOn } from './flight-stage.js';
 import { sizesOf } from './flight.js';
@@ -188,6 +192,9 @@ export function walkScene(activity, character = state.character, { far = false, 
   // behind over the one ahead, so its head is seen (3437, styles.css
   // .scene-member--ground).
   if (rides.length > 1) for (const holder of members) if (!inAir(holder)) onGround(holder);
+  // [Epickie skórki]
+  for (const holder of members) LIVING.get(holder)?.(afoot);
+  // [/Epickie skórki]
   const strip = walk.lands[activity.regionId];
   if (strip) stage.style.setProperty('--land', `url("/${strip}")`);
   stage.style.setProperty('--land-width', `${LAND.width * SCALE}px`);
@@ -379,8 +386,37 @@ function member(clock, walk, character, index, count, apart = false) {
   // Nothing in the air leaves a print on the path: only a trail that itself
   // floats is left there, under the claws.
   if (trail && (!inAir(holder) || FLOATING.has(trail.style))) footprints(clock, holder, trail, walk, { riding: figure.classList.contains('scene-ride'), flying: inAir(holder), wanted: index > 0 ? fullMotion : motionOn, apart });
+  // [Epickie skórki]
+  // An epic skin lives by itself, and the road answers its steps, unless a
+  // trail from the shop lies there; once it is known how large it walks beside
+  // those who ride (walkScene).
+  const life = own && livingOn(ridden ? 'riders' : 'walkers', character, index);
+  const hooves = HOOVES.get(figure);
+  if (life && hooves && !trail) epicHooves(clock, holder, { ...hooves, living: life.living, speed: walk.pathSpeed, apart });
+  if (life && !ridden) {
+    const { size, frames } = walk.walker;
+    LIVING.set(holder, (scale) => epicWalk(clock, holder, figure, { src: squareUrl({ ...walk.walker, file: own }), life, size: { width: size, height: size, frames }, seed: index, marks: !trail, speed: walk.pathSpeed / scale, bottom: 'var(--walker-bottom)', apart }));
+  }
+  // [/Epickie skórki]
   return holder;
 }
+// [Epickie skórki]
+
+// What the look of one on the way lives by (art.js livingMap): null for any but
+// an epic skin and, with the economical animations, for the others with the
+// player, as their sparks and trails are.
+function livingOn(kind, character, index) {
+  if (character.companion || (index > 0 && !fullMotion())) return null;
+  const { appearance, outfit } = characterLook(character);
+  return livingMap(kind, appearance, outfit);
+}
+// The walkers who do, by their holders, and what a flight's rider does it by,
+// by its ride; and where the hooves of a ride come down
+// (walk.mounts.<id>.hooves), and how its pictures go, for what an epic skin's
+// mount throws up.
+const LIVING = new WeakMap();
+const HOOVES = new WeakMap();
+// [/Epickie skórki]
 
 // The box about a walker's body for its aura's motes (.scene-aura-motes in
 // styles.css).
@@ -759,7 +795,12 @@ function ride(clock, walk, character, place = 0) {
   // reins of its own, from the bit to their ends.
   const reins = trot.reins && (trot.reins.riders?.[look] ? trot.reins.file.replace(/\.png$/, `-${look}.png`) : trot.reins.file);
   const mount = h('div', { class: 'scene-ride-mount' });
-  const person = h('img', { src: `/${file}`, alt: '', width: riderWidth, height: riderHeight, class: 'scene-ride-rider', draggable: 'false' });
+  let person = h('img', { src: `/${file}`, alt: '', width: riderWidth, height: riderHeight, class: 'scene-ride-rider', draggable: 'false' });
+  // [Epickie skórki]
+  const life = livingOn('riders', character, place);
+  const ahead = (Math.round(place * trot.frames * 0.37) * 1000) / trot.fps;
+  if (life && !trot.layers) person = epicRide(clock, person, { src: `/${file}`, life, size: { width: box.width, height: box.height, frames: 1 }, seed: place, fps: trot.fps, lag: ahead });
+  // [/Epickie skórki]
   const element = h('div', { class: 'scene-ride' }, mount, person);
   if (trot.afoot) element.dataset.afoot = String(trot.afoot);
   if (trot.flies) element.dataset.flies = '';
@@ -770,6 +811,10 @@ function ride(clock, walk, character, place = 0) {
   element.style.setProperty('--rider-y', `${Math.round(top + y - seatY + nudgeY)}px`);
   // Of one in the air its place counts: its wings may reach over the others.
   const middle = (width + reachLeft - reachRight) / 2;
+  // [Epickie skórki]
+  if (life && trot.layers) LIVING.set(element, epicFlown(life, place, trot.fps));
+  if (life && trot.hooves) HOOVES.set(element, { hooves: { ...trot.hooves, falls: trot.hooves.falls.map(([picture, hoofX, hoofY]) => [picture, Math.round(hoofX * scale), Math.round(hoofY * scale)]) }, fps: trot.fps, lag: ahead, off: Boolean(trot.layers), left: -Math.round((width - reachLeft - reachRight) / 2) - reachLeft, bottom: 'var(--ride-bottom)', ground: height - 1 });
+  // [/Epickie skórki]
   const [from, to] = trot.drawn?.map((column) => column * scale) ?? [reachLeft, width - reachRight];
   const whole = trot.drawn ? { left: middle - from, right: to - middle } : { left: middle, right: width - middle };
   PLACES.set(element, { rides: true, half: (width - reachLeft - reachRight) / 2, left: middle - from, right: to - middle, whole });
@@ -829,6 +874,9 @@ function fly(clock, element, { trot, place, width, height, seats, reachLeft, glo
   // as on any mount.
   const drawn = factor === 1;
   const rider = drawn ? { src: `/${file}`, width: riderWidth, height: riderHeight, rises: seats.map((seat) => seat[1] - highest) } : null;
+  // [Epickie skórki]
+  if (rider && LIVING.has(element)) rider.lives = LIVING.get(element);
+  // [/Epickie skórki]
   const lag = Math.round(place * 0.37 * trot.frames);
   const flown = { flight: { width, height, room, layers }, rider, light };
   const { under, over } = flyOn(clock, flown, { frames: trot.frames, fps: trot.fps, lag }, { under: 'scene-ride-mount', over: 'scene-ride-rider' }, () => element.classList.add('scene-aura'));
@@ -838,6 +886,9 @@ function fly(clock, element, { trot, place, width, height, seats, reachLeft, glo
   mount.replaceWith(under);
   if (over) {
     Object.assign(over.style, { left: `calc(var(--rider-x) - ${pad}px)`, top: `calc(var(--rider-y) - ${seats[0][1] - highest + pad}px)` });
+    // [Epickie skórki]
+    if (rider.lives) Object.assign(over.style, epicSeat(rider, pad, seats[0][1] - highest));
+    // [/Epickie skórki]
     person.replaceWith(over);
     return;
   }

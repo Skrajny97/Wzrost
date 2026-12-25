@@ -68,6 +68,7 @@ let guildMap = false;
 let exploreCompact = false;
 let newsComments = false;
 let statsByHand = false;
+let epicSkins = false;
 
 export function readFeatures(env) {
   professions = env.PROFESSIONS === 'on';
@@ -114,6 +115,7 @@ export function readFeatures(env) {
   exploreCompact = env.EXPLORE_COMPACT === 'on';
   newsComments = env.NEWS_COMMENTS === 'on';
   statsByHand = env.STATS_BY_HAND === 'on';
+  epicSkins = env.EPIC_SKINS === 'on';
 }
 
 export const professionsOn = () => professions;
@@ -329,3 +331,12 @@ export const buildingOn = (building) => (!building.settlement || settlement) && 
 // the balance („nowe statystyki mają być razem z pełnym balansem
 // wdrażane”).
 export const statsByHandOn = () => statsByHand;
+// The epic skins (DECISIONS.md, „Epickie skórki”): the dearest outfits of the
+// Sklep Systemu, whose water and storm live by themselves (`living` in
+// data/cosmetics.json; src/client/epic-fx.js), where EPIC_SKINS is "on". Off
+// in the game until the author says so: nothing of them is then in the shop, on
+// the page or for sale, and nobody can put one on. The test version can have it
+// on alone; the game waits for their day (`since`) as well, and both for the
+// last piece of one still `unfinished` (tools/validate-data.mjs checkLiving).
+// The dev server takes it on with --var EPIC_SKINS:on.
+export const epicSkinsOn = () => epicSkins;

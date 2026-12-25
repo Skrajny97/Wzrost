@@ -38,6 +38,11 @@ export const MODULES = [
     on: (vars) => vars.BROTHERHOODS === 'on',
     media: /^\/(art\/(brotherhoods[^/]*\/|squares\/world-|residents\/(wiesna|twardosz|jarogniew|sobieslawa)\b)|audio\/narration\/(en\/)?brotherhoods-)/,
   },
+  {
+    mark: 'Epickie skórki',
+    on: (vars) => vars.EPIC_SKINS === 'on',
+    media: /^\/art\/(epic\/|\w+\/(\w+\/)*[\w-]*skin-(mountain-spirit|wrath-of-heavens)-)/,
+  },
 ];
 
 /** `text` without what stands between the marks of `mark`. */

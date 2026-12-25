@@ -1,0 +1,354 @@
+// The epic skins alive (DECISIONS.md, „Epickie skórki”; src/client/epic-paint.js,
+// epic-ground.js and epic-fx.js): what their water and storm look like at each
+// tick, out of the pictures and the maps the game has, and what the scene of a
+// trip and the page get of them. The rules are the author's: only the art's own
+// pixels, nothing see-through, the face left alone, in step with the walk.
+
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { after, before, describe, test } from 'node:test';
+
+import { LIFE, REACH, paintMark } from '../src/client/epic-ground.js';
+import { LOOP, STEPS, TICKS, figureOf, marksOf, paintFigure } from '../src/client/epic-paint.js';
+import { narratorPage, settled } from './helpers/narrator-page.js';
+import { alphaOf, coloursOf } from './helpers/png.js';
+
+const data = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
+const { items } = data('cosmetics');
+const animations = data('animations');
+const { mounts, pathSpeed } = animations.walk;
+const skins = items.filter((item) => item.living);
+const SIZES = { portrait: ['portraits', { width: 96, height: 128, frames: 1 }], walk: ['walkers', { width: 128, height: 128, frames: 8 }], ride: ['riders', { width: 96, height: 104, frames: 1 }] };
+
+/** A picture of src/client as a canvas gives it. */
+const opened = (file) => Uint32Array.from(coloursOf(file).flat(), ([r, g, b, a]) => (a ? ((a << 24) | (b << 16) | (g << 8) | r) >>> 0 : 0));
+const packed = new Map();
+/** The same, kept. */
+function pixels(file) {
+  if (!packed.has(file)) packed.set(file, opened(file));
+  return packed.get(file);
+}
+const read = ({ look, living }, appearance, place) => {
+  const [kind, size] = SIZES[place];
+  return figureOf(living, place, pixels(`art/${kind}/${look}-${appearance}.png`), pixels(`art/epic/${kind}/${look}-${appearance}.png`), size);
+};
+const figures = skins.flatMap((skin) => ['female', 'male'].flatMap((appearance) => Object.keys(SIZES).map((place) => ({ name: `${skin.id} ${appearance} ${place}`, skin, appearance, place, figure: read(skin, appearance, place) }))));
+const boardOf = ({ width, height }) => ({ width, height, px: new Uint32Array(width * height) });
+/** The figure at a tick, on a board that had something else on it. */
+function at(figure, tick, how) {
+  const board = boardOf(figure);
+  board.px.fill(0xff0000ff);
+  paintFigure(figure, tick, board, how);
+  return board.px;
+}
+const differing = (one, other) => one.reduce((count, colour, n) => count + (colour === other[n] ? 0 : 1), 0);
+
+describe('the figure of an epic skin at each tick', () => {
+  test('it hangs on the tick and the seed alone, comes back after its loop, and is never still', () => {
+    for (const { name, figure } of figures) {
+      for (const tick of [0, 7, 46, 131]) {
+        const px = at(figure, tick, { seed: 1 });
+        assert.deepEqual(at(figure, tick, { seed: 1 }), px, `${name}: tick ${tick} twice`);
+        assert.deepEqual(at(figure, tick + LOOP, { seed: 1 }), px, `${name}: tick ${tick} a loop later`);
+        const next = at(figure, tick + figure.frames, { seed: 1 });
+        assert.ok(differing(px, next) > 60, `${name}: tick ${tick} moves only ${differing(px, next)} pixels`);
+      }
+      // The seam of the loop is no jump: as much changes over it as at the same
+      // step of the walk anywhere else.
+      const change = (tick) => differing(at(figure, tick), at(figure, tick + 1));
+      const usual = Array.from({ length: LOOP / 8 - 1 }, (_, turn) => change(turn * 8 + 7));
+      assert.ok(change(LOOP - 1) <= Math.max(...usual), `${name}: ${change(LOOP - 1)} pixels over the seam, at most ${Math.max(...usual)} elsewhere`);
+    }
+  });
+
+  test('every pixel is whole or not there at all, in a few colours of the picture or between them', () => {
+    for (const { name, figure } of figures) {
+      const known = new Set([...figure.base.flatMap((base) => [...base]), ...Object.values(figure.ramps).flatMap((ramp) => [...ramp])]);
+      assert.ok(Object.values(figure.ramps).every((ramp) => ramp.length <= 13), name);
+      for (let tick = 0; tick < LOOP; tick += 7) {
+        for (const colour of at(figure, tick)) if (!known.has(colour)) assert.fail(`${name}: tick ${tick}: ${colour.toString(16)} is no colour of it`);
+      }
+    }
+  });
+
+  test('the face stays as it is drawn, but for a glint of the eyes and the vein in it', () => {
+    for (const { name, skin, appearance, place, figure } of figures) {
+      const [kind, size] = SIZES[place];
+      const map = pixels(`art/epic/${kind}/${skin.look}-${appearance}.png`);
+      const across = size.width * size.frames;
+      const part = (frame, x, y) => {
+        const one = map[(y - figure.room.top) * across + frame * size.width + x - figure.room.left] ?? 0;
+        return one >>> 24 ? (one & 255) >> 4 : 0;
+      };
+      for (let tick = 0; tick < LOOP; tick += 1) {
+        const frame = tick % figure.frames;
+        const px = at(figure, tick);
+        // The eyes, their brows and the nose under them (the map's part 4).
+        const { cells } = figure;
+        const eyes = [...cells.at.subarray(cells.from[frame * 11 + 4], cells.from[frame * 11 + 5])];
+        assert.ok(eyes.length > 0, `${name}: no eyes in picture ${frame}`);
+        const [xs, ys] = [eyes.map((n) => n % figure.width), eyes.map((n) => Math.floor(n / figure.width))];
+        for (let y = Math.min(...ys) - 2; y <= Math.max(...ys) + 5; y += 1) {
+          for (let x = Math.min(...xs) - 1; x <= Math.max(...xs) + 2; x += 1) {
+            if (part(frame, x, y) === 0 && px[y * figure.width + x] !== figure.base[frame][y * figure.width + x]) assert.fail(`${name}: tick ${tick} paints on the face at ${x}, ${y}`);
+          }
+        }
+      }
+    }
+  });
+
+  // The map is drawn over the one picture and serves all nine: a finger or a
+  // lip in it would flash gold on a dark hand.
+  test('in every skin tone the same lives as in the one drawn, and none of it is skin', () => {
+    const tones = data('skins').skins.filter((tone) => tone.ramp).map((tone) => tone.id);
+    for (const { name, skin, appearance, place, figure } of figures) {
+      const [kind, size] = SIZES[place];
+      const file = `${kind}/${skin.look}-${appearance}`;
+      const [drawn, map] = [pixels(`art/${file}.png`), pixels(`art/epic/${file}.png`)];
+      for (const tone of tones) {
+        const picture = opened(`art/${file}-${tone}.png`);
+        assert.ok(differing(picture, drawn) > 0, `${name}: ${tone} is as drawn`);
+        assert.equal(picture.findIndex((colour, n) => colour !== drawn[n] && map[n]), -1, `${name}: ${tone} recolours what lives`);
+        const toned = figureOf(skin.living, place, picture, map, size);
+        for (const tick of [3, 45]) {
+          const [frame, one, other] = [tick % figure.frames, at(figure, tick, { seed: 1 }), at(toned, tick, { seed: 1 })];
+          // Another colour only where the skin itself shows.
+          assert.ok(other.every((colour, n) => colour === one[n] || (colour === toned.base[frame][n] && one[n] === figure.base[frame][n])), `${name}: ${tone}, tick ${tick}`);
+        }
+      }
+    }
+  });
+
+  test('nothing is cut off at the edge of its canvas, whose sides are whole sixes (far-view.js)', () => {
+    for (const { name, place, figure } of figures) {
+      if (place === 'portrait') continue;
+      assert.deepEqual([figure.width % 6, figure.height % 6], [0, 0], name);
+      for (let tick = 0; tick < LOOP; tick += 1) {
+        const px = at(figure, tick);
+        for (let y = 0; y < figure.height; y += 1) if (px[y * figure.width] || px[(y + 1) * figure.width - 1]) assert.fail(`${name}: tick ${tick} reaches the edge in row ${y}`);
+        for (let x = 0; x < figure.width; x += 1) if (px[x]) assert.fail(`${name}: tick ${tick} reaches the top at ${x}`);
+      }
+    }
+  });
+});
+
+describe('what the steps leave on the road', () => {
+  const walks = figures.filter(({ place }) => place === 'walk');
+
+  test('a print comes under the foot in front the very tick it is set down, a bolt from the cloak ends where it scorches the road', () => {
+    for (const { name, skin, figure } of walks) {
+      const marks = marksOf(figure);
+      assert.deepEqual(marks.map((mark) => mark.tick), Array.from({ length: skin.living === 'storm' ? STEPS / 2 : STEPS }, (_, step) => step * (skin.living === 'storm' ? 8 : 4)), name);
+      for (const { tick, x, y, long } of marks) {
+        const base = figure.base[tick % figure.frames];
+        const row = (up) => [...base.subarray((y - up) * figure.width + x, (y - up) * figure.width + x + Math.max(1, long))];
+        if (skin.living === 'mountain') {
+          // The heel stands at its back, and it is as long as the foot.
+          assert.ok(row(2).slice(1, 11).every(Boolean), `${name}: no heel over the print at tick ${tick}`);
+          assert.ok(long > 13 && long < 22, `${name}: a sole ${long} long`);
+          assert.ok(row(0).every((colour) => colour === 0), `${name}: the print at tick ${tick} is not under the foot`);
+        } else {
+          const px = at(figure, tick);
+          assert.ok([-1, 0, 1].some((side) => px[y * figure.width + x + side]), `${name}: no bolt over the scorch at tick ${tick}`);
+          assert.ok([1, 2, 3, 6].every((later) => !at(figure, tick + later + 1)[y * figure.width + x]), `${name}: the bolt of tick ${tick} stays`);
+        }
+      }
+      // Without marks (a trail from the shop lies there) nothing falls on the road.
+      const bare = Array.from({ length: LOOP }, (_, tick) => at(figure, tick, { marks: false }));
+      const under = (figure.room.top + 124) * figure.width;
+      assert.ok(bare.every((px, tick) => px.subarray(under).every((colour, n) => colour === figure.base[tick % figure.frames][under + n])), name);
+    }
+  });
+
+  test('a mark is over in its time and stays within its reach', () => {
+    for (const living of ['mountain', 'storm']) {
+      for (const place of ['walk', 'ride']) {
+        const long = place === 'walk' && living === 'mountain' ? 18 : 0;
+        const spare = 12;
+        const board = boardOf({ width: REACH.back + long + REACH.on + 2 * spare, height: REACH.up + REACH.down + 2 * spare });
+        const mark = { x: REACH.back + spare, y: REACH.up + spare, long, drop: long ? { x: -7, lands: 1 } : null };
+        for (let number = 0; number < 24; number += 1) {
+          for (let age = 0; age <= LIFE[living][place]; age += 1) {
+            board.px.fill(0);
+            paintMark(board, living, place, mark, number, age);
+            const painted = [...board.px].flatMap((colour, n) => (colour ? [[n % board.width, Math.floor(n / board.width), colour]] : []));
+            if (age === LIFE[living][place]) assert.equal(painted.length, 0, `${living} ${place}: still there at ${age}`);
+            if (age < 4) assert.ok(painted.length > 6, `${living} ${place}: nothing at ${age}`);
+            for (const [x, y, colour] of painted) {
+              assert.equal(colour >>> 24, 255);
+              assert.ok(x >= spare && x < board.width - spare && y >= spare && y < board.height - spare, `${living} ${place} ${number} at ${age} reaches ${x - mark.x}, ${y - mark.y}`);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  test('every mount on the ground has its hooves’ places, each on a hoof that stands there (data/animations.json)', () => {
+    for (const [id, mount] of Object.entries(mounts)) {
+      if (id === 'companion-horse') continue;
+      assert.equal(Boolean(mount.hooves), !mount.flies, id);
+      if (!mount.hooves) continue;
+      const { stride, falls } = mount.hooves;
+      assert.equal(mount.frames % stride, 0, `${id}: a stride of ${stride} in ${mount.frames} pictures`);
+      assert.equal(falls.length, 4, id);
+      // (Of a mount in layers the pictures are flight.js's.)
+      if (!mount.file) continue;
+      const alpha = alphaOf(mount.file);
+      for (const [picture, x, y] of falls) {
+        const solid = (column, row) => alpha[row]?.[picture * mount.width + column] > 0;
+        assert.ok([-2, -1, 0, 1, 2].some((side) => solid(x + side, y)), `${id}: no hoof at ${x}, ${y} of picture ${picture}`);
+        assert.ok(![-1, 0, 1].some((side) => solid(x + side, y + 2)), `${id}: more of it under ${x}, ${y} of picture ${picture}`);
+      }
+    }
+  });
+});
+
+describe('on the page', () => {
+  const page = narratorPage();
+  const saved = { Image: globalThis.Image, CSS: globalThis.CSS };
+  let walkScene;
+  let portraitLayers;
+  let setMotion;
+
+  before(async () => {
+    await page.ready;
+    page.state.content = { ...page.state.content, animations: { ...animations, moments: { firstSeconds: [0, 0], seconds: [0, 0] } }, cosmetics: { items } };
+    // The portrait's layers ask whether a picture is drawn (cosmetics.js).
+    globalThis.SVGElement ??= class {};
+    // Pictures out of the repository, and canvases that only keep what is put on them.
+    globalThis.Image = class {
+      async decode() {
+        const rows = coloursOf(this.src.split('?')[0].slice(1));
+        Object.assign(this, { naturalWidth: rows[0].length, naturalHeight: rows.length, data: Uint8ClampedArray.from(rows.flat(2)) });
+      }
+    };
+    const { createElement } = globalThis.document;
+    globalThis.document.createElement = (tag) => {
+      const node = createElement(tag);
+      if (tag !== 'canvas') return node;
+      let drawn;
+      const context = {
+        drawImage: (image) => (drawn = image),
+        getImageData: () => ({ data: drawn.data }),
+        createImageData: (width, height) => ({ data: new Uint8ClampedArray(width * height * 4) }),
+        putImageData: (image) => (node.shows = image.data),
+        clearRect() {},
+      };
+      for (const side of ['width', 'height']) Object.defineProperty(node, side, { get: () => Number(node.getAttribute(side)), set: (value) => node.setAttribute(side, value) });
+      return Object.assign(node, { getContext: () => context });
+    };
+    ({ walkScene } = await import('../src/client/scenes.js'));
+    ({ portraitLayers } = await import('../src/client/cosmetics.js'));
+    ({ setMotion } = await import('../src/client/motion.js'));
+    setMotion('on');
+  });
+  after(() => Object.assign(globalThis, saved));
+
+  const someone = (more = {}, mount = null) => ({ classId: 'mage', appearance: 'male', skin: null, evolution: null, mount: mount && { id: mount }, cosmetics: { outfit: 'wrath-of-heavens', ...more } });
+  const scene = async (character, others = []) => {
+    const { element } = walkScene({ regionId: 'windfalls', party: { walkers: others } }, character);
+    await settled();
+    const count = (name) => element.find((node) => node.classList.contains(name)).length;
+    return { element, count, alive: () => [count('epic-figure'), count('epic-road'), count('epic-marks')] };
+  };
+
+  test('a walker lives with its steps on the road, a rider with the hooves; over a trail from the shop neither leaves any', async () => {
+    assert.deepEqual((await scene(someone())).alive(), [1, 2, 2]);
+    assert.deepEqual((await scene(someone({}, 'horse'))).alive(), [1, 2, 2]);
+    assert.deepEqual((await scene(someone({ trail: 'trail-fire' }))).alive(), [1, 0, 0]);
+    assert.deepEqual((await scene(someone({ trail: 'trail-fire' }, 'horse'))).alive(), [1, 0, 0]);
+    // Any other outfit is as it always was.
+    for (const outfit of ['eclipse', null]) assert.deepEqual((await scene(someone({ outfit }))).alive(), [0, 0, 0]);
+  });
+
+  test('in a line where they go clear of each other (a guild’s five) its marks end before the next one', async () => {
+    globalThis.CSS = { supports: (name) => name === 'zoom' };
+    const others = [{ classId: 'warrior', appearance: 'female', skin: null, outfit: 'mountain-spirit', mount: 'horse' }, { classId: 'warrior', appearance: 'male', skin: null, outfit: 'eclipse', mount: null }];
+    const drawn = (how) => walkScene({ regionId: 'windfalls', party: { walkers: others } }, someone(), how).element;
+    const [apart, beside] = [drawn({ clear: true, width: 366 }), drawn()];
+    globalThis.CSS = saved.CSS;
+    await settled();
+    const of = (element, name) => element.find((node) => node.classList.contains(name));
+    assert.deepEqual(of(apart, 'epic-ground').map((ground) => of(ground, 'epic-road').length), [2, 2]);
+    assert.deepEqual([of(beside, 'epic-ground').length, of(beside, 'epic-road').length], [0, 4]);
+  });
+
+  test('one drawn anew is alive at once, the picture itself put away', async () => {
+    await scene(someone());
+    const { element } = walkScene({ regionId: 'windfalls' }, someone());
+    const [figure] = element.find((node) => node.classList.contains('epic-figure'));
+    assert.ok(figure && !figure.hidden && figure.shows?.some(Boolean));
+    assert.equal(figure.parentNode.style.backgroundImage, 'none');
+    // (While the marks of one half are gone, there are some on the other.)
+    assert.ok(element.find((node) => node.classList.contains('epic-marks')).some((marks) => marks.shows));
+  });
+
+  test('the others on the way live too, but not with the economical animations; without any everybody stands as drawn', async () => {
+    const others = [{ classId: 'warrior', appearance: 'female', skin: null, outfit: 'mountain-spirit', mount: 'horse' }, { classId: 'warrior', appearance: 'male', skin: null, outfit: 'mountain-spirit' }];
+    assert.deepEqual((await scene(someone(), others)).alive(), [3, 6, 6]);
+    setMotion('saving');
+    assert.deepEqual((await scene(someone(), others)).alive(), [1, 2, 2]);
+    setMotion('off');
+    const { element } = await scene(someone(), others);
+    const hidden = (name) => element.find((node) => node.classList.contains(name)).map((node) => Boolean(node.hidden));
+    assert.deepEqual([hidden('epic-figure'), hidden('epic-road')], [[true], [true, true]]);
+    assert.notEqual(element.find((node) => node.classList.contains('scene-walker'))[0].style.backgroundImage, 'none');
+    setMotion('on');
+  });
+
+  test('beside those who ride a walker is smaller, and its marks go as much farther on its road, so that they keep to everybody’s', async () => {
+    const { element } = await scene(someone(), [{ classId: 'warrior', appearance: 'male', skin: null, mount: 'horse' }]);
+    const away = (root) => root.find((node) => node.classList.contains('epic-road')).map((road) => Number.parseFloat(road.style.getPropertyValue('--away')));
+    const seconds = (STEPS * 4) / TICKS;
+    assert.deepEqual(away(element).map(Math.round), [1, 1].map(() => Math.round((-pathSpeed * seconds) / 0.7)));
+    assert.deepEqual(away((await scene(someone())).element), [1, 1].map(() => -pathSpeed * seconds));
+  });
+
+  // The bear, the dragon and their kind are drawn in a worker (flight-stage.js),
+  // the rider and the marks of the paws with them.
+  test('a rider in a flight is painted by the flight’s own painter, by which picture it is since the start', async () => {
+    const { figureFor, livingPicture } = await import('../src/client/epic-figure.js');
+    const { sizesOf } = await import('../src/client/flight.js');
+    const size = { width: 96, height: 104 };
+    const lives = { living: 'storm', map: '/art/epic/riders/skin-wrath-of-heavens-male.png', seed: 1, every: 3 };
+    const rider = { src: '/art/riders/skin-wrath-of-heavens-male.png', ...size, rises: [0, 3, 7], lives };
+    const figure = await figureFor(rider.src, lives, 'ride', { ...size, frames: 1 });
+    const { canvas, paint } = livingPicture(rider);
+    const shown = () => new Uint32Array(canvas.shows.buffer);
+    // A new picture every third one of the mount's, and never for nothing.
+    assert.deepEqual([0, 1, 2, 3, 4, 6, 5].map(paint), [true, false, false, true, false, true, true]);
+    paint(3 * 100);
+    assert.deepEqual(shown(), at(figure, 100 + STEPS * 4, lives));
+    // With the animations off it stands as it is drawn.
+    assert.deepEqual([paint(-1), paint(-1)], [true, false]);
+    assert.deepEqual(shown(), figure.base[0]);
+    // Its canvas has room for the cloud that flies behind it, any other's not.
+    const over = (one) => sizesOf({ flight: { width: 155, height: 123, layers: [] }, rider: one, light: null }).over;
+    assert.deepEqual([over(rider), over({ ...rider, lives: undefined })], [{ width: 126, height: 120 }, { width: 96, height: 114 }]);
+  });
+
+  test('the marks are painted only at the pictures at which one looks another way, and cleared when the last is over', async () => {
+    const { groundPainter } = await import('../src/client/epic-figure.js');
+    const canvas = Object.assign(globalThis.document.createElement('canvas'), { width: 60, height: 24 });
+    const mark = { tick: 5, x: 30, y: 19, long: 0, drop: null };
+    const { draw } = groundPainter({ living: 'storm', place: 'ride', loop: 48, every: 3, halves: [{ width: 60, height: 24, marks: [{ mark, at: 5, number: 2 }] }] }, [canvas]);
+    const drawn = (picture) => {
+      canvas.shows = null;
+      draw(picture);
+      return canvas.shows && new Uint32Array(canvas.shows.buffer).some(Boolean);
+    };
+    assert.deepEqual([0, 4].map(drawn), [null, null]);
+    assert.deepEqual([5, 6, 7, 8].map(drawn), [true, null, null, true]);
+    assert.deepEqual([5 + LIFE.storm.ride * 3, 40].map(drawn), [false, null]);
+  });
+
+  test('a portrait has it over its picture, any other outfit’s has nothing', async () => {
+    const over = (outfit) => portraitLayers({ classId: 'mage', appearance: 'male', skin: null, evolution: null, outfit })[0].find((node) => node.classList.contains('epic-portrait'));
+    const [canvas] = over('wrath-of-heavens');
+    await settled();
+    assert.ok(canvas.classList.contains('sprite--portrait') && !canvas.hidden);
+    assert.equal(canvas.parentNode.childNodes.indexOf(canvas), canvas.parentNode.childNodes.findIndex((node) => node.tagName === 'IMG' && node.classList.contains('sprite--portrait')) + 1);
+    assert.equal(over('eclipse').length, 0);
+  });
+});

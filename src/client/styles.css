@@ -29327,6 +29327,71 @@ p.gmap-sheet-line {
   display: none;
 }
 
+/* [Epickie skórki] */
+/* The epic skins alive (epic-fx.js): on the way the figure on a canvas in the
+   place of its picture, in the same box and with room round it for what leaves
+   it; and the marks of its steps on the road, two canvases that go back with
+   it as the road does (.scene-path), under all the figures. */
+.epic-figure,
+.epic-marks {
+  position: absolute;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+.epic-still {
+  display: block;
+}
+
+.epic-road {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 0;
+  animation: epic-road 1s linear infinite;
+}
+
+@keyframes epic-road {
+  to {
+    transform: translateX(var(--away));
+  }
+}
+
+/* Of those who go clear of each other (scenes.js standClear): no farther than
+   to the next one; and drawn softly where the others are. */
+.epic-ground {
+  position: absolute;
+  z-index: 1;
+  inset: 0 -200px 0 calc(50% - var(--trail-room, 0px));
+  overflow: hidden;
+}
+
+.epic-ground > .epic-road {
+  left: var(--trail-room, 0px);
+}
+
+.scene-walk--soft .epic-figure,
+.scene-walk--soft .epic-marks,
+.scene-walk--soft-afoot .scene-member--afoot .epic-figure,
+.scene-walk--soft-afoot .scene-member--afoot .epic-marks {
+  image-rendering: auto;
+}
+
+/* Over a portrait: in the box of its figure (.sprite--portrait), on a layer of
+   its own, so that nothing under it (the aura's light round the figure) is
+   worked out anew with each picture of it. */
+.epic-portrait {
+  pointer-events: none;
+  will-change: transform;
+}
+
+.epic-portrait--soft {
+  image-rendering: auto;
+}
+/* [/Epickie skórki] */
+
 /* A pet on the portrait (cosmetics.js petLayer): a box where the figure is
    drawn (as .portrait-art .sprite--portrait: 4% down, the 96 × 128 figure
    contained in the rest, at its bottom), and in it the pet at its place,

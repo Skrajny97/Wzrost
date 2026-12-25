@@ -271,6 +271,10 @@ export const SPRITES = {
       'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
       'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
       'skin-fox-female', 'skin-fox-male',
+      // [Epickie skórki]
+      // The outfits that live by themselves (epic-fx.js).
+      'skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male',
+      // [/Epickie skórki]
     ],
     faces: {
       'archer-female': 49, 'archer-male': 52, 'cleric-male': 49, 'shadow-male': 51, 'warrior-male': 50,
@@ -312,6 +316,9 @@ export const SPRITES = {
       'winter-incarnate-male': 51, 'wilds-father-female': 50, 'wilds-father-male': 51, 'seraph-female': 49, 'seraph-male': 49,
       'heaven-sword-female': 50, 'heaven-sword-male': 52, 'all-seeing-female': 48, 'all-seeing-male': 49, 'soul-lord-female': 48,
       'soul-lord-male': 48, 'navia-emperor-female': 50, 'navia-emperor-male': 51, 'dark-king-female': 50, 'dark-king-male': 49,
+      // [Epickie skórki]
+      'skin-mountain-spirit-female': 51, 'skin-mountain-spirit-male': 60, 'skin-wrath-of-heavens-female': 54, 'skin-wrath-of-heavens-male': 52,
+      // [/Epickie skórki]
     },
     // `faceCentres`: the face's middle both ways, [x, y], where a round icon
     // centres the head and shoulders (the Labirynt's fighters; art.js,
@@ -320,6 +327,9 @@ export const SPRITES = {
     // nose; under a mask or a closed helmet, the head's top and 16 rows;
     // night-dancer-female's by eye, below the dagger held above her head.
     faceCentres: {
+      // [Epickie skórki]
+      'skin-mountain-spirit-female': [51, 27], 'skin-mountain-spirit-male': [60, 32], 'skin-wrath-of-heavens-female': [54, 31], 'skin-wrath-of-heavens-male': [52, 29],
+      // [/Epickie skórki]
       'warrior-female': [51, 22], 'warrior-male': [51, 25], 'archer-female': [52, 22], 'archer-male': [54, 27], 'mage-female': [52, 20],
       'mage-male': [50, 26], 'cleric-female': [50, 22], 'cleric-male': [51, 26], 'shadow-female': [50, 20], 'shadow-male': [53, 18],
       'guardian-female': [51, 28], 'guardian-male': [49, 30], 'sniper-female': [45, 21], 'sniper-male': [47, 24], 'ice-lord-female': [49, 25],
@@ -371,6 +381,9 @@ export const SPRITES = {
       'skin-fox-female': [61, 45], 'skin-fox-male': [49, 26],
     },
     perches: {
+      // [Epickie skórki]
+      'skin-mountain-spirit-female': [36, 34], 'skin-mountain-spirit-male': [42, 36], 'skin-wrath-of-heavens-female': [38, 34], 'skin-wrath-of-heavens-male': [36, 32],
+      // [/Epickie skórki]
       'warrior-female': [32, 38], 'warrior-male': [34, 40], 'archer-female': [34, 41], 'archer-male': [35, 36], 'mage-female': [34, 41],
       'mage-male': [33, 44], 'cleric-female': [32, 40], 'cleric-male': [34, 41], 'shadow-female': [33, 39], 'shadow-male': [35, 36],
       'guardian-female': [32, 35], 'guardian-male': [34, 36], 'sniper-female': [31, 37], 'sniper-male': [34, 34], 'ice-lord-female': [33, 33],
@@ -480,6 +493,10 @@ export const SPRITES = {
       'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
       'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
       'skin-fox-female', 'skin-fox-male',
+      // [Epickie skórki]
+      // The outfits that live by themselves (epic-fx.js).
+      'skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male',
+      // [/Epickie skórki]
     ],
   },
   items: {
@@ -647,6 +664,10 @@ export const SPRITES = {
       'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
       'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
       'skin-fox-female', 'skin-fox-male',
+      // [Epickie skórki]
+      // The epic skins.
+      'skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male',
+      // [/Epickie skórki]
     ],
   },
   // The ethereal narrator of the introduction, reading its scroll (narrator.js).
@@ -1555,8 +1576,19 @@ export const SPRITES = {
       'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
       'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
       'skin-fox-female', 'skin-fox-male',
+      // [Epickie skórki]
+      // The epic skins, on the large canvas.
+      'skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male',
+      // [/Epickie skórki]
     ],
   },
+  // [Epickie skórki]
+  // What lives in the pictures of the epic skins, and which way it runs
+  // (epic-fx.js; tools/epic-maps.py), pixel for pixel over each of them.
+  'epic/portraits': { width: 96, height: 128, ids: ['skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male'] },
+  'epic/walkers': { width: 1024, height: 128, ids: ['skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male'] },
+  'epic/riders': { width: 96, height: 104, ids: ['skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male'] },
+  // [/Epickie skórki]
 };
 
 const available = Object.fromEntries(Object.entries(SPRITES).map(([kind, { ids }]) => [kind, new Set(ids)]));
@@ -1968,6 +2000,17 @@ const toned = new Set([...SPRITES.portraits.toned, ...SPRITES.portraits.tonedEvo
 // The art of an outfit of the Sklep Systemu (skórka, 763 A) by the
 // cosmetic's id: its `look`, the prefix of its pictures, or null.
 const outfitLook = (id) => (id ? (state.content?.cosmetics?.items.find((item) => item.id === id && item.kind === 'outfit')?.look ?? null) : null);
+
+// [Epickie skórki]
+// What an outfit that lives by itself (`living` in data/cosmetics.json) lives
+// by in its pictures of `kind`: which effects it has, and the map of the
+// picture; null for any other look, and where it has none yet (epic-fx.js).
+export function livingMap(kind, appearance, outfit) {
+  const item = outfit && state.content?.cosmetics?.items.find((one) => one.id === outfit && one.living);
+  const id = item && `${item.look}-${appearance}`;
+  return id && available[`epic/${kind}`].has(id) ? { living: item.living, map: `/art/epic/${kind}/${id}.png` } : null;
+}
+// [/Epickie skórki]
 
 // The evolution a character's look is drawn as, for the look functions
 // below: the look of evolution it wears from the Sklep Systemu's Skórki
