@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-wrath-of-heavens-female-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, only the head of a rider, seen exactly from the side in strict profile, facing right, in the same style, the same pixel size and the same light as the body below it: a soft beautiful young woman, light natural skin, one clear open eye with a bright golden iris, a white glint and dark lashes under a thin brow, a small straight nose, red lips, a small rounded chin, the skin of the face clean, one thin golden line behind the cheek beside the hair; long smooth silver-white hair falling calm behind the ear over the mantle. On the head a golden crown: a golden band with exactly four tall straight narrow golden rays of lightning standing upright side by side, pointing straight up, the front one the tallest, each two pixels thick, clear gaps between them; no ray bent, leaning, crossing or branching. A clean clear face with few large shapes, crisp dark outline round the head and the hair. Nothing else: no halo, no sparks, no glow, no background, no second face",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-ride-wrath-of-heavens-female.png",
+  "mask": "art/inputs/riders/epic-ride-wrath-of-heavens-female-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08009746742248536
+  },
+  "images": 1
+}
