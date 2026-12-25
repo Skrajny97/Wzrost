@@ -53,6 +53,9 @@ export function mini(image) {
   return minis.get(image);
 }
 
+/** They are to be made anew (huts-draw.js `back`). */
+export const forgetMinis = () => minis.clear();
+
 // A bubble with its tail at a point: a sign of GLYPHS, „say” for three dots,
 // or a good's picture; `asked` rims what somebody asks for.
 export function bubble(c, x, y, { glyph = null, image = null, asked = false }, time = 0) {

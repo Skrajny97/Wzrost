@@ -166,7 +166,8 @@ export function mountHuts(container, { title, back }) {
   const felt = new Map();
   const canvas = h('canvas', { class: 'huts-canvas', 'aria-hidden': 'true' });
   const over = h('div', { class: 'huts-over' });
-  const world = h('div', { class: 'huts-world' }, canvas, over);
+  const frame = h('div', { class: 'huts-frame' }, canvas);
+  const world = h('div', { class: 'huts-world' }, frame, over);
   const board = h('section', { class: 'huts-board', 'aria-label': title }, world);
   const belt = h('div', { class: 'huts-belt', role: 'group', 'aria-label': t('Zapasy domu') });
   const guilds = h('div', { class: 'huts-guilds', role: 'group', 'aria-label': t('Bractwa') });
@@ -190,7 +191,8 @@ export function mountHuts(container, { title, back }) {
       // The narrator leaves the word to the first visit's window (narrator.js).
       state.glade = { arrives: place.arrives };
     } catch (error) {
-      if (gone) return;
+      // What is shown already stays: a phone just woken has no network yet.
+      if (gone || place) return;
       failure = error;
     }
     render();
@@ -257,8 +259,13 @@ export function mountHuts(container, { title, back }) {
     board.style.height = long(view.height);
     world.style.width = long(plan.width * view.scale);
     world.style.height = long(plan.height * view.scale);
-    canvas.style.width = long(view.wide * view.scale);
-    canvas.style.height = long(view.high * view.scale);
+    frame.style.width = long(view.wide * view.scale);
+    frame.style.height = long(view.high * view.scale);
+    // In whole pixels of the screen the canvas is as large as it has pixels,
+    // and all of it is brought down at once: given its size in the page's own
+    // the browser rounds that, and one row of the drawing somewhere in the
+    // middle comes out higher or lower than the others.
+    Object.assign(canvas.style, view.px ? { width: `${view.wide * view.px}px`, height: `${view.high * view.px}px`, transform: `scale(${view.scale / view.px})` } : { width: '100%', height: '100%', transform: '' });
     canvas.classList.toggle('huts-canvas--whole', view.px !== null);
     // The finger moves the picture where not all of it is in sight.
     board.classList.toggle('huts-board--moves', moves());
@@ -603,7 +610,7 @@ export function mountHuts(container, { title, back }) {
     const tall = room ? ROOM.height + 4 : table ? 112 : 96;
     const [spot, floor] = room ? [room.x + 70, room.y + ROOM.height - 5] : { mare: [plan.mare.x - 14, plan.mare.y], well: [plan.well.x + 48, plan.well.y + 4], path: [plan.path.x + 4, plan.path.y] }[glade] ?? [at?.x ?? plan.oak.x + (table ? 80 : 40), at?.y ?? (table ? plan.table + 6 : plan.stand)];
     const middle = room ? room.x + ROOM.width / 2 : glade === 'mare' ? spot + 24 : glade === 'well' ? spot - 10 : spot;
-    const box = { x: Math.round(Math.max(0, Math.min(plan.width - wide, middle - wide / 2))), y: Math.round(room ? room.y - 1 : Math.max(0, floor - tall + 14)), wide, tall, dark, cold, table, cast: alone && [{ id: alone, seed: 3, still: true, inside: Boolean(room), spot, floor }] };
+    const box = { x: Math.round(Math.max(0, Math.min(plan.width - wide, middle - wide / 2))), y: Math.round(room ? room.y - 1 : Math.max(0, floor - tall + 14)), wide, tall, dark, cold, table, walls: room && [room.x + room.side - 2, room.x + ROOM.width - room.side + 2], cast: alone && [{ id: alone, seed: 3, still: true, inside: Boolean(room), spot, floor }] };
     const part = h('canvas', { class: 'huts-stage', width: wide * 4, height: tall * 4, 'aria-hidden': 'true' });
     picture.stage(part, box, moment());
     staged = { part, box };
@@ -1220,6 +1227,12 @@ export function mountHuts(container, { title, back }) {
   function lift(event) {
     const one = place.people.find((person) => person.id === press.id);
     press.lifted = true;
+    // Its end comes here also when a mouse lets go outside the window.
+    try {
+      board.setPointerCapture(press.pointer);
+    } catch {
+      // Let go already.
+    }
     navigator.vibrate?.(12);
     picture.held = { id: one.id, from: one.room, prospects: one.prospects, road: place.roads.most > 0 && place.roads.free > 0 && !one.master && place.roads.who.some((other) => other.id === one.id), over: null, ...pointOf(event) };
     board.classList.add('huts-board--carrying');
@@ -1294,7 +1307,15 @@ export function mountHuts(container, { title, back }) {
       press = null;
     } else lift(event);
   };
-  const ended = (event) => press && event.pointerId === press.pointer && letGo(event);
+  // Safari's engine calls a finger off just before it ends, when that is over
+  // another room than it was put down on: with somebody in the hand only one
+  // called off for good drops them.
+  const ended = (event) => {
+    if (!press || event.pointerId !== press.pointer) return;
+    clearTimeout(press.off);
+    if (event.type === 'pointercancel' && press.lifted) press.off = setTimeout(() => letGo(event), 60);
+    else letGo(event);
+  };
   window.addEventListener('pointermove', moved);
   window.addEventListener('pointerup', ended);
   window.addEventListener('pointercancel', ended);
@@ -1310,7 +1331,9 @@ export function mountHuts(container, { title, back }) {
     drift();
     picture.cam = Math.max(0, Math.min(plan.height - view.high, board.scrollTop / view.scale));
     picture.left = Math.max(0, Math.min(plan.width - view.wide, board.scrollLeft / view.scale));
-    picture.frame(moment(), view.high, { wide: view.wide, px: view.px });
+    // Under an open window it stands still, and only the scene in the window
+    // goes on: a phone draws no more than the player looks at.
+    if (must || !document.querySelector('dialog[open]')) picture.frame(moment(), view.high, { wide: view.wide, px: view.px });
     if (staged?.part.isConnected) picture.stage(staged.part, staged.box, moment());
     else staged = null;
     // What the picture has cost lately, the browser's own part guessed by how
@@ -1360,8 +1383,15 @@ export function mountHuts(container, { title, back }) {
   board.addEventListener('scroll', () => draw(performance.now(), true), { passive: true });
   window.addEventListener('resize', relay);
   const stopLayout = onLayoutChange(relayout);
-  // What has filled meanwhile shows without leaving the screen.
-  const again = setInterval(() => !document.hidden && !busy && !press && load(), 5 * 60000);
+  // What has filled meanwhile shows without leaving the screen, and at once
+  // when the player is back at the page.
+  const fresh = () => !document.hidden && !busy && !press && load();
+  const again = setInterval(fresh, 5 * 60000);
+  const returned = () => {
+    if (!document.hidden && picture?.back()) lay();
+    fresh();
+  };
+  document.addEventListener('visibilitychange', returned);
 
   render();
   load();
@@ -1372,8 +1402,10 @@ export function mountHuts(container, { title, back }) {
       state.glade = null;
       stopArrival();
       clearInterval(again);
+      document.removeEventListener('visibilitychange', returned);
       clearTimeout(ending);
       clearTimeout(press?.timer);
+      clearTimeout(press?.off);
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', relay);
       window.removeEventListener('pointermove', moved);

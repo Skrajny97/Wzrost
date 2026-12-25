@@ -2,11 +2,14 @@
 // huts-now.js, huts-time.js, huts-oak.js): that the whole glade fits a phone
 // however much of it is built, what „Co teraz” says and in what order, what
 // the time skipped is said to have brought, how many acorns there are and
-// what brings the next, and what a standing has given at the start.
+// what brings the next, what a standing has given at the start, and that the
+// picture is painted anew once a phone has emptied its canvases. The screen
+// itself is gone through in Safari's engine by tools/iphone-glade.mjs.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { HutsPicture } from '../src/client/huts-draw.js';
 import { amountOf, broughtBy, hintOf, mattersOf, whereIs } from '../src/client/huts-now.js';
 import { acornsSay, nearerAcorns } from '../src/client/huts-oak.js';
 import { ACROSS, ROOM, ROW_LEAST, WIDE_LEAST, hutsPlan } from '../src/client/huts-plan.js';
@@ -173,4 +176,19 @@ test('what a standing brought to the glade is said by the hearts and the acorns 
   assert.equal(broughtBy({ id: 'hunters' }, master(4.3)), 'Jarogniew lubi Cię już na 4 serca, a na konarze czeka żołądź.');
   assert.equal(broughtBy({ id: 'hunters' }, master(1)), 'Jarogniew lubi Cię już na 1 serce.');
   assert.equal(broughtBy({ id: 'hunters' }, master(0)), 'Jarogniew dopiero Cię pozna.');
+});
+
+test('back at the page, a picture whose canvases the phone has emptied is painted anew, and one that is whole stays', () => {
+  const still = (alpha) => ({ getContext: () => ({ getImageData: () => ({ data: [90, 60, 40, alpha] }) }) });
+  const picture = new HutsPicture({}, { goodSrc: () => null });
+  // Nothing is painted yet.
+  assert.equal(picture.back(), false);
+  Object.assign(picture, { plan: { rooms: [{ x: 8, y: 120 }] }, still: still(255), key: 'polana', high: 300, lines: { wiesna: {} } });
+  assert.equal(picture.back(), false);
+  assert.equal(picture.key, 'polana');
+  picture.still = still(0);
+  assert.equal(picture.back(), true);
+  assert.equal(picture.key, null);
+  assert.equal(picture.high, null);
+  assert.deepEqual(picture.lines, {});
 });
