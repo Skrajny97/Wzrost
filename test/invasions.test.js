@@ -92,10 +92,12 @@ describe('who may be invaded', () => {
 });
 
 describe('how strong each side is', () => {
-  test('two of the same Moc are worth less than two, as they fall one after another', () => {
+  // Two were worth 1.73 of one and three 2.45 up to 25.12.2026, and the
+  // sides of three won far more real fights than those alone.
+  test('a side is as strong as its Moc together', () => {
     assert.equal(sidePower([100]), 100);
-    assert.equal(Math.round(sidePower([100, 100])), 173);
-    assert.equal(Math.round(sidePower([100, 100, 100])), 245);
+    assert.equal(sidePower([100, 100]), 200);
+    assert.equal(sidePower([100, 80, 60]), 240);
   });
 
   test('the side of the last fight are those who still stand, with the HP and the potions left', () => {
@@ -130,29 +132,31 @@ describe('how strong each side is', () => {
   test('a higher level counts for a little more than its Moc', () => {
     const same = invasionRatio({ power: 100, level: 100 }, { power: 100, level: 100 }, content);
     assert.equal(same, 1);
-    assert.ok(invasionRatio({ power: 100, level: 130 }, { power: 100, level: 100 }, content) > 1.2);
-    assert.ok(invasionRatio({ power: 100, level: 100 }, { power: 100, level: 130 }, content) < 0.85);
+    assert.ok(invasionRatio({ power: 100, level: 130 }, { power: 100, level: 100 }, content) > 1.15);
+    assert.ok(invasionRatio({ power: 100, level: 100 }, { power: 100, level: 130 }, content) < 0.87);
   });
 });
 
 describe('the Kara Najeźdźcy and the chance', () => {
   const { edge } = rules.penalty;
 
-  test('none for one no stronger, and to one stronger it leaves the same small edge', () => {
-    for (const ratio of [0.3, 0.9, 1, edge]) assert.equal(invaderPenalty(ratio, content), 0);
-    for (const ratio of [1.3, 1.7, 2.4, 5]) {
+  test('none for one weaker, next to none for an equal, and to one stronger it leaves the same strength', () => {
+    for (const ratio of [0.3, 0.8, edge]) assert.equal(invaderPenalty(ratio, content), 0);
+    assert.ok(invaderPenalty(1, content) <= 0.06);
+    for (const ratio of [1, 1.3, 1.7, 2.4, 5]) {
       const penalty = invaderPenalty(ratio, content);
       assert.ok(Math.abs(ratio * (1 - penalty) - edge) < ratio * 0.006, `${ratio}: −${penalty}`);
     }
   });
 
   test('the chance grows with the strength up to that edge and no further', () => {
-    const chances = [0.7, 0.9, 1, rules.strength.even, edge, 2, 9].map((ratio) => invasionChance(ratio, content));
+    const chances = [0.6, 0.75, 0.85, rules.strength.even, edge, 2, 9].map((ratio) => invasionChance(ratio, content));
     for (let index = 1; index < 5; index += 1) assert.ok(chances[index] > chances[index - 1]);
     assert.ok(Math.abs(chances[3] - 0.5) < 1e-9);
     assert.equal(chances[4], chances[6]);
-    // So the defence always has about two chances in five.
-    assert.ok(chances[6] > 0.5 && chances[6] < 0.62);
+    // So the defence always has about one chance in two (two in five up to
+    // 25.12.2026).
+    assert.ok(chances[6] > 0.5 && chances[6] < 0.55);
     assert.deepEqual([0.58, 0.55, 0.5, 0.4, 0.3, 0.2, 0.1].map((chance) => invasionThreat(chance, content)), ['low', 'low', 'moderate', 'moderate', 'high', 'high', 'very-high']);
   });
 
@@ -228,12 +232,12 @@ describe('what it brings', () => {
     }
     assert.ok(items > 6 && items < 40, `${items} items in 400`);
     assert.deepEqual(invasionChest({ ...won, seed: 'x' }, content), invasionChest({ ...won, seed: 'x' }, content));
-    assert.ok(invasionChest({ ...won, ratio: 0.7, seed: 'x' }, content).gold < invasionChest({ ...won, seed: 'x' }, content).gold / 2);
+    assert.ok(invasionChest({ ...won, ratio: rules.strength.even * 0.6, seed: 'x' }, content).gold < invasionChest({ ...won, seed: 'x' }, content).gold / 2);
   });
 
   test('a lost defence costs a tenth of the gold and of the materials, the commonest first', () => {
     const ended = hunt([1]);
-    const toll = invasionToll(ended, 1, content);
+    const toll = invasionToll(ended, 0.9, content);
     assert.deepEqual(toll, { gold: 500, materials: { 'material:common': 1 } });
     assert.deepEqual(withToll(ended, toll).materials, { 'material:legendary': 1, 'material:common': 4, 'material:rare': 6 });
     assert.equal(withToll(ended, toll).gold, 4500);
@@ -243,13 +247,13 @@ describe('what it brings', () => {
   });
 
   // A player's idea (25.12.2026): the weaker the one invaded, the less it brings.
-  test('the Kara Najeźdźcy takes as much off the loot: the whole from an equal, next to nothing from one far weaker', () => {
+  test('the Kara Najeźdźcy takes as much off the loot: nearly the whole from an equal, next to nothing from one far weaker', () => {
     const ended = { result: 'success', gold: 5000, materials: {} };
     const { edge, most } = rules.penalty;
     const at = (penalty) => edge / (1 - penalty);
-    assert.deepEqual([0.7, 1, edge, at(0.4), at(most)].map((ratio) => Math.round(tollShare(ratio, content) * 1000)), [100, 100, 100, 60, 10]);
-    assert.deepEqual([1, at(0.4), at(most)].map((ratio) => invasionToll(ended, ratio, content).gold), [500, 300, 50]);
-    const prizes = [1, 1.5, 2, 3, 6, at(most)].map((ratio) => invasionHonor(ratio, 'invader', content));
+    assert.deepEqual([0.7, 0.9, edge, 1, at(0.4), at(most)].map((ratio) => Math.round(tollShare(ratio, content) * 1000)), [100, 100, 100, 94, 60, 10]);
+    assert.deepEqual([edge, at(0.4), at(most)].map((ratio) => invasionToll(ended, ratio, content).gold), [500, 300, 50]);
+    const prizes = [edge, 1.5, 2, 3, 6, at(most)].map((ratio) => invasionHonor(ratio, 'invader', content));
     for (let index = 1; index < prizes.length; index += 1) assert.ok(prizes[index].honor < prizes[index - 1].honor && prizes[index].shards <= prizes[index - 1].shards, JSON.stringify(prizes));
     assert.deepEqual(prizes.at(-1), { honor: 1, shards: 1 });
     // The one who defends against it loses nothing of its own prize.

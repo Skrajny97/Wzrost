@@ -22,6 +22,7 @@
     "art/squares/combat-cultivation",
     "art/gate/scene",
     "art/squares/world-settlement",
+    "art/squares/world-brotherhoods",
     "art/squares/hermit-chamber",
     "art/squares/hermit-evolution",
     "art/squares/hermit-time",
@@ -3587,7 +3588,11 @@
     {
       "id": "0.8.80",
       "title": "Wersja 0.8.80",
-      "body": "- Portale: w każdym możesz teraz czyścić 10 razy dziennie zamiast 5.\n- Każde czyszczenie i każdy nowy stopień daje dwa razy więcej łupu, w każdym Portalu.\n- Rzadsze materiały i części trafiają się w Portalach o połowę częściej.\n- Przyciskiem ×10 obok „Wyczyść stopień” wyczyścisz cały Portal jednym stuknięciem.\n- Czyszczenie Portalu daje teraz 2 Punkty Sławy zamiast 3, ale czyszczeń jest dwa razy więcej."
+      "body": "- Łowcy, Zielarze, Kowale i Kupcy, których znasz z Osady, mieszkają teraz na polanie za Rozstajami. Wejdziesz tam od 20. poziomu, z zakładki Świat (dotąd nazywała się Osada).\n- Bractwa poznają Cię tu od nowa. Za dawną znajomość dostajesz raz złoto, podarunki i Punkty Systemu, a dawne zniżki działają jeszcze 30 dni.\n- Ty decydujesz, kto gdzie pracuje i dla kogo: dla domu, dla Ciebie albo na wóz Kupców.\n- Wóz co tydzień wraca z targu z tym, co wybierzesz: ze złotem, częściami, materiałami, klejnotem, a co cztery tygodnie z przedmiotem dla Twojej klasy.\n- Każdy ma swoje prośby, kłopoty i ulubione podarunki. Im bardziej ludzie Cię lubią, tym szybciej rośnie dąb.\n- Za żołędzie z dębu wybierasz przywileje, które działają w całej grze. Jest ich trzydzieści.\n- Stwory zostawiają teraz trofea. Na Łowisku przez godzinę polujesz na jednego stwora, a za wygraną jego trofeum jest Twoje.\n- Na wyprawach spotkasz ludzi Bractw w 24 nowych zdarzeniach. Mistrz będzie o nich pamiętał.\n- Osiem razy w roku na polanie jest święto. Najbliższe zapowie dąb.\n- Czas na polanie możesz przewinąć Punktami Czasu, jak wszędzie: jeden punkt to jedna minuta.\n- Portale: w każdym możesz teraz czyścić 10 razy dziennie zamiast 5, a przycisk ×10 czyści cały Portal jednym stuknięciem.\n- Portale: każde czyszczenie i każdy nowy stopień daje dwa razy więcej łupu, a rzadsze materiały i części trafiają się o połowę częściej.\n- Czyszczenie Portalu daje teraz 2 Punkty Sławy zamiast 3, ale czyszczeń jest dwa razy więcej.\n- Najazdy: obrońca ma teraz podobne szanse, czy broni się sam, czy w trójkę. Kto napada na samotnego gracza, dostaje za to większą Karę Najeźdźcy.",
+      "big": {
+        "name": "Teren Bractw",
+        "art": "art/squares/world-brotherhoods"
+      }
     }
   ]
 }

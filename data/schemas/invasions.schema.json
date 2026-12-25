@@ -51,7 +51,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["edge", "most"],
-      "properties": { "edge": { "type": "number", "minimum": 1 }, "most": { "$ref": "#/definitions/share" } }
+      "properties": { "edge": { "type": "number", "minimum": 0.9, "description": "Ile siły broniących się zostawia Najeźdźcy Kara Najeźdźcy. Od 25.12.2026 0,94, więc równy Najeźdźca traci 6% (przedtem 1,2)." }, "most": { "$ref": "#/definitions/share" } }
     },
     "threat": {
       "type": "object",

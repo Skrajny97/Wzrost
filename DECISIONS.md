@@ -3833,7 +3833,7 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 
 ### W dniu, w którym autor powie „włącz”
 
-1. **Najpierw wersja testowa:** `"BROTHERHOODS": "on"` w `env.test.vars` w `wrangler.jsonc`, a dopiero po następnym słowie autora w `vars` gry. Każde z tych słów to osobna zgoda. **Wersja testowa: włączona 25.12.2026** (autor: „włącz Bractwa na wersji testowej”). W grze moduł dalej jest wyłączony.
+1. **Najpierw wersja testowa:** `"BROTHERHOODS": "on"` w `env.test.vars` w `wrangler.jsonc`, a dopiero po następnym słowie autora w `vars` gry. Każde z tych słów to osobna zgoda. **Wersja testowa: włączona 25.12.2026** (autor: „włącz Bractwa na wersji testowej”). **Gra: włączona 25.12.2026 wieczorem, w 0.8.80** (autor: „wdrażaj 0.8.80 i Teren Bractw w takim razie”).
 2. **Ślady starego modułu.** Według tych zapisów flaga nie była włączona ani w grze, ani na wersji testowej, ale danych graczy nikt nie sprawdzał. Przed włączeniem jedno zapytanie na bazie gry:
 
    ```sql
@@ -23286,10 +23286,31 @@ Moderator na czacie: „jak np zioła się zbiera to pokazuje tylko stan na post
 Gracz na Discordzie prosił o powtarzanie pięter Wieży, „aby nie było zastoju w farmieniu Golda i surowców”. Autor odpisał mu, że tę rolę mają Portale, i zlecił: „Portale x10 każda sztuka czyszczenia i większe nagrody z nich oraz rzadsze częściej”. Autor nie podał wielkości, więc liczby poniżej są dobrane i każdą zmienia się w `data/portals.json`.
 
 1. **10 czyszczeń dziennie w każdym Portalu** zamiast 5 (`sweeps.perDay`), razem do 60.
-2. **Dwa razy większy łup** wygranej i czyszczenia, w każdym Portalu i na każdym stopniu dokładnie dwa razy tyle, co przedtem (`lootMultiplier` 2). Dziennie z czyszczenia wychodzi więc cztery razy więcej: Portal Złota na stopniu 100 daje 33 tys. zamiast 8 tys., na 150 73 tys. zamiast 18 tys., na 250 193 tys. zamiast 48 tys. Jedna wygrana w Wieży dalej daje więcej złota niż jedno czyszczenie (na 150: 16,8 tys. i 7,3 tys., na 400: 65,5 tys. i 41,3 tys.).
+2. **Dwa razy większy łup** wygranej i czyszczenia, w każdym Portalu i na każdym stopniu dokładnie dwa razy tyle, co przedtem (`lootMultiplier` 2). Dziennie z czyszczenia wychodzi więc cztery razy więcej: Portal Złota na stopniu 100 daje 33 tys. zamiast 8 tys., na 150 73 tys. zamiast 18 tys., na 250 193 tys. zamiast 48 tys. Jedna wygrana w Wieży dalej daje więcej złota niż jedno czyszczenie, ale już tylko o jedną trzecią przy stworach tego samego poziomu (przedtem 2,67 raza tyle), i do tego materiały, przedmioty i doświadczenie.
 3. **Rzadsze materiały i części o połowę częściej** niż w wyprawie na poziomie stopnia (`rarer` 0,5). Legendarny lub rzadszy jest średnio co 15. materiał zamiast co 22., a od stopnia 300 co 27. część zamiast co 40.
 4. **Dlaczego nie dwa razy częściej:** 1–2.12.2026 autor prosił o mniej legendarnych, mitycznych i boskich łupów, także z Portali. Przy połowie więcej bardzo aktywny gracz dostaje dziennie ze wszystkiego 7,4 takich materiałów zamiast 5,0 na 150. poziomie i 11,2 zamiast 7,8 na 250. (z samych Portali 2,9 i 4,1 zamiast 0,5 i 0,7). Przy dwa razy częstszych z Portali byłaby prawie połowa wszystkich.
 5. **Przycisk ×N** obok „Wyczyść stopień” czyści naraz wszystko, co zostało na dziś w tym Portalu (`all` w `/api/portals/sweep`). „Wyczyść wszystkie” działa jak dotąd.
 6. **Punkty Sławy:** 2 za czyszczenie zamiast 3, bo czyszczeń jest dwa razy więcej. Cały dzień czyszczenia daje 120 punktów zamiast 90.
 7. **Narrator** mówi „dziesięć razy dziennie” (`portals-sweep`), po polsku i po angielsku. Nagrania od nowa (3532, przyjęte 25.12.2026): polskie drugie, angielskie pierwsze.
 8. **Testy:** `test/portals.test.js`, `test/portal-board-page.test.js`, `test/fame.test.js` i granice dziennego łupu w `test/loot-flow.test.js` (Portale mniej niż połowa legendarnych i rzadszych materiałów dnia, wcześniej najwyżej jedna siódma).
+
+## Teren Bractw w grze (0.8.80, 25.12.2026)
+
+Autor: „wdrażaj 0.8.80 i Teren Bractw w takim razie” (25.12.2026, 18:03 czasu polskiego). To osobna, jasna komenda, na którą moduł czekał od 19.12.2026.
+
+1. **`BROTHERHOODS` jest „on” w grze** (`vars` w `wrangler.jsonc`), tak samo jak na wersji testowej. Wszystko, co jest za tą flagą, opisują rozdziały „Bractwa: …” wyżej, a stan i kolejność rzeczy „Teren Bractw po przejściu autora”.
+2. **Razem z modułem idą trzy migracje:** 0280 (miejsca postaci), 0310 (`keep_hours` na Targowisku) i 0332 (narrator).
+3. **„Co nowego?”** 0.8.80 to większa zmiana z obrazkiem Terenu Bractw i ocenami graczy. W tym samym wpisie są Portale i Najazdy.
+4. **Epickie skórki zostają wyłączone** (`EPIC_SKINS` „off”): ich kod i rysunki są w tym samym wydaniu, ale gracze ich nie zobaczą, dopóki autor nie poda dnia.
+5. **Wyłączenie z powrotem** to ta sama flaga: miejsca postaci zostają w tabeli.
+
+## Najazdy: tyle samo szans w pojedynkę i w trójkę (25.12.2026, od 0.8.80)
+
+Autor: „sprawdź jeszcze dzisiaj i jutro jak często obrońca wygrywa żeby nie było wajchy w jedną lub drugą strone za bardzo przesuniętej” (25.12.2026). Policzone na 373 rozstrzygniętych Najazdach, od otwarcia do 18:05 czasu polskiego (`tools/evening-census.mjs`).
+
+1. **Razem było równo, w środku nie.** Obrona wygrała 50% walk (pierwszego wieczoru 67%, w dniu 25.12 47%). Samotny obrońca wygrał jednak tylko 27% (70 walk), dwoje 37% (87), a troje 63% (216). Do tego Najeźdźca dużo wyższego poziomu miał za dużą karę: przy różnicy ponad 50 poziomów obrona wygrywała 62%, a przy podobnych 32%.
+2. **Siła drużyny to teraz suma Mocy** (`sidePower`). Dotąd dwóch równych liczyło się za 1,73 jednego, a trzech za 2,45, więc przy trójce Najeźdźca dostawał za małą siłę.
+3. **Kara Najeźdźcy zostawia mu 0,94 siły broniących się** (`penalty.edge`, przedtem 1,2 według dawnego wzoru), a walka jest wyrównana przy 0,93 (`strength.even`). Równy Najeźdźca traci więc 6%, a przy samotnym obrońcy kara jest większa niż dotąd.
+4. **Poziom liczy się słabiej** (`strength.levels` 0,6 zamiast 0,8), a najsłabszy Najeźdźca, który może zaatakować, ma 0,58 siły obrony (`strength.least`, przedtem 0,7 według dawnego wzoru).
+5. **Czego się spodziewać:** z dopasowania do prawdziwych walk obrona sama wygra około 49%, we dwoje 40%, we troje 53%, razem mniej więcej co drugą. Błąd tych przewidywań to około 8 punktów procentowych w każdą stronę, więc 26.12.2026 o 19:00 liczę nowe walki jeszcze raz.
+6. **Testy:** `test/invasions.test.js`.

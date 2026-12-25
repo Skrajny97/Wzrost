@@ -112,7 +112,7 @@
     "settlement": {
       "title": "Settlement",
       "skipLabel": "Skip the explanation",
-      "skippedText": "Explanation skipped. The Settlement waits in the Settlement tab."
+      "skippedText": "Explanation skipped. The Settlement waits in the World tab."
     },
     "brotherhoods": {
       "title": "Brotherhood Grounds",
