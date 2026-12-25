@@ -46499,6 +46499,18 @@ button.core-socket:focus-visible {
   min-width: 0;
 }
 
+/* On the narrowest phones the words of a guild's name stay whole beside the
+   crest and „Powrót”. */
+@media (max-width: 342px) {
+  .crest-heading {
+    gap: 8px;
+  }
+
+  .guild-board-heading .crest-heading > .page-title {
+    font-size: 20px;
+  }
+}
+
 .crest--court {
   --crest-scale: 2;
 }

@@ -772,7 +772,7 @@ function audit(frame) {
     if (getComputedStyle(el).hyphens === 'auto') return null;
     for (const node of el.childNodes) {
       if (node.nodeType !== 3) continue;
-      for (const word of node.textContent.matchAll(/\p{L}{4,14}/gu)) {
+      for (const word of node.textContent.matchAll(/(?<!\p{L})\p{L}{4,14}(?!\p{L})/gu)) {
         const range = document.createRange();
         range.setStart(node, word.index);
         range.setEnd(node, word.index + word[0].length);
