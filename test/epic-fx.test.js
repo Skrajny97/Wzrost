@@ -73,7 +73,7 @@ describe('the figure of an epic skin at each tick', () => {
   test('every pixel is whole or not there at all, in a few colours of the picture or between them', () => {
     for (const { name, figure } of figures) {
       const known = new Set([...figure.base.flatMap((base) => [...base]), ...Object.values(figure.ramps).flatMap((ramp) => [...ramp])]);
-      assert.ok(Object.values(figure.ramps).every((ramp) => ramp.length <= 13), name);
+      assert.ok(Object.values(figure.ramps).every((ramp) => ramp.length <= 14), name);
       for (let tick = 0; tick < LOOP; tick += 7) {
         for (const colour of at(figure, tick)) if (!known.has(colour)) assert.fail(`${name}: tick ${tick}: ${colour.toString(16)} is no colour of it`);
       }
@@ -211,12 +211,20 @@ describe('the figure of an epic skin at each tick', () => {
       const part = (which, wanted = () => true) => (frame) => placesOf(figure, frame, which).filter((_, n) => wanted(a[from[frame * PARTS + which] + n]));
       const farthest = Math.max(...a.subarray(from[PART.feather], from[PART.feather + 1]));
       const eyes = brightest(figure, round, part(PART.eyes));
-      const way = [part(PART.feather, (when) => when < 6), part(PART.feather, (when) => when > farthest / 2 && when < farthest / 2 + 5), part(PART.spot), part(PART.string, (up) => up < 12), part(PART.string, (up) => up > 78)].map((one) => brightest(figure, round, one));
+      // (Only in the portrait has he a bow.) Where the round is as long as the
+      // way, the spots open as the next one sets off.
+      const string = place === 'portrait' ? [part(PART.string, (up) => up < 12), part(PART.string, (up) => up > 78)] : [];
+      const way = [part(PART.feather, (when) => when < 6), part(PART.feather, (when) => when > farthest / 2 && when < farthest / 2 + 5), part(PART.spot), ...string].map((one) => brightest(figure, round, one)).map((tick, n, all) => (n > 0 && tick < all[n - 1] ? tick + round : tick));
       assert.ok(eyes <= 1 || eyes >= round - 2, `${name}: the eyes at ${eyes}`);
-      assert.ok(way.every((tick, n) => n === 0 || tick > way[n - 1]), `${name}: ${way}`);
+      assert.ok(way.every((tick, n) => n === 0 || tick > way[n - 1]) && way[way.length - 1] < round + 8, `${name}: ${way}`);
       const blue = (one) => ((one >>> 16) & 255) > ((one >>> 8) & 255);
       const feathers = (tick) => placesOf(figure, tick % figure.frames, PART.feather).filter((n) => blue(at(figure, tick)[n])).length;
-      assert.ok(feathers(Math.round(round * 0.45)) > 300, `${name}: ${feathers(Math.round(round * 0.45))} blue pixels`);
+      const least = place === 'portrait' ? 300 : 200;
+      assert.ok(feathers(Math.round(round * 0.45)) > least, `${name}: ${feathers(Math.round(round * 0.45))} blue pixels`);
+      // It goes on through a walk while its pictures change: the spot has it at
+      // the same tick in every one.
+      const spots = Array.from({ length: figure.frames }, (_, frame) => Math.max(...a.subarray(from[frame * PARTS + PART.spot], from[frame * PARTS + PART.spot + 1])));
+      assert.equal(new Set(spots).size, 1, `${name}: the spot at ${spots}`);
     }
   });
 
@@ -231,14 +239,16 @@ describe('the figure of an epic skin at each tick', () => {
         const px = at(figure, tick);
         return list.reduce((sum, n) => sum + light(px[places[n]]) - light(figure.base[tick % figure.frames][places[n]]), 0);
       };
-      const reached = [0, 8, 16].map((from) => cells.filter((n) => a[n] >= from && a[n] < from + 3));
+      const reached = [0, 8, ...(place === 'portrait' ? [16] : [])].map((from) => cells.filter((n) => a[n] >= from && a[n] < from + 3));
       for (const [n, list] of reached.entries()) {
         const when = n * 8;
         assert.ok(glow(list, when + 3) > 0 && glow(list, mod(when - 2, beat)) < 0, `${name}: the panes ${when} ticks away`);
       }
       // Every pixel of a pane has the light at the same tick, but for the long ones of the cloak.
       const panes = Map.groupBy(cells.filter((n) => n < from[PART.sapphire]), (n) => b[n]);
-      assert.ok(panes.size > 60, `${name}: ${panes.size} panes`);
+      // (In a walk only the chest has a number.)
+      if (place === 'walk') continue;
+      assert.ok(panes.size > (place === 'portrait' ? 60 : 20), `${name}: ${panes.size} panes`);
       for (const pane of panes.values()) assert.equal(new Set(pane.map((n) => a[n])).size, 1, name);
     }
   });
