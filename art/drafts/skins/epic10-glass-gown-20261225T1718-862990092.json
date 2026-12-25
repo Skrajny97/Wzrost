@@ -1,0 +1,14 @@
+{
+  "id": "epic10-glass-gown",
+  "tool": "pixellab inpaint-v3",
+  "description": "the lower half of a tall woman walking to the right, seen exactly from the side: from her waist a long gown of stained glass panes falls down close to the ground: long flame-shaped panes of ruby, orange and amber in thin black lead on the hips and thighs, and from the knees down deep violet folds of cloth to the wide hem, a thin bronze edge down the front; the front of the gown is pushed a little forward by the step, the back trails a little behind, the hem ends just above the ankles and is one closed calm line; under the hem in front only one whole ruby red boot standing flat on the ground, behind it only the toe of the other boot; no bare legs, no slit, no gap in the gown, no cloak; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic10-glass-gown.png",
+  "mask": "art/inputs/skins/epic10-glass-gown-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08021971329053243
+  },
+  "images": 1
+}
