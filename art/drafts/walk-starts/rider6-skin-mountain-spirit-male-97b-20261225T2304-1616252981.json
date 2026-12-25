@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-mountain-spirit-male-97b",
+  "tool": "pixellab resize",
+  "description": "an old mountain warrior with a long white beard, sitting, seen exactly from the side, dark steel armour with moss, a snowy mountain peak on his shoulder, a waterfall for a cape, crisp clean pixel art",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-full-dm-b.png",
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.012559108396371206
+  },
+  "images": 1
+}

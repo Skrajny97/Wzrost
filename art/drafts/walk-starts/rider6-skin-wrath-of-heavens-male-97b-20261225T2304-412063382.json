@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-wrath-of-heavens-male-97b",
+  "tool": "pixellab resize",
+  "description": "a stern king of the storm, sitting, seen exactly from the side, silver hair, a golden crown of four rays, a cloak and collar of dark violet storm cloud with golden lightning, crisp clean pixel art",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-full-gm-b.png",
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.010817442523108588
+  },
+  "images": 1
+}
