@@ -2821,7 +2821,7 @@
     },
     "0.8.77": {
       "title": "Version 0.8.77",
-      "body": "- Expedition Gate: while your team is on its way, all five walk side by side under the map, in their own outfits and on their own mounts.\n- Expedition Gate: the “Your team” window now shows everyone who went, including the echoes and companions in the free places.\n- iPhone: windows no longer open with a blue ring around the cross."
+      "body": "- Expedition Gate: while your team is on its way, all five walk side by side under the map, in their own outfits and on their own mounts.\n- Expedition Gate: the “Your team” window now shows everyone who went, including the echoes and companions in the free places.\n- iPhone: windows no longer open with a blue ring around the cross.\n- System Shop: in the Pets tab the mount no longer freezes after you switch to another tab and back."
     }
   }
 }
