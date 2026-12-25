@@ -1383,7 +1383,7 @@ async function main() {
       { name: 'karta Bractwa', anew: true, tap: '[data-hut-roof="hunters"]', script: true, ready: '.huts-guild-head', words: true },
       { name: 'kłopot', anew: true, tap: '[data-room="gallery"]', keyed: true, ready: '.huts-ways', words: true },
       { name: 'zapasy', anew: true, tap: '[data-store="food"]', script: true, ready: '.huts-house', words: true },
-      { name: 'co czeka', anew: true, tap: '.huts-more', script: true, ready: '#sheet .huts-lines', words: true },
+      { name: 'co czeka', anew: true, tap: '.huts-more', script: true, ready: '.huts-lines', words: true },
       { name: 'przewijanie czasu', anew: true, tap: '[data-tool="time"]', script: true, ready: '.huts-hours', words: true },
       { name: 'zasady', anew: true, tap: '[data-tool="help"]', script: true, ready: '.huts-rules', words: true },
     ];
