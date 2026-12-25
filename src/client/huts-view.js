@@ -1,26 +1,38 @@
 // The Teren Bractw's own screen (brotherhood-place.js and
 // brotherhood-work.js in the engine, src/server/brotherhood-place.js;
-// DECISIONS.md, „Bractwa: zarządzanie na co dzień”): the four huts cut open
-// and everybody in them, drawn by huts-draw.js. On a phone the picture
-// scrolls under the finger and the four brotherhoods' seals under the title
-// take the player to a hut; on a computer all of it stands on the screen at
-// once. Under the title stand the house's stores. A tap on a room gathers
-// what waits over it, or says whom the room works for, what it makes and
-// what its next level takes; a tap on the wagon does the same for the
-// wagon. A person held for a moment comes up in the hand and can be carried
-// to another room or to bed, the rooms marked by how they would do there; a
-// tap on a person says the same in words. A roof opens what the hut can
-// build next. What people want of the player stands over their heads, and a
-// tap on them opens it: what they say, ask for or would like, a gift, a
-// moment with a choice. What has gone wrong is marked in red where it is,
-// with its two ways out, and those who would like to live here wait under
-// the oak.
+// DECISIONS.md, „Bractwa: zarządzanie na co dzień” and „Teren Bractw po
+// przejściu autora”): the four huts cut open and everybody in them, drawn by
+// huts-draw.js. The author, 25.12.2026, on his phone: „bardzo to
+// nieintuicyjne i zbyt rozciągnięte, trzeba przewijać na telefonie i mało
+// widać”. So a phone shows the whole glade at once, however much of it is
+// built (huts-plan.js), and round it, from the top:
+// - the house's stores and the acorns with their names, the magnifier, that
+//   takes the same picture closer to be moved under the finger, „Przewiń
+//   czas” (huts-time.js) and „Jak to działa?”;
+// - what waits now, in one sentence with what a tap does (huts-now.js): over
+//   the picture, so it is in sight however high the huts have grown;
+// - under the picture the four Bractwa, each under its hut, with the
+//   standing the player has with it, and its card behind it (huts-guild.js);
+// - and the rest of what waits.
+// On a computer the stores stand beside the title and three things that wait
+// over the picture.
+//
+// In the picture a tap on a room gathers what waits over it, or says whom the
+// room works for, what it makes and what its next level takes; a tap on the
+// wagon does the same for the wagon, one on a roof opens its Bractwo's card.
+// A person held for a moment comes up in the hand and can be carried to
+// another room or to bed, the rooms marked by how they would do there. What
+// people want of the player stands over their heads, and a tap on them opens
+// it: what they say, ask for or would like, a gift, a moment with a choice.
+// What has gone wrong is marked in red where it is, with its two ways out,
+// and those who would like to live here wait under the oak.
 //
 // Over the canvas lies a button for each room, unseen, so the place can be
 // used with a keyboard and read by a screen reader too.
 
-import { brotherhoodPlaceArt, eventFigure, goldArt, hutsArt, landArt, placeArt, resourceArt } from './art.js';
+import { brotherhoodPlaceArt, eventFigure, goldArt, hutsArt, hutsSprite, landArt, placeArt, resourceArt, timePointsArt } from './art.js';
 import { showChapter, taleSeals } from './brotherhood-tale.js';
+import { screenPixels } from './crest.js';
 import { eventPicture } from './event.js';
 import { materialIcon } from './craft-table.js';
 import { clear, fill, h, icon } from './dom.js';
@@ -28,10 +40,13 @@ import { formatMinutes, formatNumber } from './format.js';
 import { rewardGoodArt } from './goods.js';
 import { pushView } from './history.js';
 import { HutsPicture } from './huts-draw.js';
+import { guildSheets } from './huts-guild.js';
+import { counted, hintOf, mattersOf } from './huts-now.js';
 import { oakSheets } from './huts-oak.js';
-import { NARROW, ROOM, WIDE, hutsPlan } from './huts-plan.js';
+import { ACROSS, NARROW, ROOM, ROW_LEAST, WIDE, WIDE_LEAST, hutsPlan } from './huts-plan.js';
+import { timeSheets } from './huts-time.js';
 import { t } from './i18n.js';
-import { onLayoutChange } from './layout-mode.js';
+import { desktopLayout, onLayoutChange } from './layout-mode.js';
 import { troubleAt } from './huts-life.js';
 import { motionOn } from './motion.js';
 import { dayPart } from './scenes.js';
@@ -44,9 +59,6 @@ const HOUR = 3600000;
 // time goes to the picture.
 const FRAME = 1000 / 20;
 const SLOWEST = 1000 / 5;
-const SEALS = ['hunters', 'merchants', 'herbalists', 'smiths'];
-// The oak beside the seals has an acorn for its own.
-const sealOf = (id) => (id === 'oak' ? 'oak-acorn' : `seal-${id}`);
 const STORES = ['food', 'tools', 'medicine'];
 const AIMS = ['house', 'you', 'wagon'];
 // How long a finger rests on a person before they come up in the hand, and
@@ -57,6 +69,18 @@ const SLIP = 9;
 const EDGE = 56;
 // The page's narrow board is no wider than this, whatever the screen.
 const NARROW_MOST = 540;
+// From afar a pixel of the drawings is about half a pixel of the page or
+// more, and at most one.
+const AFAR = { least: 0.44, most: 1.001 };
+// Whether the player looks at the glade from close by, kept on the device.
+const NEAR_KEY = 'insight.glade-near';
+function nearBefore() {
+  try {
+    return localStorage.getItem(NEAR_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
 const goodArt = (good) => (good.kind === 'gold' ? goldArt(32) : good.kind === 'material' ? materialIcon(good.material, 32) : rewardGoodArt({ kind: good.kind, id: good.key }, 32));
 const goodSources = new Map();
@@ -72,7 +96,7 @@ function goodSrc(good) {
 }
 
 const storeName = (store) => ({ food: t('Jedzenie'), tools: t('Narzędzia'), medicine: t('Leki') })[store];
-const storeArt = (store, size = 32) => h('img', { src: hutsArt(`store-${store}`), alt: '', width: size, height: size, class: 'sprite huts-store-art', draggable: 'false' });
+const storeArt = (store, size = 32) => hutsSprite(`store-${store}`, size, 'huts-store-art');
 const aimName = (aim) => ({ house: t('Dla domu'), you: t('Dla Ciebie'), wagon: t('Na wóz') })[aim];
 const tradeText = (trade) =>
   ({
@@ -120,13 +144,16 @@ const gives = (room) =>
 export function mountHuts(container, { title, back }) {
   let place = null;
   let plan = null;
+  // How the glade is seen now (measure): the scale, and the columns and rows
+  // of the plan in the board.
+  let view = null;
+  let near = nearBefore();
   let failure = null;
   let gone = false;
   let busy = false;
   let picture = null;
   let raf = 0;
   let last = 0;
-  let sized = '';
   let ending = 0;
   // The part of the picture in the sheet open now, and whether the picture
   // has gone to what went wrong once.
@@ -142,11 +169,13 @@ export function mountHuts(container, { title, back }) {
   const over = h('div', { class: 'huts-over' });
   const world = h('div', { class: 'huts-world' }, canvas, over);
   const board = h('section', { class: 'huts-board', 'aria-label': title }, world);
-  // One tap for everything that is ready, over the foot of the picture.
-  const all = h('button', { type: 'button', class: 'button button--world huts-all', 'data-guide': 'bractwa-zbierz', hidden: true, text: t('Zbierz wszystko'), onClick: () => gather(null) });
-  const frame = h('div', { class: 'huts-frame' }, board, all);
-  const seals = h('div', { class: 'huts-seals', role: 'group', 'aria-label': t('Chaty Bractw') });
-  const stores = h('div', { class: 'huts-stores', role: 'group', 'aria-label': t('Zapasy domu') });
+  const belt = h('div', { class: 'huts-belt', role: 'group', 'aria-label': t('Zapasy domu') });
+  const guilds = h('div', { class: 'huts-guilds', role: 'group', 'aria-label': t('Bractwa') });
+  const scene = h('div', { class: 'huts-scene' }, board, guilds);
+  const first = h('section', { class: 'huts-now', 'aria-label': t('Co teraz') });
+  const rest = h('section', { class: 'huts-rest', 'aria-label': t('Co jeszcze czeka') });
+  const heading = pageHeading(title, null, { back });
+  heading.classList.add('huts-heading');
 
   const nameOf = (id) => place.people.find((one) => one.id === id)?.name ?? id;
   const roomsNow = () => place.huts.flatMap((hut) => [...hut.floors, ...(hut.cellar ? [hut.cellar] : [])]);
@@ -166,40 +195,81 @@ export function mountHuts(container, { title, back }) {
     render();
   }
 
-  // The width and the rows of the picture that fit the screen now.
+  // The whole glade as large as the screen shows it: always a whole number of
+  // the screen's pixels for one of the drawings', the most that fits. Null
+  // where even one is too many (a narrow window on a plain monitor).
+  function afar(across, room, ratio) {
+    const { huts } = place;
+    if (desktopLayout() && across >= WIDE * 0.92) {
+      const wide = hutsPlan(huts, { kind: 'wide' });
+      const most = Math.min(across / WIDE, room / wide.height);
+      // Where whole pixels would leave much of the screen empty, the browser
+      // brings the picture to its place.
+      const px = Math.floor(most * ratio + 0.01);
+      return px / ratio >= most * 0.85 ? { plan: wide, scale: px / ratio, px } : { plan: wide, scale: most, px: null };
+    }
+    let found = null;
+    for (let px = Math.floor(ratio * AFAR.most); px >= 1 && px / ratio >= AFAR.least; px -= 1) {
+      const wide = Math.floor((across * ratio) / px + 0.02);
+      if (wide < ROW_LEAST) continue;
+      found = { plan: hutsPlan(huts, { kind: wide >= WIDE_LEAST ? 'wide' : 'row', across: wide, tall: Math.floor((room * ratio) / px) }), scale: px / ratio, px };
+      if (found.plan.height * found.scale <= room + 1) break;
+    }
+    return found;
+  }
+
+  // The plan, the scale and the part of it in sight that fit the screen now.
+  // `closer`: the pixels of the magnifier, null where the glade is close
+  // already.
   function measure() {
-    const across = container.clientWidth;
-    const wide = across >= WIDE * 0.92;
-    seals.hidden = wide;
-    // Under the last huts some ground is left for the chat's round button.
-    const fit = hutsPlan(place.huts, { wide, foot: document.querySelector('.with-chat-bubble') ? 52 : 0 });
-    // Down to the menu at the foot of a phone, or to the foot of the window.
+    const across = scene.clientWidth;
+    const ratio = screenPixels();
+    // Down to the menu at the foot of a phone, or to the foot of the window,
+    // with the four Bractwa under the picture.
     const menu = document.getElementById('nav-main')?.getBoundingClientRect();
-    const foot = menu && menu.width > window.innerWidth * 0.9 ? menu.top - 6 : window.innerHeight - 14;
-    const room = Math.max(280, foot - (board.getBoundingClientRect().top + window.scrollY) - 2);
-    const width = (wide ? Math.min(across, (room * WIDE) / fit.height) : Math.min(across, NARROW_MOST)) - 2;
-    const scale = width / (wide ? WIDE : NARROW);
-    return { fit, width: Math.floor(width), scale, high: Math.min(fit.height, Math.floor(room / scale)) };
+    const foot = menu && menu.width > window.innerWidth * 0.9 ? menu.top : window.innerHeight - 10;
+    const room = Math.max(170, foot - (board.getBoundingClientRect().top + window.scrollY) - guilds.offsetHeight - 6);
+    const whole = afar(across, room, ratio);
+    const closer = whole?.px && whole.scale < 0.95 ? Math.max(Math.ceil(ratio * 0.98), whole.px + 1) : null;
+    const narrow = Math.min(across, NARROW_MOST) / NARROW;
+    // Under the last huts of the narrow board some ground is left for the
+    // chat's round button.
+    const fit = whole ?? { plan: hutsPlan(place.huts, { foot: document.querySelector('.with-chat-bubble') ? 52 : 0 }), scale: narrow, px: null };
+    const width = fit.plan.width * fit.scale;
+    const height = whole ? fit.plan.height * fit.scale : Math.min(fit.plan.height * fit.scale, room);
+    const px = near && closer ? closer : fit.px;
+    const scale = px ? px / ratio : fit.scale;
+    const wide = Math.min(fit.plan.width, Math.ceil(width / scale - 0.01));
+    const high = Math.min(fit.plan.height, Math.ceil(height / scale - 0.01));
+    return { plan: fit.plan, width, height, scale, px, wide, high, closer, key: [Math.round(width), Math.round(height), scale, fit.plan.width, fit.plan.height].join() };
   }
 
   async function lay() {
     if (!place || gone || !board.isConnected) return;
-    const { fit, width, scale, high } = measure();
-    plan = fit;
-    board.style.width = `${width}px`;
-    board.style.height = `${Math.round(high * scale)}px`;
-    world.style.height = `${Math.round(plan.height * scale)}px`;
-    canvas.style.height = `${Math.round(high * scale)}px`;
-    board.classList.toggle('huts-board--wide', plan.wide);
-    sized = `${width}:${high}`;
-    board.dataset.high = String(high);
-    board.dataset.scale = String(scale);
+    round();
+    const middle = view && { x: (board.scrollLeft + board.clientWidth / 2) / view.scale, y: (board.scrollTop + board.clientHeight / 2) / view.scale };
+    const before = view?.scale;
+    view = measure();
+    ({ plan } = view);
+    const long = (pixels) => `${Math.ceil(pixels * 64) / 64}px`;
+    board.style.width = long(view.width);
+    board.style.height = long(view.height);
+    world.style.width = long(plan.width * view.scale);
+    world.style.height = long(plan.height * view.scale);
+    canvas.style.width = long(view.wide * view.scale);
+    canvas.style.height = long(view.high * view.scale);
+    canvas.classList.toggle('huts-canvas--whole', view.px !== null);
+    // The finger moves the picture where not all of it is in sight.
+    board.classList.toggle('huts-board--moves', moves());
+    if (!moves()) board.scrollTo(0, 0);
+    board.dataset.plan = plan.kind;
+    magnifier();
     rooms();
-    household();
+    if (middle && before !== view.scale) board.scrollTo(middle.x * view.scale - board.clientWidth / 2, middle.y * view.scale - board.clientHeight / 2);
     picture ??= new HutsPicture(canvas, { goodSrc });
     await picture.show(plan, place, dayPart(), Boolean(state.character?.winterLook));
     if (gone) return;
-    if (!shown && place.trouble && !plan.wide) board.scrollTop = Math.max(0, (troubleAt(place.trouble, plan).y - high * 0.55) * scale);
+    if (!shown && place.trouble && view.high < plan.height) board.scrollTop = Math.max(0, (troubleAt(place.trouble, plan).y - view.high * 0.55) * view.scale);
     shown = true;
     draw(performance.now(), true);
     // A work that ends while the page is open shows itself.
@@ -212,39 +282,45 @@ export function mountHuts(container, { title, back }) {
 
   // What stands under the eye of the clock now, as the picture draws it.
   const moment = () => (motionOn() ? performance.now() / 1000 : 1);
+  // Whether the people are too small to be meant by a tap.
+  const isFar = () => view.scale < 0.95;
 
   // A point of the screen in the plan's own pixels.
   function pointOf(event) {
     const box = board.getBoundingClientRect();
-    const scale = Number(board.dataset.scale);
-    return { x: (event.clientX - box.left - 1) / scale, y: (event.clientY - box.top - 1 + board.scrollTop) / scale };
+    return { x: (event.clientX - box.left - board.clientLeft + board.scrollLeft) / view.scale, y: (event.clientY - box.top - board.clientTop + board.scrollTop) / view.scale };
   }
 
-  // The unseen buttons over the roofs, for what a hut can build next, over
-  // the wagon and over the rooms.
+  const plate = (text, gold = false) => h('span', { class: `huts-plate${gold ? ' is-gold' : ''}`, 'aria-hidden': 'true', text });
+
+  // The unseen buttons over the roofs, for the Bractwo's card, over the wagon,
+  // the oak and the signpost with their names, and over the rooms.
   function rooms() {
     const focused = document.activeElement?.dataset?.room;
     const at = (x, y, width, height) => ({ left: `${(x / plan.width) * 100}%`, top: `${(y / plan.height) * 100}%`, width: `${(width / plan.width) * 100}%`, height: `${(height / plan.height) * 100}%` });
+    const { wagon, mare, oak, signpost } = plan;
+    const cart = { x: Math.min(wagon.x, mare.x) - 4, y: Math.min(wagon.y - 68, mare.y - 42) };
+    const { left } = place.oak;
     fill(
       over,
-      h('button', { type: 'button', class: 'huts-room huts-glade', tabindex: '-1', 'aria-hidden': 'true', style: at(plan.oak.x - 60, plan.oak.y + 90, 280, 66), onClick: (event) => { const point = pointOf(event); const who = !carriedJustNow && picture?.under(point.x, point.y, moment()); if (who) personTapped(who); } }),
-      h('button', { type: 'button', class: 'huts-room', 'data-oak': '', 'data-guide': 'bractwa-dab', 'aria-label': [t('Dąb Bractw'), place.oak.ready.length > 0 && t('Na dębie jest żołądź.'), place.feast?.in === 0 && t('Dziś: {name}', { name: place.feast.name })].filter(Boolean).join('. '), style: at(plan.oak.x + 14, plan.oak.y, 132, place.evening ? 150 : 88), onClick: () => !carriedJustNow && oakSheet() }),
-      !place.wagon.away && h('button', { type: 'button', class: 'huts-room', 'data-wagon': '', 'aria-label': place.wagon.ready ? t('Wóz. Do zebrania: {goods}', { goods: goodsText(place.wagon.ready) }) : t('Wóz'), style: at(plan.wagon.x - 4, plan.wagon.y - 78, 82, 82), onClick: () => !carriedJustNow && wagonTapped() }),
-      h('button', { type: 'button', class: 'huts-room', 'data-signpost': '', 'aria-label': place.roads.ready ? t('Drogowskaz. Ktoś wrócił z drogi.') : t('Drogowskaz'), style: at(plan.signpost.x - 8, plan.signpost.y - 60, 44, 64), onClick: () => !carriedJustNow && signpostTapped() }),
-      plan.huts.map((hut) => h('button', { type: 'button', class: 'huts-room', 'data-hut-roof': hut.id, 'aria-label': t('{name}: rozbudowa', { name: place.huts.find((one) => one.id === hut.id).name }), style: at(hut.x, hut.roof.y, ROOM.width, 66), onClick: () => !carriedJustNow && hutSheet(hut.id) })),
-      plan.huts.filter((hut) => plan.terraces.length > 0 && !hut.rooms.some((room) => room.floor < 0) && place.builds.some((one) => one.hut === hut.id && one.at === 'cellar')).map((hut) => h('button', { type: 'button', class: 'huts-room', tabindex: '-1', 'aria-hidden': 'true', style: at(hut.x, hut.base + 18, ROOM.width, ROOM.height), onClick: () => !carriedJustNow && hutSheet(hut.id) })),
+      h('button', { type: 'button', class: 'huts-room', tabindex: '-1', 'aria-hidden': 'true', style: at(plan.middle - 140, plan.stand - 60, 280, 66), onClick: (event) => { const point = pointOf(event); const who = !carriedJustNow && picture?.under(point.x, point.y, moment(), isFar() ? { reach: 20, asking: true } : {}); if (who) personTapped(who); else if (isFar() && !carriedJustNow) oakSheet(); } }),
+      h('button', { type: 'button', class: 'huts-room', 'data-oak': '', 'data-guide': 'bractwa-dab', 'aria-label': [t('Dąb Bractw'), left > 0 && counted(left, 'Czeka na nim żołądź.', 'Czekają na nim {count} żołędzie.', 'Czeka na nim {count} żołędzi.'), place.feast?.in === 0 && t('Dziś: {name}', { name: place.feast.name })].filter(Boolean).join('. '), style: at(oak.x + 14, Math.max(0, oak.y), 132, Math.min(88, plan.stand - Math.max(0, oak.y))), onClick: () => !carriedJustNow && oakSheet() }, plate(left > 0 ? counted(left, '{count} żołądź', '{count} żołędzie', '{count} żołędzi') : t('Dąb'), left > 0)),
+      h('button', { type: 'button', class: 'huts-room', 'data-wagon': '', 'aria-label': place.wagon.ready ? t('Wóz. Do zebrania: {goods}', { goods: goodsText(place.wagon.ready) }) : place.wagon.away ? t('Wóz w drodze') : t('Wóz'), style: at(cart.x, cart.y, Math.max(wagon.x + 76, mare.x + 60) - cart.x, Math.max(wagon.y, mare.y) + 4 - cart.y), onClick: () => !carriedJustNow && wagonTapped() }, plate(place.wagon.away ? t('Wóz w drodze') : t('Wóz'), Boolean(place.wagon.ready))),
+      h('button', { type: 'button', class: 'huts-room', 'data-signpost': '', 'aria-label': place.roads.ready ? t('Drogowskaz. Ktoś wrócił z drogi.') : t('Drogowskaz'), style: at(signpost.x - 14, signpost.y - 48, 56, 54), onClick: () => !carriedJustNow && signpostTapped() }, plate(t('Drogi'), Boolean(place.roads.ready))),
+      plan.huts.map((hut) => { const { name, brotherhood } = place.huts.find((one) => one.id === hut.id); return h('button', { type: 'button', class: 'huts-room', 'data-hut-roof': hut.id, 'aria-label': name, style: at(hut.x, hut.roof.y, ROOM.width, 66), onClick: () => !carriedJustNow && guildSheet(brotherhood) }); }),
+      plan.huts.filter((hut) => plan.terraces.length > 0 && !hut.rooms.some((room) => room.floor < 0) && place.builds.some((one) => one.hut === hut.id && one.at === 'cellar')).map((hut) => h('button', { type: 'button', class: 'huts-room', tabindex: '-1', 'aria-hidden': 'true', style: at(hut.x, hut.base + 18, ROOM.width, ROOM.height), onClick: () => !carriedJustNow && guildSheet(place.huts.find((one) => one.id === hut.id).brotherhood) })),
       place.trouble && !place.trouble.room && !place.trouble.person && h('button', { type: 'button', class: 'huts-room', 'data-trouble': place.trouble.id, 'aria-label': place.trouble.says, style: at(troubleAt(place.trouble, plan).x - 34, troubleAt(place.trouble, plan).top - 26, 68, troubleAt(place.trouble, plan).y - troubleAt(place.trouble, plan).top + 32), onClick: () => !carriedJustNow && troubleSheet() }),
       plan.rooms.map((room) => {
-        const { view } = room;
-        const people = view.people.map(nameOf).join(', ');
-        const label = [t('{name}, poziom {level}', { name: view.name, level: view.level }), place.trouble?.room === room.id && place.trouble.says, view.aim && aimName(view.aim), people, view.ready && t('Do zebrania: {good}', { good: view.ready.name ?? t('Złoto') })].filter(Boolean).join('. ');
+        const { view: here } = room;
+        const people = here.people.map(nameOf).join(', ');
+        const label = [t('{name}, poziom {level}', { name: here.name, level: here.level }), place.trouble?.room === room.id && place.trouble.says, here.aim && aimName(here.aim), people, here.ready && t('Do zebrania: {good}', { good: here.ready.name ?? t('Złoto') })].filter(Boolean).join('. ');
         return h('button', {
           type: 'button',
           class: 'huts-room',
           'data-room': room.id,
           'data-guide': `bractwa-${room.id}`,
           'aria-label': label,
-          style: { left: `${(room.x / plan.width) * 100}%`, top: `${(room.y / plan.height) * 100}%`, width: `${(ROOM.width / plan.width) * 100}%`, height: `${(ROOM.height / plan.height) * 100}%` },
+          style: at(room.x + room.side, room.y, ROOM.width - room.side * 2, ROOM.height),
           onClick: (event) => tapped(room, event),
         });
       }),
@@ -252,46 +328,105 @@ export function mountHuts(container, { title, back }) {
     if (focused) over.querySelector(`[data-room="${focused}"]`)?.focus({ preventScroll: true });
   }
 
-  // The house's stores under the title, red where there is less than a day's
-  // worth, and one tap for everything that is ready.
-  function household() {
-    const waiting = roomsNow().filter((room) => room.ready).length + (place.wagon.ready ? 1 : 0) + (place.roads.ready ? 1 : 0);
-    fill(
-      stores,
-      STORES.map((store) => {
-        const { have, aDay } = place.house[store];
-        return h('button', { type: 'button', class: `huts-store${aDay > 0 && have < aDay ? ' is-low' : ''}`, 'data-store': store, 'aria-label': `${storeName(store)}: ${have}`, onClick: () => houseSheet() }, storeArt(store), h('span', { text: formatNumber(have) }));
-      }),
-      seals,
-    );
-    all.hidden = waiting < 2;
-    marks();
+  // Everything round the picture: what waits, the stores, the four Bractwa.
+  function round() {
+    const waiting = mattersOf(place, state.content.resources);
+    // With little that waits, what comes next is the last of those shown: on
+    // a phone one over the picture and two under it, on a computer as many
+    // over it as there is room for.
+    const wide = desktopLayout();
+    const most = !wide ? 3 : container.clientWidth >= 1000 ? 3 : 2;
+    const some = waiting.length < most ? [...waiting, hintOf(place, state.content.resources)] : waiting.slice(0, most);
+    const over = wide ? most : 1;
+    const more = waiting.length > most && h('button', { type: 'button', class: 'quiet-button huts-more', text: t('Pokaż wszystko ({count})', { count: waiting.length }), onClick: () => openSheet(h('h2', { class: 'sheet-title', text: t('Co na Ciebie czeka') }), h('div', { class: 'huts-lines' }, waiting.map(matterLine))) });
+    fill(first, h('span', { class: 'huts-now-title', 'aria-hidden': 'true', text: t('Co teraz') }), some.slice(0, over).map(matterLine), wide && more);
+    fill(rest, some.slice(over).map(matterLine), !wide && more);
+    rest.hidden = wide || some.length <= over;
+    stores();
+    fill(guilds, ACROSS.map((id) => guildSquare(place.huts.find((hut) => hut.id === id))));
   }
 
-  // A dot on the seal of a hut where somebody waits for the player, red where
-  // something has gone wrong.
-  function marks() {
-    for (const button of seals.children) {
-      if (button.dataset.hut === 'oak') {
-        button.classList.toggle('is-waiting', place.oak.ready.length > 0 || Boolean(place.feast?.ready));
-        continue;
-      }
-      const hut = place.huts.find((one) => one.id === button.dataset.hut);
-      const rooms = [...hut.floors, ...(hut.cellar ? [hut.cellar] : [])];
-      const wrong = rooms.some((room) => room.id === place.trouble?.room || (place.trouble?.person && [...room.people, ...room.asleep].includes(place.trouble.person)));
-      const waits = place.people.some((one) => rooms.some((room) => room.people.includes(one.id)) && (one.ask?.done || one.scene || one.dots || one.unwell || (one.ask && !one.ask.now)));
-      button.classList.toggle('is-wrong', wrong);
-      button.classList.toggle('is-waiting', !wrong && waits);
+  // What a tap on a line of „Co teraz” does.
+  const DOES = {
+    trouble: () => troubleSheet(),
+    gather: (what) => (closeSheet(), gather(what)),
+    guild: (id) => guildSheet(id),
+    oak: () => oakSheet(),
+    person: (id) => personTapped(id),
+    guests: () => guestSheet(),
+    room: (id) => roomSheet(id),
+    time: () => timeSheet(),
+    house: () => houseSheet(),
+    camp: () => {
+      closeSheet();
+      location.hash = '#/oboz';
+    },
+  };
+
+  // A line: a picture, a sentence and what a tap does.
+  function matterLine({ id, tone, pic, text, act, go }) {
+    const [does, ...of] = go;
+    const art = pic.folk ? face(pic.folk) : pic.good ? goodArt(pic.good) : pic.seal ? seal(place.huts.find((hut) => hut.brotherhood === pic.seal).id) : pic.huts ? hutsSprite(pic.huts, 32) : icon(pic.sign === 'hammer' ? 'hammer' : 'bell', { size: 24 });
+    return h('button', { type: 'button', class: `huts-line huts-line--${tone}`, 'data-matter': id, onClick: () => DOES[does](...of) }, h('span', { class: `huts-line-art${pic.folk ? ' huts-line-art--folk' : ''}`, 'aria-hidden': 'true' }, pic.sign === 'alarm' ? h('span', { class: 'huts-alarm', text: '!' }) : art), h('span', { class: 'huts-line-text', text }), h('span', { class: 'huts-line-act', text: act }), icon('chevron', { size: 18, className: 'huts-line-chevron' }));
+  }
+
+  // The house's stores and the acorns, each with its name and red where there
+  // is less than a day's worth, and three things to do with the whole glade.
+  function stores() {
+    const names = { food: t('jedzenie'), tools: t('narzędzia'), medicine: t('leki') };
+    const { left } = place.oak;
+    fill(
+      belt,
+      STORES.map((store) => {
+        const { have, aDay } = place.house[store];
+        return h('button', { type: 'button', class: `huts-store${aDay > 0 && have < aDay ? ' is-low' : ''}`, 'data-store': store, 'aria-label': `${storeName(store)}: ${have}`, onClick: () => houseSheet() }, storeArt(store), h('strong', { text: formatNumber(have) }), h('small', { text: names[store] }));
+      }),
+      h('button', { type: 'button', class: `huts-store${left > 0 ? ' is-gold' : ''}`, 'data-store': 'acorns', 'aria-label': `${t('Żołędzie')}: ${left}`, onClick: () => oakSheet() }, hutsSprite('oak-acorn', 32, 'huts-store-art'), h('strong', { text: formatNumber(left) }), h('small', { text: t('żołędzie') })),
+      h('span', { class: 'huts-belt-gap' }),
+      glass,
+      h('button', { type: 'button', class: 'huts-tool', 'data-tool': 'time', 'aria-label': t('Przewiń czas'), onClick: () => timeSheet() }, h('span', { class: 'huts-tool-art' }, timePointsArt(24)), h('small', { text: t('przewiń') })),
+      h('button', { type: 'button', class: 'huts-tool', 'data-tool': 'help', 'aria-label': t('Jak to działa?'), onClick: () => rulesSheet() }, h('span', { class: 'huts-tool-art' }, icon('help', { size: 24 })), h('small', { text: t('pomoc') })),
+    );
+  }
+  // The magnifier: the same picture closer, or whole again.
+  const glass = h('button', { type: 'button', class: 'huts-tool', 'data-tool': 'near', hidden: true, onClick: () => nearer(!near) });
+  function magnifier() {
+    glass.hidden = !view.closer;
+    glass.setAttribute('aria-pressed', String(near));
+    glass.setAttribute('aria-label', near ? t('Oddal polanę') : t('Przybliż polanę'));
+    fill(glass, h('span', { class: 'huts-tool-art' }, icon('search', { size: 24 })), h('small', { text: near ? t('oddal') : t('przybliż') }));
+  }
+  function nearer(on) {
+    near = on;
+    try {
+      localStorage.setItem(NEAR_KEY, on ? '1' : '0');
+    } catch {
+      // Kept while the page is open.
     }
+    lay();
+  }
+
+  const seal = (hutId) => hutsSprite(`seal-${hutId}`, 40, 'huts-seal');
+
+  // A Bractwo's square under its hut: its seal, its name and the player's
+  // standing with it, with a dot while something of its own waits: a reward,
+  // an acorn, a building there is everything for, or a way to choose.
+  function guildSquare(hut) {
+    const guild = place.guilds.find((one) => one.id === hut.brotherhood);
+    const inside = [...hut.floors, ...(hut.cellar ? [hut.cellar] : [])];
+    const wrong = place.trouble && inside.some((room) => room.id === place.trouble.room);
+    const waits = guild.reward || place.oak.of[guild.id] > 0 || hut.ways.length > 0 || (place.builders.length > 0 && place.builds.some((build) => build.hut === hut.id && build.enough));
+    return h('button', { type: 'button', class: `huts-guild${wrong ? ' is-wrong' : waits ? ' is-waiting' : ''}`, 'data-guild': guild.id, 'aria-label': `${guild.name}: ${guild.standing.name}${wrong || waits ? `, ${t('coś czeka')}` : ''}`, onClick: () => guildSheet(guild.id) }, h('span', { class: 'huts-guild-seal' }, seal(hut.id)), h('span', { class: 'huts-guild-words' }, h('strong', { text: guild.short }), h('small', { text: guild.standing.name })));
   }
 
   // The place after something has been asked of the server; the sheet open
-  // is drawn anew by `then`, or closed. Null where it was refused.
+  // is drawn anew by `then`, or closed. Null where it was refused. `what`:
+  // something done on the glade, or a whole address.
   async function change(what, body, then = closeSheet) {
     if (busy) return null;
     busy = true;
     try {
-      const answer = await call('POST', `/api/brotherhoods/place/${what}`, body);
+      const answer = await call('POST', what.startsWith('/') ? what : `/api/brotherhoods/place/${what}`, body);
       if (gone) return null;
       if (answer.character) state.character = answer.character;
       ({ place } = answer);
@@ -313,15 +448,43 @@ export function mountHuts(container, { title, back }) {
     if (carriedJustNow) return undefined;
     // Where something has gone wrong, that comes first.
     if (place.trouble && (place.trouble.room === room.id || room.view.asleep.includes(place.trouble.person))) return troubleSheet();
-    // A tap low in the room, on somebody standing there, is for them.
+    // From afar a tap means the room, but for whoever has something for the
+    // player; from close by one low in the room, on somebody standing there,
+    // is for them.
     const point = event?.detail > 0 ? pointOf(event) : null;
-    const who = point && (!room.view.ready || point.y > room.y + ROOM.height * 0.48) ? picture?.under(point.x, point.y, moment()) : null;
+    const who = point && (isFar() ? picture?.under(point.x, point.y, moment(), { reach: 16, asking: true }) : !room.view.ready || point.y > room.y + ROOM.height * 0.48 ? picture?.under(point.x, point.y, moment()) : null);
     if (who) return personTapped(who);
     return room.view.ready ? gather(room.id) : roomSheet(room.id);
   }
   const { oakSheet } = oakSheets({ now: () => place, change, nameOf, face: (id) => face(id), facesRow: (...of) => facesRow(...of), storeArt, stage: (...of) => stage(...of), says: (text) => says(text), goodsRow: (goods) => goodsRow(goods) });
+  const { timeSheet } = timeSheets({ now: () => place, change });
+  const { guildSheet } = guildSheets({
+    now: () => place,
+    standings: (rows) => {
+      place = { ...place, guilds: rows };
+      lay();
+    },
+    hearts: (id) => hearts(id),
+    personTapped: (id) => personTapped(id),
+    roomSheet: (id) => roomSheet(id),
+    buildCard: (...of) => buildCard(...of),
+    siteCard: (site) => siteCard(site),
+    wayChoice: (hut) => wayChoice(hut),
+    waySign: (...of) => waySign(...of),
+    oakSheet: () => oakSheet(),
+  });
   const signpostTapped = () => (place.roads.ready ? gather('roads') : roadSheet());
   const wagonTapped = () => (place.wagon.ready ? gather('wagon') : wagonSheet());
+
+  // „Jak to działa?”: the glade at a glance, each part with its picture, its
+  // name and a sentence, as the Najazdy have it.
+  function rulesSheet() {
+    const pictures = { rooms: () => hutsSprite('sign-house', 32), people: () => face('stronislawa'), stores: () => storeArt('food'), wagon: () => hutsSprite('sign-wagon', 32), oak: () => hutsSprite('oak-acorn', 32), standing: () => seal('hunters') };
+    openSheet(
+      h('h2', { class: 'sheet-title', text: t('Jak to działa?') }),
+      h('ul', { class: 'rift-rules huts-rules' }, state.content.brotherhoodsGlade.rules.map((rule) => h('li', {}, h('span', { class: 'rift-rule-art', 'aria-hidden': 'true' }, pictures[rule.id]?.()), h('div', {}, h('strong', { text: rule.title }), h('p', { text: rule.text }))))),
+    );
+  }
 
   // „Zbierz”: a room's goods, the wagon's, or everything (null).
   async function gather(id) {
@@ -342,7 +505,7 @@ export function mountHuts(container, { title, back }) {
   function plus(good, line) {
     const room = plan.rooms.find((one) => one.id === good.room);
     const [x, y] = room ? [room.x + ROOM.width / 2 + 22, room.y + 24] : good.room === 'roads' ? [plan.signpost.x + 40, plan.signpost.y - 60] : [plan.wagon.x + 34, plan.wagon.y - 84];
-    const mark = h('span', { class: 'huts-plus', role: 'status', style: { left: `${(x / plan.width) * 100}%`, top: `${((y + line * 13) / plan.height) * 100}%` }, text: `+${formatNumber(good.count)}` });
+    const mark = h('span', { class: 'huts-plus', role: 'status', style: { left: `${(x / plan.width) * 100}%`, top: `${(Math.max(8, y + line * 13) / plan.height) * 100}%` }, text: `+${formatNumber(good.count)}` });
     world.append(mark);
     setTimeout(() => mark.remove(), motionOn() ? 1100 : 1600);
   }
@@ -408,7 +571,7 @@ export function mountHuts(container, { title, back }) {
         { class: 'huts-aims' },
         AIMS.map((aim) => {
           const on = room.told && room.aim === aim;
-          return h('button', { type: 'button', class: `huts-aim${on ? ' is-on' : ''}`, 'data-aim': aim, 'aria-pressed': String(on), onClick: () => say(aim, aim === 'you' && !room.makes ? room.offers[0]?.key : null) }, h('img', { src: hutsArt(`sign-${aim}`), alt: '', width: 40, height: 40, class: 'sprite', draggable: 'false' }), h('strong', { text: aimName(aim) }), brings[aim]());
+          return h('button', { type: 'button', class: `huts-aim${on ? ' is-on' : ''}`, 'data-aim': aim, 'aria-pressed': String(on), onClick: () => say(aim, aim === 'you' && !room.makes ? room.offers[0]?.key : null) }, hutsSprite(`sign-${aim}`, 40), h('strong', { text: aimName(aim) }), brings[aim]());
         }),
       ),
       room.home && h('p', { class: 'huts-asks', text: t('{name} chce uzupełnić zapasy, więc ta izba pracuje teraz dla domu.', { name: nameOf(room.care) }) }),
@@ -429,7 +592,7 @@ export function mountHuts(container, { title, back }) {
     );
   }
 
-  const personButton = (id) => h('button', { type: 'button', class: 'huts-person', onClick: () => personTapped(id) }, h('img', { src: hutsArt(`folk-${id}`), alt: '', class: 'sprite' }), h('span', { text: nameOf(id) }));
+  const personButton = (id) => h('button', { type: 'button', class: 'huts-person', onClick: () => personTapped(id) }, face(id), h('span', { text: nameOf(id) }));
 
   // How somebody would do in a room, in words.
   const outlook = ({ own, friend, quarrel, leaves, bed, afraid }) =>
@@ -453,7 +616,7 @@ export function mountHuts(container, { title, back }) {
     const at = place.trouble && !room && !alone ? troubleAt(place.trouble, plan) : null;
     const wide = table ? 208 : 160;
     const tall = room ? ROOM.height + 4 : table ? 112 : 96;
-    const [spot, floor] = room ? [room.x + 70, room.y + ROOM.height - 5] : { mare: [plan.mare.x - 14, plan.mare.y], well: [plan.well.x + 48, plan.well.y + 4], path: [plan.path.x + 4, plan.path.y] }[glade] ?? [at?.x ?? plan.oak.x + (table ? 80 : 40), at?.y ?? plan.oak.y + (table && plan.wide ? 138 : table ? 156 : 146)];
+    const [spot, floor] = room ? [room.x + 70, room.y + ROOM.height - 5] : { mare: [plan.mare.x - 14, plan.mare.y], well: [plan.well.x + 48, plan.well.y + 4], path: [plan.path.x + 4, plan.path.y] }[glade] ?? [at?.x ?? plan.oak.x + (table ? 80 : 40), at?.y ?? (table ? plan.table + 6 : plan.stand)];
     const middle = room ? room.x + ROOM.width / 2 : glade === 'mare' ? spot + 24 : glade === 'well' ? spot - 10 : spot;
     const box = { x: Math.round(Math.max(0, Math.min(plan.width - wide, middle - wide / 2))), y: Math.round(room ? room.y - 1 : Math.max(0, floor - tall + 14)), wide, tall, dark, cold, table, cast: alone && [{ id: alone, seed: 3, still: true, inside: Boolean(room), spot, floor }] };
     const part = h('canvas', { class: 'huts-stage', width: wide * 4, height: tall * 4, 'aria-hidden': 'true' });
@@ -475,7 +638,7 @@ export function mountHuts(container, { title, back }) {
     if (now > before) setTimeout(() => row.forEach((heart, at) => { heart.style.setProperty('--full', share(now, at)); heart.classList.toggle('is-growing', now > at && before < at + 1); }), 250);
     return h('span', { class: 'huts-hearts', role: 'img', 'aria-label': t('Serca: {count} z 10', { count: Math.floor(now) }) }, row);
   }
-  const face = (id) => h('img', { src: hutsArt(`folk-${id}`), alt: '', class: 'sprite', draggable: 'false' });
+  const face = (id) => hutsSprite(`folk-${id}`);
   const faces = (ids) => h('span', { class: 'huts-faces' }, ids.map(face));
   // Any herb, dish or stone, as the first of its kind.
   const ANY = { herb: { kind: 'herb', key: 'comfrey' }, dish: { kind: 'dish', key: 'pea-soup' }, mineral: { kind: 'mineral', key: 'quartz' } };
@@ -778,7 +941,7 @@ export function mountHuts(container, { title, back }) {
 
   // One thing to build: what it opens, what it takes against what there is,
   // who builds and how long it lasts, and the button.
-  function buildCard(build) {
+  function buildCard(build, { bare = false } = {}) {
     let by = place.builders[0] ?? null;
     const works = place.huts && roomNow(build.room)?.aim;
     const more = build.level < 2 ? null : works ? (build.level > 2 ? t('Izba będzie dawać jeszcze więcej i zmieści się w niej trzecia osoba.') : t('Izba będzie dawać o dwie piąte więcej.')) : { mood: t('Nastrój wszystkich jeszcze się poprawi.'), cheaper: t('Budowa będzie jeszcze tańsza.') }[build.gives];
@@ -788,13 +951,13 @@ export function mountHuts(container, { title, back }) {
     const choose = () =>
       fill(
         faces,
-        place.builders.map((id) => h('button', { type: 'button', class: `huts-builder${id === by ? ' is-on' : ''}`, 'aria-pressed': String(id === by), 'aria-label': nameOf(id), title: nameOf(id), onClick: () => { by = id; choose(); } }, h('img', { src: hutsArt(`folk-${id}`), alt: '', class: 'sprite' }))),
+        place.builders.map((id) => h('button', { type: 'button', class: `huts-builder${id === by ? ' is-on' : ''}`, 'aria-pressed': String(id === by), 'aria-label': nameOf(id), title: nameOf(id), onClick: () => { by = id; choose(); } }, face(id))),
       );
     choose();
     return h(
       'section',
-      { class: 'huts-build' },
-      h('h3', { class: 'section-title', text: build.level > 1 ? t('Rozbudowa do poziomu {level}', { level: build.level }) : build.name }),
+      { class: bare ? 'huts-build huts-build--bare' : 'huts-build' },
+      !bare && h('h3', { class: 'section-title', text: build.level > 1 ? t('Rozbudowa do poziomu {level}', { level: build.level }) : build.name }),
       h('p', { text: build.level === 1 ? (build.gives === 'beds' ? (build.opens ?? t('Będą tu dwa łóżka dla nowych mieszkańców.')) : gives(build)) : build.opens }),
       more && h('p', { text: more }),
       costList(build.costs),
@@ -808,25 +971,7 @@ export function mountHuts(container, { title, back }) {
   // How long till a work under way ends, and who does it.
   const siteCard = (site) => h('p', { class: 'huts-site', text: t('Trwa budowa: {name}. Koniec za {time}. Buduje: {who}.', { name: site.name, time: hoursLeft(site.until, place.now), who: nameOf(site.by) }) });
 
-  // What a hut can build next: a floor, a cellar, or the levels its rooms
-  // still have.
-  function hutSheet(id) {
-    const hut = place.huts.find((one) => one.id === id);
-    const builds = place.builds.filter((one) => one.hut === id && one.level === 1);
-    openSheet(
-      h('h2', { class: 'sheet-title', text: hut.name }),
-      hut.way && h('section', { class: 'huts-build huts-way-chosen' }, waySign(hut.way.id, 64), h('div', {}, h('h3', { class: 'section-title', text: hut.way.name }), h('p', { text: hut.way.gives }))),
-      hut.ways.length > 0 && wayChoice(hut),
-      place.sites.map(siteCard),
-      place.builds.length === 0
-        ? place.sites.length === 0 && h('p', { text: t('Na polanie stoi już wszystko, co da się zbudować.') })
-        : builds.length > 0
-          ? builds.map(buildCard)
-          : h('p', { text: hut.floors.length + (hut.cellar ? 1 : 0) >= 4 ? t('Ta chata ma już wszystkie izby. Możesz jeszcze rozbudować każdą z nich: stuknij ją na polanie.') : t('Najpierw postaw jeszcze kilka izb albo rozbuduj te, które już stoją. Potem wykopiesz tu piwnicę.') }),
-    );
-  }
-
-  const waySign = (id, size) => hutsArt(`way-${id}`) && h('img', { src: hutsArt(`way-${id}`), alt: '', width: size, height: size, class: 'sprite', draggable: 'false' });
+  const waySign = (id, size) => hutsSprite(`way-${id}`, size);
 
   // What the hut is to become: two ways side by side, and one tap more to
   // choose, as it is for good.
@@ -837,7 +982,7 @@ export function mountHuts(container, { title, back }) {
       body,
       h('p', { class: 'huts-happened', text: t('Stoją tu już wszystkie izby. Czym ma być ta chata? Wybierzesz tylko raz.') }),
       h('div', { class: 'huts-two' }, hut.ways.map((one) => h('button', { type: 'button', class: `huts-aim huts-hut-way${way?.id === one.id ? ' is-on' : ''}`, 'aria-pressed': String(way?.id === one.id), onClick: () => { way = one; show(); } }, waySign(one.id, 64), h('strong', { text: one.name }), h('span', { text: one.gives })))),
-      h('button', { type: 'button', class: 'button button--world', disabled: !way, text: way ? t('Wybierz na zawsze: {name}', { name: way.name }) : t('Wybierz jedną z dwóch'), onClick: () => change('way', { hut: hut.id, way: way.id }, () => hutSheet(hut.id)) }),
+      h('button', { type: 'button', class: 'button button--world', disabled: !way, text: way ? t('Wybierz na zawsze: {name}', { name: way.name }) : t('Wybierz jedną z dwóch'), onClick: () => change('way', { hut: hut.id, way: way.id }, () => guildSheet(hut.brotherhood)) }),
     );
     show();
     return body;
@@ -1036,23 +1181,29 @@ export function mountHuts(container, { title, back }) {
     press.last = { clientX: event.clientX, clientY: event.clientY };
     const { held } = picture;
     const point = pointOf(event);
-    // A little above the finger, so the hand does not hide them.
+    // A little above the finger, so the hand does not hide them, from afar
+    // wholly above it.
     held.x = point.x;
-    held.y = point.y + (press.touch ? -4 : 20);
+    held.y = point.y + (press.touch ? (isFar() ? -14 / view.scale : -4) : 20);
     const over = plan.rooms.find((room) => point.x >= room.x && point.x <= room.x + ROOM.width && point.y >= room.y && point.y <= room.y + ROOM.height);
     const sign = plan.signpost;
     const road = held.road && point.x >= sign.x - 10 && point.x <= sign.x + 38 && point.y >= sign.y - 52 && point.y <= sign.y + 12;
     held.over = road ? 'road' : over && held.prospects[over.id] ? over.id : null;
   }
 
-  // The picture goes along when the hand is near its upper or lower edge.
+  // Whether the picture is larger than its board, so a finger moves it.
+  const moves = () => view.wide < plan.width || view.high < plan.height;
+
+  // The picture goes along when the hand is near one of its edges.
   function drift() {
-    if (!press?.lifted) return;
+    if (!press?.lifted || !moves()) return;
     const box = board.getBoundingClientRect();
-    const { clientY } = press.last;
-    const by = clientY < box.top + EDGE ? -(box.top + EDGE - clientY) : clientY > box.bottom - EDGE ? clientY - (box.bottom - EDGE) : 0;
-    if (by !== 0) {
-      board.scrollTop += Math.max(-9, Math.min(9, by / 5));
+    const { clientX, clientY } = press.last;
+    const by = (at, from, to) => Math.max(-9, Math.min(9, (at < from + EDGE ? at - from - EDGE : at > to - EDGE ? at - to + EDGE : 0) / 5));
+    const [x, y] = [by(clientX, box.left, box.right), by(clientY, box.top, box.bottom)];
+    if (x !== 0 || y !== 0) {
+      board.scrollLeft += x;
+      board.scrollTop += y;
       carry(press.last);
     }
   }
@@ -1076,7 +1227,7 @@ export function mountHuts(container, { title, back }) {
   board.addEventListener('pointerdown', (event) => {
     if (press || busy || !plan || event.button > 0) return;
     const point = pointOf(event);
-    const id = picture?.under(point.x, point.y, moment());
+    const id = picture?.under(point.x, point.y, moment(), isFar() ? { reach: 24 } : {});
     const one = id && place.people.find((person) => person.id === id);
     if (!one || Object.keys(one.prospects).length === 0) return;
     press = { id, pointer: event.pointerId, touch: event.pointerType !== 'mouse', x: event.clientX, y: event.clientY, last: event, lifted: false };
@@ -1101,32 +1252,17 @@ export function mountHuts(container, { title, back }) {
   board.addEventListener('touchmove', (event) => press?.lifted && event.preventDefault(), { passive: false });
   board.addEventListener('contextmenu', (event) => press && event.preventDefault());
 
-  // The picture's moment: when a seal is tapped, its hut comes into view.
-  function goTo(id) {
-    const hut = plan.huts.find((one) => one.id === id);
-    const scale = Number(board.dataset.scale);
-    const high = Number(board.dataset.high);
-    const middle = hut ? (hut.roof.y + hut.base + (hut.rooms.some((room) => room.floor < 0) ? 100 : 0)) / 2 : plan.oak.y + 80;
-    board.scrollTo({ top: Math.max(0, (middle - high / 2) * scale), behavior: motionOn() ? 'smooth' : 'auto' });
-  }
-
   function draw(now, must = false) {
     if (!picture || !plan) return;
     if (!must && now - last < (press?.lifted ? 0 : pace)) return;
     last = now;
     const began = performance.now();
     drift();
-    const scale = Number(board.dataset.scale);
-    const high = Number(board.dataset.high);
-    picture.cam = Math.max(0, Math.min(plan.height - high, board.scrollTop / scale));
-    picture.frame(motionOn() ? now / 1000 : 1, high);
+    picture.cam = Math.max(0, Math.min(plan.height - view.high, board.scrollTop / view.scale));
+    picture.left = Math.max(0, Math.min(plan.width - view.wide, board.scrollLeft / view.scale));
+    picture.frame(moment(), view.high, { wide: view.wide, px: view.px });
     if (staged?.part.isConnected) picture.stage(staged.part, staged.box, moment());
     else staged = null;
-    for (const button of seals.children) {
-      const hut = plan.huts.find((one) => one.id === button.dataset.hut);
-      const middle = hut ? hut.base - 40 : plan.oak.y + 80;
-      button.classList.toggle('is-on', middle > picture.cam && middle < picture.cam + high);
-    }
     // What the picture has cost lately, the browser's own part guessed by how
     // late its next frame comes.
     cost += (Math.max(performance.now() - began, late) - cost) * 0.15;
@@ -1144,30 +1280,35 @@ export function mountHuts(container, { title, back }) {
     if (motionOn() || press?.lifted) raf = requestAnimationFrame(loop);
   }
 
+  // The stores beside the title on a computer, under it on a phone.
+  function arrange() {
+    if (desktopLayout()) heading.insertBefore(belt, heading.lastElementChild);
+    else heading.after(belt);
+  }
+
   function render() {
-    const heading = pageHeading(title, null, { back });
     if (failure) return fill(container, heading, systemPanel(failure.message));
     if (!place) return fill(container, heading, h('p', { class: 'muted', text: t('Wczytywanie…') }));
     if (!board.isConnected) {
-      fill(
-        seals,
-        [...SEALS.slice(0, 2), 'oak', ...SEALS.slice(2)].map((id) => h('button', { type: 'button', class: 'huts-seal', 'data-hut': id, 'aria-label': id === 'oak' ? t('Dąb Bractw') : place.huts.find((hut) => hut.id === id).name, onClick: () => goTo(id) }, hutsArt(sealOf(id)) ? h('img', { src: hutsArt(sealOf(id)), alt: '', width: 40, height: 40, class: 'sprite', draggable: 'false' }) : icon('banner', { size: 24 }))),
-      );
-      heading.classList.add('huts-heading');
-      fill(container, heading, stores, frame);
-      board.addEventListener('scroll', () => draw(performance.now(), true), { passive: true });
+      fill(container, heading, first, scene, rest);
+      arrange();
     }
     lay();
     if (!raf && motionOn()) raf = requestAnimationFrame(loop);
   }
 
   function relay() {
-    if (gone || !place || !board.isConnected) return;
-    const { width, high } = measure();
-    if (`${width}:${high}` !== sized) lay();
+    if (gone || !place || !board.isConnected || !view) return;
+    if (measure().key !== view.key) lay();
   }
+  function relayout() {
+    if (gone || !place || !board.isConnected) return;
+    arrange();
+    lay();
+  }
+  board.addEventListener('scroll', () => draw(performance.now(), true), { passive: true });
   window.addEventListener('resize', relay);
-  const stopLayout = onLayoutChange(relay);
+  const stopLayout = onLayoutChange(relayout);
   // What has filled meanwhile shows without leaving the screen.
   const again = setInterval(() => !document.hidden && !busy && !press && load(), 5 * 60000);
 

@@ -141,7 +141,7 @@ export function troubleAt(trouble, plan) {
   // The mare on the path below the oak; the well at the glade's edge.
   if (trouble.id === 'mare') return { x: plan.path.x, y: plan.path.y, top: plan.path.y - 40 };
   if (trouble.id === 'well') return { x: plan.well.x + 16, y: plan.well.y, top: plan.well.y - 44 };
-  return { x: plan.waits[visitor?.waits ?? 0], y: plan.oak.y + 144, top: plan.oak.y + 98 };
+  return { x: plan.waits[visitor?.waits ?? 0], y: plan.stand - 2, top: plan.stand - 48 };
 }
 
 const FLAMES = ['#fff3b8', '#ffd35a', '#ff9a2e', '#e0531f', '#8d2a18'];

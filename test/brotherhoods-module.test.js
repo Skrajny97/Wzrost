@@ -64,7 +64,8 @@ describe('the Bractwa module through the API', () => {
           return;
         }
         const { glade: words, huntingGround } = built.settlement.brotherhoodsModule;
-        assert.deepEqual(glade, { name: words.name, huntingGround: { name: huntingGround.name, description: huntingGround.description } });
+        assert.deepEqual(glade, { name: words.name, huntingGround: { name: huntingGround.name, description: huntingGround.description }, rules: built.brotherhoodWords.rules });
+        assert.equal(glade.rules.length, 6);
         await repute({ herbalists: 0 });
         // The glade not seen yet: the Teren Bractw's dot, not the Osada's own, and the tab's.
         const ready = await character();

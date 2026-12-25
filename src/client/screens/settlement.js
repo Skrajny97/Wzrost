@@ -42,7 +42,7 @@ import { goodsFacts, goodsMeta, stackArt } from './market.js';
 import { MARKET, marketPage, mountMarket } from '../market-screens.js';
 import { buyPanel, goldPrice, shopTiles } from '../shop-tiles.js';
 // [Bractwa]
-import { WORLD, worldOn } from './brotherhoods.js';
+import { GROUNDS, WORLD, worldOn } from './brotherhoods.js';
 // [/Bractwa]
 
 // Whether "Akceptacja Bractw" over the board is open, kept on the device.
@@ -511,6 +511,25 @@ export function mountSettlement(container, { params = {} } = {}) {
   function standingsPanel() {
     const words = data.brotherhoodsPanel;
     if (!words) return null;
+    // [Bractwa]
+    // With the Bractwa module the standings live on the Teren Bractw, each on
+    // its Bractwo's card with its rewards (huts-guild.js), and one line leads
+    // there from here.
+    if (worldOn()) {
+      return h(
+        'a',
+        { class: 'card settlement-standings settlement-standings--moved', 'data-guide': 'osada-standings', href: GROUNDS },
+        h(
+          'span',
+          {},
+          h('span', { class: 'settlement-standings-title', text: words.title }),
+          h('span', { class: 'settlement-standings-line', text: data.brotherhoods.map((one) => `${one.short ?? one.name}: ${one.standing.name}`).join(' · ') }),
+          h('span', { class: 'settlement-standings-line', text: data.brotherhoods.some((one) => one.reward) ? t('Nagroda czeka na Terenie Bractw.') : t('Stopnie i nagrody są teraz na Terenie Bractw.') }),
+        ),
+        icon('chevron', { size: 20 }),
+      );
+    }
+    // [/Bractwa]
     const say = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
     const perkList = (label, perks, muted) =>
       perks.length > 0 &&

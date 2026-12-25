@@ -7,7 +7,7 @@
 // each bough as many as the privileges taken on it, and a candle on the
 // stone steps for each one shared.
 
-import { hutsArt } from './art.js';
+import { hutsArt, hutsSprite } from './art.js';
 import { fill, h } from './dom.js';
 import { formatMinutes, formatNumber } from './format.js';
 import { t } from './i18n.js';
@@ -78,7 +78,7 @@ async function drawBough(canvas, bough, taken) {
 export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage, says, goodsRow }) {
   let words = null;
 
-  const art = (id, size = 32) => h('img', { src: hutsArt(id), alt: '', width: size, height: size, class: 'sprite', draggable: 'false' });
+  const art = (id, size = 32) => hutsSprite(id, size);
   const styled = (element, vars) => {
     for (const [name, value] of Object.entries(vars)) element.style.setProperty(name, value);
     return element;
@@ -191,7 +191,7 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
     if (evening) return h('section', { class: 'huts-build huts-feast' }, h('h3', { class: 'section-title', text: evening.name }), h('p', { text: t('Wszyscy siedzą pod dębem. Do pracy wrócą rano.') }));
     if (!feast) return null;
     const food = h('p', { class: `huts-feast-food${house.food.have < feast.food ? ' is-short' : ''}` }, storeArt('food', 24), h('span', { text: t('Na stół potrzeba {count} jedzenia. W domu jest {have}.', { count: feast.food, have: house.food.have }) }));
-    const sign = hutsArt(`feast-${feast.id}`) && art(`feast-${feast.id}`, 64);
+    const sign = art(`feast-${feast.id}`, 64);
     const when = feast.in > 1 ? t('Za {days} dni: {name}', { days: feast.in, name: feast.name }) : feast.in === 1 ? t('Jutro: {name}', { name: feast.name }) : t('Dziś: {name}', { name: feast.name });
     return h(
       'section',

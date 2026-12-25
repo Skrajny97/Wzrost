@@ -1,5 +1,31 @@
 {
   "$comment": "English texts of data/brotherhood-words.json: what the people of the brotherhoods' glade say and what goes wrong there.",
+  "rules": {
+    "rooms": {
+      "title": "Rooms",
+      "text": "Every room works for the house, for you or for the wagon. Tap one and choose."
+    },
+    "people": {
+      "title": "People",
+      "text": "Everybody does best in their own trade. A bubble over somebody's head means they want something from you."
+    },
+    "stores": {
+      "title": "The house's stores",
+      "text": "People eat, and their work wears out tools. When something runs out, everybody works more slowly."
+    },
+    "wagon": {
+      "title": "The wagon",
+      "text": "On Monday morning it takes goods to the market. It comes back with gold, with wood and stone, or with a gem."
+    },
+    "oak": {
+      "title": "The oak and its acorns",
+      "text": "For every acorn you choose a privilege that works in the whole game. Acorns ripen as people come to like you more."
+    },
+    "standing": {
+      "title": "Brotherhood standings",
+      "text": "These are the standings you know from the Settlement. They grow with the orders on the Board, and every new one brings a reward."
+    }
+  },
   "people": {
     "gniewko": {
       "lines": {

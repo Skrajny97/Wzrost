@@ -1,0 +1,142 @@
+// The Teren Bractw's screen without a browser (src/client/huts-plan.js,
+// huts-now.js, huts-time.js): that the whole glade fits a phone however much
+// of it is built, what „Co teraz” says and in what order, and what the time
+// skipped is said to have brought.
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { amountOf, hintOf, mattersOf, whereIs } from '../src/client/huts-now.js';
+import { ACROSS, ROOM, ROW_LEAST, WIDE_LEAST, hutsPlan } from '../src/client/huts-plan.js';
+import { happened } from '../src/client/huts-time.js';
+
+const room = (id, more = {}) => ({ id, name: `Izba ${id}`, in: `w Izbie ${id}`, of: `Izby ${id}`, level: 1, people: [], asleep: [], ready: null, aim: 'house', told: true, ...more });
+// Four huts with so many rooms each, their cellars dug or not.
+const hutsOf = (floors, dug = false) => ACROSS.map((id) => ({ id, brotherhood: id, name: `Chata ${id}`, floors: Array.from({ length: floors }, (_, at) => room(`${id}-${at}`)), cellar: dug ? room(`${id}-cellar`) : null, ways: [] }));
+
+const inside = (plan, { x, y }, width, height) => x >= 0 && y >= 0 && x + width <= plan.width && y + height <= plan.height;
+
+test('a row holds the whole glade in the width of a phone, however much of it is built', () => {
+  for (const across of [ROW_LEAST, 540, 552, 585, 645, WIDE_LEAST - 1]) {
+    for (const [floors, dug] of [[1, false], [2, false], [2, true], [3, true]]) {
+      const plan = hutsPlan(hutsOf(floors, dug), { kind: 'row', across, tall: 0 });
+      assert.equal(plan.width, across);
+      const sorted = [...plan.huts].sort((a, b) => a.x - b.x);
+      assert.deepEqual(sorted.map((hut) => hut.id), ACROSS);
+      for (const one of plan.rooms) assert.ok(inside(plan, { x: one.x + one.side, y: one.y }, ROOM.width - one.side * 2, ROOM.height), `${across} ${one.id}`);
+      // No hut stands in another.
+      sorted.forEach((hut, at) => at > 0 && assert.ok(hut.x >= sorted[at - 1].x + ROOM.width - (sorted[at - 1].id === 'hunters' ? 8 : 0), `${across} ${hut.id}`));
+      // What stands in the yard is in sight.
+      for (const spot of [plan.wagon, plan.mare, plan.well, plan.signpost]) assert.ok(spot.x >= 0 && spot.x + 44 <= plan.width && spot.y > 40 && spot.y <= plan.huts[0].roof.y + 8, `${across} ${JSON.stringify(spot)}`);
+      // On the author's phone (384 px across, 540 of the drawings') the
+      // fullest glade takes no more than 360 px of its 750.
+      if (across === 540) assert.ok(plan.height * (384 / 540) <= 360, String(plan.height));
+    }
+  }
+});
+
+test('the rows to spare go to the yard, and a hut never changes its place', () => {
+  const low = hutsPlan(hutsOf(1), { kind: 'row', across: 540, tall: 0 });
+  const high = hutsPlan(hutsOf(1), { kind: 'row', across: 540, tall: 900 });
+  assert.ok(high.height > low.height && high.height < low.height + 60);
+  const grown = hutsPlan(hutsOf(3, true), { kind: 'row', across: 540, tall: 900 });
+  assert.deepEqual(grown.huts.map((hut) => hut.x), high.huts.map((hut) => hut.x));
+});
+
+test('the wide board spreads over the width there is, its huts in two pairs round the oak', () => {
+  for (const across of [WIDE_LEAST, 720, 762, 860, 2000]) {
+    const plan = hutsPlan(hutsOf(3, true), { kind: 'wide', across });
+    assert.equal(plan.width, Math.min(860, across));
+    for (const one of plan.rooms) assert.ok(inside(plan, one, ROOM.width, ROOM.height), `${across} ${one.id}`);
+    const [, second, third] = plan.huts;
+    assert.ok(second.x + ROOM.width <= plan.oak.x + 40 && third.x >= plan.oak.x + 120, String(across));
+  }
+  // The narrow board of old, for a window with no other way.
+  assert.equal(hutsPlan(hutsOf(2)).kind, 'narrow');
+});
+
+const person = (id, more = {}) => ({ id, name: id[0].toUpperCase() + id.slice(1), of: `${id} (kogo)`, she: false, room: 'hunters-0', busy: null, asleep: null, sick: null, ask: null, ...more });
+const NOW = Date.UTC(2026, 11, 25, 10);
+const place = (more = {}) => ({
+  now: NOW,
+  huts: hutsOf(1),
+  people: [person('gniewko')],
+  guests: [],
+  trouble: null,
+  feast: null,
+  bag: null,
+  guilds: ACROSS.map((id) => ({ id, short: id, reward: null })),
+  oak: { left: 0, ready: [] },
+  wagon: { ready: null, away: null },
+  roads: { most: 1, back: [], going: [] },
+  house: { food: { have: 20 }, tools: { have: 5 }, medicine: { have: 1 } },
+  builds: [],
+  builders: ['gniewko'],
+  sites: [],
+  ...more,
+});
+const ids = (list) => list.map((one) => one.id);
+
+test('„Co teraz”: what has gone wrong first, then what there is to take, then people, and the feast last', () => {
+  const huts = hutsOf(1);
+  huts[0].floors[0].ready = { kind: 'dish', key: 'pea-soup', name: 'Grochówka', count: 2 };
+  huts[1].floors[0].told = false;
+  huts[2].ways = [{ id: 'a' }, { id: 'b' }];
+  const all = place({
+    huts,
+    trouble: { id: 'flood', room: 'smiths-0', person: null },
+    wagon: { ready: [{ kind: 'gold', key: 'gold', count: 340 }], away: null },
+    guilds: ACROSS.map((id) => ({ id, short: id, reward: id === 'smiths' ? { goods: [] } : null })),
+    oak: { left: 2, ready: [{}] },
+    people: [person('sobieslaw', { dots: true }), person('wiesna', { ask: { now: false } }), person('dobrochna', { unwell: true }), person('mikora')],
+    guests: [{ id: 'jaga', name: 'Jaga' }],
+    roads: { most: 1, back: [{ who: [{ id: 'mikora', name: 'Mikora', she: false }] }], going: [] },
+    feast: { id: 'szczodre', name: 'Szczodre Gody', ready: true },
+  });
+  const matters = mattersOf(all);
+  assert.deepEqual(ids(matters), ['trouble', 'goods', 'wagon', 'reward:smiths', 'acorn', 'person:dobrochna', 'person:wiesna', 'person:sobieslaw', 'guests', 'roads', 'told:herbalists-0', 'way:smiths', 'feast']);
+  for (const one of matters) {
+    assert.ok(one.text && one.act && one.go.length > 0 && one.pic, one.id);
+    assert.ok(!/undefined|null|\{/.test(one.text), one.text);
+  }
+  const said = Object.fromEntries(matters.map((one) => [one.id, one.text.replace(/\u00a0/g, ' ')]));
+  assert.equal(said.trouble, 'W Izbie smiths-0 jest kłopot i nikt tam teraz nie pracuje.');
+  assert.equal(said.goods, 'W Izbie hunters-0 czeka towar dla Ciebie.');
+  assert.equal(said.wagon, 'Wóz wrócił z targu i przywiózł: 340 złota.');
+  assert.equal(said.acorn, 'Masz 2 żołędzie. Wybierz za nie przywileje.');
+  assert.equal(said.roads, 'Z drogi wrócił Mikora.');
+  // An acorn that opens nothing yet does not call.
+  assert.deepEqual(mattersOf(place({ oak: { left: 1, ready: [] } })), []);
+  // Somebody asleep, away or at a building wants no work.
+  assert.deepEqual(ids(mattersOf(place({ people: [person('a', { room: null, asleep: 1 }), person('b', { room: null, busy: 1 }), person('c', { room: null, builds: true }), person('d', { room: null })] }))), ['person:d']);
+});
+
+test('when nothing waits, „Co teraz” says what comes next: what can be built, what it lacks, or when a room fills', () => {
+  const lacking = { hut: 'hunters', room: 'store', level: 1, name: 'Skład łowców', of: 'Składu łowców', enough: false, costs: [{ kind: 'resource', key: 'wood', name: 'Drewno', count: 120, held: 15 }, { kind: 'resource', key: 'stone', name: 'Kamień', count: 70, held: 3 }, { kind: 'store', key: 'food', count: 6, held: 24 }] };
+  const resources = [{ id: 'wood', genitive: 'drewna' }, { id: 'stone', genitive: 'kamienia' }];
+  const plain = (one) => one.text.replace(/\u00a0/g, ' ');
+  const short = hintOf(place({ builds: [lacking] }), resources);
+  assert.deepEqual([plain(short), short.go], ['Do budowy Składu łowców brakuje 105 drewna i 67 kamienia.', ['camp']]);
+  const can = hintOf(place({ builds: [{ ...lacking, enough: true }] }), resources);
+  assert.deepEqual([plain(can), can.go], ['Możesz już zbudować nową izbę: Skład łowców.', ['guild', 'hunters']]);
+  const site = hintOf(place({ sites: [{ room: 'store', level: 1, name: 'Skład łowców', of: 'Składu łowców', until: NOW + 3 * 3600000 }] }));
+  assert.match(plain(site), /^Budowa Składu łowców skończy się (dziś|jutro) o \d/);
+  assert.deepEqual(site.go, ['time']);
+  const huts = hutsOf(1);
+  Object.assign(huts[1].floors[0], { aim: 'you', fullAt: NOW + 5 * 3600000 });
+  assert.match(plain(hintOf(place({ huts }))), /^Wszyscy pracują\. W Izbie herbalists-0 zbierzesz towar/);
+  assert.equal(hintOf(place()).id, 'calm');
+  assert.equal(amountOf({ kind: 'store', key: 'food' }, 6).replace(/\u00a0/g, ' '), '6 jedzenia');
+  assert.equal(whereIs({ in: 'w Kuźni' }), 'W\u00a0Kuźni');
+});
+
+test('time skipped says what it brought, at most three things', () => {
+  const before = place({ sites: [{ room: 'store', level: 1, name: 'Skład łowców' }], wagon: { ready: null, away: NOW + 1 } });
+  const huts = hutsOf(1);
+  huts[0].floors.push(room('store'));
+  huts[1].floors[0].ready = { kind: 'herb', key: 'comfrey', count: 1 };
+  const after = place({ huts, oak: { left: 1, ready: [{}] }, wagon: { ready: [{}], away: null } });
+  assert.deepEqual(happened(before, after), ['Nowa izba już stoi: Skład łowców.', 'Na dębie dojrzał nowy żołądź.', 'Wóz wrócił z targu.']);
+  assert.deepEqual(happened(place(), place({ house: { food: { have: 26 } } })), ['Wszyscy pracowali. W domu przybyło 6 jedzenia.']);
+  assert.deepEqual(happened(place(), place({ house: { food: { have: 17 } } })), ['Wszyscy pracowali. W domu ubyło 3 jedzenia.']);
+});

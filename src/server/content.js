@@ -523,8 +523,8 @@ function conquestContent(rules) {
 }
 
 // The Teren Bractw for the page (data/settlement.json brotherhoodsModule):
-// its name and the Łowisko's words.
-const gladeContent = ({ glade, huntingGround: { name, description } }) => ({ name: glade.name, huntingGround: { name, description } });
+// its name, the Łowisko's words and „Jak to działa?” (brotherhood-words.json).
+const gladeContent = ({ glade, huntingGround: { name, description } }, { rules }) => ({ name: glade.name, huntingGround: { name, description }, rules });
 
 // A place of the Gildia's board as the page has it: its parts without the
 // Wojna where the guild wars are off and without Podbój where CONQUEST is
@@ -766,7 +766,7 @@ export function publicContent() {
     // the Osada's tab becomes the Świat, a board of the Osada and of the
     // Teren Bractw (src/client/screens/brotherhoods.js). Null elsewhere,
     // and the Osada's tab stays as it was.
-    brotherhoodsGlade: game.settlement?.brotherhoodsModule?.glade && brotherhoodsOn() ? gladeContent(game.settlement.brotherhoodsModule) : null,
+    brotherhoodsGlade: game.settlement?.brotherhoodsModule?.glade && brotherhoodsOn() ? gladeContent(game.settlement.brotherhoodsModule, game.brotherhoodWords) : null,
     // The Zaklinaczka's stars (1180 B–1184 A, src/server/ascension.js): how
     // many an item at the Kowadło's highest upgrade takes, what each adds of
     // its base numbers, and the words of her "Gwiazdki" and the item card,

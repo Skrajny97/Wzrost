@@ -1351,7 +1351,8 @@ async function main() {
   // master with the Księga's first event opened, a chapter read again, a
   // gift; a room that works for the player; a scene; somebody tired; a
   // bedroom; the oak with a bough and a privilege; the wagon, the signpost,
-  // a hut's roof, what has gone wrong and the house's stores. A finger in
+  // a Bractwo's card from its roof, what has gone wrong, the house's stores,
+  // everything that waits, the time to skip and the rules. A finger in
   // the middle of a room may touch somebody there instead, so a room is
   // opened as from the keyboard (`keyed`).
   if ((await page.evaluate(() => fetch('/api/content').then((response) => response.json()))).brotherhoodsGlade) {
@@ -1379,9 +1380,12 @@ async function main() {
       { name: 'przywilej', tap: '#sheet [data-leaf]', script: true, ready: '.button', words: true },
       { name: 'wóz', anew: true, tap: '[data-wagon]', script: true, ready: '.sheet-title', words: true },
       { name: 'drogowskaz', anew: true, tap: '[data-signpost]', script: true, ready: '.sheet-title', words: true },
-      { name: 'dach', anew: true, tap: '[data-hut-roof="hunters"]', script: true, ready: '.sheet-title', words: true },
+      { name: 'karta Bractwa', anew: true, tap: '[data-hut-roof="hunters"]', script: true, ready: '.huts-guild-head', words: true },
       { name: 'kłopot', anew: true, tap: '[data-room="gallery"]', keyed: true, ready: '.huts-ways', words: true },
       { name: 'zapasy', anew: true, tap: '[data-store="food"]', script: true, ready: '.huts-house', words: true },
+      { name: 'co czeka', anew: true, tap: '.huts-more', script: true, ready: '#sheet .huts-lines', words: true },
+      { name: 'przewijanie czasu', anew: true, tap: '[data-tool="time"]', script: true, ready: '.huts-hours', words: true },
+      { name: 'zasady', anew: true, tap: '[data-tool="help"]', script: true, ready: '.huts-rules', words: true },
     ];
     SHEETS['#/bractwa/hunting-ground'] = [{ name: 'stwór', tap: '.brotherhoods-hunt-pick', script: true, ready: '.brotherhoods-hunt-sheet', words: true }];
   }

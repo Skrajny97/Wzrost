@@ -17232,30 +17232,88 @@ button.farm-plot {
 
 /* [Bractwa] */
 
-/* The four huts cut open (huts-view.js): the picture under the finger, the
-   canvas always in sight in it, and the rooms' unseen buttons over it. */
-.huts-board {
-  position: relative;
-  margin: 0 auto;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  border: 1px solid var(--bark-line);
-  border-radius: 6px;
-  background: #0c120b;
-  box-sizing: content-box;
-  max-width: 100%;
-  scrollbar-width: none;
+/* The „Akceptacja Bractw” in the Osada with the module on: one line that
+   leads to the Teren Bractw. */
+.settlement-standings--moved {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
 }
 
-/* The picture reaches down to the menu, so the page itself does not scroll. */
+.settlement-standings--moved > span {
+  display: grid;
+  gap: 2px;
+}
+
+.settlement-standings--moved .settlement-standings-title::after {
+  content: none;
+}
+
+.settlement-standings--moved > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+/* The Teren Bractw (huts-view.js). On a phone, from the top and without
+   scrolling: what waits now, the stores with the picture of the whole glade
+   under them from edge to edge, and the four Bractwa, each under its hut. The
+   canvas is always in sight in its board, and over it lie the rooms' unseen
+   buttons. */
 .screen--game:has(.huts-board) {
-  gap: 10px;
-  padding-bottom: calc(var(--nav-height) + 4px + env(safe-area-inset-bottom));
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.with-chat-bubble .screen--game:has(.huts-board) {
+  padding-bottom: calc(var(--nav-height) + 8px + 60px + env(safe-area-inset-bottom));
+}
+
+.screen--game:has(.huts-board) > .screen-body {
+  gap: 8px;
+}
+
+/* A tablet has room for the glade in the size of a computer's. */
+@media (min-width: 640px) {
+  :root:not([data-layout='desktop']) .screen--game:has(.huts-board) {
+    max-width: 794px;
+  }
 }
 
 :root[data-layout='desktop'] .screen--game:has(.huts-board) {
   max-width: 1400px;
-  padding-bottom: 10px;
+  padding-top: 18px;
+  padding-bottom: 8px;
+}
+
+.huts-heading {
+  align-items: center;
+}
+
+.huts-scene {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+
+:root:not([data-layout='desktop']) .huts-scene {
+  margin-inline: calc(var(--gutter) * -1);
+}
+
+.huts-board {
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #0c120b;
+  scrollbar-width: none;
+}
+
+.huts-board--moves {
+  overflow: auto;
 }
 
 .huts-board::-webkit-scrollbar {
@@ -17269,8 +17327,13 @@ button.farm-plot {
 .huts-canvas {
   position: sticky;
   top: 0;
+  left: 0;
   display: block;
-  width: 100%;
+}
+
+/* A drawing's pixel is a whole number of the screen's. */
+.huts-canvas--whole {
+  image-rendering: pixelated;
 }
 
 .huts-over {
@@ -17284,11 +17347,485 @@ button.farm-plot {
   border: 0;
   background: none;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .huts-room:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: -2px;
+}
+
+/* The names of what stands in the yard, as on the Osada's board. */
+.huts-plate {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  padding: 0 5px;
+  transform: translate(-50%, 20%);
+  border: 1px solid var(--bark-line);
+  background: rgba(13, 17, 11, 0.86);
+  color: var(--text);
+  font-family: var(--font-system);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+.huts-plate.is-gold {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+:root[data-layout='desktop'] .huts-plate {
+  font-size: 12px;
+  line-height: 17px;
+}
+
+/* The stores, the acorns and what is to do with the whole glade: each a
+   picture and a number with its name. */
+.huts-belt {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  width: 100%;
+}
+
+:root[data-layout='desktop'] .huts-belt {
+  gap: 6px;
+  width: auto;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  :root:not([data-layout='desktop']) .huts-belt {
+    justify-content: flex-start;
+    gap: 22px;
+  }
+}
+
+.huts-store,
+.huts-tool {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0 3px;
+  min-width: 44px;
+  min-height: 42px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.huts-store .huts-store-art {
+  width: 26px;
+  height: 26px;
+}
+
+.huts-store strong {
+  font-family: var(--font-system);
+  font-size: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.huts-store small,
+.huts-tool small {
+  grid-column: 1 / -1;
+  color: var(--text-muted);
+  font-family: var(--font-world);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.huts-tool {
+  grid-template-columns: auto;
+}
+
+.huts-tool[hidden] {
+  display: none;
+}
+
+.huts-tool-art {
+  display: grid;
+  place-items: center;
+  height: 26px;
+  color: var(--accent);
+}
+
+.huts-tool[aria-pressed='true'] .huts-tool-art {
+  color: var(--gold);
+}
+
+.huts-store.is-low strong,
+.huts-house-row.is-low .section-title {
+  color: #ff9a84;
+}
+
+.huts-store.is-gold strong {
+  color: var(--gold);
+}
+
+.huts-belt-gap {
+  width: 1px;
+  margin: 8px 2px;
+  background: var(--bark-line);
+}
+
+@media (max-width: 379px) {
+  .huts-belt {
+    width: auto;
+    margin-inline: -8px;
+  }
+
+  .huts-store,
+  .huts-tool {
+    min-width: 38px;
+    gap: 0 2px;
+  }
+
+  .huts-store small,
+  .huts-tool small {
+    font-size: 11px;
+  }
+
+  .huts-store .huts-store-art {
+    width: 22px;
+    height: 22px;
+  }
+
+  .huts-store strong {
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 339px) {
+  .huts-belt {
+    margin-inline: -12px;
+  }
+
+  .huts-store,
+  .huts-tool {
+    min-width: 34px;
+    padding: 0 1px;
+  }
+
+  .huts-store small,
+  .huts-tool small {
+    font-size: 10px;
+  }
+
+  .huts-store strong {
+    font-size: 13px;
+  }
+
+  .huts-belt-gap {
+    margin-inline: 0;
+  }
+}
+
+/* What waits now: one line over the picture, its name on its frame. */
+.huts-now {
+  position: relative;
+  display: grid;
+  gap: 8px;
+}
+
+/* On a phone it is a band across the screen, right over the picture: the
+   game's tabs at both edges lie over its ends, beside its words. */
+:root:not([data-layout='desktop']) .huts-now {
+  margin: 4px calc(var(--gutter) * -1) -8px;
+}
+
+:root:not([data-layout='desktop']) .huts-now .huts-line {
+  min-height: 54px;
+  padding: 7px 38px 5px 30px;
+  border-width: 1px 0;
+  border-radius: 0;
+}
+
+:root[data-layout='desktop'] .huts-now {
+  display: flex;
+}
+
+:root[data-layout='desktop'] .huts-now .huts-line {
+  flex: 1;
+}
+
+:root[data-layout='desktop'] .huts-now .huts-more {
+  flex: none;
+  max-width: 124px;
+}
+
+.huts-now-title {
+  position: absolute;
+  z-index: 1;
+  top: -7px;
+  left: 10px;
+  padding: 0 5px;
+  background: var(--bg-deep);
+  color: var(--gold);
+  font-family: var(--font-system);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  line-height: 14px;
+  text-transform: uppercase;
+}
+
+:root:not([data-layout='desktop']) .huts-now-title {
+  left: 30px;
+}
+
+.huts-lines,
+.huts-rest {
+  display: grid;
+  gap: 6px;
+}
+
+.huts-rest[hidden] {
+  display: none;
+}
+
+.huts-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 4px 8px 4px 6px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(13, 17, 11, 0.5);
+  color: var(--text);
+  font-family: var(--font-world);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.huts-line:active {
+  border-color: var(--accent);
+}
+
+.huts-now .huts-line--see,
+.huts-now .huts-line--take {
+  border-color: var(--gold);
+}
+
+.huts-line.huts-line--wrong {
+  border-color: #c8543c;
+}
+
+.huts-line-art {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 38px;
+  overflow: hidden;
+  color: var(--accent);
+}
+
+.huts-line-art img {
+  max-width: 100%;
+  max-height: 100%;
+  image-rendering: pixelated;
+}
+
+/* Somebody's head and shoulders, in whole pixels of their figure. */
+.huts-line-art--folk {
+  place-items: start center;
+}
+
+.huts-line-art--folk img {
+  max-width: none;
+  max-height: none;
+}
+
+.huts-alarm {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 30px;
+  border-radius: 5px;
+  background: #c8402c;
+  color: #fff1d0;
+  font: 700 20px/1 var(--font-system);
+}
+
+.huts-line-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+
+.huts-line-act {
+  flex: none;
+  padding: 5px 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 4px;
+  background: rgba(43, 34, 25, 0.75);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+.huts-line--take .huts-line-act {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.huts-line--wrong .huts-line-act {
+  border-color: #c8543c;
+  color: #ff9a84;
+}
+
+.huts-line-chevron {
+  display: none;
+  flex: none;
+  color: var(--accent);
+}
+
+/* The rest under the picture: quieter, and beside the chat's round button,
+   which stands there on a phone. */
+:root:not([data-layout='desktop']) .huts-rest .huts-line {
+  min-height: 42px;
+  padding-block: 3px;
+}
+
+:root:not([data-layout='desktop']) .huts-rest .huts-line-text {
+  font-size: 15px;
+}
+
+:root:not([data-layout='desktop']) .huts-rest .huts-line-act {
+  display: none;
+}
+
+:root:not([data-layout='desktop']) .huts-rest .huts-line-chevron {
+  display: block;
+}
+
+.with-chat-bubble .huts-rest {
+  padding-right: 58px;
+}
+
+.huts-more {
+  justify-self: start;
+}
+
+/* The four Bractwa, each under its hut: the seal, the name, the player's
+   standing with it. */
+.huts-guilds {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  border-block: 1px solid var(--bark-line);
+}
+
+:root[data-layout='desktop'] .huts-guilds {
+  border: 0;
+  margin-top: 6px;
+  gap: 8px;
+}
+
+.huts-guild {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 3px 2px;
+  border: 0;
+  background: rgba(13, 17, 11, 0.5);
+  color: var(--text);
+  font-family: var(--font-world);
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.huts-guild + .huts-guild {
+  border-left: 1px solid var(--bark-line);
+}
+
+:root[data-layout='desktop'] .huts-guild {
+  gap: 10px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+}
+
+.huts-guild-words {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.huts-guild strong {
+  font-size: 15px;
+  line-height: 1.15;
+}
+
+/* „Herbalists” and „Merchants” are longer than their Polish names. */
+:root:not([data-layout='desktop']):lang(en) .huts-guild strong {
+  font-size: clamp(11px, 3.3vw, 15px);
+}
+
+.huts-guild small {
+  color: var(--text-muted);
+  font-family: var(--font-system);
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.huts-guild-seal {
+  position: relative;
+  flex: none;
+}
+
+.huts-guild.is-waiting .huts-guild-seal::after,
+.huts-guild.is-wrong .huts-guild-seal::after {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--bg-deep);
+  border-radius: 50%;
+  background: var(--gold);
+  content: '';
+}
+
+.huts-guild.is-wrong .huts-guild-seal::after {
+  background: #e0503a;
+}
+
+@media (max-width: 359px) {
+  .huts-guild {
+    gap: 2px;
+    text-align: center;
+  }
+
+  .huts-guild-seal {
+    display: none;
+  }
+
+  .huts-guild strong {
+    font-size: 13px;
+  }
+
+  .huts-guild small {
+    font-size: 10px;
+  }
 }
 
 .huts-board--carrying,
@@ -17442,79 +17979,6 @@ button.farm-plot {
   animation: none;
 }
 
-.huts-stores {
-  display: flex;
-  gap: 2px 6px;
-  align-items: center;
-  margin: 0 0 6px;
-  min-height: 38px;
-}
-
-.huts-stores .huts-seals {
-  margin: 0 0 0 auto;
-}
-
-/* The board with the one button over its foot. */
-.huts-frame {
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-  margin-inline: auto;
-}
-
-.huts-all {
-  position: absolute;
-  bottom: 8px;
-  left: 50%;
-  z-index: 3;
-  width: auto;
-  min-height: 38px;
-  padding: 6px 18px;
-  transform: translateX(-50%);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
-}
-
-/* On a computer it stands over the picture, at the end of the stores' row. */
-.huts-frame:has(.huts-board--wide) .huts-all {
-  bottom: calc(100% + 8px);
-  left: auto;
-  right: 0;
-  transform: none;
-  box-shadow: none;
-}
-
-.huts-all[hidden] {
-  display: none;
-}
-
-.huts-store {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  min-height: 38px;
-  padding: 0 6px 0 2px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: none;
-  color: var(--text);
-  font-family: var(--font-system);
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-
-.huts-store:hover {
-  border-color: var(--bark-line);
-}
-
-.huts-store.is-low span,
-.huts-house-row.is-low .section-title {
-  color: #ff9a84;
-}
-
-.huts-all {
-  margin-left: auto;
-}
-
 .huts-work,
 .huts-house {
   display: grid;
@@ -17665,103 +18129,6 @@ button.farm-plot {
 
 .huts-build .huts-label {
   color: var(--text-muted);
-}
-
-.huts-heading {
-  align-items: center;
-}
-
-.huts-seals {
-  display: flex;
-  gap: 4px;
-}
-
-.huts-seals[hidden] {
-  display: none;
-}
-
-.huts-seal {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  background: none;
-  opacity: 0.5;
-  cursor: pointer;
-}
-
-.huts-seal.is-on {
-  opacity: 1;
-}
-
-.huts-seal img {
-  display: block;
-  width: 40px;
-  height: 40px;
-}
-
-/* Drawn at 32 × 32, where the seals are 40 × 40: as large as they in its own
-   pixels. */
-.huts-seal[data-hut='oak'] img {
-  box-sizing: border-box;
-  padding: 10%;
-}
-
-/* On the narrower phones the seals, the oak's among them, and the stores
-   share one row; on the narrowest the oak has none. */
-@media (max-width: 480px) {
-  .huts-stores {
-    column-gap: 2px;
-  }
-
-  .huts-store {
-    gap: 2px;
-    padding: 0 3px 0 0;
-  }
-
-  .huts-store .huts-store-art {
-    width: 26px;
-    height: 26px;
-  }
-
-  .huts-seals {
-    gap: 0;
-    margin-left: auto;
-  }
-
-  .huts-seal,
-  .huts-seal img {
-    width: 33px;
-    height: 33px;
-  }
-}
-
-@media (max-width: 374px) {
-  .huts-stores {
-    column-gap: 0;
-  }
-
-  .huts-store {
-    font-size: 14px;
-  }
-
-  .huts-store .huts-store-art {
-    width: 24px;
-    height: 24px;
-  }
-
-  .huts-seal,
-  .huts-seal img {
-    width: 30px;
-    height: 30px;
-  }
-}
-
-@media (max-width: 340px) {
-  .huts-seal[data-hut='oak'] {
-    display: none;
-  }
 }
 
 .huts-room-level {
@@ -18501,27 +18868,209 @@ button.farm-plot {
   opacity: 0.6;
 }
 
-/* Somebody in this hut waits for the player; red: something has gone wrong. */
-.huts-seal.is-waiting::after,
-.huts-seal.is-wrong::after {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  width: 9px;
-  height: 9px;
-  border: 1px solid #1a1210;
-  border-radius: 50%;
-  background: var(--gold);
-  content: '';
+/* A part of a window under one line, a chevron to its right. */
+.huts-fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 42px;
+  padding: 6px 10px 6px 12px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(43, 34, 25, 0.75);
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.huts-seal.is-waiting,
-.huts-seal.is-wrong {
-  opacity: 1;
+.huts-fold > summary::-webkit-details-marker {
+  display: none;
 }
 
-.huts-seal.is-wrong::after {
-  background: #e0503a;
+.huts-fold[open] > summary {
+  margin-bottom: 10px;
+}
+
+.huts-fold-chevron {
+  flex: none;
+  color: var(--accent);
+  transform: rotate(90deg);
+}
+
+.huts-fold[open] > summary .huts-fold-chevron {
+  transform: rotate(-90deg);
+}
+
+.huts-build--bare {
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* A Bractwo's card: its master beside its seal and name. */
+.huts-guild-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.huts-guild-bust {
+  display: block;
+  width: 96px;
+  height: 112px;
+  overflow: hidden;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: #1c1813;
+}
+
+.huts-guild-bust > img {
+  display: block;
+  width: 96px;
+  height: 128px;
+  image-rendering: pixelated;
+}
+
+.huts-guild-head > div {
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+}
+
+.huts-guild-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 34px;
+}
+
+/* A seal has room round it in its drawing: only the seal itself shows. */
+.huts-seal {
+  flex: none;
+  width: 28px;
+  height: 30px;
+  object-fit: none;
+}
+
+.huts-guild-master {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.huts-standing .settlement-standing-meter .meter-track,
+.huts-bough-card .settlement-standing-meter .meter-track {
+  height: 10px;
+}
+
+.huts-build > .quiet-button {
+  justify-self: start;
+}
+
+.huts-bough-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.huts-bough-way {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+}
+
+.huts-bough-way > .meter {
+  grid-column: 1 / -1;
+}
+
+.huts-bough-percent {
+  font-family: var(--font-system);
+}
+
+/* How the standing grows, and the way there. */
+.huts-standing-how {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.huts-standing-how p {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.huts-room-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.huts-room-list small {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* „Przewiń czas”: how many hours, and till what. */
+.huts-lead {
+  margin: 0 0 10px;
+}
+
+.huts-hours {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.huts-hour {
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid var(--bark-line);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.3);
+  color: var(--text);
+  font-family: var(--font-world);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.huts-hour--till {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+
+.huts-hour--till small {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.huts-hour.is-on {
+  border-color: var(--time);
+  background: color-mix(in srgb, var(--time) 14%, transparent);
+  box-shadow: inset 0 0 0 1px var(--time);
+}
+
+.huts-purse {
+  margin: 6px 0 10px;
+}
+
+.huts-purse.is-short {
+  color: #ff9a84;
+}
+
+.huts-rules .rift-rule-art img {
+  max-width: 36px;
+  max-height: 44px;
+  image-rendering: pixelated;
 }
 
 /* The Łowisko (#366, 2249 B): its picture beside how the hunt goes, then the

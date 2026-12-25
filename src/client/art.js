@@ -1850,6 +1850,8 @@ export const monsterFile = (id) => (available.monsters.has(id) ? `/art/monsters/
 // The file of a drawing of the Teren Bractw's open huts, for their canvas
 // (huts-draw.js), or null while it is not there.
 export const hutsArt = (id) => (available['brotherhoods-huts'].has(id) ? `/art/brotherhoods-huts/${id}.png` : null);
+// The same on the page, its pixels even at whatever size it stands (sharp.js).
+export const hutsSprite = (id, size = null, className = '') => (hutsArt(id) ? sharp(h('img', { src: hutsArt(id), alt: '', ...(size && { width: size, height: size }), class: `sprite ${className}`.trim(), draggable: 'false' })) : null);
 // [/Bractwa]
 // A torch of the Osada's board, burning or, by day, put out.
 export const settlementTorchArt = (lit = true) => {

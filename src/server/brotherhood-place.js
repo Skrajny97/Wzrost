@@ -70,6 +70,7 @@ import {
   offersOf,
   onWagon,
   personOf,
+  pileOf,
   placeAt,
   professionState,
   prospectOf,
@@ -81,6 +82,7 @@ import {
   roadsGathered,
   roadsMost,
   roadsOpen,
+  roomHolds,
   roomIsShut,
   roomMakes,
   roomOf,
@@ -419,6 +421,15 @@ function aDayOf(row, place, roomId, pace) {
   };
 }
 
+// When a room that works for the player will be full, with its people as they
+// are now; null where it is already, or works for somebody else.
+function fullAt(place, roomId, pace) {
+  const record = place.rooms[roomId];
+  const left = roomHolds(place, roomId, content()) - pileOf(record);
+  const made = minutesAnHour(place, roomId, pace, content());
+  return record.aim === 'you' && record.make && made > 0 && left > 1e-9 ? place.at + Math.ceil(left / made) * HOUR : null;
+}
+
 // What the glade goes without for a day while somebody is on the road: what
 // their room would give with them and does not without them.
 function missedOf(row, place, id, pace) {
@@ -458,6 +469,8 @@ function roadsView(row, place) {
     free: Math.max(0, most - place.roads.length),
     going: place.roads.filter((road) => !road.back).map((road) => ({ name: words[road.way].name, who: road.who, until: road.until })),
     ready: back.map((road) => (road.goods[0] ? goodView(road.goods[0]) : { kind: 'store', key: Object.keys(road.stores)[0], count: 1 }))[0] ?? null,
+    // Who is back with it.
+    back: back.map((road) => ({ name: words[road.way].name, who: road.who.map((id) => ({ id, name: personOf(id, game).name, she: Boolean(personOf(id, game).she) })) })),
     ways: roadsOpen(place, game).map((way) => ({
       id: way.id,
       name: words[way.id].name,
@@ -522,6 +535,7 @@ export function placeView(player, place, now) {
         carers: record.care ? [] : carersFor(place, room.id, game),
         house: room.house,
         makes: record.make && goodView({ kind: room.kind, key: record.make }),
+        fullAt: fullAt(place, room.id, pace),
         aDay: { house: aDay.house, wagon: aDay.wagon },
         dear: dearer(place, room.kind, game) > 1,
         // What it makes now stays among them when the week's offers change.
@@ -610,6 +624,9 @@ export function placeView(player, place, now) {
     },
     sites: place.sites.map((site) => ({ ...site, hut: roomOf(site.room, game).hut, at: roomOf(site.room, game).at, name: roomOf(site.room, game).name, of: roomOf(site.room, game).of })),
     builds: buildsOf(row, place),
+    // How many works were finished, and how many open the cellars.
+    works: place.works,
+    cellarAfter: rules().cellarAfter,
     builders: buildersFor(place, game),
     supper: roomPower(place, 'supper', game) ? { ready: place.weekly.supper !== week, food: Object.keys(place.people).length * weekly.supperFood } : null,
     brew: roomPower(place, 'brew', game) ? { ready: place.weekly.brew !== week } : null,

@@ -6,6 +6,10 @@
 // few whole pixels each, then down smoothly by the browser itself, so every
 // pixel has one size.
 //
+// A phone shows the whole glade so small that a pixel of the drawings is only
+// two of the screen's, or one: then the canvas has exactly those, and nothing
+// is brought down.
+//
 // The still picture is painted once for a plan and kept; a frame lays the
 // light, the people and the goods over the part on the screen. A person is
 // one drawing: they breathe, bend over their work, turn round and go a few
@@ -281,7 +285,7 @@ const TABLE = 92;
 const BEHIND = [0, -20, 20, -40, 40];
 const FARTHER = [-10, 10, -30, 30, -50, 50];
 const ENDS = [-60, 60, -76, 76, -92, 92];
-const tableOf = (plan) => ({ x: plan.oak.x + 80, y: plan.oak.y + (plan.wide ? 132 : 150) });
+const tableOf = (plan) => ({ x: plan.oak.x + 80, y: plan.table });
 
 // What a person does at `time` (seconds): stands and works at their own
 // spot, now and then goes a few steps and comes back. `seed` keeps two of
@@ -319,8 +323,8 @@ function living({ spot, floor, trade, seed, way, still, scared, sleeps }, time) 
 }
 
 // The Strażnica's roof is narrower than the others', and so are the rooms
-// under it: by so much on each side.
-const sideOf = (room) => (room.hut === 'hunters' && room.floor >= 0 ? 8 : 0);
+// under it: by so much on each side (huts-plan.js).
+const sideOf = (room) => room.side;
 
 export class HutsPicture {
   // `canvas` shows `high` rows of the plan at `cam`; `goodSrc(good)` is the
@@ -329,6 +333,7 @@ export class HutsPicture {
     this.canvas = canvas;
     this.goodSrc = goodSrc;
     this.cam = 0;
+    this.left = 0;
     this.taken = [];
     this.built = [];
     this.key = null;
@@ -341,7 +346,7 @@ export class HutsPicture {
   // With `winter` the ground and the roofs lie under snow (3383).
   async show(plan, place, hour, winter = false) {
     const tone = HOURS[hour] ?? HOURS.dusk;
-    const key = JSON.stringify([plan.wide, plan.height, hour, winter, plan.rooms.map((room) => [room.id, room.view.level, room.y])]);
+    const key = JSON.stringify([plan.kind, plan.width, plan.height, hour, winter, plan.rooms.map((room) => [room.id, room.view.level, room.y])]);
     const rooms = plan.rooms.map((room) => `room-${room.id}-${room.view.level}`);
     const goods = plan.rooms.filter((room) => room.view.ready).map((room) => this.goodSrc(room.view.ready));
     const wide = plan.wide ? ['ground-wide-top', 'ground-wide-plain', 'oak-roots'] : ['ground-top', 'ground-plain', 'ground-ring', 'ground-end'];
@@ -377,10 +382,12 @@ export class HutsPicture {
       context.drawImage(this.oak, plan.oak.x, plan.oak.y);
     }
     for (const hut of plan.huts) {
-      context.fillStyle = 'rgba(5,8,4,.42)';
-      context.beginPath();
-      context.ellipse(hut.x + ROOM.width / 2, hut.base + 1, ROOM.width / 2 + 5, 6, 0, 0, 7);
-      context.fill();
+      if (plan.kind !== 'row') {
+        context.fillStyle = 'rgba(5,8,4,.42)';
+        context.beginPath();
+        context.ellipse(hut.x + ROOM.width / 2, hut.base + 1, ROOM.width / 2 + 5, 6, 0, 0, 7);
+        context.fill();
+      }
       for (const room of hut.rooms) {
         const side = sideOf(room);
         const wide = ROOM.width - side * 2;
@@ -402,11 +409,14 @@ export class HutsPicture {
   }
 
   // Who stands under a point of the plan, or null: their spot now, a little
-  // wider than the drawing, for a finger.
-  under(x, y, time) {
+  // wider than the drawing, for a finger (`reach`). With `asking` only those
+  // with something over their heads, and that with them: from afar the others
+  // are too small to be meant.
+  under(x, y, time, { reach = 17, asking = false } = {}) {
     const near = this.people
+      .filter((one) => !asking || one.guest || this.bubbleOf(this.place.people.find((person) => person.id === one.id) ?? {}) !== null)
       .map((one) => ({ id: one.id, ...living(one, time) }))
-      .filter((one) => Math.abs(one.x - x) <= 17 && y <= one.y + 6 && y >= one.y - 46)
+      .filter((one) => Math.abs(one.x - x) <= reach && y <= one.y + 6 && y >= one.y - (asking ? 68 : 46))
       .sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
     if (near[0]) return near[0].id;
     // What has gone wrong on the glade.
@@ -441,15 +451,15 @@ export class HutsPicture {
       list.push({ id: site.by, trade: 'forging', spot: Math.round(at.x + at.wide * 0.68), floor: at.y + at.tall + 1, inside: false, builds: true, seed: 11 });
     }
     // Those at something on the glade, beside the oak or the mare.
-    place.people.filter((person) => person.busy && person.busyAt === 'glade').forEach((person, index) => list.push({ id: person.id, trade: 'digging', spot: plan.waits[0] + 22 - index * 24, floor: plan.oak.y + 150, inside: false, mends: true, seed: 17 + index }));
+    place.people.filter((person) => person.busy && person.busyAt === 'glade').forEach((person, index) => list.push({ id: person.id, trade: 'digging', spot: plan.waits[0] + 22 - index * 24, floor: plan.stand + 4, inside: false, mends: true, seed: 17 + index }));
     const waiting = place.guests.map((guest) => ({ id: guest.id, isNew: true, guest: true }));
     const outside = [...waiting, ...place.people.filter((person) => !person.room && !person.busy && !person.asleep && !person.sick && !person.builds)];
     outside.forEach((person, index) => {
       const spot = plan.waits[index % 2] + (index % 2 === 0 ? -1 : 1) * 24 * Math.floor(index / 2);
-      const floor = plan.oak.y + 146;
+      const floor = plan.stand;
       const before = this.people?.find((one) => one.id === person.id);
       // Seen for the first time, they come out of the wood along the path.
-      const way = before ? before.way : come.has(person.id) || !person.isNew ? undefined : { from: null, points: [[plan.middle, 6 - index * 40], [plan.middle, plan.oak.y - 6], [spot, plan.oak.y + 70], [spot, floor]] };
+      const way = before ? before.way : come.has(person.id) || !person.isNew ? undefined : { from: null, points: [[plan.middle, 6 - index * 40], ...(plan.kind === 'row' ? [] : [[plan.middle, plan.oak.y - 6]]), [spot, floor - (plan.kind === 'row' ? 26 : 76)], [spot, floor]] };
       come.add(person.id);
       list.push({ id: person.id, spot, floor, inside: false, waits: !person.guest, guest: Boolean(person.guest), still: Boolean(person.guest), seed: index + 3, way });
     });
@@ -473,7 +483,10 @@ export class HutsPicture {
     this.taken.push({ roomId, src, time });
   }
 
-  frame(time, high) {
+  // `high` rows of the plan at `cam`, and `wide` columns of them at `left`;
+  // `px`: so many of the screen's pixels for one of the drawings', where that
+  // is a whole number.
+  frame(time, high, { wide = this.plan?.width, px = null } = {}) {
     const { plan } = this;
     if (!plan || !this.still) return;
     const { width } = plan;
@@ -483,17 +496,17 @@ export class HutsPicture {
       this.width = width;
     }
     this.compose(this.pen, Math.round(this.cam), high, time);
-    // As many whole pixels each as the screen has, or one more, three at
+    // Else as many whole pixels each as the screen has, or one more, three at
     // most: the browser brings the canvas down to its place.
     const { canvas } = this;
-    const times = Math.min(3, Math.max(1, Math.ceil((canvas.clientWidth * devicePixelRatio) / width - 0.02)));
-    if (canvas.width !== width * times || canvas.height !== high * times) {
-      canvas.width = width * times;
+    const times = px ?? Math.min(3, Math.max(1, Math.ceil((canvas.clientWidth * devicePixelRatio) / wide - 0.02)));
+    if (canvas.width !== wide * times || canvas.height !== high * times) {
+      canvas.width = wide * times;
       canvas.height = high * times;
       this.out = canvas.getContext('2d', { alpha: false });
       this.out.imageSmoothingEnabled = false;
     }
-    this.out.drawImage(this.small, 0, 0, width * times, high * times);
+    this.out.drawImage(this.small, Math.round(this.left), 0, wide, high, 0, 0, wide * times, high * times);
   }
 
   // A part of the picture as it is now (`box`, in the plan's pixels) on a
