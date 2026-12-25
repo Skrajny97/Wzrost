@@ -2829,7 +2829,7 @@
     },
     "0.8.79": {
       "title": "Version 0.8.79",
-      "body": "- Less waiting: another player's card, the start of an exploration, its report, the siege and the Account Chest open faster."
+      "body": "- Professions: herbs, gems, fish, crops, potions and dishes now also count what lies in your Account Chest.\n- Crafting: when you make an item, you can see how much of each ingredient you have.\n- Less waiting: another player's card, the start of an exploration, its report, the siege and the Account Chest open faster."
     }
   }
 }

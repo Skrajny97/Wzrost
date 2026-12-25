@@ -97,11 +97,25 @@ const withPieces = (entry, kind) => {
   const chest = inChest(kind, entry.id);
   return chest > 0 ? { ...entry, have: entry.have + chest, chest } : entry;
 };
-// A recipe of the Pracownia or of the Kuchnia, with the most of it at once
-// counted again: by its goods and by the longest work (`cap`).
-function recipeAtHand(recipe, cap) {
+// Goods a work brings, each with how many of it there are already (`count`):
+// the chest's pieces added too (a player, 25.12.2026: „nie wiadomo co zbierać
+// a co jest jeszcze”), beside it (`chest`).
+const withKept = (one, kind) => {
+  const chest = one.hidden ? 0 : inChest(kind, one.id);
+  return chest > 0 ? { ...one, count: (one.count ?? 0) + chest, chest } : one;
+};
+const keptAtHand = (list, kind) => list.map((one) => withKept(one, kind));
+// A scroll of the Warsztat, with those in the chest (`owned`, `chest`).
+const scrollAtHand = (scroll) => {
+  const chest = scroll ? inChest('scroll', scroll.id) : 0;
+  return chest > 0 ? { ...scroll, owned: scroll.owned + chest, chest } : scroll;
+};
+// A recipe of the Pracownia or of the Kuchnia, what it makes being of the
+// kind `made`, with the most of it at once counted again: by its goods and
+// by the longest work (`cap`).
+function recipeAtHand(recipe, cap, made) {
   if (recipe.hidden) return recipe;
-  const next = { ...recipe };
+  const next = { ...withKept(recipe, made) };
   if (recipe.herbs) next.herbs = recipe.herbs.map((herb) => withPieces(herb, 'herb'));
   if (recipe.ingredients) next.ingredients = recipe.ingredients.map((one) => withPieces(one, kindOfGroup(one.group)));
   const all = [...(next.herbs ?? []), ...(next.ingredients ?? [])];
@@ -117,20 +131,27 @@ function mineralsAtHand(view) {
 }
 
 // The character with the chest's goods among its own, for the pages where
-// it uses them up: the camp's resources, the parts, the recipes'
-// ingredients and the gems and ores. Itself while the chest is shut.
+// it uses them up or brings more of them: the camp's resources, the parts,
+// the recipes with their ingredients and what they make, the gems and ores,
+// the herbs, the fish, the crops and the scrolls. Itself while the chest is
+// shut.
 export function atHand(character) {
   if (!chestOpen()) return character;
   const { crafting, professions } = character;
   const next = { ...character, resources: Object.fromEntries((state.content.resources ?? []).map(({ id }) => [id, (character.resources?.[id] ?? 0) + inChest('resource', id)])) };
   if (crafting?.parts) next.crafting = { ...crafting, parts: crafting.parts.map((part) => ({ ...part, count: part.count + inChest('part', part.id), chest: inChest('part', part.id) })) };
   if (professions) {
-    const { brewing, cooking, jewelcrafting } = professions;
+    const { gathering, brewing, mining, fishing, farming, cooking, jewelcrafting, workshop } = professions;
     next.professions = {
       ...professions,
-      ...(brewing && { brewing: { ...brewing, recipes: brewing.recipes.map((recipe) => recipeAtHand(recipe, brewing.cap)) } }),
-      ...(cooking && { cooking: { ...cooking, dishes: cooking.dishes.map((dish) => recipeAtHand(dish, cooking.cap)) } }),
+      ...(gathering && { gathering: { ...gathering, herbs: keptAtHand(gathering.herbs, 'herb') } }),
+      ...(mining && { mining: { ...mining, minerals: keptAtHand(mining.minerals, 'mineral') } }),
+      ...(fishing && { fishing: { ...fishing, fish: keptAtHand(fishing.fish, 'pantry') } }),
+      ...(farming && { farming: { ...farming, crops: keptAtHand(farming.crops, 'pantry') } }),
+      ...(brewing && { brewing: { ...brewing, recipes: brewing.recipes.map((recipe) => recipeAtHand(recipe, brewing.cap, 'potion')) } }),
+      ...(cooking && { cooking: { ...cooking, dishes: cooking.dishes.map((dish) => recipeAtHand(dish, cooking.cap, 'pantry')) } }),
       ...(jewelcrafting && { jewelcrafting: mineralsAtHand(jewelcrafting) }),
+      ...(workshop && { workshop: { ...workshop, scroll: scrollAtHand(workshop.scroll), steadyScroll: scrollAtHand(workshop.steadyScroll) } }),
     };
   }
   return next;
