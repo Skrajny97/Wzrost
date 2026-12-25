@@ -1,0 +1,14 @@
+{
+  "id": "epic6-moth-woman-head-a",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art head of a beautiful young woman in three-quarter view, an open, well lit, graceful face, no mask, two clearly visible eyes of the same size and height with white, violet irises and a dark pupil and a tiny highlight, both looking the same way toward the viewer, long dark lashes, thin dark eyebrows, a small straight nose with a soft shadow, soft closed rose lips, long black hair with deep violet shine parted at the side, framing the face and streaming to the right, on her head a slender golden diadem with two feathery pale cream moth antennae rising from it, a pale cream fur collar under the chin, fair skin with soft shading, lit from the left, a clean dark outline around the head, the same pixel size, outline and shading as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-moth-woman-a.png",
+  "mask": "art/inputs/skins/epic-moth-woman-a-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0801689289410909
+  },
+  "images": 1
+}
