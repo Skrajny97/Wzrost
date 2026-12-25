@@ -1,0 +1,14 @@
+{
+  "id": "epic6-window-a",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the huge cloak of the hero, which is one tall pointed gothic stained glass window standing behind him from the ground to above his head: its pointed arch closes in one point over his head, its two sides fall straight down on both sides of him to the ground, a thick black iron frame runs round the whole window; inside the frame only a few very large smooth panes of translucent glass, warm golden amber behind the head and shoulders, deep cobalt blue on both sides, violet and emerald green at the bottom, every pane one pure colour, bright and glowing in its middle, deep at its edges, with strong light shining through from behind; thick black lead lines between the panes in long simple curves; no small panes, no patterns, no pictures, no cross, no wheel, no rose, no letters; the same pixel size, dark outline, rich shading and light as the hero in front of it",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-glass-a.png",
+  "mask": "art/inputs/skins/epic-glass-a-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08033437916967603
+  },
+  "images": 1
+}
