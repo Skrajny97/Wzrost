@@ -3843,7 +3843,7 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
    FROM characters;
    ```
 
-   Same zera znaczą, że nic nie trzeba robić. Gdyby nie: `masters` nic już nie czyta, `meetings` to zdarzenia, które Księga i serca mistrzów policzą, jak powinny, a nagrody za dawne stopnie zostają u graczy.
+   **Sprawdzone 25.12.2026** (`tools/brotherhood-traces.mjs`, workflow „Ślady dawnych Bractw”): same zera, więc nic nie trzeba robić. Gdyby nie: `masters` nic już nie czyta, `meetings` to zdarzenia, które Księga i serca mistrzów policzą, jak powinny, a nagrody za dawne stopnie zostają u graczy.
 3. **Gracze z reputacją** niczego nie tracą. Stopień w Bractwie daje na start serca jego mistrza (Znajomy 1, Stały klient 3, Zaufany 4, Przyjaciel 5), a od Stałego klienta także pierwszy żołądź na konarze tego Bractwa. Miejsce postaci powstaje przy jej pierwszym wejściu na polanę.
 4. **„Co nowego?”** jako większa zmiana. Szkic niżej idzie do `drafts` w `data/news.json` pod numerem tej wersji, z `"big": { "name": "Teren Bractw", "art": "art/squares/world-brotherhoods" }`, a jego angielski do `data/en/news.json`. Obrazek trzeba dopisać do `arts` w `data/news.json` (plik już jest). Autor może szkic poprawić w Panelu przed publikacją.
 5. **Testy** są gotowe na włączoną flagę, więc oprócz niej i „Co nowego?” nic w kodzie się nie zmienia. Próba z 24.12.2026 (flaga w obu miejscach `wrangler.jsonc`, szkic i obrazek w `news.json`) wykryła, że `test/ios-client.test.js` zatrzymałby wdrożenie, bo zakładał wyłączony moduł. Teraz sam sprawdza, jak ustawiona jest gra, a testy reszty gry mają moduł wyłączony niezależnie od `wrangler.jsonc` (`test/helpers/server.js`). Po słowie autora: pełny zestaw na GitHubie, a przy działającym `npm run dev -- --var BROTHERHOODS:on` także `node tools/first-steps.cjs <adres>` i `node tools/layout-check.cjs <adres> --only bractwa,swiat,faq` (też z `--simple` i `--lang en`; polanę w pełnym rozkwicie zakłada `tools/glade-scene.mjs`), i jedno przejście polany palcem na wersji testowej.
@@ -3851,24 +3851,26 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 7. **Wyłączenie z powrotem** to ta sama flaga. Miejsca postaci zostają w tabeli i wracają po ponownym włączeniu, a godziny z przerwy policzą się najwyżej za ostatnie 21 dni (`work.countDays`).
 
 > **Teren Bractw**
-> - Za Rozstajami stoją cztery chaty, a w nich mieszkają i pracują ludzie Bractw. Wejdziesz tam od 20. poziomu, z zakładki Świat.
+> - Łowcy, Zielarze, Kowale i Kupcy, których znasz z Osady, mieszkają teraz na polanie za Rozstajami. Wejdziesz tam od 20. poziomu, z zakładki Świat.
+> - Twoja akceptacja u nich zostaje taka sama. Im wyższy masz stopień w Bractwie, tym bardziej jego mistrz lubi Cię od pierwszego dnia.
 > - Ty decydujesz, kto gdzie pracuje i dla kogo: dla domu, dla Ciebie albo na wóz Kupców.
 > - Każdy ma swoje prośby, kłopoty i ulubione podarunki. Im bardziej ludzie Cię lubią, tym szybciej rośnie dąb.
 > - Za żołędzie z dębu wybierasz przywileje, które działają w całej grze. Jest ich trzydzieści.
 > - Stwory zostawiają teraz trofea. Na Łowisku przez godzinę polujesz na jednego stwora, a za wygraną jego trofeum jest Twoje.
 > - Na wyprawach spotkasz ludzi Bractw w 24 nowych zdarzeniach. Mistrz będzie o nich pamiętał.
 > - Osiem razy w roku na polanie jest święto. Najbliższe zapowie dąb.
-> - Im wyższy masz dziś stopień w Bractwie, tym bardziej jego mistrz lubi Cię od pierwszego dnia.
+> - Czas na polanie możesz przewinąć Punktami Czasu, jak wszędzie: jeden punkt to jedna minuta.
 
 > **Brotherhood Grounds**
-> - Beyond the Crossroads stand four huts where the people of the Brotherhoods live and work. You can go there from level 20, from the World tab.
+> - The Hunters, Herbalists, Smiths and Merchants you know from the Settlement now live on the glade beyond the Crossroads. You can go there from level 20, from the World tab.
+> - Your standing with each of them stays the same. The higher it is, the more their master likes you from the first day.
 > - You decide who works where and for whom: for the house, for you or for the Merchants' wagon.
 > - Everybody has their own requests, troubles and favourite gifts. The more they like you, the faster the oak grows.
 > - For the oak's acorns you choose privileges that work in the whole game. There are thirty of them.
 > - Creatures now leave trophies. On the Hunting Ground you hunt one creature for an hour, and if you win, its trophy is yours.
 > - On your explorations you will meet the people of the Brotherhoods in 24 new events. Their master will remember it.
 > - Eight times a year there is a feast on the glade. The oak tells you of the next one.
-> - The higher your standing with a Brotherhood today, the more its master likes you from the first day.
+> - You can skip time on the glade with Time Points, as everywhere: one point is one minute.
 
 ## Bractwa: Teren Bractw po przejściu autora (25.12.2026, za flagą BROTHERHOODS)
 
@@ -3897,7 +3899,8 @@ Autor przeszedł polanę na wersji testowej, na telefonie szerokości 384 px: �
     - **„Twoje Bractwa przeniosły się tutaj”** (`src/client/huts-arrival.js`): jedno okno po pierwszej karcie narratora, a gdy narrator milczy, od razu. Przy każdym Bractwie stoi stopień i to, co dał na początek: serca mistrza i żołądź. O tym, że okno zostało zamknięte, pamięta miejsce (`arrived`), więc pokazuje się raz, także na polanach założonych wcześniej.
     - **„Testuj samouczki”** na wersji testowej ma wiersz „Teren Bractw”, który powtarza kwestie razem z tym oknem.
 11. **Język.** Każde okno zaczyna od tego, co się dzieje, i mówi pełnymi zdaniami. Koniec dnia i powroty podaje godziną („jutro o 8:00”), a nie „za 9 h”. Zniknęły skróty w rodzaju „+168 / −7 na drogę / Kuźnia”: jest „około 168 drewna” i „3 narzędzi, bo Kuźnia zostanie bez Gniewka”. Słowa mieszkańców, opowieści mistrzów, kłopoty i święta zostały takie, jak je autor przyjął.
-12. **Testy:** `test/huts-screen.test.js` (układ, „Co teraz”, zdania dębu i czasu), `test/narrator-glade.test.js` (pierwsza wizyta, migracja), `test/brotherhood-skip.test.js`, wóz i okno pierwszej wizyty w `test/brotherhood-place-api.test.js`. `tools/layout-check.cjs --only bractwa` otwiera wszystkie okna polany.
+12. **Procenty zamiast ułamków.** „O 40% więcej” i „o 20% wolniej” zamiast „o dwie piąte” i „o jedną piątą”. Drogi mają w danych pole `toward` („jest w drodze nad jezioro”).
+13. **Testy:** `test/huts-screen.test.js` (układ, „Co teraz”, zdania dębu i czasu), `test/narrator-glade.test.js` (pierwsza wizyta, migracja), `test/brotherhood-skip.test.js`, wóz i okno pierwszej wizyty w `test/brotherhood-place-api.test.js`. `tools/layout-check.cjs --only bractwa` otwiera wszystkie okna polany.
 
 ## Towarzysze w strojach form: kod na gałęzi roboczej, męskie formy trzeciego, czwartego i piątego etapu na ocenie (#371, 2421–2465, 19.12.2026)
 
