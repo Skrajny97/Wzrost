@@ -131,9 +131,12 @@
     "INVASIONS": "on",
     // "on": the Teren Bractw (brotherhood-place.js; #366): the glade with its
     // four huts, the oak, the wagon and the Łowisko, the trophies and the
-    // Brotherhoods' events on the explorations. In the game from version
-    // 0.8.80 (the author, 25.12.2026: „wdrażaj 0.8.80 i Teren Bractw”).
-    "BROTHERHOODS": "on",
+    // Brotherhoods' events on the explorations. It was in the game for about
+    // an hour, in version 0.8.80 (25.12.2026), and the players found it too
+    // tangled; the author: „cofamy teren bractw, źle przyjęte bardzo, trzeba
+    // do poprzedniego stanu przywrócić”. Off since 0.8.81, and not on again
+    // without the author's clear word.
+    "BROTHERHOODS": "",
     // "on": the condensed screens of the Eksploracja (src/client/
     // explore-compact.js), in the game from version 0.8.46 (the author's
     // 3096–3098). Without it the long ones of before.
@@ -355,8 +358,7 @@
         "GUILD_MAP": "on",
         // Najazdy, as in the game (3448).
         "INVASIONS": "on",
-        // The Teren Bractw, here since the morning of 25.12.2026 and in the
-        // game since that evening (version 0.8.80).
+        // The Teren Bractw, on the test version alone (25.12.2026).
         "BROTHERHOODS": "on",
         // The condensed screens of the Eksploracja, as in the game.
         "EXPLORE_COMPACT": "on",

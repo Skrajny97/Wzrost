@@ -238,6 +238,7 @@ export function settlementOf(row) {
     // With the glade: the standings of before, and whether their gifts were
     // taken (fresh-start.js).
     ...(stored.before && { before: stored.before }),
+    ...(stored.gifted && { gifted: stored.gifted }),
     relations: stored.relations ?? {},
     board: stored.board ?? null,
     ...(stored.pending && { pending: stored.pending }),

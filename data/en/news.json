@@ -2840,7 +2840,7 @@
     },
     "0.8.81": {
       "title": "Version 0.8.81",
-      "body": "- Settlement: “Brotherhood Standing” now says at once that gifts for your old standings wait on the Brotherhood Grounds, and then until when your old discounts go on."
+      "body": "- After your feedback the Brotherhood Grounds leave the game, and the Settlement works as it did before.\n- Your old standings and discounts with the Brotherhoods are back, together with the points you earned today. The gifts you have taken stay with you.\n- Ten sweeps in every Portal, their bigger loot and the new chances in Invasions stay."
     }
   }
 }

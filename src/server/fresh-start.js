@@ -3,8 +3,10 @@
 // a character had with the brotherhoods is kept aside (`before` in the
 // Osada's state) and the one it stands at is counted anew. It is done to the
 // state as it is read, so nothing changes in the database until the switch is
-// on and the character does something; should the switch go off again, the
-// better of the two counts, so nobody loses anything.
+// on and the character does something. Off again (the author, 25.12.2026, an
+// hour after it had gone on in the game: „cofamy teren bractw […] trzeba do
+// poprzedniego stanu przywrócić”), the standings are those of before with
+// whatever was earned meanwhile on top (asBefore), so nobody loses anything.
 //
 // The perks of before go on for some days from the moment the glade opened
 // (`start.days` in data/brotherhood-place.json), to the end of the Polish day,
@@ -12,7 +14,7 @@
 // first request that finds the switch on (server_settings, as statsByHandSince
 // in stat-points.js) and never moves again.
 
-import { bestOf, questPeriod, startGifts } from '../engine/index.js';
+import { bestOf, questPeriod, standingOf, startGifts } from '../engine/index.js';
 import { content } from './content.js';
 import { brotherhoodsOn } from './features.js';
 
@@ -49,14 +51,28 @@ export function oldPerksUntil(now = moment) {
   return now < until ? until : null;
 }
 
+/**
+ * The Osada's state as it was before the glade: the points of before and those
+ * of the new count together. The rewards for the standings of before count as
+ * taken, as the new count forgot which were and the gifts gave them all once
+ * more; whether those were taken stays (`gifted`), for another opening. The
+ * state written back has no `before`, so nothing is ever added twice.
+ */
+function asBefore({ before, reputation = {}, rewarded = {}, ...rest }) {
+  const had = before.reputation ?? {};
+  const points = Object.fromEntries([...new Set([...Object.keys(had), ...Object.keys(reputation)])].map((id) => [id, (had[id] ?? 0) + (reputation[id] ?? 0)]));
+  const taken = Object.fromEntries(Object.entries(had).flatMap(([id, value]) => (standingOf(value, content()).index > 0 ? [[id, standingOf(value, content()).index]] : [])));
+  return { ...rest, reputation: points, rewarded: bestOf(rewarded, taken), ...(before.paid && { gifted: before.paid }) };
+}
+
 /** The Osada's state of a character (its row), with the fresh start in it. */
 export function osadaOf(row) {
   const stored = JSON.parse(row.settlement ?? '{}');
-  if (!brotherhoodsOn()) return stored.before?.reputation ? { ...stored, reputation: bestOf(stored.reputation ?? {}, stored.before.reputation) } : stored;
+  if (!brotherhoodsOn()) return stored.before ? asBefore(stored) : stored;
   if (stored.before) return stored;
   // The rewards for the standings wait anew too (`rewarded`).
-  const { reputation = {}, rewarded, ...rest } = stored;
-  return { ...rest, reputation: {}, before: { reputation } };
+  const { reputation = {}, rewarded, gifted, ...rest } = stored;
+  return { ...rest, reputation: {}, before: { reputation, ...(gifted && { paid: gifted }) } };
 }
 
 /** The points the brotherhoods' perks go by, of an Osada's state (osadaOf). */

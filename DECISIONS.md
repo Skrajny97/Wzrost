@@ -3833,7 +3833,7 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 
 ### W dniu, w którym autor powie „włącz”
 
-1. **Najpierw wersja testowa:** `"BROTHERHOODS": "on"` w `env.test.vars` w `wrangler.jsonc`, a dopiero po następnym słowie autora w `vars` gry. Każde z tych słów to osobna zgoda. **Wersja testowa: włączona 25.12.2026** (autor: „włącz Bractwa na wersji testowej”). **Gra: włączona 25.12.2026 wieczorem, w 0.8.80** (autor: „wdrażaj 0.8.80 i Teren Bractw w takim razie”).
+1. **Najpierw wersja testowa:** `"BROTHERHOODS": "on"` w `env.test.vars` w `wrangler.jsonc`, a dopiero po następnym słowie autora w `vars` gry. Każde z tych słów to osobna zgoda. **Wersja testowa: włączona 25.12.2026** (autor: „włącz Bractwa na wersji testowej”). **Gra: włączona 25.12.2026 wieczorem, w 0.8.80** (autor: „wdrażaj 0.8.80 i Teren Bractw w takim razie”). **Cofnięta tego samego wieczoru, w 0.8.81**, zob. „Teren Bractw cofnięty”.
 2. **Ślady starego modułu.** Według tych zapisów flaga nie była włączona ani w grze, ani na wersji testowej, ale danych graczy nikt nie sprawdzał. Przed włączeniem jedno zapytanie na bazie gry:
 
    ```sql
@@ -23315,3 +23315,14 @@ Autor: „sprawdź jeszcze dzisiaj i jutro jak często obrońca wygrywa żeby ni
 4. **Poziom liczy się słabiej** (`strength.levels` 0,6 zamiast 0,8), a najsłabszy Najeźdźca, który może zaatakować, ma 0,58 siły obrony (`strength.least`, przedtem 0,7 według dawnego wzoru).
 5. **Czego się spodziewać:** z dopasowania do prawdziwych walk obrona sama wygra około 49%, we dwoje 40%, we troje 53%, razem mniej więcej co drugą. Błąd tych przewidywań to około 8 punktów procentowych w każdą stronę, więc 26.12.2026 o 19:00 liczę nowe walki jeszcze raz.
 6. **Testy:** `test/invasions.test.js`.
+
+## Teren Bractw cofnięty (0.8.81, 25.12.2026)
+
+Autor, godzinę po wejściu modułu do gry (19:12 czasu polskiego), ze zrzutem komentarzy pod „Co nowego?”: „cofamy teren bractw, źle przyjęte bardzo, trzeba do poprzedniego stanu przywrócić”.
+
+1. **Co pisali gracze:** za dużo naraz i za mało intuicyjnie, budowy i wóz są zbyt pokręcone, a sama Osada spełniała tę rolę i wszyscy zdążyli się do niej przyzwyczaić. Jeden dodał, że dąb można by posadzić w Osadzie.
+2. **`BROTHERHOODS` jest w grze znów wyłączone.** Kod zostaje za flagą, a na wersji testowej moduł dalej działa. Nie wraca do gry bez jasnej komendy autora.
+3. **Stopnie u Bractw wracają** (`asBefore` w `src/server/fresh-start.js`): dawne punkty i te zdobyte przez tę godzinę razem. Nagrody za dawne stopnie liczą się jako odebrane, bo „Nowy początek” zapominał, które były, a jego podarunki dawały je wszystkie jeszcze raz. Zapis Osady po powrocie nie ma już `before`, więc nic nie dodaje się dwa razy, a `gifted` pamięta, kto podarunki wziął.
+4. **Zostaje u graczy:** podarunki z „Nowego początku”, tytuł „Stara Gwardia” i to, co zebrali na polanie. Łowy zaczęte na Łowisku kończą się zwykłym raportem. Miejsca postaci zostają w tabeli `brotherhood_places`, niewidoczne.
+5. **Zostaje też w grze** reszta 0.8.80: Portale i Najazdy.
+6. **Test:** „off again…” w `test/fresh-start.test.js`; przejście na lokalnym serwerze: ta sama postać z polaną, podarunkami i łowami, a potem z wyłączoną flagą.

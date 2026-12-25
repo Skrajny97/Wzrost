@@ -158,9 +158,33 @@ describe('the game while BROTHERHOODS is off', () => {
     const kept = JSON.parse((await base.prepare('SELECT settlement FROM characters').first()).settlement);
     assert.deepEqual([kept.reputation, kept.rewarded, 'before' in kept], [OLD.reputation, OLD.rewarded, false]);
     assert.equal(await base.prepare("SELECT value FROM server_settings WHERE key = 'glade_opened_at'").first(), null);
-    // Were the switch to go off again, nobody would lose what they had.
-    await base.prepare('UPDATE characters SET settlement = ?').bind(JSON.stringify({ reputation: { hunters: 40, smiths: 900 }, before: { reputation: OLD.reputation, paid: 1 } })).run();
-    const back = (await call('GET', '/api/settlement')).data.settlement.brotherhoods;
-    assert.deepEqual(back.map((one) => [one.id, one.points]).filter(([, points]) => points > 0).sort(), [['hunters', 1500], ['merchants', 60], ['smiths', 900]]);
+  });
+
+  // 25.12.2026: the glade was in the game for about an hour, and the author
+  // took it back („trzeba do poprzedniego stanu przywrócić”).
+  test('off again: the standings of before with the points earned since on top, their rewards not waiting a second time, and nothing added twice', async () => {
+    const { cookie } = await signUp('powrotna');
+    const call = (method, path, body) => ask(method, path, { now: NOON, cookie, ...(body && { body }) });
+    await call('POST', '/api/character', { name: 'Radosta', classId: 'warrior', appearance: 'female' });
+    const base = await db();
+    const mine = "(SELECT id FROM characters WHERE name = 'Radosta')";
+    const stored = { reputation: { hunters: 40, herbalists: 30 }, relations: {}, before: { reputation: OLD.reputation, paid: 7 } };
+    await base.prepare(`UPDATE characters SET level = 120, class_level = 99, tutorial = NULL, settlement = ? WHERE id = ${mine}`).bind(JSON.stringify(stored)).run();
+    const osada = async () => (await call('GET', '/api/settlement')).data.settlement;
+    const kept = async () => JSON.parse((await base.prepare(`SELECT settlement FROM characters WHERE id = ${mine}`).first()).settlement);
+    const expected = { ...OLD.reputation, hunters: OLD.reputation.hunters + 40, herbalists: 30 };
+    const points = async () => Object.fromEntries((await osada()).brotherhoods.map((one) => [one.id, one.points]).filter(([, count]) => count > 0));
+    assert.deepEqual(await points(), expected);
+    // Nothing waits for the standings of before: the gifts gave all of it.
+    assert.equal((await osada()).brotherhoods.every((one) => !one.reward), true);
+    for (const id of Object.keys(OLD.reputation)) assert.notEqual((await call('POST', '/api/settlement/brotherhoods/reward', { brotherhood: id })).status, 200, id);
+    // A mere look saves the Osada (its board): the sum, once, and that the
+    // gifts were taken.
+    const after = await kept();
+    assert.deepEqual([after.reputation, 'before' in after, after.gifted], [expected, false, 7]);
+    assert.deepEqual(await points(), expected);
+    // A place reached with the points on top still has its reward.
+    await base.prepare(`UPDATE characters SET settlement = json_set(settlement, '$.reputation.herbalists', ?) WHERE id = ${mine}`).bind(POINTS[1]).run();
+    assert.equal((await call('POST', '/api/settlement/brotherhoods/reward', { brotherhood: 'herbalists' })).status, 200);
   });
 });
