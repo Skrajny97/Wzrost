@@ -104,9 +104,7 @@ export const invasionPower = ({ character, equipped }, content) => Math.max(1, g
  * @returns {number}
  */
 export function sidePower(powers) {
-  const sum = powers.reduce((total, one) => total + one, 0);
-  const squares = powers.reduce((total, one) => total + one * one, 0);
-  return Math.sqrt((sum * sum + squares) / 2);
+  return powers.reduce((total, one) => total + one, 0);
 }
 
 // The explorer's side at the end of its exploration (`hunt`, as it was
