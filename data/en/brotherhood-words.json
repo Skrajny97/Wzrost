@@ -15,7 +15,7 @@
     },
     "wagon": {
       "title": "The wagon",
-      "text": "On Monday morning it takes goods to the market. It comes back with gold, with wood and stone, or with a gem."
+      "text": "On Monday morning it takes goods to the market. It comes back with what you choose: gold, parts, materials, a gem, and every four weeks an item."
     },
     "oak": {
       "title": "The oak and its acorns",
@@ -25,6 +25,22 @@
       "title": "Brotherhood standings",
       "text": "These are the standings you know from the Settlement. You earn them with orders from the Board, and every new one brings a reward."
     }
+  },
+  "cargo": {
+    "straps": "{count} Strap|{count} Straps|{count} Straps",
+    "fittings": "{count} Fitting|{count} Fittings|{count} Fittings",
+    "shards": "{count} Crystal Splinter|{count} Crystal Splinters|{count} Crystal Splinters",
+    "amber": "{count} piece of Amber|{count} pieces of Amber|{count} pieces of Amber",
+    "bloodstone": "{count} Bloodstone|{count} Bloodstones|{count} Bloodstones",
+    "material:rare": "{count} rare material|{count} rare materials|{count} rare materials",
+    "material:unique": "{count} unique material|{count} unique materials|{count} unique materials",
+    "item:unique": "Unique item",
+    "material:epic": "{count} epic material|{count} epic materials|{count} epic materials",
+    "item:epic": "Epic item",
+    "material:legendary": "{count} legendary material|{count} legendary materials|{count} legendary materials",
+    "item:legendary": "Legendary item",
+    "material:mythic": "{count} mythic material|{count} mythic materials|{count} mythic materials",
+    "item:mythic": "Mythic item"
   },
   "people": {
     "gniewko": {

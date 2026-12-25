@@ -19,7 +19,7 @@
 // returns a new place.
 
 import { createRng } from './rng.js';
-import { HOUR, atHand, backToWork, bedFor, fitOf, houseNeeds, inBed, isTired, knownKeys, personOf, placeRules, powerOf, restAfter, roomOf, stocked, storeHolds, tradesOf, wayPower, workersOf } from './brotherhood-work.js';
+import { HOUR, atHand, backToWork, bedFor, fitOf, houseNeeds, inBed, isTired, knownKeys, personOf, placeRules, powerOf, restAfter, roomOf, stocked, storeHolds, tradesOf, wagonHolds, wayPower, workersOf } from './brotherhood-work.js';
 
 /** @typedef {import('./brotherhood-work.js').Content} Content */
 /** @typedef {import('./brotherhood-work.js').Place} Place */
@@ -388,7 +388,7 @@ export function isAsAsked(place, need, { person }, content) {
     const { store, days, share, count } = need.stock;
     return place.stores[/** @type {HouseStore} */ (store)] >= (days ? days * houseNeeds(place, content)[/** @type {HouseStore} */ (store)] : share ? share * storeHolds(place, store, content) : count);
   }
-  if (need.load) return place.wagon.load >= need.load * rules(content).wagon.holds * Math.max(1, powerOf(place, 'wagonHolds', content));
+  if (need.load) return place.wagon.load >= need.load * wagonHolds(place, content);
   if (need.leaves) return Boolean(place.wagon.until);
   if (need.level) return (place.rooms[need.level.room]?.level ?? 0) >= need.level.level;
   return null;

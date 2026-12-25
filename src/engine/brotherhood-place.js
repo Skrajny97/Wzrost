@@ -19,6 +19,7 @@
 // it is kept and returns a new one.
 
 import { createRng } from './rng.js';
+import { cargoesFor } from './brotherhood-wagon.js';
 import { likedMore, lifeHour, lifeOnNewDay, lineOf, sceneIsTrue, withGuests } from './brotherhood-life.js';
 import { roadsEnd } from './brotherhood-roads.js';
 import { HOUR, MINUTE, aheadOf, areFriends, atHand, backToWork, bunksFree, countedTo, dearAfter, fitOf, haveQuarrelled, hourOf, inBed, isHeldBack, isTired, leastMissed, makes, minutesBack, offersOf, personOf, placeRules, powerOf, roomOf, wagonWeek, workDays, workStores, workersOf } from './brotherhood-work.js';
@@ -146,7 +147,7 @@ export function oakOf(place, content) {
 export function startPlace({ now, day, levels, seed, standings = {} }, content) {
   const { huts, people, oak, house } = rules(content);
   /** @type {Place} */
-  const place = { at: hourOf(now), rooms: {}, people: {}, stores: { food: house.food.first, tools: house.tools.first, medicine: house.medicine.first }, lack: {}, wagon: { load: 0, back: 'timber', until: null, comes: null, driver: null, dear: null, next: null, week: 0 }, ways: {}, taught: [], roads: [], roadsGone: 0, heard: [], foundIn: null, sites: [], weekly: {}, works: 0, boughs: {}, feasts: {}, trouble: null, troubled: [], unwell: null, asks: [], wish: null, opened: [], slowTill: 0, guests: [], later: {}, looked: hourOf(now), day: { id: day, talks: [], gifts: 0, scenes: 0 } };
+  const place = { at: hourOf(now), rooms: {}, people: {}, stores: { food: house.food.first, tools: house.tools.first, medicine: house.medicine.first }, lack: {}, standings, wagon: { load: 0, back: cargoesFor(levels, content).includes('timber') ? 'timber' : 'gold', until: null, comes: null, driver: null, dear: null, next: null, week: 0 }, ways: {}, taught: [], roads: [], roadsGone: 0, heard: [], foundIn: null, sites: [], weekly: {}, works: 0, boughs: {}, feasts: {}, trouble: null, troubled: [], unwell: null, asks: [], wish: null, opened: [], slowTill: 0, guests: [], later: {}, looked: hourOf(now), day: { id: day, talks: [], gifts: 0, scenes: 0 } };
   for (const hut of huts) {
     const [make = null] = offersOf(hut.first, { roomLevel: 1, levels, week: 0, seed }, content);
     place.rooms[hut.first] = { level: 1, aim: hut.aim, make, told: true, piles: {}, gathered: now, round: 0 };
@@ -391,12 +392,12 @@ const worksEnd = (content) => (place) => {
  * the works finished and what people asked for looked at, and on a new day
  * what it brings (brotherhood-life.js).
  * @param {Place} place
- * @param {{ now: number, day: string, levels: Levels, seed: string }} options
+ * @param {{ now: number, day: string, levels: Levels, seed: string, standings?: Record<string, number> }} options
  * @param {Content} content
  * @returns {Place}
  */
-export function placeAt(place, { now, day, levels, seed }, content) {
-  const next = countedTo(place, now, content, anHour(content));
+export function placeAt(place, { now, day, levels, seed, standings = place.standings }, content) {
+  const next = countedTo({ ...place, ...(standings && { standings }) }, now, content, anHour(content));
   return next.day.id === day ? next : lifeOnNewDay({ ...next, day: { id: day, talks: [], gifts: 0, scenes: 0 } }, { day, levels, seed }, content);
 }
 // What an hour of the place begins with besides its work: the buildings that

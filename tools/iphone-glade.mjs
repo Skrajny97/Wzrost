@@ -381,6 +381,15 @@ async function walk({ page, browser, name, level, out, step, adds, photo, anew, 
     await opens('podarunek dany', `${SHEET} .huts-pot-good`, '.huts-person-head', { further: true });
   }
   await opens('wóz', '[data-wagon]', '.huts-switches');
+  await opens('z czym ma wrócić wóz', `${SHEET} [data-cargo-change]`, '.huts-wares', { further: true });
+  await step('Teren Bractw: towar dla wozu wybrany', async () => {
+    const other = page.locator(`${SHEET} .huts-ware:not(.is-on, .is-dim)`).first();
+    const back = await other.getAttribute('data-cargo');
+    await other.tap();
+    await page.locator(`${SHEET} .huts-golden`).tap();
+    await stands('.huts-chosen');
+    if ((await placeNow()).wagon.back !== back) throw new Error(`wóz miał wrócić z „${back}”, a wróci z „${(await placeNow()).wagon.back}”`);
+  });
   await opens('Dąb Bractw', '[data-oak]', '.huts-grand--tree');
   await opens('przywilej do wyboru', `${SHEET} .huts-medal.is-ready`, '.huts-perk .huts-golden', { further: true });
   await step('Teren Bractw: przywilej wybrany', async () => {

@@ -6,6 +6,7 @@
   "required": [
     "$comment",
     "rules",
+    "cargo",
     "people",
     "troubles",
     "roads",
@@ -32,6 +33,12 @@
           "text": { "type": "string", "minLength": 1 }
         }
       }
+    },
+    "cargo": {
+      "type": "object",
+      "description": "Ile czego przywozi wóz.",
+      "minProperties": 1,
+      "additionalProperties": { "type": "string", "minLength": 1 }
     },
     "people": {
       "type": "object",

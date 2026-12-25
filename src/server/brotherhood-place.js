@@ -10,7 +10,6 @@
 // give once.
 
 import {
-  CARGOES,
   acornsOf,
   aimRoom,
   answerTrouble,
@@ -25,6 +24,9 @@ import {
   bookPages,
   buildable,
   buildersFor,
+  canUse,
+  cargoOf,
+  cargoesFor,
   carersFor,
   chaptersOf,
   chooseInScene,
@@ -39,6 +41,7 @@ import {
   feedHouse,
   forHouse,
   gatherRoom,
+  gearKey,
   giveBrew,
   giveCare,
   giveMedicine,
@@ -105,7 +108,9 @@ import {
   troubleOf,
   tryAhead,
   wagonBrings,
-  wagonEmptied,
+  wagonGathered,
+  wagonHolds,
+  wagonItem,
   wagonSetsOff,
   wagonWeek,
   waitingIn,
@@ -118,11 +123,13 @@ import {
   waysOpen,
   workCost,
   workersOf,
+  isOnceAWeek,
   itemName,
+  itemRests,
   standingOf,
 } from '../engine/index.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
-import { bagCapacityOf, bagPlaces, characterView, keptAndLoaded, requirePlayer } from './characters.js';
+import { bagCapacityOf, bagPlaces, characterView, equippedItems, keptAndLoaded, requirePlayer } from './characters.js';
 import { content } from './content.js';
 import { brotherhoodsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
@@ -154,21 +161,53 @@ function levelsOf(row) {
   return { character: row.level, ...Object.fromEntries(content().professions.map(({ id }) => [id, professionState(professions, id).level])) };
 }
 
+// How far the character stands with each brotherhood, from 0 (settlement.js).
+function standingsOf(row) {
+  const { reputation = {} } = settlementOf(row);
+  return Object.fromEntries(rules().huts.map(({ brotherhood }) => [brotherhood, standingOf(reputation[brotherhood] ?? 0, content()).index]));
+}
+
 // What a request reads of the place in one go with its character
 // (requirePlayer in characters.js): the place as it was kept, no row before
-// the first look, and where it is asked for (`more`) what comes once a week
-// to one character of the account: a rare find and the wagon's gem.
+// the first look, and the glades of the account's other characters, as some
+// things come to one of them a week: a rare find, and on the wagon a gem, an
+// item or anything legendary (brotherhood-wagon.js).
 const KEPT = (whose) => `SELECT state, version FROM brotherhood_places WHERE character_id = ${whose.id}`;
-const ACCOUNT = (whose) => `SELECT c.id, c.name, json_extract(p.state, '$.foundIn') AS foundIn, json_extract(p.state, '$.wagon.back') AS back
+const ACCOUNT = (whose) => `SELECT c.id, c.name, c.level, c.professions, json_object('reputation', json(COALESCE(json_extract(c.settlement, '$.reputation'), '{}'))) AS settlement, p.version, json_extract(p.state, '$.foundIn') AS foundIn, json_extract(p.state, '$.wagon') AS wagon
   FROM brotherhood_places p JOIN characters c ON c.id = p.character_id WHERE c.user_id = ${whose.account}`;
 
-async function atPlace(context, more = []) {
+async function atPlace(context) {
   const db = context.env.DB;
-  const { session, player, read } = await requirePlayer(context, (id) => [KEPT, ...more].map((sql) => db.prepare(sql(OF_SESSION)).bind(id)));
+  const { session, player, read } = await requirePlayer(context, (id) => [KEPT, ACCOUNT].map((sql) => db.prepare(sql(OF_SESSION)).bind(id)));
   requireHuts(player.row);
-  const [[kept], account = []] = read.map((one) => one.results);
-  return { session, player, row: player.row, account, read: readPlace(kept, player.row, context.now) };
+  const [[kept], account] = read.map((one) => one.results);
+  return { session, player, row: player.row, others: account.filter((one) => one.id !== player.row.id).map(otherGlade), read: readPlace(kept, player.row, context.now) };
 }
+
+// Another glade of the account, as far as it matters here: whether its wagon
+// is told to bring something of once a week (`waits`), or has it on the way
+// or on the glade, and the week of the last that was taken off it (`only`).
+// It is as it was at its last look, so a wagon that has left since still
+// waits.
+function otherGlade(one) {
+  const wagon = JSON.parse(one.wagon);
+  const whose = { levels: levelsOf(one), standings: standingsOf(one) };
+  return { name: one.name, version: one.version, foundIn: one.foundIn, waits: isOnceAWeek(wagon.back, whose, content()), brings: Boolean(wagon.comes) && isOnceAWeek(wagon.comes.back, whose, content()), only: wagon.only ?? null };
+}
+// Only while the account's other glades are as they were read: none has been
+// changed or begun since.
+const othersSame = (db, row, others) =>
+  assertion(db, '(SELECT COALESCE(SUM(p.version + 1), 0) FROM brotherhood_places p JOIN characters c ON c.id = p.character_id WHERE c.user_id = ? AND c.id <> ?) = ?', [row.user_id, row.id, others.reduce((sum, one) => sum + one.version + 1, 0)]);
+
+// Whose the wagon's goods are, and whether those of once a week may come from
+// the Monday it left on, and more of them by luck.
+const wagonFor = (row, place, others) => ({
+  levels: levelsOf(row),
+  standings: place.standings,
+  seed: String(row.id),
+  once: others.every((one) => one.only === null || one.only !== place.wagon.comes?.week),
+  alone: others.every((one) => !one.waits && !one.brings && (one.only === null || one.only !== place.wagon.comes?.week)),
+});
 
 // The place as it stands now: the one kept, with the hours counted since
 // and who has come, or a new one. `version` is null for one not kept yet.
@@ -179,13 +218,13 @@ async function atPlace(context, more = []) {
 function readPlace(kept, row, now) {
   const day = dayOf(now);
   // The events of the brotherhoods met on explorations (hunts.js).
-  const { reputation = {}, meetings = [] } = settlementOf(row);
+  const { meetings = [] } = settlementOf(row);
+  const standings = standingsOf(row);
   if (kept) {
     const stored = JSON.parse(kept.state);
-    const place = likedOnTheWay(placeAt(stored, { now, day, levels: levelsOf(row), seed: String(row.id) }, content()), meetings, content());
+    const place = likedOnTheWay(placeAt(stored, { now, day, levels: levelsOf(row), seed: String(row.id), standings }, content()), meetings, content());
     return { place, version: kept.version, moved: place.day.id !== stored.day.id || place.meetings !== stored.meetings || !sameMarks(stored, marksOf(place), now) };
   }
-  const standings = Object.fromEntries(rules().huts.map(({ brotherhood }) => [brotherhood, standingOf(reputation[brotherhood] ?? 0, content()).index]));
   return { place: likedOnTheWay(startPlace({ now, day, levels: levelsOf(row), seed: String(row.id), standings }, content()), meetings, content()), version: null, moved: true };
 }
 
@@ -218,7 +257,10 @@ function goodView({ kind, key, count = null }) {
   const game = content();
   const named = { herb: game.herbsById, potion: game.potionsById, mineral: game.mineralsById, part: game.partsById, fish: game.pantryById, crop: game.pantryById, dish: game.pantryById, resource: game.resourcesById }[kind];
   const material = kind === 'material' ? materialView(key, count ?? 1, game) : null;
-  return { kind, key, name: material ? material.label : (named?.[key]?.name ?? null), ...(material && { material }), ...(count !== null && { count }) };
+  // So many of them in words, as the wagon's goods are told.
+  const said = game.brotherhoodWords.cargo[kind === 'item' ? `item:${key}` : key];
+  const rarity = material?.rarity ?? named?.[key]?.rarity ?? (kind === 'item' ? key : null);
+  return { kind, key, name: material ? material.label : (named?.[key]?.name ?? said ?? null), ...(rarity && { rarity }), ...(material && { material }), ...(said && kind !== 'item' && { said }), ...(count !== null && { count }) };
 }
 
 // The seed of a room's next goods: the same till they are gathered, whatever
@@ -408,8 +450,6 @@ const prospectsOf = (place, personId) =>
     }),
   );
 
-// How much the wagon holds: hours of an exploration's gold, as it is counted.
-const wagonHolds = (place) => rules().wagon.holds * Math.max(1, roomPower(place, 'wagonHolds', content()));
 
 // What a room with its people as they are now makes in a day, for each it
 // could work for: the house's stores, the good chosen, and on the wagon goods
@@ -422,16 +462,16 @@ function aDayOf(row, place, roomId, pace) {
   return {
     house: Object.fromEntries(Object.entries(forHouse(place, roomId, minutes, game)).map(([store, count]) => [store, Math.round(count * 10) / 10])),
     you: good,
-    wagon: Math.round(Math.min(wagonHolds(place), onWagon(place, kind, minutes, game)) * explorationGold(row.level, game)),
+    wagon: Math.round(Math.min(wagonHolds(place, content()), onWagon(place, kind, minutes, game)) * explorationGold(row.level, game)),
   };
 }
 
 // The wagon's load as the player can weigh it: what it would bring in gold
 // leaving now and on Monday, with the rooms that work for it as they are now,
-// and what more a gem takes, in gold too.
-function loadView(row, place, pace) {
+// and what it could come back with instead, by Monday's load.
+function loadView(row, place, pace, others) {
   const game = content();
-  const holds = wagonHolds(place);
+  const holds = wagonHolds(place, game);
   // On the market it all fetches a little more with a hut's way (wagonMore).
   const more = 1 + wayPower(place, 'wagonMore', game);
   const gold = (hours) => Math.round(hours * more * explorationGold(row.level, game));
@@ -439,16 +479,48 @@ function loadView(row, place, pace) {
   const aDay = loading.reduce((sum, id) => sum + onWagon(place, roomOf(id, game).kind, minutesAnHour(place, id, pace, game) * 24, game), 0);
   const load = Math.min(holds, place.wagon.load);
   const monday = Math.min(holds, load + (aDay * (wagonSetsOff(place, game) - place.at)) / DAY);
-  const bring = (back) => (monday > 0 ? wagonBrings({ back, hours: monday * more }, levelsOf(row), game).map(goodView) : []);
   return {
     load: load / holds,
     monday: monday / holds,
     gold: gold(load),
     goldMonday: gold(monday),
     full: monday >= holds - 1e-6,
-    brings: Object.fromEntries(CARGOES.map((back) => [back, bring(back)])),
-    gemLacks: monday * more < rules().wagon.gemHours ? Math.max(1, gold(rules().wagon.gemHours / more - monday)) : 0,
+    cargo: cargoesFor(levelsOf(row), game).map((back) => cargoView(row, place, back, monday * more, others)),
+    // Whether another glade of the account shares what comes once a week.
+    shared: others.length > 0,
   };
+}
+
+// A cargo to choose: what so many hours on the wagon come back as with it, a
+// piece of it for the picture (`good`), with its rarity, the gold still
+// lacking to the first piece, the chance of something better, from which
+// standing with whom it is a rarity better, for how many Mondays yet there is
+// no item, and whose wagon of the account brings its goods this week already.
+function cargoView(row, place, back, hours, others) {
+  const game = content();
+  const { luck, better, cargo } = rules().wagon;
+  const whose = { levels: levelsOf(row), standings: place.standings };
+  const { good, rarity, price, lucky, once } = cargoOf(back, whose, game);
+  const of = cargo[back]?.of;
+  const enoughOf = hours >= price - 1e-9;
+  return {
+    back,
+    goods: hours > 0 ? wagonBrings({ back, hours }, whose, game).map(goodView) : [],
+    good: good && { ...goodView({ ...good, count: 1 }), ...(back === 'item' && { base: gearShown(row) }) },
+    rarity,
+    lacks: enoughOf ? 0 : Math.max(1, Math.round((price - hours) * explorationGold(row.level, game))),
+    luck: lucky && { share: luck, rarity: lucky },
+    better: of && (place.standings?.[of] ?? 0) < better ? { of, standing: game.settlement.standings[better].name } : null,
+    weeks: back === 'item' ? cargo.item.weeks : null,
+    rests: back === 'item' ? itemRests(place) : 0,
+    taken: once ? (others.find((one) => one.waits)?.name ?? null) : null,
+  };
+}
+// The weapon of the character's class, for the picture of an item to come.
+function gearShown(row) {
+  const key = gearKey(row.class_id, row.evolution, content());
+  const own = content().bases.filter((base) => base.slot === 'weapon' && canUse(base.id, key, content(), row.class_level));
+  return own.at(-1)?.id ?? null;
 }
 
 // When a room that works for the player will be full, with its people as they
@@ -486,7 +558,7 @@ function roadsView(row, place) {
   if (most === 0) return { most: 0, opens: roomOf('hunters-store', game).name };
   const words = game.brotherhoodWords.roads;
   const more = 1 + wayPower(place, 'roadsMore', game);
-  const perHour = rules().wagon.timberPerLevelHour * row.level * more;
+  const perHour = rules().wagon.cargo.timber.perLevelHour * row.level * more;
   const free = travellersFor(place, ways[0].id, game);
   const back = roadsGathered(place, { levels: levelsOf(row), seed: String(row.id), mayFind: false, week: 0 }, game)?.roads ?? [];
   return {
@@ -528,7 +600,7 @@ function feastView(place, day) {
 // cellar apart, each with whom it works for, who works there and what is
 // ready; the people with where they are and how they would do elsewhere; the
 // house's stores; the wagon; the works under way and what can be built.
-export function placeView(player, place, now) {
+export function placeView(player, place, now, others = []) {
   const { row } = player;
   const game = content();
   const { huts, rooms, house, wagon, weekly, gift, learning, work } = rules();
@@ -575,7 +647,10 @@ export function placeView(player, place, now) {
       }),
     };
   };
-  const wagonGoods = place.wagon.comes && wagonBrings(place.wagon.comes, levelsOf(row), game).map(goodView);
+  // What the wagon has brought, or while it is away what it left for: whether
+  // the market was lucky shows when it is back.
+  const { once, alone, ...whose } = wagonFor(row, place, others);
+  const wagonGoods = place.wagon.comes && (wagonGathered(place, { ...whose, once, alone }, game)?.goods ?? wagonBrings(place.wagon.comes, { ...whose, once }, game)).map((good) => ({ ...goodView(good), ...(good.kind === 'item' && { base: gearShown(row) }) }));
   return {
     huts: huts.map((hut) => {
       const own = rooms.filter((room) => room.hut === hut.id && place.rooms[room.id]);
@@ -639,8 +714,8 @@ export function placeView(player, place, now) {
     guests: place.guests.map((id) => guestView(place, id)),
     bag: place.day.gifts < gift.perDay ? bagOf(row) : null,
     wagon: {
-      ...loadView(row, place, pace),
-      back: place.wagon.back,
+      ...loadView(row, place, pace, others),
+      back: cargoesFor(levelsOf(row), game).includes(place.wagon.back) ? place.wagon.back : 'gold',
       away: place.wagon.until,
       by: place.wagon.by ?? null,
       driver: driverOf(place, game),
@@ -673,7 +748,7 @@ export function placeView(player, place, now) {
 // GET /api/brotherhoods/place: a look at the huts, which keeps what a later
 // one could not count again (`moved` in readPlace).
 export async function getPlace(context) {
-  const { player, row, read } = await atPlace(context);
+  const { player, row, others, read } = await atPlace(context);
   const db = context.env.DB;
   const { place, version, moved } = read;
   if (moved) {
@@ -684,7 +759,7 @@ export async function getPlace(context) {
       if (!(error instanceof ApiError) && !/UNIQUE/.test(String(error?.message))) throw error;
     }
   }
-  return json({ place: placeView(player, place, context.now), character: characterView(player, context.now) });
+  return json({ place: placeView(player, place, context.now, others), character: characterView(player, context.now) });
 }
 
 // POST /api/brotherhoods/place/arrive: the first visit's window, that the
@@ -693,21 +768,20 @@ export const arriveAtPlace = (context) => changePlace(context, (place) => ({ pla
 
 // Keeps a change and answers with the place and the character as they are
 // now, read in the same go as the writes.
-async function changed(context, row, writes, place, extra) {
+async function changed(context, { row, others }, writes, place, extra) {
   const after = await keptAndLoaded(context.env.DB, row.id, writes);
-  return json({ ...extra, place: placeView(after, place, context.now), character: characterView(after, context.now) });
+  return json({ ...extra, place: placeView(after, place, context.now, others), character: characterView(after, context.now) });
 }
 
 // A change of the place: `change` takes the place as it is now and what the
 // player sent, and gives the new one with what to answer, what the character
-// pays for it (`price`) and the gold it gets (`gives`). `more`: what else it
-// reads (atPlace).
-async function changePlace(context, change, more = []) {
-  const { player, row, account, read } = await atPlace(context, more);
+// pays for it (`price`) and the gold it gets (`gives`).
+async function changePlace(context, change) {
+  const { player, row, others, read } = await atPlace(context);
   const body = await readJson(context.request);
   const db = context.env.DB;
-  const { place, extra, checks = [], price = {}, gives = 0, goods = [] } = change(read.place, body, row, { db, now: context.now, player, account });
-  return changed(context, row, [...checks, ...payment(db, row, priceOf(row, price), gives), ...(goods.length > 0 ? [given(db, row, goods)] : []), ...placeWrites(db, row, place, read.version)], place, extra);
+  const { place, extra, checks = [], price = {}, gives = 0, goods = [] } = change(read.place, body, row, { db, now: context.now, player, others });
+  return changed(context, { row, others }, [...checks, ...payment(db, row, priceOf(row, price), gives), ...(goods.length > 0 ? [given(db, row, goods)] : []), ...placeWrites(db, row, place, read.version)], place, extra);
 }
 
 // The write that puts goods with the character's own.
@@ -730,7 +804,7 @@ function given(db, row, goods) {
 // character's goods; `room` is „wagon” for the wagon alone and „roads” for
 // whoever has come back from the lands.
 export async function gatherPlace(context) {
-  const { row, account, read } = await atPlace(context, [ACCOUNT]);
+  const { player, row, others, read } = await atPlace(context);
   const body = await readJson(context.request);
   const db = context.env.DB;
   let { place } = read;
@@ -739,12 +813,14 @@ export async function gatherPlace(context) {
   const got = [];
   const checks = [];
   let told = [];
+  let lucky = false;
+  let bagFull = false;
   for (const roomId of wanted) {
     if (roomId === 'roads') {
       if (!place.roads.some((road) => road.back)) continue;
       // A rare find comes to one character of an account once a week.
       const week = wagonWeek(context.now, content());
-      const back = roadsGathered(place, { levels: levelsOf(row), seed: String(row.id), mayFind: account.every((one) => one.foundIn !== week), week }, content());
+      const back = roadsGathered(place, { levels: levelsOf(row), seed: String(row.id), mayFind: place.foundIn !== week && others.every((one) => one.foundIn !== week), week }, content());
       ({ place } = back);
       if (back.found) checks.push(assertion(db, "(SELECT COUNT(*) FROM brotherhood_places p JOIN characters c ON c.id = p.character_id WHERE c.user_id = ? AND json_extract(p.state, '$.foundIn') = ?) = 0", [row.user_id, week]));
       for (const road of back.roads) for (const good of road.goods) got.push({ room: 'roads', ...good });
@@ -753,10 +829,19 @@ export async function gatherPlace(context) {
       continue;
     }
     if (roomId === 'wagon') {
-      const emptied = wagonEmptied(place);
-      if (!emptied) continue;
-      for (const good of wagonBrings(place.wagon.comes, levelsOf(row), content())) got.push({ room: 'wagon', ...good });
-      place = emptied;
+      const brought = wagonGathered(place, wagonFor(row, place, others), content());
+      if (!brought) continue;
+      // An item needs a place in the bag, and till there is one the wagon
+      // stands as it came.
+      const item = brought.goods.some(({ kind }) => kind === 'item') ? itemBrought(row, place, player, brought.goods[0].key) : null;
+      if (item && bagPlaces(player) >= bagCapacityOf(player, context.now)) {
+        bagFull = true;
+        continue;
+      }
+      if (item) checks.push(db.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, ?)').bind(row.id, JSON.stringify(item), context.now));
+      if (brought.place.wagon.only !== place.wagon.only) checks.push(othersSame(db, row, others));
+      ({ place, lucky } = brought);
+      for (const good of brought.goods) got.push({ room: 'wagon', ...good, ...(good.kind === 'item' && { item }) });
       continue;
     }
     if (readyIn(row, place, roomId, context.now).length === 0) continue;
@@ -765,14 +850,20 @@ export async function gatherPlace(context) {
     place = taken.place;
     for (const good of taken.goods) got.push({ room: roomId, ...good });
   }
-  if (got.length === 0 && told.length === 0) throw new ApiError(409, 'nothing_ready', 'Nie ma tu jeszcze nic do zebrania.');
-  return changed(context, row, [...checks, ...placeWrites(db, row, place, read.version), given(db, row, got)], place, { gathered: got.map((good) => ({ room: good.room, ...goodView(good) })), roads: told });
+  if (got.length === 0 && told.length === 0) throw bagFull ? new ApiError(409, 'bag_full', 'Zrób miejsce w plecaku, bo wóz przywiózł Ci przedmiot.') : new ApiError(409, 'nothing_ready', 'Nie ma tu jeszcze nic do zebrania.');
+  const gathered = got.map(({ room, item, ...good }) => ({ room, ...goodView(good), ...(item && { base: item.base, name: itemName(item, content()), rarity: item.rarity, color: content().raritiesById[item.rarity].color }) }));
+  return changed(context, { row, others }, [...checks, ...placeWrites(db, row, place, read.version), given(db, row, got.filter(({ kind }) => kind !== 'item'))], place, { gathered, roads: told, ...(lucky && { lucky }), ...(bagFull && { bagFull }) });
 }
+
+// The item on the wagon, as it goes into the bag: of the trip it came with,
+// so it is the same however often one looks.
+const itemBrought = (row, place, player, rarity) =>
+  wagonItem({ level: row.level, key: gearKey(row.class_id, row.evolution, content()), classLevel: row.class_level, wornSlots: equippedItems(player).map((worn) => worn.slot), rarity, seed: `${row.id}:${place.wagon.comes.nth ?? 0}` }, content());
 
 // POST /api/brotherhoods/place/feed { id, count }: so many of a crop, a fish
 // or a dish of the Spiżarnia into the house's food, no more than it takes.
 export async function feedPlace(context) {
-  const { row, read } = await atPlace(context);
+  const { row, others, read } = await atPlace(context);
   const body = await readJson(context.request);
   const kind = FOOD().find(([, list]) => list.some((good) => good.id === body.id))?.[0];
   if (!kind) throw new ApiError(400, 'not_food', 'Tego nie dołożysz do zapasów jedzenia.');
@@ -793,7 +884,7 @@ export async function feedPlace(context) {
       .prepare('UPDATE characters SET version = version + 1, pantry = CASE WHEN json_extract(pantry, ?) > ? THEN json_set(pantry, ?, json_extract(pantry, ?) - ?) ELSE json_remove(pantry, ?) END WHERE id = ?')
       .bind(path, count, path, path, count, path, row.id),
   ];
-  return changed(context, row, writes, place, { fed: { ...goodView({ kind, key: body.id }), count } });
+  return changed(context, { row, others }, writes, place, { fed: { ...goodView({ kind, key: body.id }), count } });
 }
 
 // POST /api/brotherhoods/place/send { person, room }: somebody goes to work
@@ -811,13 +902,13 @@ export const sendPerson = (context) =>
 // glade lives through so many minutes at once (skipAhead in the engine), a
 // Punkt Czasu for each, as everywhere (time.js).
 export async function skipAtPlace(context) {
-  const { row, read } = await atPlace(context);
+  const { row, others, read } = await atPlace(context);
   const minutes = skipMinutes(await readJson(context.request), rules().skip.most);
   if (row.time_points < minutes) throw new ApiError(409, 'no_time_points', 'Nie masz tylu Punktów Czasu.');
   const db = context.env.DB;
   const place = skipAhead(read.place, minutes, context.now, content());
   const paid = db.prepare('UPDATE characters SET time_points = time_points - ?, version = version + 1 WHERE id = ? AND time_points >= ?').bind(minutes, row.id, minutes);
-  return changed(context, row, [sameVersion(db, row), assertion(db, '(SELECT time_points FROM characters WHERE id = ?) >= ?', [row.id, minutes]), paid, ...placeWrites(db, row, place, read.version)], place, { skipped: { minutes, points: minutes } });
+  return changed(context, { row, others }, [sameVersion(db, row), assertion(db, '(SELECT time_points FROM characters WHERE id = ?) >= ?', [row.id, minutes]), paid, ...placeWrites(db, row, place, read.version)], place, { skipped: { minutes, points: minutes } });
 }
 
 // `most` in hours.
@@ -831,12 +922,12 @@ function skipMinutes({ minutes }, most) {
 // to a week at once.
 export async function tryAtPlace(context) {
   if (!testMode(context.env)) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
-  const { session, row, read } = await atPlace(context);
+  const { session, row, others, read } = await atPlace(context);
   if (!testModeFor(context.env, session.user.login)) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
   const minutes = skipMinutes(await readJson(context.request), 7 * 24);
   const db = context.env.DB;
   const place = tryAhead(read.place, minutes, context.now, { levels: levelsOf(row), seed: String(row.id) }, content());
-  return changed(context, row, placeWrites(db, row, place, read.version), place, { skipped: { minutes, points: 0 } });
+  return changed(context, { row, others }, placeWrites(db, row, place, read.version), place, { skipped: { minutes, points: 0 } });
 }
 
 // POST /api/brotherhoods/place/aim { room, aim, make? }: whom a room works
@@ -850,23 +941,27 @@ export const aimPlace = (context) =>
   });
 
 // POST /api/brotherhoods/place/wagon { back } or { driver }: what the wagon
-// is to come back with, or who is to drive it. A gem comes to one character
-// of an account at a time.
+// is to come back with, or who is to drive it. A gem, an item and anything
+// legendary come to one character of an account a week, so to one that waits
+// for them at a time; an item every fourth Monday, and after it the wagon goes
+// back to what it brought before.
 export const loadWagon = (context) =>
-  changePlace(context, (place, body, row, { db, account }) => {
+  changePlace(context, (place, body, row, { db, others }) => {
     if (body.driver !== undefined) {
       const driven = typeof body.driver === 'string' ? drivenBy(place, body.driver, content()) : null;
       if (!driven) throw new ApiError(400, 'no_driver', 'Ta osoba nie poprowadzi wozu.');
       return { place: driven, extra: {} };
     }
-    if (!CARGOES.includes(body.back)) throw new ApiError(400, 'no_cargo', 'Wóz tego nie przywiezie.');
-    const next = { ...place, wagon: { ...place.wagon, back: body.back } };
-    if (body.back !== 'gem') return { place: next, extra: {} };
-    const other = account.find((one) => one.id !== row.id && one.back === 'gem');
-    if (other) throw new ApiError(409, 'gem_elsewhere', `Klejnot przywozi już wóz innej Twojej postaci: ${other.name}. Na całe konto przypada jeden tygodniowo.`);
-    const others = "(SELECT COUNT(*) FROM brotherhood_places p JOIN characters c ON c.id = p.character_id WHERE c.user_id = ? AND p.character_id <> ? AND json_extract(p.state, '$.wagon.back') = 'gem')";
-    return { place: next, extra: {}, checks: [assertion(db, `${others} = 0`, [row.user_id, row.id])] };
-  }, [ACCOUNT]);
+    const { back } = body;
+    if (!cargoesFor(levelsOf(row), content()).includes(back)) throw new ApiError(400, 'no_cargo', 'Wóz tego nie przywiezie.');
+    if (back === 'item' && itemRests(place) > 0) throw new ApiError(409, 'item_rests', 'Przedmiot wóz przywozi co cztery tygodnie. Na następny trzeba jeszcze poczekać.');
+    const { wagon } = place;
+    const next = { ...place, wagon: { ...wagon, back, ...(back === 'item' && wagon.back !== 'item' && { was: wagon.back }) } };
+    if (!isOnceAWeek(back, { levels: levelsOf(row), standings: place.standings }, content())) return { place: next, extra: {} };
+    const other = others.find((one) => one.waits);
+    if (other) throw new ApiError(409, 'once_elsewhere', `Klejnot, przedmiot albo legendarny towar może w tygodniu dostać jedna postać na koncie. Teraz czeka na niego ${other.name}.`);
+    return { place: next, extra: {}, checks: [othersSame(db, row, others)] };
+  });
 
 // POST /api/brotherhoods/place/supper: a supper for everybody, once a week.
 export const supperAtPlace = (context) =>
@@ -888,7 +983,7 @@ export const brewAtPlace = (context) =>
 // POST /api/brotherhoods/place/build { room, by }: somebody begins a new room
 // or the next level of one, for the house's stores and some wood and stone.
 export async function buildPlace(context) {
-  const { row, read } = await atPlace(context);
+  const { row, others, read } = await atPlace(context);
   const body = await readJson(context.request);
   const db = context.env.DB;
   if (read.place.sites.length >= sitesMost(read.place, content())) throw new ApiError(409, 'building', 'Trwa już inna budowa.');
@@ -904,7 +999,7 @@ export async function buildPlace(context) {
     ...placeWrites(db, row, place, read.version),
     db.prepare(`UPDATE characters SET version = version + 1, resources = json_set(resources, ${taken.map(() => '?, json_extract(resources, ?) - ?').join(', ')}) WHERE id = ?`).bind(...taken.flatMap(([path, count]) => [path, path, count]), row.id),
   ];
-  return changed(context, row, writes, place, { begun: { room: body.room, level: build.level, by } });
+  return changed(context, { row, others }, writes, place, { begun: { room: body.room, level: build.level, by } });
 }
 
 const isHere = (place, id) => typeof id === 'string' && Object.hasOwn(place.people, id);

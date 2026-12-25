@@ -38,7 +38,7 @@
 // Over the canvas lies a button for each room, unseen, so the place can be
 // used with a keyboard and read by a screen reader too.
 
-import { brotherhoodPlaceArt, eventFigure, goldArt, hutsArt, hutsSprite, landArt, placeArt, resourceArt, timePointsArt } from './art.js';
+import { brotherhoodPlaceArt, eventFigure, goldArt, hutsArt, hutsSprite, itemSprite, landArt, placeArt, resourceArt, timePointsArt } from './art.js';
 import { showChapter, taleSeals } from './brotherhood-tale.js';
 import { screenPixels } from './crest.js';
 import { eventPicture } from './event.js';
@@ -105,11 +105,11 @@ function keep(key, on) {
   }
 }
 
-const goodArt = (good) => (good.kind === 'gold' ? goldArt(32) : good.kind === 'material' ? materialIcon(good.material, 32) : rewardGoodArt({ kind: good.kind, id: good.key }, 32));
+const goodArt = (good) => (good.kind === 'gold' ? goldArt(32) : good.kind === 'item' ? itemSprite({ base: good.base }) : good.kind === 'material' ? materialIcon(good.material, 32) : rewardGoodArt({ kind: good.kind, id: good.key }, 32));
 const goodSources = new Map();
 // The file of a good's picture, for the canvas.
 function goodSrc(good) {
-  const key = `${good.kind}:${good.key}`;
+  const key = `${good.kind}:${good.base ?? good.key}`;
   if (!goodSources.has(key)) {
     const art = goodArt(good);
     const image = art?.matches?.('img') ? art : art?.querySelector?.('img');
@@ -565,7 +565,7 @@ export function mountHuts(container, { title, back }) {
     siteCard: (site) => siteCard(site),
     careCard: (room) => careCard(room),
   });
-  const { wagonSheet } = wagonSheets({ now: () => place, change, personNow: (id) => personNow(id), facesRow: (...of) => facesRow(...of), goodArt });
+  const { wagonSheet, broughtCards } = wagonSheets({ now: () => place, change, personNow: (id) => personNow(id), facesRow: (...of) => facesRow(...of), goodArt });
   const { guildSheet } = guildSheets({
     now: () => place,
     standings: (rows) => {
@@ -627,16 +627,18 @@ export function mountHuts(container, { title, back }) {
     for (const good of answer.gathered) {
       const line = seen[good.room] ?? 0;
       if (line === 0) picture.take(good.room, from.get(good.room), performance.now() / 1000);
-      plus(good, line);
+      if (good.room !== 'wagon') plus(good, line);
       seen[good.room] = line + 1;
     }
-    if (answer.roads.length > 0) returnSheet(answer.roads);
+    const market = answer.gathered.filter((good) => good.room === 'wagon');
+    if (market.length > 0 || answer.roads.length > 0) returnSheet(answer.roads, market.length > 0 && broughtCards(market, answer.lucky));
+    if (answer.bagFull) toast(t('Zrób miejsce w plecaku, bo wóz przywiózł Ci przedmiot.'));
   }
 
   // „+5” over the room, going up; a second good of the same room under it.
   function plus(good, line) {
     const room = plan.rooms.find((one) => one.id === good.room);
-    const [x, y] = room ? [room.x + ROOM.width / 2 + 22, room.y + 24] : good.room === 'roads' ? [plan.signpost.x + 40, plan.signpost.y - 60] : [plan.wagon.x + 34, plan.wagon.y - 84];
+    const [x, y] = room ? [room.x + ROOM.width / 2 + 22, room.y + 24] : [plan.signpost.x + 40, plan.signpost.y - 60];
     const mark = h('span', { class: 'huts-plus', role: 'status', style: { left: `${(x / plan.width) * 100}%`, top: `${(Math.max(8, y + line * 13) / plan.height) * 100}%` }, text: `+${formatNumber(good.count)}` });
     world.append(mark);
     setTimeout(() => mark.remove(), motionOn() ? 1100 : 1600);
@@ -1274,9 +1276,11 @@ export function mountHuts(container, { title, back }) {
     return undefined;
   }
 
-  // Somebody is back: one sentence about the road, and what they have brought.
-  function returnSheet(roads) {
+  // The wagon is back with its goods (`market`), or somebody from the road:
+  // one sentence about it, and what they have brought.
+  function returnSheet(roads, market = null) {
     openSheet(
+      market && h('section', { class: 'huts-return' }, market),
       roads.map((road) =>
         h(
           'section',

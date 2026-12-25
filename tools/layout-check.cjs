@@ -1388,6 +1388,8 @@ async function main() {
       { name: 'przywilej', tap: '#sheet [data-leaf="smaller-orders"]', script: true, ready: '.huts-perk', words: true },
       { name: 'wspólny przywilej', tap: '#sheet [data-leaf="second-weekly"]', script: true, ready: '.huts-perk', words: true },
       { name: 'wóz', anew: true, tap: '[data-wagon]', script: true, ready: '.huts-switches', words: true },
+      { name: 'z czym ma wrócić', tap: '#sheet [data-cargo-change]', script: true, ready: '.huts-wares', words: true },
+      { name: 'przedmiot z targu', tap: '#sheet [data-cargo="item"]', script: true, ready: '.huts-ware-said', words: true },
       { name: 'drogowskaz', anew: true, tap: '[data-signpost]', script: true, ready: '.sheet-title', words: true },
       { name: 'karta Bractwa', anew: true, tap: '[data-hut-roof="hunters"]', script: true, ready: '.huts-guild-head', words: true },
       { name: 'kłopot', anew: true, tap: '[data-room="gallery"]', keyed: true, ready: '.huts-ways', words: true },

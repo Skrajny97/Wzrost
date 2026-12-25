@@ -18089,6 +18089,287 @@ button.farm-plot {
   max-height: max(170px, 88dvh - 400px);
 }
 
+/* The market with the load on the wagon: at the top of the wagon's windows. */
+.huts-grand--market canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.huts-market-load {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 12px 8px;
+  background: linear-gradient(transparent, rgba(6, 8, 10, 0.88) 60%);
+}
+
+.huts-market-load img {
+  flex: none;
+  width: 36px;
+  height: auto;
+}
+
+.huts-market-load b {
+  flex: none;
+  color: #ffe7b3;
+  font-size: 17px;
+  text-shadow: 0 1px 3px #000;
+}
+
+.huts-market-load .huts-load {
+  flex: 1;
+  min-width: 40px;
+  height: 12px;
+  border-color: #8a6426;
+  border-radius: 7px;
+  background: #15110b;
+}
+
+.huts-market-load .huts-load-now {
+  background: linear-gradient(#ffe39a, #d09a3c);
+}
+
+.sheet-body:has(> .huts-grand--market) :is(.huts-lead, .huts-wagon-load) {
+  margin-block: 0;
+}
+
+/* The goods to choose from, and those the wagon has brought: the game's cards
+   in the frames of their rarity. */
+.huts-wares {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px 8px;
+}
+
+.huts-ware {
+  position: relative;
+  display: grid;
+  flex: 0 0 calc((100% - 17px) / 3);
+  align-content: start;
+  gap: 4px;
+  justify-items: center;
+  min-width: 0;
+  max-width: 124px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-world);
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.huts-ware {
+  cursor: pointer;
+}
+
+.huts-ware strong {
+  color: #ffe7b3;
+  font-size: 16px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.huts-ware small {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.huts-ware-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 96px;
+  aspect-ratio: 92 / 124;
+  border-radius: 6px;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--rarity) 40%, #1a1d17), #0b0d0a 80%) center / 82% 84% no-repeat;
+}
+
+.huts-ware-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.huts-ware-art {
+  position: absolute;
+  inset: 16% 17%;
+  display: grid;
+  place-items: center;
+}
+
+.huts-ware-art img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+}
+
+.huts-ware-art > :only-child,
+.huts-ware-art > :only-child img {
+  width: 100%;
+}
+
+.huts-ware-art.is-two > * {
+  position: absolute;
+  width: 72%;
+}
+
+.huts-ware-art.is-two > :first-child {
+  top: 8%;
+  left: -4%;
+}
+
+.huts-ware-art.is-two > :last-child {
+  right: -4%;
+  bottom: 6%;
+}
+
+.huts-ware.is-dim .huts-ware-card {
+  filter: grayscale(0.75) brightness(0.62);
+}
+
+.huts-ware.is-dim strong {
+  color: var(--text-muted);
+}
+
+.huts-ware.is-on .huts-ware-card {
+  box-shadow: 0 0 14px 3px rgba(255, 222, 130, 0.85);
+}
+
+.huts-ware.is-on strong {
+  color: #ffe7b3;
+}
+
+.huts-ware-tag {
+  position: absolute;
+  top: -9px;
+  z-index: 1;
+  padding: 1px 8px;
+  border: 1px solid #8a6426;
+  border-radius: 10px;
+  background: #1d160b;
+  color: #ffd978;
+  font-family: var(--font-system);
+  font-size: 11.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* As high whatever is said, so no card goes from under the finger. */
+.huts-ware-said {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-height: 112px;
+  text-align: center;
+}
+
+.huts-ware-said p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.huts-ware-said .huts-ware-more {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.huts-ware-said .huts-ware-more.is-short {
+  color: #ff9a84;
+}
+
+.huts-ware-said .huts-golden {
+  margin-top: 6px;
+}
+
+/* The goods chosen, as a row that opens the window of all. */
+.huts-chosen {
+  padding: 8px 10px 8px 8px;
+}
+
+.huts-chosen .huts-ware-card {
+  flex: none;
+  width: 58px;
+}
+
+.huts-chosen .huts-switch-text strong {
+  font-size: 17px;
+}
+
+.huts-chosen-act {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  color: var(--gold);
+  font-size: 16px;
+}
+
+/* Five beside one another where there is room, and six in two rows. */
+:root[data-layout='desktop'] .huts-wares:not(.huts-wares--came, :has(> :nth-child(6))) > .huts-ware {
+  flex-basis: calc((100% - 33px) / 5);
+}
+
+:root[data-layout='desktop'] .huts-wares:has(> :nth-child(6)) {
+  width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+}
+
+/* On a low screen the button stays in sight under the cards. */
+@media (max-height: 800px) {
+  .sheet-body:has(> .huts-wares) > .huts-grand--market {
+    display: grid;
+    align-content: center;
+    max-height: 88px;
+  }
+
+  :root[data-layout='desktop'] .sheet-body:has(> .huts-wares) > .huts-grand--market {
+    max-height: 116px;
+  }
+
+  :root[data-layout='desktop'] .sheet-body:not(:has(.huts-ware:nth-child(6))) > .huts-grand--market {
+    max-height: none;
+  }
+
+  .huts-wares:not(.huts-wares--came) {
+    row-gap: 13px;
+  }
+
+  .huts-wares:not(.huts-wares--came) .huts-ware-card {
+    max-width: 78px;
+  }
+}
+
+/* What it has brought. */
+.huts-wares--came .huts-ware-card {
+  max-width: 112px;
+}
+
+.huts-wares--came .huts-ware {
+  flex-basis: 132px;
+  max-width: 150px;
+}
+
+.sheet-body .huts-lucky {
+  margin: 0 0 12px;
+  color: #ffd978;
+  font-size: 17px;
+  text-align: center;
+}
+
 /* How long, on the picture, with a minute less or more beside it. */
 .huts-count {
   color: #ffe7b3;

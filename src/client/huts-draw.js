@@ -167,6 +167,21 @@ function board(width, height, reads = false) {
   return [canvas, context];
 }
 
+/**
+ * A part of a picture ([x, y, width, height]) that a window may show in any
+ * size, each pixel of the drawing as large as the others: enlarged without
+ * smoothing, and brought down by the browser (as sharp.js does with a whole
+ * one).
+ */
+export function cutOut(src, [x, y, width, height]) {
+  const [canvas, context] = board(width * 6, height * 6);
+  canvas.setAttribute('aria-hidden', 'true');
+  const image = new Image();
+  image.onload = () => context.drawImage(image, x, y, width, height, 0, 0, canvas.width, canvas.height);
+  image.src = src;
+  return canvas;
+}
+
 // A round light of a colour, painted once at each size and laid as strong as
 // wanted: a gradient made anew for every lamp and person would cost a slow
 // phone more than all the rest.

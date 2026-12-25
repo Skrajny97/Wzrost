@@ -1548,33 +1548,26 @@
       "required": [
         "holds",
         "leavesHour",
-        "timber",
-        "timberPerLevelHour",
-        "gemHours",
         "dearer",
         "driver",
-        "least"
+        "least",
+        "better",
+        "luck",
+        "cargo"
       ],
       "properties": {
         "holds": {
-          "type": "number"
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
         },
         "leavesHour": {
           "type": "integer",
           "minimum": 0,
           "maximum": 23
-        },
-        "timber": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "number"
-          }
-        },
-        "timberPerLevelHour": {
-          "type": "number"
-        },
-        "gemHours": {
-          "type": "number"
         },
         "dearer": {
           "type": "number"
@@ -1607,6 +1600,167 @@
         },
         "least": {
           "type": "number"
+        },
+        "better": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "luck": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        },
+        "cargo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "part",
+            "material",
+            "gem",
+            "item",
+            "timber"
+          ],
+          "properties": {
+            "part": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "from",
+                "gold"
+              ],
+              "properties": {
+                "of": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "gold": {
+                  "type": "object",
+                  "minProperties": 2,
+                  "additionalProperties": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            },
+            "material": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "from",
+                "hours"
+              ],
+              "properties": {
+                "of": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "hours": {
+                  "type": "object",
+                  "minProperties": 2,
+                  "additionalProperties": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            },
+            "gem": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "hours"
+              ],
+              "properties": {
+                "hours": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              }
+            },
+            "item": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "from",
+                "hours",
+                "lucky",
+                "weeks"
+              ],
+              "properties": {
+                "of": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "hours": {
+                  "type": "object",
+                  "minProperties": 2,
+                  "additionalProperties": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "lucky": {
+                  "type": "string"
+                },
+                "weeks": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "timber": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "until",
+                "perLevelHour",
+                "share"
+              ],
+              "properties": {
+                "until": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "perLevelHour": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "share": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
