@@ -117,38 +117,59 @@
     "residentRelation": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["points", "pointsTop", "next", "top", "and", "perks"],
-      "description": "Relacja z mieszkańcem na jego karcie: punkty, pasek i co da najbliższy wyższy stopień, który u niego coś zmienia (src/engine/resident-relation.js).",
+      "required": ["points", "pointsTop", "next", "top", "and", "perks", "grows"],
+      "description": "Relacja z mieszkańcem na jego karcie i w jej okienku: punkty, pasek i co daje stopień teraz i najbliższy wyższy, który u niego coś zmienia (src/engine/resident-relation.js).",
       "properties": {
         "$comment": { "type": "string" },
         "points": { "type": "string", "pattern": "\\{points\\}.*\\{next\\}", "description": "Punkty wobec progu następnego stopnia, np. „180 / 250”." },
         "pointsTop": { "type": "string", "pattern": "\\{points\\}", "description": "Punkty na najwyższym stopniu." },
-        "next": { "type": "string", "pattern": "\\{standing\\}.*\\{perks\\}", "description": "Linijka: najbliższy wyższy stopień, który coś zmienia, i jego korzyści." },
+        "next": { "type": "string", "pattern": "\\{standing\\}.*\\{perks\\}", "description": "Linijka: najbliższy wyższy stopień, który coś zmienia, i dwie najlepsze z jego korzyści." },
         "top": { "type": "string", "pattern": "\\{standing\\}", "description": "Linijka na najwyższym stopniu." },
-        "and": { "type": "string", "minLength": 1, "description": "Słowo przed ostatnią korzyścią w linijce." },
+        "and": { "type": "string", "minLength": 1, "description": "Słowo między dwiema korzyściami w linijce." },
         "perks": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["packDiscount", "choices", "ascension", "forge", "potions", "herbs", "materials", "legendary", "discount", "slower", "slowerMaterials", "premium", "hire", "mount", "present"],
-          "description": "Korzyść stopnia, w kolejności linijki. {percent} i {count} wypełnia gra z danych usług mieszkańców, {rarity} nazwą rzadkości.",
+          "required": ["packDiscount", "choices", "ascension", "forge", "legendary", "materials", "potions", "potionFights", "offers", "wandererItems", "anvilDiscount", "herbYield", "materialDrops", "rareOdds", "brewFaster", "forgeDiscount", "discount", "marketFee", "premium", "herbs", "workshopLuck", "workshopFaster", "mineralYield", "jewelsFaster", "cropYield", "fishYield", "cookFaster", "slower", "slowerMaterials", "auctionHours", "quality", "special", "hire", "mount", "present"],
+          "description": "Korzyści stopnia, od najlepszej: linijka na karcie bierze dwie pierwsze, które się zmieniają, a okienko relacji wymienia wszystkie. {percent} i {count} wypełnia gra z danych usług mieszkańców i ich Bractw, {rarity} nazwą rzadkości.",
           "properties": {
             "packDiscount": { "type": "string", "pattern": "\\{percent\\}" },
             "choices": { "type": "string", "pattern": "\\{count[|}]" },
             "ascension": { "type": "string", "minLength": 1 },
             "forge": { "type": "string", "pattern": "\\{rarity\\}" },
-            "potions": { "type": "string", "pattern": "\\{count[|}]", "description": "Mikstury, które mieszkaniec daje raz na tym stopniu (gifts.standing, 3043 A)." },
-            "herbs": { "type": "string", "pattern": "\\{count[|}]" },
-            "materials": { "type": "string", "pattern": "\\{rarity\\}" },
             "legendary": { "type": "string", "pattern": "\\{count[|}]", "description": "Legendarne materiały u garbarza (#289): {count} to ile sztuk wszystkich dziennie." },
+            "materials": { "type": "string", "pattern": "\\{rarity\\}" },
+            "potions": { "type": "string", "pattern": "\\{count[|}]", "description": "Mikstury, które mieszkaniec daje raz na tym stopniu (gifts.standing, 3043 A)." },
+            "potionFights": { "type": "string", "pattern": "\\{count[|}]" },
+            "offers": { "type": "string", "pattern": "\\{count[|}]", "description": "Ile ofert postać trzyma naraz na Targowisku (market.offers i po jednej za stopień)." },
+            "wandererItems": { "type": "string", "pattern": "\\{count[|}]" },
+            "anvilDiscount": { "type": "string", "pattern": "\\{percent\\}" },
+            "herbYield": { "type": "string", "pattern": "\\{percent\\}" },
+            "materialDrops": { "type": "string", "pattern": "\\{percent\\}" },
+            "rareOdds": { "type": "string", "pattern": "\\{percent\\}" },
+            "brewFaster": { "type": "string", "pattern": "\\{percent\\}" },
+            "forgeDiscount": { "type": "string", "pattern": "\\{percent\\}", "description": "O ile niższe są ceny kowala w złocie (forge.discount)." },
             "discount": { "type": "string", "pattern": "\\{percent\\}" },
+            "marketFee": { "type": "string", "pattern": "\\{percent\\}" },
+            "premium": { "type": "string", "pattern": "\\{percent\\}" },
+            "herbs": { "type": "string", "pattern": "\\{count[|}]" },
+            "workshopLuck": { "type": "string", "pattern": "\\{percent\\}" },
+            "workshopFaster": { "type": "string", "pattern": "\\{percent\\}" },
+            "mineralYield": { "type": "string", "pattern": "\\{percent\\}" },
+            "jewelsFaster": { "type": "string", "pattern": "\\{percent\\}" },
+            "cropYield": { "type": "string", "pattern": "\\{percent\\}" },
+            "fishYield": { "type": "string", "pattern": "\\{percent\\}" },
+            "cookFaster": { "type": "string", "pattern": "\\{percent\\}" },
             "slower": { "type": "string", "pattern": "\\{percent\\}", "description": "O ile wolniej ceny towaru rosną z poziomem postaci (Wszebor, #261)." },
             "slowerMaterials": { "type": "string", "pattern": "\\{percent\\}", "description": "O ile wolniej ceny materiałów rosną z poziomem postaci (Gościwit, 1658)." },
-            "premium": { "type": "string", "pattern": "\\{percent\\}" },
+            "auctionHours": { "type": "string", "pattern": "\\{count[|}]" },
+            "quality": { "type": "string", "minLength": 1, "description": "Zlecenia jakościowe na materiały (orders.quality)." },
+            "special": { "type": "string", "minLength": 1, "description": "Zlecenia specjalne (orders.special)." },
             "hire": { "type": "string", "pattern": "\\{percent\\}" },
             "mount": { "type": "string", "pattern": "\\{percent\\}", "description": "O ile dodatkowo wierzchowiec skraca wyprawy na tym stopniu relacji z koniuszym (Mirosław, #394)." },
             "present": { "type": "string", "minLength": 1 }
           }
-        }
+        },
+        "grows": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 }, "description": "Od czego rośnie relacja z mieszkańcem, po id mieszkańca, na dole jej okienka." }
       }
     },
     "brotherhoodsPanel": {
@@ -326,11 +347,12 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "name", "short", "goods"],
+        "required": ["id", "name", "short", "resident", "goods"],
         "properties": {
           "id": { "$ref": "#/definitions/id" },
           "name": { "type": "string", "minLength": 1 },
-          "short": { "type": "string", "minLength": 1, "description": "Krótka nazwa w zwiniętym pasku „Akceptacja Bractw”." },
+          "short": { "type": "string", "minLength": 1, "description": "Krótka nazwa Bractwa." },
+          "resident": { "$ref": "#/definitions/id", "description": "Mieszkaniec, który mówi za to Bractwo: korzyści i nagrody Bractwa liczą się z relacji z nim (src/engine/settlement.js: guildPoints)." },
           "goods": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/definitions/goodKind" } }
         }
       }

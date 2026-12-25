@@ -110,13 +110,13 @@
         "escort": {
           "label": "We walk him to the settlement",
           "outcome": {
-            "text": "You walk the hunter to the settlement. The Hunters' Brotherhood will not forget this favour, and the hunter shares what he had in his pouch (+{gold} gold, +15 reputation with the Hunters' Brotherhood)."
+            "text": "You walk the hunter to the settlement. Wszebor will not forget this favour, and the hunter shares what he had in his pouch (+{gold} gold, +15 relation with Wszebor)."
           }
         },
         "potion": {
           "label": "We give him a potion",
           "outcome": {
-            "text": "You give the hunter your healing potion. The hunter gets back on his feet on his own and promises to tell the Brotherhood about you (+30 reputation with the Hunters' Brotherhood)."
+            "text": "You give the hunter your healing potion. The hunter gets back on his feet on his own and promises to tell Wszebor about you (+30 relation with Wszebor)."
           }
         },
         "leave": {

@@ -47,8 +47,8 @@ let dialog;
 let state;
 let mounted;
 let screen;
-const HEADMAN = { id: 'headman', name: 'Bogumił', title: 'sołtys', story: 'Prowadzi Rozstaje od trzydziestu zim.', greeting: 'Nowa twarz.', standing: { name: 'Obcy' }, cards: false };
-const osada = () => ({ name: 'Osada', places: [{ id: 'board', name: 'Tablica zleceń', resident: 'headman' }], residents: [HEADMAN], brotherhoods: [{ id: 'smiths', name: 'Bractwo Kowali', short: 'Kowale', standing: { name: 'Obcy', next: null }, goods: ['part'] }, { id: 'merchants', name: 'Kompania Kupców', short: 'Kupcy', standing: { name: 'Obcy', next: null }, goods: [] }], oak, board });
+const HEADMAN = { id: 'headman', name: 'Bogumił', title: 'sołtys', story: 'Prowadzi Rozstaje od trzydziestu zim.', greeting: 'Nowa twarz.', standing: { name: 'Obcy' }, relation: { points: 0, next: 50, line: null, now: [], then: null, grows: null }, cards: false };
+const osada = () => ({ name: 'Osada', residentRelation: { points: '{points} / {next}', pointsTop: '{points} pkt' }, places: [{ id: 'board', name: 'Tablica zleceń', resident: 'headman' }], residents: [HEADMAN], brotherhoods: [{ id: 'smiths', name: 'Bractwo Kowali', short: 'Kowale', standing: { name: 'Obcy', next: null }, goods: ['part'] }, { id: 'merchants', name: 'Kompania Kupców', short: 'Kupcy', standing: { name: 'Obcy', next: null }, goods: [] }], oak, board });
 
 const under = (node, name) => node.find((one) => one.classList.contains(name));
 const notes = () => under(screen, 'order-note');
@@ -218,7 +218,9 @@ describe('the window of a note', () => {
 
   test('says who asks and why, what there is here and in the Skrzynia Konta, what the order gives and till when it hangs', async () => {
     const words = await openNote(2);
-    for (const part of ['Dobrochna, Bractwo Kowali', '„Sztolnię znowu zalało.”', '21 × Kwarc', 'Masz 9 z 21', 'W Skrzyni Konta: 120', '4476 złota', '5% żołędzia na Dębie Bractw', '10 reputacji: Bractwo Kowali', 'Termin: jeszcze 6 dni']) assert.ok(words.includes(part), `${part}: ${words}`);
+    for (const part of ['Dobrochna, Bractwo Kowali', '„Sztolnię znowu zalało.”', '21 × Kwarc', 'Masz 9 z 21', 'W Skrzyni Konta: 120', '4476 złota', '5% żołędzia na Dębie Bractw', 'Termin: jeszcze 6 dni']) assert.ok(words.includes(part), `${part}: ${words}`);
+    // The relations are with the residents, so no reputation with a Bractwo.
+    assert.ok(!words.includes('reputacj'), words);
     // The order can be handed over from here too, and the window closes.
     dialog.close();
     const [, , one] = notes();

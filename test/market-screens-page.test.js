@@ -30,7 +30,7 @@ const herb = (key, name, count) => ({ kind: 'herb', key, name, count });
 const ringItem = (id, name, level, extra = {}) => ({ id, name, base: 'ring', slot: 'ring', slotName: 'Pierścień', level, rarity: 'rare', rarityName: 'rzadki', color: '#3aa655', properties: [], lines: [], ...extra });
 const NUMBERS = { fee: 0.01, hours: 24, usualHours: 24, minHours: 1, maxPrice: 100000000, limit: 5, open: 1 };
 const TRADE = { today: 3, daily: 30, perPoint: 100, toNext: 20 };
-const RESIDENT = { id: 'merchant', name: 'Gościwit', title: 'kupiec', story: 'Przyjechał z karawaną.', greeting: 'Patrz i wybieraj.', standing: { name: 'Obcy' }, relation: { points: 10, next: 50, line: 'Znajomy: taniej' }, gift: { kind: 'gold' }, present: null };
+const RESIDENT = { id: 'merchant', name: 'Gościwit', title: 'kupiec', story: 'Przyjechał z karawaną.', greeting: 'Patrz i wybieraj.', standing: { name: 'Obcy' }, gift: { kind: 'gold' }, present: null };
 const offer = (id, goods, fields = {}) => ({ id, seller: 'Zielarka', goods, startPrice: 100, buyNow: 100, minBid: 100, bid: null, bids: 0, own: false, leading: false, myBid: null, fixed: true, endsAt: Date.now() + 5 * HOUR, wearers: ['me'], wearFrom: [], ...fields });
 const HOME = { at: 'home', numbers: NUMBERS, trade: TRADE, waiting: { gold: 0, sold: 0, returned: 0, won: 0, bought: 0 }, offers: 7, better: 2, bids: { bids: 0, outbid: 0 }, merchants: { endsAt: Date.now() + HOUR, wanderer: null } };
 const ITEMS = (offers, more = {}) => ({ at: 'items', offers, found: offers.length, counts: { all: 3, better: 2, rarities: { rare: 2, epic: 1 }, tiers: { 1: 2, 2: 1 } }, view: { fit: 'near', who: 'me', way: null, tier: null, rarity: null }, near: { from: 24, to: 60 }, page: 30, most: 150, people: [], worn: 40, team: [], tiers: [{ id: '1', name: 'Tier I', classLevel: 1 }, { id: '2', name: 'Tier II', classLevel: 25 }], ...more });
@@ -88,6 +88,9 @@ async function mount(tab = null, sub = null, more = {}) {
     swap: (hash) => opened.push(`swap ${hash}`),
     back: (hash) => opened.push(`back ${hash}`),
     gifts: () => globalThis.document.createElement('div'),
+    // The relation as his card shows it (resident-relation-page.test.js).
+    relation: () => ({ block: Object.assign(globalThis.document.createElement('button'), { textContent: 'Relacja: Obcy 10 / 50' }), reward: null }),
+    rewardWaits: () => false,
     plays: true,
     onWaiting: () => {},
     ...more,
@@ -124,9 +127,23 @@ describe('the Targowisko from square to square', () => {
     by(container, 'data-guide', 'market-door-buy').click();
     assert.deepEqual(opened, ['#/osada/market/buy']);
     button(container, 'Jak to działa?').click();
-    for (const words of ['trafia prosto do plecaka', 'od 1 godziny do 24 godzin', 'bierze 1% ceny', 'dziś 3 z 30 pkt.', 'Postacie z jednego konta nie kupują od siebie.']) assert.ok(says(dialog, words), words);
+    for (const words of ['trafia prosto do plecaka', 'od 1 godziny do 24 godzin', 'bierze 1% ceny', 'poprawia relację z Gościwitem: dziś 3 z 30 punktów.', 'Postacie z jednego konta nie kupują od siebie.']) assert.ok(says(dialog, words), words);
     button(container, 'Powrót').click();
     assert.deepEqual(opened.at(-1), 'back null');
+  });
+
+  test("a reward for a new standing with Gościwit waits at „Kupcy”: the dot on its square, and on his card under the relation", async () => {
+    const dots = () => all(container, (one) => one.classList.contains('community-dot')).map((one) => one.getAttribute('aria-label'));
+    await mount();
+    assert.deepEqual(dots(), []);
+    panel.unmount();
+    await mount(null, null, { rewardWaits: () => true });
+    assert.deepEqual(dots(), ['czeka nagroda']);
+    panel.unmount();
+    const reward = Object.assign(globalThis.document.createElement('div'), { textContent: 'Nagroda za stopień Znajomy:' });
+    screenOf = () => ({ at: 'merchants', team: [], merchant: { endsAt: Date.now() + HOUR, discount: 0, slower: 0, goods: [] }, wanderer: { goods: null, startsAt: Date.now() + HOUR } });
+    await mount('merchants', null, { relation: () => ({ block: Object.assign(globalThis.document.createElement('button'), { textContent: 'Relacja: Znajomy 60 / 250' }), reward }) });
+    assert.ok(says(container, 'Relacja: Znajomy 60 / 250Nagroda za stopień Znajomy:'));
   });
 
   test('what waits stands over the squares and is collected there; an outbid offer, no place left, nothing on sale', async () => {
@@ -848,7 +865,7 @@ describe('one\'s own trade', () => {
     button(dialog, 'Sprzedane').click();
     assert.equal(rowsOf(dialog).length, 2);
     by(container, 'data-square', 'places').click();
-    assert.ok(says(dialog, 'Naraz wystawisz 5 ofert.') && says(dialog, 'dziś 3 z 30 pkt.'));
+    assert.ok(says(dialog, 'Naraz wystawisz 5 ofert.') && says(dialog, 'dziś 3 z 30 punktów.'));
   });
 
   test('"Kupcy": the goods of the day, the wandering trader, the gifts, the cards and who he is', async () => {
@@ -856,7 +873,7 @@ describe('one\'s own trade', () => {
     screenOf = () => stall;
     postOf = (path, body) => ({ screen: stall, bought: { name: 'Krwawnik', count: body.count, price: body.price } });
     await mount('merchants');
-    for (const words of ['Gościwit, kupiec', 'Relacja: Obcy · 10 / 50', 'Dziś u Gościwita', 'Wędrowny handlarz']) assert.ok(says(container, words), words);
+    for (const words of ['Gościwit, kupiec', 'Relacja: Obcy 10 / 50', 'Dziś u Gościwita', 'Wędrowny handlarz']) assert.ok(says(container, words), words);
     by(container, 'data-stall', 'a').click();
     button(dialog, 'Kup za 20 zł').click();
     await settled();

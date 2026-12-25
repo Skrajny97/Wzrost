@@ -26,7 +26,8 @@ const osada = (items = []) => ({
   name: 'Rozstaje',
   description: 'Osada za puszczą.',
   places: [{ id: 'hermitage', name: 'Chata Pustelnika', x: 78, y: 81, resident: 'hermit' }],
-  residents: [{ id: 'hermit', name: 'Sambor', title: 'pustelnik', story: 'Mieszka pod lasem.', greeting: 'Siadaj.', standing: { name: 'Obcy' }, service: 'hermit', cards: true }],
+  residents: [{ id: 'hermit', name: 'Sambor', title: 'pustelnik', story: 'Mieszka pod lasem.', greeting: 'Siadaj.', standing: { name: 'Obcy' }, relation: { points: 0, next: 50, line: null, now: [], then: null, grows: null }, service: 'hermit', cards: true }],
+  residentRelation: { points: '{points} / {next}', pointsTop: '{points} pkt' },
   board: { slots: [], weekly: null, weeklyDone: false },
   hermit: {
     path: 5000,

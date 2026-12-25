@@ -170,7 +170,7 @@ import {
 } from './characters.js';
 import { assertion, atomically, sameVersion } from './atomic.js';
 import { toHex } from './encoding.js';
-import { cardsOn, evolutionsOn, placeOn, settlementOn } from './features.js';
+import { brotherhoodsOn, cardsOn, evolutionsOn, placeOn, settlementOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { freeReforgeUntil } from './stat-points.js';
@@ -530,7 +530,8 @@ export function settlementView(player, stored, board, now) {
       // `cards`: the resident plays Talia Systemu at its place (904 B), where
       // the game has the cards.
       const cards = cardsOn() && Boolean(content().cards) && Boolean(residentTable(resident.id, content()));
-      const relation = residentRelation(resident.id, points, content(), { cards: cardsOn(), reputation: perksBy(stored) });
+      // With the Bractwa module on, the Bractwa have standings of their own.
+      const relation = residentRelation(resident.id, points, content(), { cards: cardsOn(), ...(brotherhoodsOn() && { reputation: perksBy(stored) }) });
       return { ...resident, service: serviceOf(resident.id), standing, relation, greeting: resident.greetings[Math.min(standing.index, resident.greetings.length - 1)], cards, ...gifts(resident.id) };
     }),
     // The words of the relation's points on the residents' cards.

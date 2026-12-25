@@ -36,7 +36,7 @@
     "camp": { "up": "the Camp's buildings give {value}% more", "down": "the Camp's buildings give {value}% less", "short": "{value}% from the Camp's buildings" },
     "rest": { "up": "resting {value}% faster", "down": "resting {value}% slower", "short": "{value}% resting speed" },
     "upgrade": { "up": "{value}% better upgrade chance on the Anvil", "down": "{value}% lower upgrade chance on the Anvil", "short": "{value}% upgrade chance on the Anvil" },
-    "reputation": { "up": "{value}% more brotherhood reputation and companion relation", "down": "{value}% less brotherhood reputation and companion relation", "short": "{value}% brotherhood reputation and companion relation" },
+    "reputation": { "up": "{value}% more relation with residents and companions", "down": "{value}% less relation with residents and companions", "short": "{value}% relation with residents and companions" },
     "stat": { "up": "{value}% more {stat} in fights", "down": "{value}% less {stat} in fights", "short": "{value}% {stat} in fights" }
   },
   "weeks": {
