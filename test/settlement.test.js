@@ -372,23 +372,26 @@ describe('the Osada in the engine', () => {
     const seen = {};
     for (let i = 0; i < 400; i++) {
       const order = drawOrder({ character: older, seed: `any:${i}`, weekly: true }, content);
-      if (order.kind !== 'material') continue;
-      const rarityId = order.key.slice(4);
-      assert.ok(order.key.startsWith('any:') && anyMaterial[rarityId], order.key);
-      const step = materialStep ** content.rarities.findIndex((rarity) => rarity.id === rarityId);
-      const most = (counts.material.max + counts.material.perTenLevels * 2) * weekly.count;
-      assert.ok(order.count >= 1 && order.count <= Math.max(1, Math.round(most * step)), `${order.key} ${order.count}`);
-      seen[rarityId] = true;
+      for (const { kind, key, count } of goodsOf(order)) {
+        if (kind !== 'material') continue;
+        const rarityId = key.slice(4);
+        assert.ok(key.startsWith('any:') && anyMaterial[rarityId], key);
+        const step = materialStep ** content.rarities.findIndex((rarity) => rarity.id === rarityId);
+        const most = (counts.material.max + counts.material.perTenLevels * 2) * weekly.materials;
+        assert.ok(count >= 1 && count <= Math.max(1, Math.round(most * step)), `${key} ${count}`);
+        seen[rarityId] = true;
+      }
     }
-    // Up to 12 common ones a week at level 28, 3 in an order of a day: the
-    // author found 8 or 17 too many, as materials are much rarer than the
-    // camp's resources (4.11.2026).
-    assert.equal((counts.material.max + counts.material.perTenLevels * 2) * weekly.count, 12);
+    // Up to 30 common ones a week, 5 in an ordinary order. On 4.11.2026 the
+    // author found 8 or 17 too many for the gold they gave then; on
+    // 25.12.2026, with forty hours of exploring for the week's order, he
+    // asked for more of everything („powinny być jednak większe trochę”).
+    assert.deepEqual([counts.material.max, counts.material.max * weekly.materials], [5, 30]);
     assert.deepEqual(Object.keys(seen).sort(), Object.keys(anyMaterial).sort());
   });
 
   test('a material order asks for a few pieces at any level, each paid alike in every order, above the tanner and below the Garbarnia and Gościwit (4.11.2026)', () => {
-    const { pair, pay, quality, reputation, weekly } = content.settlement.orders;
+    const { counts, pair, pay, quality, reputation, weekly } = content.settlement.orders;
     const { tannery, market, relationDiscount, standings } = content.settlement;
     const all = Object.values(content.monstersById).filter((monster) => !monster.elite && !monster.champion).map((monster) => monster.id);
     // The author: "a jednocześnie istnieje Garbarnia więc trzeba z tym
@@ -418,7 +421,7 @@ describe('the Osada in the engine', () => {
           for (const good of several) {
             if (good.kind !== 'material') continue;
             seen.material += 1;
-            assert.ok(good.count >= 1 && good.count <= 3 * (week ? weekly.count : 1), `${level} ${good.key} ${good.count}`);
+            assert.ok(good.count >= 1 && good.count <= counts.material.max * (week ? weekly.materials : 1), `${level} ${good.key} ${good.count}`);
             const rarityId = good.key.slice(4);
             const base = goodPrice(good, content);
             // A piece without the level's reward, which is for the whole order (#404).
@@ -446,8 +449,9 @@ describe('the Osada in the engine', () => {
     const unit = resourceGold * pay.resource;
     const common = goodPrice({ kind: 'material', key: 'any:common' }, content) * pay.material;
     assert.ok(common >= 30 * unit, `${common} against ${unit}`);
-    // Three times as many pieces as up to 0.1.32, for the same gold.
-    assert.deepEqual([counts.resource.min, counts.resource.max, counts.resource.perTenLevels], [30, 90, 15]);
+    // Three times as many pieces as up to 0.1.32, for the same gold; a quarter
+    // more, for as much more gold, from 0.8.84.
+    assert.deepEqual([counts.resource.min, counts.resource.max, counts.resource.perTenLevels], [40, 110, 19]);
     assert.ok(Math.abs(unit * 3 - 3.2) < 0.01, `${unit}`);
   });
 
