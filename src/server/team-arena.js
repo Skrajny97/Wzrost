@@ -44,7 +44,7 @@ import {
   teamCompanions,
 } from '../engine/index.js';
 import { closingStatements, dueStatement, frozenShare, hourly, leagueReads, leagueTable, leagueWords, weekLevelBinds, WEEK_LEVEL_SET } from './arena-leagues.js';
-import { claimedItem, claimedReward, itemInserts, rewardView } from './arena-rewards.js';
+import { claimedItem, claimedReward, goldOfFight, goldStatements, itemInserts, purseAfter, rewardView, winNumbers } from './arena-rewards.js';
 import { rivalCandidates } from './arena-rivals.js';
 import { assertion, atomically } from './atomic.js';
 import { characterView, engineCharacter, loadCharacter, loadPlayer, requirePlayer } from './characters.js';
@@ -312,6 +312,7 @@ async function teamArenaView(db, player, record, rivals, now, defences = null) {
       start: teams.rating.start,
       share: Math.round(teams.season.share * 100),
       fadeFrom: arena.duel.healFade.from,
+      ...winNumbers(row),
     },
     texts: { ...teams.texts, ...leagueWords() },
     now,
@@ -403,6 +404,7 @@ export async function teamArenaFight(context) {
   const today = arenaDay(now, content()).key;
   const { floor } = rules().rating;
   const look = characterLook(rival.row);
+  const gold = goldOfFight(row, battle.result === 'win');
   const last = {
     at: now,
     rival: { id: rivalId, name: look.name, classId: look.classId, className: look.className, level: look.level, companions: companionsView(rival.row) },
@@ -411,6 +413,7 @@ export async function teamArenaFight(context) {
     before: before.attacker,
     after: after.attacker,
     change: changes.attacker,
+    gold,
     fight: battle.fight,
   };
   const ratingNow = '(SELECT rating FROM team_arena_ratings WHERE character_id = ?)';
@@ -437,11 +440,12 @@ export async function teamArenaFight(context) {
            VALUES (?, ?, ?, ?, ?, ?, ${ratingNow}, ${ratingNow}, ?, ?)`,
         )
         .bind(row.id, rivalId, now, battle.result, changes.attacker, changes.defender, row.id, rivalId, seed, JSON.stringify(battle.fight)),
+      ...goldStatements(db, row, gold),
     ],
     changed,
   );
-  const saved = await recordOf(db, row, now);
-  return json({ fight: JSON.parse(saved.last_fight), arena: await teamArenaView(db, player, saved, await rivalsOf(db, row, saved, week), now) });
+  const [saved, purse] = await Promise.all([recordOf(db, row, now), purseAfter(db, row, gold, now)]);
+  return json({ fight: JSON.parse(saved.last_fight), arena: await teamArenaView(db, player, saved, await rivalsOf(db, row, saved, week), now), ...purse });
 }
 
 // POST /api/settlement/arena/teams/reroll: other teams instead of those

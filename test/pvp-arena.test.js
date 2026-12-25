@@ -26,6 +26,7 @@ import {
   arenaRewardTiers,
   arenaSeason,
   arenaWeek,
+  arenaWinGold,
   canUse,
   championItemRarityFrom,
   createRng,
@@ -614,6 +615,17 @@ describe("the Arena's rules", () => {
     }
   });
 
+  test('a win brings the gold of ten minutes of exploring at the level (0.8.78)', () => {
+    assert.equal(rules.winMinutes, 10);
+    const levels = [25, 50, 100, 200, 300, 500];
+    const golds = levels.map((level) => arenaWinGold(level, content));
+    assert.deepEqual(golds, levels.map((level) => Math.round(exploringHourGold(level, content) / 6)));
+    for (let i = 1; i < golds.length; i++) assert.ok(golds[i] > golds[i - 1]);
+    // Every fight of a day won on the three Arenas: less than three hours of exploring.
+    const wins = rules.fightsPerDay + rules.teams.fightsPerDay + rules.cards.matchesPerDay;
+    assert.ok((wins * rules.winMinutes) / 60 < 3);
+  });
+
   test("the podium's item: of the character's class, at its level, at least the tier's rarity, the same for the same place (0.7.11)", () => {
     const rank = (id) => content.rarities.findIndex((rarity) => rarity.id === id);
     const item = (level, itemRarity, seed, classLevel = level) => arenaRewardItem({ level, classId: 'warrior', classLevel, wornSlots: ['weapon'], itemRarity, seed }, content);
@@ -778,6 +790,38 @@ describe('the Arena through the API', () => {
     assert.equal(seen.defences[0].unseen, true);
     const again = (await arena(bolek)).data.arena.defences;
     assert.deepEqual(again, [{ ...seen.defences[0], unseen: false }]);
+  });
+
+  // The author, 25.12.2026: „dodaj na arenie to złoto za każdą wygraną walke”.
+  test('a win brings gold at once, with the purse in the answer; a loss none, and a defence won none (0.8.78)', async () => {
+    const goldOf = async (who) => (await first('SELECT gold FROM characters WHERE id = ?', who.id)).gold;
+    // So many points that their owner wins whatever the seed.
+    const points = (who, each) => run('UPDATE characters SET points = ? WHERE id = ?', JSON.stringify({ strength: each, endurance: each, agility: each }), who.id);
+    const won = arenaWinGold(30, content);
+    const { numbers, texts } = (await arena(ala)).data.arena;
+    assert.deepEqual([numbers.winGold, numbers.winMinutes], [won, rules.winMinutes]);
+    assert.ok(texts.winGold.includes('{gold}') && texts.gained.includes('{gold}') && texts.goldRule.includes('{minutes}'));
+    await points(ala, 2000);
+    const [mine, theirs] = [await goldOf(ala), await goldOf(bolek)];
+    const { version } = await first('SELECT version FROM characters WHERE id = ?', ala.id);
+    const win = (await fight(ala, bolek.id)).data;
+    assert.equal(win.fight.result, 'win');
+    assert.equal(win.fight.gold, won);
+    assert.equal(win.arena.last.gold, won);
+    assert.equal(await goldOf(ala), mine + won);
+    assert.equal(win.character.gold, mine + won);
+    // A page with the character as it was before may not save over the gold.
+    assert.ok((await first('SELECT version FROM characters WHERE id = ?', ala.id)).version > version);
+    // Bolek, beaten, and then the one who beats: only his own fights bring him gold.
+    assert.equal(await goldOf(bolek), theirs);
+    await points(ala, 0);
+    await points(bolek, 2000);
+    const loss = (await fight(ala, bolek.id)).data;
+    assert.equal(loss.fight.result, 'loss');
+    assert.equal(loss.fight.gold, 0);
+    assert.equal(Object.hasOwn(loss, 'character'), false);
+    assert.equal(await goldOf(ala), mine + won);
+    assert.equal(await goldOf(bolek), theirs);
   });
 
   // Cezary, of Bolek's class and level, is rated far above Ala, Bolek and

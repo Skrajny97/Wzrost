@@ -16,6 +16,7 @@ import { beforeEach, describe, test } from 'node:test';
 import {
   arenaReward,
   arenaRewardTiers,
+  arenaWinGold,
   arenaSeason,
   arenaWeek,
   companionCombatant,
@@ -296,6 +297,7 @@ describe('the Arena drużynowa through the API', () => {
     await hire(ala);
     await hire(bolek);
     await teams(ala);
+    const { gold } = await first('SELECT gold FROM characters WHERE id = ?', ala.id);
     const fought = await fight(ala, bolek.id);
     assert.equal(fought.status, 200, JSON.stringify(fought.data).slice(0, 300));
     const { fight: last, arena: after } = fought.data;
@@ -304,6 +306,12 @@ describe('the Arena drużynowa through the API', () => {
     assert.deepEqual([last.change, (await ratingOf(bolek)) - start], expected);
     assert.equal(after.rating, start + expected[0]);
     assert.equal(after.fights.left, rules.fightsPerDay - 1);
+    // A win brings the gold a duel's does (0.8.78), and only a win.
+    const gained = last.result === 'win' ? arenaWinGold(30, content) : 0;
+    assert.equal(last.gold, gained);
+    assert.equal((await first('SELECT gold FROM characters WHERE id = ?', ala.id)).gold, gold + gained);
+    assert.equal(fought.data.character?.gold ?? null, gained > 0 ? gold + gained : null);
+    assert.equal(after.numbers.winGold, arenaWinGold(30, content));
     assert.equal((await first('SELECT COUNT(*) AS n FROM arena_ratings')).n, 0);
     // Both teams in its log, and the rival's companions on the last fight.
     assert.deepEqual(

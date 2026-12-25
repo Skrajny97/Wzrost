@@ -166,9 +166,9 @@ export const dueStatement = (db, arena, characterId, week = null) =>
 // frozen from 0.7.32 to 0.8.64, in one of its four (1707 B).
 export const frozenShare = ({ league, floors }) => (league ? leagueShare(league, floors ? JSON.parse(floors).length : null, content()) : 1);
 
-// The words of the leagues, the same in the three Arenas: a league's name
-// and line, and how the leagues work.
+// The words the three Arenas share: a league's name and line, how the
+// leagues work, and the gold of a win (arena-rewards.js).
 export const leagueWords = () => {
-  const { leagueName, league, leagueRules } = content().settlement.arena.texts;
-  return { leagueName, league, leagueRules };
+  const { leagueName, league, leagueRules, winGold, gained, goldRule } = content().settlement.arena.texts;
+  return { leagueName, league, leagueRules, winGold, gained, goldRule };
 };
