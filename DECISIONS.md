@@ -23368,3 +23368,11 @@ Autor: „Do tego trzeba wymyślić dodatkowe źródło zarobkowania dla ludzi, 
 7. **Oddaje się wszystko naraz albo nic** (`handOver` w `src/server/settlement.js`): zapasy z kolumn i wyroby z plecaka jednym zapisem. Czego brakuje, dołoży Skrzynia Konta, każda rzecz osobno, dalej dopiero po pytaniu.
 8. **Kto prosi:** ludzie Bractw narysowani na polanę, po trzech na Bractwo, a przy zleceniu tygodnia mistrz (`orders.people`). Zdań jest dwa razy więcej niż dotąd.
 9. **Testy:** `test/settlement.test.js`, `test/order-level-gold.test.js`, `test/oak-privileges.test.js`.
+
+## Na później: podział na serwery i wolniejsze odsłanianie gry (25.12.2026)
+
+Gracz napisał, że w pierwszej dobie odkrywa się za dużo naraz: człowiek nie wie, w co ręce włożyć, i nie zdąży nauczyć się jednego, zanim otworzy się następne. Autor: „Tak jednym z moich pomysłów jest pozniej podział na serwery. Wypadałoby podwaliny powoli pod to robić, właśnie z założeniem wolniejszego odsłaniania kart i progressu. Nawet same poszczególne miejsca w Osadzie mogłyby być jakoś capowane levelami”, „Albo wolniejsze wbijanie lvli” i „A najlepiej i to i to na raz”.
+
+1. **Obecny serwer to serwer 0.** Zostaje bez kasowania postaci i bez zmiany tempa. Nowe tempo dostanie dopiero serwer 1.
+2. **Oba sposoby naraz:** wolniejsze poziomy i osobny poziom otwarcia dla każdego modułu i każdego miejsca w Osadzie. Dziś cała Osada otwiera się na 20. poziomie, pięć Profesji i Arena na 25., a Gildia i Labirynt na 30. Poziom 25. przychodzi po mniej więcej dobie gry.
+3. **Kolejność:** najpierw kalendarz odsłaniania z tempem poziomów do oceny autora, potem jedno miejsce w danych na tempo serwera (z dzisiejszymi liczbami dla serwera 0), a na końcu sam podział: osobna baza i wybór serwera.
