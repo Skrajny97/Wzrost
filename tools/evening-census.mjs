@@ -239,6 +239,17 @@ const glade = await one(
 );
 console.log('== Teren Bractw');
 console.log(`  postaci od 20. poziomu w grze przez ostatnią dobę ${few(glade.grown)}, na polanie było ${few(glade.came)} (${share(glade.came, glade.grown)}), coś tam zrobiło ${few(glade.played)}`);
+// Who had a standing with the Bractwa before the glade, and who of them took
+// its gifts (`before.paid`, or `gifted` once the glade is off again).
+const known = rules.settlement.standings[1].points;
+const gifts = await one(
+  `SELECT COUNT(*) AS n, COALESCE(SUM(paid), 0) AS paid, COALESCE(SUM(seen), 0) AS seen, COALESCE(SUM(seen AND paid), 0) AS seenPaid FROM (
+     SELECT COALESCE(json_extract(c.settlement, '$.before.paid'), json_extract(c.settlement, '$.gifted')) IS NOT NULL AS paid, c.seen_at > ? AS seen
+     FROM characters c WHERE c.role IN ('player', 'aside') AND json_valid(c.settlement) AND EXISTS (
+       SELECT 1 FROM json_each(COALESCE(json_extract(c.settlement, '$.before.reputation'), json_extract(c.settlement, '$.reputation'), '{}')) r WHERE r.value >= ?))`,
+  [now - 7 * DAY, known],
+);
+console.log(`  znanych w Bractwach co najmniej jako Znajomy ${few(gifts.n)}, podarunki „Nowego początku” wzięło ${few(gifts.paid)}; z grających w ostatnim tygodniu ${few(gifts.seenPaid)} z ${few(gifts.seen)}`);
 
 // The Sklep Systemu's Fridays (friday-sale.js): the goods cheaper on the last
 // two, by their names in the shop.
