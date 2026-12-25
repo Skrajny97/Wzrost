@@ -51,7 +51,7 @@ export const SAFARI = typeof Image === 'function' && drawsAsSafari(navigator.use
 
 // [Epickie skórki]
 /** What a rider lives by who is an epic skin (epic-figure.js). @param {Rider | null} rider @returns {import('./epic-figure.js').Lives | undefined} */
-export const livesOf = (rider) => /** @type {any} */ (rider)?.lives;
+const livesOf = (rider) => /** @type {any} */ (rider)?.lives;
 // [/Epickie skórki]
 
 /** @type {Map<string, Promise<Sheet | null>>} */
