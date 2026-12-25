@@ -134,10 +134,18 @@ SHOULDERS = 6
 CLOAK = 14
 BARBS = 0.8
 DEEP = 70
+# Where the cloak is held, down and to the side from the eyes: there it begins if
+# long hair hides its top.
+HELD = (23, -18)
 # And the light of a window so many from pane to pane, and how near the heart the
 # panes of its chest are.
 SHINES = 4
 CHEST = 14
+# A gown's folds: where they meet, down and to the side from the heart, how many
+# degrees wide each is, and how many ticks the light is behind in one after another.
+WAIST = (20, -4)
+SPREAD = 7
+BEHIND = (0, 1, 2, 0, 1, 0, 2, 1)
 
 sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location('thin_art', os.path.join(ROOT, 'tools/thin-art.py'))
@@ -417,6 +425,7 @@ def plumage(picture, parts, alone, out, steady):
     takes them as `steady` says (maps_of)."""
     if not alone['crest'].any():
         return {}
+    long_haired = (parts == PARTS['hair']).any()
     yy, xx = np.mgrid[:parts.shape[0], :parts.shape[1]]
     face = np.argwhere(parts == PARTS['eyes']).mean(0)
     away = np.hypot(yy - face[0], xx - face[1])
@@ -429,7 +438,8 @@ def plumage(picture, parts, alone, out, steady):
         ways['neck'] = np.argwhere(mantle)[:, 0].min() - face[0]
         neck = (face[0] + steady.get('neck', ways['neck']), face[1])
         over = np.hypot(yy - neck[0], xx - neck[1])
-        ways['mantle'] = over[mantle].max()
+        # (Long hair and the arm hide now more of it, now less: that makes it no longer.)
+        ways['mantle'] = 1 if long_haired else over[mantle].max()
         far = np.where(mantle, SHOULDERS + over * steady.get('mantle', ways['mantle']) / ways['mantle'], far)
     train = alone['train'] | alone['quill']
     top = np.argwhere(train)[:, 0].min()
@@ -448,6 +458,8 @@ def plumage(picture, parts, alone, out, steady):
         # (In a walk an arm may hang before the cloak's top: it begins where it
         # does in most of the pictures.)
         ways['root'] = np.array([top, np.argwhere(train[:top + 3])[:, 1].mean()]) - face
+        if long_haired and ways['root'][0] > HELD[0] + 9:
+            ways['root'] = np.array(HELD, float)
         root = face + steady.get('root', ways['root'])
         top = root[0]
         roots = dict.fromkeys(range(len(spots)), tuple(root))
@@ -478,8 +490,8 @@ def plumage(picture, parts, alone, out, steady):
             blue = picture[y, x, 2] > picture[y, x, 0]
             out[y, x, :3] = (PARTS['spot' if blue else 'ring'], round((CLOAK + long * drawn) / FLIES), int(blue and light[y, x] < DEEP))
     gaze(light, parts, 0 * away, out)
-    hair = parts == PARTS['hair']
-    if hair.any():
+    if long_haired:
+        hair = parts == PARTS['hair']
         # Down each strand from where it is nearest to the eyes.
         roots = np.full(parts.shape, np.inf)
         for strand in pieces(hair):
@@ -521,6 +533,12 @@ def window(picture, parts, alone, out, steady):
             for y, x in pane:
                 far = whole if name in PANES else math.hypot(y - middle[0], x - middle[1])
                 out[y, x, 1:3] = (min(255, round(far / SHINES) + late), int(whole < CHEST) if steady else count % 256)
+    if steady:
+        # The folds of a gown that sways: they spread from the waist, and in some the
+        # light is a little behind, as it is in those of a portrait.
+        for y, x in np.argwhere(parts == PARTS['violet']):
+            fold = math.degrees(math.atan2(x - middle[1] - WAIST[1], y - middle[0] - WAIST[0])) // SPREAD
+            out[y, x, 1] += BEHIND[int(fold) % len(BEHIND)]
     gaze(lightness(picture), parts, np.hypot(*(np.mgrid[:parts.shape[0], :parts.shape[1]] - middle[:, None, None])) / SHINES, out)
     for y, x in np.argwhere(parts == PARTS['topaz']):
         red, green, blue = picture[y, x, :3] / 255

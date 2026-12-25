@@ -674,7 +674,7 @@ export const SPRITES = {
       // [Epickie skórki]
       // The epic skins.
       'skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male', 'skin-moth-female', 'skin-moth-male',
-      'skin-bird-of-vyraj-male', 'skin-living-glass-male',
+      'skin-bird-of-vyraj-female', 'skin-bird-of-vyraj-male', 'skin-living-glass-female', 'skin-living-glass-male',
       // [/Epickie skórki]
     ],
   },
@@ -1583,7 +1583,7 @@ export const SPRITES = {
       // [Epickie skórki]
       // The epic skins, on the large canvas.
       'skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male', 'skin-moth-female', 'skin-moth-male',
-      'skin-bird-of-vyraj-male', 'skin-living-glass-male',
+      'skin-bird-of-vyraj-female', 'skin-bird-of-vyraj-male', 'skin-living-glass-female', 'skin-living-glass-male',
       // [/Epickie skórki]
     ],
   },
@@ -1591,8 +1591,8 @@ export const SPRITES = {
   // What lives in the pictures of the epic skins, and which way it runs
   // (epic-fx.js; tools/epic-maps.py), pixel for pixel over each of them.
   'epic/portraits': { width: 96, height: 128, ids: ['skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male', 'skin-moth-female', 'skin-moth-male', 'skin-bird-of-vyraj-female', 'skin-bird-of-vyraj-male', 'skin-living-glass-female', 'skin-living-glass-male'] },
-  'epic/walkers': { width: 1024, height: 128, ids: ['skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male', 'skin-moth-female', 'skin-moth-male', 'skin-bird-of-vyraj-male', 'skin-living-glass-male'] },
-  'epic/riders': { width: 96, height: 104, ids: ['skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male', 'skin-moth-female', 'skin-moth-male', 'skin-bird-of-vyraj-male', 'skin-living-glass-male'] },
+  'epic/walkers': { width: 1024, height: 128, ids: ['skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male', 'skin-moth-female', 'skin-moth-male', 'skin-bird-of-vyraj-female', 'skin-bird-of-vyraj-male', 'skin-living-glass-female', 'skin-living-glass-male'] },
+  'epic/riders': { width: 96, height: 104, ids: ['skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male', 'skin-moth-female', 'skin-moth-male', 'skin-bird-of-vyraj-female', 'skin-bird-of-vyraj-male', 'skin-living-glass-female', 'skin-living-glass-male'] },
   // [/Epickie skórki]
 };
 
