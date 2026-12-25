@@ -280,3 +280,10 @@ for (const [name, table] of [['pierwszy Awatar', 'avatar_activities'], ['drugi A
   const kinds = await select(`SELECT a.kind AS kind, COUNT(*) AS n FROM ${table} a JOIN characters c ON c.id = a.character_id WHERE c.seen_at > ? AND a.ends_at > ? GROUP BY a.kind ORDER BY n DESC`, [now - 7 * DAY, now]);
   console.log(`  ${name} teraz: ${kinds.map(({ kind, n }) => `${kind} ${few(n)}`).join(', ') || 'nic'}`);
 }
+
+// The goods of a guild gone by itself that came to the Skrzynia Konta as
+// items (till 0.8.83, guilds.js): how many there are, and what the chests of
+// the guilds hold.
+const broken = await one("SELECT COUNT(*) AS n FROM chest_items WHERE json_extract(data, '$.goods') IS NOT NULL", []);
+const held = await one("SELECT COUNT(*) AS n, COALESCE(SUM(json_extract(data, '$.goods') IS NOT NULL), 0) AS goods, COUNT(DISTINCT guild_id) AS guilds FROM guild_chest", []);
+console.log(`== Skrzynie Gildii: ${few(held.guilds)} gildii, ${few(held.n)} wierszy, z tego paczek towarów ${few(held.goods)}; towarów zapisanych w Skrzyni Konta jako przedmioty: ${broken.n === 0 ? 'żadnego' : broken.n < 3 ? 'kilka' : broken.n}`);
