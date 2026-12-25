@@ -1,0 +1,23 @@
+{
+  "id": "epic3-cleric-angel",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Fallen Angel, a mighty angel cast down from heaven, clearly dark: a tall powerful man about thirty years old, his noble handsome human face fully visible, bright and well drawn, light natural skin, clean-shaven, eyes glowing gold, very long straight silver hair falling over his shoulders, two enormous wings of ash-black feathers whose every edge glows like burning coal in orange and gold are folded behind him and reach down to the ground like a royal cloak, behind his head stands a large broken golden halo, a thick ring of gold with one piece missing and glowing cracks, black plate armour with rich golden ornament, a jagged crack of blinding white-gold light runs across the breastplate over his heart, a long torn black tabard with a golden hem, black and gold greaves, one hand holds upright at his side a long golden war mace whose heavy flanged head is made of pure white light, the other hand is open and calm, a palette of ash black, old gold, ember orange and white light; no white wings, no white robes, no sword; stands calm and proud for the portrait, chest to the viewer in three-quarter view, both feet firmly on the ground, whole inside the image with empty space on every side, nothing cut off, tall heroic human proportions with a small head, the figure about four fifths of the image height, nothing floating around the figure, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/archangel-male.png",
+      "usage": "only the calm proud stance, the human body proportions, the height, the size of the head, the light human skin and the level of detail; not the white wings, not the white and gold clothes"
+    },
+    {
+      "path": "src/client/art/portraits/cleric-male.png",
+      "usage": "the drawing of the human face and the light skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08041824067963495
+  },
+  "images": 4
+}
