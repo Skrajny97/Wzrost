@@ -1,0 +1,14 @@
+{
+  "id": "osada-oak-snow",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art game object seen from above at an angle, the crown of a mighty old oak tree in deep winter: thick fresh white snow lies in a soft heavy cap on top of each of the four round clouds of leaves, on the golden amber one at the upper left, on the blue one at the upper right, on the olive green one at the lower left and on the brick red one at the lower right; the snow has large rounded lumps, soft pale blue shadows, a thin dark blue outline on top and a rounded, uneven, hanging lower edge, with a few leaves of the cloud's own colour poking through at the edge; below the snow every cloud of leaves keeps its own strong colour; thin snow lies along the upper sides of the bare brown boughs and roots, and fresh snow lies on the round grey stone table around the open book and on its round step; the same pixel art style, the same light from the upper left and the same outlines as the rest of the tree; no icicles, no snow on the ground, no ground, no falling snowflakes, no speckles, no lights, no people, no letters, no text",
+  "style": "src/client/art/camp/campfire-1.png",
+  "input": "art/inputs/winter/oak.png",
+  "mask": "art/inputs/winter/oak-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08020120673709445
+  },
+  "images": 1
+}
