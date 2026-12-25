@@ -10,9 +10,10 @@
 // hangs only on its number. Its place on the board stays; the board goes back
 // with the road (epic-fx.js).
 
-import { chance, colours, put, shaped, under } from './epic-paint.js';
+import { EMBER } from './epic-moth.js';
+import { chance, colours, put, shaped, under } from './epic-pixels.js';
 
-/** @typedef {import('./epic-paint.js').Board} Board */
+/** @typedef {import('./epic-pixels.js').Board} Board */
 /** @typedef {import('./epic-paint.js').Living} Living */
 
 // The mountain's stone and ice, and the storm's gold as it cools.
@@ -21,7 +22,7 @@ const ICE = colours('265274 34698c 5aa0bf 8acee6 b5e1ee e0f1f5 f2fbfc');
 const GOLD = colours('8a6a34 a87a2a dca936 f0c040 f9dc62 ffe98e fdfce6 ffffff');
 
 /** For how many ticks a mark is there, on foot and under a mount. @type {Record<Living, { walk: number, ride: number }>} */
-export const LIFE = { mountain: { walk: 20, ride: 14 }, storm: { walk: 20, ride: 7 } };
+export const LIFE = { mountain: { walk: 20, ride: 14 }, storm: { walk: 20, ride: 7 }, moth: { walk: 18, ride: 11 } };
 /** How far a mark reaches to each side of its place and over the road, in pixels. */
 export const REACH = { back: 30, on: 26, up: 18, down: 4 };
 
@@ -43,14 +44,15 @@ export function paintMark(board, living, place, { x, y, long, drop = null }, num
       stamp(board, x, y, long, number, age);
       if (drop) splash(board, x + drop.x, y, age - drop.lands);
     }
-  } else if (place === 'ride') spark(board, x, y, number, age);
+  } else if (living === 'moth') gaze(board, x, y, age, place === 'ride' ? SMALL : LARGE);
+  else if (place === 'ride') spark(board, x, y, number, age);
   else scorch(board, x, y, number, age);
 }
 
 /** How high something thrown up is after `age` ticks; below nothing once it lies. @param {number} age @param {number} speed @param {number} weight */
 const height = (age, speed, weight) => speed * age - (weight * age * age) / 2;
 
-/** A shape on the road, its shades by the number of their colour. @param {Board} board @param {import('./epic-paint.js').Shape} shape @param {number} left @param {number} top @param {Uint32Array} tints */
+/** A shape on the road, its shades by the number of their colour. @param {Board} board @param {import('./epic-pixels.js').Shape} shape @param {number} left @param {number} top @param {Uint32Array} tints */
 function lay(board, { wide, shades }, left, top, tints) {
   for (let n = 0; n < shades.length; n += 1) if (shades[n]) put(board, left + (n % wide), top + Math.floor(n / wide), tints[shades[n]]);
 }
@@ -249,4 +251,27 @@ function spark(board, x, y, number, age) {
   if (age === 0) lay(board, FLINT, x - 4, y - 4, GOLD);
   crawl(board, x + 1, y, number, age, 15);
   crumbs(board, x + 1, y, number, age, 9, -1.2);
+}
+
+// ---- The moth ----
+
+// The eye of a moth's wing opens on the road where a foot has stood, looks, and
+// closes. How far it reaches to each side and up and down, and how wide its
+// iris is; and at each tick how far open it is and how hot (epic-moth.js EMBER).
+const LARGE = { long: 11, tall: 3, iris: 1.9, open: [0.2, 0.6, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.9, 0.75, 0.6, 0.45, 0.3, 0.15, 0], hot: [9, 9, 9, 8, 8, 7, 7, 6, 6, 5, 5, 5, 4, 4, 3, 3, 2, 1] };
+const SMALL = { long: 7, tall: 2, iris: 0.9, open: [0.3, 1, 1, 1, 1, 1, 1, 0.8, 0.6, 0.3, 0], hot: [9, 9, 8, 8, 7, 6, 6, 5, 4, 3, 2] };
+const DUSK = colours('231932 342a52');
+
+/** @param {Board} board @param {number} x its middle @param {number} y @param {number} age @param {typeof LARGE} eye */
+function gaze(board, x, y, age, { long, tall, iris, open, hot }) {
+  for (let k = -long; k <= long; k += 1) {
+    const high = Math.round(tall * open[age] * (1 - (k * k) / ((long + 1) * (long + 1))));
+    for (let row = -high; row <= high; row += 1) {
+      const lid = Math.abs(row) === high;
+      const far = Math.hypot(k / 1.7, row);
+      const step = lid ? hot[age] - (Math.abs(k) > long - 3 ? 2 : 0) : far < 0.9 ? hot[age] + 1 : far < iris ? hot[age] - 2 : -1;
+      if (step >= 0) put(board, x + k, y + row, EMBER[Math.min(EMBER.length - 1, step)]);
+      else if (!lid) put(board, x + k, y + row, DUSK[far < iris + 1 ? 0 : 1]);
+    }
+  }
 }

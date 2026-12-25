@@ -898,6 +898,17 @@
       "living": "storm"
     },
     {
+      "id": "duskbringer",
+      "switch": "epicSkins",
+      "kind": "outfit",
+      "name": "Zmierzchnica",
+      "description": "Fioletowa zbroja, kościana maska z czułkami i złożone skrzydła ćmy. Wędruje po nich światło: od złotej czaszki do oczu maski i z powrotem. Cień nosi je na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "price": 1500,
+      "classId": "shadow",
+      "look": "skin-moth",
+      "living": "moth"
+    },
+    {
       "id": "winter-warrior",
       "kind": "outfit",
       "name": "Zbroja Szczodrych Godów",

@@ -41,7 +41,7 @@ export const MODULES = [
   {
     mark: 'Epickie skórki',
     on: (vars) => vars.EPIC_SKINS === 'on',
-    media: /^\/art\/(epic\/|\w+\/(\w+\/)*[\w-]*skin-(mountain-spirit|wrath-of-heavens)-)/,
+    media: /^\/art\/(epic\/|\w+\/(\w+\/)*[\w-]*skin-(mountain-spirit|wrath-of-heavens|moth)-)/,
   },
 ];
 

@@ -35,10 +35,11 @@ function world(vars) {
   };
 }
 
-test('one for the Warrior and one for the Mage so far, 1500 Punktów Systemu each, behind their switch', () => {
+test('one for the Warrior, one for the Mage and one for the Cień so far, 1500 Punktów Systemu each, behind their switch', () => {
   assert.deepEqual(skins.map(({ id, kind, classId, price, living, switch: by }) => [id, kind, classId, price, living, by]), [
     ['mountain-spirit', 'outfit', 'warrior', 1500, 'mountain', 'epicSkins'],
     ['wrath-of-heavens', 'outfit', 'mage', 1500, 'storm', 'epicSkins'],
+    ['duskbringer', 'outfit', 'shadow', 1500, 'moth', 'epicSkins'],
   ]);
 });
 
@@ -90,7 +91,7 @@ describe('before one of them is in the shop', () => {
   };
   const said = (data, game = off, trial = off) => checkLiving(data, game, trial).filter((error) => error.includes('mountain-spirit'));
 
-  test('the data tells it as it is, and nothing of these two is missing: the test version may have them', () => {
+  test('the data tells it as it is, and nothing of these is missing: the test version may have them', () => {
     assert.deepEqual(validateData(), []);
     assert.ok(skins.every((item) => !item.unfinished));
     assert.deepEqual(checkLiving(loadData(), off, on), []);
