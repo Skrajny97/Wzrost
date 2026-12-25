@@ -346,3 +346,12 @@ Składa je `art9/make9.py` (części z pierwszej tury: `base9.py`, polecenia: `p
 - `ruch/final/ptak-z-wyraju-female*`, `ruch/final/zywy-witraz-female*` (`finals10w.py`). W maskach jest nowa część `hair`.
 - Odcienie (`tones/tonesw.py`): `skin-bird-of-vyraj-female`, `skin-living-glass-female`, drugi jeździec w `odcienie/riders-2`.
 - Filmy: `film10w.py`, po dwa na kobietę, osobno dla każdego jeźdźca.
+
+## Napierśnik Witrażu (poprawka z 25.12, noc)
+
+- Pierwszy napierśnik w chodzie i u obu jeźdźców wyglądał jak nagie, złote ciało. Teraz to zamknięty pancerz z płaskich szybek w ciemnym ołowiu, z kołnierzem i brązową krawędzią przy ramieniu i przy pasie.
+- PixelLab dał po cztery szkice (`epic11-glass-cuirass`, najbliższy 341415474, i `epic11-glass-rider-cuirass`). Ostateczny napierśnik jest rysowany ręcznie, szybka po szybce, według linii ołowiu i kolorów z portretu 3526-B (`even/cuirass.py`), bo w każdej klatce musi być ten sam.
+- W chodzie jest jeden rysunek (`WALK`) dla wszystkich ośmiu klatek. Przesuwa się z ciałem, a naramiennik i ręka go zasłaniają. Mniejszy (`RIDE`) mają obaj jeźdźcy.
+- Pas też jest teraz jeden we wszystkich klatkach. Wcześniej w klatkach 2–8 leżał piksel wyżej albo piksel dalej do przodu.
+- Maska `chest` bierze szybki prosto z rysunku: bez ołowiu, kołnierza i krawędzi. Klamra i złote części pasa zostały w niej jak u mężczyzny.
+- Napierśnik mężczyzny jest bez zmian.

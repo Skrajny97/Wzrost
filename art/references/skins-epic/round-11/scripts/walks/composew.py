@@ -2,7 +2,8 @@
 import json,sys
 sys.path[:0]=['/tmp/claude-0/s/948221237035/scratchpad/skins/even']
 from PIL import Image
-import compose as c, cloaks, women
+import compose as c, cloaks, women, cuirass
+SEEN={}
 from bodies import rgb,HX,lum,sat,poly,N4,N8,CL,parts,seal
 RISE=c.RISE
 HANG=['..OOOO..','.OHMMMO.','OMHHHHMO','NHHHHHNO','NHHHHHNO','ONHNHNHO','ONHNHNO.','.ODDDO..']
@@ -172,6 +173,8 @@ def glassw():
         U[k]=Image.new('RGBA',(128,128),CL); t=U[k].load()
         for v,q in u.items(): t[v]=q
     c.who_is='glass'; c.slide(U[2],2,[(52,34),(66.6,34),(67.4,41),(66,47.6),(63,49.6),(54,49.6),(52,46)]); c.slide(U[2],5,ARM[2],(56,74)); c.slide(U[2],-1,[(67,40),(82,40),(82,62),(67,62)]); c.slide(U[3],1,[(54,35),(68.6,35),(69.6,42),(68,49.6),(56,49.6),(54.6,46)]); c.slide(U[3],3,[(66,60),(73,60),(79,70),(79,73),(74,73),(69,70.4),(65,66)],(60,72))
+    first=U[0].copy()
+    for k in range(5): SEEN[k]=cuirass.wear(U[k],k,first)                  # the breastplate of glass panes from her portrait: one drawing for all pictures
     head,back=glass_parts(); out=[]; USE=[0,1,2,3,4,3,2,1]
     for k in range(8):
         dy=2+RISE[k]; u=U[USE[k]].load(); body={}
@@ -205,6 +208,9 @@ def glassw():
         g=Image.new('RGBA',(128,128),CL); t=g.load()
         for v,q in o.items(): t[v]=q
         c.tidy(g); out.append(g); LAY[who,k]=dict(cloak={v for v in F if o.get(v)==F[v] and v not in body and v not in H},hair={v for v in H if v not in body})
+        plate={v:rgb(cuirass.PAL[ch]) for v,ch in SEEN[USE[k]].items()}; bad=[v for v,q in plate.items() if t[v]!=q]
+        if bad: print('plate changed',k+1,len(bad),bad[:12])
+        LAY[who,k]['chest']={v for v,ch in SEEN[USE[k]].items() if t[v]==plate[v] and ch in 'RrsOoaAyYwW' and v[1]>=45+RISE[k]}
     return out
 SHADES={'eab087','cb8e71','b27460','97653f','6d4939','c08a69','a5704f','7a5038','543627','5a3a28'}
 FLESH={'birdw':({'bb8765':'cb8e71','ae8674':'b27460','8e6142':'97653f','9d8665':'97653f','a06e59':'97653f'},(63,33,76,43)),'glassw':({'e9b69c':'eab087','e3a47f':'eab087','cfa48d':'cb8e71','bc846c':'b27460','8f674f':'97653f','8e6045':'97653f'},(65,32,76,40))}

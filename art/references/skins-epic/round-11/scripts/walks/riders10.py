@@ -1,8 +1,9 @@
 # riders10.py: the riders of the two women on the large box (96 x 104, saddle at 42, 67): the skin of the portraits, the eyes' light, short reins in front of the hands like on the accepted riders
-import os,sys
+import json,os,sys
 sys.path[:0]=['/tmp/claude-0/s/948221237035/scratchpad/skins/art3','/tmp/claude-0/s/948221237035/scratchpad/skins/even']
 from PIL import Image
 from finish3 import tidy
+import cuirass
 from bodies import rgb,HX,lum,sat,poly,N4,N8,CL
 W='../walk/'
 SKIN={'e3aa8a':'eab087','bb7b65':'cb8e71','be846c':'cb8e71','a06e59':'97653f','986552':'97653f','855039':'6d4939','f1ac89':'eab087','c58063':'cb8e71','b0775b':'cb8e71','8d5a42':'97653f'}
@@ -47,7 +48,8 @@ def glassw(n):
     if n==2:
         for v in ((52,60),(55,60)): p[v]=CL
     for v in ((53,74),(53,76)): p[v]=CL
-    up=3 if n==1 else 2; g=Image.new('RGBA',im.size,CL); g.paste(im,(0,-up)); return g      # as high in the saddle as her man
+    up=3 if n==1 else 2; g=Image.new('RGBA',im.size,CL); g.paste(im,(0,-up))      # as high in the saddle as her man
+    json.dump(sorted(cuirass.ride(g,n)),open(f'chest-glassw-{n}.json','w')); return g
 if __name__=='__main__':
     for who in sys.argv[1:]:
         for n in (1,2):
