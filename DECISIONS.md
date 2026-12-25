@@ -22643,7 +22643,7 @@ Autor: „Trzeba dodać więcej nagród po uzbieraniu jakiejś ilości wielkich 
    - **Niedźwiedź Przewodnik** (`bear`): idzie jak Turoń i Bies, z jednego rysunku (`tools/walk-rig.py`, plan `BEAR`). Krok trwa 1,2 s, a raz w pętli niedźwiedź pochyla nos do drogi. Nic nie lata wokół niego, bo to miejsce aury (autor, 24.12.2026: „te kryształki co za nim latają będą kolidować z aurą, więc trzeba je wywalić”). Światło mają tylko latarnie przy siodle i znak na łopatce, który nigdy się nie wygina. Do pobrania 132 kB. Wszyscy jeźdźcy pasują bez zmian.
 9. **Testy:** `test/guild-map-api.test.js` (3., 5., 10., 15., 25., 50., 55. i 100. skrzynia, kilka stuknięć naraz, dwie skrzynie naraz, brak miejsca w plecaku, ozdoba dodana później), `test/guild-map-page.test.js` i `test/gate-chest.test.js`.
 
-## Mapa za Bramą: drużyna w drodze (25.12.2026, czeka na ocenę wyglądu przez autora)
+## Mapa za Bramą: drużyna w drodze (25.12.2026, przyjęta jako 3507, w grze od 0.8.77)
 
 Autor (25.12.2026): „brakuje takiego ekranu jak w Eksploracji ze wszyscy ida obok siebie a ładnie by urozmaiciło temat”. Pierwszą wersję odrzucił (3491), bo na telefonach jeźdźcy zachodzili na siebie: „Na wszystkich telefonach trzeba oddalić widok żeby się nie zasłaniali”. Punkty 3–6 to wersja po tej uwadze.
 
