@@ -16,6 +16,7 @@ import { hutsArt, hutsSprite } from './art.js';
 import { fill, h } from './dom.js';
 import { formatMinutes, formatNumber } from './format.js';
 import { counted, listed } from './huts-now.js';
+import { oakLook, oakLooks } from './huts-oak-looks.js';
 import { t } from './i18n.js';
 import { call } from './state.js';
 import { openSheet, toast } from './ui.js';
@@ -187,6 +188,9 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
       toast(error.message);
       return;
     }
+    // A look to choose from (3500-3) in the stead of today's window.
+    const chosen = oakLook();
+    if (chosen) return looks[chosen](words);
     const { oak } = now();
     const canvas = h('canvas', { width: SIZE, height: SIZE, 'aria-hidden': 'true' });
     const taken = Object.fromEntries(words.boughs.map((bough) => [bough.id, bough.leaves.filter((leaf) => oak.leaves.includes(leaf.id)).length]));
@@ -375,6 +379,8 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
       ripeCard(),
     );
   }
+
+  const looks = oakLooks({ now, change, statusOf, shown, nearer: nearerAcorns, go, storeArt, feastSheet });
 
   return { oakSheet, feastSheet };
 }
