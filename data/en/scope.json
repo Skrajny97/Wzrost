@@ -881,6 +881,7 @@
     "src/client/companions.js", "src/client/companion-page.js",
     "src/client/casino.js",
     "src/client/wanted.js",
+    "src/client/order-notes.js",
     "src/client/trial-hall.js",
     "src/client/pvp-arena.js",
     "src/client/card-arena.js",

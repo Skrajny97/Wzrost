@@ -125,6 +125,14 @@ const COMPANION_FORMS = [
   'warrior-male-immortal', 'warrior-male-ravager', 'warrior-male-titan', 'warrior-male-unstoppable', 'warrior-male-world-shield',
 ];
 
+// Who asks for the orders on the Tablica zleceń (data/settlement.json,
+// orders.people), each cut to its outline, with its width and height in
+// pixels, so that a note keeps their place before the picture comes.
+const ORDER_FOLK = {
+  dobrochna: [29, 40], dzierzka: [21, 41], gniewko: [23, 40], goworek: [26, 41], mikora: [22, 40], mszczuj: [28, 37],
+  nawojka: [19, 41], pakoslawa: [29, 40], przeclaw: [21, 38], stronislawa: [26, 42], wojslaw: [28, 43], zegota: [23, 38],
+};
+
 // The ids with a sprite file, and the size it was drawn at.
 export const SPRITES = {
   monsters: {
@@ -1162,6 +1170,19 @@ export const SPRITES = {
     fit: true,
     ids: ['board', 'enchanter', 'hermitage', 'tavern', 'market', 'herbalist', 'forge', 'tannery', 'stable', 'casino', 'trial-hall', 'arena', 'torch', 'torch-off'],
   },
+  // The notes on the Tablica zleceń (order-notes.js): who asks, the four
+  // masters' busts by their Bractwo (96×128), its wax seal (40×40) and the
+  // acorn of the oak (32×32). In a folder of their own, so that the iPhone
+  // app has them whatever other pictures it goes without
+  // (tools/ios-client.mjs). The planks under the notes are among the Osada's
+  // pictures (board-planks, styles.css).
+  orders: {
+    width: 96,
+    height: 128,
+    fit: true,
+    ids: ['acorn', ...Object.keys(ORDER_FOLK).map((id) => `folk-${id}`), ...['herbalists', 'hunters', 'merchants', 'smiths'].flatMap((id) => [`master-${id}`, `seal-${id}`])],
+    folk: ORDER_FOLK,
+  },
   // The Salon Gier's games on the screen (data/settlement.json, casino.show;
   // PixelLab, 550.1 C, 550.2 B): the Koło Fortuny and the Loteria's drum,
   // 128×128, and the ticket and the pointer over the wheel, 64×64.
@@ -1949,6 +1970,15 @@ export const godBust = (godId) =>
   available['guild/gods'].has(godId)
     ? sharp(h('img', { src: `/art/guild/gods/${godId}.png`, alt: '', width: 96, height: 128, class: 'sprite god-bust', decoding: 'async', draggable: 'false' }))
     : null;
+// A picture on the Tablica's notes (`orders` above), or null while there is
+// none. Its own size goes with it (`--w`, `--h`), and the note says how many
+// times larger it stands (`--pixel`, styles.css), always a whole number.
+export function orderSprite(id) {
+  if (!available.orders.has(id)) return null;
+  const [kind, name] = id.split('-');
+  const [width, height] = { folk: ORDER_FOLK[name], master: [96, 128], seal: [40, 40] }[kind] ?? [32, 32];
+  return sharp(h('img', { src: `/art/orders/${id}.png`, alt: '', width, height, class: 'sprite', vars: { '--w': width, '--h': height }, decoding: 'async', draggable: 'false' }));
+}
 export const residentBust = (residentId) =>
   available.residents.has(residentId)
     ? sharp(h('img', { src: `/art/residents/${residentId}.png`, alt: '', width: 96, height: 128, class: 'sprite resident-bust', decoding: 'async', draggable: 'false' }))

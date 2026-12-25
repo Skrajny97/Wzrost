@@ -23354,3 +23354,21 @@ Autor: „Dodaj podziały w Skrzyni Gildii, tak by limit 50 miejsc obejmował ty
 ## „Wyczyść wszystkie (30 z 60)” (25.12.2026)
 
 Autor zobaczył na przycisku „Wyczyść wszystkie (30)” i pomyślał, że Portale wróciły do 5 czyszczeń: „cofnales chyba portale x10 a miales tego nie robić”. Liczba mówiła, ile czyszczeń zostało na dziś (rano zużył 30, gdy było jeszcze po 5), a czytało się ją jak limit. Przycisk pokazuje teraz obie: ile zostało i ile jest na dzień w portalach z pokonanym stopniem.
+
+## Tablica zleceń na deskach (25.12.2026, od 0.8.84)
+
+Autor: „Niech te zlecenia się też lepiej wyświetlają w sensie będą ładniej zwizualizowane”, a o żołędziach: „Tylko niech te zlecenia mają napisane ile procent żołędzia dają albo coś”. Makiety 3549 przyjęte. Kod: `src/client/order-notes.js`, style „The orders on the Tablica zleceń as notes” w `styles.css`.
+
+1. **Kartki zamiast rozwijanej listy.** Zlecenia wiszą na deskach jak kartki na gwoździach: złote zlecenie dnia i zlecenie tygodnia z popiersiem mistrza Bractwa na całą szerokość, zwykłe po dwa w rzędzie, a na komputerze po cztery. Kartka mówi, kto prosi, o co i ile tego jest, ile złota i ile procent żołędzia da zlecenie.
+2. **Skrzynia Konta liczy się od razu:** „9 + 12 / 21”, jaśniejszy kawałek paska i mała skrzynia przy obrazku. „Oddaj” dalej najpierw pyta, a przy kilku rzeczach mówi, ile czego weźmie.
+3. **Reszta w okienku.** Stuknięcie kartki poza przyciskami pokazuje to, co mówiła rozwinięta karta: zdanie, termin, stan w Skrzyni Konta, reputację, uwagi o wyrobach i „Poproś gildię” przy każdej brakującej rzeczy.
+4. **Puste miejsca** odliczają czas do następnego zlecenia, a czwarte przypomina o przywileju z Dębu Bractw. Po północy tablica sama prosi o zlecenie nowego dnia.
+5. **Sołtys jest pod tablicą**, nie nad nią, a karta „Bractwa” pod zleceniami zniknęła, bo stopnie są w okienku dębu. Adres jego stołu do kart (`#/osada/board/cards`) nadal pokazuje sołtysa i karty na górze.
+6. **Rozstrzygnięte szczegóły:**
+   - każdy obrazek stoi w całkowitej wielokrotności swojej wielkości, a pochyla się tylko papier, żeby piksele i litery zostały proste;
+   - na ekranach do 340 px tablica zajmuje całą szerokość telefonu, więc postać i rzecz mieszczą się obok siebie także tam;
+   - pojedyncza szeroka kartka na komputerze zajmuje cały rząd;
+   - „Poproś gildię” prosi tylko o to, czego brakuje także ze Skrzynią Konta;
+   - kropka na zakładce liczy własne zapasy postaci, jak serwer, ale już wszystkie rzeczy ze zlecenia i zlecenie dnia.
+7. **Grafiki** ludzi, pieczęci, żołędzia i mistrzów są skopiowane do `src/client/art/orders/`, bo aplikacja na iPhone'a nie ma folderów modułu Bractw. Popiersia nazywają się od Bractwa (`master-hunters`), nie od imion.
+8. **Testy:** `test/order-notes-page.test.js`, `test/review-screens.test.js`, `test/client.test.js`.

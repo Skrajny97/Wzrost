@@ -244,6 +244,10 @@ test('every sprite on the list has its file at its size, and every class has its
     'settlement-board': ['settlement', 'settlement-winter'],
     // The Osada's places with snow on their roofs (1063 v2).
     'settlement-winter': data('settlement').places.map((place) => place.id),
+    // The notes on the Tablica zleceń (order-notes.js): everybody who asks for
+    // an order (data/settlement.json, orders.people), the masters' busts and
+    // the wax seals by their Bractwo, and the acorn.
+    orders: ['acorn', ...data('settlement').brotherhoods.flatMap(({ id }) => [`master-${id}`, `seal-${id}`, ...data('settlement').orders.people[id].others.map((person) => `folk-${person.id}`)])],
     // The inner regions' circles and the lands' cards on the Walka screen.
     areas: data('regions').flatMap((region) => region.areas.map((area) => area.id)),
     lands: data('regions').map((region) => region.id),
@@ -434,6 +438,13 @@ test('every sprite on the list has its file at its size, and every class has its
   // (3046 B, 22.12.2026).
   for (const kind of ['herbs', 'potions', 'minerals', 'fish', 'crops', 'dishes']) assert.deepEqual(known[kind].filter((id) => !SPRITES[kind].ids.includes(id)), [], `${kind}: in data/, with no picture`);
   assert.deepEqual(known['map-places'], SPRITES['map-places'].ids);
+  // So has everybody who asks for an order, and a note keeps them a place of
+  // their own size.
+  assert.deepEqual([...known.orders].sort(), [...SPRITES.orders.ids].sort());
+  for (const [id, size] of Object.entries(SPRITES.orders.folk)) {
+    const png = readFileSync(join(CLIENT, 'art/orders', `folk-${id}.png`));
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], size, `orders: ${id}`);
+  }
   assert.deepEqual(data('classes').map((cls) => cls.id).filter((id) => !classArtIds.includes(id)), []);
   // Every class has its portraits with all the skin tones.
   assert.deepEqual(
