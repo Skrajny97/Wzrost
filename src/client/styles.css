@@ -18244,6 +18244,20 @@ button.farm-plot {
   line-height: 1.5;
 }
 
+/* A room's window fits a phone's screen before its building part is opened. */
+.sheet-body:has(.huts-level) {
+  gap: 9px;
+}
+
+.sheet-body:has(.huts-level) .huts-lead {
+  margin: 0;
+  line-height: 1.35;
+}
+
+.sheet-body:has(.huts-level) .section-title {
+  margin: 3px 0 0;
+}
+
 /* A choice or a switch: a line with a picture, a name and what it gives. */
 .huts-switches,
 .huts-workers {

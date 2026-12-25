@@ -129,7 +129,10 @@ test('when nothing waits, „Co teraz” says what comes next: what can be built
   assert.match(plain(hintOf(place({ huts }))), /^Wszyscy pracują\. W Izbie herbalists-0 zbierzesz towar/);
   assert.equal(hintOf(place()).id, 'calm');
   assert.equal(plain(hintOf(place({ evening: { id: 'szczodre-gody', name: 'Szczodre Gody' } }))), 'Szczodre Gody: wszyscy świętują pod dębem. Do pracy wrócą rano.');
-  assert.equal(amountOf({ kind: 'store', key: 'food' }, 6).replace(/\u00a0/g, ' '), '6 jedzenia');
+  const amount = (...of) => amountOf(...of).replace(/\u00a0/g, ' ');
+  assert.deepEqual([1, 3, 5].map((count) => amount({ kind: 'store', key: 'tools' }, count)), ['1 narzędzie', '3 narzędzia', '5 narzędzi']);
+  assert.deepEqual([1, 3, 5].map((count) => amount({ kind: 'store', key: 'medicine' }, count, [], { of: true })), ['1 leku', '3 leków', '5 leków']);
+  assert.equal(amount({ kind: 'store', key: 'food' }, 6), '6 jedzenia');
   assert.equal(whereIs({ in: 'w Kuźni' }), 'W\u00a0Kuźni');
 });
 

@@ -1104,7 +1104,7 @@ export function mountHuts(container, { title, back }) {
   }
 
   // A thing and how much of it, in words beside its picture: „168 drewna”.
-  const amount = (good, count) => amountOf(good, count, state.content.resources);
+  const amount = (good, count, of = false) => amountOf(good, count, state.content.resources, { of });
   const sum = (good, count, text = amount(good, count)) => h('li', {}, good.kind === 'store' ? storeArt(good.key, 24) : good.kind === 'resource' ? resourceArt(good.key, 24) : goodArt(good), h('span', { text }));
 
   // What the glade goes without while somebody is away for a day: what their
@@ -1115,9 +1115,9 @@ export function mountHuts(container, { title, back }) {
     const { of } = personNow(id);
     const { room, good, wagon, house } = missed;
     const why = (what) => t('{what}, bo {room} zostanie bez {of}', { what, room, of });
-    if (good) return good.count > 0 ? [sum(good, good.count, why(amount(good, good.count)))] : [];
+    if (good) return good.count > 0 ? [sum(good, good.count, why(amount(good, good.count, true)))] : [];
     if (wagon !== undefined) return wagon > 0 ? [sum({ kind: 'gold' }, wagon, why(t('towaru na wóz za {gold} złota', { gold: formatNumber(wagon) })))] : [];
-    if (house) return Object.entries(house).filter(([, count]) => count > 0).map(([key, count]) => sum({ kind: 'store', key }, count, why(amount({ kind: 'store', key }, count))));
+    if (house) return Object.entries(house).filter(([, count]) => count > 0).map(([key, count]) => sum({ kind: 'store', key }, count, why(amount({ kind: 'store', key }, count, true))));
     return missed.idle ? [h('li', {}, h('span', { text: t('{room} nie będzie pracować bez {of}', { room, of }) }))] : [];
   }
 
@@ -1174,7 +1174,7 @@ export function mountHuts(container, { title, back }) {
           'section',
           { class: 'huts-build huts-road-sum' },
           h('h3', { class: 'section-title', text: pair ? t('Co przyniosą') : t('Co przyniesie') }),
-          h('ul', { class: 'huts-sums' }, chosen.brings.map((good) => { const count = Math.max(1, Math.round(good.count * hands)); return sum(good, count, t('około {what}', { what: amount(good, count) })); })),
+          h('ul', { class: 'huts-sums' }, chosen.brings.map((good) => { const count = Math.max(1, Math.round(good.count * hands)); return sum(good, count, t('około {what}', { what: amount(good, count, true) })); })),
           h('h3', { class: 'section-title', text: t('Czego w domu ubędzie') }),
           less.length > 0 ? h('ul', { class: 'huts-sums' }, less) : line(t('Niczego, reszta sobie poradzi.')),
         ),

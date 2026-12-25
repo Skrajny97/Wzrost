@@ -28,6 +28,8 @@ export function wagonSheets({ now, change, personNow, facesRow, goodArt }) {
   const again = () => wagonSheet({ anew: false });
   const line = (text, more = '') => h('p', { class: `muted${more}`, text });
   const brought = (goods) => listed(goods.map((good) => amountOf(good, good.count, state.content.resources)));
+  // A gem is itself, whatever comes with it is about so much.
+  const about = ([gem, ...rest]) => (gem.kind === 'mineral' ? (rest.length > 0 ? t('{gem} i około {goods}.', { gem: gem.name, goods: brought(rest) }) : `${gem.name}.`) : t('Około {goods}.', { goods: brought([gem, ...rest]) }));
 
   // What is on it, now and by Monday, in a sentence or two.
   function loadSays({ gold, goldMonday, load, full, away }) {
@@ -93,7 +95,7 @@ export function wagonSheets({ now, change, personNow, facesRow, goodArt }) {
     const arts = { gold: () => goldArt(32), timber: () => resourceArt('wood', 32), gem: () => goodArt({ kind: 'mineral', key: wagon.brings.gem[0]?.kind === 'mineral' ? wagon.brings.gem[0].key : 'amethyst' }) };
     const goods = wagon.brings[back];
     const lacks = back === 'gem' && wagon.gemLacks > 0;
-    const text = lacks ? t('Do klejnotu zabraknie towaru za około {gold} złota.', { gold: formatNumber(wagon.gemLacks) }) : goods.length > 0 ? t('Około {goods}.', { goods: brought(goods) }) : t('Zależy od tego, ile towaru będzie na wozie.');
+    const text = lacks ? t('Do klejnotu zabraknie towaru za około {gold} złota.', { gold: formatNumber(wagon.gemLacks) }) : goods.length > 0 ? about(goods) : t('Zależy od tego, ile towaru będzie na wozie.');
     const on = wagon.back === back;
     return h(
       'button',

@@ -18,10 +18,21 @@ const tied = (words) => words.replace(/ /g, '\u00a0');
 /** „a, b i c”. */
 export const listed = (parts) => (parts.length > 1 ? `${parts.slice(0, -1).join(', ')}${t(' i ')}${parts.at(-1)}` : (parts[0] ?? ''));
 
-/** So many things of a kind after a number: „105 drewna”, „6 jedzenia”. `genitive` of the camp's resources comes with the content. */
-export function amountOf(good, count, resources) {
+/**
+ * So many things of a kind: „105 drewna”, „6 jedzenia”, „3 narzędzia”. `of`:
+ * after a word that takes the genitive („brakuje 3 narzędzi”, „około 3
+ * narzędzi”). `genitive` of the camp's resources comes with the content.
+ */
+export function amountOf(good, count, resources, { of = false } = {}) {
   const number = formatNumber(count);
-  if (good.kind === 'store') return tied({ food: t('{count} jedzenia', { count: number }), tools: t('{count} narzędzi', { count: number }), medicine: t('{count} leków', { count: number }) }[good.key]);
+  if (good.kind === 'store') {
+    const says = {
+      food: () => t('{count} jedzenia', { count: number }),
+      tools: () => (of && count !== 1 ? t('{count} narzędzi', { count: number }) : of ? t('{count} narzędzia', { count: number }) : counted(count, '{count} narzędzie', '{count} narzędzia', '{count} narzędzi')),
+      medicine: () => (of && count !== 1 ? t('{count} leków', { count: number }) : of ? t('{count} leku', { count: number }) : counted(count, '{count} lek', '{count} leki', '{count} leków')),
+    };
+    return tied(says[good.key]());
+  }
   if (good.kind === 'gold') return tied(t('{count} złota', { count: number }));
   if (good.kind === 'resource') return tied(`${number} ${resources?.find((one) => one.id === good.key)?.genitive ?? good.name}`);
   return count > 1 ? `${good.name} ×${number}` : good.name;
@@ -124,7 +135,7 @@ export function hintOf(place, resources = []) {
   if (build) {
     const short = build.costs.filter((cost) => cost.held < cost.count);
     const wood = short.some((cost) => cost.kind === 'resource');
-    const list = listed(short.map((cost) => amountOf(cost, cost.count - cost.held, resources)));
+    const list = listed(short.map((cost) => amountOf(cost, cost.count - cost.held, resources, { of: true })));
     if (short.length > 0) {
       const { brotherhood } = place.huts.find((hut) => hut.id === build.hut);
       const text = build.level > 1 ? t('Do rozbudowy {of} brakuje {list}.', { of: build.of, list }) : t('Do budowy {of} brakuje {list}.', { of: build.of, list });
