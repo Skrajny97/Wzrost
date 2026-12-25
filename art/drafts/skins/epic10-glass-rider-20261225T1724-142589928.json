@@ -1,0 +1,14 @@
+{
+  "id": "epic10-glass-rider",
+  "tool": "pixellab inpaint-v3",
+  "description": "a woman on horseback seen exactly from the side, facing right, from the waist down: her long gown of stained glass panes lies over the level thigh and covers the knee: ruby, orange and amber panes in thin black lead with a curved hip plate of amber glass and a thin bronze edge; from the thigh and the knee deep violet folds of cloth hang straight down beside the leg to the middle of the calf and end in one closed calm hem; under the hem the lower half of one slim ruby red boot hangs straight down, one leg only; no bare knee, no bare skin, no second boot, no horse, no saddle; the blue glass cloak behind her stays as it is; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic10-glass-rider.png",
+  "mask": "art/inputs/skins/epic10-glass-rider-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08026625855763754
+  },
+  "images": 1
+}
