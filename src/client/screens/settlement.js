@@ -318,17 +318,16 @@ export function mountSettlement(container, { params = {} } = {}) {
   }
 
   // The orders as notes on the board's planks (order-notes.js), and under them
-  // the choice of what they ask for, with the oak's privilege.
+  // the choice of what they ask for, with the oak's privilege. `oak.opensAt`:
+  // the level the oak wakes at, for a character still below it.
   function boardCard() {
     const { board, brotherhoods } = data;
-    return [ordersBoard({ board, brotherhoods, chest: orderChest, apply, clocks: orderClocks, oakFrom: oakFrom() }), board.wishes && wishesCard(board.wishes)];
+    return [ordersBoard({ board, brotherhoods, chest: orderChest, apply, clocks: orderClocks, oakFrom: data.oak?.opensAt ?? null }), board.wishes && wishesCard(board.wishes)];
   }
 
   // The line of the oak of the Bractwa over the orders: the acorns to spend
   // and how ripe the next one is, a button that opens the oak.
   const oakLine = () => null;
-  // The level the oak opens from, for a character still below it, or null.
-  const oakFrom = () => null;
 
   // The gifts from the Bractwa for the standings of 25.12.2026, for whoever
   // had not taken them that evening (giftsLeft on the server; the author:

@@ -42,12 +42,13 @@ const special = () => order(3, [good('fish', 'roach', 'Płotka', 60, 52)], { spe
 
 let board;
 let chest;
+let oak;
 let dialog;
 let state;
 let mounted;
 let screen;
 const HEADMAN = { id: 'headman', name: 'Bogumił', title: 'sołtys', story: 'Prowadzi Rozstaje od trzydziestu zim.', greeting: 'Nowa twarz.', standing: { name: 'Obcy' }, cards: false };
-const osada = () => ({ name: 'Osada', places: [{ id: 'board', name: 'Tablica zleceń', resident: 'headman' }], residents: [HEADMAN], brotherhoods: [{ id: 'smiths', name: 'Bractwo Kowali', short: 'Kowale', standing: { name: 'Obcy', next: null }, goods: ['part'] }, { id: 'merchants', name: 'Kompania Kupców', short: 'Kupcy', standing: { name: 'Obcy', next: null }, goods: [] }], board });
+const osada = () => ({ name: 'Osada', places: [{ id: 'board', name: 'Tablica zleceń', resident: 'headman' }], residents: [HEADMAN], brotherhoods: [{ id: 'smiths', name: 'Bractwo Kowali', short: 'Kowale', standing: { name: 'Obcy', next: null }, goods: ['part'] }, { id: 'merchants', name: 'Kompania Kupców', short: 'Kupcy', standing: { name: 'Obcy', next: null }, goods: [] }], oak, board });
 
 const under = (node, name) => node.find((one) => one.classList.contains(name));
 const notes = () => under(screen, 'order-note');
@@ -76,6 +77,7 @@ beforeEach(() => {
   page.sent.length = 0;
   dialog.replaceChildren();
   dialog.open = false;
+  oak = undefined;
   chest = { daily: [120], weekly: [0, 0, 0], 1: [120], 2: [100, 0], 3: [0] };
   board = { daily: daily(), dailyDone: false, dailyEndsAt: now + 5 * HOUR, weekly: weekly(), weeklyDone: false, weeklyEndsAt: now + 2.5 * DAY, slots: [{ order: quartz() }, { order: pair() }, { order: special() }], reroll: { daily: 3, left: 3 } };
   state.character = { id: 1, name: 'Próbna', level: 60, classLevel: 40, gold: 1000, features: [], activity: null, bag: [], equipment: {}, guildTag: 'PRO' };
@@ -156,9 +158,10 @@ describe('the notes on the board', () => {
     assert.deepEqual(said(screen, 'order-asker'), ['Dobrochna', 'Nawojka', 'Żegota']);
     under(notes()[2], 'order-open')[0].click();
     assert.ok(!dialog.textContent.includes('żołędzia') && !under(notes()[2], 'order-open')[0].getAttribute('aria-label').includes('żołędzia'));
-    const { ordersBoard } = await import('../src/client/order-notes.js');
-    const fourth = (oakFrom) => said(ordersBoard({ board, brotherhoods: [], chest, apply() {}, clocks: [], oakFrom }), 'order-place');
-    assert.deepEqual([fourth(100), fourth(null)], [['Czwarte zlecenie odblokujesz na Dębie Bractw, od 100. poziomu'], ['Czwarte zlecenie odblokujesz na Dębie Bractw']]);
+    assert.deepEqual(said(screen, 'order-place'), ['Czwarte zlecenie odblokujesz na Dębie Bractw']);
+    oak = { opensAt: 100 };
+    await open();
+    assert.deepEqual(said(screen, 'order-place'), ['Czwarte zlecenie odblokujesz na Dębie Bractw, od 100. poziomu']);
   });
 
   test('the sołtys stands under his board, over it only where the address leads to his cards; the Bractwa have no card there', async () => {
