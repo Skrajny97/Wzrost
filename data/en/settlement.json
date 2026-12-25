@@ -380,51 +380,82 @@
       "herb": [
         "My son goes to the Windfalls tomorrow, and I have nothing to dress his wounds with.",
         "Old Dobrawa is coughing again. Herbs from the forest help her more than prayers.",
-        "I'm drying some for the winter, while I still can."
+        "I'm drying some for the winter, while I still can.",
+        "The kids came back from the river soaked. By morning they'll all be sneezing.",
+        "The cow hasn't eaten for three days. Granny says only a brew will help.",
+        "The stock is running out, and the town is five days away."
       ],
       "potion": [
         "The caravan sets off at dawn, and no one wants to go without potions.",
-        "My brother came back from the forest white as a sheet. I need something stronger than a draught."
+        "My brother came back from the forest white as a sheet. I need something stronger than a draught.",
+        "The woodcutters quarrelled with a bear again. The bear won.",
+        "The young ones are going beyond the gate for the first time. I won't let them go empty-handed.",
+        "The last bottle went to a pilgrim, and the shelf stands empty."
       ],
       "material": [
         "The furrier from the town pays more for materials than anyone here.",
         "I want to show the young ones what they'll be up against beyond the palisade.",
-        "For amulets. Don't ask who for."
+        "For amulets. Don't ask who for.",
+        "A harsh winter is coming, and sheepskin coats don't sew themselves.",
+        "The boys are making new shields. They need something harder than pine.",
+        "The vats in the Tannery stand empty. Wszebor is as cross as two sticks."
       ],
       "resource": [
         "The bridge over the river is falling apart again.",
-        "The forge stands idle: we've run out of building material."
+        "The forge stands idle: we've run out of building material.",
+        "A gale tore the roof off the barn. It has to go back up before the snow.",
+        "The old well has caved in. We're building a new one, a proper one this time.",
+        "The palisade on the east side barely stands. It may not last another night."
       ],
       "part": [
         "The smith has more orders than hands. Ready-made parts will come in handy.",
-        "A merchant's cart fell apart on the road. It has to be pieced back together somehow."
+        "A merchant's cart fell apart on the road. It has to be pieced back together somehow.",
+        "The well sweep fell to pieces, and the water won't draw itself.",
+        "The harness has worn through, and the horses stand idle.",
+        "The locks in the granary have rusted. The mice are laughing at us."
       ],
       "craft": [
         "Young Radek is going beyond the palisade for the first time. Let him have proper gear.",
-        "The merchant from the town takes anything made by a skilled hand."
+        "The merchant from the town takes anything made by a skilled hand.",
+        "The miller's son is joining the guard. He won't stand on the wall with a pitchfork.",
+        "In the town they say nobody here can make proper gear. Let's show them."
       ],
       "fish": [
         "It's a fast day on Friday, and the pantry is empty.",
         "The smokehouse has stood cold for a week. The fishermen haven't come back from the lake.",
-        "The merchant from the town will take any fish, as long as it's fresh."
+        "The merchant from the town will take any fish, as long as it's fresh.",
+        "The cat got into the smokehouse again. One bone is all that's left.",
+        "My mother-in-law is coming, and she eats nothing but fish.",
+        "The lake froze over before we could cast our nets."
       ],
       "crop": [
         "Hail flattened half our field. Without this we won't last the winter.",
         "The mill is waiting, and grain is scarce.",
-        "We want full baskets for the harvest festival."
+        "We want full baskets for the harvest festival.",
+        "Boars went through the garden and didn't leave a single leaf.",
+        "The Tavern orders more than our field has grown.",
+        "Horses have to eat too, and the stable is full."
       ],
       "dish": [
         "The hunters set off into the forest for a few days. They won't go anywhere without provisions.",
         "The wedding is on Saturday, and the cook is down sick.",
-        "The guards on the palisade have eaten nothing but dry bread for two days."
+        "The guards on the palisade have eaten nothing but dry bread for two days.",
+        "The woodcutters are back tonight, and I can see the bottom of the pot.",
+        "Pilgrims have come to the Settlement. They haven't had a warm meal for two days.",
+        "Zbylut has quarrelled with the cook, and the Tavern isn't cooking today."
       ],
       "mineral": [
         "The adit has flooded again, and the forge is waiting for ore.",
-        "The goldsmith from the town buys up everything that comes out of the mine."
+        "The goldsmith from the town buys up everything that comes out of the mine.",
+        "Żelisław is looking for something hard for a new anvil.",
+        "The armourer from the town will take any amount, as long as it's clean.",
+        "The herbalist grinds them to powder. Don't ask what for."
       ],
       "jewel": [
         "The headman's daughter is getting married. She needs a gift the whole Settlement won't be ashamed of.",
-        "The merchant from the town says he hasn't seen work like this in years. He wants more."
+        "The merchant from the town says he hasn't seen work like this in years. He wants more.",
+        "A guard wants to propose, but he's too shy to go to the jeweller.",
+        "My sister lost her mother's keepsake in the forest. Let her have one like it at least."
       ]
     },
     "craftStories": [
@@ -434,7 +465,113 @@
       {
         "text": "The palisade guards go about in rags. A disgrace in front of the merchants."
       }
-    ]
+    ],
+    "weekly": {
+      "stories": {
+        "hunters": [
+          "We're off into the wilds for two weeks. Everything on this list has to go into the saddlebags.",
+          "I'm holding a feast for the hunters after a good season. Nothing may run short.",
+          "Wolves are coming up to the palisade. Before we go after them, I have to equip my people."
+        ],
+        "herbalists": [
+          "In winter we treat the whole area, and the shelves stand empty. We won't manage without this.",
+          "There is fever in three villages at once. Bring everything, down to the last piece.",
+          "I'm starting a new garden from scratch. The list is long, but so is the pay."
+        ],
+        "smiths": [
+          "The town has ordered more from us than we can make in time. Whoever helps won't regret it.",
+          "We're building a new furnace. I need everything at once, not bit by bit.",
+          "The guard wants new gear before winter, and I can't forge anything empty-handed."
+        ],
+        "merchants": [
+          "The caravan is going back to the town, and the carts stand empty. Bring me all of this, and I won't be stingy with gold.",
+          "A merchant from the south takes a whole cart or nothing. Help me fill it.",
+          "At the winter fair I'll sell whatever I bring. As long as there's something to bring."
+        ]
+      }
+    },
+    "daily": {
+      "stories": {
+        "material": [
+          "The furrier goes back to the town tomorrow and takes whatever people bring him.",
+          "The Tannery has free vats. Bring what's only cluttering up your bag."
+        ],
+        "part": [
+          "The Tannery and the forge take any amount.",
+          "You probably have a whole chest of these. We'll put them to use."
+        ],
+        "resource": [
+          "The palisade, the bridge, the barn. There's always something to repair.",
+          "You can never have too much timber and stone. Leave it by the headman's cottage."
+        ]
+      }
+    },
+    "people": {
+      "hunters": {
+        "master": {
+          "name": "Jarogniew"
+        },
+        "others": {
+          "stronislawa": {
+            "name": "Stronisława"
+          },
+          "goworek": {
+            "name": "Goworek"
+          },
+          "zegota": {
+            "name": "Żegota"
+          }
+        }
+      },
+      "herbalists": {
+        "master": {
+          "name": "Wiesna"
+        },
+        "others": {
+          "nawojka": {
+            "name": "Nawojka"
+          },
+          "pakoslawa": {
+            "name": "Pakosława"
+          },
+          "mikora": {
+            "name": "Mikora"
+          }
+        }
+      },
+      "smiths": {
+        "master": {
+          "name": "Twardosz"
+        },
+        "others": {
+          "gniewko": {
+            "name": "Gniewko"
+          },
+          "mszczuj": {
+            "name": "Mszczuj"
+          },
+          "dobrochna": {
+            "name": "Dobrochna"
+          }
+        }
+      },
+      "merchants": {
+        "master": {
+          "name": "Sobiesława"
+        },
+        "others": {
+          "dzierzka": {
+            "name": "Dzierżka"
+          },
+          "przeclaw": {
+            "name": "Przecław"
+          },
+          "wojslaw": {
+            "name": "Wojsław"
+          }
+        }
+      }
+    }
   },
   "hermit": {
     "scroll": { "name": "Scroll of Oblivion", "description": "A System scroll. In the Stats it resets the stat points spent, to spend them anew." },

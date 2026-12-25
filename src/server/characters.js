@@ -79,7 +79,7 @@ import {
   spreadBefore,
   statSentence,
   gainedTimePoints,
-  goodStock,
+  orderStocked,
   standingRewardsDue,
   ownDiscoveries,
   canonicalCounts,
@@ -1163,6 +1163,10 @@ export function settlementGoods(row, items, now) {
 // it knows, with the creatures it met and the patterns it learned.
 export const knowingCharacter = (row) => ({ ...engineCharacter(row), met: JSON.parse(row.met ?? '[]'), patterns: JSON.parse(row.patterns ?? '[]') });
 
+// What the day's order may ask for, as much as the character holds of it
+// (drawDaily: it asks for what there is plenty of).
+const plentyOf = (row) => Object.fromEntries(['materials', 'parts', 'resources'].map((column) => [column, JSON.parse(row[column] ?? '{}')]));
+
 // The Osada's board at `now` for the character as it is: the stored one
 // (settlement.js) with the orders whose time has come. Settled in Polish
 // whatever the request's language: an order keeps the sentence of the one
@@ -1171,7 +1175,7 @@ export const knowingCharacter = (row) => ({ ...engineCharacter(row), met: JSON.p
 // rewrite every sentence at each change of the language. The page gets it
 // in its own language (orderView in settlement.js).
 export function settlementBoard(row, stored, now) {
-  return settleBoard(stored.board, { character: knowingCharacter(row), reputation: perksBy(stored), seed: `${row.id}:settlement`, oak: boardOak(row) }, now, contentIn('pl'));
+  return settleBoard(stored.board, { character: knowingCharacter(row), reputation: perksBy(stored), seed: `${row.id}:settlement`, oak: boardOak(row), stocks: plentyOf(row) }, now, contentIn('pl'));
 }
 
 // The board with one order drawn anew by its die (rerollOrder in the
@@ -1199,8 +1203,8 @@ function settlementWaiting(row, items, now, parcels = 0) {
   if (!brotherhoodsOn() && (standingWaiting(row) || giftsLeft(row))) return true;
   const board = settlementBoard(row, { board: stored.board ?? null, reputation: stored.reputation ?? {}, before: stored.before }, now);
   const goods = settlementGoods(row, items, now);
-  const weekly = [board.weekly, board.weeklyMore].map((week) => (week && !week.done ? week.order : null));
-  return [...board.slots.map((slot) => slot.order), ...weekly].some((order) => order && goodStock(order, goods, content()) >= order.count);
+  const apart = [board.daily, board.weekly, board.weeklyMore].map((period) => (period && !period.done ? period.order : null));
+  return [...board.slots.map((slot) => slot.order), ...apart].some((order) => order && orderStocked(order, goods, content()));
 }
 
 // Today's rumor of an elite or a champion: the one the Karczma or the

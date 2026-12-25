@@ -289,12 +289,74 @@
     },
     "reputation": 10,
     "relationGain": 2,
-    "weekly": { "count": 4, "reward": 5, "reputation": 50 },
+    "weekly": {
+      "$comment": "Zlecenie tygodnia (src/engine/settlement.js: drawOrder, orderHours): od poniedziałku 28.12.2026 prosi o goods różne rzeczy, które gracz już zna, każdej each razy tyle co zwykłe zlecenie, a oprócz ceny rzeczy daje złoto za hours godzin eksploracji (autor o Tablicy, 25.12.2026: „niech będą bardziej zróżnicowane jeszcze i na przykład naprawde drogie wymagajace dwoch czy trzech z odkrytych przez gracza rzeczy”). Wiesza je mistrz jednego z czterech Bractw, także Kompanii Kupców, i mówi jedno ze zdań stories. count i reward to miara jednej rzeczy: najwięcej sztuk, o ile poprosi Tablica (orderCeiling), i cena sztuki w zleceniu tygodnia (reward / count).",
+      "goods": 3,
+      "each": 2,
+      "hours": 40,
+      "count": 4,
+      "reward": 5,
+      "reputation": 50,
+      "stories": {
+        "hunters": [
+          "Idziemy w puszczę na dwa tygodnie. Wszystko z tej listy musi trafić do juków.",
+          "Wyprawiam ucztę dla łowców po udanym sezonie. Niczego nie może zabraknąć.",
+          "Wilki podchodzą pod palisadę. Zanim po nie pójdziemy, muszę wyposażyć ludzi."
+        ],
+        "herbalists": [
+          "Zimą leczymy całą okolicę, a półki świecą pustkami. Bez tego nie damy rady.",
+          "W trzech wsiach naraz panuje gorączka. Przynieś wszystko, co do jednej sztuki.",
+          "Zakładam nowy ogród i zaczynam od zera. Lista jest długa, ale i zapłata niemała."
+        ],
+        "smiths": [
+          "Miasto zamówiło u nas więcej, niż zdążymy zrobić. Kto pomoże, nie pożałuje.",
+          "Stawiamy nowy piec. Potrzebuję wszystkiego naraz, nie po kawałku.",
+          "Straż chce nowego sprzętu przed zimą, a ja z pustymi rękami nic nie wykuję."
+        ],
+        "merchants": [
+          "Karawana wraca do miasta, a wozy stoją puste. Przynieś mi to wszystko, a złota nie pożałuję.",
+          "Kupiec z południa bierze cały wóz albo nic. Pomóż mi go zapełnić.",
+          "Na zimowym jarmarku sprzedam wszystko, co przywiozę. Byle było co wieźć."
+        ]
+      }
+    },
+    "pair": {
+      "$comment": "Co trzecie zwykłe zlecenie (chance) prosi o dwie rzeczy tego samego Bractwa: hours godzin eksploracji w złocie zamiast levelReward i reputation razy więcej reputacji.",
+      "chance": 0.3333,
+      "hours": 3,
+      "reputation": 2
+    },
+    "daily": {
+      "$comment": "Zlecenie dnia (src/engine/settlement.js: drawDaily; przyjęte przez autora 25.12.2026, 3546): raz na dobę Tablica kupuje coś, czego każdy ma za dużo, za złoto z hours godzin eksploracji na poziomie postaci. Z listy goods wybiera to, czego postać ma już dość (base + perLevel × poziom), więc zwykle można oddać je od razu. Liczby to mniej więcej połowa tego, co aktywny gracz zbiera w dobę, a surowców jedna czwarta. Nie daje Punktów Systemu.",
+      "hours": 8,
+      "goods": [
+        { "kind": "material", "rarity": "common", "base": 8, "perLevel": 0.015 },
+        { "kind": "material", "rarity": "rare", "base": 11, "perLevel": 0.02 },
+        { "kind": "material", "rarity": "unique", "base": 9, "perLevel": 0.028 },
+        { "kind": "part", "key": "scraps", "base": 50, "perLevel": 0.26 },
+        { "kind": "part", "key": "straps", "base": 5, "perLevel": 0.5 },
+        { "kind": "resource", "key": "wood", "base": 100, "perLevel": 28 },
+        { "kind": "resource", "key": "stone", "base": 100, "perLevel": 26 },
+        { "kind": "resource", "key": "iron-ore", "base": 100, "perLevel": 26 }
+      ],
+      "stories": {
+        "material": ["Kuśnierz jutro wraca do miasta i bierze wszystko, co mu przyniosą.", "Garbarnia ma wolne kadzie. Przynieś to, co tylko zawala Ci plecak."],
+        "part": ["Garbarnia i kuźnia biorą każdą ilość.", "Pewnie leży tego u Ciebie cała skrzynia. U nas się przyda."],
+        "resource": ["Palisada, most, stodoła. Zawsze jest co naprawiać.", "Budulca nigdy za wiele. Złóż go pod chatą sołtysa."]
+      }
+    },
+    "people": {
+      "$comment": "Kto prosi: ludzie z Bractw narysowani na Teren Bractw (autor 24.12.2026: „Wszystkie sprite'y postaci z Terenu Bractw mi odpowiadają”). Zwykłe zlecenie i zlecenie dnia wiesza jedno z others, zlecenie tygodnia mistrz (src/server/settlement.js: askerOf).",
+      "hunters": { "master": { "id": "jarogniew", "name": "Jarogniew" }, "others": [{ "id": "stronislawa", "name": "Stronisława" }, { "id": "goworek", "name": "Goworek" }, { "id": "zegota", "name": "Żegota" }] },
+      "herbalists": { "master": { "id": "wiesna", "name": "Wiesna" }, "others": [{ "id": "nawojka", "name": "Nawojka" }, { "id": "pakoslawa", "name": "Pakosława" }, { "id": "mikora", "name": "Mikora" }] },
+      "smiths": { "master": { "id": "twardosz", "name": "Twardosz" }, "others": [{ "id": "gniewko", "name": "Gniewko" }, { "id": "mszczuj", "name": "Mszczuj" }, { "id": "dobrochna", "name": "Dobrochna" }] },
+      "merchants": { "master": { "id": "sobieslawa", "name": "Sobiesława" }, "others": [{ "id": "dzierzka", "name": "Dzierżka" }, { "id": "przeclaw", "name": "Przecław" }, { "id": "wojslaw", "name": "Wojsław" }] }
+    },
     "pay": { "herb": 1.6, "potion": 1.4, "material": 4, "resource": 0.2667, "part": 0.45, "craft": 0.75, "fish": 1.6, "crop": 1.6, "dish": 1.4, "mineral": 3, "jewel": 4 },
     "resourceGold": 4,
     "partGold": 40,
     "overScrap": 1.2,
-    "levelReward": 0.1,
+    "levelReward": 1,
     "partRarity": "rare",
     "mineralTop": "epic",
     "materialStep": 0.5,
@@ -324,51 +386,82 @@
       "herb": [
         "Syn idzie jutro na Wiatrołomy, a ja nie mam czym opatrzyć mu ran.",
         "Stara Dobrawa znowu kaszle. Zioła z lasu pomagają jej lepiej niż modlitwy.",
-        "Suszę na zimę, póki jeszcze można."
+        "Suszę na zimę, póki jeszcze można.",
+        "Dzieciaki wróciły z rzeki przemoczone. Do rana będą kichać wszystkie.",
+        "Krowa nie chce jeść od trzech dni. Babka mówi, że pomoże tylko wywar.",
+        "Kończy się zapas, a do miasta jest pięć dni drogi."
       ],
       "potion": [
         "Karawana rusza o świcie, a nikt nie chce iść bez mikstur.",
-        "Mój brat wrócił z lasu blady jak płótno. Potrzebuję czegoś mocniejszego niż napar."
+        "Mój brat wrócił z lasu blady jak płótno. Potrzebuję czegoś mocniejszego niż napar.",
+        "Drwale znowu pokłócili się z niedźwiedziem. Niedźwiedź wygrał.",
+        "Młodzi idą pierwszy raz za bramę. Nie puszczę ich z pustymi rękami.",
+        "Ostatnia butelka poszła dla pielgrzyma, a półka świeci pustkami."
       ],
       "material": [
         "Kuśnierz z miasta płaci za materiały więcej niż ktokolwiek tutaj.",
         "Chcę pokazać młodym, z czym przyjdzie im się mierzyć za palisadą.",
-        "Na amulety. Nie pytaj, dla kogo."
+        "Na amulety. Nie pytaj, dla kogo.",
+        "Zima idzie sroga, a kożuchy same się nie uszyją.",
+        "Chłopcy robią nowe tarcze. Potrzebują czegoś twardszego niż sosna.",
+        "W Garbarni kadzie stoją puste. Wszebor chodzi zły jak osa."
       ],
       "resource": [
         "Most nad rzeką znowu się sypie.",
-        "Kuźnia stoi, bo zabrakło budulca."
+        "Kuźnia stoi, bo zabrakło budulca.",
+        "Wichura zerwała dach ze stodoły. Trzeba go położyć przed śniegiem.",
+        "Stara studnia się zapadła. Budujemy nową, tym razem porządną.",
+        "Palisada od wschodu ledwo stoi. Kolejnej nocy może nie wytrzymać."
       ],
       "part": [
         "Kowal ma więcej zamówień niż rąk. Przydadzą się gotowe części.",
-        "Wóz kupca rozpadł się na trakcie. Trzeba go jakoś poskładać."
+        "Wóz kupca rozpadł się na trakcie. Trzeba go jakoś poskładać.",
+        "Żuraw przy studni rozleciał się na kawałki, a wodę trzeba czymś wyciągać.",
+        "Uprząż się przetarła, a konie stoją bezczynnie.",
+        "Zamki w spichlerzu zardzewiały. Myszy śmieją nam się w nos."
       ],
       "craft": [
         "Młody Radek idzie pierwszy raz za palisadę. Niech ma porządny sprzęt.",
-        "Kupiec z miasta bierze wszystko, co wyjdzie spod dobrej ręki."
+        "Kupiec z miasta bierze wszystko, co wyjdzie spod dobrej ręki.",
+        "Syn młynarza wstępuje do straży. Nie pójdzie na mur z widłami.",
+        "W mieście mówią, że u nas nikt nie umie zrobić porządnego sprzętu. Pokażmy im."
       ],
       "fish": [
         "W piątek post, a w spiżarni pusto.",
         "Wędzarnia stoi zimna od tygodnia. Rybacy nie wrócili z jeziora.",
-        "Kupiec z miasta weźmie każdą rybę, byle świeżą."
+        "Kupiec z miasta weźmie każdą rybę, byle świeżą.",
+        "Kot znowu dobrał się do wędzarni. Została jedna ość.",
+        "Teściowa przyjeżdża, a jada wyłącznie ryby.",
+        "Jezioro zamarzło, zanim zdążyliśmy zarzucić sieci."
       ],
       "crop": [
         "Grad zbił nam pół pola. Bez tego nie przetrwamy zimy.",
         "Młyn czeka, a ziarna jak na lekarstwo.",
-        "Na dożynki chcemy mieć pełne kosze."
+        "Na dożynki chcemy mieć pełne kosze.",
+        "Dziki przeszły przez ogród i nie zostawiły ani listka.",
+        "Karczma zamawia więcej, niż urosło u nas na polu.",
+        "Konie też muszą coś jeść, a stajnia pełna."
       ],
       "dish": [
         "Łowcy ruszają na kilka dni w puszczę. Bez prowiantu nigdzie nie pójdą.",
         "Wesele w sobotę, a kucharka leży chora.",
-        "Strażnicy na palisadzie od dwóch dni jedzą suchy chleb."
+        "Strażnicy na palisadzie od dwóch dni jedzą suchy chleb.",
+        "Drwale wracają wieczorem, a w garnku widać dno.",
+        "Do Osady przyszli pielgrzymi. Od dwóch dni nie mieli nic ciepłego w ustach.",
+        "Zbylut pokłócił się z kucharką i Karczma dziś nie gotuje."
       ],
       "mineral": [
         "Sztolnię znowu zalało, a kuźnia czeka na kruszec.",
-        "Złotnik z miasta skupuje wszystko, co wyjdzie z kopalni."
+        "Złotnik z miasta skupuje wszystko, co wyjdzie z kopalni.",
+        "Żelisław szuka czegoś twardego na nowe kowadło.",
+        "Płatnerz z miasta przyjmie każdą ilość, byle czystą.",
+        "Zielarka mieli je na proszek. Nie pytaj, po co."
       ],
       "jewel": [
         "Córka sołtysa wychodzi za mąż. Potrzebny jest prezent, którego nie powstydzi się cała Osada.",
-        "Kupiec z miasta mówi, że takiej roboty nie widział od lat. Chce więcej."
+        "Kupiec z miasta mówi, że takiej roboty nie widział od lat. Chce więcej.",
+        "Strażnik chce się oświadczyć, ale wstydzi się iść do jubilera.",
+        "Siostra zgubiła w lesie pamiątkę po matce. Niech ma chociaż podobną."
       ]
     },
     "craftStories": [

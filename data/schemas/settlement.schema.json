@@ -6,6 +6,17 @@
   "additionalProperties": false,
   "required": ["name", "description", "places", "residents", "brotherhoods", "standings", "relationDiscount", "orders", "reforge", "hermit"],
   "definitions": {
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": { "id": { "$ref": "#/definitions/id" }, "name": { "type": "string", "minLength": 1 } }
+    },
+    "sentencesBy": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+    },
     "brotherhoodPerk": {
       "type": "object",
       "additionalProperties": false,
@@ -321,7 +332,7 @@
     "orders": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["resident", "open", "refillMinutes", "expireDays", "reroll", "reputation", "relationGain", "weekly", "pay", "resourceGold", "partGold", "overScrap", "levelReward", "partRarity", "mineralTop", "materialStep", "anyMaterial", "counts", "quality", "special", "systemPoints", "stories", "craftStories"],
+      "required": ["resident", "open", "refillMinutes", "expireDays", "reroll", "reputation", "relationGain", "weekly", "pair", "daily", "people", "pay", "resourceGold", "partGold", "overScrap", "levelReward", "partRarity", "mineralTop", "materialStep", "anyMaterial", "counts", "quality", "special", "systemPoints", "stories", "craftStories"],
       "properties": {
         "open": { "type": "integer", "minimum": 1 },
         "refillMinutes": { "type": "integer", "minimum": 1 },
@@ -333,11 +344,67 @@
         "weekly": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["count", "reward", "reputation"],
+          "required": ["goods", "each", "hours", "count", "reward", "reputation", "stories"],
           "properties": {
+            "$comment": { "type": "string" },
+            "goods": { "type": "integer", "minimum": 1, "description": "O ile różnych rzeczy prosi zlecenie tygodnia." },
+            "each": { "type": "number", "minimum": 1, "description": "Ile razy więcej każdej z nich niż w zwykłym zleceniu; najwyżej count." },
+            "hours": { "type": "number", "exclusiveMinimum": 0, "description": "Za ile godzin eksploracji na poziomie postaci daje złoto, obok ceny rzeczy." },
             "count": { "type": "number", "minimum": 1 },
             "reward": { "type": "number", "minimum": 1 },
+            "reputation": { "type": "integer", "minimum": 1 },
+            "stories": { "description": "Zdania mistrzów, po kilka na Bractwo.", "$ref": "#/definitions/sentencesBy" }
+          }
+        },
+        "pair": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["chance", "hours", "reputation"],
+          "properties": {
+            "$comment": { "type": "string" },
+            "chance": { "type": "number", "minimum": 0, "maximum": 1 },
+            "hours": { "type": "number", "exclusiveMinimum": 0 },
             "reputation": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "daily": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hours", "goods", "stories"],
+          "properties": {
+            "$comment": { "type": "string" },
+            "hours": { "type": "number", "exclusiveMinimum": 0 },
+            "goods": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind", "base", "perLevel"],
+                "properties": {
+                  "kind": { "enum": ["material", "part", "resource"] },
+                  "rarity": { "$ref": "#/definitions/id" },
+                  "key": { "$ref": "#/definitions/id" },
+                  "base": { "type": "number", "minimum": 0 },
+                  "perLevel": { "type": "number", "minimum": 0 }
+                }
+              }
+            },
+            "stories": { "description": "Zdania zlecenia dnia według rodzaju rzeczy.", "$ref": "#/definitions/sentencesBy" }
+          }
+        },
+        "people": {
+          "type": "object",
+          "description": "Kto prosi, według Bractw: master wiesza zlecenie tygodnia, others zwykłe i zlecenie dnia. Rysunki: folk-<id>.png, a mistrzów residents/<id>.png.",
+          "properties": { "$comment": { "type": "string" } },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["master", "others"],
+            "properties": {
+              "master": { "$ref": "#/definitions/person" },
+              "others": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/person" } }
+            }
           }
         },
         "pay": {
