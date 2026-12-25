@@ -43,6 +43,8 @@ export function gladeSql({ name, level, now = Date.now() }) {
   }
   Object.assign(people[asleep], { asleep: at + 9 * HOUR, bed: rules.rooms.find((room) => room.powers?.beds).id });
   const place = {
+    // Not the first visit: its window (huts-arrival.js) would stand over the glade.
+    arrived: true,
     ...start,
     at,
     rooms,

@@ -1176,8 +1176,8 @@ export function settlementReroll(row, stored, board, orderId, now) {
 // new standing (593 A and B), a master's chapter (#366) or a wanted
 // poster's bounty waits: the dot on the Osada tab. The bag stays
 // at hand while the character is away, so every order counts then too.
-// Without `brotherhoods` the Osada's own, the brotherhoods' rewards apart
-// (the Świat's squares with the Bractwa module, characterView).
+// With the Bractwa module the brotherhoods' rewards wait on the Teren Bractw,
+// where the standings are then (gladeWaiting).
 function settlementWaiting(row, items, now, parcels = 0) {
   if (!settlementOpen(row)) return false;
   if (parcels > 0) return true;
@@ -1186,7 +1186,7 @@ function settlementWaiting(row, items, now, parcels = 0) {
   if (stored.wanted?.taken?.beaten) return true;
   // An item of the Pustelnik's Komora Czasu with its time up (#548).
   if (chamberReady(stored.chamber, now)) return true;
-  if (standingWaiting(row)) return true;
+  if (!brotherhoodsOn() && standingWaiting(row)) return true;
   const board = settlementBoard(row, { board: stored.board ?? null, reputation: stored.reputation ?? {} }, now);
   const goods = settlementGoods(row, items, now);
   const weekly = [board.weekly, board.weeklyMore].map((week) => (week && !week.done ? week.order : null));
@@ -1215,7 +1215,8 @@ function eliteMark(row, now) {
 }
 
 // Whether a brotherhood's reward for a new standing (593 A and B) waits in
-// the Osada's „Akceptacja Bractw”: part of the Osada tab's dot.
+// the „Akceptacja Bractw”: part of the Osada tab's dot, or of the Teren
+// Bractw's with the Bractwa module.
 function standingWaiting(row) {
   const stored = JSON.parse(row.settlement ?? '{}');
   const rewarded = stored.rewarded ?? {};
@@ -1224,12 +1225,12 @@ function standingWaiting(row) {
 
 // Whether something waits on the brotherhoods' glade (the Bractwa module,
 // brotherhood-place.js), for the Teren Bractw's square on the Świat: the
-// first visit, whatever its people wait with (waitsFrom, reckoned when the
-// place was last kept), or an old feast not kept yet, once the house has the
-// food for its table (`feastFood`).
+// first visit, a brotherhood's reward for a new standing, whatever its people
+// wait with (waitsFrom, reckoned when the place was last kept), or an old
+// feast not kept yet, once the house has the food for its table (`feastFood`).
 function gladeWaiting({ row, glade }, now) {
   if (!settlementOpen(row) || !content().brotherhoodPlace) return false;
-  if (!glade) return true;
+  if (!glade || standingWaiting(row)) return true;
   if (glade.waits !== null && glade.waits <= now) return true;
   const day = questPeriod('daily', now, content()).key;
   return Boolean(glade.feastFood) && feastNear({ feasts: JSON.parse(glade.feasts ?? '{}') }, day, content())?.in === 0;

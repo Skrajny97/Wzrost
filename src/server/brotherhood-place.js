@@ -11,6 +11,7 @@
 
 import {
   CARGOES,
+  acornsOf,
   aimRoom,
   answerTrouble,
   areFriends,
@@ -69,6 +70,7 @@ import {
   offersOf,
   onWagon,
   personOf,
+  pileOf,
   placeAt,
   professionState,
   prospectOf,
@@ -80,12 +82,14 @@ import {
   roadsGathered,
   roadsMost,
   roadsOpen,
+  roomHolds,
   roomIsShut,
   roomMakes,
   roomOf,
   roomPower,
   sceneWaits,
   sitesMost,
+  skipAhead,
   startPlace,
   storeHolds,
   tableFood,
@@ -99,6 +103,7 @@ import {
   tradesOf,
   travellersFor,
   troubleOf,
+  tryAhead,
   wagonBrings,
   wagonEmptied,
   wagonLeaves,
@@ -124,9 +129,11 @@ import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { addTo } from './professions.js';
 import { OF_SESSION } from './sessions.js';
-import { requireOpen, settlementOf } from './settlement.js';
+import { brotherhoodRows, brotherhoodsPanelWords, requireOpen, settlementOf } from './settlement.js';
+import { testMode, testModeFor } from './test-mode.js';
 
 const HOUR = 3600000;
+const DAY = 24 * HOUR;
 const rules = () => content().brotherhoodPlace;
 // Where a character keeps each kind of the rooms' goods and the wagon's.
 const STORES = { herb: 'herbs', potion: 'potions', mineral: 'minerals', material: 'materials', part: 'parts', fish: 'pantry', crop: 'pantry', dish: 'pantry', resource: 'resources' };
@@ -157,10 +164,10 @@ const ACCOUNT = (whose) => `SELECT c.id, c.name, json_extract(p.state, '$.foundI
 
 async function atPlace(context, more = []) {
   const db = context.env.DB;
-  const { player, read } = await requirePlayer(context, (id) => [KEPT, ...more].map((sql) => db.prepare(sql(OF_SESSION)).bind(id)));
+  const { session, player, read } = await requirePlayer(context, (id) => [KEPT, ...more].map((sql) => db.prepare(sql(OF_SESSION)).bind(id)));
   requireHuts(player.row);
   const [[kept], account = []] = read.map((one) => one.results);
-  return { player, row: player.row, account, read: readPlace(kept, player.row, context.now) };
+  return { session, player, row: player.row, account, read: readPlace(kept, player.row, context.now) };
 }
 
 // The place as it stands now: the one kept, with the hours counted since
@@ -388,7 +395,7 @@ function buildsOf(row, place) {
     const room = roomOf(roomId, content());
     // Once everybody lives here a bed more is only for sleeping.
     const opens = room.powers?.beds && Object.keys(place.people).length === rules().people.length ? t('Więcej osób będzie mogło spać w tym samym czasie.') : opensAt(room, level);
-    return { room: roomId, hut: room.hut, name: room.name, at: room.at, gives: givesOf(room), level, opens, hours, costs, enough: enough(costs) };
+    return { room: roomId, hut: room.hut, name: room.name, of: room.of, at: room.at, gives: givesOf(room), level, opens, hours, costs, enough: enough(costs) };
   });
 }
 
@@ -401,8 +408,12 @@ const prospectsOf = (place, personId) =>
     }),
   );
 
+// How much the wagon holds: hours of an exploration's gold, as it is counted.
+const wagonHolds = (place) => rules().wagon.holds * Math.max(1, roomPower(place, 'wagonHolds', content()));
+
 // What a room with its people as they are now makes in a day, for each it
-// could work for: the house's stores, the good chosen, a share of the wagon.
+// could work for: the house's stores, the good chosen, and on the wagon goods
+// worth so much gold on the market.
 function aDayOf(row, place, roomId, pace) {
   const game = content();
   const minutes = minutesAnHour(place, roomId, pace, game) * 24;
@@ -411,12 +422,46 @@ function aDayOf(row, place, roomId, pace) {
   return {
     house: Object.fromEntries(Object.entries(forHouse(place, roomId, minutes, game)).map(([store, count]) => [store, Math.round(count * 10) / 10])),
     you: good,
-    wagon: Math.round((onWagon(place, kind, minutes, game) * 100) / (rules().wagon.holds * Math.max(1, roomPower(place, 'wagonHolds', game)))),
+    wagon: Math.round(Math.min(wagonHolds(place), onWagon(place, kind, minutes, game)) * explorationGold(row.level, game)),
   };
 }
 
-// What the glade goes without for a day while somebody is on the road: what
-// their room would give with them and does not without them.
+// The wagon's load as the player can weigh it: what it would bring in gold
+// leaving now and on Monday, with the rooms that work for it as they are now,
+// and what more a gem takes, in gold too.
+function loadView(row, place, now, pace) {
+  const game = content();
+  const holds = wagonHolds(place);
+  // On the market it all fetches a little more with a hut's way (wagonMore).
+  const more = 1 + wayPower(place, 'wagonMore', game);
+  const gold = (hours) => Math.round(hours * more * explorationGold(row.level, game));
+  const loading = Object.keys(place.rooms).filter((id) => place.rooms[id].aim === 'wagon' && roomMakes(id, game) && !helpsItself(place, id, game) && !roomIsShut(place, id));
+  const aDay = loading.reduce((sum, id) => sum + onWagon(place, roomOf(id, game).kind, minutesAnHour(place, id, pace, game) * 24, game), 0);
+  const load = Math.min(holds, place.wagon.load);
+  const monday = Math.min(holds, load + (aDay * Math.max(0, wagonLeaves(now, game) - place.at)) / DAY);
+  const bring = (back) => (monday > 0 ? wagonBrings({ back, hours: monday * more }, levelsOf(row), game).map(goodView) : []);
+  return {
+    load: load / holds,
+    monday: monday / holds,
+    gold: gold(load),
+    goldMonday: gold(monday),
+    full: monday >= holds - 1e-6,
+    brings: Object.fromEntries(CARGOES.map((back) => [back, bring(back)])),
+    gemLacks: monday * more < rules().wagon.gemHours ? Math.max(1, gold(rules().wagon.gemHours / more - monday)) : 0,
+  };
+}
+
+// When a room that works for the player will be full, with its people as they
+// are now; null where it is already, or works for somebody else.
+function fullAt(place, roomId, pace) {
+  const record = place.rooms[roomId];
+  const left = roomHolds(place, roomId, content()) - pileOf(record);
+  const made = minutesAnHour(place, roomId, pace, content());
+  return record.aim === 'you' && record.make && made > 0 && left > 1e-9 ? place.at + Math.ceil(left / made) * HOUR : null;
+}
+
+// What the glade goes without for a day while somebody is on the road: their
+// room, and what it would give with them and does not without them.
 function missedOf(row, place, id, pace) {
   const game = content();
   const { room: roomId } = place.people[id];
@@ -452,8 +497,10 @@ function roadsView(row, place) {
     together,
     food: roadFood(place, 1, game),
     free: Math.max(0, most - place.roads.length),
-    going: place.roads.filter((road) => !road.back).map((road) => ({ name: words[road.way].name, who: road.who, until: road.until })),
+    going: place.roads.filter((road) => !road.back).map((road) => ({ toward: words[road.way].toward, who: road.who, until: road.until })),
     ready: back.map((road) => (road.goods[0] ? goodView(road.goods[0]) : { kind: 'store', key: Object.keys(road.stores)[0], count: 1 }))[0] ?? null,
+    // Who is back with it.
+    back: back.map((road) => ({ name: words[road.way].name, who: road.who.map((id) => ({ id, name: personOf(id, game).name, she: Boolean(personOf(id, game).she) })) })),
     ways: roadsOpen(place, game).map((way) => ({
       id: way.id,
       name: words[way.id].name,
@@ -484,7 +531,7 @@ function feastView(place, day) {
 export function placeView(player, place, now) {
   const { row } = player;
   const game = content();
-  const { huts, rooms, house, wagon, weekly, gift, learning } = rules();
+  const { huts, rooms, house, wagon, weekly, gift, learning, work } = rules();
   const day = dayOf(now);
   const dots = talkers(place, { day, seed: String(row.id) }, game);
   const need = houseNeeds(place, game);
@@ -499,7 +546,11 @@ export function placeView(player, place, now) {
     return {
       id: room.id,
       name: room.name,
+      in: room.in,
+      of: room.of,
+      does: room.does ?? null,
       level: record.level,
+      places: room.trades.length > 0 ? work.places[record.level - 1] : 0,
       gives: givesOf(room),
       people: workersOf(place, room.id),
       asleep: Object.keys(place.people).filter((id) => (place.people[id].asleep || place.people[id].sick) && place.people[id].bed === room.id),
@@ -516,6 +567,7 @@ export function placeView(player, place, now) {
         carers: record.care ? [] : carersFor(place, room.id, game),
         house: room.house,
         makes: record.make && goodView({ kind: room.kind, key: record.make }),
+        fullAt: fullAt(place, room.id, pace),
         aDay: { house: aDay.house, wagon: aDay.wagon },
         dear: dearer(place, room.kind, game) > 1,
         // What it makes now stays among them when the week's offers change.
@@ -524,7 +576,6 @@ export function placeView(player, place, now) {
     };
   };
   const wagonGoods = place.wagon.comes && wagonBrings(place.wagon.comes, levelsOf(row), game).map(goodView);
-  const holds = wagon.holds * Math.max(1, roomPower(place, 'wagonHolds', game));
   return {
     huts: huts.map((hut) => {
       const own = rooms.filter((room) => room.hut === hut.id && place.rooms[room.id]);
@@ -537,6 +588,8 @@ export function placeView(player, place, now) {
       return {
         id,
         name: person.name,
+        of: person.of,
+        she: Boolean(person.she),
         hut: person.hut,
         trades: tradesOf(place, id, game),
         learns: one.learns ? { master: one.learns.master, left: Math.ceil((learning.hours - one.learns.hours) / (24 * (learning.quick.includes(id) ? learning.quickTimes : 1))) } : null,
@@ -569,7 +622,14 @@ export function placeView(player, place, now) {
     }),
     house: Object.fromEntries(HOUSE.map((store) => [store, { have: Math.floor(place.stores[store]), most: storeHolds(place, store, game), aDay: Math.round(need[store] * 10) / 10, helps: place.lack[store] === -1 }])),
     pantry: foodOf(row),
-    oak: { leaves: leavesOf(place, game), ready: leavesReady(place, game) },
+    // The privileges taken and those that can be, and the acorns not spent yet
+    // with how far each bough is on its way to the next, and what a moment
+    // with somebody, a request done, a work finished and a feast add to it.
+    oak: { leaves: leavesOf(place, game), ready: leavesReady(place, game), ...acornsOf(place, game), gives: { talk: rules().talk.points, gift: gift.points, ask: rules().life.askPoints, scene: rules().oak.scene, work: rules().oak.work, feast: rules().oak.feast } },
+    // The four brotherhoods as the Osada has them: the standing with each,
+    // its reward waiting, and what it gives.
+    guilds: brotherhoodRows(settlementOf(row)),
+    panel: brotherhoodsPanelWords(),
     feast: feastView(place, day),
     evening: atTable(place) ? { ...place.feast, name: game.brotherhoodWords.feasts[place.feast.id].name } : null,
     trouble: troubleView(row, place),
@@ -579,7 +639,7 @@ export function placeView(player, place, now) {
     guests: place.guests.map((id) => guestView(place, id)),
     bag: place.day.gifts < gift.perDay ? bagOf(row) : null,
     wagon: {
-      load: Math.min(1, place.wagon.load / holds),
+      ...loadView(row, place, now, pace),
       back: place.wagon.back,
       away: place.wagon.until,
       by: place.wagon.by ?? null,
@@ -590,16 +650,24 @@ export function placeView(player, place, now) {
       times: wagon.dearer + wayPower(place, 'dearer', game),
       next: roomPower(place, 'foresight', game) ? place.wagon.next : null,
       ready: place.wagon.until ? null : wagonGoods,
+      // What it comes back with, known from the moment it left.
+      comes: place.wagon.until ? wagonGoods : null,
       leaves: wagonLeaves(now, game),
-      brings: Object.fromEntries(CARGOES.map((back) => [back, place.wagon.load > 0 ? wagonBrings({ back, hours: place.wagon.load }, levelsOf(row), game).map(goodView) : []])),
-      gemFrom: wagon.gemHours / holds,
     },
-    sites: place.sites.map((site) => ({ ...site, hut: roomOf(site.room, game).hut, at: roomOf(site.room, game).at, name: roomOf(site.room, game).name })),
+    sites: place.sites.map((site) => ({ ...site, hut: roomOf(site.room, game).hut, at: roomOf(site.room, game).at, name: roomOf(site.room, game).name, of: roomOf(site.room, game).of })),
     builds: buildsOf(row, place),
+    // How many works were finished, and how many open the cellars.
+    works: place.works,
+    cellarAfter: rules().cellarAfter,
     builders: buildersFor(place, game),
     supper: roomPower(place, 'supper', game) ? { ready: place.weekly.supper !== week, food: Object.keys(place.people).length * weekly.supperFood } : null,
     brew: roomPower(place, 'brew', game) ? { ready: place.weekly.brew !== week } : null,
     portions: house.food.portions,
+    skip: rules().skip,
+    // The first visit's window is still to come (huts-arrival.js).
+    arrives: !place.arrived,
+    // The whole hour the place is counted up to: time is skipped by hours.
+    at: place.at,
     now,
   };
 }
@@ -620,6 +688,10 @@ export async function getPlace(context) {
   }
   return json({ place: placeView(player, place, context.now), character: characterView(player, context.now) });
 }
+
+// POST /api/brotherhoods/place/arrive: the first visit's window, that the
+// brotherhoods of the Osada live here now, has been closed.
+export const arriveAtPlace = (context) => changePlace(context, (place) => ({ place: { ...place, arrived: true }, extra: {} }));
 
 // Keeps a change and answers with the place and the character as they are
 // now, read in the same go as the writes.
@@ -705,7 +777,7 @@ export async function feedPlace(context) {
   const { row, read } = await atPlace(context);
   const body = await readJson(context.request);
   const kind = FOOD().find(([, list]) => list.some((good) => good.id === body.id))?.[0];
-  if (!kind) throw new ApiError(400, 'not_food', 'Tego nie da się włożyć do garnka.');
+  if (!kind) throw new ApiError(400, 'not_food', 'Tego nie dołożysz do zapasów jedzenia.');
   const have = JSON.parse(row.pantry ?? '{}')[body.id] ?? 0;
   if (have < 1) throw new ApiError(409, 'no_good', 'Nie masz tego w Spiżarni.');
   if (!Number.isInteger(body.count) || body.count < 1 || body.count > have) throw new ApiError(400, 'invalid_count', `Wybierz od 1 do ${have} szt.`);
@@ -737,6 +809,39 @@ export const sendPerson = (context) =>
     return { place: next, extra: { sent: { person: body.person, room: body.room } } };
   });
 
+// POST /api/brotherhoods/place/skip { hours }: „Przewiń czas”: the whole
+// glade lives through so many hours at once (skipAhead in the engine), a
+// Punkt Czasu a minute, as everywhere (time.js). Half a skip is a skip of
+// fewer hours, so points for all of them are needed.
+export async function skipAtPlace(context) {
+  const { row, read } = await atPlace(context);
+  const hours = skipHours(await readJson(context.request), rules().skip.most);
+  const points = hours * 60;
+  if (row.time_points < points) throw new ApiError(409, 'no_time_points', 'Nie masz tylu Punktów Czasu.');
+  const db = context.env.DB;
+  const place = skipAhead(read.place, hours, content());
+  const paid = db.prepare('UPDATE characters SET time_points = time_points - ?, version = version + 1 WHERE id = ? AND time_points >= ?').bind(points, row.id, points);
+  return changed(context, row, [sameVersion(db, row), assertion(db, '(SELECT time_points FROM characters WHERE id = ?) >= ?', [row.id, points]), paid, ...placeWrites(db, row, place, read.version)], place, { skipped: { hours, points } });
+}
+
+function skipHours({ hours }, most) {
+  if (!Number.isInteger(hours) || hours < 1 || hours > most) throw new ApiError(400, 'invalid_minutes', 'Wybierz, ile godzin przewinąć.');
+  return hours;
+}
+
+// POST /api/test/skip-glade { hours }: the same in test mode (test-mode.js),
+// for nothing and with the days and the Mondays going by too (tryAhead), up
+// to a week at once.
+export async function tryAtPlace(context) {
+  if (!testMode(context.env)) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  const { session, row, read } = await atPlace(context);
+  if (!testModeFor(context.env, session.user.login)) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
+  const hours = skipHours(await readJson(context.request), 7 * 24);
+  const db = context.env.DB;
+  const place = tryAhead(read.place, hours, { levels: levelsOf(row), seed: String(row.id) }, content());
+  return changed(context, row, placeWrites(db, row, place, read.version), place, { skipped: { hours, points: 0 } });
+}
+
 // POST /api/brotherhoods/place/aim { room, aim, make? }: whom a room works
 // for from now on, and what it makes for the player.
 export const aimPlace = (context) =>
@@ -757,7 +862,7 @@ export const loadWagon = (context) =>
       if (!driven) throw new ApiError(400, 'no_driver', 'Ta osoba nie poprowadzi wozu.');
       return { place: driven, extra: {} };
     }
-    if (!CARGOES.includes(body.back)) throw new ApiError(400, 'no_cargo', 'Kupcy tego nie przywożą.');
+    if (!CARGOES.includes(body.back)) throw new ApiError(400, 'no_cargo', 'Wóz tego nie przywiezie.');
     const next = { ...place, wagon: { ...place.wagon, back: body.back } };
     if (body.back !== 'gem') return { place: next, extra: {} };
     const other = account.find((one) => one.id !== row.id && one.back === 'gem');
@@ -847,7 +952,7 @@ export const giveAtPlace = (context) =>
     if (!good) throw new ApiError(409, 'no_good', 'Nie masz tego w plecaku.');
     const day = dayOf(context.now);
     const given = isHere(place, body.person) ? giveTo(place, body.person, good, { day, today: day.slice(5) }, content()) : null;
-    if (!given) throw new ApiError(409, 'no_gift', 'Dzisiejszy podarunek już ktoś dostał albo tej osoby teraz nie ma.');
+    if (!given) throw new ApiError(409, 'no_gift', 'Dziś ktoś już dostał od Ciebie podarunek albo tej osoby teraz tu nie ma.');
     return { place: given.place, price: { goods: { kind: good.kind, key: good.key, count: 1 } }, extra: { given: { person: body.person, taste: given.taste, good: goodView(good) } } };
   });
 

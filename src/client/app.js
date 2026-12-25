@@ -1657,6 +1657,9 @@ async function openTutorialTests() {
       row(t('Przymierze'), t('Od 10. poziomu postaci, przy wejściu do Społeczności.'), repeatPartyTour, told && isUnlocked('party')),
       row(t('Trudna wyprawa'), t('Od 10. poziomu postaci, przy wejściu na miejsce wyprawy.'), repeatHardHuntTour, told && Boolean(state.character.hardHunt)),
       row(t('Skrzynia Konta'), t('Przy wejściu do Skrzyni Konta w obozie.'), repeatAccountChestTour, told),
+      // [Bractwa]
+      worldOn() && row(state.content.brotherhoodsGlade.name, t('Przy wejściu na polanę i na Łowisko.'), repeatBrotherhoodsTour, told && Boolean(state.character.settlementOpen)),
+      // [/Bractwa]
       state.content.invasions && row(t('Najazdy'), t('Od 25. poziomu postaci, przy wejściu w Najazdy i po otwarciu Szczeliny.'), repeatInvasionsTour, told && isUnlocked('arena')),
       row(t('Porażka'), t('Przy pierwszym raporcie z wyprawy zakończonej porażką.'), repeatFaintTour, told),
       row(t('Szczodre Gody'), t('W grudniu: powitanie i zimowe zadania, pierwsze zimowe zadanie i ostatnie okienko kalendarza.'), repeatWinterTour, told),
@@ -2108,6 +2111,26 @@ async function repeatAccountChestTour() {
     toast(error.message);
   }
 }
+
+// [Bractwa]
+// Test mode: the narrator's lines about the Teren Bractw from the start, with
+// the first visit's window (testing.js).
+async function repeatBrotherhoodsTour() {
+  const sure = await confirmAction({
+    title: t('Teren Bractw od nowa?'),
+    text: t('Narrator powie o polanie przy następnym wejściu, a po jego pierwszych słowach otworzy się okno „Twoje Bractwa przeniosły się tutaj”.'),
+    confirmLabel: t('Od nowa'),
+  });
+  if (!sure) return;
+  closeSheet();
+  try {
+    await call('POST', '/api/test/brotherhoods-tour');
+    forgetPart('brotherhoods');
+  } catch (error) {
+    toast(error.message);
+  }
+}
+// [/Bractwa]
 
 // Test mode: the narrator's lines about the Najazdy from the start
 // (testing.js).

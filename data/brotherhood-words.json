@@ -1,5 +1,13 @@
 {
-  "$comment": "Słowa ludzi z Terenu Bractw i kłopotów na polanie (moduł Bractw, za flagą BROTHERHOODS; src/engine/brotherhood-life.js). people: lines to zdania według serc, każde pada tylko raz; asks to prośby po ich id z brotherhood-place.json: says prośba, thanks podziękowanie, need czego trzeba, gdy nie da się tego pokazać obrazkiem, button napis na przycisku, gdy nie jest to zwykłe „Daj”; tired, sick, lost, glad: co mówi zmęczony, chory, w nie swojej izbie i w dobry dzień; scene: scena z wyborem (when kiedy i co widać, says co mówi, choices trzy wyjścia: you co robisz, then co na to mówi ta osoba albo speaker, after co jest potem). troubles: says co się stało, a ways dwa wyjścia: do napis, after jak się skończyło. roads: drogi w świat: name nazwa, gives co przynosi, said zdania po powrocie, każde raz. Wszystkie zdania osób i kłopotów przyjął autor (3358 i wcześniejsze), a drogi (3363), dwie drogi chat (ways, 3366) i zdania o nauce i opiece (starts, ends, care, 3367) czekają na jego ocenę.",
+  "$comment": "Słowa ludzi z Terenu Bractw i kłopotów na polanie (moduł Bractw, za flagą BROTHERHOODS; src/engine/brotherhood-life.js). rules: „Jak to działa?” na polanie, sześć rzeczy w jednym, dwóch zdaniach. people: lines to zdania według serc, każde pada tylko raz; asks to prośby po ich id z brotherhood-place.json: says prośba, thanks podziękowanie, need czego trzeba, gdy nie da się tego pokazać obrazkiem, button napis na przycisku, gdy nie jest to zwykłe „Daj”; tired, sick, lost, glad: co mówi zmęczony, chory, w nie swojej izbie i w dobry dzień; scene: scena z wyborem (when kiedy i co widać, says co mówi, choices trzy wyjścia: you co robisz, then co na to mówi ta osoba albo speaker, after co jest potem). troubles: says co się stało, a ways dwa wyjścia: do napis, after jak się skończyło. roads: drogi w świat: name nazwa, toward dokąd ktoś idzie („jest w drodze nad jezioro”), gives co przynosi, said zdania po powrocie, każde raz. Wszystkie zdania osób i kłopotów przyjął autor (3358 i wcześniejsze), a drogi (3363), dwie drogi chat (ways, 3366) i zdania o nauce i opiece (starts, ends, care, 3367) czekają na jego ocenę.",
+  "rules": [
+    { "id": "rooms", "title": "Izby", "text": "Każda izba pracuje dla domu, dla Ciebie albo na wóz. Stuknij ją i wybierz." },
+    { "id": "people", "title": "Ludzie", "text": "Każdy najlepiej radzi sobie w swoim fachu. Dymek nad głową znaczy, że ktoś ma do Ciebie sprawę." },
+    { "id": "stores", "title": "Zapasy domu", "text": "Ludzie jedzą, a w pracy zużywają narzędzia. Gdy czegoś zabraknie, wszyscy pracują wolniej." },
+    { "id": "wagon", "title": "Wóz", "text": "W poniedziałek rano jedzie z towarem na targ. Wraca ze złotem, drewnem i kamieniem albo z klejnotem." },
+    { "id": "oak", "title": "Dąb i żołędzie", "text": "Za każdy żołądź wybierasz przywilej, który działa w całej grze. Żołędzie dojrzewają, gdy ludzie coraz bardziej Cię lubią." },
+    { "id": "standing", "title": "Akceptacja Bractw", "text": "To te same stopnie, które znasz z Osady. Zdobywasz je zleceniami z Tablicy, a za każdy nowy dostajesz nagrodę." }
+  ],
   "people": {
     "gniewko": {
       "lines": {
@@ -983,6 +991,7 @@
   "roads": {
     "forest": {
       "name": "Las",
+      "toward": "do lasu",
       "gives": "Dużo drewna. Czasem trafi się zioło, którego jeszcze nie znasz.",
       "said": [
         "W lesie leżał dąb powalony przez burzę. Nie trzeba było niczego ścinać.",
@@ -994,6 +1003,7 @@
     },
     "lake": {
       "name": "Jezioro",
+      "toward": "nad jezioro",
       "gives": "Ryby do domu. Kto tam idzie, wraca wypoczęty.",
       "said": [
         "Woda była tak czysta, że ryby było widać z brzegu.",
@@ -1005,6 +1015,7 @@
     },
     "mine": {
       "name": "Stara kopalnia",
+      "toward": "do starej kopalni",
       "gives": "Kamień i ruda żelaza. Czasem trafi się klejnot.",
       "said": [
         "W starej kopalni pali się jedna lampa. Nikt nie wie, kto dolewa do niej oleju.",
@@ -1016,6 +1027,7 @@
     },
     "tunnel": {
       "name": "Stary korytarz",
+      "toward": "do starego korytarza",
       "gives": "Narzędzia po dawnych górnikach. Klejnot trafia się tu częściej.",
       "said": [
         "Stoi tu stół i dwa krzesła, a na stole leżą rozdane karty. Ktoś dawno temu nie dokończył gry.",
@@ -1029,7 +1041,7 @@
   "ways": {
     "big-kitchen": {
       "name": "Wielka kuchnia",
-      "gives": "Nic się tu nie marnuje. Dom zużywa o połowę mniej jedzenia, a Kuchnia daje o jedną piątą więcej."
+      "gives": "Nic się tu nie marnuje. Dom zużywa o połowę mniej jedzenia, a Kuchnia daje o 20% więcej."
     },
     "far-trails": {
       "name": "Dalekie szlaki",
@@ -1049,7 +1061,7 @@
     },
     "great-garden": {
       "name": "Wielki ogród",
-      "gives": "Zielnik, Suszarnia i Warzelnia dają o jedną piątą więcej."
+      "gives": "Zielnik, Suszarnia i Warzelnia dają o 20% więcej."
     },
     "good-steel": {
       "name": "Dobra stal",
@@ -1084,7 +1096,7 @@
     "perun-day": {
       "name": "Święto Peruna",
       "what": "Palicie wielki ogień, żeby pioruny omijały chaty.",
-      "gives": "Przez tydzień wszyscy pracują o jedną piątą szybciej."
+      "gives": "Przez tydzień wszyscy pracują o 20% szybciej."
     },
     "harvest": {
       "name": "Dożynki",

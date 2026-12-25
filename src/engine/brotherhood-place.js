@@ -19,9 +19,9 @@
 // it is kept and returns a new one.
 
 import { createRng } from './rng.js';
-import { likedMore, lifeHour, lifeOnNewDay, lineOf, sceneIsTrue } from './brotherhood-life.js';
+import { likedMore, lifeHour, lifeOnNewDay, lineOf, sceneIsTrue, withGuests } from './brotherhood-life.js';
 import { roadsEnd } from './brotherhood-roads.js';
-import { HOUR, areFriends, atHand, backToWork, bunksFree, countedTo, dearAfter, fitOf, haveQuarrelled, inBed, isHeldBack, isTired, leastMissed, makes, offersOf, personOf, placeRules, powerOf, roomOf, wagonWeek, workDays, workStores, workersOf } from './brotherhood-work.js';
+import { HOUR, areFriends, atHand, backToWork, bunksFree, countedTo, dearAfter, fitOf, haveQuarrelled, hoursBack, inBed, isHeldBack, isTired, leastMissed, makes, offersOf, personOf, placeRules, powerOf, roomOf, wagonWeek, workDays, workStores, workersOf } from './brotherhood-work.js';
 
 /** @typedef {import('./brotherhood-work.js').Content} Content */
 /** @typedef {import('./brotherhood-work.js').Place} Place */
@@ -396,11 +396,59 @@ const worksEnd = (content) => (place) => {
  * @returns {Place}
  */
 export function placeAt(place, { now, day, levels, seed }, content) {
+  const next = countedTo(place, now, content, anHour(content));
+  return next.day.id === day ? next : lifeOnNewDay({ ...next, day: { id: day, talks: [], gifts: 0, scenes: 0 } }, { day, levels, seed }, content);
+}
+// What an hour of the place begins with besides its work: the buildings that
+// are done, whoever is back from the road, what people asked for.
+const anHour = (/** @type {Content} */ content) => {
   const ends = worksEnd(content);
   const life = lifeHour(content);
   const back = roadsEnd(content);
-  const next = countedTo(place, now, content, (one, passed) => life(back(ends(one)), passed));
-  return next.day.id === day ? next : lifeOnNewDay({ ...next, day: { id: day, talks: [], gifts: 0, scenes: 0 } }, { day, levels, seed }, content);
+  return (/** @type {Place} */ one, /** @type {boolean} */ passed) => life(back(ends(one)), passed);
+};
+
+/**
+ * „Przewiń czas”: the place after so many whole hours lived through at once
+ * for Punkty Czasu. It goes on by its ordinary rules for that long, and then
+ * all its times are moved back by it (hoursBack), so it stands at the hour it
+ * did. What belongs to the calendar stays with the real day and week, so
+ * nothing given once a day or a week comes sooner: the talk, the gift, the
+ * scene and the chapter of a day, its wish, request, trouble and illness, the
+ * Merchants' week with the day the wagon leaves, the supper and the brew, the
+ * rare finds and the feasts. Those who would live here come while there is a
+ * bed for them, as on any new day.
+ * @param {Place} place Counted up to now (placeAt).
+ * @param {number} hours
+ * @param {Content} content
+ * @returns {Place}
+ */
+export function skipAhead(place, hours, content) {
+  const later = countedTo(place, place.at + hours * HOUR, content, anHour(content), wagonWeek(place.at, content));
+  return hoursBack(withGuests(later, content), hours);
+}
+
+/**
+ * The same for the test mode, free of charge, and with the calendar as well,
+ * so that a month can be tried in an evening: the wagon leaves when a Monday
+ * goes by, and from a day on a new day comes with all it brings (`tried`: how
+ * many of those there were). The real day and week go on from where they are.
+ * @param {Place} place Counted up to now.
+ * @param {number} hours
+ * @param {{ levels: Levels, seed: string }} options
+ * @param {Content} content
+ * @returns {Place}
+ */
+export function tryAhead(place, hours, { levels, seed }, content) {
+  let next = countedTo(place, place.at + hours * HOUR, content, anHour(content));
+  const days = Math.floor(hours / 24);
+  if (days > 0) {
+    const tried = (next.tried ?? 0) + days;
+    const day = new Date(Date.parse(place.day.id) + tried * 24 * HOUR).toISOString().slice(0, 10);
+    next = { ...lifeOnNewDay({ ...next, day: { id: place.day.id, talks: [], gifts: 0, scenes: 0 } }, { day, levels, seed }, content), tried };
+  }
+  const back = hoursBack(withGuests(next, content), hours);
+  return { ...back, looked: Math.min(back.looked, back.at), wagon: { ...back.wagon, week: wagonWeek(back.at, content) } };
 }
 
 // Talks, gifts and scenes.

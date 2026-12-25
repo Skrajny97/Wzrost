@@ -138,6 +138,7 @@ import {
   eventTests,
   orbSoon,
   repeatAccountChestTour,
+  repeatBrotherhoodsTour,
   repeatInvasionsTour,
   repeatCommunityTour,
   repeatCornerstoneTour,
@@ -172,7 +173,7 @@ import { arenaFight, claimArenaReward, getArena, getArenaDefence, rerollArenaRiv
 import { claimCardArenaReward, getCardArena, playCardArenaTurn, quickCardArena, redrawCardArena, rerollCardArena, startCardArenaMatch, surrenderCardArena } from './card-arena.js';
 import { claimTeamArenaReward, getTeamArena, getTeamArenaDefence, rerollTeamArena, teamArenaFight } from './team-arena.js';
 import { ascendAtEnchantress } from './ascension.js';
-import { aimPlace, answerAsk, brewAtPlace, buildPlace, careAtPlace, chooseAtPlace, chooseHutWay, cureAtPlace, feedPlace, gatherPlace, getOak, getPlace, giveAtPlace, hearAtPlace, keepAtOak, loadWagon, sendOnRoad, sendPerson, settleTrouble, supperAtPlace, takeAtOak, talkAtPlace, teachAtPlace, welcomeAtPlace } from './brotherhood-place.js';
+import { aimPlace, answerAsk, arriveAtPlace, brewAtPlace, buildPlace, careAtPlace, chooseAtPlace, chooseHutWay, cureAtPlace, feedPlace, gatherPlace, getOak, getPlace, giveAtPlace, hearAtPlace, keepAtOak, loadWagon, sendOnRoad, sendPerson, settleTrouble, skipAtPlace, supperAtPlace, takeAtOak, talkAtPlace, teachAtPlace, tryAtPlace, welcomeAtPlace } from './brotherhood-place.js';
 import { getHuntingGround, huntOnHuntingGround } from './brotherhoods.js';
 import { buyFromHerbalist, buyMug, chooseReforged, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, chooseOrderKinds, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, recallCompanion, unequipCompanion, upgradeCompanionItem } from './settlement.js';
 import { claimWanted, dropWanted, chooseWantedLand, rerollWanted, takeWanted } from './wanted.js';
@@ -481,6 +482,8 @@ const routes = [
   ['POST', '/api/brotherhoods/place/feed', feedPlace],
   ['POST', '/api/brotherhoods/place/send', sendPerson],
   ['POST', '/api/brotherhoods/place/build', buildPlace],
+  ['POST', '/api/brotherhoods/place/skip', skipAtPlace],
+  ['POST', '/api/brotherhoods/place/arrive', arriveAtPlace],
   ['POST', '/api/brotherhoods/place/aim', aimPlace],
   ['POST', '/api/brotherhoods/place/wagon', loadWagon],
   ['POST', '/api/brotherhoods/place/supper', supperAtPlace],
@@ -841,6 +844,7 @@ const routes = [
   ['POST', '/api/test/orb', orbSoon],
   ['POST', '/api/test/skip-build', skipBuilding],
   ['POST', '/api/test/skip-craft', skipCrafting],
+  ['POST', '/api/test/skip-glade', tryAtPlace],
   ['POST', '/api/test/skills-tour', repeatSkillsTour],
   ['POST', '/api/test/professions-tour', repeatProfessionsTour],
   ['POST', '/api/test/quick-hunts-tour', repeatQuickHuntsTour],
@@ -859,6 +863,7 @@ const routes = [
   ['POST', '/api/test/hard-hunt-tour', repeatHardHuntTour],
   ['POST', '/api/test/account-chest-tour', repeatAccountChestTour],
   ['POST', '/api/test/invasions-tour', repeatInvasionsTour],
+  ['POST', '/api/test/brotherhoods-tour', repeatBrotherhoodsTour],
   ['POST', '/api/test/faint-tour', repeatFaintTour],
   ['POST', '/api/test/winter-tour', repeatWinterTour],
   ['POST', '/api/test/newyear-tour', repeatNewYearTour],

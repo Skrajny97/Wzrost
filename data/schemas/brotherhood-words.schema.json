@@ -5,6 +5,7 @@
   "additionalProperties": false,
   "required": [
     "$comment",
+    "rules",
     "people",
     "troubles",
     "roads",
@@ -16,6 +17,21 @@
   "properties": {
     "$comment": {
       "type": "string"
+    },
+    "rules": {
+      "type": "array",
+      "description": "„Jak to działa?” na Terenie Bractw.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "text"],
+        "properties": {
+          "id": { "enum": ["rooms", "people", "stores", "wagon", "oak", "standing"] },
+          "title": { "type": "string", "minLength": 1 },
+          "text": { "type": "string", "minLength": 1 }
+        }
+      }
     },
     "people": {
       "type": "object",
@@ -202,11 +218,16 @@
         "additionalProperties": false,
         "required": [
           "name",
+          "toward",
           "gives",
           "said"
         ],
         "properties": {
           "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "toward": {
             "type": "string",
             "minLength": 1
           },

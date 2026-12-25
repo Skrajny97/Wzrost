@@ -80,6 +80,7 @@ test("the checker finds the code's texts: t() keys, plural forms, errors' messag
       "const tabs = [{ id: 'walka', label: 'Walka', icon: 'swords' }];",
       "h('p', { class: 'muted status-row', text: t('Konto {login} zniknie.', { login }) });",
       "countOf(count, 'postać', 'postacie', 'postaci');",
+      "counted(left, 'Masz żołądź.', 'Masz {count} żołędzie.', 'Masz {count} żołędzi.');",
       "throw new ApiError(400, 'invalid_email', 'Podaj poprawny adres e-mail.');",
       'throw new ApiError(429, \'wait\', `Spróbuj ponownie za ${minutes} min.`);',
       "console.error('Push: nie wysłano');",
@@ -88,7 +89,7 @@ test("the checker finds the code's texts: t() keys, plural forms, errors' messag
     { client: true },
   );
   assert.deepEqual(found.keys.map((key) => key.text), ['Konto {login} zniknie.']);
-  assert.deepEqual(found.plurals.map((key) => key.text), ['postać|postacie|postaci']);
+  assert.deepEqual(found.plurals.map((key) => key.text), ['postać|postacie|postaci', 'Masz żołądź.|Masz {count} żołędzie.|Masz {count} żołędzi.']);
   assert.deepEqual(found.texts.map((text) => text.text), ['Walka', 'Podaj poprawny adres e-mail.', 'Spróbuj ponownie za {} min.']);
   assert.ok(looksLikeText('Nie znaleziono.'));
   // A sentence of no Polish letter and none of the short words but "ile"

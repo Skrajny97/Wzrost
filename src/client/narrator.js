@@ -224,8 +224,16 @@ const placesDue = (read) => Boolean(state.character.settlementOpen) && read.has(
 // Whether the Bractwa module is on (its glade in the content, as
 // screens/brotherhoods.js's worldOn).
 const gladeOn = () => Boolean(state.content?.brotherhoodsGlade);
-// The glade itself, on its first visit, one line after another (3382).
-const onGlade = (hash, read) => gladeOn() && hash === '#/bractwa' && placesDue(read);
+// The glade itself, on its first visit, one line after another (3382),
+// whatever other chapter waits (the author, 25.12.2026, after his first walk
+// there: „nie wyświetlił mi się też samouczek”). After the first card the
+// page has a window of its own, „Twoje Bractwa przeniosły się tutaj”
+// (huts-arrival.js), and says when it has been closed (state.glade): the
+// lines that point at the glade come after it.
+const onGlade = (hash) => gladeOn() && hash === '#/bractwa' && Boolean(state.character.settlementOpen);
+const gladeArrives = () => Boolean(state.glade?.arrives);
+const onGladeSeen = (hash) => onGlade(hash) && !gladeArrives();
+const onHuntingGround = (hash) => gladeOn() && hash === '#/bractwa/hunting-ground' && Boolean(state.character.settlementOpen);
 // [/Bractwa]
 const onPlace = (placeId) => (hash, read) => (hash === `#/osada/${placeId}` || hash.startsWith(`#/osada/${placeId}/`)) && placesDue(read);
 // The Targowisko's lines point at its four squares, so they wait for its start.
@@ -396,8 +404,16 @@ const HERE = {
   'guild-map': (content) => Boolean(content.guildMap),
   'invasions-rift': (content) => Boolean(content.invasions),
   'invasions-last-fight': (content) => Boolean(content.invasions),
+  // [Bractwa]
+  'brotherhoods-glade': (content) => Boolean(content.brotherhoodsGlade),
+  'brotherhoods-rooms': (content) => Boolean(content.brotherhoodsGlade),
+  'brotherhoods-people': (content) => Boolean(content.brotherhoodsGlade),
+  'brotherhoods-oak': (content) => Boolean(content.brotherhoodsGlade),
+  'brotherhoods-hunting-ground': (content) => Boolean(content.brotherhoodsGlade),
+  // [/Bractwa]
 };
-export const lineHere = (id) => HERE[id]?.(state.content) ?? true;
+// A line the page has no moment for is of a module left out of it.
+export const lineHere = (id) => Boolean(BEATS[id]) && (HERE[id]?.(state.content) ?? true);
 
 // The Gildia (646, and the author's lines of 6.11.2026), for a member: its
 // page's tabs on the first look at any of them, then each tab's own line on
@@ -655,12 +671,12 @@ const BEATS = {
   'settlement-board-wanted': { place: mark('board-wanted'), tab: mark('board-tab-wanted'), when: onPlace('board') },
   // [Bractwa]
   // The Teren Bractw and its Łowisko (#366, 2619–2622), each on its first
-  // visit after the Osada's tour, where the Bractwa module is on.
+  // visit, where the Bractwa module is on.
   'brotherhoods-glade': { when: onGlade },
-  'brotherhoods-rooms': { place: mark('bractwa-kitchen'), when: onGlade },
-  'brotherhoods-people': { place: mark('bractwa-counting-room'), when: onGlade },
-  'brotherhoods-oak': { place: mark('bractwa-dab'), when: onGlade },
-  'brotherhoods-hunting-ground': { when: (hash, read) => gladeOn() && hash === '#/bractwa/hunting-ground' && placesDue(read) },
+  'brotherhoods-rooms': { place: mark('bractwa-kitchen'), when: onGladeSeen },
+  'brotherhoods-people': { place: mark('bractwa-counting-room'), when: onGladeSeen },
+  'brotherhoods-oak': { place: mark('bractwa-dab'), when: onGladeSeen },
+  'brotherhoods-hunting-ground': { when: onHuntingGround },
   // [/Bractwa]
   'settlement-enchanter-affix': { place: mark('enchanter-services'), when: onPlace('enchanter') },
   'settlement-enchanter-element': { place: mark('enchanter-services'), when: onPlace('enchanter') },
@@ -1066,12 +1082,21 @@ export function narratorIdle() {
 function nextLine() {
   const read = readNow();
   const over = read.has('ending');
-  return state.content.tutorial.lines.find(
-    (line) =>
-      (!kept(line) || !read.has(line.id) || light?.line === line) &&
-      (line.chapter ? over : !over || BEATS[line.id]?.late) &&
-      BEATS[line.id]?.when(place, read),
-  );
+  const due = (line) =>
+    (!kept(line) || !read.has(line.id) || light?.line === line) &&
+    (line.chapter ? over : !over || BEATS[line.id]?.late) &&
+    BEATS[line.id]?.when(place, read);
+  const { lines } = state.content.tutorial;
+  // [Bractwa]
+  // On the glade and the Łowisko their own lines come before any other part's,
+  // and none in the middle of them: also not while the page's own window
+  // waits, nor right after them, while the player looks round the glade.
+  if (over && (onGlade(place) || onHuntingGround(place))) {
+    const own = lines.find((line) => line.chapter === 'brotherhoods' && due(line));
+    if (own || (onGlade(place) && (gladeArrives() || passedHere.has('brotherhoods-oak')))) return own;
+  }
+  // [/Bractwa]
+  return lines.find(due);
 }
 
 // Where a chapter's line with `go` takes the player now, if anywhere.

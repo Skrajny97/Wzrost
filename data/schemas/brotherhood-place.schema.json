@@ -34,6 +34,7 @@
     "standing",
     "roads",
     "learning",
+    "skip",
     "table"
   ],
   "properties": {
@@ -115,6 +116,8 @@
           "hut",
           "at",
           "name",
+          "in",
+          "of",
           "trades",
           "opens"
         ],
@@ -133,6 +136,23 @@
           },
           "name": {
             "type": "string"
+          },
+          "in": {
+            "type": "string",
+            "description": "Gdzie: „w Kuchni”."
+          },
+          "of": {
+            "type": "string",
+            "description": "Czego: „budowa Kuchni”."
+          },
+          "does": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Co się tu robi, o jednej osobie i o kilku: „gotuje”, „gotują”."
           },
           "trades": {
             "type": "array",
@@ -854,6 +874,7 @@
         "required": [
           "id",
           "name",
+          "of",
           "hut",
           "trade",
           "after",
@@ -871,6 +892,14 @@
           },
           "name": {
             "type": "string"
+          },
+          "of": {
+            "type": "string",
+            "description": "Czyja: „prośba Gniewka”."
+          },
+          "she": {
+            "const": true,
+            "description": "Kobieta: „wróciła”, a nie „wrócił”."
           },
           "hut": {
             "type": "string"
@@ -2054,6 +2083,20 @@
             }
           }
         }
+      }
+    },
+    "skip": {
+      "type": "object",
+      "description": "„Przewiń czas” za Punkty Czasu (skipAhead w src/engine/brotherhood-place.js).",
+      "additionalProperties": false,
+      "required": ["hours", "most"],
+      "properties": {
+        "hours": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 },
+          "minItems": 1
+        },
+        "most": { "type": "integer", "minimum": 24 }
       }
     },
     "learning": {

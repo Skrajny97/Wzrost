@@ -147,7 +147,8 @@ export function tokenize(code) {
 const literalText = (token) => (token.type === 'string' ? token.value : token.type === 'template' ? token.quasis.join('{}') : null);
 
 // The texts of a module: `keys`, what it passes to t() (exact), `plurals`,
-// the three forms of plural() and countOf() as one key, and `texts`, every
+// the three forms of plural(), countOf() and counted() (a whole sentence with
+// a number in it, huts-now.js) as one key, and `texts`, every
 // other literal that looks like a text (by its shape, {} for what is filled).
 // What goes to the console or into an Error is for the logs, not a player.
 // `client`: a module of the page, where a lone capitalised word ("Walka") is
@@ -174,7 +175,7 @@ export function codeTexts(code, { client = false } = {}) {
         keys.push({ text, line: first.line });
         used.add(first);
       }
-    } else if (called(index, ['plural', 'countOf'])) {
+    } else if (called(index, ['plural', 'countOf', 'counted'])) {
       // Past the count, to the first comma at its own depth.
       let j = index + 2;
       let depth = 0;
@@ -451,8 +452,12 @@ export function checkTranslations({ root = ROOT, all = false } = {}) {
   for (const [key, value] of dictionary) {
     if (!seen.has(key) && !seen.has(shape(key))) result.superfluous.push({ where: 'data/en/strings.json', text: key });
     named('data/en/strings.json', key, value);
-    if (key.includes('|') && !key.includes('{')) {
-      if (typeof value !== 'string' || value.split('|').length > 2 || /\{\w+\}/.test(value)) result.variables.push({ where: 'data/en/strings.json', text: key, english: value });
+    // A plural's two English forms: a sentence of counted() may leave its
+    // number out of the first („You have an acorn.”), not out of the last.
+    if (key.split('|').length === 3 && !/\{\w+\|/.test(key)) {
+      const forms = typeof value === 'string' ? value.split('|') : [];
+      const last = placeholders(key.split('|')[2]);
+      if (forms.length === 0 || forms.length > 2 || placeholders(forms.at(-1)) !== last || (placeholders(forms[0]) !== last && placeholders(forms[0]) !== '')) result.variables.push({ where: 'data/en/strings.json', text: key, english: value });
     } else if (typeof value !== 'string' || placeholders(key) !== placeholders(value)) result.variables.push({ where: 'data/en/strings.json', text: key, english: value });
   }
   for (const list of ['missing', 'superfluous', 'variables', 'outdated', 'unstamped', 'glossary']) {

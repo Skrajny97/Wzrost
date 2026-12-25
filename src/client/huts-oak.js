@@ -1,15 +1,21 @@
 // Under the oak of the Teren Bractw (huts-view.js; brotherhood-oak.js in the
 // engine): its sheet with the four guilds' boughs and what the two of them
 // share, each privilege with what it changes, and the old feasts, prepared a
-// week ahead and kept at the table under the oak.
+// week ahead and kept at the table under the oak. The author, 25.12.2026:
+// „niby jakis mialem ale nie pokazywalo ile tak naprawde i moglem tylko dac
+// do konkretnych miejsc, ale nie wiadomo dlaczego”. So the first line says how
+// many acorns there are and from which boughs, the next why each fits only
+// there, every bough shows its own or how far the next one is, and every
+// privilege whether it can be chosen and, if not, what is missing.
 //
 // The oak is drawn in its own pixels (168 × 168): bare, with the leaves of
 // each bough as many as the privileges taken on it, and a candle on the
 // stone steps for each one shared.
 
-import { hutsArt } from './art.js';
+import { hutsArt, hutsSprite } from './art.js';
 import { fill, h } from './dom.js';
 import { formatMinutes, formatNumber } from './format.js';
+import { counted, listed } from './huts-now.js';
 import { t } from './i18n.js';
 import { call } from './state.js';
 import { openSheet, toast } from './ui.js';
@@ -18,12 +24,58 @@ const SIZE = 168;
 const COLOURS = { hunters: '#e0a04c', merchants: '#8fb2da', herbalists: '#a5bd6c', smiths: '#d9785a', joints: '#d8c48a' };
 // Where a bough's label hangs on the oak, and where on a bough's own picture
 // its privileges stand, in shares of the picture.
-const TAGS = { hunters: [0.345, 0.298], merchants: [0.655, 0.298], herbalists: [0.268, 0.524], smiths: [0.726, 0.524], joints: [0.5, 0.929] };
-const SPOTS = [[0.25, 0.77], [0.25, 0.47], [0.25, 0.17], [0.75, 0.77], [0.75, 0.47], [0.75, 0.17]];
+const TAGS = { hunters: [0.3, 0.298], merchants: [0.7, 0.298], herbalists: [0.268, 0.524], smiths: [0.726, 0.524], joints: [0.5, 0.929] };
+const SPOTS = [[0.25, 0.834], [0.25, 0.5], [0.25, 0.166], [0.75, 0.834], [0.75, 0.5], [0.75, 0.166]];
 const CANDLES = [[57, 150], [110, 150], [62, 143], [105, 143], [70, 134], [97, 134]];
 // The leaves round a privilege taken, from its middle.
 const RING = [[-25, -10], [25, -12], [-26, 7], [26, 6], [-13, -21], [14, -21], [-27, -2], [27, -3]];
-const boughTitle = (id) => ({ hunters: t('Konar Łowców'), merchants: t('Konar Kupców'), herbalists: t('Konar Zielarzy'), smiths: t('Konar Kowali'), joints: t('Razem') })[id];
+const GUILDS = ['hunters', 'herbalists', 'smiths', 'merchants'];
+const boughTitle = (id) => ({ hunters: t('Konar Łowców'), merchants: t('Konar Kupców'), herbalists: t('Konar Zielarzy'), smiths: t('Konar Kowali'), joints: t('Wspólne przywileje') })[id];
+// Whose: „żołądź Łowców”.
+const guildOf = (id) => ({ hunters: t('Łowców'), merchants: t('Kupców'), herbalists: t('Zielarzy'), smiths: t('Kowali') })[id];
+const percentOf = (share) => Math.min(99, Math.floor((share ?? 0) * 100));
+
+/** How many acorns the player has and from which boughs, or where the next one ripens. */
+export function acornsSay({ left, of, share, none }) {
+  const from = GUILDS.filter((id) => of[id] > 0);
+  const all = from.reduce((sum, id) => sum + of[id], 0);
+  if (left > 0) {
+    const have = counted(left, 'Masz żołądź', 'Masz {count} żołędzie', 'Masz {count} żołędzi');
+    if (from.length === 0) return `${have}.`;
+    if (from.length === 1) return t('{have} z konaru {of}.', { have, of: guildOf(from[0]) });
+    // One spent on what two guilds share came from either of them, so the
+    // boughs may hold more between them than there are left.
+    return all === left ? t('{have}: {from}.', { have, from: listed(from.map((id) => t('{count} z konaru {of}', { count: formatNumber(of[id]), of: guildOf(id) }))) }) : t('{have}. Każdy możesz wydać na konarze {boughs}.', { have, boughs: from.map(guildOf).join(t(' albo ')) });
+  }
+  if (none) return t('Nie masz jeszcze żołędzi. Pierwszy dojrzeje, gdy zdobędziesz u kogoś pierwsze serce.');
+  const next = GUILDS.filter((id) => share[id] !== null).sort((a, b) => share[b] - share[a])[0];
+  if (!next) return t('Wszystkie żołędzie już dojrzały i każdy ma swój przywilej.');
+  return t('Nie masz teraz żołędzi. Najbliższy dojrzewa na konarze {of} ({percent}%).', { of: guildOf(next), percent: percentOf(share[next]) });
+}
+
+/** What brings the next acorns nearest now, the most first: { bough, text, share, go }. */
+export function nearerAcorns(place) {
+  const { oak, huts, people, builds, builders, bag, feast } = place;
+  const bough = (hutId) => huts.find((hut) => hut.id === hutId).brotherhood;
+  const list = [];
+  const add = (id, points, text, go) => oak.needs[id] && points > 0 && list.push({ bough: id, text, go, share: points / oak.needs[id] });
+  for (const one of people) {
+    const { id, name, of, hut } = one;
+    if (one.busy || one.asleep || one.sick) continue;
+    if (one.ask && (one.ask.done || (one.ask.tap && one.ask.enough))) add(bough(hut), oak.gives.ask, t('Spełnij prośbę {of}', { of }), ['person', id]);
+    else if (one.scene) add(bough(hut), oak.gives.scene, t('{name} Cię potrzebuje', { name }), ['person', id]);
+    else if (one.dots) add(bough(hut), oak.gives.talk, t('{name} chce Ci coś powiedzieć', { name }), ['person', id]);
+  }
+  if (bag?.length > 0) {
+    const wished = people.find((one) => one.wish && !one.busy && bag.some((good) => good.kind === one.wish.kind && good.key === one.wish.key));
+    const loved = people.find((one) => !one.busy && one.tastes.some(({ key, taste }) => taste === 'loved' && bag.some((good) => good.key === key)));
+    const to = wished ?? loved;
+    if (to) add(bough(to.hut), (wished ? oak.gives.gift.wished : oak.gives.gift.loved) * (to.birthday ? 2 : 1), t('{name} ucieszy się dziś z podarunku', { name: to.name }), ['person', to.id]);
+  }
+  if (builders.length > 0) for (const build of builds) if (build.enough) add(bough(build.hut), oak.gives.work, build.level > 1 ? t('Rozbuduj izbę: {name}', { name: build.name }) : t('Zbuduj izbę: {name}', { name: build.name }), build.level > 1 ? ['room', build.room] : ['guild', bough(build.hut)]);
+  if (feast?.ready) add(GUILDS.filter((id) => oak.needs[id]).sort((a, b) => oak.share[b] - oak.share[a])[0], oak.gives.feast, t('Nakryj świąteczny stół pod dębem'), ['feast']);
+  return list.sort((a, b) => b.share - a.share);
+}
 
 const pictures = new Map();
 // A drawing of the oak, loaded once; null where there is none.
@@ -75,10 +127,10 @@ async function drawBough(canvas, bough, taken) {
 
 // `now()` is the place as it is, `change` asks the server for something
 // done here (huts-view.js), the rest are the screen's own small pieces.
-export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage, says, goodsRow }) {
+export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage, says, goodsRow, ripeCard, go }) {
   let words = null;
 
-  const art = (id, size = 32) => h('img', { src: hutsArt(id), alt: '', width: size, height: size, class: 'sprite', draggable: 'false' });
+  const art = (id, size = 32) => hutsSprite(id, size);
   const styled = (element, vars) => {
     for (const [name, value] of Object.entries(vars)) element.style.setProperty(name, value);
     return element;
@@ -96,15 +148,38 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
       box.style.width = `${side}px`;
       box.style.height = `${side}px`;
       // On a small picture the privileges' own are smaller, so none lies on another.
-      styled(box, { '--zoom': side < 300 ? '1.3' : '2' });
+      styled(box, { '--zoom': side < 300 ? '1.3' : side < 334 ? '1.7' : '2' });
     };
     requestAnimationFrame(fit);
     return box;
   }
   const at = ([x, y]) => ({ left: `${x * 100}%`, top: `${y * 100}%` });
 
-  // The whole oak: the feast of these days, and the boughs, the ones with
-  // something to take in gold.
+  // The way to a bough's next acorn, as a bar with its number.
+  const way = (share) => {
+    const bar = h('span', { class: 'huts-bough-bar', 'aria-hidden': 'true' }, h('span', {}));
+    bar.style.setProperty('--share', `${percentOf(share)}%`);
+    return bar;
+  };
+  const line = (text) => h('p', { class: 'muted', text });
+  const readyOn = (bough, { oak } = now()) => bough.leaves.some((leaf) => oak.ready.includes(leaf.id));
+
+  // What to do now for the next acorns: three at most, each with how much of
+  // the way it is.
+  function nearerCard() {
+    const list = nearerAcorns(now()).slice(0, 3);
+    if (list.length === 0) return null;
+    return h(
+      'section',
+      { class: 'huts-nearer' },
+      h('h3', { class: 'section-title', text: t('Co teraz przybliży następny żołądź') }),
+      list.map(({ bough, text, share, go: to }) => h('button', { type: 'button', class: 'huts-line huts-line--hint', onClick: () => go(to) }, h('span', { class: 'huts-line-art', 'aria-hidden': 'true' }, art(`seal-${bough}`, 40)), h('span', { class: 'huts-line-text', text }), h('span', { class: 'huts-line-act', text: share >= 1 ? t('cały żołądź') : `+${Math.max(1, Math.round(share * 100))}%` }))),
+    );
+  }
+
+  // The whole oak: how many acorns there are, why each fits only its boughs,
+  // the boughs with their acorns, what brings the next ones, and the feast of
+  // these days.
   async function oakSheet() {
     try {
       words ??= await call('GET', '/api/brotherhoods/place/oak');
@@ -115,41 +190,76 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
     const { oak } = now();
     const canvas = h('canvas', { width: SIZE, height: SIZE, 'aria-hidden': 'true' });
     const taken = Object.fromEntries(words.boughs.map((bough) => [bough.id, bough.leaves.filter((leaf) => oak.leaves.includes(leaf.id)).length]));
-    const waits = words.boughs.filter((bough) => bough.leaves.some((leaf) => oak.ready.includes(leaf.id)));
+    const waits = words.boughs.filter((bough) => readyOn(bough));
+    const mine = GUILDS.find((id) => oak.of[id] > 0) ?? 'hunters';
+    const under = (bough) => {
+      if (bough.id === 'joints') return waits.includes(bough) && h('small', { text: t('możesz wybrać') });
+      const count = oak.of[bough.id];
+      if (count > 0) return h('small', { text: counted(count, '{count} żołądź', '{count} żołędzie', '{count} żołędzi') });
+      return oak.share[bough.id] === null ? null : [way(oak.share[bough.id]), h('small', { class: 'huts-bough-far', text: `${percentOf(oak.share[bough.id])}%` })];
+    };
     const tag = (bough) =>
       styled(
-        h('button', { type: 'button', class: `huts-bough${waits.includes(bough) ? ' is-ready' : ''}`, 'data-bough': bough.id, style: at(TAGS[bough.id]), onClick: () => boughSheet(bough.id) }, bough.id !== 'joints' && art(`seal-${bough.id}`, 24), h('small', { text: t('{count} z {all}', { count: taken[bough.id], all: bough.leaves.length }) }), h('strong', { text: bough.name ?? t('Razem') })),
+        h('button', { type: 'button', class: `huts-bough${waits.includes(bough) ? ' is-ready' : ''}`, 'data-bough': bough.id, style: at(TAGS[bough.id]), onClick: () => boughSheet(bough.id) }, h('span', { class: 'huts-bough-name' }, bough.id !== 'joints' && art(`seal-${bough.id}`, 40), h('strong', { text: bough.name ?? t('Wspólne') })), h('span', { class: 'huts-bough-under' }, under(bough))),
         { '--bough': COLOURS[bough.id] },
       );
     openSheet(
       h('h2', { class: 'sheet-title', text: t('Dąb Bractw') }),
-      feastCard(),
+      h('p', { class: `huts-acorns-say${oak.left > 0 ? ' is-gold' : ''}` }, art('oak-acorn'), h('span', { text: acornsSay(oak) })),
+      line(t('Za żołądź wybierasz przywilej, który działa w całej grze. Każde Bractwo ma własny konar i własne żołędzie: za żołądź {of} weźmiesz przywilej {of} albo wspólny.', { of: guildOf(mine) })),
       room(canvas, words.boughs.map(tag)),
-      h('p', { class: waits.length > 0 ? 'huts-asks' : 'muted', text: waits.length > 0 ? t('Na dębie jest żołądź. Stuknij konar w złotej ramce i wybierz przywilej.') : t('Każdy liść to przywilej. Konar rośnie, gdy rozbudowujesz jego chatę i gdy jej mieszkańcy lubią Cię coraz bardziej.') }),
+      h('p', { class: waits.length > 0 ? 'huts-asks' : 'muted', text: waits.length > 0 ? t('Stuknij konar w złotej ramce i wybierz przywilej.') : t('Stuknij konar, żeby zobaczyć jego przywileje.') }),
+      nearerCard(),
+      line(t('Konar rośnie, gdy ludzie z jego chaty coraz bardziej Cię lubią i gdy ją rozbudowujesz.')),
+      feastCard(),
     );
     drawOak(canvas, taken);
   }
 
   const back = (text, to) => h('button', { type: 'button', class: 'button button--world huts-oak-back', text, onClick: to });
 
+  // Whether a privilege is taken, can be chosen now, waits for the one under
+  // it or for an acorn.
+  function statusOf(bough, leaf, nth) {
+    const { oak } = now();
+    if (oak.leaves.includes(leaf.id)) return 'taken';
+    if (oak.ready.includes(leaf.id)) return 'ready';
+    const under = bough.id !== 'joints' && nth % words.side > 0 ? bough.leaves[nth - 1] : null;
+    return under && !oak.leaves.includes(under.id) ? 'after' : 'far';
+  }
+
   // A bough with its six privileges, three on each side, from the bottom up.
   function boughSheet(id) {
     const { oak } = now();
     const bough = words.boughs.find((one) => one.id === id);
     const canvas = h('canvas', { width: SIZE, height: SIZE, 'aria-hidden': 'true' });
-    const status = (leaf) => (oak.leaves.includes(leaf.id) ? 'taken' : oak.ready.includes(leaf.id) ? 'ready' : 'far');
+    const short = { taken: t('wybrany'), ready: t('możesz wybrać'), after: t('najpierw ten niżej'), far: t('potrzebny żołądź') };
+    const ready = readyOn(bough);
+    const count = oak.of[id] ?? 0;
+    const says =
+      id === 'joints'
+        ? ready
+          ? t('Za taki przywilej oddajesz żołądź jednego z dwóch Bractw. Ich pieczęcie są w jego rogu.')
+          : t('Za taki przywilej oddajesz żołądź jednego z dwóch Bractw. Ich pieczęcie są w jego rogu. Teraz nie masz żołędzia, który by tu pasował.')
+        : count > 0
+          ? counted(count, 'Czeka tu na Ciebie żołądź.', 'Czekają tu na Ciebie {count} żołędzie.', 'Czeka tu na Ciebie {count} żołędzi.')
+          : oak.share[id] === null
+            ? t('Ten konar dał już wszystkie swoje żołędzie.')
+            : t('Następny żołądź dojrzeje tu przy 100%. Teraz jest {percent}%.', { percent: percentOf(oak.share[id]) });
     openSheet(
       h('h2', { class: 'sheet-title', text: boughTitle(id) }),
+      h('p', { class: `huts-acorns-say${ready ? ' is-gold' : ''}` }, id !== 'joints' && art('oak-acorn'), h('span', { text: says })),
       styled(
         room(
           canvas,
-          bough.leaves.map((leaf, n) =>
-            h('button', { type: 'button', class: `huts-leaf is-${status(leaf)}`, 'data-leaf': leaf.id, style: at(SPOTS[n]), onClick: () => leafSheet(id, leaf) }, h('span', { class: 'huts-leaf-art' }, art(`perk-${leaf.id}`), status(leaf) === 'taken' && h('i', { 'aria-hidden': 'true', text: '✓' }), leaf.of && h('span', { class: 'huts-leaf-pair' }, leaf.of.map((guild) => art(`seal-${guild}`, 20)))), h('span', { class: 'huts-leaf-name', text: leaf.name })),
-          ),
+          bough.leaves.map((leaf, n) => {
+            const status = statusOf(bough, leaf, n);
+            return h('button', { type: 'button', class: `huts-leaf is-${status === 'after' ? 'far' : status}`, 'data-leaf': leaf.id, style: at(SPOTS[n]), onClick: () => leafSheet(id, leaf) }, h('span', { class: 'huts-leaf-art' }, art(`perk-${leaf.id}`), status === 'taken' && h('i', { 'aria-hidden': 'true', text: '✓' }), leaf.of && h('span', { class: 'huts-leaf-pair' }, leaf.of.map((guild) => art(`seal-${guild}`, 40)))), h('span', { class: 'huts-leaf-name' }, h('span', { text: leaf.name }), h('small', { text: short[status] })));
+          }),
         ),
         { '--bough': COLOURS[id] },
       ),
-      h('p', { class: bough.leaves.some((leaf) => status(leaf) === 'ready') ? 'huts-asks' : 'muted', text: bough.leaves.some((leaf) => status(leaf) === 'ready') ? t('Przywileje w złotych ramkach możesz teraz wybrać.') : t('Stuknij przywilej, żeby zobaczyć, co zmienia.') }),
+      line(ready ? t('Stuknij przywilej w złotej ramce. Zobaczysz, co zmieni, zanim go wybierzesz.') : t('Stuknij przywilej, żeby zobaczyć, co zmienia.')),
       back(t('Cały dąb'), oakSheet),
     );
     drawBough(canvas, bough, oak.leaves);
@@ -162,19 +272,30 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
     return h('div', { class: 'huts-leaf-shown' }, list.map((one) => (one.image === 'cross' ? h('span', { class: 'huts-leaf-cross', text: '✕' }) : h('span', {}, one.image === 'perk' ? art(`perk-${leaf.id}`, 48) : h('img', { src: `/${one.image}`, alt: '', class: 'sprite', draggable: 'false' }), count(one) && h('b', { text: count(one) })))));
   }
 
+  // A privilege: whether it can be chosen now, what it does, and what is so
+  // today and will be with it.
   function leafSheet(boughId, leaf) {
     const { oak } = now();
-    const taken = oak.leaves.includes(leaf.id);
-    const ready = oak.ready.includes(leaf.id);
+    const bough = words.boughs.find((one) => one.id === boughId);
+    const nth = bough.leaves.findIndex((one) => one.id === leaf.id);
+    const status = statusOf(bough, leaf, nth);
+    const whose = (leaf.of ?? [boughId]).map(guildOf).join(t(' albo '));
+    const says = {
+      taken: () => t('Masz już ten przywilej i działa cały czas.'),
+      ready: () => t('Możesz go teraz wybrać za żołądź {of}.', { of: whose }),
+      after: () => t('Najpierw wybierz przywilej, który jest pod nim: {name}.', { name: bough.leaves[nth - 1].name }),
+      far: () => (boughId === 'joints' || oak.share[boughId] === null ? t('Potrzebny jest żołądź {of}.', { of: whose }) : t('Potrzebny jest żołądź {of}. Następny dojrzeje przy 100%, a teraz jest {percent}%.', { of: whose, percent: percentOf(oak.share[boughId]) })),
+    };
     openSheet(
       styled(
         h(
           'div',
           { class: 'huts-leaf-sheet' },
           h('div', { class: 'huts-leaf-head' }, h('span', { class: 'huts-leaf-art' }, art(`perk-${leaf.id}`)), h('div', {}, h('h2', { class: 'sheet-title', text: leaf.name }), h('p', { class: 'muted', text: leaf.where }))),
+          h('p', { class: status === 'ready' || status === 'taken' ? 'huts-asks' : 'muted', text: says[status]() }),
           h('p', { class: 'huts-happened', text: leaf.text }),
           h('div', { class: 'huts-leaf-change' }, h('figure', {}, h('small', { text: t('Dziś') }), shown(leaf, leaf.now), h('figcaption', { text: leaf.today })), h('figure', { class: 'is-then' }, h('small', { text: t('Z przywilejem') }), shown(leaf, leaf.then), h('figcaption', { text: leaf.with }))),
-          h('button', { type: 'button', class: 'button button--world', disabled: !ready, text: taken ? t('Masz ten przywilej') : ready ? t('Wybierz na zawsze: {name}', { name: leaf.name }) : oak.ready.some((id) => words.boughs.find((one) => one.id === boughId).leaves.some((other) => other.id === id)) ? t('Najpierw przywilej pod nim') : t('Potrzebny jest żołądź'), onClick: () => change('leaf', { leaf: leaf.id }, () => boughSheet(boughId)) }),
+          status === 'ready' && h('button', { type: 'button', class: 'button button--world', text: t('Wybierz na zawsze: {name}', { name: leaf.name }), onClick: () => change('leaf', { leaf: leaf.id }, () => boughSheet(boughId)) }),
         ),
         { '--bough': COLOURS[boughId] },
       ),
@@ -191,7 +312,7 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
     if (evening) return h('section', { class: 'huts-build huts-feast' }, h('h3', { class: 'section-title', text: evening.name }), h('p', { text: t('Wszyscy siedzą pod dębem. Do pracy wrócą rano.') }));
     if (!feast) return null;
     const food = h('p', { class: `huts-feast-food${house.food.have < feast.food ? ' is-short' : ''}` }, storeArt('food', 24), h('span', { text: t('Na stół potrzeba {count} jedzenia. W domu jest {have}.', { count: feast.food, have: house.food.have }) }));
-    const sign = hutsArt(`feast-${feast.id}`) && art(`feast-${feast.id}`, 64);
+    const sign = art(`feast-${feast.id}`, 64);
     const when = feast.in > 1 ? t('Za {days} dni: {name}', { days: feast.in, name: feast.name }) : feast.in === 1 ? t('Jutro: {name}', { name: feast.name }) : t('Dziś: {name}', { name: feast.name });
     return h(
       'section',
@@ -226,7 +347,8 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
       const can = pair.length === 1 ? [pair[0], ...feast.mates[pair[0]]] : (mates ?? []);
       fill(
         body,
-        h('p', { class: 'huts-happened', text: feast.what }),
+        h('p', { class: 'huts-happened', text: `${feast.what} ${feast.gives}` }),
+        h('p', { class: 'huts-feast-food' }, storeArt('food', 24), h('span', { text: t('Na stół pójdzie {count} jedzenia, a w domu jest {have}.', { count: feast.food, have: now().house.food.have }) })),
         mates && [h('h3', { class: 'section-title', text: pair.length === 2 ? t('{one} i {other}: od dziś przyjaciele', { one: nameOf(pair[0]), other: nameOf(pair[1]) }) : t('Kto ma się zaprzyjaźnić? Wskaż dwie osoby') }), facesRow(pair.length === 2 ? mates : can, () => pair, pick)],
         h('h3', { class: 'section-title', text: beside ? t('Obok kogo siadasz? {name}', { name: nameOf(beside) }) : t('Obok kogo siadasz?') }),
         facesRow(feast.beside, () => [beside], (id) => { beside = id; show(); }),
@@ -250,6 +372,7 @@ export function oakSheets({ now, change, nameOf, face, facesRow, storeArt, stage
       h('div', { class: 'huts-feast-beside' }, face(beside), h('div', {}, h('strong', { text: nameOf(beside) }), kept.says ? says(kept.says) : h('p', { text: t('Siedzicie razem przy stole.') }))),
       h('p', { class: 'huts-asks', text: kept.pair ? t('{one} i {other} są od dziś przyjaciółmi.', { one: nameOf(kept.pair[0]), other: nameOf(kept.pair[1]) }) : feast.gives }),
       kept.goods.length > 0 && goodsRow(kept.goods),
+      ripeCard(),
     );
   }
 

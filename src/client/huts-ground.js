@@ -1,7 +1,8 @@
 // The ground of the Teren Bractw at any height, out of the accepted glade
 // (art/brotherhoods-huts/ground-*.png): its bands laid one under another and
 // joined along the line where they differ least, so no seam is seen and the
-// place can grow with its huts. Drawn once for a plan and kept.
+// place can grow with its huts, and cut to the board's width. Drawn once for a
+// plan and kept.
 
 const OVERLAP = 26;
 
@@ -71,11 +72,30 @@ function grown(picture, plain, height) {
   return result.height > height ? cut(result, height) : result;
 }
 
-// The ground for a plan (huts-plan.js): on a phone the wood at the top, the
-// paths' ring round the oak and the wood's edge at the bottom, on the wide
-// board the wood and the grass.
+// `picture` as wide as `width`: its middle, or with its sides turned over
+// where it is too narrow.
+function across(picture, width) {
+  if (picture.width === width) return picture;
+  const { height } = picture;
+  const off = Math.floor((picture.width - width) / 2);
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (let x = 0; x < width; x += 1) {
+    const at = x + off;
+    const from = at < 0 ? -at - 1 : at >= picture.width ? picture.width * 2 - at - 1 : at;
+    for (let y = 0; y < height; y += 1) {
+      const a = (y * width + x) * 4;
+      const b = (y * picture.width + from) * 4;
+      for (let c = 0; c < 4; c += 1) data[a + c] = picture.data[b + c];
+    }
+  }
+  return { width, height, data };
+}
+
+// The ground for a plan (huts-plan.js): the wood and the grass where the huts
+// stand side by side; in a narrow window the wood at the top, the paths' ring
+// round the oak and the wood's edge at the bottom.
 export function groundOf(plan, { top, plain, ring = null, end = null }) {
-  if (plan.wide) return grown(top, plain, plan.height);
+  if (plan.wide) return across(grown(top, plain, plan.height), plan.width);
   // The ring lies 75 rows into its band, and round the oak 127 rows under
   // the crown's top.
   let ground = grown(top, plain, plan.oak.y + 127 - 75 + OVERLAP);

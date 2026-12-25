@@ -1,5 +1,31 @@
 {
   "$comment": "English texts of data/brotherhood-words.json: what the people of the brotherhoods' glade say and what goes wrong there.",
+  "rules": {
+    "rooms": {
+      "title": "Rooms",
+      "text": "Every room works for the house, for you or for the wagon. Tap one and choose."
+    },
+    "people": {
+      "title": "People",
+      "text": "Everybody does best in their own trade. A bubble over somebody's head means they want something from you."
+    },
+    "stores": {
+      "title": "The house's stores",
+      "text": "People eat, and their work wears out tools. When something runs out, everybody works more slowly."
+    },
+    "wagon": {
+      "title": "The wagon",
+      "text": "On Monday morning it takes goods to the market. It comes back with gold, with wood and stone, or with a gem."
+    },
+    "oak": {
+      "title": "The oak and its acorns",
+      "text": "For every acorn you choose a privilege that works in the whole game. Acorns ripen as people come to like you more."
+    },
+    "standing": {
+      "title": "Brotherhood standings",
+      "text": "These are the standings you know from the Settlement. You earn them with orders from the Board, and every new one brings a reward."
+    }
+  },
   "people": {
     "gniewko": {
       "lines": {
@@ -976,6 +1002,7 @@
   "roads": {
     "forest": {
       "name": "The forest",
+      "toward": "to the forest",
       "gives": "Plenty of wood. Sometimes a herb you don't know yet.",
       "said": [
         "An oak felled by a storm lay in the forest. Nothing had to be cut down.",
@@ -987,6 +1014,7 @@
     },
     "lake": {
       "name": "The lake",
+      "toward": "to the lake",
       "gives": "Fish for the house. Whoever goes there comes back rested.",
       "said": [
         "The water was so clear that you could see the fish from the shore.",
@@ -998,6 +1026,7 @@
     },
     "mine": {
       "name": "The old mine",
+      "toward": "to the old mine",
       "gives": "Stone and iron ore. Sometimes a gem.",
       "said": [
         "One lamp still burns in the old mine. Nobody knows who fills it with oil.",
@@ -1009,6 +1038,7 @@
     },
     "tunnel": {
       "name": "The old tunnel",
+      "toward": "to the old tunnel",
       "gives": "Tools left by the miners of long ago. Gems turn up here more often.",
       "said": [
         "There's a table here with two chairs, and cards dealt out on it. Long ago somebody didn't finish the game.",
@@ -1022,7 +1052,7 @@
   "ways": {
     "big-kitchen": {
       "name": "Big kitchen",
-      "gives": "Nothing goes to waste here. The house uses half as much food, and the Kitchen gives a fifth more."
+      "gives": "Nothing goes to waste here. The house uses half as much food, and the Kitchen gives 20% more."
     },
     "far-trails": {
       "name": "Far trails",
@@ -1042,7 +1072,7 @@
     },
     "great-garden": {
       "name": "Great garden",
-      "gives": "The Herb Room, the Drying Loft and the Still Room give a fifth more."
+      "gives": "The Herb Room, the Drying Loft and the Still Room give 20% more."
     },
     "good-steel": {
       "name": "Good steel",
@@ -1077,7 +1107,7 @@
     "perun-day": {
       "name": "Perun's Day",
       "what": "You light a great fire, so that lightning keeps away from the huts.",
-      "gives": "For a week everybody works a fifth faster."
+      "gives": "For a week everybody works 20% faster."
     },
     "harvest": {
       "name": "Harvest Home",
