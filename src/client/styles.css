@@ -17337,6 +17337,10 @@ button.farm-plot {
   overflow: auto;
 }
 
+.huts-board--moves.huts-board--look {
+  overflow-y: hidden;
+}
+
 .huts-board::-webkit-scrollbar {
   display: none;
 }
@@ -17396,6 +17400,51 @@ button.farm-plot {
   font-weight: 500;
   line-height: 15px;
   white-space: nowrap;
+}
+
+/* A Bractwo's name on its roof (a look to choose from, 3500-1). */
+/* It stays in sight while any of its hut is. */
+.huts-room:has(> .huts-roof-name) {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+}
+
+.huts-board .huts-roof-name {
+  position: sticky;
+  right: 4px;
+  bottom: auto;
+  left: 4px;
+  transform: translateY(6px);
+}
+
+.huts-roof-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px 1px 3px;
+  font-family: var(--font-world);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.huts-roof-name img {
+  width: 16px;
+  height: 16px;
+}
+
+.huts-roof-name.is-waiting::after,
+.huts-roof-name.is-wrong::after {
+  width: 8px;
+  height: 8px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: var(--gold);
+  content: '';
+}
+
+.huts-roof-name.is-wrong::after {
+  background: #e0503a;
 }
 
 .huts-plate.is-gold {

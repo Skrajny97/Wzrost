@@ -56,7 +56,7 @@ import { desktopLayout, onLayoutChange } from './layout-mode.js';
 import { troubleAt } from './huts-life.js';
 import { motionOn } from './motion.js';
 import { dayPart } from './scenes.js';
-import { call, state } from './state.js';
+import { call, state, testModeOn } from './state.js';
 import { closeSheet, openSheet, pageHeading, systemPanel, toast } from './ui.js';
 
 const HOUR = 3600000;
@@ -79,6 +79,24 @@ const NARROW_MOST = 540;
 const AFAR = { least: 0.44, most: 1.001 };
 // Whether the player looks at the glade from close by, kept on the device.
 const NEAR_KEY = 'insight.glade-near';
+// The looks the author chooses from (3500-1, 25.12.2026: „teraz aż zbyt
+// kompaktowa, coś pomiędzy powinno być”), kept on the device till he has:
+// `side`, the four huts in one row a quarter larger, moved sideways by a
+// finger; `square`, two and two round the oak in the same size, one under the
+// other; none, today's, the whole glade at once.
+const LOOK_KEY = 'insight.glade-look';
+const LOOKS = {
+  side: { kind: 'row', scale: 0.8889, across: 568 },
+  square: { kind: 'square', scale: 0.8889 },
+};
+function lookNow() {
+  try {
+    const [name, scale, across] = (localStorage.getItem(LOOK_KEY) ?? '').split(':');
+    return LOOKS[name] ? { name, ...LOOKS[name], ...(scale && { scale: Number(scale) }), ...(across && { across: Number(across) }) } : null;
+  } catch {
+    return null;
+  }
+}
 function nearBefore() {
   try {
     return localStorage.getItem(NEAR_KEY) === '1';
@@ -147,6 +165,11 @@ export function mountHuts(container, { title, back }) {
   // of the plan in the board.
   let view = null;
   let near = nearBefore();
+  // In a look to choose from the magnifier shows the whole glade and takes
+  // the look back.
+  let look = lookNow();
+  let away = false;
+  const lookInUse = () => (look && !away && !desktopLayout() && scene.clientWidth < 560 ? look : null);
   let failure = null;
   let gone = false;
   let busy = false;
@@ -174,6 +197,7 @@ export function mountHuts(container, { title, back }) {
   const scene = h('div', { class: 'huts-scene' }, board, guilds);
   const first = h('section', { class: 'huts-now', 'aria-label': t('Co teraz') });
   const rest = h('section', { class: 'huts-rest', 'aria-label': t('Co jeszcze czeka') });
+  const trial = h('div', { class: 'test-tools' });
   const heading = pageHeading(title, null, { back });
   heading.classList.add('huts-heading');
 
@@ -221,6 +245,16 @@ export function mountHuts(container, { title, back }) {
     return found;
   }
 
+  // A look to choose from: as large as it is made, as high as its huts, so
+  // the page itself goes down along them, and no wider than the screen.
+  function looked({ kind, scale: size, across: columns }, across, room, ratio) {
+    const px = Math.abs(size * ratio - Math.round(size * ratio)) < 0.02 ? Math.round(size * ratio) : null;
+    const scale = px ? px / ratio : size;
+    const drawn = hutsPlan(place.huts, { kind, across: columns ?? Math.ceil(across / scale), tall: Math.floor(room / scale) });
+    const width = Math.min(across, drawn.width * scale);
+    return { plan: drawn, width, height: drawn.height * scale, scale, px, wide: Math.min(drawn.width, Math.ceil(width / scale - 0.01)), high: drawn.height, closer: true, look: true, key: [Math.round(width), scale, drawn.width, drawn.height].join() };
+  }
+
   // The plan, the scale and the part of it in sight that fit the screen now.
   // `closer`: the pixels of the magnifier, null where the glade is close
   // already.
@@ -232,6 +266,7 @@ export function mountHuts(container, { title, back }) {
     const menu = document.getElementById('nav-main')?.getBoundingClientRect();
     const foot = menu && menu.width > window.innerWidth * 0.9 ? menu.top : window.innerHeight - 10;
     const room = Math.max(170, foot - (board.getBoundingClientRect().top + window.scrollY) - guilds.offsetHeight - 6);
+    if (lookInUse()) return looked(look, across, room, ratio);
     const whole = afar(across, room, ratio);
     const closer = whole?.px && whole.scale < 0.95 ? Math.max(Math.ceil(ratio * 0.98), whole.px + 1) : null;
     const narrow = Math.min(across, NARROW_MOST) / NARROW;
@@ -240,7 +275,7 @@ export function mountHuts(container, { title, back }) {
     const fit = whole ?? { plan: hutsPlan(place.huts, { foot: document.querySelector('.with-chat-bubble') ? 52 : 0 }), scale: narrow, px: null };
     const width = fit.plan.width * fit.scale;
     const height = whole ? fit.plan.height * fit.scale : Math.min(fit.plan.height * fit.scale, room);
-    const px = near && closer ? closer : fit.px;
+    const px = near && !look && closer ? closer : fit.px;
     const scale = px ? px / ratio : fit.scale;
     const wide = Math.min(fit.plan.width, Math.ceil(width / scale - 0.01));
     const high = Math.min(fit.plan.height, Math.ceil(height / scale - 0.01));
@@ -250,6 +285,7 @@ export function mountHuts(container, { title, back }) {
   async function lay() {
     if (!place || gone || !board.isConnected) return;
     round();
+    guilds.hidden = Boolean(lookInUse());
     const middle = view && { x: (board.scrollLeft + board.clientWidth / 2) / view.scale, y: (board.scrollTop + board.clientHeight / 2) / view.scale };
     const before = view?.scale;
     view = measure();
@@ -278,7 +314,11 @@ export function mountHuts(container, { title, back }) {
     picture ??= new HutsPicture(canvas, { goodSrc });
     await picture.show(plan, place, dayPart(), Boolean(state.character?.winterLook));
     if (gone) return;
-    if (!shown && place.trouble && view.high < plan.height) board.scrollTop = Math.max(0, (troubleAt(place.trouble, plan).y - view.high * 0.55) * view.scale);
+    // The larger one opens at its middle, with the oak, or where something has
+    // gone wrong.
+    board.classList.toggle('huts-board--look', Boolean(view.look));
+    if (view.look && (!shown || before !== view.scale)) board.scrollLeft = ((place.trouble ? troubleAt(place.trouble, plan).x : plan.width / 2) - view.wide / 2) * view.scale;
+    if (!view.look && !shown && place.trouble && view.high < plan.height) board.scrollTop = Math.max(0, (troubleAt(place.trouble, plan).y - view.high * 0.55) * view.scale);
     shown = true;
     draw(performance.now(), true);
     // A work that ends while the page is open shows itself.
@@ -309,6 +349,12 @@ export function mountHuts(container, { title, back }) {
     return { x: (event.clientX - box.left - board.clientLeft + board.scrollLeft) / view.scale, y: (event.clientY - box.top - board.clientTop + board.scrollTop) / view.scale };
   }
 
+  // A Bractwo's name on its roof, with its seal, and a dot while something of
+  // its own waits.
+  function roofName(hut) {
+    const { guild, wrong, waits } = guildNow(hut);
+    return h('span', { class: `huts-plate huts-roof-name${wrong ? ' is-wrong' : waits ? ' is-waiting' : ''}`, 'aria-hidden': 'true' }, hutsSprite(`seal-${hut.id}`, 20), guild.short);
+  }
   const plate = (text, gold = false) => h('span', { class: `huts-plate${gold ? ' is-gold' : ''}`, 'aria-hidden': 'true', text });
 
   // The unseen buttons over the roofs, for the Bractwo's card, over the wagon,
@@ -327,7 +373,7 @@ export function mountHuts(container, { title, back }) {
       h('button', { type: 'button', class: 'huts-room', 'data-oak': '', 'data-guide': 'bractwa-dab', 'aria-label': [t('Dąb Bractw'), left > 0 && counted(left, 'Czeka na nim żołądź.', 'Czekają na nim {count} żołędzie.', 'Czeka na nim {count} żołędzi.'), place.feast?.in === 0 && t('Dziś: {name}', { name: place.feast.name })].filter(Boolean).join('. '), style: at(oak.x + 14, Math.max(0, oak.y), 132, Math.min(plan.kind === 'row' ? 66 : 88, plan.stand - Math.max(0, oak.y))), onClick: () => !carriedJustNow && oakSheet() }, !place.evening && plate(left > 0 ? counted(left, '{count} żołądź', '{count} żołędzie', '{count} żołędzi') : t('Dąb'), left > 0)),
       h('button', { type: 'button', class: 'huts-room', 'data-wagon': '', 'aria-label': place.wagon.ready ? t('Wóz. Do zebrania: {goods}', { goods: goodsText(place.wagon.ready) }) : place.wagon.away ? t('Wóz w drodze') : t('Wóz'), style: at(cart.x, cart.y, Math.max(wagon.x + 76, mare.x + 60) - cart.x, Math.max(wagon.y, mare.y) + 4 - cart.y), onClick: () => !carriedJustNow && wagonTapped() }, plate(place.wagon.away ? t('Wóz w drodze') : t('Wóz'), Boolean(place.wagon.ready))),
       h('button', { type: 'button', class: 'huts-room', 'data-signpost': '', 'aria-label': place.roads.ready ? t('Drogowskaz. Ktoś wrócił z drogi.') : t('Drogowskaz'), style: at(signpost.x - 14, signpost.y - 48, 56, 54), onClick: () => !carriedJustNow && signpostTapped() }, plate(t('Drogi'), Boolean(place.roads.ready))),
-      plan.huts.map((hut) => { const { name, brotherhood } = place.huts.find((one) => one.id === hut.id); return h('button', { type: 'button', class: 'huts-room', 'data-hut-roof': hut.id, 'aria-label': name, style: at(hut.x, hut.roof.y, ROOM.width, 66), onClick: () => !carriedJustNow && guildSheet(brotherhood) }); }),
+      plan.huts.map((hut) => { const { name, brotherhood } = place.huts.find((one) => one.id === hut.id); return h('button', { type: 'button', class: 'huts-room', 'data-hut-roof': hut.id, 'aria-label': name, style: at(hut.x, hut.roof.y, ROOM.width, 66), onClick: () => !carriedJustNow && guildSheet(brotherhood) }, view.look && roofName(place.huts.find((one) => one.id === hut.id))); }),
       plan.huts.filter((hut) => plan.terraces.length > 0 && !hut.rooms.some((room) => room.floor < 0) && place.builds.some((one) => one.hut === hut.id && one.at === 'cellar')).map((hut) => h('button', { type: 'button', class: 'huts-room', tabindex: '-1', 'aria-hidden': 'true', style: at(hut.x, hut.base + 18, ROOM.width, ROOM.height), onClick: () => !carriedJustNow && guildSheet(place.huts.find((one) => one.id === hut.id).brotherhood) })),
       place.trouble && !place.trouble.room && !place.trouble.person && h('button', { type: 'button', class: 'huts-room', 'data-trouble': place.trouble.id, 'aria-label': place.trouble.says, style: at(troubleAt(place.trouble, plan).x - 34, troubleAt(place.trouble, plan).top - 26, 68, troubleAt(place.trouble, plan).y - troubleAt(place.trouble, plan).top + 32), onClick: () => !carriedJustNow && troubleSheet() }),
       plan.rooms.map((room) => {
@@ -363,7 +409,26 @@ export function mountHuts(container, { title, back }) {
     fill(rest, some.slice(over).map(matterLine), !wide && more);
     rest.hidden = wide || some.length <= over;
     stores();
+    looksToTry();
     fill(guilds, ACROSS.map((id) => guildSquare(place.huts.find((hut) => hut.id === id))));
+  }
+
+  // In the test mode the looks to choose from can be tried on the spot.
+  function looksToTry() {
+    trial.hidden = !state.user?.testMode || !testModeOn() || desktopLayout();
+    const take = (name) => {
+      try {
+        if (name) localStorage.setItem(LOOK_KEY, name);
+        else localStorage.removeItem(LOOK_KEY);
+      } catch {
+        // Tried for as long as the page is open.
+      }
+      look = name ? { name, ...LOOKS[name] } : null;
+      [away, shown] = [false, false];
+      lay();
+      window.scrollTo(0, 0);
+    };
+    fill(trial, h('p', { class: 'test-tools-text', text: t('Tryb testowy: wypróbuj inny widok polany.') }), [[null, t('Dzisiejszy')], ['side', t('Rząd chat')], ['square', t('Wokół dębu')]].map(([name, text]) => h('button', { type: 'button', class: 'quiet-button', 'aria-pressed': String((look?.name ?? null) === name), text, onClick: () => take(name) })));
   }
 
   // What a tap on a line of „Co teraz” does.
@@ -410,14 +475,20 @@ export function mountHuts(container, { title, back }) {
     );
   }
   // The magnifier: the same picture closer, or whole again.
-  const glass = h('button', { type: 'button', class: 'huts-tool', 'data-tool': 'near', hidden: true, onClick: () => nearer(!near) });
+  const glass = h('button', { type: 'button', class: 'huts-tool', 'data-tool': 'near', hidden: true, onClick: () => nearer(look ? away : !near) });
   function magnifier() {
-    glass.hidden = !view.closer;
-    glass.setAttribute('aria-pressed', String(near));
-    glass.setAttribute('aria-label', near ? t('Oddal polanę') : t('Przybliż polanę'));
-    fill(glass, h('span', { class: 'huts-tool-art' }, icon('search', { size: 24 })), h('small', { text: near ? t('oddal') : t('przybliż') }));
+    const close = view.look || (!look && near);
+    glass.hidden = !view.closer && !(look && away);
+    glass.setAttribute('aria-pressed', String(close));
+    glass.setAttribute('aria-label', close ? t('Oddal polanę') : t('Przybliż polanę'));
+    fill(glass, h('span', { class: 'huts-tool-art' }, icon('search', { size: 24 })), h('small', { text: close ? t('oddal') : t('przybliż') }));
   }
   function nearer(on) {
+    if (look) {
+      away = !on;
+      lay();
+      return;
+    }
     near = on;
     try {
       localStorage.setItem(NEAR_KEY, on ? '1' : '0');
@@ -432,11 +503,15 @@ export function mountHuts(container, { title, back }) {
   // A Bractwo's square under its hut: its seal, its name and the player's
   // standing with it, with a dot while something of its own waits: a reward,
   // an acorn, a building there is everything for, or a way to choose.
-  function guildSquare(hut) {
+  function guildNow(hut) {
     const guild = place.guilds.find((one) => one.id === hut.brotherhood);
     const inside = [...hut.floors, ...(hut.cellar ? [hut.cellar] : [])];
-    const wrong = place.trouble && inside.some((room) => room.id === place.trouble.room);
+    const wrong = Boolean(place.trouble) && inside.some((room) => room.id === place.trouble.room);
     const waits = guild.reward || place.oak.of[guild.id] > 0 || hut.ways.length > 0 || (place.builders.length > 0 && place.builds.some((build) => build.hut === hut.id && build.enough));
+    return { guild, wrong, waits };
+  }
+  function guildSquare(hut) {
+    const { guild, wrong, waits } = guildNow(hut);
     return h('button', { type: 'button', class: `huts-guild${wrong ? ' is-wrong' : waits ? ' is-waiting' : ''}`, 'data-guild': guild.id, 'aria-label': `${guild.name}: ${guild.standing.name}${wrong || waits ? `, ${t('coś czeka')}` : ''}`, onClick: () => guildSheet(guild.id) }, h('span', { class: 'huts-guild-seal' }, seal(hut.id)), h('span', { class: 'huts-guild-words' }, h('strong', { text: guild.short }), h('small', { text: guild.standing.name })));
   }
 
@@ -546,11 +621,20 @@ export function mountHuts(container, { title, back }) {
     );
   }
 
+  // The larger row goes sideways to what has just been done on it.
+  function glide(id) {
+    const room = plan.rooms.find((one) => one.id === id);
+    if (!view.look || !room || view.wide >= plan.width) return;
+    const [from, to] = [board.scrollLeft / view.scale, board.scrollLeft / view.scale + view.wide];
+    if (room.x < from || room.x + ROOM.width > to) board.scrollTo({ left: (room.x + ROOM.width / 2 - view.wide / 2) * view.scale, behavior: motionOn() ? 'smooth' : 'auto' });
+  }
+
   // „Zbierz”: a room's goods, the wagon's, or everything (null).
   async function gather(id) {
     const from = new Map([...roomsNow().filter((room) => room.ready).map((room) => [room.id, goodSrc(room.ready)]), ...(place.wagon.ready ? [['wagon', goodSrc(place.wagon.ready[0])]] : []), ...(place.roads.ready ? [['roads', place.roads.ready.kind === 'store' ? hutsArt(`store-${place.roads.ready.key}`) : goodSrc(place.roads.ready)]] : [])]);
     const answer = await change('gather', id ? { room: id } : { all: true }, null);
     if (!answer) return;
+    if (answer.gathered.length > 0) glide(answer.gathered[0].room);
     const seen = {};
     for (const good of answer.gathered) {
       const line = seen[good.room] ?? 0;
@@ -1257,16 +1341,20 @@ export function mountHuts(container, { title, back }) {
   // Whether the picture is larger than its board, so a finger moves it.
   const moves = () => view.wide < plan.width || view.high < plan.height;
 
-  // The picture goes along when the hand is near one of its edges.
+  // The picture goes along when the hand is near one of its edges; a look to
+  // choose from goes up and down with the page.
   function drift() {
-    if (!press?.lifted || !moves()) return;
+    if (!press?.lifted || !(moves() || view.look)) return;
     const box = board.getBoundingClientRect();
     const { clientX, clientY } = press.last;
     const by = (at, from, to) => Math.max(-9, Math.min(9, (at < from + EDGE ? at - from - EDGE : at > to - EDGE ? at - to + EDGE : 0) / 5));
-    const [x, y] = [by(clientX, box.left, box.right), by(clientY, box.top, box.bottom)];
+    const menu = document.getElementById('nav-main')?.getBoundingClientRect().top ?? window.innerHeight;
+    const bar = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
+    const [x, y] = [by(clientX, box.left, box.right), view.look ? by(clientY, Math.max(bar, box.top), Math.min(menu, box.bottom)) : by(clientY, box.top, box.bottom)];
     if (x !== 0 || y !== 0) {
       board.scrollLeft += x;
-      board.scrollTop += y;
+      if (view.look) window.scrollBy(0, y);
+      else board.scrollTop += y;
       carry(press.last);
     }
   }
@@ -1363,7 +1451,7 @@ export function mountHuts(container, { title, back }) {
     if (failure) return fill(container, heading, systemPanel(failure.message));
     if (!place) return fill(container, heading, h('p', { class: 'muted', text: t('Wczytywanie…') }));
     if (!board.isConnected) {
-      fill(container, heading, first, scene, rest);
+      fill(container, heading, first, scene, rest, trial);
       arrange();
     }
     lay();

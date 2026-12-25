@@ -60,6 +60,23 @@ test('the wide board spreads over the width there is, its huts in two pairs roun
   assert.equal(hutsPlan(hutsOf(2)).kind, 'narrow');
 });
 
+test('two and two: the oak in the street between the huts, the yard under it, and the wood behind them all', () => {
+  for (const across of [360, 432, 484]) {
+    for (const [floors, dug] of [[1, false], [2, false], [3, true]]) {
+      const plan = hutsPlan(hutsOf(floors, dug), { kind: 'square', across });
+      assert.equal(plan.width, across);
+      for (const one of plan.rooms) assert.ok(inside(plan, { x: one.x + one.side, y: one.y }, ROOM.width - one.side * 2, ROOM.height), `${across} ${one.id}`);
+      // The lower two stand under the yard, and it is under the upper ones.
+      const [upper, lower] = [plan.huts.slice(0, 2), plan.huts.slice(2)];
+      for (const spot of [plan.wagon, plan.mare, plan.well, plan.signpost]) {
+        assert.ok(spot.x >= 0 && spot.x + 27 <= across && spot.y > Math.max(...upper.map((hut) => hut.base)) && spot.y <= Math.min(...lower.map((hut) => hut.roof.y)), `${across} ${JSON.stringify(spot)}`);
+      }
+      assert.ok(plan.oak.y >= 0 && plan.oak.x + 80 === plan.middle);
+      for (const [from, to] of plan.woods) assert.ok(from >= 0 && from < to && to < plan.height);
+    }
+  }
+});
+
 const person = (id, more = {}) => ({ id, name: id[0].toUpperCase() + id.slice(1), of: `${id} (kogo)`, she: false, room: 'hunters-0', busy: null, asleep: null, sick: null, ask: null, ...more });
 const NOW = Date.UTC(2026, 11, 25, 10);
 const place = (more = {}) => ({

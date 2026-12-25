@@ -20,7 +20,7 @@
 /** @typedef {{ y: number, h: number, stairs: boolean }} Terrace */
 /** @typedef {{ x: number, y: number }} Spot Its left side (the path's middle) and the ground under it. */
 /** `waits`: where those under the oak stand, on its left and on its right, and `stand` the ground there; `table`: the ground under a feast's. */
-/** @typedef {{ kind: 'narrow' | 'row' | 'wide', width: number, height: number, wide: boolean, huts: PlacedHut[], rooms: PlacedRoom[], oak: { x: number, y: number }, wagon: Spot, mare: Spot, well: Spot, signpost: Spot, path: Spot, waits: number[], stand: number, table: number, terraces: Terrace[], middle: number }} HutsPlan */
+/** @typedef {{ kind: 'narrow' | 'row' | 'wide' | 'square', width: number, height: number, wide: boolean, huts: PlacedHut[], rooms: PlacedRoom[], oak: { x: number, y: number }, wagon: Spot, mare: Spot, well: Spot, signpost: Spot, path: Spot, waits: number[], stand: number, table: number, terraces: Terrace[], middle: number, woods?: number[][] }} HutsPlan `woods`: from where to where the wood stands behind the huts of a square. */
 
 export const ROOM = { width: 136, height: 80 };
 // A room with the floor under it, a roof over the top room, and a cellar
@@ -52,7 +52,7 @@ const HUNTERS_SIDE = 8;
 
 /**
  * @param {HutView[]} huts
- * @param {{ kind?: 'narrow' | 'row' | 'wide', across?: number, tall?: number, foot?: number }} [options] `across`: the width of a row, or of a wide board; `tall`: how many rows there is room for, which a row's yard and a wide board's path fill; `foot`: rows of ground more under the last huts of the narrow board.
+ * @param {{ kind?: 'narrow' | 'row' | 'wide' | 'square', across?: number, tall?: number, foot?: number }} [options] `across`: the width of a row, or of a wide board; `tall`: how many rows there is room for, which a row's yard and a wide board's path fill; `foot`: rows of ground more under the last huts of the narrow board.
  * @returns {HutsPlan}
  */
 export function hutsPlan(huts, { kind = 'narrow', across = WIDE, tall = 0, foot = 0 } = {}) {
@@ -63,11 +63,12 @@ export function hutsPlan(huts, { kind = 'narrow', across = WIDE, tall = 0, foot 
     const side = id === 'hunters' ? HUNTERS_SIDE : 0;
     /** @type {PlacedRoom[]} */
     const rooms = floors.map((view, floor) => ({ id: view.id, hut: id, floor, x, y: base - (floor + 1) * FLOOR, side, view }));
-    // In a row the cellar is as narrow as its hut.
-    if (cellar) rooms.push({ id: cellar.id, hut: id, floor: -1, x, y: base + 18, side: kind === 'row' ? side : 0, view: cellar });
+    // At the board's edge the cellar is as narrow as its hut.
+    if (cellar) rooms.push({ id: cellar.id, hut: id, floor: -1, x, y: base + 18, side: kind === 'row' || kind === 'square' ? side : 0, view: cellar });
     return { id, x, base, roof: { y: base - floors.length * FLOOR - ROOF, stage: roofStage(rooms.length) }, rooms };
   };
   if (kind === 'row') return inRow({ byId, up, place, across, tall });
+  if (kind === 'square') return inSquare({ byId, up, place, across });
   if (kind === 'wide') return sideBySide({ up, place, across, tall });
   /** @type {PlacedHut[]} */
   const placed = [];
@@ -146,4 +147,34 @@ function inRow({ byId, up, place, across, tall }) {
   // The oak's foot is hidden behind the roofs in a low yard.
   const oak = { x: middle - 80, y: Math.max(-4, yard - 126) };
   return { kind: 'row', width, height, wide: true, huts: placed, rooms: placed.flatMap((hut) => hut.rooms), oak, wagon: { x: far(148), y: yard - 3 }, mare: { x: far(82), y: yard - 2 }, well: { x: far(-192), y: yard - 3 }, signpost: { x: far(-130), y: yard - 4 }, path: { x: middle, y: yard - 1 }, waits: [middle - 57, middle + 55], stand: yard - 1, table: yard - 3, terraces: [{ y: base + 4, h: height - base - 4, stairs: false }], middle };
+}
+
+/**
+ * Two and two, the oak in the street between the upper ones, as wide as its
+ * crown, and under it the yard with all that stands there: the well and the
+ * signpost on the hunters' side, the wagon and the mare on the merchants'.
+ * The wood comes down behind the upper huts as far as the crown.
+ * @param {{ byId: Record<string, HutView>, up: (id: string) => number, place: (id: string, x: number, base: number) => PlacedHut, across: number }} placing
+ * @returns {HutsPlan}
+ */
+function inSquare({ byId, up, place, across }) {
+  const width = across;
+  const middle = Math.round(width / 2);
+  /** @type {PlacedHut[]} */
+  const placed = [];
+  /** @type {Terrace[]} */
+  const terraces = [];
+  const [first, second] = [ORDER.slice(0, 2), ORDER.slice(2)];
+  const put = (/** @type {string[]} */ row, /** @type {number} */ base) => {
+    row.forEach((id, side) => placed.push(place(id, side > 0 ? width - 4 - ROOM.width : id === 'hunters' ? 4 - HUNTERS_SIDE : 4, base)));
+    const dug = row.some((id) => byId[id].cellar);
+    if (dug) terraces.push({ y: base + 4, h: CELLAR - 4, stairs: placed.length === 2 });
+    return dug;
+  };
+  const upper = 14 + ROOF + Math.max(...first.map(up)) * FLOOR;
+  const yard = upper + (put(first, upper) ? CELLAR + 70 : 74);
+  const lower = yard + ROOF + Math.max(...second.map(up)) * FLOOR;
+  const height = lower + (put(second, lower) ? CELLAR - 2 : 14);
+  const oak = { x: middle - 80, y: upper - OAK_HEIGHT + 12 };
+  return { kind: 'square', width, height, wide: true, huts: placed, rooms: placed.flatMap((hut) => hut.rooms), oak, woods: [[0, Math.max(40, oak.y - 14)], [yard + 14, Math.max(yard + 60, lower - 70)]], wagon: { x: width - 78, y: yard - 4 }, mare: { x: width - 142, y: yard - 2 }, well: { x: 18, y: yard - 6 }, signpost: { x: 74, y: yard - 8 }, path: { x: middle, y: yard - 4 }, waits: [middle - 48, middle + 48], stand: yard - 8, table: yard - 6, terraces, middle };
 }
