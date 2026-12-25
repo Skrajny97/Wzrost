@@ -163,18 +163,14 @@
     }
   },
   "brotherhoodsPanel": {
-    "$comment": "Zwijany pasek „Akceptacja Bractw” na planszy Osady (autor 4.11.2026: „Niech przy wejściu do Osady wyświetla się gdzieś łatwo dostepny (zwijalny) poziom akceptacji przez Bractwa”): stopień każdego Bractwa, pasek do następnego, co stopień daje teraz i co doda następny (perks; {…} wypełnia gra z liczb Kuźni, Targowiska i zleceń).",
+    "$comment": "Słowa o Bractwach. reward, rewards i claim: nagroda za nowy stopień, która czeka na karcie mieszkańca mówiącego za Bractwo (resident w brotherhoods; src/client/resident-relation.js), a claimed mówi, co przyszło; systemPoints i gold: nazwy tych dwóch rzeczy w nagrodzie. title, now, next i perks pokazuje tylko Teren Bractw (moduł Bractw; src/client/huts-guild.js), gdzie Bractwa mają własne stopnie: co stopień daje teraz i co doda następny ({…} wypełnia gra z liczb Kuźni, Targowiska i zleceń). Bez modułu to samo mówi okienko relacji z mieszkańcem (residentRelation), a zwijana lista „Akceptacja Bractw” zniknęła z Osady w 0.8.84 (autor 25.12.2026: „wtedy zniknie ta rozwijania lista akceptacji bractw”).",
     "title": "Akceptacja Bractw",
-    "points": "{points} pkt",
-    "toNext": "{toNext} pkt do stopnia {next}",
-    "top": "Najwyższy stopień",
     "now": "Teraz:",
     "next": "Na stopniu {next}:",
-    "none": "Zlecenia z Tablicy i handel podnoszą reputację.",
     "how": "Reputację Bractwa dają zlecenia z Tablicy zleceń i handel z jego mieszkańcami. Wyższy stopień daje więcej.",
     "perks": {
-      "special": "Zlecenia specjalne: Punkt Systemu i dwa razy więcej reputacji",
-      "quality": "Zlecenia jakościowe na materiały: dwa razy więcej reputacji",
+      "special": "Zlecenia specjalne: Punkt Systemu i więcej złota",
+      "quality": "Zlecenia jakościowe na materiały: więcej złota",
       "market": "Na Targowisku naraz {offers} ofert",
       "forge": "Kuźnia {discount}% taniej",
       "herbYield": "Zielarstwo zbiera {value}% więcej ziół",
@@ -199,7 +195,6 @@
     "rewards": "Nagroda za stopnie {standings}:",
     "claim": "Odbierz",
     "claimed": "Odebrano: {list}.",
-    "waiting": "Nagroda czeka",
     "systemPoints": "Punkty Systemu",
     "gold": "Złoto"
   },
@@ -224,7 +219,18 @@
     "cookFaster": { "brotherhood": "hunters", "byStanding": [0, 0.05, 0.1, 0.15, 0.2] }
   },
   "brotherhoodsModule": {
-    "$comment": "Moduł Bractw (#366), w grze tylko tam, gdzie BROTHERHOODS jest „on” (src/server/features.js); gdzie indziej Osada jak przed nim. Polana, chaty i ludzie Bractw są w brotherhood-place.json i brotherhood-words.json. masters: opowieści czterech mistrzów, po 7 rozdziałów (story: scena), które mistrz opowiada na polanie, gdy zbierzesz u niego dość serc (tales w brotherhood-place.json, 3379).",
+    "$comment": "Moduł Bractw (#366), w grze tylko tam, gdzie BROTHERHOODS jest „on” (src/server/features.js); gdzie indziej Osada jak przed nim. Polana, chaty i ludzie Bractw są w brotherhood-place.json i brotherhood-words.json. masters: opowieści czterech mistrzów, po 7 rozdziałów (story: scena), które mistrz opowiada na polanie, gdy zbierzesz u niego dość serc (tales w brotherhood-place.json, 3379). words: słowa Osady prawdziwe tylko z modułem, na tych samych miejscach co w reszcie tego pliku; gra nakłada je, gdy moduł jest włączony (withBrotherhoodsModule). Z nim Bractwa mają własną reputację, więc od niej zależą ceny kowala, zapłata za list gończy i to, co dają zlecenia specjalne i jakościowe.",
+    "words": {
+      "residents": {
+        "smith": { "story": "Kuje od świtu do zmroku i rzadko odkłada młot. Sprzedaje Zwoje ochronne i Zwoje utrwalenia do Kowadła i przekuwa przedmioty o stopień rzadkości wyżej: im lepiej kogoś zna, tym rzadsze przedmioty mu wykuwa. Należy do Bractwa Kowali, więc kto ma dobrą reputację Bractwa, płaci u niego mniej." }
+      },
+      "brotherhoodsPanel": {
+        "perks": { "special": "Zlecenia specjalne: Punkt Systemu i dwa razy więcej reputacji", "quality": "Zlecenia jakościowe na materiały: dwa razy więcej reputacji" }
+      },
+      "wanted": {
+        "texts": { "claimed": "Sołtys płaci {gold} złota i {time} Punktów Czasu. Reputacja Bractwa Łowców +{reputation}." }
+      }
+    },
     "masters": [
       {
         "id": "wiesna", "brotherhood": "herbalists", "name": "Wiesna", "title": "mistrzyni Zielarzy", 
@@ -298,7 +304,7 @@
     }
   },
   "standingRewards": {
-    "$comment": "Nagroda za wejście na nowy stopień Bractwa (odpowiedź autora 593 A i B, 4.11.2026): raz za każdy stopień, w każdym Bractwie osobno, odbierana przyciskiem „Odbierz” w panelu „Akceptacja Bractw”. Liczby według stopni Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel. systemPoints: Punkty Systemu (593 A). gifts: upominek Bractwa (593 B), wart ok. 400 / 1000 / 2000 / 5000 złota: herbs to tyle sztuk każdego zioła, które stopień dokłada na półkę Jagny; materials to tyle sztuk materiału najrzadszej rzadkości, jaką Wszebor sprzedaje na tym stopniu (tannery.sell.topRarity, od #262: src/engine/tannery.js, tanneryRarest; do #295 po 2, 2, 4 i 5 sztuk każdego z 3 rodzajów materiałów stworów, od #295 tyle samo sztuk razem: 6, 6, 12 i 15, a od 0.7.79, gdy Wszebor sprzedaje epickie materiały już od stopnia Zaufany (#378), 6, 6, 6 i 15, żeby upominek na Zaufanym był wart tyle co w innych Bractwach); parts to części Warsztatu; gold to złoto.",
+    "$comment": "Nagroda za wejście na nowy stopień Bractwa (odpowiedź autora 593 A i B, 4.11.2026): raz za każdy stopień, w każdym Bractwie osobno, odbierana przyciskiem „Odbierz” na karcie mieszkańca, który mówi za Bractwo (resident w brotherhoods), a z modułem Bractw na Terenie Bractw. Liczby według stopni Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel. systemPoints: Punkty Systemu (593 A). gifts: upominek Bractwa (593 B), wart ok. 400 / 1000 / 2000 / 5000 złota: herbs to tyle sztuk każdego zioła, które stopień dokłada na półkę Jagny; materials to tyle sztuk materiału najrzadszej rzadkości, jaką Wszebor sprzedaje na tym stopniu (tannery.sell.topRarity, od #262: src/engine/tannery.js, tanneryRarest; do #295 po 2, 2, 4 i 5 sztuk każdego z 3 rodzajów materiałów stworów, od #295 tyle samo sztuk razem: 6, 6, 12 i 15, a od 0.7.79, gdy Wszebor sprzedaje epickie materiały już od stopnia Zaufany (#378), 6, 6, 6 i 15, żeby upominek na Zaufanym był wart tyle co w innych Bractwach); parts to części Warsztatu; gold to złoto.",
     "systemPoints": [0, 1, 2, 3, 5],
     "gifts": {
       "herbalists": { "herbs": [0, 15, 25, 20, 20] },

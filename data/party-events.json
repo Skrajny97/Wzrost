@@ -169,8 +169,8 @@
           "outcome": {
             "kind": "reward",
             "gold": 2,
-            "reputation": {
-              "hunters": 15
+            "relation": {
+              "tanner": 15
             },
             "text": "Odprowadzacie łowcę do osady. Wszebor nie zapomni tej przysługi, a łowca dzieli się tym, co miał w sakwie (+{gold} złota, +15 relacji ze Wszeborem)."
           }
@@ -181,8 +181,8 @@
           "leaderPotion": "healing",
           "outcome": {
             "kind": "reward",
-            "reputation": {
-              "hunters": 30
+            "relation": {
+              "tanner": 30
             },
             "text": "Oddajesz łowcy swoją miksturę leczenia. Łowca staje na nogi o własnych siłach i obiecuje opowiedzieć o was Wszeborowi (+30 relacji ze Wszeborem)."
           }

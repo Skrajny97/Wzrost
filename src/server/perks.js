@@ -1,8 +1,8 @@
 // The Bractwa's perks of a character: the number a perk of brotherhoodPerks
 // (data/settlement.json, the author's answers 589–593) gives at the
-// character's standing with its Bractwo, from the reputation kept in the
-// Osada's state; with the glade, for some days also by the standing of before
-// (fresh-start.js).
+// character's standing with the resident who speaks for its Bractwo; with the
+// glade, by the Bractwo's own reputation, for some days also by the one of
+// before (perksBy in fresh-start.js).
 
 import { brotherhoodPerk, campBonus } from '../engine/index.js';
 import { content } from './content.js';

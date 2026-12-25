@@ -22532,6 +22532,33 @@ button.tale-seal-face {
   outline-offset: 2px;
 }
 
+/* Below its level the oak sleeps: the same picture and frame in the dark, its
+   medals only shapes, and in the middle a padlock with the level it wakes at. */
+.oak-tree.is-asleep > .oak-tree-art {
+  filter: saturate(0.55) brightness(0.55);
+}
+
+.oak-tree.is-asleep > .oak-medal {
+  border-color: #5a4d33;
+  box-shadow: 0 0 0 1.5px #0a0907;
+  cursor: default;
+}
+
+.oak-tree.is-asleep > .oak-medal > img {
+  opacity: 0.6;
+  filter: grayscale(1) brightness(0.6);
+}
+
+.oak-tree.is-asleep > .oak-heart {
+  gap: 4px;
+  color: #ffdf8c;
+}
+
+.oak-asleep {
+  margin: 0;
+  text-wrap: pretty;
+}
+
 /* Just taken: it opens like a flower. */
 .oak-medal.is-fresh {
   animation: oak-opens 0.9s cubic-bezier(0.2, 1.6, 0.4, 1);

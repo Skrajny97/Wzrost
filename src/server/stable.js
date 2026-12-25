@@ -12,6 +12,7 @@ import { mountBlock, mountOf, mountPrice, mountStage, mountView, relationShare }
 import { content } from './content.js';
 import { characterView, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { ApiError, json, readJson } from './http.js';
+import { withRelation } from './relations.js';
 import { requireOpen, settlementOf, settlementView } from './settlement.js';
 
 // The Stajnia for the page: the stage of the character's mount (0 for
@@ -67,7 +68,7 @@ export async function buyMount(context) {
   const mount = mountOf(body.stage, content());
   const price = mountPrice(body.stage, mountStage(stored, content()), content());
   const { resident, relationGain } = content().settlement.stable;
-  const next = { ...stored, mount: body.stage, relations: { ...stored.relations, [resident]: (stored.relations[resident] ?? 0) + relationGain } };
+  const next = { ...withRelation(row, stored, { [resident]: relationGain }, context.now), mount: body.stage };
   const db = context.env.DB;
   const result = await db
     .prepare('UPDATE characters SET gold = gold - ?, settlement = ?, version = version + 1 WHERE id = ? AND version = ? AND gold >= ?')

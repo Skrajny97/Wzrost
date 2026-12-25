@@ -44,7 +44,7 @@ describe('the Chata zielarki in the engine', () => {
     for (let i = 1; i < premiums.length; i++) assert.ok(premiums[i] >= premiums[i - 1]);
   });
 
-  test("the trade's reputation is a point for so much gold a level, at most the day's limit", () => {
+  test("the trade's relation is a point for so much gold a level, at most the day's limit", () => {
     const level = 30;
     const per = tuning.reputation.goldPerPointPerLevel * level;
     assert.equal(tradePoints(per - 1, level, null, NOW, content).points, 0);
@@ -184,7 +184,7 @@ describe('the Chata zielarki through the API', () => {
     await (await db()).prepare('UPDATE characters SET level = 25, class_level = 25, gold = 0, herbs = ?').bind(JSON.stringify({ [herb.id]: 400 })).run();
   });
 
-  test('herbs sell to Jagna for more than to the scrapper and raise the relation and the reputation', async () => {
+  test('herbs sell to Jagna for more than to the scrapper and raise the relation with her', async () => {
     const view = (await call('GET', '/api/settlement', { cookie })).data.settlement.herbalist;
     const good = view.goods.find((one) => one.id === herb.id);
     assert.equal(good.count, 400);
@@ -195,7 +195,7 @@ describe('the Chata zielarki through the API', () => {
     assert.equal(sold.data.character.gold, sold.data.sold.gold);
     const stored = JSON.parse((await (await db()).prepare('SELECT settlement, herbs FROM characters').first()).settlement);
     assert.equal(stored.relations[tuning.resident] ?? 0, sold.data.sold.points);
-    assert.equal(stored.reputation[tuning.brotherhood] ?? 0, sold.data.sold.points);
+    assert.deepEqual(stored.reputation, {});
     assert.equal(JSON.parse((await (await db()).prepare('SELECT herbs FROM characters').first()).herbs)[herb.id], 300);
     // A single piece too (the author: "Powinno się móc tez sprzedać
     // pojedyncze sztuki"), never for more than its share of many at once.
@@ -209,7 +209,7 @@ describe('the Chata zielarki through the API', () => {
     assert.equal((await call('POST', '/api/settlement/herbalist', { cookie, body: { kind: 'part', id: herb.id, count: 1 } })).data.error.code, 'invalid_goods');
   });
 
-  test("the day's reputation from trade stops at the limit, the gold does not", async () => {
+  test("the day's relation from trade stops at the limit, the gold does not", async () => {
     await (await db()).prepare('UPDATE characters SET herbs = ?').bind(JSON.stringify({ [herb.id]: 100000 })).run();
     let points = 0;
     for (let i = 0; i < 3; i++) {
@@ -242,7 +242,7 @@ describe('the Chata zielarki through the API', () => {
     assert.equal(JSON.parse(row.foreign_stacks)[`herb:${herb.id}`], 25);
     const stored = JSON.parse(row.settlement);
     assert.equal(stored.relations[tuning.resident] ?? 0, bought.data.bought.points);
-    assert.equal(stored.reputation[tuning.brotherhood] ?? 0, bought.data.bought.points);
+    assert.deepEqual(stored.reputation, {});
   });
 
   test('at a higher level her herbs cost more, the shop shows what a purchase takes, and a friend of hers pays less (#428)', async () => {

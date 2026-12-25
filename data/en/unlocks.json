@@ -100,6 +100,10 @@
     "name": "System Labyrinth",
     "message": "System Labyrinth unlocked. Enter it in the Settlement, in the Trial Hall: a new one every day, three levels of chambers with guardians and Artifacts for the Core, even during an exploration."
   },
+  "oak": {
+    "name": "Brotherhood Oak",
+    "message": "Brotherhood Oak unlocked in the Settlement. From now on the reputation you earn with the Brotherhoods ripens acorns on it, and each one buys a privilege that works forever."
+  },
   "core": {
     "name": "Core",
     "locked": "The Core unlocks when you defeat the first guardian of the System Labyrinth. You will find the Labyrinth in the Settlement, in the Trial Hall, from character level 30."

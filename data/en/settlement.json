@@ -287,16 +287,12 @@
   },
   "brotherhoodsPanel": {
     "title": "Brotherhood standings",
-    "points": "{points} pts",
-    "toNext": "{toNext} pts to {next}",
-    "top": "Highest standing",
     "now": "Now:",
     "next": "At {next}:",
-    "none": "Orders from the Board and trade raise your reputation.",
     "how": "Reputation with a Brotherhood comes from orders on the Order Board and from trade with its residents. A higher standing gives more.",
     "perks": {
-      "special": "Special orders: a System Point and twice the reputation",
-      "quality": "Quality orders for materials: twice the reputation",
+      "special": "Special orders: a System Point and more gold",
+      "quality": "Quality orders for materials: more gold",
       "market": "{offers} offers at once on the Marketplace",
       "forge": "Forge {discount}% cheaper",
       "herbYield": "Herbalism gathers {value}% more herbs",
@@ -321,11 +317,21 @@
     "rewards": "Reward for reaching {standings}:",
     "claim": "Claim",
     "claimed": "Claimed: {list}.",
-    "waiting": "Reward waiting",
     "systemPoints": "System Points",
     "gold": "Gold"
   },
   "brotherhoodsModule": {
+    "words": {
+      "residents": {
+        "smith": { "story": "He forges from dawn to dusk and rarely puts down his hammer. He sells Ward Scrolls and Steady Scrolls for the Anvil and reforges items one rarity higher: the better he knows someone, the rarer the items he forges for them. He belongs to the Brotherhood of Smiths, so anyone in good standing with the Brotherhood pays him less." }
+      },
+      "brotherhoodsPanel": {
+        "perks": { "special": "Special orders: a System Point and twice the reputation", "quality": "Quality orders for materials: twice the reputation" }
+      },
+      "wanted": {
+        "texts": { "claimed": "The headman pays {gold} gold and {time} Time Points. Brotherhood of Hunters: +{reputation} reputation." }
+      }
+    },
     "huntingGround": {"name": "Hunting Ground", "description": "The forest behind the Hunters' Watchtower. Here you hunt a creature whose trophy you don't have yet."},
     "glade": {
       "name": "Brotherhood Grounds"

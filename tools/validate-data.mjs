@@ -22,7 +22,7 @@ export const DATA_FILES = [
   'form-power', 'invasions',
 ];
 // Unlocks the code refers to by id.
-const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss'];
+const REQUIRED_UNLOCKS = ['stats', 'quick-hunts', 'community', 'skills', 'evolution', 'professions', 'settlement', 'party', 'towers', 'portals', 'labyrinth', 'core', 'world-boss', 'oak'];
 const POSITIONS = ['front', 'middle', 'back'];
 
 function readJson(path) {
@@ -1917,7 +1917,8 @@ function checkPartyEvents(data, { monsters }) {
   }
   // What a reward gives and the value its text names.
   const named = { gold: 'gold', xpFoes: 'xp', herbsKnown: 'herbs', potions: 'potions', materials: 'materials', minerals: 'minerals' };
-  const GIVES = ['gold', 'xpFoes', 'herbsKnown', 'potions', 'materials', 'minerals', 'reputation', 'boon'];
+  const GIVES = ['gold', 'xpFoes', 'herbsKnown', 'potions', 'materials', 'minerals', 'reputation', 'relation', 'boon'];
+  const residents = new Set(data.settlement.residents.map((resident) => resident.id));
   const checkGives = (at, gives, text) => {
     for (const [key, value] of Object.entries(named)) if (gives[key] !== undefined && !text?.includes(`{${value}}`)) errors.push(where(`${at} potrzebuje {${value}} w tekście`));
     if (gives.herbsKnown) {
@@ -1929,6 +1930,7 @@ function checkPartyEvents(data, { monsters }) {
     }
     for (const id of gives.xpFoes ?? []) if (!foeKnown(id)) errors.push(where(`${at} ma nieznanego przeciwnika "${id}" w xpFoes`));
     for (const id of Object.keys(gives.reputation ?? {})) if (!brotherhoods.has(id)) errors.push(where(`${at} ma nieznane bractwo "${id}"`));
+    for (const id of Object.keys(gives.relation ?? {})) if (!residents.has(id)) errors.push(where(`${at} ma nieznanego mieszkańca "${id}"`));
   };
   const checkOutcome = (at, outcome) => {
     const giving = GIVES.some((key) => outcome[key] !== undefined) || outcome.leader || outcome.others;
@@ -2390,6 +2392,13 @@ function checkSettlement(data, { rarities }) {
   const discounts = data.settlement.relationDiscount;
   if (discounts.length > standings.length) errors.push('settlement.json: relationDiscount ma więcej liczb niż stopni');
   if (discounts.some((discount, index) => index > 0 && discount < discounts[index - 1])) errors.push('settlement.json: relationDiscount nie może maleć ze stopniem');
+  // The words true only with the Bractwa module stand at places the Osada has
+  // (withBrotherhoodsModule lays nothing elsewhere).
+  const misplaced = (words, own, path) => {
+    if (typeof words === 'string') return typeof own === 'string' ? [] : [path];
+    return Object.entries(words).flatMap(([key, value]) => misplaced(value, Array.isArray(own) ? (own.find((one) => one.id === key) ?? own[key]) : own?.[key], `${path}.${key}`));
+  };
+  for (const path of misplaced(data.settlement.brotherhoodsModule?.words ?? {}, data.settlement, 'words')) errors.push(`settlement.json: brotherhoodsModule.${path} nie ma swojego miejsca w danych Osady`);
   // What the relation with each resident grows with, said in its window.
   const { grows } = data.settlement.residentRelation;
   for (const id of new Set([...Object.keys(grows), ...residentIds])) if (!grows[id] || !residentIds.has(id)) errors.push(`settlement.json: residentRelation.grows musi mieć po zdaniu dla każdego mieszkańca i dla nikogo więcej (${id})`);

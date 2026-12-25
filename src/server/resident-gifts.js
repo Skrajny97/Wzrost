@@ -28,6 +28,7 @@ import { characterView, knowingCharacter, loadPlayer, requirePlayer, settlementB
 import { content } from './content.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
+import { afterGift, relationNow } from './relations.js';
 import { requireOpen, settlementOf, settlementView } from './settlement.js';
 
 // A JSON path for a key with a hyphen or a colon ("wolf-pelt:rare").
@@ -144,10 +145,9 @@ export async function giveToResident(context) {
   // Which of the kinds they like the piece is (an id is of one kind alone).
   const kind = gold ? 'gold' : likedKinds(entry).find((one) => giftLiked(one, body.key, content()));
   if (!kind) throw new ApiError(400, 'not_liked', filled(texts.notLiked, { name: resident.name }));
-  const relation = giftRelation(kind, body.key, content());
+  const relation = relationNow(row, giftRelation(kind, body.key, content()), context.now, `gift:${resident.id}`);
   const next = {
-    ...stored,
-    relations: { ...stored.relations, [resident.id]: (stored.relations[resident.id] ?? 0) + relation },
+    ...afterGift(row, stored, resident.id, relation),
     gifts: withGiven(stored.gifts, resident.id, context.now, content()),
   };
   const db = context.env.DB;

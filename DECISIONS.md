@@ -23407,9 +23407,9 @@ Autor: „Niech te zlecenia się też lepiej wyświetlają w sensie będą ładn
 
 1. **Kartki zamiast rozwijanej listy.** Zlecenia wiszą na deskach jak kartki na gwoździach: złote zlecenie dnia i zlecenie tygodnia z popiersiem mistrza Bractwa na całą szerokość, zwykłe po dwa w rzędzie, a na komputerze po cztery. Kartka mówi, kto prosi, o co i ile tego jest, ile złota i ile procent żołędzia da zlecenie.
 2. **Skrzynia Konta liczy się od razu:** „9 + 12 / 21”, jaśniejszy kawałek paska i mała skrzynia przy obrazku. „Oddaj” dalej najpierw pyta, a przy kilku rzeczach mówi, ile czego weźmie.
-3. **Reszta w okienku.** Stuknięcie kartki poza przyciskami pokazuje to, co mówiła rozwinięta karta: zdanie, termin, stan w Skrzyni Konta, reputację, uwagi o wyrobach i „Poproś gildię” przy każdej brakującej rzeczy.
+3. **Reszta w okienku.** Stuknięcie kartki poza przyciskami pokazuje to, co mówiła rozwinięta karta: zdanie, termin, stan w Skrzyni Konta, uwagi o wyrobach i „Poproś gildię” przy każdej brakującej rzeczy.
 4. **Puste miejsca** odliczają czas do następnego zlecenia, a czwarte przypomina o przywileju z Dębu Bractw. Po północy tablica sama prosi o zlecenie nowego dnia. Dąb otwiera się od 100. poziomu (autor: „Ten dąb to powinien być odblokowywany od 100 poziomu”): niżej kartki nie mówią o żołędziu, w jego rogu stoi imię tego, kto prosi, a czwarte miejsce mówi, od którego poziomu.
-5. **Sołtys jest pod tablicą**, nie nad nią, a karta „Bractwa” pod zleceniami zniknęła, bo stopnie są w okienku dębu. Adres jego stołu do kart (`#/osada/board/cards`) nadal pokazuje sołtysa i karty na górze.
+5. **Sołtys jest pod tablicą**, nie nad nią, a karta „Bractwa” pod zleceniami zniknęła, bo każdy stopień to teraz relacja z mieszkańcem (niżej). Adres jego stołu do kart (`#/osada/board/cards`) nadal pokazuje sołtysa i karty na górze.
 6. **Rozstrzygnięte szczegóły:**
    - każdy obrazek stoi w całkowitej wielokrotności swojej wielkości, a pochyla się tylko papier, żeby piksele i litery zostały proste;
    - na ekranach do 342 px tablica zajmuje całą szerokość telefonu, więc postać i rzecz mieszczą się obok siebie także tam;
@@ -23418,3 +23418,18 @@ Autor: „Niech te zlecenia się też lepiej wyświetlają w sensie będą ładn
    - kropka na zakładce liczy własne zapasy postaci, jak serwer, ale już wszystkie rzeczy ze zlecenia i zlecenie dnia.
 7. **Grafiki** ludzi, pieczęci, żołędzia i mistrzów są skopiowane do `src/client/art/orders/`, bo aplikacja na iPhone'a nie ma folderów modułu Bractw. Popiersia nazywają się od Bractwa (`master-hunters`), nie od imion.
 8. **Testy:** `test/order-notes-page.test.js`, `test/review-screens.test.js`, `test/client.test.js`.
+
+## Relacja z mieszkańcem w okienku (25.12.2026, od 0.8.84)
+
+Autor: „wszystkie relacje będą opierały się na relacjach z mieszkańcami”, a o wersji: „wprowadzone po to, by rozwijania lista zniknela”. Skąd biorą się punkty: „Jedne relacje: z mieszkańcami”. Kod: `src/client/resident-relation.js` i `src/engine/resident-relation.js`, słowa w `residentRelation` (`data/settlement.json`).
+
+1. **Karta** każdego z dziesięciorga mieszkańców mówi to samo: stopień, punkty, pasek i w jednej linijce dwie najlepsze rzeczy następnego stopnia. Korzyści w danych stoją od najlepszej i linijka bierze dwie pierwsze, które się zmieniają.
+2. **Okienko** otwiera stuknięcie w relację. „Masz teraz” wymienia wszystko, co daje stopień, „Na stopniu …” wszystko, co dołoży następny, a na dole jest zdanie, od czego ta relacja rośnie. U Jagny, Żelisława, Wszebora i Gościwita jest też nazwa ich Bractwa, jego korzyści między ich własnymi i nagroda następnego stopnia. Na komputerze obie części stoją obok siebie.
+3. **Nagroda za nowy stopień** czeka na karcie mieszkańca z przyciskiem „Odbierz”, jak podarek przyjaciela, a jego miejsce na planszy ma złotą kropkę. Gościwit ma ją na „Kupcach” Targowiska.
+4. **Teksty** mówią o relacji („Relacja z Jagną +2”), nigdzie o reputacji ani akceptacji, po polsku i po angielsku; pilnuje tego test. Narrator nie mówi już, że zlecenia zwiększają respekt wśród Bractw. Cztery inne jego zdania o poważaniu zostają, bo czworo mieszkańców mówi za swoje Bractwa. Nagrania zostają wszystkie.
+5. **Z modułem Bractw**, gdzie Bractwa mają własną reputację, okienko mówi tylko o tym, co własne mieszkańca, nagrody czekają na Terenie Bractw, a słowa prawdziwe tylko tam są w `brotherhoodsModule.words`. Do dopisania, gdy autor go włączy: zdania o handlu na Targowisku i cenach kowala na stronie oraz o Kowalstwie w Laboratorium i miksturach na czas, które mówią teraz o relacji.
+6. **Rozstrzygnięte szczegóły:**
+   - mikstury, które Jagna daje raz, są tylko w „Na stopniu …”, bo potem już się ich nie ma;
+   - to, że Wszebor płaci więcej, ma w sobie korzyść Bractwa Łowców, tak jak w handlu, bez osobnej linijki;
+   - gdy następny stopień nic nie zmienia, jak u Bogumiła, okienko mówi o najbliższym, który coś daje, i od ilu punktów.
+7. **Testy:** `test/resident-relation.test.js`, `test/resident-relation-page.test.js`.

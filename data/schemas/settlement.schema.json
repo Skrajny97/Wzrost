@@ -175,22 +175,17 @@
     "brotherhoodsPanel": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["title", "points", "toNext", "top", "now", "next", "none", "how", "perks", "reward", "rewards", "claim", "claimed", "waiting", "systemPoints", "gold"],
+      "required": ["title", "now", "next", "how", "perks", "reward", "rewards", "claim", "claimed", "systemPoints", "gold"],
       "properties": {
         "$comment": { "type": "string" },
         "title": { "type": "string", "minLength": 1 },
-        "points": { "type": "string", "minLength": 1 },
-        "toNext": { "type": "string", "minLength": 1 },
-        "top": { "type": "string", "minLength": 1 },
         "now": { "type": "string", "minLength": 1 },
         "next": { "type": "string", "minLength": 1 },
-        "none": { "type": "string", "minLength": 1 },
         "how": { "type": "string", "minLength": 1 },
         "reward": { "type": "string", "minLength": 1 },
         "rewards": { "type": "string", "minLength": 1 },
         "claim": { "type": "string", "minLength": 1 },
         "claimed": { "type": "string", "minLength": 1 },
-        "waiting": { "type": "string", "minLength": 1 },
         "systemPoints": { "type": "string", "minLength": 1 },
         "gold": { "type": "string", "minLength": 1 },
         "perks": {
@@ -226,9 +221,10 @@
     "brotherhoodsModule": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["masters", "glade", "huntingGround", "trophies"],
+      "required": ["words", "masters", "glade", "huntingGround", "trophies"],
       "properties": {
         "$comment": { "type": "string" },
+        "words": { "type": "object", "minProperties": 1, "description": "Słowa Osady prawdziwe tylko z modułem, na tych samych miejscach co w reszcie pliku, mieszkańcy po id (jak tłumaczenie w data/en)." },
         "masters": {
           "type": "array",
           "minItems": 1,

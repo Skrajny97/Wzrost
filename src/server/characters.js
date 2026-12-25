@@ -181,7 +181,7 @@ import { chatRole } from './chat.js';
 import { isAuthor } from './author.js';
 import { relationTo } from './community.js';
 import { content, contentIn } from './content.js';
-import { giftsLeft, giftsWaiting, osadaOf, perksBy } from './fresh-start.js';
+import { giftsLeft, giftsWaiting, osadaOf, perksBy, pointsWith } from './fresh-start.js';
 import { achievementsWaiting, featGains, titleText } from './achievements.js';
 import { favoriteIds } from './favorites.js';
 import { arenaOn, brotherhoodsOn, buildingOn, craftingOn, fortressOn, labyrinthOn, professionsOn, settlementOn, statsByHandOn, weeksOn } from './features.js';
@@ -1201,8 +1201,8 @@ function settlementWaiting(row, items, now, parcels = 0) {
   if (stored.wanted?.taken?.beaten) return true;
   // An item of the Pustelnik's Komora Czasu with its time up (#548).
   if (chamberReady(stored.chamber, now)) return true;
-  if (!brotherhoodsOn() && (standingWaiting(row) || giftsLeft(row) || acornWaits(row, stored.reputation))) return true;
-  const board = settlementBoard(row, { board: stored.board ?? null, reputation: stored.reputation ?? {}, before: stored.before }, now);
+  if (!brotherhoodsOn() && (standingWaiting(row) || giftsLeft(row) || acornWaits(row, stored))) return true;
+  const board = settlementBoard(row, stored, now);
   const goods = settlementGoods(row, items, now);
   const apart = [board.daily, board.weekly, board.weeklyMore].map((period) => (period && !period.done ? period.order : null));
   return [...board.slots.map((slot) => slot.order), ...apart].some((order) => order && orderStocked(order, goods, content()));
@@ -1229,13 +1229,14 @@ function eliteMark(row, now) {
   return rumor && !rumor.used ? rumor.areaId : null;
 }
 
-// Whether a brotherhood's reward for a new standing (593 A and B) waits in
-// the „Akceptacja Bractw”: part of the Osada tab's dot, or of the Teren
+// Whether a brotherhood's reward for a new standing (593 A and B) waits with
+// the resident who speaks for it: part of the Osada tab's dot, or of the Teren
 // Bractw's with the Bractwa module.
 function standingWaiting(row) {
   const stored = osadaOf(row);
   const rewarded = stored.rewarded ?? {};
-  return content().settlement.brotherhoods.some((one) => standingRewardsDue(one.id, stored.reputation?.[one.id] ?? 0, rewarded[one.id] ?? 0, content()));
+  const points = pointsWith(stored);
+  return content().settlement.brotherhoods.some((one) => standingRewardsDue(one.id, points[one.id] ?? 0, rewarded[one.id] ?? 0, content()));
 }
 
 // Whether something waits on the brotherhoods' glade (the Bractwa module,

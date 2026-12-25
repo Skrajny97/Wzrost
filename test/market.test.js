@@ -380,18 +380,19 @@ describe('the Targowisko through the API', () => {
     );
     assert.equal((await call('GET', '/api/character', { cookie: cookies.Kramarka })).data.character.settlementWaiting, true);
     // Collected: the item from the Targowisko is worn from its own level, as
-    // one from the Wymiana (241); the trade's reputation comes with it.
+    // one from the Wymiana (241); the trade's relation with Gościwit comes
+    // with it.
     const collected = await act('Druga', 'collect', {});
     assert.equal(collected.status, 200, JSON.stringify(collected.data));
     const [item] = collected.data.character.bag;
     assert.deepEqual([item.level, item.traded], [30, true]);
     assert.equal(collected.data.market.parcels.length, 0);
-    const rep = (name) => row(name).then((one) => JSON.parse(one.settlement).reputation.merchants);
-    assert.equal(await rep('Druga'), Math.floor(1050 / (tuning.reputation.goldPerPointPerLevel * 25)));
+    const known = (name) => row(name).then((one) => JSON.parse(one.settlement).relations.merchant);
+    assert.equal(await known('Druga'), Math.floor(1050 / (tuning.reputation.goldPerPointPerLevel * 25)));
     const paid = await act('Kramarka', 'collect', {});
     assert.equal(paid.data.character.gold, 100000 + sellerShare(1050, content));
     assert.equal(paid.data.collected.gold, sellerShare(1050, content));
-    assert.equal(await rep('Kramarka'), Math.floor(1050 / (tuning.reputation.goldPerPointPerLevel * 25)));
+    assert.equal(await known('Kramarka'), Math.floor(1050 / (tuning.reputation.goldPerPointPerLevel * 25)));
     assert.equal((await act('Kramarka', 'collect', {})).data.error.code, 'nothing');
   });
 
@@ -453,8 +454,8 @@ describe('the Targowisko through the API', () => {
     );
     await act('Kramarka', 'collect', {});
     assert.equal(JSON.parse((await row('Kramarka')).materials)[key], 4);
-    // Goods back give no reputation; the sale's gold does.
-    assert.equal(JSON.parse((await row('Kramarka')).settlement).reputation.merchants ?? 0, Math.floor(400 / (tuning.reputation.goldPerPointPerLevel * 25)));
+    // Goods back give no relation; the sale's gold does.
+    assert.equal(JSON.parse((await row('Kramarka')).settlement).relations.merchant ?? 0, Math.floor(400 / (tuning.reputation.goldPerPointPerLevel * 25)));
     const itemId = await inBag('Kramarka', amulet(20));
     const listed = await act('Kramarka', 'list', { kind: 'item', itemId, startPrice: 10 });
     const cancelled = await act('Kramarka', 'cancel', { offerId: listed.data.market.mine[0].id });
@@ -598,15 +599,14 @@ describe('the Targowisko through the API', () => {
     const part = view.merchant.goods.find((one) => one.kind === 'part');
     await act('Kupiec', 'resident', { from: 'merchant', id: part.id, count: 1 });
     assert.equal(JSON.parse((await row('Kupiec')).parts)[part.key], 1);
-    // Buying at his stall brings the relation with Gościwit, as many points
-    // as the Kompania Kupców' reputation: a point for each 5 gold times the
-    // character's level (278 A), the day's purchases added up.
+    // Buying at his stall brings the relation with Gościwit, as all trade on
+    // the Targowisko: a point for each 5 gold times the character's level
+    // (278 A), the day's purchases added up.
     await act('Kupiec', 'resident', { from: 'merchant', id: good.id, count: tuning.merchant.stock - 3 });
     const perPoint = tuning.reputation.goldPerPointPerLevel * 25;
     const expected = Math.min(tuning.reputation.daily, Math.floor((good.price * 3 + part.price + good.price * (tuning.merchant.stock - 3)) / perPoint));
     const stored = JSON.parse((await row('Kupiec')).settlement);
-    assert.equal(stored.reputation.merchants, expected);
-    assert.equal(stored.relations.merchant, expected);
+    assert.deepEqual([stored.relations.merchant, stored.reputation], [expected, {}]);
     // He stands at the Targowisko as its resident, at his standing.
     const { settlement } = (await call('GET', '/api/settlement', { cookie: cookies.Kupiec })).data;
     assert.equal(settlement.places.find((place) => place.id === 'market').resident, 'merchant');
