@@ -23377,6 +23377,17 @@ Gracz napisał, że w pierwszej dobie odkrywa się za dużo naraz: człowiek nie
 2. **Oba sposoby naraz:** wolniejsze poziomy i osobny poziom otwarcia dla każdego modułu i każdego miejsca w Osadzie. Dziś cała Osada otwiera się na 20. poziomie, pięć Profesji i Arena na 25., a Gildia i Labirynt na 30. Poziom 25. przychodzi po mniej więcej dobie gry.
 3. **Kolejność:** najpierw kalendarz odsłaniania z tempem poziomów do oceny autora, potem jedno miejsce w danych na tempo serwera (z dzisiejszymi liczbami dla serwera 0), a na końcu sam podział: osobna baza i wybór serwera.
 
+**Plan serwera 1 (3563, przyjęty 25.12.2026).** Pierwsze dwie wersje przepadły, bo każda rzecz miała w nich własny dzień (3557, 3559). Autor: „Umiejętności szybciej, Chata Pustelnika na końcu z Osady, długie wyprawy powinny otwierać się przy jakimś okrągłym poziomie” i „nie może być takie tempo odsłaniania […] Profesje powinny byc dosc szybko dostepne, to raczej chodzilo by kolejne budynki Osady byly roznie odblokowywane, ale modułowo […] a i tak wiekszosc raczej wyrownywana tym, ze wolniej level by sie wbijał”.
+
+1. **Najwięcej robią same poziomy.** Serwer ma własną krzywą godzin na poziom, czytaną tylko przez potrzebne doświadczenie. Walki, obrażenia i złoto za godzinę się nie zmieniają. Setny poziom wypada po około czterech miesiącach, gdy ktoś zagląda cztery razy dziennie, i po dwóch, gdy gra cały dzień (dziś po 35 i 19 dniach). Pierwsze dziesięć poziomów klasy idzie jak dziś, więc pierwszą umiejętność wybiera się pierwszego dnia.
+2. **Osada otwiera się modułami:** 20. poziom Tablica zleceń, 25. Zielarka, Garbarnia i Kuźnia, 30. Karczma i Salon Gier, 35. Targowisko i Zaklinaczka, 40. Arena, 45. Sala prób z Labiryntem, 50. Stajnia, 100. Dąb Bractw. Na planszy widać otwarte miejsca i jeden następny moduł z kłódką (3558-A).
+3. **Pustelnik od 50. poziomu klasy**, nie postaci: „żeby był powiązany z pierwszą ewolucją klasy”. Darmowe zerowanie punktów, dziś do 20. poziomu, trwa na tym serwerze do jego otwarcia, bo wcześniej nikt nie sprzeda Zwoju Niepamięci.
+4. **Wierzchowce przesunięte razem ze Stajnią** („trzeba wierzchowców poprzesuwać odpowiednio lvlami”): Kuc od 50. poziomu, Koń od 100., Rumak od 150. (dziś 20., 50. i 100.). Innych wymagań poziomu miejsca w Osadzie dziś nie mają: ceny i nagrody rosną z poziomem same.
+5. **Profesje szybko:** Zielarstwo i Alchemia od 10. poziomu, Rzemiosło, Górnictwo i Jubilerstwo od 15., Rybołówstwo, Rolnictwo i Gotowanie od 20.
+6. **Długie wyprawy** od 5., 10., 15. i 20. poziomu (godzina, dwie, cztery, osiem), żeby ktoś z małą ilością czasu nie zostawał w tyle. W próbach nikt przy nich nie mdlał.
+7. **Reszta jak na obecnym serwerze**, poza dwiema rzeczami: gildię zakłada się od 15. poziomu, bo na nowym serwerze nie ma żadnej, a Trudne wyprawy są od 35. i Piekielne od 65.
+8. **Do budowy po 0.8.84:** jedno miejsce w danych na tempo serwera, z dzisiejszymi liczbami dla obecnego.
+
 ## Dąb Bractw w Osadzie (3548, przyjęte bez uwag 25.12.2026, od 0.8.84)
 
 Autor, po wycofaniu Terenu Bractw: „Drzewo ten dąb z Terenu Bractw można by jakoś w ładny sposób zaabsorbować do Osady może? Znaleźć gdzieś na nie miejsce, wtedy zniknie ta rozwijania lista akceptacji bractw a do tego czesc tych pomyslow zostanie”, a potem: „Tylko jakoś te zbieranie żołędzi bedzie musialo zostac usprawnione w ramach tego nowego starego dębu” i „Tylko niech te zlecenia mają napisane ile procent żołędzia dają albo coś”.
