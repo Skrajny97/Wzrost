@@ -1,0 +1,14 @@
+{
+  "id": "epic6-hunter-head-b",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art head of a good-looking man in his late thirties in three-quarter view, a lean noble face with high cheekbones, two clearly visible eyes of the same size and height with white, amber irises and a dark pupil and a tiny highlight, both looking the same way toward the viewer, thick dark eyebrows, a strong straight nose, closed lips, short dark stubble on the jaw, long black hair falling in loose strands to the collar on both sides of the face, one strand over the forehead, a high dark red leather collar around the neck, warm light skin with soft shading, lit from the left, a clean dark outline around the head, the same pixel size, outline and shading as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-hunter.png",
+  "mask": "art/inputs/skins/epic-hunter-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08012396457460191
+  },
+  "images": 1
+}

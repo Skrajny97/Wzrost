@@ -1,0 +1,14 @@
+{
+  "id": "epic6-moth-woman-head-b",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art head of a beautiful woman of about thirty in three-quarter view, an open, well lit, proud face with high cheekbones, no mask, two clearly visible eyes of the same size and height with white, golden brown irises and a dark pupil and a tiny highlight, both looking the same way toward the viewer, dark lashes, fine dark eyebrows, a small straight nose, full closed red lips, pale ash blonde hair braided into a crown around the head with a few loose strands at the temples, the neck bare, a slender golden diadem with two feathery pale cream moth antennae rising from it, a broad pale cream fur collar on the shoulders, light skin with soft shading, lit from the left, a clean dark outline around the head, the same pixel size, outline and shading as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-moth-woman-b.png",
+  "mask": "art/inputs/skins/epic-moth-woman-b-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08007793837123448
+  },
+  "images": 1
+}
