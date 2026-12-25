@@ -1,0 +1,74 @@
+[
+ {
+  "plik": "smoczy-B2",
+  "klasa": "Łucznik",
+  "plec": "mężczyzna",
+  "nazwa": "Łowca Smoków",
+  "nazwaEn": "Dragon Slayer",
+  "opis": "Ten sam portret z nową twarzą: wyraźne, żarzące się oczy pod ciemnymi brwiami i równo przycięta broda.",
+  "opisEn": "The same portrait with a new face: clear, burning eyes under dark brows and a trimmed beard."
+ },
+ {
+  "plik": "witraz-A",
+  "klasa": "Kleryk",
+  "plec": "mężczyzna",
+  "nazwa": "Żywy Witraż",
+  "nazwaEn": "Living Stained Glass",
+  "opis": "Płaszcz, naramienniki i szata z kolorowych szyb świecących od środka, za głową wielka rozeta, a pryzmat na lasce rozszczepia światło w tęczę.",
+  "opisEn": "A cloak, shoulder guards and robe of coloured panes lit from inside, a great rose window behind his head and a prism that breaks light into a rainbow."
+ },
+ {
+  "plik": "glebiny-A",
+  "klasa": "Kleryk",
+  "plec": "mężczyzna",
+  "nazwa": "Władca Głębin",
+  "nazwaEn": "Lord of the Deep",
+  "opis": "Korona z żywego koralowca, zbroja z masy perłowej, a płaszczem jest świecąca meduza, której wstęgi sięgają ziemi.",
+  "opisEn": "A crown of living coral, armour of mother-of-pearl, and for a cloak a glowing jellyfish whose ribbons reach the ground."
+ },
+ {
+  "plik": "glebiny-B",
+  "klasa": "Kleryk",
+  "plec": "mężczyzna",
+  "nazwa": "Władca Głębin",
+  "nazwaEn": "Lord of the Deep",
+  "opis": "Ten sam król, ale młodszy i bez brody: gładka twarz, długie włosy i kołnierz z pereł.",
+  "opisEn": "The same king, but younger and without the beard: a clean face, long hair and a collar of pearls."
+ },
+ {
+  "plik": "cma-kobieta-A",
+  "klasa": "Cień",
+  "plec": "kobieta",
+  "nazwa": "Zmierzchnica",
+  "nazwaEn": "Death's-head Hawkmoth",
+  "opis": "Skrzydła ćmy zamiast płaszcza, złota półmaska czaszki z płonącymi oczami i długie, rozwiane, czarne włosy.",
+  "opisEn": "Moth wings for a cloak, a golden skull half mask with burning eyes and long black hair in the wind."
+ },
+ {
+  "plik": "cma-kobieta-B",
+  "klasa": "Cień",
+  "plec": "kobieta",
+  "nazwa": "Zmierzchnica",
+  "nazwaEn": "Death's-head Hawkmoth",
+  "opis": "To samo, ale włosy leżą na ramieniu, więc widać więcej twarzy i szyi.",
+  "opisEn": "The same, but her hair lies over the shoulder, so more of her face and neck shows."
+ },
+ {
+  "plik": "lowczyni-A",
+  "klasa": "Łucznik",
+  "plec": "kobieta",
+  "nazwa": "Łowczyni Smoków",
+  "nazwaEn": "Dragon Slayer",
+  "opis": "Zbroja i łuk jak u Łowcy, a długie, rozwiane włosy żarzą się na końcach jak węgiel.",
+  "opisEn": "Armour and bow like the hunter's, and long hair in the wind whose ends glow like coals."
+ },
+ {
+  "plik": "lowczyni-B",
+  "klasa": "Łucznik",
+  "plec": "kobieta",
+  "nazwa": "Łowczyni Smoków",
+  "nazwaEn": "Dragon Slayer",
+  "opis": "Łuk ze smoczego rogu płonie w jej dłoni, a w grubym warkoczu tli się żar.",
+  "opisEn": "The dragon-horn bow burns in her hand, and embers smoulder in her thick braid."
+ }
+]
