@@ -300,7 +300,8 @@ def wings(picture, parts, ribs, out):
     # The edge that is seen against the sky: behind the wing, and under its tip.
     sky = picture[:, :, 3] == 0
     behind = [np.roll(sky, side, 1) | np.roll(sky, 2 * side, 1) for side in (1, -1)]
-    under = (np.roll(sky, -1, 0) | np.roll(sky, -2, 0)) & (far < RING + 6)
+    side = np.choose(second, [np.abs(xx - x) for _, x in middles])
+    under = (np.roll(sky, -1, 0) | np.roll(sky, -2, 0)) & (far < RING + 6) & (side < RING - 4)
     edge = np.choose(second, behind if len(middles) > 1 else behind[:1]) | under
     for y, x in np.argwhere(velvet | amber | blade):
         first = near[y, x] if velvet[y, x] else int(ring[y, x])
