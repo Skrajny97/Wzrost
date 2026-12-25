@@ -193,7 +193,8 @@ export function walkScene(activity, character = state.character, { far = false, 
   // .scene-member--ground).
   if (rides.length > 1) for (const holder of members) if (!inAir(holder)) onGround(holder);
   // [Epickie skórki]
-  for (const holder of members) LIVING.get(holder)?.(afoot);
+  const seen = () => (Number.parseFloat(stage.style.getPropertyValue('--far')) || 1) * screenRatio();
+  for (const holder of members) LIVING.get(holder)?.(afoot, seen);
   // [/Epickie skórki]
   const strip = walk.lands[activity.regionId];
   if (strip) stage.style.setProperty('--land', `url("/${strip}")`);
@@ -395,7 +396,7 @@ function member(clock, walk, character, index, count, apart = false) {
   if (life && hooves && !trail) epicHooves(clock, holder, { ...hooves, living: life.living, speed: walk.pathSpeed, apart });
   if (life && !ridden) {
     const { size, frames } = walk.walker;
-    LIVING.set(holder, (scale) => epicWalk(clock, holder, figure, { src: squareUrl({ ...walk.walker, file: own }), life, size: { width: size, height: size, frames }, seed: index, marks: !trail, speed: walk.pathSpeed / scale, bottom: 'var(--walker-bottom)', apart }));
+    LIVING.set(holder, (scale, seen) => epicWalk(clock, holder, figure, { src: squareUrl({ ...walk.walker, file: own }), life, size: { width: size, height: size, frames }, seed: index, marks: !trail, speed: walk.pathSpeed / scale, bottom: 'var(--walker-bottom)', apart, ...(scale !== 1 && { pixels: () => scale * seen() }) }));
   }
   // [/Epickie skórki]
   return holder;

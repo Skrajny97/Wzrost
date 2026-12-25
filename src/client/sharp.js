@@ -25,16 +25,18 @@
 
 /** @type {Map<string, Promise<string | null>>} enlarged pictures by src and factor */
 const enlarged = new Map();
-/** @type {Set<HTMLImageElement>} the images being followed */
-const followed = new Set();
+/** @type {Map<Element, () => void>} what is followed (`follow`), and what draws it anew */
+const followed = new Map();
 /** @type {ResizeObserver | null} */
 let observer = null;
 
 // The picture `src` enlarged `factor` times without smoothing, as an object
 // URL, or null where the browser cannot draw it. It is drawn from the file
-// itself, never from an image showing an enlarged picture already.
-function enlarge(src, factor) {
-  const key = `${src}@${factor}`;
+// itself, never from an image showing an enlarged picture already. `within`:
+// a larger sheet it is to lie on, at its top and in the middle of its width.
+/** @param {string} src @param {number} factor @param {(side: number) => number} [within] */
+export function enlarge(src, factor, within = (side) => side) {
+  const key = `${src}@${factor}@${within(1e6)}`;
   let made = enlarged.get(key);
   if (!made) {
     const source = new Image();
@@ -45,12 +47,13 @@ function enlarge(src, factor) {
         () =>
           new Promise((resolve) => {
             const canvas = document.createElement('canvas');
-            canvas.width = source.naturalWidth * factor;
-            canvas.height = source.naturalHeight * factor;
+            const [width, height] = [source.naturalWidth * factor, source.naturalHeight * factor];
+            canvas.width = within(width);
+            canvas.height = within(height);
             const context = canvas.getContext('2d');
             if (!context) return resolve(null);
             context.imageSmoothingEnabled = false;
-            context.drawImage(source, 0, 0, canvas.width, canvas.height);
+            context.drawImage(source, Math.floor((canvas.width - width) / 2), 0, width, height);
             canvas.toBlob((blob) => resolve(blob ? URL.createObjectURL(blob) : null), 'image/png');
           }),
       )
@@ -86,11 +89,8 @@ function screenScale(image) {
 
 // Draws `image` sharp at its present size.
 function redraw(image) {
-  if (!image.isConnected) {
-    observer?.unobserve(image);
-    followed.delete(image);
-    return;
-  }
+  // One whose size keeps its pixels whole by itself is left as it is.
+  if (image.dataset.sharp === 'even') return;
   const scale = screenScale(image);
   if (!scale) return;
   // A face in a circle: scaled about its middle to whole screen pixels.
@@ -132,6 +132,47 @@ function redraw(image) {
   });
 }
 
+// What is followed drawn anew, for as long as it is on the page.
+function again(element) {
+  if (element.isConnected) followed.get(element)?.();
+  else {
+    observer?.unobserve(element);
+    followed.delete(element);
+  }
+}
+
+/**
+ * Calls `redrawn` whenever the size of `element` changes, or the screen's
+ * pixels do, for as long as it is on the page. False where the browser cannot
+ * measure sizes (the tests).
+ * @param {Element} element
+ * @param {() => void} redrawn
+ */
+export function follow(element, redrawn) {
+  if (typeof ResizeObserver !== 'function' || typeof HTMLImageElement !== 'function') return false;
+  if (!observer) {
+    observer = new ResizeObserver((entries) => {
+      for (const entry of entries) again(entry.target);
+    });
+    // A page zoom or a move to another screen changes the screen's pixels.
+    const watchRatio = () => {
+      const query = matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+      query.addEventListener(
+        'change',
+        () => {
+          for (const one of [...followed.keys()]) again(one);
+          watchRatio();
+        },
+        { once: true },
+      );
+    };
+    if (typeof matchMedia === 'function') watchRatio();
+  }
+  followed.set(element, redrawn);
+  observer.observe(element);
+  return true;
+}
+
 /**
  * Follows a figure's image and keeps it sharp at every size it is shown at.
  * `face`: the face's middle as shares of the picture ([x, y], 0 to 1) for a
@@ -149,26 +190,7 @@ export function sharp(image, { face } = {}) {
     image.dataset.sharp = 'face';
     image.style.transformOrigin = `${(face[0] * 100).toFixed(2)}% ${(face[1] * 100).toFixed(2)}%`;
   }
-  if (!observer) {
-    observer = new ResizeObserver((entries) => {
-      for (const entry of entries) redraw(/** @type {HTMLImageElement} */ (entry.target));
-    });
-    // A page zoom or a move to another screen changes the screen's pixels.
-    const watchRatio = () => {
-      const query = matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
-      query.addEventListener(
-        'change',
-        () => {
-          for (const one of followed) redraw(one);
-          watchRatio();
-        },
-        { once: true },
-      );
-    };
-    if (typeof matchMedia === 'function') watchRatio();
-  }
-  followed.add(image);
-  observer.observe(image);
-  if (!image.complete) image.addEventListener('load', () => redraw(image), { once: true });
+  follow(image, () => redraw(image));
+  if (!image.complete) image.addEventListener('load', () => again(image), { once: true });
   return image;
 }
