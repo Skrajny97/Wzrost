@@ -114,6 +114,9 @@ const SIZES = [
   { name: 'telefon 414', width: 414, height: 896, mobile: true },
   { name: 'telefon 430', width: 430, height: 932, mobile: true },
   { name: 'tablet 768', width: 768, height: 1024, mobile: true },
+  { name: 'tablet 800', width: 800, height: 1280, mobile: true },
+  { name: 'tablet 834', width: 834, height: 1194, mobile: true },
+  { name: 'tablet 1024 na boku', width: 1024, height: 768, mobile: true },
   { name: 'komputer 1366', width: 1366, height: 768, mobile: false },
   { name: 'komputer 1920', width: 1920, height: 1080, mobile: false },
 ].filter((size) => !WIDTHS || WIDTHS.includes(size.width));
@@ -692,12 +695,16 @@ function audit(frame) {
     const wider = document.documentElement.scrollWidth - vw;
     if (wider > 1) found.push({ kind: 'page', where: 'strona', text: `szersza od ekranu o ${wider} px` });
   }
-  const shown = (el) => {
-    if (el.closest('[hidden], [aria-hidden="true"], .sr-only, .visually-hidden')) return false;
+  // What a screen reader is not told of is left out as decoration, but the notes
+  // of the Tablica, whose words their button says (order-notes.js).
+  const drawn = (el) => {
+    if (el.closest('[hidden], [aria-hidden="true"]:not(.order-face, .order-pay), .sr-only, .visually-hidden')) return false;
     const style = getComputedStyle(el);
-    if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) return false;
+    return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) !== 0;
+  };
+  const shown = (el) => {
     const box = el.getBoundingClientRect();
-    return box.width > 0 && box.height > 0;
+    return box.width > 0 && box.height > 0 && drawn(el);
   };
   // Inside something that scrolls sideways or clips on purpose (in the
   // sheet, below the sheet itself).
@@ -723,6 +730,89 @@ function audit(frame) {
     if (box.right > vw + 1 && box.left < vw && !insideClip(el) && style.position !== 'fixed') {
       found.push({ kind: 'edge', where: label(el), text: `${Math.round(box.right - vw)} px za prawą krawędzią${sheet ? ' okienka' : ''}` });
     }
+  }
+  // The lines of an element's own words as they stand on the page, each cut to
+  // what the boxes round it that scroll or clip let show.
+  const clips = new Map([[top, [-Infinity, -Infinity, Infinity, Infinity]]]);
+  const clipOf = (el) => {
+    if (!clips.has(el)) {
+      let [left, up, right, down] = clipOf(el.parentElement);
+      const { overflowX, overflowY } = getComputedStyle(el);
+      if (overflowX !== 'visible' || overflowY !== 'visible') {
+        const box = el.getBoundingClientRect();
+        [left, up, right, down] = [Math.max(left, box.left), Math.max(up, box.top), Math.min(right, box.right), Math.min(down, box.bottom)];
+      }
+      clips.set(el, [left, up, right, down]);
+    }
+    return clips.get(el);
+  };
+  const cutTo = (rect, [left, up, right, down]) => ({ left: Math.max(rect.left, left), top: Math.max(rect.top, up), right: Math.min(rect.right, right), bottom: Math.min(rect.bottom, down) });
+  const linesOf = (el) =>
+    [...el.childNodes]
+      .filter((node) => node.nodeType === 3 && node.textContent.trim())
+      .flatMap((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return [...range.getClientRects()];
+      })
+      .map((rect) => cutTo(rect, clipOf(el)))
+      .filter((rect) => rect.right - rect.left > 1 && rect.bottom - rect.top > 1);
+  const wordsOf = (el) => el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40);
+  const worded = [...top.querySelectorAll('*')]
+    .filter((el) => el instanceof HTMLElement && !el.matches('option, script, style, textarea') && [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()) && drawn(el))
+    .map((el) => ({ el, lines: linesOf(el) }))
+    .filter(({ lines }) => lines.length > 0);
+  // Words squeezed by what stands beside them (a player's report, 25.12.2026: on
+  // a tablet the buttons of the Arena's Karty left the words about the rival a
+  // column of no width, and nothing ran out of a frame): in no column at all, or
+  // on four lines or more in one under 60 px.
+  function squeezed() {
+    return worded.flatMap(({ el, lines }) => {
+      let block = el;
+      while (['inline', 'contents'].includes(getComputedStyle(block).display) && block !== top) block = block.parentElement;
+      const style = getComputedStyle(block);
+      if (style.position === 'absolute' || style.position === 'fixed') return [];
+      const width = block.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const count = new Set(lines.map((line) => Math.round(line.top))).size;
+      if (width <= 2 && style.overflowX === 'visible') return [{ kind: 'squeeze', where: label(el), text: `„${wordsOf(el)}” w kolumnie bez szerokości` }];
+      return width < 60 && count >= 4 ? [{ kind: 'squeeze', where: label(el), text: `„${wordsOf(el)}” w ${count} linijkach po ${Math.round(width)} px` }] : [];
+    });
+  }
+  // Words that lie on the neighbour's words or on a button: both in the flow of
+  // the page, so not a label laid on a picture, a badge or a bar that stays in
+  // sight, which are taken out of it, nor two put into one cell on purpose.
+  function covered() {
+    const LAID = ['absolute', 'fixed', 'sticky'];
+    const laid = (el, common) => {
+      for (let up = el; up !== common; up = up.parentElement) if (LAID.includes(getComputedStyle(up).position)) return true;
+      return false;
+    };
+    const branch = (el, common) => {
+      let up = el;
+      while (up.parentElement !== common) up = up.parentElement;
+      return up;
+    };
+    const cellOf = (el) => {
+      const { gridRowStart, gridColumnStart } = getComputedStyle(el);
+      return gridRowStart === 'auto' || gridColumnStart === 'auto' ? null : `${gridRowStart}/${gridColumnStart}`;
+    };
+    const controls = [...top.querySelectorAll('button, a[href], input, select, textarea, [role="button"], [role="tab"]')]
+      .filter((el) => shown(el) && getComputedStyle(el).display !== 'inline')
+      .map((el) => ({ el, lines: [cutTo(el.getBoundingClientRect(), clipOf(el))] }));
+    const others = [...worded, ...controls];
+    return worded.flatMap(({ el, lines }, at) => {
+      const over = others.find(({ el: other, lines: theirs }, index) => {
+        if (index <= at || el.contains(other) || other.contains(el)) return false;
+        const meet = lines.some((one) => theirs.some((two) => Math.min(one.right, two.right) - Math.max(one.left, two.left) > 4 && Math.min(one.bottom, two.bottom) - Math.max(one.top, two.top) > 0.45 * Math.min(one.bottom - one.top, two.bottom - two.top)));
+        if (!meet) return false;
+        let common = el.parentElement;
+        while (!common.contains(other)) common = common.parentElement;
+        if (laid(el, common) || laid(other, common)) return false;
+        const cell = cellOf(branch(el, common));
+        return cell === null || cell !== cellOf(branch(other, common));
+      });
+      return over ? [{ kind: 'cover', where: label(el), text: `„${wordsOf(el)}” zachodzi na „${wordsOf(over.el) || label(over.el)}”` }] : [];
+    });
   }
   // A character's name in a ranking's row (a player, 24.11.2026: beside a
   // title, the moderator's mark and a guild's tag the name was squeezed to
@@ -790,6 +880,7 @@ function audit(frame) {
     const box = line.parentElement;
     if (box.scrollWidth > box.clientWidth + 1) found.push({ kind: 'cut', where, text: line.textContent.slice(0, 40) });
   }
+  found.push(...squeezed(), ...covered());
   // One line for each element: an element past the edge drags its children.
   const seen = new Set();
   return found.filter((one) => {
