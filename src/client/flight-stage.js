@@ -82,12 +82,16 @@ export function flyOn(clock, flown, { frames, fps, lag }, names, dark) {
   const lead = (lag * 1000) / fps;
   /** @type {import('./flight.js').Painter | null} */
   let painter = null;
+  // Which picture it is since the page began, for what in it goes on longer than
+  // its own loop; less than none while the animations are off.
+  const since = (/** @type {number} */ index) => (motionOn() ? index + frames * Math.round((((clock.now() + lead) * fps) / 1000 - index) / frames) : -1);
   // A beat of its own keeps its pace even on the scene's clock.
-  const part = clock.add({ ...evenly(frames, fps), beats: 24 / fps, lag: lead, draw: (index) => painter?.draw(index) });
+  const part = clock.add({ ...evenly(frames, fps), beats: 24 / fps, lag: lead, draw: (index) => painter?.draw(index, since(index)) });
   const begin = () => {
     painter = painterOf(flown, under, over);
     if (painter && !painter.lit) dark();
-    painter?.draw(part.shown ?? (motionOn() ? pictureAt(part, performance.now()).index : 0));
+    const index = part.shown ?? (motionOn() ? pictureAt(part, performance.now()).index : 0);
+    painter?.draw(index, since(index));
     if (painter?.lit) worker().then((one) => one && handOver(one));
   };
   /** @param {Worker} one */
@@ -129,3 +133,30 @@ export function flyOn(clock, flown, { frames, fps, lag }, names, dark) {
   else fetchFlight(flown).then((came) => came && begin());
   return { under, over };
 }
+// [Epickie skórki]
+
+/**
+ * What an epic skin's mount leaves on the road (epic-fx.js road), drawn by the
+ * worker too once it is there: `part` of the clock has drawn it on `canvases`
+ * till then, and goes on where there is no worker.
+ * @param {ReturnType<typeof import('./scene-clock.js').sceneClock>} clock
+ * @param {import('./scene-clock.js').Part} part
+ * @param {HTMLCanvasElement[]} canvases
+ * @param {{ ground: import('./epic-figure.js').Ground, fps: number, lag: number }} what `lag`: how far ahead of the scene (ms)
+ */
+export async function drawOffPage(clock, part, canvases, { ground, fps, lag }) {
+  const one = await worker();
+  if (!one || !motionOn() || !canvases[0]?.isConnected) return;
+  const id = (count += 1);
+  const own = canvases.map((canvas) => /** @type {HTMLCanvasElement} */ (canvas.cloneNode()));
+  const offs = own.map((canvas) => canvas.transferControlToOffscreen());
+  taken.set(id, () => {
+    if (!canvases[0].isConnected) return one.postMessage({ kind: 'land', id });
+    canvases.forEach((canvas, n) => canvas.after(own[n]));
+    later(3, () => canvases.forEach((canvas) => canvas.remove()));
+    clock.drop(part);
+    clock.watch((running) => one.postMessage(own[0].isConnected ? { kind: 'state', id, running, still: !motionOn() } : { kind: 'land', id }));
+  });
+  one.postMessage({ kind: 'epic', id, ground, canvases: offs, fps, from: performance.timeOrigin - lag, running: true, still: false }, offs);
+}
+// [/Epickie skórki]

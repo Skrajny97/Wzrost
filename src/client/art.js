@@ -271,6 +271,10 @@ export const SPRITES = {
       'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
       'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
       'skin-fox-female', 'skin-fox-male',
+      // [Epickie skórki]
+      // The outfits that live by themselves (epic-fx.js).
+      'skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male',
+      // [/Epickie skórki]
     ],
     faces: {
       'archer-female': 49, 'archer-male': 52, 'cleric-male': 49, 'shadow-male': 51, 'warrior-male': 50,
@@ -312,6 +316,9 @@ export const SPRITES = {
       'winter-incarnate-male': 51, 'wilds-father-female': 50, 'wilds-father-male': 51, 'seraph-female': 49, 'seraph-male': 49,
       'heaven-sword-female': 50, 'heaven-sword-male': 52, 'all-seeing-female': 48, 'all-seeing-male': 49, 'soul-lord-female': 48,
       'soul-lord-male': 48, 'navia-emperor-female': 50, 'navia-emperor-male': 51, 'dark-king-female': 50, 'dark-king-male': 49,
+      // [Epickie skórki]
+      'skin-mountain-spirit-female': 51, 'skin-mountain-spirit-male': 60, 'skin-wrath-of-heavens-female': 54, 'skin-wrath-of-heavens-male': 52,
+      // [/Epickie skórki]
     },
     // `faceCentres`: the face's middle both ways, [x, y], where a round icon
     // centres the head and shoulders (the Labirynt's fighters; art.js,
@@ -320,6 +327,9 @@ export const SPRITES = {
     // nose; under a mask or a closed helmet, the head's top and 16 rows;
     // night-dancer-female's by eye, below the dagger held above her head.
     faceCentres: {
+      // [Epickie skórki]
+      'skin-mountain-spirit-female': [51, 27], 'skin-mountain-spirit-male': [60, 32], 'skin-wrath-of-heavens-female': [54, 31], 'skin-wrath-of-heavens-male': [52, 29],
+      // [/Epickie skórki]
       'warrior-female': [51, 22], 'warrior-male': [51, 25], 'archer-female': [52, 22], 'archer-male': [54, 27], 'mage-female': [52, 20],
       'mage-male': [50, 26], 'cleric-female': [50, 22], 'cleric-male': [51, 26], 'shadow-female': [50, 20], 'shadow-male': [53, 18],
       'guardian-female': [51, 28], 'guardian-male': [49, 30], 'sniper-female': [45, 21], 'sniper-male': [47, 24], 'ice-lord-female': [49, 25],
@@ -371,6 +381,9 @@ export const SPRITES = {
       'skin-fox-female': [61, 45], 'skin-fox-male': [49, 26],
     },
     perches: {
+      // [Epickie skórki]
+      'skin-mountain-spirit-female': [36, 34], 'skin-mountain-spirit-male': [42, 36], 'skin-wrath-of-heavens-female': [38, 34], 'skin-wrath-of-heavens-male': [36, 32],
+      // [/Epickie skórki]
       'warrior-female': [32, 38], 'warrior-male': [34, 40], 'archer-female': [34, 41], 'archer-male': [35, 36], 'mage-female': [34, 41],
       'mage-male': [33, 44], 'cleric-female': [32, 40], 'cleric-male': [34, 41], 'shadow-female': [33, 39], 'shadow-male': [35, 36],
       'guardian-female': [32, 35], 'guardian-male': [34, 36], 'sniper-female': [31, 37], 'sniper-male': [34, 34], 'ice-lord-female': [33, 33],
@@ -480,6 +493,10 @@ export const SPRITES = {
       'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
       'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
       'skin-fox-female', 'skin-fox-male',
+      // [Epickie skórki]
+      // The outfits that live by themselves (epic-fx.js).
+      'skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male',
+      // [/Epickie skórki]
     ],
   },
   items: {
@@ -647,6 +664,10 @@ export const SPRITES = {
       'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
       'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
       'skin-fox-female', 'skin-fox-male',
+      // [Epickie skórki]
+      // The epic skins.
+      'skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male',
+      // [/Epickie skórki]
     ],
   },
   // The ethereal narrator of the introduction, reading its scroll (narrator.js).
@@ -1266,6 +1287,51 @@ export const SPRITES = {
       'warrior-male-bastion': 50, 'warrior-male-berserker': 50, 'warrior-male-colossus': 52, 'warrior-male-gladiator': 52, 'warrior-male-gods-champion': 52, 'warrior-male-guardian': 50,
       'warrior-male-horde-slayer': 50, 'warrior-male-immortal': 52, 'warrior-male-ravager': 52, 'warrior-male-titan': 50, 'warrior-male-unstoppable': 52, 'warrior-male-world-shield': 52,
     },
+    // `faceCentres`: the face's middle both ways, [x, y], where a small round
+    // icon centres it (companionSmallFace): the middle of its skin, or read
+    // off the figure enlarged where a fur, a beard or a helmet hides most of it.
+    faceCentres: {
+      'warrior-female': [54, 27], 'warrior-male': [53, 19], 'archer-female': [51, 26], 'archer-male': [51, 24], 'mage-female': [49, 27],
+      'mage-male': [51, 32], 'cleric-female': [55, 26], 'cleric-male': [54, 22], 'shadow-female': [51, 28], 'shadow-male': [53, 26],
+      'archer-female-beast-lord': [52, 32], 'archer-female-bow-master': [50, 23], 'archer-female-celestial-archer': [50, 24], 'archer-female-hunt-god': [51, 29],
+      'archer-female-hunter': [52, 26], 'archer-female-marksman': [50, 23], 'archer-female-master-hunter': [50, 26], 'archer-female-perun-chosen': [50, 23],
+      'archer-female-perun-son': [50, 27], 'archer-female-sniper': [49, 23], 'archer-female-star-lord': [50, 27], 'archer-female-storm-archer': [47, 17],
+      'archer-female-thunder-lord': [50, 23], 'archer-female-thunderer': [49, 33], 'archer-female-wild-lord': [51, 27], 'archer-male-beast-lord': [51, 31],
+      'archer-male-bow-master': [51, 25], 'archer-male-celestial-archer': [48, 26], 'archer-male-hunt-god': [53, 26], 'archer-male-hunter': [52, 29],
+      'archer-male-marksman': [51, 22], 'archer-male-master-hunter': [47, 26], 'archer-male-perun-chosen': [49, 25], 'archer-male-perun-son': [50, 29],
+      'archer-male-sniper': [50, 22], 'archer-male-star-lord': [53, 28], 'archer-male-storm-archer': [50, 22], 'archer-male-thunder-lord': [53, 25],
+      'archer-male-thunderer': [51, 29], 'archer-male-wild-lord': [52, 26], 'cleric-female-all-seeing': [48, 37], 'cleric-female-archangel': [48, 30],
+      'cleric-female-demon-slayer': [50, 26], 'cleric-female-grand-inquisitor': [50, 24], 'cleric-female-healer': [49, 27], 'cleric-female-heaven-avenger': [50, 36],
+      'cleric-female-heaven-sword': [48, 28], 'cleric-female-high-priest': [53, 34], 'cleric-female-inquisitor': [49, 23], 'cleric-female-miracle-worker': [49, 31],
+      'cleric-female-priest': [50, 27], 'cleric-female-prophet': [51, 36], 'cleric-female-saint': [51, 31], 'cleric-female-seer': [51, 37],
+      'cleric-female-seraph': [51, 39], 'cleric-male-all-seeing': [50, 35], 'cleric-male-archangel': [49, 28], 'cleric-male-demon-slayer': [51, 20],
+      'cleric-male-grand-inquisitor': [52, 24], 'cleric-male-healer': [52, 20], 'cleric-male-heaven-avenger': [51, 27], 'cleric-male-heaven-sword': [50, 26],
+      'cleric-male-high-priest': [51, 29], 'cleric-male-inquisitor': [52, 22], 'cleric-male-miracle-worker': [50, 26], 'cleric-male-priest': [50, 24],
+      'cleric-male-prophet': [51, 29], 'cleric-male-saint': [51, 27], 'cleric-male-seer': [48, 34], 'cleric-male-seraph': [48, 36],
+      'mage-female-arcanist': [48, 26], 'mage-female-archdruid': [52, 39], 'mage-female-archmage': [49, 28], 'mage-female-demiurge': [49, 33],
+      'mage-female-druid': [51, 33], 'mage-female-elder-druid': [50, 35], 'mage-female-elemental-avatar': [48, 29], 'mage-female-elementalist': [49, 30],
+      'mage-female-frost-god': [49, 33], 'mage-female-frost-monarch': [50, 34], 'mage-female-ice-lord': [49, 29], 'mage-female-primordial': [50, 27],
+      'mage-female-wilds-father': [50, 41], 'mage-female-winter-incarnate': [50, 31], 'mage-female-winter-lord': [50, 29], 'mage-male-arcanist': [47, 25],
+      'mage-male-archdruid': [51, 37], 'mage-male-archmage': [50, 23], 'mage-male-demiurge': [49, 30], 'mage-male-druid': [52, 31],
+      'mage-male-elder-druid': [50, 36], 'mage-male-elemental-avatar': [49, 29], 'mage-male-elementalist': [49, 26], 'mage-male-frost-god': [49, 35],
+      'mage-male-frost-monarch': [50, 29], 'mage-male-ice-lord': [48, 27], 'mage-male-primordial': [50, 25], 'mage-male-wilds-father': [51, 36],
+      'mage-male-winter-incarnate': [51, 30], 'mage-male-winter-lord': [50, 28], 'shadow-female-assassin': [50, 26], 'shadow-female-dark-king': [49, 32],
+      'shadow-female-dark-prince': [47, 31], 'shadow-female-godslayer': [49, 30], 'shadow-female-kingslayer': [58, 36], 'shadow-female-lich': [49, 31],
+      'shadow-female-navia-emperor': [52, 34], 'shadow-female-navia-king': [51, 37], 'shadow-female-necromancer': [49, 30], 'shadow-female-night-dancer': [48, 28],
+      'shadow-female-phantom': [51, 24], 'shadow-female-poisoner': [51, 23], 'shadow-female-shadow-lord': [50, 25], 'shadow-female-soul-lord': [49, 32],
+      'shadow-female-soul-reaper': [50, 33], 'shadow-male-assassin': [50, 24], 'shadow-male-dark-king': [50, 29], 'shadow-male-dark-prince': [51, 28],
+      'shadow-male-godslayer': [52, 31], 'shadow-male-kingslayer': [54, 27], 'shadow-male-lich': [50, 30], 'shadow-male-navia-emperor': [50, 33],
+      'shadow-male-navia-king': [50, 36], 'shadow-male-necromancer': [51, 25], 'shadow-male-night-dancer': [51, 28], 'shadow-male-phantom': [51, 25],
+      'shadow-male-poisoner': [51, 23], 'shadow-male-shadow-lord': [50, 24], 'shadow-male-soul-lord': [49, 32], 'shadow-male-soul-reaper': [50, 25],
+      'warrior-female-arena-champion': [55, 37], 'warrior-female-arena-legend': [54, 38], 'warrior-female-barbarian': [51, 29], 'warrior-female-bastion': [49, 28],
+      'warrior-female-berserker': [49, 35], 'warrior-female-colossus': [48, 23], 'warrior-female-gladiator': [54, 36], 'warrior-female-gods-champion': [52, 33],
+      'warrior-female-guardian': [53, 31], 'warrior-female-horde-slayer': [55, 24], 'warrior-female-immortal': [52, 30], 'warrior-female-ravager': [53, 31],
+      'warrior-female-titan': [53, 30], 'warrior-female-unstoppable': [57, 35], 'warrior-female-world-shield': [52, 31], 'warrior-male-arena-champion': [52, 31],
+      'warrior-male-arena-legend': [50, 31], 'warrior-male-barbarian': [56, 22], 'warrior-male-bastion': [50, 24], 'warrior-male-berserker': [48, 27],
+      'warrior-male-colossus': [50, 24], 'warrior-male-gladiator': [54, 31], 'warrior-male-gods-champion': [52, 29], 'warrior-male-guardian': [49, 24],
+      'warrior-male-horde-slayer': [54, 25], 'warrior-male-immortal': [52, 26], 'warrior-male-ravager': [52, 28], 'warrior-male-titan': [51, 28],
+      'warrior-male-unstoppable': [51, 34], 'warrior-male-world-shield': [49, 29],
+    },
   },
   // The companions walking beside the character on the Walka scene (640 A,
   // 648), <class>-<look>: eight frames of 128×128 in a row, as the
@@ -1510,8 +1576,19 @@ export const SPRITES = {
       'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
       'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
       'skin-fox-female', 'skin-fox-male',
+      // [Epickie skórki]
+      // The epic skins, on the large canvas.
+      'skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male',
+      // [/Epickie skórki]
     ],
   },
+  // [Epickie skórki]
+  // What lives in the pictures of the epic skins, and which way it runs
+  // (epic-fx.js; tools/epic-maps.py), pixel for pixel over each of them.
+  'epic/portraits': { width: 96, height: 128, ids: ['skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male'] },
+  'epic/walkers': { width: 1024, height: 128, ids: ['skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male'] },
+  'epic/riders': { width: 96, height: 104, ids: ['skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male'] },
+  // [/Epickie skórki]
 };
 
 const available = Object.fromEntries(Object.entries(SPRITES).map(([kind, { ids }]) => [kind, new Set(ids)]));
@@ -1924,6 +2001,17 @@ const toned = new Set([...SPRITES.portraits.toned, ...SPRITES.portraits.tonedEvo
 // cosmetic's id: its `look`, the prefix of its pictures, or null.
 const outfitLook = (id) => (id ? (state.content?.cosmetics?.items.find((item) => item.id === id && item.kind === 'outfit')?.look ?? null) : null);
 
+// [Epickie skórki]
+// What an outfit that lives by itself (`living` in data/cosmetics.json) lives
+// by in its pictures of `kind`: which effects it has, and the map of the
+// picture; null for any other look, and where it has none yet (epic-fx.js).
+export function livingMap(kind, appearance, outfit) {
+  const item = outfit && state.content?.cosmetics?.items.find((one) => one.id === outfit && one.living);
+  const id = item && `${item.look}-${appearance}`;
+  return id && available[`epic/${kind}`].has(id) ? { living: item.living, map: `/art/epic/${kind}/${id}.png` } : null;
+}
+// [/Epickie skórki]
+
 // The evolution a character's look is drawn as, for the look functions
 // below: the look of evolution it wears from the Sklep Systemu's Skórki
 // (`form`: an earlier form's id, or its class's id for its look from before
@@ -2018,6 +2106,17 @@ export function companionFace(classId, appearance, form = null) {
   return faceImage(`/art/companions/${id}.png`, SPRITES.companions, faceCentres[id] ?? [width / 2, height * 0.4], 90);
 }
 
+// A companion's face in a small round icon among the characters' (a five on
+// the guild's map): cut out of its whole figure as theirs out of their
+// portraits. The bust's face is so large that on a computer a circle of 28 px
+// holds only its nose.
+export function companionSmallFace(classId, appearance, form = null) {
+  const id = companionLook('companion-portraits', classId, appearance, form);
+  if (!id) return null;
+  const { width, faceCentres } = SPRITES['companion-portraits'];
+  return faceImage(`/art/companion-portraits/${id}.png`, SPRITES['companion-portraits'], faceCentres[id] ?? [width / 2, 27], 52);
+}
+
 // Where a pet perches on the portrait of a look (SPRITES.portraits.perches),
 // in the portrait's pixels: on the portrait shown, its evolution's or its
 // class's, or, for a look without one, about where most shoulders are.
@@ -2040,10 +2139,16 @@ export function walkerSheet(classId, appearance, skin, evolution, outfit) {
   return id ? `art/walkers/${toneFile(id, skin)}.png` : null;
 }
 
-// The sheet of a companion from the Kwatery walking, by its class, look and
-// form, as a path like walkerSheet's, or null for a look without one.
+// The id of that sheet without the skin tone, as walk.walker.drawn has it, or
+// null for a look without one.
+export const walkerLook = (classId, appearance, evolution, outfit) => lookId('walkers', classId, appearance, evolution, outfit);
+
+// The id of a companion from the Kwatery walking, by its class, look and form
+// (in walk.walker.drawn under companion-<id>), and its sheet as a path like
+// walkerSheet's, or null for a look without one.
+export const companionWalkerId = (classId, appearance, form = null) => companionLook('companion-walkers', classId, appearance, form);
 export function companionWalkerSheet(classId, appearance, form = null) {
-  const id = companionLook('companion-walkers', classId, appearance, form);
+  const id = companionWalkerId(classId, appearance, form);
   return id ? `art/companion-walkers/${id}.png` : null;
 }
 

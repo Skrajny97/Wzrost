@@ -3,6 +3,9 @@
 // clock of the whole computer, so the worker needs no word from the page
 // between one picture and the next. Alone in it: flight.js, no page.
 import { fetchFlight, painterOf } from './flight.js';
+// [Epickie skórki]
+import { groundPainter } from './epic-figure.js';
+// [/Epickie skórki]
 
 const flights = new Map();
 let timer;
@@ -20,10 +23,11 @@ function tick() {
     const { frames, fps, from, painter } = each;
     const lasts = 1000 / fps;
     const time = Math.max(0, now() - from) + 1;
-    const index = each.still ? 0 : Math.floor(time / lasts) % frames;
+    const since = each.still ? -1 : Math.floor(time / lasts);
+    const index = each.still ? 0 : since % frames;
     if (index !== each.shown) {
       each.shown = index;
-      painter.draw(index);
+      painter.draw(index, since);
     }
     if (!each.still) wait = Math.min(wait, lasts - (time % lasts));
   }
@@ -54,5 +58,13 @@ addEventListener('message', async ({ data }) => {
   } else if (kind === 'state') {
     Object.assign(flights.get(id) ?? {}, { running: data.running, still: data.still });
     tick();
+  // [Epickie skórki]
+  } else if (kind === 'epic') {
+    // The marks of an epic skin's mount on the road (flight-stage.js drawOffPage).
+    const { ground, canvases, ...rest } = data;
+    flights.set(id, { ...rest, frames: ground.loop, shown: -1, painter: groundPainter(ground, canvases) });
+    after(() => postMessage({ kind: 'flies', id }));
+    tick();
+  // [/Epickie skórki]
   } else if (kind === 'land') flights.delete(id);
 });

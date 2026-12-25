@@ -1,5 +1,5 @@
 {
-  "$comment": "Sklep Systemu (src/engine/cosmetics.js, src/server/cosmetics.js, src/client/screens/shop.js; DECISIONS.md, „Sklep Systemu: ramki, tła i tygrys szablozębny”). Autor: „tylko ramki i tła wchodzą póki co do gry, wszystkie”, imię w kolorze ramki i wierzchowiec-kosmetyk „Tygrys szablozębny” za 1000 Punktów Systemu. Przedmioty zmieniają tylko wygląd i należą do postaci, która je kupiła, tak jak jej Punkty Systemu. kind: frame (ramka portretu), background (tło portretu za postacią, w miejsce lasu) albo mountSkin (wygląd wierzchowca ze Stajni w scenie Walki), aura (światło wokół postaci na portrecie i w scenie Walki) albo trail (świecące ślady za postacią w scenie Walki); autor: „416 akcept”, „417 akcept”, „418 akcept”. price: cena w Punktach Systemu. event: przedmiot tylko z wydarzenia, bez ceny: winter to zimowy zestaw z 24. dnia kalendarza Szczodrych Godów (data/winter.json, 1044.2 B), andrzejki tło z wróżb w oba wieczory Andrzejek, a guild Ramka Sztandaru z Kramu Gildii za Znaki Gildii (data/guilds.json: stall, 1202 A); w sklepie widać go dopiero u postaci, która go ma, i nie da się go kupić; wyjątek to zimowy zestaw, który od 12 do 24 grudnia jest w sprzedaży (dni i ceny: calendar.sale w data/winter.json). season: przedmiot w sprzedaży tylko w swojej porze: winter to grudzień, jak zimowy Obóz (zimowe skórki i renifer, 1049 A); poza nią w sklepie widać go tylko u postaci, która go ma, a kupiony zostaje na zawsze. sale: przedmiot w sprzedaży tylko w swoje dni, od from (bez niego od razu) do końca dnia until, czasu polskiego, np. { \"from\": \"2027-02-10\", \"until\": \"2027-02-14\" }. Wszystko, co jest w sprzedaży tylko do jakiegoś dnia (sale, season i zimowy zestaw), samo staje w zakładce Limitowane na górze sklepu i samo z niej znika (src/engine/limited-goods.js; autor, 22.12.2026). discounts: obniżki z autorskiego „24 grudnia […] o 50%, a do tego od 24 grudnia do 31 grudnia reszta […] o 20%” (22.12.2026): percent, pierwszy i ostatni dzień (from, until, czasu polskiego, oba całe) i goods, czyli id przecenionych przedmiotów; gdy dwie obniżają jeden przedmiot, liczy się większa, a przeceniony stoi też w zakładce Przecenione (src/engine/discounts.js). art: obrazek bez .png, ramki i tła w src/client/art/cosmetics, wygląd wierzchowca w src/client/art/mounts, a jego kłus pod tym samym kluczem w walk.mounts (data/animations.json); bez nich gra pokazuje wierzchowca ze Stajni, a karta w sklepie jest bez obrazka. window: przezroczyste okno ramki w obrazku 120 × 160 jako [lewo, góra, prawo, dół] włącznie; tło i postać stoją w nim, pomniejszone. nameColor: kolor imienia postaci, gdy nosi ramkę i włączy „Kolor imienia jak ramka”. effect: animacja ramki: shine (pas światła po ramce i błyski w points), frost (to samo w mroźnym świetle), pulse (pulsująca poświata i jasna linia w dół ramki), fireflies (świetliki w points) albo lanterns (Wrota: znaki w points zapalają się po kolei, po dwa naraz, a w lights żyje światło latarni); points i lights w pikselach obrazka 120 × 160. aura: glow (kolor poświaty wokół sylwetki), spark (kolor drobinek) i sparks (drift: drobinki krążą wokół postaci, rise: iskry lecą w górę, fall: płatki śniegu prószą w dół). trail: color (kolor śladów). Aura i ślady nie mają obrazka (art): rysuje je gra. kind pet: chowaniec (lis, kruk i błędny ognik; autor: „413 akcept”, „414 akcept”, „415 A”, a animacje: „Zatwierdzam 540.1, 540.2 i 540.3”, „541.1, 541.2, 541.3 A wszystko”), który idzie z postacią w scenie Walki i jest przy niej na portrecie. Nie ma obrazka (art), tylko arkusze klatek w src/client/art/pets (pet.walk i pet.portrait: file, size: bok klatki w pikselach, frames: klatki w jednym rzędzie, przodem w prawo, fps: klatki na sekundę). pet.walk: arkusz w scenie Walki, w skali 1, jak chód postaci. pet.foot (postać idzie) i pet.ride (postać jedzie na wierzchowcu ze Stajni): miejsce klatki chowańca przy pudełku postaci w scenie Walki, czyli przy klatce jej chodu (128 × 128), przy figurze Systemu (96 × 96) albo przy pudełku jazdy, w którym są wierzchowiec i jeździec (szerokość kłusa wierzchowca, a wysokość od kopyt do głowy jeźdźca). edge: front (przód pudełka, po prawej) albo back (tył, po lewej); x: o ile pikseli w prawo od tego brzegu leży lewy brzeg klatki chowańca (ujemny: w lewo); bottom: o ile pikseli nad dołem pudełka leży dół klatki (ujemny: niżej) albo top: o ile pikseli pod górą pudełka leży góra klatki (ujemny: wyżej); behind: true, gdy chowaniec jest za postacią i wierzchowcem, a bez niego jest przed nimi. pet.portrait: arkusz na portrecie (klatki w pikselach portretu 96 × 128) i lewy górny róg klatki (x, y) w pikselach portretu, liczony od lewego górnego rogu portretu albo, z anchor: shoulder, od miejsca na barku za głową postaci, innego na każdym portrecie (perches w src/client/art.js; na portrecie barbarzyńcy z filmu, który autor zatwierdził, to 45, 30). Chowaniec trzyma więc swoje miejsce na portrecie każdej wielkości i w oknie ramki. Przy wyłączonych animacjach chowaniec stoi na pierwszej klatce. petsOnTrip: ilu chowańców naraz idzie z postacią na wyprawę (autor, 22.12.2026: „do 3”); pierwszy idzie na miejscu z pet.foot albo pet.ride, a gdzie idą następni i co się dzieje w Drużynie, mówi src/client/pet-places.js. pet.walk.feet: ile pustych wierszy klatka ma pod łapami, gdy innych niż 14. kind outfit: skórka (763 A, 764–768): inny wygląd postaci klasy classId przy każdej jej ewolucji, na portrecie, w scenie Walki i w siodle, w odcieniu skóry postaci; look to przedrostek jej grafik (<look>-<płeć> w src/client/art/portraits, walkers i riders, z plikami odcieni). Kupiona działa dla obu płci. since: dzień, od którego przedmiot jest w sklepie (czasu polskiego); nie zmienia sprzedaży, a mówi tylko, że to nowość, której nie wolno liczyć jako rzeczy bez kupujących. Przez pierwsze dni (fridays.newDays) nie trafia do piątkowych obniżek. texts: słowa pod „Jak to działa?” w sklepie.",
+  "$comment": "Sklep Systemu (src/engine/cosmetics.js, src/server/cosmetics.js, src/client/screens/shop.js; DECISIONS.md, „Sklep Systemu: ramki, tła i tygrys szablozębny”). Autor: „tylko ramki i tła wchodzą póki co do gry, wszystkie”, imię w kolorze ramki i wierzchowiec-kosmetyk „Tygrys szablozębny” za 1000 Punktów Systemu. Przedmioty zmieniają tylko wygląd i należą do postaci, która je kupiła, tak jak jej Punkty Systemu. kind: frame (ramka portretu), background (tło portretu za postacią, w miejsce lasu) albo mountSkin (wygląd wierzchowca ze Stajni w scenie Walki), aura (światło wokół postaci na portrecie i w scenie Walki) albo trail (świecące ślady za postacią w scenie Walki); autor: „416 akcept”, „417 akcept”, „418 akcept”. price: cena w Punktach Systemu. event: przedmiot tylko z wydarzenia, bez ceny: winter to zimowy zestaw z 24. dnia kalendarza Szczodrych Godów (data/winter.json, 1044.2 B), andrzejki tło z wróżb w oba wieczory Andrzejek, a guild Ramka Sztandaru z Kramu Gildii za Znaki Gildii (data/guilds.json: stall, 1202 A); w sklepie widać go dopiero u postaci, która go ma, i nie da się go kupić; wyjątek to zimowy zestaw, który od 12 do 24 grudnia jest w sprzedaży (dni i ceny: calendar.sale w data/winter.json). season: przedmiot w sprzedaży tylko w swojej porze: winter to grudzień, jak zimowy Obóz (zimowe skórki i renifer, 1049 A); poza nią w sklepie widać go tylko u postaci, która go ma, a kupiony zostaje na zawsze. sale: przedmiot w sprzedaży tylko w swoje dni, od from (bez niego od razu) do końca dnia until, czasu polskiego, np. { \"from\": \"2027-02-10\", \"until\": \"2027-02-14\" }. Wszystko, co jest w sprzedaży tylko do jakiegoś dnia (sale, season i zimowy zestaw), samo staje w zakładce Limitowane na górze sklepu i samo z niej znika (src/engine/limited-goods.js; autor, 22.12.2026). discounts: obniżki z autorskiego „24 grudnia […] o 50%, a do tego od 24 grudnia do 31 grudnia reszta […] o 20%” (22.12.2026): percent, pierwszy i ostatni dzień (from, until, czasu polskiego, oba całe) i goods, czyli id przecenionych przedmiotów; gdy dwie obniżają jeden przedmiot, liczy się większa, a przeceniony stoi też w zakładce Przecenione (src/engine/discounts.js). art: obrazek bez .png, ramki i tła w src/client/art/cosmetics, wygląd wierzchowca w src/client/art/mounts, a jego kłus pod tym samym kluczem w walk.mounts (data/animations.json); bez nich gra pokazuje wierzchowca ze Stajni, a karta w sklepie jest bez obrazka. window: przezroczyste okno ramki w obrazku 120 × 160 jako [lewo, góra, prawo, dół] włącznie; tło i postać stoją w nim, pomniejszone. nameColor: kolor imienia postaci, gdy nosi ramkę i włączy „Kolor imienia jak ramka”. effect: animacja ramki: shine (pas światła po ramce i błyski w points), frost (to samo w mroźnym świetle), pulse (pulsująca poświata i jasna linia w dół ramki), fireflies (świetliki w points) albo lanterns (Wrota: znaki w points zapalają się po kolei, po dwa naraz, a w lights żyje światło latarni); points i lights w pikselach obrazka 120 × 160. aura: glow (kolor poświaty wokół sylwetki), spark (kolor drobinek) i sparks (drift: drobinki krążą wokół postaci, rise: iskry lecą w górę, fall: płatki śniegu prószą w dół). trail: color (kolor śladów). Aura i ślady nie mają obrazka (art): rysuje je gra. kind pet: chowaniec (lis, kruk i błędny ognik; autor: „413 akcept”, „414 akcept”, „415 A”, a animacje: „Zatwierdzam 540.1, 540.2 i 540.3”, „541.1, 541.2, 541.3 A wszystko”), który idzie z postacią w scenie Walki i jest przy niej na portrecie. Nie ma obrazka (art), tylko arkusze klatek w src/client/art/pets (pet.walk i pet.portrait: file, size: bok klatki w pikselach, frames: klatki w jednym rzędzie, przodem w prawo, fps: klatki na sekundę). pet.walk: arkusz w scenie Walki, w skali 1, jak chód postaci. pet.foot (postać idzie) i pet.ride (postać jedzie na wierzchowcu ze Stajni): miejsce klatki chowańca przy pudełku postaci w scenie Walki, czyli przy klatce jej chodu (128 × 128), przy figurze Systemu (96 × 96) albo przy pudełku jazdy, w którym są wierzchowiec i jeździec (szerokość kłusa wierzchowca, a wysokość od kopyt do głowy jeźdźca). edge: front (przód pudełka, po prawej) albo back (tył, po lewej); x: o ile pikseli w prawo od tego brzegu leży lewy brzeg klatki chowańca (ujemny: w lewo); bottom: o ile pikseli nad dołem pudełka leży dół klatki (ujemny: niżej) albo top: o ile pikseli pod górą pudełka leży góra klatki (ujemny: wyżej); behind: true, gdy chowaniec jest za postacią i wierzchowcem, a bez niego jest przed nimi. pet.portrait: arkusz na portrecie (klatki w pikselach portretu 96 × 128) i lewy górny róg klatki (x, y) w pikselach portretu, liczony od lewego górnego rogu portretu albo, z anchor: shoulder, od miejsca na barku za głową postaci, innego na każdym portrecie (perches w src/client/art.js; na portrecie barbarzyńcy z filmu, który autor zatwierdził, to 45, 30). Chowaniec trzyma więc swoje miejsce na portrecie każdej wielkości i w oknie ramki. Przy wyłączonych animacjach chowaniec stoi na pierwszej klatce. petsOnTrip: ilu chowańców naraz idzie z postacią na wyprawę (autor, 22.12.2026: „do 3”); pierwszy idzie na miejscu z pet.foot albo pet.ride, a gdzie idą następni i co się dzieje w Drużynie, mówi src/client/pet-places.js. pet.walk.feet: ile pustych wierszy klatka ma pod łapami, gdy innych niż 14. kind outfit: skórka (763 A, 764–768): inny wygląd postaci klasy classId przy każdej jej ewolucji, na portrecie, w scenie Walki i w siodle, w odcieniu skóry postaci; look to przedrostek jej grafik (<look>-<płeć> w src/client/art/portraits, walkers i riders, z plikami odcieni). Kupiona działa dla obu płci. since: dzień, od którego przedmiot jest w sklepie (czasu polskiego); nie zmienia sprzedaży, a mówi tylko, że to nowość, której nie wolno liczyć jako rzeczy bez kupujących. Przez pierwsze dni (fridays.newDays) nie trafia do piątkowych obniżek, tak jak przedmiot z własnym przełącznikiem (switch), który nie ma jeszcze swojego dnia. texts: słowa pod „Jak to działa?” w sklepie.",
   "fridays": {
     "percent": 20,
     "goods": 5,
@@ -497,7 +497,7 @@
       "description": "Rudy lis biegnie przy postaci w scenie Walki, a na portrecie siedzi u jej stóp.",
       "price": 600,
       "pet": {
-        "walk": { "file": "art/pets/fox-trot.png", "size": 64, "frames": 8, "fps": 8 },
+        "walk": { "file": "art/pets/fox-trot.png", "size": 64, "frames": 8, "fps": 8, "drawn": [8, 55] },
         "foot": { "edge": "front", "x": -36, "bottom": -10 },
         "ride": { "edge": "front", "x": -14, "bottom": -10 },
         "portrait": { "file": "art/pets/fox-portrait.png", "size": 32, "frames": 8, "fps": 8, "x": 66, "y": 98 }
@@ -510,7 +510,7 @@
       "description": "Czarny kruk leci przed postacią w scenie Walki, a na portrecie siada jej na ramieniu.",
       "price": 600,
       "pet": {
-        "walk": { "file": "art/pets/raven-fly.png", "size": 64, "frames": 8, "fps": 8 },
+        "walk": { "file": "art/pets/raven-fly.png", "size": 64, "frames": 8, "fps": 8, "drawn": [5, 60] },
         "foot": { "edge": "front", "x": -32, "top": -6 },
         "ride": { "edge": "front", "x": -28, "top": -4 },
         "portrait": { "file": "art/pets/raven-portrait.png", "size": 32, "frames": 8, "fps": 8, "anchor": "shoulder", "x": -15, "y": -26 }
@@ -523,7 +523,7 @@
       "description": "Oswojony błędny ognik lata po całej scenie Walki, a na portrecie świeci błękitnym światłem przy ramieniu postaci.",
       "price": 600,
       "pet": {
-        "walk": { "file": "art/pets/wisp.png", "size": 64, "frames": 8, "fps": 8, "fly": true },
+        "walk": { "file": "art/pets/wisp.png", "size": 64, "frames": 8, "fps": 8, "fly": true, "drawn": [8, 53] },
         "foot": { "edge": "back", "x": -26, "top": 2, "behind": true },
         "ride": { "edge": "back", "x": -40, "top": 6, "behind": true },
         "portrait": { "file": "art/pets/wisp-portrait.png", "size": 32, "frames": 8, "fps": 8, "anchor": "shoulder", "x": 25, "y": -24 }
@@ -536,7 +536,7 @@
       "description": "Puszysta popielica drepcze przy postaci w scenie Walki, a na portrecie siedzi u jej stóp z orzeszkiem w łapkach.",
       "price": 1000,
       "pet": {
-        "walk": { "file": "art/pets/dormouse-trot.png", "size": 64, "frames": 8, "fps": 8 },
+        "walk": { "file": "art/pets/dormouse-trot.png", "size": 64, "frames": 8, "fps": 8, "drawn": [2, 62] },
         "foot": { "edge": "front", "x": -36, "bottom": -10 },
         "ride": { "edge": "front", "x": -14, "bottom": -10 },
         "portrait": { "file": "art/pets/dormouse-portrait.png", "size": 32, "frames": 8, "fps": 8, "x": 66, "y": 99 }
@@ -549,7 +549,7 @@
       "description": "Okrągły mchowiec skacze wokół postaci w scenie Walki, a na portrecie siedzi u jej stóp.",
       "price": 1000,
       "pet": {
-        "walk": { "file": "art/pets/mossling-hop.png", "size": 64, "frames": 9, "fps": 10, "roam": true, "feet": 2 },
+        "walk": { "file": "art/pets/mossling-hop.png", "size": 64, "frames": 9, "fps": 10, "roam": true, "feet": 2, "drawn": [14, 48] },
         "foot": { "edge": "front", "x": -36, "bottom": -10 },
         "ride": { "edge": "front", "x": -14, "bottom": -10 },
         "portrait": { "file": "art/pets/mossling-portrait.png", "size": 32, "frames": 8, "fps": 8, "x": 65, "y": 99 }
@@ -562,7 +562,7 @@
       "description": "Ognisty ognik lata po całej scenie Walki, a na portrecie płonie przy ramieniu postaci. Pasuje do Aury Żaru.",
       "price": 800,
       "pet": {
-        "walk": { "file": "art/pets/ember-wisp.png", "size": 64, "frames": 8, "fps": 8, "fly": true },
+        "walk": { "file": "art/pets/ember-wisp.png", "size": 64, "frames": 8, "fps": 8, "fly": true, "drawn": [9, 52] },
         "foot": { "edge": "back", "x": -26, "top": 2, "behind": true },
         "ride": { "edge": "back", "x": -40, "top": 6, "behind": true },
         "portrait": { "file": "art/pets/ember-wisp-portrait.png", "size": 32, "frames": 8, "fps": 8, "anchor": "shoulder", "x": 25, "y": -24 }
@@ -575,7 +575,7 @@
       "description": "Czarny kot w białych skarpetkach biegnie przy postaci w scenie Walki, a na portrecie siedzi u jej stóp.",
       "price": 1000,
       "pet": {
-        "walk": { "file": "art/pets/cat-trot.png", "size": 64, "frames": 8, "fps": 8 },
+        "walk": { "file": "art/pets/cat-trot.png", "size": 64, "frames": 8, "fps": 8, "drawn": [5, 49] },
         "foot": { "edge": "front", "x": -36, "bottom": -10 },
         "ride": { "edge": "front", "x": -14, "bottom": -10 },
         "portrait": { "file": "art/pets/cat-portrait.png", "size": 32, "frames": 8, "fps": 8, "x": 66, "y": 98 }
@@ -588,7 +588,7 @@
       "description": "Wierny brązowy pies w czerwonej obroży biegnie przy postaci w scenie Walki, a na portrecie siedzi u jej stóp.",
       "price": 1000,
       "pet": {
-        "walk": { "file": "art/pets/dog-trot.png", "size": 64, "frames": 8, "fps": 8 },
+        "walk": { "file": "art/pets/dog-trot.png", "size": 64, "frames": 8, "fps": 8, "drawn": [5, 57] },
         "foot": { "edge": "front", "x": -36, "bottom": -10 },
         "ride": { "edge": "front", "x": -14, "bottom": -10 },
         "portrait": { "file": "art/pets/dog-portrait.png", "size": 32, "frames": 8, "fps": 8, "x": 66, "y": 98 }
@@ -606,7 +606,8 @@
           "file": "art/pets/domowik-walk.png",
           "size": 64,
           "frames": 8,
-          "fps": 8
+          "fps": 8,
+          "drawn": [15, 50]
         },
         "foot": {
           "edge": "front",
@@ -642,7 +643,8 @@
           "frames": 8,
           "fps": 8,
           "feet": 11,
-          "tall": 43
+          "tall": 43,
+          "drawn": [13, 49]
         },
         "foot": { "edge": "front", "x": -32, "top": -6 },
         "ride": { "edge": "front", "x": -28, "top": -4 },
@@ -669,7 +671,8 @@
           "file": "art/pets/strzyga-crouch.png",
           "size": 64,
           "frames": 8,
-          "fps": 8
+          "fps": 8,
+          "drawn": [12, 53]
         },
         "foot": {
           "edge": "front",
@@ -699,7 +702,7 @@
       "description": "Kamienny posążek o czterech twarzach, które patrzą na cztery strony świata. W drodze drepcze przed postacią, a na portrecie stoi u jej stóp. Tylko z dziesiątej wielkiej skrzyni z mapy za Bramą.",
       "event": "guildMap",
       "pet": {
-        "walk": { "file": "art/pets/stone-warden-walk.png", "size": 64, "frames": 8, "fps": 8 },
+        "walk": { "file": "art/pets/stone-warden-walk.png", "size": 64, "frames": 8, "fps": 8, "drawn": [20, 45] },
         "foot": { "edge": "front", "x": -36, "bottom": -10 },
         "ride": { "edge": "front", "x": -14, "bottom": -10 },
         "portrait": { "file": "art/pets/stone-warden-portrait.png", "size": 32, "frames": 8, "fps": 8, "x": 65, "y": 96 }
@@ -713,7 +716,7 @@
       "description": "Skrzydlate szczenię strażnika świętego drzewa. W drodze biegnie przed postacią i przyświeca jej latarenką, a na portrecie siedzi u jej stóp. Tylko z dwudziestej piątej wielkiej skrzyni z mapy za Bramą.",
       "event": "guildMap",
       "pet": {
-        "walk": { "file": "art/pets/simargl-pup-walk.png", "size": 64, "frames": 8, "fps": 8 },
+        "walk": { "file": "art/pets/simargl-pup-walk.png", "size": 64, "frames": 8, "fps": 8, "drawn": [8, 56] },
         "foot": { "edge": "front", "x": -36, "bottom": -10 },
         "ride": { "edge": "front", "x": -14, "bottom": -10 },
         "portrait": { "file": "art/pets/simargl-pup-portrait.png", "size": 32, "frames": 8, "fps": 8, "x": 65, "y": 97 }
@@ -726,7 +729,7 @@
       "description": "Bałwanek w czapce skacze wokół postaci w scenie Walki, a na portrecie stoi u jej stóp. Tylko z prezentu od Mikołaja w Wigilię.",
       "event": "wigilia",
       "pet": {
-        "walk": { "file": "art/pets/snowman-hop.png", "size": 64, "frames": 9, "fps": 10, "roam": true, "feet": 2 },
+        "walk": { "file": "art/pets/snowman-hop.png", "size": 64, "frames": 9, "fps": 10, "roam": true, "feet": 2, "drawn": [15, 49] },
         "foot": { "edge": "front", "x": -36, "bottom": -10 },
         "ride": { "edge": "front", "x": -14, "bottom": -10 },
         "portrait": { "file": "art/pets/snowman-portrait.png", "size": 32, "frames": 8, "fps": 8, "x": 65, "y": 99 }
@@ -871,6 +874,28 @@
       "since": "2026-12-23",
       "classId": "shadow",
       "look": "skin-gods-shadow"
+    },
+    {
+      "id": "mountain-spirit",
+      "switch": "epicSkins",
+      "kind": "outfit",
+      "name": "Duch Gór",
+      "description": "Granitowa zbroja z ośnieżonymi szczytami na ramionach i płaszcz, który jest wodospadem: woda naprawdę po nim płynie. Wojownik nosi ją na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "price": 1500,
+      "classId": "warrior",
+      "look": "skin-mountain-spirit",
+      "living": "mountain"
+    },
+    {
+      "id": "wrath-of-heavens",
+      "switch": "epicSkins",
+      "kind": "outfit",
+      "name": "Gniew Niebios",
+      "description": "Korona z piorunów i płaszcz z burzowej chmury, przez który przebiegają błyskawice. Mag nosi je na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "price": 1500,
+      "classId": "mage",
+      "look": "skin-wrath-of-heavens",
+      "living": "storm"
     },
     {
       "id": "winter-warrior",

@@ -1,0 +1,74 @@
+[
+ {
+  "plik": "smoczy-C",
+  "klasa": "Łucznik",
+  "plec": "mężczyzna",
+  "nazwa": "Łowca Smoków",
+  "nazwaEn": "Dragon Slayer",
+  "opis": "Nowa twarz: krótkie włosy zaczesane do tyłu, gładko ogolony, bursztynowe oczy.",
+  "opisEn": "A new face: short hair combed back, clean-shaven, amber eyes."
+ },
+ {
+  "plik": "smoczy-D",
+  "klasa": "Łucznik",
+  "plec": "mężczyzna",
+  "nazwa": "Łowca Smoków",
+  "nazwaEn": "Dragon Slayer",
+  "opis": "Druga twarz: długie, czarne włosy, lekki zarost, bursztynowe oczy.",
+  "opisEn": "A second face: long black hair, light stubble, amber eyes."
+ },
+ {
+  "plik": "cma-kobieta-C",
+  "klasa": "Cień",
+  "plec": "kobieta",
+  "nazwa": "Zmierzchnica",
+  "nazwaEn": "Death's-head Hawkmoth",
+  "opis": "Odsłonięta twarz, fiołkowe oczy i długie, czarne włosy. Zamiast maski ma złoty diadem z czułkami ćmy.",
+  "opisEn": "An open face, violet eyes and long black hair. Instead of the mask she wears a golden diadem with a moth's antennae."
+ },
+ {
+  "plik": "cma-kobieta-D",
+  "klasa": "Cień",
+  "plec": "kobieta",
+  "nazwa": "Zmierzchnica",
+  "nazwaEn": "Death's-head Hawkmoth",
+  "opis": "Inna twarz: jasne włosy splecione w koronę, brązowe oczy i czerwone usta. Diadem z czułkami ten sam.",
+  "opisEn": "A different face: fair hair braided into a crown, brown eyes and red lips. The same diadem with antennae."
+ },
+ {
+  "plik": "lowczyni-C",
+  "klasa": "Łucznik",
+  "plec": "kobieta",
+  "nazwa": "Łowczyni Smoków",
+  "nazwaEn": "Dragon Slayer",
+  "opis": "Nowa twarz, zielone oczy i rozwiane włosy, które żarzą się na końcach jak węgiel.",
+  "opisEn": "A new face, green eyes and hair in the wind whose ends glow like coals."
+ },
+ {
+  "plik": "lowczyni-D",
+  "klasa": "Łucznik",
+  "plec": "kobieta",
+  "nazwa": "Łowczyni Smoków",
+  "nazwaEn": "Dragon Slayer",
+  "opis": "Druga twarz: bursztynowe oczy i warkocz, w którym tli się żar. W dłoni płonący łuk ze smoczego rogu.",
+  "opisEn": "A second face: amber eyes and a braid with smouldering embers. In her hand the burning bow of dragon horn."
+ },
+ {
+  "plik": "witraz-B",
+  "klasa": "Kleryk",
+  "plec": "mężczyzna",
+  "nazwa": "Żywy Witraż",
+  "nazwaEn": "Living Stained Glass",
+  "opis": "Kościelne okno, które ożyło. Szklana zbroja świeci od środka, za plecami wznosi się wielki witraż, a pod nogi pada czerwone, złote i niebieskie światło.",
+  "opisEn": "A church window come alive. His glass armour glows from within, a great stained glass window rises behind him, and red, gold and blue light falls at his feet."
+ },
+ {
+  "plik": "witraz-C",
+  "klasa": "Kleryk",
+  "plec": "mężczyzna",
+  "nazwa": "Żywy Witraż",
+  "nazwaEn": "Living Stained Glass",
+  "opis": "Rozpościera płaszcz ze szkła: z jednej strony dzień i słońce nad czerwonymi wzgórzami, z drugiej noc i księżyc nad rzeką. Zbroja też jest w połowie złota, w połowie srebrna.",
+  "opisEn": "He spreads a cloak of glass: day and the sun over red hills on one side, night and the moon over a river on the other. His armour, too, is half gold, half silver."
+ }
+]

@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { farView, inThrees } from '../src/client/far-view.js';
+import { farView, inSixes } from '../src/client/far-view.js';
 
 // The scene as scenes.js draws it: 192 px high, the path 48 of them, the
 // land's picture of 96 rows at twice their size.
@@ -53,17 +53,20 @@ test('wherever it is seen from afar, everything has whole pixels, is smaller tha
   assert.ok(far > 100, `${far} of the screens`);
 });
 
-test("a mount's canvas has room to whole threes, so that Safari paints it on whole pixels", () => {
-  assert.deepEqual([1, 3, 118, 155, 156].map(inThrees), [3, 3, 120, 156, 156]);
-  for (const size of [118, 155, 163, 173]) assert.equal((inThrees(size) * 2) % 3, 0);
+test("a mount's canvas has room to whole sixes, so that Safari paints it on whole pixels at two thirds, at a half and at a third", () => {
+  assert.deepEqual([1, 6, 118, 155, 156].map(inSixes), [6, 6, 120, 156, 156]);
+  for (const size of [118, 155, 163, 173]) assert.deepEqual([(inSixes(size) * 2) % 3, inSixes(size) % 2, inSixes(size) % 3], [0, 0, 0]);
 });
 
-// Only the exploration under way is seen from afar: the pets' choice in the
-// Sklep Systemu (pet-picker.js) has the same scene as it always was.
-test('the screens of an exploration under way ask for the farther scene, and no other', () => {
+// The exploration under way is seen from afar, and a guild's five beyond the
+// Brama Wypraw from as far as it needs (clear-line.test.js): the pets' choice in
+// the Sklep Systemu (pet-picker.js) has the same scene as it always was.
+test('the screens of an exploration under way ask for the farther scene, a five for one where all are clear of each other, and no other', () => {
   const source = (file) => readFileSync(new URL(`../src/client/${file}`, import.meta.url), 'utf8');
   const calls = (file) => source(file).match(/walkScene\((?:[^()]|\([^()]*\))*\)/g) ?? [];
   assert.deepEqual(calls('screens/combat.js'), Array(2).fill('walkScene(activity, state.character, { far: true })'));
+  assert.equal(calls('guild-map.js').length, 1);
+  assert.match(calls('guild-map.js')[0], /state\.character, \{ clear: true, width: body\.clientWidth - 2 \}\)$/);
   assert.equal(calls('pet-picker.js').length, 1);
-  assert.doesNotMatch(calls('pet-picker.js')[0], /far/);
+  assert.doesNotMatch(calls('pet-picker.js')[0], /far|clear/);
 });

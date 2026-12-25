@@ -313,6 +313,14 @@
       "name": "Marzanna's Cloak",
       "description": "A hood and cloak of frosted straw, a mask of birch bark and two iron sickles. The Shadow wears it on the portrait, on the march and in the saddle, at every evolution."
     },
+    "mountain-spirit": {
+      "name": "Mountain Spirit",
+      "description": "Granite armour with snowy peaks on the shoulders and a cloak that is a waterfall: the water really runs down it. The Warrior wears it on the portrait, on the march and in the saddle, at every evolution."
+    },
+    "wrath-of-heavens": {
+      "name": "Wrath of the Heavens",
+      "description": "A crown of lightning and a cloak of storm cloud with lightning running through it. The Mage wears them on the portrait, on the march and in the saddle, at every evolution."
+    },
     "winter-warrior": {
       "name": "Generous Feast Armour",
       "description": "Silver armour with white fur, a red cape and a helmet with a sprig of holly. The Warrior wears it on the portrait, on the march and in the saddle, in every evolution. On sale only in December."

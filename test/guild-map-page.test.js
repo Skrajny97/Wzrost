@@ -1,12 +1,13 @@
 // The Mapa za Bramą on its page (guild-map.js, guild-map-plan.js in
 // src/client): where the places stand, what waits comes first by itself,
-// the seat taken with a vote, Sunday's two seats said plainly, the trip
-// that brought nothing told once, and a guild's chest left to one without a
-// guild. On just enough of a page (helpers/narrator-page.js).
+// the seat taken with a vote, everybody who went in the own five on its way,
+// Sunday's two seats said plainly, the trip that brought nothing told once, and
+// a guild's chest left to one without a guild. On just enough of a page
+// (helpers/narrator-page.js).
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { after, before, beforeEach, test } from 'node:test';
+import { after, afterEach, before, beforeEach, describe, test } from 'node:test';
 import { mapPlan, roadPath } from '../src/client/guild-map-plan.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 
@@ -201,6 +202,85 @@ test('a seat is taken with the vote chosen on the sheet', async () => {
   assert.equal(title(), 'Miejsce 1');
   assert.deepEqual(buttons(), [texts.mine]);
   map.unmount();
+});
+
+// As on an exploration (scenes.js walkScene; the author, 25.12.2026).
+describe('the own five on its way', () => {
+  const animations = JSON.parse(readFileSync(new URL('../data/animations.json', import.meta.url), 'utf8'));
+  const look = { level: 40, classId: 'warrior', appearance: 'male', skin: null, evolution: null, outfit: null, form: null, mount: 'steed', mountSkin: null, aura: null, trail: null, pets: [] };
+  const mate = (name, over) => ({ role: 'companion', name, classId: 'mage', appearance: 'female', form: null, ...over });
+  const crew = [
+    { ...look, role: 'seat', name: 'Bogna' },
+    { role: 'seat', name: 'Ada', level: 41, own: true, classId: 'cleric', appearance: 'female' },
+    { ...look, role: 'echo', name: 'Cis', level: 39, mount: null },
+    mate('Dobrawa', { rides: true }),
+    mate('Mirek', { classId: 'archer', appearance: 'male', rides: false }),
+  ];
+  const mine = (over = {}) => five({ own: true, state: 'road', canVote: true, backAt: Date.now() + 3600000, people: [person('Bogna'), person('Ada', { own: true, vote: 'chest' })], way: { areaId: 'boar-thicket', crew }, ...over });
+  let was;
+  beforeEach(() => {
+    was = { content: state.content, character: state.character };
+    state.content = { ...was.content, animations: { ...animations, moments: { firstSeconds: [0, 0], seconds: [0, 0] } } };
+    state.character = { ...was.character, classId: 'cleric', appearance: 'female', skin: null, evolution: null, mount: { id: 'horse' }, cosmetics: {} };
+  });
+  afterEach(() => Object.assign(state, was));
+  const free = (root) => named(root, 'gmap-face--free').length + named(root, 'gmap-chair--free').length;
+
+  test('everybody in it goes side by side under the map, and nowhere else', async () => {
+    const theirs = five({ id: 10, place: 2, state: 'road', backAt: Date.now() + 3600000 });
+    const { container, map, lines } = await mounted(view({ fives: [mine(), theirs] }));
+    const scenes = () => named(container, 'scene-walk').length;
+    // The character ahead, then the others in the order they went.
+    assert.deepEqual([scenes(), named(container, 'scene-member').map((holder) => holder.querySelector('.scene-ride') !== null)], [1, [true, true, false, true, false]]);
+    // It stands between the map and the words of the five.
+    const [card] = named(container, 'gmap-card');
+    assert.deepEqual(card.children.map((node) => node.className), ['gmap-land', 'gmap-way', 'gmap-info']);
+    assert.match(lines()[0], /w drodze/);
+    assert.ok(card.classList.contains('gmap-card--away'));
+    // Another place picked: no scene, but the map stays as high.
+    named(card, 'gmap-place')[1].click();
+    assert.equal(scenes(), 0);
+    assert.ok(named(container, 'gmap-card')[0].classList.contains('gmap-card--away'));
+    map.unmount();
+  });
+
+  test('the faces and its window show everybody who went, and no free seat', async () => {
+    const { container, map } = await mounted(view({ fives: [mine()] }));
+    const [head] = named(container, 'gmap-head');
+    assert.deepEqual(named(head, 'gmap-face').map((node) => node.classList.contains('gmap-face--own')), [false, true, false, false, false]);
+    // Of a companion's bust a small circle would hold only the nose.
+    const mates = (root) => named(root, 'gmap-face').slice(3, 5).map((node) => named(node, 'sprite--face')[0].getAttribute('src'));
+    assert.deepEqual(mates(head), ['/art/companion-portraits/mage-female.png', '/art/companion-portraits/archer-male.png']);
+    named(container, 'button--system')[0].click();
+    assert.deepEqual(mates(sheet), ['/art/companions/mage-female.png', '/art/companions/archer-male.png']);
+    assert.deepEqual(words(sheet, 'gmap-chair-name'), ['Bogna', 'Ada', 'Cis', 'Dobrawa', 'Mirek']);
+    assert.deepEqual(words(sheet, 'gmap-chair-level'), ['40', '41', `39 · ${texts.echo}`, texts.companion, texts.companion]);
+    assert.deepEqual([free(container), free(sheet)], [0, 0]);
+    // Only those who sat down have a vote.
+    assert.deepEqual(named(sheet, 'gmap-deed').map((deed) => named(deed, 'gmap-face').length), [1, 1]);
+    map.unmount();
+  });
+
+  test('of three who went there are three, with no seat to take', async () => {
+    const { container, map } = await mounted(view({ fives: [mine({ way: { areaId: 'boar-thicket', crew: crew.slice(0, 3) } })] }));
+    named(container, 'button--system')[0].click();
+    assert.deepEqual([named(container, 'scene-member').length, named(named(container, 'gmap-head')[0], 'gmap-face').length, words(sheet, 'gmap-chair-name').length, free(sheet)], [3, 3, 3, 0]);
+    map.unmount();
+  });
+
+  // So also on its way when a server of before, which does not say who went,
+  // still answers a new page.
+  test('while it waits the free seats are free, and there is no scene', async () => {
+    for (const over of [{ state: 'waiting', backAt: null }, {}]) {
+      const { container, map } = await mounted(view({ fives: [mine({ way: undefined, ...over })] }));
+      assert.equal(named(container, 'scene-walk').length, 0);
+      assert.equal(named(container, 'gmap-card')[0].classList.contains('gmap-card--away'), false);
+      assert.equal(free(container), 3);
+      named(container, 'button--system')[0].click();
+      assert.deepEqual(words(sheet, 'gmap-chair-name'), ['Bogna', 'Ada', texts.free, texts.free, texts.free]);
+      map.unmount();
+    }
+  });
 });
 
 test('on Sunday the two seats are said plainly, whatever of them is left', async () => {

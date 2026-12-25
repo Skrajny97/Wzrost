@@ -29,8 +29,14 @@
 // A pet that hops about the figure (walk.roam) does so only while no other
 // is on the ground; beside others it hops in its place.
 
+//
+// In a guild's five, where nobody may be over anybody (walk-line.js clearLine),
+// a pet has a place of its own right behind its owner, as wide as it is drawn
+// (walk.drawn) and as it moves there; one that flies or goes by the head is in
+// the air over it.
+
 /** @typedef {{ edge: 'front' | 'back', x: number, top?: number, bottom?: number, behind?: boolean }} Place */
-/** @typedef {{ walk: { size: number, feet?: number, tall?: number, fly?: boolean, roam?: boolean }, foot: Place, ride: Place }} Pet */
+/** @typedef {{ walk: { size: number, feet?: number, tall?: number, fly?: boolean, roam?: boolean, drawn?: [number, number] }, foot: Place, ride: Place }} Pet */
 /** @typedef {{ width: number, height: number, riding: boolean }} Figure The box of the character, or of its mount with it. */
 /** @typedef {{ pet: Pet, member: number }} Walker A pet and whose it is, the character's own first (0). */
 /** @typedef {{ x: number, rise: number, from: 'figure' | 'ground', z: number, motion: 'walk' | 'pace' | 'hop' | 'roam' | 'fly', heights?: [number, number], lag: number }} Spot `heights`: the lowest and the highest bottom of the frame in its flight, over the scene's. */
@@ -203,4 +209,27 @@ export function petSpots(pets, { width, figure, line = null, sky = 0 }) {
     if (index === 1) return { x: -figure.width / 2 - size + REAR_REACH[way], rise: REAR[way] - feet(pet), from: 'ground', z: 4, motion: beside, lag };
     return { x: NEAR_X[way] - size / 2, rise: NEAR - feet(pet), from: 'ground', z: 5, motion: beside, lag };
   });
+}
+
+// How far to each side a pet keeps its pace or hops beside others (styles.css,
+// scene-pet-pace, scene-pet-hop), and how high over the scene's bottom one in
+// the air is behind its owner: at the shoulders.
+const SWAY = { pace: 4, hop: 19, walk: 0 };
+const AT_SHOULDERS = { foot: 72, ride: 88 };
+
+/**
+ * The place a pet takes behind its owner where nobody is over anybody: how
+ * wide, how far its frame's left edge is from that place's (`inset`), and how
+ * it stands there.
+ * @param {Pet} pet
+ * @param {{ riding: boolean, scale: number }} owner `scale`: of one on foot beside riders
+ * @returns {{ width: number, inset: number } & Omit<Spot, 'x'>}
+ */
+export function besideSpot(pet, { riding, scale }) {
+  const { size, fly, roam, drawn: [from, to] = [0, size] } = pet.walk;
+  const inAir = fly || placeOf(pet, riding).top !== undefined;
+  const motion = inAir ? 'walk' : roam ? 'hop' : 'pace';
+  const sway = SWAY[motion];
+  const paws = inAir ? Math.round(riding ? AT_SHOULDERS.ride : AT_SHOULDERS.foot * scale) : REAR.ride;
+  return { width: to - from + 2 * sway, inset: sway - from, rise: paws - feet(pet), from: 'ground', z: 3, motion, lag: 0 };
 }

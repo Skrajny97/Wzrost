@@ -143,7 +143,7 @@
     "brotherhoodsPanel": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["title", "points", "toNext", "top", "now", "next", "none", "how", "perks", "reward", "claim", "claimed", "waiting", "systemPoints", "gold"],
+      "required": ["title", "points", "toNext", "top", "now", "next", "none", "how", "perks", "reward", "rewards", "claim", "claimed", "waiting", "systemPoints", "gold"],
       "properties": {
         "$comment": { "type": "string" },
         "title": { "type": "string", "minLength": 1 },
@@ -155,6 +155,7 @@
         "none": { "type": "string", "minLength": 1 },
         "how": { "type": "string", "minLength": 1 },
         "reward": { "type": "string", "minLength": 1 },
+        "rewards": { "type": "string", "minLength": 1 },
         "claim": { "type": "string", "minLength": 1 },
         "claimed": { "type": "string", "minLength": 1 },
         "waiting": { "type": "string", "minLength": 1 },

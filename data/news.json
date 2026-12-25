@@ -3568,6 +3568,11 @@
         "name": "Herby Gildii",
         "art": "art/squares/community-guilds"
       }
+    },
+    {
+      "id": "0.8.77",
+      "title": "Wersja 0.8.77",
+      "body": "- Brama Wypraw: gdy Twoja drużyna jest w drodze, pod mapą idzie cała piątka obok siebie, w swoich strojach i na swoich wierzchowcach.\n- Brama Wypraw: okno „Twoja drużyna” pokazuje teraz wszystkich, którzy poszli, także echa i towarzyszy na wolnych miejscach."
     }
   ]
 }

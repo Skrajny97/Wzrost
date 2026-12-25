@@ -95,6 +95,11 @@ describe('the pick of a Friday', () => {
     assert.equal(since('2026-11-25'), true);
     assert.equal(since('2026-11-26'), false);
     assert.equal(since('2026-12-24'), false);
+    // One behind a switch, tried out before its day is named, waits as well.
+    const switched = (more) => fridayGoods(KEY, least, [], withItems({ stag: { switch: 'epicSkins', ...more } })).includes('stag');
+    assert.equal(switched({}), false);
+    assert.equal(switched({ since: '2026-11-26' }), false);
+    assert.equal(switched({ since: '2026-11-25' }), true);
     const after = (day) => fridayGoods(KEY, least, [friday(day, ['stag'])], content).includes('stag');
     assert.equal(after('2026-12-18'), false);
     assert.equal(after('2026-11-06'), false);
