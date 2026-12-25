@@ -5450,6 +5450,8 @@
   "Nie masz teraz nic na podarunek. Zioła, plony, ryby i potrawy zdobędziesz w Profesjach.": "You have nothing for a gift now. You get herbs, crops, fish and dishes in the Professions.",
   "Na stół pójdzie {count} jedzenia, a w domu jest {have}.": "The table takes {count} food, and the house has {have}.",
   "{name}: wszyscy świętują pod dębem. Do pracy wrócą rano.": "{name}: everybody is feasting under the oak. They will be back at work in the morning.",
+  "Wóz jest pełny, a towar na nim wart {gold} złota. Izby, które na niego pracują, możesz zająć czym innym.": "The wagon is full, and the goods on it are worth {gold} gold. The rooms that work for it can do something else now.",
+  "Towar na wozie jest teraz wart {gold} złota, ale żadna izba nic już nie dokłada.": "The goods on the wagon are worth {gold} gold now, but no room adds anything any more.",
   "Zapasy domu": "The house's stores",
   "Wóz. Do zebrania: {goods}": "The wagon. To gather: {goods}",
   "Wóz": "The wagon",

@@ -18667,6 +18667,10 @@ button.farm-plot {
   color: var(--bough);
 }
 
+:lang(en) .huts-bough strong {
+  font-size: 13px;
+}
+
 /* How far a bough is on its way to its next acorn. */
 .huts-bough-bar {
   position: relative;

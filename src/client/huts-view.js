@@ -453,14 +453,14 @@ export function mountHuts(container, { title, back }) {
       const answer = await call('POST', what.startsWith('/') ? what : `/api/brotherhoods/place/${what}`, body);
       if (gone) return null;
       if (answer.character) state.character = answer.character;
-      const acorns = answer.place.oak.left - place.oak.left;
+      // Whatever it was, an acorn it has brought is said at once: in the window
+      // that opens now (ripeCard), or in the game's message where none does.
+      const acorns = what.includes('skip') ? 0 : answer.place.oak.left - place.oak.left;
+      if (acorns > 0) ripe += acorns;
       ({ place } = answer);
       await lay();
       then?.();
-      // Whatever it was, an acorn it has brought is said at once: in the window
-      // that opens now (ripeCard), or in the game's message where none does.
-      if (acorns > 0 && !what.includes('skip')) {
-        ripe += acorns;
+      if (ripe > 0) {
         setTimeout(() => {
           if (ripe === 0 || document.querySelector('.tale-show')) return;
           toast(ripeSays(ripe));

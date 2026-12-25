@@ -22,33 +22,36 @@ const kindText = (kind) => ({ dish: t('potrawy'), material: t('materiały ze stw
 export function wagonSheets({ now, change, personNow, facesRow, goodArt }) {
   // Whom a room worked for before it was put to the wagon in this window.
   const before = new Map();
+  // The rooms as the window opened with them: none goes from under the finger
+  // when it is switched.
+  let order = [];
+  const again = () => wagonSheet({ anew: false });
   const line = (text, more = '') => h('p', { class: `muted${more}`, text });
   const brought = (goods) => listed(goods.map((good) => amountOf(good, good.count, state.content.resources)));
 
+  // What is on it, now and by Monday, in a sentence or two.
+  function loadSays({ gold, goldMonday, load, full, away }) {
+    const [now, monday] = [formatNumber(gold), formatNumber(goldMonday)];
+    if (away) return gold > 0 ? t('Na następny wyjazd czeka już towar wart {gold} złota.', { gold: now }) : t('Izby odkładają już towar na następny wyjazd.');
+    if (goldMonday <= 0) return t('Na razie jest pusty i żadna izba na niego nie pracuje. Włącz niżej choć jedną.');
+    if (gold <= 0) return t('Jest jeszcze pusty. Do poniedziałku uzbiera się na nim towar wart około {gold} złota.', { gold: monday });
+    if (load > 0.999) return t('Wóz jest pełny, a towar na nim wart {gold} złota. Izby, które na niego pracują, możesz zająć czym innym.', { gold: now });
+    if (full) return t('Towar na wozie jest teraz wart {gold} złota. Do poniedziałku wóz będzie pełny, a towar wart około {monday}.', { gold: now, monday });
+    if (goldMonday - gold < 1) return t('Towar na wozie jest teraz wart {gold} złota, ale żadna izba nic już nie dokłada.', { gold: now });
+    return t('Towar na wozie jest teraz wart {gold} złota. Do poniedziałku będzie wart około {monday}.', { gold: now, monday });
+  }
+
   // Where it is and what is on it, first of all.
   function loadCard({ wagon, now: moment }) {
-    const { gold, goldMonday, load, monday, full, away, by, comes, leaves } = wagon;
+    const { goldMonday, load, monday, away, by, comes, leaves } = wagon;
     const bar = h('div', { class: 'huts-load', 'aria-hidden': 'true' }, h('span', { class: 'huts-load-monday' }), h('span', { class: 'huts-load-now' }));
     bar.style.setProperty('--now', `${load * 100}%`);
     bar.style.setProperty('--monday', `${monday * 100}%`);
-    const [now, then] = [formatNumber(gold), formatNumber(goldMonday)];
-    const says = away
-      ? gold > 0
-        ? t('Na następny wyjazd czeka już towar wart {gold} złota.', { gold: now })
-        : t('Izby odkładają już towar na następny wyjazd.')
-      : goldMonday <= 0
-        ? t('Na razie jest pusty i żadna izba na niego nie pracuje. Włącz niżej choć jedną.')
-        : gold <= 0
-          ? t('Jest jeszcze pusty. Do poniedziałku uzbiera się na nim towar wart około {gold} złota.', { gold: then })
-          : full
-            ? t('Towar na wozie jest teraz wart {gold} złota. Do poniedziałku wóz będzie pełny, a towar wart około {monday}.', { gold: now, monday: then })
-            : t('Towar na wozie jest teraz wart {gold} złota. Do poniedziałku będzie wart około {monday}.', { gold: now, monday: then });
-    const driver = by && personNow(by);
     return h(
       'section',
       { class: 'huts-build huts-wagon-load' },
-      away && h('p', { class: 'huts-asks', text: t('Wóz jest na targu, a prowadzi go {name}. Wróci {when} i przywiezie {goods}.', { name: driver?.name ?? '', when: whenIs(away, moment), goods: comes?.length ? brought(comes) : t('złoto') }) }),
-      h('p', { class: !away && goldMonday <= 0 ? 'huts-asks' : '', text: says }),
+      away && h('p', { class: 'huts-asks', text: t('Wóz jest na targu, a prowadzi go {name}. Wróci {when} i przywiezie {goods}.', { name: personNow(by)?.name ?? '', when: whenIs(away, moment), goods: comes?.length ? brought(comes) : t('złoto') }) }),
+      h('p', { class: !away && goldMonday <= 0 ? 'huts-asks' : '', text: loadSays(wagon) }),
       goldMonday > 0 && bar,
       !away && line(t('Odjeżdża {when}, w poniedziałek rano.', { when: whenIs(leaves, moment) })),
     );
@@ -73,7 +76,7 @@ export function wagonSheets({ now, change, personNow, facesRow, goodArt }) {
     };
     const turn = () => {
       if (!on) before.set(room.id, { aim: room.aim, make: room.aim === 'you' ? room.makes?.key : null });
-      return change('aim', { room: room.id, ...(on ? back() : { aim: 'wagon' }) }, wagonSheet);
+      return change('aim', { room: room.id, ...(on ? back() : { aim: 'wagon' }) }, again);
     };
     return h(
       'button',
@@ -94,7 +97,7 @@ export function wagonSheets({ now, change, personNow, facesRow, goodArt }) {
     const on = wagon.back === back;
     return h(
       'button',
-      { type: 'button', class: `huts-switch huts-choice${on ? ' is-on' : ''}`, 'aria-pressed': String(on), onClick: () => !on && change('wagon', { back }, wagonSheet) },
+      { type: 'button', class: `huts-switch huts-choice${on ? ' is-on' : ''}`, 'aria-pressed': String(on), onClick: () => !on && change('wagon', { back }, again) },
       h('span', { class: 'huts-switch-art', 'aria-hidden': 'true' }, arts[back]()),
       h('span', { class: 'huts-switch-text' }, h('strong', { text: names[back] }), h('span', { class: lacks ? 'is-short' : '', text })),
     );
@@ -108,15 +111,17 @@ export function wagonSheets({ now, change, personNow, facesRow, goodArt }) {
     const one = personNow(wagon.driver);
     const room = missed[wagon.driver]?.room;
     return [
-      facesRow([...wagon.drivers].sort((a, b) => wagon.quick.includes(b) - wagon.quick.includes(a)), () => [wagon.driver], (id) => id !== wagon.driver && change('wagon', { driver: id }, wagonSheet), wagon.quick),
+      facesRow([...wagon.drivers].sort((a, b) => wagon.quick.includes(b) - wagon.quick.includes(a)), () => [wagon.driver], (id) => id !== wagon.driver && change('wagon', { driver: id }, again), wagon.quick),
       h('p', { text: [quick ? t('{name} zna drogę na targ i wróci już po jednym dniu.', { name: one.name }) : t('{name} wróci po dwóch dniach.', { name: one.name }), room && t('{room} będzie przez ten czas pracować bez {of}.', { room, of: one.of })].filter(Boolean).join(' ') }),
     ];
   }
 
-  function wagonSheet() {
+  function wagonSheet({ anew = true } = {}) {
     const place = now();
     const { wagon } = place;
-    const rooms = roomsOf(place).filter((room) => room.aim).sort((a, b) => (b.aim === 'wagon') - (a.aim === 'wagon') || b.aDay.wagon - a.aDay.wagon);
+    const rooms = roomsOf(place).filter((room) => room.aim);
+    if (anew) order = [...rooms].sort((a, b) => (b.aim === 'wagon') - (a.aim === 'wagon') || b.aDay.wagon - a.aDay.wagon).map((room) => room.id);
+    rooms.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
     const makers = (kind) => rooms.filter((room) => room.gives === kind).map((room) => room.name);
     const dear = wagon.dear.filter((kind) => makers(kind).length > 0);
     const from = dear.flatMap(makers);
