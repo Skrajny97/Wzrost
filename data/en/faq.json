@@ -75,6 +75,9 @@
     "news": {
       "label": "Go to “What's new?”"
     },
+    "oak": {
+      "label": "Go to the Brotherhood Oak"
+    },
     "brotherhoods": {
       "label": "Go to the Brotherhood Grounds"
     }
@@ -211,6 +214,10 @@
     "rate-changes": {
       "question": "Where can I say what I think of the changes in the game?",
       "answer": "In “What's new?”: tap the scroll in the top bar, or the scroll icon by the title of the Chat. There you rate the bigger changes with a thumb up or down, and when you open one you can also leave a comment. You need character level 5.\nYou will see the result once you vote, and you can change your vote. When something does not work, use “Report a bug” in the Settings."
+    },
+    "oak": {
+      "question": "What does the Brotherhood Oak give?",
+      "answer": "The oak stands in the Settlement, which opens at character level 20. Acorns ripen on it, and for each one you choose one of 30 privileges. They work in the whole game. A privilege you have chosen cannot be swapped for another.\n- 200 points of reputation with the four Brotherhoods together are one acorn. The reputation you already have counts too.\n- Reputation comes from the orders on the Board, the wanted posters and trade with the residents. Beside them you see what part of an acorn they bring.\n- The oak's window also shows your standing with the Brotherhoods. Tap a Brotherhood to see what it gives you, and claim the reward for a new standing."
     },
     "brotherhoods": {
       "question": "What do I do on the Brotherhood Grounds?",

@@ -176,6 +176,7 @@ import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
 import { freeReforgeUntil } from './stat-points.js';
 import { wantedToKeep, wantedView } from './wanted.js';
+import { osadaOakView } from './settlement-oak.js';
 import { forgeView } from './forge.js';
 import { ascensionView } from './ascension.js';
 import { trialProgress } from './guild-trials.js';
@@ -195,7 +196,7 @@ import { departedBefore } from './departed-before.js';
 import { say } from '../engine/text.js';
 import { weekFactorFor, weekFor } from './weeks.js';
 import { residentHere } from './parlour.js';
-import { leafOf, oakNotes, withOakNotes } from './oak.js';
+import { leafOf, oakNotes, osadaOakOn, tradeAcorns, withOakNotes } from './oak.js';
 import { sellBonusAt } from './perks.js';
 
 // A JSON path for a key with a hyphen or a colon ("iron-ore", "wolf-pelt:rare").
@@ -364,7 +365,7 @@ export function requireOpen(row) {
 }
 
 // A good's name on the board.
-function goodLabel({ kind, key, level }) {
+export function goodLabel({ kind, key, level }) {
   if (kind === 'herb') return content().herbsById[key].name;
   if (kind === 'potion') return content().potionsById[key].name;
   if (isAnyMaterial({ kind, key })) {
@@ -515,6 +516,7 @@ export function settlementView(player, stored, board, now) {
   // (resident-gifts.js, 818.1 and 818.2).
   const gifts = residentGiftsView(player, stored, now);
   const hintsOf = hintsFor(player);
+  const wanted = wantedView(player.row, stored, now);
   return {
     name,
     description,
@@ -540,6 +542,8 @@ export function settlementView(player, stored, board, now) {
     // now and what the next one adds (the panel on the board).
     brotherhoods: brotherhoodRows(stored),
     brotherhoodsPanel: brotherhoodsPanelWords(),
+    // The oak of the Bractwa, where it stands in the Osada (settlement-oak.js).
+    ...(osadaOakOn() && { oak: osadaOakView(player, { stored, board, stocks, posters: wanted?.posters ?? [], now }) }),
     // The gifts for the standings of before the glade, while they wait there
     // (fresh-start.js): the card of the standings speaks of them first.
     ...(giftsWaiting(player.row) && { brotherhoodsGifts: true }),
@@ -581,7 +585,7 @@ export function settlementView(player, stored, board, now) {
     },
     tavern: tavernView(player.row, stored, now),
     // Poszukiwani: the sołtys's wanted posters of the day (wanted.js).
-    wanted: wantedView(player.row, stored, now),
+    wanted,
     // The Stajnia's mounts and the character's (stable.js).
     stable: stableView(stored),
     // The parcels waiting at the Targowisko (market.js), for its dot.
@@ -768,7 +772,7 @@ function herbalistView(player, stored, now) {
     // At her best price already: no "more with a better relation".
     best: premium >= Math.max(...content().settlement.herbalist.premium),
     goods: [...goods('herb', content().herbs), ...goods('potion', content().potions)],
-    trade: tradeView(stored.trade, player.row.level, now, content()),
+    trade: tradeAcorns(tradeView(stored.trade, player.row.level, now, content())),
     shop: {
       goods: herbs.map(({ id, price: cost }) => {
         const herb = content().herbsById[id];

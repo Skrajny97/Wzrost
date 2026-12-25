@@ -4,6 +4,7 @@
   "description": "Osada na skrzyżowaniu leśnych dróg, za puszczą. Ludzie stąd handlują ze wszystkimi, którzy wychodzą z lasu żywi.",
   "places": [
     { "id": "board", "name": "Tablica zleceń", "x": 78, "y": 19, "resident": "headman" },
+    { "id": "oak", "name": "Dąb Bractw", "x": 50, "y": 17, "feature": "oak" },
     { "id": "enchanter", "name": "Pracownia Zaklinaczki", "x": 21, "y": 23, "resident": "enchantress" },
     { "id": "hermitage", "name": "Chata Pustelnika", "x": 78, "y": 81, "resident": "hermit", "flip": true },
     { "id": "stable", "name": "Stajnia", "x": 80, "y": 64, "resident": "groom" },
@@ -275,8 +276,12 @@
     }
   },
   "oak": {
-    "$comment": "Dąb Bractw w Osadzie (autor, 25.12.2026: „Drzewo ten dąb z Terenu Bractw można by jakoś w ładny sposób zaabsorbować do Osady może?”; DECISIONS.md, „Dąb Bractw w Osadzie”; src/engine/settlement-oak.js). acorn: przy tylu punktach reputacji u czterech Bractw razem dojrzewa jeden żołądź, a za żołądź wybiera się jeden przywilej (brotherhood-place.json, oak.leaves).",
-    "acorn": 200
+    "$comment": "Dąb Bractw w Osadzie (autor, 25.12.2026: „Drzewo ten dąb z Terenu Bractw można by jakoś w ładny sposób zaabsorbować do Osady może?”; DECISIONS.md, „Dąb Bractw w Osadzie”; src/engine/settlement-oak.js). acorn: przy tylu punktach reputacji u czterech Bractw razem dojrzewa jeden żołądź, a za żołądź wybiera się jeden przywilej (brotherhood-place.json, oak.leaves; słowa w brotherhood-words.json). instead: przywilej, który bez Terenu Bractw nic by nie dawał, i ten, który wisi w Osadzie na jego miejscu. Bez trofeów stworów nie ma „Pewnego trofeum”, więc Łowcy dają „Grubą zwierzynę” (o power częstsze elity i czempioni, tak jak rareOdds w brotherhoodPerks) z tym samym obrazkiem. needs: budynek Obozu, bez którego przywilej jeszcze nic nie da; okno mówi o tym, zanim gracz wyda na niego żołądź.",
+    "acorn": 200,
+    "instead": {
+      "sure-trophy": { "id": "big-game", "power": 0.25, "name": "Gruba zwierzyna", "text": "Elity i czempionów spotykasz o jedną czwartą częściej." }
+    },
+    "needs": { "second-trail": "watchtower", "second-herb": "greenhouse", "two-blessings": "system-altar", "double-scrap": "craft-table", "quick-scrap": "craft-table" }
   },
   "orders": {
     "resident": "headman",

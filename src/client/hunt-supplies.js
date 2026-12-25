@@ -53,11 +53,9 @@ export function supplyPickers(character, onChange) {
   const use = character.professions?.potionUse;
   const carried = use ? (character.potions ?? []).filter((potion) => potion.fight && potion.usable) : [];
   const meal = mealPicker(character);
-  // [Bractwa]
   // The oak's Druga potrawa beside the meal (sidePicker).
   const side = sidePicker(character);
   if (side) return { potions: carried.length > 0 ? potionPicker(character, carried, use, onChange) : null, meal: meal ? withSide(meal, side) : side };
-  // [/Bractwa]
   return { potions: carried.length > 0 ? potionPicker(character, carried, use, onChange) : null, meal };
 }
 
@@ -240,7 +238,6 @@ function mealPicker(character) {
   };
 }
 
-// [Bractwa]
 // The second dish of an exploration, with the privilege of the brotherhoods'
 // oak (`character.oak.side`, oak.js on the server): one portion of a dish
 // with no bonus to gold or XP, other than the first one, its choice
@@ -325,7 +322,6 @@ function withSide(meal, side) {
   meal.element.append(side.element);
   return { ...meal, side: side.side };
 }
-// [/Bractwa]
 
 // The potions to take along, up to one for each fight of the length, and
 // the healing mark, all remembered in this browser. Of healing and of mana

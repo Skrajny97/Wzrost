@@ -654,8 +654,9 @@ const BEATS = {
   // Its tab, whatever it opens.
   'settlement-lead': { place: '#nav-main > .nav-item[data-tab="osada"]', when: (hash, read) => settlementTour(hash, read) && !hash.startsWith('#/osada') && !onWorld(hash) },
   'settlement-board': { place: mark('osada-board'), go: settlementTrip, when: settlementHere },
-  // At the Akceptacja Bractw over the board, where the standings are.
-  'settlement-brotherhoods': { place: mark('osada-standings'), when: settlementHere },
+  // At the oak on the board, where the standings are (oak.js); with the
+  // glade, at the line that leads there.
+  'settlement-brotherhoods': { place: `${mark('osada-oak')}, ${mark('osada-standings')}`, when: settlementHere },
   'settlement-ending': {
     place: ['tavern', 'enchanter', 'hermitage', 'herbalist', 'market', 'forge', 'tannery', 'stable', 'casino', 'trial-hall'].map((id) => mark(`osada-${id}`)).join(', '),
     whole: true,

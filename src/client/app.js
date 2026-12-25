@@ -168,9 +168,10 @@ const ROUTES = [
     tab: 'osada',
     // [Bractwa]
     // With the Bractwa module the menu's shortcut is the Osada as a whole.
-    part: ({ place }) => (worldOn() ? 'osada' : place),
+    // The oak opens a window over the board (oak.js), so it lights none.
+    part: ({ place }) => (worldOn() ? 'osada' : place === 'oak' ? null : place),
     // [Bractwa: else]
-    // part: ({ place }) => place,
+    // part: ({ place }) => (place === 'oak' ? null : place),
     // [/Bractwa]
     mount: mountSettlement,
   },

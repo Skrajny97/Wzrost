@@ -293,6 +293,7 @@
   "faintKept": ["After a defeat, you keep a quarter of this exploration's gold, resources, materials and items. The rest and the XP are lost."],
   "oakBags": ["Full saddlebags: +{value}% materials from creatures."],
   "oakElites": ["Parts from elites: {parts}."],
+  "oakAcorn": ["Brotherhood Oak: +{percent}% of an acorn."],
   "oakHerbs": ["Lucky gathering: twice as many herbs."],
   "oakScrap": ["Automatic disassembly: {items}."],
   "faintForfeit": ["After a defeat, nothing of this exploration is kept: XP, gold, resources, materials and items are lost."],

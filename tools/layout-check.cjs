@@ -1360,7 +1360,8 @@ async function main() {
   // everything that waits, the time to skip and the rules. A finger in
   // the middle of a room may touch somebody there instead, so a room is
   // opened as from the keyboard (`keyed`).
-  if ((await page.evaluate(() => fetch('/api/content').then((response) => response.json()))).brotherhoodsGlade) {
+  const content = await page.evaluate(() => fetch('/api/content').then((response) => response.json()));
+  if (content.brotherhoodsGlade) {
     const { gladeSql } = await import('./glade-scene.mjs');
     sql(gladeSql({ name, level: 146 }).join('; '));
     const room = (id) => ({ name: id, anew: true, tap: `[data-room="${id}"]`, keyed: true, ready: '.huts-level', words: true });
@@ -1399,6 +1400,19 @@ async function main() {
       { name: 'zasady', anew: true, tap: '[data-tool="help"]', script: true, ready: '.huts-rules', words: true },
     ];
     SHEETS['#/bractwa/hunting-ground'] = [{ name: 'stwór', tap: '.brotherhoods-hunt-pick', script: true, ready: '.brotherhoods-hunt-sheet', words: true }];
+  }
+  // The oak of the Bractwa on the Osada's board (oak.js), where the glade is
+  // not: its window with rewards waiting, the longest words of a privilege,
+  // the longest name, one that waits for a building, and a standing unfolded.
+  if (content.oak) {
+    sql(`UPDATE characters SET settlement = json_set(COALESCE(settlement, '{}'), '$.reputation', json('{"hunters":1390,"herbalists":699,"smiths":123456,"merchants":260}'), '$.rewarded', json('{"smiths":4}'), '$.oak', json('{"leaves":["fourth-order"]}')) WHERE name = '${name}'`);
+    SHEETS['#/osada'] = [
+      { name: 'dąb', tap: '[data-guide="osada-oak"]', script: true, ready: '.oak-tree', words: true },
+      { name: 'przywilej', tap: '#sheet [data-leaf="smaller-orders"]', script: true, ready: '.oak-card', words: true },
+      { name: 'najdłuższa nazwa', tap: '#sheet [data-leaf="second-weekly"]', script: true, ready: '.oak-card', words: true },
+      { name: 'czeka na budynek', tap: '#sheet [data-leaf="two-blessings"]', script: true, ready: '.oak-card', words: true },
+      { name: 'stopień', tap: '#sheet [data-standing="herbalists"] .oak-standing-head', script: true, ready: '.oak-standing-gives:not([hidden])', words: true },
+    ];
   }
   if (WORDS) SCREENS.splice(0, SCREENS.length, ...SCREENS.filter((screen) => WORDS.some((word) => screen.includes(word))));
   if (SCREENS.length === 0) throw new Error(`Żaden adres nie ma w sobie „${WORDS}”.`);

@@ -155,7 +155,9 @@ export const englishOn = () => english;
 // place on the Osada's board (`feature` in data/settlement.json), its unlock
 // nor its System message.
 export const arenaOn = () => arena;
-export const placeOn = (place) => place.feature !== 'arena' || arena;
+// The oak of the Bractwa stands on that board where the Teren Bractw, whose
+// oak it was, is not (oak.js; DECISIONS.md, „Dąb Bractw w Osadzie”).
+export const placeOn = (place) => (place.feature === 'arena' ? arena : place.feature !== 'oak' || !brotherhoodsOn());
 // The weeks of the year (weeks.js), where WEEKS is "on".
 export const weeksOn = () => weeks;
 // The guild wars (guild-wars.js; 792–800), where GUILD_WARS is "on": first

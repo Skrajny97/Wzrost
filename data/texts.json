@@ -292,6 +292,7 @@
   "faintKept": ["Po porażce zostaje Ci ćwierć złota, zasobów, materiałów i przedmiotów z tej wyprawy. Reszta i XP przepadają."],
   "oakBags": ["Pełne juki: +{value}% materiałów ze stworów."],
   "oakElites": ["Części z elit: {parts}."],
+  "oakAcorn": ["Dąb Bractw: +{percent}% żołędzia."],
   "oakHerbs": ["Szczęśliwy zbiór: ziół jest dwa razy więcej."],
   "oakScrap": ["Automatyczna rozbiórka: {items}."],
   "faintForfeit": ["Po porażce nic z tej wyprawy nie zostaje: XP, złoto, zasoby, materiały i przedmioty przepadają."],

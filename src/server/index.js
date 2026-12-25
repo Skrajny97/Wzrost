@@ -181,6 +181,7 @@ import { claimWanted, dropWanted, chooseWantedLand, rerollWanted, takeWanted } f
 import { buyFromTanner, sellToTanner, stitchAtTanner } from './tannery.js';
 import { claimResidentPresent, giveToResident } from './resident-gifts.js';
 import { skipWithTimePoints } from './time.js';
+import { takeAtOsadaOak } from './settlement-oak.js';
 import { buyMount } from './stable.js';
 import { getStoredPower, salvageStored, sellStored, setDestination, takeStored } from './storage.js';
 import { answerTrade, blockTrades, cancelTrade, confirmTrade, proposeTrade, readTrade, setOffer, setTradeSettings, tradeSettings } from './trades.js';
@@ -479,6 +480,7 @@ const routes = [
   ['POST', '/api/settlement/deliver', deliverSettlementOrder],
   ['POST', '/api/settlement/brotherhoods/reward', claimStandingReward],
   ['POST', '/api/settlement/brotherhoods/gifts', claimStandingGifts],
+  ['POST', '/api/settlement/oak', takeAtOsadaOak],
   ['GET', '/api/brotherhoods/place', getPlace],
   ['POST', '/api/brotherhoods/place/gather', gatherPlace],
   ['POST', '/api/brotherhoods/place/feed', feedPlace],

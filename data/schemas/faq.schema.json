@@ -109,7 +109,7 @@
             "pattern": "^#/[a-z0-9/-]+$",
             "description": "Adres ekranu; bez niego przycisk otwiera Ustawienia."
           },
-          "switch": { "enum": ["brotherhoods", "invasions"], "description": "Część gry z własnym przełącznikiem: do jego włączenia nie ma jej wśród ekranów w Panelu autora." }
+          "switch": { "enum": ["brotherhoods", "invasions", "oak"], "description": "Część gry z własnym przełącznikiem: do jego włączenia nie ma jej wśród ekranów w Panelu autora." }
         }
       }
     },
@@ -142,7 +142,7 @@
             "minLength": 1,
             "description": "Akapity w osobnych wierszach; wiersz zaczynający się od „- ” jest punktem listy."
           },
-          "switch": { "enum": ["stats", "brotherhoods", "guildDen", "guildMap", "invasions"], "description": "Część gry z własnym przełącznikiem, o której mówi pytanie: do jego włączenia pytania nie ma (stats: STATS_BY_HAND, brotherhoods: BROTHERHOODS, guildDen: GUILD_DEN, guildMap: GUILD_MAP)." },
+          "switch": { "enum": ["stats", "brotherhoods", "guildDen", "guildMap", "invasions", "oak"], "description": "Część gry z własnym przełącznikiem, o której mówi pytanie: do jego włączenia pytania nie ma (stats: STATS_BY_HAND, brotherhoods: BROTHERHOODS, guildDen: GUILD_DEN, guildMap: GUILD_MAP; oak: dąb Bractw w Osadzie, gdy BROTHERHOODS jest wyłączone)." },
           "screen": {
             "type": "string",
             "description": "Ekran, do którego prowadzi przycisk pod odpowiedzią (screens)."

@@ -69,7 +69,7 @@
           "fightBoard": { "$ref": "#/definitions/id", "description": "Tło planszy walk tego miejsca (src/client/art/boards), pod szykiem w powtórce walki: piasek Areny (790 B)." },
           "soon": { "type": "boolean", "description": "Miejsce widać na planszy, ale otwiera się w kolejnej części." },
           "flip": { "type": "boolean", "description": "Obrazek budynku odbity w poziomie, żeby wejściem patrzył na główną drogę (autor: „zrób też rotate/odbicia lustrzane budynków tak by byly skierowane ich obrazki w stronę drogi głównej”)." },
-          "feature": { "enum": ["arena"], "description": "Miejsce tylko tam, gdzie ta część gry jest włączona (arena: ARENA w wrangler.jsonc, src/server/features.js); gdzie indziej nie ma go na planszy ani w menu." }
+          "feature": { "enum": ["arena", "oak"], "description": "Miejsce tylko tam, gdzie ta część gry jest włączona (arena: ARENA w wrangler.jsonc; oak: dąb Bractw, który stoi w Osadzie, gdy nie ma go na Terenie Bractw; src/server/features.js); gdzie indziej nie ma go na planszy ani w menu." }
         }
       }
     },
@@ -250,7 +250,27 @@
       "required": ["acorn"],
       "properties": {
         "$comment": { "type": "string" },
-        "acorn": { "type": "integer", "minimum": 1 }
+        "acorn": { "type": "integer", "minimum": 1, "description": "Tyle punktów reputacji u wszystkich Bractw razem to jeden żołądź." },
+        "instead": {
+          "type": "object",
+          "description": "Przywilej Terenu Bractw (brotherhood-place.json, oak.leaves), który w Osadzie nic by nie dawał, i ten, który wisi tam na jego miejscu.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "power", "name", "text"],
+            "properties": {
+              "id": { "$ref": "#/definitions/id" },
+              "power": { "type": "number", "exclusiveMinimum": 0 },
+              "name": { "type": "string", "minLength": 1 },
+              "text": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "needs": {
+          "type": "object",
+          "description": "Budynek Obozu (buildings.json), bez którego przywilej jeszcze nic nie da.",
+          "additionalProperties": { "$ref": "#/definitions/id" }
+        }
       }
     },
     "standingRewards": {

@@ -208,21 +208,23 @@ test('every sprite on the list has its file at its size, and every class has its
     // The Łowisko of the Teren Bractw (#366).
     brotherhoods: data('settlement').brotherhoodsModule ? ['hunting-ground'] : [],
     // The Teren Bractw's open huts (brotherhood-place.json): each room at each
-    // level, each hut's roof at its three stages and its seal, everybody who lives
-    // there, the oak, its roots, the earth and the ground's bands.
+    // level, each hut's roof at its three stages, everybody who lives there, the
+    // oak, its roots, the earth and the ground's bands.
     'brotherhoods-huts': [
       ...data('brotherhood-place').rooms.flatMap((room) => [1, 2, 3].map((level) => `room-${room.id}-${level}`)),
       ...data('brotherhood-place').huts.flatMap((hut) => [1, 2, 3].map((stage) => `roof-${hut.id}-${stage}`)),
       ...data('brotherhood-place').people.map((person) => `folk-${person.id}`),
-      ...data('brotherhood-place').huts.map((hut) => `seal-${hut.id}`),
       ...data('brotherhood-place').people.filter((person) => !person.master).map((person) => `head-${person.id}`),
       ...['house', 'you', 'wagon'].map((aim) => `sign-${aim}`), ...['food', 'tools', 'medicine'].map((store) => `store-${store}`), 'wagon', 'mare', 'well', 'signpost', 'folk-boy', 'folk-pedlar', 'guest-goat', 'guest-mouse',
-      // Under the oak: its window with the privileges, and the table of a feast; and the hourglass.
-      'oak-acorn', 'oak-dusk', 'feast-table', 'time-glade', ...data('brotherhood-place').feasts.map((feast) => `feast-${feast.id}`), ...data('brotherhood-place').huts.flatMap((hut) => hut.ways.map((way) => `way-${way.id}`)), ...data('brotherhood-place').oak.leaves.map((leaf) => `perk-${leaf.id}`),
+      // Under the oak the table of a feast; and the hourglass.
+      'feast-table', 'time-glade', ...data('brotherhood-place').feasts.map((feast) => `feast-${feast.id}`), ...data('brotherhood-place').huts.flatMap((hut) => hut.ways.map((way) => `way-${way.id}`)),
       'oak', 'oak-roots', 'earth', 'ground-wide-top', 'ground-wide-plain',
       // The same under snow (3383).
       ...['wide-top', 'wide-plain'].map((band) => `ground-${band}-snow`), ...data('brotherhood-place').huts.flatMap((hut) => [1, 2, 3].map((stage) => `roof-${hut.id}-${stage}-snow`)),
     ],
+    // The brotherhoods' oak, in the Osada or on the glade: its tree at dusk, its
+    // acorn, their seals and every privilege of either.
+    oak: ['oak-acorn', 'oak-dusk', ...data('settlement').brotherhoods.map((one) => `seal-${one.id}`), ...[...data('brotherhood-place').oak.leaves, ...Object.values(data('settlement').oak.instead)].map((leaf) => `perk-${leaf.id}`)],
     // The masters' tales drawn (#504): each brotherhood's seal and each
     // chapter's illustration.
     'brotherhoods-tale': (data('settlement').brotherhoodsModule?.masters ?? [])

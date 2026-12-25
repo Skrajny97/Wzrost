@@ -121,7 +121,7 @@ import { sha256Hex, toHex } from './encoding.js';
 import { assertion, atomically, characterChanged, raced, sameVersion } from './atomic.js';
 import { ApiError, json, readJson } from './http.js';
 import { t } from './i18n.js';
-import { brotherhoodsOn, cardsOn, eventDraftsOn, eventsOn, fortressOn, settlementOn } from './features.js';
+import { cardsOn, eventDraftsOn, eventsOn, fortressOn, settlementOn } from './features.js';
 import { breakRefused, invadedSql, invasionClaim, invasionRead, invasionsHere, riftTrip, riftTripGone } from './invasions.js';
 import { cardsDropFor, cardUpserts, droppedCards, droppedEffect, dropsOf, effectChance, effectFoundLine, effectUpserts, ownCardCollection, packGains, packViews } from './cards.js';
 import { takenBefore, trialProgress } from './guild-trials.js';
@@ -132,8 +132,8 @@ import { featGains } from './achievements.js';
 import { favoriteIds } from './favorites.js';
 import { fallenGems, gemNamed, gemsBackSql, soldGold } from './inventory.js';
 import { scrapFinds } from './crafting.js';
-import { leafOf, oakDay, oakNotes, withOakNotes } from './oak.js';
-import { perkOf, sellTermsWith } from './perks.js';
+import { acornLines, leafOf, oakDay, oakNotes, withOakNotes } from './oak.js';
+import { perkOf, rareOddsOf, sellTermsWith } from './perks.js';
 import { addTo, finishGathering } from './professions.js';
 import { pantryOf, potionUsableBy, potionsOf, usablePotionsOf } from './professions-view.js';
 import { finishCooking } from './cooking.js';
@@ -428,7 +428,7 @@ export async function huntOptions(context) {
   const hpShare = Math.min(1, Math.max(0.05, Math.floor((hp / maxHp) * 10) / 10));
   const week = weekFor(player.row, context.now);
   const stored = JSON.parse(player.row.settlement ?? '{}');
-  const rareMore = perkOf(player.row, 'rareOdds');
+  const rareMore = rareOddsOf(player.row);
   // Each length the character may go on, no longer one (#335): the slider
   // offers no other, and the lengths up to 8 hours would double the work
   // and the answer for those who may not go on them yet.
@@ -609,7 +609,7 @@ export async function huntYieldView(context) {
       avoidRare,
       seekRare,
       rumor: avoidRare ? 1 : rumorFactor(rumorOf(player.row, stored, now), area.id, now, content()),
-      rareMore: avoidRare ? 0 : perkOf(row, 'rareOdds'),
+      rareMore: avoidRare ? 0 : rareOddsOf(row),
       materialsMore: perkOf(row, 'materialDrops'),
       seat,
       banner: await bannerBonus(context.env.DB, row.id, area.id, now),
@@ -696,7 +696,7 @@ export async function quickHunt(context) {
   const out = body.along === true ? await quickTrip(db, player, choices, now, { flash, also: [counted] }) : null;
   if (!out) await beginHunt(db, player, choices, now, { quick: true, flash, also: [counted] });
   const { id, report } = await finishHunt(db, await loadPlayer(db, session.userId), now);
-  await scrapped(context, session, id, report);
+  await scrapped(context, session, player.row, id, report);
   return json({ report: { id, createdAt: now, ...report }, character: characterView(await loadPlayer(db, session.userId), now), ...out });
 }
 
@@ -838,8 +838,8 @@ export async function beginHunt(
   const notes = oakNotes(player.row);
   const oncePerDay = (leaf, note) => (!quick && !quarry && notes[note] !== today ? leafOf(player.row, leaf) : 0);
   const bags = oncePerDay('full-bags', 'bags');
-  const shortcut = minutes >= (content().brotherhoodPlace?.oak.shortcutFrom ?? Infinity) ? oncePerDay('shortcut', 'shortcut') : 0;
-  const rareMore = !quick && !avoidRare && !quarry ? perkOf(player.row, 'rareOdds') : 0;
+  const shortcut = minutes >= content().oak.shortcutFrom ? oncePerDay('shortcut', 'shortcut') : 0;
+  const rareMore = !quick && !avoidRare && !quarry ? rareOddsOf(player.row) : 0;
   // The Siedziba Gildii (616 A), as at the start: more XP and gold and rarer
   // items by the levels of the character's guild's buildings now
   // (guild-seat.js), or where the Gildia is a board its Laboratorium's, with
@@ -1270,7 +1270,7 @@ export async function claimHunt(context) {
   // The event comes first: the report waits for the player's choice.
   if (done.event) return json({ event: done.event });
   const { id, report } = done;
-  if (report.kind === 'hunt') await scrapped(context, session, id, report);
+  if (report.kind === 'hunt') await scrapped(context, session, player.row, id, report);
   return json({
     report: { id, createdAt: now, ...report },
     character: characterView(await loadPlayer(context.env.DB, session.userId), now),
@@ -1279,8 +1279,8 @@ export async function claimHunt(context) {
 
 // The finds the oak's Automatyczna rozbiórka takes at once (scrapFinds in
 // crafting.js), and its line in the report.
-async function scrapped(context, session, id, report) {
-  if (!brotherhoodsOn() || report.items.length === 0) return;
+async function scrapped(context, session, row, id, report) {
+  if (leafOf(row, 'quick-scrap') === 0 || report.items.length === 0) return;
   const line = await scrapFinds(context, session.userId, id);
   if (line) report.system = [...report.system, line];
 }
@@ -1864,6 +1864,7 @@ async function huntClaim(db, player, now, { choice, decideEvent = null } = {}) {
   const eliteParts = elites * leafOf(row, 'elite-parts');
   const partsFound = eliteParts > 0 ? oakParts(eliteParts, `${activity.seed}:${row.id}`, content()) : {};
   if (eliteParts > 0) report.system = [...report.system, say(content().texts, 'oakElites', 0, { parts: countList(partsFound, content().partsById) })];
+  report.system = [...report.system, ...acornLines(hunt.event?.reward?.reputation)];
   const setParts = addTo('parts', partsFound);
   const summary = {
     areaName: report.areaName,
