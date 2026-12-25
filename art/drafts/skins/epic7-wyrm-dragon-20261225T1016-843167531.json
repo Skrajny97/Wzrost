@@ -1,0 +1,14 @@
+{
+  "id": "epic7-wyrm-dragon",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the head and the neck of a living dragon in profile, looking to the left, one clear strong shape: bright emerald scales with light green highlights, a long snout with closed jaws and a nostril, a big glowing golden eye with a dark slit, exactly two long curved golden horns swept back, a short row of small golden spines down the back of the neck, the neck goes down into its long body; no fingers, no bush of horns, no feathers, no flames; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-wyrm7.png",
+  "mask": "art/inputs/skins/epic-wyrm7-dragon-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08032284577687582
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "epic7-bell",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, a huge ancient bell of polished golden bronze that stands behind a hero and frames him like a shell, seen from the front: its rounded crown with a strong double loop is above his head, its smooth sides widen downward in one elegant curve, its wide thick rim flares out at the height of his knees; clean smooth shining metal with one broad bright highlight on the left and deep warm brown shadow on the right, only three simple raised rings run round it, a little green patina just under the rings; below the rim the open mouth of the bell glows from inside with bright golden light; no letters, no writing, no cross, no chains, no scratches, no stripes, no spots; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-bell7.png",
+  "mask": "art/inputs/skins/epic-bell7-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08021099355485704
+  },
+  "images": 1
+}

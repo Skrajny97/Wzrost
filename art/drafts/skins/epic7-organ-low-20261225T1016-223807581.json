@@ -1,0 +1,14 @@
+{
+  "id": "epic7-organ-low",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the lower end of two carved organ towers that hang on the back of a man on both sides of his robe: under each tower a carved bracket of dark walnut wood with golden leaves gets narrower downward and ends in one small golden drop at the height of his knees, like the console under a swallow's nest organ; below the brackets there is nothing, only empty space; no floor, no cabinet, no legs, no boards; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-organ7-low.png",
+  "mask": "art/inputs/skins/epic-organ7-low-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08026058358616299
+  },
+  "images": 1
+}
