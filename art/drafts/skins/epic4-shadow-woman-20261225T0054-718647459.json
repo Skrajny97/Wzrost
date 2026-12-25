@@ -1,0 +1,23 @@
+{
+  "id": "epic4-shadow-woman",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Death's-head Hawkmoth woman, a human rogue with the might of the night moth: a tall slender athletic woman about twenty-eight years old, light natural skin, her beautiful human face turned to the viewer, large and bright and well drawn: a half mask of golden carved bone shaped like the brow of a skull covers only her forehead and the bridge of the nose, below it both her golden glowing eyes, her cheeks, red lips and chin are bare and well lit, two feathery antennae rise from the mask, very long wavy raven-black hair with violet shine falls over one shoulder down to the waist, no hood, a broad mantle of soft pale cream moth fur on the shoulders, close-fitting dark indigo armour with golden chitin edges shaped for a woman, dark gloves and tall boots, two pairs of great moth wings hang from her shoulders like a long royal cloak and open on both sides down to the ground, indigo and golden with golden rings and one glowing skull drawn on each wing, both hands lowered at her sides hold two short curved daggers whose blades are pure golden light pointing down, a palette of deep indigo, radiant gold, cream fur and raven black; stands calm and proud for the portrait, chest to the viewer in three-quarter view, both feet firmly on the ground, whole inside the image with empty space on every side, nothing cut off, tall heroic human proportions with a small head, the figure about four fifths of the image height, nothing floating around the figure, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-2/portraits/cien-B-gra.png",
+      "usage": "the same moth wing cloak with golden rings and glowing skulls, the cream fur mantle, the indigo armour, the antennae, the golden daggers, the stance, size, layout, colours and pixel art style; but the person is a woman with long black hair, no hood and a face that is open below the eyes"
+    },
+    {
+      "path": "src/client/art/portraits/shadow-female.png",
+      "usage": "only the woman's face, body proportions and light human skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08048215556144714
+  },
+  "images": 4
+}
