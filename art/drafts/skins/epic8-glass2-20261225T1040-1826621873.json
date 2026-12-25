@@ -1,0 +1,19 @@
+{
+  "id": "epic8-glass2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Living Stained Glass, a mythical hero made of light behind coloured glass, this same stance, size and place, drawn richer: a tall majestic broad-shouldered man; on his brow stands a tall crown of seven long straight pointed crystals of clear glass with sharp facets, amber in the middle, ruby at the sides, glowing, not flames; the upper half of his face is a half-mask of leaded glass, a few smooth panes of amber and ruby in thin black lead lit from behind, with two glowing white golden eyes of equal size; below it his human mouth and strong clean-shaven jaw are bare, light natural skin; his chest is one great pane of amber glass with a white golden light burning behind it, thin black lead lines run from it over his armour of large smooth panes of ruby glass with sharp white glints; a long skirt of a few tall ruby panes in black lead; his cloak is made of long narrow pointed shards of cobalt blue glass in black lead that hang side by side close to his body from the shoulders to the ground, every shard bright light blue in its middle and deep blue at its edges, their lower ends sharp points; weight on both legs, shoulders level, one hand closed round a tall black iron staff with one long pointed crystal of glowing amber glass on its top that stands upright on the ground, the other hand resting easily on his belt; only ruby, amber and cobalt with black lead; no flames, no cloth, no folds, no window, no rosette, no halo, no cross, no small pieces; calm and majestic, chest to the viewer in a slight three-quarter view, standing in the middle of the image, the whole figure from the top of the crown to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art, crisp clean dark outlines, tall heroic human proportions with a small head, isolated figure on a plain background, epic dark fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-8/glass-1.png",
+      "usage": "this same design, stance, size, place, silhouette and colours, drawn richer, cleaner and more majestic; but the crown and the staff are clear pointed crystals instead of flames and the cloak is made of glass shards instead of cloth"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08031247973442078
+  },
+  "images": 4
+}

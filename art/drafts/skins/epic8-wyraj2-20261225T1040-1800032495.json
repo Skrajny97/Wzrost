@@ -1,0 +1,23 @@
+{
+  "id": "epic8-wyraj2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Bird of Wyraj, a mythical hero, this same design drawn richer and cleaner: a tall athletic broad-shouldered man whose upper face is covered by a golden falcon half-mask, smooth polished gold, clean and symmetrical, with one sharp curved beak over the nose, strong brow ridges and two slanted eye openings of equal size, both clearly seen, that glow bright turquoise white; below the mask his human mouth and strong clean-shaven jaw are bare, light natural skin; from the mask a tall crest of long emerald and sapphire feathers with golden tips sweeps up and back like a mane; a thick mantle of overlapping emerald feathers with thin golden edges lies on his shoulders, no grey, no white; his cloak is two long folded wings of peacock feathers that hang straight down close to his body from the shoulders to the calves, shining bright emerald and teal with light green barbs, and near the hem on both sides three large round feather eyes of glowing sapphire blue in bright golden rings; close-fitting dark teal armour with broad golden edges, golden bracers and knee plates, dark boots; he stands like a real archer at rest, weight on both legs, shoulders level: a tall recurve bow of shining gold with a string of turquoise light stands upright beside him with its lower tip on the ground, one hand is closed firmly round its grip in the middle at the height of his belt, a straight taut string runs from tip to tip, his other hand rests easily on his belt; no arrow in his hands; no wheel of feathers behind him, no spread wings, no claws, no hood; calm and majestic, chest to the viewer in a slight three-quarter view, standing in the middle of the image, the whole figure from the top of the crown to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art, crisp clean dark outlines, tall heroic human proportions with a small head, isolated figure on a plain background, epic dark fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-8/wyraj-1.png",
+      "usage": "this same design, stance, size, place, silhouette and colours, drawn richer, cleaner and more majestic"
+    },
+    {
+      "path": "art/references/skins-epic/round-8/wyraj-0.png",
+      "usage": "only the golden falcon mask seen more from the front with two glowing eyes"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08109687598546346
+  },
+  "images": 4
+}
