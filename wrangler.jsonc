@@ -149,6 +149,11 @@
     // On in the same release as the balance of all the forms: neither goes
     // without the other.
     "STATS_BY_HAND": "on",
+    // "on": the epic skins, the outfits of the Sklep Systemu whose water and
+    // storm live by themselves (src/client/epic-fx.js; DECISIONS.md, „Epickie
+    // skórki”). Off until the author says so, and for as long as one of them
+    // is `unfinished` in data/cosmetics.json (tools/validate-data.mjs).
+    "EPIC_SKINS": "off",
     // "on": the Oblężenie's tutorial with its clips from the game
     // (src/client/siege-tutorial.js; the author's 1444 and 1445), in the
     // game from version 0.6.17.
@@ -350,6 +355,8 @@
         "NEWS_COMMENTS": "on",
         // The statistics given by the players, as in the game.
         "STATS_BY_HAND": "on",
+        // The epic skins, off as in the game.
+        "EPIC_SKINS": "off",
         // The Oblężenie's tutorial, as in the game (1444, 1445).
         "SIEGE_TUTORIAL": "on",
         // The effects of the Oblężenia and the Podbój, as in the game

@@ -8,6 +8,7 @@ import Ajv from 'ajv';
 import { fireBuilding, fireTrade } from '../src/engine/fire.js';
 import { TIMED_KINDS, fightsText } from '../src/engine/potions.js';
 import { packValues, regenValues } from '../src/engine/skills.js';
+import { varsOf } from './legal-pages.mjs';
 
 const DATA_DIR = new URL('../data/', import.meta.url);
 const CLIENT_DIR = new URL('../src/client/', import.meta.url);
@@ -886,13 +887,15 @@ function checkReferences(data) {
     else if (size.width !== 384 || size.height !== 96) errors.push(`animations.json: pas krainy ${region.id} ma ${size.width} × ${size.height}, a nie 384 × 96`);
   }
   // A rider on the larger canvas (walk.rider.large) is drawn at its size, in
-  // every skin tone, and its seat lies within it.
+  // every skin tone, and its seat lies within it. The tones of an epic skin may
+  // still be to come (checkLiving).
   const large = animations.walk.rider.large;
+  const untoned = new Set(data.cosmetics.items.filter((item) => item.unfinished?.includes('tones')).flatMap(({ look }) => [`${look}-female`, `${look}-male`]));
   if (large) {
     const [seatX, seatY] = large.seat;
     if (seatX >= large.width || seatY >= large.height) errors.push('animations.json: siodło dużego jeźdźca poza płótnem');
     for (const id of large.ids) {
-      for (const tone of ['', ...data.skins.skins.filter((skin) => skin.ramp).map((skin) => `-${skin.id}`)]) {
+      for (const tone of ['', ...data.skins.skins.filter((skin) => skin.ramp && !untoned.has(id)).map((skin) => `-${skin.id}`)]) {
         const size = pngSize(`art/riders/${id}${tone}.png`);
         if (!size) errors.push(`animations.json: brak jeźdźca src/client/art/riders/${id}${tone}.png`);
         else if (size.width !== large.width || size.height !== large.height) errors.push(`animations.json: jeździec ${id}${tone} ma ${size.width} × ${size.height}, a nie ${large.width} × ${large.height}`);
@@ -2920,6 +2923,45 @@ function checkCosmetics(data) {
     const points = item.effect.points ?? [];
     if (points.some((point) => !inside(point))) errors.push(`${where(item.id)}: punkt animacji poza obrazkiem ${FRAME.width} × ${FRAME.height}`);
     if ((item.effect.kind === 'pulse') !== (points.length === 0)) errors.push(`${where(item.id)}: animacja ${item.effect.kind} ${item.effect.kind === 'pulse' ? 'nie ma punktów' : 'potrzebuje punktów'}`);
+  }
+  errors.push(...checkLiving(data));
+  return errors;
+}
+
+// The epic skins (`living`, src/client/epic-fx.js): outfits behind their own
+// switch, with a map as large as each of their pictures (tools/epic-maps.py),
+// and with what is still to come of them told as it is (`unfinished`). Until
+// all of it is there and the day they come is known (`since`), the switch stays
+// off in wrangler.jsonc.
+export function checkLiving(data, vars = [varsOf(), varsOf('test')]) {
+  const errors = [];
+  const tones = data.skins.skins.filter((skin) => skin.ramp).map((skin) => skin.id);
+  for (const item of data.cosmetics.items) {
+    if (!item.living && !item.unfinished) continue;
+    const where = `cosmetics.json: ${item.id}`;
+    if (item.kind !== 'outfit' || !item.living || item.switch !== 'epicSkins') errors.push(`${where}: living i unfinished ma tylko strój z przełącznikiem epicSkins`);
+    const missing = new Set(item.unfinished ?? []);
+    let toned = true;
+    for (const appearance of ['female', 'male']) {
+      for (const [kind, piece, width, height] of [['portraits', '', 96, 128], ['walkers', `walk-${appearance}`, 1024, 128], ['riders', `ride-${appearance}`, 96, 104]]) {
+        const picture = `${kind}/${item.look}-${appearance}`;
+        for (const file of [`art/${picture}.png`, `art/epic/${picture}.png`]) {
+          const size = pngSize(file);
+          if (missing.has(piece)) {
+            if (size) errors.push(`${where}: ${piece} jest w unfinished, a obrazek src/client/${file} już jest`);
+          } else if (!size) errors.push(`${where}: brak obrazka src/client/${file}`);
+          else if (size.width !== width || size.height !== height) errors.push(`${where}: ${file} ma ${size.width} × ${size.height}, a nie ${width} × ${height}`);
+        }
+        const without = missing.has(piece) ? [] : tones.filter((tone) => !pngSize(`art/${picture}-${tone}.png`));
+        if (without.length > 0) toned = false;
+        if (without.length > 0 && !missing.has('tones')) errors.push(`${where}: brak odcieni ${picture}: ${without.join(', ')}`);
+      }
+    }
+    if (toned && missing.has('tones')) errors.push(`${where}: tones jest w unfinished, a wszystkie odcienie już są`);
+    if (vars.some(({ EPIC_SKINS }) => EPIC_SKINS === 'on')) {
+      if (item.unfinished) errors.push(`${where}: brakuje jeszcze: ${item.unfinished.join(', ')}, więc EPIC_SKINS w wrangler.jsonc musi być wyłączone`);
+      if (!item.since) errors.push(`${where}: przy włączonym EPIC_SKINS potrzebny jest dzień premiery (since)`);
+    }
   }
   return errors;
 }

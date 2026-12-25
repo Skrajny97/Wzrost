@@ -11,7 +11,7 @@ import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiar
 import { withDenWords, withGateWords, withMapWords } from '../engine/index.js';
 import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
 import { guildDenOn, guildGateOn, guildMapOn } from './features.js';
-import { conquestBarsOn, exploreCompactOn, invasionsOn, newYearOn } from './features.js';
+import { conquestBarsOn, epicSkinsOn, exploreCompactOn, invasionsOn, newYearOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
 import { language, languageOffered, pageDictionary } from './i18n.js';
 import { iosApp, lineHere, noticeForIos, parlourClosed } from './platform.js';
@@ -347,12 +347,13 @@ function prepare(built, lang) {
 
   // What has a switch of its own (`switch` of a cosmetic and of an
   // achievement: "newyear" for the Niebo życzeń, NEWYEAR, and "guildMap" for
-  // the gifts of the Mapa za Bramą, GUILD_MAP, and "invasions" for the
-  // rewards of the Najazdy, INVASIONS) is not in the Sklep Systemu,
+  // the gifts of the Mapa za Bramą, GUILD_MAP, "invasions" for the rewards
+  // of the Najazdy, INVASIONS, and "epicSkins" for the outfits that live by
+  // themselves, EPIC_SKINS) is not in the Sklep Systemu,
   // on the page nor among the Osiągnięcia while its switch is off, also on
   // the days of its sale. `cosmeticsById` keeps them all, for a character
   // that owns one.
-  const switches = { newyear: newYearOn, guildMap: guildMapOn, invasions: invasionsOn };
+  const switches = { newyear: newYearOn, guildMap: guildMapOn, invasions: invasionsOn, epicSkins: epicSkinsOn };
   const shownNow = (one) => !one.switch || switches[one.switch]();
   const without = (all, filter) => {
     const kept = new WeakMap();

@@ -389,6 +389,8 @@ test('every sprite on the list has its file at its size, and every class has its
     maps: data('regions').map((region) => region.id),
     // Its places, and each has its picture (below).
     'map-places': data('guilds').map.kinds.map((kind) => kind.id),
+    // What lives in the pictures of the epic skins (epic-fx.js; EPIC_SKINS).
+    ...Object.fromEntries(['portraits', 'walkers', 'riders'].map((kind) => [`epic/${kind}`, data('cosmetics').items.filter((item) => item.living).flatMap((item) => looks.map((look) => `${item.look}-${look}`))])),
   };
   // The riders drawn in the large box (walk.rider.large in
   // data/animations.json: a cloak or a bow reaching out) are of its size.
@@ -417,13 +419,17 @@ test('every sprite on the list has its file at its size, and every class has its
     data('classes').flatMap((cls) => looks.map((look) => `${cls.id}-${look}`)).filter((id) => SPRITES.portraits.ids.includes(id)),
   );
   // So has every evolution's portrait and every outfit's, and every walking
-  // figure has its file for each tone too.
+  // figure has its file for each tone too; but for an epic skin whose tones are
+  // still to come (`unfinished`), which is not in the game then
+  // (validate-data.mjs).
+  const untoned = data('cosmetics').items.filter((item) => item.unfinished?.includes('tones')).map((item) => item.look);
+  const inTones = (id) => !untoned.some((look) => id.startsWith(`${look}-`));
   assert.deepEqual(
     [...SPRITES.portraits.tonedEvolutions].sort(),
-    [...data('evolutions').evolutions, ...outfits].flatMap((evolution) => looks.map((look) => `${evolution.id}-${look}`)).filter((id) => SPRITES.portraits.ids.includes(id)).sort(),
+    [...data('evolutions').evolutions, ...outfits].flatMap((evolution) => looks.map((look) => `${evolution.id}-${look}`)).filter((id) => SPRITES.portraits.ids.includes(id) && inTones(id)).sort(),
   );
   const tones = data('skins').skins.filter((tone) => tone.ramp).map((tone) => tone.id);
-  for (const [kind, ids] of [['portraits', [...SPRITES.portraits.toned, ...SPRITES.portraits.tonedEvolutions]], ['walkers', SPRITES.walkers.ids], ['riders', SPRITES.riders.ids]]) {
+  for (const [kind, ids] of [['portraits', [...SPRITES.portraits.toned, ...SPRITES.portraits.tonedEvolutions]], ['walkers', SPRITES.walkers.ids.filter(inTones)], ['riders', SPRITES.riders.ids.filter(inTones)]]) {
     for (const id of ids) for (const tone of tones) assert.ok(existsSync(join(CLIENT, 'art', kind, `${id}-${tone}.png`)), `${kind}: ${id}-${tone}.png is missing`);
   }
   // A bust centres on a face inside the portrait.

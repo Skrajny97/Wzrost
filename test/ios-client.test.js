@@ -12,13 +12,14 @@ import { join } from 'node:path';
 import { after, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import cosmetics from '../data/cosmetics.json' with { type: 'json' };
 import settlement from '../data/settlement.json' with { type: 'json' };
 import { clientManifest } from '../tools/client-manifest.mjs';
 import { MODULES, iosClient, namedBy, without } from '../tools/ios-client.mjs';
 import { varsOf } from '../tools/legal-pages.mjs';
 
 const CLIENT = fileURLToPath(new URL('../src/client', import.meta.url));
-const OFF = { BROTHERHOODS: '' };
+const OFF = { BROTHERHOODS: '', EPIC_SKINS: '' };
 const app = iosClient('1.2.3 (abc)', OFF);
 const read = (path) => readFileSync(join(CLIENT, path), 'utf8');
 
@@ -76,7 +77,7 @@ describe('without the Bractwa module', () => {
       if (text !== undefined) assert.equal(sum, createHash('sha256').update(text).digest('hex'), path);
       if (sum !== browser.code[path]) changed.push(path);
     }
-    assert.deepEqual(changed, [...app.files.keys()].filter((path) => /^\s*(\/\/|\/\*) \[Bractwa\]/m.test(read(path))));
+    assert.deepEqual(changed, [...app.files.keys()].filter((path) => MODULES.some(({ mark }) => new RegExp(`^\\s*(//|/\\*) \\[${mark}\\]`, 'm').test(read(path)))));
     assert.ok(changed.length >= 8 && changed.includes('/app.js') && changed.includes('/styles.css'));
     assert.deepEqual([app.manifest.version, app.manifest.minAppBuild], [browser.version, browser.minAppBuild]);
     // The browser's list knows nothing of the app's folder.
@@ -85,13 +86,28 @@ describe('without the Bractwa module', () => {
   });
 });
 
-test('with the module on, the app has the browser’s code whole, but for the marks', () => {
-  const on = iosClient('1', { BROTHERHOODS: 'on' });
+// The epic skins: their files, what the scenes and the portraits call of them,
+// their styles, and the outfits and their looks from the shop's data.
+const { items } = cosmetics;
+const EPIC = [/epic-|epic[A-Z]|\bepic\/|\[?\/?Epick\w+ sk[óo]r\w+|epic skins?\b/, /\blivingMap\b|\blivingOn\b/, ...items.filter((item) => item.living).flatMap(({ id, look }) => [id, look]).map((name) => new RegExp(name))];
+const epic = (text) => text.split('\n').flatMap((line, at) => EPIC.filter((name) => name.test(line)).map((name) => `${at + 1}: ${name.exec(line)[0]}`));
+
+test('without the epic skins nothing of them is in the app’s code, nor their pictures in its list', () => {
+  assert.deepEqual([...app.files].flatMap(([path, text]) => epic(text).map((name) => `${path}:${name}`)), []);
+  assert.deepEqual([...Object.keys(app.manifest.code), ...Object.keys(app.manifest.media)].filter((path) => epic(path).length > 0), []);
+  const there = ['/art.js', '/cosmetics.js', '/scenes.js', '/styles.css', '/epic-fx.js'].map(read);
+  for (const text of there) assert.notDeepEqual(epic(text), []);
+  assert.ok(Object.keys(clientManifest(CLIENT, '1').media).filter((path) => epic(path).length > 0).length >= 24);
+});
+
+test('with the modules on, the app has the browser’s code whole, but for the marks', () => {
+  const on = iosClient('1', { BROTHERHOODS: 'on', EPIC_SKINS: 'on' });
   assert.equal(on.files.get('/screens/brotherhoods.js'), read('/screens/brotherhoods.js'));
   assert.equal(on.files.get('/app.js'), read('/app.js'));
-  assert.ok('/art/brotherhoods/circle.png' in on.manifest.media);
+  assert.equal(on.files.get('/epic-fx.js'), read('/epic-fx.js'));
+  assert.ok('/art/brotherhoods/circle.png' in on.manifest.media && '/art/epic/walkers/skin-mountain-spirit-male.png' in on.manifest.media);
   // Off in the game: when that changes, the app gets it with the players.
-  assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), ['Bractwa']);
+  assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), ['Bractwa', 'Epickie skórki']);
 });
 
 test('a page that starts its joined files starts the sources one by one in the app, without those files', () => {

@@ -1,0 +1,103 @@
+// The epic skins (DECISIONS.md, „Epickie skórki”; the author, 24.12.2026:
+// „Trzeba też dodać skórki które są bardziej efektowne i epickie niż te
+// wynikające z ewolucji”): outfits of the Sklep Systemu with `living` in
+// data/cosmetics.json, behind EPIC_SKINS. While it is off nothing of them is
+// on the page or for sale, and nobody can put one on; with it on they are
+// goods as any outfit. And what the data says of one still being drawn is true,
+// and keeps the switch off. How they look: epic-fx.test.js.
+
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+
+import { varsOf } from '../tools/legal-pages.mjs';
+import { checkLiving, loadData, validateData } from '../tools/validate-data.mjs';
+import { content } from './helpers/content.js';
+import { useServer } from './helpers/server.js';
+
+const skins = content.cosmetics.filter((item) => item.living);
+
+/** A server with these switches, and a warrior with points enough. */
+function world(vars) {
+  const { call, db, signUp } = useServer(vars);
+  let cookie;
+  const as = (method, path, body) => call(method, path, { cookie, body });
+  return {
+    as,
+    db,
+    async warrior({ points = 3000 } = {}) {
+      ({ cookie } = await signUp('gorski'));
+      await as('POST', '/api/character', { name: 'Górski', classId: 'warrior', appearance: 'male' });
+      await (await db()).prepare('UPDATE characters SET level = 30, class_level = 30, system_points = ?').bind(points).run();
+    },
+    goods: async () => (await as('GET', '/api/content')).data.cosmetics.items,
+    row: async () => (await db()).prepare('SELECT system_points, cosmetics FROM characters').first(),
+  };
+}
+
+test('one for the Warrior and one for the Mage so far, 1500 Punktów Systemu each, behind their switch', () => {
+  assert.deepEqual(skins.map(({ id, kind, classId, price, living, switch: by }) => [id, kind, classId, price, living, by]), [
+    ['mountain-spirit', 'outfit', 'warrior', 1500, 'mountain', 'epicSkins'],
+    ['wrath-of-heavens', 'outfit', 'mage', 1500, 'storm', 'epicSkins'],
+  ]);
+});
+
+describe('while EPIC_SKINS is off', () => {
+  const { as, db, goods, row, warrior } = world();
+
+  test('nothing of them is on the page, for sale or worn', async () => {
+    await warrior();
+    assert.deepEqual((await goods()).filter((item) => item.living || item.switch === 'epicSkins'), []);
+    for (const { id } of skins) {
+      const bought = await as('POST', '/api/cosmetics/buy', { id });
+      assert.deepEqual([bought.status, bought.data.error.code], [400, 'invalid_cosmetic'], id);
+      const worn = await as('POST', '/api/cosmetics/wear', { kind: 'outfit', id });
+      assert.deepEqual([worn.status, worn.data.error.code], [400, 'invalid_cosmetic'], id);
+    }
+    assert.equal((await row()).system_points, 3000);
+    // One from when it was on cannot be put on either, and taking one off goes.
+    await (await db()).prepare('UPDATE characters SET cosmetics = ?').bind(JSON.stringify({ owned: ['mountain-spirit'], outfit: 'mountain-spirit' })).run();
+    assert.equal((await as('POST', '/api/cosmetics/wear', { kind: 'outfit', id: 'mountain-spirit' })).status, 400);
+    const bare = await as('POST', '/api/cosmetics/wear', { kind: 'outfit', id: null });
+    assert.deepEqual([bare.status, bare.data.character.cosmetics.outfit], [200, null]);
+  });
+});
+
+describe('with EPIC_SKINS on', () => {
+  const { as, goods, row, warrior } = world({ EPIC_SKINS: 'on' });
+
+  test('the page has them, a character buys the one of its class and wears it', async () => {
+    await warrior();
+    assert.deepEqual((await goods()).filter((item) => item.living).map((item) => item.id), skins.map((item) => item.id));
+    assert.equal((await as('POST', '/api/cosmetics/wear', { kind: 'outfit', id: 'mountain-spirit' })).data.error.code, 'not_owned');
+    assert.equal((await as('POST', '/api/cosmetics/buy', { id: 'wrath-of-heavens' })).data.error.code, 'other_class');
+    assert.equal((await as('POST', '/api/cosmetics/buy', { id: 'mountain-spirit' })).status, 200);
+    assert.equal((await row()).system_points, 1500);
+    const { character } = (await as('POST', '/api/cosmetics/wear', { kind: 'outfit', id: 'mountain-spirit' })).data;
+    assert.equal(character.cosmetics.outfit, 'mountain-spirit');
+  });
+});
+
+describe('what is still to come of one', () => {
+  const on = [{ EPIC_SKINS: 'on' }];
+  const changed = (more) => {
+    const data = loadData();
+    Object.assign(data.cosmetics.items.find((item) => item.id === 'mountain-spirit'), more);
+    return data;
+  };
+
+  test('the data tells it as it is, and the switch is off in the game and on the test version for as long', () => {
+    assert.deepEqual(validateData(), []);
+    if (skins.some((item) => item.unfinished)) for (const env of [null, 'test']) assert.notEqual(varsOf(env).EPIC_SKINS, 'on');
+  });
+
+  test('a piece said to be there and missing, or the other way round, stops the check; so does the switch too early', () => {
+    const said = (data, vars = [{}]) => checkLiving(data, vars).filter((error) => error.includes('mountain-spirit'));
+    assert.deepEqual(said(loadData()), []);
+    if (skins[0].unfinished?.includes('tones')) assert.match(said(changed({ unfinished: undefined })).join(), /brak odcieni portraits\/skin-mountain-spirit-male/);
+    assert.match(said(changed({ unfinished: ['tones', 'walk-male'] })).join(), /walk-male jest w unfinished, a obrazek .* już jest/);
+    assert.match(said(changed({ look: 'skin-nobody' })).join(), /brak obrazka src\/client\/art\/portraits\/skin-nobody-female\.png/);
+    assert.match(said(changed({ switch: undefined })).join(), /przełącznikiem epicSkins/);
+    assert.match(said(changed({ unfinished: ['tones'], since: '2027-01-10' }), on).join(), /brakuje jeszcze: tones/);
+    assert.match(said(changed({ since: undefined }), on).join(), /dzień premiery \(since\)/);
+  });
+});

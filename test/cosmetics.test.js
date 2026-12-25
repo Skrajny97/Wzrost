@@ -120,6 +120,11 @@ describe('the Sklep Systemu in the engine', () => {
         ['veles', 'outfit', 'Szata Welesa', 800],
         ['dazhbog', 'outfit', 'Szaty Dadźboga', 800],
         ['marzanna', 'outfit', 'Płaszcz Marzanny', 800],
+        // The epic skins, behind EPIC_SKINS (the author, 24.12.2026:
+        // „Najdroższe, z przywiązaniem uwagi do szczegółów, za 1500 Punktów
+        // Systemu”).
+        ['mountain-spirit', 'outfit', 'Duch Gór', 1500],
+        ['wrath-of-heavens', 'outfit', 'Gniew Niebios', 1500],
         // The winter outfits of Szczodre Gody (1044), sold only in December.
         ['winter-warrior', 'outfit', 'Zbroja Szczodrych Godów', 800],
         ['winter-archer', 'outfit', 'Strój Zimowego Strzelca', 800],

@@ -873,6 +873,30 @@
       "look": "skin-gods-shadow"
     },
     {
+      "id": "mountain-spirit",
+      "switch": "epicSkins",
+      "kind": "outfit",
+      "name": "Duch Gór",
+      "description": "Granitowa zbroja z ośnieżonymi szczytami na ramionach i płaszcz, który jest wodospadem: woda naprawdę po nim płynie. Wojownik nosi ją na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "price": 1500,
+      "classId": "warrior",
+      "look": "skin-mountain-spirit",
+      "living": "mountain",
+      "unfinished": ["tones"]
+    },
+    {
+      "id": "wrath-of-heavens",
+      "switch": "epicSkins",
+      "kind": "outfit",
+      "name": "Gniew Niebios",
+      "description": "Korona z piorunów i płaszcz z burzowej chmury, przez który przebiegają błyskawice. Mag nosi je na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "price": 1500,
+      "classId": "mage",
+      "look": "skin-wrath-of-heavens",
+      "living": "storm",
+      "unfinished": ["tones"]
+    },
+    {
       "id": "winter-warrior",
       "kind": "outfit",
       "name": "Zbroja Szczodrych Godów",
