@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-wrath-of-heavens-female-sit",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture: a queen of the storm sits on a horse, seen exactly from the side, facing right. Her near leg in dark grey cloth trousers: the slender thigh lies level forward from under the pale edge of her long grey skirt to the bent knee, lighter above, darker below, with two soft folds; below the knee the shin goes straight down into the dark brown boot. Her near arm is bent at the elbow: the slim grey sleeve reaches level forward to a pale cuff, then a small bare hand of light natural skin closed in a fist with a few finger lines. The lower end of her cloak of dark violet storm cloud is rounded puffs of cloud with a dark outline. Crisp dark outline, clear flat clusters of shade, no loose pixels. The horse, the saddle and the reins are not drawn; no weapon, no second leg, no second arm, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-sit-gf.png",
+  "mask": "art/inputs/riders/epic-sit-gf-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0800655284192827
+  },
+  "images": 1
+}

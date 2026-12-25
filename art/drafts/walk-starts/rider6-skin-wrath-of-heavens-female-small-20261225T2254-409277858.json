@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-wrath-of-heavens-female-small",
+  "tool": "pixellab resize",
+  "description": "a beautiful queen of the storm, sitting, seen exactly from the side, silver hair, red lips, a golden crown of four rays, a cloak and collar of dark violet storm cloud with golden lightning, crisp clean pixel art",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-sit-gf.png",
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.011458383984035914
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-mountain-spirit-male-sit",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture: an old mountain warrior sits on a horse, seen exactly from the side, facing right. His near leg in moss-green cloth trousers: the thigh of ordinary thickness lies level forward from under the steel hip plate to the knee, lighter above, darker below, with two or three soft folds; the knee is bent under its round steel cap, a brown strap behind it, the shin goes straight down into the white fur and the steel greave. His near arm is bent at the elbow: a steel bracer with moss reaches level forward and ends in a steel gauntlet closed in a round fist. Crisp dark outline, clear flat clusters of shade, no loose pixels. The horse, the saddle and the reins are not drawn; no weapon, no second leg, no second arm, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-sit-dm.png",
+  "mask": "art/inputs/riders/epic-sit-dm-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08017510273721483
+  },
+  "images": 1
+}
