@@ -1,0 +1,23 @@
+{
+  "id": "rider6-skin-epic-bird-male-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "a tall athletic man, the Bird of Vyraj; a polished golden falcon half-mask with one sharp curved beak pointing right and one slanted eye glowing bright turquoise white covers only his brow, eye and nose, below it his human mouth and strong clean-shaven jaw are bare, light natural skin; no golden helmet: the whole top and back of his head is covered by long emerald and teal feathers with golden tips that sweep back from the golden brow in one calm crest and hang behind the neck; a mantle of small overlapping emerald feathers with thin golden edges on the shoulders; the whole arm in emerald and black plate armour with thin golden edges, no bare upper arm, only the hand bare; a cloak of long folded peacock plumes hanging close behind him from the shoulders, dark teal at the top and bright green at the bottom, calm, in one simple shape, its lower end carrying one big violet blue peacock eye with a golden rim; close-fitting emerald and black armour with thin golden edges, a golden belt, golden rims round the knee plate, dark greaves and dark boots; this same person riding, no bow, no weapon anywhere, nothing in the hands but the reins; the cloak ends behind the saddle above the foot; seated on horseback, not standing, not crouching: sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile, facing right; both forearms reaching forward, the two hands together in front of the body holding short reins; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole foot at the bottom with the toes pointing right; the far leg not drawn at all; the whole figure inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-8/portraits/lucznik-A-gra.png",
+      "usage": "the character's look: this same person, the golden falcon half-mask with the turquoise eye, the bare mouth and jaw, the crest of emerald feathers, the feather mantle, the emerald and black armour with golden edges, the peacock plumes with violet blue eyes and the colours, the arms in armour, drawn the same way; not the standing pose and nothing that is held in the hands"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08073124504089356
+  },
+  "images": 4
+}
