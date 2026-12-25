@@ -53,3 +53,28 @@ const [found] = await select(`SELECT COUNT(json_extract(settlement, '$.masters')
   COUNT(json_extract(settlement, '$.meetings')) AS meetings,
   COALESCE(SUM((SELECT MAX(value) FROM json_each(settlement, '$.rewarded')) > 4), 0) AS rewarded FROM characters`);
 for (const [name, count] of Object.entries(found)) console.log(`${name}: ${count > 0 ? 'some' : 'none'}`);
+
+// How many characters hold which standing with the Bractwa of the game today,
+// for the author's choice between moving the standings to the glade and
+// starting anew with a reward (25.12.2026): those of players seen in the last
+// 14 days, by the highest standing of the four and with each Bractwo. Counts
+// from three on.
+const LEAST = 3;
+const few = (n) => (n > 0 && n < LEAST ? `<${LEAST}` : String(n ?? 0));
+const BRACTWA = { hunters: 'Łowcy', herbalists: 'Zielarze', smiths: 'Kowale', merchants: 'Kupcy' };
+const STANDINGS = [['Obcy', 0], ['Znajomy', 50], ['Stały klient', 250], ['Zaufany', 700], ['Przyjaciel', 1400]];
+const points = (id) => `COALESCE(json_extract(settlement, '$.reputation.${id}'), 0)`;
+const seen = "role IN ('player', 'aside') AND seen_at > ?";
+const since = Date.now() - 14 * 86400000;
+const within = (value) => STANDINGS.map(([, from], index) => `COALESCE(SUM(${value} >= ${from}${index + 1 < STANDINGS.length ? ` AND ${value} < ${STANDINGS[index + 1][1]}` : ''}), 0) AS s${index}`).join(', ');
+const told = (row) => STANDINGS.map(([name], index) => `${name} ${few(row[`s${index}`])}`).join(', ');
+const highest = `MAX(${Object.keys(BRACTWA).map(points).join(', ')})`;
+const [people] = await select(`SELECT COUNT(*) AS n, ${within('top')} FROM (SELECT ${highest} AS top FROM characters WHERE ${seen})`, [since]);
+console.log(`postaci w grze przez ostatnie 14 dni: ${few(people.n)}`);
+console.log(`  najwyższy stopień z czterech: ${told(people)}`);
+for (const [id, name] of Object.entries(BRACTWA)) {
+  const [row] = await select(`SELECT ${within('mine')} FROM (SELECT ${points(id)} AS mine FROM characters WHERE ${seen})`, [since]);
+  console.log(`  ${name}: ${told(row)}`);
+}
+const [levels] = await select(`SELECT COALESCE(SUM(level < 50), 0) AS low, COALESCE(SUM(level >= 50 AND level < 150), 0) AS middle, COALESCE(SUM(level >= 150), 0) AS high FROM (SELECT level, ${highest} AS top FROM characters WHERE ${seen}) WHERE top >= 1400`, [since]);
+console.log(`  Przyjaciele według poziomu: do 49. ${few(levels.low)}, 50–149 ${few(levels.middle)}, od 150. ${few(levels.high)}`);
