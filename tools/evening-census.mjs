@@ -172,8 +172,8 @@ line(
 const unpacked = async (text) => JSON.parse(await new Response(new Blob([Buffer.from(text, 'base64')]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 const sides = [];
 for (let from = 0; ; from += 60) {
-  const rows = await select(`SELECT i.id, i.ratio, i.winner = 'target' AS kept, i.fight, c.level FROM invasions i JOIN characters c ON c.id = i.target_id WHERE i.${SETTLED} AND i.fight IS NOT NULL ORDER BY i.id LIMIT 60 OFFSET ?`, [from]);
-  for (const row of rows) sides.push({ ratio: row.ratio, kept: row.kept, high: row.level >= 100, size: (await unpacked(row.fight)).allies?.length ?? 0 });
+  const rows = await select(`SELECT i.id, i.ratio, i.winner = 'target' AS kept, i.fight, c.level, v.level AS other FROM invasions i JOIN characters c ON c.id = i.target_id LEFT JOIN characters v ON v.id = i.invader_id WHERE i.${SETTLED} AND i.fight IS NOT NULL ORDER BY i.id LIMIT 60 OFFSET ?`, [from]);
+  for (const row of rows) sides.push({ ratio: row.ratio, kept: row.kept, high: row.level >= 100, levels: row.other ? row.other / row.level : 1, size: (await unpacked(row.fight)).allies?.length ?? 0 });
   if (rows.length < 60) break;
 }
 const bySize = (name, rows) => line(name, [1, 2, 3, 4].map((size) => {
@@ -183,6 +183,40 @@ const bySize = (name, rows) => line(name, [1, 2, 3, 4].map((size) => {
 bySize('ilu broni się naraz', sides);
 bySize('ilu broni się naraz, silniejszy Najeźdźca', sides.filter((row) => row.ratio > 1.2));
 bySize('ilu broni się naraz, obrońca od 100. poziomu', sides.filter((row) => row.high));
+// What the defence's wins hang on where the penalty evens the strengths out
+// (ratio over 1.2): a logistic fit on how many stand on its side and on the
+// levels, by Newton's steps, each weight with its error. Sums only.
+const fit = (rows, columns) => {
+  const n = columns.length;
+  let weights = Array(n).fill(0);
+  let inverse = null;
+  for (let step = 0; step < 25; step += 1) {
+    const slope = Array(n).fill(0);
+    const curve = Array.from({ length: n }, (_, at) => Array.from({ length: n }, (__, to) => (at === to ? 1e-6 : 0)));
+    for (const row of rows) {
+      const x = columns.map((column) => column(row));
+      const p = 1 / (1 + Math.exp(-x.reduce((sum, value, at) => sum + value * weights[at], 0)));
+      for (let at = 0; at < n; at += 1) {
+        slope[at] += (row.kept - p) * x[at];
+        for (let to = 0; to < n; to += 1) curve[at][to] += p * (1 - p) * x[at] * x[to];
+      }
+    }
+    const wide = curve.map((one, at) => [...one, ...Array.from({ length: n }, (_, to) => (at === to ? 1 : 0))]);
+    for (let at = 0; at < n; at += 1) {
+      const by = wide[at][at];
+      wide[at] = wide[at].map((value) => value / by);
+      for (let to = 0; to < n; to += 1) if (to !== at) { const take = wide[to][at]; wide[to] = wide[to].map((value, k) => value - take * wide[at][k]); }
+    }
+    inverse = wide.map((one) => one.slice(n));
+    weights = weights.map((value, at) => value + inverse[at].reduce((sum, one, to) => sum + one * slope[to], 0));
+  }
+  return weights.map((value, at) => `${value.toFixed(2)} ± ${Math.sqrt(inverse[at][at]).toFixed(2)}`);
+};
+const evened = sides.filter((row) => row.ratio > 1.2);
+if (evened.length >= 60) {
+  const [one, two, three, levels] = fit(evened, [(row) => Number(row.size === 1), (row) => Number(row.size === 2), (row) => Number(row.size >= 3), (row) => Math.log(row.levels)]);
+  console.log(`  od czego zależy obrona (${evened.length} walk z karą albo tuż przed nią): sam ${one}; dwoje ${two}; troje ${three}; logarytm stosunku poziomów ${levels}`);
+}
 for (const [name, who] of [['klasa obrońcy', 'target_id'], ['klasa Najeźdźcy', 'invader_id']])
   line(`${name}, silniejszy Najeźdźca`, await select(`SELECT c.class_id AS name, COUNT(*) AS n, SUM(i.winner = 'target') AS kept FROM invasions i JOIN characters c ON c.id = i.${who} WHERE i.${SETTLED} AND i.ratio > 1.2 GROUP BY c.class_id ORDER BY c.class_id`));
 const tries = await select(`SELECT n, COUNT(*) AS people, SUM(won = 0) AS none FROM (SELECT invader_id, COUNT(*) AS n, SUM(winner = 'invader') AS won FROM invasions WHERE ${SETTLED} AND invader_id IS NOT NULL GROUP BY invader_id) GROUP BY n ORDER BY n`);
