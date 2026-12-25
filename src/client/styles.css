@@ -839,6 +839,10 @@ a.combat-door:active .combat-door-scene {
   color: var(--text);
 }
 
+.danger-less {
+  white-space: nowrap;
+}
+
 .danger-note {
   font-size: 13px;
 }
@@ -6832,6 +6836,11 @@ button.chat-name {
 
 .participants-scroll {
   overflow-x: auto;
+}
+
+.participants-note {
+  margin: 8px 0 0;
+  font-size: 14px;
 }
 
 .participants-table {

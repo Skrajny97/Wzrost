@@ -90,6 +90,16 @@ export function firstBase(slotId, key, content) {
   return worn.find((id) => first.some((base) => base.id === id)) ?? first[0]?.id ?? null;
 }
 
+// Whether a gear key fights with a magic weapon (a kostur, a kropidło), whose
+// blows are spells: the Mag and the Kleryk, but not the Wielki Inkwizytor's
+// line with its swords, and the Nekromanta's line with the Mag's kostury.
+/**
+ * @param {string} key
+ * @param {Content} content
+ * @returns {boolean}
+ */
+export const magicArmed = (key, content) => content.basesById?.[gearLists(key, content).weapons[0]]?.category === 'magical';
+
 // Who wears a kind of gear (a base's family) beside the classes whose own
 // gear it is, for the cards (the author, 15.11.2026: „niech Nekromanta czy
 // jego dalsze ewolucje mogą nosić tylko to co Mag za broń i w ogóle tak

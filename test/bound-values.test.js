@@ -17,6 +17,7 @@ const SHORT = {
   'card-arena.js ids': 'the rivals offered at once',
   'chat.js ids': 'the items linked in one message',
   'chest.js kinds': 'the kinds of goods in the data',
+  'guild-crest.js CHOOSERS': 'the two roles that choose a crest',
   'guild-help.js WORK_KINDS': 'the kinds of works in the code',
   'guild-siege.js roles': 'the roles of a guild',
   'guild-trials.js gains': 'the kinds of trials in the data',

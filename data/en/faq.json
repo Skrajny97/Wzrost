@@ -117,6 +117,10 @@
       "question": "What makes a blow stronger: the weapon or the statistic?",
       "answer": "Both. At the start of the game the weapon gives more, and with every level the statistic it hits with gives more and more. From character level 50 about two thirds of a blow come from it, so a new weapon raises your damage, but points in your main statistic give more.\n- A sword and an axe hit with Strength, a dagger and a bow with Dexterity, a staff and an aspergillum with Intellect.\n- Some evolutions hit with their weapon by another statistic. Its description on the Stats screen tells you so.\n- The same main statistic strengthens skills the most as well. Strength also adds a little to the plain blows of the classes that do not hit with it, and Intellect a little to their skills.\n- Wisdom also makes the blows of the Mage and the Cleric stronger, and Perception gives every class a chance of a critical hit."
     },
+    "blow-takes": {
+      "question": "How do I work out how much HP a blow takes?",
+      "answer": "Take the Damage of the one who strikes and subtract what the target stops: its Damage reduction for physical blows, or its Magic resistance for spells. A blow for 1000 at someone with 69% Magic resistance takes 310 HP.\nYou can see both numbers under a fight, in the Combatants' stats, and for creatures in the Bestiary.\n- A skill says what percent of the Damage it deals.\n- A critical hit, an evolution's trait, an enchanted weapon and a blow at a weak point deal more.\n- The Combatants' stats already count Pierce, which skips a part of the target's armour or resistance.\n- In players' fights at higher levels blows are weaker, so that a fight lasts a few rounds. These stats already count that too."
+    },
     "stat-reset": {
       "question": "Can I change the points I spent?",
       "answer": "Yes, with “Reset points” on the Stats screen. Up to character level 20 it is free, and later it uses up a Scroll of Oblivion. The System gives you a scroll for every evolution, and the Hermit in the Settlement sells the next one."
@@ -187,7 +191,7 @@
     },
     "invaded": {
       "question": "What do I lose when someone disrupts my exploration?",
-      "answer": "If you beat the Invader, you lose nothing, and you get a Rift Chest on top. If you lose, the Invader takes 10% of the gold and materials of that one exploration. Experience, items and the rest of the loot stay.\n- Those who go with you fight beside you: companions or a Pact's echoes.\n- A stronger Invader loses a part of their HP and of the strength of their blows in that fight. That is the Invader's Penalty.\n- After a defeat you have 48 hours for a rematch.\nIf you do not want such fights, leave the Rift closed."
+      "answer": "If you beat the Invader, you lose nothing, and you get a Rift Chest on top. If you lose, the Invader takes at most 10% of the gold and materials of that one exploration. Experience, items and the rest of the loot stay.\n- Those who go with you fight beside you: companions or a Pact's echoes.\n- A stronger Invader loses a part of their HP and of the strength of their blows in that fight. That is the Invader's Penalty. They also take that much less from you.\n- After a defeat you have 48 hours for a rematch.\nIf you do not want such fights, leave the Rift closed."
     },
     "device": {
       "question": "How do I play on another phone or on a computer?",

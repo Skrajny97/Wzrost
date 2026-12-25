@@ -401,7 +401,7 @@ export function portalFight({ character, equipped, name, portalId, stage, first 
     chests: [],
     recovered: 0,
     allies: allies.map((unit) => combatantView(unit, enemies[0].level, content)),
-    enemiesView: enemies.map((/** @type {any} */ enemy) => combatantView(enemy, player.level, content)),
+    enemiesView: enemies.map((/** @type {any} */ enemy) => combatantView(enemy, player, content)),
     events: fight.events,
   };
   return {

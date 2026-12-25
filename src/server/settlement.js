@@ -844,7 +844,7 @@ function companionView(companion, row, { upgradeCap, materials, anvilDiscount = 
       }),
       ...(form ? [{ name: form.trait.name, text: form.trait.text, brief: form.trait.brief ?? null, form: true }] : []),
     ],
-    skills: companionSkills(at, content()).map((id) => skillView(content().skillsById[id], companionSkillLevel(id, at.classLevel, content()), content(), values.mana, values.wisdomForce, values.critical)),
+    skills: companionSkills(at, content()).map((id) => skillView(content().skillsById[id], companionSkillLevel(id, at.classLevel, content()), content(), values.mana, values.wisdomForce, values.critical, values.skillPower)),
     gear: at.gear.map((item) => itemName(item, content())),
     // What it wears in each of its slots (1287 B: all the character's but
     // the Rdzeń), and whether the item came from the character's bag.

@@ -31,7 +31,7 @@
     "facts": [
       { "id": "defence", "title": "Obrona", "text": "toczy się podczas ostatniej walki Twojej wyprawy" },
       { "id": "reward", "title": "Nagroda", "text": "Odłamki Szczeliny, Honor i skrzynia" },
-      { "id": "risk", "title": "Ryzyko", "text": "{toll}% złota i materiałów z jednej wyprawy" }
+      { "id": "risk", "title": "Ryzyko", "text": "najwyżej {toll}% złota i materiałów z jednej wyprawy" }
     ],
     "open": "Otwórz Szczelinę",
     "keepShut": "Zostaw zamkniętą",
@@ -56,7 +56,7 @@
     "chance": "Szansa na wygraną",
     "about": "około {chance}%",
     "penalty": "Kara Najeźdźcy",
-    "penaltyText": "Masz przewagę nad tą drużyną, więc w tej walce stracisz {penalty}% HP i siły ciosów.",
+    "penaltyText": "Masz przewagę nad tą drużyną, więc w tej walce stracisz {penalty}% HP i siły ciosów, a łupy będą o tyle mniejsze.",
     "noPenalty": "brak",
     "noPenaltyText": "Nie masz przewagi nad tą drużyną, więc walczysz w pełni sił.",
     "win": "Za wygraną zgarniesz",
@@ -84,7 +84,7 @@
     "voidInvasionText": "{name} nie kończy tej wyprawy, więc walki nie było. Odzyskujesz ten Najazd.",
     "wonDefenceText": "Na końcu Twojej wyprawy ze Szczeliny wychodzi {name}. Wygrywasz tę walkę.",
     "lostDefenceText": "Na końcu Twojej wyprawy ze Szczeliny wychodzi {name} i wygrywa. Zabiera {toll}% złota i materiałów z tej wyprawy.",
-    "withPenalty": "Kara Najeźdźcy: −{penalty}% HP i siły ciosów.",
+    "withPenalty": "Kara Najeźdźcy: −{penalty}% HP, siły ciosów i łupów.",
     "taken": "Zabrane z wyprawy",
     "chest": "Skrzynia Szczeliny",
     "revengeNote": "Na rewanż masz czas do {time}. Nie liczy się do dziennych Najazdów.",
@@ -109,8 +109,8 @@
       { "id": "target", "title": "Kogo zakłócisz", "text": "Graczy na poziomach od {from} do {to}, którzy są na wyprawie i nie należą do Twojej gildii." },
       { "id": "fight", "title": "Ostatnia walka", "text": "Najeźdźca czeka na końcu wyprawy, sam i z pełnym HP. Walka toczy się sama." },
       { "id": "party", "title": "Obrońcy", "text": "Wyprawy bronią wszyscy, którzy na nią poszli, z tym HP, które im zostało." },
-      { "id": "penalty", "title": "Kara Najeźdźcy", "text": "Im silniejszy Najeźdźca, tym więcej HP i siły ciosów traci, nawet {most}%, więc obrona zawsze ma szansę." },
-      { "id": "toll", "title": "Przegrana obrona", "text": "Najeźdźca zabiera {toll}% złota i materiałów z tej wyprawy. Z 1000 złota to {example}." },
+      { "id": "penalty", "title": "Kara Najeźdźcy", "text": "Im silniejszy Najeźdźca, tym więcej HP i siły ciosów traci, nawet {most}%, więc obrona zawsze ma szansę. O tyle samo mniejsze są jego łupy." },
+      { "id": "toll", "title": "Przegrana obrona", "text": "Najeźdźca zabiera najwyżej {toll}% złota i materiałów z tej wyprawy. Z 1000 złota to {example}, a gdy jest dużo silniejszy od obrońców, to mniej." },
       { "id": "limits", "title": "Dzienne limity", "text": "Masz {made} Najazdy dziennie, a Twoje wyprawy można zakłócić najwyżej {received} razy. Z tą samą postacią walczysz raz dziennie." },
       { "id": "revenge", "title": "Rewanż", "text": "Po przegranej obronie masz na niego {hours} godzin, poza limitami. Na rewanż nie ma już rewanżu." }
     ],

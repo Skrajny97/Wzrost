@@ -478,6 +478,7 @@ const CREW = `CASE WHEN f.state = 'road' AND EXISTS (SELECT 1 FROM guild_five_me
 const stateReads = (db, row, guild, now, { waiting, way }) => {
   const week = weeksAround(now).current.key;
   const onMap = 'f.map_id = (SELECT id FROM guild_maps WHERE guild_id = ? AND week = ?)';
+  const today = dayNow(now);
   return [
     firstDue(db, now, guild.id),
     db.prepare('SELECT * FROM guild_maps WHERE guild_id = ? AND week = ?').bind(guild.id, week),
@@ -490,7 +491,9 @@ const stateReads = (db, row, guild, now, { waiting, way }) => {
          JOIN characters c ON c.id = s.character_id AND c.created_at <= s.sat_at WHERE ${onMap}${waiting ? " AND f.state = 'waiting'" : ''} ORDER BY s.sat_at, s.character_id`,
       )
       .bind(guild.id, week),
-    db.prepare('SELECT s.door, s.five_id FROM guild_five_members s WHERE s.character_id = ? AND s.day = ? AND s.sat_at >= ?').bind(row.id, dayNow(now).key, row.created_at),
+    // Its own seats of the day, and of the day before: that five may still be
+    // on its way (`away`).
+    db.prepare('SELECT s.door, s.five_id, s.day FROM guild_five_members s WHERE s.character_id = ? AND s.day IN (?, ?) AND s.sat_at >= ?').bind(row.id, today.key, dayNow(today.startsAt - 1).key, row.created_at),
   ];
 };
 
@@ -507,7 +510,8 @@ function stateFrom(row, map, { fives, people, seats }, now) {
     progress,
     fallen,
     states: placeStates(map.map, progress, content()),
-    seats: { place: seats.results.some((one) => !one.door), door: seats.results.some((one) => one.door) },
+    seats: { place: seats.results.some((one) => one.day === today.key && !one.door), door: seats.results.some((one) => one.day === today.key && one.door) },
+    away: fives.results.some((five) => five.state === 'road' && seats.results.some((one) => one.five_id === five.id)),
   };
 }
 
@@ -1098,6 +1102,10 @@ export async function mapTodo(db, row, guild, now) {
   const { state, won, great } = await weekOf(db, row, guild, now, { chests: true, seats: true });
   if (won.length > 0 || great.length > 0) return true;
   if (!state) return false;
-  const ids = [...state.map.map.places.map((place) => place.id), ...state.map.map.doors.map((door) => DOOR + door.band)];
+  // With its five on the way, the seat of a new day at a place can wait till
+  // they are back (the author, 25.12.2026: „W Bramie Wypraw swieci sie zolta
+  // kropka jak druzyna jest w drodze”); a door of the Serce, open on Sunday
+  // alone, cannot.
+  const ids = [...(state.away ? [] : state.map.map.places.map((place) => place.id)), ...state.map.map.doors.map((door) => DOOR + door.band)];
   return ids.some((id) => !seatAt(state, row, id, now).error);
 }

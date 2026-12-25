@@ -352,7 +352,9 @@ describe('the Druid line in duels', () => {
       const plain = playerCombatant({ character, equipped, name: 'Druid' }, content);
       const duel = duelist({ character, equipped, name: 'Druid' }, 'a0', 'ally', duelTempo(level, level, content), content);
       assert.equal(duel.damageScale, plain.damageScale, character.evolution);
-      assert.equal(combatantView(duel, level, content).damage, combatantView(plain, level, content).damage);
+      // The table tells them as they strike there, the duel's tempo in them
+      // (25.12.2026).
+      assert.equal(combatantView(duel, level, content).damage, combatantView({ ...plain, blow: 1 / duelTempo(level, level, content) }, level, content).damage);
       assert.equal(duel.summonScale, undefined);
       // The HP on its card, every blow weaker by the duel's tempo (#469).
       assert.equal(duel.maxHp, plain.maxHp);

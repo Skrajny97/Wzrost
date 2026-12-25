@@ -33,9 +33,9 @@
 
 import { classLevelFactor, playerCombatant } from './combatant.js';
 import { evolutionName, evolutionOf, nextFormOf } from './evolutions.js';
-import { armorPierce, cappedChance, critChance, reduction } from './formulas.js';
+import { armorPierce, cappedChance, critChance, reduction, weaponSpell } from './formulas.js';
 import { autoPointsOf, gearKey } from './gear.js';
-import { combatValues, equipVerdict, formPower, gearVerdict, healingForce, manaShield, ownRecovery, powerGear, powerOf, powerVerdict, weaponSpell } from './preview.js';
+import { combatValues, equipVerdict, formPower, gearVerdict, healingForce, manaShield, ownRecovery, powerGear, powerOf, powerVerdict } from './preview.js';
 import { baseClassLevel, canUse, equipBlock, generateItem, levelFits, regearItem, wearLevelFor, wornNow } from './items.js';
 import { explorationGold } from './mining.js';
 import { questPeriod, samePeriod, zoneMidnight } from './quests.js';
@@ -1065,9 +1065,11 @@ export function companionValues(companion, owner, content, gear = null) {
   const tuning = balance.combat;
   const level = at.level;
   const scale = unit.damageScale * (1 + (unit.damageBonus ?? 0));
+  const spell = weaponSpell(unit, balance);
   return {
-    damageMin: Math.round(unit.weapon.min * scale),
-    damageMax: Math.round(unit.weapon.max * scale),
+    // As the character's own (preview.js combatValues).
+    damageMin: Math.round(unit.weapon.min * scale * spell),
+    damageMax: Math.round(unit.weapon.max * scale * spell),
     damage: ((unit.weapon.min + unit.weapon.max) / 2) * scale,
     armor: Math.round(unit.armor),
     reduction: reduction(unit.armor, level, balance),
@@ -1088,6 +1090,8 @@ export function companionValues(companion, owner, content, gear = null) {
     wisdomForce: unit.wisdomForce ?? 0,
     // How many times harder its critical hit is, its Percepcja in it.
     critical: tuning.critMultiplier + (unit.critPower ?? 0),
+    // And how much stronger its Intelekt makes its skills' blows.
+    skillPower: unit.skillPower ?? 1,
   };
 }
 

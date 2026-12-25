@@ -16,6 +16,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import {
+  combatValues,
   armorPierce,
   cappedChance,
   companionCombatant,
@@ -134,8 +135,13 @@ describe('Moc czarów (1689 A)', () => {
     assert.equal(armorPierce(monsterCombatant({ monsterId: plainMonster, level: 200, id: 'e1' }, content), 200, balance), 0);
   });
 
-  test('Postać › Statystyki: the Parametry dodatkowe show the power', () => {
-    const { character, equipped } = playerAt('mage');
-    assert.equal(extraValues(character, equipped, content).spellPower, 1.5);
+  test('Postać › Statystyki: the Obrażenia have the power in them, with nothing told apart (25.12.2026)', () => {
+    for (const [classId, times] of [['mage', 1.5], ['cleric', 1.5], ['warrior', 1], ['archer', 1], ['shadow', 1]]) {
+      const { character, equipped } = playerAt(classId);
+      const values = combatValues(character, equipped, content);
+      assert.equal(values.spell, times, classId);
+      assert.ok(Math.abs((values.damageMin + values.damageMax) / 2 / values.damage - times) < 0.02, `${classId}: ${values.damageMin}–${values.damageMax}, ${values.damage}`);
+      assert.equal('spellPower' in extraValues(character, equipped, content), false);
+    }
   });
 });

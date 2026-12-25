@@ -220,8 +220,8 @@ export function conquestDefenderFight({ attacker, defender, bar, seed, power = 1
     actions: fight.actions,
     replay: {
       won: fight.won,
-      allies: [combatantView(ally, foe.level, content)],
-      enemies: [combatantView(foe, ally.level, content)],
+      allies: [combatantView(ally, foe, content)],
+      enemies: [combatantView(foe, ally, content)],
       events: fight.events,
     },
   };

@@ -1343,7 +1343,7 @@ export function simulateHunt(
       recovered: 0,
       ...(!brief && {
         allies: allies.map((unit) => combatantView(unit, enemies[0].level, content)),
-        enemiesView: enemies.map((/** @type {Record<string, any>} */ enemy) => combatantView(enemy, ally.level, content)),
+        enemiesView: enemies.map((/** @type {Record<string, any>} */ enemy) => combatantView(enemy, ally, content)),
         events: fight.events,
       }),
     };

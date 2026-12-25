@@ -163,7 +163,7 @@ export function skillDemo(skillId, content) {
   }
   return {
     allies: [combatantView(player, enemies[0].level, content)],
-    enemies: enemies.map((/** @type {any} */ enemy) => combatantView(enemy, player.level, content)),
+    enemies: enemies.map((/** @type {any} */ enemy) => combatantView(enemy, player, content)),
     events: result.events,
     won: result.won,
   };
