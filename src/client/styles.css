@@ -18281,6 +18281,48 @@ button.farm-plot {
   line-height: 1.35;
 }
 
+/* A Bractwo's standing on the glade (huts-guild.js): the bar to the next one,
+   what it gives, and its reward, gold-edged. */
+.settlement-standing-meter .meter-track {
+  height: 8px;
+  border: 1px solid var(--bark-line);
+  background: var(--bg-deep);
+}
+
+.settlement-standing-meter .meter-fill {
+  height: 100%;
+  background: var(--gold);
+}
+
+.settlement-standing-perks {
+  font-size: 14px;
+}
+
+.settlement-standing-perks ul {
+  margin: 2px 0 0;
+  padding-left: 18px;
+}
+
+.settlement-standing-label {
+  font-weight: 600;
+}
+
+.settlement-standing-reward {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  background: var(--bg-deep);
+  font-size: 14px;
+}
+
+.settlement-standing-reward ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
 /* The Teren Bractw (huts-view.js). On a phone, from the top and without
    scrolling: what waits now, the stores with the picture of the whole glade
    under them from edge to edge, and the four Bractwa, each under its hut. The
@@ -22358,6 +22400,17 @@ button.tale-seal-face {
   white-space: nowrap;
 }
 
+@media (max-width: 377px) {
+  .oak-line--short {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .oak-line--short > b {
+    font-size: 15px;
+  }
+}
+
 :root:not([data-layout='desktop']) .settlement-board-side > .oak-line {
   display: none;
 }
@@ -22799,43 +22852,14 @@ button.tale-seal-face {
   gap: 16px;
 }
 
-.settlement-standing-meter .meter-track {
-  height: 8px;
-  border: 1px solid var(--bark-line);
-  background: var(--bg-deep);
-}
-
-.settlement-standing-meter .meter-fill {
-  height: 100%;
-  background: var(--gold);
-}
-
-.settlement-standing-perks {
-  font-size: 14px;
-}
-
-.settlement-standing-perks ul {
-  margin: 2px 0 0;
-  padding-left: 18px;
-}
-
-.settlement-standing-perks--next {
-  color: var(--text-muted);
-}
-
-.settlement-standing-label {
-  font-weight: 600;
-}
-
-/* The reward for a new standing (593 A and B): gold-edged, with "Odbierz";
-   so is a friend's present of the week on a resident's place (818.2). */
-.settlement-standing-reward,
+/* What waits on a resident's card, gold-edged, with "Odbierz": the reward for a
+   new standing (593 A and B) and a friend's present of the week (818.2). */
 .settlement-gift-present {
   display: grid;
   gap: 6px;
   margin: 4px 0;
   padding: 8px 10px;
-  border: 1px solid var(--gold, #e0b84c);
+  border: 1px solid var(--gold);
   border-radius: 6px;
   background: var(--bg-deep);
   font-size: 14px;
@@ -22847,11 +22871,6 @@ button.tale-seal-face {
 
 .settlement-gift-present .standing-gifts-goods {
   margin: 2px 0 6px;
-}
-
-.settlement-standing-reward ul {
-  margin: 0;
-  padding-left: 18px;
 }
 
 .settlement-greeting {
@@ -31820,6 +31839,7 @@ p.gmap-sheet-line {
   left: var(--trail-room, 0px);
 }
 
+.epic-figure--soft,
 .scene-walk--soft .epic-figure,
 .scene-walk--soft .epic-marks,
 .scene-walk--soft-afoot .scene-member--afoot .epic-figure,
@@ -31839,6 +31859,40 @@ p.gmap-sheet-line {
   image-rendering: auto;
 }
 
+/* Such a figure on its portrait, with a whole number of the screen's pixels to
+   each of its own: the size and the place come from epic-size.js, and all that
+   keeps to the figure takes them, its light, the halo of an aura and a pet. */
+.portrait-art--even > .sprite--portrait,
+.portrait-art--even .portrait-pet-figure {
+  inset: auto auto var(--even-bottom) var(--even-left);
+  width: var(--even-width);
+  height: var(--even-height);
+}
+
+.portrait-art--even > .sprite--portrait {
+  max-width: none;
+  object-fit: fill;
+}
+
+/* (A few rows higher than the picture: epic-fx.js epicPortrait.) */
+.portrait-art--even > .epic-portrait {
+  height: auto;
+}
+
+.portrait-art--even .portrait-pet-figure {
+  translate: none;
+}
+
+.portrait-art--even .portrait-pet-figure--ground {
+  bottom: 0;
+}
+
+/* Another player's (.profile-portrait): with room for two of a plain screen's
+   pixels to each of the figure's. */
+.profile-portrait:has(.epic-portrait) {
+  width: 188px;
+}
+
 /* An epic skin's card in the Sklep Systemu (epic-card.js). Its tag is a plate of
    gold among the outlined ones (.shop-until). */
 .shop-epic {
@@ -31849,38 +31903,56 @@ p.gmap-sheet-line {
   font-weight: 700;
 }
 
-/* Under all of the card the character on its way, in a scene no higher than it
-   needs (--high, in the scene's own pixels): the land behind keeps to the path
-   and not to the sky, and is a little darker, so that the skin stands out. */
+/* The character in it twice as large as on the other cards, on a calm dark
+   ground: on a phone over the words, across the card; beside them where the list
+   itself has room for both (on a tablet it is as narrow as on a phone). The box is
+   as high as the figure (--even-height, epic-size.js), with a little over its
+   head. */
+.shop-items:has(> .shop-item--epic) {
+  container-type: inline-size;
+}
+
 .shop-item--epic {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.shop-show {
+  height: calc(var(--even-height, 256px) + 12px);
+  aspect-ratio: auto;
+  background: radial-gradient(ellipse 150px 170px at 50% 58%, #2b342f, #171d18 62%, #101410);
+}
+
+/* Its name is larger too, with the tag beside it where both fit in a line. */
+.shop-item--epic .shop-item-text {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
 }
 
-.shop-way,
-.shop-way-note {
+.shop-item--epic .shop-item-text > p {
   flex: 0 0 100%;
-  min-width: 0;
 }
 
-.shop-way {
-  border: 1px solid var(--bark-line);
-  border-radius: 4px;
+.shop-item--epic .shop-item-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 22px;
 }
 
-.shop-way-note {
-  margin: 0;
-}
+@container (min-width: 600px) {
+  .shop-item--epic {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 18px;
+  }
 
-.shop-way .scene-walk {
-  height: calc(var(--high) * var(--far, 1));
-  border-radius: 3px;
-}
-
-.shop-way .scene-land {
-  top: auto;
-  bottom: 0;
-  height: 192px;
-  opacity: 0.72;
+  .shop-show {
+    width: 248px;
+  }
 }
 /* [/Epickie skórki] */
 
@@ -34397,14 +34469,15 @@ a.social-button {
   grid-column: 1 / -1;
 }
 
-@media (min-width: 600px) {
-  .pvp-arena-rival {
-    grid-template-columns: 64px minmax(0, 1fr) auto;
-  }
+/* The buttons beside the rival only in a computer's wide column: a tablet's
+   is as narrow as a phone's, and they left the words no room there (a
+   player's report of 25.12.2026, of the Karty on an 11" tablet). */
+:root[data-layout='desktop'] .pvp-arena-rival {
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+}
 
-  .pvp-arena-fight {
-    grid-column: auto;
-  }
+:root[data-layout='desktop'] .pvp-arena-fight {
+  grid-column: auto;
 }
 
 /* The Arena drużynowa (team-arena.js, #233): the team, the character and
@@ -34494,8 +34567,8 @@ a.social-button {
 }
 
 /* "Graj" and „Szybka partia” of the Arena's Karty (1490 A): side by side
-   under the rival on a phone, one over the other beside it on a wider
-   screen. */
+   under the rival on a phone and a tablet, one over the other beside it on
+   a computer. */
 .pvp-arena-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -34507,11 +34580,9 @@ a.social-button {
   grid-column: auto;
 }
 
-@media (min-width: 600px) {
-  .pvp-arena-actions {
-    grid-template-columns: minmax(0, 1fr);
-    grid-column: auto;
-  }
+:root[data-layout='desktop'] .pvp-arena-actions {
+  grid-template-columns: minmax(0, 1fr);
+  grid-column: auto;
 }
 
 /* „Rozegraj pozostałe partie ({count})” of the Karty (#338) under "Graj"

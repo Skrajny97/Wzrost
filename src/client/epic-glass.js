@@ -2,10 +2,11 @@
 // „Żywy Witraż” (epic-paint.js), a stained-glass window in a cleric's shape. The
 // light lives in his chest and beats there like a heart. With every beat it
 // breaks out through the panes, one after another and through each at once: over
-// the shoulders to the crown and to the crystal on the staff, down the robe, and
-// down the long blue panes of the cloak to their tips. Every pane takes the
-// light in its own colour, and the lead between them stays dark. Just before it
-// comes a pane dims, as if it held its breath.
+// the shoulders to the crown and to the crystal on the staff, down the robe and
+// the violet folds of a gown to the hem, and down the long blue panes of the
+// cloak to their tips. Every pane takes the light in its own colour, and the
+// lead between them stays dark. Just before it comes a pane dims, as if it held
+// its breath.
 //
 // All of it is on the figure: nothing flies off it or round it. Which pixels are
 // one pane, and when the light comes to it, its map says (tools/epic-maps.py
@@ -21,13 +22,14 @@ import { PART, PARTS, chance, colours, like, mod, upTo } from './epic-pixels.js'
 export const BEAT = { portrait: 30, walk: 24, ride: 24 };
 
 // The glass from dark to blazing, in the skin's own colours.
-/** @typedef {'topaz' | 'ruby' | 'amethyst' | 'sapphire'} Glass */
+/** @typedef {'topaz' | 'ruby' | 'amethyst' | 'sapphire' | 'violet'} Glass */
 /** @type {Record<Glass, Uint32Array>} */
 const GLASS = {
   topaz: colours('2d0602 5b210c 9a4330 c76530 ef9b35 fbd957 fff68e fffbd5'),
   ruby: colours('1e0101 520810 9a142d d52639 ee6543 f69a40 fdd46b fff7c5'),
   amethyst: colours('130206 391939 712270 8c2d97 bb5aab e89298 fee4ea'),
   sapphire: colours('00031e 1b2456 25367f 295ba8 3788ce 48b7ec 70dcf7 e0f8ff'),
+  violet: colours('2a0c2c 471b4d 612471 7b34a5 a862d8 cf9cf2 efdcff'),
 };
 const KINDS = /** @type {Glass[]} */ (Object.keys(GLASS));
 /** The ramp of the panes in each glass. @param {Uint32Array} own @returns {Record<string, Uint32Array>} */

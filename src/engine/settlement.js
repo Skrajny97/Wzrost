@@ -73,7 +73,7 @@ export const guildPoints = (relations, content) =>
   Object.fromEntries(content.settlement.brotherhoods.map((/** @type {{ id: string, resident: string }} */ { id, resident }) => [id, relations?.[resident] ?? 0]));
 
 // The relations with the residents, where the four who speak for a Bractwo are
-// at least as high as what the character had with it before 0.8.84
+// at least as high as what the character had with it before 0.8.85
 // (`reputation`, by the Bractwo), when each had a reputation of its own.
 // Nothing adds to that any more, so read so every time it changes nothing
 // twice, and nobody loses a standing.
@@ -1025,7 +1025,7 @@ export function plainWorth(order, content) {
 }
 
 // The gold a special order or one of quality pays besides (question 82 and
-// 90 A): since 0.8.84 its level's gold once more, where it had been twice the
+// 90 A): since 0.8.85 its level's gold once more, where it had been twice the
 // reputation. Known by what the order says it is worth, so one hung before
 // pays it too. The week's order, which already pays for forty hours of
 // exploring, and the day's pay nothing more.

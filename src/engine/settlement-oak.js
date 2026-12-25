@@ -12,7 +12,7 @@
 // that a gift, trade or an event brings (the author: „pozniej dopiero
 // dochodzi dąb ze zleceń i relacji z mieszkańcami”). A resident's paid
 // service brings none, so acorns are never bought. Whoever had a standing
-// with the Bractwa before 0.8.84 starts with a few acorns (bonusAcorns; the
+// with the Bractwa before 0.8.85 starts with a few acorns (bonusAcorns; the
 // author: „powinni mieć tylko jakiś bonus za wcześniejsza akceptację”).
 //
 // The numbers are data/settlement.json (`oak`), the privileges those of the
@@ -52,7 +52,7 @@ export const relationDrops = (points, content) => points * content.settlement.oa
 
 /**
  * The acorns a character starts with for the standings it had with the
- * Bractwa before 0.8.84 (`reputation`, which nothing adds to any more): by the
+ * Bractwa before 0.8.85 (`reputation`, which nothing adds to any more): by the
  * highest of them.
  * @param {Record<string, number> | null | undefined} reputation
  * @param {Content} content

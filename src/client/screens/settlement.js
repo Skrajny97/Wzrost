@@ -1698,9 +1698,9 @@ export function mountSettlement(container, { params = {} } = {}) {
 
   // A place on the board: its picture at its own size on the ground, its
   // name, and a dot on the Tablica when an order waits, on the Targowisko
-  // when a parcel does, on the oak when an acorn or a reward does, wherever the
-  // reward for a new standing waits with the resident, and on the Zaklinaczka's
-  // workshop when tonight's Andrzejki fortune does (andrzejki.js, 24.11.2026).
+  // when a parcel does, on the oak when an acorn does, wherever the reward for
+  // a new standing waits with the resident, and on the Zaklinaczka's workshop
+  // when tonight's Andrzejki fortune does (andrzejki.js, 24.11.2026).
   function placeLink(place) {
     const hash = `${SETTLEMENT}/${place.id}`;
     // Under snow in the winter look (December, 1063, or the switch in the

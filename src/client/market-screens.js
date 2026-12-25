@@ -653,7 +653,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
             { id: 'buy', art: 'market-buy', name: t('Kupuję'), hash: `${MARKET}/buy`, note: offers === 0 ? t('nikt nic nie wystawia') : better > 0 ? t('lepsze niż Twoje: {count}', { count: formatNumber(better) }) : t('ofert: {count}', { count: formatNumber(offers) }) },
             { id: 'sell', art: 'market-sell', name: t('Sprzedaję'), hash: `${MARKET}/sell`, note: free > 0 ? t('wolne miejsca: {free} z {all}', { free, all: numbers.limit }) : t('miejsca zajęte: {all} z {all}', { all: numbers.limit }) },
             { id: 'mine', art: 'market-mine', name: t('Moje oferty'), hash: `${MARKET}/mine`, note: bids.outbid > 0 ? t('przebito Twoją ofertę') : t('wystawione: {count}', { count: numbers.open }), dot: bids.outbid > 0 ? t('przebito Twoją ofertę') : null },
-            { id: 'merchants', art: 'market-merchants', name: t('Kupcy'), hash: `${MARKET}/merchants`, note: merchants.wanderer ? t('dziś jest wędrowny handlarz') : t('nowy towar co dzień'), dot: rewardWaits?.() ? t('czeka nagroda') : resident?.present ? t('czeka podarunek') : null },
+            { id: 'merchants', art: 'market-merchants', name: t('Kupcy'), hash: `${MARKET}/merchants`, note: merchants.wanderer ? t('dziś jest wędrowny handlarz') : t('nowy towar co dzień'), dot: rewardWaits() ? t('czeka nagroda') : resident?.present ? t('czeka podarunek') : null },
           ],
           { label: place.name, guide: 'market-door', open },
         ),
