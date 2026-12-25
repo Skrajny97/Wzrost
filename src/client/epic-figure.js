@@ -4,7 +4,7 @@
 // and the painters that put them and the marks of their steps on canvases. No
 // page here: only pictures, canvases and numbers.
 
-import { LIFE, paintMark } from './epic-ground.js';
+import { LIFE, lookOf, paintMark } from './epic-ground.js';
 import { LOOP, STEPS, TICKS, figureOf, paintFigure, roomOf } from './epic-paint.js';
 
 /** @typedef {import('./epic-pixels.js').Board} Board */
@@ -121,13 +121,17 @@ export function boardOn(canvas) {
 
 /**
  * The marks on the road: on each of its canvases (epic-fx.js road) those that
- * fall on it, `mark` at picture `at` of the loop, the mark's `number` its own.
- * @typedef {{ living: Living, place: 'walk' | 'ride', loop: number, every: number, halves: { width: number, height: number, marks: { mark: Mark, at: number, number: number }[] }[] }} Ground
+ * fall on it, `mark` at picture `at` of the loop, the mark's `number` its own,
+ * and it comes so far right (`from`) of the middle of the one who leaves it. The
+ * road goes `back` so many pixels a picture, and `room` is how far left of that
+ * middle the next one in the line begins, where that matters.
+ * @typedef {{ living: Living, place: 'walk' | 'ride', loop: number, every: number, back: number, room?: number, halves: { width: number, height: number, marks: { mark: Mark, at: number, number: number, from: number }[] }[] }} Ground
  * @param {Ground} ground
  * @param {Canvas[]} canvases as many, of their sizes
  * @returns {{ draw: (picture: number) => void }}
  */
-export function groundPainter({ living, place, loop, every, halves }, canvases) {
+export function groundPainter(ground, canvases) {
+  const { living, place, loop, every, back, halves } = ground;
   const boards = canvases.map(boardOn);
   const life = LIFE[living][place];
   const clean = halves.map(() => true);
@@ -146,11 +150,11 @@ export function groundPainter({ living, place, loop, every, halves }, canvases) 
         let some = false;
         if (!clean[half]) board.px.fill(0);
         for (let n = 0; n < marks.length; n += 1) {
-          const { mark, at, number } = marks[n];
+          const { mark, at, number, from } = marks[n];
           const age = Math.floor(((picture - at + loop) % loop) / every);
           if (age >= life) continue;
           some = true;
-          paintMark(board, living, place, mark, number, age);
+          paintMark(board, living, place, mark, number, ground.room === undefined ? age : lookOf(living, place, age, from + ground.room - age * every * back, every * back));
         }
         if (some || !clean[half]) board.show();
         clean[half] = !some;

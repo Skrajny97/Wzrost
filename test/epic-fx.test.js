@@ -1,17 +1,20 @@
 // The epic skins alive (DECISIONS.md, „Epickie skórki”; src/client/epic-paint.js,
-// epic-moth.js, epic-ground.js and epic-fx.js): what their water, storm and
-// light look like at each tick, out of the pictures and the maps the game has,
-// and what the scene of a trip and the page get of them. The rules are the author's: only the art's own
-// pixels, nothing see-through, the face left alone, in step with the walk.
+// epic-moth.js, epic-bird.js, epic-glass.js, epic-ground.js and epic-fx.js): what
+// their water, storm and light look like at each tick, out of the pictures and
+// the maps the game has, and what the scene of a trip and the page get of them.
+// The rules are the author's: only the art's own pixels, nothing see-through,
+// the face left alone, in step with the walk.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 
-import { LIFE, REACH, paintMark } from '../src/client/epic-ground.js';
+import { TRIP } from '../src/client/epic-bird.js';
+import { BEAT } from '../src/client/epic-glass.js';
+import { LIFE, REACH, lookOf, paintMark } from '../src/client/epic-ground.js';
 import { JOURNEY } from '../src/client/epic-moth.js';
 import { LOOP, STEPS, TICKS, figureOf, marksOf, paintFigure } from '../src/client/epic-paint.js';
-import { PART, PARTS, light } from '../src/client/epic-pixels.js';
+import { PART, PARTS, light, mod } from '../src/client/epic-pixels.js';
 import { narratorPage, settled } from './helpers/narrator-page.js';
 import { alphaOf, coloursOf } from './helpers/png.js';
 
@@ -34,7 +37,9 @@ const read = ({ look, living }, appearance, place) => {
   const [kind, size] = SIZES[place];
   return figureOf(living, place, pixels(`art/${kind}/${look}-${appearance}.png`), pixels(`art/epic/${kind}/${look}-${appearance}.png`), size);
 };
-const figures = skins.flatMap((skin) => ['female', 'male'].flatMap((appearance) => Object.keys(SIZES).map((place) => ({ name: `${skin.id} ${appearance} ${place}`, skin, appearance, place, figure: read(skin, appearance, place) }))));
+// (Of a skin that is `unfinished` those pictures it has already.)
+const isThere = (skin, appearance, place) => !skin.unfinished?.includes(`${place}-${appearance}`);
+const figures = skins.flatMap((skin) => ['female', 'male'].flatMap((appearance) => Object.keys(SIZES).filter((place) => isThere(skin, appearance, place)).map((place) => ({ name: `${skin.id} ${appearance} ${place}`, skin, appearance, place, figure: read(skin, appearance, place) }))));
 const boardOf = ({ width, height }) => ({ width, height, px: new Uint32Array(width * height) });
 /** The figure at a tick, on a board that had something else on it. */
 function at(figure, tick, how) {
@@ -82,7 +87,7 @@ describe('the figure of an epic skin at each tick', () => {
       const across = size.width * size.frames;
       const part = (frame, x, y) => {
         const one = map[(y - figure.room.top) * across + frame * size.width + x - figure.room.left] ?? 0;
-        return one >>> 24 ? (one & 255) >> 4 : 0;
+        return one >>> 24 ? one & 255 : 0;
       };
       for (let tick = 0; tick < LOOP; tick += 1) {
         const frame = tick % figure.frames;
@@ -104,7 +109,7 @@ describe('the figure of an epic skin at each tick', () => {
   // lip in it would flash gold on a dark hand.
   test('in every skin tone the same lives as in the one drawn, and none of it is skin', () => {
     const tones = data('skins').skins.filter((tone) => tone.ramp).map((tone) => tone.id);
-    for (const { name, skin, appearance, place, figure } of figures) {
+    for (const { name, skin, appearance, place, figure } of figures.filter(({ skin }) => !skin.unfinished?.includes('tones'))) {
       const [kind, size] = SIZES[place];
       const file = `${kind}/${skin.look}-${appearance}`;
       const [drawn, map] = [pixels(`art/${file}.png`), pixels(`art/epic/${file}.png`)];
@@ -144,10 +149,10 @@ describe('the figure of an epic skin at each tick', () => {
     }
   });
 
-  // The light of the Zmierzchnica is all on the figure: whatever flew off the
+  // The light of the later ones is all on the figure: whatever flew off the
   // first two or round them the author took away.
-  test('nothing at all leaves the moth, not a pixel', () => {
-    for (const { name, figure } of figures.filter(({ skin }) => skin.living === 'moth')) {
+  test('nothing at all leaves the moth, the bird or the window, not a pixel', () => {
+    for (const { name, figure } of figures.filter(({ skin }) => ['moth', 'bird', 'glass'].includes(skin.living))) {
       for (let tick = 0; tick < LOOP; tick += 1) {
         const base = figure.base[tick % figure.frames];
         assert.ok(at(figure, tick).every((colour, n) => Boolean(colour) === Boolean(base[n])), `${name}: tick ${tick}`);
@@ -186,6 +191,55 @@ describe('the figure of an epic skin at each tick', () => {
         const px = at(figure, tick);
         for (let n = from[frame * PARTS + PART.velvet]; n < from[frame * PARTS + PART.velvet + 1]; n += 1) if (a[n] % 32 === 0) assert.equal(px[places[n]], figure.base[frame][places[n]], `${name}: tick ${tick}`);
       }
+    }
+  });
+
+  /** The tick of a round at which these pixels of a figure are the lightest. */
+  const brightest = (figure, round, places) => {
+    const glow = Array.from({ length: round }, (_, age) => {
+      const px = at(figure, age);
+      return places(age % figure.frames).reduce((sum, n) => sum + light(px[n]), 0);
+    });
+    return glow.indexOf(Math.max(...glow));
+  };
+
+  test('the bird’s light goes from the eyes along the feathers to the spots and up the string, and the feathers are blue behind it', () => {
+    for (const { name, place, figure } of figures.filter(({ skin }) => skin.living === 'bird')) {
+      const round = TRIP[place];
+      assert.equal(LOOP % round, 0, name);
+      const { from, at: places, a } = figure.cells;
+      const part = (which, wanted = () => true) => (frame) => placesOf(figure, frame, which).filter((_, n) => wanted(a[from[frame * PARTS + which] + n]));
+      const farthest = Math.max(...a.subarray(from[PART.feather], from[PART.feather + 1]));
+      const eyes = brightest(figure, round, part(PART.eyes));
+      const way = [part(PART.feather, (when) => when < 6), part(PART.feather, (when) => when > farthest / 2 && when < farthest / 2 + 5), part(PART.spot), part(PART.string, (up) => up < 12), part(PART.string, (up) => up > 78)].map((one) => brightest(figure, round, one));
+      assert.ok(eyes <= 1 || eyes >= round - 2, `${name}: the eyes at ${eyes}`);
+      assert.ok(way.every((tick, n) => n === 0 || tick > way[n - 1]), `${name}: ${way}`);
+      const blue = (one) => ((one >>> 16) & 255) > ((one >>> 8) & 255);
+      const feathers = (tick) => placesOf(figure, tick % figure.frames, PART.feather).filter((n) => blue(at(figure, tick)[n])).length;
+      assert.ok(feathers(Math.round(round * 0.45)) > 300, `${name}: ${feathers(Math.round(round * 0.45))} blue pixels`);
+    }
+  });
+
+  test('the window’s light breaks out of the chest pane by pane, each at once as a whole, and dims it first', () => {
+    for (const { name, place, figure } of figures.filter(({ skin }) => skin.living === 'glass')) {
+      const beat = BEAT[place];
+      assert.equal(LOOP % beat, 0, name);
+      const { from, at: places, a, b } = figure.cells;
+      const glass = [PART.topaz, PART.ruby, PART.amethyst, PART.sapphire];
+      const cells = glass.flatMap((part) => Array.from({ length: from[part + 1] - from[part] }, (_, n) => from[part] + n));
+      const glow = (list, tick) => {
+        const px = at(figure, tick);
+        return list.reduce((sum, n) => sum + light(px[places[n]]) - light(figure.base[tick % figure.frames][places[n]]), 0);
+      };
+      const reached = [0, 8, 16].map((from) => cells.filter((n) => a[n] >= from && a[n] < from + 3));
+      for (const [n, list] of reached.entries()) {
+        const when = n * 8;
+        assert.ok(glow(list, when + 3) > 0 && glow(list, mod(when - 2, beat)) < 0, `${name}: the panes ${when} ticks away`);
+      }
+      // Every pixel of a pane has the light at the same tick, but for the long ones of the cloak.
+      const panes = Map.groupBy(cells.filter((n) => n < from[PART.sapphire]), (n) => b[n]);
+      assert.ok(panes.size > 60, `${name}: ${panes.size} panes`);
+      for (const pane of panes.values()) assert.equal(new Set(pane.map((n) => a[n])).size, 1, name);
     }
   });
 
@@ -257,6 +311,30 @@ describe('what the steps leave on the road', () => {
         }
       }
     }
+  });
+
+  // In a guild's five they go clear of each other, and what lies on the road is
+  // cut off where the next one begins: an eye cut in two was no eye.
+  test('an eye that comes near the next one in the line closes before it gets there', () => {
+    const board = boardOf({ width: 80, height: 40 });
+    const mark = { x: 40, y: 20, long: 0 };
+    for (const place of ['walk', 'ride']) {
+      for (let room = 0; room < 140; room += 1) {
+        let open = 0;
+        for (let age = 0; age < LIFE.moth[place]; age += 1) {
+          const far = room - age * 11.75;
+          board.px.fill(0);
+          paintMark(board, 'moth', place, mark, 0, lookOf('moth', place, age, far, 11.75));
+          const first = [...board.px].reduce((least, colour, n) => (colour ? Math.min(least, n % board.width) : least), Infinity);
+          assert.ok(mark.x - first <= Math.max(0, far) || first === Infinity, `${place}: ${far} pixels away it reaches ${mark.x - first}`);
+          open = Math.max(open, new Set([...board.px].flatMap((colour, n) => (colour ? [Math.floor(n / board.width)] : []))).size);
+        }
+        // Where there is room for a few steps it does open.
+        if (room > 70) assert.ok(open >= (place === 'walk' ? 7 : 5), `${place}: ${room} pixels, open ${open}`);
+      }
+    }
+    // Dust, frost and sparks end where they are.
+    for (const living of ['mountain', 'storm']) assert.equal(lookOf(living, 'walk', 9, 1, 11.75), 9);
   });
 
   test('every mount on the ground has its hooves’ places, each on a hoof that stands there (data/animations.json)', () => {

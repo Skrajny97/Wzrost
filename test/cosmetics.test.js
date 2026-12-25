@@ -126,6 +126,8 @@ describe('the Sklep Systemu in the engine', () => {
         ['mountain-spirit', 'outfit', 'Duch Gór', 1500],
         ['wrath-of-heavens', 'outfit', 'Gniew Niebios', 1500],
         ['duskbringer', 'outfit', 'Zmierzchnica', 1500],
+        ['plumes-of-vyraj', 'outfit', 'Ptak z Wyraju', 1500],
+        ['glassheart', 'outfit', 'Żywy Witraż', 1500],
         // The winter outfits of Szczodre Gody (1044), sold only in December.
         ['winter-warrior', 'outfit', 'Zbroja Szczodrych Godów', 800],
         ['winter-archer', 'outfit', 'Strój Zimowego Strzelca', 800],

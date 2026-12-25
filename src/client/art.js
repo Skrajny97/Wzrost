@@ -274,6 +274,7 @@ export const SPRITES = {
       // [Epickie skórki]
       // The outfits that live by themselves (epic-fx.js).
       'skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male', 'skin-moth-female', 'skin-moth-male',
+      'skin-bird-of-vyraj-male', 'skin-living-glass-male',
       // [/Epickie skórki]
     ],
     faces: {
@@ -318,6 +319,7 @@ export const SPRITES = {
       'soul-lord-male': 48, 'navia-emperor-female': 50, 'navia-emperor-male': 51, 'dark-king-female': 50, 'dark-king-male': 49,
       // [Epickie skórki]
       'skin-mountain-spirit-female': 51, 'skin-mountain-spirit-male': 60, 'skin-wrath-of-heavens-female': 54, 'skin-wrath-of-heavens-male': 52, 'skin-moth-female': 48, 'skin-moth-male': 48,
+      'skin-bird-of-vyraj-male': 50, 'skin-living-glass-male': 52,
       // [/Epickie skórki]
     },
     // `faceCentres`: the face's middle both ways, [x, y], where a round icon
@@ -329,7 +331,7 @@ export const SPRITES = {
     faceCentres: {
       // [Epickie skórki]
       'skin-mountain-spirit-female': [51, 27], 'skin-mountain-spirit-male': [60, 32], 'skin-wrath-of-heavens-female': [54, 31], 'skin-wrath-of-heavens-male': [52, 29],
-      'skin-moth-female': [48, 26], 'skin-moth-male': [48, 26],
+      'skin-moth-female': [48, 26], 'skin-moth-male': [48, 26], 'skin-bird-of-vyraj-male': [50, 26], 'skin-living-glass-male': [52, 29],
       // [/Epickie skórki]
       'warrior-female': [51, 22], 'warrior-male': [51, 25], 'archer-female': [52, 22], 'archer-male': [54, 27], 'mage-female': [52, 20],
       'mage-male': [50, 26], 'cleric-female': [50, 22], 'cleric-male': [51, 26], 'shadow-female': [50, 20], 'shadow-male': [53, 18],
@@ -384,7 +386,7 @@ export const SPRITES = {
     perches: {
       // [Epickie skórki]
       'skin-mountain-spirit-female': [36, 34], 'skin-mountain-spirit-male': [42, 36], 'skin-wrath-of-heavens-female': [38, 34], 'skin-wrath-of-heavens-male': [36, 32],
-      'skin-moth-female': [34, 34], 'skin-moth-male': [34, 33],
+      'skin-moth-female': [34, 34], 'skin-moth-male': [34, 33], 'skin-bird-of-vyraj-male': [35, 32], 'skin-living-glass-male': [34, 35],
       // [/Epickie skórki]
       'warrior-female': [32, 38], 'warrior-male': [34, 40], 'archer-female': [34, 41], 'archer-male': [35, 36], 'mage-female': [34, 41],
       'mage-male': [33, 44], 'cleric-female': [32, 40], 'cleric-male': [34, 41], 'shadow-female': [33, 39], 'shadow-male': [35, 36],
@@ -1587,7 +1589,7 @@ export const SPRITES = {
   // [Epickie skórki]
   // What lives in the pictures of the epic skins, and which way it runs
   // (epic-fx.js; tools/epic-maps.py), pixel for pixel over each of them.
-  'epic/portraits': { width: 96, height: 128, ids: ['skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male', 'skin-moth-female', 'skin-moth-male'] },
+  'epic/portraits': { width: 96, height: 128, ids: ['skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male', 'skin-moth-female', 'skin-moth-male', 'skin-bird-of-vyraj-male', 'skin-living-glass-male'] },
   'epic/walkers': { width: 1024, height: 128, ids: ['skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male', 'skin-moth-female', 'skin-moth-male'] },
   'epic/riders': { width: 96, height: 104, ids: ['skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male', 'skin-moth-female', 'skin-moth-male'] },
   // [/Epickie skórki]

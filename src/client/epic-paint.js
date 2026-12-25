@@ -20,8 +20,10 @@
 // face is left alone, and nothing goes round the figure: that place belongs to
 // the auras of the Sklep Systemu.
 
+import { paintBird, plumes } from './epic-bird.js';
+import { paintGlass, panes } from './epic-glass.js';
 import { EMBER, paintMoth } from './epic-moth.js';
-import { PART, PARTS, ROUND, SWELL, chance, colour, colours, light, mod, put, shaped, under, upTo } from './epic-pixels.js';
+import { PART, PARTS, ROUND, SWELL, between, chance, colour, colours, light, mod, put, shaped, under, upTo } from './epic-pixels.js';
 
 // How many ticks a second has, and after how many all of it comes back:
 // whatever here comes again and again does so a whole number of times in them.
@@ -31,7 +33,7 @@ export const LOOP = 240;
 // for one drawn in its own size.
 const ROAD = 94 / TICKS;
 
-/** @typedef {'mountain' | 'storm' | 'moth'} Living */
+/** @typedef {'mountain' | 'storm' | 'moth' | 'bird' | 'glass'} Living */
 /** @typedef {'portrait' | 'walk' | 'ride'} Place */
 /** @typedef {{ left: number, top: number, right: number, bottom: number }} Room pixels round a picture for what leaves the figure */
 /** @typedef {import('./epic-pixels.js').Board} Board */
@@ -59,7 +61,7 @@ const ROAD = 94 / TICKS;
 // of a family's ramp is than the one before, how large a share of its pixels a
 // colour needs to count (the cloud's dark outline does not), and its light (of
 // the ice, of the lightning), which a picture may have only in a few.
-/** @typedef {'water' | 'snow' | 'gold' | 'cloud' | 'velvet' | 'amber'} Family */
+/** @typedef {'water' | 'snow' | 'gold' | 'cloud' | 'velvet' | 'amber' | 'feather' | 'glass'} Family */
 /** @type {Record<Family, { step: number, share: number, light: number }>} */
 const FAMILIES = {
   water: { step: 18, share: 0.01, light: colour('f2fbfc') },
@@ -68,9 +70,11 @@ const FAMILIES = {
   cloud: { step: 14, share: 0.03, light: colour('a4a2bb') },
   velvet: { step: 12, share: 0.01, light: colour('9a86cf') },
   amber: { step: 18, share: 0.01, light: colour('fffbe6') },
+  feather: { step: 16, share: 0.01, light: colour('edf6b0') },
+  glass: { step: 18, share: 0, light: colour('fffbe0') },
 };
 /** The family of each part. @type {('' | Family)[]} */
-const FAMILY = ['', 'water', 'water', 'snow', '', 'gold', 'gold', 'gold', 'gold', 'gold', 'cloud', 'velvet', 'amber', 'amber', 'amber', 'amber'];
+const FAMILY = ['', 'water', 'water', 'snow', '', 'gold', 'gold', 'gold', 'gold', 'gold', 'cloud', 'velvet', 'amber', 'amber', 'amber', 'amber', 'feather', '', 'gold', '', 'gold', 'glass', 'glass', 'glass', 'glass'];
 // A cloud lit from within is lighter than any of its own colours.
 const LIT = colours('c4bdac dddac6');
 
@@ -79,9 +83,9 @@ const LIT = colours('c4bdac dddac6');
 const NONE = { left: 0, top: 0, right: 0, bottom: 0 };
 /** @type {Record<Place, Record<Living, Room>>} */
 const ROOMS = {
-  portrait: { mountain: NONE, storm: NONE, moth: NONE },
-  walk: { mountain: NONE, storm: { left: 22, top: 4, right: 6, bottom: 0 }, moth: NONE },
-  ride: { mountain: NONE, storm: { left: 30, top: 0, right: 0, bottom: 4 }, moth: NONE },
+  portrait: { mountain: NONE, storm: NONE, moth: NONE, bird: NONE, glass: NONE },
+  walk: { mountain: NONE, storm: { left: 22, top: 4, right: 6, bottom: 0 }, moth: NONE, bird: NONE, glass: NONE },
+  ride: { mountain: NONE, storm: { left: 30, top: 0, right: 0, bottom: 4 }, moth: NONE, bird: NONE, glass: NONE },
 };
 
 /**
@@ -113,7 +117,7 @@ export function figureOf(living, place, picture, map, { width: wide, height: hig
   const width = room.left + wide + room.right;
   const height = room.top + high + room.bottom;
   /** @param {number} one a pixel of the map */
-  const partOf = (one) => (one >>> 24 ? (one & 255) >> 4 : 0);
+  const partOf = (one) => (one >>> 24 ? one & 255 : 0);
 
   // Counted first, so that every part has its place in the lists at once.
   // (Colours without their last byte, which is the same in all: smaller keys.)
@@ -142,6 +146,8 @@ export function figureOf(living, place, picture, map, { width: wide, height: hig
     ramps[family] = ramp;
     steps[family] = new Map([...counts.keys()].map((one) => [one, nearest(ramp, one)]));
   }
+  if (living === 'bird') Object.assign(ramps, plumes(ramps.feather));
+  if (living === 'glass') Object.assign(ramps, panes(ramps.glass));
 
   const bytes = () => new Uint8Array(from[from.length - 1]);
   const cells = { from, at: new Uint16Array(from[from.length - 1]), tone: bytes(), a: bytes(), b: bytes(), p: bytes(), q: bytes() };
@@ -201,13 +207,6 @@ function rampOf(counts, { step, share, light: lightest }) {
     const over = kept.findIndex((one) => light(one) > wanted);
     return between(kept[over - 1], kept[over], (wanted - light(kept[over - 1])) / (light(kept[over]) - light(kept[over - 1])));
   });
-}
-
-/** The colour a part of the way from one to the other. @param {number} one @param {number} other @param {number} part */
-function between(one, other, part) {
-  let mixed = 0xff000000;
-  for (let shift = 0; shift < 24; shift += 8) mixed |= Math.round(((one >>> shift) & 255) * (1 - part) + ((other >>> shift) & 255) * part) << shift;
-  return mixed >>> 0;
 }
 
 /** @param {Uint32Array} ramp @param {number} one */
@@ -301,6 +300,8 @@ export function paintFigure(figure, moment, board, { seed = 0, marks = true, bac
     if (figure.place === 'portrait') flakes(figure, tick, seed, board);
     if (marks && figure.place === 'walk') for (let step = 0; step < STEPS; step += 1) drip(figure, tick, step, board);
   } else if (figure.living === 'moth') paintMoth(figure, frame, tick, px);
+  else if (figure.living === 'bird') paintBird(figure, frame, tick, px);
+  else if (figure.living === 'glass') paintGlass(figure, frame, tick, px);
   else {
     cloud(figure, frame, tick, px);
     veins(figure, frame, tick, px);

@@ -26,6 +26,28 @@ export const LIFE = { mountain: { walk: 20, ride: 14 }, storm: { walk: 20, ride:
 /** How far a mark reaches to each side of its place and over the road, in pixels. */
 export const REACH = { back: 30, on: 26, up: 18, down: 4 };
 
+// Where those on the way go clear of each other (a guild's five) no mark goes
+// farther than to the next one. Dust, frost and sparks may end anywhere; an eye
+// cut in two is no eye, so it closes in the last ticks before. How far such a
+// mark reaches back of its place, and in how many ticks it closes.
+/** @type {Partial<Record<Living, { walk: number, ride: number }>>} */
+const WHOLE = { moth: { walk: 11, ride: 7 } };
+const CLOSES = 3;
+/**
+ * How old a mark looks that is `age` ticks old and `far` pixels from there.
+ * @param {Living} living
+ * @param {'walk' | 'ride'} place
+ * @param {number} age
+ * @param {number} far
+ * @param {number} back how far it goes back in a tick
+ */
+export function lookOf(living, place, age, far, back) {
+  const reach = WHOLE[living]?.[place];
+  if (reach === undefined) return age;
+  const left = Math.floor((far - reach) / back) + 1;
+  return left > CLOSES ? age : Math.max(age, LIFE[living][place] - 2 * Math.max(0, left));
+}
+
 /**
  * Draws one mark.
  * @param {Board} board

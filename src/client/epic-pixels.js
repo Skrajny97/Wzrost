@@ -4,9 +4,9 @@
 // numbers them, numbers that look like chance and are not, swells out of a
 // table, colours as a canvas keeps them, and single pixels on a board.
 
-// (PARTS of tools/epic-maps.py; all that the map has room for.)
-export const PART = { water: 1, foam: 2, snow: 3, eyes: 4, crown: 5, lightning: 6, vein: 7, staff: 8, bolt: 9, cloud: 10, velvet: 11, amber: 12, skull: 13, feeler: 14, blade: 15 };
-export const PARTS = 16;
+// (PARTS of tools/epic-maps.py.)
+export const PART = { water: 1, foam: 2, snow: 3, eyes: 4, crown: 5, lightning: 6, vein: 7, staff: 8, bolt: 9, cloud: 10, velvet: 11, amber: 12, skull: 13, feeler: 14, blade: 15, feather: 16, spot: 17, ring: 18, string: 19, bow: 20, topaz: 21, ruby: 22, amethyst: 23, sapphire: 24 };
+export const PARTS = 1 + Math.max(...Object.values(PART));
 
 /** @typedef {{ px: Uint32Array, width: number, height: number }} Board pixels as a canvas keeps them */
 /** @typedef {{ wide: number, high: number, shades: Uint8Array }} Shape a small picture: of each pixel its shade, 0 for none */
@@ -38,6 +38,24 @@ export const colour = (hex) => (0xff000000 | (Number.parseInt(hex.slice(4), 16) 
 export const colours = (text) => Uint32Array.from(text.split(' '), colour);
 /** How light a colour is. @param {number} one */
 export const light = (one) => (one & 255) * 0.3 + ((one >>> 8) & 255) * 0.59 + ((one >>> 16) & 255) * 0.11;
+
+/** The colour a part of the way from one to the other. @param {number} one @param {number} other @param {number} part */
+export function between(one, other, part) {
+  let mixed = 0xff000000;
+  for (let shift = 0; shift < 24; shift += 8) mixed |= Math.round(((one >>> shift) & 255) * (1 - part) + ((other >>> shift) & 255) * part) << shift;
+  return mixed >>> 0;
+}
+/**
+ * Each colour of a ramp in the tint of another, as light as it is.
+ * @param {Uint32Array} ramp
+ * @param {Uint32Array} tint from its darkest to its lightest
+ */
+export const like = (ramp, tint) =>
+  ramp.map((one) => {
+    const over = tint.findIndex((other) => light(other) > light(one));
+    if (over < 1) return tint[over ? tint.length - 1 : 0];
+    return between(tint[over - 1], tint[over], (light(one) - light(tint[over - 1])) / (light(tint[over]) - light(tint[over - 1])));
+  });
 
 /** A shape out of its rows, a digit for each pixel, "." for none. @param {string[]} rows @returns {Shape} */
 export const shaped = (rows) => ({ wide: rows[0].length, high: rows.length, shades: Uint8Array.from(rows.join('').replaceAll('.', '0'), Number) });

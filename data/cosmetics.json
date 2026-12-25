@@ -909,6 +909,30 @@
       "living": "moth"
     },
     {
+      "id": "plumes-of-vyraj",
+      "switch": "epicSkins",
+      "kind": "outfit",
+      "name": "Ptak z Wyraju",
+      "description": "Złota półmaska sokoła, szmaragdowe pióra i płaszcz z pawich piór, a w łuku promień światła zamiast cięciwy. Od oczu maski biegnie po piórach światło, a one mienią się za nim błękitem. Łucznik nosi ten strój na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "price": 1500,
+      "classId": "archer",
+      "look": "skin-bird-of-vyraj",
+      "living": "bird",
+      "unfinished": ["tones", "portrait-female", "walk-female", "walk-male", "ride-female", "ride-male"]
+    },
+    {
+      "id": "glassheart",
+      "switch": "epicSkins",
+      "kind": "outfit",
+      "name": "Żywy Witraż",
+      "description": "Zbroja i szata z kolorowych szybek oprawionych w ołów, korona z odłamków szkła i płaszcz z niebieskich szyb. W piersi bije światło i z każdym uderzeniem zapala szybkę po szybce. Kleryk nosi ten strój na portrecie, w marszu i w siodle, przy każdej ewolucji.",
+      "price": 1500,
+      "classId": "cleric",
+      "look": "skin-living-glass",
+      "living": "glass",
+      "unfinished": ["tones", "portrait-female", "walk-female", "walk-male", "ride-female", "ride-male"]
+    },
+    {
       "id": "winter-warrior",
       "kind": "outfit",
       "name": "Zbroja Szczodrych Godów",
