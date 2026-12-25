@@ -114,8 +114,9 @@ def bird(p, mask, walk):
     way = big - root
     long = np.hypot(*way)
     on = ((yy - root[0]) * way[0] + (xx - root[1]) * way[1]) / long ** 2
-    side = np.abs((yy - root[0]) * way[1] - (xx - root[1]) * way[0]) / long
-    up = ok & (on >= -.02) & (on < .8) & (side <= 4 + 7 * on)
+    # (Towards the body less: there the arm hangs before it.)
+    side = ((xx - root[1]) * way[0] - (yy - root[0]) * way[1]) / long
+    up = ok & (on >= -.02) & (on < .8) & (side >= -4 - 7 * on) & (side <= 1.5 + 6 * on)
     train = (plume | flood(up | plume, np.argwhere(plume), False)) & ~spot & ~crest
     # The feathers of the shoulder with their stripes, and none of the armour's trim.
     shoulder = (yy >= ey + 4) & (yy <= ey + 19) & (xx <= ex - 3) & (xx >= ex - 24)
@@ -209,7 +210,9 @@ def glass(p, mask, walk):
     chest = [i for i in np.unique(numbers[at('chest')]) if i and not (numbers == i)[skirt].any()]
     heart = numbers == max(chest, key=lambda i: light[numbers == i].sum()) if chest else at('chest')
     numbers[heart] = 0
-    slats = pieces(blue & (xx <= ex + 1) & (yy > ey + 8), False)
+    # The panes of the cloak go on from the bright ends the drawing's mask names; a
+    # blue lining elsewhere is no glass.
+    slats = pieces(flood(blue & (yy > ey + 8), np.argwhere(at('shards') & blue)), False)
     halo = grown(eyes) & warm & (light > 60) & ~eyes
     return coloured(numbers, ['pane', 'pane2', 'pane3', 'pane4']) + [('heart', heart), ('eyes', eyes | halo)] + coloured(slats, ['slat', 'slat2', 'slat3'])
 

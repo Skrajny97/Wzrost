@@ -225,6 +225,21 @@ describe('the figure of an epic skin at each tick', () => {
       // the same tick in every one.
       const spots = Array.from({ length: figure.frames }, (_, frame) => Math.max(...a.subarray(from[frame * PARTS + PART.spot], from[frame * PARTS + PART.spot + 1])));
       assert.equal(new Set(spots).size, 1, `${name}: the spot at ${spots}`);
+      // And its head only ever goes on down the cloak, however that swings: how
+      // far it is on the way from the shoulder to the spot, tick by tick.
+      if (place !== 'walk') continue;
+      const middle = (list) => [list.reduce((sum, n) => sum + (n % figure.width), 0) / list.length, list.reduce((sum, n) => sum + Math.floor(n / figure.width), 0) / list.length];
+      const heads = [];
+      for (let tick = 10; tick <= spots[0]; tick += 1) {
+        const frame = tick % figure.frames;
+        const [ex, ey] = middle(placesOf(figure, frame, PART.eyes));
+        const [sx, sy] = middle(placesOf(figure, frame, PART.spot));
+        const lit = part(PART.feather, (when) => when === tick)(frame).filter((n) => Math.floor(n / figure.width) > ey + 22);
+        const [x, y] = middle(lit);
+        const way = [sx - ex + 18, sy - ey - 18];
+        heads.push(((x - ex + 18) * way[0] + (y - ey - 18) * way[1]) / (way[0] ** 2 + way[1] ** 2));
+      }
+      assert.ok(heads.length > 20 && heads.every((far, n) => n === 0 || (far > heads[n - 1] && far < heads[n - 1] + 0.12)), `${name}: ${heads.map((far) => far.toFixed(2))}`);
     }
   });
 
@@ -281,11 +296,11 @@ describe('what the steps leave on the road', () => {
           assert.ok(row(2).slice(1, 11).every(Boolean), `${name}: no heel over the print at tick ${tick}`);
           assert.ok(long > 13 && long < 22, `${name}: a sole ${long} long`);
           assert.ok(row(0).every((colour) => colour === 0), `${name}: the print at tick ${tick} is not under the foot`);
-        } else if (skin.living === 'moth') {
-          // In the middle of the sole, right under it.
+        } else if (skin.living !== 'storm') {
+          // An eye, a feather or a rose: in the middle of the sole, right under it.
           const across = (up) => [...base.subarray((y - up) * figure.width + x - 6, (y - up) * figure.width + x + 7)];
-          assert.ok(across(2).filter(Boolean).length > 8, `${name}: no foot over the eye at tick ${tick}`);
-          assert.ok(across(0).every((colour) => colour === 0), `${name}: the eye at tick ${tick} is not under the foot`);
+          assert.ok(across(2).filter(Boolean).length > 8, `${name}: no foot over the mark at tick ${tick}`);
+          assert.ok(across(0).every((colour) => colour === 0), `${name}: the mark at tick ${tick} is not under the foot`);
         } else {
           const px = at(figure, tick);
           assert.ok([-1, 0, 1].some((side) => px[y * figure.width + x + side]), `${name}: no bolt over the scorch at tick ${tick}`);

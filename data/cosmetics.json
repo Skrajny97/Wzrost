@@ -918,7 +918,7 @@
       "classId": "archer",
       "look": "skin-bird-of-vyraj",
       "living": "bird",
-      "unfinished": ["portrait-female", "walk-female", "walk-male", "ride-female"]
+      "unfinished": ["portrait-female", "walk-female", "ride-female"]
     },
     {
       "id": "glassheart",
@@ -930,7 +930,7 @@
       "classId": "cleric",
       "look": "skin-living-glass",
       "living": "glass",
-      "unfinished": ["portrait-female", "walk-female", "walk-male", "ride-female"]
+      "unfinished": ["portrait-female", "walk-female", "ride-female"]
     },
     {
       "id": "winter-warrior",

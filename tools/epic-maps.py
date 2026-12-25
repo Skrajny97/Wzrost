@@ -406,8 +406,8 @@ def plumage(picture, parts, alone, out, steady):
     """When the light that sets off from the eyes of the mask comes to each
     place of a bird's feathers: along the crest to the tips of its plumes, out
     over the shoulders, and down the cloak, as its barbs lie, to the spots.
-    Returns how long each of these ways is, or takes them as long as `steady`
-    says (main)."""
+    Returns how long each of these ways is and where it begins from the eyes, or
+    takes them as `steady` says (maps_of)."""
     if not alone['crest'].any():
         return {}
     yy, xx = np.mgrid[:parts.shape[0], :parts.shape[1]]
@@ -419,7 +419,8 @@ def plumage(picture, parts, alone, out, steady):
     far = far * steady.get('crest', ways['crest']) / ways['crest']
     mantle = alone['mantle']
     if mantle.any():
-        neck = (np.argwhere(mantle)[:, 0].min(), face[1])
+        ways['neck'] = np.argwhere(mantle)[:, 0].min() - face[0]
+        neck = (face[0] + steady.get('neck', ways['neck']), face[1])
         over = np.hypot(yy - neck[0], xx - neck[1])
         ways['mantle'] = over[mantle].max()
         far = np.where(mantle, SHOULDERS + over * steady.get('mantle', ways['mantle']) / ways['mantle'], far)
@@ -437,7 +438,12 @@ def plumage(picture, parts, alone, out, steady):
             spot = min(range(len(spots)), key=turn)
             roots[spot] = min(roots.get(spot, (999, 999)), tuple(first))
     if not alone['quill'].any():
-        roots = dict.fromkeys(range(len(spots)), (top, np.argwhere(train[:top + 3])[:, 1].mean()))
+        # (In a walk an arm may hang before the cloak's top: it begins where it
+        # does in most of the pictures.)
+        ways['root'] = np.array([top, np.argwhere(train[:top + 3])[:, 1].mean()]) - face
+        root = face + steady.get('root', ways['root'])
+        top = root[0]
+        roots = dict.fromkeys(range(len(spots)), tuple(root))
     best, along = np.full(parts.shape, np.inf), np.full(parts.shape, np.inf)
     ends = []
     for spot, root in roots.items():
@@ -489,7 +495,10 @@ def window(picture, parts, alone, out, steady):
         for pane in edged(alone[name]):
             count += 1
             late = 0 if steady or name == 'heart' else (count * 7) % 3
-            whole = 0 if name == 'heart' else min(math.hypot(y - middle[0], x - middle[1]) for y, x in pane) + 2
+            away = [math.hypot(y - middle[0], x - middle[1]) for y, x in pane]
+            # (A pane that is cut otherwise in the next picture has its middle
+            # where it was sooner than its nearest edge.)
+            whole = 0 if name == 'heart' else sum(away) / len(away) - 2 if steady else min(away) + 2
             for y, x in pane:
                 far = whole if name in PANES else math.hypot(y - middle[0], x - middle[1])
                 out[y, x, 1:3] = (min(255, round(far / SHINES) + late), int(whole < CHEST) if steady else count % 256)
