@@ -1,0 +1,30 @@
+# Whether the characters have anything of the first, never released Bractwa
+# module (tools/brotherhood-traces.mjs), before it is switched on in the game.
+# Only reads; prints "none" or "some" (the repository is public).
+name: Ślady dawnych Bractw
+
+on:
+  push:
+    branches: [ccr-4b1a11f5-e89xyi]
+    paths: [tools/brotherhood-traces.mjs, .github/workflows/brotherhood-traces.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  census:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Czy są ślady
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/brotherhood-traces.mjs
