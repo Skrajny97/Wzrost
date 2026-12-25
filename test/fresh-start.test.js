@@ -113,6 +113,9 @@ describe('the fresh start on the server', () => {
     assert.ok(old > 0);
     assert.equal(await discount(NOON), old);
     const { until } = opened.start;
+    // The Osada's card speaks of the gifts first.
+    const card = async () => (await call('GET', '/api/settlement')).data.settlement;
+    assert.equal((await card()).brotherhoodsGifts, true);
     // The day was written down with the first request the server had, and does not move for whoever comes later.
     const opening = async () => Number((await (await db()).prepare("SELECT value FROM server_settings WHERE key = 'glade_opened_at'").first()).value);
     const since = await opening();
@@ -123,6 +126,8 @@ describe('the fresh start on the server', () => {
     assert.equal((await glade(until)).start.until, null);
     // A new standing better than the old one counts at once.
     await call('POST', '/api/brotherhoods/place/start');
+    const { brotherhoodsGifts, brotherhoods } = await card();
+    assert.deepEqual([brotherhoodsGifts, brotherhoods.find((one) => one.id === 'smiths').before], [undefined, { standing: 'Zaufany', until }]);
     await (await db()).prepare("UPDATE characters SET settlement = json_set(settlement, '$.reputation.smiths', ?)").bind(POINTS[4]).run();
     assert.equal(await discount(NOON), e.forgeDiscount(POINTS[4], content));
     assert.equal((await glade()).guilds.find((one) => one.id === 'smiths').before, undefined);

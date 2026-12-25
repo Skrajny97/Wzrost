@@ -514,8 +514,12 @@ export function mountSettlement(container, { params = {} } = {}) {
     // [Bractwa]
     // With the Bractwa module the standings live on the Teren Bractw, each on
     // its Bractwo's card with its rewards (huts-guild.js), and one line leads
-    // there from here.
+    // there from here. Whoever knew the Bractwa before the glade reads of the
+    // gifts waiting there, not of four at which it is a stranger again, and
+    // after them till when the old discounts go on.
     if (worldOn()) {
+      const old = data.brotherhoods.find((one) => one.before)?.before;
+      const said = data.brotherhoodsGifts || !old ? t('Stopnie i nagrody są teraz na Terenie Bractw.') : t('Dawne zniżki i ułatwienia działają jeszcze do {date}.', { date: dayFormat.format(new Date(old.until - 1)) });
       return h(
         'a',
         { class: 'card settlement-standings settlement-standings--moved', 'data-guide': 'osada-standings', href: GROUNDS },
@@ -523,8 +527,8 @@ export function mountSettlement(container, { params = {} } = {}) {
           'span',
           {},
           h('span', { class: 'settlement-standings-title', text: words.title }),
-          h('span', { class: 'settlement-standings-line', text: data.brotherhoods.map((one) => `${one.short ?? one.name}: ${one.standing.name}`).join(' · ') }),
-          h('span', { class: 'settlement-standings-line', text: data.brotherhoods.some((one) => one.reward) ? t('Nagroda czeka na Terenie Bractw.') : t('Stopnie i nagrody są teraz na Terenie Bractw.') }),
+          h('span', { class: 'settlement-standings-line', text: data.brotherhoodsGifts ? t('Bractwa mają dla Ciebie podarunki.') : data.brotherhoods.map((one) => `${one.short ?? one.name}: ${one.standing.name}`).join(' · ') }),
+          h('span', { class: 'settlement-standings-line', text: data.brotherhoods.some((one) => one.reward) ? t('Nagroda czeka na Terenie Bractw.') : said }),
         ),
         icon('chevron', { size: 20 }),
       );

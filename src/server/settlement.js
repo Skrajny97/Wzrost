@@ -138,7 +138,7 @@ import {
 import { featGains } from './achievements.js';
 import { trialHallView } from './trial-hall.js';
 import { content, contentIn } from './content.js';
-import { oldPerksUntil, osadaOf, perksBy } from './fresh-start.js';
+import { giftsWaiting, oldPerksUntil, osadaOf, perksBy } from './fresh-start.js';
 import {
   bagCapacityOf,
   bagItems,
@@ -505,6 +505,9 @@ export function settlementView(player, stored, board, now) {
     // now and what the next one adds (the panel on the board).
     brotherhoods: brotherhoodRows(stored),
     brotherhoodsPanel: brotherhoodsPanelWords(),
+    // The gifts for the standings of before the glade, while they wait there
+    // (fresh-start.js): the card of the standings speaks of them first.
+    ...(giftsWaiting(player.row) && { brotherhoodsGifts: true }),
     board: {
       slots: board.slots.map((slot) => (slot.order ? { order: orderView(slot.order, stocks, sellBonus) } : { readyAt: slot.readyAt })),
       weekly: board.weekly?.order && !board.weekly.done ? orderView({ ...board.weekly.order, id: 'weekly' }, stocks, sellBonus) : null,
