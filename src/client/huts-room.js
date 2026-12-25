@@ -51,6 +51,18 @@ export function roomSheets({ now, roomNow, change, nameOf, personNow, personTapp
   function aimChoice(room) {
     const say = (aim, make) => change('aim', { room: room.id, aim, ...(make && { make }) }, () => roomSheet(room.id));
     const works = room.told && room.aim === 'you';
+    // What it makes for the player, to choose from, under that very choice.
+    const offers =
+      works &&
+      room.offers.length > 1 &&
+      h(
+        'div',
+        { class: 'huts-offers', role: 'group', 'aria-label': t('Co ma dla Ciebie robić') },
+        room.offers.map((good) => {
+          const on = good.key === room.makes?.key;
+          return h('button', { type: 'button', class: `huts-offer${on ? ' is-on' : ''}`, 'aria-pressed': String(on), onClick: () => !on && say('you', good.key) }, goodArt(good), h('span', { class: 'huts-offer-name', text: goodName(good) }));
+        }),
+      );
     return [
       h('h3', { class: 'section-title', text: t('Dla kogo ma pracować') }),
       h(
@@ -58,24 +70,17 @@ export function roomSheets({ now, roomNow, change, nameOf, personNow, personTapp
         { class: 'huts-switches' },
         AIMS.map((aim) => {
           const on = room.told && room.aim === aim;
-          return h(
-            'button',
-            { type: 'button', class: `huts-switch huts-choice${on ? ' is-on' : ''}`, 'data-aim': aim, 'aria-pressed': String(on), onClick: () => !on && say(aim, aim === 'you' && !room.makes ? room.offers[0]?.key : null) },
-            h('span', { class: 'huts-switch-art', 'aria-hidden': 'true' }, hutsSprite(`sign-${aim}`, 40)),
-            h('span', { class: 'huts-switch-text' }, h('strong', { text: aimName(aim) }), h('span', { text: brings(room, aim) })),
-          );
+          return [
+            h(
+              'button',
+              { type: 'button', class: `huts-switch huts-choice${on ? ' is-on' : ''}`, 'data-aim': aim, 'aria-pressed': String(on), onClick: () => !on && say(aim, aim === 'you' && !room.makes ? room.offers[0]?.key : null) },
+              h('span', { class: 'huts-switch-art', 'aria-hidden': 'true' }, hutsSprite(`sign-${aim}`, 40)),
+              h('span', { class: 'huts-switch-text' }, h('strong', { text: aimName(aim) }), h('span', { text: brings(room, aim) })),
+            ),
+            aim === 'you' && offers,
+          ];
         }),
       ),
-      works &&
-        room.offers.length > 1 &&
-        h(
-          'div',
-          { class: 'huts-offers', role: 'group', 'aria-label': t('Co ma dla Ciebie robić') },
-          room.offers.map((good) => {
-            const on = good.key === room.makes?.key;
-            return h('button', { type: 'button', class: `huts-offer${on ? ' is-on' : ''}`, 'aria-pressed': String(on), onClick: () => !on && say('you', good.key) }, goodArt(good), h('span', { class: 'huts-offer-name', text: goodName(good) }));
-          }),
-        ),
       works && room.fullAt && line(t('Izba zapełni się {when}, a potem pracuje dla domu, aż zbierzesz towar.', { when: whenIs(room.fullAt, now().now) })),
     ];
   }

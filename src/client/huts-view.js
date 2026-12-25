@@ -126,7 +126,7 @@ const tasteText = (taste) => ({ wished: t('Właśnie o tym dziś myśli.'), love
 const gives = (room) =>
   ({
     dish: t('Tu powstają potrawy.'),
-    material: t('Tu trafiają materiały ze stworów.'),
+    material: t('Tu trafiają materiały ze stworów, a ludzi wyślesz stąd w drogę po drewno, kamień i ryby.'),
     fish: t('Tu wędzą się ryby.'),
     gold: t('Tu przybywa złota.'),
     herb: t('Tu schną zioła.'),
