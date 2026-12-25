@@ -53,54 +53,20 @@ test('wherever it is seen from afar, everything has whole pixels, is smaller tha
   assert.ok(far > 100, `${far} of the screens`);
 });
 
-// A guild's five beyond the Brama Wypraw (guild-map.js) may have no room at
-// that distance: `crowded` says at which scales it has none.
-const five = (ratio, crowded = () => false) => farView(ratio, { ...SCENE, low: true }, (scale) => !crowded(scale));
-
-test('where a five has no room it is seen from farther yet, as long as its faces are to be made out', () => {
-  const tooNear = (least) => (scale) => scale > least;
-  // A phone with two pixels to one: half as large, though no exploration is.
-  assert.equal(five(2, tooNear(0.9)).scale, 0.5);
-  assert.equal(five(2), null, 'with room enough it stays as near as anybody');
-  assert.equal(five(4, tooNear(0.7)).scale, 0.5);
-  assert.equal(five(2.25, tooNear(0.6)).scale, 1 / 2.25, 'past a size that is still too large');
-  // Here the next even size is a third: too small, so they share the room.
-  for (const ratio of [2.625, 2.75, 2.8125, 3, 3.5]) assert.deepEqual(five(ratio, () => true), five(ratio), `a screen of ${ratio}`);
-  assert.equal(five(1, () => true), null, 'nothing smaller than a pixel');
-});
-
-test("a five's scene is as low as the land and the path are small, each pixel of them whole", () => {
-  const whole = (value) => Math.abs(value - Math.round(value)) < 1e-6;
-  const heights = [[3, false], [2, true], [2.8125, false], [1.25, false]].map(([ratio, crowded]) => five(ratio, () => crowded).height);
-  assert.deepEqual(heights, [160, 120, 170, 192]);
-  for (let ratio = 0.75; ratio <= 5; ratio += 1 / 64) {
-    for (const crowded of [() => false, () => true]) {
-      const view = five(ratio, crowded);
-      if (!view) continue;
-      const what = `a screen of ${ratio}: ${JSON.stringify(view)}`;
-      assert.ok(whole(view.scale * ratio) && view.scale >= 0.4 - 1e-6, what);
-      // Never lower for those in it than from near, where everybody fits.
-      assert.ok(whole(view.height) && view.height <= 192 && view.height >= 192 * view.scale, what);
-      assert.ok(whole(view.land * ratio) || view.land === 2, what);
-      assert.ok(view.land * 96 + view.scale * 48 >= view.height - 1e-6, `${what}: nothing between the land and the path`);
-    }
-  }
-});
-
-test("a mount's canvas has room to whole sixes, so that Safari paints it on whole pixels at two thirds and at a half", () => {
+test("a mount's canvas has room to whole sixes, so that Safari paints it on whole pixels at two thirds, at a half and at a third", () => {
   assert.deepEqual([1, 6, 118, 155, 156].map(inSixes), [6, 6, 120, 156, 156]);
-  for (const size of [118, 155, 163, 173]) assert.deepEqual([(inSixes(size) * 2) % 3, inSixes(size) % 2], [0, 0]);
+  for (const size of [118, 155, 163, 173]) assert.deepEqual([(inSixes(size) * 2) % 3, inSixes(size) % 2, inSixes(size) % 3], [0, 0, 0]);
 });
 
-// Only those on their way are seen from afar, on an exploration and beyond the
-// Brama Wypraw: the pets' choice in the Sklep Systemu (pet-picker.js) has the
-// same scene as it always was.
-test('the screens of an exploration under way ask for the farther scene, a five for the low one too, and no other', () => {
+// The exploration under way is seen from afar, and a guild's five beyond the
+// Brama Wypraw from as far as it needs (clear-line.test.js): the pets' choice in
+// the Sklep Systemu (pet-picker.js) has the same scene as it always was.
+test('the screens of an exploration under way ask for the farther scene, a five for one where all are clear of each other, and no other', () => {
   const source = (file) => readFileSync(new URL(`../src/client/${file}`, import.meta.url), 'utf8');
   const calls = (file) => source(file).match(/walkScene\((?:[^()]|\([^()]*\))*\)/g) ?? [];
   assert.deepEqual(calls('screens/combat.js'), Array(2).fill('walkScene(activity, state.character, { far: true })'));
   assert.equal(calls('guild-map.js').length, 1);
-  assert.match(calls('guild-map.js')[0], /\{ far: true, low: true, width: body\.clientWidth \}\)$/);
+  assert.match(calls('guild-map.js')[0], /state\.character, \{ clear: true, width: body\.clientWidth - 2 \}\)$/);
   assert.equal(calls('pet-picker.js').length, 1);
-  assert.doesNotMatch(calls('pet-picker.js')[0], /far/);
+  assert.doesNotMatch(calls('pet-picker.js')[0], /far|clear/);
 });

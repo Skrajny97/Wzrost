@@ -173,7 +173,13 @@
             "size": { "type": "integer", "minimum": 8 },
             "frames": { "type": "integer", "minimum": 1 },
             "fps": { "type": "number", "exclusiveMinimum": 0 },
-            "scale": { "type": "number", "exclusiveMinimum": 0 }
+            "scale": { "type": "number", "exclusiveMinimum": 0 },
+            "drawn": {
+              "type": "object",
+              "propertyNames": { "pattern": "^[a-z]+(-[a-z]+)*$" },
+              "additionalProperties": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 0 } },
+              "description": "Od której do której kolumny klatki sięga to, co narysowane, we wszystkich klatkach chodu razem, dla każdego wyglądu (Towarzysze pod companion-<wygląd>). Wpisuje to tools/walk-columns.mjs --write. Z tego gra ustawia drużynę z gildii w drodze za Bramą, każdego według jego własnej szerokości (src/client/walk-line.js clearLine)."
+            }
           }
         },
         "path": { "type": "string", "pattern": "^art/scenes/.+\\.png$" },

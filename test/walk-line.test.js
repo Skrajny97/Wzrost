@@ -3,15 +3,13 @@
 // much room between each two of their mounts (3437, 24.12.2026: a player saw
 // the rump of the mount ahead hide the head of the next one). Every two and
 // every three of the game's mounts are tried, each as wide as it is drawn in
-// all its pictures, on the phones and on a computer. Then the four and five of
-// a guild's five beyond the Brama Wypraw (guild-map.js), of whom some ride and
-// some do not.
+// all its pictures, on the phones and on a computer.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { farView } from '../src/client/far-view.js';
-import { roomFor, walkLine } from '../src/client/walk-line.js';
+import { walkLine } from '../src/client/walk-line.js';
 import { alphaOf } from './helpers/png.js';
 
 const { walk } = JSON.parse(readFileSync(new URL('../data/animations.json', import.meta.url), 'utf8'));
@@ -96,60 +94,5 @@ test('on a computer no mount is over another, and on a phone seen from afar hard
     // Przewodnik is long too, but only three of them at once touch.
     const room = (party) => (party.some((id) => ['sabertooth', 'dragon', 'rift'].includes(id)) ? -16 : party.every((id) => id === 'bear') ? -3 : party.includes('bear') ? 0 : 2);
     for (const party of threes) assert.ok(least(seen, party) >= room(party), `${party.join(', ')} on ${width} px, ${ratio}: ${least(seen, party)}`);
-  }
-});
-
-// The mounts of a five that differ most: the narrowest, a usual one, the
-// longest, and the one that flies; and somebody on foot (null).
-const KINDS = ['pony', 'horse', 'sabertooth', 'dragon', null];
-const every = (count) => (count === 0 ? [[]] : every(count - 1).flatMap((party) => KINDS.map((id) => [...party, id])));
-const walkersOf = (party) => party.map((id) => (id ? MOUNTS[id] : foot(party.some(Boolean) ? 0.7 : 1)));
-
-test('four and five go as those riding do, whoever of them rides: each in its place, nobody hidden behind a mount, all of them in the scene', () => {
-  for (const width of [429, 492, 534, 572, 694, 760]) {
-    for (const party of [...every(4), ...every(5)]) {
-      const walkers = walkersOf(party);
-      const { at } = walkLine(walkers, width);
-      const what = `${party.map((id) => id ?? 'on foot').join(', ')} in ${width} px`;
-      const between = gaps(walkers, at);
-      const both = (_, index) => walkers[index].rides && walkers[index + 1].rides;
-      const [riding, others] = [between.filter(both), between.filter((gap, index) => !both(gap, index))];
-      // As much room between each two riders, and between each two others (but
-      // for the whole pixels they stand on), and never far from one another.
-      for (const some of [riding, others]) if (some.length > 0) assert.ok(Math.max(...some) - Math.min(...some) <= 2 && Math.max(...some) <= 15, `${what}: ${between}`);
-      // Where they lack it, somebody on foot is covered less than half as much
-      // as a mount.
-      if (riding.length > 0 && others.length > 0 && Math.min(...riding) < 0) assert.ok(Math.min(...others) >= 0.4 * Math.min(...riding) - 1.5, `${what}: ${between}`);
-      // Everybody in the scene, one on foot with all of its box: some have wings.
-      const [first, last] = [walkers[0], walkers.at(-1)];
-      const right = at[0] + (first.rides ? first.right : first.half);
-      const left = at.at(-1) - (last.rides ? last.left : last.half);
-      assert.ok(right <= width / 2 - 5 && left >= 5 - width / 2, `${what}: ${left} to ${right}`);
-      // Every picture on whole pixels.
-      walkers.forEach(({ left: reach }, index) => near(at[index] - reach, Math.round(at[index] - reach), what));
-    }
-  }
-});
-
-test('five riding on a phone with two pixels to one are seen from farther away, and on no phone is anybody covered whole', () => {
-  const scene = { height: 192, path: 48, land: { height: 96, scale: 2 }, low: true };
-  const seen = (width, ratio, walkers) => farView(ratio, scene, (scale) => roomFor(walkers, width / scale));
-  const horses = walkersOf(['horse', 'horse', 'horse', 'horse', 'horse']);
-  // The narrowest phone, an older iPhone, and an iPad's or a Mac's page.
-  assert.deepEqual([286, 380, 710].map((width) => seen(width, 2, horses)?.scale ?? 1), [0.5, 0.5, 1]);
-  // Two or three never are for this, an exploration's (3437 B).
-  for (const party of threes) assert.equal(roomFor(party.map((id) => MOUNTS[id]), 260), true);
-  // Every five on the phones: the scene's width, and the screen's pixels to one of the page's.
-  for (const [width, ratio] of [[286, 2], [326, 2], [380, 2], [326, 3], [350.6, 2.8125], [356, 3], [378.7, 2.625], [326, 4], [396, 3]]) {
-    for (const party of every(5)) {
-      const walkers = walkersOf(party);
-      const view = seen(width, ratio, walkers);
-      const { at } = walkLine(walkers, width / (view?.scale ?? 1));
-      const what = `${party.map((id) => id ?? 'on foot').join(', ')} on ${width} px, ${ratio}`;
-      gaps(walkers, at).forEach((gap, index) => {
-        const narrower = Math.min(...[walkers[index], walkers[index + 1]].map(({ left, right }) => left + right));
-        assert.ok(-gap < 0.75 * narrower, `${what}: ${gap} of ${narrower}`);
-      });
-    }
   }
 });

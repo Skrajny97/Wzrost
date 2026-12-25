@@ -2018,10 +2018,16 @@ export function walkerSheet(classId, appearance, skin, evolution, outfit) {
   return id ? `art/walkers/${toneFile(id, skin)}.png` : null;
 }
 
-// The sheet of a companion from the Kwatery walking, by its class, look and
-// form, as a path like walkerSheet's, or null for a look without one.
+// The id of that sheet without the skin tone, as walk.walker.drawn has it, or
+// null for a look without one.
+export const walkerLook = (classId, appearance, evolution, outfit) => lookId('walkers', classId, appearance, evolution, outfit);
+
+// The id of a companion from the Kwatery walking, by its class, look and form
+// (in walk.walker.drawn under companion-<id>), and its sheet as a path like
+// walkerSheet's, or null for a look without one.
+export const companionWalkerId = (classId, appearance, form = null) => companionLook('companion-walkers', classId, appearance, form);
 export function companionWalkerSheet(classId, appearance, form = null) {
-  const id = companionLook('companion-walkers', classId, appearance, form);
+  const id = companionWalkerId(classId, appearance, form);
   return id ? `art/companion-walkers/${id}.png` : null;
 }
 

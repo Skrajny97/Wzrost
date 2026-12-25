@@ -25,7 +25,7 @@ class FakeNode {
     this.dataset = {};
     this.className = '';
     const styles = new Map();
-    this.style = { setProperty: (name, value) => styles.set(name, value), getPropertyValue: (name) => styles.get(name) ?? '' };
+    this.style = { setProperty: (name, value) => styles.set(name, value), getPropertyValue: (name) => styles.get(name) ?? '', removeProperty: (name) => styles.delete(name) };
     this.listeners = {};
     this.open = false;
     const names = () => this.className.split(' ').filter(Boolean);

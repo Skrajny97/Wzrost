@@ -305,12 +305,13 @@ export function mountGuildMap(container) {
   // Everybody who went in the own five, side by side over the week's land, as on
   // an exploration (scenes.js; the author, 25.12.2026: „brakuje takiego ekranu
   // jak w Eksploracji ze wszyscy ida obok siebie”): the character ahead, as it
-  // looks now, and the rest as they set out.
+  // looks now, and the rest as they set out; seen from as far as it takes for
+  // nobody to be over anybody (`clear`).
   function wayPart({ way }) {
     if (!way) return null;
     const mates = way.crew.filter((one) => one.role === 'companion');
     const others = way.crew.filter((one) => one.role !== 'companion' && !one.own);
-    const scene = walkScene({ regionId: view.map.land.id, areaId: way.areaId, party: { walkers: others }, companions: mates }, state.character, { far: true, low: true, width: body.clientWidth });
+    const scene = walkScene({ regionId: view.map.land.id, areaId: way.areaId, party: { walkers: others }, companions: mates }, state.character, { clear: true, width: body.clientWidth - 2 });
     return scene && h('div', { class: 'gmap-way' }, scene.element);
   }
 

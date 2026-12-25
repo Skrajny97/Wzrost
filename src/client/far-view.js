@@ -13,45 +13,61 @@
 // thirds, on the Androids with 2.6 to 4 of them from 0.53 to 0.76. A screen
 // with one or two, a computer's or a simple phone's, has no such size: there
 // everything stays as large as it was.
-//
-// A guild's five (guild-map.js) makes a longer line than any exploration. On a
-// screen too narrow for it (`fits`) it is seen from farther yet: on a phone
-// with two of the screen's pixels to the page's one, half as large. And the
-// smaller they are, the lower their scene is (`low`), so that they are not lost
-// under the sky: as high as the whole of the land's picture over the path, the
-// land as much smaller as those before it.
 
 const WANTED = 2 / 3;
 const NEAR_ENOUGH = 0.15;
-// From farther than this no face could be made out.
-const FARTHEST = 0.4;
 // So that two sizes as near as each other are so in spite of the fractions.
 const HAIR = 1e-9;
 
 /**
- * The scale of those in the scene, the page's pixels a pixel of the land's
- * picture takes: as few as still fill the scene over the path, and the height
- * of the scene. Null where the scene is not seen from farther away.
+ * The scale of those in the scene, and the page's pixels a pixel of the land's
+ * picture takes: as few as still fill the scene over the path. Null where the
+ * scene is not seen from farther away.
  * @param {number} ratio how many of the screen's pixels one of the page's takes
- * @param {{ height: number, path: number, land: { height: number, scale: number }, low?: boolean }} scene the height of the scene and of the path in it, and of the land's picture with its scale, as they are seen from near; `low`: no higher than the land's picture and the path take
- * @param {(scale: number) => boolean} [fits] whether those in the scene have room enough at this scale
- * @returns {{ scale: number, land: number, height: number } | null}
+ * @param {{ height: number, path: number, land: { height: number, scale: number } }} scene the height of the scene and of the path in it, and of the land's picture with its scale, as they are seen from near
+ * @returns {{ scale: number, land: number } | null}
  */
-export function farView(ratio, { height, path, land, low = false }, fits = () => true) {
+export function farView(ratio, { height, path, land }) {
   const off = (/** @type {number} */ pixels) => Math.abs(pixels / ratio - WANTED);
   const less = Math.floor(WANTED * ratio + HAIR);
   // The smaller one of two as near.
-  const near = less > 0 && off(less) <= off(less + 1) + HAIR ? less : less + 1;
-  // The screen's pixels to one of a picture's; `ratio` of them from near.
-  let pixels = off(near) > NEAR_ENOUGH + HAIR ? ratio : near;
-  const farther = () => Math.ceil(pixels - HAIR) - 1;
-  while (farther() / ratio >= FARTHEST && !fits(pixels / ratio)) pixels = farther();
-  if (pixels === ratio) return null;
+  const pixels = less > 0 && off(less) <= off(less + 1) + HAIR ? less : less + 1;
+  if (off(pixels) > NEAR_ENOUGH + HAIR) return null;
+  const rows = Math.ceil((height * ratio - path * pixels) / land.height - HAIR);
+  return { scale: pixels / ratio, land: Math.min(land.scale, rows / ratio) };
+}
+
+/**
+ * The same for a line in which nobody may be over anybody (walk-line.js
+ * clearLine; a guild's five beyond the Brama Wypraw, guild-map.js; the author,
+ * 25.12.2026: „Na wszystkich telefonach trzeba oddalić widok żeby się nie
+ * zasłaniali”). It is seen from as far as it takes: with the most of the
+ * screen's pixels to one of a picture's, a whole number of them and no more
+ * than an exploration has there, at which a line `need` of the pictures' pixels
+ * long has room. Where one to one is still too many (a simple phone's or a
+ * computer's screen, and five of the widest mounts), as few as it takes: then a
+ * pixel of a picture is less than one of the screen's, so they are drawn softly
+ * (`soft`) and not with every sixth or so of their columns left out.
+ *
+ * And the smaller they are, the lower the scene is, so that they are not lost
+ * under the sky: as high as the whole of the land's picture over the path, the
+ * land and the path as much smaller as those on it.
+ * @param {number} ratio
+ * @param {{ height: number, path: number, land: { height: number, scale: number } }} scene
+ * @param {{ width: number, need: number }} line the width of the scene, in the page's pixels, and of the line
+ * @returns {{ scale: number, land: number, height: number, soft: boolean }}
+ */
+export function clearView(ratio, scene, { width, need }) {
+  const { height, path, land } = scene;
+  const most = (farView(ratio, scene)?.scale ?? 1) * ratio;
+  let pixels = Math.floor(most + HAIR) || most;
+  while (pixels > 1 && width * ratio < need * pixels) pixels -= 1;
+  if (width * ratio < need * pixels) pixels = (width * ratio) / need;
   const scale = pixels / ratio;
   // (In whole pixels of the page, no more than the land's picture fills.)
-  const high = low ? Math.min(height, Math.floor((land.height * land.scale + path) * scale + HAIR)) : height;
+  const high = Math.min(height, Math.floor((land.height * land.scale + path) * scale + HAIR));
   const rows = Math.ceil((high * ratio - path * pixels) / land.height - HAIR);
-  return { scale, land: Math.min(land.scale, rows / ratio), height: high };
+  return { scale, land: Math.min(land.scale, rows / ratio), height: high, soft: pixels < 1 - HAIR };
 }
 
 /**
@@ -59,7 +75,8 @@ export function farView(ratio, { height, path, land, low = false }, fits = () =>
  * paints a canvas on whole pixels of the page only, and two of an iPhone's
  * page are three of the farther scene's: a canvas 155 wide took 103 of them
  * and not 103⅓, and a few columns of the mount came out narrower. On an older
- * iPhone, where a five is seen half as large, one of the page's is two.
+ * iPhone, where a guild's five has one of the screen's pixels to one of a
+ * picture's, one of the page's is two.
  * @param {number} size
  */
 export const inSixes = (size) => Math.ceil(size / 6) * 6;

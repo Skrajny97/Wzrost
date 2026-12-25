@@ -14112,6 +14112,16 @@ button.farm-plot {
     var(--land, none) 0 0 / var(--land-width) var(--land-height) repeat-x,
     var(--land, none) 0 calc(9px * var(--far)) / var(--land-width) var(--land-height) repeat-x;
 }
+/* Where a pixel of their pictures takes less than one of the screen's, a
+   guild's five (scenes.js standClear) are drawn softly: pixel for pixel, some
+   of their columns would be left out. So are those on foot alone, who walk
+   smaller beside riders, where the riders are drawn one to one. */
+.scene-walk--soft .scene-ride-mount,
+.scene-walk--soft .scene-ride-rider,
+.scene-walk--soft .scene-frames,
+.scene-walk--soft-afoot .scene-member--afoot .scene-frames {
+  image-rendering: auto;
+}
 /* A pet on the way (scenes.js stand, pet-places.js): its frames at its place
    in the scene, --x from the scene's middle and --y over its bottom, in
    front of the figures or behind them (its z-index from there). Pets start
@@ -25916,6 +25926,16 @@ p.gmap-sheet-line {
   z-index: 1;
   inset: 0 calc(50% + 4px) 0 -300px;
   overflow: hidden;
+}
+
+/* Of those who go clear of each other (scenes.js standClear): no farther than
+   to the next one; and of a trail of prints, from the farthest of them. */
+.scene-ribbon--short {
+  left: calc(50% - var(--trail-room, 0px));
+}
+
+.scene-ribbon--prints {
+  right: calc(50% - 16px);
 }
 
 .scene-ribbon .scene-step--band {
