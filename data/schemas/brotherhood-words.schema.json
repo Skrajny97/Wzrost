@@ -218,11 +218,16 @@
         "additionalProperties": false,
         "required": [
           "name",
+          "toward",
           "gives",
           "said"
         ],
         "properties": {
           "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "toward": {
             "type": "string",
             "minLength": 1
           },

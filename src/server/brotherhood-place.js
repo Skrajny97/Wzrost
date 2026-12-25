@@ -497,7 +497,7 @@ function roadsView(row, place) {
     together,
     food: roadFood(place, 1, game),
     free: Math.max(0, most - place.roads.length),
-    going: place.roads.filter((road) => !road.back).map((road) => ({ name: words[road.way].name, who: road.who, until: road.until })),
+    going: place.roads.filter((road) => !road.back).map((road) => ({ toward: words[road.way].toward, who: road.who, until: road.until })),
     ready: back.map((road) => (road.goods[0] ? goodView(road.goods[0]) : { kind: 'store', key: Object.keys(road.stores)[0], count: 1 }))[0] ?? null,
     // Who is back with it.
     back: back.map((road) => ({ name: words[road.way].name, who: road.who.map((id) => ({ id, name: personOf(id, game).name, she: Boolean(personOf(id, game).she) })) })),

@@ -53,7 +53,7 @@ export function guildSheets({ now, standings, hearts, personTapped, roomSheet, b
       h(
         'div',
         { class: 'huts-standing-how' },
-        h('p', { text: t('Akceptacja rośnie za zlecenia z Tablicy w Osadzie, za handel z mieszkańcami i za pomoc Bractwu na wyprawach.') }),
+        h('p', { text: t('Akceptację zdobywasz zleceniami z Tablicy w Osadzie, handlem z mieszkańcami i pomocą Bractwu na wyprawach.') }),
         h('button', { type: 'button', class: 'quiet-button', onClick: () => { closeSheet(); location.hash = '#/osada/board'; } }, t('Do Tablicy')),
       ),
       (perks.now.length > 0 || perks.next.length > 0) && fold(t('Co daje ten stopień'), false, list(panel.now, perks.now), standing.next && list(say(panel.next, { next: standing.next.name }), perks.next)),

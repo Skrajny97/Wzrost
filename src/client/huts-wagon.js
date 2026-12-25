@@ -137,7 +137,7 @@ export function wagonSheets({ now, change, personNow, facesRow, goodArt }) {
       wagon.next && wagon.dear.length < 2 && line(t('Za tydzień zapłacą więcej za {goods}.', { goods: kindText(wagon.next) })),
       h('h3', { class: 'section-title', text: t('Z czym ma wrócić') }),
       h('div', { class: 'huts-switches' }, ['gold', 'timber', 'gem'].map((back) => cargoLine(place, back))),
-      wagon.back === 'gem' && line(wagon.gemLacks > 0 ? t('Jeśli towaru nie przybędzie, wóz wróci ze złotem. Klejnot może przyjechać raz w tygodniu na całe konto.') : t('Klejnot może przyjechać raz w tygodniu na całe konto.')),
+      wagon.back === 'gem' && line(wagon.gemLacks > 0 ? t('Jeśli towaru nie przybędzie, wóz wróci ze złotem. Klejnot możesz dostać raz w tygodniu na całym koncie.') : t('Klejnot możesz dostać raz w tygodniu na całym koncie.')),
       h('h3', { class: 'section-title', text: t('Kto pojedzie') }),
       driverCard(place),
     );

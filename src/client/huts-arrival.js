@@ -26,7 +26,7 @@ export function arrivalSheets({ now, seen }) {
     const known = place.guilds.some((guild) => guild.points > 0);
     openSheet(
       h('h2', { class: 'sheet-title', text: t('Twoje Bractwa przeniosły się tutaj') }),
-      h('p', { class: 'huts-lead', text: known ? t('Łowcy, Zielarze, Kowale i Kupcy, których znasz z Osady, mieszkają teraz na tej polanie. Twoja akceptacja przyszła tu razem z nimi.') : t('Łowcy, Zielarze, Kowale i Kupcy, których znasz z Osady, mieszkają teraz na tej polanie.') }),
+      h('p', { class: 'huts-lead', text: known ? t('Łowcy, Zielarze, Kowale i Kupcy, których znasz z Osady, mieszkają teraz na tej polanie. Twoja akceptacja u nich zostaje taka sama.') : t('Łowcy, Zielarze, Kowale i Kupcy, których znasz z Osady, mieszkają teraz na tej polanie.') }),
       h(
         'div',
         { class: 'huts-workers huts-arrival' },

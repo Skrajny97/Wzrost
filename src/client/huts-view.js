@@ -791,10 +791,10 @@ export function mountHuts(container, { title, back }) {
   const heartsFor = (one) =>
     line(
       {
-        hunters: t('Serca rosną od rozmów, podarunków i spełnionych próśb. Od tego samego dojrzewają żołędzie na konarze Łowców.'),
-        merchants: t('Serca rosną od rozmów, podarunków i spełnionych próśb. Od tego samego dojrzewają żołędzie na konarze Kupców.'),
-        herbalists: t('Serca rosną od rozmów, podarunków i spełnionych próśb. Od tego samego dojrzewają żołędzie na konarze Zielarzy.'),
-        smiths: t('Serca rosną od rozmów, podarunków i spełnionych próśb. Od tego samego dojrzewają żołędzie na konarze Kowali.'),
+        hunters: t('Serca zdobywasz rozmowami, podarunkami i spełnianiem próśb. Dzięki temu dojrzewają też żołędzie na konarze Łowców.'),
+        merchants: t('Serca zdobywasz rozmowami, podarunkami i spełnianiem próśb. Dzięki temu dojrzewają też żołędzie na konarze Kupców.'),
+        herbalists: t('Serca zdobywasz rozmowami, podarunkami i spełnianiem próśb. Dzięki temu dojrzewają też żołędzie na konarze Zielarzy.'),
+        smiths: t('Serca zdobywasz rozmowami, podarunkami i spełnianiem próśb. Dzięki temu dojrzewają też żołędzie na konarze Kowali.'),
       }[place.huts.find((hut) => hut.id === one.hut).brotherhood],
     );
 
@@ -988,7 +988,7 @@ export function mountHuts(container, { title, back }) {
     let by = place.builders[0] ?? null;
     const works = roomNow(build.room)?.aim;
     const first = build.level === 1;
-    const more = first ? null : works ? (build.level > 2 ? t('Będzie dawać jeszcze więcej, a do pracy zmieści się trzecia osoba.') : t('Będzie dawać o dwie piąte więcej.')) : { mood: t('Wszyscy będą mieli jeszcze lepszy nastrój.'), cheaper: t('Budowa będzie jeszcze tańsza.') }[build.gives];
+    const more = first ? null : works ? (build.level > 2 ? t('Będzie dawać jeszcze więcej, a do pracy zmieści się trzecia osoba.') : t('Będzie dawać o 40% więcej.')) : { mood: t('Wszyscy będą mieli jeszcze lepszy nastrój.'), cheaper: t('Budowa będzie jeszcze tańsza.') }[build.gives];
     const short = build.costs.filter((cost) => cost.held < cost.count);
     const givers = (store) => listed(roomsNow().filter((room) => room.house === store).map((room) => room.name));
     const from = {
@@ -1058,7 +1058,7 @@ export function mountHuts(container, { title, back }) {
     const lasts = (store) => {
       const { have, aDay: need } = house[store];
       if (need <= 0) return t('Przydadzą się, gdy ktoś zachoruje.');
-      if (have < need) return store === 'food' ? t('Nie starczy na cały dzień, a głodni pracują o jedną piątą wolniej.') : t('Nie starczą na cały dzień, a bez nich wszyscy pracują o jedną piątą wolniej.');
+      if (have < need) return store === 'food' ? t('Nie starczy na cały dzień, a głodni pracują o 20% wolniej.') : t('Nie starczą na cały dzień, a bez nich wszyscy pracują o 20% wolniej.');
       const days = counted(Math.floor(have / need), '{count} dzień', '{count} dni', '{count} dni');
       return store === 'food' ? t('Starczy na {days}.', { days }) : t('Starczą na {days}.', { days });
     };
@@ -1187,7 +1187,7 @@ export function mountHuts(container, { title, back }) {
     openSheet(
       h('h2', { class: 'sheet-title', text: t('W drogę') }),
       roads.going.length > 0
-        ? roads.going.map((one) => h('p', { class: 'huts-gone' }, faces(one.who), h('span', { text: t(one.who.length > 1 ? '{names} są w drodze: {road}. Wrócą {when}.' : '{names} jest w drodze: {road}. Wróci {when}.', { names: listed(one.who.map(nameOf)), road: one.name, when: whenIs(one.until, place.now) }) })))
+        ? roads.going.map((one) => h('p', { class: 'huts-gone' }, faces(one.who), h('span', { text: t(one.who.length > 1 ? '{names} są w drodze {toward}. Wrócą {when}.' : '{names} jest w drodze {toward}. Wróci {when}.', { names: listed(one.who.map(nameOf)), toward: one.toward, when: whenIs(one.until, place.now) }) })))
         : h('p', { class: 'huts-lead', text: t('Wyślij kogoś na cały dzień. Jutro wróci z tym, co znajdzie po drodze.') }),
       roads.who.length > 0 ? body : line(t('Teraz wszyscy są zajęci albo śpią.')),
       !first && ownRoad(),
