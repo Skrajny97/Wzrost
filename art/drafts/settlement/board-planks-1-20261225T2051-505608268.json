@@ -1,0 +1,19 @@
+{
+  "id": "board-planks-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "pixel art texture of old wood, seen straight on from the front and completely flat: one plain wall of seven wide vertical planks side by side, filling the whole picture from edge to edge; every plank runs unbroken from the top edge to the bottom edge, all planks about equally wide, thin straight dark gaps between them. Dark brown, weathered old oak boards in muted deep walnut and umber tones, very calm, quiet and low in contrast: soft vertical grain lines that are only a little lighter or darker than the wood, here and there a small dark knot with the grain flowing round it, and a few fine hairline cracks along the grain. Even, flat light over the whole picture: no light from one side, no highlight, no gradient, no vignette, no shadow. It is a quiet background on which parchment notes will hang. The same crisp pixel art wood as in the walls of the village's log houses. No nails, no screws, no iron, no horizontal beams, no logs, no frame, no border, no paper, no notes, no sign, no letters, no text, no plants, no objects, no perspective",
+  "style": "src/client/art/settlement/board.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/settlement/planks-guide.png",
+      "usage": "the exact layout and darkness: seven vertical planks of these widths, the same dark brown, the same low contrast, thin dark gaps, few knots and cracks; paint them as real old weathered wood"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.115
+  },
+  "images": 4
+}
