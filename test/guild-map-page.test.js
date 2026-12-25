@@ -1,8 +1,9 @@
 // The Mapa za Bramą on its page (guild-map.js, guild-map-plan.js in
 // src/client): where the places stand, what waits comes first by itself,
-// the seat taken with a vote, Sunday's two seats said plainly, the trip
-// that brought nothing told once, and a guild's chest left to one without a
-// guild. On just enough of a page (helpers/narrator-page.js).
+// the seat taken with a vote, everybody of the own five on their way under the
+// map, Sunday's two seats said plainly, the trip that brought nothing told
+// once, and a guild's chest left to one without a guild. On just enough of a
+// page (helpers/narrator-page.js).
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -201,6 +202,42 @@ test('a seat is taken with the vote chosen on the sheet', async () => {
   assert.equal(title(), 'Miejsce 1');
   assert.deepEqual(buttons(), [texts.mine]);
   map.unmount();
+});
+
+// As on an exploration (scenes.js walkScene; the author, 25.12.2026).
+test('everybody of the own five goes side by side under the map while it is on its way, and nowhere else', async () => {
+  const animations = JSON.parse(readFileSync(new URL('../data/animations.json', import.meta.url), 'utf8'));
+  const { content, character } = state;
+  state.content = { ...content, animations: { ...animations, moments: { firstSeconds: [0, 0], seconds: [0, 0] } } };
+  state.character = { ...character, classId: 'cleric', appearance: 'female', skin: null, evolution: null, mount: { id: 'horse' }, cosmetics: {} };
+  const look = { classId: 'warrior', appearance: 'male', skin: null, evolution: null, outfit: null, form: null, mount: 'steed', mountSkin: null, aura: null, trail: null, pets: [] };
+  const way = { areaId: 'boar-thicket', walkers: [look, { ...look, mount: null }], companions: [{ classId: 'mage', appearance: 'female', form: null, rides: true }, { classId: 'archer', appearance: 'male', form: null, rides: false }] };
+  const mine = five({ own: true, state: 'road', backAt: Date.now() + 3600000, people: [person('Ada', { own: true }), person('Bogna')], way });
+  const theirs = five({ id: 10, place: 2, state: 'road', backAt: Date.now() + 3600000 });
+  const seen = await mounted(view({ fives: [mine, theirs] }));
+  const scenes = (root) => named(root, 'scene-walk');
+  const riding = named(seen.container, 'scene-member').map((holder) => holder.querySelector('.scene-ride') !== null);
+  assert.deepEqual([scenes(seen.container).length, riding], [1, [true, true, false, true, false]]);
+  // It stands between the map and its words, which keep no faces of their own:
+  // those who sat down are only some of them.
+  const [card] = named(seen.container, 'gmap-card');
+  assert.deepEqual(card.children.map((node) => node.className), ['gmap-land', 'gmap-way', 'gmap-info']);
+  assert.equal(named(card, 'gmap-faces').length, 0);
+  assert.match(seen.lines()[0], /w drodze/);
+  assert.ok(card.classList.contains('gmap-card--away'));
+  // Another place picked: no scene, but the map stays as high.
+  named(card, 'gmap-place')[1].click();
+  assert.equal(scenes(seen.container).length, 0);
+  assert.ok(named(seen.container, 'gmap-card')[0].classList.contains('gmap-card--away'));
+  seen.map.unmount();
+  // Waiting, or told by a server of before, it has the faces as ever.
+  for (const over of [{ state: 'waiting', backAt: null }, {}]) {
+    const plain = await mounted(view({ fives: [{ ...mine, way: undefined, ...over }] }));
+    assert.deepEqual([scenes(plain.container).length, named(plain.container, 'gmap-faces').length], [0, 1]);
+    assert.equal(named(plain.container, 'gmap-card')[0].classList.contains('gmap-card--away'), false);
+    plain.map.unmount();
+  }
+  Object.assign(state, { content, character });
 });
 
 test('on Sunday the two seats are said plainly, whatever of them is left', async () => {

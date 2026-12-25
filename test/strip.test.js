@@ -28,7 +28,7 @@ const horse = { src: '/horse.png', frames: 4, width: 10, height: 10 };
 // From where on its sheet the picture now on the canvas was taken.
 const from = ({ canvas }) => canvas.drawn.at(-1).slice(1, 5);
 
-test('a strip shows one picture at a time on a canvas with room for one, to whole threes (far-view.js), from a sheet kept off the page', async () => {
+test('a strip shows one picture at a time on a canvas with room for one, to whole sixes (far-view.js), from a sheet kept off the page', async () => {
   const strip = stripOf(horse);
   assert.equal(strip.canvas.width, 0, 'it takes no memory before it is wanted');
   strip.show(2);

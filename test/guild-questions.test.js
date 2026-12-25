@@ -46,12 +46,20 @@ describe('the questions of a look', () => {
     await base.prepare('UPDATE guild_map_places SET strength = 0.01').run();
     await as('ada', 'POST', '/api/guild/map/seat', { place: 1, vote: 'chest' });
 
-    for (const [path, look, most] of [['/api/guild/map', getGuildMap, 3], ['/api/guild/expedition', getGuildExpedition, 4]]) {
+    const looked = async (path, look, most) => {
       const { DB, count } = rounds(base);
       const answer = await look({ env: { DB }, request: new Request(`https://insightrpg.com${path}`, { headers: { Cookie: cookies.borys } }), now });
       assert.ok(count() <= most, `${path}: ${count()} in a row`);
       // The same as the game says it.
-      assert.deepEqual(JSON.parse(await answer.text()), await as('borys', 'GET', path));
-    }
+      const said = JSON.parse(await answer.text());
+      assert.deepEqual(said, await as('borys', 'GET', path));
+      return said;
+    };
+    await looked('/api/guild/map', getGuildMap, 3);
+    await looked('/api/guild/expedition', getGuildExpedition, 4);
+    // Who goes in the own five on its way comes with the fives, unasked for.
+    await as('borys', 'POST', '/api/guild/map/seat', { place: 1, vote: 'chest' });
+    const [five] = (await looked('/api/guild/map', getGuildMap, 3)).map.fives;
+    assert.deepEqual([five.state, five.way.walkers.length], ['road', 1]);
   });
 });

@@ -6,7 +6,8 @@
 // mapy and Zasady. A place shows how far the guild is with it by the ring
 // around it; those of the character's own band are lit and have their names,
 // the others are dim. Whatever waits for the character comes first by
-// itself: its chests, its five on the way, the place where it helps most.
+// itself: its chests, its five on the way, the place where it helps most. Who
+// goes in that five is seen going, over its words, as on an exploration.
 //
 // "Dołącz do drużyny" opens the sheet of the five: who is in, what the chest
 // holds, the two things to do there, and the button. The words come with
@@ -24,7 +25,8 @@ import { chestSpot, openGuildChest } from './guild-chest-open.js';
 import { lastDay } from './guild-loot.js';
 import { giftRoad } from './guild-map-gifts.js';
 import { t } from './i18n.js';
-import { call, serverNow } from './state.js';
+import { walkScene } from './scenes.js';
+import { call, serverNow, state } from './state.js';
 import { closeSheet, howItWorks, openSheet, toast, withButton } from './ui.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
@@ -291,8 +293,19 @@ export function mountGuildMap(container) {
     );
   }
 
-  // The line of the character's own five at `id`, and its button.
-  function ownPart(five) {
+  // Everybody who went in the own five, side by side over the week's land, as on
+  // an exploration (scenes.js; the author, 25.12.2026: „brakuje takiego ekranu
+  // jak w Eksploracji ze wszyscy ida obok siebie”): the character ahead, as it
+  // looks now, and the rest as they set out.
+  function wayPart({ way }) {
+    const scene = way && walkScene({ regionId: view.map.land.id, areaId: way.areaId, party: { walkers: way.walkers }, companions: way.companions }, state.character, { far: true, low: true, width: body.clientWidth });
+    return scene && h('div', { class: 'gmap-way' }, scene.element);
+  }
+
+  // The character's own five under the map: its line, its button and, once it is
+  // on its way, the scene. That shows everybody, so the faces of those alone who
+  // sat down, beside seats still free, stand there only until then.
+  function ownPart(five, title) {
     const { texts } = view;
     const line = h('p', { class: 'gate-line', text: five.state === 'waiting' ? filled(texts.mineWaits, { until: hour(five.leavesBy) }) : awayText(five) });
     if (five.state === 'road') {
@@ -305,7 +318,8 @@ export function mountGuildMap(container) {
         } else line.textContent = awayText(five);
       }, 15000);
     }
-    return { five, line, action: button(texts.mine, () => fiveSheet(five.place)) };
+    const scene = wayPart(five);
+    return [scene, infoPart({ title, five: scene ? null : five, lines: [line], action: button(texts.mine, () => fiveSheet(five.place)) })];
   }
 
   function placePart(place, lost) {
@@ -314,10 +328,7 @@ export function mountGuildMap(container) {
     if (lost) return infoPart({ title: place.name, lines: [texts.lostLine], action: place.seat?.can ? button(texts.seat, () => fiveSheet(place.id)) : null, aside: quiet(texts.watch, () => tripSheet(lost.id)) });
     if (place.state === 'fog') return infoPart({ title: texts.states.fog.replace(/^./, (first) => first.toUpperCase()), lines: [texts.inFog] });
     const own = ownNow().find((five) => five.place === place.id);
-    if (own) {
-      const { line, action } = ownPart(own);
-      return infoPart({ title: place.name, five: own, lines: [line], action });
-    }
+    if (own) return ownPart(own, place.name);
     if (place.state === 'near') return infoPart({ title: place.name, lines: [meta, filled(texts.shutAfter, { place: placeOf(place.after)?.name ?? texts.states.fog })] });
     const five = waitingAt(place.id);
     const work = place.opened ? null : filled(texts.workLine, { deed: lower(place.deeds.guild.name), done: place.deeds.guild.done, need: place.deeds.guild.need });
@@ -339,10 +350,7 @@ export function mountGuildMap(container) {
     if (heart.doors.length === 0) return infoPart({ title: texts.heart, lines: [texts.heartNone] });
     const door = doorOf();
     const own = ownNow().find((five) => isDoor(five.place));
-    if (own) {
-      const { line, action } = ownPart(own);
-      return infoPart({ title: texts.heart, five: own, lines: [line], action });
-    }
+    if (own) return ownPart(own, texts.heart);
     const fallen = heart.doors.filter((one) => one.fallen).length;
     const count = fallen > 0 && filled(texts.doors, { fallen, doors: heart.doors.length });
     const all = fallen === heart.doors.length;
@@ -572,9 +580,10 @@ export function mountGuildMap(container) {
       return;
     }
     const now = shown();
+    const away = ownNow().some((five) => five.way);
     fill(
       body,
-      h('section', { class: 'card gmap-card', 'aria-label': texts.title }, landPart(), sundayPart(), now.chest ? chestPart(now.chest) : now.heart ? heartPart(now.lost) : placePart(now.place, now.lost)),
+      h('section', { class: `card gmap-card${away ? ' gmap-card--away' : ''}`, 'aria-label': texts.title }, landPart(), sundayPart(), now.chest ? chestPart(now.chest) : now.heart ? heartPart(now.lost) : placePart(now.place, now.lost)),
       h('div', { class: 'gate-links' }, quiet(texts.loot, lootSheet), quiet(texts.chronicle, chronicleSheet), quiet(texts.rules, rulesSheet)),
     );
     for (const chest of chests) preloadGateChest(chest.great ? 'week' : 'day');

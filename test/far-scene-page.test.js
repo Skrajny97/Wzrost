@@ -1,8 +1,10 @@
 // The scene of an exploration under way as the page builds it (scenes.js
 // walkScene): seen from farther away on a phone's fine screen (3437 B), as
 // it always was on a coarser one and where pets are chosen, and two or three
-// riding in layers, so that no head is hidden (3437 A). On just enough of a
-// page (helpers/narrator-page.js); the numbers alone: far-view.test.js and
+// riding in layers, so that no head is hidden (3437 A). And the longer line of
+// a guild's five beyond the Brama Wypraw (guild-map.js), low and, where it
+// needs the room, from farther yet. On just enough of a page
+// (helpers/narrator-page.js); the numbers alone: far-view.test.js and
 // walk-line.test.js.
 
 import assert from 'node:assert/strict';
@@ -36,11 +38,11 @@ after(() => Object.assign(globalThis, saved));
 const rider = (mount) => ({ classId: 'warrior', appearance: 'male', skin: null, evolution: null, mount });
 // The scene on a screen with `ratio` pixels to one of the page's, laid out:
 // the stand-in page has every box 350 px wide.
-function drawn(mounts, { ratio = 3, zoom = true, far = true } = {}) {
+function drawn(mounts, { ratio = 3, zoom = true, companions = [], ...how } = {}) {
   globalThis.window.devicePixelRatio = ratio;
   globalThis.CSS = { supports: (name) => name === 'zoom' && zoom };
   const [lead, ...rest] = mounts.map(rider);
-  const { element } = walkScene({ regionId: 'windfalls', party: { walkers: rest } }, { ...lead, mount: lead.mount ? { id: lead.mount } : null, cosmetics: {} }, { far });
+  const { element } = walkScene({ regionId: 'windfalls', party: { walkers: rest }, companions }, { ...lead, mount: lead.mount ? { id: lead.mount } : null, cosmetics: {} }, { far: true, ...how });
   const stage = element.querySelector('.scene-walk');
   globalThis.document.body.replaceChildren(element);
   for (const { stage: one, told } of measured) if (one === stage) told();
@@ -85,4 +87,28 @@ test('of two or three riding on the ground the one behind is over the one ahead,
   const riders = layer('.scene-member--ground > .scene-ride > .scene-ride-rider');
   assert.deepEqual([mounts, riders], [3, 4]);
   assert.ok(layer('.scene-member--air > .scene-ride > .scene-ride-rider') < mounts, 'those in the air stay behind them all');
+});
+
+test("a guild's five: everybody in one line, low, and on an older phone those riding from farther yet", () => {
+  const height = ({ stage }) => stage.style.getPropertyValue('--land-height');
+  const five = ['steed', 'horse', null, 'bison', 'stag'];
+  const phone = drawn(five, { low: true });
+  assert.deepEqual([phone.members.length, phone.scale, height(phone)], [5, 2 / 3, '160px']);
+  assert.ok(phone.places.every((x, index) => index === 0 || x < phone.places[index - 1]), `${phone.places}`);
+  // Two of the screen's pixels to the page's one: an exploration stays near.
+  const older = drawn(five, { ratio: 2, low: true });
+  assert.deepEqual([older.far, older.scale, height(older)], [true, 0.5, '120px']);
+  const near = drawn(['steed', 'horse', 'stag'], { ratio: 2, low: true });
+  assert.deepEqual([near.far, height(near)], [false, '192px']);
+  // As wide as the page says it will be, it is so before it is laid out too.
+  measured.length = 0;
+  const { element } = walkScene({ party: { walkers: five.slice(1).map(rider) } }, { ...rider('steed'), mount: { id: 'steed' }, cosmetics: {} }, { far: true, low: true, width: 350 });
+  assert.equal(height({ stage: element.querySelector('.scene-walk') }), '120px');
+});
+
+test("a companion rides when the one it goes for has a mount, not the player's own character", () => {
+  const mate = { classId: 'warrior', appearance: 'female', form: null };
+  const rides = (companions) => drawn([null], { companions }).members.map((holder) => holder.querySelector('.scene-ride') !== null);
+  assert.equal(page.state.character?.mount ?? null, null);
+  assert.deepEqual(rides([{ ...mate, rides: true }, { ...mate, rides: false }, mate]), [false, true, false, false]);
 });
