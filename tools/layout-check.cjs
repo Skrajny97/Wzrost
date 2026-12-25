@@ -1383,16 +1383,17 @@ async function main() {
       { name: 'dokąd ją przenieść', tap: '#sheet .huts-fold:has(.huts-places) > summary', script: true, ready: '.huts-places', words: true },
       room('smiths-beds'),
       { name: 'kto ma iść spać', tap: '#sheet [data-bring]', script: true, ready: '.huts-workers', words: true },
-      { name: 'dąb', anew: true, tap: '[data-oak]', script: true, ready: '[data-bough]', words: true },
-      { name: 'konar', tap: '#sheet [data-bough="hunters"]', script: true, ready: '[data-leaf]', words: true },
-      { name: 'przywilej', tap: '#sheet [data-leaf]', script: true, ready: '.button', words: true },
+      { name: 'dąb', anew: true, tap: '[data-oak]', script: true, ready: '.huts-grand--tree', words: true },
+      // The longest words of a privilege, and the longest name.
+      { name: 'przywilej', tap: '#sheet [data-leaf="smaller-orders"]', script: true, ready: '.huts-perk', words: true },
+      { name: 'wspólny przywilej', tap: '#sheet [data-leaf="second-weekly"]', script: true, ready: '.huts-perk', words: true },
       { name: 'wóz', anew: true, tap: '[data-wagon]', script: true, ready: '.huts-switches', words: true },
       { name: 'drogowskaz', anew: true, tap: '[data-signpost]', script: true, ready: '.sheet-title', words: true },
       { name: 'karta Bractwa', anew: true, tap: '[data-hut-roof="hunters"]', script: true, ready: '.huts-guild-head', words: true },
       { name: 'kłopot', anew: true, tap: '[data-room="gallery"]', keyed: true, ready: '.huts-ways', words: true },
       { name: 'zapasy', anew: true, tap: '[data-store="food"]', script: true, ready: '.huts-house', words: true },
       { name: 'co czeka', anew: true, tap: '.huts-more', script: true, ready: '.huts-lines', words: true },
-      { name: 'przewijanie czasu', anew: true, tap: '[data-tool="time"]', script: true, ready: '.huts-hours', words: true },
+      { name: 'przewijanie czasu', anew: true, tap: '[data-tool="time"]', script: true, ready: '.huts-grand--glass', words: true },
       { name: 'zasady', anew: true, tap: '[data-tool="help"]', script: true, ready: '.huts-rules', words: true },
     ];
     SHEETS['#/bractwa/hunting-ground'] = [{ name: 'stwór', tap: '.brotherhoods-hunt-pick', script: true, ready: '.brotherhoods-hunt-sheet', words: true }];

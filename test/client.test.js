@@ -217,12 +217,11 @@ test('every sprite on the list has its file at its size, and every class has its
       ...data('brotherhood-place').huts.map((hut) => `seal-${hut.id}`),
       ...data('brotherhood-place').people.filter((person) => !person.master).map((person) => `head-${person.id}`),
       ...['house', 'you', 'wagon'].map((aim) => `sign-${aim}`), ...['food', 'tools', 'medicine'].map((store) => `store-${store}`), 'wagon', 'mare', 'well', 'signpost', 'folk-boy', 'folk-pedlar', 'guest-goat', 'guest-mouse',
-      // Under the oak: its own sheet with the leaves of each bough, the privileges, and the table of a feast.
-      'oak-acorn', 'oak-bare', 'feast-table', ...data('brotherhood-place').feasts.map((feast) => `feast-${feast.id}`), ...data('brotherhood-place').huts.flatMap((hut) => hut.ways.map((way) => `way-${way.id}`)), ...data('brotherhood-place').oak.leaves.map((leaf) => `perk-${leaf.id}`),
-      ...data('brotherhood-place').huts.flatMap(({ brotherhood }) => [`bough-${brotherhood}`, `tufts-${brotherhood}`, ...[1, 2, 3, 4, 5, 6].map((count) => `leaf-${brotherhood}-${count}`)]), 'bough-joints',
-      'oak', 'oak-roots', 'earth', 'ground-top', 'ground-plain', 'ground-ring', 'ground-end', 'ground-wide-top', 'ground-wide-plain',
+      // Under the oak: its window with the privileges, and the table of a feast; and the hourglass.
+      'oak-acorn', 'oak-dusk', 'feast-table', 'time-glade', ...data('brotherhood-place').feasts.map((feast) => `feast-${feast.id}`), ...data('brotherhood-place').huts.flatMap((hut) => hut.ways.map((way) => `way-${way.id}`)), ...data('brotherhood-place').oak.leaves.map((leaf) => `perk-${leaf.id}`),
+      'oak', 'oak-roots', 'earth', 'ground-wide-top', 'ground-wide-plain',
       // The same under snow (3383).
-      ...['top', 'plain', 'ring', 'end', 'wide-top', 'wide-plain'].map((band) => `ground-${band}-snow`), ...data('brotherhood-place').huts.flatMap((hut) => [1, 2, 3].map((stage) => `roof-${hut.id}-${stage}-snow`)),
+      ...['wide-top', 'wide-plain'].map((band) => `ground-${band}-snow`), ...data('brotherhood-place').huts.flatMap((hut) => [1, 2, 3].map((stage) => `roof-${hut.id}-${stage}-snow`)),
     ],
     // The masters' tales drawn (#504): each brotherhood's seal and each
     // chapter's illustration.

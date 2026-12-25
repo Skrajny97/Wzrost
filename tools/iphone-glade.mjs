@@ -5,14 +5,15 @@
 // iPhones have had trouble with the game's canvases before (mounts in pieces,
 // a page that fell as a chest opened). So every window is opened, and:
 // - the picture must be whole each time: over the whole of its board and with
-//   every room drawn, on the canvas and on the screen itself; and no words
-//   round it lie under the game's tabs at the edges of the screen;
-// - the magnifier takes it closer, a finger moves it, and carries somebody
-//   from room to room;
+//   every room drawn, those out of sight as well, on the canvas and on the
+//   screen itself; and no words round it lie under the game's tabs at the
+//   edges of the screen;
+// - a finger on the picture moves the page along it and carries somebody from
+//   room to room, and the magnifier shows the whole glade at once;
 // - the player goes away from the page and comes back to it, once also with
 //   all its canvases emptied, as a phone may do meanwhile;
-// - standing still, the screen shows the canvas's own points one for one, so
-//   the pixels of the drawings are even;
+// - the whole glade at once, standing still, shows the canvas's own points one
+//   for one, so the pixels of the drawings are even;
 // - the grown glade stands open for a minute (STAY, in seconds);
 // - a frame of it is measured in each state, as webkit-cost.mjs measures the
 //   rest, and so is the memory of all the canvases the page has made.
@@ -103,21 +104,23 @@ const tally = (picture, width, height, boxes) => {
   });
 };
 // Whether the canvas lies over the whole board, and what is on it where the
-// rooms are, of each at least the most; those of them with nothing over them
-// on the screen, in shares of the board; and the words round it that lie
+// rooms are; the part of the board in sight between the game's bars, and the
+// rooms there, of each at least the most, with nothing over them on the
+// screen, in shares of that part; and the words round the picture that lie
 // under a tab at the screen's edge.
 const looked = (count) => {
   const canvas = document.querySelector('.huts-canvas');
   const [board, own] = [document.querySelector('.huts-board'), canvas].map((one) => one.getBoundingClientRect());
-  const share = (box, left, top, right, bottom) => ({ x: (left - box.left) / box.width, y: (top - box.top) / box.height, wide: (right - left) / box.width, tall: (bottom - top) / box.height });
-  const rooms = [...document.querySelectorAll('.huts-room[data-room]')].flatMap((room) => {
-    const box = room.getBoundingClientRect();
-    const [left, top, right, bottom] = [Math.max(box.left, board.left), Math.max(box.top, board.top), Math.min(box.right, board.right), Math.min(box.bottom, board.bottom)];
+  const share = (box, left, top, right, bottom) => ({ x: (left - box.left) / (box.right - box.left), y: (top - box.top) / (box.bottom - box.top), wide: (right - left) / (box.right - box.left), tall: (bottom - top) / (box.bottom - box.top) });
+  const inSight = { left: Math.max(0, board.left), top: Math.max(board.top, document.querySelector('.topbar').getBoundingClientRect().bottom), right: Math.min(innerWidth, board.right), bottom: Math.min(board.bottom, document.getElementById('nav-main').getBoundingClientRect().top) };
+  const every = [...document.querySelectorAll('.huts-room[data-room]')].map((room) => ({ id: room.dataset.room, box: room.getBoundingClientRect() }));
+  const rooms = every.flatMap(({ id, box }) => {
+    const [left, top, right, bottom] = [Math.max(box.left, inSight.left), Math.max(box.top, inSight.top), Math.min(box.right, inSight.right), Math.min(box.bottom, inSight.bottom)];
     if (right - left < box.width * 0.6 || bottom - top < box.height * 0.6) return [];
     // Whether nothing of the page lies over it, as the menu does over the
     // lowest ones on a low page.
     const over = [0.1, 0.5, 0.9].some((across) => [0.1, 0.5, 0.9].some((down) => !document.elementFromPoint(left + (right - left) * across, top + (bottom - top) * down)?.closest('.huts-board')));
-    return [{ id: room.dataset.room, sight: [left, top, right, bottom], over }];
+    return [{ id, sight: [left, top, right, bottom], over }];
   });
   const tabs = [...document.querySelectorAll('.edge-tabs > *')].map((one) => one.getBoundingClientRect());
   const words = document.createRange();
@@ -128,10 +131,10 @@ const looked = (count) => {
   });
   return {
     under: under.map((one) => one.textContent.trim()).join(', '),
-    board: { x: board.left, y: board.top, width: board.width, height: board.height },
+    board: { x: inSight.left, y: inSight.top, width: inSight.right - inSight.left, height: inSight.bottom - inSight.top },
     covers: own.left <= board.left + 1.5 && own.top <= board.top + 1.5 && own.right >= board.right - 1.5 && own.bottom >= board.bottom - 1.5,
-    rooms: rooms.filter(({ over }) => !over).map(({ id, sight }) => ({ id, ...share(board, ...sight) })),
-    drawn: count(canvas, canvas.width, canvas.height, rooms.map(({ id, sight }) => ({ id, ...share(own, ...sight) }))),
+    rooms: rooms.filter(({ over }) => !over).map(({ id, sight }) => ({ id, ...share(inSight, ...sight) })),
+    drawn: count(canvas, canvas.width, canvas.height, every.map(({ id, box }) => ({ id, ...share(own, Math.max(box.left, own.left), Math.max(box.top, own.top), Math.min(box.right, own.right), Math.min(box.bottom, own.bottom)) }))),
   };
 };
 // What is wrong with the window that stands open, or null.
@@ -145,7 +148,7 @@ const windowWrong = (count) => {
   const cut = (one) => one !== sheet && (getComputedStyle(one).overflowX !== 'visible' || cut(one.parentElement));
   const past = [...sheet.querySelectorAll('*')].find((one) => one.getClientRects().length > 0 && one.getBoundingClientRect().right > box.right + 1 && !cut(one.parentElement));
   if (past) return `z okienka wystaje: ${past.textContent.trim().slice(0, 40) || past.className || past.tagName}`;
-  const scene = sheet.querySelector('.huts-stage');
+  const scene = sheet.querySelector('.huts-stage, .huts-grand canvas');
   return scene && count(scene, scene.width, scene.height, [{ id: 'scena', x: 0, y: 0, wide: 1, tall: 1 }])[0].shades < 30 ? 'obraz w okienku jest pusty' : null;
 };
 // A sum of what the picture shows now, to tell two moments apart.
@@ -156,11 +159,6 @@ const printed = () => {
   look.drawImage(canvas, 0, 0, look.canvas.width, look.canvas.height);
   return look.getImageData(0, 0, look.canvas.width, look.canvas.height).data.reduce((sum, one) => (Math.imul(sum, 31) + one) | 0, 0);
 };
-const boardMoved = () => {
-  const board = document.querySelector('.huts-board');
-  return { left: board.scrollLeft, top: board.scrollTop, across: board.scrollWidth - board.clientWidth, down: board.scrollHeight - board.clientHeight };
-};
-
 /**
  * The glade gone through by the character `name`; gives the lines of
  * report.md about it. The rest is iphone-check.mjs's own: a `step`, what
@@ -383,29 +381,51 @@ async function walk({ page, browser, name, level, out, step, adds, photo, anew, 
     await opens('podarunek dany', `${SHEET} .huts-pot-good`, '.huts-person-head', { further: true });
   }
   await opens('wóz', '[data-wagon]', '.huts-switches');
-  await opens('Dąb Bractw', '[data-oak]', '[data-bough]');
-  await opens('konar z żołędziem', `${SHEET} .huts-bough.is-ready`, '[data-leaf]', { further: true });
-  await opens('przywilej', `${SHEET} .huts-leaf.is-ready`, '.huts-leaf-sheet', { further: true });
+  await opens('Dąb Bractw', '[data-oak]', '.huts-grand--tree');
+  await opens('przywilej do wyboru', `${SHEET} .huts-medal.is-ready`, '.huts-perk .huts-golden', { further: true });
   await step('Teren Bractw: przywilej wybrany', async () => {
     const { left } = (await placeNow()).oak;
-    await page.locator(`${SHEET} .huts-leaf-sheet .button--world`).first().tap();
-    await stands('.huts-leaf.is-taken');
+    await page.locator(`${SHEET} .huts-perk .huts-golden`).tap();
+    await stands('.huts-perk-has');
     const now = (await placeNow()).oak.left;
     if (now !== left - 1) throw new Error(`żołędzi było ${left}, a jest ${now}`);
   });
-  await opens('karta Bractwa', '[data-guild="hunters"]', '.huts-guild-head');
+  await opens('karta Bractwa', '[data-hut-roof="hunters"]', '.huts-guild-head');
   await opens('zapasy domu', '[data-store="food"]', '.huts-house');
   await opens('drogi', '[data-signpost]', '.sheet-title');
   await opens('wszystko, co czeka', '.huts-more', '.huts-lines');
   await opens('jak to działa', '[data-tool="help"]', '.huts-rules');
-  await opens('przewijanie czasu', '[data-tool="time"]', '.huts-hours');
+  await opens('przewijanie czasu', '[data-tool="time"]', '.huts-grand--glass');
+  const slider = page.locator(`${SHEET} .huts-time-slider`);
+  const chosen = async () => Number(await slider.inputValue());
+  // A picture moves the slider, a finger too, and + goes by a minute, held
+  // down by more and more of them.
+  await step('Teren Bractw: suwak czasu co do minuty', async () => {
+    await page.locator(`${SHEET} .huts-while`).first().tap();
+    if ((await chosen()) !== 60) throw new Error(`po stuknięciu godziny suwak stoi na ${await chosen()} min`);
+    const box = await slider.boundingBox();
+    await page.touchscreen.tap(box.x + box.width * 0.6, box.y + box.height / 2);
+    const [top, moved] = [Number(await slider.getAttribute('max')), await chosen()];
+    if (Math.abs(moved / top - 0.6) > 0.08) throw new Error(`suwak dotknięty za połową stoi na ${moved} z ${top} min`);
+    const more = page.locator(`${SHEET} .huts-step`).last();
+    await more.tap();
+    if ((await chosen()) !== moved + 1) throw new Error(`plus zmienił ${moved} min na ${await chosen()}`);
+    const at = await more.boundingBox();
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(1500);
+    await page.mouse.up();
+    if ((await chosen()) < moved + 5) throw new Error(`plus przytrzymany stoi na ${await chosen()} min`);
+  });
   await step('Teren Bractw: czas przewinięty', async () => {
     const points = async () => (await api('/api/character')).character.timePoints?.points;
-    const before = await points();
-    await page.locator(`${SHEET} .button--time`).tap();
-    await stands('.huts-happened');
+    // To the end of the building; whoever is on the road is not back yet.
+    await page.locator(`${SHEET} .huts-while:has(.huts-medal-badge)`).first().tap();
+    const [before, minutes] = [await points(), await chosen()];
+    await page.locator(`${SHEET} .huts-golden`).tap();
+    await stands('.huts-brought');
     const now = await points();
-    if (before !== undefined && !(now < before)) throw new Error(`Punktów Czasu było ${before}, a jest ${now}`);
+    if (before !== undefined && now !== before - minutes) throw new Error(`Punktów Czasu było ${before}, przewinięto ${minutes} min, a jest ich ${now}`);
   });
   await step('Teren Bractw: polana po przewinięciu', async () => {
     await shut();
@@ -443,7 +463,7 @@ async function walk({ page, browser, name, level, out, step, adds, photo, anew, 
     await stands('.huts-choices');
   } });
   await opens('co z niej wyszło', `${SHEET} .huts-choices button`, '.huts-happened', { further: true });
-  await opens('mistrz i jego opowieść', '[data-guild="hunters"]', '.huts-guild-head', { then: async () => {
+  await opens('mistrz i jego opowieść', '[data-hut-roof="hunters"]', '.huts-guild-head', { then: async () => {
     await page.locator(`${SHEET} .huts-guild-head .quiet-button`).first().tap();
     await stands('.tale-seals');
   } });
@@ -476,31 +496,33 @@ async function walk({ page, browser, name, level, out, step, adds, photo, anew, 
     await finger.up(x1, y1);
     return true;
   }
-  await step('Teren Bractw z bliska, pod lupą', async () => {
+  await step('Teren Bractw: palec na obrazie przesuwa stronę', async () => {
     await shut();
-    await page.tap('[data-tool="near"]');
-    await page.waitForSelector('.huts-board--moves');
-    await page.waitForTimeout(800);
-    await whole();
-    await kept('teren-z-bliska');
-  });
-  await step('Teren Bractw z bliska: palec przesuwa obraz', async () => {
-    const { board } = await page.evaluate(`(${looked})(${tally})`);
-    const [x, y] = [board.x + board.width / 2, board.y + board.height / 2];
-    for (const [across, down] of [[-130, -110], [120, 0], [-150, 90]]) {
-      const before = await page.evaluate(boardMoved);
-      await drag([x, y], [x + across, y + down]);
+    await page.evaluate(() => scrollTo(0, 0));
+    for (const down of [-220, -160, 200]) {
+      const { board } = await page.evaluate(`(${looked})(${tally})`);
+      const [x, y] = [board.x + board.width / 2, board.y + board.height / 2];
+      const before = await page.evaluate(() => scrollY);
+      await drag([x, y], [x, y + down / 2]);
       await page.waitForTimeout(700);
-      const now = await page.evaluate(boardMoved);
-      if (Math.abs(now.left - before.left) + Math.abs(now.top - before.top) < 30) throw new Error(`obraz nie idzie za palcem (${JSON.stringify({ before, now })})`);
+      const now = await page.evaluate(() => scrollY);
+      if (Math.abs(now - before) < 30) throw new Error(`strona nie idzie za palcem (${before} → ${now})`);
       await whole();
     }
     await shut();
   });
-  await cost('pełna polana z bliska');
-  await step('Teren Bractw znowu cały', async () => {
+  await step('Teren Bractw cały naraz, pod lupą', async () => {
+    await page.evaluate(() => scrollTo(0, 0));
     await page.tap('[data-tool="near"]');
-    await page.waitForFunction(() => !document.querySelector('.huts-board--moves'));
+    await page.waitForSelector('.huts-board[data-plan="row"]');
+    await page.waitForTimeout(800);
+    await whole();
+    await kept('teren-caly-naraz');
+  });
+  await cost('pełna polana cała naraz');
+  await step('Teren Bractw znowu z bliska', async () => {
+    await page.tap('[data-tool="near"]');
+    await page.waitForSelector('.huts-board[data-plan="square"]');
     await page.waitForTimeout(600);
     await whole();
   });
@@ -509,10 +531,22 @@ async function walk({ page, browser, name, level, out, step, adds, photo, anew, 
   await step('Teren Bractw: ktoś przeniesiony palcem do innej izby', async () => {
     const place = await placeNow();
     const middle = (id) => page.evaluate((room) => { const box = document.querySelector(`[data-room="${room}"]`).getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2, width: box.width, height: box.height }; }, id);
+    // The page with a room in the middle of what is in sight, so the finger
+    // needs to go no farther than to another one there.
+    const { board } = await page.evaluate(`(${looked})(${tally})`);
+    const inTheMiddle = async (id) => {
+      const { y } = await middle(id);
+      await page.evaluate((by) => scrollBy(0, by), y - board.y - board.height / 2);
+      await page.waitForTimeout(400);
+    };
+    const inSight = async (id) => { const { y, height } = await middle(id); const { board: now } = await page.evaluate(`(${looked})(${tally})`); return y - height / 2 > now.y + 30 && y + height / 2 < now.y + now.height - 30; };
     for (const room of roomsOf(place).filter((one) => one.people.length > 0)) {
       const goes = place.people.find((one) => one.room === room.id && !one.master && !one.asleep && !one.busy && !one.sick && Object.keys(one.prospects).length > 0);
       if (!goes) continue;
-      const to = Object.keys(goes.prospects).find((id) => id !== room.id && !goes.prospects[id].bed);
+      await inTheMiddle(room.id);
+      let to = null;
+      for (const id of Object.keys(goes.prospects)) if (!to && id !== room.id && !goes.prospects[id].bed && (await inSight(id))) to = id;
+      if (!to) continue;
       const [from, there] = [await middle(room.id), await middle(to)];
       for (const share of [-0.3, -0.15, 0, 0.15, 0.3]) {
         if (!(await drag([from.x + from.width * share, from.y + from.height * 0.25], [there.x, there.y], { hold: 420, scrolls: false }))) {
@@ -576,7 +610,14 @@ async function walk({ page, browser, name, level, out, step, adds, photo, anew, 
     await opened();
     await page.waitForTimeout(1500);
     await whole();
+    await page.tap('[data-tool="near"]');
+    await page.waitForSelector('.huts-board[data-plan="row"]');
+    await page.waitForTimeout(800);
+    await whole();
     await exact();
+    await page.tap('[data-tool="near"]');
+    await page.waitForSelector('.huts-board[data-plan="square"]');
+    await page.waitForTimeout(800);
   });
   await cost('pełna polana bez animacji (dla porównania)');
   await page.evaluate(() => localStorage.setItem('insight.motion', 'on'));

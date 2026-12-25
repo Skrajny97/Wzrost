@@ -17397,6 +17397,18 @@ button.farm-plot {
   overflow: auto;
 }
 
+/* On a phone the page itself goes down along the glade: nothing here may keep
+   a finger's move from it. */
+.huts-board--tall {
+  overflow: visible;
+  overflow: clip;
+  overscroll-behavior: auto;
+}
+
+.huts-board--tall .huts-frame {
+  position: relative;
+}
+
 .huts-board::-webkit-scrollbar {
   display: none;
 }
@@ -17456,6 +17468,859 @@ button.farm-plot {
   font-weight: 500;
   line-height: 15px;
   white-space: nowrap;
+}
+
+/* The oak's window and the time's (3516-A, 3519-A): one grand picture in the
+   game's gold frame, pictures to tap, a line of words and one gold button. */
+.huts-grand {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  background: #131d36;
+  box-shadow: 0 0 0 4px rgba(13, 17, 11, 0.7), 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+/* One under another on a phone, the picture beside the words on a computer. */
+.huts-oaken {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+:root[data-layout='desktop'] .sheet:has(.huts-oaken) {
+  width: min(900px, calc(100vw - 64px));
+  max-width: 900px;
+}
+
+:root[data-layout='desktop'] .huts-oaken {
+  grid-template-columns: minmax(0, 1fr) 350px;
+  grid-template-rows: repeat(2, auto) 1fr;
+  column-gap: 24px;
+  align-items: start;
+}
+
+:root[data-layout='desktop'] .huts-oaken > .huts-grand {
+  grid-row: 1 / -1;
+  grid-column: 1;
+}
+
+:root[data-layout='desktop'] .huts-oaken > :not(.huts-grand) {
+  grid-column: 2;
+}
+
+/* As wide as the window, and never so high that the words under it are lost. */
+.huts-grand--tree {
+  width: min(100%, max(284px, calc(100dvh - 366px)));
+  margin-inline: auto;
+}
+
+:root[data-layout='desktop'] .huts-grand--tree {
+  width: min(100%, calc(88dvh - 110px));
+}
+
+.huts-grand-art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Fireflies: small lights that drift and go out. */
+.huts-flies {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.huts-flies > i {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #ffeeb0;
+  box-shadow: 0 0 5px 2px rgba(255, 214, 120, 0.55);
+  opacity: 0;
+  animation: huts-drift 9s ease-in-out infinite;
+}
+
+@keyframes huts-drift {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  55% {
+    transform: translate(14px, -12px);
+    opacity: 0.2;
+  }
+
+  75% {
+    opacity: 0.9;
+  }
+
+  90% {
+    transform: translate(-6px, -20px);
+  }
+}
+
+/* The twig from a privilege to the one it opens. */
+.huts-twigs > i {
+  position: absolute;
+  height: 2px;
+  margin-top: -1px;
+  background: rgba(10, 9, 7, 0.75);
+  transform-origin: 0 50%;
+}
+
+.huts-twigs > i.is-taken {
+  background: var(--bough);
+  box-shadow: 0 0 0 1px rgba(10, 9, 7, 0.7);
+}
+
+/* How many acorns there are, in the heart of the oak. */
+.huts-heart {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  transform: translate(-50%, -50%);
+  color: #d8d2bd;
+  text-align: center;
+  pointer-events: none;
+}
+
+.huts-heart .huts-ripening {
+  width: 46px;
+  height: 46px;
+}
+
+.huts-heart b {
+  font-family: var(--font-system);
+  font-size: 17px;
+  line-height: 1.1;
+  text-shadow: 0 0 5px #0a0f1e, 0 1px 2px #000, 0 0 10px #0a0f1e;
+}
+
+.huts-heart small {
+  font-size: 14px;
+  text-shadow: 0 0 5px #0a0f1e, 0 1px 2px #000;
+}
+
+.huts-heart.is-ripe {
+  color: #ffdf8c;
+}
+
+.huts-heart.is-ripe b {
+  font-family: var(--font-world);
+  font-size: 18px;
+}
+
+.huts-heart.is-ripe .huts-ripening {
+  filter: drop-shadow(0 0 9px rgba(255, 206, 100, 0.85));
+}
+
+/* An acorn ripens from its tip up. */
+.huts-ripening {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+.huts-ripening img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+}
+
+.huts-ripening img:first-child {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.huts-ripening img:nth-child(2) {
+  clip-path: inset(calc(100% - var(--share)) 0 0 0);
+}
+
+.huts-ripening.is-ripe {
+  filter: drop-shadow(0 0 5px rgba(255, 206, 100, 0.9));
+}
+
+.huts-ripening b {
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  padding: 0 4px;
+  transform: translateX(-50%);
+  border-radius: 8px;
+  background: rgba(10, 9, 6, 0.86);
+  color: #cfc8b2;
+  font-family: var(--font-system);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+}
+
+.huts-ripening.is-ripe b {
+  color: #ffd978;
+  font-size: 13px;
+}
+
+.huts-grand-acorn {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.huts-grand-acorn > img {
+  width: 18px;
+  height: 18px;
+  margin-bottom: -3px;
+}
+
+/* A privilege as a medal: bronze and dark while it is far, in its Bractwo's
+   colour once taken, in bright gold while there is an acorn for it. */
+.huts-medal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid #8a7044;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 34%, #3b4238, #12160f 74%);
+  box-shadow: 0 0 0 1.5px #0a0907, inset 0 1px 1px rgba(255, 255, 255, 0.14), 0 2px 5px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.huts-medal > img {
+  width: 74%;
+  height: auto;
+}
+
+.huts-grand > .huts-medal {
+  position: absolute;
+  width: 10.6%;
+  translate: -50% -50%;
+}
+
+.huts-medal.is-far > img,
+.huts-medal.is-after > img {
+  filter: grayscale(0.7) brightness(0.72);
+}
+
+.huts-medal.is-taken {
+  border-color: var(--bough);
+  background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--bough) 52%, #20241d), #12160f 80%);
+  box-shadow: 0 0 0 1.5px #0a0907, inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 0 8px color-mix(in srgb, var(--bough) 60%, transparent);
+}
+
+.huts-medal.is-ready {
+  border-color: #ffd978;
+  background: radial-gradient(circle at 50% 34%, #7a5c24, #1c160a 80%);
+  box-shadow: 0 0 0 1.5px #0a0907, inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 0 10px rgba(255, 210, 110, 0.7);
+}
+
+/* What opens after another is a bud till then, so the leaves show. */
+.huts-grand > .huts-medal.is-bud {
+  width: 7%;
+  border-width: 1.5px;
+}
+
+.huts-grand > .huts-medal.is-bud::before {
+  position: absolute;
+  inset: -8px;
+  content: '';
+}
+
+.huts-grand > .huts-medal.is-bud.is-on {
+  width: 9.4%;
+}
+
+/* It calls: its light comes and goes. */
+.huts-medal.is-ready::after {
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  box-shadow: 0 0 11px 3px rgba(255, 222, 130, 0.9);
+  opacity: 0;
+  animation: huts-calls 2.4s ease-in-out infinite;
+  content: '';
+  pointer-events: none;
+}
+
+@keyframes huts-calls {
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.huts-grand > .huts-medal.is-on {
+  z-index: 2;
+  outline: 2px solid #fff3c9;
+  outline-offset: 2px;
+}
+
+/* Just chosen: it opens like a flower. */
+.huts-medal.is-fresh {
+  animation: huts-opens 0.9s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes huts-opens {
+  0% {
+    filter: brightness(2.6);
+    scale: 0.3;
+  }
+
+  60% {
+    filter: brightness(1.5);
+  }
+}
+
+.calm .huts-medal,
+.calm .huts-medal::after {
+  animation: none;
+}
+
+/* What the privilege tapped does. */
+.huts-perk {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 14px;
+  align-items: center;
+}
+
+.huts-medal--big {
+  width: 70px;
+  border-width: 3px;
+  border-color: var(--bough);
+  background: radial-gradient(circle at 50% 34%, color-mix(in srgb, var(--bough) 40%, #20241d), #0f120e 78%);
+  cursor: default;
+}
+
+.huts-perk-words h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--bough);
+  font-family: var(--font-world);
+  font-size: 21px;
+  line-height: 1.15;
+}
+
+.huts-perk-words p {
+  margin: 2px 0 0;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+/* Whose acorn a shared privilege takes. */
+.huts-perk-pair {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+
+.huts-perk-pair img {
+  width: 22px;
+  height: 22px;
+}
+
+.huts-perk-change {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 4px 8px;
+  border-block: 1px solid var(--bark-line);
+}
+
+.huts-perk-change .huts-leaf-shown .sprite {
+  width: 44px;
+  height: 44px;
+}
+
+.huts-perk-change .huts-leaf-shown:has(:nth-child(3)) .sprite {
+  width: clamp(28px, 9vw, 36px);
+  height: clamp(28px, 9vw, 36px);
+}
+
+.huts-perk-arrow {
+  flex: none;
+  color: var(--gold);
+}
+
+.huts-perk-has,
+.huts-perk-lacks {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 17px;
+}
+
+.huts-perk-lacks > img {
+  width: 28px;
+  height: 28px;
+}
+
+.huts-perk-lacks .huts-ripening {
+  margin-bottom: 8px;
+}
+
+.huts-perk-has {
+  color: var(--bough);
+}
+
+/* The one gold button of these windows. */
+.huts-golden {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  padding: 6px 16px;
+  border: 1px solid #ffe9ae;
+  border-radius: 9px;
+  background: linear-gradient(#f1cd78, #c8973f 52%, #a87427);
+  box-shadow: 0 0 0 2px #2a1c0a, 0 0 0 3px #8a6426, 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 -2px 0 rgba(90, 54, 12, 0.45);
+  color: #241503;
+  font-family: var(--font-world);
+  font-size: 19px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.huts-golden:active {
+  transform: translateY(1px);
+  filter: brightness(0.94);
+}
+
+.huts-golden:disabled {
+  cursor: default;
+}
+
+.huts-golden.is-short {
+  filter: grayscale(0.75) brightness(0.62);
+}
+
+.huts-golden img {
+  width: 28px;
+  height: 28px;
+}
+
+/* What brings the next acorn nearest, as pictures. */
+.huts-soon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bark-line);
+}
+
+.huts-soon h3 {
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-world);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.huts-soon > div {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+.huts-soon button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 64px;
+  padding: 0 0 14px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--bough) 60%, #000);
+  border-radius: 9px;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--bough) 26%, #161a14), #0d100c 80%);
+  cursor: pointer;
+}
+
+.huts-soon button > img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.huts-soon b {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(8, 9, 7, 0.84);
+  color: #ffd978;
+  font-family: var(--font-system);
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.huts-soon-face {
+  position: absolute;
+  inset: 5px 0 16px;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  overflow: hidden;
+}
+
+.huts-soon-face img {
+  max-width: none;
+}
+
+/* These days' feast in a line. */
+.huts-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--bark-line);
+}
+
+.huts-strip > img {
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+
+.huts-strip p {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+}
+
+.huts-strip strong {
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.huts-strip small {
+  color: var(--text-muted);
+  font-size: 15px;
+}
+
+.huts-strip-food {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+}
+
+.huts-strip-food.is-short {
+  color: #ff9a84;
+}
+
+.huts-strip-food b {
+  font-family: var(--font-system);
+  font-size: 14px;
+}
+
+.huts-strip .button {
+  flex: none;
+  width: auto;
+  padding-inline: 14px;
+}
+
+/* „Przewiń czas”: the name of the window with the Punkty Czasu there are. */
+.huts-time-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-right: 44px;
+}
+
+.huts-time-head .sheet-title {
+  padding-right: 0;
+}
+
+.huts-time-purse {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #f0c67f;
+}
+
+.huts-time-purse b {
+  font-family: var(--font-system);
+  font-size: 17px;
+}
+
+/* The hourglass, less of its sky where the window would not fit the screen
+   with it. */
+.huts-grand--glass {
+  display: grid;
+  align-content: end;
+  max-height: max(170px, 85dvh - 380px);
+}
+
+:root[data-layout='desktop'] .huts-grand--glass {
+  max-height: max(170px, 88dvh - 400px);
+}
+
+/* How long, on the picture, with a minute less or more beside it. */
+.huts-count {
+  color: #ffe7b3;
+  font-family: var(--font-world);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  text-shadow: 0 0 8px #06080a, 0 1px 3px #000, 0 0 16px #06080a;
+}
+
+.huts-count-row {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26px 10px 9px;
+  background: linear-gradient(transparent, rgba(6, 8, 10, 0.82) 62%);
+}
+
+.huts-step {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0 0 3px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 34%, #3b4238, #12160f 74%);
+  box-shadow: 0 0 0 1.5px #0a0907, inset 0 1px 1px rgba(255, 255, 255, 0.14), 0 2px 5px rgba(0, 0, 0, 0.7);
+  color: #ffe7b3;
+  font-family: var(--font-system);
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.huts-step:active {
+  filter: brightness(1.25);
+}
+
+/* The whiles to choose from: an hour, a night, a day, and till something is
+   done. */
+.huts-whiles {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.huts-while {
+  display: grid;
+  flex: 0 1 76px;
+  align-content: start;
+  gap: 5px;
+  justify-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.huts-while small {
+  font-family: var(--font-system);
+  font-size: 14px;
+}
+
+.huts-while .huts-medal {
+  width: 52px;
+  overflow: visible;
+  filter: brightness(0.82);
+}
+
+.huts-while.is-done .huts-medal {
+  border-color: #d9b45a;
+  filter: none;
+}
+
+.huts-while.is-on .huts-medal {
+  border-color: #ffe7b3;
+  box-shadow: 0 0 0 1.5px #0a0907, 0 0 12px 2px rgba(255, 210, 110, 0.75);
+}
+
+.huts-while.is-on small,
+.huts-while.is-done small {
+  color: #ffd978;
+}
+
+.huts-medal > canvas,
+.huts-medal-day,
+.huts-medal-face {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.huts-medal-day {
+  position: relative;
+  overflow: hidden;
+}
+
+.huts-medal-day canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.huts-medal-day canvas + canvas {
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.huts-medal-face {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  padding-top: 7%;
+  overflow: hidden;
+}
+
+.huts-medal-face img {
+  max-width: none;
+}
+
+.huts-medal-badge {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 1px solid #ffe7b3;
+  border-radius: 50%;
+  background: #a87427;
+  color: #fff3d8;
+}
+
+.huts-by {
+  min-height: 1.3em;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.huts-golden b {
+  font-family: var(--font-system);
+  font-size: 18px;
+}
+
+.huts-time-not {
+  margin: -2px 0 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* What the time brought. */
+.huts-brought {
+  display: grid;
+  gap: 12px;
+}
+
+.huts-brought p {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.huts-brought .huts-medal {
+  width: 52px;
+  border-color: #d9b45a;
+}
+
+/* A Bractwo's name on its roof, on a phone (3513-B). */
+.huts-room:has(> .huts-roof-name) {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+}
+
+.huts-board .huts-roof-name {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  left: auto;
+  transform: translateY(6px);
+}
+
+.huts-roof-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px 1px 3px;
+  font-family: var(--font-world);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.huts-roof-name img {
+  width: 16px;
+  height: 16px;
+}
+
+.huts-roof-name.is-waiting::after,
+.huts-roof-name.is-wrong::after {
+  width: 8px;
+  height: 8px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: var(--gold);
+  content: '';
+}
+
+.huts-roof-name.is-wrong::after {
+  background: #e0503a;
 }
 
 .huts-plate.is-gold {
@@ -18158,14 +19023,12 @@ button.farm-plot {
   animation: none;
 }
 
-.huts-work,
 .huts-house {
   display: grid;
   gap: 10px;
   margin: 10px 0;
 }
 
-.huts-work .section-title,
 .huts-house .section-title,
 .huts-house p {
   margin: 0;
@@ -18558,6 +19421,17 @@ button.farm-plot {
   background: rgba(12, 9, 8, 0.72);
 }
 
+.sheet-body:has(> .huts-time-head) .sheet-close {
+  background: none;
+}
+
+.huts-grand > .huts-stage {
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
 .sheet-body .huts-happened {
   margin: 4px 0 10px;
   font-size: 18px;
@@ -18720,114 +19594,6 @@ button.farm-plot {
   image-rendering: pixelated;
 }
 
-.huts-bough,
-.huts-leaf {
-  position: absolute;
-  z-index: 1;
-  transform: translate(-50%, -50%);
-  display: grid;
-  justify-items: center;
-  cursor: pointer;
-}
-
-.huts-bough {
-  gap: 2px;
-  min-width: 76px;
-  padding: 3px 7px 4px;
-  border: 1px solid var(--bark-line);
-  border-radius: 9px;
-  background: rgba(13, 17, 11, 0.88);
-  color: var(--text);
-  white-space: nowrap;
-}
-
-.huts-bough::before {
-  position: absolute;
-  inset: -8px;
-  content: '';
-}
-
-.huts-bough-name,
-.huts-bough-under {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.huts-bough .huts-seal,
-.huts-bough-name > img {
-  width: 24px;
-  height: 26px;
-  object-fit: none;
-}
-
-.huts-bough small {
-  font-family: var(--font-system);
-  font-size: 13px;
-  line-height: 1.1;
-}
-
-.huts-bough.is-ready small {
-  color: var(--gold);
-}
-
-.huts-bough strong {
-  font-family: var(--font-world);
-  font-size: 15px;
-  line-height: 1.1;
-  color: var(--bough);
-}
-
-:lang(en) .huts-bough strong {
-  font-size: 13px;
-}
-
-/* How far a bough is on its way to its next acorn. */
-.huts-bough-bar {
-  position: relative;
-  width: 46px;
-  height: 6px;
-  border: 1px solid var(--bark-line);
-  border-radius: 3px;
-  background: rgba(0, 0, 0, 0.5);
-  overflow: hidden;
-}
-
-.huts-bough-bar > span {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--share);
-  background: var(--gold);
-}
-
-.huts-bough small.huts-bough-far {
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-/* The oak's first line: the acorns there are. */
-.sheet-body .huts-acorns-say {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 4px;
-  font-size: 17px;
-  line-height: 1.3;
-}
-
-.huts-acorns-say.is-gold {
-  color: var(--gold);
-}
-
-.huts-acorns-say > img {
-  flex: none;
-}
-
-.huts-nearer {
-  display: grid;
-  gap: 6px;
-}
-
 /* An acorn that has just ripened, in the window of what brought it. */
 .huts-ripe {
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -18836,177 +19602,6 @@ button.farm-plot {
 
 .huts-ripe > p {
   color: var(--gold);
-}
-
-.huts-nearer .section-title {
-  margin: 0;
-}
-
-.huts-nearer .huts-line {
-  min-height: 44px;
-}
-
-.huts-nearer .huts-line-act {
-  border-color: transparent;
-  background: none;
-  color: var(--gold);
-  font-family: var(--font-system);
-}
-
-.huts-bough.is-ready,
-.huts-leaf.is-ready .huts-leaf-art {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 1px var(--gold), 0 0 16px rgba(255, 214, 110, 0.55);
-}
-
-.huts-leaf {
-  gap: 3px;
-  width: 47%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-}
-
-.huts-leaf-art {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: calc(36px * var(--zoom, 2));
-  height: calc(36px * var(--zoom, 2));
-  border: 2px solid var(--bough);
-  border-radius: 7px;
-  background: rgba(13, 17, 11, 0.86);
-}
-
-.huts-leaf-art > .sprite {
-  width: calc(32px * var(--zoom, 2));
-  height: calc(32px * var(--zoom, 2));
-}
-
-.huts-leaf.is-far .huts-leaf-art {
-  border-color: #4a4a3e;
-}
-
-.huts-leaf.is-far .huts-leaf-art > .sprite {
-  filter: grayscale(0.7) brightness(0.65);
-}
-
-.huts-leaf-art > i {
-  position: absolute;
-  top: -8px;
-  left: -8px;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--bough);
-  color: #14180f;
-  font: 700 14px/1 var(--font-system);
-}
-
-.huts-leaf-pair {
-  position: absolute;
-  right: -14px;
-  bottom: -8px;
-  display: flex;
-}
-
-.huts-leaf-pair > img {
-  width: 24px;
-  height: 27px;
-  object-fit: none;
-}
-
-.huts-leaf-pair > img + img {
-  margin-left: -5px;
-}
-
-.huts-leaf-name {
-  display: grid;
-  max-width: 100%;
-  padding: 1px 7px 2px;
-  border-radius: 7px;
-  background: rgba(13, 17, 11, 0.86);
-  font-family: var(--font-world);
-  font-size: 14px;
-  line-height: 1.2;
-}
-
-.huts-leaf-name small {
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 1.1;
-}
-
-.huts-leaf.is-ready .huts-leaf-name small {
-  color: var(--gold);
-}
-
-.huts-leaf.is-taken .huts-leaf-name {
-  color: var(--bough);
-}
-
-.huts-leaf.is-ready .huts-leaf-name {
-  color: var(--gold);
-}
-
-.huts-leaf.is-far .huts-leaf-name {
-  color: #b9b6a4;
-}
-
-.huts-leaf-sheet {
-  display: grid;
-  gap: 12px;
-}
-
-.huts-leaf-head {
-  --zoom: 1.75;
-
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-right: 40px;
-}
-
-.huts-leaf-change {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.huts-leaf-change figure {
-  display: grid;
-  grid-template-rows: auto 60px auto;
-  gap: 6px;
-  justify-items: center;
-  align-items: center;
-  margin: 0;
-  padding: 10px 6px;
-  border: 1px solid var(--bark-line);
-  border-radius: 9px;
-  background: rgba(0, 0, 0, 0.25);
-  text-align: center;
-}
-
-.huts-leaf-change figure.is-then {
-  border-color: var(--bough);
-}
-
-.huts-leaf-change small {
-  color: var(--text-muted);
-  font-size: 13px;
-}
-
-.huts-leaf-change .is-then small {
-  color: var(--bough);
-}
-
-.huts-leaf-change figcaption {
-  align-self: start;
-  font-size: 14px;
-  line-height: 1.3;
 }
 
 .huts-leaf-shown {
@@ -19044,14 +19639,12 @@ button.farm-plot {
   font-size: 22px;
 }
 
-.huts-feast-head,
 .huts-feast-beside {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.huts-feast-head > div,
 .huts-feast-beside > div {
   display: grid;
   gap: 4px;
@@ -19449,54 +20042,6 @@ button.farm-plot {
 /* „Przewiń czas”: how many hours, and till what. */
 .huts-lead {
   margin: 0 0 10px;
-}
-
-.huts-hours {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.huts-hour {
-  min-height: 44px;
-  padding: 6px 8px;
-  border: 1px solid var(--bark-line);
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.3);
-  color: var(--text);
-  font-family: var(--font-world);
-  font-size: 16px;
-  cursor: pointer;
-}
-
-.huts-hour--till {
-  display: flex;
-  grid-column: 1 / -1;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  text-align: left;
-}
-
-.huts-hour--till small {
-  flex: none;
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-.huts-hour.is-on {
-  border-color: var(--time);
-  background: color-mix(in srgb, var(--time) 14%, transparent);
-  box-shadow: inset 0 0 0 1px var(--time);
-}
-
-.huts-purse {
-  margin: 6px 0 10px;
-}
-
-.huts-purse.is-short {
-  color: #ff9a84;
 }
 
 .huts-rules .rift-rule-art {

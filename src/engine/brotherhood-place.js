@@ -21,7 +21,7 @@
 import { createRng } from './rng.js';
 import { likedMore, lifeHour, lifeOnNewDay, lineOf, sceneIsTrue, withGuests } from './brotherhood-life.js';
 import { roadsEnd } from './brotherhood-roads.js';
-import { HOUR, areFriends, atHand, backToWork, bunksFree, countedTo, dearAfter, fitOf, haveQuarrelled, hoursBack, inBed, isHeldBack, isTired, leastMissed, makes, offersOf, personOf, placeRules, powerOf, roomOf, wagonWeek, workDays, workStores, workersOf } from './brotherhood-work.js';
+import { HOUR, MINUTE, aheadOf, areFriends, atHand, backToWork, bunksFree, countedTo, dearAfter, fitOf, haveQuarrelled, hourOf, inBed, isHeldBack, isTired, leastMissed, makes, minutesBack, offersOf, personOf, placeRules, powerOf, roomOf, wagonWeek, workDays, workStores, workersOf } from './brotherhood-work.js';
 
 /** @typedef {import('./brotherhood-work.js').Content} Content */
 /** @typedef {import('./brotherhood-work.js').Place} Place */
@@ -29,6 +29,7 @@ import { HOUR, areFriends, atHand, backToWork, bunksFree, countedTo, dearAfter, 
 /** @typedef {import('./brotherhood-work.js').HouseStore} HouseStore */
 
 const rules = placeRules;
+const DAY = 24 * HOUR;
 /**
  * @param {string} id
  * @param {Content} content
@@ -145,7 +146,7 @@ export function oakOf(place, content) {
 export function startPlace({ now, day, levels, seed, standings = {} }, content) {
   const { huts, people, oak, house } = rules(content);
   /** @type {Place} */
-  const place = { at: hourBefore(now), rooms: {}, people: {}, stores: { food: house.food.first, tools: house.tools.first, medicine: house.medicine.first }, lack: {}, wagon: { load: 0, back: 'timber', until: null, comes: null, driver: null, dear: null, next: null, week: 0 }, ways: {}, taught: [], roads: [], roadsGone: 0, heard: [], foundIn: null, sites: [], weekly: {}, works: 0, boughs: {}, feasts: {}, trouble: null, troubled: [], unwell: null, asks: [], wish: null, opened: [], slowTill: 0, guests: [], later: {}, looked: hourBefore(now), day: { id: day, talks: [], gifts: 0, scenes: 0 } };
+  const place = { at: hourOf(now), rooms: {}, people: {}, stores: { food: house.food.first, tools: house.tools.first, medicine: house.medicine.first }, lack: {}, wagon: { load: 0, back: 'timber', until: null, comes: null, driver: null, dear: null, next: null, week: 0 }, ways: {}, taught: [], roads: [], roadsGone: 0, heard: [], foundIn: null, sites: [], weekly: {}, works: 0, boughs: {}, feasts: {}, trouble: null, troubled: [], unwell: null, asks: [], wish: null, opened: [], slowTill: 0, guests: [], later: {}, looked: hourOf(now), day: { id: day, talks: [], gifts: 0, scenes: 0 } };
   for (const hut of huts) {
     const [make = null] = offersOf(hut.first, { roomLevel: 1, levels, week: 0, seed }, content);
     place.rooms[hut.first] = { level: 1, aim: hut.aim, make, told: true, piles: {}, gathered: now, round: 0 };
@@ -159,7 +160,6 @@ export function startPlace({ now, day, levels, seed, standings = {} }, content) 
   place.wagon = { ...place.wagon, week, dear, next: dearAfter(place, dear, week + 1, content) };
   return place;
 }
-const hourBefore = (/** @type {number} */ now) => Math.floor(now / HOUR) * HOUR;
 
 // Who goes where. The place is always counted up to now first (placeAt).
 
@@ -409,23 +409,28 @@ const anHour = (/** @type {Content} */ content) => {
 };
 
 /**
- * „Przewiń czas”: the place after so many whole hours lived through at once
- * for Punkty Czasu. It goes on by its ordinary rules for that long, and then
- * all its times are moved back by it (hoursBack), so it stands at the hour it
- * did. What belongs to the calendar stays with the real day and week, so
- * nothing given once a day or a week comes sooner: the talk, the gift, the
- * scene and the chapter of a day, its wish, request, trouble and illness, the
- * Merchants' week with the day the wagon leaves, the supper and the brew, the
- * rare finds and the feasts. Those who would live here come while there is a
- * bed for them, as on any new day.
- * @param {Place} place Counted up to now (placeAt).
- * @param {number} hours
+ * „Przewiń czas”: the place after so many minutes lived through at once for
+ * Punkty Czasu, one for each. It goes on by its ordinary rules for that long,
+ * by whole hours as always, and then all its times are moved back by it
+ * (minutesBack), so what is left of an hour is nearer its end by as much: a
+ * building due in forty minutes is done after forty, and sixty times one
+ * minute is an hour, no more and no less. What belongs to the calendar stays
+ * with the real day and week, so nothing given once a day or a week comes
+ * sooner: the talk, the gift, the scene and the chapter of a day, its wish,
+ * request, trouble and illness, the Merchants' week with the day the wagon
+ * leaves, the supper and the brew, the rare finds and the feasts. Those who
+ * would live here come as a day of the glade's own clock begins.
+ * @param {Place} place Counted up to `now` (placeAt).
+ * @param {number} minutes
+ * @param {number} now
  * @param {Content} content
  * @returns {Place}
  */
-export function skipAhead(place, hours, content) {
-  const later = countedTo(place, place.at + hours * HOUR, content, anHour(content), wagonWeek(place.at, content));
-  return hoursBack(withGuests(later, content), hours);
+export function skipAhead(place, minutes, now, content) {
+  const hour = anHour(content);
+  const newDay = (/** @type {Place} */ one) => new Date(one.at + aheadOf(one) * MINUTE).getUTCHours() === 0;
+  const each = (/** @type {Place} */ one, /** @type {boolean} */ passed) => (passed && newDay(one) ? withGuests(hour(one, passed), content) : hour(one, passed));
+  return minutesBack(countedTo(place, now + minutes * MINUTE, content, each, wagonWeek(place.at, content)), minutes);
 }
 
 /**
@@ -433,21 +438,22 @@ export function skipAhead(place, hours, content) {
  * so that a month can be tried in an evening: the wagon leaves when a Monday
  * goes by, and from a day on a new day comes with all it brings (`tried`: how
  * many of those there were). The real day and week go on from where they are.
- * @param {Place} place Counted up to now.
- * @param {number} hours
+ * @param {Place} place Counted up to `now`.
+ * @param {number} minutes
+ * @param {number} now
  * @param {{ levels: Levels, seed: string }} options
  * @param {Content} content
  * @returns {Place}
  */
-export function tryAhead(place, hours, { levels, seed }, content) {
-  let next = countedTo(place, place.at + hours * HOUR, content, anHour(content));
-  const days = Math.floor(hours / 24);
+export function tryAhead(place, minutes, now, { levels, seed }, content) {
+  let next = countedTo(place, now + minutes * MINUTE, content, anHour(content));
+  const days = Math.floor((minutes * MINUTE) / DAY);
   if (days > 0) {
     const tried = (next.tried ?? 0) + days;
-    const day = new Date(Date.parse(place.day.id) + tried * 24 * HOUR).toISOString().slice(0, 10);
+    const day = new Date(Date.parse(place.day.id) + tried * DAY).toISOString().slice(0, 10);
     next = { ...lifeOnNewDay({ ...next, day: { id: place.day.id, talks: [], gifts: 0, scenes: 0 } }, { day, levels, seed }, content), tried };
   }
-  const back = hoursBack(withGuests(next, content), hours);
+  const back = minutesBack(withGuests(next, content), minutes);
   return { ...back, looked: Math.min(back.looked, back.at), wagon: { ...back.wagon, week: wagonWeek(back.at, content) } };
 }
 

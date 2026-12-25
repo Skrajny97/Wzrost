@@ -73,7 +73,8 @@ import { createRng } from './rng.js';
 /** @typedef {{ kind: string, key: string, count: number }} Good */
 /** @typedef {Record<string, number>} Levels The character's level (`character`) and its Professions' by their ids. */
 
-export const HOUR = 3600000;
+export const MINUTE = 60000;
+export const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const WEEK = 7 * DAY;
 /** @type {HouseStore[]} */
@@ -123,6 +124,15 @@ const weekStart = (/** @type {Content} */ content) => 4 * DAY + rules(content).w
  * @param {Content} content
  */
 export const wagonLeaves = (now, content) => weekStart(content) + (wagonWeek(now, content) + 1) * WEEK;
+
+/**
+ * The moment the wagon sets off by the glade's own hours, which begin with
+ * the world's only until some minutes are skipped (minutesBack): the first of
+ * them that begins with the new week.
+ * @param {Place} place Counted up to now (placeAt).
+ * @param {Content} content
+ */
+export const wagonSetsOff = (place, content) => place.at + Math.ceil((wagonLeaves(place.at, content) - place.at) / HOUR) * HOUR;
 
 // Who works where, and how.
 
@@ -615,7 +625,7 @@ function hourBegins(place, content, held = null) {
       next = backToWork({ ...next, people: { ...next.people, [id]: home } }, id, content);
     }
   }
-  if (new Date(place.at + (place.ahead ?? 0) * HOUR).getUTCHours() === rest.nightHour) for (const id of Object.keys(next.people)) if (atHand(next, id) && next.people[id].room && isTired(next, id, content)) next = inBed(next, id, content);
+  if (new Date(place.at + aheadOf(place) * MINUTE).getUTCHours() === rest.nightHour) for (const id of Object.keys(next.people)) if (atHand(next, id) && next.people[id].room && isTired(next, id, content)) next = inBed(next, id, content);
   // In a room somebody looks after, the tired go to bed at any hour, one at a
   // time, while there is a bunk.
   for (const [room, { care }] of Object.entries(next.rooms)) {
@@ -637,9 +647,10 @@ function hourBegins(place, content, held = null) {
 }
 
 /**
- * The place counted up to the whole hour `now` lies in. A long time away
- * is counted in full for its last weeks only: by then every room is full
- * and every store settled.
+ * The place counted up to `now` by whole hours of its own clock, which is as
+ * the world's until some minutes are skipped (minutesBack): what is left of
+ * an hour waits for the rest of it. A long time away is counted in full for
+ * its last weeks only: by then every room is full and every store settled.
  * @param {Place} place
  * @param {number} now
  * @param {Content} content
@@ -648,8 +659,8 @@ function hourBegins(place, content, held = null) {
  * @returns {Place}
  */
 export function countedTo(place, now, content, each = (one) => one, held = null) {
-  const until = hourOf(now);
   let next = place;
+  const until = next.at + Math.max(0, Math.floor((now - next.at) / HOUR)) * HOUR;
   const longest = rules(content).work.countDays * DAY;
   if (until - next.at > longest) next = { ...next, at: until - longest };
   next = hourBegins(each(next, false), content, held);
@@ -658,22 +669,29 @@ export function countedTo(place, now, content, each = (one) => one, held = null)
 }
 
 /**
- * The place with everything that goes by its hours so many hours earlier:
+ * How many minutes the glade's own clock is ahead of the world's, within a
+ * day: `ahead` is kept in hours, since whole ones were all there were.
+ * @param {Place} place
+ */
+export const aheadOf = (place) => Math.round((place.ahead ?? 0) * 60);
+
+/**
+ * The place with everything that goes by its hours so many minutes earlier:
  * who sleeps, builds or is away till when, the works, the roads, the wagon,
  * a trouble, a feast's evening and its week; the glade's own clock is so much
  * ahead (`ahead`). The day, the wagon's week and all that is kept by them stay
  * (skipAhead in brotherhood-place.js).
  * @param {Place} place
- * @param {number} hours
+ * @param {number} minutes
  * @returns {Place}
  */
-export function hoursBack(place, hours) {
-  const by = hours * HOUR;
+export function minutesBack(place, minutes) {
+  const by = minutes * MINUTE;
   const back = (/** @type {any} */ one, /** @type {string[]} */ keys) => ({ ...one, ...Object.fromEntries(keys.filter((key) => typeof one[key] === 'number').map((key) => [key, one[key] - by])) });
   const each = (/** @type {Record<string, any>} */ all, /** @type {string[]} */ keys) => Object.fromEntries(Object.entries(all).map(([id, one]) => [id, back(one, keys)]));
   return {
     ...back(place, ['at', 'slowTill']),
-    ahead: ((place.ahead ?? 0) + hours) % 24,
+    ahead: ((aheadOf(place) + minutes) % (24 * 60)) / 60,
     rooms: each(place.rooms, ['gathered', 'shut']),
     people: each(place.people, ['asleep', 'sick', 'busy', 'away']),
     sites: place.sites.map((site) => back(site, ['until'])),

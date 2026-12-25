@@ -5,7 +5,7 @@
     { "id": "people", "title": "Ludzie", "text": "Każdy najlepiej radzi sobie w swoim fachu. Dymek nad głową znaczy, że ktoś ma do Ciebie sprawę." },
     { "id": "stores", "title": "Zapasy domu", "text": "Ludzie jedzą, a w pracy zużywają narzędzia. Gdy czegoś zabraknie, wszyscy pracują wolniej." },
     { "id": "wagon", "title": "Wóz", "text": "W poniedziałek rano jedzie z towarem na targ. Wraca ze złotem, drewnem i kamieniem albo z klejnotem." },
-    { "id": "oak", "title": "Dąb i żołędzie", "text": "Za każdy żołądź wybierasz przywilej, który działa w całej grze. Żołędzie dojrzewają, gdy ludzie coraz bardziej Cię lubią." },
+    { "id": "oak", "title": "Dąb i żołędzie", "text": "Za każdy żołądź wybierasz przywilej, który działa w całej grze. Wybranego nie zamienisz na inny. Żołędzie dojrzewają, gdy ludzie coraz bardziej Cię lubią." },
     { "id": "standing", "title": "Akceptacja Bractw", "text": "To te same stopnie, które znasz z Osady. Zdobywasz je zleceniami z Tablicy, a za każdy nowy dostajesz nagrodę." }
   ],
   "people": {

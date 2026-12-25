@@ -359,8 +359,7 @@ export class HutsPicture {
     const key = JSON.stringify([plan.kind, plan.width, plan.height, hour, winter, plan.rooms.map((room) => [room.id, room.view.level, room.y])]);
     const rooms = plan.rooms.map((room) => `room-${room.id}-${room.view.level}`);
     const goods = plan.rooms.filter((room) => room.view.ready).map((room) => this.goodSrc(room.view.ready));
-    const wide = plan.wide ? ['ground-wide-top', 'ground-wide-plain', 'oak-roots'] : ['ground-top', 'ground-plain', 'ground-ring', 'ground-end'];
-    const ids = [...wide, 'earth', 'oak', 'store-food', 'store-tools', 'store-medicine', ...place.guests.map((one) => `folk-${one.id}`), ...troublePictures(place.trouble), ...bubblePictures(place.people, this.goodSrc), ...rooms, ...plan.huts.map((hut) => `roof-${hut.id}-${hut.roof.stage}`), ...place.people.flatMap((one) => [`folk-${one.id}`, ...(one.asleep || one.sick ? [`head-${one.id}`] : [])]), 'wagon', 'mare', 'well', 'signpost', ...(place.oak.ready.length > 0 ? ['oak-acorn'] : []), ...(place.evening ? ['feast-table'] : []), ...place.huts.filter((hut) => hut.way).map((hut) => `way-${hut.way.id}`), ...(place.roads.ready && place.roads.ready.kind !== 'store' ? [this.goodSrc(place.roads.ready)] : []), ...goods.filter(Boolean), ...(place.wagon.ready ? [this.goodSrc(place.wagon.ready[0])] : [])];
+    const ids = ['ground-wide-top', 'ground-wide-plain', 'oak-roots', 'earth', 'oak', 'store-food', 'store-tools', 'store-medicine', ...place.guests.map((one) => `folk-${one.id}`), ...troublePictures(place.trouble), ...bubblePictures(place.people, this.goodSrc), ...rooms, ...plan.huts.map((hut) => `roof-${hut.id}-${hut.roof.stage}`), ...place.people.flatMap((one) => [`folk-${one.id}`, ...(one.asleep || one.sick ? [`head-${one.id}`] : [])]), 'wagon', 'mare', 'well', 'signpost', ...(place.oak.ready.length > 0 ? ['oak-acorn'] : []), ...(place.evening ? ['feast-table'] : []), ...place.huts.filter((hut) => hut.way).map((hut) => `way-${hut.way.id}`), ...(place.roads.ready && place.roads.ready.kind !== 'store' ? [this.goodSrc(place.roads.ready)] : []), ...goods.filter(Boolean), ...(place.wagon.ready ? [this.goodSrc(place.wagon.ready[0])] : [])];
     const loaded = Object.fromEntries(await Promise.all([...new Set(ids)].map(async (id) => [id, (winter && /^(ground|roof)-/.test(id) && (await picture(`${id}-snow`))) || (await picture(id))])));
     this.pictures = loaded;
     this.plan = plan;
@@ -371,6 +370,8 @@ export class HutsPicture {
       this.key = key;
     }
     this.people = this.placed(plan, place);
+    // Whether the canvas shows all of it as it is now (frame, `rows`).
+    this.drawn = false;
     // What has been built since the last picture shines for a moment.
     const levels = Object.fromEntries(plan.rooms.map((room) => [room.id, room.view.level]));
     if (this.levels) for (const id of Object.keys(levels)) if (levels[id] > (this.levels[id] ?? 0)) this.built.push({ roomId: id, time: null });
@@ -379,9 +380,9 @@ export class HutsPicture {
 
   paint(plan, loaded, tone, winter) {
     const [canvas, context] = board(plan.width, plan.height);
-    const need = plan.wide ? { top: 'ground-wide-top', plain: 'ground-wide-plain' } : { top: 'ground-top', plain: 'ground-plain', ring: 'ground-ring', end: 'ground-end' };
-    if (Object.values(need).every((id) => loaded[id])) {
-      const ground = groundOf(plan, Object.fromEntries(Object.entries(need).map(([name, id]) => [name, pixelsOf(loaded[id])])));
+    const [top, plain] = [loaded['ground-wide-top'], loaded['ground-wide-plain']];
+    if (top && plain) {
+      const ground = groundOf(plan, { top: pixelsOf(top), plain: pixelsOf(plain) });
       const [grass, over] = board(ground.width, ground.height);
       over.putImageData(new ImageData(ground.data, ground.width, ground.height), 0, 0);
       context.drawImage(lit(grass, ...tone.ground), 0, 0);
@@ -429,7 +430,7 @@ export class HutsPicture {
     if (this.still.getContext('2d').getImageData(x, y, 1, 1).data[3] > 0) return false;
     for (const kept of [signs, lying, lights]) kept.clear();
     forgetMinis();
-    Object.assign(this, { key: null, lines: {}, high: null, part: null });
+    Object.assign(this, { key: null, lines: {}, high: null, part: null, drawn: false });
     return true;
   }
 
@@ -510,29 +511,38 @@ export class HutsPicture {
 
   // `high` rows of the plan at `cam`, and `wide` columns of them at `left`;
   // `px`: so many of the screen's pixels for one of the drawings', where that
-  // is a whole number.
-  frame(time, high, { wide = this.plan?.width, px = null } = {}) {
+  // is a whole number. With `rows` the canvas holds so many rows of the plan,
+  // from the first, and goes with the page: only the `high` ones in sight are
+  // drawn anew on it, and all of them once after it was made or emptied.
+  frame(time, high, { wide = this.plan?.width, px = null, rows = null } = {}) {
     const { plan } = this;
     if (!plan || !this.still) return;
     const { width } = plan;
-    if (this.high !== high || this.width !== width) {
+    if (this.width !== width || (rows ? !(this.high >= high) : this.high !== high)) {
       [this.small, this.pen] = board(width, high);
       this.high = high;
       this.width = width;
     }
-    this.compose(this.pen, Math.round(this.cam), high, time);
     // Else as many whole pixels each as the screen has, or one more, three at
     // most: the browser brings the canvas down to its place.
     const { canvas } = this;
     const times = px ?? Math.min(3, Math.max(1, Math.ceil((canvas.clientWidth * devicePixelRatio) / wide - 0.02)));
-    if (canvas.width !== wide * times || canvas.height !== high * times) {
+    const tall = rows ?? high;
+    if (canvas.width !== wide * times || canvas.height !== tall * times) {
       canvas.width = wide * times;
-      canvas.height = high * times;
+      canvas.height = tall * times;
       this.out = canvas.getContext('2d', { alpha: false, ...KEPT });
+      this.drawn = false;
     }
     // Set each time: a canvas given back to the page forgets it.
     this.out.imageSmoothingEnabled = false;
-    this.out.drawImage(this.small, Math.round(this.left), 0, wide, high, 0, 0, wide * times, high * times);
+    const show = (from) => {
+      this.compose(this.pen, from, high, time);
+      this.out.drawImage(this.small, Math.round(this.left), 0, wide, high, 0, rows ? from * times : 0, wide * times, high * times);
+    };
+    if (rows && !this.drawn) for (let from = 0; from < rows; from += high) show(from);
+    else show(Math.round(this.cam));
+    this.drawn = true;
   }
 
   // A part of the picture as it is now (`box`, in the plan's pixels) on a

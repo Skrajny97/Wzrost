@@ -13,7 +13,7 @@ import { HutsPicture } from '../src/client/huts-draw.js';
 import { amountOf, broughtBy, hintOf, mattersOf, whereIs } from '../src/client/huts-now.js';
 import { acornsSay, nearerAcorns } from '../src/client/huts-oak.js';
 import { ACROSS, ROOM, ROW_LEAST, WIDE_LEAST, hutsPlan } from '../src/client/huts-plan.js';
-import { happened } from '../src/client/huts-time.js';
+import { byThen, ends, happened } from '../src/client/huts-time.js';
 
 const room = (id, more = {}) => ({ id, name: `Izba ${id}`, in: `w Izbie ${id}`, of: `Izby ${id}`, level: 1, people: [], asleep: [], ready: null, aim: 'house', told: true, ...more });
 // Four huts with so many rooms each, their cellars dug or not.
@@ -56,8 +56,36 @@ test('the wide board spreads over the width there is, its huts in two pairs roun
     const [, second, third] = plan.huts;
     assert.ok(second.x + ROOM.width <= plan.oak.x + 40 && third.x >= plan.oak.x + 120, String(across));
   }
-  // The narrow board of old, for a window with no other way.
-  assert.equal(hutsPlan(hutsOf(2)).kind, 'narrow');
+});
+
+test('two and two: the oak in the street between the huts, the yard under it, and the wood behind them all', () => {
+  for (const across of [360, 405, 432, 484]) {
+    for (const [floors, dug] of [[1, false], [2, false], [1, true], [2, true], [3, false], [3, true]]) {
+      const plan = hutsPlan(hutsOf(floors, dug), { kind: 'square', across });
+      const what = `${across} ${floors}${dug ? ' z piwnicą' : ''}`;
+      assert.equal(plan.width, across);
+      for (const one of plan.rooms) assert.ok(inside(plan, { x: one.x + one.side, y: one.y }, ROOM.width - one.side * 2, ROOM.height), `${what} ${one.id}`);
+      // The lower two stand under the yard, and it is under the upper ones.
+      const [upper, lower] = [plan.huts.slice(0, 2), plan.huts.slice(2)];
+      const base = Math.max(...upper.map((hut) => hut.base));
+      const yard = (spot) => spot.y > base && spot.y <= Math.min(...lower.map((hut) => hut.roof.y));
+      for (const spot of [plan.well, plan.signpost]) assert.ok(spot.x >= 0 && spot.x + 27 <= across && yard(spot), `${what} ${JSON.stringify(spot)}`);
+      // Once the yard lies too deep for the first look at a phone, the wagon
+      // and the mare stand at the doors of the upper huts, under the oak.
+      const { wagon, mare, oak } = plan;
+      if (floors > 2 || (dug && floors > 1)) {
+        const street = [upper[0].x + ROOM.width - 8, upper[1].x];
+        assert.ok(wagon.x > street[0] && wagon.x + 73 < street[1] && mare.x > street[0] && mare.x < wagon.x && mare.x + 56 < street[1], what);
+        assert.ok(wagon.y <= base && mare.y <= base && oak.y + 152 <= wagon.y - 50, what);
+      } else assert.ok(yard(wagon) && yard(mare) && wagon.x + 73 <= across, what);
+      assert.ok(oak.y >= 0 && oak.x + 80 === plan.middle, what);
+      for (const [from, to] of plan.woods) assert.ok(from >= 0 && from < to && to < plan.height, what);
+    }
+  }
+  // On the author's phone (384 px across, 432 of the drawings') the oak and
+  // the wagon of the fullest glade stand in the first 300 px of it.
+  const full = hutsPlan(hutsOf(3, true), { kind: 'square', across: 432 });
+  assert.ok((full.wagon.y + 4) * 0.8889 <= 300, String(full.wagon.y));
 });
 
 const person = (id, more = {}) => ({ id, name: id[0].toUpperCase() + id.slice(1), of: `${id} (kogo)`, she: false, room: 'hunters-0', busy: null, asleep: null, sick: null, ask: null, ...more });
@@ -148,6 +176,23 @@ test('time skipped says what it brought, at most three things', () => {
   assert.deepEqual(happened(before, after), ['Nowa izba już stoi: Skład łowców.', 'Na dębie dojrzał nowy żołądź.', 'Wóz wrócił z targu.']);
   assert.deepEqual(happened(place(), place({ house: { food: { have: 26 } } })), ['Wszyscy pracowali. W domu przybyło 6 jedzenia.']);
   assert.deepEqual(happened(place(), place({ house: { food: { have: 17 } } })), ['Wszyscy pracowali. W domu ubyło 3 jedzenia.']);
+});
+
+test('what can be skipped to stands by its minutes, and the slider says what will be done by then', () => {
+  const MINUTE = 60000;
+  const glade = place({
+    skip: { hours: [1, 8, 24], most: 48 },
+    people: [person('gniewko', { name: 'Gniewko' }), person('wiesna', { name: 'Wiesna' })],
+    sites: [{ room: 'store', level: 1, name: 'Skład łowców', of: 'Składu łowców', until: NOW + 90 * MINUTE + 1 }],
+    wagon: { ready: null, away: NOW + 48 * 60 * MINUTE },
+    roads: { going: [{ who: ['gniewko', 'wiesna'], until: NOW + 30 * MINUTE }, { who: ['gniewko'], until: NOW + 48 * 60 * MINUTE + 1 }] },
+  });
+  // The soonest first, a minute begun counted whole, and nothing further off than one skip goes.
+  assert.deepEqual(ends(glade, NOW).map(({ minutes, text }) => [minutes, text]), [[30, 'Do powrotu z drogi: Gniewko i Wiesna'], [91, 'Do końca budowy: Skład łowców'], [2880, 'Do powrotu wozu']]);
+  const by = (minutes) => byThen(glade, NOW, minutes);
+  assert.deepEqual([29, 30, 90, 91].map(by), ['Ludzie popracują, a zmęczeni odpoczną.', 'Wrócą Gniewko i Wiesna.', 'Wrócą Gniewko i Wiesna.', 'Wrócą Gniewko i Wiesna, a potem skończy się budowa Składu łowców.']);
+  // What is over in the meantime takes one minute at least.
+  assert.equal(ends(glade, NOW + 31 * MINUTE)[0].minutes, 1);
 });
 
 test('the oak says how many acorns there are and from which boughs, or what the next one needs', () => {

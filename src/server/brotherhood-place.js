@@ -106,7 +106,7 @@ import {
   tryAhead,
   wagonBrings,
   wagonEmptied,
-  wagonLeaves,
+  wagonSetsOff,
   wagonWeek,
   waitingIn,
   waitsFrom,
@@ -429,7 +429,7 @@ function aDayOf(row, place, roomId, pace) {
 // The wagon's load as the player can weigh it: what it would bring in gold
 // leaving now and on Monday, with the rooms that work for it as they are now,
 // and what more a gem takes, in gold too.
-function loadView(row, place, now, pace) {
+function loadView(row, place, pace) {
   const game = content();
   const holds = wagonHolds(place);
   // On the market it all fetches a little more with a hut's way (wagonMore).
@@ -438,7 +438,7 @@ function loadView(row, place, now, pace) {
   const loading = Object.keys(place.rooms).filter((id) => place.rooms[id].aim === 'wagon' && roomMakes(id, game) && !helpsItself(place, id, game) && !roomIsShut(place, id));
   const aDay = loading.reduce((sum, id) => sum + onWagon(place, roomOf(id, game).kind, minutesAnHour(place, id, pace, game) * 24, game), 0);
   const load = Math.min(holds, place.wagon.load);
-  const monday = Math.min(holds, load + (aDay * Math.max(0, wagonLeaves(now, game) - place.at)) / DAY);
+  const monday = Math.min(holds, load + (aDay * (wagonSetsOff(place, game) - place.at)) / DAY);
   const bring = (back) => (monday > 0 ? wagonBrings({ back, hours: monday * more }, levelsOf(row), game).map(goodView) : []);
   return {
     load: load / holds,
@@ -639,7 +639,7 @@ export function placeView(player, place, now) {
     guests: place.guests.map((id) => guestView(place, id)),
     bag: place.day.gifts < gift.perDay ? bagOf(row) : null,
     wagon: {
-      ...loadView(row, place, now, pace),
+      ...loadView(row, place, pace),
       back: place.wagon.back,
       away: place.wagon.until,
       by: place.wagon.by ?? null,
@@ -652,7 +652,7 @@ export function placeView(player, place, now) {
       ready: place.wagon.until ? null : wagonGoods,
       // What it comes back with, known from the moment it left.
       comes: place.wagon.until ? wagonGoods : null,
-      leaves: wagonLeaves(now, game),
+      leaves: wagonSetsOff(place, game),
     },
     sites: place.sites.map((site) => ({ ...site, hut: roomOf(site.room, game).hut, at: roomOf(site.room, game).at, name: roomOf(site.room, game).name, of: roomOf(site.room, game).of })),
     builds: buildsOf(row, place),
@@ -666,8 +666,6 @@ export function placeView(player, place, now) {
     skip: rules().skip,
     // The first visit's window is still to come (huts-arrival.js).
     arrives: !place.arrived,
-    // The whole hour the place is counted up to: time is skipped by hours.
-    at: place.at,
     now,
   };
 }
@@ -809,37 +807,36 @@ export const sendPerson = (context) =>
     return { place: next, extra: { sent: { person: body.person, room: body.room } } };
   });
 
-// POST /api/brotherhoods/place/skip { hours }: „Przewiń czas”: the whole
-// glade lives through so many hours at once (skipAhead in the engine), a
-// Punkt Czasu a minute, as everywhere (time.js). Half a skip is a skip of
-// fewer hours, so points for all of them are needed.
+// POST /api/brotherhoods/place/skip { minutes }: „Przewiń czas”: the whole
+// glade lives through so many minutes at once (skipAhead in the engine), a
+// Punkt Czasu for each, as everywhere (time.js).
 export async function skipAtPlace(context) {
   const { row, read } = await atPlace(context);
-  const hours = skipHours(await readJson(context.request), rules().skip.most);
-  const points = hours * 60;
-  if (row.time_points < points) throw new ApiError(409, 'no_time_points', 'Nie masz tylu Punktów Czasu.');
+  const minutes = skipMinutes(await readJson(context.request), rules().skip.most);
+  if (row.time_points < minutes) throw new ApiError(409, 'no_time_points', 'Nie masz tylu Punktów Czasu.');
   const db = context.env.DB;
-  const place = skipAhead(read.place, hours, content());
-  const paid = db.prepare('UPDATE characters SET time_points = time_points - ?, version = version + 1 WHERE id = ? AND time_points >= ?').bind(points, row.id, points);
-  return changed(context, row, [sameVersion(db, row), assertion(db, '(SELECT time_points FROM characters WHERE id = ?) >= ?', [row.id, points]), paid, ...placeWrites(db, row, place, read.version)], place, { skipped: { hours, points } });
+  const place = skipAhead(read.place, minutes, context.now, content());
+  const paid = db.prepare('UPDATE characters SET time_points = time_points - ?, version = version + 1 WHERE id = ? AND time_points >= ?').bind(minutes, row.id, minutes);
+  return changed(context, row, [sameVersion(db, row), assertion(db, '(SELECT time_points FROM characters WHERE id = ?) >= ?', [row.id, minutes]), paid, ...placeWrites(db, row, place, read.version)], place, { skipped: { minutes, points: minutes } });
 }
 
-function skipHours({ hours }, most) {
-  if (!Number.isInteger(hours) || hours < 1 || hours > most) throw new ApiError(400, 'invalid_minutes', 'Wybierz, ile godzin przewinąć.');
-  return hours;
+// `most` in hours.
+function skipMinutes({ minutes }, most) {
+  if (!Number.isInteger(minutes) || minutes < 1 || minutes > most * 60) throw new ApiError(400, 'invalid_minutes', 'Wybierz, ile czasu przewinąć.');
+  return minutes;
 }
 
-// POST /api/test/skip-glade { hours }: the same in test mode (test-mode.js),
+// POST /api/test/skip-glade { minutes }: the same in test mode (test-mode.js),
 // for nothing and with the days and the Mondays going by too (tryAhead), up
 // to a week at once.
 export async function tryAtPlace(context) {
   if (!testMode(context.env)) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
   const { session, row, read } = await atPlace(context);
   if (!testModeFor(context.env, session.user.login)) throw new ApiError(404, 'not_found', 'Nie znaleziono.');
-  const hours = skipHours(await readJson(context.request), 7 * 24);
+  const minutes = skipMinutes(await readJson(context.request), 7 * 24);
   const db = context.env.DB;
-  const place = tryAhead(read.place, hours, { levels: levelsOf(row), seed: String(row.id) }, content());
-  return changed(context, row, placeWrites(db, row, place, read.version), place, { skipped: { hours, points: 0 } });
+  const place = tryAhead(read.place, minutes, context.now, { levels: levelsOf(row), seed: String(row.id) }, content());
+  return changed(context, row, placeWrites(db, row, place, read.version), place, { skipped: { minutes, points: 0 } });
 }
 
 // POST /api/brotherhoods/place/aim { room, aim, make? }: whom a room works

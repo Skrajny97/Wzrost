@@ -91,16 +91,31 @@ function across(picture, width) {
   return { width, height, data };
 }
 
-// The ground for a plan (huts-plan.js): the wood and the grass where the huts
-// stand side by side; in a narrow window the wood at the top, the paths' ring
-// round the oak and the wood's edge at the bottom.
-export function groundOf(plan, { top, plain, ring = null, end = null }) {
-  if (plan.wide) return across(grown(top, plain, plan.height), plan.width);
-  // The ring lies 75 rows into its band, and round the oak 127 rows under
-  // the crown's top.
-  let ground = grown(top, plain, plan.oak.y + 127 - 75 + OVERLAP);
-  ground = joined(ground, ring);
-  const till = plan.height - end.height + OVERLAP;
-  ground = ground.height < till ? grown(ground, plain, till) : cut(ground, till);
-  return joined(ground, end);
+// `picture` with its left on the right.
+function turned(picture) {
+  const { width, height } = picture;
+  const from = new Uint32Array(picture.data.buffer.slice(picture.data.byteOffset, picture.data.byteOffset + width * height * 4));
+  const data = new Uint32Array(from.length);
+  for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) data[y * width + x] = from[y * width + width - 1 - x];
+  return { width, height, data: new Uint8ClampedArray(data.buffer) };
+}
+
+// The ground for a plan (huts-plan.js): the wood at the top and the grass
+// under it.
+export function groundOf(plan, { top, plain }) {
+  // The wood `high` rows high, its trees in more rows where it is higher.
+  const woodOf = (high) => {
+    let wood = top;
+    // Every other row of trees is turned over, so none stands over the same.
+    for (let row = 1; wood.height < high + 40; row += 1) wood = joined(cut(wood, wood.height - 34), row % 2 ? turned(top) : top);
+    return wood;
+  };
+  let ground = null;
+  // A square has the wood behind each pair of its huts, with a clearing
+  // between them.
+  for (const [from, to] of plan.woods ?? [[0, 0]]) {
+    const wood = to > 0 ? woodOf(to - from) : top;
+    ground = ground ? joined(grown(ground, plain, from + OVERLAP), wood) : wood;
+  }
+  return across(grown(ground, plain, plan.height), plan.width);
 }
