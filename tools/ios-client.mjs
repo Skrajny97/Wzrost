@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 
 import { FOLDER as JOINED, startsSources } from './build-client.mjs';
 import { MANIFEST, clientManifest } from './client-manifest.mjs';
+import { epicSkinShown } from '../src/engine/cosmetics.js';
 import { varsOf } from './legal-pages.mjs';
 
 const CLIENT = join(dirname(fileURLToPath(import.meta.url)), '../src/client');
@@ -31,7 +32,7 @@ const CLIENT = join(dirname(fileURLToPath(import.meta.url)), '../src/client');
 export const FOLDER = 'ios';
 
 // The modules that can be off, by their marks, with their pictures and
-// sounds, which the app's list does not name then.
+// sounds (`media`), which the app's list does not name then.
 export const MODULES = [
   {
     mark: 'Bractwa',
@@ -40,10 +41,13 @@ export const MODULES = [
   },
   {
     mark: 'Epickie skórki',
-    on: (vars) => vars.EPIC_SKINS === 'on',
-    media: /^\/art\/(epic\/|\w+\/(\w+\/)*[\w-]*skin-(mountain-spirit|wrath-of-heavens|moth)-)/,
+    on: (vars) => ['on', 'test'].includes(vars.EPIC_SKINS),
   },
 ];
+// The pictures of the epic skins go one by one: one may be in the game while
+// another waits (EPIC_SKINS; src/engine/cosmetics.js epicSkinShown).
+const LIVING = JSON.parse(readFileSync(new URL('../data/cosmetics.json', import.meta.url), 'utf8')).items.filter((item) => item.living);
+const waitingLooks = (vars) => LIVING.filter((item) => !epicSkinShown(item, vars.EPIC_SKINS)).map(({ look }) => `/${look}-`);
 
 /** `text` without what stands between the marks of `mark`. */
 export function without(mark, text) {
@@ -112,7 +116,8 @@ export function iosClient(version, vars, client = CLIENT) {
     if (files.has(path)) code[path] = createHash('sha256').update(files.get(path)).digest('hex');
     else if (!TEXT.test(path)) code[path] = hash;
   }
-  const media = Object.fromEntries(Object.entries(manifest.media).filter(([path]) => !off.some((module) => module.media.test(path))));
+  const waiting = waitingLooks(vars);
+  const media = Object.fromEntries(Object.entries(manifest.media).filter(([path]) => !off.some((module) => module.media?.test(path)) && !waiting.some((look) => path.includes(look))));
   return { manifest: { ...manifest, code, media }, files };
 }
 

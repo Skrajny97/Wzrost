@@ -227,7 +227,7 @@ const SCREENS = [
   '#/gildia/conquest',
   '#/sklep',
   // The Sklep Systemu's outfits, with the epic skin of the class before the
-  // others where EPIC_SKINS is on (npm run dev -- --var EPIC_SKINS:on).
+  // others where EPIC_SKINS has it (npm run dev -- --var EPIC_SKINS:test).
   '#/sklep/skorki',
   // The Sklep Systemu's last tab, its Rozszerzenia (1635, 10.12.2026).
   '#/sklep/rozszerzenia',

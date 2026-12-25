@@ -102,11 +102,14 @@ test('without the epic skins nothing of them is in the app’s code, nor their p
 });
 
 test('with the modules on, the app has the browser’s code whole, but for the marks', () => {
-  const on = iosClient('1', { BROTHERHOODS: 'on', EPIC_SKINS: 'on' });
+  const on = iosClient('1', { BROTHERHOODS: 'on', EPIC_SKINS: 'test' });
   assert.equal(on.files.get('/screens/brotherhoods.js'), read('/screens/brotherhoods.js'));
   assert.equal(on.files.get('/app.js'), read('/app.js'));
   assert.equal(on.files.get('/epic-fx.js'), read('/epic-fx.js'));
   assert.ok('/art/brotherhoods/hunting-ground.png' in on.manifest.media && '/art/epic/walkers/skin-mountain-spirit-male.png' in on.manifest.media);
+  // In the game an epic skin without its day waits, and the app has no picture of it.
+  const game = Object.keys(iosClient('1', { EPIC_SKINS: 'on' }).manifest.media);
+  for (const { look, since } of items.filter((item) => item.living)) assert.equal(game.some((path) => path.includes(`${look}-`)), Boolean(since), look);
   // Off in the game: when that changes, the app gets it with the players.
   assert.deepEqual(MODULES.filter((module) => !module.on(varsOf())).map(({ mark }) => mark), [...(IN_THE_GAME ? [] : ['Bractwa']), ...(varsOf().EPIC_SKINS === 'on' ? [] : ['Epickie skórki'])]);
 });

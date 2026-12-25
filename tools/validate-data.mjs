@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
+import { epicSkinShown } from '../src/engine/cosmetics.js';
 import { fireBuilding, fireTrade } from '../src/engine/fire.js';
 import { TIMED_KINDS, fightsText } from '../src/engine/potions.js';
 import { packValues, regenValues } from '../src/engine/skills.js';
@@ -3042,12 +3043,15 @@ function checkCosmetics(data) {
 
 // The epic skins (`living`, src/client/epic-fx.js): outfits behind their own
 // switch, with a map as large as each of their pictures (tools/epic-maps.py),
-// and with what is still to come of them told as it is (`unfinished`). Until
-// all of it is there the switch stays off in wrangler.jsonc, in the `game` and
-// for `trial` on the test version; the game waits for the day they come
-// (`since`) too, which is the author's to name.
-export function checkLiving(data, game = varsOf(), trial = varsOf('test')) {
+// and with what is still to come of them told as it is (`unfinished`). Which of
+// them is in the game hangs on EPIC_SKINS (epicSkinShown): only the test version
+// may have "test", which shows those too whose day (`since`) the author has not
+// named; and a day is named only for one that is whole.
+export function checkLiving(data, game = varsOf()) {
   const errors = [];
+  const epic = data.cosmetics.items.filter((item) => item.living);
+  if (game.EPIC_SKINS === 'test') errors.push('wrangler.jsonc: EPIC_SKINS „test” pokazałoby graczom epickie skórki, których autor jeszcze nie wypuścił: w grze tylko „on” albo „off”');
+  if (game.EPIC_SKINS === 'on' && !epic.some((item) => epicSkinShown(item, 'on'))) errors.push('wrangler.jsonc: EPIC_SKINS jest włączone w grze, a żadna epicka skórka nie ma jeszcze dnia premiery (since)');
   const tones = data.skins.skins.filter((skin) => skin.ramp).map((skin) => skin.id);
   for (const item of data.cosmetics.items) {
     if (!item.living && !item.unfinished) continue;
@@ -3056,7 +3060,7 @@ export function checkLiving(data, game = varsOf(), trial = varsOf('test')) {
     const missing = new Set(item.unfinished ?? []);
     let toned = true;
     for (const appearance of ['female', 'male']) {
-      for (const [kind, piece, width, height] of [['portraits', '', 96, 128], ['walkers', `walk-${appearance}`, 1024, 128], ['riders', `ride-${appearance}`, 96, 104]]) {
+      for (const [kind, piece, width, height] of [['portraits', `portrait-${appearance}`, 96, 128], ['walkers', `walk-${appearance}`, 1024, 128], ['riders', `ride-${appearance}`, 96, 104]]) {
         const picture = `${kind}/${item.look}-${appearance}`;
         for (const file of [`art/${picture}.png`, `art/epic/${picture}.png`]) {
           const size = pngSize(file);
@@ -3071,8 +3075,7 @@ export function checkLiving(data, game = varsOf(), trial = varsOf('test')) {
       }
     }
     if (toned && missing.has('tones')) errors.push(`${where}: tones jest w unfinished, a wszystkie odcienie już są`);
-    if (item.unfinished && [game, trial].some(({ EPIC_SKINS }) => EPIC_SKINS === 'on')) errors.push(`${where}: brakuje jeszcze: ${item.unfinished.join(', ')}, więc EPIC_SKINS w wrangler.jsonc musi być wyłączone`);
-    if (!item.since && game.EPIC_SKINS === 'on') errors.push(`${where}: przy EPIC_SKINS włączonym w grze potrzebny jest dzień premiery (since)`);
+    if (item.unfinished && item.since) errors.push(`${where}: ma dzień premiery (since), a brakuje jeszcze: ${item.unfinished.join(', ')}`);
   }
   return errors;
 }
