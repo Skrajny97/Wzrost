@@ -1,0 +1,27 @@
+{
+  "id": "rider6-skin-wrath-of-heavens-male-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "A tall majestic man, the lord of storms, riding: the very rider of the first picture painted anew as one clean finished picture, in the same pose, size and place, with the same large head, the same face and the same crown. The face is large, clean and clear, seen exactly from the side: a stern clean-shaven man, light natural skin, one clear open eye with a bright golden iris and a white glint under a strong grey brow, a straight nose, a closed mouth, a firm rounded chin, an ear; the skin of the face is clean, only one thin golden line runs down behind the cheek beside the ear. On the head a golden crown: a golden band with exactly four tall straight narrow golden rays of lightning standing upright side by side, pointing straight up, the front one the tallest, clear gaps between them; each ray two pixels thick; no ray bent, leaning, crossing or branching. Short silver-grey hair swept back behind the ear. A thick mantle of slate blue and violet storm cloud lies on the shoulders and hangs behind as one heavy calm cloak of cloud in one simple rounded shape with two bright golden bolts of lightning in it; a dark storm-grey robe with silver edges and thin golden lightning on the chest, a dark blue sash, navy trousers, tall dark brown boots. This same man rides: astride a saddle that is not drawn, upright, straight back, seen exactly from the side in strict profile, facing right; both forearms forward, the two empty hands together on short reins, no staff, no lightning in the hand, no weapon; only the near leg and one foot in the whole picture: the upper leg level from the hip to the knee, the lower leg of ordinary thickness hanging straight down to one whole boot, toes pointing right; the far leg not drawn; the cloak ends behind the saddle above the foot. Nothing under her or him, nothing cut off, isolated on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/riders/epic-guide-wrath-of-heavens-male.png",
+      "usage": "the exact figure to paint: the same pose, size and place, the same large head with this face, its golden eye, brow, nose, mouth and chin, the same hair, the same golden crown with four straight upright rays, the same one single leg with one boot"
+    },
+    {
+      "path": "src/client/art/portraits/skin-wrath-of-heavens-male.png",
+      "usage": "the character's look and colours: this same man, the storm cloud mantle and cloak with golden lightning, the robe, drawn the same way; not the standing pose, not the crown of many branches, the staff and nothing that is held in the hands"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "only the way of sitting: exactly from the side, facing right, the thigh forward and level, one lower leg hanging straight down to one foot, the other leg not drawn"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08074780000580682
+  },
+  "images": 4
+}
