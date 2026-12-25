@@ -2,8 +2,8 @@
 // DECISIONS.md, „Dąb Bractw w Osadzie”), on just enough of a page
 // (helpers/narrator-page.js): the thirty privileges and what a tap on each
 // says, one taken for an acorn, the acorns in words, what brings the next one
-// nearest, the Bractwa's standings with their rewards, and how much of an
-// acorn reputation is wherever it is given.
+// nearest, the tree asleep below its level, and how much of an acorn a thing
+// is wherever it is done.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -16,15 +16,9 @@ import { narratorPage, settled } from './helpers/narrator-page.js';
 const page = narratorPage();
 const ALL = e.oakPrivileges(content);
 const boughs = [...new Set(ALL.map((one) => one.brotherhood))].map((id) => ({ id, leaves: ALL.filter((one) => one.brotherhood === id).map(({ id: leaf, name, text }) => ({ id: leaf, name, text })) }));
-const standing = (points) => {
-  const { standings } = content.settlement;
-  const index = standings.findLastIndex((one) => points >= one.points);
-  return { ...standings[index], index, next: standings[index + 1] ?? null, toNext: standings[index + 1] ? standings[index + 1].points - points : null };
-};
-const osada = (oak = {}, reputation = { hunters: 1490, herbalists: 320, smiths: 900, merchants: 70 }) => ({
-  oak: { leaves: [], left: 2, share: 45, lacks: {}, soon: [], ...oak },
-  brotherhoods: content.settlement.brotherhoods.map((one) => ({ ...one, points: reputation[one.id], standing: standing(reputation[one.id]), perks: { now: [`${one.short}: teraz`], next: [`${one.short}: potem`] }, reward: null })),
-  brotherhoodsPanel: content.settlement.brotherhoodsPanel,
+const osada = (oak = {}) => ({
+  oak: { leaves: [], left: 2, share: 45, bonus: 0, lacks: {}, soon: [], ...oak },
+  places: [{ id: 'board', resident: 'headman' }, { id: 'market', resident: 'merchant' }, { id: 'forge', resident: 'smith' }],
 });
 
 describe('the oak on the page', () => {
@@ -135,25 +129,34 @@ describe('the oak on the page', () => {
     assert.deepEqual(went, ['board', 'board', 'board/wanted']);
   });
 
-  test('the four standings, each unfolded by a tap, and the reward of a new one', async () => {
-    const now = osada();
-    now.brotherhoods.find((one) => one.id === 'smiths').reward = { standings: ['Stały klient', 'Zaufany'], goods: [{ kind: 'gold', name: 'Złoto', count: 1000 }] };
-    open(now);
-    const heads = all('.oak-standing-head');
-    assert.deepEqual(heads.map((head) => words('strong', head)), ['Łowcy: Przyjaciel', 'Zielarze: Stały klient', 'Kowale: Zaufany', 'Kupcy: Znajomy']);
-    assert.deepEqual(heads.map((head) => words('small', head).replace(/\s/g, ' ')), ['najwyższy stopień', '320 z 700', '900 z 1400', '70 z 250']);
-    const [, herbalists] = all('.oak-standing');
-    assert.equal(one('.oak-standing-gives', herbalists).hidden, true);
-    await tap(heads[1]);
-    assert.deepEqual([one('.oak-standing-gives', herbalists).hidden, heads[1].getAttribute('aria-expanded')], [false, 'true']);
-    assert.ok(herbalists.textContent.includes('Zielarze: teraz') && herbalists.textContent.includes('Na stopniu Zaufany:'));
-    assert.ok(words('.oak-reward p').includes('Stały klient i Zaufany'));
-    answer = () => ({ data: { settlement: osada(), reward: { goods: [{ name: 'Złoto', count: 1000 }] } } });
-    await tap(one('.oak-reward button'));
-    assert.deepEqual(sent, [{ path: '/api/settlement/brotherhoods/reward', body: { brotherhood: 'smiths' } }]);
-    assert.equal(one('.oak-reward'), null);
-    // What was unfolded stays so.
-    assert.equal(one('.oak-standing-gives', all('.oak-standing')[1]).hidden, false);
+  test('a gift among them, by the face of whoever it is for, leads to their place', async () => {
+    const gift = (resident, name) => ({ kind: 'gift', ready: true, name, resident, acorn: 1.5 });
+    for (const [resident, name, place] of [['smith', 'Żelisław', 'forge'], ['merchant', 'Gościwit', 'market/merchants'], ['headman', 'Bogumił', 'board']]) {
+      open(osada({ soon: [gift(resident, name)] }));
+      const [tile] = all('.oak-soon-tile');
+      assert.deepEqual([tile.textContent, tile.getAttribute('aria-label'), all('.resident-bust', tile).length], ['+1,5%', `Podarunek: ${name}. 1,5% żołędzia`, 1]);
+      await tap(tile);
+      assert.equal(went.at(-1), place);
+    }
+  });
+
+  test('the acorns for the standings of before, till the first is spent', async () => {
+    const said = (now) => (open(osada(now)), words('.oak-bonus'));
+    assert.deepEqual([said({ left: 6, bonus: 4 }), said({ left: 3, bonus: 3 }), said({ left: 2, bonus: 0 })], ['W tym 4 za dawną akceptację u Bractw.', 'To za Twoją dawną akceptację u Bractw.', null]);
+  });
+
+  test('below its level the tree sleeps: nothing to tap, the level, what will come, and the acorns that wait', async () => {
+    open({ oak: { opensAt: 100, bonus: 3 } });
+    assert.ok(one('.oak-tree').classList.contains('is-asleep'));
+    assert.deepEqual([all('.oak-tree .oak-medal').length, all('.oak-tree button').length, words('.oak-heart b')], [30, 0, 'Od 100. poziomu']);
+    assert.deepEqual([words('.oak-asleep'), words('.oak-asleep-bonus')], ['Dąb obudzi się na 100. poziomie. Od tej pory będą na nim dojrzewać żołędzie, a za każdy wybierzesz przywilej.', 'Za dawną akceptację u Bractw czekają tu na Ciebie 3 żołędzie.']);
+    assert.deepEqual(['.oak-card', '.oak-golden', '.oak-soon'].map((selector) => one(selector)), [null, null, null]);
+    open({ oak: { opensAt: 100, bonus: 1 } });
+    assert.equal(words('.oak-asleep-bonus'), 'Za dawną akceptację u Bractw czeka tu na Ciebie 1 żołądź.');
+    open({ oak: { opensAt: 100, bonus: 0 } });
+    assert.equal(one('.oak-asleep-bonus'), null);
+    // No line of it beside the board, and no dot.
+    assert.deepEqual([oak.oakLine(data, () => {}), oak.oakWaits(data)], [null, false]);
   });
 
   test('its address opens the window over the board: from elsewhere, and on the open board once the page has closed its sheets', async () => {
@@ -189,15 +192,13 @@ describe('the oak on the page', () => {
     page.state.character = before.character;
   });
 
-  test('the line beside the board, the dot, and the share of an acorn where reputation is given', () => {
+  test('the line beside the board, the dot, and the share of an acorn where something ripens it', () => {
     const line = (now) => oak.oakLine(now, () => {});
     assert.deepEqual([line(osada()), line(osada({ left: 0 })), line(osada({ left: 0, share: null }))].map((shown) => words('small', shown)), ['2 żołędzie do wydania', 'Dojrzewa żołądź', 'Masz wszystkie przywileje']);
     assert.equal(words('.oak-line-share', line(osada())), '45%');
-    const rewarded = osada({ left: 0 });
-    rewarded.brotherhoods[0].reward = { standings: [], goods: [] };
-    assert.deepEqual([osada(), osada({ left: 0 }), rewarded, { brotherhoods: [] }].map(oak.oakWaits), [true, false, true, false]);
+    assert.deepEqual([osada(), osada({ left: 0 }), {}].map(oak.oakWaits), [true, false, false]);
     assert.equal(oak.acornChip(2.5).textContent, '+2,5%');
-    assert.deepEqual([oak.acornChip(null), oak.tradeAcorn({ today: 1, daily: 10 })].map(Boolean), [false, false]);
+    assert.deepEqual([oak.acornChip(undefined), oak.tradeAcorn({ today: 1, daily: 10 })].map(Boolean), [false, false]);
     assert.equal(oak.tradeAcorn({ today: 5, daily: 10, acorn: { today: 2.5, daily: 5 } }).textContent, 'Dziś z tego handlu: 2,5% żołędzia z 5%.');
   });
 });

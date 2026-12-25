@@ -16,7 +16,7 @@ import { content } from './content.js';
 import { sourceFamePoints } from './fame.js';
 import { brotherhoodsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
-import { acornOf, leafOf, oakNotes, withOakNotes } from './oak.js';
+import { leafOf, oakNotes, withOakNotes, worthAcorn } from './oak.js';
 import { afterOrder, withRelation } from './relations.js';
 import { requireOpen, settlementOf, settlementView } from './settlement.js';
 import { hallRecord } from './trial-hall.js';
@@ -136,8 +136,8 @@ export function wantedView(row, stored, now) {
   const { meet: _a, won: _b, trophy: _c, loot: _d, ...texts } = rules.texts;
   return {
     texts,
-    // What a bounty's reputation is of the oak's acorn, in percent.
-    acorn: acornOf(row, rules.reputation),
+    // How much of the oak's acorn a bounty brings, in percent.
+    acorn: worthAcorn(row, rules.reputation),
     backdrop: rules.backdrop ?? null,
     posters: ofDay ? [apart, ...posters] : posters,
     earlier: ofDay ? null : apart,
@@ -308,7 +308,7 @@ export async function claimWanted(context) {
   // With the glade the brotherhood's reputation, with the week's share (weeks.js).
   const reputation = weekCount(rules.reputation, weekFactorFor(row, context.now, 'reputation'), `wanted:${taken.id}`);
   const next = {
-    ...withRelation(row, afterOrder(row, stored, { [rules.brotherhood]: reputation }), { [rules.resident]: rules.relationGain }, context.now),
+    ...withRelation(row, afterOrder(row, stored, rules.reputation, { [rules.brotherhood]: reputation }), { [rules.resident]: rules.relationGain }, context.now),
     wanted: { ...record, done: taken.id.startsWith(`${day}:`) ? [...done, taken.id] : done, taken: null },
   };
   const { gold } = taken;

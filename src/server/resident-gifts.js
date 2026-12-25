@@ -28,6 +28,7 @@ import { characterView, knowingCharacter, loadPlayer, requirePlayer, settlementB
 import { content } from './content.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
+import { relationAcorn } from './oak.js';
 import { afterGift, relationNow } from './relations.js';
 import { requireOpen, settlementOf, settlementView } from './settlement.js';
 
@@ -76,7 +77,8 @@ const presentOf = (row, stored, residentId, now, character = knowingCharacter(ro
 // function of the resident's id, giving { gift, present }. `gift`: what
 // they like (`kind`), whether today's gift is given, and the gold of the
 // gift for gold, or the pieces of what they like among the character's
-// goods, each with the relation it gives (`goods`, the commonest first) and
+// goods, each with the relation it gives and how much of the oak's acorn that
+// is (`goods`, the commonest first), and
 // the relation of an ordinary one (for the rule). `present`: the friend's
 // present waiting this week, or null.
 export function residentGiftsView(player, stored, now) {
@@ -85,20 +87,22 @@ export function residentGiftsView(player, stored, now) {
   const held = Object.fromEntries(['herbs', 'potions', 'minerals', 'materials', 'pantry'].map((column) => [column, JSON.parse(row[column] ?? '{}')]));
   const character = knowingCharacter(row);
   const ordinary = rules().relation[0];
+  // The relation a gift gives, and how much of the oak's acorn that is.
+  const worthOf = (relation) => ({ relation, acorn: relationAcorn(row, relation) });
   return (residentId) => {
     const entry = residentGift(residentId, content());
     if (!entry) return { gift: null, present: null };
     const given = givenToday(stored.gifts, residentId, now, content());
     const gift =
       entry.kind === 'gold'
-        ? { kind: 'gold', given, gold: goldGift(row.level, content()), relation: giftRelation('gold', null, content()) }
+        ? { kind: 'gold', given, gold: goldGift(row.level, content()), ...worthOf(giftRelation('gold', null, content())) }
         : {
             kind: entry.kind,
             ...(entry.kinds && { kinds: likedKinds(entry) }),
             given,
             relation: ordinary,
             goods: likedKinds(entry)
-              .flatMap((kind) => giftGoods(kind, held, content()).map((good) => ({ ...pieceView(kind, good.key), count: good.count, step: good.step, relation: good.relation })))
+              .flatMap((kind) => giftGoods(kind, held, content()).map((good) => ({ ...pieceView(kind, good.key), count: good.count, step: good.step, ...worthOf(good.relation) })))
               .sort((a, b) => a.step - b.step || a.name.localeCompare(b.name, 'pl')),
           };
     return { gift, present: presentView(presentOf(row, stored, residentId, now, character)) };

@@ -14,7 +14,7 @@ import { useServer } from './helpers/server.js';
 
 const { settlement } = content;
 const POINTS = settlement.standings.map(({ points }) => points);
-const row = (stored) => ({ id: 7, level: 150, settlement: JSON.stringify(stored) });
+const row = (stored, level = 60) => ({ id: 7, level, settlement: JSON.stringify(stored) });
 
 test('each Bractwo has a resident who speaks for it, of its own trade', () => {
   assert.deepEqual(Object.fromEntries(settlement.brotherhoods.map(({ id, resident }) => [id, resident])), { herbalists: 'herbalist', smiths: 'smith', hunters: 'tanner', merchants: 'merchant' });
@@ -36,11 +36,21 @@ test('nobody loses a standing: the relation is at least the reputation of before
 test('an order and a poster add to no Bractwo, trade and an event raise the relation with the resident', () => {
   const stored = { relations: { tanner: 5 }, reputation: { hunters: 60 } };
   const day = { points: 4, reputation: 5 };
-  assert.equal(afterOrder(row(stored), stored, { hunters: 10 }), stored);
+  assert.equal(afterOrder(row(stored), stored, 10, { hunters: 10 }), stored);
   assert.deepEqual(afterTrade(row(stored), stored, settlement.tannery, day), { relations: { tanner: 10 }, reputation: { hunters: 60 } });
   assert.deepEqual(afterTrade(row(stored), stored, settlement.market, day, { stall: false }).relations, { tanner: 5, merchant: 5 });
   assert.deepEqual(afterGift(row(stored), stored, 'groom', 10).relations, { tanner: 5, groom: 10 });
   assert.deepEqual(afterEvent(row(stored), stored, { relation: { herbalist: 5, tanner: 1 }, reputation: { hunters: 15 } }), { relations: { tanner: 21, herbalist: 5 }, reputation: { hunters: 60 } });
+});
+
+test('from level 100 on orders, trade, gifts and events ripen the oak’s acorns besides, but a service does not', () => {
+  const stored = { relations: {}, oak: { drops: 5, leaves: ['relist'] } };
+  const old = row(stored, 100);
+  const drops = (next) => (next.oak.drops - 5) / content.settlement.oak.relation;
+  assert.deepEqual(afterOrder(old, stored, 20, { hunters: 40 }).oak, { drops: 5 + 20 * content.settlement.oak.worth, leaves: ['relist'] });
+  assert.deepEqual([drops(afterTrade(old, stored, settlement.tannery, { points: 4, reputation: 5 })), drops(afterGift(old, stored, 'groom', 10)), drops(afterEvent(old, stored, { relation: { herbalist: 5 }, reputation: { hunters: 15 } }))], [5, 10, 20]);
+  assert.equal(drops(withRelation(old, stored, { hermit: 10 }, 0)), 0);
+  assert.equal(drops(afterGift(row(stored, 99), stored, 'groom', 10)), 0);
 });
 
 test('a service raises the relation, with the week’s share of it made whole fairly', () => {

@@ -385,7 +385,7 @@
       "switch": "oak",
       "screen": "oak",
       "question": "Co daje Dąb Bractw?",
-      "answer": "Dąb stoi w Osadzie. Od 100. poziomu postaci dojrzewają na nim żołędzie, a za każdy wybierasz jeden z 30 przywilejów. Działają w całej grze. Wybranego przywileju nie zamienisz na inny.\n- 200 punktów reputacji u czterech Bractw razem to jeden żołądź. Liczy się reputacja zdobyta od 100. poziomu. Jeśli Twoja postać miała ten poziom już przed wersją 0.8.84, liczy się cała.\n- Reputację dają zlecenia z Tablicy, listy gończe i handel z mieszkańcami. Od 100. poziomu widzisz obok, ile procent żołędzia przyniosą.\n- W oknie Dębu są też Twoje stopnie u Bractw. To okno otworzysz na każdym poziomie. Stuknij Bractwo, żeby zobaczyć, co Ci daje, i odbierz nagrodę za nowy stopień."
+      "answer": "Dąb stoi w Osadzie i budzi się na 100. poziomie postaci. Od tej pory dojrzewają na nim żołędzie, a za każdy wybierasz jeden z 30 przywilejów. Działają w całej grze. Wybranego przywileju nie zamienisz na inny.\n- Żołędzie dojrzewają, gdy oddajesz zlecenia z Tablicy, wypełniasz listy gończe, dajesz podarunki mieszkańcom Osady i z nimi handlujesz. Przy każdej z tych rzeczy widzisz, ile procent żołędzia da.\n- Liczy się tylko to, co zrobisz od 100. poziomu.\n- Jeśli Twoja postać miała u Bractw co najmniej stopień Znajomy przed wersją 0.8.84, dostanie na start od 1 do 4 żołędzi, tym więcej, im wyższy był ten stopień."
     },
     {
       "id": "brotherhoods",

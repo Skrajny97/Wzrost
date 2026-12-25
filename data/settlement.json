@@ -276,8 +276,11 @@
     }
   },
   "oak": {
-    "$comment": "Dąb Bractw w Osadzie (autor, 25.12.2026: „Drzewo ten dąb z Terenu Bractw można by jakoś w ładny sposób zaabsorbować do Osady może?”; DECISIONS.md, „Dąb Bractw w Osadzie”; src/engine/settlement-oak.js). acorn: przy tylu punktach reputacji u czterech Bractw razem dojrzewa jeden żołądź, a za żołądź wybiera się jeden przywilej (brotherhood-place.json, oak.leaves; słowa w brotherhood-words.json). instead: przywilej, który bez Terenu Bractw nic by nie dawał, i ten, który wisi w Osadzie na jego miejscu. Bez trofeów stworów nie ma „Pewnego trofeum”, więc Łowcy dają „Grubą zwierzynę” (o power częstsze elity i czempioni, tak jak rareOdds w brotherhoodPerks) z tym samym obrazkiem. needs: budynek Obozu, bez którego przywilej jeszcze nic nie da; okno mówi o tym, zanim gracz wyda na niego żołądź.",
-    "acorn": 200,
+    "$comment": "Dąb Bractw w Osadzie (autor, 25.12.2026: „Drzewo ten dąb z Terenu Bractw można by jakoś w ładny sposób zaabsorbować do Osady może?”; DECISIONS.md, „Dąb Bractw w Osadzie”; src/engine/settlement-oak.js). Budzi się na poziomie postaci z unlocks.json (oak). acorn: tyle kropel soku to jeden żołądź, a za żołądź wybiera się jeden przywilej (brotherhood-place.json, oak.leaves; słowa w brotherhood-words.json). Krople zbiera się dopiero od tego poziomu: worth to krople za każdy punkt reputation zlecenia z Tablicy i listu gończego (10 punktów zwykłego zlecenia to 5% żołędzia), a relation za każdy punkt relacji z podarunku, z handlu i ze zdarzenia (0,1% żołędzia; płatne usługi mieszkańców kropli nie dają). bonus: tyle żołędzi za akceptację u Bractw sprzed wersji 0.8.84, według najwyższego stopnia u któregokolwiek (Obcy, Znajomy, Stały klient, Zaufany, Przyjaciel). instead: przywilej, który bez Terenu Bractw nic by nie dawał, i ten, który wisi w Osadzie na jego miejscu. Bez trofeów stworów nie ma „Pewnego trofeum”, więc Łowcy dają „Grubą zwierzynę” (o power częstsze elity i czempioni, tak jak rareOdds w brotherhoodPerks) z tym samym obrazkiem. needs: budynek Obozu, bez którego przywilej jeszcze nic nie da; okno mówi o tym, zanim gracz wyda na niego żołądź.",
+    "acorn": 1000,
+    "worth": 5,
+    "relation": 1,
+    "bonus": [0, 1, 2, 3, 4],
     "instead": {
       "sure-trophy": { "id": "big-game", "power": 0.25, "name": "Gruba zwierzyna", "text": "Elity i czempionów spotykasz o jedną czwartą częściej." }
     },

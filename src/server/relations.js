@@ -9,10 +9,14 @@
 // reputation is earned any more. Only where the Teren Bractw is on
 // (BROTHERHOODS) the Bractwa have a reputation of their own besides, as before
 // 0.8.84.
+//
+// From its level on the oak in the Osada ripens its acorns by the same things,
+// all but the residents' paid services (withDrops in oak.js).
 
-import { weekCount } from '../engine/index.js';
+import { relationDrops, weekCount, worthDrops } from '../engine/index.js';
 import { content } from './content.js';
 import { brotherhoodsOn } from './features.js';
+import { withDrops } from './oak.js';
 import { weekFactorFor } from './weeks.js';
 
 // Counts by id with others on top.
@@ -21,6 +25,11 @@ const plus = (counts, gained) => {
   for (const [id, points] of Object.entries(gained)) sum[id] = (sum[id] ?? 0) + points;
   return sum;
 };
+
+const sumOf = (gained) => Object.values(gained).reduce((sum, points) => sum + points, 0);
+
+// The Osada's state with the relations grown by a gift, a trade or an event (`gained`, points by resident), and the oak's drops for them.
+const dear = (row, stored, gained) => withDrops(row, { ...stored, relations: plus(stored.relations, gained) }, relationDrops(sumOf(gained), content()));
 
 // The points a relation grows by now: with the week's share of it (weeks.js),
 // made whole fairly. `what` tells one gain of a moment from another.
@@ -37,11 +46,12 @@ export const withRelation = (row, stored, gained, now) => ({
 });
 
 /**
- * After an order handed over or a poster's bounty, worth so much to a Bractwo
- * (`worth`, points by its id). The relation with whoever posts it is apart
- * (withRelation).
+ * After an order handed over or a poster's bounty, of this `worth` (plainWorth,
+ * a poster's `reputation` in the data): the oak's drops. With the glade the
+ * Bractwo's `reputation` (points by its id) instead. The relation with whoever
+ * posts it is apart (withRelation).
  */
-export const afterOrder = (row, stored, worth) => (brotherhoodsOn() ? { ...stored, reputation: plus(stored.reputation, worth) } : stored);
+export const afterOrder = (row, stored, worth, reputation) => (brotherhoodsOn() ? { ...stored, reputation: plus(stored.reputation, reputation) } : withDrops(row, stored, worthDrops(worth, content())));
 
 /**
  * After trade with a resident who speaks for a Bractwo (`resident` and
@@ -51,12 +61,12 @@ export const afterOrder = (row, stored, worth) => (brotherhoodsOn() ? { ...store
  * (`stall`).
  */
 export function afterTrade(row, stored, { resident, brotherhood }, { points, reputation }, { stall = true } = {}) {
-  if (!brotherhoodsOn()) return { ...stored, relations: plus(stored.relations, { [resident]: reputation }) };
+  if (!brotherhoodsOn()) return dear(row, stored, { [resident]: reputation });
   return { ...stored, ...(stall && { relations: plus(stored.relations, { [resident]: points }) }), reputation: plus(stored.reputation, { [brotherhood]: reputation }) };
 }
 
 /** After a gift to a resident („Podaruj”), which raised the relation with them by `points` (relationNow). */
-export const afterGift = (row, stored, resident, points) => ({ ...stored, relations: plus(stored.relations, { [resident]: points }) });
+export const afterGift = (row, stored, resident, points) => dear(row, stored, { [resident]: points });
 
 /**
  * After an event on the road, by what it gives: `relation`, points by resident,
@@ -66,5 +76,5 @@ export const afterGift = (row, stored, resident, points) => ({ ...stored, relati
 export function afterEvent(row, stored, { relation = {}, reputation = {} }) {
   if (brotherhoodsOn()) return { ...stored, relations: plus(stored.relations, relation), reputation: plus(stored.reputation, reputation) };
   const speaks = Object.fromEntries(content().settlement.brotherhoods.map(({ id, resident }) => [id, resident]));
-  return { ...stored, relations: plus(plus(stored.relations, relation), Object.fromEntries(Object.entries(reputation).map(([id, points]) => [speaks[id], points]))) };
+  return dear(row, stored, plus(relation, Object.fromEntries(Object.entries(reputation).map(([id, points]) => [speaks[id], points]))));
 }

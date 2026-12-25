@@ -85,6 +85,7 @@ import {
   orderGold,
   storiesFor,
   orderSystemPoints,
+  plainWorth,
   orderRerolls,
   parseStack,
   pathResetCost,
@@ -197,7 +198,7 @@ import { departedBefore } from './departed-before.js';
 import { say } from '../engine/text.js';
 import { weekFactorFor, weekFor } from './weeks.js';
 import { residentHere } from './parlour.js';
-import { acornOf, leafOf, oakNotes, osadaOakOn, tradeAcorns, withOakNotes } from './oak.js';
+import { leafOf, oakNotes, osadaOakOn, tradeAcorns, withOakNotes, worthAcorn } from './oak.js';
 import { afterOrder, afterTrade, withRelation } from './relations.js';
 import { sellBonusAt } from './perks.js';
 
@@ -434,8 +435,8 @@ function askerOf(order) {
 
 // An order for the page: its goods one by one (`goods`, goodsOf), what it
 // pays now, who asks and, once the oak is awake for the character (its
-// `row`), how much of an acorn the order's reputation is (acornOf). The first
-// good stands on the order itself besides, as before 26.12.2026, for the
+// `row`), how much of an acorn the order brings (worthAcorn). The first good
+// stands on the order itself besides, as before 26.12.2026, for the
 // pages opened before.
 function orderView(order, stocks, sellBonus, row) {
   const goods = goodsOf(order).map((good) => goodView(good, stocks));
@@ -448,7 +449,7 @@ function orderView(order, stocks, sellBonus, row) {
     story: storyOf(order),
     who: askerOf(order),
     brotherhoodName: content().settlement.brotherhoods.find((one) => one.id === order.brotherhood).name,
-    acorn: acornOf(row, order.reputation),
+    acorn: worthAcorn(row, plainWorth(order, content())),
     // The Punkty Systemu it pays, for its "Zapłata" line: the week's order
     // its own too (the code review, 13.11.2026: its line left them out).
     systemPoints: orderSystemPoints(order, isWeekly(order.id), content()),
@@ -531,6 +532,15 @@ export function settlementView(player, stored, board, now) {
   const gifts = residentGiftsView(player, stored, now);
   const hintsOf = hintsFor(player);
   const wanted = wantedView(player.row, stored, now);
+  const folk = residents.map(residentHere).map((resident) => {
+    const points = stored.relations[resident.id] ?? 0;
+    const standing = standingOf(points, content());
+    // `cards`: the resident plays Talia Systemu at its place (904 B), where
+    // the game has the cards.
+    const cards = cardsOn() && Boolean(content().cards) && Boolean(residentTable(resident.id, content()));
+    const relation = residentRelation(resident.id, points, content(), { cards: cardsOn(), reputation: perksBy(stored) });
+    return { ...resident, service: serviceOf(resident.id), standing, relation, greeting: resident.greetings[Math.min(standing.index, resident.greetings.length - 1)], cards, ...gifts(resident.id) };
+  });
   return {
     name,
     description,
@@ -539,15 +549,7 @@ export function settlementView(player, stored, board, now) {
     torches,
     // The Sala prób's trial of the day (trial-hall.js; 620 B).
     trialHall: trialHallView(player.row, now),
-    residents: residents.map(residentHere).map((resident) => {
-      const points = stored.relations[resident.id] ?? 0;
-      const standing = standingOf(points, content());
-      // `cards`: the resident plays Talia Systemu at its place (904 B), where
-      // the game has the cards.
-      const cards = cardsOn() && Boolean(content().cards) && Boolean(residentTable(resident.id, content()));
-      const relation = residentRelation(resident.id, points, content(), { cards: cardsOn(), reputation: perksBy(stored) });
-      return { ...resident, service: serviceOf(resident.id), standing, relation, greeting: resident.greetings[Math.min(standing.index, resident.greetings.length - 1)], cards, ...gifts(resident.id) };
-    }),
+    residents: folk,
     // The words of the relation's points on the residents' cards.
     residentRelation: { points: content().settlement.residentRelation.points, pointsTop: content().settlement.residentRelation.pointsTop },
     // The words of "Podaruj" and "Odbierz" on the residents' places.
@@ -557,7 +559,7 @@ export function settlementView(player, stored, board, now) {
     brotherhoods: brotherhoodRows(stored),
     brotherhoodsPanel: brotherhoodsPanelWords(),
     // The oak of the Bractwa, where it stands in the Osada (settlement-oak.js).
-    ...(osadaOakOn() && { oak: osadaOakView(player, { stored, board, stocks, posters: wanted?.posters ?? [], now }) }),
+    ...(osadaOakOn() && { oak: osadaOakView(player, { stored, board, stocks, posters: wanted?.posters ?? [], folk, now }) }),
     // The gifts for the standings of before the glade, while they wait there
     // (fresh-start.js): the card of the standings speaks of them first.
     ...(giftsWaiting(player.row) && { brotherhoodsGifts: true }),
@@ -1658,7 +1660,7 @@ export async function deliverSettlementOrder(context) {
   const extra = oakPayment(row, board, body.orderId);
   if (extra.generous) done.gold *= 2;
   const delivered = { gold: done.gold, systemPoints: done.systemPoints, ...(brotherhoodsOn() && { reputation: done.reputation }), ...extra.view };
-  const next = { ...withRelation(row, afterOrder(row, stored, done.reputation), done.relation, context.now), board: done.board };
+  const next = { ...withRelation(row, afterOrder(row, stored, plainWorth(findOrder(board, body.orderId), content()), done.reputation), done.relation, context.now), board: done.board };
   // The narrator's quests "Wykonaj N zleceń w Osadzie" (question 95).
   const quests = JSON.stringify(addQuestProgress(questsNow(player, context.now), { orders: 1 }));
   const db = context.env.DB;
