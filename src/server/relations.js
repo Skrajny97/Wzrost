@@ -65,6 +65,9 @@ export function afterTrade(row, stored, { resident, brotherhood }, { points, rep
   return { ...stored, ...(stall && { relations: plus(stored.relations, { [resident]: points }) }), reputation: plus(stored.reputation, { [brotherhood]: reputation }) };
 }
 
+/** The points that relation grew by in such a trade, for the answer to it. */
+export const tradeGain = ({ points, reputation }) => (brotherhoodsOn() ? points : reputation);
+
 /** After a gift to a resident („Podaruj”), which raised the relation with them by `points` (relationNow). */
 export const afterGift = (row, stored, resident, points) => dear(row, stored, { [resident]: points });
 

@@ -40,7 +40,7 @@ import { perksBy } from './fresh-start.js';
 import { ApiError, json, readJson } from './http.js';
 import { counted, foreign } from './market.js';
 import { tradeAcorns } from './oak.js';
-import { afterTrade } from './relations.js';
+import { afterTrade, tradeGain } from './relations.js';
 import { requireOpen, settlementOf, settlementView } from './settlement.js';
 import { weekFor } from './weeks.js';
 import { sellBonusAt } from './perks.js';
@@ -149,7 +149,7 @@ export function tanneryView(player, stored, now) {
 // Jagna's (afterTrade in relations.js).
 function traded(row, stored, gold, now) {
   const day = tradePoints(gold, row.level, stored.tanneryTrade, now, content(), tuning().reputation, weekFor(row, now));
-  return { points: day.points, stored: { ...afterTrade(row, stored, tuning(), day), tanneryTrade: day.trade } };
+  return { points: tradeGain(day), stored: { ...afterTrade(row, stored, tuning(), day), tanneryTrade: day.trade } };
 }
 
 // What every trade answers with: the Osada and the character after it.

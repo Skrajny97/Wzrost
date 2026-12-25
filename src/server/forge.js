@@ -30,7 +30,7 @@ import { ApiError, json, readJson } from './http.js';
 import { goodsAtHand, wantOfRarity } from './at-hand.js';
 import { takenOff } from './market.js';
 import { tradeAcorns } from './oak.js';
-import { afterTrade } from './relations.js';
+import { afterTrade, tradeGain } from './relations.js';
 import {
   companionChanged,
   companionItemOf,
@@ -114,7 +114,7 @@ export function forgeView(player, stored, now) {
 // smith grows (afterTrade in relations.js).
 function grown(stored, gold, level, now, row) {
   const day = tradePoints(gold, level, stored.forgeTrade, now, content(), forge().reputation, weekFor(row, now));
-  return { points: day.points, next: { ...afterTrade(row, stored, forge(), day), forgeTrade: day.trade } };
+  return { points: tradeGain(day), next: { ...afterTrade(row, stored, forge(), day), forgeTrade: day.trade } };
 }
 
 // POST /api/settlement/forge/scrolls { count, kind }: Zwoje ochronne, or

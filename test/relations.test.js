@@ -8,7 +8,7 @@ import { beforeEach, describe, test } from 'node:test';
 
 import * as e from '../src/engine/index.js';
 import { osadaOf, perksBy, pointsWith } from '../src/server/fresh-start.js';
-import { afterEvent, afterGift, afterOrder, afterTrade, relationNow, withRelation } from '../src/server/relations.js';
+import { afterEvent, afterGift, afterOrder, afterTrade, relationNow, tradeGain, withRelation } from '../src/server/relations.js';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
@@ -38,6 +38,8 @@ test('an order and a poster add to no Bractwo, trade and an event raise the rela
   const day = { points: 4, reputation: 5 };
   assert.equal(afterOrder(row(stored), stored, 10, { hunters: 10 }), stored);
   assert.deepEqual(afterTrade(row(stored), stored, settlement.tannery, day), { relations: { tanner: 10 }, reputation: { hunters: 60 } });
+  // The answer tells what was added, the week's share too.
+  assert.equal(tradeGain(day), 5);
   assert.deepEqual(afterTrade(row(stored), stored, settlement.market, day, { stall: false }).relations, { tanner: 5, merchant: 5 });
   assert.deepEqual(afterGift(row(stored), stored, 'groom', 10).relations, { tanner: 5, groom: 10 });
   assert.deepEqual(afterEvent(row(stored), stored, { relation: { herbalist: 5, tanner: 1 }, reputation: { hunters: 15 } }), { relations: { tanner: 21, herbalist: 5 }, reputation: { hunters: 60 } });

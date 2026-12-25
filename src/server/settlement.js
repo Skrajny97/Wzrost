@@ -199,7 +199,7 @@ import { say } from '../engine/text.js';
 import { weekFactorFor, weekFor } from './weeks.js';
 import { residentHere } from './parlour.js';
 import { leafOf, oakNotes, osadaOakOn, tradeAcorns, withOakNotes, worthAcorn } from './oak.js';
-import { afterOrder, afterTrade, withRelation } from './relations.js';
+import { afterOrder, afterTrade, tradeGain, withRelation } from './relations.js';
 import { sellBonusAt } from './perks.js';
 
 // A JSON path for a key with a hyphen or a colon ("iron-ore", "wolf-pelt:rare").
@@ -825,7 +825,7 @@ export async function sellToHerbalist(context) {
   const gold = saleGold(herbalistPrices(player, stored, context.now).price(body.kind, body.id), body.count);
   const { herbalist } = content().settlement;
   const day = tradePoints(gold, row.level, stored.trade, context.now, content(), herbalist.reputation, weekFor(row, context.now));
-  const { points } = day;
+  const points = tradeGain(day);
   const next = { ...afterTrade(row, stored, herbalist, day), trade: day.trade };
   const key = jsonPath(body.id);
   const db = context.env.DB;
@@ -870,7 +870,7 @@ export async function buyFromHerbalist(context) {
   const gold = good.price * body.count;
   if (row.gold < gold) throw new ApiError(409, 'not_enough_gold', 'Brakuje złota.');
   const day = tradePoints(gold, row.level, stored.trade, context.now, content(), herbalist.reputation, weekFor(row, context.now));
-  const { points } = day;
+  const points = tradeGain(day);
   const next = { ...afterTrade(row, stored, herbalist, day), trade: day.trade };
   const herbs = counted('herbs', { [good.id]: body.count });
   const others = foreign({ herb: { [good.id]: body.count } });

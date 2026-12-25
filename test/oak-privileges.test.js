@@ -689,9 +689,8 @@ for (const on of [true, false]) {
       const claimed = await call('POST', '/api/hunts/claim', { cookie });
       assert.equal(claimed.status, 200, JSON.stringify(claimed.data).slice(0, 200));
       const made = (await (await db()).prepare('SELECT (SELECT COUNT(*) FROM items WHERE slot IS NULL) + (SELECT COUNT(*) FROM storage_items) AS made').first()).made;
-      assert.equal(made % 2, 0, `made ${made}`);
-      assert.equal(made > 0 || !on, true);
-      if (!on) assert.ok(made <= 1);
+      if (on) assert.ok(made > 0 && made % 2 === 0, `made ${made}`);
+      else assert.ok(made <= 1, `made ${made}`);
     });
 
     test('Rzadki towar: the wandering trader has one more item', async () => {

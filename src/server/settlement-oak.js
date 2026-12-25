@@ -23,11 +23,12 @@ function dearestGift(folk, gold) {
   return each.reduce((best, one) => (one.points > (best?.points ?? 0) ? one : best), null);
 }
 
-// What brings the next acorn nearest now, at most three of these, one of
-// each: of the Tablica's usual orders and the day's the best, of the week's
-// the one still to do, a wanted poster and a gift; first what can be done at
-// once, then what brings most. Each with how much of an acorn it is and what
-// its picture is of: the good asked for, the creature or the resident.
+// What brings the next acorn nearest now, at most three, one of each: of the
+// Tablica's usual orders and the day's the best, of the week's the one still
+// to do and a wanted poster; a gift, which brings least of all, only in the
+// place of one of these that is not there. First what can be done at once,
+// then what brings most. Each with how much of an acorn it is and what its
+// picture is of: the good asked for, the creature or the resident.
 function nearest({ board, stocks, posters, folk, gold }) {
   const byDrops = (one, other) => Number(other.ready) - Number(one.ready) || other.drops - one.drops;
   const ordered = (kind, orders) =>
@@ -44,17 +45,14 @@ function nearest({ board, stocks, posters, folk, gold }) {
   const week = [board.weekly, board.weeklyMore].map((one) => (one && !one.done ? one.order : null));
   const states = ['beaten', 'taken', 'open'];
   const poster = posters.filter((one) => states.includes(one.state)).sort((one, other) => states.indexOf(one.state) - states.indexOf(other.state))[0];
-  const gift = dearestGift(folk, gold);
-  return [
+  const deeds = [
     ordered('order', [board.daily?.done ? null : board.daily?.order, ...board.slots.map((slot) => slot.order)]).sort(byDrops)[0],
     ordered('weekly', week).sort(byDrops)[0],
     poster && { kind: 'wanted', ready: poster.state === 'beaten', drops: worthDrops(content().settlement.wanted.reputation, content()), name: poster.name, monsterId: poster.monsterId },
-    gift && { kind: 'gift', ready: true, drops: relationDrops(gift.points, content()), name: gift.name, resident: gift.id },
-  ]
-    .filter(Boolean)
-    .sort(byDrops)
-    .slice(0, 3)
-    .map(({ drops, ...one }) => ({ ...one, acorn: acornShare(drops, content()) }));
+  ].filter(Boolean);
+  const gift = deeds.length < 3 ? dearestGift(folk, gold) : null;
+  if (gift) deeds.push({ kind: 'gift', ready: true, drops: relationDrops(gift.points, content()), name: gift.name, resident: gift.id });
+  return deeds.sort(byDrops).map(({ drops, ...one }) => ({ ...one, acorn: acornShare(drops, content()) }));
 }
 
 // The privileges that would do nothing yet, each with the camp's building it
