@@ -1,0 +1,23 @@
+{
+  "id": "epic4-cleric-glass2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Living Stained Glass, a saint whose clothes are the windows of a cathedral, this design, stance, size and layout drawn as one clean finished picture: a tall powerful man about thirty-five years old, his noble handsome human face fully visible, bright and well drawn, light natural skin, short dark beard, calm bright golden eyes, brown shoulder-length hair, behind his head and shoulders stands one great round cathedral rose window like a halo, long petals of ruby, blue and amber glass round the head in a thick golden stone ring with little round blue lights at the rim, shoulder guards of curved panes of ruby, amber and blue glass in golden frames, a wide cloak that is one great stained glass window of a few large panes, ruby red, deep blue and emerald green in thick dark lead lines with golden edges, every pane glowing from inside as if the sun shone through it, a round rose window on each lower corner of the cloak, white marble and gold armour on the chest, a white and gold tabard, golden boots, one hand holds upright at his side a tall golden sprinkler whose head is a clear crystal prism breaking the light into a small rainbow, the other hand is open and calm, a palette of ruby, deep blue, emerald, amber, white marble and gold; no wings, no fire, no cross; stands calm and proud for the portrait, chest to the viewer in three-quarter view, both feet firmly on the ground, whole inside the image with empty space on every side, nothing cut off, tall heroic human proportions with a small head, the figure about four fifths of the image height, nothing floating around the figure, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-4/glass-pattern.png",
+      "usage": "this design, stance, size, layout, silhouette, great rose window, glass shoulder guards, glowing glass cloak and prism staff, drawn as one clean finished picture"
+    },
+    {
+      "path": "src/client/art/portraits/cleric-male.png",
+      "usage": "only the drawing of the human face and the light skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08062701137860616
+  },
+  "images": 4
+}
