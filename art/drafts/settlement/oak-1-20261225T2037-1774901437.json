@@ -1,0 +1,19 @@
+{
+  "id": "oak-1",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art object for a fantasy village builder game, bright vivid saturated colours, crisp dark outlines, large clear readable shapes, seen from above at an angle like the village's log houses, a single isolated object on a plain background: one mighty ancient oak, the whole tree from its roots to its top, so big that it fills the whole picture to its edges. A short, very thick, gnarled trunk of warm reddish brown bark with light ridges and deep dark grooves divides into four strong boughs, and each bough carries one big round cloud of leaves in one colour of its own: rich golden amber leaves at the upper left, bright clear blue leaves at the upper right, fresh olive green leaves at the lower left, deep brick red leaves at the lower right. The four clouds are full, dense and about equally big, each made of a few large rounded clumps of leaves with a dark outline, light on top from the upper left and a deep dark shade of the same colour underneath; the four colours are pure and strong, clearly different from one another and never mixed, with a thin dark gap or a piece of brown bough between the clouds. Wide strong roots spread at the foot of the trunk, and in front of them stands one low round grey stone table on a flat round stone step, with an open book with white pages lying on it. The tree stands directly on bare ground: no ground tile, no base, no platform, no grass, no shadow on the ground, no other trees, no bushes, no loose rocks, no fence, no house, no flowers, no lanterns, no people, no animals, no letters, no text, nothing cut off at the edges",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/settlement/oak-guide.png",
+      "usage": "the same oak: the same trunk with its wide roots, the same four boughs, the same four colours of leaves, each colour in the same place, the same low round stone with the open book; but a shorter and thicker trunk and much fuller, rounder, denser clouds of leaves, seen from a little higher"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08029236152436998
+  },
+  "images": 4
+}
