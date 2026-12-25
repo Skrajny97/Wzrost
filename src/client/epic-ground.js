@@ -4,7 +4,9 @@
 // frosty print stays and dries, and the drops from his cloak splash; under the
 // hooves of his mount powder snow flies up. Where the bolts of „Gniew Niebios”
 // strike there is a flash, crumbs of light and a scorch that cools; the hooves
-// under him strike sparks.
+// under him strike sparks. An eye opens under the steps of „Zmierzchnica”, a
+// feather of light lies where „Ptak z Wyraju” has trodden, and „Żywy Witraż”
+// lets the light of his panes fall on the road.
 //
 // Each mark is drawn at its age, in ticks since the step that made it, and
 // hangs only on its number. Its place on the board stays; the board goes back
@@ -22,16 +24,17 @@ const ICE = colours('265274 34698c 5aa0bf 8acee6 b5e1ee e0f1f5 f2fbfc');
 const GOLD = colours('8a6a34 a87a2a dca936 f0c040 f9dc62 ffe98e fdfce6 ffffff');
 
 /** For how many ticks a mark is there, on foot and under a mount. @type {Record<Living, { walk: number, ride: number }>} */
-export const LIFE = { mountain: { walk: 20, ride: 14 }, storm: { walk: 20, ride: 7 }, moth: { walk: 18, ride: 11 } };
+export const LIFE = { mountain: { walk: 20, ride: 14 }, storm: { walk: 20, ride: 7 }, moth: { walk: 18, ride: 11 }, bird: { walk: 18, ride: 11 }, glass: { walk: 18, ride: 11 } };
 /** How far a mark reaches to each side of its place and over the road, in pixels. */
 export const REACH = { back: 30, on: 26, up: 18, down: 4 };
 
 // Where those on the way go clear of each other (a guild's five) no mark goes
 // farther than to the next one. Dust, frost and sparks may end anywhere; an eye
-// cut in two is no eye, so it closes in the last ticks before. How far such a
-// mark reaches back of its place, and in how many ticks it closes.
+// cut in two is no eye, so it closes in the last ticks before, and a feather and
+// a rose go out. How far such a mark reaches back of its place, and how many
+// ticks its end takes.
 /** @type {Partial<Record<Living, { walk: number, ride: number }>>} */
-const WHOLE = { moth: { walk: 11, ride: 7 } };
+const WHOLE = { moth: { walk: 11, ride: 7 }, bird: { walk: 12, ride: 6 }, glass: { walk: 12, ride: 7 } };
 const CLOSES = 3;
 /**
  * How old a mark looks that is `age` ticks old and `far` pixels from there.
@@ -67,6 +70,8 @@ export function paintMark(board, living, place, { x, y, long, drop = null }, num
       if (drop) splash(board, x + drop.x, y, age - drop.lands);
     }
   } else if (living === 'moth') gaze(board, x, y, age, place === 'ride' ? SMALL : LARGE);
+  else if (living === 'bird') plume(board, x, y, age, place);
+  else if (living === 'glass') rose(board, x, y, age, place);
   else if (place === 'ride') spark(board, x, y, number, age);
   else scorch(board, x, y, number, age);
 }
@@ -294,6 +299,74 @@ function gaze(board, x, y, age, { long, tall, iris, open, hot }) {
       const step = lid ? hot[age] - (Math.abs(k) > long - 3 ? 2 : 0) : far < 0.9 ? hot[age] + 1 : far < iris ? hot[age] - 2 : -1;
       if (step >= 0) put(board, x + k, y + row, EMBER[Math.min(EMBER.length - 1, step)]);
       else if (!lid) put(board, x + k, y + row, DUSK[far < iris + 1 ? 0 : 1]);
+    }
+  }
+}
+
+// ---- The bird of Vyraj ----
+
+// Where a foot has stood a peacock's feather of light lies on the road, its
+// quill behind and its spot ahead. The light draws it as it runs along it, the
+// way it does over his own feathers (epic-bird.js): it is gold, turquoise, blue
+// and green again, and its spot opens. Then it fades, the barbs from without and
+// the spot last. By the numbers: the quill, the barbs by turns, the ring of the
+// spot, its blue and its heart.
+const FEATHER = {
+  walk: shaped(['............23232323.....', '.......2.3232444443232...', '...2.2323232455555542323.', '1111111111145566665543232', '...2.2323232455555542323.', '.......2.3232444443232...', '............23232323.....']),
+  ride: shaped(['......2323...', '..2.23444432.', '1111145665432', '..2.23444432.', '......2323...']),
+};
+// The barbs, two shades each: of the light, of what it leaves, and as they fade;
+// and the spot's three the same way.
+const BARBS = ['f5e48b edce79', '57edcd 30c4ac', '9db0f2 6b7cdb', '6b7cdb 4a55b4', '57edcd 1a8f80', '82ca71 2ba66b', '2ba66b 1a7b61', '1a7b61 0d4f48'].map(colours);
+const SPOTS = ['f5e48b 57edcd c4fbee', 'f5e48b 57edcd ffffff', 'edce79 6b7cdb c4fbee', 'c9a24e 6b7cdb 2f2a6a', '936934 4a55b4 21244d'].map(colours);
+// At each tick after the light has come there: which of them, and at each tick
+// of the whole how many rows of barbs are left to a side.
+const FADES = {
+  walk: { barbs: [0, 1, 2, 3, 4, 5, 5, 5, 5, 5, 5, 6, 6, 6, 7, 7, 7, 7], spot: [0, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4], rows: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 1, 1, 0], runs: 9 },
+  ride: { barbs: [0, 1, 2, 3, 4, 5, 5, 6, 6, 7, 7], spot: [0, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4], rows: [2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 0], runs: 7 },
+};
+
+/** @param {Board} board @param {number} x its middle @param {number} y @param {number} age @param {'walk' | 'ride'} place */
+function plume(board, x, y, age, place) {
+  const { wide, high, shades } = FEATHER[place];
+  const { barbs, spot, rows, runs } = FADES[place];
+  for (let n = 0; n < shades.length; n += 1) {
+    const one = shades[n];
+    const k = n % wide;
+    const row = Math.floor(n / wide) - (high >> 1);
+    const since = age - Math.floor(k / runs);
+    if (one === 0 || since < 0 || (one < 4 && Math.abs(row) > rows[age])) continue;
+    put(board, x - (wide >> 1) + k, y + row, one > 3 ? SPOTS[spot[since]][one - 4] : BARBS[barbs[since]][one === 2 ? 1 : 0]);
+  }
+}
+
+// ---- The window ----
+
+// The light he lets fall on the road: a rose of coloured panes, seen from the
+// side, gold in its middle and with two rings round it. It lights up from the
+// middle, and goes out from the rim. The lead between them is the road.
+const ROSE = { walk: { long: 12, tall: 3 }, ride: { long: 7, tall: 2 } };
+// The panes, each from its last glow to the light itself; and of which glass
+// they are from the top of a ring to its foot, on both sides the same.
+const PANES = { gold: colours('8b362a ef9b35 fbd957 fffbd5'), red: colours('520810 bc1930 e7553f f69a40'), blue: colours('25367f 3073c0 48b7ec 70dcf7'), violet: colours('571c55 8c2d97 bb5aab e89298') };
+const RINGS = [
+  [PANES.red, PANES.blue, PANES.red, PANES.blue, PANES.red],
+  [PANES.blue, PANES.violet, PANES.gold, PANES.violet, PANES.blue],
+];
+
+/** @param {Board} board @param {number} x its middle @param {number} y @param {number} age @param {'walk' | 'ride'} place */
+function rose(board, x, y, age, place) {
+  const { long, tall } = ROSE[place];
+  const left = Math.min(1, (2 * (LIFE.glass[place] - age)) / LIFE.glass[place]);
+  const reach = Math.min((age + 1.4) / 3.4, 0.25 + 0.75 * left);
+  for (let row = -tall; row <= tall; row += 1) {
+    for (let k = -long; k <= long; k += 1) {
+      const [across, down] = [Math.abs(k) / (long + 0.4), row / (tall + 0.4)];
+      const far = Math.hypot(across, down);
+      if (far > reach || (place === 'walk' && (Math.abs(far - 0.3) < 0.05 || Math.abs(far - 0.68) < 0.05))) continue;
+      const turn = Math.min(4, Math.floor((Math.atan2(down, across) / Math.PI + 0.5) * 5));
+      const glass = far < 0.3 ? PANES.gold : RINGS[far < 0.68 ? 0 : 1][turn];
+      put(board, x + k, y + row, glass[age < 2 ? 3 : age < 6 || (left > 0.5 && far < 0.68) ? 2 : left > 0.25 ? 1 : 0]);
     }
   }
 }

@@ -3,7 +3,8 @@
 // data/cosmetics.json), as numbers; epic-fx.js shows them. „Duch Gór” is a
 // mountain with a waterfall for a cloak, „Gniew Niebios” a storm in a man's
 // shape: what of them moves, and how it looks at a tick of the scene's time.
-// („Zmierzchnica” has a file of its own, epic-moth.js.)
+// („Zmierzchnica”, „Ptak z Wyraju” and „Żywy Witraż” have files of their own:
+// epic-moth.js, epic-bird.js and epic-glass.js.)
 // There are eight ticks a second, as many as the walk has pictures, so the
 // effects change with the step and never between.
 //
@@ -527,8 +528,8 @@ export function marksOf(figure, back = ROAD) {
     // Set down on the heel, the foot lies flat a tick or two later.
     const flat = [0, 1, 2].map((later) => spots[mod(tick + later, frames)].sole);
     const long = Math.max(...flat.map(([from, to]) => to - from + 1));
-    // An eye opens under the middle of it.
-    if (living === 'moth') return { tick, x: sole[0] + (long >> 1), y: sole[2] + 1, long: 0, drop: null };
+    // An eye, a feather or a rose comes under the middle of it.
+    if (living !== 'mountain') return { tick, x: sole[0] + (long >> 1), y: sole[2] + 1, long: 0, drop: null };
     return { tick, x: sole[0], y: sole[2] + 1, long, drop: lands < 0 || lip.length === 0 ? null : { x: Math.round(lip[lipOf(figure, step)] + back * lands) - sole[0], lands } };
   });
 }

@@ -315,22 +315,24 @@ describe('what the steps leave on the road', () => {
 
   // In a guild's five they go clear of each other, and what lies on the road is
   // cut off where the next one begins: an eye cut in two was no eye.
-  test('an eye that comes near the next one in the line closes before it gets there', () => {
+  test('an eye that comes near the next one in the line closes before it gets there, a feather and a rose go out', () => {
     const board = boardOf({ width: 80, height: 40 });
     const mark = { x: 40, y: 20, long: 0 };
-    for (const place of ['walk', 'ride']) {
-      for (let room = 0; room < 140; room += 1) {
-        let open = 0;
-        for (let age = 0; age < LIFE.moth[place]; age += 1) {
-          const far = room - age * 11.75;
-          board.px.fill(0);
-          paintMark(board, 'moth', place, mark, 0, lookOf('moth', place, age, far, 11.75));
-          const first = [...board.px].reduce((least, colour, n) => (colour ? Math.min(least, n % board.width) : least), Infinity);
-          assert.ok(mark.x - first <= Math.max(0, far) || first === Infinity, `${place}: ${far} pixels away it reaches ${mark.x - first}`);
-          open = Math.max(open, new Set([...board.px].flatMap((colour, n) => (colour ? [Math.floor(n / board.width)] : []))).size);
+    for (const living of ['moth', 'bird', 'glass']) {
+      for (const place of ['walk', 'ride']) {
+        for (let room = 0; room < 140; room += 1) {
+          let open = 0;
+          for (let age = 0; age < LIFE[living][place]; age += 1) {
+            const far = room - age * 11.75;
+            board.px.fill(0);
+            paintMark(board, living, place, mark, 0, lookOf(living, place, age, far, 11.75));
+            const first = [...board.px].reduce((least, colour, n) => (colour ? Math.min(least, n % board.width) : least), Infinity);
+            assert.ok(mark.x - first <= Math.max(0, far) || first === Infinity, `${living} ${place}: ${far} pixels away it reaches ${mark.x - first}`);
+            open = Math.max(open, new Set([...board.px].flatMap((colour, n) => (colour ? [Math.floor(n / board.width)] : []))).size);
+          }
+          // Where there is room for a few steps it is there whole.
+          if (room > 70) assert.ok(open >= (place === 'walk' ? 7 : 5), `${living} ${place}: ${room} pixels, open ${open}`);
         }
-        // Where there is room for a few steps it does open.
-        if (room > 70) assert.ok(open >= (place === 'walk' ? 7 : 5), `${place}: ${room} pixels, open ${open}`);
       }
     }
     // Dust, frost and sparks end where they are.

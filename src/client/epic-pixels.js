@@ -1,8 +1,9 @@
 // @ts-check
-// What the painters of the epic skins (epic-paint.js, epic-moth.js and, for the
-// road, epic-ground.js) count and draw with: the parts of a picture as its map
-// numbers them, numbers that look like chance and are not, swells out of a
-// table, colours as a canvas keeps them, and single pixels on a board.
+// What the painters of the epic skins (epic-paint.js, epic-moth.js, epic-bird.js,
+// epic-glass.js and, for the road, epic-ground.js) count and draw with: the
+// parts of a picture as its map numbers them, numbers that look like chance and
+// are not, swells out of a table, colours as a canvas keeps them, and single
+// pixels on a board.
 
 // (PARTS of tools/epic-maps.py.)
 export const PART = { water: 1, foam: 2, snow: 3, eyes: 4, crown: 5, lightning: 6, vein: 7, staff: 8, bolt: 9, cloud: 10, velvet: 11, amber: 12, skull: 13, feeler: 14, blade: 15, feather: 16, spot: 17, ring: 18, string: 19, bow: 20, topaz: 21, ruby: 22, amethyst: 23, sapphire: 24 };

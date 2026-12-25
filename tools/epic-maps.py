@@ -33,11 +33,24 @@ the drawing, clear where nothing moves, else
   skull         0 for bone, 1 for its hollows, 32 more for the second; 0
   feeler        how far from its tip; 0
   blade         as velvet, but for the first five bits; how far the skull is
+  feather       of a bird: the tick at which the light comes to it; 0
+  spot, ring    the blue of the spot at a feather's end and the gold round it:
+                the same tick for all of one; 1 for its dark heart, else 0
+  string, bow   how high over the string's foot; 0
+  topaz, ruby,
+  amethyst,
+  sapphire      glass, by its own colour: the tick at which the light comes to
+                the pane; the pane's number
+  eyes          of these two: the tick at which the light comes to them; 0 for
+                the white in their middle, else 1
 
 The mask (art/epic/<picture>.png) has one flat colour for each part (LEGEND)
-and is drawn with the picture. Only the ribs of a moth's wing are in the mask
-alone: they show while the light goes through them. The current follows the folds as they are drawn:
-their direction comes from the light and the dark of the water itself.
+and is drawn with the picture. What is in the mask alone (ALONE) helps to work
+the map out: the ribs of a moth's wing, which show only while the light goes
+through them, where a bird's feathers grow and the quills of its cloak, and
+which panes are one, for two that touch have not the same colour. The current
+follows the folds as they are drawn: their direction comes from the light and
+the dark of the water itself.
 
 One map serves every skin tone of its picture, so no skin may be in a mask:
 fingers would flash with the bolt they hold (test/epic-fx.test.js looks).
@@ -509,6 +522,8 @@ def striped(picture, made):
     out[(part == 12) & (a % 16 == 1)] = (250, 120, 40)
     out[(part == 13) | (part == 15)] = np.stack([a % 32 * 8 + 90, 255 - a % 32 * 8, a * 0 + 60], -1)[(part == 13) | (part == 15)]
     out[part == 14] = np.stack([255 - a * 9, a * 9, a * 0 + 160], -1)[part == 14]
+    # Of a bird and a window, in bands: when the light comes.
+    out[part > 15] = np.stack([(a * 40) % 200 + 55, (a % 2) * 70 + 90, 255 - (a * 40) % 200], -1)[part > 15]
     return out
 
 
