@@ -493,6 +493,10 @@ export const SPRITES = {
       'skin-paladin-female', 'skin-paladin-male', 'skin-dragon-scale-female', 'skin-dragon-scale-male',
       'skin-steppe-female', 'skin-steppe-male', 'skin-deep-female', 'skin-deep-male',
       'skin-fox-female', 'skin-fox-male',
+      // [Epickie skórki]
+      // The outfits that live by themselves (epic-fx.js).
+      'skin-mountain-spirit-female', 'skin-mountain-spirit-male', 'skin-wrath-of-heavens-female', 'skin-wrath-of-heavens-male',
+      // [/Epickie skórki]
     ],
   },
   items: {
@@ -1864,11 +1868,6 @@ export const settlementGround = (winter = false) =>
 // A skin tone other than the one drawn has its own recoloured file
 // (data/skins.json, tools/portrait-tones.py).
 function toneFile(id, skin) {
-  // [Epickie skórki]
-  // An epic skin whose tones are still to come (`unfinished` in
-  // data/cosmetics.json) shows everybody the one it is drawn in.
-  if (state.content?.cosmetics?.items.some((item) => item.unfinished?.includes('tones') && id.startsWith(`${item.look}-`))) return id;
-  // [/Epickie skórki]
   const tone = state.content?.skins?.tones.find((candidate) => candidate.id === skin);
   return tone && !tone.drawn ? `${id}-${tone.id}` : id;
 }

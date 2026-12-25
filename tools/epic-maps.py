@@ -16,8 +16,7 @@ the drawing, clear where nothing moves, else
                 cloak, 3 in its middle); how far down the current it lies
   snow          1 on the ridge, where a glint shows best; the peak
   crown         the spike, 0 for the band they stand on; how high in it
-  lightning     how far down its vein from the shoulder; the part of the vein
-                1 for the main one, 0 for a twig
+  lightning     how far down its vein from the shoulder; 0
   vein          the same on the face
   cloud         how far the nearest vein is, at most 15; how far down its
                 vein that place is, so that a light in the vein lights it
@@ -29,11 +28,18 @@ The mask (art/epic/<picture>.png) has one flat colour for each part (LEGEND)
 and is drawn with the picture. The current follows the folds as they are drawn:
 their direction comes from the light and the dark of the water itself.
 
+One map serves every skin tone of its picture, so no skin may be in a mask:
+fingers would flash with the bolt they hold (test/epic-fx.test.js looks).
+Numbers the painter takes for the same are one here (down, NEAR), and the files
+are stored thin (tools/thin-art.py): a storm's are half as large for it.
+
     python3 -I tools/epic-maps.py [--view FOLDER]
 
 makes them all anew; --view also writes them enlarged beside the drawings, the
 strands striped, to look at.
 """
+import importlib.util
+import io
 import json
 import math
 import os
@@ -56,6 +62,17 @@ LEGEND = {
 # one picture where there are several in a row.
 KINDS = {'portraits': ('', None), 'walkers': ('-walk', 128), 'riders': ('-rider', None)}
 AROUND = [(1, 0), (0, 1), (1, 1), (1, -1), (-1, 0), (0, -1), (-1, -1), (-1, 1)]
+# A light goes down a vein so many pixels at once (FAST of epic-paint.js).
+FAST = 6
+# How far from a vein the cloud still takes its light, in the steps the light
+# fades by (epic-paint.js cloud); farther off it takes none.
+NEAR = [1, 1, 2, 3, 4, 5, 6, 7, 9, 9]
+FAR = 15
+
+sys.dont_write_bytecode = True
+spec = importlib.util.spec_from_file_location('thin_art', os.path.join(ROOT, 'tools/thin-art.py'))
+thin_art = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(thin_art)
 
 
 def parts_of(mask):
@@ -149,24 +166,22 @@ def strands(picture, parts, out):
             out[y, x, 1:3] = (fast << 6 | min(63, strand), min(255, round(deep)))
 
 
-def run_of(cells, start):
-    """How many steps each cell is from the starting ones, and whether it lies
-    on the way to the farthest one."""
-    left = set(map(tuple, np.argwhere(cells)))
-    steps, before = {cell: 0 for cell in start}, {}
-    todo = deque(start)
+def run_of(piece):
+    """How many steps each cell of a piece is from its first one."""
+    left, steps, todo = set(piece), {piece[0]: 0}, deque(piece[:1])
     while todo:
         y, x = todo.popleft()
         for dx, dy in AROUND:
             near = (y + dy, x + dx)
             if near in left and near not in steps:
-                steps[near], before[near] = steps[(y, x)] + 1, (y, x)
+                steps[near] = steps[(y, x)] + 1
                 todo.append(near)
-    main, cell = set(), max(steps, key=steps.get)
-    while cell is not None:
-        main.add(cell)
-        cell = before.get(cell)
-    return steps, main
+    return steps
+
+
+def down(far):
+    """The light is there at the same tick for all of a whole stretch."""
+    return min(255 // FAST, -(-far // FAST)) * FAST
 
 
 def veins(parts, name, out):
@@ -176,23 +191,19 @@ def veins(parts, name, out):
         return
     top = np.argwhere(cells)[:, 0].min()
     for piece in pieces(cells):
-        first = piece[0]
-        steps, main = run_of(np.isin(np.arange(cells.size).reshape(cells.shape), [y * cells.shape[1] + x for y, x in piece]), [first])
-        for (y, x), far in steps.items():
-            near = any((y + dy, x + dx) in main for dx, dy in AROUND[:2] + AROUND[4:6])
-            out[y, x, 1:3] = (min(255, far + first[0] - top), int((y, x) in main or near))
+        for (y, x), far in run_of(piece).items():
+            out[y, x, 1] = down(far + piece[0][0] - top)
 
 
 def clouds(parts, out):
     lit = np.argwhere(parts == PARTS['lightning'])
     for y, x in np.argwhere(parts == PARTS['cloud']):
-        far = 15
+        out[y, x, 1] = FAR
         if len(lit):
             away = np.hypot(lit[:, 0] - y, lit[:, 1] - x)
-            nearest = lit[away.argmin()]
-            far = min(15, int(away.min()))
-            out[y, x, 2] = out[nearest[0], nearest[1], 1]
-        out[y, x, 1] = far
+            if int(away.min()) < len(NEAR):
+                nearest = lit[away.argmin()]
+                out[y, x, 1:3] = (NEAR[int(away.min())], out[nearest[0], nearest[1], 1])
 
 
 def crown(parts, out):
@@ -248,7 +259,7 @@ def opened(path):
 
 
 def striped(picture, made):
-    """The map to look at: the strands and the veins in stripes of ten."""
+    """The map to look at: the strands and the veins in stripes."""
     out = np.zeros((*made.shape[:2], 3), np.uint8)
     out[:] = 40
     out[picture[:, :, 3] > 0] = 80
@@ -259,8 +270,8 @@ def striped(picture, made):
         out[part == value] = colour
     out[part == 3] = np.stack([a * 120 + 120] * 3, -1)[part == 3]
     out[part == 5] = np.stack([a * 40 % 256, 200 - b * 5, 60 + b * 5], -1)[part == 5]
-    out[(part == 6) | (part == 7)] = np.stack([(a % 10 < 5) * 155 + 100, b * 120 + 80, a * 0], -1)[(part == 6) | (part == 7)]
-    out[part == 10] = np.stack([(b % 10 < 5) * (15 - a) * 8 + 40, 40 + a * 0, 200 - a * 8], -1)[part == 10]
+    out[(part == 6) | (part == 7)] = np.stack([(a // FAST % 2) * 155 + 100, a * 0 + 80, a * 0], -1)[(part == 6) | (part == 7)]
+    out[part == 10] = np.stack([(b // FAST % 2) * (FAR - a) * 8 + 40, 40 + a * 0, 200 - a * 8], -1)[part == 10]
     return out
 
 
@@ -280,8 +291,12 @@ def main():
                 made = np.concatenate([map_of(picture[:, at:at + step], parts[:, at:at + step]) for at in range(0, picture.shape[1], step)], 1)
                 folder = os.path.join(ART, 'epic', kind)
                 os.makedirs(folder, exist_ok=True)
-                Image.fromarray(made).save(os.path.join(folder, f'{name}.png'), optimize=True)
-                print(f'{kind}/{name}: {os.path.getsize(os.path.join(folder, f"{name}.png"))} B')
+                png = io.BytesIO()
+                Image.fromarray(made).save(png, 'PNG', optimize=True)
+                png = thin_art.thin(png.getvalue()) or png.getvalue()
+                with open(os.path.join(folder, f'{name}.png'), 'wb') as file:
+                    file.write(png)
+                print(f'{kind}/{name}: {len(png)} B')
                 if view:
                     ground = np.where(picture[:, :, 3:] > 0, picture[:, :, :3], 60)
                     both = np.concatenate([ground, striped(picture, made)], 0 if wide else 1).astype(np.uint8)

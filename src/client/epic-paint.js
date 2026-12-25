@@ -588,7 +588,8 @@ export function marksOf(figure, back = ROAD) {
 // ---- The storm ----
 
 // A light runs down every vein from the shoulder: once in so many ticks, so
-// many pixels a tick, its head white, the vein cooling behind it.
+// many pixels a tick, its head white, the vein cooling behind it. (The maps
+// count the way down a vein in such stretches, tools/epic-maps.py FAST.)
 const RUN = 30;
 const FAST = 6;
 /** @param {number} far down the vein @param {number} tick */

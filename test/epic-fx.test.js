@@ -20,10 +20,12 @@ const { mounts, pathSpeed } = animations.walk;
 const skins = items.filter((item) => item.living);
 const SIZES = { portrait: ['portraits', { width: 96, height: 128, frames: 1 }], walk: ['walkers', { width: 128, height: 128, frames: 8 }], ride: ['riders', { width: 96, height: 104, frames: 1 }] };
 
-const packed = new Map();
 /** A picture of src/client as a canvas gives it. */
+const opened = (file) => Uint32Array.from(coloursOf(file).flat(), ([r, g, b, a]) => (a ? ((a << 24) | (b << 16) | (g << 8) | r) >>> 0 : 0));
+const packed = new Map();
+/** The same, kept. */
 function pixels(file) {
-  if (!packed.has(file)) packed.set(file, Uint32Array.from(coloursOf(file).flat(), ([r, g, b, a]) => (a ? ((a << 24) | (b << 16) | (g << 8) | r) >>> 0 : 0)));
+  if (!packed.has(file)) packed.set(file, opened(file));
   return packed.get(file);
 }
 const read = ({ look, living }, appearance, place) => {
@@ -90,6 +92,28 @@ describe('the figure of an epic skin at each tick', () => {
           for (let x = Math.min(...xs) - 1; x <= Math.max(...xs) + 2; x += 1) {
             if (part(frame, x, y) === 0 && px[y * figure.width + x] !== figure.base[frame][y * figure.width + x]) assert.fail(`${name}: tick ${tick} paints on the face at ${x}, ${y}`);
           }
+        }
+      }
+    }
+  });
+
+  // The map is drawn over the one picture and serves all nine: a finger or a
+  // lip in it would flash gold on a dark hand.
+  test('in every skin tone the same lives as in the one drawn, and none of it is skin', () => {
+    const tones = data('skins').skins.filter((tone) => tone.ramp).map((tone) => tone.id);
+    for (const { name, skin, appearance, place, figure } of figures) {
+      const [kind, size] = SIZES[place];
+      const file = `${kind}/${skin.look}-${appearance}`;
+      const [drawn, map] = [pixels(`art/${file}.png`), pixels(`art/epic/${file}.png`)];
+      for (const tone of tones) {
+        const picture = opened(`art/${file}-${tone}.png`);
+        assert.ok(differing(picture, drawn) > 0, `${name}: ${tone} is as drawn`);
+        assert.equal(picture.findIndex((colour, n) => colour !== drawn[n] && map[n]), -1, `${name}: ${tone} recolours what lives`);
+        const toned = figureOf(skin.living, place, picture, map, size);
+        for (const tick of [3, 45]) {
+          const [frame, one, other] = [tick % figure.frames, at(figure, tick, { seed: 1 }), at(toned, tick, { seed: 1 })];
+          // Another colour only where the skin itself shows.
+          assert.ok(other.every((colour, n) => colour === one[n] || (colour === toned.base[frame][n] && one[n] === figure.base[frame][n])), `${name}: ${tone}, tick ${tick}`);
         }
       }
     }
