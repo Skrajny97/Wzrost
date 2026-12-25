@@ -151,8 +151,8 @@
     "STATS_BY_HAND": "on",
     // "on": the epic skins, the outfits of the Sklep Systemu whose water and
     // storm live by themselves (src/client/epic-fx.js; DECISIONS.md, „Epickie
-    // skórki”). Off until the author says so, and for as long as one of them
-    // is `unfinished` in data/cosmetics.json (tools/validate-data.mjs).
+    // skórki”). Off until the author says so and names their day (`since` in
+    // data/cosmetics.json): tools/validate-data.mjs refuses it without one.
     "EPIC_SKINS": "off",
     // "on": the Oblężenie's tutorial with its clips from the game
     // (src/client/siege-tutorial.js; the author's 1444 and 1445), in the
@@ -355,7 +355,8 @@
         "NEWS_COMMENTS": "on",
         // The statistics given by the players, as in the game.
         "STATS_BY_HAND": "on",
-        // The epic skins, off as in the game.
+        // The epic skins. "on" here alone has them tried out on this version
+        // before their day in the game; no other line changes with it.
         "EPIC_SKINS": "off",
         // The Oblężenie's tutorial, as in the game (1444, 1445).
         "SIEGE_TUTORIAL": "on",

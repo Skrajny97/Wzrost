@@ -2931,9 +2931,10 @@ function checkCosmetics(data) {
 // The epic skins (`living`, src/client/epic-fx.js): outfits behind their own
 // switch, with a map as large as each of their pictures (tools/epic-maps.py),
 // and with what is still to come of them told as it is (`unfinished`). Until
-// all of it is there and the day they come is known (`since`), the switch stays
-// off in wrangler.jsonc.
-export function checkLiving(data, vars = [varsOf(), varsOf('test')]) {
+// all of it is there the switch stays off in wrangler.jsonc, in the `game` and
+// for `trial` on the test version; the game waits for the day they come
+// (`since`) too, which is the author's to name.
+export function checkLiving(data, game = varsOf(), trial = varsOf('test')) {
   const errors = [];
   const tones = data.skins.skins.filter((skin) => skin.ramp).map((skin) => skin.id);
   for (const item of data.cosmetics.items) {
@@ -2958,10 +2959,8 @@ export function checkLiving(data, vars = [varsOf(), varsOf('test')]) {
       }
     }
     if (toned && missing.has('tones')) errors.push(`${where}: tones jest w unfinished, a wszystkie odcienie już są`);
-    if (vars.some(({ EPIC_SKINS }) => EPIC_SKINS === 'on')) {
-      if (item.unfinished) errors.push(`${where}: brakuje jeszcze: ${item.unfinished.join(', ')}, więc EPIC_SKINS w wrangler.jsonc musi być wyłączone`);
-      if (!item.since) errors.push(`${where}: przy włączonym EPIC_SKINS potrzebny jest dzień premiery (since)`);
-    }
+    if (item.unfinished && [game, trial].some(({ EPIC_SKINS }) => EPIC_SKINS === 'on')) errors.push(`${where}: brakuje jeszcze: ${item.unfinished.join(', ')}, więc EPIC_SKINS w wrangler.jsonc musi być wyłączone`);
+    if (!item.since && game.EPIC_SKINS === 'on') errors.push(`${where}: przy EPIC_SKINS włączonym w grze potrzebny jest dzień premiery (since)`);
   }
   return errors;
 }

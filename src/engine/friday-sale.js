@@ -12,7 +12,8 @@
 // cosmetics. A good comes back no sooner than `againDays` later, and a new
 // one (`since`) not in its first `newDays` in the shop: the lowest price of
 // the thirty days before a discount, told beside it, is then always the
-// full one. The server picks once, before the day, and keeps the pick
+// full one. One behind a switch of its own (`switch`) with no such day yet is
+// newer still. The server picks once, before the day, and keeps the pick
 // (src/server/friday-sale.js), so nothing is counted again while it lasts.
 
 import { COSMETIC_KINDS } from './cosmetics.js';
@@ -73,7 +74,7 @@ export function fridayGoods(key, { owners, players }, earlier, content) {
   /** @param {Record<string, any>} item */
   const free = (item) =>
     standingGood(item) &&
-    !(item.since && item.since > dayBefore(key, newDays)) &&
+    !(item.since ? item.since > dayBefore(key, newDays) : item.switch) &&
     !earlier.some((friday) => friday.from > again && friday.from < key && friday.goods.includes(item.id)) &&
     // Nor what the data lowers that day or has lowered in the month before.
     !discountsOf(item.id, content, []).some((discount) => discount.from <= key && discount.until >= month);

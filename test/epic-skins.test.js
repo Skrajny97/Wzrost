@@ -3,13 +3,13 @@
 // wynikające z ewolucji”): outfits of the Sklep Systemu with `living` in
 // data/cosmetics.json, behind EPIC_SKINS. While it is off nothing of them is
 // on the page or for sale, and nobody can put one on; with it on they are
-// goods as any outfit. And what the data says of one still being drawn is true,
-// and keeps the switch off. How they look: epic-fx.test.js.
+// goods as any outfit. And the check of the data keeps it off while a piece of
+// one is still to come, and in the game until the author names their day. How
+// they look: epic-fx.test.js.
 
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { varsOf } from '../tools/legal-pages.mjs';
 import { checkLiving, loadData, validateData } from '../tools/validate-data.mjs';
 import { content } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
@@ -81,27 +81,31 @@ describe('with EPIC_SKINS on', () => {
   });
 });
 
-describe('what is still to come of one', () => {
-  const on = [{ EPIC_SKINS: 'on' }];
+describe('before one of them is in the shop', () => {
+  const [on, off] = [{ EPIC_SKINS: 'on' }, {}];
   const changed = (more) => {
     const data = loadData();
     Object.assign(data.cosmetics.items.find((item) => item.id === 'mountain-spirit'), more);
     return data;
   };
+  const said = (data, game = off, trial = off) => checkLiving(data, game, trial).filter((error) => error.includes('mountain-spirit'));
 
-  test('the data tells it as it is, and the switch is off in the game and on the test version for as long', () => {
+  test('the data tells it as it is, and nothing of these two is missing: the test version may have them', () => {
     assert.deepEqual(validateData(), []);
-    if (skins.some((item) => item.unfinished)) for (const env of [null, 'test']) assert.notEqual(varsOf(env).EPIC_SKINS, 'on');
+    assert.ok(skins.every((item) => !item.unfinished));
+    assert.deepEqual(checkLiving(loadData(), off, on), []);
   });
 
-  test('a piece said to be there and missing, or the other way round, stops the check; so does the switch too early', () => {
-    const said = (data, vars = [{}]) => checkLiving(data, vars).filter((error) => error.includes('mountain-spirit'));
-    assert.deepEqual(said(loadData()), []);
-    if (skins[0].unfinished?.includes('tones')) assert.match(said(changed({ unfinished: undefined })).join(), /brak odcieni portraits\/skin-mountain-spirit-male/);
-    assert.match(said(changed({ unfinished: ['tones', 'walk-male'] })).join(), /walk-male jest w unfinished, a obrazek .* już jest/);
-    assert.match(said(changed({ look: 'skin-nobody' })).join(), /brak obrazka src\/client\/art\/portraits\/skin-nobody-female\.png/);
+  test('a piece said to be there and missing, or the other way round, stops the check', () => {
+    assert.match(said(changed({ unfinished: ['tones'] })).join(), /tones jest w unfinished, a wszystkie odcienie już są/);
+    assert.match(said(changed({ unfinished: ['walk-male'] })).join(), /walk-male jest w unfinished, a obrazek .* już jest/);
+    assert.match(said(changed({ look: 'skin-nobody' })).join(), /brak obrazka src\/client\/art\/portraits\/skin-nobody-female\.png.*brak odcieni portraits\/skin-nobody-female/);
     assert.match(said(changed({ switch: undefined })).join(), /przełącznikiem epicSkins/);
-    assert.match(said(changed({ unfinished: ['tones'], since: '2027-01-10' }), on).join(), /brakuje jeszcze: tones/);
+  });
+
+  test('so does the switch on too early: on the test version while a piece is missing, in the game while its day is not named either', () => {
+    for (const [game, trial] of [[on, off], [off, on]]) assert.match(said(changed({ unfinished: ['tones'], since: '2027-01-10' }), game, trial).join(), /brakuje jeszcze: tones/);
     assert.match(said(changed({ since: undefined }), on).join(), /dzień premiery \(since\)/);
+    assert.deepEqual(said(changed({ since: '2027-01-10' }), on, on), []);
   });
 });
