@@ -1,0 +1,14 @@
+{
+  "id": "epic6-glass-face-a",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art head of a noble handsome man in his early thirties in three-quarter view, a well-proportioned heroic face, two clearly visible eyes of the same size and height with white, bright cobalt blue irises and a dark pupil and a tiny highlight, both looking the same way toward the viewer, straight dark eyebrows close above them, a straight nose with a soft shadow on one side, closed firm lips, a clean-shaven strong jaw, thick wavy chestnut brown hair swept back from the forehead and falling to the collar on both sides of the face, a dark iron collar around the neck, golden light of a window behind him, warm light skin with soft shading, lit from the left, a clean dark outline around the head, the same pixel size, outline and shading as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-glass-a2.png",
+  "mask": "art/inputs/skins/epic-glass-a2-face-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08073236253526477
+  },
+  "images": 1
+}

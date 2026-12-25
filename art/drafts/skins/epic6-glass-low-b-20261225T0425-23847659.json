@@ -1,0 +1,14 @@
+{
+  "id": "epic6-glass-low-b",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the lower half of the wide open stained glass cloak behind the legs of a hero: on the left side two big rounded hills of glowing crimson red glass, on the right side two big rounded hills of deep teal glass with one winding bright light blue river between them; only a few very large smooth panes, every pane bright in the middle where the light shines through it from behind and deep at its edges; thick dark lead lines in long simple curves; the hem of the cloak closes at the bottom in one smooth round line with a dark outline, no torn edges, no pointed tips; no small panes, no patterns; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-glass-b2.png",
+  "mask": "art/inputs/skins/epic-glass-b2-low-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.080074067513148
+  },
+  "images": 1
+}

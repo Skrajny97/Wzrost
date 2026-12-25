@@ -1,0 +1,14 @@
+{
+  "id": "epic6-glass-skirt-a",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the long skirt of a hero's armour made of stained glass: only five long smooth vertical panes of translucent glass side by side, the middle pane ruby red, the two beside it deep violet, the two outer ones ruby red, every pane one pure colour, very bright in its middle because light shines through it from inside and deep at its edges, blunt pointed lower ends, thin black iron frames between the panes; no cloth folds, no small panes, no patterns, no mixing of colours inside a pane; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-glass-a2.png",
+  "mask": "art/inputs/skins/epic-glass-a2-skirt-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08031199932098389
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "epic6-glass-armour-b",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, the armour of a hero made of stained glass, seen from the front: a breastplate, shoulder plates, arm guards, a skirt of three long pointed panes and round knee plates, all of smooth translucent glass; the left half of the armour is warm pale golden glass, the right half is cool pale silver blue glass; the light burns inside his chest and shines through every pane, almost white in the middle and deeper in colour at the edges; few large panes with thin dark iron lead lines between them, a broad dark iron belt with one plain square buckle; no steel, no letters, no emblem, no cross, no small panes; the same pixel size, dark outline, rich shading and light as the rest of the figure",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": "art/inputs/skins/epic-glass-b2.png",
+  "mask": "art/inputs/skins/epic-glass-b2-armour-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08017191794183519
+  },
+  "images": 1
+}
