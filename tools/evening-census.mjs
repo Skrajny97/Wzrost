@@ -250,6 +250,14 @@ const gifts = await one(
   [now - 7 * DAY, known],
 );
 console.log(`  znanych w Bractwach co najmniej jako Znajomy ${few(gifts.n)}, podarunki „Nowego początku” wzięło ${few(gifts.paid)}; z grających w ostatnim tygodniu ${few(gifts.seenPaid)} z ${few(gifts.seen)}`);
+// The gifts waiting in the Osada since 0.8.82 (migration 0333), by who has
+// not taken them yet; nothing before that version.
+const left = await one("SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'standing_gifts') AS there", []);
+if (left.there > 0) {
+  const waiting = await one('SELECT COUNT(*) AS n, COALESCE(SUM(c.seen_at > ?), 0) AS seen FROM standing_gifts g JOIN characters c ON c.id = g.character_id', [now - 7 * DAY]);
+  const taken = await one("SELECT COUNT(*) AS n FROM characters c WHERE json_valid(c.settlement) AND json_extract(c.settlement, '$.gifted') IS NOT NULL", []);
+  console.log(`  podarunki w Osadzie: czekają na ${few(waiting.n)} postaci (z grających w ostatnim tygodniu ${few(waiting.seen)}), odebrane razem z polaną przez ${few(taken.n)}`);
+}
 
 // The Sklep Systemu's Fridays (friday-sale.js): the goods cheaper on the last
 // two, by their names in the shop.
