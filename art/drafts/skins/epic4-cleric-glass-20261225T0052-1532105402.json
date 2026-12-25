@@ -1,0 +1,23 @@
+{
+  "id": "epic4-cleric-glass",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Living Stained Glass, a saint whose clothes are the windows of a cathedral: a tall powerful man about thirty-five years old, his noble handsome human face fully visible, bright and well drawn, light natural skin, short dark beard, calm bright golden eyes, brown shoulder-length hair, a long robe made of a few large panes of coloured glass held in thick dark lead lines, deep blue, ruby red, emerald green and amber gold, glowing from inside as if the sun shone through them, huge shoulder guards of curved glass panes in golden frames, a wide cloak that is one great stained glass window of big simple panes spreads behind him down to the ground, behind his head stands a large round cathedral rose window like a halo, eight round petals of coloured glass in a golden stone ring, white marble and gold armour on the chest, belt and boots, one hand holds upright at his side a tall golden holy water sprinkler whose head is a clear crystal prism breaking the light into a small rainbow, the other hand is open and calm, a palette of deep blue, ruby, emerald, amber, white marble and gold with dark lead lines; no wings, no fire, no cross, no small mosaic pieces; stands calm and proud for the portrait, chest to the viewer in three-quarter view, both feet firmly on the ground, whole inside the image with empty space on every side, nothing cut off, tall heroic human proportions with a small head, the figure about four fifths of the image height, nothing floating around the figure, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "src/client/art/portraits/archangel-male.png",
+      "usage": "only the calm proud stance, the human body proportions, the height, the size of the head, the light human skin and the level of detail; not the wings, not the white and gold clothes"
+    },
+    {
+      "path": "src/client/art/portraits/cleric-male.png",
+      "usage": "only the drawing of the human face and the light skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.080477698802948
+  },
+  "images": 4
+}
