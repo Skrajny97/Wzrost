@@ -1,0 +1,23 @@
+{
+  "id": "epic3-warrior-woman",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Mountain Queen, a human warrior woman with the might of the mountains: a tall powerful athletic woman about thirty years old with broad shoulders, her beautiful stern human face fully visible, bright and well drawn, light natural skin, bright ice blue eyes, no beard, very long snow-white hair blowing in the wind and one thick braid bound with silver rings, heavy armour carved of blue-grey granite with bright silver veins and patches of green moss, shaped for a woman, each shoulder guard is a steep snow-capped mountain peak with tiny dark pine trees on its slopes, snowy peaks rising behind her shoulders, a broad belt with a silver clasp, stone gauntlets, granite greaves and fur-lined boots, a long wide cape that is a living waterfall pours from her shoulders down behind her, streams of ice blue water and white foam, both hands hold a colossal war hammer with a head of rough granite bound with leather on a long oak shaft, a palette of blue-grey granite, white snow, ice blue water, pine green and silver; stands calm and proud for the portrait, chest to the viewer in three-quarter view, both feet firmly on the ground, whole inside the image with empty space on every side, nothing cut off, tall heroic human proportions with a small head, the figure about four fifths of the image height, nothing floating around the figure, highly detailed pixel art, rich textures and ornaments, crisp clean dark outlines, mythic, overwhelming and epic, isolated figure on a plain background, dark epic fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-2/portraits/wojownik-A-gra.png",
+      "usage": "the same armour, snowy mountain shoulders with pines, granite hammer, waterfall cape, white hair, colours, power and pixel art style; but the person is a woman with a woman's face and body and no beard"
+    },
+    {
+      "path": "src/client/art/portraits/skin-gods-warrior-female.png",
+      "usage": "only the woman's face, body proportions, height, size of the head and light human skin"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08034634370274014
+  },
+  "images": 4
+}
