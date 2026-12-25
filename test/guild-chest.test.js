@@ -128,7 +128,7 @@ describe('Skrzynia Gildii', () => {
     assert.deepEqual([forOthers.forName, forOthers.forYou, forOthers.canTake], ['Druh', false, false]);
     assert.deepEqual([(await todo('druh')).chest, (await todo('trzeci')).chest, (await todo('mistrz')).chest], [true, false, false]);
     const refused = await take('trzeci', forOthers.id);
-    assert.deepEqual([refused.status, refused.data.error.code, refused.data.error.message], [403, 'not_yours', 'Ten przedmiot czeka na postać Druh.']);
+    assert.deepEqual([refused.status, refused.data.error.code, refused.data.error.message], [403, 'not_yours', 'To czeka na postać Druh.']);
     // The one who put it in takes it back as it was.
     const back = await take('mistrz', forOthers.id);
     assert.equal(back.status, 200);
@@ -343,7 +343,7 @@ describe('Skrzynia Gildii', () => {
     const forDruh = await put('mistrz', await inBag('Mistrz', amulet(25)), druh);
     assert.deepEqual(
       [forDruh.status, forDruh.data.error.code, forDruh.data.error.message],
-      [409, 'chest_level_other', `Postać Druh weźmie przedmioty ze skrzyni dopiero od ${level}. poziomu.`],
+      [409, 'chest_level_other', `Postać Druh może brać ze skrzyni dopiero od ${level}. poziomu.`],
     );
     // At the level all of it opens again.
     await run('UPDATE characters SET level = ? WHERE name = ?', level, 'Druh');

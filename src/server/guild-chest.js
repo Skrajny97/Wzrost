@@ -37,14 +37,22 @@
 // chest (the code review, 0.2.70). A character below it still takes back
 // what it put in itself, and its yellow dot waits for the level.
 //
+// Beside the items the chest keeps what the Plecak has in its other pockets
+// (the author, 25.12.2026: „Dodaj podziały w Skrzyni Gildii, tak by limit 50
+// miejsc obejmował tylko przedmioty, a cała reszta kategorii była możliwa do
+// działania tak jak w Plecaku.”): materials, parts, the Kowadło's scrolls,
+// herbs, potions, minerals and the Spiżarnia's fish, crops and dishes, any
+// number of them, none taking a place of the chest.
+//
 // Every put and take is one batch with assertions at its head (atomic.js):
 // the character as read, still in the guild, the item still in its bag or
 // still in the chest, so two taps at once move an item once, and none is
 // lost or doubled; a batch that fails on them changes nothing.
 
-import { canUse, countedForm, gearKey, itemName, itemView, wearFromOf, wearersOf } from '../engine/index.js';
+import { canUse, chestTakes, countedForm, gearKey, itemName, itemView, tradedLeaving, wearFromOf, wearersOf } from '../engine/index.js';
 import { assertion, raced, sameVersion } from './atomic.js';
 import { bagCapacityOf, bagPlaces, characterView, itemPowers, itemsInSetting, loadPlayer, requireOffRack, requireUnbound, UNBOUND } from './characters.js';
+import { GOODS_COLUMNS, goodView, heldOf } from './chest.js';
 import { content } from './content.js';
 import { nameColorOf } from './cosmetics.js';
 import { guildPlayer, requireMember } from './guild-trials.js';
@@ -52,7 +60,9 @@ import { noviceDay, noviceIn } from './guilds.js';
 import { withoutFavorites } from './favorites.js';
 import { ApiError, json, readJson } from './http.js';
 import { numberText } from './i18n.js';
-import { teamOf, teamView } from './market.js';
+import { FOREIGN_KINDS, counted as added, foreign, takenOff, teamOf, teamView } from './market.js';
+import { mineralColor } from './professions-view.js';
+import { SCROLL_COLUMNS } from './scroll-goods.js';
 
 const rules = () => content().guilds.chest;
 const minLevel = () => content().community.trade.minLevel;
@@ -73,18 +83,64 @@ const titleOf = (item) => {
   return item.upgrade > 0 ? `${name} +${item.upgrade}${item.stars > 0 ? ` ${'★'.repeat(item.stars)}` : ''}` : name;
 };
 
-// The Spiżarnia's goods in the chest too (the author, 18.11.2026:
-// „Skrzynia Konta, Skrzynia Gildii wszędzie”): a lot of one fish, crop or
-// dish, kept in a row of its own as an item is, its `data` naming the
-// goods ({ goods: { kind: 'pantry', key, count } }) instead of an item's.
-// A lot goes in for all or for one member, by the item's rules, and comes
-// out whole or as many pieces as asked for (24.12.2026), the rest left; it takes no place in the bag, and a place of the chest as
-// an item does. The page's language names it.
-const GOODS = { pantry: 'pantry' };
+// The goods in the chest, kind by kind as the Plecak's pockets (the scrolls
+// with the parts, as both come from the Warsztat): the Spiżarnia's since
+// 18.11.2026 (the author: „Skrzynia Konta, Skrzynia Gildii wszędzie”), the
+// rest since 25.12.2026. A lot of one good is a row as an item's, its `data`
+// naming it ({ goods: { kind, key, count, traded } }, `traded` of the pieces
+// got from others before): one for each member who put some of it in, and for
+// each member it waits for. A lot goes in and comes out by the item's rules,
+// as many pieces as asked for (24.12.2026), and needs no place in the bag nor
+// in the chest. The page's language names it.
+const KINDS = ['material', 'part', 'scroll', 'herb', 'potion', 'mineral', 'pantry'];
 const goodsOf = (data) => data?.goods ?? null;
-const goodsName = (goods) => content().pantryById[goods.key]?.name ?? goods.key;
-const goodsTitle = (goods) => `${goodsName(goods)} ×${numberText(goods.count)}`;
-const jsonPath = (key) => `$."${key}"`;
+const goodsTitle = (goods) => `${goodView(goods.kind, goods.key)?.name ?? goods.key} ×${numberText(goods.count)}`;
+// SQL for the rows of the chest that are items, and take its places, and for
+// those of one good (its kind and key bound).
+const ITEMS = "json_extract(data, '$.goods') IS NULL";
+const OF_GOOD = "json_extract(data, '$.goods.kind') = ? AND json_extract(data, '$.goods.key') = ?";
+
+// A good's colour on its tile, its rarity's as in the bag; none for a herb, a
+// potion, a scroll or the Spiżarnia's.
+function colorOf(kind, key, view) {
+  if (kind === 'mineral') return mineralColor(content().mineralsById[key]);
+  const rarity = kind === 'material' ? view.rarity : kind === 'part' ? content().partsById[key].rarity : null;
+  return content().raritiesById[rarity]?.color ?? null;
+}
+
+// The goods in the chest as the page shows them, a stack of each good as in
+// the bag: the pieces for this character, those for all and those that wait
+// for another member (`forId`) apart, with how many of them this character
+// may take (`canTake`) and put in itself (`own`), and who put in how many.
+// Those for this character first, then those for all; kind by kind, each in
+// the game's order.
+function stacksOf(rows, row, novice) {
+  const stacks = new Map();
+  for (const stored of rows) {
+    const { kind, key, count } = goodsOf(stored.data);
+    const view = KINDS.includes(kind) ? goodView(kind, key) : null;
+    if (!view) continue;
+    const id = `${kind}:${key}:${stored.for_member ?? ''}`;
+    const stack = stacks.get(id) ?? { kind, key, view, forId: stored.for_member, forName: stored.for_member === null ? null : stored.for_name, forYou: stored.for_member === row.id, count: 0, own: 0, canTake: 0, from: new Map() };
+    const mine = stored.put_by === row.id;
+    const who = stored.put_by_now ?? stored.put_by_name;
+    stack.count += count;
+    if (mine) stack.own += count;
+    if (mine || stack.forYou || (stored.for_member === null && !novice)) stack.canTake += count;
+    stack.from.set(who, (stack.from.get(who) ?? 0) + count);
+    stacks.set(id, stack);
+  }
+  const rank = (stack) => (stack.forYou ? 0 : stack.forId === null ? 1 : 2);
+  return [...stacks.values()]
+    .sort((a, b) => rank(a) - rank(b) || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || a.view.rank - b.view.rank || a.view.sortName.localeCompare(b.view.sortName, 'pl') || (a.forId ?? 0) - (b.forId ?? 0))
+    .map(({ view, from, ...stack }) => ({
+      ...stack,
+      name: view.name,
+      color: colorOf(stack.kind, stack.key, view),
+      ...(view.group && { group: view.group }),
+      from: [...from].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count),
+    }));
+}
 
 // The card's words, with the rules' numbers filled in (all but the
 // answers' errors).
@@ -148,24 +204,12 @@ export async function chestView(db, player, guild, now) {
       .bind(guild.id, row.id),
   ]);
   const rank = (entry) => (entry.forYou ? 0 : entry.forName === null ? 1 : 2);
-  const entries = items.results.map((stored) => {
-    const item = JSON.parse(stored.data);
+  const rows = items.results.map((stored) => ({ ...stored, data: JSON.parse(stored.data) }));
+  const goods = stacksOf(rows.filter((stored) => goodsOf(stored.data)), row, novice);
+  const entries = rows.filter((stored) => !goodsOf(stored.data)).map((stored) => {
+    const item = stored.data;
     const mine = stored.put_by === row.id;
     const forYou = stored.for_member === row.id;
-    const goods = goodsOf(item);
-    if (goods) {
-      const good = content().pantryById[goods.key];
-      return {
-        id: stored.id,
-        goods: { kind: goods.kind, key: goods.key, count: goods.count, name: goodsName(goods), group: good?.group ?? null },
-        from: stored.put_by_now ?? stored.put_by_name,
-        own: mine,
-        forName: stored.for_member === null ? null : stored.for_name,
-        forYou,
-        putAt: stored.put_at,
-        canTake: (stored.for_member === null && !novice) || forYou || mine,
-      };
-    }
     const view = itemView(item, content());
     return {
       ...view,
@@ -195,15 +239,17 @@ export async function chestView(db, player, guild, now) {
     // A Nowicjusz's words: till when it takes only the items for it, and
     // what stands for "Weź" by an item for all.
     novice: novice ? { note: filled(words().novice, { date: noviceDay(guild.probationUntil) }), take: filled(words().noviceTake, { date: noviceDay(guild.probationUntil) }) } : null,
+    // The items alone take its places.
     count: entries.length,
-    waiting: entries.filter((entry) => entry.forYou).length,
+    waiting: entries.filter((entry) => entry.forYou).length + goods.filter((stack) => stack.forYou).length,
     items: entries,
+    goods,
     members: members.results.map((one) => ({ id: one.id, name: one.name, classId: one.class_id, level: one.level, nameColor: nameColorOf(one.cosmetics) })),
     team: teamView(team),
     log: log.results.map((move) => {
       const item = JSON.parse(move.data);
-      const goods = goodsOf(item);
-      if (goods) return { id: move.id, kind: move.kind, name: move.name, forName: move.for_name, at: move.created_at, item: { name: goodsTitle(goods), color: null, base: null } };
+      const lot = goodsOf(item);
+      if (lot) return { id: move.id, kind: move.kind, name: move.name, forName: move.for_name, at: move.created_at, item: { name: goodsTitle(lot), color: null, base: null } };
       const rarity = content().raritiesById[item.rarity];
       return { id: move.id, kind: move.kind, name: move.name, forName: move.for_name, at: move.created_at, item: { name: titleOf(item), color: rarity?.color ?? null, base: item.base } };
     }),
@@ -242,6 +288,20 @@ async function guarded(db, statements, explain) {
   }
 }
 
+// The member something is left for (`forId`), or null for all.
+async function memberFor(db, guild, row, forId) {
+  if (forId === undefined || forId === null) return null;
+  if (!Number.isInteger(forId)) throw new ApiError(400, 'invalid_member', errors().noMember);
+  if (forId === row.id) throw new ApiError(400, 'self', errors().self);
+  const found = await db
+    .prepare('SELECT c.id, c.name, c.level FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = ? AND m.character_id = ?')
+    .bind(guild.id, forId)
+    .first();
+  if (!found) throw new ApiError(404, 'no_member', errors().noMember);
+  if (found.level < minLevel()) throw new ApiError(409, 'chest_level_other', filled(errors().levelOther, { name: found.name, level: minLevel() }));
+  return found;
+}
+
 // POST /api/guild/chest/put { itemId, forId }: an item of the bag into the
 // guild's chest, for all (`forId` null or left out) or for one other member
 // of the guild, while the chest has room. The batch holds only while the
@@ -261,20 +321,10 @@ export async function putInGuildChest(context) {
   if (inSetting(player, item.id)) throw new ApiError(409, 'setting_under_way', errors().setting);
   // One bound to the account stays in it (#418, #453).
   requireUnbound(item);
-  let forMember = null;
-  if (body.forId !== undefined && body.forId !== null) {
-    if (!Number.isInteger(body.forId)) throw new ApiError(400, 'invalid_member', errors().noMember);
-    if (body.forId === row.id) throw new ApiError(400, 'self', errors().self);
-    forMember = await db
-      .prepare('SELECT c.id, c.name, c.level FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = ? AND m.character_id = ?')
-      .bind(guild.id, body.forId)
-      .first();
-    if (!forMember) throw new ApiError(404, 'no_member', errors().noMember);
-    if (forMember.level < minLevel()) throw new ApiError(409, 'chest_level_other', filled(errors().levelOther, { name: forMember.name, level: minLevel() }));
-  }
+  const forMember = await memberFor(db, guild, row, body.forId);
   const { capacity } = rules();
   const full = () => new ApiError(409, 'chest_full', filled(errors().full, { capacity: capacityText() }));
-  const stored = await db.prepare('SELECT COUNT(*) AS count FROM guild_chest WHERE guild_id = ?').bind(guild.id).first();
+  const stored = await db.prepare(`SELECT COUNT(*) AS count FROM guild_chest WHERE guild_id = ? AND ${ITEMS}`).bind(guild.id).first();
   if (stored.count >= capacity) throw full();
   const forId = forMember?.id ?? null;
   await guarded(
@@ -284,7 +334,7 @@ export async function putInGuildChest(context) {
       assertion(
         db,
         `EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?)
-         AND (SELECT COUNT(*) FROM guild_chest WHERE guild_id = ?) < ?
+         AND (SELECT COUNT(*) FROM guild_chest WHERE guild_id = ? AND ${ITEMS}) < ?
          AND EXISTS (SELECT 1 FROM items WHERE id = ? AND character_id = ? AND slot IS NULL AND ${UNBOUND})
          AND (? IS NULL OR EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?))`,
         [row.id, guild.id, guild.id, capacity, item.id, row.id, forId, forId, guild.id],
@@ -307,7 +357,7 @@ export async function putInGuildChest(context) {
     async () => {
       const [inBag, count, still] = await db.batch([
         db.prepare('SELECT 1 AS here FROM items WHERE id = ? AND character_id = ? AND slot IS NULL').bind(item.id, row.id),
-        db.prepare('SELECT COUNT(*) AS count FROM guild_chest WHERE guild_id = ?').bind(guild.id),
+        db.prepare(`SELECT COUNT(*) AS count FROM guild_chest WHERE guild_id = ? AND ${ITEMS}`).bind(guild.id),
         db.prepare('SELECT 1 AS here FROM guild_members WHERE character_id = ? AND guild_id = ?').bind(forId ?? 0, guild.id),
       ]);
       if (!inBag.results[0]) return new ApiError(404, 'item_not_found', errors().noItem);
@@ -337,7 +387,6 @@ export async function getGuildChestPower(context) {
 // one it put in itself (taken back as it was; to any other it comes as
 // from a trade). The batch holds only while the character is as read and
 // in the guild, and the item still in the chest and still its to take.
-// `count`: how many pieces of a lot of goods, all of them without it.
 export async function takeFromGuildChest(context) {
   const { session, player, guild, db } = await member(context);
   const { row } = player;
@@ -356,13 +405,9 @@ export async function takeFromGuildChest(context) {
   if (stored.put_by !== row.id && row.level < minLevel()) throw new ApiError(403, 'chest_level', cardTexts().level);
   if (stored.for_member === null && stored.put_by !== row.id && noviceIn(guild, now)) throw new ApiError(403, 'novice', filled(errors().novice, { date: noviceDay(guild.probationUntil) }));
   const item = JSON.parse(stored.data);
-  const goods = goodsOf(item);
-  if (goods) {
-    const count = body.count ?? goods.count;
-    if (!Number.isInteger(count) || count < 1) throw new ApiError(400, 'invalid_count', 'Wybierz co najmniej 1 sztukę.');
-    if (count > goods.count) throw changed();
-    return takeGoods(db, session, player, guild, stored, goods, count, now);
-  }
+  // A lot of goods by its number, as a page opened before the pockets asks.
+  const lot = goodsOf(item);
+  if (lot) return takeLots(context, { session, player, guild, db }, [{ ...stored, goods: lot }], body.count ?? lot.count);
   if (bagPlaces(player) >= bagCapacityOf(player, now)) throw new ApiError(409, 'bag_full', errors().bagFull);
   await guarded(
     db,
@@ -397,15 +442,55 @@ export async function takeFromGuildChest(context) {
   return answer(db, after, guild, now, { character: characterView(after, now), text: filled(words().takeDone, { item: titleOf(item) }) });
 }
 
-// A lot of the Spiżarnia's goods out of the chest, into the character's
-// Spiżarnia (no bag place needed), by the same rules and assertion as an
-// item's take (takeFromGuildChest checked who may take it): `count` of its
-// pieces, the rest left in its place, only while the lot holds as many as it
-// was read with, so two takes at once never give a piece twice.
-async function takeGoods(db, session, player, guild, stored, goods, count, now) {
+// POST /api/guild/chest/take-goods { kind, key, count, forId }: pieces of a
+// stack of goods out of the chest: of those for all (`forId` null or left
+// out), of those for this character, or back of those it left for another
+// member.
+export async function takeGoodsFromGuildChest(context) {
+  const found = await member(context);
+  const { player, guild, db } = found;
   const { row } = player;
-  const taken = { ...goods, count };
-  const column = GOODS[goods.kind];
+  const { kind, key, count, forId = null } = await readJson(context.request);
+  if (!KINDS.includes(kind) || typeof key !== 'string' || !goodView(kind, key)) throw new ApiError(404, 'not_in_chest', errors().gone);
+  const { results } = await db
+    .prepare(`SELECT c.id, c.data, c.put_by, ${FOR_MEMBER} AS for_member, f.name AS for_name FROM guild_chest c LEFT JOIN characters f ON f.id = c.for_id WHERE c.guild_id = ? AND ${OF_GOOD} ORDER BY c.id`)
+    .bind(guild.id, kind, key)
+    .all();
+  const lots = results.filter((stored) => stored.for_member === forId);
+  if (lots.length === 0) throw new ApiError(404, 'not_in_chest', errors().gone);
+  const free = lots.filter((stored) => stored.put_by === row.id || (row.level >= minLevel() && (forId === row.id || (forId === null && !noviceIn(guild, context.now)))));
+  if (free.length === 0) {
+    if (row.level < minLevel()) throw new ApiError(403, 'chest_level', cardTexts().level);
+    if (forId === null) throw new ApiError(403, 'novice', filled(errors().novice, { date: noviceDay(guild.probationUntil) }));
+    throw new ApiError(403, 'not_yours', filled(errors().notYours, { name: lots[0].for_name }));
+  }
+  return takeLots(context, found, free.map((stored) => ({ ...stored, goods: goodsOf(JSON.parse(stored.data)) })), count);
+}
+
+// `count` pieces of the lots of one good (`lots`, all of them this
+// character's to take) out of the chest to it: those it put in first, which
+// come back as they were, then the others', the oldest first, which its
+// Encyklopedia leaves out (chestTakes and foreign, as in the Skrzynia Konta).
+// The batch holds only while the character is as read and in the guild, and
+// every lot holds as many pieces as it was read with and is still its to take,
+// so two takes at once never give a piece twice.
+async function takeLots(context, { session, player, guild, db }, lots, count) {
+  const { row } = player;
+  const now = context.now;
+  if (!Number.isSafeInteger(count) || count < 1) throw new ApiError(400, 'invalid_count', 'Wybierz co najmniej 1 sztukę.');
+  const { kind, key } = lots[0].goods;
+  const plan = chestTakes(
+    lots.map(({ id, put_by: characterId, goods }) => ({ id, characterId, count: goods.count, traded: goods.traded ?? 0 })),
+    row.id,
+    count,
+  );
+  if (!plan) throw changed();
+  const taken = { kind, key, count };
+  const scroll = kind === 'scroll' ? SCROLL_COLUMNS[key] : null;
+  const column = scroll ?? GOODS_COLUMNS[kind];
+  const gain = scroll ? { sql: `${scroll} + ?`, binds: [count] } : added(column, { [key]: count });
+  const others = foreign(plan.foreign > 0 && !scroll ? { [kind]: { [key]: plan.foreign } } : {});
+  const gone = plan.takes.filter((take) => take.gone).map((take) => take.row.id);
   await guarded(
     db,
     [
@@ -413,23 +498,28 @@ async function takeGoods(db, session, player, guild, stored, goods, count, now) 
       assertion(
         db,
         `EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?)
-         AND EXISTS (SELECT 1 FROM guild_chest c WHERE c.id = ? AND c.guild_id = ? AND json_extract(c.data, '$.goods.count') = ? AND (c.put_by = ? OR ${FOR_MEMBER} = ?
-           OR (${FOR_MEMBER} IS NULL AND NOT EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND role = 'member' AND probation_until > ?))))`,
-        [row.id, guild.id, stored.id, guild.id, goods.count, row.id, row.id, row.id, now],
+         AND NOT EXISTS (SELECT 1 FROM json_each(?) AS n WHERE NOT EXISTS (
+           SELECT 1 FROM guild_chest c WHERE c.id = json_extract(n.value, '$[0]') AND c.guild_id = ? AND json_extract(c.data, '$.goods.count') = json_extract(n.value, '$[1]')
+             AND (c.put_by = ? OR ${FOR_MEMBER} = ?
+               OR (${FOR_MEMBER} IS NULL AND NOT EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND role = 'member' AND probation_until > ?)))))`,
+        [row.id, guild.id, JSON.stringify(plan.takes.map((take) => [take.row.id, take.row.count])), guild.id, row.id, row.id, row.id, now],
       ),
       db
         .prepare("INSERT INTO guild_chest_log (guild_id, kind, name, for_name, data, created_at) VALUES (?, 'take', ?, NULL, ?, ?)")
         .bind(guild.id, row.name, JSON.stringify({ goods: taken }), now),
-      db
-        .prepare(`UPDATE characters SET ${column} = json_set(COALESCE(${column}, '{}'), ?, COALESCE(json_extract(${column}, ?), 0) + ?), version = version + 1 WHERE id = ?`)
-        .bind(jsonPath(goods.key), jsonPath(goods.key), count, row.id),
-      count === goods.count
-        ? db.prepare('DELETE FROM guild_chest WHERE id = ? AND guild_id = ?').bind(stored.id, guild.id)
-        : db.prepare("UPDATE guild_chest SET data = json_set(data, '$.goods.count', ?) WHERE id = ? AND guild_id = ?").bind(goods.count - count, stored.id, guild.id),
+      db.prepare(`UPDATE characters SET ${column} = ${gain.sql}, foreign_stacks = ${others.sql}, version = version + 1 WHERE id = ?`).bind(...gain.binds, ...others.binds, row.id),
+      ...(gone.length > 0 ? [db.prepare('DELETE FROM guild_chest WHERE guild_id = ? AND id IN (SELECT value FROM json_each(?))').bind(guild.id, JSON.stringify(gone))] : []),
+      ...plan.takes
+        .filter((take) => !take.gone)
+        .map((take) =>
+          db
+            .prepare("UPDATE guild_chest SET data = json_set(data, '$.goods.count', CAST(? AS INTEGER), '$.goods.traded', CAST(? AS INTEGER)) WHERE id = ? AND guild_id = ?")
+            .bind(take.row.count - take.count, take.row.traded - take.traded, take.row.id, guild.id),
+        ),
       logKept(db, guild.id),
     ],
     async () => {
-      const still = await db.prepare('SELECT 1 AS here FROM guild_chest WHERE id = ? AND guild_id = ?').bind(stored.id, guild.id).first();
+      const still = await db.prepare(`SELECT 1 AS here FROM guild_chest WHERE guild_id = ? AND ${OF_GOOD} LIMIT 1`).bind(guild.id, kind, key).first();
       return still ? changed() : new ApiError(404, 'not_in_chest', errors().gone);
     },
   );
@@ -437,41 +527,31 @@ async function takeGoods(db, session, player, guild, stored, goods, count, now) 
   return answer(db, after, guild, now, { character: characterView(after, now), text: filled(words().takeDone, { item: goodsTitle(taken) }) });
 }
 
-// POST /api/guild/chest/put-goods { kind: 'pantry', key, count, forId }: a
-// lot of a fish, a crop or a dish from the Spiżarnia into the guild's chest,
-// for all or for one other member, by the rules of an item's put
-// (putInGuildChest): the Wymiana's level, the chest's room, the member in
-// the guild; the character still holding the pieces.
+// POST /api/guild/chest/put-goods { kind, key, count, forId }: pieces of a
+// good from the bag's pocket into the guild's chest, for all or for one other
+// member, by the rules of an item's put (putInGuildChest) but its places: the
+// Wymiana's level, the member in the guild, the character still holding the
+// pieces. They join its own lot of that good for the same member, or make
+// one; its own pieces go in first, so what it had got from others comes back
+// so (tradedLeaving).
 export async function putGoodsInGuildChest(context) {
   const { session, player, guild, db } = await member(context);
   const { row } = player;
   const now = context.now;
   const body = await readJson(context.request);
   if (row.level < minLevel()) throw new ApiError(403, 'chest_level', cardTexts().level);
-  const column = GOODS[body.kind];
-  const good = column && typeof body.key === 'string' ? content().pantryById[body.key] : null;
-  if (!good) throw new ApiError(404, 'item_not_found', errors().noItem);
-  const have = JSON.parse(row[column] ?? '{}')[good.id] ?? 0;
-  if (!Number.isInteger(body.count) || body.count < 1 || body.count > have) throw new ApiError(409, 'not_enough', 'Nie masz tylu.');
-  let forMember = null;
-  if (body.forId !== undefined && body.forId !== null) {
-    if (!Number.isInteger(body.forId)) throw new ApiError(400, 'invalid_member', errors().noMember);
-    if (body.forId === row.id) throw new ApiError(400, 'self', errors().self);
-    forMember = await db
-      .prepare('SELECT c.id, c.name, c.level FROM guild_members m JOIN characters c ON c.id = m.character_id WHERE m.guild_id = ? AND m.character_id = ?')
-      .bind(guild.id, body.forId)
-      .first();
-    if (!forMember) throw new ApiError(404, 'no_member', errors().noMember);
-    if (forMember.level < minLevel()) throw new ApiError(409, 'chest_level_other', filled(errors().levelOther, { name: forMember.name, level: minLevel() }));
-  }
-  const { capacity } = rules();
-  const full = () => new ApiError(409, 'chest_full', filled(errors().full, { capacity: capacityText() }));
-  const stored = await db.prepare('SELECT COUNT(*) AS count FROM guild_chest WHERE guild_id = ?').bind(guild.id).first();
-  if (stored.count >= capacity) throw full();
+  const { kind, key, count } = body;
+  if (!KINDS.includes(kind) || typeof key !== 'string' || !goodView(kind, key)) throw new ApiError(404, 'item_not_found', errors().noItem);
+  const column = GOODS_COLUMNS[kind];
+  const held = heldOf(row, column, key);
+  if (!Number.isSafeInteger(count) || count < 1 || count > held) throw new ApiError(409, 'not_enough', 'Nie masz tylu.');
+  const forMember = await memberFor(db, guild, row, body.forId);
   const forId = forMember?.id ?? null;
-  const goods = { kind: body.kind, key: good.id, count: body.count };
-  const data = JSON.stringify({ goods });
-  const path = jsonPath(good.id);
+  const traded = FOREIGN_KINDS.includes(kind) ? tradedLeaving(JSON.parse(row.foreign_stacks ?? '{}')[`${kind}:${key}`] ?? 0, held, count) : 0;
+  const scroll = kind === 'scroll' ? SCROLL_COLUMNS[key] : null;
+  const off = scroll ? null : takenOff(column, { [key]: count });
+  const lot = `guild_id = ? AND put_by = ? AND for_id IS ? AND ${OF_GOOD}`;
+  const lotBinds = [guild.id, row.id, forId, kind, key];
   await guarded(
     db,
     [
@@ -479,34 +559,34 @@ export async function putGoodsInGuildChest(context) {
       assertion(
         db,
         `EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?)
-         AND (SELECT COUNT(*) FROM guild_chest WHERE guild_id = ?) < ?
-         AND COALESCE((SELECT json_extract(${column}, ?) FROM characters WHERE id = ?), 0) >= ?
-         AND (? IS NULL OR EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?))`,
-        [row.id, guild.id, guild.id, capacity, path, row.id, goods.count, forId, forId, guild.id],
+         AND (? IS NULL OR EXISTS (SELECT 1 FROM guild_members WHERE character_id = ? AND guild_id = ?))
+         AND ${scroll ? `(SELECT ${scroll} FROM characters WHERE id = ?) >= ?` : `COALESCE((SELECT json_extract(${column}, ?) FROM characters WHERE id = ?), 0) >= ?`}`,
+        [row.id, guild.id, forId, forId, guild.id, ...(scroll ? [] : [`$."${key}"`]), row.id, count],
       ),
       db
-        .prepare('INSERT INTO guild_chest (guild_id, data, created_at, put_by, put_by_name, for_id, put_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-        .bind(guild.id, data, now, row.id, row.name, forId, now),
-      db.prepare("INSERT INTO guild_chest_log (guild_id, kind, name, for_name, data, created_at) VALUES (?, 'put', ?, ?, ?, ?)").bind(guild.id, row.name, forMember?.name ?? null, data, now),
+        .prepare(`INSERT INTO guild_chest (guild_id, data, created_at, put_by, put_by_name, for_id, put_at) SELECT ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM guild_chest WHERE ${lot})`)
+        .bind(guild.id, JSON.stringify({ goods: { kind, key, count: 0, traded: 0 } }), now, row.id, row.name, forId, now, ...lotBinds),
       db
         .prepare(
-          `UPDATE characters SET ${column} = CASE WHEN json_extract(${column}, ?) > ? THEN json_set(${column}, ?, json_extract(${column}, ?) - ?) ELSE json_remove(${column}, ?) END, version = version + 1 WHERE id = ?`,
+          `UPDATE guild_chest SET put_at = ?, data = json_set(data, '$.goods.count', CAST(json_extract(data, '$.goods.count') + ? AS INTEGER), '$.goods.traded', CAST(COALESCE(json_extract(data, '$.goods.traded'), 0) + ? AS INTEGER))
+           WHERE id = (SELECT MIN(id) FROM guild_chest WHERE ${lot})`,
         )
-        .bind(path, goods.count, path, path, goods.count, path, row.id),
+        .bind(now, count, traded, ...lotBinds),
+      db
+        .prepare("INSERT INTO guild_chest_log (guild_id, kind, name, for_name, data, created_at) VALUES (?, 'put', ?, ?, ?, ?)")
+        .bind(guild.id, row.name, forMember?.name ?? null, JSON.stringify({ goods: { kind, key, count } }), now),
+      scroll
+        ? db.prepare(`UPDATE characters SET ${scroll} = ${scroll} - ?, version = version + 1 WHERE id = ?`).bind(count, row.id)
+        : db.prepare(`UPDATE characters SET ${column} = ${off.sql}, version = version + 1 WHERE id = ?`).bind(...off.binds, row.id),
       logKept(db, guild.id),
     ],
     async () => {
-      const [count, still] = await db.batch([
-        db.prepare('SELECT COUNT(*) AS count FROM guild_chest WHERE guild_id = ?').bind(guild.id),
-        db.prepare('SELECT 1 AS here FROM guild_members WHERE character_id = ? AND guild_id = ?').bind(forId ?? 0, guild.id),
-      ]);
-      if (count.results[0].count >= capacity) return full();
-      if (forId !== null && !still.results[0]) return new ApiError(404, 'no_member', errors().noMember);
-      return changed();
+      const still = forId === null || (await db.prepare('SELECT 1 AS here FROM guild_members WHERE character_id = ? AND guild_id = ?').bind(forId, guild.id).first());
+      return still ? changed() : new ApiError(404, 'no_member', errors().noMember);
     },
   );
   const after = await loadPlayer(db, session.userId);
-  return answer(db, after, guild, now, { character: characterView(after, now), text: filled(words().putDone, { item: goodsTitle(goods) }) });
+  return answer(db, after, guild, now, { character: characterView(after, now), text: filled(words().putDone, { item: goodsTitle({ kind, key, count }) }) });
 }
 
 // The statements that put a war chest's items (guild-wars.js, 799 A) in the

@@ -54,7 +54,7 @@ import { setGuildCrest } from './guild-crest.js';
 import { getGuildTodo } from './guild-todo.js';
 import { announceRallies, cancelGuildRally, setGuildRally } from './guild-rally.js';
 import { getGuildExchange, postGuildOffer, takeGuildOffer, withdrawGuildOffer } from './guild-exchange.js';
-import { getGuildChest, getGuildChestPower, putGoodsInGuildChest, putInGuildChest, takeFromGuildChest } from './guild-chest.js';
+import { getGuildChest, getGuildChestPower, putGoodsInGuildChest, putInGuildChest, takeFromGuildChest, takeGoodsFromGuildChest } from './guild-chest.js';
 import { getGuildWar, getGuildWarBattle, getGuildWarMatchBattles, settleWars, testGuildWar } from './guild-wars.js';
 import { donateToGuildSeat, getGuildSeat, preferGuildSeat } from './guild-seat.js';
 import { getGuildShrine, voteAtShrine } from './guild-shrine.js';
@@ -764,6 +764,7 @@ const routes = [
   ['POST', '/api/guild/chest/put', putInGuildChest],
   ['POST', '/api/guild/chest/put-goods', putGoodsInGuildChest],
   ['POST', '/api/guild/chest/take', takeFromGuildChest],
+  ['POST', '/api/guild/chest/take-goods', takeGoodsFromGuildChest],
   // The Bohaterowie tygodnia (guild-heroes.js, 1198 A), the Krainy pod
   // sztandarem (guild-lands.js, 1200 A) and the Kram Gildii with its Znaki
   // (guild-stall.js, 1202 A).

@@ -56,6 +56,10 @@ describe('a guild of one member away for a week dissolves by itself', () => {
     const chest = 'INSERT INTO guild_chest (guild_id, data, created_at, put_by, put_by_name, for_id, put_at, source) VALUES (?, ?, 1, ?, ?, NULL, 2, ?)';
     await run(chest, lone, item.data, ala, 'Ala', 'put');
     await run(chest, lone, item.data, null, '', 'war');
+    // And goods (25.12.2026): fish of hers, 2 of them got from others, and
+    // herbs another member had left.
+    await run(chest, lone, JSON.stringify({ goods: { kind: 'pantry', key: 'roach', count: 6, traded: 2 } }), ala, 'Ala', null);
+    await run(chest, lone, JSON.stringify({ goods: { kind: 'herb', key: 'nettle', count: 5 } }), null, 'Dawna', null);
     // The top of an hour to come; Ala, Ola and Iza away for 8 days by then,
     // Ewa for 6.
     const at = Math.ceil(Date.now() / HOUR) * HOUR + HOUR;
@@ -80,6 +84,11 @@ describe('a guild of one member away for a week dissolves by itself', () => {
     assert.equal(kept[0].data, item.data);
     assert.equal(JSON.parse(kept[1].data).traded, 1);
     assert.equal(JSON.parse(item.data).traded, undefined);
+    // The goods lie there as goods, not as items with nothing to show.
+    assert.deepEqual(await all('SELECT kind, good, count, traded FROM chest_goods WHERE character_id = ? ORDER BY kind', ala), [
+      { kind: 'herb', good: 'nettle', count: 5, traded: 5 },
+      { kind: 'pantry', good: 'roach', count: 6, traded: 2 },
+    ]);
     // Ala sees no guild any more.
     assert.ok(!(await as('ala', 'GET', '/api/guild')).data.guild);
     // A later run leaves the guild of two as it is.

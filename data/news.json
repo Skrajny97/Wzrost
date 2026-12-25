@@ -3603,6 +3603,11 @@
       "id": "0.8.82",
       "title": "Wersja 0.8.82",
       "body": "- Podarunki, które Bractwa rozdawały na Terenie Bractw, należą się każdemu, kto miał u nich stopień. Jeśli nie zdążyłeś ich odebrać, czekają na Ciebie w Osadzie.\n- Ich wartość zależy od Twoich stopni i poziomu z 25 grudnia, a odbierasz je raz.\n- Przyjaciel któregokolwiek z Bractw dostaje też tytuł „Stara Gwardia”."
+    },
+    {
+      "id": "0.8.83",
+      "title": "Wersja 0.8.83",
+      "body": "- Skrzynia Gildii ma teraz te same kieszenie co Plecak: przedmioty, materiały, części i zwoje, zioła, mikstury, minerały i Spiżarnię.\n- 50 miejsc liczy się tylko dla przedmiotów. Cała reszta nie zajmuje miejsca.\n- Wszystko zostawisz dla całej gildii albo dla jednej osoby, tak jak dotąd przedmioty.\n- Portale: przycisk „Wyczyść wszystkie” pokazuje, ile czyszczeń zostało Ci z dzisiejszych, np. „30 z 60”."
     }
   ]
 }

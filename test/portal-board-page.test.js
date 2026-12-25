@@ -155,7 +155,7 @@ describe('the Portale as a map', () => {
     // "Wyczyść wszystkie" over the map: every sweep left today.
     const bar = byClass(container, 'portal-board-bar')[0];
     assert.equal(bar.hidden, false);
-    assert.deepEqual(texts(bar, 'BUTTON'), ['Wyczyść wszystkie (14)']);
+    assert.deepEqual(texts(bar, 'BUTTON'), ['Wyczyść wszystkie (14 z 25)']);
     // No word of a portal's name on the map, only in its places' labels.
     assert.ok(!byClass(container, 'portal-board-map')[0].textContent.includes('Portal'));
     assert.deepEqual(sent, [{ method: 'GET', path: '/api/portals', body: null }]);
@@ -171,7 +171,7 @@ describe('the Portale as a map', () => {
       ['false', 'true', 'false', 'false', 'false', 'false'],
     );
     assert.equal(byClass(container, 'portal-board-bar')[0].hidden, true);
-    assert.deepEqual(texts(byClass(container, 'portal-board-sweep')[0], 'BUTTON'), ['Wyczyść wszystkie (14)']);
+    assert.deepEqual(texts(byClass(container, 'portal-board-sweep')[0], 'BUTTON'), ['Wyczyść wszystkie (14 z 25)']);
     place(container, 'stone').click();
     await settled();
     assert.deepEqual(texts(panel, 'H2'), ['Portal Kamienia']);
@@ -215,7 +215,7 @@ describe('the Portale as a map', () => {
     assert.deepEqual(sent.at(-1), { method: 'POST', path: '/api/portals/sweep', body: { portal: 'wood' } });
     assert.equal(dialog.open, true);
     assert.ok(sheet().textContent.includes('Na dziś zostało: 2 z 5.'));
-    assert.deepEqual(texts(byClass(container, 'portal-board-bar')[0], 'BUTTON'), ['Wyczyść wszystkie (13)']);
+    assert.deepEqual(texts(byClass(container, 'portal-board-bar')[0], 'BUTTON'), ['Wyczyść wszystkie (13 z 25)']);
     assert.equal(page.toastBox.textContent, 'Stopień 142 wyczyszczony. Łup: drewno +675.');
 
     // All that are left there at one tap (the author, 25.12.2026: ten a day),

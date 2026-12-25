@@ -32679,6 +32679,32 @@ p.gmap-sheet-line {
 
 /* "Wszystko" / "Dla Twojej klasy" and "Sortuj:" over the chest's items
    (#421). */
+/* The chest's pockets, the Plecak's (.bag-pockets), over the whole card, with
+   a dot where something waits for the character. */
+.guild-stash-pockets {
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.guild-stash-pockets .bag-pocket {
+  position: relative;
+}
+
+.guild-stash-pocket-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px rgba(10, 8, 6, 0.9);
+}
+
+.guild-stash-goods {
+  display: grid;
+  gap: 10px;
+}
+
 .guild-stash-tools {
   display: grid;
   gap: 8px;

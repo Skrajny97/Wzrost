@@ -109,7 +109,7 @@ export function potionIngredient(id) {
 
 // A mineral's colour: its own (Kamień Peruna and Kamień Wyraju, as rare in
 // name as the Diament), a gem's rarity's, an ore's that of the first rarity whose jewellery it sets.
-const mineralColor = (mineral) => mineral.color ?? content().raritiesById[mineral.rarity ?? mineral.for[0]].color;
+export const mineralColor = (mineral) => mineral.color ?? content().raritiesById[mineral.rarity ?? mineral.for[0]].color;
 
 // The minerals in the bag, one entry for each, with the scrapper's price of
 // one at the camp's Skup złomu (sellBonus), as the herbs; a gem with the

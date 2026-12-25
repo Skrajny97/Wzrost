@@ -12,6 +12,13 @@
 // character and its companions wear (as on the Targowisko). Under them "Włóż z plecaka", the
 // bag's items with "Włóż", which asks in a sheet for whom: "Dla wszystkich"
 // or one of the guild's members; and "Ostatnie ruchy", the chest's log.
+// Since 25.12.2026 the chest has the Plecak's pockets (the author: „Dodaj
+// podziały w Skrzyni Gildii, tak by limit 50 miejsc obejmował tylko
+// przedmioty, a cała reszta kategorii była możliwa do działania tak jak w
+// Plecaku.”): the row of them on top, each with its picture and how much of it
+// lies in the chest, then what is in the chosen one: the items as above, or
+// the goods as the bag's tiles, a stack of each, and the character's own of
+// that pocket to put in. A tap on a tile asks how many.
 // Below the Wymiana's level (the server's `locked`) a line says from which
 // level, and "Włóż" and "Weź" only say it again (as the Wymiana w Gildii);
 // "Zabierz" of its own items still works.
@@ -21,10 +28,12 @@
 // { unmount() }, which takes it away.
 
 import { amountPick } from './amount-pick.js';
-import { materialSprite, pantrySprite } from './art.js';
+import { herbSprite, materialSprite, mineralSprite, pantrySprite, potionSprite } from './art.js';
 import { checkGuildTodo } from './chat-news.js';
+import { materialIcon, materialTitle } from './craft-table.js';
 import { fill, h, icon } from './dom.js';
-import { dateTimeFormat, formatNumber } from './format.js';
+import { dateTimeFormat, formatCompact, formatNumber } from './format.js';
+import { rewardGoodArt } from './goods.js';
 import { t } from './i18n.js';
 import { CLASS_ICONS } from './icons.js';
 import { powerBox, simpleMode } from './power.js';
@@ -66,6 +75,39 @@ function keepTools(tools) {
   }
 }
 
+// The chest's pockets, the Plecak's (screens/character.js), the scrolls with
+// the parts, as both come from the Warsztat; the chosen one stays while the
+// page is open.
+const POCKETS = [
+  { id: 'items', name: 'Przedmioty', art: () => h('img', { src: '/art/icons/space-backpack.png', alt: '', width: 32, height: 32, class: 'sprite sprite--item', draggable: 'false' }) },
+  { id: 'materials', name: 'Materiały', kinds: ['material'], art: () => materialSprite('material:unique') },
+  { id: 'parts', name: 'Części i zwoje', kinds: ['part', 'scroll'], art: () => materialIcon('scraps') },
+  { id: 'herbs', name: 'Zioła', kinds: ['herb'], art: () => herbSprite('nettle') },
+  { id: 'potions', name: 'Mikstury', kinds: ['potion'], art: () => potionSprite('healing') },
+  { id: 'minerals', name: 'Minerały', kinds: ['mineral'], art: () => mineralSprite('quartz') },
+  { id: 'pantry', name: 'Spiżarnia', kinds: ['pantry'], art: () => pantrySprite('roach') },
+];
+let pocket = 'items';
+
+// The character's own goods of a kind, as the chest names them.
+function ownGoods(kind) {
+  const { crafting, scrollGoods, herbs, potions, minerals, pantry } = state.character;
+  const kept = {
+    material: () => (crafting?.materials ?? []).map((one) => ({ key: one.key, name: materialTitle(one), count: one.count, color: one.color })),
+    part: () => crafting?.parts ?? [],
+    scroll: () => scrollGoods ?? [],
+    herb: () => herbs ?? [],
+    potion: () => potions ?? [],
+    mineral: () => minerals ?? [],
+    pantry: () => pantry ?? [],
+  };
+  return kept[kind]()
+    .filter((one) => one.count > 0)
+    .map(({ id, key = id, name, count, color, group }) => ({ kind, key, name, count, color, group }));
+}
+
+const goodArt = ({ kind, key }, size = 24) => (kind === 'material' ? materialIcon(key, size) : rewardGoodArt({ kind, id: key }, size));
+
 export function mountGuildChest(container) {
   let view = null;
   let gone = false;
@@ -98,7 +140,6 @@ export function mountGuildChest(container) {
   function note(item) {
     const { texts } = view;
     const forWhom = item.forYou ? texts.forYou : item.forName ? filled(texts.forOne, { name: item.forName }) : texts.forAll;
-    if (item.goods) return [filled(texts.from, { name: item.from }), forWhom, when(item.putAt)].join(' · ');
     const wear = !item.usable
       ? t('nie dla tej klasy')
       : item.wornFrom && item.wornFrom > state.character.classLevel
@@ -123,8 +164,6 @@ export function mountGuildChest(container) {
       text: item.own ? texts.takeBack : texts.take,
       onClick: (event) => {
         if (view.locked && !item.own) return toast(texts.level);
-        // Of a lot of several pieces, how many first.
-        if (item.goods?.count > 1) return openTakeSheet(item);
         return withButton(event.currentTarget, async () => {
           await act('/api/guild/chest/take', { id: item.id });
           if (closing) closeSheet();
@@ -133,29 +172,36 @@ export function mountGuildChest(container) {
     });
   }
 
-  // How many pieces of a lot of the Spiżarnia's goods to take, the rest
-  // left where it lies (a player's words, 24.12.2026: „Przy zabieraniu
-  // rzeczy powinna być możliwość zaznaczenia ilości jaką się chce zabrać”).
-  function openTakeSheet(item) {
-    const { goods, own } = item;
+  // A stack of goods: who put in how many, for whom, and how many of them to
+  // take, the rest left where it lies (a player's words, 24.12.2026: „Przy
+  // zabieraniu rzeczy powinna być możliwość zaznaczenia ilości jaką się chce
+  // zabrać”); or why it is not this character's to take.
+  function openStack(stack) {
+    const { texts, novice, locked } = view;
+    const back = stack.forId !== null && !stack.forYou;
+    const from = stack.from.length === 1 ? stack.from[0].name : stack.from.map(({ name, count }) => `${name} (${formatNumber(count)})`).join(', ');
+    const forWhom = stack.forYou ? texts.forYou : stack.forId === null ? texts.forAll : filled(texts.forOne, { name: stack.forName });
+    const free = locked ? stack.own : stack.canTake;
     const go = h('button', { type: 'button', class: 'button button--system' });
-    const amount = amountPick(goods.count, {
-      label: t('Ile sztuk wziąć'),
-      onChange: (count) => {
-        go.textContent = own ? t('Zabierz {count} szt.', { count: formatNumber(count) }) : t('Weź {count} szt.', { count: formatNumber(count) });
-      },
-    });
+    const amount =
+      free > 0 &&
+      amountPick(free, {
+        label: t('Ile sztuk wziąć'),
+        onChange: (count) => {
+          go.textContent = back ? t('Zabierz {count} szt.', { count: formatNumber(count) }) : t('Weź {count} szt.', { count: formatNumber(count) });
+        },
+      });
     go.addEventListener('click', (event) =>
       withButton(event.currentTarget, async () => {
-        await act('/api/guild/chest/take', { id: item.id, count: amount.count() });
+        await act('/api/guild/chest/take-goods', { kind: stack.kind, key: stack.key, count: amount.count(), forId: stack.forId });
         closeSheet();
       }),
     );
     openSheet(
-      h('h2', { class: 'sheet-title chest-sheet-title' }, h('span', { class: 'potion-pick-art' }, pantrySprite(goods.key) ?? icon('fish', { size: 24 })), h('span', { text: goods.name })),
-      h('p', { class: 'sheet-text guild-stash-sheet-note', text: note(item) }),
-      amount.parts,
-      h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: t('Anuluj'), onClick: closeSheet }), go),
+      h('h2', { class: 'sheet-title chest-sheet-title' }, h('span', { class: 'potion-pick-art' }, goodArt(stack)), h('span', { text: stack.name })),
+      h('p', { class: 'sheet-text guild-stash-sheet-note', text: [t('W skrzyni: {count} szt.', { count: formatNumber(stack.count) }), forWhom, filled(texts.from, { name: from })].join(' · ') }),
+      amount ? amount.parts : h('p', { class: 'sheet-text', text: locked ? texts.level : back ? filled(texts.waitsFor, { name: stack.forName }) : novice.take }),
+      h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--world', text: amount ? t('Anuluj') : t('Zamknij'), onClick: closeSheet }), amount && go),
     );
   }
 
@@ -209,7 +255,7 @@ export function mountGuildChest(container) {
   function headPart() {
     const { texts, capacity, count, waiting, items } = view;
     const character = state.character;
-    const bagFull = character.bagUsed >= character.bagCapacity && items.some((item) => item.canTake && !item.goods);
+    const bagFull = pocket === 'items' && character.bagUsed >= character.bagCapacity && items.some((item) => item.canTake);
     return h(
       'div',
       { class: 'guild-stash-head' },
@@ -226,20 +272,121 @@ export function mountGuildChest(container) {
     );
   }
 
+  // The row of pockets, as the Plecak's: each with its picture and how much
+  // of it lies in the chest, the items out of its places, a dot where
+  // something waits for this character; the chosen one named under them.
+  function pocketsPart() {
+    const { items, goods, count, capacity } = view;
+    return [
+      h(
+        'div',
+        { class: 'bag-pockets guild-stash-pockets', role: 'group', 'aria-label': t('Kieszenie Skrzyni Gildii') },
+        POCKETS.map(({ id, name, kinds, art }) => {
+          const inside = kinds ? goods.filter((stack) => kinds.includes(stack.kind)) : items;
+          const amount = kinds ? inside.reduce((sum, stack) => sum + stack.count, 0) : count;
+          return h(
+            'button',
+            {
+              type: 'button',
+              class: 'bag-pocket',
+              'aria-pressed': String(pocket === id),
+              'aria-label': `${t(name)}: ${formatNumber(amount)}`,
+              onClick: () => {
+                pocket = id;
+                render();
+              },
+            },
+            h('span', { class: 'bag-pocket-art', 'aria-hidden': 'true' }, art()),
+            h('span', { class: 'bag-pocket-count', text: kinds ? formatCompact(amount) : `${formatNumber(amount)}/${formatNumber(capacity)}` }),
+            inside.some((one) => one.forYou) && h('span', { class: 'guild-stash-pocket-dot', role: 'img', 'aria-label': t('czeka na Ciebie') }),
+          );
+        }),
+      ),
+      h('p', { class: 'bag-pocket-caption', text: t(POCKETS.find(({ id }) => id === pocket).name) }),
+    ];
+  }
+
+  // A good's tile, as in the bag: its picture, its rarity's frame and how
+  // many.
+  const tileOf = (good, onClick) =>
+    h(
+      'li',
+      {},
+      h(
+        'button',
+        {
+          type: 'button',
+          class: `slot slot--bag${good.kind === 'pantry' ? ' slot--pantry' : ''}`,
+          vars: good.color ? { '--rarity': good.color } : undefined,
+          title: good.name,
+          'aria-label': t('{name}, {count} szt.', { name: good.name, count: formatNumber(good.count) }),
+          onClick,
+        },
+        goodArt(good),
+        h('span', { class: 'slot-level', text: formatNumber(good.count) }),
+      ),
+    );
+
+  // Tiles under a title each, where there is more than one group of them:
+  // the Spiżarnia's dishes apart from its ingredients, as in the bag.
+  const tileGroups = (groups, onClick) => {
+    const some = groups.filter(([, goods]) => goods.length > 0);
+    return some.map(([title, goods]) => [some.length > 1 && h('h3', { class: 'bag-group-title', text: title }), h('ul', { class: 'bag-grid' }, goods.map((good) => tileOf(good, () => onClick(good))))]);
+  };
+  const dishesApart = (goods) => [
+    [t('Potrawy'), goods.filter((good) => good.group === 'dish')],
+    [t('Składniki'), goods.filter((good) => good.group !== 'dish')],
+  ];
+
+  // What of a pocket's goods lies in the chest: for this character first,
+  // then for all, then what waits for each other member.
+  function goodsPart(kinds) {
+    const { texts, goods } = view;
+    const stacks = goods.filter((stack) => kinds.includes(stack.kind));
+    if (stacks.length === 0) return h('p', { class: 'muted', text: t('Ta kieszeń skrzyni jest pusta.') });
+    const forAll = stacks.filter((stack) => stack.forId === null);
+    const others = [...new Map(stacks.filter((stack) => stack.forId !== null && !stack.forYou).map((stack) => [stack.forId, stack.forName]))];
+    const yours = stacks.filter((stack) => stack.forYou);
+    const waiting = [
+      [texts.forYou, yours],
+      ...(kinds.includes('pantry') && yours.length + others.length === 0 ? dishesApart(forAll) : [[texts.forAll, forAll]]),
+      ...others.map(([id, name]) => [filled(texts.forOne, { name }), stacks.filter((stack) => stack.forId === id)]),
+    ];
+    const shown = tileGroups(waiting, openStack);
+    // One group alone needs its title too when it is not for all.
+    return h('div', { class: 'guild-stash-goods' }, shown.length === 1 && forAll.length === 0 && h('h3', { class: 'bag-group-title', text: waiting.find(([, list]) => list.length > 0)[0] }), shown);
+  }
+
+  // The character's own goods of the pocket, to put in.
+  function ownPart({ id, kinds }) {
+    const { texts, locked } = view;
+    const own = kinds.flatMap(ownGoods);
+    const inside = view.goods.some((stack) => kinds.includes(stack.kind));
+    return h(
+      'div',
+      { class: 'guild-part guild-stash-bag' },
+      foldPart(
+        { key: `guild-chest-${id}`, title: texts.bag, line: t('{count} rodz.', { count: formatNumber(own.length) }), open: !inside },
+        own.length === 0
+          ? h('p', { class: 'muted', text: t('Ta kieszeń plecaka jest pusta.') })
+          : h('div', { class: 'guild-stash-goods' }, tileGroups(id === 'pantry' ? dishesApart(own) : [[null, own]], (good) => (locked ? toast(texts.level) : openPutSheet(null, good)))),
+      ),
+    );
+  }
+
   // The chest's items in the order chosen, only those for the class with
-  // "Dla Twojej klasy"; a lot of the Spiżarnia's goods is no gear, so it
-  // goes to the end of an order and out with the filter.
+  // "Dla Twojej klasy".
   function shownItems() {
-    const listed = tools.classOnly ? view.items.filter((item) => !item.goods && item.usable) : view.items;
+    const listed = tools.classOnly ? view.items.filter((item) => item.usable) : view.items;
     if (tools.sort === 'order') return listed;
     const order = itemOrder(tools.sort);
-    return [...listed].sort((a, b) => Number(b.forYou) - Number(a.forYou) || Number(Boolean(a.goods)) - Number(Boolean(b.goods)) || (a.goods || b.goods ? 0 : order(a, b)));
+    return [...listed].sort((a, b) => Number(b.forYou) - Number(a.forYou) || order(a, b));
   }
 
   // "Wszystko" and "Dla Twojej klasy" with their counts, as the Targowisko's
   // chips, and "Sortuj:" under them.
   function toolsPart() {
-    const usable = view.items.filter((item) => !item.goods && item.usable).length;
+    const usable = view.items.filter((item) => item.usable).length;
     const set = (next) => {
       Object.assign(tools, next);
       keepTools(tools);
@@ -287,9 +434,7 @@ export function mountGuildChest(container) {
               h(
                 'li',
                 { class: `chest-row guild-stash-row${item.forYou ? ' guild-stash-row--yours' : ''}` },
-                item.goods
-                  ? h('div', { class: 'chest-item chest-item--bag' }, goodsSummary(item.goods), h('span', { class: 'chest-note', text: note(item) }))
-                  : h('button', { type: 'button', class: 'chest-item chest-item--bag', onClick: () => openItem(item) }, itemSummary(item, { tier: tools.sort === 'tier' }), h('span', { class: 'chest-note', text: note(item) })),
+                h('button', { type: 'button', class: 'chest-item chest-item--bag', onClick: () => openItem(item) }, itemSummary(item, { tier: tools.sort === 'tier' }), h('span', { class: 'chest-note', text: note(item) })),
                 takePart(item),
               ),
             ),
@@ -297,22 +442,22 @@ export function mountGuildChest(container) {
     return [view.items.length > 1 && toolsPart(), list];
   }
 
-  // A lot of the Spiżarnia's goods in one line: its picture, name and how
-  // many (the author, 18.11.2026: „Skrzynia Konta, Skrzynia Gildii
-  // wszędzie”).
-  function goodsSummary(goods) {
+  // A good to put in, in one line: its picture, name and how many of it the
+  // character has.
+  function goodsSummary(good) {
+    const { name } = POCKETS.find(({ kinds }) => kinds?.includes(good.kind));
     return h(
       'span',
       { class: 'item-summary-art market-goods' },
-      h('span', { class: 'potion-pick-art' }, pantrySprite(goods.key) ?? icon('fish', { size: 24 })),
-      h('span', { class: 'item-summary' }, h('span', { class: 'item-name', text: `${goods.name} ×${formatNumber(goods.count)}` }), h('span', { class: 'item-meta', text: t('Spiżarnia') })),
+      h('span', { class: 'potion-pick-art' }, goodArt(good)),
+      h('span', { class: 'item-summary' }, h('span', { class: 'item-name', text: `${good.name} ×${formatNumber(good.count)}` }), h('span', { class: 'item-meta', text: t(name) })),
     );
   }
 
   // The sheet of "Włóż": the item, and for whom it stays, "Dla wszystkich"
   // (picked first) or one of the guild's other members, each with its
-  // class and level, in a box that scrolls in a big guild. A good of the
-  // Spiżarnia (`good`) asks how many pieces first.
+  // class and level, in a box that scrolls in a big guild. A good (`good`)
+  // asks how many pieces first.
   function openPutSheet(item, good = null) {
     const { texts, members } = view;
     let picked = null;
@@ -350,7 +495,7 @@ export function mountGuildChest(container) {
       text: texts.put,
       onClick: (event) =>
         withButton(event.currentTarget, async () => {
-          await act(good ? '/api/guild/chest/put-goods' : '/api/guild/chest/put', good ? { kind: 'pantry', key: good.id, count: amount.count(), forId: picked } : { itemId: item.id, forId: picked });
+          await act(good ? '/api/guild/chest/put-goods' : '/api/guild/chest/put', good ? { kind: good.kind, key: good.key, count: amount.count(), forId: picked } : { itemId: item.id, forId: picked });
           closeSheet();
         }),
     });
@@ -361,7 +506,7 @@ export function mountGuildChest(container) {
       h(
         'div',
         { class: 'guild-ask-sheet guild-stash-put' },
-        good ? goodsSummary({ key: good.id, name: good.name, count: good.count }) : itemSummary(item),
+        good ? goodsSummary(good) : itemSummary(item),
         amount && amount.parts,
         h('p', { class: 'field-label', text: texts.putLead }),
         picker,
@@ -412,41 +557,6 @@ export function mountGuildChest(container) {
     );
   }
 
-  // The Spiżarnia's fish, crops and dishes with "Włóż", as the bag's items:
-  // a lot of one good, as many pieces as chosen. Folded at first.
-  function pantryPart() {
-    const { texts, capacity, count } = view;
-    const pantry = state.character.pantry ?? [];
-    const room = capacity - count;
-    if (pantry.length === 0) return null;
-    return h(
-      'div',
-      { class: 'guild-part guild-stash-bag' },
-      foldPart(
-        { key: 'guild-chest-pantry', title: t('Włóż ze Spiżarni'), line: t('{count} rodz.', { count: formatNumber(pantry.length) }), open: false },
-        room <= 0 && h('p', { class: 'muted', text: texts.full }),
-        h(
-          'ul',
-          { class: 'chest-list' },
-          pantry.map((good) =>
-            h(
-              'li',
-              { class: 'chest-row' },
-              h('div', { class: 'chest-item chest-item--bag' }, goodsSummary({ key: good.id, name: good.name, count: good.count })),
-              h('button', {
-                type: 'button',
-                class: 'button button--world button--small',
-                text: texts.put,
-                disabled: room <= 0,
-                onClick: () => (view.locked ? toast(texts.level) : openPutSheet(null, good)),
-              }),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   // The last moves: each item's name in its rarity's colour, who put it in
   // (and for whom) or took it out, or the war chest of a war won
   // (guild-war.js), and when; folded under their number.
@@ -483,7 +593,8 @@ export function mountGuildChest(container) {
       fill(card, title(), h('p', { class: 'muted', text: texts.noGuild }), how);
       return;
     }
-    fill(card, title(), how, headPart(), itemsPart(), bagPart(), pantryPart(), logPart());
+    const chosen = POCKETS.find(({ id }) => id === pocket);
+    fill(card, title(), how, headPart(), pocketsPart(), chosen.kinds ? [goodsPart(chosen.kinds), ownPart(chosen)] : [itemsPart(), bagPart()], logPart());
   }
 
   // The character changed (its bag, as after a report): the card again.

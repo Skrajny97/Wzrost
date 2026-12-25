@@ -2845,6 +2845,10 @@
     "0.8.82": {
       "title": "Version 0.8.82",
       "body": "- The gifts the Brotherhoods gave out on the Brotherhood Grounds are due to everyone who had a standing with them. If you did not collect yours in time, they are waiting for you in the Settlement.\n- What they are worth depends on your standings and level on 25 December, and you collect them once.\n- A Friend of any of the Brotherhoods also gets the title “The Old Guard”."
+    },
+    "0.8.83": {
+      "title": "Version 0.8.83",
+      "body": "- The Guild Chest now has the same pockets as your bag: items, materials, parts and scrolls, herbs, potions, minerals and the Pantry.\n- The 50 places count only for items. Everything else takes no room.\n- You can leave anything for the whole guild or for one person, as you could with items.\n- Portals: “Sweep all” shows how many of today’s sweeps you have left, for example “30 of 60”."
     }
   }
 }
