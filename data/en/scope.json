@@ -884,6 +884,8 @@
     "src/client/wanted.js",
     "src/client/oak.js",
     "src/server/settlement-oak.js",
+    "src/client/order-notes.js",
+    "src/client/resident-relation.js",
     "src/client/trial-hall.js",
     "src/client/pvp-arena.js",
     "src/client/card-arena.js",

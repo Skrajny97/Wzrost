@@ -78,6 +78,7 @@ import { featGains } from './achievements.js';
 import { favoriteIds, withoutFavorites } from './favorites.js';
 import { ApiError, json, readJson } from './http.js';
 import { leafOf, tradeAcorns } from './oak.js';
+import { afterTrade } from './relations.js';
 import { t } from './i18n.js';
 import { herbsOf, mineralsOf, pantryOf, potionsOf } from './professions-view.js';
 import { requireOpen, settlementOf } from './settlement.js';
@@ -760,7 +761,7 @@ export async function parcelViews(db, row) {
 }
 
 // The reputation for trade today, and how much of it a day gives.
-export const tradeNow = (row, now) => tradeAcorns(tradeView(settlementOf(row).marketTrade, row.level, now, content(), tuning().reputation));
+export const tradeNow = (row, now) => tradeAcorns(row, tradeView(settlementOf(row).marketTrade, row.level, now, content(), tuning().reputation));
 
 async function marketView(db, player, now, asked = {}) {
   const { row } = player;
@@ -796,7 +797,7 @@ async function marketView(db, player, now, asked = {}) {
     parcels: parcels.results.map((parcel) => parcelView(parcel, perksBy(stored))),
     sellable: sellable(player, now, cards.own),
     ...(cards.view && { cards: cards.view }),
-    trade: tradeAcorns(tradeView(stored.marketTrade, row.level, now, content(), reputation)),
+    trade: tradeAcorns(row, tradeView(stored.marketTrade, row.level, now, content(), reputation)),
     ...residentsView(player, stored, now),
   };
 }
@@ -1412,19 +1413,13 @@ export function foreign(adds) {
   return counted('foreign_stacks', keyed);
 }
 
-// The day's reputation with the Kompania Kupców for trade worth `value`;
-// buying at the merchant's stall (`relation`) brings as many points of the
-// relation with him (question 278 A).
-function marketReputation(row, stored, value, now, { relation = false } = {}) {
-  // The reputation with the week's share (weeks.js).
-  const { points, reputation: gained, trade } = tradePoints(value, row.level, stored.marketTrade, now, content(), tuning().reputation, weekFor(row, now));
-  const { brotherhood, resident } = tuning();
-  return {
-    ...stored,
-    reputation: { ...stored.reputation, [brotherhood]: (stored.reputation[brotherhood] ?? 0) + gained },
-    ...(relation && { relations: { ...stored.relations, [resident]: (stored.relations[resident] ?? 0) + points } }),
-    marketTrade: trade,
-  };
+// The Osada after trade worth `value`: the day's points of the relation with
+// the merchant, who speaks for the Kompania Kupców (afterTrade in
+// relations.js). With the glade they are its reputation, and buying at his
+// stall (`stall`) brings as many of the relation with him (question 278 A).
+function marketReputation(row, stored, value, now, { stall = false } = {}) {
+  const day = tradePoints(value, row.level, stored.marketTrade, now, content(), tuning().reputation, weekFor(row, now));
+  return { ...afterTrade(row, stored, tuning(), day, { stall }), marketTrade: day.trade };
 }
 
 // The character's relation points with the merchant, which lower his
@@ -1586,7 +1581,7 @@ export async function buyFromResident(context) {
   noDearer(price, body);
   if (row.gold < price) throw new ApiError(409, 'not_enough_gold', 'Brakuje złota.');
   const market = { ...stored.market, day: stock.day, bought: { ...bought, [good.id]: (bought[good.id] ?? 0) + count } };
-  const next = marketReputation(row, { ...stored, market }, price, now, { relation: true });
+  const next = marketReputation(row, { ...stored, market }, price, now, { stall: true });
   const column = COLUMNS[good.kind];
   const change = counted(column, { [good.key]: count });
   // Bought, not found: the Encyklopedia leaves it out, as a trade's.

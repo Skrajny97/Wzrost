@@ -2,7 +2,7 @@
 // author's 844 A, 845 A, 846 A, 847 B and 848, 12.11.2026), on a trip of
 // the new Drużyny (1.12.2026; src/server/parties.js): the claim of the trip
 // by the one who set out brings its party event; its choice gives that one
-// a report of its own, with its gold, XP and reputation, while the copies
+// a report of its own, with its gold, XP and relation, while the copies
 // of the others fight in its fight and get nothing; nobody choosing, the
 // event settles itself after 12 hours (the cron); an option that gives away
 // a healing potion waits for one, and takes it; the boon goes on the next
@@ -112,12 +112,14 @@ describe("a Drużyna's party event on a trip with copies", () => {
     const report = await eventReport('druh', 'Druh');
     assert.equal(report.resultText, 'Wybrana droga: Odprowadzamy go do osady.');
     assert.equal(report.summary.gold, result.members[before.Druh.id].gold);
-    assert.deepEqual(JSON.parse((await row('Druh')).settlement).reputation, { hunters: 15 });
+    assert.deepEqual(JSON.parse((await row('Druh')).settlement).relations, { tanner: 15 });
+    // Below level 100 the Osada's oak sleeps, so not a word of its acorns.
+    assert.ok(!report.system.some((line) => line.includes('żołędzia')), JSON.stringify(report.system));
     assert.equal((await row('Druh')).gold, before.Druh.gold + chosen.data.report.summary.gold + result.members[before.Druh.id].gold);
-    // The copy's member gets nothing: no report, its gold and reputation as before.
+    // The copy's member gets nothing: no report, its gold and relations as before.
     assert.equal((await reports('Lider')).filter((one) => one.kind !== 'hunt').length, 0);
     assert.equal((await row('Lider')).gold, before.Lider.gold);
-    assert.equal(JSON.parse((await row('Lider')).settlement ?? '{}').reputation, undefined);
+    assert.equal(JSON.parse((await row('Lider')).settlement ?? '{}').relations, undefined);
   });
 
   test('nobody chose in 12 hours: the cron settles it with the careful option, for the one who set out', async () => {
@@ -147,8 +149,8 @@ describe("a Drużyna's party event on a trip with copies", () => {
     const chosen = await as('druh', 'POST', '/api/hunts/claim', { choice: 'potion' });
     assert.equal(chosen.status, 200, JSON.stringify(chosen.data).slice(0, 400));
     assert.deepEqual(JSON.parse((await row('Druh')).potions), { healing: 1, 'lesser-healing': 1 });
-    assert.deepEqual(JSON.parse((await row('Druh')).settlement).reputation, { hunters: 30 });
-    assert.equal(JSON.parse((await row('Lider')).settlement ?? '{}').reputation, undefined);
+    assert.deepEqual(JSON.parse((await row('Druh')).settlement).relations, { tanner: 30 });
+    assert.equal(JSON.parse((await row('Lider')).settlement ?? '{}').relations, undefined);
   });
 
   test("the boon goes on the next party trip of the one who earned it: a shorter wait, more XP and gold, once", async () => {

@@ -217,7 +217,7 @@
     },
     "oak": {
       "question": "What does the Brotherhood Oak give?",
-      "answer": "The oak stands in the Settlement, which opens at character level 20. Acorns ripen on it, and for each one you choose one of 30 privileges. They work in the whole game. A privilege you have chosen cannot be swapped for another.\n- 200 points of reputation with the four Brotherhoods together are one acorn. The reputation you already have counts too.\n- Reputation comes from the orders on the Board, the wanted posters and trade with the residents. Beside them you see what part of an acorn they bring.\n- The oak's window also shows your standing with the Brotherhoods. Tap a Brotherhood to see what it gives you, and claim the reward for a new standing."
+      "answer": "The Oak stands in the Settlement and wakes at character level 100. From then on acorns ripen on it, and for each one you choose one of 30 privileges. They work in the whole game. A privilege you have chosen cannot be swapped for another.\n- Acorns ripen when you hand in orders from the Board, complete wanted posters, give gifts to the residents of the Settlement and trade with them. Beside each of these you see what part of an acorn it brings.\n- Only what you do from level 100 on counts.\n- If your character had at least the Acquaintance standing with any Brotherhood before version 0.8.84, it starts with 1 to 4 acorns: the higher that standing was, the more."
     },
     "brotherhoods": {
       "question": "What do I do on the Brotherhood Grounds?",

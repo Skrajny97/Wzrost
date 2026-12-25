@@ -7,6 +7,9 @@
 // Professions from their own rules, the pace of the oak from tools/brotherhood-place-sim.mjs. ASSUMED, not measured: the hours of a player's day
 // and their mix of Professions (PLAYERS), that every twentieth exploration is lost, that a mini-game is missed once (Czwarta próba) and that an
 // upgraded item is sold every four days (Zwrot za ulepszenia). Goods count at the residents' prices, not the Targowisko's.
+//
+// First it says how fast the acorns ripen in the Osada (DEEDS), which needs none of the explorations: `node tools/brotherhood-oak-worth.mjs tempo`
+// says only that. ASSUMED there: how much of the Tablica, the gifts and the trade each player does in a day.
 import * as e from '../src/engine/index.js';
 import { companionsOf, newestArea, playerOf, roadKit, withArea } from './difficulty-sim.mjs';
 import { lootFlow } from './loot-flow.mjs';
@@ -14,12 +17,32 @@ import { PLAYERS as GLADE, play, worthOf } from './brotherhood-place-sim.mjs';
 import { loadData } from './validate-data.mjs';
 
 const content = e.buildContent(loadData());
-const LEVELS = (process.argv[2] ?? '50,120,300').split(',').map(Number);
+const ONLY_PACE = process.argv[2] === 'tempo';
+const LEVELS = (ONLY_PACE ? '50' : (process.argv[2] ?? '50,120,300')).split(',').map(Number);
 const HUNTS = Number(process.argv[3] ?? 20);
 const SCRAP = 1.6; // the Skup złomu at its top
 const price = (kind, key) => e.goodPrice({ kind, key }, content) * SCRAP;
 const PLAYERS = { spokojny: { explore: 8, work: 20, orders: 0.8, quick: 20 / 60, crafts: 0.6, posters: 0.4 }, aktywny: { explore: 11, work: 26, orders: 2.6, quick: 55 / 60, crafts: 1.5, posters: 1.3 } };
 const sum = (list) => list.reduce((all, one) => all + one, 0);
+
+// What ripens the acorns in a day: the usual orders and the posters of the players above, one who does everything the Osada has besides; the
+// day's and the week's order (1: every one), the gifts with the points of a usual one, and the points of trade.
+const DEEDS = {
+  spokojny: { orders: PLAYERS.spokojny.orders, posters: PLAYERS.spokojny.posters, daily: 0.7, weekly: 0.5, gifts: 2, gift: 12, trade: 8 },
+  aktywny: { orders: PLAYERS.aktywny.orders, posters: PLAYERS.aktywny.posters, daily: 1, weekly: 1, gifts: 6, gift: 18, trade: 25 },
+  'robi wszystko': { orders: (content.settlement.orders.open * 24 * 60) / content.settlement.orders.refillMinutes, posters: content.settlement.wanted.places + 1, daily: 1, weekly: 1, gifts: 10, gift: 20, trade: 60 },
+};
+{
+  const { orders, wanted, oak } = content.settlement;
+  const usual = orders.reputation * (1 + orders.pair.chance * (orders.pair.reputation - 1));
+  const all = e.oakPrivileges(content).length;
+  for (const [name, p] of Object.entries(DEEDS)) {
+    const drops = { zlecenia: e.worthDrops(p.orders * usual, content), 'zlecenie dnia': e.worthDrops(p.daily * orders.reputation, content), 'zlecenie tygodnia': e.worthDrops((p.weekly * orders.weekly.reputation) / 7, content), 'listy gończe': e.worthDrops(p.posters * wanted.reputation, content), podarunki: e.relationDrops(p.gifts * p.gift, content), handel: e.relationDrops(p.trade, content) };
+    const day = sum(Object.values(drops));
+    console.log(`Żołądź, ${name}: co ${(oak.acorn / day).toFixed(1)} dnia (${Object.entries(drops).map(([what, count]) => `${what} ${((100 * count) / oak.acorn).toFixed(0)}%`).join(', ')}); ${all} przywilejów w ${Math.ceil((all * oak.acorn) / day)} dni, a z ${oak.bonus.at(-1)} żołędziami za dawną akceptację w ${Math.ceil(((all - oak.bonus.at(-1)) * oak.acorn) / day)}`);
+  }
+  if (ONLY_PACE) process.exit(0);
+}
 
 // An hour of explorations at a level, the shares of its gold, materials and items.
 function exploring(level, minutes, more = {}) {

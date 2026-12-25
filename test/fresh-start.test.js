@@ -257,8 +257,9 @@ describe('the game while BROTHERHOODS is off', () => {
 
     test('the dot of the Osada says that they wait, and nothing of it for a stranger', async () => {
       const waits = async () => (await call('GET', '/api/character')).data.character.settlementWaiting;
-      // Every reward of the standings taken, so nothing else waits.
-      await begin({ ...OLD, rewarded: Object.fromEntries(content.settlement.brotherhoods.map(({ id }) => [id, POINTS.length - 1])) });
+      // Every reward of the standings taken, and the acorns of the oak for them spent, so nothing else waits.
+      const spent = e.oakPrivileges(content).slice(0, e.bonusAcorns(OLD.reputation, content)).map(({ id }) => id);
+      await begin({ ...OLD, rewarded: Object.fromEntries(content.settlement.brotherhoods.map(({ id }) => [id, POINTS.length - 1])), oak: { leaves: spent } });
       assert.equal(await waits(), true);
       await base.prepare('DELETE FROM standing_gifts').run();
       assert.equal(await waits(), false);

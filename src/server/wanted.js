@@ -14,8 +14,10 @@ import { atomically, sameVersion } from './atomic.js';
 import { characterView, loadPlayer, requirePlayer, settlementBoard } from './characters.js';
 import { content } from './content.js';
 import { sourceFamePoints } from './fame.js';
+import { brotherhoodsOn } from './features.js';
 import { ApiError, json, readJson } from './http.js';
-import { acornOf, leafOf, oakNotes, withOakNotes } from './oak.js';
+import { leafOf, oakNotes, withOakNotes, worthAcorn } from './oak.js';
+import { afterOrder, withRelation } from './relations.js';
 import { requireOpen, settlementOf, settlementView } from './settlement.js';
 import { hallRecord } from './trial-hall.js';
 import { weekFactorFor } from './weeks.js';
@@ -134,8 +136,8 @@ export function wantedView(row, stored, now) {
   const { meet: _a, won: _b, trophy: _c, loot: _d, ...texts } = rules.texts;
   return {
     texts,
-    // What a bounty's reputation is of the oak's acorn, in percent.
-    acorn: acornOf(rules.reputation),
+    // How much of the oak's acorn a bounty brings, in percent.
+    acorn: worthAcorn(row, rules.reputation),
     backdrop: rules.backdrop ?? null,
     posters: ofDay ? [apart, ...posters] : posters,
     earlier: ofDay ? null : apart,
@@ -297,23 +299,20 @@ export async function rerollWanted(context) {
 }
 
 // POST /api/settlement/wanted/claim: the sołtys pays the bounty of the
-// poster whose target fell: its gold, the Time Points, the brotherhood's reputation and the relation with the
-// sołtys; the poster is done.
+// poster whose target fell: its gold, the Time Points and the relation with the sołtys (with the
+// glade the brotherhood's reputation too); the poster is done.
 export async function claimWanted(context) {
   const { session, row, rules, stored, record } = await start(context);
   const { day, done, taken } = record;
   if (!taken?.beaten) throw new ApiError(409, 'not_beaten', rules.texts.notBeaten);
-  const add = (points, id, gain) => ({ ...points, [id]: (points[id] ?? 0) + gain });
-  // The brotherhood's reputation with the week's share (weeks.js).
+  // With the glade the brotherhood's reputation, with the week's share (weeks.js).
   const reputation = weekCount(rules.reputation, weekFactorFor(row, context.now, 'reputation'), `wanted:${taken.id}`);
   const next = {
-    ...stored,
-    reputation: add(stored.reputation, rules.brotherhood, reputation),
-    relations: add(stored.relations, rules.resident, rules.relationGain),
+    ...withRelation(row, afterOrder(row, stored, rules.reputation, { [rules.brotherhood]: reputation }), { [rules.resident]: rules.relationGain }, context.now),
     wanted: { ...record, done: taken.id.startsWith(`${day}:`) ? [...done, taken.id] : done, taken: null },
   };
   const { gold } = taken;
   const time = rules.timePoints;
   const saved = await save(context, session, row, next, { gold, time }, sourceFamePoints(context.env.DB, row.id, 'wanted', 1, context.now));
-  return json({ ...saved, claimed: { gold, timePoints: time, reputation } });
+  return json({ ...saved, claimed: { gold, timePoints: time, ...(brotherhoodsOn() && { reputation }) } });
 }

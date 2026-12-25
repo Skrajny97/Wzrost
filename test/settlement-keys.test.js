@@ -21,8 +21,9 @@ const sources = Object.fromEntries(
 );
 
 // Keys written beside a spread of the Osada read (`{ ...stored, key: … }`,
-// `{ ...stored, key }`), in the files that read the Osada (settlementOf or
-// the settlement column). `stored` names other JSON columns in a few files
+// `{ ...stored, key }`) or of the Osada after a gain (relations.js:
+// `{ ...withRelation(…), key: … }`), in the files that read the Osada
+// (settlementOf or the settlement column). `stored` names other JSON columns in a few files
 // too: those keys are listed here, with where they belong.
 const ELSEWHERE = {
   collectedAt: 'a camp building (characters.js)',
@@ -37,6 +38,7 @@ function writtenKeys() {
     if (!/settlementOf\(|\.settlement\b/.test(source)) continue;
     for (const match of source.matchAll(/\{\s*\.\.\.stored,\s*(\w+)\s*[:,}]/g)) add(match[1], name);
     for (const match of source.matchAll(/\{\s*\.\.\.stored,\s*\.\.\.\(\w+ && \{ (\w+) \}\)/g)) add(match[1], name);
+    for (const match of source.matchAll(/\{\s*\.\.\.(?:withRelation|after[A-Z]\w*)\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\),\s*(\w+)\s*[:,}]/g)) add(match[1], name);
   }
   // What an exploration's report writes (hunts.js: settlementAfterHunt).
   const after = sources['hunts.js'].match(/function settlementAfterHunt[\s\S]*?\n}\n/)[0];
@@ -51,9 +53,16 @@ function writtenKeys() {
 
 test('the scan finds what an exploration writes into the Osada, and the known keys', () => {
   const keys = writtenKeys();
-  for (const key of ['companions', 'reputation', 'relations', 'events', 'rumor', 'wanted', 'board', 'gifts', 'mount', 'casino', 'market', 'timePoints', 'rewarded', 'evolutionChanges', 'test']) {
+  for (const key of ['companions', 'reputation', 'relations', 'events', 'rumor', 'wanted', 'board', 'gifts', 'mount', 'trade', 'forgeTrade', 'tanneryTrade', 'marketTrade', 'casino', 'market', 'timePoints', 'rewarded', 'evolutionChanges', 'test']) {
     assert.ok(keys.has(key), `${key} not found`);
   }
+});
+
+test('only relations.js adds to the relations with the residents and to the reputation of the Bractwa', () => {
+  // So one rule holds for every order, trade, gift, service and event.
+  const adding = /\b(relations|reputation)(\?\.)?\[[^\]]+\]\s*\?\?\s*0\)\s*\+/;
+  assert.deepEqual(Object.keys(sources).filter((name) => adding.test(sources[name])), []);
+  assert.ok(/const plus = /.test(sources['relations.js']));
 });
 
 test('settlementOf keeps every key the game writes into the Osada', () => {

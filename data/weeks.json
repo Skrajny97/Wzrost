@@ -36,7 +36,7 @@
     "camp": { "up": "budynki Obozu dają o {value}% więcej", "down": "budynki Obozu dają o {value}% mniej", "short": "{value}% z budynków Obozu" },
     "rest": { "up": "odpoczynek szybszy o {value}%", "down": "odpoczynek wolniejszy o {value}%", "short": "{value}% szybkości odpoczynku" },
     "upgrade": { "up": "o {value}% większa szansa ulepszenia na Kowadle", "down": "o {value}% mniejsza szansa ulepszenia na Kowadle", "short": "{value}% szansy ulepszenia na Kowadle" },
-    "reputation": { "up": "o {value}% więcej reputacji bractw i relacji z towarzyszami", "down": "o {value}% mniej reputacji bractw i relacji z towarzyszami", "short": "{value}% reputacji bractw i relacji z towarzyszami" },
+    "reputation": { "up": "o {value}% więcej relacji z mieszkańcami i towarzyszami", "down": "o {value}% mniej relacji z mieszkańcami i towarzyszami", "short": "{value}% relacji z mieszkańcami i towarzyszami" },
     "stat": { "up": "o {value}% więcej {stat} w walkach", "down": "o {value}% mniej {stat} w walkach", "short": "{value}% {stat} w walkach" }
   },
   "weeks": [

@@ -32,7 +32,7 @@ const TABS = [
 
 // The trade's reputation today out of the day's limit, under both tabs.
 const tradeLine = (trade) =>
-  `${t('Handel daje relację z nim i reputację Bractwa Łowców: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`;
+  `${t('Handel poprawia relację z nim: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`;
 
 // A rarity's adjective for many things ("rzadkie"), in the page's language.
 const rarityPlural = (id) => state.content.rarities?.find((rarity) => rarity.id === id)?.forms?.pl ?? id;
@@ -72,7 +72,7 @@ function shop(view, apply) {
         apply(answer);
         const { name, count: bought, gold: paid, points } = answer.bought;
         toast(
-          `${t('Kupione: {name} ×{count} za {gold} zł.', { name, count: formatNumber(bought), gold: formatNumber(paid) })}${points > 0 ? ` ${t('Relacja ze Wszeborem i reputacja Bractwa Łowców +{points}.', { points })}` : ''}`,
+          `${t('Kupione: {name} ×{count} za {gold} zł.', { name, count: formatNumber(bought), gold: formatNumber(paid) })}${points > 0 ? ` ${t('Relacja ze Wszeborem +{points}.', { points })}` : ''}`,
         );
       },
     });
@@ -132,7 +132,7 @@ function sellSheet(good, apply) {
       closeSheet();
       apply(answer);
       const { gold, points } = answer.sold;
-      toast(`${t('Wszebor płaci {gold} zł.', { gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z nim i reputacja Bractwa Łowców +{points}.', { points })}` : ''}`);
+      toast(`${t('Wszebor płaci {gold} zł.', { gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z nim +{points}.', { points })}` : ''}`);
     }),
   );
   openSheet(

@@ -173,6 +173,9 @@ const ROUTES = [
     // [Bractwa: else]
     // part: ({ place }) => (place === 'oak' ? null : place),
     // [/Bractwa]
+    // The oak's address is the board with a window over it: „Powrót” from
+    // elsewhere leads to the board.
+    kept: (hash) => hash.replace(/\/oak$/, ''),
     mount: mountSettlement,
   },
   // [Bractwa]
@@ -842,10 +845,10 @@ function route() {
 // The main view's address, for "Powrót" and the menu's tab.
 function keepMainHash(candidate, hash) {
   if (candidate.nav !== 'main') return;
-  lastMainHash = hash;
+  lastMainHash = candidate.kept?.(hash) ?? hash;
   if (candidate.tab) {
     lastMainTab = candidate.tab;
-    lastTabHash = hash;
+    lastTabHash = lastMainHash;
   }
 }
 
@@ -1747,7 +1750,7 @@ async function openSettlementTests() {
     h('h2', { class: 'sheet-title', text: t('Testuj Osadę') }),
     h('p', {
       class: 'sheet-text',
-      text: t('Na wersji testowej ustawisz tu naraz stopień u wszystkich bractw i mieszkańców. „Nowe zlecenia” zmienia od razu wszystkie zlecenia na tablicy, a oddane zlecenie tygodnia wraca.'),
+      text: t('Na wersji testowej ustawisz tu naraz stopień relacji ze wszystkimi mieszkańcami. „Nowe zlecenia” zmienia od razu wszystkie zlecenia na tablicy, a oddane zlecenie tygodnia wraca.'),
     }),
     !isUnlocked('settlement') &&
       h('button', { type: 'button', class: 'button button--world', text: t('Otwórz Osadę przed {level}. poziomem', { level: unlock.level }), onClick: run({ action: 'open' }, t('Osada otwarta do testu.')) }),
@@ -1759,7 +1762,7 @@ async function openSettlementTests() {
           type: 'button',
           class: 'button button--system button--small',
           text: standing.name,
-          onClick: run({ action: 'standing', standing: standing.id }, t('Stopień „{name}” u wszystkich bractw i mieszkańców.', { name: standing.name })),
+          onClick: run({ action: 'standing', standing: standing.id }, t('Stopień „{name}” u wszystkich mieszkańców.', { name: standing.name })),
         }),
       ),
     ),
