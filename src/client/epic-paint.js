@@ -107,8 +107,8 @@ const LIT = colours('c4bdac dddac6');
 /** @type {Record<Place, Record<Living, Room>>} */
 const ROOMS = {
   portrait: { mountain: { left: 0, top: 0, right: 0, bottom: 0 }, storm: { left: 0, top: 0, right: 0, bottom: 0 } },
-  walk: { mountain: { left: 10, top: 4, right: 6, bottom: 0 }, storm: { left: 22, top: 4, right: 6, bottom: 0 } },
-  ride: { mountain: { left: 22, top: 0, right: 2, bottom: 10 }, storm: { left: 30, top: 0, right: 0, bottom: 4 } },
+  walk: { mountain: { left: 0, top: 0, right: 0, bottom: 0 }, storm: { left: 22, top: 4, right: 6, bottom: 0 } },
+  ride: { mountain: { left: 0, top: 0, right: 0, bottom: 0 }, storm: { left: 30, top: 0, right: 0, bottom: 4 } },
 };
 
 /**
@@ -271,8 +271,9 @@ function spotsOf({ base, cells, width, height, place }, frame) {
     .map(([x, y]) => [x, solid(x, y + 1) ? y + 1 : y])
     .filter(([x, y], n, all) => all.findIndex((one) => one[0] === x && one[1] === y) === n)
     .sort(fromLeft);
-  // The snow under the sky, a dark outline between them or not.
-  const ridge = of(PART.snow, (x, y) => !solid(x, y - 1) || !solid(x, y - 2) || !solid(x, y - 3));
+  // The snow under the sky, a dark outline between them or not: in a portrait
+  // alone, for on the way nothing leaves the peak (flakes).
+  const ridge = place === 'portrait' ? of(PART.snow, (x, y) => !solid(x, y - 1) || !solid(x, y - 2) || !solid(x, y - 3)) : [];
   /** @type {number[][]} the highest pixel of each spike */
   const tips = [];
   for (const one of of(PART.crown)) if (one[2]) tips[one[2]] ??= one;
@@ -293,7 +294,7 @@ function spotsOf({ base, cells, width, height, place }, frame) {
   return {
     hem: kept(hem),
     lip: kept(hem.filter(([, y]) => y > low - 5)),
-    peak: kept(ridge.length > 0 ? ridge : of(PART.snow)),
+    peak: kept(ridge),
     tips: kept(tips.filter(Boolean).sort(fromLeft)),
     edge: kept(of(PART.cloud, (x, y) => !solid(x - 1, y) || !solid(x - 2, y))),
     skirt: kept(of(PART.cloud, (x, y) => y > under - 12 && (!solid(x, y + 1) || !solid(x, y + 2))).sort(fromLeft)),
@@ -336,8 +337,7 @@ export function paintFigure(figure, moment, board, { seed = 0, marks = true, bac
     foam(figure, frame, tick, seed, board);
     snow(figure, frame, tick, seed, board);
     eyes(figure, frame, tick, px);
-    if (figure.place !== 'portrait') plume(figure, frame, tick, seed, board);
-    flakes(figure, tick, seed, board);
+    if (figure.place === 'portrait') flakes(figure, tick, seed, board);
     if (marks && figure.place === 'walk') for (let step = 0; step < STEPS; step += 1) drip(figure, tick, step, board);
   } else {
     cloud(figure, frame, tick, px);
@@ -430,7 +430,7 @@ const GLINT = 15;
 const REACHES = [0, 1, 2, 1];
 const PALER = [0, 1, 2, 2];
 
-/** A gleam of the sun goes over the peaks, and a crystal flashes here and there. @param {Figure} figure @param {number} frame @param {number} tick @param {number} seed @param {Board} board */
+/** A gleam of the sun goes over the peaks, and in a portrait a crystal flashes here and there. @param {Figure} figure @param {number} frame @param {number} tick @param {number} seed @param {Board} board */
 function snow({ cells, ramps, spots, width, top: high }, frame, tick, seed, board) {
   const { from, at, tone } = cells;
   const ramp = ramps.snow;
@@ -459,14 +459,20 @@ function snow({ cells, ramps, spots, width, top: high }, frame, tick, seed, boar
 }
 
 // The flakes that are in the air at once, how many ticks each falls, and how
-// far the wind and its weight take it in one: in a portrait straight down over
-// the armour, on foot along the back of the cloak, behind it.
-const FLAKES = { portrait: { many: 6, life: 40, wind: 0, falls: 1.7 }, walk: { many: 4, life: 20, wind: -1.9, falls: 2.3 } };
+// many pixels in one.
+const FLAKES = { many: 6, life: 40, falls: 1.7 };
 
-/** Flakes come loose from the peaks and fall close to the body. @param {Figure} figure @param {number} tick @param {number} seed @param {Board} board */
-function flakes({ place, ramps, spots }, tick, seed, board) {
-  if (place === 'ride') return;
-  const { many, life, wind, falls } = FLAKES[place];
+/**
+ * In a portrait flakes come loose from the peaks and fall over the armour. On
+ * the way nothing leaves the peak: the author, 25.12.2026, on the snow the wind
+ * blew off it there: „to z czubka góry można wywalić”.
+ * @param {Figure} figure
+ * @param {number} tick
+ * @param {number} seed
+ * @param {Board} board
+ */
+function flakes({ ramps, spots }, tick, seed, board) {
+  const { many, life, falls } = FLAKES;
   const { peak, face } = spots[0];
   const { snow: white, water: ice } = ramps;
   for (let one = 0; one < many && peak.length > 0; one += 1) {
@@ -476,12 +482,12 @@ function flakes({ place, ramps, spots }, tick, seed, board) {
     const spot = Math.floor(chance(one, turn, seed + 9) * (peak.length / 2)) * 2;
     // No two as light as each other.
     const own = chance(one, turn, seed + 10);
-    const x = Math.round(peak[spot] + wind * (0.7 + own * 0.6) * age + 1.6 * SWELL[Math.round((age * 0.4 + own * 6) * ROUND) & 63]);
+    const x = Math.round(peak[spot] + 1.6 * SWELL[Math.round((age * 0.4 + own * 6) * ROUND) & 63]);
     const y = Math.round(peak[spot + 1] + age * falls * (1.2 - own * 0.4));
     // Never over the face.
-    if (place === 'portrait' && x > face[0] - 2 && x < face[1] + 2 && y > face[2] - 2 && y < face[3] + 2) continue;
+    if (x > face[0] - 2 && x < face[1] + 2 && y > face[2] - 2 && y < face[3] + 2) continue;
     const old = age > life - 5;
-    const lay = place === 'portrait' && age > 2 ? put : under;
+    const lay = age > 2 ? put : under;
     // Two by two while it is near, less as it melts away.
     lay(board, x, y, old ? ice[ice.length - 5] : white[white.length - 1]);
     if (old && age > life - 3) continue;
@@ -489,30 +495,6 @@ function flakes({ place, ramps, spots }, tick, seed, board) {
     if (old || own > 0.7) continue;
     lay(board, x, y + 1, ice[ice.length - 3]);
     lay(board, x + 1, y + 1, ice[ice.length - 5]);
-  }
-}
-
-// Snow dust blown off the summit on the way: a plume so long and so high, the
-// grains in it rows that the wind carries back, thinner the farther they are.
-const PLUME = { walk: 15, ride: 21, high: 5, fast: 3 };
-
-/** @param {Figure} figure @param {number} frame @param {number} tick @param {number} seed @param {Board} board */
-function plume({ place, ramps, spots }, frame, tick, seed, board) {
-  const { peak } = spots[frame];
-  if (peak.length === 0) return;
-  const ice = ramps.water;
-  // It comes in gusts.
-  const gust = 0.55 + 0.45 * SWELL[Math.round((tick * 5 * 64) / LOOP) & 63];
-  const long = (place === 'ride' ? PLUME.ride : PLUME.walk) * gust;
-  for (let out = 0; out < long; out += 1) {
-    const part = out / long;
-    for (let row = 0; row < PLUME.high; row += 1) {
-      const grain = chance(mod(out - PLUME.fast * tick, PLUME.fast * LOOP) >> 1, row, seed + 17);
-      const middle = Math.abs(row - 1 - part * 2) / 2.2;
-      if (grain < 0.25 + part * 0.45 + middle * 0.45) continue;
-      const y = Math.round(peak[1] + row - 1 - part * 2 + SWELL[Math.round(out * 0.5 * ROUND - (tick * 34 * 64) / LOOP) & 63] * part);
-      under(board, peak[0] - 1 - out, y, ice[upTo(ice.length - 1 - Math.floor(part * 5), ice.length - 1)]);
-    }
   }
 }
 
