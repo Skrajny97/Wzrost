@@ -4,6 +4,9 @@
 // yet keeps its line icon or vector art.
 
 import { append, h, icon } from './dom.js';
+// [Epickie skórki]
+import { evenBust } from './epic-size.js';
+// [/Epickie skórki]
 import { RESOURCE_ICONS } from './icons.js';
 import { sharp } from './sharp.js';
 import { state } from './state.js';
@@ -2054,18 +2057,20 @@ export function portraitSprite(classId, appearance, { bust = false, skin, evolut
   // out at the sides instead of ending in a hard cut (styles.css).
   const look = outfitLook(outfit);
   const whole = bust && look && id.startsWith(`${look}-`);
-  return sharp(
-    h('img', {
-      src: `/art/portraits/${file}.png`,
-      alt: '',
-      width,
-      height,
-      class: `sprite sprite--portrait${bust ? ' sprite--bust' : ''}${whole ? ' sprite--outfit' : ''}`,
-      style: off ? { objectPosition: `calc(50% - ${off}px) 0` } : undefined,
-      decoding: 'async',
-      draggable: 'false',
-    }),
-  );
+  const image = h('img', {
+    src: `/art/portraits/${file}.png`,
+    alt: '',
+    width,
+    height,
+    class: `sprite sprite--portrait${bust ? ' sprite--bust' : ''}${whole ? ' sprite--outfit' : ''}`,
+    style: off ? { objectPosition: `calc(50% - ${off}px) 0` } : undefined,
+    decoding: 'async',
+    draggable: 'false',
+  });
+  // [Epickie skórki]
+  if (whole && livingMap('portraits', appearance, outfit)) return evenBust(image, off);
+  // [/Epickie skórki]
+  return sharp(image);
 }
 
 // A face in a small round icon (the Labirynt's fighters): the picture

@@ -30499,6 +30499,7 @@ p.gmap-sheet-line {
   left: var(--trail-room, 0px);
 }
 
+.epic-figure--soft,
 .scene-walk--soft .epic-figure,
 .scene-walk--soft .epic-marks,
 .scene-walk--soft-afoot .scene-member--afoot .epic-figure,
@@ -30518,6 +30519,40 @@ p.gmap-sheet-line {
   image-rendering: auto;
 }
 
+/* Such a figure on its portrait, with a whole number of the screen's pixels to
+   each of its own: the size and the place come from epic-size.js, and all that
+   keeps to the figure takes them, its light, the halo of an aura and a pet. */
+.portrait-art--even > .sprite--portrait,
+.portrait-art--even .portrait-pet-figure {
+  inset: auto auto var(--even-bottom) var(--even-left);
+  width: var(--even-width);
+  height: var(--even-height);
+}
+
+.portrait-art--even > .sprite--portrait {
+  max-width: none;
+  object-fit: fill;
+}
+
+/* (A few rows higher than the picture: epic-fx.js epicPortrait.) */
+.portrait-art--even > .epic-portrait {
+  height: auto;
+}
+
+.portrait-art--even .portrait-pet-figure {
+  translate: none;
+}
+
+.portrait-art--even .portrait-pet-figure--ground {
+  bottom: 0;
+}
+
+/* Another player's (.profile-portrait): with room for two of a plain screen's
+   pixels to each of the figure's. */
+.profile-portrait:has(.epic-portrait) {
+  width: 188px;
+}
+
 /* An epic skin's card in the Sklep Systemu (epic-card.js). Its tag is a plate of
    gold among the outlined ones (.shop-until). */
 .shop-epic {
@@ -30528,38 +30563,56 @@ p.gmap-sheet-line {
   font-weight: 700;
 }
 
-/* Under all of the card the character on its way, in a scene no higher than it
-   needs (--high, in the scene's own pixels): the land behind keeps to the path
-   and not to the sky, and is a little darker, so that the skin stands out. */
+/* The character in it twice as large as on the other cards, on a calm dark
+   ground: on a phone over the words, across the card; beside them where the list
+   itself has room for both (on a tablet it is as narrow as on a phone). The box is
+   as high as the figure (--even-height, epic-size.js), with a little over its
+   head. */
+.shop-items:has(> .shop-item--epic) {
+  container-type: inline-size;
+}
+
 .shop-item--epic {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.shop-show {
+  height: calc(var(--even-height, 256px) + 12px);
+  aspect-ratio: auto;
+  background: radial-gradient(ellipse 150px 170px at 50% 58%, #2b342f, #171d18 62%, #101410);
+}
+
+/* Its name is larger too, with the tag beside it where both fit in a line. */
+.shop-item--epic .shop-item-text {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
 }
 
-.shop-way,
-.shop-way-note {
+.shop-item--epic .shop-item-text > p {
   flex: 0 0 100%;
-  min-width: 0;
 }
 
-.shop-way {
-  border: 1px solid var(--bark-line);
-  border-radius: 4px;
+.shop-item--epic .shop-item-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 22px;
 }
 
-.shop-way-note {
-  margin: 0;
-}
+@container (min-width: 600px) {
+  .shop-item--epic {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 18px;
+  }
 
-.shop-way .scene-walk {
-  height: calc(var(--high) * var(--far, 1));
-  border-radius: 3px;
-}
-
-.shop-way .scene-land {
-  top: auto;
-  bottom: 0;
-  height: 192px;
-  opacity: 0.72;
+  .shop-show {
+    width: 248px;
+  }
 }
 /* [/Epickie skórki] */
 

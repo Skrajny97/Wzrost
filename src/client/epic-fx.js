@@ -69,16 +69,18 @@ function begin(clock, part) {
  * The figure of an epic skin on the way, alive over its picture.
  * @param {Clock} clock
  * @param {HTMLElement} box the picture's, as large as one of its frames
- * @param {{ src: string, life: Life, size: Size, place: 'walk' | 'ride', seed: number, fps?: number, lag?: number, marks?: boolean, back?: number, hide: (drawn: boolean) => void }} how
+ * @param {{ src: string, life: Life, size: Size, place: 'walk' | 'ride', seed: number, fps?: number, lag?: number, marks?: boolean, back?: number, pixels?: () => number, hide: (drawn: boolean) => void }} how
  *   `fps`, `lag`: the pictures a second of what carries it and how far they are ahead of the scene (ms);
  *   `marks`, `back`: whether its steps leave marks, and how far the road goes back in a tick;
+ *   `pixels`: how many of the screen's pixels one of its own takes, where that may be no whole number (evenly drawn, `soften`);
  *   `hide`: takes the picture itself away while the figure is drawn
  */
-function enliven(clock, box, { src, life, size, place, seed, fps = TICKS, lag = 0, marks = false, back, hide }) {
+function enliven(clock, box, { src, life, size, place, seed, fps = TICKS, lag = 0, marks = false, back, pixels, hide }) {
   withFigure(src, life, place, size, (figure) => {
     const { width, height } = figure;
     const canvas = h('canvas', { class: 'epic-figure', width, height, 'aria-hidden': 'true' });
-    const board = boardOn(canvas);
+    const small = pixels ? h('canvas', { width, height }) : canvas;
+    const board = boardOn(small);
     if (!board) return;
     Object.assign(canvas.style, { left: `${-figure.room.left}px`, top: `${-figure.room.top}px`, width: `${width}px`, height: `${height}px` });
     canvas.hidden = true;
@@ -95,6 +97,7 @@ function enliven(clock, box, { src, life, size, place, seed, fps = TICKS, lag = 
         if (moves) {
           paintFigure(figure, ownTick(tick, seed), board, how);
           board.show();
+          if (pixels) soften(small, canvas, pixels());
         }
         if (moves === alive) return;
         alive = moves;
@@ -106,14 +109,35 @@ function enliven(clock, box, { src, life, size, place, seed, fps = TICKS, lag = 
 }
 
 /**
+ * One whose pixels take no whole number of the screen's, as of those on foot,
+ * who walk smaller beside riders: the picture `small` enlarged on its `canvas` to
+ * the next whole number of them and brought down from there by the browser,
+ * softly, so that all its pixels are alike (as sharp.js does).
+ * @param {HTMLCanvasElement} small
+ * @param {HTMLCanvasElement} canvas
+ * @param {number} pixels
+ */
+function soften(small, canvas, pixels) {
+  const whole = Math.abs(pixels - Math.round(pixels)) < 0.01;
+  const times = whole ? 1 : Math.max(1, Math.ceil(pixels));
+  canvas.classList.toggle('epic-figure--soft', !whole);
+  if (canvas.width !== small.width * times) Object.assign(canvas, { width: small.width * times, height: small.height * times });
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  context.imageSmoothingEnabled = false;
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.drawImage(small, 0, 0, canvas.width, canvas.height);
+}
+
+/**
  * A walker (scenes.js member): `element` shows its frames until then. Its steps
  * leave marks on the road where `marks` says so.
  * @param {Clock} clock
  * @param {HTMLElement} holder
  * @param {HTMLElement} element
- * @param {{ src: string, life: Life, size: Size, seed: number, marks: boolean, speed: number, bottom: string, apart?: boolean }} how
+ * @param {{ src: string, life: Life, size: Size, seed: number, marks: boolean, speed: number, bottom: string, apart?: boolean, pixels?: () => number }} how
  *   `speed`: how many of its own pixels a second the road goes back; `bottom`: where its box stands over the holder's;
- *   `apart`: in a line where they go clear of each other (road)
+ *   `apart`: in a line where they go clear of each other (road); `pixels`: enliven, for one who walks smaller
  */
 export function epicWalk(clock, holder, element, { marks, speed, bottom, apart, ...how }) {
   const { src, life, size } = how;
@@ -244,9 +268,11 @@ function road(clock, holder, living, place, { loop, fps, lag, speed, off = false
 // ---- Over a portrait ----
 
 /**
- * What lives in a portrait: the figure on a canvas over its picture `image`, in
- * the same box and as sharp as it is there (sharp.js: enlarged so many times,
- * then brought to its size).
+ * What lives in a portrait: the figure on a canvas over its picture `image`,
+ * where it stands and as large (epic-size.js), with a few empty rows over it, so
+ * that Safari has whole pixels for it (inSixes); in a box too small for that, as
+ * sharp as the picture is there (sharp.js: enlarged so many times, then brought
+ * to its size).
  * @param {HTMLImageElement} image
  * @param {Life} life
  */
@@ -259,6 +285,7 @@ export function epicPortrait(image, life) {
     const small = h('canvas', { width, height });
     const board = boardOn(small);
     if (!board) return;
+    let room = -1;
     let times = 0;
     // (By the picture: the canvas itself is on the screen only once it is drawn.)
     begin(sceneClock(image, canvas, 0), {
@@ -269,17 +296,19 @@ export function epicPortrait(image, life) {
         if (canvas.hidden) return;
         const sharpness = Number(image.dataset.sharp) || 0;
         const now = Math.max(1, sharpness);
-        if (times !== now) {
+        const over = image.dataset.sharp === 'even' ? inSixes(height) - height : 0;
+        if (times !== now || room !== over) {
           times = now;
+          room = over;
           canvas.width = width * now;
-          canvas.height = height * now;
+          canvas.height = height * now + over;
           context.imageSmoothingEnabled = false;
         }
         canvas.classList.toggle('epic-portrait--soft', sharpness > 0);
         paintFigure(figure, tick, board);
         board.show();
         context.clearRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(small, 0, 0, canvas.width, canvas.height);
+        context.drawImage(small, 0, over, width * now, height * now);
       },
     });
   });
