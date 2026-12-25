@@ -17,8 +17,9 @@
 // between two frames.
 
 import { hutsArt } from './art.js';
+import { SAFARI } from './flight.js';
 import { groundOf } from './huts-ground.js';
-import { bubble, bubbleOf, bubblePictures, campfire, ice, mini, troubleAt, troubleInRoom, troublePictures, visitor, visits } from './huts-life.js';
+import { bubble, bubbleOf, bubblePictures, campfire, forgetMinis, ice, mini, troubleAt, troubleInRoom, troublePictures, visitor, visits } from './huts-life.js';
 import { ROOM } from './huts-plan.js';
 
 const GLOW = 32;
@@ -148,11 +149,20 @@ function picture(id) {
   return loading;
 }
 
+// In Safari's engine every canvas of the glade stays in the page's own memory,
+// as the mounts' and the chests' do (strip.js, gate-chest-fx.js), and not in
+// the graphics'. There small pictures come from canvas to canvas four times as
+// fast and the scene of a window ten times (tools/iphone-glade.mjs), and what
+// is painted once does not hang on the graphics' memory, which a phone may
+// take from a page that is away.
+const KEPT = SAFARI ? { willReadFrequently: true } : undefined;
+
+// A canvas off the screen; `reads`: its pixels are read back.
 function board(width, height, reads = false) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  const context = canvas.getContext('2d', reads ? { willReadFrequently: true } : undefined);
+  const context = canvas.getContext('2d', reads ? { willReadFrequently: true } : KEPT);
   context.imageSmoothingEnabled = false;
   return [canvas, context];
 }
@@ -408,6 +418,21 @@ export class HutsPicture {
     return canvas;
   }
 
+  // The player is back at the page. While it was away a phone may have taken
+  // from it what its canvases held, and the still picture is painted only
+  // once: whether it is gone, and with it all that was kept, so that the next
+  // `show` has to make them anew.
+  back() {
+    const room = this.plan?.rooms[0];
+    if (!room || !this.still) return false;
+    const [x, y] = [room.x + ROOM.width / 2, room.y + ROOM.height / 2];
+    if (this.still.getContext('2d').getImageData(x, y, 1, 1).data[3] > 0) return false;
+    for (const kept of [signs, lying, lights]) kept.clear();
+    forgetMinis();
+    Object.assign(this, { key: null, lines: {}, high: null, part: null });
+    return true;
+  }
+
   // Who stands under a point of the plan, or null: their spot now, a little
   // wider than the drawing, for a finger (`reach`). With `asking` only those
   // with something over their heads, and that with them: from afar the others
@@ -503,17 +528,19 @@ export class HutsPicture {
     if (canvas.width !== wide * times || canvas.height !== high * times) {
       canvas.width = wide * times;
       canvas.height = high * times;
-      this.out = canvas.getContext('2d', { alpha: false });
-      this.out.imageSmoothingEnabled = false;
+      this.out = canvas.getContext('2d', { alpha: false, ...KEPT });
     }
+    // Set each time: a canvas given back to the page forgets it.
+    this.out.imageSmoothingEnabled = false;
     this.out.drawImage(this.small, Math.round(this.left), 0, wide, high, 0, 0, wide * times, high * times);
   }
 
   // A part of the picture as it is now (`box`, in the plan's pixels) on a
   // canvas of a sheet, four times its size; `cast` for a moment with
   // somebody, who then stand there alone, `dark` how dark it is, `cold` with
-  // the fire gone out.
-  stage(canvas, { x, y, wide, tall, cast = null, dark = 0, cold = false, table = false }, time) {
+  // the fire gone out; `walls`: from where to where the room in it reaches,
+  // with nothing of what lies beside its hut.
+  stage(canvas, { x, y, wide, tall, cast = null, dark = 0, cold = false, table = false, walls = null }, time) {
     if (!this.plan || !this.still) return;
     if (this.part?.canvas.width !== this.plan.width || this.part.canvas.height !== tall) [, this.part] = board(this.plan.width, tall);
     const { held, people } = this;
@@ -528,11 +555,16 @@ export class HutsPicture {
       this.part.fillStyle = `rgba(6,8,22,${dark})`;
       this.part.fillRect(0, 0, this.plan.width, tall);
     }
+    if (walls) {
+      this.part.fillStyle = '#120d0b';
+      this.part.fillRect(x, 0, walls[0] - x, tall);
+      this.part.fillRect(walls[1], 0, x + wide - walls[1], tall);
+    }
     if (canvas.width !== wide * 4) {
       canvas.width = wide * 4;
       canvas.height = tall * 4;
     }
-    const out = canvas.getContext('2d');
+    const out = canvas.getContext('2d', KEPT);
     out.imageSmoothingEnabled = false;
     out.drawImage(this.part.canvas, x, 0, wide, tall, 0, 0, wide * 4, tall * 4);
   }
@@ -541,6 +573,7 @@ export class HutsPicture {
   compose(c, cam, high, time) {
     const { plan, pictures: loaded } = this;
     const { width } = plan;
+    c.imageSmoothingEnabled = false;
     c.globalAlpha = 1;
     c.fillStyle = '#0c120b';
     c.fillRect(0, 0, width, high);

@@ -7,6 +7,9 @@
 # screenshots and report.md go to the iphone-checks branch, and the run fails
 # when a step does. With `what: measure` it measures instead what the game's
 # moving things cost in that engine (tools/webkit-cost.mjs, cost.md there).
+# With `glade` the local server has the Bractwa module on, and the check goes
+# through the Teren Bractw too (tools/iphone-glade.mjs, some five minutes
+# more); without it the game is the one players have.
 
 name: iPhone (WebKit)
 
@@ -19,9 +22,13 @@ on:
         options: [check, measure]
         default: check
       only:
-        description: Przy measure tylko te części (np. Wierzchowce), po przecinku; puste to wszystkie
+        description: Przy measure tylko te części (np. Wierzchowce), po przecinku; puste to wszystkie. Przy check z Terenem Bractw „teren” pomija resztę gry
         required: false
         default: ''
+      glade:
+        description: Z Terenem Bractw (moduł włączony tylko na serwerze tego zadania)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -36,6 +43,8 @@ jobs:
     # Playwright 1.56.1 has no WebKit for the newer ubuntu-latest (26.04).
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ inputs.what == 'measure' && 45 || 30 }}
+    env:
+      DIR: ${{ inputs.what == 'measure' && 'checks/iphone-cost' || inputs.glade && 'checks/iphone-glade' || 'checks/iphone' }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -49,29 +58,30 @@ jobs:
       # Over https, as on insightrpg.com: Safari keeps the Secure login
       # cookie only from an https page.
       - name: Gra na miejscu
+        env:
+          MODULE: ${{ inputs.glade && '--var BROTHERHOODS:on' || '' }}
         run: |
           npx wrangler d1 migrations apply DB --local
-          npx wrangler dev --local-protocol https --var TEST_LOGINS: > "$RUNNER_TEMP/dev.log" 2>&1 &
+          npx wrangler dev --local-protocol https --var TEST_LOGINS: $MODULE > "$RUNNER_TEMP/dev.log" 2>&1 &
           for i in $(seq 1 120); do curl -sk -o /dev/null https://127.0.0.1:8787/api/health && break; sleep 1; done
           curl -skf https://127.0.0.1:8787/api/health
       - name: Koszt animacji
         if: ${{ inputs.what == 'measure' }}
         env:
           BROWSER: webkit
-          OUT: checks/iphone-cost
+          OUT: ${{ env.DIR }}
           ONLY: ${{ inputs.only }}
         run: node tools/webkit-cost.mjs
       - name: Przejście gry
         if: ${{ inputs.what != 'measure' }}
         env:
           BROWSER: webkit
-          OUT: checks/iphone
+          OUT: ${{ env.DIR }}
+          ONLY: ${{ inputs.only }}
         run: node tools/iphone-check.mjs
       # Also after a failed step: its screenshot shows what went wrong.
       - name: Zapis na gałęzi iphone-checks
         if: ${{ always() }}
-        env:
-          DIR: ${{ inputs.what == 'measure' && 'checks/iphone-cost' || 'checks/iphone' }}
         run: |
           [ -d "$DIR" ] || exit 0
           mkdir -p "$RUNNER_TEMP/checks" && cp -r "$DIR/." "$RUNNER_TEMP/checks/"

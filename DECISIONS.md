@@ -3901,6 +3901,15 @@ Autor przeszedł polanę na wersji testowej, na telefonie szerokości 384 px: �
 11. **Język.** Każde okno zaczyna od tego, co się dzieje, i mówi pełnymi zdaniami. Koniec dnia i powroty podaje godziną („jutro o 8:00”), a nie „za 9 h”. Zniknęły skróty w rodzaju „+168 / −7 na drogę / Kuźnia”: jest „około 168 drewna” i „3 narzędzi, bo Kuźnia zostanie bez Gniewka”. Słowa mieszkańców, opowieści mistrzów, kłopoty i święta zostały takie, jak je autor przyjął.
 12. **Procenty zamiast ułamków.** „O 40% więcej” i „o 20% wolniej” zamiast „o dwie piąte” i „o jedną piątą”. Drogi mają w danych pole `toward` („jest w drodze nad jezioro”).
 13. **Testy:** `test/huts-screen.test.js` (układ, „Co teraz”, zdania dębu i czasu), `test/narrator-glade.test.js` (pierwsza wizyta, migracja), `test/brotherhood-skip.test.js`, wóz i okno pierwszej wizyty w `test/brotherhood-place-api.test.js`. `tools/layout-check.cjs --only bractwa` otwiera wszystkie okna polany.
+14. **Polana w silniku Safari.** Płótna gry psuły się już na iPhone'ach (wierzchowce w kawałkach, strona padająca przy skrzyni), więc `tools/iphone-glade.mjs` przechodzi całą polanę po zwykłym przejściu gry na iPhonie (workflow „iPhone (WebKit)” z opcją `glade`; moduł włącza się wtedy tylko na serwerze tego zadania): pierwszą wizytę, każde okno, lupę, przesuwanie i przenoszenie palcem, powrót do gry i minutę na pełnej polanie. Mierzy też koszt jednego obrazu i pamięć płócien. Co znalazło i co się zmieniło:
+    - **Przenoszenie osoby palcem nie działało.** Ten silnik odwołuje palec tuż przed jego podniesieniem, gdy wypada to nad inną izbą. Teraz osoba wraca na miejsce dopiero wtedy, gdy po odwołaniu nic już nie przychodzi.
+    - **Jeden rząd pikseli w środku polany był wyższy albo niższy od innych**, także w Chromie, przy gęstości ekranu autora też. Przeglądarka zaokrągla wielkość płótna podaną w pikselach strony, więc płótno ma teraz wielkość własnych pikseli i jest pomniejszane w całości. Sprawdzone punkt po punkcie przy gęstościach 2, 2,625, 2,75, 2,8125 i 3.
+    - **W Safari płótna polany leżą w zwykłej pamięci strony**, jak wierzchowce i monety ze skrzyni: jedna klatka sceny w okienku kosztuje tam 3 ms zamiast 33.
+    - **Pod otwartym okienkiem polana stoi**, a rusza się tylko scena w okienku. Dotyczy wszystkich telefonów.
+    - **Po powrocie do gry** polana od razu pokazuje, co się zmieniło (dotąd nawet po pięciu minutach). Gdy telefon opróżnił w tym czasie płótna, maluje się od nowa. Gdy odświeżenie się nie uda, zostaje to, co było widać.
+    - **Na niskiej stronie** (iPhone w Safari, między paskami) zakładki przy brzegach ekranu zasłaniały „jedzenie” i „pomoc”. Pasek zapasów ma tam marginesy.
+    - **Scena izby w okienku** ma po bokach ciemną ścianę zamiast jasnych pasów śniegu między chatami.
+    - **Czego nie wiadomo.** Prawdziwego iPhone'a nikt nie sprawdził. Silnik na Linuksie nie ma gestów telefonu ani jego układu graficznego, więc płynności, grzania i zachowania przy dłuższym przytrzymaniu palca to nie pokazuje.
 
 ## Towarzysze w strojach form: kod na gałęzi roboczej, męskie formy trzeciego, czwartego i piątego etapu na ocenie (#371, 2421–2465, 19.12.2026)
 
@@ -23185,3 +23194,7 @@ Autor, 24.12.2026: „Trzeba też dodać skórki które są bardziej efektowne i
     - portret na karcie żyje tym samym kodem co w profilu;
     - pasek jest wysoki na tyle, ile potrzebuje ten, kto w nim idzie, i rusza się tylko na ekranie. Idzie w takcie portretu, więc telefon budzi się raz dla obu. Wierzchowce rysowane poza wątkiem strony muszą zostać na stronie: wyjęte z niej i włożone z powrotem stałyby w miejscu.
 13. **Testy:** `test/epic-fx.test.js` (pętla bez skoku, kolory, twarz, to samo życie w każdym odcieniu, ślad pod stopą, nic uciętego, co dostaje strona), `test/epic-card-page.test.js` (karta w sklepie), `test/epic-skins.test.js` (przełącznik, braki i dzień premiery), `test/ios-client.test.js`. `tools/layout-check.cjs` otwiera też listę płatnych skórek, z epicką, gdy EPIC_SKINS jest włączone.
+
+## Ramka wokół krzyżyka na iPhonie (25.12.2026)
+
+Sprawdzenie w silniku Safari pokazało, że na iPhonie każde okno gry otwiera się z turkusową ramką wokół „X”, a karta narratora z ramką wokół „Dalej”: Safari rysuje ją wokół wszystkiego, co strona zaznacza sama. Po stuknięciu albo kliknięciu ramkę mają teraz tylko pola do pisania (`data-by-pointer` w `src/client/keys.js` i `styles.css`), a przy przyciskach wraca z pierwszym klawiszem klawiatury. Android i komputer wyglądają jak dotąd. Pilnuje tego `test/focus-ring.test.js`.
