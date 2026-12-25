@@ -89,7 +89,7 @@
     "name": "Osada",
     "level": 20,
     "feature": "settlement",
-    "message": "Odblokowano Osadę. Mieszkańcy czekają w zakładce Świat."
+    "message": "Odblokowano Osadę. Mieszkańcy czekają w zakładce Osada."
   },
   {
     "id": "cultivation",
@@ -102,7 +102,7 @@
     "name": "Arena",
     "level": 25,
     "feature": "arena",
-    "message": "Odblokowano Arenę. W Osadzie zmierzysz się na niej z postaciami innych graczy."
+    "message": "Odblokowano Arenę. W zakładce Osada zmierzysz się na niej z postaciami innych graczy."
   },
   {
     "id": "party",

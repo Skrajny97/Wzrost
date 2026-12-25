@@ -27,10 +27,10 @@ import { standingOf } from './settlement.js';
  * @param {Reputation} before
  * @param {number} level
  * @param {Content} content
+ * @param {{ hours: number[], title: string }} [start] the numbers, where the glade itself is not in the content
  * @returns {{ rows: ({ brotherhood: string, index: number } & Gifts)[], all: Gifts, title: string | null } | null}
  */
-export function startGifts(before, level, content) {
-  const { hours, title } = content.brotherhoodPlace.start;
+export function startGifts(before, level, content, { hours, title } = content.brotherhoodPlace.start) {
   const rows = content.settlement.brotherhoods.flatMap((/** @type {{ id: string }} */ { id }) => {
     const points = before[id] ?? 0;
     const { index } = standingOf(points, content);

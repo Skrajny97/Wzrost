@@ -2837,6 +2837,14 @@
       "big": {
         "name": "Brotherhood Grounds"
       }
+    },
+    "0.8.81": {
+      "title": "Version 0.8.81",
+      "body": "- After your feedback the Brotherhood Grounds leave the game, and the Settlement works as it did before.\n- Your old standings and discounts with the Brotherhoods are back, together with the points you earned today. The gifts you have taken stay with you.\n- Ten sweeps in every Portal, their bigger loot and the new chances in Invasions stay."
+    },
+    "0.8.82": {
+      "title": "Version 0.8.82",
+      "body": "- The gifts the Brotherhoods gave out on the Brotherhood Grounds are due to everyone who had a standing with them. If you did not collect yours in time, they are waiting for you in the Settlement.\n- What they are worth depends on your standings and level on 25 December, and you collect them once.\n- A Friend of any of the Brotherhoods also gets the title “The Old Guard”."
     }
   }
 }

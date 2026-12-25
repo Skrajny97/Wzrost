@@ -311,6 +311,9 @@ function prepare(built, lang) {
   // The brotherhoods' place (brotherhood-place.js), only where BROTHERHOODS is on.
   const place = built.brotherhoodPlace;
   Object.defineProperty(built, 'brotherhoodPlace', { get: () => (brotherhoodsOn() ? place : null) });
+  // The numbers of its gifts for the standings of before, which wait in the
+  // Osada without it (giftsLeft in fresh-start.js).
+  built.brotherhoodStart = place?.start ?? null;
 
   // The Osada with the Bractwa module (#366; withBrotherhoodsModule) where BROTHERHOODS is on (features.js), and
   // without anything of it elsewhere, as before it.

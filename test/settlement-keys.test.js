@@ -42,6 +42,10 @@ function writtenKeys() {
   const after = sources['hunts.js'].match(/function settlementAfterHunt[\s\S]*?\n}\n/)[0];
   for (const match of after.matchAll(/next\.(\w+)\s*=/g)) add(match[1], 'hunts.js');
   for (const key of Object.keys(ELSEWHERE)) keys.delete(key);
+  // The standings of before the glade are turned back into the standings
+  // while BROTHERHOODS is off, as here (asBefore in fresh-start.js;
+  // test/fresh-start.test.js).
+  keys.delete('before');
   return keys;
 }
 
@@ -63,6 +67,7 @@ test('settlementOf keeps every key the game writes into the Osada', () => {
     'marketTrade',
     'forge',
     'forgeTrade',
+    'gifted',
   ];
   const stored = Object.fromEntries(keys.map((key) => [key, key === 'test' ? true : { probe: key }]));
   const kept = settlementOf({ settlement: JSON.stringify(stored) });

@@ -3833,7 +3833,7 @@ Flagi nie ma dziś w `wrangler.jsonc`, więc moduł jest wyłączony w grze i na
 
 ### W dniu, w którym autor powie „włącz”
 
-1. **Najpierw wersja testowa:** `"BROTHERHOODS": "on"` w `env.test.vars` w `wrangler.jsonc`, a dopiero po następnym słowie autora w `vars` gry. Każde z tych słów to osobna zgoda. **Wersja testowa: włączona 25.12.2026** (autor: „włącz Bractwa na wersji testowej”). **Gra: włączona 25.12.2026 wieczorem, w 0.8.80** (autor: „wdrażaj 0.8.80 i Teren Bractw w takim razie”).
+1. **Najpierw wersja testowa:** `"BROTHERHOODS": "on"` w `env.test.vars` w `wrangler.jsonc`, a dopiero po następnym słowie autora w `vars` gry. Każde z tych słów to osobna zgoda. **Wersja testowa: włączona 25.12.2026** (autor: „włącz Bractwa na wersji testowej”). **Gra: włączona 25.12.2026 wieczorem, w 0.8.80** (autor: „wdrażaj 0.8.80 i Teren Bractw w takim razie”). **Cofnięta tego samego wieczoru, w 0.8.81**, zob. „Teren Bractw cofnięty”.
 2. **Ślady starego modułu.** Według tych zapisów flaga nie była włączona ani w grze, ani na wersji testowej, ale danych graczy nikt nie sprawdzał. Przed włączeniem jedno zapytanie na bazie gry:
 
    ```sql
@@ -3940,6 +3940,7 @@ Autor przeszedł polanę na wersji testowej, na telefonie szerokości 384 px: �
     - **Za każdy dawny stopień gracz dostaje raz:** złoto warte 1, 4, 12 albo 24 godziny eksploracji na jego poziomie (Znajomy, Stały klient, Zaufany, Przyjaciel) i wszystko, co te stopnie dawały, jeszcze raz, razem z Punktami Systemu. Kto u kogokolwiek był Przyjacielem, dostaje tytuł „Stara Gwardia”. To osiągnięcie, które widzą tylko ci, którzy je mają.
     - **Dawne zniżki działają jeszcze 30 dni od otwarcia polany**, do końca dnia czasu polskiego, albo do chwili, gdy nowy stopień da więcej. Przy każdym Bractwie liczy się lepszy z dwóch stopni. Dotyczy to wszystkiego, co stopień daje w grze: zniżek, premii, liczby ofert na Targowisku i lepszych zleceń. Karta Bractwa mówi, do kiedy.
     - **Okno „Nowy początek”** ma wiersz dla każdego Bractwa, u którego gracz miał stopień, i jeden przycisk „Odbierz”. Kto je zamknie, znajdzie podarunki w „Co teraz”. Nie przepadają.
+    - **Karta „Akceptacja Bractw” w Osadzie** mówi najpierw o podarunkach, a po ich odebraniu, do kiedy działają dawne zniżki. Kto po staremu zajrzałby do Osady przed polaną, widziałby tam cztery razy „Obcy” i mógłby pomyśleć, że wszystko stracił (25.12.2026, znalezione przy sprawdzaniu 0.8.80).
     - **Raz, także przy kilku stuknięciach naraz.** Wypłata, znak, że została odebrana, i tytuł idą jednym zapisem, który przechodzi tylko wtedy, gdy postać jest taka, jak ją odczytano. Test wysyła cztery żądania naraz.
     - **Bez migracji.** Dawny stopień zostaje w stanie Osady (`before`), a zamiana dzieje się przy odczycie i tylko przy włączonym BROTHERHOODS. Dopóki moduł jest wyłączony, w grze nic się nie zmienia i nic się nie zapisuje. Gdyby go kiedyś wyłączyć, liczy się lepszy z dwóch stopni, więc nikt nic nie traci. Dzień otwarcia zapisuje pierwsze żądanie po włączeniu (`glade_opened_at` w `server_settings`), tak jak przy statystykach rozdawanych ręcznie.
 
@@ -23314,3 +23315,24 @@ Autor: „sprawdź jeszcze dzisiaj i jutro jak często obrońca wygrywa żeby ni
 4. **Poziom liczy się słabiej** (`strength.levels` 0,6 zamiast 0,8), a najsłabszy Najeźdźca, który może zaatakować, ma 0,58 siły obrony (`strength.least`, przedtem 0,7 według dawnego wzoru).
 5. **Czego się spodziewać:** z dopasowania do prawdziwych walk obrona sama wygra około 49%, we dwoje 40%, we troje 53%, razem mniej więcej co drugą. Błąd tych przewidywań to około 8 punktów procentowych w każdą stronę, więc 26.12.2026 o 19:00 liczę nowe walki jeszcze raz.
 6. **Testy:** `test/invasions.test.js`.
+
+## Teren Bractw cofnięty (0.8.81, 25.12.2026)
+
+Autor, godzinę po wejściu modułu do gry (19:12 czasu polskiego), ze zrzutem komentarzy pod „Co nowego?”: „cofamy teren bractw, źle przyjęte bardzo, trzeba do poprzedniego stanu przywrócić”.
+
+1. **Co pisali gracze:** za dużo naraz i za mało intuicyjnie, budowy i wóz są zbyt pokręcone, a sama Osada spełniała tę rolę i wszyscy zdążyli się do niej przyzwyczaić. Jeden dodał, że dąb można by posadzić w Osadzie.
+2. **`BROTHERHOODS` jest w grze znów wyłączone.** Kod zostaje za flagą, a na wersji testowej moduł dalej działa. Nie wraca do gry bez jasnej komendy autora.
+3. **Stopnie u Bractw wracają** (`asBefore` w `src/server/fresh-start.js`): dawne punkty i te zdobyte przez tę godzinę razem. Nagrody za dawne stopnie liczą się jako odebrane, bo „Nowy początek” zapominał, które były, a jego podarunki dawały je wszystkie jeszcze raz. Zapis Osady po powrocie nie ma już `before`, więc nic nie dodaje się dwa razy, a `gifted` pamięta, kto podarunki wziął.
+4. **Zostaje u graczy:** podarunki z „Nowego początku”, tytuł „Stara Gwardia” i to, co zebrali na polanie. Łowy zaczęte na Łowisku kończą się zwykłym raportem. Miejsca postaci zostają w tabeli `brotherhood_places`, niewidoczne.
+5. **Zostaje też w grze** reszta 0.8.80: Portale i Najazdy.
+6. **Test:** „off again…” w `test/fresh-start.test.js`; przejście na lokalnym serwerze: ta sama postać z polaną, podarunkami i łowami, a potem z wyłączoną flagą.
+
+## Podarunki od Bractw dla wszystkich pozostałych (0.8.82, 25.12.2026)
+
+Podarunki z „Nowego początku” zdążyło odebrać na polanie 110 graczy, zanim moduł zniknął z gry. Autor, zapytany o resztę: „daj te podarunki wszystkim pozostałym”.
+
+1. **Kto:** każda postać, która miała u któregoś Bractwa co najmniej stopień Znajomy (50 punktów) i nie odebrała podarunków na polanie. Kto je wziął, nie dostaje ich drugi raz.
+2. **Ile:** dokładnie tyle, ile na polanie (`startGifts`): złoto według poziomu i stopnia, nagrody za wszystkie osiągnięte stopnie jeszcze raz, a dla Przyjaciela któregokolwiek z Bractw tytuł „Stara Gwardia”.
+3. **Z jakiego dnia:** stopnie i poziom spisuje migracja `0333_standing_gifts.sql` w tabeli `standing_gifts` w chwili wdrożenia, więc dobijanie stopni później nic nie zmienia. Osobna tabela, a nie kolumna, bo `characters` ma już 97 ze 100 kolumn, na które pozwala D1.
+4. **Gdzie:** karta „Podarunki od Bractw” nad „Akceptacją Bractw” w Osadzie, z przyciskiem „Odbierz” i kropką przy zakładce, bez terminu. Po odebraniu wiersz znika z tabeli, a Osada pamięta to w `gifted`, więc gdyby polana kiedyś wróciła, nikt nie dostanie ich ponownie.
+5. **Cel osiągnięcia „Stara Gwardia”** nie wspomina już o Terenie Bractw: „Miej stopień Przyjaciel w którymś z Bractw 25 grudnia 2026.”
