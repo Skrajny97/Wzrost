@@ -557,7 +557,10 @@ export function drawOrder({ character, reputation = {}, seed, weekly = false, av
         quality = true;
       }
     }
-    if (weekly) count *= several ? orders.weekly.each : orders.weekly.count;
+    // Twice an ordinary order of each of the week's goods, but of materials,
+    // of which an ordinary one asks for a few, as many as the week's order
+    // always might (the author, 4.11.2026: 8 or 17 were too many then).
+    if (weekly) count *= several && kind !== 'material' ? orders.weekly.each : orders.weekly.count;
     count = Math.max(1, Math.round(count * goodShare({ kind, key }, content)));
     // A material pays the same for a piece in every order, the week's and a
     // quality one too (the author, 4.11.2026: "Bez sensu ze zlecenia w osadzie

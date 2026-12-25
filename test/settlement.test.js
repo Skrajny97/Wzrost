@@ -418,7 +418,7 @@ describe('the Osada in the engine', () => {
           for (const good of several) {
             if (good.kind !== 'material') continue;
             seen.material += 1;
-            assert.ok(good.count >= 1 && good.count <= 3 * (week ? weekly.each : 1), `${level} ${good.key} ${good.count}`);
+            assert.ok(good.count >= 1 && good.count <= 3 * (week ? weekly.count : 1), `${level} ${good.key} ${good.count}`);
             const rarityId = good.key.slice(4);
             const base = goodPrice(good, content);
             // A piece without the level's reward, which is for the whole order (#404).

@@ -290,7 +290,7 @@
     "reputation": 10,
     "relationGain": 2,
     "weekly": {
-      "$comment": "Zlecenie tygodnia (src/engine/settlement.js: drawOrder, orderHours): od poniedziałku 28.12.2026 prosi o goods różne rzeczy, które gracz już zna, każdej each razy tyle co zwykłe zlecenie, a oprócz ceny rzeczy daje złoto za hours godzin eksploracji (autor o Tablicy, 25.12.2026: „niech będą bardziej zróżnicowane jeszcze i na przykład naprawde drogie wymagajace dwoch czy trzech z odkrytych przez gracza rzeczy”). Wiesza je mistrz jednego z czterech Bractw, także Kompanii Kupców, i mówi jedno ze zdań stories. count i reward to miara jednej rzeczy: najwięcej sztuk, o ile poprosi Tablica (orderCeiling), i cena sztuki w zleceniu tygodnia (reward / count).",
+      "$comment": "Zlecenie tygodnia (src/engine/settlement.js: drawOrder, orderHours): od poniedziałku 28.12.2026 prosi o goods różne rzeczy, które gracz już zna, każdej each razy tyle co zwykłe zlecenie (materiałów count razy, bo zwykłe prosi o 1–3), a oprócz ceny rzeczy daje złoto za hours godzin eksploracji (autor o Tablicy, 25.12.2026: „niech będą bardziej zróżnicowane jeszcze i na przykład naprawde drogie wymagajace dwoch czy trzech z odkrytych przez gracza rzeczy”). Wiesza je mistrz jednego z czterech Bractw, także Kompanii Kupców, i mówi jedno ze zdań stories. count i reward to miara jednej rzeczy: najwięcej sztuk, o ile poprosi Tablica (orderCeiling), i cena sztuki w zleceniu tygodnia (reward / count).",
       "goods": 3,
       "each": 2,
       "hours": 40,
