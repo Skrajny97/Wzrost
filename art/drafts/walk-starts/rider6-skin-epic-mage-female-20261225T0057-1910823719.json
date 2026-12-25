@@ -1,0 +1,23 @@
+{
+  "id": "rider6-skin-epic-mage-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "a tall majestic young woman, the lady of storms, a beautiful human face, light natural skin, a glowing white-gold eye and one thin golden vein of lightning on the cheek, long smooth silver-white hair lying calm on her back down to the shoulder blades, a tall crown of forked golden lightning bolts standing on her brow, a thick mantle of slate blue and violet storm cloud on the shoulders that hangs close behind her from the shoulders as one heavy cloak of storm cloud, calm, in one simple rounded shape, not blown by the wind and not spread wide, one branching bright golden bolt of lightning inside the cloak, a long fitted dark storm-grey robe down to the ankles with silver edges, a silver and gold woven panel in the front and thin golden lightning over the chest, dark boots; this same person riding, no staff, no lightning in the hand, no weapon anywhere, nothing in the hands but the reins; the cape ends behind the saddle above the foot; seated on horseback, not standing, not crouching: sitting astride a saddle that is not drawn, upright with a straight back, seen exactly from the side in a strict profile, facing right; both forearms reaching forward, the two hands together in front of the body holding short reins; only the near leg showing and only one foot in the whole picture: the upper leg lying forward and level from the hip to the knee, the lower leg hanging straight down from the knee, one whole foot at the bottom with the toes pointing right; the far leg not drawn at all; the whole figure inside the picture with room around it; nothing under the rider; isolated figure on a plain background",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-3/portraits/magini-A-gra.png",
+      "usage": "the character's look: this same person, the woman's face with the glowing eyes and the golden vein, the crown of lightning, the silver hair, the storm cloud mantle and cloak with golden lightning, the long storm-grey robe with the woven silver and gold panel and the colours, drawn the same way; not the standing pose and nothing that is held in the hands"
+    },
+    {
+      "path": "art/references/riders/mannequin-rider.png",
+      "usage": "the pose, size and place of the figure: a rider sitting upright on a horse that is not drawn, seen exactly from the side, facing right, the thigh forward and level, the lower leg hanging straight down to one foot, only the near leg, both forearms forward with the hands together on short reins; copy the pose, the size and the place exactly, not its grey colour"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08085185400644938
+  },
+  "images": 4
+}
