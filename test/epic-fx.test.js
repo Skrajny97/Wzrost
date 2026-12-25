@@ -119,6 +119,28 @@ describe('the figure of an epic skin at each tick', () => {
     }
   });
 
+  // The author, 25.12.2026, on the snow that the wind blew off the peak behind
+  // the head: „to z czubka góry można wywalić”. The portrait he took as it is.
+  test('on the way nothing leaves the mountain but what drips from its hem', () => {
+    /** How many rows under the top of the hem the highest pixel outside the drawing lies. */
+    const outside = (figure, seed) => {
+      let highest = Infinity;
+      for (let tick = 0; tick < LOOP; tick += 1) {
+        const base = figure.base[tick % figure.frames];
+        const hem = Math.min(...figure.spots[tick % figure.frames].hem.filter((_, n) => n % 2));
+        const n = at(figure, tick, { seed }).findIndex((colour, one) => colour && !base[one]);
+        if (n >= 0) highest = Math.min(highest, Math.floor(n / figure.width) - hem);
+      }
+      return highest;
+    };
+    for (const { name, figure } of figures.filter(({ skin, place }) => skin.living === 'mountain' && place !== 'portrait')) {
+      for (const seed of [0, 3]) {
+        const highest = outside(figure, seed);
+        assert.ok(highest >= 0, `${name}: something ${-highest} rows over its hem`);
+      }
+    }
+  });
+
   test('nothing is cut off at the edge of its canvas, whose sides are whole sixes (far-view.js)', () => {
     for (const { name, place, figure } of figures) {
       if (place === 'portrait') continue;

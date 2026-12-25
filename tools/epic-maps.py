@@ -14,7 +14,7 @@ the drawing, clear where nothing moves, else
   water, foam   the strand of the current, a pixel wide, from the left, and in
                 the two highest bits how fast it runs (0 at the edge of the
                 cloak, 3 in its middle); how far down the current it lies
-  snow          1 on the ridge, where a glint shows best; the peak
+  snow          0; 0
   crown         the spike, 0 for the band they stand on; how high in it
   lightning     how far down its vein from the shoulder; 0
   vein          the same on the face
@@ -224,9 +224,6 @@ def crown(parts, out):
 
 
 def rest(parts, out):
-    for number, piece in enumerate(pieces(parts == PARTS['snow'])):
-        for y, x in piece:
-            out[y, x, 1:3] = (int(parts[y - 1, x] != PARTS['snow'] or parts[y, x - 1] != PARTS['snow'] or parts[y, x + 1] != PARTS['snow']), number)
     staff = sorted(pieces(parts == PARTS['staff']), key=len, reverse=True)
     if staff:
         middle = np.mean(staff[0], 0)
@@ -266,9 +263,8 @@ def striped(picture, made):
     part, a, b = made[:, :, 0] // 16, made[:, :, 1].astype(int), made[:, :, 2].astype(int)
     current = (part == 1) | (part == 2)
     out[current] = np.stack([(b % 10 < 5) * 90 + 60, (a % 2) * 120 + 60, (a >> 6) * 60 + 60], -1)[current]
-    for value, colour in {3: (250, 250, 250), 4: (255, 0, 200), 8: (160, 255, 0), 9: (0, 200, 80)}.items():
+    for value, colour in {3: (240, 240, 240), 4: (255, 0, 200), 8: (160, 255, 0), 9: (0, 200, 80)}.items():
         out[part == value] = colour
-    out[part == 3] = np.stack([a * 120 + 120] * 3, -1)[part == 3]
     out[part == 5] = np.stack([a * 40 % 256, 200 - b * 5, 60 + b * 5], -1)[part == 5]
     out[(part == 6) | (part == 7)] = np.stack([(a // FAST % 2) * 155 + 100, a * 0 + 80, a * 0], -1)[(part == 6) | (part == 7)]
     out[part == 10] = np.stack([(b // FAST % 2) * (FAR - a) * 8 + 40, 40 + a * 0, 200 - a * 8], -1)[part == 10]
