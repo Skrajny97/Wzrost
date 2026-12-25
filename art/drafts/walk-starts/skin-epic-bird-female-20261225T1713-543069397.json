@@ -1,0 +1,23 @@
+{
+  "id": "skin-epic-bird-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking figure from the first picture, the same pose, the same size and the same place, the same armour, arm and legs, but a woman: the Bird of Vyraj, a tall athletic woman with a narrow waist, a woman's chest and hips and slimmer arms; her forehead, eye and nose are covered by the same polished golden falcon half-mask with one sharp curved beak pointing right and one slanted eye glowing bright turquoise white; below it her human mouth with soft red lips and a small delicate chin are bare, light natural skin; a short crest of emerald feathers with golden tips rises from the golden brow and sweeps back over the top of her head; from under the crest long wavy copper red hair falls behind the neck straight down her back to the waist in one calm simple shape, not blown by the wind; a small mantle of overlapping emerald feathers with thin golden edges on the shoulder; close-fitting emerald armour with thin golden edges, a golden belt, emerald plates on the thighs, an emerald bracer with golden edges, golden rims round the knee plates, emerald greaves and dark boots; no cloak and no cape; no hood, no bow, nothing in the hands, the near arm hanging relaxed beside the body with an empty hand; the same strict side view as in the first picture, facing right, only one eye showing, the chest and hips turned fully to the right and not towards the viewer; the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background",
+  "style": "art/references/walks/start/skin-epic-bird-male-even.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/walks/start/skin-epic-bird-male-even.png",
+      "usage": "the pattern: copy this figure's pose, size, place, strict side view, mask, arm and legs exactly; but a woman's head, hair, waist, chest and hips"
+    },
+    {
+      "path": "art/references/skins-epic/round-9/portraits/lucznik-kobieta-B-gra.png",
+      "usage": "the new look: her red lips and small chin under the golden falcon half-mask, the short crest of emerald feathers, the long copper red hair, the feather mantle, the emerald armour shaped for a woman, the golden belt and the colours; not her standing pose, nothing in the hands, no cloak"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08082006536589728
+  },
+  "images": 4
+}

@@ -1,0 +1,23 @@
+{
+  "id": "skin-epic-glass-female",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking figure from the first picture, the same pose, the same size and the same place, the same arm and step, but a woman in a long gown: the Living Stained Glass, a tall slender woman with a narrow waist and a woman's chest; her forehead, eye and nose are covered by the same half-mask of leaded ruby and amber glass with one glowing white eye; below it her human mouth with soft red lips and a small delicate chin are bare, light natural skin; on her brow stands the same tall crown of long pointed shards of glowing glass, amber in the middle and ruby at the sides; long straight raven black hair with a cold blue shine falls from under the crown behind the neck straight down her back to the waist in one calm simple shape, not blown by the wind; a small round ruby red glass shoulder plate with a white glint, a fitted breastplate of amber glass panes in thin black lead with a white golden light burning behind them, slim sleeves of ruby, amber and violet panes, a bare hand; a golden belt; from the waist a long gown of stained glass panes down to the ankles, ruby, orange and amber panes in thin black lead and deep violet folds along the hem, a little wider at the bottom, following the legs in the step, both ruby red boots showing below the hem; no cloak and no cape; no staff, nothing in the hands, the near arm hanging relaxed beside the body with an empty hand; the same strict side view as in the first picture, facing right, only one eye showing, the chest and hips turned fully to the right and not towards the viewer; the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background",
+  "style": "art/references/walks/start/skin-epic-glass-male-even.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/walks/start/skin-epic-glass-male-even.png",
+      "usage": "the pattern: copy this figure's pose, size, place, strict side view, mask, arm and legs exactly; but a woman's head, hair, waist, chest and hips"
+    },
+    {
+      "path": "art/references/skins-epic/round-9/portraits/kleryk-kobieta-B-gra.png",
+      "usage": "the new look: her red lips and small chin under the leaded ruby and amber half-mask, the crown of glass shards, the raven black hair, the ruby shoulder plates, the glowing amber breastplate, the stained glass sleeves and the long gown with the violet hem and the colours; not her standing pose, nothing in the hands, no cloak"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08049008056852552
+  },
+  "images": 4
+}
