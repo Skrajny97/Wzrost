@@ -23291,5 +23291,5 @@ Gracz na Discordzie prosił o powtarzanie pięter Wieży, „aby nie było zasto
 4. **Dlaczego nie dwa razy częściej:** 1–2.12.2026 autor prosił o mniej legendarnych, mitycznych i boskich łupów, także z Portali. Przy połowie więcej bardzo aktywny gracz dostaje dziennie ze wszystkiego 7,4 takich materiałów zamiast 5,0 na 150. poziomie i 11,2 zamiast 7,8 na 250. (z samych Portali 2,9 i 4,1 zamiast 0,5 i 0,7). Przy dwa razy częstszych z Portali byłaby prawie połowa wszystkich.
 5. **Przycisk ×N** obok „Wyczyść stopień” czyści naraz wszystko, co zostało na dziś w tym Portalu (`all` w `/api/portals/sweep`). „Wyczyść wszystkie” działa jak dotąd.
 6. **Punkty Sławy:** 2 za czyszczenie zamiast 3, bo czyszczeń jest dwa razy więcej. Cały dzień czyszczenia daje 120 punktów zamiast 90.
-7. **Narrator** mówi „dziesięć razy dziennie” (`portals-sweep`), po polsku i po angielsku. Nagrania od nowa, do oceny.
+7. **Narrator** mówi „dziesięć razy dziennie” (`portals-sweep`), po polsku i po angielsku. Nagrania od nowa (3532, przyjęte 25.12.2026): polskie drugie, angielskie pierwsze.
 8. **Testy:** `test/portals.test.js`, `test/portal-board-page.test.js`, `test/fame.test.js` i granice dziennego łupu w `test/loot-flow.test.js` (Portale mniej niż połowa legendarnych i rzadszych materiałów dnia, wcześniej najwyżej jedna siódma).
