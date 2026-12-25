@@ -1,0 +1,19 @@
+{
+  "id": "epic9-bird-woman-a2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Lady Bird of Vyraj, a mythical heroine, this same design drawn richer and cleaner: a tall slender athletic young woman with a narrow waist and long legs; her upper face is covered by a polished golden falcon half-mask seen straight from the front, symmetrical, with two slanted eyes of the same size and height glowing bright turquoise white and one sharp small beak over the nose; below the mask her full rose red lips and slender chin are bare, light natural skin; instead of hair long narrow emerald, teal and sapphire feathers with golden tips: a tall crest sweeps up and back from the golden brow, and more long soft feathers frame her face and fall over her shoulders and down her back to the waist; a mantle of overlapping emerald feathers with golden edges on both shoulders; close-fitting shining emerald armour with thin golden edges, shaped for a woman, a golden belt with a round emerald clasp, emerald thigh plates, knee plates and slender high boots with golden rims; her cloak is long folded peacock plumes that hang straight down close to her body on both sides, dark teal at the top, bright green at the bottom, each with one big violet blue peacock eye at its end; a golden bow as tall as she is stands upright beside her with its lower tip on the ground, one bare hand closed firmly round its grip, a straight turquoise string, her other arm with an emerald and gold bracer hangs relaxed at her side with a bare closed hand; no antennae, no arrow; calm and majestic, chest to the viewer in a slight three-quarter view, standing in the middle of the image, the whole figure from the top of the head to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art, crisp clean dark outlines, tall heroic human proportions with a small head, isolated figure on a plain background, epic dark fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-9/bird-woman-A.png",
+      "usage": "this same design, stance, size, place, silhouette and colours, drawn richer, cleaner and more majestic"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08019586208131578
+  },
+  "images": 4
+}

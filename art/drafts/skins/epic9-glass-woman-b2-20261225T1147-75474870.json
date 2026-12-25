@@ -1,0 +1,19 @@
+{
+  "id": "epic9-glass-woman-b2",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Living Stained Glass, a mythical heroine, this same design drawn richer and cleaner: a tall slender majestic young woman with a narrow waist; on her brow stands a tall crown of long pointed shards of glowing glass, amber in the middle, ruby at the sides; her upper face is covered by a half-mask of leaded ruby and amber glass seen straight from the front, with two glowing white eyes of the same size and height; below it her full rose red lips and slender chin are bare, light natural skin; long smooth raven black hair with a blue shine frames her face, one heavy lock lies over the shoulder on the breastplate and the rest falls down her back to the waist; a fitted breastplate of amber glass panes in thin black lead with a white golden light burning behind them, ruby glass shoulder plates; sleeves of ruby and amber panes, a long pointed panel of glass in the middle with an amber glow, curved amber glass plates on the thighs and a long flared gown down to the ground of ruby, orange and violet panes in thin black lead, deep violet at the hem; a cloak of long narrow blue glass shards hanging close behind her on both sides, dark blue at the top, bright light blue at the pointed tips; one hand closed round a tall dark staff with a pointed amber crystal on top that stands upright on the ground, her other hand resting easily on her belt; no window, no halo, no cross; calm and majestic, chest to the viewer in a slight three-quarter view, standing in the middle of the image, the whole figure from the top of the head to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art, crisp clean dark outlines, tall heroic human proportions with a small head, isolated figure on a plain background, epic dark fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-9/glass-woman-b.png",
+      "usage": "this same design, stance, size, place, silhouette and colours, drawn richer, cleaner and more majestic"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08024283740255568
+  },
+  "images": 4
+}
