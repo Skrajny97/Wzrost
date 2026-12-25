@@ -1,0 +1,38 @@
+[
+ {
+  "plik": "lucznik-A",
+  "klasa": "Łucznik",
+  "plec": "mężczyzna",
+  "nazwa": "Ptak z Wyraju",
+  "nazwaEn": "Bird of Vyraj",
+  "opis": "Złota półmaska sokoła ze świecącymi oczami, szmaragdowe pióra zamiast włosów i płaszcz z dwóch pawich piór. Cięciwa jego łuku to promień światła.",
+  "opisEn": "A golden falcon half-mask with glowing eyes, emerald feathers for hair and a cloak of two peacock plumes. The string of his bow is a ray of light."
+ },
+ {
+  "plik": "lucznik-B",
+  "klasa": "Łucznik",
+  "plec": "mężczyzna",
+  "nazwa": "Łowca Smoków",
+  "nazwaEn": "Dragon Slayer",
+  "opis": "Na twarzy nosi czaszkę smoka, a w jej oczodołach płonie ogień. W szczelinach czarnych łusek tli się żar, a płaszcz ze smoczego skrzydła płonie u dołu.",
+  "opisEn": "He wears a dragon's skull over his face, with fire burning in its eye sockets. Embers glow between his black scales, and his cloak, a dragon's wing, is on fire at the hem."
+ },
+ {
+  "plik": "kleryk-A",
+  "klasa": "Kleryk",
+  "plec": "mężczyzna",
+  "nazwa": "Żywy Witraż",
+  "nazwaEn": "Living Stained Glass",
+  "opis": "Zbroja i szata z kolorowych szybek oprawionych w ołów, a z piersi bije światło. Na czole korona z odłamków szkła, na plecach płaszcz z niebieskich szyb.",
+  "opisEn": "Armour and a robe of coloured panes set in lead, with light pouring from his chest. A crown of glass shards stands on his brow and a cloak of blue panes hangs down his back."
+ },
+ {
+  "plik": "kleryk-B",
+  "klasa": "Kleryk",
+  "plec": "mężczyzna",
+  "nazwa": "Złote Blizny",
+  "nazwaEn": "Golden Scars",
+  "opis": "Biała porcelana, rozbita i sklejona złotem. Światło bije z pęknięć zbroi i spomiędzy odłamków, które stoją mu nad czołem jak korona.",
+  "opisEn": "White porcelain, broken and mended with gold. Light pours from the cracks in his armour and from between the shards that stand above his brow like a crown."
+ }
+]
