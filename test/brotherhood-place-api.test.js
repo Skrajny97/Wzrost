@@ -271,28 +271,92 @@ for (const on of [true, false]) {
       assert.deepEqual(roomIn(asleep.data.place, 'kitchen').people, ['jarogniew']);
     });
 
-    test('the wagon brings what was asked once, and a gem for one character of an account at a time', async () => {
+    test('the wagon brings what was asked once, and what is chosen for it is there to choose', async () => {
       await look();
       const kept = await state();
-      kept.wagon = { load: 3, back: 'timber', until: null, comes: { back: 'timber', hours: 2 } };
+      kept.wagon = { ...kept.wagon, load: 3, back: 'material', until: null, comes: { back: 'material', hours: 2, week: 1, nth: 2 } };
       await keep(kept);
       const { wagon } = await look();
-      const { wood = 0 } = JSON.parse((await row()).resources);
-      assert.deepEqual(wagon.ready.map((good) => good.key), ['wood', 'stone']);
+      const [material, gold] = wagon.ready;
+      assert.deepEqual([material.key, material.count, material.said.split('|').length], ['material:unique', 2, 3]);
+      const held = async () => JSON.parse((await row()).materials ?? '{}')['material:unique'] ?? 0;
+      const [before, purse] = [await held(), (await row()).gold];
       const taps = await Promise.all([1, 2].map(() => post('gather', { room: 'wagon' })));
       assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409]);
-      assert.equal(JSON.parse((await row()).resources).wood, wood + wagon.ready[0].count);
-      assert.equal((await post('wagon', { back: 'gem' })).status, 200);
-      assert.equal((await post('wagon', { back: 'horse' })).status, 400);
-      // Another character of the same account has the gem already.
+      assert.deepEqual([await held(), (await row()).gold], [before + 2, purse + gold.count]);
+      // Above the 50th level there is no wood and stone to choose.
+      assert.deepEqual(wagon.cargo.map((one) => one.back), ['gold', 'part', 'material', 'gem', 'item']);
+      const statuses = [];
+      for (const back of ['part', 'timber', 'horse', 'gem']) statuses.push((await post('wagon', { back })).status);
+      assert.deepEqual(statuses, [200, 400, 400, 200]);
+      assert.equal((await look()).wagon.back, 'gem');
+    });
+
+    test('an item from the wagon: for the class, into a bag with a place for it, and the next one four weeks later', async () => {
+      await look();
+      const items = async () => (await (await db()).prepare('SELECT data FROM items ORDER BY id').all()).results.map((one) => JSON.parse(one.data));
+      const chosen = await post('wagon', { back: 'part' });
+      assert.equal(chosen.data.place.wagon.cargo.find((one) => one.back === 'item').rests, 0);
+      assert.equal((await post('wagon', { back: 'item' })).status, 200);
+      assert.deepEqual([(await state()).wagon.back, (await state()).wagon.was], ['item', 'part']);
+      // It has left with enough on it, and is back.
+      const kept = await state();
+      kept.wagon = { ...kept.wagon, back: 'part', rests: 4, comes: { back: 'item', hours: 4, week: 1, nth: 1 } };
+      await keep(kept);
+      const { wagon } = await look();
+      assert.deepEqual([wagon.ready[0].kind, wagon.ready[0].name, content.basesById[wagon.ready[0].base].slot, wagon.ready[1].kind], ['item', 'Epicki przedmiot', 'weapon', 'gold']);
+      assert.equal(wagon.cargo.find((one) => one.back === 'item').rests, 3);
+      const refused = await post('wagon', { back: 'item' });
+      assert.deepEqual([refused.status, refused.data.error.code], [409, 'item_rests']);
+      // No place for it: everything stays on the wagon.
       const base = await db();
+      const { id } = await row();
+      const full = Array.from({ length: 400 }, () => base.prepare('INSERT INTO items (character_id, slot, data, created_at) VALUES (?, NULL, ?, ?)').bind(id, JSON.stringify({ base: content.bases[0].id, level: 1, rarity: 'common', affixes: [] }), NOON));
+      await base.batch(full);
+      const none = await post('gather', { room: 'wagon' });
+      assert.deepEqual([none.status, none.data.error.code, (await state()).wagon.comes.back], [409, 'bag_full', 'item']);
+      await base.prepare('DELETE FROM items WHERE character_id = ?').bind(id).run();
+      const taps = await Promise.all([1, 2].map(() => post('gather', { room: 'wagon' })));
+      assert.deepEqual(taps.map((one) => one.status).sort(), [200, 409]);
+      const { gathered, place } = taps.find((one) => one.status === 200).data;
+      const [item, ...rest] = await items();
+      assert.deepEqual([rest.length, item.level, item.rarity, item.bound], [0, 60, 'epic', true]);
+      assert.deepEqual([gathered[0].kind, gathered[0].base, gathered[0].rarity, gathered[1].kind], ['item', item.base, 'epic', 'gold']);
+      assert.deepEqual([place.wagon.back, place.wagon.ready, (await state()).wagon.only], ['part', null, 1]);
+    });
+
+    test('a gem, an item and anything legendary: for one character of an account a week', async () => {
+      const standing = (points) => JSON.stringify({ reputation: { hunters: points, smiths: points, merchants: points } });
+      const base = await db();
+      await look();
+      assert.equal((await post('wagon', { back: 'gem' })).status, 200);
       await base.prepare("UPDATE characters SET role = 'aside'").run();
       await call('POST', '/api/character', { cookie, body: { name: 'Mirka', classId: 'mage', appearance: 'female' } });
-      await base.prepare("UPDATE characters SET level = 60, tutorial = NULL WHERE role = 'player'").run();
-      await look();
-      const second = await post('wagon', { back: 'gem' });
-      assert.deepEqual([second.status, second.data.error.code], [409, 'gem_elsewhere'], JSON.stringify(second.data).slice(0, 300));
+      await base.prepare("UPDATE characters SET level = 120, tutorial = NULL, settlement = ? WHERE role = 'player'").bind(standing(1400)).run();
+      const { wagon } = await look();
+      assert.deepEqual(wagon.cargo.filter((one) => one.taken).map((one) => [one.back, one.taken]), [['part', 'Radosta'], ['material', 'Radosta'], ['gem', 'Radosta'], ['item', 'Radosta']]);
+      for (const back of ['gem', 'item', 'part', 'material']) {
+        const { status, data } = await post('wagon', { back });
+        assert.deepEqual([status, data.error.code], [409, 'once_elsewhere'], back);
+      }
       assert.equal((await post('wagon', { back: 'gold' })).status, 200);
+      // The other one's wagon has brought its gem from that Monday already, so legendary parts come an epic lot instead.
+      const mirka = async (change) => {
+        const { state: text } = await base.prepare("SELECT state FROM brotherhood_places WHERE character_id = (SELECT id FROM characters WHERE name = 'Mirka')").first();
+        const place = JSON.parse(text);
+        change(place);
+        await base.prepare("UPDATE brotherhood_places SET state = ? WHERE character_id = (SELECT id FROM characters WHERE name = 'Mirka')").bind(JSON.stringify(place)).run();
+      };
+      const radosta = (only) => base.prepare("UPDATE brotherhood_places SET state = json_set(state, '$.wagon.only', ?, '$.wagon.back', 'gold') WHERE character_id = (SELECT id FROM characters WHERE name = 'Radosta')").bind(only).run();
+      const brings = async (only) => {
+        await radosta(only);
+        await mirka((place) => (place.wagon.comes = { back: 'part', hours: 6, week: 30, nth: 2 }));
+        return (await look()).wagon.ready[0].key;
+      };
+      assert.deepEqual([await brings(30), await brings(29)], ['shards', 'amber']);
+      assert.equal((await look()).wagon.cargo.some((one) => one.taken), false);
+      assert.equal((await post('gather', { room: 'wagon' })).status, 200);
+      assert.equal(JSON.parse((await row()).parts).amber > 0 || (await base.prepare("SELECT parts FROM characters WHERE name = 'Mirka'").first()).parts.includes('amber'), true);
     });
 
     test('„Przewiń czas”: a Punkt Czasu a minute for the whole glade, once for two taps, and for nothing in test mode', async () => {
@@ -562,8 +626,9 @@ for (const on of [true, false]) {
         for (const room of Object.values(kept.rooms)) if (room.aim === 'wagon') room.aim = 'house';
         kept.wagon = { ...kept.wagon, load: 0, until: null, comes: null };
       });
-      assert.deepEqual([empty.wagon.gold, empty.wagon.goldMonday, empty.wagon.brings.gold], [0, 0, []]);
-      assert.equal(empty.wagon.gemLacks, Math.round(content.brotherhoodPlace.wagon.gemHours * gold));
+      const cargo = (wagon, back) => wagon.cargo.find((one) => one.back === back);
+      assert.deepEqual([empty.wagon.gold, empty.wagon.goldMonday, cargo(empty.wagon, 'gold').goods], [0, 0, []]);
+      assert.equal(cargo(empty.wagon, 'gem').lacks, Math.round(content.brotherhoodPlace.wagon.cargo.gem.hours * gold));
       const { place } = (await post('aim', { room: 'kitchen', aim: 'wagon' })).data;
       const kitchen = roomIn(place, 'kitchen');
       const days = (place.wagon.leaves - (await state()).at) / (24 * HOUR);
@@ -572,9 +637,10 @@ for (const on of [true, false]) {
       assert.ok(Math.abs(place.wagon.goldMonday - kitchen.aDay.wagon * days) <= days + 1, `${place.wagon.goldMonday} ${kitchen.aDay.wagon} ${days}`);
       const { wagon } = await changed((kept) => (kept.wagon.load = 4));
       assert.equal(wagon.gold, Math.round(4 * gold));
-      assert.equal(wagon.gemLacks, 0);
-      assert.equal(wagon.brings.gem[0].kind, 'mineral');
-      assert.ok(wagon.goldMonday <= Math.round(content.brotherhoodPlace.wagon.holds * gold));
+      assert.deepEqual([cargo(wagon, 'gem').lacks, cargo(wagon, 'gem').goods[0].kind], [0, 'mineral']);
+      assert.ok(wagon.goldMonday <= Math.round(content.brotherhoodPlace.wagon.holds[0] * gold));
+      // Each cargo says what a better standing and luck would bring.
+      assert.deepEqual([cargo(wagon, 'part').better, cargo(wagon, 'part').luck, cargo(wagon, 'item').luck.rarity], [{ of: 'smiths', standing: 'Zaufany' }, { share: 0.1, rarity: 'epic' }, 'mythic']);
     });
 
     test('the first visit’s window is there till it has been closed', async () => {

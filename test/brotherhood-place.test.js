@@ -149,25 +149,22 @@ test('whoever stands in for somebody asleep goes back once the other is up', () 
   assert.deepEqual([next.people.gniewko.room, next.people.stronislawa.room, next.people.stronislawa.from], ['forge', 'kitchen', undefined]);
 });
 
-test('the wagon leaves on Monday with what lies on it, waits till it is emptied, and brings a gem at most', () => {
+test('the wagon leaves on Monday with what lies on it and waits till it is emptied', () => {
   let place = { ...rich(start()), wagon: { load: 0, back: 'gold', until: null, comes: null } };
   place = e.aimRoom(place, 'counting-room', { aim: 'wagon', offers: ['gold'] }, content);
   const leaves = e.wagonLeaves(0, content);
   assert.equal(new Date(leaves).getUTCDay(), 1);
   const before = at(place, leaves - HOUR);
-  assert.ok(before.wagon.load > 0 && before.wagon.load <= content.brotherhoodPlace.wagon.holds);
+  assert.ok(before.wagon.load > 0 && before.wagon.load <= e.wagonHolds(before, content));
   const gone = at(place, leaves);
   assert.ok(gone.wagon.until > leaves && gone.wagon.comes.hours > 0);
-  assert.equal(e.wagonEmptied(gone), null, 'not while it is away');
+  const emptied = (one) => e.wagonGathered(one, { levels: LEVELS, seed: 's' }, content);
+  assert.equal(emptied(gone), null, 'not while it is away');
   // Weeks later it still stands with the same goods, and its load has not left without the player.
   const back = at(gone, leaves + 20 * DAY);
   assert.deepEqual([back.wagon.until, back.wagon.comes], [null, gone.wagon.comes]);
-  assert.ok(back.wagon.load <= content.brotherhoodPlace.wagon.holds);
-  assert.equal(e.wagonEmptied(back).wagon.comes, null);
-  const brings = (back2, hours) => e.wagonBrings({ back: back2, hours }, LEVELS, content);
-  assert.deepEqual(brings('timber', 2).map((good) => good.key), ['wood', 'stone']);
-  assert.deepEqual(brings('gem', 1).map((good) => good.key), ['gold']);
-  assert.deepEqual(brings('gem', 5).map((good) => [good.kind, good.key === 'gold' || good.count]), [['mineral', 1], ['gold', true]]);
+  assert.ok(back.wagon.load <= e.wagonHolds(back, content));
+  assert.deepEqual([emptied(back).place.wagon.comes, emptied(back).goods.map(({ kind }) => kind)], [null, ['gold']]);
 });
 
 test('the marks of a carried person: their trade, a friend, a quarrel, and who makes place', () => {

@@ -87,7 +87,7 @@ function checkBrotherhoodPlace(errors, data) {
   }
   for (const { brotherhood } of place.huts) if (!(place.oak.acorns[brotherhood]?.length > place.oak.leavesPerGuild) || place.oak.acorns[brotherhood].some((at, i, all) => i > 0 && at <= all[i - 1])) errors.push(`${file}: oak.acorns: konar "${brotherhood}" potrzebuje rosnącej listy dłuższej niż ${place.oak.leavesPerGuild}`);
   for (const list of [place.work.minutes, place.work.places]) if (list.length !== place.levels) errors.push(`${file}: work: lista na ${list.length} poziomy zamiast ${place.levels}`);
-  for (const id of [...Object.keys(place.build.resources), ...Object.keys(place.wagon.timber)]) if (!data.resources.some((one) => one.id === id)) errors.push(`${file}: nieznany surowiec "${id}"`);
+  for (const id of [...Object.keys(place.build.resources), ...Object.keys(place.wagon.cargo.timber.share)]) if (!data.resources.some((one) => one.id === id)) errors.push(`${file}: nieznany surowiec "${id}"`);
   for (const id of Object.values(place.knows.professions)) if (!data.professions.professions.some((one) => one.id === id)) errors.push(`${file}: knows: nieznana Profesja "${id}"`);
   for (const person of place.people) {
     if (!huts.has(person.hut)) errors.push(`${file}: ${person.id}: nieznana chata "${person.hut}"`);
@@ -149,6 +149,14 @@ function checkBrotherhoodPlace(errors, data) {
   for (const person of place.people) for (const key of person.master ? ['starts', 'ends', 'sits'] : ['care', 'sits']) if (!words.people[person.id]?.[key]) errors.push(`brotherhood-words.json: ${person.id}: brak zdania „${key}”`);
   known('standing', place.standing, new Set(place.rooms.flatMap((room) => Object.keys(room.powers ?? {}))), 'nieznana moc izby');
   known('wagon.driver', place.wagon.driver.quick, people, 'nieznana osoba');
+  // The wagon's goods: rarities there are, of a Bractwo there is, never divine, and priced as high as luck can bring them.
+  const order = data.rarities.map((rarity) => rarity.id);
+  for (const [id, { of, from, lucky, ...one }] of Object.entries(place.wagon.cargo).filter(([, cargo]) => cargo.from)) {
+    known(`wagon.cargo.${id}`, [...Object.keys(from), ...Object.keys(one.gold ?? one.hours), ...(lucky ? [lucky] : [])], new Set(order.slice(0, order.indexOf('divine'))), 'nieznana albo za wysoka rzadkość');
+    known(`wagon.cargo.${id}.of`, [of], new Set(place.huts.map((hut) => hut.brotherhood)), 'nieznane Bractwo');
+    const most = order.indexOf(lucky ?? Object.keys(from).at(-1)) + (lucky ? 0 : 2);
+    if (!(order[most] in (one.gold ?? one.hours))) errors.push(`${file}: wagon.cargo.${id} nie ma ceny za ${order[most]}`);
+  }
   known('roads', place.roads.ways.flatMap((way) => way.trades), new Set(place.rooms.flatMap((room) => room.trades)), 'nieznane zajęcie');
   if (place.roads.ways.map((way) => way.id).join() !== Object.keys(words.roads).join()) errors.push(`${file}: roads nie zgadzają się z brotherhood-words.json`);
   if (Object.keys(words.troubles).length !== place.troubles.length) errors.push('brotherhood-words.json: słowa kłopotu, którego nie ma');

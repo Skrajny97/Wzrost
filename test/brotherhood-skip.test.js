@@ -173,15 +173,16 @@ test('the wagon leaves on Mondays only, once a week, whatever is skipped on a Su
   // Three weeks of a Sunday: it stands there, no fuller than it can be, with the same goods dear.
   for (let day = 0; day < 21; day += 1) place = skip(e.aimRoom(place, 'counting-room', { aim: 'wagon', offers: ['gold'] }, content), 24);
   assert.deepEqual([place.wagon.until, place.wagon.comes, place.wagon.week, place.wagon.dear, place.wagon.next], [null, null, week, dear, next]);
-  assert.ok(place.wagon.load <= rules.wagon.holds + 1e-9);
+  assert.ok(place.wagon.load <= e.wagonHolds(place, content) + 1e-9);
   // The real Monday: it leaves, once; its way back can be skipped, and then it waits for the next Monday.
   const monday = at(place, SUNDAY + 10 * HOUR);
   assert.ok(monday.wagon.until > monday.at);
   assert.equal(monday.wagon.comes.back, 'gem');
   const back = skip(monday, 48);
   assert.equal(back.wagon.until, null);
-  assert.equal(e.wagonBrings(back.wagon.comes, LEVELS, content).filter((good) => good.kind === 'mineral').length, 1);
-  let emptied = e.wagonEmptied(back);
+  const brought = e.wagonGathered(back, { levels: LEVELS, seed: 's' }, content);
+  assert.equal(brought.goods.filter((good) => good.kind === 'mineral').length, 1);
+  let emptied = brought.place;
   for (let day = 0; day < 10; day += 1) emptied = skip(emptied, 24);
   assert.deepEqual([emptied.wagon.until, emptied.wagon.comes], [null, null]);
 });

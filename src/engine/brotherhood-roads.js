@@ -159,7 +159,7 @@ export function roadBrings({ way, who, own, nth, haul, more, friends = false }, 
   const chances = rulesOf(content).find;
   const { gives, find, luck = 1 } = roadOf(way, content);
   const hands = handsOf(who, own, content, friends) * more;
-  const perHour = placeRules(content).wagon.timberPerLevelHour * levels.character;
+  const perHour = placeRules(content).wagon.cargo.timber.perLevelHour * levels.character;
   const goods = Object.entries(gives.resources ?? {}).map(([key, hours]) => ({ kind: 'resource', key, count: Math.max(1, Math.round(Number(hours) * perHour * hands)) }));
   const stores = Object.fromEntries(Object.entries(gives.house ?? {}).map(([store, count]) => [store, Math.max(1, Math.round(Number(count) * hands * haul))]));
   const lucky = Boolean(find) && createRng(`${seed}:find:${nth}`).next() < (own.length > 0 ? chances.own : chances.chance) * luck;

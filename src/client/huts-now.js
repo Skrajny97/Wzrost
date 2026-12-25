@@ -34,6 +34,10 @@ export function amountOf(good, count, resources, { of = false } = {}) {
     return tied(says[good.key]());
   }
   if (good.kind === 'gold') return tied(t('{count} złota', { count: number }));
+  // What the wagon brings: „14 Okruchów kryształu”, and an item nobody has
+  // seen yet.
+  if (good.said) return tied(counted(count, ...good.said.split('|')));
+  if (good.kind === 'item') return good.name[0].toLocaleLowerCase() + good.name.slice(1);
   if (good.kind === 'resource') return tied(`${number} ${resources?.find((one) => one.id === good.key)?.genitive ?? good.name}`);
   return count > 1 ? `${good.name} ×${number}` : good.name;
 }

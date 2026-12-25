@@ -127,9 +127,9 @@ export function play(player, level, days, { standings = {} } = {}) {
     if (!player.days || player.days(d)) for (const hour of player.visits) {
       const now = FIRST + d * DAY + hour * HOUR; place = e.placeAt(place, { now, day, levels, seed }, content); seen.visits += 1;
       let left = player.most; const wait = (what) => { seen.waits[what] = (seen.waits[what] ?? 0) + 1; }; const spend = (what) => { wait(what); if (left <= 0) return false; left -= 1; seen.done += 1; return true; };
-      const take = (goods) => { for (const good of goods) { (got[good.kind] ??= { count: 0, worth: 0 }).count += good.count; got[good.kind].worth += good.kind === 'resource' ? 0 : price(good); if (good.kind === 'resource') got[good.kind].worth += (good.count / (content.brotherhoodPlace.wagon.timberPerLevelHour * level)) * e.explorationGold(level, content); } };
+      const take = (goods) => { for (const good of goods) { (got[good.kind] ??= { count: 0, worth: 0 }).count += good.count; got[good.kind].worth += good.kind === 'resource' ? 0 : price(good); if (good.kind === 'resource') got[good.kind].worth += (good.count / (content.brotherhoodPlace.wagon.cargo.timber.perLevelHour * level)) * e.explorationGold(level, content); } };
       for (const room of Object.keys(place.rooms)) { if (!e.roomMakes(room, content)) continue; const taken = e.gatherRoom(place, room, { now, level, seed: `${day}:${hour}:${room}` }, content); if (taken) { place = taken.place; take(taken.goods); } }
-      if (place.wagon.comes && !place.wagon.until) { take(e.wagonBrings(place.wagon.comes, levels, content)); place = e.wagonEmptied(place); }
+      { const brought = e.wagonGathered(place, { levels, standings: place.standings, seed }, content); if (brought) { take(brought.goods); place = brought.place; } }
       { const back = e.roadsGathered(place, { levels, seed, mayFind: place.foundIn !== e.wagonWeek(now, content), week: e.wagonWeek(now, content) }, content); if (back) { place = back.place; seen.roads = (seen.roads ?? 0) + back.roads.length; for (const road of back.roads) take(road.goods); } }
       if (player.careless?.(d)) { place = carelessly(place, { now, levels, seed, rng, most: left, spend }); continue; }
       place = lived(place, { spend, d });
@@ -176,10 +176,10 @@ function dayOf(place, roads, timber) {
   let sum = 0;
   for (const [way, who] of roads) {
     const brought = e.roadBrings({ way, who, own: who.filter((id) => e.tradesOf(place, id, content).some((trade) => e.roadOf(way, content).trades.includes(trade))), nth: 0, haul: 2, more: 1 + e.wayPower(place, 'roadsMore', content) }, { levels: levelsAt(120), seed: 'day', mayFind: false }, content);
-    for (const good of brought.goods) sum += (timber * good.count) / (wagon.timberPerLevelHour * 120); for (const [store, count] of Object.entries(brought.stores)) need[store] -= count;
+    for (const good of brought.goods) sum += (timber * good.count) / (wagon.cargo.timber.perLevelHour * 120); for (const [store, count] of Object.entries(brought.stores)) need[store] -= count;
   }
   for (const store of Object.keys(need)) { for (const room of list.filter((one) => one.house === store).sort((a, b) => a.worth - b.worth)) { const minutes = Math.min(room.minutes, Math.max(0, need[store]) / house[store].perMinute); room.minutes -= minutes; need[store] -= minutes * house[store].perMinute; } if (need[store] > 0.01) return -1; }
-  const kinds = [...new Set(list.map((room) => room.kind).filter((kind) => kind !== 'gold'))]; const times = wagon.dearer + e.wayPower(place, 'dearer', content); const holds = (wagon.holds * Math.max(1, e.roomPower(place, 'wagonHolds', content))) / 7;
+  const kinds = [...new Set(list.map((room) => room.kind).filter((kind) => kind !== 'gold'))]; const times = wagon.dearer + e.wayPower(place, 'dearer', content); const holds = e.wagonHolds(place, content) / 7;
   const dear = e.wayPower(place, 'dearSoon', content) ? kinds.flatMap((one, at) => kinds.slice(at + 1).map((other) => [one, other])) : kinds.map((one) => [one]);
   for (const week of dear) { let room = holds; for (const { kind, worth: price, minutes } of [...list].map((one) => ({ ...one, on: Math.max(one.worth, wagon.least) * (week.includes(one.kind) ? times : 1) })).sort((a, b) => b.on - b.worth - (a.on - a.worth))) { const on = Math.max(price, wagon.least) * (week.includes(kind) ? times : 1); const load = on > price ? Math.min(minutes, (room * 60) / on) : 0; room -= (load / 60) * on; sum += ((load / 60) * on + ((minutes - load) / 60) * price) / dear.length; } }
   return sum;
@@ -193,7 +193,7 @@ export const bestWays = (level) => Object.fromEntries(content.brotherhoodPlace.h
 export function mostWorth(level, ways = bestWays(level), timber = 0.6) {
   const { people, rooms, levels } = content.brotherhoodPlace; const start = e.startPlace({ now: 0, day: '0', levels: levelsAt(level), seed: 's' }, content); let best = 0;
   for (const roads of ROADS) {
-    let place = { ...start, ways, works: 44, opened: ['fire', 'notebook'], stores: { food: 200, tools: 150, medicine: 15 }, rooms: Object.fromEntries(rooms.map(({ id }) => [id, { ...start.rooms.kitchen, level: levels }])), people: Object.fromEntries(people.map((one) => [one.id, start.people[one.id] ?? { room: null, points: 0, tired: 0 }])) };
+    let place = { ...start, standings: { merchants: 4 }, ways, works: 44, opened: ['fire', 'notebook'], stores: { food: 200, tools: 150, medicine: 15 }, rooms: Object.fromEntries(rooms.map(({ id }) => [id, { ...start.rooms.kitchen, level: levels }])), people: Object.fromEntries(people.map((one) => [one.id, start.people[one.id] ?? { room: null, points: 0, tired: 0 }])) };
     for (const { id, master, trade } of people) if (!master && !place.people[id].room) place = e.moveTo(place, id, rooms.find((room) => room.trades.includes(trade) && e.workersOf(place, room.id).length < 3)?.id ?? 'granary', content) ?? place;
     let worth = dayOf(place, roads, timber);
     for (let better = true; better; ) { better = false; for (const { id } of people) for (const room of rooms) { const next = room.trades.length > 0 && e.moveTo(place, id, room.id, content); const day = next ? dayOf(next, roads, timber) : -1; if (day > worth + 1e-6) { place = next; worth = day; better = true; } } }

@@ -1,13 +1,15 @@
 // The wagon's window on the Teren Bractw (huts-view.js). The author,
 // 25.12.2026: „nie kumam i trudno zrozumieć o co chodzi w wozie”. So it tells
 // the wagon's story in the order one asks about it: what it is for; how much
-// is on it, in gold, now and by Monday; which rooms load it, switched on and
-// off here, without looking for them in the picture; what it is to come back
-// with; and who drives it, with what the glade goes without meanwhile.
+// is on it, in gold, now and by Monday; what it is to come back with, chosen
+// in a window of its own (huts-cargo.js); which rooms load it, switched on and
+// off here, without looking for them in the picture; and who drives it, with
+// what the glade goes without meanwhile.
 
-import { goldArt, hutsSprite, resourceArt } from './art.js';
+import { goldArt } from './art.js';
 import { h } from './dom.js';
 import { formatNumber } from './format.js';
+import { cargoSheets } from './huts-cargo.js';
 import { amountOf, listed, whenIs } from './huts-now.js';
 import { t } from './i18n.js';
 import { state } from './state.js';
@@ -27,9 +29,8 @@ export function wagonSheets({ now, change, personNow, facesRow, goodArt }) {
   let order = [];
   const again = () => wagonSheet({ anew: false });
   const line = (text, more = '') => h('p', { class: `muted${more}`, text });
-  const brought = (goods) => listed(goods.map((good) => amountOf(good, good.count, state.content.resources)));
-  // A gem is itself, whatever comes with it is about so much.
-  const about = ([gem, ...rest]) => (gem.kind === 'mineral' ? (rest.length > 0 ? t('{gem} i około {goods}.', { gem: gem.name, goods: brought(rest) }) : `${gem.name}.`) : t('Około {goods}.', { goods: brought([gem, ...rest]) }));
+  const brought = (goods) => listed(goods.map((good) => (good.kind === 'mineral' ? good.name : amountOf(good, good.count, state.content.resources))));
+  const { chosenRow, broughtCards, market } = cargoSheets({ now, change, goodArt });
 
   // What is on it, now and by Monday, in a sentence or two.
   function loadSays({ gold, goldMonday, load, full, away }) {
@@ -45,16 +46,12 @@ export function wagonSheets({ now, change, personNow, facesRow, goodArt }) {
 
   // Where it is and what is on it, first of all.
   function loadCard({ wagon, now: moment }) {
-    const { goldMonday, load, monday, away, by, comes, leaves } = wagon;
-    const bar = h('div', { class: 'huts-load', 'aria-hidden': 'true' }, h('span', { class: 'huts-load-monday' }), h('span', { class: 'huts-load-now' }));
-    bar.style.setProperty('--now', `${load * 100}%`);
-    bar.style.setProperty('--monday', `${monday * 100}%`);
+    const { goldMonday, away, by, comes, leaves } = wagon;
     return h(
       'section',
       { class: 'huts-build huts-wagon-load' },
       away && h('p', { class: 'huts-asks', text: t('Wóz jest na targu, a prowadzi go {name}. Wróci {when} i przywiezie {goods}.', { name: personNow(by)?.name ?? '', when: whenIs(away, moment), goods: comes?.length ? brought(comes) : t('złoto') }) }),
       h('p', { class: !away && goldMonday <= 0 ? 'huts-asks' : '', text: loadSays(wagon) }),
-      goldMonday > 0 && bar,
       !away && line(t('Odjeżdża {when}, w poniedziałek rano.', { when: whenIs(leaves, moment) })),
     );
   }
@@ -89,22 +86,6 @@ export function wagonSheets({ now, change, personNow, facesRow, goodArt }) {
     );
   }
 
-  // What it can come back with, by Monday's load.
-  function cargoLine({ wagon }, back) {
-    const names = { gold: t('Złoto'), timber: t('Drewno i kamień'), gem: t('Klejnot') };
-    const arts = { gold: () => goldArt(32), timber: () => resourceArt('wood', 32), gem: () => goodArt({ kind: 'mineral', key: wagon.brings.gem[0]?.kind === 'mineral' ? wagon.brings.gem[0].key : 'amethyst' }) };
-    const goods = wagon.brings[back];
-    const lacks = back === 'gem' && wagon.gemLacks > 0;
-    const text = lacks ? t('Do klejnotu zabraknie towaru za około {gold} złota.', { gold: formatNumber(wagon.gemLacks) }) : goods.length > 0 ? about(goods) : t('Zależy od tego, ile towaru będzie na wozie.');
-    const on = wagon.back === back;
-    return h(
-      'button',
-      { type: 'button', class: `huts-switch huts-choice${on ? ' is-on' : ''}`, 'aria-pressed': String(on), onClick: () => !on && change('wagon', { back }, again) },
-      h('span', { class: 'huts-switch-art', 'aria-hidden': 'true' }, arts[back]()),
-      h('span', { class: 'huts-switch-text' }, h('strong', { text: names[back] }), h('span', { class: lacks ? 'is-short' : '', text })),
-    );
-  }
-
   // Who drives, how long that takes, and which room misses them.
   function driverCard(place) {
     const { wagon, missed } = place;
@@ -128,20 +109,20 @@ export function wagonSheets({ now, change, personNow, facesRow, goodArt }) {
     const dear = wagon.dear.filter((kind) => makers(kind).length > 0);
     const from = dear.flatMap(makers);
     openSheet(
-      h('div', { class: 'huts-title' }, hutsSprite('sign-wagon', 32), h('h2', { class: 'sheet-title', text: t('Wóz') })),
-      h('p', { class: 'huts-lead', text: t('Raz w tygodniu, w poniedziałek rano, wóz jedzie na targ. Wiezie to, co zrobiły dla niego izby, a wraca ze złotem, z drewnem i kamieniem albo z klejnotem.') }),
+      h('h2', { class: 'sheet-title', text: t('Wóz') }),
+      market(wagon, wagon.load > 0.999 ? t('Wóz jest pełny') : wagon.gold > 0 ? t('{count} złota', { count: formatNumber(wagon.gold) }) : t('Wóz jest pusty')),
+      h('p', { class: 'huts-lead', text: t('W poniedziałek rano wóz jedzie na targ z tym, co zrobiły dla niego izby. Wraca z tym, co wybierzesz.') }),
       loadCard(place),
+      h('h3', { class: 'section-title', text: t('Z czym ma wrócić') }),
+      chosenRow(again),
       h('h3', { class: 'section-title', text: t('Które izby pracują na wóz') }),
       dear.length > 0 && line(`${t(wagon.times > 1.6 ? 'W tym tygodniu Kupcy płacą prawie dwa razy więcej za {goods}.' : 'W tym tygodniu Kupcy płacą o połowę więcej za {goods}.', { goods: listed(dear.map(kindText)) })} ${t(from.length > 1 ? 'Robią je {rooms}.' : 'Robi je {rooms}.', { rooms: listed(from) })}`),
       h('div', { class: 'huts-switches' }, rooms.map((room) => roomLine(place, room))),
       wagon.next && wagon.dear.length < 2 && line(t('Za tydzień zapłacą więcej za {goods}.', { goods: kindText(wagon.next) })),
-      h('h3', { class: 'section-title', text: t('Z czym ma wrócić') }),
-      h('div', { class: 'huts-switches' }, ['gold', 'timber', 'gem'].map((back) => cargoLine(place, back))),
-      wagon.back === 'gem' && line(wagon.gemLacks > 0 ? t('Jeśli towaru nie przybędzie, wóz wróci ze złotem. Klejnot możesz dostać raz w tygodniu na całym koncie.') : t('Klejnot możesz dostać raz w tygodniu na całym koncie.')),
       h('h3', { class: 'section-title', text: t('Kto pojedzie') }),
       driverCard(place),
     );
   }
 
-  return { wagonSheet };
+  return { wagonSheet, broughtCards };
 }

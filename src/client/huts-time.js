@@ -16,6 +16,7 @@
 import { hutsArt, hutsSprite, landArt, timePointsArt } from './art.js';
 import { h, icon } from './dom.js';
 import { formatMinutes, formatNumber } from './format.js';
+import { cutOut } from './huts-draw.js';
 import { counted, listed, whereIs, whoIsBack } from './huts-now.js';
 import { t } from './i18n.js';
 import { motionOn } from './motion.js';
@@ -142,30 +143,17 @@ class Hourglass {
   }
 }
 
-// A part of a picture, each of its pixels of one size on any screen
-// (sharp.js): enlarged without smoothing, and brought down by the browser.
-function cut(src, [x, y, size]) {
-  const canvas = h('canvas', { width: size * 6, height: size * 6, 'aria-hidden': 'true' });
-  const image = new Image();
-  image.onload = () => {
-    const c = canvas.getContext('2d');
-    c.imageSmoothingEnabled = false;
-    c.drawImage(image, x, y, size, size, 0, 0, canvas.width, canvas.height);
-  };
-  image.src = src;
-  return canvas;
-}
 // A thing waited for or a while of the clock, as a picture: an hour, a night,
 // or a whole day with its sun and its moon.
 function pictureOf(one) {
-  if (one.room) return [cut(hutsArt(`room-${one.room}-${Math.max(1, one.level - 1)}`), [44, 8, 60]), h('i', { class: 'huts-medal-badge', 'aria-hidden': 'true' }, icon('hammer', { size: 14 }))];
+  if (one.room) return [cutOut(hutsArt(`room-${one.room}-${Math.max(1, one.level - 1)}`), [44, 8, 60, 60]), h('i', { class: 'huts-medal-badge', 'aria-hidden': 'true' }, icon('hammer', { size: 14 }))];
   if (one.who) return h('span', { class: 'huts-medal-face' }, bust(one.who[0]));
   if (one.wagon) return hutsSprite('wagon', null);
   if (one.acorn) return hutsSprite('oak-acorn', 32);
   if (one.store) return hutsSprite(`store-${one.store}`, 32);
   if (one.sign) return hutsSprite(one.sign, null);
-  const moon = (x, y) => cut(landArt('sky-boughs'), [x, y, 24]);
-  if (one.minutes >= 24 * 60) return h('span', { class: 'huts-medal-day' }, cut(hutsArt('time-glade'), [51, 24, 24]), moon(80, 1));
+  const moon = (x, y) => cutOut(landArt('sky-boughs'), [x, y, 24, 24]);
+  if (one.minutes >= 24 * 60) return h('span', { class: 'huts-medal-day' }, cutOut(hutsArt('time-glade'), [51, 24, 24, 24]), moon(80, 1));
   return one.minutes >= 4 * 60 ? moon(84, 5) : timePointsArt(32);
 }
 function bust(id) {
