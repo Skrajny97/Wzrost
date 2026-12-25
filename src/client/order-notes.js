@@ -25,6 +25,9 @@ import { sharp } from './sharp.js';
 import { playSound } from './sound.js';
 import { call, serverNow } from './state.js';
 import { closeSheet, confirmAction, openSheet, rerollDie, rerollsText, toast, withButton } from './ui.js';
+// [Bractwa]
+import { worldOn } from './screens/brotherhoods.js';
+// [/Bractwa]
 
 // The day's order and the week's by their ids; any other hangs in a slot.
 const lookOf = ({ id }) => (id === 'daily' ? 'day' : id === 'weekly' || id === 'weekly-more' ? 'week' : 'slot');
@@ -242,7 +245,12 @@ export function ordersBoard({ board, brotherhoods, chest, apply, clocks, oakFrom
           { class: 'order-gives' },
           gives(sharp(goldArt(32)), t('{gold} złota', { gold: formatNumber(order.gold) })),
           order.acorn > 0 && gives(orderSprite('acorn'), t('{percent}% żołędzia na Dębie Bractw', { percent: formatDecimal(order.acorn) })),
-          order.reputation > 0 && gives(orderSprite(`seal-${order.brotherhood}`), t('{points} reputacji: {brotherhood}', { points: formatNumber(order.reputation), brotherhood: order.brotherhoodName })),
+          // [Bractwa]
+          // Only with the Bractwa module has a Bractwo a reputation of its own.
+          worldOn() &&
+            order.reputation > 0 &&
+            gives(orderSprite(`seal-${order.brotherhood}`), t('{points} reputacji: {brotherhood}', { points: formatNumber(order.reputation), brotherhood: order.brotherhoodName })),
+          // [/Bractwa]
           order.systemPoints > 0 && gives(icon(SYSTEM_POINTS_ICON, { size: 26 }), `${formatNumber(order.systemPoints)} ${plural(order.systemPoints, 'Punkt Systemu', 'Punkty Systemu', 'Punktów Systemu')}`),
         ),
         order.extra && fact(t('Dodatkowe zlecenie nie daje Punktów Systemu.')),

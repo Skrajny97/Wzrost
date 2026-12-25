@@ -11,7 +11,7 @@
 
 import { placeArt, resourceArt, residentBust, scrollArt, settlementGround, settlementPlaceArt, settlementTorchArt } from '../art.js';
 import { boardFireworks } from '../board-fireworks.js';
-import { oakLine, oakWaits, openOak, rewardPicture, tradeAcorn } from '../oak.js';
+import { oakLine, oakWaits, openOak, tradeAcorn } from '../oak.js';
 import { andrzejkiCard, fortuneWaits } from '../andrzejki.js';
 import { materialIcon, piecesPicker } from '../craft-table.js';
 import { fill, h, icon } from '../dom.js';
@@ -38,6 +38,7 @@ import { orderArt, orderReady, ordersBoard } from '../order-notes.js';
 import { wantedCard } from '../wanted.js';
 import { chamberWaits, HERMIT_PAGES, HERMIT_TABS, hermitBoard, hermitPage } from '../hermit.js';
 import { residentGifts } from '../resident-gifts.js';
+import { relationBlock, rewardGoods, rewardWaits, standingReward } from '../resident-relation.js';
 import { bagSortRow, itemSummary, piecesText, sortedTiles, starWords } from './character.js';
 import { playSound } from '../sound.js';
 import { goodsFacts, goodsMeta, stackArt } from './market.js';
@@ -158,6 +159,11 @@ export function mountSettlement(container, { params = {} } = {}) {
       swap: (hash) => swapView({ preventDefault() {} }, hash),
       back: (hash) => leaveView(hash ?? SETTLEMENT, 1, HISTORY_KEY),
       gifts: () => residentGifts(data.residents.find((one) => one.id === resident.id), data.gifts, apply),
+      relation: () => {
+        const now = data.residents.find((one) => one.id === resident.id);
+        return { block: relationBlock(now, data), reward: standingReward(now, data, apply) };
+      },
+      rewardWaits: () => rewardWaits(resident.id, data),
       plays: playsCards(place, resident),
       // The dot of the place on the board follows what waits there.
       onWaiting: (waiting) => {
@@ -337,11 +343,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       { class: 'card standing-gifts' },
       h('h2', { class: 'standing-gifts-title', text: t('Podarunki od Bractw') }),
       h('p', { class: 'standing-gifts-for', text: t('Za Twoje stopnie u Bractw z 25 grudnia. Odbierasz je raz.') }),
-      h(
-        'ul',
-        { class: 'standing-gifts-goods' },
-        gifts.goods.map((good) => h('li', { title: good.name, 'aria-label': `${good.name}: ${formatNumber(good.count)}` }, h('span', { 'aria-hidden': 'true' }, rewardPicture(good)), h('b', { text: formatNumber(good.count) }))),
-      ),
+      rewardGoods(gifts.goods),
       gifts.title && h('p', { class: 'standing-gifts-honour' }, icon('crown', { size: 20 }), h('span', { text: t('Tytuł „{title}”', { title: gifts.title }) })),
       h('button', { type: 'button', class: 'button button--world', text: t('Odbierz'), onClick: (event) => withButton(event.currentTarget, take) }),
     );
@@ -869,7 +871,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         apply(answer);
         const { name, count: bought, gold, points } = answer.bought;
         toast(
-          `${t('Kupione: {name} ×{count} za {gold} zł.', { name, count: formatNumber(bought), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z Jagną i reputacja Bractwa Zielarzy +{points}.', { points })}` : ''}`,
+          `${t('Kupione: {name} ×{count} za {gold} zł.', { name, count: formatNumber(bought), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z Jagną +{points}.', { points })}` : ''}`,
         );
       },
     });
@@ -888,7 +890,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       h('h2', { class: 'section-title', text: t('Zioła Jagny') }),
       h('p', {
         class: 'muted',
-        text: `${t('Jagna sprzedaje zioła drożej, niż je skupuje, a na wyższych poziomach postaci jej ceny rosną.')} ${shop.discount > 0 ? t('Dzięki relacji z nią ceny są niższe o {discount}% i rosną z poziomem o {slower}% wolniej.', { discount: formatDecimal(shop.discount * 100), slower: formatDecimal(shop.slower * 100) }) : t('Z lepszą relacją ceny będą niższe i będą wolniej rosnąć z poziomem.')} ${t('Handel daje relację z nią i reputację Bractwa Zielarzy: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`,
+        text: `${t('Jagna sprzedaje zioła drożej, niż je skupuje, a na wyższych poziomach postaci jej ceny rosną.')} ${shop.discount > 0 ? t('Dzięki relacji z nią ceny są niższe o {discount}% i rosną z poziomem o {slower}% wolniej.', { discount: formatDecimal(shop.discount * 100), slower: formatDecimal(shop.slower * 100) }) : t('Z lepszą relacją ceny będą niższe i będą wolniej rosnąć z poziomem.')} ${t('Handel poprawia relację z nią: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`,
       }),
       tradeAcorn(trade),
       shopTiles('herbalist', shop.goods, {
@@ -956,7 +958,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         apply(answer);
         const { gold, points } = answer.sold;
         toast(
-          `${t('Jagna płaci {gold} zł.', { gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z nią i reputacja Bractwa Zielarzy +{points}.', { points })}` : ''}`,
+          `${t('Jagna płaci {gold} zł.', { gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z nią +{points}.', { points })}` : ''}`,
         );
       }),
     );
@@ -983,7 +985,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       h('h2', { class: 'section-title', text: t('Skup ziół i mikstur') }),
       h('p', {
         class: 'muted',
-        text: `${best ? t('Jagna płaci o {percent}% więcej niż złomiarz.', { percent: Math.round(premium * 100) }) : t('Jagna płaci o {percent}% więcej niż złomiarz, a z lepszą relacją jeszcze więcej.', { percent: Math.round(premium * 100) })} ${t('Handel daje relację z nią i reputację Bractwa Zielarzy: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`,
+        text: `${best ? t('Jagna płaci o {percent}% więcej niż złomiarz.', { percent: Math.round(premium * 100) }) : t('Jagna płaci o {percent}% więcej niż złomiarz, a z lepszą relacją jeszcze więcej.', { percent: Math.round(premium * 100) })} ${t('Handel poprawia relację z nią: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`,
       }),
       tradeAcorn(trade),
       goods.length === 0
@@ -1063,7 +1065,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         apply(answer);
         const { count: bought, gold, points } = answer.bought;
         toast(
-          `${t('Kupione: {name} ×{count} za {gold} zł.', { name: t(words.name), count: formatNumber(bought), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z Żelisławem i reputacja Bractwa Kowali +{points}.', { points })}` : ''}`,
+          `${t('Kupione: {name} ×{count} za {gold} zł.', { name: t(words.name), count: formatNumber(bought), gold: formatNumber(gold) })}${points > 0 ? ` ${t('Relacja z Żelisławem +{points}.', { points })}` : ''}`,
         );
       },
     });
@@ -1145,7 +1147,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           icon('chevron', { size: 18 }),
           h('span', { class: 'settlement-change-new settlement-change-rarity', vars: { '--rarity': rarityColor(raised.after) }, text: raised.afterName }),
         ),
-        raised.points > 0 && h('p', { class: 'muted', text: t('Relacja z Żelisławem i reputacja Bractwa Kowali +{points}.', { points: raised.points }) }),
+        raised.points > 0 && h('p', { class: 'muted', text: t('Relacja z Żelisławem +{points}.', { points: raised.points }) }),
         h('div', { class: 'sheet-actions' }, h('button', { type: 'button', class: 'button button--system', text: t('Gotowe'), onClick: closeSheet })),
       );
     }
@@ -1206,7 +1208,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         h('p', { class: 'settlement-result-title', text: t('Wszebor przeszył materiał') }),
         h('p', { class: 'sheet-text', text: t('{name} × {count} za {gold} zł.', { name: stitched.name, count: formatNumber(stitched.count), gold: formatNumber(stitched.gold) }) }),
         stitchChange(stitched.before, stitched.beforeName, stitched.after, stitched.afterName),
-        stitched.points > 0 && h('p', { class: 'muted', text: t('Relacja ze Wszeborem i reputacja Bractwa Łowców +{points}.', { points: stitched.points }) }),
+        stitched.points > 0 && h('p', { class: 'muted', text: t('Relacja ze Wszeborem +{points}.', { points: stitched.points }) }),
         h(
           'div',
           { class: 'sheet-actions' },
@@ -1269,7 +1271,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       h('p', {
         class: 'muted',
         // The simplified mode keeps only the prices' line (#299).
-        text: `${discount > 0 ? t('Reputacja Bractwa Kowali obniża ceny kowala w złocie o {discount}%.', { discount: formatDecimal(discount * 100) }) : t('Z lepszą reputacją Bractwa Kowali ceny kowala w złocie będą niższe.')}${simpleMode() ? '' : ` ${t('Handel daje relację z kowalem i reputację Bractwa Kowali: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`}`,
+        text: `${discount > 0 ? t('Relacja z kowalem obniża jego ceny w złocie o {discount}%.', { discount: formatDecimal(discount * 100) }) : t('Z lepszą relacją z kowalem jego ceny w złocie będą niższe.')}${simpleMode() ? '' : ` ${t('Handel poprawia relację z nim: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`}`,
       }),
       !simpleMode() && tradeAcorn(trade),
     );
@@ -1497,43 +1499,10 @@ export function mountSettlement(container, { params = {} } = {}) {
     return null;
   }
 
-  // The relation with a resident under their bust (a player asked where to
-  // see when Szczęsny's packs get cheaper; the author, 19.11.2026: "może
-  // dodam i ją [punktację] albo jakiś pasek progressu"): the standing and
-  // the points against the next standing's ("180 / 250"), a thin bar to it,
-  // full at the top, and what the nearest standing that changes anything
-  // with them gives (resident-relation.js in the engine; the words in
-  // data/settlement.json residentRelation). A view without the relation
-  // (an older server) shows the standing alone, as before.
-  const relationBlock = (resident) => {
-    const label = t('Relacja: {standing}', { standing: resident.standing.name });
-    const words = data.residentRelation;
-    if (!words || !resident.relation) return h('p', { class: 'muted', text: label });
-    const { points, next, line } = resident.relation;
-    const fillWords = (text, vars) => text.replace(/\{(\w+)\}/g, (whole, name) => (Object.hasOwn(vars, name) ? String(vars[name]) : whole));
-    const bar = h('div', { class: 'meter-fill' });
-    bar.style.width = `${(next ? Math.max(0, Math.min(1, points / next)) : 1) * 100}%`;
-    return h(
-      'div',
-      { class: 'resident-relation' },
-      h(
-        'p',
-        { class: 'resident-relation-head' },
-        h('span', { class: 'resident-relation-standing', text: label }),
-        h('span', {
-          class: 'resident-relation-points',
-          text: next ? fillWords(words.points, { points: formatNumber(points), next: formatNumber(next) }) : fillWords(words.pointsTop, { points: formatNumber(points) }),
-        }),
-      ),
-      h('div', { class: 'meter resident-relation-meter' }, h('div', { class: 'meter-track', role: 'progressbar', 'aria-label': label, 'aria-valuemin': 0, 'aria-valuemax': next ?? points, 'aria-valuenow': points }, bar)),
-      line && h('p', { class: 'muted resident-relation-next', text: line }),
-    );
-  };
-
   // The resident of a place (question 76): the bust, who they are, their
-  // story, the relation with them (relationBlock) and how they greet the
-  // character at its relation, then the gift of the day for them and a
-  // friend's present of the week (818.1 and
+  // story, the relation with them and a reward for its new standing
+  // (resident-relation.js) and how they greet the character at it, then the
+  // gift of the day for them and a friend's present of the week (818.1 and
   // 818.2), and "Zagraj w karty" where the resident plays cards (904 B,
   // mock-up 910.1) until its table opens under the card; the place's room
   // dim behind, where it has one (the Salon Gier's, 550.5 D), as the
@@ -1558,7 +1527,8 @@ export function mountSettlement(container, { params = {} } = {}) {
             : h('p', { class: 'muted settlement-resident-story', text: resident.story }),
         ),
       ),
-      relationBlock(resident),
+      relationBlock(resident, data),
+      standingReward(resident, data, apply),
       h('p', { class: 'settlement-greeting', text: t('„{line}”', { line: resident.greeting }) }),
       residentGifts(resident, data.gifts, apply),
       plays &&
@@ -1593,8 +1563,7 @@ export function mountSettlement(container, { params = {} } = {}) {
   // something waits to be handed in there. Without the posters, the orders
   // alone.
   function boardTabs() {
-    // Asleep below its level, the oak has no line.
-    const orders = () => [data.oak && !data.oak.opensAt && oakLine(data, oakWindow), boardCard()];
+    const orders = () => [data.oak && oakLine(data, oakWindow, { short: true }), boardCard()];
     const wanted = wantedCard(data.wanted, apply);
     if (!wanted) return orders();
     const tab = (id, label, waiting) =>
@@ -1729,9 +1698,9 @@ export function mountSettlement(container, { params = {} } = {}) {
 
   // A place on the board: its picture at its own size on the ground, its
   // name, and a dot on the Tablica when an order waits, on the Targowisko
-  // when a parcel does, on the oak when an acorn or a reward does, and on the
-  // Zaklinaczka's workshop when tonight's Andrzejki fortune does
-  // (andrzejki.js, 24.11.2026).
+  // when a parcel does, on the oak when an acorn or a reward does, wherever the
+  // reward for a new standing waits with the resident, and on the Zaklinaczka's
+  // workshop when tonight's Andrzejki fortune does (andrzejki.js, 24.11.2026).
   function placeLink(place) {
     const hash = `${SETTLEMENT}/${place.id}`;
     // Under snow in the winter look (December, 1063, or the switch in the
@@ -1758,6 +1727,7 @@ export function mountSettlement(container, { params = {} } = {}) {
       ((place.id === 'board' && deliverable()) ||
         (place.id === OAK && oakWaits(data)) ||
         (place.id === 'market' && data.market?.waiting > 0) ||
+        (!place.soon && rewardWaits(place.resident, data)) ||
         (place.id === 'enchanter' && !place.soon && fortuneWaits()) ||
         (place.id === 'hermitage' && !place.soon && chamberWaits(data.hermit))) &&
         h('span', { class: 'settlement-place-dot', 'aria-hidden': 'true' }),

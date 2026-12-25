@@ -74,19 +74,23 @@ function acornsSay({ left, share }) {
   return left > 0 ? `${t('Do wydania: {acorns}.', { acorns: countOf(left, 'żołądź', 'żołędzie', 'żołędzi') })} ${next}` : next;
 }
 
-/** The oak in one line, with a bar of the next acorn: beside the board on a computer. `open` opens the window. Null while the oak sleeps. */
-export function oakLine({ oak }, open) {
+/**
+ * The oak in one line, with a bar of the next acorn, which opens its window
+ * (`open`): beside the board on a computer, and in one row (`short`: „2 żołędzie
+ * · 45%”) over the notes of the Tablica (3549). Null while the oak sleeps.
+ */
+export function oakLine({ oak }, open, { short = false } = {}) {
   if (oak.opensAt) return null;
   const { left, share } = oak;
+  const props = { type: 'button', class: `oak-line${short ? ' oak-line--short' : ''}${left > 0 ? ' is-waiting' : ''}`, 'aria-label': `${t('Dąb Bractw')}. ${acornsSay(oak)}`, onClick: open };
+  const acorn = ripening(left > 0 || share === null ? 100 : share);
+  const bar = share !== null && h('span', { class: 'oak-bar' }, h('i', { style: { width: `${share}%` } }));
+  if (short) {
+    const count = [left > 0 && countOf(left, 'żołądź', 'żołędzie', 'żołędzi'), `${share}%`].filter(Boolean).join(' · ');
+    return h('button', props, acorn, h('b', { text: t('Dąb Bractw') }), bar, h('span', { class: 'oak-line-share', text: share === null ? t('Masz wszystkie przywileje') : count }));
+  }
   const said = left > 0 ? countOf(left, 'żołądź do wydania', 'żołędzie do wydania', 'żołędzi do wydania') : share === null ? t('Masz wszystkie przywileje') : t('Dojrzewa żołądź');
-  return h(
-    'button',
-    { type: 'button', class: `oak-line${left > 0 ? ' is-waiting' : ''}`, 'aria-label': `${t('Dąb Bractw')}. ${acornsSay(oak)}`, onClick: open },
-    ripening(left > 0 || share === null ? 100 : share),
-    h('span', { class: 'oak-line-words' }, h('b', { text: t('Dąb Bractw') }), h('small', { text: said })),
-    share !== null && h('span', { class: 'oak-line-share', text: `${share}%` }),
-    share !== null && h('span', { class: 'oak-bar' }, h('i', { style: { width: `${share}%` } })),
-  );
+  return h('button', props, acorn, h('span', { class: 'oak-line-words' }, h('b', { text: t('Dąb Bractw') }), h('small', { text: said })), share !== null && h('span', { class: 'oak-line-share', text: `${share}%` }), bar);
 }
 
 // A good of a reward as a picture.

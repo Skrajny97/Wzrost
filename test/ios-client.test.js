@@ -26,8 +26,8 @@ const app = iosClient('1.2.3 (abc)', OFF);
 const read = (path) => readFileSync(join(CLIENT, path), 'utf8');
 
 // The Bractwa module's names: its screens, files, addresses, styles and
-// server's words, and from its data the glade, the Łowisko and the masters. The four Bractwa's reputation at the Osada (Akceptacja
-// Bractw) is in the game for everyone and stays.
+// server's words, and from its data the glade, the Łowisko and the masters. The four Bractwa of the Osada, whose orders hang on the
+// Tablica and for whom its residents speak, are in the game for everyone and stay.
 const { glade, huntingGround, masters } = settlement.brotherhoodsModule;
 const NAMES = [
   ...[/brotherhoodsGlade|brotherhoodsWaiting|brotherhoodPlaceArt|gladeOn|worldOn|mountGrounds|mountWorld\b/, /screens\/brotherhoods|brotherhood-tale/, /brotherhoods-|\btale-/, /api\/brotherhoods|#\\?\/(bractwa|swiat)\b|'bractwa'|Świat'/, /trophySprite|\btrophies\b|trophiesTab|danger-trophy|creature's trophy|'trofea'|trofeum zdobyte/, /Teren\w* Bractw|Kr[ąę]g\w* Bractw|Ksi[ęą]g\w* Bractw|[Mm]odu[łl]\w* Bractw|Bractwa module|Łowisk|quarry\.name|report\.quarry/],
@@ -39,7 +39,7 @@ describe('without the Bractwa module', () => {
   test('nothing of it is in the app’s code, nor its pictures and sounds in the app’s list', () => {
     assert.deepEqual([...app.files].flatMap(([path, text]) => named(text).map((name) => `${path}:${name}`)), []);
     const paths = [...Object.keys(app.manifest.code), ...Object.keys(app.manifest.media)];
-    assert.deepEqual(paths.filter((path) => /brotherhood|\bworld-(settlement|brotherhoods)/.test(path) && !path.endsWith('/settlement-brotherhoods.mp3') || masters.some(({ id }) => path.includes(id))), []);
+    assert.deepEqual(paths.filter((path) => /brotherhood|\bworld-(settlement|brotherhoods)/.test(path) || masters.some(({ id }) => path.includes(id))), []);
     // They are looked for well: the browser's files have them all.
     const there = ['/app.js', '/layout.js', '/art.js', '/styles.css', '/screens/brotherhoods.js', '/screens/settlement.js', '/screens/report.js', '/screens/combat.js', '/screens/encyclopedia.js'].map(read).join('\n');
     for (const name of [...NAMES.slice(0, 6), /wiesna/]) assert.match(there, name);

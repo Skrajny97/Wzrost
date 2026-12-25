@@ -126,11 +126,11 @@ describe('the Osada in the engine', () => {
       'Garbarnia płaci o 4 pkt proc. więcej',
       'Rybołówstwo daje 10% więcej ryb',
       'Gotowanie trwa 10% krócej',
-      'Zlecenia jakościowe na materiały: dwa razy więcej reputacji',
+      'Zlecenia jakościowe na materiały: więcej złota',
     ]);
     // Zaufany: special orders for every brotherhood that posts orders, never
     // the merchants, who post none.
-    for (const id of ['herbalists', 'smiths', 'hunters']) assert.ok(brotherhoodPerks(of(id), at('trusted'), content).includes('Zlecenia specjalne: Punkt Systemu i dwa razy więcej reputacji'), id);
+    for (const id of ['herbalists', 'smiths', 'hunters']) assert.ok(brotherhoodPerks(of(id), at('trusted'), content).includes('Zlecenia specjalne: Punkt Systemu i więcej złota'), id);
     assert.deepEqual(brotherhoodPerks(of('merchants'), at('friend'), content), ['Na Targowisku naraz 9 ofert', 'Opłata Targowiska 0,2%', 'Wędrowny handlarz wykłada 5 przedmiotów', 'Aukcje do 48 godzin']);
     // The trader's goods only where they differ from the three without the
     // Kompania.
@@ -142,7 +142,7 @@ describe('the Osada in the engine', () => {
       'Warsztat: szansa na przedmiot o rzadkość wyżej +4 pkt proc.',
       'Górnictwo daje 20% więcej kamieni i kruszców',
       'Jubilerstwo pracuje 20% krócej',
-      'Zlecenia specjalne: Punkt Systemu i dwa razy więcej reputacji',
+      'Zlecenia specjalne: Punkt Systemu i więcej złota',
     ]);
   });
 

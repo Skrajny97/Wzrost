@@ -2392,6 +2392,16 @@ function checkSettlement(data, { rarities }) {
   const discounts = data.settlement.relationDiscount;
   if (discounts.length > standings.length) errors.push('settlement.json: relationDiscount ma więcej liczb niż stopni');
   if (discounts.some((discount, index) => index > 0 && discount < discounts[index - 1])) errors.push('settlement.json: relationDiscount nie może maleć ze stopniem');
+  // The words true only with the Bractwa module stand at places the Osada has
+  // (withBrotherhoodsModule lays nothing elsewhere).
+  const misplaced = (words, own, path) => {
+    if (typeof words === 'string') return typeof own === 'string' ? [] : [path];
+    return Object.entries(words).flatMap(([key, value]) => misplaced(value, Array.isArray(own) ? (own.find((one) => one.id === key) ?? own[key]) : own?.[key], `${path}.${key}`));
+  };
+  for (const path of misplaced(data.settlement.brotherhoodsModule?.words ?? {}, data.settlement, 'words')) errors.push(`settlement.json: brotherhoodsModule.${path} nie ma swojego miejsca w danych Osady`);
+  // What the relation with each resident grows with, said in its window.
+  const { grows } = data.settlement.residentRelation;
+  for (const id of new Set([...Object.keys(grows), ...residentIds])) if (!grows[id] || !residentIds.has(id)) errors.push(`settlement.json: residentRelation.grows musi mieć po zdaniu dla każdego mieszkańca i dla nikogo więcej (${id})`);
   // Jagna's herbs for sale: a few at first and more with each standing (the
   // author: "Niech ma na początku 3 podstawowe zioła, a w miarę zwiekszania
   // znajomości coraz więcej"), never more than there are herbs she sells:

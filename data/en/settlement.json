@@ -151,7 +151,7 @@
     "smith": {
       "name": "Żelisław",
       "title": "smith",
-      "story": "He forges from dawn to dusk and rarely puts down his hammer. He sells Ward Scrolls and Steady Scrolls for the Anvil and reforges items one rarity higher: the better he knows someone, the rarer the items he forges for them. He belongs to the Brotherhood of Smiths, so anyone in good standing with the Brotherhood pays him less.",
+      "story": "He forges from dawn to dusk and rarely puts down his hammer. He sells Ward Scrolls and Steady Scrolls for the Anvil and reforges items one rarity higher: the better he knows someone, the rarer the items he forges for them and the less he charges. He belongs to the Brotherhood of Smiths.",
       "brief": "Sells scrolls for the Anvil and reforges items to a higher rarity.",
       "greetings": [
         "What are you after? Speak quickly, the iron's cooling.",
@@ -240,31 +240,58 @@
       "choices": "{count|new affix|new affixes|new affixes} to choose from",
       "ascension": "Stars",
       "forge": "reforging up to the “{rarity}” rarity",
-      "potions": "{count|potion|potions|potions} of hers as a gift",
-      "herbs": "{count|herb|herbs|herbs} for sale",
-      "materials": "materials for sale up to the “{rarity}” rarity",
       "legendary": "legendary materials for sale (up to {count|piece|pieces|pieces} a day)",
+      "materials": "materials for sale up to the “{rarity}” rarity",
+      "potions": "{count|potion|potions|potions} of hers as a gift",
+      "potionFights": "timed potions last {count|fight|fights|fights} longer",
+      "offers": "{count|offer|offers|offers} at once on the Marketplace",
+      "wandererItems": "the travelling merchant lays out {count|item|items|items}",
+      "anvilDiscount": "Anvil {percent}% cheaper",
+      "herbYield": "Herbalism gathers {percent}% more herbs",
+      "materialDrops": "{percent}% more materials from creatures",
+      "rareOdds": "elites and champions {percent}% more often",
+      "brewFaster": "Alchemy brews in {percent}% less time",
+      "forgeDiscount": "Forge {percent}% cheaper",
       "discount": "goods {percent}% cheaper",
+      "marketFee": "Marketplace fee {percent}%",
+      "premium": "pays {percent}% more than the scrap dealer",
+      "herbs": "{count|herb|herbs|herbs} for sale",
+      "workshopLuck": "Workshop: +{percent} pp chance of an item one rarity higher",
+      "workshopFaster": "Workshop takes {percent}% less time",
+      "mineralYield": "Mining gives {percent}% more stones and ores",
+      "jewelsFaster": "Jewelcrafting takes {percent}% less time",
+      "cropYield": "Farming gives {percent}% more crops",
+      "fishYield": "Fishing gives {percent}% more fish",
+      "cookFaster": "Cooking takes {percent}% less time",
       "slower": "prices rise with level {percent}% more slowly",
       "slowerMaterials": "material and herb prices rise with level {percent}% more slowly",
-      "premium": "pays {percent}% more than the scrap dealer",
+      "auctionHours": "auctions up to {count|hour|hours|hours}",
+      "quality": "quality orders for materials: more gold",
+      "special": "special orders: a System Point and more gold",
       "hire": "hiring {percent}% cheaper",
       "mount": "your mount shortens explorations by an extra {percent}%",
       "present": "a gift every week"
+    },
+    "grows": {
+      "headman": "Your relationship with him grows with delivered orders, wanted posters and gifts.",
+      "enchantress": "Your relationship with her grows with enchantments, stars and gifts.",
+      "hermit": "Your relationship with him grows with his services and your gifts.",
+      "groom": "Your relationship with him grows with the mounts you buy from him and gifts.",
+      "innkeeper": "Your relationship with him grows with mugs at the Tavern and gifts.",
+      "herbalist": "Your relationship with her grows with trade and gifts.",
+      "tanner": "Your relationship with him grows with trade and gifts.",
+      "merchant": "Your relationship with him grows with trade on the Marketplace and gifts.",
+      "smith": "Your relationship with him grows with purchases, reforging and gifts.",
+      "gamehost": "Your relationship with him grows with card packs and gifts."
     }
   },
   "brotherhoodsPanel": {
     "title": "Brotherhood standings",
-    "points": "{points} pts",
-    "toNext": "{toNext} pts to {next}",
-    "top": "Highest standing",
     "now": "Now:",
     "next": "At {next}:",
-    "none": "Orders from the Board and trade raise your reputation.",
-    "how": "Reputation with a Brotherhood comes from orders on the Order Board and from trade with its residents. A higher standing gives more.",
     "perks": {
-      "special": "Special orders: a System Point and twice the reputation",
-      "quality": "Quality orders for materials: twice the reputation",
+      "special": "Special orders: a System Point and more gold",
+      "quality": "Quality orders for materials: more gold",
       "market": "{offers} offers at once on the Marketplace",
       "forge": "Forge {discount}% cheaper",
       "herbYield": "Herbalism gathers {value}% more herbs",
@@ -288,12 +315,22 @@
     "reward": "Reward for reaching {standings}:",
     "rewards": "Reward for reaching {standings}:",
     "claim": "Claim",
-    "claimed": "Claimed from the Brotherhood: {list}.",
-    "waiting": "Reward waiting",
+    "claimed": "Claimed: {list}.",
     "systemPoints": "System Points",
     "gold": "Gold"
   },
   "brotherhoodsModule": {
+    "words": {
+      "residents": {
+        "smith": { "story": "He forges from dawn to dusk and rarely puts down his hammer. He sells Ward Scrolls and Steady Scrolls for the Anvil and reforges items one rarity higher: the better he knows someone, the rarer the items he forges for them. He belongs to the Brotherhood of Smiths, so anyone in good standing with the Brotherhood pays him less." }
+      },
+      "brotherhoodsPanel": {
+        "perks": { "special": "Special orders: a System Point and twice the reputation", "quality": "Quality orders for materials: twice the reputation" }
+      },
+      "wanted": {
+        "texts": { "claimed": "The headman pays {gold} gold and {time} Time Points. Brotherhood of Hunters: +{reputation} reputation." }
+      }
+    },
     "huntingGround": {"name": "Hunting Ground", "description": "The forest behind the Hunters' Watchtower. Here you hunt a creature whose trophy you don't have yet."},
     "glade": {
       "name": "Brotherhood Grounds"
@@ -1730,7 +1767,7 @@
       "title": "Wanted",
       "intro": "Every day Headman Bogumił posts three wanted posters for creatures from places a few levels below the highest one open to you: one place lower, two once that place goes beyond level 50, and three beyond level 100. He also posts one for an outlaw. Still, a poster earns you as much gold as in your highest places. Take a poster, and you may meet the wanted one on a regular exploration of that place. The wanted never turn up on a Quick Hunt or a Lightning Hunt. On an exploration with the pact only your own posters count: your allies' echoes bring none of theirs.",
       "strength": "The wanted are as strong as the elites of their places. On a longer exploration you will usually meet the one from your poster, even when you avoid elites.",
-      "footer": "For defeating the wanted one, the headman pays a reward: gold, Time Points and reputation with the Brotherhood of Hunters. A creature leaves a trophy: a material of the same rarity as itself. An outlaw leaves rare loot. One poster at a time, new posters every day.",
+      "footer": "For defeating the wanted one, the headman pays a reward: gold and Time Points. A creature leaves a trophy: a material of the same rarity as itself. An outlaw leaves rare loot. One poster at a time, new posters every day.",
       "wanted": "Wanted",
       "outlaw": "Outlaw",
       "place": "{area}, {levels}",
@@ -1748,7 +1785,7 @@
       "notBeaten": "The reward waits until the wanted one is defeated.",
       "claimFirst": "Claim your reward from the headman first.",
       "carried": "The character set out on an exploration with this poster. You can drop it or take another after claiming the report.",
-      "claimed": "The headman pays {gold} gold and {time} Time Points. Brotherhood of Hunters: +{reputation} reputation.",
+      "claimed": "The headman pays {gold} gold and {time} Time Points.",
       "rerollHeld": "You cannot reroll the poster you are holding.",
       "rerollDone": "You cannot reroll a fulfilled poster.",
       "rerollLimit": "You have no poster rerolls left today. New ones at midnight.",

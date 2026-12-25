@@ -1,7 +1,7 @@
 // The rewards for a brotherhood's new standings (the author's 593 A and B,
 // 4.11.2026): Punkty Systemu 1 / 2 / 3 / 5 and a gift of the brotherhood's
-// goods, once for each standing, taken with "Odbierz" in the "Akceptacja
-// Bractw" panel; the standings passed before come together.
+// goods, once for each standing, taken with "Odbierz" on the card of the
+// resident who speaks for it; the standings passed before come together.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';

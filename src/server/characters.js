@@ -1229,8 +1229,8 @@ function eliteMark(row, now) {
   return rumor && !rumor.used ? rumor.areaId : null;
 }
 
-// Whether a brotherhood's reward for a new standing (593 A and B) waits in
-// the „Akceptacja Bractw”: part of the Osada tab's dot, or of the Teren
+// Whether a brotherhood's reward for a new standing (593 A and B) waits with
+// the resident who speaks for it: part of the Osada tab's dot, or of the Teren
 // Bractw's with the Bractwa module.
 function standingWaiting(row) {
   const stored = osadaOf(row);

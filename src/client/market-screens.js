@@ -182,7 +182,7 @@ function mainNumbers(item) {
 // wear it.
 const itemFacts = (item, how = {}) => itemEntry({ ...item, price: undefined }, 'market', new Set(), { notes: false, fold: false, ...how });
 
-export function mountMarket(container, { at: startAt, open, swap, back, place, resident, gifts, plays, onWaiting }) {
+export function mountMarket(container, { at: startAt, open, swap, back, place, resident, gifts, relation, rewardWaits, plays, onWaiting }) {
   let at = startAt;
   // The page it was opened from.
   let from = null;
@@ -653,7 +653,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
             { id: 'buy', art: 'market-buy', name: t('Kupuję'), hash: `${MARKET}/buy`, note: offers === 0 ? t('nikt nic nie wystawia') : better > 0 ? t('lepsze niż Twoje: {count}', { count: formatNumber(better) }) : t('ofert: {count}', { count: formatNumber(offers) }) },
             { id: 'sell', art: 'market-sell', name: t('Sprzedaję'), hash: `${MARKET}/sell`, note: free > 0 ? t('wolne miejsca: {free} z {all}', { free, all: numbers.limit }) : t('miejsca zajęte: {all} z {all}', { all: numbers.limit }) },
             { id: 'mine', art: 'market-mine', name: t('Moje oferty'), hash: `${MARKET}/mine`, note: bids.outbid > 0 ? t('przebito Twoją ofertę') : t('wystawione: {count}', { count: numbers.open }), dot: bids.outbid > 0 ? t('przebito Twoją ofertę') : null },
-            { id: 'merchants', art: 'market-merchants', name: t('Kupcy'), hash: `${MARKET}/merchants`, note: merchants.wanderer ? t('dziś jest wędrowny handlarz') : t('nowy towar co dzień'), dot: resident?.present ? t('czeka podarunek') : null },
+            { id: 'merchants', art: 'market-merchants', name: t('Kupcy'), hash: `${MARKET}/merchants`, note: merchants.wanderer ? t('dziś jest wędrowny handlarz') : t('nowy towar co dzień'), dot: rewardWaits?.() ? t('czeka nagroda') : resident?.present ? t('czeka podarunek') : null },
           ],
           { label: place.name, guide: 'market-door', open },
         ),
@@ -674,7 +674,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
           t('To, co kupisz od razu, trafia prosto do plecaka. Gdy nie ma w nim miejsca, czeka w „Moje oferty”. Tam czeka też to, co wygrasz, i zapłata za sprzedaż.'),
           t('Oferta stoi od {from} do {to} godzin, tyle, ile wybierze wystawiający.', { from: countOf(numbers.minHours, 'godziny', 'godzin', 'godzin'), to: numbers.hours }),
           t('Gdy coś sprzedasz, Targowisko bierze {fee}% ceny.', { fee: formatDecimal(numbers.fee * 100) }),
-          `${t('Handel daje reputację Kompanii Kupców, dziś {today} z {daily} pkt.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`,
+          `${t('Handel na Targowisku poprawia relację z Gościwitem: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}`,
           t('Postacie z jednego konta nie kupują od siebie.'),
         ].map((text) => h('li', { text })),
       ),
@@ -1241,8 +1241,8 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     openSheet(
       h('h2', { class: 'sheet-title', text: t('Miejsca na oferty') }),
       h('p', { class: 'sheet-text', text: t('Naraz wystawisz {count}.', { count: countOf(numbers.limit, 'ofertę', 'oferty', 'ofert') }) }),
-      h('p', { class: 'sheet-text', text: t('Każdy kolejny stopień reputacji Kompanii Kupców daje miejsce na jeszcze jedną ofertę.') }),
-      h('p', { class: 'sheet-text', text: `${t('Handel daje reputację Kompanii Kupców, dziś {today} z {daily} pkt.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}` }),
+      h('p', { class: 'sheet-text', text: t('Każdy kolejny stopień relacji z Gościwitem daje miejsce na jeszcze jedną ofertę.') }),
+      h('p', { class: 'sheet-text', text: `${t('Handel na Targowisku poprawia relację z Gościwitem: dziś {today} z {daily} punktów.', { today: trade.today, daily: trade.daily })}${tradePace(trade)}` }),
       tradeAcorn(trade),
     );
   }
@@ -1254,7 +1254,7 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
     const title = t('Kupcy');
     if (!screen) return [heading(title), waitWords()];
     const { merchant, wanderer } = screen;
-    const { relation, standing } = resident;
+    const { block, reward } = relation();
     const tile = (good, goods, out, sheet) =>
       h('button', { type: 'button', class: `mk-bag-tile${out ? ' mk-bag-tile--off' : ''}`, 'data-stall': good.id, 'aria-label': `${nameOf(goods)}: ${gold(good.price)}`, onClick: () => sheet(good) }, slotArt(goods), coin(shortGold(good.price)));
     return [
@@ -1268,8 +1268,6 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
             'div',
             {},
             h('strong', { text: `${resident.name}, ${resident.title}` }),
-            h('span', { class: 'mk-note', text: [t('Relacja: {standing}', { standing: standing.name }), relation?.next && `${formatNumber(relation.points)} / ${formatNumber(relation.next)}`].filter(Boolean).join(' · ') }),
-            relation?.next && h('span', { class: 'mk-bar', 'aria-hidden': 'true' }, h('span', { vars: { '--part': `${Math.min(100, Math.round((100 * relation.points) / relation.next))}%` } })),
             h(
               'div',
               { class: 'ex-squares' },
@@ -1279,6 +1277,8 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
             ),
           ),
         ),
+        block,
+        reward,
         label(t('Dziś u Gościwita'), h('span', {}, t('nowe za '), clock(merchant.endsAt))),
         h('div', { class: 'mk-bag', 'data-shop': 'merchant' }, merchant.goods.map((good) => tile(good, good, good.left < 1, merchantSheet))),
         label(t('Wędrowny handlarz'), wanderer.goods && h('span', {}, t('odejdzie za '), clock(wanderer.endsAt))),
@@ -1297,7 +1297,6 @@ export function mountMarket(container, { at: startAt, open, swap, back, place, r
       h('h2', { class: 'sheet-title', text: `${resident.name}, ${resident.title}` }),
       h('p', { class: 'sheet-text', text: resident.story }),
       h('p', { class: 'settlement-greeting', text: t('„{line}”', { line: resident.greeting }) }),
-      resident.relation?.line && h('p', { class: 'muted', text: resident.relation.line }),
       h('p', { class: 'muted', text: t('Towar i ceny zmieniają się codziennie. Na wyższych poziomach postaci ceny materiałów i ziół rosną.') }),
       // The relation with him lowers his prices (287 A) and slows the rise of
       // his material and herb prices with the level (1658, #428).

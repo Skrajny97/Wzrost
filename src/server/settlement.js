@@ -513,7 +513,7 @@ export function brotherhoodRows(stored) {
   });
 }
 
-// The words of the Akceptacja Bractw.
+// The words of the Bractwa's rewards and, on the glade, of their standings.
 export const brotherhoodsPanelWords = () => ({ ...content().settlement.brotherhoodsPanel, $comment: undefined });
 
 // The Osada for the page: the board's places, the residents with the
@@ -538,7 +538,8 @@ export function settlementView(player, stored, board, now) {
     // `cards`: the resident plays Talia Systemu at its place (904 B), where
     // the game has the cards.
     const cards = cardsOn() && Boolean(content().cards) && Boolean(residentTable(resident.id, content()));
-    const relation = residentRelation(resident.id, points, content(), { cards: cardsOn(), reputation: perksBy(stored) });
+    // With the Bractwa module on, the Bractwa have standings of their own.
+    const relation = residentRelation(resident.id, points, content(), { cards: cardsOn(), ...(brotherhoodsOn() && { reputation: perksBy(stored) }) });
     return { ...resident, service: serviceOf(resident.id), standing, relation, greeting: resident.greetings[Math.min(standing.index, resident.greetings.length - 1)], cards, ...gifts(resident.id) };
   });
   return {

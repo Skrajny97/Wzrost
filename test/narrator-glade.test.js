@@ -108,6 +108,24 @@ test('without the module nothing of it is told or listed', () => {
   assert.ok(narrator.lineHere('settlement-welcome'));
 });
 
+// The author, 25.12.2026: every relation is one with a resident, and orders
+// raise none with the Bractwa but on the glade.
+test('the Osada’s tour says that orders raise the regard of the Bractwa only with the module, at the line that leads to the glade', async () => {
+  // The line on every other place of the Osada's comes after it.
+  const others = ['tavern', 'enchanter', 'hermitage', 'herbalist', 'market', 'forge', 'tannery', 'stable', 'casino', 'trial-hall'].map((id) => `[data-guide="osada-${id}"]`).join(', ');
+  const heard = [...intro, 'quick-hunts-welcome', 'community-ending', ...['skills', 'professions', 'community', 'crafting'].flatMap(part), 'settlement-welcome', 'settlement-lead', 'settlement-board'];
+  for (const [module, line] of [[state.content, 'settlement-brotherhoods'], [content, 'settlement-ending']]) {
+    clean();
+    for (const selector of ['[data-guide="osada-standings"]', others]) place(selector);
+    state.content = module;
+    assert.equal(narrator.lineHere('settlement-brotherhoods'), module !== content);
+    state.character = character({ tutorial: heard });
+    narrator.narrate('#/osada');
+    await settled();
+    assert.ok(lights()[0]?.textContent.includes(words(line)), line);
+  }
+});
+
 test('migration 0332: characters made before the narrator have heard all there was but the glade, and nobody has passed it unheard', () => {
   const sql = readFileSync(new URL('../migrations/0332_narrator_for_all.sql', import.meta.url), 'utf8');
   const list = JSON.parse(/SET tutorial = '(\[.*?\])' WHERE tutorial IS NULL/.exec(sql)[1]);

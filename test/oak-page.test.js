@@ -196,6 +196,10 @@ describe('the oak on the page', () => {
     const line = (now) => oak.oakLine(now, () => {});
     assert.deepEqual([line(osada()), line(osada({ left: 0 })), line(osada({ left: 0, share: null }))].map((shown) => words('small', shown)), ['2 żołędzie do wydania', 'Dojrzewa żołądź', 'Masz wszystkie przywileje']);
     assert.equal(words('.oak-line-share', line(osada())), '45%');
+    // In one row over the notes of the Tablica (3549).
+    const short = (now) => oak.oakLine(now, () => {}, { short: true });
+    assert.deepEqual([osada(), osada({ left: 0 }), osada({ left: 0, share: null })].map((now) => words('.oak-line-share', short(now))), ['2 żołędzie · 45%', '45%', 'Masz wszystkie przywileje']);
+    assert.deepEqual([osada(), osada({ left: 0, share: null })].map((now) => all('.oak-bar', short(now)).length), [1, 0]);
     assert.deepEqual([osada(), osada({ left: 0 }), {}].map(oak.oakWaits), [true, false, false]);
     assert.equal(oak.acornChip(2.5).textContent, '+2,5%');
     assert.deepEqual([oak.acornChip(undefined), oak.tradeAcorn({ today: 1, daily: 10 })].map(Boolean), [false, false]);
