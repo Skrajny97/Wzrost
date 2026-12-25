@@ -21,7 +21,7 @@ import { WALK_BEATS, evenly, pictureAt, sceneClock } from './scene-clock.js';
 import { state } from './state.js';
 import { columnsOf, stripOf } from './strip.js';
 import { bandPrint, isBand, livingBand, prepareBands } from './trail-bands.js';
-import { walkLine } from './walk-line.js';
+import { roomFor, walkLine } from './walk-line.js';
 import { zoomLevel } from './zoom.js';
 
 // Sheets and lands are drawn at twice their size (a sheet with its own
@@ -30,6 +30,8 @@ import { zoomLevel } from './zoom.js';
 // it repeats without a seam), and the path one tile that repeats.
 const SCALE = 2;
 const LAND = { width: 384, height: 96 };
+// The Walka scene is as high as its land.
+const HEIGHT = LAND.height * SCALE;
 const PATH = { width: 64, height: 16, scale: 3 };
 // The bird is two frames of 11 × 5, drawn at three times.
 const BIRD = { width: 11, height: 5, scale: 3 };
@@ -139,11 +141,15 @@ export function loopScene(sheet, className = '', { avatar = false } = {}) {
 // its first pet while there is room (640 A; a player's idea via the author: "dostawić dane klasy w danym
 // odcieniu skóry i kolejności obok siebie w jakiejś odległości by sie nie
 // nakladaly"; since 1.12.2026 the copies of the others), and the companions
-// from the Kwatery who went walk in the same line, after them (648).
+// from the Kwatery who went walk in the same line, after them (648). So do all
+// five of a guild's five beyond the Brama Wypraw (guild-map.js, 25.12.2026).
 // `character` is another than the player's own as it is only where pets are
 // being chosen (pet-picker.js). `far`: seen from farther away where the
 // screen allows it, as the exploration under way is (far-view.js, 3437 B).
-export function walkScene(activity, character = state.character, { far = false } = {}) {
+// `low`: from there no higher than the land and the path take, for a page with
+// more on it than the scene; `width`: how wide it will be, where the page knows,
+// so it has its height from the first.
+export function walkScene(activity, character = state.character, { far = false, low = false, width = 0 } = {}) {
   const walk = config()?.walk;
   if (!walk) return null;
   const land = h('div', { class: 'scene-land' });
@@ -178,13 +184,14 @@ export function walkScene(activity, character = state.character, { far = false }
   // behind over the one ahead, so its head is seen (3437, styles.css
   // .scene-member--ground).
   if (rides.length > 1) for (const holder of members) if (!inAir(holder)) onGround(holder);
-  const view = far ? () => seeFromAfar(stage, land) : null;
-  view?.();
-  arrange(stage, members, petsAlong(clock, stage, party), { figure: boxOf(walk, members[0]), walkers: members.map((holder) => placeOf(walk, holder, afoot)), view });
+  const walkers = members.map((holder) => placeOf(walk, holder, afoot));
   const strip = walk.lands[activity.regionId];
   if (strip) stage.style.setProperty('--land', `url("/${strip}")`);
   stage.style.setProperty('--land-width', `${LAND.width * SCALE}px`);
-  stage.style.setProperty('--land-height', `${LAND.height * SCALE}px`);
+  stage.style.setProperty('--land-height', `${HEIGHT}px`);
+  const view = far ? (room) => seeFromAfar(stage, land, { walkers, room, low }) : null;
+  view?.(width);
+  arrange(stage, members, petsAlong(clock, stage, party), { figure: boxOf(walk, members[0]), walkers, view });
   stage.style.setProperty('--land-duration', `${(LAND.width * SCALE) / walk.landSpeed}s`);
   stage.style.setProperty('--path', `url("/${walk.path}")`);
   stage.style.setProperty('--path-width', `${PATH.width * PATH.scale}px`);
@@ -195,16 +202,20 @@ export function walkScene(activity, character = state.character, { far = false }
 }
 
 // The scene seen from farther away (far-view.js), or as from near on a screen
-// that has no even size for it; the scale of those in it. styles.css draws
-// them, their pets and the path at --far (.scene-walk--far), and the land has
-// a size of its own.
-function seeFromAfar(stage, land) {
-  const seen = farView(screenRatio(), { height: LAND.height * SCALE, path: PATH.height * PATH.scale, land: { height: LAND.height, scale: SCALE } });
+// that has no even size for it; the scale of those in it and its height.
+// styles.css draws them, their pets and the path at --far (.scene-walk--far),
+// and the land has a size of its own. A longer line than an exploration's may
+// need to be seen from farther yet (`walkers`, in the scene's width `room` once
+// it is known; walk-line.js).
+function seeFromAfar(stage, land, { walkers, room, low }) {
+  const seen = farView(screenRatio(), { height: HEIGHT, path: PATH.height * PATH.scale, land: { height: LAND.height, scale: SCALE }, low }, (scale) => !room || roomFor(walkers, room / scale));
+  const { scale, height } = seen ?? { scale: 1, height: HEIGHT };
   stage.classList.toggle('scene-walk--far', seen !== null);
-  stage.style.setProperty('--far', String(seen?.scale ?? 1));
+  stage.style.setProperty('--far', String(scale));
+  stage.style.setProperty('--land-height', `${height}px`);
   land.style.setProperty('--land-width', `${LAND.width * (seen?.land ?? SCALE)}px`);
   land.style.setProperty('--land-height', `${LAND.height * (seen?.land ?? SCALE)}px`);
-  return seen?.scale ?? 1;
+  return { scale, height };
 }
 
 // How many of the screen's pixels one of the page's takes, the game's own size
@@ -228,12 +239,12 @@ function arrange(stage, members, pets, { figure, walkers, view }) {
     if (!stage.isConnected) return;
     const box = stage.getBoundingClientRect();
     if (box.width === 0) return;
-    const scale = view?.() ?? 1;
+    const { scale, height } = view?.(box.width) ?? { scale: 1, height: HEIGHT };
     const width = box.width / scale;
     const line = company ? walkLine(walkers, width) : null;
     line?.at.forEach((x, index) => (members[index].style.left = `${x}px`));
     stage.style.setProperty('--scene-width', `${Math.round(width)}px`);
-    const sky = Math.round((LAND.height * SCALE) / scale) - LAND.height * SCALE;
+    const sky = Math.round(height / scale) - HEIGHT;
     const shown = petsShown(pets, { width: box.width, company });
     const spots = petSpots(shown.map((index) => pets[index]), { width, sky, figure, line });
     pets.forEach(({ element }, index) => {
@@ -266,9 +277,11 @@ function wayCharacter(look) {
 // a horse of its own, all the same one and none of the Stajnia's (1559–1569:
 // the author, „kiedy gracz kupuje wierzchowca to towarzysze idą za nim, a
 // powinni jechać na swoich koniach”); only the look, nothing else changes.
+// In a guild's five it may be somebody else's: then `rides` says whether that
+// one has a mount (guild-map.js on the server).
 const COMPANION_MOUNT = 'companion-horse';
-function companionWalker({ classId, appearance, form = null }) {
-  return { classId, appearance, form, companion: true, mount: state.character?.mount ? { id: COMPANION_MOUNT } : null };
+function companionWalker({ classId, appearance, form = null, rides = Boolean(state.character?.mount) }) {
+  return { classId, appearance, form, companion: true, mount: rides ? { id: COMPANION_MOUNT } : null };
 }
 
 // The sheet of a character walking in its look (cosmetics.js characterLook:

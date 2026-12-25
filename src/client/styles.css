@@ -23852,6 +23852,17 @@ button.tcard-slot {
   height: clamp(244px, calc(100dvh - 608px), 372px);
 }
 
+/* So does the scene of the own five on its way, but never more than leaves the
+   names clear of the places under them; and whatever place is picked, so the
+   picture keeps its height under the finger. */
+.gmap-card--away .gmap-land {
+  height: clamp(272px, calc(100dvh - 720px), 372px);
+}
+
+.gmap-card--away .gmap-land--long {
+  height: clamp(330px, calc(100dvh - 720px), 380px);
+}
+
 .gmap-layer {
   position: absolute;
   inset: 0;
@@ -24173,6 +24184,16 @@ button.tcard-slot {
 
 .gmap-seat-state {
   color: var(--text-muted);
+}
+
+/* The own five on its way, between the picture and its words (scenes.js), from
+   edge to edge as an exploration's. */
+.gmap-way {
+  border-bottom: 1px solid var(--bark-line);
+}
+
+.gmap-way .scene-walk {
+  border-radius: 0;
 }
 
 .gmap-info {
@@ -24852,6 +24873,10 @@ p.gmap-sheet-line {
 
 :root[data-layout='desktop'] .gmap-land:has(+ .gmap-sunday) {
   height: clamp(316px, calc(100dvh - 448px), 384px);
+}
+
+:root[data-layout='desktop'] .gmap-card--away .gmap-land {
+  height: clamp(320px, calc(100dvh - 596px), 384px);
 }
 
 :root[data-layout='desktop'] .gmap-gate {

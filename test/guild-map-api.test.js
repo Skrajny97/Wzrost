@@ -1,8 +1,9 @@
 // The Mapa za Bramą through the API (GUILD_MAP; src/server/guild-map.js;
 // DECISIONS.md, „Mapa za Bramą”): seats and votes, also many taps at once;
 // fives that set out full, with nobody left to wait for, and at their hour;
-// what is told only when a five is home; the roads, the doors of the Serce
-// and the chests, each opened once; and the start on every day of a week.
+// who goes in one on its way, and what is told only when it is home; the
+// roads, the doors of the Serce and the chests, each opened once; and the start
+// on every day of a week.
 
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
@@ -36,7 +37,7 @@ describe('without its flag', () => {
 });
 
 describe('the Mapa through the API', () => {
-  const { server, call, db, signUp } = useServer({ GUILD_GATE: 'on', GUILD_DEN: 'on', GUILD_MAP: 'on', TEST_CLOCK: 'on' });
+  const { server, call, db, signUp } = useServer({ GUILD_GATE: 'on', GUILD_DEN: 'on', GUILD_MAP: 'on', SETTLEMENT: 'on', TEST_CLOCK: 'on' });
   const cookies = {};
   const week = '2027-01-11';
   const monday = questPeriod('weekly', Date.UTC(2027, 0, 12, 12), content).startsAt;
@@ -160,6 +161,46 @@ describe('the Mapa through the API', () => {
     // The Sława of the place, split between the two.
     const { rows: ranking } = ok(await as('ada', 'GET', '/api/ranking/guilds?period=week'));
     assert.equal(ranking.find((one) => one.tag === 'PI').fame, rules.fame.place);
+  });
+
+  // For the scene of the five going (the page's guild-map.js, scenes.js).
+  test('who sits in a five on its way sees everybody who went, as they looked when they set out, and nothing of how it ends', async () => {
+    await player('cela', { level: 160 });
+    await join('cela');
+    const companion = (id, classId, skills) => ({ id, name: `Towarzysz ${id}`, classId, appearance: 'male', skills, traits: [], profession: 'herbalism', gear: [], relation: 0 });
+    const dress = (name, { evolution = null, settlement = {}, cosmetics = {} }) => run('UPDATE characters SET level = 60, class_level = 60, evolution = ?, settlement = ?, cosmetics = ? WHERE name = ?', evolution, JSON.stringify(settlement), JSON.stringify(cosmetics), name);
+    await dress('Ada', { evolution: 'guardian', settlement: { mount: 2, companions: [companion('a', 'mage', ['fireball', 'frost-gust']), companion('b', 'archer', ['aimed-shot', 'arrow-rain'])] }, cosmetics: { owned: ['stag', 'aura-ember', 'trail-fire', 'fox', 'raven'], mountSkin: 'stag', aura: 'aura-ember', trail: 'trail-fire', pets: ['fox', 'raven'] } });
+    await dress('Borys', { settlement: { companions: [companion('c', 'cleric', ['prayer-of-health', 'blessing'])] }, cosmetics: { owned: ['winter-warrior'], outfit: 'winter-warrior' } });
+    const { map } = await view('ada');
+    const { id } = map.places.find((place) => place.own && place.state === 'open');
+    await strength(HARD);
+    assert.equal(ok(await seat('ada', id)).map.fives[0].way, undefined, 'it waits');
+    // Told with the seat that sends it off.
+    const [gone] = ok(await seat('borys', id)).map.fives;
+    const { areaId } = JSON.parse((await first('SELECT map FROM guild_maps WHERE week = ?', week)).map).places.find((place) => place.id === id);
+    const plain = { classId: 'warrior', appearance: 'female', skin: content.defaultSkin, evolution: null, outfit: null, form: null, mount: null, mountSkin: null, aura: null, trail: null, pets: [] };
+    const ada = { ...plain, evolution: 'guardian', mount: 'horse', mountSkin: 'stag', aura: 'aura-ember', trail: 'trail-fire', pets: ['fox', 'raven'] };
+    const borys = { ...plain, outfit: 'winter-warrior' };
+    // Each companion in its form's look, and riding when its own character does.
+    const mates = [['mage', 'elementalist', true], ['cleric', 'healer', false], ['archer', 'sniper', true]].map(([classId, form, rides]) => ({ classId, appearance: 'male', form, rides }));
+    assert.deepEqual([gone.state, gone.way], ['road', { areaId, walkers: [ada], companions: mates }]);
+    // The copies went, so what they put on or take off since changes nothing.
+    await run("UPDATE characters SET cosmetics = '{}', settlement = '{}'");
+    now += HOUR;
+    const [own] = (await view('ada')).map.fives;
+    assert.deepEqual(own.way, { areaId, walkers: [borys], companions: mates });
+    // Nothing of its end, nor of the copies' gear and numbers.
+    assert.deepEqual(Object.keys(own).sort(), ['backAt', 'band', 'canVote', 'id', 'leavesBy', 'name', 'own', 'people', 'place', 'state', 'vote', 'way']);
+    const [seen] = (await view('cela')).map.fives;
+    assert.deepEqual([seen.state, seen.own, seen.way], ['road', false, undefined], 'not to one who only looks on');
+    // A five that set out before there was this scene kept neither mounts nor ornaments.
+    const { crew } = await first('SELECT crew FROM guild_fives');
+    await run('UPDATE guild_fives SET crew = ?', JSON.stringify(JSON.parse(crew).map(({ mount, mountSkin, aura, trail, pets, pet, rides, ...one }) => one)));
+    const [before] = (await view('borys')).map.fives;
+    assert.deepEqual(before.way, { areaId, walkers: [{ ...plain, evolution: 'guardian' }], companions: mates.map(({ rides, ...mate }) => mate) });
+    now += 3 * HOUR;
+    const [home] = (await view('ada')).map.fives;
+    assert.deepEqual([home.state, home.won, home.way], ['home', false, undefined]);
   });
 
   test('most of a five chooses the second chest, and a beaten five brings nothing', async () => {
