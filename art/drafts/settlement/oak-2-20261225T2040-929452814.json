@@ -1,0 +1,19 @@
+{
+  "id": "oak-2",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art object for a fantasy village builder game, bright vivid saturated colours, crisp dark outlines, large clear readable shapes, seen from above at an angle like the village's log houses, a single isolated object on a plain background: one mighty ancient oak, the whole tree from its roots to its top, so big that it fills the whole picture to its edges. A short, very thick, gnarled trunk of warm reddish brown bark with light ridges and deep dark grooves divides into four strong boughs, and each bough carries one big full round cloud of leaves in one colour of its own: rich golden amber leaves at the upper left, bright clear blue leaves at the upper right, fresh olive green leaves at the lower left, strong brick red leaves at the lower right. All four clouds are about equally big and dense, each made of six to eight big rounded clumps of small oak leaves with a leafy uneven edge; every clump is lit on its upper left side and has a deep dark shade of its own colour at its lower right side; calm clean surfaces, no speckles, no single white pixels, no holes in the crown; the four colours are pure and strong and never mixed, a dark gap between the clouds. Thick natural roots taper and lie flat on the ground, not curled. In front of the roots, in the middle, stands one low round pale grey stone table on a flat round stone step, with a big open book with white pages lying on it. The tree stands directly on bare ground: no ground tile, no base, no platform, no grass, no shadow on the ground, no other trees, no bushes, no loose rocks, no fence, no house, no flowers, no people, no animals, no letters, no text, nothing cut off at the edges",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/settlement/oak-guide-2.png",
+      "usage": "the exact composition to paint: the same trunk with its four boughs and roots, the same four big clouds of leaves, each colour in the same place and of the same size, the same low round pale stone with the big open book; turn its smooth clumps into rich clumps of small oak leaves"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08031291768285963
+  },
+  "images": 4
+}
