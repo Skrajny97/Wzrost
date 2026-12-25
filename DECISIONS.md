@@ -23336,3 +23336,21 @@ Podarunki z „Nowego początku” zdążyło odebrać na polanie 110 graczy, za
 3. **Z jakiego dnia:** stopnie i poziom spisuje migracja `0333_standing_gifts.sql` w tabeli `standing_gifts` w chwili wdrożenia, więc dobijanie stopni później nic nie zmienia. Osobna tabela, a nie kolumna, bo `characters` ma już 97 ze 100 kolumn, na które pozwala D1.
 4. **Gdzie:** karta „Podarunki od Bractw” nad „Akceptacją Bractw” w Osadzie, z przyciskiem „Odbierz” i kropką przy zakładce, bez terminu. Po odebraniu wiersz znika z tabeli, a Osada pamięta to w `gifted`, więc gdyby polana kiedyś wróciła, nikt nie dostanie ich ponownie.
 5. **Cel osiągnięcia „Stara Gwardia”** nie wspomina już o Terenie Bractw: „Miej stopień Przyjaciel w którymś z Bractw 25 grudnia 2026.”
+
+## Skrzynia Gildii z kieszeniami Plecaka (25.12.2026)
+
+Autor: „Dodaj podziały w Skrzyni Gildii, tak by limit 50 miejsc obejmował tylko przedmioty, a cała reszta kategorii była możliwa do działania tak jak w Plecaku.”
+
+1. **Te same kieszenie co w Plecaku**, w jednym rzędzie: Przedmioty, Materiały, Części i zwoje, Zioła, Mikstury, Minerały, Spiżarnia. Zwoje leżą przy częściach, bo jedne i drugie są z Warsztatu, a w Plecaku nie mają własnej kieszeni.
+2. **50 miejsc liczy tylko przedmioty.** Reszta leży w stosach, bez limitu. Pełna skrzynia przedmiotów nie zatrzymuje materiałów ani ziół.
+3. **Zasady te same co przy przedmiotach:** od 20. poziomu, dla wszystkich albo dla jednej postaci, nowicjusz bierze tylko to, co zostawiono dla niego, i swoje. Kafelek pokazuje sumę od wszystkich, a okno mówi, kto ile włożył, i pyta, ile sztuk wziąć.
+4. **Swoje wraca pierwsze** i liczy się jak przedtem, cudze Encyklopedia pomija, jak w Skrzyni Konta (`chestTakes`).
+5. **Bez zasobów obozu, złota i kart Talii** (brakujący szczegół): nie ma ich w Plecaku, a zasoby mają swoją Wymianę w Gildii.
+6. **„Ostatnie ruchy” trzymają 100 wpisów zamiast 50**, bo przez skrzynię przejdzie więcej rzeczy.
+7. **Bez migracji:** stos to dalej wiersz `guild_chest` z `data.goods`, więc paczki ze Spiżarni włożone wcześniej leżą w nowej kieszeni same.
+8. **Błąd znaleziony po drodze:** gdy gildia z jedną nieobecną osobą rozwiązywała się sama, ryby i potrawy z jej skrzyni trafiały do Skrzyni Konta jako przedmioty bez nazwy i obrazka. Teraz trafiają tam jako zapasy (`dissolveAbandonedGuilds`).
+9. **Testy:** `test/guild-chest-goods.test.js`, `test/guild-solo-away.test.js`.
+
+## „Wyczyść wszystkie (30 z 60)” (25.12.2026)
+
+Autor zobaczył na przycisku „Wyczyść wszystkie (30)” i pomyślał, że Portale wróciły do 5 czyszczeń: „cofnales chyba portale x10 a miales tego nie robić”. Liczba mówiła, ile czyszczeń zostało na dziś (rano zużył 30, gdy było jeszcze po 5), a czytało się ją jak limit. Przycisk pokazuje teraz obie: ile zostało i ile jest na dzień w portalach z pokonanym stopniem.

@@ -83,7 +83,7 @@ describe('the ranks of a guild', () => {
     assert.equal((await as('mistrz', 'POST', '/api/guild/chest/put', { itemId: forAll })).status, 200);
     assert.equal((await as('mistrz', 'POST', '/api/guild/chest/put', { itemId: forNowa, forId: await idOf('Nowa') })).status, 200);
     const view = (await as('nowa', 'GET', '/api/guild/chest')).data;
-    assert.match(view.novice.note, /^Jako nowicjusz \(R1\) bierzesz tylko przedmioty zostawione dla Ciebie\. Przedmioty dla wszystkich weźmiesz od \d\d\.\d\d, \d\d:\d\d\.$/);
+    assert.match(view.novice.note, /^Jako nowicjusz \(R1\) bierzesz tylko to, co zostawiono dla Ciebie\. To, co leży dla wszystkich, weźmiesz od \d\d\.\d\d, \d\d:\d\d\.$/);
     assert.match(view.novice.take, /^Weźmiesz od /);
     const stored = Object.fromEntries(view.items.map((item) => [item.forName === null ? 'all' : 'nowa', item]));
     assert.deepEqual([stored.all.canTake, stored.nowa.canTake], [false, true]);

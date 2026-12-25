@@ -179,19 +179,22 @@ describe('the Spiżarnia in the Skrzynia Gildii', () => {
     // Rybak sees both lots, the one for it first; Trzeci may not take Rybak's.
     const seen = (await as('rybak', 'GET', '/api/guild/chest')).data;
     assert.deepEqual(
-      seen.items.map((one) => [one.goods.key, one.goods.count, one.goods.name, one.forYou, one.canTake]),
+      seen.goods.map((one) => [one.key, one.count, one.name, one.forYou, one.canTake]),
       [
-        ['roach', 6, 'Płotka', true, true],
-        ['pea-soup', 2, 'Grochówka', false, true],
+        ['roach', 6, 'Płotka', true, 6],
+        ['pea-soup', 2, 'Grochówka', false, 2],
       ],
     );
-    const fishLot = seen.items[0].id;
-    assert.equal((await as('trzeci', 'POST', '/api/guild/chest/take', { id: fishLot })).data.error.code, 'not_yours');
-    const taken = await as('rybak', 'POST', '/api/guild/chest/take', { id: fishLot });
+    // They take none of the chest's places, which its items have (25.12.2026).
+    assert.deepEqual([seen.items, seen.count], [[], 0]);
+    const rybak = await id('Rybak');
+    const take = (who, key, count, forId = null) => as(who, 'POST', '/api/guild/chest/take-goods', { kind: 'pantry', key, count, forId });
+    assert.equal((await take('trzeci', 'roach', 6, rybak)).data.error.code, 'not_yours');
+    const taken = await take('rybak', 'roach', 6, rybak);
     assert.equal(taken.status, 200, JSON.stringify(taken.data).slice(0, 300));
     assert.deepEqual(await pantry('Rybak'), { roach: 6 });
     // The dish, for all, goes to the first who takes it.
-    assert.equal((await as('trzeci', 'POST', '/api/guild/chest/take', { id: seen.items[1].id })).status, 200);
+    assert.equal((await take('trzeci', 'pea-soup', 2)).status, 200);
     assert.deepEqual(await pantry('Trzeci'), { 'pea-soup': 2 });
     const log = (await as('kucharka', 'GET', '/api/guild/chest')).data.log;
     assert.deepEqual(
@@ -208,10 +211,13 @@ describe('the Spiżarnia in the Skrzynia Gildii', () => {
   // A player's words, 24.12.2026: „Przy zabieraniu rzeczy powinna być
   // możliwość zaznaczenia ilości jaką się chce zabrać bo np 140 żurków od
   // razu zabiera”.
+  // A page opened before 25.12.2026 asks for a lot by its number; the stacks
+  // of today are in guild-chest-goods.test.js.
   test('as many pieces of a lot as asked for, the rest left in its place; two takes at once never give a piece twice', async () => {
     await (await db()).prepare('UPDATE characters SET pantry = ? WHERE name = ?').bind(JSON.stringify({ 'pea-soup': 140 }), 'Kucharka').run();
     assert.equal((await as('kucharka', 'POST', '/api/guild/chest/put-goods', { kind: 'pantry', key: 'pea-soup', count: 140 })).status, 200);
-    const lots = async () => (await as('rybak', 'GET', '/api/guild/chest')).data.items.map((one) => [one.id, one.goods.count, one.from]);
+    const lots = async () =>
+      (await (await db()).prepare("SELECT id, json_extract(data, '$.goods.count') AS count, put_by_name FROM guild_chest").all()).results.map((one) => [one.id, one.count, one.put_by_name]);
     const [[lot]] = await lots();
     const take = (who, count) => as(who, 'POST', '/api/guild/chest/take', { id: lot, count });
     for (const wrong of [0, -5, 1.5, '20']) assert.equal((await take('rybak', wrong)).data.error.code, 'invalid_count', String(wrong));

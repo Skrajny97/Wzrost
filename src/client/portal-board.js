@@ -11,7 +11,7 @@
 // at one tap, the companions it takes along, and the sweep of the stage won
 // with the sweeps left today; in a sheet on a phone and in the panel beside
 // the map on a computer, which stays in sight and shows the portal picked
-// last. "Wyczyść wszystkie (N)" stands over the map on a phone (the author,
+// last. "Wyczyść wszystkie (N z M)" stands over the map on a phone (the author,
 // 7.11.2026: „na górze”) and at the top of the column beside it on a
 // computer; the rules fold under "Jak to działa?" under the map, as on the
 // Wieże's board.
@@ -351,8 +351,10 @@ export function mountPortalBoard(container, { navigate, heading }) {
   // --- Around the map -----------------------------------------------------
 
   // "Wyczyść wszystkie" (the author, 7.11.2026): every sweep left today in
-  // every portal with a stage won, with how many there are; over the map on
-  // a phone, at the top of the column beside it on a computer.
+  // every portal with a stage won, with how many are left of the day's (the
+  // author read the number alone as the limit, 25.12.2026: „wyczysc wszystkie
+  // ma liczbe 30”); over the map on a phone, at the top of the column beside
+  // it on a computer.
   function drawSweepAll() {
     const won = view.portals.filter((portal) => portal.best > 0);
     const left = won.reduce((sum, portal) => sum + portal.sweepsLeft, 0);
@@ -363,7 +365,7 @@ export function mountPortalBoard(container, { navigate, heading }) {
         class: 'button button--world portal-sweep-all',
         'data-guide': 'portal-sweep-all',
         disabled: left === 0,
-        text: t('Wyczyść wszystkie ({count})', { count: left }),
+        text: t('Wyczyść wszystkie ({left} z {all})', { left, all: won.length * view.sweepsPerDay }),
         onClick: (event) => withButton(event.currentTarget, () => swept(call('POST', '/api/portals/sweep-all'))),
       });
     const desktop = desktopLayout();

@@ -360,9 +360,20 @@ export async function dissolveAbandonedGuilds(db, now) {
         db
           .prepare(
             `INSERT INTO chest_items (user_id, character_id, item_id, data, created_at, put_at)
-             SELECT ?, ?, 0, CASE WHEN put_by = ? THEN data ELSE json_set(data, '$.traded', 1) END, created_at, ? FROM guild_chest WHERE guild_id = ? ORDER BY id`,
+             SELECT ?, ?, 0, CASE WHEN put_by = ? THEN data ELSE json_set(data, '$.traded', 1) END, created_at, ? FROM guild_chest WHERE guild_id = ? AND json_extract(data, '$.goods') IS NULL ORDER BY id`,
           )
           .bind(row.user_id, row.character_id, row.character_id, now, row.guild_id),
+        // The goods among them (guild-chest.js) to the chest's goods, those
+        // another put in as got from others.
+        db
+          .prepare(
+            `INSERT INTO chest_goods (user_id, character_id, kind, good, count, traded)
+             SELECT ?, ?, json_extract(data, '$.goods.kind'), json_extract(data, '$.goods.key'), SUM(json_extract(data, '$.goods.count')),
+               SUM(CASE WHEN put_by = ? THEN COALESCE(json_extract(data, '$.goods.traded'), 0) ELSE json_extract(data, '$.goods.count') END)
+             FROM guild_chest WHERE guild_id = ? AND json_extract(data, '$.goods') IS NOT NULL GROUP BY 3, 4
+             ON CONFLICT (user_id, character_id, kind, good) DO UPDATE SET count = count + excluded.count, traded = traded + excluded.traded`,
+          )
+          .bind(row.user_id, row.character_id, row.character_id, row.guild_id),
         ...guildRemoval(db, '?', [row.character_id], now),
       ]);
       dissolved += 1;

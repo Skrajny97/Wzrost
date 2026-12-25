@@ -66,7 +66,7 @@ const listOf = (kind) =>
 // and its place among its kind (the data's order; materials by rarity, as
 // the Stół rozbiórki lists them). A card ("Karta: Licho") with its face
 // (chest-cards.js).
-function goodView(kind, id) {
+export function goodView(kind, id) {
   if (isCardGood(kind)) return cardGoodView(kind, id);
   if (kind === 'material') {
     if (!knownStack(id, content())) return null;
@@ -289,7 +289,7 @@ function askedGoods(body) {
 
 // The pieces of a good the character holds, as its row keeps them: a
 // scroll in a number column of its own (scroll-goods.js, 1061).
-const heldOf = (row, column, id) => (column ? (JSON.parse(row[column] ?? '{}')[id] ?? 0) : scrollHeld(row, id));
+export const heldOf = (row, column, id) => (column ? (JSON.parse(row[column] ?? '{}')[id] ?? 0) : scrollHeld(row, id));
 
 // POST /api/chest/goods/put { kind, id, count }: pieces of the character's
 // goods into the chest, any number of them. Those it had got from others
