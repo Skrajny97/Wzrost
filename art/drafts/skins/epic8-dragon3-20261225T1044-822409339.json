@@ -1,0 +1,23 @@
+{
+  "id": "epic8-dragon3",
+  "tool": "pixellab generate-image-v2",
+  "description": "the Dragon Hunter, a mythical hero, this same design with much more light and colour: a tall powerful broad-shouldered man whose upper face is covered by a half-mask made of a dragon's skull, pale bone, clean and symmetrical, seen almost from the front: a strong brow, two deep dark eye sockets of equal size, both clearly seen, with bright burning orange eyes, a short snout ridge over the nose and a row of sharp teeth over his upper lip; two very long curved ridged horns of pale bone with glowing ember tips sweep high up from the skull like a crown; below the skull his human mouth and strong jaw with short dark stubble are bare, light natural skin; armour of black dragon scales broken by many wide jagged branching cracks like lava, full of bright yellow and orange light, brightest over his heart, on the chest, shoulders, arms, thighs and boots; his cloak is the leathery skin of dragon wings, hanging straight down from his shoulders, vivid crimson red with a few straight dark bones running down, its torn hem burns bright orange and yellow; black gauntlets; he stands like a real archer at rest, weight on both legs, shoulders level: a tall black bow of dragon horn with ember cracks and a string of orange fire stands upright beside him with its lower tip on the ground, one hand is closed firmly round its grip in the middle at the height of his belt, a straight taut string runs from tip to tip, his other hand rests easily on his belt; no arrow in his hands; no raised wing tips, no spread wings, no cross on the chest, no hood; calm and majestic, chest to the viewer in a slight three-quarter view, standing in the middle of the image, the whole figure from the top of the crown to the feet inside the image, about four fifths of the image height, empty space on every side, nothing touching the edges, highly detailed pixel art, crisp clean dark outlines, tall heroic human proportions with a small head, isolated figure on a plain background, epic dark fantasy",
+  "style": "art/references/evolutions/master-hunter-female.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/round-8/dragon-2.png",
+      "usage": "this same design, stance, size, place, silhouette and colours, drawn richer, cleaner and more majestic; much brighter"
+    },
+    {
+      "path": "art/references/skins-epic/round-8/dragon-3.png",
+      "usage": "only the burning hem of the cloak; not the raised wing tips"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08024027628368802
+  },
+  "images": 4
+}
