@@ -86,7 +86,7 @@ const NONE = { left: 0, top: 0, right: 0, bottom: 0 };
 /** @type {Record<Place, Record<Living, Room>>} */
 const ROOMS = {
   portrait: { mountain: NONE, storm: NONE, moth: NONE, bird: NONE, glass: NONE },
-  walk: { mountain: { left: 20, top: 4, right: 0, bottom: 0 }, storm: { left: 34, top: 8, right: 6, bottom: 0 }, moth: NONE, bird: NONE, glass: NONE },
+  walk: { mountain: { left: 20, top: 4, right: 0, bottom: 0 }, storm: { left: 34, top: 8, right: 6, bottom: 0 }, moth: NONE, bird: NONE, glass: { left: 0, top: 4, right: 0, bottom: 0 } },
   ride: { mountain: NONE, storm: { left: 30, top: 0, right: 0, bottom: 4 }, moth: NONE, bird: NONE, glass: NONE },
 };
 

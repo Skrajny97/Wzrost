@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 
 import { TRIP } from '../src/client/epic-bird.js';
-import { BEAT } from '../src/client/epic-glass.js';
+import { BEAT, RUNS } from '../src/client/epic-glass.js';
 import { LIFE, REACH, lookOf, paintMark } from '../src/client/epic-ground.js';
 import { JOURNEY } from '../src/client/epic-moth.js';
 import { LOOP, STEPS, TICKS, figureOf, marksOf, paintFigure } from '../src/client/epic-paint.js';
@@ -350,23 +350,30 @@ describe('the figure of an epic skin at each tick', () => {
       assert.equal(LOOP % beat, 0, name);
       const { from, at: places, a, b } = figure.cells;
       const glass = [PART.topaz, PART.ruby, PART.amethyst, PART.sapphire, PART.violet];
-      const cells = glass.flatMap((part) => Array.from({ length: from[part + 1] - from[part] }, (_, n) => from[part] + n));
-      const glow = (list, tick) => {
+      const cells = Array.from({ length: figure.frames }, (_, frame) => glass.flatMap((part) => Array.from({ length: from[frame * PARTS + part + 1] - from[frame * PARTS + part] }, (__, n) => from[frame * PARTS + part] + n)));
+      /** How much light at a tick the panes have to which it comes in the three from `when` on. */
+      const glow = (when, tick) => {
         const px = at(figure, tick);
-        return list.reduce((sum, n) => sum + light(px[places[n]]) - light(figure.base[tick % figure.frames][places[n]]), 0);
+        const frame = tick % figure.frames;
+        const list = cells[frame].filter((n) => a[n] % RUNS >= when && a[n] % RUNS < when + 3);
+        return list.reduce((sum, n) => sum + light(px[places[n]]) - light(figure.base[frame][places[n]]), 0);
       };
-      const reached = [0, 8, ...(place === 'portrait' ? [16] : [])].map((from) => cells.filter((n) => a[n] >= from && a[n] < from + 3));
-      for (const [n, list] of reached.entries()) {
-        const when = n * 8;
-        assert.ok(glow(list, when + 3) > 0 && glow(list, mod(when - 2, beat)) < 0, `${name}: the panes ${when} ticks away`);
-      }
+      for (const when of [0, 8, ...(place === 'portrait' ? [16] : [])]) assert.ok(glow(when, when + 3) > 0 && glow(when, mod(when - 2, beat)) < 0, `${name}: the panes ${when} ticks away`);
       // Every pixel of a pane has the light at the same tick, but for the long
       // ones of the cloak and the folds of a gown: it goes down those.
-      const panes = Map.groupBy(cells.filter((n) => n < from[PART.sapphire]), (n) => b[n]);
-      // (In a walk only the chest has a number.)
-      if (place === 'walk') continue;
+      const panes = Map.groupBy(cells[0].filter((n) => a[n] < RUNS && n < from[PART.sapphire]), (n) => b[n]);
       assert.ok(panes.size > (place === 'portrait' ? 60 : 20), `${name}: ${panes.size} panes`);
       for (const pane of panes.values()) assert.equal(new Set(pane.map((n) => a[n])).size, 1, name);
+      if (place !== 'walk') continue;
+      // Drawn anew it has a white front there: the blades of the cloak take it one
+      // after another, and in each it goes from the root to the tip.
+      const blades = [...Map.groupBy(cells[0].filter((n) => n >= from[PART.sapphire] && n < from[PART.sapphire + 1]), (n) => b[n]).values()];
+      assert.ok(blades.length > 6 && blades.every((blade) => blade.every((n) => a[n] >= RUNS)), `${name}: ${blades.length} blades`);
+      const comes = blades.map((blade) => blade.map((n) => a[n] - RUNS));
+      // (What the gown and the hair leave of one may be short.)
+      assert.ok(comes.filter((ticks) => new Set(ticks).size > 6).length > 3, `${name}: along the blades`);
+      const last = comes.flat().reduce((most, tick) => Math.max(most, tick), 0);
+      assert.ok(last > 12 && last < beat - 3, `${name}: at the tips after ${last} ticks`);
     }
   });
 

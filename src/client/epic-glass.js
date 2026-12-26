@@ -38,6 +38,10 @@ export const panes = (own) => Object.fromEntries(KINDS.map((glass) => [glass, li
 // How many steps lighter a pane is so many ticks after the light has come to it,
 // and how many darker in the last ones before.
 const AFTER = [3, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1];
+// Along a long pane it runs from the root to the tip, with a white front: so its map
+// says, with 64 more than the tick.
+export const RUNS = 64;
+const FRONT = [7, 6];
 const BEFORE = [-3, -2, -2, -1];
 // The gold round the white of the eyes, as steps of it.
 const GLOW = [8, 11, 12, 12, 11, 10, 9, 8, 7];
@@ -61,8 +65,9 @@ export function paintGlass({ place, cells, ramps }, frame, tick, px) {
     const ramp = ramps[glass];
     const top = ramp.length - 1;
     for (let n = from[parts + PART[glass]]; n < from[parts + PART[glass] + 1]; n += 1) {
-      const age = mod(tick - a[n], beat);
-      const more = AFTER[age] ?? BEFORE[beat - 1 - age] ?? play(b[n], tick, glass === 'topaz' && a[n] < CHEST);
+      const comes = a[n] % RUNS;
+      const age = mod(tick - comes, beat);
+      const more = (a[n] < RUNS ? undefined : FRONT[age]) ?? AFTER[age] ?? BEFORE[beat - 1 - age] ?? play(b[n], tick, glass === 'topaz' && comes < CHEST);
       if (more) px[at[n]] = ramp[upTo(tone[n] + more, top)];
     }
   }
