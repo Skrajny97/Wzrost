@@ -331,7 +331,7 @@ function autoScrap() {
     });
   return h(
     'section',
-    { class: 'oak-choice', 'aria-label': t('Automatyczna rozbiórka') },
+    { class: 'oak-choice', 'data-choice': 'quick-scrap', 'aria-label': t('Automatyczna rozbiórka') },
     h('h3', { class: 'section-title', text: t('Automatyczna rozbiórka') }),
     h('p', { class: 'craft-note', text: t('Wybierz rzadkości. Takie łupy z eksploracji trafią od razu na stół, a nie do plecaka.') }),
     h(

@@ -1158,7 +1158,7 @@
     },
     "own-posters": {
       "name": "A region of your choice",
-      "text": "You choose the region of today's wanted posters.",
+      "text": "In the Order Board's Wanted tab you choose the region of today's wanted posters.",
       "today": "Posters from places the game chose",
       "with": "All posters from the region you chose",
       "where": "Settlement"
@@ -1214,7 +1214,7 @@
     },
     "quick-scrap": {
       "name": "Automatic disassembly",
-      "text": "You turn on automatic disassembly and choose which items go to it.",
+      "text": "At the Disassembly Table you turn on automatic disassembly and choose which items go to it.",
       "today": "You put each item aside by hand",
       "with": "They go to the Disassembly Table by themselves",
       "where": "Camp, Disassembly Table"
@@ -1277,7 +1277,7 @@
     },
     "chosen-order": {
       "name": "Orders your way",
-      "text": "You choose what you hand in for orders.",
+      "text": "Under the notes of the Order Board you mark what you want to hand in for new orders.",
       "today": "Herbs one time, ore another",
       "with": "Only fish, if you like",
       "where": "Settlement, Order Board"
