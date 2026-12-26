@@ -518,7 +518,8 @@ Składa je `art9/make9.py` (części z pierwszej tury: `base9.py`, polecenia: `p
 - Skórę lepiej wskazać listą odcieni albo miejsc niż samą zasadą „ciepły kolor”. Kość maski, skóra kaptura i złoto są równie ciepłe.
 - Brązowy cień pod brwią Ducha Gór musi zmieniać się razem ze skórą. Zostawiony, na ciemnej twarzy był jej najjaśniejszym miejscem.
 - Zakres odcienia (`span`) dobiera się pomiarem: `faces.py` porównuje jasność skóry z portretem w każdym z dziewięciu odcieni. Duch Gór ma −0,35 do 1,3, bo przy 0,6 twarz była wyraźnie ciemniejsza niż na portrecie. Zmierzchnica, on 0,6, ona 0,55.
-- W przyjętych jeźdźcach Zmierzchnicy zostały pojedyncze piksele w kolorze skóry, których nie zmienia żaden odcień: u niej (47, 46) na sukni, u niego (40, 49) i (41, 49) pod futrem.
+- Jeźdźcy Zmierzchnicy mieli trzy zabłąkane piksele w kolorze skóry, których nie zmieniał żaden odcień: ona (47, 46) na sukni, on (40, 49) i (41, 49) pod futrem. Mają teraz kolor materiału obok, commit db39bf78e. Takie piksele najłatwiej zobaczyć na szarym i ciemnym odcieniu.
+- Jej włosy też mają numery (`moth_hair.py`): pasmo 1–4 od góry i liczba pikseli od nasady przy skroni, w chodzie i w siodle. Drogi pasm to linie ich narysowanych odblasków.
 
 ### Pliki
 
