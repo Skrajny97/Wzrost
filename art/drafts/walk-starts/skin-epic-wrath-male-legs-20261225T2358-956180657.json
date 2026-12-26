@@ -1,0 +1,14 @@
+{
+  "id": "skin-epic-wrath-male-legs",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side: only the legs of the walking man: close navy blue cloth trousers from the belt down into the tops of his tall brown boots; the near leg stands straight, the far leg passes close behind it with a bent knee in front and is darker; two or three soft folds at hip and knee, a calm blue light on the near thigh, nearly black in the depths, a crisp dark outline. No skirt, no coat, no robe, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic-wrath-legs.png",
+  "mask": "art/inputs/walks/epic-wrath-legs-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0801535427040524
+  },
+  "images": 1
+}

@@ -1,0 +1,14 @@
+{
+  "id": "skin-epic-wrath-male-a-cloud3",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side: only the lower end of the long violet cloak hanging behind him. Its long folds run down and turn into storm cloud, the same cloud as his collar: here and there the cloud climbs up a fold in small billows, so that the cloth melts into it; two big soft billows of different size, around them a few small ones of clearly different sizes, and backwards to the left the cloud thins out low over the ground into smaller and smaller billows. Lilac silver light on the tops, slate violet below, almost black beneath, crisp clean pixels, a dark outline all round, all of one piece. Solid, not transparent; not a row of equal balls, no loose dots, no smoke, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic-wrath-a-cloud3.png",
+  "mask": "art/inputs/walks/epic-wrath-a-cloud3-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08027784400516086
+  },
+  "images": 1
+}

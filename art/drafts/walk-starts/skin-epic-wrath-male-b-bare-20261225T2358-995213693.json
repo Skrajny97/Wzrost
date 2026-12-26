@@ -1,0 +1,14 @@
+{
+  "id": "skin-epic-wrath-male-b-bare",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture, seen exactly from the side: only the side of his robe as it looks without the near arm: the close bodice of indigo violet silk with a few soft folds, the dark sash running round the narrow waist to the back, a dark outline along the bare back, below it the skirt of the robe in long curved folds that sweep back towards the train, nearly black in the depths, a cool light on the ridges, crisp clean pixels. No arm, no hand, no sleeve, no cloak, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/epic-wrath-b-bare.png",
+  "mask": "art/inputs/walks/epic-wrath-b-bare-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08007620906829833
+  },
+  "images": 1
+}
