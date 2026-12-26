@@ -353,7 +353,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     assert.equal((await row()).gold, character.gold);
   });
 
-  test("the Kuźnia raises a companion's rare sword to unikalny once, for the character's gold and materials, with the relation and the reputation", async () => {
+  test("the Kuźnia raises a companion's rare sword to unikalny once, for the character's gold and materials, with the relation", async () => {
     await stock({ materials: { 'material:rare': 7 } });
     const before = await hired();
     const offer = raiseOffer(sword(), 0, 0, content);
@@ -369,7 +369,7 @@ describe("the Zaklinaczka and the Kuźnia on a companion's items through the API
     assert.equal(character.gold, GOLD - offer.gold);
     assert.deepEqual(JSON.parse(character.materials), { 'material:rare': 2 });
     const osada = JSON.parse(character.settlement);
-    assert.deepEqual([osada.relations.smith, osada.reputation.smiths], [raised.data.raised.points, raised.data.raised.points]);
+    assert.deepEqual([osada.relations.smith, osada.reputation], [raised.data.raised.points, {}]);
     const now = await hired();
     assert.notDeepEqual(now.stats, before.stats);
     assert.deepEqual(now.stats, await counted());

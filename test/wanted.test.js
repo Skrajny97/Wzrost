@@ -380,7 +380,7 @@ describe('the wanted posters through the API', () => {
     assert.equal(await inHand(), null);
   });
 
-  test('the bounty: gold, Time Points, the hunters\' reputation; the poster is done for the day', async () => {
+  test('the bounty: gold, Time Points and the relation with the sołtys; the poster is done for the day', async () => {
     const view = await wanted();
     const poster = view.posters[1];
     await take(poster.id);
@@ -393,13 +393,12 @@ describe('the wanted posters through the API', () => {
     const before = await row();
     const claimed = await call('POST', '/api/settlement/wanted/claim', { cookie });
     assert.equal(claimed.status, 200, JSON.stringify(claimed.data).slice(0, 300));
-    assert.deepEqual(claimed.data.claimed, { gold: poster.gold, timePoints: rules.timePoints, reputation: rules.reputation });
+    assert.deepEqual(claimed.data.claimed, { gold: poster.gold, timePoints: rules.timePoints });
     const saved = await row();
     assert.equal(saved.gold, before.gold + poster.gold);
     assert.equal(saved.time_points, before.time_points + rules.timePoints);
     const settlement = JSON.parse(saved.settlement);
-    assert.equal(settlement.reputation[rules.brotherhood], rules.reputation);
-    assert.equal(settlement.relations[rules.resident], rules.relationGain);
+    assert.deepEqual([settlement.reputation, settlement.relations], [{}, { [rules.resident]: rules.relationGain }]);
     assert.equal(settlement.wanted.day, questPeriod('daily', Date.now(), content).key);
     assert.deepEqual(settlement.wanted.done, [poster.id]);
     const after = claimed.data.settlement.wanted;

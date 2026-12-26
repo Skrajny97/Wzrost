@@ -101,7 +101,7 @@
           "type": "object",
           "minProperties": 1,
           "additionalProperties": { "type": "integer", "minimum": 1 },
-          "description": "Nagroda: punkty reputacji bractw Osady, po id z settlement.json (pytanie 225)."
+          "description": "Nagroda: punkty reputacji bractw Osady, po id z settlement.json (pytanie 225); bez BROTHERHOODS tyle samo punktów relacji z mieszkańcem, który mówi za bractwo."
         },
         "relation": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer", "minimum": 1 }, "description": "Relacja z mieszkańcami Osady, po id mieszkańca (818.3: pomoc ją podnosi, odmowa nigdy nie obniża); tylko w zdarzeniu Osady." },
         "companion": { "type": "object", "additionalProperties": false, "required": ["relation", "errand"], "description": "Sprawa towarzysza (817.7): relacja z towarzyszem, z którym przyszła (punkty albo \"next\": od razu kolejny stopień, 818.4), i jak się skończyła (errand: together albo alone), żeby nie wróciła.", "properties": { "relation": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "const": "next" }] }, "errand": { "enum": ["together", "alone"] } } },

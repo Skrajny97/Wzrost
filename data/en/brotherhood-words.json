@@ -1319,7 +1319,7 @@
     },
     "shortcut": {
       "name": "Shorter way",
-      "text": "Once a day an exploration takes half an hour less.",
+      "text": "Once a day an exploration of 4 hours or longer takes half an hour less.",
       "today": "8 hours",
       "with": "7 and a half hours, with the loot of 8",
       "where": "Combat, explorations from 4 hours"

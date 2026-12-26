@@ -367,6 +367,9 @@ export function buildContent(raw) {
     // The brotherhoods' place (brotherhood-place.js), where the module is.
     brotherhoodPlace: raw['brotherhood-place'] ?? null,
     brotherhoodWords: raw['brotherhood-words'] ?? null,
+    // The brotherhoods' oak: its privileges and what they draw, on the glade
+    // or, where that is not, in the Osada (settlement-oak.js).
+    oak: raw['brotherhood-place']?.oak ?? null,
     // The Kulki Systemu over the Walka scene of an exploration (orbs.js).
     orbs: raw.orbs ?? null,
     // The World Bosses (world-boss.js; 1222–1226 A): the rules, a boss for

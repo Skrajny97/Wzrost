@@ -105,7 +105,7 @@ describe('a gem falls out of an item lost, through the API', () => {
     // before orders kept their level (any crafted sword counts).
     await call('GET', '/api/settlement', { cookie });
     await (await db())
-      .prepare("UPDATE characters SET settlement = json_remove(json_set(settlement, '$.board.slots[0].order.kind', 'craft', '$.board.slots[0].order.key', 'sword', '$.board.slots[0].order.count', 1), '$.board.slots[0].order.level') WHERE id = ?")
+      .prepare("UPDATE characters SET settlement = json_remove(json_set(settlement, '$.board.slots[0].order.kind', 'craft', '$.board.slots[0].order.key', 'sword', '$.board.slots[0].order.count', 1), '$.board.slots[0].order.level', '$.board.slots[0].order.more') WHERE id = ?")
       .bind(id)
       .run();
     const order = (await call('GET', '/api/settlement', { cookie })).data.settlement.board.slots[0].order;
@@ -129,7 +129,7 @@ describe('a gem falls out of an item lost, through the API', () => {
   test("an Osada's order of the Warsztat's items takes them only from its own level up", async () => {
     await call('GET', '/api/settlement', { cookie });
     await (await db())
-      .prepare("UPDATE characters SET settlement = json_set(settlement, '$.board.slots[0].order.kind', 'craft', '$.board.slots[0].order.key', 'sword', '$.board.slots[0].order.count', 1, '$.board.slots[0].order.level', 30) WHERE id = ?")
+      .prepare("UPDATE characters SET settlement = json_remove(json_set(settlement, '$.board.slots[0].order.kind', 'craft', '$.board.slots[0].order.key', 'sword', '$.board.slots[0].order.count', 1, '$.board.slots[0].order.level', 30), '$.board.slots[0].order.more') WHERE id = ?")
       .bind(id)
       .run();
     const shown = async () => (await call('GET', '/api/settlement', { cookie })).data.settlement.board.slots[0].order;

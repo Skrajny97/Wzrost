@@ -116,7 +116,7 @@ describe('the roadside events in the engine', () => {
     assert.deepEqual(resolve(shrine, 'pray', 'soul').event.reward.buff, { kind: 'focus', bonus: 0.1, fights: 2 });
   });
 
-  test('the merchant comes only with the Osada and from level 20, and pays in its reputation', () => {
+  test('the merchant comes only with the Osada and from level 20, and speaks well of the helper to Gościwit', () => {
     const always = { ...content, events: { ...content.events, chance: 1, longChance: 1, list: [merchant] } };
     const at = (areaId) => ({ result: 'success', areaId, minutes: 30 });
     assert.equal(eventFor({ hunt: at('lynx-ridge'), seed }, always), null);
@@ -124,10 +124,10 @@ describe('the roadside events in the engine', () => {
     assert.equal(eventFor({ hunt: at('lynx-ridge'), seed, settlement: true }, always), merchant);
     assert.equal(eventFor({ hunt: at('viper-heaps'), seed, settlement: true }, always), null);
     const helped = resolve(merchant, 'help', 'honest');
-    assert.deepEqual(helped.event.reward.reputation, { merchants: 15 });
+    assert.deepEqual(helped.event.reward.relation, { merchant: 15 });
     const paid = resolve(merchant, 'demand', 'honest');
     assert.ok(helped.gold > paid.gold && paid.gold > hunt.gold);
-    assert.equal(paid.event.reward.reputation, undefined);
+    assert.equal(paid.event.reward.relation, undefined);
     assert.ok(resolve(merchant, 'help', 'swindler').spent > 0);
     assert.deepEqual(resolve(merchant, 'help', 'ambush').fights.at(-1).enemies.map((enemy) => enemy.monsterId), ['bandit-thug', 'bandit-knifer', 'bandit-crossbow']);
   });
@@ -228,13 +228,14 @@ describe('the roadside events through the API', () => {
     assert.deepEqual([cursed.bonus, cursed.label], [0.1, 'Klątwa: obrażenia −10%']);
   });
 
-  test("the merchant's thanks join the Kompania Kupców' reputation", async () => {
+  test("the merchant's thanks raise the relation with Gościwit", async () => {
     await pastTutorial();
     await choose('stuck-merchant', 'honest');
     await explore();
     assert.equal((await claim()).data.event.id, 'stuck-merchant');
     assert.equal((await claim('help')).status, 200);
-    assert.equal(JSON.parse((await row()).settlement).reputation.merchants, 15);
+    const { relations, reputation } = JSON.parse((await row()).settlement);
+    assert.deepEqual([relations.merchant, reputation], [15, undefined]);
   });
 
   test("the beggar's song tells today's rumor, and the Karczma's mug still tells it for the relation", async () => {

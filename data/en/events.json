@@ -348,7 +348,7 @@
           "name": "Honest merchant",
           "outcomes": {
             "help": {
-              "text": "You set your shoulder against the cart. At last the wheels pop out of the mud, and the merchant shakes your hand and counts out your pay (+{gold} gold): “I'll tell the Merchants' Company about you!” (+15 reputation with the Merchants' Company)."
+              "text": "You set your shoulder against the cart. At last the wheels pop out of the mud, and the merchant shakes your hand and counts out your pay (+{gold} gold): “I'll tell Gościwit about you!” (+15 relation with Gościwit)."
             },
             "demand": {
               "text": "The merchant grimaces but pays up front (+{gold} gold). You help push the cart out, and he drives off without looking back."

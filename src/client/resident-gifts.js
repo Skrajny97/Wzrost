@@ -1,8 +1,9 @@
 // Gifts for the Osada's residents and presents from friends (818.1 and
 // 818.2; src/server/resident-gifts.js): on a resident's place, under their
 // greeting, "Podaruj" opens a sheet with what they like among the
-// character's goods, each with the relation it gives, or with the gold of
-// the gift for those who like gold; once a narrator's day, greyed with the
+// character's goods, each with the relation it gives and, once the oak is
+// awake, how much of an acorn that is (oak.js), or with the gold of the gift
+// for those who like gold; once a narrator's day, greyed with the
 // reason when today's gift is given or there is nothing to give. A friend's
 // present of the week waits above it, gold-edged, with "Odbierz". All the
 // words come from the data (gifts.texts in data/settlement.json).
@@ -10,6 +11,7 @@
 import { h } from './dom.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
+import { acornChip } from './oak.js';
 import { call, state } from './state.js';
 import { closeSheet, openSheet, toast, withButton } from './ui.js';
 import { stackArt } from './screens/market.js';
@@ -58,7 +60,7 @@ function goodsSheet(resident, words, apply) {
           'li',
           { class: 'settlement-good' },
           h('p', { class: 'settlement-good-name' }, h('span', { class: 'potion-pick-art' }, stackArt(good)), h('strong', { text: `${good.name} × ${formatNumber(good.count)}` })),
-          h('p', { class: 'muted', text: filled(words.relation, { relation: good.relation }) }),
+          h('p', { class: 'muted settlement-gift-worth' }, filled(words.relation, { relation: good.relation }), acornChip(good.acorn)),
           giveButton(resident, good.key, words, apply),
         ),
       ),
@@ -71,7 +73,7 @@ function goldSheet(resident, words, apply) {
   const { gift } = resident;
   openSheet(
     h('h2', { class: 'sheet-title', text: words.title }),
-    h('p', { class: 'sheet-text', text: `${filled(words.likesGold, { name: resident.name })} ${filled(words.gold, { gold: formatNumber(gift.gold), relation: gift.relation })}` }),
+    h('p', { class: 'sheet-text settlement-gift-worth' }, `${filled(words.likesGold, { name: resident.name })} ${filled(words.gold, { gold: formatNumber(gift.gold), relation: gift.relation })}`, acornChip(gift.acorn)),
     h(
       'div',
       { class: 'sheet-actions' },

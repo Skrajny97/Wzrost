@@ -5,19 +5,30 @@
 // in oak-privileges.test.js.
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, test } from 'node:test';
 
+import { overlayTexts } from '../src/engine/overlay.js';
 import { standingRewardsDue, withBrotherhoodsModule } from '../src/engine/index.js';
 import { content as built } from './helpers/content.js';
 import { useServer } from './helpers/server.js';
 
-test('the module lays only the words of the wanted posters over the Osada', () => {
+const english = JSON.parse(readFileSync(new URL('../data/en/settlement.json', import.meta.url), 'utf8'));
+
+test('the module lays only words over the Osada: those of the reputation the Bractwa have with it, and the wanted posters’', () => {
   const { brotherhoodsModule, ...before } = built.settlement;
-  const { wanted, ...rest } = withBrotherhoodsModule(built.settlement);
-  const { wanted: plain, ...others } = built.settlement;
-  assert.deepEqual(rest, others);
-  assert.deepEqual(wanted, { ...plain, texts: { ...plain.texts, ...brotherhoodsModule.trophies.wantedTexts } });
   assert.deepEqual(withBrotherhoodsModule(before), before);
+  const texts = (value, path = '') => (typeof value === 'string' ? [[path, value]] : value && typeof value === 'object' ? Object.entries(value).flatMap(([key, one]) => texts(one, `${path}.${key}`)) : []);
+  const plain = new Map(texts(built.settlement));
+  const changed = texts(withBrotherhoodsModule(built.settlement)).filter(([path, text]) => plain.get(path) !== text);
+  assert.deepEqual(changed.map(([path]) => path).sort(), ['.brotherhoodsPanel.perks.quality', '.brotherhoodsPanel.perks.special', '.residents.8.story', '.wanted.texts.claimed', '.wanted.texts.footer', '.wanted.texts.trophy.0']);
+  assert.ok(changed.filter(([path]) => !path.includes('trophy')).every(([, text]) => /reputacj/i.test(text)));
+  // As the server gives them, in both languages.
+  for (const [language, reputation] of [['pl', /reputacj/i], ['en', /reputation/i]]) {
+    const { claimed } = withBrotherhoodsModule(language === 'pl' ? built.settlement : overlayTexts(built.settlement, english)).wanted.texts;
+    assert.match(claimed, reputation, language);
+    assert.match(claimed, /\{gold\}.*\{time\}.*\{reputation\}/, language);
+  }
   // Every master tells as many chapters as the glade has hearts for.
   for (const master of brotherhoodsModule.masters) assert.equal(master.chapters.length, built.brotherhoodPlace.tales.hearts.length, master.id);
 });

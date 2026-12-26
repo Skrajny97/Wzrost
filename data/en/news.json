@@ -2853,6 +2853,10 @@
     "0.8.84": {
       "title": "Version 0.8.84",
       "body": "- Setting stones: a stone from the queue now goes into the item a companion wears. Before, it went back to the bag. Orders still waiting will go in too when you collect them.\n- The Arena on a tablet: the buttons beside a rival no longer cover the words about them."
+    },
+    "0.8.85": {
+      "title": "Version 0.8.85",
+      "body": "An in-between version: some tidying up in the Settlement and a few things to make every day easier.\n- The Order Board now looks like a real notice board. You see at once who is asking, for what, how much you already have and what you will get.\n- The order of the day: once a day you hand in something you have plenty of and get as much gold as 8 hours of exploring give.\n- From Monday the order of the week asks for three different goods and gives the gold of 40 hours of exploring.\n- Ordinary orders give much more gold than before. Every third one asks for two goods and gives three times as much.\n- The folded list “Brotherhood standings” is gone. In the Settlement only relations with the residents count now, and everything the Brotherhoods gave you comes from your relation with Jagna, Żelisław, Wszebor and Gościwit. You lose nothing: your standings with the Brotherhoods have moved to your relations with them. If one of them knows you better than their Brotherhood did, the rewards for the higher standings are waiting with them at once.\n- The Brotherhood Oak now stands in the Settlement. From level 100 acorns ripen on it for orders, wanted posters, gifts and trade with the residents, and each one buys one of 30 privileges. For your earlier standings with the Brotherhoods you start with 1 to 4 acorns.\n- When you put an item from the bag on yourself or on a companion, the item worn now shows its Tier too.\n- On a tablet the words now fit where they belong, for example with the guild’s Heroes of the week and when you build your deck."
     }
   }
 }

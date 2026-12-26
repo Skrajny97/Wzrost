@@ -37,7 +37,7 @@ export const MODULES = [
   {
     mark: 'Bractwa',
     on: (vars) => vars.BROTHERHOODS === 'on',
-    media: /^\/(art\/(brotherhoods[^/]*\/|squares\/world-|residents\/(wiesna|twardosz|jarogniew|sobieslawa)\b)|audio\/narration\/(en\/)?brotherhoods-)/,
+    media: /^\/(art\/(brotherhoods[^/]*\/|squares\/world-|residents\/(wiesna|twardosz|jarogniew|sobieslawa)\b)|audio\/narration\/(en\/)?(settlement-)?brotherhoods[-.])/,
   },
   {
     mark: 'Epickie skórki',

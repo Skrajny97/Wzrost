@@ -499,6 +499,18 @@ describe('on the page', () => {
     assert.deepEqual(away((await scene(someone())).element), [1, 1].map(() => -pathSpeed * seconds));
   });
 
+  test('and its pixels, which take no whole number of the screen’s there, are enlarged to one and brought down softly, a rider’s left as they are', async () => {
+    globalThis.CSS = { supports: (name) => name === 'zoom' };
+    globalThis.window.devicePixelRatio = 3;
+    const { element } = await scene(someone(), [{ classId: 'warrior', appearance: 'male', skin: null, outfit: 'mountain-spirit', mount: 'horse' }]);
+    const drawn = element.find((node) => node.classList.contains('epic-figure')).map((canvas) => [canvas.classList.contains('epic-figure--soft'), canvas.width / Number.parseFloat(canvas.style.width)]);
+    assert.deepEqual(drawn, [[true, 3], [false, 1]]);
+    const [alone] = (await scene(someone())).element.find((node) => node.classList.contains('epic-figure'));
+    assert.deepEqual([alone.classList.contains('epic-figure--soft'), alone.width], [false, Number.parseFloat(alone.style.width)]);
+    globalThis.CSS = saved.CSS;
+    delete globalThis.window.devicePixelRatio;
+  });
+
   // The bear, the dragon and their kind are drawn in a worker (flight-stage.js),
   // the rider and the marks of the paws with them.
   test('a rider in a flight is painted by the flight’s own painter, by which picture it is since the start', async () => {
@@ -542,6 +554,8 @@ describe('on the page', () => {
     const [canvas] = over('wrath-of-heavens');
     await settled();
     assert.ok(canvas.classList.contains('sprite--portrait') && !canvas.hidden);
+    // (Where the browser cannot measure its box, as large as the picture: epic-size.test.js.)
+    assert.deepEqual([canvas.width, canvas.height], [96, 128]);
     assert.equal(canvas.parentNode.childNodes.indexOf(canvas), canvas.parentNode.childNodes.findIndex((node) => node.tagName === 'IMG' && node.classList.contains('sprite--portrait')) + 1);
     assert.equal(over('eclipse').length, 0);
   });

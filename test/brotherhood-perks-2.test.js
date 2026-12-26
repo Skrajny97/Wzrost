@@ -162,7 +162,7 @@ describe('the Bractwo Zielarzy and the Bractwo Łowców through the API', () => 
     const buffs = JSON.parse((await (await db()).prepare('SELECT buffs FROM characters').first()).buffs);
     assert.equal(buffs[kind].fights, timed.fights + 2);
     // The message says why it lasts longer than the potion's text.
-    assert.match(drunk.data.text, /Dzięki Bractwu Zielarzy każda taka mikstura działa o 2 walki dłużej\./);
+    assert.match(drunk.data.text, /Dzięki relacji z Jagną każda taka mikstura działa o 2 walki dłużej\./);
   });
 
   test('an exploration keeps the Bractwo Łowców’s shares as it set out, without the elites’ when it avoids them', async () => {
@@ -183,8 +183,10 @@ describe('the Bractwo Zielarzy and the Bractwo Łowców through the API', () => 
       assert.equal(answer.status, 200, JSON.stringify(answer.data));
       return answer.data.settlement.tannery;
     };
-    const plain = await tannery();
+    const { premium } = content.settlement.tannery;
+    close((await tannery()).premium, premium[0]);
+    // A friend of Wszebor, who speaks for the Łowcy, has both.
     await repute(friend('hunters'));
-    close((await tannery()).premium, plain.premium + 0.08);
+    close((await tannery()).premium, premium[4] + 0.08);
   });
 });
