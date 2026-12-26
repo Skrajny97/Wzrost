@@ -1,0 +1,14 @@
+{
+  "id": "camp3-craft-table-3",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art sprite for a fantasy village builder game, 2:1 isometric view from above, soft daylight from the upper left, crisp dark outlines, rich clear colours, big simple shapes that read even at a tiny size, one single isolated thing drawn whole in the middle of the picture with an empty margin on every side, nothing cut off, standing directly on the empty background: no ground tile, no base, no platform, no patch of earth or grass under it, no people, no animals, no birds, no text, no letters: the workshop where things are taken apart, in its third, grandest stage: a small round workshop of pale stone and dark oak posts under a big round dome of green weathered copper with riveted ribs, a wide open arch facing the lower left with a heavy workbench with an iron vice and a half dismantled suit of armour in it, on the top of the dome a large glowing turquoise crystal held by four copper claws, copper pipes and big copper gears on its side shining with turquoise light; green copper and a bright turquoise glow are its main colours: no shingles, no thatch, no walls of logs, no chimney, natural weathered colours, hand-built",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08019542778862847
+  },
+  "images": 4
+}

@@ -1,0 +1,14 @@
+{
+  "id": "camp3-quarters-3",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art sprite for a fantasy village builder game, 2:1 isometric view from above, soft daylight from the upper left, crisp dark outlines, rich clear colours, big simple shapes that read even at a tiny size, one single isolated thing drawn whole in the middle of the picture with an empty margin on every side, nothing cut off, standing directly on the empty background: no ground tile, no base, no platform, no patch of earth or grass under it, no people, no animals, no birds, no text, no letters: the quarters of hired warriors in their third, grandest stage: three large pointed tents of cream canvas with broad blue borders and blue tops standing close together in a half ring around a small yard open to the lower right, high poles with long plain blue banners, in the middle of the yard a tall wooden frame hung with round painted shields like a wind chime, a rack with spears beside it; only cream and blue canvas: no house, no walls of logs, no shingles, no red, natural weathered colours, hand-built",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08063237664434646
+  },
+  "images": 4
+}

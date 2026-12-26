@@ -1,0 +1,14 @@
+{
+  "id": "camp3-mine-3",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art sprite for a fantasy village builder game, 2:1 isometric view from above, soft daylight from the upper left, crisp dark outlines, rich clear colours, big simple shapes that read even at a tiny size, one single isolated thing drawn whole in the middle of the picture with an empty margin on every side, nothing cut off, standing directly on the empty background: no ground tile, no base, no platform, no patch of earth or grass under it, no people, no animals, no birds, no text, no letters: a great mine in its third, grandest stage, with no house and no roof: a steep rugged hill of dark blue-grey rock with jagged tops, in it a big arched gate of thick oak bound with black iron, standing wide open, framed by heavy beams and iron bands, its front facing the lower left, orange lanterns burning on both sides of the gate and deep orange light inside the tunnel, veins of glittering copper and silver ore shining in the rock, two pairs of iron rails running out of the gate with three small wooden carts full of glittering ore; dark blue-grey rock against warm orange light: no shingles, no log walls, no trees, natural weathered colours, hand-built",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08053506361113655
+  },
+  "images": 4
+}

@@ -1,0 +1,14 @@
+{
+  "id": "camp3-loot-shed-3",
+  "tool": "pixellab generate-image-v2",
+  "description": "isometric pixel art sprite for a fantasy village builder game, 2:1 isometric view from above, soft daylight from the upper left, crisp dark outlines, rich clear colours, big simple shapes that read even at a tiny size, one single isolated thing drawn whole in the middle of the picture with an empty margin on every side, nothing cut off, standing directly on the empty background: no ground tile, no base, no platform, no patch of earth or grass under it, no people, no animals, no birds, no text, no letters: the great granary of an old slavic village in its third, grandest stage: a big round storehouse with a low round wall of pale clay and woven wicker standing on short stone feet, under one huge tall cone of a roof of thick golden straw thatch, shaggy and layered, hanging low over the wall like the cap of a mushroom, a wide open double door facing the lower right with a short wooden ramp, over the door a wooden loading beam with a rope and a hook lifting a full sack, barrels, tied grain sacks and crates piled beside the door; golden straw is its main colour: no square walls, no logs, no shingles, no chimney, natural weathered colours, hand-built",
+  "style": null,
+  "input": null,
+  "mask": null,
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08036484302414788
+  },
+  "images": 4
+}
