@@ -3032,7 +3032,7 @@
       "mana": 26,
       "manaShare": 0.25,
       "cooldown": 10,
-      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.2, 0.765], "power": [1.428, 4.131], "physical": true, "tank": true, "root": [0.288, 0.558], "partyHeal": [0.005, 0.022], "pack": [{ "summon": "oak", "summonName": "Odwieczny dąb" }, { "summon": "oak", "summonName": "Odwieczny dąb" }] }
+      "params": { "hpFrom": "mana", "turns": 6, "hp": [0.2, 0.765], "power": [1.431, 4.14], "physical": true, "tank": true, "root": [0.288, 0.558], "partyHeal": [0.005, 0.022], "pack": [{ "summon": "oak", "summonName": "Odwieczny dąb" }, { "summon": "oak", "summonName": "Odwieczny dąb" }] }
     },
     {
       "id": "eternal-herd",
@@ -3168,7 +3168,7 @@
       "kind": "summon",
       "mana": 26,
       "cooldown": 11,
-      "params": { "turns": 6, "count": 2, "hp": [0.3714, 0.6678], "power": [2.876, 4.415], "physical": true, "summon": "skeleton", "summonName": "Upiorny rycerz", "dotEffect": "poisoned", "dotPower": [0.71, 1.15], "dotTicks": 3, "returns": 0.5 }
+      "params": { "turns": 6, "count": 2, "hp": [0.377, 0.678], "power": [2.876, 4.415], "physical": true, "summon": "skeleton", "summonName": "Upiorny rycerz", "dotEffect": "poisoned", "dotPower": [0.71, 1.15], "dotTicks": 3, "returns": 0.5 }
     },
     {
       "id": "pestilence",

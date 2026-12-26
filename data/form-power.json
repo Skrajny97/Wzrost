@@ -1,6 +1,6 @@
 {
   "$comment": "Liczby do Mocy (exactPower w src/engine/preview.js), zmierzone w walkach: ile razy silniejszą czynią postać jej umiejętności i cecha, niż mówią same liczby (obrażenia, HP, pancerz…). „classes”: umiejętności klasy przed pierwszą ewolucją. „forms”: umiejętności i cecha formy, tą samą miarą, więc przy pierwszej ewolucji Moc rośnie o liczbę formy podzieloną przez liczbę klasy. „plain”: jaką częścią ciosów postaci są ciosy bez umiejętności. „calls”: jaka część siły formy zależałaby od ciosów jej przywołańców bez tego, co dodają im mana albo Percepcja, mierzona wygranymi pojedynkami. Nie poprawiaj ręcznie: po każdej zmianie balansu klas i form uruchom node tools/form-power.mjs --write.",
-  "measured": "f308e16a4094bf04",
+  "measured": "c74eae02ebed9fe6",
   "plain": 0.32,
   "calls": {
     "arcanist": 0.45,
