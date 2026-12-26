@@ -1,0 +1,14 @@
+{
+  "id": "camp5-ground-top",
+  "tool": "pixellab inpaint-v3",
+  "description": "top-down pixel art game map seen from above at a slight angle, exactly the same fine pixel art, the same muted olive green grass, the same dark blue-green firs and round green trees, the same grey rock and the same light brown trodden earth as in the rest of the picture, seamless: along the top the wall of big grey rocks goes on from the left to the right, with grass and a few small dark firs on top of it, and ends at the dark forest in the right corner; the blue stream at the left goes on downwards, bends to the right and runs into its small pool with stones; between the brown trodden clearings and paths, which stay exactly as they are, there is only soft olive green grass, darker towards the forest, with a few ferns, small grey stones, low bushes, tufts of grass and tiny white flowers, wide and calm; no more paths, no more clearings, no other water, no buildings, no tents, no fire, no people, no animals, no text",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": "art/inputs/camp5/ground-top.png",
+  "mask": "art/inputs/camp5/ground-top-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.15
+  },
+  "images": 1
+}
