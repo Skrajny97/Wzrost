@@ -157,7 +157,9 @@ async function checkServer() {
       const response = await fetch(`${url}/api/s1/health`, { headers });
       const data = await response.json().catch(() => null);
       if (response.ok && data?.version === expectedVersion) {
-        console.log(`Serwer 1 działa: wersja ${data.version}, dziesięć pytań do jego bazy po kolei: ${data.wait} ms. Zna sieć pytającego: ${known(data.address)}, kraj: ${known(data.country)}.`);
+        // The whole of the game goes through the door, not only this question.
+        const { classes, regions } = await (await fetch(`${url}/api/s1/content`)).json();
+        console.log(`Serwer 1 działa: wersja ${data.version}, ${classes.length} klas, ${regions.length} regiony, dziesięć pytań do jego bazy po kolei: ${data.wait} ms. Zna sieć pytającego: ${known(data.address)}, kraj: ${known(data.country)}.`);
         return;
       }
       problem = `HTTP ${response.status}, wersja ${data?.version ?? 'nieznana'}`;
