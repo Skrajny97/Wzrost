@@ -9,6 +9,7 @@ import {
   bidBlock,
   buyCeiling,
   createRng,
+  herbWorth,
   itemBuyCeiling,
   listBlock,
   merchantLevelGrowth,
@@ -18,6 +19,7 @@ import {
   offerLimit,
   questPeriod,
   randomItem,
+  relationDiscount,
   sellerShare,
   sellPrice,
   stackKey,
@@ -135,10 +137,9 @@ describe('the Targowisko in the engine', () => {
       content.settlement.standings.map((standing) => merchantLevelGrowth(standing.points, content)),
       tuning.merchant.levelGrowth,
     );
-    // Parts as before, at any level. Herbs as Jagna's from 0.7.97 (#428): as
-    // before up to the level herb prices start rising at, dearer above it,
-    // and a friend's rise smaller than a stranger's.
-    const { levelFrom } = content.settlement.herbalist.sell;
+    // Parts as before, at any level. Herbs as Jagna's (herbWorth): by the gold
+    // of exploring for as long as gathering one takes, swung as the day's
+    // price, and a friend's rise smaller than a stranger's.
     const others = merchantStock(NOW, content).goods.filter((each) => each.kind !== 'material');
     assert.ok(others.some((one) => one.kind === 'herb') && others.some((one) => one.kind === 'part'));
     for (const one of others) {
@@ -146,10 +147,14 @@ describe('the Targowisko in the engine', () => {
         assert.equal(merchantPrice(one, friend, 300, content), merchantPrice(one, friend, 1, content));
         continue;
       }
-      assert.equal(merchantPrice(one, friend, levelFrom, content), merchantPrice(one, friend, 1, content));
-      assert.equal(merchantPrice(one, 0, levelFrom, content), one.price);
-      assert.ok(merchantPrice(one, friend, 300, content) > merchantPrice(one, friend, 1, content));
-      assert.ok(merchantPrice(one, 0, 300, content) - one.price > merchantPrice(one, friend, 300, content) - merchantPrice(one, friend, 1, content));
+      for (const level of [30, 100, 300]) {
+        const worth = herbWorth(one.key, level, content) * one.swing;
+        assert.ok(worth > one.price, `${one.key} ${level}`);
+        assert.equal(merchantPrice(one, 0, level, content), Math.ceil(worth - 1e-9));
+        const base = one.price * (1 - relationDiscount(friend, content));
+        assert.equal(merchantPrice(one, friend, level, content), Math.ceil(base + (worth - base) * merchantLevelGrowth(friend, content)));
+        assert.ok(merchantPrice(one, friend, level, content) < merchantPrice(one, 0, level, content));
+      }
     }
   });
 
@@ -161,15 +166,15 @@ describe('the Targowisko in the engine', () => {
     }
     // Nor with the relation's discount (287 A): his prices fall with each
     // standing, and stay above every buy price, at any level of the
-    // character (a material's rise with the level, 1658, and a herb's, #428).
+    // character (a material's rise with the level, 1658, and a herb's).
     const { standings } = content.settlement;
     for (let day = 0; day < 20; day += 1) {
       for (const good of merchantStock(NOW + day * DAY, content).goods) {
         for (const level of [1, 100, 300]) {
           const prices = standings.map((standing) => merchantPrice(good, standing.points, level, content));
           // At the first level, and for parts at any, the day's price less
-          // the discount.
-          const asBefore = level === 1 || good.kind === 'part';
+          // the discount (a cheap herb may already be worth more).
+          const asBefore = good.kind === 'part' || (level === 1 && (good.kind !== 'herb' || herbWorth(good.key, 1, content) * good.swing <= good.price * (1 - content.settlement.relationDiscount.at(-1))));
           if (asBefore) assert.equal(prices[0], good.price);
           prices.forEach((price, index) => {
             if (index > 0) assert.ok(price <= prices[index - 1]);
