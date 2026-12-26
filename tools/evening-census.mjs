@@ -139,95 +139,102 @@ console.log(`  rozstrzygniętych ${few(fought)}: obrona wygrała ${share(invasio
 // the levels' difference, and how many wins each Najeźdźca has had.
 const BANDS = [0.5, 0.8, 1, 1.25, 2, 4, 10];
 const bandName = (index) => (index === 0 ? `poniżej ${BANDS[0]}` : index === BANDS.length ? `od ${BANDS.at(-1)}` : `${BANDS[index - 1]}–${BANDS[index]}`);
-// Only the fights attacked since the new numbers of 0.8.80 (SINCE, their
-// first minute in the game), as the ratio of the ones before was reckoned by
-// another rule.
-const SINCE = Date.parse(process.env.SINCE ?? '2026-12-25T17:37:30Z');
-const settled = (of = '') => `${of}winner IN ('target', 'invader') AND ${of}created_at >= ${SINCE}`;
-console.log(`== Najazdy od nowych liczb (0.8.80, od ${new Date(SINCE + HOUR).toISOString().slice(0, 16).replace('T', ' ')})`);
-const line = (name, rows) => console.log(`  ${name}: ${rows.map((row) => `${row.name}: ${row.n < LEAST ? `<${LEAST}` : `${row.n}, obrona ${share(row.kept, row.n)}${row.reckoned === undefined ? '' : ` (gra liczy ${share(row.reckoned, row.n)})`}`}`).join('; ')}`);
-const { invasionChance } = await import('../src/engine/invasions.js');
-const rules = (await import('../src/engine/index.js')).buildContent((await import('./validate-data.mjs')).loadData());
-const EDGE = rules.invasions.penalty.edge;
-const every = await select(`SELECT ratio, winner = 'target' AS kept FROM invasions WHERE ${settled()}`);
-line(
-  'ile razy silniejszy Najeźdźca',
-  [...BANDS, Infinity]
-    .map((to, index) => {
-      const rows = every.filter(({ ratio }) => ratio < to && ratio >= (BANDS[index - 1] ?? 0));
-      return { name: bandName(index), n: rows.length, kept: rows.reduce((sum, row) => sum + row.kept, 0), reckoned: rows.reduce((sum, row) => sum + 1 - invasionChance(row.ratio, rules), 0) };
-    })
-    .filter((row) => row.n > 0),
-);
-line('razem', await select(`SELECT 'wszystkie' AS name, COUNT(*) AS n, SUM(winner = 'target') AS kept FROM invasions WHERE ${settled()}`));
-line('dzień', (await select(`SELECT day AS name, COUNT(*) AS n, SUM(winner = 'target') AS kept FROM invasions WHERE ${settled()} GROUP BY day ORDER BY day`)));
-line('rewanż', (await select(`SELECT CASE revenge WHEN 1 THEN 'tak' ELSE 'nie' END AS name, COUNT(*) AS n, SUM(winner = 'target') AS kept FROM invasions WHERE ${settled()} GROUP BY revenge`)));
-line(
-  'poziom Najeźdźcy minus poziom obrońcy',
-  (await select(
-    `SELECT CASE WHEN d < -50 THEN 0 WHEN d < -10 THEN 1 WHEN d <= 10 THEN 2 WHEN d <= 50 THEN 3 ELSE 4 END AS band, COUNT(*) AS n, SUM(won) AS kept FROM (SELECT v.level - c.level AS d, i.winner = 'target' AS won FROM invasions i JOIN characters v ON v.id = i.invader_id JOIN characters c ON c.id = i.target_id WHERE ${settled('i.')}) GROUP BY band ORDER BY band`,
-  )).map((row) => ({ ...row, name: ['niżej o ponad 50', 'niżej o 11–50', 'do 10 w obie strony', 'wyżej o 11–50', 'wyżej o ponad 50'][row.band] })),
-);
-line(
-  'poziom obrońcy',
-  (await select(
-    `SELECT CASE WHEN c.level < 100 THEN 0 WHEN c.level < 200 THEN 1 ELSE 2 END AS band, COUNT(*) AS n, SUM(i.winner = 'target') AS kept FROM invasions i JOIN characters c ON c.id = i.target_id WHERE ${settled('i.')} GROUP BY band ORDER BY band`,
-  )).map((row) => ({ ...row, name: ['25–99', '100–199', 'od 200'][row.band] })),
-);
-// How many stood on the defence's side, from the kept fights, against
-// anyone and against a stronger one; and the classes of both.
-const unpacked = async (text) => JSON.parse(await new Response(new Blob([Buffer.from(text, 'base64')]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
-const sides = [];
-for (let from = 0; ; from += 60) {
-  const rows = await select(`SELECT i.id, i.ratio, i.winner = 'target' AS kept, i.fight, c.level, v.level AS other FROM invasions i JOIN characters c ON c.id = i.target_id LEFT JOIN characters v ON v.id = i.invader_id WHERE ${settled('i.')} AND i.fight IS NOT NULL ORDER BY i.id LIMIT 60 OFFSET ?`, [from]);
-  for (const row of rows) sides.push({ ratio: row.ratio, kept: row.kept, high: row.level >= 100, levels: row.other ? row.other / row.level : 1, size: (await unpacked(row.fight)).allies?.length ?? 0 });
-  if (rows.length < 60) break;
-}
-const bySize = (name, rows) => line(name, [1, 2, 3, 4].map((size) => {
-  const some = rows.filter((row) => (size === 4 ? row.size >= 4 : row.size === size));
-  return { name: size === 4 ? 'od 4' : String(size), n: some.length, kept: some.reduce((sum, row) => sum + row.kept, 0) };
-}).filter((row) => row.n > 0));
-bySize('ilu broni się naraz', sides);
-bySize('ilu broni się naraz, silniejszy Najeźdźca', sides.filter((row) => row.ratio > EDGE));
-bySize('ilu broni się naraz, obrońca od 100. poziomu', sides.filter((row) => row.high));
-// What the defence's wins hang on where the penalty evens the strengths out
-// (ratio over penalty.edge): a logistic fit on how many stand on its side and on the
-// levels, by Newton's steps, each weight with its error. Sums only.
-const fit = (rows, columns) => {
-  const n = columns.length;
-  let weights = Array(n).fill(0);
-  let inverse = null;
-  for (let step = 0; step < 25; step += 1) {
-    const slope = Array(n).fill(0);
-    const curve = Array.from({ length: n }, (_, at) => Array.from({ length: n }, (__, to) => (at === to ? 1e-6 : 0)));
-    for (const row of rows) {
-      const x = columns.map((column) => column(row));
-      const p = 1 / (1 + Math.exp(-x.reduce((sum, value, at) => sum + value * weights[at], 0)));
-      for (let at = 0; at < n; at += 1) {
-        slope[at] += (row.kept - p) * x[at];
-        for (let to = 0; to < n; to += 1) curve[at][to] += p * (1 - p) * x[at] * x[to];
-      }
-    }
-    const wide = curve.map((one, at) => [...one, ...Array.from({ length: n }, (_, to) => (at === to ? 1 : 0))]);
-    for (let at = 0; at < n; at += 1) {
-      const by = wide[at][at];
-      wide[at] = wide[at].map((value) => value / by);
-      for (let to = 0; to < n; to += 1) if (to !== at) { const take = wide[to][at]; wide[to] = wide[to].map((value, k) => value - take * wide[at][k]); }
-    }
-    inverse = wide.map((one) => one.slice(n));
-    weights = weights.map((value, at) => value + inverse[at].reduce((sum, one, to) => sum + one * slope[to], 0));
+// Each period by itself, by the first minute of its rules in the game: with the
+// new numbers of 0.8.80 (the ratio of the ones before was reckoned by another
+// rule), and with the one set of the fight's rules of 0.8.88.
+const PERIODS = [
+  ['0.8.80–0.8.87', '2026-12-25T17:37:30Z', '2026-12-26T17:43:20Z'],
+  ['od 0.8.88, jedne zasady walki', '2026-12-26T17:43:20Z', null],
+].map(([name, from, to]) => ({ name, from: Date.parse(from), to: to === null ? Number.MAX_SAFE_INTEGER : Date.parse(to) }));
+for (const period of PERIODS) {
+  const settled = (of = '') => `${of}winner IN ('target', 'invader') AND ${of}created_at >= ${period.from} AND ${of}created_at < ${period.to}`;
+  const { fought } = await one(`SELECT COUNT(*) AS fought FROM invasions WHERE ${settled()}`);
+  console.log(`== Najazdy ${period.name} (od ${new Date(period.from + HOUR).toISOString().slice(0, 16).replace('T', ' ')})${fought < 8 ? ': jeszcze za mało walk' : ''}`);
+  if (fought < 8) continue;
+  const line = (name, rows) => console.log(`  ${name}: ${rows.map((row) => `${row.name}: ${row.n < LEAST ? `<${LEAST}` : `${row.n}, obrona ${share(row.kept, row.n)}${row.reckoned === undefined ? '' : ` (gra liczy ${share(row.reckoned, row.n)})`}`}`).join('; ')}`);
+  const { invasionChance } = await import('../src/engine/invasions.js');
+  const rules = (await import('../src/engine/index.js')).buildContent((await import('./validate-data.mjs')).loadData());
+  const EDGE = rules.invasions.penalty.edge;
+  const every = await select(`SELECT ratio, winner = 'target' AS kept FROM invasions WHERE ${settled()}`);
+  line(
+    'ile razy silniejszy Najeźdźca',
+    [...BANDS, Infinity]
+      .map((to, index) => {
+        const rows = every.filter(({ ratio }) => ratio < to && ratio >= (BANDS[index - 1] ?? 0));
+        return { name: bandName(index), n: rows.length, kept: rows.reduce((sum, row) => sum + row.kept, 0), reckoned: rows.reduce((sum, row) => sum + 1 - invasionChance(row.ratio, rules), 0) };
+      })
+      .filter((row) => row.n > 0),
+  );
+  line('razem', await select(`SELECT 'wszystkie' AS name, COUNT(*) AS n, SUM(winner = 'target') AS kept FROM invasions WHERE ${settled()}`));
+  line('dzień', (await select(`SELECT day AS name, COUNT(*) AS n, SUM(winner = 'target') AS kept FROM invasions WHERE ${settled()} GROUP BY day ORDER BY day`)));
+  line('rewanż', (await select(`SELECT CASE revenge WHEN 1 THEN 'tak' ELSE 'nie' END AS name, COUNT(*) AS n, SUM(winner = 'target') AS kept FROM invasions WHERE ${settled()} GROUP BY revenge`)));
+  line(
+    'poziom Najeźdźcy minus poziom obrońcy',
+    (await select(
+      `SELECT CASE WHEN d < -50 THEN 0 WHEN d < -10 THEN 1 WHEN d <= 10 THEN 2 WHEN d <= 50 THEN 3 ELSE 4 END AS band, COUNT(*) AS n, SUM(won) AS kept FROM (SELECT v.level - c.level AS d, i.winner = 'target' AS won FROM invasions i JOIN characters v ON v.id = i.invader_id JOIN characters c ON c.id = i.target_id WHERE ${settled('i.')}) GROUP BY band ORDER BY band`,
+    )).map((row) => ({ ...row, name: ['niżej o ponad 50', 'niżej o 11–50', 'do 10 w obie strony', 'wyżej o 11–50', 'wyżej o ponad 50'][row.band] })),
+  );
+  line(
+    'poziom obrońcy',
+    (await select(
+      `SELECT CASE WHEN c.level < 100 THEN 0 WHEN c.level < 200 THEN 1 ELSE 2 END AS band, COUNT(*) AS n, SUM(i.winner = 'target') AS kept FROM invasions i JOIN characters c ON c.id = i.target_id WHERE ${settled('i.')} GROUP BY band ORDER BY band`,
+    )).map((row) => ({ ...row, name: ['25–99', '100–199', 'od 200'][row.band] })),
+  );
+  // How many stood on the defence's side, from the kept fights, against
+  // anyone and against a stronger one; and the classes of both.
+  const unpacked = async (text) => JSON.parse(await new Response(new Blob([Buffer.from(text, 'base64')]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  const sides = [];
+  for (let from = 0; ; from += 60) {
+    const rows = await select(`SELECT i.id, i.ratio, i.winner = 'target' AS kept, i.fight, c.level, v.level AS other FROM invasions i JOIN characters c ON c.id = i.target_id LEFT JOIN characters v ON v.id = i.invader_id WHERE ${settled('i.')} AND i.fight IS NOT NULL ORDER BY i.id LIMIT 60 OFFSET ?`, [from]);
+    for (const row of rows) sides.push({ ratio: row.ratio, kept: row.kept, high: row.level >= 100, levels: row.other ? row.other / row.level : 1, size: (await unpacked(row.fight)).allies?.length ?? 0 });
+    if (rows.length < 60) break;
   }
-  return weights.map((value, at) => `${value.toFixed(2)} ± ${Math.sqrt(inverse[at][at]).toFixed(2)}`);
-};
-const evened = sides.filter((row) => row.ratio > EDGE);
-if (evened.length >= 60) {
-  const [one, two, three, levels] = fit(evened, [(row) => Number(row.size === 1), (row) => Number(row.size === 2), (row) => Number(row.size >= 3), (row) => Math.log(row.levels)]);
-  console.log(`  od czego zależy obrona (${evened.length} walk z karą albo tuż przed nią): sam ${one}; dwoje ${two}; troje ${three}; logarytm stosunku poziomów ${levels}`);
+  const bySize = (name, rows) => line(name, [1, 2, 3, 4].map((size) => {
+    const some = rows.filter((row) => (size === 4 ? row.size >= 4 : row.size === size));
+    return { name: size === 4 ? 'od 4' : String(size), n: some.length, kept: some.reduce((sum, row) => sum + row.kept, 0) };
+  }).filter((row) => row.n > 0));
+  bySize('ilu broni się naraz', sides);
+  bySize('ilu broni się naraz, silniejszy Najeźdźca', sides.filter((row) => row.ratio > EDGE));
+  bySize('ilu broni się naraz, obrońca od 100. poziomu', sides.filter((row) => row.high));
+  // What the defence's wins hang on where the penalty evens the strengths out
+  // (ratio over penalty.edge): a logistic fit on how many stand on its side and on the
+  // levels, by Newton's steps, each weight with its error. Sums only.
+  const fit = (rows, columns) => {
+    const n = columns.length;
+    let weights = Array(n).fill(0);
+    let inverse = null;
+    for (let step = 0; step < 25; step += 1) {
+      const slope = Array(n).fill(0);
+      const curve = Array.from({ length: n }, (_, at) => Array.from({ length: n }, (__, to) => (at === to ? 1e-6 : 0)));
+      for (const row of rows) {
+        const x = columns.map((column) => column(row));
+        const p = 1 / (1 + Math.exp(-x.reduce((sum, value, at) => sum + value * weights[at], 0)));
+        for (let at = 0; at < n; at += 1) {
+          slope[at] += (row.kept - p) * x[at];
+          for (let to = 0; to < n; to += 1) curve[at][to] += p * (1 - p) * x[at] * x[to];
+        }
+      }
+      const wide = curve.map((one, at) => [...one, ...Array.from({ length: n }, (_, to) => (at === to ? 1 : 0))]);
+      for (let at = 0; at < n; at += 1) {
+        const by = wide[at][at];
+        wide[at] = wide[at].map((value) => value / by);
+        for (let to = 0; to < n; to += 1) if (to !== at) { const take = wide[to][at]; wide[to] = wide[to].map((value, k) => value - take * wide[at][k]); }
+      }
+      inverse = wide.map((one) => one.slice(n));
+      weights = weights.map((value, at) => value + inverse[at].reduce((sum, one, to) => sum + one * slope[to], 0));
+    }
+    return weights.map((value, at) => `${value.toFixed(2)} ± ${Math.sqrt(inverse[at][at]).toFixed(2)}`);
+  };
+  const evened = sides.filter((row) => row.ratio > EDGE);
+  if (evened.length >= 60) {
+    const [one, two, three, levels] = fit(evened, [(row) => Number(row.size === 1), (row) => Number(row.size === 2), (row) => Number(row.size >= 3), (row) => Math.log(row.levels)]);
+    console.log(`  od czego zależy obrona (${evened.length} walk z karą albo tuż przed nią): sam ${one}; dwoje ${two}; troje ${three}; logarytm stosunku poziomów ${levels}`);
+  }
+  for (const [name, who] of [['klasa obrońcy', 'target_id'], ['klasa Najeźdźcy', 'invader_id']])
+    line(`${name}, silniejszy Najeźdźca`, await select(`SELECT c.class_id AS name, COUNT(*) AS n, SUM(i.winner = 'target') AS kept FROM invasions i JOIN characters c ON c.id = i.${who} WHERE ${settled('i.')} AND i.ratio > 1.2 GROUP BY c.class_id ORDER BY c.class_id`));
+  const tries = await select(`SELECT n, COUNT(*) AS people, SUM(won = 0) AS none FROM (SELECT invader_id, COUNT(*) AS n, SUM(winner = 'invader') AS won FROM invasions WHERE ${settled()} AND invader_id IS NOT NULL GROUP BY invader_id) GROUP BY n ORDER BY n`);
+  console.log(`  Najeźdźcy według liczby najazdów: ${tries.map((row) => `${row.n}: ${row.people < LEAST ? `<${LEAST}` : `${row.people}, bez wygranej ${share(row.none, row.people)}`}`).join('; ')}`);
 }
-for (const [name, who] of [['klasa obrońcy', 'target_id'], ['klasa Najeźdźcy', 'invader_id']])
-  line(`${name}, silniejszy Najeźdźca`, await select(`SELECT c.class_id AS name, COUNT(*) AS n, SUM(i.winner = 'target') AS kept FROM invasions i JOIN characters c ON c.id = i.${who} WHERE ${settled('i.')} AND i.ratio > 1.2 GROUP BY c.class_id ORDER BY c.class_id`));
-const tries = await select(`SELECT n, COUNT(*) AS people, SUM(won = 0) AS none FROM (SELECT invader_id, COUNT(*) AS n, SUM(winner = 'invader') AS won FROM invasions WHERE ${settled()} AND invader_id IS NOT NULL GROUP BY invader_id) GROUP BY n ORDER BY n`);
-console.log(`  Najeźdźcy według liczby najazdów: ${tries.map((row) => `${row.n}: ${row.people < LEAST ? `<${LEAST}` : `${row.people}, bez wygranej ${share(row.none, row.people)}`}`).join('; ')}`);
 
 // The Teren Bractw (brotherhood-place.js), in the game since 0.8.80: how many
 // of the characters in the game in the last day from level 20 have come to
