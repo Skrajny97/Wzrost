@@ -9,7 +9,7 @@
 
 import { RECOMMENDED_BELOW, THREAT_LIMITS, areaDangers, areaUnlockLevel, bestiaryChest, buildContent, creatureArmor, creatureMagicResist, damageOf, encyclopediaWithTrophies, evolutionArt, landBestiaryChest, meetingChances, oakPrivileges, overlayTexts, regionDangers, weeksContent, withBrotherhoodsModule } from '../engine/index.js';
 import { withDenWords, withGateWords, withMapWords } from '../engine/index.js';
-import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn } from './features.js';
+import { arenaOn, brotherhoodsOn, buildingOn, conquestOn, craftingOn, evolutionsOn, fifthEvolutionOn, fourthEvolutionOn, gameFxOn, guildBoardOn, guildFxOn, guildWarsOn, labyrinthOn, placeOn, settlementOn, thirdEvolutionOn, uiFxOn } from './features.js';
 import { guildDenOn, guildGateOn, guildMapOn } from './features.js';
 import { conquestBarsOn, epicSkinOn, epicSkinsState, exploreCompactOn, invasionsOn, newYearOn } from './features.js';
 import { weekEffectText } from '../engine/weeks.js';
@@ -644,6 +644,8 @@ export function publicContent() {
     // game-fx.js), where GAME_FX is on (features.js): a mock-up for the
     // author. False where it is off: no effect of them plays.
     gameFx: gameFxOn(),
+    // The interface in motion (src/client/ui-fx.js), where UI_FX is on.
+    uiFx: uiFxOn(),
     // The condensed screens of the Eksploracja (src/client/
     // explore-compact.js), where EXPLORE_COMPACT is on (features.js). False
     // where it is off: the long screens of before 0.8.46.

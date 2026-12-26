@@ -878,6 +878,7 @@
     "src/client/market-sell.js",
     "src/client/tannery.js",
     "src/client/tavern-food.js",
+    "src/client/board-fx.js",
     "src/client/resident-gifts.js",
     "src/client/stable.js",
     "src/client/companions.js", "src/client/companion-page.js",

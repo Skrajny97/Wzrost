@@ -101,6 +101,7 @@ import { offerSaving } from './saving-offer.js';
 import { watchSmoothness } from './smoothness.js';
 import { smoothFacts, smoothLine } from './smoothness-words.js';
 import { socialRows } from './social.js';
+import { tabChosen } from './ui-fx.js';
 import { afterSheet, closeSheet, confirmAction, initSheet, motionSwitch, openSheet, skinSwatches, switchButton, toast, voiceSwitch, withButton } from './ui.js';
 
 const views = {
@@ -855,13 +856,15 @@ function keepMainHash(candidate, hash) {
 function renderNav() {
   if (!current) return;
   const { route: active } = current;
+  const lit = active.nav === 'main' ? active.lit ?? active.tab ?? lastMainTab : active.tab;
   updateNav({
     kind: active.nav,
-    active: active.nav === 'main' ? active.lit ?? active.tab ?? lastMainTab : active.tab,
+    active: lit,
     part: current.view.part,
     // "Powrót": from stats, skills or the Core to the equipment, from there to the main menu.
     onBack: () => navigate(active.tab === 'equipment' ? lastMainHash : '#/postac'),
   });
+  tabChosen(lit);
 }
 
 function navigate(hash) {

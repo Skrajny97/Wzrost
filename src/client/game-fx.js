@@ -62,6 +62,7 @@ import {
 } from './fx-kit.js';
 import { motionOn } from './motion.js';
 import { state } from './state.js';
+import { uiMoving } from './ui-fx.js';
 
 export const gameFxOn = () => Boolean(state.content?.gameFx);
 const moving = () => gameFxOn() && motionOn();
@@ -194,7 +195,7 @@ export function fxQuestsClaimed(page, claimed) {
       const taken = row.querySelector('.quest-taken');
       if (taken) stamp(run, taken, { delay: delay + 160, from: 1.7, origin: 'right center' });
     }
-    if (claimed.chest) await chestOpened(run, layer, sparks, page, lag);
+    if (claimed.chest) await chestOpened(run, layer, sparks, page.querySelector('.quest-chest'), lag);
     await run.wait(claimed.chest ? 900 : 1100 + lag);
   });
 }
@@ -203,7 +204,16 @@ export function fxQuestsClaimed(page, claimed) {
 export function fxQuestChest(page) {
   if (!moving() || !page) return;
   play(page, { clip: true }, async ({ run, layer, sparks }) => {
-    await chestOpened(run, layer, sparks, page, 0);
+    await chestOpened(run, layer, sparks, page.querySelector('.quest-chest'), 0);
+    await run.wait(700);
+  });
+}
+
+/** A chest of the Encyklopedia or the Bestiariusz just opened (its button, drawn anew), as the narrator's (UI_FX). */
+export function fxChestTile(chest) {
+  if (!uiMoving() || !chest) return;
+  play(chest.parentElement, async ({ run, layer, sparks }) => {
+    await chestOpened(run, layer, sparks, chest, 0, false);
     await run.wait(700);
   });
 }
@@ -211,8 +221,7 @@ export function fxQuestChest(page) {
 // The chest in the parchment's corner shaking and bursting in gold, its
 // "Otwarta" stamped on, `delay` ms on; it keeps its colours while it
 // shakes, greying to its opened look as it bursts.
-async function chestOpened(run, layer, sparks, page, delay) {
-  const chest = page.querySelector('.quest-chest');
+async function chestOpened(run, layer, sparks, chest, delay, framed = true) {
   const art = chest?.querySelector('.quest-chest-art');
   if (!art) return;
   const caption = chest.querySelector('.quest-chest-caption');
@@ -229,7 +238,7 @@ async function chestOpened(run, layer, sparks, page, delay) {
   const at = spot(art, layer);
   ring(run, layer, at, 'gold', at.width, { grow: 2.2 });
   ring(run, layer, at, 'gold', at.width, { grow: 2.2, delay: 200 });
-  glow(run, chest, 'gold', 900);
+  if (framed) glow(run, chest, 'gold', 900);
   sparks.burst({ x: at.x, y: at.y, count: 30, colors: SPECKS.gold, angle: -Math.PI / 2, spread: Math.PI / 1.3, speed: [80, 210], life: [400, 740], sizes: [2, 3.5], gravity: 300 });
 }
 

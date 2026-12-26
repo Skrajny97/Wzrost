@@ -7,6 +7,7 @@ import { MOTIONS, motionChoice, setMotion } from './motion.js';
 import { narratorVoiceOn, playSound, setNarratorVoice } from './sound.js';
 import { state } from './state.js';
 import { t } from './i18n.js';
+import { fromButton } from './ui-fx.js';
 
 // A message from the System: the cold, ice-blue panel with the [ SYSTEM ] header.
 export function systemPanel(...lines) {
@@ -340,7 +341,8 @@ export async function withButton(button, action) {
   if (button.disabled) return;
   button.disabled = true;
   try {
-    await action();
+    // What its answer brings flies from it (ui-fx.js).
+    await fromButton(button, action);
   } catch (error) {
     toast(error.message);
   } finally {

@@ -58460,3 +58460,122 @@ button.ranking-guild {
     color: CanvasText;
   }
 }
+
+/* The interface in motion (ui-fx.js, board-fx.js; DECISIONS.md, „Animacje
+   interfejsu i Osady”), where UI_FX is on (`ui-fx` on the root) and the
+   „Animacje” are not off (`calm`). What flies over the page: */
+.ui-air {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  pointer-events: none;
+}
+
+.ui-bit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  will-change: transform;
+}
+
+.ui-bit--one :is(img, svg, .sprite) {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* What was just added to a number, rising beside it. */
+.resident-relation-points {
+  position: relative;
+}
+
+.ui-risen {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  color: var(--gold);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* The stamp on an order handed over. */
+.order-stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  padding: 4px 14px 5px;
+  border: 3px solid currentcolor;
+  border-radius: 6px;
+  color: #a3301c;
+  background: rgba(239, 224, 181, 0.72);
+  font-family: var(--font-world);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translate(-50%, -50%) rotate(-11deg);
+}
+
+/* A new screen clears up out of the last one's dark, never from nothing: that
+   would blink. */
+.ui-fx:not(.calm) .screen-body {
+  animation: ui-screen-in 220ms ease-out;
+}
+
+@keyframes ui-screen-in {
+  from {
+    opacity: 0.35;
+  }
+}
+
+@keyframes ui-shade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.ui-fx:not(.calm) .sheet[open]:not(.sheet--transform) {
+  animation: ui-sheet-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ui-fx:not(.calm) .sheet[open]:not(.sheet--transform)::backdrop {
+  animation: ui-shade-in 200ms ease-out;
+}
+
+@keyframes ui-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+
+.ui-fx:not(.calm) .toast:popover-open {
+  animation: ui-toast-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+/* What a finger presses gives way under it. */
+.ui-fx:not(.calm) :is(.button, .order-button, .quiet-button, .chat-tab, .slot, .icon-button):active:not(:disabled) {
+  scale: 0.96;
+}
+
+.ui-fx:not(.calm) :is(.button, .order-button, .quiet-button, .chat-tab, .slot, .icon-button) {
+  transition: scale 90ms ease-out;
+}
