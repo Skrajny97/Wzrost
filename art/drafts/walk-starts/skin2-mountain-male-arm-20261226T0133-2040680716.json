@@ -1,0 +1,14 @@
+{
+  "id": "skin2-mountain-male-arm",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture, seen exactly from the side, facing right: only the near arm of the mighty old warrior, hanging heavily at his side in blue grey plate armour: a round upper arm plate coming out from under the snowy shoulder armour, a round elbow plate with a little green moss at its edge, a long massive bracer that widens towards the elbow with a bright white edge above and below, and a big heavy steel gauntlet closed to a fist with clearly drawn thick fingers. Clearly separate plates, a dark line round each, deep blue shade at the edges and one clear cold white light on each plate, so that the arm stands out strongly from the belt, the hip plate and the waterfall. No bare skin, no weapon, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-mountain-male-arm.png",
+  "mask": "art/inputs/walks/skin2-mountain-male-arm-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08056580572658115
+  },
+  "images": 1
+}

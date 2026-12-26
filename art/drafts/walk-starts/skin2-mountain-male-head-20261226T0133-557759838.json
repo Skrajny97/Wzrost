@@ -1,0 +1,14 @@
+{
+  "id": "skin2-mountain-male-head",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture: only the head, the hair and the beard of a mighty old warrior, the spirit of the mountains, seen exactly from the side in strict profile, facing right. A proud stern old face: a high brow, a strong straight nose, light natural skin with a few deep lines, a thick snow-white brow and below it one clear bright blue eye with a small white glint. Long snow-white hair combed back from the brow and streaming straight back in the wind as one full mass of fine wavy locks that parts into three or four tapering strands only at its ends, in front of the grey rock of the mountain behind him; a white moustache and a very long full white beard that flows down over his breast in fine wavy locks and ends in two or three points. White light on the locks, grey blue shade between them, a crisp dark outline where they stand before the rock and the armour. The mountain, the firs and the armour stay as they are. No helmet, no crown, no thick tubes, no second eye, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-mountain-male-head.png",
+  "mask": "art/inputs/walks/skin2-mountain-male-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08031027772691515
+  },
+  "images": 1
+}
