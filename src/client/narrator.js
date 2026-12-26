@@ -44,7 +44,7 @@ import { motionOn } from './motion.js';
 import { duckMusic } from './music.js';
 import { rod, roll, stopRoll } from './parchment.js';
 import { narrationWaits, narratorVoiceOn, playNarration, playSound, preloadNarration, stopNarration } from './sound.js';
-import { activityFinished, call, isUnlocked, reportCache, state } from './state.js';
+import { activityFinished, call, isUnlocked, placeOpen, reportCache, state } from './state.js';
 import { desktopLayout } from './layout-mode.js';
 import { language, t } from './i18n.js';
 import { toast } from './ui.js';
@@ -179,8 +179,14 @@ const craftingTrip = (hash, read) => (hash === '#/profesje' && craftingTour(hash
 // game has it), after the report that brought it there and only when no
 // other chapter waits. Not on the character's screens either. It leads to
 // the Osada tab and points there at the Tablica zleceń, then at the
-// Zaklinaczka's and the Pustelnik's places.
+// Zaklinaczka's and the Pustelnik's places. On a server that opens the
+// Osada's places one module after another (placeOpen) it begins with the
+// Tablica alone: the chapter is told once its line is, holds nothing up till
+// the first of the RESIDENTS after the sołtys opens a door, and then leads
+// back there with the line that sends the player to them all.
 const onSettlement = (hash) => hash === '#/osada';
+const RESIDENTS = ['tavern', 'enchanter', 'hermitage', 'herbalist', 'market', 'forge', 'tannery', 'stable', 'casino', 'trial-hall'];
+const settlementTold = (read) => read.has('settlement-ending') || (read.has('settlement-board') && !RESIDENTS.some(placeOpen));
 // A Rzemiosło not begun yet waits only while it could begin: with a
 // free worker and no later chapter told halfway. Meanwhile it holds up none
 // of the chapters after it (664: a character always away never let them
@@ -202,7 +208,7 @@ const settlementDue = (hash, read) =>
   !professionsWaiting(read) &&
   !communityWaiting(read) &&
   !craftingWaiting(read) &&
-  !read.has('settlement-ending');
+  !settlementTold(read);
 const settlementTour = (hash, read) => settlementDue(hash, read) && read.has('settlement-welcome');
 const settlementHere = (hash, read) => onSettlement(hash) && settlementTour(hash, read);
 // [Bractwa]
@@ -218,7 +224,7 @@ const settlementTrip = (hash, read) => (onWorld(hash) && settlementTour(hash, re
 // krok po kroku"): the Karczma, the Zaklinaczka, the Pustelnik, the
 // Zielarka, the Targowisko, the Kuźnia, the Garbarnia, the Stajnia, and
 // the camp's Kwatery once they stand.
-const placesDue = (read) => Boolean(state.character.settlementOpen) && read.has('settlement-ending') && noChapterWaits(read);
+const placesDue = (read) => Boolean(state.character.settlementOpen) && settlementTold(read) && noChapterWaits(read);
 // A place's screen, also at one of its tabs (the Karczma's, settlement.js).
 // [Bractwa]
 // Whether the Bractwa module is on (its glade in the content, as
@@ -235,9 +241,9 @@ const gladeArrives = () => Boolean(state.glade?.arrives);
 const onGladeSeen = (hash) => onGlade(hash) && !gladeArrives();
 const onHuntingGround = (hash) => gladeOn() && hash === '#/bractwa/hunting-ground' && Boolean(state.character.settlementOpen);
 // [/Bractwa]
-const onPlace = (placeId) => (hash, read) => (hash === `#/osada/${placeId}` || hash.startsWith(`#/osada/${placeId}/`)) && placesDue(read);
+const onPlace = (placeId) => (hash, read) => (hash === `#/osada/${placeId}` || hash.startsWith(`#/osada/${placeId}/`)) && placeOpen(placeId) && placesDue(read);
 // The Targowisko's lines point at its four squares, so they wait for its start.
-const onMarketStart = (hash, read) => hash === '#/osada/market' && placesDue(read);
+const onMarketStart = (hash, read) => hash === '#/osada/market' && placeOpen('market') && placesDue(read);
 const onQuarters = (hash, read) =>
   hash === '#/oboz/quarters' && placesDue(read) && (state.character.camp.buildings.find((building) => building.id === 'quarters')?.level ?? 0) > 0;
 
@@ -246,7 +252,7 @@ const onQuarters = (hash, read) =>
 // chapter waits. It leads to the Postać tab, from where the narrator itself
 // opens the Ewolucja, points at the two evolutions and ends there.
 const onEvolution = (hash) => hash === '#/postac/ewolucja';
-const settlementWaiting = (read) => Boolean(state.character.settlementOpen) && !read.has('settlement-ending');
+const settlementWaiting = (read) => Boolean(state.character.settlementOpen) && !settlementTold(read);
 const evolutionDue = (hash, read) =>
   isUnlocked('evolution') &&
   (state.character.evolution?.choices.length ?? 0) > 0 &&
@@ -335,7 +341,7 @@ const portalsTrip = (hash, read) => (onCombatHome(hash) && portalsTour(hash, rea
 // the Sala prób at its Labirynt tab, points at the map, at the fighters'
 // wounds, at the day's levels and at its rewards, and ends there.
 const onLabyrinth = (hash) => hash === '#/osada/trial-hall';
-const labyrinthOpen = () => Boolean(state.character.settlementOpen) && isUnlocked('labyrinth');
+const labyrinthOpen = () => placeOpen('trial-hall') && isUnlocked('labyrinth');
 const labyrinthWaiting = (read) => labyrinthOpen() && !read.has('labyrinth-guardians');
 const labyrinthDue = (hash, read) =>
   labyrinthOpen() &&
@@ -467,6 +473,9 @@ const miningDue = (hash, read) =>
   !read.has('mining-ending');
 const miningTour = (hash, read) => miningDue(hash, read) && read.has('mining-welcome');
 const atLapidary = (hash, read) => onLapidary(hash) && miningTour(hash, read) && read.has('mining-dig');
+// The professions the chapter's "mining-more" says are there from today: on a
+// server where one of them opens later than the Górnictwo the line goes untold.
+const worksToCome = () => (state.content.unlocks ?? []).some(({ id }) => ['fishing', 'farming', 'cooking'].includes(id) && !isUnlocked(id));
 // From the Profesje tab, which the lead opens, on to the Kopalnia, and from
 // there, after its digging, on to the Szlifiernia.
 const mineTrip = (hash, read) => (hash === '#/profesje' && miningTour(hash, read) && !read.has('mining-dig') ? '#/profesje/gornictwo' : null);
@@ -661,7 +670,7 @@ const BEATS = {
   'settlement-brotherhoods': { place: mark('osada-standings'), when: (hash, read) => lineHere('settlement-brotherhoods') && settlementHere(hash, read) },
   // [/Bractwa]
   'settlement-ending': {
-    place: ['tavern', 'enchanter', 'hermitage', 'herbalist', 'market', 'forge', 'tannery', 'stable', 'casino', 'trial-hall'].map((id) => mark(`osada-${id}`)).join(', '),
+    place: RESIDENTS.map((id) => mark(`osada-${id}`)).join(', '),
     whole: true,
     when: settlementHere,
   },
@@ -738,7 +747,7 @@ const BEATS = {
   'mining-dig': { place: mark('mining-form'), go: mineTrip, when: (hash, read) => onMine(hash) && miningTour(hash, read) },
   'mining-jewels': { place: mark('jewel-patterns'), go: lapidaryTrip, when: atLapidary },
   'mining-setting': { place: mark('jewel-tab-set'), go: lapidaryTrip, when: atLapidary },
-  'mining-more': { go: lapidaryTrip, when: atLapidary },
+  'mining-more': { go: lapidaryTrip, when: (hash, read) => atLapidary(hash, read) && !worksToCome() },
   'mining-ending': { go: lapidaryTrip, when: atLapidary },
   // The Portale chapter, after all the others (738).
   'portals-welcome': { when: portalsDue },

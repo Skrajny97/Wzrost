@@ -24,7 +24,7 @@ import { t } from '../i18n.js';
 import { SLOT_ICONS, itemIcon } from '../icons.js';
 import { detailsFold, powerCard, powerChange, powerLine, simpleMode } from '../power.js';
 import { playSound } from '../sound.js';
-import { buildLocked, buildLockedText, call, costShortfall, isUnlocked, serverNow, state, unlockInfo, walletEntries } from '../state.js';
+import { buildLocked, buildLockedText, call, costShortfall, isUnlocked, placeOpen, serverNow, state, unlockInfo, walletEntries } from '../state.js';
 import { scrapperSheet } from '../scrapper.js';
 import { slideInRow } from '../slide-row.js';
 import { itemTip, setTipRenderer } from '../item-tip.js';
@@ -2639,7 +2639,7 @@ function reopenOwned(done) {
   else closeSheet();
 }
 
-// The way from the item card to the Zaklinaczka in the Osada, once the Osada
+// The way from the item card to the Zaklinaczka in the Osada, once her place
 // is open (the author: „Zrób też zaklinanie w plecaku (niech przenosi do
 // Zaklinaczki) jak już Osada jest odblokowana”): her place opens with the
 // item chosen for the zaklęcie afiksu and the zaklęcie żywiołu, and first
@@ -2651,7 +2651,7 @@ function reopenOwned(done) {
 // "Ulepsz" does.
 export function enchanterLink(item, { id = item.id, away = false } = {}) {
   const { reforge, imbue, stars } = item.enchant ?? {};
-  if (!state.character.settlementOpen || !(reforge || imbue || stars) || id === undefined) return null;
+  if (!placeOpen('enchanter') || !(reforge || imbue || stars) || id === undefined) return null;
   const percent = Math.round((state.content?.ascension?.bonus ?? 0) * 100);
   const hint = [
     reforge && imbue
@@ -2796,14 +2796,14 @@ function anvilPart(item, busy, open, { send, reopen }) {
   const where = (does, scroll) => {
     const workshop = scroll?.hidden ? t('w Systemowym Warsztacie od {level}. poziomu Rzemiosła', { level: scroll.level }) : t('w Systemowym Warsztacie');
     return `${does} ${
-      !state.character.settlementOpen
+      !placeOpen('forge')
         ? t('Zrobisz go {where}.', { where: workshop })
         : state.character.professions?.workshop
           ? t('Zrobisz go {where} albo kupisz u kowala w Kuźni w Osadzie.', { where: workshop })
           : t('Kupisz go u kowala w Kuźni w Osadzie.')
     }`;
   };
-  const canGet = Boolean(state.character.professions?.workshop || state.character.settlementOpen);
+  const canGet = Boolean(state.character.professions?.workshop || placeOpen('forge'));
   const step = h('p', { class: 'anvil-step', tabindex: '-1', text: t('Ulepszenie +{from} → +{to}', { from: anvil.level, to: next.level }) });
   const full = h(
     'div',

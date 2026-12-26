@@ -17124,7 +17124,7 @@ button.farm-plot {
   transition: transform 0.12s ease;
 }
 
-.settlement-place:active .settlement-place-art-box {
+a.settlement-place:active .settlement-place-art-box {
   transform: scale(0.95);
 }
 
@@ -17172,6 +17172,46 @@ button.farm-plot {
 .settlement-place--soon .settlement-place-label {
   border-style: dashed;
   color: var(--text-muted);
+}
+
+/* A place of the module that opens next, on a server that opens them one
+   after another (3558-A): its building grey and dim, and under its name a
+   small padlock with its level. */
+.settlement-place--locked > .settlement-place-art-box,
+.settlement-place--locked > .settlement-place-empty {
+  filter: grayscale(1) brightness(0.62);
+  opacity: 0.8;
+}
+
+.settlement-place--locked > .settlement-place-label {
+  margin-top: 2px;
+  text-align: center;
+  line-height: 1.15;
+  opacity: 0.95;
+}
+
+.settlement-place-lock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+/* The oak stands between two other names: its second line rises over the
+   trunk instead of going down onto them. */
+.settlement-place--oak.settlement-place--locked > .settlement-place-label {
+  margin-top: -14px;
+}
+
+/* The padlock on the line its words stand on, and its body full, or it is lost
+   at this size. */
+.settlement-place-lock > svg {
+  margin-left: -2px;
+  transform: translateY(-2px);
+}
+
+.settlement-place-lock rect {
+  fill: currentcolor;
 }
 
 .settlement-place:focus-visible {

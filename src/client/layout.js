@@ -22,7 +22,7 @@ import { SECTION_ICONS, SECTION_NEWS, sectionHash } from './screens/community.js
 // [Bractwa]
 import { GROUNDS, WORLD, worldOn } from './screens/brotherhoods.js';
 // [/Bractwa]
-import { activityFinished, classTag, currentHp, fullStores, isUnlocked, restRate, serverNow, state, timePointsNow, unlockInfo, walletEntries } from './state.js';
+import { activityFinished, classTag, currentHp, fullStores, isUnlocked, placesShown, restRate, serverNow, state, timePointsNow, unlockInfo, walletEntries } from './state.js';
 import { meter, meterTooLong, toast } from './ui.js';
 import { NEWS_HASH, newsWaiting } from './news.js';
 import { faqTile } from './faq.js';
@@ -654,10 +654,12 @@ function waitingText(id) {
   return id === 'skills' || (id === 'postac' && !pointsWaiting()) ? t('umiejętność czeka') : t('wolne punkty do rozdania');
 }
 
+// When a closed part opens, in as few words as a tab has room for.
+const lockWords = ({ level, classLevel }) => (level ? t('poz. {level}', { level }) : classLevel ? t('poz. kl. {level}', { level: classLevel }) : t('zablokowane'));
+
 function navButton(tab, active, onBack) {
   const unlocked = !tab.unlock || isUnlocked(tab.unlock);
-  const unlock = tab.unlock && unlockInfo(tab.unlock);
-  const lockText = unlocked ? null : unlock.level ? t('poz. {level}', { level: unlock.level }) : unlock.classLevel ? t('poz. kl. {level}', { level: unlock.classLevel }) : t('zablokowane');
+  const lockText = unlocked ? null : lockWords(unlockInfo(tab.unlock));
   const ready = WAITING[tab.id]?.() ?? false;
   // [Bractwa]
   // With the Bractwa module the Osada's tab is the Świat (#366, 1797).
@@ -728,11 +730,11 @@ const PARTS = {
     });
   },
   // [Bractwa]
-  // The places of the Osada's board (data/settlement.json); with the Bractwa
+  // The places of the Osada's board (placesShown); with the Bractwa
   // module the Świat's two squares, the Osada and the Teren Bractw (#366,
   // 1797: „Na komputerze menu po lewej dostaje te same dwa skróty”).
   // [Bractwa: else]
-  // // The places of the Osada's board (data/settlement.json).
+  // // The places of the Osada's board (placesShown).
   // [/Bractwa]
   osada: () => {
     if (!state.character.settlementOpen) return [];
@@ -745,7 +747,7 @@ const PARTS = {
       ];
     }
     // [/Bractwa]
-    return (state.content.settlementPlaces ?? []).map((place) => ({ id: place.id, label: place.name, icon: PLACE_ICONS[place.id] ?? 'house', href: `#/osada/${place.id}`, lock: place.soon && t('wkrótce') }));
+    return placesShown().map((place) => ({ id: place.id, label: place.name, icon: PLACE_ICONS[place.id] ?? 'house', href: `#/osada/${place.id}`, lock: place.soon ? t('wkrótce') : place.lock && lockWords(place.lock) }));
   },
   // The parts of the Społeczność, as the squares of its board
   // (screens/community.js), each with the light of its news.

@@ -22,7 +22,7 @@ import { detailsFold, powerChange, simpleMode } from '../power.js';
 import { desktopLayout, onLayoutChange } from '../layout-mode.js';
 import { setMusicPlace } from '../music.js';
 import { dayPart } from '../scenes.js';
-import { call, isUnlocked, serverNow, state, unlockInfo } from '../state.js';
+import { call, isUnlocked, placeClosed, placesShown, serverNow, state, unlockInfo } from '../state.js';
 import { closeSheet, confirmAction, howItWorks, openSheet, pageHeading, systemPanel, toast, wayRow, withButton } from '../ui.js';
 import { companionItemId } from '../companions.js';
 import { askGuildButton } from '../guild-requests.js';
@@ -100,6 +100,8 @@ const SIDE_MIN = 220;
 const SIDE_GAP = 20;
 // How close to the board's edge a place's name may come (keepNamesOnBoard).
 const NAME_EDGE = 4;
+// From which level a place still closed opens (its unlock), under its name.
+const fromLevel = ({ level, classLevel }) => (level === undefined ? t('od {level}. poziomu klasy', { level: classLevel }) : t('od {level}. poziomu', { level }));
 
 export function mountSettlement(container, { params = {} } = {}) {
   // The oak's address, from the computer's menu or an answer of the FAQ, is
@@ -273,7 +275,8 @@ export function mountSettlement(container, { params = {} } = {}) {
   // on the Sala prób's Labirynt tab the Labirynt's, as on its board (the
   // author's of 13.12.2026: „do Labiryntu w Sali Prób”).
   function music() {
-    const places = placeId ? [`settlement:${placeId}`, 'settlement'] : ['settlement'];
+    const open = placeId && !placeClosed(data.places.find((one) => one.id === placeId));
+    const places = open ? [`settlement:${placeId}`, 'settlement'] : ['settlement'];
     if (placeId === 'trial-hall' && trialHallTab === 'labyrinth' && labyrinthHere()) places.unshift('labyrinth');
     setMusicPlace(places);
   }
@@ -1700,40 +1703,55 @@ export function mountSettlement(container, { params = {} } = {}) {
   // name, and a dot on the Tablica when an order waits, on the Targowisko
   // when a parcel does, on the oak when an acorn does, wherever the reward for
   // a new standing waits with the resident, and on the Zaklinaczka's workshop
-  // when tonight's Andrzejki fortune does (andrzejki.js, 24.11.2026).
+  // when tonight's Andrzejki fortune does (andrzejki.js, 24.11.2026). One of
+  // the module that opens next (`lock`, placesShown) stands there grey, a
+  // padlock and its level under its name, and nothing waits in it (3558-A).
+  // It is no link, as a closed part of the Walka's board is none
+  // (combat-modes.js), but for the oak, whose window tells what will be there.
   function placeLink(place) {
     const hash = `${SETTLEMENT}/${place.id}`;
     // Under snow in the winter look (December, 1063, or the switch in the
     // Ustawienia earned by all the windows of Szczodre Gody).
     const art = settlementPlaceArt(place.id, Boolean(state.character?.winterLook));
+    const shut = Boolean(place.lock) && place.id !== OAK;
     const link = h(
-      'a',
+      shut ? 'div' : 'a',
       {
         // `flip`: the building's picture mirrored, its front to the main road.
-        class: `settlement-place${place.soon ? ' settlement-place--soon' : ''}${place.flip ? ' settlement-place--flip' : ''}${place.id === OAK ? ' settlement-place--oak' : ''}`,
-        href: hash,
+        class: `settlement-place${place.soon ? ' settlement-place--soon' : ''}${place.lock ? ' settlement-place--locked' : ''}${place.flip ? ' settlement-place--flip' : ''}${place.id === OAK ? ' settlement-place--oak' : ''}`,
+        href: shut ? null : hash,
+        role: shut ? 'img' : null,
         style: { left: `${place.x}%`, top: `${place.y}%` },
-        'aria-label': place.soon ? t('{name}, wkrótce', { name: place.name }) : place.name,
+        'aria-label': place.soon ? t('{name}, wkrótce', { name: place.name }) : place.lock ? t('{label}, zablokowane ({lock})', { label: place.name, lock: fromLevel(place.lock) }) : place.name,
         // Where the narrator's Osada chapter points (narrator.js).
-        'data-guide': `osada-${place.id}`,
-        onClick: (event) => {
-          if (place.id !== OAK) return openView(event, hash, HISTORY_KEY);
-          event.preventDefault();
-          return oakWindow();
-        },
+        'data-guide': place.lock ? null : `osada-${place.id}`,
+        onClick: shut
+          ? null
+          : (event) => {
+              if (place.id !== OAK) return openView(event, hash, HISTORY_KEY);
+              event.preventDefault();
+              return oakWindow();
+            },
       },
       art ? h('span', { class: 'settlement-place-art-box' }, art) : h('span', { class: 'settlement-place-empty' }),
-      h('span', { class: 'settlement-place-label', text: place.name }),
-      ((place.id === 'board' && deliverable()) ||
-        (place.id === OAK && oakWaits(data)) ||
-        (place.id === 'market' && data.market?.waiting > 0) ||
-        (!place.soon && rewardWaits(place.resident, data)) ||
-        (place.id === 'enchanter' && !place.soon && fortuneWaits()) ||
-        (place.id === 'hermitage' && !place.soon && chamberWaits(data.hermit))) &&
+      h('span', { class: 'settlement-place-label' }, place.name, place.lock && h('span', { class: 'settlement-place-lock' }, icon('lock', { size: 12 }), fromLevel(place.lock))),
+      !place.lock &&
+        ((place.id === 'board' && deliverable()) ||
+          (place.id === OAK && oakWaits(data)) ||
+          (place.id === 'market' && data.market?.waiting > 0) ||
+          (!place.soon && rewardWaits(place.resident, data)) ||
+          (place.id === 'enchanter' && !place.soon && fortuneWaits()) ||
+          (place.id === 'hermitage' && !place.soon && chamberWaits(data.hermit))) &&
         h('span', { class: 'settlement-place-dot', 'aria-hidden': 'true' }),
     );
     if (art) {
-      const size = () => (link.style.width = `${(art.naturalWidth / BOARD_WIDTH) * 100}%`);
+      const size = () => {
+        link.style.width = `${(art.naturalWidth / BOARD_WIDTH) * 100}%`;
+        // A picture that comes late moves the name under it: with a padlock's
+        // two lines on the board the names are set out again.
+        const map = link.closest('.settlement-map');
+        if (map?.querySelector('.settlement-place--locked')) keepNamesOnBoard(map);
+      };
       if (art.complete && art.naturalWidth) size();
       else art.addEventListener('load', size, { once: true });
     }
@@ -1776,7 +1794,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           { class: `settlement-map settlement-map--${part}`, role: 'group', 'aria-label': t('Plansza Osady') },
           ground && h('img', { class: 'settlement-map-ground', src: ground, alt: '', decoding: 'async', draggable: 'false' }),
           (data.torches ?? []).map((torch, index) => torchLight(torch, index, part !== 'day')),
-          data.places.map(placeLink),
+          placesShown(data.places).map(placeLink),
           // Fireworks on New Year's Eve and New Year's Day (board-fireworks.js).
           boardFireworks(),
         ),
@@ -1811,7 +1829,8 @@ export function mountSettlement(container, { params = {} } = {}) {
   // name, the narrowest phones) moves inwards instead of sticking out past
   // it, as "Enchantress's Workshop" did at 360 px, and its place comes above
   // the buildings next to it, so none covers the moved name. The oak's name,
-  // between two others at the top, gives way to them on a narrow board.
+  // between two others at the top, gives way to them on a narrow board, and
+  // so does one with a padlock and its level under it.
   function keepNamesOnBoard(map) {
     const board = map.getBoundingClientRect();
     if (!board.width) return;
@@ -1823,19 +1842,51 @@ export function mountSettlement(container, { params = {} } = {}) {
       if (shift) name.style.setProperty('--name-shift', `${Math.round(shift)}px`);
       name.parentElement?.classList.toggle('settlement-place--name-moved', Boolean(shift));
     }
-    const oak = map.querySelector('.settlement-place--oak > .settlement-place-label');
-    const own = oak?.getBoundingClientRect();
-    const beside = own && names.filter((name) => name !== oak).map((name) => name.getBoundingClientRect()).find((box) => box.top < own.bottom && box.bottom > own.top && box.left < own.right + NAME_EDGE && box.right > own.left - NAME_EDGE);
-    if (beside) oak.style.setProperty('--name-shift', `${Math.round(beside.left > own.left ? beside.left - NAME_EDGE - own.right : beside.right + NAME_EDGE - own.left)}px`);
+    for (const name of map.querySelectorAll('.settlement-place--oak > .settlement-place-label, .settlement-place--locked > .settlement-place-label')) {
+      const own = name.getBoundingClientRect();
+      const beside = names.filter((other) => other !== name).map((other) => other.getBoundingClientRect()).find((box) => box.top < own.bottom && box.bottom > own.top && box.left < own.right + NAME_EDGE && box.right > own.left - NAME_EDGE);
+      if (!beside) continue;
+      // Aside as far as it takes, but never past the board's edge.
+      const aside = beside.left > own.left ? Math.max(beside.left - NAME_EDGE - own.right, board.left + NAME_EDGE - own.left) : Math.min(beside.right + NAME_EDGE - own.left, board.right - NAME_EDGE - own.right);
+      name.style.setProperty('--name-shift', `${Math.round((parseFloat(name.style.getPropertyValue('--name-shift')) || 0) + aside)}px`);
+    }
   }
   window.addEventListener('resize', fitMap);
   const stopLayout = onLayoutChange(fitMap);
   // The page's letters, loaded after the first look, may move the board.
   document.fonts?.ready.then(() => !gone && fitMap());
 
+  // A place's heading, with the way back to where it was opened from.
+  const placeHeading = (place, subtitle) =>
+    h(
+      'div',
+      { class: 'page-heading page-heading--back' },
+      h('div', { class: 'page-heading-text' }, h('h1', { class: 'page-title', tabindex: '-1', text: place.name }), h('p', { class: 'page-subtitle', text: subtitle })),
+      // From Gościwit's card table back to where it was opened.
+      h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(place.id === 'market' ? `${MARKET}/merchants` : SETTLEMENT, 1, HISTORY_KEY) }, icon('back', { size: 20 }), t('Powrót')),
+    );
+
+  // A place still closed, on a server that opens them one module after
+  // another: from which level it opens, as every other locked part of the
+  // game says (screens/locked.js).
+  function closedView(place) {
+    const { level, classLevel } = unlockInfo(place.opens);
+    const { level: own, classLevel: ownClass } = state.character;
+    fill(
+      container,
+      placeHeading(place, t('Osada: {name}', { name: data.name })),
+      systemPanel(
+        level === undefined
+          ? t('Dostęp zablokowany. {name}: od poziomu klasy {level}. Twój poziom klasy: {own}.', { name: place.name, level: classLevel, own: ownClass })
+          : t('Dostęp zablokowany. {name}: od poziomu postaci {level}. Twój poziom: {own}.', { name: place.name, level, own }),
+      ),
+    );
+  }
+
   // A place's screen: its resident and what they do, and the Tablica's orders;
-  // a place of a later part says so.
+  // a place of a later part says so, and so does one still closed.
   function placeView(place) {
+    if (placeClosed(place)) return closedView(place);
     // A page of the Salon Gier's (#354): its own heading and what it holds
     // (casino.js), Szczęsny's card staying on the Salon's board.
     if (place.id === 'casino' && !place.soon && casinoAt.tab) {
@@ -1882,18 +1933,7 @@ export function mountSettlement(container, { params = {} } = {}) {
     const residentsTable = () => plays && cardsOpen && residentCardsPanel(resident);
     fill(
       container,
-      h(
-        'div',
-        { class: 'page-heading page-heading--back' },
-        h(
-          'div',
-          { class: 'page-heading-text' },
-          h('h1', { class: 'page-title', tabindex: '-1', text: place.name }),
-          h('p', { class: 'page-subtitle', text: resident ? `${resident.name}, ${resident.title}` : t('Osada: {name}', { name: data.name }) }),
-        ),
-        // From Gościwit's card table back to where it was opened.
-        h('button', { type: 'button', class: 'button button--system back-button', onClick: () => leaveView(place.id === 'market' ? `${MARKET}/merchants` : SETTLEMENT, 1, HISTORY_KEY) }, icon('back', { size: 20 }), t('Powrót')),
-      ),
+      placeHeading(place, resident ? `${resident.name}, ${resident.title}` : t('Osada: {name}', { name: data.name })),
       place.soon && systemPanel(t('{name} otworzy się w jednej z kolejnych aktualizacji gry.', { name: place.name })),
       // Andrzejki's fortune evening at the Zaklinaczka's, first on her
       // screen, while an evening is on (andrzejki.js; the author, 24.11.2026:

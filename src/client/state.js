@@ -322,6 +322,30 @@ export const buildLockedText = (character, then) => t('Postać jest na wyprawie.
 export const isUnlocked = (id) => state.character.features.includes(id);
 export const unlockInfo = (id) => state.content.unlocks.find((unlock) => unlock.id === id);
 
+// Whether a place of the Osada (data/settlement.json) is still closed to a
+// character that has the Osada: only on a server that opens the places one
+// module after another (data/pace.json), where a place names the unlock of its
+// module (`opens`).
+export const placeClosed = (place) => Boolean(place?.opens) && !isUnlocked(place.opens);
+
+// Whether the place `placeId` is open: what means one of them (the
+// Zaklinaczka's, the Kuźnia) asks this, and settlementOpen only what means the
+// Osada itself, as on the server (placeOpen in characters.js).
+export const placeOpen = (placeId) => Boolean(state.character?.settlementOpen) && !placeClosed(state.content?.settlementPlaces?.find((place) => place.id === placeId));
+
+// The places the Osada's board and the computer's menu show: the open ones
+// and those of the one module that opens next, with its unlock as `lock`
+// (3558-A). Next is the one with the fewest levels still missing, of the
+// character or of its class; of the later ones the page says nothing.
+export function placesShown(places = state.content.settlementPlaces ?? []) {
+  const missing = ({ level, classLevel }) => (level === undefined ? classLevel - state.character.classLevel : level - state.character.level);
+  const next = places
+    .filter(placeClosed)
+    .map((place) => unlockInfo(place.opens))
+    .reduce((best, one) => (best && missing(best) <= missing(one) ? best : one), null);
+  return places.filter((place) => !placeClosed(place) || place.opens === next.id).map((place) => (placeClosed(place) ? { ...place, lock: next } : place));
+}
+
 // Reports fetched or just claimed, so opening one again needs no request.
 export const reportCache = new Map();
 

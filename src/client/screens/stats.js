@@ -485,12 +485,16 @@ export function mountStats(container) {
           text: t('Wyzeruj punkty'),
           onClick: async (event) => {
             const button = event.currentTarget;
-            // Past the free reset's level a Zwój Niepamięci goes with it (989).
+            // Past the free reset's level a Zwój Niepamięci goes with it (989);
+            // on some servers it is the class's (freeReset in the engine).
+            const { freeResetMaxLevel, freeResetBelowClass } = state.content;
             const sure = await confirmAction({
               title: t('Wyzerować punkty?'),
               text: character.resetWithScroll
                 ? t('Wszystkie rozdane punkty wrócą do puli i rozdasz je od nowa. Zużyjesz na to Zwój Niepamięci (masz {count}).', { count: formatNumber(character.oblivionScrolls) })
-                : t('Wszystkie rozdane punkty wrócą do puli. Do poziomu {level} zerowanie jest darmowe.', { level: state.content.freeResetMaxLevel }),
+                : freeResetBelowClass === undefined
+                  ? t('Wszystkie rozdane punkty wrócą do puli. Do poziomu {level} zerowanie jest darmowe.', { level: freeResetMaxLevel })
+                  : t('Wszystkie rozdane punkty wrócą do puli. Zerowanie jest darmowe, dopóki klasa nie osiągnie {level}. poziomu.', { level: freeResetBelowClass }),
               confirmLabel: t('Wyzeruj'),
             });
             if (sure) {
