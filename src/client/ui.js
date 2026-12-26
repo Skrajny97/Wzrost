@@ -376,8 +376,8 @@ export function rerollDie({ label, rerolls, reroll, className = '' }) {
 }
 
 // A bar's numbers too long to show whole ("1234567 / 9876543"): a
-// percentage instead.
-export const meterTooLong = (current, total) => `${current} / ${total}`.length > 15;
+// percentage instead. `room`: how many characters fit.
+export const meterTooLong = (current, total, room = 15) => `${current} / ${total}`.length > room;
 
 export function meter({ label, value, max, kind }) {
   const fill = h('div', { class: 'meter-fill' });
