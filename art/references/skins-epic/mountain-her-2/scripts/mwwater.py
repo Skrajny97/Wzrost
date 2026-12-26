@@ -51,22 +51,25 @@ A,B=tiles()
 # ---- her fall: left and right edge of the front sheet, right edge of the deep one
 LEFT=[(48,38.6),(56,37.4),(66,35.4),(76,33.0),(86,30.2),(96,26.8),(106,22.8),(118,18.6)]; RIGHT=[(48,46.0),(56,45.2),(66,43.8),(76,42.2),(86,40.4),(96,38.2),(106,35.6),(118,33.0)]; EDGE=[(48,55.0),(70,55.6),(96,54.0),(118,51.0)]
 HEM=(0,2.4,.6,3.0,.4,2.6,1.0,2.8,1.4,2.2,.8,2); LIGHT=1
-def fall(k,sway,y0=48,y1=117,dy=0):
-    """(front sheet, deep sheet) in frame k; sway(y): the sideways shift of a row"""
+def fall(k,sway,y0=48,y1=117,dy=0,tell=None):
+    """(front sheet, deep sheet) in frame k; sway(y): the sideways shift of a row; into `tell` goes which stripe a place is of: 0 the left edge, 1 to 7 the bright sheet, from 8 on the deep one"""
     F={}; D={}
     for y in range(y0+dy,y1+1):
         t=(y-y0-dy)/(y1-y0-dy); Y=y0+t*(y1-y0); s=sway(y); L,R=ip(LEFT,Y)+s,ip(RIGHT,Y)+s; e=round(ip(EDGE,Y)+.8*math.sin(Y*.33-k*math.pi/4)+s*.7)
         for x in range(math.floor(R),e):
             j=max(0,int((x+.5-R)/1.7)); q=119-2.2*j-HEM[min(11,j)]+1.1*math.sin(math.pi*k/4-j*1.9)       # the deep sheet ends in torn tips
             if y>q: continue
+            if tell is not None: tell[x,y]=8+j
             if y>q-1.6 and j%3!=1: D[x,y]=PAL[5]; continue
             D[x,y]=PAL[min(9,B[j%MB][(y-66-RUNB*k-j*5)%LOOPB]+(1 if B[j%MB][(y-66-RUNB*k-j*5)%LOOPB]>2 else 0))] if x<e-1 else H('1c3a57')
         for x in range(math.floor(L),math.ceil(R)):
             u=(x+.5-L)/(R-L)
             if u<0 or u>=1: continue
             i=A[min(M-1,int(u*M))][(y-60-RUN*k)%LOOP]; i=min(15,i+(LIGHT if i>3 else 0)+(1 if t>.45 and i>6 else 0)+(1 if t>.75 and i>7 else 0)+(1 if t>.75 and i>10 else 0)); F[x,y]=PAL[i]      # the lower, the whiter
+            if tell is not None: tell[x,y]=1+min(M-1,int(u*M))
         xs=[x for x in range(math.floor(L),math.ceil(R)) if (x,y) in F]
         if xs: F[min(xs)-1,y]=PAL[1]
+        if xs and tell is not None: tell[min(xs)-1,y]=0
     return F,D
 # ---- the foam: his curls and splashes, a size smaller
 def comps(S,N=N8):

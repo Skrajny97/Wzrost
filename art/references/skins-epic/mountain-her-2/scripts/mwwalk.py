@@ -21,13 +21,14 @@ LAG=lambda k:-round(1.2*math.cos(math.pi*(k-1)/4))                         # the
 BOW=lambda k:round(.9*math.cos(math.pi*(k-3)/4))                           # the tips of the firs, two frames after the ledge
 def braid(k): return lean(P['braid'],lambda y:round(1.9*max(0,(y-40)/28)**1.3*math.sin(2*math.pi*k/8-.7-max(0,(y-40)/28)*.8)))
 TAG={}
+STRAND={}                                         # {frame: {(x, y): (the stripe of the water, rows down from the ledge)}}, for the map of what lives in her
 def frame(k,water=True):
     C={}; T={}; dy=OY+RISE[k]; kf=(k+4)%8
     def lay(S,name):
         for v,c in S.items(): C[v]=c; T[v]=name
     if kf in (3,4,5): lay(dim(FARARM.turn(kf,(SH[0]+7,SH[1])),.58,1.08),'far-arm')
     sway=lambda y:-1.2*math.cos(math.pi*(k-1)/4-(y-50)/11)*(1-.25*(y-50)/66)-1.0*max(0,(y-60)/56)*COS(k,.6)
-    F,De=wa.fall(k,sway,y0=50,dy=RISE[k]); fo=wa.foam(k) if water else {}
+    W={}; F,De=wa.fall(k,sway,y0=50,dy=RISE[k],tell=W); STRAND[k]={(x,y):(n,y-50-RISE[k]) for (x,y),n in W.items()}; fo=wa.foam(k) if water else {}
     if water: lay(De,'fall-deep')
     lay(far_leg(k),'far-leg')
     if water:

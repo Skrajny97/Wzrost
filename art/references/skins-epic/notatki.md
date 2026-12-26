@@ -542,3 +542,4 @@ Składa je `art9/make9.py` (części z pierwszej tury: `base9.py`, polecenia: `p
 
 - `mwwalk.py` daje osiem klatek (`w-wf-1.png` do `w-wf-8.png`), `mwlayers.py` części, `mwlegs.py` nogi, `mwwater.py` wodę, `mkwf1.py` do `mkwf4.py` wzory i maski dla PixelLab. Film, pomiar i warstwy robią te same programy co u Ptaka i Witrażu.
 - Warstwy: nazwy jak u niego, a półka jest rozłożona na `peak`, `shelf` i `icicles` (razem `part-ledge-without-boulder.png`), dochodzi `braid`.
+- Mapa tego, co w niej żyje, i dziewięć odcieni skóry: `effects/mountain_her_walk.py` i `effects/mountain_her_ride.py`. Woda jest rysowana w każdej klatce od nowa, więc program sam zapisuje w `STRAND`, do której strugi należy piksel (0 lewy brzeg, 1–7 jasna tafla, od 8 ciemna) i ile rzędów jest pod półką. Konno te same strugi mają te same numery. Usta zostają różowe w każdym odcieniu, rzęsy ciemne.
