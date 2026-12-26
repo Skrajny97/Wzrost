@@ -77,9 +77,6 @@ function usualCreature(unit, content) {
     champion: false,
     position: 'front',
     level,
-    // Its level strikes through the character's Zahartowanie, as any
-    // creature's of the same level.
-    ...(unit.hardened && { pressing: 1 / unit.hardened }),
     weapon: { attackName: '', category: 'physical', min: blow, max: blow },
     damageScale: 1,
     armor: ratingOf(creature.armor, level, content),

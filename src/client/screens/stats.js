@@ -242,7 +242,6 @@ function openExtra(character) {
         ),
       ),
       // What the character's level takes off every blow (from the 76th on).
-      extra.hardening > 0 && row(t('Zahartowanie'), percent(extra.hardening), t('o tyle mniej zabiera Ci każdy cios, czar i trucizna, od graczy i od stworów. Rośnie z poziomem postaci')),
       row(t('Unik'), percent(dodge.chance), rating(dodge.rating, agile, dodge.cap), fromCore(dodge.core)),
       row(t('Odporność na efekty'), percent(effectResist.chance), rating(effectResist.rating, t('Wola'), effectResist.cap), fromCore(effectResist.core)),
     ),

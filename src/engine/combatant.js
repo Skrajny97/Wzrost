@@ -4,7 +4,7 @@
 
 import { coreEffects } from './core.js';
 import { evolutionOf, perClassLevelOf } from './evolutions.js';
-import { armorPierce, budget, cappedChance, creatureMagicResist, damageScale, hardening, levelHp, levelShare, maxHp, maxMana, potionBonus, reduction, speed, statBlend, statDamageShare, weaponDamage, weaponSpell } from './formulas.js';
+import { armorPierce, budget, cappedChance, creatureMagicResist, damageScale, hpGrowth, levelHp, levelShare, maxHp, maxMana, potionBonus, reduction, speed, statBlend, statDamageShare, weaponDamage, weaponSpell } from './formulas.js';
 import { gearElementOf, gearKey, statAsOf, statDamageOf, weaponScalingOf, weaponShareOf } from './gear.js';
 import { imbueShare, upgradedItem, wornNow } from './items.js';
 import { gearLevel, midGameShare } from './progression.js';
@@ -132,7 +132,9 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
   // (evolvedLevelHp). A companion gets a part of the level's (`levelHpShare`,
   // companionCharacter).
   const formHp = formHpOf(character, content);
-  const hpBase = maxHp(formHp * gives('hp'), character.classLevel, perClassLevel, balance, formHp * evolvedLevelHp(character, content) * levelHp(character.level, balance) * (character.levelHpShare ?? 1));
+  const hpBase = Math.round(
+    maxHp(formHp * gives('hp'), character.classLevel, perClassLevel, balance, formHp * evolvedLevelHp(character, content) * levelHp(character.level, balance) * (character.levelHpShare ?? 1)) * hpGrowth(character.level, balance),
+  );
   const hpMax = core?.hp ? Math.round(hpBase * (1 + core.hp)) : hpBase;
   // The evolution's trait (evolutions.js) works in fights (combat.js); some
   // shape the character itself: Opoka's armour and magic resistance, Arkana's
@@ -212,9 +214,6 @@ export function playerCombatant({ character, equipped: worn, hp, name, area, id 
     level: character.level,
     maxHp: hpMax,
     hp: Math.min(hp ?? hpMax, hpMax),
-    // Zahartowanie: the share of every blow that gets through to a character
-    // of its level (combat.js).
-    ...(hardening(character.level, balance) > 1 && { hardened: 1 / hardening(character.level, balance) }),
     weapon,
     scalingValue: totals[weapon.scaling],
     damageScale: damageScale(totals[weapon.scaling], character.level, balance) * (1 + force('blows')),
@@ -669,6 +668,7 @@ export function monsterCombatant({ monsterId, monster: own, level, id, name, pos
     const average =
       weaponDamage(hide, attack.damageFactor, balance) *
       balance.monsters.damageMultiplier *
+      hpGrowth(level, balance) *
       groupFactor *
       (1 + mid.damage * stronger) *
       (1 + coop.damage) *
@@ -754,9 +754,6 @@ export function monsterCombatant({ monsterId, monster: own, level, id, name, pos
     level,
     maxHp: hpMax,
     hp: hpMax,
-    // How many times harder it strikes at a character hardened by its level
-    // (combat.js).
-    ...(hardening(level, balance) > 1 && { pressing: hardening(level, balance) }),
     weapon: shapes ? shapes[0].weapon : weaponOf(monster.attack),
     scalingValue: stat(monster.attack.scaling),
     damageScale: shapes ? shapes[0].damageScale : damageScale(stat(monster.attack.scaling), level, balance),
@@ -812,10 +809,8 @@ export function combatantView(unit, opponent, content) {
   const other = typeof opponent === 'number' ? { level: opponent } : opponent;
   const opponentLevel = other.level;
   // How hard its plain blow strikes in this fight: a magic weapon's spells
-  // (weaponSpell), what a side Siła adds to it (`plainPower`) and a
-  // creature's level (`pressing`), up to the other's Zahartowanie, which
-  // takes its share off again (combat.js, through).
-  const strikes = unit.damageScale * (1 + (unit.damageBonus ?? 0)) * weaponSpell(unit, balance) * (unit.plainPower ?? 1) * Math.min(unit.pressing ?? 1, hardening(opponentLevel, balance));
+  // (weaponSpell) and what a side Siła adds to it (`plainPower`).
+  const strikes = unit.damageScale * (1 + (unit.damageBonus ?? 0)) * weaponSpell(unit, balance) * (unit.plainPower ?? 1);
   const skips = unit.weapon.category === 'magical' ? (unit.coreMagicPierce ?? 0) : pierced(unit, opponentLevel, balance);
   /** @param {number} value */
   const percent = (value) => Math.round(value * 100);
@@ -872,8 +867,6 @@ export function combatantView(unit, opponent, content) {
     // The share its own weapon's blows skip: of the armour, or a spell's of
     // the Odporność.
     ...(skips >= 0.005 && { pierce: percent(skips) }),
-    // Zahartowanie: the share its level takes off every blow it takes.
-    ...(unit.hardened < 1 && { hardened: percent(1 - unit.hardened) }),
     dodge: percent(cappedChance(unit.dodgeRating, opponentLevel, balance.combat.dodgeCap, balance)),
     crit: percent(cappedChance(unit.critRating, opponentLevel, balance.combat.critCap, balance)),
     speed: Math.round(unit.speed * 100) / 100,
