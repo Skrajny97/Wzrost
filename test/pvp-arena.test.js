@@ -327,10 +327,11 @@ describe("the Arena's rules", () => {
     // Since 24.12.2026 the tempo is set by the players' own characters
     // (tools/equal-gear.mjs), whose middle duel takes 30 to 40 moves at every
     // stage; these players, with less HP to their blows, took 21 to 34.
-    // Since 26.12.2026 the same numbers are every character's Zahartowanie
-    // and a duel may take 300 moves, as any fight: the middle one takes 20 to
-    // 36, and the judge ends at most one of 200 (up to 12 of 100 while he
-    // came after 100 moves).
+    // Since 26.12.2026 the duels have no tempo: the HP grows with the level
+    // instead, everywhere (balance.statRule.hpGrowth), and a duel may take
+    // 300 moves, as any fight. The middle one takes 20 moves at level 25, 25
+    // at 200 and 34 at 500, and the judge ends 4 of 100 at level 500 and
+    // hardly any below (up to 12 of 100 while he came after 100 moves).
     for (const level of [25, 100, 200, 300, 500]) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
       assert.ok(result.median >= 20 && result.median <= 40, `level ${level}: median ${result.median} moves`);
@@ -387,9 +388,9 @@ describe("the Arena's rules", () => {
     // little as 2.6% here (the Licz at 200), so those eight had a floor of 1%,
     // and the Prorok at 200 one of 2.5% (2.7% on 22.12.2026). With one set of
     // rules everywhere the forms are evened out by their numbers instead, and
-    // the floor is 5% for all of them: the least here are the Arcykapłan at
-    // 100 (17%), the Arkanista at 50 and the Prorok at 200 (23% each), the
-    // most the Skrytobójca at 50 (79%).
+    // the floor is 5% for all of them: the least here is the Tarcza Świata at
+    // 500 (29%), the most the Skrytobójca at 50 (70%), and at 100–400 every
+    // form wins from 34% to 66%.
     for (const level of [50, 100, 200, 300, 400, 500]) {
       const { paths } = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
       for (const [form, share] of Object.entries(paths)) assert.ok(share >= 0.05 && share <= 0.95, `level ${level}: ${form} wins ${share}`);
@@ -411,8 +412,8 @@ describe("the Arena's rules", () => {
     // and 65% from 300. Since 22.12.2026 a part of the HP comes from the
     // level itself, so a rarity of the whole gear tells less at 50 and 100
     // (82% and 84% since 24.12.2026; 90% and 85% before) and more from 300
-    // (76–80%). Since 26.12.2026, with one set of rules everywhere, 82.5% at
-    // 50, 81.5% at 100 and 76–77% from 300.
+    // (76–80%). Since 26.12.2026, with one set of rules everywhere, 85–88% up
+    // to 200 and 74–80% from 300.
     for (const [level, least] of [
       [50, 0.8],
       [100, 0.8],

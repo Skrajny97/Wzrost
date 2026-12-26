@@ -44,6 +44,7 @@
 // kart”) brings a pack of cards instead (PACK), opened as Szczęsny's.
 
 import { monsterCombatant } from './combatant.js';
+import { hpGrowth } from './formulas.js';
 import { createRng, shuffled } from './rng.js';
 import { say } from './text.js';
 import { isUnlocked } from './unlocks.js';
@@ -216,8 +217,9 @@ const shapesBuilt = new WeakMap();
 // Each card's shape: its creature's blow over its HP in a fight at its first
 // home, over the median of all the cards', kept within shapeRange and raised
 // to shapeExponent. Above 1 the card hits harder than it lasts. The
-// creature as it was before balance.monsters.weaker (`weaken` false), so
-// that no card's Atak or Życie moves by its rounding.
+// creature as it was before balance.monsters.weaker (`weaken` false) and
+// before its blows grew with the level as the characters' HP does (hpGrowth),
+// so that no card's Atak or Życie moves by either.
 /**
  * @param {Content} content
  * @returns {Map<string, number>}
@@ -229,7 +231,7 @@ function cardShapes(content) {
   /** @type {[string, number][]} */
   const ratios = [...cardHomes(content)].map(([id, home]) => {
     const unit = monsterCombatant({ monsterId: id, level: home.level, id: 'card', weaken: false }, content);
-    const blow = ((unit.weapon.min + unit.weapon.max) / 2) * unit.damageScale;
+    const blow = (((unit.weapon.min + unit.weapon.max) / 2) * unit.damageScale) / hpGrowth(home.level, content.balance);
     return [id, blow / Math.max(1, unit.maxHp)];
   });
   // A fixed median where the rules give one (that of the 156 cards before
