@@ -8,12 +8,14 @@
 // present of the week waits above it, gold-edged, with "Odbierz". All the
 // words come from the data (gifts.texts in data/settlement.json).
 
+import { goldArt } from './art.js';
 import { h } from './dom.js';
 import { formatNumber } from './format.js';
 import { t } from './i18n.js';
 import { acornChip } from './oak.js';
 import { call, state } from './state.js';
 import { closeSheet, openSheet, toast, withButton } from './ui.js';
+import { flyAway } from './ui-fx.js';
 import { stackArt } from './screens/market.js';
 
 const filled = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''));
@@ -28,7 +30,7 @@ function giftLabel(gift, words) {
 
 // Today's gift to the resident (a piece's `key`, none for gold): the sheet
 // closes, the place redraws and a toast says what went and the relation.
-const giveButton = (resident, key, words, apply, { text = words.give, className = 'button button--world button--small' } = {}) =>
+const giveButton = (resident, key, words, apply, { text = words.give, className = 'button button--world button--small', art = () => goldArt(28) } = {}) =>
   h('button', {
     type: 'button',
     class: className,
@@ -39,6 +41,8 @@ const giveButton = (resident, key, words, apply, { text = words.give, className 
         closeSheet();
         apply(answer);
         toast(filled(words.done, { gift: giftLabel(answer.given, words), relation: answer.given.relation }));
+        // It flies to the resident (ui-fx.js).
+        flyAway(art(), document.querySelector('.settlement-resident-bust'));
       }),
   });
 
@@ -61,7 +65,7 @@ function goodsSheet(resident, words, apply) {
           { class: 'settlement-good' },
           h('p', { class: 'settlement-good-name' }, h('span', { class: 'potion-pick-art' }, stackArt(good)), h('strong', { text: `${good.name} × ${formatNumber(good.count)}` })),
           h('p', { class: 'muted settlement-gift-worth' }, filled(words.relation, { relation: good.relation }), acornChip(good.acorn)),
-          giveButton(resident, good.key, words, apply),
+          giveButton(resident, good.key, words, apply, { art: () => stackArt(good, 28) }),
         ),
       ),
     ),

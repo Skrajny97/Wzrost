@@ -34,6 +34,7 @@ import { mountPvpArena } from '../pvp-arena.js';
 import { stableCard } from '../stable.js';
 import { chestTold, chestUse, costUse, haveText, inChest, needAtHand, withChest } from '../chest-goods.js';
 import { stackName, stitchChange, tanneryCard } from '../tannery.js';
+import { tavernFood } from '../tavern-food.js';
 import { orderArt, orderReady, ordersBoard } from '../order-notes.js';
 import { wantedCard } from '../wanted.js';
 import { chamberWaits, HERMIT_PAGES, HERMIT_TABS, hermitBoard, hermitPage } from '../hermit.js';
@@ -44,6 +45,7 @@ import { playSound } from '../sound.js';
 import { goodsFacts, goodsMeta, stackArt } from './market.js';
 import { MARKET, marketPage, mountMarket } from '../market-screens.js';
 import { buyPanel, goldPrice, shopTiles } from '../shop-tiles.js';
+import { comeIn, sayWords, swell, uiMoving } from '../ui-fx.js';
 // [Bractwa]
 import { GROUNDS, WORLD, worldOn } from './brotherhoods.js';
 // [/Bractwa]
@@ -62,9 +64,8 @@ const SETTLEMENT = '#/osada';
 const HISTORY_KEY = 'osada'; // a place's screen lies one view below the board
 const OAK = 'oak'; // the one place that opens a window, not a screen (oak.js)
 // The Karczma's tabs, the first one opened by default; the address may
-// name another (#/osada/tavern/companions). Its third, the mercenaries,
-// went on 1.12.2026 (the new Drużyny).
-const TAVERN_TABS = ['mug', 'companions'];
+// name another (#/osada/tavern/food).
+const TAVERN_TABS = ['mug', 'companions', 'food'];
 // The Sala prób's tabs where the character has the Labirynt Systemu: the
 // Labirynt first, opened by default, then the trials (#/osada/trial-hall/trials).
 const TRIAL_HALL_TABS = ['labyrinth', 'trials'];
@@ -699,6 +700,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           ),
         ),
       );
+      comeIn(body.querySelectorAll('.settlement-pick'));
     }
 
     // What the affix became; the same affix can be reforged again at once.
@@ -721,6 +723,8 @@ export function mountSettlement(container, { params = {} } = {}) {
           h('button', { type: 'button', class: 'button button--system', text: t('Gotowe'), onClick: closeSheet }),
         ),
       );
+      const now = body.querySelector('.settlement-change-new');
+      if (now && uiMoving()) swell(now);
     }
   }
 
@@ -754,6 +758,7 @@ export function mountSettlement(container, { params = {} } = {}) {
           onClick: (event) =>
             withButton(event.currentTarget, async () => {
               apply(await call('POST', '/api/settlement/tavern'));
+              sayWords(document.querySelector('[data-guide="tavern-mug"] .settlement-greeting'));
             }),
         }),
       );
@@ -1635,7 +1640,7 @@ export function mountSettlement(container, { params = {} } = {}) {
     render();
   }
 
-  // The Karczma's tabs: the mug with today's rumor and the companions. The
+  // The Karczma's tabs: the mug with today's rumor, the companions and the food. The
   // narrator's lines open the tab that holds their place (narrator.js).
   function tavernTabs() {
     const names = data.tavern.tabs;
@@ -1657,6 +1662,7 @@ export function mountSettlement(container, { params = {} } = {}) {
     const body = {
       mug: () => tavernCard(),
       companions: () => companionsCard(),
+      food: () => tavernFood(data.tavern.food, apply),
     }[shown]();
     const name = data.places.find((place) => place.id === 'tavern')?.name;
     return h(
@@ -1667,6 +1673,7 @@ export function mountSettlement(container, { params = {} } = {}) {
         { class: 'chat-tabs market-tabs', role: 'tablist', 'aria-label': name },
         tab('mug', names.mug),
         tab('companions', names.companions),
+        tab('food', names.food),
       ),
       body,
     );

@@ -83,7 +83,7 @@
         "Konie na twój widok rżą z radości. Ja też się cieszę, tylko ciszej."
       ]
     },
-    { "id": "innkeeper", "name": "Zbylut", "title": "karczmarz", "story": "Zna wszystkie plotki z traktu i każdego, kto szuka pracy. U niego znajdziesz przyszłych towarzyszy.", "brief": "U niego zwerbujesz towarzyszy.", "greetings": ["Siadaj, gdzie wolne. Kufel piwa, a do niego plotka z traktu, jeśli kogoś to ciekawi.", "O, znowu ty. Ludzie z traktu zostawili tu dziś kilka ciekawych informacji.", "Twoje miejsce przy ladzie czeka. I kufel, i świeże plotki.", "Tobie mówię to, czego nie mówię innym. Nachyl się bliżej.", "Dla przyjaciół Rozstajów kufel zawsze pełny, a drzwi na zaplecze otwarte."] },
+    { "id": "innkeeper", "name": "Zbylut", "title": "karczmarz", "story": "Zna wszystkie plotki z traktu i każdego, kto szuka pracy. U niego znajdziesz przyszłych towarzyszy, a jego kuchnia chętnie odkupi jedzenie.", "brief": "U niego zwerbujesz towarzyszy i sprzedasz jedzenie.", "greetings": ["Siadaj, gdzie wolne. Kufel piwa, a do niego plotka z traktu, jeśli kogoś to ciekawi.", "O, znowu ty. Ludzie z traktu zostawili tu dziś kilka ciekawych informacji.", "Twoje miejsce przy ladzie czeka. I kufel, i świeże plotki.", "Tobie mówię to, czego nie mówię innym. Nachyl się bliżej.", "Dla przyjaciół Rozstajów kufel zawsze pełny, a drzwi na zaplecze otwarte."] },
     { "id": "herbalist", "name": "Jagna", "title": "zielarka", "story": "Zbiera zioła od świtu i suszy je pod strzechą. Za dobre zioła potrafi solidnie zapłacić, a dobrym znajomym daje swoje mikstury.", "brief": "Kupuje zioła i mikstury, a swoje mikstury daje dobrym znajomym.", "greetings": ["Zioła przynosisz? Pokaż, co masz w koszyku. Za dobre płacę więcej niż złomiarz.", "O, znowu ty. Rumianek mi się kończy, a mikstur nigdy dość.", "Siadaj przy piecu. Najpierw zioła, potem herbata.", "Tobie płacę jak swoim. Kiedyś pokażę ci, co warzę w tym kotle.", "Dla przyjaciół drzwi mojej chaty zawsze otwarte, a kocioł zawsze ciepły."] },
     { "id": "tanner", "name": "Wszebor", "title": "garbarz", "story": "Pół życia tropił zwierzynę w puszczy, a teraz wyprawia skóry dla łowców z Rozstajów. Skupuje wszystko, co zostaje ze stworów: skóry, łuski, pióra i kły, a komu brakuje materiałów do zlecenia, sprzedaje je ze swoich zapasów.", "brief": "Skupuje i sprzedaje materiały.", "greetings": ["Nie zatykaj nosa, do zapachu się przywyka. Masz coś ze stworów? Za porządny towar płacę więcej niż złomiarz.", "O, znowu ty. Wilcze skóry schodzą mi na pniu, więc przynoś, ile się da.", "Siadaj, byle nie przy kadzi. Odłożyłem dla ciebie kilka lepszych skór.", "Tobie pokażę skóry, których nie wystawiam dla byle kogo.", "Dla ciebie wyciągnę z zapasów nawet skórę niedźwiedzia. Bierz, co trzeba."] },
     { "id": "merchant", "name": "Gościwit", "title": "kupiec", "story": "Przyjechał z karawaną zza wielkiej rzeki i został, bo na Rozstajach spotykają się wszystkie drogi. Na jego straganie jest trochę wszystkiego, a o każdej rzeczy opowiada tak, jakby była skarbem.", "brief": "Sprzedaje różne towary ze swojego straganu.", "greetings": ["Patrz, wybieraj, ale nie dotykaj. I pamiętaj, by się spieszyć z decyzją. Dzisiejszego towaru może jutro już nie być.", "A, znajoma twarz! Mam coś, co ci się spodoba. Albo i nie, ale zobaczyć warto.", "Stały klient to skarb. Kto u mnie kupuje, ten wie, że nie oszukuję. Za bardzo.", "Tobie powiem, skąd mam towar. Innym nie mówię, bo zaraz pojechaliby tam beze mnie.", "Przyjacielu! Siadaj, napijemy się kwasu. O interesach pogadamy potem."] },
@@ -106,7 +106,7 @@
     { "id": "friend", "name": "Przyjaciel", "points": 1400 }
   ],
   "residentRelation": {
-    "$comment": "Relacja z mieszkańcem na jego karcie i w jej okienku (gracz pytał, gdzie widać, kiedy pakiety kart u Szczęsnego tanieją; autor 19.11.2026: „Stopień relacji jest widoczny, a konkretna punktacja nie... w sumie racja może dodam i ją albo jakiś pasek progressu”, 20.11.2026: „Chodzi o relacje z NPC w Osadzie”). Pod imieniem: stopień i punkty wobec progu następnego stopnia (points; na najwyższym stopniu pointsTop), cienki pasek (punkty przez próg następnego stopnia, na najwyższym pełny) i jedna linijka: dwie najlepsze rzeczy najbliższego wyższego stopnia, który u tego mieszkańca cokolwiek zmienia (next: {standing} to ten stopień, {perks} to te dwie rzeczy, połączone słowem and), a na najwyższym stopniu top. Gdy żaden wyższy stopień nic nie zmienia, linijki nie ma. Stuknięcie otwiera okienko z tym wszystkim, co stopień daje teraz, i wszystkim, co dołoży tamten (src/client/resident-relation.js). perks: słowa korzyści od najlepszej, bo linijka bierze dwie pierwsze, które się zmieniają. Liczby gra bierze z danych usług mieszkańców przez te same funkcje, które je stosują (src/engine/resident-relation.js): packDiscount z cards.json pack.relationDiscount (Szczęsny), choices z reforge.choices i ascension z ascension.from (Zaklinaczka), forge z forge.topRarity (kowal), potions z mikstur, które Jagna daje raz na stopniu (gifts.standing), herbs i materials z herbalist.sell i tannery.sell, legendary z tannery.sell.legendary.pieces (Wszebor: ile sztuk legendarnych materiałów dziennie, #289), discount z relationDiscount (Gościwit, Jagna, Wszebor), slower z tannery.sell.levelGrowth (Wszebor) i slowerMaterials z market.merchant.levelGrowth (Gościwit): o ile wolniej niż u Obcego ceny rosną z poziomem postaci, premium z herbalist.premium i tannery.premium (u Wszebora z korzyścią tanneryPremium jego Bractwa), hire z companions.priceByStanding (Zbylut; o ile taniej niż u Obcego), present z gifts.from (podarek przyjaciela raz w tygodniu). Czworo mieszkańców mówi za Bractwa (resident w brotherhoods) i od 0.8.85 korzyści Bractwa liczą się z relacji z nimi (autor 25.12.2026: „wszystkie relacje będą opierały się na relacjach z mieszkańcami”): forgeDiscount z forge.discount, offers z market.offers, quality i special z orders, a reszta z brotherhoodPerks. {count|a|b|c} odmienia rzeczownik po liczbie. grows: na dole okienka, od czego relacja z danym mieszkańcem rośnie. Na Terenie Bractw korzyści Bractwa mówią słowa brotherhoodsPanel.perks.",
+    "$comment": "Relacja z mieszkańcem na jego karcie i w jej okienku (gracz pytał, gdzie widać, kiedy pakiety kart u Szczęsnego tanieją; autor 19.11.2026: „Stopień relacji jest widoczny, a konkretna punktacja nie... w sumie racja może dodam i ją albo jakiś pasek progressu”, 20.11.2026: „Chodzi o relacje z NPC w Osadzie”). Pod imieniem: stopień i punkty wobec progu następnego stopnia (points; na najwyższym stopniu pointsTop), cienki pasek (punkty przez próg następnego stopnia, na najwyższym pełny) i jedna linijka: dwie najlepsze rzeczy najbliższego wyższego stopnia, który u tego mieszkańca cokolwiek zmienia (next: {standing} to ten stopień, {perks} to te dwie rzeczy, połączone słowem and), a na najwyższym stopniu top. Gdy żaden wyższy stopień nic nie zmienia, linijki nie ma. Stuknięcie otwiera okienko z tym wszystkim, co stopień daje teraz, i wszystkim, co dołoży tamten (src/client/resident-relation.js). perks: słowa korzyści od najlepszej, bo linijka bierze dwie pierwsze, które się zmieniają. Liczby gra bierze z danych usług mieszkańców przez te same funkcje, które je stosują (src/engine/resident-relation.js): packDiscount z cards.json pack.relationDiscount (Szczęsny), choices z reforge.choices i ascension z ascension.from (Zaklinaczka), forge z forge.topRarity (kowal), potions z mikstur, które Jagna daje raz na stopniu (gifts.standing), herbs i materials z herbalist.sell i tannery.sell, legendary z tannery.sell.legendary.pieces (Wszebor: ile sztuk legendarnych materiałów dziennie, #289), discount z relationDiscount (Gościwit, Jagna, Wszebor), slower z tannery.sell.levelGrowth (Wszebor) i slowerMaterials z market.merchant.levelGrowth (Gościwit): o ile wolniej niż u Obcego ceny rosną z poziomem postaci, premium z herbalist.premium i tannery.premium (u Wszebora z korzyścią tanneryPremium jego Bractwa), hire z companions.priceByStanding (Zbylut; o ile taniej niż u Obcego), foodPremium z tavern.premium (Zbylut; o ile więcej niż z plecaka płaci w Karczmie za jedzenie), present z gifts.from (podarek przyjaciela raz w tygodniu). Czworo mieszkańców mówi za Bractwa (resident w brotherhoods) i od 0.8.85 korzyści Bractwa liczą się z relacji z nimi (autor 25.12.2026: „wszystkie relacje będą opierały się na relacjach z mieszkańcami”): forgeDiscount z forge.discount, offers z market.offers, quality i special z orders, a reszta z brotherhoodPerks. {count|a|b|c} odmienia rzeczownik po liczbie. grows: na dole okienka, od czego relacja z danym mieszkańcem rośnie. Na Terenie Bractw korzyści Bractwa mówią słowa brotherhoodsPanel.perks.",
     "points": "{points} / {next}",
     "pointsTop": "{points} pkt",
     "next": "{standing}: {perks}",
@@ -146,6 +146,7 @@
       "quality": "zlecenia jakościowe na materiały: więcej złota",
       "special": "zlecenia specjalne: Punkt Systemu i więcej złota",
       "hire": "werbunek {percent}% taniej",
+      "foodPremium": "za jedzenie płaci o {percent}% więcej",
       "mount": "wierzchowiec skraca wyprawy o dodatkowe {percent}%",
       "present": "podarek raz w tygodniu"
     },
@@ -154,7 +155,7 @@
       "enchantress": "Relację z nią poprawiają zaklęcia, gwiazdki i podarunki.",
       "hermit": "Relację z nim poprawiają jego usługi i podarunki.",
       "groom": "Relację z nim poprawiają kupione u niego wierzchowce i podarunki.",
-      "innkeeper": "Relację z nim poprawiają kufle w Karczmie i podarunki.",
+      "innkeeper": "Relację z nim poprawiają kufle, handel jedzeniem i podarunki.",
       "herbalist": "Relację z nią poprawiają handel i podarunki.",
       "tanner": "Relację z nim poprawiają handel i podarunki.",
       "merchant": "Relację z nim poprawiają handel na Targowisku i podarunki.",
@@ -969,10 +970,13 @@
     }
   },
   "tavern": {
+    "$comment": "Karczma. premium i reputation to skup jedzenia w zakładce „Jedzenie” (pytanie gracza, 26.12.2026, czy zbędne jedzenie da się sprzedać w Karczmie; src/engine/tavern-food.js): o ile więcej niż z plecaka Zbylut płaci za ryby, plony i potrawy według stopnia relacji z nim i ile relacji daje taki handel, jak u Jagny. Składników nie sprzedaje (autor tego samego dnia: „jak będzie można składniki kupować to już będzie za łatwo zdecydowanie, cofam to”).",
     "resident": "innkeeper",
-    "tabs": { "mug": "Kufel", "companions": "Towarzysze" },
+    "tabs": { "mug": "Kufel", "companions": "Towarzysze", "food": "Jedzenie" },
     "relationGain": 10,
     "mugGoldPerLevel": 2,
+    "premium": [0.1, 0.15, 0.2, 0.25, 0.3],
+    "reputation": { "goldPerPointPerLevel": 5, "daily": 10 },
     "rumor": {
       "factor": 2,
       "newest": 3,
@@ -1072,12 +1076,12 @@
     "reputation": { "goldPerPointPerLevel": 5, "daily": 10 }
   },
   "herbalist": {
-    "$comment": "Od 0.7.97 ceny ziół u Jagny rosną z poziomem postaci jak u Wszebora (#428, autor 17.12.2026: „Zioła u Zielarki Jagny też powinny drożeć wraz ze wzrostem poziomu tak jak u Wszebora”; src/engine/market.js, herbalistPrice): do sell.levelFrom poziomu cena bez zmian (margin nad buyCeiling po zniżce relacji), a wyżej dochodzi sell.levelGrowth (według stopnia relacji z Jagną: Obcy całość, Przyjaciel połowę) wzrostu ceny bez zniżki razem ze złotem z godziny wypraw ponad poziom sell.levelFrom.",
+    "$comment": "Ceny ziół u Jagny i u Gościwita rosną z poziomem postaci tak jak materiały u Wszebora (autor 26.12.2026: „A zioła Jagny widzę nie skalują się jeśli chodzi o zakup wraz z poziomem, a zdecydowanie powinny i to tak jak materiały u Wszebora”; src/engine/market.js, herbWorth i herbalistPrice): zioło jest warte tyle złota, ile postać na swoim poziomie zarobi na wyprawach w czasie, w którym sama by je zebrała (perHour w professions.json; sell.gatherShare: jaka część tego czasu, 1 to cały). Obcy płaci całość, a z lepszą relacją tylko część levelGrowth tego, o ile to więcej niż cena podstawowa (margin nad buyCeiling po zniżce relacji). Od 0.7.97 (#428) do tej zmiany ceny rosły od 30. poziomu w stosunku do ceny podstawowej, więc nawet na 200. poziomie najtańsze zioło kosztowało tyle co minuta wyprawy.",
     "resident": "herbalist",
     "brotherhood": "herbalists",
     "premium": [0.1, 0.15, 0.2, 0.25, 0.3],
     "reputation": { "goldPerPointPerLevel": 5, "daily": 10 },
-    "sell": { "margin": 1.67, "stock": [3, 5, 7, 10, 13], "levelFrom": 30, "levelGrowth": [1, 0.85, 0.7, 0.6, 0.5] }
+    "sell": { "margin": 1.67, "stock": [3, 5, 7, 10, 13], "gatherShare": 1, "levelGrowth": [1, 0.85, 0.7, 0.6, 0.5] }
   },
   "tannery": {
     "resident": "tanner",

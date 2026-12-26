@@ -58,6 +58,7 @@ import { playSound } from '../sound.js';
 import { skipControl, timePoints } from '../time.js';
 import { formatWait, rideText, stableNote, tripWait } from '../stable.js';
 import { afterSheet, closeSheet, confirmAction, lockLabel, openSheet, pageHeading, systemPanel, toast, withButton } from '../ui.js';
+import { fxChestTile } from '../game-fx.js';
 import { simpleMode } from '../power.js';
 import { openEvent } from '../event.js';
 import { copyShort, partyCopies, partyEchoes, setOutTrip } from './party.js';
@@ -460,12 +461,14 @@ function chestButton(place, land = false) {
     // Coins spilling from the chest (data/sounds.json).
     playSound('chest');
     toast(t('Skrzynia otwarta: {inside}.', { inside: chestText(chest) }));
+    fxChestTile(document.querySelector(`[data-chest="${CSS.escape(place.id)}"]`));
   };
   return h(
     'button',
     {
       type: 'button',
       class: `quest-chest quest-chest--${opened ? 'opened' : ready ? 'ready' : 'locked'} bestiary-chest`,
+      'data-chest': place.id,
       'aria-label': label,
       onClick: (event) => withButton(event.currentTarget, open),
     },

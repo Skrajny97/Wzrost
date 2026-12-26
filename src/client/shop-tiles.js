@@ -22,6 +22,7 @@ import { formatNumber } from './format.js';
 import { glideIntoSight } from './fx-kit.js';
 import { t } from './i18n.js';
 import { withButton } from './ui.js';
+import { flyToBag } from './ui-fx.js';
 
 // The good open in each shop and the count on its slider, by the shop's
 // name: { key, count }.
@@ -95,7 +96,12 @@ export function buyPanel(shop, { art, color = null, name, meta = [], facts = [],
   if (most < 1) return h('div', { class: 'shop-pick', 'data-shop-panel': shop }, head, facts, leftLine, h('p', { class: 'store-hint', text: why }));
   const chosen = picks.get(shop);
   let count = 1;
-  const go = h('button', { type: 'button', class: 'button button--system', 'data-shop-go': shop, onClick: (event) => withButton(event.currentTarget, () => buy(count)) });
+  // What is bought flies into the bag (ui-fx.js); what is sold brings gold.
+  const deal = async (pieces) => {
+    await buy(pieces);
+    if (!action && art) flyToBag(art);
+  };
+  const go = h('button', { type: 'button', class: 'button button--system', 'data-shop-go': shop, onClick: (event) => withButton(event.currentTarget, () => deal(count)) });
   const pieces = piecesPicker(most, countLabel, (next) => set(next), all ? null : quick);
   function set(next) {
     count = Math.min(most, Math.max(1, next));
@@ -107,6 +113,6 @@ export function buyPanel(shop, { art, color = null, name, meta = [], facts = [],
   const everything =
     all &&
     most > 1 &&
-    h('button', { type: 'button', class: 'button button--system', 'data-buy-all': '', text: all, onClick: (event) => withButton(event.currentTarget, () => buy(most)) });
+    h('button', { type: 'button', class: 'button button--system', 'data-buy-all': '', text: all, onClick: (event) => withButton(event.currentTarget, () => deal(most)) });
   return h('div', { class: 'shop-pick', 'data-shop-panel': shop }, head, facts, leftLine, everything, pieces.node, go);
 }

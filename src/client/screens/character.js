@@ -1395,7 +1395,10 @@ export function mountCharacter(container, { switchCharacter } = {}) {
         art ? h('div', { class: 'item-head' }, h('span', { class: 'item-art' }, art), h('div', {}, title, meta)) : [title, meta],
         h('p', { class: 'sheet-text', text: good.description }),
         meal,
-        h('p', { class: 'sheet-text', text: t('Karczmarz Zbylut płaci {price} złota za sztukę.', { price: formatDecimal(good.price) }) }),
+        h('p', {
+          class: 'sheet-text',
+          text: `${t('Karczmarz Zbylut płaci {price} złota za sztukę.', { price: formatDecimal(good.price) })}${isUnlocked('settlement') ? ` ${t('W Karczmie zapłaci więcej.')}` : ''}`,
+        }),
       ),
       pieces.node,
       dish

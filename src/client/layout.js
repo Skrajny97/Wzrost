@@ -27,6 +27,7 @@ import { GROUNDS, WORLD, worldOn } from './screens/brotherhoods.js';
 // [/Bractwa]
 import { activityFinished, classTag, currentHp, fullStores, isUnlocked, placesShown, restRate, serverNow, state, timePointsNow, trainedYard, unlockInfo, walletEntries } from './state.js';
 import { meter, meterTooLong, toast } from './ui.js';
+import { markUiFx, showPurse, slide, swell } from './ui-fx.js';
 import { NEWS_HASH, newsWaiting } from './news.js';
 import { faqTile } from './faq.js';
 import { desktopLayout } from './layout-mode.js';
@@ -210,6 +211,7 @@ export function buildTopbar(onSettings) {
   // while an entry the account has not seen waits (news.js).
   const news = h('a', { class: 'icon-button news-button', href: NEWS_HASH, 'aria-label': t('Co nowego?') }, icon('scroll'));
 
+  markUiFx();
   const element = $('#topbar');
   fill(element,
     h(
@@ -425,12 +427,13 @@ export function updateTopbar(now = serverNow()) {
   const character = state.character;
   if (!topbar || !character) return;
   say(topbar.level, t('POZ. {level}', { level: character.level }));
+  slide('level', character.level, () => swell(topbar.level));
   // The class by its short name, so the bar fits a phone (classTag).
   say(topbar.className, classTag(character));
   say(topbar.classNumber, String(character.classLevel));
   topbar.classLevel.setAttribute('aria-label', `${character.className} ${character.classLevel}`);
-  say(topbar.gold, formatShort(character.gold));
-  say(topbar.points, formatShort(character.systemPoints));
+  showPurse('gold', { element: topbar.gold, row: topbar.goldRow, picture: () => goldArt(TOPBAR_ICON), value: character.gold, format: formatShort });
+  showPurse('points', { element: topbar.points, row: topbar.pointsRow, picture: () => icon(SYSTEM_POINTS_ICON, { size: TOPBAR_ICON }), value: character.systemPoints, format: formatShort });
   // The resources and the Punkty Czasu beside the gold on a computer, the
   // hourglass saying under the mouse when the next point comes.
   const time = timePointsNow(character, now);

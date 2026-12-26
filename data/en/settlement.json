@@ -99,8 +99,8 @@
     "innkeeper": {
       "name": "Zbylut",
       "title": "innkeeper",
-      "story": "He knows every rumour from the road and everyone looking for work. At his place you will find your future companions.",
-      "brief": "This is where you hire companions.",
+      "story": "He knows every rumour from the road and everyone looking for work. At his place you will find your future companions, and his kitchen gladly buys food.",
+      "brief": "Here you hire companions and sell food.",
       "greetings": [
         "Sit wherever there's room. A tankard of ale, and a rumour from the road with it, if anyone's curious.",
         "Oh, you again. Folk off the road left some interesting news here today.",
@@ -269,6 +269,7 @@
       "quality": "quality orders for materials: more gold",
       "special": "special orders: a System Point and more gold",
       "hire": "hiring {percent}% cheaper",
+      "foodPremium": "pays {percent}% more for food",
       "mount": "your mount shortens explorations by an extra {percent}%",
       "present": "a gift every week"
     },
@@ -277,7 +278,7 @@
       "enchantress": "Your relationship with her grows with enchantments, stars and gifts.",
       "hermit": "Your relationship with him grows with his services and your gifts.",
       "groom": "Your relationship with him grows with the mounts you buy from him and gifts.",
-      "innkeeper": "Your relationship with him grows with mugs at the Tavern and gifts.",
+      "innkeeper": "Your relationship with him grows with mugs, trade in food and gifts.",
       "herbalist": "Your relationship with her grows with trade and gifts.",
       "tanner": "Your relationship with him grows with trade and gifts.",
       "merchant": "Your relationship with him grows with trade on the Marketplace and gifts.",
@@ -1049,7 +1050,8 @@
   "tavern": {
     "tabs": {
       "mug": "Tankard",
-      "companions": "Companions"
+      "companions": "Companions",
+      "food": "Food"
     },
     "rumor": {
       "lines": [

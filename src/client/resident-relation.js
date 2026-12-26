@@ -20,6 +20,7 @@ import { rewardPicture } from './oak.js';
 import { playSound } from './sound.js';
 import { call } from './state.js';
 import { openSheet, toast, withButton } from './ui.js';
+import { risen, slide, slideFill, swell } from './ui-fx.js';
 // [Bractwa]
 import { worldOn } from './screens/brotherhoods.js';
 // [/Bractwa]
@@ -54,9 +55,24 @@ const pointsOf = ({ relation: { points, next } }, words) => filled(next ? words.
 // The standing with the points, and under them the bar to the next one.
 function standingBar(resident, words) {
   const { points, next } = resident.relation;
-  const fill = h('span', { class: 'meter-fill', style: { width: `${next ? Math.min(100, (points / next) * 100) : 100}%` } });
+  const share = (of) => (next ? Math.min(1, of / next) : 1);
+  const fill = h('span', { class: 'meter-fill', style: { width: `${share(points) * 100}%` } });
+  const standing = h('span', { class: 'resident-relation-standing', text: labelOf(resident) });
+  const number = h('span', { class: 'resident-relation-points', text: pointsOf(resident, words) });
+  // Grown since the page showed it last (ui-fx.js): the bar slides on from
+  // there, or from its start at a new standing, which is lit.
+  let higher = false;
+  slide(`standing:${resident.id}`, resident.standing.id, () => {
+    higher = true;
+    if (standing.isConnected) swell(standing);
+  });
+  slide(`relation:${resident.id}`, points, (before) => {
+    if (points <= before) return;
+    slideFill(fill, higher ? 0 : share(before), share(points));
+    risen(number, `+${formatNumber(points - before)}`);
+  });
   return [
-    h('span', { class: 'resident-relation-head' }, h('span', { class: 'resident-relation-standing', text: labelOf(resident) }), h('span', { class: 'resident-relation-points', text: pointsOf(resident, words) })),
+    h('span', { class: 'resident-relation-head' }, standing, number),
     h('span', { class: 'meter resident-relation-meter' }, h('span', { class: 'meter-track' }, fill)),
   ];
 }

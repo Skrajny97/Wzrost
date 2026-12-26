@@ -156,10 +156,10 @@ describe('the relation with a resident in the engine', () => {
 
   test('Zbylut, Gościwit and Żelisław: the werbunek against the stranger\'s price, the discount to a tenth, the smith\'s rarity', () => {
     const prices = content.settlement.companions.priceByStanding;
-    assert.equal(line('innkeeper', 0), `Znajomy: werbunek ${Math.round((1 - prices.acquaintance / prices.stranger) * 100)}% taniej`);
-    assert.equal(line('innkeeper', 0), 'Znajomy: werbunek 20% taniej');
-    assert.equal(line('innkeeper', 50), 'Stały klient: werbunek 35% taniej');
-    assert.equal(line('innkeeper', 700), 'Przyjaciel: werbunek 50% taniej i podarek raz w tygodniu');
+    assert.equal(line('innkeeper', 0), `Znajomy: werbunek ${Math.round((1 - prices.acquaintance / prices.stranger) * 100)}% taniej i za jedzenie płaci o 15% więcej`);
+    assert.equal(line('innkeeper', 0), 'Znajomy: werbunek 20% taniej i za jedzenie płaci o 15% więcej');
+    assert.equal(line('innkeeper', 50), 'Stały klient: werbunek 35% taniej i za jedzenie płaci o 20% więcej');
+    assert.equal(line('innkeeper', 700), 'Przyjaciel: werbunek 50% taniej i za jedzenie płaci o 30% więcej');
     assert.equal(line('merchant', 0), 'Znajomy: na Targowisku naraz 6 ofert i towar o 2,5% tańszy');
     assert.equal(line('merchant', 260), 'Zaufany: na Targowisku naraz 8 ofert i towar o 7,5% tańszy');
     // His material and herb prices rise with the level the slower, the

@@ -31,6 +31,7 @@ import { playSound } from '../sound.js';
 import { call, state } from '../state.js';
 import { timePoints } from '../time.js';
 import { closeSheet, howItWorks, openSheet, pageHeading, toast, withButton } from '../ui.js';
+import { fxChestTile } from '../game-fx.js';
 import { bestiaryRow } from './combat.js';
 
 const HOME = '#/encyklopedia';
@@ -216,12 +217,14 @@ export function mountEncyclopedia(container, { params }) {
       toast(t('Skrzynia otwarta: {chest}.', { chest: chestText(result.chest) }));
       book = result.encyclopedia;
       render();
+      fxChestTile(document.querySelector(`[data-chest="${CSS.escape(entry.id)}"]`));
     };
     return h(
       'button',
       {
         type: 'button',
         class: `quest-chest quest-chest--${status} encyclopedia-chest`,
+        'data-chest': entry.id,
         'aria-label': entry.opened
           ? t('Skrzynia otwarta')
           : entry.ready

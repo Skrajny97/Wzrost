@@ -45,6 +45,7 @@ let guildBoard = false;
 let siegeTutorial = false;
 let guildFx = false;
 let gameFx = false;
+let uiFx = false;
 let payments = '';
 let paymentsForAuthors = false;
 let paymentsWeb = '';
@@ -96,6 +97,7 @@ export function readFeatures(env) {
   siegeTutorial = env.SIEGE_TUTORIAL === 'on';
   guildFx = env.GUILD_FX === 'on';
   gameFx = env.GAME_FX === 'on';
+  uiFx = env.UI_FX === 'on';
   payments = typeof env.PAYMENTS === 'string' ? env.PAYMENTS.trim() : '';
   paymentsForAuthors = env.PAYMENTS_FOR === 'authors';
   paymentsWeb = typeof env.PAYMENTS_WEB === 'string' ? env.PAYMENTS_WEB.trim() : '';
@@ -200,6 +202,10 @@ export const guildFxOn = () => guildBoard && guildFx;
 // everywhere from version 0.6.31 (the author accepted 1468–1475). Off (the
 // tests, unless one asks for it), the pages play as before.
 export const gameFxOn = () => gameFx;
+// The interface in motion (src/client/ui-fx.js, board-fx.js; DECISIONS.md,
+// „Animacje interfejsu i Osady”), where UI_FX is "on": the test version, until
+// the author accepts its clips.
+export const uiFxOn = () => uiFx;
 // The guild wars' league (guild-wars.js) draws and fights its matches where
 // the wars are on and the Oblężenia Grodów (guild-siege.js, GUILD_BOARD) have
 // not taken its place (1382 A: „Oblężenia zastępują ligę wojen gildii”).

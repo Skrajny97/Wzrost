@@ -119,33 +119,33 @@ describe('the Chata zielarki in the engine', () => {
     }
   });
 
-  // #428 (the author, 17.12.2026: „Zioła u Zielarki Jagny też powinny drożeć
-  // wraz ze wzrostem poziomu tak jak u Wszebora”).
-  test('her prices hold up to the level they start rising at, then grow with the gold of an hour of exploring, the slower the better the relation (#428)', () => {
-    const { margin, levelFrom, levelGrowth } = tuning.sell;
+  // The author, 26.12.2026: „zioła Jagny widzę nie skalują się jeśli chodzi o
+  // zakup wraz z poziomem, a zdecydowanie powinny i to tak jak materiały u
+  // Wszebora” (from 17.12.2026, #428, they rose only as many times as the gold).
+  test('her prices rise with the level as Wszebor’s: a stranger pays the gold of exploring for as long as gathering the herb takes, a better relation less of it', () => {
+    const { margin, gatherShare, levelGrowth } = tuning.sell;
     assert.equal(levelGrowth[0], 1);
-    for (const { id } of tradedHerbs(content)) {
+    for (const { id, perHour } of tradedHerbs(content)) {
       const top = buyCeiling({ kind: 'herb', key: id }, content) * margin;
+      const worth = (level) => (exploringHourGold(level, content) * gatherShare) / perHour;
       for (const [index, standing] of standings.entries()) {
-        // The price before #428, for any level up to levelFrom.
-        const before = Math.ceil(top * (1 - relationDiscount(standing.points, content)));
-        for (const level of [1, 20, levelFrom]) assert.equal(herbalistPrice(id, standing.points, level, content), before, `${id} ${standing.id} ${level}`);
-        let last = before;
-        for (const level of [levelFrom + 1, 50, 100, 200, 300, 500]) {
+        const base = top * (1 - relationDiscount(standing.points, content));
+        let last = 0;
+        for (const level of [1, 10, 20, 30, 50, 100, 200, 300, 500]) {
           const price = herbalistPrice(id, standing.points, level, content);
+          assert.equal(price, Math.ceil(base + Math.max(0, worth(level) - base) * levelGrowth[index]), `${id} ${standing.id} ${level}`);
           assert.ok(price >= last, `${id} ${standing.id} ${level}`);
           last = price;
         }
-        assert.ok(last > before, `${id} ${standing.id}`);
-        // The standing's share of the stranger's rise, on top of its own price.
-        const rise = top * (exploringHourGold(300, content) / exploringHourGold(levelFrom, content) - 1);
-        assert.equal(herbalistPrice(id, standing.points, 300, content), Math.ceil(top * (1 - relationDiscount(standing.points, content)) + rise * levelGrowth[Math.min(index, levelGrowth.length - 1)]), `${id} ${standing.id}`);
       }
       // A better standing never pays more, at any level.
-      for (const level of [1, levelFrom + 1, 50, 100, 300, 500]) {
+      for (const level of [1, 30, 50, 100, 300, 500]) {
         const prices = standings.map((standing) => herbalistPrice(id, standing.points, level, content));
         prices.forEach((one, index) => index > 0 && assert.ok(one <= prices[index - 1], `${id} ${level}`));
       }
+      // As with a material, it takes a stranger as long to earn at every level.
+      const minutes = [50, 100, 200, 300].map((level) => (herbalistPrice(id, 0, level, content) / exploringHourGold(level, content)) * 60);
+      assert.ok(Math.max(...minutes) - Math.min(...minutes) < 0.5, `${id}: ${minutes.join(', ')}`);
     }
   });
 
@@ -224,7 +224,7 @@ describe('the Chata zielarki through the API', () => {
   });
 
   test('she sells herbs into the bag for gold, and the trade raises the relation as selling does', async () => {
-    await (await db()).prepare('UPDATE characters SET gold = 1000, herbs = ?').bind('{}').run();
+    await (await db()).prepare('UPDATE characters SET gold = 10000, herbs = ?').bind('{}').run();
     const { shop } = (await call('GET', '/api/settlement', { cookie })).data.settlement.herbalist;
     assert.deepEqual(
       shop.goods.map((good) => good.key),
@@ -235,7 +235,7 @@ describe('the Chata zielarki through the API', () => {
     const bought = await call('POST', '/api/settlement/herbalist/buy', { cookie, body: { id: herb.id, count: 25 } });
     assert.equal(bought.status, 200);
     assert.deepEqual(bought.data.bought, { name: herb.name, count: 25, gold: good.price * 25, points: bought.data.bought.points });
-    assert.equal(bought.data.character.gold, 1000 - good.price * 25);
+    assert.equal(bought.data.character.gold, 10000 - good.price * 25);
     const row = await (await db()).prepare('SELECT herbs, foreign_stacks, settlement FROM characters').first();
     assert.equal(JSON.parse(row.herbs)[herb.id], 25);
     // Bought, not found: the Encyklopedia leaves it out.
@@ -250,7 +250,7 @@ describe('the Chata zielarki through the API', () => {
     const { shop } = (await call('GET', '/api/settlement', { cookie })).data.settlement.herbalist;
     const good = shop.goods.find((one) => one.key === herb.id);
     assert.equal(good.price, herbalistPrice(herb.id, 0, 100, content));
-    assert.ok(good.price > herbalistPrice(herb.id, 0, tuning.sell.levelFrom, content));
+    assert.ok(good.price > herbalistPrice(herb.id, 0, 30, content));
     assert.equal(shop.slower, 0);
     const bought = await call('POST', '/api/settlement/herbalist/buy', { cookie, body: { id: herb.id, count: 3 } });
     assert.equal(bought.status, 200);
