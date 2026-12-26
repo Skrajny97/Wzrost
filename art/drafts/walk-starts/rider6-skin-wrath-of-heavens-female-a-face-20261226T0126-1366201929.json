@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-wrath-of-heavens-female-a-face",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art, only the head of a rider, seen exactly from the side in strict profile, facing right, in the same style, the same pixel size, the same colours and the same light as the body below it: a beautiful proud young queen of storms: a high clear brow, a fine straight nose, small full red lips, a soft firm chin, light natural skin, one clear open eye with a bright golden iris, a white glint and dark lashes under a fine dark brow, one thin golden vein of lightning on the cheek beside the hair, the rest of the skin clean, a long slender bare neck. On her brow a narrow golden band with five slim sharp bolts of lightning standing up from it, a white-hot core and golden edges, each tapering to a needle tip, the middle one the tallest, clear dark gaps between them. Silver-white hair combed back under the band into the streaming mass behind her, one long smooth lock falling from the temple in front of the collar. A clean clear face with few large shapes, a crisp dark outline before the face. Nothing else: no halo, no sparks, no glow, no background, no second eye",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-wf-head.png",
+  "mask": "art/inputs/riders/epic-wf-head-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.0802523503833347
+  },
+  "images": 1
+}
