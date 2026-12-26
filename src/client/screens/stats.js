@@ -176,7 +176,7 @@ function openExtra(character) {
   const agile = character.stats.find((stat) => stat.id === 'dexterity')?.countsAs?.name ?? t('Zręczność');
   // The Rdzeń's share in a number, where its Artefakty give one (preview.js).
   const fromCore = (share) => share > 0 && t('Rdzeń +{share}%', { share: formatDecimal(share * 100) });
-  const group = (title, ...rows) => [h('h3', { class: 'extra-title', text: title }), h('dl', { class: 'extra-list' }, rows)];
+  const group = (title, ...rows) => [h('h3', { class: 'extra-title', text: title }), h('dl', { class: 'extra-list' }, rows.filter(Boolean))];
   // The stats that give it, each with how much (preview.js).
   const fromStats = (parts) => (parts ?? []).filter((part) => part.value > 0).map((part) => `${state.content.stats.find((stat) => stat.id === part.id)?.name ?? part.id} ${formatNumber(part.value)}`);
   const armorFrom = [
@@ -241,6 +241,8 @@ function openExtra(character) {
             : t('o {percent} mniej obrażeń od tego żywiołu z zaklętej broni przeciwnika', { percent: percent(one.reduction) }),
         ),
       ),
+      // What the character's level takes off every blow (from the 76th on).
+      extra.hardening > 0 && row(t('Zahartowanie'), percent(extra.hardening), t('o tyle mniej zabiera Ci każdy cios, czar i trucizna, od graczy i od stworów. Rośnie z poziomem postaci')),
       row(t('Unik'), percent(dodge.chance), rating(dodge.rating, agile, dodge.cap), fromCore(dodge.core)),
       row(t('Odporność na efekty'), percent(effectResist.chance), rating(effectResist.rating, t('Wola'), effectResist.cap), fromCore(effectResist.core)),
     ),
