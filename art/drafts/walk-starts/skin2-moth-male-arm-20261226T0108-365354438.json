@@ -1,0 +1,14 @@
+{
+  "id": "skin2-moth-male-arm",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same palette and the same light as the rest of the picture, seen exactly from the side, facing right: only the near arm of the slender man, hanging relaxed at his side in close dark violet steel armour like the shell of a beetle: a smooth upper arm plate coming out from under the fur, a small pointed elbow cup with a thin golden edge, a long slender bracer with a thin golden edge at the elbow and at the wrist, a closed violet steel gauntlet with clearly drawn fingers. Along the arm one long clear light violet gleam on each plate, deep violet beside it, almost black at the edges, a crisp dark line round every plate, so that the arm stands out clearly from the trunk and the wing behind it. No bare skin, no weapon, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/walks/skin2-moth-male-arm.png",
+  "mask": "art/inputs/walks/skin2-moth-male-arm-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08054635341962178
+  },
+  "images": 1
+}
