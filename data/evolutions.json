@@ -156,7 +156,7 @@
       "hp": 1.08,
       "perClassLevel": { "hp": 5, "mana": 4 },
       "weaponDamage": 0.6,
-      "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many. Im więcej many ma postać, tym mocniej bije jej żywiołak.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "summonMana": 0.15, "mana": 0.15, "regen": 0.03 } },
+      "trait": { "name": "Arkana", "text": "Maks. mana +15%, a co ruch wraca 3% many. Im więcej many ma postać, tym mocniej bije jej żywiołak.", "brief": "Ma więcej many i co ruch trochę jej odzyskuje.", "kind": "arcana", "params": { "summonMana": 0.135, "mana": 0.15, "regen": 0.03 } },
       "skills": ["mana-mirror", "elemental-summon"]
     },
     {
@@ -471,7 +471,7 @@
       "weaponDamage": 0.48,
       "as": { "dexterity": "intellect" },
       "autoPoints": { "intellect": 4, "vitality": 4, "perception": 2 },
-      "statGives": { "perception": { "summons": 0.75 } },
+      "statGives": { "perception": { "summons": 0.7 } },
       "companionSummons": 1.29,
       "trait": { "name": "Żniwo", "text": "Zatrucie zadaje o 40% więcej i trwa 2 ruchy dłużej. Wróg zabity przez Zatrucie wstaje jako szkielet i walczy po stronie postaci do końca walki. Naraz stoi tylko jeden szkielet. Postać dostaje od trucizny o 20% mniej obrażeń. Im więcej Percepcji ma postać, tym mocniej biją jej szkielety.", "brief": "Zatrucie rani mocniej, a zabity nim wróg wstaje i walczy po Twojej stronie.", "kind": "toxins", "params": { "damage": 0.4, "ticks": 2, "raise": true, "raiseHp": 0.32, "raisePower": 0.6946, "raiseName": "Szkielet", "resist": 0.2 } },
       "skills": ["raise-dead", "curse-of-decay"]
@@ -1426,7 +1426,7 @@
       "mana": 18,
       "manaShare": 0.25,
       "cooldown": 8,
-      "params": { "hpFrom": "mana", "turns": 5, "hp": 0.8, "power": [3.122, 3.581], "summon": "elemental", "summonName": "Żywiołak" }
+      "params": { "hpFrom": "mana", "turns": 5, "hp": 0.8, "power": [3.18, 3.65], "summon": "elemental", "summonName": "Żywiołak" }
     },
     {
       "id": "renewal",
@@ -1545,7 +1545,7 @@
       "brief": "Od początku walki każdy cios może zatruć wroga i osłabić jego ciosy.",
       "kind": "coat",
       "mana": 14,
-      "params": { "dotEffect": "poisoned", "dotChance": [0.74, 0.7625], "dotPower": [1.24, 1.3], "dotTicks": 3, "weaken": [0.07, 0.1] }
+      "params": { "dotEffect": "poisoned", "dotChance": [0.74, 0.7625], "dotPower": [1.45, 1.52], "dotTicks": 3, "weaken": [0.07, 0.1] }
     },
     {
       "id": "toxic-slime",
@@ -1558,7 +1558,7 @@
       "kind": "summon",
       "mana": 18,
       "cooldown": 8,
-      "params": { "turns": 6, "hp": 0.18, "summon": "slime", "summonName": "Trujący Szlam", "dotEffect": "poisoned", "dotPower": [0.33, 0.4], "dotTicks": 3, "burst": true }
+      "params": { "turns": 6, "hp": [0.13, 0.155], "summon": "slime", "summonName": "Trujący Szlam", "dotEffect": "poisoned", "dotPower": [0.28, 0.35], "dotTicks": 3, "burst": true }
     },
     {
       "id": "blade-dance",
@@ -1947,7 +1947,7 @@
       "kind": "summon",
       "mana": 20,
       "cooldown": 8,
-      "params": { "turns": 5, "hp": [0.195, 0.24], "power": [1.26, 2.31], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.314, 0.516], "dotTicks": 3 }
+      "params": { "turns": 5, "hp": [0.17, 0.21], "power": [1.126, 2.065], "physical": true, "summon": "skeleton", "summonName": "Szkielet wojownik", "dotEffect": "poisoned", "dotPower": [0.28, 0.46], "dotTicks": 3 }
     },
     {
       "id": "curse-of-decay",
@@ -1960,7 +1960,7 @@
       "kind": "sweep",
       "mana": 16,
       "cooldown": 5,
-      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [1.73, 2.78], "dotTicks": 4, "decay": [0.03, 0.06] }
+      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [2.1, 3.4], "dotTicks": 4, "decay": [0.03, 0.06] }
     },
     {
       "id": "blade-storm",
@@ -2135,7 +2135,7 @@
       "kind": "summon",
       "mana": 20,
       "cooldown": 7,
-      "params": { "turns": 6, "hp": [0.14, 0.18], "power": [2.3, 3.7], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.1, 0.2] }
+      "params": { "turns": 6, "hp": [0.14, 0.18], "power": [2, 3.22], "physical": true, "summon": "alpha-wolf", "summonName": "Biały basior", "howl": [0.1, 0.2] }
     },
     {
       "id": "eagle-talon",
@@ -2148,7 +2148,7 @@
       "kind": "strike",
       "mana": 16,
       "cooldown": 4,
-      "params": { "power": [4.11, 5.78], "undodgeable": true, "target": "weakest", "blind": [0.25, 0.4], "blindTurns": 3 }
+      "params": { "power": [4.8, 6.75], "undodgeable": true, "target": "weakest", "blind": [0.25, 0.4], "blindTurns": 3 }
     },
     {
       "id": "cataclysm",
@@ -2353,7 +2353,7 @@
       "kind": "summon",
       "mana": 22,
       "cooldown": 10,
-      "params": { "turns": 5, "hp": [0.28, 0.31], "power": [2.33, 3.38], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.686, 0.934], "dotTicks": 3 }
+      "params": { "turns": 5, "hp": [0.25, 0.28], "power": [1.988, 2.892], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.55, 0.75], "dotTicks": 3 }
     },
     {
       "id": "death-touch",
@@ -2366,7 +2366,7 @@
       "kind": "strike",
       "mana": 16,
       "cooldown": 3,
-      "params": { "power": [2.85, 3.35], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.675, 0.788], "dotTicks": 4, "drain": [0.34, 0.36] }
+      "params": { "power": [4.4, 5.15], "category": "magical", "element": "poison", "dotEffect": "poisoned", "dotChance": 1, "dotPower": [0.66, 0.78], "dotTicks": 4, "drain": [0.34, 0.36] }
     },
     {
       "id": "shadow-storm",
