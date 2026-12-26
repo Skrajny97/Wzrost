@@ -295,7 +295,7 @@
       "weak": "Deals less damage.",
       "trait": {
         "name": "Grace",
-        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. Healing also strikes the enemy with the least HP for sacred damage equal to 75% of the HP restored.",
+        "text": "Healing removes all harmful effects. The heal removes the effects at the moment a healing skill is used. Healing also strikes the enemy with the least HP for sacred damage equal to the HP restored.",
         "brief": "Healing removes all harmful effects and smites an enemy."
       }
     },
