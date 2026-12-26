@@ -24,7 +24,11 @@ async function keepAccount(db, { account, session }, now) {
   // be. Whoever had this one's here before is gone on server 0, though this
   // server was not told then: all it had here goes first.
   const { results: before } = await db.prepare('SELECT id, login, email, created_at FROM users WHERE id = ? OR login = ?').bind(account.id, account.login).all();
-  for (const row of before) if (row.id !== account.id || row.created_at !== account.created_at) await removeAccount(db, { userId: row.id, user: row }, now);
+  for (const row of before) {
+    if (row.id === account.id && row.created_at === account.created_at) continue;
+    console.warn(`Account ${row.id} is gone from server 0: what it had here is deleted.`);
+    await removeAccount(db, { userId: row.id, user: row }, now);
+  }
 
   // Only what both sides know of: the two may be a version apart for a while.
   const kept = COPIED.filter((column) => column in account);
