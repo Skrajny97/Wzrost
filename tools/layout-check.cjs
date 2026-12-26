@@ -1097,6 +1097,20 @@ async function main() {
         FROM chat_messages m WHERE m.character_id = (SELECT id FROM characters WHERE name = '${marked}') ORDER BY m.id DESC LIMIT 1`,
     ].join('; '),
   );
+  // What the guild and that member say of themselves (26.12.2026,
+  // descriptions.js), each as long as it may be: the guild's rules as a list
+  // that ends in one long word, the member's in one paragraph.
+  const longWord = 'Konstantynopolitańczykowianeczka';
+  const guildRules = `Zasady gildii:\n\n1. ${'Codziennie choć jeden atak w Leżu Bestii. '.repeat(8)}\n2. Kto znika, pisze słówko.\n\n${longWord.repeat(30)}`.slice(0, 1000);
+  const ownWords = `W dzień kuję, w nocy poluję, a ${longWord.toLowerCase().repeat(2)} to moja sąsiadka. ${'Pisz śmiało! '.repeat(10)}`.slice(0, 200).trim();
+  sql(
+    [
+      `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at)
+        SELECT 'guild-about:' || m.guild_id, c.user_id, c.id, c.name, c.level, c.class_id, '${guildRules}', ${Date.now()} FROM characters c JOIN guild_members m ON m.character_id = c.id WHERE c.name = '${name}'`,
+      `INSERT INTO chat_messages (channel, user_id, character_id, name, level, class_id, text, created_at)
+        SELECT 'about:' || id, user_id, id, name, level, class_id, '${ownWords}', ${Date.now()} FROM characters WHERE name = '${marked}'`,
+    ].join('; '),
+  );
   // A Drużyna the character founded (screens/party.js; 25.11.2026, on the
   // report of gracz (poz. 120): what each member is doing and until when),
   // with two members of the longest names, each of an account of its own,
@@ -1426,7 +1440,14 @@ async function main() {
       { name: 'Skrzynia Sławy', tap: '.fame-strip', ready: '.fame-tiers', words: true },
       // The window of the guild's crest (crest-window.js, 3460), for its leader.
       { name: 'Herb Gildii', anew: true, tap: '.crest-change', ready: '.crest-window', words: true },
+      // Its description (descriptions.js): all of it on the page itself, and the
+      // window its leader writes it in, which only its own buttons close.
+      { name: 'cały opis', within: '.guild-description', anew: true, tap: '.guild-description .quiet-button:first-child', ready: '[aria-expanded="true"]', words: true },
+      { name: 'Opis gildii', tap: '.guild-description .quiet-button:last-child', ready: '#description', words: true },
+      { name: 'Anuluj', within: '.guild-description', tap: '#sheet .sheet-actions > button:first-child', ready: '.quiet-button' },
     ];
+    // A member's card with its description under its title, over its buttons.
+    SHEETS['#/gildia/members'].push({ name: 'karta postaci', anew: true, tap: `.friend .chat-name:text-is("${marked}")`, script: true, ready: '.profile-friend', words: true });
     sql(rivalsSql(stamp).join('; '));
     sql(siegeSql({ leader: name, members: [...Array.from({ length: 15 }, (_, index) => `Rezerwowy${stamp}${index}`), marked], stamp, now: Date.now(), defendAt: 'hall' }).join('; '));
     SHEETS['#/gildia/siege'] = [

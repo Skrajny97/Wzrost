@@ -23701,3 +23701,16 @@ Autor: „Trzeba też porobić animacje do Tablicy Zleceń i innych miejsc w Osa
 ## Dąb prowadzi do wyboru, który daje przywilej (gracz, 26.12.2026)
 
 Gracz miał „Zlecenia po Twojemu” i nie znalazł, gdzie się wybiera, co oddawać: wybór jest pod wszystkimi kartkami Tablicy. Przywileje, które zostawiają graczowi wybór (Zlecenia po Twojemu, Wybrany region, Automatyczna rozbiórka), mówią teraz w opisie, gdzie się go robi, i mają w oknie Dębu przycisk „Ustaw”, który prowadzi prosto do tego miejsca. „Do skutku” zaznacza się przy każdej ofercie, więc przycisku nie ma.
+
+## Opis gildii i opis postaci (pomysły dwóch graczy, 26.12.2026, od 0.8.90)
+
+Gracz: „żeby w głównym widoku gildii, pod herbem, można było wstawić opis gildii: chodzi głównie o wpisanie zasad, bo (…) wielu członków nie czyta czatu”. Drugi gracz: „opis postaci który moglibyśmy dodać i byłby widziany pod postacią gdy się w nią wejdziesz (pod tytułem jaki nosimy)”. Autor: „propozycje do zrealizowania”.
+
+1. **Opis to wiadomość czatu** we własnym kanale, którego nie pokazuje żadna zakładka (`guild-about:<gildia>`, `about:<postać>`, `src/server/descriptions.js`). Dlatego niedozwolone słowa, zasady do zaakceptowania, wyciszenia, ukryte osoby, zgłoszenia, lista moderatorów, tłumaczenie i usuwanie razem z postacią, kontem albo gildią są te same co na czacie. Kanał trzyma jedną, ostatnią wiadomość; poprzednia znika, a zgłoszona czeka na decyzję moderacji jako usunięta przez nadawcę, więc podmianą opisu nikt przed moderacją nic nie ukryje. Nowej tabeli nie ma.
+2. **Opis gildii**: do 1000 znaków z akapitami (`data/chat.json`, `rules.descriptions`). Pisze, zmienia i usuwa go lider albo zastępca, jak herb. Stoi pod herbem i nazwą w widoku grodu, w miejscu zdania „Gród Twojej gildii…”, które wraca, gdy opisu nie ma. Widać 6 linijek (na laptopie, gdzie obok stoi plansza, 3), bez pustych, a resztę po „Pokaż całość”. Członek gildii bez opisu nie widzi nic nowego.
+3. **Karta gildii**, którą otwierają inni, pokazuje opis nad liczbami (4 linijki i „Pokaż całość”) i tam każdy może go zgłosić. Okno pisania mówi, kto opis zobaczy.
+4. **Linki** w opisie gildii mogą dodać lider i zastępcy, jak w ogłoszeniach, ale otwierają się tylko członkom. Dla reszty graczy na karcie są zwykłym tekstem, a sam adres bez podpisu znika, bo na czacie też nikt nie wyśle linku do wszystkich. W opisie postaci linków nie ma.
+5. **Opis postaci**: do 200 znaków w jednym akapicie, na karcie postaci pod tytułem. Pisze się go na własnej karcie („Dodaj opis”, „Zmień opis”), a prowadzi do niej też przycisk „Opis postaci” w oknie Osiągnięć, przy noszonym tytule. Na telefonie portret na karcie z opisem jest mniejszy, żeby przyciski zostały na ekranie.
+6. **Zgłoszenie** opisu postaci jest wśród przycisków karty („Zgłoś opis”), razem z ukryciem gracza. Moderator widzi na liście „opis gildii …” albo „opis postaci”.
+7. **Lider i zastępcy** widzą opis swojej gildii także wtedy, gdy ukryli gracza, który go napisał, żeby nie zastąpili słów, których nie widzą.
+8. **Bez nowych powiadomień, kropek i linijek w Kronice**: zmiana herbu też o sobie nie mówi, a opis i tak widać przy każdym wejściu do gildii.

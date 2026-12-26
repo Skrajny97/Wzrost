@@ -77,10 +77,10 @@ export const endWait = (db, kind, id, outcome, now) => db.prepare('UPDATE refuse
 
 // The line a guild's members see while its leader has its name or its tag to
 // change, or null.
-export async function guildRenaming(db, guildId) {
-  const waiting = await db.prepare("SELECT MIN(kind) AS kind FROM refused_names WHERE kind IN ('guild', 'tag') AND subject_id = ? AND ended_at IS NULL").bind(guildId).first('kind');
-  return { guild: rules().texts.members, tag: rules().texts.membersTag }[waiting] ?? null;
-}
+export const guildRenaming = async (db, guildId) => guildRenamingLine(await guildRenamingAsked(db, guildId).first());
+// The question of it, to ask with others at once, and what its row says.
+export const guildRenamingAsked = (db, guildId) => db.prepare("SELECT MIN(kind) AS kind FROM refused_names WHERE kind IN ('guild', 'tag') AND subject_id = ? AND ended_at IS NULL").bind(guildId);
+export const guildRenamingLine = (row) => ({ guild: rules().texts.members, tag: rules().texts.membersTag })[row?.kind] ?? null;
 
 // --- The copies of a name ------------------------------------------------
 

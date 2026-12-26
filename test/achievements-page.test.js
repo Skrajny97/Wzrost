@@ -128,12 +128,14 @@ describe('the Osiągnięcia claimed by hand', () => {
     // to its card (the author, 3.12.2026).
     answers['/api/achievements'] = { achievements: windowOf([reached(FIRST), THIRD]), achievementsWaiting: 1 };
     await achievements.showAchievements();
-    assert.deepEqual(buttonsIn(dialog), ['Odbierz wszystkie (1)', 'Odbierz']);
+    // Beside the title worn, the way to the character's description
+    // (descriptions.js), which stands under the title on its card.
+    assert.deepEqual(buttonsIn(dialog), ['Odbierz wszystkie (1)', 'Opis postaci', 'Odbierz']);
     // None waiting: no "Odbierz wszystkie".
     answers['/api/achievements'] = { achievements: windowOf([claimed(FIRST), THIRD]), achievementsWaiting: 0 };
     await achievements.showAchievements();
     assert.deepEqual(withClass(dialog, 'achievements-claim-all'), []);
-    assert.deepEqual(buttonsIn(dialog), ['Noś ten tytuł']);
+    assert.deepEqual(buttonsIn(dialog), ['Opis postaci', 'Noś ten tytuł']);
   });
 
   test('„Odbierz” sends the achievement, says what came with its title, and draws the window anew where it was', async () => {
