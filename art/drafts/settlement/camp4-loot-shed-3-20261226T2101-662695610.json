@@ -1,0 +1,19 @@
+{
+  "id": "camp4-loot-shed-3",
+  "tool": "pixellab generate-with-style-v2",
+  "description": "isometric pixel art building for a fantasy village builder game, natural muted warm colours, crisp dark outlines, fine detail, soft light, a single isolated object on a plain background, part of an old slavic hunters' camp at the edge of a dark forest, of exactly the same make as the reference pictures: dark warm brown round logs and heavy timber, grey field stone, grey-brown wooden shingles with a little moss, small warm lantern light, all worn and weathered; standing directly on bare ground with no ground tile, base or platform under it, a small empty margin around it and nothing cut off, no people, no animals, no birds, no text, no bright colours, no straw, no white walls, no coloured cloth: the great storehouse of the camp, its outline a tall box on long legs: a narrow log granary standing high above the ground on six thick dark wooden stilts, taller than a man, so that the space under it is open and barrels, wooden crates and tied brown sacks stand there, a steep roof of grey-brown mossy wooden shingles, a small plank door high up in the wall with a long wooden ladder leading up to it, over the door a wooden hoist beam with a rope and an iron hook lifting a brown sack, a small warm lantern by the door; much taller than wide, nothing but the stilts, the ladder and the stores touches the ground",
+  "style": "src/client/art/settlement/tavern.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    "art/references/camp4/style/loot-shed-120.png",
+    "art/references/camp4/style/house-120.png",
+    "art/references/camp4/style/sawmill-120.png",
+    "art/references/camp4/style/anvil-120.png"
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.080262239880032
+  },
+  "images": 4
+}
