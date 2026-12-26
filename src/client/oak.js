@@ -29,7 +29,7 @@ import { motionOn } from './motion.js';
 import { sharp } from './sharp.js';
 import { playSound } from './sound.js';
 import { call, state } from './state.js';
-import { openSheet, withButton } from './ui.js';
+import { closeSheet, openSheet, withButton } from './ui.js';
 import { fxLeafTaken } from './board-fx.js';
 import { flyInto, slide, slideFill, swell, uiMoving } from './ui-fx.js';
 
@@ -121,6 +121,18 @@ const flies = (count) =>
     Array.from({ length: count }, (_, n) => h('i', { style: { left: `${(n * 47 + 9) % 97}%`, top: `${8 + ((n * 31) % 80)}%`, animationDelay: `${-n * 1.7}s`, animationDuration: `${7 + (n % 5)}s` } })),
   );
 
+// The privileges that leave the player something to choose, by the page it is
+// chosen on: of the Osada (`go`), or a whole address. A player, 26.12.2026, had
+// taken Zlecenia po Twojemu and did not find it under the Tablica's notes.
+const SET_AT = { 'chosen-order': 'board', 'own-posters': 'board/wanted', 'quick-scrap': '#/oboz/craft-table' };
+
+// The choice (`data-choice`) brought into view once its page stands.
+function showChoice(id, tries = 40) {
+  const choice = document.querySelector(`[data-choice="${id}"]`);
+  if (choice) choice.scrollIntoView({ block: 'center' });
+  else if (tries > 0) setTimeout(showChoice, 50, id, tries - 1);
+}
+
 /**
  * Opens the oak's window. `data()` is the Osada as it is, `apply` takes the
  * server's answer and `reload` asks for the Osada anew (screens/settlement.js),
@@ -202,13 +214,26 @@ export function openOak({ data, apply, reload, orderArt, go }) {
     );
   }
 
+  // Leads from the window to where the privilege taken is set.
+  const set = (id) => () => {
+    const at = SET_AT[id];
+    if (at.startsWith('#')) {
+      closeSheet();
+      location.hash = at;
+    } else go(at);
+    showChoice(id);
+  };
+
   // The privilege tapped: what it does, and the one thing to do about it.
   function drawCard() {
     const { bough, leaf } = shown;
     const status = statusOf(shown);
     const lacks = data().oak.lacks[leaf.id];
     const does = {
-      taken: () => h('p', { class: 'oak-note oak-note--has' }, icon('check', { size: 20 }), h('span', { text: t('Masz go') })),
+      taken: () => [
+        h('p', { class: 'oak-note oak-note--has' }, icon('check', { size: 20 }), h('span', { text: t('Masz go') })),
+        SET_AT[leaf.id] && !lacks && h('button', { type: 'button', class: 'button button--world oak-set', text: t('Ustaw'), onClick: set(leaf.id) }),
+      ],
       ready: () => h('button', { type: 'button', class: 'oak-golden', onClick: (event) => act(event.currentTarget, take(shown)) }, acornArt(28), h('span', { text: t('Wybierz') })),
       far: () => h('p', { class: 'oak-note' }, ripening(data().oak.share), h('span', { text: t('Potrzebny żołądź') })),
     }[status];

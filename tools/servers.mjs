@@ -33,6 +33,14 @@ export const OWN_VARS = {
   REGISTRATION: 'closed',
   // The draws on Discord are server 0's, or the channel would have two.
   DISCORD_PUBLIC_KEY: '',
+  // Nothing is sold here until the money of both servers is counted together
+  // (step 4 of the plan): the quarter's limit and the 400 zł are one for the
+  // game and for a player. „Autorski Wgląd” is sold too, and its days stay on
+  // the server where they were bought.
+  PAYMENTS: '',
+  PAYMENTS_WEB: '',
+  PAYMENTS_APP: '',
+  INSIGHT: '',
 };
 
 // Every part of wrangler.jsonc is on one of these two lists, so that a new

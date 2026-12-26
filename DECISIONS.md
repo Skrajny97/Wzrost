@@ -23760,12 +23760,12 @@ Autor: „musimy powoli szykować podział na serwery”. Plan: jeden adres gry,
 
 ## Serwer 1: własna baza i własny Worker za drzwiami (26.12.2026)
 
-Dwa pierwsze kroki podziału gry na serwery: serwer 1, który na razie śpi, i drzwi do niego. W grze nic się od nich nie zmienia, a na wersji testowej strona też wygląda jak dotąd. Konta, pieniądze i wybór serwera przyjdą w następnych krokach.
+Dwa pierwsze kroki podziału gry na serwery: serwer 1, który na razie śpi, i drzwi do niego. W grze nic się od nich nie zmienia, a na wersji testowej strona też wygląda jak dotąd. Trzeci krok, jedno konto, jest w następnym rozdziale. Pieniądze, powiadomienia i wybór serwera przyjdą później.
 
 1. **Serwer 1 to ten sam kod wdrożony drugi raz**, z własną bazą, własnym cronem i tempem „1” (`PACE`, poprzedni rozdział). Nie ma własnego adresu. Prowadzi do niego Worker gry: żądanie `/api/s1/…` idzie dalej przez powiązanie `S1`, w całości, razem z tym, co Cloudflare wie o pytającym (`src/server/door.js`). Jeden adres oznacza jedno logowanie i jedną aplikację dla obu serwerów.
 2. **Jeden przełącznik, `SERVERS` w `wrangler.jsonc`.** Pusty: serwera 1 nie ma, wdrożenie niczego nie zakłada i nie podpina, a gra odpowiada co do bajtu tak jak przedtem. „authors”: wpuszcza tylko zalogowane konto autora. „on”: wpuszcza każdego. W grze jest pusty, na wersji testowej „on”, bo nikt nie jest tam autorem. W grze włącza się go tylko na wyraźne słowo autora.
-3. **Przez drzwi przechodzi na razie jedno pytanie:** `/api/s1/health`, czyli czy serwer 1 działa. Każdy inny adres `/api/s1/…` dostaje zwykłe „Nie znaleziono”.
-4. **Ustawienia serwera 1 nie mają własnej kopii w repozytorium.** Każde wdrożenie pisze je z ustawień gry, więc przełącznik włączony w grze działa też tam. Lista różnic jest w jednym miejscu (`tools/servers.mjs`): nazwa, baza, tempo, brak adresu, plików strony i poczty, zamknięta rejestracja (konta są na serwerze 0) i brak klucza Discorda, bo losowania prowadzi serwer 0. Nowa część `wrangler.jsonc` zatrzymuje testy, dopóki ktoś nie zdecyduje, czy serwer 1 też ją ma.
+3. **Zamknięte drzwi nie mówią, że są zamknięte:** każdy adres `/api/s1/…` dostaje wtedy zwykłe „Nie znaleziono”. Najpierw przechodziło przez nie jedno pytanie, `/api/s1/health` (czy serwer 1 działa), a razem z jednym kontem przechodzi cała gra.
+4. **Ustawienia serwera 1 nie mają własnej kopii w repozytorium.** Każde wdrożenie pisze je z ustawień gry, więc przełącznik włączony w grze działa też tam. Lista różnic jest w jednym miejscu (`tools/servers.mjs`): nazwa, baza, tempo, brak adresu, plików strony i poczty, zamknięta rejestracja (konta są na serwerze 0), brak klucza Discorda, bo losowania prowadzi serwer 0, i wyłączona sprzedaż. Nowa część `wrangler.jsonc` zatrzymuje testy, dopóki ktoś nie zdecyduje, czy serwer 1 też ją ma.
 5. **Kolejność wdrożenia:** baza serwera 1 (zakładana, gdy jej nie ma), jej migracje, jego Worker, a dopiero potem gra, bo powiązanie z Workerem, którego nie ma, zatrzymałoby jej wdrożenie. Błąd serwera 1 albo pięć minut czekania kończy się ostrzeżeniem, a gra wychodzi. Gdy Worker serwera 1 już jest, gra zostaje z nim połączona, tylko w starszej wersji.
 6. **Pilne wdrożenie bez serwera 1:** zmienna repozytorium `SERVER_1` = `off` (GitHub: Settings, Secrets and variables, Actions, Variables). Drzwi do działającego serwera 1 zostają.
 7. **Logi są publiczne**, więc identyfikator bazy zakładanej albo odczytanej przy wdrożeniu GitHub zasłania gwiazdkami, także bazy gry.
@@ -23773,6 +23773,21 @@ Dwa pierwsze kroki podziału gry na serwery: serwer 1, który na razie śpi, i d
 9. **Postacie serwera 1 mają numery od miliona**, bo telefon zapamiętuje niektóre rzeczy pod numerem postaci i dwie takie same liczby by mu się pomieszały.
 10. **Śpiący serwer 1 też ma swój cron**, co minutę. Na pustej bazie przechodzi bez błędu i przez dwa tygodnie zapisuje kilkanaście wierszy (piątkowe towary, tygodnie oblężeń, ziemie Podboju), więc przed otwarciem nie trzeba po nim sprzątać.
 11. **Wycofanie:** `SERVERS` puste i wdrożenie, a potem w panelu Cloudflare usunąć Workera `wzrost-s1` (na wersji testowej `wzrost-test-s1`) i bazę o tej samej nazwie. W tej kolejności, żeby gra nie została podpięta do Workera, którego nie ma.
+
+## Jedno konto na wszystkich serwerach (3612-A, 26.12.2026)
+
+Trzeci krok podziału. Działa za tym samym przełącznikiem `SERVERS`, więc w grze nic się nie zmienia, a na stronie nie ma jeszcze niczego do wyboru. Kod: `src/server/door.js` (strona gry) i `src/server/behind-door.js` (strona serwera 1).
+
+1. **Konto należy do serwera 0.** Tylko tam ktoś się rejestruje, loguje (także przez Google i Apple), zmienia hasło, e-mail i język. Strona może pytać o to pod adresem `/api/s1/…`, a drzwi i tak oddają takie pytanie serwerowi 0, więc nie musi pamiętać, które czyje. Tak samo jest na razie z powiadomieniami na telefon i Discordem.
+2. **Serwer 1 trzyma kopię konta pod tym samym numerem.** Dostaje ją przy każdym starcie gry na nim (`GET /api/s1/me`) i po każdej zmianie konta. Kopiują się: login, e-mail, Google i Apple, język, odpowiedzi o wieku, blokada zakupów, kod zaproszenia i kto zaprosił, pytanie o ocenę w sklepie. Hasła nie ma tam nigdy, nawet zaszyfrowanego.
+3. **Osobne na każdym serwerze** zostają: nazwa konta na czacie, regulamin czatu, wyciszenie, moderator, dni z rzędu, Skrzynia Konta, przeczytane nowości. „Pomijaj objaśnienia narratora” przechodzi na serwer 1 raz, przy pierwszym wejściu, a potem każdy serwer ma swoje.
+4. **Sesję sprawdza serwer 0 przy każdym żądaniu do serwera 1.** Wylogowanie, nowe hasło i każdy inny koniec sesji działają więc od razu na obu, także wtedy, gdy serwer 1 akurat nie odpowiada. Kosztuje to jedno pytanie do bazy więcej, około 10 ms. Skutek uboczny: gdy nie odpowiada baza serwera 0, stoi też serwer 1.
+5. **„Usuń konto” usuwa je wszędzie, najpierw na serwerze 1.** Gdy ten nie odpowie, nic nie znika, a gracz czyta „Nie udało się teraz usunąć konta. Spróbuj ponownie za chwilę.” Gdzie konto było, pamięta kolumna `users.servers` na serwerze 0 (migracja 0340), więc usunięcie konta, które nigdy nie było na serwerze 1, wcale o niego nie pyta.
+6. **Numery usuniętych kont dostają nowe osoby.** Dlatego kopia pamięta, kiedy konto powstało. Inna data pod tym samym numerem albo ten sam login pod innym oznacza poprzedniego właściciela, którego serwer 0 już usunął, i wtedy wszystko, co miał na serwerze 1, znika przed wejściem nowego.
+7. **Konto, które jeszcze nie może grać** (niepotwierdzony e-mail, pytanie o wiek), nie wchodzi na serwer 1. O tym, na co czeka, mówi serwer 0.
+8. **Na serwerze 1 niczego się nie sprzedaje**, dopóki limity obu serwerów nie liczą się razem (3613-A): `PAYMENTS`, `PAYMENTS_WEB`, `PAYMENTS_APP` i `INSIGHT` są tam puste. Dni Autorskiego Wglądu zostają na serwerze, na którym je kupiono.
+9. **Nowa kolumna w `users`** zatrzymuje testy, dopóki ktoś nie zdecyduje, czy serwer 1 ją kopiuje (`COPIED` w `door.js`), czy ma własną.
+10. **Po przywróceniu bazy serwera 0 z kopii zapasowej** trzeba od razu zamknąć drzwi (`SERVERS` puste). Konta młodsze od tej kopii znikają z serwera 0, a ich numery dostają nowi gracze, więc serwer 1 usunąłby postacie poprzednich. Te konta da się najpierw odtworzyć z ich kopii na serwerze 1.
 
 ## Karczma: Zbylut kupuje jedzenie (26.12.2026)
 
@@ -23782,6 +23797,7 @@ Gracz zapytał, czy zbędne jedzenie da się sprzedać w Karczmie, tak jak mikst
 2. **Cena.** Ryby, plony i potrawy da się dalej sprzedać Zbylutowi z plecaka po dawnej cenie. W Karczmie płaci więcej: o 10, 15, 20, 25 i 30% według stopnia relacji, tyle samo co Jagna ponad złomiarza. Skup złomu z Obozu tego nie podnosi, bo dotyczy złomiarza.
 3. **Relacja.** Handel jedzeniem poprawia relację ze Zbylutem jak handel u Jagny (do 10 punktów dziennie, osobno od kufla), a z Dębem dokłada też kropli. Zbylut nie mówi za żadne Bractwo, więc na Terenie Bractw nie ma z tego reputacji.
 4. Karta potrawy w plecaku mówi, że w Karczmie Zbylut zapłaci więcej, a opis Gotowania, że zbędne potrawy kupi.
+5. **Przyjęte 26.12.2026.** Autor: „No chodziło właśnie o zakładkę w Karczmie”. Wchodzi z następną wersją.
 
 ## Ceny ziół rosną z poziomem jak materiały u Wszebora (26.12.2026)
 
@@ -23791,6 +23807,7 @@ Autor: „A zioła Jagny widzę nie skalują się jeśli chodzi o zakup wraz z p
 2. **Teraz** zioło jest warte tyle złota, ile postać na swoim poziomie zarobi na wyprawach w czasie, w którym sama by je zebrała: Żywokost 10 minut, Arnika 20, Żurawina 30, Kwiat paproci półtorej godziny. Obcy płaci całość, a im lepsza relacja, tym mniejszą część (u Przyjaciela około połowy), tak samo jak u Wszebora. Cena nigdy nie spada poniżej dawnej ceny podstawowej.
 3. To samo dotyczy ziół u Gościwita na Targowisku, żeby nie dało się tego obejść.
 4. Jedna liczba do zmiany: `herbalist.sell.gatherShare` w `data/settlement.json` (jaką część czasu zbierania kosztuje zioło).
+5. **Przyjęte 26.12.2026.** Autor po obejrzeniu cen dla 100. i 200. poziomu: „nowe ceny ziół u Jagny są okey”. Wchodzi z następną wersją.
 
 ## Animacje interfejsu i Osady (26.12.2026)
 
@@ -23807,6 +23824,10 @@ Autor: „Trzeba też porobić animacje do Tablicy Zleceń i innych miejsc w Osa
 6. **Podstawowy interfejs:** wybrana zakładka podskakuje, ekran rozjaśnia się bez mrugnięcia (nigdy od zera), okna wysuwają się z dołu, komunikat zjeżdża spod górnego paska, a przyciski uginają się pod palcem.
 7. **Nic nie czeka na animację:** strona jest narysowana, zanim cokolwiek się poruszy, i niczego nie blokuje. Okna i ekrany potrzebują do 0,2 s, efekty do 1,5 s. Przy „Animacje: wyłączone” nic się nie rusza.
 8. Włącznik `UI_FX`: na wersji testowej włączony, w grze wyłączony, dopóki autor nie przyjmie nagrań.
+
+## Dąb prowadzi do wyboru, który daje przywilej (gracz, 26.12.2026)
+
+Gracz miał „Zlecenia po Twojemu” i nie znalazł, gdzie się wybiera, co oddawać: wybór jest pod wszystkimi kartkami Tablicy. Przywileje, które zostawiają graczowi wybór (Zlecenia po Twojemu, Wybrany region, Automatyczna rozbiórka), mówią teraz w opisie, gdzie się go robi, i mają w oknie Dębu przycisk „Ustaw”, który prowadzi prosto do tego miejsca. „Do skutku” zaznacza się przy każdej ofercie, więc przycisku nie ma.
 
 ## Obóz i skórki „Autorskiego Wglądu”: druga ocena (3617–3634, 26.12.2026)
 

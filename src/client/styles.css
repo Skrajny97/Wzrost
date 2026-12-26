@@ -22832,6 +22832,11 @@ button.tale-seal-face {
   color: var(--bough);
 }
 
+/* The way to where a privilege taken is set. */
+.oak-set {
+  grid-column: 1 / -1;
+}
+
 /* The one gold button of this window. */
 .oak-golden {
   display: flex;

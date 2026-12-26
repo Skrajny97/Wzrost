@@ -160,6 +160,10 @@ export async function requirePlayableWith(context, beside) {
   return { session: playable(context, signedIn(await sessionOf(env.DB, named, found.results[0], now))), read };
 }
 
+// Whether the account itself still waits for something before it plays
+// anywhere: its e-mail, or its player's age (playable; door.js).
+export const accountWaits = (user) => (user.emailRequired && !user.emailConfirmed) || user.ageRequired;
+
 function playable(context, session) {
   if (session.user.emailRequired && !session.user.emailConfirmed) {
     throw new ApiError(403, 'email_unconfirmed', 'Najpierw potwierdź adres e-mail: link czeka w skrzynce.');
