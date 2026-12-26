@@ -1,0 +1,14 @@
+{
+  "id": "rider6-skin-wrath-of-heavens-male-a-bolt",
+  "tool": "pixellab inpaint-v3",
+  "description": "pixel art in the same style, the same pixel size, the same colours and the same light as the rest of the picture: only a part of a heavy violet cloak hanging in long straight folds, light violet on the ridges, almost black in the depths; along one fold runs one thin crisp bolt of golden lightning with a white core, broken in sharp small angles, with two short side branches, all of one piece, thinning out at its lower end. No second bolt, no loose dots, no glow, no sparks, no background",
+  "style": "art/references/walks/start/hunter-female.png",
+  "input": "art/inputs/riders/epic-wm-bolt.png",
+  "mask": "art/inputs/riders/epic-wm-bolt-mask.png",
+  "references": [],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08028637931081983
+  },
+  "images": 1
+}
