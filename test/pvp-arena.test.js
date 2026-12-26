@@ -388,7 +388,8 @@ describe("the Arena's rules", () => {
     // stage; these players, with less HP to their blows, took 21 to 34.
     // Since 26.12.2026 the same numbers are every character's Zahartowanie
     // and a duel may take 300 moves, as any fight: the middle one takes 20 to
-    // 40, and the judge ends 0 to 1.6 of 100 (up to 11.9 after 100 moves).
+    // 36, and the judge ends at most one of 200 (up to 12 of 100 while he
+    // came after 100 moves).
     for (const level of [25, 100, 200, 300, 500]) {
       const result = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
       assert.ok(result.median >= 20 && result.median <= 40, `level ${level}: median ${result.median} moves`);
@@ -446,8 +447,8 @@ describe("the Arena's rules", () => {
     // and the Prorok at 200 one of 2.5% (2.7% on 22.12.2026). With one set of
     // rules everywhere the forms are evened out by their numbers instead, and
     // the floor is 5% for all of them: the least here are the Arcykapłan at
-    // 100 (16.7%), the Pogromca Demonów at 200 (17.7%) and the Arkanista at
-    // 50 (22.9%), the most the Skrytobójca at 50 (78.6%).
+    // 100 (17%), the Arkanista at 50 and the Prorok at 200 (23% each), the
+    // most the Skrytobójca at 50 (79%).
     for (const level of [50, 100, 200, 300, 400, 500]) {
       const { paths } = measure({ level, seeds: 1, model: 'realistic', paths: true }, content);
       for (const [form, share] of Object.entries(paths)) assert.ok(share >= 0.05 && share <= 0.95, `level ${level}: ${form} wins ${share}`);
@@ -470,7 +471,7 @@ describe("the Arena's rules", () => {
     // level itself, so a rarity of the whole gear tells less at 50 and 100
     // (82% and 84% since 24.12.2026; 90% and 85% before) and more from 300
     // (76–80%). Since 26.12.2026, with one set of rules everywhere, 82.5% at
-    // 50, 81.75% at 100 and 73.75–79% from 300.
+    // 50, 81.5% at 100 and 76–77% from 300.
     for (const [level, least] of [
       [50, 0.8],
       [100, 0.8],
