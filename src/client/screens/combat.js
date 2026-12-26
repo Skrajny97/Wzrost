@@ -7,7 +7,6 @@
 // hunts and inner regions areas. Its texts are written in Polish and shown
 // in the page's language (t(), i18n.js).
 
-import { oakLeaf } from '../oak-mark.js';
 import { areaArt } from '../area-art.js';
 import { landArt, materialSprite, monsterSprite, oakArt } from '../art.js';
 // [Bractwa]
@@ -2265,7 +2264,7 @@ export function mountCombat(container, { params, navigate }) {
       const moment = end.toDateString() === new Date(now).toDateString() ? t('o {time}', { time }) : t('jutro o {time}', { time });
       const ride = stableNote(minutes, character);
       const text = ride ? t('{ride} · koniec {moment}', { ride, moment }) : t('Koniec wyprawy {moment}', { moment });
-      if (riding.textContent !== text) riding.replaceChildren(text, ...(localStorage.getItem('mock.marks') && ride ? [oakLeaf()] : []));
+      if (riding.textContent !== text) riding.textContent = text;
     };
     // Gone with the place's screen: tick lets it go.
     endClock = (now) => (riding.isConnected ? showRide(now) : (endClock = null));

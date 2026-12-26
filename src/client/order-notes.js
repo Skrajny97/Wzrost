@@ -15,8 +15,7 @@
 // (`acorn`); `chest` has the pieces of each of those goods in the Skrzynia
 // Konta, by the order's id.
 
-import { oakLeaf } from './oak-mark.js';
-import { cropSprite, dishSprite, fishSprite, goldArt, herbSprite, itemSprite, materialSprite, mineralSprite, orderSprite, potionSprite, resourceArt, oakSprite } from './art.js';
+import { cropSprite, dishSprite, fishSprite, goldArt, herbSprite, itemSprite, materialSprite, mineralSprite, orderSprite, potionSprite, resourceArt } from './art.js';
 import { fxOrderDelivered, noteHanging, noteTurning, pinNotes } from './board-fx.js';
 import { h, icon, setTimer } from './dom.js';
 import { countOf, formatCountdown, formatDecimal, formatHours, formatNumber, plural } from './format.js';
@@ -223,7 +222,6 @@ export function ordersBoard({ board, brotherhoods, chest, apply, clocks, oakFrom
           'div',
           { class: 'order-line' },
           h('b', { class: 'order-name', text: askOf(one.good) }),
-          localStorage.getItem('mock.marks') && h('span', { class: 'order-half' }, 'O połowę mniej niż zwykle', oakLeaf()),
           fillBar(one),
           h('span', { class: `order-count${whole(one) ? ' is-whole' : ''}`, text: whole(one) ? t('Masz {count}', { count: formatNumber(have) }) : t('Masz {have} z {count}', { have: formatNumber(have), count: formatNumber(count) }) }),
           one.inChest > 0 && h('span', { class: 'order-count order-count--inside' }, icon('coffer', { size: 16 }), t('W Skrzyni Konta: {count}', { count: formatNumber(one.inChest) })),
@@ -231,7 +229,7 @@ export function ordersBoard({ board, brotherhoods, chest, apply, clocks, oakFrom
         ),
       );
     };
-    const gives = (art, text) => h('li', {}, h('span', { class: 'order-gives-art' }, art), h('span', {}, text));
+    const gives = (art, text) => h('li', {}, h('span', { class: 'order-gives-art' }, art), h('span', { text }));
     const fact = (text) => h('p', { class: 'order-fact', text });
     const end = endOf(order, look);
     openSheet(
@@ -251,7 +249,6 @@ export function ordersBoard({ board, brotherhoods, chest, apply, clocks, oakFrom
           'ul',
           { class: 'order-gives' },
           gives(sharp(goldArt(32)), t('{gold} złota', { gold: formatNumber(order.gold) })),
-          localStorage.getItem('mock.marks') && [gives(oakSprite('perk-generous-client'), ['Szansa 1 na 5 na dwa razy więcej złota', oakLeaf()]), gives(oakSprite('perk-order-parts'), ['3 losowe części do Rzemiosła', oakLeaf()])],
           order.acorn > 0 && gives(orderSprite('acorn'), t('{percent}% żołędzia na Dębie Bractw', { percent: formatDecimal(order.acorn) })),
           // [Bractwa]
           // Only with the Bractwa module has a Bractwo a reputation of its own.
@@ -275,8 +272,8 @@ export function ordersBoard({ board, brotherhoods, chest, apply, clocks, oakFrom
 
   // Zlecenia po Twojemu, the oak's privilege (a player's idea, 26.12.2026:
   // „opcja kliknięcia w materiał do oddania i wyboru innego, np z 2 czy 3
-  // propozycji”): what else this order may ask for, one of which takes its
-  // place, once.
+  // propozycji”, accepted as 3644): what else this order may ask for (`swaps`),
+  // one of which takes its place, once.
   function openSwap(order) {
     const goodsRow = (one, does) => {
       const stock = stockOf(one, chest);
@@ -288,8 +285,8 @@ export function ordersBoard({ board, brotherhoods, chest, apply, clocks, oakFrom
         h('div', { class: 'order-offer-foot' }, h('div', { class: 'order-pay' }, goldPay(one), acornPay(one)), does && h('button', { type: 'button', class: 'order-button', text: t('Wybierz'), onClick: (event) => withButton(event.currentTarget, does) })),
       );
     };
-    const choose = (choice) => async () => {
-      const answer = await call('POST', '/api/settlement/swap', { orderId: order.id, choice });
+    const choose = (one) => async () => {
+      const answer = await call('POST', '/api/settlement/swap', { orderId: order.id, choice: one.id });
       playSound('system');
       noteTurning(order.id);
       closeSheet();
@@ -300,11 +297,13 @@ export function ordersBoard({ board, brotherhoods, chest, apply, clocks, oakFrom
         'div',
         { class: 'order-window order-window--slot order-swaps' },
         h('div', { class: 'order-window-head' }, h('h2', { class: 'sheet-title order-title', text: t('Co chcesz oddać?') }), h('p', { class: 'order-story', text: t('W każdym zleceniu zmienisz towar raz.') })),
-        h('ul', { class: 'order-offers' }, goodsRow(order, null), order.swaps.map((one, index) => goodsRow(one, choose(index)))),
+        h('ul', { class: 'order-offers' }, goodsRow(order, null), order.swaps.map((one) => goodsRow(one, choose(one)))),
       ),
     );
   }
-  const swapButton = (order) => order.swaps?.length > 0 && h('button', { type: 'button', class: 'order-swap', 'aria-haspopup': 'dialog', onClick: () => openSwap(order) }, icon('swap', { size: 18 }), t('Zmień towar'));
+  // `data-choice`: where the oak's window leads to (oak.js).
+  const swapButton = (order) =>
+    order.swaps?.length > 0 && h('button', { type: 'button', class: 'order-swap', 'data-choice': 'chosen-order', 'aria-haspopup': 'dialog', onClick: () => openSwap(order) }, icon('swap', { size: 18 }), t('Zmień towar'));
 
   // A note's own button, over all of it but „Oddaj” and the die, which opens
   // its window. It says the whole note to a screen reader, so the note's own

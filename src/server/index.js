@@ -178,7 +178,7 @@ import { claimTeamArenaReward, getTeamArena, getTeamArenaDefence, rerollTeamAren
 import { ascendAtEnchantress } from './ascension.js';
 import { aimPlace, answerAsk, arriveAtPlace, brewAtPlace, buildPlace, careAtPlace, chooseAtPlace, chooseHutWay, cureAtPlace, feedPlace, gatherPlace, getOak, getPlace, giveAtPlace, hearAtPlace, keepAtOak, loadWagon, sendOnRoad, sendPerson, settleTrouble, skipAtPlace, supperAtPlace, takeAtOak, takeStart, talkAtPlace, teachAtPlace, tryAtPlace, welcomeAtPlace } from './brotherhood-place.js';
 import { getHuntingGround, huntOnHuntingGround } from './brotherhoods.js';
-import { buyFromHerbalist, buyMug, chooseReforged, claimStandingGifts, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, chooseOrderKinds, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, recallCompanion, unequipCompanion, upgradeCompanionItem } from './settlement.js';
+import { buyFromHerbalist, buyMug, chooseReforged, claimStandingGifts, claimStandingReward, talkWithAll, talkWithCompanion, companionBestPlan, deliverSettlementOrder, dismissCompanion, equipCompanion, equipCompanionBest, getSettlement, hermitService, hireCompanion, imbueAtEnchantress, redrawCandidates, reforgeAtEnchantress, rejectSettlementOrder, swapSettlementOrder, rerollSettlementOrder, sellToHerbalist, setCompanionStay, settlementTests, takeCompanionGift, testSettlement, previewCompanionItem, recallCompanion, unequipCompanion, upgradeCompanionItem } from './settlement.js';
 import { claimWanted, dropWanted, chooseWantedPlace, rerollWanted, takeWanted } from './wanted.js';
 import { buyFromTanner, sellToTanner, stitchAtTanner } from './tannery.js';
 import { sellFood } from './tavern-food.js';
@@ -517,7 +517,7 @@ const routes = [
   ['POST', '/api/brotherhoods/hunting-ground', huntOnHuntingGround],
   ['POST', '/api/settlement/reject', rejectSettlementOrder],
   ['POST', '/api/settlement/reroll', rerollSettlementOrder],
-  ['POST', '/api/settlement/wishes', chooseOrderKinds],
+  ['POST', '/api/settlement/swap', swapSettlementOrder],
   ['POST', '/api/settlement/reforge', reforgeAtEnchantress],
   ['POST', '/api/settlement/reforge/choose', chooseReforged],
   ['POST', '/api/settlement/hermit', hermitService],

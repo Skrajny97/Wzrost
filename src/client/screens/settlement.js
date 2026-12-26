@@ -9,7 +9,7 @@
 // Where the deployment has no Osada yet, or the character is below its
 // level, the tab says so as the other locked modules do.
 
-import { oakSprite, placeArt, residentBust, resourceArt, scrollArt, settlementGround, settlementPlaceArt, settlementTorchArt } from '../art.js';
+import { placeArt, resourceArt, residentBust, scrollArt, settlementGround, settlementPlaceArt, settlementTorchArt } from '../art.js';
 import { boardFireworks } from '../board-fireworks.js';
 import { oakLine, oakWaits, openOak, tradeAcorn } from '../oak.js';
 import { andrzejkiCard, fortuneWaits } from '../andrzejki.js';
@@ -83,8 +83,6 @@ const ARENA_TABS = ['fights', 'teams', 'cards', 'table'];
 // The Tablica zleceń's tabs (boardTabs), the first without a name in the
 // address.
 const BOARD_TABS = ['orders', 'wanted'];
-// What the orders may ask for (Zlecenia po Twojemu), by the kind of goods.
-const ORDER_KINDS = { herb: 'zioła', potion: 'mikstury', fish: 'ryby', crop: 'plony', dish: 'potrawy', mineral: 'minerały', material: 'materiały', resource: 'surowce', part: 'części', craft: 'przedmioty', jewel: 'biżuteria' };
 // A resident's card table (904 B, cards.js) the address may name
 // (#/osada/herbalist/cards): it opens with the place.
 const RESIDENT_CARDS = 'cards';
@@ -295,48 +293,11 @@ export function mountSettlement(container, { params = {} } = {}) {
     fill(container, pageHeading(t('Osada')), systemPanel(message));
   }
 
-  // Zlecenia po Twojemu, a privilege of the brotherhoods' oak: the kinds of
-  // goods the next orders ask for, each a tap; none chosen for any.
-  function wishesCard({ kinds, chosen }) {
-    const now = new Set(chosen);
-    const toggle = (kind) => (event) =>
-      withButton(event.currentTarget, async () => {
-        if (!now.delete(kind)) now.add(kind);
-        apply(await call('POST', '/api/settlement/wishes', { kinds: [...now] }));
-      });
-    return h(
-      'section',
-      { class: 'oak-choice', 'data-choice': 'chosen-order', 'aria-label': t('Zlecenia po Twojemu') },
-      h('h3', { class: 'section-title', text: t('Zlecenia po Twojemu') }),
-      h('p', { class: 'muted', text: now.size > 0 ? t('W nowych zleceniach będzie tylko to, co tu zaznaczysz.') : t('Zaznacz, co chcesz oddawać w nowych zleceniach.') }),
-      h(
-        'div',
-        { class: 'oak-choice-kinds' },
-        kinds.map((kind) => h('button', { type: 'button', class: `oak-choice-kind${now.has(kind) ? ' is-on' : ''}`, 'aria-pressed': String(now.has(kind)), text: t(ORDER_KINDS[kind]), onClick: toggle(kind) })),
-      ),
-    );
-  }
-
-  // The same choice as a line over the board: what the next orders ask for, and
-  // a window to change it (variant B of 3642).
-  function wishesLine(wishes) {
-    const names = wishes.chosen.map((kind) => t(ORDER_KINDS[kind]));
-    return h(
-      'button',
-      { type: 'button', class: 'oak-line oak-line--short wishes-line', 'aria-haspopup': 'dialog', onClick: () => openSheet(h('div', { class: 'stack' }, h('h2', { class: 'sheet-title', text: t('Zlecenia po Twojemu') }), wishesCard(wishes))) },
-      oakSprite('perk-chosen-order', 26),
-      h('span', { class: 'wishes-line-words' }, h('b', { text: t('Nowe zlecenia') }), h('small', { text: names.length > 0 ? names.join(', ') : t('wszystkie towary') })),
-      h('span', { class: 'button button--world wishes-line-do', text: t('Zmień') }),
-    );
-  }
-
-  // The orders as notes on the board's planks (order-notes.js), and under them
-  // the choice of what they ask for, with the oak's privilege. `oak.opensAt`:
+  // The orders as notes on the board's planks (order-notes.js). `oak.opensAt`:
   // the level the oak wakes at, for a character still below it.
   function boardCard() {
     const { board, brotherhoods } = data;
-    const look = localStorage.getItem('mock.oak');
-    return [look === 'B' && board.wishes && wishesLine(board.wishes), ordersBoard({ board, brotherhoods, chest: orderChest, apply, clocks: orderClocks, oakFrom: data.oak?.opensAt ?? null }), !look && board.wishes && wishesCard(board.wishes)];
+    return ordersBoard({ board, brotherhoods, chest: orderChest, apply, clocks: orderClocks, oakFrom: data.oak?.opensAt ?? null });
   }
 
   // The gifts from the Bractwa for the standings of 25.12.2026, for whoever

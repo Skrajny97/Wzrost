@@ -94,12 +94,11 @@ function sideView(row) {
 }
 
 // What the privileges change on the Osada's board (BoardOak in the engine's
-// settlement.js): the fourth order and the second one of the week, the kinds
-// of goods the player asked for, and the smaller counts; {} without them.
+// settlement.js): the fourth order and the second one of the week, the orders
+// one may be exchanged for, and the smaller counts; {} without them.
 export function boardOak(row) {
   if (!row.leaves?.length) return {};
-  const kinds = leafOf(row, 'chosen-order') > 0 ? (oakNotes(row).orders ?? null) : null;
-  return { more: leafOf(row, 'fourth-order'), weeklyMore: leafOf(row, 'second-weekly'), smaller: leafOf(row, 'smaller-orders'), kinds };
+  return { more: leafOf(row, 'fourth-order'), weeklyMore: leafOf(row, 'second-weekly'), smaller: leafOf(row, 'smaller-orders'), swaps: leafOf(row, 'chosen-order') };
 }
 
 // What the page tells of the privileges outside the oak, or null without
