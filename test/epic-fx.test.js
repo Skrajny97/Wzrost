@@ -152,8 +152,8 @@ describe('the figure of an epic skin at each tick', () => {
 
   // The light of the later ones is all on the figure: whatever flew off the
   // first two or round them the author took away.
-  test('nothing at all leaves the moth, the bird, the window or the storm drawn anew, not a pixel', () => {
-    for (const { name, figure } of figures.filter(({ skin, figure }) => figure.anew || ['moth', 'bird', 'glass'].includes(skin.living))) {
+  test('nothing at all leaves the moth, the bird or the window, not a pixel', () => {
+    for (const { name, figure } of figures.filter(({ skin }) => ['moth', 'bird', 'glass'].includes(skin.living))) {
       for (let tick = 0; tick < LOOP; tick += 1) {
         const base = figure.base[tick % figure.frames];
         assert.ok(at(figure, tick).every((colour, n) => Boolean(colour) === Boolean(base[n])), `${name}: tick ${tick}`);
@@ -203,6 +203,29 @@ describe('the figure of an epic skin at each tick', () => {
     });
     return glow.indexOf(Math.max(...glow));
   };
+
+  // The author, 24.12.2026: „trzeba zrobić dużo efektów wokół nich podczas chodu i jazdy”.
+  test('what leaves a storm drawn anew keeps to the crown’s tips and to the air and the road behind it', () => {
+    for (const { name, place, figure } of figures.filter(({ figure }) => figure.anew)) {
+      const { width } = figure;
+      const seen = { crown: 0, behind: 0 };
+      for (let tick = 0; tick < LOOP; tick += 1) {
+        const frame = tick % figure.frames;
+        const [px, base] = [at(figure, tick, { seed: 1 }), figure.base[frame]];
+        const band = Math.max(...placesOf(figure, frame, PART.crown).map((n) => Math.floor(n / width)));
+        const cloud = placesOf(figure, frame, PART.billow).filter((_, n) => figure.cells.a[figure.cells.from[frame * PARTS + PART.billow] + n] < COLLAR);
+        const [right, top] = [Math.max(...cloud.map((n) => n % width)), Math.min(...cloud.map((n) => Math.floor(n / width)))];
+        px.forEach((colour, n) => {
+          if (!colour || base[n]) return;
+          const [x, y] = [n % width, Math.floor(n / width)];
+          if (y < band) seen.crown += 1;
+          else if (x < right && y > top - 8) seen.behind += 1;
+          else assert.fail(`${name}: tick ${tick} has something at ${x}, ${y}`);
+        });
+      }
+      assert.ok(seen.crown > 100 && seen.behind > 1000, `${name} ${place}: ${JSON.stringify(seen)}`);
+    }
+  });
 
   test('a storm drawn anew goes from the crown down the bolt and through the cloud, billow by billow, and out into the road; then the collar has its own', () => {
     for (const { name, place, figure } of figures.filter(({ figure }) => figure.anew)) {
@@ -352,25 +375,30 @@ describe('what the steps leave on the road', () => {
     for (const { name, skin, figure } of walks) {
       const marks = marksOf(figure);
       assert.deepEqual(marks.map((mark) => mark.tick), Array.from({ length: skin.living === 'storm' ? STEPS / 2 : STEPS }, (_, step) => step * (skin.living === 'storm' ? 8 : 4) + (figure.anew ? OUT % 8 : 0)), name);
-      // Drawn anew the cloud leaves them itself: under its tail, and of them one is
-      // no faint one, where the light has just come to its end.
+      // Drawn anew the cloud leaves them itself, faint ones under its tail; and
+      // once in a storm, as the light is at its last billow, a bolt comes down
+      // behind it, on the scorch as it is in the middle of its tick.
       if (figure.anew) {
-        for (const { tick, x, y } of marks) {
-          const row = (up) => figure.base[tick % figure.frames].subarray((y - up) * figure.width + x - 1, (y - up) * figure.width + x + 2);
-          assert.ok(row(0).every((colour) => colour === 0) && row(6).every(Boolean), `${name}: no cloud over the mark at tick ${tick}`);
-        }
         for (const seed of [0, 1, 2]) {
-          const struck = marksOf(figure, undefined, seed).filter((mark) => !mark.faint).map((mark) => mark.tick);
-          assert.equal(struck.length, 1, `${name}: ${struck}`);
+          const own = marksOf(figure, undefined, seed);
+          for (const { x, y } of own.filter((mark) => mark.faint)) {
+            const rows = figure.base.map((base) => (up) => base.subarray((y - up) * figure.width + x - 1, (y - up) * figure.width + x + 2));
+            assert.ok(rows.every((row) => row(0).every((colour) => colour === 0)) && rows.some((row) => row(5).every(Boolean)), `${name}: no cloud over the mark at ${x}`);
+          }
+          const struck = own.filter((mark) => !mark.faint);
+          assert.equal(struck.length, 1, `${name}: ${struck.length} strikes`);
+          const [{ tick, x, y }] = struck;
+          const board = at(figure, tick, { seed });
+          const foot = [...board.subarray(y * figure.width, (y + 1) * figure.width)].findIndex(Boolean);
+          assert.ok(foot >= x - 8 && foot <= x, `${name}: the bolt comes down at ${foot}, the scorch is at ${x}`);
+          assert.ok(at(figure, tick + 2, { seed }).subarray(y * figure.width, (y + 1) * figure.width).every((colour) => !colour), `${name}: the bolt of tick ${tick} stays`);
           const { from, at: places, a } = figure.cells;
-          const frame = struck[0] % figure.frames;
+          const frame = tick % figure.frames;
           const last = Math.max(...a.subarray(from[frame * PARTS + PART.billow], from[frame * PARTS + PART.billow + 1]).filter((one) => one < COLLAR));
-          const px = at(figure, struck[0], { seed });
           let more = 0;
-          for (let n = from[frame * PARTS + PART.billow]; n < from[frame * PARTS + PART.billow + 1]; n += 1) if (a[n] === last) more = Math.max(more, light(px[places[n]]) - light(figure.base[frame][places[n]]));
-          assert.ok(more > 40, `${name}: the tail of the cloud is dark at tick ${struck[0]}`);
+          for (let n = from[frame * PARTS + PART.billow]; n < from[frame * PARTS + PART.billow + 1]; n += 1) if (a[n] === last) more = Math.max(more, light(board[places[n]]) - light(figure.base[frame][places[n]]));
+          assert.ok(more > 40, `${name}: the tail of the cloud is dark at tick ${tick}`);
         }
-        continue;
       }
       for (const { tick, x, y, long } of marks) {
         const base = figure.base[tick % figure.frames];
@@ -385,7 +413,7 @@ describe('what the steps leave on the road', () => {
           const across = (up) => [...base.subarray((y - up) * figure.width + x - 6, (y - up) * figure.width + x + 7)];
           assert.ok(across(2).filter(Boolean).length > 8, `${name}: no foot over the mark at tick ${tick}`);
           assert.ok(across(0).every((colour) => colour === 0), `${name}: the mark at tick ${tick} is not under the foot`);
-        } else {
+        } else if (!figure.anew) {
           const px = at(figure, tick);
           assert.ok([-1, 0, 1].some((side) => px[y * figure.width + x + side]), `${name}: no bolt over the scorch at tick ${tick}`);
           assert.ok([1, 2, 3, 6].every((later) => !at(figure, tick + later + 1)[y * figure.width + x]), `${name}: the bolt of tick ${tick} stays`);

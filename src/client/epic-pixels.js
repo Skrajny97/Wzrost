@@ -1,13 +1,18 @@
 // @ts-check
 // What the painters of the epic skins (epic-paint.js, epic-moth.js, epic-bird.js,
-// epic-glass.js and, for the road, epic-ground.js) count and draw with: the
+// epic-glass.js, epic-storm.js and, for the road, epic-ground.js) count and draw with: the
 // parts of a picture as its map numbers them, numbers that look like chance and
-// are not, swells out of a table, colours as a canvas keeps them, and single
-// pixels on a board.
+// are not, swells out of a table, colours as a canvas keeps them, single pixels
+// on a board, and a broken line of them, as lightning goes.
 
 // (PARTS of tools/epic-maps.py.)
 export const PART = { water: 1, foam: 2, snow: 3, eyes: 4, crown: 5, lightning: 6, vein: 7, staff: 8, bolt: 9, cloud: 10, velvet: 11, amber: 12, skull: 13, feeler: 14, blade: 15, feather: 16, spot: 17, ring: 18, string: 19, bow: 20, topaz: 21, ruby: 22, amethyst: 23, sapphire: 24, violet: 25, hair: 26, billow: 27, stitch: 28 };
 export const PARTS = 1 + Math.max(...Object.values(PART));
+
+// How many ticks a second has, and after how many all of it comes back:
+// whatever comes again and again does so a whole number of times in them.
+export const TICKS = 8;
+export const LOOP = 240;
 
 /** @typedef {{ px: Uint32Array, width: number, height: number }} Board pixels as a canvas keeps them */
 /** @typedef {{ wide: number, high: number, shades: Uint8Array }} Shape a small picture: of each pixel its shade, 0 for none */
@@ -68,4 +73,37 @@ export function put({ px, width, height }, x, y, one) {
 /** The same where nothing is yet: behind the figure. @param {Board} board @param {number} x @param {number} y @param {number} one */
 export function under({ px, width, height }, x, y, one) {
   if (x >= 0 && y >= 0 && x < width && y < height && px[y * width + x] === 0) px[y * width + x] = one;
+}
+
+/**
+ * A broken line, as lightning goes, the same as long as its number is.
+ * @param {Board} board
+ * @param {number} x0
+ * @param {number} y0
+ * @param {number} x1
+ * @param {number} y1
+ * @param {number} number
+ * @param {number} bright
+ * @param {number} rim its second colour, on its right or under it; 0 for none
+ * @param {number} bend how far it leaves the straight way
+ */
+export function jag(board, x0, y0, x1, y1, number, bright, rim, bend) {
+  const tall = Math.abs(y1 - y0) > Math.abs(x1 - x0);
+  const steps = Math.max(2, Math.round(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) / 4));
+  let x = x0;
+  let y = y0;
+  for (let step = 1; step <= steps; step += 1) {
+    const off = step === steps ? 0 : Math.round((chance(number, step, 11) - 0.5) * 2 * bend);
+    const toX = Math.round(x0 + ((x1 - x0) * step) / steps) + (tall ? off : 0);
+    const toY = Math.round(y0 + ((y1 - y0) * step) / steps) + (tall ? 0 : off);
+    const parts = Math.max(Math.abs(toX - x), Math.abs(toY - y), 1);
+    for (let part = 0; part <= parts; part += 1) {
+      const nx = Math.round(x + ((toX - x) * part) / parts);
+      const ny = Math.round(y + ((toY - y) * part) / parts);
+      if (rim) under(board, nx + (tall ? 1 : 0), ny + (tall ? 0 : 1), rim);
+      put(board, nx, ny, bright);
+    }
+    x = toX;
+    y = toY;
+  }
 }
