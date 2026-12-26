@@ -1,0 +1,23 @@
+{
+  "id": "skin2-system-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking man from the first picture, the same upright bearing, size, place and long legs, but a different man in different clothes: the champion of the ancient magical System, a knight in living armour. A dark graphite helmet covers his head, smooth and round, with a steel grey half visor over brow and nose, one thin line of turquoise light down its middle and one narrow slanted eye glowing turquoise; in front of the cheek guard his closed mouth and strong clean-shaven chin are bare, light natural skin; no hair. Close plate armour of dark graphite steel in large clear plates, each with one thin even glowing turquoise line along its edge: a layered shoulder plate, a deep breastplate with a round crystal of turquoise light in front, a narrow waist, a plated belt, a curved hip plate, a thigh plate, a round knee plate, a slim greave with one turquoise line down the shin, an armoured boot. The near arm hangs relaxed at his side in a slim forearm plate and a closed dark gauntlet. From his shoulder blades grow his wings, the great thing of this picture: two wings of pure turquoise light folded at rest behind his back; the near wing rises in one smooth bend to the height of his ear and sweeps down behind him to the calves, bright mint in the middle, deep turquoise at its rim, its rear edge parted into five or six long pointed feathers; the far wing shows as a darker strip beside it. Between the wings and his legs hangs a long dark torn cloak, almost black, its ragged hem breaking into a few small glowing turquoise squares. No crown, no cloud, no robe, no sword. Dark, middle and light clearly apart, rich clean colours, nothing dusty, a crisp dark outline; nothing in the hands; exactly the strict side view of the first picture, facing right, the nose pointing right, only one eye showing, the chest and hips turned fully to the right, upright; the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+      "usage": "the pattern: copy this figure's upright pose, height, size of the head, place, strict side view, long legs and step exactly, and the quality of the drawing: large clear shapes, soft shading in many steps, a crisp outline; not his crown, hair, cloud, robe, cloak and colours"
+    },
+    {
+      "path": "art/references/skins-insight/system-male.png",
+      "usage": "the new look: the same man: the dark helmet with the grey half visor, the turquoise line and eye, the bare mouth and chin, the graphite plate armour with thin turquoise lines, the crystal of light on the breast, the wings of turquoise light, the torn dark cloak with turquoise squares; copy these things and their colours exactly; not his standing pose, no sword"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08073814985487196
+  },
+  "images": 4
+}

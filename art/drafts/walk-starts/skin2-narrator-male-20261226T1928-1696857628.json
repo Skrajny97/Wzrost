@@ -1,0 +1,23 @@
+{
+  "id": "skin2-narrator-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "the walking man from the first picture, the same upright bearing, size, place and long legs, but a different man in different clothes: the Narrator, the mysterious teller of the whole story. A deep indigo hood is up over his head, smooth and round, its folds lying on the shoulders, one thin even golden edge round the opening; out of its shadow come his nose, his closed mouth and a strong clean-shaven chin in profile, light natural skin, and one small calm eye glowing turquoise; no hair showing. Behind him hangs his cloak, the great thing of this picture: heavy indigo cloth that goes on from the hood over the near shoulder and falls close behind his back down to the calves in a few long calm straight folds; its front edge is a clear golden border running from the clasp at the throat under the near arm back and down to the hem; in front of that golden border, behind his arm and legs, one sees the inside of the cloak: a deep midnight blue night sky full of small silver stars of different sizes with one thin golden constellation. A round golden clasp under the throat. A close charcoal doublet with fine silver thread embroidery on the breast, a high collar with a silver edge, a dark belt, its skirt to the knees with a thin silver edge, open in front for the step; dark charcoal trousers; tall dark boots with a turned cuff. The near arm hangs relaxed at his side in a close charcoal sleeve with a thin silver cuff, a small finely drawn bare hand. No crown, no cloud, no lightning. Dark, middle and light clearly apart, rich clean colours, nothing dusty, a crisp dark outline; nothing in the hands; exactly the strict side view of the first picture, facing right, the nose pointing right, only one eye showing, the chest and hips turned fully to the right, upright; the whole figure from the top of the head to the feet inside the image, isolated figure on a plain background",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+      "usage": "the pattern: copy this figure's upright pose, height, size of the head, place, strict side view, long legs and step exactly, and the quality of the drawing: large clear shapes, soft shading in many steps, a crisp outline; not his crown, hair, cloud, robe, cloak and colours"
+    },
+    {
+      "path": "art/references/skins-insight/narrator-male.png",
+      "usage": "the new look: the same man: the indigo hood with its golden edge, his nose, mouth and chin in its shadow, the turquoise eye, the indigo cloak with the golden border and the night sky of stars inside, the round golden clasp, the charcoal doublet with silver embroidery, the dark trousers and cuffed boots; copy these things and their colours exactly; not his standing pose, no star, no book"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08068817493650648
+  },
+  "images": 4
+}
