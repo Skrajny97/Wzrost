@@ -186,12 +186,14 @@ describe('the Licz in the Arena: its knight and Armia umarłych', () => {
 
 describe('the Cesarz Nawii in the Arena: Wieczny legion', () => {
   const cesarz = fighter('shadow', 400, 0, 'poisoned-blade', 'Cesarz');
-  const foe = fighter('warrior', 400, 1, null, 'Rywal');
+  // A rival whose blows fell a knight before its time: since 26.12.2026 the
+  // knights stand more of them in a duel (a Niepowstrzymany felled one in 32).
+  const foe = fighter('shadow', 400, 1, 'shadow-dance', 'Rywal');
   const legion = content.skillsById['eternal-legion'];
 
   test('a knight that falls rises again at the Cesarz\'s next move with half of its HP while its 6 moves run, and its card keeps its full HP', () => {
     assert.equal(cesarz.character.evolution, 'navia-emperor');
-    assert.equal(foe.character.evolution, 'unstoppable');
+    assert.equal(foe.character.evolution, 'dark-king');
     let returns = 0;
     let late = 0;
     for (let seed = 0; seed < 32 || (late === 0 && seed < 400); seed++) {

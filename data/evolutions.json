@@ -278,7 +278,7 @@
       "weak": "Słabiej radzi sobie z wielkimi bossami.",
       "growth": { "strength": 4, "dexterity": 2 },
       "hp": 1.03,
-      "weaponDamage": 1.34,
+      "weaponDamage": 1.32,
       "trait": { "name": "Owacja", "text": "Każdy pokonany wróg daje +13% obrażeń do końca walki, najwyżej +55%, i leczy 8% maks. HP.", "brief": "Z każdym pokonanym wrogiem bije mocniej i leczy rany.", "kind": "spectacle", "params": { "perKill": 0.13, "max": 0.55, "heal": 0.08 } },
       "skills": ["steel-whirl", "duel"]
     },
@@ -402,7 +402,7 @@
       "weak": "Zadaje mniej obrażeń.",
       "growth": { "wisdom": 4, "intellect": 2 },
       "hp": 1.03,
-      "weaponDamage": 2.36,
+      "weaponDamage": 1.95,
       "trait": { "name": "Łaska", "text": "Leczenie zdejmuje wszystkie złe efekty. Uleczenie zdejmuje efekty w chwili użycia umiejętności leczącej. Leczenie rani też wroga z najmniejszą liczbą HP: traci on od sakrum 70% przywróconego HP.", "brief": "Leczenie zdejmuje wszystkie złe efekty i razi wroga.", "kind": "caretaker", "params": { "cleanseAll": true, "smite": 0.7 } },
       "skills": ["great-renewal", "life-aura"]
     },
@@ -435,7 +435,7 @@
       "strong": "Wzmacnia, leczy i osłania całą drużynę.",
       "weak": "Zadaje mniej obrażeń.",
       "growth": { "wisdom": 4, "intellect": 2 },
-      "hp": 1.19,
+      "hp": 1.21,
       "weaponDamage": 2.88,
       "trait": { "name": "Wielkie namaszczenie", "text": "Premie z błogosławieństw są o 40% większe i nie dzielą się w drużynie. Tak samo większe są premia z Chóru i osłona z Boskiej ochrony, a ich karty już to liczą.", "brief": "Błogosławieństwa dają więcej i w drużynie wcale się nie dzielą.", "kind": "anointing", "params": { "bonus": 0.4, "crowd": 1 } },
       "skills": ["choir", "divine-shield"]
@@ -1440,7 +1440,7 @@
       "kind": "heal",
       "cooldown": 5,
       "mana": 16,
-      "params": { "heal": [0.1, 0.115], "party": true, "hot": [0.02, 0.023], "hotTurns": 3 }
+      "params": { "heal": [0.1, 0.115], "party": true, "hot": [0.0215, 0.0245], "hotTurns": 3 }
     },
     {
       "id": "miracle",
@@ -1759,7 +1759,7 @@
       "kind": "sweep",
       "mana": 18,
       "cooldown": 3,
-      "params": { "power": [2.5, 3.8], "single": [2.63, 3.92], "category": "magical", "element": "fire", "dotEffect": "burning", "dotChance": [0.9, 1], "dotPower": [0.32, 0.48], "dotTicks": 3 }
+      "params": { "power": [2.5, 3.8], "single": [2.6, 3.88], "category": "magical", "element": "fire", "dotEffect": "burning", "dotChance": [0.9, 1], "dotPower": [0.32, 0.48], "dotTicks": 3 }
     },
     {
       "id": "elemental-harmony",
@@ -1840,7 +1840,7 @@
       "kind": "heal",
       "cooldown": 5,
       "mana": 20,
-      "params": { "heal": [0.097, 0.114], "party": true, "hot": [0.0225, 0.0245], "hotTurns": 4 }
+      "params": { "heal": [0.097, 0.114], "party": true, "hot": [0.024, 0.026], "hotTurns": 4 }
     },
     {
       "id": "life-aura",
@@ -1853,7 +1853,7 @@
       "kind": "stance",
       "mana": 16,
       "cooldown": 4,
-      "params": { "turns": 3, "regen": true, "heal": [0.021, 0.028], "miracle": [0.35, 0.45], "words": "stanceAura" }
+      "params": { "turns": 3, "regen": true, "heal": [0.026, 0.035], "miracle": [0.35, 0.45], "words": "stanceAura" }
     },
     {
       "id": "final-verdict",
@@ -1960,7 +1960,7 @@
       "kind": "sweep",
       "mana": 16,
       "cooldown": 5,
-      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [1.5, 2.4], "dotTicks": 4, "decay": [0.03, 0.06] }
+      "params": { "curse": true, "dotEffect": "poisoned", "dotChance": 1, "dotPower": [1.53, 2.45], "dotTicks": 4, "decay": [0.03, 0.06] }
     },
     {
       "id": "blade-storm",
@@ -2245,7 +2245,7 @@
       "kind": "heal",
       "cooldown": 5,
       "mana": 22,
-      "params": { "heal": [0.1, 0.123], "party": true, "cleanse": true, "hot": [0.024, 0.026], "hotTurns": 4 }
+      "params": { "heal": [0.1, 0.123], "party": true, "cleanse": true, "hot": [0.0255, 0.027], "hotTurns": 4 }
     },
     {
       "id": "holy-light",
@@ -2353,7 +2353,7 @@
       "kind": "summon",
       "mana": 22,
       "cooldown": 10,
-      "params": { "turns": 5, "hp": [0.28, 0.31], "power": [2.1, 3.05], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.61, 0.83], "dotTicks": 3 }
+      "params": { "turns": 5, "hp": [0.28, 0.31], "power": [2.07, 3], "physical": true, "summon": "skeleton", "summonName": "Szkieletowy rycerz", "dotEffect": "poisoned", "dotPower": [0.61, 0.83], "dotTicks": 3 }
     },
     {
       "id": "death-touch",
@@ -2380,7 +2380,7 @@
       "kind": "whirl",
       "mana": 18,
       "cooldown": 4,
-      "params": { "blows": 7, "power": [2.44, 3] }
+      "params": { "blows": 7, "power": [2.5, 3.07] }
     },
     {
       "id": "eclipse",
@@ -2653,7 +2653,7 @@
       "kind": "heal",
       "mana": 24,
       "cooldown": 5,
-      "params": { "heal": [0.11, 0.135], "party": true, "cleanse": true, "hot": [0.0255, 0.0275], "hotTurns": 4 }
+      "params": { "heal": [0.11, 0.135], "party": true, "cleanse": true, "hot": [0.0265, 0.028], "hotTurns": 4 }
     },
     {
       "id": "wings-of-light",
@@ -2815,7 +2815,7 @@
       "kind": "sweep",
       "mana": 22,
       "cooldown": 4,
-      "params": { "power": [6.55, 6.66], "single": [10.1, 10.3], "armorIgnore": [0.25, 0.55], "rage": [0.7736, 1.397], "rageAt": 0.1, "dotEffect": "burning", "dotChance": 1, "dotPower": [1.09, 1.11], "dotTicks": 3 }
+      "params": { "power": [6.55, 6.66], "single": [10.3, 10.5], "armorIgnore": [0.25, 0.55], "rage": [0.7736, 1.397], "rageAt": 0.1, "dotEffect": "burning", "dotChance": 1, "dotPower": [1.09, 1.11], "dotTicks": 3 }
     },
     {
       "id": "last-frenzy",
@@ -2842,7 +2842,7 @@
       "kind": "sweep",
       "mana": 22,
       "cooldown": 3,
-      "params": { "power": [2.91, 4.99], "single": [3.61, 7.28], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.437, 0.53], "dotTicks": 3 }
+      "params": { "power": [2.91, 4.99], "single": [3.7, 7.45], "undodgeable": true, "spins": 3, "dotEffect": "bleeding", "dotChance": 1, "dotPower": [0.437, 0.53], "dotTicks": 3 }
     },
     {
       "id": "triumph",
@@ -3127,7 +3127,7 @@
       "kind": "stance",
       "mana": 20,
       "cooldown": 7,
-      "params": { "turns": 5, "chorus": [0.16, 0.27], "evasion": [0.11, 0.19], "counter": [1.4, 2.5], "anyBlow": true, "words": "stanceBookOfFate", "regen": true, "heal": [0.01, 0.015] }
+      "params": { "turns": 5, "chorus": [0.16, 0.27], "evasion": [0.1, 0.17], "counter": [1.4, 2.5], "anyBlow": true, "words": "stanceBookOfFate", "regen": true, "heal": [0.01, 0.015] }
     },
     {
       "id": "last-harvest",
