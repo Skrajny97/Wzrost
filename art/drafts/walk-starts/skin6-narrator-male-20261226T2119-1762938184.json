@@ -1,0 +1,23 @@
+{
+  "id": "skin6-narrator-male",
+  "tool": "pixellab generate-image-v2",
+  "description": "a full-body walking man, seen exactly from the side, facing right: the Narrator, who knows every story. A deep but narrow hood of dark indigo cloth lies close round his small head, no wider than the head itself, and is drawn far forward over his face, one soft fold at the neck; its thin even golden brim curves from high in front back down to the throat. The hood hides his brow, his forehead and his eyes: under its edge all is dark, with only one tiny faint turquoise glint where the eye is. From the side only the lowest part of his face comes out of the dark, in warm shade: the tip of a straight nose, closed firm lips, a strong clean-shaven jaw and chin, natural light skin. A round golden clasp at the throat. The hood goes over into a long indigo cloak over his near shoulder, streaming back in long folds to the calves, with one thin golden border, open inside as a living night sky on deep midnight blue: small silver stars, a few of them bright, and one thin bright golden constellation. A close charcoal coat with fine silver embroidery on the breast, a dark belt, a knee-long skirt of the coat with thin silver edges, a slim sleeve with a silver cuff, a relaxed bare hand hanging down; a small old brown leather book with golden corners hangs from the belt at his hip. Dark slate trousers, high charcoal boots with a folded cuff, flat soles. Nothing in the hands, no staff, no star, no mask. One whole figure painted in one go, everything of one hand: soft shading in many steps, clear light and deep shade, rich clean colours, a crisp dark outline. The walk seen exactly from the side, facing right, chest and hips turned fully to the right, upright; the head small and well proportioned, a fifth of the figure's height; the whole figure inside the image, isolated on a plain background.",
+  "style": "art/references/skins-epic/wrath-2/layers/fin-A2.png",
+  "input": null,
+  "mask": null,
+  "references": [
+    {
+      "path": "art/inputs/walks/skin6-narrator-male.png",
+      "usage": "a soft unfinished sketch: only the pose, the step, the place, the size of every part, the small head and above all how deep the hood lies over the face; paint the whole person anew over it, crisp, in fine detail"
+    },
+    {
+      "path": "art/references/skins-insight/narrator-male.png",
+      "usage": "the same person from the front, accepted: the look of the hood, the lips and chin, the clasp, the cloak, the coat and the book; not the standing pose, not the front view, not the open eyes, no star"
+    }
+  ],
+  "usage": {
+    "type": "usd",
+    "usd": 0.08065808343887329
+  },
+  "images": 4
+}
