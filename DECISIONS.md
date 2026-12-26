@@ -23748,6 +23748,12 @@ Autor: „Trzeba też jakoś zbudować opcję subskrybcji jeśli to możliwe prz
 
 Autor przyjął dwie z trzech: „dwie zaznaczylem bo obydwie super, więc miesiąc po miesiącu mogą dostać każdą z nich”. Pierwsza jest Płaszcz Narratora (3611-A), druga Zbroja Systemu (3611-C). Szata Kronikarza (3611-B) odrzucona. Obie nosi każda klasa, tak jak Strój Nocy Sylwestrowej.
 
+1. **Miesiące:** `narrator-cloak` w styczniu 2027 i `system-armour` w lutym 2027 (`months` w `data/insight.json`). Opis przedmiotu nie nazywa Autorskiego Wglądu, bo widać go też w aplikacji na iPhonie.
+2. **Kobieta** ma ten sam strój i te same kolory, a swoją twarz, sylwetkę i włosy: miodowe loki spod kaptura Narratora i długie czarne włosy spod przyłbicy Systemu.
+3. **W marszu i w siodle dłonie są puste**, jak przy innych skórkach. Turkusowa gwiazda i miecz zostają na portrecie, a księga wisi u pasa.
+4. **Skrzydła zbroi** są w ruchu złożone z tyłu, jedno za drugim.
+5. **Źródła:** wzory, wybrane rysunki z PixelLab i programy, które składają z nich chody i jazdę, leżą w `art/references/skins-insight/`.
+
 ## Podział na serwery: odpowiedzi autora (3612–3616, 26.12.2026)
 
 Autor: „musimy powoli szykować podział na serwery”. Plan: jeden adres gry, drugi Worker i druga baza dla serwera 1, do których dzisiejsza gra przekazuje zapytania. Aplikacje na telefony nie potrzebują nowej wersji.
