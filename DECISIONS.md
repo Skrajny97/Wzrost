@@ -1189,6 +1189,7 @@ Autor poprosił, żeby pod jego nieobecność przygotować nowe propozycje listy
     - Wybór pamięta przeglądarka (`insight.zoom`), więc działa w całej grze, także na ekranie logowania.
     - Gra układa się wtedy dla szerszego albo węższego ekranu, a telefon ją skaluje (znacznik viewport w `src/client/zoom.js`). Dzięki temu okna, pasek i kamera narratora liczą wszystko jak zwykle.
     - Przeglądarka na komputerze pomija ten znacznik i ma własne powiększanie (Ctrl i + albo −), więc wiersz jest tylko na ekranach dotykowych.
+    - Na tablecie, którego przeglądarka też pomija znacznik, gra skaluje się sama (26.12.2026, „Wielkość widoku na tablecie”).
 
 ## Kolejka budów w obozie (25.10.2026)
 
@@ -23662,3 +23663,33 @@ Gracz: ulepszył Dąb o Czwartą próbę, a minigra w Profesjach kończyła się
 ## Trening z Placu treningowego także w czasie wyprawy (gracz, 26.12.2026, od 0.8.88)
 
 Gracz: „Da się zrobić tak żeby móc odebrać trening na placu treningowym nawet jak postać jest na wyprawie? (…) jak sobie o tym przypomnę to postać biega”. Zakaz pochodził z czasu, gdy raport z wyprawy liczył poziom klasy z chwili odbioru. Od 924 A walki liczą poziomy z chwili wyruszenia (`levels` w `src/server/hunts.js`), więc zakaz odpadł. Do tego kropka przy Obozie świeci się też przy skończonym treningu, a na planszy Obozu nad Placem jest „Odbierz”.
+
+## Wielkość widoku na tablecie (gracz, 26.12.2026, od 0.8.88)
+
+Gracz z 11-calowym tabletem: „−” i „+” przy „Widok” w Ustawieniach zmieniały u niego samą liczbę.
+
+1. **Przyczyna.** Wielkość ustawiał tylko znacznik viewport, a przeglądarka, która pokazuje strony jak na komputerze, pomija go. Chrome na dużym tablecie robi tak od razu, dopóki gracz nie odznaczy w jego menu wersji na komputer. W Chromium, które ma dotyk, a znacznika nie czyta, było to samo: zmieniała się liczba i nic więcej.
+2. **Telefon bez zmian.** Gra dalej ustawia znacznik. Przy pierwszej wielkości innej niż 100% patrzy, czy strona dostała inną szerokość. Jeśli tak, nic więcej nie robi.
+3. **Gdy przeglądarka pomija znacznik, strona skaluje się sama** (`src/client/own-zoom.js`): CSS `zoom` na całej stronie. Jednostki okna (`vw`, `dvh` i reszta) i szerokości, o które pyta `@media`, przelicza w swojej kopii arkusza. W `styles.css` pisze się więc jak zawsze. Skryptom podaje w pikselach gry wielkość okna, przewinięcie strony, miejsce palca i położenie elementów, dlatego kamera narratora, dymek czatu, przeciąganie i sceny liczą jak na telefonie.
+4. **Pomiar zamiast nazwy przeglądarki.** Każda liczy to po swojemu (Chrome zmienił to w wersji 128), więc gra mierzy, co robi ta, w której działa. Sprawdzone w Chromium 159 i w nim w dawnym trybie sprzed wersji 128. Safari jest tylko w teście, według tego, co wiadomo o jego silniku, bo prawdziwego nie było na czym sprawdzić.
+5. **Pierwszy raz po 0,3 s.** Tyle gra czeka, czy przeglądarka jednak nie posłucha znacznika. Potem pamięta (`insight.zoom-own`) i otwiera się od razu w wybranej wielkości.
+6. **Na przyszłość.** Skrypt, który zapyta przeglądarkę o położenie inną drogą niż dotychczasowe (np. `offsetX` palca), dostałby na takim tablecie liczby okna, a nie gry. Pilnuje tego `test/zoom.test.js`.
+
+Przy okazji: w układzie komputerowym w oknie węższym niż 1280 px (tam nie ma kolumny czatu) kółko czatu stało nad „Powrót” u góry, bo menu po lewej liczyło się jako dolny pasek. Stoi teraz na dole, a przy lewej krawędzi obok menu, nie na nim (`room()` w `src/client/chat-bubble.js`).
+
+## Chata: przyjęty pomysł (3591–3594, 26.12.2026)
+
+Autor: „Chodzi o wlasny kąt ktory mozna budować i rozbudowywać, mocno nastawiony na korzystanie z drewna i kamienia (…) bardzo drobne dodatkowe korzyści, ale za to duże możliwości personalizacyjne (…) wzglednie prosty w tym wszystkim, ale nie prostacki”.
+
+- 3591-A: dom w przekroju. Zagroda widziana z zewnątrz (B) i jedna duża izba (C) odrzucone. „I trzeba rozwinąć ten pomysł, uwazać by nie powielać bonusów i by nie przekombinować.”
+- 3592-B: Chata stoi w Obozie. „Może zmniejszyć budynki zatem albo w ogóle stworzyć nową planszę Obozu i dostosowac do niej, przeskalować budunki? Tak samo z Warownią? One i tak brzydkie są i trzeba by nad nimi popracować.”
+- 3593 odrzucone: „Domowik to chowaniec, trzeba by coś innego dać”, bo „chowańce nie mogą nic dawać bo są za Punkty Systemu”. Chowańce mogą więc tylko chodzić po Chacie.
+- 3594-A: prawdziwe trofea (#343, dotąd część modułu Bractw) wchodzą razem z Chatą. „No niech tylko coś dają.”
+- Zapasy, pod które liczymy koszty (26.12.2026, połowa grających przez ostatnie 3 dni): poz. 30–59 po około 6 tys. drewna i kamienia, 60–99 po 28 tys., 100–149 po 70 tys., 150–199 po 190 tys., od 200 po ponad 400 tys. (`tools/evening-census.mjs`, „Zapasy drewna i kamienia”).
+
+## Autorski Wgląd: przyjęte ekrany abonamentu (3595–3601, 26.12.2026)
+
+- Przyjęte: wejście w Sklepie Systemu, strona przed zakupem i po nim, Rozmowy z autorem, Głosowania. 49,99 zł na 30 dni, z odnawianiem albo bez.
+- 3600-A: 80 Punktów Systemu dziennie, razem 2400. Nieodebrane dni czekają.
+- 3601-A: kto przestanie płacić, może Rozmowy dalej czytać, ale nie pisze i nie głosuje.
+- Moduł jest za przełącznikiem `INSIGHT` (`src/server/features.js` na gałęzi ccr-w106-insight): najpierw na wersji testowej, w grze dopiero na słowo autora.
