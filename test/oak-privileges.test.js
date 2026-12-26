@@ -708,9 +708,10 @@ for (const on of [true, false]) {
       await take('saved-loot');
       const { classLevel, id: areaId } = content.areas.map((area) => ({ id: area.id, classLevel: e.areaUnlockLevel(area, content) })).filter((area) => area.classLevel <= 60).sort((a, b) => b.classLevel - a.classLevel)[0];
       assert.ok(classLevel > 40);
-      // One lost with something brought: a faint in the first fight leaves nothing to keep.
+      // One lost with something brought, one in three (of 20 none was, once on
+      // 26.12.2026): a faint in the first fight mostly leaves nothing to keep.
       let lost = null;
-      for (let i = 0; i < 20 && !lost; i += 1) {
+      for (let i = 0; i < 60 && !lost; i += 1) {
         await set(`hp = 60, hp_at = ${Date.now()}, points = '{}'`);
         const out = await call('POST', '/api/hunts', { cookie, body: { areaId, minutes: 240 } });
         assert.equal(out.status, 201, JSON.stringify(out.data).slice(0, 200));
